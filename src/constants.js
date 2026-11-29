@@ -101,10 +101,11 @@ export const MESSAGES = {
     'This browser is blocking saved data, so changes can’t be kept on this phone while offline.',
   COPY_FALLBACK: 'Press and hold the code to copy it',
   NAME_NEEDED: 'Please type your name first.',
+  SHIFT_NEEDED: 'Please choose your shift (or "Not on a shift roster").',
   SIGNUP_TOO_FAST: 'That was very quick. Please wait a moment and press Make my account again.',
   SIGNUP_BUSY: 'Lots of accounts were made in the last hour. Please try again later.',
   DEMO_BANNER:
-    'You’re trying the demo, which anyone can use. Make your own account to keep your progress.',
+    'You’re trying the demo. Anything you mark is kept only until you close the app. Make your own account to keep your progress.',
   SAVE_FAILED: 'Could not save on this browser',
   UPDATE_AVAILABLE: 'A new version of the guidelines is available.',
   UPDATE_BUTTON: 'Update now',
@@ -328,9 +329,18 @@ export const FOUR_FOUR_SHIFTS = [
   { id: 'brown', name: 'Brown', firstDayOn: '2026-12-05' },
   { id: 'blue', name: 'Blue', firstDayOn: '2026-12-07' },
 ];
+// The 3 on, 3 off cycle's days as people know them (day 1 is the first day on).
+export const THREE_THREE_DAY_NAMES = [
+  'first day on',
+  'day on',
+  'last day on',
+  'first day off',
+  'day off',
+  'last day off',
+];
 // Marked days off: from this many days back (a forgotten sick day) up to a year ahead, at most
 // MAX_RANGE days at a time.
-export const DAYS_OFF_LIMITS = { DAYS_BACK: 7, DAYS_AHEAD: 365, MAX_RANGE: 60 };
+export const DAYS_OFF_LIMITS = { DAYS_BACK: 7, DAYS_AHEAD: 365, MAX_RANGE: 25 };
 // At most this many marked days are kept (the newest), so the note stays far below the
 // backend's 5000-character limit (about 6 characters a day).
 export const DAYS_OFF_MARKED_KEPT = 500;

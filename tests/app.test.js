@@ -747,7 +747,16 @@ test('on the demo tracker a double tap on the rat switches the streak off and on
   click($('button.streak-button'));
   await sleep(DOUBLE_TAP_MS + 50);
   assert.equal(dom.window.location.hash, '#stats', 'a single tap still opens the Data tab');
+  const kept = JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
+  assert.deepEqual(kept.s, {}, 'demo edits are not kept on the phone');
+  const { syncNow } = await import('../src/sync.js');
+  const { saveSession } = await import('../src/state.js');
+  const sentBefore = requests.length;
+  await syncNow();
+  const sent = requests.slice(sentBefore);
+  assert.ok(sent.length && sent.every((request) => !request.changes), 'nor sent');
   state.label = realLabel;
+  saveSession();
   dom.window.location.hash = '';
   await sleep(30);
   assert.ok($('a.streak-button'), 'other trackers keep the plain link');

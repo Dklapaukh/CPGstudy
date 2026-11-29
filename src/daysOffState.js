@@ -103,6 +103,28 @@ export const threeThreeRoster = (today, todayCycleDay) => ({
   anchor: today - (todayCycleDay - 1),
 });
 
+// The sign-up form's shift choice: 'none', '4:4:<shift id>' or '3:3:<today's cycle day>'.
+export const NO_ROSTER_CHOICE = 'none';
+
+/**
+ * The roster for a sign-up shift choice: { roster } (roster null for 'none'), or null when the
+ * choice is empty or not one the form offers.
+ */
+export function rosterFromChoice(choice, today) {
+  if (choice === NO_ROSTER_CHOICE) return { roster: null };
+  const [pattern, detail] = [choice.slice(0, 3), choice.slice(4)];
+  if (pattern === ROSTER_PATTERN.FOUR_FOUR) {
+    const roster = cleanRoster({ pattern, shift: detail });
+    return roster ? { roster } : null;
+  }
+  const cycle = Number(detail);
+  const isCycleDay = Number.isInteger(cycle) && cycle >= 1 && cycle <= 6;
+  if (pattern === ROSTER_PATTERN.THREE_THREE && isCycleDay) {
+    return { roster: threeThreeRoster(today, cycle) };
+  }
+  return null;
+}
+
 /** A function telling whether a day is off: rostered off or marked off by hand. */
 export function dayOffChecker(daysOff) {
   const marked = new Set(daysOff.extraDays);

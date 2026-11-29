@@ -20,6 +20,7 @@ import {
   dayOffChecker,
   rangeProblem,
   dayRanges,
+  rosterFromChoice,
 } from '../src/daysOffState.js';
 
 test('parseStreakDays sorts, removes repeats and survives bad notes', () => {
@@ -136,13 +137,14 @@ test('a day is off when rostered off or marked off', () => {
   assert.equal(dayOffChecker({ roster: null, extraDays: [] })(5), false);
 });
 
-test('rangeProblem allows a week back to a year ahead, 60 days at a time', () => {
+test('rangeProblem allows a week back to a year ahead, 25 days at a time', () => {
   assert.equal(rangeProblem(95, 100, 100), '');
   assert.match(rangeProblem(null, 100, 100), /Choose/);
   assert.match(rangeProblem(101, 100, 100), /before/);
   assert.match(rangeProblem(90, 92, 100), /7 days ago/);
-  assert.match(rangeProblem(400, 466, 100), /year/);
-  assert.match(rangeProblem(100, 160, 100), /60 days/);
+  assert.match(rangeProblem(460, 466, 100), /year/);
+  assert.equal(rangeProblem(100, 124, 100), '', '25 days is allowed');
+  assert.match(rangeProblem(100, 125, 100), /25 days/);
 });
 
 test('dayRanges groups days in a row', () => {
@@ -150,4 +152,15 @@ test('dayRanges groups days in a row', () => {
     { from: 1, to: 3 },
     { from: 7, to: 7 },
   ]);
+});
+
+test('rosterFromChoice reads the sign-up shift choice', () => {
+  assert.deepEqual(rosterFromChoice('none', 100), { roster: null });
+  assert.deepEqual(rosterFromChoice('4:4:blue', 100), {
+    roster: { pattern: '4:4', shift: 'blue' },
+  });
+  assert.deepEqual(rosterFromChoice('3:3:4', 100), { roster: { pattern: '3:3', anchor: 97 } });
+  assert.equal(rosterFromChoice('', 100), null, 'nothing chosen');
+  assert.equal(rosterFromChoice('3:3:9', 100), null);
+  assert.equal(rosterFromChoice('4:4:pink', 100), null);
 });

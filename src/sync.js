@@ -1,9 +1,10 @@
 /*
  * Keeps the phone and the backend in step: queued edits are sent, the newest data comes back.
+ * Edits to the demo tracker are never sent: they last only until the app is closed.
  * Depends on state.js, api.js, logic.js. Screen actions are supplied by main.js through
  * setSyncHandlers so this file never imports a screen.
  */
-import { state, saveSession } from './state.js';
+import { state, saveSession, isDemoLabel } from './state.js';
 import { sendRequest } from './api.js';
 import { mergeRemoteEntries, syncSinceTime, syncStatusText } from './logic.js';
 import {
@@ -73,6 +74,8 @@ export async function syncNow() {
     return;
   }
   state.syncInProgress = true;
+  // The demo is shared by every visitor, so its edits stay on this screen only (owner, 29 Nov).
+  if (isDemoLabel(state.label)) state.pendingChanges = {};
   const { changes, sentTimestamps } = takePendingChanges();
   const code = state.passcode;
   try {

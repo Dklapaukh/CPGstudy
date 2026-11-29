@@ -3,7 +3,8 @@
  * find the button or box by its data-action or id, so redrawing a screen never re-attaches them.
  */
 import { showPendingCelebration, demoStreakTap } from './views/streakView.js';
-import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
+import { todayStreak, todayNumber, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
+import { rosterFromChoice, saveRoster } from './daysOffState.js';
 import { state, markSignedInBefore } from './state.js';
 import { sendRequest } from './api.js';
 import {
@@ -134,13 +135,30 @@ function signupErrorMessage(reply) {
   return MESSAGES.GENERIC_ERROR;
 }
 
-/** Sends the typed name (and the bot checks) to make an account, then shows its passcode. */
-async function submitSignup() {
+/**
+ * The Make an account form's name and shift: { name, shiftValue, shift }, or null after saying
+ * what is missing.
+ */
+function readSignupForm() {
   const name = byId('signup-name').value.trim();
-  if (!name) {
-    showSignup({ message: MESSAGES.NAME_NEEDED });
-    return;
-  }
+  const shiftValue = byId('signup-shift').value;
+  const shift = rosterFromChoice(shiftValue, todayNumber());
+  if (name && shift) return { name, shiftValue, shift };
+  const shownAt = state.signupContext.shownAt;
+  const message = name ? MESSAGES.SHIFT_NEEDED : MESSAGES.NAME_NEEDED;
+  showSignup({ message, nameValue: name, shiftValue });
+  state.signupContext.shownAt = shownAt; // still the same form, so it is not "too fast"
+  return null;
+}
+
+/**
+ * Sends the typed name (and the bot checks) to make an account, then shows its passcode. The
+ * chosen shift is kept to be saved once the new account opens.
+ */
+async function submitSignup() {
+  const form = readSignupForm();
+  if (!form) return;
+  const { name, shiftValue, shift } = form;
   const button = byId('signup-button');
   button.disabled = true;
   button.textContent = 'Making your account…';
@@ -154,12 +172,12 @@ async function submitSignup() {
     });
     if (reply && reply.ok) {
       markSignedInBefore();
-      showSignup({ created: { code: reply.code, label: reply.label || name } });
+      showSignup({ created: { code: reply.code, label: reply.label || name, ...shift } });
     } else {
-      showSignup({ message: signupErrorMessage(reply), nameValue: name });
+      showSignup({ message: signupErrorMessage(reply), nameValue: name, shiftValue });
     }
   } catch {
-    showSignup({ message: MESSAGES.NO_SIGNAL, nameValue: name });
+    showSignup({ message: MESSAGES.NO_SIGNAL, nameValue: name, shiftValue });
   }
   // A refused form keeps its first drawing time, so pressing again soon after is not "too fast".
   if (!state.signupContext.created) state.signupContext.shownAt = shownAt;
@@ -170,6 +188,7 @@ function openSignupTracker() {
   const { created } = state.signupContext;
   if (!created || !leaveOpenTracker()) return;
   beginTrackerSession(created.code, created.label, {});
+  if (created.roster) saveRoster(created.roster);
 }
 
 /** Back from Make an account: to the tracker behind it, or else the passcode screen. */

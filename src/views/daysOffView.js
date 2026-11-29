@@ -21,7 +21,12 @@ import {
   dayRanges,
 } from '../daysOffState.js';
 import { todayNumber } from '../streakState.js';
-import { ROSTER_PATTERN, FOUR_FOUR_SHIFTS, DAYS_OFF_LIMITS } from '../constants.js';
+import {
+  ROSTER_PATTERN,
+  FOUR_FOUR_SHIFTS,
+  THREE_THREE_DAY_NAMES,
+  DAYS_OFF_LIMITS,
+} from '../constants.js';
 
 // A pattern chosen whose shift or cycle day is not chosen yet; nothing is saved until it is.
 let chosenPattern = null;
@@ -48,20 +53,10 @@ function shiftRowHtml(roster) {
     ${shifts.join('')}</select></label>`;
 }
 
-// What each day of the 3 on, 3 off cycle is called in the drop-down.
-const CYCLE_DAY_NAMES = [
-  'first day on',
-  'day on',
-  'last day on',
-  'first day off',
-  'day off',
-  'last day off',
-];
-
 /** The "today is day" drop-down for 3 on, 3 off (1 to 6). */
 function cycleDayRowHtml(roster, today) {
   const todayIs = roster ? cycleDay(roster, today) : null;
-  const days = CYCLE_DAY_NAMES.map((name, index) =>
+  const days = THREE_THREE_DAY_NAMES.map((name, index) =>
     option(index + 1, `Day ${index + 1} (${name})`, todayIs === index + 1),
   );
   return `<label class="settings-row"><span>Today is</span>

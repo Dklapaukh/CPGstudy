@@ -2,8 +2,15 @@
  * The one state object and saving it on the phone.
  * Screens are drawn from this state. Depends on constants.js.
  * Saved format {c, l, s, p} is unchanged so people stay signed in after the refactor.
+ * The demo tracker's marks are never saved on the phone (nor uploaded, see sync.js).
  */
-import { STORAGE_KEY, SIGNED_IN_BEFORE_KEY, SCREEN, FILTER } from './constants.js';
+import {
+  STORAGE_KEY,
+  SIGNED_IN_BEFORE_KEY,
+  SCREEN,
+  FILTER,
+  DEMO_TRACKER_LABEL,
+} from './constants.js';
 
 export const state = {
   screen: SCREEN.LOGIN,
@@ -59,14 +66,21 @@ export const state = {
   updatedGuidelineIds: new Set(), // guidelines whose text changed in the last content update
 };
 
-/** Saves the signed-in tracker on this phone so it works offline. */
+/** True when `label` is the demonstration tracker's label (any case, spaces ignored). */
+export const isDemoLabel = (label) => (label || '').trim().toLowerCase() === DEMO_TRACKER_LABEL;
+
+/**
+ * Saves the signed-in tracker on this phone so it works offline. For the demo only the passcode
+ * is kept: anything marked in it lasts until the app is closed (owner, 29 Nov 2026).
+ */
 export function saveSession() {
+  const isDemo = isDemoLabel(state.label);
   try {
     const saved = {
       c: state.passcode,
       l: state.label,
-      s: state.entries,
-      p: state.pendingChanges,
+      s: isDemo ? {} : state.entries,
+      p: isDemo ? {} : state.pendingChanges,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     state.storageBlocked = false;

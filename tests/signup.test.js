@@ -73,6 +73,10 @@ test('Make an account asks for a name, shows a passcode, then opens the new acco
   await sleep(20);
   $('#signup-name').value = 'Alex';
   click($('#signup-button'));
+  assert.match($('.warning-message').textContent, /choose your shift/, 'the shift is asked for');
+  assert.equal($('#signup-name').value, 'Alex', 'the name is kept');
+  $('#signup-shift').value = '4:4:red';
+  click($('#signup-button'));
   await sleep(50);
   const signup = requests.find((body) => body.action === 'signup');
   assert.equal(signup.name, 'Alex');
@@ -86,4 +90,7 @@ test('Make an account asks for a name, shows a passcode, then opens the new acco
   assert.ok($('.guideline-row'));
   assert.equal($('.demo-banner'), null, 'the banner is only on the demo');
   assert.match($('.tracker-label').textContent, /Alex/);
+  const session = JSON.parse(localStorage.getItem('eas-cpg-tracker-v2'));
+  const daysOff = JSON.parse(session.s['study-days-off'].n);
+  assert.deepEqual(daysOff.roster, { pattern: '4:4', shift: 'red' }, 'the shift is saved');
 });

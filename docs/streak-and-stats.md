@@ -32,7 +32,9 @@ so it belongs to the tracker and every phone on it shares it.
   - **3 on, 3 off:** "Today is" day 1 to 6 of the cycle (days 1 to 3 on). Saved as the day
     number of a first day on.
   - A line says where today falls, such as "Today is day 2 of 8: on shift."
-- **Other days off** (leave, swaps, sick days): a first and last day and Add days off; at most 60
+- **Make an account** asks for the shift too (a 4:4 colour, "Today is day 1 to 6" of a 3:3
+  cycle, or "Not on a shift roster"); it is saved when the new account opens.
+- **Other days off** (leave, swaps, sick days): a first and last day and Add days off; at most 25
   days at a time, from 7 days ago up to a year ahead. Recent and coming runs are listed, each with
   Remove. The newest 500 marked days are kept.
 - **On screen:** on a day off with no quiz yet, the rat's label and the Data tab say "Day off
@@ -65,7 +67,9 @@ Read only, drawn from what is already saved (`src/views/dataView.js`):
 - ST-I (owner, 19 Nov 2026): any finished Quiz-tab activity counts, scenario runs included.
 - ST-J (owner, 29 Nov 2026): days off by roster and by hand (Option C). 4 on, 4 off by colour
   with the dates above; 3 on, 3 off by asking which day of the 6-day cycle today is.
-- ST-K (Claude, 29 Nov 2026; owner to confirm): days can be marked off from 7 days back (a
-  forgotten sick day) to a year ahead, 60 at a time. A day off is stepped over, not counted, so
-  the streak number counts study days only. On a shared tracker everyone shares one roster;
-  per-person rosters come with Supabase accounts.
+- ST-K (owner, 29 Nov 2026): days can be marked off from 7 days back (a forgotten sick day) to a
+  year ahead, 25 at a time. A day off is stepped over, not counted, so the streak number counts
+  study days only. On a shared tracker everyone shares one roster; per-person rosters come with
+  Supabase accounts. The 3:3 shifts need no names.
+- ST-L (owner, 29 Nov 2026): Make an account asks for the shift; the choice is required, with
+  "Not on a shift roster" for anyone without one.

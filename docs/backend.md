@@ -55,7 +55,7 @@ No programming needed; allow 10 minutes. Needs the V8 runtime.
 5. **Check it worked:** open
    <https://script.google.com/macros/s/AKfycbxbWfT-QHIqOAYU2DykLE_rVss4ewVKoWLpKW6j-I_U9heUYyvJ-l71j4oVwduKS4zVVA/exec>
    in a browser. It must say "CPG tracker service is running, " followed by `BACKEND_VERSION`
-   from `backend/Code.gs` (today "version with since and read-only requests unlocked (28 Nov 2026)").
+   from `backend/Code.gs` (today "version with a read-only demo (29 Nov 2026)").
    If it says only "CPG tracker service is running", or a page says "still running an older
    version of the backend", the address still runs the old code: in Manage deployments edit the
    deployment whose Web app URL is the address above, and choose New version.
@@ -68,8 +68,9 @@ No programming needed; allow 10 minutes. Needs the V8 runtime.
   row's passcode must be `demo` too. Its list has a banner with **Make an account** and **I already have a
   passcode**. With no signal, or no `demo` tracker, the passcode screen shows instead. Once a
   real tracker opens, the phone remembers it (`eas-cpg-signed-in-v1`) and never starts on the
-  demo again. The demo is shared: anything anyone marks in it is seen by everyone.
+  demo again. The demo is read only (C8): anything marked in it lasts until the app is closed.
 - **Make an account** (on the demo banner and the passcode screen) asks for a name and the
+  shift (for the streak's days off, saved in the new tracker once it opens), and the
   backend's "signup" action adds a `Trackers` row: label = the name, a new passcode, Created by
   "Signed up in the app". The passcode is shown with Copy and Start studying.
 - **Email:** the backend emails the Google account that deployed it, subject "CPG study app:
@@ -95,3 +96,6 @@ No programming needed; allow 10 minutes. Needs the V8 runtime.
   hour behind may have its edits reach other phones only when they next open the app.
 - C7 (owner, 29 Nov 2026): this backend is to be replaced by Supabase (`docs/supabase.md`, SB-A);
   it stays in use, and is still redeployed, until the switch.
+- C8 (owner, 29 Nov 2026): the demo saves nothing. The app never uploads its edits or keeps them
+  on the phone (only its passcode, so a reload opens it fresh), and the backend's `save` writes
+  nothing to the tracker labelled `demo`.

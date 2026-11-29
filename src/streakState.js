@@ -8,12 +8,12 @@
  * Days off (daysOffState.js) are stepped over: they neither add to a streak nor break it.
  * Depends on state.js, sync.js, logic.js, quizSchedule.js, daysOffState.js and constants.js.
  */
-import { state, saveSession } from './state.js';
+import { state, saveSession, isDemoLabel } from './state.js';
 import { scheduleSync } from './sync.js';
 import { nextTimestamp } from './logic.js';
 import { dayNumber } from './quizSchedule.js';
 import { isDayOff } from './daysOffState.js';
-import { STATUS, STREAK_ENTRY_ID, STREAK_DAYS_KEPT, DEMO_TRACKER_LABEL } from './constants.js';
+import { STATUS, STREAK_ENTRY_ID, STREAK_DAYS_KEPT } from './constants.js';
 
 /* ---------- Pure ---------- */
 
@@ -104,8 +104,8 @@ export function activityWeeks(days, today, weeks, dayIsOff = noDaysOff) {
   );
 }
 
-/** True when `label` is the demonstration tracker's label (any case, spaces ignored). */
-export const isDemoLabel = (label) => (label || '').trim().toLowerCase() === DEMO_TRACKER_LABEL;
+// Where the demo tracker is recognised; kept here too for the screens that already use it.
+export { isDemoLabel };
 
 /* ---------- Saved days ---------- */
 

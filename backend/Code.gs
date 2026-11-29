@@ -26,7 +26,7 @@ const MAX_CLOCK_AHEAD_MS = 5 * 60 * 1000;
 
 // Shown when the web app address is opened in a browser, so the owner can check that a redeploy
 // reached the address the app uses. Change it whenever the requests the backend accepts change.
-const BACKEND_VERSION = 'version without Add a job or Drive (28 Nov 2026)';
+const BACKEND_VERSION = 'version with a read-only demo (29 Nov 2026)';
 
 // The actions that write to the Sheet or the sign-up counter. Only these take the script lock,
 // so reads (open, demo, load, stats, edits, the editor page) never queue behind a save. Each
@@ -183,11 +183,16 @@ function loadTracker_(request, code) {
 }
 
 /**
- * `save`: writes the app's changes to a tracker and replies with its data as now saved (with
+ * `save`: writes the app's changes to a tracker (never to the demo) and replies with its data as now saved (with
  * `since`, only the entries edited after it), from the one read of the Data tab the save made.
  */
 function saveTracker_(request, code) {
-  if (!findTracker_(code)) return { ok: false, error: 'not-found' };
+  const tracker = findTracker_(code);
+  if (!tracker) return { ok: false, error: 'not-found' };
+  // The demo is shared by every visitor, so nothing marked in it is kept (owner, 29 Nov 2026).
+  if (normalise_(tracker.label) === DEMO_LABEL) {
+    return { ok: true, saved: 0, data: readData_(code, sinceOf_(request)) };
+  }
   const result = saveChanges_(code, Array.isArray(request.changes) ? request.changes : []);
   return {
     ok: true,

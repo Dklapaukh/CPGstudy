@@ -95,7 +95,7 @@ const { doGet, doPost, setup } = new Function(
 const post = (body) => JSON.parse(doPost({ postData: { contents: JSON.stringify(body) } }).text);
 
 test('opening the backend address says which version is live, so a redeploy can be checked', () => {
-  assert.match(doGet().text, /running, version without Add a job or Drive \(28 Nov 2026\)/);
+  assert.match(doGet().text, /running, version with a read-only demo \(29 Nov 2026\)/);
 });
 
 test('open: a tracker, and a wrong or old mentor passcode that is delayed after the lock', () => {
@@ -397,6 +397,14 @@ test('demo: opens the tracker labelled demo in any case, and says not-found when
   assert.equal(reply.ok, true);
   assert.equal(reply.code, 'demo-code');
   assert.equal(reply.label, 'Demo');
+  const saved = post({
+    action: 'save',
+    code: 'demo-code',
+    changes: [{ id: 'g1', s: 'c', n: '', t: Date.now() }],
+  });
+  assert.equal(saved.ok, true);
+  assert.equal(saved.saved, 0, 'nothing is written to the demo');
+  assert.equal(saved.data.g1, undefined);
 });
 
 test('signup: bot checks, the hourly cap, an email for each account, and a new tracker', () => {

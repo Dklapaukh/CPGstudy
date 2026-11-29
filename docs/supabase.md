@@ -1,8 +1,7 @@
 # Moving to Supabase (planned, not built)
 
 The owner chose Supabase as the new backend (plan 8.3 item 3, Option C; 29 Nov 2026). Nothing is
-built yet. This page says how it will work, in plain words, and the steps. Open questions are in
-the plan, section 8.3.
+built yet. This page says how it will work, in plain words, and the steps.
 
 ## How it works now and after
 
@@ -35,8 +34,13 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   extra entries and the merge rules stay the same, so most of the app does not change.
 - The manager and editor pages sign in the same way; who is a manager or editor is a table
   instead of a Sheet tab.
-- **Mentors** (SB-C): a mentor can see where each mentee is up to, read only, using the manager
-  page's tables for their mentees. How a mentee and mentor are linked is open (plan 8.3).
+- **Mentors** (SB-C, SB-E): a mentor can see where each mentee is up to, read only, using the
+  manager page's tables for their mentees. A mentee can add their mentor in Settings (by the
+  mentor's email) and remove them, and managers can assign mentors on the manager page.
+- **Sign-in** (SB-D): Microsoft work accounts, plus an emailed code or link for anyone else
+  (needs an email-sending service such as Resend or Brevo, usually with a domain of our own). If
+  work IT must approve the Microsoft sign-in, email only, since approval would likely take too
+  long.
 - **Days off:** the roster becomes each person's own (today it is shared by a tracker).
 
 ## Carrying the history across (SB-B)
@@ -71,7 +75,7 @@ fallback.
 
 ## Steps
 
-**Owner, before NZ:** ask IT the question above; answer the open questions in plan 8.3.
+**Owner, before NZ:** ask IT the question above.
 
 **Owner, back in NZ (about 45 minutes, Claude gives each click):**
 
@@ -93,7 +97,9 @@ the Security Advisor check. Then the owner tests on their phone, and the switch-
 
 - SB-A (owner, 29 Nov 2026): move the backend to Supabase (plan 8.3 item 3, Option C).
 - SB-B (owner, 29 Nov 2026): all current history carries over.
-- SB-C (owner, 29 Nov 2026): mentors can see where their mentees are up to. Claude's proposal,
-  to confirm: read only, through the manager page; accounts are personal (no shared trackers).
-- SB-D (owner, 29 Nov 2026): work Microsoft accounts preferred; personal accounts are the
-  fallback if IT approval is a problem (which kind is open, plan 8.3).
+- SB-C (owner, 29 Nov 2026): mentors can see where their mentees are up to, read only, through
+  the manager page; accounts are personal (no shared trackers).
+- SB-D (owner, 29 Nov 2026): sign-in is Option C, Microsoft work accounts plus an emailed code or
+  link; if IT approval is needed, Option D, email only.
+- SB-E (owner, 29 Nov 2026): mentee and mentor are linked both ways: the mentee adds their mentor
+  in Settings, and managers can assign mentors.
