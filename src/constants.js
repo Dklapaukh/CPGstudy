@@ -316,5 +316,24 @@ export const STREAK_DAYS_KEPT = 750;
 // The tracker label used for demonstrations: a double tap on its rat switches today's streak
 // off and on (owner, 17 Nov 2026). Compared without case or surrounding spaces.
 export const DEMO_TRACKER_LABEL = 'demo';
+// Days off (feature 24): a rostered day off or a day marked off neither adds to the streak nor
+// breaks it. One extra entry (note = JSON { roster, extraDays }), so it needs no backend change.
+export const DAYS_OFF_ENTRY_ID = 'study-days-off';
+export const ROSTER_PATTERN = { FOUR_FOUR: '4:4', THREE_THREE: '3:3' };
+export const ROSTER_DAYS_ON = { '4:4': 4, '3:3': 3 }; // then as many days off
+// The first day on of each 4 on, 4 off shift (owner, 29 Nov 2026); every 8 days after repeats.
+export const FOUR_FOUR_SHIFTS = [
+  { id: 'green', name: 'Green', firstDayOn: '2026-12-01' },
+  { id: 'red', name: 'Red', firstDayOn: '2026-12-03' },
+  { id: 'brown', name: 'Brown', firstDayOn: '2026-12-05' },
+  { id: 'blue', name: 'Blue', firstDayOn: '2026-12-07' },
+];
+// Marked days off: from this many days back (a forgotten sick day) up to a year ahead, at most
+// MAX_RANGE days at a time.
+export const DAYS_OFF_LIMITS = { DAYS_BACK: 7, DAYS_AHEAD: 365, MAX_RANGE: 60 };
+// At most this many marked days are kept (the newest), so the note stays far below the
+// backend's 5000-character limit (about 6 characters a day).
+export const DAYS_OFF_MARKED_KEPT = 500;
+
 // Two taps closer together than this are a double tap; a single tap waits this long.
 export const DOUBLE_TAP_MS = 300;

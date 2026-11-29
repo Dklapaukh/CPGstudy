@@ -689,6 +689,32 @@ test('the Settings screen turns on dark mode and sets the review days with the w
   assert.ok($('a.settings-button[href="#settings"]'), 'the list header has the Settings button');
 });
 
+test('Settings sets a 4 on, 4 off roster and marks days off by hand', async () => {
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  const choose = (selector, value) => {
+    const select = $(selector);
+    select.value = value;
+    select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  };
+  choose('#roster-pattern', '4:4');
+  assert.ok($('#roster-shift'), 'the shift is asked for next');
+  choose('#roster-shift', 'green');
+  const session = () => JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
+  const daysOff = () => JSON.parse(session().s['study-days-off'].n);
+  assert.deepEqual(daysOff().roster, { pattern: '4:4', shift: 'green' });
+  assert.match($('.days-off-group').textContent, /Today is day \d of 8/);
+  click($('#days-off-add'));
+  assert.equal(daysOff().extraDays.length, 1, 'today is marked off');
+  assert.equal($$('.days-off-list__item').length, 1);
+  click($('[data-days-off-remove]'));
+  assert.deepEqual(daysOff().extraDays, []);
+  choose('#roster-pattern', '');
+  assert.equal(daysOff().roster, null, 'No roster clears it');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Data tab of Settings shows the streak and study stats', async () => {
   dom.window.location.hash = '#stats';
   await sleep(30);

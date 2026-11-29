@@ -70,6 +70,8 @@ Publishing (push to `main`) and the `content/guidelines.js` rule are in `CLAUDE.
 | 21   | Scenario levels, openings, variation cards and competency ratings, `docs/scenario-variations.md` | Built 26 Nov 2026 (SC-N to SC-P, SC-R, SC-U); SC-Q dropped |
 | 22   | Level benchmark and "move on" sets, 5 scenarios per learner level (SC-L) | Built 26 Nov 2026 |
 | 23   | Anonymised jobs: kept outside the app (SharePoint page and work form), `docs/anonymised-jobs.md` | Built 26 Nov 2026; Option C 28 Nov 2026 (AJ-L) |
+| 24   | Streak days off: 4:4 or 3:3 roster and days marked off, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J, ST-K) |
+| 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Planned 29 Nov 2026 (SB-A to SB-D)       |
 
 ### 8.2 Decisions
 
@@ -77,7 +79,7 @@ Each feature's decisions are listed at the end of its doc, under the codes used 
 comments: list and queue (L to S, R4, R8) in `list-and-settings.md`; PDF and updates (D, I, T to
 V, Y, R13) in `content-updates.md`; medicines quiz (E, Z1 to Z22, GM-A) in `medicines-quiz.md`;
 guideline quiz (Z12 to Z16, PG-) in `guideline-quiz.md`; MT- in `medicine-test.md`; MV-, SC-G in
-`manager.md`; ED-, SC-D in `editor.md`; ST- in `streak-and-stats.md`; SC- in `scenarios.md`;
+`manager.md`; ED-, SC-D in `editor.md`; ST- in `streak-and-stats.md`; SB- in `supabase.md`; SC- in `scenarios.md`;
 SC-K, SC-N to SC-U in `scenario-variations.md`; AJ- in `anonymised-jobs.md`; C2, C4, C5 in `backend.md`.
 
 Decisions across the whole app:
@@ -106,17 +108,24 @@ Decisions across the whole app:
    `content/practice-level-overrides.js`).
    Option B: leave it as built: Paramedics do not get the Eclampsia card.
 
-3. **Replacing the Google Sheet backend** (asked 18 Nov 2026). The app reaches the backend only
-   through `src/api.js` (one address; seven actions plus the two editor ones in `backend/Code.gs`), so a move means a new
-   backend, a new `BACKEND_URL` and copying the Sheet's rows; the screens stay as they are. The
-   people lists (Managers, Assignments, Editors) are now edited by hand in the Sheet and would
-   need another way to edit them.
-   Option A: harden what exists first: store passcodes hashed in the Sheet, and limit who the
-   Sheet is shared with. Smallest change; the Sheet's speed and size limits stay.
-   Option B: Cloudflare Workers with a D1 database: the same nine actions rewritten as a Worker,
-   passcodes hashed. Closest to today's design; the free plan does not pause when idle.
-   Option C: Supabase (Postgres with sign-in and row-level security): real per-person accounts.
-   Most secure, biggest rewrite; free projects pause after a week without use.
+3. **Supabase: which personal accounts, if work Microsoft sign-in is not possible or for people
+   without one** (SB-D, asked 29 Nov 2026). First ask work IT (question in `docs/supabase.md`).
+   Option A: Microsoft work accounts only; everyone must have one.
+   Option B: Microsoft work accounts, plus "Sign in with Google" for everyone else. No email
+   service is needed; most people have a Google account.
+   Option C: Microsoft work accounts, plus sign-in by an emailed code or link to any email
+   address. Needs a free email-sending service (such as Resend or Brevo) set up in Supabase,
+   which usually needs a web address (domain) of your own.
+   Option D: personal email only (as C, without Microsoft). No IT approval needed.
+4. **Supabase: how a mentee and a mentor are linked** (SB-C, asked 29 Nov 2026).
+   Option A: the mentee adds their mentor in Settings (by the mentor's email) and can remove
+   them; the mentor then sees the mentee on the manager page.
+   Option B: managers assign mentors to mentees on the manager page.
+   Option C: both.
+   Also to confirm: mentors only look (read only), and accounts are personal, with no shared
+   trackers.
+5. **Streak days off, ST-K** (asked 29 Nov 2026): confirm days can be marked off from 7 days
+   back to a year ahead, 60 days at a time, and that the 3:3 shifts need no names.
 
 ### 8.4 Open tasks (owner, by hand)
 
@@ -225,6 +234,14 @@ scenarios) and `indigestion-johnsonville` (Paramedic and ICP); for Paramedic,
 and `wrist-and-a-fever`. There are now 49 scenarios (23, 9 and 17); 8 Complex suit ICP and 13
 suit Paramedic. Editors review them on the editor page.
 
+**Streak days off and Supabase (29 Nov 2026).** Feature 24 is built: in Settings > General a
+learner picks a 4:4 shift (Green, Red, Brown, Blue) or a 3:3 cycle day, and marks leave or swaps;
+days off neither add to nor break the streak. Not yet seen on a phone (checked by the automatic
+tests only). The owner chose Supabase (feature 25, `docs/supabase.md`): Microsoft work sign-in
+preferred, history carried over, mentors can see mentees. Open: 8.3 items 3 to 5. When the owner
+is back in NZ (about 3 Dec): redeploy the current backend (8.4 task 1) so it serves until the
+switch, ask IT the question in `docs/supabase.md`, then the Supabase steps there.
+
 **Next.**
 
 1. Editors review the 9 new Complex scenarios. Ideas not yet written: anaphylaxis needing IV
@@ -235,7 +252,7 @@ suit Paramedic. Editors review them on the editor page.
 2. Possible: filter the cards by the learner's level; a "Do first" field (SC-T) in place of the
    note in `bus-v-pedestrians`' intention; the bank of overdoses by medicine class.
 
-Open owner questions: 8.3 items 1 to 3.
+Open owner questions: 8.3 items 1 to 5.
 
 **Known gaps and possible follow-ups.** The `demo` tracker is shared by every visitor, so marks
 mix (it could be read-only). A score only compares well when the same mentor rates consistently. Possible: a best score for

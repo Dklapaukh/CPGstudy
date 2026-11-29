@@ -8,15 +8,36 @@
   counts nothing. `recordQuizFinished` in `src/streakState.js` is called by each one.
 - The days are saved as one extra entry, `study-streak` (note = `{ "days": [day numbers] }`, the
   last 750 kept), merged like any other entry, so two phones on one tracker share the streak.
-- The **streak** is the number of days in a row ending today. Until something is finished
-  today, a streak that ended yesterday still shows and can be kept going; a day missed sets it
-  back to 0.
+- The **streak** is the number of study days in a row ending today, stepping over days off (see
+  below). Until something is finished today, a streak that ended yesterday still shows and can
+  be kept going; a day on missed sets it back to 0.
 - **Top bar:** the rat and the day count, sad until today's activity is done, powered up once
   it is. It opens the Data tab.
 - **Celebration:** the first activity of the day shows a full-screen power-up with the count
   ticking over, until Continue.
 - **Demo tracker:** a double tap on the rat switches today's streak off and on, to show the
   celebration (owner, 17 Nov 2026). One tap opens the Data tab as usual.
+
+## Days off (feature 24)
+
+A day off neither adds to the streak nor breaks it; a quiz finished on one still counts as a
+study day. Set in Settings > General, "Streak days off" (`src/views/daysOffView.js`); the logic is
+`src/daysOffState.js`. Saved as one extra entry, `study-days-off` (note = `{ roster, extraDays }`),
+so it belongs to the tracker and every phone on it shares it.
+
+- **Roster:** No roster, 4 on, 4 off, or 3 on, 3 off.
+  - **4 on, 4 off:** choose the shift. First days on (owner): Green 1 Dec 2026, Red 3 Dec,
+    Brown 5 Dec, Blue 7 Dec; each repeats every 8 days (`FOUR_FOUR_SHIFTS` in
+    `src/constants.js`). Saved as the shift's name, so a wrong date is fixed in one place.
+  - **3 on, 3 off:** "Today is" day 1 to 6 of the cycle (days 1 to 3 on). Saved as the day
+    number of a first day on.
+  - A line says where today falls, such as "Today is day 2 of 8: on shift."
+- **Other days off** (leave, swaps, sick days): a first and last day and Add days off; at most 60
+  days at a time, from 7 days ago up to a year ahead. Recent and coming runs are listed, each with
+  Remove. The newest 500 marked days are kept.
+- **On screen:** on a day off with no quiz yet, the rat's label and the Data tab say "Day off
+  today: your streak is safe". The Data tab's 12-week grid shows days off striped; the longest
+  streak also steps over them.
 
 ## Data tab (Settings, `#stats`)
 
@@ -42,3 +63,9 @@ Read only, drawn from what is already saved (`src/views/dataView.js`):
 - ST-H (owner, 18 Nov 2026): power-up moves like a super-Saiyan charge (no hair), burst at 2 s,
   plain CSS keyframes.
 - ST-I (owner, 19 Nov 2026): any finished Quiz-tab activity counts, scenario runs included.
+- ST-J (owner, 29 Nov 2026): days off by roster and by hand (Option C). 4 on, 4 off by colour
+  with the dates above; 3 on, 3 off by asking which day of the 6-day cycle today is.
+- ST-K (Claude, 29 Nov 2026; owner to confirm): days can be marked off from 7 days back (a
+  forgotten sick day) to a year ahead, 60 at a time. A day off is stepped over, not counted, so
+  the streak number counts study days only. On a shared tracker everyone shares one roster;
+  per-person rosters come with Supabase accounts.

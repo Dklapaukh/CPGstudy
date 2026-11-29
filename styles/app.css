@@ -536,6 +536,41 @@ h1 {
   font-weight: 600;
   cursor: pointer;
 }
+.settings-select {
+  min-height: 44px;
+  max-width: 60%;
+  font-size: 1rem;
+}
+/* Streak days off: the first and last day inputs, then the list of marked days with Remove */
+.days-off-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+.days-off-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+.days-off-form__field input {
+  min-height: 44px;
+  font-size: 1rem;
+}
+.days-off-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.days-off-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 52px;
+  border-top: 1px solid var(--colour-line);
+}
 .settings-hint {
   color: var(--colour-muted);
   font-size: 0.85rem;
@@ -2830,6 +2865,10 @@ td.table-cell--coloured {
 }
 .activity__day--done {
   background: var(--colour-green);
+}
+/* A day off: striped, so it reads as "not a gap" without relying on colour alone */
+.activity__day--off {
+  background: repeating-linear-gradient(135deg, var(--colour-line) 0 2px, transparent 2px 4px);
 }
 .activity__day--today {
   outline: 2px solid #f5c451;

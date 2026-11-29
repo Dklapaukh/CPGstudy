@@ -3,13 +3,7 @@
  * find the button or box by its data-action or id, so redrawing a screen never re-attaches them.
  */
 import { showPendingCelebration, demoStreakTap } from './views/streakView.js';
-import {
-  currentStreak,
-  streakDays,
-  todayNumber,
-  recordQuizFinished,
-  forgetTodayForDemo,
-} from './streakState.js';
+import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
 import { state, markSignedInBefore } from './state.js';
 import { sendRequest } from './api.js';
 import {
@@ -455,7 +449,7 @@ function quizOpenGuideline() {
  * plays the power-up as a finished quiz would. Lets the owner show the celebration on demand.
  */
 function toggleDemoStreak() {
-  if (currentStreak(streakDays(), todayNumber()).isActive) {
+  if (todayStreak().isActive) {
     forgetTodayForDemo();
     renderList();
     return;

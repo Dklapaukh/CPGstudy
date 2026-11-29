@@ -1,15 +1,17 @@
 /*
  * The Settings screen (#settings): the tracker with its Switch tracker button, dark mode, and a
  * wheel (like the iPhone's) for how many days after Complete a guideline is marked for review.
- * Its Data tab (#stats) shows the study stats (dataView.js).
+ * Its Data tab (#stats) shows the study stats (dataView.js); the streak days off group is in
+ * daysOffView.js.
  * The listeners are attached here, so this file is self-contained. Depends on state.js,
- * settingsState.js, theme.js, logic.js, dataView.js and constants.js.
+ * settingsState.js, theme.js, logic.js, dataView.js, daysOffView.js and constants.js.
  */
 import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
 import { isDarkMode, setDarkMode } from '../theme.js';
 import { escapeHtml } from '../logic.js';
 import { dataHtml } from './dataView.js';
+import { daysOffHtml, attachDaysOff } from './daysOffView.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -55,7 +57,9 @@ function tabsHtml(showData) {
     ${tab(SETTINGS_HASH, 'General', !showData)}${tab(STATS_HASH, 'Data', showData)}</nav>`;
 }
 
-/** The General tab: the tracker, dark mode and the review-after wheel. */
+const sharedNote = () => (state.label ? 'Shared with everyone who has this passcode.' : '');
+
+/** The General tab: the tracker, dark mode, the review-after wheel and the streak days off. */
 function generalHtml(days) {
   return `${trackerGroupHtml()}
     <section class="settings-group" aria-label="Appearance">
@@ -68,8 +72,9 @@ function generalHtml(days) {
       review this many days after they're marked Complete</p>
       ${wheelHtml(days)}
       <p class="settings-hint" id="review-days-summary">${summaryText(days)}
-      ${state.label ? 'Shared with everyone who has this passcode.' : ''}</p>
-    </section>`;
+      ${sharedNote()}</p>
+    </section>
+    ${daysOffHtml(sharedNote())}`;
 }
 
 /** Draws the Settings screen; `showData` opens the Data tab (stats). */
@@ -173,4 +178,12 @@ function attachListeners(startDays) {
     setDarkMode(event.target.checked);
   });
   attachWheel(startDays);
+  attachDaysOff(app, redrawKeepingPlace);
+}
+
+/** Draws the General tab again where the learner was on it (after a days-off change). */
+function redrawKeepingPlace() {
+  const scrolled = window.scrollY;
+  renderSettingsScreen(false);
+  window.scrollTo(0, scrolled);
 }

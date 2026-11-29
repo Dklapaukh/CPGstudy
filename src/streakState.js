@@ -5,12 +5,14 @@
  * (STREAK_ENTRY_ID, note = JSON { days: [day numbers] }), so it is uploaded and merged like any
  * other entry and needs no backend change (its id has no prefix the backend reads).
  * The pure functions take the days and return numbers, so they are tested without the page.
- * Depends on state.js, sync.js, logic.js, quizSchedule.js and constants.js.
+ * Days off (daysOffState.js) are stepped over: they neither add to a streak nor break it.
+ * Depends on state.js, sync.js, logic.js, quizSchedule.js, daysOffState.js and constants.js.
  */
 import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
 import { nextTimestamp } from './logic.js';
 import { dayNumber } from './quizSchedule.js';
+import { isDayOff } from './daysOffState.js';
 import { STATUS, STREAK_ENTRY_ID, STREAK_DAYS_KEPT, DEMO_TRACKER_LABEL } from './constants.js';
 
 /* ---------- Pure ---------- */
@@ -26,29 +28,41 @@ export function parseStreakDays(note) {
   }
 }
 
-/** How many days in a row end on `lastDay` (0 when `lastDay` is not in the set). */
-function runEndingOn(daySet, lastDay) {
-  let length = 0;
-  while (daySet.has(lastDay - length)) length += 1;
-  return length;
-}
+const noDaysOff = () => false;
 
 /**
- * The streak on `today`: { count, isActive }. Active means a quiz was finished today. A streak
- * finished yesterday still counts (it can be kept alive today) but is not active.
+ * The streak on `today`: { count, isActive, isDayOff }. Active means a quiz was finished today.
+ * A streak finished yesterday still counts (it can be kept alive today) but is not active. Days
+ * off (`isDayOff(day)`, daysOffState.js) without a quiz are stepped over: they neither count nor
+ * break the streak. `isDayOff` in the result says today is a day off with no quiz yet.
  */
-export function currentStreak(days, today) {
+export function currentStreak(days, today, dayIsOff = noDaysOff) {
   const daySet = new Set(days);
-  if (daySet.has(today)) return { count: runEndingOn(daySet, today), isActive: true };
-  return { count: runEndingOn(daySet, today - 1), isActive: false };
+  const isActive = daySet.has(today);
+  const earliest = days.length ? Math.min(...days) : today;
+  let count = 0;
+  for (let day = isActive ? today : today - 1; day >= earliest; day -= 1) {
+    if (daySet.has(day)) count += 1;
+    else if (!dayIsOff(day)) break;
+  }
+  return { count, isActive, isDayOff: !isActive && dayIsOff(today) };
 }
 
-/** The longest run of days in a row. `days` sorted ascending. */
-export function longestStreak(days) {
+/** True when every day strictly between `firstDay` and `lastDay` is a day off. */
+function onlyDaysOffBetween(firstDay, lastDay, dayIsOff) {
+  for (let day = firstDay + 1; day < lastDay; day += 1) {
+    if (!dayIsOff(day)) return false;
+  }
+  return true;
+}
+
+/** The longest run of quiz days with nothing but days off between them. `days` sorted ascending. */
+export function longestStreak(days, dayIsOff = noDaysOff) {
   let best = 0;
   let run = 0;
   days.forEach((day, index) => {
-    run = index > 0 && day === days[index - 1] + 1 ? run + 1 : 1;
+    const joined = index > 0 && onlyDaysOffBetween(days[index - 1], day, dayIsOff);
+    run = joined ? run + 1 : 1;
     best = Math.max(best, run);
   });
   return best;
@@ -77,15 +91,15 @@ export function ratRank(quizDays) {
 
 /**
  * The last `weeks` weeks as columns of 7 days, oldest first, the last column ending today:
- * [[{ day, done }]]. `days` is any list of day numbers.
+ * [[{ day, done, off }]]. `days` is any list of day numbers; `off` says the day is a day off.
  */
-export function activityWeeks(days, today, weeks) {
+export function activityWeeks(days, today, weeks, dayIsOff = noDaysOff) {
   const daySet = new Set(days);
   const first = today - weeks * 7 + 1;
   return Array.from({ length: weeks }, (_, week) =>
     Array.from({ length: 7 }, (_, weekday) => {
       const day = first + week * 7 + weekday;
-      return { day, done: daySet.has(day) };
+      return { day, done: daySet.has(day), off: dayIsOff(day) };
     }),
   );
 }
@@ -102,6 +116,9 @@ export const streakDays = () => {
   const entry = state.entries[STREAK_ENTRY_ID];
   return parseStreakDays(entry && entry.n);
 };
+
+/** The open tracker's streak today, with its days off: { count, isActive, isDayOff }. */
+export const todayStreak = () => currentStreak(streakDays(), todayNumber(), isDayOff);
 
 // Set when a finished quiz starts today's streak; the screen shows the celebration and clears it.
 let celebrationPending = false;

@@ -30,6 +30,7 @@ How each part works, one file each in `docs/`:
 - [Manager view](docs/manager.md)
 - [Editor page](docs/editor.md)
 - [Backend, demo and sign-up](docs/backend.md): the Google Sheet backend and redeploying it
+- [Moving to Supabase](docs/supabase.md): the planned new backend with real sign-in; how it works and the steps
 - [Behaviour checklist](docs/behaviour-checklist.md)
 
 ## Structure
@@ -52,6 +53,7 @@ How each part works, one file each in `docs/`:
 | `src/medicineTest.js`, `src/medicineTestState.js`                         | Medicine test: one medicine's cards as tick-all and one-of-four questions; best scores.           |
 | `src/practiceLevels.js`, `content/practice-level-overrides.js`            | Medicines quiz ATP filter: reads the 1.1 table (pure); hand-set rows for unmatched medicines.     |
 | `src/streakState.js`                                                      | Study streak: the days with a finished Quiz-tab activity, saved as one extra entry.               |
+| `src/daysOffState.js`, `src/views/daysOffView.js`                         | Streak days off: the roster and days marked off (pure logic and saving); the Settings group.      |
 | `src/report.js`                                                           | "Report a mistake or request" email.                                                              |
 | `src/updates.js`, `src/updateState.js`, `version.json`                    | Update prompt: pure logic, checking and downloading, the published date and file list.            |
 | `src/views/`                                                              | One file per screen or screen part.                                                               |
@@ -109,6 +111,7 @@ path, so new features need no backend change. Do not edit these rows by hand.
 | `medicine-test-<medicine id>` | Medicine test best score per practice level, as JSON  | up to 45         |
 | `scenario-run-<scenario id>`  | Run count and the last 3 runs with debriefs, as JSON  | one per scenario |
 | `study-streak`                | The study days (last 750), as JSON                    | 1                |
+| `study-days-off`              | Streak roster and days marked off, as JSON            | 1                |
 
 The backend cuts a note at 5000 characters. A whole entry is replaced on save, so two phones
 changing the same entry before syncing keep only the newer one.

@@ -93,3 +93,5 @@ No programming needed; allow 10 minutes. Needs the V8 runtime.
 - C6 (28 Nov 2026): the lock is taken only for writes; a save reads the Data tab once and
   batches its writes; `since` trims load and save replies. A phone whose clock is more than an
   hour behind may have its edits reach other phones only when they next open the app.
+- C7 (owner, 29 Nov 2026): this backend is to be replaced by Supabase (`docs/supabase.md`, SB-A);
+  it stays in use, and is still redeployed, until the switch.

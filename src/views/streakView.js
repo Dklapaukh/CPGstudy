@@ -5,22 +5,17 @@
  * tap on the rat switches today's streak off and on again (owner, 17 Nov 2026).
  * Depends on streakState.js, constants.js and ratDrawings.js.
  */
-import {
-  currentStreak,
-  streakDays,
-  todayNumber,
-  takeCelebration,
-  isDemoTracker,
-} from '../streakState.js';
+import { todayStreak, takeCelebration, isDemoTracker } from '../streakState.js';
 import { DOUBLE_TAP_MS, STATS_HASH } from '../constants.js';
 import { ratSvg, hypeRatSvg } from './ratDrawings.js';
 
 /** The top-bar button: the rat and the day count. It opens the Data tab of Settings. */
 export function streakButtonHtml() {
-  const { count, isActive } = currentStreak(streakDays(), todayNumber());
-  const label = isActive
-    ? `${count}-day streak. Today's quiz is done.`
-    : `Streak ${count} ${count === 1 ? 'day' : 'days'}. Finish a quiz today to keep it going.`;
+  const { count, isActive, isDayOff } = todayStreak();
+  const days = `Streak ${count} ${count === 1 ? 'day' : 'days'}.`;
+  let label = `${days} Finish a quiz today to keep it going.`;
+  if (isActive) label = `${count}-day streak. Today's quiz is done.`;
+  else if (isDayOff) label = `${days} Day off today: your streak is safe.`;
   const classes = `streak-button${isActive ? ' streak-button--active' : ''}`;
   const inside = `${ratSvg(isActive)}<span>${count}</span>`;
   // The demo tracker gets a button, so a double tap can switch today's streak off and on.
@@ -80,7 +75,7 @@ function celebrationStageHtml() {
  */
 export function showPendingCelebration() {
   if (!takeCelebration()) return;
-  const { count } = currentStreak(streakDays(), todayNumber());
+  const { count } = todayStreak();
   const overlay = document.createElement('div');
   overlay.className = 'streak-celebration';
   overlay.setAttribute('role', 'dialog');
