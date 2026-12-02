@@ -77,14 +77,17 @@ fallback.
 
 **Owner, before NZ:** ask IT the question above.
 
-**Owner, back in NZ (about 45 minutes, Claude gives each click):**
+**Owner, back in NZ (about 1 hour, Claude gives each click):**
 
-1. Create a free Supabase account and a project (region: Sydney, the nearest). Send Claude the
-   project URL and the publishable (anon) key; these are safe to share. Never share the
-   `service_role` key or the database password.
-2. For Microsoft sign-in: create a free Azure account, register the app in Microsoft Entra ID,
-   make a client secret and paste the client ID and secret into Supabase (Authentication >
-   Providers > Azure). Limit sign-in to the work organisation's tenant.
+0. **Lock the doors first (about 15 minutes):** turn on MFA for GitHub and Google, and protect
+   `main` on GitHub. What MFA is and every click are in `docs/security.md`, "Turning on MFA".
+1. Create a free Supabase account and a project (region: Sydney, the nearest), and turn on MFA
+   for the Supabase account straight away (`docs/security.md`). Send Claude the project URL and
+   the publishable (anon) key; these are safe to share. Never share the `service_role` key or
+   the database password.
+2. For Microsoft sign-in: create a free Azure account (it asks for MFA as you set it up), register
+   the app in Microsoft Entra ID, make a client secret and paste the client ID and secret into
+   Supabase (Authentication > Providers > Azure). Limit sign-in to the work organisation's tenant.
 3. Paste the database set-up file Claude writes (`supabase/schema.sql`) into Supabase's SQL
    Editor and press Run.
 4. Download the Sheet's tabs as CSV files for the copy script.

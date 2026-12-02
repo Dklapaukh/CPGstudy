@@ -225,7 +225,8 @@ off neither add to nor break the streak. The demo now keeps nothing (feature 26)
 half needs the redeploy (8.4 task 1). None of it is seen on a phone yet (automatic tests only).
 The owner chose Supabase (feature 25, `docs/supabase.md`): Microsoft work sign-in plus email
 (email only if IT approval is needed), history carried over, mentors see mentees read only.
-When the owner is back in NZ (about 3 Dec): redeploy the current backend (8.4 task 1), ask IT
+When the owner is back in NZ (about 3 Dec): redeploy the current backend (8.4 task 1), turn on
+MFA and protect `main` (`docs/security.md`, step 0 in `docs/supabase.md`), ask IT
 the question in `docs/supabase.md`, then the Supabase steps there.
 
 **Next.**

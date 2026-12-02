@@ -47,6 +47,47 @@ sign-in and row level security (RLS) are what make private data possible.
 - [ ] Pro plan for daily backups once people rely on it.
 - [ ] Know who to tell, and how, if data gets out.
 
+## Turning on MFA
+
+**What it is.** MFA (multi-factor authentication, also called 2-step verification or two-factor)
+means signing in needs your password **and** something only you have, usually your phone. If
+someone steals or guesses your password, they still cannot get in. It matters here because
+whoever gets into your GitHub can change the app on every phone, and whoever gets into your
+Google account can read every passcode in the Sheet.
+
+**Before you start.** Put an authenticator app on your phone: Microsoft Authenticator or Google
+Authenticator (free; use one for everything). Each site shows a square barcode (QR code); the app
+scans it and from then on shows a 6-digit code that changes every 30 seconds. When signing in,
+type the code after your password. Some sites offer a **passkey** instead (your phone's face or
+fingerprint unlock); that is just as good and quicker.
+
+**Recovery codes.** Every site gives you a list of one-time backup codes when you turn MFA on.
+They are the only way in if you lose your phone. Save them somewhere safe that is not your phone
+(a password manager, or printed and kept at home). Menu names below may differ slightly; look for
+"Security", "Two-factor" or "2-Step Verification".
+
+1. **GitHub** (most important): top-right picture > Settings > Password and authentication >
+   Enable two-factor authentication. Choose "Authenticator app", scan the code, type the 6
+   digits, then download the recovery codes. GitHub may also offer a passkey; add it too.
+2. **Google** (the account that owns the Sheet and the Apps Script): go to
+   <https://myaccount.google.com/security> > 2-Step Verification > Get started. Add the
+   authenticator app ("Authenticator") rather than text messages, which can be intercepted.
+   Save the backup codes from the same page.
+3. **Supabase** (once the account exists): your account menu > Account preferences > Security >
+   add an authenticator app.
+4. **Azure / Microsoft**: asks for MFA itself when you create the account; follow its prompts
+   with the same authenticator app.
+
+**Protect `main` on GitHub** (stops anyone, or a mistake, deleting or overwriting the app's
+history): on <https://github.com/Dklapaukh/CPGstudy> > Settings > Rules > Rulesets > New ruleset
+
+> New branch ruleset. Name it "protect main", Enforcement status "Active", Target branches > Add
+> target > Include default branch. Tick **Restrict deletions** and **Block force pushes** only
+> (leave "Require a pull request" off, so Claude can keep pushing updates). Press Create.
+
+**Secret scanning** (warns if a password or key is ever pushed): Settings > Code security (or
+Advanced Security) > turn on Secret scanning and Push protection. Free for public repos.
+
 ## Decisions
 
 - SEC-A (owner, 3 Dec 2026): security work follows the Supabase move; the "now" items can be
