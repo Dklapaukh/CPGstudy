@@ -66,7 +66,7 @@ const VITAL_NAMES = Object.fromEntries(SCENARIO_VITALS);
 const HINTS = {
   complexity:
     '1 Common presentation, 2 Undifferentiated presentation (X or Y), 3 Complex or atypical (X and Y).',
-  load: 'single, delegation or several (several only when there is more than one patient).',
+  load: 'single or multiple (multiple only when there is more than one patient).',
   outcomes:
     'One per line, short and observable. The debrief lists them above the competency ratings.',
   variations:

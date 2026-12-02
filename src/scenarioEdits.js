@@ -197,8 +197,12 @@ export function liveScenarios(scenarios, edits) {
     .map((id) => edits[id])
     .filter((edit) => edit?.added && !edit.off && !fileIds.has(edit.added.id))
     .map((edit) => edit.added);
-  return [...written, ...added];
+  return [...written, ...added].map(withCurrentLoad);
 }
+
+/** An edit saved before 3 Dec 2026 may say 'delegation': that is one patient now. */
+const withCurrentLoad = (scenario) =>
+  scenario.load === 'delegation' ? { ...scenario, load: 'single' } : scenario;
 
 /* ---------- New scenarios ---------- */
 
@@ -509,13 +513,15 @@ function readGuidelineNumbers(text, guidelineIdOfNumber) {
   return { value: [...new Set(numbers.map(guidelineIdOfNumber))] };
 }
 
-/** A scene load typed as its key or name ("delegation", "Several patients"). */
+/** A scene load typed as its key, name or chip text ("single", "Multiple patients", "multiple"). */
 function readLoad(text) {
   const typed = text.toLowerCase();
-  const key = Object.keys(SCENARIO_LOADS).find(
-    (each) => each === typed || SCENARIO_LOADS[each].name.toLowerCase() === typed,
+  const key = Object.keys(SCENARIO_LOADS).find((each) =>
+    [each, `${each} patients`, SCENARIO_LOADS[each].name, SCENARIO_LOADS[each].short].some(
+      (name) => name.toLowerCase() === typed,
+    ),
   );
-  return key ? { value: key } : { error: 'Write single, delegation or several.' };
+  return key ? { value: key } : { error: 'Write single or multiple.' };
 }
 
 /**

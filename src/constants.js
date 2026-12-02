@@ -234,8 +234,8 @@ export const SCENARIO_THEMES = [
   { name: 'Rural', rural: true },
 ];
 export const SCENARIO_HASH_PREFIX = 'scenario-';
-// Two filters (decision 19 Nov 2026, option B): the scenario's level, and the team and scene
-// load on top of it. The levels (SC-O, SC-U, 26 Nov 2026): 1 one condition to assess in a
+// Two filters (decision 19 Nov 2026, option B; simplified 3 Dec 2026): the scenario's level,
+// and whether it has one patient or more. Delegation is no longer a load of its own. The levels (SC-O, SC-U, 26 Nov 2026): 1 one condition to assess in a
 // structured way; 2 a story that fits more than one condition (X or Y); 3 two problems at once
 // (X and Y). Severity is separate, so an arrest can be level 1. `short` is the chip's text.
 export const SCENARIO_COMPLEXITY = {
@@ -245,8 +245,7 @@ export const SCENARIO_COMPLEXITY = {
 };
 export const SCENARIO_LOADS = {
   single: { name: 'Single patient', short: 'Single' },
-  delegation: { name: 'Delegation', short: 'Delegate' },
-  several: { name: 'Several patients', short: 'Several' },
+  several: { name: 'Multiple patients', short: 'Multiple' },
 };
 // Who a scenario suits (decision 24 Nov 2026), lowest first. A scenario may suit several; editors
 // set them on the editor page while reviewing. `short` is the pill's and dropdown's text.

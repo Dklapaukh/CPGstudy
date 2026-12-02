@@ -8,21 +8,30 @@ Each scenario has two tags (decision 19 Nov 2026, SC-E), which replaced the old 
   presentation, 2 Undifferentiated presentation (the story fits more than one condition), 3
   Complex or atypical (two problems at once) (`SCENARIO_COMPLEXITY`). The list is grouped by
   it. Severity is separate, so an arrest can be a common presentation.
-- **Scene load:** Single patient, Delegation or Several patients (`SCENARIO_LOADS`).
+- **Patients** (stored as `load`): Single patient or Multiple patients (`SCENARIO_LOADS`, keys
+  `single` and `several`). Delegation is not its own tag (SC-W): it is one way to make a
+  scenario more complex, through a Scene load variation card.
 
 A scenario may also have the **levels it suits** (decision 24 Nov 2026): any of Student,
 Graduate paramedic, Supervised paramedic, Paramedic and Intensive care paramedic
-(`SCENARIO_LEVELS`, the optional `levels` field). They show as a "Suits …" pill, and once any
-scenario has levels a **Suits** dropdown filters the list. Editors set them while reviewing. A
-**Benchmark set** dropdown shows one learner level's 5 scenarios in order (SC-L,
-`content/scenario-sets.js` with the editors' changes; see [Scenario design](scenario-variations.md)).
+(`SCENARIO_LEVELS`, the optional `levels` field). They show as a "Suits …" pill. Editors set
+them while reviewing.
 
-Two rows of chips (All plus the three of each) and a theme dropdown filter the list. The themes
-are Paediatrics, Obstetrics, Mental health, Respiratory, Cardiac, Trauma, Toxicology, Elderly and
-Rural. A theme comes from the sections or guideline numbers of a scenario's guidelines
-(`SCENARIO_THEMES` in `src/constants.js`); Rural comes from the scenario's `rural` field. Once
-anything has been run, a progress table at the top gives, for each presentation and scene load,
-how many have been run and their average latest score.
+**The list** (simplified 3 Dec 2026, SC-W) has, top to bottom: a **Level** dropdown and a
+**Theme** dropdown; a **Complexity** chip row (All, Common, Undifferentiated, Complex) and a
+**Patients** chip row (All, Single, Multiple); then the scenarios, one card per complexity; then
+the **Your progress** fold (once anything has been run: for each complexity and number of
+patients, how many have been run and their average latest score). Choosing a level puts that
+level's **Benchmark set** first, as its own card in order, with a line saying it is a starting
+point and everything below suits the level too; the rest of the list is every other scenario
+that suits the level. A benchmark set is a benchmark, not all of a level's scenarios (SC-L,
+`content/scenario-sets.js` with the editors' changes; see
+[Scenario design](scenario-variations.md)). The chips and theme filter the benchmark card too.
+
+The themes are Paediatrics, Obstetrics, Mental health, Respiratory, Cardiac, Trauma, Toxicology,
+Elderly and Rural. A theme comes from the sections or guideline numbers of a scenario's
+guidelines (`SCENARIO_THEMES` in `src/constants.js`); Rural comes from the scenario's `rural`
+field.
 
 A scenario (`#scenario-<id>`) shows its tags, title, suburb and story, then, when it has any,
 **Give if asked (for the mentor)** (folded; SC-P): the facts the learner should find out by
@@ -133,3 +142,8 @@ next (for the mentor)". Staff jobs are not sent through the app: see
   no learner-facing changes until the review is complete.
 - SC-L (owner, 24 Nov 2026; after the rewrites): a benchmark set to place a learner at a level,
   and per-level "move on" series. Not designed yet.
+- SC-W (owner, 3 Dec 2026): a simpler list. Two tags only, complexity and single or multiple
+  patients: Delegation was just more complexity, so its 7 scenarios are Single patient and an
+  older saved `delegation` reads as single. One Level dropdown replaces Suits and Benchmark set:
+  the benchmark set shows first, then everything else that suits the level, since the sets are
+  benchmarks, not the only scenarios for a level.

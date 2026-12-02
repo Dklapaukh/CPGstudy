@@ -49,10 +49,10 @@ level to `content/scenario-sets.js`. The change is saved under the edit id `scen
 (`src/scenarioSets.js`) and reaches the app the next morning in `content/scenario-set-edits.js`.
 
 **New and deleted scenarios.** "+ New scenario" at the top of the Scenarios section opens one
-form (`#new-scenario`): title, suburb, story, intention, presentation, scene load, intended
+form (`#new-scenario`): title, suburb, story, intention, presentation, patients (single or multiple), intended
 outcomes (one per line), guidelines (CPG numbers) and one or more patients (up to 4), each with
 a label, background and all eight vitals. Every box is needed; several patients need the
-"several" scene load and a label each. Saving checks the whole scenario, gives it an id from its
+multiple-patients load and a label each. Saving checks the whole scenario, gives it an id from its
 title (`fall-at-the-marae`, with `-2` when taken) and saves it as `scenario|<id>` with the whole
 scenario under `added`. It is then changed in place like any other (there is no file version to
 review). "Delete this scenario" asks once more, then deletes it for good: a new scenario's edit

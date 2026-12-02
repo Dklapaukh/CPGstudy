@@ -889,17 +889,19 @@ test('Scenarios open from the Quiz choice; a guideline opened from one links bac
   assert.equal($('.scenario-group-title').textContent, 'Common presentation');
   assert.ok(!$('.scenario-progress'), 'no progress until something is run');
   click($('[data-action="scenario-complexity"][data-value="3"]'));
-  click($('[data-action="scenario-load"][data-value="delegation"]'));
+  click($('[data-action="scenario-load"][data-value="several"]'));
   assert.deepEqual(
     $$('.scenario-group-title').map((title) => title.textContent),
     ['Complex or atypical'],
   );
-  assert.ok($$('.scenario-row small').every((meta) => /Delegation/.test(meta.textContent)));
+  assert.ok($$('.scenario-row small').every((meta) => /Multiple patients/.test(meta.textContent)));
   assert.deepEqual(
     $$('.scenario-level-chips').map((row) => row.querySelectorAll('.filter-chip').length),
-    [4, 4],
-    'complexity and scene load each have All and three chips on one row',
+    [4, 3],
+    'complexity has All and three chips; patients has All, Single and Multiple',
   );
+  assert.ok(!$('[data-action="scenario-load"][data-value="delegation"]'), 'no Delegation chip');
+  click($('[data-action="scenario-load"][data-value=""]'));
   const themeChoice = $('#scenario-theme-choice');
   themeChoice.value = 'Obstetrics';
   themeChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -910,14 +912,23 @@ test('Scenarios open from the Quiz choice; a guideline opened from one links bac
   $('#scenario-theme-choice').value = '';
   $('#scenario-theme-choice').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   assert.equal($$('.scenario-row').length, allRows, 'All shows every scenario again');
-  const setChoice = $('#scenario-set-choice');
-  assert.equal(setChoice.options.length, 6, 'All scenarios and one set per learner level');
-  setChoice.value = 'paramedic';
-  setChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-  assert.equal($$('.scenario-row').length, 5, 'the Paramedic benchmark set has five');
-  assert.equal($$('.scenario-row b')[0].textContent, 'STEMI that arrests');
-  $('#scenario-set-choice').value = '';
-  $('#scenario-set-choice').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.ok(!$('#scenario-set-choice'), 'no separate Benchmark set dropdown');
+  const levelChoice = $('#scenario-level-choice');
+  assert.equal(levelChoice.options.length, 6, 'All levels and one per learner level');
+  levelChoice.value = 'paramedic';
+  levelChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  const benchmarkRows = $$('.scenario-benchmark .scenario-row');
+  assert.equal(benchmarkRows.length, 5, 'the Paramedic benchmark set has five, first');
+  assert.equal(benchmarkRows[0].querySelector('b').textContent, 'STEMI that arrests');
+  assert.ok(
+    $$('.scenario-row').length > 5,
+    'other scenarios that suit Paramedic follow the benchmark set',
+  );
+  const titles = $$('.scenario-row b').map((title) => title.textContent);
+  assert.equal(new Set(titles).size, titles.length, 'no scenario shows twice');
+  $('#scenario-level-choice').value = '';
+  $('#scenario-level-choice').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.ok(!$('.scenario-benchmark'));
   assert.equal($$('.scenario-row').length, allRows);
   dom.window.location.hash = '#scenario-long-lie';
   await sleep(30);

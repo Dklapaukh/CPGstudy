@@ -43,8 +43,8 @@ unless marked "by hand".
 - Medicine test: the practice level can be changed on its screen; tick questions toggle and
   Check; choice questions mark at once; the end shows the score and the best, and the picker
   shows "best n%".
-- Scenarios: in the Quiz choice; presentation and scene load chips and the theme and Benchmark
-  set dropdowns filter the list; a scenario shows its vitals, tags and guidelines; a guideline opened from it has
+- Scenarios: in the Quiz choice; Level and Theme dropdowns and Complexity and Patients chips
+  filter the list; a level shows its benchmark set first, then the rest that suit it; a scenario shows its vitals, tags and guidelines; a guideline opened from it has
   "Back to scenario", forgotten once another guideline is opened; Finish shows the PEARLS guide,
   the learner's level (starting on the last run's), what the scenario emphasises and one
   rating row per competency (six); Save the run gives the score, adds ticked guidelines to

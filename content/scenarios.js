@@ -5,8 +5,9 @@
  * Fields:
  *   id         short unique name, used in the address (#scenario-<id>)
  *   complexity 1 to 3, how clinically hard it is (SCENARIO_COMPLEXITY in src/constants.js)
- *   load       'single', 'delegation' or 'several': the team and scene load (SCENARIO_LOADS);
- *              'several' exactly when there is more than one patient
+ *   load       'single' or 'several' (SCENARIO_LOADS): 'several' exactly when there is more than
+ *              one patient. Delegation is not a load of its own (owner, 3 Dec 2026): it is one
+ *              way to make a scenario more complex (a Scene load variation card)
  *   title, suburb (Wellington, Porirua, Kāpiti or Hutt Valley), story (SC-P: sentence 1 the call
  *              notes, sentence 2 the history the mentor can give or let the learner find out)
  *   giveIfAsked facts the learner finds out by asking, such as what would give the answer away;
@@ -416,7 +417,7 @@ export const scenarios = [
   {
     id: 'cafe-anaphylaxis',
     complexity: 1,
-    load: 'delegation',
+    load: 'single',
     levels: ['grad', 'supervised', 'paramedic'],
     title: 'Café anaphylaxis',
     suburb: 'Te Aro',
@@ -471,7 +472,7 @@ export const scenarios = [
   {
     id: 'gym-collapse',
     complexity: 1,
-    load: 'delegation',
+    load: 'single',
     levels: ['supervised', 'paramedic'],
     title: 'Collapse at the gym',
     suburb: 'Trentham, Upper Hutt',
@@ -1840,7 +1841,7 @@ export const scenarios = [
   {
     id: 'birth-in-the-bathroom',
     complexity: 3,
-    load: 'delegation',
+    load: 'single',
     levels: ['grad', 'supervised', 'paramedic', 'icp'],
     title: 'Birth in the bathroom',
     suburb: 'Pukerua Bay',
@@ -1898,7 +1899,7 @@ export const scenarios = [
   {
     id: 'toddler-in-the-pool',
     complexity: 1,
-    load: 'delegation',
+    load: 'single',
     title: 'Toddler in the pool',
     suburb: 'Paraparaumu Beach',
     story:
@@ -1949,7 +1950,7 @@ export const scenarios = [
   {
     id: 'home-birth-haemorrhage',
     complexity: 1,
-    load: 'delegation',
+    load: 'single',
     levels: ['supervised', 'paramedic', 'icp'],
     title: 'Home birth haemorrhage',
     suburb: 'Te Horo',
@@ -2003,7 +2004,7 @@ export const scenarios = [
   {
     id: 'cant-talk-asthma',
     complexity: 1,
-    load: 'delegation',
+    load: 'single',
     levels: ['supervised', 'paramedic', 'icp'],
     title: "Can't talk",
     suburb: 'Ascot Park',
@@ -2061,7 +2062,7 @@ export const scenarios = [
   {
     id: 'stemi-arrest-tawa',
     complexity: 1,
-    load: 'delegation',
+    load: 'single',
     levels: ['supervised', 'paramedic', 'icp'],
     title: 'STEMI that arrests',
     suburb: 'Tawa',

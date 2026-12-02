@@ -1,6 +1,7 @@
 /*
- * Scenarios (Quiz > Scenarios): the list (#scenarios), grouped by complexity and filtered by
- * complexity and scene-load chips and a theme dropdown, with a progress fold; and one scenario
+ * Scenarios (Quiz > Scenarios): the list (#scenarios), filtered by level and theme dropdowns and
+ * complexity and patients chips; a chosen level's benchmark set comes first, then the rest
+ * grouped by complexity, then a progress fold; and one scenario
  * (#scenario-<id>). A scenario is only an opening for a mentor to run: story, suburb, vitals,
  * "give if asked" facts and patient background, the intention and intended outcomes (folded)
  * and its guidelines.
@@ -8,8 +9,8 @@
  * emphasises (its outcomes), a rating of each of the six competencies (SC-R), the guidelines the learner struggled with (they go to Guidelines to learn) and three short notes;
  * the run and its score are saved (scenarioRunState.js).
  * A guideline opened from here gets a "Back to scenario" link (state.scenarioReturn).
- * Scenarios come from content/scenarios.js with the editors' changes, new scenarios and deletions (content/scenario-edits.js). A Benchmark set dropdown
- * shows one learner level's set (SC-L, content/scenario-sets.js with content/scenario-set-edits.js).
+ * Scenarios come from content/scenarios.js with the editors' changes, new scenarios and deletions (content/scenario-edits.js). Choosing a level
+ * also shows its benchmark set (SC-L, content/scenario-sets.js with content/scenario-set-edits.js).
  * Depends on state.js, logic.js, guidelines.js, constants.js, scenarioEdits.js, scenarioSets.js,
  * scenarioLogic.js, scenarioRunState.js, scenarioMarkup.js and templates.js.
  */
@@ -90,10 +91,15 @@ function chipRowHtml(label, action, groups, chosen, allTip) {
     <span class="scenario-chip-label">${label}</span>${chips.join('')}</div>`;
 }
 
-/** The level dropdown, offering only levels some scenario suits; '' when none has levels yet. */
+/**
+ * The learner level dropdown: levels with a benchmark set or some scenario that suits them.
+ * Choosing one shows its benchmark set first, then every other scenario that suits it.
+ */
 function levelChoiceHtml(chosen) {
-  const levels = levelsInUse(shownScenarios);
-  if (!levels.length) return '';
+  const inUse = levelsInUse(shownScenarios);
+  const levels = Object.keys(SCENARIO_LEVELS).filter(
+    (key) => shownSets[key].length || inUse.includes(key),
+  );
   const options = ['<option value="">All levels</option>']
     .concat(
       levels.map(
@@ -102,29 +108,13 @@ function levelChoiceHtml(chosen) {
       ),
     )
     .join('');
-  return `<label class="quiz-setting scenario-theme-setting">Suits
+  return `<label class="quiz-setting scenario-theme-setting">Level
     <select id="scenario-level-choice">${options}</select></label>`;
 }
 
-/** The benchmark set dropdown (SC-L): one option per learner level whose set has scenarios. */
-function setChoiceHtml(chosen) {
-  const options = ['<option value="">All scenarios</option>']
-    .concat(
-      Object.keys(SCENARIO_LEVELS)
-        .filter((key) => shownSets[key].length)
-        .map(
-          (key) =>
-            `<option value="${key}"${chosen === key ? ' selected' : ''}>${escapeHtml(SCENARIO_LEVELS[key].name)} set</option>`,
-        ),
-    )
-    .join('');
-  return `<label class="quiz-setting scenario-theme-setting">Benchmark set
-    <select id="scenario-set-choice">${options}</select></label>`;
-}
-
-/** The complexity and scene-load chips (one row each), and the level, set and theme dropdowns. */
+/** The level and theme dropdowns, then the complexity and patients chips (one row each). */
 function filtersHtml() {
-  const { complexity, load, level, set, theme } = state.scenarioFilter;
+  const { complexity, load, level, theme } = state.scenarioFilter;
   const options = ['<option value="">All themes</option>']
     .concat(
       themesInUse(shownScenarios, sectionOf).map(
@@ -133,10 +123,10 @@ function filtersHtml() {
       ),
     )
     .join('');
-  return `${chipRowHtml('Presentation', 'scenario-complexity', SCENARIO_COMPLEXITY, complexity, 'Any presentation')}
-    ${chipRowHtml('Scene', 'scenario-load', SCENARIO_LOADS, load, 'Any scene load')}
-    ${levelChoiceHtml(level)}${setChoiceHtml(set)}    <label class="quiz-setting scenario-theme-setting">Theme
-    <select id="scenario-theme-choice">${options}</select></label>`;
+  return `${levelChoiceHtml(level)}<label class="quiz-setting scenario-theme-setting">Theme
+    <select id="scenario-theme-choice">${options}</select></label>
+    ${chipRowHtml('Complexity', 'scenario-complexity', SCENARIO_COMPLEXITY, complexity, 'Any complexity')}
+    ${chipRowHtml('Patients', 'scenario-load', SCENARIO_LOADS, load, 'One patient or more')}`;
 }
 
 const scoreText = (score) => (score === null ? 'not rated' : `${score}%`);
@@ -154,7 +144,7 @@ function rowHtml(scenario) {
   return scenarioRowHtml(scenario, scenarioHref(scenario), meta);
 }
 
-/** The progress fold: for each complexity and scene load, how many were run and the average. */
+/** The progress fold: for each complexity and number of patients, how many were run and the average. */
 function progressHtml() {
   const progress = scenarioProgress(shownScenarios, (scenario) => getScenarioRuns(scenario.id));
   const rows = (list) =>
@@ -171,23 +161,46 @@ function progressHtml() {
     one's latest score (older runs were rated on the scenario's outcomes).</p>
     <table class="scenario-progress"><thead><tr><th scope="col">Presentation</th><th scope="col">Run</th>
     <th scope="col">Average</th></tr></thead><tbody>${rows(progress.complexity)}</tbody>
-    <thead><tr><th scope="col">Scene</th><th scope="col"></th><th scope="col"></th></tr></thead>
+    <thead><tr><th scope="col">Patients</th><th scope="col"></th><th scope="col"></th></tr></thead>
     <tbody>${rows(progress.load)}</tbody></table>`;
   return foldHtml('Your progress', body, false);
 }
 
-/** Draws the list of scenarios that match the filters, one card per complexity. */
+/**
+ * The chosen level's benchmark set (SC-L) as one card, in order, with the other filters applied:
+ * a starting point to place a learner, not every scenario for the level. '' with no level.
+ */
+function benchmarkHtml(level) {
+  if (!level || !shownSets[level].length) return '';
+  const filter = { ...state.scenarioFilter, level: '', set: level };
+  const shown = filterScenarios(shownScenarios, filter, sectionOf, shownSets);
+  if (!shown.length) return '';
+  return `<section class="scenario-card scenario-benchmark">
+    <h2 class="scenario-group-title">Benchmark set</h2>
+    <p class="scenario-intro">A starting point to place a ${escapeHtml(SCENARIO_LEVELS[level].name.toLowerCase())}, in
+    order. Everything below suits this level too.</p>${shown.map(rowHtml).join('')}</section>`;
+}
+
+/**
+ * Draws the list: with a level chosen, its benchmark set first; then every other scenario
+ * matching the filters, one card per complexity; then the progress fold.
+ */
 export function renderScenarioList() {
-  const shown = filterScenarios(shownScenarios, state.scenarioFilter, sectionOf, shownSets);
-  const groups = shown.length
-    ? scenarioGroupsHtml(shown, rowHtml)
-    : '<p class="empty-message">No scenario matches. Try another scenario level, scene, learner level, benchmark set or theme.</p>';
+  const { level } = state.scenarioFilter;
+  const benchmarkIds = new Set(level ? shownSets[level] : []);
+  const shown = filterScenarios(shownScenarios, state.scenarioFilter, sectionOf).filter(
+    (scenario) => !benchmarkIds.has(scenario.id),
+  );
+  const benchmark = benchmarkHtml(level);
+  const groups =
+    shown.length || benchmark
+      ? scenarioGroupsHtml(shown, rowHtml)
+      : '<p class="empty-message">No scenario matches. Try another level, theme, complexity or number of patients.</p>';
   app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
     <div class="page-padding scenario-screen"><h1 class="quiz-title">Scenarios</h1>
-    <p class="scenario-intro">Openings for a mentor to run. Start with common presentations
-    and a single patient, then move to undifferentiated or complex ones, or more scene load, once
-    the basics are solid.</p>
-    ${filtersHtml()}${progressHtml()}${groups}</div>`;
+    <p class="scenario-intro">Openings for a mentor to run. Pick the learner’s level to see its
+    benchmark set first. Build up from common, single-patient scenarios.</p>
+    ${filtersHtml()}${benchmark}${groups}${progressHtml()}</div>`;
 }
 
 /**

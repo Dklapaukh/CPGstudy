@@ -132,6 +132,8 @@ test('learners see the edited scenarios, without those left out', () => {
     liveScenarios([written, other], edits).map((scenario) => scenario.title),
     ['Changed'],
   );
+  const [older] = liveScenarios([{ ...written, load: 'delegation' }], {});
+  assert.equal(older.load, 'single', 'a scenario saved as Delegation is one patient now');
 });
 
 test('boxes: complexity 1 to 3, a known load, outcomes one per line, CPG numbers, text', () => {
@@ -139,7 +141,8 @@ test('boxes: complexity 1 to 3, a known load, outcomes one per line, CPG numbers
   const idOf = (number) => ids[number];
   assert.deepEqual(readScenarioBox('complexity', ' 3 ', idOf), { value: 3 });
   assert.ok(readScenarioBox('complexity', '4', idOf).error);
-  assert.deepEqual(readScenarioBox('load', 'Delegation', idOf), { value: 'delegation' });
+  assert.ok(readScenarioBox('load', 'Delegation', idOf).error, 'delegation is no longer a load');
+  assert.deepEqual(readScenarioBox('load', 'Multiple', idOf), { value: 'several' });
   assert.deepEqual(readScenarioBox('load', 'several patients', idOf), { value: 'several' });
   assert.ok(readScenarioBox('load', 'crowd', idOf).error);
   assert.deepEqual(readScenarioBox('outcomes', '- First\n\n• Second ', idOf), {
@@ -352,10 +355,10 @@ test('themes come from guideline sections, guideline lists and the rural field',
     'Respiratory',
     'Rural',
   ]);
-  const both = [written, { ...croup, complexity: 3, load: 'delegation' }];
+  const both = [written, { ...croup, complexity: 3, load: 'several' }];
   const any = { complexity: 0, load: '', theme: '' };
   assert.equal(filterScenarios(both, { ...any, complexity: 3 }, sectionOf).length, 1);
-  assert.equal(filterScenarios(both, { ...any, load: 'delegation' }, sectionOf).length, 1);
+  assert.equal(filterScenarios(both, { ...any, load: 'several' }, sectionOf).length, 1);
   assert.equal(filterScenarios(both, { ...any, theme: 'Respiratory' }, sectionOf).length, 1);
   assert.equal(
     filterScenarios(both, { ...any, complexity: 2, theme: 'Rural' }, sectionOf).length,
@@ -471,7 +474,7 @@ test('scores: rated outcomes as a percentage; blanks and bad values are left out
 test('progress: run counts and average latest score by complexity and scene load', () => {
   const list = [
     written,
-    { ...written, id: 'b', load: 'delegation' },
+    { ...written, id: 'b', load: 'several' },
     { ...written, id: 'c', complexity: 1 },
   ];
   const records = {
@@ -489,5 +492,5 @@ test('progress: run counts and average latest score by complexity and scene load
   });
   const common = progress.complexity.find((row) => row.key === '1');
   assert.equal(common.average, null);
-  assert.equal(progress.load.find((row) => row.key === 'delegation').average, 60);
+  assert.equal(progress.load.find((row) => row.key === 'several').average, 60);
 });

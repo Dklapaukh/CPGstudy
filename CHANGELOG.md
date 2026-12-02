@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-03: **Simpler Scenarios list** (SC-W): Level and Theme dropdowns, Complexity and Patients (Single, Multiple)
+  chips; Delegation is no longer a tag; a level shows its benchmark set first, then all else that suits it.
 - 2026-12-03: **MFA how-to** (`docs/security.md`): plain steps for MFA, protecting `main` and secret
   scanning; now step 0 of the Supabase steps.
 - 2026-12-03: **Security checklist** (feature 27, SEC-A, `docs/security.md`): planned, after the

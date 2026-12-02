@@ -196,7 +196,6 @@ test('scenarios: saved runs fill History gaps; rows show first, latest and chang
     groups.load.map((g) => [g.key, g.run]),
     [
       ['single', 1],
-      ['delegation', 0],
       ['several', 1],
     ],
   );
