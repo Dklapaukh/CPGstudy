@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-03: **Security checklist** (feature 27, SEC-A, `docs/security.md`): planned, after the
+  Supabase move.
 - 2026-11-29: **Read-only demo and shift at sign-up** (C8, ST-L; backend, deploy needed): demo marks are never
   kept or uploaded; Make an account asks for the shift; days off up to 25 at a time.
 - 2026-11-29: **Streak days off** (ST-J, ST-K): Settings > General sets a 4:4 shift or 3:3 cycle day and marks leave;

@@ -73,6 +73,7 @@ Publishing (push to `main`) and the `content/guidelines.js` rule are in `CLAUDE.
 | 24   | Streak days off: 4:4 or 3:3 roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L) |
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Planned 29 Nov 2026 (SB-A to SB-E)       |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026; backend deploy needed |
+| 27   | Security checklist for staff details and documents, `docs/security.md` | Planned 3 Dec 2026, after feature 25 (SEC-A) |
 
 ### 8.2 Decisions
 
@@ -80,7 +81,7 @@ Each feature's decisions are listed at the end of its doc, under the codes used 
 comments: list and queue (L to S, R4, R8) in `list-and-settings.md`; PDF and updates (D, I, T to
 V, Y, R13) in `content-updates.md`; medicines quiz (E, Z1 to Z22, GM-A) in `medicines-quiz.md`;
 guideline quiz (Z12 to Z16, PG-) in `guideline-quiz.md`; MT- in `medicine-test.md`; MV-, SC-G in
-`manager.md`; ED-, SC-D in `editor.md`; ST- in `streak-and-stats.md`; SB- in `supabase.md`; SC- in `scenarios.md`;
+`manager.md`; ED-, SC-D in `editor.md`; ST- in `streak-and-stats.md`; SB- in `supabase.md`; SEC- in `security.md`; SC- in `scenarios.md`;
 SC-K, SC-N to SC-U in `scenario-variations.md`; AJ- in `anonymised-jobs.md`; C2, C4, C5 in `backend.md`.
 
 Decisions across the whole app:
@@ -234,7 +235,9 @@ the question in `docs/supabase.md`, then the Supabase steps there.
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
    an RSI decision. Jobs on the SharePoint page can be ideas. Open: whether a
    new ICP scenario replaces a crash in the ICP benchmark set.
-2. Possible: filter the cards by the learner's level; a "Do first" field (SC-T) in place of the
+2. After the Supabase move: the security checklist (feature 27, `docs/security.md`). Its "now"
+   items (MFA, protecting `main`) can be done any time.
+3. Possible: filter the cards by the learner's level; a "Do first" field (SC-T) in place of the
    note in `bus-v-pedestrians`' intention; the bank of overdoses by medicine class.
 
 Open owner questions: 8.3 items 1 and 2.
