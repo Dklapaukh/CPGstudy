@@ -884,52 +884,26 @@ test('Scenarios open from the Quiz choice; a guideline opened from one links bac
   assert.ok($('#quiz-choice a[href="#scenarios"]'), 'Scenarios is in the Quiz choice');
   dom.window.location.hash = '#scenarios';
   await sleep(30);
-  const allRows = $$('.scenario-row').length;
-  assert.ok(allRows >= 40);
-  assert.equal($('.scenario-group-title').textContent, 'Common presentation');
+  // SC-X: no full list; learners pick Level 1 to 5 and see at most two scenarios not yet run.
+  const levelChips = $$('[data-action="scenario-level"]');
+  assert.deepEqual(
+    levelChips.map((chip) => chip.textContent),
+    ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'],
+    'learners see numbered levels, not practice levels',
+  );
+  assert.equal(levelChips[0].getAttribute('aria-pressed'), 'true', 'Level 1 until a run says');
+  assert.equal($$('.scenario-row').length, 2, 'two scenarios up next, no more');
+  assert.deepEqual(
+    $$('.scenario-row b').map((title) => title.textContent),
+    ['Netball ankle', 'Chest pain mowing the lawns'],
+    'the benchmark set comes first, in order',
+  );
+  assert.match($('.scenario-level-progress').textContent, /Level 1: 0 of \d+\s+done/);
   assert.ok(!$('.scenario-progress'), 'no progress until something is run');
-  click($('[data-action="scenario-complexity"][data-value="3"]'));
-  click($('[data-action="scenario-load"][data-value="several"]'));
-  assert.deepEqual(
-    $$('.scenario-group-title').map((title) => title.textContent),
-    ['Complex or atypical'],
-  );
-  assert.ok($$('.scenario-row small').every((meta) => /Multiple patients/.test(meta.textContent)));
-  assert.deepEqual(
-    $$('.scenario-level-chips').map((row) => row.querySelectorAll('.filter-chip').length),
-    [4, 3],
-    'complexity has All and three chips; patients has All, Single and Multiple',
-  );
-  assert.ok(!$('[data-action="scenario-load"][data-value="delegation"]'), 'no Delegation chip');
-  click($('[data-action="scenario-load"][data-value=""]'));
-  const themeChoice = $('#scenario-theme-choice');
-  themeChoice.value = 'Obstetrics';
-  themeChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-  const rows = $$('.scenario-row b').map((title) => title.textContent);
-  assert.ok(rows.includes('Birth in the bathroom') && !rows.includes('Café anaphylaxis'));
-  click($('[data-action="scenario-complexity"][data-value=""]'));
-  click($('[data-action="scenario-load"][data-value=""]'));
-  $('#scenario-theme-choice').value = '';
-  $('#scenario-theme-choice').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-  assert.equal($$('.scenario-row').length, allRows, 'All shows every scenario again');
-  assert.ok(!$('#scenario-set-choice'), 'no separate Benchmark set dropdown');
-  const levelChoice = $('#scenario-level-choice');
-  assert.equal(levelChoice.options.length, 6, 'All levels and one per learner level');
-  levelChoice.value = 'paramedic';
-  levelChoice.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-  const benchmarkRows = $$('.scenario-benchmark .scenario-row');
-  assert.equal(benchmarkRows.length, 5, 'the Paramedic benchmark set has five, first');
-  assert.equal(benchmarkRows[0].querySelector('b').textContent, 'STEMI that arrests');
-  assert.ok(
-    $$('.scenario-row').length > 5,
-    'other scenarios that suit Paramedic follow the benchmark set',
-  );
-  const titles = $$('.scenario-row b').map((title) => title.textContent);
-  assert.equal(new Set(titles).size, titles.length, 'no scenario shows twice');
-  $('#scenario-level-choice').value = '';
-  $('#scenario-level-choice').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-  assert.ok(!$('.scenario-benchmark'));
-  assert.equal($$('.scenario-row').length, allRows);
+  assert.ok(!$('#scenario-set-choice') && !$('#scenario-theme-choice'), 'no list filters');
+  click($('[data-action="scenario-level"][data-value="paramedic"]'));
+  assert.equal($$('.scenario-row b')[0].textContent, 'STEMI that arrests');
+  assert.equal($$('.scenario-row').length, 2);
   dom.window.location.hash = '#scenario-long-lie';
   await sleep(30);
   assert.equal($('.scenario-title').textContent, 'Long lie');
@@ -946,12 +920,12 @@ test('Scenarios open from the Quiz choice; a guideline opened from one links bac
   assert.equal($$('.scenario-outcomes li').length, 3, 'the intended outcomes are in the intention');
   const facts = $('.scenario-give-if-asked').closest('details');
   assert.ok(!facts.open, 'the give-if-asked facts are folded for the mentor');
-  assert.match(facts.textContent, /Student: give freely/);
+  assert.match(facts.textContent, /Level 1: give freely/);
   assert.equal($$('.scenario-give-if-asked li').length, 3);
   const cards = $('.scenario-variations').closest('details');
   assert.ok(!cards.open, 'the variation cards are folded for the mentor');
   assert.match(cards.querySelector('summary').textContent, /Ways to vary it \(2\)/);
-  assert.match($('.scenario-variations li').textContent, /Severity\s*· Supervised, Paramedic/);
+  assert.match($('.scenario-variations li').textContent, /Severity\s*· Levels 3, 4/);
   click($('[data-action="scenario-finish"]'));
   assert.equal($$('.scenario-guide li').length, 4, 'the PEARLS guide has four steps');
   assert.equal($$('.scenario-outcome').length, 6, 'one rating row per competency (SC-R)');
@@ -975,13 +949,28 @@ test('Scenarios open from the Quiz choice; a guideline opened from one links bac
   assert.match(debrief, /Ask why they fell first/);
   assert.match(debrief, /Score: 67% \(/);
   assert.match(debrief, /Structured assessment: Independent/);
-  assert.match(debrief, /Learner’s level\s*Graduate paramedic/);
+  assert.match(debrief, /Learner’s level\s*Level 2/);
   click($('[data-action="scenario-finish"]'));
   assert.equal($('#scenario-debrief-level').value, 'grad', 'the next debrief starts on it');
   click($('[data-action="scenario-finish-cancel"]'));
   dom.window.location.hash = '#scenarios';
   await sleep(30);
-  assert.match($('.scenario-run').textContent, /· 67%$/, 'the list shows the run and its score');
+  assert.equal(
+    $('[data-action="scenario-level"][aria-pressed="true"]').textContent,
+    'Level 2',
+    'the screen opens on the level of the last run',
+  );
+  assert.match($('.scenario-level-progress').textContent, /Level 2: 1 of \d+\s+done/);
+  const doneFold = $$('.scenario-fold').find((fold) => /Done \(1\)/.test(fold.textContent));
+  assert.match(
+    doneFold.querySelector('.scenario-run').textContent,
+    /· 67%$/,
+    'done, with its score',
+  );
+  assert.ok(
+    !$$('.scenario-card .scenario-row b').some((title) => title.textContent === 'Long lie'),
+    'a run scenario is no longer up next',
+  );
   const progress = $$('.scenario-progress tr').map((row) =>
     [...row.children].map((cell) => cell.textContent.trim()).join(' | '),
   );

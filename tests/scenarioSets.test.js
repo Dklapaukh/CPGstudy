@@ -1,6 +1,7 @@
 /*
  * Benchmark and "move on" sets (src/scenarioSets.js, SC-L): the drafted sets follow the owner's
  * table, the editors' change replaces a level's set, and the editor's box is read and checked.
+ * SC-X: a level's order (its set first) and the two offered next.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +15,13 @@ import {
   setWarnings,
   cleanSetsEdit,
 } from '../src/scenarioSets.js';
-import { filterScenarios } from '../src/scenarioLogic.js';
+import {
+  filterScenarios,
+  levelOrder,
+  nextScenarios,
+  levelNumbersText,
+  levelName,
+} from '../src/scenarioLogic.js';
 import { scenarioSets } from '../content/scenario-sets.js';
 import { scenarios } from '../content/scenarios.js';
 import { SCENARIO_LEVELS } from '../src/constants.js';
@@ -102,4 +109,42 @@ test('the Benchmark set filter shows that set in its order, with the other filte
     ['stroke-breakfast', 'netball-ankle'],
   );
   assert.equal(filterScenarios(scenarios, { set: 'grad' }, () => '', sets).length, 0);
+});
+
+test('a level runs its set first, then the rest that suit it, simplest first; two offered', () => {
+  const tag = (id, complexity, load, levels) => ({ id, complexity, load, levels });
+  const list = [
+    tag('hard', 3, 'single', ['grad']),
+    tag('crowd', 1, 'several', ['grad']),
+    tag('easy', 1, 'single', ['grad']),
+    tag('other-level', 1, 'single', ['icp']),
+    tag('benchmark', 2, 'single', ['icp']),
+  ];
+  const order = levelOrder(list, 'grad', ['benchmark', 'gone']);
+  assert.deepEqual(
+    order.map((scenario) => scenario.id),
+    ['benchmark', 'easy', 'crowd', 'hard'],
+    'a set scenario comes first even if not ticked for the level; a missing id is skipped',
+  );
+  const done = new Set(['benchmark']);
+  assert.deepEqual(
+    nextScenarios(order, (scenario) => done.has(scenario.id)).map((scenario) => scenario.id),
+    ['easy', 'crowd'],
+  );
+  assert.deepEqual(
+    nextScenarios(order, () => true),
+    [],
+  );
+});
+
+test('learners see levels as numbers', () => {
+  assert.equal(levelName('student'), 'Level 1');
+  assert.equal(levelName('icp'), 'Level 5');
+  assert.equal(levelNumbersText(['supervised']), 'level 3');
+  assert.equal(levelNumbersText(['grad', 'paramedic', 'nonsense']), 'levels 2, 4');
+  assert.equal(levelNumbersText(undefined), '');
+  assert.deepEqual(
+    Object.values(SCENARIO_LEVELS).map((level) => level.number),
+    [1, 2, 3, 4, 5],
+  );
 });

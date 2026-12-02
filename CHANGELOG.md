@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-03: **Scenarios as levels** (SC-X): learners see Level 1 to 5 (editors keep practice levels) and at most
+  two scenarios not yet run, the benchmark set first; done ones folded; no full list.
 - 2026-12-03: **Simpler Scenarios list** (SC-W): Level and Theme dropdowns, Complexity and Patients (Single, Multiple)
   chips; Delegation is no longer a tag; a level shows its benchmark set first, then all else that suits it.
 - 2026-12-03: **MFA how-to** (`docs/security.md`): plain steps for MFA, protecting `main` and secret

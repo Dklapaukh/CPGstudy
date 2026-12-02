@@ -248,14 +248,17 @@ export const SCENARIO_LOADS = {
   several: { name: 'Multiple patients', short: 'Multiple' },
 };
 // Who a scenario suits (decision 24 Nov 2026), lowest first. A scenario may suit several; editors
-// set them on the editor page while reviewing. `short` is the pill's and dropdown's text.
+// set them on the editor page while reviewing. `short` is the editor's pill and dropdown text.
+// Learners see only `number`, "Level 1" to "Level 5" (owner, 3 Dec 2026, SC-X).
 export const SCENARIO_LEVELS = {
-  student: { name: 'Student', short: 'Student' },
-  grad: { name: 'Graduate paramedic', short: 'Grad' },
-  supervised: { name: 'Supervised paramedic', short: 'Supervised' },
-  paramedic: { name: 'Paramedic', short: 'Paramedic' },
-  icp: { name: 'Intensive care paramedic', short: 'ICP' },
+  student: { name: 'Student', short: 'Student', number: 1 },
+  grad: { name: 'Graduate paramedic', short: 'Grad', number: 2 },
+  supervised: { name: 'Supervised paramedic', short: 'Supervised', number: 3 },
+  paramedic: { name: 'Paramedic', short: 'Paramedic', number: 4 },
+  icp: { name: 'Intensive care paramedic', short: 'ICP', number: 5 },
 };
+// How many not-yet-run scenarios the Scenarios screen offers at once (owner, 3 Dec 2026, SC-X).
+export const SCENARIOS_RECOMMENDED = 2;
 // Variation cards (SC-N, src/scenarioVariations.js): what a card changes (its lever), and for a
 // Complexity card how the two problems relate (after Piette and Kerr; Boyd 2005).
 export const SCENARIO_LEVERS = {
@@ -274,8 +277,13 @@ export const COMPLEXITY_RUNGS = {
 };
 // Above a scenario's "give if asked" facts: how freely to give them by level (SC-P; expertise
 // reversal effect, Kalyuga): the less experienced the learner, the more freely.
-export const GIVE_IF_ASKED_GUIDE =
-  'Facts the learner finds out by asking. Student: give freely. Grad and Supervised: give when asked. Paramedic and ICP: give only when asked precisely.';
+// How freely to give the facts: `editor` names practice levels, `learner` numbers them (SC-X).
+export const GIVE_IF_ASKED_GUIDE = {
+  editor:
+    'Facts the learner finds out by asking. Student: give freely. Grad and Supervised: give when asked. Paramedic and ICP: give only when asked precisely.',
+  learner:
+    'Facts the learner finds out by asking. Level 1: give freely. Levels 2 and 3: give when asked. Levels 4 and 5: give only when asked precisely.',
+};
 // The vitals row, in this order.
 export const SCENARIO_VITALS = [
   ['gcs', 'GCS'],

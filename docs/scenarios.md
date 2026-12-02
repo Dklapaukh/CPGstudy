@@ -1,37 +1,35 @@
 # Scenarios
 
-Quiz > Scenarios (`#scenarios`) lists 40 or more hand-written openings for a mentor to run
+Quiz > Scenarios (`#scenarios`) offers hand-written openings for a mentor to run
 (`content/scenarios.js`, plus any added on the editor page), each in the Wellington region.
 Each scenario has two tags (decision 19 Nov 2026, SC-E), which replaced the old levels 1 to 5:
 
 - **Presentation** (the scenario level, stored as `complexity`; SC-O, SC-U): 1 Common
   presentation, 2 Undifferentiated presentation (the story fits more than one condition), 3
-  Complex or atypical (two problems at once) (`SCENARIO_COMPLEXITY`). The list is grouped by
-  it. Severity is separate, so an arrest can be a common presentation.
+  Complex or atypical (two problems at once) (`SCENARIO_COMPLEXITY`). Severity is separate, so an arrest can be a common presentation.
 - **Patients** (stored as `load`): Single patient or Multiple patients (`SCENARIO_LOADS`, keys
   `single` and `several`). Delegation is not its own tag (SC-W): it is one way to make a
   scenario more complex, through a Scene load variation card.
 
 A scenario may also have the **levels it suits** (decision 24 Nov 2026): any of Student,
 Graduate paramedic, Supervised paramedic, Paramedic and Intensive care paramedic
-(`SCENARIO_LEVELS`, the optional `levels` field). They show as a "Suits …" pill. Editors set
-them while reviewing.
+(`SCENARIO_LEVELS`, the optional `levels` field). Editors set them while reviewing and see these
+names. **Learners see only numbers** (SC-X): Level 1 (Student) to Level 5 (ICP), in the
+"Suits levels 2, 3" pill, the variation cards, the give-if-asked guide and the debrief.
 
-**The list** (simplified 3 Dec 2026, SC-W) has, top to bottom: a **Level** dropdown and a
-**Theme** dropdown; a **Complexity** chip row (All, Common, Undifferentiated, Complex) and a
-**Patients** chip row (All, Single, Multiple); then the scenarios, one card per complexity; then
-the **Your progress** fold (once anything has been run: for each complexity and number of
-patients, how many have been run and their average latest score). Choosing a level puts that
-level's **Benchmark set** first, as its own card in order, with a line saying it is a starting
-point and everything below suits the level too; the rest of the list is every other scenario
-that suits the level. A benchmark set is a benchmark, not all of a level's scenarios (SC-L,
-`content/scenario-sets.js` with the editors' changes; see
-[Scenario design](scenario-variations.md)). The chips and theme filter the benchmark card too.
-
-The themes are Paediatrics, Obstetrics, Mental health, Respiratory, Cardiac, Trauma, Toxicology,
-Elderly and Rural. A theme comes from the sections or guideline numbers of a scenario's
-guidelines (`SCENARIO_THEMES` in `src/constants.js`); Rural comes from the scenario's `rural`
-field.
+**The Scenarios screen** (SC-X, 3 Dec 2026) has no full list. Top to bottom: **Level 1 to Level
+5** chips (only levels with a benchmark set or a scenario); "Level 2: 3 of 14 done" over a thin
+progress bar; **Up next**, at most two scenarios not yet run on this tracker
+(`SCENARIOS_RECOMMENDED`); **Done (n)**, folded, the level's run scenarios with their scores, to
+open a debrief or run one again; and **Your progress**, folded (each complexity and number of
+patients: how many run and the average latest score). A level's order (`levelOrder` in
+`src/scenarioLogic.js`) is its benchmark set first, in order (SC-L, `content/scenario-sets.js`
+with the editors' changes; see [Scenario design](scenario-variations.md)), then every other
+scenario that suits the level, simplest first (complexity, then single patient before
+multiple). Finishing one brings in the next. When all are done the screen suggests the next level.
+The screen opens on the level picked, else the level saved with this tracker's last run, else
+Level 1; saving a run with a level moves the screen to it. A scenario with no levels set is
+never offered (`toddler-in-the-pool` has none yet).
 
 A scenario (`#scenario-<id>`) shows its tags, title, suburb and story, then, when it has any,
 **Give if asked (for the mentor)** (folded; SC-P): the facts the learner should find out by
@@ -147,3 +145,8 @@ next (for the mentor)". Staff jobs are not sent through the app: see
   older saved `delegation` reads as single. One Level dropdown replaces Suits and Benchmark set:
   the benchmark set shows first, then everything else that suits the level, since the sets are
   benchmarks, not the only scenarios for a level.
+- SC-X (owner, 3 Dec 2026): learners see numbered levels (Level 1 to 5), editors the practice
+  levels, to feel more like a game. No scrolling through every scenario: at most two not yet
+  run are offered at a time, the level's benchmark set first. Replaces SC-W's Level and Theme
+  dropdowns and Complexity and Patients chips (the tags stay, and the progress table uses them).
+  The benchmark sets stay as they are; editors will review them as users grow.

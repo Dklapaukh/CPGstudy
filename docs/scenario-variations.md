@@ -116,9 +116,9 @@ the grade (owner, 26 Nov 2026):
 | Paramedic            | 1      | 2                | 2       |
 | ICP                  |        | 1                | 4       |
 
-Built 26 Nov 2026 (`content/scenario-sets.js`, `src/scenarioSets.js`); since 3 Dec 2026 (SC-W)
-choosing a level on the Scenarios list shows its set first, in order, above every other
-scenario that suits the level, and a Benchmark sets section on
+Built 26 Nov 2026 (`content/scenario-sets.js`, `src/scenarioSets.js`); since 3 Dec 2026 (SC-X)
+a level's set is offered first on the Scenarios screen, two at a time, then the other
+scenarios that suit the level, and a Benchmark sets section on
 the editor page changes them ([Editor page](editor.md)). The owner approved Claude's draft:
 
 | Learner level        | Set, in order                                                                                    |

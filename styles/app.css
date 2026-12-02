@@ -3425,3 +3425,22 @@ ul.sort-piece__text {
 .scenario-long-text {
   white-space: pre-line;
 }
+/* The Scenarios screen's level progress (SC-X): "Level 2: 3 of 12 done" over a thin bar. */
+.scenario-level-progress {
+  margin: 0.2rem 0 0.3rem;
+  color: var(--colour-muted);
+  font-size: 0.9rem;
+}
+.scenario-level-bar {
+  height: 0.4rem;
+  margin: 0 0 1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--colour-control);
+}
+.scenario-level-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--colour-ring-complete);
+}

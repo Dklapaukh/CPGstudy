@@ -68,7 +68,7 @@ Publishing (push to `main`) and the `content/guidelines.js` rule are in `CLAUDE.
 | 19   | Scenarios: 40, filters, Finish and debrief, editor page         | Built 19 Nov 2026 (SC-A to SC-D)         |
 | 20   | Reviewing scenarios on the editor page; levels each suits       | Built 24 Nov 2026 (SC-H, SC-I)           |
 | 21   | Scenario levels, openings, variation cards and competency ratings, `docs/scenario-variations.md` | Built 26 Nov 2026 (SC-N to SC-P, SC-R, SC-U); SC-Q dropped |
-| 22   | Level benchmark and "move on" sets, 5 scenarios per learner level (SC-L) | Built 26 Nov 2026; simpler list 3 Dec 2026 (SC-W) |
+| 22   | Level benchmark and "move on" sets, 5 scenarios per learner level (SC-L) | Built 26 Nov 2026; numbered levels, two up next 3 Dec 2026 (SC-W, SC-X) |
 | 23   | Anonymised jobs: kept outside the app (SharePoint page and work form), `docs/anonymised-jobs.md` | Built 26 Nov 2026; Option C 28 Nov 2026 (AJ-L) |
 | 24   | Streak days off: 4:4 or 3:3 roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L) |
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Planned 29 Nov 2026 (SB-A to SB-E)       |
@@ -201,10 +201,11 @@ batched saves, `since`), now also taking out the job actions (AJ-L), is still to
 the running version should then read "version with a read-only demo (29 Nov 2026)").
 
 The benchmark and "move on" sets (feature 22, SC-L) are built; `after-the-party` gained ICP so
-ICP has 4 Complex. **Simpler Scenarios list (3 Dec 2026, SC-W, `docs/scenarios.md`):** two tags
-only, complexity and single or multiple patients (the 7 Delegation scenarios are now Single
-patient; delegation is a Scene load variation). One Level dropdown replaces Suits and Benchmark
-set: the level's benchmark set shows first, then every other scenario that suits it.
+ICP has 4 Complex. **Scenarios screen (3 Dec 2026, SC-W and SC-X, `docs/scenarios.md`):** two tags only,
+complexity and single or multiple patients (the 7 Delegation scenarios are now Single patient).
+Learners pick Level 1 to 5 (editors keep the practice levels) and see at most two scenarios not
+yet run, the benchmark set first; there is no full list. The benchmark sets stay as they are for
+now. `toddler-in-the-pool` has no levels, so it is never offered.
 
 **Anonymised jobs** (feature 23, `docs/anonymised-jobs.md`): Option C (AJ-L, 28 Nov 2026), the
 app holds no job data. The sixth Quiz button opens an external SharePoint page and "Add a job

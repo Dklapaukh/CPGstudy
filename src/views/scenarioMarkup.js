@@ -20,6 +20,7 @@ import {
   GIVE_IF_ASKED_GUIDE,
 } from '../constants.js';
 import { tidyLevels } from '../scenarioEdits.js';
+import { levelNumbersText } from '../scenarioLogic.js';
 import { variationHeading, variationLevelsText } from '../scenarioVariations.js';
 
 const boxAttrs = (editing, path) => (editing ? editing.attrs(path) : '');
@@ -36,9 +37,15 @@ export const scenarioTagsText = (scenario) => `${complexityName(scenario)} · ${
 export const levelsText = (scenario) =>
   (tidyLevels(scenario.levels) || []).map((key) => SCENARIO_LEVELS[key].short).join(', ');
 
-/** The levels pill; on the editor page it shows "Levels not set" so it can be tapped. */
+/** First letter in capitals: "Levels 2, 3". */
+const capitalised = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/**
+ * The levels pill: learners see numbers ("Suits levels 2, 3", SC-X), editors the practice levels;
+ * on the editor page it shows "Levels not set" so it can be tapped.
+ */
 function levelsPillHtml(scenario, editing) {
-  const text = levelsText(scenario);
+  const text = editing ? levelsText(scenario) : levelNumbersText(tidyLevels(scenario.levels));
   if (!text && !editing) return '';
   return (
     openForm(editing, 'levels') ||
@@ -210,7 +217,7 @@ function giveIfAskedHtml(scenario, editing) {
     `<ul class="scenario-fact scenario-give-if-asked"${boxAttrs(editing, 'giveIfAsked')}>${list}</ul>`;
   return foldHtml(
     'Give if asked (for the mentor)',
-    `<p class="scenario-intro">${escapeHtml(GIVE_IF_ASKED_GUIDE)}</p>${body}${commentSlot(editing, 'giveIfAsked')}`,
+    `<p class="scenario-intro">${escapeHtml(editing ? GIVE_IF_ASKED_GUIDE.editor : GIVE_IF_ASKED_GUIDE.learner)}</p>${body}${commentSlot(editing, 'giveIfAsked')}`,
     Boolean(editing),
   );
 }
@@ -226,7 +233,7 @@ function variationsHtml(scenario, editing) {
     ? cards
         .map(
           (card) => `<li><b>${escapeHtml(variationHeading(card))}</b>
-            <small>· ${escapeHtml(variationLevelsText(card))}</small><br>${escapeHtml(card.text)}</li>`,
+            <small>· ${escapeHtml(editing ? variationLevelsText(card) : capitalised(levelNumbersText(card.levels)))}</small><br>${escapeHtml(card.text)}</li>`,
         )
         .join('')
     : '<li><i>None yet</i></li>';

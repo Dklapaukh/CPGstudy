@@ -14,6 +14,7 @@ import {
   SCENARIO_COMPLEXITY,
   SCENARIO_LOADS,
   SCENARIO_LEVELS,
+  SCENARIOS_RECOMMENDED,
   RATED_ON,
 } from './constants.js';
 
@@ -36,6 +37,43 @@ export const themesInUse = (scenarios, sectionOf) =>
   SCENARIO_THEMES.map((theme) => theme.name).filter((name) =>
     scenarios.some((scenario) => scenarioThemes(scenario, sectionOf).includes(name)),
   );
+
+/** A learner level as learners see it: "Level 3" (SC-X). */
+export const levelName = (key) => `Level ${SCENARIO_LEVELS[key].number}`;
+
+/** Levels as learners see them: "level 3" or "levels 2, 3"; '' for none. */
+export function levelNumbersText(keys) {
+  const numbers = (keys || [])
+    .filter((key) => Object.hasOwn(SCENARIO_LEVELS, key))
+    .map((key) => SCENARIO_LEVELS[key].number);
+  if (!numbers.length) return '';
+  return `${numbers.length === 1 ? 'level' : 'levels'} ${numbers.join(', ')}`;
+}
+
+/**
+ * A learner level's scenarios in the order to run them (SC-X): its benchmark set first, in the
+ * set's order (`setIds`, SC-L), then every other scenario that suits the level, simplest first
+ * (by complexity, then a single patient before multiple; file order otherwise).
+ */
+export function levelOrder(scenarios, level, setIds = []) {
+  const byId = new Map(scenarios.map((scenario) => [scenario.id, scenario]));
+  const set = setIds.map((id) => byId.get(id)).filter(Boolean);
+  const inSet = new Set(set.map((scenario) => scenario.id));
+  const loadRank = (scenario) => (scenario.load === 'single' ? 0 : 1);
+  const rest = scenarios
+    .filter(
+      (scenario) =>
+        !inSet.has(scenario.id) &&
+        Array.isArray(scenario.levels) &&
+        scenario.levels.includes(level),
+    )
+    .sort((a, b) => a.complexity - b.complexity || loadRank(a) - loadRank(b)); // sort is stable
+  return [...set, ...rest];
+}
+
+/** The scenarios to offer next: the first few in `order` that `isDone` says are not yet run. */
+export const nextScenarios = (order, isDone, count = SCENARIOS_RECOMMENDED) =>
+  order.filter((scenario) => !isDone(scenario)).slice(0, count);
 
 /** The levels (keys of SCENARIO_LEVELS) at least one scenario suits, lowest first. */
 export const levelsInUse = (scenarios) =>

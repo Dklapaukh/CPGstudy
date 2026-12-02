@@ -1,7 +1,7 @@
 /*
- * Scenarios (Quiz > Scenarios): the list (#scenarios), filtered by level and theme dropdowns and
- * complexity and patients chips; a chosen level's benchmark set comes first, then the rest
- * grouped by complexity, then a progress fold; and one scenario
+ * Scenarios (Quiz > Scenarios): the screen (#scenarios) offers, for the learner's level (Level 1
+ * to 5 to learners, SC-X), at most two scenarios not yet run, its benchmark set first; done ones
+ * and a progress table are folded below; and one scenario
  * (#scenario-<id>). A scenario is only an opening for a mentor to run: story, suburb, vitals,
  * "give if asked" facts and patient background, the intention and intended outcomes (folded)
  * and its guidelines.
@@ -9,8 +9,8 @@
  * emphasises (its outcomes), a rating of each of the six competencies (SC-R), the guidelines the learner struggled with (they go to Guidelines to learn) and three short notes;
  * the run and its score are saved (scenarioRunState.js).
  * A guideline opened from here gets a "Back to scenario" link (state.scenarioReturn).
- * Scenarios come from content/scenarios.js with the editors' changes, new scenarios and deletions (content/scenario-edits.js). Choosing a level
- * also shows its benchmark set (SC-L, content/scenario-sets.js with content/scenario-set-edits.js).
+ * Scenarios come from content/scenarios.js with the editors' changes, new scenarios and deletions (content/scenario-edits.js). A level's order
+ * starts with its benchmark set (SC-L, content/scenario-sets.js with content/scenario-set-edits.js).
  * Depends on state.js, logic.js, guidelines.js, constants.js, scenarioEdits.js, scenarioSets.js,
  * scenarioLogic.js, scenarioRunState.js, scenarioMarkup.js and templates.js.
  */
@@ -24,18 +24,17 @@ import { scenarioSets } from '../../content/scenario-sets.js';
 import { scenarioSetEdits } from '../../content/scenario-set-edits.js';
 import { liveSets, SCENARIO_SETS_EDIT_ID } from '../scenarioSets.js';
 import {
-  filterScenarios,
-  themesInUse,
   levelsInUse,
   latestScore,
   scenarioProgress,
+  levelName,
+  levelOrder,
+  nextScenarios,
 } from '../scenarioLogic.js';
 import { getScenarioRuns, lastLearnerLevel } from '../scenarioRunState.js';
 import {
   SCENARIOS_HASH,
   SCENARIO_HASH_PREFIX,
-  SCENARIO_COMPLEXITY,
-  SCENARIO_LOADS,
   SCENARIO_LEVELS,
   DEBRIEF_RATINGS,
   DEBRIEF_COMPETENCIES,
@@ -43,13 +42,7 @@ import {
   DEBRIEF_TEXTS,
   MAX_DEBRIEF_NOTE,
 } from '../constants.js';
-import {
-  scenarioBodyHtml,
-  scenarioGroupsHtml,
-  scenarioRowHtml,
-  scenarioHref,
-  foldHtml,
-} from './scenarioMarkup.js';
+import { scenarioBodyHtml, scenarioRowHtml, scenarioHref, foldHtml } from './scenarioMarkup.js';
 import { quizIconHtml } from './templates.js';
 
 const app = document.getElementById('app');
@@ -60,7 +53,6 @@ const shownSets = liveSets(
   scenarioSetEdits[SCENARIO_SETS_EDIT_ID],
   shownScenarios.map((scenario) => scenario.id),
 );
-const sectionOf = (guidelineId) => guidelineById(guidelineId)?.sec;
 
 /** The scenario with this id, or undefined. */
 export const scenarioById = (id) => shownScenarios.find((scenario) => scenario.id === id);
@@ -80,53 +72,24 @@ const chipHtml = (action, value, text, isOn, tip = text) =>
   `<button class="filter-chip" type="button" data-action="${action}" data-value="${escapeHtml(String(value))}"
     title="${escapeHtml(tip)}" aria-pressed="${isOn}">${escapeHtml(text)}</button>`;
 
-/** One row of chips with its label: "All" first, then one per group (`groups` as in constants). */
-function chipRowHtml(label, action, groups, chosen, allTip) {
-  const chips = [chipHtml(action, '', 'All', !chosen, allTip)].concat(
-    Object.entries(groups).map(([key, group]) =>
-      chipHtml(action, key, group.short, String(chosen) === key, group.name),
-    ),
-  );
-  return `<div class="filter-chips scenario-level-chips" role="group" aria-label="${label}">
-    <span class="scenario-chip-label">${label}</span>${chips.join('')}</div>`;
+/** The level chips, Level 1 to 5 (SC-X): only levels with a benchmark set or a scenario. */
+function levelChipsHtml(chosen) {
+  const chips = levelsShown()
+    .map((key) => chipHtml('scenario-level', key, levelName(key), chosen === key, levelName(key)))
+    .join('');
+  return `<div class="filter-chips scenario-level-chips" role="group" aria-label="Level">${chips}</div>`;
 }
 
-/**
- * The learner level dropdown: levels with a benchmark set or some scenario that suits them.
- * Choosing one shows its benchmark set first, then every other scenario that suits it.
- */
-function levelChoiceHtml(chosen) {
+/** The levels learners can pick: those with a benchmark set or a scenario that suits them. */
+const levelsShown = () => {
   const inUse = levelsInUse(shownScenarios);
-  const levels = Object.keys(SCENARIO_LEVELS).filter(
-    (key) => shownSets[key].length || inUse.includes(key),
-  );
-  const options = ['<option value="">All levels</option>']
-    .concat(
-      levels.map(
-        (key) =>
-          `<option value="${key}"${chosen === key ? ' selected' : ''}>${escapeHtml(SCENARIO_LEVELS[key].name)}</option>`,
-      ),
-    )
-    .join('');
-  return `<label class="quiz-setting scenario-theme-setting">Level
-    <select id="scenario-level-choice">${options}</select></label>`;
-}
+  return Object.keys(SCENARIO_LEVELS).filter((key) => shownSets[key].length || inUse.includes(key));
+};
 
-/** The level and theme dropdowns, then the complexity and patients chips (one row each). */
-function filtersHtml() {
-  const { complexity, load, level, theme } = state.scenarioFilter;
-  const options = ['<option value="">All themes</option>']
-    .concat(
-      themesInUse(shownScenarios, sectionOf).map(
-        (name) =>
-          `<option value="${escapeHtml(name)}"${theme === name ? ' selected' : ''}>${escapeHtml(name)}</option>`,
-      ),
-    )
-    .join('');
-  return `${levelChoiceHtml(level)}<label class="quiz-setting scenario-theme-setting">Theme
-    <select id="scenario-theme-choice">${options}</select></label>
-    ${chipRowHtml('Complexity', 'scenario-complexity', SCENARIO_COMPLEXITY, complexity, 'Any complexity')}
-    ${chipRowHtml('Patients', 'scenario-load', SCENARIO_LOADS, load, 'One patient or more')}`;
+/** The level shown: the one picked, else the level of this tracker's last run, else the lowest. */
+function chosenLevel() {
+  const levels = levelsShown();
+  return [state.scenarioLevel, lastLearnerLevel()].find((key) => levels.includes(key)) || levels[0];
 }
 
 const scoreText = (score) => (score === null ? 'not rated' : `${score}%`);
@@ -143,6 +106,8 @@ function rowHtml(scenario) {
     : '';
   return scenarioRowHtml(scenario, scenarioHref(scenario), meta);
 }
+
+const isDone = (scenario) => getScenarioRuns(scenario.id).count > 0;
 
 /** The progress fold: for each complexity and number of patients, how many were run and the average. */
 function progressHtml() {
@@ -166,41 +131,49 @@ function progressHtml() {
   return foldHtml('Your progress', body, false);
 }
 
-/**
- * The chosen level's benchmark set (SC-L) as one card, in order, with the other filters applied:
- * a starting point to place a learner, not every scenario for the level. '' with no level.
- */
-function benchmarkHtml(level) {
-  if (!level || !shownSets[level].length) return '';
-  const filter = { ...state.scenarioFilter, level: '', set: level };
-  const shown = filterScenarios(shownScenarios, filter, sectionOf, shownSets);
-  if (!shown.length) return '';
-  return `<section class="scenario-card scenario-benchmark">
-    <h2 class="scenario-group-title">Benchmark set</h2>
-    <p class="scenario-intro">A starting point to place a ${escapeHtml(SCENARIO_LEVELS[level].name.toLowerCase())}, in
-    order. Everything below suits this level too.</p>${shown.map(rowHtml).join('')}</section>`;
+/** What to say when every scenario at the level has been run: try the next level up. */
+function levelDoneHtml(level) {
+  const levels = levelsShown();
+  const next = levels[levels.indexOf(level) + 1];
+  const tail = next
+    ? `Try ${escapeHtml(levelName(next))}, or run one again from Done below.`
+    : 'Run one again from Done below.';
+  return `<p class="empty-message">Every ${escapeHtml(levelName(level))} scenario is done. ${tail}</p>`;
 }
 
 /**
- * Draws the list: with a level chosen, its benchmark set first; then every other scenario
- * matching the filters, one card per complexity; then the progress fold.
+ * Draws the Scenarios screen (SC-X): level chips, the level's progress, at most two scenarios
+ * not yet run (its benchmark set first, in order, then the rest that suit it, simplest first),
+ * then the level's finished scenarios and the progress table, folded. There is no full list.
  */
 export function renderScenarioList() {
-  const { level } = state.scenarioFilter;
-  const benchmarkIds = new Set(level ? shownSets[level] : []);
-  const shown = filterScenarios(shownScenarios, state.scenarioFilter, sectionOf).filter(
-    (scenario) => !benchmarkIds.has(scenario.id),
-  );
-  const benchmark = benchmarkHtml(level);
-  const groups =
-    shown.length || benchmark
-      ? scenarioGroupsHtml(shown, rowHtml)
-      : '<p class="empty-message">No scenario matches. Try another level, theme, complexity or number of patients.</p>';
+  const level = chosenLevel();
+  if (!level) {
+    app.innerHTML = '<p class="empty-message">No scenarios yet.</p>';
+    return;
+  }
+  const order = levelOrder(shownScenarios, level, shownSets[level]);
+  const done = order.filter(isDone);
+  const next = nextScenarios(order, isDone);
+  const percent = order.length ? Math.round((done.length / order.length) * 100) : 0;
+  const upNext = next.length
+    ? `<section class="scenario-card"><h2 class="scenario-group-title">Up next</h2>
+      ${next.map(rowHtml).join('')}</section>`
+    : levelDoneHtml(level);
+  const doneFold = done.length
+    ? foldHtml(`Done (${done.length})`, done.map(rowHtml).join(''), false)
+    : '';
   app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
     <div class="page-padding scenario-screen"><h1 class="quiz-title">Scenarios</h1>
-    <p class="scenario-intro">Openings for a mentor to run. Pick the learner’s level to see its
-    benchmark set first. Build up from common, single-patient scenarios.</p>
-    ${filtersHtml()}${benchmark}${groups}${progressHtml()}</div>`;
+    <p class="scenario-intro">Openings for a mentor to run. Pick your level, run the two up next,
+    and finish each one to unlock the next.</p>
+    ${levelChipsHtml(level)}
+    <p class="scenario-level-progress">${escapeHtml(levelName(level))}: <b>${done.length} of ${order.length}</b>
+    done</p>
+    <div class="scenario-level-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+      aria-valuenow="${percent}" aria-label="${escapeHtml(levelName(level))} progress"><span
+      style="width: ${percent}%"></span></div>
+    ${upNext}${doneFold}${progressHtml()}</div>`;
 }
 
 /**
@@ -244,7 +217,7 @@ function debriefsHtml(scenario) {
   const runsText = count === 1 ? 'Run once' : `Run ${count} times`;
   const body = `<p class="scenario-label">${runsText}</p>
     <p class="scenario-fact scenario-scores">${runs.length === 1 ? 'Score' : 'Scores, newest first'}: ${scores}</p>
-    ${last.level ? `<p class="scenario-label">Learner’s level</p><p class="scenario-fact">${escapeHtml(SCENARIO_LEVELS[last.level].name)}</p>` : ''}
+    ${last.level ? `<p class="scenario-label">Learner’s level</p><p class="scenario-fact">${escapeHtml(levelName(last.level))}</p>` : ''}
     ${last.ratings.length ? `<p class="scenario-label">${last.rated === RATED_ON.COMPETENCIES ? 'Latest competencies' : 'Latest outcomes'}</p>${ratingsHtml(scenario, last)}` : ''}
     <p class="scenario-label">Struggled with</p>
     ${struggled ? `<ul class="scenario-fact">${struggled}</ul>` : '<p class="scenario-fact">Nothing ticked</p>'}
@@ -291,9 +264,9 @@ function learnerLevelHtml() {
   const chosen = lastLearnerLevel();
   const options = ['<option value="">Not said</option>']
     .concat(
-      Object.entries(SCENARIO_LEVELS).map(
-        ([key, level]) =>
-          `<option value="${key}"${chosen === key ? ' selected' : ''}>${escapeHtml(level.name)}</option>`,
+      Object.keys(SCENARIO_LEVELS).map(
+        (key) =>
+          `<option value="${key}"${chosen === key ? ' selected' : ''}>${escapeHtml(levelName(key))}</option>`,
       ),
     )
     .join('');

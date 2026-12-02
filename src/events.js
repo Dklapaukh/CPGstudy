@@ -250,9 +250,9 @@ const addGuidelineToQueue = (button) => changeQueue(addToQueue(getQueue(), [butt
 const addAllRelatedToQueue = () => changeQueue(addToQueue(getQueue(), shownRelatedIds()));
 /* ---------- Scenarios ---------- */
 
-/** Sets one of the scenario list's chips and redraws the list. */
-function setScenarioFilter(key, value) {
-  state.scenarioFilter = { ...state.scenarioFilter, [key]: value };
+/** Picks a level on the Scenarios screen and redraws it. */
+function setScenarioLevel(level) {
+  state.scenarioLevel = level;
   renderScenarioList();
 }
 
@@ -296,6 +296,7 @@ function saveScenarioDebrief(button) {
   const run = readDebrief();
   const { struggled } = run;
   saveScenarioRun(scenario.id, run);
+  if (run.level) state.scenarioLevel = run.level; // the Scenarios screen follows the learner (SC-X)
   const score = scoreOf(run.ratings);
   const before = getQueue();
   const after = addToQueue(before, struggled);
@@ -498,8 +499,7 @@ const clickActions = {
   'add-to-queue': addGuidelineToQueue,
   'add-all-to-queue': addAllRelatedToQueue,
   'remove-from-queue': removeGuidelineFromQueue,
-  'scenario-complexity': (button) => setScenarioFilter('complexity', Number(button.dataset.value)),
-  'scenario-load': (button) => setScenarioFilter('load', button.dataset.value),
+  'scenario-level': (button) => setScenarioLevel(button.dataset.value),
   'scenario-finish': () => showScenarioDebrief(state.scenarioReturn),
   'scenario-finish-cancel': () => showScenarioDebrief(null),
   'scenario-finish-save': saveScenarioDebrief,
@@ -567,8 +567,6 @@ function handleChange(event) {
   if (event.target.id === 'quiz-practice-medicine') state.practiceChoice = event.target.value;
   if (event.target.id === 'guideline-quiz-choice') state.guidelineQuizChoice = event.target.value;
   if (event.target.id === 'medicine-test-choice') state.medicineTestChoice = event.target.value;
-  if (event.target.id === 'scenario-theme-choice') setScenarioFilter('theme', event.target.value);
-  if (event.target.id === 'scenario-level-choice') setScenarioFilter('level', event.target.value);
   if (event.target.id === 'sort-first-choice') {
     const count = state.sortQuiz ? state.sortQuiz.ids.length : state.sortQuizCount;
     changeSortQuiz(() => startSortQuiz(count, event.target.value), true)();
