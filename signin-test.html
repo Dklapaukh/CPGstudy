@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="utf-8" />
+    <title>CPG study app: sign-in test</title>
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="stylesheet" href="styles/app.css" />
+  </head>
+  <body>
+    <main class="page-padding" id="signin-test">
+      <h1>Sign-in test</h1>
+      <p>
+        A test of signing in with a work Microsoft account (feature 25). It saves nothing but the
+        sign-in itself.
+      </p>
+      <p id="signin-result" role="status">Checking…</p>
+      <p>
+        <button class="settings-switch-button" type="button" id="signin-microsoft">
+          Sign in with Microsoft
+        </button>
+        <button class="settings-switch-button" type="button" id="signin-out" hidden>
+          Sign out
+        </button>
+      </p>
+    </main>
+    <noscript>The sign-in test needs JavaScript.</noscript>
+    <script type="module" src="src/supabase/signinTest.js"></script>
+  </body>
+</html>

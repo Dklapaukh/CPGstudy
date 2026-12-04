@@ -77,7 +77,11 @@ fallback.
 
 - 4 Dec 2026: the owner turned on MFA for GitHub and Google, and created the Supabase project
   `cpg-study-app` (Sydney; address and publishable key in `src/constants.js`). Next: the
-  Microsoft app registration, to test work sign-in (SB-F).
+  Microsoft app registration, to test work sign-in (SB-F) on the test page
+  <https://dklapaukh.github.io/CPGstudy/signin-test.html> (`src/supabase/signinTest.js`; not part
+  of the app, deleted once the real sign-in screen exists). The Microsoft app is registered as
+  multitenant ("any organizational directory") from the owner's own Azure account; the Supabase
+  Azure Tenant URL is left blank for the test, then set to the work tenant.
 
 ## Steps
 
