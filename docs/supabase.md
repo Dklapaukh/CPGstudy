@@ -106,3 +106,6 @@ the Security Advisor check. Then the owner tests on their phone, and the switch-
   link; if IT approval is needed, Option D, email only.
 - SB-E (owner, 29 Nov 2026): mentee and mentor are linked both ways: the mentee adds their mentor
   in Settings, and managers can assign mentors.
+- SB-F (owner, 4 Dec 2026): work IT has not replied, so try Microsoft sign-in with a work account
+  as soon as the app registration exists; if it says "Need admin approval", switch to email only
+  (SB-D).

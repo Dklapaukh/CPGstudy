@@ -112,13 +112,10 @@ Decisions across the whole app:
 
 ### 8.4 Open tasks (owner, by hand)
 
-1. **Switch on scenario trends, the Competencies table, faster syncs and the read-only demo,
-   and take out the job actions:** redeploy the backend (`docs/backend.md`, "Redeploying the
-   backend"; no Drive or Docs permission is needed any more, AJ-L). The running version should
-   then read "version with a read-only demo (29 Nov 2026)". Until then the manager page shows no
-   scenario trends. Optional afterwards: delete the `Submissions` tab, the "CPG scenario
-   submissions" Drive folder, any `job|…` rows in `Edits`, and the demo tracker's old marks (its
-   rows in the `Data` tab), so every visitor starts from a clean demo.
+1. **Optional tidy-up after the backend redeploy** (redeployed by the owner 4 Dec 2026): delete
+   the `Submissions` tab, the "CPG scenario submissions" Drive folder, any `job|…` rows in
+   `Edits`, and the demo tracker's old marks (its rows in the `Data` tab), so every visitor
+   starts from a clean demo.
 2. **Give the two Anonymised jobs addresses** (AJ-L): the SharePoint page and the Add a job work
    form. Until then `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
    placeholders, so the Quiz button and the link open nothing useful.
