@@ -73,6 +73,12 @@ with a work account. Seeing "Permissions requested" with Accept means staff can 
 admin approval" means IT must approve. Either way nothing breaks: personal accounts can be the
 fallback.
 
+## Progress
+
+- 4 Dec 2026: the owner turned on MFA for GitHub and Google, and created the Supabase project
+  `cpg-study-app` (Sydney; address and publishable key in `src/constants.js`). Next: the
+  Microsoft app registration, to test work sign-in (SB-F).
+
 ## Steps
 
 **Owner, before NZ:** ask IT the question above.

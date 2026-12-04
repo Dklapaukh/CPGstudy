@@ -324,6 +324,11 @@ export const STREAK_DAYS_KEPT = 750;
 // The tracker label used for demonstrations: a double tap on its rat switches today's streak
 // off and on (owner, 17 Nov 2026). Compared without case or surrounding spaces.
 export const DEMO_TRACKER_LABEL = 'demo';
+// Supabase (feature 25, planned): the project's address and publishable key. Both are public by
+// design; the database's row level security rules are what keep data private.
+export const SUPABASE_URL = 'https://ntivdqtfkczabisjbzeh.supabase.co';
+export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
+
 // Days off (feature 24): a rostered day off or a day marked off neither adds to the streak nor
 // breaks it. One extra entry (note = JSON { roster, extraDays }), so it needs no backend change.
 export const DAYS_OFF_ENTRY_ID = 'study-days-off';
