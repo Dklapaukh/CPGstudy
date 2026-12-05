@@ -236,9 +236,9 @@ the trial link `?signin=supabase` (SB-I, for the owner to confirm); everyone els
 passcodes. Google sign-in worked on the owner's phone; an email account with a work email
 failed with its message off screen (fixed; cause still to find). The copy SQL is made from the
 three tabs; the manager, editor and mentor parts and the owner's password reset are built behind
-the trial link (SB-J). Next (owner): run `supabase/schema.sql` again, paste the copy, give
-yourself the `owner` role, try the pages (steps in the doc). Then the switch-over: the four tabs
-(Edits too) copied once more and `SUPABASE_SIGN_IN_FOR_EVERYONE` set to `true`.
+the trial link (SB-J). **Switched over 5 Dec 2026:** the final copy (Edits too) was run and
+`SUPABASE_SIGN_IN_FOR_EVERYONE` is `true`, so everyone signs in through Supabase;
+`?signin=passcode` is an emergency way back for one phone (SB-L). The Sheet stays as a backup.
 
 **Next.**
 

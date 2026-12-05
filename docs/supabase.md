@@ -1,8 +1,8 @@
-# Moving to Supabase (being built)
+# Moving to Supabase (switched over 5 Dec 2026)
 
 The owner chose Supabase as the new backend (plan 8.3 item 3, Option C; 29 Nov 2026). The
 database, the sign-in screens, syncing, the copy script, the manager, editor and mentor parts
-and the owner's password reset are built; everyone still uses passcodes until the switch-over
+and the owner's password reset are built, and since 5 Dec 2026 everyone signs in through Supabase
 (SB-I). This page says how it works, in plain words, and the steps.
 
 ## How it works now and after
@@ -177,6 +177,10 @@ fallback.
   67 entries, 36 history rows) and built the manager, editor and mentor parts and the password
   reset (all behind the trial link; `supabase/schema.sql` must be run again for them).
 
+- 5 Dec 2026 (night): the final copy (Trackers, Data, History and Edits: 7 trackers, 67 entries,
+  36 history rows, 64 edits) was run in the SQL Editor; Google's "G" added to the Google
+  buttons; `SUPABASE_SIGN_IN_FOR_EVERYONE` set to `true`, so everyone signs in through Supabase.
+
 ## Steps
 
 **Owner, before NZ:** ask IT the question above.
@@ -196,14 +200,13 @@ fallback.
    Editor and press Run.
 4. Download the Sheet's tabs as CSV files for the copy script.
 
-**Claude:** all built. Still to do: the Security Advisor check after the schema is run again.
+**Claude:** all built and switched over. Still to do: the Security Advisor check (see Progress).
 
 **Owner, next:** run `supabase/schema.sql` again; paste `supabase-copy-1.sql` (sent in the chat,
 not in the repo) into the SQL Editor and Run; give your account the `owner` role (and `manager`,
 `editor` to try those pages); try the manager and editor pages and Settings > Mentors on the
 phone that has the trial link; try making an email account again and send Claude the message
-if it fails. Then, just before the switch-over: download Trackers, Data, History and Edits,
-Claude makes the copy once more, and sets `SUPABASE_SIGN_IN_FOR_EVERYONE` to `true`.
+if it fails. The switch-over is done (5 Dec 2026). Keep the Sheet unchanged as a backup for at least a month.
 
 ## Decisions
 

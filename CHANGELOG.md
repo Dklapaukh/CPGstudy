@@ -3,6 +3,7 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-05: Switch-over: `SUPABASE_SIGN_IN_FOR_EVERYONE` is `true`, so everyone signs in through Supabase (SB-I).
 - 2026-12-05: Google buttons show Google's "G"; `?signin=passcode` stays as a way back after the switch-over (SB-L);
   the final copy (with Edits) made from the four tabs.
 - 2026-12-05: Sign-in screens: one white "Continue with Google", one green email button, text links between screens;

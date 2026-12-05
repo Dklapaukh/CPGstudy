@@ -348,9 +348,9 @@ export const SUPABASE_URL = 'https://ntivdqtfkczabisjbzeh.supabase.co';
 // Shown under each Google button: Google names the sign-in service's address, not the app.
 export const GOOGLE_ADDRESS_NOTE = `Google will say you’re continuing to ${new URL(SUPABASE_URL).host}. That’s this app’s sign-in service (Supabase), so it’s safe to continue. Google shares only your name and email.`;
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
-// Sign-in through Supabase is off for everyone until the switch-over (SB-I): until then only a
-// phone that opened the app with ?signin=supabase uses it (?signin=passcode turns it off again).
-export const SUPABASE_SIGN_IN_FOR_EVERYONE = false;
+// Sign-in through Supabase is on for everyone since the switch-over (5 Dec 2026, SB-I); a phone
+// that opens the app with ?signin=passcode goes back to passcodes, for emergencies (SB-L).
+export const SUPABASE_SIGN_IN_FOR_EVERYONE = true;
 export const SUPABASE_TRIAL_PARAMETER = 'signin';
 export const SUPABASE_TRIAL_VALUE = { ON: 'supabase', OFF: 'passcode' };
 export const SUPABASE_TRIAL_KEY = 'cpg-supabase-trial-v1';
