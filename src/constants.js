@@ -376,6 +376,7 @@ export const MIN_PASSWORD_LENGTH = 8;
 // make the whole save fail, so such an entry is never sent.
 export const STORABLE_ENTRY_ID = /^[A-Za-z0-9_.-]{1,40}$/;
 export const MAX_ENTRY_NOTE_LENGTH = 5000;
+export const MAX_ENTRY_ID_LENGTH = 40; // as in STORABLE_ENTRY_ID
 
 // Days off (feature 24): a rostered day off or a day marked off neither adds to the streak nor
 // breaks it. One extra entry (note = JSON { roster, extraDays }), so it needs no backend change.

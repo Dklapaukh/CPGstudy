@@ -26,6 +26,7 @@ import {
   addedScenarioEditWith,
   MAX_PATIENTS,
 } from '../src/scenarioEdits.js';
+import { SCENARIO_RUN_ENTRY_PREFIX, STORABLE_ENTRY_ID } from '../src/constants.js';
 import {
   scenarioThemes,
   themesInUse,
@@ -207,7 +208,11 @@ test('a new scenario id comes from its title, safe in an address and never taken
   assert.equal(newScenarioId('Fall at the Kāpiti marae!', []), 'fall-at-the-kapiti-marae');
   assert.equal(newScenarioId('Long lie', ['long-lie', 'long-lie-2']), 'long-lie-3');
   assert.equal(newScenarioId('???', []), 'scenario');
-  assert.ok(newScenarioId('a'.repeat(200), []).length <= 60);
+  // The run record's entry id must be one the database accepts, with a "-2" suffix too.
+  const first = newScenarioId('a'.repeat(200), []);
+  for (const id of [first, newScenarioId('a'.repeat(200), [first])]) {
+    assert.match(SCENARIO_RUN_ENTRY_PREFIX + id, STORABLE_ENTRY_ID);
+  }
 });
 
 test('the new scenario form reads into a whole scenario, or names the box to fix', () => {

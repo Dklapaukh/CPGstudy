@@ -24,6 +24,8 @@ import {
   SCENARIO_LOADS,
   SCENARIO_LEVELS,
   SCENARIO_VITALS,
+  SCENARIO_RUN_ENTRY_PREFIX,
+  MAX_ENTRY_ID_LENGTH,
 } from './constants.js';
 import { isVariation, readVariations, MAX_VARIATIONS } from './scenarioVariations.js';
 
@@ -53,8 +55,9 @@ export const MAX_OUTCOME_TEXT = 200;
 export const MAX_GIVE_IF_ASKED = 8;
 // The most patients a new scenario has, so its edit stays inside the backend's 20000 characters.
 export const MAX_PATIENTS = 4;
-// A new scenario's id is made from its title, cut to this length.
-const MAX_ID_LENGTH = 60;
+// A new scenario's id is made from its title, cut so that its run record's entry id
+// (SCENARIO_RUN_ENTRY_PREFIX + id) is one the database accepts.
+const MAX_ID_LENGTH = MAX_ENTRY_ID_LENGTH - SCENARIO_RUN_ENTRY_PREFIX.length;
 // A patient's optional later vitals sets: the most kept, and the longest note of a set.
 export const MAX_LATER_VITALS = 5;
 const MAX_NOTE_TEXT = 80;
@@ -237,17 +240,20 @@ export const emptyScenarioDraft = () => ({
  * "-2", "-3" added when `takenIds` has it. Safe in an address and in the Edits tab.
  */
 export function newScenarioId(title, takenIds) {
-  const base =
-    title
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '') // macrons and accents go: "Kāpiti" -> "kapiti"
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .slice(0, MAX_ID_LENGTH)
-      .replace(/^-+|-+$/g, '') || 'scenario';
+  const cut = (text, length) => text.slice(0, length).replace(/^-+|-+$/g, '');
+  const slug = title
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // macrons and accents go: "Kāpiti" -> "kapiti"
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+/, '');
+  const base = cut(slug, MAX_ID_LENGTH) || 'scenario';
   const taken = new Set(takenIds);
   let id = base;
-  for (let count = 2; taken.has(id); count += 1) id = `${base}-${count}`;
+  for (let count = 2; taken.has(id); count += 1) {
+    const suffix = `-${count}`;
+    id = cut(base, MAX_ID_LENGTH - suffix.length) + suffix;
+  }
   return id;
 }
 
