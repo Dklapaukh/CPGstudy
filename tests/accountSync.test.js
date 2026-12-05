@@ -127,3 +127,13 @@ test('after someone else signs in, nothing is uploaded to or read from their acc
   assert.match(localStorage.getItem(UNSENT_BY_ACCOUNT_KEY), /private to A/);
   assert.ok(localStorage.getItem(SUPABASE_SESSION_KEY), 'the other account stays signed in');
 });
+
+test('an over-long note wrongly marked sent before is queued again', async () => {
+  signedInAs('user-a');
+  const entries = { 1.1: note('x'.repeat(MAX_ENTRY_NOTE_LENGTH + 1)) };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ c: 'user-a', a: 1, s: entries, p: {} }));
+  restoreSession();
+  state.syncInProgress = false;
+  await syncNow();
+  assert.deepEqual(Object.keys(state.pendingChanges), ['1.1']);
+});

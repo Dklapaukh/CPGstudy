@@ -23,6 +23,7 @@ import {
   SYNC_DELAY_MORE_PENDING_MS,
   SYNC_DELAY_AFTER_FAILURE_MS,
   SYNC_SINCE_MARGIN_MS,
+  MAX_ENTRY_NOTE_LENGTH,
 } from './constants.js';
 
 const handlers = { refreshScreen: () => {}, signOut: () => {} };
@@ -45,6 +46,15 @@ function sendableIds() {
   return Object.keys(state.pendingChanges).filter(
     (id) => !state.isAccount || isStorableChange({ id, ...state.pendingChanges[id] }),
   );
+}
+
+// The database cannot hold an over-long note, so one on this phone is unsent even if an older
+// version of the app dropped it from the queue.
+function requeueOverLongNotes() {
+  Object.entries(state.entries).forEach(([id, entry]) => {
+    const tooLong = (entry.n || '').length > MAX_ENTRY_NOTE_LENGTH;
+    if (tooLong && !state.pendingChanges[id]) state.pendingChanges[id] = { ...entry };
+  });
 }
 
 /** Updates every save indicator on the screen. */
@@ -146,6 +156,7 @@ export async function syncNow() {
   state.syncInProgress = true;
   // The demo is shared by every visitor, so its edits stay on this screen only (owner, 29 Nov).
   if (isDemoLabel(state.label) && !state.isAccount) state.pendingChanges = {};
+  if (state.isAccount) requeueOverLongNotes();
   const { changes, sentTimestamps } = takePendingChanges();
   const owner = state.passcode;
   try {
