@@ -1,5 +1,13 @@
+# Checks every push, and publishes the app to GitHub Pages only when the checks on `main` pass
+# (review, 6 Dec 2026). Needs Settings > Pages > Source: "GitHub Actions".
+# edits-sync starts this workflow itself after it pushes, since its pushes start no workflows.
 name: checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -11,3 +19,26 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run check:schema
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One publish at a time; a newer one waits rather than cancelling one under way.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      # The whole repo, as Pages served it before (.git and .github are left out).
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v5

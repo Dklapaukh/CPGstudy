@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-06: Old passcode claims also stop at 30 wrong passcodes an hour across all accounts (SB-P); the app is
+  published only after its checks pass (SEC-C). Pre-takeover accepted for now (SEC-B).
 - 2026-12-06: Workflows install with `npm ci`; the database schema check runs on every push.
 - 2026-12-06: Google sign-in uses PKCE, so a link can no longer sign someone in to another person's account.
 - 2026-12-06: New scenario ids are at most 27 characters, so learners' run records are saved to their account.

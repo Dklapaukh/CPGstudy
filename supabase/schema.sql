@@ -138,6 +138,7 @@ create table if not exists public.claim_attempts (
   at timestamptz not null default now()
 );
 create index if not exists claim_attempts_user on public.claim_attempts (user_id, at);
+create index if not exists claim_attempts_at on public.claim_attempts (at);
 
 /* ---------- Who may see whom ---------- */
 
@@ -492,7 +493,9 @@ $$;
 -- Copies an old passcode's tracker into the signed-in account: its entries (the newest edit of
 -- each wins, so nothing newer is overwritten) and its history. Several people may claim one
 -- shared tracker; each gets a copy. Returns { ok, label, copied } or { ok: false, error } with
--- error 'not-found' or 'busy' (more than 10 wrong passcodes in an hour).
+-- error 'not-found' or 'busy': 10 wrong passcodes in an hour from this account, or 30 from
+-- everyone together, as new accounts would otherwise each get 10 more guesses (review,
+-- 6 Dec 2026). Someone guessing can hold up real claims for the hour; claiming ends 5 Jan 2027.
 create or replace function public.claim_old_passcode(passcode text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -504,7 +507,9 @@ begin
     raise exception 'Not signed in';
   end if;
   if (select count(*) from public.claim_attempts a
-      where a.user_id = auth.uid() and a.at > now() - interval '1 hour') >= 10 then
+      where a.user_id = auth.uid() and a.at > now() - interval '1 hour') >= 10
+    or (select count(*) from public.claim_attempts a
+      where a.at > now() - interval '1 hour') >= 30 then
     return jsonb_build_object('ok', false, 'error', 'busy');
   end if;
   select lt.label into tracker_label from public.legacy_trackers lt where lt.passcode_hash = hash;

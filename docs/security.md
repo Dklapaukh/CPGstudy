@@ -88,7 +88,20 @@ history): on <https://github.com/Dklapaukh/CPGstudy> > Settings > Rules > Rulese
 **Secret scanning** (warns if a password or key is ever pushed): Settings > Code security (or
 Advanced Security) > turn on Secret scanning and Push protection. Free for public repos.
 
+## Accepted risks
+
+- **Account pre-takeover** (review, 6 Dec 2026, SEC-B). With "Confirm email" off, someone can
+  make an email and password account under another person's address. If that person later signs
+  in with Google, Supabase joins the two accounts and the first password still works, so the
+  stranger can read and change their progress. Accepted while the app is free; revisit (turn on
+  "Confirm email" with an email service, or Google only) if it starts to earn. To see accounts
+  with more than one way in, run in Supabase > SQL Editor:
+  `select u.email, array_agg(i.provider) from auth.users u join auth.identities i on i.user_id = u.id group by u.id having count(*) > 1;`
+
 ## Decisions
 
 - SEC-A (owner, 3 Dec 2026): security work follows the Supabase move; the "now" items can be
   done any time.
+- SEC-B (owner, 6 Dec 2026): account pre-takeover is accepted for now (see Accepted risks).
+- SEC-C (owner, 6 Dec 2026): the app is published by `checks.yml` only after its checks pass on
+  `main` (GitHub Pages source "GitHub Actions"); pushing straight to `main` stays.

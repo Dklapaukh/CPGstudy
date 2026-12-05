@@ -230,4 +230,21 @@ reply = (await as('ed', 'select claim_old_passcode($1) r', ['maple-oak-reef-11']
 assert.equal(reply.error, 'busy', 'too many wrong passcodes');
 await fails(null, 'select claim_old_passcode($1)', ['maple-oak-reef-11']);
 
+// New accounts do not get round the limit: 30 wrong passcodes an hour across all accounts.
+const wrongSoFar = Number((await db.query('select count(*) c from claim_attempts')).rows[0].c);
+for (let i = wrongSoFar, account = 0; i < 30; account++) {
+  const who = `guess${account}`;
+  ids[who] = (
+    await db.query(`insert into auth.users (id) values (gen_random_uuid()) returning id`)
+  ).rows[0].id;
+  for (let tries = 0; tries < 9 && i < 30; tries++, i++) {
+    await as(who, 'select claim_old_passcode($1)', [`guess-${i}`]);
+  }
+}
+ids.late = (
+  await db.query(`insert into auth.users (id) values (gen_random_uuid()) returning id`)
+).rows[0].id;
+reply = (await as('late', 'select claim_old_passcode($1) r', ['maple-oak-reef-11']))[0].r;
+assert.equal(reply.error, 'busy', 'a new account is refused once everyone has used the limit');
+
 console.log('schema checks passed');

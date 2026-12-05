@@ -88,7 +88,8 @@ How each part works, one file each in `docs/`:
 - Run locally: `npx serve .` (ES modules do not load from a file opened directly).
 - Check: `npm ci` once, then `npm run check` (formatting, lint, tests). GitHub runs it on
   every push. `npm run audit` reports style-guide gaps (plan section 10); errors fail it.
-- Publish: GitHub Pages serves the root of `main` (publishing rules in `CLAUDE.md`).
+- Publish: a push to `main` is published to GitHub Pages once its checks pass (`checks.yml`;
+  publishing rules in `CLAUDE.md`).
 - App code changes show no banner. Phones pick them up on a reload once GitHub Pages' cache
   (about 10 minutes) has expired.
 

@@ -274,3 +274,9 @@ by-hand check and the first edits-sync.)
   need no reset, the manager page's "Reset a password", send the new one privately. Sending it
   from the person's own email needs no email service, costs nothing and shows the owner who sent
   it. An automatic email (a Supabase Edge Function and an email service) can replace it later.
+- SB-O (owner, 6 Dec 2026, from a review): the Apps Script backend is retired now, not on
+  5 Jan 2027 (SB-L brought forward): its passcodes were open to guessing. The owner archives the
+  deployment; the passcode screens, `?signin=passcode` and `backend/Code.gs` are then removed.
+- SB-P (owner, 6 Dec 2026, from a review): old passcode claims are limited to 30 wrong passcodes
+  an hour across all accounts as well as 10 per account, and claiming ends on 5 Jan 2027
+  (`claim_old_passcode`, the `legacy_*` tables and the old passcode step removed).
