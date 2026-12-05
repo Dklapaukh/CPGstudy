@@ -124,8 +124,8 @@ of them, and each gets a copy. The Sheet is kept, unchanged, as a backup for at 
 Until `SUPABASE_SIGN_IN_FOR_EVERYONE` in `src/constants.js` is `true`, only a phone that opened
 <https://dklapaukh.github.io/CPGstudy/?signin=supabase> uses Supabase sign-in; it remembers
 this. <https://dklapaukh.github.io/CPGstudy/?signin=passcode> puts that phone back on passcodes,
-and still does after the switch-over, until 5 Jan 2027: an emergency way back if Supabase fails
-(SB-L). Anything saved that way goes to the Sheet, not Supabase. The older app tests use it to
+and did after the switch-over as an emergency way back (SB-L), until the review retired the Apps
+Script backend on 6 Dec 2026 (SB-O); it is being removed. Anything saved that way goes to the Sheet, not Supabase. The older app tests use it to
 test passcodes.
 Google sign-in only comes back to the app if Supabase > Authentication > URL Configuration has
 Site URL `https://dklapaukh.github.io/CPGstudy/` (or that address under Redirect URLs).
@@ -214,15 +214,16 @@ fallback.
    Editor and press Run.
 4. Download the Sheet's tabs as CSV files for the copy script.
 
-**Claude:** all built and switched over (5 Dec 2026); Security Advisor checked. On 5 Jan 2027:
-drop the passcode way back (SB-L).
+**Claude:** all built and switched over (5 Dec 2026); Security Advisor checked. Next: remove
+the passcode code (SB-O); on 5 Jan 2027 end old passcode claims (SB-P).
 
 **Owner, next:**
 
 1. Keep the Sheet (and its copy "CPG backup 5 Dec 2026 (do not edit)") as a backup until at
    least 5 Jan 2027.
-2. On 5 Jan 2027, with Claude: drop `?signin=passcode` (Claude), then archive the Apps Script
-   deployment (Apps Script > Deploy > Manage deployments > the pencil > Archive) (SB-L).
+2. Now (SB-O, brought forward from 5 Jan 2027): archive the Apps Script deployment (Apps Script
+   > Deploy > Manage deployments > the pencil > Archive). Claude then removes `?signin=passcode`.
+   > The Sheet itself is kept as a backup.
 
 (Done 6 Dec 2026: the minimum password length, the Sheet's backup copy, the roles, every
 by-hand check and the first edits-sync.)

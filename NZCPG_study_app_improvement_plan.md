@@ -182,8 +182,8 @@ Goal: a programmer who does not know the project can read any function once and 
 ## 13. Where things stand
 
 **Now (6 Dec 2026).** Features 1 to 26 are built and on `main`. Everyone signs in through
-Supabase (feature 25, `docs/supabase.md`); `?signin=passcode` is a way back for one phone until
-5 Jan 2027 (SB-L). Streak days off (24) and the read-only demo (26) have automatic tests only,
+Supabase (feature 25, `docs/supabase.md`); the Apps Script backend and its `?signin=passcode`
+way back are retired (SB-O, bringing SB-L's 5 Jan 2027 forward). Streak days off (24) and the read-only demo (26) have automatic tests only,
 not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4 task 2).
 UX plan (section 14): Phase 1 done 6 Dec (MT-G); next is Phase 2, starting with the
 home-screen design and the screenshot script.
