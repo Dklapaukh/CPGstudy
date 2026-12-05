@@ -3,6 +3,7 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-05: Privacy page (`privacy.html`), needed by Google sign-in and the NZ Privacy Act.
 - 2026-12-05: Sign-in decided (SB-H): Google, plus email and password; mentors linked by a one-time code.
 - 2026-12-05: Microsoft sign-in dropped for personal email (SB-G); its test page removed.
 - 2026-12-04: Sign-in test page (`signin-test.html`) to check work Microsoft sign-in through Supabase before building it.

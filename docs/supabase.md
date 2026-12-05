@@ -79,7 +79,7 @@ fallback.
 - 4 Dec 2026: the owner turned on MFA for GitHub and Google, and created the Supabase project
   `cpg-study-app` (Sydney; address and publishable key in `src/constants.js`).
 - 5 Dec 2026: Microsoft sign-in dropped (SB-G); the test page for it was removed. Sign-in will be
-  Google, plus email and password (SB-H). Next: the owner sets up Google sign-in and the email
+  Google, plus email and password (SB-H). Google needs a privacy page to publish the sign-in: `privacy.html`. Next: the owner sets up Google sign-in and the email
   settings in Supabase; Claude writes `supabase/schema.sql`.
 
 ## Steps
