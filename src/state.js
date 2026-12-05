@@ -11,6 +11,7 @@ import {
   SCREEN,
   FILTER,
   DEMO_TRACKER_LABEL,
+  UNSENT_BY_ACCOUNT_KEY,
 } from './constants.js';
 
 export const state = {
@@ -129,6 +130,42 @@ export function clearSavedSession() {
   } catch {
     // Blocked storage: there is nothing saved to remove.
   }
+}
+
+/** The set-aside unsent changes of every account on this phone. */
+function unsentByAccount() {
+  try {
+    return JSON.parse(localStorage.getItem(UNSENT_BY_ACCOUNT_KEY)) || {};
+  } catch {
+    return {}; // blocked or corrupt storage: nothing was kept
+  }
+}
+
+/** Writes the set-aside changes, removing the item when no account has any. */
+function storeUnsentByAccount(kept) {
+  try {
+    if (Object.keys(kept).length === 0) localStorage.removeItem(UNSENT_BY_ACCOUNT_KEY);
+    else localStorage.setItem(UNSENT_BY_ACCOUNT_KEY, JSON.stringify(kept));
+  } catch {
+    // Blocked storage: the saved tracker could not be kept either.
+  }
+}
+
+/** Sets an account's unsent changes aside, for a sign-out the person did not choose. */
+export function keepUnsentChanges(userId, changes) {
+  if (!userId || !changes || Object.keys(changes).length === 0) return;
+  const kept = unsentByAccount();
+  kept[userId] = { ...kept[userId], ...changes };
+  storeUnsentByAccount(kept);
+}
+
+/** Returns an account's set-aside changes ({} when none) and forgets them. */
+export function takeUnsentChanges(userId) {
+  const kept = unsentByAccount();
+  const changes = kept[userId] || {};
+  delete kept[userId];
+  storeUnsentByAccount(kept);
+  return changes;
 }
 
 /** Notes that this phone has opened a real tracker (not just the demo). */

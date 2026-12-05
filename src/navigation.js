@@ -2,7 +2,14 @@
  * Moves between screens: sign in, sign out, the list and the guideline pages.
  * Depends on state.js, sync.js, guidelines.js and the screen files in views/.
  */
-import { state, saveSession, clearSavedSession, markSignedInBefore } from './state.js';
+import {
+  state,
+  saveSession,
+  clearSavedSession,
+  markSignedInBefore,
+  keepUnsentChanges,
+  takeUnsentChanges,
+} from './state.js';
 import { guidelines } from './guidelines.js';
 import { mergeRemoteEntries } from './logic.js';
 import { pendingCount, syncNow } from './sync.js';
@@ -214,6 +221,17 @@ export function beginTrackerSession(passcode, label, remoteEntries) {
  */
 export function loadAccount(userId, name, entries) {
   loadTracker(userId, name, entries, true);
+  restoreUnsentChanges(userId);
+}
+
+/** Queues again what was set aside for this account, unless the database has something newer. */
+function restoreUnsentChanges(userId) {
+  Object.entries(takeUnsentChanges(userId)).forEach(([id, change]) => {
+    if (state.entries[id] && state.entries[id].t >= change.t) return;
+    state.entries[id] = change;
+    state.pendingChanges[id] = { ...change };
+  });
+  saveSession();
 }
 
 /** Shows the loaded tracker's list and starts syncing it. */
@@ -227,13 +245,19 @@ export function enterTracker() {
   syncNow();
 }
 
-/** Leaves the tracker. Asks first when edits are still waiting to upload (unless forced). */
+/**
+ * Leaves the tracker. A chosen sign-out asks first when edits are still waiting to upload. A
+ * forced one (`message` says why) cannot ask, so an account's edits are set aside instead.
+ */
 export function signOut(message) {
-  if (!message && pendingCount() && !isDemoTracker() && !confirm(MESSAGES.UNSENT_CHANGES)) return;
+  const unsent = pendingCount() > 0 && !isDemoTracker();
+  if (!message && unsent && !confirm(MESSAGES.UNSENT_CHANGES)) return;
+  const keep = Boolean(message) && unsent && state.isAccount;
+  if (keep) keepUnsentChanges(state.passcode, state.pendingChanges);
   if (state.isAccount) signOutOfSupabase();
   clearOpenTracker();
   clearHash();
-  showLogin(message);
+  showLogin(keep ? `${message} ${MESSAGES.UNSENT_KEPT}` : message);
 }
 
 /** Redraws after new data arrived, without losing typing, focus or scroll position. */

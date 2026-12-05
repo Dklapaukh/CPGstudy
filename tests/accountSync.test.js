@@ -6,12 +6,20 @@ import { test, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
-import { SUPABASE_SESSION_KEY, STORAGE_KEY, MAX_ENTRY_NOTE_LENGTH } from '../src/constants.js';
+import {
+  SUPABASE_SESSION_KEY,
+  STORAGE_KEY,
+  UNSENT_BY_ACCOUNT_KEY,
+  MAX_ENTRY_NOTE_LENGTH,
+  SCREEN,
+} from '../src/constants.js';
 
 const FAR_FUTURE = 4e12;
 let posted = []; // rows the app uploaded
+let renewalReply; // what a session renewal answers
 
 const fakeSupabase = (path, options) => {
+  if (path.includes('grant_type=refresh_token')) return renewalReply;
   if (path.startsWith('rest/v1/entries?on_conflict')) posted.push(...JSON.parse(options.body));
   return reply(200, []);
 };
@@ -70,4 +78,39 @@ test('the notes box stops at the database’s limit', async () => {
   renderGuidelineDetail(0);
   assert.ok(guidelines.length);
   assert.equal(document.querySelector('#notes-input').maxLength, MAX_ENTRY_NOTE_LENGTH);
+});
+
+for (const status of [429, 500, 503]) {
+  test(`a renewal answering ${status} keeps the sign-in and the unsent changes`, async () => {
+    renewalReply = reply(status, { error_code: 'unexpected_failure' });
+    signedInAs('user-a', 1000);
+    await syncAccountA({ 1.1: note('unsent') });
+    assert.equal(state.screen, SCREEN.TRACKER);
+    assert.deepEqual(Object.keys(state.pendingChanges), ['1.1']);
+    assert.ok(localStorage.getItem(SUPABASE_SESSION_KEY));
+  });
+}
+
+test('an ended session signs out but keeps unsent changes for the same account', async () => {
+  const { loadAccount } = await import('../src/navigation.js');
+  renewalReply = reply(400, { error_code: 'refresh_token_not_found' });
+  signedInAs('user-a', 1000);
+  await syncAccountA({ 1.1: note('unsent') });
+  assert.equal(state.screen, SCREEN.LOGIN);
+  assert.equal(localStorage.getItem(STORAGE_KEY), null);
+
+  loadAccount('user-b', 'Bea', {});
+  assert.deepEqual(state.pendingChanges, {}, 'another account gets none of them');
+  loadAccount('user-a', 'Alex', {});
+  assert.equal(state.pendingChanges['1.1'].n, 'unsent');
+  assert.equal(state.entries['1.1'].n, 'unsent');
+  assert.equal(localStorage.getItem(UNSENT_BY_ACCOUNT_KEY), null, 'restored once');
+});
+
+test('a sign-in ended while the app was closed still keeps unsent changes', async () => {
+  const { startWithSupabase } = await import('../src/accountEvents.js');
+  const pending = { 1.1: note('unsent') };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ c: 'user-a', a: 1, s: pending, p: pending }));
+  startWithSupabase();
+  assert.match(localStorage.getItem(UNSENT_BY_ACCOUNT_KEY), /unsent/);
 });

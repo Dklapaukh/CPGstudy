@@ -5,7 +5,14 @@
  * Depends on state.js, navigation.js, supabaseAuth.js, supabaseData.js, accountForms.js,
  * daysOffState.js, streakState.js and the views it draws.
  */
-import { state, saveSession, savedSessionData, clearSavedSession, isDemoLabel } from './state.js';
+import {
+  state,
+  saveSession,
+  savedSessionData,
+  clearSavedSession,
+  keepUnsentChanges,
+  isDemoLabel,
+} from './state.js';
 import {
   showLogin,
   showSignup,
@@ -85,7 +92,8 @@ function forgetOldPasscode() {
 
 /**
  * A passcode tracker saved on this phone cannot open with Supabase sign-in: its passcode is set
- * aside to offer in the old passcode step. A saved account whose sign-in ended is forgotten.
+ * aside to offer in the old passcode step. A saved account whose sign-in ended is forgotten,
+ * keeping its unsent changes.
  */
 function setAsideSavedTracker() {
   const saved = savedSessionData();
@@ -98,7 +106,9 @@ function setAsideSavedTracker() {
       // Blocked storage: the person types their old passcode instead.
     }
   }
-  if (isPasscodeTracker || (saved.a && !savedAuthSession())) clearSavedSession();
+  const signInEnded = saved.a && !savedAuthSession();
+  if (signInEnded) keepUnsentChanges(saved.c, saved.p);
+  if (isPasscodeTracker || signInEnded) clearSavedSession();
 }
 
 /* ---------- Signing in ---------- */

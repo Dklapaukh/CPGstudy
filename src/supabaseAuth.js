@@ -10,6 +10,7 @@ import {
   SUPABASE_PUBLISHABLE_KEY,
   SUPABASE_SESSION_KEY,
   SESSION_RENEW_MARGIN_MS,
+  SESSION_ENDED_STATUSES,
 } from './constants.js';
 
 /* ---------- Pure helpers ---------- */
@@ -155,18 +156,29 @@ export function googleSignInAddress(returnAddress) {
 
 let renewal = null; // the renewal in progress, shared so a renewal token is used only once
 
-/** Renews the session. Returns the new one, or null when it can no longer be renewed. */
+/** True when a renewal reply is the sign-in service refusing the token itself. */
+const isSessionEnded = ({ status, reply }) =>
+  SESSION_ENDED_STATUSES.includes(status) && Boolean(reply && (reply.error_code || reply.error));
+
+/**
+ * Renews the session. Returns the new one, or null when it can no longer be renewed. Throws on
+ * a temporary failure, like being offline, so the session is kept and tried again.
+ */
 async function renewSession(session) {
   const result = await authRequest('token?grant_type=refresh_token', {
     refresh_token: session.refreshToken,
   });
-  // Any reply other than a new session means the old one was ended (signed out elsewhere).
-  return sessionResult(result).session || null;
+  const renewed = sessionResult(result).session;
+  if (renewed) return renewed;
+  if (!isSessionEnded(result)) throw new Error(`Sign-in not renewed (${result.status})`);
+  // Another tab may have renewed first, which uses up our token: take its session.
+  const saved = savedAuthSession();
+  return saved && saved.refreshToken !== session.refreshToken ? saved : null;
 }
 
 /**
  * A sign-in token that is still good for at least the renewal margin, renewing it if needed.
- * Null when nobody is signed in or the session ended. Throws when offline.
+ * Null when nobody is signed in or the session ended. Throws when it cannot be renewed just now.
  */
 export async function currentAccessToken() {
   const session = savedAuthSession();

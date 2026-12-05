@@ -119,6 +119,7 @@ export const MESSAGES = {
   TOO_MANY_TRIES: 'Too many tries. Please wait a few minutes and try again.',
   GOOGLE_NOT_FINISHED: 'Google sign-in didn’t finish. Please try again.',
   SIGN_IN_AGAIN: 'Please sign in again.',
+  UNSENT_KEPT: 'Your unsent changes are kept on this phone until you sign in to the same account.',
   PROGRESS_NOT_LOADED:
     'You’re signed in, but your progress couldn’t load. Check your signal and try again.',
   OLD_PASSCODE_NEEDED: 'Please type your old passcode.',
@@ -360,6 +361,11 @@ export const SUPABASE_TRIAL_KEY = 'cpg-supabase-trial-v1';
 // switch-over, offered back in the "old passcode" step.
 export const SUPABASE_SESSION_KEY = 'cpg-supabase-session-v1';
 export const OLD_PASSCODE_KEY = 'cpg-old-passcode-v1';
+// Unsent changes of accounts signed out without being asked: { account id: { entry id: entry } }.
+export const UNSENT_BY_ACCOUNT_KEY = 'cpg-unsent-by-account-v1';
+// Sign-in service replies that mean a renewal token is no longer good. Anything else (busy,
+// server error, a Wi-Fi sign-in page) is temporary.
+export const SESSION_ENDED_STATUSES = [400, 401, 403];
 // A session is renewed this long before it runs out, so a request never carries a stale one.
 export const SESSION_RENEW_MARGIN_MS = 60000;
 // Supabase returns at most 1000 rows per request, so entries are fetched in pages of this size.
