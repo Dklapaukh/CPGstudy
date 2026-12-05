@@ -7,7 +7,7 @@
  */
 import { state, saveSession, isDemoLabel } from './state.js';
 import { sendRequest } from './api.js';
-import { loadEntries, saveEntries, SignedOutError } from './supabaseData.js';
+import { loadEntries, saveEntries, isStorableChange, SignedOutError } from './supabaseData.js';
 import { usesSupabase } from './signInMode.js';
 import { mergeRemoteEntries, syncSinceTime, syncStatusText } from './logic.js';
 import {
@@ -31,12 +31,23 @@ export function pendingCount() {
   return Object.keys(state.pendingChanges).length;
 }
 
+/**
+ * The waiting changes that can be uploaded. The database refuses an over-long note, so for an
+ * account it stays queued on the phone until it is shortened.
+ */
+function sendableIds() {
+  return Object.keys(state.pendingChanges).filter(
+    (id) => !state.isAccount || isStorableChange({ id, ...state.pendingChanges[id] }),
+  );
+}
+
 /** Updates every save indicator on the screen. */
 export function updateSyncStatus() {
   const text = syncStatusText({
     lastSyncFailed: state.lastSyncFailed,
     isOnline: navigator.onLine,
     pendingCount: pendingCount(),
+    unsendableCount: pendingCount() - sendableIds().length,
   });
   document.querySelectorAll('.sync-status').forEach((element) => {
     element.textContent = text;
@@ -52,7 +63,7 @@ export function scheduleSync(delayMs = SYNC_DELAY_AFTER_EDIT_MS) {
 /** The waiting changes as a request list, with the timestamps sent for each. */
 function takePendingChanges() {
   const sentTimestamps = {};
-  const changes = Object.keys(state.pendingChanges).map((id) => {
+  const changes = sendableIds().map((id) => {
     const { s, n, t } = state.pendingChanges[id];
     sentTimestamps[id] = t;
     return { id, s, n, t };
@@ -65,6 +76,13 @@ function forgetSentChanges(sentTimestamps) {
   Object.keys(sentTimestamps).forEach((id) => {
     const pending = state.pendingChanges[id];
     if (pending && pending.t === sentTimestamps[id]) delete state.pendingChanges[id];
+  });
+}
+
+// A newer edit from another device replaces one still waiting here.
+function forgetOutdatedChanges() {
+  Object.entries(state.pendingChanges).forEach(([id, change]) => {
+    if (state.entries[id] && state.entries[id].t > change.t) delete state.pendingChanges[id];
   });
 }
 
@@ -94,10 +112,11 @@ function acceptReply(response, sentTimestamps) {
   if (response.label) state.label = response.label;
   const merged = mergeRemoteEntries(state.entries, response.data || {});
   state.entries = merged.entries;
+  forgetOutdatedChanges();
   saveSession();
   updateSyncStatus();
   if (merged.changed) handlers.refreshScreen();
-  if (pendingCount()) scheduleSync(SYNC_DELAY_MORE_PENDING_MS);
+  if (sendableIds().length) scheduleSync(SYNC_DELAY_MORE_PENDING_MS);
 }
 
 /** Sends queued edits (or just asks for the latest data) and merges the reply. */
@@ -127,6 +146,6 @@ export async function syncNow() {
     if (error instanceof SignedOutError) return handlers.signOut(MESSAGES.SIGN_IN_AGAIN);
     state.lastSyncFailed = true;
     updateSyncStatus();
-    if (pendingCount()) scheduleSync(SYNC_DELAY_AFTER_FAILURE_MS);
+    if (sendableIds().length) scheduleSync(SYNC_DELAY_AFTER_FAILURE_MS);
   }
 }

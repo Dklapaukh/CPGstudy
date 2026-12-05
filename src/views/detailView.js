@@ -13,7 +13,13 @@ import { bodyHtml, aiNoticeHtml } from './templates.js';
 import { reviewPanelsHtml, refreshQueueViews } from './queueView.js';
 import { quizzedGuidelines } from '../guidelineQuizState.js';
 import { documentInfo } from '../../content/guidelines.js';
-import { STATUS, MESSAGES, DEFAULT_HEADER_COLOUR, SCENARIO_HASH_PREFIX } from '../constants.js';
+import {
+  STATUS,
+  MESSAGES,
+  DEFAULT_HEADER_COLOUR,
+  SCENARIO_HASH_PREFIX,
+  MAX_ENTRY_NOTE_LENGTH,
+} from '../constants.js';
 
 const app = document.getElementById('app');
 const byId = (id) => document.getElementById(id);
@@ -88,7 +94,7 @@ export function renderGuidelineDetail(index) {
       <section class="guideline-progress" aria-label="Your progress on this guideline">
       ${statusButtonsHtml(guideline.id, getStatus(state.entries, guideline.id))}
       <p class="marked-line" id="marked-line">${markedLineText(guideline.id)}</p>
-      <textarea id="notes-input"
+      <textarea id="notes-input" maxlength="${MAX_ENTRY_NOTE_LENGTH}"
         placeholder="Notes for this guideline (what you covered, what to revisit)"
         >${escapeHtml(entry.n || '')}</textarea>
       <div class="save-hint"><span id="updated-date">${updated}</span><span class="sync-status"></span></div></section>

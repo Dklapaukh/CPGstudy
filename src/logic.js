@@ -224,7 +224,8 @@ export function feedbackMailto(address, subject, body) {
 }
 
 /** Text of the small save indicator. */
-export function syncStatusText({ lastSyncFailed, isOnline, pendingCount }) {
+export function syncStatusText({ lastSyncFailed, isOnline, pendingCount, unsendableCount = 0 }) {
+  if (unsendableCount > 0) return 'Note too long to save online';
   if (lastSyncFailed || !isOnline) return 'Waiting for signal';
   return pendingCount > 0 ? 'Saving…' : 'Saved';
 }
