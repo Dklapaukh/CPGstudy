@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-05: Google buttons show Google's "G"; `?signin=passcode` stays as a way back after the switch-over (SB-L);
+  the final copy (with Edits) made from the four tabs.
 - 2026-12-05: Sign-in screens: one white "Continue with Google", one green email button, text links between screens;
   a passcode with nothing saved says so; the demo banner says "I already have an account".
 - 2026-12-05: SB-K: Google keeps showing the Supabase address, with the note; a custom domain later if the app earns.

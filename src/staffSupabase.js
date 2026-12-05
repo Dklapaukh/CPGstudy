@@ -25,6 +25,7 @@ import { signInFormProblem, authErrorMessage } from './accountForms.js';
 import { warningHtml } from './staffPage.js';
 import { escapeHtml } from './logic.js';
 import { MESSAGES, GOOGLE_ADDRESS_NOTE } from './constants.js';
+import { googleButtonMarkup } from './googleLogo.js';
 
 /**
  * The sign-in form for a staff page. `isLoading` greys the buttons while waiting; `emailValue`
@@ -34,8 +35,7 @@ export function staffSignInHtml(message, isLoading, emailValue = '') {
   const disabled = isLoading ? ' disabled' : '';
   return `${warningHtml(message)}
     <h2 class="sign-in-heading">Sign in</h2>
-    <button class="button button--google" type="button" data-action="staff-google"${disabled}>
-      Continue with Google</button>
+    ${googleButtonMarkup('staff-google', isLoading)}
     <p class="settings-hint">${escapeHtml(GOOGLE_ADDRESS_NOTE)}</p>
     <p class="or-divider"><span>or with your study app email</span></p>
     <form class="sign-in-form" id="staff-sign-in-form" novalidate>

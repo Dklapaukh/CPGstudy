@@ -11,14 +11,19 @@ import {
   googleSignInAddress,
 } from '../src/supabaseAuth.js';
 import { isStorableChange, entriesFromRows, entriesPageAddress } from '../src/supabaseData.js';
-import { trialChoiceFromSearch } from '../src/signInMode.js';
+import { trialChoiceFromSearch, usesSupabase } from '../src/signInMode.js';
 import {
   signInFormProblem,
   signupFormProblem,
   authErrorMessage,
   oldPasscodeErrorMessage,
 } from '../src/accountForms.js';
-import { MESSAGES, ENTRIES_PAGE_SIZE } from '../src/constants.js';
+import {
+  MESSAGES,
+  ENTRIES_PAGE_SIZE,
+  SUPABASE_SIGN_IN_FOR_EVERYONE,
+  SUPABASE_TRIAL_KEY,
+} from '../src/constants.js';
 import { fakeToken } from './fakeToken.js';
 import { parseCsv, passcodeHash, legacyRows, sqlFiles } from '../scripts/sheet-to-supabase.js';
 
@@ -96,6 +101,22 @@ test('?signin= turns the Supabase trial on or off', () => {
   assert.equal(trialChoiceFromSearch('?a=1&signin=passcode'), 'off');
   assert.equal(trialChoiceFromSearch('?signin=other'), null);
   assert.equal(trialChoiceFromSearch(''), null);
+});
+
+test('after the switch-over every phone uses Supabase unless ?signin=passcode chose passcodes', () => {
+  const stored = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => (stored.has(key) ? stored.get(key) : null),
+  };
+  try {
+    assert.equal(usesSupabase(), SUPABASE_SIGN_IN_FOR_EVERYONE); // a phone that never chose
+    stored.set(SUPABASE_TRIAL_KEY, '1');
+    assert.equal(usesSupabase(), true); // ?signin=supabase
+    stored.set(SUPABASE_TRIAL_KEY, '0');
+    assert.equal(usesSupabase(), false); // ?signin=passcode, the way back (SB-L)
+  } finally {
+    delete globalThis.localStorage;
+  }
 });
 
 test('the sign-in forms say what is missing, in order', () => {

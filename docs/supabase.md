@@ -31,7 +31,7 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
 ## What changes in the app
 
 - The passcode screen becomes a sign-in screen (`src/views/loginView.js`, `renderSignIn`):
-  "Sign in with Google", or email and password; "Make an account" asks name, shift, email and a
+  "Continue with Google" (with Google's "G"), or email and password; "Make an account" asks name, shift, email and a
   password of at least 8 characters (or Google). The demo stays for visitors who are not signed
   in, kept on the phone only.
 - **First sign-in** (`src/accountEvents.js`): after Google, a Welcome step asks the name
@@ -115,7 +115,9 @@ of them, and each gets a copy. The Sheet is kept, unchanged, as a backup for at 
 
 Until `SUPABASE_SIGN_IN_FOR_EVERYONE` in `src/constants.js` is `true`, only a phone that opened
 <https://dklapaukh.github.io/CPGstudy/?signin=supabase> uses Supabase sign-in; it remembers
-this. <https://dklapaukh.github.io/CPGstudy/?signin=passcode> puts that phone back on passcodes.
+this. <https://dklapaukh.github.io/CPGstudy/?signin=passcode> puts that phone back on passcodes,
+and still does after the switch-over: an emergency way back if Supabase fails (SB-L). Anything
+saved that way goes to the Sheet, not Supabase. The older app tests use it to test passcodes.
 Google sign-in only comes back to the app if Supabase > Authentication > URL Configuration has
 Site URL `https://dklapaukh.github.io/CPGstudy/` (or that address under Redirect URLs).
 
@@ -232,3 +234,6 @@ Claude makes the copy once more, and sets `SUPABASE_SIGN_IN_FOR_EVERYONE` to `tr
   manager page.
 - SB-K (owner, 5 Dec 2026): Google's sign-in keeps showing the Supabase address, with a note
   under each Google button; a custom domain is reconsidered if the app starts earning money.
+- SB-L (Claude, 5 Dec 2026, for the owner to confirm): `?signin=passcode` keeps working after the
+  switch-over, for one phone at a time, as an emergency way back to the Sheet. The Google
+  buttons show Google's four-colour "G" (`src/googleLogo.js`), as Google's branding asks.

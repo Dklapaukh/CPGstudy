@@ -19,6 +19,7 @@
     "src/constants.js",
     "src/daysOffState.js",
     "src/events.js",
+    "src/googleLogo.js",
     "src/guidelineQuizNumbers.js",
     "src/guidelineQuizPlay.js",
     "src/guidelineQuizRounds.js",

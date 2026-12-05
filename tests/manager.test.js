@@ -336,6 +336,8 @@ before(() => {
   const html = readFileSync('manager.html', 'utf8').replace(/<script[^>]*><\/script>/, '');
   dom = new JSDOM(html, { url: 'https://example.test/manager.html', pretendToBeVisual: true });
   doc = dom.window.document;
+  // These tests use passcodes (the Apps Script): ?signin=passcode's way back (SB-L).
+  dom.window.localStorage.setItem('cpg-supabase-trial-v1', '0');
   dom.window.scrollTo = () => {};
   const globals = {
     window: dom.window,

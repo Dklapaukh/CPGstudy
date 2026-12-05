@@ -2,6 +2,7 @@
 import { escapeHtml } from '../logic.js';
 import { coverHtml, aiNoticeHtml } from './templates.js';
 import { GOOGLE_ADDRESS_NOTE } from '../constants.js';
+import { googleButtonMarkup } from '../googleLogo.js';
 
 const app = document.getElementById('app');
 
@@ -48,8 +49,7 @@ export const googleAddressNoteHtml = () =>
  * screens: Google signs in, or makes the account the first time.
  */
 export function googleButtonHtml() {
-  return `<button class="button button--google" type="button" data-action="google-sign-in">
-    Continue with Google</button>${googleAddressNoteHtml()}`;
+  return `${googleButtonMarkup('google-sign-in')}${googleAddressNoteHtml()}`;
 }
 
 /** The line between the Google button and the email form. */

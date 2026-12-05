@@ -3453,9 +3453,16 @@ ul.sort-piece__text {
   margin: 0.4rem 0 0.8rem;
 }
 .button--google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
   background: #fff;
   color: #1f1f1f;
   border: 1px solid #747775;
+}
+.google-logo {
+  flex: none;
 }
 .or-divider {
   display: flex;

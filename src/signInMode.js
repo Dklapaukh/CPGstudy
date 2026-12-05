@@ -1,7 +1,9 @@
 /*
  * Which sign-in this phone uses: passcodes (the Apps Script backend) or Supabase accounts.
- * Until the switch-over Supabase is a trial, turned on per phone by opening the app with
- * ?signin=supabase and off with ?signin=passcode (SB-I). Depends on constants.js.
+ * Supabase is on for everyone once SUPABASE_SIGN_IN_FOR_EVERYONE is true (the switch-over, SB-I);
+ * before that a phone tries it by opening the app with ?signin=supabase. ?signin=passcode puts one
+ * phone back on passcodes either way: an emergency way back if Supabase fails (SB-L).
+ * Depends on constants.js.
  */
 import {
   SUPABASE_SIGN_IN_FOR_EVERYONE,
@@ -9,6 +11,9 @@ import {
   SUPABASE_TRIAL_VALUE,
   SUPABASE_TRIAL_KEY,
 } from './constants.js';
+
+// What a ?signin= choice stores on the phone.
+const TRIAL_STORED = { ON: '1', OFF: '0' };
 
 /** 'on', 'off' or null: what the address's ?signin= asks for. */
 export function trialChoiceFromSearch(search) {
@@ -23,8 +28,7 @@ export function applyTrialChoiceFromAddress() {
   const choice = trialChoiceFromSearch(location.search);
   if (!choice) return;
   try {
-    if (choice === 'on') localStorage.setItem(SUPABASE_TRIAL_KEY, '1');
-    else localStorage.removeItem(SUPABASE_TRIAL_KEY);
+    localStorage.setItem(SUPABASE_TRIAL_KEY, choice === 'on' ? TRIAL_STORED.ON : TRIAL_STORED.OFF);
     const query = new URLSearchParams(location.search);
     query.delete(SUPABASE_TRIAL_PARAMETER);
     const rest = query.toString();
@@ -34,12 +38,18 @@ export function applyTrialChoiceFromAddress() {
   }
 }
 
-/** True when this phone signs in through Supabase. */
-export function usesSupabase() {
-  if (SUPABASE_SIGN_IN_FOR_EVERYONE) return true;
+/** This phone's stored ?signin= choice, or null when it never made one (or storage is blocked). */
+function storedChoice() {
   try {
-    return localStorage.getItem(SUPABASE_TRIAL_KEY) === '1';
+    return localStorage.getItem(SUPABASE_TRIAL_KEY);
   } catch {
-    return false; // blocked storage: passcodes, as for everyone else
+    return null;
   }
+}
+
+/** True when this phone signs in through Supabase: everyone's setting, unless ?signin= chose. */
+export function usesSupabase() {
+  const choice = storedChoice();
+  if (choice === TRIAL_STORED.OFF) return false;
+  return SUPABASE_SIGN_IN_FOR_EVERYONE || choice === TRIAL_STORED.ON;
 }

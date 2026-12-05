@@ -72,6 +72,8 @@ before(() => {
     pretendToBeVisual: true,
   });
   doc = dom.window.document;
+  // These tests use passcodes (the Apps Script): ?signin=passcode's way back (SB-L).
+  dom.window.localStorage.setItem('cpg-supabase-trial-v1', '0');
   dom.window.scrollTo = () => {};
   const realSetInterval = globalThis.setInterval;
   const globals = {
