@@ -6,7 +6,12 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
-import { STORAGE_KEY, SUPABASE_TRIAL_KEY, OLD_PASSCODE_KEY } from '../src/constants.js';
+import {
+  STORAGE_KEY,
+  SUPABASE_TRIAL_KEY,
+  OLD_PASSCODE_KEY,
+  PKCE_VERIFIER_KEY,
+} from '../src/constants.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const requests = [];
@@ -16,6 +21,11 @@ const token = fakeToken({ sub: 'user-2', exp: 4000000000, user_metadata: { full_
 function fakeSupabase(path, options) {
   const body = options.body ? JSON.parse(options.body) : null;
   requests.push({ path, method: options.method, body });
+  if (path === 'auth/v1/token?grant_type=pkce') {
+    return body.auth_code === 'one-time' && body.code_verifier === 'kept-verifier'
+      ? reply(200, { access_token: token, refresh_token: 'r2' })
+      : reply(400, { error_code: 'bad_code_verifier' });
+  }
   if (path.startsWith('rest/v1/entries?select')) return reply(200, []);
   if (path.startsWith('rest/v1/entries?on_conflict')) return reply(201, null);
   if (path.startsWith('rest/v1/profiles')) {
@@ -30,9 +40,10 @@ let submit;
 
 before(() => {
   ({ $, click, submit } = startFakeBrowser({
-    url: `https://example.test/CPGstudy/#access_token=${token}&refresh_token=r2&expires_in=3600`,
+    url: 'https://example.test/CPGstudy/?code=one-time',
     storage: {
       [SUPABASE_TRIAL_KEY]: '1',
+      [PKCE_VERIFIER_KEY]: 'kept-verifier',
       [STORAGE_KEY]: JSON.stringify({ c: 'river-moss', l: 'Sam', s: {}, p: {} }),
     },
     answer: fakeSupabase,
@@ -42,7 +53,8 @@ before(() => {
 test('back from Google, a new account is asked its name (Google’s to start) and shift', async () => {
   await import('../src/main.js');
   await sleep(30);
-  assert.equal(location.hash, '', 'the tokens are taken out of the address');
+  assert.equal(location.search, '', 'the code is taken out of the address');
+  assert.equal(localStorage.getItem(PKCE_VERIFIER_KEY), null, 'the verifier is used once');
   assert.equal($('#account-name').value, 'Sam G');
   assert.equal(localStorage.getItem(OLD_PASSCODE_KEY), 'river-moss', 'the passcode is set aside');
   $('#account-name').value = 'Sam Green';

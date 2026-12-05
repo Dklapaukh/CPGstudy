@@ -988,9 +988,11 @@ if (withSupabase) {
     event.preventDefault();
     if (event.target.id === 'staff-sign-in-form') submitSupabaseSignIn();
   });
-  state.message = takeGoogleReturn();
-  render();
-  if (isSignedIn()) request({ action: 'editor-open' });
+  takeGoogleReturn().then((message) => {
+    state.message = message;
+    render();
+    if (isSignedIn()) request({ action: 'editor-open' });
+  });
 } else {
   render();
   if (passcodeStore.load()) signIn(passcodeStore.load());

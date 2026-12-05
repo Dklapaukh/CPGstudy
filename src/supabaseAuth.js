@@ -11,6 +11,8 @@ import {
   SUPABASE_SESSION_KEY,
   SESSION_RENEW_MARGIN_MS,
   SESSION_ENDED_STATUSES,
+  PKCE_VERIFIER_KEY,
+  PKCE_VERIFIER_BYTES,
 } from './constants.js';
 
 /* ---------- Pure helpers ---------- */
@@ -54,21 +56,34 @@ export function sessionFromTokens(tokens) {
 }
 
 /**
- * What Google sign-in left in the address after the # when it sent the person back:
- * { tokens } on success, { error } when it was cancelled or refused, or null for any other #.
+ * What Google sign-in left in the address when it sent the person back: { code } on success,
+ * { error } when it was cancelled or refused, or null for any other address. Tokens in an
+ * address are never read, or a link could sign someone in to its sender's account.
  */
-export function signInFromAddressHash(hash) {
-  const parameters = new URLSearchParams(String(hash || '').replace(/^#/, ''));
-  if (parameters.get('access_token')) {
-    return {
-      tokens: {
-        access_token: parameters.get('access_token'),
-        refresh_token: parameters.get('refresh_token'),
-      },
-    };
+export function signInReturnFromAddress(search, hash) {
+  const query = new URLSearchParams(search);
+  if (query.get('code')) return { code: query.get('code') };
+  const fragment = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+  for (const parameters of [query, fragment]) {
+    const error = parameters.get('error_code') || parameters.get('error');
+    if (error) return { error };
   }
-  const error = parameters.get('error_code') || parameters.get('error');
-  return error ? { error } : null;
+  return null;
+}
+
+/* ---------- PKCE (RFC 7636) ---------- */
+
+/** Bytes as base64url without padding. */
+const base64Url = (bytes) =>
+  btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+/** The S256 challenge sent to the sign-in service for a verifier. */
+export async function pkceChallenge(verifier) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  return base64Url(new Uint8Array(digest));
 }
 
 /** True when the session runs out within the renewal margin, so it must be renewed first. */
@@ -149,9 +164,68 @@ export async function signUpWithPassword(email, password, name) {
 }
 
 /** The address that starts Google sign-in and comes back to `returnAddress` afterwards. */
-export function googleSignInAddress(returnAddress) {
-  const query = new URLSearchParams({ provider: 'google', redirect_to: returnAddress });
+export function googleSignInAddress(returnAddress, challenge) {
+  const query = new URLSearchParams({
+    provider: 'google',
+    redirect_to: returnAddress,
+    code_challenge: challenge,
+    code_challenge_method: 's256',
+  });
   return `${SUPABASE_URL}/auth/v1/authorize?${query}`;
+}
+
+/** Makes and keeps a new verifier, then leaves for Google. */
+export async function goToGoogleSignIn(returnAddress) {
+  const verifier = base64Url(crypto.getRandomValues(new Uint8Array(PKCE_VERIFIER_BYTES)));
+  try {
+    localStorage.setItem(PKCE_VERIFIER_KEY, verifier);
+  } catch {
+    // Blocked storage: the return cannot be finished, and the person is told so then.
+  }
+  location.assign(googleSignInAddress(returnAddress, await pkceChallenge(verifier)));
+}
+
+/** The kept verifier, forgotten as it is read (each is used once); '' when there is none. */
+function takeVerifier() {
+  try {
+    const verifier = localStorage.getItem(PKCE_VERIFIER_KEY) || '';
+    localStorage.removeItem(PKCE_VERIFIER_KEY);
+    return verifier;
+  } catch {
+    return ''; // blocked storage: the sign-in cannot be finished
+  }
+}
+
+/**
+ * Reads a Google return from the address and takes it out of the address, so a code is not
+ * reused or shared. Returns as signInReturnFromAddress.
+ */
+export function takeSignInReturn() {
+  const result = signInReturnFromAddress(location.search, location.hash);
+  if (!result) return null;
+  const query = new URLSearchParams(location.search);
+  ['code', 'error', 'error_code', 'error_description'].forEach((name) => query.delete(name));
+  const rest = query.toString();
+  history.replaceState(null, '', location.pathname + (rest ? `?${rest}` : ''));
+  return result;
+}
+
+/**
+ * Exchanges a returned code for a session (saved), or null when this browser did not start that
+ * sign-in, it was refused or there is no signal.
+ */
+export async function finishGoogleSignIn({ code }) {
+  const verifier = code ? takeVerifier() : '';
+  if (!verifier) return null;
+  try {
+    const result = await authRequest('token?grant_type=pkce', {
+      auth_code: code,
+      code_verifier: verifier,
+    });
+    return sessionResult(result).session || null;
+  } catch {
+    return null; // offline: they press the Google button again
+  }
 }
 
 let renewal = null; // the renewal in progress, shared so a renewal token is used only once

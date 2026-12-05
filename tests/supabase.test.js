@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 import {
   tokenClaims,
   sessionFromTokens,
-  signInFromAddressHash,
+  signInReturnFromAddress,
+  pkceChallenge,
   needsRenewal,
   authErrorCode,
   googleSignInAddress,
@@ -60,14 +61,23 @@ test('a session is made from tokens, with who it is and when it runs out', () =>
   assert.equal(typed.name, 'Sam', 'the name typed at sign-up comes first');
 });
 
-test('Google’s return is read from the address: tokens, an error, or nothing', () => {
-  const back = signInFromAddressHash('#access_token=a.b.c&refresh_token=r&expires_in=3600');
-  assert.deepEqual(back, { tokens: { access_token: 'a.b.c', refresh_token: 'r' } });
-  assert.deepEqual(signInFromAddressHash('#error=access_denied&error_description=No'), {
+test('Google’s return is a one-time code or an error; tokens in the address are ignored', () => {
+  assert.deepEqual(signInReturnFromAddress('?code=abc', ''), { code: 'abc' });
+  assert.deepEqual(signInReturnFromAddress('?error=access_denied', ''), { error: 'access_denied' });
+  assert.deepEqual(signInReturnFromAddress('', '#error=access_denied&error_description=No'), {
     error: 'access_denied',
   });
-  assert.equal(signInFromAddressHash('#settings'), null);
-  assert.equal(signInFromAddressHash(''), null);
+  // A link carrying someone else's tokens must not sign this phone in to their account.
+  assert.equal(signInReturnFromAddress('', '#access_token=a.b.c&refresh_token=r'), null);
+  assert.equal(signInReturnFromAddress('', '#settings'), null);
+  assert.equal(signInReturnFromAddress('', ''), null);
+});
+
+test('the PKCE challenge is the base64url SHA-256 of the verifier (RFC 7636, appendix B)', async () => {
+  assert.equal(
+    await pkceChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk'),
+    'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+  );
 });
 
 test('a session is renewed in its last minute, and refusals are named', () => {
@@ -76,8 +86,9 @@ test('a session is renewed in its last minute, and refusals are named', () => {
   assert.equal(authErrorCode(400, { error_code: 'invalid_credentials' }), 'invalid_credentials');
   assert.equal(authErrorCode(429, null), 'over_request_rate_limit');
   assert.equal(authErrorCode(500, null), 'unknown');
-  const address = googleSignInAddress('https://dklapaukh.github.io/CPGstudy/');
+  const address = googleSignInAddress('https://dklapaukh.github.io/CPGstudy/', 'abc');
   assert.match(address, /\/auth\/v1\/authorize\?provider=google&redirect_to=https%3A%2F%2F/);
+  assert.match(address, /&code_challenge=abc&code_challenge_method=s256$/);
 });
 
 test('only changes the database accepts are sent', () => {

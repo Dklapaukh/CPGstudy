@@ -3,6 +3,7 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-06: Google sign-in uses PKCE, so a link can no longer sign someone in to another person's account.
 - 2026-12-06: New scenario ids are at most 27 characters, so learners' run records are saved to their account.
 - 2026-12-06: The study app only syncs with the account its tracker belongs to; if another signs in on the
   browser (manager or editor page), it asks to sign in again.

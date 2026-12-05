@@ -452,9 +452,11 @@ window.addEventListener('hashchange', () => {
 
 applyTheme();
 if (state.supabase) {
-  state.message = takeGoogleReturn();
-  render();
-  if (isSignedIn()) loadSupabaseStats();
+  takeGoogleReturn().then((message) => {
+    state.message = message;
+    render();
+    if (isSignedIn()) loadSupabaseStats();
+  });
 } else {
   render();
   if (passcodeStore.load()) loadStats(passcodeStore.load());

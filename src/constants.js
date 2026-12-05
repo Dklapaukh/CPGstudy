@@ -361,6 +361,10 @@ export const SUPABASE_TRIAL_KEY = 'cpg-supabase-trial-v1';
 // The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
 // switch-over, offered back in the "old passcode" step.
 export const SUPABASE_SESSION_KEY = 'cpg-supabase-session-v1';
+// The secret kept while the person is away at Google (PKCE): only the browser that started a
+// sign-in can finish it.
+export const PKCE_VERIFIER_KEY = 'cpg-pkce-verifier-v1';
+export const PKCE_VERIFIER_BYTES = 32;
 export const OLD_PASSCODE_KEY = 'cpg-old-passcode-v1';
 // Unsent changes of accounts signed out without being asked: { account id: { entry id: entry } }.
 export const UNSENT_BY_ACCOUNT_KEY = 'cpg-unsent-by-account-v1';

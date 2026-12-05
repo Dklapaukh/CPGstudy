@@ -25,10 +25,9 @@ import {
 import {
   signInWithPassword,
   signUpWithPassword,
-  googleSignInAddress,
-  signInFromAddressHash,
-  sessionFromTokens,
-  saveAuthSession,
+  goToGoogleSignIn,
+  takeSignInReturn,
+  finishGoogleSignIn,
   savedAuthSession,
   forgetAuthSession,
 } from './supabaseAuth.js';
@@ -148,7 +147,7 @@ async function openSignedInAccount(session, signup) {
 
 /** The Google button: off to Google, which comes back to this page signed in. */
 function startGoogleSignIn() {
-  location.assign(googleSignInAddress(location.origin + location.pathname));
+  return goToGoogleSignIn(location.origin + location.pathname);
 }
 
 /** The email sign-in form. */
@@ -286,23 +285,23 @@ function finishAccountSetup() {
 
 /* ---------- Start-up and the action lists events.js uses ---------- */
 
+/** Opens the account Google has sent the person back from, or says it did not finish. */
+async function openGoogleReturn(fromGoogle) {
+  const session = await finishGoogleSignIn(fromGoogle);
+  if (session) await openSignedInAccount(session, null);
+  else showLogin(MESSAGES.GOOGLE_NOT_FINISHED);
+}
+
 /**
  * At start-up with Supabase sign-in: finishes a Google sign-in that has just come back, and
  * sets aside a passcode tracker saved on this phone. Returns true when it chose the screen.
  */
 export function startWithSupabase() {
-  const fromGoogle = signInFromAddressHash(location.hash);
-  if (fromGoogle) history.replaceState(null, '', location.pathname + location.search);
+  const fromGoogle = takeSignInReturn();
   setAsideSavedTracker();
   if (!fromGoogle) return false;
-  const session = fromGoogle.tokens && sessionFromTokens(fromGoogle.tokens);
-  if (!session) {
-    showLogin(MESSAGES.GOOGLE_NOT_FINISHED);
-    return true;
-  }
-  saveAuthSession(session);
   showLogin(); // shown for the moment it takes to load the account
-  openSignedInAccount(session, null);
+  openGoogleReturn(fromGoogle);
   return true;
 }
 

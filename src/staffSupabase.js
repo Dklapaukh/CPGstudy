@@ -8,11 +8,10 @@
  */
 import {
   savedAuthSession,
-  saveAuthSession,
-  sessionFromTokens,
-  signInFromAddressHash,
   signInWithPassword,
-  googleSignInAddress,
+  goToGoogleSignIn,
+  takeSignInReturn,
+  finishGoogleSignIn,
   signOutOfSupabase,
 } from './supabaseAuth.js';
 import {
@@ -52,21 +51,17 @@ export function staffSignInHtml(message, isLoading, emailValue = '') {
 
 /** Off to Google, which comes back to this page signed in. */
 export function startStaffGoogleSignIn() {
-  location.assign(googleSignInAddress(location.origin + location.pathname));
+  return goToGoogleSignIn(location.origin + location.pathname);
 }
 
 /**
- * Keeps the sign-in Google left in the address when it sent the person back to this page.
- * Returns '' when there was none or it worked, or a message when it did not finish.
+ * Finishes the sign-in when Google has sent the person back to this page. Returns '' when there
+ * was none or it worked, or a message when it did not finish.
  */
-export function takeGoogleReturn() {
-  const fromGoogle = signInFromAddressHash(location.hash);
+export async function takeGoogleReturn() {
+  const fromGoogle = takeSignInReturn();
   if (!fromGoogle) return '';
-  history.replaceState(null, '', location.pathname + location.search);
-  const session = fromGoogle.tokens && sessionFromTokens(fromGoogle.tokens);
-  if (!session) return MESSAGES.GOOGLE_NOT_FINISHED;
-  saveAuthSession(session);
-  return '';
+  return (await finishGoogleSignIn(fromGoogle)) ? '' : MESSAGES.GOOGLE_NOT_FINISHED;
 }
 
 /** What is typed in the email form: { email, password }. Read before the page redraws. */
