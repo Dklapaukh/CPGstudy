@@ -6,7 +6,7 @@
  */
 import { escapeHtml } from '../logic.js';
 import { coverHtml, aiNoticeHtml } from './templates.js';
-import { googleButtonHtml } from './loginView.js';
+import { googleButtonHtml, orEmailHtml, switchScreenHtml } from './loginView.js';
 import { NO_ROSTER_CHOICE } from '../daysOffState.js';
 import { ROSTER_PATTERN, FOUR_FOUR_SHIFTS, THREE_THREE_DAY_NAMES } from '../constants.js';
 
@@ -47,8 +47,9 @@ export function shiftSelectHtml(chosen) {
  * the boxes after a message (never the password).
  */
 function emailSignupHtml({ nameValue, shiftValue, emailValue }) {
-  return `${googleButtonHtml('Make an account with Google')}
-    <p class="subtitle">Or make one with your email:</p>
+  return `<h2 class="sign-in-heading">Make an account</h2>
+    ${googleButtonHtml()}
+    ${orEmailHtml('or make one with your email')}
     <form class="sign-in-form" id="email-signup-form" novalidate>
       <label class="signup-field" for="signup-name">Your name</label>
       <input class="text-input" id="signup-name" type="text" autocomplete="name" maxlength="60"
@@ -61,7 +62,8 @@ function emailSignupHtml({ nameValue, shiftValue, emailValue }) {
         characters)</label>
       <input class="text-input" id="signup-password" type="password" autocomplete="new-password">
       <button class="button" id="email-signup-button" type="submit">Make my account</button>
-    </form>`;
+    </form>
+    ${switchScreenHtml('Already have an account?', 'signup-back', 'Sign in')}`;
 }
 
 /**

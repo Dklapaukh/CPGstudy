@@ -3444,3 +3444,45 @@ ul.sort-piece__text {
   border-radius: inherit;
   background: var(--colour-ring-complete);
 }
+
+/* Supabase sign-in screens (feature 25): Google, the email form and the way to the other screen
+   each look different, so the one green button is the form's. */
+.sign-in-heading {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0.4rem 0 0.8rem;
+}
+.button--google {
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #747775;
+}
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0.6rem;
+  color: var(--colour-muted, #5b6b66);
+  font-size: 0.9rem;
+}
+.or-divider::before,
+.or-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--colour-line);
+}
+.sign-in-switch {
+  margin: 1rem 0 0.4rem;
+  text-align: center;
+}
+.link-button {
+  border: 0;
+  background: none;
+  padding: 0.6rem 0.2rem;
+  min-height: 44px;
+  color: var(--colour-green);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

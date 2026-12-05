@@ -43,11 +43,22 @@ function backLinkHtml(backLabel) {
 export const googleAddressNoteHtml = () =>
   `<p class="settings-hint">${escapeHtml(GOOGLE_ADDRESS_NOTE)}</p>`;
 
-/** The "Sign in with Google" button, used on the sign-in and Make an account screens. */
-export function googleButtonHtml(text) {
-  return `<button class="button" type="button" data-action="google-sign-in">
-    ${text}</button>${googleAddressNoteHtml()}`;
+/**
+ * The "Continue with Google" button (white, outlined), used on the sign-in and Make an account
+ * screens: Google signs in, or makes the account the first time.
+ */
+export function googleButtonHtml() {
+  return `<button class="button button--google" type="button" data-action="google-sign-in">
+    Continue with Google</button>${googleAddressNoteHtml()}`;
 }
+
+/** The line between the Google button and the email form. */
+export const orEmailHtml = (text) => `<p class="or-divider"><span>${text}</span></p>`;
+
+/** A small text button, for moving between the sign-in and Make an account screens. */
+export const switchScreenHtml = (question, action, label) =>
+  `<p class="sign-in-switch">${question} <button class="link-button" type="button"
+    data-action="${action}">${label}</button></p>`;
 
 /**
  * Draws the Supabase sign-in screen (feature 25): Google, or email and password. `emailValue`
@@ -58,12 +69,13 @@ export function renderSignIn(message, emailValue, backLabel) {
   const warning = message ? `<div class="warning-message">${escapeHtml(message)}</div>` : '';
   const demoLink =
     backLabel === null || backLabel === undefined
-      ? '<button class="button button--secondary" type="button" data-action="open-demo">Take a look at the demo</button>'
+      ? switchScreenHtml('Just looking?', 'open-demo', 'Try the demo')
       : '';
   app.innerHTML = `${backLinkHtml(backLabel)}${coverHtml({ subtitleHtml: 'Study tracker · sign in' })}
     <div class="page-padding">${warning}
-    ${googleButtonHtml('Sign in with Google')}
-    <p class="subtitle">Or sign in with your email:</p>
+    <h2 class="sign-in-heading">Sign in</h2>
+    ${googleButtonHtml()}
+    ${orEmailHtml('or with your email')}
     <form class="sign-in-form" id="email-sign-in-form" novalidate>
       <label class="signup-field" for="sign-in-email">Email</label>
       <input class="text-input" id="sign-in-email" type="email" autocomplete="email"
@@ -74,9 +86,7 @@ export function renderSignIn(message, emailValue, backLabel) {
       <button class="button" id="email-sign-in-button" type="submit">Sign in</button>
     </form>
     <p class="settings-hint">Forgotten your password? Ask the app’s owner to reset it.</p>
-    <p class="subtitle">New here?</p>
-    <button class="button button--secondary" type="button" data-action="show-signup">
-      Make an account</button>
+    ${switchScreenHtml('New here?', 'show-signup', 'Make an account')}
     ${demoLink}
     ${aiNoticeHtml()}</div>`;
 }

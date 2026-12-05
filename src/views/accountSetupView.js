@@ -29,9 +29,14 @@ export function renderAccountDetails({ message, nameValue, shiftValue }) {
 
 /** The box shown once an old passcode's progress has been brought across. */
 function claimedHtml(claimed) {
+  const label = escapeHtml(claimed.label);
   const items = claimed.copied === 1 ? '1 saved item' : `${claimed.copied} saved items`;
-  return `<div class="success-box"><b>Progress brought across</b>
-    <p class="subtitle">${items} from “${escapeHtml(claimed.label)}” are now in your account.</p>
+  const text =
+    claimed.copied === 0
+      ? `“${label}” had nothing saved yet, so there was nothing to bring across.`
+      : `${items} from “${label}” are now in your account.`;
+  return `<div class="success-box"><b>${claimed.copied === 0 ? 'Passcode found' : 'Progress brought across'}</b>
+    <p class="subtitle">${text}</p>
     <button class="button" type="button" data-action="finish-account-setup">
       Start studying</button></div>`;
 }

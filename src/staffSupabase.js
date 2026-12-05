@@ -33,10 +33,11 @@ import { MESSAGES, GOOGLE_ADDRESS_NOTE } from './constants.js';
 export function staffSignInHtml(message, isLoading, emailValue = '') {
   const disabled = isLoading ? ' disabled' : '';
   return `${warningHtml(message)}
-    <button class="button" type="button" data-action="staff-google"${disabled}>
-      Sign in with Google</button>
+    <h2 class="sign-in-heading">Sign in</h2>
+    <button class="button button--google" type="button" data-action="staff-google"${disabled}>
+      Continue with Google</button>
     <p class="settings-hint">${escapeHtml(GOOGLE_ADDRESS_NOTE)}</p>
-    <p class="subtitle">Or with the email and password of your study app account:</p>
+    <p class="or-divider"><span>or with your study app email</span></p>
     <form class="sign-in-form" id="staff-sign-in-form" novalidate>
       <label class="signup-field" for="staff-email">Email</label>
       <input class="text-input" id="staff-email" type="email" autocomplete="email"
