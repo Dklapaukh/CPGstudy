@@ -3,6 +3,7 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-05: Microsoft sign-in dropped for personal email (SB-G); its test page removed.
 - 2026-12-04: Sign-in test page (`signin-test.html`) to check work Microsoft sign-in through Supabase before building it.
 - 2026-12-04: Supabase project created (Sydney); its address and publishable key are in `src/constants.js`, not used yet.
 - 2026-12-04: Backend redeployed by the owner (read-only demo now on the server). Microsoft sign-in to be tested directly (SB-F).

@@ -110,6 +110,15 @@ Decisions across the whole app:
    `content/practice-level-overrides.js`).
    Option B: leave it as built: Paramedics do not get the Eclampsia card.
 
+3. **Supabase: how email sign-in works** (SB-G, asked 5 Dec 2026).
+   Option A: an emailed 6-digit code (no password), sent through Resend (free, 100 emails a
+   day) from a web address of our own (about NZ$25 a year). Most reliable.
+   Option B: email and password, with no emails sent at all. Free and quickest to set up, but
+   nobody can reset a forgotten password themselves (the owner resets it in Supabase), and a
+   mistyped email is not caught. Emailed codes can be added later.
+   Option C: an emailed code sent through Brevo (free, 300 a day) from the owner's own email
+   address, without a web address. Free, but the emails may go to spam or be refused.
+
 ### 8.4 Open tasks (owner, by hand)
 
 1. **Optional tidy-up after the backend redeploy** (redeployed by the owner 4 Dec 2026): delete
@@ -241,7 +250,7 @@ the question in `docs/supabase.md`, then the Supabase steps there.
 3. Possible: filter the cards by the learner's level; a "Do first" field (SC-T) in place of the
    note in `bus-v-pedestrians`' intention; the bank of overdoses by medicine class.
 
-Open owner questions: 8.3 items 1 and 2.
+Open owner questions: 8.3 items 1 to 3.
 
 **Known gaps and possible follow-ups.** The `demo` tracker is shared by every visitor, so marks
 mix (it could be read-only). A score only compares well when the same mentor rates consistently. Possible: a best score for

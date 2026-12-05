@@ -76,12 +76,9 @@ fallback.
 ## Progress
 
 - 4 Dec 2026: the owner turned on MFA for GitHub and Google, and created the Supabase project
-  `cpg-study-app` (Sydney; address and publishable key in `src/constants.js`). Next: the
-  Microsoft app registration, to test work sign-in (SB-F) on the test page
-  <https://dklapaukh.github.io/CPGstudy/signin-test.html> (`src/supabase/signinTest.js`; not part
-  of the app, deleted once the real sign-in screen exists). The Microsoft app is registered as
-  multitenant ("any organizational directory") from the owner's own Azure account; the Supabase
-  Azure Tenant URL is left blank for the test, then set to the work tenant.
+  `cpg-study-app` (Sydney; address and publishable key in `src/constants.js`).
+- 5 Dec 2026: Microsoft sign-in dropped (SB-G); the test page for it was removed. Next: choosing
+  how email sign-in works (plan 8.3).
 
 ## Steps
 
@@ -119,3 +116,5 @@ the Security Advisor check. Then the owner tests on their phone, and the switch-
 - SB-F (owner, 4 Dec 2026): work IT has not replied, so try Microsoft sign-in with a work account
   as soon as the app registration exists; if it says "Need admin approval", switch to email only
   (SB-D).
+- SB-G (owner, 5 Dec 2026): skip Microsoft sign-in; everyone signs in with a personal email
+  (SB-D Option D). The Azure steps above are no longer needed.
