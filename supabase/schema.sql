@@ -1,0 +1,516 @@
+-- CPG study app: the Supabase database (feature 25, docs/supabase.md).
+-- Paste the whole file into Supabase > SQL Editor > New query and press Run. Running it again is
+-- safe: it only adds what is missing and replaces the functions and rules with these.
+--
+-- How the data is kept private: every table has row level security (RLS) on. A table's rules
+-- ("policies") say which rows a signed-in person may read or change; anything not allowed is
+-- refused. The app's publishable key is public, so these rules are the protection.
+--
+-- Tables
+--   profiles        one per account: the name shown to mentors and managers
+--   entries         everything the app saves (as the Sheet's Data tab): id, s, n, t per person
+--   history         status changes, quiz scores and scenario runs over time (the History tab)
+--   roles           who is a manager or an editor (set by the owner in the Table Editor)
+--   team_members    which people each manager sees (the Assignments tab; set by the owner)
+--   mentor_links    which mentees each mentor sees (made by the app, SB-E)
+--   mentor_codes    one-time codes a mentor shows a mentee (made and used by the app)
+--   edits           the editors' changes to questions and scenarios (the Edits tab)
+--   legacy_*        the Sheet's data, copied once, for "bring my old passcode's progress" (SB-B)
+
+create extension if not exists pgcrypto with schema extensions;
+
+/* ---------- Tables ---------- */
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  name text not null default '' check (char_length(name) <= 60),
+  created_at timestamptz not null default now()
+);
+
+-- One row per saved item, as the app's entries { s, n, t }: s status (i, v, c), n note, t the
+-- time of the edit in milliseconds. The newest edit wins (trigger below).
+create table if not exists public.entries (
+  user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  id text not null check (id ~ '^[A-Za-z0-9_.-]{1,40}$'),
+  s text not null default 'i' check (s in ('i', 'v', 'c')),
+  n text not null default '' check (char_length(n) <= 5000),
+  t bigint not null,
+  primary key (user_id, id)
+);
+
+-- value: a status code, a guideline quiz percent, or a scenario run's percent ('' when nothing
+-- was rated). source: 'back-fill' for rows the old backend made from older data.
+create table if not exists public.history (
+  row_id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  entry_id text not null,
+  value text not null default '',
+  at bigint not null,
+  source text not null default ''
+);
+create index if not exists history_user_id on public.history (user_id);
+
+create table if not exists public.roles (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  role text not null check (role in ('manager', 'editor')),
+  primary key (user_id, role)
+);
+
+create table if not exists public.team_members (
+  manager_id uuid not null references public.profiles (id) on delete cascade,
+  member_id uuid not null references public.profiles (id) on delete cascade,
+  primary key (manager_id, member_id)
+);
+
+create table if not exists public.mentor_links (
+  mentor_id uuid not null references public.profiles (id) on delete cascade,
+  mentee_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (mentor_id, mentee_id),
+  check (mentor_id <> mentee_id)
+);
+create index if not exists mentor_links_mentee on public.mentor_links (mentee_id);
+
+create table if not exists public.mentor_codes (
+  code text primary key,
+  mentor_id uuid not null unique references public.profiles (id) on delete cascade,
+  expires_at timestamptz not null
+);
+
+create table if not exists public.edits (
+  id text primary key check (id ~ '^[A-Za-z0-9_.|-]{1,120}$'),
+  edit jsonb not null check (jsonb_typeof(edit) = 'object' and char_length(edit::text) <= 20000),
+  editor_id uuid default auth.uid() references public.profiles (id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+
+-- The Sheet's data. Passcodes are kept only as a SHA-256 of the lower-case, trimmed passcode.
+create table if not exists public.legacy_trackers (
+  passcode_hash text primary key,
+  label text not null
+);
+create table if not exists public.legacy_entries (
+  passcode_hash text not null,
+  id text not null,
+  s text not null,
+  n text not null,
+  t bigint not null,
+  primary key (passcode_hash, id)
+);
+create table if not exists public.legacy_history (
+  passcode_hash text not null,
+  entry_id text not null,
+  value text not null,
+  at bigint not null,
+  source text not null default ''
+);
+create index if not exists legacy_history_passcode on public.legacy_history (passcode_hash);
+create table if not exists public.legacy_claims (
+  passcode_hash text not null,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  claimed_at timestamptz not null default now(),
+  primary key (passcode_hash, user_id)
+);
+-- Wrong passcodes, so nobody can try passcodes over and over (claim_old_passcode).
+create table if not exists public.claim_attempts (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  at timestamptz not null default now()
+);
+create index if not exists claim_attempts_user on public.claim_attempts (user_id, at);
+
+/* ---------- Who may see whom ---------- */
+
+-- True when the signed-in person has this role.
+create or replace function public.has_role(wanted text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.roles r where r.user_id = auth.uid() and r.role = wanted
+  );
+$$;
+
+-- True when the signed-in person may see this person's progress: themselves, a manager whose
+-- team they are in, or a mentor they added.
+create or replace function public.can_view(person uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select person = auth.uid()
+    or exists (
+      select 1 from public.team_members tm
+      join public.roles r on r.user_id = tm.manager_id and r.role = 'manager'
+      where tm.manager_id = auth.uid() and tm.member_id = person
+    )
+    or exists (
+      select 1 from public.mentor_links ml
+      where ml.mentor_id = auth.uid() and ml.mentee_id = person
+    );
+$$;
+
+/* ---------- New accounts ---------- */
+
+-- Makes the profile when someone signs up: the name typed in the app, or Google's name.
+create or replace function public.make_profile() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, name)
+  values (
+    new.id,
+    left(coalesce(
+      nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+      nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+      ''
+    ), 60)
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+drop trigger if exists make_profile on auth.users;
+create trigger make_profile after insert on auth.users
+  for each row execute function public.make_profile();
+
+/* ---------- Saving entries ---------- */
+
+-- A phone's clock may be a little fast: edit times more than 5 minutes ahead are cut back. An
+-- edit older than the one saved is skipped, so the newest edit wins (as the old backend).
+create or replace function public.entries_newest_wins() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.t := least(new.t, (extract(epoch from now()) * 1000)::bigint + 5 * 60 * 1000);
+  if tg_op = 'UPDATE' then
+    if new.user_id <> old.user_id or new.id <> old.id then
+      raise exception 'An entry cannot be moved';
+    end if;
+    if new.t < old.t then
+      return null;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists entries_newest_wins on public.entries;
+create trigger entries_newest_wins before insert or update on public.entries
+  for each row execute function public.entries_newest_wins();
+
+-- Text as JSON, or null when it is not JSON (a note typed by hand).
+create or replace function public.try_json(note text) returns jsonb
+language plpgsql immutable set search_path = '' as $$
+begin
+  return note::jsonb;
+exception when others then
+  return null;
+end;
+$$;
+
+-- A JSON number as a number, or null for anything else.
+create or replace function public.json_number(value jsonb) returns numeric
+language sql immutable set search_path = '' as $$
+  select case when jsonb_typeof(value) = 'number' then value::numeric end;
+$$;
+
+-- A guideline quiz note's most recent score and its time (src/guidelineQuizState.js). Older
+-- notes have only the best score, which then stands in for the most recent. No row when the
+-- note holds no score.
+create or replace function public.quiz_last(note text)
+returns table (last numeric, last_at bigint)
+language sql immutable set search_path = '' as $$
+  with saved as (select public.try_json(note) as v)
+  select
+    coalesce(public.json_number(v -> 'last'), public.json_number(v -> 'best')),
+    coalesce(
+      case when public.json_number(v -> 'last') is not null
+        then public.json_number(v -> 'lastAt') else public.json_number(v -> 'at') end,
+      0
+    )::bigint
+  from saved
+  where public.json_number(v -> 'best') is not null;
+$$;
+
+-- A scenario note's runs (src/scenarioLogic.js) with each run's score: its ratings (0 to 3) as
+-- a percentage of the most possible, counting only what was rated; '' when nothing was.
+create or replace function public.scenario_runs(note text)
+returns table (at bigint, score text)
+language sql immutable set search_path = '' as $$
+  with saved as (select public.try_json(note) as v)
+  select
+    public.json_number(run -> 'at')::bigint,
+    coalesce((
+      select round(sum(rating::numeric) / (count(*) * 3) * 100)::text
+      from jsonb_array_elements(
+        case when jsonb_typeof(run -> 'ratings') = 'array' then run -> 'ratings' else '[]' end
+      ) as ratings (rating)
+      where jsonb_typeof(rating) = 'number'
+        and rating::numeric between 0 and 3
+        and rating::numeric = floor(rating::numeric)
+    ), '')
+  from saved,
+    jsonb_array_elements(
+      case when jsonb_typeof(v -> 'runs') = 'array' then v -> 'runs' else '[]' end
+    ) as runs (run)
+  where public.json_number(run -> 'at') is not null;
+$$;
+
+-- Adds history rows for one saved entry: a status change, a new guideline quiz score, and each
+-- new scenario run. Notes are never copied into history. Skipped while an old passcode's
+-- progress is being copied in (that copies the old history instead).
+create or replace function public.entries_history() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  old_status text := 'i';
+  old_note text := '';
+  newest_saved_run bigint;
+begin
+  if coalesce(current_setting('cpg.copying_old_passcode', true), '') = 'on' then
+    return null;
+  end if;
+  if tg_op = 'UPDATE' then
+    old_status := old.s;
+    old_note := old.n;
+  end if;
+  if new.s <> old_status then
+    insert into public.history (user_id, entry_id, value, at)
+    values (new.user_id, new.id, new.s, new.t);
+  end if;
+  if new.id like 'quiz-order-%' then
+    insert into public.history (user_id, entry_id, value, at)
+    select new.user_id, new.id, q.last::text, q.last_at
+    from public.quiz_last(new.n) q
+    where q.last_at > 0
+      and q.last_at is distinct from (select o.last_at from public.quiz_last(old_note) o);
+  end if;
+  if new.id like 'scenario-run-%' then
+    newest_saved_run := coalesce((select max(r.at) from public.scenario_runs(old_note) r), 0);
+    insert into public.history (user_id, entry_id, value, at)
+    select new.user_id, new.id, r.score, r.at
+    from public.scenario_runs(new.n) r
+    where r.at > newest_saved_run
+    order by r.at;
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists entries_history on public.entries;
+create trigger entries_history after insert or update on public.entries
+  for each row execute function public.entries_history();
+
+/* ---------- Mentors (SB-E) ---------- */
+
+-- A mentor's one-time code for a mentee to type in, valid for a day. Making a new one replaces
+-- the old. Letters and digits that cannot be mistaken for each other.
+create or replace function public.new_mentor_code() returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  letters constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  made text := '';
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  for i in 1..8 loop
+    made := made || substr(letters, 1 + floor(random() * length(letters))::int, 1);
+  end loop;
+  insert into public.mentor_codes (code, mentor_id, expires_at)
+  values (made, auth.uid(), now() + interval '1 day')
+  on conflict (mentor_id) do update set code = excluded.code, expires_at = excluded.expires_at;
+  return made;
+end;
+$$;
+
+-- A mentee adds the mentor whose code this is. Returns the mentor's name, or null for a wrong
+-- or expired code. The code can be used once.
+create or replace function public.add_mentor(mentor_code text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  found_mentor uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  delete from public.mentor_codes c
+  where c.code = upper(trim(mentor_code)) and c.expires_at > now() and c.mentor_id <> auth.uid()
+  returning c.mentor_id into found_mentor;
+  if found_mentor is null then
+    return null;
+  end if;
+  insert into public.mentor_links (mentor_id, mentee_id)
+  values (found_mentor, auth.uid())
+  on conflict do nothing;
+  return (select p.name from public.profiles p where p.id = found_mentor);
+end;
+$$;
+
+-- A manager makes one of their team the mentor of another (SB-E).
+create or replace function public.assign_mentor(mentor uuid, mentee uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.has_role('manager') or mentor = mentee or not exists (
+    select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = mentor
+  ) or not exists (
+    select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = mentee
+  ) then
+    raise exception 'Only a manager can assign mentors within their team';
+  end if;
+  insert into public.mentor_links (mentor_id, mentee_id)
+  values (mentor, mentee)
+  on conflict do nothing;
+end;
+$$;
+
+/* ---------- Manager and mentor page ---------- */
+
+-- The entries of everyone the signed-in person may see (not their own), for the manager page's
+-- numbers. Notes are left out except the numbers in them: the date a guideline was marked, quiz
+-- scores and flashcard timings, and each scenario run's time and ratings (no debrief words).
+create or replace function public.viewer_entries()
+returns table (user_id uuid, name text, id text, s text, n text, t bigint)
+language sql stable security definer set search_path = '' as $$
+  select e.user_id, p.name, e.id, e.s,
+    case
+      when e.id like 'marked-%' or (e.id like 'quiz-%' and e.id <> 'quiz-settings') then e.n
+      when e.id like 'scenario-run-%' then coalesce((
+        select jsonb_build_object(
+          'count', saved -> 'count',
+          'runs', coalesce((
+            select jsonb_agg(jsonb_build_object(
+              'at', run -> 'at',
+              'rated', run -> 'rated',
+              'ratings', run -> 'ratings',
+              'struggled', run -> 'struggled'
+            ))
+            from jsonb_array_elements(
+              case when jsonb_typeof(saved -> 'runs') = 'array' then saved -> 'runs' else '[]' end
+            ) as runs (run)
+          ), '[]'::jsonb)
+        )::text
+        from (select public.try_json(e.n) as saved) parsed
+        where jsonb_typeof(saved) = 'object'
+      ), '')
+      else ''
+    end,
+    e.t
+  from public.entries e
+  join public.profiles p on p.id = e.user_id
+  where e.user_id <> auth.uid() and public.can_view(e.user_id);
+$$;
+
+/* ---------- Bringing an old passcode's progress across (SB-B) ---------- */
+
+-- Copies an old passcode's tracker into the signed-in account: its entries (the newest edit of
+-- each wins, so nothing newer is overwritten) and its history. Several people may claim one
+-- shared tracker; each gets a copy. Returns { ok, label, copied } or { ok: false, error } with
+-- error 'not-found' or 'busy' (more than 10 wrong passcodes in an hour).
+create or replace function public.claim_old_passcode(passcode text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  hash text := encode(extensions.digest(lower(trim(passcode)), 'sha256'), 'hex');
+  tracker_label text;
+  copied integer;
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  if (select count(*) from public.claim_attempts a
+      where a.user_id = auth.uid() and a.at > now() - interval '1 hour') >= 10 then
+    return jsonb_build_object('ok', false, 'error', 'busy');
+  end if;
+  select lt.label into tracker_label from public.legacy_trackers lt where lt.passcode_hash = hash;
+  if tracker_label is null or lower(trim(tracker_label)) = 'demo' then
+    insert into public.claim_attempts (user_id) values (auth.uid());
+    return jsonb_build_object('ok', false, 'error', 'not-found');
+  end if;
+  perform set_config('cpg.copying_old_passcode', 'on', true);
+  insert into public.entries (user_id, id, s, n, t)
+  select auth.uid(), le.id,
+    case when le.s in ('v', 'c') then le.s else 'i' end,
+    left(le.n, 5000), le.t
+  from public.legacy_entries le
+  where le.passcode_hash = hash and le.id ~ '^[A-Za-z0-9_.-]{1,40}$'
+  on conflict (user_id, id) do update set s = excluded.s, n = excluded.n, t = excluded.t;
+  get diagnostics copied = row_count;
+  if not exists (
+    select 1 from public.legacy_claims c where c.passcode_hash = hash and c.user_id = auth.uid()
+  ) then
+    insert into public.history (user_id, entry_id, value, at, source)
+    select auth.uid(), lh.entry_id, lh.value, lh.at, lh.source
+    from public.legacy_history lh
+    where lh.passcode_hash = hash;
+    insert into public.legacy_claims (passcode_hash, user_id) values (hash, auth.uid());
+  end if;
+  perform set_config('cpg.copying_old_passcode', 'off', true);
+  return jsonb_build_object('ok', true, 'label', tracker_label, 'copied', copied);
+end;
+$$;
+
+/* ---------- Row level security: who may read and change what ---------- */
+
+alter table public.profiles enable row level security;
+alter table public.entries enable row level security;
+alter table public.history enable row level security;
+alter table public.roles enable row level security;
+alter table public.team_members enable row level security;
+alter table public.mentor_links enable row level security;
+alter table public.mentor_codes enable row level security;
+alter table public.edits enable row level security;
+alter table public.legacy_trackers enable row level security;
+alter table public.legacy_entries enable row level security;
+alter table public.legacy_history enable row level security;
+alter table public.legacy_claims enable row level security;
+alter table public.claim_attempts enable row level security;
+
+-- Profiles: read your own and those you may see; change only your own name.
+drop policy if exists "read profiles you may see" on public.profiles;
+create policy "read profiles you may see" on public.profiles
+  for select to authenticated using (public.can_view(id));
+drop policy if exists "change your own name" on public.profiles;
+create policy "change your own name" on public.profiles
+  for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+-- Entries: only your own, to read, add, change and remove. Others see numbers only, through
+-- viewer_entries().
+drop policy if exists "your own entries" on public.entries;
+create policy "your own entries" on public.entries
+  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- History: read your own and that of people you may see. Only the database writes it.
+drop policy if exists "read history you may see" on public.history;
+create policy "read history you may see" on public.history
+  for select to authenticated using (public.can_view(user_id));
+
+-- Roles and teams: read the rows about you. Only the owner changes them (Table Editor).
+drop policy if exists "read your roles" on public.roles;
+create policy "read your roles" on public.roles
+  for select to authenticated using (user_id = auth.uid());
+drop policy if exists "read your teams" on public.team_members;
+create policy "read your teams" on public.team_members
+  for select to authenticated using (manager_id = auth.uid() or member_id = auth.uid());
+
+-- Mentor links: read and remove your own (as mentor or mentee); made only by add_mentor and
+-- assign_mentor.
+drop policy if exists "read your mentor links" on public.mentor_links;
+create policy "read your mentor links" on public.mentor_links
+  for select to authenticated using (mentor_id = auth.uid() or mentee_id = auth.uid());
+drop policy if exists "remove your mentor links" on public.mentor_links;
+create policy "remove your mentor links" on public.mentor_links
+  for delete to authenticated using (mentor_id = auth.uid() or mentee_id = auth.uid());
+
+-- Edits: anyone may read them (they are published in the app anyway); only editors change them.
+drop policy if exists "anyone reads edits" on public.edits;
+create policy "anyone reads edits" on public.edits
+  for select to anon, authenticated using (true);
+drop policy if exists "editors change edits" on public.edits;
+create policy "editors change edits" on public.edits
+  for all to authenticated using (public.has_role('editor')) with check (public.has_role('editor'));
+
+-- mentor_codes, legacy_* and claim_attempts have no rules, so nobody can read or change them
+-- directly; only the functions above use them.
+revoke all on public.mentor_codes, public.legacy_trackers, public.legacy_entries,
+  public.legacy_history, public.legacy_claims, public.claim_attempts from anon, authenticated;
+-- Nothing is open to visitors who are not signed in, except reading edits.
+revoke all on public.profiles, public.entries, public.history, public.roles,
+  public.team_members, public.mentor_links from anon;
+
+-- Functions: only signed-in people may call them.
+revoke execute on function public.new_mentor_code(), public.add_mentor(text),
+  public.assign_mentor(uuid, uuid), public.viewer_entries(), public.claim_old_passcode(text),
+  public.has_role(text), public.can_view(uuid) from public, anon;
+grant execute on function public.new_mentor_code(), public.add_mentor(text),
+  public.assign_mentor(uuid, uuid), public.viewer_entries(), public.claim_old_passcode(text),
+  public.has_role(text), public.can_view(uuid) to authenticated;

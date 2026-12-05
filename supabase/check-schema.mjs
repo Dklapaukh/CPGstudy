@@ -1,0 +1,194 @@
+// Checks supabase/schema.sql in an in-memory Postgres (PGlite) with stand-ins for Supabase's
+// auth schema and roles: who may read and change what, newest edit wins, history rows, mentor
+// codes, the manager page's numbers without notes, and bringing an old passcode's progress over.
+// Not part of `npm run check` (it needs PGlite, which the app does not use). Run it after any
+// change to schema.sql:
+//   npm i --no-save @electric-sql/pglite && node supabase/check-schema.mjs supabase/schema.sql
+import { PGlite } from '@electric-sql/pglite';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const db = new PGlite({ extensions: { pgcrypto } });
+await db.exec(`
+  create role anon; create role authenticated;
+  create schema auth; create schema extensions;
+  create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}');
+  create function auth.uid() returns uuid language sql stable as
+    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  grant usage on schema public, auth, extensions to anon, authenticated;
+  grant execute on function auth.uid() to anon, authenticated;
+  alter default privileges in schema public grant all on tables to anon, authenticated;
+  alter default privileges in schema public grant all on sequences to anon, authenticated;
+`);
+const schema = readFileSync(process.argv[2], 'utf8');
+await db.exec(schema);
+await db.exec(schema); // running it twice is safe
+
+const ids = {};
+for (const [who, name] of [
+  ['ann', 'Ann'],
+  ['ben', 'Ben'],
+  ['mgr', 'Mia'],
+  ['ed', 'Eve'],
+]) {
+  const r = await db.query(
+    `insert into auth.users (id, raw_user_meta_data) values (gen_random_uuid(), $1) returning id`,
+    [JSON.stringify({ name })],
+  );
+  ids[who] = r.rows[0].id;
+}
+const as = async (who, sql, params = []) => {
+  await db.exec(
+    `reset role; select set_config('request.jwt.claim.sub', '${who ? ids[who] : ''}', false); set role ${who ? 'authenticated' : 'anon'};`,
+  );
+  try {
+    return (await db.query(sql, params)).rows;
+  } finally {
+    await db.exec('reset role');
+  }
+};
+const fails = async (who, sql, params) => {
+  await assert.rejects(as(who, sql, params));
+};
+const now = Date.now();
+
+// Profiles made at sign-up
+assert.equal((await as('ann', 'select name from profiles'))[0].name, 'Ann');
+assert.equal((await as('ann', 'select * from profiles')).length, 1, 'only own profile');
+
+// Saving: own only, newest wins, clock cut back
+await as('ann', `insert into entries (id, s, n, t) values ('1.1', 'c', 'my note', $1)`, [now]);
+await as(
+  'ann',
+  `insert into entries (id, s, n, t) values ('1.1', 'v', 'older', $1) on conflict (user_id, id) do update set s = excluded.s, n = excluded.n, t = excluded.t`,
+  [now - 1000],
+);
+let rows = await as('ann', 'select * from entries');
+assert.equal(rows[0].s, 'c', 'an older edit does not win');
+await as('ann', `insert into entries (id, s, n, t) values ('2.1', 'v', '', $1)`, [now + 3600e3]);
+rows = await as('ann', `select t from entries where id = '2.1'`);
+assert.ok(Number(rows[0].t) <= now + 5 * 60e3 + 5000, 'clock ahead cut back');
+await fails('ann', `insert into entries (user_id, id, s, n, t) values ($1, 'x', 'c', '', 1)`, [
+  ids.ben,
+]);
+await fails('ann', `insert into entries (id, s, n, t) values ('bad id!', 'c', '', 1)`);
+assert.equal((await as('ben', 'select * from entries')).length, 0, 'Ben cannot read Ann');
+await fails(null, 'select * from entries');
+await fails(null, `insert into entries (id, s, n, t) values ('1.1', 'c', '', 1)`);
+
+// History from the trigger
+await as('ann', `insert into entries (id, s, n, t) values ('quiz-order-1.1', 'i', $1, $2)`, [
+  JSON.stringify({ best: 80, at: now - 5, last: 60, lastAt: now - 5 }),
+  now,
+]);
+await as('ann', `update entries set n = $1, t = $2 where id = 'quiz-order-1.1'`, [
+  JSON.stringify({ best: 80, at: now - 5, last: 90, lastAt: now }),
+  now + 1,
+]);
+await as('ann', `insert into entries (id, s, n, t) values ('scenario-run-s1', 'i', $1, $2)`, [
+  JSON.stringify({
+    count: 2,
+    runs: [
+      { at: now, rated: 'competencies', ratings: [3, 3, null, 0], went: 'secret words' },
+      { at: now - 9, ratings: [] },
+    ],
+  }),
+  now,
+]);
+await as(
+  'ann',
+  `insert into entries (id, s, n, t) values ('quiz-order-x', 'i', 'typed by hand', $1)`,
+  [now],
+);
+const history = await as('ann', 'select entry_id, value from history order by row_id');
+assert.deepEqual(
+  history.map((h) => `${h.entry_id}=${h.value}`),
+  [
+    '1.1=c',
+    '2.1=v',
+    'quiz-order-1.1=60',
+    'quiz-order-1.1=90',
+    'scenario-run-s1=',
+    'scenario-run-s1=67',
+  ],
+);
+assert.equal((await as('ben', 'select * from history')).length, 0);
+await fails('ann', `insert into history (user_id, entry_id, at) values ($1, 'x', 1)`, [ids.ann]);
+
+// Managers see their team's numbers, not notes
+await db.query(`insert into roles values ($1, 'manager'), ($2, 'editor')`, [ids.mgr, ids.ed]);
+await db.query(`insert into team_members values ($1, $2), ($1, $3)`, [ids.mgr, ids.ann, ids.ben]);
+rows = await as('mgr', 'select * from viewer_entries() order by id');
+assert.equal(rows.length, 5);
+assert.equal(rows.find((r) => r.id === '1.1').n, '', 'guideline notes hidden');
+const scenario = JSON.parse(rows.find((r) => r.id === 'scenario-run-s1').n);
+assert.equal(JSON.stringify(scenario).includes('secret'), false, 'debrief words hidden');
+assert.deepEqual(scenario.runs[0].ratings, [3, 3, null, 0]);
+assert.equal(JSON.parse(rows.find((r) => r.id === 'quiz-order-1.1').n).last, 90);
+assert.equal((await as('mgr', 'select * from history')).length, 6);
+assert.equal((await as('mgr', 'select * from entries')).length, 0, 'no direct reading');
+assert.equal((await as('ben', 'select * from viewer_entries()')).length, 0, 'Ben sees nobody');
+await fails('mgr', `insert into team_members values ($1, $2)`, [ids.mgr, ids.ed]);
+await fails('ann', `insert into roles values ($1, 'manager')`, [ids.ann]);
+
+// Mentors: code once, read only, removable
+const code = (await as('ben', 'select new_mentor_code() as c'))[0].c;
+assert.equal(
+  (await as('ben', 'select add_mentor($1) as m', [code]))[0].m,
+  null,
+  'not your own code',
+);
+assert.equal((await as('ann', 'select add_mentor($1) as m', [code.toLowerCase()]))[0].m, 'Ben');
+assert.equal((await as('ed', 'select add_mentor($1) as m', [code]))[0].m, null, 'used once');
+assert.equal((await as('ben', 'select * from viewer_entries()')).length, 5, 'mentor sees mentee');
+assert.equal((await as('ben', 'select * from profiles')).length, 2);
+await fails('ed', `insert into mentor_links values ($1, $2)`, [ids.ed, ids.ann]);
+await as('ann', 'delete from mentor_links where mentor_id = $1', [ids.ben]);
+assert.equal((await as('ben', 'select * from viewer_entries()')).length, 0, 'removed');
+await as('mgr', 'select assign_mentor($1, $2)', [ids.ben, ids.ann]);
+assert.equal((await as('ben', 'select * from viewer_entries()')).length, 5, 'assigned by manager');
+await fails('ed', 'select assign_mentor($1, $2)', [ids.ed, ids.ann]);
+await fails('ann', 'select * from mentor_codes');
+
+// Edits: anyone reads, editors write
+await as('ed', `insert into edits (id, edit) values ('q|1', '{"a":1}')`);
+assert.equal((await as(null, 'select * from edits')).length, 1);
+await fails('ann', `insert into edits (id, edit) values ('q|2', '{"a":1}')`);
+
+// Old passcodes
+const hash = (
+  await db.query(`select encode(extensions.digest('maple-oak-reef-11', 'sha256'), 'hex') h`)
+).rows[0].h;
+await db.query(`insert into legacy_trackers values ($1, 'Sam')`, [hash]);
+await db.query(
+  `insert into legacy_entries values ($1, '1.1', 'v', 'old', $2), ($1, '3.1', 'c', 'kept', 5)`,
+  [hash, now - 9e6],
+);
+await db.query(`insert into legacy_history values ($1, '3.1', 'c', 5, 'back-fill')`, [hash]);
+await fails('ann', 'select * from legacy_entries');
+let reply = (await as('ann', 'select claim_old_passcode($1) r', ['nope']))[0].r;
+assert.equal(reply.error, 'not-found');
+reply = (await as('ann', 'select claim_old_passcode($1) r', ['  Maple-Oak-Reef-11 ']))[0].r;
+assert.equal(reply.ok, true);
+assert.equal(reply.label, 'Sam');
+rows = await as('ann', `select id, s, n from entries where id in ('1.1', '3.1') order by id`);
+assert.deepEqual(
+  rows.map((r) => r.s + r.n),
+  ['cmy note', 'ckept'],
+  'newer kept, old added',
+);
+const annHistory = await as('ann', `select * from history where entry_id = '3.1'`);
+assert.equal(annHistory.length, 1, 'old history copied, no new rows made');
+await as('ann', 'select claim_old_passcode($1) r', ['maple-oak-reef-11']);
+assert.equal(
+  (await as('ann', `select * from history where entry_id = '3.1'`)).length,
+  1,
+  'not twice',
+);
+for (let i = 0; i < 10; i++) await as('ed', 'select claim_old_passcode($1)', ['wrong' + i]);
+reply = (await as('ed', 'select claim_old_passcode($1) r', ['maple-oak-reef-11']))[0].r;
+assert.equal(reply.error, 'busy', 'too many wrong passcodes');
+await fails(null, 'select claim_old_passcode($1)', ['maple-oak-reef-11']);
+
+console.log('schema checks passed');

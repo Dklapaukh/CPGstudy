@@ -44,6 +44,27 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   manager page). Emailed codes can come later if a web address is bought.
 - **Days off:** the roster becomes each person's own (today it is shared by a tracker).
 
+## The database (`supabase/schema.sql`)
+
+Every table has row level security on, so each rule below is enforced by the database itself.
+
+| Table          | Holds                                                     | Who can read                        | Who can change                                      |
+| -------------- | --------------------------------------------------------- | ----------------------------------- | --------------------------------------------------- |
+| `profiles`     | each account's name                                       | yourself, your managers and mentors | your own name                                       |
+| `entries`      | everything the app saves (as the Data tab)                | yourself only                       | yourself only                                       |
+| `history`      | status changes, quiz scores, scenario runs                | yourself, your managers and mentors | the database only                                   |
+| `roles`        | who is a manager or editor                                | your own row                        | the owner (Table Editor)                            |
+| `team_members` | which people each manager sees                            | the rows about you                  | the owner (Table Editor)                            |
+| `mentor_links` | which mentees each mentor sees                            | the rows about you                  | made by a code or a manager; either side can remove |
+| `edits`        | editors' question and scenario changes                    | anyone                              | editors                                             |
+| `legacy_*`     | the Sheet's data, passcodes kept only as a scrambled hash | nobody directly                     | nobody                                              |
+
+Managers and mentors read others' progress only through `viewer_entries()`, which leaves notes
+out and keeps only the numbers the manager page shows (dates marked, quiz scores, flashcard
+timings, scenario ratings without the debrief words). Saving works as before: the newest edit of
+an entry wins, and a phone clock more than 5 minutes fast is cut back. History rows are made by
+the database when an entry is saved.
+
 ## Carrying the history across (SB-B)
 
 Every tracker's data and History rows are copied from the Sheet into Supabase by a script. The
@@ -79,7 +100,7 @@ fallback.
 - 4 Dec 2026: the owner turned on MFA for GitHub and Google, and created the Supabase project
   `cpg-study-app` (Sydney; address and publishable key in `src/constants.js`).
 - 5 Dec 2026: Microsoft sign-in dropped (SB-G); the test page for it was removed. Sign-in will be
-  Google, plus email and password (SB-H). Google needs a privacy page to publish the sign-in: `privacy.html`. Next: the owner sets up Google sign-in and the email
+  Google, plus email and password (SB-H). Next: the owner sets up Google sign-in and the email
   settings in Supabase; Claude writes `supabase/schema.sql`.
 
 ## Steps
