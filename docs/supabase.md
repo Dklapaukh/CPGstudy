@@ -34,13 +34,14 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   extra entries and the merge rules stay the same, so most of the app does not change.
 - The manager and editor pages sign in the same way; who is a manager or editor is a table
   instead of a Sheet tab.
-- **Mentors** (SB-C, SB-E): a mentor can see where each mentee is up to, read only, using the
-  manager page's tables for their mentees. A mentee can add their mentor in Settings (by the
-  mentor's email) and remove them, and managers can assign mentors on the manager page.
-- **Sign-in** (SB-D): Microsoft work accounts, plus an emailed code or link for anyone else
-  (needs an email-sending service such as Resend or Brevo, usually with a domain of our own). If
-  work IT must approve the Microsoft sign-in, email only, since approval would likely take too
-  long.
+- **Mentors** (SB-C, SB-E, SB-H): a mentor can see where each mentee is up to, read only, using
+  the manager page's tables for their mentees. A mentee adds their mentor in Settings with a
+  one-time code shown in the mentor's app (not by email, since email addresses are not checked)
+  and can remove them; managers can also assign mentors on the manager page.
+- **Sign-in** (SB-H): "Sign in with Google" (no password; Google checks the email), or email and
+  password for anyone without a Google account. No emails are sent ("Confirm email" off), so
+  Supabase needs no email service. A forgotten password is reset by the owner (a button on the
+  manager page). Emailed codes can come later if a web address is bought.
 - **Days off:** the roster becomes each person's own (today it is shared by a tracker).
 
 ## Carrying the history across (SB-B)
@@ -77,8 +78,9 @@ fallback.
 
 - 4 Dec 2026: the owner turned on MFA for GitHub and Google, and created the Supabase project
   `cpg-study-app` (Sydney; address and publishable key in `src/constants.js`).
-- 5 Dec 2026: Microsoft sign-in dropped (SB-G); the test page for it was removed. Next: choosing
-  how email sign-in works (plan 8.3).
+- 5 Dec 2026: Microsoft sign-in dropped (SB-G); the test page for it was removed. Sign-in will be
+  Google, plus email and password (SB-H). Next: the owner sets up Google sign-in and the email
+  settings in Supabase; Claude writes `supabase/schema.sql`.
 
 ## Steps
 
@@ -118,3 +120,5 @@ the Security Advisor check. Then the owner tests on their phone, and the switch-
   (SB-D).
 - SB-G (owner, 5 Dec 2026): skip Microsoft sign-in; everyone signs in with a personal email
   (SB-D Option D). The Azure steps above are no longer needed.
+- SB-H (owner, 5 Dec 2026): sign-in is Google, plus email and password with no emails sent.
+  Because email addresses are not checked, mentors are linked by a one-time code, not by email.
