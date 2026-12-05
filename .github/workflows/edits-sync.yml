@@ -1,5 +1,6 @@
 # Daily copy of the editors' changes to quiz questions and scenarios (editor.html) into the app.
-# Runs scripts/sync-edits.js, which reads the Sheet's Edits tab through the backend and writes
+# Runs scripts/sync-edits.js, which reads the editors' edits (Supabase's edits table since the
+# switch-over, 5 Dec 2026) and writes
 # content/card-edits.yaml, content/card-edits.js, the two content/scenario-edits files, the two
 # content/scenario-set-edits files (benchmark sets) and content/scenario-reviews.yaml (editors' grades
 # of scenarios). When they changed, it runs `npm run check`
@@ -23,7 +24,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - name: Copy the edits from the Sheet
+      - name: Copy the editors' edits
         run: |
           node scripts/sync-edits.js
           npx prettier --write content/card-edits.yaml content/card-edits.js \

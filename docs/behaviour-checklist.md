@@ -1,7 +1,8 @@
 # Behaviour checklist
 
 The same result is expected before and after any tidy-up. Automated in `tests/app.test.js`
-unless marked "by hand".
+unless marked "by hand". `tests/app.test.js` drives the screens on passcodes (the `?signin=passcode`
+way back, SB-L); saving through Supabase is tested with a stand-in in `tests/accountSignIn.test.js`.
 
 - Sign in with a tracker passcode; a wrong (or old mentor) passcode shows the message.
 - A first visit opens the demo with Make an account; signing up shows the passcode and opens
@@ -18,7 +19,7 @@ unless marked "by hand".
   message; a manager sees only assigned trackers; the reply holds
   no notes or passcodes; a person page shows every part; the date range redraws the charts;
   sign out clears the numbers. With the real Sheet: by hand.
-- Two phones on one passcode show the same data after a sync (by hand).
+- Two phones on one account show the same data after a sync (by hand).
 - Offline: changes are kept and sent when signal returns (by hand).
 - Related guidelines (at most 5) show under a guideline; Add to queue, Add all to queue, ticking
   off and emptying work; the header has a "To learn (n)" tab.

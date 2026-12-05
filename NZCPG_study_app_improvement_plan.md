@@ -238,7 +238,10 @@ failed with its message off screen (fixed; cause still to find). The copy SQL is
 three tabs; the manager, editor and mentor parts and the owner's password reset are built behind
 the trial link (SB-J). **Switched over 5 Dec 2026:** the final copy (Edits too) was run and
 `SUPABASE_SIGN_IN_FOR_EVERYONE` is `true`, so everyone signs in through Supabase;
-`?signin=passcode` is an emergency way back for one phone (SB-L). The Sheet stays as a backup.
+`?signin=passcode` is an emergency way back for one phone until 5 Jan 2027 (SB-L, confirmed).
+The Sheet stays as a backup. Security Advisor checked (5 Dec): only expected notes, plus leaked
+password protection, which needs the Pro plan (SB-M). Left: the owner's by-hand checks in
+`docs/supabase.md`; on 5 Jan 2027, drop the way back.
 
 **Next.**
 

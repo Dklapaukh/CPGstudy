@@ -91,8 +91,9 @@ The app can call only these functions, each checking who is asking: `viewer_entr
 `team_mentor_links`, `claim_old_passcode` and `reset_password` (the `owner` role only). The
 helpers are in the `private` schema, which the app cannot reach. The Security Advisor's
 remaining notes are expected: "RLS Enabled No Policy" on `mentor_codes`, `legacy_*` and
-`claim_attempts` (nobody may touch them directly) and "Signed-In Users Can Execute" for those
-functions.
+`claim_attempts` (nobody may touch them directly), "Signed-In Users Can Execute" for those
+functions, and "Leaked Password Protection Disabled" while the project is on the Free plan
+(SB-M). Checked 5 Dec 2026: nothing else is listed.
 
 **Giving someone a role** (Supabase > Table Editor > `roles` > Insert row): `user_id` is their
 account's id (Authentication > Users, the "UID" column) and `role` is `manager`, `editor` or
@@ -116,8 +117,9 @@ of them, and each gets a copy. The Sheet is kept, unchanged, as a backup for at 
 Until `SUPABASE_SIGN_IN_FOR_EVERYONE` in `src/constants.js` is `true`, only a phone that opened
 <https://dklapaukh.github.io/CPGstudy/?signin=supabase> uses Supabase sign-in; it remembers
 this. <https://dklapaukh.github.io/CPGstudy/?signin=passcode> puts that phone back on passcodes,
-and still does after the switch-over: an emergency way back if Supabase fails (SB-L). Anything
-saved that way goes to the Sheet, not Supabase. The older app tests use it to test passcodes.
+and still does after the switch-over, until 5 Jan 2027: an emergency way back if Supabase fails
+(SB-L). Anything saved that way goes to the Sheet, not Supabase. The older app tests use it to
+test passcodes.
 Google sign-in only comes back to the app if Supabase > Authentication > URL Configuration has
 Site URL `https://dklapaukh.github.io/CPGstudy/` (or that address under Redirect URLs).
 
@@ -180,6 +182,9 @@ fallback.
 - 5 Dec 2026 (night): the final copy (Trackers, Data, History and Edits: 7 trackers, 67 entries,
   36 history rows, 64 edits) was run in the SQL Editor; Google's "G" added to the Google
   buttons; `SUPABASE_SIGN_IN_FOR_EVERYONE` set to `true`, so everyone signs in through Supabase.
+- 5 Dec 2026 (night): Security Advisor checked. Only the expected notes, plus "Leaked Password
+  Protection Disabled", which needs the Pro plan (SB-M). `supabase/schema.sql` needed no change.
+  SB-L confirmed until 5 Jan 2027. All automatic tests pass; the checks below are by hand.
 
 ## Steps
 
@@ -200,13 +205,28 @@ fallback.
    Editor and press Run.
 4. Download the Sheet's tabs as CSV files for the copy script.
 
-**Claude:** all built and switched over. Still to do: the Security Advisor check (see Progress).
+**Claude:** all built and switched over (5 Dec 2026); Security Advisor checked. On 5 Jan 2027:
+drop the passcode way back (SB-L).
 
-**Owner, next:** run `supabase/schema.sql` again; paste `supabase-copy-1.sql` (sent in the chat,
-not in the repo) into the SQL Editor and Run; give your account the `owner` role (and `manager`,
-`editor` to try those pages); try the manager and editor pages and Settings > Mentors on the
-phone that has the trial link; try making an email account again and send Claude the message
-if it fails. The switch-over is done (5 Dec 2026). Keep the Sheet unchanged as a backup for at least a month.
+**Owner, next:**
+
+1. Supabase > Authentication > Sign In / Providers > Email: set "Minimum password length" to 8
+   and Save. The app already asks for 8; this makes Supabase itself refuse shorter ones (SB-M).
+2. The Google Sheet: File > Make a copy, named "CPG backup 5 Dec 2026 (do not edit)". The copy
+   is the untouched backup; the original stays for the way back (SB-L).
+3. If not done yet: give your account the `owner` role (and `manager`, `editor`; see above).
+4. Check by hand, on the real Supabase (the automatic tests use a stand-in):
+   - Two devices signed in to one account: a change on one shows on the other after a refresh.
+   - Offline: flight mode on, mark a guideline, flight mode off: it saves.
+   - Make an email account (it failed before); if it fails, send Claude the message.
+   - Settings > Account > Bring its progress, with an old passcode: its progress appears.
+   - Manager page: your team's numbers show. Editor page: an edit saves.
+   - Settings > General > Mentors: "Show my code" on one account, "Add a mentor" on another;
+     the mentor then sees the mentee on the manager page.
+   - "Reset a password" on the manager page for a test account; sign in with the new one.
+5. After 7 am on 6 Dec: GitHub > Actions > edits-sync shows a green tick. It is the first daily
+   copy that reads Supabase; a red cross means send Claude its message.
+6. Keep the Sheet as a backup until at least 5 Jan 2027.
 
 ## Decisions
 
@@ -237,6 +257,15 @@ if it fails. The switch-over is done (5 Dec 2026). Keep the Sheet unchanged as a
   manager page.
 - SB-K (owner, 5 Dec 2026): Google's sign-in keeps showing the Supabase address, with a note
   under each Google button; a custom domain is reconsidered if the app starts earning money.
-- SB-L (Claude, 5 Dec 2026, for the owner to confirm): `?signin=passcode` keeps working after the
-  switch-over, for one phone at a time, as an emergency way back to the Sheet. The Google
-  buttons show Google's four-colour "G" (`src/googleLogo.js`), as Google's branding asks.
+- SB-L (Claude, 5 Dec 2026; confirmed 5 Dec 2026, the owner asking Claude to decide):
+  `?signin=passcode` keeps working until 5 Jan 2027, the end of the month the Sheet is kept, for
+  one phone at a time, as an emergency way back to the Sheet if Supabase fails. Anything saved
+  that way goes to the Sheet; Claude brings it across afterwards (copy script, then the old
+  passcode step again; the newest edit wins). On 5 Jan 2027 it is dropped: the link, the
+  passcode tests (moved to the stand-in Supabase) and the Apps Script backend (the owner archives
+  its deployment). The Google buttons show Google's four-colour "G" (`src/googleLogo.js`), as
+  Google's branding asks.
+- SB-M (Claude, 5 Dec 2026): leaked password protection (checking new passwords against known
+  leaks) is only on Supabase's Pro plan, so on Free its Security Advisor warning stays. Instead,
+  Supabase's own minimum password length is 8, as the app asks. Turn it on if the project moves to
+  Pro (also for daily backups).
