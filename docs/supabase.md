@@ -66,7 +66,7 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   odd, so a note under every Google button says to expect it. Showing the app's name instead
   needs either a Supabase custom domain (a paid plan and a web address) or Google's branding
   verification (free, but it needs a home page on a domain the owner can verify, and its checker
-  often rejects Supabase apps); open owner question.
+  often rejects Supabase apps). Kept as a note for now (SB-K).
 - When Supabase turns a sign-in or sign-up down, the message is scrolled into view and names
   its reason; one with no message of its own shows Supabase's code, for the owner.
 - **Days off:** the roster becomes each person's own (today it is shared by a tracker).
@@ -230,3 +230,5 @@ Claude makes the copy once more, and sets `SUPABASE_SIGN_IN_FOR_EVERYONE` to `tr
   role is `owner` in `roles`; a reset makes a random password for the owner to pass on (no
   emails); the mentor part is in Settings > General, Mentors, and a mentor's view is the
   manager page.
+- SB-K (owner, 5 Dec 2026): Google's sign-in keeps showing the Supabase address, with a note
+  under each Google button; a custom domain is reconsidered if the app starts earning money.
