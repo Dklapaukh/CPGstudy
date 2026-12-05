@@ -105,6 +105,8 @@ export const MESSAGES = {
   SIGNUP_TOO_FAST: 'That was very quick. Please wait a moment and press Make my account again.',
   SIGNUP_BUSY: 'Lots of accounts were made in the last hour. Please try again later.',
   EMAIL_NEEDED: 'Please type your email address.',
+  RESET_EMAIL_NEEDED:
+    'Type the email you sign in with above, then tap “Ask the owner to reset it” again.',
   EMAIL_INVALID: 'That email address doesn’t look right. Please check it.',
   PASSWORD_TOO_SHORT: 'Please choose a password of at least 8 characters.',
   PASSWORD_NEEDED: 'Please type your password.',

@@ -240,8 +240,9 @@ the trial link (SB-J). **Switched over 5 Dec 2026:** the final copy (Edits too) 
 `SUPABASE_SIGN_IN_FOR_EVERYONE` is `true`, so everyone signs in through Supabase;
 `?signin=passcode` is an emergency way back for one phone until 5 Jan 2027 (SB-L, confirmed).
 The Sheet stays as a backup. Security Advisor checked (5 Dec): only expected notes, plus leaked
-password protection, which needs the Pro plan (SB-M). Left: the owner's by-hand checks in
-`docs/supabase.md`; on 5 Jan 2027, drop the way back.
+password protection, which needs the Pro plan (SB-M). The owner's by-hand checks and the first
+edits-sync from Supabase passed (6 Dec). "Forgotten your password?" is now a link that emails the
+owner with the reset steps (SB-N). Left: on 5 Jan 2027, drop the way back (SB-L).
 
 **Next.**
 

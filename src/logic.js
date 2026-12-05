@@ -192,6 +192,30 @@ export function reportMessage(context, exportedOn) {
   };
 }
 
+/**
+ * Subject and body of the email a learner sends the owner from the sign-in screen's "Ask the
+ * owner to reset it" link. The owner's steps follow the request, since the owner reads it later
+ * (docs/supabase.md, SB-N). `managerUrl` is the manager page's address.
+ */
+export function passwordResetRequest(email, managerUrl) {
+  const steps = [
+    `1. Check it is really them: this email should come from ${email}. If it comes from another address, check with them first (anyone can ask for someone else's reset).`,
+    '2. If they normally use "Continue with Google", they have no app password: tell them to tap that button instead. Stop here.',
+    `3. Open the manager page and sign in with your own account: ${managerUrl}`,
+    '4. Scroll down to "Reset a password".',
+    `5. Type ${email} in "Their email" and tap "Make a new password".`,
+    '6. Copy the new password it shows (it is shown only once). If it says no account has that email, tell them to check the address or make an account.',
+    '7. Send it to them privately, by text or in person if you can.',
+    '8. They can sign in with it straight away; they have been signed out everywhere else.',
+  ];
+  return {
+    subject: `NZCPG study app: password reset for ${email}`,
+    body:
+      `Hi, I've forgotten my password for the NZCPG study app. My account email is ${email}.\n\n` +
+      `Thanks!\n\n---\nFor the app's owner, how to reset it:\n${steps.join('\n')}\n`,
+  };
+}
+
 /** A mailto: link with the subject and body filled in, or '' when there is no address. */
 export function feedbackMailto(address, subject, body) {
   if (!address) return '';

@@ -116,6 +116,13 @@ test('Settings has Sign out, which goes back to the sign-in screen', async () =>
   assert.ok(requests.some((request) => request.path === 'auth/v1/logout'));
 });
 
+test('"Ask the owner to reset it" asks for the email first', async () => {
+  $('#sign-in-email').value = '';
+  click($('[data-action="ask-password-reset"]'));
+  await sleep(20);
+  assert.match($('.warning-message').textContent, /Type the email you sign in with/);
+});
+
 test('a wrong password is refused with a plain message; the right one opens the account', async () => {
   $('#sign-in-email').value = 'alex@example.com';
   $('#sign-in-password').value = 'wrong-password';

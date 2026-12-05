@@ -58,10 +58,12 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   mentor of another, or remove that.
 - **Sign-in** (SB-H): "Sign in with Google" (no password; Google checks the email), or email and
   password for anyone without a Google account. No emails are sent ("Confirm email" off), so
-  Supabase needs no email service. A forgotten password is reset by the owner: the manager
-  page's "Reset a password" (only for the `owner` role) makes a new 12-character password to
-  send them, marks their email as confirmed and signs them out everywhere. Emailed codes can
-  come later if a web address is bought.
+  Supabase needs no email service. A forgotten password is reset by the owner: under the sign-in
+  form, "Forgotten your password? Ask the owner to reset it" (after typing their email) opens the
+  person's own email app with a message to the owner naming their account, followed by the
+  owner's steps (SB-N). The manager page's "Reset a password" (only for the `owner` role) makes
+  a new 12-character password to send them, marks their email as confirmed and signs them out
+  everywhere. Emailed codes can come later if a web address is bought.
 - Google's account chooser says "continue to ntivdqtfkczabisjbzeh.supabase.co", which looks
   odd, so a note under every Google button says to expect it. Showing the app's name instead
   needs either a Supabase custom domain (a paid plan and a web address) or Google's branding
@@ -185,6 +187,8 @@ fallback.
 - 5 Dec 2026 (night): Security Advisor checked. Only the expected notes, plus "Leaked Password
   Protection Disabled", which needs the Pro plan (SB-M). `supabase/schema.sql` needed no change.
   SB-L confirmed until 5 Jan 2027. All automatic tests pass; the checks below are by hand.
+- 6 Dec 2026: the owner's by-hand checks all passed, and the first edits-sync reading Supabase
+  had a green tick. "Forgotten your password?" became a link that emails the owner (SB-N).
 
 ## Steps
 
@@ -210,23 +214,13 @@ drop the passcode way back (SB-L).
 
 **Owner, next:**
 
-1. Supabase > Authentication > Sign In / Providers > Email: set "Minimum password length" to 8
-   and Save. The app already asks for 8; this makes Supabase itself refuse shorter ones (SB-M).
-2. The Google Sheet: File > Make a copy, named "CPG backup 5 Dec 2026 (do not edit)". The copy
-   is the untouched backup; the original stays for the way back (SB-L).
-3. If not done yet: give your account the `owner` role (and `manager`, `editor`; see above).
-4. Check by hand, on the real Supabase (the automatic tests use a stand-in):
-   - Two devices signed in to one account: a change on one shows on the other after a refresh.
-   - Offline: flight mode on, mark a guideline, flight mode off: it saves.
-   - Make an email account (it failed before); if it fails, send Claude the message.
-   - Settings > Account > Bring its progress, with an old passcode: its progress appears.
-   - Manager page: your team's numbers show. Editor page: an edit saves.
-   - Settings > General > Mentors: "Show my code" on one account, "Add a mentor" on another;
-     the mentor then sees the mentee on the manager page.
-   - "Reset a password" on the manager page for a test account; sign in with the new one.
-5. After 7 am on 6 Dec: GitHub > Actions > edits-sync shows a green tick. It is the first daily
-   copy that reads Supabase; a red cross means send Claude its message.
-6. Keep the Sheet as a backup until at least 5 Jan 2027.
+1. Keep the Sheet (and its copy "CPG backup 5 Dec 2026 (do not edit)") as a backup until at
+   least 5 Jan 2027.
+2. On 5 Jan 2027, with Claude: drop `?signin=passcode` (Claude), then archive the Apps Script
+   deployment (Apps Script > Deploy > Manage deployments > the pencil > Archive) (SB-L).
+
+(Done 6 Dec 2026: the minimum password length, the Sheet's backup copy, the roles, every
+by-hand check and the first edits-sync.)
 
 ## Decisions
 
@@ -269,3 +263,9 @@ drop the passcode way back (SB-L).
   leaks) is only on Supabase's Pro plan, so on Free its Security Advisor warning stays. Instead,
   Supabase's own minimum password length is 8, as the app asks. Turn it on if the project moves to
   Pro (also for daily backups).
+- SB-N (owner asked, 6 Dec 2026; Claude chose how): "Forgotten your password?" is a link, not a
+  note. It opens the person's own email app with a message to the owner (the feedback address)
+  naming their account, then the owner's steps: check it came from that address, Google accounts
+  need no reset, the manager page's "Reset a password", send the new one privately. Sending it
+  from the person's own email needs no email service, costs nothing and shows the owner who sent
+  it. An automatic email (a Supabase Edge Function and an email service) can replace it later.

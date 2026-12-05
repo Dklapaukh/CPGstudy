@@ -37,13 +37,21 @@ import {
   signupFormProblem,
   authErrorMessage,
   oldPasscodeErrorMessage,
+  resetRequestProblem,
 } from './accountForms.js';
+import { joinAddress, passwordResetRequest, feedbackMailto } from './logic.js';
 import { rosterFromChoice, saveRoster } from './daysOffState.js';
 import { todayNumber } from './streakState.js';
 import { renderAccountDetails, renderOldPasscode } from './views/accountSetupView.js';
 import { redrawMentors } from './views/settingsView.js';
 import { showMentorCode, addMentor, removeMentorLink } from './mentorEvents.js';
-import { SCREEN, MESSAGES, OLD_PASSCODE_KEY, SETTINGS_HASH } from './constants.js';
+import {
+  SCREEN,
+  MESSAGES,
+  OLD_PASSCODE_KEY,
+  SETTINGS_HASH,
+  FEEDBACK_ADDRESS_PARTS,
+} from './constants.js';
 
 const byId = (id) => document.getElementById(id);
 const valueOf = (id) => byId(id).value.trim();
@@ -146,6 +154,24 @@ async function submitEmailSignIn() {
   } catch {
     showLogin(MESSAGES.NO_SIGNAL, email);
   }
+}
+
+/**
+ * "Ask the owner to reset it" on the sign-in screen: opens the learner's email app with a
+ * message to the owner naming their account, with the owner's reset steps (SB-N). Needs the
+ * email typed above first, so the owner knows whose password to reset.
+ */
+function askPasswordReset() {
+  const email = valueOf('sign-in-email');
+  const problem = resetRequestProblem(email);
+  if (problem) {
+    showLogin(problem, email);
+    return;
+  }
+  const managerUrl = new URL('manager.html', window.location.href.split(/[?#]/)[0]).href;
+  const { subject, body } = passwordResetRequest(email, managerUrl);
+  const href = feedbackMailto(joinAddress(FEEDBACK_ADDRESS_PARTS), subject, body);
+  if (href) window.location.href = href;
 }
 
 /** The email Make an account form: name, shift, email and password. */
@@ -270,6 +296,7 @@ export const accountClickActions = {
   'mentor-remove': (element) => removeMentorLink(element, redrawMentors),
   'google-sign-in': startGoogleSignIn,
   'open-demo': openDemo,
+  'ask-password-reset': askPasswordReset,
   'finish-account-setup': finishAccountSetup,
   'show-old-passcode': () => showOldPasscodeStep(true),
   'account-sign-out': () => signOut(),

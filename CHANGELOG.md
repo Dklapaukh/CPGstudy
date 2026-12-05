@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-06: "Forgotten your password?" is a link: it emails the owner who needs a reset, with the steps (SB-N).
+  The owner's by-hand checks and the first edits-sync from Supabase passed.
 - 2026-12-05: Security Advisor checked: only expected notes, plus leaked password protection (Pro plan only, SB-M);
   schema unchanged. SB-L confirmed until 5 Jan 2027. Owner's by-hand checks listed in `docs/supabase.md`.
 - 2026-12-05: Switch-over: `SUPABASE_SIGN_IN_FOR_EVERYONE` is `true`, so everyone signs in through Supabase (SB-I).

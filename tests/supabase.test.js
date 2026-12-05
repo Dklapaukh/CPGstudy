@@ -17,7 +17,9 @@ import {
   signupFormProblem,
   authErrorMessage,
   oldPasscodeErrorMessage,
+  resetRequestProblem,
 } from '../src/accountForms.js';
+import { passwordResetRequest } from '../src/logic.js';
 import {
   MESSAGES,
   ENTRIES_PAGE_SIZE,
@@ -129,6 +131,23 @@ test('the sign-in forms say what is missing, in order', () => {
   assert.equal(signupFormProblem({ ...form, name: '' }), MESSAGES.NAME_NEEDED);
   assert.equal(signupFormProblem({ ...form, shift: null }), MESSAGES.SHIFT_NEEDED);
   assert.equal(signupFormProblem({ ...form, password: '1234567' }), MESSAGES.PASSWORD_TOO_SHORT);
+});
+
+test('asking the owner for a password reset needs a proper email first', () => {
+  assert.equal(resetRequestProblem(''), MESSAGES.RESET_EMAIL_NEEDED);
+  assert.equal(resetRequestProblem('alex@ example.com'), MESSAGES.EMAIL_INVALID);
+  assert.equal(resetRequestProblem('alex@example.com'), '');
+});
+
+test('the reset request names the account and gives the owner the steps', () => {
+  const managerUrl = 'https://dklapaukh.github.io/CPGstudy/manager.html';
+  const { subject, body } = passwordResetRequest('alex@example.com', managerUrl);
+  assert.equal(subject, 'NZCPG study app: password reset for alex@example.com');
+  assert.match(body, /My account email is alex@example\.com/);
+  assert.match(body, /should come from alex@example\.com/, 'the owner checks who sent it');
+  assert.ok(body.includes(managerUrl), 'the manager page is linked');
+  assert.match(body, /"Reset a password"/);
+  assert.match(body, /Continue with Google/, 'Google accounts need no reset');
 });
 
 test('Supabase’s and claim_old_passcode’s refusals have plain messages', () => {

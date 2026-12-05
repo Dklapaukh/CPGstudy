@@ -7,6 +7,13 @@ import { MESSAGES, MIN_PASSWORD_LENGTH } from './constants.js';
 // Not a full check (Supabase does that): just enough to catch a missing @ or a stray space.
 const LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** What is wrong with the email typed before "Ask the owner to reset it", or '' when it is fine. */
+export function resetRequestProblem(email) {
+  if (!email) return MESSAGES.RESET_EMAIL_NEEDED;
+  if (!LOOKS_LIKE_EMAIL.test(email)) return MESSAGES.EMAIL_INVALID;
+  return '';
+}
+
 /** What is wrong with a sign-in form's email and password, or '' when it can be sent. */
 export function signInFormProblem(email, password) {
   if (!email) return MESSAGES.EMAIL_NEEDED;

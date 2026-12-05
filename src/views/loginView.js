@@ -85,7 +85,9 @@ export function renderSignIn(message, emailValue, backLabel) {
         autocomplete="current-password">
       <button class="button" id="email-sign-in-button" type="submit">Sign in</button>
     </form>
-    <p class="settings-hint">Forgotten your password? Ask the app’s owner to reset it.</p>
+    ${switchScreenHtml('Forgotten your password?', 'ask-password-reset', 'Ask the owner to reset it')}
+    <p class="settings-hint">Type your email above first. It opens your email app with a message
+      to the app’s owner: press Send, and they’ll send you a new password.</p>
     ${switchScreenHtml('New here?', 'show-signup', 'Make an account')}
     ${demoLink}
     ${aiNoticeHtml()}</div>`;
