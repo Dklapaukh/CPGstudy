@@ -62,6 +62,11 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   page's "Reset a password" (only for the `owner` role) makes a new 12-character password to
   send them, marks their email as confirmed and signs them out everywhere. Emailed codes can
   come later if a web address is bought.
+- Google's account chooser says "continue to ntivdqtfkczabisjbzeh.supabase.co", which looks
+  odd, so a note under every Google button says to expect it. Showing the app's name instead
+  needs either a Supabase custom domain (a paid plan and a web address) or Google's branding
+  verification (free, but it needs a home page on a domain the owner can verify, and its checker
+  often rejects Supabase apps); open owner question.
 - When Supabase turns a sign-in or sign-up down, the message is scrolled into view and names
   its reason; one with no message of its own shows Supabase's code, for the owner.
 - **Days off:** the roster becomes each person's own (today it is shared by a tracker).

@@ -345,6 +345,8 @@ export const DEMO_TRACKER_LABEL = 'demo';
 // Supabase (feature 25, docs/supabase.md): the project's address and publishable key. Both are
 // public by design; the database's row level security rules are what keep data private.
 export const SUPABASE_URL = 'https://ntivdqtfkczabisjbzeh.supabase.co';
+// Shown under each Google button: Google names the sign-in service's address, not the app.
+export const GOOGLE_ADDRESS_NOTE = `Google will say you’re continuing to ${new URL(SUPABASE_URL).host}. That’s this app’s sign-in service (Supabase), so it’s safe to continue. Google shares only your name and email.`;
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
 // Sign-in through Supabase is off for everyone until the switch-over (SB-I): until then only a
 // phone that opened the app with ?signin=supabase uses it (?signin=passcode turns it off again).

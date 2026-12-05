@@ -1,6 +1,7 @@
 /* The passcode screen. Draws markup only; clicks are handled in events.js. */
 import { escapeHtml } from '../logic.js';
 import { coverHtml, aiNoticeHtml } from './templates.js';
+import { GOOGLE_ADDRESS_NOTE } from '../constants.js';
 
 const app = document.getElementById('app');
 
@@ -38,10 +39,14 @@ function backLinkHtml(backLabel) {
   }</a>`;
 }
 
+/** The note under a Google button about the address Google shows (GOOGLE_ADDRESS_NOTE). */
+export const googleAddressNoteHtml = () =>
+  `<p class="settings-hint">${escapeHtml(GOOGLE_ADDRESS_NOTE)}</p>`;
+
 /** The "Sign in with Google" button, used on the sign-in and Make an account screens. */
 export function googleButtonHtml(text) {
   return `<button class="button" type="button" data-action="google-sign-in">
-    ${text}</button>`;
+    ${text}</button>${googleAddressNoteHtml()}`;
 }
 
 /**
