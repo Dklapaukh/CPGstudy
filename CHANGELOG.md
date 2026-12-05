@@ -4,7 +4,7 @@ Newest first. One entry of at most two lines per change; the detail is in `docs/
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
 - 2026-12-05: Sign-in screens: one white "Continue with Google", one green email button, text links between screens;
-  a passcode with nothing saved says so.
+  a passcode with nothing saved says so; the demo banner says "I already have an account".
 - 2026-12-05: SB-K: Google keeps showing the Supabase address, with the note; a custom domain later if the app earns.
 - 2026-12-05: A note under each Google button says Google will show the Supabase address and that it's safe.
 - 2026-12-05: Supabase manager, editor and mentor parts and the owner's password reset (run `supabase/schema.sql`
