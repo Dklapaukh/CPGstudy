@@ -23,6 +23,7 @@ import {
   startStaffGoogleSignIn,
   takeGoogleReturn,
   submitStaffSignIn,
+  readStaffForm,
   isSignedIn,
   staffSignOut,
   staffSignInHtml,
@@ -967,10 +968,11 @@ window.addEventListener('hashchange', () => {
 
 /** The Supabase email sign-in form: signs in, then opens the editor. */
 async function submitSupabaseSignIn() {
+  const typed = readStaffForm(); // before render() redraws the form
   state.isLoading = true;
   state.message = '';
   render();
-  const result = await submitStaffSignIn();
+  const result = await submitStaffSignIn(typed);
   state.isLoading = false;
   if (result.ok) {
     request({ action: 'editor-open' });

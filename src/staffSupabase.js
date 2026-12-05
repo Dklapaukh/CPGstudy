@@ -67,13 +67,17 @@ export function takeGoogleReturn() {
   return '';
 }
 
+/** What is typed in the email form: { email, password }. Read before the page redraws. */
+export const readStaffForm = () => ({
+  email: document.getElementById('staff-email').value.trim(),
+  password: document.getElementById('staff-password').value,
+});
+
 /**
- * Signs in with the email form's email and password: { ok: true } or { ok: false, message,
+ * Signs in with an email and password from readStaffForm: { ok: true } or { ok: false, message,
  * email } with the message to show.
  */
-export async function submitStaffSignIn() {
-  const email = document.getElementById('staff-email').value.trim();
-  const password = document.getElementById('staff-password').value;
+export async function submitStaffSignIn({ email, password }) {
   const problem = signInFormProblem(email, password);
   if (problem) return { ok: false, message: problem, email };
   try {

@@ -43,6 +43,7 @@ import {
   startStaffGoogleSignIn,
   takeGoogleReturn,
   submitStaffSignIn,
+  readStaffForm,
   isSignedIn,
   signedInUserId,
   staffSignOut,
@@ -204,10 +205,11 @@ async function loadSupabaseStats() {
 
 /** The email sign-in form (Supabase). */
 async function submitSupabaseSignIn() {
+  const typed = readStaffForm(); // before render() redraws the form
   state.isLoading = true;
   state.message = '';
   render();
-  const result = await submitStaffSignIn();
+  const result = await submitStaffSignIn(typed);
   state.isLoading = false;
   if (result.ok) {
     loadSupabaseStats();
