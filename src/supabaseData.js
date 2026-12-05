@@ -1,0 +1,127 @@
+/*
+ * The signed-in person's data in the Supabase database (feature 25, docs/supabase.md): loading
+ * and saving entries, their name, and the functions the database offers (for example
+ * claim_old_passcode). Row level security lets each person reach only their own rows.
+ * Depends on constants.js, api.js and supabaseAuth.js.
+ */
+import { fetchWithTimeout } from './api.js';
+import { currentAccessToken, renewNow, savedAuthSession } from './supabaseAuth.js';
+import {
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+  ENTRIES_PAGE_SIZE,
+  STORABLE_ENTRY_ID,
+  MAX_ENTRY_NOTE_LENGTH,
+} from './constants.js';
+
+/** Thrown when nobody is signed in any more, so the app must ask them to sign in again. */
+export class SignedOutError extends Error {}
+
+/* ---------- Pure helpers ---------- */
+
+/** True when the database will accept this change (see STORABLE_ENTRY_ID). */
+export const isStorableChange = (change) =>
+  STORABLE_ENTRY_ID.test(change.id) &&
+  typeof change.n === 'string' &&
+  change.n.length <= MAX_ENTRY_NOTE_LENGTH;
+
+/** Database rows [{ id, s, n, t }] as the app's entries { id: { s, n, t } }. */
+export function entriesFromRows(rows) {
+  const entries = {};
+  rows.forEach((row) => {
+    entries[row.id] = { s: row.s, n: row.n, t: Number(row.t) };
+  });
+  return entries;
+}
+
+/** The address that asks for one page of entries edited after `since` (0 = all). */
+export function entriesPageAddress(since, offset) {
+  const query = new URLSearchParams({ select: 'id,s,n,t', order: 'id' });
+  if (since > 0) query.set('t', `gt.${since}`);
+  query.set('limit', String(ENTRIES_PAGE_SIZE));
+  query.set('offset', String(offset));
+  return `entries?${query}`;
+}
+
+/* ---------- Requests ---------- */
+
+/** One request to the database with the given sign-in token. */
+function databaseFetch(path, options, accessToken) {
+  return fetchWithTimeout(`${SUPABASE_URL}/rest/v1/${path}`, {
+    method: options.method || 'GET',
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+      ...(options.prefer ? { Prefer: options.prefer } : {}),
+    },
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  });
+}
+
+/**
+ * Sends a request to the database and returns its JSON reply (null when it has none). A refused
+ * token is renewed once and the request repeated. Throws SignedOutError when nobody is signed
+ * in, and an Error when offline or refused.
+ */
+async function databaseRequest(path, options = {}) {
+  const accessToken = await currentAccessToken();
+  if (!accessToken) throw new SignedOutError();
+  let response = await databaseFetch(path, options, accessToken);
+  if (response.status === 401) {
+    const renewedToken = await renewNow();
+    if (!renewedToken) throw new SignedOutError();
+    response = await databaseFetch(path, options, renewedToken);
+  }
+  if (!response.ok) throw new Error(`The database refused the request (${response.status})`);
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+/** The signed-in person's entries edited after `since` (0 = all), page by page. */
+export async function loadEntries(since) {
+  const rows = [];
+  for (let offset = 0; ; offset += ENTRIES_PAGE_SIZE) {
+    const page = await databaseRequest(entriesPageAddress(since, offset));
+    rows.push(...page);
+    if (page.length < ENTRIES_PAGE_SIZE) return entriesFromRows(rows);
+  }
+}
+
+/**
+ * Saves changes [{ id, s, n, t }] in one request. The database keeps the newest edit of each
+ * entry, so an older change never overwrites a newer one. Changes it would refuse are skipped.
+ */
+export async function saveEntries(changes) {
+  const storable = changes.filter(isStorableChange);
+  if (storable.length === 0) return;
+  await databaseRequest('entries?on_conflict=user_id,id', {
+    method: 'POST',
+    prefer: 'resolution=merge-duplicates,return=minimal',
+    body: storable.map(({ id, s, n, t }) => ({ id, s, n, t })),
+  });
+}
+
+/** The signed-in person's name from their profile ('' when not set). */
+export async function loadProfileName() {
+  const session = savedAuthSession();
+  if (!session) throw new SignedOutError();
+  const rows = await databaseRequest(`profiles?select=name&id=eq.${session.userId}`);
+  return rows && rows[0] ? rows[0].name : '';
+}
+
+/** Changes the signed-in person's name (at most 60 characters, as the database allows). */
+export async function saveProfileName(name) {
+  const session = savedAuthSession();
+  if (!session) throw new SignedOutError();
+  await databaseRequest(`profiles?id=eq.${session.userId}`, {
+    method: 'PATCH',
+    prefer: 'return=minimal',
+    body: { name: name.slice(0, 60) },
+  });
+}
+
+/** Calls one of the database's functions (for example claim_old_passcode) and returns its reply. */
+export function callDatabaseFunction(name, args) {
+  return databaseRequest(`rpc/${name}`, { method: 'POST', body: args });
+}

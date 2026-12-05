@@ -59,3 +59,7 @@ unless marked "by hand".
 - Anonymised jobs (`tests/app.test.js`): the Quiz button and the Add a job link open their
   external pages in a new tab; `#jobs` is gone. That the real SharePoint page and work form
   open for staff: by hand, once the real addresses are in `src/constants.js`.
+- Supabase sign-in (`tests/accountSignIn.test.js`, `tests/googleSignIn.test.js`, with a fake
+  Supabase): the trial link, Make an account with email, name and shift, the old passcode step,
+  syncing, Sign out, a wrong password; back from Google, the Welcome step. That real Google and
+  email sign-in work, and a real old passcode is brought across: by hand on a phone.

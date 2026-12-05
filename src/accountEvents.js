@@ -1,0 +1,280 @@
+/*
+ * Supabase sign-in (feature 25, docs/supabase.md): the Google button, the email forms, the
+ * steps after a first sign-in (name and shift, then "Do you have an old passcode?") and signing
+ * out. events.js routes clicks and form submits here.
+ * Depends on state.js, navigation.js, supabaseAuth.js, supabaseData.js, accountForms.js,
+ * daysOffState.js, streakState.js and the views it draws.
+ */
+import { state, saveSession, savedSessionData, clearSavedSession, isDemoLabel } from './state.js';
+import {
+  showLogin,
+  showSignup,
+  leaveOpenTracker,
+  loadAccount,
+  enterTracker,
+  signOut,
+  openDemo,
+} from './navigation.js';
+import {
+  signInWithPassword,
+  signUpWithPassword,
+  googleSignInAddress,
+  signInFromAddressHash,
+  sessionFromTokens,
+  saveAuthSession,
+  savedAuthSession,
+  forgetAuthSession,
+} from './supabaseAuth.js';
+import {
+  loadEntries,
+  loadProfileName,
+  saveProfileName,
+  callDatabaseFunction,
+  SignedOutError,
+} from './supabaseData.js';
+import {
+  signInFormProblem,
+  signupFormProblem,
+  authErrorMessage,
+  oldPasscodeErrorMessage,
+} from './accountForms.js';
+import { rosterFromChoice, saveRoster } from './daysOffState.js';
+import { todayNumber } from './streakState.js';
+import { renderAccountDetails, renderOldPasscode } from './views/accountSetupView.js';
+import { SCREEN, MESSAGES, OLD_PASSCODE_KEY, SETTINGS_HASH } from './constants.js';
+
+const byId = (id) => document.getElementById(id);
+const valueOf = (id) => byId(id).value.trim();
+
+/** Shows that a form is being sent: its button is disabled and says what is happening. */
+function showBusy(buttonId, text) {
+  const button = byId(buttonId);
+  button.disabled = true;
+  button.textContent = text;
+}
+
+/* ---------- An old passcode found on this phone ---------- */
+
+/** The old passcode set aside at the switch-over, or ''. */
+function rememberedOldPasscode() {
+  try {
+    return localStorage.getItem(OLD_PASSCODE_KEY) || '';
+  } catch {
+    return ''; // blocked storage: the person types it
+  }
+}
+
+/** Forgets the old passcode set aside on this phone. */
+function forgetOldPasscode() {
+  try {
+    localStorage.removeItem(OLD_PASSCODE_KEY);
+  } catch {
+    // Blocked storage: nothing was kept.
+  }
+}
+
+/**
+ * A passcode tracker saved on this phone cannot open with Supabase sign-in: its passcode is set
+ * aside to offer in the old passcode step. A saved account whose sign-in ended is forgotten.
+ */
+function setAsideSavedTracker() {
+  const saved = savedSessionData();
+  if (!saved) return;
+  const isPasscodeTracker = !saved.a && !isDemoLabel(saved.l);
+  if (isPasscodeTracker) {
+    try {
+      localStorage.setItem(OLD_PASSCODE_KEY, saved.c);
+    } catch {
+      // Blocked storage: the person types their old passcode instead.
+    }
+  }
+  if (isPasscodeTracker || (saved.a && !savedAuthSession())) clearSavedSession();
+}
+
+/* ---------- Signing in ---------- */
+
+/**
+ * Opens the account just signed in to: loads its entries and name, then shows the first-time
+ * steps for a new account (`signup` is { roster } when the email form already asked the shift)
+ * or else the tracker.
+ */
+async function openSignedInAccount(session, signup) {
+  let entries;
+  let name;
+  try {
+    [entries, name] = await Promise.all([loadEntries(0), loadProfileName()]);
+  } catch (error) {
+    forgetAuthSession();
+    showLogin(
+      error instanceof SignedOutError ? MESSAGES.SIGN_IN_AGAIN : MESSAGES.PROGRESS_NOT_LOADED,
+    );
+    return;
+  }
+  if (!leaveOpenTracker()) return;
+  loadAccount(session.userId, name || session.name, entries);
+  if (Object.keys(entries).length > 0) {
+    enterTracker();
+  } else if (signup) {
+    saveRoster(signup.roster);
+    showOldPasscodeStep(false);
+  } else {
+    showAccountDetailsStep();
+  }
+}
+
+/** The Google button: off to Google, which comes back to this page signed in. */
+function startGoogleSignIn() {
+  location.assign(googleSignInAddress(location.origin + location.pathname));
+}
+
+/** The email sign-in form. */
+async function submitEmailSignIn() {
+  const email = valueOf('sign-in-email');
+  const password = byId('sign-in-password').value;
+  const problem = signInFormProblem(email, password);
+  if (problem) {
+    showLogin(problem, email);
+    return;
+  }
+  showBusy('email-sign-in-button', 'Signing in…');
+  try {
+    const result = await signInWithPassword(email, password);
+    if (result.ok) await openSignedInAccount(result.session, null);
+    else showLogin(authErrorMessage(result.error), email);
+  } catch {
+    showLogin(MESSAGES.NO_SIGNAL, email);
+  }
+}
+
+/** The email Make an account form: name, shift, email and password. */
+async function submitEmailSignup() {
+  const form = {
+    name: valueOf('signup-name'),
+    shiftValue: byId('signup-shift').value,
+    email: valueOf('signup-email'),
+    password: byId('signup-password').value,
+  };
+  form.shift = rosterFromChoice(form.shiftValue, todayNumber());
+  const refill = { nameValue: form.name, shiftValue: form.shiftValue, emailValue: form.email };
+  const problem = signupFormProblem(form);
+  if (problem) {
+    showSignup({ message: problem, ...refill });
+    return;
+  }
+  showBusy('email-signup-button', 'Making your account…');
+  try {
+    const result = await signUpWithPassword(form.email, form.password, form.name);
+    if (result.ok) await openSignedInAccount(result.session, form.shift);
+    else showSignup({ message: authErrorMessage(result.error), ...refill });
+  } catch {
+    showSignup({ message: MESSAGES.NO_SIGNAL, ...refill });
+  }
+}
+
+/* ---------- After a first sign-in ---------- */
+
+/** Shows the name and shift step (after a first Google sign-in). */
+function showAccountDetailsStep(message, shiftValue) {
+  state.screen = SCREEN.LOGIN; // syncing waits until the tracker shows
+  state.accountSetup = { step: 'details' };
+  renderAccountDetails({ message, nameValue: state.label, shiftValue });
+}
+
+/** The name and shift step's Continue: saves the name, then the shift, then asks about passcodes. */
+async function submitAccountDetails() {
+  const name = valueOf('account-name');
+  const shiftValue = byId('signup-shift').value;
+  const shift = rosterFromChoice(shiftValue, todayNumber());
+  state.label = name;
+  if (!name || !shift) {
+    showAccountDetailsStep(name ? MESSAGES.SHIFT_NEEDED : MESSAGES.NAME_NEEDED, shiftValue);
+    return;
+  }
+  showBusy('account-details-button', 'Saving…');
+  try {
+    await saveProfileName(name);
+  } catch {
+    showAccountDetailsStep(MESSAGES.NO_SIGNAL, shiftValue);
+    return;
+  }
+  saveSession();
+  saveRoster(shift.roster);
+  showOldPasscodeStep(false);
+}
+
+/** Shows "Do you have an old passcode?"; from Settings it has a back link instead of a skip. */
+export function showOldPasscodeStep(fromSettings) {
+  state.screen = SCREEN.LOGIN;
+  state.accountSetup = { step: 'old-passcode', fromSettings };
+  renderOldPasscode({ passcodeValue: rememberedOldPasscode(), fromSettings });
+}
+
+/** Brings the typed old passcode's progress into the account (claim_old_passcode, SB-B). */
+async function submitOldPasscode() {
+  const passcode = valueOf('old-passcode');
+  const { fromSettings } = state.accountSetup || {};
+  const again = (message) => renderOldPasscode({ message, passcodeValue: passcode, fromSettings });
+  if (!passcode) {
+    again(MESSAGES.OLD_PASSCODE_NEEDED);
+    return;
+  }
+  showBusy('old-passcode-button', 'Bringing your progress across…');
+  try {
+    const reply = await callDatabaseFunction('claim_old_passcode', { passcode });
+    if (!reply || !reply.ok) {
+      again(oldPasscodeErrorMessage(reply));
+      return;
+    }
+    forgetOldPasscode();
+    state.fullSyncDone = false; // the next sync fetches everything, the copied entries included
+    renderOldPasscode({ claimed: { label: reply.label, copied: reply.copied }, fromSettings });
+  } catch (error) {
+    if (error instanceof SignedOutError) signOut(MESSAGES.SIGN_IN_AGAIN);
+    else again(MESSAGES.NO_SIGNAL);
+  }
+}
+
+/** Leaves the first-time steps for the tracker (or back to Settings when opened from there). */
+function finishAccountSetup() {
+  const fromSettings = state.accountSetup && state.accountSetup.fromSettings;
+  enterTracker();
+  if (fromSettings) location.hash = SETTINGS_HASH;
+}
+
+/* ---------- Start-up and the action lists events.js uses ---------- */
+
+/**
+ * At start-up with Supabase sign-in: finishes a Google sign-in that has just come back, and
+ * sets aside a passcode tracker saved on this phone. Returns true when it chose the screen.
+ */
+export function startWithSupabase() {
+  const fromGoogle = signInFromAddressHash(location.hash);
+  if (fromGoogle) history.replaceState(null, '', location.pathname + location.search);
+  setAsideSavedTracker();
+  if (!fromGoogle) return false;
+  const session = fromGoogle.tokens && sessionFromTokens(fromGoogle.tokens);
+  if (!session) {
+    showLogin(MESSAGES.GOOGLE_NOT_FINISHED);
+    return true;
+  }
+  saveAuthSession(session);
+  showLogin(); // shown for the moment it takes to load the account
+  openSignedInAccount(session, null);
+  return true;
+}
+
+export const accountClickActions = {
+  'google-sign-in': startGoogleSignIn,
+  'open-demo': openDemo,
+  'finish-account-setup': finishAccountSetup,
+  'show-old-passcode': () => showOldPasscodeStep(true),
+  'account-sign-out': () => signOut(),
+};
+
+// Forms are sent with their button or the Enter key, so password managers fill them in.
+export const accountFormActions = {
+  'email-sign-in-form': submitEmailSignIn,
+  'email-signup-form': submitEmailSignup,
+  'account-details-form': submitAccountDetails,
+  'old-passcode-form': submitOldPasscode,
+};

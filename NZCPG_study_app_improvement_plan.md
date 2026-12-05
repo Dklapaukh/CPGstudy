@@ -229,6 +229,15 @@ When the owner is back in NZ (about 3 Dec): redeploy the current backend (8.4 ta
 MFA and protect `main` (`docs/security.md`, step 0 in `docs/supabase.md`), ask IT
 the question in `docs/supabase.md`, then the Supabase steps there.
 
+**Supabase (5 Dec 2026, feature 25, `docs/supabase.md`).** The database is set up and run; the
+sign-in screen (Google, or email and password, with name and shift), syncing through the
+database, the "old passcode" step and the Sheet copy script are built but only switched on by
+the trial link `?signin=supabase` (SB-I, for the owner to confirm); everyone else still uses
+passcodes. Tested with a fake Supabase only. Next: the owner tries the trial link on a phone
+(after setting the Site URL, see the doc), then sends the Sheet's three tabs as CSV for the copy;
+then Claude does the manager, editor and mentor pages and a password reset button, and the
+switch-over.
+
 **Next.**
 
 1. Editors review the 9 new Complex scenarios. Ideas not yet written: anaphylaxis needing IV

@@ -1,7 +1,8 @@
-# Moving to Supabase (planned, not built)
+# Moving to Supabase (being built)
 
-The owner chose Supabase as the new backend (plan 8.3 item 3, Option C; 29 Nov 2026). Nothing is
-built yet. This page says how it will work, in plain words, and the steps.
+The owner chose Supabase as the new backend (plan 8.3 item 3, Option C; 29 Nov 2026). The
+database, the sign-in screens, syncing and the copy script are built; everyone still uses
+passcodes until the switch-over (SB-I). This page says how it works, in plain words, and the steps.
 
 ## How it works now and after
 
@@ -28,10 +29,21 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
 
 ## What changes in the app
 
-- The passcode screen becomes a sign-in screen. The demo stays for visitors who are not signed
-  in.
-- `src/api.js` and `src/sync.js` talk to Supabase instead of the Apps Script. The screens, the
-  extra entries and the merge rules stay the same, so most of the app does not change.
+- The passcode screen becomes a sign-in screen (`src/views/loginView.js`, `renderSignIn`):
+  "Sign in with Google", or email and password; "Make an account" asks name, shift, email and a
+  password of at least 8 characters (or Google). The demo stays for visitors who are not signed
+  in, kept on the phone only.
+- **First sign-in** (`src/accountEvents.js`): after Google, a Welcome step asks the name
+  (Google's to start; it is the name mentors and managers see) and the shift. Then every new
+  account is asked "Do you have an old passcode?"; a passcode that was open on the phone is
+  filled in. "I don't have one" skips it; Settings > Account has it too ("Bring its progress"),
+  with Sign out.
+- **Syncing:** `src/sync.js` saves and loads an account's entries through the database
+  (`src/supabaseData.js`; entries in pages of 1000), and a passcode tracker through the Apps
+  Script as before. The screens, the extra entries and the merge rules stay the same. The
+  sign-in pass is renewed in its last minute (`src/supabaseAuth.js`); if it can no longer be
+  renewed, the app asks the person to sign in again. The app talks to Supabase with plain
+  `fetch`, so it loads no extra library.
 - The manager and editor pages sign in the same way; who is a manager or editor is a table
   instead of a Sheet tab.
 - **Mentors** (SB-C, SB-E, SB-H): a mentor can see where each mentee is up to, read only, using
@@ -78,6 +90,22 @@ first time someone signs in, the app asks "Do you have an old passcode?"; enteri
 tracker's progress into their account. A tracker shared by several people can be claimed by each
 of them, and each gets a copy. The Sheet is kept, unchanged, as a backup for at least a month.
 
+## Trying it before the switch-over (SB-I)
+
+Until `SUPABASE_SIGN_IN_FOR_EVERYONE` in `src/constants.js` is `true`, only a phone that opened
+<https://dklapaukh.github.io/CPGstudy/?signin=supabase> uses Supabase sign-in; it remembers
+this. <https://dklapaukh.github.io/CPGstudy/?signin=passcode> puts that phone back on passcodes.
+Google sign-in only comes back to the app if Supabase > Authentication > URL Configuration has
+Site URL `https://dklapaukh.github.io/CPGstudy/` (or that address under Redirect URLs).
+
+**Copying the Sheet** (`scripts/sheet-to-supabase.js`): download the Trackers, Data and History
+tabs (File > Download > Comma-separated values, one tab at a time). Run
+`node scripts/sheet-to-supabase.js <folder with the three files>`; it writes
+`supabase-copy-1.sql` (and more if large) beside them. Paste each into the SQL Editor and press
+Run, in order; the first file empties the legacy tables, so running all of them again starts
+afresh (claims already made are kept). The files hold everyone's progress: never commit them
+(`.gitignore` keeps `*.csv` and these files out). The demo tracker is not copied.
+
 ## Staying awake and costs
 
 A Free project is paused after a week with too little database use; a paused project keeps its
@@ -106,8 +134,11 @@ fallback.
 - 4 Dec 2026: the owner turned on MFA for GitHub and Google, and created the Supabase project
   `cpg-study-app` (Sydney; address and publishable key in `src/constants.js`).
 - 5 Dec 2026: Microsoft sign-in dropped (SB-G); the test page for it was removed. Sign-in will be
-  Google, plus email and password (SB-H). Next: the owner sets up Google sign-in and the email
-  settings in Supabase; Claude writes `supabase/schema.sql`.
+  Google, plus email and password (SB-H). The owner set up Google sign-in, email and password
+  (Confirm email off) and ran `supabase/schema.sql`.
+- 5 Dec 2026: Claude built the sign-in screens, the first-sign-in steps, syncing through the
+  database, the old passcode step and the copy script, behind the trial link (SB-I); tested with
+  a fake Supabase only. Next: the owner tries it on a phone, then copies the Sheet.
 
 ## Steps
 
@@ -128,9 +159,11 @@ fallback.
    Editor and press Run.
 4. Download the Sheet's tabs as CSV files for the copy script.
 
-**Claude:** the tables and RLS rules, the sign-in screen, switching sync over, the copy script,
-the "old passcode" step, the manager, editor and mentor pages, tests with a test project, and
-the Security Advisor check. Then the owner tests on their phone, and the switch-over follows.
+**Claude:** the tables and RLS rules, the sign-in screen, switching sync over, the copy script
+and the "old passcode" step are done. Still to do: the manager, editor and mentor pages (they
+still use the Sheet), a password reset button for the owner, and the Security Advisor check.
+Then the owner tests on their phone, copies the Sheet once more just before the switch-over, and
+Claude sets `SUPABASE_SIGN_IN_FOR_EVERYONE` to `true`.
 
 ## Decisions
 
@@ -149,3 +182,8 @@ the Security Advisor check. Then the owner tests on their phone, and the switch-
   (SB-D Option D). The Azure steps above are no longer needed.
 - SB-H (owner, 5 Dec 2026): sign-in is Google, plus email and password with no emails sent.
   Because email addresses are not checked, mentors are linked by a one-time code, not by email.
+- SB-I (Claude, 5 Dec 2026, for the owner to confirm): Supabase sign-in stays off for everyone
+  until the switch-over, so nobody loses their passcode before the Sheet is copied; a phone
+  tries it with `?signin=supabase`. A passcode open on a phone at the switch-over is offered in
+  the old passcode step. The Sheet's Edits, Managers, Editors and Assignments tabs are not
+  copied (roles and teams are set in the Table Editor).

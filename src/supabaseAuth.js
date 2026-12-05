@@ -1,0 +1,195 @@
+/*
+ * Sign-in through Supabase Auth (feature 25, docs/supabase.md): Google, or email and password.
+ * Keeps the signed-in session (its tokens) on this phone and renews it before it runs out.
+ * Talks to Supabase's sign-in service with plain fetch, so the app loads no extra library.
+ * Depends on constants.js and api.js.
+ */
+import { fetchWithTimeout } from './api.js';
+import {
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+  SUPABASE_SESSION_KEY,
+  SESSION_RENEW_MARGIN_MS,
+} from './constants.js';
+
+/* ---------- Pure helpers ---------- */
+
+/** The claims inside a sign-in token (a JWT): its middle part, base64url-encoded JSON. */
+export function tokenClaims(accessToken) {
+  try {
+    const middle = String(accessToken).split('.')[1];
+    const base64 = middle.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const text = new TextDecoder().decode(Uint8Array.from(atob(padded), (c) => c.charCodeAt(0)));
+    return JSON.parse(text);
+  } catch {
+    return null; // not a token: the caller treats it as no session
+  }
+}
+
+/** The name Supabase holds for an account: typed at sign-up, or Google's. '' when none. */
+function nameOfClaims(claims) {
+  const metadata = claims.user_metadata || {};
+  return String(metadata.name || metadata.full_name || '').trim();
+}
+
+/**
+ * The session to keep from sign-in tokens { access_token, refresh_token }:
+ * { accessToken, refreshToken, expiresAt (ms), userId, email, name }, or null when they are not
+ * usable. Who it is and when it runs out are read from the token itself.
+ */
+export function sessionFromTokens(tokens) {
+  if (!tokens || !tokens.access_token || !tokens.refresh_token) return null;
+  const claims = tokenClaims(tokens.access_token);
+  if (!claims || !claims.sub || !claims.exp) return null;
+  return {
+    accessToken: tokens.access_token,
+    refreshToken: tokens.refresh_token,
+    expiresAt: claims.exp * 1000,
+    userId: claims.sub,
+    email: String(claims.email || ''),
+    name: nameOfClaims(claims),
+  };
+}
+
+/**
+ * What Google sign-in left in the address after the # when it sent the person back:
+ * { tokens } on success, { error } when it was cancelled or refused, or null for any other #.
+ */
+export function signInFromAddressHash(hash) {
+  const parameters = new URLSearchParams(String(hash || '').replace(/^#/, ''));
+  if (parameters.get('access_token')) {
+    return {
+      tokens: {
+        access_token: parameters.get('access_token'),
+        refresh_token: parameters.get('refresh_token'),
+      },
+    };
+  }
+  const error = parameters.get('error_code') || parameters.get('error');
+  return error ? { error } : null;
+}
+
+/** True when the session runs out within the renewal margin, so it must be renewed first. */
+export const needsRenewal = (session, now) => session.expiresAt - now < SESSION_RENEW_MARGIN_MS;
+
+/** The error code of a refused Supabase Auth reply (for example 'invalid_credentials'). */
+export function authErrorCode(status, reply) {
+  if (status === 429) return 'over_request_rate_limit';
+  return String((reply && (reply.error_code || reply.error)) || 'unknown');
+}
+
+/* ---------- The session kept on this phone ---------- */
+
+/** The saved session, or null. */
+export function savedAuthSession() {
+  try {
+    const session = JSON.parse(localStorage.getItem(SUPABASE_SESSION_KEY));
+    return session && session.accessToken && session.userId ? session : null;
+  } catch {
+    return null; // blocked or corrupt storage: the person signs in again
+  }
+}
+
+/** Keeps the session on this phone. */
+export function saveAuthSession(session) {
+  try {
+    localStorage.setItem(SUPABASE_SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // Blocked storage: the session lasts until the app is closed, then they sign in again.
+  }
+}
+
+/** Forgets the session on this phone. */
+export function forgetAuthSession() {
+  try {
+    localStorage.removeItem(SUPABASE_SESSION_KEY);
+  } catch {
+    // Blocked storage: nothing was saved to forget.
+  }
+}
+
+/* ---------- Requests to Supabase Auth ---------- */
+
+/** POSTs to Supabase Auth: { status, reply }. Throws when offline. */
+async function authRequest(path, body, accessToken) {
+  const headers = { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' };
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  const response = await fetchWithTimeout(`${SUPABASE_URL}/auth/v1/${path}`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+  });
+  const reply = await response.json().catch(() => null);
+  return { status: response.status, reply };
+}
+
+/** Turns a sign-in reply into { ok: true, session } (saved) or { ok: false, error }. */
+function sessionResult({ status, reply }) {
+  const session = status === 200 ? sessionFromTokens(reply) : null;
+  if (!session) return { ok: false, error: authErrorCode(status, reply) };
+  saveAuthSession(session);
+  return { ok: true, session };
+}
+
+/** Signs in with email and password. Throws when offline. */
+export async function signInWithPassword(email, password) {
+  return sessionResult(await authRequest('token?grant_type=password', { email, password }));
+}
+
+/**
+ * Makes an email and password account; "Confirm email" is off (SB-H), so it is signed in at once.
+ * The name goes with it, and the database copies it into the account's profile.
+ */
+export async function signUpWithPassword(email, password, name) {
+  return sessionResult(await authRequest('signup', { email, password, data: { name } }));
+}
+
+/** The address that starts Google sign-in and comes back to `returnAddress` afterwards. */
+export function googleSignInAddress(returnAddress) {
+  const query = new URLSearchParams({ provider: 'google', redirect_to: returnAddress });
+  return `${SUPABASE_URL}/auth/v1/authorize?${query}`;
+}
+
+let renewal = null; // the renewal in progress, shared so a renewal token is used only once
+
+/** Renews the session. Returns the new one, or null when it can no longer be renewed. */
+async function renewSession(session) {
+  const result = await authRequest('token?grant_type=refresh_token', {
+    refresh_token: session.refreshToken,
+  });
+  // Any reply other than a new session means the old one was ended (signed out elsewhere).
+  return sessionResult(result).session || null;
+}
+
+/**
+ * A sign-in token that is still good for at least the renewal margin, renewing it if needed.
+ * Null when nobody is signed in or the session ended. Throws when offline.
+ */
+export async function currentAccessToken() {
+  const session = savedAuthSession();
+  if (!session) return null;
+  if (!needsRenewal(session, Date.now())) return session.accessToken;
+  renewal = renewal || renewSession(session).finally(() => (renewal = null));
+  const renewed = await renewal;
+  if (!renewed) forgetAuthSession();
+  return renewed ? renewed.accessToken : null;
+}
+
+/** Renews the session now (after the database refused its token). Null when it ended. */
+export async function renewNow() {
+  const session = savedAuthSession();
+  if (!session) return null;
+  saveAuthSession({ ...session, expiresAt: 0 });
+  return currentAccessToken();
+}
+
+/** Signs out: forgets the session here and ends it on Supabase when there is a signal. */
+export function signOutOfSupabase() {
+  const session = savedAuthSession();
+  forgetAuthSession();
+  if (!session) return;
+  authRequest('logout', {}, session.accessToken).catch(() => {
+    // Offline: the session simply runs out on its own within the hour.
+  });
+}

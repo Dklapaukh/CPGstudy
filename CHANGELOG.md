@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-05: Supabase sign-in built (Google or email, name and shift, old passcode step, syncing) behind
+  `?signin=supabase` (SB-I); `scripts/sheet-to-supabase.js` copies the Sheet.
 - 2026-12-05: Database helpers moved to a private schema after the Security Advisor check; run `supabase/schema.sql` again.
 - 2026-12-05: Supabase database written (`supabase/schema.sql`: tables, privacy rules, history, mentors, old passcodes) and checked.
 - 2026-12-05: Privacy page (`privacy.html`), needed by Google sign-in and the NZ Privacy Act.

@@ -29,3 +29,49 @@ export function renderLogin(message, passcodeValue, backLabel) {
     <button class="button button--secondary" data-action="show-signup">Make an account</button>
     ${aiNoticeHtml()}</div>`;
 }
+
+/** The back link to the tracker still open behind the sign-in screen, if any. */
+function backLinkHtml(backLabel) {
+  if (backLabel === undefined || backLabel === null) return '';
+  return `<a class="back-link" href="#" data-action="back-to-tracker">‹ Back${
+    backLabel ? ` to ${escapeHtml(backLabel)}` : ''
+  }</a>`;
+}
+
+/** The "Sign in with Google" button, used on the sign-in and Make an account screens. */
+export function googleButtonHtml(text) {
+  return `<button class="button" type="button" data-action="google-sign-in">
+    ${text}</button>`;
+}
+
+/**
+ * Draws the Supabase sign-in screen (feature 25): Google, or email and password. `emailValue`
+ * refills the email box after a message; `backLabel` as for renderLogin. When nothing is open
+ * behind it, a link opens the demo instead.
+ */
+export function renderSignIn(message, emailValue, backLabel) {
+  const warning = message ? `<div class="warning-message">${escapeHtml(message)}</div>` : '';
+  const demoLink =
+    backLabel === null || backLabel === undefined
+      ? '<button class="button button--secondary" type="button" data-action="open-demo">Take a look at the demo</button>'
+      : '';
+  app.innerHTML = `${backLinkHtml(backLabel)}${coverHtml({ subtitleHtml: 'Study tracker · sign in' })}
+    <div class="page-padding">${warning}
+    ${googleButtonHtml('Sign in with Google')}
+    <p class="subtitle">Or sign in with your email:</p>
+    <form class="sign-in-form" id="email-sign-in-form" novalidate>
+      <label class="signup-field" for="sign-in-email">Email</label>
+      <input class="text-input" id="sign-in-email" type="email" autocomplete="email"
+        autocapitalize="off" spellcheck="false" value="${escapeHtml(emailValue || '')}">
+      <label class="signup-field" for="sign-in-password">Password</label>
+      <input class="text-input" id="sign-in-password" type="password"
+        autocomplete="current-password">
+      <button class="button" id="email-sign-in-button" type="submit">Sign in</button>
+    </form>
+    <p class="settings-hint">Forgotten your password? Ask the app’s owner to reset it.</p>
+    <p class="subtitle">New here?</p>
+    <button class="button button--secondary" type="button" data-action="show-signup">
+      Make an account</button>
+    ${demoLink}
+    ${aiNoticeHtml()}</div>`;
+}

@@ -1,1 +1,5 @@
 node_modules/
+
+# The Sheet copy (scripts/sheet-to-supabase.js): everyone's progress, never committed
+*.csv
+supabase-copy-*.sql

@@ -104,6 +104,20 @@ export const MESSAGES = {
   SHIFT_NEEDED: 'Please choose your shift (or "Not on a shift roster").',
   SIGNUP_TOO_FAST: 'That was very quick. Please wait a moment and press Make my account again.',
   SIGNUP_BUSY: 'Lots of accounts were made in the last hour. Please try again later.',
+  EMAIL_NEEDED: 'Please type your email address.',
+  EMAIL_INVALID: 'That email address doesn’t look right. Please check it.',
+  PASSWORD_TOO_SHORT: 'Please choose a password of at least 8 characters.',
+  PASSWORD_NEEDED: 'Please type your password.',
+  SIGN_IN_REFUSED: 'That email and password don’t match an account. Please check them.',
+  ACCOUNT_EXISTS: 'There’s already an account with that email. Sign in with it instead.',
+  TOO_MANY_TRIES: 'Too many tries. Please wait a few minutes and try again.',
+  GOOGLE_NOT_FINISHED: 'Google sign-in didn’t finish. Please try again.',
+  SIGN_IN_AGAIN: 'Please sign in again.',
+  PROGRESS_NOT_LOADED:
+    'You’re signed in, but your progress couldn’t load. Check your signal and try again.',
+  OLD_PASSCODE_NEEDED: 'Please type your old passcode.',
+  OLD_PASSCODE_NOT_FOUND: 'That passcode wasn’t recognised. Please check it and try again.',
+  OLD_PASSCODE_BUSY: 'Too many passcodes that didn’t match. Please try again in an hour.',
   DEMO_BANNER:
     'You’re trying the demo. Anything you mark is kept only until you close the app. Make your own account to keep your progress.',
   SAVE_FAILED: 'Could not save on this browser',
@@ -324,10 +338,29 @@ export const STREAK_DAYS_KEPT = 750;
 // The tracker label used for demonstrations: a double tap on its rat switches today's streak
 // off and on (owner, 17 Nov 2026). Compared without case or surrounding spaces.
 export const DEMO_TRACKER_LABEL = 'demo';
-// Supabase (feature 25, planned): the project's address and publishable key. Both are public by
-// design; the database's row level security rules are what keep data private.
+// Supabase (feature 25, docs/supabase.md): the project's address and publishable key. Both are
+// public by design; the database's row level security rules are what keep data private.
 export const SUPABASE_URL = 'https://ntivdqtfkczabisjbzeh.supabase.co';
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
+// Sign-in through Supabase is off for everyone until the switch-over (SB-I): until then only a
+// phone that opened the app with ?signin=supabase uses it (?signin=passcode turns it off again).
+export const SUPABASE_SIGN_IN_FOR_EVERYONE = false;
+export const SUPABASE_TRIAL_PARAMETER = 'signin';
+export const SUPABASE_TRIAL_VALUE = { ON: 'supabase', OFF: 'passcode' };
+export const SUPABASE_TRIAL_KEY = 'cpg-supabase-trial-v1';
+// The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
+// switch-over, offered back in the "old passcode" step.
+export const SUPABASE_SESSION_KEY = 'cpg-supabase-session-v1';
+export const OLD_PASSCODE_KEY = 'cpg-old-passcode-v1';
+// A session is renewed this long before it runs out, so a request never carries a stale one.
+export const SESSION_RENEW_MARGIN_MS = 60000;
+// Supabase returns at most 1000 rows per request, so entries are fetched in pages of this size.
+export const ENTRIES_PAGE_SIZE = 1000;
+export const MIN_PASSWORD_LENGTH = 8;
+// The rule the database checks for each saved entry (supabase/schema.sql); one bad entry would
+// make the whole save fail, so such an entry is never sent.
+export const STORABLE_ENTRY_ID = /^[A-Za-z0-9_.-]{1,40}$/;
+export const MAX_ENTRY_NOTE_LENGTH = 5000;
 
 // Days off (feature 24): a rostered day off or a day marked off neither adds to the streak nor
 // breaks it. One extra entry (note = JSON { roster, extraDays }), so it needs no backend change.

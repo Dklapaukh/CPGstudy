@@ -7,6 +7,7 @@ import { todayStreak, todayNumber, recordQuizFinished, forgetTodayForDemo } from
 import { rosterFromChoice, saveRoster } from './daysOffState.js';
 import { state, markSignedInBefore } from './state.js';
 import { sendRequest } from './api.js';
+import { accountClickActions, accountFormActions } from './accountEvents.js';
 import {
   showLogin,
   showSignup,
@@ -482,6 +483,7 @@ function toggleDemoStreak() {
 /* ---------- Listeners ---------- */
 
 const clickActions = {
+  ...accountClickActions,
   'submit-passcode': submitPasscode,
   'copy-passcode': copyPasscode,
   'switch-tracker': () => showLogin(),
@@ -576,7 +578,10 @@ function handleChange(event) {
 /** Enter in a passcode or name box, and Enter or Space on a folding heading. */
 function handleKeydown(event) {
   if (event.key === 'Enter' && event.target.id === 'passcode-input') submitPasscode();
-  if (event.key === 'Enter' && event.target.id === 'signup-name') submitSignup();
+  // The passcode Make an account screen has no form; the Supabase one does, and sends itself.
+  if (event.key === 'Enter' && event.target.id === 'signup-name' && !event.target.form) {
+    submitSignup();
+  }
   const heading = event.target.closest && event.target.closest('[data-action="toggle-heading"]');
   if (heading && (event.key === 'Enter' || event.key === ' ')) {
     event.preventDefault();
@@ -604,6 +609,13 @@ export function attachEventListeners() {
   app.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('[data-sort-drag]')) return;
     startPieceDrag(event, (side) => changeSortQuiz(() => placeNextItem(side))());
+  });
+
+  // The Supabase sign-in forms (accountEvents.js): sent here instead of reloading the page.
+  app.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const send = accountFormActions[event.target.id];
+    if (send) send();
   });
 
   app.addEventListener('input', handleInput);

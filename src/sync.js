@@ -1,11 +1,14 @@
 /*
  * Keeps the phone and the backend in step: queued edits are sent, the newest data comes back.
- * Edits to the demo tracker are never sent: they last only until the app is closed.
- * Depends on state.js, api.js, logic.js. Screen actions are supplied by main.js through
- * setSyncHandlers so this file never imports a screen.
+ * A Supabase account (feature 25) syncs with the database; a passcode tracker with the Apps
+ * Script backend. Edits to the demo tracker are never sent: they last until the app is closed.
+ * Depends on state.js, api.js, supabaseData.js, signInMode.js, logic.js. Screen actions are
+ * supplied by main.js through setSyncHandlers so this file never imports a screen.
  */
 import { state, saveSession, isDemoLabel } from './state.js';
 import { sendRequest } from './api.js';
+import { loadEntries, saveEntries, SignedOutError } from './supabaseData.js';
+import { usesSupabase } from './signInMode.js';
 import { mergeRemoteEntries, syncSinceTime, syncStatusText } from './logic.js';
 import {
   SCREEN,
@@ -65,6 +68,38 @@ function forgetSentChanges(sentTimestamps) {
   });
 }
 
+/**
+ * Sends the changes and fetches what was edited after `since`: { ok, label?, data } or the
+ * backend's refusal { ok: false, error }. Throws when offline or signed out.
+ */
+async function exchangeWithBackend(changes, since) {
+  if (state.isAccount) {
+    if (changes.length) await saveEntries(changes);
+    return { ok: true, data: await loadEntries(since) };
+  }
+  // With Supabase sign-in the demo is kept on this phone only and needs no backend.
+  if (isDemoLabel(state.label) && usesSupabase()) return { ok: true, data: {} };
+  const code = state.passcode;
+  const request = changes.length
+    ? { action: 'save', code, changes, since }
+    : { action: 'load', code, since };
+  return sendRequest(request);
+}
+
+/** Merges a successful reply into the tracker and schedules any edits still waiting. */
+function acceptReply(response, sentTimestamps) {
+  forgetSentChanges(sentTimestamps);
+  state.fullSyncDone = true;
+  state.lastSyncFailed = false;
+  if (response.label) state.label = response.label;
+  const merged = mergeRemoteEntries(state.entries, response.data || {});
+  state.entries = merged.entries;
+  saveSession();
+  updateSyncStatus();
+  if (merged.changed) handlers.refreshScreen();
+  if (pendingCount()) scheduleSync(SYNC_DELAY_MORE_PENDING_MS);
+}
+
 /** Sends queued edits (or just asks for the latest data) and merges the reply. */
 export async function syncNow() {
   if (state.screen !== SCREEN.TRACKER || !state.passcode || state.syncInProgress) return;
@@ -75,34 +110,21 @@ export async function syncNow() {
   }
   state.syncInProgress = true;
   // The demo is shared by every visitor, so its edits stay on this screen only (owner, 29 Nov).
-  if (isDemoLabel(state.label)) state.pendingChanges = {};
+  if (isDemoLabel(state.label) && !state.isAccount) state.pendingChanges = {};
   const { changes, sentTimestamps } = takePendingChanges();
-  const code = state.passcode;
   try {
     // The first sync each visit fetches everything; later ones only what is newer (see constants).
     const since = state.fullSyncDone ? syncSinceTime(state.entries, SYNC_SINCE_MARGIN_MS) : 0;
-    const request = changes.length
-      ? { action: 'save', code, changes, since }
-      : { action: 'load', code, since };
-    const response = await sendRequest(request);
+    const response = await exchangeWithBackend(changes, since);
     state.syncInProgress = false;
     if (response && !response.ok && response.error === 'not-found') {
       handlers.signOut(MESSAGES.CODE_NOT_RECOGNISED);
-      return;
-    }
-    if (!response || !response.ok) throw new Error('The server did not accept the request');
-    forgetSentChanges(sentTimestamps);
-    state.fullSyncDone = true;
-    state.lastSyncFailed = false;
-    if (response.label) state.label = response.label;
-    const merged = mergeRemoteEntries(state.entries, response.data || {});
-    state.entries = merged.entries;
-    saveSession();
-    updateSyncStatus();
-    if (merged.changed) handlers.refreshScreen();
-    if (pendingCount()) scheduleSync(SYNC_DELAY_MORE_PENDING_MS);
-  } catch {
+    } else if (!response || !response.ok) {
+      throw new Error('The server did not accept the request');
+    } else acceptReply(response, sentTimestamps);
+  } catch (error) {
     state.syncInProgress = false;
+    if (error instanceof SignedOutError) return handlers.signOut(MESSAGES.SIGN_IN_AGAIN);
     state.lastSyncFailed = true;
     updateSyncStatus();
     if (pendingCount()) scheduleSync(SYNC_DELAY_AFTER_FAILURE_MS);

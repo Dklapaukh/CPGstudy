@@ -41,8 +41,20 @@ function wheelHtml(days) {
       aria-valuetext="${dayText(days)}">${items.join('')}</ol></div>`;
 }
 
+/** A Supabase account's name with Sign out, and a way to bring an old passcode's progress. */
+function accountGroupHtml() {
+  return `<section class="settings-group" aria-label="Account">
+    <div class="settings-row"><span>${escapeHtml(state.label)}</span>
+    <button class="settings-switch-button" type="button" data-action="account-sign-out">Sign
+    out</button></div>
+    <div class="settings-row"><span>Used a passcode before?</span>
+    <button class="settings-switch-button" type="button" data-action="show-old-passcode">Bring
+    its progress</button></div></section>`;
+}
+
 /** The tracker's name with the Switch tracker button (moved here from the list screen). */
 function trackerGroupHtml() {
+  if (state.isAccount) return accountGroupHtml();
   return `<section class="settings-group" aria-label="Tracker">
     <div class="settings-row"><span>${escapeHtml(state.label)}</span>
     <button class="settings-switch-button" type="button" data-action="switch-tracker">Switch
@@ -57,7 +69,8 @@ function tabsHtml(showData) {
     ${tab(SETTINGS_HASH, 'General', !showData)}${tab(STATS_HASH, 'Data', showData)}</nav>`;
 }
 
-const sharedNote = () => (state.label ? 'Shared with everyone who has this passcode.' : '');
+const sharedNote = () =>
+  state.label && !state.isAccount ? 'Shared with everyone who has this passcode.' : '';
 
 /** The General tab: the tracker, dark mode, the review-after wheel and the streak days off. */
 function generalHtml(days) {

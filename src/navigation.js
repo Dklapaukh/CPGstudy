@@ -7,7 +7,9 @@ import { guidelines } from './guidelines.js';
 import { mergeRemoteEntries } from './logic.js';
 import { pendingCount, syncNow } from './sync.js';
 import { sendRequest } from './api.js';
-import { renderLogin } from './views/loginView.js';
+import { usesSupabase } from './signInMode.js';
+import { signOutOfSupabase } from './supabaseAuth.js';
+import { renderLogin, renderSignIn } from './views/loginView.js';
 import { renderSignup } from './views/signupView.js';
 import { isDemoTracker, isDemoLabel } from './streakState.js';
 import { renderList } from './views/listView.js';
@@ -36,6 +38,7 @@ import {
   SETTINGS_HASH,
   STATS_HASH,
   SCENARIOS_HASH,
+  DEMO_TRACKER_LABEL,
 } from './constants.js';
 
 const app = document.getElementById('app');
@@ -50,12 +53,16 @@ function clearHash() {
 }
 
 /**
- * Shows the passcode screen. When a tracker is still open (Switch tracker), it stays loaded and
- * the screen has a back link to it; the tracker is only left once another passcode is accepted.
+ * Shows the passcode screen, or with Supabase the sign-in screen (`typedValue` is then the
+ * email). When a tracker is still open (Switch tracker, or the demo), it stays loaded and the
+ * screen has a back link to it; the tracker is only left once another one opens.
  */
-export function showLogin(message, passcodeValue) {
+export function showLogin(message, typedValue) {
   state.screen = SCREEN.LOGIN;
-  renderLogin(message, passcodeValue, state.passcode ? state.label : null);
+  state.accountSetup = null;
+  const backLabel = state.passcode ? state.label : null;
+  if (usesSupabase()) renderSignIn(message, typedValue, backLabel);
+  else renderLogin(message, typedValue, backLabel);
 }
 
 /** Goes back from the Switch tracker screen to the tracker that is still open. */
@@ -83,6 +90,8 @@ export function leaveOpenTracker() {
 function clearOpenTracker() {
   clearTimeout(state.syncTimer);
   state.passcode = '';
+  state.isAccount = false;
+  state.accountSetup = null;
   state.label = '';
   state.entries = {};
   state.pendingChanges = {};
@@ -101,7 +110,7 @@ function clearOpenTracker() {
 export function showSignup(details = {}) {
   state.screen = SCREEN.LOGIN; // background syncing pauses, as on the passcode screen
   state.signupContext = { created: details.created || null, shownAt: Date.now() };
-  renderSignup(details);
+  renderSignup({ ...details, withEmail: usesSupabase() });
 }
 
 /**
@@ -175,18 +184,39 @@ export function route() {
   if (index < 0) handleQuizReturn(id);
 }
 
-/** Opens a tracker after the passcode was accepted. */
-export function beginTrackerSession(passcode, label, remoteEntries) {
+/** Loads a tracker (or a Supabase account) into the state and saves it, without showing it. */
+function loadTracker(passcode, label, remoteEntries, isAccount) {
   state.passcode = passcode;
+  state.isAccount = isAccount;
   state.label = label || '';
-  if (!isDemoLabel(state.label)) markSignedInBefore();
+  if (!isDemoLabel(state.label) || isAccount) markSignedInBefore();
   state.entries = mergeRemoteEntries({}, remoteEntries || {}).entries;
   state.quiz = null;
   state.guidelineQuiz = null;
   state.sortQuiz = null;
   state.medicineTest = null;
   state.pendingChanges = {};
+  state.fullSyncDone = false;
   saveSession();
+}
+
+/** Opens a tracker after the passcode was accepted. */
+export function beginTrackerSession(passcode, label, remoteEntries) {
+  loadTracker(passcode, label, remoteEntries, false);
+  enterTracker();
+}
+
+/**
+ * Loads a signed-in Supabase account (its id, name and entries). It is shown by enterTracker,
+ * after any first sign-in steps (accountEvents.js).
+ */
+export function loadAccount(userId, name, entries) {
+  loadTracker(userId, name, entries, true);
+}
+
+/** Shows the loaded tracker's list and starts syncing it. */
+export function enterTracker() {
+  state.accountSetup = null;
   state.screen = SCREEN.TRACKER;
   state.syncInProgress = false;
   state.lastSyncFailed = false;
@@ -198,6 +228,7 @@ export function beginTrackerSession(passcode, label, remoteEntries) {
 /** Leaves the tracker. Asks first when edits are still waiting to upload (unless forced). */
 export function signOut(message) {
   if (!message && pendingCount() && !isDemoTracker() && !confirm(MESSAGES.UNSENT_CHANGES)) return;
+  if (state.isAccount) signOutOfSupabase();
   clearOpenTracker();
   clearHash();
   showLogin(message);
@@ -240,6 +271,11 @@ export function refreshScreen() {
  * or when the person has already started typing a passcode or moved on.
  */
 export async function openDemo() {
+  if (usesSupabase()) {
+    // With accounts the demo keeps nothing anywhere (feature 26), so it needs no backend.
+    beginTrackerSession(DEMO_TRACKER_LABEL, DEMO_TRACKER_LABEL, {});
+    return;
+  }
   showLogin();
   try {
     const reply = await sendRequest({ action: 'demo' });

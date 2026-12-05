@@ -1,7 +1,8 @@
 /*
  * The one state object and saving it on the phone.
  * Screens are drawn from this state. Depends on constants.js.
- * Saved format {c, l, s, p} is unchanged so people stay signed in after the refactor.
+ * Saved format {c, l, s, p} is unchanged so people stay signed in after the refactor; a = 1 marks
+ * a Supabase account (feature 25).
  * The demo tracker's marks are never saved on the phone (nor uploaded, see sync.js).
  */
 import {
@@ -14,8 +15,12 @@ import {
 
 export const state = {
   screen: SCREEN.LOGIN,
-  passcode: '', // tracker passcode
-  label: '', // tracker label
+  // The open tracker's passcode or, for a Supabase account (isAccount), the account's id.
+  passcode: '',
+  label: '', // tracker label, or the account's name
+  isAccount: false,
+  // The sign-in steps shown after a first Supabase sign-in (see accountEvents.js). Memory only.
+  accountSetup: null,
   // What the Make an account screen is showing, and when its form was drawn (a bot check).
   signupContext: { created: null, shownAt: 0 },
   entries: {}, // guideline id -> { s, n, t }, the merged view of this tracker
@@ -81,11 +86,22 @@ export function saveSession() {
       l: state.label,
       s: isDemo ? {} : state.entries,
       p: isDemo ? {} : state.pendingChanges,
+      ...(state.isAccount ? { a: 1 } : {}),
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     state.storageBlocked = false;
   } catch {
     state.storageBlocked = true;
+  }
+}
+
+/** The saved tracker { c, l, s, p, a }, or null. */
+export function savedSessionData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return saved && saved.c ? saved : null;
+  } catch {
+    return null; // blocked or corrupt storage: nothing saved
   }
 }
 
@@ -95,6 +111,7 @@ export function restoreSession() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && saved.c) {
       state.passcode = saved.c;
+      state.isAccount = saved.a === 1;
       state.label = saved.l || '';
       state.entries = saved.s || {};
       state.pendingChanges = saved.p || {};

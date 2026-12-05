@@ -1,6 +1,7 @@
 /*
  * Start-up: restores a saved tracker (or opens the demo on a first visit), connects the parts and starts background syncing and the
- * checks for new guidelines (feature 7).
+ * checks for new guidelines (feature 7). With Supabase sign-in (feature 25) it first finishes a
+ * Google sign-in that has just come back.
  * Depends on every other file in src/.
  */
 import { state, restoreSession, hasSignedInBefore } from './state.js';
@@ -9,6 +10,8 @@ import { attachEventListeners } from './events.js';
 import { route, showLogin, openDemo, signOut, refreshScreen } from './navigation.js';
 import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
+import { applyTrialChoiceFromAddress, usesSupabase } from './signInMode.js';
+import { startWithSupabase } from './accountEvents.js';
 import { SCREEN, BACKGROUND_SYNC_INTERVAL_MS } from './constants.js';
 
 /** Starts the app: theme, sync, listeners, then the first screen. */
@@ -36,6 +39,14 @@ function startApp() {
   }, BACKGROUND_SYNC_INTERVAL_MS);
 
   recordLoadedContent();
+  openFirstScreen();
+  checkForUpdate();
+}
+
+/** The first screen: a Google sign-in coming back, the saved tracker, sign-in or the demo. */
+function openFirstScreen() {
+  applyTrialChoiceFromAddress();
+  if (usesSupabase() && startWithSupabase()) return;
   restoreSession();
   if (state.screen === SCREEN.TRACKER) {
     route();
@@ -45,7 +56,6 @@ function startApp() {
   } else {
     openDemo(); // first visit: start on the demo tracker, with its Make an account button
   }
-  checkForUpdate();
 }
 
 startApp();

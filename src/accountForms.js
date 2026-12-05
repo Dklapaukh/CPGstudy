@@ -1,0 +1,51 @@
+/*
+ * Checks for the Supabase sign-in forms (feature 25) and the messages for Supabase's refusals.
+ * Pure functions, tested without a browser. Depends on constants.js.
+ */
+import { MESSAGES, MIN_PASSWORD_LENGTH } from './constants.js';
+
+// Not a full check (Supabase does that): just enough to catch a missing @ or a stray space.
+const LOOKS_LIKE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** What is wrong with a sign-in form's email and password, or '' when it can be sent. */
+export function signInFormProblem(email, password) {
+  if (!email) return MESSAGES.EMAIL_NEEDED;
+  if (!LOOKS_LIKE_EMAIL.test(email)) return MESSAGES.EMAIL_INVALID;
+  if (!password) return MESSAGES.PASSWORD_NEEDED;
+  return '';
+}
+
+/**
+ * What is wrong with a Make an account form, or '' when it can be sent. `shift` is the result
+ * of rosterFromChoice (null when no shift was chosen).
+ */
+export function signupFormProblem({ name, shift, email, password }) {
+  if (!name) return MESSAGES.NAME_NEEDED;
+  if (!shift) return MESSAGES.SHIFT_NEEDED;
+  if (!email) return MESSAGES.EMAIL_NEEDED;
+  if (!LOOKS_LIKE_EMAIL.test(email)) return MESSAGES.EMAIL_INVALID;
+  if (password.length < MIN_PASSWORD_LENGTH) return MESSAGES.PASSWORD_TOO_SHORT;
+  return '';
+}
+
+// Supabase Auth's error codes (its documentation, "Error codes") and what the person is told.
+const AUTH_ERROR_MESSAGES = {
+  invalid_credentials: MESSAGES.SIGN_IN_REFUSED,
+  user_already_exists: MESSAGES.ACCOUNT_EXISTS,
+  email_exists: MESSAGES.ACCOUNT_EXISTS,
+  weak_password: MESSAGES.PASSWORD_TOO_SHORT,
+  email_address_invalid: MESSAGES.EMAIL_INVALID,
+  validation_failed: MESSAGES.EMAIL_INVALID,
+  over_request_rate_limit: MESSAGES.TOO_MANY_TRIES,
+};
+
+/** The message for a sign-in or sign-up that Supabase refused, from its error code. */
+export const authErrorMessage = (code) => AUTH_ERROR_MESSAGES[code] || MESSAGES.GENERIC_ERROR;
+
+/** The message for an old passcode claim_old_passcode refused ('not-found' or 'busy'). */
+export function oldPasscodeErrorMessage(reply) {
+  const error = reply && reply.error;
+  if (error === 'busy') return MESSAGES.OLD_PASSCODE_BUSY;
+  if (error === 'not-found') return MESSAGES.OLD_PASSCODE_NOT_FOUND;
+  return MESSAGES.GENERIC_ERROR;
+}
