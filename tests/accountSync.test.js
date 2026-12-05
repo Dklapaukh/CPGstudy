@@ -16,10 +16,12 @@ import {
 
 const FAR_FUTURE = 4e12;
 let posted = []; // rows the app uploaded
+let requested = []; // database addresses asked for
 let renewalReply; // what a session renewal answers
 
 const fakeSupabase = (path, options) => {
   if (path.includes('grant_type=refresh_token')) return renewalReply;
+  if (path.startsWith('rest/')) requested.push(path);
   if (path.startsWith('rest/v1/entries?on_conflict')) posted.push(...JSON.parse(options.body));
   return reply(200, []);
 };
@@ -37,6 +39,7 @@ before(async () => {
 
 beforeEach(() => {
   posted = [];
+  requested = [];
   localStorage.clear();
 });
 
@@ -113,4 +116,14 @@ test('a sign-in ended while the app was closed still keeps unsent changes', asyn
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ c: 'user-a', a: 1, s: pending, p: pending }));
   startWithSupabase();
   assert.match(localStorage.getItem(UNSENT_BY_ACCOUNT_KEY), /unsent/);
+});
+
+test('after someone else signs in, nothing is uploaded to or read from their account', async () => {
+  signedInAs('user-b'); // for example on the manager page, which shares the sign-in
+  await syncAccountA({ 1.1: note('private to A') });
+  assert.deepEqual(posted, []);
+  assert.deepEqual(requested, []);
+  assert.equal(state.screen, SCREEN.LOGIN);
+  assert.match(localStorage.getItem(UNSENT_BY_ACCOUNT_KEY), /private to A/);
+  assert.ok(localStorage.getItem(SUPABASE_SESSION_KEY), 'the other account stays signed in');
 });

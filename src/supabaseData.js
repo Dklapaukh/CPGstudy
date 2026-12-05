@@ -5,7 +5,7 @@
  * Depends on constants.js, api.js and supabaseAuth.js.
  */
 import { fetchWithTimeout } from './api.js';
-import { currentAccessToken, renewNow, savedAuthSession } from './supabaseAuth.js';
+import { currentAccessToken, renewNow, tokenClaims } from './supabaseAuth.js';
 import {
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY,
@@ -16,6 +16,9 @@ import {
 
 /** Thrown when nobody is signed in any more, so the app must ask them to sign in again. */
 export class SignedOutError extends Error {}
+
+/** Thrown when the sign-in on this browser now belongs to a different account. */
+export class AccountChangedError extends SignedOutError {}
 
 /** Thrown when the database answered but refused (a rule or a function said no). */
 export class DatabaseRefusedError extends Error {}
@@ -63,17 +66,27 @@ function databaseFetch(path, options, accessToken) {
 }
 
 /**
+ * The token, once it is checked to belong to `userId` (not checked when that is undefined). The
+ * sign-in is shared with the manager and editor pages, so it can change while a tracker is open.
+ */
+function tokenFor(accessToken, userId) {
+  if (!accessToken) throw new SignedOutError();
+  const claims = tokenClaims(accessToken);
+  if (userId !== undefined && (!claims || claims.sub !== userId)) throw new AccountChangedError();
+  return accessToken;
+}
+
+/**
  * Sends a request to the database and returns its JSON reply (null when it has none). A refused
  * token is renewed once and the request repeated. Throws SignedOutError when nobody is signed
- * in, and an Error when offline or refused.
+ * in, AccountChangedError when `options.userId` is not who is signed in, and an Error when
+ * offline or refused.
  */
 async function databaseRequest(path, options = {}) {
-  const accessToken = await currentAccessToken();
-  if (!accessToken) throw new SignedOutError();
+  const accessToken = tokenFor(await currentAccessToken(), options.userId);
   let response = await databaseFetch(path, options, accessToken);
   if (response.status === 401) {
-    const renewedToken = await renewNow();
-    if (!renewedToken) throw new SignedOutError();
+    const renewedToken = tokenFor(await renewNow(), options.userId);
     response = await databaseFetch(path, options, renewedToken);
   }
   if (!response.ok) {
@@ -87,12 +100,13 @@ async function databaseRequest(path, options = {}) {
  * Every row a table or function gives for `path` (a PostgREST address with its own select and
  * order), page by page, since the database sends at most ENTRIES_PAGE_SIZE rows at a time.
  */
-export async function readAllRows(path) {
+export async function readAllRows(path, userId) {
   const rows = [];
   const joiner = path.includes('?') ? '&' : '?';
   for (let offset = 0; ; offset += ENTRIES_PAGE_SIZE) {
     const page = await databaseRequest(
       `${path}${joiner}limit=${ENTRIES_PAGE_SIZE}&offset=${offset}`,
+      { userId },
     );
     rows.push(...(page || []));
     if (!page || page.length < ENTRIES_PAGE_SIZE) return rows;
@@ -103,16 +117,16 @@ export async function readAllRows(path) {
  * Changes rows of a table: `method` POST (add, or with ?on_conflict= and `merge` replace),
  * PATCH or DELETE; `path` names the table and its filters.
  */
-export function changeRows(path, method, body, merge = false) {
+export function changeRows(path, method, body, merge = false, userId) {
   const prefer = merge ? 'resolution=merge-duplicates,return=minimal' : 'return=minimal';
-  return databaseRequest(path, { method, prefer, body });
+  return databaseRequest(path, { method, prefer, body, userId });
 }
 
-/** The signed-in person's entries edited after `since` (0 = all), page by page. */
-export async function loadEntries(since) {
+/** Account `userId`'s entries edited after `since` (0 = all), page by page. */
+export async function loadEntries(since, userId) {
   const rows = [];
   for (let offset = 0; ; offset += ENTRIES_PAGE_SIZE) {
-    const page = await databaseRequest(entriesPageAddress(since, offset));
+    const page = await databaseRequest(entriesPageAddress(since, offset), { userId });
     rows.push(...page);
     if (page.length < ENTRIES_PAGE_SIZE) return entriesFromRows(rows);
   }
@@ -122,36 +136,34 @@ export async function loadEntries(since) {
  * Saves changes [{ id, s, n, t }] in one request. The database keeps the newest edit of each
  * entry, so an older change never overwrites a newer one. Changes it would refuse are skipped.
  */
-export async function saveEntries(changes) {
+export async function saveEntries(changes, userId) {
   const storable = changes.filter(isStorableChange);
   if (storable.length === 0) return;
   await databaseRequest('entries?on_conflict=user_id,id', {
     method: 'POST',
     prefer: 'resolution=merge-duplicates,return=minimal',
+    userId,
     body: storable.map(({ id, s, n, t }) => ({ id, s, n, t })),
   });
 }
 
-/** The signed-in person's name from their profile ('' when not set). */
-export async function loadProfileName() {
-  const session = savedAuthSession();
-  if (!session) throw new SignedOutError();
-  const rows = await databaseRequest(`profiles?select=name&id=eq.${session.userId}`);
+/** The name on account `userId`'s profile ('' when not set). */
+export async function loadProfileName(userId) {
+  const rows = await databaseRequest(`profiles?select=name&id=eq.${userId}`, { userId });
   return rows && rows[0] ? rows[0].name : '';
 }
 
-/** Changes the signed-in person's name (at most 60 characters, as the database allows). */
-export async function saveProfileName(name) {
-  const session = savedAuthSession();
-  if (!session) throw new SignedOutError();
-  await databaseRequest(`profiles?id=eq.${session.userId}`, {
+/** Changes account `userId`'s name (at most 60 characters, as the database allows). */
+export async function saveProfileName(name, userId) {
+  await databaseRequest(`profiles?id=eq.${userId}`, {
     method: 'PATCH',
     prefer: 'return=minimal',
+    userId,
     body: { name: name.slice(0, 60) },
   });
 }
 
 /** Calls one of the database's functions (for example claim_old_passcode) and returns its reply. */
-export function callDatabaseFunction(name, args) {
-  return databaseRequest(`rpc/${name}`, { method: 'POST', body: args });
+export function callDatabaseFunction(name, args, userId) {
+  return databaseRequest(`rpc/${name}`, { method: 'POST', body: args, userId });
 }

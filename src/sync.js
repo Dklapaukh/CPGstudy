@@ -7,7 +7,13 @@
  */
 import { state, saveSession, isDemoLabel } from './state.js';
 import { sendRequest } from './api.js';
-import { loadEntries, saveEntries, isStorableChange, SignedOutError } from './supabaseData.js';
+import {
+  loadEntries,
+  saveEntries,
+  isStorableChange,
+  SignedOutError,
+  AccountChangedError,
+} from './supabaseData.js';
 import { usesSupabase } from './signInMode.js';
 import { mergeRemoteEntries, syncSinceTime, syncStatusText } from './logic.js';
 import {
@@ -92,8 +98,9 @@ function forgetOutdatedChanges() {
  */
 async function exchangeWithBackend(changes, since) {
   if (state.isAccount) {
-    if (changes.length) await saveEntries(changes);
-    return { ok: true, data: await loadEntries(since) };
+    const userId = state.passcode;
+    if (changes.length) await saveEntries(changes, userId);
+    return { ok: true, data: await loadEntries(since, userId) };
   }
   // With Supabase sign-in the demo is kept on this phone only and needs no backend.
   if (isDemoLabel(state.label) && usesSupabase()) return { ok: true, data: {} };
@@ -119,6 +126,15 @@ function acceptReply(response, sentTimestamps) {
   if (sendableIds().length) scheduleSync(SYNC_DELAY_MORE_PENDING_MS);
 }
 
+/** Signs out when the sign-in is gone or changed; otherwise marks the sync to be tried again. */
+function handleSyncFailure(error) {
+  if (error instanceof AccountChangedError) return handlers.signOut(MESSAGES.ACCOUNT_CHANGED);
+  if (error instanceof SignedOutError) return handlers.signOut(MESSAGES.SIGN_IN_AGAIN);
+  state.lastSyncFailed = true;
+  updateSyncStatus();
+  if (sendableIds().length) scheduleSync(SYNC_DELAY_AFTER_FAILURE_MS);
+}
+
 /** Sends queued edits (or just asks for the latest data) and merges the reply. */
 export async function syncNow() {
   if (state.screen !== SCREEN.TRACKER || !state.passcode || state.syncInProgress) return;
@@ -131,11 +147,13 @@ export async function syncNow() {
   // The demo is shared by every visitor, so its edits stay on this screen only (owner, 29 Nov).
   if (isDemoLabel(state.label) && !state.isAccount) state.pendingChanges = {};
   const { changes, sentTimestamps } = takePendingChanges();
+  const owner = state.passcode;
   try {
     // The first sync each visit fetches everything; later ones only what is newer (see constants).
     const since = state.fullSyncDone ? syncSinceTime(state.entries, SYNC_SINCE_MARGIN_MS) : 0;
     const response = await exchangeWithBackend(changes, since);
     state.syncInProgress = false;
+    if (state.passcode !== owner) return; // another tracker was opened while this one synced
     if (response && !response.ok && response.error === 'not-found') {
       handlers.signOut(MESSAGES.CODE_NOT_RECOGNISED);
     } else if (!response || !response.ok) {
@@ -143,9 +161,6 @@ export async function syncNow() {
     } else acceptReply(response, sentTimestamps);
   } catch (error) {
     state.syncInProgress = false;
-    if (error instanceof SignedOutError) return handlers.signOut(MESSAGES.SIGN_IN_AGAIN);
-    state.lastSyncFailed = true;
-    updateSyncStatus();
-    if (sendableIds().length) scheduleSync(SYNC_DELAY_AFTER_FAILURE_MS);
+    if (state.passcode === owner) handleSyncFailure(error);
   }
 }

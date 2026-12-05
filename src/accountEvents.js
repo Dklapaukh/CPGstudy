@@ -38,6 +38,7 @@ import {
   saveProfileName,
   callDatabaseFunction,
   SignedOutError,
+  AccountChangedError,
 } from './supabaseData.js';
 import {
   signInFormProblem,
@@ -122,7 +123,10 @@ async function openSignedInAccount(session, signup) {
   let entries;
   let name;
   try {
-    [entries, name] = await Promise.all([loadEntries(0), loadProfileName()]);
+    [entries, name] = await Promise.all([
+      loadEntries(0, session.userId),
+      loadProfileName(session.userId),
+    ]);
   } catch (error) {
     forgetAuthSession();
     showLogin(
@@ -230,7 +234,7 @@ async function submitAccountDetails() {
   }
   showBusy('account-details-button', 'Saving…');
   try {
-    await saveProfileName(name);
+    await saveProfileName(name, state.passcode);
   } catch {
     showAccountDetailsStep(MESSAGES.NO_SIGNAL, shiftValue);
     return;
@@ -258,7 +262,7 @@ async function submitOldPasscode() {
   }
   showBusy('old-passcode-button', 'Bringing your progress across…');
   try {
-    const reply = await callDatabaseFunction('claim_old_passcode', { passcode });
+    const reply = await callDatabaseFunction('claim_old_passcode', { passcode }, state.passcode);
     if (!reply || !reply.ok) {
       again(oldPasscodeErrorMessage(reply));
       return;
@@ -267,7 +271,8 @@ async function submitOldPasscode() {
     state.fullSyncDone = false; // the next sync fetches everything, the copied entries included
     renderOldPasscode({ claimed: { label: reply.label, copied: reply.copied }, fromSettings });
   } catch (error) {
-    if (error instanceof SignedOutError) signOut(MESSAGES.SIGN_IN_AGAIN);
+    if (error instanceof AccountChangedError) signOut(MESSAGES.ACCOUNT_CHANGED);
+    else if (error instanceof SignedOutError) signOut(MESSAGES.SIGN_IN_AGAIN);
     else again(MESSAGES.NO_SIGNAL);
   }
 }

@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-06: The study app only syncs with the account its tracker belongs to; if another signs in on the
+  browser (manager or editor page), it asks to sign in again.
 - 2026-12-06: A busy or failing sign-in server no longer signs people out; a forced sign-out keeps unsent changes
   on the phone until the same account signs in again.
 - 2026-12-06: Notes stop at 5000 characters; a longer one stays queued with a warning instead of being dropped.

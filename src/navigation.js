@@ -15,7 +15,7 @@ import { mergeRemoteEntries } from './logic.js';
 import { pendingCount, syncNow } from './sync.js';
 import { sendRequest } from './api.js';
 import { usesSupabase } from './signInMode.js';
-import { signOutOfSupabase } from './supabaseAuth.js';
+import { signOutOfSupabase, savedAuthSession } from './supabaseAuth.js';
 import { renderLogin, renderSignIn } from './views/loginView.js';
 import { renderSignup } from './views/signupView.js';
 import { isDemoTracker, isDemoLabel } from './streakState.js';
@@ -254,7 +254,9 @@ export function signOut(message) {
   if (!message && unsent && !confirm(MESSAGES.UNSENT_CHANGES)) return;
   const keep = Boolean(message) && unsent && state.isAccount;
   if (keep) keepUnsentChanges(state.passcode, state.pendingChanges);
-  if (state.isAccount) signOutOfSupabase();
+  // Only this tracker's own sign-in is ended: another account's belongs to another page.
+  const session = savedAuthSession();
+  if (state.isAccount && session && session.userId === state.passcode) signOutOfSupabase();
   clearOpenTracker();
   clearHash();
   showLogin(keep ? `${message} ${MESSAGES.UNSENT_KEPT}` : message);

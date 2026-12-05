@@ -53,7 +53,10 @@ async function loadLinks(redraw) {
   const now = current();
   now.isLoading = true;
   try {
-    now.links = await readAllRows('rpc/my_mentor_links?select=person,name,relation&order=name');
+    now.links = await readAllRows(
+      'rpc/my_mentor_links?select=person,name,relation&order=name',
+      state.passcode,
+    );
   } catch (error) {
     now.links = [];
     now.message = failureMessage(error);
@@ -132,7 +135,7 @@ async function change(redraw, work) {
 /** Show my code: a new one-time code for a mentee to type. */
 export const showMentorCode = (redraw) =>
   change(redraw, async (now) => {
-    now.code = await callDatabaseFunction('new_mentor_code', {});
+    now.code = await callDatabaseFunction('new_mentor_code', {}, state.passcode);
   });
 
 /** The Add a mentor form. */
@@ -144,7 +147,7 @@ export function addMentor(redraw) {
     return Promise.resolve();
   }
   return change(redraw, async (now) => {
-    const name = await callDatabaseFunction('add_mentor', { mentor_code: code });
+    const name = await callDatabaseFunction('add_mentor', { mentor_code: code }, state.passcode);
     if (name === null) now.message = MENTOR_MESSAGES.CODE_NOT_FOUND;
     else now.added = name || UNNAMED;
   });
@@ -159,6 +162,9 @@ export function removeMentorLink(element, redraw) {
     changeRows(
       `mentor_links?mentor_id=eq.${encodeURIComponent(mentor)}&mentee_id=eq.${encodeURIComponent(mentee)}`,
       'DELETE',
+      undefined,
+      false,
+      me,
     ),
   );
 }

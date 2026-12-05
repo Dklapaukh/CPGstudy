@@ -119,6 +119,7 @@ export const MESSAGES = {
   TOO_MANY_TRIES: 'Too many tries. Please wait a few minutes and try again.',
   GOOGLE_NOT_FINISHED: 'Google sign-in didn’t finish. Please try again.',
   SIGN_IN_AGAIN: 'Please sign in again.',
+  ACCOUNT_CHANGED: 'Another account signed in on this browser. Please sign in again.',
   UNSENT_KEPT: 'Your unsent changes are kept on this phone until you sign in to the same account.',
   PROGRESS_NOT_LOADED:
     'You’re signed in, but your progress couldn’t load. Check your signal and try again.',
