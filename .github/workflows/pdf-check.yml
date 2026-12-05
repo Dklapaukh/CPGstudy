@@ -53,7 +53,7 @@ jobs:
       - name: Confirm the converter still gives the recorded content
         if: steps.scan.outputs.changed == 'false'
         run: |
-          npm install
+          npm ci
           node scripts/build-guidelines.js "$RUNNER_TEMP/EAS.pdf" --check
       # Skips only while a pull request for this PDF is open. A branch with no open pull request
       # (opening it failed, or it was closed without merging) is deleted and built again, so a
@@ -82,7 +82,7 @@ jobs:
       - name: Rebuild the content from the PDF
         if: steps.scan.outputs.changed == 'true' && steps.branch.outputs.exists == 'false'
         run: |
-          npm install
+          npm ci
           node scripts/build-guidelines.js "$RUNNER_TEMP/EAS.pdf" "$RUNNER_TEMP/content-report.md"
           node scripts/build-related.js
           npx prettier --write content/pdf-status.json content/pdf-rebuild.json version.json

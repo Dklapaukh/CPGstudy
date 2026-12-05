@@ -1,9 +1,9 @@
 // Checks supabase/schema.sql in an in-memory Postgres (PGlite) with stand-ins for Supabase's
 // auth schema and roles: who may read and change what, newest edit wins, history rows, mentor
 // codes, the manager page's numbers without notes, and bringing an old passcode's progress over.
-// Not part of `npm run check` (it needs PGlite, which the app does not use). Run it after any
+// Not part of `npm run check`; GitHub runs it on every push (checks.yml). Run it after any
 // change to schema.sql:
-//   npm i --no-save @electric-sql/pglite && node supabase/check-schema.mjs supabase/schema.sql
+//   npm run check:schema
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readFileSync } from 'node:fs';

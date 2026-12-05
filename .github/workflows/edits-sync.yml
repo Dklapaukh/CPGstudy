@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
       - name: Copy the editors' edits
         run: |
           node scripts/sync-edits.js

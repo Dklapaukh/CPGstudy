@@ -9,11 +9,13 @@
     "lint": "eslint .",
     "test": "node --test",
     "audit": "node scripts/audit.js",
+    "check:schema": "node supabase/check-schema.mjs supabase/schema.sql",
     "check": "npm run format:check && npm run lint && npm test && npm run audit -- --quiet",
     "guideline": "node scripts/guideline.js",
     "scenario": "node scripts/scenario.js"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.14.0",
     "globals": "^17.14.0",
