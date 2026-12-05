@@ -65,3 +65,4 @@
   PG-A, first related link).
 - PG-G (owner): Two or Three guidelines; three as rows. PG-H (Claude): drag onto a name, button
   or box; buttons stay for tapping and screen readers.
+- UX-A (owner, 6 Dec 2026): a quiz covers a whole guideline; no 5-question or shortened play.

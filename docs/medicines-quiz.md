@@ -65,3 +65,5 @@
 - Z22: how a line gets its level (above); wrong cases fixed per line in
   `content/practice-level-overrides.js`.
 - GM-A (owner, 18 Nov 2026): mastered = interval of at least 21 days.
+- UX-A (owner, 6 Dec 2026): no shortened sessions; for time-based review, consistency matters
+  most, so the app encourages regular study, not shorter sessions.

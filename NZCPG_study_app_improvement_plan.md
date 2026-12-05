@@ -6,7 +6,7 @@ behind it, is in its file in `docs/` (a "Decisions" list at the end); what chang
 content is in the git history of this file.
 
 Section numbers are kept because `CLAUDE.md` and code comments refer to them: 0 rules,
-8 features and open items, 10 style guide, 13 where things stand.
+8 features and open items, 10 style guide, 13 where things stand, 14 the UX plan.
 
 ---
 
@@ -74,6 +74,7 @@ Publishing (push to `main`) and the `content/guidelines.js` rule are in `CLAUDE.
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Planned 29 Nov 2026 (SB-A to SB-E)       |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026; backend deploy needed |
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Planned 3 Dec 2026, after feature 25 (SEC-A) |
+| 28   | UX and microinteractions, six phases (section 14)                | Planned 6 Dec 2026; Phase 1 in progress  |
 
 ### 8.2 Decisions
 
@@ -180,86 +181,114 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (28 Nov 2026).** Features 1 to 23 are built and on `main`. The owner's scenario review
-(one review each, `content/scenario-reviews.yaml`) is finished and scenario editing is back on
-(SC-U). From it (feature 21, `docs/scenario-variations.md`): the 7 Small-changes scenarios and
-every in-line comment are fixed; every scenario has a call-notes-then-history opening and "give
-if asked" facts; scenarios are re-tagged to three presentations (Common, Undifferentiated,
-Complex; 23, 9 and 8); and 109 variation cards ("Ways to vary it") are drafted from the review
-notes. The levels ticked in reviews are in `content/scenarios.js`. The re-tags, facts and cards
-are Claude's drafts for editors to check on the editor page. Points for the owner to check:
-the review asked for steroids in the anaphylaxis outcomes, but CPG 12.12 has none, so the
-outcome names its additional treatments instead; `remutaka-motorbike` gained a hidden chest
-injury as a "give if asked" fact; Colonial Knob replaced Ōtaki Forks with no helicopter. The
-debrief now rates the six competencies every run (SC-R) and saves the learner's level; the
-manager page has a Competencies table. Decision points (SC-Q) were dropped. The backend
-redeploy for scenario trends, the Competencies table and faster syncs (lock for writes only,
-batched saves, `since`), now also taking out the job actions (AJ-L), is still to do (8.4 task 1;
-the running version should then read "version with a read-only demo (29 Nov 2026)").
+**Now (6 Dec 2026).** Features 1 to 26 are built and on `main`. Everyone signs in through
+Supabase (feature 25, `docs/supabase.md`); `?signin=passcode` is a way back for one phone until
+5 Jan 2027 (SB-L). Streak days off (24) and the read-only demo (26) have automatic tests only,
+not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4 task 2).
+In progress: the UX and microinteractions plan (section 14), Phase 1.
 
-The benchmark and "move on" sets (feature 22, SC-L) are built; `after-the-party` gained ICP so
-ICP has 4 Complex. **Scenarios screen (3 Dec 2026, SC-W and SC-X, `docs/scenarios.md`):** two tags only,
-complexity and single or multiple patients (the 7 Delegation scenarios are now Single patient).
-Learners pick Level 1 to 5 (editors keep the practice levels) and see at most two scenarios not
-yet run, the benchmark set first; there is no full list. The benchmark sets stay as they are for
-now. `toddler-in-the-pool` has no levels, so it is never offered.
-
-**Anonymised jobs** (feature 23, `docs/anonymised-jobs.md`): Option C (AJ-L, 28 Nov 2026), the
-app holds no job data. The sixth Quiz button opens an external SharePoint page and "Add a job
-you went to" an external work form, each in a new tab; their addresses are placeholders until
-the owner gives them (8.4 task 2). The Add a job form, the in-app job list, the editor page's
-job sections, the backend's job actions and Drive folders, the daily copy of jobs and scenario
-photos were removed.
-
-**New Complex scenarios** (26 Nov 2026, Claude's drafts, not yet reviewed): for ICP,
-`missed-dialysis`, `missed-her-steroids` and `queen-elizabeth-park-fall` (ICP only, as stretch
-scenarios) and `indigestion-johnsonville` (Paramedic and ICP); for Paramedic,
-`satay-at-the-takeaway`, `breathless-upper-hutt`, `through-the-glass-door`, `blocked-catheter`
-and `wrist-and-a-fever`. There are now 49 scenarios (23, 9 and 17); 8 Complex suit ICP and 13
-suit Paramedic. Editors review them on the editor page.
-
-**Streak days off, sign-up shift, read-only demo and Supabase (29 Nov 2026).** Feature 24 is
-built: in Settings > General a learner picks a 4:4 shift (Green, Red, Brown, Blue) or a 3:3 cycle
-day, and marks leave or swaps (25 days at a time); Make an account asks for the shift too. Days
-off neither add to nor break the streak. The demo now keeps nothing (feature 26); the backend
-half needs the redeploy (8.4 task 1). None of it is seen on a phone yet (automatic tests only).
-The owner chose Supabase (feature 25, `docs/supabase.md`): Microsoft work sign-in plus email
-(email only if IT approval is needed), history carried over, mentors see mentees read only.
-When the owner is back in NZ (about 3 Dec): redeploy the current backend (8.4 task 1), turn on
-MFA and protect `main` (`docs/security.md`, step 0 in `docs/supabase.md`), ask IT
-the question in `docs/supabase.md`, then the Supabase steps there.
-
-**Supabase (5 Dec 2026, feature 25, `docs/supabase.md`).** The database is set up and run; the
-sign-in screen (Google, or email and password, with name and shift), syncing through the
-database, the "old passcode" step and the Sheet copy script are built but only switched on by
-the trial link `?signin=supabase` (SB-I, for the owner to confirm); everyone else still uses
-passcodes. Google sign-in worked on the owner's phone; an email account with a work email
-failed with its message off screen (fixed; cause still to find). The copy SQL is made from the
-three tabs; the manager, editor and mentor parts and the owner's password reset are built behind
-the trial link (SB-J). **Switched over 5 Dec 2026:** the final copy (Edits too) was run and
-`SUPABASE_SIGN_IN_FOR_EVERYONE` is `true`, so everyone signs in through Supabase;
-`?signin=passcode` is an emergency way back for one phone until 5 Jan 2027 (SB-L, confirmed).
-The Sheet stays as a backup. Security Advisor checked (5 Dec): only expected notes, plus leaked
-password protection, which needs the Pro plan (SB-M). The owner's by-hand checks and the first
-edits-sync from Supabase passed (6 Dec). "Forgotten your password?" is now a link that emails the
-owner with the reset steps (SB-N). Left: on 5 Jan 2027, drop the way back (SB-L).
+**Scenarios.** 49 scenarios (Common 23, Undifferentiated 9, Complex 17), two tags (complexity;
+single or multiple patients), learners pick Level 1 to 5 and see at most two up next (SC-W,
+SC-X, `docs/scenarios.md`). The variation cards, re-tags and "give if asked" facts are Claude's
+drafts for editors to check. Points for the owner from the review: CPG 12.12 has no steroids,
+so the anaphylaxis outcome names its additional treatments; `remutaka-motorbike` gained a
+hidden chest injury; Colonial Knob replaced Ōtaki Forks with no helicopter.
+Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-steroids`,
+`queen-elizabeth-park-fall`; Paramedic and ICP `indigestion-johnsonville`; Paramedic
+`satay-at-the-takeaway`, `breathless-upper-hutt`, `through-the-glass-door`, `blocked-catheter`,
+`wrist-and-a-fever`.
 
 **Next.**
 
-1. Editors review the 9 new Complex scenarios. Ideas not yet written: anaphylaxis needing IV
+1. Section 14, one phase per chat, in order.
+2. Editors review the 9 new Complex scenarios. Ideas not yet written: anaphylaxis needing IV
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
-   an RSI decision. Jobs on the SharePoint page can be ideas. Open: whether a
-   new ICP scenario replaces a crash in the ICP benchmark set.
-2. After the Supabase move: the security checklist (feature 27, `docs/security.md`). Its "now"
-   items (MFA, protecting `main`) can be done any time.
-3. Possible: filter the cards by the learner's level; a "Do first" field (SC-T) in place of the
-   note in `bus-v-pedestrians`' intention; the bank of overdoses by medicine class.
+   an RSI decision. Open: whether a new ICP scenario replaces a crash in the ICP benchmark set.
+3. 5 Jan 2027: drop the passcode way back (SB-L).
+4. The security checklist (feature 27, `docs/security.md`); MFA and protecting `main` any time.
+5. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
+   overdoses by medicine class.
 
 Open owner questions: 8.3 items 1 and 2.
 
-**Known gaps and possible follow-ups.** The `demo` tracker is shared by every visitor, so marks
-mix (it could be read-only). A score only compares well when the same mentor rates consistently. Possible: a best score for
-Pick the guideline; changing its second or third guideline; scenario recommendations; adding or
-removing patients of a scenario on the editor page; tap-editing a new scenario's treatment and
-later vitals.
+**Known gaps and possible follow-ups.** A score only compares well when the same mentor rates
+consistently. Possible: a best score for Pick the guideline; changing its second or third
+guideline; scenario recommendations; adding or removing patients of a scenario on the editor
+page; tap-editing a new scenario's treatment and later vitals.
+
+---
+
+## 14. UX and microinteractions plan (feature 28, from the owner's review, 6 Dec 2026)
+
+Findings come from a review run locally at 390 px. Verify each before changing it and check it
+against the Decisions lists in `docs/`. Where there is a design choice, give the owner options
+with their full text before building. One phase per chat; `npm run check` after each.
+
+**How it goes live (owner, 6 Dec 2026, Option B).** Phase 1 is pushed to `main` as usual.
+For Phases 2 to 6, Claude sends before and after phone screenshots (390 px, light and dark) and
+waits for the owner's OK before pushing.
+
+**Owner decisions (6 Dec 2026).** No 5-question or other shortened quiz: a quiz covers a whole
+guideline (or, for the Medicine test, a whole medicine). For time-based review (Medicines quiz)
+consistency matters most: encourage regular study, not shorter sessions.
+
+**Before the phases that need them.**
+
+- Before Phase 2: design the home screen once for items 3, 4, 6, 18 and 22, then build it in
+  stages; add a script that takes 390 px screenshots in light and dark.
+- Before Phase 3: shared motion timings (CSS custom properties), one reduced-motion rule, and a
+  way to animate across redraws that keeps style guide rule 7 (animate the new element, as
+  `completion-ring--just-closed` does).
+- Before Phase 5: record how often learners study now (from `study-streak`), as a baseline.
+
+**Phase 1: Accuracy**
+
+1. Medicine test options drop sub-conditions (an Adenosine indication ends "150/minute, and";
+   the card has two more conditions). Checked 6 Dec: 9 of 458 top-level points on topic cards,
+   across 7 medicines, are cut off; the same points are used as wrong answers.
+
+**Phase 2: Navigation and clarity**
+
+2. Back from quiz screens goes to "All guidelines", not the quiz menu.
+3. Home screen is crowded; guideline sections start below the first screen.
+4. Quiz menu is hidden behind a small pill that looks already selected.
+5. "Quiz" sits with Review/Complete at the bottom of guideline pages, so it looks like a status.
+6. Mixed names: "To learn", "Add to queue", "Guidelines to learn".
+7. End / End test / End quiz discard a round without asking.
+8. Pick the guideline repeats its targets; buttons and drop boxes show only CPG numbers.
+
+**Phase 3: Everyday feedback**
+
+9. Press feedback (scale 0.97, about 100 ms) on all buttons, tiles, answers and ratings.
+10. Marking Complete: button fill and drawn tick. Replace the automatic notes focus
+    (`changeStatus` in `src/events.js`) with an "Add a note?" prompt.
+11. Add to queue: "✓ Added" state and a one-off bump on the "To learn" count.
+
+**Phase 4: Quiz feel**
+
+12. Answer reveal: fade and slide in, about 200 ms.
+13. Rating a card: old card slides out, next slides in, count ticks down.
+14. Right answers pop with a drawn tick; wrong ones shake gently once, then the missed answer is
+    highlighted.
+15. A progress bar in every quiz.
+16. Drag and drop: card lifts, target lights up, card settles into place. Cards moved with
+    arrows glide.
+
+**Phase 5: Motivation and consistency**
+
+17. Richer Medicines quiz finish screen: the rat, what you got right and what's due next.
+18. One "Today's study" button that picks the activity, never a shortened one.
+19. Mastery shown per medicine, with nearby milestones.
+
+**Phase 6: Polish**
+
+20. Style the native-looking dropdowns.
+21. Shrink the review-after-days wheel in Settings.
+22. Make choosing from 85 guidelines quicker (search or section grouping).
+23. Reduce the noise of a comment icon on every bullet.
+
+**Motion rules.** Plain CSS/JS, no new libraries. Everyday motion 100 to 250 ms and never
+blocks input; big celebrations only for rare events. Respect `prefers-reduced-motion`. Never
+rely on colour or motion alone. Where a screen redraws, trigger the animation on the new
+element (see `completion-ring--just-closed`).

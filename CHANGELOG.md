@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-06: UX and microinteractions plan added (plan section 14, feature 28); section 13 shortened;
+  no shortened quizzes (UX-A); Phases 2 to 6 wait for the owner's OK on screenshots.
 - 2026-12-06: "Forgotten your password?" is a link: it emails the owner who needs a reset, with the steps (SB-N).
   The owner's by-hand checks and the first edits-sync from Supabase passed.
 - 2026-12-05: Security Advisor checked: only expected notes, plus leaked password protection (Pro plan only, SB-M);

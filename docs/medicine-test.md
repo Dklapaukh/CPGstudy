@@ -28,3 +28,4 @@
 - MT-E (Claude): not on the editor page.
 - MT-F (owner, 18 Nov 2026): level chosen on the test screen (shared with the Medicines quiz);
   best per medicine and level saved in `medicine-test-<medicine id>`.
+- UX-A (owner, 6 Dec 2026): a test always covers a whole medicine; no shortened test.

@@ -3,6 +3,8 @@
 - **Push every update straight to `main` yourself.** Do not make branches or pull requests and
   do not ask first (the owner's standing instruction, 14 Nov 2026). GitHub Pages serves `main`,
   so a push goes live. Only the daily PDF check opens a pull request, for the owner's review.
+  Exception (6 Dec 2026): Phases 2 to 6 of the UX plan (plan section 14) wait for the owner's OK
+  on before and after phone screenshots before they are pushed.
 - Before each push: `npm run check` must pass (formatting, lint, tests), and add an entry of at
   most two lines at the top of `CHANGELOG.md`.
 - Read only the top of `CHANGELOG.md` (the newest entries); older history is in git.
