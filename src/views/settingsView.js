@@ -12,6 +12,7 @@ import { isDarkMode, setDarkMode } from '../theme.js';
 import { escapeHtml } from '../logic.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
+import { mentorsGroupHtml, loadMentorsOnce } from '../mentorEvents.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -74,7 +75,7 @@ const sharedNote = () =>
 
 /** The General tab: the tracker, dark mode, the review-after wheel and the streak days off. */
 function generalHtml(days) {
-  return `${trackerGroupHtml()}
+  return `${trackerGroupHtml()}${mentorsGroupHtml()}
     <section class="settings-group" aria-label="Appearance">
       <label class="settings-row"><span>Dark mode</span>
       <input class="switch" id="dark-mode-switch" type="checkbox" role="switch"
@@ -100,6 +101,13 @@ export function renderSettingsScreen(showData = false) {
     ${showData ? dataHtml() : generalHtml(days)}</div>`;
   window.scrollTo(0, 0);
   if (!showData) attachListeners(days);
+  if (!showData) loadMentorsOnce(redrawMentors);
+}
+
+/** Redraws the Mentors group after a mentor change, if Settings > General is still showing. */
+export function redrawMentors() {
+  const group = app.querySelector('[aria-label="Mentors"]');
+  if (group) group.outerHTML = mentorsGroupHtml();
 }
 
 /** Tilts and fades the wheel's items away from the middle, like a drum turning. */

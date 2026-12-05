@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-05: Supabase manager, editor and mentor parts and the owner's password reset (run `supabase/schema.sql`
+  again); sign-in refusals now show; the copy script also copies the Edits tab.
 - 2026-12-05: Supabase sign-in built (Google or email, name and shift, old passcode step, syncing) behind
   `?signin=supabase` (SB-I); `scripts/sheet-to-supabase.js` copies the Sheet.
 - 2026-12-05: Database helpers moved to a private schema after the Security Advisor check; run `supabase/schema.sql` again.

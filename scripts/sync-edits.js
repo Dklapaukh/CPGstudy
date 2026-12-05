@@ -16,6 +16,11 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
 import { sendRequest } from '../src/api.js';
+import {
+  SUPABASE_SIGN_IN_FOR_EVERYONE,
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+} from '../src/constants.js';
 import { EDIT_FIELDS, reviewState } from '../src/questionEdits.js';
 import { questionBank } from '../src/editor/questions.js';
 import {
@@ -192,9 +197,38 @@ function writeAllEdits(sheetEdits) {
   return { edits, scenarioEditsById };
 }
 
+/**
+ * The editors' edits as { ok, edits } or { ok: false, error }: from the Sheet (the Apps Script)
+ * until the switch-over to Supabase, then from Supabase's edits table, which anyone may read
+ * (feature 25, SB-I). Supabase sends at most 1000 rows at a time, so it is read page by page.
+ */
+async function fetchEdits() {
+  if (!SUPABASE_SIGN_IN_FOR_EVERYONE) return sendRequest({ action: 'edits' });
+  const edits = {};
+  const pageSize = 1000;
+  for (let offset = 0; ; offset += pageSize) {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/edits?select=id,edit&order=id&limit=${pageSize}&offset=${offset}`,
+      { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } },
+    );
+    if (!response.ok) return { ok: false, error: `Supabase answered ${response.status}` };
+    const rows = await response.json();
+    rows.forEach((row) => {
+      edits[row.id] = row.edit;
+    });
+    if (rows.length < pageSize) break;
+  }
+  // An empty table means the Sheet's Edits tab was never copied: writing nothing would take
+  // every published edit out of the app, so stop instead.
+  if (Object.keys(edits).length === 0) {
+    return { ok: false, error: 'no edits in Supabase (copy the Edits tab first)' };
+  }
+  return { ok: true, edits };
+}
+
 /** Fetches the edits, writes their files and lists the edits that need review. */
 async function main() {
-  const reply = await sendRequest({ action: 'edits' });
+  const reply = await fetchEdits();
   if (!reply.ok) {
     console.error(`The backend refused: ${reply.error}. Is backend/Code.gs redeployed?`);
     process.exit(1);

@@ -18,6 +18,16 @@
  * this folder.
  */
 import { askBackend, refusalMessage, tabPasscode } from '../staffPage.js';
+import { usesSupabase } from '../signInMode.js';
+import {
+  startStaffGoogleSignIn,
+  takeGoogleReturn,
+  submitStaffSignIn,
+  isSignedIn,
+  staffSignOut,
+  staffSignInHtml,
+} from '../staffSupabase.js';
+import { supabaseEditorRequest } from './supabaseEdits.js';
 import { applyTheme } from '../theme.js';
 import {
   EDIT_FIELDS,
@@ -106,7 +116,13 @@ const passcodeStore = tabPasscode('eas-cpg-editor-v1');
 const GUIDELINE_HASH_PREFIX = '#g-';
 const EDITOR_MESSAGES = {
   'bad-edit': 'That edit couldn’t be saved: it is too long.',
+  'not-editor': 'This account isn’t an editor yet. Ask the app’s owner to give it the editor role.',
+  'signed-out': 'Please sign in again.',
 };
+// Supabase sign-in (feature 25) instead of passcodes, on a browser trying it (SB-I).
+const withSupabase = usesSupabase();
+// Refusals that sign the page out.
+const SIGN_OUT_ERRORS = new Set(['not-found', 'not-editor', 'signed-out']);
 
 const app = document.getElementById('editor-app');
 const state = {
@@ -158,13 +174,15 @@ async function request(body) {
   state.isLoading = true;
   state.message = '';
   render();
-  const reply = await askBackend({ ...body, code: state.passcode });
+  const reply = withSupabase
+    ? await supabaseEditorRequest(body)
+    : await askBackend({ ...body, code: state.passcode });
   state.isLoading = false;
   if (reply.ok) {
     state.name = reply.name;
     state.edits = reply.edits || {};
   } else {
-    if (reply.error === 'not-found') signOut();
+    if (SIGN_OUT_ERRORS.has(reply.error)) signOut();
     state.message = refusalMessage(reply.error, EDITOR_MESSAGES);
   }
   render();
@@ -734,7 +752,9 @@ const ADDRESS_SCREENS = [renderNewScenario, renderScenario, renderGuideline];
 /** Draws the screen the state and the address call for. */
 function render() {
   if (!state.name) {
-    app.innerHTML = signInHtml(state.message, state.isLoading);
+    app.innerHTML = withSupabase
+      ? signInHtml(state.message, state.isLoading, staffSignInHtml(state.message, state.isLoading))
+      : signInHtml(state.message, state.isLoading);
     return;
   }
   const viewer = { name: state.name, message: state.message };
@@ -788,9 +808,11 @@ const ACTIONS = {
     if (passcode) signIn(passcode);
   },
   'sign-out': () => {
+    if (withSupabase) staffSignOut();
     signOut();
     render();
   },
+  'staff-google': startStaffGoogleSignIn,
   refresh: () => request({ action: 'editor-open' }),
   open: (id) => {
     state.openId = id;
@@ -943,6 +965,31 @@ window.addEventListener('hashchange', () => {
   window.scrollTo(0, 0);
 });
 
+/** The Supabase email sign-in form: signs in, then opens the editor. */
+async function submitSupabaseSignIn() {
+  state.isLoading = true;
+  state.message = '';
+  render();
+  const result = await submitStaffSignIn();
+  state.isLoading = false;
+  if (result.ok) {
+    request({ action: 'editor-open' });
+    return;
+  }
+  state.message = result.message;
+  render();
+}
+
 applyTheme();
-render();
-if (passcodeStore.load()) signIn(passcodeStore.load());
+if (withSupabase) {
+  app.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (event.target.id === 'staff-sign-in-form') submitSupabaseSignIn();
+  });
+  state.message = takeGoogleReturn();
+  render();
+  if (isSignedIn()) request({ action: 'editor-open' });
+} else {
+  render();
+  if (passcodeStore.load()) signIn(passcodeStore.load());
+}

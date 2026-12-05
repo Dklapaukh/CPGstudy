@@ -17,6 +17,9 @@ import {
 /** Thrown when nobody is signed in any more, so the app must ask them to sign in again. */
 export class SignedOutError extends Error {}
 
+/** Thrown when the database answered but refused (a rule or a function said no). */
+export class DatabaseRefusedError extends Error {}
+
 /* ---------- Pure helpers ---------- */
 
 /** True when the database will accept this change (see STORABLE_ENTRY_ID). */
@@ -73,9 +76,36 @@ async function databaseRequest(path, options = {}) {
     if (!renewedToken) throw new SignedOutError();
     response = await databaseFetch(path, options, renewedToken);
   }
-  if (!response.ok) throw new Error(`The database refused the request (${response.status})`);
+  if (!response.ok) {
+    throw new DatabaseRefusedError(`The database refused the request (${response.status})`);
+  }
   const text = await response.text();
   return text ? JSON.parse(text) : null;
+}
+
+/**
+ * Every row a table or function gives for `path` (a PostgREST address with its own select and
+ * order), page by page, since the database sends at most ENTRIES_PAGE_SIZE rows at a time.
+ */
+export async function readAllRows(path) {
+  const rows = [];
+  const joiner = path.includes('?') ? '&' : '?';
+  for (let offset = 0; ; offset += ENTRIES_PAGE_SIZE) {
+    const page = await databaseRequest(
+      `${path}${joiner}limit=${ENTRIES_PAGE_SIZE}&offset=${offset}`,
+    );
+    rows.push(...(page || []));
+    if (!page || page.length < ENTRIES_PAGE_SIZE) return rows;
+  }
+}
+
+/**
+ * Changes rows of a table: `method` POST (add, or with ?on_conflict= and `merge` replace),
+ * PATCH or DELETE; `path` names the table and its filters.
+ */
+export function changeRows(path, method, body, merge = false) {
+  const prefer = merge ? 'resolution=merge-duplicates,return=minimal' : 'return=minimal';
+  return databaseRequest(path, { method, prefer, body });
 }
 
 /** The signed-in person's entries edited after `since` (0 = all), page by page. */

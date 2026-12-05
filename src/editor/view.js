@@ -63,8 +63,16 @@ const BOX_LABELS = { ...FIELD_LABELS, steps: 'Step', wrong: 'Wrong answer' };
 
 const asText = (value) => (Array.isArray(value) ? value.join('\n') : String(value ?? ''));
 
-/** The sign-in screen, with an optional message. `isLoading` greys the button while waiting. */
-export function signInHtml(message, isLoading) {
+/**
+ * The sign-in screen, with an optional message. `isLoading` greys the button while waiting.
+ * `accountFormHtml` is the Supabase sign-in form (staffSupabase.js), drawn instead of the
+ * passcode box.
+ */
+export function signInHtml(message, isLoading, accountFormHtml = '') {
+  if (accountFormHtml) {
+    return `${coverHtml({ labelHtml: PAGE_NAME, subtitleHtml: 'Quiz question and scenario editor · sign in' })}
+    <main class="page-padding">${accountFormHtml}${aiNoticeHtml()}</main>`;
+  }
   const subtitleHtml = 'Quiz question and scenario editor · enter your passcode';
   return `${coverHtml({ labelHtml: PAGE_NAME, subtitleHtml })}
     <main class="page-padding">${warningHtml(message)}

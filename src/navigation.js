@@ -63,6 +63,7 @@ export function showLogin(message, typedValue) {
   const backLabel = state.passcode ? state.label : null;
   if (usesSupabase()) renderSignIn(message, typedValue, backLabel);
   else renderLogin(message, typedValue, backLabel);
+  if (message) window.scrollTo(0, 0); // the message is at the top; on a phone it can be off screen
 }
 
 /** Goes back from the Switch tracker screen to the tracker that is still open. */
@@ -111,6 +112,7 @@ export function showSignup(details = {}) {
   state.screen = SCREEN.LOGIN; // background syncing pauses, as on the passcode screen
   state.signupContext = { created: details.created || null, shownAt: Date.now() };
   renderSignup({ ...details, withEmail: usesSupabase() });
+  if (details.message) window.scrollTo(0, 0); // as showLogin: bring the message into view
 }
 
 /**

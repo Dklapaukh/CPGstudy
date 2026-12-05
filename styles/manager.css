@@ -178,3 +178,14 @@
     display: none;
   }
 }
+
+/* Supabase sign-in (feature 25): a manager's Mentors list. */
+.mentor-links {
+  padding-left: 1.2em;
+}
+.mentor-link {
+  margin-bottom: 0.5em;
+}
+.mentor-link .switch-button {
+  margin-left: 0.5em;
+}

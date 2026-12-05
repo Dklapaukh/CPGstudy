@@ -108,6 +108,10 @@ export const MESSAGES = {
   EMAIL_INVALID: 'That email address doesn’t look right. Please check it.',
   PASSWORD_TOO_SHORT: 'Please choose a password of at least 8 characters.',
   PASSWORD_NEEDED: 'Please type your password.',
+  PASSWORD_WEAK:
+    'That password was turned down as too easy to guess. Please try a longer one with letters, numbers and a symbol.',
+  AUTH_REFUSED:
+    'That didn’t work. Please try again; if it happens again, tell the app’s owner this code',
   SIGN_IN_REFUSED: 'That email and password don’t match an account. Please check them.',
   ACCOUNT_EXISTS: 'There’s already an account with that email. Sign in with it instead.',
   TOO_MANY_TRIES: 'Too many tries. Please wait a few minutes and try again.',

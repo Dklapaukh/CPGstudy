@@ -159,12 +159,16 @@ export function overTimeHtml(range, weeks, subject) {
 /**
  * The team screen. `viewer` is { name, role, message }; `rows` is one teamRow per tracker with
  * its `index`; `scenarios` is { totals, groups, struggled, competencies } for the whole team; `overTime` is
- * ready-made markup for the charts.
+ * ready-made markup for the charts. With Supabase sign-in, `viewer.nobodyHtml` is what to show
+ * when nobody is shared with them and `extrasHtml` the Mentors and password sections.
  */
-export function teamHtml(viewer, rows, scenarios, overTime) {
+export function teamHtml(viewer, rows, scenarios, overTime, extrasHtml = '') {
   const header =
     coverHtml(`Signed in as ${viewer.name}`, SIGNED_IN_BUTTONS) +
     `<div class="page-padding">${warningHtml(viewer.message)}</div>`;
+  if (rows.length === 0 && viewer.nobodyHtml) {
+    return `${header}<main class="page-padding">${viewer.nobodyHtml}${extrasHtml}</main>`;
+  }
   if (rows.length === 0) {
     return `${header}<main class="page-padding"><p class="subtitle">No trackers are assigned to
       ${escapeHtml(viewer.name)} yet. The admin adds them in the Assignments tab of the Google
@@ -205,7 +209,7 @@ export function teamHtml(viewer, rows, scenarios, overTime) {
       anything was saved on the tracker. Scenario score is the average of each scenario’s
       latest rated run.</p>
     ${teamScenariosHtml(scenarios)}
-    ${overTime}</main>`;
+    ${overTime}${extrasHtml}</main>`;
 }
 
 /** The complexity and scene load table: runs, and average first and latest scores. */

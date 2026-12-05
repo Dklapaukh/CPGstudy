@@ -41,6 +41,8 @@ import {
 import { rosterFromChoice, saveRoster } from './daysOffState.js';
 import { todayNumber } from './streakState.js';
 import { renderAccountDetails, renderOldPasscode } from './views/accountSetupView.js';
+import { redrawMentors } from './views/settingsView.js';
+import { showMentorCode, addMentor, removeMentorLink } from './mentorEvents.js';
 import { SCREEN, MESSAGES, OLD_PASSCODE_KEY, SETTINGS_HASH } from './constants.js';
 
 const byId = (id) => document.getElementById(id);
@@ -264,6 +266,8 @@ export function startWithSupabase() {
 }
 
 export const accountClickActions = {
+  'mentor-show-code': () => showMentorCode(redrawMentors),
+  'mentor-remove': (element) => removeMentorLink(element, redrawMentors),
   'google-sign-in': startGoogleSignIn,
   'open-demo': openDemo,
   'finish-account-setup': finishAccountSetup,
@@ -277,4 +281,5 @@ export const accountFormActions = {
   'email-signup-form': submitEmailSignup,
   'account-details-form': submitAccountDetails,
   'old-passcode-form': submitOldPasscode,
+  'add-mentor-form': () => addMentor(redrawMentors),
 };

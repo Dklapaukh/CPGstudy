@@ -2,6 +2,8 @@
 // reads the Trackers, Data and History tabs downloaded as CSV files and writes SQL files to paste,
 // in order, into Supabase's SQL Editor. Passcodes are written only as a SHA-256 of the lower-case,
 // trimmed passcode, as claim_old_passcode in supabase/schema.sql looks them up.
+// The Edits tab (the editors' question and scenario changes) is copied too when its CSV is in
+// the folder: it replaces the edits table, so copy it just before the switch-over (SB-I).
 // Usage: node scripts/sheet-to-supabase.js <folder holding the CSV files>
 // The SQL files go into the same folder. They hold everyone's progress: never commit them.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -17,6 +19,11 @@ const STATUSES = new Set(['i', 'v', 'c']);
 const TRACKER = { LABEL: 0, PASSCODE: 1 };
 const DATA = { PASSCODE: 1, ID: 2, STATUS: 3, NOTE: 4, UPDATED: 5 };
 const HISTORY = { PASSCODE: 0, ENTRY: 1, VALUE: 2, TIME: 3, SOURCE: 4 };
+const EDIT = { ID: 0, EDIT: 1, UPDATED: 3 };
+// As the edits table's checks in supabase/schema.sql.
+const EDIT_ID_PATTERN = /^[A-Za-z0-9_.|-]{1,120}$/;
+const MAX_EDIT_LENGTH = 20000;
+const CLEAR_EDITS = 'delete from public.edits;\n';
 // Clears the tables first, so running every file again from the first starts afresh. Claims
 // already made are kept.
 const CLEAR_TABLES =
@@ -105,6 +112,34 @@ function historyRowsOf(historyRows, isKnown, countRounded) {
 }
 
 /**
+ * edits rows from the Edits tab's rows: [id, edit JSON, updated time]. Rows the table would
+ * refuse (a bad id, not a JSON object, too long) are counted in `skipped` and left out.
+ */
+export function editRowsOf(editRows) {
+  const rows = [];
+  let skipped = 0;
+  editRows.slice(1).forEach((row) => {
+    const id = String(row[EDIT.ID] || '').trim();
+    if (!id) return;
+    let edit = null;
+    try {
+      edit = JSON.parse(row[EDIT.EDIT]);
+    } catch {
+      // counted below
+    }
+    const isObject = edit && typeof edit === 'object' && !Array.isArray(edit);
+    const text = isObject ? JSON.stringify(edit) : '';
+    if (!EDIT_ID_PATTERN.test(id) || !isObject || text.length > MAX_EDIT_LENGTH) {
+      skipped++;
+      return;
+    }
+    const updated = Date.parse(row[EDIT.UPDATED]);
+    rows.push([id, text, new Date(Number.isNaN(updated) ? Date.now() : updated).toISOString()]);
+  });
+  return { rows, skipped };
+}
+
+/**
  * The legacy tables' rows from the three tabs' CSV rows (each with its header row):
  * { trackers, entries, history, rounded } where `rounded` counts times the Sheet shortened.
  */
@@ -142,8 +177,11 @@ function insertStatements(table, columns, rows) {
 
 /** The SQL files' texts: the clearing first, then the inserts, at most maxBytes each. */
 export function sqlFiles(tables, maxBytes = MAX_FILE_BYTES) {
+  const hasEdits = Array.isArray(tables.edits);
   const statements = [
     CLEAR_TABLES,
+    ...(hasEdits ? [CLEAR_EDITS] : []),
+    ...(hasEdits ? insertStatements('edits', 'id, edit, updated_at', tables.edits) : []),
     ...insertStatements('legacy_trackers', 'passcode_hash, label', tables.trackers),
     ...insertStatements('legacy_entries', 'passcode_hash, id, s, n, t', tables.entries),
     ...insertStatements(
@@ -161,9 +199,13 @@ export function sqlFiles(tables, maxBytes = MAX_FILE_BYTES) {
   return files;
 }
 
-/** The CSV file in `folder` whose name ends with `tab`.csv (Sheets names them "<Sheet> - <tab>.csv"). */
-function readTab(folder, tab) {
+/**
+ * The CSV file in `folder` whose name ends with `tab`.csv (Sheets names them "<Sheet> - <tab>.csv"),
+ * or null for a missing optional tab.
+ */
+function readTab(folder, tab, optional = false) {
   const name = readdirSync(folder).find((file) => file.toLowerCase().endsWith(`${tab}.csv`));
+  if (!name && optional) return null;
   if (!name) throw new Error(`No ${tab}.csv in ${folder}: download the ${tab} tab as CSV.`);
   return parseCsv(readFileSync(join(folder, name), 'utf8').replace(/^\uFEFF/, ''));
 }
@@ -175,6 +217,9 @@ function main(folder) {
     dataRows: readTab(folder, 'data'),
     historyRows: readTab(folder, 'history'),
   });
+  const editRows = readTab(folder, 'edits', true);
+  const edits = editRows ? editRowsOf(editRows) : null;
+  if (edits) tables.edits = edits.rows;
   const files = sqlFiles(tables);
   files.forEach((text, index) => {
     writeFileSync(join(folder, `supabase-copy-${index + 1}.sql`), text);
@@ -184,6 +229,11 @@ function main(folder) {
       `${tables.history.length} history rows in ${files.length} file(s): paste each into the ` +
       'SQL Editor and press Run, in order (supabase-copy-1.sql first).',
   );
+  if (edits) {
+    console.log(`${edits.rows.length} editors' edits copied too (${edits.skipped} left out).`);
+  } else {
+    console.log("No Edits.csv: the editors' edits were not copied (needed at the switch-over).");
+  }
   if (tables.rounded) {
     console.log(`Warning: ${tables.rounded} times were shortened by the Sheet (E notation).`);
   }

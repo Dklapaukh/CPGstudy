@@ -113,7 +113,8 @@ test('the sign-in forms say what is missing, in order', () => {
 test('Supabase’s and claim_old_passcode’s refusals have plain messages', () => {
   assert.equal(authErrorMessage('invalid_credentials'), MESSAGES.SIGN_IN_REFUSED);
   assert.equal(authErrorMessage('user_already_exists'), MESSAGES.ACCOUNT_EXISTS);
-  assert.equal(authErrorMessage('something_new'), MESSAGES.GENERIC_ERROR);
+  assert.equal(authErrorMessage('something_new'), `${MESSAGES.AUTH_REFUSED} (something_new)`);
+  assert.equal(authErrorMessage('weak_password'), MESSAGES.PASSWORD_WEAK);
   assert.equal(oldPasscodeErrorMessage({ error: 'busy' }), MESSAGES.OLD_PASSCODE_BUSY);
   assert.equal(oldPasscodeErrorMessage({ error: 'not-found' }), MESSAGES.OLD_PASSCODE_NOT_FOUND);
   assert.equal(oldPasscodeErrorMessage(null), MESSAGES.GENERIC_ERROR);

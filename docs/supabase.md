@@ -1,8 +1,9 @@
 # Moving to Supabase (being built)
 
 The owner chose Supabase as the new backend (plan 8.3 item 3, Option C; 29 Nov 2026). The
-database, the sign-in screens, syncing and the copy script are built; everyone still uses
-passcodes until the switch-over (SB-I). This page says how it works, in plain words, and the steps.
+database, the sign-in screens, syncing, the copy script, the manager, editor and mentor parts
+and the owner's password reset are built; everyone still uses passcodes until the switch-over
+(SB-I). This page says how it works, in plain words, and the steps.
 
 ## How it works now and after
 
@@ -44,16 +45,25 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   sign-in pass is renewed in its last minute (`src/supabaseAuth.js`); if it can no longer be
   renewed, the app asks the person to sign in again. The app talks to Supabase with plain
   `fetch`, so it loads no extra library.
-- The manager and editor pages sign in the same way; who is a manager or editor is a table
-  instead of a Sheet tab.
+- The manager and editor pages sign in the same way (`src/staffSupabase.js`; someone signed in
+  to the app is already signed in there); who is a manager or editor is the `roles` table
+  instead of a Sheet tab. The manager page builds its numbers from the database
+  (`src/manager/supabaseStats.js`, the same numbers the Apps Script gave); the editor page reads
+  and saves the `edits` table (`src/editor/supabaseEdits.js`).
 - **Mentors** (SB-C, SB-E, SB-H): a mentor can see where each mentee is up to, read only, using
-  the manager page's tables for their mentees. A mentee adds their mentor in Settings with a
-  one-time code shown in the mentor's app (not by email, since email addresses are not checked)
-  and can remove them; managers can also assign mentors on the manager page.
+  the manager page's tables for their mentees. In Settings > General, Mentors
+  (`src/mentorEvents.js`): "Show my code" gives a mentor a one-time code (a day); the mentee types
+  it in "Add a mentor" (not by email, since email addresses are not checked). Either side can
+  Remove the link. A manager's team page has a Mentors section to make one team member the
+  mentor of another, or remove that.
 - **Sign-in** (SB-H): "Sign in with Google" (no password; Google checks the email), or email and
   password for anyone without a Google account. No emails are sent ("Confirm email" off), so
-  Supabase needs no email service. A forgotten password is reset by the owner (a button on the
-  manager page). Emailed codes can come later if a web address is bought.
+  Supabase needs no email service. A forgotten password is reset by the owner: the manager
+  page's "Reset a password" (only for the `owner` role) makes a new 12-character password to
+  send them, marks their email as confirmed and signs them out everywhere. Emailed codes can
+  come later if a web address is bought.
+- When Supabase turns a sign-in or sign-up down, the message is scrolled into view and names
+  its reason; one with no message of its own shows Supabase's code, for the owner.
 - **Days off:** the roster becomes each person's own (today it is shared by a tracker).
 
 ## The database (`supabase/schema.sql`)
@@ -65,17 +75,23 @@ Every table has row level security on, so each rule below is enforced by the dat
 | `profiles`     | each account's name                                       | yourself, your managers and mentors | your own name                                       |
 | `entries`      | everything the app saves (as the Data tab)                | yourself only                       | yourself only                                       |
 | `history`      | status changes, quiz scores, scenario runs                | yourself, your managers and mentors | the database only                                   |
-| `roles`        | who is a manager or editor                                | your own row                        | the owner (Table Editor)                            |
+| `roles`        | who is a manager, editor or the owner                     | your own row                        | the owner (Table Editor)                            |
 | `team_members` | which people each manager sees                            | the rows about you                  | the owner (Table Editor)                            |
 | `mentor_links` | which mentees each mentor sees                            | the rows about you                  | made by a code or a manager; either side can remove |
 | `edits`        | editors' question and scenario changes                    | anyone                              | editors                                             |
 | `legacy_*`     | the Sheet's data, passcodes kept only as a scrambled hash | nobody directly                     | nobody                                              |
 
-The app can call only five functions (`viewer_entries`, `new_mentor_code`, `add_mentor`,
-`assign_mentor`, `claim_old_passcode`), each checking who is asking; the helpers are in the
-`private` schema, which the app cannot reach. The Security Advisor's remaining notes are
-expected: "RLS Enabled No Policy" on `mentor_codes`, `legacy_*` and `claim_attempts` (nobody may
-touch them directly) and "Signed-In Users Can Execute" for those five functions.
+The app can call only these functions, each checking who is asking: `viewer_entries`,
+`new_mentor_code`, `add_mentor`, `assign_mentor`, `unassign_mentor`, `my_mentor_links`,
+`team_mentor_links`, `claim_old_passcode` and `reset_password` (the `owner` role only). The
+helpers are in the `private` schema, which the app cannot reach. The Security Advisor's
+remaining notes are expected: "RLS Enabled No Policy" on `mentor_codes`, `legacy_*` and
+`claim_attempts` (nobody may touch them directly) and "Signed-In Users Can Execute" for those
+functions.
+
+**Giving someone a role** (Supabase > Table Editor > `roles` > Insert row): `user_id` is their
+account's id (Authentication > Users, the "UID" column) and `role` is `manager`, `editor` or
+`owner`. A manager's team is rows in `team_members` (`manager_id`, `member_id`).
 
 Managers and mentors read others' progress only through `viewer_entries()`, which leaves notes
 out and keeps only the numbers the manager page shows (dates marked, quiz scores, flashcard
@@ -104,7 +120,15 @@ tabs (File > Download > Comma-separated values, one tab at a time). Run
 `supabase-copy-1.sql` (and more if large) beside them. Paste each into the SQL Editor and press
 Run, in order; the first file empties the legacy tables, so running all of them again starts
 afresh (claims already made are kept). The files hold everyone's progress: never commit them
-(`.gitignore` keeps `*.csv` and these files out). The demo tracker is not copied.
+(`.gitignore` keeps `*.csv` and these files out). The demo tracker is not copied, nor rows of a
+passcode no longer in the Trackers tab.
+
+**The editors' edits:** download the Edits tab too, into the same folder, for the copy just
+before the switch-over. With `Edits.csv` there, the first file also replaces the `edits` table
+with the Sheet's edits. Until the switch-over the daily edits copy (`scripts/sync-edits.js`)
+reads the Sheet; after it, Supabase, and it stops rather than publish an empty set if the Edits
+tab was never copied. Edits made on the editor page while trying Supabase are not published
+and are replaced by that copy.
 
 ## Staying awake and costs
 
@@ -139,6 +163,12 @@ fallback.
 - 5 Dec 2026: Claude built the sign-in screens, the first-sign-in steps, syncing through the
   database, the old passcode step and the copy script, behind the trial link (SB-I); tested with
   a fake Supabase only. Next: the owner tries it on a phone, then copies the Sheet.
+- 5 Dec 2026 (evening): the owner's Google sign-in worked on the phone. Making an email account
+  with a work email "reset the page" and the account could not sign in: Supabase's refusal was
+  drawn at the top of the form, off screen (now fixed; the reason shows). The cause is still to
+  find (Confirm email is off, checked). Claude ran the copy script on the three tabs (7 trackers,
+  67 entries, 36 history rows) and built the manager, editor and mentor parts and the password
+  reset (all behind the trial link; `supabase/schema.sql` must be run again for them).
 
 ## Steps
 
@@ -159,11 +189,14 @@ fallback.
    Editor and press Run.
 4. Download the Sheet's tabs as CSV files for the copy script.
 
-**Claude:** the tables and RLS rules, the sign-in screen, switching sync over, the copy script
-and the "old passcode" step are done. Still to do: the manager, editor and mentor pages (they
-still use the Sheet), a password reset button for the owner, and the Security Advisor check.
-Then the owner tests on their phone, copies the Sheet once more just before the switch-over, and
-Claude sets `SUPABASE_SIGN_IN_FOR_EVERYONE` to `true`.
+**Claude:** all built. Still to do: the Security Advisor check after the schema is run again.
+
+**Owner, next:** run `supabase/schema.sql` again; paste `supabase-copy-1.sql` (sent in the chat,
+not in the repo) into the SQL Editor and Run; give your account the `owner` role (and `manager`,
+`editor` to try those pages); try the manager and editor pages and Settings > Mentors on the
+phone that has the trial link; try making an email account again and send Claude the message
+if it fails. Then, just before the switch-over: download Trackers, Data, History and Edits,
+Claude makes the copy once more, and sets `SUPABASE_SIGN_IN_FOR_EVERYONE` to `true`.
 
 ## Decisions
 
@@ -187,3 +220,8 @@ Claude sets `SUPABASE_SIGN_IN_FOR_EVERYONE` to `true`.
   tries it with `?signin=supabase`. A passcode open on a phone at the switch-over is offered in
   the old passcode step. The Sheet's Edits, Managers, Editors and Assignments tabs are not
   copied (roles and teams are set in the Table Editor).
+- SB-J (Claude, 5 Dec 2026, for the owner to confirm): the Edits tab is copied after all (at the
+  switch-over), since the daily edits copy would otherwise publish an empty set; the owner's
+  role is `owner` in `roles`; a reset makes a random password for the owner to pass on (no
+  emails); the mentor part is in Settings > General, Mentors, and a mentor's view is the
+  manager page.

@@ -233,10 +233,12 @@ the question in `docs/supabase.md`, then the Supabase steps there.
 sign-in screen (Google, or email and password, with name and shift), syncing through the
 database, the "old passcode" step and the Sheet copy script are built but only switched on by
 the trial link `?signin=supabase` (SB-I, for the owner to confirm); everyone else still uses
-passcodes. Tested with a fake Supabase only. Next: the owner tries the trial link on a phone
-(after setting the Site URL, see the doc), then sends the Sheet's three tabs as CSV for the copy;
-then Claude does the manager, editor and mentor pages and a password reset button, and the
-switch-over.
+passcodes. Google sign-in worked on the owner's phone; an email account with a work email
+failed with its message off screen (fixed; cause still to find). The copy SQL is made from the
+three tabs; the manager, editor and mentor parts and the owner's password reset are built behind
+the trial link (SB-J). Next (owner): run `supabase/schema.sql` again, paste the copy, give
+yourself the `owner` role, try the pages (steps in the doc). Then the switch-over: the four tabs
+(Edits too) copied once more and `SUPABASE_SIGN_IN_FOR_EVERYONE` set to `true`.
 
 **Next.**
 

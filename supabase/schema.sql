@@ -10,7 +10,7 @@
 --   profiles        one per account: the name shown to mentors and managers
 --   entries         everything the app saves (as the Sheet's Data tab): id, s, n, t per person
 --   history         status changes, quiz scores and scenario runs over time (the History tab)
---   roles           who is a manager or an editor (set by the owner in the Table Editor)
+--   roles           who is a manager, an editor or the owner (set in the Table Editor)
 --   team_members    which people each manager sees (the Assignments tab; set by the owner)
 --   mentor_links    which mentees each mentor sees (made by the app, SB-E)
 --   mentor_codes    one-time codes a mentor shows a mentee (made and used by the app)
@@ -69,9 +69,13 @@ create index if not exists history_user_id on public.history (user_id);
 
 create table if not exists public.roles (
   user_id uuid not null references public.profiles (id) on delete cascade,
-  role text not null check (role in ('manager', 'editor')),
+  role text not null check (role in ('manager', 'editor', 'owner')),
   primary key (user_id, role)
 );
+-- From the first version, which allowed only manager and editor: allow owner too.
+alter table public.roles drop constraint if exists roles_role_check;
+alter table public.roles add constraint roles_role_check
+  check (role in ('manager', 'editor', 'owner'));
 
 create table if not exists public.team_members (
   manager_id uuid not null references public.profiles (id) on delete cascade,
@@ -371,6 +375,81 @@ begin
 end;
 $$;
 
+-- The signed-in person's mentors and mentees, with names, for Settings > Account. A mentee
+-- cannot read their mentor's profile (the rules let mentors see mentees, not the other way), so
+-- the names come through here. relation is 'mentor' (they mentor me) or 'mentee'.
+create or replace function public.my_mentor_links()
+returns table (person uuid, name text, relation text)
+language sql stable security definer set search_path = '' as $$
+  select ml.mentor_id, p.name, 'mentor' from public.mentor_links ml
+  join public.profiles p on p.id = ml.mentor_id where ml.mentee_id = auth.uid()
+  union all
+  select ml.mentee_id, p.name, 'mentee' from public.mentor_links ml
+  join public.profiles p on p.id = ml.mentee_id where ml.mentor_id = auth.uid();
+$$;
+
+-- For a manager: every mentor link between two people of their team, with names.
+create or replace function public.team_mentor_links()
+returns table (mentor_id uuid, mentor_name text, mentee_id uuid, mentee_name text)
+language sql stable security definer set search_path = '' as $$
+  select ml.mentor_id, mp.name, ml.mentee_id, ep.name
+  from public.mentor_links ml
+  join public.profiles mp on mp.id = ml.mentor_id
+  join public.profiles ep on ep.id = ml.mentee_id
+  where private.has_role('manager')
+    and exists (select 1 from public.team_members tm
+      where tm.manager_id = auth.uid() and tm.member_id = ml.mentor_id)
+    and exists (select 1 from public.team_members tm
+      where tm.manager_id = auth.uid() and tm.member_id = ml.mentee_id);
+$$;
+
+-- A manager ends a mentor link between two people of their team.
+create or replace function public.unassign_mentor(mentor uuid, mentee uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.has_role('manager') or not exists (
+    select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = mentor
+  ) or not exists (
+    select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = mentee
+  ) then
+    raise exception 'Only a manager can remove mentors within their team';
+  end if;
+  delete from public.mentor_links ml where ml.mentor_id = mentor and ml.mentee_id = mentee;
+end;
+$$;
+
+/* ---------- The owner's password reset (SB-H) ---------- */
+
+-- No emails are sent, so a forgotten password is reset by the owner (role 'owner' in roles) on
+-- the manager page. Sets the new password, marks the email as confirmed (so an account made
+-- while "Confirm email" was on can sign in) and signs the account out everywhere. Returns false
+-- when no account has that email.
+create or replace function public.reset_password(account_email text, new_password text)
+returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  found_id uuid;
+begin
+  if not private.has_role('owner') then
+    raise exception 'Only the owner can reset passwords';
+  end if;
+  if char_length(coalesce(new_password, '')) < 8 then
+    raise exception 'The new password must be at least 8 characters';
+  end if;
+  update auth.users u
+  set encrypted_password = extensions.crypt(new_password, extensions.gen_salt('bf')),
+    email_confirmed_at = coalesce(u.email_confirmed_at, now()),
+    updated_at = now()
+  where lower(u.email) = lower(trim(account_email))
+  returning u.id into found_id;
+  if found_id is null then
+    return false;
+  end if;
+  delete from auth.sessions s where s.user_id = found_id;
+  return true;
+end;
+$$;
+
 /* ---------- Manager and mentor page ---------- */
 
 -- The entries of everyone the signed-in person may see (not their own), for the manager page's
@@ -524,12 +603,16 @@ revoke all on public.mentor_codes, public.legacy_trackers, public.legacy_entries
 revoke all on public.profiles, public.entries, public.history, public.roles,
   public.team_members, public.mentor_links from anon;
 
--- Functions: only signed-in people may call the five the app uses; each checks who is asking.
+-- Functions: only signed-in people may call the ones the app uses; each checks who is asking.
 revoke execute on function public.new_mentor_code(), public.add_mentor(text),
-  public.assign_mentor(uuid, uuid), public.viewer_entries(), public.claim_old_passcode(text)
+  public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
+  public.my_mentor_links(), public.team_mentor_links(), public.viewer_entries(),
+  public.claim_old_passcode(text), public.reset_password(text, text)
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
-  public.assign_mentor(uuid, uuid), public.viewer_entries(), public.claim_old_passcode(text)
+  public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
+  public.my_mentor_links(), public.team_mentor_links(), public.viewer_entries(),
+  public.claim_old_passcode(text), public.reset_password(text, text)
   to authenticated;
 -- The helpers: the rules need has_role and can_view; nobody calls the rest directly.
 revoke execute on all functions in schema private from public, anon, authenticated;

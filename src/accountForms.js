@@ -33,14 +33,18 @@ const AUTH_ERROR_MESSAGES = {
   invalid_credentials: MESSAGES.SIGN_IN_REFUSED,
   user_already_exists: MESSAGES.ACCOUNT_EXISTS,
   email_exists: MESSAGES.ACCOUNT_EXISTS,
-  weak_password: MESSAGES.PASSWORD_TOO_SHORT,
+  weak_password: MESSAGES.PASSWORD_WEAK,
   email_address_invalid: MESSAGES.EMAIL_INVALID,
   validation_failed: MESSAGES.EMAIL_INVALID,
   over_request_rate_limit: MESSAGES.TOO_MANY_TRIES,
 };
 
-/** The message for a sign-in or sign-up that Supabase refused, from its error code. */
-export const authErrorMessage = (code) => AUTH_ERROR_MESSAGES[code] || MESSAGES.GENERIC_ERROR;
+/**
+ * The message for a sign-in or sign-up that Supabase refused, from its error code. A code with no
+ * message of its own is shown, so the person can pass it on to the owner.
+ */
+export const authErrorMessage = (code) =>
+  AUTH_ERROR_MESSAGES[code] || `${MESSAGES.AUTH_REFUSED} (${code || 'unknown'})`;
 
 /** The message for an old passcode claim_old_passcode refused ('not-found' or 'busy'). */
 export function oldPasscodeErrorMessage(reply) {

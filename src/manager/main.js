@@ -16,7 +16,7 @@ import { liveScenarios } from '../scenarioEdits.js';
 import { quizGuidelines } from '../guidelineQuizRounds.js';
 import { buildQuizCards } from '../quizCards.js';
 import { dayNumber } from '../quizSchedule.js';
-import { QUIZ_SECTION_NAME } from '../constants.js';
+import { QUIZ_SECTION_NAME, MESSAGES } from '../constants.js';
 import {
   historyFor,
   statusCounts,
@@ -37,6 +37,25 @@ import {
   competencyAverages,
 } from './stats.js';
 import { signInHtml, teamHtml, personHtml, overTimeHtml } from './view.js';
+import { usesSupabase } from '../signInMode.js';
+import { readAllRows } from '../supabaseData.js';
+import {
+  startStaffGoogleSignIn,
+  takeGoogleReturn,
+  submitStaffSignIn,
+  isSignedIn,
+  signedInUserId,
+  staffSignOut,
+  staffTry,
+  staffCall,
+} from '../staffSupabase.js';
+import { statsFromSupabase, viewerRole, UNNAMED } from './supabaseStats.js';
+import {
+  supabaseSignInHtml,
+  nobodyYetHtml,
+  mentorsSectionHtml,
+  passwordResetHtml,
+} from './supabaseView.js';
 
 // The passcode is kept for this browser tab only. Separate from the study app's saved data on
 // purpose.
@@ -56,7 +75,20 @@ const state = {
   trackers: [],
   history: [],
   range: recentRange(),
+  // With Supabase sign-in (feature 25) only:
+  supabase: usesSupabase(),
+  emailValue: '', // refills the sign-in email box after a message
+  isOwner: false,
+  isManager: false,
+  team: [], // a manager's team [{ id, label }], for the Mentors section
+  mentorLinks: [], // a manager's team_mentor_links() rows
+  mentorMessage: '',
+  resetMessage: '',
+  resetResult: null, // { email, password } just made, shown once
 };
+// Letters and digits that cannot be mistaken for each other, for new passwords.
+const PASSWORD_LETTERS = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const NEW_PASSWORD_LENGTH = 12;
 let cachedContent = null;
 
 /** The last DEFAULT_RANGE_WEEKS weeks as date-box text: { from, to }. */
@@ -106,6 +138,136 @@ async function loadStats(passcode) {
   render();
 }
 
+/**
+ * Everything the page shows with Supabase sign-in, read in one go: the viewer's name and roles,
+ * the people they may see, those people's entries (numbers only, viewer_entries) and history,
+ * whether they mentor anyone and, for a manager, their team and its mentor links.
+ */
+async function readSupabaseStats() {
+  const me = signedInUserId();
+  const [roles, profiles, entries, historyRows, myLinks] = await Promise.all([
+    readAllRows('roles?select=role'),
+    readAllRows('profiles?select=id,name&order=name'),
+    readAllRows('rpc/viewer_entries?select=user_id,id,s,n,t&order=user_id,id'),
+    readAllRows(`history?select=user_id,entry_id,value,at,source&user_id=neq.${me}&order=row_id`),
+    readAllRows('rpc/my_mentor_links?select=relation'),
+  ]);
+  const viewer = viewerRole(
+    roles,
+    myLinks.some((link) => link.relation === 'mentee'),
+  );
+  const own = profiles.find((profile) => profile.id === me);
+  const people = profiles.filter((profile) => profile.id !== me);
+  let team = [];
+  let mentorLinks = [];
+  if (viewer.isManager) {
+    const [members, links] = await Promise.all([
+      readAllRows(`team_members?select=member_id&manager_id=eq.${me}`),
+      readAllRows('rpc/team_mentor_links?select=*'),
+    ]);
+    const inTeam = new Set(members.map((member) => member.member_id));
+    team = people
+      .filter((person) => inTeam.has(person.id))
+      .map((person) => ({ id: person.id, label: person.name || UNNAMED }));
+    mentorLinks = links;
+  }
+  return {
+    viewer: { ...viewer, name: (own && own.name) || UNNAMED },
+    ...statsFromSupabase(people, entries, historyRows),
+    team,
+    mentorLinks,
+  };
+}
+
+/** loadStats with Supabase sign-in. */
+async function loadSupabaseStats() {
+  state.isLoading = true;
+  state.message = '';
+  render();
+  const result = await staffTry(readSupabaseStats);
+  state.isLoading = false;
+  if (result.ok) {
+    const { viewer, trackers, history, team, mentorLinks } = result.reply;
+    state.viewer = { name: viewer.name, role: viewer.role || 'account' };
+    state.isOwner = viewer.isOwner;
+    state.isManager = viewer.isManager;
+    state.trackers = trackers;
+    state.history = withScenarioRuns(history, trackers);
+    state.team = team;
+    state.mentorLinks = mentorLinks;
+  } else {
+    if (result.signedOut) signOut();
+    state.message = result.message;
+  }
+  render();
+}
+
+/** The email sign-in form (Supabase). */
+async function submitSupabaseSignIn() {
+  state.isLoading = true;
+  state.message = '';
+  render();
+  const result = await submitStaffSignIn();
+  state.isLoading = false;
+  if (result.ok) {
+    loadSupabaseStats();
+    return;
+  }
+  state.message = result.message;
+  state.emailValue = result.email;
+  render();
+}
+
+/** A new password: NEW_PASSWORD_LENGTH letters and digits from the browser's random numbers. */
+function newPassword() {
+  const numbers = crypto.getRandomValues(new Uint32Array(NEW_PASSWORD_LENGTH));
+  return Array.from(numbers, (number) => PASSWORD_LETTERS[number % PASSWORD_LETTERS.length]).join(
+    '',
+  );
+}
+
+/** The owner's password reset (SB-H): a new password for the typed email. */
+async function resetPassword() {
+  const email = document.getElementById('reset-email').value.trim();
+  state.resetResult = null;
+  if (!email) {
+    state.resetMessage = MESSAGES.EMAIL_NEEDED;
+    render();
+    return;
+  }
+  const password = newPassword();
+  const result = await staffCall('reset_password', {
+    account_email: email,
+    new_password: password,
+  });
+  if (!result.ok) state.resetMessage = result.message;
+  else if (!result.reply) state.resetMessage = `No account has the email ${email}.`;
+  else [state.resetMessage, state.resetResult] = ['', { email, password }];
+  render();
+}
+
+/** A manager makes one team member the mentor of another, or ends that (SB-E). */
+async function changeMentor(functionName, mentor, mentee) {
+  if (!mentor || !mentee || mentor === mentee) {
+    state.mentorMessage = 'Please choose two different people.';
+    render();
+    return;
+  }
+  const result = await staffCall(functionName, { mentor, mentee });
+  state.mentorMessage = result.ok ? '' : result.message;
+  if (result.ok) await loadSupabaseStats();
+  else render();
+}
+
+/** The extra sections under the team screen: Mentors for a manager, the reset for the owner. */
+function supabaseExtrasHtml() {
+  const mentors = state.isManager
+    ? mentorsSectionHtml(state.team, state.mentorLinks, state.mentorMessage)
+    : '';
+  const reset = state.isOwner ? passwordResetHtml(state.resetMessage, state.resetResult) : '';
+  return mentors + reset;
+}
+
 /** Forgets the passcode and every number, and goes back to the sign-in screen's address. */
 function signOut() {
   state.passcode = '';
@@ -114,6 +276,8 @@ function signOut() {
   state.history = [];
   state.message = '';
   passcodeStore.save('');
+  Object.assign(state, { isOwner: false, isManager: false, team: [], mentorLinks: [] });
+  Object.assign(state, { mentorMessage: '', resetMessage: '', resetResult: null });
 }
 
 /** The tracker number in the address ("#person-2"), or null on the team screen. */
@@ -198,10 +362,13 @@ function personScenarios(index) {
 /** Draws the screen for the current state and address. */
 function render() {
   if (!state.viewer) {
-    app.innerHTML = signInHtml(state.message, state.isLoading);
+    app.innerHTML = state.supabase
+      ? supabaseSignInHtml(state.message, state.isLoading, state.emailValue)
+      : signInHtml(state.message, state.isLoading);
     return;
   }
   const viewer = { ...state.viewer, message: state.message };
+  if (state.supabase) viewer.nobodyHtml = nobodyYetHtml(state.viewer.name);
   const index = personIndex();
   if (index !== null) {
     const person = personSummary(index);
@@ -214,7 +381,8 @@ function render() {
       index: trackerIndex,
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
-  app.innerHTML = teamHtml(viewer, rows, teamScenarios(), overTime(null, 'whole team'));
+  const extras = state.supabase ? supabaseExtrasHtml() : '';
+  app.innerHTML = teamHtml(viewer, rows, teamScenarios(), overTime(null, 'whole team'), extras);
 }
 
 /** Signs in with what is typed in the passcode box. */
@@ -226,10 +394,19 @@ function submitPasscode() {
 const ACTIONS = {
   'sign-in': submitPasscode,
   'sign-out': () => {
+    if (state.supabase) staffSignOut();
     signOut();
     render();
   },
-  refresh: () => loadStats(state.passcode),
+  refresh: () => (state.supabase ? loadSupabaseStats() : loadStats(state.passcode)),
+  'staff-google': startStaffGoogleSignIn,
+  'reset-password': resetPassword,
+  'assign-mentor': () =>
+    changeMentor(
+      'assign_mentor',
+      document.getElementById('assign-mentor').value,
+      document.getElementById('assign-mentee').value,
+    ),
   'range-recent': () => {
     state.range = recentRange();
     render();
@@ -246,7 +423,14 @@ const ACTIONS = {
 
 app.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]');
-  if (button && ACTIONS[button.dataset.action]) ACTIONS[button.dataset.action]();
+  if (button && button.dataset.action === 'unassign-mentor') {
+    changeMentor('unassign_mentor', button.dataset.mentor, button.dataset.mentee);
+  } else if (button && ACTIONS[button.dataset.action]) ACTIONS[button.dataset.action]();
+});
+// The Supabase sign-in form is sent with its button or Enter, so password managers fill it in.
+app.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (event.target.id === 'staff-sign-in-form') submitSupabaseSignIn();
 });
 app.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && event.target.id === 'manager-passcode') submitPasscode();
@@ -265,5 +449,11 @@ window.addEventListener('hashchange', () => {
 });
 
 applyTheme();
-render();
-if (passcodeStore.load()) loadStats(passcodeStore.load());
+if (state.supabase) {
+  state.message = takeGoogleReturn();
+  render();
+  if (isSignedIn()) loadSupabaseStats();
+} else {
+  render();
+  if (passcodeStore.load()) loadStats(passcodeStore.load());
+}

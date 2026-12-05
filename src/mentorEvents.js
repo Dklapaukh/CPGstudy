@@ -1,0 +1,164 @@
+/*
+ * Mentors in the study app (feature 25, SB-E and SB-H, docs/supabase.md), in Settings > Account:
+ * a mentee adds their mentor with the one-time code shown in the mentor's app, and either side
+ * can remove the link. A mentor then sees the mentee's progress, read only, on the manager page.
+ * Only for Supabase accounts. Holds its own small state, kept per account while the app is open.
+ * Depends on state.js, supabaseData.js, logic.js and constants.js.
+ */
+import { state } from './state.js';
+import {
+  callDatabaseFunction,
+  readAllRows,
+  changeRows,
+  SignedOutError,
+  DatabaseRefusedError,
+} from './supabaseData.js';
+import { escapeHtml } from './logic.js';
+import { MESSAGES } from './constants.js';
+
+const MANAGER_PAGE = 'manager.html';
+const UNNAMED = 'No name yet';
+export const MENTOR_MESSAGES = {
+  CODE_NEEDED: 'Please type your mentor’s code.',
+  CODE_NOT_FOUND:
+    'That code wasn’t recognised. Codes work once and last a day: ask your mentor for a new one.',
+};
+
+// links: null until loaded, then [{ person, name, relation }]; code: the mentor code shown.
+let mentors = { account: '', links: null, isLoading: false, code: '', message: '', added: '' };
+
+/** The mentor state for the open account, starting afresh when the account changes. */
+function current() {
+  if (mentors.account !== state.passcode) {
+    mentors = {
+      account: state.passcode,
+      links: null,
+      isLoading: false,
+      code: '',
+      message: '',
+      added: '',
+    };
+  }
+  return mentors;
+}
+
+/** The message for a failed request. */
+const failureMessage = (error) => {
+  if (error instanceof SignedOutError) return MESSAGES.SIGN_IN_AGAIN;
+  return error instanceof DatabaseRefusedError ? MESSAGES.GENERIC_ERROR : MESSAGES.NO_SIGNAL;
+};
+
+/** Reads the account's mentors and mentees, then redraws. */
+async function loadLinks(redraw) {
+  const now = current();
+  now.isLoading = true;
+  try {
+    now.links = await readAllRows('rpc/my_mentor_links?select=person,name,relation&order=name');
+  } catch (error) {
+    now.links = [];
+    now.message = failureMessage(error);
+  }
+  now.isLoading = false;
+  redraw();
+}
+
+/** Loads the links the first time Settings shows for this account. */
+export function loadMentorsOnce(redraw) {
+  const now = current();
+  if (state.isAccount && now.links === null && !now.isLoading) loadLinks(redraw);
+}
+
+/** One mentor or mentee with a Remove button. */
+function linkRowHtml(link) {
+  const role = link.relation === 'mentor' ? 'Your mentor' : 'Your mentee';
+  return `<div class="settings-row"><span>${role}: ${escapeHtml(link.name || UNNAMED)}</span>
+    <button class="settings-switch-button" type="button" data-action="mentor-remove"
+      data-person="${escapeHtml(link.person)}" data-relation="${escapeHtml(link.relation)}">
+      Remove</button></div>`;
+}
+
+/** The Mentors group of Settings > General, for a Supabase account. */
+export function mentorsGroupHtml() {
+  if (!state.isAccount) return '';
+  const now = current();
+  const links = now.links || [];
+  const hasMentees = links.some((link) => link.relation === 'mentee');
+  const codeBox = now.code
+    ? `<div class="success-box"><b>Your mentor code</b>
+      <div class="passcode-display">${escapeHtml(now.code)}</div>
+      <p class="settings-hint">Your mentee types it in Settings, “Add a mentor”. It works once,
+        for a day.</p></div>`
+    : '';
+  const added = now.added
+    ? `<p class="settings-hint" role="status">${escapeHtml(now.added)} is now your mentor.</p>`
+    : '';
+  const warning = now.message
+    ? `<div class="warning-message" role="alert">${escapeHtml(now.message)}</div>`
+    : '';
+  const seeMentees = hasMentees
+    ? `<p class="settings-hint">See your mentees’ progress on the
+      <a href="${MANAGER_PAGE}">progress page</a>.</p>`
+    : '';
+  return `<section class="settings-group" aria-label="Mentors">
+    <p class="settings-row settings-row--stacked"><b>Mentors</b></p>
+    ${now.links === null ? '<p class="settings-hint">Loading…</p>' : links.map(linkRowHtml).join('')}
+    ${warning}${added}
+    <form class="sign-in-form" id="add-mentor-form" novalidate>
+      <label class="signup-field" for="mentor-code">Add a mentor: type the code from their app</label>
+      <input class="text-input" id="mentor-code" type="text" autocapitalize="characters"
+        autocomplete="off" spellcheck="false" maxlength="12">
+      <button class="settings-switch-button" type="submit">Add a mentor</button>
+    </form>
+    <div class="settings-row"><span>Mentoring someone?</span>
+    <button class="settings-switch-button" type="button" data-action="mentor-show-code">Show my
+    code</button></div>${codeBox}${seeMentees}
+    <p class="settings-hint">A mentor sees your progress (marks, quiz scores, scenario ratings),
+      never your notes. You can remove them at any time.</p></section>`;
+}
+
+/** Runs one mentor change, then reloads the links and redraws. */
+async function change(redraw, work) {
+  const now = current();
+  now.message = '';
+  now.added = '';
+  try {
+    await work(now);
+  } catch (error) {
+    now.message = failureMessage(error);
+  }
+  await loadLinks(redraw);
+}
+
+/** Show my code: a new one-time code for a mentee to type. */
+export const showMentorCode = (redraw) =>
+  change(redraw, async (now) => {
+    now.code = await callDatabaseFunction('new_mentor_code', {});
+  });
+
+/** The Add a mentor form. */
+export function addMentor(redraw) {
+  const code = document.getElementById('mentor-code').value.trim();
+  if (!code) {
+    current().message = MENTOR_MESSAGES.CODE_NEEDED;
+    redraw();
+    return Promise.resolve();
+  }
+  return change(redraw, async (now) => {
+    const name = await callDatabaseFunction('add_mentor', { mentor_code: code });
+    if (name === null) now.message = MENTOR_MESSAGES.CODE_NOT_FOUND;
+    else now.added = name || UNNAMED;
+  });
+}
+
+/** Removes a mentor or mentee; `element` is the Remove button. */
+export function removeMentorLink(element, redraw) {
+  const { person, relation } = element.dataset;
+  const me = state.passcode;
+  const [mentor, mentee] = relation === 'mentor' ? [person, me] : [me, person];
+  return change(redraw, () =>
+    changeRows(
+      `mentor_links?mentor_id=eq.${encodeURIComponent(mentor)}&mentee_id=eq.${encodeURIComponent(mentee)}`,
+      'DELETE',
+    ),
+  );
+}

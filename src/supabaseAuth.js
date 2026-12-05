@@ -127,7 +127,9 @@ async function authRequest(path, body, accessToken) {
 /** Turns a sign-in reply into { ok: true, session } (saved) or { ok: false, error }. */
 function sessionResult({ status, reply }) {
   const session = status === 200 ? sessionFromTokens(reply) : null;
-  if (!session) return { ok: false, error: authErrorCode(status, reply) };
+  // A 200 without tokens means Supabase wants the email confirmed first ("Confirm email" on).
+  if (!session)
+    return { ok: false, error: status === 200 ? 'no_session' : authErrorCode(status, reply) };
   saveAuthSession(session);
   return { ok: true, session };
 }

@@ -1,0 +1,110 @@
+// Tests for the manager, editor and copy parts of Supabase (feature 25): the manager page's
+// numbers from database rows, who the viewer is, the editor's edit checks and the Edits copy.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  statsFromSupabase,
+  viewerRole,
+  quizScore,
+  scenarioRecord,
+  flashcardNumbers,
+  UNNAMED,
+} from '../src/manager/supabaseStats.js';
+import { isStorableEdit, editsFromRows } from '../src/editor/supabaseEdits.js';
+import { editRowsOf, sqlFiles } from '../scripts/sheet-to-supabase.js';
+
+const people = [
+  { id: 'ann', name: 'Ann' },
+  { id: 'ben', name: '' },
+];
+
+test('entries become the same numbers the Apps Script gave, one tracker per person', () => {
+  const entries = [
+    { user_id: 'ann', id: '1.1', s: 'c', n: '', t: 5 },
+    { user_id: 'ann', id: '1.2', s: 'i', n: '', t: 9 },
+    { user_id: 'ann', id: 'marked-1.1', s: 'i', n: '4', t: 4 },
+    { user_id: 'ann', id: 'quiz-order-1.1', s: 'i', n: '{"best":80,"at":3}', t: 3 },
+    { user_id: 'ann', id: 'quiz-settings', s: 'i', n: '{"a":[1,2,3,4,5,6]}', t: 2 },
+    { user_id: 'ann', id: 'quiz-14.3', s: 'i', n: '{"dose":[20,2,250,1,0,19]}', t: 2 },
+    {
+      user_id: 'ann',
+      id: 'scenario-run-s1',
+      s: 'i',
+      n: '{"count":3,"runs":[{"at":7,"rated":"competencies","ratings":[3,9],"struggled":["1.1",2]}]}',
+      t: 7,
+    },
+    { user_id: 'someone-else', id: '1.3', s: 'c', n: '', t: 99 },
+  ];
+  const historyRows = [
+    { user_id: 'ann', entry_id: '1.1', value: 'c', at: '5', source: '' },
+    { user_id: 'ben', entry_id: 'quiz-order-1.1', value: '80', at: 6, source: 'back-fill' },
+    { user_id: 'ben', entry_id: 'scenario-run-s1', value: '', at: 8, source: '' },
+    { user_id: 'nobody', entry_id: '1.1', value: 'c', at: 1, source: '' },
+  ];
+  const { trackers, history } = statsFromSupabase(people, entries, historyRows);
+  assert.equal(trackers.length, 2);
+  const [ann, ben] = trackers;
+  assert.equal(ann.label, 'Ann');
+  assert.equal(ben.label, UNNAMED, 'a person with no name yet still shows');
+  assert.deepEqual(ann.statuses, { 1.1: 'c' }, 'incomplete guidelines are not listed');
+  assert.deepEqual(ann.marked, { 1.1: 4 });
+  assert.deepEqual(ann.quizzes, { 1.1: { best: 80, at: 3, last: 80, lastAt: 3 } });
+  assert.deepEqual(ann.flashcards, { 14.3: [[20, 2]] }, 'settings are not flashcards');
+  assert.deepEqual(ann.scenarios.s1, {
+    count: 3,
+    runs: [{ at: 7, rated: 'competencies', ratings: [3, null], struggled: ['1.1'] }],
+  });
+  assert.equal(ann.lastActive, 9);
+  assert.equal(ben.lastActive, 0);
+  assert.deepEqual(history, [
+    [0, '1.1', 'c', 5, 0],
+    [1, 'quiz-order-1.1', 80, 6, 1],
+    [1, 'scenario-run-s1', null, 8, 0],
+  ]);
+});
+
+test('notes that are not JSON give no numbers', () => {
+  assert.equal(quizScore('typed by hand'), null);
+  assert.deepEqual(scenarioRecord('oops'), { count: 0, runs: [] });
+  assert.deepEqual(flashcardNumbers('[1,2]'), []);
+});
+
+test('the viewer is a manager, a mentor or neither; the owner can be any of them', () => {
+  assert.deepEqual(viewerRole([{ role: 'manager' }], true), {
+    isManager: true,
+    isOwner: false,
+    role: 'manager',
+  });
+  assert.equal(viewerRole([], true).role, 'mentor');
+  assert.deepEqual(viewerRole([{ role: 'owner' }], false), {
+    isManager: false,
+    isOwner: true,
+    role: '',
+  });
+});
+
+test('an edit is kept only with a good id, as an object or null, and not too long', () => {
+  assert.equal(isStorableEdit('q|1.1|3', { kind: 'q' }), true);
+  assert.equal(isStorableEdit('q|1.1|3', null), true, 'null removes it');
+  assert.equal(isStorableEdit('bad id', { kind: 'q' }), false);
+  assert.equal(isStorableEdit('q', ['list']), false);
+  assert.equal(isStorableEdit('q', { text: 'x'.repeat(20000) }), false);
+  assert.deepEqual(editsFromRows([{ id: 'a', edit: { x: 1 } }]), { a: { x: 1 } });
+});
+
+test('the Edits tab is copied when present, replacing the edits table', () => {
+  const { rows, skipped } = editRowsOf([
+    ['ID', 'Edit', 'Editor', 'Updated'],
+    ['q|1', '{"kind":"q"}', 'Eve', '2026-11-20T01:02:03.000Z'],
+    ['bad id', '{"kind":"q"}', 'Eve', ''],
+    ['q|2', 'not json', 'Eve', ''],
+    ['', '', '', ''],
+  ]);
+  assert.deepEqual(rows, [['q|1', '{"kind":"q"}', '2026-11-20T01:02:03.000Z']]);
+  assert.equal(skipped, 2);
+  const base = { trackers: [], entries: [], history: [] };
+  assert.doesNotMatch(sqlFiles(base)[0], /public\.edits/, 'no Edits file: edits left alone');
+  const [withEdits] = sqlFiles({ ...base, edits: rows });
+  assert.match(withEdits, /delete from public\.edits;/);
+  assert.match(withEdits, /insert into public\.edits \(id, edit, updated_at\) values/);
+});

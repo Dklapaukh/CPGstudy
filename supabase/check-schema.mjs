@@ -13,7 +13,9 @@ const db = new PGlite({ extensions: { pgcrypto } });
 await db.exec(`
   create role anon; create role authenticated;
   create schema auth; create schema extensions;
-  create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}');
+  create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}',
+    email text, encrypted_password text, email_confirmed_at timestamptz, updated_at timestamptz);
+  create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema public, auth, extensions to anon, authenticated;
@@ -33,8 +35,8 @@ for (const [who, name] of [
   ['ed', 'Eve'],
 ]) {
   const r = await db.query(
-    `insert into auth.users (id, raw_user_meta_data) values (gen_random_uuid(), $1) returning id`,
-    [JSON.stringify({ name })],
+    `insert into auth.users (id, raw_user_meta_data, email) values (gen_random_uuid(), $1, $2) returning id`,
+    [JSON.stringify({ name }), `${who}@example.org`],
   );
   ids[who] = r.rows[0].id;
 }
@@ -149,6 +151,43 @@ assert.equal((await as('ben', 'select * from viewer_entries()')).length, 0, 'rem
 await as('mgr', 'select assign_mentor($1, $2)', [ids.ben, ids.ann]);
 assert.equal((await as('ben', 'select * from viewer_entries()')).length, 5, 'assigned by manager');
 await fails('ed', 'select assign_mentor($1, $2)', [ids.ed, ids.ann]);
+rows = await as('ann', 'select * from my_mentor_links()');
+assert.deepEqual(
+  rows.map((r) => `${r.name}:${r.relation}`),
+  ['Ben:mentor'],
+  'mentee sees mentor name',
+);
+assert.equal((await as('ben', 'select * from my_mentor_links()'))[0].relation, 'mentee');
+assert.equal((await as('mgr', 'select * from team_mentor_links()')).length, 1);
+assert.equal((await as('ann', 'select * from team_mentor_links()')).length, 0, 'managers only');
+await fails('ann', 'select unassign_mentor($1, $2)', [ids.ben, ids.ann]);
+await as('mgr', 'select unassign_mentor($1, $2)', [ids.ben, ids.ann]);
+assert.equal((await as('ben', 'select * from viewer_entries()')).length, 0, 'unassigned');
+await as('mgr', 'select assign_mentor($1, $2)', [ids.ben, ids.ann]);
+
+// Password reset: the owner only
+await db.query(`insert into auth.sessions (user_id) values ($1)`, [ids.ann]);
+await fails('mgr', 'select reset_password($1, $2)', ['ann@example.org', 'long enough']);
+await db.query(`insert into roles values ($1, 'owner')`, [ids.ed]);
+await fails('ed', 'select reset_password($1, $2)', ['ann@example.org', 'short']);
+assert.equal(
+  (await as('ed', 'select reset_password($1, $2) r', ['nobody@example.org', 'long enough']))[0].r,
+  false,
+);
+assert.equal(
+  (await as('ed', 'select reset_password($1, $2) r', [' ANN@example.org', 'long enough']))[0].r,
+  true,
+);
+rows = (
+  await db.query(
+    `select encrypted_password = extensions.crypt('long enough', encrypted_password) ok, email_confirmed_at from auth.users where id = $1`,
+    [ids.ann],
+  )
+).rows;
+assert.equal(rows[0].ok, true, 'password set');
+assert.ok(rows[0].email_confirmed_at, 'email marked confirmed');
+assert.equal((await db.query('select * from auth.sessions')).rows.length, 0, 'signed out');
+await db.query(`delete from roles where role = 'owner'`);
 await fails('ann', 'select * from mentor_codes');
 
 // Edits: anyone reads, editors write
