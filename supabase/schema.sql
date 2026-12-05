@@ -19,6 +19,23 @@
 
 create extension if not exists pgcrypto with schema extensions;
 
+-- Helper functions live in the schema "private", which the app cannot call directly (only the
+-- public schema is reachable from the app). The functions the app may call stay in public.
+create schema if not exists private;
+grant usage on schema private to authenticated;
+
+-- From the first version (5 Dec 2026), which kept the helpers in public: take them away. This
+-- also takes away the rules and triggers that used them; they are made again below.
+drop function if exists public.has_role(text) cascade;
+drop function if exists public.can_view(uuid) cascade;
+drop function if exists public.make_profile() cascade;
+drop function if exists public.entries_newest_wins() cascade;
+drop function if exists public.entries_history() cascade;
+drop function if exists public.quiz_last(text) cascade;
+drop function if exists public.scenario_runs(text) cascade;
+drop function if exists public.json_number(jsonb) cascade;
+drop function if exists public.try_json(text) cascade;
+
 /* ---------- Tables ---------- */
 
 create table if not exists public.profiles (
@@ -121,7 +138,7 @@ create index if not exists claim_attempts_user on public.claim_attempts (user_id
 /* ---------- Who may see whom ---------- */
 
 -- True when the signed-in person has this role.
-create or replace function public.has_role(wanted text) returns boolean
+create or replace function private.has_role(wanted text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.roles r where r.user_id = auth.uid() and r.role = wanted
@@ -130,7 +147,7 @@ $$;
 
 -- True when the signed-in person may see this person's progress: themselves, a manager whose
 -- team they are in, or a mentor they added.
-create or replace function public.can_view(person uuid) returns boolean
+create or replace function private.can_view(person uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select person = auth.uid()
     or exists (
@@ -147,7 +164,7 @@ $$;
 /* ---------- New accounts ---------- */
 
 -- Makes the profile when someone signs up: the name typed in the app, or Google's name.
-create or replace function public.make_profile() returns trigger
+create or replace function private.make_profile() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   insert into public.profiles (id, name)
@@ -165,13 +182,13 @@ end;
 $$;
 drop trigger if exists make_profile on auth.users;
 create trigger make_profile after insert on auth.users
-  for each row execute function public.make_profile();
+  for each row execute function private.make_profile();
 
 /* ---------- Saving entries ---------- */
 
 -- A phone's clock may be a little fast: edit times more than 5 minutes ahead are cut back. An
 -- edit older than the one saved is skipped, so the newest edit wins (as the old backend).
-create or replace function public.entries_newest_wins() returns trigger
+create or replace function private.entries_newest_wins() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   new.t := least(new.t, (extract(epoch from now()) * 1000)::bigint + 5 * 60 * 1000);
@@ -188,10 +205,10 @@ end;
 $$;
 drop trigger if exists entries_newest_wins on public.entries;
 create trigger entries_newest_wins before insert or update on public.entries
-  for each row execute function public.entries_newest_wins();
+  for each row execute function private.entries_newest_wins();
 
 -- Text as JSON, or null when it is not JSON (a note typed by hand).
-create or replace function public.try_json(note text) returns jsonb
+create or replace function private.try_json(note text) returns jsonb
 language plpgsql immutable set search_path = '' as $$
 begin
   return note::jsonb;
@@ -201,7 +218,7 @@ end;
 $$;
 
 -- A JSON number as a number, or null for anything else.
-create or replace function public.json_number(value jsonb) returns numeric
+create or replace function private.json_number(value jsonb) returns numeric
 language sql immutable set search_path = '' as $$
   select case when jsonb_typeof(value) = 'number' then value::numeric end;
 $$;
@@ -209,29 +226,29 @@ $$;
 -- A guideline quiz note's most recent score and its time (src/guidelineQuizState.js). Older
 -- notes have only the best score, which then stands in for the most recent. No row when the
 -- note holds no score.
-create or replace function public.quiz_last(note text)
+create or replace function private.quiz_last(note text)
 returns table (last numeric, last_at bigint)
 language sql immutable set search_path = '' as $$
-  with saved as (select public.try_json(note) as v)
+  with saved as (select private.try_json(note) as v)
   select
-    coalesce(public.json_number(v -> 'last'), public.json_number(v -> 'best')),
+    coalesce(private.json_number(v -> 'last'), private.json_number(v -> 'best')),
     coalesce(
-      case when public.json_number(v -> 'last') is not null
-        then public.json_number(v -> 'lastAt') else public.json_number(v -> 'at') end,
+      case when private.json_number(v -> 'last') is not null
+        then private.json_number(v -> 'lastAt') else private.json_number(v -> 'at') end,
       0
     )::bigint
   from saved
-  where public.json_number(v -> 'best') is not null;
+  where private.json_number(v -> 'best') is not null;
 $$;
 
 -- A scenario note's runs (src/scenarioLogic.js) with each run's score: its ratings (0 to 3) as
 -- a percentage of the most possible, counting only what was rated; '' when nothing was.
-create or replace function public.scenario_runs(note text)
+create or replace function private.scenario_runs(note text)
 returns table (at bigint, score text)
 language sql immutable set search_path = '' as $$
-  with saved as (select public.try_json(note) as v)
+  with saved as (select private.try_json(note) as v)
   select
-    public.json_number(run -> 'at')::bigint,
+    private.json_number(run -> 'at')::bigint,
     coalesce((
       select round(sum(rating::numeric) / (count(*) * 3) * 100)::text
       from jsonb_array_elements(
@@ -245,13 +262,13 @@ language sql immutable set search_path = '' as $$
     jsonb_array_elements(
       case when jsonb_typeof(v -> 'runs') = 'array' then v -> 'runs' else '[]' end
     ) as runs (run)
-  where public.json_number(run -> 'at') is not null;
+  where private.json_number(run -> 'at') is not null;
 $$;
 
 -- Adds history rows for one saved entry: a status change, a new guideline quiz score, and each
 -- new scenario run. Notes are never copied into history. Skipped while an old passcode's
 -- progress is being copied in (that copies the old history instead).
-create or replace function public.entries_history() returns trigger
+create or replace function private.entries_history() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
   old_status text := 'i';
@@ -272,15 +289,15 @@ begin
   if new.id like 'quiz-order-%' then
     insert into public.history (user_id, entry_id, value, at)
     select new.user_id, new.id, q.last::text, q.last_at
-    from public.quiz_last(new.n) q
+    from private.quiz_last(new.n) q
     where q.last_at > 0
-      and q.last_at is distinct from (select o.last_at from public.quiz_last(old_note) o);
+      and q.last_at is distinct from (select o.last_at from private.quiz_last(old_note) o);
   end if;
   if new.id like 'scenario-run-%' then
-    newest_saved_run := coalesce((select max(r.at) from public.scenario_runs(old_note) r), 0);
+    newest_saved_run := coalesce((select max(r.at) from private.scenario_runs(old_note) r), 0);
     insert into public.history (user_id, entry_id, value, at)
     select new.user_id, new.id, r.score, r.at
-    from public.scenario_runs(new.n) r
+    from private.scenario_runs(new.n) r
     where r.at > newest_saved_run
     order by r.at;
   end if;
@@ -289,7 +306,7 @@ end;
 $$;
 drop trigger if exists entries_history on public.entries;
 create trigger entries_history after insert or update on public.entries
-  for each row execute function public.entries_history();
+  for each row execute function private.entries_history();
 
 /* ---------- Mentors (SB-E) ---------- */
 
@@ -341,7 +358,7 @@ $$;
 create or replace function public.assign_mentor(mentor uuid, mentee uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not public.has_role('manager') or mentor = mentee or not exists (
+  if not private.has_role('manager') or mentor = mentee or not exists (
     select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = mentor
   ) or not exists (
     select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = mentee
@@ -380,7 +397,7 @@ language sql stable security definer set search_path = '' as $$
             ) as runs (run)
           ), '[]'::jsonb)
         )::text
-        from (select public.try_json(e.n) as saved) parsed
+        from (select private.try_json(e.n) as saved) parsed
         where jsonb_typeof(saved) = 'object'
       ), '')
       else ''
@@ -388,7 +405,7 @@ language sql stable security definer set search_path = '' as $$
     e.t
   from public.entries e
   join public.profiles p on p.id = e.user_id
-  where e.user_id <> auth.uid() and public.can_view(e.user_id);
+  where e.user_id <> auth.uid() and private.can_view(e.user_id);
 $$;
 
 /* ---------- Bringing an old passcode's progress across (SB-B) ---------- */
@@ -458,7 +475,7 @@ alter table public.claim_attempts enable row level security;
 -- Profiles: read your own and those you may see; change only your own name.
 drop policy if exists "read profiles you may see" on public.profiles;
 create policy "read profiles you may see" on public.profiles
-  for select to authenticated using (public.can_view(id));
+  for select to authenticated using (private.can_view(id));
 drop policy if exists "change your own name" on public.profiles;
 create policy "change your own name" on public.profiles
   for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
@@ -472,7 +489,7 @@ create policy "your own entries" on public.entries
 -- History: read your own and that of people you may see. Only the database writes it.
 drop policy if exists "read history you may see" on public.history;
 create policy "read history you may see" on public.history
-  for select to authenticated using (public.can_view(user_id));
+  for select to authenticated using (private.can_view(user_id));
 
 -- Roles and teams: read the rows about you. Only the owner changes them (Table Editor).
 drop policy if exists "read your roles" on public.roles;
@@ -497,7 +514,7 @@ create policy "anyone reads edits" on public.edits
   for select to anon, authenticated using (true);
 drop policy if exists "editors change edits" on public.edits;
 create policy "editors change edits" on public.edits
-  for all to authenticated using (public.has_role('editor')) with check (public.has_role('editor'));
+  for all to authenticated using (private.has_role('editor')) with check (private.has_role('editor'));
 
 -- mentor_codes, legacy_* and claim_attempts have no rules, so nobody can read or change them
 -- directly; only the functions above use them.
@@ -507,10 +524,26 @@ revoke all on public.mentor_codes, public.legacy_trackers, public.legacy_entries
 revoke all on public.profiles, public.entries, public.history, public.roles,
   public.team_members, public.mentor_links from anon;
 
--- Functions: only signed-in people may call them.
+-- Functions: only signed-in people may call the five the app uses; each checks who is asking.
 revoke execute on function public.new_mentor_code(), public.add_mentor(text),
-  public.assign_mentor(uuid, uuid), public.viewer_entries(), public.claim_old_passcode(text),
-  public.has_role(text), public.can_view(uuid) from public, anon;
+  public.assign_mentor(uuid, uuid), public.viewer_entries(), public.claim_old_passcode(text)
+  from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
-  public.assign_mentor(uuid, uuid), public.viewer_entries(), public.claim_old_passcode(text),
-  public.has_role(text), public.can_view(uuid) to authenticated;
+  public.assign_mentor(uuid, uuid), public.viewer_entries(), public.claim_old_passcode(text)
+  to authenticated;
+-- The helpers: the rules need has_role and can_view; nobody calls the rest directly.
+revoke execute on all functions in schema private from public, anon, authenticated;
+grant execute on function private.has_role(text), private.can_view(uuid) to authenticated;
+
+-- rls_auto_enable() is Supabase's own (it switches RLS on for new tables). It cannot be called
+-- from the app anyway, but the Security Advisor lists it; this takes it off the list.
+do $$
+begin
+  if exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = 'rls_auto_enable'
+  ) then
+    revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+end;
+$$;

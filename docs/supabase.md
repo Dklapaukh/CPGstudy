@@ -59,6 +59,12 @@ Every table has row level security on, so each rule below is enforced by the dat
 | `edits`        | editors' question and scenario changes                    | anyone                              | editors                                             |
 | `legacy_*`     | the Sheet's data, passcodes kept only as a scrambled hash | nobody directly                     | nobody                                              |
 
+The app can call only five functions (`viewer_entries`, `new_mentor_code`, `add_mentor`,
+`assign_mentor`, `claim_old_passcode`), each checking who is asking; the helpers are in the
+`private` schema, which the app cannot reach. The Security Advisor's remaining notes are
+expected: "RLS Enabled No Policy" on `mentor_codes`, `legacy_*` and `claim_attempts` (nobody may
+touch them directly) and "Signed-In Users Can Execute" for those five functions.
+
 Managers and mentors read others' progress only through `viewer_entries()`, which leaves notes
 out and keeps only the numbers the manager page shows (dates marked, quiz scores, flashcard
 timings, scenario ratings without the debrief words). Saving works as before: the newest edit of
