@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-06: Medicine test: a point with conditions under it is asked whole, one condition per line
+  (MT-G; 9 points across 7 medicines were cut off). UX plan Phase 1 done.
 - 2026-12-06: UX and microinteractions plan added (plan section 14, feature 28); section 13 shortened;
   no shortened quizzes (UX-A); Phases 2 to 6 wait for the owner's OK on screenshots.
 - 2026-12-06: "Forgotten your password?" is a link: it emails the owner who needs a reset, with the steps (SB-N).

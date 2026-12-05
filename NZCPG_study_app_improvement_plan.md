@@ -74,7 +74,7 @@ Publishing (push to `main`) and the `content/guidelines.js` rule are in `CLAUDE.
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Planned 29 Nov 2026 (SB-A to SB-E)       |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026; backend deploy needed |
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Planned 3 Dec 2026, after feature 25 (SEC-A) |
-| 28   | UX and microinteractions, six phases (section 14)                | Planned 6 Dec 2026; Phase 1 in progress  |
+| 28   | UX and microinteractions, six phases (section 14)                | Phase 1 done 6 Dec 2026 (MT-G)           |
 
 ### 8.2 Decisions
 
@@ -185,7 +185,8 @@ Goal: a programmer who does not know the project can read any function once and 
 Supabase (feature 25, `docs/supabase.md`); `?signin=passcode` is a way back for one phone until
 5 Jan 2027 (SB-L). Streak days off (24) and the read-only demo (26) have automatic tests only,
 not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4 task 2).
-In progress: the UX and microinteractions plan (section 14), Phase 1.
+UX plan (section 14): Phase 1 done 6 Dec (MT-G); next is Phase 2, starting with the
+home-screen design and the screenshot script.
 
 **Scenarios.** 49 scenarios (Common 23, Undifferentiated 9, Complex 17), two tags (complexity;
 single or multiple patients), learners pick Level 1 to 5 and see at most two up next (SC-W,
@@ -246,7 +247,8 @@ consistency matters most: encourage regular study, not shorter sessions.
 
 1. Medicine test options drop sub-conditions (an Adenosine indication ends "150/minute, and";
    the card has two more conditions). Checked 6 Dec: 9 of 458 top-level points on topic cards,
-   across 7 medicines, are cut off; the same points are used as wrong answers.
+   across 7 medicines, are cut off; the same points are used as wrong answers. **Done 6 Dec
+   (MT-G, `docs/medicine-test.md`):** kept whole, one condition per line, up to 300 characters.
 
 **Phase 2: Navigation and clarity**
 

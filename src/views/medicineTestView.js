@@ -59,6 +59,9 @@ function blankLineHtml(question) {
   )}</p>`;
 }
 
+/** An option's text, escaped; a point kept with its conditions shows one condition per line. */
+const optionTextHtml = (option) => option.split('\n').map(escapeHtml).join('<br>');
+
 /** One point of a tick question: a toggle, or once checked marked in words and colour. */
 function tickOptionHtml(question, option, index, test) {
   const ticked = test.ticked.includes(index);
@@ -66,7 +69,7 @@ function tickOptionHtml(question, option, index, test) {
     return `<button class="choice-button tick-button" type="button" data-action="test-tick"
       data-option="${index}" aria-pressed="${ticked}"><span class="tick-box" aria-hidden="true">${
         ticked ? '☑' : '☐'
-      }</span>${escapeHtml(option)}</button>`;
+      }</span>${optionTextHtml(option)}</button>`;
   }
   const isRight = question.rightIndexes.includes(index);
   let mark = '';
@@ -78,20 +81,20 @@ function tickOptionHtml(question, option, index, test) {
     mark = '✗ Not this one: ';
     modifier = ' choice-button--wrong';
   }
-  return `<button class="choice-button${modifier}" type="button" disabled>${mark}${escapeHtml(option)}</button>`;
+  return `<button class="choice-button${modifier}" type="button" disabled>${mark}${optionTextHtml(option)}</button>`;
 }
 
 /** One choice of a choice question: a button, or once picked marked right or wrong. */
 function choiceOptionHtml(question, option, index, test) {
   if (!test.checked) {
     return `<button class="choice-button" type="button" data-action="test-pick"
-      data-option="${index}">${escapeHtml(option)}</button>`;
+      data-option="${index}">${optionTextHtml(option)}</button>`;
   }
   const isAnswer = option === question.answer;
   const isPicked = index === test.picked;
   const modifier = isAnswer ? ' choice-button--right' : isPicked ? ' choice-button--wrong' : '';
   const mark = isAnswer ? '✓ ' : isPicked ? '✗ ' : '';
-  return `<button class="choice-button${modifier}" type="button" disabled>${mark}${escapeHtml(option)}</button>`;
+  return `<button class="choice-button${modifier}" type="button" disabled>${mark}${optionTextHtml(option)}</button>`;
 }
 
 /** Under the options: Check (tick questions), then the verdict and Next. */

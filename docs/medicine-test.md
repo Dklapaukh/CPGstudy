@@ -13,7 +13,9 @@
   made as the guideline quiz's number questions (Decision Z14).
 - Mechanism of action: its first sentence against three other medicines' first sentences, each
   medicine's own names put as "It".
-- Options over 140 characters are not used. Finishing counts the streak day and saves the
+- A point with lines indented under it (conditions such as Adenosine's "…150/minute, and")
+  is kept whole, one line each, up to 300 characters (so Rocuronium's long caution is left out).
+  Other options over 140 characters are not used. Finishing counts the streak day and saves the
   score as the best for that medicine and practice level if it beats or equals the saved one
   (`medicine-test-<medicine id>`); the medicine picker shows "best n%" at the chosen level and
   the end shows the best with its date ("new best" when it is). The editor page does not show
@@ -29,3 +31,5 @@
 - MT-F (owner, 18 Nov 2026): level chosen on the test screen (shared with the Medicines quiz);
   best per medicine and level saved in `medicine-test-<medicine id>`.
 - UX-A (owner, 6 Dec 2026): a test always covers a whole medicine; no shortened test.
+- MT-G (owner, 6 Dec 2026, Option A): a point is never cut off from its conditions; it is kept
+  whole up to 300 characters, as a right or a wrong answer.

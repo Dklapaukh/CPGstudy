@@ -58,7 +58,9 @@ test('every medicine gets a test; options are short and wrong ones name no medic
     );
     assert.ok(questions.length > 0, titleOf(id));
     for (const question of questions) {
-      assert.ok(question.options.every((option) => option.length <= 140));
+      // A point kept whole with its conditions (one per line) may be up to 300 characters.
+      const limit = (option) => (option.includes('\n') ? 300 : 140);
+      assert.ok(question.options.every((option) => option.length <= limit(option)));
       const wrong =
         question.kind === TEST_KIND.TICK
           ? question.options.filter((_, index) => !question.rightIndexes.includes(index))
@@ -68,6 +70,38 @@ test('every medicine gets a test; options are short and wrong ones name no medic
       }
     }
   }
+});
+
+// A point cut off from the lines under it ends in "and", "or" or a colon (6 Dec 2026: an
+// Adenosine indication ended "150/minute, and"). No complete point in the cards ends that way.
+const CUT_OFF_ENDING = /(:|\band|\bor)\s*$/i;
+
+test('no tick option is a point cut off from the conditions under it', () => {
+  for (let run = 0; run < 20; run += 1) {
+    for (const id of medicineIds) {
+      const testCards = allCards.filter((card) => card.medicineId === id);
+      const questions = buildMedicineTest(
+        { testCards, allCards, medicineName: titleOf(id), namesById },
+        Math.random,
+      );
+      for (const question of questions.filter((each) => each.kind === TEST_KIND.TICK)) {
+        const cut = question.options.filter((option) => CUT_OFF_ENDING.test(option));
+        assert.deepEqual(cut, [], `${titleOf(id)}: ${question.prompt}`);
+      }
+    }
+  }
+});
+
+test('a point with conditions under it is asked whole: Adenosine SVT with its two conditions', () => {
+  for (let run = 0; run < 20; run += 1) {
+    const indications = testOf('Adenosine').find((each) => each.prompt.startsWith('Indications'));
+    const svt = indications.options.find((option) => option.includes('150/minute'));
+    if (!svt) continue;
+    assert.match(svt, /150\/minute, and\nThe patient is not severely compromised, and\n/);
+    assert.match(svt, /two Valsalva manoeuvres\.$/);
+    return;
+  }
+  assert.fail('the SVT point was never offered in 20 tests');
 });
 
 test('mechanism answers do not give the medicine away by name', () => {

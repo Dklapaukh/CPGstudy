@@ -34,6 +34,9 @@ const MAX_TICK_RIGHT = 3;
 const CHOICE_OPTIONS = 4;
 // Longer points or sentences are left out: the test is read on a phone.
 const MAX_OPTION_LENGTH = 140;
+// A point with conditions under it ("…150/minute, and" then two more lines) is only right
+// whole, so it is kept whole, one condition per line, with this longer limit (UX plan item 1).
+const MAX_GROUPED_OPTION_LENGTH = 300;
 const TOP_LEVEL = 1;
 const SENTENCE_END = /(?<=\.)\s+/;
 // Units that make a value a dose; the blank goes on a dose before any time or rate.
@@ -55,12 +58,24 @@ function distinctTexts(candidates, avoid, count) {
   return chosen;
 }
 
-/** The top-level points of a topic card short enough to be an option. */
-const shortPoints = (card) =>
-  card.answerBlocks
-    .filter(isTopLevel)
-    .map(blockText)
-    .filter((line) => line.length <= MAX_OPTION_LENGTH);
+/**
+ * The top-level points of a topic card, each with the lines indented under it joined on new
+ * lines, so no point is cut off from its conditions. Returns the texts short enough to be an
+ * option (a point with lines under it may be longer).
+ */
+function shortPoints(card) {
+  const points = [];
+  for (const block of card.answerBlocks.filter(isTextBlock)) {
+    if (isTopLevel(block)) points.push([blockText(block)]);
+    else if (points.length) points[points.length - 1].push(blockText(block));
+  }
+  return points
+    .filter((lines) => {
+      const limit = lines.length > 1 ? MAX_GROUPED_OPTION_LENGTH : MAX_OPTION_LENGTH;
+      return lines.join(' ').length <= limit;
+    })
+    .map((lines) => lines.join('\n'));
+}
 
 /**
  * "Tick all that apply": some of the card's points and other medicines' points for the topic.
