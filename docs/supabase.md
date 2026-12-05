@@ -64,6 +64,11 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   owner's steps (SB-N). The manager page's "Reset a password" (only for the `owner` role) makes
   a new 12-character password to send them, marks their email as confirmed and signs them out
   everywhere. Emailed codes can come later if a web address is bought.
+- Google sign-in uses PKCE: Google sends back a one-time code that only the browser which
+  started the sign-in can exchange. A sign-in started in one browser cannot finish in another.
+- Nothing unsent is dropped without asking: notes over 5000 characters stay queued with a
+  warning, and a forced sign-out sets changes aside on the phone until the same account signs in.
+  The app syncs only with the account its tracker belongs to.
 - Google's account chooser says "continue to ntivdqtfkczabisjbzeh.supabase.co", which looks
   odd, so a note under every Google button says to expect it. Showing the app's name instead
   needs either a Supabase custom domain (a paid plan and a web address) or Google's branding

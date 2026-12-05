@@ -110,6 +110,43 @@ Decisions across the whole app:
    Option A: an eclamptic seizure is a seizure: show the card to Paramedics (one entry in
    `content/practice-level-overrides.js`).
    Option B: leave it as built: Paramedics do not get the Eclampsia card.
+3. **The old Apps Script backend** (review, 6 Dec 2026). Loading and saving have no wrong-passcode
+   delay, and passcodes are one of about 21 million, made with `Math.random`. The same passcodes
+   open the old progress in Supabase.
+   Option A: retire it now: archive the deployment (Apps Script > Deploy > Manage deployments >
+   pencil > Archive), then remove `?signin=passcode` and the passcode screens. This closes the
+   guessing at once and gives up the emergency way back a month before SB-L's date.
+   Option B: harden it and retire it on 5 Jan 2027: delay wrong passcodes on load and save, make
+   passcodes from `Utilities.getUuid()`, close sign-up; you redeploy by hand. A delay only slows
+   guessing, as requests can run side by side.
+   Option C: leave it until 5 Jan 2027: no work, and passcodes stay guessable until then.
+4. **Old passcode claims** (review, 6 Dec 2026): the limit of 10 wrong passcodes an hour is per
+   account, so new accounts get round it.
+   Option A: close claiming on 5 Jan 2027: remove `claim_old_passcode`, the `legacy_*` tables and
+   the app's old passcode step. Anyone later needs your help. Open to guessing until then.
+   Option B: also limit all accounts together to 30 wrong passcodes an hour. Guessing becomes
+   impractical (years), but someone guessing on purpose can block real claims while they do.
+   Option C: both: B now, A on 5 Jan 2027.
+5. **Account pre-takeover** (review, 6 Dec 2026). With "Confirm email" off, someone can make an
+   email and password account under another person's address. When that person later uses Google,
+   Supabase joins the two and the first password keeps working (confirmed from Supabase Auth's
+   source, commit 0c8e252; not run against this project).
+   Option A: turn "Confirm email" on, with an email service for Supabase to send through (reverses
+   SB-H). Stops new cases at the source; accounts already made stay confirmed.
+   Option B: Google only: turn off new email sign-ups. People without Google cannot join; check
+   existing email accounts are all people you know.
+   Option C: keep both and add a database trigger that, when Google joins an account with a
+   password, removes the password and signs out every session. A real user who had both would need
+   a reset, and a trigger on Supabase's `auth` tables may break when Supabase changes them.
+   Option D: accept the risk and record it in `docs/security.md`.
+6. **Stopping a failed check from publishing** (review, 6 Dec 2026): GitHub Pages serves `main`
+   whatever the checks say.
+   Option A: publish through GitHub Actions: set Settings > Pages > Source to "GitHub Actions"; a
+   deploy step runs only after the checks pass. Pushing to `main` stays. `edits-sync` must start
+   the deploy itself, as its pushes do not trigger workflows.
+   Option B: protect `main` so a push needs passing checks. Needs branches and pull requests,
+   against the push-straight-to-main rule, and `edits-sync` would need an exception.
+   Option C: leave it: `npm run check` is run before each push.
 
 ### 8.4 Open tasks (owner, by hand)
 
@@ -198,6 +235,13 @@ Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-s
 `queen-elizabeth-park-fall`; Paramedic and ICP `indigestion-johnsonville`; Paramedic
 `satay-at-the-takeaway`, `breathless-upper-hutt`, `through-the-glass-door`, `blocked-catheter`,
 `wrist-and-a-fever`.
+
+**Review fixes (6 Dec 2026).** Fixed: over-long notes, temporary sign-in failures and forced
+sign-outs losing changes, syncing into another account, long scenario ids, PKCE for Google
+sign-in, `npm ci` and the schema check in CI. Open: 8.3 items 3 to 6. By hand after publishing:
+sign in with Google on a phone (including from the home screen icon), the manager page and the
+editor page. In the SQL Editor, check no unpublished scenario id is over 27 characters:
+`select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
 
 **Next.**
 
