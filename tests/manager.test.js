@@ -1,11 +1,9 @@
 /*
  * Tests for the manager page: the sums (src/manager/stats.js), the chart markup, and the whole
- * page in a simulated browser (jsdom) with a fake backend.
+ * page in a simulated browser (jsdom) with a fake Supabase.
  */
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
 import {
   historyFor,
   statusCounts,
@@ -29,6 +27,9 @@ import {
   competencyAverages,
 } from '../src/manager/stats.js';
 import { chartSvg, CHART_KIND } from '../src/manager/chart.js';
+import { fakeToken } from './fakeToken.js';
+import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
+import { SUPABASE_SESSION_KEY } from '../src/constants.js';
 
 const DAY = 24 * 3600e3;
 // Local times, so the tests pass in any time zone. 16 Nov 2026 is a Monday.
@@ -290,87 +291,110 @@ test('chart: one mark per week with a value, escaped text, and gaps left open in
 
 /* ---------- The whole page ---------- */
 
-const requests = [];
-let dom;
-let doc;
-let signalWorks = true;
 const now = Date.now();
-const reply = {
-  ok: true,
-  role: 'manager',
-  name: 'Rua',
-  trackers: [
-    {
-      ...sam,
-      label: 'Sam <2026>',
-      statuses: { 'cpg-2-1': 'c', 'cpg-2-2': 'v' },
-      quizzes: {},
-      scenarios: {
-        'netball-ankle': {
-          count: 2,
-          runs: [
-            { at: now - DAY, ratings: [3, 3, 3], struggled: ['cpg-2-1'] },
-            { at: now - DAY - 1000, ratings: [1, 1, 1], struggled: [] },
-          ],
-        },
-      },
-    },
-    { label: 'Alex', lastActive: 0, statuses: {}, marked: {}, quizzes: {}, flashcards: {} },
-  ],
-  history: [
-    [0, 'cpg-2-1', 'c', now - DAY, 0],
-    [0, 'quiz-order-cpg-2-1', 75, now - DAY, 0],
-    [0, 'scenario-run-netball-ankle', 100, now - DAY, 0],
-  ],
+const MANAGER = { email: 'rua@example.test', password: 'right-password', userId: 'user-rua' };
+const SAM_ID = 'user-sam';
+const ALEX_ID = 'user-alex';
+const requests = [];
+let signalWorks = true;
+let signInEnded = false; // when true, the database refuses every token and renewal
+const entry = (userId, id, n, status = 'i') => ({ user_id: userId, id, s: status, n, t: now });
+const tokens = {
+  access_token: fakeToken({ sub: MANAGER.userId, exp: 4000000000 }),
+  refresh_token: 'r1',
+  expires_in: 3600,
 };
-// 'old-backend' stands for a backend address still running code from before the manager view.
-const backendReply = (code) => {
-  if (code === 'manager-1') return reply;
-  return { ok: false, error: code === 'old-backend' ? 'bad-action' : 'not-found' };
+
+// What the database holds for Sam (statuses, one medicine's cards, two scenario runs) and Alex.
+const entryRows = [
+  entry(SAM_ID, 'cpg-2-1', '', 'c'),
+  entry(SAM_ID, 'cpg-2-2', '', 'v'),
+  entry(SAM_ID, 'quiz-m1', JSON.stringify({ a: [10, 3, 0, 0, 0, 0], b: [5, 0, 0, 0, 0, 0] })),
+  entry(SAM_ID, 'quiz-m2', JSON.stringify({ a: [20, 6, 0, 0, 0, 0] })),
+  entry(
+    SAM_ID,
+    'scenario-run-netball-ankle',
+    JSON.stringify({
+      count: 2,
+      runs: [
+        { at: now - DAY, ratings: [3, 3, 3], struggled: ['cpg-2-1'] },
+        { at: now - DAY - 1000, ratings: [1, 1, 1], struggled: [] },
+      ],
+    }),
+  ),
+];
+const historyRows = [
+  { user_id: SAM_ID, entry_id: 'cpg-2-1', value: 'c', at: now - DAY, source: '' },
+  { user_id: SAM_ID, entry_id: 'quiz-order-cpg-2-1', value: '75', at: now - DAY, source: '' },
+  {
+    user_id: SAM_ID,
+    entry_id: 'scenario-run-netball-ankle',
+    value: '100',
+    at: now - DAY,
+    source: '',
+  },
+];
+const tables = {
+  'rest/v1/roles': [{ role: 'manager' }],
+  'rest/v1/profiles': [
+    { id: MANAGER.userId, name: 'Rua' },
+    { id: SAM_ID, name: 'Sam <2026>' },
+    { id: ALEX_ID, name: 'Alex' },
+  ],
+  'rest/v1/rpc/viewer_entries': entryRows,
+  'rest/v1/history': historyRows,
+  'rest/v1/team_members': [{ member_id: SAM_ID }, { member_id: ALEX_ID }],
 };
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const $ = (selector) => doc.querySelector(selector);
-const click = (element) => element.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
 
-before(() => {
-  const html = readFileSync('manager.html', 'utf8').replace(/<script[^>]*><\/script>/, '');
-  dom = new JSDOM(html, { url: 'https://example.test/manager.html', pretendToBeVisual: true });
-  doc = dom.window.document;
-  // These tests use passcodes (the Apps Script): ?signin=passcode's way back (SB-L).
-  dom.window.localStorage.setItem('cpg-supabase-trial-v1', '0');
-  dom.window.scrollTo = () => {};
-  const globals = {
-    window: dom.window,
-    document: doc,
-    localStorage: dom.window.localStorage,
-    sessionStorage: dom.window.sessionStorage,
-    location: dom.window.location,
-    fetch: async (url, options) => {
-      if (!signalWorks) throw new Error('offline');
-      const body = JSON.parse(options.body);
-      requests.push(body);
-      return {
-        json: async () => backendReply(body.code),
-      };
-    },
-  };
-  Object.entries(globals).forEach(([key, value]) => {
-    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
-  });
-});
-
-async function signIn(code) {
-  $('#manager-passcode').value = code;
-  click($('[data-action="sign-in"]'));
-  await sleep(20);
+/** The fake Supabase: sign-in for the manager, and the tables the page reads. */
+function fakeSupabase(path, options) {
+  if (!signalWorks) throw new Error('offline');
+  const body = options.body ? JSON.parse(options.body) : null;
+  requests.push({ path, headers: options.headers, body });
+  if (path.startsWith('auth/v1/token?grant_type=password')) {
+    return body.password === MANAGER.password
+      ? reply(200, tokens)
+      : reply(400, { error_code: 'invalid_credentials' });
+  }
+  if (path.startsWith('auth/v1/token?grant_type=refresh_token')) return reply(400, { error: 'x' });
+  if (path === 'auth/v1/logout') return reply(204, null);
+  if (signInEnded) return reply(401, null);
+  const table = Object.keys(tables).find((name) => path.startsWith(`${name}?`));
+  return table ? reply(200, tables[table]) : reply(200, []);
 }
 
-test('page: a wrong passcode shows the message; the right one shows the team table', async () => {
+let dom;
+let doc;
+let $;
+let click;
+let submit;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+before(() => {
+  ({ dom, $, click, submit } = startFakeBrowser({
+    url: 'https://example.test/manager.html',
+    page: 'manager.html',
+    answer: fakeSupabase,
+  }));
+  doc = dom.window.document;
+});
+
+/** Types an email and password into the sign-in form and sends them. */
+async function signIn(password) {
+  $('#staff-email').value = MANAGER.email;
+  $('#staff-password').value = password;
+  submit($('#staff-sign-in-form'));
+  await sleep(30);
+}
+
+test('page: a wrong password shows the message; the right one shows the team table', async () => {
   await import('../src/manager/main.js');
+  await sleep(20);
   await signIn('nope');
-  assert.match($('.warning-message').textContent, /wasn’t recognised/);
-  await signIn('manager-1');
-  assert.deepEqual(requests.at(-1), { action: 'stats', code: 'manager-1' });
+  assert.match($('.warning-message').textContent, /don’t match an account/);
+  await signIn(MANAGER.password);
+  const read = requests.find((request) => request.path.startsWith('rest/v1/rpc/viewer_entries'));
+  assert.equal(read.headers.Authorization, `Bearer ${tokens.access_token}`, 'asked as the manager');
   const rows = [...doc.querySelectorAll('.stats-table tbody tr')];
   assert.deepEqual(
     rows.slice(0, 2).map((row) => row.querySelector('th').textContent),
@@ -408,23 +432,26 @@ test('page: a person page has every part, and the date range redraws the charts'
   assert.equal(doc.querySelectorAll('.chart__bar').length, 1);
 });
 
-test('page: a failed refresh keeps the numbers; sign out clears them and the passcode', async () => {
+test('page: a failed refresh keeps the numbers; sign out clears them and the sign-in', async () => {
   signalWorks = false;
   click($('[data-action="refresh"]'));
   await sleep(20);
   assert.match($('.warning-message').textContent, /Couldn’t reach the server/);
   assert.ok($('.person-name'));
-  assert.equal(dom.window.sessionStorage.getItem('eas-cpg-manager-v1'), 'manager-1');
+  assert.ok(localStorage.getItem(SUPABASE_SESSION_KEY), 'still signed in');
   click($('[data-action="sign-out"]'));
-  assert.ok($('#manager-passcode'));
-  assert.equal(dom.window.sessionStorage.getItem('eas-cpg-manager-v1'), null);
+  assert.ok($('#staff-sign-in-form'));
+  assert.equal(localStorage.getItem(SUPABASE_SESSION_KEY), null);
   assert.equal(doc.body.textContent.includes('Sam'), false);
 });
 
-test('page: a backend without the "stats" action says to redeploy, not "Something went wrong"', async () => {
+test('page: a sign-in the database no longer accepts signs out and says to sign in again', async () => {
   signalWorks = true;
-  await signIn('old-backend');
-  assert.match($('.warning-message').textContent, /older version of the backend/);
-  assert.match($('.warning-message').textContent, /Manage deployments/);
-  assert.ok($('#manager-passcode'));
+  await signIn(MANAGER.password);
+  assert.ok($('.stats-table') || $('.person-name'), 'signed in again');
+  signInEnded = true;
+  click($('[data-action="refresh"]'));
+  await sleep(30);
+  assert.match($('.warning-message').textContent, /sign in again/i);
+  assert.ok($('#staff-sign-in-form'));
 });

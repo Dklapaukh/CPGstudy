@@ -72,7 +72,7 @@ export function reportContext() {
     };
   }
   let screen = SCREEN_NAMES[hash] || 'Guideline list';
-  if (!state.passcode) screen = 'Passcode screen';
+  if (!state.passcode) screen = 'Sign-in screen';
   return { title: 'mistake or request', lines: [`Screen: ${screen}`] };
 }
 

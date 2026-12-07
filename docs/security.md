@@ -15,7 +15,7 @@ sign-in and row level security (RLS) are what make private data possible.
 
 **Can be done now (owner, by hand)**
 
-- [ ] MFA on every account that controls the app: GitHub, Google (the Sheet and Apps Script),
+- [ ] MFA on every account that controls the app: GitHub, Google (the Sheet, kept as a backup),
       and later Supabase and Azure.
 - [ ] Protect `main` on GitHub (no force-push or deletion) and turn on secret scanning.
 - [ ] Nothing private ever goes into the repo or `content/`: staff details and service
@@ -69,7 +69,7 @@ They are the only way in if you lose your phone. Save them somewhere safe that i
 1. **GitHub** (most important): top-right picture > Settings > Password and authentication >
    Enable two-factor authentication. Choose "Authenticator app", scan the code, type the 6
    digits, then download the recovery codes. GitHub may also offer a passkey; add it too.
-2. **Google** (the account that owns the Sheet and the Apps Script): go to
+2. **Google** (the account that owns the Sheet, kept as a backup): go to
    <https://myaccount.google.com/security> > 2-Step Verification > Get started. Add the
    authenticator app ("Authenticator") rather than text messages, which can be intercepted.
    Save the backup codes from the same page.

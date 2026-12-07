@@ -7,8 +7,8 @@ import { createHash } from 'node:crypto';
 import * as espree from 'espree';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const CODE_DIRS = ['src', 'scripts', 'backend'];
-const CODE_EXTENSIONS = new Set(['.js', '.gs']); // .gs: Apps Script, plain JavaScript
+const CODE_DIRS = ['src', 'scripts'];
+const CODE_EXTENSIONS = new Set(['.js']);
 const SKIP = new Set(['node_modules', '.git', 'content']);
 const MAX_FUNCTION_LINES = 30; // Rule 5
 const SELF_EXPLAINING_LINES = 3; // Shorter named helpers need no comment (rule 1 names them)
@@ -78,7 +78,7 @@ function auditJsFile(path, source) {
   const firstLine = source.split('\n').find((text) => text.trim());
   if (!/^\s*(\/\/|\/\*)/.test(firstLine ?? '')) add('error', 10, 1, 'No file header comment');
 
-  const ast = parse(source, path.endsWith('.gs') ? 'script' : 'module');
+  const ast = parse(source, 'module');
   if (!ast) return findings;
   const commentEndLines = new Set(ast.comments.map((comment) => comment.loc.end.line));
 

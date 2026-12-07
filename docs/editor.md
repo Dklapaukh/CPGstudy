@@ -7,7 +7,7 @@ question is shown as learners see it once they answer it right, drawn by the qui
 markup (`src/views/quizMarkup.js`): a card turned over, a round marked, or the choices with the
 right one ticked. Random wrong answers are one example, the same each time the page is opened.
 
-**What an editor can do.** Sign in with an editor passcode (Editors tab) and find a guideline:
+**What an editor can do.** Sign in with a study app account that has the editor role and find a guideline:
 its questions are stacked as learners see them. Tap any text (a question, an answer, a choice,
 an ordering card, a situation) to change just that text in a box drawn in its place; emptying a
 step or wrong answer takes it out, and changing a random wrong answer keeps the others shown.
@@ -25,7 +25,7 @@ quiz question) an editor can:
 the app's own markup (`src/views/scenarioMarkup.js`) with its edits. Tap any value (title,
 suburb, story, level, a patient's label or background, a vital, the intention, the guidelines
 as CPG numbers) to change it in place. "Leave this scenario out of the app" hides it, and "Undo
-all edits" removes the edit. A scenario edit is saved in the same `Edits` tab under
+all edits" removes the edit. A scenario edit is saved in the same `edits` table under
 `scenario|<id>` and keeps what each value said when it was edited. When `content/scenarios.js`
 later changes that value, the scenario is listed under "Needs review" (not when the file now
 says what the edit says). **Editing switch (SC-M):** while `SCENARIO_EDITING_ENABLED` in
@@ -83,13 +83,8 @@ guideline under it; "Use the guideline's version" removes it. Question ids leave
 a changed dose keeps its edit for review instead of losing it. The daily copy also prints how
 many edits need review.
 
-**Switching it on (once).**
-
-1. Redeploy the backend ([Backend, "Redeploying the backend"](backend.md#redeploying-the-backend));
-   `setup` adds the `Editors` and `Edits` tabs.
-2. **Fill the `Editors` tab:** a name in column A and a long passcode you make up in column B,
-   one line per editor. Send each passcode privately.
-3. Open the editor page and sign in. Leave the `Edits` tab alone: the page writes it.
+**Setting it up.** Who is an editor is a row in `roles` with the role `editor` (Table Editor;
+`docs/supabase.md`, "Giving someone a role"). The page writes the `edits` table: leave it alone.
 
 ## Decisions
 
@@ -111,3 +106,5 @@ many edits need review.
 - SC-M (owner, 25 Nov 2026): scenario editing paused until the review is finished, behind one
   flag (`SCENARIO_EDITING_ENABLED`); the page blocks every scenario write. Switched back on
   26 Nov 2026 (SC-U).
+- SB-O (6 Dec 2026): passcode sign-in and the Editors and Edits tabs of the Sheet are gone; the
+  page signs in with an account and saves to the `edits` table (`src/editor/supabaseEdits.js`).

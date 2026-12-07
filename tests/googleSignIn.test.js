@@ -6,12 +6,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
-import {
-  STORAGE_KEY,
-  SUPABASE_TRIAL_KEY,
-  OLD_PASSCODE_KEY,
-  PKCE_VERIFIER_KEY,
-} from '../src/constants.js';
+import { STORAGE_KEY, OLD_PASSCODE_KEY, PKCE_VERIFIER_KEY } from '../src/constants.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const requests = [];
@@ -42,7 +37,6 @@ before(() => {
   ({ $, click, submit } = startFakeBrowser({
     url: 'https://example.test/CPGstudy/?code=one-time',
     storage: {
-      [SUPABASE_TRIAL_KEY]: '1',
       [PKCE_VERIFIER_KEY]: 'kept-verifier',
       [STORAGE_KEY]: JSON.stringify({ c: 'river-moss', l: 'Sam', s: {}, p: {} }),
     },

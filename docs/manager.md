@@ -1,12 +1,12 @@
 # Manager view
 
 A separate page for managers: <https://dklapaukh.github.io/CPGstudy/manager.html>.
-It uses the same guideline data and backend as the study app and is published the same way.
+It uses the same guideline data and Supabase account as the study app and is published the same way.
 
 **What it shows**
 
-- Sign in with a manager passcode (Managers tab). The passcode is kept until the browser tab is
-  closed.
+- Sign in with a study app account (Google, or email and password) that has the manager role,
+  or that mentors someone. Someone already signed in to the app is signed in here.
 - **Team table**, one line per person: guidelines incomplete, for review and complete; guideline
   quizzes done; scenarios run and their average latest score; last active (the last time
   anything was saved on the tracker).
@@ -25,42 +25,23 @@ It uses the same guideline data and backend as the study app and is published th
   average guideline quiz score and the average scenario score. On the team page they cover everyone; on a person page, that
   person. "Show these numbers as a table" is under the charts.
 - Guideline counts leave out the Medicines section, because it has its own part of the page.
-- A manager sees only the trackers assigned to them in the `Assignments` tab. Self sign-ups
-  are not assigned to anyone until you add a line there.
+- A manager sees only their team (`team_members`); a mentor sees their mentees. A new account
+  is in nobody's team until the owner adds a row (`docs/supabase.md`, "Giving someone a role").
 
-**Scenario runs need the 19 Nov 2026 backend.** Until it is redeployed
-([Backend](backend.md#redeploying-the-backend)), the Scenarios sections stay empty. From then on every run is logged in
-History with its score; runs saved earlier are taken from the tracker, which keeps the last 3
-per scenario.
+Every scenario run is logged in the `history` table with its score; runs saved earlier are taken
+from the person's entries, which keep the last 3 per scenario.
 
 **What a manager can never see.** The page is sent numbers only: statuses, scores, counts and
-dates. Notes, comments and tracker passcodes never leave the Sheet through the manager view.
+dates (`viewer_entries()`). Notes and comments never reach the manager view.
 
 **Quiz plays are counted from launch only.** Before the manager view, the app kept just the
 best and the most recent score of each guideline quiz, so "Plays counted" starts from the day
 the manager view was switched on (16 Nov 2026). Older dates in the charts come from the saved marked dates and those two
 scores.
 
-**Switching it on (once).**
-
-1. Redeploy the backend: [Backend, "Redeploying the backend"](backend.md#redeploying-the-backend).
-   `setup` adds the `Managers`, `Assignments` and `History` tabs and fills `History` from the
-   dates already saved.
-2. **Fill the `Managers` tab.** One line per manager: their name in column A, a passcode you
-   make up in column B. Make it long (four or more words), different from every other
-   passcode, and send it to that manager privately.
-3. **Fill the `Assignments` tab.** One line for each person a manager should see:
-   column A is the manager's name exactly as written in the `Managers` tab,
-   column B is the tracker's label exactly as written in column A of the `Trackers` tab (for
-   example `Sam - 2026`). Capital letters do not matter; spelling does. A viewer who should
-   see five people has five lines. To stop someone seeing a tracker, delete the line. If two
-   trackers have the same label, the viewer sees both.
-4. **Open the manager page**, <https://dklapaukh.github.io/CPGstudy/manager.html>, and sign in
-   with a manager passcode. Changes to the two tabs show after pressing Refresh.
-
-Leave the `History` tab alone: the backend adds a line each time a guideline's status changes
-or a guideline quiz is finished (tracker passcode, entry, value, time; "back-fill" marks the
-lines `setup` made). It never holds notes.
+**Setting it up.** Who is a manager is a row in `roles`, and a manager's team is rows in
+`team_members` (Table Editor; `docs/supabase.md`). Leave the `history` table alone: the app adds
+a row each time a guideline's status changes or a guideline quiz is finished (never notes).
 
 ## Decisions
 
@@ -89,3 +70,5 @@ Claude's choices, 16 Nov 2026 (say if any should change):
 - SC-R (Claude, 26 Nov 2026; the owner asked to keep the page a simple overview): one
   Competencies table added; score trends unchanged and counting outcome- and competency-rated
   runs alike. Rejected: separate trends for competency-rated runs, per-competency trends.
+- SB-O (6 Dec 2026): passcode sign-in, the Managers and Assignments tabs (MV-B, MV-G) and the
+  Apps Script "stats" reply are gone; the page reads Supabase (`src/manager/supabaseStats.js`).

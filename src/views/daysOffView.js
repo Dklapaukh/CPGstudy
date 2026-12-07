@@ -110,14 +110,14 @@ function markFormHtml(today) {
     </div><p class="settings-hint" id="days-off-message" role="status"></p>`;
 }
 
-/** The whole "Streak days off" group. `sharedNote` says the setting is shared, or is ''. */
-export function daysOffHtml(sharedNote) {
+/** The whole "Streak days off" group. */
+export function daysOffHtml() {
   const today = todayNumber();
   const { roster, extraDays } = savedDaysOff();
   return `<section class="settings-group days-off-group" aria-label="Streak days off">
     <h2 class="stats-group__title">Streak days off</h2>
     <p class="settings-hint">A day off neither adds to your streak nor breaks it. A quiz on a
-    day off still counts. ${sharedNote}</p>
+    day off still counts.</p>
     ${rosterHtml(roster, today)}
     <p class="settings-row settings-row--stacked">Other days off: leave, swaps or sick days</p>
     ${markFormHtml(today)}${markedListHtml(extraDays, today)}</section>`;

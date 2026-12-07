@@ -8,19 +8,14 @@
  * kept outside the app (AJ-L), so none are copied. Run every morning by .github/workflows/edits-sync.yml, or by hand with
  * `node scripts/sync-edits.js`. Prints how many edits need an editor's review after a guideline
  * update (the editor page lists them).
- * Depends on src/api.js, src/questionEdits.js, src/scenarioEdits.js, src/scenarioSets.js,
+ * Depends on src/questionEdits.js, src/scenarioEdits.js, src/scenarioSets.js,
  * src/scenarioReviews.js, src/scenarioComments.js, src/guidelines.js,
  * src/editor/questions.js, content/scenarios.js and the yaml package.
  */
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
-import { sendRequest } from '../src/api.js';
-import {
-  SUPABASE_SIGN_IN_FOR_EVERYONE,
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY,
-} from '../src/constants.js';
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../src/constants.js';
 import { EDIT_FIELDS, reviewState } from '../src/questionEdits.js';
 import { questionBank } from '../src/editor/questions.js';
 import {
@@ -198,12 +193,11 @@ function writeAllEdits(sheetEdits) {
 }
 
 /**
- * The editors' edits as { ok, edits } or { ok: false, error }: from the Sheet (the Apps Script)
- * until the switch-over to Supabase, then from Supabase's edits table, which anyone may read
- * (feature 25, SB-I). Supabase sends at most 1000 rows at a time, so it is read page by page.
+ * The editors' edits as { ok, edits } or { ok: false, error }, from Supabase's edits table, which
+ * anyone may read (feature 25). Supabase sends at most 1000 rows at a time, so it is read page
+ * by page.
  */
 async function fetchEdits() {
-  if (!SUPABASE_SIGN_IN_FOR_EVERYONE) return sendRequest({ action: 'edits' });
   const edits = {};
   const pageSize = 1000;
   for (let offset = 0; ; offset += pageSize) {
@@ -230,7 +224,7 @@ async function fetchEdits() {
 async function main() {
   const reply = await fetchEdits();
   if (!reply.ok) {
-    console.error(`The backend refused: ${reply.error}. Is backend/Code.gs redeployed?`);
+    console.error(`Supabase refused: ${reply.error}.`);
     process.exit(1);
   }
   const { edits, scenarioEditsById } = writeAllEdits(reply.edits || {});

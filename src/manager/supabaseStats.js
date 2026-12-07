@@ -1,8 +1,7 @@
 /*
  * The manager page's numbers from Supabase (feature 25, docs/supabase.md): turns the rows of
- * viewer_entries(), profiles and history into the same { trackers, history } the Apps Script's
- * "stats" reply gave (readStats_ and readHistory_ in backend/Code.gs), so stats.js and view.js
- * work unchanged. Pure functions, tested without a browser. Depends on constants.js.
+ * viewer_entries(), profiles and history into the { trackers, history } that stats.js and view.js
+ * work from. Pure functions, tested without a browser. Depends on constants.js.
  */
 import { DEBRIEF_RATING_TOP } from '../constants.js';
 

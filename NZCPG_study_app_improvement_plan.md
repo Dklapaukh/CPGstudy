@@ -72,7 +72,7 @@ Publishing (push to `main`) and the `content/guidelines.js` rule are in `CLAUDE.
 | 23   | Anonymised jobs: kept outside the app (SharePoint page and work form), `docs/anonymised-jobs.md` | Built 26 Nov 2026; Option C 28 Nov 2026 (AJ-L) |
 | 24   | Streak days off: 4:4 or 3:3 roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L) |
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Planned 29 Nov 2026 (SB-A to SB-E)       |
-| 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026; backend deploy needed |
+| 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Planned 3 Dec 2026, after feature 25 (SEC-A) |
 | 28   | UX and microinteractions, six phases (section 14)                | Phase 1 done 6 Dec 2026 (MT-G)           |
 
@@ -172,18 +172,14 @@ Goal: a programmer who does not know the project can read any function once and 
 17. Every pure function has tests. Fixing a bug starts with a test that shows it.
 18. One purpose per change.
 
-**Apps Script (`backend/Code.gs`)**
-
-19. One column map, one definition of the status values, a comment on every function, no waiting
-    or sleeping while holding the lock, generic error messages to the app.
-
 ---
 
 ## 13. Where things stand
 
 **Now (6 Dec 2026).** Features 1 to 26 are built and on `main`. Everyone signs in through
-Supabase (feature 25, `docs/supabase.md`); the Apps Script backend and its `?signin=passcode`
-way back are retired (SB-O, bringing SB-L's 5 Jan 2027 forward). Streak days off (24) and the read-only demo (26) have automatic tests only,
+Supabase (feature 25, `docs/supabase.md`); the Apps Script backend, the passcode screens and `?signin=` are
+removed (SB-O, 7 Dec 2026, bringing SB-L's 5 Jan 2027 forward). The screen tests run on the fake
+Supabase (`tests/fakeSupabaseBrowser.js`). Streak days off (24) and the read-only demo (26) have automatic tests only,
 not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4 task 2).
 UX plan (section 14): Phase 1 done 6 Dec (MT-G); next is Phase 2, starting with the
 home-screen design and the screenshot script.
@@ -208,9 +204,6 @@ editor page. In the SQL Editor, check no unpublished scenario id is over 27 char
 
 **Next.**
 
-0. From the review: remove the passcode screens, `?signin=passcode`, `src/api.js` and
-   `backend/Code.gs` (SB-O), moving the screen tests (`app`, `manager`, `editor`, `signup`) from
-   the fake Apps Script to the fake Supabase.
 1. Section 14, one phase per chat, in order.
 2. Editors review the 9 new Complex scenarios. Ideas not yet written: anaphylaxis needing IV
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel

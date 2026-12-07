@@ -1,7 +1,9 @@
-// A simulated browser (jsdom) for the Supabase sign-in tests: the app's page at `url`, with any
-// request to Supabase answered by `answer(path, options)` and none allowed to the Sheet's backend.
+// A simulated browser (jsdom) for the screen tests: a page of the app (the study app by default)
+// at `url`, with any request to Supabase answered by `answer(path, options)`. Also a small fake
+// account database (`fakeAccountDatabase`) for tests that sign in and sync.
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { fakeToken } from './fakeToken.js';
 import { SUPABASE_URL } from '../src/constants.js';
 
 /** A fetch reply with this status and JSON body (null for none). */
@@ -12,9 +14,13 @@ export const reply = (status, body) => ({
   text: async () => (body === null ? '' : JSON.stringify(body)),
 });
 
-/** Makes the page and its globals; `storage` is put in localStorage before the app starts. */
-export function startFakeBrowser({ url, storage = {}, answer }) {
-  const html = readFileSync('index.html', 'utf8').replace(/<script[^>]*><\/script>/, '');
+/**
+ * Makes the page and its globals. `page` is the HTML file ('index.html', 'manager.html' or
+ * 'editor.html'); `storage` is put in localStorage before the app starts; `other(address,
+ * options)` may answer any request that is not to Supabase (it returns undefined to pass).
+ */
+export function startFakeBrowser({ url, storage = {}, answer, page = 'index.html', other }) {
+  const html = readFileSync(page, 'utf8').replace(/<script[^>]*><\/script>/, '');
   const dom = new JSDOM(html, { url, pretendToBeVisual: true });
   dom.window.scrollTo = () => {};
   Object.entries(storage).forEach(([key, value]) => dom.window.localStorage.setItem(key, value));
@@ -23,19 +29,22 @@ export function startFakeBrowser({ url, storage = {}, answer }) {
     window: dom.window,
     document: dom.window.document,
     localStorage: dom.window.localStorage,
+    sessionStorage: dom.window.sessionStorage,
     location: dom.window.location,
     history: dom.window.history,
     Event: dom.window.Event,
     confirm: () => true,
     setInterval: (fn, ms) => realSetInterval(fn, ms).unref(),
     fetch: async (address, options = {}) => {
+      const answered = other && other(String(address), options);
+      if (answered !== undefined) return answered;
       if (String(address).startsWith('version.json')) {
         return reply(200, JSON.parse(readFileSync('version.json', 'utf8')));
       }
       if (String(address).startsWith(SUPABASE_URL)) {
         return answer(String(address).slice(SUPABASE_URL.length + 1), options);
       }
-      throw new Error(`Unexpected request to ${address}`); // the Sheet's backend must not be used
+      throw new Error(`Unexpected request to ${address}`); // nothing else may be reached
     },
   };
   Object.entries(globals).forEach(([key, value]) => {
@@ -53,4 +62,102 @@ export function startFakeBrowser({ url, storage = {}, answer }) {
     click: fire('click'),
     submit: fire('submit'),
   };
+}
+
+/* ---------- A fake database of accounts ---------- */
+
+const ENTRIES_PAGE_PATH = 'rest/v1/entries?select';
+const ENTRIES_SAVE_PATH = 'rest/v1/entries?on_conflict';
+const PROFILES_PATH = 'rest/v1/profiles';
+const FAR_FUTURE_SECONDS = 4000000000;
+
+/** The account id inside a request's `Authorization: Bearer <token>` header, or ''. */
+function userIdOfRequest(options) {
+  const token = String((options.headers || {}).Authorization || '').replace('Bearer ', '');
+  try {
+    return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).sub || '';
+  } catch {
+    return ''; // not a token: no account
+  }
+}
+
+/**
+ * A fake Supabase with accounts. `accounts` is [{ email, password, userId, name }]. It answers
+ * sign-up, sign-in (a wrong email or password is refused), sign-out, each account's entries (saved with
+ * the newest edit of an entry winning, read page by page after `t`) and its profile name.
+ * `rowsOf(userId)` is the live { id: { s, n, t } } of an account's saved entries; `requests` is
+ * every request seen, as { path, method, body, headers }.
+ */
+export function fakeAccountDatabase(startingAccounts) {
+  const accounts = [...startingAccounts];
+  const rows = {};
+  const names = Object.fromEntries(accounts.map((account) => [account.userId, account.name]));
+  const requests = [];
+  const rowsOf = (userId) => (rows[userId] = rows[userId] || {});
+
+  /** Sign-in tokens for an account, as Supabase gives them. */
+  const tokensOf = (account) => ({
+    access_token: fakeToken({
+      sub: account.userId,
+      exp: FAR_FUTURE_SECONDS,
+      email: account.email,
+      user_metadata: { name: account.name },
+    }),
+    refresh_token: `refresh-${account.userId}`,
+    expires_in: 3600,
+  });
+
+  /** One page of the signed-in account's entries, edited after the address's `t=gt.` value. */
+  function entriesPage(path, userId) {
+    const query = new URLSearchParams(path.split('?')[1]);
+    const after = Number(String(query.get('t') || 'gt.0').slice(3));
+    const offset = Number(query.get('offset') || 0);
+    const limit = Number(query.get('limit') || 1000);
+    const list = Object.entries(rowsOf(userId))
+      .filter(([, entry]) => entry.t > after)
+      .sort(([first], [second]) => (first < second ? -1 : 1))
+      .map(([id, entry]) => ({ id, ...entry }));
+    return list.slice(offset, offset + limit);
+  }
+
+  function answer(path, options) {
+    const body = options.body ? JSON.parse(options.body) : null;
+    requests.push({ path, method: options.method, body, headers: options.headers });
+    const userId = userIdOfRequest(options);
+    if (path.startsWith('auth/v1/token?grant_type=password')) {
+      const account = accounts.find(
+        (candidate) => candidate.email === body.email && candidate.password === body.password,
+      );
+      return account
+        ? reply(200, tokensOf(account))
+        : reply(400, { error_code: 'invalid_credentials' });
+    }
+    if (path === 'auth/v1/signup') {
+      const account = {
+        email: body.email,
+        password: body.password,
+        userId: `user-${accounts.length + 1}`,
+        name: (body.data || {}).name || '',
+      };
+      accounts.push(account);
+      names[account.userId] = account.name;
+      return reply(200, { ...tokensOf(account), user: { id: account.userId } });
+    }
+    if (path === 'auth/v1/logout') return reply(204, null);
+    if (path.startsWith(ENTRIES_PAGE_PATH)) return reply(200, entriesPage(path, userId));
+    if (path.startsWith(ENTRIES_SAVE_PATH)) {
+      body.forEach(({ id, s, n, t }) => {
+        const saved = rowsOf(userId)[id];
+        if (!saved || saved.t <= t) rowsOf(userId)[id] = { s, n, t };
+      });
+      return reply(201, null);
+    }
+    if (path.startsWith(PROFILES_PATH)) {
+      if (options.method === 'PATCH') names[userId] = body.name;
+      return reply(200, [{ name: names[userId] || '' }]);
+    }
+    return reply(404, null);
+  }
+
+  return { answer, requests, rowsOf };
 }

@@ -53,7 +53,7 @@ function accountGroupHtml() {
     its progress</button></div></section>`;
 }
 
-/** The tracker's name with the Switch tracker button (moved here from the list screen). */
+/** The account's name with Sign out, or the demo's name with the Switch tracker button. */
 function trackerGroupHtml() {
   if (state.isAccount) return accountGroupHtml();
   return `<section class="settings-group" aria-label="Tracker">
@@ -70,9 +70,6 @@ function tabsHtml(showData) {
     ${tab(SETTINGS_HASH, 'General', !showData)}${tab(STATS_HASH, 'Data', showData)}</nav>`;
 }
 
-const sharedNote = () =>
-  state.label && !state.isAccount ? 'Shared with everyone who has this passcode.' : '';
-
 /** The General tab: the tracker, dark mode, the review-after wheel and the streak days off. */
 function generalHtml(days) {
   return `${trackerGroupHtml()}${mentorsGroupHtml()}
@@ -86,9 +83,9 @@ function generalHtml(days) {
       review this many days after they're marked Complete</p>
       ${wheelHtml(days)}
       <p class="settings-hint" id="review-days-summary">${summaryText(days)}
-      ${sharedNote()}</p>
+      </p>
     </section>
-    ${daysOffHtml(sharedNote())}`;
+    ${daysOffHtml()}`;
 }
 
 /** Draws the Settings screen; `showData` opens the Data tab (stats). */

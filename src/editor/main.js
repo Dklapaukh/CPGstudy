@@ -1,9 +1,9 @@
 /*
- * Editor page (editor.html): sign in with an editor passcode, find a guideline, and change its
+ * Editor page (editor.html): sign in with an editor account, find a guideline, and change its
  * quiz questions: wording, right answers, wrong answers, or leave a question out. Scenarios are
  * changed the same way, on the scenario as learners see it (#s-<id>), and can be created
- * (#new-scenario) or deleted for good. Edits are saved to the
- * Sheet's Edits tab straight away and reach the app the next morning, when scripts/sync-edits.js
+ * (#new-scenario) or deleted for good. Edits are saved to Supabase's edits table straight away
+ * and reach the app the next morning, when scripts/sync-edits.js
  * copies them into content/card-edits.js and content/scenario-edits.js.
  * Under each scenario a Review card grades it and sets the levels it suits (scenarioReviews.js);
  * "Save and next" opens the next one this editor hasn't reviewed. Each part of a scenario has a
@@ -17,8 +17,7 @@
  * and the other files of
  * this folder.
  */
-import { askBackend, refusalMessage, tabPasscode } from '../staffPage.js';
-import { usesSupabase } from '../signInMode.js';
+import { refusalMessage } from '../staffPage.js';
 import {
   startStaffGoogleSignIn,
   takeGoogleReturn,
@@ -112,26 +111,21 @@ import {
   boxTextOf,
 } from './scenarioView.js';
 
-// The passcode is kept for this browser tab only, as on the manager page.
-const passcodeStore = tabPasscode('eas-cpg-editor-v1');
 const GUIDELINE_HASH_PREFIX = '#g-';
 const EDITOR_MESSAGES = {
   'bad-edit': 'That edit couldn’t be saved: it is too long.',
   'not-editor': 'This account isn’t an editor yet. Ask the app’s owner to give it the editor role.',
   'signed-out': 'Please sign in again.',
 };
-// Supabase sign-in (feature 25) instead of passcodes, on a browser trying it (SB-I).
-const withSupabase = usesSupabase();
 // Refusals that sign the page out.
-const SIGN_OUT_ERRORS = new Set(['not-found', 'not-editor', 'signed-out']);
+const SIGN_OUT_ERRORS = new Set(['not-editor', 'signed-out']);
 
 const app = document.getElementById('editor-app');
 const state = {
-  passcode: '',
   name: '',
   message: '',
   isLoading: false,
-  edits: {}, // the Sheet's edits, by question id
+  edits: {}, // the editors' edits, by question id
   search: '',
   openSections: {}, // the list's open sections, by name, kept while the page is open
   openId: '', // the question whose form is open
@@ -151,7 +145,7 @@ const state = {
   openSet: { level: '', text: '', error: '' }, // the benchmark set being changed (SC-L)
 };
 
-/* ---------- Talking to the backend ---------- */
+/* ---------- Talking to the database ---------- */
 
 // Shown when a scenario change is refused while SCENARIO_EDITING_ENABLED is false.
 const SCENARIO_EDITING_PAUSED_MESSAGE =
@@ -175,9 +169,7 @@ async function request(body) {
   state.isLoading = true;
   state.message = '';
   render();
-  const reply = withSupabase
-    ? await supabaseEditorRequest(body)
-    : await askBackend({ ...body, code: state.passcode });
+  const reply = await supabaseEditorRequest(body);
   state.isLoading = false;
   if (reply.ok) {
     state.name = reply.name;
@@ -190,22 +182,14 @@ async function request(body) {
   return reply.ok;
 }
 
-/** Signs in with a passcode and keeps it for this tab when it works. */
-async function signIn(passcode) {
-  state.passcode = passcode;
-  if (await request({ action: 'editor-open' })) passcodeStore.save(passcode);
-}
-
-/** Forgets the passcode, the editor and the edits. */
+/** Forgets the editor and the edits. */
 function signOut() {
   Object.assign(state, {
-    passcode: '',
     name: '',
     edits: {},
     openId: '',
     openBox: null,
   });
-  passcodeStore.save('');
 }
 
 /** Saves one question's edit, or removes it when `edit` is null. */
@@ -753,9 +737,7 @@ const ADDRESS_SCREENS = [renderNewScenario, renderScenario, renderGuideline];
 /** Draws the screen the state and the address call for. */
 function render() {
   if (!state.name) {
-    app.innerHTML = withSupabase
-      ? signInHtml(state.message, state.isLoading, staffSignInHtml(state.message, state.isLoading))
-      : signInHtml(state.message, state.isLoading);
+    app.innerHTML = signInHtml(staffSignInHtml(state.message, state.isLoading));
     return;
   }
   const viewer = { name: state.name, message: state.message };
@@ -804,12 +786,8 @@ function openBox(target) {
 /* ---------- Clicks and typing ---------- */
 
 const ACTIONS = {
-  'sign-in': () => {
-    const passcode = document.getElementById('editor-passcode').value.trim();
-    if (passcode) signIn(passcode);
-  },
   'sign-out': () => {
-    if (withSupabase) staffSignOut();
+    staffSignOut();
     signOut();
     render();
   },
@@ -890,8 +868,7 @@ app.addEventListener('click', (event) => {
 // Keys: Enter signs in or opens a focused box; in a box, Escape cancels and Ctrl+Enter saves.
 app.addEventListener('keydown', (event) => {
   const { target } = event;
-  if (event.key === 'Enter' && target.id === 'editor-passcode') ACTIONS['sign-in']();
-  else if (event.key === 'Enter' && target.dataset.action === 'edit-box') {
+  if (event.key === 'Enter' && target.dataset.action === 'edit-box') {
     event.preventDefault();
     openBox(target);
   } else if (['box-text', 'set-text'].includes(target.id) && event.key === 'Escape') {
@@ -966,8 +943,8 @@ window.addEventListener('hashchange', () => {
   window.scrollTo(0, 0);
 });
 
-/** The Supabase email sign-in form: signs in, then opens the editor. */
-async function submitSupabaseSignIn() {
+/** The email sign-in form: signs in, then opens the editor. */
+async function submitSignIn() {
   const typed = readStaffForm(); // before render() redraws the form
   state.isLoading = true;
   state.message = '';
@@ -983,17 +960,12 @@ async function submitSupabaseSignIn() {
 }
 
 applyTheme();
-if (withSupabase) {
-  app.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (event.target.id === 'staff-sign-in-form') submitSupabaseSignIn();
-  });
-  takeGoogleReturn().then((message) => {
-    state.message = message;
-    render();
-    if (isSignedIn()) request({ action: 'editor-open' });
-  });
-} else {
+app.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (event.target.id === 'staff-sign-in-form') submitSignIn();
+});
+takeGoogleReturn().then((message) => {
+  state.message = message;
   render();
-  if (passcodeStore.load()) signIn(passcodeStore.load());
-}
+  if (isSignedIn()) request({ action: 'editor-open' });
+});

@@ -15,7 +15,7 @@ const STATEMENT_ROWS = 500; // rows per insert statement
 const MAX_FILE_BYTES = 500 * 1024; // keeps each file small enough for the SQL Editor
 const DEMO_LABEL = 'demo';
 const STATUSES = new Set(['i', 'v', 'c']);
-// Column numbers (from 0) of each tab, as backend/Code.gs (TRACKER_COLUMN and the others).
+// Column numbers (from 0) of each tab of the Sheet (its layout is kept in git history).
 const TRACKER = { LABEL: 0, PASSCODE: 1 };
 const DATA = { PASSCODE: 1, ID: 2, STATUS: 3, NOTE: 4, UPDATED: 5 };
 const HISTORY = { PASSCODE: 0, ENTRY: 1, VALUE: 2, TIME: 3, SOURCE: 4 };

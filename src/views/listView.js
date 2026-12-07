@@ -28,7 +28,6 @@ import { footerHtml, drawUpdateStatus } from './updateView.js';
 import { lastScore } from '../guidelineQuizState.js';
 import { streakButtonHtml } from './streakView.js';
 import { isDemoTracker } from '../streakState.js';
-import { usesSupabase } from '../signInMode.js';
 import { FILTER, STATUS, MESSAGES, ANONYMISED_JOBS_URL, ADD_JOB_FORM_URL } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -265,8 +264,8 @@ function demoBannerHtml() {
   if (!isDemoTracker()) return '';
   return `<div class="demo-banner"><p>${MESSAGES.DEMO_BANNER}</p>
     <button class="button" data-action="show-signup">Make an account</button>
-    <button class="demo-banner__passcode" type="button" data-action="switch-tracker">
-      ${usesSupabase() ? 'I already have an account' : 'I already have a passcode'}</button></div>`;
+    <button class="demo-banner__sign-in" type="button" data-action="switch-tracker">
+      I already have an account</button></div>`;
 }
 
 /** Draws the list screen: rings, sections and footer, celebrating any ring just closed. */

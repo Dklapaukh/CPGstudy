@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-07: Removed the passcode screens, `?signin=`, the Apps Script backend (`backend/Code.gs`) and the passcode
+  modes of the manager and editor pages (SB-O); the screen tests now run on the fake Supabase.
 - 2026-12-06: Old passcode claims also stop at 30 wrong passcodes an hour across all accounts (SB-P); the app is
   published only after its checks pass (SEC-C). Pre-takeover accepted for now (SEC-B).
 - 2026-12-06: Workflows install with `npm ci`; the database schema check runs on every push.

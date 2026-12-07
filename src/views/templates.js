@@ -42,7 +42,7 @@ export const quizIconHtml = (name) =>
   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${QUIZ_ICON_PATHS[name]}</svg>`;
 
 /**
- * The small notice that the app was made with AI and is for study only. Shown on the passcode,
+ * The small notice that the app was made with AI and is for study only. Shown on the sign-in,
  * list and guideline screens; kept quiet (small, grey) so it never gets in the way of studying.
  */
 export function aiNoticeHtml() {

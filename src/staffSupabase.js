@@ -1,8 +1,7 @@
 /*
  * Supabase sign-in for the manager and editor pages (feature 25, docs/supabase.md): the same
  * account as the study app (Google, or email and password), kept on this browser the same way,
- * so someone signed in to the app is already signed in here. Until the switch-over these pages
- * use it only on a browser that opened the app with ?signin=supabase (SB-I).
+ * so someone signed in to the app is already signed in here.
  * Depends on supabaseAuth.js, supabaseData.js, accountForms.js, staffPage.js, logic.js and
  * constants.js.
  */

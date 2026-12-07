@@ -6,7 +6,7 @@
  */
 import { warningHtml } from '../staffPage.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
-import { MESSAGES, SCENARIO_COMPLEXITY, SCENARIO_LOADS } from '../constants.js';
+import { SCENARIO_COMPLEXITY, SCENARIO_LOADS } from '../constants.js';
 import { chartSvg, CHART_KIND } from './chart.js';
 
 const PERCENT_MAX = 100;
@@ -38,19 +38,6 @@ export function coverHtml(subtitle, buttonsHtml = '', pageName = 'Manager view')
 const SIGNED_IN_BUTTONS =
   '<button class="switch-button" type="button" data-action="refresh">Refresh</button>' +
   '<button class="switch-button" type="button" data-action="sign-out">Sign out</button>';
-
-/** The sign-in screen, with an optional message. `isLoading` greys the button while waiting. */
-export function signInHtml(message, isLoading) {
-  return `${coverHtml('Study progress of your team')}
-    <main class="page-padding manager-narrow">${warningHtml(message)}
-    <p class="subtitle">Type your manager passcode. It isn’t case sensitive.</p>
-    <label class="visually-hidden" for="manager-passcode">Passcode</label>
-    <input class="text-input" id="manager-passcode" type="password" placeholder="Passcode"
-      autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
-    <button class="button" type="button" data-action="sign-in"${isLoading ? ' disabled' : ''}>
-      ${isLoading ? 'Opening…' : 'Open'}</button>
-    <p class="ai-notice">${escapeHtml(MESSAGES.AI_NOTICE)}</p></main>`;
-}
 
 /** One table. `headings` are text; `rows` are arrays of ready-made cell markup. */
 function tableHtml(caption, headings, rows) {

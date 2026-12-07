@@ -18,7 +18,7 @@ const people = [
   { id: 'ben', name: '' },
 ];
 
-test('entries become the same numbers the Apps Script gave, one tracker per person', () => {
+test('entries become the manager page’s numbers, one tracker per person', () => {
   const entries = [
     { user_id: 'ann', id: '1.1', s: 'c', n: '', t: 5 },
     { user_id: 'ann', id: '1.2', s: 'i', n: '', t: 9 },

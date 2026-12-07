@@ -1,13 +1,12 @@
 /*
- * Manager page (manager.html): sign in with a manager passcode, then a team table and a
+ * Manager page (manager.html): sign in with a study app account, then a team table and a
  * page per person. One state object, one way to draw: every change calls render().
- * The backend's "stats" reply holds numbers only (no notes, comments or tracker passcodes); the
+ * The numbers come from Supabase rows (numbers only: no notes or comments); the
  * guideline names and totals come from the same content files as the study app.
  * Depends on staffPage.js, theme.js, constants.js, guidelines.js, guidelineQuizRounds.js,
  * quizCards.js, quizSchedule.js, scenarioEdits.js, content/scenarios.js,
  * content/scenario-edits.js and the other files of this folder.
  */
-import { askBackend, refusalMessage, SIGN_OUT_MESSAGES, tabPasscode } from '../staffPage.js';
 import { applyTheme } from '../theme.js';
 import { sections, guidelineById } from '../guidelines.js';
 import { scenarios } from '../../content/scenarios.js';
@@ -36,8 +35,7 @@ import {
   struggledGuidelines,
   competencyAverages,
 } from './stats.js';
-import { signInHtml, teamHtml, personHtml, overTimeHtml } from './view.js';
-import { usesSupabase } from '../signInMode.js';
+import { teamHtml, personHtml, overTimeHtml } from './view.js';
 import { readAllRows } from '../supabaseData.js';
 import {
   startStaffGoogleSignIn,
@@ -58,9 +56,6 @@ import {
   passwordResetHtml,
 } from './supabaseView.js';
 
-// The passcode is kept for this browser tab only. Separate from the study app's saved data on
-// purpose.
-const passcodeStore = tabPasscode('eas-cpg-manager-v1');
 const PERSON_HASH_PREFIX = '#person-';
 const DEFAULT_RANGE_WEEKS = 12;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -69,15 +64,12 @@ const STRUGGLED_SHOWN = 8;
 
 const app = document.getElementById('manager-app');
 const state = {
-  passcode: '',
   message: '',
   isLoading: false,
   viewer: null, // { name, role } once signed in; the screens also get the message
   trackers: [],
   history: [],
   range: recentRange(),
-  // With Supabase sign-in (feature 25) only:
-  supabase: usesSupabase(),
   emailValue: '', // refills the sign-in email box after a message
   isOwner: false,
   isManager: false,
@@ -117,30 +109,8 @@ function content() {
   return cachedContent;
 }
 
-/** Asks the backend for the viewer's numbers and draws them, or shows why it could not. */
-async function loadStats(passcode) {
-  state.isLoading = true;
-  state.message = '';
-  render();
-  const reply = await askBackend({ action: 'stats', code: passcode });
-  state.isLoading = false;
-  if (reply.ok) {
-    state.passcode = passcode;
-    state.viewer = { name: reply.name, role: reply.role };
-    state.trackers = reply.trackers || [];
-    // Runs saved before the backend logged them are added from the trackers' records.
-    state.history = withScenarioRuns(reply.history || [], state.trackers);
-    passcodeStore.save(passcode);
-  } else {
-    // A refused passcode signs out; a lost signal keeps the numbers already on the screen.
-    if (SIGN_OUT_MESSAGES[reply.error]) signOut();
-    state.message = refusalMessage(reply.error);
-  }
-  render();
-}
-
 /**
- * Everything the page shows with Supabase sign-in, read in one go: the viewer's name and roles,
+ * Everything the page shows, read in one go: the viewer's name and roles,
  * the people they may see, those people's entries (numbers only, viewer_entries) and history,
  * whether they mentor anyone and, for a manager, their team and its mentor links.
  */
@@ -180,8 +150,8 @@ async function readSupabaseStats() {
   };
 }
 
-/** loadStats with Supabase sign-in. */
-async function loadSupabaseStats() {
+/** Reads the numbers and draws them, or shows why it could not. */
+async function loadStats() {
   state.isLoading = true;
   state.message = '';
   render();
@@ -203,8 +173,8 @@ async function loadSupabaseStats() {
   render();
 }
 
-/** The email sign-in form (Supabase). */
-async function submitSupabaseSignIn() {
+/** The email sign-in form. */
+async function submitSignIn() {
   const typed = readStaffForm(); // before render() redraws the form
   state.isLoading = true;
   state.message = '';
@@ -212,7 +182,7 @@ async function submitSupabaseSignIn() {
   const result = await submitStaffSignIn(typed);
   state.isLoading = false;
   if (result.ok) {
-    loadSupabaseStats();
+    loadStats();
     return;
   }
   state.message = result.message;
@@ -257,7 +227,7 @@ async function changeMentor(functionName, mentor, mentee) {
   }
   const result = await staffCall(functionName, { mentor, mentee });
   state.mentorMessage = result.ok ? '' : result.message;
-  if (result.ok) await loadSupabaseStats();
+  if (result.ok) await loadStats();
   else render();
 }
 
@@ -270,14 +240,12 @@ function supabaseExtrasHtml() {
   return mentors + reset;
 }
 
-/** Forgets the passcode and every number, and goes back to the sign-in screen's address. */
+/** Forgets every number, ready for the sign-in screen. */
 function signOut() {
-  state.passcode = '';
   state.viewer = null;
   state.trackers = [];
   state.history = [];
   state.message = '';
-  passcodeStore.save('');
   Object.assign(state, { isOwner: false, isManager: false, team: [], mentorLinks: [] });
   Object.assign(state, { mentorMessage: '', resetMessage: '', resetResult: null });
 }
@@ -364,13 +332,11 @@ function personScenarios(index) {
 /** Draws the screen for the current state and address. */
 function render() {
   if (!state.viewer) {
-    app.innerHTML = state.supabase
-      ? supabaseSignInHtml(state.message, state.isLoading, state.emailValue)
-      : signInHtml(state.message, state.isLoading);
+    app.innerHTML = supabaseSignInHtml(state.message, state.isLoading, state.emailValue);
     return;
   }
   const viewer = { ...state.viewer, message: state.message };
-  if (state.supabase) viewer.nobodyHtml = nobodyYetHtml(state.viewer.name);
+  viewer.nobodyHtml = nobodyYetHtml(state.viewer.name);
   const index = personIndex();
   if (index !== null) {
     const person = personSummary(index);
@@ -383,24 +349,22 @@ function render() {
       index: trackerIndex,
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
-  const extras = state.supabase ? supabaseExtrasHtml() : '';
-  app.innerHTML = teamHtml(viewer, rows, teamScenarios(), overTime(null, 'whole team'), extras);
-}
-
-/** Signs in with what is typed in the passcode box. */
-function submitPasscode() {
-  const passcode = document.getElementById('manager-passcode').value.trim();
-  if (passcode) loadStats(passcode);
+  app.innerHTML = teamHtml(
+    viewer,
+    rows,
+    teamScenarios(),
+    overTime(null, 'whole team'),
+    supabaseExtrasHtml(),
+  );
 }
 
 const ACTIONS = {
-  'sign-in': submitPasscode,
   'sign-out': () => {
-    if (state.supabase) staffSignOut();
+    staffSignOut();
     signOut();
     render();
   },
-  refresh: () => (state.supabase ? loadSupabaseStats() : loadStats(state.passcode)),
+  refresh: loadStats,
   'staff-google': startStaffGoogleSignIn,
   'reset-password': resetPassword,
   'assign-mentor': () =>
@@ -429,13 +393,10 @@ app.addEventListener('click', (event) => {
     changeMentor('unassign_mentor', button.dataset.mentor, button.dataset.mentee);
   } else if (button && ACTIONS[button.dataset.action]) ACTIONS[button.dataset.action]();
 });
-// The Supabase sign-in form is sent with its button or Enter, so password managers fill it in.
+// The sign-in form is sent with its button or Enter, so password managers fill it in.
 app.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (event.target.id === 'staff-sign-in-form') submitSupabaseSignIn();
-});
-app.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && event.target.id === 'manager-passcode') submitPasscode();
+  if (event.target.id === 'staff-sign-in-form') submitSignIn();
 });
 app.addEventListener('change', (event) => {
   if (event.target.id !== 'range-from' && event.target.id !== 'range-to') return;
@@ -451,13 +412,8 @@ window.addEventListener('hashchange', () => {
 });
 
 applyTheme();
-if (state.supabase) {
-  takeGoogleReturn().then((message) => {
-    state.message = message;
-    render();
-    if (isSignedIn()) loadSupabaseStats();
-  });
-} else {
+takeGoogleReturn().then((message) => {
+  state.message = message;
   render();
-  if (passcodeStore.load()) loadStats(passcodeStore.load());
-}
+  if (isSignedIn()) loadStats();
+});

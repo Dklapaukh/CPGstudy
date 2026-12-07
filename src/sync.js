@@ -1,12 +1,11 @@
 /*
  * Keeps the phone and the backend in step: queued edits are sent, the newest data comes back.
- * A Supabase account (feature 25) syncs with the database; a passcode tracker with the Apps
- * Script backend. Edits to the demo tracker are never sent: they last until the app is closed.
- * Depends on state.js, api.js, supabaseData.js, signInMode.js, logic.js. Screen actions are
+ * An account (feature 25) syncs with the Supabase database. Edits to the demo tracker are never
+ * sent: they last until the app is closed.
+ * Depends on state.js, supabaseData.js, logic.js. Screen actions are
  * supplied by main.js through setSyncHandlers so this file never imports a screen.
  */
 import { state, saveSession, isDemoLabel } from './state.js';
-import { sendRequest } from './api.js';
 import {
   loadEntries,
   saveEntries,
@@ -14,7 +13,6 @@ import {
   SignedOutError,
   AccountChangedError,
 } from './supabaseData.js';
-import { usesSupabase } from './signInMode.js';
 import { mergeRemoteEntries, syncSinceTime, syncStatusText } from './logic.js';
 import {
   SCREEN,
@@ -103,31 +101,23 @@ function forgetOutdatedChanges() {
 }
 
 /**
- * Sends the changes and fetches what was edited after `since`: { ok, label?, data } or the
- * backend's refusal { ok: false, error }. Throws when offline or signed out.
+ * Sends the changes and returns the entries edited after `since`. Throws when offline or signed
+ * out.
  */
-async function exchangeWithBackend(changes, since) {
-  if (state.isAccount) {
-    const userId = state.passcode;
-    if (changes.length) await saveEntries(changes, userId);
-    return { ok: true, data: await loadEntries(since, userId) };
-  }
-  // With Supabase sign-in the demo is kept on this phone only and needs no backend.
-  if (isDemoLabel(state.label) && usesSupabase()) return { ok: true, data: {} };
-  const code = state.passcode;
-  const request = changes.length
-    ? { action: 'save', code, changes, since }
-    : { action: 'load', code, since };
-  return sendRequest(request);
+async function exchangeWithDatabase(changes, since) {
+  // The demo is kept on this phone only and needs no database.
+  if (!state.isAccount) return {};
+  const userId = state.passcode;
+  if (changes.length) await saveEntries(changes, userId);
+  return loadEntries(since, userId);
 }
 
-/** Merges a successful reply into the tracker and schedules any edits still waiting. */
-function acceptReply(response, sentTimestamps) {
+/** Merges the entries that came back into the tracker and schedules any edits still waiting. */
+function acceptReply(remoteEntries, sentTimestamps) {
   forgetSentChanges(sentTimestamps);
   state.fullSyncDone = true;
   state.lastSyncFailed = false;
-  if (response.label) state.label = response.label;
-  const merged = mergeRemoteEntries(state.entries, response.data || {});
+  const merged = mergeRemoteEntries(state.entries, remoteEntries);
   state.entries = merged.entries;
   forgetOutdatedChanges();
   saveSession();
@@ -162,14 +152,10 @@ export async function syncNow() {
   try {
     // The first sync each visit fetches everything; later ones only what is newer (see constants).
     const since = state.fullSyncDone ? syncSinceTime(state.entries, SYNC_SINCE_MARGIN_MS) : 0;
-    const response = await exchangeWithBackend(changes, since);
+    const remoteEntries = await exchangeWithDatabase(changes, since);
     state.syncInProgress = false;
     if (state.passcode !== owner) return; // another tracker was opened while this one synced
-    if (response && !response.ok && response.error === 'not-found') {
-      handlers.signOut(MESSAGES.CODE_NOT_RECOGNISED);
-    } else if (!response || !response.ok) {
-      throw new Error('The server did not accept the request');
-    } else acceptReply(response, sentTimestamps);
+    acceptReply(remoteEntries, sentTimestamps);
   } catch (error) {
     state.syncInProgress = false;
     if (state.passcode === owner) handleSyncFailure(error);

@@ -1,8 +1,6 @@
 /*
- * The Make an account screen: a name box and the shift (for the streak's days off), then the new
- * passcode; with Supabase sign-in (feature 25) Google or an email and password instead of a
- * passcode. Markup only; see events.js and accountEvents.js.
- * The hidden "website" box is a bot trap: people never see it, form-filling bots fill it in.
+ * The Make an account screen (feature 25): Google, or a name, the shift (for the streak's days
+ * off), an email and a password. Markup only; see events.js and accountEvents.js.
  */
 import { escapeHtml } from '../logic.js';
 import { coverHtml, aiNoticeHtml } from './templates.js';
@@ -11,17 +9,6 @@ import { NO_ROSTER_CHOICE } from '../daysOffState.js';
 import { ROSTER_PATTERN, FOUR_FOUR_SHIFTS, THREE_THREE_DAY_NAMES } from '../constants.js';
 
 const app = document.getElementById('app');
-
-/** The box showing the new account's passcode, with Copy and Open buttons. */
-function createdAccountHtml(created) {
-  return `<div class="success-box"><b>Your account is ready, ${escapeHtml(created.label)}</b>
-    <p class="subtitle">This is your passcode. Write it down or copy it now: you’ll need it to
-      sign in on another phone or after signing out.</p>
-    <div class="passcode-display" id="new-passcode">${escapeHtml(created.code)}</div>
-    <button class="button button--secondary" id="copy-button" data-action="copy-passcode">
-      Copy passcode</button>
-    <button class="button" data-action="open-signup-tracker">Start studying</button></div>`;
-}
 
 /** The shift drop-down: each 4:4 shift, each day of the 3:3 cycle, or no roster. */
 export function shiftSelectHtml(chosen) {
@@ -43,7 +30,7 @@ export function shiftSelectHtml(chosen) {
 }
 
 /**
- * The Supabase Make an account form: Google, or name, shift, email and password. `values` refills
+ * The Make an account form: Google, or name, shift, email and password. `values` refills
  * the boxes after a message (never the password).
  */
 function emailSignupHtml({ nameValue, shiftValue, emailValue }) {
@@ -67,29 +54,13 @@ function emailSignupHtml({ nameValue, shiftValue, emailValue }) {
 }
 
 /**
- * Draws the Make an account screen. `created` is { code, label } once a passcode account is
- * made; `nameValue`, `shiftValue` and `emailValue` refill the form after a message; `withEmail`
- * draws the Supabase form.
+ * Draws the Make an account screen; `nameValue`, `shiftValue` and `emailValue` refill the form
+ * after a message.
  */
-export function renderSignup({ message, nameValue, shiftValue, emailValue, created, withEmail }) {
+export function renderSignup({ message, nameValue, shiftValue, emailValue }) {
   const warning = message ? `<div class="warning-message">${escapeHtml(message)}</div>` : '';
-  const back = created ? '' : '<a class="back-link" href="#" data-action="signup-back">‹ Back</a>';
-  if (withEmail) {
-    app.innerHTML = `${back}${coverHtml({ subtitleHtml: 'Make an account' })}
-      <div class="page-padding">${warning}
-      ${emailSignupHtml({ nameValue, shiftValue, emailValue })}${aiNoticeHtml()}</div>`;
-    return;
-  }
-  const form = `<p class="subtitle">Type your name and we’ll make you a passcode. Your progress
-      is saved to it, so you can pick up on any phone.</p>
-    <label class="signup-trap" aria-hidden="true">Website
-      <input id="signup-website" type="text" tabindex="-1" autocomplete="off"></label>
-    <input class="text-input" id="signup-name" type="text" placeholder="Your name"
-      autocomplete="name" maxlength="60" value="${escapeHtml(nameValue || '')}">
-    ${shiftSelectHtml(shiftValue || '')}
-    <button class="button" id="signup-button" data-action="submit-signup">
-      Make my account</button>`;
+  const back = '<a class="back-link" href="#" data-action="signup-back">‹ Back</a>';
   app.innerHTML = `${back}${coverHtml({ subtitleHtml: 'Make an account' })}
-    <div class="page-padding">${warning}${created ? createdAccountHtml(created) : form}
-    ${aiNoticeHtml()}</div>`;
+    <div class="page-padding">${warning}
+    ${emailSignupHtml({ nameValue, shiftValue, emailValue })}${aiNoticeHtml()}</div>`;
 }

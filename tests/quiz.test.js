@@ -38,7 +38,7 @@ import {
   adultDosesByIndication,
 } from '../src/quizDoses.js';
 
-// Matches the backend's MAX_NOTE_LENGTH and its id rule (backend/Code.gs).
+// Matches the database's note length limit and entry id rule (supabase/schema.sql).
 const BACKEND_MAX_NOTE_LENGTH = 5000;
 const BACKEND_ID_PATTERN = /^[\w.-]{1,40}$/;
 const cards = buildQuizCards(guidelineData.sections, QUIZ_SECTION_NAME);

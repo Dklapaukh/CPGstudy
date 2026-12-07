@@ -1,16 +1,12 @@
 /*
  * Named constants for the app. Depends on nothing.
- * Status codes, wire field names and the backend address are shared with backend/Code.gs.
- * Entry fields (kept short because they are stored on phones and in the Sheet): s = status code,
- * n = note text, t = time of last edit in milliseconds.
+ * Entry fields (kept short because they are stored on phones and in the database): s = status
+ * code, n = note text, t = time of last edit in milliseconds.
  */
 export const STORAGE_KEY = 'eas-cpg-tracker-v2';
-export const BACKEND_URL =
-  'https://script.google.com/macros/s/AKfycbxbWfT-QHIqOAYU2DykLE_rVss4ewVKoWLpKW6j-I_U9heUYyvJ-l71j4oVwduKS4zVVA/exec';
-
 export const REQUEST_TIMEOUT_MS = 20000;
 // Set once someone opens a tracker other than the demo on this phone.
-// Until then the app opens on the demo tracker instead of the passcode screen.
+// Until then the app opens on the demo tracker instead of the sign-in screen.
 export const SIGNED_IN_BEFORE_KEY = 'eas-cpg-signed-in-v1';
 export const SYNC_DELAY_AFTER_EDIT_MS = 900;
 export const SYNC_DELAY_MORE_PENDING_MS = 500;
@@ -89,21 +85,13 @@ export const BLOCK = {
 
 export const MESSAGES = {
   NO_SIGNAL: 'Couldn’t reach the server. Check your signal and try again.',
-  CODE_NOT_RECOGNISED: 'That passcode wasn’t recognised',
   GENERIC_ERROR: 'Something went wrong. Please try again.',
-  // The backend address answered "stats" with "bad-action": it still runs the code from before
-  // the manager view, so no passcode can work until it is redeployed (docs/manager.md).
-  OLD_BACKEND:
-    'The app’s backend address is still running an older version of the backend, so no passcode can work yet. In Apps Script press Deploy, Manage deployments, the pencil, Version: New version, Deploy. Then try again.',
   UNSENT_CHANGES:
     'Some changes haven’t uploaded yet. If you switch now they will be lost. Switch anyway?',
   STORAGE_BLOCKED:
     'This browser is blocking saved data, so changes can’t be kept on this phone while offline.',
-  COPY_FALLBACK: 'Press and hold the code to copy it',
   NAME_NEEDED: 'Please type your name first.',
   SHIFT_NEEDED: 'Please choose your shift (or "Not on a shift roster").',
-  SIGNUP_TOO_FAST: 'That was very quick. Please wait a moment and press Make my account again.',
-  SIGNUP_BUSY: 'Lots of accounts were made in the last hour. Please try again later.',
   EMAIL_NEEDED: 'Please type your email address.',
   RESET_EMAIL_NEEDED:
     'Type the email you sign in with above, then tap “Ask the owner to reset it” again.',
@@ -352,12 +340,6 @@ export const SUPABASE_URL = 'https://ntivdqtfkczabisjbzeh.supabase.co';
 // Shown under each Google button: Google names the sign-in service's address, not the app.
 export const GOOGLE_ADDRESS_NOTE = `Google will say you’re continuing to ${new URL(SUPABASE_URL).host}. That’s this app’s sign-in service (Supabase), so it’s safe to continue. Google shares only your name and email.`;
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
-// Sign-in through Supabase is on for everyone since the switch-over (5 Dec 2026, SB-I); a phone
-// that opens the app with ?signin=passcode goes back to passcodes, for emergencies (SB-L).
-export const SUPABASE_SIGN_IN_FOR_EVERYONE = true;
-export const SUPABASE_TRIAL_PARAMETER = 'signin';
-export const SUPABASE_TRIAL_VALUE = { ON: 'supabase', OFF: 'passcode' };
-export const SUPABASE_TRIAL_KEY = 'cpg-supabase-trial-v1';
 // The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
 // switch-over, offered back in the "old passcode" step.
 export const SUPABASE_SESSION_KEY = 'cpg-supabase-session-v1';

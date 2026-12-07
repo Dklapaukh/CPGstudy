@@ -2894,7 +2894,7 @@ td.table-cell--coloured {
 .demo-banner .button {
   margin-bottom: 0.3rem;
 }
-.demo-banner__passcode {
+.demo-banner__sign-in {
   display: block;
   width: 100%;
   background: none;
@@ -2904,14 +2904,6 @@ td.table-cell--coloured {
   padding: 0.5rem;
   min-height: 44px;
   cursor: pointer;
-}
-/* The bot trap: kept off screen rather than display: none, which some bots skip. */
-.signup-trap {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
 }
 
 /*

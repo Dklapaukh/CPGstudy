@@ -64,24 +64,11 @@ const BOX_LABELS = { ...FIELD_LABELS, steps: 'Step', wrong: 'Wrong answer' };
 const asText = (value) => (Array.isArray(value) ? value.join('\n') : String(value ?? ''));
 
 /**
- * The sign-in screen, with an optional message. `isLoading` greys the button while waiting.
- * `accountFormHtml` is the Supabase sign-in form (staffSupabase.js), drawn instead of the
- * passcode box.
+ * The sign-in screen: `accountFormHtml` is the sign-in form (staffSupabase.js) with any message.
  */
-export function signInHtml(message, isLoading, accountFormHtml = '') {
-  if (accountFormHtml) {
-    return `${coverHtml({ labelHtml: PAGE_NAME, subtitleHtml: 'Quiz question and scenario editor · sign in' })}
+export function signInHtml(accountFormHtml) {
+  return `${coverHtml({ labelHtml: PAGE_NAME, subtitleHtml: 'Quiz question and scenario editor · sign in' })}
     <main class="page-padding">${accountFormHtml}${aiNoticeHtml()}</main>`;
-  }
-  const subtitleHtml = 'Quiz question and scenario editor · enter your passcode';
-  return `${coverHtml({ labelHtml: PAGE_NAME, subtitleHtml })}
-    <main class="page-padding">${warningHtml(message)}
-    <p class="subtitle">Type your editor passcode. It isn’t case sensitive.</p>
-    <label class="visually-hidden" for="editor-passcode">Passcode</label>
-    <input class="text-input" id="editor-passcode" type="password" placeholder="Passcode"
-      autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
-    <button class="button" type="button" data-action="sign-in"${isLoading ? ' disabled' : ''}>
-      ${isLoading ? 'Opening…' : 'Open'}</button>${aiNoticeHtml()}</main>`;
 }
 
 /** One guideline as a row of the list, as in the study app, with a label on the right. */

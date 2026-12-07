@@ -1,7 +1,7 @@
 /*
  * Reading and saving the review queue in the state. The queue is stored as one extra entry
  * (QUEUE_ENTRY_ID) so it is saved, uploaded and merged by the same code as the guidelines,
- * works offline, and is shared by everyone with the tracker passcode.
+ * works offline, and belongs to the signed-in account.
  * Depends on state.js, sync.js, logic.js and queue.js.
  */
 import { state, saveSession } from './state.js';

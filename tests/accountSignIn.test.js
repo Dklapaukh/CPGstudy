@@ -7,7 +7,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
-import { SUPABASE_SESSION_KEY, SUPABASE_TRIAL_KEY, DAYS_OFF_ENTRY_ID } from '../src/constants.js';
+import { SUPABASE_SESSION_KEY, DAYS_OFF_ENTRY_ID } from '../src/constants.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const requests = [];
@@ -50,16 +50,14 @@ let submit;
 
 before(() => {
   ({ $, click, submit } = startFakeBrowser({
-    url: 'https://example.test/CPGstudy/?signin=supabase',
+    url: 'https://example.test/CPGstudy/',
     answer: fakeSupabase,
   }));
 });
 
-test('the trial link turns Supabase sign-in on and the demo opens without any backend', async () => {
+test('a first visit opens the demo without any backend', async () => {
   await import('../src/main.js');
   await sleep(30);
-  assert.equal(localStorage.getItem(SUPABASE_TRIAL_KEY), '1');
-  assert.equal(location.search, '', 'the ?signin= is taken out of the address');
   assert.ok($('.guideline-row'), 'the demo’s guideline list is showing');
   assert.equal(requests.length, 0);
 });

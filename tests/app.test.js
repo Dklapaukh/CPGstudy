@@ -1,128 +1,97 @@
 /*
- * Behaviour check of the whole app in a simulated browser (jsdom) with a fake backend.
+ * Behaviour check of the whole app in a simulated browser (jsdom) with a fake Supabase.
  * Mirrors the behaviour checklist in docs/behaviour-checklist.md.
  */
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
 import {
   SEARCH_PAUSE_MS,
   SYNC_DELAY_AFTER_EDIT_MS,
   DOUBLE_TAP_MS,
   ANONYMISED_JOBS_URL,
   ADD_JOB_FORM_URL,
+  SIGNED_IN_BEFORE_KEY,
 } from '../src/constants.js';
 
-const TRACKER = 'maple-oak-reef-11';
-const OTHER_TRACKER = 'other-tracker';
-const OLD_MENTOR = 'mentor-secret';
+// Sam has one saved entry so that signing in opens the list at once (an account with no
+// entries is first asked its name and shift). It is not a guideline, so 0 of 180 are complete.
+const SAM = {
+  email: 'sam@example.test',
+  password: 'maple-oak-reef',
+  userId: 'user-sam',
+  name: 'Sam - 2026',
+};
+const KIM = {
+  email: 'kim@example.test',
+  password: 'other-account',
+  userId: 'user-kim',
+  name: 'Kim',
+};
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const requests = [];
-const stored = {};
+const database = fakeAccountDatabase([SAM, KIM]);
+const stored = database.rowsOf(SAM.userId); // Sam's saved entries, as the database holds them
+const requests = database.requests;
+database.rowsOf(KIM.userId).seed = { s: 'i', n: '', t: 1 };
+stored.seed = { s: 'i', n: '', t: 1 };
 // Static files (feature 7): what version.json says, and every other file that was fetched.
 const published = JSON.parse(readFileSync('version.json', 'utf8'));
 const fileRequests = [];
 let fileDownloadsWork = true;
 let dom;
 let doc;
-
-function fakeBackend(body) {
-  requests.push(body);
-  const code = String(body.code).trim().toLowerCase();
-  if (body.action === 'open' && code === TRACKER) {
-    return {
-      ok: true,
-      role: 'tracker',
-      label: 'Sam - 2026',
-      data: { ...stored },
-    };
-  }
-  if (body.action === 'open' && code === OTHER_TRACKER) {
-    return { ok: true, role: 'tracker', label: 'Kim', data: {} };
-  }
-  if (body.action === 'open') return { ok: false, error: 'not-found' };
-  if (code === OTHER_TRACKER) return { ok: true, label: 'Kim', saved: 0, data: {} };
-  if (code !== TRACKER) return { ok: false, error: 'not-found' };
-  (body.changes || []).forEach((c) => {
-    stored[c.id] = { s: c.s, n: c.n, t: c.t };
-  });
-  return { ok: true, label: 'Sam - 2026', data: { ...stored } };
-}
-
-function fakeFetch(url, options) {
-  if (String(url).startsWith('version.json')) {
-    return { ok: true, json: async () => ({ ...published }) };
-  }
-  if (options && options.cache === 'reload') {
-    fileRequests.push(url);
-    return { ok: fileDownloadsWork };
-  }
-  return { json: async () => fakeBackend(JSON.parse(options.body)) };
-}
-
-const click = (element) => element.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
-const $ = (selector) => doc.querySelector(selector);
+let $;
+let click;
+let submit;
 const $$ = (selector) => [...doc.querySelectorAll(selector)];
 
+/** Answers what is not Supabase: version.json, and the files "Update now" downloads. */
+function otherRequests(address, options) {
+  if (address.startsWith('version.json')) return reply(200, { ...published });
+  if (options.cache === 'reload') {
+    fileRequests.push(address);
+    return { ok: fileDownloadsWork };
+  }
+  return undefined;
+}
+
 before(() => {
-  const html = readFileSync('index.html', 'utf8').replace(/<script[^>]*><\/script>/, '');
-  dom = new JSDOM(html, {
+  // Signed in before, so the first screen is the sign-in screen rather than the demo.
+  ({ dom, $, click, submit } = startFakeBrowser({
     url: 'https://example.test/',
-    pretendToBeVisual: true,
-  });
+    storage: { [SIGNED_IN_BEFORE_KEY]: '1' },
+    answer: database.answer,
+    other: otherRequests,
+  }));
   doc = dom.window.document;
-  // These tests use passcodes (the Apps Script): ?signin=passcode's way back (SB-L).
-  dom.window.localStorage.setItem('cpg-supabase-trial-v1', '0');
-  dom.window.scrollTo = () => {};
-  const realSetInterval = globalThis.setInterval;
-  const globals = {
-    window: dom.window,
-    document: doc,
-    localStorage: dom.window.localStorage,
-    location: dom.window.location,
-    history: dom.window.history,
-    Event: dom.window.Event,
-    confirm: () => true,
-    setInterval: (fn, ms) => realSetInterval(fn, ms).unref(),
-    fetch: async (url, options) => fakeFetch(url, options),
-  };
-  Object.entries(globals).forEach(([key, value]) => {
-    Object.defineProperty(globalThis, key, {
-      value,
-      configurable: true,
-      writable: true,
-    });
-  });
-  Object.defineProperty(globalThis, 'navigator', {
-    value: dom.window.navigator,
-    configurable: true,
-  });
 });
 
-async function signIn(code) {
-  $('#passcode-input').value = code;
-  click($('#open-button'));
+/** Types an email and password into the sign-in screen and sends them. */
+async function signIn(account, password = account.password) {
+  $('#sign-in-email').value = account.email;
+  $('#sign-in-password').value = password;
+  submit($('#email-sign-in-form'));
   await sleep(50);
 }
 
-test('start-up shows the passcode screen and a wrong passcode shows the message', async () => {
+test('start-up shows the sign-in screen and a wrong password shows the message', async () => {
   await import('../src/main.js');
-  assert.ok($('#passcode-input'));
-  assert.match($('.page-padding b').textContent, /Enter code demo to take a look/);
-  await signIn('wrong');
-  assert.match($('.warning-message').textContent, /wasn’t recognised/);
-  assert.equal($('#passcode-input').value, 'wrong');
+  assert.ok($('#email-sign-in-form'));
+  assert.ok($('[data-action="open-demo"]'), 'the demo is offered to take a look');
+  await signIn(SAM, 'wrong-password');
+  assert.match($('.warning-message').textContent, /don’t match an account/);
+  assert.equal($('#sign-in-email').value, SAM.email, 'the email is kept');
 });
 
-test('an old mentor passcode is not recognised: there is no mentor screen any more', async () => {
-  await signIn(OLD_MENTOR);
-  assert.match($('.warning-message').textContent, /wasn’t recognised/);
-  assert.ok($('#passcode-input'));
+test('an email with no account is not recognised and the sign-in screen stays', async () => {
+  await signIn({ email: 'old-mentor@example.test' }, 'mentor-secret');
+  assert.match($('.warning-message').textContent, /don’t match an account/);
+  assert.ok($('#email-sign-in-form'));
 });
 
-test('a tracker passcode shows 14 sections and 180 guidelines with counts', async () => {
-  await signIn(TRACKER);
+test('an account with progress shows 14 sections and 180 guidelines with counts', async () => {
+  await signIn(SAM);
   assert.equal($$('details.section-group').length, 14);
   assert.equal($$('.guideline-row').length, 180);
   assert.match($('.progress-legend').textContent, /0 of 180 complete/);
@@ -217,7 +186,7 @@ test('changing status and notes saves, then shows Saved', async () => {
     { s: 'c', n: 'covered dosing' },
   );
   const saved = JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
-  assert.deepEqual(Object.keys(saved).sort(), ['c', 'l', 'p', 's']);
+  assert.deepEqual(Object.keys(saved).sort(), ['a', 'c', 'l', 'p', 's'], 'a = a Supabase account');
   assert.deepEqual(saved.p, {});
 });
 
@@ -736,7 +705,9 @@ test('on the demo tracker a double tap on the rat switches the streak off and on
   const { state } = await import('../src/state.js');
   const { renderList } = await import('../src/views/listView.js');
   const realLabel = state.label;
-  state.label = ' Demo ';
+  const wasAccount = state.isAccount;
+  // The demo is not an account: it keeps nothing and sends nothing.
+  [state.label, state.isAccount] = [' Demo ', false];
   renderList();
   click($('button.streak-button'));
   click($('button.streak-button'));
@@ -756,8 +727,8 @@ test('on the demo tracker a double tap on the rat switches the streak off and on
   const sentBefore = requests.length;
   await syncNow();
   const sent = requests.slice(sentBefore);
-  assert.ok(sent.length && sent.every((request) => !request.changes), 'nor sent');
-  state.label = realLabel;
+  assert.equal(sent.length, 0, 'nor sent');
+  [state.label, state.isAccount] = [realLabel, wasAccount];
   saveSession();
   dom.window.location.hash = '';
   await sleep(30);
@@ -830,35 +801,34 @@ test('a changed guideline is tagged Updated until it is opened', async () => {
   assert.equal($$('.updated-tag').length, 0);
 });
 
-test('Switch tracker has a back link to the open tracker, which stays saved until replaced', async () => {
-  dom.window.location.hash = '';
-  await sleep(30);
-  assert.equal($('[data-action="switch-tracker"]'), null, 'Switch tracker is not on the list');
-  assert.match($('.home-header h1').textContent, /^Clinical Practice GuidelinesStudy Version$/);
-  assert.ok($('.home-card + h1 + .filter-chips'), 'the title sits just above the filter pills');
+test('the sign-in screen opened from the demo has a back link, and an account replaces the demo', async () => {
   dom.window.location.hash = '#settings';
   await sleep(30);
+  click($('[data-action="account-sign-out"]'));
+  await sleep(30);
+  assert.equal($('[data-action="back-to-tracker"]'), null, 'nothing is open behind sign-in');
+  assert.equal(dom.window.localStorage.getItem('eas-cpg-tracker-v2'), null);
+  click($('[data-action="open-demo"]'));
+  await sleep(30);
+  assert.equal($('[data-action="switch-tracker"]').textContent.trim(), 'I already have an account');
   click($('[data-action="switch-tracker"]'));
-  assert.ok($('#passcode-input'));
-  assert.match($('[data-action="back-to-tracker"]').textContent, /Back to Sam - 2026/);
-  assert.notEqual(dom.window.localStorage.getItem('eas-cpg-tracker-v2'), null);
+  assert.ok($('#email-sign-in-form'));
+  assert.match($('[data-action="back-to-tracker"]').textContent, /Back to demo/);
   click($('[data-action="back-to-tracker"]'));
   assert.ok($('.home-header'), 'back on the list');
-  dom.window.location.hash = '#settings';
-  await sleep(30);
   click($('[data-action="switch-tracker"]'));
-  await signIn('not-a-code');
+  await signIn(SAM, 'not-a-password');
   assert.ok($('.warning-message'));
-  assert.ok($('[data-action="back-to-tracker"]'), 'a wrong passcode keeps the back link');
-  await signIn(OTHER_TRACKER);
+  assert.ok($('[data-action="back-to-tracker"]'), 'a wrong password keeps the back link');
+  await signIn(KIM);
   assert.match($('.tracker-label').textContent, /Kim/);
   const saved = JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
-  assert.equal(saved.c, OTHER_TRACKER, 'the new tracker replaced the old one on this phone');
+  assert.equal(saved.c, KIM.userId, 'the account replaced the demo on this phone');
   dom.window.location.hash = '#settings';
   await sleep(30);
-  click($('[data-action="switch-tracker"]'));
-  assert.match($('[data-action="back-to-tracker"]').textContent, /Back to Kim/);
-  await signIn(TRACKER); // back to Sam's tracker for the tests that follow
+  click($('[data-action="account-sign-out"]'));
+  await sleep(30);
+  await signIn(SAM); // back to Sam's account for the tests that follow
 });
 
 test('Anonymised jobs and Add a job open the work pages outside the app, in a new tab (AJ-L)', async () => {

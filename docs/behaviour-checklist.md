@@ -1,24 +1,24 @@
 # Behaviour checklist
 
 The same result is expected before and after any tidy-up. Automated in `tests/app.test.js`
-unless marked "by hand". `tests/app.test.js` drives the screens on passcodes (the `?signin=passcode`
-way back, SB-L); saving through Supabase is tested with a stand-in in `tests/accountSignIn.test.js`.
+unless marked "by hand". `tests/app.test.js` drives the screens signed in to a stand-in Supabase
+(`tests/fakeSupabaseBrowser.js`); sign-in itself is in `tests/accountSignIn.test.js`.
 
-- Sign in with a tracker passcode; a wrong (or old mentor) passcode shows the message.
-- A first visit opens the demo with Make an account; signing up shows the passcode and opens
-  the new tracker (`tests/signup.test.js`). The passcode screen says "Enter code demo to take a
-  look".
+- Sign in with an email and password; a wrong password (or an email with no account) shows the
+  message and keeps the email.
+- A first visit opens the demo with Make an account; signing up asks the shift and opens the new
+  account (`tests/signup.test.js`). The sign-in screen offers "Try the demo".
 - List shows 14 sections and 180 guidelines with correct counts; sections stay as left (by hand).
 - Filters (All, Incomplete, Needs review, Complete) and search.
 - Opening a guideline shows all content; headings fold and unfold; previous and next (by hand).
 - Changing status and notes saves, showing "Saving…" then "Saved".
 - Review or Complete sets the marked date on the list row; opening or editing notes does not.
-- The made-with-AI, study-only notice shows on the passcode, list and guideline screens.
+- The made-with-AI, study-only notice shows on the sign-in, list and guideline screens.
 - The report button is under every screen and the page holds no whole email address.
-- Manager page (`tests/manager.test.js`, `tests/backend.test.js`): a wrong passcode shows the
-  message; a manager sees only assigned trackers; the reply holds
-  no notes or passcodes; a person page shows every part; the date range redraws the charts;
-  sign out clears the numbers. With the real Sheet: by hand.
+- Manager page (`tests/manager.test.js`): a wrong password shows the message; the numbers hold
+  no notes; a person page shows every part; the date range redraws the charts;
+  sign out clears the numbers; a sign-in the database no longer accepts signs out. With the
+  real database: by hand.
 - Two phones on one account show the same data after a sync (by hand).
 - Offline: changes are kept and sent when signal returns (by hand).
 - Related guidelines (at most 5) show under a guideline; Add to queue, Add all to queue, ticking
@@ -61,6 +61,6 @@ way back, SB-L); saving through Supabase is tested with a stand-in in `tests/acc
   external pages in a new tab; `#jobs` is gone. That the real SharePoint page and work form
   open for staff: by hand, once the real addresses are in `src/constants.js`.
 - Supabase sign-in (`tests/accountSignIn.test.js`, `tests/googleSignIn.test.js`, with a fake
-  Supabase): the trial link, Make an account with email, name and shift, the old passcode step,
+  Supabase): the demo on a first visit, Make an account with email, name and shift, the old passcode step,
   syncing, Sign out, a wrong password; back from Google, the Welcome step. That real Google and
   email sign-in work, and a real old passcode is brought across: by hand on a phone.

@@ -2,9 +2,9 @@
  * The signed-in person's data in the Supabase database (feature 25, docs/supabase.md): loading
  * and saving entries, their name, and the functions the database offers (for example
  * claim_old_passcode). Row level security lets each person reach only their own rows.
- * Depends on constants.js, api.js and supabaseAuth.js.
+ * Depends on constants.js, fetchWithTimeout.js and supabaseAuth.js.
  */
-import { fetchWithTimeout } from './api.js';
+import { fetchWithTimeout } from './fetchWithTimeout.js';
 import { currentAccessToken, renewNow, tokenClaims } from './supabaseAuth.js';
 import {
   SUPABASE_URL,

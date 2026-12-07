@@ -3,19 +3,10 @@
  * find the button or box by its data-action or id, so redrawing a screen never re-attaches them.
  */
 import { showPendingCelebration, demoStreakTap } from './views/streakView.js';
-import { todayStreak, todayNumber, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
-import { rosterFromChoice, saveRoster } from './daysOffState.js';
-import { state, markSignedInBefore } from './state.js';
-import { sendRequest } from './api.js';
+import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
+import { state } from './state.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
-import {
-  showLogin,
-  showSignup,
-  beginTrackerSession,
-  returnToTracker,
-  leaveOpenTracker,
-  route,
-} from './navigation.js';
+import { showLogin, showSignup, returnToTracker, route } from './navigation.js';
 import { renderList } from './views/listView.js';
 import {
   recordEdit,
@@ -79,7 +70,6 @@ import { startCardDrag } from './views/dragCards.js';
 import { startPieceDrag } from './views/sortDrag.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
-  MESSAGES,
   STATUS,
   COMMENT_CONFIRMATION_MS,
   SEARCH_PAUSE_MS,
@@ -93,136 +83,12 @@ import {
 const app = document.getElementById('app');
 const byId = (id) => document.getElementById(id);
 
-/* ---------- Passcode screen ---------- */
-
-/** The message for a sign-in that the backend refused, from the error code in its reply. */
-function signInErrorMessage(reply) {
-  const error = reply && reply.error;
-  if (error && error !== 'not-found') return MESSAGES.GENERIC_ERROR;
-  return MESSAGES.CODE_NOT_RECOGNISED;
-}
-
-/** Opens the tracker for the typed passcode, or says why it cannot. */
-async function submitPasscode() {
-  const code = byId('passcode-input').value.trim();
-  if (!code) return;
-  const button = byId('open-button');
-  button.disabled = true;
-  button.textContent = 'Checking…';
-  try {
-    const reply = await sendRequest({ action: 'open', code });
-    const accepted = reply && reply.ok && reply.role === 'tracker';
-    // The tracker still open behind Switch tracker is only left once the new passcode works.
-    if (accepted && !leaveOpenTracker()) {
-      showLogin('', code);
-    } else if (accepted) {
-      beginTrackerSession(code, reply.label, reply.data);
-    } else {
-      showLogin(signInErrorMessage(reply), code);
-    }
-  } catch {
-    showLogin(MESSAGES.NO_SIGNAL, code);
-  }
-}
-
 /* ---------- Make an account ---------- */
 
-/** The message for a sign-up that the backend refused, from the error code in its reply. */
-function signupErrorMessage(reply) {
-  const error = reply && reply.error;
-  if (error === 'no-name') return MESSAGES.NAME_NEEDED;
-  if (error === 'too-fast') return MESSAGES.SIGNUP_TOO_FAST;
-  if (error === 'busy') return MESSAGES.SIGNUP_BUSY;
-  return MESSAGES.GENERIC_ERROR;
-}
-
-/**
- * The Make an account form's name and shift: { name, shiftValue, shift }, or null after saying
- * what is missing.
- */
-function readSignupForm() {
-  const name = byId('signup-name').value.trim();
-  const shiftValue = byId('signup-shift').value;
-  const shift = rosterFromChoice(shiftValue, todayNumber());
-  if (name && shift) return { name, shiftValue, shift };
-  const shownAt = state.signupContext.shownAt;
-  const message = name ? MESSAGES.SHIFT_NEEDED : MESSAGES.NAME_NEEDED;
-  showSignup({ message, nameValue: name, shiftValue });
-  state.signupContext.shownAt = shownAt; // still the same form, so it is not "too fast"
-  return null;
-}
-
-/**
- * Sends the typed name (and the bot checks) to make an account, then shows its passcode. The
- * chosen shift is kept to be saved once the new account opens.
- */
-async function submitSignup() {
-  const form = readSignupForm();
-  if (!form) return;
-  const { name, shiftValue, shift } = form;
-  const button = byId('signup-button');
-  button.disabled = true;
-  button.textContent = 'Making your account…';
-  const shownAt = state.signupContext.shownAt;
-  try {
-    const reply = await sendRequest({
-      action: 'signup',
-      name,
-      website: byId('signup-website').value,
-      formMs: Date.now() - shownAt,
-    });
-    if (reply && reply.ok) {
-      markSignedInBefore();
-      showSignup({ created: { code: reply.code, label: reply.label || name, ...shift } });
-    } else {
-      showSignup({ message: signupErrorMessage(reply), nameValue: name, shiftValue });
-    }
-  } catch {
-    showSignup({ message: MESSAGES.NO_SIGNAL, nameValue: name, shiftValue });
-  }
-  // A refused form keeps its first drawing time, so pressing again soon after is not "too fast".
-  if (!state.signupContext.created) state.signupContext.shownAt = shownAt;
-}
-
-/** Opens the account just made, leaving the demo (or other tracker) behind it. */
-function openSignupTracker() {
-  const { created } = state.signupContext;
-  if (!created || !leaveOpenTracker()) return;
-  beginTrackerSession(created.code, created.label, {});
-  if (created.roster) saveRoster(created.roster);
-}
-
-/** Back from Make an account: to the tracker behind it, or else the passcode screen. */
+/** Back from Make an account: to the tracker behind it, or else the sign-in screen. */
 function leaveSignup() {
   if (state.passcode) returnToTracker();
   else showLogin();
-}
-
-/** Copies the new account's passcode, falling back to a selection where the clipboard is blocked. */
-function copyPasscode() {
-  const text = byId('new-passcode').textContent.trim();
-  const button = byId('copy-button');
-  const showCopied = () => {
-    button.textContent = 'Copied';
-  };
-  const copyWithSelection = () => {
-    const box = document.createElement('textarea');
-    box.value = text;
-    document.body.appendChild(box);
-    box.select();
-    try {
-      document.execCommand('copy');
-      showCopied();
-    } catch {
-      button.textContent = MESSAGES.COPY_FALLBACK;
-    }
-    document.body.removeChild(box);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(showCopied, copyWithSelection);
-  } else {
-    copyWithSelection();
-  }
 }
 
 /* ---------- Guideline list and guideline page ---------- */
@@ -484,12 +350,8 @@ function toggleDemoStreak() {
 
 const clickActions = {
   ...accountClickActions,
-  'submit-passcode': submitPasscode,
-  'copy-passcode': copyPasscode,
   'switch-tracker': () => showLogin(),
   'show-signup': () => showSignup(),
-  'submit-signup': submitSignup,
-  'open-signup-tracker': openSignupTracker,
   'signup-back': leaveSignup,
   'streak-demo-tap': () => demoStreakTap(toggleDemoStreak),
   'back-to-tracker': returnToTracker,
@@ -575,13 +437,8 @@ function handleChange(event) {
   }
 }
 
-/** Enter in a passcode or name box, and Enter or Space on a folding heading. */
+/** Enter or Space on a folding heading. (The sign-in forms send themselves with Enter.) */
 function handleKeydown(event) {
-  if (event.key === 'Enter' && event.target.id === 'passcode-input') submitPasscode();
-  // The passcode Make an account screen has no form; the Supabase one does, and sends itself.
-  if (event.key === 'Enter' && event.target.id === 'signup-name' && !event.target.form) {
-    submitSignup();
-  }
   const heading = event.target.closest && event.target.closest('[data-action="toggle-heading"]');
   if (heading && (event.key === 'Enter' || event.key === ' ')) {
     event.preventDefault();

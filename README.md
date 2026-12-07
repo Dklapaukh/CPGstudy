@@ -29,8 +29,8 @@ How each part works, one file each in `docs/`:
 - [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
 - [Manager view](docs/manager.md)
 - [Editor page](docs/editor.md)
-- [Backend, demo and sign-up](docs/backend.md): the Google Sheet backend and redeploying it
-- [Moving to Supabase](docs/supabase.md): the planned new backend with real sign-in; how it works and the steps
+- [Retired backend](docs/backend.md): the Apps Script backend (retired 6 Dec 2026) and the demo's decisions
+- [Supabase](docs/supabase.md): the backend with real sign-in; how it works and the steps
 - [Behaviour checklist](docs/behaviour-checklist.md)
 
 ## Structure
@@ -39,9 +39,9 @@ How each part works, one file each in `docs/`:
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `index.html`, `styles/app.css`                                            | Page shell and all styles.                                                                        |
 | `src/main.js`, `src/navigation.js`, `src/events.js`                       | Start-up, screen changes, all clicks and typing.                                                  |
-| `src/constants.js`                                                        | Named constants: status codes, storage keys, backend address, timings, messages.                  |
+| `src/constants.js`                                                        | Named constants: status codes, storage keys, timings, messages.                                   |
 | `src/state.js`                                                            | The one state object and saving it on the phone.                                                  |
-| `src/api.js`, `src/sync.js`                                               | Talking to the backend; queued edits and merging.                                                 |
+| `src/fetchWithTimeout.js`, `src/sync.js`                                  | A timed fetch for Supabase; queued edits and merging.                                             |
 | `src/guidelines.js`, `src/logic.js`, `src/comments.js`                    | The guideline list and lookup by id; pure logic (merge, filters, search, shared helpers).         |
 | `src/markedState.js`, `src/settingsState.js`, `src/theme.js`              | Marked dates; "mark for review after N days"; dark mode.                                          |
 | `src/queue.js`, `src/queueState.js`, `src/related.js`                     | Guidelines to learn (the queue) and the related list.                                             |
@@ -79,7 +79,6 @@ How each part works, one file each in `docs/`:
 | `scripts/practice-level-review.js`                                        | Prints what each practice level is shown in the Medicines quiz, for checking.                     |
 | `scripts/guideline.js`, `scenario.js`, `lookupText.js`                    | `npm run guideline` / `npm run scenario`: print one guideline or scenario (with reviews) as text. |
 | `docs/`                                                                   | How each feature works, one file each (list above).                                               |
-| `backend/Code.gs`                                                         | The Google Apps Script service; linted and formatted with the app (a plain script, not a module). |
 | `.github/workflows/`                                                      | `checks.yml` (every push), `pdf-check.yml` and `edits-sync.yml` (daily).                          |
 | `tests/`                                                                  | `npm test`. Includes a simulated-browser run of the whole app.                                    |
 

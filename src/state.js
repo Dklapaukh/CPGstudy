@@ -16,14 +16,12 @@ import {
 
 export const state = {
   screen: SCREEN.LOGIN,
-  // The open tracker's passcode or, for a Supabase account (isAccount), the account's id.
+  // The open tracker's key: the account's id (isAccount) or, for the demo, its label.
   passcode: '',
   label: '', // tracker label, or the account's name
   isAccount: false,
   // The sign-in steps shown after a first Supabase sign-in (see accountEvents.js). Memory only.
   accountSetup: null,
-  // What the Make an account screen is showing, and when its form was drawn (a bot check).
-  signupContext: { created: null, shownAt: 0 },
   entries: {}, // guideline id -> { s, n, t }, the merged view of this tracker
   pendingChanges: {}, // guideline id -> { s, n, t }, edits not yet uploaded
   syncInProgress: false,
@@ -119,7 +117,7 @@ export function restoreSession() {
       state.screen = SCREEN.TRACKER;
     }
   } catch {
-    // Blocked or corrupt storage: starting at the passcode screen is the safe fallback.
+    // Blocked or corrupt storage: starting at the sign-in screen is the safe fallback.
   }
 }
 
@@ -182,6 +180,6 @@ export function hasSignedInBefore() {
   try {
     return localStorage.getItem(SIGNED_IN_BEFORE_KEY) === '1';
   } catch {
-    return true; // blocked storage: the passcode screen is the safe start
+    return true; // blocked storage: the sign-in screen is the safe start
   }
 }

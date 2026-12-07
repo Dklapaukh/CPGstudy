@@ -2,8 +2,6 @@
 // both quizzes, the daily copy (scripts/sync-edits.js) and the editor page (editor.html).
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
 import { guidelineData } from '../content/guidelines.js';
 import { relatedLinks } from '../content/related.js';
 import { buildQuizCards } from '../src/quizCards.js';
@@ -27,6 +25,8 @@ import {
   shownWrong,
 } from '../src/editor/questions.js';
 import { cleanEdits, cleanScenarioEdits } from '../scripts/sync-edits.js';
+import { fakeToken } from './fakeToken.js';
+import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
 import { SCENARIO_EDITING_ENABLED } from '../src/constants.js';
 
 // Tests of changing scenarios run only while scenario editing is on (see constants.js); while it
@@ -281,56 +281,68 @@ test('the daily copy keeps whole new scenarios and deletions, and drops broken o
 
 /* ---------- The editor page ---------- */
 
+const EDITOR = { email: 'eve@example.test', password: 'right-password', userId: 'user-eve' };
+const tokens = {
+  access_token: fakeToken({ sub: EDITOR.userId, exp: 4000000000 }),
+  refresh_token: 'r1',
+  expires_in: 3600,
+};
 let dom;
 let doc;
-const sheetEdits = {};
-const $ = (selector) => doc.querySelector(selector);
+let $;
+let click;
+let submit;
+const sheetEdits = {}; // the edits table, by id
 const $$ = (selector) => [...doc.querySelectorAll(selector)];
-const click = (element) => element.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
 let isOffline = false; // when true, every request fails as if there were no signal
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** The fake Supabase: sign-in for Eve, who is an editor, and the edits table. */
+function fakeSupabase(path, options) {
+  if (isOffline) throw new Error('no signal');
+  const body = options.body ? JSON.parse(options.body) : null;
+  if (path.startsWith('auth/v1/token?grant_type=password')) {
+    return body.password === EDITOR.password
+      ? reply(200, tokens)
+      : reply(400, { error_code: 'invalid_credentials' });
+  }
+  if (path === 'auth/v1/logout') return reply(204, null);
+  if (path.startsWith('rest/v1/roles')) return reply(200, [{ role: 'editor' }]);
+  if (path.startsWith('rest/v1/profiles')) return reply(200, [{ name: 'Eve' }]);
+  if (options.method === 'DELETE') {
+    delete sheetEdits[decodeURIComponent(path.split('id=eq.')[1])];
+    return reply(204, null);
+  }
+  if (options.method === 'POST') {
+    sheetEdits[body.id] = body.edit;
+    return reply(201, null);
+  }
+  const rows = Object.entries(sheetEdits).map(([id, edit]) => ({ id, edit }));
+  return reply(200, rows);
+}
+
 before(() => {
-  const html = readFileSync('editor.html', 'utf8').replace(/<script[^>]*><\/script>/, '');
-  dom = new JSDOM(html, { url: 'https://example.test/editor.html', pretendToBeVisual: true });
+  ({ dom, $, click, submit } = startFakeBrowser({
+    url: 'https://example.test/editor.html',
+    page: 'editor.html',
+    answer: fakeSupabase,
+  }));
   doc = dom.window.document;
-  // These tests use passcodes (the Apps Script): ?signin=passcode's way back (SB-L).
-  dom.window.localStorage.setItem('cpg-supabase-trial-v1', '0');
-  dom.window.scrollTo = () => {};
   dom.window.HTMLElement.prototype.scrollIntoView = () => {};
-  const globals = {
-    window: dom.window,
-    document: doc,
-    localStorage: dom.window.localStorage,
-    sessionStorage: dom.window.sessionStorage,
-    location: dom.window.location,
-    fetch: async (url, options) => {
-      if (isOffline) throw new Error('no signal');
-      const body = JSON.parse(options.body);
-      if (body.code !== 'editor-1')
-        return { json: async () => ({ ok: false, error: 'not-found' }) };
-      if (body.action === 'edit-save') {
-        if (body.edit === null) delete sheetEdits[body.id];
-        else sheetEdits[body.id] = body.edit;
-      }
-      const reply = { ok: true, name: 'Eve', edits: { ...sheetEdits } };
-      return { json: async () => reply };
-    },
-  };
-  Object.entries(globals).forEach(([key, value]) => {
-    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
-  });
 });
 
 test('page: sign in, find a guideline, edit a card, and undo the edit', async () => {
   await import('../src/editor/main.js');
-  $('#editor-passcode').value = 'nope';
-  click($('[data-action="sign-in"]'));
   await sleep(20);
-  assert.match($('.warning-message').textContent, /wasn’t recognised/);
-  $('#editor-passcode').value = 'editor-1';
-  click($('[data-action="sign-in"]'));
+  $('#staff-email').value = EDITOR.email;
+  $('#staff-password').value = 'nope';
+  submit($('#staff-sign-in-form'));
   await sleep(20);
+  assert.match($('.warning-message').textContent, /don’t match an account/);
+  $('#staff-email').value = EDITOR.email;
+  $('#staff-password').value = EDITOR.password;
+  submit($('#staff-sign-in-form'));
+  await sleep(30);
   const search = $('#editor-search');
   search.value = 'amiodarone';
   search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));

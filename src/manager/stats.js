@@ -17,7 +17,7 @@ import {
 } from '../constants.js';
 import { scoreOf } from '../scenarioLogic.js';
 
-// Positions in one History row from the backend (readHistory_ in backend/Code.gs).
+// Positions in one History row as supabaseStats.js makes them.
 const HISTORY = { TRACKER: 0, ENTRY: 1, VALUE: 2, TIME: 3, BACKFILLED: 4 };
 const DAYS_IN_WEEK = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -7,11 +7,12 @@ and the owner's password reset are built, and since 5 Dec 2026 everyone signs in
 
 ## How it works now and after
 
-**Now:** the app (files on GitHub Pages) → a small Apps Script program that checks the passcode
-→ the Google Sheet, which holds every tracker's data. Anyone with a passcode can read and change
-that tracker.
+**Before (until 5 Dec 2026):** the app (files on GitHub Pages) → a small Apps Script program that
+checked the passcode → the Google Sheet, which held every tracker's data. Anyone with a passcode
+could read and change that tracker. It was retired on 6 Dec 2026 (SB-O); the Sheet is kept as a
+backup.
 
-**After:** the app stays on GitHub Pages and looks the same. Supabase replaces both the Apps
+**Now:** the app stays on GitHub Pages and looks the same. Supabase replaces both the Apps
 Script and the Sheet:
 
 - **Auth** (sign-in) works out who someone is. It can hand sign-in to Microsoft, so people use
@@ -40,15 +41,14 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   filled in. "I don't have one" skips it; Settings > Account has it too ("Bring its progress"),
   with Sign out.
 - **Syncing:** `src/sync.js` saves and loads an account's entries through the database
-  (`src/supabaseData.js`; entries in pages of 1000), and a passcode tracker through the Apps
-  Script as before. The screens, the extra entries and the merge rules stay the same. The
+  (`src/supabaseData.js`; entries in pages of 1000); the demo is kept on the phone only. The screens, the extra entries and the merge rules stay the same. The
   sign-in pass is renewed in its last minute (`src/supabaseAuth.js`); if it can no longer be
   renewed, the app asks the person to sign in again. The app talks to Supabase with plain
   `fetch`, so it loads no extra library.
 - The manager and editor pages sign in the same way (`src/staffSupabase.js`; someone signed in
   to the app is already signed in there); who is a manager or editor is the `roles` table
   instead of a Sheet tab. The manager page builds its numbers from the database
-  (`src/manager/supabaseStats.js`, the same numbers the Apps Script gave); the editor page reads
+  (`src/manager/supabaseStats.js`); the editor page reads
   and saves the `edits` table (`src/editor/supabaseEdits.js`).
 - **Mentors** (SB-C, SB-E, SB-H): a mentor can see where each mentee is up to, read only, using
   the manager page's tables for their mentees. In Settings > General, Mentors
@@ -119,14 +119,8 @@ first time someone signs in, the app asks "Do you have an old passcode?"; enteri
 tracker's progress into their account. A tracker shared by several people can be claimed by each
 of them, and each gets a copy. The Sheet is kept, unchanged, as a backup for at least a month.
 
-## Trying it before the switch-over (SB-I)
+## Google sign-in
 
-Until `SUPABASE_SIGN_IN_FOR_EVERYONE` in `src/constants.js` is `true`, only a phone that opened
-<https://dklapaukh.github.io/CPGstudy/?signin=supabase> uses Supabase sign-in; it remembers
-this. <https://dklapaukh.github.io/CPGstudy/?signin=passcode> puts that phone back on passcodes,
-and did after the switch-over as an emergency way back (SB-L), until the review retired the Apps
-Script backend on 6 Dec 2026 (SB-O); it is being removed. Anything saved that way goes to the Sheet, not Supabase. The older app tests use it to
-test passcodes.
 Google sign-in only comes back to the app if Supabase > Authentication > URL Configuration has
 Site URL `https://dklapaukh.github.io/CPGstudy/` (or that address under Redirect URLs).
 
@@ -214,19 +208,17 @@ fallback.
    Editor and press Run.
 4. Download the Sheet's tabs as CSV files for the copy script.
 
-**Claude:** all built and switched over (5 Dec 2026); Security Advisor checked. Next: remove
-the passcode code (SB-O); on 5 Jan 2027 end old passcode claims (SB-P).
+**Claude:** all built and switched over (5 Dec 2026); Security Advisor checked; the passcode
+code and the Apps Script backend removed (SB-O, 7 Dec 2026). Next: on 5 Jan 2027 end old
+passcode claims (SB-P).
 
 **Owner, next:**
 
 1. Keep the Sheet (and its copy "CPG backup 5 Dec 2026 (do not edit)") as a backup until at
    least 5 Jan 2027.
-2. Now (SB-O, brought forward from 5 Jan 2027): archive the Apps Script deployment (Apps Script
-   > Deploy > Manage deployments > the pencil > Archive). Claude then removes `?signin=passcode`.
-   > The Sheet itself is kept as a backup.
 
-(Done 6 Dec 2026: the minimum password length, the Sheet's backup copy, the roles, every
-by-hand check and the first edits-sync.)
+(Done: 6 Dec 2026, the minimum password length, the Sheet's backup copy, the roles, every
+by-hand check, the first edits-sync and archiving the Apps Script deployment.)
 
 ## Decisions
 
@@ -277,7 +269,9 @@ by-hand check and the first edits-sync.)
   it. An automatic email (a Supabase Edge Function and an email service) can replace it later.
 - SB-O (owner, 6 Dec 2026, from a review): the Apps Script backend is retired now, not on
   5 Jan 2027 (SB-L brought forward): its passcodes were open to guessing. The owner archives the
-  deployment; the passcode screens, `?signin=passcode` and `backend/Code.gs` are then removed.
+  deployment; the passcode screens, `?signin=passcode` and `backend/Code.gs` are then removed
+  (done 7 Dec 2026, with `?signin=supabase`, whose switch-over has passed; the screen tests now
+  use the stand-in Supabase, `tests/fakeSupabaseBrowser.js`).
 - SB-P (owner, 6 Dec 2026, from a review): old passcode claims are limited to 30 wrong passcodes
   an hour across all accounts as well as 10 per account, and claiming ends on 5 Jan 2027
   (`claim_old_passcode`, the `legacy_*` tables and the old passcode step removed).

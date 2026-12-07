@@ -2,9 +2,9 @@
  * Sign-in through Supabase Auth (feature 25, docs/supabase.md): Google, or email and password.
  * Keeps the signed-in session (its tokens) on this phone and renews it before it runs out.
  * Talks to Supabase's sign-in service with plain fetch, so the app loads no extra library.
- * Depends on constants.js and api.js.
+ * Depends on constants.js and fetchWithTimeout.js.
  */
-import { fetchWithTimeout } from './api.js';
+import { fetchWithTimeout } from './fetchWithTimeout.js';
 import {
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY,

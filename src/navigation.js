@@ -13,10 +13,8 @@ import {
 import { guidelines } from './guidelines.js';
 import { mergeRemoteEntries } from './logic.js';
 import { pendingCount, syncNow } from './sync.js';
-import { sendRequest } from './api.js';
-import { usesSupabase } from './signInMode.js';
 import { signOutOfSupabase, savedAuthSession } from './supabaseAuth.js';
-import { renderLogin, renderSignIn } from './views/loginView.js';
+import { renderSignIn } from './views/loginView.js';
 import { renderSignup } from './views/signupView.js';
 import { isDemoTracker, isDemoLabel } from './streakState.js';
 import { renderList } from './views/listView.js';
@@ -60,30 +58,29 @@ function clearHash() {
 }
 
 /**
- * Shows the passcode screen, or with Supabase the sign-in screen (`typedValue` is then the
- * email). When a tracker is still open (Switch tracker, or the demo), it stays loaded and the
- * screen has a back link to it; the tracker is only left once another one opens.
+ * Shows the sign-in screen (`typedValue` is the email typed so far). When a tracker is still
+ * open (the demo), it stays loaded and the screen has a back link to it; the tracker is only
+ * left once an account opens.
  */
 export function showLogin(message, typedValue) {
   state.screen = SCREEN.LOGIN;
   state.accountSetup = null;
   const backLabel = state.passcode ? state.label : null;
-  if (usesSupabase()) renderSignIn(message, typedValue, backLabel);
-  else renderLogin(message, typedValue, backLabel);
+  renderSignIn(message, typedValue, backLabel);
   if (message) window.scrollTo(0, 0); // the message is at the top; on a phone it can be off screen
 }
 
-/** Goes back from the Switch tracker screen to the tracker that is still open. */
+/** Goes back from the sign-in screen to the tracker (the demo) that is still open. */
 export function returnToTracker() {
   if (!state.passcode) return;
   state.screen = SCREEN.TRACKER;
   clearHash();
   route();
-  syncNow(); // edits made before switching were paused while the passcode screen showed
+  syncNow(); // edits made before switching were paused while the sign-in screen showed
 }
 
 /**
- * Leaves the open tracker before another is opened from the Switch tracker screen. Asks first
+ * Leaves the open tracker before an account is opened from the sign-in screen. Asks first
  * when edits are still waiting to upload. Returns false when the person chose to stay.
  */
 export function leaveOpenTracker() {
@@ -112,13 +109,13 @@ function clearOpenTracker() {
 }
 
 /**
- * Shows the Make an account screen. `details` is { message, nameValue, created }. The tracker
- * behind it (usually the demo) stays loaded, as for Switch tracker, until the new one opens.
+ * Shows the Make an account screen. `details` is { message, nameValue, shiftValue, emailValue }.
+ * The tracker behind it (the demo) stays loaded, as for the sign-in screen, until the new one
+ * opens.
  */
 export function showSignup(details = {}) {
-  state.screen = SCREEN.LOGIN; // background syncing pauses, as on the passcode screen
-  state.signupContext = { created: details.created || null, shownAt: Date.now() };
-  renderSignup({ ...details, withEmail: usesSupabase() });
+  state.screen = SCREEN.LOGIN; // background syncing pauses, as on the sign-in screen
+  renderSignup(details);
   if (details.message) window.scrollTo(0, 0); // as showLogin: bring the message into view
 }
 
@@ -209,9 +206,9 @@ function loadTracker(passcode, label, remoteEntries, isAccount) {
   saveSession();
 }
 
-/** Opens a tracker after the passcode was accepted. */
-export function beginTrackerSession(passcode, label, remoteEntries) {
-  loadTracker(passcode, label, remoteEntries, false);
+/** Opens the demo tracker, which keeps nothing anywhere (feature 26). */
+function beginDemoSession() {
+  loadTracker(DEMO_TRACKER_LABEL, DEMO_TRACKER_LABEL, {}, false);
   enterTracker();
 }
 
@@ -293,24 +290,7 @@ export function refreshScreen() {
   }
 }
 
-/**
- * First visit on this phone: shows the passcode screen, then opens the demo tracker once the
- * backend sends it. Stays on the passcode screen when offline, when there is no demo tracker,
- * or when the person has already started typing a passcode or moved on.
- */
-export async function openDemo() {
-  if (usesSupabase()) {
-    // With accounts the demo keeps nothing anywhere (feature 26), so it needs no backend.
-    beginTrackerSession(DEMO_TRACKER_LABEL, DEMO_TRACKER_LABEL, {});
-    return;
-  }
-  showLogin();
-  try {
-    const reply = await sendRequest({ action: 'demo' });
-    const box = document.getElementById('passcode-input');
-    const untouched = state.screen === SCREEN.LOGIN && !state.passcode && box && !box.value;
-    if (reply && reply.ok && untouched) beginTrackerSession(reply.code, reply.label, reply.data);
-  } catch {
-    // No signal: the passcode screen, with its Make an account button, is already showing.
-  }
+/** Opens the demo tracker: the first visit on this phone, or "Try the demo" on the sign-in screen. */
+export function openDemo() {
+  beginDemoSession();
 }
