@@ -103,7 +103,7 @@ export function mentorsGroupHtml() {
       <a href="${MANAGER_PAGE}">progress page</a>.</p>`
     : '';
   return `<section class="settings-group" aria-label="Mentors">
-    <p class="settings-row settings-row--stacked"><b>Mentors</b></p>
+    <h2 class="stats-group__title settings-group__title">Mentors</h2>
     ${now.links === null ? '<p class="settings-hint">Loading…</p>' : links.map(linkRowHtml).join('')}
     ${warning}${added}
     <form class="sign-in-form" id="add-mentor-form" novalidate>

@@ -3485,3 +3485,21 @@ ul.sort-piece__text {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Settings groups with a small heading (Mentors, Staff pages, Account), and their links. */
+.settings-group__title {
+  margin-top: 0.8rem;
+}
+.settings-link {
+  color: var(--colour-text);
+  text-decoration: none;
+  border-top: 1px solid var(--colour-line);
+}
+.settings-link span {
+  color: var(--colour-muted);
+  font-size: 1.3rem;
+}
+.settings-done {
+  display: block;
+  margin: 0.4rem auto 0;
+}

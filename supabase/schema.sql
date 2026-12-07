@@ -10,8 +10,9 @@
 --   profiles        one per account: the name shown to mentors and managers
 --   entries         everything the app saves (as the Sheet's Data tab): id, s, n, t per person
 --   history         status changes, quiz scores and scenario runs over time (the History tab)
---   roles           who is a manager, an editor or the owner (set in the Table Editor)
---   team_members    which people each manager sees (the Assignments tab; set by the owner)
+--   roles           who is a manager, an editor or the owner (the owner sets them on the
+--                   manager page, People and roles, or in the Table Editor)
+--   team_members    which people each manager sees (set by the owner, the same ways)
 --   mentor_links    which mentees each mentor sees (made by the app, SB-E)
 --   mentor_codes    one-time codes a mentor shows a mentee (made and used by the app)
 --   edits           the editors' changes to questions and scenarios (the Edits tab)
@@ -451,6 +452,67 @@ begin
 end;
 $$;
 
+/* ---------- The owner's People and roles (manager page, 7 Dec 2026) ---------- */
+
+-- Every account, for the owner only: name, email, roles, and the managers whose team they are in.
+-- Lets the owner give roles and fill teams on the manager page instead of the Table Editor.
+create or replace function public.owner_people()
+returns table (id uuid, name text, email text, roles text[], managers uuid[])
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.name, u.email::text,
+    coalesce((select array_agg(r.role order by r.role) from public.roles r where r.user_id = p.id),
+      '{}'),
+    coalesce((select array_agg(tm.manager_id) from public.team_members tm
+      where tm.member_id = p.id), '{}')
+  from public.profiles p
+  join auth.users u on u.id = p.id
+  where private.has_role('owner')
+  order by lower(p.name), u.email;
+$$;
+
+-- The owner gives (has = true) or takes away a role. The owner cannot take their own owner role
+-- away, so the app always has an owner. Taking away manager leaves the team rows, unused.
+create or replace function public.set_role(person uuid, role_name text, has boolean)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.has_role('owner') then
+    raise exception 'Only the owner can change roles';
+  end if;
+  if role_name not in ('manager', 'editor', 'owner') then
+    raise exception 'Unknown role';
+  end if;
+  if not has and role_name = 'owner' and person = auth.uid() then
+    raise exception 'You cannot take away your own owner role';
+  end if;
+  if has then
+    insert into public.roles (user_id, role) values (person, role_name) on conflict do nothing;
+  else
+    delete from public.roles r where r.user_id = person and r.role = role_name;
+  end if;
+end;
+$$;
+
+-- The owner puts someone in a manager's team (is_member = true) or takes them out.
+create or replace function public.set_team_member(manager uuid, member uuid, is_member boolean)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.has_role('owner') then
+    raise exception 'Only the owner can change teams';
+  end if;
+  if manager = member then
+    raise exception 'A manager is not in their own team';
+  end if;
+  if is_member then
+    insert into public.team_members (manager_id, member_id) values (manager, member)
+    on conflict do nothing;
+  else
+    delete from public.team_members tm where tm.manager_id = manager and tm.member_id = member;
+  end if;
+end;
+$$;
+
 /* ---------- Manager and mentor page ---------- */
 
 -- The entries of everyone the signed-in person may see (not their own), for the manager page's
@@ -575,7 +637,8 @@ drop policy if exists "read history you may see" on public.history;
 create policy "read history you may see" on public.history
   for select to authenticated using (private.can_view(user_id));
 
--- Roles and teams: read the rows about you. Only the owner changes them (Table Editor).
+-- Roles and teams: read the rows about you. Only the owner changes them (set_role and
+-- set_team_member, or the Table Editor).
 drop policy if exists "read your roles" on public.roles;
 create policy "read your roles" on public.roles
   for select to authenticated using (user_id = auth.uid());
@@ -612,12 +675,16 @@ revoke all on public.profiles, public.entries, public.history, public.roles,
 revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.viewer_entries(),
-  public.claim_old_passcode(text), public.reset_password(text, text)
+  public.claim_old_passcode(text), public.reset_password(text, text),
+  public.owner_people(), public.set_role(uuid, text, boolean),
+  public.set_team_member(uuid, uuid, boolean)
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.viewer_entries(),
-  public.claim_old_passcode(text), public.reset_password(text, text)
+  public.claim_old_passcode(text), public.reset_password(text, text),
+  public.owner_people(), public.set_role(uuid, text, boolean),
+  public.set_team_member(uuid, uuid, boolean)
   to authenticated;
 -- The helpers: the rules need has_role and can_view; nobody calls the rest directly.
 revoke execute on all functions in schema private from public, anon, authenticated;

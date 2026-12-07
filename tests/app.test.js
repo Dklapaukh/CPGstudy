@@ -640,6 +640,11 @@ test('the Settings screen turns on dark mode and sets the review days with the w
   darkSwitch.checked = true;
   darkSwitch.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   assert.equal(dom.window.document.documentElement.dataset.theme, 'dark');
+  // The wheel is closed until its button is tapped, so scrolling the page cannot turn it.
+  assert.equal($('#review-days-wheel'), null);
+  assert.equal($('#review-days-button').textContent.trim(), 'Off');
+  click($('#review-days-button'));
+  assert.equal($('#review-days-button').getAttribute('aria-expanded'), 'true');
   const wheel = $('#review-days-wheel');
   assert.equal(wheel.getAttribute('aria-valuenow'), '0');
   const press = (key) =>
@@ -648,11 +653,21 @@ test('the Settings screen turns on dark mode and sets the review days with the w
   press('ArrowDown');
   assert.equal(wheel.getAttribute('aria-valuetext'), '2 days');
   await sleep(300);
-  const savedSession = JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
-  assert.equal(JSON.parse(savedSession.s['app-settings'].n).reviewAfterDays, 2);
+  const session = () => JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
+  assert.equal(JSON.parse(session().s['app-settings'].n).reviewAfterDays, 2);
   press('Home');
-  await sleep(300);
   assert.equal(wheel.getAttribute('aria-valuetext'), 'Off');
+  press('ArrowDown');
+  click($('#review-days-done')); // Done saves at once and closes the wheel
+  assert.equal($('#review-days-wheel'), null);
+  assert.equal($('#review-days-button').textContent.trim(), '1 day');
+  assert.equal(JSON.parse(session().s['app-settings'].n).reviewAfterDays, 1);
+  click($('#review-days-button'));
+  $('#review-days-wheel').dispatchEvent(
+    new dom.window.KeyboardEvent('keydown', { key: 'Home', bubbles: true }),
+  );
+  click($('#review-days-done'));
+  assert.equal($('#review-days-button').textContent.trim(), 'Off');
   darkSwitch.checked = false;
   darkSwitch.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   dom.window.location.hash = '';
@@ -696,7 +711,7 @@ test('the Data tab of Settings shows the streak and study stats', async () => {
   click($('.settings-tab[href="#settings"]'));
   dom.window.location.hash = '#settings';
   await sleep(30);
-  assert.ok($('#review-days-wheel'), 'the General tab has the settings');
+  assert.ok($('#review-days-button'), 'the General tab has the settings');
   dom.window.location.hash = '';
   await sleep(30);
 });

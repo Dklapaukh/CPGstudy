@@ -85,3 +85,71 @@ export function passwordResetHtml(message, result) {
     <button class="button" type="button" data-action="reset-password">Make a new password</button>
     </section>`;
 }
+
+/** A checkbox that gives or takes away something when changed; `data` is its data attributes. */
+const toggleHtml = (label, isOn, data) =>
+  `<label class="people-toggle"><input type="checkbox"${isOn ? ' checked' : ''} ${data}>
+    ${label}</label>`;
+
+/** One account in People and roles: name, email and its Manager and Editor boxes. */
+function personRolesHtml(person) {
+  const roleBox = (role, label) =>
+    toggleHtml(
+      label,
+      person.roles.includes(role),
+      `data-change="set-role" data-person="${escapeHtml(person.id)}" data-role="${role}"`,
+    );
+  const owner = person.roles.includes('owner') ? ' <span class="people-tag">Owner</span>' : '';
+  return `<li class="people-row"><div class="people-name"><b>${escapeHtml(person.name || 'No name yet')}</b>${owner}
+    <span class="people-email">${escapeHtml(person.email || '')}</span></div>
+    <div class="people-toggles">${roleBox('manager', 'Manager')}${roleBox('editor', 'Editor')}</div></li>`;
+}
+
+/** One account in a manager's team list, with its "In team" box. */
+const teamMemberHtml = (person, manager) => `<li class="people-row"><div class="people-name">
+    <b>${escapeHtml(person.name || 'No name yet')}</b>
+    <span class="people-email">${escapeHtml(person.email || '')}</span></div>
+    ${toggleHtml(
+      'In team',
+      person.managers.includes(manager),
+      `data-change="set-team-member" data-person="${escapeHtml(person.id)}"`,
+    )}</li>`;
+
+/** The Teams part: a drop-down of managers, then a box per account for "in their team". */
+function teamsHtml(people, chosenManager) {
+  const managers = people.filter((person) => person.roles.includes('manager'));
+  if (!managers.length) {
+    return '<p class="subtitle">Tick Manager for someone above to give them a team.</p>';
+  }
+  const options = managers
+    .map(
+      (person) =>
+        `<option value="${escapeHtml(person.id)}"${person.id === chosenManager ? ' selected' : ''}>
+        ${escapeHtml(person.name || person.email)}</option>`,
+    )
+    .join('');
+  const members = people
+    .filter((person) => chosenManager && person.id !== chosenManager)
+    .map((person) => teamMemberHtml(person, chosenManager))
+    .join('');
+  return `<label class="signup-field" for="team-manager">Manager</label>
+    <select class="text-input" id="team-manager" data-change="choose-team-manager">
+    <option value="">Choose</option>${options}</select>
+    ${members ? `<ul class="people-list">${members}</ul>` : ''}`;
+}
+
+/**
+ * The owner's People and roles section: every account with Manager and Editor boxes, and each
+ * manager's team. `people` is owner_people() rows; `chosenManager` the team being shown.
+ */
+export function peopleSectionHtml(people, chosenManager, message) {
+  return `<section class="manager-section" aria-label="People and roles">
+    <h2 class="section-title">People and roles</h2>
+    <p class="subtitle">Only you, as the app’s owner, see this. A manager sees their team’s
+      progress here and can make one team member another’s mentor. An editor can change
+      questions and scenarios on the editor page. Changes save as soon as you tick.</p>
+    ${warningHtml(message)}
+    <ul class="people-list">${people.map(personRolesHtml).join('')}</ul>
+    <h3 class="people-subtitle">Teams</h3>
+    ${teamsHtml(people, chosenManager)}</section>`;
+}

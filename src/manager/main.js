@@ -54,6 +54,7 @@ import {
   nobodyYetHtml,
   mentorsSectionHtml,
   passwordResetHtml,
+  peopleSectionHtml,
 } from './supabaseView.js';
 
 const PERSON_HASH_PREFIX = '#person-';
@@ -76,6 +77,9 @@ const state = {
   team: [], // a manager's team [{ id, label }], for the Mentors section
   mentorLinks: [], // a manager's team_mentor_links() rows
   mentorMessage: '',
+  people: [], // the owner's owner_people() rows, for People and roles
+  teamManager: '', // the manager whose team People and roles shows
+  peopleMessage: '',
   resetMessage: '',
   resetResult: null, // { email, password } just made, shown once
 };
@@ -142,11 +146,13 @@ async function readSupabaseStats() {
       .map((person) => ({ id: person.id, label: person.name || UNNAMED }));
     mentorLinks = links;
   }
+  const ownerPeople = viewer.isOwner ? await readAllRows('rpc/owner_people?select=*') : [];
   return {
     viewer: { ...viewer, name: (own && own.name) || UNNAMED },
     ...statsFromSupabase(people, entries, historyRows),
     team,
     mentorLinks,
+    people: ownerPeople,
   };
 }
 
@@ -158,7 +164,7 @@ async function loadStats() {
   const result = await staffTry(readSupabaseStats);
   state.isLoading = false;
   if (result.ok) {
-    const { viewer, trackers, history, team, mentorLinks } = result.reply;
+    const { viewer, trackers, history, team, mentorLinks, people } = result.reply;
     state.viewer = { name: viewer.name, role: viewer.role || 'account' };
     state.isOwner = viewer.isOwner;
     state.isManager = viewer.isManager;
@@ -166,6 +172,7 @@ async function loadStats() {
     state.history = withScenarioRuns(history, trackers);
     state.team = team;
     state.mentorLinks = mentorLinks;
+    state.people = people;
   } else {
     if (result.signedOut) signOut();
     state.message = result.message;
@@ -231,13 +238,36 @@ async function changeMentor(functionName, mentor, mentee) {
   else render();
 }
 
-/** The extra sections under the team screen: Mentors for a manager, the reset for the owner. */
+/**
+ * The owner gives or takes away a role, or puts someone in or out of a manager's team, from a
+ * People and roles box (`box`), then reloads everything, as teams change what the page shows.
+ */
+async function changePeople(box) {
+  const person = box.dataset.person;
+  const result =
+    box.dataset.change === 'set-role'
+      ? await staffCall('set_role', { person, role_name: box.dataset.role, has: box.checked })
+      : await staffCall('set_team_member', {
+          manager: state.teamManager,
+          member: person,
+          is_member: box.checked,
+        });
+  state.peopleMessage = result.ok ? '' : result.message;
+  if (result.ok) await loadStats();
+  else render();
+}
+
+/**
+ * The extra sections of the team screen: Mentors for a manager (under the team table) and, at
+ * the end, People and roles and the password reset for the owner.
+ */
 function supabaseExtrasHtml() {
   const mentors = state.isManager
     ? mentorsSectionHtml(state.team, state.mentorLinks, state.mentorMessage)
     : '';
-  const reset = state.isOwner ? passwordResetHtml(state.resetMessage, state.resetResult) : '';
-  return mentors + reset;
+  if (!state.isOwner) return { mentors, owner: '' };
+  const people = peopleSectionHtml(state.people, state.teamManager, state.peopleMessage);
+  return { mentors, owner: people + passwordResetHtml(state.resetMessage, state.resetResult) };
 }
 
 /** Forgets every number, ready for the sign-in screen. */
@@ -247,6 +277,7 @@ function signOut() {
   state.history = [];
   state.message = '';
   Object.assign(state, { isOwner: false, isManager: false, team: [], mentorLinks: [] });
+  Object.assign(state, { people: [], teamManager: '', peopleMessage: '' });
   Object.assign(state, { mentorMessage: '', resetMessage: '', resetResult: null });
 }
 
@@ -399,6 +430,16 @@ app.addEventListener('submit', (event) => {
   if (event.target.id === 'staff-sign-in-form') submitSignIn();
 });
 app.addEventListener('change', (event) => {
+  const change = event.target.dataset.change;
+  if (change === 'choose-team-manager') {
+    state.teamManager = event.target.value;
+    render();
+    return;
+  }
+  if (change === 'set-role' || change === 'set-team-member') {
+    changePeople(event.target);
+    return;
+  }
   if (event.target.id !== 'range-from' && event.target.id !== 'range-to') return;
   state.range = {
     from: document.getElementById('range-from').value,

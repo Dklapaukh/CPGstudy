@@ -132,6 +132,9 @@ Decisions across the whole app:
    request and run `node scripts/practice-level-review.js` on its branch before merging.
 7. **If commits stop for 60 days**, GitHub pauses the daily PDF check: press "Enable workflow"
    on the Actions tab, "pdf-check".
+8. **After the 7 Dec 2026 push:** paste the whole `supabase/schema.sql` into Supabase > SQL
+   Editor and press Run, so People and roles on the manager page works (`owner_people`,
+   `set_role`, `set_team_member`). Then give roles and teams there instead of the Table Editor.
 
 ## 10. Style guide: how all code is written
 
@@ -182,7 +185,9 @@ removed (SB-O, 7 Dec 2026, bringing SB-L's 5 Jan 2027 forward). The screen tests
 Supabase (`tests/fakeSupabaseBrowser.js`). Streak days off (24) and the read-only demo (26) have automatic tests only,
 not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4 task 2).
 UX plan (section 14): Phase 1 done 6 Dec (MT-G); next is Phase 2, starting with the
-home-screen design and the screenshot script.
+home-screen design and the screenshot script. 7 Dec (owner's request): Settings reordered with
+the review-days wheel behind a button (covers Phase 6 item 21), staff page links, and the
+owner's People and roles on the manager page (8.4 task 8).
 
 **Scenarios.** 49 scenarios (Common 23, Undifferentiated 9, Complex 17), two tags (complexity;
 single or multiple patients), learners pick Level 1 to 5 and see at most two up next (SC-W,
@@ -231,7 +236,8 @@ with their full text before building. One phase per chat; `npm run check` after 
 
 **How it goes live (owner, 6 Dec 2026, Option B).** Phase 1 is pushed to `main` as usual.
 For Phases 2 to 6, Claude sends before and after phone screenshots (390 px, light and dark) and
-waits for the owner's OK before pushing.
+waits for the owner's OK before pushing. Before and after go side by side in one image, each
+clearly labelled "Before" and "After" (owner, 7 Dec 2026).
 
 **Owner decisions (6 Dec 2026).** No 5-question or other shortened quiz: a quiz covers a whole
 guideline (or, for the Medicine test, a whole medicine). For time-based review (Medicines quiz)

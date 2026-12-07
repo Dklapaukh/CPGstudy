@@ -186,6 +186,63 @@
 .mentor-link {
   margin-bottom: 0.5em;
 }
+/* The page's buttons are white for the green header; on the page itself they need the app's
+   outlined colours, or Remove is white on white. */
 .mentor-link .switch-button {
   margin-left: 0.5em;
+  color: var(--colour-green);
+  border-color: var(--colour-line);
+}
+:root[data-theme='dark'] .mentor-link .switch-button {
+  color: #4cc38a;
+}
+
+/* The owner's People and roles: one row per account with its boxes on the right. */
+.people-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 1rem;
+}
+.people-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--colour-line);
+}
+.people-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.people-email {
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.people-tag {
+  font-size: 0.8rem;
+  color: var(--colour-muted);
+}
+.people-toggles {
+  display: flex;
+  gap: 1rem;
+}
+.people-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.people-toggle input {
+  accent-color: var(--colour-green);
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.people-subtitle {
+  font-size: 1rem;
+  margin: 1rem 0 0.4rem;
 }

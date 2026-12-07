@@ -108,3 +108,28 @@ test('the Edits tab is copied when present, replacing the edits table', () => {
   assert.match(withEdits, /delete from public\.edits;/);
   assert.match(withEdits, /insert into public\.edits \(id, edit, updated_at\) values/);
 });
+
+test('Settings links to the staff pages only for the matching roles', async () => {
+  const { staffPagesFor } = await import('../src/staffLinks.js');
+  const names = (roles) => staffPagesFor(roles).map((page) => page.href);
+  assert.deepEqual(names([]), []);
+  assert.deepEqual(names(['manager']), ['manager.html']);
+  assert.deepEqual(names(['owner']), ['manager.html'], 'the owner’s People and roles is there');
+  assert.deepEqual(names(['editor', 'manager']), ['manager.html', 'editor.html']);
+});
+
+test('People and roles ticks each account’s roles and the chosen manager’s team, escaped', async () => {
+  const { peopleSectionHtml } = await import('../src/manager/supabaseView.js');
+  const people = [
+    { id: 'm', name: 'Mia', email: 'mia@x.org', roles: ['manager', 'owner'], managers: [] },
+    { id: 'a', name: '<b>Ann</b>', email: 'ann@x.org', roles: ['editor'], managers: ['m'] },
+    { id: 'b', name: '', email: 'ben@x.org', roles: [], managers: [] },
+  ];
+  const html = peopleSectionHtml(people, 'm', '');
+  assert.ok(!html.includes('<b>Ann</b>'), 'names are escaped');
+  assert.match(html, /checked data-change="set-role" data-person="a" data-role="editor"/);
+  assert.match(html, /checked data-change="set-team-member" data-person="a"/);
+  assert.match(html, /<input type="checkbox" data-change="set-team-member" data-person="b"/);
+  assert.ok(!html.includes('data-change="set-team-member" data-person="m"'), 'not in own team');
+  assert.match(peopleSectionHtml(people.slice(1), '', ''), /Tick Manager for someone/);
+});

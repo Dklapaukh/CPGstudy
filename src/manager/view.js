@@ -147,14 +147,15 @@ export function overTimeHtml(range, weeks, subject) {
  * The team screen. `viewer` is { name, role, message }; `rows` is one teamRow per tracker with
  * its `index`; `scenarios` is { totals, groups, struggled, competencies } for the whole team; `overTime` is
  * ready-made markup for the charts. With Supabase sign-in, `viewer.nobodyHtml` is what to show
- * when nobody is shared with them and `extrasHtml` the Mentors and password sections.
+ * when nobody is shared with them; `extras` is { mentors, owner }: the Mentors section, shown
+ * under the team table, and the owner's People and roles and password reset, shown last.
  */
-export function teamHtml(viewer, rows, scenarios, overTime, extrasHtml = '') {
+export function teamHtml(viewer, rows, scenarios, overTime, extras = { mentors: '', owner: '' }) {
   const header =
     coverHtml(`Signed in as ${viewer.name}`, SIGNED_IN_BUTTONS) +
     `<div class="page-padding">${warningHtml(viewer.message)}</div>`;
   if (rows.length === 0 && viewer.nobodyHtml) {
-    return `${header}<main class="page-padding">${viewer.nobodyHtml}${extrasHtml}</main>`;
+    return `${header}<main class="page-padding">${viewer.nobodyHtml}${extras.mentors}${extras.owner}</main>`;
   }
   if (rows.length === 0) {
     return `${header}<main class="page-padding"><p class="subtitle">No trackers are assigned to
@@ -195,8 +196,8 @@ export function teamHtml(viewer, rows, scenarios, overTime, extrasHtml = '') {
       numbers on each person’s page. Tap a name for detail. Last active is the last time
       anything was saved on the tracker. Scenario score is the average of each scenario’s
       latest rated run.</p>
-    ${teamScenariosHtml(scenarios)}
-    ${overTime}${extrasHtml}</main>`;
+    ${extras.mentors}${teamScenariosHtml(scenarios)}
+    ${overTime}${extras.owner}</main>`;
 }
 
 /** The complexity and scene load table: runs, and average first and latest scores. */

@@ -9,9 +9,12 @@
 - A guideline page has Review and Complete (no Incomplete), plus Quiz when it has a guideline
   quiz. Pressing Review or Complete, even when already selected, sets the marked date shown on
   its list row. Opening a guideline or editing its notes does not.
-- Settings has two tabs. General: dark mode (this phone only), "Mark guidelines for review N
-  days after they're marked Complete" (0 = off, up to 180; shared with the tracker), and Switch
-  tracker. Data: study stats and the streak (see [Streak and Data tab](streak-and-stats.md)).
+- Settings has two tabs. General, settings first: dark mode (this phone only); "Mark for
+  review after Complete", a button showing the days (0 = off, up to 180; shared with the
+  tracker) that opens the wheel with Done, so scrolling the page never turns it; streak days
+  off; Mentors; Staff pages (Manager page for a manager or the owner, Editor page for an
+  editor, read from the account's roles); Account (Sign out, an old passcode's progress) or
+  Switch tracker last. Data: study stats and the streak (see [Streak and Data tab](streak-and-stats.md)).
 - Search uses the plain words of each guideline and redraws the list 150 ms after typing stops.
 - The 💬 button on a point adds a comment line to the notes and highlights the point. The line
   starts with the first 70 characters of the point, or more when another point of the guideline
@@ -45,6 +48,8 @@
 - No view tracking: only Review or Complete records anything.
 - Rings: green Complete, orange Needs review, empty Incomplete; animation only on newly reaching
   100%.
+- Settings order and the closed wheel (owner, 7 Dec 2026): settings first, account last; the
+  wheel opens only from its button; staff links only for those with the role.
 - Random guideline: weights 6 / 3 / 1 (Incomplete / Needs review / Complete); no memory of
   earlier picks.
 - Marked date: one entry `marked-<id>`. Review-after-days shared with the tracker

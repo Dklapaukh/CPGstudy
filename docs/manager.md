@@ -28,6 +28,13 @@ It uses the same guideline data and Supabase account as the study app and is pub
 - A manager sees only their team (`team_members`); a mentor sees their mentees. A new account
   is in nobody's team until the owner adds a row (`docs/supabase.md`, "Giving someone a role").
 
+**Mentors and the owner's sections.** A manager's **Mentors** section sits under the team
+table: pick a Mentor and a Mentee from the team and press "Make them their mentor"; each link
+has Remove. Both people must be in that manager's team. The owner also gets **People and
+roles** and **Reset a password** at the end of the page: tick Manager or Editor for any
+account, and choose a manager to tick who is in their team. A manager or owner reaches the page
+from the study app's Settings, Staff pages.
+
 Every scenario run is logged in the `history` table with its score; runs saved earlier are taken
 from the person's entries, which keep the last 3 per scenario.
 
@@ -49,7 +56,8 @@ Owner, 16 Nov 2026 (MV-A to MV-C; letters prefixed because D to Z were taken):
 
 - MV-A: a second page, `manager.html`, in the same repository, reusing section data, tests and
   publishing.
-- MV-B: the admin assigns people in the Assignments tab; no admin screen.
+- MV-B: the admin assigns people in the Assignments tab; no admin screen. Replaced 7 Dec 2026
+  (owner): with Supabase the owner gives roles and fills teams in People and roles.
 - MV-C: withdrawn 18 Nov 2026 with the mentors (self sign-up replaced them).
 - Backend: History rows on status changes and quiz scores only, never notes; "stats" returns
   numbers only.

@@ -54,6 +54,7 @@
     "src/sortQuizState.js",
     "src/staffPage.js",
     "src/staffSupabase.js",
+    "src/staffLinks.js",
     "src/state.js",
     "src/streakState.js",
     "src/supabaseAuth.js",

@@ -1,10 +1,12 @@
 /*
- * The Settings screen (#settings): the tracker with its Switch tracker button, dark mode, and a
- * wheel (like the iPhone's) for how many days after Complete a guideline is marked for review.
- * Its Data tab (#stats) shows the study stats (dataView.js); the streak days off group is in
- * daysOffView.js.
+ * The Settings screen (#settings). General, in this order: dark mode; how many days after
+ * Complete a guideline is marked for review (a button showing the days, which opens a wheel
+ * like the iPhone's, so scrolling the page never turns it); streak days off; mentors; links to
+ * the staff pages for those with a role; the account or tracker last. Its Data tab (#stats)
+ * shows the study stats (dataView.js); the streak days off group is in daysOffView.js.
  * The listeners are attached here, so this file is self-contained. Depends on state.js,
- * settingsState.js, theme.js, logic.js, dataView.js, daysOffView.js and constants.js.
+ * settingsState.js, theme.js, logic.js, dataView.js, daysOffView.js, mentorEvents.js,
+ * staffLinks.js and constants.js.
  */
 import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
@@ -13,11 +15,15 @@ import { escapeHtml } from '../logic.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
 import { mentorsGroupHtml, loadMentorsOnce } from '../mentorEvents.js';
+import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 
 const app = document.getElementById('app');
 const ITEM_HEIGHT = 40; // px, the same as .wheel__item in styles/app.css
 const SAVE_DELAY_MS = 150; // wait for the wheel to stop before saving
+// Whether the review-days wheel is open, and its live state while it is (see attachWheel).
+let wheelOpen = false;
+let openDrum = null;
 
 const dayText = (days) => (days === 0 ? 'Off' : `${days} ${days === 1 ? 'day' : 'days'}`);
 
@@ -45,6 +51,7 @@ function wheelHtml(days) {
 /** A Supabase account's name with Sign out, and a way to bring an old passcode's progress. */
 function accountGroupHtml() {
   return `<section class="settings-group" aria-label="Account">
+    <h2 class="stats-group__title settings-group__title">Account</h2>
     <div class="settings-row"><span>${escapeHtml(state.label)}</span>
     <button class="settings-switch-button" type="button" data-action="account-sign-out">Sign
     out</button></div>
@@ -70,26 +77,45 @@ function tabsHtml(showData) {
     ${tab(SETTINGS_HASH, 'General', !showData)}${tab(STATS_HASH, 'Data', showData)}</nav>`;
 }
 
-/** The General tab: the tracker, dark mode, the review-after wheel and the streak days off. */
+/**
+ * The review-after group: a button showing the days; tapped, it opens the wheel with Done
+ * below. Closed by default so scrolling down the page cannot turn the wheel by accident.
+ */
+function reviewDaysHtml(days) {
+  const wheel = wheelOpen
+    ? `${wheelHtml(days)}<button class="settings-switch-button settings-done" type="button"
+        id="review-days-done">Done</button>`
+    : '';
+  return `<section class="settings-group" aria-label="Review after Complete">
+      <div class="settings-row"><span id="review-days-label">Mark for review after
+      Complete</span>
+      <button class="settings-switch-button" type="button" id="review-days-button"
+        aria-expanded="${wheelOpen}" aria-controls="review-days-summary">${dayText(days)}</button>
+      </div>${wheel}
+      <p class="settings-hint" id="review-days-summary">${summaryText(days)}</p>
+    </section>`;
+}
+
+/** The General tab: dark mode, review after, days off, mentors, staff pages, then the account. */
 function generalHtml(days) {
-  return `${trackerGroupHtml()}${mentorsGroupHtml()}
-    <section class="settings-group" aria-label="Appearance">
+  return `<section class="settings-group" aria-label="Appearance">
       <label class="settings-row"><span>Dark mode</span>
       <input class="switch" id="dark-mode-switch" type="checkbox" role="switch"
         ${isDarkMode() ? 'checked' : ''}></label>
     </section>
-    <section class="settings-group">
-      <p class="settings-row settings-row--stacked" id="review-days-label">Mark guidelines for
-      review this many days after they're marked Complete</p>
-      ${wheelHtml(days)}
-      <p class="settings-hint" id="review-days-summary">${summaryText(days)}
-      </p>
-    </section>
-    ${daysOffHtml()}`;
+    ${reviewDaysHtml(days)}
+    ${daysOffHtml()}
+    ${mentorsGroupHtml()}${staffLinksHtml()}${trackerGroupHtml()}`;
 }
 
-/** Draws the Settings screen; `showData` opens the Data tab (stats). */
-export function renderSettingsScreen(showData = false) {
+/**
+ * Draws the Settings screen; `showData` opens the Data tab (stats). A visit starts with the
+ * review-days wheel closed; `keepWheel` keeps it as it was, for a redraw in place.
+ */
+export function renderSettingsScreen(showData = false, keepWheel = false) {
+  if (!keepWheel) wheelOpen = false;
+  if (openDrum) saveNow(openDrum); // a turn not yet saved is kept
+  openDrum = null;
   const days = getReviewAfterDays();
   app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
     <div class="page-padding settings-screen"><h1 class="quiz-title">Settings</h1>
@@ -99,6 +125,15 @@ export function renderSettingsScreen(showData = false) {
   window.scrollTo(0, 0);
   if (!showData) attachListeners(days);
   if (!showData) loadMentorsOnce(redrawMentors);
+  if (!showData) loadStaffRolesOnce(redrawStaffLinks);
+}
+
+/** Adds the Staff pages group once the account's roles are read, if General is still showing. */
+function redrawStaffLinks() {
+  const account = app.querySelector('[aria-label="Account"]');
+  if (account && !app.querySelector('[aria-label="Staff pages"]')) {
+    account.insertAdjacentHTML('beforebegin', staffLinksHtml());
+  }
 }
 
 /** Redraws the Mentors group after a mentor change, if Settings > General is still showing. */
@@ -141,14 +176,18 @@ function showDays(drum, days) {
   app.querySelector('#review-days-summary').firstChild.textContent = `${summaryText(days)} `;
 }
 
+/** Saves the shown days now, if they changed since the last save. */
+function saveNow(drum) {
+  clearTimeout(drum.saveTimer);
+  if (drum.shown === drum.saved) return;
+  drum.saved = drum.shown;
+  saveReviewAfterDays(drum.shown);
+}
+
 /** Saves the shown days once the wheel has been still for SAVE_DELAY_MS, if they changed. */
 function saveWhenStill(drum) {
   clearTimeout(drum.saveTimer);
-  drum.saveTimer = setTimeout(() => {
-    if (drum.shown === drum.saved) return;
-    drum.saved = drum.shown;
-    saveReviewAfterDays(drum.shown);
-  }, SAVE_DELAY_MS);
+  drum.saveTimer = setTimeout(() => saveNow(drum), SAVE_DELAY_MS);
 }
 
 /** Turns the wheel to `days` (kept within range), smoothly where the browser can, and saves. */
@@ -188,6 +227,16 @@ function attachWheel(startDays) {
   showDays(drum, startDays);
   wheel.scrollTop = startDays * ITEM_HEIGHT;
   drawDrum(wheel, items);
+  return drum;
+}
+
+/** Opens or closes the wheel (the days button, or Done), saving what it shows before closing. */
+function toggleWheel() {
+  if (openDrum) saveNow(openDrum);
+  wheelOpen = !wheelOpen;
+  redrawKeepingPlace();
+  if (wheelOpen) app.querySelector('#review-days-wheel').focus({ preventScroll: true });
+  else app.querySelector('#review-days-button').focus({ preventScroll: true });
 }
 
 /** Connects the dark mode switch and the wheel. */
@@ -195,13 +244,17 @@ function attachListeners(startDays) {
   app.querySelector('#dark-mode-switch').addEventListener('change', (event) => {
     setDarkMode(event.target.checked);
   });
-  attachWheel(startDays);
+  app.querySelector('#review-days-button').addEventListener('click', toggleWheel);
+  if (wheelOpen) {
+    openDrum = attachWheel(startDays);
+    app.querySelector('#review-days-done').addEventListener('click', toggleWheel);
+  }
   attachDaysOff(app, redrawKeepingPlace);
 }
 
 /** Draws the General tab again where the learner was on it (after a days-off change). */
 function redrawKeepingPlace() {
   const scrolled = window.scrollY;
-  renderSettingsScreen(false);
+  renderSettingsScreen(false, true);
   window.scrollTo(0, scrolled);
 }

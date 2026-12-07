@@ -87,24 +87,28 @@ Every table has row level security on, so each rule below is enforced by the dat
 | `profiles`     | each account's name                                       | yourself, your managers and mentors | your own name                                       |
 | `entries`      | everything the app saves (as the Data tab)                | yourself only                       | yourself only                                       |
 | `history`      | status changes, quiz scores, scenario runs                | yourself, your managers and mentors | the database only                                   |
-| `roles`        | who is a manager, editor or the owner                     | your own row                        | the owner (Table Editor)                            |
-| `team_members` | which people each manager sees                            | the rows about you                  | the owner (Table Editor)                            |
+| `roles`        | who is a manager, editor or the owner                     | your own row                        | the owner (manager page or Table Editor)            |
+| `team_members` | which people each manager sees                            | the rows about you                  | the owner (manager page or Table Editor)            |
 | `mentor_links` | which mentees each mentor sees                            | the rows about you                  | made by a code or a manager; either side can remove |
 | `edits`        | editors' question and scenario changes                    | anyone                              | editors                                             |
 | `legacy_*`     | the Sheet's data, passcodes kept only as a scrambled hash | nobody directly                     | nobody                                              |
 
 The app can call only these functions, each checking who is asking: `viewer_entries`,
 `new_mentor_code`, `add_mentor`, `assign_mentor`, `unassign_mentor`, `my_mentor_links`,
-`team_mentor_links`, `claim_old_passcode` and `reset_password` (the `owner` role only). The
+`team_mentor_links`, `claim_old_passcode`, and for the `owner` role only `reset_password`,
+`owner_people`, `set_role` and `set_team_member`. The
 helpers are in the `private` schema, which the app cannot reach. The Security Advisor's
 remaining notes are expected: "RLS Enabled No Policy" on `mentor_codes`, `legacy_*` and
 `claim_attempts` (nobody may touch them directly), "Signed-In Users Can Execute" for those
 functions, and "Leaked Password Protection Disabled" while the project is on the Free plan
 (SB-M). Checked 5 Dec 2026: nothing else is listed.
 
-**Giving someone a role** (Supabase > Table Editor > `roles` > Insert row): `user_id` is their
-account's id (Authentication > Users, the "UID" column) and `role` is `manager`, `editor` or
-`owner`. A manager's team is rows in `team_members` (`manager_id`, `member_id`).
+**Giving someone a role.** On the manager page, signed in as the owner, **People and roles**
+lists every account (name and email) with Manager and Editor boxes, and under Teams a manager's
+team, one "In team" box per account. Each tick saves at once (`owner_people`, `set_role`,
+`set_team_member`, owner only; the owner cannot take away their own owner role). The Table
+Editor still works: `roles` (`user_id` from Authentication > Users, "UID"; `role` is `manager`,
+`editor` or `owner`) and `team_members` (`manager_id`, `member_id`).
 
 Managers and mentors read others' progress only through `viewer_entries()`, which leaves notes
 out and keeps only the numbers the manager page shows (dates marked, quiz scores, flashcard

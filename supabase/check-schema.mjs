@@ -187,6 +187,28 @@ rows = (
 assert.equal(rows[0].ok, true, 'password set');
 assert.ok(rows[0].email_confirmed_at, 'email marked confirmed');
 assert.equal((await db.query('select * from auth.sessions')).rows.length, 0, 'signed out');
+// People and roles: the owner lists everyone and changes roles and teams; nobody else can.
+assert.equal((await as('mgr', 'select * from owner_people()')).length, 0, 'not the owner');
+const everyone = await as('ed', 'select * from owner_people()');
+assert.equal(everyone.length, 4);
+const mia = everyone.find((person) => person.id === ids.mgr);
+assert.deepEqual([mia.email, mia.roles], ['mgr@example.org', ['manager']]);
+assert.deepEqual(everyone.find((person) => person.id === ids.ann).managers, [ids.mgr]);
+await fails('mgr', 'select set_role($1, $2, true)', [ids.ann, 'editor']);
+await fails('mgr', 'select set_team_member($1, $2, true)', [ids.mgr, ids.ed]);
+await as('ed', 'select set_role($1, $2, true)', [ids.ann, 'editor']);
+await as('ed', 'select set_role($1, $2, true)', [ids.ann, 'editor']); // twice is fine
+await fails('ed', 'select set_role($1, $2, true)', [ids.ann, 'admin']);
+await fails('ed', 'select set_role($1, $2, false)', [ids.ed, 'owner']);
+assert.equal((await as('ann', 'select role from roles'))[0].role, 'editor');
+await as('ed', 'select set_role($1, $2, false)', [ids.ann, 'editor']);
+assert.equal((await as('ann', 'select role from roles')).length, 0);
+await fails('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.mgr]);
+await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.ed]);
+assert.equal((await as('mgr', 'select * from team_members')).length, 3);
+await as('ed', 'select set_team_member($1, $2, false)', [ids.mgr, ids.ed]);
+assert.equal((await as('mgr', 'select * from team_members')).length, 2);
+
 await db.query(`delete from roles where role = 'owner'`);
 await fails('ann', 'select * from mentor_codes');
 
