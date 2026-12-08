@@ -12,6 +12,7 @@ import { guidelineById } from '../guidelines.js';
 import { SORT_GROUP_SIZES } from '../sortQuiz.js';
 import { nextUnplacedIndex, sortStartGuidelines } from '../sortQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { endQuestionHtml } from './endQuestion.js';
 
 const app = document.getElementById('app');
 const GROUP_SIZE_TEXT = { 2: 'Two guidelines', 3: 'Three guidelines' };
@@ -161,9 +162,11 @@ export function renderSortQuizScreen() {
     const current = !quiz.checked && nextUnplacedIndex() >= 0 ? currentPieceHtml(quiz, group) : '';
     body = `${headerHtml(quiz, group)}${current}${boxesHtml(quiz, group)}${actionsHtml(quiz, group)}`;
   }
-  const end = quiz
-    ? '<button class="quiz-end-button" type="button" data-action="sort-end">End</button>'
-    : '';
+  const endButton =
+    '<button class="quiz-end-button" type="button" data-action="sort-end">End</button>';
+  let end = '';
+  if (quiz && quiz.endAsked) end = endQuestionHtml('round', 'sort-keep', endButton);
+  else if (quiz) end = endButton;
   const isRunning = Boolean(quiz && !quiz.checked);
   app.innerHTML = `${activitiesBackLinkHtml()}
     <div class="page-padding quiz-screen sort-quiz-screen"><h1 class="quiz-title">Pick the guideline</h1>

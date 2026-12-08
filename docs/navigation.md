@@ -19,6 +19,10 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
   Pick the guideline round or a scenario is running.
 - Back from an activity goes to Activities; from a guideline quiz opened by "Quiz this
   guideline" it goes back to the guideline (as before).
+- Ending a round (`src/endCheck.js`, `src/views/endQuestion.js`): once a Guideline quiz,
+  Medicine test or Pick the guideline round has an answer, End turns into "End now? This quiz /
+  test / round won't be saved." with Keep going and End; any other tap drops the question. The
+  Medicines quiz never asks (each rating is already saved), nor does a finished round.
 - Guideline pages: Review and Complete only; "Quiz this guideline ›" under the title and again
   below the notes when the guideline has a guideline quiz.
 - Screenshots: `node scripts/screenshots.js shoot <dir> [--root <checkout>] [--full]
@@ -60,3 +64,5 @@ Owner, 8 Dec 2026, plan section 14 items 6 to 8:
 - NV-L: the five-guideline list is called "Learn next" everywhere: the row "Learn next · n of 5",
   its screen, "Add to Learn next", "✓ In Learn next", "Learn next is full", "Add all to Learn
   next" and the scenario debrief (was "To learn", "Guidelines to learn" and "queue").
+- NV-M: End asks first, in the app's own style, once a Guideline quiz, Medicine test or Pick the
+  guideline round has an answer; the Medicines quiz's End session never asks.

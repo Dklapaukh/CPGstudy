@@ -44,6 +44,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Medicine test: the practice level can be changed on its screen; tick questions toggle and
   Check; choice questions mark at once; the end shows the score and the best, and the picker
   shows "best n%".
+- End (Guideline quiz, Medicine test, Pick the guideline): with an answer given it asks "End
+  now?"; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
 - Scenarios: in Activities; Level 1 to 5 chips; at most two up next (the benchmark set
   first), done ones folded; levels show as numbers to learners; a scenario shows its vitals, tags and guidelines; a guideline opened from it has
   "Back to scenario", forgotten once another guideline is opened; Finish shows the PEARLS guide,

@@ -4,7 +4,8 @@
  * step (an ordering round or a choice question), and the result at the end.
  * Cards start in one list in shuffled order and are moved by dragging their grip (see
  * dragCards.js) or with the up and down arrows, which also work with a screen reader.
- * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js and constants.js.
+ * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js,
+ * endQuestion.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
@@ -18,6 +19,8 @@ import {
 import { orderHeadHtml, markedRoundHtml, choiceQuestionHtml } from './quizMarkup.js';
 import { CARD_LIST } from '../guidelineQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { endQuestionHtml } from './endQuestion.js';
+import { guidelineQuizHasAnswers } from '../endCheck.js';
 
 const app = document.getElementById('app');
 const NEXT_BUTTON = `<button class="quiz-start-button" type="button"
@@ -180,17 +183,25 @@ function finishedHtml() {
 /**
  * The button under the play. Opened from a guideline's "Quiz this guideline" it is a link back to that
  * guideline (route() then puts the page back where the student was); otherwise it ends the play.
+ * Once an answer is given, End asks first (NV-M) and the link only follows the question.
  */
 function endButtonHtml(quiz) {
   const place = state.guidelineQuizReturn;
   if (place && quiz.finished) return ''; // the finished screen has its own Back button
-  if (place) {
-    return `<a class="quiz-end-button quiz-link-button" href="#${escapeHtml(place.guidelineId)}"
-      >End quiz (score not saved)</a>`;
+  const endText = quiz.finished ? 'Choose another guideline' : 'End quiz';
+  const endLink = (text) =>
+    `<a class="quiz-end-button quiz-link-button" href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
+  const endButton = (text) =>
+    `<button class="quiz-end-button" type="button" data-action="guideline-quiz-end">${text}</button>`;
+  if (quiz.endAsked) {
+    return endQuestionHtml(
+      'quiz',
+      'guideline-quiz-keep',
+      place ? endLink('End') : endButton('End'),
+    );
   }
-  return `<button class="quiz-end-button" type="button" data-action="guideline-quiz-end">${
-    quiz.finished ? 'Choose another guideline' : 'End quiz (score not saved)'
-  }</button>`;
+  if (place && !guidelineQuizHasAnswers(quiz)) return endLink(endText);
+  return endButton(endText);
 }
 
 /** The link at the top: back to the guideline the quiz was opened from, or to Activities. */

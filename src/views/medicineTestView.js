@@ -12,6 +12,7 @@ import { practiceLevelSelectHtml } from './quizView.js';
 import { TEST_KIND, isRightAnswer } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore } from '../medicineTestState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { endQuestionHtml } from './endQuestion.js';
 
 const app = document.getElementById('app');
 const BLANK = '____';
@@ -148,11 +149,11 @@ export function renderMedicineTestScreen() {
   let body = pickerHtml();
   if (test && test.finished) body = finishedHtml(test);
   else if (question) body = questionHtml(question, test);
-  const end = test
-    ? `<button class="quiz-end-button" type="button" data-action="test-end">${
-        test.finished ? 'Choose another medicine' : 'End test'
-      }</button>`
-    : '';
+  const endButton = (text) =>
+    `<button class="quiz-end-button" type="button" data-action="test-end">${text}</button>`;
+  let end = '';
+  if (test && test.endAsked) end = endQuestionHtml('test', 'test-keep', endButton('End'));
+  else if (test) end = endButton(test.finished ? 'Choose another medicine' : 'End test');
   const isRunning = Boolean(test && !test.finished);
   app.innerHTML = `${activitiesBackLinkHtml()}
     <div class="page-padding quiz-screen medicine-test-screen"><h1 class="quiz-title">Medicine test</h1>

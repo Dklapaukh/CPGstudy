@@ -1534,6 +1534,35 @@ td.table-cell--coloured {
   font-size: 0.95rem;
   cursor: pointer;
 }
+/* "End now?" in place of a round's End button (NV-M): Keep going is the filled, safe choice. */
+.end-question {
+  margin-top: 1.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 14px;
+  background: var(--colour-surface);
+}
+.end-question__text {
+  margin: 0 0 0.5rem;
+  font-weight: 500;
+}
+.end-question__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.end-question__buttons .quiz-end-button {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.end-question__keep {
+  border-color: var(--colour-green);
+  background: var(--colour-green);
+  color: #fff;
+  font-weight: 500;
+}
 .quiz-setting {
   display: flex;
   align-items: center;

@@ -621,10 +621,31 @@ test('Pick the guideline puts each piece in a box, takes one back and marks the 
   await sleep(30);
 });
 
+test('End asks before throwing away a round with answers; Keep going carries on (NV-M)', async () => {
+  dom.window.location.hash = '#pick-guideline';
+  await sleep(30);
+  click($('[data-action="sort-end"]')); // the round marked in the test before ends without asking
+  assert.equal($('.end-question'), null);
+  click($('[data-action="sort-start"][data-count="2"]'));
+  click($('[data-action="sort-place"][data-side="0"]'));
+  click($('[data-action="sort-end"]'));
+  assert.match($('.end-question__text').textContent, /End now\? This round\s+won't be saved\./);
+  click($('[data-action="sort-keep"]'));
+  assert.equal($('.end-question'), null, 'Keep going drops the question');
+  assert.equal($$('.sort-piece--placed').length, 1, 'and the round is as it was');
+  click($('[data-action="sort-end"]'));
+  click($('[data-action="sort-place"][data-side="1"]'));
+  assert.equal($('.end-question'), null, 'an answer drops the question too');
+  click($('[data-action="sort-end"]'));
+  click($('.end-question [data-action="sort-end"]'));
+  assert.ok($('[data-action="sort-start"]'), 'End in the question ends the round');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('Pick the guideline compares three as rows, and the first can be changed', async () => {
   dom.window.location.hash = '#pick-guideline';
   await sleep(30);
-  click($('[data-action="sort-end"]')); // the round marked in the test before is still shown
   click($('[data-action="sort-start"][data-count="3"]'));
   assert.equal($$('.sort-header__name').length, 3);
   assert.ok($('.sort-boxes--rows'), 'three guidelines are rows');

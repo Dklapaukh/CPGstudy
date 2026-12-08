@@ -66,6 +66,13 @@ import {
   endSortQuiz,
 } from './sortQuizState.js';
 import { canReport, openReport } from './report.js';
+import {
+  askOrEnd,
+  dropEndQuestions,
+  guidelineQuizHasAnswers,
+  medicineTestHasAnswers,
+  sortQuizHasAnswers,
+} from './endCheck.js';
 import { startCardDrag } from './views/dragCards.js';
 import { startPieceDrag } from './views/sortDrag.js';
 import { openCommentPanel } from './views/commentPanel.js';
@@ -265,7 +272,7 @@ const changeGuidelineQuiz =
     change(element);
     const scrollY = window.scrollY;
     renderGuidelineQuizScreen();
-    window.scrollTo(0, toTop ? 0 : scrollY);
+    window.scrollTo(0, toTop || !state.guidelineQuiz ? 0 : scrollY);
     showPendingCelebration();
   };
 const cardIndexOf = (button) => Number(button.dataset.card);
@@ -277,7 +284,7 @@ const changeSortQuiz =
     change(element);
     const scrollY = window.scrollY;
     renderSortQuizScreen();
-    window.scrollTo(0, toTop ? 0 : scrollY);
+    window.scrollTo(0, toTop || !state.sortQuiz ? 0 : scrollY);
     showPendingCelebration();
   };
 
@@ -288,7 +295,7 @@ const changeMedicineTest =
     change(element);
     const scrollY = window.scrollY;
     renderMedicineTestScreen();
-    window.scrollTo(0, toTop ? 0 : scrollY);
+    window.scrollTo(0, toTop || !state.medicineTest ? 0 : scrollY);
     showPendingCelebration();
   };
 const optionIndexOf = (button) => Number(button.dataset.option);
@@ -346,6 +353,16 @@ function toggleDemoStreak() {
   showPendingCelebration();
 }
 
+/* ---------- Ending a round (NV-M) ---------- */
+
+// End asks first on a round with answers; pressing End again ends it. Any other action (an
+// answer, Keep going) drops the question, so it never lingers on the screen.
+const END_ACTIONS = new Set(['guideline-quiz-end', 'sort-end', 'test-end']);
+const dropOpenEndQuestions = () =>
+  dropEndQuestions([state.guidelineQuiz, state.sortQuiz, state.medicineTest]);
+// Keep going: the click handler has already dropped the question; the wrapper redraws.
+const keepGoing = () => {};
+
 /* ---------- Listeners ---------- */
 
 const clickActions = {
@@ -392,7 +409,10 @@ const clickActions = {
     () => startGuidelineQuiz(state.guidelineQuiz.guidelineId),
     true,
   ),
-  'guideline-quiz-end': changeGuidelineQuiz(endGuidelineQuiz, true),
+  'guideline-quiz-end': changeGuidelineQuiz(() =>
+    askOrEnd(state.guidelineQuiz, guidelineQuizHasAnswers, endGuidelineQuiz),
+  ),
+  'guideline-quiz-keep': changeGuidelineQuiz(keepGoing),
   'sort-start': changeSortQuiz(
     (button) => startSortQuiz(Number(button.dataset.count), button.dataset.first),
     true,
@@ -400,14 +420,18 @@ const clickActions = {
   'sort-place': changeSortQuiz((button) => placeNextItem(Number(button.dataset.side))),
   'sort-take-back': changeSortQuiz((button) => takeItemBack(Number(button.dataset.item))),
   'sort-check': changeSortQuiz(checkSortQuiz),
-  'sort-end': changeSortQuiz(endSortQuiz, true),
+  'sort-end': changeSortQuiz(() => askOrEnd(state.sortQuiz, sortQuizHasAnswers, endSortQuiz)),
+  'sort-keep': changeSortQuiz(keepGoing),
   'test-start': changeMedicineTest(startChosenMedicineTest, true),
   'test-tick': changeMedicineTest((button) => toggleTick(optionIndexOf(button))),
   'test-check': changeMedicineTest(checkTicks),
   'test-pick': changeMedicineTest((button) => pickTestChoice(optionIndexOf(button))),
   'test-next': changeMedicineTest(nextTestQuestion, true),
   'test-again': changeMedicineTest(() => startMedicineTest(state.medicineTest.medicineId), true),
-  'test-end': changeMedicineTest(endMedicineTest, true),
+  'test-end': changeMedicineTest(() =>
+    askOrEnd(state.medicineTest, medicineTestHasAnswers, endMedicineTest),
+  ),
+  'test-keep': changeMedicineTest(keepGoing),
 };
 
 /** Typing in the search box or in the notes. */
@@ -450,22 +474,31 @@ function handleKeydown(event) {
 export function attachEventListeners() {
   app.addEventListener('click', (event) => {
     const element = event.target.closest('[data-action]');
-    if (element && clickActions[element.dataset.action])
-      clickActions[element.dataset.action](element);
+    if (!element || !clickActions[element.dataset.action]) return;
+    if (!END_ACTIONS.has(element.dataset.action)) dropOpenEndQuestions();
+    clickActions[element.dataset.action](element);
   });
 
   // Dragging a guideline quiz card by its grip (the arrows do the same without dragging).
   app.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('.order-grip')) return;
     startCardDrag(event, (cardIndex, listName, position) =>
-      changeGuidelineQuiz(() => moveCardTo(cardIndex, listName, position))(),
+      changeGuidelineQuiz(() => {
+        dropOpenEndQuestions();
+        moveCardTo(cardIndex, listName, position);
+      })(),
     );
   });
 
   // Dragging the current "Pick the guideline" piece onto a guideline (the buttons do the same).
   app.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('[data-sort-drag]')) return;
-    startPieceDrag(event, (side) => changeSortQuiz(() => placeNextItem(side))());
+    startPieceDrag(event, (side) =>
+      changeSortQuiz(() => {
+        dropOpenEndQuestions();
+        placeNextItem(side);
+      })(),
+    );
   });
 
   // The Supabase sign-in forms (accountEvents.js): sent here instead of reloading the page.
