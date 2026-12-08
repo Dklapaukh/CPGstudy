@@ -15,6 +15,7 @@ import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
+import { TICK, markOrderStyle } from './quizMarkup.js';
 
 const app = document.getElementById('app');
 const GROUP_SIZE_TEXT = { 2: 'Two guidelines', 3: 'Three guidelines' };
@@ -67,9 +68,9 @@ function boxPieceHtml(quiz, item, index, group) {
   }
   const isRight = quiz.placed[index] === item.side;
   const verdict = isRight
-    ? '<span class="sort-verdict">✓ Right</span>'
+    ? `<span class="sort-verdict">${TICK} Right</span>`
     : `<span class="sort-verdict">✗ From CPG ${escapeHtml(group[item.side].n)}</span>`;
-  return `<li class="sort-piece sort-piece--${isRight ? 'right' : 'wrong'}">${verdict}${pieceTextHtml(
+  return `<li class="sort-piece sort-piece--${isRight ? 'right' : 'wrong'}"${markOrderStyle(index)}>${verdict}${pieceTextHtml(
     item,
   )}</li>`;
 }

@@ -9,6 +9,7 @@ import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { quizMedicines, getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
+import { TICK } from './quizMarkup.js';
 import { TEST_KIND, isRightAnswer } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore } from '../medicineTestState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
@@ -73,8 +74,8 @@ function tickOptionHtml(question, option, index, test) {
   let mark = '';
   let modifier = '';
   if (isRight) {
-    mark = ticked ? '✓ ' : 'Missed: ';
-    modifier = ' choice-button--right';
+    mark = ticked ? `${TICK} ` : 'Missed: ';
+    modifier = ticked ? ' choice-button--right' : ' choice-button--right choice-button--missed';
   } else if (ticked) {
     mark = '✗ Not this one: ';
     modifier = ' choice-button--wrong';
@@ -90,8 +91,10 @@ function choiceOptionHtml(question, option, index, test) {
   }
   const isAnswer = option === question.answer;
   const isPicked = index === test.picked;
-  const modifier = isAnswer ? ' choice-button--right' : isPicked ? ' choice-button--wrong' : '';
-  const mark = isAnswer ? '✓ ' : isPicked ? '✗ ' : '';
+  let modifier = isPicked ? ' choice-button--wrong' : '';
+  if (isAnswer)
+    modifier = isPicked ? ' choice-button--right' : ' choice-button--right choice-button--missed';
+  const mark = isAnswer ? `${TICK} ` : isPicked ? '✗ ' : '';
   return `<button class="choice-button${modifier}" type="button" disabled>${mark}${optionTextHtml(option)}</button>`;
 }
 

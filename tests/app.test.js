@@ -538,6 +538,37 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
   );
 });
 
+test('marked answers pop or shake once, and a missed answer is highlighted (MO-F)', async () => {
+  const { state } = await import('../src/state.js');
+  dom.window.location.hash = '#guideline-quiz';
+  await sleep(30);
+  click($('[data-action="guideline-quiz-start"]'));
+  assert.equal($('.quiz-progress').getAttribute('aria-valuenow'), '0', 'the bar starts empty');
+  click($('[data-action="guideline-quiz-check"]'));
+  assert.equal($('.quiz-progress').getAttribute('aria-valuenow'), '1', 'a checked round is done');
+  assert.ok($('.marks--just-shown'), 'the marks play once after Check');
+  const marked = $$('.order-list .order-card');
+  assert.equal(marked[1].style.getPropertyValue('--mark-order'), '1', 'one after another');
+  assert.ok($('.order-card--right .mark-tick') || $('.order-card--wrong'), 'a ✓ to draw, or ✗');
+  while (state.guidelineQuiz.steps[state.guidelineQuiz.index].kind !== 'choice') {
+    click($('[data-action="guideline-quiz-next"]'));
+    if (state.guidelineQuiz.steps[state.guidelineQuiz.index].kind === 'order') {
+      click($('[data-action="guideline-quiz-check"]'));
+    }
+  }
+  const step = state.guidelineQuiz.steps[state.guidelineQuiz.index];
+  const wrong = step.choices.findIndex((choice) => choice !== step.answer);
+  click($(`[data-action="guideline-quiz-pick"][data-choice="${wrong}"]`));
+  assert.ok($('.marks--just-shown .choice-button--wrong'), 'the wrong pick shakes');
+  assert.ok($('.choice-button--right.choice-button--missed .mark-tick'), 'the missed one is shown');
+  assert.match($('.choice-button--right').textContent, /^✓ /, 'the ✓ is still read out');
+  click($('[data-action="guideline-quiz-end"]'));
+  assert.equal($('.marks--just-shown'), null, 'only once: a later drawing is still');
+  click($('[data-action="guideline-quiz-end"]'));
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('Quiz this guideline opens the guideline quiz and finishing returns to the same place', async () => {
   const { state } = await import('../src/state.js');
   dom.window.location.hash = '#cpg-3-8';

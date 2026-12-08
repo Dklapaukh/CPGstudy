@@ -33,6 +33,8 @@
   --motion-quick: 200ms; /* a small change: a tick drawn, a fill, an answer shown */
   --motion-settle: 250ms; /* something arriving or moving into place */
   --motion-ease: cubic-bezier(0.2, 0, 0, 1); /* fast start, gentle stop */
+  --motion-shake: 300ms; /* a wrong answer shakes once, then the missed one is highlighted */
+  --motion-stagger: 40ms; /* marks after Check appear one after another, this far apart */
   --press-scale: 0.97;
   color-scheme: light;
   box-sizing: border-box;
@@ -1647,6 +1649,60 @@ td.table-cell--coloured {
 .rating-buttons--just-shown,
 .marks--just-shown .quiz-verdict {
   animation: motion-rise var(--motion-quick) var(--motion-ease);
+}
+/* Right and wrong (plan 14 item 14, MO-F), only on the drawing just after an answer is marked:
+   a right answer pops and its ✓ is drawn; a wrong pick shakes once; then the right answer that
+   was missed pulses once. After Check, cards and pieces do this one after another. The words
+   (✓ Right, ✗ Wrong, Missed:) and colours say the same without motion. */
+.marks--just-shown
+  :is(.choice-button--right:not(.choice-button--missed), .order-card--right, .sort-piece--right) {
+  animation: mark-pop var(--motion-quick) var(--motion-ease) backwards;
+  animation-delay: calc(var(--mark-order, 0) * var(--motion-stagger));
+}
+.marks--just-shown :is(.choice-button--wrong, .order-card--wrong, .sort-piece--wrong) {
+  animation: mark-shake var(--motion-shake) ease-in-out backwards;
+  animation-delay: calc(var(--mark-order, 0) * var(--motion-stagger));
+}
+.marks--just-shown .choice-button--missed {
+  animation: mark-pulse var(--motion-shake) var(--motion-ease) var(--motion-shake) backwards;
+}
+.mark-tick {
+  display: inline-block;
+}
+.marks--just-shown .mark-tick {
+  animation: mark-draw var(--motion-quick) ease-out backwards;
+  animation-delay: calc(var(--mark-order, 0) * var(--motion-stagger) + var(--motion-press));
+}
+.marks--just-shown .choice-button--missed .mark-tick {
+  animation-delay: var(--motion-shake);
+}
+@keyframes mark-pop {
+  50% {
+    transform: scale(1.03);
+  }
+}
+@keyframes mark-shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+@keyframes mark-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--colour-green);
+  }
+  to {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@keyframes mark-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
 }
 /* The progress bar under a quiz's title (plan 14 item 15, MO-G): fills from where it was last
    drawn (--progress-from) to where it is now (--progress), both shares from 0 to 1. */

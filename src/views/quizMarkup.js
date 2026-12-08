@@ -12,6 +12,13 @@ import { levelsLabel } from '../practiceLevels.js';
 import { blockHtml } from './templates.js';
 
 const BLANK = '____';
+// The ✓ of a right answer, in its own span so it can be drawn once when the answer is marked
+// (MO-F); the text stays "✓", so it is read out and shown with no motion.
+export const TICK = '<span class="mark-tick">✓</span>';
+// Marks after Check appear one after another, at most this many steps apart (MO-F).
+const MAX_MARK_ORDER = 10;
+/** The style attribute giving a marked card its place in the one-after-another order. */
+export const markOrderStyle = (place) => ` style="--mark-order:${Math.min(place, MAX_MARK_ORDER)}"`;
 
 /** The attributes that make a box clickable on the editor page; none in the quiz. */
 const boxAttrs = (editing, field, index = 0) => (editing ? editing.attrs(field, index) : '');
@@ -76,7 +83,7 @@ function cardBox(step, card) {
 }
 
 /** One marked card: right or wrong (in words, not only colour) and where it really belongs. */
-function markedCardHtml(step, round, cardIndex, placedHere, editing) {
+function markedCardHtml(step, round, cardIndex, placedHere, editing, place = 0) {
   const card = step.cards[cardIndex];
   const [field, index] = cardBox(step, card);
   const form = openForm(editing, field, index);
@@ -91,8 +98,8 @@ function markedCardHtml(step, round, cardIndex, placedHere, editing) {
     note = right && card.source ? `From ${card.source}` : notHere;
   } else if (!placedHere) note = 'This is in the guideline';
   else if (!right) note = 'Out of order';
-  return `<li class="order-card order-card--${right ? 'right' : 'wrong'}"${boxAttrs(editing, field, index)}>
-    <span class="order-mark">${right ? '✓ Right' : '✗ Wrong'}</span>
+  return `<li class="order-card order-card--${right ? 'right' : 'wrong'}"${markOrderStyle(place)}${boxAttrs(editing, field, index)}>
+    <span class="order-mark">${right ? `${TICK} Right` : '✗ Wrong'}</span>
     <span class="order-card-text">${escapeHtml(card.text)}</span>
     ${note ? `<span class="order-note">${escapeHtml(note)}</span>` : ''}</li>`;
 }
@@ -108,14 +115,17 @@ export function markedRoundHtml(step, round, editing) {
         `<li class="order-answer">${action.blocks.map((block) => blockHtml(block, '')).join('')}</li>`,
     )
     .join('');
-  const cards = (indexes, placedHere) =>
-    indexes.map((index) => markedCardHtml(step, round, index, placedHere, editing)).join('');
+  // Placed cards are marked first, then the ones put aside, in one run (MO-F).
+  const cards = (indexes, placedHere, first = 0) =>
+    indexes
+      .map((index, place) => markedCardHtml(step, round, index, placedHere, editing, first + place))
+      .join('');
   return `<p class="quiz-counts">${round.marked.score} of ${round.marked.total} right</p>
     <h3 class="order-heading">Your order</h3>
     <ol class="order-list">${cards(round.placed, true)}</ol>
     <h3 class="order-heading">Not in this guideline</h3>
     <ul class="order-list order-list--aside">${
-      cards(round.discarded, false) || '<li class="order-empty">None.</li>'
+      cards(round.discarded, false, round.placed.length) || '<li class="order-empty">None.</li>'
     }</ul>
     <h3 class="order-heading">The guideline’s order</h3>
     <ol class="order-answers quiz-answer">${guidelineOrder}</ol>
@@ -153,12 +163,14 @@ function choiceButtonHtml(step, choice, index, picked, editing) {
       data-choice="${index}">${escapeHtml(choice)}</button>`;
   }
   const isAnswer = choice === step.answer;
+  // The right answer not picked is "missed": it is highlighted after the wrong one shakes (MO-F).
+  const missed = isAnswer && index !== picked ? ' choice-button--missed' : '';
   const modifier = isAnswer
-    ? ' choice-button--right'
+    ? ` choice-button--right${missed}`
     : index === picked
       ? ' choice-button--wrong'
       : '';
-  const mark = isAnswer ? '✓ ' : index === picked ? '✗ ' : '';
+  const mark = isAnswer ? `${TICK} ` : index === picked ? '✗ ' : '';
   const [field, place] = choiceBox(step, choice);
   const form = openForm(editing, field, place);
   if (form) return form;
