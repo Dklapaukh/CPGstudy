@@ -3,8 +3,10 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-08
 
+- 2026-12-08: Release: owner reviewed UX Phases 2 to 6 on the preview; study baseline recorded as all 0
+  (plan 8.4 item 6, section 14).
 - 2026-12-08: Phases 5 and 6 done: decisions GM-B, GM-C, NV-O, PG-J, CM-A, MO-J, MO-K in their docs; plan 13 and 14,
   behaviour checklist; the study baseline query is plan 8.4 item 6 for the owner.
 - 2026-12-08: PDF updates merge themselves and start `checks` on `main` when `npm run check` passes and nothing is

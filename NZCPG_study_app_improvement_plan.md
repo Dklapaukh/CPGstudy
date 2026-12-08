@@ -78,7 +78,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Live 5 Dec 2026; Apps Script removed 7 Dec (SB-O) |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; the after-move items open (SEC-A) |
-| 28   | UX and microinteractions, six phases (section 14)                | All six phases built 8 Dec 2026; on `dev` until release |
+| 28   | UX and microinteractions, six phases (section 14)                | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 
@@ -120,10 +120,8 @@ says it is done.
 
 **Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
 
-1. UX Phases 2 to 6 (section 14): navigation tabs, Learn next, End asks first, motion and quiz
-   feel; Phases 5 and 6: Today's study on Activities, the Medicines quiz finish screen (finish a
-   session or a Practise run), "Next:" milestones and "Each medicine", the guideline picker
-   (Guideline quiz and "Change guideline"), styled dropdowns, 💬 only on a tapped point.
+1. Done 8 Dec 2026: the owner tried UX Phases 2 to 6 on the preview, found nothing to fix, and
+   released them.
 2. Streak days off (feature 24) and the read-only demo (feature 26) on a phone.
 3. Sign in with Google on a phone, including from the home-screen icon.
 
@@ -135,8 +133,8 @@ says it is done.
    Run (safe to repeat). Then give roles and teams in People and roles, not the Table Editor.
 5. No unpublished scenario id is over 27 characters (nothing back is right):
    `select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
-6. Study baseline before Phase 5 goes live (section 14): run this and paste the one row of
-   numbers to Claude, who records it in section 14 to compare after the release:
+6. Study baseline (section 14): run 8 Dec 2026 before the release, all five numbers 0. Run it
+   again about 5 Jan 2027 and paste the row to Claude to compare:
    `with t as (select (now() at time zone 'Pacific/Auckland')::date - date '1970-01-01' as today), d as (select e.user_id, x::int as day from public.entries e, jsonb_array_elements_text(e.n::jsonb -> 'days') x where e.id = 'study-streak') select count(distinct user_id) as learners_ever, count(distinct user_id) filter (where day > today - 28) as learners_28d, count(*) filter (where day > today - 28) as study_days_28d, count(distinct user_id) filter (where day > today - 7) as learners_7d, count(*) filter (where day > today - 7) as study_days_7d from d, t;`
 
 **When they come up**
@@ -228,11 +226,11 @@ Goal: a programmer who does not know the project can read any function once and 
 ## 13. Where things stand
 
 **Now (8 Dec 2026).** Features 1 to 26 are live on `main`; everyone signs in through Supabase
-(feature 25, `docs/supabase.md`). On `dev`, waiting for the owner on the preview (8.4): UX
-Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J, CM-A;
-`docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes. The UX plan (feature 28)
-is built; the Phase 5 baseline waits for the owner's numbers (8.4 item 6). Anonymised jobs (23)
-wait for the two addresses.
+(feature 25, `docs/supabase.md`). Released 8 Dec 2026 after the owner's review on the preview:
+UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J, CM-A;
+`docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
+is live. Study baseline recorded: all 0 (section 14). Anonymised jobs (23) wait for the two
+addresses.
 
 **Scenarios.** 49 scenarios (Common 23, Undifferentiated 9, Complex 17), two tags (complexity;
 single or multiple patients), learners pick Level 1 to 5 and see at most two up next (SC-W,
@@ -247,7 +245,8 @@ Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-s
 
 **Next.**
 
-1. After the owner tries Phases 2 to 6 on the preview: fix what they find, then "release".
+1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
+   recorded at the release (section 14).
 2. Editors review the 9 new Complex scenarios. Ideas not yet written: anaphylaxis needing IV
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
@@ -284,8 +283,9 @@ guideline (or, for the Medicine test, a whole medicine). For time-based review (
 consistency matters most: encourage regular study, not shorter sessions.
 
 **Before Phase 5:** record how often learners study now (from `study-streak`), as a baseline.
-Not yet recorded: Claude cannot read the live database, so the query is 8.4 item 6; compare
-the same numbers about four weeks after the release.
+Recorded 8 Dec 2026 by the owner before the release (query 8.4 item 6): learners_ever 0,
+learners_28d 0, study_days_28d 0, learners_7d 0, study_days_7d 0. No saved streak days in
+Supabase yet, so any later number is growth; compare about four weeks after the release.
 
 **Phases 1 to 4: done** (6 to 8 Dec 2026; items 1 to 16). Phase 1 accuracy (MT-G,
 `docs/medicine-test.md`); Phase 2 navigation and clarity (NV-A to NV-N, `docs/navigation.md`);
