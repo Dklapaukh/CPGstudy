@@ -54,3 +54,9 @@ Owner, 8 Dec 2026, from the mockup:
   screen, and is hidden while a round, test or scenario is running (End is the way out).
 - NV-K: "Quiz this guideline" appears under the guideline's title and again below the notes.
 - This replaces Phase 2's "design the home screen once" step and covers Phase 2 items 2 to 5.
+
+Owner, 8 Dec 2026, plan section 14 items 6 to 8:
+
+- NV-L: the five-guideline list is called "Learn next" everywhere: the row "Learn next · n of 5",
+  its screen, "Add to Learn next", "✓ In Learn next", "Learn next is full", "Add all to Learn
+  next" and the scenario debrief (was "To learn", "Guidelines to learn" and "queue").

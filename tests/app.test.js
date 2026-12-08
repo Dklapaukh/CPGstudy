@@ -264,11 +264,7 @@ test('related guidelines can be added to the review queue and are ticked off whe
   assert.ok(relatedCount > 0 && relatedCount <= 5);
   click($('.queue-add-button'));
   assert.equal($('.queue-add-button').disabled, true);
-  assert.equal(
-    $('.queue-panel'),
-    null,
-    'the Guidelines to learn list is not on the guideline page',
-  );
+  assert.equal($('.queue-panel'), null, 'the Learn next list is not on the guideline page');
   click($('[data-action="add-all-to-queue"]'));
   dom.window.location.hash = '#queue';
   await sleep(30);
@@ -286,10 +282,10 @@ test('related guidelines can be added to the review queue and are ticked off whe
   assert.equal(savedQueue.filter((queued) => queued.done).length, 1);
 });
 
-test('the To learn row opens the Guidelines to learn screen, where a guideline can be removed', async () => {
+test('the Learn next row opens the Learn next screen, where a guideline can be removed', async () => {
   dom.window.location.hash = '';
   await sleep(30);
-  assert.match($('.queue-row').textContent, /^To learn\s+\d of 5/);
+  assert.match($('.queue-row').textContent, /^Learn next\s+\d of 5/);
   dom.window.location.hash = '#queue';
   await sleep(30);
   const before = $$('.queue-item').length;

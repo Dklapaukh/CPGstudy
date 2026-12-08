@@ -45,7 +45,7 @@ How each part works, one file each in `docs/`:
 | `src/fetchWithTimeout.js`, `src/sync.js`                                  | A timed fetch for Supabase; queued edits and merging.                                             |
 | `src/guidelines.js`, `src/logic.js`, `src/comments.js`                    | The guideline list and lookup by id; pure logic (merge, filters, search, shared helpers).         |
 | `src/markedState.js`, `src/settingsState.js`, `src/theme.js`              | Marked dates; "mark for review after N days"; dark mode.                                          |
-| `src/queue.js`, `src/queueState.js`, `src/related.js`                     | Guidelines to learn (the queue) and the related list.                                             |
+| `src/queue.js`, `src/queueState.js`, `src/related.js`                     | Learn next (the queue) and the related list.                                                      |
 | `src/quizCards.js`, `src/quizDoses.js`, `src/quizSchedule.js`             | Medicines quiz, pure logic: cards, adult doses, spaced repetition.                                |
 | `src/quizState.js`                                                        | Medicines quiz: session and saved schedules.                                                      |
 | `src/guidelineQuizRounds.js`, `…Numbers.js`, `…Play.js`                   | Guideline quiz, pure logic: ordering rounds, number questions, building a play.                   |
@@ -105,7 +105,7 @@ path, so new features need no backend change. Do not edit these rows by hand.
 | ----------------------------- | ----------------------------------------------------- | ---------------- |
 | `<guideline id>`              | Status and the notes text                             | up to 180        |
 | `marked-<guideline id>`       | When the guideline was last marked Review or Complete | up to 180        |
-| `review-queue`                | The Guidelines to learn list, as JSON                 | 1                |
+| `review-queue`                | The Learn next list, as JSON                          | 1                |
 | `app-settings`                | "Mark for review after N days", as JSON               | 1                |
 | `quiz-<medicine id>`          | That medicine's card schedules, as JSON               | up to 45         |
 | `quiz-settings`               | Daily limits and practice level (ATP), as JSON        | 1                |

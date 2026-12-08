@@ -57,8 +57,8 @@ with the learner:
   (0 to 3, `DEBRIEF_RATINGS`). One that didn't come up is left blank. Runs saved before 26 Nov
   2026 rated each intended outcome instead; a run's `rated` field says which (none means
   outcomes), and their debriefs still show those ratings;
-- **Guidelines to learn:** tick the guidelines they struggled with (they go to Guidelines to
-  learn, which holds 5);
+- **Add to Learn next:** tick the guidelines they struggled with (they go to Learn next,
+  which holds 5);
 - three optional notes, each up to 400 characters (`MAX_DEBRIEF_NOTE`): Went well, To work on,
   and the learner's take-away.
 
@@ -127,7 +127,7 @@ next (for the mentor)". Staff jobs are not sent through the app: see
 - SC-A (18 Nov 2026): level and theme filters; themes from guideline sections
   (`SCENARIO_THEMES`), Rural from a hand-set field. SC-B: no recommendations for now. (Both
   filters were replaced by SC-X; the theme code was removed 8 Dec 2026, the `rural` field kept.)
-- SC-C: Finish ticks struggled guidelines (to Guidelines to learn) and saves `scenario-run-<id>`
+- SC-C: Finish ticks struggled guidelines (to Learn next) and saves `scenario-run-<id>`
   (run count and last 3 runs) on the learner's tracker.
 - SC-E (19 Nov 2026, after a literature review): levels 1 to 5 replaced by complexity and scene
   load. Easy-to-hard is well supported (Issenberg 2005; Cook 2013, effect size 0.68), but old

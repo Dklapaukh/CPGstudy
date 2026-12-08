@@ -1,7 +1,7 @@
 # List, marking and settings
 
 - The Guidelines tab home ([Navigation](navigation.md)): the top bar (title, streak rat,
-  Settings cog), then the progress card with its To learn row, the filters, search and the
+  Settings cog), then the progress card with its Learn next row, the filters, search and the
   sections. The account's name is on Settings. In the progress card,
   a round button opens a random guideline (weights in `SUGGESTION_WEIGHT`; from the one open
   section if exactly one is open).
@@ -19,7 +19,7 @@
   starts with the first 70 characters of the point, or more when another point of the guideline
   starts the same way (`src/comments.js`).
 
-## Related guidelines and Guidelines to learn
+## Related guidelines and Learn next
 
 - `content/related.js` is built, not edited. To change a link, add a pair to `add` or `remove`
   in `content/related-overrides.js` and run `node scripts/build-related.js`. Rebuild after any
@@ -28,8 +28,8 @@
   bullet under a "differential diagnosis" heading, matched to a title, its bracketed
   abbreviation, or the title without "Exacerbation of" / "Acute") comes first. Then chosen
   pairs, title mentions, shared medicines, numbering and section. At most 5 are shown.
-- "Add to queue" and "Add all to queue" fill the Guidelines to learn list (at most 5, shown on
-  the To learn screen). Marking a queued guideline Complete or Review ticks it off; the last
+- "Add to Learn next" and "Add all to Learn next" fill the Learn next list (at most 5, shown on
+  its own screen). Marking a queued guideline Complete or Review ticks it off; the last
   tick empties the list.
 
 ## Report a mistake or request
@@ -56,5 +56,5 @@
 - R4: comment snippet rule above; points with identical text cannot be told apart. R8: search
   as above.
 - L: 5 related. M: no automatic queue. P: ranked by link score, then status. O: queue saved
-  through the backend (`review-queue`). Q: queue on the To learn screen only. R: at most 5.
+  through the backend (`review-queue`). Q: queue on the Learn next screen only. R: at most 5.
   S: empties itself when every item is done. Differential-diagnosis links rank first.

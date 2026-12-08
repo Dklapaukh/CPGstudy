@@ -25,7 +25,7 @@ const app = document.getElementById('app');
 const SCREEN_NAMES = {
   [QUIZ_HASH]: 'Medicines quiz',
   [GUIDELINE_QUIZ_HASH]: 'Guideline quiz',
-  [QUEUE_HASH]: 'Guidelines to learn',
+  [QUEUE_HASH]: 'Learn next',
   [SETTINGS_HASH]: 'Settings',
   [SCENARIOS_HASH]: 'Scenarios',
 };

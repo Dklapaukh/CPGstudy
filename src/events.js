@@ -175,7 +175,7 @@ function saveScenarioDebrief(button) {
   byId('scenario-queue-message').textContent =
     'Run saved.' +
     (score === null ? '' : ` Score ${score}%.`) +
-    (added ? ` Added ${plural(added, 'guideline')} to Guidelines to learn.` : '') +
+    (added ? ` Added ${plural(added, 'guideline')} to Learn next.` : '') +
     (notAdded.length
       ? ` ${plural(notAdded.length, 'guideline')} didn't fit (the list holds ${MAX_QUEUE_SIZE}).`
       : '');

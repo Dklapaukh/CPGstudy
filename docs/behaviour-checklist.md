@@ -21,8 +21,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   real database: by hand.
 - Two phones on one account show the same data after a sync (by hand).
 - Offline: changes are kept and sent when signal returns (by hand).
-- Related guidelines (at most 5) show under a guideline; Add to queue, Add all to queue, ticking
-  off and emptying work; the header has a "To learn (n)" tab.
+- Related guidelines (at most 5) show under a guideline; Add to Learn next, Add all to Learn next,
+  ticking off and emptying work; the progress card has a "Learn next · n of 5" row.
 - Settings: dark mode; the review-after-days wheel saves `app-settings` and is applied when a
   screen is drawn or new data arrives; Switch tracker.
 - Comment button adds to the notes and highlights the point.
@@ -49,7 +49,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   "Back to scenario", forgotten once another guideline is opened; Finish shows the PEARLS guide,
   the learner's level (starting on the last run's), what the scenario emphasises and one
   rating row per competency (six); Save the run gives the score, adds ticked guidelines to
-  Guidelines to learn and shows the debrief; the list shows the run, its score and the progress
+  Learn next and shows the debrief; the list shows the run, its score and the progress
   table.
 - Streak: the first finished activity of the day (any quiz, or a scenario run) shows the
   celebration and lights the rat; later ones do not; Settings > Data shows the streak, study

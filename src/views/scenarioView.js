@@ -6,7 +6,7 @@
  * "give if asked" facts and patient background, the intention and intended outcomes (folded)
  * and its guidelines.
  * Finish scenario opens the debrief: a PEARLS guide, the learner's level, what the scenario
- * emphasises (its outcomes), a rating of each of the six competencies (SC-R), the guidelines the learner struggled with (they go to Guidelines to learn) and three short notes;
+ * emphasises (its outcomes), a rating of each of the six competencies (SC-R), the guidelines the learner struggled with (they go to Learn next) and three short notes;
  * the run and its score are saved (scenarioRunState.js).
  * A guideline opened from here gets a "Back to scenario" link (state.scenarioReturn).
  * Scenarios come from content/scenarios.js with the editors' changes, new scenarios and deletions (content/scenario-edits.js). A level's order
@@ -311,9 +311,9 @@ function debriefFormHtml(scenario) {
     <h3 class="scenario-label">Competencies</h3>
     <p class="scenario-intro">Rate how much help the learner needed. ${scale}. Leave one blank if
     it didn't come up.</p>${competencies}
-    <h3 class="scenario-label">Guidelines to learn</h3>
+    <h3 class="scenario-label">Add to Learn next</h3>
     <p class="scenario-intro">Tick the guidelines the learner struggled with. They go to
-    Guidelines to learn.</p>${boxes}${texts}
+    Learn next.</p>${boxes}${texts}
     <button class="scenario-queue-button scenario-queue-button--main" type="button"
       data-action="scenario-finish-save" data-id="${escapeHtml(scenario.id)}">Save the run</button>
     <button class="scenario-queue-button" type="button" data-action="scenario-finish-cancel">Cancel</button>

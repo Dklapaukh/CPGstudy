@@ -1,5 +1,5 @@
 /*
- * The related-guideline panel for the guideline screen, and the Guidelines to learn (review
+ * The related-guideline panel for the guideline screen, and the Learn next (review
  * queue) screen.
  * Drawn from the state. Depends on state.js, guidelines.js, logic.js, queue.js, related.js,
  * queueState.js and content/related.js. Does not import the guideline screen (it imports us).
@@ -37,10 +37,14 @@ function relatedItems(guidelineId) {
   return ranked.filter((item) => guidelineById(item.id));
 }
 
-/** The Add to queue button of a related guideline, disabled when queued or the queue is full. */
+/** The Add to Learn next button of a related guideline, disabled when listed or the list is full. */
 function addButtonHtml(guideline, queue) {
   const isQueued = queue.some((item) => item.id === guideline.id);
-  const text = isQueued ? 'In queue' : queueRoom(queue) === 0 ? 'Queue full' : 'Add to queue';
+  const text = isQueued
+    ? '✓ In Learn next'
+    : queueRoom(queue) === 0
+      ? 'Learn next is full'
+      : 'Add to Learn next';
   const disabled = isQueued || queueRoom(queue) === 0 ? ' disabled' : '';
   return `<button class="queue-add-button" type="button" data-action="add-to-queue"
     data-id="${escapeHtml(guideline.id)}"
@@ -69,7 +73,7 @@ function relatedPanelHtml(guideline, queue) {
     <p class="related-panel__hint">Studying related guidelines together helps you remember them.</p>
     <ul class="related-list">${items.map((item) => relatedItemHtml(item, queue)).join('')}</ul>
     <button class="queue-add-all-button" type="button" data-action="add-all-to-queue"
-      ${canAddMore ? '' : 'disabled'}>Add all to queue</button></section>`;
+      ${canAddMore ? '' : 'disabled'}>Add all to Learn next</button></section>`;
 }
 
 /** One guideline in the review queue, ticked when done. */
@@ -82,7 +86,7 @@ function queueItemHtml(item) {
     <small>CPG EAS ${guideline.n} · ${STATUS_TEXT[status]}</small></span></a>${tick}
     <button class="queue-remove-button" type="button" data-action="remove-from-queue"
       data-id="${escapeHtml(item.id)}"
-      aria-label="${escapeHtml(`Remove ${guideline.t} from guidelines to learn`)}">Remove</button></li>`;
+      aria-label="${escapeHtml(`Remove ${guideline.t} from Learn next`)}">Remove</button></li>`;
 }
 
 /** The queue with its progress, for example "2 of 5 done". Empty text when nothing is queued. */
@@ -91,33 +95,33 @@ function queuePanelHtml(queue) {
   if (!items.length) return '';
   const { done, total } = queueProgress(items);
   return `<section class="queue-panel" aria-labelledby="queue-heading">
-    <h2 id="queue-heading">Guidelines to learn</h2>
+    <h2 id="queue-heading">Learn next</h2>
     <p class="queue-panel__progress">${done} of ${total} done</p>
     <ul class="queue-list">${items.map(queueItemHtml).join('')}</ul></section>`;
 }
 
 /**
- * The panel for the guideline screen: related guidelines only. The Guidelines to learn list is
+ * The panel for the guideline screen: related guidelines only. The Learn next list is
  * kept off the guideline page (owner's choice, 14 Nov 2026) and shows on its own screen.
  */
 export function reviewPanelsHtml(guideline) {
   return relatedPanelHtml(guideline, getQueue());
 }
 
-/** The To learn row at the foot of the progress card: how many of the 5 places are used (NV-I). */
+/** The Learn next row at the foot of the progress card: how many of the 5 places are used (NV-I). */
 export function queueRowHtml() {
   const count = getQueue().filter((item) => guidelineById(item.id)).length;
-  return `<a class="queue-row" href="#queue"><span>To learn</span>
+  return `<a class="queue-row" href="#queue"><span>Learn next</span>
     <span class="queue-row__count">${count} of ${MAX_QUEUE_SIZE} <span aria-hidden="true">›</span></span></a>`;
 }
 
-/** Draws the Guidelines to learn screen. */
+/** Draws the Learn next screen. */
 export function renderQueueScreen() {
   const panel = queuePanelHtml(getQueue());
   const body =
     panel ||
-    `<p class="empty-message">No guidelines to learn yet. Add them from Related guidelines on
-    any guideline page.</p>`;
+    `<p class="empty-message">Nothing in Learn next yet. Add guidelines from Related guidelines
+    on any guideline page.</p>`;
   app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
     <div class="page-padding queue-screen"><span class="sync-status"></span>${body}</div>`;
   window.scrollTo(0, 0);

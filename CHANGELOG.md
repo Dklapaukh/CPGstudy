@@ -3,6 +3,13 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-08: The five-guideline list is called "Learn next" everywhere (was To learn, Guidelines to learn
+  and queue; NV-L, plan section 14 item 6).
+
+## Released
+
 - 2026-12-08: Preview: work goes to `dev`, published at /CPGstudy/preview/ with its own saved data and a
   "Preview" label; `main` goes live only on the owner's "release" (`CLAUDE.md`, `checks.yml`).
 - 2026-12-08: Tidy-up: removed the unused scenario theme filter, `staffRead`, a CSS class and the manager page's Sheet
