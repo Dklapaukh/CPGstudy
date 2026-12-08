@@ -117,8 +117,7 @@ export function renderGuidelineDetail(index) {
     <div class="neighbour-nav">${neighbourLinkHtml(guidelines[index - 1], false)}
       ${neighbourLinkHtml(guidelines[index + 1], true)}</div>${tabBarHtml(TAB.GUIDELINES)}`;
   window.scrollTo(0, 0);
-  if (state.currentGuideline !== guideline) state.shownCommentPoint = -1; // a new page shows none
-  state.currentGuideline = guideline;
+  openGuideline(guideline);
   updateSyncStatus();
   updateCommentHighlights();
 }
@@ -167,6 +166,12 @@ export function refreshDetailFromState() {
   if (notes && document.activeElement !== notes) notes.value = entry.n || '';
   updateCommentHighlights();
   refreshQueueViews();
+}
+
+/** Makes `guideline` the open one; a different guideline starts with no 💬 shown (item 23). */
+function openGuideline(guideline) {
+  if (state.currentGuideline !== guideline) state.shownCommentPoint = -1;
+  state.currentGuideline = guideline;
 }
 
 // Guideline points that can take a comment; a tap shows their 💬 (item 23).
