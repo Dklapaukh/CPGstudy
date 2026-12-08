@@ -184,8 +184,10 @@ Supabase (`tests/fakeSupabaseBrowser.js`). Streak days off (24) and the read-onl
 not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4 task 2).
 UX plan (section 14): Phase 1 done 6 Dec (MT-G). Phase 2 done 8 Dec on `dev` (navigation
 sections NV-A to NV-K for items 2 to 5; Learn next NV-L, End asks NV-M, Pick the guideline boxes
-NV-N), and Phase 3 done 8 Dec on `dev` (motion groundwork and items 9 to 11, MO-A to MO-D,
-`docs/motion.md`), both waiting for the owner on the preview; Phase 4 next. 7 Dec (owner's request): Settings reordered with
+NV-N), Phase 3 done 8 Dec on `dev` (motion groundwork and items 9 to 11, MO-A to MO-D,
+`docs/motion.md`) and Phase 4 done 8 Dec on `dev` (quiz feel, items 12 to 16, MO-E to MO-H;
+owner: little motion while learning, fun after focus), all waiting for the owner on the preview;
+Phases 5 and 6 next. 7 Dec (owner's request): Settings reordered with
 the review-days wheel behind a button (covers Phase 6 item 21), staff page links, and the
 owner's People and roles on the manager page (8.4 task 1).
 
@@ -285,13 +287,15 @@ consistency matters most: encourage regular study, not shorter sessions.
 
 **Phase 4: Quiz feel**
 
-12. Answer reveal: fade and slide in, about 200 ms.
-13. Rating a card: old card slides out, next slides in, count ticks down.
+12. Answer reveal: fade and slide in, about 200 ms. **Done 8 Dec (MO-E):** the Medicines quiz
+    card turns over (owner); verdicts and Next rise in.
+13. Rating a card: old card slides out, next slides in, count ticks down. **Done 8 Dec (MO-E):**
+    owner: minimum motion while learning, so the next card only fades in.
 14. Right answers pop with a drawn tick; wrong ones shake gently once, then the missed answer is
-    highlighted.
-15. A progress bar in every quiz.
+    highlighted. **Done 8 Dec (MO-F):** everywhere answers are marked.
+15. A progress bar in every quiz. **Done 8 Dec (MO-G):** thin fill bar, text line kept.
 16. Drag and drop: card lifts, target lights up, card settles into place. Cards moved with
-    arrows glide.
+    arrows glide. **Done 8 Dec (MO-H).**
 
 **Phase 5: Motivation and consistency**
 
@@ -306,7 +310,9 @@ consistency matters most: encourage regular study, not shorter sessions.
 22. Make choosing from 85 guidelines quicker (search or section grouping).
 23. Reduce the noise of a comment icon on every bullet.
 
-**Motion rules.** Plain CSS/JS, no new libraries. Everyday motion 100 to 250 ms and never
+**Motion rules.** Learning screens stay distraction free: motion only where it shows what
+changed; fun and gamification come after a period of focus, never during it (owner, 8 Dec 2026,
+MO-E). Plain CSS/JS, no new libraries. Everyday motion 100 to 250 ms and never
 blocks input; big celebrations only for rare events. Respect `prefers-reduced-motion`. Never
 rely on colour or motion alone. Where a screen redraws, trigger the animation on the new
 element (see `completion-ring--just-closed`).

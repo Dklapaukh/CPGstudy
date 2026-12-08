@@ -63,6 +63,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Anonymised jobs (`tests/app.test.js`): hidden in Activities while the addresses are
   placeholders; `#jobs` is gone. Once the real addresses are in `src/constants.js`, by hand:
   the row and the Add a job link appear and open the SharePoint page and work form in a new tab.
+- Quiz feel (`tests/app.test.js`, `tests/motion.test.js`; MO-E to MO-H): the Medicines quiz card
+  turns over on Show answer and the next one only fades in; marks pop, shake and pulse once, then
+  stay still; every quiz has a progress bar; cards moved with the arrows glide. By hand on a
+  phone: a drag lifts the card, outlines the list and settles; with Reduce motion on, nothing moves.
 - Navigation (`tests/app.test.js`): tab bar Guidelines · Activities on both homes, guideline
   pages, Settings and quiz start screens, hidden during a round; Back from a quiz goes to
   Activities; Settings goes back to the tab it was opened from. Layout at 390 px:

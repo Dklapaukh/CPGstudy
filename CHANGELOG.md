@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Phase 4 done: decisions MO-E to MO-H in `docs/motion.md`, with the owner's rule of little motion while
+  learning; plan section 14 and the behaviour checklist updated.
 - 2026-12-08: Dragging: the card lifts, the list it will land in lights up, and it settles into place; cards moved
   with the arrows and Pick the guideline pieces glide to their new place (plan 14 item 16, MO-H).
 - 2026-12-08: Marked answers: a right one pops and its ✓ is drawn, a wrong pick shakes once, then the missed answer

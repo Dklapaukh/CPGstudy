@@ -28,6 +28,28 @@ Buttons, activity, scenario and Learn next rows, the Settings and streak buttons
 links and rating pills shrink to 0.97 while held. A class that sets its own `transition` must
 include `transform` in it, or it loses the press.
 
+## While learning (owner, 8 Dec 2026)
+
+Quiz screens are for focus, so motion there is kept to a minimum: only where it shows what
+changed (an answer turned over, a mark, where a card went). Fun and celebration come after a
+period of focus (the finish screens, the streak), never during it.
+
+## Quiz feel (Phase 4)
+
+- The Medicines quiz card sits in a card box that turns over when Show answer is pressed; the
+  rating buttons rise in. Rating a card does not slide anything: the next card only fades in.
+- After an answer or Check (`markJustChanged('answer-marked')`, drawn as `marks--just-shown` on
+  the screen), a right answer pops and its ✓ (`.mark-tick`, from `TICK` in `quizMarkup.js`) is
+  drawn; a wrong pick shakes once (`--motion-shake`); then the right answer that was missed
+  (`choice-button--missed`) pulses once. Ordering cards and Pick the guideline pieces mark one
+  after another, `--mark-order` × `--motion-stagger`. The verdict and Next rise into place.
+- Every quiz has a thin progress bar (`src/views/progressBar.js`) that fills from where it was last
+  drawn.
+- Cards that move glide from their old place (`src/views/glide.js`): the caller notes where they
+  are (`placesOf`), redraws, then calls `glideFrom`. A drop passes the places at the moment of the
+  drop, so the card settles from under the finger. This uses the Web Animations API, which the
+  CSS reduced-motion rule does not reach, so `glide.js` checks `prefers-reduced-motion` itself.
+
 ## Animating across a redraw
 
 Screens are redrawn from the state (style guide rule 7), so an animation is never started on the
@@ -48,3 +70,20 @@ the same from the data (`takeNewlyClosedRings` in `listView.js`).
   recorded"); Complete shows an "Add a note?" button instead, hidden once a note is typed.
 - MO-D (item 11, owner 8 Dec 2026): Add to Learn next reads "✓ Added" with a small bump; the home
   card's "n of 5" bumps once the next time it is shown (the count is not on the guideline page).
+- MO-E (items 12, 13, owner 8 Dec 2026): Show answer turns the Medicines quiz card over (the
+  owner chose "Card flips over"); the tests' verdict and Next rise in. Rating a card: "For
+  learning like this let's keep motion to a minimum unless we really think it's going to add
+  value … we want the elements which are learning focused to be distraction free. The fun
+  gamification can occur after a period of focus but we don't want focus broken by unnecessary
+  gamification." So no slide and no rolling count: the next card only fades in (150 ms), so a
+  change of card is not missed. This rule applies to all quiz motion.
+- MO-F (item 14, owner 8 Dec 2026, "Everywhere answers are marked"): right answers pop with a
+  drawn ✓, wrong picks shake once, then the missed answer pulses; after Check, ordering cards and
+  Pick the guideline pieces mark one after another, 40 ms apart (at most 10 steps). No vibration.
+- MO-G (item 15, owner 8 Dec 2026, "Thin fill bar, text kept"): a thin bar under the title of
+  every running quiz; the "question 3 of 10 · score 2" line stays. In the Medicines quiz a card
+  counts as done once it leaves the session, so an Again card does not move the bar.
+- MO-H (item 16, not asked: no real choice, kept to the minimum of MO-E): a dragged card lifts
+  (2% larger, deeper shadow) and the list it will land in is outlined; dropped, moved with the
+  arrows or put aside, cards glide to their new place (250 ms). Pick the guideline pieces glide
+  into their box when placed by tap or drag.
