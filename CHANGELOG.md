@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Dropdowns look like the app's own fields (border, rounded corners, chevron, dark mode) and still open
+  the phone's own picker (plan 14 item 20, MO-K).
 - 2026-12-08: Activities: a "Today's study" button starts the Medicines quiz while cards wait, then a guideline quiz
   for each Learn next guideline, then a random guideline (plan 14 item 18, NV-O).
 - 2026-12-08: Medicines quiz: a finish screen (the rat hops once, numbers count up, ratings, newly mastered, due

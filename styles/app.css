@@ -37,6 +37,8 @@
   --motion-stagger: 40ms; /* marks after Check appear one after another, this far apart */
   --motion-cheer: 700ms; /* a finish screen's rat hops once (a rare event, after focus: MO-J) */
   --press-scale: 0.97;
+  /* The chevron of every dropdown (plan 14 item 20, MO-K), in the muted text colour. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%234a5a54' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -324,6 +326,29 @@ h1 {
   margin: 0.8rem 0 0.3rem;
   font-weight: 500;
 }
+/* Dropdowns (plan 14 item 20, MO-K): every select looks like the app's own fields (a soft
+   border, rounded corners, a chevron) but still opens the phone's own picker, which is the
+   quickest to use on a phone. The invisible picker behind "Change guideline ▾" is left alone. */
+select:not(.sort-change__picker) {
+  appearance: none;
+  min-height: 44px;
+  padding: 0.55rem 2.4rem 0.55rem 0.8rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 12px;
+  background-color: var(--colour-surface);
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 12px 8px;
+  color: var(--colour-text);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+select:not(.sort-change__picker):focus-visible {
+  outline: 3px solid var(--colour-text);
+  outline-offset: 2px;
+}
 .text-input {
   width: 100%;
   border: 0;
@@ -331,6 +356,15 @@ h1 {
   border-radius: 14px;
   padding: 0.8rem 1rem;
   margin-bottom: 0.8rem;
+}
+
+/* A select that is a .text-input keeps that field's look, with the chevron. */
+select.text-input {
+  border: 0;
+  border-radius: 14px;
+  padding: 0.8rem 2.6rem 0.8rem 1rem;
+  background-color: var(--colour-control);
+  background-position: right 1rem center;
 }
 
 /* List screen header: tabs, quiz choice, progress card, filters and search. Built on the
@@ -808,6 +842,7 @@ body:has(.tab-bar) {
 /* Dark mode (Settings). The guideline text turns dark too; only the coloured table cells (the
    flag tables) keep their exact colours from the PDF, with dark text as before. */
 :root[data-theme='dark'] {
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a9b0ac' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --colour-background: #121212;
   --colour-surface: #1c1f1d;
   --colour-text: #eceeed;
@@ -1759,6 +1794,16 @@ td.table-cell--coloured {
   color: var(--colour-accent-text);
   font-weight: 600;
   cursor: pointer;
+}
+.mastery-fold summary::-webkit-details-marker {
+  display: none;
+}
+.mastery-fold summary::after {
+  content: '▸';
+  margin-left: 0.4rem;
+}
+.mastery-fold[open] summary::after {
+  content: '▾';
 }
 .mastery-list {
   margin: 0;
