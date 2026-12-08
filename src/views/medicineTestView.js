@@ -14,6 +14,7 @@ import { currentTestQuestion, bestTestScore } from '../medicineTestState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
+import { justChangedClass } from '../motion.js';
 
 const app = document.getElementById('app');
 const BLANK = '____';
@@ -104,11 +105,11 @@ function verdictHtml(question, test) {
   const answer = question.kind === TEST_KIND.TICK ? test.ticked : test.picked;
   const right = isRightAnswer(question, answer);
   const last = test.index === test.questions.length - 1;
-  return `<p class="quiz-counts">${right ? 'Right' : 'Not quite'}</p>
+  return `<div class="quiz-verdict"><p class="quiz-counts">${right ? 'Right' : 'Not quite'}</p>
     <p class="quiz-source">From ${escapeHtml(question.source)}</p>
     <button class="quiz-start-button" type="button" data-action="test-next">${
       last ? 'See score' : 'Next'
-    }</button>`;
+    }</button></div>`;
 }
 
 /** The question being asked. */
@@ -158,7 +159,8 @@ export function renderMedicineTestScreen() {
   if (test && test.endAsked) end = endQuestionHtml('test', 'test-keep', endButton('End'));
   else if (test) end = endButton(test.finished ? 'Choose another medicine' : 'End test');
   const isRunning = Boolean(test && !test.finished);
+  const marks = justChangedClass('answer-marked', 'marks--just-shown');
   app.innerHTML = `${activitiesBackLinkHtml()}
-    <div class="page-padding quiz-screen medicine-test-screen"><h1 class="quiz-title">Medicine test</h1>
+    <div class="page-padding quiz-screen medicine-test-screen${marks}"><h1 class="quiz-title">Medicine test</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

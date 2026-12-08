@@ -14,6 +14,7 @@ import { nextUnplacedIndex, sortStartGuidelines } from '../sortQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
+import { justChangedClass } from '../motion.js';
 
 const app = document.getElementById('app');
 const GROUP_SIZE_TEXT = { 2: 'Two guidelines', 3: 'Three guidelines' };
@@ -162,7 +163,8 @@ export function renderSortQuizScreen() {
   if (quiz && quiz.endAsked) end = endQuestionHtml('round', 'sort-keep', endButton);
   else if (quiz) end = endButton;
   const isRunning = Boolean(quiz && !quiz.checked);
+  const marks = justChangedClass('answer-marked', 'marks--just-shown');
   app.innerHTML = `${activitiesBackLinkHtml()}
-    <div class="page-padding quiz-screen sort-quiz-screen"><h1 class="quiz-title">Pick the guideline</h1>
+    <div class="page-padding quiz-screen sort-quiz-screen${marks}"><h1 class="quiz-title">Pick the guideline</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

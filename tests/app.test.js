@@ -324,12 +324,21 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   assert.match($('.quiz-prompt').textContent, /^Adenosine – Indications$/);
   assert.equal($('.quiz-answer'), null, 'the answer is hidden until asked for');
   assert.equal($('.tab-bar'), null, 'no tab bar while a session runs (NV-J)');
+  assert.equal(
+    $('.quiz-card--just-arrived, .quiz-card--just-turned'),
+    null,
+    'no motion at the start',
+  );
   click($('[data-action="quiz-show-answer"]'));
   assert.ok($('.quiz-answer').textContent.trim().length > 0);
   assert.equal($('.quiz-answer .comment-button'), null, 'answers have no comment buttons');
+  assert.ok($('.quiz-card--just-turned .quiz-answer'), 'the card turns over to its answer (MO-E)');
+  assert.ok($('.rating-buttons--just-shown'), 'the rating buttons rise in once');
   assert.equal($$('.rating-button').length, 4);
   click($('[data-rating="good"]'));
   assert.match($('.quiz-left').textContent, /^29 cards left$/);
+  assert.ok($('.quiz-card--just-arrived'), 'the next card only fades in');
+  assert.equal($('.quiz-card--just-turned'), null);
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
   assert.ok(stored['quiz-cpg-14-2'], 'the rating is uploaded as the medicine quiz entry');
   click($('[data-action="quiz-end"]'));
@@ -602,6 +611,7 @@ test('the Medicine test asks tick-all and one-of-four questions and gives a scor
       click($('[data-action="test-pick"]'));
     }
     assert.match($('.quiz-counts').textContent, /^(Right|Not quite)$/);
+    assert.ok($('.marks--just-shown .quiz-verdict'), 'the marks and verdict arrive once');
     assert.equal($('.quiz-progress').getAttribute('aria-valuenow'), String(i + 1));
     click($('[data-action="test-next"]'));
   }

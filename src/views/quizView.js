@@ -21,6 +21,7 @@ import { cardPromptHtml, turnedCardHtml } from './quizMarkup.js';
 import { RATING, ALL_PRACTICE_LEVELS, QUIZ_MASTERED_INTERVAL_DAYS } from '../constants.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { progressBarHtml } from './progressBar.js';
+import { justChangedClass } from '../motion.js';
 
 const app = document.getElementById('app');
 
@@ -171,12 +172,17 @@ function cardHtml(card) {
   const size = Math.max(state.quiz.size || 0, left);
   const leftLine = `${progressBarHtml('medicines-quiz', size - left, size)}
     <p class="quiz-left">${mode}${plural(left, 'card')} left</p>`;
+  // Motion is kept to a minimum while learning (MO-E): the card turns over when its answer is
+  // shown, and the next card only fades in, so you can tell it changed.
+  const next = justChangedClass('quiz-card-next', 'quiz-card--just-arrived');
   if (!state.quiz.revealed) {
-    return `${leftLine}${cardPromptHtml(card)}<button class="quiz-show-button" type="button"
-      data-action="quiz-show-answer">Show answer</button>`;
+    return `${leftLine}<div class="quiz-card${next}">${cardPromptHtml(card)}</div>
+      <button class="quiz-show-button" type="button" data-action="quiz-show-answer">Show answer</button>`;
   }
-  return `${leftLine}${turnedCardHtml(card)}
-    <div class="rating-buttons${practising ? ' rating-buttons--practice' : ''}">${
+  const turned = justChangedClass('quiz-card-turned', 'quiz-card--just-turned');
+  const buttonsArrive = turned ? ' rating-buttons--just-shown' : '';
+  return `${leftLine}<div class="quiz-card${turned}${next}">${turnedCardHtml(card)}</div>
+    <div class="rating-buttons${practising ? ' rating-buttons--practice' : ''}${buttonsArrive}">${
       practising ? practiceButtonsHtml() : ratingButtonsHtml(card)
     }</div>`;
 }

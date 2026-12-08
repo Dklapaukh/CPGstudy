@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Medicines quiz cards sit in a card that turns over to show the answer; the next card only fades in.
+  Test verdicts and Next rise into place. Little motion while learning (plan 14 items 12, 13, MO-E).
 - 2026-12-08: Every quiz shows a thin progress bar under its title that fills as you go; the "question 3 of 10"
   line stays. In the Medicines quiz an Again card is not counted as done (plan 14 item 15, MO-G).
 - 2026-12-08: Working method: `ux-phase` skill runs each UX plan phase; a phase's design questions are asked

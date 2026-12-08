@@ -288,7 +288,18 @@ const changeQuiz = (change) => (element) => {
 };
 /** Turns the Medicines quiz card over to show its answer. */
 const showQuizAnswer = () => {
-  if (state.quiz) state.quiz.revealed = true;
+  if (!state.quiz) return;
+  state.quiz.revealed = true;
+  markJustChanged('quiz-card-turned');
+};
+
+/**
+ * Wraps a change that marks answers (a pick, Check), so the next drawing shows the marks and the
+ * verdict arriving once (plan 14 items 12 and 14, MO-E and MO-F).
+ */
+const marking = (change) => (element) => {
+  markJustChanged('answer-marked');
+  change(element);
 };
 
 /* ---------- Guideline quiz ---------- */
@@ -434,13 +445,19 @@ const clickActions = {
   'toggle-heading': toggleHeading,
   'quiz-start': changeQuiz(startSession),
   'quiz-show-answer': changeQuiz(showQuizAnswer),
-  'quiz-rate': changeQuiz((button) => rateCurrentCard(button.dataset.rating)),
+  'quiz-rate': changeQuiz((button) => {
+    markJustChanged('quiz-card-next');
+    rateCurrentCard(button.dataset.rating);
+  }),
   'quiz-end': changeQuiz(endSession),
   'quiz-practise': changeQuiz(() => {
     const select = byId('quiz-practice-medicine');
     if (select) startPractice(select.value);
   }),
-  'quiz-practice-answer': changeQuiz((button) => answerPracticeCard(button.dataset.rating)),
+  'quiz-practice-answer': changeQuiz((button) => {
+    markJustChanged('quiz-card-next');
+    answerPracticeCard(button.dataset.rating);
+  }),
   'quiz-this-guideline': quizOpenGuideline,
   'guideline-quiz-start': changeGuidelineQuiz(startChosenGuidelineQuiz, true),
   'guideline-quiz-random': changeGuidelineQuiz(startRandomGuidelineQuiz, true),
@@ -448,8 +465,10 @@ const clickActions = {
   'guideline-quiz-down': changeGuidelineQuiz((button) => moveCardBy(cardIndexOf(button), 1)),
   'guideline-quiz-discard': changeGuidelineQuiz((button) => discardCard(cardIndexOf(button))),
   'guideline-quiz-return': changeGuidelineQuiz((button) => returnCard(cardIndexOf(button))),
-  'guideline-quiz-check': changeGuidelineQuiz(checkRound),
-  'guideline-quiz-pick': changeGuidelineQuiz((button) => pickChoice(Number(button.dataset.choice))),
+  'guideline-quiz-check': changeGuidelineQuiz(marking(checkRound)),
+  'guideline-quiz-pick': changeGuidelineQuiz(
+    marking((button) => pickChoice(Number(button.dataset.choice))),
+  ),
   'guideline-quiz-next': changeGuidelineQuiz(nextStep, true),
   'guideline-quiz-again': changeGuidelineQuiz(
     () => startGuidelineQuiz(state.guidelineQuiz.guidelineId),
@@ -465,13 +484,13 @@ const clickActions = {
   ),
   'sort-place': changeSortQuiz((button) => placeNextItem(Number(button.dataset.side))),
   'sort-take-back': changeSortQuiz((button) => takeItemBack(Number(button.dataset.item))),
-  'sort-check': changeSortQuiz(checkSortQuiz),
+  'sort-check': changeSortQuiz(marking(checkSortQuiz)),
   'sort-end': changeSortQuiz(() => askOrEnd(state.sortQuiz, sortQuizHasAnswers, endSortQuiz)),
   'sort-keep': changeSortQuiz(keepGoing),
   'test-start': changeMedicineTest(startChosenMedicineTest, true),
   'test-tick': changeMedicineTest((button) => toggleTick(optionIndexOf(button))),
-  'test-check': changeMedicineTest(checkTicks),
-  'test-pick': changeMedicineTest((button) => pickTestChoice(optionIndexOf(button))),
+  'test-check': changeMedicineTest(marking(checkTicks)),
+  'test-pick': changeMedicineTest(marking((button) => pickTestChoice(optionIndexOf(button)))),
   'test-next': changeMedicineTest(nextTestQuestion, true),
   'test-again': changeMedicineTest(() => startMedicineTest(state.medicineTest.medicineId), true),
   'test-end': changeMedicineTest(() =>

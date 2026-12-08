@@ -1606,6 +1606,48 @@ td.table-cell--coloured {
   color: var(--colour-muted);
   font-size: 0.9rem;
 }
+/* A Medicines quiz card (MO-E). Motion is kept to a minimum while learning: the card turns over
+   when its answer is shown; the next card only fades in, so a change of card is not missed. */
+.quiz-card {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 14px;
+  background: var(--colour-surface);
+}
+.quiz-card > :first-child {
+  margin-top: 0;
+}
+.quiz-card > :last-child {
+  margin-bottom: 0;
+}
+.quiz-card--just-turned {
+  animation: card-turn var(--motion-settle) var(--motion-ease);
+}
+.quiz-card--just-arrived {
+  animation: motion-fade calc(var(--motion-quick) * 0.75) ease-out;
+}
+@keyframes card-turn {
+  from {
+    transform: perspective(900px) rotateY(-90deg);
+  }
+}
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Something shown after an answer (the rating buttons, a verdict and Next) rises into place. */
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.rating-buttons--just-shown,
+.marks--just-shown .quiz-verdict {
+  animation: motion-rise var(--motion-quick) var(--motion-ease);
+}
 /* The progress bar under a quiz's title (plan 14 item 15, MO-G): fills from where it was last
    drawn (--progress-from) to where it is now (--progress), both shares from 0 to 1. */
 .quiz-progress {

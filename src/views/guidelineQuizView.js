@@ -22,6 +22,7 @@ import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { guidelineQuizHasAnswers } from '../endCheck.js';
 import { progressBarHtml } from './progressBar.js';
+import { justChangedClass } from '../motion.js';
 
 const app = document.getElementById('app');
 const NEXT_BUTTON = `<button class="quiz-start-button" type="button"
@@ -145,8 +146,8 @@ function choiceStepHtml(step) {
   const verdict =
     picked === null
       ? ''
-      : `<p class="quiz-counts">${step.choices[picked] === step.answer ? 'Right' : `Wrong: the answer is ${escapeHtml(step.answer)}`}</p>
-        ${NEXT_BUTTON}`;
+      : `<div class="quiz-verdict"><p class="quiz-counts">${step.choices[picked] === step.answer ? 'Right' : `Wrong: the answer is ${escapeHtml(step.answer)}`}</p>
+        ${NEXT_BUTTON}</div>`;
   return `${choiceQuestionHtml(step, picked)}${verdict}`;
 }
 
@@ -244,7 +245,8 @@ export function renderGuidelineQuizScreen() {
   }
   const end = quiz ? endButtonHtml(quiz) : '';
   const isRunning = Boolean(quiz && !quiz.finished);
+  const marks = justChangedClass('answer-marked', 'marks--just-shown');
   app.innerHTML = `${backLinkHtml()}
-    <div class="page-padding quiz-screen guideline-quiz-screen"><h1 class="quiz-title">Guideline quiz</h1>
+    <div class="page-padding quiz-screen guideline-quiz-screen${marks}"><h1 class="quiz-title">Guideline quiz</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }
