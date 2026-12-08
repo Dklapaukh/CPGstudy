@@ -379,10 +379,6 @@ function startRandomGuidelineQuiz() {
 }
 
 /**
- * "Quiz this guideline" on a guideline: remembers where the student is on the page, starts that
- * guideline's quiz and opens the quiz screen. Coming back is handled by route().
- */
-/**
  * Today's study (item 18, NV-O): starts the quiz its button names. The Medicines quiz opens a
  * session straight away; a guideline quiz starts a play of its guideline. Back returns to
  * Activities, where the button then names the next pick.
@@ -399,6 +395,10 @@ function startTodayStudy(button) {
   location.hash = GUIDELINE_QUIZ_HASH;
 }
 
+/**
+ * "Quiz this guideline" on a guideline: remembers where the student is on the page, starts that
+ * guideline's quiz and opens the quiz screen. Coming back is handled by route().
+ */
 function quizOpenGuideline() {
   if (!state.currentGuideline) return;
   state.guidelineQuizReturn = currentGuidelinePlace();
