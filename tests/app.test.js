@@ -604,6 +604,42 @@ test('cards moved with the arrows glide to their new place (MO-H)', async () => 
   await sleep(30);
 });
 
+test('Medicines quiz: milestones, each medicine, and a finish screen with the rat (17, 19)', async () => {
+  dom.window.location.hash = '#quiz';
+  await sleep(30);
+  assert.match($('.quiz-milestones').textContent, /^Next: \d+ cards? to 25 mastered$/);
+  assert.ok($('details.mastery-fold summary'), 'the per-medicine list is folded (GM-C)');
+  assert.match($('.mastery-row').textContent, /Adenosine\s+0 of 8/);
+  // Practise the medicine with the fewest cards to the end.
+  const select = $('#quiz-practice-medicine');
+  const cardCount = (option) => Number(/\((\d+) cards?\)$/.exec(option.text)[1]);
+  const smallest = [...select.options].sort((a, b) => cardCount(a) - cardCount(b))[0];
+  select.value = smallest.value;
+  select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  click($('[data-action="quiz-practise"]'));
+  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-practice-answer"][data-rating="again"]'));
+  while ($('[data-action="quiz-show-answer"]')) {
+    click($('[data-action="quiz-show-answer"]'));
+    click($('[data-action="quiz-practice-answer"][data-rating="good"]'));
+  }
+  if ($('.streak-celebration')) click($('.streak-celebration__button'));
+  const name = smallest.text.replace(/ \(\d+ cards?\)$/, '');
+  assert.equal($('.quiz-finish__heading').textContent, `Practice of ${name} done`);
+  assert.ok($('.quiz-finish--just-shown .quiz-finish__rat .rat'), 'the rat cheers once (MO-J)');
+  assert.match($('.quiz-finish__total').textContent, new RegExp(`^${cardCount(smallest)} cards?$`));
+  assert.match($('.quiz-finish__ratings').textContent, /Again\s+1\s+·\s+Got it\s+\d+/);
+  assert.equal($('.quiz-finish__line'), null, 'practice changes no schedule, so no due line');
+  assert.ok($('.tab-bar'), 'the tab bar is back on the finish screen');
+  dom.window.dispatchEvent(new dom.window.Event('hashchange'));
+  await sleep(30);
+  assert.equal($('.quiz-finish--just-shown'), null, 'a redraw does not cheer again');
+  click($('[data-action="quiz-finish-done"]'));
+  assert.ok($('.quiz-counts'), 'Done returns to the start screen');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('Quiz this guideline opens the guideline quiz and finishing returns to the same place', async () => {
   const { state } = await import('../src/state.js');
   dom.window.location.hash = '#cpg-3-8';

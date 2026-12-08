@@ -460,6 +460,7 @@ const clickActions = {
     rateCurrentCard(button.dataset.rating);
   }),
   'quiz-end': changeQuiz(endSession),
+  'quiz-finish-done': changeQuiz(endSession),
   'quiz-practise': changeQuiz(() => {
     const select = byId('quiz-practice-medicine');
     if (select) startPractice(select.value);

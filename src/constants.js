@@ -156,6 +156,8 @@ export const QUIZ_REVIEWS_PER_DAY = { MIN: 10, MAX: 200, STEP: 10, DEFAULT: 30 }
 export const QUIZ_AGAIN_GAP = 3;
 // A card counts as mastered once its interval reaches this many days (gamification, 18 Nov 2026).
 export const QUIZ_MASTERED_INTERVAL_DAYS = 21;
+// The overview's milestone line names the next multiple of this many mastered cards (GM-C).
+export const QUIZ_MILESTONE_STEP = 25;
 export const RATING = { AGAIN: 'again', HARD: 'hard', GOOD: 'good', EASY: 'easy' };
 
 // Guideline quiz (feature 9): put a guideline's actions in order, then number and

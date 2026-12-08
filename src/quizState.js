@@ -5,7 +5,7 @@
  * code as the guidelines, work offline and follow the tracker to another phone.
  * The study session itself (state.quiz) is kept in memory only.
  * Depends on state.js, sync.js, guidelines.js, logic.js, quizCards.js, quizSchedule.js,
- * practiceLevels.js, questionEdits.js, content/practice-level-overrides.js and
+ * quizProgress.js, practiceLevels.js, questionEdits.js, content/practice-level-overrides.js and
  * content/card-edits.js.
  */
 import { state, saveSession } from './state.js';
@@ -35,6 +35,7 @@ import {
   studyPlan,
   advanceSession,
 } from './quizSchedule.js';
+import { medicineMastery, masteryGained, nextStudy } from './quizProgress.js';
 import {
   STATUS,
   QUIZ_ENTRY_PREFIX,
@@ -45,6 +46,7 @@ import {
   QUIZ_AGAIN_GAP,
   ATP_GUIDELINE_ID,
   ALL_PRACTICE_LEVELS,
+  QUIZ_MASTERED_INTERVAL_DAYS,
 } from './constants.js';
 
 let cachedCards = null;
@@ -174,12 +176,46 @@ export function saveQuizSetting(name, value) {
 export const currentStudyPlan = () =>
   studyPlan(studyCards(), allSchedules(), today(), getQuizSettings());
 
-/** Starts a study session: due cards first, then today's new medicines' cards. */
+/** Mastery per medicine at the chosen practice level (see medicineMastery in quizProgress.js). */
+export const currentMastery = () =>
+  medicineMastery(studyCards(), allSchedules(), QUIZ_MASTERED_INTERVAL_DAYS);
+
+/**
+ * Starts a study session: due cards first, then today's new medicines' cards.
+ * size: the session's cards, for the progress bar (done = size minus cards left); ratings: the
+ * answers by rating and masteryAtStart: mastery per medicine, both for the finish screen.
+ */
 export function startSession() {
   const plan = currentStudyPlan();
   const queue = [...plan.dueIds, ...plan.newIds];
-  // size: the session's cards, for the progress bar (done = size minus cards left).
-  state.quiz = { queue, size: queue.length, revealed: false, answered: 0 };
+  state.quiz = {
+    queue,
+    size: queue.length,
+    revealed: false,
+    answered: 0,
+    ratings: {},
+    masteryAtStart: currentMastery(),
+  };
+}
+
+/** Counts one answer of the running session under its rating, for the finish screen. */
+function tallyRating(rating) {
+  state.quiz.ratings[rating] = (state.quiz.ratings[rating] || 0) + 1;
+  state.quiz.answered++;
+}
+
+/** True when a session or practice ran to its last card and its finish screen is showing. */
+export const sessionFinished = () =>
+  Boolean(state.quiz && state.quiz.queue.length === 0 && state.quiz.answered > 0);
+
+/**
+ * What the finish screen of a study session shows: { cards, ratings, newlyMastered,
+ * completedIds, next } (next from nextStudy; masteryGained gives the rest).
+ */
+export function finishedSession() {
+  const gained = masteryGained(state.quiz.masteryAtStart || [], currentMastery());
+  const next = nextStudy(studyCards(), allSchedules(), today(), getQuizSettings());
+  return { cards: state.quiz.size, ratings: state.quiz.ratings, ...gained, next };
 }
 
 /**
@@ -219,6 +255,7 @@ export function startPractice(medicineId) {
     size: queue.length,
     revealed: false,
     answered: 0,
+    ratings: {},
     practiceMedicineId: medicineId,
   };
 }
@@ -228,11 +265,11 @@ export function answerPracticeCard(rating) {
   if (!state.quiz || !state.quiz.practiceMedicineId || state.quiz.queue.length === 0) return;
   state.quiz.queue = advanceSession(state.quiz.queue, rating, QUIZ_AGAIN_GAP);
   state.quiz.revealed = false;
-  state.quiz.answered++;
+  tallyRating(rating);
   if (state.quiz.queue.length === 0) recordQuizFinished();
 }
 
-/** Ends the session (the schedules already saved are kept). */
+/** Ends the session, or leaves its finish screen (the schedules already saved are kept). */
 export function endSession() {
   state.quiz = null;
 }
@@ -264,6 +301,6 @@ export function rateCurrentCard(rating) {
   saveNoteEntry(medicineEntryId(card.medicineId), serialiseSchedules(schedules));
   state.quiz.queue = advanceSession(state.quiz.queue, rating, QUIZ_AGAIN_GAP);
   state.quiz.revealed = false;
-  state.quiz.answered++;
+  tallyRating(rating);
   if (state.quiz.queue.length === 0) recordQuizFinished();
 }

@@ -1,7 +1,9 @@
 /*
  * The Medicines quiz screen (address #quiz) and its button on the list screen.
- * Drawn from the state: the overview when no session is running, otherwise the current card.
- * Depends on state.js, logic.js, quizState.js, quizSchedule.js and quizMarkup.js.
+ * Drawn from the state: the overview when no session is running, the current card while one is,
+ * and the finish screen once it has run to its last card.
+ * Depends on state.js, logic.js, quizState.js, quizSchedule.js, quizProgress.js, quizMarkup.js,
+ * ratDrawings.js, countUp.js, tabBar.js, progressBar.js and motion.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
@@ -14,14 +16,25 @@ import {
   quizMedicines,
   practiceLevels,
   studyCards,
+  currentMastery,
+  sessionFinished,
+  finishedSession,
   QUIZ_SETTINGS,
 } from '../quizState.js';
-import { intervalText, masteredCount } from '../quizSchedule.js';
+import { intervalText } from '../quizSchedule.js';
+import { nearestMilestones, totalMastered } from '../quizProgress.js';
+import { ratSvg } from './ratDrawings.js';
+import { startCountUps } from './countUp.js';
 import { cardPromptHtml, turnedCardHtml } from './quizMarkup.js';
-import { RATING, ALL_PRACTICE_LEVELS, QUIZ_MASTERED_INTERVAL_DAYS } from '../constants.js';
+import {
+  RATING,
+  ALL_PRACTICE_LEVELS,
+  QUIZ_MASTERED_INTERVAL_DAYS,
+  QUIZ_MILESTONE_STEP,
+} from '../constants.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { progressBarHtml } from './progressBar.js';
-import { justChangedClass } from '../motion.js';
+import { justChangedClass, markJustChanged } from '../motion.js';
 
 const app = document.getElementById('app');
 
@@ -96,12 +109,40 @@ function practicePickerHtml() {
     </section>`;
 }
 
-/** The line shown after a session ends. */
-function finishedHtml() {
-  if (!state.quiz || !state.quiz.answered) return '';
-  const medicine = quizMedicines(true).find((m) => m.id === state.quiz.practiceMedicineId);
-  const what = medicine ? `Practice of ${escapeHtml(medicine.name)} finished` : 'Session finished';
-  return `<p class="quiz-finished">${what}: ${plural(state.quiz.answered, 'answer')}.</p>`;
+/** Each medicine's name by id, at every level (a medicine can leave the level mid-session). */
+const medicineNames = () =>
+  new Map(quizMedicines(true).map((medicine) => [medicine.id, medicine.name]));
+
+/** "Next: 2 cards to master Aspirin · 5 cards to 125 mastered", or '' when nothing is near. */
+function milestoneHtml(mastery) {
+  const { medicine, cards } = nearestMilestones(mastery, QUIZ_MILESTONE_STEP);
+  const parts = [];
+  if (medicine) {
+    const name = medicineNames().get(medicine.medicineId) || '';
+    parts.push(`${plural(medicine.left, 'card')} to master ${escapeHtml(name)}`);
+  }
+  if (cards) parts.push(`${plural(cards.left, 'card')} to ${cards.target} mastered`);
+  return parts.length ? `<p class="quiz-milestones">Next: ${parts.join(' · ')}</p>` : '';
+}
+
+/** One row of the "Each medicine" list: name, a thin bar and "6 of 9" (✓ once all are). */
+function masteryRowHtml({ medicineId, total, mastered }, names) {
+  const done = mastered === total;
+  const tick = done ? '<span class="mastery-row__tick" aria-hidden="true">✓</span> ' : '';
+  const label = `${mastered} of ${total}${done ? ', all mastered' : ''}`;
+  return `<li class="mastery-row${done ? ' mastery-row--done' : ''}">
+    <span class="mastery-row__name">${escapeHtml(names.get(medicineId) || medicineId)}</span>
+    <span class="mastery-row__count" aria-label="${label}">${tick}${mastered} of ${total}</span>
+    <span class="mastery-row__bar" aria-hidden="true"><span class="mastery-row__fill"
+      style="--progress:${total ? mastered / total : 0}"></span></span></li>`;
+}
+
+/** The "Each medicine" fold: mastery per medicine at the chosen level (GM-C). */
+function masteryListHtml(mastery) {
+  const names = medicineNames();
+  const rows = mastery.map((medicine) => masteryRowHtml(medicine, names)).join('');
+  return `<details class="mastery-fold"><summary>Each medicine</summary>
+    <ul class="mastery-list">${rows}</ul></details>`;
 }
 
 /**
@@ -111,22 +152,21 @@ function finishedHtml() {
 function overviewHtml() {
   const plan = currentStudyPlan();
   const cards = studyCards();
-  const schedules = allSchedules(cards);
-  const learnt = Object.keys(schedules).length;
-  const mastered = masteredCount(schedules, QUIZ_MASTERED_INTERVAL_DAYS);
+  const learnt = Object.keys(allSchedules(cards)).length;
+  const mastery = currentMastery();
   const waiting = plan.dueIds.length + plan.newIds.length;
-  const finished = finishedHtml();
   const startButton = waiting
     ? '<button class="quiz-start-button" type="button" data-action="quiz-start">Start</button>'
     : '<p class="empty-message">Nothing left to study today. Come back tomorrow.</p>';
   const settings = getQuizSettings();
-  return `${finished}
-    ${practiceLevelSelectHtml(settings)}
+  return `${practiceLevelSelectHtml(settings)}
     <p class="quiz-counts">${countsText(plan)}</p>
     ${startButton}
-    <p class="quiz-mastered">${mastered} of ${cards.length} mastered</p>
+    <p class="quiz-mastered">${totalMastered(mastery)} of ${cards.length} mastered</p>
+    ${milestoneHtml(mastery)}
     <p class="quiz-totals">${learnt} of ${cards.length} cards started · a card is mastered once
       it comes back ${QUIZ_MASTERED_INTERVAL_DAYS} or more days later</p>
+    ${masteryListHtml(mastery)}
     ${SETTING_SELECTS.map((select) => settingSelectHtml(select, settings)).join('')}
     <p class="quiz-help">Read the question, answer it in your head, then tap Show answer and rate
       how hard it was. Cards you find easy come back less often. Each new medicine brings all of
@@ -187,10 +227,76 @@ function cardHtml(card) {
     }</div>`;
 }
 
+/** A number that counts up from 0 when the finish screen first shows (countUp.js). */
+const countUpHtml = (number) => `<b class="count-up" data-count-to="${number}">${number}</b>`;
+
+/** "Again 3 · Hard 4 · Good 12 · Easy 5", leaving out ratings not used; practice says "Got it". */
+function ratingsHtml(ratings, practising) {
+  const names = practising ? PRACTICE_BUTTONS : RATING_BUTTONS;
+  return names
+    .filter(({ rating }) => ratings[rating])
+    .map(
+      ({ rating, label }) => `<span class="finish-rating finish-rating--${rating}">${label}
+      ${countUpHtml(ratings[rating])}</span>`,
+    )
+    .join('<span aria-hidden="true"> · </span>');
+}
+
+/** "Newly mastered: 2 cards · Aspirin fully mastered ✓", or '' when nothing was. */
+function masteredLineHtml({ newlyMastered, completedIds }) {
+  if (!newlyMastered && completedIds.length === 0) return '';
+  const names = medicineNames();
+  const parts = newlyMastered ? [plural(newlyMastered, 'card')] : [];
+  for (const medicineId of completedIds) {
+    parts.push(`${escapeHtml(names.get(medicineId) || medicineId)} fully mastered ✓`);
+  }
+  return `<p class="quiz-finish__line"><b>Newly mastered:</b> ${parts.join(' · ')}</p>`;
+}
+
+/** "Due next: 18 cards tomorrow (2 new medicines)", "… in 4 days", or '' when nothing is. */
+function dueNextHtml(next) {
+  if (!next) return '';
+  const when = next.inDays === 1 ? 'tomorrow' : `in ${next.inDays} days`;
+  const medicines = next.newMedicines ? ` (${plural(next.newMedicines, 'new medicine')})` : '';
+  return `<p class="quiz-finish__line"><b>Due next:</b> ${plural(next.cards, 'card')} ${when}${medicines}</p>`;
+}
+
+/**
+ * The finish screen of a session or practice run (item 17, GM-B): the rat cheers once and the
+ * numbers count up, then what was rated, what was newly mastered and what is due next. This is
+ * where celebration belongs, after a period of focus (MO-E).
+ */
+function finishHtml() {
+  const practising = Boolean(state.quiz.practiceMedicineId);
+  const cheer = justChangedClass('quiz-finished', 'quiz-finish--just-shown');
+  const heading = practising
+    ? `Practice of ${escapeHtml(medicineNames().get(state.quiz.practiceMedicineId) || '')} done`
+    : 'Session done';
+  const summary = practising ? null : finishedSession();
+  return `<section class="quiz-finish${cheer}" aria-labelledby="quiz-finish-heading">
+    <div class="quiz-finish__rat">${ratSvg(true)}</div>
+    <h2 id="quiz-finish-heading" class="quiz-finish__heading">${heading}</h2>
+    <p class="quiz-finish__total">${countUpHtml(state.quiz.size)} ${
+      state.quiz.size === 1 ? 'card' : 'cards'
+    }</p>
+    <p class="quiz-finish__ratings">${ratingsHtml(state.quiz.ratings || {}, practising)}</p>
+    ${summary ? masteredLineHtml(summary) + dueNextHtml(summary.next) : ''}
+    <button class="quiz-start-button" type="button" data-action="quiz-finish-done">Done</button>
+    </section>`;
+}
+
 /** Draws the quiz screen. */
 export function renderQuizScreen() {
   const card = currentCard();
-  const body = card ? cardHtml(card) : overviewHtml();
+  const finished = !card && sessionFinished();
+  if (finished && state.quiz.answered && !state.quiz.finishShown) {
+    // The cheer and count-up play the first time the finish screen is drawn, not on redraws.
+    state.quiz.finishShown = true;
+    markJustChanged('quiz-finished');
+  }
+  let body = overviewHtml;
+  if (card) body = () => cardHtml(card);
+  else if (finished) body = finishHtml;
   const end = card
     ? `<button class="quiz-end-button" type="button" data-action="quiz-end">End ${
         state.quiz.practiceMedicineId ? 'practice' : 'session'
@@ -198,6 +304,7 @@ export function renderQuizScreen() {
     : '';
   app.innerHTML = `${activitiesBackLinkHtml()}
     <div class="page-padding quiz-screen"><h1 class="quiz-title">Medicines quiz</h1>
-    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(Boolean(card))}`;
+    <span class="sync-status"></span>${body()}${end}</div>${activityTabBarHtml(Boolean(card))}`;
   window.scrollTo(0, 0);
+  startCountUps(app);
 }

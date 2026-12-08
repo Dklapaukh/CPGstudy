@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Medicines quiz: a finish screen (the rat hops once, numbers count up, ratings, newly mastered, due
+  next) and "Next:" milestones with a folded "Each medicine" list (plan 14 items 17, 19; GM-B, GM-C, MO-J).
 - 2026-12-08: Security checklist: owner turned on GitHub and Supabase MFA and protected `main`; Google MFA and
   secret scanning left on the owner's list (plan 8.4).
 - 2026-12-08: Working method (plan 8.5): `sync-dev` workflow merges `main` into `dev`; the slowest test checks every
