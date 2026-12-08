@@ -11,6 +11,7 @@ import { renderList } from './views/listView.js';
 import {
   recordEdit,
   showSelectedStatus,
+  showNotePrompt,
   updateCommentHighlights,
   commentPointTexts,
   toggleHeading,
@@ -20,6 +21,7 @@ import { refreshQueueViews, shownRelatedIds } from './views/queueView.js';
 import { getQueue, saveQueue, tickOffQueuedGuideline } from './queueState.js';
 import { saveMarkedTime } from './markedState.js';
 import { addToQueue, removeFromQueue } from './queue.js';
+import { markJustChanged } from './motion.js';
 import { makeSnippet, appendComment } from './comments.js';
 import { getStatus, plural } from './logic.js';
 import { scenarioById, renderScenario, renderScenarioList } from './views/scenarioView.js';
@@ -100,7 +102,11 @@ function leaveSignup() {
 
 /* ---------- Guideline list and guideline page ---------- */
 
-/** Review or Complete was pressed: records the status and, every time, the date it was marked. */
+/**
+ * Review or Complete was pressed: records the status and, every time, the date it was marked.
+ * With no notes yet, Review opens the notes at once (a review means something to record, owner
+ * 8 Dec 2026); Complete only offers "Add a note?", so the keyboard does not cover the page.
+ */
 function changeStatus(button) {
   const notes = byId('notes-input');
   const status = button.dataset.status;
@@ -109,7 +115,15 @@ function changeStatus(button) {
   showSelectedStatus(status);
   if (status !== STATUS.INCOMPLETE) tickOffQueuedGuideline(state.currentGuideline.id);
   refreshQueueViews();
-  if (status !== STATUS.INCOMPLETE && !notes.value) notes.focus();
+  const hasNoNotes = !notes.value;
+  if (status === STATUS.REVIEW && hasNoNotes) notes.focus();
+  showNotePrompt(status === STATUS.COMPLETE && hasNoNotes);
+}
+
+/** "Add a note?" was tapped: moves to the notes box and hides the prompt. */
+function focusNotes() {
+  showNotePrompt(false);
+  byId('notes-input').focus();
 }
 
 /* ---------- Review queue ---------- */
@@ -120,8 +134,22 @@ function changeQueue(newQueue) {
   refreshQueueViews();
 }
 
-const addGuidelineToQueue = (button) => changeQueue(addToQueue(getQueue(), [button.dataset.id]));
-const addAllRelatedToQueue = () => changeQueue(addToQueue(getQueue(), shownRelatedIds()));
+/**
+ * Adds guidelines to Learn next. Each one added shows "✓ Added" once, and the home card's count
+ * bumps the next time it is drawn (plan 14 item 11, docs/motion.md).
+ */
+function addGuidelinesToQueue(guidelineIds) {
+  const before = getQueue();
+  const after = addToQueue(before, guidelineIds);
+  after
+    .filter((item) => !before.some((old) => old.id === item.id))
+    .forEach((item) => markJustChanged(`queue-added:${item.id}`));
+  if (after.length > before.length) markJustChanged('queue-count');
+  changeQueue(after);
+}
+
+const addGuidelineToQueue = (button) => addGuidelinesToQueue([button.dataset.id]);
+const addAllRelatedToQueue = () => addGuidelinesToQueue(shownRelatedIds());
 /* ---------- Scenarios ---------- */
 
 /** Picks a level on the Scenarios screen and redraws it. */
@@ -175,7 +203,10 @@ function saveScenarioDebrief(button) {
   const before = getQueue();
   const after = addToQueue(before, struggled);
   const added = after.length - before.length;
-  if (added) changeQueue(after);
+  if (added) {
+    markJustChanged('queue-count');
+    changeQueue(after);
+  }
   showScenarioDebrief(null);
   showPendingCelebration();
   const notAdded = struggled.filter((id) => !after.some((item) => item.id === id));
@@ -391,6 +422,7 @@ const clickActions = {
     renderList();
   },
   'set-status': changeStatus,
+  'focus-notes': focusNotes,
   'add-to-queue': addGuidelineToQueue,
   'add-all-to-queue': addAllRelatedToQueue,
   'remove-from-queue': removeGuidelineFromQueue,
@@ -454,6 +486,7 @@ function handleInput(event) {
   if (event.target.id === 'notes-input') {
     recordEdit(getStatus(state.entries, state.currentGuideline.id), event.target.value);
     updateCommentHighlights();
+    if (event.target.value) showNotePrompt(false);
   }
 }
 

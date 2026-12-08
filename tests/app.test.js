@@ -192,10 +192,14 @@ test('changing status and notes saves, then shows Saved', async () => {
   click($('.status-button--complete'));
   assert.match($('#marked-line').textContent, /^Marked complete \d{1,2} \w{3} \d{4} · press again/);
   assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
+  assert.ok($('.status-button--complete .status-button__tick'), 'Complete carries a drawn tick');
   assert.equal($('.sync-status').textContent, 'Saving…');
   const notes = $('#notes-input');
+  assert.equal($('#note-prompt').hidden, false, 'Complete with no notes offers "Add a note?"');
+  assert.notEqual(dom.window.document.activeElement, notes, 'Complete does not open the keyboard');
   notes.value = 'covered dosing';
   notes.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  assert.equal($('#note-prompt').hidden, true, 'typing a note hides the prompt');
   await sleep(1200);
   assert.equal($('.sync-status').textContent, 'Saved');
   assert.deepEqual(
@@ -264,6 +268,8 @@ test('related guidelines can be added to the review queue and are ticked off whe
   assert.ok(relatedCount > 0 && relatedCount <= 5);
   click($('.queue-add-button'));
   assert.equal($('.queue-add-button').disabled, true);
+  assert.equal($('.queue-add-button').textContent, '✓ Added');
+  assert.ok($('.queue-add-button--just-added'), 'the button that was just added bumps once');
   assert.equal($('.queue-panel'), null, 'the Learn next list is not on the guideline page');
   click($('[data-action="add-all-to-queue"]'));
   dom.window.location.hash = '#queue';
@@ -273,6 +279,13 @@ test('related guidelines can be added to the review queue and are ticked off whe
   dom.window.location.hash = `#${firstQueuedId}`;
   await sleep(30);
   click($('[data-action="set-status"][data-status="c"]'));
+  click($('#note-prompt'));
+  assert.equal(dom.window.document.activeElement, $('#notes-input'), '"Add a note?" opens notes');
+  assert.equal($('#note-prompt').hidden, true);
+  $('#notes-input').blur();
+  click($('[data-action="set-status"][data-status="v"]'));
+  assert.equal(dom.window.document.activeElement, $('#notes-input'), 'Review opens the notes');
+  assert.equal($('#note-prompt').hidden, true, 'Review does not offer the prompt');
   dom.window.location.hash = '#queue';
   await sleep(30);
   assert.match($('.queue-panel__progress').textContent, new RegExp(`^1 of ${relatedCount} done`));
@@ -286,6 +299,7 @@ test('the Learn next row opens the Learn next screen, where a guideline can be r
   dom.window.location.hash = '';
   await sleep(30);
   assert.match($('.queue-row').textContent, /^Learn next\s+\d of 5/);
+  assert.ok($('.queue-row__count--just-added'), 'the count bumps the first time home shows it');
   dom.window.location.hash = '#queue';
   await sleep(30);
   const before = $$('.queue-item').length;
@@ -293,6 +307,7 @@ test('the Learn next row opens the Learn next screen, where a guideline can be r
   assert.equal($$('.queue-item').length, before - 1);
   dom.window.location.hash = '';
   await sleep(30);
+  assert.equal($('.queue-row__count--just-added'), null, 'the bump plays only once');
 });
 
 test('the Medicines quiz shows a card, its answer, and saves the rating as a quiz entry', async () => {

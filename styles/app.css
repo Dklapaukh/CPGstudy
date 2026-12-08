@@ -90,6 +90,18 @@ button:not(:disabled):active,
 .rating-pill:active {
   transform: scale(var(--press-scale));
 }
+/* Shared everyday movements: a small grow-and-settle, and arriving from just above. */
+@keyframes motion-bump {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes motion-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
 /* The one reduced-motion rule: for people who ask for less motion, every animation and
    transition jumps straight to its end. Nothing may rely on motion to say what happened. */
 @media (prefers-reduced-motion: reduce) {
@@ -1019,23 +1031,73 @@ details.section-group > summary .section-count {
 }
 .status-button {
   border: 0;
-  background: var(--colour-control);
+  /* The status colour sweeps in from the left when pressed (plan 14 item 10): a colour layer
+     of no width over the grey, grown to full width. A transition, so it plays on the same
+     button without a redraw, and only when the status changes. */
+  background:
+    linear-gradient(var(--status-fill), var(--status-fill)) left / 0% 100% no-repeat,
+    var(--colour-control);
   border-radius: 999px;
   padding: 0.7rem 0.3rem;
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
   min-height: 48px;
+  transition:
+    transform var(--motion-press) var(--motion-ease),
+    background-size var(--motion-quick) var(--motion-ease),
+    color var(--motion-quick) var(--motion-ease);
 }
-.status-button[aria-pressed='true'].status-button--complete {
-  background: var(--colour-green);
-  border-color: var(--colour-green);
+.status-button--complete {
+  --status-fill: var(--colour-green);
+}
+.status-button--review {
+  --status-fill: var(--colour-review);
+}
+.status-button[aria-pressed='true'] {
+  background-size: 100% 100%;
   color: #fff;
 }
-.status-button[aria-pressed='true'].status-button--review {
-  background: var(--colour-review);
-  border-color: var(--colour-review);
-  color: #fff;
+/* The tick on Complete: no width until pressed, then it opens and is drawn, after the fill.
+   It also says "done" without relying on colour. */
+.status-button__tick {
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition:
+    width var(--motion-quick) var(--motion-ease),
+    margin var(--motion-quick) var(--motion-ease),
+    stroke-dashoffset var(--motion-quick) var(--motion-ease) var(--motion-quick);
+}
+.status-button[aria-pressed='true'] .status-button__tick {
+  width: 1.1em;
+  margin-right: 0.3em;
+  stroke-dashoffset: 0;
+}
+/* "Add a note?" after marking Complete with empty notes (plan 14 item 10). */
+.note-prompt {
+  display: block;
+  min-height: 44px;
+  margin: -0.5rem auto 0.3rem;
+  padding: 0 1rem;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  animation: motion-arrive var(--motion-settle) var(--motion-ease);
+}
+.note-prompt[hidden] {
+  display: none;
 }
 textarea {
   width: 100%;
@@ -1400,6 +1462,18 @@ td.table-cell--coloured {
   background: var(--colour-line);
   color: var(--colour-muted);
   cursor: default;
+}
+/* "✓ Added" right after adding, and the home card's count the next time it shows (plan 14
+   item 11; the redraw pattern in docs/motion.md). */
+.queue-add-button--just-added:disabled {
+  color: var(--colour-accent-text);
+}
+.queue-add-button--just-added {
+  animation: motion-bump var(--motion-settle) var(--motion-ease);
+}
+.queue-row__count--just-added {
+  display: inline-block;
+  animation: motion-bump var(--motion-settle) var(--motion-ease) var(--motion-quick) backwards;
 }
 /* Feature 7: update banner, "Updated" tag and the list screen footer */
 .update-banner {

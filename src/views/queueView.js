@@ -11,6 +11,7 @@ import { queueProgress, queueRoom } from '../queue.js';
 import { rankRelated } from '../related.js';
 import { getQueue } from '../queueState.js';
 import { relatedLinks } from '../../content/related.js';
+import { takeJustChanged, justChangedClass } from '../motion.js';
 import { STATUS, RELATED_REASON_TEXT, MAX_QUEUE_SIZE } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -37,16 +38,21 @@ function relatedItems(guidelineId) {
   return ranked.filter((item) => guidelineById(item.id));
 }
 
+/** The text of a related guideline's add button: "✓ Added" only on the drawing just after adding. */
+function addButtonText(isQueued, isJustAdded, queue) {
+  if (isJustAdded) return '✓ Added';
+  if (isQueued) return '✓ In Learn next';
+  return queueRoom(queue) === 0 ? 'Learn next is full' : 'Add to Learn next';
+}
+
 /** The Add to Learn next button of a related guideline, disabled when listed or the list is full. */
 function addButtonHtml(guideline, queue) {
   const isQueued = queue.some((item) => item.id === guideline.id);
-  const text = isQueued
-    ? '✓ In Learn next'
-    : queueRoom(queue) === 0
-      ? 'Learn next is full'
-      : 'Add to Learn next';
+  const isJustAdded = isQueued && takeJustChanged(`queue-added:${guideline.id}`);
+  const text = addButtonText(isQueued, isJustAdded, queue);
   const disabled = isQueued || queueRoom(queue) === 0 ? ' disabled' : '';
-  return `<button class="queue-add-button" type="button" data-action="add-to-queue"
+  const classes = `queue-add-button${isJustAdded ? ' queue-add-button--just-added' : ''}`;
+  return `<button class="${classes}" type="button" data-action="add-to-queue"
     data-id="${escapeHtml(guideline.id)}"
     aria-label="${escapeHtml(`${text}: ${guideline.t}`)}"${disabled}>${text}</button>`;
 }
@@ -112,7 +118,7 @@ export function reviewPanelsHtml(guideline) {
 export function queueRowHtml() {
   const count = getQueue().filter((item) => guidelineById(item.id)).length;
   return `<a class="queue-row" href="#queue"><span>Learn next</span>
-    <span class="queue-row__count">${count} of ${MAX_QUEUE_SIZE} <span aria-hidden="true">›</span></span></a>`;
+    <span class="queue-row__count${justChangedClass('queue-count', 'queue-row__count--just-added')}">${count} of ${MAX_QUEUE_SIZE} <span aria-hidden="true">›</span></span></a>`;
 }
 
 /** Draws the Learn next screen. */

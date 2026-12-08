@@ -42,3 +42,9 @@ the same from the data (`takeNewlyClosedRings` in `listView.js`).
   rule, and the `markJustChanged` / `justChangedClass` pattern for animating across redraws.
 - MO-B (item 9): press feedback, scale 0.97 for 100 ms, on everything tappable; it replaces the
   separate 0.96 and 0.98 presses. List rows and comment buttons keep their background change too.
+- MO-C (item 10, owner 8 Dec 2026): Review and Complete fill with their colour from the left
+  (200 ms) and Complete draws a tick that stays while it is selected. With no notes yet, Review
+  still opens the notes box with the keyboard ("a review implies something needs to be
+  recorded"); Complete shows an "Add a note?" button instead, hidden once a note is typed.
+- MO-D (item 11, owner 8 Dec 2026): Add to Learn next reads "✓ Added" with a small bump; the home
+  card's "n of 5" bumps once the next time it is shown (the count is not on the guideline page).

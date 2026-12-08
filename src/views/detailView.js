@@ -33,6 +33,11 @@ const STATUS_BUTTONS = [
   [STATUS.COMPLETE, 'complete', 'Complete'],
 ];
 
+// The tick drawn on the Complete button when it is pressed (plan 14 item 10). pathLength lets
+// the CSS draw it with stroke-dashoffset whatever the path's real length.
+const COMPLETE_TICK_SVG = `<svg class="status-button__tick" viewBox="0 0 24 24" aria-hidden="true"
+  focusable="false"><path pathLength="100" d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+
 /** True when the guideline quiz has a play for this guideline (treatment guidelines only). */
 const hasGuidelineQuiz = (guidelineId) =>
   quizzedGuidelines().some((quizzed) => quizzed.id === guidelineId);
@@ -42,7 +47,8 @@ function statusButtonsHtml(currentStatus) {
   const buttons = STATUS_BUTTONS.map(
     ([code, name, text]) => `<button class="status-button status-button--${name}"
       data-action="set-status" data-status="${code}"
-      aria-pressed="${currentStatus === code}">${text}</button>`,
+      aria-pressed="${currentStatus === code}"
+      >${code === STATUS.COMPLETE ? COMPLETE_TICK_SVG : ''}${text}</button>`,
   ).join('');
   return `<div class="status-buttons" role="group" aria-label="Status">${buttons}</div>`;
 }
@@ -100,6 +106,8 @@ export function renderGuidelineDetail(index) {
       <section class="guideline-progress" aria-label="Your progress on this guideline">
       ${statusButtonsHtml(getStatus(state.entries, guideline.id))}
       <p class="marked-line" id="marked-line">${markedLineText(guideline.id)}</p>
+      <button class="note-prompt" id="note-prompt" type="button" data-action="focus-notes"
+        hidden>Add a note?</button>
       <textarea id="notes-input" maxlength="${MAX_ENTRY_NOTE_LENGTH}"
         placeholder="Notes for this guideline (what you covered, what to revisit)"
         >${escapeHtml(entry.n || '')}</textarea>
@@ -141,6 +149,12 @@ export function showSelectedStatus(status) {
   if (markedLine && state.currentGuideline) {
     markedLine.textContent = markedLineText(state.currentGuideline.id);
   }
+}
+
+/** Shows or hides the "Add a note?" prompt under the status buttons (plan 14 item 10). */
+export function showNotePrompt(isShown) {
+  const prompt = byId('note-prompt');
+  if (prompt) prompt.hidden = !isShown;
 }
 
 /** Re-reads the open guideline from the state after new data arrived from the server. */

@@ -184,7 +184,8 @@ Supabase (`tests/fakeSupabaseBrowser.js`). Streak days off (24) and the read-onl
 not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4 task 2).
 UX plan (section 14): Phase 1 done 6 Dec (MT-G). Phase 2 done 8 Dec on `dev` (navigation
 sections NV-A to NV-K for items 2 to 5; Learn next NV-L, End asks NV-M, Pick the guideline boxes
-NV-N), waiting for the owner on the preview; Phase 3 next. 7 Dec (owner's request): Settings reordered with
+NV-N), and Phase 3 done 8 Dec on `dev` (motion groundwork and items 9 to 11, MO-A to MO-D,
+`docs/motion.md`), both waiting for the owner on the preview; Phase 4 next. 7 Dec (owner's request): Settings reordered with
 the review-days wheel behind a button (covers Phase 6 item 21), staff page links, and the
 owner's People and roles on the manager page (8.4 task 1).
 
@@ -248,9 +249,8 @@ consistency matters most: encourage regular study, not shorter sessions.
 - Before Phase 2: the navigation sections (feature 29, `docs/navigation.md`, owner 8 Dec 2026)
   replace "design the home screen once" and cover items 2 to 5; screenshots with
   `node scripts/screenshots.js` (390 px, light and dark, Before/After side by side).
-- Before Phase 3: shared motion timings (CSS custom properties), one reduced-motion rule, and a
-  way to animate across redraws that keeps style guide rule 7 (animate the new element, as
-  `completion-ring--just-closed` does).
+- Before Phase 3: **done 8 Dec (MO-A, `docs/motion.md`):** `--motion-*` timings, one
+  reduced-motion rule, `markJustChanged` / `justChangedClass` (`src/motion.js`) for redraws.
 - Before Phase 5: record how often learners study now (from `study-streak`), as a baseline.
 
 **Phase 1: Accuracy**
@@ -276,9 +276,10 @@ consistency matters most: encourage regular study, not shorter sessions.
 **Phase 3: Everyday feedback**
 
 9. Press feedback (scale 0.97, about 100 ms) on all buttons, tiles, answers and ratings.
-10. Marking Complete: button fill and drawn tick. Replace the automatic notes focus
-    (`changeStatus` in `src/events.js`) with an "Add a note?" prompt.
-11. Add to queue: "✓ Added" state and a one-off bump on the "To learn" count.
+   **Done 8 Dec (MO-B).**
+10. Marking Complete: button fill and drawn tick; "Add a note?" prompt. **Done 8 Dec (MO-C):**
+    Review keeps the automatic notes focus (owner); Complete gets the prompt.
+11. Add to queue: "✓ Added" state and a one-off bump on the count. **Done 8 Dec (MO-D).**
 
 **Phase 4: Quiz feel**
 

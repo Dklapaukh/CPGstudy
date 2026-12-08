@@ -7,7 +7,8 @@
   section if exactly one is open).
 - A guideline page has Review and Complete (no Incomplete), and "Quiz this guideline" under
   the title and below the notes when it has a guideline quiz. Pressing Review or Complete, even when already selected, sets the marked date shown on
-  its list row. Opening a guideline or editing its notes does not.
+  its list row. Opening a guideline or editing its notes does not. With no notes yet, Review
+  opens the notes box (keyboard up); Complete offers "Add a note?" instead (MO-C, `docs/motion.md`).
 - Settings has two tabs. General, settings first: dark mode (this phone only); "Mark for
   review after Complete", a button showing the days (0 = off, up to 180; shared with the
   tracker) that opens the wheel with Done, so scrolling the page never turns it; streak days
@@ -29,7 +30,8 @@
   abbreviation, or the title without "Exacerbation of" / "Acute") comes first. Then chosen
   pairs, title mentions, shared medicines, numbering and section. At most 5 are shown.
 - "Add to Learn next" and "Add all to Learn next" fill the Learn next list (at most 5, shown on
-  its own screen). Marking a queued guideline Complete or Review ticks it off; the last
+  its own screen). A button just pressed reads "✓ Added" (later "✓ In Learn next") and the home
+  card's count bumps once (MO-D). Marking a queued guideline Complete or Review ticks it off; the last
   tick empties the list.
 
 ## Report a mistake or request
