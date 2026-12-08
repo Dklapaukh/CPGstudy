@@ -126,7 +126,8 @@ of them, and each gets a copy. The Sheet is kept, unchanged, as a backup for at 
 ## Google sign-in
 
 Google sign-in only comes back to the app if Supabase > Authentication > URL Configuration has
-Site URL `https://dklapaukh.github.io/CPGstudy/` (or that address under Redirect URLs).
+Site URL `https://dklapaukh.github.io/CPGstudy/` (or that address under Redirect URLs). The preview
+also needs `https://dklapaukh.github.io/CPGstudy/preview/` under Redirect URLs.
 
 **Copying the Sheet** (`scripts/sheet-to-supabase.js`): download the Trackers, Data and History
 tabs (File > Download > Comma-separated values, one tab at a time). Run

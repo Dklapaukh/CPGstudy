@@ -1,12 +1,21 @@
 # Instructions for Claude
 
-- **Push every update straight to `main` yourself.** Do not make branches or pull requests and
-  do not ask first (the owner's standing instruction, 14 Nov 2026). A push to `main` goes live
-  once GitHub's checks pass (`checks.yml`). Only the daily PDF check opens a pull request, for
-  the owner's review. Exception (6 Dec 2026): Phases 2 to 6 of the UX plan (plan section 14) wait
-  for the owner's OK on before and after phone screenshots before they are pushed.
+- **Work on `dev`; `main` is the live app.** Push every change to the `dev` branch yourself,
+  without asking (owner, 8 Dec 2026; replaces "push straight to `main`" of 14 Nov). Once its
+  checks pass it is published as the preview at https://dklapaukh.github.io/CPGstudy/preview/
+  (its own saved data on the phone, a "Preview" label; it uses the live Supabase). Users see
+  nothing until the owner says "release": then merge `dev` into `main` (which goes live once
+  `checks.yml` passes) and turn the changelog's "Unreleased" heading into "Release <date>".
+  - Start each session with `git merge origin/main` on `dev`: content edits (edits-sync) and the
+    daily PDF check's pull requests still go to `main`.
+  - Straight to `main` only for an urgent fix for something broken for users (then merge `main`
+    into `dev`) or a change to the publishing set-up itself.
+  - A database change the live app would notice (changing tables it uses) is not tested on the
+    live Supabase from the preview: raise it with the owner first. New tables are fine.
+  - UX plan Phases 2 to 6 (plan section 14): the owner reviews them on the preview instead of
+    screenshots.
 - Before each push: `npm run check` must pass (formatting, lint, tests), and add an entry of at
-  most two lines at the top of `CHANGELOG.md`.
+  most two lines at the top of `CHANGELOG.md` (on `dev`, under the "Unreleased" heading).
 - Read only the top of `CHANGELOG.md` (the newest entries); older history is in git.
 - Working rules, open questions and next steps live in `NZCPG_study_app_improvement_plan.md`
   (section 0 rules, section 8 open items, section 13 where things stand). Code follows its

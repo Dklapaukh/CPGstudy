@@ -3,11 +3,16 @@
  * Entry fields (kept short because they are stored on phones and in the database): s = status
  * code, n = note text, t = time of last edit in milliseconds.
  */
-export const STORAGE_KEY = 'eas-cpg-tracker-v2';
+// The preview copy (published from the `dev` branch under /preview/) shares the live app's web
+// address, so it saves on the phone under its own names and never touches the live app's data.
+export const IS_PREVIEW =
+  typeof location !== 'undefined' && location.pathname.includes('/preview/');
+const KEY_PREFIX = IS_PREVIEW ? 'preview-' : '';
+export const STORAGE_KEY = `${KEY_PREFIX}eas-cpg-tracker-v2`;
 export const REQUEST_TIMEOUT_MS = 20000;
 // Set once someone opens a tracker other than the demo on this phone.
 // Until then the app opens on the demo tracker instead of the sign-in screen.
-export const SIGNED_IN_BEFORE_KEY = 'eas-cpg-signed-in-v1';
+export const SIGNED_IN_BEFORE_KEY = `${KEY_PREFIX}eas-cpg-signed-in-v1`;
 export const SYNC_DELAY_AFTER_EDIT_MS = 900;
 export const SYNC_DELAY_MORE_PENDING_MS = 500;
 export const SYNC_DELAY_AFTER_FAILURE_MS = 10000;
@@ -67,7 +72,7 @@ export const RELATED_REASON_TEXT = {
 // Feature 7, the update prompt. version.json is published next to index.html and names the
 // guideline export date and every file of the app (see docs/content-updates.md).
 export const VERSION_FILE_URL = 'version.json';
-export const UPDATE_STORAGE_KEY = 'eas-cpg-update-v1'; // separate from STORAGE_KEY on purpose
+export const UPDATE_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-update-v1`; // separate from STORAGE_KEY on purpose
 // Opening the app fires both start-up and "pageshow", so checks closer together are skipped.
 export const UPDATE_CHECK_MIN_INTERVAL_MS = 60000;
 
@@ -319,7 +324,7 @@ export const SCENARIO_EDITING_ENABLED = true;
 // one extra entry (APP_SETTINGS_ENTRY_ID, note = JSON), so it needs no backend change. 0 is off.
 export const SETTINGS_HASH = 'settings';
 export const STATS_HASH = 'stats'; // the Data tab of Settings
-export const THEME_STORAGE_KEY = 'eas-cpg-theme-v1';
+export const THEME_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-theme-v1`;
 export const APP_SETTINGS_ENTRY_ID = 'app-settings';
 export const REVIEW_AFTER_DAYS = { MIN: 0, MAX: 180, DEFAULT: 0 };
 
@@ -338,14 +343,14 @@ export const GOOGLE_ADDRESS_NOTE = `Google will say you’re continuing to ${new
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
 // The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
 // switch-over, offered back in the "old passcode" step.
-export const SUPABASE_SESSION_KEY = 'cpg-supabase-session-v1';
+export const SUPABASE_SESSION_KEY = `${KEY_PREFIX}cpg-supabase-session-v1`;
 // The secret kept while the person is away at Google (PKCE): only the browser that started a
 // sign-in can finish it.
-export const PKCE_VERIFIER_KEY = 'cpg-pkce-verifier-v1';
+export const PKCE_VERIFIER_KEY = `${KEY_PREFIX}cpg-pkce-verifier-v1`;
 export const PKCE_VERIFIER_BYTES = 32;
-export const OLD_PASSCODE_KEY = 'cpg-old-passcode-v1';
+export const OLD_PASSCODE_KEY = `${KEY_PREFIX}cpg-old-passcode-v1`;
 // Unsent changes of accounts signed out without being asked: { account id: { entry id: entry } }.
-export const UNSENT_BY_ACCOUNT_KEY = 'cpg-unsent-by-account-v1';
+export const UNSENT_BY_ACCOUNT_KEY = `${KEY_PREFIX}cpg-unsent-by-account-v1`;
 // Sign-in service replies that mean a renewal token is no longer good. Anything else (busy,
 // server error, a Wi-Fi sign-in page) is temporary.
 export const SESSION_ENDED_STATUSES = [400, 401, 403];

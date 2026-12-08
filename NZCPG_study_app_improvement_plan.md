@@ -12,7 +12,8 @@ Section numbers are kept because `CLAUDE.md` and code comments refer to them: 0 
 
 ## 0. How we work (rules for every session)
 
-Publishing (push to `main`) and the `content/guidelines.js` rule are in `CLAUDE.md`.
+Publishing (work on `dev`, seen at the /preview/ address; `main` goes live only when the owner
+says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 
 ### Token efficiency
 
@@ -233,10 +234,9 @@ Findings come from a review run locally at 390 px. Verify each before changing i
 against the Decisions lists in `docs/`. Where there is a design choice, give the owner options
 with their full text before building. One phase per chat; `npm run check` after each.
 
-**How it goes live (owner, 6 Dec 2026, Option B).** Phase 1 is pushed to `main` as usual.
-For Phases 2 to 6, Claude sends before and after phone screenshots (390 px, light and dark) and
-waits for the owner's OK before pushing. Before and after go side by side in one image, each
-clearly labelled "Before" and "After" (owner, 7 Dec 2026).
+**How it goes live (owner, 8 Dec 2026; replaces the screenshot OK of 6 and 7 Dec).** Phases 2
+to 6 are pushed to `dev` and the owner tries them on the preview (`CLAUDE.md`); they go live
+together when the owner says "release". Screenshots only when the owner asks.
 
 **Owner decisions (6 Dec 2026).** No 5-question or other shortened quiz: a quiz covers a whole
 guideline (or, for the Medicine test, a whole medicine). For time-based review (Medicines quiz)

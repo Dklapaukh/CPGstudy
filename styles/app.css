@@ -3541,3 +3541,21 @@ ul.sort-piece__text {
   display: block;
   margin: 0.4rem auto 0;
 }
+
+/* The preview copy (published from `dev` under /preview/) wears a small label so it is never taken
+   for the live app. It ignores taps so it never blocks a button under it. */
+.is-preview body::after {
+  content: 'Preview';
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--colour-review);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  pointer-events: none;
+}

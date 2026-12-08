@@ -11,10 +11,15 @@ import { route, showLogin, openDemo, signOut, refreshScreen } from './navigation
 import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
 import { startWithSupabase } from './accountEvents.js';
-import { SCREEN, BACKGROUND_SYNC_INTERVAL_MS } from './constants.js';
+import { SCREEN, BACKGROUND_SYNC_INTERVAL_MS, IS_PREVIEW } from './constants.js';
 
 /** Starts the app: theme, sync, listeners, then the first screen. */
 function startApp() {
+  // The preview copy says so in the tab title and a small label, so it is never taken for the live app.
+  if (IS_PREVIEW) {
+    document.title = `Preview · ${document.title}`;
+    document.documentElement.classList.add('is-preview');
+  }
   applyTheme();
   setSyncHandlers({ refreshScreen, signOut });
   attachEventListeners();
