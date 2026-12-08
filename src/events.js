@@ -37,6 +37,7 @@ import {
   answerPracticeCard,
 } from './quizState.js';
 import { renderQuizScreen } from './views/quizView.js';
+import { TODAY_STUDY } from './todayStudy.js';
 import {
   startGuidelineQuiz,
   moveCardTo,
@@ -84,6 +85,7 @@ import {
   COMMENT_CONFIRMATION_MS,
   SEARCH_PAUSE_MS,
   GUIDELINE_QUIZ_HASH,
+  QUIZ_HASH,
   MAX_QUEUE_SIZE,
   DEBRIEF_TEXTS,
   DEBRIEF_COMPETENCIES,
@@ -380,6 +382,23 @@ function startRandomGuidelineQuiz() {
  * "Quiz this guideline" on a guideline: remembers where the student is on the page, starts that
  * guideline's quiz and opens the quiz screen. Coming back is handled by route().
  */
+/**
+ * Today's study (item 18, NV-O): starts the quiz its button names. The Medicines quiz opens a
+ * session straight away; a guideline quiz starts a play of its guideline. Back returns to
+ * Activities, where the button then names the next pick.
+ */
+function startTodayStudy(button) {
+  if (button.dataset.kind === TODAY_STUDY.MEDICINES) {
+    startSession();
+    location.hash = QUIZ_HASH;
+    return;
+  }
+  state.guidelineQuizReturn = null;
+  state.guidelineQuizChoice = button.dataset.guideline;
+  startGuidelineQuiz(button.dataset.guideline);
+  location.hash = GUIDELINE_QUIZ_HASH;
+}
+
 function quizOpenGuideline() {
   if (!state.currentGuideline) return;
   state.guidelineQuizReturn = currentGuidelinePlace();
@@ -470,6 +489,7 @@ const clickActions = {
     answerPracticeCard(button.dataset.rating);
   }),
   'quiz-this-guideline': quizOpenGuideline,
+  'today-study': startTodayStudy,
   'guideline-quiz-start': changeGuidelineQuiz(startChosenGuidelineQuiz, true),
   'guideline-quiz-random': changeGuidelineQuiz(startRandomGuidelineQuiz, true),
   'guideline-quiz-up': changeGuidelineQuiz((button) => moveCardBy(cardIndexOf(button), -1)),

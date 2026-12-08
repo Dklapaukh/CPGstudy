@@ -64,6 +64,7 @@
     "src/supabaseData.js",
     "src/sync.js",
     "src/theme.js",
+    "src/todayStudy.js",
     "src/updateState.js",
     "src/updates.js",
     "src/views/accountSetupView.js",

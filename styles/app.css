@@ -435,6 +435,52 @@ h1 {
   color: var(--colour-accent-text);
 }
 /* Activities: one card-like row per activity (NV-B). */
+/* Today's study (item 18, NV-O): one full-width green button above the quiz rows that names the
+   quiz it picked; the arrow word says it starts. */
+.today-study {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.1rem 0.8rem;
+  width: 100%;
+  min-height: 72px;
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--colour-green);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.today-study__label {
+  grid-column: 1;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.today-study__name {
+  grid-column: 1;
+  font-size: 1.1rem;
+}
+.today-study small {
+  grid-column: 1;
+  font-size: 0.9rem;
+}
+.today-study__go {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  font-weight: 700;
+}
+.today-study--done {
+  display: block;
+  min-height: 0;
+  background: var(--colour-green-soft);
+  color: var(--colour-text);
+  font-weight: 600;
+}
 .activity-list {
   display: flex;
   flex-direction: column;

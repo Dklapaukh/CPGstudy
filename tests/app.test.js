@@ -353,6 +353,25 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   await sleep(30);
 });
 
+test("Today's study starts the Medicines quiz while cards are waiting (item 18, NV-O)", async () => {
+  dom.window.location.hash = '#activities';
+  await sleep(30);
+  const button = $('.today-study');
+  assert.match(button.textContent, /Today's study\s+Medicines quiz\s+\d+ cards waiting/);
+  assert.ok(
+    button.compareDocumentPosition($('.activity-list')) &
+      dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+    'above the quiz rows',
+  );
+  click(button);
+  await sleep(30);
+  assert.equal(dom.window.location.hash, '#quiz');
+  assert.ok($('.quiz-prompt'), 'a session starts straight away');
+  click($('[data-action="quiz-end"]'));
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('Practise one medicine goes through its cards without changing the schedule', async () => {
   dom.window.location.hash = '#quiz';
   await sleep(30);

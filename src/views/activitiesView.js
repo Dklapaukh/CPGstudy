@@ -1,10 +1,13 @@
 /*
- * The Activities tab home: each quiz on its own row (NV-B), then the Anonymised jobs links once
- * their addresses are real (NV-C). "Today's study" (plan section 14, item 18) will go above the
- * rows. Drawn from the state. Depends on quizState.js, logic.js, templates.js and tabBar.js.
+ * The Activities tab home: "Today's study" (plan section 14 item 18, NV-O), each quiz on its own
+ * row (NV-B), then the Anonymised jobs links once their addresses are real (NV-C).
+ * Drawn from the state. Depends on quizState.js, todayStudy.js, guidelines.js, logic.js,
+ * templates.js and tabBar.js.
  */
 import { currentStudyPlan } from '../quizState.js';
-import { addressesAreReal, plural } from '../logic.js';
+import { todayStudy, TODAY_STUDY } from '../todayStudy.js';
+import { guidelineById } from '../guidelines.js';
+import { addressesAreReal, plural, escapeHtml } from '../logic.js';
 import { quizIconHtml } from './templates.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
 import {
@@ -82,11 +85,45 @@ function jobsHtml() {
   return `${jobs}<a class="activities__link" href="${ADD_JOB_FORM_URL}" ${EXTERNAL}>Add a job you went to <span aria-hidden="true">↗</span></a>`;
 }
 
+/** "4.2 Chest pain", a guideline's number and name, escaped. */
+function guidelineName(guidelineId) {
+  const guideline = guidelineById(guidelineId);
+  return guideline ? escapeHtml(`${guideline.n} ${guideline.t}`) : '';
+}
+
+/** What Today's study names and the action its button runs, for the pick of todayStudy(). */
+function todayStudyText(pick) {
+  if (pick.kind === TODAY_STUDY.MEDICINES) {
+    return { name: 'Medicines quiz', detail: `${plural(pick.cards, 'card')} waiting` };
+  }
+  const why = pick.kind === TODAY_STUDY.LEARN_NEXT ? 'from Learn next' : 'a random guideline';
+  return { name: 'Guideline quiz', detail: `${guidelineName(pick.guidelineId)} · ${why}` };
+}
+
+/**
+ * The Today's study button above the quiz rows: it names the quiz it picked and starts it. Once
+ * every guideline was played today (rare) it says so instead.
+ */
+function todayStudyHtml() {
+  const pick = todayStudy();
+  if (!pick) {
+    return `<p class="today-study today-study--done">Today's study done ✓</p>`;
+  }
+  const { name, detail } = todayStudyText(pick);
+  const guideline = pick.guidelineId ? ` data-guideline="${escapeHtml(pick.guidelineId)}"` : '';
+  return `<button class="today-study" type="button" data-action="today-study"
+    data-kind="${pick.kind}"${guideline}><span class="today-study__label">Today's study</span>
+    <b class="today-study__name">${name}</b>
+    <small>${detail}</small>
+    <span class="today-study__go" aria-hidden="true">Start ›</span></button>`;
+}
+
 /** Draws the Activities home with its tab bar. */
 export function renderActivities() {
   const rows = quizRows().map(activityRowHtml).join('');
   app.innerHTML = `<header class="home-header">${topBarHtml()}</header>
     <div class="page-padding activities-screen"><h1 class="visually-hidden">Activities</h1>
+    ${todayStudyHtml()}
     <div class="activity-list">${rows}${jobsHtml()}</div>
     </div>${tabBarHtml(TAB.ACTIVITIES)}`;
 }
