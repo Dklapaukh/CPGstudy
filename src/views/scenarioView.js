@@ -43,7 +43,7 @@ import {
   MAX_DEBRIEF_NOTE,
 } from '../constants.js';
 import { scenarioBodyHtml, scenarioRowHtml, scenarioHref, foldHtml } from './scenarioMarkup.js';
-import { quizIconHtml } from './templates.js';
+import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 
 const app = document.getElementById('app');
 const shownScenarios = liveScenarios(scenarios, scenarioEdits);
@@ -62,10 +62,6 @@ export const scenarioFromHash = (hash) =>
   hash.startsWith(SCENARIO_HASH_PREFIX)
     ? scenarioById(hash.slice(SCENARIO_HASH_PREFIX.length))
     : undefined;
-
-/** The "Scenarios" button for the Quiz choice on the list screen. */
-export const scenariosButtonHtml = () =>
-  `<a class="quiz-button" href="#${SCENARIOS_HASH}">${quizIconHtml('pulse')}<span>Scenarios</span></a>`;
 
 /** One chip; `action` and `value` say what it sets, `tip` is its tooltip. */
 const chipHtml = (action, value, text, isOn, tip = text) =>
@@ -163,7 +159,7 @@ export function renderScenarioList() {
   const doneFold = done.length
     ? foldHtml(`Done (${done.length})`, done.map(rowHtml).join(''), false)
     : '';
-  app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
+  app.innerHTML = `${activitiesBackLinkHtml()}
     <div class="page-padding scenario-screen"><h1 class="quiz-title">Scenarios</h1>
     <p class="scenario-intro">Openings for a mentor to run. Pick your level, run the two up next,
     and finish each one to unlock the next.</p>
@@ -173,7 +169,7 @@ export function renderScenarioList() {
     <div class="scenario-level-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
       aria-valuenow="${percent}" aria-label="${escapeHtml(levelName(level))} progress"><span
       style="width: ${percent}%"></span></div>
-    ${upNext}${doneFold}${progressHtml()}</div>`;
+    ${upNext}${doneFold}${progressHtml()}</div>${activityTabBarHtml(false)}`;
 }
 
 /**

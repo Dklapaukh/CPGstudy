@@ -17,6 +17,7 @@ import { daysOffHtml, attachDaysOff } from './daysOffView.js';
 import { mentorsGroupHtml, loadMentorsOnce } from '../mentorEvents.js';
 import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
+import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
 
 const app = document.getElementById('app');
 const ITEM_HEIGHT = 40; // px, the same as .wheel__item in styles/app.css
@@ -117,11 +118,11 @@ export function renderSettingsScreen(showData = false, keepWheel = false) {
   if (openDrum) saveNow(openDrum); // a turn not yet saved is kept
   openDrum = null;
   const days = getReviewAfterDays();
-  app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
+  app.innerHTML = `<a class="back-link" href="${tabHomeHref(state.homeTab)}">‹ ${tabLabel(state.homeTab)}</a>
     <div class="page-padding settings-screen"><h1 class="quiz-title">Settings</h1>
     <span class="sync-status"></span>
     ${tabsHtml(showData)}
-    ${showData ? dataHtml() : generalHtml(days)}</div>`;
+    ${showData ? dataHtml() : generalHtml(days)}</div>${tabBarHtml(state.homeTab)}`;
   window.scrollTo(0, 0);
   if (!showData) attachListeners(days);
   if (!showData) loadMentorsOnce(redrawMentors);

@@ -57,7 +57,8 @@ test('Make an account asks for a name and shift, then opens the new account', as
   await sleep(50);
   assert.ok($('.guideline-row'));
   assert.equal($('.demo-banner'), null, 'the banner is only on the demo');
-  assert.match($('.tracker-label').textContent, /Alex/);
+  const { state } = await import('../src/state.js');
+  assert.match(state.label, /Alex/, 'the new account is open (its name shows on Settings)');
   const session = JSON.parse(localStorage.getItem('eas-cpg-tracker-v2'));
   const daysOff = JSON.parse(session.s['study-days-off'].n);
   assert.deepEqual(daysOff.roster, { pattern: '4:4', shift: 'red' }, 'the shift is saved');

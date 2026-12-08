@@ -11,16 +11,11 @@ import { quizMedicines, getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
 import { TEST_KIND, isRightAnswer } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore } from '../medicineTestState.js';
-import { MEDICINE_TEST_HASH } from '../constants.js';
-import { quizIconHtml } from './templates.js';
+import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 
 const app = document.getElementById('app');
 const BLANK = '____';
 const PERCENT = 100;
-
-/** The "Medicine test" button for the Quiz choice on the list screen. */
-export const medicineTestButtonHtml = () =>
-  `<a class="quiz-button" href="#${MEDICINE_TEST_HASH}">${quizIconHtml('clipboard')}<span>Medicine test</span></a>`;
 
 /** " · best 80%" for a medicine tested at the chosen practice level, otherwise ''. */
 function bestText(medicineId) {
@@ -158,7 +153,8 @@ export function renderMedicineTestScreen() {
         test.finished ? 'Choose another medicine' : 'End test'
       }</button>`
     : '';
-  app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
+  const isRunning = Boolean(test && !test.finished);
+  app.innerHTML = `${activitiesBackLinkHtml()}
     <div class="page-padding quiz-screen medicine-test-screen"><h1 class="quiz-title">Medicine test</h1>
-    <span class="sync-status"></span>${body}${end}</div>`;
+    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

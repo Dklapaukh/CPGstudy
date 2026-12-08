@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   escapeHtml,
+  addressesAreReal,
   escapeForPattern,
   plural,
   noteObject,
@@ -243,4 +244,11 @@ test('syncSinceTime: the newest entry time less the margin, and 0 with no entrie
   assert.equal(syncSinceTime({}, 100), 0);
   assert.equal(syncSinceTime({ a: { t: 500 }, b: { t: 900 }, c: {} }, 100), 800);
   assert.equal(syncSinceTime({ a: { t: 50 } }, 100), 0);
+});
+
+test('addressesAreReal is false while any address is empty or a placeholder', () => {
+  const placeholders = ['https://example.com/a', 'https://example.com/b'];
+  assert.equal(addressesAreReal(['https://example.com/a', 'https://real/b'], placeholders), false);
+  assert.equal(addressesAreReal(['', 'https://real/b'], placeholders), false);
+  assert.equal(addressesAreReal(['https://real/a', 'https://real/b'], placeholders), true);
 });

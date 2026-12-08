@@ -18,13 +18,8 @@ import {
 } from '../quizState.js';
 import { intervalText, masteredCount } from '../quizSchedule.js';
 import { cardPromptHtml, turnedCardHtml } from './quizMarkup.js';
-import {
-  RATING,
-  QUIZ_HASH,
-  ALL_PRACTICE_LEVELS,
-  QUIZ_MASTERED_INTERVAL_DAYS,
-} from '../constants.js';
-import { quizIconHtml } from './templates.js';
+import { RATING, ALL_PRACTICE_LEVELS, QUIZ_MASTERED_INTERVAL_DAYS } from '../constants.js';
+import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 
 const app = document.getElementById('app');
 
@@ -35,14 +30,6 @@ const RATING_BUTTONS = [
   { rating: RATING.GOOD, label: 'Good', hint: 'I remembered it' },
   { rating: RATING.EASY, label: 'Easy', hint: 'I remembered it easily' },
 ];
-
-/** The "Medicines quiz" button for the list screen, with the number of cards to study today. */
-export function quizButtonHtml() {
-  const plan = currentStudyPlan();
-  const waiting = plan.dueIds.length + plan.newIds.length;
-  const count = waiting ? ` (${waiting} today)` : '';
-  return `<a class="quiz-button" href="#${QUIZ_HASH}">${quizIconHtml('capsule')}<span>Medicines quiz${count}</span></a>`;
-}
 
 // The daily-limit dropdowns on the overview: setting name, element id and label.
 const SETTING_SELECTS = [
@@ -198,8 +185,8 @@ export function renderQuizScreen() {
         state.quiz.practiceMedicineId ? 'practice' : 'session'
       }</button>`
     : '';
-  app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
+  app.innerHTML = `${activitiesBackLinkHtml()}
     <div class="page-padding quiz-screen"><h1 class="quiz-title">Medicines quiz</h1>
-    <span class="sync-status"></span>${body}${end}</div>`;
+    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(Boolean(card))}`;
   window.scrollTo(0, 0);
 }

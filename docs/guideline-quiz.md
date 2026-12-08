@@ -1,7 +1,7 @@
 # Guideline quiz
 
-- Opened from the Quiz tab (pick a guideline or Random guideline) or from a guideline's Quiz
-  pill. From the pill, "Back to the guideline" returns to the same scroll position and unfolded
+- Opened from Activities (pick a guideline or Random guideline) or from a guideline's "Quiz
+  this guideline" link (NV-K). From the link, "Back to the guideline" returns to the same scroll position and unfolded
   headings. Everything is built from `content/guidelines.js` when a play starts, with no AI.
 - Which guidelines: those outside Medicines with a Backup, Referral and transport or Red flags
   heading, or "action list" / "checklist" in the title (85 today).
@@ -29,7 +29,7 @@
 
 ## Pick the guideline
 
-- Quiz tab, "Pick the guideline" (`#pick-guideline`, `src/sortQuiz.js`). The start screen offers
+- Activities, "Pick the guideline" (`#pick-guideline`, `src/sortQuiz.js`). The start screen offers
   Two guidelines or Three guidelines. The first guideline is picked at random from those that
   can be played (about 110 for two, 106 for three; never a medicine); the others are picked at
   random from its related guidelines, the five listed at the bottom of its page, leaving out
@@ -57,7 +57,7 @@
   stay (owner, 16 Nov 2026: up to three a play; the code asks at most two). Rationale questions
   were withdrawn.
 - Z16: best and most recent score per guideline, `quiz-order-<id>`. Guidelines with no quiz show
-  no Quiz pill.
+  no "Quiz this guideline" link.
 - PG-B (owner, Claude's numbers) and PG-C (Claude): piece rules and counts as above; colours by
   place.
 - PG-D (owner): not editable. PG-E (Claude): nothing saved but the streak day.

@@ -11,7 +11,7 @@ import { queueProgress, queueRoom } from '../queue.js';
 import { rankRelated } from '../related.js';
 import { getQueue } from '../queueState.js';
 import { relatedLinks } from '../../content/related.js';
-import { STATUS, RELATED_REASON_TEXT } from '../constants.js';
+import { STATUS, RELATED_REASON_TEXT, MAX_QUEUE_SIZE } from '../constants.js';
 
 const app = document.getElementById('app');
 
@@ -104,12 +104,11 @@ export function reviewPanelsHtml(guideline) {
   return relatedPanelHtml(guideline, getQueue());
 }
 
-/** The "To learn (n)" tab for the list screen's header. The count is left out when empty. */
-export function queueButtonHtml() {
+/** The To learn row at the foot of the progress card: how many of the 5 places are used (NV-I). */
+export function queueRowHtml() {
   const count = getQueue().filter((item) => guidelineById(item.id)).length;
-  const countHtml = count ? ` <span class="home-tab__count">(${count})</span>` : '';
-  return `<a class="queue-button home-tab" href="#queue"
-    aria-label="Guidelines to learn${count ? `, ${count}` : ''}">To learn${countHtml}</a>`;
+  return `<a class="queue-row" href="#queue"><span>To learn</span>
+    <span class="queue-row__count">${count} of ${MAX_QUEUE_SIZE} <span aria-hidden="true">›</span></span></a>`;
 }
 
 /** Draws the Guidelines to learn screen. */

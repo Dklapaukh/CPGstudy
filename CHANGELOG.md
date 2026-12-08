@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-08: Navigation (feature 29): tab bar Guidelines · Activities; quizzes listed in Activities, Back returns there;
+  "Quiz this guideline" links; jobs hidden while placeholders; `scripts/screenshots.js` for 390 px pictures.
 - 2026-12-07: Settings: dark mode first, account last; review days open from a button (no turning it while
   scrolling); staff page links for roles. Manager page: owner's People and roles; Mentors under the team table.
 - 2026-12-07: Removed the passcode screens, `?signin=`, the Apps Script backend (`backend/Code.gs`) and the passcode

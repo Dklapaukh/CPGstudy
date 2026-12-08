@@ -258,3 +258,10 @@ export function pickSuggestion(candidates, entries, randomNumber) {
   }
   return candidates[candidates.length - 1];
 }
+
+/**
+ * True when every address is a real one, that is none of them is still a placeholder (used to
+ * hide the Anonymised jobs links until both addresses are given, NV-C).
+ */
+export const addressesAreReal = (addresses, placeholders) =>
+  addresses.every((address) => address && !placeholders.includes(address));

@@ -1,5 +1,6 @@
 /*
- * Moves between screens: sign in, sign out, the list and the guideline pages.
+ * Moves between screens: sign in, sign out, the two tab homes (Guidelines and Activities), the
+ * guideline pages and the activities.
  * Depends on state.js, sync.js, guidelines.js and the screen files in views/.
  */
 import {
@@ -24,6 +25,7 @@ import {
   restoreGuidelinePlace,
 } from './views/detailView.js';
 import { renderQueueScreen, refreshQueueViews } from './views/queueView.js';
+import { renderActivities } from './views/activitiesView.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
@@ -43,6 +45,8 @@ import {
   SETTINGS_HASH,
   STATS_HASH,
   SCENARIOS_HASH,
+  ACTIVITIES_HASH,
+  TAB,
   DEMO_TRACKER_LABEL,
 } from './constants.js';
 
@@ -120,7 +124,7 @@ export function showSignup(details = {}) {
 }
 
 /**
- * Coming back to the guideline whose Quiz pill opened the quiz: ends the play (a finished one is
+ * Coming back to the guideline whose "Quiz this guideline" opened the quiz: ends the play (a finished one is
  * already saved) and puts the guideline back where the student was. Going anywhere else drops
  * the saved place, so it is never restored later by surprise.
  */
@@ -151,39 +155,38 @@ export function route() {
   const index = guidelines.findIndex((guideline) => guideline.id === id);
   const scenario = scenarioFromHash(id);
   keepScenarioReturn(id, scenario);
+  if (index < 0 && id && app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
   if (index >= 0) {
     // Remember where the list was scrolled to, so Back returns to the same place.
     if (!app.querySelector('.guideline-body')) state.listScrollY = window.scrollY;
     markGuidelineSeen(id); // the "Updated" tag lasts until the guideline is opened (feature 7)
     renderGuidelineDetail(index);
     handleQuizReturn(id);
+  } else if (id === ACTIVITIES_HASH) {
+    state.homeTab = TAB.ACTIVITIES;
+    renderActivities();
+    window.scrollTo(0, 0);
   } else if (id === QUEUE_HASH) {
-    if (app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
     renderQueueScreen();
   } else if (id === QUIZ_HASH) {
-    if (app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
     renderQuizScreen();
   } else if (id === SETTINGS_HASH || id === STATS_HASH) {
-    if (app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
     renderSettingsScreen(id === STATS_HASH);
   } else if (id === GUIDELINE_QUIZ_HASH) {
-    if (app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
     renderGuidelineQuizScreen();
     window.scrollTo(0, 0);
   } else if (id === MEDICINE_TEST_HASH) {
-    if (app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
     renderMedicineTestScreen();
     window.scrollTo(0, 0);
   } else if (id === SCENARIOS_HASH || scenario) {
-    if (app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
     if (scenario) renderScenario(scenario);
     else renderScenarioList();
     window.scrollTo(0, 0);
   } else if (id === SORT_QUIZ_HASH) {
-    if (app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
     renderSortQuizScreen();
     window.scrollTo(0, 0);
   } else {
+    state.homeTab = TAB.GUIDELINES;
     renderList();
     window.scrollTo(0, state.listScrollY);
   }
@@ -264,20 +267,19 @@ export function refreshScreen() {
   if (state.screen !== SCREEN.TRACKER) return;
   const scrollY = window.scrollY;
   applyAutoReview(); // new data may hold a newer setting or an older Complete
-  if (app.querySelector('.settings-screen')) {
-    // Nothing to redraw: redrawing would move the wheel while it is being turned.
+  if (app.querySelector('.settings-screen, .scenario-screen, .sort-quiz-screen')) {
+    // Nothing to redraw: it would move the wheel being turned, close a scenario's folds, or
+    // change a round under the learner, and nothing saved changes a scenario or a round.
   } else if (state.currentGuideline && app.querySelector('.guideline-body')) {
     refreshDetailFromState();
+  } else if (app.querySelector('.activities-screen')) {
+    renderActivities(); // the Medicines quiz's count may have changed
   } else if (app.querySelector('.queue-screen')) {
     refreshQueueViews();
   } else if (app.querySelector('.medicine-test-screen')) {
     // Only the picker is redrawn (a new practice level may have arrived): a test is never
     // interrupted.
     if (!state.medicineTest) renderMedicineTestScreen();
-  } else if (app.querySelector('.scenario-screen')) {
-    // Nothing saved changes a scenario, and redrawing would close its folds.
-  } else if (app.querySelector('.sort-quiz-screen')) {
-    // Nothing saved can change a round, so it is never redrawn under the learner.
   } else if (app.querySelector('.guideline-quiz-screen')) {
     // Only the picker is redrawn (best scores may have arrived): a play is never interrupted.
     if (!state.guidelineQuiz) renderGuidelineQuizScreen();

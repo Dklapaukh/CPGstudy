@@ -95,17 +95,34 @@ test('an account with progress shows 14 sections and 180 guidelines with counts'
   assert.equal($$('details.section-group').length, 14);
   assert.equal($$('.guideline-row').length, 180);
   assert.match($('.progress-legend').textContent, /0 of 180 complete/);
-  assert.equal($('.tracker-label').textContent, 'Sam - 2026');
+  assert.match($('.app-title').textContent, /^CPG Study/);
+  assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Guidelines');
 });
 
-test('the Quiz tab opens the choice of quizzes', async () => {
-  assert.equal($('#quiz-choice').hidden, true);
-  click($('#quiz-tab'));
-  assert.equal($('#quiz-choice').hidden, false);
-  assert.equal($('#quiz-tab').getAttribute('aria-expanded'), 'true');
-  assert.equal($$('#quiz-choice .quiz-button').length, 6);
-  click($('#quiz-tab'));
-  assert.equal($('#quiz-choice').hidden, true);
+test('the Activities tab lists each quiz on its own, and the jobs links stay hidden (NV-B, NV-C)', async () => {
+  click($('.tab-bar a[href="#activities"]'));
+  dom.window.location.hash = '#activities';
+  await sleep(30);
+  const names = $$('.activity-row b').map((name) => name.textContent);
+  assert.deepEqual(names, [
+    'Medicines quiz',
+    'Guideline quiz',
+    'Pick the guideline',
+    'Medicine test',
+    'Scenarios',
+  ]);
+  assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Activities');
+  assert.equal($(`a[href="${ANONYMISED_JOBS_URL}"]`), null, 'placeholder addresses are hidden');
+  assert.equal($(`a[href="${ADD_JOB_FORM_URL}"]`), null);
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  assert.equal(
+    $('.back-link').getAttribute('href'),
+    '#activities',
+    'Settings leads back to its tab',
+  );
+  dom.window.location.hash = '';
+  await sleep(30);
 });
 
 test('the Random guideline button opens a guideline', async () => {
@@ -269,11 +286,10 @@ test('related guidelines can be added to the review queue and are ticked off whe
   assert.equal(savedQueue.filter((queued) => queued.done).length, 1);
 });
 
-test('the To learn tab opens the Guidelines to learn screen, where a guideline can be removed', async () => {
+test('the To learn row opens the Guidelines to learn screen, where a guideline can be removed', async () => {
   dom.window.location.hash = '';
   await sleep(30);
-  const button = $('.queue-button');
-  assert.match(button.textContent, /^To learn \(\d\)$/);
+  assert.match($('.queue-row').textContent, /^To learn\s+\d of 5/);
   dom.window.location.hash = '#queue';
   await sleep(30);
   const before = $$('.queue-item').length;
@@ -285,13 +301,18 @@ test('the To learn tab opens the Guidelines to learn screen, where a guideline c
 
 test('the Medicines quiz shows a card, its answer, and saves the rating as a quiz entry', async () => {
   // Default: two new medicines a day, Adenosine (8 cards) and Adrenaline (22 cards).
-  assert.match($('.quiz-button').textContent, /^Medicines quiz \(30 today\)$/);
+  dom.window.location.hash = '#activities';
+  await sleep(30);
+  assert.equal($('.activity-row small').textContent, '30 cards to study today');
   dom.window.location.hash = '#quiz';
   await sleep(30);
+  assert.equal($('.back-link').getAttribute('href'), '#activities', 'Back returns to Activities');
+  assert.ok($('.tab-bar'), 'the tab bar shows before the session starts');
   assert.match($('.quiz-counts').textContent, /0 cards due · 2 new medicines \(30 cards\) today/);
   click($('[data-action="quiz-start"]'));
   assert.match($('.quiz-prompt').textContent, /^Adenosine – Indications$/);
   assert.equal($('.quiz-answer'), null, 'the answer is hidden until asked for');
+  assert.equal($('.tab-bar'), null, 'no tab bar while a session runs (NV-J)');
   click($('[data-action="quiz-show-answer"]'));
   assert.ok($('.quiz-answer').textContent.trim().length > 0);
   assert.equal($('.quiz-answer .comment-button'), null, 'answers have no comment buttons');
@@ -485,7 +506,6 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
   click($('[data-action="guideline-quiz-end"]'));
   dom.window.location.hash = '';
   await sleep(30);
-  assert.ok($('a[href="#guideline-quiz"]'), 'the list screen has the Guideline quiz button');
   assert.equal($('.streak-button--active').textContent.trim(), '1', 'the top bar shows the streak');
   assert.match(
     $('a[href="#cpg-3-8"] .row-quiz-score').textContent,
@@ -494,12 +514,17 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
   );
 });
 
-test('the Quiz pill opens the guideline quiz and finishing returns to the same place', async () => {
+test('Quiz this guideline opens the guideline quiz and finishing returns to the same place', async () => {
   const { state } = await import('../src/state.js');
   dom.window.location.hash = '#cpg-3-8';
   await sleep(30);
-  assert.equal($$('.status-buttons > button').length, 3, 'Review, Complete and Quiz');
-  // Unfold the second heading and scroll, then open the quiz from the pill.
+  assert.equal($$('.status-buttons > button').length, 2, 'Review and Complete only (NV-G)');
+  assert.equal(
+    $$('[data-action="quiz-this-guideline"]').length,
+    2,
+    'under the title and the notes',
+  );
+  // Unfold the second heading and scroll, then open the quiz from the link.
   click($$('.heading-section')[1].previousElementSibling);
   let scrolledTo = null;
   dom.window.scrollTo = (x, y) => {
@@ -540,7 +565,7 @@ test('the Quiz pill opens the guideline quiz and finishing returns to the same p
   await sleep(30);
 });
 
-test('guidelines without a guideline quiz have no Quiz pill', async () => {
+test('guidelines without a guideline quiz have no Quiz this guideline link', async () => {
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
   assert.equal($('[data-action="quiz-this-guideline"]'), null);
@@ -836,39 +861,29 @@ test('the sign-in screen opened from the demo has a back link, and an account re
   assert.ok($('.warning-message'));
   assert.ok($('[data-action="back-to-tracker"]'), 'a wrong password keeps the back link');
   await signIn(KIM);
-  assert.match($('.tracker-label').textContent, /Kim/);
+  assert.ok($('.home-header'), 'the account opens on Guidelines');
   const saved = JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
   assert.equal(saved.c, KIM.userId, 'the account replaced the demo on this phone');
   dom.window.location.hash = '#settings';
   await sleep(30);
+  assert.match($('.settings-screen').textContent, /Kim/, 'the account name is on Settings');
   click($('[data-action="account-sign-out"]'));
   await sleep(30);
   await signIn(SAM); // back to Sam's account for the tests that follow
 });
 
-test('Anonymised jobs and Add a job open the work pages outside the app, in a new tab (AJ-L)', async () => {
-  dom.window.location.hash = '';
-  await sleep(30);
-  const jobs = $(`#quiz-choice a[href="${ANONYMISED_JOBS_URL}"]`);
-  const addJob = $(`#quiz-choice a[href="${ADD_JOB_FORM_URL}"]`);
-  assert.match(jobs.textContent, /Anonymised jobs/);
-  assert.match(addJob.textContent, /Add a job/);
-  [jobs, addJob].forEach((link) => {
-    assert.match(link.href, /^https:\/\//);
-    assert.equal(link.target, '_blank');
-    assert.match(link.rel, /noopener/);
-  });
+test('the old in-app jobs list is gone: #jobs shows the guideline list (AJ-L)', async () => {
   dom.window.location.hash = '#jobs';
   await sleep(30);
-  assert.ok($('.home-header'), 'the old in-app list is gone: #jobs shows the guideline list');
+  assert.ok($('.home-header .guideline-row') || $('.guideline-row'));
   dom.window.location.hash = '';
   await sleep(30);
 });
 
-test('Scenarios open from the Quiz choice; a guideline opened from one links back to it', async () => {
-  dom.window.location.hash = '';
+test('Scenarios open from Activities; a guideline opened from one links back to it', async () => {
+  dom.window.location.hash = '#activities';
   await sleep(30);
-  assert.ok($('#quiz-choice a[href="#scenarios"]'), 'Scenarios is in the Quiz choice');
+  assert.ok($('.activity-row[href="#scenarios"]'), 'Scenarios is in Activities');
   dom.window.location.hash = '#scenarios';
   await sleep(30);
   // SC-X: no full list; learners pick Level 1 to 5 and see at most two scenarios not yet run.

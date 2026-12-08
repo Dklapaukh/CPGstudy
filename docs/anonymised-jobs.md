@@ -1,10 +1,11 @@
 # Anonymised jobs
 
-Quiz > **Anonymised jobs**, the sixth Quiz button, opens the SharePoint page where real jobs
+Activities > **Anonymised jobs**, after the quizzes, opens the SharePoint page where real jobs
 staff went to are kept, anonymised: interesting jobs and the lessons learnt from them, for
-mentors to use as ideas for scenarios. Under the Quiz buttons, **Add a job you went to** opens
+mentors to use as ideas for scenarios. Under it, **Add a job you went to** opens
 the work form staff send a job with. Both open in a new tab (`target="_blank"`,
-`rel="noopener noreferrer"`).
+`rel="noopener noreferrer"`). Both stay hidden while either address in `src/constants.js` is
+still a placeholder (NV-C, `docs/navigation.md`).
 
 **The app holds no job data** (AJ-L, 28 Nov 2026). Nothing about a job is sent to, kept in or
 published by the app, the backend, the Sheet, Drive or this repository. Checking a job,
@@ -31,8 +32,8 @@ one-line change; `tests/app.test.js` checks each is an https link that opens in 
   and its Drive job folders and Docs, the daily copy of approved jobs and their photos, and
   `content/anonymised-jobs.*`. Scenario photos went too, since they only ever came from jobs;
   later vitals, assessment, treatment and follow up stay as optional parts of a new scenario.
-- AJ-M (Claude): "Add a job you went to" is a plain link across the Quiz choice, under the
-  buttons, since the Anonymised jobs button now leaves the app and there is no list screen to
+- AJ-M (Claude): "Add a job you went to" is a plain link under the Anonymised jobs row in
+  Activities (first under the Quiz buttons), since the Anonymised jobs button now leaves the app and there is no list screen to
   hold it. Old `#jobs` addresses show the guideline list.
 - Superseded by AJ-L: AJ (26 Nov 2026, the in-app library), AJ-A to AJ-I (approval on the
   editor page, the job layout, lessons and links, the theme dropdown, `job|<id>` edits), AJ-J

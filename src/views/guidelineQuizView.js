@@ -16,18 +16,12 @@ import {
   percentOf,
 } from '../guidelineQuizState.js';
 import { orderHeadHtml, markedRoundHtml, choiceQuestionHtml } from './quizMarkup.js';
-import { GUIDELINE_QUIZ_HASH } from '../constants.js';
 import { CARD_LIST } from '../guidelineQuizState.js';
-import { quizIconHtml } from './templates.js';
+import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 
 const app = document.getElementById('app');
 const NEXT_BUTTON = `<button class="quiz-start-button" type="button"
   data-action="guideline-quiz-next">Next</button>`;
-
-/** The "Guideline quiz" button for the list screen. */
-export function guidelineQuizButtonHtml() {
-  return `<a class="quiz-button" href="#${GUIDELINE_QUIZ_HASH}">${quizIconHtml('book')}<span>Guideline quiz</span></a>`;
-}
 
 /** " · best 80%" for a guideline that has been played, otherwise ''. */
 function bestText(guidelineId) {
@@ -184,7 +178,7 @@ function finishedHtml() {
 }
 
 /**
- * The button under the play. Opened from a guideline's Quiz pill it is a link back to that
+ * The button under the play. Opened from a guideline's "Quiz this guideline" it is a link back to that
  * guideline (route() then puts the page back where the student was); otherwise it ends the play.
  */
 function endButtonHtml(quiz) {
@@ -199,12 +193,12 @@ function endButtonHtml(quiz) {
   }</button>`;
 }
 
-/** The link at the top: back to the guideline the quiz was opened from, or to the list. */
+/** The link at the top: back to the guideline the quiz was opened from, or to Activities. */
 function backLinkHtml() {
   const place = state.guidelineQuizReturn;
   return place
     ? `<a class="back-link" href="#${escapeHtml(place.guidelineId)}">‹ Back to the guideline</a>`
-    : '<a class="back-link" href="#">‹ All guidelines</a>';
+    : activitiesBackLinkHtml();
 }
 
 /**
@@ -234,7 +228,8 @@ export function renderGuidelineQuizScreen() {
     body = progress + saved + (step.kind === 'order' ? orderStepHtml(step) : choiceStepHtml(step));
   }
   const end = quiz ? endButtonHtml(quiz) : '';
+  const isRunning = Boolean(quiz && !quiz.finished);
   app.innerHTML = `${backLinkHtml()}
     <div class="page-padding quiz-screen guideline-quiz-screen"><h1 class="quiz-title">Guideline quiz</h1>
-    <span class="sync-status"></span>${body}${end}</div>`;
+    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

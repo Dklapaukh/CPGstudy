@@ -1,10 +1,9 @@
 /*
- * The guideline list screen: a header (tabs, quiz choice, completion ring, random button,
- * filters and search) above the sections, which are drawn as before.
+ * The Guidelines tab home: a header (top bar, completion ring, random button, To learn row,
+ * filters and search) above the sections, then the tab bar.
  * Drawn entirely from the state. Depends on state.js, guidelines.js, logic.js, templates.js and
  * guidelineQuizState.js (the most recent quiz score on each row).
  */
-import { scenariosButtonHtml } from './scenarioView.js';
 import { state } from '../state.js';
 import { guidelines, sections } from '../guidelines.js';
 import {
@@ -18,17 +17,13 @@ import {
   markedTime,
   formatUpdatedDate,
 } from '../logic.js';
-import { aiNoticeHtml, quizIconHtml } from './templates.js';
-import { queueButtonHtml } from './queueView.js';
-import { quizButtonHtml } from './quizView.js';
-import { sortQuizButtonHtml } from './sortQuizView.js';
-import { medicineTestButtonHtml } from './medicineTestView.js';
-import { guidelineQuizButtonHtml } from './guidelineQuizView.js';
+import { aiNoticeHtml } from './templates.js';
+import { queueRowHtml } from './queueView.js';
+import { topBarHtml, tabBarHtml } from './tabBar.js';
 import { footerHtml, drawUpdateStatus } from './updateView.js';
 import { lastScore } from '../guidelineQuizState.js';
-import { streakButtonHtml } from './streakView.js';
 import { isDemoTracker } from '../streakState.js';
-import { FILTER, STATUS, MESSAGES, ANONYMISED_JOBS_URL, ADD_JOB_FORM_URL } from '../constants.js';
+import { FILTER, STATUS, MESSAGES, TAB } from '../constants.js';
 
 const app = document.getElementById('app');
 const OVERALL_RING_NAME = '\u0000overall'; // cannot clash with a section name
@@ -94,61 +89,14 @@ function progressHtml(counts, total, justClosed) {
       aria-label="Random guideline" title="Random guideline">${SHUFFLE_ICON}</button></div>`;
 }
 
-// Whether the Quiz tab's choice (Medicines or Guideline) is open. Kept here so a redraw after
-// a sync does not close it.
-let quizChoiceOpen = false;
-
-/** The header tabs: Quiz (opens the choice below the tracker name) and To learn. */
-function tabsHtml() {
-  return `<nav class="home-tabs" aria-label="Sections of the app">
-    <button class="home-tab home-tab--quiz" id="quiz-tab" type="button" aria-expanded="${quizChoiceOpen}"
-      aria-controls="quiz-choice">Quiz</button>
-    ${queueButtonHtml()}</nav>`;
-}
-
-// Anonymised jobs live outside the app (AJ-L): both links open the work pages in a new tab.
-const EXTERNAL = 'target="_blank" rel="noopener noreferrer"';
-
-/** The "Anonymised jobs" button (the SharePoint page) and the "Add a job" link (the work form). */
-const jobsLinksHtml = () =>
-  `<a class="quiz-button" href="${ANONYMISED_JOBS_URL}" ${EXTERNAL}>${quizIconHtml('folder')}<span>Anonymised jobs <span aria-hidden="true">↗</span></span></a>
-  <a class="quiz-choice__link" href="${ADD_JOB_FORM_URL}" ${EXTERNAL}>Add a job you went to <span aria-hidden="true">↗</span></a>`;
-
-/** The Quiz tab's choice of quizzes, shown under the tracker name while the tab is open. */
-function quizChoiceHtml() {
-  return `<div class="quiz-choice" id="quiz-choice"${quizChoiceOpen ? '' : ' hidden'}>
-    ${quizButtonHtml()}${guidelineQuizButtonHtml()}${medicineTestButtonHtml()}${sortQuizButtonHtml()}${scenariosButtonHtml()}${jobsLinksHtml()}</div>`;
-}
-
-/** Opens and closes the Quiz tab's choice without redrawing the list. */
-function addQuizTabListener() {
-  app.querySelector('#quiz-tab').addEventListener('click', (event) => {
-    quizChoiceOpen = !quizChoiceOpen;
-    event.currentTarget.setAttribute('aria-expanded', String(quizChoiceOpen));
-    app.querySelector('#quiz-choice').hidden = !quizChoiceOpen;
-  });
-}
-
-// A standard cog for the Settings button at the right of the top bar.
-const COG_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
-  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/>
-  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
-
 /**
- * The header: one top bar with the Quiz and To learn tabs on the left and the streak and
- * Settings buttons on the right, the tracker name just below it, then the quiz choice, the
- * progress card and the title above the filter pills. Switch tracker lives on Settings.
+ * The header: the top bar (title, streak, Settings), the progress card with the To learn row,
+ * then the filter pills and search (NV-A, NV-H, NV-I). Switch tracker lives on Settings.
  */
 function homeHeaderHtml(counts, justClosed) {
-  return `<header class="home-header">
-    <div class="top-bar">${tabsHtml()}
-    <div class="top-bar__buttons">${streakButtonHtml()}
-    <a class="settings-button" href="#settings" aria-label="Settings" title="Settings">${COG_ICON}</a>
-    </div></div>
-    <b class="tracker-label">${escapeHtml(state.label)}</b>
-    ${quizChoiceHtml()}
-    <div class="home-card">${progressHtml(counts, guidelines.length, justClosed)}</div>
-    <h1>Clinical Practice Guidelines<br><span class="home-header__edition">Study Version</span></h1>
+  return `<header class="home-header">${topBarHtml()}
+    <h1 class="visually-hidden">Guidelines</h1>
+    <div class="home-card">${progressHtml(counts, guidelines.length, justClosed)}${queueRowHtml()}</div>
     ${filtersHtml(counts, guidelines.length)}</header>`;
 }
 
@@ -282,11 +230,11 @@ export function renderList() {
     ? `<div class="warning-message">${MESSAGES.STORAGE_BLOCKED}</div>`
     : '';
   app.innerHTML = `${demoBannerHtml()}${homeHeaderHtml(counts, newlyClosed.has(OVERALL_RING_NAME))}
-    <div class="page-padding">${warning}${aiNoticeHtml()}${sectionsHtml(newlyClosed)}${footerHtml()}</div>`;
+    <div class="page-padding">${warning}${aiNoticeHtml()}${sectionsHtml(newlyClosed)}${footerHtml()}</div>
+    ${tabBarHtml(TAB.GUIDELINES)}`;
   app.querySelectorAll('details.section-group').forEach((details) => {
     if (state.openSections[details.dataset.section]) details.open = true;
   });
   addRandomGuidelineButtonListener();
-  addQuizTabListener();
   drawUpdateStatus();
 }

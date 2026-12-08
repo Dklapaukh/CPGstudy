@@ -19,7 +19,9 @@ import {
   DEFAULT_HEADER_COLOUR,
   SCENARIO_HASH_PREFIX,
   MAX_ENTRY_NOTE_LENGTH,
+  TAB,
 } from '../constants.js';
+import { tabBarHtml } from './tabBar.js';
 
 const app = document.getElementById('app');
 const byId = (id) => document.getElementById(id);
@@ -35,21 +37,25 @@ const STATUS_BUTTONS = [
 const hasGuidelineQuiz = (guidelineId) =>
   quizzedGuidelines().some((quizzed) => quizzed.id === guidelineId);
 
-/**
- * The Review and Complete pills, plus a Quiz pill that opens this guideline's quiz when it has
- * one. The Quiz pill is not a status, so it has no pressed state.
- */
-function statusButtonsHtml(guidelineId, currentStatus) {
+/** The Review and Complete pills. */
+function statusButtonsHtml(currentStatus) {
   const buttons = STATUS_BUTTONS.map(
     ([code, name, text]) => `<button class="status-button status-button--${name}"
       data-action="set-status" data-status="${code}"
       aria-pressed="${currentStatus === code}">${text}</button>`,
   ).join('');
-  const quizButton = hasGuidelineQuiz(guidelineId)
-    ? `<button class="status-button status-button--quiz" type="button"
-      data-action="quiz-this-guideline">Quiz</button>`
-    : '';
-  return `<div class="status-buttons" role="group" aria-label="Status">${buttons}${quizButton}</div>`;
+  return `<div class="status-buttons" role="group" aria-label="Status">${buttons}</div>`;
+}
+
+/**
+ * The "Quiz this guideline" link, shown under the title and again below the notes (NV-G, NV-K),
+ * or nothing when the guideline has no guideline quiz. A link, not a pill, so it never looks
+ * like a status.
+ */
+function quizLinkHtml(guidelineId, placeClass) {
+  if (!hasGuidelineQuiz(guidelineId)) return '';
+  return `<button class="quiz-link ${placeClass}" type="button"
+    data-action="quiz-this-guideline">Quiz this guideline ›</button>`;
 }
 
 /** The line under the status buttons: when the guideline was last marked, or how to mark it. */
@@ -90,17 +96,18 @@ export function renderGuidelineDetail(index) {
       <div class="guideline-meta">CPG EAS ${guideline.n} St John New Zealand<br>
         Uncontrolled document exported ${documentInfo.exportedOn}<br>
         ${documentInfo.sourceLine}</div></div>
-    <div class="page-padding">${aiNoticeHtml()}<div class="guideline-body">${bodyHtml(guideline.b)}</div>
+    <div class="page-padding">${quizLinkHtml(guideline.id, 'quiz-link--top')}${aiNoticeHtml()}<div class="guideline-body">${bodyHtml(guideline.b)}</div>
       <section class="guideline-progress" aria-label="Your progress on this guideline">
-      ${statusButtonsHtml(guideline.id, getStatus(state.entries, guideline.id))}
+      ${statusButtonsHtml(getStatus(state.entries, guideline.id))}
       <p class="marked-line" id="marked-line">${markedLineText(guideline.id)}</p>
       <textarea id="notes-input" maxlength="${MAX_ENTRY_NOTE_LENGTH}"
         placeholder="Notes for this guideline (what you covered, what to revisit)"
         >${escapeHtml(entry.n || '')}</textarea>
-      <div class="save-hint"><span id="updated-date">${updated}</span><span class="sync-status"></span></div></section>
+      <div class="save-hint"><span id="updated-date">${updated}</span><span class="sync-status"></span></div>
+      ${quizLinkHtml(guideline.id, 'quiz-link--bottom')}</section>
       <div id="review-panels">${reviewPanelsHtml(guideline)}</div></div>
     <div class="neighbour-nav">${neighbourLinkHtml(guidelines[index - 1], false)}
-      ${neighbourLinkHtml(guidelines[index + 1], true)}</div>`;
+      ${neighbourLinkHtml(guidelines[index + 1], true)}</div>${tabBarHtml(TAB.GUIDELINES)}`;
   window.scrollTo(0, 0);
   state.currentGuideline = guideline;
   updateSyncStatus();
@@ -181,7 +188,7 @@ export function updateCommentHighlights() {
 
 /**
  * Where the student is on the open guideline: its id, the scroll position and which headings
- * are unfolded. Saved before the Quiz pill opens the quiz, so the quiz can come back here.
+ * are unfolded. Saved before "Quiz this guideline" opens the quiz, so the quiz can come back here.
  */
 export function currentGuidelinePlace() {
   return {

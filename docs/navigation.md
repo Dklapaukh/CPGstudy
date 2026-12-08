@@ -1,0 +1,56 @@
+# Navigation sections
+
+The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
+
+- A bottom tab bar, Guidelines · Activities, each with an icon and a label; the current tab has
+  a tinted pill and `aria-current`. Skills joins it with the skills tracker (feature 30).
+- The two tab homes share the top bar: "CPG Study" over "EAS Clinical Practice Guidelines" on
+  the left, the streak rat and Settings on the right.
+- Guidelines (`#`, `src/views/listView.js`): the progress card (rings, random guideline, a To
+  learn row with "n of 5"), filters, search and the sections.
+- Activities (`#activities`, `src/views/activitiesView.js`): one row per quiz with a short line
+  under its name (the Medicines quiz's says how many cards are waiting today), in the order
+  Medicines quiz, Guideline quiz, Pick the guideline, Medicine test, Scenarios. "Today's study"
+  (plan section 14, item 18) will go above them. Anonymised jobs and "Add a job you went to"
+  follow once both addresses in `src/constants.js` are real (`addressesAreReal`).
+- The tab bar shows on both homes, guideline pages (Guidelines), Settings (the tab it was opened
+  from, which its Back link returns to) and each activity's start or finish screen
+  (Activities). It is hidden while a Medicines quiz session, guideline quiz play, Medicine test,
+  Pick the guideline round or a scenario is running.
+- Back from an activity goes to Activities; from a guideline quiz opened by "Quiz this
+  guideline" it goes back to the guideline (as before).
+- Guideline pages: Review and Complete only; "Quiz this guideline ›" under the title and again
+  below the notes when the guideline has a guideline quiz.
+- Screenshots: `node scripts/screenshots.js shoot <dir> [--root <checkout>] [--full]
+[name=hash[!selector]...]` (390 px, light and dark, on the demo, offline) and `compare
+<before> <after> <out>` for labelled Before/After pictures side by side. Needs Chrome
+  (`CHROME_PATH` for another build).
+
+## Decisions
+
+Owner, 8 Dec 2026:
+
+- NV-A: bottom tab bar Guidelines · Activities · Skills, icon and label; the top bar keeps the
+  title, streak rat and Settings.
+- NV-B: Activities lists the quizzes separately, not grouped: Medicines quiz, Guideline quiz,
+  Pick the guideline, Medicine test, Scenarios; room at the top for "Today's study".
+- NV-C: Anonymised jobs (quiz link and "Add a job" form link) live in Activities but stay
+  hidden while `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
+  placeholders.
+- NV-D: the Skills tab is hidden until the skills tracker (feature 30) is built, after the
+  Phase 2 consistency and clarity work.
+- NV-E: the manager and editor pages stay separate pages.
+- NV-F: the streak rat stays in the top bar and the progress rings on Guidelines (to be
+  confirmed with a mockup).
+- NV-G: each tab has its own home, so Back from a quiz returns to Activities; guideline pages
+  get a "Quiz this guideline" link instead of a Quiz button beside Review/Complete.
+
+Owner, 8 Dec 2026, from the mockup:
+
+- NV-H: top bar title "CPG Study" with "EAS Clinical Practice Guidelines" beneath, on every
+  tab; the big heading above the filters goes.
+- NV-I: "To learn" opens from a row at the bottom of the progress card on Guidelines.
+- NV-J: the tab bar shows on both tab homes, guideline pages, Settings and each quiz's start
+  screen, and is hidden while a round, test or scenario is running (End is the way out).
+- NV-K: "Quiz this guideline" appears under the guideline's title and again below the notes.
+- This replaces Phase 2's "design the home screen once" step and covers Phase 2 items 2 to 5.

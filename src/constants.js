@@ -171,6 +171,10 @@ export const MEDICINE_TEST_ENTRY_PREFIX = 'medicine-test-';
 // #scenario-<id>. Finishing one saves its run and debrief (decision 18 Nov 2026, C3) as one extra
 // entry (SCENARIO_RUN_ENTRY_PREFIX + scenario id, note = JSON), so it needs no backend change.
 export const SCENARIOS_HASH = 'scenarios';
+// The bottom tab bar (docs/navigation.md). The Skills tab stays out until the skills tracker
+// is built (NV-D). Each tab has its own home; ACTIVITIES_HASH is the Activities home.
+export const TAB = { GUIDELINES: 'guidelines', ACTIVITIES: 'activities' };
+export const ACTIVITIES_HASH = 'activities';
 export const SCENARIO_RUN_ENTRY_PREFIX = 'scenario-run-';
 // Only the latest runs are kept and each debrief text is cut to MAX_DEBRIEF_NOTE; older runs are
 // dropped until the entry's note fits MAX_SCENARIO_RECORD, under the backend's 5000 characters.
@@ -308,7 +312,12 @@ export const SCENARIO_VITALS = [
 // Anonymised jobs (docs/anonymised-jobs.md, AJ-L): kept outside the app, which holds no job
 // data. The Quiz choice's "Anonymised jobs" button opens the SharePoint page that holds them and
 // its "Add a job" link opens the work form staff send a job with, each in a new tab.
-// PLACEHOLDERS: replace both with the real addresses (plan section 8).
+// PLACEHOLDERS: replace both with the real addresses (plan section 8). Activities hides both
+// links while either is still one of PLACEHOLDER_JOB_ADDRESSES (NV-C).
+export const PLACEHOLDER_JOB_ADDRESSES = [
+  'https://example.sharepoint.com/sites/anonymised-jobs',
+  'https://forms.office.com/add-a-job',
+];
 export const ANONYMISED_JOBS_URL = 'https://example.sharepoint.com/sites/anonymised-jobs';
 export const ADD_JOB_FORM_URL = 'https://forms.office.com/add-a-job';
 // Scenario editing on the editor page. Paused 25 Nov 2026 while editors reviewed the scenarios

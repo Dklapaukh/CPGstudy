@@ -300,20 +300,6 @@ h1 {
   padding: 1rem 0.8rem 0.4rem;
   margin-bottom: 0.4rem;
 }
-/* The title sits just above the filter pills, with the edition on its own line. */
-.home-header h1 {
-  font-size: 1.625rem;
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  margin: 1rem 0 0;
-}
-.home-header__edition {
-  color: var(--header-muted);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0;
-}
 .home-header .filter-chips {
   margin-top: 0.6rem;
 }
@@ -349,96 +335,168 @@ h1 {
 .settings-button:active {
   transform: scale(0.96);
 }
-/* Home top bar: the Quiz and To learn tabs share the row with the streak and Settings buttons;
-   the tracker name sits on its own line just below. */
+/* Home top bar: the title on the left, the streak and Settings buttons on the right. */
 .home-header .top-bar {
-  margin-bottom: 0.5rem;
-}
-.home-header .tracker-label {
-  display: block;
   margin-bottom: 0.8rem;
 }
-.home-tabs {
-  display: flex;
-  gap: 0.4rem;
-  min-width: 0;
-  overflow-x: auto;
-}
-.home-tab {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-height: 40px;
-  padding: 0 0.8rem;
-  border: 1px solid var(--header-border);
-  border-radius: 999px;
-  background: var(--header-control);
-  box-shadow: var(--shadow-card);
-  color: var(--header-text);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-}
-/* Chosen tab and filter, and the Quiz tab open or closed: white with a green outline and
-   green text, like the progress card. */
-.home-tab--quiz,
-.home-tab[aria-expanded='true'],
+/* The chosen filter: white with a green outline and green text, like the progress card. */
 .home-header .filter-chip[aria-pressed='true'] {
   background: var(--header-control);
   border: 1.5px solid var(--colour-accent-text);
   color: var(--colour-accent-text);
   font-weight: 600;
 }
-.home-tab__count {
-  color: var(--header-accent);
-  font-weight: 600;
-}
-.quiz-choice {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-bottom: 0.8rem;
-}
-.quiz-choice[hidden] {
-  display: none;
-}
-.quiz-button {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.4rem;
-  min-height: 76px;
-  padding: 0.8rem;
-  border: 1px solid var(--header-border);
-  border-radius: 14px;
-  background: var(--header-card);
-  box-shadow: var(--shadow-card);
-  color: var(--header-text);
-  font-weight: 600;
-  line-height: 1.3;
-  text-decoration: none;
-}
-/* "Add a job you went to": a plain link across the whole choice, under the buttons. */
-.quiz-choice__link {
-  grid-column: 1 / -1;
-  justify-self: center;
-  padding: 0.5rem;
-  color: var(--colour-accent-text);
-  font-weight: 600;
-}
 .quiz-button__icon {
-  width: 30px;
-  height: 30px;
-  padding: 6px;
-  border-radius: 8px;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 9px;
+  border-radius: 12px;
   background: var(--colour-green-soft);
   color: var(--colour-accent-text);
 }
-/* The overall progress card has the same green outline as the chosen Quiz tab. */
+/* The app's title in the top bar of both tab homes (NV-H), with the full name under it. */
+.app-title {
+  margin: 0;
+  min-width: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.app-title small {
+  display: block;
+  color: var(--header-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+/* The To learn row at the foot of the progress card (NV-I). */
+.queue-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--colour-line);
+  color: var(--header-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.queue-row__count {
+  color: var(--colour-accent-text);
+}
+/* Activities: one card-like row per activity (NV-B). */
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.activity-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 64px;
+  padding: 0.8rem;
+  border: 1px solid var(--pill-border);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--colour-text);
+  text-decoration: none;
+}
+.activity-row__text {
+  flex: 1;
+  min-width: 0;
+}
+.activity-row__text b {
+  display: block;
+}
+.activity-row__text small {
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.activity-row__arrow {
+  color: var(--colour-muted);
+  font-size: 1.4rem;
+}
+.activity-row:active {
+  transform: scale(0.98);
+}
+/* "Add a job you went to": a plain link under the Anonymised jobs row. */
+.activities__link {
+  align-self: center;
+  padding: 0.6rem;
+  color: var(--colour-accent-text);
+  font-weight: 600;
+}
+/* The bottom tab bar (NV-A): fixed to the foot of the screen, as wide as the app. The page gets
+   room under it so the last line and the report link are never hidden. */
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0.3rem 0 calc(0.4rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--colour-line);
+  background: var(--colour-surface);
+}
+body:has(.tab-bar) {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+.tab-bar__tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 52px;
+  color: var(--colour-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tab-bar__pill {
+  display: flex;
+  padding: 0.2rem 1.1rem;
+  border-radius: 999px;
+}
+.tab-bar__icon {
+  width: 24px;
+  height: 24px;
+}
+/* The current tab: green label and a tinted pill behind its icon (never colour alone: the
+   pill shows too, and screen readers hear aria-current). */
+.tab-bar__tab[aria-current='page'] {
+  color: var(--colour-accent-text);
+}
+.tab-bar__tab[aria-current='page'] .tab-bar__pill {
+  background: var(--colour-green-soft);
+}
+/* "Quiz this guideline": a link-like button under the title and below the notes (NV-K). */
+.quiz-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quiz-link--top {
+  margin-top: 0.3rem;
+}
+/* The overall progress card has the same green outline as the chosen filter. */
 .home-card {
   background: var(--header-card);
   border: 1.5px solid var(--colour-accent-text);
@@ -476,8 +534,7 @@ h1 {
   width: 26px;
   height: 26px;
 }
-.random-button:active,
-.home-tab:active {
+.random-button:active {
   transform: scale(0.96);
 }
 /* The four filters always sit on one line: they share the width, and shrink their text on
@@ -683,15 +740,11 @@ h1 {
   --streak-border: #f5c451;
   color-scheme: dark;
 }
-/* Dark mode keeps its filled green for the chosen filter and its tinted chosen tab. */
+/* Dark mode keeps its filled green for the chosen filter. */
 :root[data-theme='dark'] .home-header .filter-chip[aria-pressed='true'] {
   background: var(--colour-green);
   border-color: var(--colour-green);
   color: #fff;
-}
-:root[data-theme='dark'] .home-tab[aria-expanded='true'] {
-  background: var(--colour-green-soft);
-  color: var(--colour-text);
 }
 :root[data-theme='dark'] .settings-button {
   color: var(--colour-green);
@@ -738,7 +791,6 @@ h1 {
 }
 :root[data-theme='dark'] .feedback-link,
 :root[data-theme='dark'] .settings-switch-button,
-:root[data-theme='dark'] .home-tab__count,
 :root[data-theme='dark'] .home-header .switch-button,
 :root[data-theme='dark'] .marked-date--complete,
 :root[data-theme='dark'] .updated-tag {
@@ -958,12 +1010,6 @@ details.section-group > summary .section-count {
   background: var(--colour-review);
   border-color: var(--colour-review);
   color: #fff;
-}
-/* Quiz opens this guideline's quiz; it is an action, not a status, so it is outlined. */
-.status-button--quiz {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--colour-green);
-  color: var(--colour-green);
 }
 textarea {
   width: 100%;

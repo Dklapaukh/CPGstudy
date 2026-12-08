@@ -318,7 +318,7 @@ function startRandomGuidelineQuiz() {
 }
 
 /**
- * The Quiz pill on a guideline: remembers where the student is on the page, starts that
+ * "Quiz this guideline" on a guideline: remembers where the student is on the page, starts that
  * guideline's quiz and opens the quiz screen. Coming back is handled by route().
  */
 function quizOpenGuideline() {

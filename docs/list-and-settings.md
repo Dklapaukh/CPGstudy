@@ -1,13 +1,12 @@
 # List, marking and settings
 
-- Header: one top bar with the Quiz and To learn tabs on the left and the streak rat and
-  Settings cog on the right; the tracker name sits just below it. Quiz opens the choices, each
-  with a small icon (Medicines quiz, Guideline quiz, Medicine test, Pick the guideline,
-  Scenarios);
+- The Guidelines tab home ([Navigation](navigation.md)): the top bar (title, streak rat,
+  Settings cog), then the progress card with its To learn row, the filters, search and the
+  sections. The account's name is on Settings. In the progress card,
   a round button opens a random guideline (weights in `SUGGESTION_WEIGHT`; from the one open
   section if exactly one is open).
-- A guideline page has Review and Complete (no Incomplete), plus Quiz when it has a guideline
-  quiz. Pressing Review or Complete, even when already selected, sets the marked date shown on
+- A guideline page has Review and Complete (no Incomplete), and "Quiz this guideline" under
+  the title and below the notes when it has a guideline quiz. Pressing Review or Complete, even when already selected, sets the marked date shown on
   its list row. Opening a guideline or editing its notes does not.
 - Settings has two tabs. General, settings first: dark mode (this phone only); "Mark for
   review after Complete", a button showing the days (0 = off, up to 180; shared with the

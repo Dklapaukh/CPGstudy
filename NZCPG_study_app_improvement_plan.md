@@ -75,6 +75,8 @@ Publishing (push to `main`) and the `content/guidelines.js` rule are in `CLAUDE.
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Planned 3 Dec 2026, after feature 25 (SEC-A) |
 | 28   | UX and microinteractions, six phases (section 14)                | Phase 1 done 6 Dec 2026 (MT-G)           |
+| 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Decided 8 Dec 2026 (NV-A to NV-G); building |
+| 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 
 ### 8.2 Decisions
 
@@ -83,7 +85,7 @@ comments: list and queue (L to S, R4, R8) in `list-and-settings.md`; PDF and upd
 V, Y, R13) in `content-updates.md`; medicines quiz (E, Z1 to Z22, GM-A) in `medicines-quiz.md`;
 guideline quiz (Z12 to Z16, PG-) in `guideline-quiz.md`; MT- in `medicine-test.md`; MV-, SC-G in
 `manager.md`; ED-, SC-D in `editor.md`; ST- in `streak-and-stats.md`; SB- in `supabase.md`; SEC- in `security.md`; SC- in `scenarios.md`;
-SC-K, SC-N to SC-U in `scenario-variations.md`; AJ- in `anonymised-jobs.md`; C2, C4, C5 in `backend.md`.
+SC-K, SC-N to SC-U in `scenario-variations.md`; NV- in `navigation.md`; AJ- in `anonymised-jobs.md`; C2, C4, C5 in `backend.md`.
 
 Decisions across the whole app:
 
@@ -184,8 +186,8 @@ Supabase (feature 25, `docs/supabase.md`); the Apps Script backend, the passcode
 removed (SB-O, 7 Dec 2026, bringing SB-L's 5 Jan 2027 forward). The screen tests run on the fake
 Supabase (`tests/fakeSupabaseBrowser.js`). Streak days off (24) and the read-only demo (26) have automatic tests only,
 not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4 task 2).
-UX plan (section 14): Phase 1 done 6 Dec (MT-G); next is Phase 2, starting with the
-home-screen design and the screenshot script. 7 Dec (owner's request): Settings reordered with
+UX plan (section 14): Phase 1 done 6 Dec (MT-G). Phase 2: the navigation sections (feature 29,
+NV-A to NV-K, covering items 2 to 5) built 8 Dec with `scripts/screenshots.js`; items 6 to 8 next. 7 Dec (owner's request): Settings reordered with
 the review-days wheel behind a button (covers Phase 6 item 21), staff page links, and the
 owner's People and roles on the manager page (8.4 task 8).
 
@@ -245,8 +247,9 @@ consistency matters most: encourage regular study, not shorter sessions.
 
 **Before the phases that need them.**
 
-- Before Phase 2: design the home screen once for items 3, 4, 6, 18 and 22, then build it in
-  stages; add a script that takes 390 px screenshots in light and dark.
+- Before Phase 2: the navigation sections (feature 29, `docs/navigation.md`, owner 8 Dec 2026)
+  replace "design the home screen once" and cover items 2 to 5; screenshots with
+  `node scripts/screenshots.js` (390 px, light and dark, Before/After side by side).
 - Before Phase 3: shared motion timings (CSS custom properties), one reduced-motion rule, and a
   way to animate across redraws that keeps style guide rule 7 (animate the new element, as
   `completion-ring--just-closed` does).

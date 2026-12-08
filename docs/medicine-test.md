@@ -1,6 +1,6 @@
 # Medicine test
 
-- Quiz tab, "Medicine test" (`#medicine-test`, `src/medicineTest.js`): one medicine's cards
+- Activities, "Medicine test" (`#medicine-test`, `src/medicineTest.js`): one medicine's cards
   (at the practice level chosen on its screen, the same setting as the Medicines quiz's) as
   questions, in card order, one per card that can
   be asked (about 390 of 415 cards; Adrenaline 22).

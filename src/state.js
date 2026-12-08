@@ -10,6 +10,7 @@ import {
   SIGNED_IN_BEFORE_KEY,
   SCREEN,
   FILTER,
+  TAB,
   DEMO_TRACKER_LABEL,
   UNSENT_BY_ACCOUNT_KEY,
 } from './constants.js';
@@ -34,6 +35,7 @@ export const state = {
   filter: FILTER.ALL,
   searchText: '',
   listScrollY: 0,
+  homeTab: TAB.GUIDELINES, // the tab home last opened, which Settings leads back to
   openSections: {}, // section name -> true while open
   currentGuideline: null,
   // Medicines quiz session { queue: [card ids], revealed, answered }, or null. Memory only; the

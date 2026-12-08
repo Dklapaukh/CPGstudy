@@ -11,17 +11,12 @@ import { escapeHtml } from '../logic.js';
 import { guidelineById } from '../guidelines.js';
 import { SORT_GROUP_SIZES } from '../sortQuiz.js';
 import { nextUnplacedIndex, sortStartGuidelines } from '../sortQuizState.js';
-import { SORT_QUIZ_HASH } from '../constants.js';
-import { quizIconHtml } from './templates.js';
+import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 
 const app = document.getElementById('app');
 const GROUP_SIZE_TEXT = { 2: 'Two guidelines', 3: 'Three guidelines' };
 // Two guidelines fit side by side on a phone; three are laid out as rows.
 const ROWS_FROM = 3;
-
-/** The "Pick the guideline" button for the Quiz choice on the list screen. */
-export const sortQuizButtonHtml = () =>
-  `<a class="quiz-button" href="#${SORT_QUIZ_HASH}">${quizIconHtml('grid')}<span>Pick the guideline</span></a>`;
 
 /** The layout modifier for the header, buttons and boxes: rows for three guidelines. */
 const layoutClass = (quiz, block) =>
@@ -169,7 +164,8 @@ export function renderSortQuizScreen() {
   const end = quiz
     ? '<button class="quiz-end-button" type="button" data-action="sort-end">End</button>'
     : '';
-  app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
+  const isRunning = Boolean(quiz && !quiz.checked);
+  app.innerHTML = `${activitiesBackLinkHtml()}
     <div class="page-padding quiz-screen sort-quiz-screen"><h1 class="quiz-title">Pick the guideline</h1>
-    <span class="sync-status"></span>${body}${end}</div>`;
+    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

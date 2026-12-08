@@ -64,6 +64,7 @@
     "src/updateState.js",
     "src/updates.js",
     "src/views/accountSetupView.js",
+    "src/views/activitiesView.js",
     "src/views/commentPanel.js",
     "src/views/dataView.js",
     "src/views/daysOffView.js",
@@ -84,6 +85,7 @@
     "src/views/sortDrag.js",
     "src/views/sortQuizView.js",
     "src/views/streakView.js",
+    "src/views/tabBar.js",
     "src/views/templates.js",
     "src/views/updateView.js"
   ]
