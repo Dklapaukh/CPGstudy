@@ -212,7 +212,7 @@ test('changing status and notes saves, then shows Saved', async () => {
 });
 
 test('the comment button opens a panel with a report button, and saving adds a note line', async () => {
-  // Item 23 (PG-K): 💬 shows only on the point tapped, one point at a time.
+  // Item 23 (CM-A): 💬 shows only on the point tapped, one point at a time.
   const [first, second] = $$('.bullet-row');
   assert.equal($('.comment-point--shown'), null, 'no 💬 shown at first');
   click(first.querySelector('span'));

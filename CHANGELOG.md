@@ -5,10 +5,12 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Phases 5 and 6 done: decisions GM-B, GM-C, NV-O, PG-J, CM-A, MO-J, MO-K in their docs; plan 13 and 14,
+  behaviour checklist; the study baseline query is plan 8.4 item 6 for the owner.
 - 2026-12-08: PDF updates merge themselves and start `checks` on `main` when `npm run check` passes and nothing is
   flagged (formatting, new or removed guidelines, practice levels); otherwise they wait (D2, plan 8.5 item 3).
 - 2026-12-08: Guideline pages: the 💬 shows only on a point once it is tapped (one at a time) and on points with a
-  comment; it stays reachable by keyboard and screen reader (plan 14 item 23, PG-K).
+  comment; it stays reachable by keyboard and screen reader (plan 14 item 23, CM-A).
 - 2026-12-08: Guideline quiz and Pick the guideline's "Change guideline": a search box over guidelines grouped by
   section, Learn next first; a tap starts it (plan 14 item 22, PG-J).
 - 2026-12-08: Dropdowns look like the app's own fields (border, rounded corners, chevron, dark mode) and still open

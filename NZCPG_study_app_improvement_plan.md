@@ -78,8 +78,8 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Live 5 Dec 2026; Apps Script removed 7 Dec (SB-O) |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; the after-move items open (SEC-A) |
-| 28   | UX and microinteractions, six phases (section 14)                | Phase 1 done 6 Dec 2026 (MT-G)           |
-| 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Decided 8 Dec 2026 (NV-A to NV-G); building |
+| 28   | UX and microinteractions, six phases (section 14)                | All six phases built 8 Dec 2026; on `dev` until release |
+| 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 
 ### 8.2 Decisions
@@ -120,8 +120,10 @@ says it is done.
 
 **Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
 
-1. UX Phases 2 to 4 (section 14): navigation tabs, Learn next, End asks first, motion and quiz
-   feel.
+1. UX Phases 2 to 6 (section 14): navigation tabs, Learn next, End asks first, motion and quiz
+   feel; Phases 5 and 6: Today's study on Activities, the Medicines quiz finish screen (finish a
+   session or a Practise run), "Next:" milestones and "Each medicine", the guideline picker
+   (Guideline quiz and "Change guideline"), styled dropdowns, 💬 only on a tapped point.
 2. Streak days off (feature 24) and the read-only demo (feature 26) on a phone.
 3. Sign in with Google on a phone, including from the home-screen icon.
 
@@ -133,22 +135,25 @@ says it is done.
    Run (safe to repeat). Then give roles and teams in People and roles, not the Table Editor.
 5. No unpublished scenario id is over 27 characters (nothing back is right):
    `select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
+6. Study baseline before Phase 5 goes live (section 14): run this and paste the one row of
+   numbers to Claude, who records it in section 14 to compare after the release:
+   `with t as (select (now() at time zone 'Pacific/Auckland')::date - date '1970-01-01' as today), d as (select e.user_id, x::int as day from public.entries e, jsonb_array_elements_text(e.n::jsonb -> 'days') x where e.id = 'study-streak') select count(distinct user_id) as learners_ever, count(distinct user_id) filter (where day > today - 28) as learners_28d, count(*) filter (where day > today - 28) as study_days_28d, count(distinct user_id) filter (where day > today - 7) as learners_7d, count(*) filter (where day > today - 7) as study_days_7d from d, t;`
 
 **When they come up**
 
-6. Give the two Anonymised jobs addresses (AJ-L): the SharePoint page and the Add a job work
+7. Give the two Anonymised jobs addresses (AJ-L): the SharePoint page and the Add a job work
    form. Until then `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
    placeholders, so the jobs button and link stay hidden.
-7. Ask editors to review the 9 Claude-drafted scenarios listed in section 13.
-8. Email filter on the subject "NZCPG study app:" for the report address.
-9. Morphine 14.32: tell the guideline coordinator the PDF page is cut short.
-10. When the first real PDF update arrives before the next release (D2 starts working once
+8. Ask editors to review the 9 Claude-drafted scenarios listed in section 13.
+9. Email filter on the subject "NZCPG study app:" for the report address.
+10. Morphine 14.32: tell the guideline coordinator the PDF page is cut short.
+11. When the first real PDF update arrives before the next release (D2 starts working once
     `pdf-check.yml` reaches `main`): read the "Check formatting" list in the pull request and run
     `node scripts/practice-level-review.js` on its branch before merging. After the release, a
     PDF pull request that waits for you lists why; check those points, then merge.
-11. If commits stop for 60 days, GitHub pauses the daily PDF check: press "Enable workflow" on
+12. If commits stop for 60 days, GitHub pauses the daily PDF check: press "Enable workflow" on
     the Actions tab, "pdf-check".
-12. From 5 Jan 2027 (SB-L): delete the Google Sheet, its copy "CPG backup 5 Dec 2026 (do not
+13. From 5 Jan 2027 (SB-L): delete the Google Sheet, its copy "CPG backup 5 Dec 2026 (do not
     edit)" and the "CPG scenario submissions" Drive folder, after moving any submitted job worth
     keeping to SharePoint.
 
@@ -224,8 +229,9 @@ Goal: a programmer who does not know the project can read any function once and 
 
 **Now (8 Dec 2026).** Features 1 to 26 are live on `main`; everyone signs in through Supabase
 (feature 25, `docs/supabase.md`). On `dev`, waiting for the owner on the preview (8.4): UX
-Phases 2 to 4 (navigation NV-A to NV-N, motion MO-A to MO-I, `docs/navigation.md`,
-`docs/motion.md`) and the 8.5 review changes. Phase 6 item 21 done 7 Dec. Anonymised jobs (23)
+Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J, CM-A;
+`docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes. The UX plan (feature 28)
+is built; the Phase 5 baseline waits for the owner's numbers (8.4 item 6). Anonymised jobs (23)
 wait for the two addresses.
 
 **Scenarios.** 49 scenarios (Common 23, Undifferentiated 9, Complex 17), two tags (complexity;
@@ -241,7 +247,7 @@ Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-s
 
 **Next.**
 
-1. Section 14, one phase per chat, in order (Phases 5 and 6 together), with the `ux-phase` skill.
+1. After the owner tries Phases 2 to 6 on the preview: fix what they find, then "release".
 2. Editors review the 9 new Complex scenarios. Ideas not yet written: anaphylaxis needing IV
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
@@ -278,24 +284,30 @@ guideline (or, for the Medicine test, a whole medicine). For time-based review (
 consistency matters most: encourage regular study, not shorter sessions.
 
 **Before Phase 5:** record how often learners study now (from `study-streak`), as a baseline.
+Not yet recorded: Claude cannot read the live database, so the query is 8.4 item 6; compare
+the same numbers about four weeks after the release.
 
 **Phases 1 to 4: done** (6 to 8 Dec 2026; items 1 to 16). Phase 1 accuracy (MT-G,
 `docs/medicine-test.md`); Phase 2 navigation and clarity (NV-A to NV-N, `docs/navigation.md`);
 Phase 3 everyday feedback and Phase 4 quiz feel (MO-A to MO-I, `docs/motion.md`). Item texts are
 in the git history of this file.
 
-**Phase 5: Motivation and consistency**
+**Phase 5: Motivation and consistency** (done 8 Dec 2026 on `dev`)
 
-17. Richer Medicines quiz finish screen: the rat, what you got right and what's due next.
-18. One "Today's study" button that picks the activity, never a shortened one.
-19. Mastery shown per medicine, with nearby milestones.
+17. Richer Medicines quiz finish screen. **Done (GM-B, MO-J):** the rat hops once, numbers
+    count up, ratings, newly mastered, due next.
+18. One "Today's study" button. **Done (NV-O):** Medicines quiz, then Learn next guidelines,
+    then a random guideline.
+19. Mastery per medicine with nearby milestones. **Done (GM-C):** "Next:" line and a folded
+    "Each medicine" list.
 
-**Phase 6: Polish (done in the same chat as Phase 5, owner 8 Dec 2026)**
+**Phase 6: Polish** (done 8 Dec 2026 on `dev`, with Phase 5)
 
-20. Style the native-looking dropdowns.
+20. Style the dropdowns. **Done (MO-K):** the app's field look, the phone's own picker.
 21. Shrink the review-after-days wheel in Settings. **Done 7 Dec** (behind a button).
-22. Make choosing from 85 guidelines quicker (search or section grouping).
-23. Reduce the noise of a comment icon on every bullet.
+22. Quicker choice from 85 guidelines. **Done (PG-J):** search over a list by section, Learn
+    next first; also for "Change guideline".
+23. Less noise from 💬 on every point. **Done (CM-A):** shown on the tapped point only.
 
 **Motion rules.** Learning screens stay distraction free: motion only where it shows what
 changed; fun and gamification come after a period of focus, never during it (owner, 8 Dec 2026,

@@ -10,8 +10,13 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
   learn row with "n of 5"), filters, search and the sections.
 - Activities (`#activities`, `src/views/activitiesView.js`): one row per quiz with a short line
   under its name (the Medicines quiz's says how many cards are waiting today), in the order
-  Medicines quiz, Guideline quiz, Pick the guideline, Medicine test, Scenarios. "Today's study"
-  (plan section 14, item 18) will go above them. Anonymised jobs and "Add a job you went to"
+  Medicines quiz, Guideline quiz, Pick the guideline, Medicine test, Scenarios.
+- "Today's study" (`src/todayStudy.js`) is a green button above them that names its pick and
+  starts it: the Medicines quiz (a session starts at once) while cards wait today; then a
+  guideline quiz for each Learn next guideline not ticked off and not played today; then a
+  random guideline not played today, the same one all day until it is played. Scenarios are
+  left out (they need a mentor). If every guideline was played today it reads "Today's study
+  done ✓". Anonymised jobs and "Add a job you went to"
   follow once both addresses in `src/constants.js` are real (`addressesAreReal`).
 - The tab bar shows on both homes, guideline pages (Guidelines), Settings (the tab it was opened
   from, which its Back link returns to) and each activity's start or finish screen
@@ -67,5 +72,10 @@ Owner, 8 Dec 2026, plan section 14 items 6 to 8:
 - NV-M: End asks first, in the app's own style, once a Guideline quiz, Medicine test or Pick the
   guideline round has an answer; the Medicines quiz's End session never asks.
 - NV-N: Pick the guideline names each guideline once: its box is headed by a button with its
-  number and name, tapped to place the piece or dragged onto; "Change guideline ▾" sits in the
+  number and name, tapped to place the piece or dragged onto; "Change guideline ▾" (opening the picker, PG-J) sits in the
   first box. The separate header and CPG-number buttons are gone.
+
+Owner, 8 Dec 2026, plan section 14 item 18:
+
+- NV-O: Today's study picks "Medicines first, then guidelines on the learn next list then a
+  random guideline"; always a whole quiz (UX-A).

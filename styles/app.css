@@ -1338,7 +1338,7 @@ textarea {
   min-width: 44px;
   min-height: 44px;
   margin: -0.4rem 0;
-  /* Hidden until its point is tapped (item 23, PG-K), but still reached by keyboard and screen
+  /* Hidden until its point is tapped (item 23, CM-A), but still reached by keyboard and screen
      readers: it shows while focused. A point with a comment always shows it. */
   opacity: 0;
   pointer-events: none;

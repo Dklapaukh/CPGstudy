@@ -50,6 +50,19 @@ period of focus (the finish screens, the streak), never during it.
   drop, so the card settles from under the finger. This uses the Web Animations API, which the
   CSS reduced-motion rule does not reach, so `glide.js` checks `prefers-reduced-motion` itself.
 
+## Finish screens
+
+The Medicines quiz finish screen is where celebration goes (MO-E): the rat hops once
+(`--motion-cheer`, 700 ms) and its numbers count up from 0 (`src/views/countUp.js`, which
+writes the final number into the page first, so it is right for screen readers and when less
+motion is asked for). The lines under it rise in after the hop.
+
+## Dropdowns
+
+Every `select` has the look of the app's fields (soft border, rounded corners, a chevron from
+`--select-chevron`, dark mode) and still opens the phone's own picker. A select that is a
+`.text-input` keeps that field's fill.
+
 ## Animating across a redraw
 
 Screens are redrawn from the state (style guide rule 7), so an animation is never started on the
@@ -90,3 +103,7 @@ the same from the data (`takeNewlyClosedRings` in `listView.js`).
 - MO-I (owner, 8 Dec 2026, after trying the preview): "remove the card flipping on the medicine
   quiz - i think itll give people motion sickness". Show answer now only fades the answer and the
   rating buttons in (150 ms), like the next card. Replaces the flip of MO-E.
+- MO-J (owner, 8 Dec 2026, plan 14 item 17, "Rat cheers once, then numbers"): the finish-screen
+  hop and count-up above, played once when the screen first shows; never during a session.
+- MO-K (plan 14 item 20, not asked: no real choice): dropdowns styled as above, keeping the
+  phone's own picker, which is quickest on a phone.

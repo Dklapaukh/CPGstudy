@@ -21,6 +21,16 @@
   comes back.
 - The overview shows "X of Y mastered": cards whose interval is 21 days or more
   (`QUIZ_MASTERED_INTERVAL_DAYS`), out of the cards of the chosen practice level.
+- Under the total, "Next:" names the nearest milestones: the medicine on its way (some cards
+  mastered) with the fewest left, and the next multiple of 25 mastered cards
+  (`QUIZ_MILESTONE_STEP`). An "Each medicine" fold lists every medicine of the level with a thin
+  bar and "6 of 9", ✓ once all are mastered (`src/quizProgress.js`).
+- A session or practice run that reaches its last card ends on a finish screen: the streak rat
+  hops once and the numbers count up (`src/views/countUp.js`), then the card count, the ratings
+  given (Again, Hard, Good, Easy; practice: Again, Got it), cards newly mastered and medicines
+  now fully mastered, and when study comes back ("18 cards tomorrow (2 new medicines)" or "in 4
+  days"). Done returns to the start screen. Ending early skips it, as before. On the day's
+  first activity the streak power-up shows first.
 - "Practise one medicine" goes through every card of a chosen medicine. Nothing is saved and the
   schedule does not change.
 - Practice level (ATP): All levels (default), EMT, Paramedic, ICP or CCP. A level limits daily
@@ -68,3 +78,7 @@
 - GM-A (owner, 18 Nov 2026): mastered = interval of at least 21 days.
 - UX-A (owner, 6 Dec 2026): no shortened sessions; for time-based review, consistency matters
   most, so the app encourages regular study, not shorter sessions.
+- GM-B (owner, 8 Dec 2026, plan 14 item 17, "Rat cheers once, then numbers"): the finish screen
+  above; celebration belongs there, after focus (MO-E).
+- GM-C (owner, 8 Dec 2026, plan 14 item 19, "Milestone line + folded list"): mastery per
+  medicine in a fold, a "Next:" line with the nearest medicine and every 25 cards.

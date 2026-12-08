@@ -1,7 +1,10 @@
 # Guideline quiz
 
-- Opened from Activities (pick a guideline or Random guideline) or from a guideline's "Quiz
-  this guideline" link (NV-K). From the link, "Back to the guideline" returns to the same scroll position and unfolded
+- Opened from Activities (pick a guideline or Random guideline), from Today's study (NV-O) or
+  from a guideline's "Quiz this guideline" link (NV-K). The start screen's guideline picker
+  (`src/guidelinePicker.js`, `src/views/guidelinePickerView.js`) is a search box over the
+  guidelines grouped by section, Learn next first; a number finds from its start ("3.8", "CPG 4"),
+  words anywhere in the title or section; each row shows the best score, and a tap starts it. From the link, "Back to the guideline" returns to the same scroll position and unfolded
   headings. Everything is built from `content/guidelines.js` when a play starts, with no AI.
 - Which guidelines: those outside Medicines with a Backup, Referral and transport or Red flags
   heading, or "action list" / "checklist" in the title (85 today).
@@ -76,3 +79,7 @@
   the rules caught only real headings and whole titles, so subheadings in the text, lead-ins,
   cut-off lines, table rows and short names (COPD, NIV, TIA, Asthma) came through. Fixed as above.
 - UX-A (owner, 6 Dec 2026): a quiz covers a whole guideline; no 5-question or shortened play.
+- PG-J (owner, 8 Dec 2026, plan 14 item 22, "Search box + list by section"): choosing a guideline
+  is a search box above a list grouped by section, Learn next first; a tap on a row starts it.
+  Pick the guideline's "Change guideline ▾" opens the same picker in place of the round (Cancel
+  goes back); the choice starts a new round.

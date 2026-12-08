@@ -598,7 +598,7 @@ function handleKeydown(event) {
 export function attachEventListeners() {
   app.addEventListener('click', (event) => {
     const element = event.target.closest('[data-action]');
-    // A tap on a guideline point (not a link in it) shows its 💬 button (item 23, PG-K).
+    // A tap on a guideline point (not a link in it) shows its 💬 button (item 23, CM-A).
     const point =
       !element && !event.target.closest('a') && event.target.closest(COMMENT_POINT_SELECTOR);
     if (point) toggleCommentPoint(point);

@@ -16,7 +16,9 @@
   editor, read from the account's roles); Account (Sign out, an old passcode's progress) or
   Switch tracker last. Data: study stats and the streak (see [Streak and Data tab](streak-and-stats.md)).
 - Search uses the plain words of each guideline and redraws the list 150 ms after typing stops.
-- The 💬 button on a point adds a comment line to the notes and highlights the point. The line
+- A point's 💬 button shows once the point is tapped (one point at a time; tapping it again
+  hides it), and always on a point that has a comment; it is still reached by keyboard and
+  screen reader. The 💬 button adds a comment line to the notes and highlights the point. The line
   starts with the first 70 characters of the point, or more when another point of the guideline
   starts the same way (`src/comments.js`).
 
@@ -55,6 +57,8 @@
   earlier picks.
 - Marked date: one entry `marked-<id>`. Review-after-days shared with the tracker
   (`app-settings`); dark mode per phone.
+- CM-A (owner, 8 Dec 2026, plan 14 item 23, "Tap a point to show its 💬"): as above, to cut the
+  noise of a 💬 on every point.
 - R4: comment snippet rule above; points with identical text cannot be told apart. R8: search
   as above.
 - L: 5 related. M: no automatic queue. P: ranked by link score, then status. O: queue saved

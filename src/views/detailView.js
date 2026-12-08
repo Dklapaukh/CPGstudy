@@ -178,7 +178,7 @@ function openGuideline(guideline) {
 export const COMMENT_POINT_SELECTOR = '.bullet-row, .key-row';
 
 /**
- * A tap on a guideline point (item 23, PG-K): shows that point's 💬 button, or hides it when it
+ * A tap on a guideline point (item 23, CM-A): shows that point's 💬 button, or hides it when it
  * was already shown; only one point shows it at a time. Takes the tapped row; false when the
  * row is not a point that takes comments (a quiz answer).
  */

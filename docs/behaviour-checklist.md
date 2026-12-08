@@ -26,7 +26,13 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   ticking off and emptying work; the progress card has a "Learn next · n of 5" row.
 - Settings: dark mode; the review-after-days wheel saves `app-settings` and is applied when a
   screen is drawn or new data arrives; Switch tracker.
-- Comment button adds to the notes and highlights the point.
+- Comment button adds to the notes and highlights the point. It shows only on the point
+  tapped (one at a time) and on points with a comment (CM-A).
+- Activities: Today's study names its pick and starts it, the Medicines quiz first (NV-O).
+- Medicines quiz: "Next:" milestones and the "Each medicine" fold; a run that reaches its last
+  card ends on the finish screen (the rat hops once, numbers count up, once only), Done returns.
+- Guideline quiz and "Change guideline": the picker narrows as you type, Learn next first; a tap
+  starts it (PG-J). Dropdowns open the phone's picker (by hand).
 - A later date in `version.json` shows the banner; "Update now" downloads every file and
   reloads (a failed download shows a message and does not reload); a changed guideline is
   tagged "Updated" until opened; the list footer shows the export date, last check and notice.
