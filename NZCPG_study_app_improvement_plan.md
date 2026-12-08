@@ -77,7 +77,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 24   | Streak days off: 4:4 or 3:3 roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L) |
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Live 5 Dec 2026; Apps Script removed 7 Dec (SB-O) |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
-| 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items done; owner's MFA and the after-move items open (SEC-A) |
+| 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, GitHub and Supabase MFA, protected `main` done; Google MFA, secret scanning and the after-move items open (SEC-A) |
 | 28   | UX and microinteractions, six phases (section 14)                | Phase 1 done 6 Dec 2026 (MT-G)           |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Decided 8 Dec 2026 (NV-A to NV-G); building |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
@@ -136,12 +136,11 @@ says it is done.
 
 **Security (`docs/security.md`)**
 
-6. Turn on two-factor sign-in (MFA) for GitHub and Supabase.
-7. Protect `main` (8.5 item 5): GitHub > the repo > Settings > Rules > Rulesets > New ruleset >
-   New branch ruleset. Name it "Protect main", Enforcement status "Active", Target branches >
-   Add target > "Include default branch". Tick only "Restrict deletions" and "Block force
-   pushes", then Create. This stops `main` (the live app) being deleted or its history
-   overwritten, and does not block the daily content and PDF jobs.
+6. Turn on two-factor sign-in for the Google account that owns the Sheet: myaccount.google.com
+   > Security > 2-Step Verification (GitHub and Supabase done 8 Dec).
+7. Secret scanning (warns if a password or key is ever pushed): GitHub > the repo > Settings >
+   Advanced Security (or Code security) > turn on "Secret scanning" and "Push protection".
+   (`main` protected 8 Dec.)
 
 **When they come up**
 
@@ -178,7 +177,7 @@ says it is done.
    Still to do (a tidy-up chat): the remaining rule 5 warnings (`npm run audit`) and the rule 3 warning in
    `src/views/scenarioView.js`; split each or, where splitting makes it harder to follow, ask the
    owner to accept it and add it to AU-C and `ACCEPTED_LONG_FUNCTIONS` in `scripts/audit.js`.
-5. **Protect `main`.** Now: the owner's ruleset (8.4 item 7). Later, to also require passing
+5. **Protect `main`.** Done 8 Dec 2026: ruleset blocks deletion and force pushes. Later, to also require passing
    checks before anything reaches `main`: `edits-sync` must open a pull request and merge it
    itself instead of pushing to `main`, then the ruleset gains "Require status checks to pass"
    (`check`) with the owner as a bypass for urgent fixes.
