@@ -172,8 +172,8 @@ function cardHtml(card) {
   const size = Math.max(state.quiz.size || 0, left);
   const leftLine = `${progressBarHtml('medicines-quiz', size - left, size)}
     <p class="quiz-left">${mode}${plural(left, 'card')} left</p>`;
-  // Motion is kept to a minimum while learning (MO-E): the card turns over when its answer is
-  // shown, and the next card only fades in, so you can tell it changed.
+  // Motion is kept to a minimum while learning (MO-E): the answer and the next card only fade
+  // in, so you can tell something changed; nothing moves.
   const next = justChangedClass('quiz-card-next', 'quiz-card--just-arrived');
   if (!state.quiz.revealed) {
     return `${leftLine}<div class="quiz-card${next}">${cardPromptHtml(card)}</div>

@@ -36,8 +36,8 @@ period of focus (the finish screens, the streak), never during it.
 
 ## Quiz feel (Phase 4)
 
-- The Medicines quiz card sits in a card box that turns over when Show answer is pressed; the
-  rating buttons rise in. Rating a card does not slide anything: the next card only fades in.
+- The Medicines quiz question sits in a card box. Show answer fades the answer and the rating
+  buttons in; rating a card fades the next card in. Nothing moves or turns (MO-E).
 - After an answer or Check (`markJustChanged('answer-marked')`, drawn as `marks--just-shown` on
   the screen), a right answer pops and its ✓ (`.mark-tick`, from `TICK` in `quizMarkup.js`) is
   drawn; a wrong pick shakes once (`--motion-shake`); then the right answer that was missed
@@ -87,3 +87,6 @@ the same from the data (`takeNewlyClosedRings` in `listView.js`).
   (2% larger, deeper shadow) and the list it will land in is outlined; dropped, moved with the
   arrows or put aside, cards glide to their new place (250 ms). Pick the guideline pieces glide
   into their box when placed by tap or drag.
+- MO-I (owner, 8 Dec 2026, after trying the preview): "remove the card flipping on the medicine
+  quiz - i think itll give people motion sickness". Show answer now only fades the answer and the
+  rating buttons in (150 ms), like the next card. Replaces the flip of MO-E.

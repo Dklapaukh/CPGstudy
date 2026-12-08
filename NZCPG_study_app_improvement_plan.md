@@ -287,8 +287,8 @@ consistency matters most: encourage regular study, not shorter sessions.
 
 **Phase 4: Quiz feel**
 
-12. Answer reveal: fade and slide in, about 200 ms. **Done 8 Dec (MO-E):** the Medicines quiz
-    card turns over (owner); verdicts and Next rise in.
+12. Answer reveal: fade and slide in, about 200 ms. **Done 8 Dec (MO-E, MO-I):** the Medicines
+    quiz answer fades in (the flip was removed: motion sickness); verdicts and Next rise in.
 13. Rating a card: old card slides out, next slides in, count ticks down. **Done 8 Dec (MO-E):**
     owner: minimum motion while learning, so the next card only fades in.
 14. Right answers pop with a drawn tick; wrong ones shake gently once, then the missed answer is

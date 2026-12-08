@@ -4,9 +4,12 @@
  * Pure: takes guideline data and returns rounds, touching nothing else.
  * The first guideline is the one being studied; the others come from its related guidelines
  * (the five listed at the bottom of its page), never a medicine (PG-F).
- * Headings are never shown (they would give the answer away), and neither is a line that names
- * any of the guidelines, nor a version history entry. A short section is shown whole; a long one
- * gives a single paragraph.
+ * Headings are never shown (they would give the answer away), nor are lines that work as
+ * subheadings (a short label with no full stop), nor a line that names any of the guidelines (its
+ * title, its title without the brackets, or the short form in brackets, such as "COPD"), nor a
+ * version history entry or a row of a table. A short section is shown whole; a long one gives a
+ * single paragraph. A piece always ends a sentence: never on a lead-in ("… include:") or a line
+ * cut off mid-sentence (PG-I).
  * Depends on constants.js, quizDoses.js and guidelineQuizRounds.js.
  */
 import { BLOCK, QUIZ_SECTION_NAME } from './constants.js';
@@ -31,22 +34,64 @@ const TOP_LEVEL = 1;
 const MIN_TITLE_LENGTH = 4;
 // A version history entry ("11 September 2023 1.0.4 Update: …") says nothing to learn.
 const VERSION_LINE_PATTERN = /^\d{1,2} [A-Z][a-z]+ \d{4}\b/;
+// A piece must end where a sentence ends, not on a lead-in ("… include:") or a cut-off line.
+const SENTENCE_END_PATTERN = /[.?!)][”’"]?$/;
+// A subheading in the text ("Graded escalation of concerns"): short, a capital first, no end
+// punctuation and not a line broken off before its next words ("… and", "… if").
+const MAX_SUBHEADING_LENGTH = 60;
+const SUBHEADING_PATTERN = /^[A-Z][^.?!;:,]*[^.?!;:,)\s]$/;
+const BROKEN_OFF_PATTERN = /\b(and|or|if|of|the|a|an|to|with|for|in|on|by|than|that|from|as|at)$/i;
+// A row of a table that came through as text ("Heart rate ≤59 60-79 …"): under half its words
+// have two letters together.
+const WORD_PATTERN = /\p{L}{2}/u;
+// A line ends cleanly when the next one starts something new: a sentence, a lead-in, a list
+// item joined by "and" / "or". Otherwise the next line is the rest of it, cut off by the PDF.
+const CLEAN_END_PATTERN = /([.?!:;,)][”’"]?|\b(and|or))$/i;
+// Words in front of a title that do not name the condition ("Exacerbation of Asthma" → asthma).
+const TITLE_LEAD_PATTERN = /^(exacerbation of|management of|initial management of|the) /;
 
 // Built once per guideline: the same guideline is compared with many others.
 const groupsCache = new WeakMap();
 const textsCache = new WeakMap();
 const candidatesCache = new WeakMap();
 
+/** True for a line that works as a subheading: a short label, not a sentence (PG-I). */
+export function isSubheading(text) {
+  const line = text.trim();
+  return (
+    line.length <= MAX_SUBHEADING_LENGTH &&
+    SUBHEADING_PATTERN.test(line) &&
+    !BROKEN_OFF_PATTERN.test(line)
+  );
+}
+
+/** True for a row of a table that came through as text: mostly numbers and signs (PG-I). */
+export function isTableRow(text) {
+  const words = text.trim().split(/\s+/);
+  return words.filter((word) => WORD_PATTERN.test(word)).length * 2 < words.length;
+}
+
 /**
  * The text blocks of a guideline grouped by the heading above them: [[block, …], …]. Blocks
- * before the first heading are a group of their own. Tables, keys and boxes are left out.
+ * before the first heading are a group of their own. A subheading in the text starts a new
+ * group too and is left out, like a heading. Tables, keys and boxes are left out.
  */
 export function headingGroups(guideline) {
   if (groupsCache.has(guideline)) return groupsCache.get(guideline);
   const groups = [[]];
+  let previous = null; // the text line before, or null after a heading
   for (const block of guideline.b) {
-    if (block[0] === BLOCK.HEADING) groups.push([]);
-    else if (isTextBlock(block)) groups[groups.length - 1].push(block);
+    const text = isTextBlock(block) ? blockText(block).trim() : '';
+    // Subheadings in the text are paragraphs; a short bullet ("Hypoxia") is a list item.
+    if (block[0] === BLOCK.HEADING || (block[0] === BLOCK.PARAGRAPH && isSubheading(text))) {
+      groups.push([]);
+      previous = null;
+    } else if (text) {
+      // The rest of a line cut off by the PDF is not a piece of its own (PG-I).
+      const isRest = previous !== null && !CLEAN_END_PATTERN.test(previous);
+      if (!isRest) groups[groups.length - 1].push(block);
+      previous = text;
+    }
   }
   const filled = groups.filter((group) => group.length > 0);
   groupsCache.set(guideline, filled);
@@ -71,7 +116,10 @@ function candidateGroups(guideline) {
     const groups = headingGroups(guideline).map((group) =>
       group
         .map((block) => ({ text: blockText(block), level: block[2] }))
-        .filter(({ text }) => text.length >= MIN_LINE_LENGTH && !VERSION_LINE_PATTERN.test(text))
+        .filter(
+          ({ text }) =>
+            text.length >= MIN_LINE_LENGTH && !VERSION_LINE_PATTERN.test(text) && !isTableRow(text),
+        )
         .map((line) => ({
           ...line,
           normalised: normalisedText(line.text),
@@ -83,9 +131,32 @@ function candidateGroups(guideline) {
   return candidatesCache.get(guideline);
 }
 
-/** True when a line (lower case) names one of the titles, which would give the answer away. */
-function namesTitle(lower, titles) {
-  return titles.some((title) => title.length >= MIN_TITLE_LENGTH && lower.includes(title));
+/**
+ * The ways a guideline is named, lower case: its title, its title without the part in brackets
+ * ("hot debrief" from "Hot Debrief (STOPP 10)"), without a leading "Exacerbation of" or the
+ * like ("asthma"), and the short form in brackets ("copd").
+ */
+export function titleNames(guideline) {
+  const title = guideline.t.toLowerCase();
+  const brackets = [...title.matchAll(/\(([^)]+)\)/g)].map((match) => match[1].trim());
+  const bare = title.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  const condition = bare.replace(TITLE_LEAD_PATTERN, '');
+  return [...new Set([title, bare, condition, ...brackets])];
+}
+
+/** The pattern of a name as whole words, so "tia" does not match inside "initial". */
+const wholeWords = (name) =>
+  new RegExp(`(^|[^\\p{L}\\d])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\d])`, 'u');
+
+/**
+ * True when a line (lower case) names one of the guidelines, which would give the answer away.
+ * A short name ("vt", "cpr") counts only as whole words; a longer one anywhere ("debrief" in
+ * "debriefing").
+ */
+function namesTitle(lower, names) {
+  return names.some((name) =>
+    name.length >= MIN_TITLE_LENGTH ? lower.includes(name) : wholeWords(name).test(lower),
+  );
 }
 
 /**
@@ -95,17 +166,22 @@ function namesTitle(lower, titles) {
  */
 export function sortPieces(guideline, others, random) {
   const otherTexts = new Set(others.flatMap(normalisedTexts));
-  const titles = [guideline, ...others].map((each) => each.t.toLowerCase());
-  const usable = (line) => !otherTexts.has(line.normalised) && !namesTitle(line.lower, titles);
+  const names = [guideline, ...others].flatMap(titleNames);
+  const usable = (line) => !otherTexts.has(line.normalised) && !namesTitle(line.lower, names);
+  const endsSentence = (text) => SENTENCE_END_PATTERN.test(text.trim());
   return candidateGroups(guideline).flatMap((group) => {
     const lines = group.filter(usable);
     const texts = lines.map((line) => line.text);
-    if (texts.length && texts.length <= MAX_WHOLE_SECTION_LINES) {
+    // Shown whole only when it starts with a top-level line: sub-points without the line that
+    // leads into them (left out above) would make no sense on their own.
+    const startsTopLevel = lines.length && lines[0].level <= TOP_LEVEL;
+    if (startsTopLevel && texts.length <= MAX_WHOLE_SECTION_LINES && endsSentence(texts.at(-1))) {
       if (texts.join(' ').length <= MAX_WHOLE_SECTION_LENGTH) return [texts];
     }
     const paragraphs = lines
       .filter((line) => line.level <= TOP_LEVEL && line.text.length <= MAX_LINE_LENGTH)
-      .map((line) => line.text);
+      .map((line) => line.text)
+      .filter(endsSentence);
     if (paragraphs.length === 0) return [];
     return [[paragraphs[Math.floor(random() * paragraphs.length)]]];
   });

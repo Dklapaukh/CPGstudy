@@ -332,8 +332,8 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   click($('[data-action="quiz-show-answer"]'));
   assert.ok($('.quiz-answer').textContent.trim().length > 0);
   assert.equal($('.quiz-answer .comment-button'), null, 'answers have no comment buttons');
-  assert.ok($('.quiz-card--just-turned .quiz-answer'), 'the card turns over to its answer (MO-E)');
-  assert.ok($('.rating-buttons--just-shown'), 'the rating buttons rise in once');
+  assert.ok($('.quiz-card--just-turned .quiz-answer'), 'the answer fades in (MO-E)');
+  assert.ok($('.rating-buttons--just-shown'), 'the rating buttons fade in once');
   assert.equal($$('.rating-button').length, 4);
   click($('[data-rating="good"]'));
   assert.match($('.quiz-left').textContent, /^29 cards left$/);

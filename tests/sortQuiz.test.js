@@ -23,26 +23,26 @@ import {
 const FIRST = () => 0;
 const heading = (text) => ['h', text, '#00693C'];
 const bullet = (text, level = 1) => ['b', text, level, ''];
-const shared = 'Give high flow oxygen and monitor the patient closely';
+const shared = 'Give high flow oxygen and monitor the patient closely.';
 const asthma = {
   id: 'a',
   t: 'Asthma',
   b: [
     heading('Assessment'),
-    bullet('Listen for a wheeze on both sides of the chest'),
+    bullet('Listen for a wheeze on both sides of the chest.'),
     heading('Treatment'),
     bullet(shared),
-    bullet('Give salbutamol by nebuliser every twenty minutes'),
-    bullet('A long line about asthma that names the guideline and must be left out'),
+    bullet('Give salbutamol by nebuliser every twenty minutes.'),
+    bullet('A long line about asthma that names the guideline and must be left out.'),
     heading('Long'),
-    ...Array.from({ length: 5 }, (_, i) => bullet(`Top level point number ${i} of the long one`)),
-    bullet('A sub-point that is never shown alone in a long section', 2),
+    ...Array.from({ length: 5 }, (_, i) => bullet(`Top level point number ${i} of the long one.`)),
+    bullet('A sub-point that is never shown alone in a long section.', 2),
   ],
 };
 const copd = {
   id: 'c',
   t: 'COPD',
-  b: [heading('Treatment'), bullet(shared), bullet('Aim for oxygen saturations of 88 to 92%')],
+  b: [heading('Treatment'), bullet(shared), bullet('Aim for oxygen saturations of 88 to 92%.')],
 };
 
 test('headingGroups groups text blocks by heading and leaves headings out', () => {
@@ -53,10 +53,37 @@ test('headingGroups groups text blocks by heading and leaves headings out', () =
 
 test('sortPieces keeps lines unique to the guideline, drops ones naming it, splits long sections', () => {
   const pieces = sortPieces(asthma, [copd], FIRST);
-  assert.deepEqual(pieces[0], ['Listen for a wheeze on both sides of the chest']);
-  assert.deepEqual(pieces[1], ['Give salbutamol by nebuliser every twenty minutes']);
-  assert.deepEqual(pieces[2], ['Top level point number 0 of the long one'], 'one paragraph');
+  assert.deepEqual(pieces[0], ['Listen for a wheeze on both sides of the chest.']);
+  assert.deepEqual(pieces[1], ['Give salbutamol by nebuliser every twenty minutes.']);
+  assert.deepEqual(pieces[2], ['Top level point number 0 of the long one.'], 'one paragraph');
   assert.ok(pieces.flat().every((line) => line !== shared && !/asthma/i.test(line)));
+});
+
+test('sortPieces leaves out subheadings, lead-ins, cut-off lines, tables and short names (PG-I)', () => {
+  const paragraph = (text) => ['p', text, 0, ''];
+  const copdLong = {
+    id: 'cl',
+    t: 'Exacerbation of Chronic Obstructive Pulmonary Disease (COPD)',
+    b: [
+      heading('Treatment'),
+      paragraph('Graded escalation of concerns'),
+      bullet('Speak up early when something seems wrong.'),
+      heading('Lead-in'),
+      ...Array.from({ length: 4 }, (_, i) => bullet(`Point number ${i} of a long section.`, 2)),
+      bullet('Patients are given the following treatments:'),
+      heading('Cut off'),
+      bullet('Oxygen flow rates should be titrated to the normal level if this is not'),
+      bullet('known at the scene.'),
+      heading('Table'),
+      paragraph('Heart rate ≤59 60-79 80-89 110-159'),
+      heading('Named'),
+      bullet('Follow the patient’s COPD action plan if they have one.'),
+      bullet('Patients with asthma usually have an established diagnosis.'),
+    ],
+  };
+  const asthmaShort = { id: 'as', t: 'Exacerbation of Asthma', b: [] };
+  const lines = sortPieces(copdLong, [asthmaShort], FIRST).flat();
+  assert.deepEqual(lines, ['Speak up early when something seems wrong.']);
 });
 
 test('sortPartners keeps the related guidelines that exist and are not medicines', () => {

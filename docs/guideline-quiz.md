@@ -43,7 +43,12 @@
   guideline of the round also has, lines naming any of their titles, version history entries,
   lines under 20 characters, tables, keys and boxes. A section of at most 3 lines and 220
   characters is shown whole; a longer one gives one top-level paragraph of at most 220
-  characters.
+  characters. Since PG-I also left out: subheadings in the text (a paragraph of at most 60
+  characters with no end punctuation; it starts a new section like a heading), table rows that
+  came through as text, the rest of a line the PDF cut off, and a title's other names (without
+  its brackets, without "Exacerbation of" and the like, and the short form in brackets as a whole
+  word, such as COPD). A piece ends a sentence: never on a lead-in ("… include:") or a cut-off
+  line, and a section is shown whole only when it starts with a top-level line.
 - Up to 4 pieces from each of two guidelines, or 3 from each of three (at least 3 each, or other
   partners are tried), shuffled, shown one at a time. Drag the piece onto a guideline (its
   name, button or box; `src/views/sortDrag.js`) or tap its button. Two guidelines sit side by
@@ -67,4 +72,7 @@
   PG-A, first related link).
 - PG-G (owner): Two or Three guidelines; three as rows. PG-H (Claude): drag onto a name, button
   or box; buttons stay for tapping and screen readers.
+- PG-I (owner, 8 Dec 2026: subheadings and lines naming a guideline were meant to be left out):
+  the rules caught only real headings and whole titles, so subheadings in the text, lead-ins,
+  cut-off lines, table rows and short names (COPD, NIV, TIA, Asthma) came through. Fixed as above.
 - UX-A (owner, 6 Dec 2026): a quiz covers a whole guideline; no 5-question or shortened play.
