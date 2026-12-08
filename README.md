@@ -24,6 +24,7 @@ How each part works, one file each in `docs/`:
 - [Medicine test](docs/medicine-test.md)
 - [Scenarios](docs/scenarios.md): includes the debrief and reviewing scenarios
 - [Navigation](docs/navigation.md): the tab bar (Guidelines · Activities), each tab's home, phone screenshots
+- [Motion and feedback](docs/motion.md): shared timings, reduced motion, press feedback, animating across redraws
 - [Anonymised jobs](docs/anonymised-jobs.md): kept outside the app; links in Activities open work pages
 - [Scenario design and variations](docs/scenario-variations.md): levels, openings and variation cards; a design, not built
 - [Streak and Data tab](docs/streak-and-stats.md)

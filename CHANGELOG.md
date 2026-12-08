@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Motion groundwork (shared timings, one reduced-motion rule, `src/motion.js` for animating across
+  redraws) and press feedback, scale 0.97 for 100 ms, on everything tappable (plan section 14 item 9).
 - 2026-12-08: Pick the guideline: one box per guideline, headed by its number and name, tapped or dragged onto;
   "Change guideline" in the first box (NV-N, plan section 14 item 8). Phase 2 done.
 - 2026-12-08: End on a Guideline quiz, Medicine test or Pick the guideline round with answers asks "End now?"

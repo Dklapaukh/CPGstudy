@@ -70,6 +70,9 @@ export const state = {
   updateCheckInProgress: false,
   lastUpdateCheckAt: 0, // time of the last successful check, in milliseconds
   updatedGuidelineIds: new Set(), // guidelines whose text changed in the last content update
+  // What has just changed and should play its one-off animation the next time it is drawn
+  // (see motion.js). Memory only.
+  justChanged: new Set(),
 };
 
 /** True when `label` is the demonstration tracker's label (any case, spaces ignored). */

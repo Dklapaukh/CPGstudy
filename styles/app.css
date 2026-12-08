@@ -27,6 +27,13 @@
      also said in words, so colour is never the only sign). */
   --colour-wrong: #b3261e;
   --colour-wrong-soft: #fbeaea;
+  /* Motion (plan section 14, docs/motion.md): everyday feedback lasts 100 to 250 ms and never
+     blocks input. Use these rather than typing a time, so every screen moves at one pace. */
+  --motion-press: 100ms; /* a tap: buttons, tiles, answers and ratings shrink while held */
+  --motion-quick: 200ms; /* a small change: a tick drawn, a fill, an answer shown */
+  --motion-settle: 250ms; /* something arriving or moving into place */
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1); /* fast start, gentle stop */
+  --press-scale: 0.97;
   color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -58,6 +65,41 @@ input,
 textarea {
   font: inherit;
   color: inherit;
+}
+/* Press feedback (plan section 14 item 9): everything tappable shrinks a little while held, so a
+   tap is felt at once. A class that sets its own transition must list transform in it too. */
+button,
+.activity-row,
+.scenario-row,
+.queue-row,
+.settings-button,
+.streak-button,
+.tab-bar__tab,
+.quiz-link-button,
+.rating-pill {
+  transition: transform var(--motion-press) var(--motion-ease);
+}
+button:not(:disabled):active,
+.activity-row:active,
+.scenario-row:active,
+.queue-row:active,
+.settings-button:active,
+.streak-button:active,
+.tab-bar__tab:active,
+.quiz-link-button:active,
+.rating-pill:active {
+  transform: scale(var(--press-scale));
+}
+/* The one reduced-motion rule: for people who ask for less motion, every animation and
+   transition jumps straight to its end. Nothing may rely on motion to say what happened. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 h1 {
   font-weight: 800;
@@ -201,7 +243,7 @@ h1 {
   font-weight: 600;
   font-size: 1.05rem;
 }
-/* Played once, when the ring has just reached 100%. Skipped for people who ask for less motion. */
+/* Played once, when the ring has just reached 100% (the redraw pattern in docs/motion.md). */
 .completion-ring--just-closed {
   animation: ring-close-pop 0.7s ease-out;
 }
@@ -231,13 +273,6 @@ h1 {
 @keyframes ring-close-tick {
   from {
     stroke-dashoffset: 100;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .completion-ring--just-closed,
-  .completion-ring--just-closed .completion-ring__arc--complete,
-  .completion-ring--just-closed .completion-ring__tick {
-    animation: none;
   }
 }
 .progress-legend {
@@ -332,9 +367,6 @@ h1 {
   width: 20px;
   height: 20px;
 }
-.settings-button:active {
-  transform: scale(0.96);
-}
 /* Home top bar: the title on the left, the streak and Settings buttons on the right. */
 .home-header .top-bar {
   margin-bottom: 0.8rem;
@@ -421,9 +453,6 @@ h1 {
 .activity-row__arrow {
   color: var(--colour-muted);
   font-size: 1.4rem;
-}
-.activity-row:active {
-  transform: scale(0.98);
 }
 /* "Add a job you went to": a plain link under the Anonymised jobs row. */
 .activities__link {
@@ -533,9 +562,6 @@ body:has(.tab-bar) {
 .random-button svg {
   width: 26px;
   height: 26px;
-}
-.random-button:active {
-  transform: scale(0.96);
 }
 /* The four filters always sit on one line: they share the width, and shrink their text on
    narrow phones rather than wrapping. */
@@ -1881,11 +1907,6 @@ td.table-cell--coloured {
     transform: scale(1.08);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .score-ring {
-    animation: none;
-  }
-}
 .choice-context {
   color: var(--colour-muted);
   font-size: 0.95rem;
@@ -2041,9 +2062,6 @@ td.table-cell--coloured {
 }
 .streak-button--active .rat {
   filter: drop-shadow(0 0 2px rgba(255, 196, 0, 0.9)) drop-shadow(0 0 5px rgba(255, 120, 0, 0.6));
-}
-.streak-button:active {
-  transform: scale(0.96);
 }
 
 /*
@@ -2831,16 +2849,6 @@ td.table-cell--coloured {
   }
   to {
     opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .streak-celebration *,
-  .streak-celebration *::before,
-  .streak-celebration *::after,
-  .streak-celebration::before,
-  .streak-celebration {
-    animation-duration: 0.01s !important;
-    animation-iteration-count: 1 !important;
   }
 }
 
