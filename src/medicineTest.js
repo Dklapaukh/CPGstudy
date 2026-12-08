@@ -78,6 +78,15 @@ function shortPoints(card) {
 }
 
 /**
+ * Every text a tick question can offer: the points of all tick-topic cards. Lets a test check
+ * all of them at once instead of sampling random tests. Takes quiz cards; returns texts.
+ */
+export function tickOptionPool(cards) {
+  const isTickTopic = (card) => TOPIC_QUESTIONS[card.key]?.kind === TEST_KIND.TICK;
+  return cards.filter((card) => !card.isDose && isTickTopic(card)).flatMap(shortPoints);
+}
+
+/**
  * "Tick all that apply": some of the card's points and other medicines' points for the topic.
  * Returns { kind, prompt, options, rightIndexes } or null when it cannot be asked.
  */

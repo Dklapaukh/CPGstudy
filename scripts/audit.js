@@ -11,6 +11,8 @@ const CODE_DIRS = ['src', 'scripts'];
 const CODE_EXTENSIONS = new Set(['.js']);
 const SKIP = new Set(['node_modules', '.git', 'content']);
 const MAX_FUNCTION_LINES = 30; // Rule 5
+// Long functions the owner accepted (plan 8.2 AU-C), so the report shows only new ones.
+const ACCEPTED_LONG_FUNCTIONS = new Set(['attachEventListeners', 'chartSvg']);
 const SELF_EXPLAINING_LINES = 3; // Shorter named helpers need no comment (rule 1 names them)
 const DUPLICATE_WINDOW = 8; // Lines that must repeat exactly to count as copy-paste
 const MAX_DOC_LINES = 300; // Beyond this a doc is hard to navigate on a phone
@@ -89,7 +91,7 @@ function auditJsFile(path, source) {
     if (needsComment && !hasCommentAbove(commentEndLines, declarationLine)) {
       add('warn', 11, line, `Function "${fn.name}" has no comment`);
     }
-    if (fn.lines > MAX_FUNCTION_LINES && fn.name) {
+    if (fn.lines > MAX_FUNCTION_LINES && fn.name && !ACCEPTED_LONG_FUNCTIONS.has(fn.name)) {
       add('warn', 5, line, `Function "${fn.name}" is ${fn.lines} lines`);
     }
   }

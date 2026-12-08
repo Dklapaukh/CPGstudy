@@ -65,8 +65,11 @@
 
 - I1, I3: the owner has permission to download the PDF automatically and, from their medical
   director, to publish St John's text.
-- D: semi-automatic: a plain script rebuilds and opens a pull request; the owner merges (fully
-  automatic is open, plan 8.3 item 1).
+- D: semi-automatic: a plain script rebuilds and opens a pull request; the owner merges.
+- D2 (owner, 8 Dec 2026; replaces D once built, plan 8.5 item 3): the update pull request merges
+  itself when `npm run check` passes **and** nothing is flagged (no guideline under "Check
+  formatting", no new guideline needing a section, no change to what a practice level is
+  shown). Otherwise it waits for the owner as under D.
 - Y: an unchanged rebuild keeps its published text (above). The change signal is the export
   date plus each guideline's newest version entry, not the file fingerprint.
 - T: the banner is for new guideline content only. U: nothing reloads until "Update now".

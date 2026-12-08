@@ -14,6 +14,7 @@ import {
   bestScoreKey,
   parseBestScores,
   withTestScore,
+  tickOptionPool,
 } from '../src/medicineTest.js';
 import { namesMedicine } from '../src/quizDoses.js';
 import { QUIZ_SECTION_NAME } from '../src/constants.js';
@@ -76,20 +77,14 @@ test('every medicine gets a test; options are short and wrong ones name no medic
 // Adenosine indication ended "150/minute, and"). No complete point in the cards ends that way.
 const CUT_OFF_ENDING = /(:|\band|\bor)\s*$/i;
 
+// Checks every possible tick option once (was 20 random tests per medicine, about 10 s).
 test('no tick option is a point cut off from the conditions under it', () => {
-  for (let run = 0; run < 20; run += 1) {
-    for (const id of medicineIds) {
-      const testCards = allCards.filter((card) => card.medicineId === id);
-      const questions = buildMedicineTest(
-        { testCards, allCards, medicineName: titleOf(id), namesById },
-        Math.random,
-      );
-      for (const question of questions.filter((each) => each.kind === TEST_KIND.TICK)) {
-        const cut = question.options.filter((option) => CUT_OFF_ENDING.test(option));
-        assert.deepEqual(cut, [], `${titleOf(id)}: ${question.prompt}`);
-      }
-    }
-  }
+  const pool = tickOptionPool(allCards);
+  assert.ok(pool.length > 300, `${pool.length} tick options`);
+  assert.deepEqual(
+    pool.filter((option) => CUT_OFF_ENDING.test(option)),
+    [],
+  );
 });
 
 test('a point with conditions under it is asked whole: Adenosine SVT with its two conditions', () => {

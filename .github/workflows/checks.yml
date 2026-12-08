@@ -21,10 +21,11 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run check:schema
-  # A passing push to `dev` republishes the site from `main`, which picks up the new `dev`.
+  # A passing push to `dev` (or a run started by sync-dev) republishes the site from `main`,
+  # which picks up the new `dev`.
   publish-preview:
     needs: check
-    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
       actions: write

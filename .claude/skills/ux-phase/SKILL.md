@@ -11,7 +11,7 @@ Phases 5 and 6 are one chat.
 ## 1. Set up (quietly, no narration)
 
 1. `git checkout dev && git merge origin/main`, then `npm ci` if `node_modules` is missing.
-2. Read plan section 14 (the phase's items, motion rules, "Before the phases") and section 13's
+2. Read plan section 14 (the phase's items, motion rules, "Before Phase 5") and section 13's
    UX line. Read only the `docs/` files the items touch, `docs/motion.md` always for motion.
 3. Find the code for each item (grep, not whole files) and check each finding still holds
    and does not clash with a Decisions list. Drop or reword items that no longer apply.
@@ -40,7 +40,8 @@ Phases 5 and 6 are one chat.
 
 - Decisions (prefix as in `docs/motion.md`, or the feature's own doc) with the owner's words.
 - Plan: mark items done in section 14, update section 13's UX line ("Phase N done on `dev`,
-  waiting for the owner on the preview; Phase N+1 next"), and update `docs/behaviour-checklist.md`.
+  waiting for the owner on the preview; Phase N+1 next"), add the phase to the owner's
+  to-do list (plan 8.4, "Before the next release"), and update `docs/behaviour-checklist.md`.
 - Check the `checks` run on `dev` passed (`gh run list --repo Dklapaukh/CPGstudy --branch dev`).
 - Reply briefly: what changed per item, what to try on the preview, and the next prompt:
   `/ux-phase N+1` plus any one-off notes for that phase.

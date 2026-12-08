@@ -1,0 +1,46 @@
+# Keeps `dev` up to date with `main` (plan 8.5 item 2, 8 Dec 2026), so no session has to start
+# with `git merge origin/main`. Content edits (edits-sync) and PDF updates reach `main`
+# directly; after `checks` passes on `main`, this merges `main` into `dev` and starts `checks`
+# on `dev`, which checks the merge and republishes the preview.
+# Pushes made with the workflow token start no workflows, so `checks` is started by hand here.
+# A merge conflict fails this run (red on the Actions tab); the next session then merges by hand.
+# `workflow_run` only fires for this file on the default branch (`main`).
+name: sync-dev
+on:
+  workflow_run:
+    workflows: [checks]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write # to start checks on dev
+concurrency:
+  group: sync-dev
+  cancel-in-progress: false
+jobs:
+  merge-main-into-dev:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: dev
+          fetch-depth: 0
+      - name: Merge main into dev
+        id: merge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "dev already has everything on main."
+            exit 0
+          fi
+          git merge --no-edit origin/main
+          git push origin HEAD:dev
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Check dev and republish the preview
+        if: steps.merge.outputs.pushed == 'true'
+        run: gh workflow run checks.yml --ref dev
+        env:
+          GH_TOKEN: ${{ github.token }}

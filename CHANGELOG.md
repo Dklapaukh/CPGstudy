@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Working method (plan 8.5): `sync-dev` workflow merges `main` into `dev`; the slowest test checks every
+  tick option once (10 s to under 1 s); the audit skips AU-C; owner's to-do list in plan 8.4; plan trimmed.
 - 2026-12-08: Pick the guideline leaves out subheadings, lead-ins, cut-off lines, table rows and short names such as COPD
   (PG-I). Medicines quiz: no card flip, the answer only fades in (MO-I, motion sickness).
 - 2026-12-08: Phase 4 done: decisions MO-E to MO-H in `docs/motion.md`, with the owner's rule of little motion while

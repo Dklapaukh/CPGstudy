@@ -28,18 +28,21 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
    Claude says so and gives a ready-to-paste prompt for a new chat.
 5. **Before ending a chat** update section 8 (open items) and 13 (where things stand), and the
    feature doc's Decisions list if a decision was made.
+6. **Show the owner their to-do list.** The owner rarely opens the repo, so anything they must
+   do goes in 8.4, and the end of each chat lists in the chat the 8.4 items that are new or now
+   due, with the exact steps.
 
 ### Questions
 
-6. Open questions live in 8.3. Claude asks all the ones relevant to the next step in one
+7. Open questions live in 8.3. Claude asks all the ones relevant to the next step in one
    message, with the **full text of every option**, and records each answer as a decision in
    the feature doc, removing the question here.
 
 ### Code
 
-7. All new and changed code follows the style guide (section 10). `npm run audit` measures it;
+8. All new and changed code follows the style guide (section 10). `npm run audit` measures it;
    run it before and after a tidy-up.
-8. A tidy-up never changes behaviour; behaviour changes are made separately.
+9. A tidy-up never changes behaviour; behaviour changes are made separately.
 
 ---
 
@@ -102,11 +105,7 @@ Decisions across the whole app:
 
 ### 8.3 Open decisions (owner)
 
-1. **Decision D again: how a new PDF is published** (asked 16 Nov 2026, unanswered). The owner
-   wants the app to update by itself when the guidelines change. Today a pull request opens and
-   nothing reaches phones until the owner merges it; then each phone shows a banner and updates
-   when "Update now" is tapped (Decision U).
-2. **Feature 11: Midazolam for eclampsia at Paramedic level.** CPG 1.1 limits Paramedics to
+1. **Feature 11: Midazolam for eclampsia at Paramedic level.** CPG 1.1 limits Paramedics to
    "seizures, acute behavioural disturbance and care during last days of life", so the card
    "Midazolam – Eclampsia – Dose" (CPG 8.4) is left out for Paramedics, because the word
    "seizures" is not in its title.
@@ -114,25 +113,80 @@ Decisions across the whole app:
    `content/practice-level-overrides.js`).
    Option B: leave it as built: Paramedics do not get the Eclampsia card.
 
-### 8.4 Open tasks (owner, by hand)
+### 8.4 Owner's to-do list
 
-1. **Check the 7 Dec 2026 schema has been run.** In Supabase > SQL Editor run
+Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
+says it is done.
+
+**Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
+
+1. UX Phases 2 to 4 (section 14): navigation tabs, Learn next, End asks first, motion and quiz
+   feel.
+2. Streak days off (feature 24) and the read-only demo (feature 26) on a phone.
+3. Sign in with Google on a phone, including from the home-screen icon.
+
+**Supabase checks (Supabase > SQL Editor)**
+
+4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
    Three names back means it is in. Otherwise paste the whole `supabase/schema.sql` and press
    Run (safe to repeat). Then give roles and teams in People and roles, not the Table Editor.
-2. **Give the two Anonymised jobs addresses** (AJ-L) when they are ready: the SharePoint page and
-   the Add a job work form. Until then `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in
-   `src/constants.js` are placeholders, so the jobs button and link stay hidden.
-3. **Email filter** on the subject "NZCPG study app:" for the report address.
-4. **Morphine 14.32:** the owner is telling the guideline coordinator the PDF page is cut short.
-5. **When the first real PDF update arrives:** read the "Check formatting" list in the pull
-   request and run `node scripts/practice-level-review.js` on its branch before merging.
-6. **If commits stop for 60 days**, GitHub pauses the daily PDF check: press "Enable workflow"
-   on the Actions tab, "pdf-check".
-7. **From 5 Jan 2027** (the Sheet is no longer needed as a backup, SB-L): delete the Google
-   Sheet, its copy "CPG backup 5 Dec 2026 (do not edit)" and the "CPG scenario submissions"
-   Drive folder, after moving any submitted job worth keeping to SharePoint. This replaces the
-   old tidy-up of the Sheet's tabs, which no longer matter.
+5. No unpublished scenario id is over 27 characters (nothing back is right):
+   `select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
+
+**Security (`docs/security.md`)**
+
+6. Turn on two-factor sign-in (MFA) for GitHub and Supabase.
+7. Protect `main` (8.5 item 5): GitHub > the repo > Settings > Rules > Rulesets > New ruleset >
+   New branch ruleset. Name it "Protect main", Enforcement status "Active", Target branches >
+   Add target > "Include default branch". Tick only "Restrict deletions" and "Block force
+   pushes", then Create. This stops `main` (the live app) being deleted or its history
+   overwritten, and does not block the daily content and PDF jobs.
+
+**When they come up**
+
+8. Give the two Anonymised jobs addresses (AJ-L): the SharePoint page and the Add a job work
+   form. Until then `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
+   placeholders, so the jobs button and link stay hidden.
+9. Ask editors to review the 9 Claude-drafted scenarios listed in section 13.
+10. Email filter on the subject "NZCPG study app:" for the report address.
+11. Morphine 14.32: tell the guideline coordinator the PDF page is cut short.
+12. When the first real PDF update arrives (until D2 is built): read the "Check formatting" list
+    in the pull request and run `node scripts/practice-level-review.js` on its branch before
+    merging.
+13. If commits stop for 60 days, GitHub pauses the daily PDF check: press "Enable workflow" on
+    the Actions tab, "pdf-check".
+14. From 5 Jan 2027 (SB-L): delete the Google Sheet, its copy "CPG backup 5 Dec 2026 (do not
+    edit)" and the "CPG scenario submissions" Drive folder, after moving any submitted job worth
+    keeping to SharePoint.
+
+### 8.5 Working-method and app improvements (review, 8 Dec 2026)
+
+1. **Faster opening on weak signal.** Every visit loads `content/guidelines.js` (1.27 MB, about
+   270 KB compressed) and about 86 module files. First time a phone-speed load of the preview;
+   then load scenarios and other heavy content only when Activities is opened (no build step,
+   Decision G).
+2. **`dev` kept up to date with `main`. Built 8 Dec 2026** (`.github/workflows/sync-dev.yml`):
+   after `checks` passes on `main`, `main` is merged into `dev` and the preview republished.
+   Starts working once it reaches `main` at the next release (GitHub only runs this kind of
+   workflow from `main`).
+3. **PDF updates merge themselves when nothing is flagged** (Decision D2,
+   `docs/content-updates.md`). To build in `pdf-check.yml`: decide what "flagged" means from
+   `scripts/build-guidelines.js`'s report and `scripts/practice-level-review.js`, merge with
+   `gh pr merge`, then start `checks` on `main` (token pushes start no workflows).
+4. **Audit warnings.** Built 8 Dec 2026: the audit skips the long functions accepted in AU-C.
+   Still to do (a tidy-up chat): the remaining rule 5 warnings (`npm run audit`) and the rule 3 warning in
+   `src/views/scenarioView.js`; split each or, where splitting makes it harder to follow, ask the
+   owner to accept it and add it to AU-C and `ACCEPTED_LONG_FUNCTIONS` in `scripts/audit.js`.
+5. **Protect `main`.** Now: the owner's ruleset (8.4 item 7). Later, to also require passing
+   checks before anything reaches `main`: `edits-sync` must open a pull request and merge it
+   itself instead of pushing to `main`, then the ruleset gains "Require status checks to pass"
+   (`check`) with the owner as a bypass for urgent fixes.
+
+Done in the same review: the slowest test (`no tick option is a point cut off…`) checks every
+option once, about 10 s to under 1 s; this file and `CLAUDE.md` trimmed; the owner's to-do list
+gathered in 8.4 (rule 6). Owner on smaller releases: fewer, larger releases preferred so users
+see fewer changes; to be weighed per release.
 
 ## 10. Style guide: how all code is written
 
@@ -177,19 +231,11 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (6 Dec 2026).** Features 1 to 26 are built and on `main`. Everyone signs in through
-Supabase (feature 25, `docs/supabase.md`); the Apps Script backend, the passcode screens and `?signin=` are
-removed (SB-O, 7 Dec 2026, bringing SB-L's 5 Jan 2027 forward). The screen tests run on the fake
-Supabase (`tests/fakeSupabaseBrowser.js`). Streak days off (24) and the read-only demo (26) have automatic tests only,
-not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4 task 2).
-UX plan (section 14): Phase 1 done 6 Dec (MT-G). Phase 2 done 8 Dec on `dev` (navigation
-sections NV-A to NV-K for items 2 to 5; Learn next NV-L, End asks NV-M, Pick the guideline boxes
-NV-N), Phase 3 done 8 Dec on `dev` (motion groundwork and items 9 to 11, MO-A to MO-D,
-`docs/motion.md`) and Phase 4 done 8 Dec on `dev` (quiz feel, items 12 to 16, MO-E to MO-H;
-owner: little motion while learning, fun after focus), all waiting for the owner on the preview;
-Phases 5 and 6 next. 7 Dec (owner's request): Settings reordered with
-the review-days wheel behind a button (covers Phase 6 item 21), staff page links, and the
-owner's People and roles on the manager page (8.4 task 1).
+**Now (8 Dec 2026).** Features 1 to 26 are live on `main`; everyone signs in through Supabase
+(feature 25, `docs/supabase.md`). On `dev`, waiting for the owner on the preview (8.4): UX
+Phases 2 to 4 (navigation NV-A to NV-N, motion MO-A to MO-I, `docs/navigation.md`,
+`docs/motion.md`) and the 8.5 review changes. Phase 6 item 21 done 7 Dec. Anonymised jobs (23)
+wait for the two addresses.
 
 **Scenarios.** 49 scenarios (Common 23, Undifferentiated 9, Complex 17), two tags (complexity;
 single or multiple patients), learners pick Level 1 to 5 and see at most two up next (SC-W,
@@ -202,13 +248,6 @@ Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-s
 `satay-at-the-takeaway`, `breathless-upper-hutt`, `through-the-glass-door`, `blocked-catheter`,
 `wrist-and-a-fever`.
 
-**Review fixes (6 Dec 2026).** Fixed: over-long notes, temporary sign-in failures and forced
-sign-outs losing changes, syncing into another account, long scenario ids, PKCE for Google
-sign-in, `npm ci` and the schema check in CI. Decided: SB-O, SB-P, SEC-B, SEC-C. Manager and editor pages
-checked by the owner 8 Dec. Still by hand: sign in with Google on a phone (including from the
-home screen icon). In the SQL Editor, check no unpublished scenario id is over 27 characters:
-`select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
-
 **Next.**
 
 1. Section 14, one phase per chat, in order (Phases 5 and 6 together), with the `ux-phase` skill.
@@ -219,11 +258,11 @@ home screen icon). In the SQL Editor, check no unpublished scenario id is over 2
 3. 5 Jan 2027: end old passcode claims (SB-P): remove `claim_old_passcode`, the `legacy_*`
    tables, the old passcode step, `scripts/sheet-to-supabase.js` and their tests; rename
    `state.passcode` (it holds the account id) in the same change.
-4. The security checklist (feature 27, `docs/security.md`); MFA and protecting `main` any time.
+4. The security checklist (feature 27, `docs/security.md`); 8.5 items 1, 3 and 4 any time.
 5. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 
-Open owner questions: 8.3 items 1 and 2.
+Open owner questions: 8.3 item 1.
 
 **Known gaps and possible follow-ups.** A score only compares well when the same mentor rates
 consistently. Possible: a best score for Pick the guideline; changing its second or third
@@ -240,62 +279,19 @@ against the Decisions lists in `docs/`. One phase per chat, run with the `ux-pha
 start of a phase, ask every design choice of the whole phase in one message, with the full text
 of every option, then build without stopping. `npm run check` after each change.
 
-**How it goes live (owner, 8 Dec 2026; replaces the screenshot OK of 6 and 7 Dec).** Phases 2
-to 6 are pushed to `dev` and the owner tries them on the preview (`CLAUDE.md`); they go live
-together when the owner says "release". Screenshots only when the owner asks.
+**How it goes live.** Pushed to `dev`; the owner tries each phase on the preview (8.4) and it
+goes live at the next "release" (`CLAUDE.md`). Screenshots only when the owner asks.
 
 **Owner decisions (6 Dec 2026).** No 5-question or other shortened quiz: a quiz covers a whole
 guideline (or, for the Medicine test, a whole medicine). For time-based review (Medicines quiz)
 consistency matters most: encourage regular study, not shorter sessions.
 
-**Before the phases that need them.**
+**Before Phase 5:** record how often learners study now (from `study-streak`), as a baseline.
 
-- Before Phase 2: the navigation sections (feature 29, `docs/navigation.md`, owner 8 Dec 2026)
-  replace "design the home screen once" and cover items 2 to 5; screenshots with
-  `node scripts/screenshots.js` (390 px, light and dark, Before/After side by side).
-- Before Phase 3: **done 8 Dec (MO-A, `docs/motion.md`):** `--motion-*` timings, one
-  reduced-motion rule, `markJustChanged` / `justChangedClass` (`src/motion.js`) for redraws.
-- Before Phase 5: record how often learners study now (from `study-streak`), as a baseline.
-
-**Phase 1: Accuracy**
-
-1. Medicine test options drop sub-conditions (an Adenosine indication ends "150/minute, and";
-   the card has two more conditions). Checked 6 Dec: 9 of 458 top-level points on topic cards,
-   across 7 medicines, are cut off; the same points are used as wrong answers. **Done 6 Dec
-   (MT-G, `docs/medicine-test.md`):** kept whole, one condition per line, up to 300 characters.
-
-**Phase 2: Navigation and clarity**
-
-2. Back from quiz screens goes to "All guidelines", not the quiz menu.
-3. Home screen is crowded; guideline sections start below the first screen.
-4. Quiz menu is hidden behind a small pill that looks already selected.
-5. "Quiz" sits with Review/Complete at the bottom of guideline pages, so it looks like a status.
-6. Mixed names: "To learn", "Add to queue", "Guidelines to learn". **Done 8 Dec (NV-L):**
-   "Learn next" everywhere.
-7. End / End test / End quiz discard a round without asking. **Done 8 Dec (NV-M):** "End now?"
-   with Keep going once a round has answers.
-8. Pick the guideline repeats its targets; buttons and drop boxes show only CPG numbers.
-   **Done 8 Dec (NV-N):** one box per guideline headed by its number and name.
-
-**Phase 3: Everyday feedback**
-
-9. Press feedback (scale 0.97, about 100 ms) on all buttons, tiles, answers and ratings.
-   **Done 8 Dec (MO-B).**
-10. Marking Complete: button fill and drawn tick; "Add a note?" prompt. **Done 8 Dec (MO-C):**
-    Review keeps the automatic notes focus (owner); Complete gets the prompt.
-11. Add to queue: "✓ Added" state and a one-off bump on the count. **Done 8 Dec (MO-D).**
-
-**Phase 4: Quiz feel**
-
-12. Answer reveal: fade and slide in, about 200 ms. **Done 8 Dec (MO-E, MO-I):** the Medicines
-    quiz answer fades in (the flip was removed: motion sickness); verdicts and Next rise in.
-13. Rating a card: old card slides out, next slides in, count ticks down. **Done 8 Dec (MO-E):**
-    owner: minimum motion while learning, so the next card only fades in.
-14. Right answers pop with a drawn tick; wrong ones shake gently once, then the missed answer is
-    highlighted. **Done 8 Dec (MO-F):** everywhere answers are marked.
-15. A progress bar in every quiz. **Done 8 Dec (MO-G):** thin fill bar, text line kept.
-16. Drag and drop: card lifts, target lights up, card settles into place. Cards moved with
-    arrows glide. **Done 8 Dec (MO-H).**
+**Phases 1 to 4: done** (6 to 8 Dec 2026; items 1 to 16). Phase 1 accuracy (MT-G,
+`docs/medicine-test.md`); Phase 2 navigation and clarity (NV-A to NV-N, `docs/navigation.md`);
+Phase 3 everyday feedback and Phase 4 quiz feel (MO-A to MO-I, `docs/motion.md`). Item texts are
+in the git history of this file.
 
 **Phase 5: Motivation and consistency**
 
