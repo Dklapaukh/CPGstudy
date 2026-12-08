@@ -476,13 +476,21 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
   const { reportContext } = await import('../src/report.js');
   dom.window.location.hash = '#guideline-quiz';
   await sleep(30);
-  const select = $('#guideline-quiz-choice');
-  const vt = [...select.options].find((option) =>
-    /^3\.8 Ventricular Tachycardia/.test(option.text),
+  // The picker (item 22, PG-J): typing a number narrows the list, a tap starts the quiz.
+  const search = $('#guideline-quiz-search');
+  assert.ok($$('.picker-group__name').length > 3, 'grouped by section');
+  search.focus();
+  search.value = 'cpg 3.8';
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(SEARCH_PAUSE_MS + 50);
+  assert.equal(dom.window.document.activeElement, $('#guideline-quiz-search'), 'typing goes on');
+  const rows = $$('.picker-row');
+  assert.ok(
+    rows.every((row) => /^3\.8/.test(row.textContent)),
+    'only 3.8 and its subsections',
   );
-  select.value = vt.value;
-  select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-  click($('[data-action="guideline-quiz-start"]'));
+  const vt = rows.find((row) => /Ventricular Tachycardia/.test(row.textContent));
+  click(vt);
   assert.match($('.quiz-prompt').textContent, /Put the actions in order/);
   const first = $$('[data-drop-list="placed"] > .order-card');
   assert.equal(
@@ -539,8 +547,8 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
   assert.equal(note.best, 100);
   assert.equal(note.last, 100, 'the most recent score is saved too');
   click($('[data-action="guideline-quiz-end"]'));
-  assert.match($('#guideline-quiz-choice').selectedOptions[0].text, /best 100%$/);
-  click($('[data-action="guideline-quiz-start"]'));
+  assert.match($('.picker-row--chosen').textContent, /best 100%$/);
+  click($('.picker-row--chosen'));
   assert.match(
     $('.guideline-quiz-screen .quiz-totals').textContent,
     /^Best: 100% \(.+\) · Most recent: 100% \(.+\)$/,
@@ -561,7 +569,7 @@ test('marked answers pop or shake once, and a missed answer is highlighted (MO-F
   const { state } = await import('../src/state.js');
   dom.window.location.hash = '#guideline-quiz';
   await sleep(30);
-  click($('[data-action="guideline-quiz-start"]'));
+  click($('.picker-row--chosen'));
   assert.equal($('.quiz-progress').getAttribute('aria-valuenow'), '0', 'the bar starts empty');
   click($('[data-action="guideline-quiz-check"]'));
   assert.equal($('.quiz-progress').getAttribute('aria-valuenow'), '1', 'a checked round is done');
@@ -603,7 +611,7 @@ test('cards moved with the arrows glide to their new place (MO-H)', async () => 
   try {
     dom.window.location.hash = '#guideline-quiz';
     await sleep(30);
-    click($('[data-action="guideline-quiz-start"]'));
+    click($('.picker-row--chosen'));
     const [top, second] = $$('[data-drop-list="placed"] > .order-card').map((c) => c.dataset.card);
     click($(`[data-action="guideline-quiz-down"][data-card="${top}"]`));
     assert.deepEqual(glided, [
@@ -760,7 +768,10 @@ test('Pick the guideline puts each piece in a box, takes one back and marks the 
   assert.equal($$('.sort-target').length, 2, 'each guideline heads its own box');
   assert.equal($$('.sort-box .sort-target__name').length, 2, 'named once, with its title');
   assert.equal($$('.sort-header__name, .sort-place-button').length, 0, 'no second or third naming');
-  assert.ok($('.sort-box.sort-side--0 #sort-first-choice'), 'Change guideline is in the first box');
+  assert.ok(
+    $('.sort-box.sort-side--0 [data-action="sort-change-open"]'),
+    'Change guideline is in the first box',
+  );
   const total = Number($('.quiz-left').textContent.match(/of (\d+)/)[1]);
   click($('[data-action="sort-place"][data-side="0"]'));
   assert.equal($$('.sort-piece--placed').length, 1);
@@ -804,11 +815,20 @@ test('Pick the guideline compares three as rows, and the first can be changed', 
   click($('[data-action="sort-start"][data-count="3"]'));
   assert.equal($$('.sort-target').length, 3);
   assert.ok($('.sort-boxes--rows'), 'three guidelines are rows');
-  const picker = $('#sort-first-choice');
-  const other = [...picker.options].find((option) => !option.selected);
-  picker.value = other.value;
-  picker.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-  assert.equal($('#sort-first-choice').value, other.value, 'the round starts with the one picked');
+  const firstName = $('.sort-target__name').textContent;
+  click($('[data-action="sort-change-open"]'));
+  assert.equal($('.sort-boxes'), null, 'the picker shows in place of the round (PG-J)');
+  click($('[data-action="sort-change-cancel"]'));
+  assert.equal($('.sort-target__name').textContent, firstName, 'Cancel keeps the round');
+  click($('[data-action="sort-change-open"]'));
+  const other = $('.picker-row:not(.picker-row--chosen)');
+  const otherName = other.querySelector('.picker-row__title').textContent;
+  click(other);
+  assert.equal(
+    $('.sort-target__name').textContent,
+    otherName,
+    'the round starts with the one picked',
+  );
   assert.equal($$('.sort-target').length, 3, 'still three');
   dom.window.location.hash = '';
   await sleep(30);

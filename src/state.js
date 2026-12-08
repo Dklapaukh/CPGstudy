@@ -34,6 +34,10 @@ export const state = {
   searchTimer: 0,
   filter: FILTER.ALL,
   searchText: '',
+  // The guideline pickers' search texts, by picker name (guidelinePickerView.js).
+  pickerSearch: {},
+  // True while Pick the guideline shows the picker for its first guideline.
+  sortPicking: false,
   listScrollY: 0,
   homeTab: TAB.GUIDELINES, // the tab home last opened, which Settings leads back to
   openSections: {}, // section name -> true while open

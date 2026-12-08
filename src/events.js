@@ -254,15 +254,19 @@ function saveComment(button, comment) {
   }, COMMENT_CONFIRMATION_MS);
 }
 
-/** Redraws the list for the search text, keeping the caret where the person is typing. */
-function redrawListForSearch() {
-  const input = byId('search-input');
-  if (!input) return; // the person has left the list screen
+/**
+ * Redraws a screen for the search text typed in `inputId`, keeping the caret where the person is
+ * typing. Used by the list's search and the guideline pickers.
+ */
+function redrawForSearch(inputId, render) {
+  const input = byId(inputId);
+  if (!input) return; // the person has left the screen
   const hadFocus = document.activeElement === input;
   const caret = input.selectionStart;
-  renderList();
+  render();
   if (!hadFocus) return;
-  const newInput = byId('search-input');
+  const newInput = byId(inputId);
+  if (!newInput) return;
   newInput.focus();
   try {
     newInput.setSelectionRange(caret, caret);
@@ -278,7 +282,28 @@ function redrawListForSearch() {
 function changeSearchText(input) {
   state.searchText = input.value;
   clearTimeout(state.searchTimer);
-  state.searchTimer = setTimeout(redrawListForSearch, SEARCH_PAUSE_MS);
+  state.searchTimer = setTimeout(
+    () => redrawForSearch('search-input', renderList),
+    SEARCH_PAUSE_MS,
+  );
+}
+
+// The screen each guideline picker is on, redrawn when its search text changes (item 22).
+const PICKER_SCREENS = {
+  'guideline-quiz': () => renderGuidelineQuizScreen(),
+  'sort-first': () => renderSortQuizScreen(),
+};
+
+/** Records a guideline picker's search text and redraws its screen once typing has paused. */
+function changePickerSearch(input) {
+  const name = input.dataset.picker;
+  if (!PICKER_SCREENS[name]) return;
+  state.pickerSearch[name] = input.value;
+  clearTimeout(state.searchTimer);
+  state.searchTimer = setTimeout(
+    () => redrawForSearch(input.id, PICKER_SCREENS[name]),
+    SEARCH_PAUSE_MS,
+  );
 }
 
 /* ---------- Medicines quiz ---------- */
@@ -362,15 +387,13 @@ function startChosenMedicineTest() {
   startMedicineTest(select.value);
 }
 
-/** Starts the guideline chosen in the dropdown. */
-function startChosenGuidelineQuiz() {
-  const select = byId('guideline-quiz-choice');
-  if (!select) return;
-  state.guidelineQuizChoice = select.value;
-  startGuidelineQuiz(select.value);
+/** Starts the guideline tapped in the picker, and remembers it as the choice. */
+function startChosenGuidelineQuiz(button) {
+  state.guidelineQuizChoice = button.dataset.guideline;
+  startGuidelineQuiz(button.dataset.guideline);
 }
 
-/** Starts a guideline picked at random, and selects it in the dropdown for next time. */
+/** Starts a guideline picked at random, and marks it in the picker for next time. */
 function startRandomGuidelineQuiz() {
   const all = quizzedGuidelines();
   const picked = all[Math.floor(Math.random() * all.length)];
@@ -518,6 +541,12 @@ const clickActions = {
   'sort-check': changeSortQuiz(marking(checkSortQuiz)),
   'sort-end': changeSortQuiz(() => askOrEnd(state.sortQuiz, sortQuizHasAnswers, endSortQuiz)),
   'sort-keep': changeSortQuiz(keepGoing),
+  'sort-change-open': changeSortQuiz(() => (state.sortPicking = true), true),
+  'sort-change-cancel': changeSortQuiz(() => (state.sortPicking = false), true),
+  'sort-pick-first': changeSortQuiz((button) => {
+    const count = state.sortQuiz ? state.sortQuiz.ids.length : state.sortQuizCount;
+    startSortQuiz(count, button.dataset.guideline);
+  }, true),
   'test-start': changeMedicineTest(startChosenMedicineTest, true),
   'test-tick': changeMedicineTest((button) => toggleTick(optionIndexOf(button))),
   'test-check': changeMedicineTest(marking(checkTicks)),
@@ -533,6 +562,7 @@ const clickActions = {
 /** Typing in the search box or in the notes. */
 function handleInput(event) {
   if (event.target.id === 'search-input') changeSearchText(event.target);
+  if (event.target.dataset.picker) changePickerSearch(event.target);
   if (event.target.id === 'notes-input') {
     recordEdit(getStatus(state.entries, state.currentGuideline.id), event.target.value);
     updateCommentHighlights();
@@ -550,12 +580,7 @@ function handleChange(event) {
   }
   // Remembered so a redraw (for example after a sync) keeps the medicine chosen.
   if (event.target.id === 'quiz-practice-medicine') state.practiceChoice = event.target.value;
-  if (event.target.id === 'guideline-quiz-choice') state.guidelineQuizChoice = event.target.value;
   if (event.target.id === 'medicine-test-choice') state.medicineTestChoice = event.target.value;
-  if (event.target.id === 'sort-first-choice') {
-    const count = state.sortQuiz ? state.sortQuiz.ids.length : state.sortQuizCount;
-    changeSortQuiz(() => startSortQuiz(count, event.target.value), true)();
-  }
 }
 
 /** Enter or Space on a folding heading. (The sign-in forms send themselves with Enter.) */

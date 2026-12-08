@@ -49,6 +49,7 @@ export function sortStartGuidelines(count) {
 export function startSortQuiz(count, firstId = '', random = Math.random) {
   const size = SORT_GROUP_SIZES.includes(count) ? count : SORT_GROUP_SIZES[0];
   state.sortQuizCount = size;
+  state.sortPicking = false; // a new round closes the first-guideline picker
   const chosen = guidelinesById.get(firstId);
   const firsts = chosen ? [chosen] : sortStartGuidelines(size);
   if (firsts.length === 0) return;
@@ -88,4 +89,5 @@ export function checkSortQuiz() {
 /** Leaves the round. */
 export function endSortQuiz() {
   state.sortQuiz = null;
+  state.sortPicking = false;
 }

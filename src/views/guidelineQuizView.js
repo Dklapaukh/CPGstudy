@@ -5,7 +5,7 @@
  * Cards start in one list in shuffled order and are moved by dragging their grip (see
  * dragCards.js) or with the up and down arrows, which also work with a screen reader.
  * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js,
- * endQuestion.js and constants.js.
+ * endQuestion.js, guidelinePickerView.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
@@ -23,39 +23,25 @@ import { endQuestionHtml } from './endQuestion.js';
 import { guidelineQuizHasAnswers } from '../endCheck.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
+import { guidelinePickerHtml } from './guidelinePickerView.js';
 
 const app = document.getElementById('app');
 const NEXT_BUTTON = `<button class="quiz-start-button" type="button"
   data-action="guideline-quiz-next">Next</button>`;
 
-/** " · best 80%" for a guideline that has been played, otherwise ''. */
-function bestText(guidelineId) {
-  const saved = bestScore(guidelineId);
-  return saved ? ` · best ${saved.best}%` : '';
-}
-
-/** The guideline dropdown, grouped by section, with the chosen one selected. */
-function pickerSelectHtml() {
-  const groups = [];
-  for (const quizzed of quizzedGuidelines()) {
-    let group = groups.find((candidate) => candidate.name === quizzed.section);
-    if (!group) {
-      group = { name: quizzed.section, options: [] };
-      groups.push(group);
-    }
-    const selected = quizzed.id === state.guidelineQuizChoice ? ' selected' : '';
-    group.options.push(
-      `<option value="${escapeHtml(quizzed.id)}"${selected}>${escapeHtml(
-        `${quizzed.number} ${quizzed.title}${bestText(quizzed.id)}`,
-      )}</option>`,
-    );
-  }
-  const optionGroups = groups
-    .map(
-      (group) => `<optgroup label="${escapeHtml(group.name)}">${group.options.join('')}</optgroup>`,
-    )
-    .join('');
-  return `<select id="guideline-quiz-choice" aria-label="Guideline to quiz">${optionGroups}</select>`;
+/** The guideline picker (item 22, PG-J): tapping a guideline starts its quiz. */
+function pickerListHtml() {
+  const guidelines = quizzedGuidelines().map(({ id, number, title, section }) => {
+    const best = bestScore(id);
+    return { id, number, title, section, detail: best ? `best ${best.best}%` : '' };
+  });
+  return guidelinePickerHtml({
+    name: 'guideline-quiz',
+    guidelines,
+    action: 'guideline-quiz-start',
+    chosenId: state.guidelineQuizChoice,
+    label: 'Search guidelines to quiz',
+  });
 }
 
 /** The guideline quiz start screen: help, the guideline picker and the start buttons. */
@@ -63,12 +49,11 @@ function pickerHtml() {
   const played = quizzedGuidelines().filter((quizzed) => bestScore(quizzed.id)).length;
   return `<p class="quiz-help">Put the actions at the top of a guideline in order, and put the
       cards that come from other guidelines in “Not in this guideline”. Then answer a few
-      questions on its numbers and on what changes the treatment.</p>
-    ${pickerSelectHtml()}
-    <button class="quiz-start-button" type="button" data-action="guideline-quiz-start">Start</button>
+      questions on its numbers and on what changes the treatment. Tap a guideline to start.</p>
     <button class="quiz-end-button" type="button" data-action="guideline-quiz-random">
       Random guideline</button>
-    <p class="quiz-totals">${played} of ${quizzedGuidelines().length} guidelines played</p>`;
+    <p class="quiz-totals">${played} of ${quizzedGuidelines().length} guidelines played</p>
+    ${pickerListHtml()}`;
 }
 
 /* ---------- Ordering round ---------- */

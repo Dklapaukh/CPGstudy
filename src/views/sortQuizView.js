@@ -4,7 +4,8 @@
  * guideline is one box headed by its number and name (NV-N): pieces are dragged onto the box
  * (see sortDrag.js) or placed by tapping the name. Two boxes sit side by side; three are rows,
  * so names stay wide enough to read. The first box has "Change guideline" to pick another.
- * Depends on state.js, logic.js, guidelines.js, sortQuiz.js, sortQuizState.js and constants.js.
+ * Depends on state.js, logic.js, guidelines.js, sortQuiz.js, sortQuizState.js,
+ * guidelinePickerView.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml } from '../logic.js';
@@ -16,6 +17,7 @@ import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
 import { TICK, markOrderStyle } from './quizMarkup.js';
+import { guidelinePickerHtml } from './guidelinePickerView.js';
 
 const app = document.getElementById('app');
 const GROUP_SIZE_TEXT = { 2: 'Two guidelines', 3: 'Three guidelines' };
@@ -26,19 +28,29 @@ const ROWS_FROM = 3;
 const layoutClass = (quiz, block) =>
   quiz.ids.length >= ROWS_FROM ? ` ${block}--rows` : ` ${block}--columns`;
 
-/** "Change guideline ▾" in the first box: an invisible native select over a small label. */
-function firstPickerHtml(quiz) {
-  const options = sortStartGuidelines(quiz.ids.length)
-    .map(
-      (guideline) =>
-        `<option value="${escapeHtml(guideline.id)}"${
-          guideline.id === quiz.ids[0] ? ' selected' : ''
-        }>CPG ${escapeHtml(guideline.n)} ${escapeHtml(guideline.t)}</option>`,
-    )
-    .join('');
-  return `<label class="sort-change">Change guideline <span aria-hidden="true">▾</span>
-    <select class="sort-change__picker" id="sort-first-choice"
-      aria-label="Choose a different first guideline">${options}</select></label>`;
+/** "Change guideline ▾" in the first box: opens the guideline picker (item 22, PG-J). */
+const firstPickerHtml = () => `<button class="sort-change" type="button"
+    data-action="sort-change-open" aria-label="Choose a different first guideline">Change
+    guideline <span aria-hidden="true">▾</span></button>`;
+
+/** The picker for the first guideline, in place of the round, with Cancel to go back to it. */
+function changePickerHtml(quiz) {
+  const guidelines = sortStartGuidelines(quiz.ids.length).map((guideline) => ({
+    id: guideline.id,
+    number: guideline.n,
+    title: guideline.t,
+    section: guideline.sec,
+  }));
+  return `<p class="quiz-help">Choose the first guideline. Its related guidelines get the other
+      boxes, and a new round starts.</p>
+    <button class="quiz-end-button" type="button" data-action="sort-change-cancel">Cancel</button>
+    ${guidelinePickerHtml({
+      name: 'sort-first',
+      guidelines,
+      action: 'sort-pick-first',
+      chosenId: quiz.ids[0],
+      label: 'Search guidelines to start with',
+    })}`;
 }
 
 /** The text of one piece: a paragraph, or a short list when it is a few lines. */
@@ -99,7 +111,7 @@ function boxesHtml(quiz, group) {
       )
       .join('');
     return `<section class="sort-box sort-side--${side}" data-sort-drop="${side}">
-      ${targetHtml(guideline, side, canPlace)}${side === 0 ? firstPickerHtml(quiz) : ''}
+      ${targetHtml(guideline, side, canPlace)}${side === 0 ? firstPickerHtml() : ''}
       <ul class="sort-box__pieces" aria-label="Pieces put in CPG ${escapeHtml(guideline.n)}">${
         pieces || '<li class="sort-box__empty">Empty</li>'
       }</ul></section>`;
@@ -157,12 +169,13 @@ export function renderSortQuizScreen() {
       ? ''
       : progressBarHtml('pick-guideline', placedCount, quiz.items.length);
     body = `${bar}${current}${boxesHtml(quiz, group)}${actionsHtml(quiz, group)}`;
+    if (state.sortPicking) body = changePickerHtml(quiz);
   }
   const endButton =
     '<button class="quiz-end-button" type="button" data-action="sort-end">End</button>';
   let end = '';
   if (quiz && quiz.endAsked) end = endQuestionHtml('round', 'sort-keep', endButton);
-  else if (quiz) end = endButton;
+  else if (quiz && !state.sortPicking) end = endButton;
   const isRunning = Boolean(quiz && !quiz.checked);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   app.innerHTML = `${activitiesBackLinkHtml()}

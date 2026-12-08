@@ -328,8 +328,8 @@ h1 {
 }
 /* Dropdowns (plan 14 item 20, MO-K): every select looks like the app's own fields (a soft
    border, rounded corners, a chevron) but still opens the phone's own picker, which is the
-   quickest to use on a phone. The invisible picker behind "Change guideline ▾" is left alone. */
-select:not(.sort-change__picker) {
+   quickest to use on a phone. */
+select {
   appearance: none;
   min-height: 44px;
   padding: 0.55rem 2.4rem 0.55rem 0.8rem;
@@ -345,7 +345,7 @@ select:not(.sort-change__picker) {
   font-size: 1rem;
   cursor: pointer;
 }
-select:not(.sort-change__picker):focus-visible {
+select:focus-visible {
   outline: 3px solid var(--colour-text);
   outline-offset: 2px;
 }
@@ -1778,6 +1778,60 @@ td.table-cell--coloured {
   from {
     clip-path: inset(0 100% 0 0);
   }
+}
+/* The guideline picker (item 22, PG-J): a search box over rows grouped by section. Each row is
+   a full-width button: number, name, and a detail such as the best score. */
+.guideline-picker {
+  margin: 0.6rem 0 1rem;
+}
+.picker-search {
+  margin-bottom: 0.4rem;
+}
+.picker-groups,
+.picker-group__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.picker-group__name {
+  margin: 0.9rem 0 0.3rem;
+  color: var(--colour-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.picker-row {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.5rem 0.2rem;
+  border: 0;
+  border-bottom: 1px solid var(--colour-line);
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.picker-row__number {
+  color: var(--colour-accent-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.picker-row__detail {
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+/* The guideline last chosen: tinted and bold, so colour is not the only sign. */
+.picker-row--chosen {
+  background: var(--colour-green-soft);
+  border-radius: 10px;
+  font-weight: 600;
 }
 /* Milestones and mastery per medicine on the Medicines quiz overview (item 19, GM-C). */
 .quiz-milestones {
@@ -3437,7 +3491,7 @@ td.table-cell--coloured {
   font-size: 0.85rem;
   font-weight: 500;
 }
-/* "Change guideline ▾" in the first box: an invisible native select over a small label. */
+/* "Change guideline ▾" in the first box: a small text button that opens the guideline picker. */
 .sort-change {
   position: relative;
   display: flex;
@@ -3450,18 +3504,10 @@ td.table-cell--coloured {
   font-weight: 500;
   cursor: pointer;
 }
-.sort-change__picker {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.sort-change:focus-within {
-  outline: 3px solid var(--colour-text);
-  outline-offset: 2px;
-  border-radius: 6px;
+.sort-change {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
 }
 .sort-start-buttons {
   display: grid;
