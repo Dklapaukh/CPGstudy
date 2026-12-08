@@ -13,6 +13,7 @@ import { TEST_KIND, isRightAnswer } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore } from '../medicineTestState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { endQuestionHtml } from './endQuestion.js';
+import { progressBarHtml } from './progressBar.js';
 
 const app = document.getElementById('app');
 const BLANK = '____';
@@ -116,9 +117,11 @@ function questionHtml(question, test) {
   const options = question.options
     .map((option, index) => optionHtml(question, option, index, test))
     .join('');
-  return `<p class="quiz-left">${escapeHtml(test.name)} · question ${test.index + 1} of ${
-    test.questions.length
-  } · score ${test.score}</p>
+  const done = test.index + (test.checked ? 1 : 0);
+  return `${progressBarHtml('medicine-test', done, test.questions.length)}
+    <p class="quiz-left">${escapeHtml(test.name)} · question ${test.index + 1} of ${
+      test.questions.length
+    } · score ${test.score}</p>
     <h2 class="quiz-prompt">${escapeHtml(question.prompt)}</h2>${blankLineHtml(question)}
     <div class="choice-buttons">${options}</div>${verdictHtml(question, test)}`;
 }

@@ -358,11 +358,15 @@ test('Practise one medicine goes through its cards without changing the schedule
   assert.match($('.quiz-prompt').textContent, /^Adrenaline – Indications$/);
   click($('[data-action="quiz-show-answer"]'));
   assert.equal($$('.rating-button').length, 2);
+  const barDone = () => $('.quiz-progress').getAttribute('aria-valuenow');
+  assert.equal($('.quiz-progress').getAttribute('aria-valuemax'), '22', 'a progress bar (item 15)');
   click($('[data-action="quiz-practice-answer"][data-rating="again"]'));
   assert.match($('.quiz-left').textContent, /22 cards left/, 'Again keeps the card');
+  assert.equal(barDone(), '0', 'an Again card is not done yet');
   click($('[data-action="quiz-show-answer"]'));
   click($('[data-action="quiz-practice-answer"][data-rating="good"]'));
   assert.match($('.quiz-left').textContent, /21 cards left/);
+  assert.equal(barDone(), '1');
   assert.match($('.quiz-end-button').textContent, /End practice/);
   click($('[data-action="quiz-end"]'));
   assert.equal($('.quiz-counts').textContent, counts, 'daily study unchanged');
@@ -598,6 +602,7 @@ test('the Medicine test asks tick-all and one-of-four questions and gives a scor
       click($('[data-action="test-pick"]'));
     }
     assert.match($('.quiz-counts').textContent, /^(Right|Not quite)$/);
+    assert.equal($('.quiz-progress').getAttribute('aria-valuenow'), String(i + 1));
     click($('[data-action="test-next"]'));
   }
   assert.match($('.quiz-finished').textContent, new RegExp(`: \\d+ of ${total} \\(\\d+%\\)$`));
@@ -632,6 +637,7 @@ test('Pick the guideline puts each piece in a box, takes one back and marks the 
   assert.equal($$('.sort-piece--placed').length, 0, 'a piece can be taken back');
   for (let i = 0; i < total; i++) click($('[data-action="sort-place"][data-side="1"]'));
   assert.equal($('[data-action="sort-place"]'), null);
+  assert.equal($('.quiz-progress').getAttribute('aria-valuenow'), String(total), 'the bar is full');
   click($('[data-action="sort-check"]'));
   assert.match($('.quiz-finished').textContent, new RegExp(`^\\d+ of ${total} right$`));
   assert.equal($$('.sort-piece--right, .sort-piece--wrong').length, total);

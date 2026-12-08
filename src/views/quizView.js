@@ -20,6 +20,7 @@ import { intervalText, masteredCount } from '../quizSchedule.js';
 import { cardPromptHtml, turnedCardHtml } from './quizMarkup.js';
 import { RATING, ALL_PRACTICE_LEVELS, QUIZ_MASTERED_INTERVAL_DAYS } from '../constants.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { progressBarHtml } from './progressBar.js';
 
 const app = document.getElementById('app');
 
@@ -165,12 +166,16 @@ function ratingButtonsHtml(card) {
 function cardHtml(card) {
   const practising = Boolean(state.quiz.practiceMedicineId);
   const mode = practising ? 'Practice · ' : '';
-  const left = `<p class="quiz-left">${mode}${plural(state.quiz.queue.length, 'card')} left</p>`;
+  const left = state.quiz.queue.length;
+  // Done = cards that have left the session; an Again card stays, so it does not count yet.
+  const size = Math.max(state.quiz.size || 0, left);
+  const leftLine = `${progressBarHtml('medicines-quiz', size - left, size)}
+    <p class="quiz-left">${mode}${plural(left, 'card')} left</p>`;
   if (!state.quiz.revealed) {
-    return `${left}${cardPromptHtml(card)}<button class="quiz-show-button" type="button"
+    return `${leftLine}${cardPromptHtml(card)}<button class="quiz-show-button" type="button"
       data-action="quiz-show-answer">Show answer</button>`;
   }
-  return `${left}${turnedCardHtml(card)}
+  return `${leftLine}${turnedCardHtml(card)}
     <div class="rating-buttons${practising ? ' rating-buttons--practice' : ''}">${
       practising ? practiceButtonsHtml() : ratingButtonsHtml(card)
     }</div>`;

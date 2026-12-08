@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Every quiz shows a thin progress bar under its title that fills as you go; the "question 3 of 10"
+  line stays. In the Medicines quiz an Again card is not counted as done (plan 14 item 15, MO-G).
 - 2026-12-08: Working method: `ux-phase` skill runs each UX plan phase; a phase's design questions are asked
   at its start in one message; Phases 5 and 6 share one chat (plan section 14).
 - 2026-12-08: Review and Complete fill with colour, Complete draws a tick; Complete offers "Add a note?", Review still

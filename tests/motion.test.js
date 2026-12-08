@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { markJustChanged, takeJustChanged, justChangedClass } from '../src/motion.js';
+import { progressShare, progressBarHtml } from '../src/views/progressBar.js';
 
 test('a marked change is taken once, then forgotten', () => {
   markJustChanged('status-complete');
@@ -17,4 +18,14 @@ test('justChangedClass adds the class only on the first drawing after the mark',
     ' queue-row__count--just-added',
   );
   assert.equal(justChangedClass('queue-count', 'queue-row__count--just-added'), '');
+});
+
+test('the progress bar fills from where it was last drawn, and a new play starts empty', () => {
+  assert.equal(progressShare(3, 10), 0.3);
+  assert.equal(progressShare(5, 0), 0, 'no steps: empty, not a division by zero');
+  assert.equal(progressShare(12, 10), 1);
+  assert.match(progressBarHtml('test', 1, 4), /--progress-from:0\.25;--progress:0\.25/);
+  assert.match(progressBarHtml('test', 2, 4), /--progress-from:0\.25;--progress:0\.5/);
+  assert.match(progressBarHtml('test', 2, 4), /--progress-from:0\.5;--progress:0\.5/, 'no move');
+  assert.match(progressBarHtml('test', 0, 6), /--progress-from:0;--progress:0"/, 'new play');
 });

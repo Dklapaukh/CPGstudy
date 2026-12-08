@@ -1606,6 +1606,28 @@ td.table-cell--coloured {
   color: var(--colour-muted);
   font-size: 0.9rem;
 }
+/* The progress bar under a quiz's title (plan 14 item 15, MO-G): fills from where it was last
+   drawn (--progress-from) to where it is now (--progress), both shares from 0 to 1. */
+.quiz-progress {
+  height: 6px;
+  margin: 0.2rem 0 0.3rem;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--colour-line);
+}
+.quiz-progress__fill {
+  display: block;
+  height: 100%;
+  background: var(--colour-green);
+  transform: scaleX(var(--progress));
+  transform-origin: left;
+  animation: progress-fill var(--motion-settle) var(--motion-ease);
+}
+@keyframes progress-fill {
+  from {
+    transform: scaleX(var(--progress-from));
+  }
+}
 .quiz-prompt {
   margin: 0.4rem 0 1rem;
   font-size: 1.2rem;

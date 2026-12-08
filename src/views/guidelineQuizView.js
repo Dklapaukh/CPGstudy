@@ -21,6 +21,7 @@ import { CARD_LIST } from '../guidelineQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { guidelineQuizHasAnswers } from '../endCheck.js';
+import { progressBarHtml } from './progressBar.js';
 
 const app = document.getElementById('app');
 const NEXT_BUTTON = `<button class="quiz-start-button" type="button"
@@ -232,9 +233,12 @@ export function renderGuidelineQuizScreen() {
   let body = pickerHtml();
   if (quiz && quiz.finished) body = finishedHtml();
   else if (step) {
-    const progress = `<p class="quiz-left">${escapeHtml(quiz.title)} · step ${quiz.index + 1} of ${
-      quiz.steps.length
-    } · score ${quiz.score}</p>`;
+    const answered = step.kind === 'order' ? Boolean(quiz.marked) : quiz.picked !== null;
+    const done = quiz.index + (answered ? 1 : 0);
+    const progress = `${progressBarHtml('guideline-quiz', done, quiz.steps.length)}
+      <p class="quiz-left">${escapeHtml(quiz.title)} · step ${quiz.index + 1} of ${
+        quiz.steps.length
+      } · score ${quiz.score}</p>`;
     const saved = quiz.index === 0 ? savedScoresHtml(quiz.guidelineId) : '';
     body = progress + saved + (step.kind === 'order' ? orderStepHtml(step) : choiceStepHtml(step));
   }

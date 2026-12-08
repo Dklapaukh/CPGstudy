@@ -177,7 +177,9 @@ export const currentStudyPlan = () =>
 /** Starts a study session: due cards first, then today's new medicines' cards. */
 export function startSession() {
   const plan = currentStudyPlan();
-  state.quiz = { queue: [...plan.dueIds, ...plan.newIds], revealed: false, answered: 0 };
+  const queue = [...plan.dueIds, ...plan.newIds];
+  // size: the session's cards, for the progress bar (done = size minus cards left).
+  state.quiz = { queue, size: queue.length, revealed: false, answered: 0 };
 }
 
 /**
@@ -212,7 +214,13 @@ export function startPractice(medicineId) {
     .filter((card) => card.medicineId === medicineId)
     .map((card) => card.id);
   if (queue.length === 0) return;
-  state.quiz = { queue, revealed: false, answered: 0, practiceMedicineId: medicineId };
+  state.quiz = {
+    queue,
+    size: queue.length,
+    revealed: false,
+    answered: 0,
+    practiceMedicineId: medicineId,
+  };
 }
 
 /** Moves a practice session on: Again puts the card back a few places on; Got it removes it. */

@@ -13,6 +13,7 @@ import { SORT_GROUP_SIZES } from '../sortQuiz.js';
 import { nextUnplacedIndex, sortStartGuidelines } from '../sortQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { endQuestionHtml } from './endQuestion.js';
+import { progressBarHtml } from './progressBar.js';
 
 const app = document.getElementById('app');
 const GROUP_SIZE_TEXT = { 2: 'Two guidelines', 3: 'Three guidelines' };
@@ -149,7 +150,11 @@ export function renderSortQuizScreen() {
   if (quiz) {
     const group = quiz.ids.map(guidelineById);
     const current = !quiz.checked && nextUnplacedIndex() >= 0 ? currentPieceHtml(quiz) : '';
-    body = `${current}${boxesHtml(quiz, group)}${actionsHtml(quiz, group)}`;
+    const placedCount = quiz.placed.filter((side) => side !== null).length;
+    const bar = quiz.checked
+      ? ''
+      : progressBarHtml('pick-guideline', placedCount, quiz.items.length);
+    body = `${bar}${current}${boxesHtml(quiz, group)}${actionsHtml(quiz, group)}`;
   }
   const endButton =
     '<button class="quiz-end-button" type="button" data-action="sort-end">End</button>';
