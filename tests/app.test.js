@@ -212,7 +212,18 @@ test('changing status and notes saves, then shows Saved', async () => {
 });
 
 test('the comment button opens a panel with a report button, and saving adds a note line', async () => {
-  const button = $('.comment-button');
+  // Item 23 (PG-K): 💬 shows only on the point tapped, one point at a time.
+  const [first, second] = $$('.bullet-row');
+  assert.equal($('.comment-point--shown'), null, 'no 💬 shown at first');
+  click(first.querySelector('span'));
+  assert.ok(first.classList.contains('comment-point--shown'));
+  click(second.querySelector('span'));
+  assert.ok(second.classList.contains('comment-point--shown'), 'tapping another point moves it');
+  assert.equal($$('.comment-point--shown').length, 1);
+  click(second.querySelector('span'));
+  assert.equal($('.comment-point--shown'), null, 'tapping the same point again hides it');
+  click(first.querySelector('span'));
+  const button = first.querySelector('.comment-button');
   click(button);
   assert.equal($('#comment-panel').hidden, false);
   assert.equal($('#comment-panel-report').hidden, false, 'reporting is offered with every comment');

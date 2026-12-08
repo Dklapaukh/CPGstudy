@@ -117,6 +117,7 @@ export function renderGuidelineDetail(index) {
     <div class="neighbour-nav">${neighbourLinkHtml(guidelines[index - 1], false)}
       ${neighbourLinkHtml(guidelines[index + 1], true)}</div>${tabBarHtml(TAB.GUIDELINES)}`;
   window.scrollTo(0, 0);
+  if (state.currentGuideline !== guideline) state.shownCommentPoint = -1; // a new page shows none
   state.currentGuideline = guideline;
   updateSyncStatus();
   updateCommentHighlights();
@@ -168,7 +169,21 @@ export function refreshDetailFromState() {
   refreshQueueViews();
 }
 
-const COMMENT_POINT_SELECTOR = '.bullet-row, .key-row';
+// Guideline points that can take a comment; a tap shows their 💬 (item 23).
+export const COMMENT_POINT_SELECTOR = '.bullet-row, .key-row';
+
+/**
+ * A tap on a guideline point (item 23, PG-K): shows that point's 💬 button, or hides it when it
+ * was already shown; only one point shows it at a time. Takes the tapped row; false when the
+ * row is not a point that takes comments (a quiz answer).
+ */
+export function toggleCommentPoint(row) {
+  if (!row.querySelector('.comment-button')) return false;
+  const index = [...app.querySelectorAll(COMMENT_POINT_SELECTOR)].indexOf(row);
+  state.shownCommentPoint = index === state.shownCommentPoint ? -1 : index;
+  updateCommentHighlights();
+  return true;
+}
 
 /** The text of every point of the open guideline that can take a comment, in page order. */
 export function commentPointTexts() {
@@ -188,6 +203,7 @@ export function updateCommentHighlights() {
   const pointTexts = commentPointTexts();
   app.querySelectorAll(COMMENT_POINT_SELECTOR).forEach((row, index) => {
     row.classList.toggle('has-comment', notesHaveComment(notesText, pointTexts[index], pointTexts));
+    row.classList.toggle('comment-point--shown', index === state.shownCommentPoint);
   });
   app.querySelectorAll('.heading-section').forEach((section) => {
     const heading = section.previousElementSibling;

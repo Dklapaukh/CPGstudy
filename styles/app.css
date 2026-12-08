@@ -1335,9 +1335,27 @@ textarea {
   padding: 0.3rem;
   border-radius: 8px;
   cursor: pointer;
-  min-width: 32px;
-  min-height: 32px;
-  opacity: 0.7;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -0.4rem 0;
+  /* Hidden until its point is tapped (item 23, PG-K), but still reached by keyboard and screen
+     readers: it shows while focused. A point with a comment always shows it. */
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-quick) var(--motion-ease),
+    transform var(--motion-press) var(--motion-ease);
+}
+.comment-point--shown .comment-button,
+.has-comment .comment-button,
+.comment-button:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.comment-point--shown {
+  background: var(--colour-green-soft);
+  box-shadow: 0 0 0 0.3rem var(--colour-green-soft);
+  border-radius: 6px;
 }
 .comment-button:active {
   background: var(--colour-green-soft);

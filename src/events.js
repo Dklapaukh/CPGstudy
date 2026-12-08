@@ -14,6 +14,8 @@ import {
   showNotePrompt,
   updateCommentHighlights,
   commentPointTexts,
+  toggleCommentPoint,
+  COMMENT_POINT_SELECTOR,
   toggleHeading,
   currentGuidelinePlace,
 } from './views/detailView.js';
@@ -596,6 +598,10 @@ function handleKeydown(event) {
 export function attachEventListeners() {
   app.addEventListener('click', (event) => {
     const element = event.target.closest('[data-action]');
+    // A tap on a guideline point (not a link in it) shows its 💬 button (item 23, PG-K).
+    const point =
+      !element && !event.target.closest('a') && event.target.closest(COMMENT_POINT_SELECTOR);
+    if (point) toggleCommentPoint(point);
     if (!element || !clickActions[element.dataset.action]) return;
     if (!END_ACTIONS.has(element.dataset.action)) dropOpenEndQuestions();
     clickActions[element.dataset.action](element);

@@ -36,6 +36,8 @@ export const state = {
   searchText: '',
   // The guideline pickers' search texts, by picker name (guidelinePickerView.js).
   pickerSearch: {},
+  // The point of the open guideline whose 💬 is shown (its index in page order), or -1.
+  shownCommentPoint: -1,
   // True while Pick the guideline shows the picker for its first guideline.
   sortPicking: false,
   listScrollY: 0,
