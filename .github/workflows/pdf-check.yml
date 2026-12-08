@@ -2,14 +2,19 @@
 # Downloads the PDF and runs scripts/check-pdf.js. When the export date or any guideline's
 # version entry has changed, it rebuilds the content from the PDF (scripts/build-guidelines.js,
 # no AI), rebuilds content/related.js, sets the date in version.json, runs `npm run check` and
-# opens a pull request with all of it and a report. Nothing is published until you merge.
+# opens a pull request with all of it and a report. The pull request merges itself when
+# `npm run check` passes and nothing is flagged (Decision D2, scripts/pdf-merge-decision.js: no
+# guideline under "Check formatting", no new or removed guideline, no change in the output of
+# scripts/practice-level-review.js); then `checks` is started on `main`, which publishes it.
+# Otherwise it waits for you to merge, as before.
 # When nothing has changed it confirms that the converter still rebuilds the recorded content.
 # Needs: Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 #
 # Test run: pretends the last scan was of an older PDF, so every step of a real update runs
 # against today's PDF and a pull request named "TEST" is opened (branch pdf-update-test). Its
 # "Files changed" should be empty. Start one from the Actions tab (Run workflow, tick "Test
-# run") or by pushing a branch named test-pdf-check. Close the pull request afterwards.
+# run") or by pushing a branch named test-pdf-check. Close the pull request afterwards. A test
+# run never merges itself; its pull request says what a real update would have done.
 name: pdf-check
 on:
   schedule:
@@ -28,6 +33,7 @@ env:
 permissions:
   contents: write
   pull-requests: write
+  actions: write # to start checks on main after merging (token merges start no workflows)
 jobs:
   check-pdf:
     # A fixed image, so a change of "ubuntu-latest" cannot break the pdftotext install.
@@ -83,8 +89,14 @@ jobs:
         if: steps.scan.outputs.changed == 'true' && steps.branch.outputs.exists == 'false'
         run: |
           npm ci
-          node scripts/build-guidelines.js "$RUNNER_TEMP/EAS.pdf" "$RUNNER_TEMP/content-report.md"
+          # What each practice level is shown before the update (a failed review leaves no file).
+          node scripts/practice-level-review.js > "$RUNNER_TEMP/levels-before.txt" ||
+            rm -f "$RUNNER_TEMP/levels-before.txt"
+          node scripts/build-guidelines.js "$RUNNER_TEMP/EAS.pdf" "$RUNNER_TEMP/content-report.md" \
+            "$RUNNER_TEMP/content-report.json"
           node scripts/build-related.js
+          node scripts/practice-level-review.js > "$RUNNER_TEMP/levels-after.txt" ||
+            rm -f "$RUNNER_TEMP/levels-after.txt"
           npx prettier --write content/pdf-status.json content/pdf-rebuild.json version.json
           # The result goes into the pull request; a failure does not stop the pull request.
           if npm run check > "$RUNNER_TEMP/check.log" 2>&1; then
@@ -92,8 +104,22 @@ jobs:
           else
             echo "FAILED" > "$RUNNER_TEMP/check-result"
           fi
+      - name: Decide whether the pull request may merge itself
+        if: steps.scan.outputs.changed == 'true' && steps.branch.outputs.exists == 'false'
+        id: decide
+        run: |
+          node scripts/pdf-merge-decision.js "$RUNNER_TEMP/content-report.json" \
+            "$RUNNER_TEMP/levels-before.txt" "$RUNNER_TEMP/levels-after.txt" \
+            "$(cat "$RUNNER_TEMP/check-result")" > "$RUNNER_TEMP/decision.md"
+          cat "$RUNNER_TEMP/decision.md"
+          touch "$RUNNER_TEMP/levels.diff"
+          if [ -f "$RUNNER_TEMP/levels-before.txt" ] && [ -f "$RUNNER_TEMP/levels-after.txt" ]; then
+            diff -u "$RUNNER_TEMP/levels-before.txt" "$RUNNER_TEMP/levels-after.txt" \
+              > "$RUNNER_TEMP/levels.diff" || true
+          fi
       - name: Open a pull request for the new PDF
         if: steps.scan.outputs.changed == 'true' && steps.branch.outputs.exists == 'false'
+        id: pr
         env:
           GH_TOKEN: ${{ github.token }}
           EXPORTED_ON: ${{ steps.scan.outputs.exported_on }}
@@ -127,6 +153,20 @@ jobs:
             echo "A new EAS guidelines PDF was found and the content was rebuilt from it."
             echo "Nothing is published until this pull request is merged."
             echo
+            if [ "$TEST_RUN" = "true" ]; then
+              echo "_A test run never merges itself. A real update would have decided:_"
+              echo
+            fi
+            cat "$RUNNER_TEMP/decision.md"
+            if [ -s "$RUNNER_TEMP/levels.diff" ]; then
+              echo '<details><summary>Changes in what each practice level is shown</summary>'
+              echo
+              echo '```diff'
+              head -n 200 "$RUNNER_TEMP/levels.diff"
+              echo '```'
+              echo '</details>'
+            fi
+            echo
             cat "$RUNNER_TEMP/report.md"
             echo
             cat "$RUNNER_TEMP/content-report.md"
@@ -140,19 +180,40 @@ jobs:
             echo '```'
             echo '</details>'
             echo
-            echo "### Before merging"
+            echo "### Before merging (only when it waits for you)"
             echo "- [ ] Read the changes to each guideline under \"Check formatting\" (Files changed,"
             echo "      content/guidelines.js); after merging, open them in the app and compare with the PDF."
-            echo "- [ ] Check the section of any new guideline."
-            echo "- [ ] On this branch run \`node scripts/practice-level-review.js\` and check what each"
-            echo "      practice level is shown in the Medicines quiz (plan 8.6)."
-            echo "- [ ] Merge. Phones then show \"A new version of the guidelines is available\"."
-            echo "- [ ] After merging, open the editor page (editor.html): quiz questions edited before"
-            echo "      this update and changed by it are listed under \"Needs review\"."
+            echo "- [ ] Check the section of any new guideline, and that removed ones really left the PDF."
+            echo "- [ ] Check the practice level changes above against the guidelines (plan 8.6)."
+            echo "- [ ] Merge."
+            echo
+            echo "### After merging"
+            echo "- [ ] Phones show \"A new version of the guidelines is available\" once checks publishes."
+            echo "- [ ] Open the editor page (editor.html): quiz questions edited before this update and"
+            echo "      changed by it are listed under \"Needs review\"."
           } > "$RUNNER_TEMP/body.md"
           url=$(gh pr create --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md")
           echo "Opened $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
           # Assigning the owner sends them a notification. Not essential, so a failure only warns.
           gh api -X POST "repos/$GITHUB_REPOSITORY/issues/${url##*/}/assignees" \
             -f "assignees[]=$GITHUB_REPOSITORY_OWNER" > /dev/null ||
             echo "::warning::Could not assign the pull request to $GITHUB_REPOSITORY_OWNER."
+      # Decision D2. Pushes and merges made with the workflow token start no workflows, so
+      # `checks` is started on `main` here; it publishes the app, then sync-dev updates `dev`.
+      - name: Merge the pull request when nothing is flagged
+        if: >-
+          steps.decide.outputs.merge == 'true' && env.TEST_RUN != 'true' &&
+          steps.pr.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+          BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          if ! gh pr merge "$PR_URL" --merge; then
+            gh pr comment "$PR_URL" --body "Merging itself failed (see the pdf-check run). Merge it by hand."
+            exit 1
+          fi
+          git push origin --delete "$BRANCH" || echo "::warning::Could not delete the branch $BRANCH."
+          gh workflow run checks.yml --ref main --repo "$GITHUB_REPOSITORY"
+          echo "::notice::Merged $PR_URL and started checks on main."

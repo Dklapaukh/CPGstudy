@@ -142,9 +142,10 @@ says it is done.
 7. Ask editors to review the 9 Claude-drafted scenarios listed in section 13.
 8. Email filter on the subject "NZCPG study app:" for the report address.
 9. Morphine 14.32: tell the guideline coordinator the PDF page is cut short.
-10. When the first real PDF update arrives (until D2 is built): read the "Check formatting" list
-    in the pull request and run `node scripts/practice-level-review.js` on its branch before
-    merging.
+10. When the first real PDF update arrives before the next release (D2 starts working once
+    `pdf-check.yml` reaches `main`): read the "Check formatting" list in the pull request and run
+    `node scripts/practice-level-review.js` on its branch before merging. After the release, a
+    PDF pull request that waits for you lists why; check those points, then merge.
 11. If commits stop for 60 days, GitHub pauses the daily PDF check: press "Enable workflow" on
     the Actions tab, "pdf-check".
 12. From 5 Jan 2027 (SB-L): delete the Google Sheet, its copy "CPG backup 5 Dec 2026 (do not
@@ -161,10 +162,9 @@ says it is done.
    after `checks` passes on `main`, `main` is merged into `dev` and the preview republished.
    Starts working once it reaches `main` at the next release (GitHub only runs this kind of
    workflow from `main`).
-3. **PDF updates merge themselves when nothing is flagged** (Decision D2,
-   `docs/content-updates.md`). To build in `pdf-check.yml`: decide what "flagged" means from
-   `scripts/build-guidelines.js`'s report and `scripts/practice-level-review.js`, merge with
-   `gh pr merge`, then start `checks` on `main` (token pushes start no workflows).
+3. **PDF updates merge themselves when nothing is flagged. Built 8 Dec 2026** (Decision D2,
+   `docs/content-updates.md`, `scripts/pdf-merge-decision.js`): merges with `gh pr merge`, then
+   starts `checks` on `main`. Starts working once `pdf-check.yml` reaches `main` at the next release.
 4. **Audit warnings.** Built 8 Dec 2026: the audit skips the long functions accepted in AU-C.
    Still to do (a tidy-up chat): the remaining rule 5 warnings (`npm run audit`) and the rule 3 warning in
    `src/views/scenarioView.js`; split each or, where splitting makes it harder to follow, ask the

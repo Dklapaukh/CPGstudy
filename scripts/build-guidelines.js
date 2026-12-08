@@ -2,11 +2,11 @@
  * Rebuilds content/guidelines.js from the EAS guidelines PDF (feature 6 stage B, Decision Y
  * Option 2). No AI: a plain converter, so the same PDF always gives the same content.
  * Usage:
- *   node scripts/build-guidelines.js <EAS.pdf> [<report.md>]
+ *   node scripts/build-guidelines.js <EAS.pdf> [<report.md> [<report.json>]]
  *       Merges the PDF into the content (see scripts/contentUpdate.js), checks it with
  *       scripts/contentCheck.js, sets the export date in
  *       content/guidelines.js and version.json, updates content/pdf-rebuild.json and writes the
- *       pull request report. Run scripts/build-related.js afterwards.
+ *       pull request report (and its lists as JSON, read by scripts/pdf-merge-decision.js). Run scripts/build-related.js afterwards.
  *   node scripts/build-guidelines.js <EAS.pdf> --check
  *       Acceptance test: says how many guidelines the PDF rebuilds exactly, and fails if the
  *       converter no longer gives the rebuild recorded for the same PDF. Changes nothing.
@@ -124,7 +124,7 @@ function recordBaseline(exportedOn, rebuilt) {
 }
 
 /** Default mode: merges the PDF into the content and writes every changed file. */
-function updateContent(exportedOn, rebuilt, reportPath) {
+function updateContent(exportedOn, rebuilt, reportPath, reportDataPath) {
   const storedRecord = JSON.parse(readFileSync(RECORD_FILE, 'utf8'));
   const merged = mergeRebuilt(guidelineData, rebuilt, storedRecord);
   // The app shows the content as markup, so nothing unexpected may be written (review item R13).
@@ -146,20 +146,21 @@ function updateContent(exportedOn, rebuilt, reportPath) {
   });
   const report = mergeReport(merged.report, (number) => titles.get(number));
   if (reportPath) writeFileSync(reportPath, report);
+  if (reportDataPath) writeJson(reportDataPath, merged.report);
   console.log(report);
 }
 
 /** Runs the script from the command line arguments. */
 function main() {
-  const [pdfPath, option] = process.argv.slice(2);
+  const [pdfPath, option, reportDataPath] = process.argv.slice(2);
   if (!pdfPath)
     throw new Error(
-      'Usage: node scripts/build-guidelines.js <pdf> [<report.md> | --check | --baseline]',
+      'Usage: node scripts/build-guidelines.js <pdf> [<report.md> [<report.json>] | --check | --baseline]',
     );
   const { exportedOn, rebuilt } = rebuildPdf(pdfPath);
   if (option === '--check') checkExact(exportedOn, rebuilt);
   else if (option === '--baseline') recordBaseline(exportedOn, rebuilt);
-  else updateContent(exportedOn, rebuilt, option);
+  else updateContent(exportedOn, rebuilt, option, reportDataPath);
 }
 
 main();

@@ -21,6 +21,13 @@
 - If either changed, it rebuilds the content (below), rebuilds `content/related.js`, sets the
   date in `version.json`, runs `npm run check` and opens a pull request "New EAS guidelines PDF
   (date)" with the report. Nothing in the app changes until the pull request is merged.
+- The pull request merges itself (D2) when `npm run check` passed and nothing is flagged:
+  no guideline under "Check formatting", no new or removed guideline, and the same output from
+  `scripts/practice-level-review.js` before and after the rebuild (any difference counts, even
+  reworded card text). `scripts/pdf-merge-decision.js` decides; the pull request says which, and
+  lists the practice level differences. After merging itself it deletes the branch and starts
+  `checks` on `main`, which publishes the update (pushes by the workflow token start no
+  workflows). Otherwise it waits for the owner as before; a merge by hand starts `checks` itself.
 - If nothing changed, it runs `--check`, which fails (a red run) if the converter no longer
   gives the rebuild recorded in `content/pdf-rebuild.json`.
 - One-off setup: Settings, Actions, General, Workflow permissions, tick "Allow GitHub Actions to
@@ -29,8 +36,8 @@
   request is deleted and built again, so closing a pull request without merging brings a new
   one the next morning. The pull request is assigned to the repository owner.
 - Test run: Actions tab, "pdf-check", "Run workflow", tick "Test run" (or push a branch named `test-pdf-check`). It treats today's PDF as new and opens a pull request named
-  "TEST" from the branch `pdf-update-test`. Its "Files changed" should be empty. Close it and
-  delete the branch.
+  "TEST" from the branch `pdf-update-test`. Its "Files changed" should be empty. It never merges
+  itself; it says what a real update would have decided. Close it and delete the branch.
 - GitHub pauses scheduled workflows after 60 days without a commit: press "Enable workflow" on
   the Actions tab.
 - Pull requests made by the Action do not start the normal checks; push any commit to the
@@ -66,10 +73,14 @@
 - I1, I3: the owner has permission to download the PDF automatically and, from their medical
   director, to publish St John's text.
 - D: semi-automatic: a plain script rebuilds and opens a pull request; the owner merges.
-- D2 (owner, 8 Dec 2026; replaces D once built, plan 8.5 item 3): the update pull request merges
+  Replaced by D2 for updates where nothing is flagged.
+- D2 (owner, 8 Dec 2026; built 8 Dec 2026, plan 8.5 item 3): the update pull request merges
   itself when `npm run check` passes **and** nothing is flagged (no guideline under "Check
   formatting", no new guideline needing a section, no change to what a practice level is
-  shown). Otherwise it waits for the owner as under D.
+  shown). Otherwise it waits for the owner as under D. Owner's answers, 8 Dec 2026: a removed
+  guideline also holds it (in case it is a converter mistake); any difference in the practice
+  level review counts; a test run never merges; the owner is still assigned, so a merged
+  update still notifies them (editor "Needs review" still applies).
 - Y: an unchanged rebuild keeps its published text (above). The change signal is the export
   date plus each guideline's newest version entry, not the file fingerprint.
 - T: the banner is for new guideline content only. U: nothing reloads until "Update now".

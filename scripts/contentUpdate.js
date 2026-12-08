@@ -191,3 +191,29 @@ export function mergeReport(report, titleOf) {
     '',
   ].join('\n');
 }
+
+/**
+ * Why a PDF update must wait for the owner instead of merging itself (Decision D2). Takes the
+ * report from mergeRebuilt, whether `npm run check` passed, and the output of
+ * scripts/practice-level-review.js before and after the update (null when it could not run).
+ * Returns one sentence per reason; an empty list means the update may merge itself.
+ */
+export function updateHolds({ report, checkPassed, levelsBefore, levelsAfter }) {
+  const holds = [];
+  if (!checkPassed) holds.push('`npm run check` failed on the rebuilt content.');
+  if (report.checkFormatting.length) {
+    holds.push(`Guidelines under "Check formatting": ${report.checkFormatting.join(', ')}.`);
+  }
+  if (report.added.length) {
+    holds.push(`New guidelines whose section needs checking: ${report.added.join(', ')}.`);
+  }
+  // Owner, 8 Dec 2026: a removal also waits, in case it is a converter mistake.
+  if (report.removed.length) holds.push(`Removed from the PDF: ${report.removed.join(', ')}.`);
+  if (levelsBefore === null || levelsAfter === null) {
+    holds.push('`scripts/practice-level-review.js` could not run.');
+  } else if (levelsBefore !== levelsAfter) {
+    // Owner, 8 Dec 2026: any difference counts, including reworded card text.
+    holds.push('What a practice level is shown in the Medicines quiz has changed.');
+  }
+  return holds;
+}

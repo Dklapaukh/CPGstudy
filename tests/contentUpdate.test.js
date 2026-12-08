@@ -8,6 +8,7 @@ import {
   guidelineId,
   mergeRebuilt,
   mergeReport,
+  updateHolds,
 } from '../scripts/contentUpdate.js';
 import { documentInfo, guidelineData } from '../content/guidelines.js';
 
@@ -93,4 +94,54 @@ test('content/pdf-rebuild.json matches the published content', () => {
   assert.equal(record.exportedOn, documentInfo.exportedOn);
   assert.deepEqual(Object.keys(record.fingerprints).sort(), [...numbers].sort());
   record.notExact.forEach((number) => assert.ok(numbers.includes(number), number));
+});
+
+/** A merge report with nothing flagged, with the given lists replaced. */
+function quietReport(lists = {}) {
+  return {
+    unchanged: ['1.1'],
+    changed: ['1.2'],
+    added: [],
+    removed: [],
+    checkFormatting: [],
+    ...lists,
+  };
+}
+
+const levels = '===== EMT =====\nMedicines not studied at all (1): Ketamine\n';
+
+test('updateHolds: a changed guideline with nothing flagged merges itself (D2)', () => {
+  const holds = updateHolds({
+    report: quietReport(),
+    checkPassed: true,
+    levelsBefore: levels,
+    levelsAfter: levels,
+  });
+  assert.deepEqual(holds, []);
+});
+
+test('updateHolds: each flag holds the update for the owner', () => {
+  const holds = updateHolds({
+    report: quietReport({ checkFormatting: ['3.14', '14.53'], added: ['14.53'], removed: ['2.9'] }),
+    checkPassed: false,
+    levelsBefore: levels,
+    levelsAfter: `${levels}Dropped (1):\n`,
+  });
+  assert.deepEqual(holds, [
+    '`npm run check` failed on the rebuilt content.',
+    'Guidelines under "Check formatting": 3.14, 14.53.',
+    'New guidelines whose section needs checking: 14.53.',
+    'Removed from the PDF: 2.9.',
+    'What a practice level is shown in the Medicines quiz has changed.',
+  ]);
+});
+
+test('updateHolds: a practice level review that could not run holds the update', () => {
+  const holds = updateHolds({
+    report: quietReport(),
+    checkPassed: true,
+    levelsBefore: levels,
+    levelsAfter: null,
+  });
+  assert.deepEqual(holds, ['`scripts/practice-level-review.js` could not run.']);
 });

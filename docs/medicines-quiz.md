@@ -41,7 +41,8 @@
   below CCP. Topic cards stay whole. A line with two routes counts for a level that has either,
   and a route 1.1 never names for the medicine hides nothing.
 - `node scripts/practice-level-review.js` prints, per level, every card dropped and every line
-  greyed. Run it after each PDF update; fix a wrong line in `practiceLevelLineOverrides`
+  greyed. Each PDF update runs it before and after (D2, `docs/content-updates.md`) and waits for
+  the owner if the output changed; fix a wrong line in `practiceLevelLineOverrides`
   (`content/practice-level-overrides.js`: card id, start of the line, levels), not in code.
 - A card keeps its schedule while its key stays the same (topic name, dose label, first
   guideline number of an indication card, or RSI row). A dose label reworded in a PDF update

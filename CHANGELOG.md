@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: PDF updates merge themselves and start `checks` on `main` when `npm run check` passes and nothing is
+  flagged (formatting, new or removed guidelines, practice levels); otherwise they wait (D2, plan 8.5 item 3).
 - 2026-12-08: Guideline pages: the 💬 shows only on a point once it is tapped (one at a time) and on points with a
   comment; it stays reachable by keyboard and screen reader (plan 14 item 23, PG-K).
 - 2026-12-08: Guideline quiz and Pick the guideline's "Change guideline": a search box over guidelines grouped by
