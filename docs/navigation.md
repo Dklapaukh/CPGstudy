@@ -66,3 +66,6 @@ Owner, 8 Dec 2026, plan section 14 items 6 to 8:
   next" and the scenario debrief (was "To learn", "Guidelines to learn" and "queue").
 - NV-M: End asks first, in the app's own style, once a Guideline quiz, Medicine test or Pick the
   guideline round has an answer; the Medicines quiz's End session never asks.
+- NV-N: Pick the guideline names each guideline once: its box is headed by a button with its
+  number and name, tapped to place the piece or dragged onto; "Change guideline ▾" sits in the
+  first box. The separate header and CPG-number buttons are gone.

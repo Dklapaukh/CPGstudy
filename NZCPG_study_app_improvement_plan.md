@@ -182,8 +182,9 @@ Supabase (feature 25, `docs/supabase.md`); the Apps Script backend, the passcode
 removed (SB-O, 7 Dec 2026, bringing SB-L's 5 Jan 2027 forward). The screen tests run on the fake
 Supabase (`tests/fakeSupabaseBrowser.js`). Streak days off (24) and the read-only demo (26) have automatic tests only,
 not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4 task 2).
-UX plan (section 14): Phase 1 done 6 Dec (MT-G). Phase 2: the navigation sections (feature 29,
-NV-A to NV-K, covering items 2 to 5) built 8 Dec with `scripts/screenshots.js`; items 6 to 8 next. 7 Dec (owner's request): Settings reordered with
+UX plan (section 14): Phase 1 done 6 Dec (MT-G). Phase 2 done 8 Dec on `dev` (navigation
+sections NV-A to NV-K for items 2 to 5; Learn next NV-L, End asks NV-M, Pick the guideline boxes
+NV-N), waiting for the owner on the preview; Phase 3 next. 7 Dec (owner's request): Settings reordered with
 the review-days wheel behind a button (covers Phase 6 item 21), staff page links, and the
 owner's People and roles on the manager page (8.4 task 1).
 
@@ -265,9 +266,12 @@ consistency matters most: encourage regular study, not shorter sessions.
 3. Home screen is crowded; guideline sections start below the first screen.
 4. Quiz menu is hidden behind a small pill that looks already selected.
 5. "Quiz" sits with Review/Complete at the bottom of guideline pages, so it looks like a status.
-6. Mixed names: "To learn", "Add to queue", "Guidelines to learn".
-7. End / End test / End quiz discard a round without asking.
+6. Mixed names: "To learn", "Add to queue", "Guidelines to learn". **Done 8 Dec (NV-L):**
+   "Learn next" everywhere.
+7. End / End test / End quiz discard a round without asking. **Done 8 Dec (NV-M):** "End now?"
+   with Keep going once a round has answers.
 8. Pick the guideline repeats its targets; buttons and drop boxes show only CPG numbers.
+   **Done 8 Dec (NV-N):** one box per guideline headed by its number and name.
 
 **Phase 3: Everyday feedback**
 

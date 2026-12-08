@@ -34,8 +34,10 @@
   can be played (about 110 for two, 106 for three; never a medicine); the others are picked at
   random from its related guidelines, the five listed at the bottom of its page, leaving out
   medicines.
-- Tapping the first guideline's name (a native picker over it) starts a round with another
-  first guideline. After Check: Another round, or the same first guideline again with new
+- Each guideline is one box headed by its number and name (NV-N, `docs/navigation.md`): tap
+  the name or drag the piece onto the box; placed pieces show two lines until Check. "Change
+  guideline ▾" in the first box (a native picker over it) starts a round with another first
+  guideline. After Check: Another round, or the same first guideline again with new
   partners.
 - Pieces: the text under each heading (headings never shown). Left out: lines any other
   guideline of the round also has, lines naming any of their titles, version history entries,

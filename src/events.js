@@ -363,6 +363,20 @@ const dropOpenEndQuestions = () =>
 // Keep going: the click handler has already dropped the question; the wrapper redraws.
 const keepGoing = () => {};
 
+/** A guideline quiz card dropped by dragging: an answer, so any End question goes. */
+const dropDraggedCard = (cardIndex, listName, position) =>
+  changeGuidelineQuiz(() => {
+    dropOpenEndQuestions();
+    moveCardTo(cardIndex, listName, position);
+  })();
+
+/** A "Pick the guideline" piece dropped on a guideline's box: an answer, as dropDraggedCard. */
+const dropDraggedPiece = (side) =>
+  changeSortQuiz(() => {
+    dropOpenEndQuestions();
+    placeNextItem(side);
+  })();
+
 /* ---------- Listeners ---------- */
 
 const clickActions = {
@@ -482,23 +496,13 @@ export function attachEventListeners() {
   // Dragging a guideline quiz card by its grip (the arrows do the same without dragging).
   app.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('.order-grip')) return;
-    startCardDrag(event, (cardIndex, listName, position) =>
-      changeGuidelineQuiz(() => {
-        dropOpenEndQuestions();
-        moveCardTo(cardIndex, listName, position);
-      })(),
-    );
+    startCardDrag(event, dropDraggedCard);
   });
 
   // Dragging the current "Pick the guideline" piece onto a guideline (the buttons do the same).
   app.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('[data-sort-drag]')) return;
-    startPieceDrag(event, (side) =>
-      changeSortQuiz(() => {
-        dropOpenEndQuestions();
-        placeNextItem(side);
-      })(),
-    );
+    startPieceDrag(event, dropDraggedPiece);
   });
 
   // The Supabase sign-in forms (accountEvents.js): sent here instead of reloading the page.

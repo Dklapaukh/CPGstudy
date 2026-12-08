@@ -1,9 +1,9 @@
 /*
- * The "Pick the guideline" quiz screen (address #pick-guideline) and its button in the Quiz
- * choice. Drawn from state.sortQuiz: a start screen (two or three guidelines), the round being
- * sorted, or the marked round. Two guidelines sit side by side; three are rows, so their names
- * and boxes stay wide enough to read. The first guideline's name is a picker for another one.
- * Pieces are dragged onto a guideline (see sortDrag.js) or placed with a button for each.
+ * The "Pick the guideline" quiz screen (address #pick-guideline). Drawn from state.sortQuiz: a
+ * start screen (two or three guidelines), the round being sorted, or the marked round. Each
+ * guideline is one box headed by its number and name (NV-N): pieces are dragged onto the box
+ * (see sortDrag.js) or placed by tapping the name. Two boxes sit side by side; three are rows,
+ * so names stay wide enough to read. The first box has "Change guideline" to pick another.
  * Depends on state.js, logic.js, guidelines.js, sortQuiz.js, sortQuizState.js and constants.js.
  */
 import { state } from '../state.js';
@@ -19,11 +19,11 @@ const GROUP_SIZE_TEXT = { 2: 'Two guidelines', 3: 'Three guidelines' };
 // Two guidelines fit side by side on a phone; three are laid out as rows.
 const ROWS_FROM = 3;
 
-/** The layout modifier for the header, buttons and boxes: rows for three guidelines. */
+/** The layout modifier for the boxes: rows for three guidelines. */
 const layoutClass = (quiz, block) =>
   quiz.ids.length >= ROWS_FROM ? ` ${block}--rows` : ` ${block}--columns`;
 
-/** The picker over the first guideline's name: every guideline a round can start with. */
+/** "Change guideline ▾" in the first box: an invisible native select over a small label. */
 function firstPickerHtml(quiz) {
   const options = sortStartGuidelines(quiz.ids.length)
     .map(
@@ -33,28 +33,9 @@ function firstPickerHtml(quiz) {
         }>CPG ${escapeHtml(guideline.n)} ${escapeHtml(guideline.t)}</option>`,
     )
     .join('');
-  return `<select class="sort-header__picker" id="sort-first-choice"
-    aria-label="Choose a different first guideline">${options}</select>`;
-}
-
-/** One guideline's name in the header; the first one can be tapped to choose another. */
-function headerNameHtml(quiz, guideline, side) {
-  const isFirst = side === 0;
-  const tag = isFirst ? 'label' : 'div';
-  const hint = isFirst ? ' · change ▾' : '';
-  return `<${tag} class="sort-header__name sort-side--${side}${
-    isFirst ? ' sort-header__name--pick' : ''
-  }" data-sort-drop="${side}">
-    <span class="sort-header__number">CPG ${escapeHtml(guideline.n)}${hint}</span>
-    <span>${escapeHtml(guideline.t)}</span>${isFirst ? firstPickerHtml(quiz) : ''}</${tag}>`;
-}
-
-/** The header naming the guidelines of the round. */
-function headerHtml(quiz, group) {
-  const names = group.map((guideline, side) => headerNameHtml(quiz, guideline, side));
-  const joined =
-    group.length === 2 ? names.join('<span class="sort-header__or">or</span>') : names.join('');
-  return `<div class="sort-header${layoutClass(quiz, 'sort-header')}">${joined}</div>`;
+  return `<label class="sort-change">Change guideline <span aria-hidden="true">▾</span>
+    <select class="sort-change__picker" id="sort-first-choice"
+      aria-label="Choose a different first guideline">${options}</select></label>`;
 }
 
 /** The text of one piece: a paragraph, or a short list when it is a few lines. */
@@ -65,21 +46,13 @@ function pieceTextHtml(item) {
   return `<ul class="sort-piece__text">${lines}</ul>`;
 }
 
-/** The piece to place next, which can be dragged, with a button for each guideline. */
-function currentPieceHtml(quiz, group) {
+/** The piece to place next, which can be dragged onto a guideline's box or placed with its name. */
+function currentPieceHtml(quiz) {
   const index = nextUnplacedIndex();
   const placedCount = quiz.placed.filter((side) => side !== null).length;
-  const buttons = group
-    .map(
-      (guideline, side) =>
-        `<button class="sort-place-button sort-side--${side}" type="button" data-action="sort-place"
-          data-side="${side}" data-sort-drop="${side}">CPG ${escapeHtml(guideline.n)}</button>`,
-    )
-    .join('');
   return `<p class="quiz-left">Piece ${placedCount + 1} of ${quiz.items.length}</p>
     <div class="sort-piece sort-piece--current" data-sort-drag>${pieceTextHtml(quiz.items[index])}</div>
-    <p class="quiz-help sort-drag-help">Drag it onto its guideline, or tap a button.</p>
-    <div class="sort-place-buttons${layoutClass(quiz, 'sort-place-buttons')}">${buttons}</div>`;
+    <p class="quiz-help sort-drag-help">Drag it onto its guideline, or tap the guideline's name.</p>`;
 }
 
 /** One piece inside a box: tap to take it back, or after Check marked right or wrong. */
@@ -99,18 +72,34 @@ function boxPieceHtml(quiz, item, index, group) {
   )}</li>`;
 }
 
-/** The boxes, one per guideline, each holding the pieces put in it. */
+/**
+ * A guideline's name at the top of its box: while a piece waits, the button that puts it here;
+ * otherwise a heading. Each guideline is named once on the screen (NV-N).
+ */
+function targetHtml(guideline, side, canPlace) {
+  const name = `<span class="sort-target__number">CPG ${escapeHtml(guideline.n)}</span>
+    <span class="sort-target__name">${escapeHtml(guideline.t)}</span>`;
+  if (!canPlace) return `<h2 class="sort-target">${name}</h2>`;
+  return `<button class="sort-target sort-target--button" type="button" data-action="sort-place"
+    data-side="${side}" aria-label="Put it in CPG ${escapeHtml(guideline.n)} ${escapeHtml(
+      guideline.t,
+    )}">${name}</button>`;
+}
+
+/** The boxes, one per guideline: its name (the target) and the pieces put in it. */
 function boxesHtml(quiz, group) {
+  const canPlace = !quiz.checked && nextUnplacedIndex() >= 0;
   const box = (guideline, side) => {
     const pieces = quiz.items
       .map((item, index) =>
         quiz.placed[index] === side ? boxPieceHtml(quiz, item, index, group) : '',
       )
       .join('');
-    return `<section class="sort-box sort-side--${side}" data-sort-drop="${side}"
-      aria-label="Pieces put in CPG ${escapeHtml(guideline.n)}">
-      <h2 class="sort-box__title">CPG ${escapeHtml(guideline.n)}</h2>
-      <ul class="sort-box__pieces">${pieces || '<li class="sort-box__empty">Empty</li>'}</ul></section>`;
+    return `<section class="sort-box sort-side--${side}" data-sort-drop="${side}">
+      ${targetHtml(guideline, side, canPlace)}${side === 0 ? firstPickerHtml(quiz) : ''}
+      <ul class="sort-box__pieces" aria-label="Pieces put in CPG ${escapeHtml(guideline.n)}">${
+        pieces || '<li class="sort-box__empty">Empty</li>'
+      }</ul></section>`;
   };
   return `<div class="sort-boxes${layoutClass(quiz, 'sort-boxes')}">${group.map(box).join('')}</div>`;
 }
@@ -147,9 +136,9 @@ function startHtml() {
       `<button class="quiz-start-button" type="button" data-action="sort-start"
         data-count="${count}">${GROUP_SIZE_TEXT[count]}</button>`,
   ).join('');
-  return `<p class="quiz-help">A guideline and one or two of its related guidelines are named at
-      the top. Pieces of text that are in only one of them come up one at a time: drag each onto
-      the guideline it is from. Tap the first guideline's name to choose a different one.</p>
+  return `<p class="quiz-help">A guideline and one or two of its related guidelines each get a
+      box. Pieces of text that are in only one of them come up one at a time: drag each onto the
+      guideline it is from, or tap its name. "Change guideline" picks a different first one.</p>
     <div class="sort-start-buttons">${buttons}</div>`;
 }
 
@@ -159,8 +148,8 @@ export function renderSortQuizScreen() {
   let body = startHtml();
   if (quiz) {
     const group = quiz.ids.map(guidelineById);
-    const current = !quiz.checked && nextUnplacedIndex() >= 0 ? currentPieceHtml(quiz, group) : '';
-    body = `${headerHtml(quiz, group)}${current}${boxesHtml(quiz, group)}${actionsHtml(quiz, group)}`;
+    const current = !quiz.checked && nextUnplacedIndex() >= 0 ? currentPieceHtml(quiz) : '';
+    body = `${current}${boxesHtml(quiz, group)}${actionsHtml(quiz, group)}`;
   }
   const endButton =
     '<button class="quiz-end-button" type="button" data-action="sort-end">End</button>';

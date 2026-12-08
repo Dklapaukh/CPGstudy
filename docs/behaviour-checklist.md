@@ -38,8 +38,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   picker shows the best score, a new play shows best and most recent, the list row the most
   recent; "Quiz this guideline" (under the title and below the notes) opens the quiz and "Back
   to the guideline" returns to the same place; guidelines with no quiz have no link. Layout on a phone (by hand).
-- Pick the guideline: Two or Three guidelines; all are named at the top (rows for three); a
-  piece can be placed, dragged onto a guideline and taken back; the first name's picker starts
+- Pick the guideline: Two or Three guidelines; each named once, heading its box (rows for
+  three); a piece can be placed by its name, dragged onto a box and taken back; Change guideline starts
   a round with the one picked; Check marks every piece and gives "n of N right".
 - Medicine test: the practice level can be changed on its screen; tick questions toggle and
   Check; choice questions mark at once; the end shows the score and the best, and the picker

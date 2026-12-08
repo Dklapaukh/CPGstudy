@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Pick the guideline: one box per guideline, headed by its number and name, tapped or dragged onto;
+  "Change guideline" in the first box (NV-N, plan section 14 item 8). Phase 2 done.
 - 2026-12-08: End on a Guideline quiz, Medicine test or Pick the guideline round with answers asks "End now?"
   with Keep going first (NV-M, plan section 14 item 7).
 - 2026-12-08: The five-guideline list is called "Learn next" everywhere (was To learn, Guidelines to learn

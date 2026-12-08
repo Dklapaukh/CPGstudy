@@ -606,7 +606,10 @@ test('Pick the guideline puts each piece in a box, takes one back and marks the 
   dom.window.location.hash = '#pick-guideline';
   await sleep(30);
   click($('[data-action="sort-start"][data-count="2"]'));
-  assert.equal($$('.sort-header__name').length, 2, 'both guidelines are named in the header');
+  assert.equal($$('.sort-target').length, 2, 'each guideline heads its own box');
+  assert.equal($$('.sort-box .sort-target__name').length, 2, 'named once, with its title');
+  assert.equal($$('.sort-header__name, .sort-place-button').length, 0, 'no second or third naming');
+  assert.ok($('.sort-box.sort-side--0 #sort-first-choice'), 'Change guideline is in the first box');
   const total = Number($('.quiz-left').textContent.match(/of (\d+)/)[1]);
   click($('[data-action="sort-place"][data-side="0"]'));
   assert.equal($$('.sort-piece--placed').length, 1);
@@ -647,14 +650,14 @@ test('Pick the guideline compares three as rows, and the first can be changed', 
   dom.window.location.hash = '#pick-guideline';
   await sleep(30);
   click($('[data-action="sort-start"][data-count="3"]'));
-  assert.equal($$('.sort-header__name').length, 3);
+  assert.equal($$('.sort-target').length, 3);
   assert.ok($('.sort-boxes--rows'), 'three guidelines are rows');
   const picker = $('#sort-first-choice');
   const other = [...picker.options].find((option) => !option.selected);
   picker.value = other.value;
   picker.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   assert.equal($('#sort-first-choice').value, other.value, 'the round starts with the one picked');
-  assert.equal($$('.sort-header__name').length, 3, 'still three');
+  assert.equal($$('.sort-target').length, 3, 'still three');
   dom.window.location.hash = '';
   await sleep(30);
 });

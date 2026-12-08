@@ -1,7 +1,7 @@
 /*
  * Dragging the current "Pick the guideline" piece onto a guideline. Works with mouse, touch and
  * pen through pointer events. While dragging, the piece follows the finger and the guideline
- * under it (its name, button or box, all marked data-sort-drop) is highlighted. On release over
+ * under it (its box, marked data-sort-drop) is highlighted. On release over
  * a guideline the caller is told its side; anywhere else the piece goes back where it was.
  * DOM only. Depends on nothing.
  */
@@ -22,7 +22,7 @@ function sideAt(clientX, clientY) {
   return target ? Number(target.dataset.sortDrop) : null;
 }
 
-/** Highlights every drop target of `side` (name, button and box) and no others. */
+/** Highlights the drop target of `side` (its box) and no others. */
 function highlight(side) {
   for (const target of document.querySelectorAll('[data-sort-drop]')) {
     target.classList.toggle(TARGET_CLASS, Number(target.dataset.sortDrop) === side);
