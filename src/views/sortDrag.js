@@ -2,9 +2,11 @@
  * Dragging the current "Pick the guideline" piece onto a guideline. Works with mouse, touch and
  * pen through pointer events. While dragging, the piece follows the finger and the guideline
  * under it (its box, marked data-sort-drop) is highlighted. On release over
- * a guideline the caller is told its side; anywhere else the piece goes back where it was.
- * DOM only. Depends on nothing.
+ * a guideline the caller is told its side and where the pieces were, so the piece settles into
+ * the box from under the finger (glide.js, MO-H); anywhere else the piece goes back where it was.
+ * DOM only. Depends on glide.js.
  */
+import { placesOf } from './glide.js';
 
 // A press that moves less than this is a tap, not a drag, so nothing is lifted.
 const DRAG_START_PX = 6;
@@ -47,7 +49,8 @@ function liftPiece(piece, grabX, grabY) {
 
 /**
  * Starts watching a press on the current piece (`event` is a pointerdown on it). Once it moves
- * far enough the piece is lifted and follows; `onDrop(side)` is called on release over a guideline.
+ * far enough the piece is lifted and follows; `onDrop(side, places)` is called on release over a
+ * guideline.
  */
 export function startPieceDrag(event, onDrop) {
   const piece = event.target.closest('[data-sort-drag]');
@@ -73,11 +76,12 @@ export function startPieceDrag(event, onDrop) {
     window.removeEventListener('pointercancel', onCancel);
     if (!lifted) return;
     const side = dropped ? sideAt(upEvent.clientX, upEvent.clientY) : null;
+    const places = placesOf('[data-sort-item]', 'sortItem');
     highlight(null);
     lifted.placeholder.remove();
     piece.removeAttribute('style');
     piece.classList.remove('sort-piece--dragging');
-    if (side !== null) onDrop(side);
+    if (side !== null) onDrop(side, places);
   };
   const onUp = (upEvent) => finish(upEvent, true);
   const onCancel = (cancelEvent) => finish(cancelEvent, false);

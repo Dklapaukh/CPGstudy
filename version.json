@@ -73,6 +73,7 @@
     "src/views/detailView.js",
     "src/views/dragCards.js",
     "src/views/endQuestion.js",
+    "src/views/glide.js",
     "src/views/guidelineQuizView.js",
     "src/views/listView.js",
     "src/views/loginView.js",

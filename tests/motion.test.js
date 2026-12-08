@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { markJustChanged, takeJustChanged, justChangedClass } from '../src/motion.js';
 import { progressShare, progressBarHtml } from '../src/views/progressBar.js';
+import { glideOffset } from '../src/views/glide.js';
 
 test('a marked change is taken once, then forgotten', () => {
   markJustChanged('status-complete');
@@ -28,4 +29,9 @@ test('the progress bar fills from where it was last drawn, and a new play starts
   assert.match(progressBarHtml('test', 2, 4), /--progress-from:0\.25;--progress:0\.5/);
   assert.match(progressBarHtml('test', 2, 4), /--progress-from:0\.5;--progress:0\.5/, 'no move');
   assert.match(progressBarHtml('test', 0, 6), /--progress-from:0;--progress:0"/, 'new play');
+});
+
+test('a card glides from its old place by the difference, and not at all when it has not moved', () => {
+  assert.deepEqual(glideOffset({ left: 10, top: 200 }, { left: 10, top: 140 }), { x: 0, y: 60 });
+  assert.equal(glideOffset({ left: 10, top: 140 }, { left: 10.4, top: 140.5 }), null);
 });

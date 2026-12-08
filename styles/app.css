@@ -2002,10 +2002,25 @@ td.table-cell--coloured {
   opacity: 0.35;
   cursor: default;
 }
+/* Drag (plan 14 item 16, MO-H): the card lifts (grows a little, deeper shadow), the list it will
+   land in lights up, and after the drop the cards glide into place (glide.js). */
 .order-card--dragging {
   z-index: 10;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   cursor: grabbing;
+  transform: scale(1.02);
+  animation: card-lift var(--motion-press) var(--motion-ease);
+}
+.order-list--target {
+  border-radius: 12px;
+  outline: 2px solid var(--colour-green);
+  outline-offset: 4px;
+}
+@keyframes card-lift {
+  from {
+    transform: none;
+    box-shadow: none;
+  }
 }
 .order-gap {
   margin-bottom: 0.5rem;
@@ -3275,6 +3290,7 @@ td.table-cell--coloured {
 }
 .sort-piece--dragging {
   z-index: 20;
+  animation: card-lift var(--motion-press) var(--motion-ease);
   pointer-events: none; /* so the guideline under the finger can be found (sortDrag.js) */
   font-size: 0.9rem;
   cursor: grabbing;

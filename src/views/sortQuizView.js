@@ -54,7 +54,7 @@ function currentPieceHtml(quiz) {
   const index = nextUnplacedIndex();
   const placedCount = quiz.placed.filter((side) => side !== null).length;
   return `<p class="quiz-left">Piece ${placedCount + 1} of ${quiz.items.length}</p>
-    <div class="sort-piece sort-piece--current" data-sort-drag>${pieceTextHtml(quiz.items[index])}</div>
+    <div class="sort-piece sort-piece--current" data-sort-drag data-sort-item="${index}">${pieceTextHtml(quiz.items[index])}</div>
     <p class="quiz-help sort-drag-help">Drag it onto its guideline, or tap the guideline's name.</p>`;
 }
 
@@ -62,7 +62,7 @@ function currentPieceHtml(quiz) {
 function boxPieceHtml(quiz, item, index, group) {
   if (!quiz.checked) {
     return `<li><button class="sort-piece sort-piece--placed" type="button"
-      data-action="sort-take-back" data-item="${index}" aria-label="Take back: ${escapeHtml(
+      data-action="sort-take-back" data-item="${index}" data-sort-item="${index}" aria-label="Take back: ${escapeHtml(
         item.lines.join(' '),
       )}">${pieceTextHtml(item)}</button></li>`;
   }

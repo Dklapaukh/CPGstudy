@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Dragging: the card lifts, the list it will land in lights up, and it settles into place; cards moved
+  with the arrows and Pick the guideline pieces glide to their new place (plan 14 item 16, MO-H).
 - 2026-12-08: Marked answers: a right one pops and its ✓ is drawn, a wrong pick shakes once, then the missed answer
   pulses; after Check, cards and pieces mark one after another (plan 14 item 14, MO-F).
 - 2026-12-08: Medicines quiz cards sit in a card that turns over to show the answer; the next card only fades in.

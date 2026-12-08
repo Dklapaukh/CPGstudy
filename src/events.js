@@ -77,6 +77,7 @@ import {
 } from './endCheck.js';
 import { startCardDrag } from './views/dragCards.js';
 import { startPieceDrag } from './views/sortDrag.js';
+import { placesOf, glideFrom } from './views/glide.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
   STATUS,
@@ -304,17 +305,24 @@ const marking = (change) => (element) => {
 
 /* ---------- Guideline quiz ---------- */
 
+// What glides after a change (MO-H): guideline quiz cards still being ordered, Pick the guideline
+// pieces; each is matched across the redraw by its data-card or data-sort-item index.
+const MOVABLE_CARDS = '.order-card[data-card]';
+const SORT_PIECES = '[data-sort-item]';
+
 /**
  * Runs a change to the guideline quiz, then redraws it. `toTop` scrolls to the top for a new
  * step; moving a card keeps the scroll position so the list does not jump under the finger.
  */
 const changeGuidelineQuiz =
   (change, toTop = false) =>
-  (element) => {
+  (element, places = placesOf(MOVABLE_CARDS, 'card')) => {
     change(element);
     const scrollY = window.scrollY;
     renderGuidelineQuizScreen();
     window.scrollTo(0, toTop || !state.guidelineQuiz ? 0 : scrollY);
+    // A card moved with the arrows, put aside or dropped glides to its new place (MO-H).
+    if (!toTop) glideFrom(places, MOVABLE_CARDS, 'card');
     showPendingCelebration();
   };
 const cardIndexOf = (button) => Number(button.dataset.card);
@@ -322,11 +330,13 @@ const cardIndexOf = (button) => Number(button.dataset.card);
 /** A "Pick the guideline" action: changes the round, redraws, then plays any streak power-up. */
 const changeSortQuiz =
   (change, toTop = false) =>
-  (element) => {
+  (element, places = placesOf(SORT_PIECES, 'sortItem')) => {
     change(element);
     const scrollY = window.scrollY;
     renderSortQuizScreen();
     window.scrollTo(0, toTop || !state.sortQuiz ? 0 : scrollY);
+    // A piece put in a box, or taken back, glides there (MO-H).
+    if (!toTop) glideFrom(places, SORT_PIECES, 'sortItem');
     showPendingCelebration();
   };
 
@@ -406,18 +416,18 @@ const dropOpenEndQuestions = () =>
 const keepGoing = () => {};
 
 /** A guideline quiz card dropped by dragging: an answer, so any End question goes. */
-const dropDraggedCard = (cardIndex, listName, position) =>
+const dropDraggedCard = (cardIndex, listName, position, places) =>
   changeGuidelineQuiz(() => {
     dropOpenEndQuestions();
     moveCardTo(cardIndex, listName, position);
-  })();
+  })(null, places);
 
 /** A "Pick the guideline" piece dropped on a guideline's box: an answer, as dropDraggedCard. */
-const dropDraggedPiece = (side) =>
+const dropDraggedPiece = (side, places) =>
   changeSortQuiz(() => {
     dropOpenEndQuestions();
     placeNextItem(side);
-  })();
+  })(null, places);
 
 /* ---------- Listeners ---------- */
 

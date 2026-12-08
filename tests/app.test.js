@@ -569,6 +569,41 @@ test('marked answers pop or shake once, and a missed answer is highlighted (MO-F
   await sleep(30);
 });
 
+test('cards moved with the arrows glide to their new place (MO-H)', async () => {
+  const { Element } = dom.window;
+  const realRect = Element.prototype.getBoundingClientRect;
+  const glided = [];
+  // jsdom has no layout or animation: each card sits 60 px below the one before it.
+  Element.prototype.getBoundingClientRect = function () {
+    const top = [...this.parentElement.children].indexOf(this) * 60;
+    return { left: 0, top, width: 300, height: 50, right: 300, bottom: top + 50 };
+  };
+  Element.prototype.animate = function (frames) {
+    glided.push([this.dataset.card, frames[0].transform]);
+  };
+  try {
+    dom.window.location.hash = '#guideline-quiz';
+    await sleep(30);
+    click($('[data-action="guideline-quiz-start"]'));
+    const [top, second] = $$('[data-drop-list="placed"] > .order-card').map((c) => c.dataset.card);
+    click($(`[data-action="guideline-quiz-down"][data-card="${top}"]`));
+    assert.deepEqual(glided, [
+      [second, 'translate(0px, 60px)'],
+      [top, 'translate(0px, -60px)'],
+    ]);
+    glided.length = 0;
+    click($('[data-action="guideline-quiz-check"]'));
+    assert.deepEqual(glided, [], 'marked cards do not glide');
+  } finally {
+    Element.prototype.getBoundingClientRect = realRect;
+    delete Element.prototype.animate;
+  }
+  click($('[data-action="guideline-quiz-end"]'));
+  click($('[data-action="guideline-quiz-end"]'));
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('Quiz this guideline opens the guideline quiz and finishing returns to the same place', async () => {
   const { state } = await import('../src/state.js');
   dom.window.location.hash = '#cpg-3-8';

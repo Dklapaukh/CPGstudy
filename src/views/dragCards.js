@@ -3,9 +3,12 @@
  * and pen through pointer events; only the card's grip starts a drag, so the page still scrolls
  * normally when the student swipes over a card. While dragging, the card follows the finger and a
  * gap shows where it will land, in "Your order" or "Not in this guideline". On release the caller
- * is told the card, the list and the position, and redraws the screen from the state.
- * DOM only. Depends on nothing.
+ * is told the card, the list and the position, and redraws the screen from the state. The list
+ * under the card lights up, and where every card was at the drop is passed on so the cards settle
+ * into their new places (glide.js, MO-H).
+ * DOM only. Depends on glide.js.
  */
+import { placesOf } from './glide.js';
 
 // Near the top or bottom edge of the window the page scrolls, so a long list can be crossed.
 const EDGE_PX = 60;
@@ -28,9 +31,13 @@ function listAt(lists, clientY) {
   return nearest;
 }
 
-/** Moves the gap to where a card dropped at `clientY` would go, in the list under it. */
+const TARGET_CLASS = 'order-list--target';
+const MOVABLE_CARDS = '.order-card[data-card]';
+
+/** Moves the gap to where a card dropped at `clientY` would go, in the list under it, and lights it. */
 function placeGap(lists, card, gap, clientY) {
   const list = listAt(lists, clientY);
+  for (const each of lists) each.classList.toggle(TARGET_CLASS, each === list);
   const others = [...list.querySelectorAll('.order-card')].filter((other) => other !== card);
   const before = others.find((other) => {
     const otherBox = other.getBoundingClientRect();
@@ -79,15 +86,20 @@ function scrollNearEdge(drag) {
   placeGap(drag.lists, drag.card, drag.gap, drag.lastY);
 }
 
-/** Puts the card back as it was; if `dropped`, tells `onDrop` the card, list and position. */
+/**
+ * Puts the card back as it was; if `dropped`, tells `onDrop` the card, list, position and where
+ * every card was on screen at the drop (so the dropped card settles from under the finger).
+ */
 function dropCard(drag, dropped, onDrop) {
   const { card, gap } = drag;
   const list = gap.parentElement;
   const position = gapPosition(gap, card);
+  const places = placesOf(MOVABLE_CARDS, 'card');
+  for (const each of drag.lists) each.classList.remove(TARGET_CLASS);
   gap.remove();
   card.removeAttribute('style');
   card.classList.remove('order-card--dragging');
-  if (dropped) onDrop(Number(card.dataset.card), list.dataset.dropList, position);
+  if (dropped) onDrop(Number(card.dataset.card), list.dataset.dropList, position, places);
 }
 
 /** Follows the pointer until it is released (a drop) or cancelled, then stops listening. */
@@ -113,7 +125,7 @@ function followUntilRelease(drag, onDrop) {
 
 /**
  * Starts dragging the card whose grip got `event` (a pointerdown). `onDrop(cardIndex, listName,
- * position)` is called on release with the list's data-drop-list name.
+ * position, places)` is called on release with the list's data-drop-list name.
  */
 export function startCardDrag(event, onDrop) {
   const grip = event.target.closest('.order-grip');
