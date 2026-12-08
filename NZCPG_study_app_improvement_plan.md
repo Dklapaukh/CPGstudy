@@ -77,7 +77,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 24   | Streak days off: 4:4 or 3:3 roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L) |
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Live 5 Dec 2026; Apps Script removed 7 Dec (SB-O) |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
-| 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, GitHub and Supabase MFA, protected `main` done; Google MFA, secret scanning and the after-move items open (SEC-A) |
+| 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; the after-move items open (SEC-A) |
 | 28   | UX and microinteractions, six phases (section 14)                | Phase 1 done 6 Dec 2026 (MT-G)           |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Decided 8 Dec 2026 (NV-A to NV-G); building |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
@@ -134,28 +134,20 @@ says it is done.
 5. No unpublished scenario id is over 27 characters (nothing back is right):
    `select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
 
-**Security (`docs/security.md`)**
-
-6. Turn on two-factor sign-in for the Google account that owns the Sheet: myaccount.google.com
-   > Security > 2-Step Verification (GitHub and Supabase done 8 Dec).
-7. Secret scanning (warns if a password or key is ever pushed): GitHub > the repo > Settings >
-   Advanced Security (or Code security) > turn on "Secret scanning" and "Push protection".
-   (`main` protected 8 Dec.)
-
 **When they come up**
 
-8. Give the two Anonymised jobs addresses (AJ-L): the SharePoint page and the Add a job work
+6. Give the two Anonymised jobs addresses (AJ-L): the SharePoint page and the Add a job work
    form. Until then `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
    placeholders, so the jobs button and link stay hidden.
-9. Ask editors to review the 9 Claude-drafted scenarios listed in section 13.
-10. Email filter on the subject "NZCPG study app:" for the report address.
-11. Morphine 14.32: tell the guideline coordinator the PDF page is cut short.
-12. When the first real PDF update arrives (until D2 is built): read the "Check formatting" list
+7. Ask editors to review the 9 Claude-drafted scenarios listed in section 13.
+8. Email filter on the subject "NZCPG study app:" for the report address.
+9. Morphine 14.32: tell the guideline coordinator the PDF page is cut short.
+10. When the first real PDF update arrives (until D2 is built): read the "Check formatting" list
     in the pull request and run `node scripts/practice-level-review.js` on its branch before
     merging.
-13. If commits stop for 60 days, GitHub pauses the daily PDF check: press "Enable workflow" on
+11. If commits stop for 60 days, GitHub pauses the daily PDF check: press "Enable workflow" on
     the Actions tab, "pdf-check".
-14. From 5 Jan 2027 (SB-L): delete the Google Sheet, its copy "CPG backup 5 Dec 2026 (do not
+12. From 5 Jan 2027 (SB-L): delete the Google Sheet, its copy "CPG backup 5 Dec 2026 (do not
     edit)" and the "CPG scenario submissions" Drive folder, after moving any submitted job worth
     keeping to SharePoint.
 

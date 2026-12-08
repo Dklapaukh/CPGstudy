@@ -40,5 +40,5 @@ one-line change; `tests/app.test.js` checks each is an https link that opens in 
   (the form's boxes) and AJ-K (a Drive subfolder and Google Doc per job). Their detail is in
   git history (this file before 28 Nov 2026).
 - Clean-up for the owner: the old submissions (the Sheet and the "CPG scenario submissions"
-  Drive folder) are no longer read; plan 8.4 item 14 deletes them from 5 Jan 2027, once anything
+  Drive folder) are no longer read; plan 8.4 item 12 deletes them from 5 Jan 2027, once anything
   worth keeping has been moved to SharePoint.

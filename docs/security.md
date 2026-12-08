@@ -16,10 +16,9 @@ what make private data possible.
 
 **Can be done now (owner, by hand)**
 
-- [x] MFA on GitHub and Supabase (owner, 8 Dec 2026). [ ] MFA on Google (the Sheet, kept as a
-      backup until 5 Jan 2027).
+- [x] MFA on GitHub, Supabase and Google (owner, 8 Dec 2026).
 - [x] Protect `main` on GitHub: no force-push or deletion (ruleset, owner, 8 Dec 2026).
-- [ ] Turn on secret scanning.
+- [x] Secret scanning and push protection (owner, 8 Dec 2026).
 - [ ] Nothing private ever goes into the repo or `content/`: staff details and service
       documents live only behind sign-in. A private repo does not help, since Pages stays
       public.
