@@ -123,7 +123,7 @@ says it is done.
 1. Done 8 Dec 2026: the owner tried UX Phases 2 to 6 on the preview, found nothing to fix, and
    released them.
 2. Streak days off (feature 24) and the read-only demo (feature 26) on a phone.
-3. Sign in with Google on a phone, including from the home-screen icon.
+3. Done 9 Dec 2026: the owner signed in with Google on a phone; the live app recorded a 2-day streak.
 
 **Supabase checks (Supabase > SQL Editor)**
 

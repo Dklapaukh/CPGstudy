@@ -132,7 +132,7 @@ function filtersHtml(counts, total) {
     .join('');
   return `<div class="filter-chips">${chips}</div>
     <input class="text-input" id="search-input" type="search"
-      placeholder="Search title or text" value="${escapeHtml(state.searchText)}"
+      placeholder="Search title or text" aria-label="Search guidelines by title or text" value="${escapeHtml(state.searchText)}"
       autocomplete="off">`;
 }
 
