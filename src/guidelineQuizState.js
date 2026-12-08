@@ -59,7 +59,7 @@ function savedScores(guidelineId) {
       lastAt: hasLast ? saved.lastAt : saved.at,
     };
   } catch {
-    return null; // a note edited by hand in the Sheet: treated as no score, replaced next time
+    return null; // a note edited by hand in the database: treated as no score, replaced next time
   }
 }
 

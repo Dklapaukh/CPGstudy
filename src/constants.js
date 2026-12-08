@@ -234,19 +234,6 @@ export const DEBRIEF_TEXTS = [
   ['delta', 'To work on', 'What to do differently next time'],
   ['takeaway', 'Learner’s take-away', 'In the learner’s words: one thing they will do next time'],
 ];
-// The list's theme dropdown (decision 18 Nov 2026, A1), in this order. A scenario has a theme when
-// one of its guidelines is in the named sections or list; Rural is set by hand in the content.
-export const SCENARIO_THEMES = [
-  { name: 'Paediatrics', sections: ['Paediatrics'], guidelines: ['cpg-2-7', 'cpg-2-9'] },
-  { name: 'Obstetrics', sections: ['Pregnancy and Birth'] },
-  { name: 'Mental health', sections: ['Mental Health'], guidelines: ['cpg-5-1'] },
-  { name: 'Respiratory', sections: ['Respiratory'] },
-  { name: 'Cardiac', sections: ['Cardiac'] },
-  { name: 'Trauma', sections: ['Trauma'] },
-  { name: 'Toxicology', guidelines: ['cpg-5-4', 'cpg-5-5', 'cpg-5-6', 'cpg-5-7'] },
-  { name: 'Elderly', guidelines: ['cpg-12-9'] },
-  { name: 'Rural', rural: true },
-];
 export const SCENARIO_HASH_PREFIX = 'scenario-';
 // Two filters (decision 19 Nov 2026, option B; simplified 3 Dec 2026): the scenario's level,
 // and whether it has one patient or more. Delegation is no longer a load of its own. The levels (SC-O, SC-U, 26 Nov 2026): 1 one condition to assess in a

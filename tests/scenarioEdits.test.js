@@ -28,9 +28,6 @@ import {
 } from '../src/scenarioEdits.js';
 import { SCENARIO_RUN_ENTRY_PREFIX, STORABLE_ENTRY_ID } from '../src/constants.js';
 import {
-  scenarioThemes,
-  themesInUse,
-  filterScenarios,
   parseScenarioRuns,
   withScenarioRun,
   scoreOf,
@@ -348,28 +345,6 @@ test('learners see new scenarios after the written ones; deleted ones are gone',
   );
   assert.deepEqual(scenarioEditDeleted(), { kind: 'scenario', deleted: true });
   assert.deepEqual(scenarioPathsToReview(other, scenarioEditDeleted()), []);
-});
-
-test('themes come from guideline sections, guideline lists and the rural field', () => {
-  const sectionOf = (id) => ({ 'cpg-2-1': 'Respiratory', 'cpg-7-1': 'Paediatrics' })[id];
-  assert.deepEqual(scenarioThemes(written, sectionOf), ['Respiratory']);
-  const croup = { ...written, guidelines: ['cpg-2-7'], rural: true };
-  assert.deepEqual(scenarioThemes(croup, sectionOf), ['Paediatrics', 'Rural']);
-  assert.deepEqual(themesInUse([written, croup], sectionOf), [
-    'Paediatrics',
-    'Respiratory',
-    'Rural',
-  ]);
-  const both = [written, { ...croup, complexity: 3, load: 'several' }];
-  const any = { complexity: 0, load: '', theme: '' };
-  assert.equal(filterScenarios(both, { ...any, complexity: 3 }, sectionOf).length, 1);
-  assert.equal(filterScenarios(both, { ...any, load: 'several' }, sectionOf).length, 1);
-  assert.equal(filterScenarios(both, { ...any, theme: 'Respiratory' }, sectionOf).length, 1);
-  assert.equal(
-    filterScenarios(both, { ...any, complexity: 2, theme: 'Rural' }, sectionOf).length,
-    0,
-  );
-  assert.equal(filterScenarios(both, any, sectionOf).length, 2);
 });
 
 test('runs: newest first, only the latest kept, text cut short, bad text gives none', () => {

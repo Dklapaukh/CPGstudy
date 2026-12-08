@@ -13,7 +13,7 @@
  *   giveIfAsked facts the learner finds out by asking, such as what would give the answer away;
  *              mentor only, optional (SC-P)
  *   levels     the levels it suits (SCENARIO_LEVELS), from the editors' reviews; optional
- *   rural      true for a rural scenario or one with a long transport (the Rural theme); optional
+ *   rural      true for a rural scenario or one with a long transport (no filter uses it since SC-X); optional
  *   intention  what the scenario practises and what to watch for
  *   outcomes   the intended outcomes, short and observable; the debrief rates each one
  *   guidelines guideline ids in the order they are shown (checked by tests/scenarios.test.js)

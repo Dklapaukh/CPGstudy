@@ -71,9 +71,9 @@ Publishing (push to `main`) and the `content/guidelines.js` rule are in `CLAUDE.
 | 22   | Level benchmark and "move on" sets, 5 scenarios per learner level (SC-L) | Built 26 Nov 2026; numbered levels, two up next 3 Dec 2026 (SC-W, SC-X) |
 | 23   | Anonymised jobs: kept outside the app (SharePoint page and work form), `docs/anonymised-jobs.md` | Built 26 Nov 2026; Option C 28 Nov 2026 (AJ-L) |
 | 24   | Streak days off: 4:4 or 3:3 roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L) |
-| 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Planned 29 Nov 2026 (SB-A to SB-E)       |
+| 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Live 5 Dec 2026; Apps Script removed 7 Dec (SB-O) |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
-| 27   | Security checklist for staff details and documents, `docs/security.md` | Planned 3 Dec 2026, after feature 25 (SEC-A) |
+| 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items done; owner's MFA and the after-move items open (SEC-A) |
 | 28   | UX and microinteractions, six phases (section 14)                | Phase 1 done 6 Dec 2026 (MT-G)           |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Decided 8 Dec 2026 (NV-A to NV-G); building |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
@@ -115,28 +115,23 @@ Decisions across the whole app:
 
 ### 8.4 Open tasks (owner, by hand)
 
-1. **Optional tidy-up after the backend redeploy** (redeployed by the owner 4 Dec 2026): delete
-   the `Submissions` tab, the "CPG scenario submissions" Drive folder, any `job|…` rows in
-   `Edits`, and the demo tracker's old marks (its rows in the `Data` tab), so every visitor
-   starts from a clean demo.
-2. **Give the two Anonymised jobs addresses** (AJ-L): the SharePoint page and the Add a job work
-   form. Until then `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
-   placeholders, so the Quiz button and the link open nothing useful.
+1. **Check the 7 Dec 2026 schema has been run.** In Supabase > SQL Editor run
+   `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
+   Three names back means it is in. Otherwise paste the whole `supabase/schema.sql` and press
+   Run (safe to repeat). Then give roles and teams in People and roles, not the Table Editor.
+2. **Give the two Anonymised jobs addresses** (AJ-L) when they are ready: the SharePoint page and
+   the Add a job work form. Until then `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in
+   `src/constants.js` are placeholders, so the jobs button and link stay hidden.
 3. **Email filter** on the subject "NZCPG study app:" for the report address.
-4. **Delete eleven merged branches on GitHub** (checked 16 Nov 2026): `feature-6-converter`,
-   `feature-6-pdf-check`, `feature-quiz`, `guideline-quiz`, `layout-and-switch-back`,
-   `ordering-and-report`, `quiz-by-medicine`, `quiz-practise-medicine`, `review-items`,
-   `pdf-update-test`, `test-pdf-check`. Claude's workspace cannot delete branches; use the bin
-   icon on <https://github.com/Dklapaukh/CPGstudy/branches/all> (never `main`). The old
-   `Mentors` tab of the Sheet can also be deleted.
-5. **Morphine 14.32:** the owner is telling the guideline coordinator the PDF page is cut short.
-6. **When the first real PDF update arrives:** read the "Check formatting" list in the pull
+4. **Morphine 14.32:** the owner is telling the guideline coordinator the PDF page is cut short.
+5. **When the first real PDF update arrives:** read the "Check formatting" list in the pull
    request and run `node scripts/practice-level-review.js` on its branch before merging.
-7. **If commits stop for 60 days**, GitHub pauses the daily PDF check: press "Enable workflow"
+6. **If commits stop for 60 days**, GitHub pauses the daily PDF check: press "Enable workflow"
    on the Actions tab, "pdf-check".
-8. **After the 7 Dec 2026 push:** paste the whole `supabase/schema.sql` into Supabase > SQL
-   Editor and press Run, so People and roles on the manager page works (`owner_people`,
-   `set_role`, `set_team_member`). Then give roles and teams there instead of the Table Editor.
+7. **From 5 Jan 2027** (the Sheet is no longer needed as a backup, SB-L): delete the Google
+   Sheet, its copy "CPG backup 5 Dec 2026 (do not edit)" and the "CPG scenario submissions"
+   Drive folder, after moving any submitted job worth keeping to SharePoint. This replaces the
+   old tidy-up of the Sheet's tabs, which no longer matter.
 
 ## 10. Style guide: how all code is written
 
@@ -189,7 +184,7 @@ not yet checked on a phone. Anonymised jobs (23) wait for the two addresses (8.4
 UX plan (section 14): Phase 1 done 6 Dec (MT-G). Phase 2: the navigation sections (feature 29,
 NV-A to NV-K, covering items 2 to 5) built 8 Dec with `scripts/screenshots.js`; items 6 to 8 next. 7 Dec (owner's request): Settings reordered with
 the review-days wheel behind a button (covers Phase 6 item 21), staff page links, and the
-owner's People and roles on the manager page (8.4 task 8).
+owner's People and roles on the manager page (8.4 task 1).
 
 **Scenarios.** 49 scenarios (Common 23, Undifferentiated 9, Complex 17), two tags (complexity;
 single or multiple patients), learners pick Level 1 to 5 and see at most two up next (SC-W,
@@ -204,9 +199,9 @@ Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-s
 
 **Review fixes (6 Dec 2026).** Fixed: over-long notes, temporary sign-in failures and forced
 sign-outs losing changes, syncing into another account, long scenario ids, PKCE for Google
-sign-in, `npm ci` and the schema check in CI. Decided: SB-O, SB-P, SEC-B, SEC-C. By hand after publishing:
-sign in with Google on a phone (including from the home screen icon), the manager page and the
-editor page. In the SQL Editor, check no unpublished scenario id is over 27 characters:
+sign-in, `npm ci` and the schema check in CI. Decided: SB-O, SB-P, SEC-B, SEC-C. Manager and editor pages
+checked by the owner 8 Dec. Still by hand: sign in with Google on a phone (including from the
+home screen icon). In the SQL Editor, check no unpublished scenario id is over 27 characters:
 `select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
 
 **Next.**
@@ -216,7 +211,9 @@ editor page. In the SQL Editor, check no unpublished scenario id is over 27 char
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
    an RSI decision. Open: whether a new ICP scenario replaces a crash in the ICP benchmark set.
-3. 5 Jan 2027: end old passcode claims (SB-P).
+3. 5 Jan 2027: end old passcode claims (SB-P): remove `claim_old_passcode`, the `legacy_*`
+   tables, the old passcode step, `scripts/sheet-to-supabase.js` and their tests; rename
+   `state.passcode` (it holds the account id) in the same change.
 4. The security checklist (feature 27, `docs/security.md`); MFA and protecting `main` any time.
 5. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.

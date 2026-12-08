@@ -1,5 +1,5 @@
 /*
- * Copies the editors' changes from the Sheet's Edits tab into the app: content/card-edits.yaml
+ * Copies the editors' changes from Supabase's edits table into the app: content/card-edits.yaml
  * (the readable record, one entry per edited question) and content/card-edits.js (what the app
  * loads), and the scenario edits (changed, new and deleted scenarios) into
  * content/scenario-edits.yaml and content/scenario-edits.js, the benchmark sets edit into
@@ -98,7 +98,7 @@ export function cleanScenarioEdits(edits) {
 }
 
 const WRITTEN_BY =
-  "scripts/sync-edits.js from the Sheet's Edits tab every morning; do not edit by hand.";
+  "scripts/sync-edits.js from Supabase's edits table every morning; do not edit by hand.";
 const FILES = {
   cards: {
     name: 'card-edits',
@@ -212,10 +212,10 @@ async function fetchEdits() {
     });
     if (rows.length < pageSize) break;
   }
-  // An empty table means the Sheet's Edits tab was never copied: writing nothing would take
-  // every published edit out of the app, so stop instead.
+  // An empty table means something went wrong: writing nothing would take every published
+  // edit out of the app, so stop instead.
   if (Object.keys(edits).length === 0) {
-    return { ok: false, error: 'no edits in Supabase (copy the Edits tab first)' };
+    return { ok: false, error: 'no edits in Supabase (the table is empty)' };
   }
   return { ok: true, edits };
 }

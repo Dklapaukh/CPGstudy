@@ -1,22 +1,23 @@
-# Security (planned)
+# Security
 
 The app holds no patient data, but it may come to hold staff details and documents the service
 does not want found easily. This page lists what keeps them safe. Most of it is done with or
-just after the Supabase move (`docs/supabase.md`); tick items off here as they are done.
+just after the Supabase move (`docs/supabase.md`, done 5 Dec 2026); tick items off here as they
+are done.
 
 ## Why the move matters
 
 The app's files (GitHub Pages) and the repo are public: anyone can read every file, and
-`noindex` only keeps a page out of search results. Today's passcodes are plain text in the
-Sheet, kept in the browser, with no MFA, so a passcode is full access to its tracker. Supabase
-sign-in and row level security (RLS) are what make private data possible.
+`noindex` only keeps a page out of search results. Before the move, a passcode kept in plain text
+in the Sheet was full access to its tracker; Supabase sign-in and row level security (RLS) are
+what make private data possible.
 
 ## Checklist
 
 **Can be done now (owner, by hand)**
 
-- [ ] MFA on every account that controls the app: GitHub, Google (the Sheet, kept as a backup),
-      and later Supabase and Azure.
+- [ ] MFA on every account that controls the app: GitHub, Supabase and Google (the Sheet, kept
+      as a backup until 5 Jan 2027).
 - [ ] Protect `main` on GitHub (no force-push or deletion) and turn on secret scanning.
 - [ ] Nothing private ever goes into the repo or `content/`: staff details and service
       documents live only behind sign-in. A private repo does not help, since Pages stays
@@ -24,11 +25,11 @@ sign-in and row level security (RLS) are what make private data possible.
 
 **Part of the Supabase move (Claude)**
 
-- [ ] Microsoft work sign-in (with the service's MFA), so leaving the service ends access.
-- [ ] RLS on every table: people read and change only their own data; managers and mentors only
+- [x] RLS on every table: people read and change only their own data; managers and mentors only
       those assigned to them, read only; only editors change content.
-- [ ] Run Supabase's Security Advisor before switching over; no table without RLS.
-- [ ] The `service_role` key and database password never in the repo or the app.
+- [x] Run Supabase's Security Advisor before switching over; no table without RLS (5 Dec 2026).
+- [x] The `service_role` key and database password never in the repo or the app.
+- Dropped: Microsoft work sign-in (SB-G, 5 Dec 2026); everyone uses email or Google.
 
 **After the move (Claude)**
 
@@ -53,7 +54,7 @@ sign-in and row level security (RLS) are what make private data possible.
 means signing in needs your password **and** something only you have, usually your phone. If
 someone steals or guesses your password, they still cannot get in. It matters here because
 whoever gets into your GitHub can change the app on every phone, and whoever gets into your
-Google account can read every passcode in the Sheet.
+Supabase account can read everyone's progress.
 
 **Before you start.** Put an authenticator app on your phone: Microsoft Authenticator or Google
 Authenticator (free; use one for everything). Each site shows a square barcode (QR code); the app
@@ -73,10 +74,7 @@ They are the only way in if you lose your phone. Save them somewhere safe that i
    <https://myaccount.google.com/security> > 2-Step Verification > Get started. Add the
    authenticator app ("Authenticator") rather than text messages, which can be intercepted.
    Save the backup codes from the same page.
-3. **Supabase** (once the account exists): your account menu > Account preferences > Security >
-   add an authenticator app.
-4. **Azure / Microsoft**: asks for MFA itself when you create the account; follow its prompts
-   with the same authenticator app.
+3. **Supabase**: your account menu > Account preferences > Security > add an authenticator app.
 
 **Protect `main` on GitHub** (stops anyone, or a mistake, deleting or overwriting the app's
 history): on <https://github.com/Dklapaukh/CPGstudy> > Settings > Rules > Rulesets > New ruleset

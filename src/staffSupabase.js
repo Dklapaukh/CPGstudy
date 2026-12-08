@@ -13,12 +13,7 @@ import {
   finishGoogleSignIn,
   signOutOfSupabase,
 } from './supabaseAuth.js';
-import {
-  callDatabaseFunction,
-  readAllRows,
-  SignedOutError,
-  DatabaseRefusedError,
-} from './supabaseData.js';
+import { callDatabaseFunction, SignedOutError, DatabaseRefusedError } from './supabaseData.js';
 import { signInFormProblem, authErrorMessage } from './accountForms.js';
 import { warningHtml } from './staffPage.js';
 import { escapeHtml } from './logic.js';
@@ -120,6 +115,3 @@ export async function staffTry(work) {
 
 /** Calls a database function (see staffTry). */
 export const staffCall = (name, args = {}) => staffTry(() => callDatabaseFunction(name, args));
-
-/** Reads every row for a PostgREST address (see staffTry). */
-export const staffRead = (path) => staffTry(() => readAllRows(path));

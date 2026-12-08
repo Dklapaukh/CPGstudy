@@ -125,7 +125,8 @@ next (for the mentor)". Staff jobs are not sent through the app: see
 ## Decisions
 
 - SC-A (18 Nov 2026): level and theme filters; themes from guideline sections
-  (`SCENARIO_THEMES`), Rural from a hand-set field. SC-B: no recommendations for now.
+  (`SCENARIO_THEMES`), Rural from a hand-set field. SC-B: no recommendations for now. (Both
+  filters were replaced by SC-X; the theme code was removed 8 Dec 2026, the `rural` field kept.)
 - SC-C: Finish ticks struggled guidelines (to Guidelines to learn) and saves `scenario-run-<id>`
   (run count and last 3 runs) on the learner's tracker.
 - SC-E (19 Nov 2026, after a literature review): levels 1 to 5 replaced by complexity and scene

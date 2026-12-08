@@ -66,9 +66,9 @@ nothing.
 **Jobs.** The editor page has no jobs: they are sent and checked outside the app. See
 [Anonymised jobs](anonymised-jobs.md).
 
-**When edits go live.** Saving writes the edit to the Sheet's `Edits` tab at once (one row per
+**When edits go live.** Saving writes the edit to Supabase's `edits` table at once (one row per
 question; the page marks it "Not in the app yet"). Every morning `edits-sync.yml` runs
-`scripts/sync-edits.js`, which copies the tab into `content/card-edits.yaml` (the readable
+`scripts/sync-edits.js`, which copies the table into `content/card-edits.yaml` (the readable
 record) and `content/card-edits.js` (what the app loads), and the scenario edits into
 `content/scenario-edits.yaml` and `content/scenario-edits.js`, runs `npm run check` and pushes to
 `main`. Phones get them on their next reload. To publish sooner, run "edits-sync" from the

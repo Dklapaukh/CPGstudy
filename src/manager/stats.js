@@ -1,5 +1,5 @@
 /*
- * Manager page: pure sums over the numbers the backend's "stats" action returns. Takes input and
+ * Manager page: pure sums over the numbers supabaseStats.js reads. Takes input and
  * returns a result; touches no page, storage or network. Tested in tests/manager.test.js.
  * A tracker is { label, lastActive, statuses, marked, quizzes, flashcards, scenarios }; a History
  * row is [tracker number, entry id, value, time, back-filled]. A scenario run's row holds its

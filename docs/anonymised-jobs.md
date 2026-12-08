@@ -39,6 +39,6 @@ one-line change; `tests/app.test.js` checks each is an https link that opens in 
   editor page, the job layout, lessons and links, the theme dropdown, `job|<id>` edits), AJ-J
   (the form's boxes) and AJ-K (a Drive subfolder and Google Doc per job). Their detail is in
   git history (this file before 28 Nov 2026).
-- Clean-up for the owner (by hand, optional): the Sheet's `Submissions` tab, the "CPG scenario
-  submissions" Drive folder and any `job|…` rows in the `Edits` tab are no longer read and can
-  be deleted, once anything worth keeping has been moved to SharePoint.
+- Clean-up for the owner: the old submissions (the Sheet and the "CPG scenario submissions"
+  Drive folder) are no longer read; plan 8.4 task 7 deletes them from 5 Jan 2027, once anything
+  worth keeping has been moved to SharePoint.

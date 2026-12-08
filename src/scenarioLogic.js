@@ -1,11 +1,9 @@
 /*
- * Scenarios: themes and filters for the list, the saved record of runs and debriefs, scores and
- * progress. Pure
- * logic: touches no page, storage or network. Tested in tests/scenarioLogic.test.js.
+ * Scenarios: levels and what to run next, the saved record of runs and debriefs, scores and
+ * progress. Pure logic: touches no page, storage or network. Tested in tests/scenarioLogic.test.js.
  * Depends on constants.js.
  */
 import {
-  SCENARIO_THEMES,
   SCENARIO_RUNS_KEPT,
   MAX_DEBRIEF_NOTE,
   MAX_SCENARIO_RECORD,
@@ -17,26 +15,6 @@ import {
   SCENARIOS_RECOMMENDED,
   RATED_ON,
 } from './constants.js';
-
-/**
- * The themes of a scenario, in the order of SCENARIO_THEMES. A theme comes from the sections
- * of the scenario's guidelines (`sectionOf` gives a guideline's section name) or its own
- * guideline list; Rural comes from the scenario's `rural` field.
- */
-export function scenarioThemes(scenario, sectionOf) {
-  return SCENARIO_THEMES.filter((theme) => {
-    if (theme.rural) return Boolean(scenario.rural);
-    return scenario.guidelines.some(
-      (id) => theme.guidelines?.includes(id) || theme.sections?.includes(sectionOf(id)),
-    );
-  }).map((theme) => theme.name);
-}
-
-/** The themes at least one scenario has, so the list offers no chip that would show nothing. */
-export const themesInUse = (scenarios, sectionOf) =>
-  SCENARIO_THEMES.map((theme) => theme.name).filter((name) =>
-    scenarios.some((scenario) => scenarioThemes(scenario, sectionOf).includes(name)),
-  );
 
 /** A learner level as learners see it: "Level 3" (SC-X). */
 export const levelName = (key) => `Level ${SCENARIO_LEVELS[key].number}`;
@@ -80,25 +58,6 @@ export const levelsInUse = (scenarios) =>
   Object.keys(SCENARIO_LEVELS).filter((key) =>
     scenarios.some((scenario) => Array.isArray(scenario.levels) && scenario.levels.includes(key)),
   );
-
-/**
- * The scenarios matching the chosen complexity (0 = any), scene load ('' = any), level the
- * scenario suits ('' = any), benchmark set ('' = any; `sets` as liveSets gives them, and the
- * set's order is kept) and theme ('' = any).
- */
-export function filterScenarios(scenarios, filter, sectionOf, sets = {}) {
-  const matching = scenarios.filter(
-    (scenario) =>
-      (!filter.complexity || scenario.complexity === filter.complexity) &&
-      (!filter.load || scenario.load === filter.load) &&
-      (!filter.level ||
-        (Array.isArray(scenario.levels) && scenario.levels.includes(filter.level))) &&
-      (!filter.theme || scenarioThemes(scenario, sectionOf).includes(filter.theme)),
-  );
-  if (!filter.set) return matching;
-  const order = sets[filter.set] || [];
-  return order.map((id) => matching.find((scenario) => scenario.id === id)).filter(Boolean);
-}
 
 /**
  * A scenario's saved record read from its entry note: { count, runs }, runs newest first, each

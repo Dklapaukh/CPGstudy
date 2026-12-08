@@ -3318,14 +3318,6 @@ ul.sort-piece__text {
   font-size: clamp(0.7rem, 3vw, 0.9rem);
   white-space: nowrap;
 }
-.scenario-chip-label {
-  flex: none;
-  align-self: center;
-  width: 5.2rem;
-  color: var(--colour-muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
 .scenario-theme-setting {
   margin: 0 0 0.8rem;
 }

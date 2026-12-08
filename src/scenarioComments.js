@@ -4,7 +4,7 @@
  * SC-J). Each part has short questions to prompt the comment. Pure logic: takes and returns
  * data; touches no page, storage or network. Tested in tests/scenarioComments.test.js.
  *
- * One editor's comments on one scenario are saved in the Sheet's Edits tab, one row, under
+ * One editor's comments on one scenario are saved in Supabase's edits table, one row, under
  * COMMENT_EDIT_PREFIX + scenario id + '|' + the editor's name made safe (as reviews are), so
  * several editors never overwrite each other and no backend change is needed. Its shape:
  *   { kind: 'scenario-comments', scenario, reviewer, at (milliseconds),

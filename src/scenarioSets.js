@@ -4,7 +4,7 @@
  * file's sets, the editors' change and the scenarios and returns new values; touches no page,
  * storage or network. Tested in tests/scenarioSets.test.js.
  *
- * Claude's draft is content/scenario-sets.js. An editor's change is saved in the Sheet's Edits
+ * Claude's draft is content/scenario-sets.js. An editor's change is saved in Supabase's edits
  * tab under SCENARIO_SETS_EDIT_ID, beside the scenario edits, so it needs no backend change:
  *   { kind: 'scenario-sets', sets: { <level>: [scenario ids in order] } }
  * Only the levels an editor changed are in it; the others keep the file's set.

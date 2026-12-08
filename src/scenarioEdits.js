@@ -3,7 +3,7 @@
  * those changes. Pure logic: takes scenarios and edits and returns new ones; touches no page,
  * storage or network. Tested in tests/scenarioEdits.test.js.
  *
- * An edit is saved in the Sheet's Edits tab under SCENARIO_EDIT_PREFIX + scenario id, beside the
+ * An edit is saved in Supabase's edits table under SCENARIO_EDIT_PREFIX + scenario id, beside the
  * quiz question edits, so it needs no backend change. Its shape:
  *   { kind: 'scenario', off?: true, fields: { <path>: { was, to } } }
  * A path names one value: 'title', 'complexity', 'load', 'levels', 'outcomes', 'giveIfAsked',
@@ -33,7 +33,7 @@ export const SCENARIO_EDIT_PREFIX = 'scenario|';
 export const SCENARIO_EDIT_KIND = 'scenario';
 export const SCENARIO_TEXT_FIELDS = ['title', 'suburb', 'story', 'intention'];
 export const PATIENT_TEXT_FIELDS = ['label', 'history', 'medications', 'allergies', 'social'];
-// The longest text one box keeps, so one edit stays well inside the Sheet's limit.
+// The longest text one box keeps, so one edit stays well inside the edits table's limit.
 export const MAX_SCENARIO_TEXT = 2000;
 // The story is longer, for the dispatch notes and history together.
 export const MAX_SCENARIO_STORY = 4100;
@@ -450,7 +450,7 @@ const isWholeScenario = (scenario, patients, isGuidelineId) =>
 /**
  * A new scenario with only the keys the app reads, in one order, under `id`; or null when it is
  * not whole (the same rules as tests/scenarios.test.js). `isGuidelineId` says a guideline is real.
- * Used by the editor page before saving and by the daily copy, which trusts nothing in the Sheet.
+ * Used by the editor page before saving and by the daily copy, which trusts nothing in the edits table.
  */
 export function cleanAddedScenario(scenario, id, isGuidelineId) {
   if (!scenario || typeof scenario !== 'object' || !Array.isArray(scenario.patients)) return null;

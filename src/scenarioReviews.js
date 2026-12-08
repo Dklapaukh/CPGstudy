@@ -3,7 +3,7 @@
  * written better (decision 24 Nov 2026). Pure logic: takes and returns data; touches no page,
  * storage or network. Tested in tests/scenarioReviews.test.js.
  *
- * A review is saved in the Sheet's Edits tab beside the edits, one row per scenario and editor,
+ * A review is saved in Supabase's edits table beside the edits, one row per scenario and editor,
  * under REVIEW_EDIT_PREFIX + scenario id + '|' + the editor's name made safe, so two editors never
  * overwrite each other and it needs no backend change. Its shape:
  *   { kind: 'scenario-review', scenario, reviewer, at (milliseconds), levels (keys of
@@ -28,7 +28,7 @@ export const MAX_REVIEW_NOTE = 600;
 export const MAX_REVIEW_ANSWER = 200;
 // How many editors should review each scenario (the owner's aim, 24 Nov 2026).
 export const REVIEWS_GOAL = 3;
-// The Edits tab's id is at most 120 characters (backend EDIT_ID_PATTERN): the prefix (16), a
+// An edit's id is at most 120 characters (the edits table's check in supabase/schema.sql): the prefix (16), a
 // scenario id (at most 60), '|' and the reviewer part, cut to this.
 const MAX_REVIEWER_PART = 40;
 

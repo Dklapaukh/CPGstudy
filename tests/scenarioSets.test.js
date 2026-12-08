@@ -15,13 +15,7 @@ import {
   setWarnings,
   cleanSetsEdit,
 } from '../src/scenarioSets.js';
-import {
-  filterScenarios,
-  levelOrder,
-  nextScenarios,
-  levelNumbersText,
-  levelName,
-} from '../src/scenarioLogic.js';
+import { levelOrder, nextScenarios, levelNumbersText, levelName } from '../src/scenarioLogic.js';
 import { scenarioSets } from '../content/scenario-sets.js';
 import { scenarios } from '../content/scenarios.js';
 import { SCENARIO_LEVELS } from '../src/constants.js';
@@ -99,16 +93,6 @@ test('the daily copy keeps known levels and scenarios only', () => {
     cleanSetsEdit({ kind: 'scenario' }, () => true),
     null,
   );
-});
-
-test('the Benchmark set filter shows that set in its order, with the other filters', () => {
-  const sets = { student: ['stroke-breakfast', 'netball-ankle'] };
-  const shown = filterScenarios(scenarios, { set: 'student' }, () => '', sets);
-  assert.deepEqual(
-    shown.map((scenario) => scenario.id),
-    ['stroke-breakfast', 'netball-ankle'],
-  );
-  assert.equal(filterScenarios(scenarios, { set: 'grad' }, () => '', sets).length, 0);
 });
 
 test('a level runs its set first, then the rest that suit it, simplest first; two offered', () => {

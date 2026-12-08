@@ -16,7 +16,7 @@ the phone only and sends nothing anywhere (C8). The decisions below stay as a re
   stay `s`, `n`, `t`; the saved-on-phone format stays `{c, l, s, p}`.
 - C2: edit times more than 5 minutes ahead of the backend's clock are cut back
   (`MAX_CLOCK_AHEAD_MS`).
-- C4 (owner): passcodes stay plain text in the Sheet (see plan 8.3 item 3).
+- C4 (owner): passcodes stayed plain text in the Sheet (superseded by SB-A).
 - C5: revisit reading the whole Data tab at about 20,000 rows or a sync over 3 seconds.
 - C6 (28 Nov 2026): the lock is taken only for writes; a save reads the Data tab once and
   batches its writes; `since` trims load and save replies. A phone whose clock is more than an

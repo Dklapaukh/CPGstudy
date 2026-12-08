@@ -3,6 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+- 2026-12-08: Tidy-up: removed the unused scenario theme filter, `staffRead`, a CSS class and the manager page's Sheet
+  message; docs, comments and the privacy page now name Supabase, not the Sheet; plan 8.4 and security checklist updated.
 - 2026-12-08: Navigation (feature 29): tab bar Guidelines · Activities; quizzes listed in Activities, Back returns there;
   "Quiz this guideline" links; jobs hidden while placeholders; `scripts/screenshots.js` for 390 px pictures.
 - 2026-12-07: Settings: dark mode first, account last; review days open from a button (no turning it while

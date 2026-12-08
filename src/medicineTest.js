@@ -231,7 +231,7 @@ export function parseBestScores(note) {
       Object.entries(levels).filter(([, saved]) => saved && Number.isFinite(saved.best)),
     );
   } catch {
-    return {}; // a note edited by hand in the Sheet: treated as no scores, replaced next time
+    return {}; // a note edited by hand in the database: treated as no scores, replaced next time
   }
 }
 

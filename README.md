@@ -2,8 +2,8 @@
 
 A phone-first web app for studying the EAS clinical practice guidelines: the guidelines, a status
 and notes for each, four quizzes (Medicines quiz, Guideline quiz, Medicine test, Pick the
-guideline), mentor-run scenarios, a study streak, and a tracker saved in a Google Sheet. People make their own account (a passcode)
-in the app; first visits open a shared demo.
+guideline), mentor-run scenarios, a study streak, and progress saved in Supabase. People make their own account (email or
+Google) in the app; first visits open a demo that keeps nothing.
 Published at <https://dklapaukh.github.io/CPGstudy/>. Study aid only, not for clinical use.
 
 A second page, the manager view, shows managers the progress of the people assigned
@@ -60,12 +60,12 @@ How each part works, one file each in `docs/`:
 | `src/views/`                                                              | One file per screen or screen part.                                                               |
 | `manager.html`, `styles/manager.css`, `src/manager/`                      | The manager view: `main.js` (sign in, drawing), `stats.js` (pure sums), `view.js`, `chart.js`.    |
 | `editor.html`, `styles/editor.css`, `src/editor/`                         | The editor page: `main.js` (sign in, saving), `questions.js` (every question), `view.js`.         |
-| `src/staffPage.js`                                                        | What the manager and editor pages share: tab passcode, backend requests, warnings.                |
+| `src/staffPage.js`                                                        | What the manager and editor pages share: markup helpers, refusal messages, warnings.              |
 | `src/questionEdits.js`                                                    | Editors' changes to quiz questions, pure logic: applying them, finding ones to review.            |
 | `content/card-edits.yaml`, `content/card-edits.js`                        | Published edits: readable record and what the app loads. Written by `sync-edits.js`.              |
-| `scripts/sync-edits.js`                                                   | Copies the Sheet's Edits tab into the two files above (daily, `edits-sync.yml`).                  |
+| `scripts/sync-edits.js`                                                   | Copies Supabase's edits table into the two files above (daily, `edits-sync.yml`).                 |
 | `content/scenarios.js`, `content/scenario-edits.js` (and `.yaml`)         | Hand-written scenarios; editors' changes to them, written by `sync-edits.js`.                     |
-| `src/scenarioEdits.js`, `src/scenarioLogic.js`, `src/scenarioRunState.js` | Scenarios: applying edits; themes, filters and runs (pure); saving a run and debrief.             |
+| `src/scenarioEdits.js`, `src/scenarioLogic.js`, `src/scenarioRunState.js` | Scenarios: applying edits; levels and runs (pure); saving a run and debrief.                      |
 | `src/scenarioReviews.js`, `src/editor/reviewView.js`                      | Editors' reviews of scenarios: grades and report (pure); the Review card on the editor page.      |
 | `src/views/scenarioView.js`, `src/views/scenarioMarkup.js`                | Scenario screens; markup shared with the editor page (`src/editor/scenarioView.js`).              |
 | `content/guidelines.js`                                                   | Guideline text as data, one guideline per line (about 1.3 MB). Built from the PDF.                |
@@ -96,7 +96,7 @@ How each part works, one file each in `docs/`:
 ## How data is saved
 
 Each tracker's data is a set of entries `{ s: status, n: note, t: time of last edit }`, kept on
-the phone and in the Sheet's Data tab, one row per entry. The newest `t` wins when two phones
+the phone and in Supabase's `entries` table, one row per entry. The newest `t` wins when two phones
 differ. Everything beyond a guideline's status and notes is stored as an extra entry on the same
 path, so new features need no backend change. Do not edit these rows by hand.
 
@@ -114,5 +114,5 @@ path, so new features need no backend change. Do not edit these rows by hand.
 | `study-streak`                | The study days (last 750), as JSON                    | 1                |
 | `study-days-off`              | Streak roster and days marked off, as JSON            | 1                |
 
-The backend cuts a note at 5000 characters. A whole entry is replaced on save, so two phones
+The database refuses a note over 5000 characters. A whole entry is replaced on save, so two phones
 changing the same entry before syncing keep only the newer one.

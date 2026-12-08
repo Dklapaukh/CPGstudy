@@ -1,7 +1,7 @@
 /*
  * Manager page: markup for its three screens (sign in, team, one person). Each function takes
  * prepared numbers and returns text; main.js puts it on the page and handles the clicks.
- * All names and labels come from the Sheet, so they are escaped before they reach the page.
+ * All names and labels are typed by people, so they are escaped before they reach the page.
  * Depends on logic.js, constants.js, staffPage.js and chart.js.
  */
 import { warningHtml } from '../staffPage.js';
@@ -154,13 +154,8 @@ export function teamHtml(viewer, rows, scenarios, overTime, extras = { mentors: 
   const header =
     coverHtml(`Signed in as ${viewer.name}`, SIGNED_IN_BUTTONS) +
     `<div class="page-padding">${warningHtml(viewer.message)}</div>`;
-  if (rows.length === 0 && viewer.nobodyHtml) {
-    return `${header}<main class="page-padding">${viewer.nobodyHtml}${extras.mentors}${extras.owner}</main>`;
-  }
   if (rows.length === 0) {
-    return `${header}<main class="page-padding"><p class="subtitle">No trackers are assigned to
-      ${escapeHtml(viewer.name)} yet. The admin adds them in the Assignments tab of the Google
-      Sheet: your name in the first column and the tracker’s label in the second.</p></main>`;
+    return `${header}<main class="page-padding">${viewer.nobodyHtml}${extras.mentors}${extras.owner}</main>`;
   }
   const tableRows = rows.map(
     (row) =>

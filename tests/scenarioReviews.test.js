@@ -21,7 +21,7 @@ import {
   applyScenarioEdit,
   scenarioIdOfEdit,
 } from '../src/scenarioEdits.js';
-import { filterScenarios, levelsInUse } from '../src/scenarioLogic.js';
+import { levelsInUse } from '../src/scenarioLogic.js';
 import { cleanReviews, cleanEdits, cleanScenarioEdits } from '../scripts/sync-edits.js';
 
 const form = {
@@ -177,17 +177,11 @@ test('levels: typed as words, kept lowest first; empty means none and is no chan
   assert.deepEqual(applyScenarioEdit(scenario, edit).levels, ['grad']);
 });
 
-test('levels: the list offers only levels in use and filters by the one chosen', () => {
+test('levels: only the levels some scenario suits are in use', () => {
   const scenarios = [
     { id: 'a', levels: ['student', 'grad'], guidelines: [] },
     { id: 'b', levels: ['icp'], guidelines: [] },
     { id: 'c', guidelines: [] },
   ];
   assert.deepEqual(levelsInUse(scenarios), ['student', 'grad', 'icp']);
-  const shown = filterScenarios(scenarios, { level: 'grad' }, () => '');
-  assert.deepEqual(
-    shown.map((scenario) => scenario.id),
-    ['a'],
-  );
-  assert.equal(filterScenarios(scenarios, { level: '' }, () => '').length, 3);
 });

@@ -52,7 +52,7 @@
   as they are until the PDF changes them. A changed guideline takes the converter's version and
   keeps its id, so progress is kept; it is listed under "Check formatting" if it is new or one
   of the 10. New guidelines go into the section of the guideline before them in the PDF.
-  Removed ones are dropped: their progress stays in the Sheet but is not shown, and a renumbered
+  Removed ones are dropped: their progress stays in the database but is not shown, and a renumbered
   guideline counts as one removed and one new.
 - After changing the converter, re-record the baseline from the PDF the content came from:
   `node scripts/build-guidelines.js path/to/EAS.pdf --baseline`. Otherwise every guideline looks

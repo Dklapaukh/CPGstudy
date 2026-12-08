@@ -8,7 +8,7 @@
  * An edit is { ...fields, kind, off?, was }: the replaced fields (names in EDIT_FIELDS), the
  * question's kind, `off: true` to leave the question out, and `was`, the reviewed fields of the
  * question when it was edited (see snapshot).
- * Published edits are in content/card-edits.js; the Sheet's Edits tab holds the latest ones.
+ * Published edits are in content/card-edits.js; Supabase's edits table holds the latest ones.
  * Depends on constants.js and quizDoses.js.
  */
 import { BLOCK } from './constants.js';
