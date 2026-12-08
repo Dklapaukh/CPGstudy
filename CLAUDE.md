@@ -14,6 +14,8 @@
     live Supabase from the preview: raise it with the owner first. New tables are fine.
   - UX plan Phases 2 to 6 (plan section 14): the owner reviews them on the preview instead of
     screenshots.
+  - Run each UX plan phase with the `ux-phase` skill (`.claude/skills/ux-phase/SKILL.md`): all
+    of a phase's design questions are asked at its start, in one message.
 - Before each push: `npm run check` must pass (formatting, lint, tests), and add an entry of at
   most two lines at the top of `CHANGELOG.md` (on `dev`, under the "Unreleased" heading).
 - Read only the top of `CHANGELOG.md` (the newest entries); older history is in git.

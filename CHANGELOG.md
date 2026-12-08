@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-08: Working method: `ux-phase` skill runs each UX plan phase; a phase's design questions are asked
+  at its start in one message; Phases 5 and 6 share one chat (plan section 14).
 - 2026-12-08: Review and Complete fill with colour, Complete draws a tick; Complete offers "Add a note?", Review still
   opens the notes. Add to Learn next shows "✓ Added" and the home count bumps once (plan 14 items 10, 11). Phase 3 done.
 - 2026-12-08: Motion groundwork (shared timings, one reduced-motion rule, `src/motion.js` for animating across

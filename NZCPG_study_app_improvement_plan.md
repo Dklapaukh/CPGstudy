@@ -209,7 +209,7 @@ home screen icon). In the SQL Editor, check no unpublished scenario id is over 2
 
 **Next.**
 
-1. Section 14, one phase per chat, in order.
+1. Section 14, one phase per chat, in order (Phases 5 and 6 together), with the `ux-phase` skill.
 2. Editors review the 9 new Complex scenarios. Ideas not yet written: anaphylaxis needing IV
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
@@ -233,8 +233,10 @@ page; tap-editing a new scenario's treatment and later vitals.
 ## 14. UX and microinteractions plan (feature 28, from the owner's review, 6 Dec 2026)
 
 Findings come from a review run locally at 390 px. Verify each before changing it and check it
-against the Decisions lists in `docs/`. Where there is a design choice, give the owner options
-with their full text before building. One phase per chat; `npm run check` after each.
+against the Decisions lists in `docs/`. One phase per chat, run with the `ux-phase` skill
+(`.claude/skills/ux-phase/SKILL.md`). **Design choices first (owner, 8 Dec 2026):** at the
+start of a phase, ask every design choice of the whole phase in one message, with the full text
+of every option, then build without stopping. `npm run check` after each change.
 
 **How it goes live (owner, 8 Dec 2026; replaces the screenshot OK of 6 and 7 Dec).** Phases 2
 to 6 are pushed to `dev` and the owner tries them on the preview (`CLAUDE.md`); they go live
@@ -297,10 +299,10 @@ consistency matters most: encourage regular study, not shorter sessions.
 18. One "Today's study" button that picks the activity, never a shortened one.
 19. Mastery shown per medicine, with nearby milestones.
 
-**Phase 6: Polish**
+**Phase 6: Polish (done in the same chat as Phase 5, owner 8 Dec 2026)**
 
 20. Style the native-looking dropdowns.
-21. Shrink the review-after-days wheel in Settings.
+21. Shrink the review-after-days wheel in Settings. **Done 7 Dec** (behind a button).
 22. Make choosing from 85 guidelines quicker (search or section grouping).
 23. Reduce the noise of a comment icon on every bullet.
 
