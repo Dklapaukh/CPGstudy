@@ -91,6 +91,7 @@ test('a subscript takes no space before punctuation or inside H₂O, and keeps b
     })[0][1];
   assert.equal(rowText('SpO , breathing', 3), 'SpO₂, breathing');
   assert.equal(rowText('10 cmH O.', 6), '10 cmH₂O.');
+  assert.equal(rowText('H S poisoning', 1), 'H₂S poisoning');
   assert.equal(rowText('SpO', 3, { font: HEAVY }), '<b>SpO₂</b>');
 });
 

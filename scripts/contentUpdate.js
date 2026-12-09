@@ -1,7 +1,7 @@
 /*
  * Pure functions that merge guidelines rebuilt from a new EAS PDF into the published content
  * (feature 6 stage B, Decision Y Option 2) and write content/guidelines.js.
- * The converter does not rebuild every guideline exactly (170 of 180 for the 24.09.2026 PDF),
+ * The converter does not rebuild every guideline exactly (175 of 180 for the 24.09.2026 PDF),
  * so a guideline whose rebuilt version has not changed since the last PDF keeps its published
  * text untouched. Only guidelines that changed in the PDF take the converter's version.
  * content/pdf-rebuild.json records, for each guideline, a fingerprint of its rebuilt version and

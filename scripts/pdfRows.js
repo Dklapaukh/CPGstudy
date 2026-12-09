@@ -163,7 +163,7 @@ export function rowHtml(row) {
     .join(' ')
     .replace(/\s+/g, ' ')
     .replace(/<\/b> <b>/g, ' ')
-    .replace(/H₂ O/g, 'H₂O')
+    .replace(/H₂ ([OS])\b/g, 'H₂$1') // H₂O and H₂S are one word
     .replace(/([₀-₉](?:<\/b>)?) (?=[.,;:)])/g, '$1') // no space before punctuation
     .trim();
 }

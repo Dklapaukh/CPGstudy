@@ -50,15 +50,15 @@
 - `scripts/pdfPages.js` reads every page with MuPDF (`mupdf`, a development dependency only;
   AGPL-licensed, never shipped with the app). `scripts/pdfContent.js` turns text and shapes into
   blocks: coloured bands become headings, taller coloured or outlined boxes become boxes,
-  chevrons become bullets, small lowered digits become subscripts (SpO₂), coloured squares with a letter become keys, grey ruled grids become
-  tables.
+  chevrons become bullets, coloured squares with a letter become keys, grey ruled grids become
+  tables. A small lowered digit joins its letter as a subscript (SpO₂).
 - Acceptance test: `node scripts/build-guidelines.js path/to/EAS.pdf --check`. For the
-  24.09.2026 PDF, 170 of 180 guidelines rebuild exactly; the other 10 (1.3, 1.26, 2.5, 3.14,
-  3.15, 4.2, 5.4, 6.2, 9.7, 12.6) differ in small layout details.
-- A guideline whose rebuild is the same as last time keeps its published text, so those 10 stay
+  24.09.2026 PDF, 175 of 180 guidelines rebuild exactly; the other 5 (1.3, 1.26, 4.2, 6.2, 12.6)
+  differ in small layout details.
+- A guideline whose rebuild is the same as last time keeps its published text, so those 5 stay
   as they are until the PDF changes them. A changed guideline takes the converter's version and
   keeps its id, so progress is kept; it is listed under "Check formatting" if it is new or one
-  of the 10. New guidelines go into the section of the guideline before them in the PDF.
+  of the 5. New guidelines go into the section of the guideline before them in the PDF.
   Removed ones are dropped: their progress stays in the database but is not shown, and a renumbered
   guideline counts as one removed and one new.
 - After changing the converter, re-record the baseline from the PDF the content came from:

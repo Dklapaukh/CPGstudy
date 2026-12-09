@@ -5,8 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
-- 2026-12-10: PDF converter keeps a subscript with its letter (SpO₂) instead of on its own line. Guideline
-  text unchanged until rebuilt from the PDF: do not merge before `pdf-rebuild.json` is re-recorded.
+- 2026-12-10: SpO₂, ETCO₂ and cmH₂O show their 2 in place instead of on its own line (32 guidelines); the
+  PDF converter now joins subscripts and `pdf-rebuild.json` is re-recorded.
 
 ## Release 2026-12-10 (Appearance settings)
 
