@@ -125,6 +125,14 @@ says it is done.
 2. Streak days off (feature 24) and the read-only demo (feature 26) on a phone.
 3. Done 9 Dec 2026: the owner signed in with Google on a phone; the live app recorded a 2-day streak.
 
+**Microsoft sign-in (SB-Q; can be done on a phone)**
+
+7. In portal.azure.com (personal Microsoft account): register "CPG study app" (multitenant, Web
+   redirect `https://ntivdqtfkczabisjbzeh.supabase.co/auth/v1/callback`), make a client secret,
+   and add the `xms_edov` optional claim in Manifest. In Supabase > Authentication > Sign In /
+   Providers > Azure: paste the client ID and secret, and set Azure Tenant URL to `https://login.microsoftonline.com/1b415a5d-1792-4baf-9554-3b9fc723c42e` (wfa.org.nz). Then try it
+   on the preview with a work account and tell Claude what it says.
+
 **Supabase checks (Supabase > SQL Editor)**
 
 4. The 7 Dec schema is in: run

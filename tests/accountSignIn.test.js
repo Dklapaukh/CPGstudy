@@ -72,6 +72,7 @@ test('a first visit opens the demo without any backend', async () => {
 test('Make an account asks name, shift, email and password, then the old passcode', async () => {
   click($('.demo-banner [data-action="show-signup"]'));
   assert.ok($('[data-action="google-sign-in"]'), 'Google is offered');
+  assert.equal($('[data-action="microsoft-sign-in"]'), null, 'Microsoft is on the preview only');
   $('#signup-name').value = 'Alex';
   $('#signup-email').value = 'alex@example.com';
   $('#signup-password').value = 'long-password';

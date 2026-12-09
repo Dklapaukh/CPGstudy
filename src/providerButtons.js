@@ -1,5 +1,5 @@
 /*
- * The "Continue with Google" button's markup, shared by the app's sign-in screens and the staff
+ * The "Continue with Google" and "Continue with Microsoft" buttons' markup, shared by the app's sign-in screens and the staff
  * pages (feature 25). The logo is Google's four-colour "G", as Google's sign-in branding asks:
  * drawn inline so it needs no extra file, and hidden from screen readers (the words name the button).
  */
@@ -17,3 +17,9 @@ export const googleButtonMarkup = (action, disabled = false) =>
   `<button class="button button--google" type="button" data-action="${action}"${
     disabled ? ' disabled' : ''
   }>${GOOGLE_LOGO_SVG}<span>Continue with Google</span></button>`;
+
+/** The Microsoft button, matching Google's. `action` and `disabled` as above. */
+export const microsoftButtonMarkup = (action, disabled = false) =>
+  `<button class="button button--google button--microsoft" type="button" data-action="${action}"${
+    disabled ? ' disabled' : ''
+  }><span>Continue with Microsoft (work account)</span></button>`;

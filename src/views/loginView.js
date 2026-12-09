@@ -1,8 +1,8 @@
 /* The sign-in screen. Draws markup only; clicks are handled in events.js and accountEvents.js. */
 import { escapeHtml } from '../logic.js';
 import { coverHtml, aiNoticeHtml } from './templates.js';
-import { GOOGLE_ADDRESS_NOTE } from '../constants.js';
-import { googleButtonMarkup } from '../googleLogo.js';
+import { GOOGLE_ADDRESS_NOTE, OFFERS_MICROSOFT } from '../constants.js';
+import { googleButtonMarkup, microsoftButtonMarkup } from '../providerButtons.js';
 
 const app = document.getElementById('app');
 
@@ -19,11 +19,12 @@ export const googleAddressNoteHtml = () =>
   `<p class="settings-hint">${escapeHtml(GOOGLE_ADDRESS_NOTE)}</p>`;
 
 /**
- * The "Continue with Google" button (white, outlined), used on the sign-in and Make an account
- * screens: Google signs in, or makes the account the first time.
+ * The Google and Microsoft buttons (white, outlined), used on the sign-in and Make an account
+ * screens: each signs in, or makes the account the first time.
  */
-export function googleButtonHtml() {
-  return `${googleButtonMarkup('google-sign-in')}${googleAddressNoteHtml()}`;
+export function providerButtonsHtml() {
+  const microsoft = OFFERS_MICROSOFT ? microsoftButtonMarkup('microsoft-sign-in') : '';
+  return `${microsoft}${googleButtonMarkup('google-sign-in')}${googleAddressNoteHtml()}`;
 }
 
 /** The line between the Google button and the email form. */
@@ -49,7 +50,7 @@ export function renderSignIn(message, emailValue, backLabel) {
   app.innerHTML = `${backLinkHtml(backLabel)}${coverHtml({ subtitleHtml: 'Study tracker · sign in' })}
     <div class="page-padding">${warning}
     <h2 class="sign-in-heading">Sign in</h2>
-    ${googleButtonHtml()}
+    ${providerButtonsHtml()}
     ${orEmailHtml('or with your email')}
     <form class="sign-in-form" id="email-sign-in-form" novalidate>
       <label class="signup-field" for="sign-in-email">Email</label>

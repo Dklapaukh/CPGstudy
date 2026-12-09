@@ -20,7 +20,7 @@
     "src/endCheck.js",
     "src/events.js",
     "src/fetchWithTimeout.js",
-    "src/googleLogo.js",
+    "src/providerButtons.js",
     "src/guidelineQuizNumbers.js",
     "src/guidelineQuizPlay.js",
     "src/guidelineQuizRounds.js",

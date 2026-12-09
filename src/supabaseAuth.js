@@ -1,5 +1,5 @@
 /*
- * Sign-in through Supabase Auth (feature 25, docs/supabase.md): Google, or email and password.
+ * Sign-in through Supabase Auth (feature 25, docs/supabase.md): Google, Microsoft, or email and password.
  * Keeps the signed-in session (its tokens) on this phone and renews it before it runs out.
  * Talks to Supabase's sign-in service with plain fetch, so the app loads no extra library.
  * Depends on constants.js and fetchWithTimeout.js.
@@ -7,6 +7,7 @@
 import { fetchWithTimeout } from './fetchWithTimeout.js';
 import {
   SUPABASE_URL,
+  SIGN_IN_PROVIDER,
   SUPABASE_PUBLISHABLE_KEY,
   SUPABASE_SESSION_KEY,
   SESSION_RENEW_MARGIN_MS,
@@ -56,7 +57,7 @@ export function sessionFromTokens(tokens) {
 }
 
 /**
- * What Google sign-in left in the address when it sent the person back: { code } on success,
+ * What Google or Microsoft sign-in left in the address when it sent the person back: { code } on success,
  * { error } when it was cancelled or refused, or null for any other address. Tokens in an
  * address are never read, or a link could sign someone in to its sender's account.
  */
@@ -163,26 +164,28 @@ export async function signUpWithPassword(email, password, name) {
   return sessionResult(await authRequest('signup', { email, password, data: { name } }));
 }
 
-/** The address that starts Google sign-in and comes back to `returnAddress` afterwards. */
-export function googleSignInAddress(returnAddress, challenge) {
+/** The address that starts a SIGN_IN_PROVIDER's sign-in and comes back to `returnAddress`. */
+export function providerSignInAddress(provider, returnAddress, challenge) {
   const query = new URLSearchParams({
-    provider: 'google',
+    provider,
     redirect_to: returnAddress,
     code_challenge: challenge,
     code_challenge_method: 's256',
   });
+  // Microsoft gives the email address only when asked for it.
+  if (provider === SIGN_IN_PROVIDER.MICROSOFT) query.set('scopes', 'email');
   return `${SUPABASE_URL}/auth/v1/authorize?${query}`;
 }
 
-/** Makes and keeps a new verifier, then leaves for Google. */
-export async function goToGoogleSignIn(returnAddress) {
+/** Makes and keeps a new verifier, then leaves for the provider (SIGN_IN_PROVIDER). */
+export async function goToProviderSignIn(provider, returnAddress) {
   const verifier = base64Url(crypto.getRandomValues(new Uint8Array(PKCE_VERIFIER_BYTES)));
   try {
     localStorage.setItem(PKCE_VERIFIER_KEY, verifier);
   } catch {
     // Blocked storage: the return cannot be finished, and the person is told so then.
   }
-  location.assign(googleSignInAddress(returnAddress, await pkceChallenge(verifier)));
+  location.assign(providerSignInAddress(provider, returnAddress, await pkceChallenge(verifier)));
 }
 
 /** The kept verifier, forgotten as it is read (each is used once); '' when there is none. */
@@ -197,7 +200,7 @@ function takeVerifier() {
 }
 
 /**
- * Reads a Google return from the address and takes it out of the address, so a code is not
+ * Reads a Google or Microsoft return from the address and takes it out of the address, so a code is not
  * reused or shared. Returns as signInReturnFromAddress.
  */
 export function takeSignInReturn() {
@@ -214,7 +217,7 @@ export function takeSignInReturn() {
  * Exchanges a returned code for a session (saved), or null when this browser did not start that
  * sign-in, it was refused or there is no signal.
  */
-export async function finishGoogleSignIn({ code }) {
+export async function finishProviderSignIn({ code }) {
   const verifier = code ? takeVerifier() : '';
   if (!verifier) return null;
   try {
@@ -224,7 +227,7 @@ export async function finishGoogleSignIn({ code }) {
     });
     return sessionResult(result).session || null;
   } catch {
-    return null; // offline: they press the Google button again
+    return null; // offline: they press the button again
   }
 }
 

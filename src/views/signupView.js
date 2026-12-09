@@ -4,7 +4,7 @@
  */
 import { escapeHtml } from '../logic.js';
 import { coverHtml, aiNoticeHtml } from './templates.js';
-import { googleButtonHtml, orEmailHtml, switchScreenHtml } from './loginView.js';
+import { providerButtonsHtml, orEmailHtml, switchScreenHtml } from './loginView.js';
 import { NO_ROSTER_CHOICE } from '../daysOffState.js';
 import { ROSTER_PATTERN, FOUR_FOUR_SHIFTS, THREE_THREE_DAY_NAMES } from '../constants.js';
 
@@ -35,7 +35,7 @@ export function shiftSelectHtml(chosen) {
  */
 function emailSignupHtml({ nameValue, shiftValue, emailValue }) {
   return `<h2 class="sign-in-heading">Make an account</h2>
-    ${googleButtonHtml()}
+    ${providerButtonsHtml()}
     ${orEmailHtml('or make one with your email')}
     <form class="sign-in-form" id="email-signup-form" novalidate>
       <label class="signup-field" for="signup-name">Your name</label>

@@ -15,7 +15,7 @@ import { liveScenarios } from '../scenarioEdits.js';
 import { quizGuidelines } from '../guidelineQuizRounds.js';
 import { buildQuizCards } from '../quizCards.js';
 import { dayNumber } from '../quizSchedule.js';
-import { QUIZ_SECTION_NAME, MESSAGES } from '../constants.js';
+import { SIGN_IN_PROVIDER, QUIZ_SECTION_NAME, MESSAGES } from '../constants.js';
 import {
   historyFor,
   statusCounts,
@@ -38,8 +38,8 @@ import {
 import { teamHtml, personHtml, overTimeHtml } from './view.js';
 import { readAllRows } from '../supabaseData.js';
 import {
-  startStaffGoogleSignIn,
-  takeGoogleReturn,
+  startStaffProviderSignIn,
+  takeProviderReturn,
   submitStaffSignIn,
   readStaffForm,
   isSignedIn,
@@ -409,7 +409,8 @@ const ACTIONS = {
     render();
   },
   refresh: loadStats,
-  'staff-google': startStaffGoogleSignIn,
+  'staff-google': () => startStaffProviderSignIn(SIGN_IN_PROVIDER.GOOGLE),
+  'staff-microsoft': () => startStaffProviderSignIn(SIGN_IN_PROVIDER.MICROSOFT),
   'reset-password': resetPassword,
   'assign-mentor': () =>
     changeMentor(
@@ -466,7 +467,7 @@ window.addEventListener('hashchange', () => {
 });
 
 applyTheme();
-takeGoogleReturn().then((message) => {
+takeProviderReturn().then((message) => {
   state.message = message;
   render();
   if (isSignedIn()) loadStats();

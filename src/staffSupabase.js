@@ -8,17 +8,17 @@
 import {
   savedAuthSession,
   signInWithPassword,
-  goToGoogleSignIn,
+  goToProviderSignIn,
   takeSignInReturn,
-  finishGoogleSignIn,
+  finishProviderSignIn,
   signOutOfSupabase,
 } from './supabaseAuth.js';
 import { callDatabaseFunction, SignedOutError, DatabaseRefusedError } from './supabaseData.js';
 import { signInFormProblem, authErrorMessage } from './accountForms.js';
 import { warningHtml } from './staffPage.js';
 import { escapeHtml } from './logic.js';
-import { MESSAGES, GOOGLE_ADDRESS_NOTE } from './constants.js';
-import { googleButtonMarkup } from './googleLogo.js';
+import { MESSAGES, GOOGLE_ADDRESS_NOTE, OFFERS_MICROSOFT } from './constants.js';
+import { googleButtonMarkup, microsoftButtonMarkup } from './providerButtons.js';
 
 /**
  * The sign-in form for a staff page. `isLoading` greys the buttons while waiting; `emailValue`
@@ -28,6 +28,7 @@ export function staffSignInHtml(message, isLoading, emailValue = '') {
   const disabled = isLoading ? ' disabled' : '';
   return `${warningHtml(message)}
     <h2 class="sign-in-heading">Sign in</h2>
+    ${OFFERS_MICROSOFT ? microsoftButtonMarkup('staff-microsoft', isLoading) : ''}
     ${googleButtonMarkup('staff-google', isLoading)}
     <p class="settings-hint">${escapeHtml(GOOGLE_ADDRESS_NOTE)}</p>
     <p class="or-divider"><span>or with your study app email</span></p>
@@ -43,19 +44,19 @@ export function staffSignInHtml(message, isLoading, emailValue = '') {
     </form>`;
 }
 
-/** Off to Google, which comes back to this page signed in. */
-export function startStaffGoogleSignIn() {
-  return goToGoogleSignIn(location.origin + location.pathname);
+/** Off to Google or Microsoft (SIGN_IN_PROVIDER), which comes back to this page signed in. */
+export function startStaffProviderSignIn(provider) {
+  return goToProviderSignIn(provider, location.origin + location.pathname);
 }
 
 /**
- * Finishes the sign-in when Google has sent the person back to this page. Returns '' when there
+ * Finishes the sign-in when Google or Microsoft has sent the person back to this page. Returns '' when there
  * was none or it worked, or a message when it did not finish.
  */
-export async function takeGoogleReturn() {
-  const fromGoogle = takeSignInReturn();
-  if (!fromGoogle) return '';
-  return (await finishGoogleSignIn(fromGoogle)) ? '' : MESSAGES.GOOGLE_NOT_FINISHED;
+export async function takeProviderReturn() {
+  const fromProvider = takeSignInReturn();
+  if (!fromProvider) return '';
+  return (await finishProviderSignIn(fromProvider)) ? '' : MESSAGES.PROVIDER_NOT_FINISHED;
 }
 
 /** What is typed in the email form: { email, password }. Read before the page redraws. */

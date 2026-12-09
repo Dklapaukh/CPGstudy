@@ -25,9 +25,9 @@ import {
 import {
   signInWithPassword,
   signUpWithPassword,
-  goToGoogleSignIn,
+  goToProviderSignIn,
   takeSignInReturn,
-  finishGoogleSignIn,
+  finishProviderSignIn,
   savedAuthSession,
   forgetAuthSession,
 } from './supabaseAuth.js';
@@ -53,6 +53,7 @@ import { renderAccountDetails, renderOldPasscode } from './views/accountSetupVie
 import { redrawMentors } from './views/settingsView.js';
 import { showMentorCode, addMentor, removeMentorLink } from './mentorEvents.js';
 import {
+  SIGN_IN_PROVIDER,
   SCREEN,
   MESSAGES,
   OLD_PASSCODE_KEY,
@@ -145,9 +146,9 @@ async function openSignedInAccount(session, signup) {
   }
 }
 
-/** The Google button: off to Google, which comes back to this page signed in. */
-function startGoogleSignIn() {
-  return goToGoogleSignIn(location.origin + location.pathname);
+/** A provider's button: off to Google or Microsoft, which comes back to this page signed in. */
+function startProviderSignIn(provider) {
+  return goToProviderSignIn(provider, location.origin + location.pathname);
 }
 
 /** The email sign-in form. */
@@ -285,30 +286,31 @@ function finishAccountSetup() {
 
 /* ---------- Start-up and the action lists events.js uses ---------- */
 
-/** Opens the account Google has sent the person back from, or says it did not finish. */
-async function openGoogleReturn(fromGoogle) {
-  const session = await finishGoogleSignIn(fromGoogle);
+/** Opens the account Google or Microsoft has sent the person back from, or says it did not finish. */
+async function openProviderReturn(fromProvider) {
+  const session = await finishProviderSignIn(fromProvider);
   if (session) await openSignedInAccount(session, null);
-  else showLogin(MESSAGES.GOOGLE_NOT_FINISHED);
+  else showLogin(MESSAGES.PROVIDER_NOT_FINISHED);
 }
 
 /**
- * At start-up with Supabase sign-in: finishes a Google sign-in that has just come back, and
+ * At start-up with Supabase sign-in: finishes a Google or Microsoft sign-in that has just come back, and
  * sets aside a passcode tracker saved on this phone. Returns true when it chose the screen.
  */
 export function startWithSupabase() {
-  const fromGoogle = takeSignInReturn();
+  const fromProvider = takeSignInReturn();
   setAsideSavedTracker();
-  if (!fromGoogle) return false;
+  if (!fromProvider) return false;
   showLogin(); // shown for the moment it takes to load the account
-  openGoogleReturn(fromGoogle);
+  openProviderReturn(fromProvider);
   return true;
 }
 
 export const accountClickActions = {
   'mentor-show-code': () => showMentorCode(redrawMentors),
   'mentor-remove': (element) => removeMentorLink(element, redrawMentors),
-  'google-sign-in': startGoogleSignIn,
+  'google-sign-in': () => startProviderSignIn(SIGN_IN_PROVIDER.GOOGLE),
+  'microsoft-sign-in': () => startProviderSignIn(SIGN_IN_PROVIDER.MICROSOFT),
   'open-demo': openDemo,
   'ask-password-reset': askPasswordReset,
   'finish-account-setup': finishAccountSetup,

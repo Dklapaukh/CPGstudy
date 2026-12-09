@@ -4111,6 +4111,9 @@ ul.sort-piece__text {
   color: #1f1f1f;
   border: 1px solid #747775;
 }
+.button--microsoft {
+  margin-bottom: 0.6rem;
+}
 .google-logo {
   flex: none;
 }
