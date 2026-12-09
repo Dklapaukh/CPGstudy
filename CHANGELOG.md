@@ -3,10 +3,13 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Release 2026-12-10
+## Unreleased
 
 - 2026-12-10: Saving a scenario run now asks What next?: the next scenario up, All scenarios or
   Activities home, instead of leaving you on the same scenario (SC-Y).
+
+## Release 2026-12-10
+
 - 2026-12-10: Manager view: a person's scenarios open in the study app (new tab), with a link to all
   scenarios; manager and editor pages get a "Study app" button in the header (MV-J).
 - 2026-12-09: "Quiz this guideline" gets the book icon: a small tile under the title, a card like the
