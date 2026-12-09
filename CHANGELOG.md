@@ -3,7 +3,7 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-10 (subscripts)
 
 - 2026-12-10: SpO₂, ETCO₂ and cmH₂O show their 2 in place instead of on its own line (32 guidelines); the
   PDF converter now joins subscripts and `pdf-rebuild.json` is re-recorded.
