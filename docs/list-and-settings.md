@@ -72,4 +72,4 @@
 - MV-N (owner, 10 Dec 2026): Appearance is not an accordion: theme, text size and font are always
   in view under a plain heading. Fonts: Standard (Plus Jakarta Sans), Easy read (Atkinson
   Hyperlegible Next, downloaded only when chosen) and Phone font. Text size scales the page's rem
-  (90, 100, 115, 130%). Light stays the default theme, so nobody's app changes by itself.
+  (90, 100, 115, 122%). Light stays the default theme, so nobody's app changes by itself.
