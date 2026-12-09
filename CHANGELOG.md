@@ -3,7 +3,7 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-10 (afternoon)
 
 - 2026-12-10: Database fix: a scenario run with a competency left blank made every upload from that phone fail
   ("cannot cast jsonb null"); scoring now skips blanks (`private.scenario_runs`).
