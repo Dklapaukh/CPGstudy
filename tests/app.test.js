@@ -688,6 +688,8 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
     2,
     'under the title and the notes',
   );
+  assert.ok($('.quiz-link--top .quiz-button__icon'), 'the book icon under the title (NV-P)');
+  assert.match($('.quiz-link--bottom').textContent, /Steps, numbers and decisions/);
   // Unfold the second heading and scroll, then open the quiz from the link.
   click($$('.heading-section')[1].previousElementSibling);
   let scrolledTo = null;

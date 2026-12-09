@@ -604,21 +604,50 @@ body:has(.tab-bar) {
 .tab-bar__tab[aria-current='page'] .tab-bar__pill {
   background: var(--colour-green-soft);
 }
-/* "Quiz this guideline": a link-like button under the title and below the notes (NV-K). */
+/* "Quiz this guideline" (NV-K, NV-P). Under the title: green text after the Guideline quiz's
+   book icon in a small tile. Below the notes: a card like the Activities rows. */
 .quiz-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  gap: 0.6rem;
   min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--colour-accent-text);
   font: inherit;
-  font-weight: 600;
+  text-align: left;
   cursor: pointer;
 }
 .quiz-link--top {
   margin-top: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font-weight: 600;
+}
+.quiz-link--top .quiz-button__icon {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 10px;
+}
+.quiz-link--top .quiz-link__arrow {
+  font-size: 1.3rem;
+}
+.quiz-link--bottom {
+  width: 100%;
+  gap: 0.8rem;
+  min-height: 64px;
+  margin-top: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--pill-border);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--colour-text);
+}
+.quiz-link--bottom .quiz-link__arrow {
+  margin-left: auto;
+  color: var(--colour-muted);
+  font-size: 1.4rem;
 }
 /* The overall progress card has the same green outline as the chosen filter. */
 .home-card {

@@ -28,8 +28,8 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
   Medicine test or Pick the guideline round has an answer, End turns into "End now? This quiz /
   test / round won't be saved." with Keep going and End; any other tap drops the question. The
   Medicines quiz never asks (each rating is already saved), nor does a finished round.
-- Guideline pages: Review and Complete only; "Quiz this guideline ›" under the title and again
-  below the notes when the guideline has a guideline quiz.
+- Guideline pages: Review and Complete only; "Quiz this guideline" under the title (book icon in a
+  small tile) and again below the notes (a card like the Activities rows) when it has a guideline quiz.
 - Screenshots: `node scripts/screenshots.js shoot <dir> [--root <checkout>] [--full]
 [name=hash[!selector]...]` (390 px, light and dark, on the demo, offline) and `compare
 <before> <after> <out>` for labelled Before/After pictures side by side. Needs Chrome
@@ -79,3 +79,9 @@ Owner, 8 Dec 2026, plan section 14 item 18:
 
 - NV-O: Today's study picks "Medicines first, then guidelines on the learn next list then a
   random guideline"; always a whole quiz (UX-A).
+
+Owner, 9 Dec 2026:
+
+- NV-P: "Quiz this guideline" gets the Guideline quiz's book icon: under the title in a small
+  green tile before the green text (option B); below the notes as a card with the line "Steps,
+  numbers and decisions" (option C).

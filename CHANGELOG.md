@@ -3,6 +3,11 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-09: "Quiz this guideline" gets the book icon: a small tile under the title, a card like the
+  Activities rows below the notes (NV-P).
+
 ## Release 2026-12-09
 
 - 2026-12-09: General check (tests, phone screens in light and dark, ~550 random taps: no errors). Search box gets a

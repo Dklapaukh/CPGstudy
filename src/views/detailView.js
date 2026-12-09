@@ -9,7 +9,7 @@ import { guidelines } from '../guidelines.js';
 import { getStatus, escapeHtml, formatUpdatedDate, nextTimestamp, markedTime } from '../logic.js';
 import { notesHaveComment } from '../comments.js';
 import { scheduleSync, updateSyncStatus } from '../sync.js';
-import { bodyHtml, aiNoticeHtml } from './templates.js';
+import { bodyHtml, aiNoticeHtml, quizIconHtml } from './templates.js';
 import { reviewPanelsHtml, refreshQueueViews } from './queueView.js';
 import { quizzedGuidelines } from '../guidelineQuizState.js';
 import { documentInfo } from '../../content/guidelines.js';
@@ -38,6 +38,9 @@ const STATUS_BUTTONS = [
 const COMPLETE_TICK_SVG = `<svg class="status-button__tick" viewBox="0 0 24 24" aria-hidden="true"
   focusable="false"><path pathLength="100" d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 
+// Where a "Quiz this guideline" button sits: its look differs (NV-P).
+const QUIZ_LINK_PLACE = { TOP: 'top', BOTTOM: 'bottom' };
+
 /** True when the guideline quiz has a play for this guideline (treatment guidelines only). */
 const hasGuidelineQuiz = (guidelineId) =>
   quizzedGuidelines().some((quizzed) => quizzed.id === guidelineId);
@@ -54,14 +57,21 @@ function statusButtonsHtml(currentStatus) {
 }
 
 /**
- * The "Quiz this guideline" link, shown under the title and again below the notes (NV-G, NV-K),
- * or nothing when the guideline has no guideline quiz. A link, not a pill, so it never looks
- * like a status.
+ * The "Quiz this guideline" button, or nothing when the guideline has no guideline quiz (NV-G).
+ * Under the title it is a compact link with the Guideline quiz's book icon; below the notes it is
+ * a card like the Guideline quiz row on Activities (NV-K, NV-P). Neither is a pill, so neither
+ * looks like a status.
  */
-function quizLinkHtml(guidelineId, placeClass) {
+function quizLinkHtml(guidelineId, place) {
   if (!hasGuidelineQuiz(guidelineId)) return '';
-  return `<button class="quiz-link ${placeClass}" type="button"
-    data-action="quiz-this-guideline">Quiz this guideline ›</button>`;
+  const text =
+    place === QUIZ_LINK_PLACE.TOP
+      ? '<span class="quiz-link__name">Quiz this guideline</span>'
+      : `<span class="activity-row__text"><b>Quiz this guideline</b>
+        <small>Steps, numbers and decisions</small></span>`;
+  return `<button class="quiz-link quiz-link--${place}" type="button"
+    data-action="quiz-this-guideline">${quizIconHtml('book')}${text}
+    <span class="quiz-link__arrow" aria-hidden="true">›</span></button>`;
 }
 
 /** The line under the status buttons: when the guideline was last marked, or how to mark it. */
@@ -102,7 +112,7 @@ export function renderGuidelineDetail(index) {
       <div class="guideline-meta">CPG EAS ${guideline.n} St John New Zealand<br>
         Uncontrolled document exported ${documentInfo.exportedOn}<br>
         ${documentInfo.sourceLine}</div></div>
-    <div class="page-padding">${quizLinkHtml(guideline.id, 'quiz-link--top')}${aiNoticeHtml()}<div class="guideline-body">${bodyHtml(guideline.b)}</div>
+    <div class="page-padding">${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.TOP)}${aiNoticeHtml()}<div class="guideline-body">${bodyHtml(guideline.b)}</div>
       <section class="guideline-progress" aria-label="Your progress on this guideline">
       ${statusButtonsHtml(getStatus(state.entries, guideline.id))}
       <p class="marked-line" id="marked-line">${markedLineText(guideline.id)}</p>
@@ -112,7 +122,7 @@ export function renderGuidelineDetail(index) {
         placeholder="Notes for this guideline (what you covered, what to revisit)"
         >${escapeHtml(entry.n || '')}</textarea>
       <div class="save-hint"><span id="updated-date">${updated}</span><span class="sync-status"></span></div>
-      ${quizLinkHtml(guideline.id, 'quiz-link--bottom')}</section>
+      ${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.BOTTOM)}</section>
       <div id="review-panels">${reviewPanelsHtml(guideline)}</div></div>
     <div class="neighbour-nav">${neighbourLinkHtml(guidelines[index - 1], false)}
       ${neighbourLinkHtml(guidelines[index + 1], true)}</div>${tabBarHtml(TAB.GUIDELINES)}`;
