@@ -255,14 +255,15 @@ language sql immutable set search_path = '' as $$
   with saved as (select private.try_json(note) as v)
   select
     private.json_number(run -> 'at')::bigint,
+    -- Each rating goes through json_number first, so a blank competency (a JSON null) is never
+    -- cast to a number: Postgres may test the conditions in any order (fixed 10 Dec 2026).
     coalesce((
-      select round(sum(rating::numeric) / (count(*) * 3) * 100)::text
+      select round(sum(rated.value) / (count(*) * 3) * 100)::text
       from jsonb_array_elements(
         case when jsonb_typeof(run -> 'ratings') = 'array' then run -> 'ratings' else '[]' end
-      ) as ratings (rating)
-      where jsonb_typeof(rating) = 'number'
-        and rating::numeric between 0 and 3
-        and rating::numeric = floor(rating::numeric)
+      ) as ratings (rating),
+        lateral (select private.json_number(rating) as value) as rated
+      where rated.value between 0 and 3 and rated.value = floor(rated.value)
     ), '')
   from saved,
     jsonb_array_elements(

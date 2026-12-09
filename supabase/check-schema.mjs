@@ -198,6 +198,24 @@ const big = (await as('ann', `select n from entries where id = 'scenario-run-net
 assert.ok(big.length <= 4500, 'old runs dropped to stay under the limit');
 assert.equal(JSON.parse(big).runs.length, 2);
 
+// A run with competencies left blank (null ratings) saves, and is scored on those rated.
+await as('ann', 'insert into entries (id, s, n, t) values ($1, $2, $3, $4)', [
+  'scenario-run-blank',
+  'i',
+  JSON.stringify({ count: 1, runs: [{ at: 10, struggled: [], ratings: [3, null, null, 0] }] }),
+  10,
+]);
+assert.equal(
+  (
+    await db.query(
+      `select value from history where user_id = $1 and entry_id = 'scenario-run-blank'`,
+      [ids.ann],
+    )
+  ).rows[0].value,
+  '50',
+  'blank competencies are left out of the score',
+);
+
 // Password reset: the owner only
 await db.query(`insert into auth.sessions (user_id) values ($1)`, [ids.ann]);
 await fails('mgr', 'select reset_password($1, $2)', ['ann@example.org', 'long enough']);

@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-10: Database fix: a scenario run with a competency left blank made every upload from that phone fail
+  ("cannot cast jsonb null"); scoring now skips blanks (`private.scenario_runs`).
 - 2026-12-10: A mentor can run a scenario for their mentee on their own phone: Finish has "Save this run to"
   (MV-M; `add_mentee_run` added to Supabase 10 Dec). Settings groups and the mentee page are accordions (MV-L).
 - 2026-12-10: Manager view person page simplified: Progress tiles, their scenarios (run, and not run yet), the
