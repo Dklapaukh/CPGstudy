@@ -54,9 +54,12 @@ export function tabBarHtml(activeTab) {
   return `<nav class="tab-bar" aria-label="Sections of the app">${links}</nav>`;
 }
 
-/** The Back link at the top of an activity's screen: to the Activities home (NV-G). */
-export const activitiesBackLinkHtml = () =>
-  `<a class="back-link" href="#${ACTIVITIES_HASH}">‹ Activities</a>`;
+/**
+ * The Back link at the top of an activity's screen: to the Activities home (NV-G), in the
+ * colour of the activity's family (NV-Q), one of ACTIVITY_FAMILY.
+ */
+export const activitiesBackLinkHtml = (family) =>
+  `<a class="back-link family--${family}" href="#${ACTIVITIES_HASH}">‹ Activities</a>`;
 
 /**
  * The tab bar under an activity's screen, or nothing while a round, test or scenario is

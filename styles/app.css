@@ -27,6 +27,21 @@
      also said in words, so colour is never the only sign). */
   --colour-wrong: #b3261e;
   --colour-wrong-soft: #fbeaea;
+  /* Right answers stay the app's green inside every activity family's screens (NV-Q). Set on
+     the root, so a family's own green below does not change them. */
+  --colour-right: var(--colour-green);
+  --colour-right-soft: var(--colour-green-soft);
+  /* Activity families (NV-Q): medicines purple, guidelines blue, scenarios orange. The strong
+     colour takes white text at more than 4.5:1; -text is for coloured words on the page. */
+  --family-medicines: #6a3db8;
+  --family-medicines-soft: #efe8fb;
+  --family-medicines-text: #6a3db8;
+  --family-guidelines: #1f5fb8;
+  --family-guidelines-soft: #e3edfb;
+  --family-guidelines-text: #1f5fb8;
+  --family-scenarios: #a04600;
+  --family-scenarios-soft: #fdecdc;
+  --family-scenarios-text: #a04600;
   /* Motion (plan section 14, docs/motion.md): everyday feedback lasts 100 to 250 ms and never
      blocks input. Use these rather than typing a time, so every screen moves at one pace. */
   --motion-press: 100ms; /* a tap: buttons, tiles, answers and ratings shrink while held */
@@ -889,6 +904,12 @@ body:has(.tab-bar) {
   --colour-control: #262b29;
   --colour-wrong-soft: #3b1f1d;
   --colour-accent-text: #4cc38a;
+  --family-medicines-soft: #2c2343;
+  --family-medicines-text: #c3a5ff;
+  --family-guidelines-soft: #1b2a42;
+  --family-guidelines-text: #8db8ff;
+  --family-scenarios-soft: #3a2717;
+  --family-scenarios-text: #f3a35c;
   --colour-ring-complete: #1a7d53;
   --colour-ring-review: #c86a12;
   --pill-border: var(--colour-line);
@@ -2172,8 +2193,8 @@ td.table-cell--coloured {
 }
 .rating-button--good,
 .rating-button--easy {
-  border-color: var(--colour-green);
-  color: var(--colour-green);
+  border-color: var(--colour-right);
+  color: var(--colour-right);
 }
 .rating-interval {
   font-size: 0.75rem;
@@ -2220,8 +2241,8 @@ td.table-cell--coloured {
   line-height: 1.4;
 }
 .order-card--right {
-  border-color: var(--colour-green);
-  background: var(--colour-green-soft);
+  border-color: var(--colour-right);
+  background: var(--colour-right-soft);
 }
 .order-card--wrong {
   border-color: var(--colour-wrong);
@@ -2457,8 +2478,8 @@ td.table-cell--coloured {
   color: var(--colour-text);
 }
 .choice-button--right {
-  border-color: var(--colour-green);
-  background: var(--colour-green-soft);
+  border-color: var(--colour-right);
+  background: var(--colour-right-soft);
   font-weight: 600;
 }
 .choice-button--wrong {
@@ -3657,8 +3678,8 @@ ul.sort-piece__text {
   line-clamp: 2;
 }
 .sort-piece--right {
-  border-color: var(--colour-green);
-  background: var(--colour-green-soft);
+  border-color: var(--colour-right);
+  background: var(--colour-right-soft);
 }
 .sort-piece--wrong {
   border-color: var(--colour-wrong);
@@ -4106,4 +4127,32 @@ ul.sort-piece__text {
   font-size: 0.75rem;
   font-weight: 700;
   pointer-events: none;
+}
+
+/* Activity families (NV-Q): an element with family--<name> and everything inside it takes the
+   family's colour in place of the app's green: the Activities row, Today's study, an activity's
+   top bar and screen, and "Quiz this guideline". Right answers keep --colour-right. */
+.family--medicines {
+  --colour-green: var(--family-medicines);
+  --colour-green-soft: var(--family-medicines-soft);
+  --colour-accent-text: var(--family-medicines-text);
+}
+.family--guidelines {
+  --colour-green: var(--family-guidelines);
+  --colour-green-soft: var(--family-guidelines-soft);
+  --colour-accent-text: var(--family-guidelines-text);
+}
+.family--scenarios {
+  --colour-green: var(--family-scenarios);
+  --colour-green-soft: var(--family-scenarios-soft);
+  --colour-accent-text: var(--family-scenarios-text);
+}
+/* On Activities the icon tile is solid, so the families tell apart at a glance. */
+.activity-row .quiz-button__icon {
+  background: var(--colour-green);
+  color: #fff;
+}
+:root[data-theme='dark'] .activity-row .quiz-button__icon {
+  background: var(--colour-accent-text);
+  color: var(--colour-background);
 }

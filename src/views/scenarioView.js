@@ -42,6 +42,7 @@ import {
   RATED_ON,
   DEBRIEF_TEXTS,
   MAX_DEBRIEF_NOTE,
+  ACTIVITY_FAMILY,
 } from '../constants.js';
 import { scenarioBodyHtml, scenarioRowHtml, scenarioHref, foldHtml } from './scenarioMarkup.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
@@ -160,8 +161,8 @@ export function renderScenarioList() {
   const doneFold = done.length
     ? foldHtml(`Done (${done.length})`, done.map(rowHtml).join(''), false)
     : '';
-  app.innerHTML = `${activitiesBackLinkHtml()}
-    <div class="page-padding scenario-screen"><h1 class="quiz-title">Scenarios</h1>
+  app.innerHTML = `${activitiesBackLinkHtml(ACTIVITY_FAMILY.SCENARIOS)}
+    <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}"><h1 class="quiz-title">Scenarios</h1>
     <p class="scenario-intro">Openings for a mentor to run. Pick your level, run the two up next,
     and finish each one to unlock the next.</p>
     ${levelChipsHtml(level)}
@@ -358,8 +359,8 @@ export function renderScenario(scenario) {
           Finish scenario</button>`;
   if (state.scenarioDebriefId === scenario.id) finish = debriefFormHtml(scenario);
   else if (justSaved) finish = whatNextHtml();
-  app.innerHTML = `<a class="back-link" href="#${SCENARIOS_HASH}">‹ Scenarios</a>
-    <div class="page-padding scenario-screen">${scenarioBodyHtml(scenario)}
+  app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Scenarios</a>
+    <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">${scenarioBodyHtml(scenario)}
     ${debriefsHtml(scenario)}${finish}
     <p class="scenario-queue-message" id="scenario-queue-message" role="status"></p></div>`;
 }

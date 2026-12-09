@@ -106,11 +106,17 @@ test('the Activities tab lists each quiz on its own, and the jobs links stay hid
   const names = $$('.activity-row b').map((name) => name.textContent);
   assert.deepEqual(names, [
     'Medicines quiz',
+    'Medicine test',
     'Guideline quiz',
     'Pick the guideline',
-    'Medicine test',
     'Scenarios',
   ]);
+  const families = $$('.activity-row').map((row) => row.className.match(/family--(\w+)/)[1]);
+  assert.deepEqual(
+    families,
+    ['medicines', 'medicines', 'guidelines', 'guidelines', 'scenarios'],
+    'each row in its family colour, grouped (NV-Q)',
+  );
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Activities');
   assert.equal($(`a[href="${ANONYMISED_JOBS_URL}"]`), null, 'placeholder addresses are hidden');
   assert.equal($(`a[href="${ADD_JOB_FORM_URL}"]`), null);
@@ -689,6 +695,10 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
     'under the title and the notes',
   );
   assert.ok($('.quiz-link--top .quiz-button__icon'), 'the book icon under the title (NV-P)');
+  assert.ok(
+    $('.quiz-link--top').classList.contains('family--guidelines'),
+    'guidelines blue (NV-Q)',
+  );
   assert.match($('.quiz-link--bottom').textContent, /Steps, numbers and decisions/);
   // Unfold the second heading and scroll, then open the quiz from the link.
   click($$('.heading-section')[1].previousElementSibling);
@@ -700,6 +710,7 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   click($('[data-action="quiz-this-guideline"]'));
   await sleep(30);
   assert.equal(dom.window.location.hash, '#guideline-quiz');
+  assert.ok($('.back-link.family--guidelines'), 'the quiz keeps the guidelines colour (NV-Q)');
   assert.match($('.quiz-left').textContent, /^Ventricular Tachycardia · step 1/);
   assert.equal($('.back-link').getAttribute('href'), '#cpg-3-8');
   while (!state.guidelineQuiz.finished) {

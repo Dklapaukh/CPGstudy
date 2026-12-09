@@ -85,3 +85,11 @@ Owner, 9 Dec 2026:
 - NV-P: "Quiz this guideline" gets the Guideline quiz's book icon: under the title in a small
   green tile before the green text (option B); below the notes as a card with the line "Steps,
   numbers and decisions" (option C).
+
+Owner, 10 Dec 2026:
+
+- NV-Q: each activity family has its own colour in place of the app's green: medicines (Medicines
+  quiz, Medicine test) purple, guidelines (Guideline quiz, Pick the guideline, "Quiz this
+  guideline") blue, scenarios (and Anonymised jobs) orange. Activities groups the rows by family
+  with a solid icon tile; Today's study, each activity's top bar and screen take its colour; right
+  answers stay green; the tab bar and guideline pages keep their own colours. Replaces NV-B's order.

@@ -13,6 +13,7 @@ import { guidelineById } from '../guidelines.js';
 import { SORT_GROUP_SIZES } from '../sortQuiz.js';
 import { nextUnplacedIndex, sortStartGuidelines } from '../sortQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
@@ -178,7 +179,7 @@ export function renderSortQuizScreen() {
   else if (quiz && !state.sortPicking) end = endButton;
   const isRunning = Boolean(quiz && !quiz.checked);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
-  app.innerHTML = `${activitiesBackLinkHtml()}
-    <div class="page-padding quiz-screen sort-quiz-screen${marks}"><h1 class="quiz-title">Pick the guideline</h1>
+  app.innerHTML = `${activitiesBackLinkHtml(ACTIVITY_FAMILY.GUIDELINES)}
+    <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} sort-quiz-screen${marks}"><h1 class="quiz-title">Pick the guideline</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

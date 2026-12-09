@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Release 2026-12-10
 
+- 2026-12-10: Activity families get their own colour (medicines purple, guidelines blue, scenarios
+  orange) on Activities and in each activity's screens; Activities rows grouped by family (NV-Q).
 - 2026-12-10: Saving a scenario run now asks What next?: the next scenario up, All scenarios or
   Activities home, instead of leaving you on the same scenario (SC-Y).
 - 2026-12-10: Manager view: a person's scenarios open in the study app (new tab), with a link to all

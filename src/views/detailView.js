@@ -20,6 +20,7 @@ import {
   SCENARIO_HASH_PREFIX,
   MAX_ENTRY_NOTE_LENGTH,
   TAB,
+  ACTIVITY_FAMILY,
 } from '../constants.js';
 import { tabBarHtml } from './tabBar.js';
 
@@ -59,7 +60,8 @@ function statusButtonsHtml(currentStatus) {
 /**
  * The "Quiz this guideline" button, or nothing when the guideline has no guideline quiz (NV-G).
  * Under the title it is a compact link with the Guideline quiz's book icon; below the notes it is
- * a card like the Guideline quiz row on Activities (NV-K, NV-P). Neither is a pill, so neither
+ * a card like the Guideline quiz row on Activities (NV-K, NV-P), in the guidelines'
+ * colour (NV-Q). Neither is a pill, so neither
  * looks like a status.
  */
 function quizLinkHtml(guidelineId, place) {
@@ -69,7 +71,7 @@ function quizLinkHtml(guidelineId, place) {
       ? '<span class="quiz-link__name">Quiz this guideline</span>'
       : `<span class="activity-row__text"><b>Quiz this guideline</b>
         <small>Steps, numbers and decisions</small></span>`;
-  return `<button class="quiz-link quiz-link--${place}" type="button"
+  return `<button class="quiz-link quiz-link--${place} family--${ACTIVITY_FAMILY.GUIDELINES}" type="button"
     data-action="quiz-this-guideline">${quizIconHtml('book')}${text}
     <span class="quiz-link__arrow" aria-hidden="true">›</span></button>`;
 }

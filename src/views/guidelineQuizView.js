@@ -19,6 +19,7 @@ import {
 import { orderHeadHtml, markedRoundHtml, choiceQuestionHtml } from './quizMarkup.js';
 import { CARD_LIST } from '../guidelineQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { guidelineQuizHasAnswers } from '../endCheck.js';
 import { progressBarHtml } from './progressBar.js';
@@ -195,8 +196,8 @@ function endButtonHtml(quiz) {
 function backLinkHtml() {
   const place = state.guidelineQuizReturn;
   return place
-    ? `<a class="back-link" href="#${escapeHtml(place.guidelineId)}">‹ Back to the guideline</a>`
-    : activitiesBackLinkHtml();
+    ? `<a class="back-link family--${ACTIVITY_FAMILY.GUIDELINES}" href="#${escapeHtml(place.guidelineId)}">‹ Back to the guideline</a>`
+    : activitiesBackLinkHtml(ACTIVITY_FAMILY.GUIDELINES);
 }
 
 /**
@@ -232,6 +233,6 @@ export function renderGuidelineQuizScreen() {
   const isRunning = Boolean(quiz && !quiz.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   app.innerHTML = `${backLinkHtml()}
-    <div class="page-padding quiz-screen guideline-quiz-screen${marks}"><h1 class="quiz-title">Guideline quiz</h1>
+    <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} guideline-quiz-screen${marks}"><h1 class="quiz-title">Guideline quiz</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

@@ -20,6 +20,7 @@ import {
   ANONYMISED_JOBS_URL,
   ADD_JOB_FORM_URL,
   PLACEHOLDER_JOB_ADDRESSES,
+  ACTIVITY_FAMILY,
 } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -27,9 +28,9 @@ const app = document.getElementById('app');
 // Anonymised jobs live outside the app (AJ-L): both links open the work pages in a new tab.
 const EXTERNAL = 'target="_blank" rel="noopener noreferrer"';
 
-/** One activity row: icon, name and a short line under it, linking to `href`. */
-const activityRowHtml = ({ href, icon, name, detail, attributes = '' }) =>
-  `<a class="activity-row" href="${href}" ${attributes}>${quizIconHtml(icon)}
+/** One activity row: icon, name and a short line under it, linking to `href`, in its family's colour. */
+const activityRowHtml = ({ href, icon, name, detail, family, attributes = '' }) =>
+  `<a class="activity-row family--${family}" href="${href}" ${attributes}>${quizIconHtml(icon)}
     <span class="activity-row__text"><b>${name}</b><small>${detail}</small></span>
     <span class="activity-row__arrow" aria-hidden="true">›</span></a>`;
 
@@ -42,34 +43,53 @@ function medicinesDetail() {
     : 'Flashcards that come back when due';
 }
 
-/** The quiz rows, in the order the owner chose (NV-B). */
-const quizRows = () => [
-  { href: `#${QUIZ_HASH}`, icon: 'capsule', name: 'Medicines quiz', detail: medicinesDetail() },
+/**
+ * The quiz rows, grouped by family: medicines, then guidelines, then scenarios (NV-B, NV-Q).
+ * A detail that is a function is worked out each time Activities is drawn.
+ */
+const QUIZ_ROWS = [
   {
-    href: `#${GUIDELINE_QUIZ_HASH}`,
-    icon: 'book',
-    name: 'Guideline quiz',
-    detail: 'Steps, numbers and decisions from one guideline',
-  },
-  {
-    href: `#${SORT_QUIZ_HASH}`,
-    icon: 'grid',
-    name: 'Pick the guideline',
-    detail: 'Sort points between related guidelines',
+    href: `#${QUIZ_HASH}`,
+    icon: 'capsule',
+    name: 'Medicines quiz',
+    detail: medicinesDetail,
+    family: ACTIVITY_FAMILY.MEDICINES,
   },
   {
     href: `#${MEDICINE_TEST_HASH}`,
     icon: 'clipboard',
     name: 'Medicine test',
     detail: 'A whole medicine as multiple choice',
+    family: ACTIVITY_FAMILY.MEDICINES,
+  },
+  {
+    href: `#${GUIDELINE_QUIZ_HASH}`,
+    icon: 'book',
+    name: 'Guideline quiz',
+    detail: 'Steps, numbers and decisions from one guideline',
+    family: ACTIVITY_FAMILY.GUIDELINES,
+  },
+  {
+    href: `#${SORT_QUIZ_HASH}`,
+    icon: 'grid',
+    name: 'Pick the guideline',
+    detail: 'Sort points between related guidelines',
+    family: ACTIVITY_FAMILY.GUIDELINES,
   },
   {
     href: `#${SCENARIOS_HASH}`,
     icon: 'pulse',
     name: 'Scenarios',
     detail: 'Jobs run with a mentor, then a debrief',
+    family: ACTIVITY_FAMILY.SCENARIOS,
   },
 ];
+
+/** The quiz rows with today's details filled in. */
+const quizRows = () =>
+  QUIZ_ROWS.map((row) =>
+    typeof row.detail === 'function' ? { ...row, detail: row.detail() } : row,
+  );
 
 /** The Anonymised jobs row and "Add a job" link, or nothing while either address is a placeholder. */
 function jobsHtml() {
@@ -80,6 +100,7 @@ function jobsHtml() {
     icon: 'folder',
     name: 'Anonymised jobs <span aria-hidden="true">↗</span>',
     detail: 'Real jobs, anonymised, to quiz yourself on',
+    family: ACTIVITY_FAMILY.SCENARIOS,
     attributes: EXTERNAL,
   });
   return `${jobs}<a class="activities__link" href="${ADD_JOB_FORM_URL}" ${EXTERNAL}>Add a job you went to <span aria-hidden="true">↗</span></a>`;
@@ -111,7 +132,9 @@ function todayStudyHtml() {
   }
   const { name, detail } = todayStudyText(pick);
   const guideline = pick.guidelineId ? ` data-guideline="${escapeHtml(pick.guidelineId)}"` : '';
-  return `<button class="today-study" type="button" data-action="today-study"
+  const family =
+    pick.kind === TODAY_STUDY.MEDICINES ? ACTIVITY_FAMILY.MEDICINES : ACTIVITY_FAMILY.GUIDELINES;
+  return `<button class="today-study family--${family}" type="button" data-action="today-study"
     data-kind="${pick.kind}"${guideline}><span class="today-study__label">Today's study</span>
     <b class="today-study__name">${name}</b>
     <small>${detail}</small>

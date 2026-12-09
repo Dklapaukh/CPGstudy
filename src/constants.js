@@ -180,6 +180,12 @@ export const MEDICINE_TEST_ENTRY_PREFIX = 'medicine-test-';
 export const SCENARIOS_HASH = 'scenarios';
 // The bottom tab bar (docs/navigation.md). The Skills tab stays out until the skills tracker
 // is built (NV-D). Each tab has its own home; ACTIVITIES_HASH is the Activities home.
+// The activity families (NV-Q): each has its own colour on Activities and in its screens.
+export const ACTIVITY_FAMILY = {
+  MEDICINES: 'medicines',
+  GUIDELINES: 'guidelines',
+  SCENARIOS: 'scenarios',
+};
 export const TAB = { GUIDELINES: 'guidelines', ACTIVITIES: 'activities' };
 export const ACTIVITIES_HASH = 'activities';
 export const SCENARIO_RUN_ENTRY_PREFIX = 'scenario-run-';
