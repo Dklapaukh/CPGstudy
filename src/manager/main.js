@@ -354,6 +354,8 @@ function personScenarios(index) {
     totals: scenarioTotals(rows),
     groups: scenarioGroups(content().scenarios, rows),
     rows,
+    // The live scenarios they have not run, in the app's order, so the mentor can pick one.
+    notRun: content().scenarios.filter((scenario) => !rows.some((row) => row.id === scenario.id)),
     struggled: struggledList([state.trackers[index]]),
     competencies: competencyAverages([state.trackers[index]]),
     total: content().scenarios.length,

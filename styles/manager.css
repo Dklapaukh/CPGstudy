@@ -171,6 +171,25 @@
   padding: 0.7rem 0;
 }
 
+/* Person page (MV-K): the full numbers folded under "More detail", and scenarios not run yet. */
+.more-detail {
+  margin-top: 1.5rem;
+}
+.more-detail > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--colour-green);
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--colour-line);
+}
+:root[data-theme='dark'] .more-detail > summary {
+  color: #4cc38a;
+}
+.scenario-not-run {
+  padding-left: 1.2em;
+  line-height: 1.9;
+}
+
 @media print {
   .switch-button,
   .date-range,

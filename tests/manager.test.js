@@ -413,24 +413,31 @@ test('page: a person page has every part, and the date range redraws the charts'
   assert.equal($('.person-name').textContent, 'Sam <2026>');
   const titles = [...doc.querySelectorAll('.section-title')].map((title) => title.textContent);
   assert.deepEqual(titles, [
+    'Progress',
+    'Scenarios',
     'Guidelines',
     'Guideline quizzes',
     'Medicines',
-    'Scenarios',
+    'Scenario scores',
     'General',
     'Over time',
   ]);
+  // Headline numbers and their scenarios first; the rest folded under "More detail" (MV-K).
+  assert.match($('main').textContent, /Scenarios run\s*1 of \d+/);
+  assert.ok($('details.more-detail .chart'), 'the charts are in the fold');
+  assert.equal($('details.more-detail').open, false);
   assert.match($('main').textContent, /Flashcards learnt\s*2 of \d+/);
   assert.equal(doc.querySelectorAll('.chart__bar').length, 1);
   assert.equal(doc.querySelectorAll('.chart__dot').length, 2, 'a quiz dot and a scenario dot');
-  assert.match($('main').textContent, /Netball ankle\s*Common\s*Single\s*2\s*33%\s*100%\s*\+67/);
+  assert.match($('main').textContent, /Netball ankle\s*2\s*100%/);
   assert.equal($('main').textContent.includes('secret'), false);
-  // A mentor opens a scenario they ran, or the whole list, in the study app.
+  // A mentor opens a scenario they ran, or one they have not, in the study app.
   const scenarioLink = [...doc.querySelectorAll('main a')].find(
     (a) => a.textContent === 'Netball ankle',
   );
   assert.match(scenarioLink.getAttribute('href'), /^\.\/#scenario-/);
-  assert.ok(doc.querySelector('main a[href="./#scenarios"]'), 'link to all the scenarios');
+  assert.ok(doc.querySelectorAll('.scenario-not-run a').length > 0, 'scenarios not run yet');
+  assert.equal(doc.querySelector('main a[href="./#scenarios"]'), null, 'no link to my own list');
   assert.ok(doc.querySelector('.top-bar a[href="./"]'), 'Study app link in the header');
   $('#range-to').value = dateInputValue(now - 30 * DAY);
   $('#range-to').dispatchEvent(new dom.window.Event('change', { bubbles: true }));

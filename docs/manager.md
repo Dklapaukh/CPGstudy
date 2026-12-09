@@ -10,7 +10,11 @@ It uses the same guideline data and Supabase account as the study app and is pub
 - **Team table**, one line per person: guidelines incomplete, for review and complete; guideline
   quizzes done; scenarios run and their average latest score; last active (the last time
   anything was saved on the tracker).
-- **Person page** (tap a name): guidelines overall and by section; each guideline quiz played
+- **Person page** (tap a name), kept short (MV-K): **Progress** tiles (guidelines complete and
+  for review, guideline quizzes done and average score, flashcards learnt, scenarios run and
+  average score, last active), then **Scenarios**: the ones they have run (runs, latest score,
+  last run) and, folded, the ones not run yet; each name opens the scenario in the study app.
+  Everything else is under **More detail**: guidelines overall and by section; each guideline quiz played
   with its most recent and highest score and their dates; Medicines on their own (statuses,
   flashcards learnt and due today); Scenarios; general numbers; charts.
 - **Scenarios** (team and person pages): scenarios run, runs recorded, the average first and
@@ -21,8 +25,7 @@ It uses the same guideline data and Supabase account as the study app and is pub
   kinds of run, so they stay one simple trend. A person page also
   lists each scenario run with its runs, first, latest and change in score, last run date and
   the guidelines struggled with in the latest run. Debrief notes are never sent. Each scenario's
-  name opens it in the study app in a new tab, and "open all the scenarios" opens the list, so a
-  mentor can run one with their mentee (MV-J).
+  name opens it in the study app in a new tab, so a mentor can run one with their mentee (MV-J).
 - **Over time**: a From and To date and three charts by week, guidelines marked complete, the
   average guideline quiz score and the average scenario score. On the team page they cover everyone; on a person page, that
   person. "Show these numbers as a table" is under the charts.
@@ -85,3 +88,7 @@ Claude's choices, 16 Nov 2026 (say if any should change):
 - MV-J (Claude, 10 Dec 2026; owner asked to reach mentees' scenarios and to link back to the app):
   scenario names on a person page and an "open all the scenarios" link open the study app in a
   new tab; a Study app button sits in the header of the manager and editor pages.
+- MV-K (Claude, 10 Dec 2026; owner: the mentee page should show overall progress and reach the
+  scenarios, uncluttered): person page is Progress tiles, then Scenarios (run, and not run yet,
+  folded), then the rest under "More detail"; the same for managers. The "open all the scenarios"
+  link (MV-J) is gone: it showed the mentor's own runs, not the mentee's.
