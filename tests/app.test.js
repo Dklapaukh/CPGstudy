@@ -874,23 +874,39 @@ test('Complete guidelines are due for review the set number of days after they w
   assert.deepEqual(dueForReviewIds(list, entries, 0, 100 * day), [], '0 days is off');
 });
 
-test('the Settings screen turns on dark mode and sets the review days with the wheel', async () => {
+test('the Settings screen changes the appearance and sets the review days with the wheel', async () => {
   dom.window.location.hash = '#settings';
   await sleep(30);
-  // Every group is a closed accordion; opening one closes the other (MV-L).
+  // Appearance is always in view (MV-N); every other group is a closed accordion, and opening
+  // one closes the other (MV-L).
   const group = (label) => $(`details.accordion[aria-label="${label}"]`);
   assert.ok(
     [...dom.window.document.querySelectorAll('details.settings-group')].every((g) => !g.open),
   );
-  group('Appearance').open = true;
+  assert.equal(group('Appearance'), null);
+  group('Streak days off').open = true;
   await sleep(10);
   group('Review after Complete').open = true;
   await sleep(10);
-  assert.equal(group('Appearance').open, false, 'only one group open at a time');
-  const darkSwitch = $('#dark-mode-switch');
-  darkSwitch.checked = true;
-  darkSwitch.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-  assert.equal(dom.window.document.documentElement.dataset.theme, 'dark');
+  assert.equal(group('Streak days off').open, false, 'only one group open at a time');
+  const page = dom.window.document.documentElement.dataset;
+  const setAppearance = (name, value) => {
+    const select = $(`[data-appearance="${name}"]`);
+    select.value = value;
+    select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  };
+  assert.equal($('[data-appearance="theme"]').value, 'light', 'Light is the default');
+  setAppearance('theme', 'dark');
+  assert.equal(page.theme, 'dark');
+  assert.equal(dom.window.localStorage.getItem('eas-cpg-theme-v1'), 'dark');
+  setAppearance('theme', 'phone');
+  assert.equal(page.theme, 'light', 'this phone is not dark');
+  setAppearance('textSize', 'xlarge');
+  assert.equal(page.textSize, 'xlarge');
+  assert.equal($('#easy-read-font'), null, 'the Easy read font is not downloaded until chosen');
+  setAppearance('font', 'easy');
+  assert.equal(page.font, 'easy');
+  assert.ok($('#easy-read-font'));
   // The wheel is closed until its button is tapped, so scrolling the page cannot turn it.
   assert.equal($('#review-days-wheel'), null);
   assert.equal($('#review-days-button').textContent.trim(), 'Off');
@@ -920,8 +936,10 @@ test('the Settings screen turns on dark mode and sets the review days with the w
   );
   click($('#review-days-done'));
   assert.equal($('#review-days-button').textContent.trim(), 'Off');
-  darkSwitch.checked = false;
-  darkSwitch.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.equal($('[data-appearance="font"]').value, 'easy', 'a redraw shows the saved choice');
+  setAppearance('theme', 'light');
+  setAppearance('textSize', 'default');
+  setAppearance('font', 'standard');
   dom.window.location.hash = '';
   await sleep(30);
   assert.ok($('a.settings-button[href="#settings"]'), 'the list header has the Settings button');

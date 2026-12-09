@@ -3,6 +3,11 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-10: Settings > Appearance: theme (Light, Dark, Match my phone), text size and font, under a plain
+  heading instead of an accordion (MV-N).
+
 ## Release 2026-12-10 (afternoon)
 
 - 2026-12-10: Database fix: a scenario run with a competency left blank made every upload from that phone fail

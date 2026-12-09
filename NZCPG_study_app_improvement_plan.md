@@ -98,7 +98,7 @@ Decisions across the whole app:
 - R11: secondary text #565c58, green #1a7d53, orange #b35900, base text 15 px; St John colours
   inside the guidelines unchanged. R12: no "do not enter patient details" notice (none is
   entered).
-- AU-A: the manager and editor pages share `src/staffPage.js`; dark mode is in `src/theme.js`.
+- AU-A: the manager and editor pages share `src/staffPage.js`; the appearance settings are in `src/theme.js`.
   Both are in `version.json` (an exception to MV-H).
 - AU-C: `attachEventListeners` and `chartSvg` stay over 40 lines; splitting them would make them
   harder to follow.

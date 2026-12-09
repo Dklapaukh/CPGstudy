@@ -9,7 +9,8 @@
   the title and below the notes when it has a guideline quiz. Pressing Review or Complete, even when already selected, sets the marked date shown on
   its list row. Opening a guideline or editing its notes does not. With no notes yet, Review
   opens the notes box (keyboard up); Complete offers "Add a note?" instead (MO-C, `docs/motion.md`).
-- Settings has two tabs. General, settings first: dark mode (this phone only); "Mark for
+- Settings has two tabs. General, settings first: Appearance (theme: Light,
+  Dark or Match my phone; text size; font; this phone only, `src/theme.js`); "Mark for
   review after Complete", a button showing the days (0 = off, up to 180; shared with the
   tracker) that opens the wheel with Done, so scrolling the page never turns it; streak days
   off; Mentors; Staff pages (Manager page for a manager or the owner, Editor page for an
@@ -56,7 +57,7 @@
 - Random guideline: weights 6 / 3 / 1 (Incomplete / Needs review / Complete); no memory of
   earlier picks.
 - Marked date: one entry `marked-<id>`. Review-after-days shared with the tracker
-  (`app-settings`); dark mode per phone.
+  (`app-settings`); appearance per phone.
 - CM-A (owner, 8 Dec 2026, plan 14 item 23, "Tap a point to show its 💬"): as above, to cut the
   noise of a 💬 on every point.
 - R4: comment snippet rule above; points with identical text cannot be told apart. R8: search
@@ -64,7 +65,11 @@
 - L: 5 related. M: no automatic queue. P: ranked by link score, then status. O: queue saved
   through the backend (`review-queue`). Q: queue on the Learn next screen only. R: at most 5.
   S: empties itself when every item is done. Differential-diagnosis links rank first.
-- MV-L (owner, 10 Dec 2026): each Settings > General group (Appearance, Review after Complete,
+- MV-L (owner, 10 Dec 2026): each Settings > General group (Review after Complete,
   Streak days off, Mentors, Staff pages, Account or Tracker) is an accordion, all closed on a
   visit; opening one closes the others (`src/views/settingsGroup.js`). A redraw in place keeps the
   open one open.
+- MV-N (owner, 10 Dec 2026): Appearance is not an accordion: theme, text size and font are always
+  in view under a plain heading. Fonts: Standard (Plus Jakarta Sans), Easy read (Atkinson
+  Hyperlegible Next, downloaded only when chosen) and Phone font. Text size scales the page's rem
+  (90, 100, 115, 130%). Light stays the default theme, so nobody's app changes by itself.

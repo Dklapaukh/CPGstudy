@@ -1,5 +1,5 @@
 /*
- * The Settings screen (#settings). General, in this order: dark mode; how many days after
+ * The Settings screen (#settings). General, in this order: appearance; how many days after
  * Complete a guideline is marked for review (a button showing the days, which opens a wheel
  * like the iPhone's, so scrolling the page never turns it); streak days off; mentors; links to
  * the staff pages for those with a role; the account or tracker last. Its Data tab (#stats)
@@ -10,7 +10,7 @@
  */
 import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
-import { isDarkMode, setDarkMode } from '../theme.js';
+import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
 import { escapeHtml } from '../logic.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
@@ -107,15 +107,28 @@ function reviewDaysHtml(days) {
   );
 }
 
-/** The General tab: dark mode, review after, days off, mentors, staff pages, then the account. */
-function generalHtml(days) {
-  const appearance = settingsGroupHtml(
-    'Appearance',
-    `<label class="settings-row"><span>Dark mode</span>
-      <input class="switch" id="dark-mode-switch" type="checkbox" role="switch"
-        ${isDarkMode() ? 'checked' : ''}></label>`,
+/** One appearance setting: its name and a dropdown of its choices. */
+function appearanceRowHtml([name, { label, choices }]) {
+  const current = getAppearance(name);
+  const options = Object.entries(choices).map(
+    ([value, text]) =>
+      `<option value="${value}"${value === current ? ' selected' : ''}>${text}</option>`,
   );
-  return `${appearance}
+  return `<label class="settings-row"><span>${label}</span>
+    <select class="settings-select" data-appearance="${name}">${options.join('')}</select></label>`;
+}
+
+/** Theme, text size and font, always in view under a plain heading (MV-N). */
+function appearanceHtml() {
+  return `<section class="settings-appearance" aria-labelledby="appearance-title">
+    <h2 class="settings-group__name" id="appearance-title">Appearance</h2>
+    <div class="settings-group">${Object.entries(APPEARANCE).map(appearanceRowHtml).join('')}</div>
+    </section>`;
+}
+
+/** The General tab: appearance, review after, days off, mentors, staff pages, then the account. */
+function generalHtml(days) {
+  return `${appearanceHtml()}
     ${reviewDaysHtml(days)}
     ${daysOffHtml()}
     ${mentorsGroupHtml()}${staffLinksHtml()}${trackerGroupHtml()}`;
@@ -255,11 +268,11 @@ function toggleWheel() {
   else app.querySelector('#review-days-button').focus({ preventScroll: true });
 }
 
-/** Connects the dark mode switch and the wheel. */
+/** Connects the appearance dropdowns and the wheel. */
 function attachListeners(startDays) {
-  app.querySelector('#dark-mode-switch').addEventListener('change', (event) => {
-    setDarkMode(event.target.checked);
-  });
+  for (const select of app.querySelectorAll('[data-appearance]')) {
+    select.addEventListener('change', () => setAppearance(select.dataset.appearance, select.value));
+  }
   app.querySelector('#review-days-button').addEventListener('click', toggleWheel);
   if (wheelOpen) {
     openDrum = attachWheel(startDays);

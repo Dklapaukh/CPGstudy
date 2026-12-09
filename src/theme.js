@@ -1,29 +1,91 @@
 /*
- * Dark mode: chosen in the study app's Settings and kept on this device (localStorage), so the
- * manager and editor pages follow it too. Depends on constants.js.
+ * Appearance: theme, text size and font, chosen in the study app's Settings and kept on this
+ * device (localStorage), so the manager and editor pages follow them too. Each choice is put on
+ * <html> as a data attribute that styles/app.css reads. Depends on constants.js.
  */
-import { THEME_STORAGE_KEY } from './constants.js';
+import { THEME_STORAGE_KEY, TEXT_SIZE_STORAGE_KEY, FONT_STORAGE_KEY } from './constants.js';
 
-/** True when dark mode is saved on this device. */
-export function isDarkMode() {
-  try {
-    return localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
-  } catch {
-    return false; // blocked storage: light mode
+/** The three settings; each one's first choice is the default. */
+export const APPEARANCE = {
+  theme: {
+    label: 'Theme',
+    storageKey: THEME_STORAGE_KEY,
+    choices: { light: 'Light', dark: 'Dark', phone: 'Match my phone' },
+  },
+  textSize: {
+    label: 'Text size',
+    storageKey: TEXT_SIZE_STORAGE_KEY,
+    choices: { default: 'Default', small: 'Small', large: 'Large', xlarge: 'Extra large' },
+  },
+  font: {
+    label: 'Font',
+    storageKey: FONT_STORAGE_KEY,
+    choices: { standard: 'Standard', easy: 'Easy read', phone: 'Phone font' },
+  },
+};
+
+// Downloaded only by a phone that chooses Easy read.
+const EASY_READ_FONT_URL =
+  'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap';
+const EASY_READ_LINK_ID = 'easy-read-font';
+
+// Choices made on this visit, so they hold until a reload where storage is blocked.
+const chosen = {};
+let followsPhone = false;
+
+/** The current choice of a setting ('theme', 'textSize' or 'font'). */
+export function getAppearance(name) {
+  const { storageKey, choices } = APPEARANCE[name];
+  let value = chosen[name];
+  if (!value) {
+    try {
+      value = localStorage.getItem(storageKey);
+    } catch {
+      // Blocked storage: the default below.
+    }
   }
+  return Object.hasOwn(choices, value ?? '') ? value : Object.keys(choices)[0];
 }
 
-/** Puts the saved theme on the page (data-theme on <html>, read by the styles). */
+/** Saves a choice on this device and applies it at once. */
+export function setAppearance(name, value) {
+  chosen[name] = value;
+  try {
+    localStorage.setItem(APPEARANCE[name].storageKey, value);
+  } catch {
+    // Blocked storage: the choice lasts until the page is reloaded.
+  }
+  applyTheme();
+}
+
+const phoneDarkQuery = () => window.matchMedia?.('(prefers-color-scheme: dark)');
+
+/** Reapplies the theme when the phone itself turns dark or light (listens once). */
+function followPhone() {
+  if (followsPhone) return;
+  followsPhone = true;
+  phoneDarkQuery()?.addEventListener('change', applyTheme);
+}
+
+/** Adds the Easy read font's stylesheet to the page, once. */
+function loadEasyReadFont() {
+  if (document.getElementById(EASY_READ_LINK_ID)) return;
+  const link = document.createElement('link');
+  link.id = EASY_READ_LINK_ID;
+  link.rel = 'stylesheet';
+  link.href = EASY_READ_FONT_URL;
+  document.head.append(link);
+}
+
+/** Puts the saved theme, text size and font on the page. */
 export function applyTheme() {
-  document.documentElement.dataset.theme = isDarkMode() ? 'dark' : 'light';
-}
-
-/** Saves dark mode on or off and applies it at once. */
-export function setDarkMode(on) {
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, on ? 'dark' : 'light');
-  } catch {
-    // Blocked storage: the theme still changes until the page is reloaded.
-  }
-  document.documentElement.dataset.theme = on ? 'dark' : 'light';
+  const theme = getAppearance('theme');
+  const font = getAppearance('font');
+  const phoneTheme = phoneDarkQuery()?.matches ? 'dark' : 'light';
+  const { dataset } = document.documentElement;
+  dataset.theme = theme === 'phone' ? phoneTheme : theme;
+  dataset.textSize = getAppearance('textSize');
+  dataset.font = font;
+  followPhone();
+  if (font === 'easy') loadEasyReadFont();
 }

@@ -330,12 +330,14 @@ export const ADD_JOB_FORM_URL = 'https://forms.office.com/add-a-job';
 // `scenario|<id>` edit, including the levels a review ticks.
 export const SCENARIO_EDITING_ENABLED = true;
 
-// Settings screen. Dark mode belongs to this phone (saved in localStorage under THEME_STORAGE_KEY).
+// Settings screen. Appearance (theme, text size, font) belongs to this phone (localStorage).
 // "Mark for review N days after Complete" belongs to the tracker, so every phone using it shares it:
 // one extra entry (APP_SETTINGS_ENTRY_ID, note = JSON), so it needs no backend change. 0 is off.
 export const SETTINGS_HASH = 'settings';
 export const STATS_HASH = 'stats'; // the Data tab of Settings
 export const THEME_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-theme-v1`;
+export const TEXT_SIZE_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-text-size-v1`;
+export const FONT_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-font-v1`;
 export const APP_SETTINGS_ENTRY_ID = 'app-settings';
 export const REVIEW_AFTER_DAYS = { MIN: 0, MAX: 180, DEFAULT: 0 };
 

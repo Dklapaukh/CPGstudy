@@ -64,20 +64,36 @@
 *:after {
   box-sizing: border-box;
 }
+/* Text size (Settings > Appearance): text and spacing are in rem, so they scale with this. */
 html {
+  font-size: 100%;
   scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+:root[data-text-size='small'] {
+  font-size: 90%;
+}
+:root[data-text-size='large'] {
+  font-size: 115%;
+}
+:root[data-text-size='xlarge'] {
+  font-size: 130%;
+}
+/* Font (Settings > Appearance). */
+:root {
+  --font-phone: system-ui, -apple-system, Roboto, 'Helvetica Neue', 'Segoe UI', sans-serif;
+  --font-family: 'Plus Jakarta Sans', Roboto, 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+}
+:root[data-font='easy'] {
+  --font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', var(--font-phone);
+}
+:root[data-font='phone'] {
+  --font-family: var(--font-phone);
 }
 body {
   margin: 0;
   background: var(--colour-background);
   color: var(--colour-text);
-  font:
-    15px/1.5 'Plus Jakarta Sans',
-    Roboto,
-    'Helvetica Neue',
-    'Segoe UI',
-    system-ui,
-    sans-serif;
+  font: 0.9375rem/1.5 var(--font-family);
   -webkit-text-size-adjust: 100%;
 }
 button,
@@ -734,7 +750,7 @@ body:has(.tab-bar) {
   color: var(--header-text);
 }
 
-/* Settings screen (#settings): a switch and a wheel like the iPhone's */
+/* Settings screen (#settings): its wheel is like the iPhone's */
 .settings-group {
   margin: 1rem 0;
   padding: 0.2rem 1rem;
@@ -781,6 +797,19 @@ body:has(.tab-bar) {
 .settings-group__name {
   font-size: 1rem;
   font-weight: 700;
+}
+/* Appearance: a heading above its card, not an accordion (MV-N). */
+.settings-appearance {
+  margin-top: 1rem;
+}
+.settings-appearance > .settings-group__name {
+  margin: 0;
+}
+.settings-appearance > .settings-group {
+  margin: 0.4rem 0 1rem;
+}
+.settings-appearance .settings-row {
+  padding: 0.3rem 0;
 }
 .accordion[open] {
   padding-bottom: 0.8rem;
@@ -858,37 +887,6 @@ body:has(.tab-bar) {
   font-size: 0.85rem;
   margin: 0.4rem 0 0.8rem;
 }
-.switch {
-  appearance: none;
-  flex: none;
-  position: relative;
-  width: 51px;
-  height: 31px;
-  margin: 0;
-  border-radius: 999px;
-  background: var(--colour-line);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.switch:before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 27px;
-  height: 27px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s;
-}
-.switch:checked {
-  background: var(--colour-green);
-}
-.switch:checked:before {
-  transform: translateX(20px);
-}
-.switch:focus-visible,
 .wheel__list:focus-visible {
   outline: 2px solid var(--colour-green);
   outline-offset: 2px;
@@ -3858,7 +3856,8 @@ ul.sort-piece__text {
   margin: 1rem 0.2rem 0.4rem;
   font-size: 1rem;
 }
-/* All eight vitals on one row, even on a small phone. */
+/* All eight vitals on one row, even on a small phone or with larger text: the width caps the
+   text, so a number is never split over two lines. */
 .scenario-vitals {
   width: 100%;
   border-collapse: collapse;
@@ -3869,7 +3868,7 @@ ul.sort-piece__text {
   padding: 0 0 0.35rem;
   border-bottom: 1px solid var(--colour-line);
   color: var(--colour-muted);
-  font-size: 0.72rem;
+  font-size: min(0.72rem, 3vw);
   font-weight: 600;
 }
 .scenario-vitals th,
@@ -3879,7 +3878,7 @@ ul.sort-piece__text {
 }
 .scenario-vitals td {
   padding: 0.45rem 0 0.2rem;
-  font-size: 0.85rem;
+  font-size: min(0.85rem, 3.4vw);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -3924,6 +3923,21 @@ ul.sort-piece__text {
   padding: 0.4rem 0.3rem;
   font-size: clamp(0.7rem, 3vw, 0.9rem);
   white-space: nowrap;
+}
+/* Extra large text on a narrow phone: the progress card's parts sit closer together. */
+:root[data-text-size='xlarge'] .home-header .overall-progress {
+  gap: 0.6rem;
+}
+:root[data-text-size='xlarge'] .home-header .progress-legend {
+  min-width: 0;
+}
+/* Larger text: rows of chips wrap instead of being cut off. */
+:is(:root[data-text-size='large'], :root[data-text-size='xlarge'])
+  :is(.home-header .filter-chips, .scenario-level-chips) {
+  flex-wrap: wrap;
+}
+:is(:root[data-text-size='large'], :root[data-text-size='xlarge']) .home-header .filter-chip {
+  flex-basis: 40%;
 }
 .scenario-theme-setting {
   margin: 0 0 0.8rem;
