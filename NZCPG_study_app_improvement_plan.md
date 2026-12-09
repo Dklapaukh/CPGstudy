@@ -133,11 +133,8 @@ says it is done.
    Run (safe to repeat). Then give roles and teams in People and roles, not the Table Editor.
 5. No unpublished scenario id is over 27 characters (nothing back is right):
    `select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
-6a. Running a scenario for a mentee (MV-M, 10 Dec 2026) needs the new database function. In
-   Supabase > SQL Editor, paste the whole `supabase/schema.sql` and press Run (safe to repeat).
-   Check with
-   `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name = 'add_mentee_run';`
-   One name back means it is in. Until then "Save this run to" a mentee says it couldn't save.
+6a. Done 10 Dec 2026: Claude added `add_mentee_run` to the live Supabase through the owner's
+   connector (MV-M).
 6. Study baseline (section 14): run 8 Dec 2026 before the release, all five numbers 0. Run it
    again about 5 Jan 2027 and paste the row to Claude to compare:
    `with t as (select (now() at time zone 'Pacific/Auckland')::date - date '1970-01-01' as today), d as (select e.user_id, x::int as day from public.entries e, jsonb_array_elements_text(e.n::jsonb -> 'days') x where e.id = 'study-streak') select count(distinct user_id) as learners_ever, count(distinct user_id) filter (where day > today - 28) as learners_28d, count(*) filter (where day > today - 28) as study_days_28d, count(distinct user_id) filter (where day > today - 7) as learners_7d, count(*) filter (where day > today - 7) as study_days_7d from d, t;`

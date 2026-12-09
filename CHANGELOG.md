@@ -6,7 +6,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 ## Unreleased
 
 - 2026-12-10: A mentor can run a scenario for their mentee on their own phone: Finish has "Save this run to"
-  (MV-M; new database function, plan 8.4 item 6a). Settings groups and the mentee page are accordions (MV-L).
+  (MV-M; `add_mentee_run` added to Supabase 10 Dec). Settings groups and the mentee page are accordions (MV-L).
 - 2026-12-10: Manager view person page simplified: Progress tiles, their scenarios (run, and not run yet), the
   rest under "More detail"; "open all the scenarios" removed, it showed the mentor's own (MV-K).
 
