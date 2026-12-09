@@ -65,6 +65,54 @@ test('a superscript lands inside the word run it belongs to', () => {
   assert.equal(rowHtml({ spans: [main, superscript] }), 'over the 5 th intercostal');
 });
 
+/** A fake subscript digit at x, below the given baseline. */
+const subscript = (x, baseline) => span('2', x, baseline + 2, { size: 6.4 });
+
+test('a subscript joins its letter and does not break up the paragraph', () => {
+  const page = {
+    spans: [
+      span('to an SpO of 88-92% or to the usual', 53.3, 197.2),
+      subscript(53.3 + 9 * 5, 197.2),
+      span('SpO if this is known.', 53.3, 212.2),
+      subscript(53.3 + 3 * 5, 212.2),
+    ],
+    rects: [marker(197.2)],
+  };
+  assert.deepEqual(pageBlocks(page), [
+    ['b', 'to an SpO₂ of 88-92% or to the usual SpO₂ if this is known.', 1, GREEN],
+  ]);
+});
+
+test('a subscript takes no space before punctuation or inside H₂O, and keeps bold', () => {
+  const rowText = (text, after, options) =>
+    pageBlocks({
+      spans: [span(text, 53.3, 197.2, options), subscript(53.3 + after * 5, 197.2)],
+      rects: [],
+    })[0][1];
+  assert.equal(rowText('SpO , breathing', 3), 'SpO₂, breathing');
+  assert.equal(rowText('10 cmH O.', 6), '10 cmH₂O.');
+  assert.equal(rowText('SpO', 3, { font: HEAVY }), '<b>SpO₂</b>');
+});
+
+test('two subscripts in one span each join their own letter', () => {
+  const pair = subscript(53.3 + 3 * 5, 197.2);
+  pair.t = '2 2';
+  pair.xs = [68.3, 80, 93.3];
+  const page = { spans: [span('SpO ETCO', 53.3, 197.2), pair], rects: [] };
+  assert.deepEqual(pageBlocks(page), [['p', 'SpO₂ ETCO₂', 1]]);
+});
+
+test('a small number with no letter beside it, or at full size, is not a subscript', () => {
+  const body = span('Give 5 mg', 53.3, 197.2);
+  const apart = pageBlocks({ spans: [body, subscript(300, 197.2)], rects: [] });
+  assert.deepEqual(
+    apart.map((block) => block[1]),
+    ['Give 5 mg', '2'],
+  );
+  const full = pageBlocks({ spans: [body, span('2', 98.3, 201.2)], rects: [] });
+  assert.ok(!JSON.stringify(full).includes('₂'));
+});
+
 test('headings, bullets, continuation lines and indented paragraphs are recognised', () => {
   const page = {
     spans: [

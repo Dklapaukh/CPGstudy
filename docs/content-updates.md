@@ -50,7 +50,7 @@
 - `scripts/pdfPages.js` reads every page with MuPDF (`mupdf`, a development dependency only;
   AGPL-licensed, never shipped with the app). `scripts/pdfContent.js` turns text and shapes into
   blocks: coloured bands become headings, taller coloured or outlined boxes become boxes,
-  chevrons become bullets, coloured squares with a letter become keys, grey ruled grids become
+  chevrons become bullets, small lowered digits become subscripts (SpO₂), coloured squares with a letter become keys, grey ruled grids become
   tables.
 - Acceptance test: `node scripts/build-guidelines.js path/to/EAS.pdf --check`. For the
   24.09.2026 PDF, 170 of 180 guidelines rebuild exactly; the other 10 (1.3, 1.26, 2.5, 3.14,

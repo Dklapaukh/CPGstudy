@@ -95,6 +95,7 @@ export function guidelineSearchText(guideline) {
     .replace(/<[^>]+>/g, '')
     .replace(/&lt;/g, '<')
     .replace(/&amp;/g, '&')
+    .replace(/[₀-₉]/g, (digit) => digit.normalize('NFKC')) // so "spo2" finds "SpO₂"
     .replace(/\s+/g, ' ')
     .toLowerCase();
 }

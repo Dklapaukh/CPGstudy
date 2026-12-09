@@ -11,9 +11,15 @@ export const BODY_BOTTOM = 800; // the footer rule starts at 807
 export const WHITE = '#FFFFFF';
 
 // Rows: spans whose tops are this close are one row. Tops, not baselines, so that a superscript
-// joins its row while a subscript (its top is lower) becomes a row of its own, as in the content.
+// joins its row. A subscript's top is lower, so it is put back beside its letter (joinSubscripts).
 const ROW_TOLERANCE = 3;
 const DESCENT = 0.365;
+
+// A subscript is all digits, no larger than this share of its letter's size, and starts within
+// this many letter sizes of it.
+const SUBSCRIPT_MAX_SIZE = 0.8;
+const SUBSCRIPT_MAX_DISTANCE = 1.5;
+const SUBSCRIPT_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
 
 // A point counts as inside a shape when it is no further outside its edges than this.
 export const EDGE_MARGIN = 0.5;
@@ -47,14 +53,63 @@ export function textIsInside(rect, x, baseline) {
   return contains(rect, x + TEXT_PROBE_RIGHT, baseline - TEXT_PROBE_UP);
 }
 
+/** x position of each character of a span. */
+const characterXs = (span) => span.xs || Array.from(span.t, () => span.x);
+
+/** True when one small digit at x sits low and just right of a letter of the host span. */
+function followsLetter(x, span, host) {
+  const before = Array.from(host.t)
+    .map((character, index) => ({ character, x: characterXs(host)[index] }))
+    .filter((entry) => entry.x < x && entry.character.trim())
+    .sort((first, second) => first.x - second.x)
+    .at(-1);
+  return (
+    Boolean(before) &&
+    /[A-Za-z]/.test(before.character) &&
+    x - before.x <= host.size * SUBSCRIPT_MAX_DISTANCE &&
+    span.size <= host.size * SUBSCRIPT_MAX_SIZE &&
+    span.top > host.top &&
+    span.top < host.y &&
+    span.y > host.y
+  );
+}
+
+/**
+ * Puts each subscript digit beside its letter (the 2 of SpO2), so it neither becomes a row of
+ * its own nor ends the paragraph it is in. Returns the spans with every subscript digit as a
+ * small span marked { subscript: true, host }; a digit with no letter beside it is left alone.
+ */
+function joinSubscripts(spans) {
+  return spans.flatMap((span) => {
+    if (!/^[\d\s]+$/.test(span.t)) return [span];
+    const digits = Array.from(span.t)
+      .map((t, index) => ({ t, x: characterXs(span)[index] }))
+      .filter((digit) => digit.t.trim());
+    const joined = digits.map((digit) => ({
+      ...span,
+      ...digit,
+      xs: [digit.x],
+      subscript: true,
+      host: spans.find((host) => followsLetter(digit.x, span, host)),
+    }));
+    return joined.length && joined.every((digit) => digit.host) ? joined : [span];
+  });
+}
+
 /** Groups the spans of a page body into rows, top to bottom, each sorted left to right. */
 export function groupRows(spans) {
-  const sorted = [...spans].sort((first, second) => first.top - second.top || first.x - second.x);
+  const all = joinSubscripts(spans);
+  const sorted = all
+    .filter((span) => !span.subscript)
+    .sort((first, second) => first.top - second.top || first.x - second.x);
   const rows = [];
   for (const span of sorted) {
     const row = rows.at(-1);
     if (row && span.top - row.y <= ROW_TOLERANCE) row.spans.push(span);
     else rows.push({ y: span.top, spans: [span] });
+  }
+  for (const digit of all.filter((span) => span.subscript)) {
+    rows.find((row) => row.spans.includes(digit.host)).spans.push(digit);
   }
   for (const row of rows) {
     row.spans.sort((first, second) => first.x - second.x);
@@ -83,6 +138,11 @@ function rowPieces(row) {
   const pieces = [];
   let previousSpan = -1;
   for (const { character, spanIndex } of characters) {
+    if (row.spans[spanIndex].subscript) {
+      // Part of the word before it, whatever its own font.
+      pieces.at(-1).text = pieces.at(-1).text.trimEnd() + SUBSCRIPT_DIGITS[character] + ' ';
+      continue;
+    }
     if (spanIndex !== previousSpan) {
       pieces.push({ text: '', bold: isBoldFont(row.spans[spanIndex].font) });
       previousSpan = spanIndex;
@@ -103,5 +163,7 @@ export function rowHtml(row) {
     .join(' ')
     .replace(/\s+/g, ' ')
     .replace(/<\/b> <b>/g, ' ')
+    .replace(/H₂ O/g, 'H₂O')
+    .replace(/([₀-₉](?:<\/b>)?) (?=[.,;:)])/g, '$1') // no space before punctuation
     .trim();
 }

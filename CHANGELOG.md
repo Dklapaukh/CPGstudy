@@ -3,6 +3,11 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-10: PDF converter keeps a subscript with its letter (SpO₂) instead of on its own line. Guideline
+  text unchanged until rebuilt from the PDF: do not merge before `pdf-rebuild.json` is re-recorded.
+
 ## Release 2026-12-10 (Appearance settings)
 
 - 2026-12-10: Settings > Appearance: theme (Light, Dark, Match my phone), text size and font, under a plain

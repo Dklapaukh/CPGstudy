@@ -55,6 +55,11 @@ test('countStatuses counts every guideline once', () => {
   });
 });
 
+test('a search for "spo2" finds a subscript SpO₂', () => {
+  const guideline = { n: '2.2', t: 'COPD', sec: 'Breathing', b: [['p', 'An SpO₂ of 88-92%', 0]] };
+  assert.equal(guidelineMatches(guideline, 'i', 'all', 'spo2'), true);
+});
+
 test('guidelineMatches applies status filter, title search and body search', () => {
   const [alpha] = sampleGuidelines;
   assert.equal(guidelineMatches(alpha, 'i', 'done', ''), false);
