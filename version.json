@@ -90,6 +90,7 @@
     "src/views/ratDrawings.js",
     "src/views/scenarioMarkup.js",
     "src/views/scenarioView.js",
+    "src/views/settingsGroup.js",
     "src/views/settingsView.js",
     "src/views/signupView.js",
     "src/views/sortDrag.js",

@@ -13,8 +13,9 @@ It uses the same guideline data and Supabase account as the study app and is pub
 - **Person page** (tap a name), kept short (MV-K): **Progress** tiles (guidelines complete and
   for review, guideline quizzes done and average score, flashcards learnt, scenarios run and
   average score, last active), then **Scenarios**: the ones they have run (runs, latest score,
-  last run) and, folded, the ones not run yet; each name opens the scenario in the study app.
-  Everything else is under **More detail**: guidelines overall and by section; each guideline quiz played
+  last run) and, folded, the ones not run yet; each name opens the scenario in the study app,
+  ready to save the run to that person (MV-M, `docs/scenarios.md`). Every section after Progress
+  is a closed accordion (MV-L): Scenarios, Guidelines (overall and by section); each guideline quiz played
   with its most recent and highest score and their dates; Medicines on their own (statuses,
   flashcards learnt and due today); Scenarios; general numbers; charts.
 - **Scenarios** (team and person pages): scenarios run, runs recorded, the average first and
@@ -92,3 +93,9 @@ Claude's choices, 16 Nov 2026 (say if any should change):
   scenarios, uncluttered): person page is Progress tiles, then Scenarios (run, and not run yet,
   folded), then the rest under "More detail"; the same for managers. The "open all the scenarios"
   link (MV-J) is gone: it showed the mentor's own runs, not the mentee's.
+- MV-L (owner, 10 Dec 2026): the person page's sections after Progress are closed accordions
+  (Scenarios, Guidelines, Guideline quizzes, Medicines, Scenario scores, General, Over time); a
+  redraw (date range, Refresh) keeps open ones open. Settings groups are accordions too
+  (`docs/list-and-settings.md`).
+- MV-M (owner, 10 Dec 2026): a mentor runs a scenario for their mentee on the mentor's phone and
+  saves it to the mentee (`docs/scenarios.md`). The links on the person page carry who it is for.

@@ -48,6 +48,7 @@ import {
   ACTIVITIES_HASH,
   TAB,
   DEMO_TRACKER_LABEL,
+  RUN_FOR_MARKER,
 } from './constants.js';
 
 const app = document.getElementById('app');
@@ -147,11 +148,23 @@ function keepScenarioReturn(id, scenario) {
   state.scenarioReturn = null;
 }
 
+/**
+ * Reads a scenario address opened for a mentee (#scenario-<id>/for/<their id>, MV-M): keeps who
+ * it is for in the state, for Finish, and returns the address without it.
+ */
+function takeRunFor(address) {
+  const [id, mentee] = address.split(RUN_FOR_MARKER);
+  if (mentee === undefined) return id;
+  state.runFor = { scenarioHash: id, mentee };
+  history.replaceState(null, '', `${location.pathname}${location.search}#${id}`);
+  return id;
+}
+
 /** Shows the list or the guideline named in the web address. */
 export function route() {
   if (state.screen !== SCREEN.TRACKER) return;
   applyAutoReview(); // Complete guidelines past the "mark for review after" days
-  const id = location.hash.slice(1);
+  const id = takeRunFor(location.hash.slice(1));
   const index = guidelines.findIndex((guideline) => guideline.id === id);
   const scenario = scenarioFromHash(id);
   keepScenarioReturn(id, scenario);

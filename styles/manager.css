@@ -171,23 +171,15 @@
   padding: 0.7rem 0;
 }
 
-/* Person page (MV-K): the full numbers folded under "More detail", and scenarios not run yet. */
-.more-detail {
-  margin-top: 1.5rem;
-}
-.more-detail > summary {
-  cursor: pointer;
-  font-weight: 700;
-  color: var(--colour-green);
-  padding: 0.8rem 0;
-  border-top: 1px solid var(--colour-line);
-}
-:root[data-theme='dark'] .more-detail > summary {
-  color: #4cc38a;
-}
+/* Person page (MV-K): the scenarios not run yet. */
 .scenario-not-run {
   padding-left: 1.2em;
   line-height: 1.9;
+}
+
+/* The person page's accordions: the section title sits in the title row, not above it. */
+.accordion .section-title {
+  font-size: 1.05rem;
 }
 
 @media print {

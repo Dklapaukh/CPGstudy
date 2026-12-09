@@ -159,3 +159,13 @@ next (for the mentor)". Staff jobs are not sent through the app: see
 - SC-Y (owner, 10 Dec 2026): saving a run no longer leaves the learner at the top of the same
   scenario; a What next? card offers the next scenario, the Scenarios list or Activities home. Run it
   again added the same day (owner).
+- MV-M (owner, 10 Dec 2026): a mentor can run a scenario for their mentee entirely on the
+  mentor's phone. Finish has **Save this run to**: Me or each of the account's mentees (shown only
+  to an account with mentees); a scenario opened from a mentee's page in the manager view
+  (`#scenario-<id>/for/<their account id>`) starts on that mentee. The run, ratings and debrief
+  notes go to the mentee's own record of the scenario through `add_mentee_run` (only a linked
+  mentor may; keeps 3 runs, as the app does), so it is logged in history, shows on the manager
+  page at once and on the mentee's phone at its next sync. Nothing changes on the mentor's phone:
+  no streak day, no Learn next, no level. Ticked guidelines are kept with the run but are not
+  added to the mentee's Learn next. If the mentee saves their own run of the same scenario while
+  offline at the same moment, the later save wins (rare).

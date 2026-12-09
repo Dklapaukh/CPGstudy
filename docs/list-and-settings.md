@@ -64,3 +64,7 @@
 - L: 5 related. M: no automatic queue. P: ranked by link score, then status. O: queue saved
   through the backend (`review-queue`). Q: queue on the Learn next screen only. R: at most 5.
   S: empties itself when every item is done. Differential-diagnosis links rank first.
+- MV-L (owner, 10 Dec 2026): each Settings > General group (Appearance, Review after Complete,
+  Streak days off, Mentors, Staff pages, Account or Tracker) is an accordion, all closed on a
+  visit; opening one closes the others (`src/views/settingsGroup.js`). A redraw in place keeps the
+  open one open.

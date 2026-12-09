@@ -248,6 +248,9 @@ export const DEBRIEF_TEXTS = [
   ['takeaway', 'Learner’s take-away', 'In the learner’s words: one thing they will do next time'],
 ];
 export const SCENARIO_HASH_PREFIX = 'scenario-';
+// A scenario opened for a mentee, from their page in the manager view: #scenario-<id>/for/<their
+// account id>. Finish then starts on saving the run to them (MV-M).
+export const RUN_FOR_MARKER = '/for/';
 // Two filters (decision 19 Nov 2026, option B; simplified 3 Dec 2026): the scenario's level,
 // and whether it has one patient or more. Delegation is no longer a load of its own. The levels (SC-O, SC-U, 26 Nov 2026): 1 one condition to assess in a
 // structured way; 2 a story that fits more than one condition (X or Y); 3 two problems at once

@@ -32,6 +32,7 @@ import {
   nextScenarios,
 } from '../scenarioLogic.js';
 import { getScenarioRuns, lastLearnerLevel } from '../scenarioRunState.js';
+import { menteeLinks, loadMentorsOnce } from '../mentorEvents.js';
 import {
   SCENARIOS_HASH,
   ACTIVITIES_HASH,
@@ -272,6 +273,29 @@ function learnerLevelHtml() {
     <select id="scenario-debrief-level">${options}</select></label>`;
 }
 
+/**
+ * "Save this run to": Me or one of the account's mentees (MV-M); '' for an account with none.
+ * Starts on the mentee whose page in the manager view opened this scenario.
+ */
+export function runForHtml(scenario) {
+  const mentees = menteeLinks();
+  if (!state.isAccount || !mentees || !mentees.length) {
+    return '<span id="scenario-run-for-field"></span>'; // filled in once the mentees are read
+  }
+  const picked =
+    state.runFor?.scenarioHash === `${SCENARIO_HASH_PREFIX}${scenario.id}`
+      ? state.runFor.mentee
+      : '';
+  const options = [{ person: '', name: 'Me' }, ...mentees]
+    .map(
+      ({ person, name }) =>
+        `<option value="${escapeHtml(person)}"${person === picked ? ' selected' : ''}>${escapeHtml(name)}</option>`,
+    )
+    .join('');
+  return `<label class="quiz-setting scenario-theme-setting" id="scenario-run-for-field">Save this
+    run to <select id="scenario-run-for">${options}</select></label>`;
+}
+
 /** What the scenario emphasises (its intended outcomes), as a list; '' when it has none. */
 function emphasisHtml(scenario) {
   const items = (scenario.outcomes || [])
@@ -309,7 +333,7 @@ function debriefFormHtml(scenario) {
   ).join('');
   return `<section class="scenario-card scenario-debrief">
     <h2 class="scenario-group-title">Finish scenario</h2>${guideHtml()}
-    ${learnerLevelHtml()}${emphasisHtml(scenario)}
+    ${runForHtml(scenario)}${learnerLevelHtml()}${emphasisHtml(scenario)}
     <h3 class="scenario-label">Competencies</h3>
     <p class="scenario-intro">Rate how much help the learner needed. ${scale}. Leave one blank if
     it didn't come up.</p>${competencies}
@@ -362,6 +386,11 @@ export function renderScenario(scenario) {
           Finish scenario</button>`;
   if (state.scenarioDebriefId === scenario.id) finish = debriefFormHtml(scenario);
   else if (justSaved) finish = whatNextHtml();
+  // Reads the account's mentees for "Save this run to"; puts the choice in once they arrive.
+  loadMentorsOnce(() => {
+    const field = document.getElementById('scenario-run-for-field');
+    if (field) field.outerHTML = runForHtml(scenario);
+  });
   app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Scenarios</a>
     <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">${scenarioBodyHtml(scenario)}
     ${debriefsHtml(scenario)}${finish}

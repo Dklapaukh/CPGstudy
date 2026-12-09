@@ -424,8 +424,12 @@ test('page: a person page has every part, and the date range redraws the charts'
   ]);
   // Headline numbers and their scenarios first; the rest folded under "More detail" (MV-K).
   assert.match($('main').textContent, /Scenarios run\s*1 of \d+/);
-  assert.ok($('details.more-detail .chart'), 'the charts are in the fold');
-  assert.equal($('details.more-detail').open, false);
+  // Every section after Progress is a closed accordion (MV-L).
+  const folds = [...doc.querySelectorAll('details.accordion')];
+  assert.equal(folds.length, 7);
+  assert.ok(folds.every((fold) => !fold.open));
+  assert.ok($('#fold-over-time .chart'), 'the charts are in the Over time accordion');
+  $('#fold-over-time').open = true;
   assert.match($('main').textContent, /Flashcards learnt\s*2 of \d+/);
   assert.equal(doc.querySelectorAll('.chart__bar').length, 1);
   assert.equal(doc.querySelectorAll('.chart__dot').length, 2, 'a quiz dot and a scenario dot');
@@ -435,13 +439,14 @@ test('page: a person page has every part, and the date range redraws the charts'
   const scenarioLink = [...doc.querySelectorAll('main a')].find(
     (a) => a.textContent === 'Netball ankle',
   );
-  assert.match(scenarioLink.getAttribute('href'), /^\.\/#scenario-/);
+  assert.match(scenarioLink.getAttribute('href'), /^\.\/#scenario-netball-ankle\/for\/./);
   assert.ok(doc.querySelectorAll('.scenario-not-run a').length > 0, 'scenarios not run yet');
   assert.equal(doc.querySelector('main a[href="./#scenarios"]'), null, 'no link to my own list');
   assert.ok(doc.querySelector('.top-bar a[href="./"]'), 'Study app link in the header');
   $('#range-to').value = dateInputValue(now - 30 * DAY);
   $('#range-to').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   assert.equal(doc.querySelectorAll('.chart__bar').length, 0);
+  assert.equal($('#fold-over-time').open, true, 'a redraw keeps an open accordion open');
   click($('[data-action="range-all"]'));
   assert.equal(doc.querySelectorAll('.chart__bar').length, 1);
 });

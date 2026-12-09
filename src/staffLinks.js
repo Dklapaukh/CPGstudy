@@ -3,8 +3,9 @@
  * matching role (roles table, docs/supabase.md): manager or owner gets the manager page, editor
  * the editor page. The roles are read once per account while the app is open; a failed read
  * just leaves the links out, as everyone can still open the pages by their address.
- * Depends on state.js and supabaseData.js.
+ * Depends on state.js, supabaseData.js and views/settingsGroup.js.
  */
+import { settingsGroupHtml } from './views/settingsGroup.js';
 import { state } from './state.js';
 import { readAllRows } from './supabaseData.js';
 
@@ -55,6 +56,5 @@ export function staffLinksHtml() {
         `<a class="settings-row settings-link" href="${page.href}">${page.name}<span aria-hidden="true">›</span></a>`,
     )
     .join('');
-  return `<section class="settings-group" aria-label="Staff pages">
-    <h2 class="stats-group__title settings-group__title">Staff pages</h2>${links}</section>`;
+  return settingsGroupHtml('Staff pages', links);
 }

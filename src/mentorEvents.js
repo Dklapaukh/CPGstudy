@@ -3,8 +3,9 @@
  * a mentee adds their mentor with the one-time code shown in the mentor's app, and either side
  * can remove the link. A mentor then sees the mentee's progress, read only, on the manager page.
  * Only for Supabase accounts. Holds its own small state, kept per account while the app is open.
- * Depends on state.js, supabaseData.js, logic.js and constants.js.
+ * Depends on state.js, supabaseData.js, logic.js, views/settingsGroup.js and constants.js.
  */
+import { settingsGroupHtml } from './views/settingsGroup.js';
 import { state } from './state.js';
 import {
   callDatabaseFunction,
@@ -71,6 +72,34 @@ export function loadMentorsOnce(redraw) {
   if (state.isAccount && now.links === null && !now.isLoading) loadLinks(redraw);
 }
 
+/**
+ * The account's mentees, [{ person, name }], to save a scenario run to (MV-M); null until the
+ * links are read (loadMentorsOnce).
+ */
+export function menteeLinks() {
+  const { links } = current();
+  return links === null
+    ? null
+    : links
+        .filter((link) => link.relation === 'mentee')
+        .map((link) => ({ person: link.person, name: link.name || UNNAMED }));
+}
+
+/**
+ * Saves a scenario run to a mentee's own progress (MV-M): `run` is as saved (runForSaving).
+ * Rejects with the database's error when it fails, for the caller to say why.
+ */
+export function saveRunForMentee(mentee, scenarioId, run) {
+  return callDatabaseFunction(
+    'add_mentee_run',
+    { mentee, scenario: scenarioId, run },
+    state.passcode,
+  );
+}
+
+/** Why saving for a mentee failed, in words. */
+export const menteeRunFailure = failureMessage;
+
 /** One mentor or mentee with a Remove button. */
 function linkRowHtml(link) {
   const role = link.relation === 'mentor' ? 'Your mentor' : 'Your mentee';
@@ -102,9 +131,9 @@ export function mentorsGroupHtml() {
     ? `<p class="settings-hint">See your mentees’ progress on the
       <a href="${MANAGER_PAGE}">progress page</a>.</p>`
     : '';
-  return `<section class="settings-group" aria-label="Mentors">
-    <h2 class="stats-group__title settings-group__title">Mentors</h2>
-    ${now.links === null ? '<p class="settings-hint">Loading…</p>' : links.map(linkRowHtml).join('')}
+  return settingsGroupHtml(
+    'Mentors',
+    `${now.links === null ? '<p class="settings-hint">Loading…</p>' : links.map(linkRowHtml).join('')}
     ${warning}${added}
     <form class="sign-in-form" id="add-mentor-form" novalidate>
       <label class="signup-field" for="mentor-code">Add a mentor: type the code from their app</label>
@@ -116,7 +145,8 @@ export function mentorsGroupHtml() {
     <button class="settings-switch-button" type="button" data-action="mentor-show-code">Show my
     code</button></div>${codeBox}${seeMentees}
     <p class="settings-hint">A mentor sees your progress (marks, quiz scores, scenario ratings),
-      never your notes. You can remove them at any time.</p></section>`;
+      never your notes. You can remove them at any time.</p>`,
+  );
 }
 
 /** Runs one mentor change, then reloads the links and redraws. */

@@ -877,6 +877,16 @@ test('Complete guidelines are due for review the set number of days after they w
 test('the Settings screen turns on dark mode and sets the review days with the wheel', async () => {
   dom.window.location.hash = '#settings';
   await sleep(30);
+  // Every group is a closed accordion; opening one closes the other (MV-L).
+  const group = (label) => $(`details.accordion[aria-label="${label}"]`);
+  assert.ok(
+    [...dom.window.document.querySelectorAll('details.settings-group')].every((g) => !g.open),
+  );
+  group('Appearance').open = true;
+  await sleep(10);
+  group('Review after Complete').open = true;
+  await sleep(10);
+  assert.equal(group('Appearance').open, false, 'only one group open at a time');
   const darkSwitch = $('#dark-mode-switch');
   darkSwitch.checked = true;
   darkSwitch.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -886,6 +896,7 @@ test('the Settings screen turns on dark mode and sets the review days with the w
   assert.equal($('#review-days-button').textContent.trim(), 'Off');
   click($('#review-days-button'));
   assert.equal($('#review-days-button').getAttribute('aria-expanded'), 'true');
+  assert.equal(group('Review after Complete').open, true, 'a redraw keeps the open group open');
   const wheel = $('#review-days-wheel');
   assert.equal(wheel.getAttribute('aria-valuenow'), '0');
   const press = (key) =>

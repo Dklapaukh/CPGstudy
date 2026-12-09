@@ -12,6 +12,7 @@ import { SUPABASE_SESSION_KEY, DAYS_OFF_ENTRY_ID } from '../src/constants.js';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const requests = [];
 const savedRows = [];
+let menteeRunWorks = false;
 
 const token = fakeToken({ sub: 'user-1', exp: 4000000000, user_metadata: { name: 'Alex' } });
 const tokens = { access_token: token, refresh_token: 'r1', expires_in: 3600 };
@@ -33,6 +34,12 @@ function fakeSupabase(path, options) {
     return reply(201, null);
   }
   if (path.startsWith('rest/v1/profiles')) return reply(200, [{ name: 'Alex' }]);
+  if (path.startsWith('rest/v1/rpc/my_mentor_links')) {
+    return reply(200, [{ person: 'mentee-1', name: 'Sam', relation: 'mentee' }]);
+  }
+  if (path === 'rest/v1/rpc/add_mentee_run') {
+    return menteeRunWorks ? reply(204, null) : reply(400, { message: 'refused' });
+  }
   if (path === 'rest/v1/rpc/claim_old_passcode') {
     return reply(
       200,
@@ -101,6 +108,40 @@ test('Start studying opens the account and uploads the shift with the sign-in to
   assert.equal(save.headers.Authorization, `Bearer ${token}`);
   assert.ok(save.body.some((entry) => entry.id === DAYS_OFF_ENTRY_ID));
   assert.match(savedRows[0].n, /"shift":"red"/);
+});
+
+test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', async () => {
+  // Opened from Sam's page in the manager view: Finish starts on saving to Sam.
+  window.HTMLElement.prototype.scrollIntoView = () => {}; // jsdom draws nothing to scroll
+  location.hash = 'scenario-netball-ankle/for/mentee-1';
+  await sleep(40);
+  assert.equal(location.hash, '#scenario-netball-ankle', 'the address is tidied');
+  click($('[data-action="scenario-finish"]'));
+  assert.equal($('#scenario-run-for').value, 'mentee-1');
+  assert.deepEqual(
+    [...document.querySelectorAll('#scenario-run-for option')].map((option) => option.textContent),
+    ['Me', 'Sam'],
+  );
+  $('input[name="rating-0"][value="3"]').checked = true;
+  const savesBefore = savedRows.length;
+  click($('[data-action="scenario-finish-save"]'));
+  await sleep(30);
+  assert.match($('#scenario-queue-message').textContent, /not saved yet/, 'a refusal says so');
+  assert.ok($('#scenario-run-for'), 'the form stays to try again');
+  menteeRunWorks = true;
+  click($('[data-action="scenario-finish-save"]'));
+  await sleep(30);
+  const call = requests.findLast((request) => request.path === 'rest/v1/rpc/add_mentee_run');
+  assert.equal(call.body.mentee, 'mentee-1');
+  assert.equal(call.body.scenario, 'netball-ankle');
+  assert.deepEqual(call.body.run.ratings.slice(0, 1), [3]);
+  assert.match($('#scenario-queue-message').textContent, /Run saved to Sam\. Score 100%/);
+  assert.ok($('#scenario-what-next'));
+  await sleep(1100); // past the sync delay
+  assert.ok(
+    !savedRows.slice(savesBefore).some((row) => row.id.startsWith('scenario-run-')),
+    'nothing is saved to the mentor’s own progress',
+  );
 });
 
 test('Settings has Sign out, which goes back to the sign-in screen', async () => {

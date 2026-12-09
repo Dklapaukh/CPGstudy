@@ -129,6 +129,9 @@ export function withScenarioRun(record, run) {
   return next();
 }
 
+/** A new run as it is saved, for a record kept elsewhere (a mentee's, by the database). */
+export const runForSaving = (run) => savedRun({ ...run, note: '' });
+
 /**
  * A run as saved: tidy, without the score (worked out again when read), an empty note or level,
  * or `rated` for an outcome-rated run (older runs have none, so none means outcomes).

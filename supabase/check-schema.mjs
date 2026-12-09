@@ -165,6 +165,39 @@ await as('mgr', 'select unassign_mentor($1, $2)', [ids.ben, ids.ann]);
 assert.equal((await as('ben', 'select * from viewer_entries()')).length, 0, 'unassigned');
 await as('mgr', 'select assign_mentor($1, $2)', [ids.ben, ids.ann]);
 
+// A mentor saves a scenario run for their mentee (MV-M): only their mentor, kept to 3 runs.
+const menteeRun = (at, note = '') => JSON.stringify({ at, struggled: [], ratings: [3], note });
+await fails('ed', 'select add_mentee_run($1, $2, $3)', [ids.ann, 'netball', menteeRun(1)]);
+await fails('ann', 'select add_mentee_run($1, $2, $3)', [ids.ben, 'netball', menteeRun(1)]);
+await fails('ben', 'select add_mentee_run($1, $2, $3)', [ids.ann, 'bad id!', menteeRun(1)]);
+for (const at of [1, 2, 3, 4]) {
+  await as('ben', 'select add_mentee_run($1, $2, $3)', [ids.ann, 'netball', menteeRun(at)]);
+}
+const saved = JSON.parse(
+  (await as('ann', `select n from entries where id = 'scenario-run-netball'`))[0].n,
+);
+assert.equal(saved.count, 4);
+assert.deepEqual(
+  saved.runs.map((run) => run.at),
+  [4, 3, 2],
+  'newest first, 3 kept',
+);
+const runRows = await db.query(
+  `select count(*)::int c from history where user_id = $1 and entry_id = 'scenario-run-netball'`,
+  [ids.ann],
+);
+assert.equal(runRows.rows[0].c, 4, 'each run is logged in history');
+for (const at of [5, 6, 7]) {
+  await as('ben', 'select add_mentee_run($1, $2, $3)', [
+    ids.ann,
+    'netball',
+    menteeRun(at, 'x'.repeat(2000)),
+  ]);
+}
+const big = (await as('ann', `select n from entries where id = 'scenario-run-netball'`))[0].n;
+assert.ok(big.length <= 4500, 'old runs dropped to stay under the limit');
+assert.equal(JSON.parse(big).runs.length, 2);
+
 // Password reset: the owner only
 await db.query(`insert into auth.sessions (user_id) values ($1)`, [ids.ann]);
 await fails('mgr', 'select reset_password($1, $2)', ['ann@example.org', 'long enough']);

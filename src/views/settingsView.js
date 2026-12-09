@@ -18,8 +18,14 @@ import { mentorsGroupHtml, loadMentorsOnce } from '../mentorEvents.js';
 import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
+import {
+  settingsGroupHtml,
+  forgetOpenSettingsGroup,
+  trackSettingsGroups,
+} from './settingsGroup.js';
 
 const app = document.getElementById('app');
+trackSettingsGroups(app);
 const ITEM_HEIGHT = 40; // px, the same as .wheel__item in styles/app.css
 const SAVE_DELAY_MS = 150; // wait for the wheel to stop before saving
 // Whether the review-days wheel is open, and its live state while it is (see attachWheel).
@@ -51,23 +57,26 @@ function wheelHtml(days) {
 
 /** A Supabase account's name with Sign out, and a way to bring an old passcode's progress. */
 function accountGroupHtml() {
-  return `<section class="settings-group" aria-label="Account">
-    <h2 class="stats-group__title settings-group__title">Account</h2>
-    <div class="settings-row"><span>${escapeHtml(state.label)}</span>
+  return settingsGroupHtml(
+    'Account',
+    `<div class="settings-row"><span>${escapeHtml(state.label)}</span>
     <button class="settings-switch-button" type="button" data-action="account-sign-out">Sign
     out</button></div>
     <div class="settings-row"><span>Used a passcode before?</span>
     <button class="settings-switch-button" type="button" data-action="show-old-passcode">Bring
-    its progress</button></div></section>`;
+    its progress</button></div>`,
+  );
 }
 
 /** The account's name with Sign out, or the demo's name with the Switch tracker button. */
 function trackerGroupHtml() {
   if (state.isAccount) return accountGroupHtml();
-  return `<section class="settings-group" aria-label="Tracker">
-    <div class="settings-row"><span>${escapeHtml(state.label)}</span>
+  return settingsGroupHtml(
+    'Tracker',
+    `<div class="settings-row"><span>${escapeHtml(state.label)}</span>
     <button class="settings-switch-button" type="button" data-action="switch-tracker">Switch
-    tracker</button></div></section>`;
+    tracker</button></div>`,
+  );
 }
 
 /** The two tabs at the top: General (the settings) and Data (the stats). */
@@ -87,23 +96,26 @@ function reviewDaysHtml(days) {
     ? `${wheelHtml(days)}<button class="settings-switch-button settings-done" type="button"
         id="review-days-done">Done</button>`
     : '';
-  return `<section class="settings-group" aria-label="Review after Complete">
-      <div class="settings-row"><span id="review-days-label">Mark for review after
+  return settingsGroupHtml(
+    'Review after Complete',
+    `<div class="settings-row"><span id="review-days-label">Mark for review after
       Complete</span>
       <button class="settings-switch-button" type="button" id="review-days-button"
         aria-expanded="${wheelOpen}" aria-controls="review-days-summary">${dayText(days)}</button>
       </div>${wheel}
-      <p class="settings-hint" id="review-days-summary">${summaryText(days)}</p>
-    </section>`;
+      <p class="settings-hint" id="review-days-summary">${summaryText(days)}</p>`,
+  );
 }
 
 /** The General tab: dark mode, review after, days off, mentors, staff pages, then the account. */
 function generalHtml(days) {
-  return `<section class="settings-group" aria-label="Appearance">
-      <label class="settings-row"><span>Dark mode</span>
+  const appearance = settingsGroupHtml(
+    'Appearance',
+    `<label class="settings-row"><span>Dark mode</span>
       <input class="switch" id="dark-mode-switch" type="checkbox" role="switch"
-        ${isDarkMode() ? 'checked' : ''}></label>
-    </section>
+        ${isDarkMode() ? 'checked' : ''}></label>`,
+  );
+  return `${appearance}
     ${reviewDaysHtml(days)}
     ${daysOffHtml()}
     ${mentorsGroupHtml()}${staffLinksHtml()}${trackerGroupHtml()}`;
@@ -114,7 +126,10 @@ function generalHtml(days) {
  * review-days wheel closed; `keepWheel` keeps it as it was, for a redraw in place.
  */
 export function renderSettingsScreen(showData = false, keepWheel = false) {
-  if (!keepWheel) wheelOpen = false;
+  if (!keepWheel) {
+    wheelOpen = false;
+    forgetOpenSettingsGroup(); // a fresh visit starts with every group closed
+  }
   if (openDrum) saveNow(openDrum); // a turn not yet saved is kept
   openDrum = null;
   const days = getReviewAfterDays();

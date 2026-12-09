@@ -70,6 +70,9 @@ export const state = {
   scenarioLevel: '',
   scenarioDebriefId: null,
   scenarioSavedId: null, // the scenario whose run was just saved: its screen offers what next
+  // A scenario opened from a mentee's page in the manager view: { scenarioHash, mentee } (their
+  // account id), so its Finish starts on saving to them (MV-M). Memory only.
+  runFor: null,
   // Feature 7, kept on this phone only (see updateState.js), never sent to the backend.
   updateAvailable: false,
   updateInProgress: false,

@@ -377,6 +377,58 @@ begin
 end;
 $$;
 
+-- A mentor saves a scenario run they ran for their mentee (MV-M): the run is added to the
+-- mentee's own record of that scenario, as the app would save it on the mentee's phone, so the
+-- history trigger logs it and the mentee's app picks it up at its next sync. Only a mentor
+-- linked to that mentee may. Keeps the newest 3 runs and stays under the entry's 5000
+-- characters, as the app does (withScenarioRun).
+create or replace function public.add_mentee_run(mentee uuid, scenario text, run jsonb)
+returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  entry_id text := 'scenario-run-' || scenario;
+  saved public.entries%rowtype;
+  saved_record jsonb;
+  runs jsonb;
+  saved_count int;
+  next_note text;
+  kept int;
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.mentor_links ml where ml.mentor_id = auth.uid() and ml.mentee_id = mentee
+  ) then
+    raise exception 'Only their mentor can save a run for this person';
+  end if;
+  if scenario !~ '^[A-Za-z0-9_-]{1,27}$' or jsonb_typeof(run) <> 'object'
+    or jsonb_typeof(run -> 'at') <> 'number' or jsonb_typeof(run -> 'struggled') <> 'array'
+    or char_length(run::text) > 4000 then
+    raise exception 'Not a scenario run';
+  end if;
+  select * into saved from public.entries e where e.user_id = mentee and e.id = entry_id for update;
+  saved_record := private.try_json(saved.n);
+  runs := case when jsonb_typeof(saved_record -> 'runs') = 'array' then saved_record -> 'runs' else '[]' end;
+  saved_count := greatest(
+    coalesce(case when jsonb_typeof(saved_record -> 'count') = 'number' then (saved_record ->> 'count')::int end, 0),
+    jsonb_array_length(runs)
+  );
+  runs := jsonb_build_array(run) || runs;
+  kept := least(jsonb_array_length(runs), 3);
+  loop
+    next_note := jsonb_build_object(
+      'count', saved_count + 1,
+      'runs', (select coalesce(jsonb_agg(r.value order by r.ord), '[]')
+               from jsonb_array_elements(runs) with ordinality r(value, ord) where r.ord <= kept)
+    )::text;
+    exit when kept <= 1 or char_length(next_note) <= 4500;
+    kept := kept - 1;
+  end loop;
+  insert into public.entries (user_id, id, s, n, t)
+  values (mentee, entry_id, 'i', next_note,
+    greatest(coalesce(saved.t, 0) + 1, (extract(epoch from clock_timestamp()) * 1000)::bigint))
+  on conflict (user_id, id) do update set s = excluded.s, n = excluded.n, t = excluded.t;
+end;
+$$;
+
 -- The signed-in person's mentors and mentees, with names, for Settings > Account. A mentee
 -- cannot read their mentor's profile (the rules let mentors see mentees, not the other way), so
 -- the names come through here. relation is 'mentor' (they mentor me) or 'mentee'.
@@ -677,14 +729,14 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.my_mentor_links(), public.team_mentor_links(), public.viewer_entries(),
   public.claim_old_passcode(text), public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
-  public.set_team_member(uuid, uuid, boolean)
+  public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb)
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.viewer_entries(),
   public.claim_old_passcode(text), public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
-  public.set_team_member(uuid, uuid, boolean)
+  public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb)
   to authenticated;
 -- The helpers: the rules need has_role and can_view; nobody calls the rest directly.
 revoke execute on all functions in schema private from public, anon, authenticated;

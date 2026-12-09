@@ -71,6 +71,7 @@ const state = {
   trackers: [],
   history: [],
   range: recentRange(),
+  shownPerson: null, // the person page last drawn, so a redraw keeps its accordions open
   emailValue: '', // refills the sign-in email box after a message
   isOwner: false,
   isManager: false,
@@ -359,8 +360,13 @@ function personScenarios(index) {
     struggled: struggledList([state.trackers[index]]),
     competencies: competencyAverages([state.trackers[index]]),
     total: content().scenarios.length,
+    userId: state.trackers[index].userId,
   };
 }
+
+/** The ids of the accordions open on the page now. */
+const openAccordionIds = () =>
+  [...app.querySelectorAll('details.accordion[open]')].map((details) => details.id);
 
 /** Draws the screen for the current state and address. */
 function render() {
@@ -373,9 +379,14 @@ function render() {
   const index = personIndex();
   if (index !== null) {
     const person = personSummary(index);
+    // A redraw (a new date range, Refresh) keeps the same person's open sections open.
+    const openIds = index === state.shownPerson ? openAccordionIds() : [];
+    state.shownPerson = index;
     app.innerHTML = personHtml(viewer, person, overTime(index, person.label));
+    for (const id of openIds) document.getElementById(id)?.setAttribute('open', '');
     return;
   }
+  state.shownPerson = null;
   const rows = state.trackers
     .map((tracker, trackerIndex) => ({
       ...teamRow(tracker, content(), trackerScenarios(trackerIndex)),

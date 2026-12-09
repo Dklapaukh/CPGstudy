@@ -28,7 +28,8 @@ import { makeSnippet, appendComment } from './comments.js';
 import { getStatus, plural } from './logic.js';
 import { scenarioById, renderScenario, renderScenarioList } from './views/scenarioView.js';
 import { saveScenarioRun } from './scenarioRunState.js';
-import { scoreOf } from './scenarioLogic.js';
+import { saveRunForMentee, menteeRunFailure } from './mentorEvents.js';
+import { scoreOf, runForSaving } from './scenarioLogic.js';
 import { applyUpdate } from './updateState.js';
 import {
   startSession,
@@ -194,13 +195,59 @@ function readDebrief() {
 }
 
 /**
+ * Shows What next in place of Finish, with `message` above it, and brings it into view;
+ * `celebrate` plays any streak power-up once the screen is redrawn.
+ */
+function showRunSaved(scenarioId, message, celebrate = false) {
+  state.scenarioSavedId = scenarioId; // the redraw offers what next in place of Finish
+  showScenarioDebrief(null);
+  if (celebrate) showPendingCelebration();
+  byId('scenario-queue-message').textContent = message;
+  const whatNext = byId('scenario-what-next');
+  whatNext.scrollIntoView({ block: 'center' }); // the form was long: bring the choices into view
+  whatNext.focus({ preventScroll: true });
+}
+
+/**
+ * Saves a run a mentor ran for their mentee to the mentee's progress (MV-M). Nothing changes on
+ * this phone (no streak day, Learn next or level). The form stays, with why, if it fails.
+ */
+async function saveRunForMenteeFrom(button, scenario, run, mentee) {
+  const name = byId('scenario-run-for').selectedOptions[0].textContent;
+  const message = byId('scenario-queue-message');
+  button.disabled = true;
+  message.textContent = `Saving to ${name}…`;
+  try {
+    await saveRunForMentee(mentee, scenario.id, runForSaving(run));
+  } catch (error) {
+    button.disabled = false;
+    message.textContent = `${menteeRunFailure(error)} The run is not saved yet.`;
+    return;
+  }
+  state.runFor = null;
+  const score = scoreOf(run.ratings);
+  showRunSaved(
+    scenario.id,
+    `Run saved to ${name}.` +
+      (score === null ? '' : ` Score ${score}%.`) +
+      ' It shows on their phone at its next sync; ticked guidelines are not added to their Learn next.',
+  );
+}
+
+/**
  * Saves the run with its debrief (ratings and notes), adds the ticked guidelines to Guidelines
- * to learn, says the score and how many guidelines fitted, and plays any streak power-up.
+ * to learn, says the score and how many guidelines fitted, and plays any streak power-up. A run
+ * saved to a mentee goes to them instead (saveRunForMenteeFrom).
  */
 function saveScenarioDebrief(button) {
   const scenario = scenarioById(button.dataset.id);
   if (!scenario) return;
   const run = readDebrief();
+  const mentee = byId('scenario-run-for')?.value;
+  if (mentee) {
+    saveRunForMenteeFrom(button, scenario, run, mentee);
+    return;
+  }
   const { struggled } = run;
   saveScenarioRun(scenario.id, run);
   if (run.level) state.scenarioLevel = run.level; // the Scenarios screen follows the learner (SC-X)
@@ -212,20 +259,17 @@ function saveScenarioDebrief(button) {
     markJustChanged('queue-count');
     changeQueue(after);
   }
-  state.scenarioSavedId = scenario.id; // the redraw offers what next in place of Finish
-  showScenarioDebrief(null);
-  showPendingCelebration();
   const notAdded = struggled.filter((id) => !after.some((item) => item.id === id));
-  byId('scenario-queue-message').textContent =
+  showRunSaved(
+    scenario.id,
     'Run saved.' +
-    (score === null ? '' : ` Score ${score}%.`) +
-    (added ? ` Added ${plural(added, 'guideline')} to Learn next.` : '') +
-    (notAdded.length
-      ? ` ${plural(notAdded.length, 'guideline')} didn't fit (the list holds ${MAX_QUEUE_SIZE}).`
-      : '');
-  const whatNext = byId('scenario-what-next');
-  whatNext.scrollIntoView({ block: 'center' }); // the form was long: bring the choices into view
-  whatNext.focus({ preventScroll: true });
+      (score === null ? '' : ` Score ${score}%.`) +
+      (added ? ` Added ${plural(added, 'guideline')} to Learn next.` : '') +
+      (notAdded.length
+        ? ` ${plural(notAdded.length, 'guideline')} didn't fit (the list holds ${MAX_QUEUE_SIZE}).`
+        : ''),
+    true,
+  );
 }
 /** Shows the scenario again from the top, with Finish, for another run. */
 function runScenarioAgain() {

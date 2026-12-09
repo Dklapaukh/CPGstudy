@@ -3,8 +3,9 @@
  * shift colour, or 3 on, 3 off by today's day of the cycle) and days marked off by hand, with a
  * Remove button for each run of them. Its listeners are attached here; `redraw` (from
  * settingsView.js) draws Settings again after a change.
- * Depends on daysOffState.js, streakState.js and constants.js.
+ * Depends on daysOffState.js, streakState.js, settingsGroup.js and constants.js.
  */
+import { settingsGroupHtml } from './settingsGroup.js';
 import {
   savedDaysOff,
   saveRoster,
@@ -114,13 +115,15 @@ function markFormHtml(today) {
 export function daysOffHtml() {
   const today = todayNumber();
   const { roster, extraDays } = savedDaysOff();
-  return `<section class="settings-group days-off-group" aria-label="Streak days off">
-    <h2 class="stats-group__title">Streak days off</h2>
-    <p class="settings-hint">A day off neither adds to your streak nor breaks it. A quiz on a
+  return settingsGroupHtml(
+    'Streak days off',
+    `<p class="settings-hint">A day off neither adds to your streak nor breaks it. A quiz on a
     day off still counts.</p>
     ${rosterHtml(roster, today)}
     <p class="settings-row settings-row--stacked">Other days off: leave, swaps or sick days</p>
-    ${markFormHtml(today)}${markedListHtml(extraDays, today)}</section>`;
+    ${markFormHtml(today)}${markedListHtml(extraDays, today)}`,
+    'days-off-group',
+  );
 }
 
 /** Saves a change to one of the roster drop-downs. */

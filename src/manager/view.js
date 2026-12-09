@@ -6,7 +6,12 @@
  */
 import { warningHtml, studyAppHref, STUDY_APP_LINK_HTML } from '../staffPage.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
-import { SCENARIO_COMPLEXITY, SCENARIO_LOADS, SCENARIO_HASH_PREFIX } from '../constants.js';
+import {
+  SCENARIO_COMPLEXITY,
+  SCENARIO_LOADS,
+  SCENARIO_HASH_PREFIX,
+  RUN_FOR_MARKER,
+} from '../constants.js';
 import { chartSvg, CHART_KIND } from './chart.js';
 
 const PERCENT_MAX = 100;
@@ -118,8 +123,7 @@ export function overTimeHtml(range, weeks, subject) {
   );
   const percentChart = (points, title) =>
     chartSvg({ points, kind: CHART_KIND.LINE, title, unit: '%', max: PERCENT_MAX });
-  return `<section class="stats-section"><h2 class="section-title">Over time</h2>
-    ${dateRangeHtml(range)}
+  return `${dateRangeHtml(range)}
     <h3 class="chart-title">Guidelines marked complete, by week</h3>
     ${chartSvg({
       points: completions,
@@ -135,7 +139,7 @@ export function overTimeHtml(range, weeks, subject) {
       the manager view was switched on come from the saved marked dates and best and latest
       quiz scores, so earlier plays in between are not shown.</p>
     <details class="chart-data"><summary>Show these numbers as a table</summary>
-    ${weeklyTableHtml(weeks, subject)}</details></section>`;
+    ${weeklyTableHtml(weeks, subject)}</details>`;
 }
 
 /**
@@ -187,7 +191,8 @@ export function teamHtml(viewer, rows, scenarios, overTime, extras = { mentors: 
       anything was saved on the tracker. Scenario score is the average of each scenario’s
       latest rated run.</p>
     ${extras.mentors}${teamScenariosHtml(scenarios)}
-    ${overTime}${extras.owner}</main>`;
+    <section class="stats-section"><h2 class="section-title">Over time</h2>${overTime}</section>
+    ${extras.owner}</main>`;
 }
 
 /** The complexity and scene load table: runs, and average first and latest scores. */
@@ -271,10 +276,12 @@ function teamScenariosHtml({ totals, groups, struggled, competencies }) {
 }
 
 /** A scenario's name as a link that opens it in the study app, in a new tab so this page stays put. */
-const scenarioLinkHtml = (scenario) =>
-  `<a class="person-link" target="_blank" rel="noopener"
-    href="${escapeHtml(studyAppHref(`#${SCENARIO_HASH_PREFIX}${scenario.id}`))}">` +
-  `${escapeHtml(scenario.title)}</a>`;
+const scenarioLinkHtml = (scenario, userId) => {
+  // With their account id, Finish in the app starts on saving the run to them (MV-M).
+  const forThem = userId ? `${RUN_FOR_MARKER}${userId}` : '';
+  const href = studyAppHref(`#${SCENARIO_HASH_PREFIX}${scenario.id}${forThem}`);
+  return `<a class="person-link" target="_blank" rel="noopener" href="${escapeHtml(href)}">${escapeHtml(scenario.title)}</a>`;
+};
 
 const presentationText = (scenario) =>
   escapeHtml(SCENARIO_COMPLEXITY[scenario.complexity]?.short || NO_VALUE);
@@ -284,26 +291,28 @@ const presentationText = (scenario) =>
  * own scores, then the ones not run yet (folded). Each name opens the scenario in the study app.
  * `scenarios` is { rows, notRun } from main.js.
  */
-function personScenariosHtml({ rows, notRun }) {
+function personScenariosHtml({ rows, notRun, userId }) {
   const runLines = rows.map(
     (row) =>
-      `<th scope="row">${scenarioLinkHtml(row)}</th>` +
+      `<th scope="row">${scenarioLinkHtml(row, userId)}</th>` +
       numberCells([row.runs, percentText(row.latest), escapeHtml(dateText(row.lastAt))]),
   );
   const runTable = rows.length
     ? tableHtml('Scenarios they have run', ['Scenario', 'Runs', 'Latest', 'Last run'], runLines)
     : '<p class="subtitle">No scenarios run yet.</p>';
   const notRunItems = notRun
-    .map((scenario) => `<li>${scenarioLinkHtml(scenario)} · ${presentationText(scenario)}</li>`)
+    .map(
+      (scenario) =>
+        `<li>${scenarioLinkHtml(scenario, userId)} · ${presentationText(scenario)}</li>`,
+    )
     .join('');
   const notRunList = notRun.length
     ? `<details class="chart-data"><summary>Not run yet (${notRun.length})</summary>
         <ul class="scenario-not-run">${notRunItems}</ul></details>`
     : '';
-  return `<section class="stats-section"><h2 class="section-title">Scenarios</h2>
-    ${runTable}${notRunList}
-    <p class="stats-note">Tap a scenario to open it in the study app. Their scores are shown here;
-      a run counts for them when it is finished on their phone.</p></section>`;
+  return `${runTable}${notRunList}
+    <p class="stats-note">Tap a scenario to run it in the study app on this phone. At Finish, the
+      run is saved to them${userId ? '' : ' (choose them under “Save this run to”)'}.</p>`;
 }
 
 /**
@@ -322,15 +331,14 @@ function personScenarioDetailHtml({ totals, groups, rows, struggled, competencie
   const lastRunTable = struggledLines.length
     ? tableHtml('Struggled with in the latest run', ['Scenario', 'Guidelines'], struggledLines)
     : '';
-  return `<section class="stats-section"><h2 class="section-title">Scenario scores</h2>
-    ${scenarioTilesHtml(totals, total)}
+  return `    ${scenarioTilesHtml(totals, total)}
     ${competenciesHtml(competencies)}
     ${scenarioGroupsHtml(groups, false)}
     <h3 class="chart-title">Guidelines struggled with</h3>
     ${struggledHtml(struggled, false)}
     ${lastRunTable}
     <p class="stats-note">${SCENARIO_SCORE_NOTE} Debrief notes stay on the tracker and are not
-      shown here.</p></section>`;
+      shown here.</p>`;
 }
 
 /** The guidelines table of the person screen: one line for all sections, then one each. */
@@ -338,12 +346,11 @@ function guidelinesHtml(overall, sections) {
   const line = (name, counts) =>
     `<th scope="row">${escapeHtml(name)}</th>` +
     numberCells([counts.incomplete, counts.review, counts.complete, counts.total]);
-  return `<section class="stats-section"><h2 class="section-title">Guidelines</h2>
-    ${tableHtml(
-      'Guidelines by section',
-      ['Section', 'Incomplete', 'For review', 'Complete', 'Total'],
-      [line('All sections (without Medicines)', overall), ...sections.map((s) => line(s.name, s))],
-    )}</section>`;
+  return tableHtml(
+    'Guidelines by section',
+    ['Section', 'Incomplete', 'For review', 'Complete', 'Total'],
+    [line('All sections (without Medicines)', overall), ...sections.map((s) => line(s.name, s))],
+  );
 }
 
 /** The guideline quizzes table of the person screen. `quizzesTotal` is how many quizzes exist. */
@@ -366,11 +373,9 @@ function quizzesHtml(quizRows, quizzesTotal) {
         rows,
       )
     : '';
-  return `<section class="stats-section"><h2 class="section-title">Guideline quizzes</h2>
-    <p class="subtitle">${quizRows.length} of ${quizzesTotal} quizzes completed.</p>${table}
+  return `<p class="subtitle">${quizRows.length} of ${quizzesTotal} quizzes completed.</p>${table}
     <p class="stats-note">Plays are counted only from the day the manager view was switched on.
-      Before that the app kept just the best and the most recent score of each quiz.</p>
-    </section>`;
+      Before that the app kept just the best and the most recent score of each quiz.</p>`;
 }
 
 /** A row of labelled numbers. `tiles` is [[label, value], …]. */
@@ -386,12 +391,36 @@ function tilesHtml(tiles) {
 }
 
 /**
+ * A section folded into an accordion (MV-L): its title is the tap target; closed at first.
+ * `id` keeps it open across a redraw; `body` is ready-made markup.
+ */
+const accordionHtml = (id, title, body) =>
+  `<details class="stats-section accordion" id="${id}"><summary>` +
+  `<h2 class="section-title">${escapeHtml(title)}</h2></summary>${body}</details>`;
+
+/**
  * The person screen (MV-K): a few headline numbers and their scenarios first; everything else
  * folded under "More detail". `person` is { label, overall, sections, quizRows, quizzesTotal,
  * medicines, flashcards, scenarios, general } from main.js; `overTime` is ready-made chart markup.
  */
 export function personHtml(viewer, person, overTime) {
   const { overall, medicines, flashcards, general, scenarios } = person;
+  const medicinesBody = `${tilesHtml([
+    ['Medicines incomplete', medicines.incomplete],
+    ['Medicines for review', medicines.review],
+    ['Medicines complete', medicines.complete],
+    ['Flashcards learnt', `${flashcards.learnt} of ${flashcards.total}`],
+    ['Flashcards due today', flashcards.due],
+  ])}
+    <p class="stats-note">A flashcard counts as learnt while its next review is a day or more
+      after its last answer (it was answered Hard, Good or Easy). ${flashcards.started}
+      flashcards have been started.</p>`;
+  const generalBody = tilesHtml([
+    ['Marked complete, last 7 days', general.completionsLast7Days],
+    ['Marked complete, last 30 days', general.completionsLast30Days],
+    ['Average highest quiz score', percentText(general.averageBestScore)],
+    ['Quiz plays counted', general.quizPlaysRecorded],
+  ]);
   return `${coverHtml(`Signed in as ${viewer.name}`, SIGNED_IN_BUTTONS)}
     <main class="page-padding">${warningHtml(viewer.message)}
     <a class="back-link" href="#">‹ Team</a>
@@ -409,28 +438,13 @@ export function personHtml(viewer, person, overTime) {
       ])}
       <p class="stats-note">Guideline counts leave out the Medicines section. Average scores are
         of the most recent quiz or scenario run.</p></section>
-    ${personScenariosHtml(scenarios)}
-    <details class="more-detail"><summary>More detail</summary>
-    ${guidelinesHtml(overall, person.sections)}
-    ${quizzesHtml(person.quizRows, person.quizzesTotal)}
-    <section class="stats-section"><h2 class="section-title">Medicines</h2>
-      ${tilesHtml([
-        ['Medicines incomplete', medicines.incomplete],
-        ['Medicines for review', medicines.review],
-        ['Medicines complete', medicines.complete],
-        ['Flashcards learnt', `${flashcards.learnt} of ${flashcards.total}`],
-        ['Flashcards due today', flashcards.due],
-      ])}
-      <p class="stats-note">A flashcard counts as learnt while its next review is a day or more
-        after its last answer (it was answered Hard, Good or Easy). ${flashcards.started}
-        flashcards have been started.</p></section>
-    ${personScenarioDetailHtml(scenarios)}
-    <section class="stats-section"><h2 class="section-title">General</h2>
-      ${tilesHtml([
-        ['Marked complete, last 7 days', general.completionsLast7Days],
-        ['Marked complete, last 30 days', general.completionsLast30Days],
-        ['Average highest quiz score', percentText(general.averageBestScore)],
-        ['Quiz plays counted', general.quizPlaysRecorded],
-      ])}</section>
-    ${overTime}</details></main>`;
+    <div class="accordions">
+    ${accordionHtml('fold-scenarios', 'Scenarios', personScenariosHtml(scenarios))}
+    ${accordionHtml('fold-guidelines', 'Guidelines', guidelinesHtml(overall, person.sections))}
+    ${accordionHtml('fold-quizzes', 'Guideline quizzes', quizzesHtml(person.quizRows, person.quizzesTotal))}
+    ${accordionHtml('fold-medicines', 'Medicines', medicinesBody)}
+    ${accordionHtml('fold-scenario-scores', 'Scenario scores', personScenarioDetailHtml(scenarios))}
+    ${accordionHtml('fold-general', 'General', generalBody)}
+    ${accordionHtml('fold-over-time', 'Over time', overTime)}
+    </div></main>`;
 }
