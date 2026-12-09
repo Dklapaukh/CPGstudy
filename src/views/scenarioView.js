@@ -332,7 +332,8 @@ function nextScenario() {
 
 /**
  * Shown in place of Finish once a run is saved: where to go next. The next scenario up at the
- * learner's level (or a note that the level is done), the Scenarios list, or the Activities home.
+ * learner's level (or a note that the level is done), this one again, the Scenarios list, or
+ * the Activities home.
  */
 function whatNextHtml() {
   const next = nextScenario();
@@ -345,6 +346,8 @@ function whatNextHtml() {
     aria-labelledby="scenario-what-next-title">
     <h2 class="scenario-group-title" id="scenario-what-next-title">What next?</h2>
     ${nextLink}
+    <button class="scenario-queue-button" type="button" data-action="scenario-run-again">
+      Run it again</button>
     <a class="scenario-queue-button scenario-next-link" href="#${SCENARIOS_HASH}">All scenarios</a>
     <a class="scenario-queue-button scenario-next-link" href="#${ACTIVITIES_HASH}">Activities home</a>
     </section>`;

@@ -70,7 +70,8 @@ the backend doesn't change. The list shows "✓ Run <date> · <score>%", and the
 its debriefs, folded. A score only compares well when the same mentor rates consistently.
 
 Saving the run replaces Finish with **What next?** (SC-Y): the next scenario up at the learner's
-level (or a note that the level is done), All scenarios, or Activities home. It shows once,
+level (or a note that the level is done), Run it again (the same scenario from the top),
+All scenarios, or Activities home. It shows once,
 straight after the save; opening the scenario again shows Finish.
 
 ## Reviewing scenarios (editors)
@@ -156,4 +157,5 @@ next (for the mentor)". Staff jobs are not sent through the app: see
   dropdowns and Complexity and Patients chips (the tags stay, and the progress table uses them).
   The benchmark sets stay as they are; editors will review them as users grow.
 - SC-Y (owner, 10 Dec 2026): saving a run no longer leaves the learner at the top of the same
-  scenario; a What next? card offers the next scenario, the Scenarios list or Activities home.
+  scenario; a What next? card offers the next scenario, the Scenarios list or Activities home. Run it
+  again added the same day (owner).

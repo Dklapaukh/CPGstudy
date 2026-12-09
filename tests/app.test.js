@@ -1168,11 +1168,15 @@ test('Scenarios open from Activities; a guideline opened from one links back to 
   assert.match(debrief, /Score: 67% \(/);
   assert.match(debrief, /Structured assessment: Independent/);
   assert.match(debrief, /Learner’s level\s*Level 2/);
+  assert.ok($('#scenario-what-next [data-action="scenario-run-again"]'), 'Run it again is offered');
   const nextLinks = $$('#scenario-what-next a').map((link) => link.getAttribute('href'));
   assert.equal(nextLinks.length, 3, 'Next scenario, All scenarios and Activities home');
   assert.match(nextLinks[0], /^#scenario-(?!long-lie)/, 'the next one up, not the same one');
   assert.deepEqual(nextLinks.slice(1), ['#scenarios', '#activities']);
   assert.ok(!$('[data-action="scenario-finish"]'), 'no Finish straight after the save');
+  click($('[data-action="scenario-run-again"]'));
+  assert.ok($('[data-action="scenario-finish"]'), 'Run it again shows the scenario with Finish');
+  assert.ok(!$('#scenario-what-next'));
   dom.window.location.hash = '#scenarios';
   await sleep(30);
   assert.equal(

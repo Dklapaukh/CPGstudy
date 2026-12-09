@@ -3,6 +3,10 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-10: What next? after a scenario run also offers Run it again (SC-Y).
+
 ## Release 2026-12-10
 
 - 2026-12-10: Activity families get their own colour (medicines purple, guidelines blue, scenarios

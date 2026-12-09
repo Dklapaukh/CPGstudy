@@ -227,6 +227,11 @@ function saveScenarioDebrief(button) {
   whatNext.scrollIntoView({ block: 'center' }); // the form was long: bring the choices into view
   whatNext.focus({ preventScroll: true });
 }
+/** Shows the scenario again from the top, with Finish, for another run. */
+function runScenarioAgain() {
+  showScenarioDebrief(null);
+  window.scrollTo(0, 0);
+}
 const removeGuidelineFromQueue = (button) =>
   changeQueue(removeFromQueue(getQueue(), button.dataset.id));
 
@@ -499,6 +504,7 @@ const clickActions = {
   'scenario-finish': () => showScenarioDebrief(state.scenarioReturn),
   'scenario-finish-cancel': () => showScenarioDebrief(null),
   'scenario-finish-save': saveScenarioDebrief,
+  'scenario-run-again': runScenarioAgain,
   comment: addComment,
   'toggle-heading': toggleHeading,
   'quiz-start': changeQuiz(startSession),
