@@ -75,9 +75,6 @@ html {
 :root[data-text-size='large'] {
   font-size: 115%;
 }
-:root[data-text-size='xlarge'] {
-  font-size: 122%;
-}
 /* Font (Settings > Appearance). */
 :root {
   --font-phone: system-ui, -apple-system, Roboto, 'Helvetica Neue', 'Segoe UI', sans-serif;
@@ -3924,19 +3921,11 @@ ul.sort-piece__text {
   font-size: clamp(0.7rem, 3vw, 0.9rem);
   white-space: nowrap;
 }
-/* Extra large text on a narrow phone: the progress card's parts sit closer together. */
-:root[data-text-size='xlarge'] .home-header .overall-progress {
-  gap: 0.6rem;
-}
-:root[data-text-size='xlarge'] .home-header .progress-legend {
-  min-width: 0;
-}
 /* Larger text: rows of chips wrap instead of being cut off. */
-:is(:root[data-text-size='large'], :root[data-text-size='xlarge'])
-  :is(.home-header .filter-chips, .scenario-level-chips) {
+:root[data-text-size='large'] :is(.home-header .filter-chips, .scenario-level-chips) {
   flex-wrap: wrap;
 }
-:is(:root[data-text-size='large'], :root[data-text-size='xlarge']) .home-header .filter-chip {
+:root[data-text-size='large'] .home-header .filter-chip {
   flex-basis: 40%;
 }
 .scenario-theme-setting {

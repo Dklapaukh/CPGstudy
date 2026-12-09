@@ -3,9 +3,8 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-10 (Appearance settings)
 
-- 2026-12-10: Extra large text reduced from 130% to 122%.
 - 2026-12-10: Settings > Appearance: theme (Light, Dark, Match my phone), text size and font, under a plain
   heading instead of an accordion (MV-N).
 

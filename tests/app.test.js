@@ -901,8 +901,8 @@ test('the Settings screen changes the appearance and sets the review days with t
   assert.equal(dom.window.localStorage.getItem('eas-cpg-theme-v1'), 'dark');
   setAppearance('theme', 'phone');
   assert.equal(page.theme, 'light', 'this phone is not dark');
-  setAppearance('textSize', 'xlarge');
-  assert.equal(page.textSize, 'xlarge');
+  setAppearance('textSize', 'large');
+  assert.equal(page.textSize, 'large');
   assert.equal($('#easy-read-font'), null, 'the Easy read font is not downloaded until chosen');
   setAppearance('font', 'easy');
   assert.equal(page.font, 'easy');

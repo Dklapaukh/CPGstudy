@@ -15,7 +15,7 @@ export const APPEARANCE = {
   textSize: {
     label: 'Text size',
     storageKey: TEXT_SIZE_STORAGE_KEY,
-    choices: { default: 'Default', small: 'Small', large: 'Large', xlarge: 'Extra large' },
+    choices: { default: 'Default', small: 'Small', large: 'Large' },
   },
   font: {
     label: 'Font',
