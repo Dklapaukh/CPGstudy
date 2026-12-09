@@ -20,7 +20,9 @@ It uses the same guideline data and Supabase account as the study app and is pub
   26 Nov 2026, are left out); the guidelines most often ticked as struggled. Scores count both
   kinds of run, so they stay one simple trend. A person page also
   lists each scenario run with its runs, first, latest and change in score, last run date and
-  the guidelines struggled with in the latest run. Debrief notes are never sent.
+  the guidelines struggled with in the latest run. Debrief notes are never sent. Each scenario's
+  name opens it in the study app in a new tab, and "open all the scenarios" opens the list, so a
+  mentor can run one with their mentee (MV-J).
 - **Over time**: a From and To date and three charts by week, guidelines marked complete, the
   average guideline quiz score and the average scenario score. On the team page they cover everyone; on a person page, that
   person. "Show these numbers as a table" is under the charts.
@@ -33,7 +35,7 @@ table: pick a Mentor and a Mentee from the team and press "Make them their mento
 has Remove. Both people must be in that manager's team. The owner also gets **People and
 roles** and **Reset a password** at the end of the page: tick Manager or Editor for any
 account, and choose a manager to tick who is in their team. A manager or owner reaches the page
-from the study app's Settings, Staff pages.
+from the study app's Settings, Staff pages, and a **Study app** button in the header goes back.
 
 Every scenario run is logged in the `history` table with its score; runs saved earlier are taken
 from the person's entries, which keep the last 3 per scenario.
@@ -80,3 +82,6 @@ Claude's choices, 16 Nov 2026 (say if any should change):
   runs alike. Rejected: separate trends for competency-rated runs, per-competency trends.
 - SB-O (6 Dec 2026): passcode sign-in, the Managers and Assignments tabs (MV-B, MV-G) and the
   Apps Script "stats" reply are gone; the page reads Supabase (`src/manager/supabaseStats.js`).
+- MV-J (Claude, 10 Dec 2026; owner asked to reach mentees' scenarios and to link back to the app):
+  scenario names on a person page and an "open all the scenarios" link open the study app in a
+  new tab; a Study app button sits in the header of the manager and editor pages.

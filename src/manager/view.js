@@ -4,9 +4,14 @@
  * All names and labels are typed by people, so they are escaped before they reach the page.
  * Depends on logic.js, constants.js, staffPage.js and chart.js.
  */
-import { warningHtml } from '../staffPage.js';
+import { warningHtml, studyAppHref, STUDY_APP_LINK_HTML } from '../staffPage.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
-import { SCENARIO_COMPLEXITY, SCENARIO_LOADS } from '../constants.js';
+import {
+  SCENARIO_COMPLEXITY,
+  SCENARIO_LOADS,
+  SCENARIO_HASH_PREFIX,
+  SCENARIOS_HASH,
+} from '../constants.js';
 import { chartSvg, CHART_KIND } from './chart.js';
 
 const PERCENT_MAX = 100;
@@ -24,11 +29,11 @@ const shortDate = (milliseconds) =>
 const numberCells = (values) =>
   values.map((value) => `<td class="stats-table__number">${value}</td>`).join('');
 
-/** The green banner at the top of every screen, with optional buttons on the right. */
+/** The green banner at the top of every screen: a Study app link, then any other buttons. */
 export function coverHtml(subtitle, buttonsHtml = '', pageName = 'Manager view') {
   return `<header class="cover manager-cover">
     <div class="top-bar"><b class="tracker-label">${escapeHtml(pageName)}</b>
-      <div class="top-bar__buttons">${buttonsHtml}</div></div>
+      <div class="top-bar__buttons">${STUDY_APP_LINK_HTML}${buttonsHtml}</div></div>
     <h1>Emergency Ambulance Service</h1>
     <p>Clinical Practice Guidelines</p>
     <small>${escapeHtml(subtitle)}</small>
@@ -282,7 +287,10 @@ function teamScenariosHtml({ totals, groups, struggled, competencies }) {
 function personScenariosHtml({ totals, groups, rows, struggled, competencies, total }) {
   const scenarioLines = rows.map(
     (row) =>
-      `<th scope="row">${escapeHtml(row.title)}</th>` +
+      // The title opens the scenario in the study app, in a new tab so this page stays put.
+      `<th scope="row"><a class="person-link" target="_blank" rel="noopener"
+        href="${escapeHtml(studyAppHref(`#${SCENARIO_HASH_PREFIX}${row.id}`))}">` +
+      `${escapeHtml(row.title)}</a></th>` +
       numberCells([
         escapeHtml(SCENARIO_COMPLEXITY[row.complexity]?.short || NO_VALUE),
         escapeHtml(SCENARIO_LOADS[row.load]?.short || NO_VALUE),
@@ -316,6 +324,10 @@ function personScenariosHtml({ totals, groups, rows, struggled, competencies, to
     ${competenciesHtml(competencies)}
     ${scenarioGroupsHtml(groups, false)}
     ${table}
+    <p class="subtitle">${rows.length ? 'Tap a scenario to open it in the study app, or' : 'You can'}
+      <a class="person-link" target="_blank" rel="noopener"
+        href="${studyAppHref(`#${SCENARIOS_HASH}`)}">open all the scenarios</a>
+      to run one with them.</p>
     <h3 class="chart-title">Guidelines struggled with</h3>
     ${struggledHtml(struggled, false)}
     <p class="stats-note">${SCENARIO_SCORE_NOTE} Debrief notes stay on the tracker and are not

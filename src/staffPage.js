@@ -13,6 +13,15 @@ export const noteHtml = (text) => `<p class="editor-note">${text}</p>`;
 export const actionButtonHtml = (action, label, data = '', style = 'switch-button') =>
   `<button class="${style}" type="button" data-action="${action}"${data}>${label}</button>`;
 
+/**
+ * The study app's address from a staff page: they sit beside index.html, so a relative link keeps
+ * the preview on the preview. `hash` opens a screen (for example `#scenarios`).
+ */
+export const studyAppHref = (hash = '') => `./${hash}`;
+
+/** The top-bar link back to the study app, styled like the buttons beside it. */
+export const STUDY_APP_LINK_HTML = `<a class="switch-button" href="${studyAppHref()}">Study app</a>`;
+
 /** The escaped ` data-id="…"` attribute that tells an action which item it is for. */
 export const dataIdAttr = (id) => ` data-id="${escapeHtml(id)}"`;
 

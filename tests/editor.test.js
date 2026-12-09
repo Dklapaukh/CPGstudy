@@ -334,6 +334,7 @@ before(() => {
 test('page: sign in, find a guideline, edit a card, and undo the edit', async () => {
   await import('../src/editor/main.js');
   await sleep(20);
+  assert.ok($('.top-bar a[href="./"]'), 'Study app link on the sign-in screen');
   $('#staff-email').value = EDITOR.email;
   $('#staff-password').value = 'nope';
   submit($('#staff-sign-in-form'));
@@ -343,6 +344,7 @@ test('page: sign in, find a guideline, edit a card, and undo the edit', async ()
   $('#staff-password').value = EDITOR.password;
   submit($('#staff-sign-in-form'));
   await sleep(30);
+  assert.ok($('.top-bar a[href="./"]'), 'Study app link once signed in');
   const search = $('#editor-search');
   search.value = 'amiodarone';
   search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));

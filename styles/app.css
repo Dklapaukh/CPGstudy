@@ -181,6 +181,12 @@ h1 {
   cursor: pointer;
   min-height: 40px;
 }
+/* A link drawn as a switch button (the staff pages' "Study app"). */
+a.switch-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
 .sync-status {
   font-size: 0.75rem;
   opacity: 0.8;

@@ -10,7 +10,13 @@
  * Depends on logic.js, constants.js, quizDoses.js, questionEdits.js, staffPage.js,
  * views/templates.js, views/quizMarkup.js and questions.js.
  */
-import { warningHtml, noteHtml, actionButtonHtml, dataIdAttr } from '../staffPage.js';
+import {
+  warningHtml,
+  noteHtml,
+  actionButtonHtml,
+  dataIdAttr,
+  STUDY_APP_LINK_HTML,
+} from '../staffPage.js';
 import { escapeHtml } from '../logic.js';
 import { DEFAULT_HEADER_COLOUR } from '../constants.js';
 import { EDIT_FIELDS, LIST_FIELDS, REVIEW, hasChosenWrong } from '../questionEdits.js';
@@ -50,7 +56,7 @@ const FIELD_HINTS = {
   wrong: 'One per line. Leave empty to have them chosen at random each time.',
 };
 const NONE = '(none)';
-export const SIGNED_IN_BUTTONS = `<div class="top-bar__buttons">
+export const SIGNED_IN_BUTTONS = `<div class="top-bar__buttons">${STUDY_APP_LINK_HTML}
   <button class="switch-button" type="button" data-action="refresh">Refresh</button>
   <button class="switch-button" type="button" data-action="sign-out">Sign out</button></div>`;
 const PUBLISH_NOTE = 'Saved edits reach the app the next morning.';
@@ -67,7 +73,11 @@ const asText = (value) => (Array.isArray(value) ? value.join('\n') : String(valu
  * The sign-in screen: `accountFormHtml` is the sign-in form (staffSupabase.js) with any message.
  */
 export function signInHtml(accountFormHtml) {
-  return `${coverHtml({ labelHtml: PAGE_NAME, subtitleHtml: 'Quiz question and scenario editor · sign in' })}
+  return `${coverHtml({
+    labelHtml: PAGE_NAME,
+    buttonHtml: `<div class="top-bar__buttons">${STUDY_APP_LINK_HTML}</div>`,
+    subtitleHtml: 'Quiz question and scenario editor · sign in',
+  })}
     <main class="page-padding">${accountFormHtml}${aiNoticeHtml()}</main>`;
 }
 
