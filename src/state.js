@@ -69,6 +69,7 @@ export const state = {
   // whose Finish form is open. Memory only.
   scenarioLevel: '',
   scenarioDebriefId: null,
+  scenarioSavedId: null, // the scenario whose run was just saved: its screen offers what next
   // Feature 7, kept on this phone only (see updateState.js), never sent to the backend.
   updateAvailable: false,
   updateInProgress: false,

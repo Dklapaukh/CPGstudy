@@ -1157,9 +1157,11 @@ test('Scenarios open from Activities; a guideline opened from one links back to 
   assert.match(debrief, /Score: 67% \(/);
   assert.match(debrief, /Structured assessment: Independent/);
   assert.match(debrief, /Learner’s level\s*Level 2/);
-  click($('[data-action="scenario-finish"]'));
-  assert.equal($('#scenario-debrief-level').value, 'grad', 'the next debrief starts on it');
-  click($('[data-action="scenario-finish-cancel"]'));
+  const nextLinks = $$('#scenario-what-next a').map((link) => link.getAttribute('href'));
+  assert.equal(nextLinks.length, 3, 'Next scenario, All scenarios and Activities home');
+  assert.match(nextLinks[0], /^#scenario-(?!long-lie)/, 'the next one up, not the same one');
+  assert.deepEqual(nextLinks.slice(1), ['#scenarios', '#activities']);
+  assert.ok(!$('[data-action="scenario-finish"]'), 'no Finish straight after the save');
   dom.window.location.hash = '#scenarios';
   await sleep(30);
   assert.equal(
@@ -1184,6 +1186,10 @@ test('Scenarios open from Activities; a guideline opened from one links back to 
   assert.ok(progress.includes('Common presentation | 1 of 23 | 67%'), progress.join(' / '));
   dom.window.location.hash = '#scenario-long-lie';
   await sleep(30);
+  assert.ok(!$('#scenario-what-next'), 'what next is shown once, straight after the save');
+  click($('[data-action="scenario-finish"]'));
+  assert.equal($('#scenario-debrief-level').value, 'grad', 'the next debrief starts on it');
+  click($('[data-action="scenario-finish-cancel"]'));
   dom.window.location.hash = '#cpg-13-3';
   await sleep(30);
   assert.equal($('.back-link').textContent, '‹ Back to scenario: Long lie');

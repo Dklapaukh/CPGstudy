@@ -34,6 +34,7 @@ import {
 import { getScenarioRuns, lastLearnerLevel } from '../scenarioRunState.js';
 import {
   SCENARIOS_HASH,
+  ACTIVITIES_HASH,
   SCENARIO_HASH_PREFIX,
   SCENARIO_LEVELS,
   DEBRIEF_RATINGS,
@@ -320,14 +321,43 @@ function debriefFormHtml(scenario) {
     </section>`;
 }
 
+/** The next scenario not yet run at the level shown on the Scenarios screen, or undefined. */
+function nextScenario() {
+  const level = chosenLevel();
+  return level
+    ? nextScenarios(levelOrder(shownScenarios, level, shownSets[level]), isDone, 1)[0]
+    : undefined;
+}
+
+/**
+ * Shown in place of Finish once a run is saved: where to go next. The next scenario up at the
+ * learner's level (or a note that the level is done), the Scenarios list, or the Activities home.
+ */
+function whatNextHtml() {
+  const next = nextScenario();
+  const nextLink = next
+    ? `<a class="scenario-queue-button scenario-queue-button--main scenario-next-link"
+        href="${scenarioHref(next)}">Next scenario: ${escapeHtml(next.title)}</a>`
+    : `<p class="scenario-intro">Every ${escapeHtml(levelName(chosenLevel()))} scenario is done.
+        The Scenarios list suggests the next level.</p>`;
+  return `<section class="scenario-card scenario-what-next" id="scenario-what-next" tabindex="-1"
+    aria-labelledby="scenario-what-next-title">
+    <h2 class="scenario-group-title" id="scenario-what-next-title">What next?</h2>
+    ${nextLink}
+    <a class="scenario-queue-button scenario-next-link" href="#${SCENARIOS_HASH}">All scenarios</a>
+    <a class="scenario-queue-button scenario-next-link" href="#${ACTIVITIES_HASH}">Activities home</a>
+    </section>`;
+}
+
 /** Draws one scenario. Guidelines opened from it link back here. */
 export function renderScenario(scenario) {
   state.scenarioReturn = scenario.id;
-  const finish =
-    state.scenarioDebriefId === scenario.id
-      ? debriefFormHtml(scenario)
-      : `<button class="scenario-queue-button" type="button" data-action="scenario-finish">
+  const justSaved = state.scenarioSavedId === scenario.id;
+  state.scenarioSavedId = null; // shown once, straight after the save
+  let finish = `<button class="scenario-queue-button" type="button" data-action="scenario-finish">
           Finish scenario</button>`;
+  if (state.scenarioDebriefId === scenario.id) finish = debriefFormHtml(scenario);
+  else if (justSaved) finish = whatNextHtml();
   app.innerHTML = `<a class="back-link" href="#${SCENARIOS_HASH}">‹ Scenarios</a>
     <div class="page-padding scenario-screen">${scenarioBodyHtml(scenario)}
     ${debriefsHtml(scenario)}${finish}

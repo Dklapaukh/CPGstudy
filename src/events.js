@@ -212,6 +212,7 @@ function saveScenarioDebrief(button) {
     markJustChanged('queue-count');
     changeQueue(after);
   }
+  state.scenarioSavedId = scenario.id; // the redraw offers what next in place of Finish
   showScenarioDebrief(null);
   showPendingCelebration();
   const notAdded = struggled.filter((id) => !after.some((item) => item.id === id));
@@ -222,6 +223,9 @@ function saveScenarioDebrief(button) {
     (notAdded.length
       ? ` ${plural(notAdded.length, 'guideline')} didn't fit (the list holds ${MAX_QUEUE_SIZE}).`
       : '');
+  const whatNext = byId('scenario-what-next');
+  whatNext.scrollIntoView({ block: 'center' }); // the form was long: bring the choices into view
+  whatNext.focus({ preventScroll: true });
 }
 const removeGuidelineFromQueue = (button) =>
   changeQueue(removeFromQueue(getQueue(), button.dataset.id));

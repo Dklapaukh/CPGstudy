@@ -3989,6 +3989,16 @@ ul.sort-piece__text {
   color: #fff;
 }
 
+/* After a run is saved: Next scenario, All scenarios, Activities home, as full-width buttons. */
+.scenario-next-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 1rem;
+  text-align: center;
+  text-decoration: none;
+}
+
 /* A patient's long texts (assessment, treatment, follow up) keep their line breaks. */
 .scenario-long-text {
   white-space: pre-line;

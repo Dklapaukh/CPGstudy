@@ -69,6 +69,10 @@ tracker as one extra entry (`scenario-run-<id>`) holding the run count and the l
 the backend doesn't change. The list shows "✓ Run <date> · <score>%", and the scenario shows
 its debriefs, folded. A score only compares well when the same mentor rates consistently.
 
+Saving the run replaces Finish with **What next?** (SC-Y): the next scenario up at the learner's
+level (or a note that the level is done), All scenarios, or Activities home. It shows once,
+straight after the save; opening the scenario again shows Finish.
+
 ## Reviewing scenarios (editors)
 
 So later scenarios can be written better (decision 24 Nov 2026), editors grade each scenario on
@@ -151,3 +155,5 @@ next (for the mentor)". Staff jobs are not sent through the app: see
   run are offered at a time, the level's benchmark set first. Replaces SC-W's Level and Theme
   dropdowns and Complexity and Patients chips (the tags stay, and the progress table uses them).
   The benchmark sets stay as they are; editors will review them as users grow.
+- SC-Y (owner, 10 Dec 2026): saving a run no longer leaves the learner at the top of the same
+  scenario; a What next? card offers the next scenario, the Scenarios list or Activities home.
