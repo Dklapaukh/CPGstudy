@@ -58,6 +58,7 @@ import {
 } from './supabaseView.js';
 
 const PERSON_HASH_PREFIX = '#person-';
+const USER_HASH_PREFIX = '#user-';
 const DEFAULT_RANGE_WEEKS = 12;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 // How many struggled guidelines the Scenarios sections list.
@@ -284,6 +285,12 @@ function signOut() {
 
 /** The tracker number in the address ("#person-2"), or null on the team screen. */
 function personIndex() {
+  // The mentoring space links to a person by account (#user-<id>), as the list order can change.
+  if (location.hash.startsWith(USER_HASH_PREFIX)) {
+    const userId = location.hash.slice(USER_HASH_PREFIX.length);
+    const index = state.trackers.findIndex((tracker) => tracker.userId === userId);
+    return index === -1 ? null : index;
+  }
   if (!location.hash.startsWith(PERSON_HASH_PREFIX)) return null;
   const index = Number(location.hash.slice(PERSON_HASH_PREFIX.length));
   return Number.isInteger(index) && state.trackers[index] ? index : null;

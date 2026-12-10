@@ -16,6 +16,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Review or Complete sets the marked date on the list row; opening or editing notes does not.
 - The made-with-AI, study-only notice shows on the sign-in, list and guideline screens.
 - The report button is under every screen and the page holds no whole email address.
+- Mentoring space (`tests/mentoring.test.js`): a mentor sees the mentee's sections and progress
+  cards; a goal is added, checked in on, achieved and deleted; a debrief uses the template
+  headings and warns about patient details. Who may reach what: `npm run check:schema`.
 - Manager page (`tests/manager.test.js`): a wrong password shows the message; the numbers hold
   no notes; a person page shows every part; the date range redraws the charts;
   sign out clears the numbers; a sign-in the database no longer accepts signs out. With the

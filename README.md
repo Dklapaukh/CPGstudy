@@ -30,6 +30,7 @@ How each part works, one file each in `docs/`:
 - [Streak and Data tab](docs/streak-and-stats.md)
 - [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
 - [Manager view](docs/manager.md)
+- [Mentoring space](docs/mentoring.md)
 - [Editor page](docs/editor.md)
 - [Retired backend](docs/backend.md): the Apps Script backend (retired 6 Dec 2026) and the demo's decisions
 - [Supabase](docs/supabase.md): the backend with real sign-in; how it works and the steps
@@ -60,6 +61,7 @@ How each part works, one file each in `docs/`:
 | `src/updates.js`, `src/updateState.js`, `version.json`                    | Update prompt: pure logic, checking and downloading, the published date and file list.            |
 | `src/views/`                                                              | One file per screen or screen part.                                                               |
 | `manager.html`, `styles/manager.css`, `src/manager/`                      | The manager view: `main.js` (sign in, drawing), `stats.js` (pure sums), `view.js`, `chart.js`.    |
+| `mentoring.html`, `styles/mentoring.css`, `src/mentoring/`                | The mentoring space: `main.js` (sign in, state), `items.js` and `overview.js` (pure), `view.js`.  |
 | `editor.html`, `styles/editor.css`, `src/editor/`                         | The editor page: `main.js` (sign in, saving), `questions.js` (every question), `view.js`.         |
 | `src/staffPage.js`                                                        | What the manager and editor pages share: markup helpers, refusal messages, warnings.              |
 | `src/questionEdits.js`                                                    | Editors' changes to quiz questions, pure logic: applying them, finding ones to review.            |

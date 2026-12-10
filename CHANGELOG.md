@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Mentoring space (`mentoring.html`, feature 31): a shared page per mentor and mentee with goals,
+  sessions, debriefs, resources, things to discuss and mentor notes; Remove now asks first (MS-A to MS-J).
 - 2026-12-10: Continue with Microsoft (work accounts) beside Google, on the preview only until Azure is set up (SB-Q).
 
 ## Release 2026-12-10 (subscripts)

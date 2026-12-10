@@ -81,6 +81,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 28   | UX and microinteractions, six phases (section 14)                | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
+| 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Function built on `dev` 11 Dec 2026 (MS-A to MS-J); design pass next |
 
 ### 8.2 Decisions
 
@@ -124,6 +125,16 @@ says it is done.
    released them.
 2. Streak days off (feature 24) and the read-only demo (feature 26) on a phone.
 3. Done 9 Dec 2026: the owner signed in with Google on a phone; the live app recorded a 2-day streak.
+
+**Mentoring space (feature 31)**
+
+12. Add the `mentoring_items` table to the live Supabase: either tell Claude "yes, add the
+    mentoring table" (it uses your Supabase connector), or open Supabase > SQL Editor > New
+    query, paste the whole `supabase/schema.sql` and press Run (safe to repeat). Until then the
+    preview's mentoring page says the request was refused.
+13. Then try it on the preview with a mentee (https://dklapaukh.github.io/CPGstudy/preview/mentoring.html,
+    or Settings > Mentors > "mentoring space"), on a phone and a computer, and note what to
+    change for the design pass.
 
 **Microsoft sign-in (SB-Q; can be done on a phone)**
 
@@ -267,6 +278,12 @@ Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-s
 4. The security checklist (feature 27, `docs/security.md`); 8.5 items 1, 3 and 4 any time.
 5. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
+
+**Mentoring space (feature 31, `docs/mentoring.md`).** Function built on `dev` 11 Dec 2026:
+a page per mentor link with Overview, To discuss, Sessions, Goals, Debriefs, Resources and the
+mentor's own notes. Waiting for the table on the live Supabase (8.4 item 12) and the owner's
+try-out; then a design pass (MS-J: its own look, phone and computer layouts). Possible later:
+link sessions to scenario runs done for the mentee (MV-M), reminders for goal dates.
 
 Open owner questions: 8.3 item 1.
 

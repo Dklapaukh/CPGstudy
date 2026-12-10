@@ -161,8 +161,73 @@ assert.equal((await as('ben', 'select * from my_mentor_links()'))[0].relation, '
 assert.equal((await as('mgr', 'select * from team_mentor_links()')).length, 1);
 assert.equal((await as('ann', 'select * from team_mentor_links()')).length, 0, 'managers only');
 await fails('ann', 'select unassign_mentor($1, $2)', [ids.ben, ids.ann]);
+// The shared mentoring space (feature 31): Ben mentors Ann
+const pair = [ids.ben, ids.ann];
+const addItem = (who, kind, body) =>
+  as(
+    who,
+    `insert into mentoring_items (mentor_id, mentee_id, kind, body) values ($1, $2, $3, $4)
+     returning id, created_by`,
+    [...pair, kind, JSON.stringify(body)],
+  );
+const goal = (await addItem('ann', 'goal', { title: 'Airway' }))[0];
+assert.equal(goal.created_by, ids.ann, 'the database names the writer');
+await addItem('ben', 'mentor_note', { text: 'confidence' });
+await fails(
+  'ann',
+  `insert into mentoring_items (mentor_id, mentee_id, kind) values ($1, $2,
+  'mentor_note')`,
+  pair,
+);
+assert.equal((await as('ben', 'select * from mentoring_items')).length, 2, 'mentor sees both');
+assert.equal((await as('ann', 'select * from mentoring_items')).length, 1, 'mentee: no notes');
+assert.equal((await as('ed', 'select * from mentoring_items')).length, 0, 'others see none');
+await fails(
+  'ed',
+  `insert into mentoring_items (mentor_id, mentee_id, kind) values ($1, $2,
+  'goal')`,
+  pair,
+);
+await fails(
+  'ed',
+  `insert into mentoring_items (mentor_id, mentee_id, kind) values ($1, $2,
+  'goal')`,
+  [ids.ed, ids.ann],
+);
+await as(
+  'ben',
+  `update mentoring_items set done = true, created_by = $2, kind = 'resource'
+  where id = $1`,
+  [goal.id, ids.ben],
+);
+rows = await as('ann', 'select * from mentoring_items');
+assert.deepEqual(
+  [rows[0].done, rows[0].kind, rows[0].created_by, rows[0].updated_by],
+  [true, 'goal', ids.ann, ids.ben],
+  'either side changes an item; writer and kind stay',
+);
+await fails(
+  'ann',
+  `insert into mentoring_items (mentor_id, mentee_id, kind, body) values ($1,
+  $2, 'goal', $3)`,
+  [...pair, JSON.stringify({ text: 'x'.repeat(10001) })],
+);
+await addItem('ann', 'debrief_headings', { headings: ['What went well'] });
+await fails(
+  'ben',
+  `insert into mentoring_items (mentor_id, mentee_id, kind) values ($1, $2,
+  'debrief_headings')`,
+  pair,
+);
+await fails(null, 'select * from mentoring_items');
+
 await as('mgr', 'select unassign_mentor($1, $2)', [ids.ben, ids.ann]);
 assert.equal((await as('ben', 'select * from viewer_entries()')).length, 0, 'unassigned');
+assert.equal(
+  Number((await db.query('select count(*) c from mentoring_items')).rows[0].c),
+  0,
+  'removing the link removes its space',
+);
 await as('mgr', 'select assign_mentor($1, $2)', [ids.ben, ids.ann]);
 
 // A mentor saves a scenario run for their mentee (MV-M): only their mentor, kept to 3 runs.

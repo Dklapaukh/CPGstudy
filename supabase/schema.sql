@@ -15,6 +15,7 @@
 --   team_members    which people each manager sees (set by the owner, the same ways)
 --   mentor_links    which mentees each mentor sees (made by the app, SB-E)
 --   mentor_codes    one-time codes a mentor shows a mentee (made and used by the app)
+--   mentoring_items the shared mentoring space of each mentor link (feature 31, MS-A)
 --   edits           the editors' changes to questions and scenarios (the Edits tab)
 --   legacy_*        the Sheet's data, copied once, for "bring my old passcode's progress" (SB-B)
 
@@ -98,6 +99,29 @@ create table if not exists public.mentor_codes (
   mentor_id uuid not null unique references public.profiles (id) on delete cascade,
   expires_at timestamptz not null
 );
+
+-- The shared mentoring space of one mentor link (feature 31, docs/mentoring.md): to-discuss
+-- items, sessions, goals, debriefs, resources, the pair's debrief headings and the mentor's own
+-- notes. Removing the link removes its space. body holds the item's fields as JSON (MS-B).
+create table if not exists public.mentoring_items (
+  id uuid primary key default gen_random_uuid(),
+  mentor_id uuid not null,
+  mentee_id uuid not null,
+  kind text not null check (kind in
+    ('discuss', 'session', 'goal', 'debrief', 'resource', 'mentor_note', 'debrief_headings')),
+  body jsonb not null default '{}' check (length(body::text) <= 10000),
+  done boolean not null default false,
+  created_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_by uuid references public.profiles (id) on delete set null,
+  updated_at timestamptz not null default now(),
+  foreign key (mentor_id, mentee_id)
+    references public.mentor_links (mentor_id, mentee_id) on delete cascade
+);
+create index if not exists mentoring_items_pair on public.mentoring_items (mentor_id, mentee_id);
+-- One set of debrief headings per pair.
+create unique index if not exists mentoring_items_one_heading_set
+  on public.mentoring_items (mentor_id, mentee_id) where kind = 'debrief_headings';
 
 create table if not exists public.edits (
   id text primary key check (id ~ '^[A-Za-z0-9_.|-]{1,120}$'),
@@ -473,6 +497,32 @@ begin
 end;
 $$;
 
+/* ---------- The shared mentoring space (feature 31) ---------- */
+
+-- Who wrote and last changed an item, and when, come from the database, not the app. An item
+-- cannot be moved to another pair or kind.
+create or replace function private.mentoring_item_stamps() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if tg_op = 'INSERT' then
+    new.created_by := auth.uid();
+    new.created_at := now();
+  else
+    new.mentor_id := old.mentor_id;
+    new.mentee_id := old.mentee_id;
+    new.kind := old.kind;
+    new.created_by := old.created_by;
+    new.created_at := old.created_at;
+  end if;
+  new.updated_by := auth.uid();
+  new.updated_at := now();
+  return new;
+end;
+$$;
+drop trigger if exists mentoring_item_stamps on public.mentoring_items;
+create trigger mentoring_item_stamps before insert or update on public.mentoring_items
+  for each row execute function private.mentoring_item_stamps();
+
 /* ---------- The owner's password reset (SB-H) ---------- */
 
 -- No emails are sent, so a forgotten password is reset by the owner (role 'owner' in roles) on
@@ -665,6 +715,7 @@ alter table public.team_members enable row level security;
 alter table public.mentor_links enable row level security;
 alter table public.mentor_codes enable row level security;
 alter table public.edits enable row level security;
+alter table public.mentoring_items enable row level security;
 alter table public.legacy_trackers enable row level security;
 alter table public.legacy_entries enable row level security;
 alter table public.legacy_history enable row level security;
@@ -708,6 +759,16 @@ drop policy if exists "remove your mentor links" on public.mentor_links;
 create policy "remove your mentor links" on public.mentor_links
   for delete to authenticated using (mentor_id = auth.uid() or mentee_id = auth.uid());
 
+-- The mentoring space: both people of the pair read and change its items; the mentor's own
+-- notes (mentor_note) only the mentor (MS-D). The link must exist (the foreign key).
+drop policy if exists "the pair shares its mentoring space" on public.mentoring_items;
+create policy "the pair shares its mentoring space" on public.mentoring_items
+  for all to authenticated
+  using ((mentor_id = auth.uid() or mentee_id = auth.uid())
+    and (kind <> 'mentor_note' or mentor_id = auth.uid()))
+  with check ((mentor_id = auth.uid() or mentee_id = auth.uid())
+    and (kind <> 'mentor_note' or mentor_id = auth.uid()));
+
 -- Edits: anyone may read them (they are published in the app anyway); only editors change them.
 drop policy if exists "anyone reads edits" on public.edits;
 create policy "anyone reads edits" on public.edits
@@ -722,7 +783,7 @@ revoke all on public.mentor_codes, public.legacy_trackers, public.legacy_entries
   public.legacy_history, public.legacy_claims, public.claim_attempts from anon, authenticated;
 -- Nothing is open to visitors who are not signed in, except reading edits.
 revoke all on public.profiles, public.entries, public.history, public.roles,
-  public.team_members, public.mentor_links from anon;
+  public.team_members, public.mentor_links, public.mentoring_items from anon;
 
 -- Functions: only signed-in people may call the ones the app uses; each checks who is asking.
 revoke execute on function public.new_mentor_code(), public.add_mentor(text),

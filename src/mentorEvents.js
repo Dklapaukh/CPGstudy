@@ -1,7 +1,7 @@
 /*
  * Mentors in the study app (feature 25, SB-E and SB-H, docs/supabase.md), in Settings > Account:
  * a mentee adds their mentor with the one-time code shown in the mentor's app, and either side
- * can remove the link. A mentor then sees the mentee's progress, read only, on the manager page.
+ * can remove the link. The pair then share a mentoring space (mentoring.html, feature 31).
  * Only for Supabase accounts. Holds its own small state, kept per account while the app is open.
  * Depends on state.js, supabaseData.js, logic.js, views/settingsGroup.js and constants.js.
  */
@@ -17,10 +17,13 @@ import {
 import { escapeHtml } from './logic.js';
 import { MESSAGES } from './constants.js';
 
-const MANAGER_PAGE = 'manager.html';
+const MENTORING_PAGE = 'mentoring.html';
 const UNNAMED = 'No name yet';
 export const MENTOR_MESSAGES = {
   CODE_NEEDED: 'Please type your mentor’s code.',
+  REMOVE_CHECK: (name) =>
+    `Remove ${name}? This also deletes your shared mentoring space (goals, sessions, ` +
+    'debriefs and notes) for both of you.',
   CODE_NOT_FOUND:
     'That code wasn’t recognised. Codes work once and last a day: ask your mentor for a new one.',
 };
@@ -105,7 +108,8 @@ function linkRowHtml(link) {
   const role = link.relation === 'mentor' ? 'Your mentor' : 'Your mentee';
   return `<div class="settings-row"><span>${role}: ${escapeHtml(link.name || UNNAMED)}</span>
     <button class="settings-switch-button" type="button" data-action="mentor-remove"
-      data-person="${escapeHtml(link.person)}" data-relation="${escapeHtml(link.relation)}">
+      data-person="${escapeHtml(link.person)}" data-relation="${escapeHtml(link.relation)}"
+      data-name="${escapeHtml(link.name || UNNAMED)}">
       Remove</button></div>`;
 }
 
@@ -114,7 +118,6 @@ export function mentorsGroupHtml() {
   if (!state.isAccount) return '';
   const now = current();
   const links = now.links || [];
-  const hasMentees = links.some((link) => link.relation === 'mentee');
   const codeBox = now.code
     ? `<div class="success-box"><b>Your mentor code</b>
       <div class="passcode-display">${escapeHtml(now.code)}</div>
@@ -127,9 +130,10 @@ export function mentorsGroupHtml() {
   const warning = now.message
     ? `<div class="warning-message" role="alert">${escapeHtml(now.message)}</div>`
     : '';
-  const seeMentees = hasMentees
-    ? `<p class="settings-hint">See your mentees’ progress on the
-      <a href="${MANAGER_PAGE}">progress page</a>.</p>`
+  const openSpace = links.length
+    ? `<p class="settings-hint">Goals, sessions, debriefs and notes with your
+      ${links.length === 1 ? 'mentor or mentee' : 'mentors and mentees'} are in the
+      <a href="${MENTORING_PAGE}">mentoring space</a>.</p>`
     : '';
   return settingsGroupHtml(
     'Mentors',
@@ -143,7 +147,7 @@ export function mentorsGroupHtml() {
     </form>
     <div class="settings-row"><span>Mentoring someone?</span>
     <button class="settings-switch-button" type="button" data-action="mentor-show-code">Show my
-    code</button></div>${codeBox}${seeMentees}
+    code</button></div>${codeBox}${openSpace}
     <p class="settings-hint">A mentor sees your progress (marks, quiz scores, scenario ratings),
       never your notes. You can remove them at any time.</p>`,
   );
@@ -183,9 +187,13 @@ export function addMentor(redraw) {
   });
 }
 
-/** Removes a mentor or mentee; `element` is the Remove button. */
+/**
+ * Removes a mentor or mentee, once the person has said yes: it deletes the pair's shared space
+ * too (MS-G). `element` is the Remove button.
+ */
 export function removeMentorLink(element, redraw) {
-  const { person, relation } = element.dataset;
+  const { person, relation, name } = element.dataset;
+  if (!confirm(MENTOR_MESSAGES.REMOVE_CHECK(name || UNNAMED))) return Promise.resolve();
   const me = state.passcode;
   const [mentor, mentee] = relation === 'mentor' ? [person, me] : [me, person];
   return change(redraw, () =>

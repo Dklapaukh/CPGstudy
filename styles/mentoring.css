@@ -1,0 +1,333 @@
+/* Styles for the mentoring space (mentoring.html, feature 31). Loaded after app.css and built
+   on its colours, so it follows dark mode, with an indigo accent of its own so the space feels
+   apart from the study app (MS-J). Phone: tabs across the top. Wide screen: a side list. This is
+   the function-first layout; the design pass comes later. */
+:root {
+  --ms-accent: #3d4fa8;
+  --ms-accent-soft: #e6e9fb;
+  --ms-accent-text: #fff;
+  --ms-danger: var(--colour-wrong);
+}
+:root[data-theme='dark'] {
+  --ms-accent: #8c9cf0;
+  --ms-accent-soft: #24294a;
+  --ms-accent-text: #10132a;
+}
+
+.ms-page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 0 4rem;
+}
+
+/* Header */
+.ms-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1rem 0.6rem;
+  background: var(--ms-accent);
+  color: var(--ms-accent-text);
+}
+.ms-header__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ms-title {
+  flex: 1;
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.ms-header__buttons {
+  display: flex;
+  gap: 0.4rem;
+}
+.ms-header-button {
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ms-pair {
+  display: block;
+  margin: 0.4rem 0 0;
+  font-weight: 700;
+}
+.ms-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 2rem 0 0.7rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--colour-surface) var(--select-chevron) no-repeat right 0.8rem center / 0.75rem;
+  appearance: none;
+  color: var(--colour-text);
+  font: inherit;
+  font-weight: 700;
+}
+
+/* Sections: tabs on a phone, a side list on a wide screen */
+.ms-nav {
+  display: flex;
+  gap: 0.3rem;
+  overflow-x: auto;
+  padding: 0.6rem 1rem;
+  scrollbar-width: none;
+}
+.ms-tab {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 999px;
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ms-tab[aria-current='page'] {
+  border-color: var(--ms-accent);
+  background: var(--ms-accent);
+  color: var(--ms-accent-text);
+}
+.ms-count {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-left: 0.2rem;
+  border-radius: 999px;
+  background: var(--ms-accent-soft);
+  color: var(--colour-text);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.ms-main {
+  padding: 0 1rem;
+}
+.ms-sign-in,
+.ms-empty {
+  max-width: 28rem;
+  margin: 1rem auto;
+}
+@media (min-width: 900px) {
+  .ms-layout {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: 1.5rem;
+    padding: 1rem;
+  }
+  .ms-nav {
+    flex-direction: column;
+    position: sticky;
+    top: 7rem;
+    align-self: start;
+    padding: 0;
+  }
+  .ms-tab {
+    border-radius: 10px;
+    text-align: left;
+  }
+  .ms-main {
+    padding: 0;
+  }
+}
+
+/* Sections and cards */
+.ms-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ms-section h2 {
+  margin: 0.6rem 0;
+  font-size: 1.25rem;
+}
+.ms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 0.8rem;
+}
+.ms-grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+}
+.ms-list {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+@media (min-width: 900px) {
+  .ms-list {
+    grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+    align-items: start;
+  }
+}
+.ms-card {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+.ms-card h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+.ms-card h4 {
+  margin: 0.6rem 0 0.1rem;
+  font-size: 0.85rem;
+  color: var(--colour-muted);
+}
+.ms-card p {
+  margin: 0.2rem 0;
+}
+.ms-card--done {
+  opacity: 0.7;
+}
+.ms-card--form {
+  margin-top: 0.4rem;
+}
+.ms-card__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.ms-byline,
+.ms-muted {
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.ms-big {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.ms-big small {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--colour-muted);
+}
+.ms-bar {
+  width: 100%;
+  height: 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ms-accent-soft);
+  appearance: none;
+}
+.ms-bar::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--ms-accent-soft);
+}
+.ms-bar::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--ms-accent);
+}
+.ms-bar::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--ms-accent);
+}
+.ms-short-list,
+.ms-checkins {
+  margin: 0.3rem 0;
+  padding-left: 1.2rem;
+}
+
+/* Buttons */
+.ms-button,
+.ms-link-button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.ms-button {
+  border: 1px solid var(--ms-accent);
+  background: var(--colour-surface);
+  color: var(--colour-text);
+}
+.ms-button--main {
+  background: var(--ms-accent);
+  color: var(--ms-accent-text);
+}
+.ms-button--done {
+  background: var(--ms-accent-soft);
+}
+.ms-button:disabled {
+  opacity: 0.6;
+}
+.ms-link-button {
+  border: 0;
+  background: transparent;
+  color: var(--ms-accent);
+  padding: 0 0.5rem;
+}
+.ms-link-button--danger {
+  color: var(--ms-danger);
+}
+
+/* Forms */
+.ms-form {
+  display: grid;
+  gap: 0.6rem;
+}
+.ms-field {
+  display: grid;
+  gap: 0.2rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.ms-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 10px;
+  background: var(--colour-background);
+  color: var(--colour-text);
+  font: inherit;
+  font-weight: 400;
+}
+.ms-form__buttons {
+  display: flex;
+  gap: 0.4rem;
+}
+.ms-problem {
+  color: var(--ms-danger);
+  font-weight: 600;
+}
+.ms-privacy {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  background: var(--colour-wrong-soft);
+  font-size: 0.85rem;
+}
+.ms-more {
+  margin: 0.6rem 0;
+}
+.ms-more summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--ms-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
