@@ -82,7 +82,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
-| 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Built on `dev` 11 Dec 2026 (MS-A to MS-Y); waiting for the owner on the preview            |
+| 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Built on `dev` 11 Dec 2026 (MS-A to MS-AE); waiting for the owner on the preview           |
 
 ### 8.2 Decisions
 
@@ -135,11 +135,20 @@ says it is done.
 13. Done 11 Dec 2026: the owner tried it on the preview; the notes are built (MS-S to MS-V).
 15. Done 11 Dec 2026: the owner checked the Charcoal header, the Overview home and structure
     rows on the preview; the notes are built (MS-Z).
-16. On the preview's mentoring page on a phone: the header has only the Settings cog (it opens
-    the study app's Settings, where Sign out is; "‹ Mentoring" at its top leads back); the
-    Overview's section cards are two to a row, each icon in its own colour (MS-AB);
-    the Scenarios card says "N of M run". Switch to another app and back: the space reads again.
-    Then say "release", or tell Claude what to change.
+16. On the preview's mentoring page, as the mentor, with your mentee (or a second account) on
+    another phone:
+    1. Mentee adds something to discuss. Mentor: open the study app; the Mentoring tab has a red
+       dot. Open Mentoring: To discuss says "New". Open it, go back home: "New" has gone (MS-AC).
+    2. Mentor: Scenarios, "Run it with them" on one, Finish and save to the mentee. The message
+       says "Added to your Timeline together", and What next offers "‹ Back to Mentoring". Tap it:
+       the Timeline has "Ran … together, N%" (MS-AD).
+    3. Overview, "Save a summary": check both names and every section, without My notes. Tap
+       "Print or save as PDF" and save a PDF (MS-AE). In Settings > Mentors, tap Remove, read the
+       question (it mentions the summary) and tap Cancel.
+    4. Also the earlier checks: the header has only the Settings cog ("‹ Mentoring" leads back);
+       section cards two to a row, each icon its own colour; Scenarios says "N of M run".
+    Then say "release" (it goes live with Continue with Microsoft's removal), or tell Claude
+    what to change.
 
 **Supabase checks (Supabase > SQL Editor)**
 
@@ -256,7 +265,7 @@ UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J
 `docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
 is live. Study baseline recorded: all 0 (8.4 item 6). Anonymised jobs (23) wait for the two
 addresses. On `dev`, not yet released: the mentoring space (feature 31, `docs/mentoring.md`,
-MS-A to MS-AB, its table on the live Supabase) and Continue with Microsoft (SB-Q).
+MS-A to MS-AE, its table on the live Supabase) and Continue with Microsoft (SB-Q).
 
 **Next.**
 
@@ -270,10 +279,10 @@ MS-A to MS-AB, its table on the live Supabase) and Continue with Microsoft (SB-Q
    tables, the old passcode step, `scripts/sheet-to-supabase.js` and their tests; rename
    `state.passcode` (it holds the account id) in the same change.
 4. The security checklist (feature 27, `docs/security.md`); 8.5 items 1, 3 and 4 any time.
-5. Mentoring space: settled (Navy with a Charcoal header, the Overview as home on a phone,
-   MS-W, MS-X, MS-Z to MS-AB); the owner has a last look on the preview (8.4 item 16), then it can be
-   released. Possible later: link sessions to scenario runs done for
-   the mentee (MV-M), reminders for goal dates.
+5. Mentoring space: on `dev`, waiting for the owner on the preview (8.4 item 16): what's new,
+   runs on the Timeline with Back to Mentoring, and Save a summary (MS-AC to MS-AE) on top of the
+   settled look (MS-W, MS-X, MS-Z to MS-AB); then it can be released. Possible later: reminders
+   for goal dates.
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 

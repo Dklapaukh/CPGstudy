@@ -233,14 +233,19 @@ const studyRowHtml = (card, area) => `<li class="ms-list-row ms-list-row--stat f
     <progress class="ms-bar" max="100" value="${card.percent}"
       aria-label="${escapeHtml(card.title)}: ${card.percent}%"></progress></span></li>`;
 
+/** The links beside the Overview's heading: Full progress (mentor) and Save a summary (MS-AE). */
+function overviewLinksHtml(pair) {
+  const fullProgress = pair.isMentor
+    ? `<a class="ms-link-button" href="manager.html#user-${encodeURIComponent(pair.other.id)}">
+      Full progress ›</a>`
+    : '';
+  return `<div class="ms-section__links">${fullProgress}${sectionLink(SUMMARY_SECTION, 'Save a summary')}</div>`;
+}
+
 /** The Overview (MS-V, the List look): a row per section with its summary, then the study. */
 function overviewHtml(view) {
   const whose = view.pair.isMentor ? `${escapeHtml(view.pair.other.name)}’s` : 'Your';
-  const fullProgress = view.pair.isMentor
-    ? `<a class="ms-link-button" href="manager.html#user-${encodeURIComponent(view.pair.other.id)}">
-      Full progress ›</a>`
-    : '';
-  const saveSummary = sectionLink(SUMMARY_SECTION, 'Save a summary');
+
   const level = view.level;
   const rows = ['discuss', 'goals', 'debriefs', 'scenarios'].map((sectionId) =>
     summaryOf(sectionId, view),
@@ -259,7 +264,7 @@ function overviewHtml(view) {
     .map((section) => sectionCardHtml(summaryOf(section.id, view)))
     .join('');
   return `<section class="ms-section ms-overview">
-    <div class="ms-section__head"><h2>${whose} study</h2><div class="ms-section__links">${fullProgress}${saveSummary}</div></div>
+    <div class="ms-section__head"><h2>${whose} study</h2>${overviewLinksHtml(view.pair)}</div>
     <ul class="ms-list-rows ms-card ms-overview__rows">${rows.map(overviewRowHtml).join('')}</ul>
     <div class="ms-cards ms-overview__cards">${cards}</div>${recommended}
     <div class="ms-overview__study"><h3 class="ms-list-title">Study</h3>

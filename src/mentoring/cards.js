@@ -54,6 +54,12 @@ function resourceContentHtml(body) {
   return `<h3>${heading}</h3>${paragraphs(textOf(body.text))}`;
 }
 
+/** A debrief's guidelines to review as names only, for the printed summary (MS-AE). */
+const printedGuidelinesHtml = (found) =>
+  `<h4>Guidelines to review</h4><ul class="ms-guidelines">${found
+    .map((guideline) => `<li>${escapeHtml(guidelineLabel(guideline))}</li>`)
+    .join('')}</ul>`;
+
 /**
  * A debrief's guidelines to review, each opening in the study app, and the buttons that add
  * them to the "Guidelines to learn" lists (MS-P); on the printed summary, just their names.
@@ -64,10 +70,7 @@ function reviewGuidelinesHtml(item, view, isPrinted = false) {
     .map((id) => view.guidelines.find((guideline) => guideline.id === id))
     .filter(Boolean);
   if (!found.length) return '';
-  if (isPrinted) {
-    const names = found.map((guideline) => `<li>${escapeHtml(guidelineLabel(guideline))}</li>`);
-    return `<h4>Guidelines to review</h4><ul class="ms-guidelines">${names.join('')}</ul>`;
-  }
+  if (isPrinted) return printedGuidelinesHtml(found);
   const links = found
     .map(
       (guideline) =>

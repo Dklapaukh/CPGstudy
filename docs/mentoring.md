@@ -52,6 +52,18 @@ owner has tried it (MS-J).
   app's own icons and activity family colours (NV-Q), and each other section a colour of its
   own (MS-AB): To discuss teal, Timeline steel blue, Goals rose, Debriefs amber, Structure
   olive, Resources cyan, My notes grey.
+- **What's new (MS-AC):** a section the other person has added to or changed since this person
+  last opened it says "New" (on its Overview card or row and in the side list), and the study
+  app's Mentoring tab has a dot (with "(new)" for screen readers). Remembered on each phone or
+  computer by the database's change times; a space first opened on a device starts from then,
+  so nothing old shows as new. My notes are never new.
+- **Runs done together (MS-AD):** a run a mentor saves to their mentee adds a Timeline line
+  ("Ran Netball ankle together, 80%"). Scenarios opened from the space carry `?from=mentoring`,
+  so What next after the run offers "‹ Back to Mentoring" (to Scenarios), for either person.
+- **Save a summary (MS-AE):** on the Overview; opens `#summary`, one plain page of the pair's
+  progress, Timeline, goals with check-ins, debriefs, to discuss, structures and resources (never
+  My notes), with both names and the date, and "Print or save as PDF". Printing leaves out the
+  header, bars and buttons. Remove in Settings says to save one first, as it deletes the space.
 - **Forms:** what is wrong (a missing title, say) shows in the form without redrawing it, so
   nothing typed is lost (MS-Y).
 - **Privacy:** the mentee's notes on guidelines stay private; the mentor sees progress numbers
@@ -59,16 +71,19 @@ owner has tried it (MS-J).
 
 ## Where the code lives
 
-| Part                                     | File                                              |
-| ---------------------------------------- | ------------------------------------------------- |
-| Page                                     | `mentoring.html`, `styles/mentoring.css`          |
-| Start-up, state and events               | `src/mentoring/main.js`                           |
-| Items: shapes, sorting, checks (pure)    | `src/mentoring/items.js`                          |
-| Progress cards, scenario lists (pure)    | `src/mentoring/overview.js`                       |
-| Drawing: page and sections               | `src/mentoring/view.js`                           |
-| Drawing: forms, item cards, shared bits  | `src/mentoring/forms.js`, `cards.js`, `markup.js` |
-| Section icons (the study app's and more) | `src/mentoring/icons.js`                          |
-| Table and rules                          | `supabase/schema.sql` (`mentoring_items`)         |
+| Part                                     | File                                               |
+| ---------------------------------------- | -------------------------------------------------- |
+| Page                                     | `mentoring.html`, `styles/mentoring.css`           |
+| Start-up, state and events               | `src/mentoring/main.js`                            |
+| Items: shapes, sorting, checks (pure)    | `src/mentoring/items.js`                           |
+| Progress cards, scenario lists (pure)    | `src/mentoring/overview.js`                        |
+| Drawing: page and sections               | `src/mentoring/view.js`                            |
+| Drawing: forms, item cards, shared bits  | `src/mentoring/forms.js`, `cards.js`, `markup.js`  |
+| Section icons (the study app's and more) | `src/mentoring/icons.js`                           |
+| What's new: seen times per pair (MS-AC)  | `src/mentoring/seen.js` (also the study app's tab) |
+| The printable summary (MS-AE)            | `src/mentoring/summary.js`                         |
+| A run's Timeline line, the tab's dot     | `src/mentorEvents.js`, `src/views/tabBar.js`       |
+| Table and rules                          | `supabase/schema.sql` (`mentoring_items`)          |
 
 The table `mentoring_items` holds every item of every space: `mentor_id`, `mentee_id`, `kind`
 (`discuss`, `session` (Timeline entries), `goal`, `debrief`, `resource`, `mentor_note`,
@@ -170,3 +185,15 @@ guidelines to the review-queue entry of the person, or of the other person of th
   so it doesnt look as monotonous." Claude: a colour per section, kept clear of the study app's
   blue, purple and orange families and its green, on the icon tiles and the side list's icons;
   lighter shades in dark mode.
+- MS-AC (owner, 11 Dec 2026): show what's new, "on each phone or computer" rather than in the
+  account (no database change). Claude: "New" on section cards, rows and the side list, and a
+  dot on the study app's Mentoring tab; times are the database's, and a space first opened on a
+  device starts from then.
+- MS-AD (owner, 11 Dec 2026): a Timeline entry and Back after a run for the mentee. Claude: the
+  line is added for any run a mentor saves to a mentee (from the manager page too; if it fails
+  the run is still saved and the message says so); "‹ Back to Mentoring" shows after any run
+  opened from the space, the mentee's own included.
+- MS-AE (owner, 11 Dec 2026): save or print a summary, with every section (goals and Timeline,
+  debriefs, progress, to discuss, structure and resources); My notes are never in it. Claude: a
+  page in the space printed with the browser ("Save as PDF" makes the file), naming both people;
+  Remove's question in Settings points to it, as a yes/no question cannot offer a third choice.

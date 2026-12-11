@@ -23,7 +23,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   and "‹ Home" leads back (MS-X); a form with a problem keeps what was typed (MS-Y); the header has the Settings cog only, and
   coming back to the page reads the space again unless a form is open (MS-Z); Settings opened
   from it leads back with "‹ Mentoring" (MS-AA, `tests/accountSignIn.test.js`); each section card
-  has its own colour (MS-AB). Who may reach what: `npm run check:schema`.
+  has its own colour (MS-AB); what the other person changed shows "New" until its section is
+  opened, with a dot on the study app's Mentoring tab (MS-AC); a run saved to a mentee adds a
+  Timeline line, and a run opened from the space offers "‹ Back to Mentoring" (MS-AD,
+  `tests/accountSignIn.test.js`); "Save a summary" prints everything shared but My notes
+  (MS-AE). Who may reach what: `npm run check:schema`.
 - Manager page (`tests/manager.test.js`): a wrong password shows the message; the numbers hold
   no notes; a person page shows every part; the date range redraws the charts;
   sign out clears the numbers; a sign-in the database no longer accepts signs out. With the
