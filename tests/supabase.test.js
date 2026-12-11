@@ -9,7 +9,7 @@ import {
   pkceChallenge,
   needsRenewal,
   authErrorCode,
-  providerSignInAddress,
+  googleSignInAddress,
 } from '../src/supabaseAuth.js';
 import { isStorableChange, entriesFromRows, entriesPageAddress } from '../src/supabaseData.js';
 import {
@@ -80,11 +80,9 @@ test('a session is renewed in its last minute, and refusals are named', () => {
   assert.equal(authErrorCode(400, { error_code: 'invalid_credentials' }), 'invalid_credentials');
   assert.equal(authErrorCode(429, null), 'over_request_rate_limit');
   assert.equal(authErrorCode(500, null), 'unknown');
-  const address = providerSignInAddress('google', 'https://dklapaukh.github.io/CPGstudy/', 'abc');
+  const address = googleSignInAddress('https://dklapaukh.github.io/CPGstudy/', 'abc');
   assert.match(address, /\/auth\/v1\/authorize\?provider=google&redirect_to=https%3A%2F%2F/);
   assert.match(address, /&code_challenge=abc&code_challenge_method=s256$/);
-  const microsoft = providerSignInAddress('azure', 'https://dklapaukh.github.io/CPGstudy/', 'abc');
-  assert.match(microsoft, /\?provider=azure&.*&scopes=email$/, 'Microsoft is asked for the email');
 });
 
 test('only changes the database accepts are sent', () => {

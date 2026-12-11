@@ -29,7 +29,7 @@ what make private data possible.
       those assigned to them, read only; only editors change content.
 - [x] Run Supabase's Security Advisor before switching over; no table without RLS (5 Dec 2026).
 - [x] The `service_role` key and database password never in the repo or the app.
-- Microsoft work sign-in: on the preview only until it is limited to the work tenant (SB-Q).
+- Dropped: Microsoft work sign-in (SB-G, 5 Dec 2026); everyone uses email or Google.
 
 **After the move (Claude)**
 

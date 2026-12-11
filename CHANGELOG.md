@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Continue with Microsoft taken off the preview again; sign-in stays Google or email (SB-Q).
 - 2026-12-11: Mentoring: each section's icon in its own colour (MS-AB); Settings opened from it leads back to
   Mentoring, and "Update now" refreshes the mentoring page too (MS-AA).
 - 2026-12-11: Mentoring: the study app's Settings cog in place of Refresh and Sign out (the space reads again on
@@ -25,7 +26,6 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
   page too (MS-K).
 - 2026-12-11: Mentoring space (`mentoring.html`, feature 31): a shared page per mentor and mentee with goals,
   sessions, debriefs, resources, things to discuss and mentor notes; Remove now asks first (MS-A to MS-J).
-- 2026-12-10: Continue with Microsoft (work accounts) beside Google, on the preview only until Azure is set up (SB-Q).
 
 ## 2026-12-11 (straight to `main`; nothing changes for users)
 

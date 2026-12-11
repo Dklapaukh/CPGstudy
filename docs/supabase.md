@@ -261,7 +261,7 @@ by-hand check, the first edits-sync and archiving the Apps Script deployment.)
   that way goes to the Sheet; Claude brings it across afterwards (copy script, then the old
   passcode step again; the newest edit wins). On 5 Jan 2027 it is dropped: the link, the
   passcode tests (moved to the stand-in Supabase) and the Apps Script backend (the owner archives
-  its deployment). The Google buttons show Google's four-colour "G" (`src/providerButtons.js`), as
+  its deployment). The Google buttons show Google's four-colour "G" (`src/googleLogo.js`), as
   Google's branding asks.
 - SB-M (Claude, 5 Dec 2026): leaked password protection (checking new passwords against known
   leaks) is only on Supabase's Pro plan, so on Free its Security Advisor warning stays. Instead,
@@ -281,9 +281,6 @@ by-hand check, the first edits-sync and archiving the Apps Script deployment.)
 - SB-P (owner, 6 Dec 2026, from a review): old passcode claims are limited to 30 wrong passcodes
   an hour across all accounts as well as 10 per account, and claiming ends on 5 Jan 2027
   (`claim_old_passcode`, the `legacy_*` tables and the old passcode step removed).
-- SB-Q (owner, 10 Dec 2026): Microsoft work sign-in is wanted after all (SB-G reversed), beside
-  Google and email. The button shows on the preview only (`OFFERS_MICROSOFT`) until the owner has
-  set up Azure (plan 8.4) and a work account has signed in. Supabase's Azure Tenant URL must be
-  the work tenant's, and the app's manifest must send `xms_edov`, before it is released:
-  Microsoft can send unchecked emails, which could let a stranger into someone's account.
-  Someone who used Google or a personal email gets a separate, empty account with Microsoft.
+- SB-Q (owner, 10–11 Dec 2026): Microsoft work sign-in was added to the preview, then removed
+  before release: Azure's sign-up for a personal account would not finish on a phone. Google and
+  email stay (SB-G, SB-H). Redo from git (commit 2c1e390) if wanted later.

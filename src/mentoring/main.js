@@ -17,11 +17,11 @@ import { liveScenarios } from '../scenarioEdits.js';
 import { scenarioSets } from '../../content/scenario-sets.js';
 import { scenarioSetEdits } from '../../content/scenario-set-edits.js';
 import { liveSets, SCENARIO_SETS_EDIT_ID } from '../scenarioSets.js';
-import { SIGN_IN_PROVIDER, QUIZ_SECTION_NAME } from '../constants.js';
+import { QUIZ_SECTION_NAME } from '../constants.js';
 import { readAllRows, changeRows, callDatabaseFunction } from '../supabaseData.js';
 import {
-  startStaffProviderSignIn,
-  takeProviderReturn,
+  startStaffGoogleSignIn,
+  takeGoogleReturn,
   submitStaffSignIn,
   readStaffForm,
   isSignedIn,
@@ -387,8 +387,7 @@ async function submitSignIn() {
 
 const ACTIONS = {
   refresh: loadAll, // the "Try again" after progress could not be loaded
-  'staff-google': () => startStaffProviderSignIn(SIGN_IN_PROVIDER.GOOGLE),
-  'staff-microsoft': () => startStaffProviderSignIn(SIGN_IN_PROVIDER.MICROSOFT),
+  'staff-google': startStaffGoogleSignIn,
   section: (element) => openSection(element.dataset.section),
   add: (element) => {
     // The Overview's "Add a debrief" opens the Debriefs section first.
@@ -474,7 +473,7 @@ document.addEventListener('visibilitychange', () => {
 
 state.section = sectionFromAddress();
 applyTheme();
-takeProviderReturn().then((message) => {
+takeGoogleReturn().then((message) => {
   state.message = message;
   render();
   if (isSignedIn()) loadAll();

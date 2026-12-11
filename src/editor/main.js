@@ -19,8 +19,8 @@
  */
 import { refusalMessage } from '../staffPage.js';
 import {
-  startStaffProviderSignIn,
-  takeProviderReturn,
+  startStaffGoogleSignIn,
+  takeGoogleReturn,
   submitStaffSignIn,
   readStaffForm,
   isSignedIn,
@@ -90,7 +90,7 @@ import { cardEdits } from '../../content/card-edits.js';
 import { scenarios } from '../../content/scenarios.js';
 import { scenarioEdits } from '../../content/scenario-edits.js';
 import { questionBank, questionPreview, boxValues } from './questions.js';
-import { SIGN_IN_PROVIDER, SCENARIO_EDITING_ENABLED } from '../constants.js';
+import { SCENARIO_EDITING_ENABLED } from '../constants.js';
 import {
   signInHtml,
   homeHtml,
@@ -791,8 +791,7 @@ const ACTIONS = {
     signOut();
     render();
   },
-  'staff-google': () => startStaffProviderSignIn(SIGN_IN_PROVIDER.GOOGLE),
-  'staff-microsoft': () => startStaffProviderSignIn(SIGN_IN_PROVIDER.MICROSOFT),
+  'staff-google': startStaffGoogleSignIn,
   refresh: () => request({ action: 'editor-open' }),
   open: (id) => {
     state.openId = id;
@@ -965,7 +964,7 @@ app.addEventListener('submit', (event) => {
   event.preventDefault();
   if (event.target.id === 'staff-sign-in-form') submitSignIn();
 });
-takeProviderReturn().then((message) => {
+takeGoogleReturn().then((message) => {
   state.message = message;
   render();
   if (isSignedIn()) request({ action: 'editor-open' });

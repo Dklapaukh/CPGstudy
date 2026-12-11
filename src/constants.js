@@ -110,7 +110,7 @@ export const MESSAGES = {
   SIGN_IN_REFUSED: 'That email and password don’t match an account. Please check them.',
   ACCOUNT_EXISTS: 'There’s already an account with that email. Sign in with it instead.',
   TOO_MANY_TRIES: 'Too many tries. Please wait a few minutes and try again.',
-  PROVIDER_NOT_FINISHED: 'Sign-in didn’t finish. Please try again.',
+  GOOGLE_NOT_FINISHED: 'Google sign-in didn’t finish. Please try again.',
   SIGN_IN_AGAIN: 'Please sign in again.',
   ACCOUNT_CHANGED: 'Another account signed in on this browser. Please sign in again.',
   UNSENT_KEPT: 'Your unsent changes are kept on this phone until you sign in to the same account.',
@@ -355,15 +355,11 @@ export const DEMO_TRACKER_LABEL = 'demo';
 export const SUPABASE_URL = 'https://ntivdqtfkczabisjbzeh.supabase.co';
 // Shown under each Google button: Google names the sign-in service's address, not the app.
 export const GOOGLE_ADDRESS_NOTE = `Google will say you’re continuing to ${new URL(SUPABASE_URL).host}. That’s this app’s sign-in service (Supabase), so it’s safe to continue. Google shares only your name and email.`;
-// Sign-in through another company's account: Supabase's name for each.
-export const SIGN_IN_PROVIDER = { GOOGLE: 'google', MICROSOFT: 'azure' };
-// Microsoft sign-in shows on the preview only until it is set up and tested (SB-Q).
-export const OFFERS_MICROSOFT = IS_PREVIEW;
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
 // The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
 // switch-over, offered back in the "old passcode" step.
 export const SUPABASE_SESSION_KEY = `${KEY_PREFIX}cpg-supabase-session-v1`;
-// The secret kept while the person is away at Google or Microsoft (PKCE): only the browser that started a
+// The secret kept while the person is away at Google (PKCE): only the browser that started a
 // sign-in can finish it.
 export const PKCE_VERIFIER_KEY = `${KEY_PREFIX}cpg-pkce-verifier-v1`;
 export const PKCE_VERIFIER_BYTES = 32;
