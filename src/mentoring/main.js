@@ -41,12 +41,14 @@ import {
   MAX_STEPS,
 } from './items.js';
 import { progressCards, scenarioLists, scenarioLevel } from './overview.js';
-import { pageHtml, sectionsFor, DESIGNS } from './view.js';
+import { pageHtml, sectionsFor, HEADER_COLOURS, PHONE_NAVS, HOME } from './view.js';
 import { stepRowHtml } from './forms.js';
 
 const PAIR_STORAGE_KEY = 'mentoring-pair';
-// The overall design picked on this browser while the owner tries them (MS-W).
-const DESIGN_STORAGE_KEY = 'mentoring-design';
+// The header colour and phone navigation picked on this browser while the owner tries them (MS-X).
+const HEADER_STORAGE_KEY = 'mentoring-header-colour';
+const PHONE_NAV_STORAGE_KEY = 'mentoring-phone-nav';
+const PHONE_WIDTH = '(max-width: 899px)'; // as styles/mentoring.css
 const DELETE_CHECK = 'Delete this for both of you? This can’t be undone.';
 const PROGRESS_FAILED = 'Progress could not be loaded. Tap Refresh to try again.';
 // Old addresses: Sessions became the Timeline (MS-M).
@@ -64,13 +66,15 @@ const state = {
   emailValue: '', // refills the sign-in email box after a message
   pairs: [], // [{ key, mentorId, menteeId, isMentor, other: { id, name } }]
   pairKey: '',
-  section: sectionFromAddress(),
+  headerColour: remembered(HEADER_STORAGE_KEY, HEADER_COLOURS),
+  phoneNav: remembered(PHONE_NAV_STORAGE_KEY, PHONE_NAVS),
+  menuOpen: false, // the Sections list of the Menu way, open on a phone (MS-X)
+  section: '',
   items: [], // the open pair's mentoring_items rows
   cards: null, // the Overview's progress cards once loaded
   scenarios: null, // the Scenarios section's { run, notRun } once loaded
   tracker: null, // the mentee's tracker once loaded, for the scenario level (MS-U)
   scenarioLevel: '', // the level chip picked in Scenarios, or '' for the mentee's own
-  design: rememberedDesign(),
   progressMessage: '',
   answering: '', // the id of the to-discuss item whose answer form is open
   learnMessages: {}, // what adding a debrief's guidelines to a list did, by debrief id
@@ -81,21 +85,42 @@ const state = {
 };
 let cachedContent = null;
 
-/** The overall design kept on this browser (MS-W), or the first. */
-function rememberedDesign() {
+/** The option kept on this browser under `key` (MS-X), or the first of `options`. */
+function remembered(key, options) {
   try {
-    const design = localStorage.getItem(DESIGN_STORAGE_KEY);
-    return DESIGNS.some((option) => option.id === design) ? design : DESIGNS[0].id;
+    const id = localStorage.getItem(key);
+    return options.some((option) => option.id === id) ? id : options[0].id;
   } catch {
-    return DESIGNS[0].id; // storage blocked: the first design
+    return options[0].id; // storage blocked: the first
   }
 }
 
-/** The section named in the address (#goals), or the Overview. */
+/** Keeps a picked option on this browser; if storage is blocked it lasts until a reload. */
+function remember(key, id) {
+  try {
+    localStorage.setItem(key, id);
+  } catch {
+    // storage blocked
+  }
+}
+
+/** Whether the page is at phone width, where the phone navigation applies (MS-X). */
+const isPhone = () => Boolean(window.matchMedia?.(PHONE_WIDTH).matches);
+
+/**
+ * The section named in the address (#goals); with none, the Home grid's home screen on a phone
+ * using it (MS-X), else the Overview.
+ */
 function sectionFromAddress() {
   const id = location.hash.slice(1);
-  return RENAMED_SECTIONS[id] || id || 'overview';
+  if (id) return RENAMED_SECTIONS[id] || id;
+  return state.phoneNav === 'grid' && isPhone() ? HOME : 'overview';
 }
+
+/** Whether the section can be shown to this person: one of theirs, or the home screen. */
+const isKnownSection = (pair, sectionId) =>
+  Boolean(pair) &&
+  (sectionId === HOME || sectionsFor(pair.isMentor).some((section) => section.id === sectionId));
 
 /** What the progress cards need from the content, built once. */
 function content() {
@@ -349,10 +374,8 @@ async function addToLearn(debriefId, who) {
 
 /** Opens a section and keeps it in the address, so Back and reloading return to it. */
 function openSection(sectionId) {
-  const pair = currentPair();
-  const known = pair && sectionsFor(pair.isMentor).some((section) => section.id === sectionId);
-  state.section = known ? sectionId : 'overview';
-  Object.assign(state, { editing: '', adding: '', answering: '', problems: {} });
+  state.section = isKnownSection(currentPair(), sectionId) ? sectionId : 'overview';
+  Object.assign(state, { editing: '', adding: '', answering: '', problems: {}, menuOpen: false });
   history.replaceState(null, '', `#${state.section}`);
   render();
   window.scrollTo(0, 0);
@@ -361,11 +384,12 @@ function openSection(sectionId) {
 /** Draws the page from the state. */
 function render() {
   const pair = currentPair();
-  const known = pair && sectionsFor(pair.isMentor).some((section) => section.id === state.section);
-  app.dataset.design = state.design; // the overall design's styles (MS-W)
+  // The header colour and phone navigation being tried pick their styles (MS-X).
+  app.dataset.header = state.headerColour;
+  app.dataset.phoneNav = state.phoneNav;
   app.innerHTML = pageHtml({
     ...state,
-    section: known ? state.section : 'overview',
+    section: isKnownSection(pair, state.section) ? state.section : 'overview',
     level: state.tracker
       ? scenarioLevel(state.tracker, content().scenarios, content().sets, state.scenarioLevel)
       : null,
@@ -422,13 +446,18 @@ const ACTIONS = {
     state.scenarioLevel = element.dataset.value;
     render();
   },
-  design: (element) => {
-    state.design = element.dataset.value;
-    try {
-      localStorage.setItem(DESIGN_STORAGE_KEY, state.design);
-    } catch {
-      // storage blocked: the design lasts until the page is reloaded
-    }
+  'header-colour': (element) => {
+    state.headerColour = element.dataset.value;
+    remember(HEADER_STORAGE_KEY, state.headerColour);
+    render();
+  },
+  'phone-nav': (element) => {
+    Object.assign(state, { phoneNav: element.dataset.value, menuOpen: false });
+    remember(PHONE_NAV_STORAGE_KEY, state.phoneNav);
+    render();
+  },
+  menu: () => {
+    state.menuOpen = !state.menuOpen;
     render();
   },
   // Adds an empty row to a structure's form in place, so what is typed stays (MS-T).
@@ -483,6 +512,7 @@ app.addEventListener('change', (event) => {
 });
 window.addEventListener('hashchange', () => openSection(sectionFromAddress()));
 
+state.section = sectionFromAddress(); // after the phone navigation is known
 applyTheme();
 takeProviderReturn().then((message) => {
   state.message = message;

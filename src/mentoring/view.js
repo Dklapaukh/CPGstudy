@@ -3,7 +3,8 @@
  * object, so main.js redraws the whole page after every change. The header, the section tabs,
  * the Overview, Timeline and Scenarios, and the list sections; forms and item cards are in
  * forms.js and cards.js. Everything typed by a person is escaped.
- * The space has three overall designs the owner is trying (MS-W), set on the page by main.js.
+ * The look is Navy (MS-W); header colours and phone navigation are being tried (MS-X), set on
+ * the page by main.js.
  * Depends on items.js, icons.js, forms.js, cards.js, markup.js, logic.js, scenarioLogic.js,
  * staffSupabase.js and views/tabBar.js.
  */
@@ -61,8 +62,15 @@ const sectionLink = (sectionId, label) =>
 
 /** The page's top bar: the title, the person picker and the buttons. */
 function headerHtml(view) {
+  // The Menu way of getting around on a phone (MS-X): a Sections button opens the list.
+  const sections =
+    view.signedIn && view.pair
+      ? `<button class="ms-header-button ms-menu-button" type="button" data-action="menu"
+        aria-expanded="${Boolean(view.menuOpen)}">Sections</button>`
+      : '';
   const buttons = view.signedIn
-    ? button('refresh', 'Refresh', '', 'ms-header-button') +
+    ? sections +
+      button('refresh', 'Refresh', '', 'ms-header-button') +
       button('sign-out', 'Sign out', '', 'ms-header-button')
     : '';
   return `<header class="ms-header">
@@ -106,31 +114,96 @@ function navHtml(view) {
         class="ms-tab__name">${section.name}</span>${count}</button>`;
     })
     .join('');
-  return `<nav class="ms-nav" aria-label="Mentoring sections">${tabs}</nav>`;
+  const close = button('menu', 'Close', '', 'ms-link-button ms-nav__close');
+  return `<nav class="ms-nav"${view.menuOpen ? ' data-open' : ''} aria-label="Mentoring sections">
+    ${close}${tabs}</nav>`;
 }
 
-// The overall designs the owner is trying on the preview (MS-W); the first is the default.
-export const DESIGNS = [
-  { id: 'clinic', name: 'Clinic' },
+// The header colours the owner is trying on the preview (MS-X); the first is the default.
+export const HEADER_COLOURS = [
   { id: 'navy', name: 'Navy' },
-  { id: 'study', name: 'Study app' },
+  { id: 'teal', name: 'Teal' },
+  { id: 'forest', name: 'Forest green' },
+  { id: 'charcoal', name: 'Charcoal' },
+  { id: 'burgundy', name: 'Burgundy' },
 ];
+// The ways of getting around on a phone being tried (MS-X), in place of sliding tabs: the
+// Overview as home with a card per section, a home screen of cards for every section, or a
+// Sections button in the header. A wide screen keeps its side list.
+export const PHONE_NAVS = [
+  { id: 'overview', name: 'Overview home' },
+  { id: 'grid', name: 'Home grid' },
+  { id: 'menu', name: 'Menu' },
+];
+// The home screen of the Home grid way (not a tab).
+export const HOME = 'home';
+
+/** Where "‹ Home" leads on a phone, or '' for the Menu way. */
+const homeOf = (phoneNav) => ({ overview: 'overview', grid: HOME })[phoneNav] || '';
+
+/** The "‹ Home" button at the top of a section on a phone (MS-X), but not on the home itself. */
+function homeLinkHtml(sectionId, view) {
+  const home = homeOf(view.phoneNav);
+  if (!home || sectionId === home) return '';
+  return `<button class="ms-home-link" type="button" data-action="section"
+    data-section="${home}">‹ Home</button>`;
+}
 
 /** A small round "+" button that adds an item of `kind` in its section. */
 const plusButton = (kind, sectionId, label) =>
   `<button class="ms-plus" type="button" data-action="add" data-kind="${kind}"
     data-section="${sectionId}" aria-label="${label}" title="${label}">+</button>`;
 
-/** What the Overview shows: open to-discuss items and goals, the last debrief, the level. */
-function overviewData(view) {
-  const open = (kind) => itemsOfKind(view.items, kind).filter((item) => !item.done);
+/** A count in words: "1 entry", "3 entries", or the text for none. */
+const countText = (count, one, many, none) =>
+  count ? `${count} ${count === 1 ? one : many}` : none;
+
+/**
+ * A section's one-line summary for the Overview rows and the home cards (MS-S, MS-X):
+ * { sectionId, name, value, kind }, with kind where the section's "+" adds.
+ */
+function summaryOf(sectionId, view) {
+  const section = SECTIONS.find((option) => option.id === sectionId);
+  const all = (kind) => itemsOfKind(view.items, kind);
+  const open = (kind) => all(kind).filter((item) => !item.done);
+  const level = view.level;
+  const goals = open(KIND.GOAL);
+  const nextDue = goals.find((goal) => readableDate(goal.body.due));
+  const latestDebrief = all(KIND.DEBRIEF)[0];
+  const latestEvent = timelineEvents(view.items)[0];
+  const values = {
+    overview: 'Where things are up to',
+    discuss: () => (open(KIND.DISCUSS).length ? `${open(KIND.DISCUSS).length} open` : 'None'),
+    timeline: () => (latestEvent ? `Last ${readableDate(latestEvent.date)}` : 'Nothing yet'),
+    goals: () =>
+      `${goals.length} open${nextDue ? ` · next by ${readableDate(nextDue.body.due)}` : ''}`,
+    debriefs: () => (latestDebrief ? `Last ${readableDate(latestDebrief.body.date)}` : 'None yet'),
+    scenarios: () =>
+      level
+        ? `${escapeHtml(levelName(level.level))} · ${level.done.length} of ${level.total}`
+        : '…',
+    structure: () => countText(all(KIND.STRUCTURE).length, 'structure', 'structures', 'None yet'),
+    resources: () => countText(all(KIND.RESOURCE).length, 'resource', 'resources', 'None yet'),
+    notes: () => countText(all(KIND.MENTOR_NOTE).length, 'note', 'notes', 'Only you see these'),
+  };
+  const value = values[sectionId];
+  const addable = [KIND.DISCUSS, KIND.GOAL, KIND.DEBRIEF].includes(section.kind);
   return {
-    discuss: open(KIND.DISCUSS),
-    goals: open(KIND.GOAL),
-    latestDebrief: itemsOfKind(view.items, KIND.DEBRIEF)[0] || null,
-    level: view.level,
+    sectionId,
+    name: section.name,
+    value: typeof value === 'function' ? value() : value,
+    kind: addable ? section.kind : '',
   };
 }
+
+/** One home card (MS-X): the section's icon, name and summary; a "+" where it adds. */
+const sectionCardHtml = ({ sectionId, name, value, kind }) => `<div class="ms-section-card ${
+  familyOf(sectionId) ? `family--${familyOf(sectionId)}` : ''
+}" data-action="section" data-section="${sectionId}">${iconHtml(sectionId)}
+    <button class="ms-section-card__name" type="button" data-action="section"
+      data-section="${sectionId}">${name}</button>
+    <span class="ms-muted">${value}</span>
+    ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind]) : ''}</div>`;
 
 /** The scenario level in a line: "Level 2: 3 of 14 done", or '' before it loads. */
 const levelLine = (level) =>
@@ -168,36 +241,10 @@ function overviewHtml(view) {
     ? `<a class="ms-link-button" href="manager.html#user-${encodeURIComponent(view.pair.other.id)}">
       Full progress ›</a>`
     : '';
-  const data = overviewData(view);
-  const level = data.level;
-  const nextDue = data.goals.find((goal) => readableDate(goal.body.due));
-  const rows = [
-    {
-      sectionId: 'discuss',
-      name: 'To discuss',
-      value: data.discuss.length ? `${data.discuss.length} open` : 'None',
-      kind: KIND.DISCUSS,
-    },
-    {
-      sectionId: 'goals',
-      name: 'Goals',
-      value: `${data.goals.length} open${nextDue ? ` · next by ${readableDate(nextDue.body.due)}` : ''}`,
-      kind: KIND.GOAL,
-    },
-    {
-      sectionId: 'debriefs',
-      name: 'Debriefs',
-      value: data.latestDebrief ? `Last ${readableDate(data.latestDebrief.body.date)}` : 'None yet',
-      kind: KIND.DEBRIEF,
-    },
-    {
-      sectionId: 'scenarios',
-      name: 'Scenarios',
-      value: level
-        ? `${escapeHtml(levelName(level.level))} · ${level.done.length} of ${level.total}`
-        : '…',
-    },
-  ];
+  const level = view.level;
+  const rows = ['discuss', 'goals', 'debriefs', 'scenarios'].map((sectionId) =>
+    summaryOf(sectionId, view),
+  );
   const recommended = level?.recommended
     ? `<p class="ms-muted ms-list-note">Recommended scenario: ${recommendedText(level)}</p>`
     : '';
@@ -205,23 +252,42 @@ function overviewHtml(view) {
   const study = view.cards
     ? studyRowHtml(guidelines, 'guidelines') + studyRowHtml(medicines, 'medicines')
     : `<li class="ms-list-row ms-muted">${view.progressMessage || 'Loading progress…'}</li>`;
+  // On a phone with the Overview as home (MS-X) the study comes first, then a card per section;
+  // the rows are for a wide screen. CSS picks which shows.
+  const cards = sectionsFor(view.pair.isMentor)
+    .filter((section) => section.id !== 'overview')
+    .map((section) => sectionCardHtml(summaryOf(section.id, view)))
+    .join('');
   return `<section class="ms-section ms-overview">
     <div class="ms-section__head"><h2>${whose} study</h2>${fullProgress}</div>
-    <ul class="ms-list-rows ms-card">${rows.map(overviewRowHtml).join('')}</ul>${recommended}
-    <h3 class="ms-list-title">Study</h3>
-    <ul class="ms-list-rows ms-card">${study}</ul>
+    <ul class="ms-list-rows ms-card ms-overview__rows">${rows.map(overviewRowHtml).join('')}</ul>
+    <div class="ms-cards ms-overview__cards">${cards}</div>${recommended}
+    <div class="ms-overview__study"><h3 class="ms-list-title">Study</h3>
+    <ul class="ms-list-rows ms-card">${study}</ul></div>
   </section>`;
 }
 
-/** The chips that switch between the overall designs while the owner tries them (MS-W). */
-function designPickerHtml(chosen) {
-  const chips = DESIGNS.map(
-    (design) => `<button class="ms-chip" type="button" data-action="design"
-      data-value="${design.id}" aria-pressed="${design.id === chosen}">${design.name}</button>`,
-  ).join('');
-  return `<div class="ms-designs" role="group" aria-label="Design">
-    <span class="ms-muted">Try a design:</span>${chips}</div>`;
-}
+/** The Home grid's home screen (MS-X): a card for every section, the Overview first. */
+const homeHtml = (view) => `<section class="ms-section ms-home">
+    <div class="ms-section__head"><h2>Home</h2></div>
+    <div class="ms-cards">${sectionsFor(view.pair.isMentor)
+      .map((section) => sectionCardHtml(summaryOf(section.id, view)))
+      .join('')}</div></section>`;
+
+/** A row of chips that switch between options being tried (MS-X). */
+const trialChipsHtml = (label, action, options, chosen) =>
+  `<div class="ms-trial" role="group" aria-label="${label}"><span class="ms-muted">${label}:</span>${options
+    .map(
+      (option) => `<button class="ms-chip" type="button" data-action="${action}"
+        data-value="${option.id}" aria-pressed="${option.id === chosen}">${option.name}</button>`,
+    )
+    .join('')}</div>`;
+
+/** The pickers at the foot of each section while the owner tries them (MS-X). */
+const trialsHtml = (view) => `<div class="ms-trials">
+    ${trialChipsHtml('Try a header colour', 'header-colour', HEADER_COLOURS, view.headerColour)}
+    ${trialChipsHtml('Try phone navigation', 'phone-nav', PHONE_NAVS, view.phoneNav)}
+    <p class="ms-muted">Phone navigation shows on a phone; a computer keeps the side list.</p></div>`;
 
 /** A level's progress as a thin bar. */
 const levelBarHtml = (level) => {
@@ -346,6 +412,7 @@ function listSectionHtml(section, view) {
 
 /** The open section's markup. */
 function sectionHtml(section, view) {
+  if (section.id === HOME) return homeHtml(view);
   if (section.id === 'scenarios') return scenariosHtml(view);
   if (section.kind === KIND.SESSION) return timelineHtml(section, view);
   return section.kind ? listSectionHtml(section, view) : overviewHtml(view);
@@ -354,9 +421,12 @@ function sectionHtml(section, view) {
 /** The page when signed in with at least one mentor link. */
 function spaceHtml(view) {
   const sections = sectionsFor(view.pair.isMentor);
-  const section = sections.find((option) => option.id === view.section) || sections[0];
+  const section =
+    view.section === HOME
+      ? { id: HOME }
+      : sections.find((option) => option.id === view.section) || sections[0];
   return `<div class="ms-layout">${navHtml(view)}<main class="ms-main">
-    ${sectionHtml(section, view)}${designPickerHtml(view.design)}</main></div>${guidelineOptionsHtml(view.guidelines)}`;
+    ${homeLinkHtml(section.id, view)}${sectionHtml(section, view)}${trialsHtml(view)}</main></div>${guidelineOptionsHtml(view.guidelines)}`;
 }
 
 /** The page when signed in with nobody to mentor or be mentored by yet. */
