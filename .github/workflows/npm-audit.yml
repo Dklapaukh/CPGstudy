@@ -1,0 +1,21 @@
+# Checks the npm packages the repo uses to test and build for known security problems (feature 27,
+# docs/security.md, SEC-E). A separate check that never blocks publishing: phones load no npm
+# packages, so a problem shows as a failed "npm-audit" check to fix, while the app still publishes.
+# The weekly run starts once this file is on `main` (GitHub runs schedules from `main` only).
+name: npm-audit
+on:
+  push:
+  schedule:
+    - cron: '17 18 * * 0' # Mondays 7:17 am NZ summer time
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm audit --audit-level=high

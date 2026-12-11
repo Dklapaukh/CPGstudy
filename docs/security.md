@@ -34,12 +34,12 @@ what make private data possible.
 **After the move (Claude)**
 
 - [ ] Documents in a private Supabase Storage bucket with RLS per role, opened by short-lived
-      signed links, never public URLs; downloaded, not shown inside the app's pages.
-- [ ] Check every `innerHTML` (about 26 in `src/`) passes user and editor text through
-      `escapeHtml`, so injected script cannot take over a signed-in session.
-- [ ] A Content Security Policy in each page: scripts only from the app, requests only to
-      Supabase.
-- [ ] `npm audit` in the checks.
+      signed links, never public URLs; downloaded, not shown inside the app's pages. Built with
+      the first feature that stores documents (SEC-F); nothing stores any yet.
+- [x] Every `innerHTML` passes typed text through `escapeHtml` (review, 11 Dec 2026, SEC-G).
+- [x] A Content Security Policy in each page (11 Dec 2026, SEC-D; see below).
+- [x] `npm audit` in the checks: its own `npm-audit` check, which warns but never blocks
+      publishing (11 Dec 2026, SEC-E).
 
 **Privacy (owner)**
 
@@ -86,6 +86,29 @@ history): on <https://github.com/Dklapaukh/CPGstudy> > Settings > Rules > Rulese
 **Secret scanning** (warns if a password or key is ever pushed): Settings > Code security (or
 Advanced Security) > turn on Secret scanning and Push protection. Free for public repos.
 
+## Content Security Policy
+
+Each page (`index.html`, `manager.html`, `editor.html`, `mentoring.html`, `privacy.html`) starts
+with the same `<meta http-equiv="Content-Security-Policy">`. It tells the browser:
+
+- **Scripts only from the app** (`script-src 'self'`): no inline scripts, no `onclick=`-style
+  handlers, no `eval`. If text ever slipped past `escapeHtml`, a script hidden in it still would
+  not run, so it could not take over a signed-in session.
+- **Requests only to the app and Supabase** (`connect-src`), so nothing can send data elsewhere.
+- Styles from the app and Google Fonts, fonts from Google Fonts, pictures from the app or
+  `data:` (the page icons); no plugins (`object-src 'none'`); `<base>` and form posts only to
+  the app. Signing in with Google is a page change, which the policy does not limit.
+
+Inline styles stay allowed (`'unsafe-inline'` in `style-src`): the guideline colours, progress
+bars and quiz marks are set as `style="--…"` in the markup, and a style cannot run code.
+GitHub Pages cannot send headers, so the policy is a `<meta>` tag; `frame-ancestors` (stopping
+other sites showing the app in a frame) only works as a header and is not set.
+
+`tests/security.test.js` checks every page has the policy before anything it loads, that it is
+the same everywhere, and that no page or `src/` file uses inline scripts, `on…=` handlers,
+`javascript:` links or `eval`. A new outside address (another font or service) must be added to
+the policy in every page, or the browser blocks it.
+
 ## Accepted risks
 
 - **Account pre-takeover** (review, 6 Dec 2026, SEC-B). With "Confirm email" off, someone can
@@ -103,3 +126,14 @@ Advanced Security) > turn on Secret scanning and Push protection. Free for publi
 - SEC-B (owner, 6 Dec 2026): account pre-takeover is accepted for now (see Accepted risks).
 - SEC-C (owner, 6 Dec 2026): the app is published by `checks.yml` only after its checks pass on
   `main` (GitHub Pages source "GitHub Actions"); pushing straight to `main` stays.
+- SEC-D (Claude, 11 Dec 2026): the Content Security Policy above, as a `<meta>` tag in each page;
+  inline styles stay allowed, since the markup sets colours that way and styles cannot run code.
+- SEC-E (owner, 11 Dec 2026): `npm audit` "warns, doesn't block": its own check on every push and
+  weekly; a problem shows as a failed check (GitHub emails the owner), and the app still publishes, since
+  phones load no npm packages.
+- SEC-F (owner, 11 Dec 2026): the private documents bucket is built "with the first document
+  feature", with its per-role rules and short-lived download links.
+- SEC-G (Claude, 11 Dec 2026): the escaping review found every typed text escaped (names, notes,
+  mentoring items, comments, reviews, emails, editors' edits); guideline text comes from the
+  repo and is checked by `isValidBlock`. Screens that show typed text keep an escaping test
+  (`tests/mentoring.test.js`, `tests/manager.test.js`, `tests/editor.test.js`).

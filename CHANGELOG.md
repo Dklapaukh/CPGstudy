@@ -3,6 +3,11 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-11: Security (feature 27): a Content Security Policy in every page (scripts only from the app,
+  requests only to Supabase) and a separate `npm-audit` check that warns without blocking (SEC-D, SEC-E).
+
 ## Release 2026-12-11 (mentoring space)
 
 - 2026-12-11: Mentoring tab for everyone: with nobody linked it opens "Start mentoring" (show a code

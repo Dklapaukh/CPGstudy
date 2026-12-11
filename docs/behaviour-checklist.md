@@ -17,6 +17,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Review or Complete sets the marked date on the list row; opening or editing notes does not.
 - The made-with-AI, study-only notice shows on the sign-in, list and guideline screens.
 - The report button is under every screen and the page holds no whole email address.
+- Every page carries the same Content Security Policy and nothing the app does is blocked by it
+  (`tests/security.test.js`; by hand: no "Content Security Policy" errors in the browser console).
 - Mentoring space (`tests/mentoring.test.js`): a mentor sees the mentee's sections and progress
   cards; a goal is added, checked in on, achieved and deleted; a debrief uses the template
   headings and warns about patient details; on a phone, the Overview's cards reach every section

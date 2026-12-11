@@ -78,7 +78,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 24   | Streak days off: 4:4 or 3:3 roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L) |
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Live 5 Dec 2026; Apps Script removed 7 Dec (SB-O) |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
-| 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; the after-move items open (SEC-A) |
+| 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check on `dev` 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
@@ -170,6 +170,8 @@ says it is done.
 13. From 5 Jan 2027 (SB-L): delete the Google Sheet, its copy "CPG backup 5 Dec 2026 (do not
     edit)" and the "CPG scenario submissions" Drive folder, after moving any submitted job worth
     keeping to SharePoint.
+14. If GitHub emails that the "npm-audit" check failed (a known security problem in one of the
+    repo's tools; the app still publishes, SEC-E), start a chat with "npm-audit failed, please fix".
 
 ### 8.5 Working-method and app improvements (review, 8 Dec 2026)
 
@@ -267,7 +269,9 @@ addresses. Released 11 Dec 2026 after the owner's checks on the preview: the men
 3. 5 Jan 2027: end old passcode claims (SB-P): remove `claim_old_passcode`, the `legacy_*`
    tables, the old passcode step, `scripts/sheet-to-supabase.js` and their tests; rename
    `state.passcode` (it holds the account id) in the same change.
-4. The security checklist (feature 27, `docs/security.md`); 8.5 items 1, 3 and 4 any time.
+4. Security checklist (feature 27): Content Security Policy and `npm-audit` check on `dev`,
+   waiting for the owner on the preview. Left: the privacy items (owner) and the documents
+   bucket with the first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.
 5. Mentoring space: live 11 Dec 2026. Possible later: reminders for goal dates.
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
