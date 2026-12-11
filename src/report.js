@@ -4,14 +4,16 @@
  * guideline, the medicine card or the guideline quiz step, so a mistake can be found and fixed.
  * Nothing is sent by the app itself: there is no form or server to abuse, and the address is
  * only put together at the tap (see FEEDBACK_ADDRESS_PARTS).
- * Depends on state.js, guidelines.js, logic.js, quizState.js, guidelineQuizState.js and
- * constants.js.
+ * Depends on state.js, guidelines.js, logic.js, quizState.js, guidelineQuizState.js,
+ * medicineTestState.js, views/scenarioView.js and constants.js.
  */
 import { state } from './state.js';
 import { documentInfo } from '../content/guidelines.js';
 import { joinAddress, reportMessage, feedbackMailto } from './logic.js';
 import { currentCard } from './quizState.js';
 import { currentStep } from './guidelineQuizState.js';
+import { currentTestQuestion } from './medicineTestState.js';
+import { scenarioFromHash } from './views/scenarioView.js';
 import {
   FEEDBACK_ADDRESS_PARTS,
   QUIZ_HASH,
@@ -19,6 +21,11 @@ import {
   QUEUE_HASH,
   SETTINGS_HASH,
   SCENARIOS_HASH,
+  ACTIVITIES_HASH,
+  SORT_QUIZ_HASH,
+  MEDICINE_TEST_HASH,
+  STATS_HASH,
+  MENTORING_DEMO_HASH,
 } from './constants.js';
 
 const app = document.getElementById('app');
@@ -28,6 +35,11 @@ const SCREEN_NAMES = {
   [QUEUE_HASH]: 'Learn next',
   [SETTINGS_HASH]: 'Settings',
   [SCENARIOS_HASH]: 'Scenarios',
+  [ACTIVITIES_HASH]: 'Activities',
+  [SORT_QUIZ_HASH]: 'Pick the guideline',
+  [MEDICINE_TEST_HASH]: 'Medicine test',
+  [STATS_HASH]: 'Settings, Data',
+  [MENTORING_DEMO_HASH]: 'Mentoring',
 };
 
 /** True when the report button should show (an address is set). */
@@ -51,6 +63,16 @@ function guidelineQuizLines(quiz, step) {
   return lines;
 }
 
+/** The running Medicine test's medicine and question, as { title, lines }, or null. */
+function medicineTestContext() {
+  const question = currentTestQuestion();
+  if (!question) return null;
+  const test = state.medicineTest;
+  const title = `Medicine test, ${test.name}`;
+  const step = `${title}, question ${test.index + 1} of ${test.questions.length}`;
+  return { title, lines: [step, `Question: ${question.prompt}`] };
+}
+
 /** What is on screen now: { title, lines }. */
 export function reportContext() {
   const hash = window.location.hash.slice(1);
@@ -71,7 +93,10 @@ export function reportContext() {
       lines: [`Medicines quiz card: ${card.prompt}`, `Source: ${card.source}`],
     };
   }
-  let screen = SCREEN_NAMES[hash] || 'Guideline list';
+  const test = hash === MEDICINE_TEST_HASH ? medicineTestContext() : null;
+  if (test) return test;
+  const scenario = scenarioFromHash(hash);
+  let screen = scenario ? `Scenario: ${scenario.title}` : SCREEN_NAMES[hash] || 'Guideline list';
   if (!state.passcode) screen = 'Sign-in screen';
   return { title: 'mistake or request', lines: [`Screen: ${screen}`] };
 }

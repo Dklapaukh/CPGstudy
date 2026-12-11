@@ -37,6 +37,8 @@ import { withEdit, textToBlocks, hasChosenWrong } from './questionEdits.js';
 
 // Decision Z13: two distractors per round.
 export const DISTRACTORS_PER_ROUND = 2;
+// A card that is only a lead-in ("For pain:") shows at most this many lines from under it.
+export const LEAD_IN_LINES = 3;
 // How many of each question kind one play asks, so a play stays a few minutes long.
 const NUMBER_QUESTIONS_PER_PLAY = 3;
 const SITUATION_QUESTIONS_PER_PLAY = 2;
@@ -98,6 +100,21 @@ export function cardText(text) {
   const sentences = plainText(text).split(SENTENCE_END);
   const adult = sentences.filter((sentence) => !isChildOnly([BLOCK.BULLET, sentence, 1]));
   return adult.length > 0 ? adult.join(' ') : plainText(text);
+}
+
+/**
+ * The lines shown under a lead-in card (its text ends in a colon, like "For pain:"), so the card
+ * says what is done: { lines, more }, the first LEAD_IN_LINES plain lines under it and whether
+ * there are more. Any other card gets no lines.
+ */
+export function leadInLines(card) {
+  if (!/:$/.test(card.text.trim())) return { lines: [], more: false };
+  const under = (card.blocks || [])
+    .slice(1)
+    .filter((block) => block[0] === BLOCK.BULLET || block[0] === BLOCK.PARAGRAPH)
+    .map(blockText)
+    .filter(Boolean);
+  return { lines: under.slice(0, LEAD_IN_LINES), more: under.length > LEAD_IN_LINES };
 }
 
 /** One ordering question per round: { title, steps, actions, pool }. */
@@ -312,7 +329,7 @@ function orderStep(question, quizzed, random) {
     : pickDistractors(question.pool, DISTRACTORS_PER_ROUND, random);
   const fake = distractors.map((distractor) => ({
     text: cardText(distractor.text),
-    blocks: [],
+    blocks: withoutChildDoses(distractor.blocks || []),
     isDistractor: true,
     source: distractor.source,
   }));

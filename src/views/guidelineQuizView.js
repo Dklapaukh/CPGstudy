@@ -16,7 +16,7 @@ import {
   lastScore,
   percentOf,
 } from '../guidelineQuizState.js';
-import { orderHeadHtml, markedRoundHtml, choiceQuestionHtml } from './quizMarkup.js';
+import { orderHeadHtml, markedRoundHtml, choiceQuestionHtml, cardTextHtml } from './quizMarkup.js';
 import { CARD_LIST } from '../guidelineQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
@@ -86,7 +86,7 @@ function movableCardHtml(card, cardIndex, position, count, isAside) {
       aria-label="${label}: ${name}"${disabled ? ' disabled' : ''}>${svg}</button>`;
   return `<li class="order-card order-card--movable" data-card="${cardIndex}">
     <span class="order-grip" data-card="${cardIndex}" title="Drag to move">${GRIP}</span>
-    <span class="order-card-main"><span class="order-card-text">${escapeHtml(card.text)}</span>
+    <span class="order-card-main">${cardTextHtml(card)}
       ${other}</span>
     <span class="order-arrows">${arrow('guideline-quiz-up', ARROW_UP, 'Move up', position === 0)}${arrow(
       'guideline-quiz-down',

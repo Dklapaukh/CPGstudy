@@ -62,7 +62,7 @@ function openFirstScreen() {
   } else if (hasSignedInBefore()) {
     showLogin();
   } else {
-    openDemo(); // first visit: start on the demo tracker, with its Make an account button
+    openDemo(true); // first visit: the demo tracker, with its Make an account button, on any linked screen
   }
 }
 

@@ -10,6 +10,7 @@ import {
   getStatus,
   countStatuses,
   guidelineMatches,
+  isBestMatch,
   guidelineSearchText,
   mergeRemoteEntries,
   syncSinceTime,
@@ -70,6 +71,18 @@ test('guidelineMatches applies status filter, title search and body search', () 
   assert.equal(guidelineMatches(alpha, 'i', 'all', 'adrenaline'), true);
   assert.equal(guidelineMatches(alpha, 'i', 'all', 'oxygen'), false);
   assert.equal(guidelineMatches(alpha, 'i', 'all', '  Give  ADRENALINE '), true);
+});
+
+test('isBestMatch: the title holds the search, or a number search matches the number start', () => {
+  const adrenaline = { n: '14.3', t: 'Adrenaline' };
+  const trauma = { n: '4.22', t: 'Cardiac Arrest Secondary to Trauma' };
+  const ipratropium = { n: '14.22', t: 'Ipratropium' };
+  assert.equal(isBestMatch(adrenaline, ' ADRENALINE '), true);
+  assert.equal(isBestMatch(trauma, 'adrenaline'), false);
+  assert.equal(isBestMatch(trauma, '4.22'), true);
+  assert.equal(isBestMatch(ipratropium, '4.22'), false, 'a number matches from its start');
+  assert.equal(isBestMatch(trauma, 'CPG 4.2'), true);
+  assert.equal(isBestMatch(trauma, ''), false);
 });
 
 test('guidelineSearchText holds the words of every block and none of the markup (R8)', () => {

@@ -309,7 +309,7 @@ export const accountClickActions = {
   'mentor-show-code': () => showMentorCode(redrawMentors),
   'mentor-remove': (element) => removeMentorLink(element, redrawMentors),
   'google-sign-in': startGoogleSignIn,
-  'open-demo': openDemo,
+  'open-demo': () => openDemo(),
   'ask-password-reset': askPasswordReset,
   'finish-account-setup': finishAccountSetup,
   'show-old-passcode': () => showOldPasscodeStep(true),

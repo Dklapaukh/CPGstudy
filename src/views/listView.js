@@ -10,6 +10,7 @@ import {
   countStatuses,
   getStatus,
   guidelineMatches,
+  isBestMatch,
   escapeHtml,
   ringArcs,
   suggestionCandidates,
@@ -180,19 +181,42 @@ function markedDateHtml(guidelineId, status) {
     title="${MESSAGES.MARKED_PREFIX[status]} ${date}"><span class="visually-hidden">${MESSAGES.MARKED_PREFIX[status]} </span>${date}</time>`;
 }
 
-/** The folding sections with the guidelines that match the filter and search. */
+/** True when a guideline passes the status filter and the search. */
+const passes = (guideline) =>
+  guidelineMatches(
+    guideline,
+    getStatus(state.entries, guideline.id),
+    state.filter,
+    state.searchText,
+  );
+
+/**
+ * While searching, the guidelines whose title or number match (isBestMatch), shown first in their
+ * own card; [] when there are none, or when nothing else matches (the sections then say it all).
+ */
+function bestMatches() {
+  if (!state.searchText.trim()) return [];
+  const matching = guidelines.filter(passes);
+  const best = matching.filter((guideline) => isBestMatch(guideline, state.searchText));
+  return best.length < matching.length ? best : [];
+}
+
+/**
+ * The folding sections with the guidelines that match the filter and search, after a "Best
+ * matches" card while searching (owner, 12 Dec 2026).
+ */
 function sectionsHtml(newlyClosed) {
   const isFiltering = state.filter !== FILTER.ALL || state.searchText.trim();
-  let html = '';
-  let anyMatch = false;
+  const best = bestMatches();
+  const bestIds = new Set(best.map((guideline) => guideline.id));
+  let html = best.length
+    ? `<section class="best-matches" aria-labelledby="best-matches-title">
+      <h2 class="best-matches__title" id="best-matches-title">Best matches</h2>${best.map(rowHtml).join('')}</section>`
+    : '';
+  let anyMatch = best.length > 0;
   sections.forEach((section) => {
-    const matching = section.items.filter((guideline) =>
-      guidelineMatches(
-        guideline,
-        getStatus(state.entries, guideline.id),
-        state.filter,
-        state.searchText,
-      ),
+    const matching = section.items.filter(
+      (guideline) => !bestIds.has(guideline.id) && passes(guideline),
     );
     if (!matching.length) return;
     anyMatch = true;

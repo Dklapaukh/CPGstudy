@@ -245,9 +245,9 @@ function loadTracker(passcode, label, remoteEntries, isAccount) {
 }
 
 /** Opens the demo tracker, which keeps nothing anywhere (feature 26). */
-function beginDemoSession() {
+function beginDemoSession(keepAddress) {
   loadTracker(DEMO_TRACKER_LABEL, DEMO_TRACKER_LABEL, {}, false);
-  enterTracker();
+  enterTracker(keepAddress);
 }
 
 /**
@@ -269,13 +269,16 @@ function restoreUnsentChanges(userId) {
   saveSession();
 }
 
-/** Shows the loaded tracker's list and starts syncing it. */
-export function enterTracker() {
+/**
+ * Shows the loaded tracker's list and starts syncing it. With `keepAddress`, the screen named in
+ * the web address (a shared link) is shown instead of the list.
+ */
+export function enterTracker(keepAddress = false) {
   state.accountSetup = null;
   state.screen = SCREEN.TRACKER;
   state.syncInProgress = false;
   state.lastSyncFailed = false;
-  clearHash();
+  if (!keepAddress) clearHash();
   route();
   syncNow();
   loadMentorsOnce(refreshTabBar); // the Mentoring tab's dot, when the other person changed something
@@ -328,7 +331,10 @@ export function refreshScreen() {
   }
 }
 
-/** Opens the demo tracker: the first visit on this phone, or "Try the demo" on the sign-in screen. */
-export function openDemo() {
-  beginDemoSession();
+/**
+ * Opens the demo tracker: the first visit on this phone, or "Try the demo" on the sign-in screen.
+ * A first visit keeps a shared link (`keepAddress`), so it opens the screen it names.
+ */
+export function openDemo(keepAddress = false) {
+  beginDemoSession(keepAddress);
 }

@@ -1068,6 +1068,22 @@ body:has(.tab-bar) {
 }
 
 /* Guideline list */
+/* While searching, the title and number matches come first in a card like a section's. */
+.best-matches {
+  margin: 0 0 0.5rem;
+  background: var(--colour-surface);
+  border: 1px solid var(--pill-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.best-matches__title {
+  margin: 0;
+  padding: 1.1rem 0.8rem;
+  border-bottom: 1px solid var(--colour-line);
+  font-size: 1rem;
+  font-weight: 600;
+}
 /* Each section is its own card, 8px apart. */
 details.section-group {
   margin: 0 0 0.5rem;
@@ -2347,6 +2363,16 @@ td.table-cell--coloured {
 .order-note {
   color: var(--colour-muted);
   font-size: 0.85rem;
+}
+/* The lines under a lead-in card ("For pain:"), smaller, so the card says what is done. */
+.order-card-lines {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.order-card-lines li + li {
+  margin-top: 0.15rem;
 }
 .order-card--movable {
   flex-direction: row;

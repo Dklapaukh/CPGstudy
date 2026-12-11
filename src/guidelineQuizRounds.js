@@ -137,7 +137,7 @@ const ownActionTexts = (quizzed) =>
  * The distractor candidates for one round, best first (Decision Z13, Option 1): actions of other
  * guidelines that name a medicine the round names, then actions of the related guidelines (in
  * related order). An action worded the same as any action of this guideline is never used, and
- * each wording appears once. Returns [{ text, source, sameMedicine }], where source is
+ * each wording appears once. Returns [{ text, blocks, source, sameMedicine }], where source is
  * "CPG 3.14" and sameMedicine says which of the two groups it came from.
  * `medicineNames` is every medicine name in lower case; `relatedIds` is the related guideline ids.
  */
@@ -150,7 +150,8 @@ export function distractorCandidates(round, quizzed, allQuizzed, medicineNames, 
     const key = normalisedText(action.text);
     if (excluded.has(key)) return;
     excluded.add(key);
-    candidates.push({ text: action.text, source: `CPG ${other.number}`, sameMedicine });
+    const { text, blocks } = action;
+    candidates.push({ text, blocks, source: `CPG ${other.number}`, sameMedicine });
   };
   const others = allQuizzed.filter((other) => other.id !== quizzed.id);
   const actionsOf = (other) => other.rounds.flatMap((r) => r.actions);

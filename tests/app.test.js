@@ -152,6 +152,9 @@ test('filters and search narrow the list', async () => {
   assert.ok(found > 0 && found < 180);
   assert.equal(doc.activeElement.id, 'search-input');
   assert.equal($('#search-input').value, 'Adrenaline ', 'the text stays as typed');
+  const best = $$('.best-matches .guideline-row').map((row) => row.getAttribute('href'));
+  assert.deepEqual(best, ['#cpg-14-3'], 'the Adrenaline page comes first, under Best matches');
+  assert.equal($$('.guideline-row[href="#cpg-14-3"]').length, 1, 'and is not repeated below');
   $('#search-input').value = '';
   $('#search-input').dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   await sleep(SEARCH_PAUSE_MS + 50);
@@ -687,6 +690,25 @@ test('cards moved with the arrows glide to their new place (MO-H)', async () => 
   await sleep(30);
 });
 
+test('a lead-in card in the Guideline quiz ("For pain:") lists the lines under it', async () => {
+  dom.window.location.hash = '#guideline-quiz';
+  await sleep(30);
+  const search = $('#guideline-quiz-search');
+  search.value = '1.14';
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(SEARCH_PAUSE_MS + 50);
+  click($$('.picker-row').find((row) => /Last Days of Life/.test(row.textContent)));
+  const pain = $$('.order-card').find((card) =>
+    /^For pain:/.test(card.querySelector('.order-card-text').textContent),
+  );
+  const lines = [...pain.querySelectorAll('.order-card-lines li')].map((li) => li.textContent);
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /^Administer an opiate/);
+  click($('[data-action="guideline-quiz-end"]'));
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('Medicines quiz: milestones, each medicine, and a finish screen with the rat (17, 19)', async () => {
   dom.window.location.hash = '#quiz';
   await sleep(30);
@@ -1123,6 +1145,24 @@ test('the report button shows on every screen and describes what is on it', asyn
   dom.window.location.hash = '#cpg-3-8';
   await sleep(30);
   assert.equal(reportContext().title, 'CPG EAS 3.8 Ventricular Tachycardia');
+  const named = {
+    activities: 'Activities',
+    'pick-guideline': 'Pick the guideline',
+    'medicine-test': 'Medicine test',
+    stats: 'Settings, Data',
+    'scenario-netball-ankle': 'Scenario: Netball ankle',
+  };
+  for (const [hash, screen] of Object.entries(named)) {
+    dom.window.location.hash = `#${hash}`;
+    await sleep(30);
+    assert.deepEqual(reportContext().lines, [`Screen: ${screen}`], `#${hash} is named`);
+  }
+  dom.window.location.hash = '#medicine-test';
+  await sleep(30);
+  click($('[data-action="test-start"]'));
+  assert.match(reportContext().title, /^Medicine test, \w+/, 'a running test names the medicine');
+  assert.match(reportContext().lines.join('\n'), /question 1 of \d+\nQuestion: /);
+  click($('[data-action="test-end"]'));
   dom.window.location.hash = '';
   await sleep(30);
 });

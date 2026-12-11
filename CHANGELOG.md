@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-12: Whole-app check: a shared link opens its screen on a first visit; reports name every screen;
+  lead-in quiz cards ("For pain:") list the lines under them; search shows Best matches first (AC-A to AC-D).
+
 ## Release 2026-12-11 (manager page: home, Command look, Set their study)
 
 - 2026-12-11: Manager page home with cards (Team, Overall, Mentors, Reset); managers add to Learn next and

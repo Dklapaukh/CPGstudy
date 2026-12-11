@@ -123,6 +123,22 @@ export function guidelineMatches(guideline, status, filter, searchText) {
 }
 
 /**
+ * True when a search is a best match for a guideline (shown first while searching): its title
+ * holds the search, or a search starting with a digit ("4.22", "CPG 4.2") matches the start of
+ * its number, so 4.22 does not find 14.22.
+ */
+export function isBestMatch(guideline, searchText) {
+  const wanted = searchText
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
+    .replace(/^cpg\s*(eas\s*)?/, '');
+  if (!wanted) return false;
+  if (/^\d/.test(wanted)) return guideline.n.startsWith(wanted);
+  return guideline.t.toLowerCase().includes(wanted);
+}
+
+/**
  * The `since` time for a sync: the newest entry's `t` less `marginMs`, never below 0 (0 asks
  * the backend for every entry, as for a phone with none).
  */

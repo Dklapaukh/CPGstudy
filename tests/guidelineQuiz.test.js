@@ -23,12 +23,15 @@ import {
 } from '../src/guidelineQuizNumbers.js';
 import {
   buildPlay,
+  playContext,
   playTotal,
   redFlags,
   isSameFlag,
   moveToActions,
   isForChildAges,
   cardText,
+  leadInLines,
+  LEAD_IN_LINES,
   DISTRACTORS_PER_ROUND,
 } from '../src/guidelineQuizPlay.js';
 import { tableNames } from '../src/quizCards.js';
@@ -261,4 +264,38 @@ test('Paediatrics, Croup and Bronchiolitis get no number questions', () => {
       number,
     );
   }
+});
+
+test('a lead-in card ("For pain:") shows the first lines under it; other cards show none', () => {
+  const play = buildPlay(
+    quizzed.find((entry) => entry.number === '1.14'),
+    playContext(sections, relatedLinks),
+    () => 0.5,
+  );
+  const cards = play.flatMap((step) => (step.kind === 'order' ? step.cards : []));
+  const pain = cards.find((card) => card.text === 'For pain:');
+  const { lines, more } = leadInLines(pain);
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /^Administer an opiate IV\/IM\/SC/);
+  assert.equal(more, false);
+  const plain = cards.find((card) => !card.text.endsWith(':') && !card.isDistractor);
+  assert.deepEqual(leadInLines(plain), { lines: [], more: false });
+  const blocks = [['b', 'Administer adrenaline IV:', 1], ...Array(5).fill(['b', 'A dose.', 2])];
+  const many = { text: 'Administer adrenaline IV:', blocks };
+  assert.equal(leadInLines(many).lines.length, LEAD_IN_LINES);
+  assert.equal(leadInLines(many).more, true, 'more lines are shown as …');
+});
+
+test('a distractor that is a lead-in keeps the lines under it', () => {
+  const asthma = quizzed.find((entry) => entry.number === '2.1');
+  const context = playContext(sections, relatedLinks);
+  const pool = distractorCandidates(
+    asthma.rounds[0],
+    asthma,
+    context.quizzed,
+    context.medicineNames,
+    context.relatedIds(asthma.id),
+  );
+  const leadIn = pool.find((candidate) => candidate.text.endsWith(':'));
+  assert.ok(leadIn && leadIn.blocks.length > 1, 'candidates carry their blocks');
 });

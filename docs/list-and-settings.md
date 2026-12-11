@@ -17,6 +17,8 @@
   editor, read from the account's roles); Account (Sign out, an old passcode's progress) or
   Switch tracker last. Data: study stats and the streak (see [Streak and Data tab](streak-and-stats.md)).
 - Search uses the plain words of each guideline and redraws the list 150 ms after typing stops.
+  While searching, a "Best matches" card comes first: guidelines whose title holds the search, or
+  whose number starts with it ("4.22" not 14.22); the sections below hold the rest (AC-D).
 - A point's 💬 button shows once the point is tapped (one point at a time; tapping it again
   hides it), and always on a point that has a comment; it is still reached by keyboard and
   screen reader. The 💬 button adds a comment line to the notes and highlights the point. The line
@@ -41,7 +43,9 @@
 
 - A button under every screen, and in the comment panel for one point (`src/report.js`), opens
   the student's email app with the subject and body filled in from what is on screen, including
-  a quiz question with its choices and the app's answer.
+  a quiz question with its choices and the app's answer. Every screen is named (Activities, Pick
+  the guideline, Medicine test with its medicine and question, Settings, Data, Mentoring, and a
+  scenario by its title; AC-B).
 - The repository and site are public, so the address is stored as two parts in
   `FEEDBACK_ADDRESS_PARTS` and joined only when the button is tapped (a test checks the page
   holds no whole address). The app sends nothing itself. `[]` hides the button. Filter email on
@@ -73,3 +77,7 @@
   in view under a plain heading. Fonts: Standard (Plus Jakarta Sans), Easy read (Atkinson
   Hyperlegible Next, downloaded only when chosen) and Phone font. Text size scales the page's rem
   (Small 90, Default 100, Large 115%; Extra large was tried and dropped). Light stays the default theme, so nobody's app changes by itself.
+- AC-B (Claude, 12 Dec 2026, from a whole-app check): a report names every screen; before, most
+  activities said "Guideline list".
+- AC-D (owner, 12 Dec 2026, "Title matches first"): while searching, a "Best matches" group at
+  the top lists guidelines whose title or number matches, then the sections as now for the rest.

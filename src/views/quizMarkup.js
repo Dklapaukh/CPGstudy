@@ -10,6 +10,7 @@
 import { escapeHtml } from '../logic.js';
 import { levelsLabel } from '../practiceLevels.js';
 import { blockHtml } from './templates.js';
+import { leadInLines } from '../guidelineQuizPlay.js';
 
 const BLANK = '____';
 // The ✓ of a right answer, in its own span so it can be drawn once when the answer is marked
@@ -82,6 +83,19 @@ function cardBox(step, card) {
   return ['wrong', step.cards.filter((each) => each.isDistractor).indexOf(card)];
 }
 
+/**
+ * A card's text; a lead-in card ("For pain:") also lists the first lines under it, in smaller
+ * text, with "…" when there are more, so it says what is done.
+ */
+export function cardTextHtml(card) {
+  const { lines, more } = leadInLines(card);
+  const items = [...lines.map(escapeHtml), ...(more ? ['…'] : [])];
+  const under = items.length
+    ? `<ul class="order-card-lines">${items.map((line) => `<li>${line}</li>`).join('')}</ul>`
+    : '';
+  return `<span class="order-card-text">${escapeHtml(card.text)}${under}</span>`;
+}
+
 /** One marked card: right or wrong (in words, not only colour) and where it really belongs. */
 function markedCardHtml(step, round, cardIndex, placedHere, editing, place = 0) {
   const card = step.cards[cardIndex];
@@ -100,7 +114,7 @@ function markedCardHtml(step, round, cardIndex, placedHere, editing, place = 0) 
   else if (!right) note = 'Out of order';
   return `<li class="order-card order-card--${right ? 'right' : 'wrong'}"${markOrderStyle(place)}${boxAttrs(editing, field, index)}>
     <span class="order-mark">${right ? `${TICK} Right` : '✗ Wrong'}</span>
-    <span class="order-card-text">${escapeHtml(card.text)}</span>
+    ${cardTextHtml(card)}
     ${note ? `<span class="order-note">${escapeHtml(note)}</span>` : ''}</li>`;
 }
 

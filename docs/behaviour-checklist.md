@@ -9,14 +9,17 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - A first visit opens the demo with Make an account; signing up asks the shift and opens the new
   account (`tests/signup.test.js`). The sign-in screen offers "Try the demo".
 - List shows 14 sections and 180 guidelines with correct counts; sections stay as left (by hand).
-- Filters (All, Incomplete, Needs review, Complete) and search.
+- Filters (All, Incomplete, Needs review, Complete) and search; a search lists title and number
+  matches first under "Best matches" (AC-D).
+- A link to a guideline opened on a first visit opens it in the demo (AC-A, `tests/firstVisitLink.test.js`).
 - Opening a guideline shows all content; headings fold and unfold by tap, Enter or Space;
   Previous and Next open the guidelines either side, none before the first or after the last.
 - Changing status and notes saves, showing "Saving…" then "Saved". With empty notes, Complete
   shows "Add a note?" (no keyboard) and Review puts the cursor in the notes.
 - Review or Complete sets the marked date on the list row; opening or editing notes does not.
 - The made-with-AI, study-only notice shows on the sign-in, list and guideline screens.
-- The report button is under every screen and the page holds no whole email address.
+- The report button is under every screen, names the screen it is on (AC-B) and the page holds
+  no whole email address.
 - Every page carries the same Content Security Policy and nothing the app does is blocked by it
   (`tests/security.test.js`; by hand: no "Content Security Policy" errors in the browser console).
 - Mentoring space (`tests/mentoring.test.js`): a mentor sees the mentee's sections and progress
@@ -68,7 +71,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   by the grip on a phone (by hand); a perfect play scores 100% and saves `quiz-order-<id>`; the
   picker shows the best score, a new play shows best and most recent, the list row the most
   recent; "Quiz this guideline" (under the title and below the notes) opens the quiz and "Back
-  to the guideline" returns to the same place; guidelines with no quiz have no link. Layout on a phone (by hand).
+  to the guideline" returns to the same place; guidelines with no quiz have no link; a lead-in card ("For pain:") lists the lines under it
+  (AC-C). Layout on a phone (by hand).
 - Pick the guideline: Two or Three guidelines; each named once, heading its box (rows for
   three); a piece can be placed by its name, dragged onto a box and taken back; Change guideline starts
   a round with the one picked; Check marks every piece and gives "n of N right".

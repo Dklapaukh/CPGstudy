@@ -16,7 +16,9 @@
   guidelines, never worded the same as this guideline. Cards are moved by dragging the grip
   (`src/views/dragCards.js`) or with the arrows, and to "Not in this guideline" and back.
   Marking: one mark per card in the longest run in the right order, one per distractor put
-  aside. Child-only sentences are removed from card text.
+  aside. Child-only sentences are removed from card text. A card that is only a lead-in (ends in a
+  colon, like "For pain:") also lists the first 3 lines under it in smaller text, with "…" when
+  there are more; distractors too (AC-C, `leadInLines`).
 - Number questions (up to 3 a play): a value with a unit in an action line is blanked. Wrong
   choices are same-unit values of the same shape from anywhere in the guidelines, nearest first
   (within ten times), otherwise ten times and one tenth; half the time one choice is the right
@@ -85,3 +87,6 @@ Possible later for Pick the guideline: a best score; changing its second or thir
   is a search box above a list grouped by section, Learn next first; a tap on a row starts it.
   Pick the guideline's "Change guideline ▾" opens the same picker in place of the round (Cancel
   goes back); the choice starts a new round.
+- AC-C (owner, 12 Dec 2026, "Show lines under it"): 164 cards in 60 guidelines ended in a colon,
+  and some said nothing on their own ("For pain:"). The card shows the lead-in and, in smaller
+  text, up to 3 lines under it, then "…" if there are more. Same for cards from other guidelines.

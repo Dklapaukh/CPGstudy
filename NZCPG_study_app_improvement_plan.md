@@ -83,6 +83,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
+| 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | On `dev` 12 Dec 2026, waiting for the owner on the preview |
 
 ### 8.2 Decisions
 
@@ -263,7 +264,8 @@ addresses. Released 11 Dec 2026 after the owner's checks on the preview: the men
 (feature 31, `docs/mentoring.md`, MS-A to MS-AF), with Continue with Microsoft taken off again
 (SB-Q). Released 11 Dec 2026 (evening): custom rosters (feature 24, ST-M to ST-O: a custom
 cycle or days of the week, the Settings group renamed "Roster") and the Content Security Policy
-with the `npm-audit` check (feature 27, SEC-D, SEC-E).
+with the `npm-audit` check (feature 27, SEC-D, SEC-E). On `dev` 12 Dec 2026, waiting for the owner on the preview: the
+whole-app check fixes (feature 32, AC-A to AC-D).
 
 **Next.**
 

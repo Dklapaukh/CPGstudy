@@ -28,6 +28,8 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
   Medicine test or Pick the guideline round has an answer, End turns into "End now? This quiz /
   test / round won't be saved." with Keep going and End; any other tap drops the question. The
   Medicines quiz never asks (each rating is already saved), nor does a finished round.
+- A link to a screen (a guideline, an activity) opened on a first visit opens that screen in the
+  demo, not the list (AC-A, `tests/firstVisitLink.test.js`).
 - Guideline pages: Review and Complete only; "Quiz this guideline" under the title (book icon in a
   small tile) and again below the notes (a card like the Activities rows) when it has a guideline quiz.
 - Screenshots: `node scripts/screenshots.js shoot <dir> [--root <checkout>] [--full]
@@ -95,3 +97,5 @@ Owner, 10 Dec 2026:
   guideline") blue, scenarios (and Anonymised jobs) orange. Activities groups the rows by family
   with a solid icon tile; Today's study, each activity's top bar and screen take its colour; right
   answers stay green; the tab bar and guideline pages keep their own colours. Replaces NV-B's order.
+- AC-A (Claude, 12 Dec 2026, from a whole-app check): a shared link opened on a new phone keeps
+  its screen; the demo used to clear the address and show the list.
