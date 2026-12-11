@@ -45,7 +45,7 @@ export const SUGGESTION_WEIGHT = {
 // The review queue is saved as one extra entry in the tracker's data, so it needs no backend
 // change: its note holds the queue as JSON and its status is always Incomplete.
 export const QUEUE_ENTRY_ID = 'review-queue';
-export const MAX_QUEUE_SIZE = 5;
+export const MAX_QUEUE_SIZE = 10; // raised from 5 with the manager page's To learn (MV-S)
 // The date a guideline was last marked Review or Complete is one extra entry per guideline
 // (MARKED_ENTRY_PREFIX + guideline id, note = time in milliseconds), so it needs no backend change
 // and editing the notes never moves it. Opening a guideline changes nothing.
@@ -191,6 +191,8 @@ export const TAB = { GUIDELINES: 'guidelines', ACTIVITIES: 'activities', MENTORI
 export const FROM_QUERY = 'from';
 export const ACTIVITIES_HASH = 'activities';
 export const SCENARIO_RUN_ENTRY_PREFIX = 'scenario-run-';
+// Scenarios a manager recommends (MV-S): written by recommend_scenario, shown until run.
+export const RECOMMENDED_ENTRY_ID = 'recommended-scenarios';
 // Only the latest runs are kept and each debrief text is cut to MAX_DEBRIEF_NOTE; older runs are
 // dropped until the entry's note fits MAX_SCENARIO_RECORD, under the backend's 5000 characters.
 export const SCENARIO_RUNS_KEPT = 3;

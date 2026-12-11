@@ -9,14 +9,28 @@
 import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
 import { nextTimestamp } from './logic.js';
-import { parseScenarioRuns, withScenarioRun, latestLevel } from './scenarioLogic.js';
+import {
+  parseScenarioRuns,
+  withScenarioRun,
+  latestLevel,
+  waitingRecommendations,
+} from './scenarioLogic.js';
 import { recordQuizFinished } from './streakState.js';
-import { SCENARIO_RUN_ENTRY_PREFIX, STATUS } from './constants.js';
+import { SCENARIO_RUN_ENTRY_PREFIX, RECOMMENDED_ENTRY_ID, STATUS } from './constants.js';
 
 /** The scenario's record: { count, runs } (see parseScenarioRuns). */
 export function getScenarioRuns(scenarioId) {
   const entry = state.entries[SCENARIO_RUN_ENTRY_PREFIX + scenarioId];
   return parseScenarioRuns(entry ? entry.n : '');
+}
+
+/** The scenario ids this tracker's manager recommended and that are not run since (MV-S). */
+export function recommendedScenarioIds() {
+  const entry = state.entries[RECOMMENDED_ENTRY_ID];
+  return waitingRecommendations(entry ? entry.n : '', (id) => {
+    const [newest] = getScenarioRuns(id).runs;
+    return newest ? newest.at : 0;
+  });
 }
 
 /**

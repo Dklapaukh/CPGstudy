@@ -4256,3 +4256,7 @@ ul.sort-piece__text {
   background: var(--colour-accent-text);
   color: var(--colour-background);
 }
+/* Scenarios a manager recommended (MV-S): the scenarios colour down the side. */
+.scenario-card--recommended {
+  border-left: 4px solid var(--family-scenarios);
+}

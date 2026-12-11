@@ -190,30 +190,25 @@ const teamRowHtml = (row) =>
   ]);
 
 /**
- * The team screen. `viewer` is { name, role, message }; `rows` is one teamRow per tracker with
- * its `index`; `scenarios` is { totals, groups, struggled, competencies } for the whole team; `overTime` is
- * ready-made markup for the charts. With Supabase sign-in, `viewer.nobodyHtml` is what to show
- * when nobody is shared with them; `extras` is { mentors, owner }: the Mentors section, shown
- * under the team table, and the owner's People and roles and password reset, shown last.
+ * A signed-in page of the manager view (MV-S): the header, any message, then `body` (ready-made
+ * markup) in the page. `viewer` is { name, message }.
  */
-export function teamHtml(viewer, rows, overTime, extras = { mentors: '', owner: '' }) {
-  const header =
-    coverHtml(`Signed in as ${viewer.name}`, SIGNED_IN_BUTTONS) +
-    `<div class="page-padding">${warningHtml(viewer.message)}</div>`;
-  if (rows.length === 0) {
-    return `${header}<main class="page-padding">${viewer.nobodyHtml}${extras.mentors}${extras.owner}</main>`;
-  }
-  const tableRows = rows.map(teamRowHtml);
-  return `${header}<main class="page-padding">
-    <section class="stats-section team-section"><h2 class="section-title">Team</h2>
-    ${tableHtml('Progress of each person', TEAM_HEADINGS, tableRows, 'team-table')}
+export const staffPageHtml = (viewer, body) =>
+  `${coverHtml(`Signed in as ${viewer.name}`, SIGNED_IN_BUTTONS)}
+  <main class="page-padding">${warningHtml(viewer.message)}${body}</main>`;
+
+/**
+ * The Team page's body: a line per person (a card on a phone), or `nobodyHtml` when there is
+ * nobody to show. `rows` is one teamRow per tracker with its `index`.
+ */
+export function teamBodyHtml(rows, nobodyHtml) {
+  if (rows.length === 0) return nobodyHtml;
+  return `<section class="stats-section team-section"><h2 class="section-title">Team</h2>
+    ${tableHtml('Progress of each person', TEAM_HEADINGS, rows.map(teamRowHtml), 'team-table')}
     <p class="stats-note">Guideline counts leave out the Medicines section, which has its own
       numbers on each person’s page. Tap a name for detail. Last active is the last time
       anything was saved on the tracker. Scenario score is the average of each scenario’s
-      latest rated run.</p></section>
-    ${extras.mentors}
-    <section class="stats-section"><h2 class="section-title">Over time</h2>${overTime}</section>
-    ${extras.owner}</main>`;
+      latest rated run.</p></section>`;
 }
 
 /** The complexity and scene load table: runs, and average first and latest scores. */
@@ -412,7 +407,7 @@ const accordionHtml = (id, title, body) =>
  * folded under "More detail". `person` is { label, overall, sections, quizRows, quizzesTotal,
  * medicines, flashcards, scenarios, general } from main.js; `overTime` is ready-made chart markup.
  */
-export function personHtml(viewer, person, overTime, rolesHtml = '') {
+export function personHtml(viewer, person, overTime, staffHtml = '') {
   const { overall, medicines, flashcards, general, scenarios } = person;
   const medicinesBody = `${tilesHtml([
     ['Medicines incomplete', medicines.incomplete],
@@ -432,9 +427,8 @@ export function personHtml(viewer, person, overTime, rolesHtml = '') {
   ]);
   return `${coverHtml(`Signed in as ${viewer.name}`, SIGNED_IN_BUTTONS)}
     <main class="page-padding">${warningHtml(viewer.message)}
-    <a class="back-link" href="#">‹ Team</a>
+    <a class="back-link" href="#team">‹ Team</a>
     <h2 class="person-name">${escapeHtml(person.label)}</h2>
-    ${rolesHtml}
     <section class="stats-section"><h2 class="section-title">Progress</h2>
       ${tilesHtml([
         ['Guidelines complete', `${overall.complete} of ${overall.total}`],
@@ -448,6 +442,7 @@ export function personHtml(viewer, person, overTime, rolesHtml = '') {
       ])}
       <p class="stats-note">Guideline counts leave out the Medicines section. Average scores are
         of the most recent quiz or scenario run.</p></section>
+    ${staffHtml}
     <div class="accordions">
     ${accordionHtml('fold-scenarios', 'Scenarios', personScenariosHtml(scenarios))}
     ${accordionHtml('fold-guidelines', 'Guidelines', guidelinesHtml(overall, person.sections))}

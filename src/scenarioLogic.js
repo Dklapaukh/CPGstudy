@@ -176,3 +176,22 @@ export function scenarioProgress(scenarios, recordOf) {
     load: rowsFor(SCENARIO_LOADS, 'load'),
   };
 }
+
+/**
+ * The scenario ids a manager recommended that are still waiting (MV-S), oldest first: those not
+ * run since they were recommended. `note` is the recommended-scenarios entry's JSON text, a list
+ * of { id, at }; `lastRunAt(id)` is the time of that scenario's newest run, or 0.
+ */
+export function waitingRecommendations(note, lastRunAt) {
+  let list;
+  try {
+    list = JSON.parse(note || '[]');
+  } catch {
+    return []; // a damaged note recommends nothing
+  }
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((item) => item && typeof item.id === 'string' && typeof item.at === 'number')
+    .filter((item) => lastRunAt(item.id) <= item.at)
+    .map((item) => item.id);
+}

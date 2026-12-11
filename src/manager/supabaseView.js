@@ -128,7 +128,7 @@ function teamBoxesHtml(account, people) {
  * email, Manager and Editor boxes, and an "In the team of" box for each manager. `account` is
  * their owner_people() row; `people` every row, to list the managers. Ticks save at once.
  */
-export function rolesCardHtml(account, people, message) {
+export function rolesCardHtml(account, people, message, deleteHtml = '') {
   const id = escapeHtml(account.id);
   const roleBox = (role, label) =>
     toggleHtml(
@@ -143,5 +143,6 @@ export function rolesCardHtml(account, people, message) {
     ${warningHtml(message)}
     <div class="people-toggles">${roleBox('manager', 'Manager')}${roleBox('editor', 'Editor')}</div>
     <h3 class="people-subtitle">In the team of</h3>${teamBoxesHtml(account, people)}
-    <p class="stats-note">Only you, as the app’s owner, see this. Ticks save at once.</p></section>`;
+    <p class="stats-note">Only you, as the app’s owner, see this. Ticks save at once.</p>
+    ${deleteHtml}</section>`;
 }

@@ -396,19 +396,32 @@ test('page: a wrong password shows the message; the right one shows the team tab
   await signIn(MANAGER.password);
   const read = requests.find((request) => request.path.startsWith('rest/v1/rpc/viewer_entries'));
   assert.equal(read.headers.Authorization, `Bearer ${tokens.access_token}`, 'asked as the manager');
+  // Home (MV-S): a card per section; a manager has no Reset a password.
+  assert.deepEqual(
+    [...doc.querySelectorAll('.home-card')].map((card) => card.getAttribute('href')),
+    ['#team', '#overall', '#mentors'],
+  );
+  assert.match($('.home-card[href="#team"]').textContent, /2 people/);
+  dom.window.location.hash = '#mentors';
+  await sleep(20);
+  assert.ok($('[aria-label="Mentors"] #assign-mentor'), 'the manager can still link mentors');
+  dom.window.location.hash = '#overall';
+  await sleep(20);
+  assert.equal(doc.querySelectorAll('svg.chart').length, 3);
+  dom.window.location.hash = '#team';
+  await sleep(20);
+  assert.ok($('.back-link[href="#"]'), '‹ Home');
   const rows = [...doc.querySelectorAll('.stats-table tbody tr')];
   assert.deepEqual(
     rows.slice(0, 2).map((row) => row.querySelector('th').textContent),
     ['Alex', 'Sam <2026>'],
   );
   assert.equal($('main').textContent.includes('Kim'), false, 'a mentee outside the team');
-  assert.ok($('[aria-label="Mentors"] #assign-mentor'), 'the manager can still link mentors');
   // On a phone each row is a card, its numbers labelled from these (MV-Q).
   const labels = [...rows[0].querySelectorAll('td')].map((cell) => cell.dataset.label);
   assert.deepEqual(labels.slice(0, 3), ['Incomplete', 'Review', 'Complete']);
   assert.equal(doc.querySelector('.person-link[href="#person-0"]').textContent, 'Sam <2026>');
   assert.match(rows[1].textContent, /1\s*1\s*\d+ of \d+/);
-  assert.equal(doc.querySelectorAll('svg.chart').length, 3);
   assert.match(rows[1].textContent, /1\s*100%/, 'scenarios run and latest score');
   const teamTitles = [...doc.querySelectorAll('.section-title')].map((t) => t.textContent);
   assert.equal(teamTitles.includes('Scenarios'), false, 'scenarios are on person pages only');
@@ -421,6 +434,7 @@ test('page: a person page has every part, and the date range redraws the charts'
   const titles = [...doc.querySelectorAll('.section-title')].map((title) => title.textContent);
   assert.deepEqual(titles, [
     'Progress',
+    'Set their study',
     'Scenarios',
     'Guidelines',
     'Guideline quizzes',
@@ -456,6 +470,30 @@ test('page: a person page has every part, and the date range redraws the charts'
   assert.equal($('#fold-over-time').open, true, 'a redraw keeps an open accordion open');
   click($('[data-action="range-all"]'));
   assert.equal(doc.querySelectorAll('.chart__bar').length, 1);
+});
+
+test('page: a manager adds to Learn next and recommends a scenario (MV-S)', async () => {
+  dom.window.location.hash = '#person-0';
+  await sleep(20);
+  assert.ok(!$('[data-action="delete-open"]'), 'only the owner deletes accounts');
+  const firstLabel = $('#learn-guidelines option').value;
+  $('#learn-search').value = firstLabel;
+  click($('[data-action="add-to-learn"]'));
+  await sleep(30);
+  const added = requests.findLast((request) => request.path.startsWith('rest/v1/rpc/add_to_learn'));
+  assert.deepEqual(added.body, { person: SAM_ID, guideline_ids: ['cpg-1-1'] });
+  $('#learn-search').value = 'not a guideline';
+  click($('[data-action="add-to-learn"]'));
+  await sleep(20);
+  assert.match($('.study-card .warning-message').textContent, /Choose a guideline/);
+  const scenarioId = $('#recommend-scenario option:nth-child(2)').value;
+  $('#recommend-scenario').value = scenarioId;
+  click($('[data-action="recommend"]'));
+  await sleep(30);
+  const sent = requests.findLast((request) =>
+    request.path.startsWith('rest/v1/rpc/recommend_scenario'),
+  );
+  assert.deepEqual(sent.body, { person: SAM_ID, scenario: scenarioId, keep: true });
 });
 
 test('page: a failed refresh keeps the numbers; sign out clears them and the sign-in', async () => {

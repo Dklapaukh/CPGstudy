@@ -31,7 +31,7 @@ import {
   levelOrder,
   nextScenarios,
 } from '../scenarioLogic.js';
-import { getScenarioRuns, lastLearnerLevel } from '../scenarioRunState.js';
+import { getScenarioRuns, lastLearnerLevel, recommendedScenarioIds } from '../scenarioRunState.js';
 import { menteeLinks, loadMentorsOnce } from '../mentorEvents.js';
 import {
   SCENARIOS_HASH,
@@ -141,10 +141,20 @@ function levelDoneHtml(level) {
   return `<p class="empty-message">Every ${escapeHtml(levelName(level))} scenario is done. ${tail}</p>`;
 }
 
+/** The manager's recommendations still to run (MV-S), above Up next; nothing when none. */
+function recommendedHtml() {
+  const recommended = recommendedScenarioIds().map(scenarioById).filter(Boolean);
+  return recommended.length
+    ? `<section class="scenario-card scenario-card--recommended"><h2 class="scenario-group-title">Recommended by your manager</h2>
+      ${recommended.map(rowHtml).join('')}</section>`
+    : '';
+}
+
 /**
  * Draws the Scenarios screen (SC-X): level chips, the level's progress, at most two scenarios
  * not yet run (its benchmark set first, in order, then the rest that suit it, simplest first),
  * then the level's finished scenarios and the progress table, folded. There is no full list.
+ * Scenarios a manager recommended come first, at any level, until run (MV-S).
  */
 export function renderScenarioList() {
   const level = chosenLevel();
@@ -173,7 +183,7 @@ export function renderScenarioList() {
     <div class="scenario-level-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
       aria-valuenow="${percent}" aria-label="${escapeHtml(levelName(level))} progress"><span
       style="width: ${percent}%"></span></div>
-    ${upNext}${doneFold}${progressHtml()}</div>${activityTabBarHtml(false)}`;
+    ${recommendedHtml()}${upNext}${doneFold}${progressHtml()}</div>${activityTabBarHtml(false)}`;
 }
 
 /**

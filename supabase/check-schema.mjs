@@ -232,8 +232,9 @@ assert.equal((await as('ann', 'select add_to_learn($1, $2) n', [ids.ann, ['2.1',
 assert.deepEqual(await queueOf('ann'), ['1.1', '2.1', '3.1'], 'no repeats');
 await as('ann', 'select add_to_learn($1, $2)', [ids.ben, ['4.1']]);
 assert.deepEqual(await queueOf('ben'), ['4.1'], 'a mentee adds to their mentor’s list');
-await as('ann', 'select add_to_learn($1, $2)', [ids.ann, ['5', '6', '7']]);
-assert.equal((await queueOf('ann')).length, 5, 'at most 5');
+await as('ann', 'select add_to_learn($1, $2)', [ids.ann, ['5', '6', '7', '8', '9', '10']]);
+await as('ann', 'select add_to_learn($1, $2)', [ids.ann, ['11', '12']]);
+assert.equal((await queueOf('ann')).length, 10, 'at most 10 (MV-S)');
 await fails('ed', 'select add_to_learn($1, $2)', [ids.ann, ['1.1']]);
 await fails('ann', 'select add_to_learn($1, $2)', [ids.ann, ['bad id!']]);
 
@@ -417,5 +418,34 @@ ids.late = (
 ).rows[0].id;
 reply = (await as('late', 'select claim_old_passcode($1) r', ['maple-oak-reef-11']))[0].r;
 assert.equal(reply.error, 'busy', 'a new account is refused once everyone has used the limit');
+
+// Manager page actions (MV-S): a manager sets study for their team; only the owner deletes.
+await db.query(`insert into roles values ($1, 'owner') on conflict do nothing`, [ids.ed]);
+await as('mgr', 'select add_to_learn($1, $2)', [ids.ben, ['7.1']]);
+assert.ok((await queueOf('ben')).includes('7.1'), 'a manager adds to their team member’s list');
+await fails('ann', 'select add_to_learn($1, $2)', [ids.mgr, ['1.1']]);
+const recommend = async (who, person, scenario, keep = true) =>
+  (await as(who, 'select recommend_scenario($1, $2, $3) n', [person, scenario, keep]))[0].n;
+assert.equal(await recommend('mgr', ids.ann, 'chest-pain'), 1);
+assert.equal(await recommend('mgr', ids.ann, 'chest-pain'), 1, 'no repeats');
+for (const id of ['s2', 's3', 's4', 's5']) await recommend('mgr', ids.ann, id);
+assert.equal(await recommend('mgr', ids.ann, 's6'), -1, 'at most 5 waiting');
+assert.equal(await recommend('mgr', ids.ann, 's5', false), 4, 'taken off');
+await fails('ann', 'select recommend_scenario($1, $2, $3)', [ids.ben, 's1', true]);
+await fails('mgr', 'select recommend_scenario($1, $2, $3)', [ids.ann, 'bad id!', true]);
+// Running it drops it: Ann runs chest-pain after it was recommended.
+await as(
+  'ann',
+  `insert into entries (id, n) values ('scenario-run-chest-pain', $1)
+  on conflict (user_id, id) do update set n = excluded.n`,
+  [JSON.stringify({ count: 1, runs: [{ at: Date.now() + 60000, struggled: [], ratings: [3] }] })],
+);
+assert.equal(await recommend('ed', ids.ann, 's2'), 3, 'the owner too; the run one is gone');
+const seen = await as('mgr', `select n from viewer_entries() where id = 'recommended-scenarios'`);
+assert.equal(JSON.parse(seen[0].n).length, 3, 'managers see the list');
+await fails('mgr', 'select delete_account($1)', [ids.late]);
+await fails('ed', 'select delete_account($1)', [ids.ed]);
+assert.equal((await as('ed', 'select delete_account($1) d', [ids.late]))[0].d, true);
+assert.equal((await db.query('select * from profiles where id = $1', [ids.late])).rows.length, 0);
 
 console.log('schema checks passed');

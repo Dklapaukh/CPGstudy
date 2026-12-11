@@ -28,19 +28,19 @@ test('parseQueue reads a saved queue and survives bad text', () => {
 });
 
 test('parseQueue never returns more than the queue limit', () => {
-  const tooMany = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => item(id));
-  assert.equal(parseQueue(JSON.stringify(tooMany)).length, 5);
+  const tooMany = 'abcdefghijkl'.split('').map((id) => item(id));
+  assert.equal(parseQueue(JSON.stringify(tooMany)).length, 10, 'at most 10 (MV-S)');
 });
 
 test('addToQueue adds new guidelines, skips queued ones and stops when full', () => {
   assert.deepEqual(addToQueue([item('a')], ['a', 'b']), [item('a'), item('b')]);
-  const full = addToQueue([], ['a', 'b', 'c', 'd', 'e', 'f']);
+  const full = addToQueue([], 'abcdefghijk'.split(''));
   assert.deepEqual(
     full.map((queued) => queued.id),
-    ['a', 'b', 'c', 'd', 'e'],
+    'abcdefghij'.split(''),
   );
   assert.equal(queueRoom(full), 0);
-  assert.equal(addToQueue(full, ['z']).length, 5);
+  assert.equal(addToQueue(full, ['z']).length, 10);
 });
 
 test('markQueueItemDone ticks one item and leaves the queue unchanged when not queued', () => {

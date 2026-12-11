@@ -541,10 +541,20 @@ drop trigger if exists mentoring_item_stamps on public.mentoring_items;
 create trigger mentoring_item_stamps before insert or update on public.mentoring_items
   for each row execute function private.mentoring_item_stamps();
 
+-- True when the signed-in person may set someone's study for them from the manager page
+-- (MV-S): the owner, for anyone, or a manager, for someone in their team.
+create or replace function private.manages(person uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select private.has_role('owner') or (private.has_role('manager') and exists (
+    select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = person
+  ));
+$$;
+
 -- Adds guidelines to someone's "Guidelines to learn" list (the review-queue entry, src/queue.js)
--- from a debrief (MS-P): their own, or that of the other person of a mentor link, either way.
--- Guidelines already listed are skipped and the list keeps at most 5, as the app does. Returns
--- how many were added; the person's app picks the list up at its next sync.
+-- from a debrief (MS-P): their own, or that of the other person of a mentor link, either way;
+-- or from the manager page, by their manager or the owner (MV-S). Guidelines already listed are
+-- skipped and the list keeps at most 10, as the app does (MV-S). Returns how many were added;
+-- the person's app picks the list up at its next sync.
 create or replace function public.add_to_learn(person uuid, guideline_ids text[])
 returns int
 language plpgsql security definer set search_path = '' as $$
@@ -554,14 +564,14 @@ declare
   guideline text;
   added int := 0;
 begin
-  if auth.uid() is null or not (person = auth.uid() or exists (
+  if auth.uid() is null or not (person = auth.uid() or private.manages(person) or exists (
     select 1 from public.mentor_links ml
     where (ml.mentor_id = auth.uid() and ml.mentee_id = person)
        or (ml.mentee_id = auth.uid() and ml.mentor_id = person)
   )) then
-    raise exception 'Only this person or their mentor or mentee can add to their list';
+    raise exception 'Only this person, their mentor or mentee, or their manager can add to their list';
   end if;
-  if coalesce(array_length(guideline_ids, 1), 0) > 5
+  if coalesce(array_length(guideline_ids, 1), 0) > 10
     or exists (select 1 from unnest(guideline_ids) g where g !~ '^[A-Za-z0-9._-]{1,40}$') then
     raise exception 'Not a list of guidelines';
   end if;
@@ -570,7 +580,7 @@ begin
   queue := private.try_json(saved.n);
   if jsonb_typeof(queue) is distinct from 'array' then queue := '[]'; end if;
   foreach guideline in array coalesce(guideline_ids, '{}') loop
-    exit when jsonb_array_length(queue) >= 5;
+    exit when jsonb_array_length(queue) >= 10;
     if not exists (select 1 from jsonb_array_elements(queue) q where q ->> 'id' = guideline) then
       queue := queue || jsonb_build_array(jsonb_build_object('id', guideline, 'done', false));
       added := added + 1;
@@ -679,6 +689,73 @@ begin
 end;
 $$;
 
+-- The scenarios a manager or the owner recommends to someone (MV-S): the
+-- recommended-scenarios entry, a list of { id, at }, shown at the top of their Scenarios screen
+-- until they run it. Recommendations already run since are dropped whenever the list changes.
+-- keep = true adds one (at most 5 waiting, no repeats); false takes it off. Returns how many
+-- are waiting, or -1 when the list was full.
+create or replace function public.recommend_scenario(person uuid, scenario text, keep boolean)
+returns int
+language plpgsql security definer set search_path = '' as $$
+declare
+  saved public.entries%rowtype;
+  waiting jsonb;
+begin
+  if auth.uid() is null or not private.manages(person) then
+    raise exception 'Only their manager or the owner can recommend scenarios to this person';
+  end if;
+  if scenario !~ '^[A-Za-z0-9_-]{1,27}$' then
+    raise exception 'Not a scenario';
+  end if;
+  select * into saved from public.entries e
+  where e.user_id = person and e.id = 'recommended-scenarios' for update;
+  waiting := private.try_json(saved.n);
+  if jsonb_typeof(waiting) is distinct from 'array' then waiting := '[]'; end if;
+  -- Keep those not run since they were recommended, and not the one being taken off.
+  select coalesce(jsonb_agg(r.value), '[]') into waiting
+  from jsonb_array_elements(waiting) r
+  where jsonb_typeof(r.value -> 'at') = 'number'
+    and (keep or r.value ->> 'id' <> scenario)
+    and not exists (
+      select 1 from public.entries run_entry,
+        jsonb_array_elements(case when jsonb_typeof(private.try_json(run_entry.n) -> 'runs') = 'array'
+          then private.try_json(run_entry.n) -> 'runs' else '[]' end) run
+      where run_entry.user_id = person and run_entry.id = 'scenario-run-' || (r.value ->> 'id')
+        and jsonb_typeof(run -> 'at') = 'number'
+        and (run ->> 'at')::numeric > (r.value ->> 'at')::numeric
+    );
+  if keep and not exists (select 1 from jsonb_array_elements(waiting) r where r.value ->> 'id' = scenario) then
+    if jsonb_array_length(waiting) >= 5 then
+      return -1;
+    end if;
+    waiting := waiting || jsonb_build_array(jsonb_build_object(
+      'id', scenario, 'at', (extract(epoch from clock_timestamp()) * 1000)::bigint));
+  end if;
+  insert into public.entries (user_id, id, s, n, t)
+  values (person, 'recommended-scenarios', 'i', waiting::text,
+    greatest(coalesce(saved.t, 0) + 1, (extract(epoch from clock_timestamp()) * 1000)::bigint))
+  on conflict (user_id, id) do update set s = excluded.s, n = excluded.n, t = excluded.t;
+  return jsonb_array_length(waiting);
+end;
+$$;
+
+-- The owner deletes someone's account for good (MV-S): their sign-in and, through the tables'
+-- cascades, their profile, study, history, roles, teams, mentor links and mentoring spaces.
+-- Never the owner's own account. Returns false when there was no such account.
+create or replace function public.delete_account(person uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.has_role('owner') then
+    raise exception 'Only the owner can delete accounts';
+  end if;
+  if person = auth.uid() then
+    raise exception 'The owner cannot delete their own account';
+  end if;
+  delete from auth.users u where u.id = person;
+  return found;
+end;
+$$;
+
 /* ---------- Manager and mentor page ---------- */
 
 -- The entries of everyone the signed-in person may see (not their own), for the manager page's
@@ -689,7 +766,8 @@ returns table (user_id uuid, name text, id text, s text, n text, t bigint)
 language sql stable security definer set search_path = '' as $$
   select e.user_id, p.name, e.id, e.s,
     case
-      when e.id like 'marked-%' or (e.id like 'quiz-%' and e.id <> 'quiz-settings') then e.n
+      when e.id like 'marked-%' or (e.id like 'quiz-%' and e.id <> 'quiz-settings')
+        or e.id in ('review-queue', 'recommended-scenarios') then e.n
       when e.id like 'scenario-run-%' then coalesce((
         select jsonb_build_object(
           'count', saved -> 'count',
@@ -856,7 +934,8 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.claim_old_passcode(text), public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
-  public.add_to_learn(uuid, text[])
+  public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
+  public.delete_account(uuid)
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
@@ -865,7 +944,8 @@ grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.claim_old_passcode(text), public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
-  public.add_to_learn(uuid, text[])
+  public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
+  public.delete_account(uuid)
   to authenticated;
 -- The helpers: the rules need has_role and can_view; nobody calls the rest directly.
 revoke execute on all functions in schema private from public, anon, authenticated;

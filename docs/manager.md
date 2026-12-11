@@ -5,6 +5,19 @@ It uses the same guideline data and Supabase account as the study app and is pub
 
 **What it shows**
 
+- **Home** (MV-S): a card per section, each opening its own page with "‹ Home": **Team**
+  (people, and how many were active in the last 7 days), **Overall** (the Over time charts for
+  everyone the viewer can see, taken together; guidelines marked complete in the last 7 days),
+  **Mentors** (links) and, for the owner, **Reset a password**.
+- **Set their study** (MV-S), on a person page for their manager or the owner: their Learn next
+  list (search a guideline by number or words, Add; at most 10, `add_to_learn`) and the
+  scenarios recommended to them (pick one, Recommend; at most 5 waiting, Remove;
+  `recommend_scenario`). They see them at their next sync: Learn next as usual, and
+  "Recommended by your manager" at the top of the study app's Scenarios until they run each.
+- **Delete account** (MV-S, owner only), at the bottom of a person's Roles card: type their
+  email, then "Delete for good" (`delete_account`: their sign-in and, by cascade, everything of
+  theirs). The owner's own account cannot be deleted.
+
 - Sign in with a study app account (Google, or email and password) that has the manager role
   (or the owner role). Someone already signed in to the app is signed in here. Anyone else is
   told the page is for managers and pointed to the mentoring space (MV-N).
@@ -123,6 +136,14 @@ Claude's choices, 16 Nov 2026 (say if any should change):
   (Manager, Editor, and "In the team of" each manager), saving at once. The team page has no
   Scenarios section any more; scenario numbers are on each person's page. Rejected: folding the
   team Scenarios away, and role ticks inside each team card.
+- MV-S (owner, 11 Dec 2026: "a home page for the manager page with cards for team, overall,
+  mentors and reset a password … let me delete accounts, assign guidelines to someone's to learn
+  and recommend scenarios. Delete accounts is owner only the others are fine for managers"):
+  home cards each open their own page; recommendations show at the top of the study app's
+  Scenarios until run (at most 5 waiting); Learn next holds at most 10 for everyone (was 5);
+  deleting needs their email typed. Claude: Overall is everyone the viewer can see (the team, or
+  everyone for the owner); recommendations at any level; Set their study and Roles sit after
+  Progress; a manager may set study only for their own team (`private.manages`).
 - MV-N (owner, 11 Dec 2026: "take the mentoring content off of the manager page", choosing to
   stop mentors using it, "but I want to be able to allocate Mentees to mentors as a manager/
   owner"): the page is for managers and the owner only; it shows a manager's team, never mentees

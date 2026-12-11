@@ -32,7 +32,7 @@
   bullet under a "differential diagnosis" heading, matched to a title, its bracketed
   abbreviation, or the title without "Exacerbation of" / "Acute") comes first. Then chosen
   pairs, title mentions, shared medicines, numbering and section. At most 5 are shown.
-- "Add to Learn next" and "Add all to Learn next" fill the Learn next list (at most 5, shown on
+- "Add to Learn next" and "Add all to Learn next" fill the Learn next list (at most 10 since MV-S, shown on
   its own screen). A button just pressed reads "✓ Added" (later "✓ In Learn next") and the home
   card's count bumps once (MO-D). Marking a queued guideline Complete or Review ticks it off; the last
   tick empties the list.

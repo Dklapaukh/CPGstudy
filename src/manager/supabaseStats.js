@@ -1,9 +1,10 @@
 /*
  * The manager page's numbers from Supabase (feature 25, docs/supabase.md): turns the rows of
  * viewer_entries(), profiles and history into the { trackers, history } that stats.js and view.js
- * work from. Pure functions, tested without a browser. Depends on constants.js.
+ * work from. Pure functions, tested without a browser. Depends on constants.js and queue.js.
  */
-import { DEBRIEF_RATING_TOP } from '../constants.js';
+import { DEBRIEF_RATING_TOP, QUEUE_ENTRY_ID, RECOMMENDED_ENTRY_ID } from '../constants.js';
+import { parseQueue } from '../queue.js';
 
 const PREFIX = {
   MARKED: 'marked-',
@@ -87,6 +88,10 @@ function addEntry(tracker, row) {
   } else if (id.startsWith(PREFIX.FLASHCARDS)) {
     const cards = id === QUIZ_SETTINGS_ID ? [] : flashcardNumbers(note);
     if (cards.length) tracker.flashcards[id.slice(PREFIX.FLASHCARDS.length)] = cards;
+  } else if (id === QUEUE_ENTRY_ID) {
+    tracker.toLearn = parseQueue(note); // their Learn next list, set from this page too (MV-S)
+  } else if (id === RECOMMENDED_ENTRY_ID) {
+    tracker.recommendedNote = note; // scenarios recommended to them (MV-S)
   } else if (MARKED_STATUSES.has(status)) {
     tracker.statuses[id] = status; // a guideline; one not listed is Incomplete
   }
@@ -99,6 +104,20 @@ function historyValue(entryId, value) {
   return String(value);
 }
 
+/** An empty tracker for one person, filled in from their entries. */
+const newTracker = (person) => ({
+  userId: person.id,
+  label: String(person.name || '').trim() || UNNAMED,
+  lastActive: 0,
+  statuses: {},
+  marked: {},
+  quizzes: {},
+  flashcards: {},
+  scenarios: {},
+  toLearn: [],
+  recommendedNote: '',
+});
+
 /**
  * The page's { trackers, history } from Supabase rows. `people` is [{ id, name }] (everyone the
  * viewer may see, not the viewer), `entries` the rows of viewer_entries() and `historyRows` the
@@ -108,16 +127,7 @@ export function statsFromSupabase(people, entries, historyRows) {
   const indexes = new Map();
   const trackers = people.map((person, index) => {
     indexes.set(person.id, index);
-    return {
-      userId: person.id,
-      label: String(person.name || '').trim() || UNNAMED,
-      lastActive: 0,
-      statuses: {},
-      marked: {},
-      quizzes: {},
-      flashcards: {},
-      scenarios: {},
-    };
+    return newTracker(person);
   });
   entries.forEach((row) => {
     const index = indexes.get(row.user_id);

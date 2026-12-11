@@ -148,3 +148,29 @@ test('a person page’s Roles card ticks their roles and the teams they are in, 
   assert.ok(!mia.includes('data-change="set-team-member"'), 'not in their own team');
   assert.match(rolesCardHtml(people[1], people.slice(1), ''), /Nobody is a manager yet/);
 });
+
+test('the owner’s Delete account asks for the email first; home cards escape their text (MV-S)', async () => {
+  const { deleteAccountHtml, homeCardsHtml } = await import('../src/manager/actionsView.js');
+  assert.match(deleteAccountHtml('a@x.org', false, ''), /data-action="delete-open"/);
+  const open = deleteAccountHtml('<a@x.org>', true, 'That is not their email.');
+  assert.match(open, /id="delete-email"/);
+  assert.match(open, /data-action="delete-account"/);
+  assert.ok(!open.includes('<a@x.org>'), 'escaped');
+  assert.match(open, /That is not their email/);
+  const home = homeCardsHtml([{ href: '#team', title: 'Team', value: '<2>', note: 'n' }]);
+  assert.match(home, /href="#team"/);
+  assert.ok(!home.includes('<2>'));
+});
+
+test('a person’s Learn next list and recommendations are kept from their entries (MV-S)', () => {
+  const { trackers } = statsFromSupabase(
+    [{ id: 'u', name: 'U' }],
+    [
+      { user_id: 'u', id: 'review-queue', s: 'i', n: '[{"id":"cpg-1-1","done":true}]', t: 1 },
+      { user_id: 'u', id: 'recommended-scenarios', s: 'i', n: '[{"id":"x","at":5}]', t: 1 },
+    ],
+    [],
+  );
+  assert.deepEqual(trackers[0].toLearn, [{ id: 'cpg-1-1', done: true }]);
+  assert.equal(trackers[0].recommendedNote, '[{"id":"x","at":5}]');
+});

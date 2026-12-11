@@ -15,7 +15,13 @@ import {
   setWarnings,
   cleanSetsEdit,
 } from '../src/scenarioSets.js';
-import { levelOrder, nextScenarios, levelNumbersText, levelName } from '../src/scenarioLogic.js';
+import {
+  levelOrder,
+  nextScenarios,
+  levelNumbersText,
+  levelName,
+  waitingRecommendations,
+} from '../src/scenarioLogic.js';
 import { scenarioSets } from '../content/scenario-sets.js';
 import { scenarios } from '../content/scenarios.js';
 import { SCENARIO_LEVELS } from '../src/constants.js';
@@ -130,5 +136,28 @@ test('learners see levels as numbers', () => {
   assert.deepEqual(
     Object.values(SCENARIO_LEVELS).map((level) => level.number),
     [1, 2, 3, 4, 5],
+  );
+});
+
+test('recommended scenarios wait until run after being recommended (MV-S)', () => {
+  const note = JSON.stringify([
+    { id: 'a', at: 100 },
+    { id: 'b', at: 100 },
+    { id: 'c', at: 100 },
+    { id: 7, at: 100 },
+  ]);
+  const lastRun = { a: 0, b: 150, c: 50 };
+  assert.deepEqual(
+    waitingRecommendations(note, (id) => lastRun[id] || 0),
+    ['a', 'c'],
+    'b was run since; c only before; a bad item is skipped',
+  );
+  assert.deepEqual(
+    waitingRecommendations('not json', () => 0),
+    [],
+  );
+  assert.deepEqual(
+    waitingRecommendations('', () => 0),
+    [],
   );
 });

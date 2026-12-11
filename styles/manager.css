@@ -668,7 +668,8 @@
   }
 }
 /* Dark text on the light blue buttons of dark mode, so they stay readable. */
-:root.manager[data-theme='dark'] .button:not(.button--secondary):not(.button--google) {
+:root.manager[data-theme='dark']
+  .button:not(.button--secondary):not(.button--google):not(.button--danger) {
   color: #0a0f1a;
 }
 :root.manager .mentor-form .button {
@@ -692,4 +693,108 @@
   margin-left: 0.4rem;
   font-family: var(--font-family);
   font-weight: 500;
+}
+
+/* ---------- Home cards and Set their study (MV-S) ---------- */
+:root.manager .home-cards {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.8rem;
+}
+:root.manager .home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 8rem;
+  padding: 1rem 1.1rem;
+  background: var(--colour-surface);
+  border: 1px solid var(--colour-line);
+  border-left: 3px solid var(--colour-green);
+  border-radius: 6px;
+  color: var(--colour-text);
+  text-decoration: none;
+  position: relative;
+}
+:root.manager .home-card::after {
+  content: '›';
+  position: absolute;
+  right: 1rem;
+  top: 0.8rem;
+  color: var(--colour-muted);
+  font-size: 1.3rem;
+}
+:root.manager .home-card:hover {
+  background: var(--colour-control);
+}
+:root.manager .home-card__title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--colour-muted);
+}
+:root.manager .home-card__value {
+  font-family: var(--look-mono);
+  font-size: 1.5rem;
+  margin-top: auto;
+}
+:root.manager .home-card__note {
+  font-size: 0.8rem;
+  color: var(--colour-muted);
+}
+:root.manager .study-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.3rem 0 0.8rem;
+}
+:root.manager .study-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  border-bottom: 1px solid var(--colour-line);
+}
+:root.manager .study-item--done {
+  color: var(--colour-muted);
+}
+:root.manager .study-item .switch-button {
+  color: var(--colour-green);
+  border-color: var(--colour-line);
+}
+:root.manager .study-form {
+  margin-bottom: 1rem;
+}
+:root.manager .study-form .button {
+  margin-top: 0.6rem;
+}
+:root.manager .button--danger {
+  background: var(--colour-wrong);
+  color: #fff;
+  width: auto;
+  display: inline-block;
+  margin: 0.8rem 0.4rem 0 0;
+  padding: 0.6rem 1.2rem;
+}
+:root.manager[data-theme='dark'] .button--danger {
+  color: #fff;
+}
+:root.manager .delete-box {
+  margin-top: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--colour-wrong);
+  border-radius: 6px;
+  background: var(--colour-wrong-soft);
+  color: var(--colour-text);
+}
+:root.manager[data-theme='dark'] .delete-box {
+  background: transparent;
+}
+:root.manager .delete-box .button--secondary {
+  width: auto;
+  display: inline-block;
+  margin-top: 0.8rem;
 }

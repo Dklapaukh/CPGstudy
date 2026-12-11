@@ -354,7 +354,7 @@ test('related guidelines can be added to the review queue and are ticked off whe
 test('the Learn next row opens the Learn next screen, where a guideline can be removed', async () => {
   dom.window.location.hash = '';
   await sleep(30);
-  assert.match($('.queue-row').textContent, /^Learn next\s+\d of 5/);
+  assert.match($('.queue-row').textContent, /^Learn next\s+\d of 10/);
   assert.ok($('.queue-row__count--just-added'), 'the count bumps the first time home shows it');
   dom.window.location.hash = '#queue';
   await sleep(30);
@@ -1241,6 +1241,24 @@ test('Scenarios open from Activities; a guideline opened from one links back to 
   );
   assert.match($('.scenario-level-progress').textContent, /Level 1: 0 of \d+\s+done/);
   assert.ok(!$('.scenario-progress'), 'no progress until something is run');
+  // A manager's recommendation sits on top until it is run (MV-S).
+  const { state: appState } = await import('../src/state.js');
+  appState.entries['recommended-scenarios'] = {
+    s: 'i',
+    n: JSON.stringify([{ id: 'netball-ankle', at: Date.now() }]),
+    t: Date.now(),
+  };
+  dom.window.dispatchEvent(new dom.window.HashChangeEvent('hashchange'));
+  await sleep(30);
+  assert.equal(
+    $('.scenario-card--recommended .scenario-group-title').textContent,
+    'Recommended by your manager',
+  );
+  assert.equal($('.scenario-card--recommended .scenario-row b').textContent, 'Netball ankle');
+  delete appState.entries['recommended-scenarios'];
+  dom.window.dispatchEvent(new dom.window.HashChangeEvent('hashchange'));
+  await sleep(30);
+  assert.ok(!$('.scenario-card--recommended'));
   assert.ok(!$('#scenario-set-choice') && !$('#scenario-theme-choice'), 'no list filters');
   click($('[data-action="scenario-level"][data-value="paramedic"]'));
   assert.equal($$('.scenario-row b')[0].textContent, 'STEMI that arrests');

@@ -32,7 +32,7 @@ owner has tried it (MS-J).
     template; after a job either adds a few notes under them, and picks guidelines to review
     from the real guidelines (searchable boxes; anything else is refused). The guidelines open
     in the study app, and buttons add them to the mentee's, the mentor's or both "Guidelines to
-    learn" lists (at most 5 each, as the app).
+    learn" lists (at most 10 each, as the app; 5 until MV-S).
   - **Scenarios:** Level 1 to 5 chips, starting on the level of the mentee's newest run (else
     Level 1); the level's progress; the **recommended** scenario, the next not run in the
     level's order as the study app works it out (benchmark set first, `levelOrder`, MS-U); then,
