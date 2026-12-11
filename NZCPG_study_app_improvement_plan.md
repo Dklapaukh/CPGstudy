@@ -137,9 +137,9 @@ says it is done.
     rows on the preview; the notes are built (MS-Z).
 16. Done 11 Dec 2026: the owner checked MS-AC to MS-AF on the preview and released the
     mentoring space.
-17. Manager page without mentoring (MV-N). First, in Supabase > SQL Editor, paste the whole
-    `supabase/schema.sql` from the `dev` branch and press Run (safe to repeat; it lets the owner
-    link any two people and adds `all_mentor_links`). Then, on the preview, open Settings > Staff pages > Manager
+17a. Done 11 Dec 2026: Claude added `all_mentor_links` and the owner's right to link anyone
+    (`assign_mentor`, `unassign_mentor`) to the live Supabase through the owner's connector.
+17. Manager page without mentoring (MV-N): on the preview, open Settings > Staff pages > Manager
     page as the owner. Check the Mentors section lists every mentor link and that "Make them
     their mentor" works for two people outside your team (then Remove it). In the Mentoring
     tab, check the Overview has no "Full progress" link. Say "release" if all is well.

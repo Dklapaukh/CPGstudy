@@ -134,8 +134,7 @@ async function readSupabaseStats() {
   const [members, teamLinks, allLinks, ownerPeople] = await Promise.all([
     viewer.isManager ? readAllRows(`team_members?select=member_id&manager_id=eq.${me}`) : [],
     viewer.isManager && !viewer.isOwner ? readAllRows('rpc/team_mentor_links?select=*') : [],
-    // Until all_mentor_links is in the database (8.4 item 17) the owner's list is just empty.
-    viewer.isOwner ? readAllRows('rpc/all_mentor_links?select=*').catch(() => []) : [],
+    viewer.isOwner ? readAllRows('rpc/all_mentor_links?select=*') : [],
     viewer.isOwner ? readAllRows('rpc/owner_people?select=*') : [],
   ]);
   const inTeam = new Set(members.map((member) => member.member_id));
