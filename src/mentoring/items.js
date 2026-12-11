@@ -13,15 +13,23 @@ export const KIND = {
   RESOURCE: 'resource',
   MENTOR_NOTE: 'mentor_note',
   DEBRIEF_HEADINGS: 'debrief_headings',
+  STRUCTURE: 'structure',
 };
 
-// The headings a pair starts its debriefs from, then edits (MS-E).
-export const DEBRIEF_TEMPLATE = [
-  'What happened',
-  'What went well',
-  'What I’d do differently',
-  'CPGs to review',
+export const GOAL_TYPE = { BROAD: 'broad', SMART: 'smart' };
+// A SMART goal's parts; its target date is the T (time-bound).
+export const SMART_PARTS = [
+  { name: 'specific', label: 'Specific: what exactly?' },
+  { name: 'measurable', label: 'Measurable: how will we know?' },
+  { name: 'achievable', label: 'Achievable: what makes it doable?' },
+  { name: 'relevant', label: 'Relevant: why does it matter?' },
 ];
+// How many guidelines a debrief can name to review (each a searchable box).
+export const MAX_DEBRIEF_GUIDELINES = 4;
+
+// The headings a pair starts its debriefs from, then edits (MS-E). Guidelines to review are a
+// field of their own, picked from the real guidelines (MS-P).
+export const DEBRIEF_TEMPLATE = ['What happened', 'What went well', 'What I’d do differently'];
 // The database refuses a body longer than this (supabase/schema.sql); kept a little under it.
 export const MAX_TEXT_LENGTH = 4000;
 export const MAX_TITLE_LENGTH = 120;
@@ -35,6 +43,8 @@ export const FORM_PROBLEMS = {
   DATE: 'Please pick a date.',
   NO_NOTES: 'Please write a note under at least one heading.',
   NO_HEADINGS: 'Please keep at least one heading.',
+  GUIDELINE: (typed) => `“${typed}” isn’t a guideline: pick one from the list as you type.`,
+  DATE_NEEDED: 'A SMART goal needs a target date (the T).',
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -75,16 +85,24 @@ function sessionBody(fields) {
   return problem ? { problem } : { body: { date, text } };
 }
 
-/** A goal: a title, what it means, an optional target date, and check-ins kept as they were. */
+/**
+ * A goal, broad or SMART (MS-N): a title, what it means (broad) or its SMART parts, a target
+ * date (needed for SMART), and check-ins kept as they were.
+ */
 function goalBody(fields) {
+  const type = fields.type === GOAL_TYPE.SMART ? GOAL_TYPE.SMART : GOAL_TYPE.BROAD;
   const title = clean(fields.title).slice(0, MAX_TITLE_LENGTH);
-  const detail = clean(fields.detail);
   const due = clean(fields.due);
+  const texts = type === GOAL_TYPE.SMART ? SMART_PARTS.map((part) => part.name) : ['detail'];
+  const parts = Object.fromEntries(texts.map((name) => [name, clean(fields[name])]));
   if (!title) return { problem: FORM_PROBLEMS.TITLE_NEEDED };
-  if (detail.length > MAX_TEXT_LENGTH) return { problem: FORM_PROBLEMS.TOO_LONG };
+  if (Object.values(parts).join('').length > MAX_TEXT_LENGTH) {
+    return { problem: FORM_PROBLEMS.TOO_LONG };
+  }
   if (due && !isDate(due)) return { problem: FORM_PROBLEMS.DATE };
+  if (type === GOAL_TYPE.SMART && !due) return { problem: FORM_PROBLEMS.DATE_NEEDED };
   const checkins = Array.isArray(fields.checkins) ? fields.checkins : [];
-  return { body: { title, detail, due, checkins } };
+  return { body: { type, title, ...parts, due, checkins } };
 }
 
 /** A debrief: a date and a note under each heading; headings left empty are dropped. */
@@ -93,10 +111,34 @@ function debriefBody(fields) {
   const notes = (Array.isArray(fields.notes) ? fields.notes : [])
     .map((note) => ({ heading: clean(note.heading), text: clean(note.text) }))
     .filter((note) => note.heading && note.text);
+  const guidelines = Array.isArray(fields.guidelines) ? fields.guidelines : [];
   if (!isDate(date)) return { problem: FORM_PROBLEMS.DATE };
-  if (!notes.length) return { problem: FORM_PROBLEMS.NO_NOTES };
+  if (!notes.length && !guidelines.length) return { problem: FORM_PROBLEMS.NO_NOTES };
   const length = notes.reduce((total, note) => total + note.text.length, 0);
-  return length > MAX_TEXT_LENGTH ? { problem: FORM_PROBLEMS.TOO_LONG } : { body: { date, notes } };
+  if (length > MAX_TEXT_LENGTH) return { problem: FORM_PROBLEMS.TOO_LONG };
+  return { body: { date, notes, guidelines } };
+}
+
+/** How a guideline reads in a picker box and a debrief: "12.3 Anaphylaxis". */
+export const guidelineLabel = (guideline) => `${guideline.number} ${guideline.title}`;
+
+/**
+ * The guideline ids for what was typed in a debrief's guideline boxes, each matched to a real
+ * guideline by its label or its number (MS-P): { ids } or { problem } naming the first that is
+ * not one. Empty boxes are skipped; repeats kept once. `guidelines` is [{ id, number, title }].
+ */
+export function pickedGuidelineIds(typedList, guidelines) {
+  const ids = [];
+  for (const typed of typedList.map(clean).filter(Boolean)) {
+    const lower = typed.toLowerCase();
+    const found = guidelines.find(
+      (guideline) =>
+        guidelineLabel(guideline).toLowerCase() === lower || String(guideline.number) === typed,
+    );
+    if (!found) return { problem: FORM_PROBLEMS.GUIDELINE(typed) };
+    if (!ids.includes(found.id)) ids.push(found.id);
+  }
+  return { ids };
 }
 
 /** A resource: a title, an optional web address and an optional note. */
@@ -108,6 +150,22 @@ function resourceBody(fields) {
   if (url && !isWebAddress(url)) return { problem: FORM_PROBLEMS.ADDRESS };
   if (text.length > MAX_TEXT_LENGTH) return { problem: FORM_PROBLEMS.TOO_LONG };
   return { body: { title, url, text } };
+}
+
+/** A structure (MS-O): a title and the steps of the process, as the pair writes them. */
+function structureBody(fields) {
+  const title = clean(fields.title).slice(0, MAX_TITLE_LENGTH);
+  const text = clean(fields.text);
+  if (!title) return { problem: FORM_PROBLEMS.TITLE_NEEDED };
+  const problem = textProblem(text);
+  return problem ? { problem } : { body: { title, text } };
+}
+
+/** A to-discuss item's answer: what was decided, which also ticks it off (MS-L). */
+export function withAnswer(discussBody, answer) {
+  const text = clean(answer);
+  const problem = textProblem(text);
+  return problem ? { problem } : { body: { ...discussBody, answer: text } };
 }
 
 /** The pair's debrief headings: blank ones dropped, at most MAX_HEADINGS. */
@@ -127,6 +185,7 @@ const BODY_BUILDERS = {
   [KIND.DEBRIEF]: debriefBody,
   [KIND.RESOURCE]: resourceBody,
   [KIND.DEBRIEF_HEADINGS]: headingsBody,
+  [KIND.STRUCTURE]: structureBody,
 };
 
 /** The body to save for an item of `kind` from typed `fields`: { body } or { problem }. */
@@ -168,7 +227,33 @@ const ORDER = {
   [KIND.DEBRIEF]: byDateNewestFirst,
   [KIND.RESOURCE]: (a, b) => textOf(a.body.title).localeCompare(textOf(b.body.title)),
   [KIND.MENTOR_NOTE]: newestFirst,
+  [KIND.STRUCTURE]: (a, b) => textOf(a.body.title).localeCompare(textOf(b.body.title)),
 };
+
+/**
+ * The Timeline (MS-M): what the pair did together, newest first. Its own entries (kind
+ * session), each debrief, and each goal achieved, as { date, text, kind, item }.
+ */
+export function timelineEvents(items) {
+  const events = [];
+  for (const item of items) {
+    if (item.kind === KIND.SESSION) {
+      events.push({
+        date: textOf(item.body.date),
+        text: textOf(item.body.text),
+        kind: item.kind,
+        item,
+      });
+    } else if (item.kind === KIND.DEBRIEF) {
+      events.push({ date: textOf(item.body.date), text: 'Debriefed a job', kind: item.kind, item });
+    } else if (item.kind === KIND.GOAL && item.done) {
+      const date = item.updated_at ? todayDate(new Date(item.updated_at)) : '';
+      const text = `Goal achieved: ${textOf(item.body.title)}`;
+      events.push({ date, text, kind: item.kind, item });
+    }
+  }
+  return events.sort((a, b) => b.date.localeCompare(a.date));
+}
 
 /** The items of one kind, in the order its section lists them. */
 export function itemsOfKind(items, kind) {

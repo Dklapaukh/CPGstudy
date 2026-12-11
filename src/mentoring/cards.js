@@ -1,0 +1,156 @@
+/*
+ * The mentoring space's item cards (feature 31, docs/mentoring.md): what each kind of item
+ * shows, who added it, and its buttons. Depends on items.js, forms.js, markup.js and logic.js.
+ */
+import {
+  KIND,
+  GOAL_TYPE,
+  SMART_PARTS,
+  authorName,
+  guidelineLabel,
+  readableDate,
+  textOf,
+  isWebAddress,
+} from './items.js';
+import { itemFormHtml, checkinFormHtml, answerFormHtml } from './forms.js';
+import { button, idData, paragraphs } from './markup.js';
+import { escapeHtml } from '../logic.js';
+
+const DONE_LABELS = {
+  [KIND.DISCUSS]: ['Mark as discussed', 'Discussed ✓'],
+  [KIND.GOAL]: ['Mark as achieved', 'Achieved ✓'],
+};
+
+/** A goal's title, target date, what it means (or its SMART parts) and its check-ins. */
+function goalContentHtml(body) {
+  const due = readableDate(body.due);
+  const checkins = (Array.isArray(body.checkins) ? body.checkins : [])
+    .map(
+      (checkin) =>
+        `<li><b>${readableDate(checkin.date)}</b> ${escapeHtml(textOf(checkin.text))}</li>`,
+    )
+    .join('');
+  const smart = SMART_PARTS.filter((part) => textOf(body[part.name]))
+    .map((part) => `<dt>${part.name[0].toUpperCase()}</dt><dd>${escapeHtml(body[part.name])}</dd>`)
+    .join('');
+  const detail =
+    body.type === GOAL_TYPE.SMART
+      ? `<dl class="ms-smart">${smart}</dl>`
+      : paragraphs(textOf(body.detail));
+  const kind = body.type === GOAL_TYPE.SMART ? ' <span class="ms-tag">SMART</span>' : '';
+  return `<h3>${escapeHtml(textOf(body.title))}${kind}</h3>
+    ${due ? `<p class="ms-muted">Target: ${due}</p>` : ''}${detail}
+    ${checkins ? `<h4>Check-ins</h4><ul class="ms-checkins">${checkins}</ul>` : ''}`;
+}
+
+/** A resource's title (a link when it has a safe address) and note. */
+function resourceContentHtml(body) {
+  const title = escapeHtml(textOf(body.title));
+  const url = textOf(body.url);
+  const heading = isWebAddress(url)
+    ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`
+    : title;
+  return `<h3>${heading}</h3>${paragraphs(textOf(body.text))}`;
+}
+
+/**
+ * A debrief's guidelines to review, each opening in the study app, and the buttons that add
+ * them to the "Guidelines to learn" lists (MS-P).
+ */
+function reviewGuidelinesHtml(item, view) {
+  const ids = Array.isArray(item.body.guidelines) ? item.body.guidelines : [];
+  const found = ids
+    .map((id) => view.guidelines.find((guideline) => guideline.id === id))
+    .filter(Boolean);
+  if (!found.length) return '';
+  const links = found
+    .map(
+      (guideline) =>
+        `<li><a href="./#${escapeHtml(guideline.id)}">${escapeHtml(guidelineLabel(guideline))}</a></li>`,
+    )
+    .join('');
+  const other = escapeHtml(view.pair.other.name);
+  const add = (who, label) =>
+    button(
+      'add-to-learn',
+      label,
+      `${idData(item)} data-who="${who}"`,
+      'ms-button ms-button--small',
+    );
+  const message = view.learnMessages[item.id];
+  return `<h4>Guidelines to review</h4><ul class="ms-guidelines">${links}</ul>
+    <p class="ms-muted">Add to “Guidelines to learn”:</p>
+    <div class="ms-card__buttons">${add('other', `${other}’s list`)}${add('me', 'My list')}
+      ${add('both', 'Both')}</div>
+    ${message ? `<p class="ms-muted" role="status">${escapeHtml(message)}</p>` : ''}`;
+}
+
+/** A debrief: its date, a note under each heading and its guidelines to review. */
+const debriefContentHtml = (item, view) =>
+  `<h3>Job on ${readableDate(item.body.date)}</h3>${(item.body.notes || [])
+    .map((note) => `<h4>${escapeHtml(textOf(note.heading))}</h4>${paragraphs(textOf(note.text))}`)
+    .join('')}${reviewGuidelinesHtml(item, view)}`;
+
+/** A to-discuss item: what to talk about, and the answer once recorded (MS-L). */
+function discussContentHtml(item) {
+  const answer = textOf(item.body.answer);
+  return `${paragraphs(textOf(item.body.text))}${
+    answer ? `<div class="ms-answer"><h4>Answer</h4>${paragraphs(answer)}</div>` : ''
+  }`;
+}
+
+/** The body of an item card, by kind. */
+function itemContentHtml(item, view) {
+  const body = item.body;
+  switch (item.kind) {
+    case KIND.SESSION:
+      return `<h3>${readableDate(body.date)}</h3>${paragraphs(textOf(body.text))}`;
+    case KIND.GOAL:
+      return goalContentHtml(body);
+    case KIND.DEBRIEF:
+      return debriefContentHtml(item, view);
+    case KIND.DISCUSS:
+      return discussContentHtml(item);
+    case KIND.RESOURCE:
+      return resourceContentHtml(body);
+    case KIND.STRUCTURE:
+      return `<h3>${escapeHtml(textOf(body.title))}</h3>
+        <ol class="ms-steps">${textOf(body.text)
+          .split('\n')
+          .filter((line) => line.trim())
+          .map((line) => `<li>${escapeHtml(line.trim())}</li>`)
+          .join('')}</ol>`;
+    default:
+      return paragraphs(textOf(body.text));
+  }
+}
+
+/** The main button of a card: record the answer, or mark as discussed or achieved. */
+function mainButtonHtml(item) {
+  if (item.kind === KIND.DISCUSS && !item.done) {
+    return button('answer', 'Record the answer', idData(item));
+  }
+  const labels = DONE_LABELS[item.kind];
+  if (!labels) return '';
+  const style = `ms-button${item.done ? ' ms-button--done' : ''}`;
+  return button('toggle-done', item.done ? labels[1] : labels[0], idData(item), style);
+}
+
+/** One item as a card: its content, who wrote it, and its buttons. */
+export function itemCardHtml(item, view) {
+  if (view.editing === item.id) {
+    return `<article class="ms-card">${itemFormHtml(item.kind, item, view)}</article>`;
+  }
+  if (view.answering === item.id) {
+    return `<article class="ms-card">${discussContentHtml(item)}${answerFormHtml(item, view)}</article>`;
+  }
+  const author = authorName(item, view.me, view.pair.other);
+  return `<article class="ms-card${item.done ? ' ms-card--done' : ''}">
+    ${itemContentHtml(item, view)}
+    ${author ? `<p class="ms-byline">Added by ${escapeHtml(author)}</p>` : ''}
+    ${item.kind === KIND.GOAL && !item.done ? checkinFormHtml(item, view) : ''}
+    <div class="ms-card__buttons">${mainButtonHtml(item)}
+      ${button('edit', 'Change', idData(item), 'ms-link-button')}
+      ${button('delete', 'Delete', idData(item), 'ms-link-button ms-link-button--danger')}</div>
+  </article>`;
+}

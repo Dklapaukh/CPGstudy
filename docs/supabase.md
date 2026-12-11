@@ -96,7 +96,7 @@ Every table has row level security on, so each rule below is enforced by the dat
 
 The app can call only these functions, each checking who is asking: `viewer_entries`,
 `new_mentor_code`, `add_mentor`, `assign_mentor`, `unassign_mentor`, `my_mentor_links`,
-`team_mentor_links`, `claim_old_passcode`, and for the `owner` role only `reset_password`,
+`team_mentor_links`, `claim_old_passcode`, `add_mentee_run`, `add_to_learn`, and for the `owner` role only `reset_password`,
 `owner_people`, `set_role` and `set_team_member`. The
 helpers are in the `private` schema, which the app cannot reach. The Security Advisor's
 remaining notes are expected: "RLS Enabled No Policy" on `mentor_codes`, `legacy_*` and

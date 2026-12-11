@@ -220,6 +220,22 @@ await fails(
   pair,
 );
 await fails(null, 'select * from mentoring_items');
+await addItem('ann', 'structure', { title: 'Primary survey', text: 'DRSABCDE' });
+
+// Guidelines to learn from a debrief (MS-P): own list, or the other person's of the link
+const queueOf = async (who) =>
+  JSON.parse((await as(who, `select n from entries where id = 'review-queue'`))[0]?.n || '[]').map(
+    (item) => item.id,
+  );
+assert.equal((await as('ben', 'select add_to_learn($1, $2) n', [ids.ann, ['1.1', '2.1']]))[0].n, 2);
+assert.equal((await as('ann', 'select add_to_learn($1, $2) n', [ids.ann, ['2.1', '3.1']]))[0].n, 1);
+assert.deepEqual(await queueOf('ann'), ['1.1', '2.1', '3.1'], 'no repeats');
+await as('ann', 'select add_to_learn($1, $2)', [ids.ben, ['4.1']]);
+assert.deepEqual(await queueOf('ben'), ['4.1'], 'a mentee adds to their mentor’s list');
+await as('ann', 'select add_to_learn($1, $2)', [ids.ann, ['5', '6', '7']]);
+assert.equal((await queueOf('ann')).length, 5, 'at most 5');
+await fails('ed', 'select add_to_learn($1, $2)', [ids.ann, ['1.1']]);
+await fails('ann', 'select add_to_learn($1, $2)', [ids.ann, ['bad id!']]);
 
 await as('mgr', 'select unassign_mentor($1, $2)', [ids.ben, ids.ann]);
 assert.equal((await as('ben', 'select * from viewer_entries()')).length, 0, 'unassigned');

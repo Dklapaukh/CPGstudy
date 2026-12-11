@@ -1,17 +1,22 @@
 /* Styles for the mentoring space (mentoring.html, feature 31). Loaded after app.css and built
-   on its colours, so it follows dark mode, with an indigo accent of its own so the space feels
-   apart from the study app (MS-J). Phone: tabs across the top. Wide screen: a side list. This is
+   on its colours, so it follows dark mode, with a slate accent of its own so the space feels
+   apart from the study app (MS-J, MS-L). Phone: tabs across the top. Wide screen: a side list. This is
    the function-first layout; the design pass comes later. */
 :root {
-  --ms-accent: #3d4fa8;
-  --ms-accent-soft: #e6e9fb;
+  --ms-accent: #3b5a70;
+  --ms-accent-soft: #e2eaf0;
   --ms-accent-text: #fff;
+  --ms-header-bg: var(--ms-accent);
+  --ms-header-text: #fff;
   --ms-danger: var(--colour-wrong);
 }
+/* Dark: no coloured band; the header is a surface and the accent a soft slate (MS-L). */
 :root[data-theme='dark'] {
-  --ms-accent: #8c9cf0;
-  --ms-accent-soft: #24294a;
-  --ms-accent-text: #10132a;
+  --ms-accent: #9fb8ca;
+  --ms-accent-soft: #26313a;
+  --ms-accent-text: #12191f;
+  --ms-header-bg: var(--colour-surface);
+  --ms-header-text: var(--colour-text);
 }
 
 .ms-page {
@@ -26,8 +31,9 @@
   top: 0;
   z-index: 2;
   padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1rem 0.6rem;
-  background: var(--ms-accent);
-  color: var(--ms-accent-text);
+  background: var(--ms-header-bg);
+  color: var(--ms-header-text);
+  border-bottom: 1px solid var(--colour-line);
 }
 .ms-header__row {
   display: flex;
@@ -330,4 +336,146 @@
   color: var(--ms-accent);
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Overview: two small progress cards side by side (MS-L) */
+.ms-grid--stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ms-stat h3 {
+  font-size: 0.85rem;
+  color: var(--colour-muted);
+}
+.ms-stat .ms-big {
+  font-size: 1.3rem;
+}
+.ms-button--small {
+  min-height: 44px;
+  padding: 0 0.7rem;
+  font-size: 0.85rem;
+}
+
+/* Goals: broad or SMART; the form shows the chosen kind's fields (MS-N) */
+.ms-goal-type {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ms-goal-type legend {
+  margin-bottom: 0.2rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.ms-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+}
+.ms-form:has([name='type'][value='smart']:checked) .ms-goal-broad,
+.ms-form:not(:has([name='type'][value='smart']:checked)) .ms-goal-smart {
+  display: none;
+}
+.ms-smart {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  gap: 0.2rem 0.4rem;
+  margin: 0.3rem 0;
+}
+.ms-smart dt {
+  font-weight: 800;
+  color: var(--ms-accent);
+}
+.ms-smart dd {
+  margin: 0;
+}
+.ms-tag {
+  margin-left: 0.3rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  background: var(--ms-accent-soft);
+  font-size: 0.75rem;
+  vertical-align: middle;
+}
+
+/* To discuss: the answer once recorded (MS-L) */
+.ms-answer {
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.7rem;
+  border-left: 3px solid var(--ms-accent);
+  background: var(--ms-accent-soft);
+  border-radius: 0 10px 10px 0;
+}
+.ms-answer h4 {
+  margin-top: 0;
+}
+
+/* Debriefs: guidelines to review (MS-P) */
+.ms-guidelines,
+.ms-steps {
+  margin: 0.2rem 0;
+  padding-left: 1.2rem;
+}
+.ms-guidelines a {
+  color: var(--ms-accent);
+}
+
+/* Timeline (MS-M): a line down the left with a dot per event */
+.ms-timeline {
+  list-style: none;
+  margin: 0.8rem 0;
+  padding: 0 0 0 1.1rem;
+  border-left: 2px solid var(--ms-accent-soft);
+}
+.ms-event {
+  position: relative;
+  margin-bottom: 0.9rem;
+}
+.ms-event::before {
+  content: '';
+  position: absolute;
+  left: -1.48rem;
+  top: 0.35rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--ms-accent);
+}
+.ms-event--debrief::before,
+.ms-event--goal::before {
+  background: var(--colour-surface);
+  border: 2px solid var(--ms-accent);
+  box-sizing: border-box;
+}
+.ms-event time {
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.ms-event p {
+  margin: 0.1rem 0;
+}
+.ms-event__buttons {
+  display: flex;
+  gap: 0.2rem;
+}
+
+/* Scenarios (MS-Q) */
+.ms-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ms-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--colour-line);
+}
+.ms-row small {
+  display: block;
 }

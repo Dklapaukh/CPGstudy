@@ -107,8 +107,7 @@ create table if not exists public.mentoring_items (
   id uuid primary key default gen_random_uuid(),
   mentor_id uuid not null,
   mentee_id uuid not null,
-  kind text not null check (kind in
-    ('discuss', 'session', 'goal', 'debrief', 'resource', 'mentor_note', 'debrief_headings')),
+  kind text not null,
   body jsonb not null default '{}' check (length(body::text) <= 10000),
   done boolean not null default false,
   created_by uuid references public.profiles (id) on delete set null,
@@ -118,6 +117,11 @@ create table if not exists public.mentoring_items (
   foreign key (mentor_id, mentee_id)
     references public.mentor_links (mentor_id, mentee_id) on delete cascade
 );
+-- The kinds of item (src/mentoring/items.js). Replaced, not added, so a new kind needs only this.
+alter table public.mentoring_items drop constraint if exists mentoring_items_kind_check;
+alter table public.mentoring_items add constraint mentoring_items_kind_check check (kind in
+  ('discuss', 'session', 'goal', 'debrief', 'resource', 'mentor_note', 'debrief_headings',
+   'structure'));
 create index if not exists mentoring_items_pair on public.mentoring_items (mentor_id, mentee_id);
 -- One set of debrief headings per pair.
 create unique index if not exists mentoring_items_one_heading_set
@@ -523,6 +527,51 @@ drop trigger if exists mentoring_item_stamps on public.mentoring_items;
 create trigger mentoring_item_stamps before insert or update on public.mentoring_items
   for each row execute function private.mentoring_item_stamps();
 
+-- Adds guidelines to someone's "Guidelines to learn" list (the review-queue entry, src/queue.js)
+-- from a debrief (MS-P): their own, or that of the other person of a mentor link, either way.
+-- Guidelines already listed are skipped and the list keeps at most 5, as the app does. Returns
+-- how many were added; the person's app picks the list up at its next sync.
+create or replace function public.add_to_learn(person uuid, guideline_ids text[])
+returns int
+language plpgsql security definer set search_path = '' as $$
+declare
+  saved public.entries%rowtype;
+  queue jsonb;
+  guideline text;
+  added int := 0;
+begin
+  if auth.uid() is null or not (person = auth.uid() or exists (
+    select 1 from public.mentor_links ml
+    where (ml.mentor_id = auth.uid() and ml.mentee_id = person)
+       or (ml.mentee_id = auth.uid() and ml.mentor_id = person)
+  )) then
+    raise exception 'Only this person or their mentor or mentee can add to their list';
+  end if;
+  if coalesce(array_length(guideline_ids, 1), 0) > 5
+    or exists (select 1 from unnest(guideline_ids) g where g !~ '^[A-Za-z0-9._-]{1,40}$') then
+    raise exception 'Not a list of guidelines';
+  end if;
+  select * into saved from public.entries e
+  where e.user_id = person and e.id = 'review-queue' for update;
+  queue := private.try_json(saved.n);
+  if jsonb_typeof(queue) is distinct from 'array' then queue := '[]'; end if;
+  foreach guideline in array coalesce(guideline_ids, '{}') loop
+    exit when jsonb_array_length(queue) >= 5;
+    if not exists (select 1 from jsonb_array_elements(queue) q where q ->> 'id' = guideline) then
+      queue := queue || jsonb_build_array(jsonb_build_object('id', guideline, 'done', false));
+      added := added + 1;
+    end if;
+  end loop;
+  if added > 0 then
+    insert into public.entries (user_id, id, s, n, t)
+    values (person, 'review-queue', 'i', queue::text,
+      greatest(coalesce(saved.t, 0) + 1, (extract(epoch from clock_timestamp()) * 1000)::bigint))
+    on conflict (user_id, id) do update set s = excluded.s, n = excluded.n, t = excluded.t;
+  end if;
+  return added;
+end;
+$$;
+
 /* ---------- The owner's password reset (SB-H) ---------- */
 
 -- No emails are sent, so a forgotten password is reset by the owner (role 'owner' in roles) on
@@ -791,14 +840,16 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.my_mentor_links(), public.team_mentor_links(), public.viewer_entries(),
   public.claim_old_passcode(text), public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
-  public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb)
+  public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
+  public.add_to_learn(uuid, text[])
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.viewer_entries(),
   public.claim_old_passcode(text), public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
-  public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb)
+  public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
+  public.add_to_learn(uuid, text[])
   to authenticated;
 -- The helpers: the rules need has_role and can_view; nobody calls the rest directly.
 revoke execute on all functions in schema private from public, anon, authenticated;

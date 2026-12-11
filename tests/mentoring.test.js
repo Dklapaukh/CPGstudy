@@ -7,6 +7,10 @@ import {
   KIND,
   itemBody,
   withCheckin,
+  withAnswer,
+  pickedGuidelineIds,
+  guidelineLabel,
+  timelineEvents,
   debriefHeadings,
   itemsOfKind,
   openCount,
@@ -18,10 +22,11 @@ import {
   FORM_PROBLEMS,
   MAX_TEXT_LENGTH,
 } from '../src/mentoring/items.js';
-import { progressCards } from '../src/mentoring/overview.js';
+import { progressCards, scenarioLists } from '../src/mentoring/overview.js';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
 import { SUPABASE_SESSION_KEY } from '../src/constants.js';
+import { guidelines } from '../src/guidelines.js';
 
 /* ---------- Items ---------- */
 
@@ -39,10 +44,20 @@ test('each kind of item keeps its own fields, trimmed, and says what is missing'
   });
   assert.equal(itemBody(KIND.GOAL, { title: '' }).problem, FORM_PROBLEMS.TITLE_NEEDED);
   assert.deepEqual(itemBody(KIND.GOAL, { title: 'RSI', due: '' }).body, {
+    type: 'broad',
     title: 'RSI',
     detail: '',
     due: '',
     checkins: [],
+  });
+  const smart = { type: 'smart', title: 'RSI', specific: 'Lead one', detail: 'dropped' };
+  assert.equal(itemBody(KIND.GOAL, smart).problem, FORM_PROBLEMS.DATE_NEEDED);
+  const smartBody = itemBody(KIND.GOAL, { ...smart, due: '2027-02-01' }).body;
+  assert.equal(smartBody.specific, 'Lead one');
+  assert.equal(smartBody.detail, undefined, 'a SMART goal keeps its parts, not the broad text');
+  assert.deepEqual(itemBody(KIND.STRUCTURE, { title: 'Primary survey', text: 'D\nR' }).body, {
+    title: 'Primary survey',
+    text: 'D\nR',
   });
   assert.equal(
     itemBody(KIND.RESOURCE, { title: 'x', url: 'javascript:alert(1)' }).problem,
@@ -75,6 +90,41 @@ test('a debrief keeps only the headings written under; headings are the pair’s
   assert.equal(
     itemBody(KIND.DEBRIEF_HEADINGS, { headings: [''] }).problem,
     FORM_PROBLEMS.NO_HEADINGS,
+  );
+});
+
+test('a to-discuss answer is kept; guideline boxes match real guidelines only', () => {
+  assert.deepEqual(withAnswer({ text: 'Sepsis fluids' }, ' 30 mL/kg ').body, {
+    text: 'Sepsis fluids',
+    answer: '30 mL/kg',
+  });
+  assert.equal(withAnswer({ text: 'x' }, ' ').problem, FORM_PROBLEMS.TEXT_NEEDED);
+  const guidelines = [
+    { id: 'cpg-12-3', number: '12.3', title: 'Anaphylaxis' },
+    { id: 'cpg-3-1', number: '3.1', title: 'Chest pain' },
+  ];
+  assert.deepEqual(
+    pickedGuidelineIds(['12.3 anaphylaxis', '', '3.1', '12.3'], guidelines).ids,
+    ['cpg-12-3', 'cpg-3-1'],
+    'by label or number, repeats once',
+  );
+  assert.equal(
+    pickedGuidelineIds(['Asthma'], guidelines).problem,
+    FORM_PROBLEMS.GUIDELINE('Asthma'),
+  );
+  assert.equal(guidelineLabel(guidelines[0]), '12.3 Anaphylaxis');
+});
+
+test('the timeline has its own entries, debriefs and goals achieved, newest first', () => {
+  const items = [
+    { kind: KIND.SESSION, body: { date: '2026-12-01', text: 'Ride-along' } },
+    { kind: KIND.DEBRIEF, body: { date: '2026-12-05' } },
+    { kind: KIND.GOAL, done: true, updated_at: '2026-12-08T01:00:00Z', body: { title: 'RSI' } },
+    { kind: KIND.GOAL, done: false, body: { title: 'open' } },
+  ];
+  assert.deepEqual(
+    timelineEvents(items).map((event) => event.text),
+    ['Goal achieved: RSI', 'Debriefed a job', 'Ride-along'],
   );
 });
 
@@ -131,36 +181,33 @@ test('names, addresses and dates read as people expect', () => {
 
 /* ---------- Overview ---------- */
 
-test('the Overview has a card per study area, with numbers that add up', () => {
+test('the Overview has guidelines and medicines complete; Scenarios lists run and not run', () => {
   const content = {
     studyGuidelines: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }],
-    quizzed: [{ id: 'a' }, { id: 'b' }],
-    totalCards: 10,
-    scenarios: [{ id: 's1' }, { id: 's2' }],
+    medicines: [{ id: 'm1' }, { id: 'm2' }],
+    scenarios: [
+      { id: 's1', title: 'Netball ankle' },
+      { id: 's2', title: 'Chest pain' },
+    ],
   };
   const tracker = {
-    statuses: { a: 'c', b: 'v' },
-    quizzes: { a: { best: 80, last: 80 } },
-    flashcards: {
-      m: [
-        [0, 3],
-        [99, 0],
-      ],
-    },
-    scenarios: { s1: { count: 1, runs: [{ at: 1, ratings: [], struggled: [] }] } },
-    lastActive: 0,
+    statuses: { a: 'c', b: 'v', m1: 'c' },
+    scenarios: { s1: { count: 2, runs: [{ at: 5, ratings: [], struggled: [] }] } },
   };
-  const cards = progressCards(tracker, content, 5);
+  const cards = progressCards(tracker, content);
   assert.deepEqual(
-    cards.map((card) => [card.title, card.done, card.total, card.percent]),
+    cards.map((card) => [card.title, card.done, card.total, card.percent, card.detail]),
     [
-      ['Guidelines', 1, 4, 25],
-      ['Guideline quizzes', 1, 2, 50],
-      ['Medicine flashcards', 1, 10, 10],
-      ['Scenarios', 1, 2, 50],
+      ['Guidelines complete', 1, 4, 25, '1 for review'],
+      ['Medicines complete', 1, 2, 50, '0 for review'],
     ],
   );
-  assert.match(cards[0].detail, /1 complete · 1 for review/);
+  const lists = scenarioLists(tracker, content.scenarios);
+  assert.deepEqual(
+    lists.run.map((row) => [row.id, row.runs, row.lastAt]),
+    [['s1', 2, 5]],
+  );
+  assert.deepEqual(lists.notRun, [{ id: 's2', title: 'Chest pain' }]);
 });
 
 /* ---------- The page ---------- */
@@ -180,6 +227,7 @@ function fakeSupabase(path, options) {
   if (path.startsWith('rest/v1/rpc/my_mentor_links')) {
     return reply(200, [{ person: MENTEE, name: 'Kim <b>', relation: 'mentee' }]);
   }
+  if (path === 'rest/v1/rpc/add_to_learn') return reply(200, body.guideline_ids.length);
   if (path.startsWith('rest/v1/rpc/viewer_entries')) {
     return reply(200, [{ user_id: MENTEE, id: 'cpg-1', s: 'c', n: '', t: 1 }]);
   }
@@ -227,13 +275,15 @@ test('page: a mentor sees the mentee by name, the sections and the progress card
   assert.deepEqual(tabNames(), [
     'Overview',
     'To discuss',
-    'Sessions',
+    'Timeline',
     'Goals',
     'Debriefs',
+    'Scenarios',
+    'Structure',
     'Resources',
     'My notes',
   ]);
-  assert.equal(doc.querySelectorAll('.ms-progress').length, 4);
+  assert.equal(doc.querySelectorAll('.ms-stat').length, 2);
   assert.ok($(`a[href="manager.html#user-${MENTEE}"]`), 'a link to the full progress page');
   const read = requests.find((request) => request.path.startsWith('rest/v1/mentoring_items'));
   assert.match(read.path, new RegExp(`mentor_id=eq.${ME}&mentee_id=eq.${MENTEE}`));
@@ -279,8 +329,47 @@ test('page: a debrief uses the template headings and warns about patient details
   const labels = [...form.querySelectorAll('input[type="hidden"]')].map((input) => input.value);
   assert.deepEqual(labels, DEBRIEF_TEMPLATE);
   form.querySelector('[name="note-1"]').value = 'Clear handover';
+  form.querySelector('[name="guideline-0"]').value = 'Not a guideline';
   submit(form);
+  assert.match($('.ms-problem').textContent, /isn’t a guideline/);
+  const first = guidelines[0];
+  $('form[data-form="debrief"] [name="note-1"]').value = 'Clear handover';
+  $('form[data-form="debrief"] [name="guideline-0"]').value = `${first.n} ${first.t}`;
+  submit($('form[data-form="debrief"]'));
   await sleep(30);
   assert.deepEqual(stored[0].body.notes, [{ heading: 'What went well', text: 'Clear handover' }]);
+  assert.deepEqual(stored[0].body.guidelines, [first.id]);
   assert.match($('.ms-list').textContent, /What went well\s*Clear handover/);
+  assert.ok($(`.ms-guidelines a[href="./#${first.id}"]`), 'the guideline opens in the study app');
+
+  click($('[data-action="add-to-learn"][data-who="both"]'));
+  await sleep(30);
+  const added = requests.filter((request) => request.path === 'rest/v1/rpc/add_to_learn');
+  assert.deepEqual(
+    added.map((request) => request.body.person),
+    [MENTEE, ME],
+  );
+  assert.match($('[role="status"]').textContent, /added to Kim <b>’s list.*added to your list/);
+});
+
+test('page: a to-discuss item gets its answer, which ticks it off', async () => {
+  click($('[data-section="discuss"]'));
+  click($('[data-action="add"]'));
+  $('form[data-form="discuss"] [name="text"]').value = 'Sepsis fluids';
+  submit($('form[data-form="discuss"]'));
+  await sleep(30);
+  click($('[data-action="answer"]'));
+  $('form[data-form="answer"] [name="text"]').value = 'Check the CPG together';
+  submit($('form[data-form="answer"]'));
+  await sleep(30);
+  const item = stored.find((row) => row.kind === 'discuss');
+  assert.deepEqual([item.body.answer, item.done], ['Check the CPG together', true]);
+  assert.match($('.ms-answer').textContent, /Check the CPG together/);
+});
+
+test('page: Scenarios lists the mentee’s runs with a link to run one for them', async () => {
+  click($('[data-section="scenarios"]'));
+  assert.match($('main').textContent, /Kim <b> has run 0 of \d+/);
+  const link = $('.ms-rows a');
+  assert.match(link.getAttribute('href'), new RegExp(`^\\./#scenario-.+/for/${MENTEE}$`));
 });

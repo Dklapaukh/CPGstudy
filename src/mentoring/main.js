@@ -4,19 +4,17 @@
  * draw: every change calls render(). Items are rows of mentoring_items, which only the two people
  * of a link can reach (supabase/schema.sql); progress numbers come as on the manager page.
  * Depends on items.js, overview.js, view.js, staffSupabase.js, supabaseData.js, theme.js,
- * guidelines.js, guidelineQuizRounds.js, quizCards.js, quizSchedule.js, scenarioEdits.js,
- * manager/supabaseStats.js, content/scenarios.js, content/scenario-edits.js and constants.js.
+ * guidelines.js, logic.js, scenarioEdits.js, manager/supabaseStats.js, content/scenarios.js,
+ * content/scenario-edits.js and constants.js.
  */
 import { applyTheme } from '../theme.js';
 import { sections } from '../guidelines.js';
+import { plural } from '../logic.js';
 import { scenarios } from '../../content/scenarios.js';
 import { scenarioEdits } from '../../content/scenario-edits.js';
 import { liveScenarios } from '../scenarioEdits.js';
-import { quizGuidelines } from '../guidelineQuizRounds.js';
-import { buildQuizCards } from '../quizCards.js';
-import { dayNumber } from '../quizSchedule.js';
 import { SIGN_IN_PROVIDER, QUIZ_SECTION_NAME } from '../constants.js';
-import { readAllRows, changeRows } from '../supabaseData.js';
+import { readAllRows, changeRows, callDatabaseFunction } from '../supabaseData.js';
 import {
   startStaffProviderSignIn,
   takeProviderReturn,
@@ -28,13 +26,28 @@ import {
   staffTry,
 } from '../staffSupabase.js';
 import { statsFromSupabase, UNNAMED } from '../manager/supabaseStats.js';
-import { KIND, itemBody, withCheckin, MAX_HEADINGS } from './items.js';
-import { progressCards } from './overview.js';
+import {
+  KIND,
+  itemBody,
+  withCheckin,
+  withAnswer,
+  pickedGuidelineIds,
+  MAX_HEADINGS,
+  MAX_DEBRIEF_GUIDELINES,
+} from './items.js';
+import { progressCards, scenarioLists } from './overview.js';
 import { pageHtml, sectionsFor } from './view.js';
 
 const PAIR_STORAGE_KEY = 'mentoring-pair';
 const DELETE_CHECK = 'Delete this for both of you? This can’t be undone.';
 const PROGRESS_FAILED = 'Progress could not be loaded. Tap Refresh to try again.';
+// Old addresses: Sessions became the Timeline (MS-M).
+const RENAMED_SECTIONS = { sessions: 'timeline' };
+const LEARN_MESSAGES = {
+  ADDED: (count, whose) => `${plural(count, 'guideline')} added to ${whose}.`,
+  NOTHING: (whose) => `Nothing added to ${whose}: already listed, or the list is full (5).`,
+  FAILED: 'That didn’t work. Check your signal and try again.',
+};
 
 const app = document.getElementById('mentoring-app');
 const state = {
@@ -46,7 +59,10 @@ const state = {
   section: sectionFromAddress(),
   items: [], // the open pair's mentoring_items rows
   cards: null, // the Overview's progress cards once loaded
+  scenarios: null, // the Scenarios section's { run, notRun } once loaded
   progressMessage: '',
+  answering: '', // the id of the to-discuss item whose answer form is open
+  learnMessages: {}, // what adding a debrief's guidelines to a list did, by debrief id
   problems: {}, // what is wrong with a form, by item id or kind
   editing: '', // the id of the item whose form is open
   adding: '', // the kind whose add form is open
@@ -57,17 +73,21 @@ let cachedContent = null;
 /** The section named in the address (#goals), or the Overview. */
 function sectionFromAddress() {
   const id = location.hash.slice(1);
-  return id || 'overview';
+  return RENAMED_SECTIONS[id] || id || 'overview';
 }
 
 /** What the progress cards need from the content, built once. */
 function content() {
   if (cachedContent) return cachedContent;
   const studySections = sections.filter((section) => section.name !== QUIZ_SECTION_NAME);
+  const medicines = sections.find((section) => section.name === QUIZ_SECTION_NAME);
   cachedContent = {
     studyGuidelines: studySections.flatMap((section) => section.items),
-    quizzed: quizGuidelines(sections),
-    totalCards: buildQuizCards(sections, QUIZ_SECTION_NAME).length,
+    medicines: medicines ? medicines.items : [],
+    // Every guideline and medicine, for the debrief's guideline boxes (MS-P).
+    guidelines: sections
+      .flatMap((section) => section.items)
+      .map((item) => ({ id: item.id, number: item.n, title: item.t })),
     scenarios: liveScenarios(scenarios, scenarioEdits),
   };
   return cachedContent;
@@ -140,6 +160,7 @@ async function loadAll() {
 async function loadSpace() {
   const pair = currentPair();
   state.cards = null;
+  state.scenarios = null;
   state.progressMessage = '';
   const [items] = await Promise.all([loadItems(pair), loadProgress(pair)]);
   if (items.ok) state.items = items.reply;
@@ -169,8 +190,8 @@ async function loadProgress(pair) {
   }
   const person = { id: pair.menteeId, name: '' };
   const [tracker] = statsFromSupabase([person], result.reply, []).trackers;
-  const today = dayNumber(Date.now(), new Date().getTimezoneOffset());
-  state.cards = progressCards(tracker, content(), today);
+  state.cards = progressCards(tracker, content());
+  state.scenarios = scenarioLists(tracker, content().scenarios);
 }
 
 /** Runs one change to the database, then reloads the items. Returns true when it worked. */
@@ -212,7 +233,10 @@ const changeItem = (id, fields) => saveChange(() => changeRows(itemAddress(id), 
 /** The typed fields of a form, with numbered headings and notes gathered into lists. */
 function formFields(form) {
   const fields = {};
-  for (const element of form.elements) if (element.name) fields[element.name] = element.value;
+  for (const element of form.elements) {
+    const unchosen = element.type === 'radio' && !element.checked;
+    if (element.name && !unchosen) fields[element.name] = element.value;
+  }
   fields.headings = [];
   fields.notes = [];
   // A debrief can show the saved debrief's headings and the pair's, so up to twice as many.
@@ -222,6 +246,10 @@ function formFields(form) {
     fields.headings.push(heading);
     fields.notes.push({ heading, text: fields[`note-${index}`] || '' });
   }
+  fields.typedGuidelines = Array.from(
+    { length: MAX_DEBRIEF_GUIDELINES },
+    (_, index) => fields[`guideline-${index}`] || '',
+  );
   return fields;
 }
 
@@ -230,22 +258,55 @@ async function submitItemForm(form) {
   const { form: kind, id } = form.dataset;
   const fields = formFields(form);
   const existing = id ? findItem(id) : null;
-  const problemKey = kind === 'checkin' ? `checkin-${id}` : id || kind;
-  let built;
-  if (kind === 'checkin') built = withCheckin(existing.body, fields.text, fields.date);
-  else {
-    if (kind === KIND.GOAL && existing) fields.checkins = existing.body.checkins;
-    built = itemBody(kind, fields);
-  }
+  const isFollowUp = kind === 'checkin' || kind === 'answer';
+  const problemKey = isFollowUp ? `${kind}-${id}` : id || kind;
+  const built = builtBody(kind, fields, existing);
   state.problems = { [problemKey]: built.problem || '' };
   if (built.problem) {
     render();
     return;
   }
-  const saved = existing
-    ? await changeItem(id, { body: built.body })
-    : await addItem(kind, built.body);
-  if (saved) Object.assign(state, { editing: '', adding: '', problems: {} });
+  // An answer ticks the item off (MS-L).
+  const changes = kind === 'answer' ? { body: built.body, done: true } : { body: built.body };
+  const saved = existing ? await changeItem(id, changes) : await addItem(kind, built.body);
+  if (saved) Object.assign(state, { editing: '', adding: '', answering: '', problems: {} });
+  render();
+}
+
+/** The body a sent form makes: { body } or { problem }. `existing` is the item being changed. */
+function builtBody(kind, fields, existing) {
+  if (kind === 'checkin') return withCheckin(existing.body, fields.text, fields.date);
+  if (kind === 'answer') return withAnswer(existing.body, fields.text);
+  if (kind === KIND.GOAL && existing) fields.checkins = existing.body.checkins;
+  if (kind === KIND.DEBRIEF) {
+    const picked = pickedGuidelineIds(fields.typedGuidelines, content().guidelines);
+    if (picked.problem) return picked;
+    fields.guidelines = picked.ids;
+  }
+  return itemBody(kind, fields);
+}
+
+/**
+ * Adds a debrief's guidelines to "Guidelines to learn" (MS-P): `who` is 'other', 'me' or
+ * 'both'. The database function adds them to that person's list; their app picks it up.
+ */
+async function addToLearn(debriefId, who) {
+  const pair = currentPair();
+  const debrief = findItem(debriefId);
+  const ids = debrief && Array.isArray(debrief.body.guidelines) ? debrief.body.guidelines : [];
+  const people = [];
+  if (who !== 'me') people.push({ id: pair.other.id, whose: `${pair.other.name}’s list` });
+  if (who !== 'other') people.push({ id: signedInUserId(), whose: 'your list' });
+  const lines = [];
+  for (const person of people) {
+    const result = await staffTry(() =>
+      callDatabaseFunction('add_to_learn', { person: person.id, guideline_ids: ids }),
+    );
+    if (!result.ok) lines.push(LEARN_MESSAGES.FAILED);
+    else if (result.reply > 0) lines.push(LEARN_MESSAGES.ADDED(result.reply, person.whose));
+    else lines.push(LEARN_MESSAGES.NOTHING(person.whose));
+  }
+  state.learnMessages = { ...state.learnMessages, [debriefId]: lines.join(' ') };
   render();
 }
 
@@ -254,7 +315,7 @@ function openSection(sectionId) {
   const pair = currentPair();
   const known = pair && sectionsFor(pair.isMentor).some((section) => section.id === sectionId);
   state.section = known ? sectionId : 'overview';
-  Object.assign(state, { editing: '', adding: '', problems: {} });
+  Object.assign(state, { editing: '', adding: '', answering: '', problems: {} });
   history.replaceState(null, '', `#${state.section}`);
   render();
   window.scrollTo(0, 0);
@@ -267,6 +328,7 @@ function render() {
   app.innerHTML = pageHtml({
     ...state,
     section: known ? state.section : 'overview',
+    guidelines: content().guidelines,
     signedIn: isSignedIn(),
     me: signedInUserId(),
     pair,
@@ -297,9 +359,25 @@ const ACTIONS = {
   'staff-microsoft': () => startStaffProviderSignIn(SIGN_IN_PROVIDER.MICROSOFT),
   section: (element) => openSection(element.dataset.section),
   add: (element) => {
-    Object.assign(state, { adding: element.dataset.kind, editing: '', problems: {} });
+    // The Overview's "Add a debrief" opens the Debriefs section first.
+    if (element.dataset.section) openSection(element.dataset.section);
+    Object.assign(state, {
+      adding: element.dataset.kind,
+      editing: '',
+      answering: '',
+      problems: {},
+    });
     render();
   },
+  answer: (element) => {
+    Object.assign(state, { answering: element.dataset.id, editing: '', adding: '', problems: {} });
+    render();
+  },
+  'cancel-answer': () => {
+    Object.assign(state, { answering: '', problems: {} });
+    render();
+  },
+  'add-to-learn': (element) => addToLearn(element.dataset.id, element.dataset.who),
   'cancel-add': () => {
     Object.assign(state, { adding: '', problems: {} });
     render();

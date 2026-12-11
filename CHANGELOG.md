@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Mentoring space after the owner's notes: Timeline, Scenarios and Structure sections, broad or SMART
+  goals, answers to things to discuss, debrief guidelines picked and added to "to learn", slate colours (MS-L to MS-R).
 - 2026-12-11: Mentoring is the third tab for anyone with a mentor or mentee, and shows on the mentoring
   page too (MS-K).
 - 2026-12-11: Mentoring space (`mentoring.html`, feature 31): a shared page per mentor and mentee with goals,

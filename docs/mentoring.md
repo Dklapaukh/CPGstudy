@@ -13,14 +13,25 @@ owner has tried it (MS-J).
   just those two people. Someone with several mentors or mentees picks the person at the top.
   Removing the link deletes its space, so Remove asks first.
 - **Sections** (tabs on a phone, a side list on a wide screen):
-  - **Overview:** the mentee's progress by study area (guidelines, guideline quizzes,
-    scenarios), open goals and the newest to-discuss items. The mentor also has a "Full
-    progress" link to the manager page's person page. New study areas become new cards.
-  - **To discuss:** a list either person adds to; ticked off when talked about.
-  - **Sessions:** a dated note of what was done together, newest first.
-  - **Goals:** a title, what it means, a target date, and dated check-ins; marked done.
-  - **Debriefs:** the pair agrees their headings once (starting from a template, MS-E); after a
-    job either person adds a few notes under them, and either can add to the same debrief.
+  - **Overview:** two small cards, the mentee's guidelines and medicines complete; then cards
+    for things to discuss, debriefs (the last one, and Add a debrief) and open goals. The mentor
+    also has a "Full progress" link to the manager page's person page.
+  - **To discuss:** a list either person adds to. "Record the answer" saves what was decided
+    and ticks it off.
+  - **Timeline:** what the pair did together, a line or two each, with each debrief and each
+    goal achieved added by itself; newest first.
+  - **Goals:** broad (a title and what it means) or SMART (specific, measurable, achievable,
+    relevant, and a target date); dated check-ins; marked achieved.
+  - **Debriefs:** the pair agrees their debrief structure (headings) once, starting from a
+    template; after a job either adds a few notes under them, and picks guidelines to review
+    from the real guidelines (searchable boxes; anything else is refused). The guidelines open
+    in the study app, and buttons add them to the mentee's, the mentor's or both "Guidelines to
+    learn" lists (at most 5 each, as the app).
+  - **Scenarios:** the mentee's scenarios run (runs, latest score, date), then those not run.
+    Each opens in the study app; for a mentor it runs it with the mentee and saves it to them
+    (MV-M).
+  - **Structure:** the assessment and clinical reasoning processes the pair uses, each a name
+    and its steps.
   - **Resources:** a title, a web address and a note.
   - **My notes** (mentor only): notes the mentee never sees.
 - **Privacy:** the mentee's notes on guidelines stay private; the mentor sees progress numbers
@@ -28,20 +39,23 @@ owner has tried it (MS-J).
 
 ## Where the code lives
 
-| Part                                  | File                                      |
-| ------------------------------------- | ----------------------------------------- |
-| Page                                  | `mentoring.html`, `styles/mentoring.css`  |
-| Start-up, state and events            | `src/mentoring/main.js`                   |
-| Items: shapes, sorting, checks (pure) | `src/mentoring/items.js`                  |
-| Progress cards (pure)                 | `src/mentoring/overview.js`               |
-| Drawing                               | `src/mentoring/view.js`                   |
-| Table and rules                       | `supabase/schema.sql` (`mentoring_items`) |
+| Part                                    | File                                              |
+| --------------------------------------- | ------------------------------------------------- |
+| Page                                    | `mentoring.html`, `styles/mentoring.css`          |
+| Start-up, state and events              | `src/mentoring/main.js`                           |
+| Items: shapes, sorting, checks (pure)   | `src/mentoring/items.js`                          |
+| Progress cards, scenario lists (pure)   | `src/mentoring/overview.js`                       |
+| Drawing: page and sections              | `src/mentoring/view.js`                           |
+| Drawing: forms, item cards, shared bits | `src/mentoring/forms.js`, `cards.js`, `markup.js` |
+| Table and rules                         | `supabase/schema.sql` (`mentoring_items`)         |
 
 The table `mentoring_items` holds every item of every space: `mentor_id`, `mentee_id`, `kind`
-(`discuss`, `session`, `goal`, `debrief`, `resource`, `mentor_note`, `debrief_headings`), `body`
+(`discuss`, `session` (Timeline entries), `goal`, `debrief`, `resource`, `mentor_note`,
+`debrief_headings`, `structure`), `body`
 (the item's fields as JSON, at most 10,000 characters), `done`, and who wrote and last changed it
 and when (set by the database). Row level security lets only the two people of the link reach
-it, and only the mentor reach `mentor_note`.
+it, and only the mentor reach `mentor_note`. `add_to_learn(person, guideline_ids)` adds
+guidelines to the review-queue entry of the person, or of the other person of their link.
 
 ## Decisions
 
@@ -71,3 +85,21 @@ it, and only the mentor reach `mentor_note`.
   shows at once next time.
 - MS-J (owner, 11 Dec 2026): function first, then a design pass; the space should look and feel
   slightly different from the study app.
+- MS-L (owner's notes on the preview, 11 Dec 2026): the Overview has small cards for guidelines
+  and medicines complete only, then To discuss, a quick way into Debriefs, and open goals; a
+  to-discuss item gets a box to record its answer; "Our debrief headings" is "Our debrief
+  structure"; new colours, as the indigo was jarring (mostly in dark mode): a slate accent, and
+  in dark mode no coloured header band.
+- MS-M (owner, 11 Dec 2026): Sessions became the Timeline, a short record of what was done
+  together; Claude added debriefs and achieved goals to it automatically.
+- MS-N (owner, 11 Dec 2026): a new goal is broad or SMART.
+- MS-O (owner, 11 Dec 2026): a Structure section where the pair records the assessment and
+  clinical reasoning processes they use.
+- MS-P (owner, 11 Dec 2026): a debrief's guidelines to review are searched and checked against
+  the real guidelines, and can be added to one or both people's "Guidelines to learn"
+  (`add_to_learn`); "CPGs to review" left the heading template. Older debriefs keep theirs.
+- MS-Q (owner, 11 Dec 2026): a Scenarios section, with each scenario linked (the Overview's
+  scenarios card went, MS-L).
+- MS-R (owner, 11 Dec 2026): the "‹ Study app" header button went, as the tab bar leads back.
+  Building an interactive artifact for comments took a long time; next time the owner notes
+  changes from the preview instead.

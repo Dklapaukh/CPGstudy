@@ -1,54 +1,53 @@
 /*
  * Drawing the mentoring space (feature 31, docs/mentoring.md): the page as markup from one view
- * object, so main.js redraws the whole page after every change. Everything typed by a person
- * is escaped. Depends on items.js, logic.js, staffSupabase.js and views/tabBar.js.
+ * object, so main.js redraws the whole page after every change. The header, the section tabs,
+ * the Overview, Timeline and Scenarios, and the list sections; forms and item cards are in
+ * forms.js and cards.js. Everything typed by a person is escaped.
+ * Depends on items.js, forms.js, cards.js, markup.js, logic.js, staffSupabase.js and
+ * views/tabBar.js.
  */
-import {
-  KIND,
-  itemsOfKind,
-  openCount,
-  authorName,
-  debriefHeadings,
-  readableDate,
-  textOf,
-  isWebAddress,
-  todayDate,
-  MAX_HEADINGS,
-  MAX_TITLE_LENGTH,
-  MAX_TEXT_LENGTH,
-} from './items.js';
+import { KIND, itemsOfKind, openCount, readableDate, textOf, timelineEvents } from './items.js';
+import { itemFormHtml, headingsFormHtml, guidelineOptionsHtml } from './forms.js';
+import { itemCardHtml } from './cards.js';
+import { button, idData } from './markup.js';
 import { escapeHtml } from '../logic.js';
 import { staffSignInHtml } from '../staffSupabase.js';
 import { mentoringPageTabBarHtml } from '../views/tabBar.js';
+import { SCENARIO_HASH_PREFIX, RUN_FOR_MARKER } from '../constants.js';
 
 export const SECTIONS = [
   { id: 'overview', name: 'Overview' },
   { id: 'discuss', name: 'To discuss', kind: KIND.DISCUSS },
-  { id: 'sessions', name: 'Sessions', kind: KIND.SESSION },
+  { id: 'timeline', name: 'Timeline', kind: KIND.SESSION },
   { id: 'goals', name: 'Goals', kind: KIND.GOAL },
   { id: 'debriefs', name: 'Debriefs', kind: KIND.DEBRIEF },
+  { id: 'scenarios', name: 'Scenarios' },
+  { id: 'structure', name: 'Structure', kind: KIND.STRUCTURE },
   { id: 'resources', name: 'Resources', kind: KIND.RESOURCE },
   { id: 'notes', name: 'My notes', kind: KIND.MENTOR_NOTE, mentorOnly: true },
 ];
 // How many goals and to-discuss items the Overview lists.
 const OVERVIEW_LIST_LENGTH = 3;
-const PRIVACY_NOTE =
-  'Leave out anything that could identify a patient: names, addresses, dates of birth, NHIs, ' +
-  'exact times and places.';
 const ADD_LABELS = {
   [KIND.DISCUSS]: 'Add something to discuss',
-  [KIND.SESSION]: 'Add a session',
+  [KIND.SESSION]: 'Add to the timeline',
   [KIND.GOAL]: 'Add a goal',
   [KIND.DEBRIEF]: 'Add a debrief',
   [KIND.RESOURCE]: 'Add a resource',
+  [KIND.STRUCTURE]: 'Add a structure',
   [KIND.MENTOR_NOTE]: 'Add a note',
+};
+const INTROS = {
+  [KIND.STRUCTURE]:
+    'The assessment and clinical reasoning processes you use together, step by step: for ' +
+    'example your primary survey, or how you talk through a differential.',
 };
 const EMPTY_TEXT = {
   [KIND.DISCUSS]: 'Nothing to discuss yet. Either of you can add things here.',
-  [KIND.SESSION]: 'No sessions yet. Add a note after you meet.',
   [KIND.GOAL]: 'No goals yet. Set one together.',
   [KIND.DEBRIEF]: 'No debriefs yet. Add a few notes together after a job.',
   [KIND.RESOURCE]: 'No resources yet. Pin useful links here.',
+  [KIND.STRUCTURE]: 'No structures yet. Write down the first process you use together.',
   [KIND.MENTOR_NOTE]: 'Notes here are yours only: your mentee never sees them.',
 };
 
@@ -56,17 +55,8 @@ const EMPTY_TEXT = {
 export const sectionsFor = (isMentor) =>
   SECTIONS.filter((section) => isMentor || !section.mentorOnly);
 
-const button = (action, label, data = '', style = 'ms-button') =>
-  `<button class="${style}" type="button" data-action="${action}"${data}>${label}</button>`;
-const idData = (item) => ` data-id="${escapeHtml(item.id)}"`;
-/** Typed text as paragraphs, escaped; a single line break stays a line break. */
-const paragraphs = (text) =>
-  escapeHtml(text)
-    .split(/\n{2,}/)
-    .map((part) => `<p>${part.replace(/\n/g, '<br>')}</p>`)
-    .join('');
-const problemHtml = (problem) =>
-  problem ? `<p class="ms-problem" role="alert">${escapeHtml(problem)}</p>` : '';
+const sectionLink = (sectionId, label) =>
+  button('section', label, ` data-section="${sectionId}"`, 'ms-link-button');
 
 /** The page's top bar: the title, the person picker and the buttons. */
 function headerHtml(view) {
@@ -76,7 +66,6 @@ function headerHtml(view) {
     : '';
   return `<header class="ms-header">
     <div class="ms-header__row">
-      <a class="ms-header-button" href="./">‹ Study app</a>
       <h1 class="ms-title">Mentoring</h1>
       <div class="ms-header__buttons">${buttons}</div>
     </div>
@@ -118,43 +107,53 @@ function navHtml(view) {
   return `<nav class="ms-nav" aria-label="Mentoring sections">${tabs}</nav>`;
 }
 
-/** One study area's card: a title, a bar and its numbers. */
-const progressCardHtml = (card) => `<div class="ms-card ms-progress">
+/** One small progress card: a title, the number done and a bar. */
+const progressCardHtml = (card) => `<div class="ms-card ms-stat">
     <h3>${escapeHtml(card.title)}</h3>
+    <p class="ms-big">${card.done}<small> of ${card.total}</small></p>
     <progress class="ms-bar" max="100" value="${card.percent}"
       aria-label="${escapeHtml(card.title)}: ${card.percent}%"></progress>
-    <p class="ms-big">${card.done}<small> of ${card.total}</small></p>
     <p class="ms-muted">${escapeHtml(card.detail)}</p>
   </div>`;
 
-/** A short list on the Overview, with a link to its section. */
-function overviewListHtml(title, sectionId, lines) {
+/** A card on the Overview with a short list and links. */
+function overviewCardHtml(title, lines, buttons) {
   const body = lines.length
     ? `<ul class="ms-short-list">${lines.map((line) => `<li>${line}</li>`).join('')}</ul>`
     : '<p class="ms-muted">None yet.</p>';
   return `<div class="ms-card"><h3>${title}</h3>${body}
-    ${button('section', 'See all', ` data-section="${sectionId}"`, 'ms-link-button')}</div>`;
+    <div class="ms-card__buttons">${buttons}</div></div>`;
 }
 
-/** The Overview's short lists: open goals (with their target dates) and things to discuss. */
-function overviewLines(items) {
+/** The Overview's cards: to discuss, the latest debrief, and open goals (MS-L). */
+function overviewCardsHtml(items) {
   const open = (kind) =>
     itemsOfKind(items, kind)
       .filter((item) => !item.done)
       .slice(0, OVERVIEW_LIST_LENGTH);
+  const discuss = open(KIND.DISCUSS).map((item) => escapeHtml(textOf(item.body.text)));
   const goals = open(KIND.GOAL).map((item) => {
     const due = readableDate(item.body.due);
     return `${escapeHtml(textOf(item.body.title))}${due ? ` <small>by ${due}</small>` : ''}`;
   });
-  const discuss = open(KIND.DISCUSS).map((item) => escapeHtml(textOf(item.body.text)));
-  return { goals, discuss };
+  const latest = itemsOfKind(items, KIND.DEBRIEF)[0];
+  const debrief = latest ? [`Last debrief: job on ${readableDate(latest.body.date)}`] : [];
+  const addDebrief = button(
+    'add',
+    '+ Add a debrief',
+    ` data-kind="${KIND.DEBRIEF}" data-section="debriefs"`,
+    'ms-button ms-button--main ms-button--small',
+  );
+  return [
+    overviewCardHtml('To discuss', discuss, sectionLink('discuss', 'See all')),
+    overviewCardHtml('Debriefs', debrief, addDebrief + sectionLink('debriefs', 'See all')),
+    overviewCardHtml('Open goals', goals, sectionLink('goals', 'See all')),
+  ].join('');
 }
 
-/** The Overview: progress by study area, open goals, things to discuss and the last session. */
+/** The Overview: two small progress cards, then to discuss, debriefs and open goals. */
 function overviewHtml(view) {
   const whose = view.pair.isMentor ? `${escapeHtml(view.pair.other.name)}’s` : 'Your';
-  const { goals, discuss } = overviewLines(view.items);
-  const lastSession = itemsOfKind(view.items, KIND.SESSION)[0];
   const fullProgress = view.pair.isMentor
     ? `<a class="ms-link-button" href="manager.html#user-${encodeURIComponent(view.pair.other.id)}">
       Full progress ›</a>`
@@ -164,175 +163,82 @@ function overviewHtml(view) {
     : `<p class="ms-muted">${view.progressMessage || 'Loading progress…'}</p>`;
   return `<section class="ms-section">
     <div class="ms-section__head"><h2>${whose} study</h2>${fullProgress}</div>
-    <div class="ms-grid">${cards}</div>
-    <div class="ms-grid ms-grid--wide">
-      ${overviewListHtml('Open goals', 'goals', goals)}
-      ${overviewListHtml('To discuss', 'discuss', discuss)}
-    </div>
-    <p class="ms-muted">Last session: ${
-      lastSession ? readableDate(lastSession.body.date) : 'none yet'
-    }</p>
+    <div class="ms-grid ms-grid--stats">${cards}</div>
+    <div class="ms-grid ms-grid--wide">${overviewCardsHtml(view.items)}</div>
   </section>`;
 }
 
-const field = (label, control) => `<label class="ms-field"><span>${label}</span>${control}</label>`;
-const textArea = (name, value, rows = 3) =>
-  `<textarea class="ms-input" name="${name}" rows="${rows}"
-    maxlength="${MAX_TEXT_LENGTH}">${escapeHtml(value)}</textarea>`;
-const textBox = (name, value, type = 'text') =>
-  `<input class="ms-input" name="${name}" type="${type}" value="${escapeHtml(value)}"
-    maxlength="${MAX_TITLE_LENGTH * 4}">`;
+/** The address that opens a scenario in the study app; a mentor runs it for the mentee (MV-M). */
+const scenarioHref = (scenarioId, pair) =>
+  `./#${SCENARIO_HASH_PREFIX}${encodeURIComponent(scenarioId)}${
+    pair.isMentor ? `${RUN_FOR_MARKER}${encodeURIComponent(pair.other.id)}` : ''
+  }`;
 
-/** The fields of an item's form, filled from `body` (empty for a new item). */
-function formFields(kind, body, headings) {
-  const today = todayDate();
-  switch (kind) {
-    case KIND.SESSION:
-      return (
-        field('Date', textBox('date', textOf(body.date) || today, 'date')) +
-        field('What we did', textArea('text', textOf(body.text), 4))
-      );
-    case KIND.GOAL:
-      return (
-        field('Goal', textBox('title', textOf(body.title))) +
-        field('What it means, how we’ll know', textArea('detail', textOf(body.detail))) +
-        field('Target date (optional)', textBox('due', textOf(body.due), 'date'))
-      );
-    case KIND.DEBRIEF:
-      return debriefFields(body, headings, today);
-    case KIND.RESOURCE:
-      return (
-        field('Title', textBox('title', textOf(body.title))) +
-        field('Web address (optional)', textBox('url', textOf(body.url), 'url')) +
-        field('Note (optional)', textArea('text', textOf(body.text), 2))
-      );
-    default:
-      return field('Note', textArea('text', textOf(body.text)));
-  }
+/** One scenario row: its title, its runs and latest score (when run), and a link to run it. */
+function scenarioRowHtml(scenario, pair) {
+  const verb = pair.isMentor ? 'Run with them ›' : 'Run it ›';
+  const runs = scenario.runs
+    ? `<small class="ms-muted">${scenario.runs} ${scenario.runs === 1 ? 'run' : 'runs'}${
+        scenario.latest === null ? '' : ` · latest ${Math.round(scenario.latest)}%`
+      }${scenario.lastAt ? ` · ${new Date(scenario.lastAt).toLocaleDateString('en-NZ')}` : ''}</small>`
+    : '';
+  return `<li class="ms-row"><div><b>${escapeHtml(scenario.title)}</b>${runs}</div>
+    <a class="ms-link-button" href="${scenarioHref(scenario.id, pair)}">${verb}</a></li>`;
 }
 
-/** A debrief's fields: a date and one box per heading (the saved debrief's, then the pair's). */
-function debriefFields(body, headings, today) {
-  const saved = Array.isArray(body.notes) ? body.notes : [];
-  const allHeadings = [...new Set([...saved.map((note) => note.heading), ...headings])];
-  const boxes = allHeadings
-    .map((heading, index) => {
-      const note = saved.find((item) => item.heading === heading);
-      return `<input type="hidden" name="heading-${index}" value="${escapeHtml(heading)}">
-        ${field(escapeHtml(heading), textArea(`note-${index}`, note ? textOf(note.text) : '', 2))}`;
+/** The Scenarios section (MS-Q): those run, with scores, then the rest folded. */
+function scenariosHtml(view) {
+  if (!view.scenarios) {
+    return `<section class="ms-section"><h2>Scenarios</h2>
+      <p class="ms-muted">${view.progressMessage || 'Loading…'}</p></section>`;
+  }
+  const { run, notRun } = view.scenarios;
+  const rows = (list) => list.map((scenario) => scenarioRowHtml(scenario, view.pair)).join('');
+  const whoRan = view.pair.isMentor
+    ? `${escapeHtml(view.pair.other.name)} has run`
+    : 'You have run';
+  return `<section class="ms-section"><h2>Scenarios</h2>
+    <div class="ms-card"><h3>${whoRan} ${run.length} of ${run.length + notRun.length}</h3>
+      ${run.length ? `<ul class="ms-rows">${rows(run)}</ul>` : '<p class="ms-muted">None yet.</p>'}</div>
+    <details class="ms-more ms-card"><summary>Not run yet (${notRun.length})</summary>
+      <ul class="ms-rows">${rows(notRun)}</ul></details></section>`;
+}
+
+/** The add button of a list section, or its form while adding. */
+function addFormHtml(kind, view) {
+  if (view.adding !== kind) {
+    return button(
+      'add',
+      `+ ${ADD_LABELS[kind]}`,
+      ` data-kind="${kind}"`,
+      'ms-button ms-button--main',
+    );
+  }
+  return `<div class="ms-card ms-card--form">${itemFormHtml(kind, null, view)}
+    ${button('cancel-add', 'Cancel', '', 'ms-link-button')}</div>`;
+}
+
+/** The Timeline (MS-M): what was done together, newest first, with debriefs and goals achieved. */
+function timelineHtml(section, view) {
+  const rows = timelineEvents(view.items)
+    .map((event) => {
+      if (event.kind === KIND.SESSION && view.editing === event.item.id) {
+        return `<li class="ms-event">${itemFormHtml(KIND.SESSION, event.item, view)}</li>`;
+      }
+      const buttons =
+        event.kind === KIND.SESSION
+          ? button('edit', 'Change', idData(event.item), 'ms-link-button') +
+            button('delete', 'Delete', idData(event.item), 'ms-link-button ms-link-button--danger')
+          : sectionLink(event.kind === KIND.DEBRIEF ? 'debriefs' : 'goals', 'Open');
+      return `<li class="ms-event ms-event--${event.kind}">
+        <time>${readableDate(event.date)}</time><p>${escapeHtml(event.text)}</p>
+        <div class="ms-event__buttons">${buttons}</div></li>`;
     })
     .join('');
-  return `<p class="ms-privacy">${PRIVACY_NOTE}</p>
-    ${field('Date of the job', textBox('date', textOf(body.date) || today, 'date'))}${boxes}`;
-}
-
-/** An add or change form. `item` is null for a new one. */
-function itemFormHtml(kind, item, view) {
-  const problem = view.problems[item ? item.id : kind] || '';
-  const fields = formFields(kind, item ? item.body : {}, debriefHeadings(view.items));
-  const cancel = item ? button('cancel-edit', 'Cancel', '', 'ms-link-button') : '';
-  return `<form class="ms-form" data-form="${kind}" data-id="${item ? escapeHtml(item.id) : ''}"
-    novalidate>${fields}${problemHtml(problem)}
-    <div class="ms-form__buttons"><button class="ms-button ms-button--main" type="submit"
-      ${view.isSaving ? 'disabled' : ''}>${item ? 'Save' : 'Add'}</button>${cancel}</div></form>`;
-}
-
-/** The body of an item card, by kind. */
-function itemContentHtml(item) {
-  const body = item.body;
-  switch (item.kind) {
-    case KIND.SESSION:
-      return `<h3>${readableDate(body.date)}</h3>${paragraphs(textOf(body.text))}`;
-    case KIND.GOAL:
-      return goalContentHtml(body);
-    case KIND.DEBRIEF:
-      return `<h3>Job on ${readableDate(body.date)}</h3>${(body.notes || [])
-        .map(
-          (note) => `<h4>${escapeHtml(textOf(note.heading))}</h4>${paragraphs(textOf(note.text))}`,
-        )
-        .join('')}`;
-    case KIND.RESOURCE:
-      return resourceContentHtml(body);
-    default:
-      return paragraphs(textOf(body.text));
-  }
-}
-
-/** A goal's title, target date, what it means and its check-ins. */
-function goalContentHtml(body) {
-  const due = readableDate(body.due);
-  const checkins = (Array.isArray(body.checkins) ? body.checkins : [])
-    .map(
-      (checkin) =>
-        `<li><b>${readableDate(checkin.date)}</b> ${escapeHtml(textOf(checkin.text))}</li>`,
-    )
-    .join('');
-  return `<h3>${escapeHtml(textOf(body.title))}</h3>
-    ${due ? `<p class="ms-muted">Target: ${due}</p>` : ''}${paragraphs(textOf(body.detail))}
-    ${checkins ? `<h4>Check-ins</h4><ul class="ms-checkins">${checkins}</ul>` : ''}`;
-}
-
-/** A resource's title (a link when it has a safe address) and note. */
-function resourceContentHtml(body) {
-  const title = escapeHtml(textOf(body.title));
-  const url = textOf(body.url);
-  const heading = isWebAddress(url)
-    ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`
-    : title;
-  return `<h3>${heading}</h3>${paragraphs(textOf(body.text))}`;
-}
-
-const DONE_LABELS = {
-  [KIND.DISCUSS]: ['Mark as discussed', 'Discussed ✓'],
-  [KIND.GOAL]: ['Mark as achieved', 'Achieved ✓'],
-};
-
-/** A goal's check-in form. */
-const checkinFormHtml = (item, view) => `<details class="ms-more"><summary>Add a check-in</summary>
-    <form class="ms-form" data-form="checkin" data-id="${escapeHtml(item.id)}" novalidate>
-      ${field('Date', textBox('date', todayDate(), 'date'))}
-      ${field('How it’s going', textArea('text', '', 2))}${problemHtml(view.problems[`checkin-${item.id}`])}
-      <div class="ms-form__buttons"><button class="ms-button ms-button--main" type="submit">
-        Add check-in</button></div></form></details>`;
-
-/** One item as a card: its content, who wrote it, and its buttons. */
-function itemCardHtml(item, view) {
-  if (view.editing === item.id) {
-    return `<article class="ms-card">${itemFormHtml(item.kind, item, view)}</article>`;
-  }
-  const author = authorName(item, view.me, view.pair.other);
-  const doneLabels = DONE_LABELS[item.kind];
-  const doneButton = doneLabels
-    ? button(
-        'toggle-done',
-        item.done ? doneLabels[1] : doneLabels[0],
-        idData(item),
-        `ms-button${item.done ? ' ms-button--done' : ''}`,
-      )
-    : '';
-  return `<article class="ms-card${item.done ? ' ms-card--done' : ''}">
-    ${itemContentHtml(item)}
-    ${author ? `<p class="ms-byline">Added by ${escapeHtml(author)}</p>` : ''}
-    ${item.kind === KIND.GOAL && !item.done ? checkinFormHtml(item, view) : ''}
-    <div class="ms-card__buttons">${doneButton}${button('edit', 'Change', idData(item), 'ms-link-button')}
-      ${button('delete', 'Delete', idData(item), 'ms-link-button ms-link-button--danger')}</div>
-  </article>`;
-}
-
-/** The Debriefs section's headings form: the pair's own set, edited together (MS-E). */
-function headingsFormHtml(view) {
-  const saved = view.items.find((item) => item.kind === KIND.DEBRIEF_HEADINGS);
-  const headings = debriefHeadings(view.items);
-  const boxes = Array.from({ length: MAX_HEADINGS }, (_, index) =>
-    textBox(`heading-${index}`, headings[index] || ''),
-  ).join('');
-  return `<details class="ms-more"><summary>Our debrief headings</summary>
-    <form class="ms-form" data-form="${KIND.DEBRIEF_HEADINGS}"
-      data-id="${saved ? escapeHtml(saved.id) : ''}" novalidate>
-      <p class="ms-muted">Agree these together. Leave a box empty to drop a heading.</p>
-      ${boxes}${problemHtml(view.problems[KIND.DEBRIEF_HEADINGS])}
-      <div class="ms-form__buttons"><button class="ms-button ms-button--main" type="submit">
-        Save headings</button></div></form></details>`;
+  return `<section class="ms-section"><div class="ms-section__head"><h2>${section.name}</h2></div>
+    ${addFormHtml(KIND.SESSION, view)}
+    ${rows ? `<ol class="ms-timeline">${rows}</ol>` : '<p class="ms-muted">Nothing yet. Add what you do together, in a line or two.</p>'}
+  </section>`;
 }
 
 /** A list section: its add form, then its items. */
@@ -341,27 +247,26 @@ function listSectionHtml(section, view) {
   const list = items.length
     ? items.map((item) => itemCardHtml(item, view)).join('')
     : `<p class="ms-muted">${EMPTY_TEXT[section.kind]}</p>`;
-  const isAdding = view.adding === section.kind;
-  const addForm = isAdding
-    ? `<div class="ms-card ms-card--form">${itemFormHtml(section.kind, null, view)}
-      ${button('cancel-add', 'Cancel', '', 'ms-link-button')}</div>`
-    : button(
-        'add',
-        `+ ${ADD_LABELS[section.kind]}`,
-        ` data-kind="${section.kind}"`,
-        'ms-button ms-button--main',
-      );
+  const intro = INTROS[section.kind] ? `<p class="ms-muted">${INTROS[section.kind]}</p>` : '';
   return `<section class="ms-section">
-    <div class="ms-section__head"><h2>${section.name}</h2></div>
+    <div class="ms-section__head"><h2>${section.name}</h2></div>${intro}
     ${section.kind === KIND.DEBRIEF ? headingsFormHtml(view) : ''}
-    ${addForm}<div class="ms-list">${list}</div></section>`;
+    ${addFormHtml(section.kind, view)}<div class="ms-list">${list}</div></section>`;
+}
+
+/** The open section's markup. */
+function sectionHtml(section, view) {
+  if (section.id === 'scenarios') return scenariosHtml(view);
+  if (section.kind === KIND.SESSION) return timelineHtml(section, view);
+  return section.kind ? listSectionHtml(section, view) : overviewHtml(view);
 }
 
 /** The page when signed in with at least one mentor link. */
 function spaceHtml(view) {
-  const section = sectionsFor(view.pair.isMentor).find((option) => option.id === view.section);
-  const body = section && section.kind ? listSectionHtml(section, view) : overviewHtml(view);
-  return `<div class="ms-layout">${navHtml(view)}<main class="ms-main">${body}</main></div>`;
+  const sections = sectionsFor(view.pair.isMentor);
+  const section = sections.find((option) => option.id === view.section) || sections[0];
+  return `<div class="ms-layout">${navHtml(view)}<main class="ms-main">
+    ${sectionHtml(section, view)}</main></div>${guidelineOptionsHtml(view.guidelines)}`;
 }
 
 /** The page when signed in with nobody to mentor or be mentored by yet. */
