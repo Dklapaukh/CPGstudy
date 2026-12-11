@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+## Release 2026-12-12 (whole-app check fixes)
+
 - 2026-12-12: Whole-app check: a shared link opens its screen on a first visit; reports name every screen;
   lead-in quiz cards ("For pain:") list the lines under them; search shows Best matches first (AC-A to AC-D).
 
