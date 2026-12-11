@@ -7,8 +7,11 @@ owner has tried it (MS-J).
 
 ## How it works
 
-- **Getting there:** the Mentoring tab, third in the study app's tab bar, for anyone with a
-  mentor or mentee (MS-K); or Settings > Mentors.
+- **Getting there:** the Mentoring tab, third in the study app's tab bar, for everyone (MS-AF);
+  or Settings > Mentors. Someone with nobody linked yet gets "Start mentoring": "Show my code"
+  for a mentor, and a box for a mentee to type it, which then opens the shared space. On the demo
+  (no account) the tab opens a study app screen saying mentoring needs an account, with Make an
+  account.
 - **Who:** each mentor link (made with a mentor code, or by a manager) has one space, shared by
   just those two people. Someone with several mentors or mentees picks the person at the top.
   Removing the link deletes its space, so Remove asks first.
@@ -117,8 +120,8 @@ guidelines to the review-queue entry of the person, or of the other person of th
   come back to (MS-Z); there is no live updating (as the manager page).
 - MS-K (owner, 11 Dec 2026): someone with a mentor or mentee has Mentoring as the third tab of
   the study app's tab bar, opening the space; the space shows the same tab bar, Mentoring
-  current. The links are read when the account opens and remembered on the phone, so the tab
-  shows at once next time.
+  current. (Since MS-AF the tab is for everyone; the links are read each time the app opens, for
+  the tab's dot.)
 - MS-J (owner, 11 Dec 2026): function first, then a design pass; the space should look and feel
   slightly different from the study app.
 - MS-L (owner's notes on the preview, 11 Dec 2026): the Overview has small cards for guidelines
@@ -197,3 +200,10 @@ guidelines to the review-queue entry of the person, or of the other person of th
   debriefs, progress, to discuss, structure and resources); My notes are never in it. Claude: a
   page in the space printed with the browser ("Save as PDF" makes the file), naming both people;
   Remove's question in Settings points to it, as a yes/no question cannot offer a third choice.
+- MS-AF (owner, 11 Dec 2026): "retain the mentoring tab for everyone and if there is no
+  relationship ... have that as the create a mentoring relationship section; chances are most
+  people using the app will be mentors/mentees". Owner's choices: set up right on the page (Show
+  my code, and the mentor's code box), Settings > Mentors keeping the same controls; the demo
+  shows the tab too, saying mentoring needs an account, with Make an account. Claude: this ends
+  the tab going missing after a reload or on coming back from the mentoring page, found on the
+  preview the same day, as the tab no longer waits on the links being read.

@@ -15,21 +15,18 @@ import {
   DatabaseRefusedError,
 } from './supabaseData.js';
 import { escapeHtml } from './logic.js';
-import { MESSAGES } from './constants.js';
+import { MESSAGES, MENTOR_CODE_MESSAGES, MENTORING_DEMO_HASH } from './constants.js';
 import { todayDate } from './mentoring/items.js';
 import { newSections, pairRecord, pairKeyOf, readSeen, keepSeen } from './mentoring/seen.js';
 
 const MENTORING_PAGE = 'mentoring.html';
-const MENTORING_TAB_KEY_PREFIX = 'cpg-mentoring-tab-';
 const UNNAMED = 'No name yet';
 export const MENTOR_MESSAGES = {
-  CODE_NEEDED: 'Please type your mentor’s code.',
+  ...MENTOR_CODE_MESSAGES,
   REMOVE_CHECK: (name) =>
     `Remove ${name}? This also deletes your shared mentoring space (goals, Timeline, ` +
     'debriefs and notes) for both of you. To keep a record, tap Cancel, then use ' +
     '“Save a summary” on the Mentoring page first.',
-  CODE_NOT_FOUND:
-    'That code wasn’t recognised. Codes work once and last a day: ask your mentor for a new one.',
 };
 
 // links: null until loaded, then [{ person, name, relation }]; code: the mentor code shown.
@@ -80,7 +77,6 @@ async function loadLinks(redraw) {
     now.message = failureMessage(error);
   }
   now.isLoading = false;
-  if (!now.message) rememberHasLinks(now.links.length > 0);
   redraw();
   if (now.links.length) loadNews(redraw);
 }
@@ -117,35 +113,14 @@ async function loadNews(redraw) {
 }
 
 /** True when a mentoring space has something new for this account (the Mentoring tab's dot). */
-export const hasMentoringNews = () => hasMentoringLinks() && current().hasNews;
-
-/** The storage key for whether this account had mentor links when last read. */
-const hasLinksKey = () => `${MENTORING_TAB_KEY_PREFIX}${state.passcode}`;
-
-/** Keeps whether the account has mentor links, so the Mentoring tab shows at once next time. */
-function rememberHasLinks(hasLinks) {
-  try {
-    if (hasLinks) localStorage.setItem(hasLinksKey(), '1');
-    else localStorage.removeItem(hasLinksKey());
-  } catch {
-    // storage blocked: the tab appears once the links are read, as the first time
-  }
-}
+export const hasMentoringNews = () => state.isAccount && current().hasNews;
 
 /**
- * True when the open account mentors someone or has a mentor, so the tab bar shows Mentoring
- * (feature 31): from the links once read, before that from the last time they were read.
+ * Where the Mentoring tab leads: the mentoring space for an account, or on the demo (no
+ * account) a screen in the study app saying mentoring needs one (MS-AF).
  */
-export function hasMentoringLinks() {
-  if (!state.isAccount) return false;
-  const { links } = current();
-  if (links !== null) return links.length > 0;
-  try {
-    return localStorage.getItem(hasLinksKey()) === '1';
-  } catch {
-    return false; // storage blocked: shown once the links are read
-  }
-}
+export const mentoringTabHref = () =>
+  state.isAccount ? MENTORING_PAGE : `#${MENTORING_DEMO_HASH}`;
 
 /** Loads the links the first time they are needed for this account (Settings, the tab bar). */
 export function loadMentorsOnce(redraw) {

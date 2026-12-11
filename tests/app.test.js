@@ -1059,6 +1059,27 @@ test('on the demo tracker a double tap on the rat switches the streak off and on
   assert.ok($('a.streak-button'), 'other trackers keep the plain link');
 });
 
+test('the demo has the Mentoring tab, which says mentoring needs an account (MS-AF)', async () => {
+  const { state, saveSession } = await import('../src/state.js');
+  const { renderList } = await import('../src/views/listView.js');
+  const [realLabel, wasAccount] = [state.label, state.isAccount];
+  [state.label, state.isAccount] = [' Demo ', false];
+  renderList();
+  const tabs = $$('.tab-bar a').map((tab) => tab.textContent.trim());
+  assert.deepEqual(tabs, ['Guidelines', 'Activities', 'Mentoring'], 'everyone has Mentoring');
+  click($('.tab-bar a[href="#mentoring"]'));
+  dom.window.location.hash = '#mentoring';
+  await sleep(30);
+  assert.match($('.mentoring-demo-screen').textContent, /needs an account/);
+  assert.ok($('.mentoring-demo-screen [data-action="show-signup"]'), 'Make an account is offered');
+  assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Mentoring');
+  [state.label, state.isAccount] = [realLabel, wasAccount];
+  saveSession();
+  dom.window.location.hash = '';
+  await sleep(30);
+  assert.ok($('.tab-bar a[href="mentoring.html"]'), 'an account’s tab opens the mentoring space');
+});
+
 test('the report button shows on every screen and describes what is on it', async () => {
   const { reportContext } = await import('../src/report.js');
   assert.equal($('#report-footer').hidden, false);

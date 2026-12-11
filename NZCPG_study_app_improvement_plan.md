@@ -135,11 +135,20 @@ says it is done.
 13. Done 11 Dec 2026: the owner tried it on the preview; the notes are built (MS-S to MS-V).
 15. Done 11 Dec 2026: the owner checked the Charcoal header, the Overview home and structure
     rows on the preview; the notes are built (MS-Z).
-16. Checked by the owner on 11 Dec 2026, apart from one fix since: on the preview, open
-    Mentoring, tap Guidelines (or Activities) in its bottom bar: the study app's bar should now
-    show the Mentoring tab within a second or two (it is read on every opening, not only at
-    sign-in). Then say "release" (it goes live with Continue with Microsoft's removal), or tell
-    Claude what to change.
+16. On the preview (MS-AC to MS-AE were checked on 11 Dec 2026), the Mentoring tab for everyone
+    (MS-AF):
+    1. As the mentor: open Mentoring, tap Guidelines in its bottom bar, then Activities: the
+       Mentoring tab stays in the bar each time.
+    2. With an account that has no mentor or mentee (or a second Google or email account): tap
+       Mentoring. "Start mentoring" shows. Tap "Show my code": a code shows with Refresh. On
+       another phone or browser with a different account, also unlinked, type that code under
+       "I have a mentor" and tap "Add my mentor": the shared space opens. Back on the first
+       one, tap Refresh: the space opens there too. Remove the link afterwards in Settings >
+       Mentors if it was only a test.
+    3. Open the preview in a private window (the demo): the Mentoring tab is there and says
+       mentoring needs an account, with Make an account.
+    Then say "release" (it goes live with Continue with Microsoft's removal), or tell Claude
+    what to change.
 
 **Supabase checks (Supabase > SQL Editor)**
 
@@ -256,7 +265,7 @@ UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J
 `docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
 is live. Study baseline recorded: all 0 (8.4 item 6). Anonymised jobs (23) wait for the two
 addresses. On `dev`, not yet released: the mentoring space (feature 31, `docs/mentoring.md`,
-MS-A to MS-AE, its table on the live Supabase) and Continue with Microsoft (SB-Q).
+MS-A to MS-AF, its table on the live Supabase) and Continue with Microsoft (SB-Q).
 
 **Next.**
 
@@ -270,9 +279,9 @@ MS-A to MS-AE, its table on the live Supabase) and Continue with Microsoft (SB-Q
    tables, the old passcode step, `scripts/sheet-to-supabase.js` and their tests; rename
    `state.passcode` (it holds the account id) in the same change.
 4. The security checklist (feature 27, `docs/security.md`); 8.5 items 1, 3 and 4 any time.
-5. Mentoring space: on `dev`, waiting for the owner on the preview (8.4 item 16): what's new,
-   runs on the Timeline with Back to Mentoring, and Save a summary (MS-AC to MS-AE) on top of the
-   settled look (MS-W, MS-X, MS-Z to MS-AB); then it can be released. Possible later: reminders
+5. Mentoring space: MS-AC to MS-AE checked by the owner; on `dev`, waiting for the owner on the
+   preview (8.4 item 16): the Mentoring tab for everyone, with Start mentoring for someone with
+   nobody linked (MS-AF); then it can be released. Possible later: reminders
    for goal dates.
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.

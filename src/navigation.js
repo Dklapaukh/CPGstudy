@@ -32,7 +32,8 @@ import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
 import { renderSettingsScreen } from './views/settingsView.js';
 import { refreshTabBar } from './views/tabBar.js';
-import { loadMentorsOnce } from './mentorEvents.js';
+import { loadMentorsOnce, mentoringTabHref } from './mentorEvents.js';
+import { renderMentoringDemo } from './views/mentoringDemoView.js';
 import { renderScenarioList, renderScenario, scenarioFromHash } from './views/scenarioView.js';
 import { applyAutoReview } from './settingsState.js';
 import { markGuidelineSeen } from './updateState.js';
@@ -48,6 +49,7 @@ import {
   STATS_HASH,
   SCENARIOS_HASH,
   ACTIVITIES_HASH,
+  MENTORING_DEMO_HASH,
   TAB,
   DEMO_TRACKER_LABEL,
   RUN_FOR_MARKER,
@@ -210,6 +212,11 @@ export function route() {
     if (scenario) renderScenario(scenario);
     else renderScenarioList();
     window.scrollTo(0, 0);
+  } else if (id === MENTORING_DEMO_HASH) {
+    // The demo's Mentoring tab (MS-AF); an account has the mentoring space instead.
+    if (state.isAccount) location.replace(mentoringTabHref());
+    else renderMentoringDemo();
+    window.scrollTo(0, 0);
   } else if (id === SORT_QUIZ_HASH) {
     renderSortQuizScreen();
     window.scrollTo(0, 0);
@@ -271,7 +278,7 @@ export function enterTracker() {
   clearHash();
   route();
   syncNow();
-  loadMentorsOnce(refreshTabBar); // the Mentoring tab shows for someone with a mentor or mentee
+  loadMentorsOnce(refreshTabBar); // the Mentoring tab's dot, when the other person changed something
 }
 
 /**

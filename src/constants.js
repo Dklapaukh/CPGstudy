@@ -359,6 +359,14 @@ export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_k
 // The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
 // switch-over, offered back in the "old passcode" step.
 // What this person has seen of each mentoring space, by pair, on this browser (MS-AC).
+// Adding a mentor by code, in Settings and on the mentoring page's Start mentoring (MS-AF).
+export const MENTOR_CODE_MESSAGES = {
+  CODE_NEEDED: 'Please type your mentor’s code.',
+  CODE_NOT_FOUND:
+    'That code wasn’t recognised. Codes work once and last a day: ask your mentor for a new one.',
+};
+// The study app's screen for the Mentoring tab on the demo, which has no account (MS-AF).
+export const MENTORING_DEMO_HASH = 'mentoring';
 export const MENTORING_SEEN_KEY_PREFIX = `${KEY_PREFIX}cpg-mentoring-seen-v1-`;
 export const SUPABASE_SESSION_KEY = `${KEY_PREFIX}cpg-supabase-session-v1`;
 // The secret kept while the person is away at Google (PKCE): only the browser that started a

@@ -17,7 +17,7 @@ import { liveScenarios } from '../scenarioEdits.js';
 import { scenarioSets } from '../../content/scenario-sets.js';
 import { scenarioSetEdits } from '../../content/scenario-set-edits.js';
 import { liveSets, SCENARIO_SETS_EDIT_ID } from '../scenarioSets.js';
-import { QUIZ_SECTION_NAME } from '../constants.js';
+import { QUIZ_SECTION_NAME, MENTOR_CODE_MESSAGES } from '../constants.js';
 import { readAllRows, changeRows, callDatabaseFunction, loadProfileName } from '../supabaseData.js';
 import {
   startStaffGoogleSignIn,
@@ -78,6 +78,7 @@ const state = {
   editing: '', // the id of the item whose form is open
   adding: '', // the kind whose add form is open
   isSaving: false,
+  start: { code: '', problem: '' }, // Start mentoring, with nobody linked (MS-AF)
 };
 let cachedContent = null;
 
@@ -398,6 +399,37 @@ function render() {
   });
 }
 
+/** Start mentoring's "Show my code" (MS-AF): a new one-time code for a mentee to type. */
+async function showCode() {
+  state.start = { code: '', problem: '' };
+  const result = await staffTry(() => callDatabaseFunction('new_mentor_code', {}));
+  if (result.ok) state.start.code = String(result.reply || '');
+  else showFailure(result);
+  render();
+}
+
+/** Start mentoring's "Add my mentor" (MS-AF): the mentor's code, then their shared space. */
+async function addMentor() {
+  const code = document.getElementById('mentor-code').value.trim();
+  state.start = { ...state.start, problem: '' };
+  if (!code) {
+    state.start.problem = MENTOR_CODE_MESSAGES.CODE_NEEDED;
+    render();
+    return;
+  }
+  state.isSaving = true;
+  render();
+  const result = await staffTry(() => callDatabaseFunction('add_mentor', { mentor_code: code }));
+  state.isSaving = false;
+  if (!result.ok) showFailure(result);
+  else if (result.reply === null) state.start.problem = MENTOR_CODE_MESSAGES.CODE_NOT_FOUND;
+  else {
+    await loadAll(); // the shared space opens
+    return;
+  }
+  render();
+}
+
 /** The email sign-in form. */
 async function submitSignIn() {
   const typed = readStaffForm();
@@ -412,7 +444,8 @@ async function submitSignIn() {
 }
 
 const ACTIONS = {
-  refresh: loadAll, // the "Try again" after progress could not be loaded
+  refresh: loadAll, // the "Try again" after progress could not be loaded, and Start mentoring's
+  'show-code': showCode, // Start mentoring (MS-AF)
   print: () => window.print(), // the summary (MS-AE): print it, or save it as a PDF
   'staff-google': startStaffGoogleSignIn,
   section: (element) => openSection(element.dataset.section),
@@ -480,6 +513,7 @@ app.addEventListener('click', (event) => {
 app.addEventListener('submit', (event) => {
   event.preventDefault();
   if (event.target.id === 'staff-sign-in-form') submitSignIn();
+  else if (event.target.id === 'add-mentor-form' && !state.isSaving) addMentor();
   else if (event.target.dataset.form && !state.isSaving) submitItemForm(event.target);
 });
 app.addEventListener('change', (event) => {

@@ -56,8 +56,8 @@ function openFirstScreen() {
   if (state.screen === SCREEN.TRACKER) {
     route();
     syncNow();
-    // Read the mentor links on every opening, not only at sign-in, so the Mentoring tab and its
-    // dot show after a reload or on coming back from the mentoring page (feature 31).
+    // Read the mentor links on every opening, not only at sign-in, so the Mentoring tab's dot
+    // shows after a reload or on coming back from the mentoring page (feature 31).
     loadMentorsOnce(refreshTabBar);
   } else if (hasSignedInBefore()) {
     showLogin();

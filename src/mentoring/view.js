@@ -11,7 +11,7 @@ import { KIND, itemsOfKind, openCount, readableDate, timelineEvents } from './it
 import { itemFormHtml, headingsFormHtml, guidelineOptionsHtml } from './forms.js';
 import { itemCardHtml } from './cards.js';
 import { summaryHtml } from './summary.js';
-import { button, idData } from './markup.js';
+import { button, idData, field, problemHtml } from './markup.js';
 import { iconHtml, colourClassOf } from './icons.js';
 import { escapeHtml } from '../logic.js';
 import { staffSignInHtml } from '../staffSupabase.js';
@@ -414,12 +414,32 @@ function spaceHtml(view) {
     ${homeLinkHtml(section.id)}${sectionHtml(section, view)}</main></div>${guidelineOptionsHtml(view.guidelines)}`;
 }
 
-/** The page when signed in with nobody to mentor or be mentored by yet. */
-const noLinksHtml = () => `<main class="ms-main ms-empty">
-    <h2>No mentoring yet</h2>
-    <p>To start, a mentor opens the study app’s Settings, Mentors, and taps “Show my code”. The
-      mentee types that code under “Add a mentor”. Your shared space then appears here.</p>
-    <a class="ms-button ms-button--main" href="./">Open the study app</a></main>`;
+/**
+ * Start mentoring (MS-AF): the page for someone signed in with nobody to mentor or be mentored by
+ * yet. A mentor shows a one-time code; a mentee types it. `start` is { code, problem }.
+ */
+function startHtml(start, isSaving) {
+  const mentor = start.code
+    ? `<div class="success-box"><b>Your mentor code</b>
+      <div class="passcode-display">${escapeHtml(start.code)}</div>
+      <p>Your mentee types it under “I have a mentor”. It works once, for a day. Once they have,
+        tap Refresh.</p>${button('refresh', 'Refresh', '', 'ms-button ms-button--main')}</div>`
+    : button('show-code', 'Show my code', '', 'ms-button ms-button--main');
+  return `<main class="ms-main ms-empty ms-start">
+    <h2>Start mentoring</h2>
+    <p>Mentoring links two accounts. You then share goals, a Timeline, debriefs and notes, and the
+      mentor sees the mentee’s progress (never their notes).</p>
+    <section class="ms-card"><h3>I’m a mentor</h3>
+      <p>Show your code and give it to your mentee.</p>${mentor}</section>
+    <section class="ms-card"><h3>I have a mentor</h3>
+      <form id="add-mentor-form" novalidate>
+        ${field('Type the code from your mentor’s app', `<input class="ms-input" id="mentor-code" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12">`)}
+        ${problemHtml(start.problem)}
+        <button class="ms-button ms-button--main" type="submit"${isSaving ? ' disabled' : ''}>Add my mentor</button>
+      </form></section>
+    <p class="ms-muted">Mentors and mentees can also be added or removed in the study app’s
+      Settings, Mentors.</p></main>`;
+}
 
 /** The whole page from the view object (see main.js). */
 export function pageHtml(view) {
@@ -432,7 +452,7 @@ export function pageHtml(view) {
     return headerHtml(view) + body;
   }
   if (view.isLoading && !view.pairs.length) body = '<p class="ms-muted ms-main">Loading…</p>';
-  else if (!view.pair) body = noLinksHtml();
+  else if (!view.pair) body = startHtml(view.start, view.isSaving);
   else body = spaceHtml(view);
   return headerHtml(view) + message + body + mentoringPageTabBarHtml();
 }

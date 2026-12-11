@@ -120,6 +120,23 @@
   max-width: 28rem;
   margin: 1rem auto;
 }
+/* Start mentoring (MS-AF): a card each for the mentor and the mentee */
+.ms-start {
+  display: grid;
+  gap: 1rem;
+}
+.ms-start h2,
+.ms-start p {
+  margin: 0;
+}
+.ms-start .ms-card {
+  display: grid;
+  gap: 0.6rem;
+}
+.ms-start form {
+  display: grid;
+  gap: 0.6rem;
+}
 @media (min-width: 900px) {
   .ms-layout {
     display: grid;

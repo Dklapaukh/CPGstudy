@@ -1,11 +1,11 @@
 /*
  * The app's top bar (title, streak rat, Settings) on the two tab homes, and the bottom tab bar
- * (Guidelines · Activities, then Mentoring for someone with a mentor or mentee, feature 31) on
- * the screens that show it (docs/navigation.md, NV-A, NV-J).
+ * (Guidelines · Activities · Mentoring, for everyone since MS-AF, feature 31) on the screens that
+ * show it (docs/navigation.md, NV-A, NV-J).
  * Depends on constants.js, streakView.js and mentorEvents.js.
  */
 import { streakButtonHtml } from './streakView.js';
-import { hasMentoringLinks, hasMentoringNews } from '../mentorEvents.js';
+import { hasMentoringNews, mentoringTabHref } from '../mentorEvents.js';
 import { TAB, ACTIVITIES_HASH, SETTINGS_HASH } from '../constants.js';
 
 // A standard cog for the Settings button at the right of the top bar.
@@ -32,7 +32,8 @@ const TABS = [
   },
 ];
 
-// The Mentoring tab opens the mentoring space, a page of its own (docs/mentoring.md).
+// The Mentoring tab opens the mentoring space, a page of its own (docs/mentoring.md); on the demo
+// it leads to a screen saying mentoring needs an account (mentoringTabHref, MS-AF).
 const MENTORING_TAB = {
   tab: TAB.MENTORING,
   href: 'mentoring.html',
@@ -83,9 +84,9 @@ function tabLinksHtml(tabs, activeTab, hrefOf, newsTab = '') {
 
 /** The bottom tab bar, with `activeTab` marked as the current page. */
 export function tabBarHtml(activeTab) {
-  const tabs = hasMentoringLinks() ? [...TABS, MENTORING_TAB] : TABS;
   const newsTab = hasMentoringNews() && activeTab !== TAB.MENTORING ? TAB.MENTORING : '';
-  const links = tabLinksHtml(tabs, activeTab, (href) => href, newsTab);
+  const hrefOf = (href) => (href === MENTORING_TAB.href ? mentoringTabHref() : href);
+  const links = tabLinksHtml([...TABS, MENTORING_TAB], activeTab, hrefOf, newsTab);
   return `<nav class="tab-bar" aria-label="Sections of the app" data-tab="${activeTab}">${links}</nav>`;
 }
 
@@ -99,7 +100,7 @@ export function mentoringPageTabBarHtml() {
   return `<nav class="tab-bar" aria-label="Sections of the app">${links}</nav>`;
 }
 
-/** Draws the tab bar on screen again, as it was, once the mentor links are read. */
+/** Draws the tab bar on screen again, as it was, once the mentoring news is read (its dot). */
 export function refreshTabBar() {
   const bar = document.querySelector('.tab-bar');
   if (bar) bar.outerHTML = tabBarHtml(bar.dataset.tab);

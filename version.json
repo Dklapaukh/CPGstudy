@@ -83,6 +83,7 @@
     "src/views/listView.js",
     "src/views/loginView.js",
     "src/views/medicineTestView.js",
+    "src/views/mentoringDemoView.js",
     "src/views/progressBar.js",
     "src/views/queueView.js",
     "src/views/quizMarkup.js",
