@@ -105,9 +105,9 @@ remaining notes are expected: "RLS Enabled No Policy" on `mentor_codes`, `legacy
 functions, and "Leaked Password Protection Disabled" while the project is on the Free plan
 (SB-M). Checked 5 Dec 2026: nothing else is listed.
 
-**Giving someone a role.** On the manager page, signed in as the owner, **People and roles**
-lists every account (name and email) with Manager and Editor boxes, and under Teams a manager's
-team, one "In team" box per account. Each tick saves at once (`owner_people`, `set_role`,
+**Giving someone a role.** On the manager page, signed in as the owner, open the person's page:
+its **Roles** card has Manager and Editor boxes and an "In the team of" box per manager (MV-R).
+Each tick saves at once (`owner_people`, `set_role`,
 `set_team_member`, owner only; the owner cannot take away their own owner role). The Table
 Editor still works: `roles` (`user_id` from Authentication > Users, "UID"; `role` is `manager`,
 `editor` or `owner`) and `team_members` (`manager_id`, `member_id`).

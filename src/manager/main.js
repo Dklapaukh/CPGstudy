@@ -54,7 +54,7 @@ import {
   nobodyYetHtml,
   mentorsSectionHtml,
   passwordResetHtml,
-  peopleSectionHtml,
+  rolesCardHtml,
 } from './supabaseView.js';
 
 const PERSON_HASH_PREFIX = '#person-';
@@ -79,8 +79,7 @@ const state = {
   team: [], // who the Mentors section offers [{ id, label }]: the team, or for the owner everyone
   mentorLinks: [], // team_mentor_links() rows, or all_mentor_links() for the owner
   mentorMessage: '',
-  people: [], // the owner's owner_people() rows, for People and roles
-  teamManager: '', // the manager whose team People and roles shows
+  people: [], // the owner's owner_people() rows, for the Roles card on each person page
   peopleMessage: '',
   resetMessage: '',
   resetResult: null, // { email, password } just made, shown once
@@ -132,12 +131,7 @@ async function readSupabaseStats() {
   ]);
   const viewer = viewerRole(roles);
   const own = profiles.find((profile) => profile.id === me);
-  const [members, teamLinks, allLinks, ownerPeople] = await Promise.all([
-    viewer.isManager ? readAllRows(`team_members?select=member_id&manager_id=eq.${me}`) : [],
-    viewer.isManager && !viewer.isOwner ? readAllRows('rpc/team_mentor_links?select=*') : [],
-    viewer.isOwner ? readAllRows('rpc/all_mentor_links?select=*') : [],
-    viewer.isOwner ? readAllRows('rpc/owner_people?select=*') : [],
-  ]);
+  const { members, teamLinks, allLinks, ownerPeople } = await readStaffRows(viewer, me);
   const inTeam = new Set(members.map((member) => member.member_id));
   // The owner sees everyone (MV-P); a manager, their team.
   const teamPeople = profiles.filter(
@@ -153,6 +147,17 @@ async function readSupabaseStats() {
     mentorLinks: viewer.isOwner ? allLinks : teamLinks,
     people: ownerPeople,
   };
+}
+
+/** The rows only staff read: a manager's team and its mentor links; the owner's everyone. */
+async function readStaffRows(viewer, me) {
+  const [members, teamLinks, allLinks, ownerPeople] = await Promise.all([
+    viewer.isManager ? readAllRows(`team_members?select=member_id&manager_id=eq.${me}`) : [],
+    viewer.isManager && !viewer.isOwner ? readAllRows('rpc/team_mentor_links?select=*') : [],
+    viewer.isOwner ? readAllRows('rpc/all_mentor_links?select=*') : [],
+    viewer.isOwner ? readAllRows('rpc/owner_people?select=*') : [],
+  ]);
+  return { members, teamLinks, allLinks, ownerPeople };
 }
 
 /** Reads the numbers and draws them, or shows why it could not. */
@@ -239,7 +244,7 @@ async function changeMentor(functionName, mentor, mentee) {
 
 /**
  * The owner gives or takes away a role, or puts someone in or out of a manager's team, from a
- * People and roles box (`box`), then reloads everything, as teams change what the page shows.
+ * Roles card box (`box`, MV-R), then reloads everything, as teams change what the page shows.
  */
 async function changePeople(box) {
   const person = box.dataset.person;
@@ -247,7 +252,7 @@ async function changePeople(box) {
     box.dataset.change === 'set-role'
       ? await staffCall('set_role', { person, role_name: box.dataset.role, has: box.checked })
       : await staffCall('set_team_member', {
-          manager: state.teamManager,
+          manager: box.dataset.manager,
           member: person,
           is_member: box.checked,
         });
@@ -258,7 +263,7 @@ async function changePeople(box) {
 
 /**
  * The extra sections of the team screen: Mentors for a manager or the owner (under the team
- * table) and, at the end, People and roles and the password reset for the owner.
+ * table) and, at the end, the password reset for the owner. Roles are on each person page.
  */
 function supabaseExtrasHtml() {
   const mentors =
@@ -266,8 +271,7 @@ function supabaseExtrasHtml() {
       ? mentorsSectionHtml(state.team, state.mentorLinks, state.mentorMessage, state.isOwner)
       : '';
   if (!state.isOwner) return { mentors, owner: '' };
-  const people = peopleSectionHtml(state.people, state.teamManager, state.peopleMessage);
-  return { mentors, owner: people + passwordResetHtml(state.resetMessage, state.resetResult) };
+  return { mentors, owner: passwordResetHtml(state.resetMessage, state.resetResult) };
 }
 
 /** Forgets every number, ready for the sign-in screen. */
@@ -277,7 +281,7 @@ function signOut() {
   state.history = [];
   state.message = '';
   Object.assign(state, { isOwner: false, isManager: false, team: [], mentorLinks: [] });
-  Object.assign(state, { people: [], teamManager: '', peopleMessage: '' });
+  Object.assign(state, { people: [], peopleMessage: '' });
   Object.assign(state, { mentorMessage: '', resetMessage: '', resetResult: null });
 }
 
@@ -320,17 +324,6 @@ const struggledList = (trackers) =>
     name: guidelineName(item.id),
   }));
 
-/** The team's Scenarios section numbers: every person's rows taken together. */
-function teamScenarios() {
-  const rows = state.trackers.flatMap((tracker, index) => trackerScenarios(index));
-  return {
-    totals: scenarioTotals(rows),
-    groups: scenarioGroups(content().scenarios, rows),
-    struggled: struggledList(state.trackers),
-    competencies: competencyAverages(state.trackers),
-  };
-}
-
 /** Everything the person screen shows for one tracker. */
 function personSummary(index) {
   const tracker = state.trackers[index];
@@ -369,6 +362,16 @@ function personScenarios(index) {
   };
 }
 
+/**
+ * The owner's Roles card on a person page (MV-R): their Manager and Editor boxes and the teams
+ * they are in. Nothing for anyone else, or for an account owner_people() does not list.
+ */
+function personRoles(index) {
+  if (!state.isOwner) return '';
+  const account = state.people.find((person) => person.id === state.trackers[index].userId);
+  return account ? rolesCardHtml(account, state.people, state.peopleMessage) : '';
+}
+
 /** The ids of the accordions open on the page now. */
 const openAccordionIds = () =>
   [...app.querySelectorAll('details.accordion[open]')].map((details) => details.id);
@@ -387,7 +390,7 @@ function render() {
     // A redraw (a new date range, Refresh) keeps the same person's open sections open.
     const openIds = index === state.shownPerson ? openAccordionIds() : [];
     state.shownPerson = index;
-    app.innerHTML = personHtml(viewer, person, overTime(index, person.label));
+    app.innerHTML = personHtml(viewer, person, overTime(index, person.label), personRoles(index));
     for (const id of openIds) document.getElementById(id)?.setAttribute('open', '');
     return;
   }
@@ -398,13 +401,7 @@ function render() {
       index: trackerIndex,
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
-  app.innerHTML = teamHtml(
-    viewer,
-    rows,
-    teamScenarios(),
-    overTime(null, 'whole team'),
-    supabaseExtrasHtml(),
-  );
+  app.innerHTML = teamHtml(viewer, rows, overTime(null, 'whole team'), supabaseExtrasHtml());
 }
 
 const ACTIONS = {
@@ -449,11 +446,6 @@ app.addEventListener('submit', (event) => {
 });
 app.addEventListener('change', (event) => {
   const change = event.target.dataset.change;
-  if (change === 'choose-team-manager') {
-    state.teamManager = event.target.value;
-    render();
-    return;
-  }
   if (change === 'set-role' || change === 'set-team-member') {
     changePeople(event.target);
     return;

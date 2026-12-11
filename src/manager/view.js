@@ -51,6 +51,16 @@ const labelledCells = (headings, values) =>
     )
     .join('');
 
+const TEAM_HEADINGS = [
+  'Person',
+  'Incomplete',
+  'For review',
+  'Complete',
+  'Guideline quizzes done',
+  'Scenarios run',
+  'Scenario score',
+  'Last active',
+];
 // The team table's column names, shortened for a phone's person cards (MV-Q).
 const TEAM_PHONE_LABELS = [
   'Incomplete',
@@ -165,6 +175,20 @@ export function overTimeHtml(range, weeks, subject) {
     ${weeklyTableHtml(weeks, subject)}</details>`;
 }
 
+/** One person's line of the team table (a card on a phone): their name, then their numbers. */
+const teamRowHtml = (row) =>
+  `<th scope="row"><a class="person-link" href="#person-${row.index}">` +
+  `${escapeHtml(row.label)}</a></th>` +
+  labelledCells(TEAM_PHONE_LABELS, [
+    row.incomplete,
+    row.review,
+    row.complete,
+    `${row.quizzesDone} of ${row.quizzesTotal}`,
+    row.scenariosRun,
+    percentText(row.scenarioLatest),
+    escapeHtml(dateText(row.lastActive)),
+  ]);
+
 /**
  * The team screen. `viewer` is { name, role, message }; `rows` is one teamRow per tracker with
  * its `index`; `scenarios` is { totals, groups, struggled, competencies } for the whole team; `overTime` is
@@ -172,45 +196,22 @@ export function overTimeHtml(range, weeks, subject) {
  * when nobody is shared with them; `extras` is { mentors, owner }: the Mentors section, shown
  * under the team table, and the owner's People and roles and password reset, shown last.
  */
-export function teamHtml(viewer, rows, scenarios, overTime, extras = { mentors: '', owner: '' }) {
+export function teamHtml(viewer, rows, overTime, extras = { mentors: '', owner: '' }) {
   const header =
     coverHtml(`Signed in as ${viewer.name}`, SIGNED_IN_BUTTONS) +
     `<div class="page-padding">${warningHtml(viewer.message)}</div>`;
   if (rows.length === 0) {
     return `${header}<main class="page-padding">${viewer.nobodyHtml}${extras.mentors}${extras.owner}</main>`;
   }
-  const headings = [
-    'Person',
-    'Incomplete',
-    'For review',
-    'Complete',
-    'Guideline quizzes done',
-    'Scenarios run',
-    'Scenario score',
-    'Last active',
-  ];
-  const tableRows = rows.map(
-    (row) =>
-      `<th scope="row"><a class="person-link" href="#person-${row.index}">` +
-      `${escapeHtml(row.label)}</a></th>` +
-      labelledCells(TEAM_PHONE_LABELS, [
-        row.incomplete,
-        row.review,
-        row.complete,
-        `${row.quizzesDone} of ${row.quizzesTotal}`,
-        row.scenariosRun,
-        percentText(row.scenarioLatest),
-        escapeHtml(dateText(row.lastActive)),
-      ]),
-  );
+  const tableRows = rows.map(teamRowHtml);
   return `${header}<main class="page-padding">
     <section class="stats-section team-section"><h2 class="section-title">Team</h2>
-    ${tableHtml('Progress of each person', headings, tableRows, 'team-table')}
+    ${tableHtml('Progress of each person', TEAM_HEADINGS, tableRows, 'team-table')}
     <p class="stats-note">Guideline counts leave out the Medicines section, which has its own
       numbers on each person’s page. Tap a name for detail. Last active is the last time
       anything was saved on the tracker. Scenario score is the average of each scenario’s
       latest rated run.</p></section>
-    ${extras.mentors}${teamScenariosHtml(scenarios)}
+    ${extras.mentors}
     <section class="stats-section"><h2 class="section-title">Over time</h2>${overTime}</section>
     ${extras.owner}</main>`;
 }
@@ -282,18 +283,6 @@ const SCENARIO_SCORE_NOTE = `A run’s score is its ratings (Not done 0, Talked 
   before 26 Nov 2026, as a percentage of the most possible, counting only those rated.
   Competencies are averaged over the last 3 runs of each scenario. First and latest are a scenario’s first and latest rated runs, so the gap between them
   is the trend. Scores compare best when the same mentor rates.`;
-
-/** The Scenarios section of the team screen. */
-function teamScenariosHtml({ totals, groups, struggled, competencies }) {
-  return `<section class="stats-section"><h2 class="section-title">Scenarios</h2>
-    ${scenarioTilesHtml(totals, 0)}
-    ${competenciesHtml(competencies)}
-    ${scenarioGroupsHtml(groups, true)}
-    <h3 class="chart-title">Guidelines most often struggled with</h3>
-    ${struggledHtml(struggled, true)}
-    <p class="stats-note">${SCENARIO_SCORE_NOTE} Struggled guidelines are counted over each
-      person’s last 3 runs of each scenario.</p></section>`;
-}
 
 /** A scenario's name as a link that opens it in the study app, in a new tab so this page stays put. */
 const scenarioLinkHtml = (scenario, userId) => {
@@ -423,7 +412,7 @@ const accordionHtml = (id, title, body) =>
  * folded under "More detail". `person` is { label, overall, sections, quizRows, quizzesTotal,
  * medicines, flashcards, scenarios, general } from main.js; `overTime` is ready-made chart markup.
  */
-export function personHtml(viewer, person, overTime) {
+export function personHtml(viewer, person, overTime, rolesHtml = '') {
   const { overall, medicines, flashcards, general, scenarios } = person;
   const medicinesBody = `${tilesHtml([
     ['Medicines incomplete', medicines.incomplete],
@@ -445,6 +434,7 @@ export function personHtml(viewer, person, overTime) {
     <main class="page-padding">${warningHtml(viewer.message)}
     <a class="back-link" href="#">‹ Team</a>
     <h2 class="person-name">${escapeHtml(person.label)}</h2>
+    ${rolesHtml}
     <section class="stats-section"><h2 class="section-title">Progress</h2>
       ${tilesHtml([
         ['Guidelines complete', `${overall.complete} of ${overall.total}`],

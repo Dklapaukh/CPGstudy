@@ -195,26 +195,7 @@
   border-color: var(--colour-line);
 }
 
-/* The owner's People and roles: one row per account with its boxes on the right. */
-.people-list {
-  list-style: none;
-  padding: 0;
-  margin: 0.6rem 0 1rem;
-}
-.people-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--colour-line);
-}
-.people-name {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
+/* The owner's Roles card boxes (MV-R). */
 .people-email {
   color: var(--colour-muted);
   font-size: 0.85rem;
@@ -697,4 +678,18 @@
   :root.manager .mentor-form .button {
     margin-top: 0;
   }
+}
+
+/* The owner's Roles card on a person page (MV-R): its ticks wrap onto more lines if needed. */
+:root.manager .roles-card .people-email {
+  margin: 0 0 0.4rem;
+}
+:root.manager .people-toggles--wrap {
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+}
+:root.manager .roles-card .people-tag {
+  margin-left: 0.4rem;
+  font-family: var(--font-family);
+  font-weight: 500;
 }

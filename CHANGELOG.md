@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Manager page: the owner gives roles and teams on each person's page (People and roles is gone);
+  the team page's Scenarios section is gone (MV-R).
+
 - 2026-12-11: Manager page: the Command look (navy side panel, IBM Plex), sections as cards and a card per
   person on a phone; the owner sees everyone's progress (MV-O to MV-Q).
 

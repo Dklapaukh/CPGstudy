@@ -410,7 +410,8 @@ test('page: a wrong password shows the message; the right one shows the team tab
   assert.match(rows[1].textContent, /1\s*1\s*\d+ of \d+/);
   assert.equal(doc.querySelectorAll('svg.chart').length, 3);
   assert.match(rows[1].textContent, /1\s*100%/, 'scenarios run and latest score');
-  assert.match($('main').textContent, /Average first score\s*33%/);
+  const teamTitles = [...doc.querySelectorAll('.section-title')].map((t) => t.textContent);
+  assert.equal(teamTitles.includes('Scenarios'), false, 'scenarios are on person pages only');
 });
 
 test('page: a person page has every part, and the date range redraws the charts', async () => {

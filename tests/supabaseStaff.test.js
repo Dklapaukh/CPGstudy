@@ -127,22 +127,24 @@ test('Settings links to the staff pages only for the matching roles', async () =
   const names = (roles) => staffPagesFor(roles).map((page) => page.href);
   assert.deepEqual(names([]), []);
   assert.deepEqual(names(['manager']), ['manager.html']);
-  assert.deepEqual(names(['owner']), ['manager.html'], 'the owner’s People and roles is there');
+  assert.deepEqual(names(['owner']), ['manager.html'], 'the owner’s Roles cards are there');
   assert.deepEqual(names(['editor', 'manager']), ['manager.html', 'editor.html']);
 });
 
-test('People and roles ticks each account’s roles and the chosen manager’s team, escaped', async () => {
-  const { peopleSectionHtml } = await import('../src/manager/supabaseView.js');
+test('a person page’s Roles card ticks their roles and the teams they are in, escaped (MV-R)', async () => {
+  const { rolesCardHtml } = await import('../src/manager/supabaseView.js');
   const people = [
-    { id: 'm', name: 'Mia', email: 'mia@x.org', roles: ['manager', 'owner'], managers: [] },
-    { id: 'a', name: '<b>Ann</b>', email: 'ann@x.org', roles: ['editor'], managers: ['m'] },
+    { id: 'm', name: '<b>Mia</b>', email: 'mia@x.org', roles: ['manager', 'owner'], managers: [] },
+    { id: 'a', name: 'Ann', email: 'ann@x.org', roles: ['editor'], managers: ['m'] },
     { id: 'b', name: '', email: 'ben@x.org', roles: [], managers: [] },
   ];
-  const html = peopleSectionHtml(people, 'm', '');
-  assert.ok(!html.includes('<b>Ann</b>'), 'names are escaped');
-  assert.match(html, /checked data-change="set-role" data-person="a" data-role="editor"/);
-  assert.match(html, /checked data-change="set-team-member" data-person="a"/);
-  assert.match(html, /<input type="checkbox" data-change="set-team-member" data-person="b"/);
-  assert.ok(!html.includes('data-change="set-team-member" data-person="m"'), 'not in own team');
-  assert.match(peopleSectionHtml(people.slice(1), '', ''), /Tick Manager for someone/);
+  const ann = rolesCardHtml(people[1], people, '');
+  assert.ok(!ann.includes('<b>Mia</b>'), 'names are escaped');
+  assert.match(ann, /checked data-change="set-role" data-person="a" data-role="editor"/);
+  assert.match(ann, /checked data-change="set-team-member" data-person="a" data-manager="m"/);
+  const ben = rolesCardHtml(people[2], people, '');
+  assert.match(ben, /<input type="checkbox" data-change="set-team-member" data-person="b"/);
+  const mia = rolesCardHtml(people[0], people, '');
+  assert.ok(!mia.includes('data-change="set-team-member"'), 'not in their own team');
+  assert.match(rolesCardHtml(people[1], people.slice(1), ''), /Nobody is a manager yet/);
 });

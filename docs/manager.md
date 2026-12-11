@@ -39,9 +39,10 @@ It uses the same guideline data and Supabase account as the study app and is pub
 **Mentors and the owner's sections.** The **Mentors** section sits under the team table: pick
 a Mentor and a Mentee and press "Make them their mentor"; each link has Remove. A manager
 picks from and sees the links within their team; the owner picks any two accounts and sees
-every link (`all_mentor_links`, MV-N). The pair then share a space in the Mentoring tab. The owner also gets **People and
-roles** and **Reset a password** at the end of the page: tick Manager or Editor for any
-account, and choose a manager to tick who is in their team. A manager or owner reaches the page
+every link (`all_mentor_links`, MV-N). The pair then share a space in the Mentoring tab. The owner also gets a **Roles**
+card at the top of each person page (Manager, Editor, and "In the team of" each manager, MV-R)
+and **Reset a password** at the end of the team page. The team page has no Scenarios section
+(MV-R); scenario numbers are on each person's page. A manager or owner reaches the page
 from the study app's Settings, Staff pages, and a **Study app** button in the header goes back.
 
 Every scenario run is logged in the `history` table with its score; runs saved earlier are taken
@@ -116,6 +117,12 @@ Claude's choices, 16 Nov 2026 (say if any should change):
   sections"): each section of the page is a card; on a phone the team table becomes one card per
   person (name, then Incomplete, Review, Complete, Quizzes, Scenarios, Scenario score, and Last
   active along the bottom), the whole card opening their page; tiles go two to a row.
+- MV-R (owner, 11 Dec 2026: "fold the roles into the individual staff cards … to stop the
+  repeat", choosing roles on the person page, and removing the team page's Scenarios section):
+  People and roles is gone; a person page starts, for the owner only, with a Roles card
+  (Manager, Editor, and "In the team of" each manager), saving at once. The team page has no
+  Scenarios section any more; scenario numbers are on each person's page. Rejected: folding the
+  team Scenarios away, and role ticks inside each team card.
 - MV-N (owner, 11 Dec 2026: "take the mentoring content off of the manager page", choosing to
   stop mentors using it, "but I want to be able to allocate Mentees to mentors as a manager/
   owner"): the page is for managers and the owner only; it shows a manager's team, never mentees
