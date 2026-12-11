@@ -12,7 +12,7 @@ owner has tried it (MS-J).
 - **Who:** each mentor link (made with a mentor code, or by a manager) has one space, shared by
   just those two people. Someone with several mentors or mentees picks the person at the top.
   Removing the link deletes its space, so Remove asks first.
-- **Sections** (tabs on a phone, a side list on a wide screen):
+- **Sections** (a side list on a wide screen; on a phone one of three ways being tried, below):
   - **Overview:** a row per section (To discuss, Goals, Debriefs, Scenarios) with its icon and
     summary, then the recommended scenario, then the study rows (guidelines and medicines
     complete, with the study app's book and capsule icons and bars) (MS-V). Tapping a row opens
@@ -40,12 +40,18 @@ owner has tried it (MS-J).
     `{ title, steps: [{ text, sub }] }`; older structures' lines of `text` read as steps.
   - **Resources:** a title, a web address and a note.
   - **My notes** (mentor only): notes the mentee never sees.
-- **Look:** every section tab has an icon; guidelines, medicines and scenarios use the study
-  app's own icons and activity family colours (NV-Q). While the owner tries them (MS-W), three
-  overall designs are picked with "Try a design" at the foot of each section and kept on that
-  browser: **Clinic** (white header with a slate rule, underlined tabs, flat bordered cards),
-  **Navy** (navy band holding the tabs, small capital headings) and **Study app** (rounded
-  cards, pill tabs, solid icon tiles as on Activities).
+- **Look:** Navy (MS-W): a coloured band across the top, white cards with medium corners, small
+  capital headings; in dark mode no coloured band. Every section has an icon; guidelines,
+  medicines and scenarios use the study app's own icons and activity family colours (NV-Q).
+- **Being tried (MS-X),** picked at the foot of each section and kept on that browser:
+  - **Header colour:** Navy, Teal, Forest green, Charcoal or Burgundy; the band and the accent
+    match (in dark mode only the accent changes).
+  - **Phone navigation** (no sliding tabs; a computer keeps the side list):
+    **Overview home** (the Overview shows the study first, then a card per section with its
+    icon, summary and "+"; each section has "‹ Home"), **Home grid** (a Home screen of cards
+    for every section, the Overview included, opened when the address names no section;
+    "‹ Home" leads back) or **Menu** (a Sections button in the header opens the sections as a
+    full-screen list).
 - **Privacy:** the mentee's notes on guidelines stay private; the mentor sees progress numbers
   only, as before. Debriefs warn against anything that could identify a patient.
 
@@ -132,5 +138,11 @@ guidelines to the review-queue entry of the person, or of the other person of th
   study app but a little more professional, keeping its icons for guidelines and the like.
   Claude: the study app's icons and family colours for guidelines, medicines and scenarios, new
   ones in the same style for the other sections, on the tabs and Overview rows; three designs
-  (Clinic, Navy, Study app) switchable on the page, as MS-V; the owner picks one, then the
-  picker and the others go.
+  (Clinic, Navy, Study app) switchable on the page, as MS-V. The owner kept Navy (11 Dec 2026)
+  and the picker and the other two went.
+- MS-X (owner, 11 Dec 2026): "Navy but lets try some different header colours. Also instead of
+  the sliding header tabs (there's too many), can we have a home screen with a bunch of cards or
+  some other way of quickly navigating between sections. The PC version looks good but its hard
+  to navigate on a phone." Asked to try all three phone ways (Overview home, Home grid, Menu)
+  and four colours beside Navy (Teal, Forest green, Charcoal, Burgundy). Claude: both switchable
+  at the foot of each section, as MS-V; the owner picks one of each, then the pickers go.

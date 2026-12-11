@@ -1,8 +1,8 @@
 /* Styles for the mentoring space (mentoring.html, feature 31). Loaded after app.css and built
    on its colours, so it follows dark mode, with a slate accent of its own so the space feels
-   apart from the study app (MS-J, MS-L). Phone: tabs across the top. Wide screen: a side list.
-   The study app's icons mark the sections and study areas; three overall designs are being
-   tried (MS-W), set by data-design on .ms-page, and their rules are at the end. */
+   apart from the study app (MS-J, MS-L), in the Navy look (MS-W). Wide screen: a side list.
+   Phone: one of three ways of getting around, and one of five header colours, being tried
+   (MS-X), set by data-phone-nav and data-header on .ms-page; their rules are at the end. */
 :root {
   --ms-accent: #3b5a70;
   --ms-accent-soft: #e2eaf0;
@@ -466,8 +466,8 @@
   cursor: pointer;
 }
 
-/* The design picker (MS-W) and chips (also the Scenarios levels, MS-U) */
-.ms-designs,
+/* The pickers being tried (MS-X) and chips (also the Scenarios levels, MS-U) */
+.ms-trial,
 .ms-chips {
   display: flex;
   flex-wrap: wrap;
@@ -640,166 +640,227 @@
 .ms-tab__name {
   flex: 1;
 }
-.ms-designs {
+.ms-trials {
   margin-top: 2rem;
-  padding-top: 0.8rem;
+  padding-top: 0.2rem;
   border-top: 1px dashed var(--colour-line);
 }
-
-/* ---------- The three overall designs being tried (MS-W) ---------- */
-
-/* Clinic (the default): a white header with a slate rule, tabs underlined rather than pills,
-   flat cards with a hairline border and tighter corners, squarer buttons. Like a clinical
-   record system: calm and businesslike. */
-.ms-page[data-design='clinic'] {
-  --ms-header-bg: var(--colour-surface);
-  --ms-header-text: var(--colour-text);
-}
-.ms-page[data-design='clinic'] .ms-header {
-  border-top: 4px solid var(--ms-accent);
-}
-.ms-page[data-design='clinic'] .ms-title {
-  font-size: 1.05rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-.ms-page[data-design='clinic'] .ms-card {
-  border: 1px solid var(--colour-line);
-  border-radius: 10px;
-  box-shadow: none;
-}
-.ms-page[data-design='clinic'] :is(.ms-button, .ms-header-button, .ms-chip) {
-  border-radius: 8px;
-}
-.ms-page[data-design='clinic'] .ms-nav {
-  gap: 0;
-  padding-bottom: 0;
-  border-bottom: 1px solid var(--colour-line);
-}
-.ms-page[data-design='clinic'] .ms-tab {
-  border: 0;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--colour-muted);
-}
-.ms-page[data-design='clinic'] .ms-tab[aria-current='page'] {
-  border-bottom-color: var(--ms-accent);
-  background: transparent;
-  color: var(--colour-text);
-}
-.ms-page[data-design='clinic'] .ms-section h2 {
-  font-size: 1.1rem;
-}
-.ms-page[data-design='clinic'] .ms-list-row .quiz-button__icon {
-  border-radius: 8px;
-}
-@media (min-width: 900px) {
-  .ms-page[data-design='clinic'] .ms-nav {
-    border-bottom: 0;
-    border-right: 1px solid var(--colour-line);
-    padding-right: 0.8rem;
-  }
-  .ms-page[data-design='clinic'] .ms-tab {
-    border-bottom: 0;
-    border-left: 3px solid transparent;
-  }
-  .ms-page[data-design='clinic'] .ms-tab[aria-current='page'] {
-    border-left-color: var(--ms-accent);
-    background: var(--ms-accent-soft);
-  }
+.ms-trial {
+  margin: 0.6rem 0;
 }
 
-/* Navy: a deep navy band across the top that the section tabs sit in, white cards with soft
-   shadows and medium corners, small capital headings. Like a professional portfolio. In dark
-   mode there is no coloured band (MS-L). */
-.ms-page[data-design='navy'] {
+/* ---------- Navy (MS-W, kept 11 Dec 2026) ---------- */
+
+/* A deep coloured band across the top, white cards with medium corners, small capital
+   headings. In dark mode there is no coloured band (MS-L). */
+.ms-page {
   --ms-accent: #24405e;
   --ms-accent-soft: #e3e9f1;
   --ms-header-bg: #1d2f45;
   --ms-header-text: #fff;
 }
-:root[data-theme='dark'] .ms-page[data-design='navy'] {
+:root[data-theme='dark'] .ms-page {
   --ms-accent: #a9c1de;
   --ms-accent-soft: #222d3b;
+  --ms-accent-text: #12191f;
   --ms-header-bg: var(--colour-surface);
   --ms-header-text: var(--colour-text);
 }
-.ms-page[data-design='navy'] .ms-header {
+.ms-header {
   border-bottom: 0;
 }
-.ms-page[data-design='navy'] .ms-select {
+.ms-select {
   background-color: rgba(255, 255, 255, 0.12);
   color: inherit;
 }
-:root[data-theme='dark'] .ms-page[data-design='navy'] .ms-select {
+:root[data-theme='dark'] .ms-select {
   background-color: var(--colour-control);
 }
-.ms-page[data-design='navy'] .ms-card {
+.ms-card {
   border-radius: 14px;
 }
-.ms-page[data-design='navy'] :is(.ms-section h2, .ms-list-title) {
+:is(.ms-section h2, .ms-list-title) {
   font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--colour-muted);
 }
-@media (max-width: 899px) {
-  .ms-page[data-design='navy'] .ms-nav {
-    background: var(--ms-header-bg);
-    padding-top: 0;
-  }
-  .ms-page[data-design='navy'] .ms-tab {
-    border-color: transparent;
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--ms-header-text);
-  }
-  .ms-page[data-design='navy'] .ms-tab[aria-current='page'] {
-    background: #fff;
-    color: #1d2f45;
-  }
-  :root[data-theme='dark'] .ms-page[data-design='navy'] .ms-tab {
-    background: var(--colour-control);
-  }
-  :root[data-theme='dark'] .ms-page[data-design='navy'] .ms-tab[aria-current='page'] {
-    background: var(--ms-accent);
-    color: var(--ms-accent-text);
-  }
-}
 @media (min-width: 900px) {
-  .ms-page[data-design='navy'] .ms-tab {
+  .ms-tab {
     border: 0;
     background: transparent;
   }
-  .ms-page[data-design='navy'] .ms-tab[aria-current='page'] {
+  .ms-tab[aria-current='page'] {
     background: var(--ms-accent);
     color: #fff;
   }
-  :root[data-theme='dark'] .ms-page[data-design='navy'] .ms-tab[aria-current='page'] {
+  :root[data-theme='dark'] .ms-tab[aria-current='page'] {
     color: var(--ms-accent-text);
   }
 }
 
-/* Study app: the closest to the study app; its pale page, rounded cards with soft shadows and
-   pill tabs, and solid icon tiles in each family's colour as on Activities, with slate in place
-   of the app's green. */
-.ms-page[data-design='study'] .ms-list-row .quiz-button__icon {
-  background: var(--ms-accent);
-  color: var(--ms-accent-text);
-  border-radius: 12px;
+/* ---------- Header colours being tried (MS-X); Navy above is the first ---------- */
+
+/* Each sets the band and the accent to match; in dark mode only the accent changes. */
+.ms-page[data-header='teal'] {
+  --ms-accent: #1a6670;
+  --ms-accent-soft: #dff0f1;
+  --ms-header-bg: #14535a;
 }
-.ms-page[data-design='study'] .ms-list-row[class*='family--'] .quiz-button__icon {
-  background: var(--colour-green);
-  color: #fff;
+.ms-page[data-header='forest'] {
+  --ms-accent: #2a6049;
+  --ms-accent-soft: #e2efe8;
+  --ms-header-bg: #1f4d3a;
 }
-:root[data-theme='dark']
-  .ms-page[data-design='study']
-  .ms-list-row[class*='family--']
-  .quiz-button__icon {
-  background: var(--colour-accent-text);
-  color: var(--colour-background);
+.ms-page[data-header='charcoal'] {
+  --ms-accent: #3a434c;
+  --ms-accent-soft: #e6e9ec;
+  --ms-header-bg: #262d34;
 }
-.ms-page[data-design='study'] .ms-list-row {
-  min-height: 64px;
+.ms-page[data-header='burgundy'] {
+  --ms-accent: #6e2a3b;
+  --ms-accent-soft: #f3e4e8;
+  --ms-header-bg: #5a1f2e;
+}
+:root[data-theme='dark'] .ms-page[data-header='teal'] {
+  --ms-accent: #8fcfd5;
+  --ms-accent-soft: #1d3234;
+}
+:root[data-theme='dark'] .ms-page[data-header='forest'] {
+  --ms-accent: #9fd0b6;
+  --ms-accent-soft: #1f3229;
+}
+:root[data-theme='dark'] .ms-page[data-header='charcoal'] {
+  --ms-accent: #b8c2cc;
+  --ms-accent-soft: #2a2f35;
+}
+:root[data-theme='dark'] .ms-page[data-header='burgundy'] {
+  --ms-accent: #e0a9b6;
+  --ms-accent-soft: #36222a;
+}
+
+/* ---------- Getting around on a phone, being tried (MS-X) ---------- */
+
+/* Home cards: the Overview-as-home's cards and the Home grid, two to a row. */
+.ms-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.6rem 0;
+}
+.ms-section-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  min-height: 7rem;
+  padding: 0.8rem;
+  border-radius: 14px;
+  background: var(--colour-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+.ms-section-card .quiz-button__icon {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  background: var(--ms-accent-soft);
+  color: var(--ms-accent);
+}
+.ms-section-card[class*='family--'] .quiz-button__icon {
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+}
+.ms-section-card__name {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--colour-text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.ms-section-card .ms-muted {
+  font-size: 0.85rem;
+}
+.ms-section-card .ms-plus {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 36px;
+  height: 36px;
+  font-size: 1.2rem;
+}
+.ms-home-link {
+  min-height: 44px;
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ms-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* By default (and on a wide screen) the home bits and the Sections button are hidden. */
+.ms-overview__cards,
+.ms-home-link,
+.ms-menu-button,
+.ms-nav__close {
+  display: none;
+}
+.ms-overview {
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 899px) {
+  /* No sliding tabs on a phone: the home screen or the Sections button leads to each section. */
+  .ms-nav {
+    display: none;
+  }
+  .ms-page:is([data-phone-nav='overview'], [data-phone-nav='grid']) .ms-home-link {
+    display: block;
+  }
+  /* Overview home: the study first, then a card per section in place of the rows. */
+  .ms-page[data-phone-nav='overview'] .ms-overview__rows {
+    display: none;
+  }
+  .ms-page[data-phone-nav='overview'] .ms-overview__cards {
+    display: grid;
+    order: 3;
+  }
+  .ms-page[data-phone-nav='overview'] .ms-overview__study {
+    order: 2;
+  }
+  .ms-page[data-phone-nav='overview'] .ms-overview .ms-list-note {
+    order: 4;
+  }
+  /* Menu: a Sections button in the header opens the sections as a full-screen list. */
+  .ms-page[data-phone-nav='menu'] .ms-menu-button {
+    display: inline-flex;
+  }
+  .ms-page[data-phone-nav='menu'] .ms-nav[data-open] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow-y: auto;
+    padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem 2rem;
+    background: var(--colour-background);
+  }
+  .ms-page[data-phone-nav='menu'] .ms-nav[data-open] .ms-nav__close {
+    display: block;
+    align-self: flex-end;
+  }
+  .ms-page[data-phone-nav='menu'] .ms-nav[data-open] .ms-tab {
+    min-height: 52px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    text-align: left;
+  }
 }
