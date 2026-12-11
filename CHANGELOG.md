@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Faster feature chats: a session-start hook readies `dev` and packages; a `new-feature` skill; run only
+  the tests being worked on while building (plan 8.5 item 6).
 - 2026-12-11: Mentoring: Overview cards open their section with a "+" to add; three Overview looks to try; Scenarios
   levels and a recommended scenario; structure rows with sub-steps (MS-S to MS-V).
 - 2026-12-11: Mentoring space after the owner's notes: Timeline, Scenarios and Structure sections, broad or SMART

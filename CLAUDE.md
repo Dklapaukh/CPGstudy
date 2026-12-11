@@ -5,15 +5,19 @@
   https://dklapaukh.github.io/CPGstudy/preview/ (its own saved data on the phone, a "Preview" label; it uses the live Supabase). Users see
   nothing until the owner says "release": then merge `dev` into `main` (which goes live once
   `checks.yml` passes) and turn the changelog's "Unreleased" heading into "Release <date>".
-  - Start each session with `git merge origin/main` on `dev` (content edits and PDF updates go
-    to `main`). Once `sync-dev.yml` is on `main` it does this; then merge by hand only if its last
-    run failed (`gh run list --repo Dklapaukh/CPGstudy --workflow sync-dev.yml --limit 1`).
+  - Each session starts on an up-to-date `dev` (content edits and PDF updates go to `main`): the
+    SessionStart hook (`.claude/settings.json`, `scripts/session-start.js`) runs `npm ci` when
+    needed and merges `origin/dev` and `origin/main`; its "Session start:" line says what it did.
+    If it reports a problem, or no such line appears, do it by hand.
   - Straight to `main` only for an urgent fix for something broken for users (then merge `main`
     into `dev`) or a change to the publishing set-up itself.
   - A database change the live app would notice (changing tables it uses) is not tested on the
     live Supabase from the preview: raise it with the owner first. New tables are fine.
-  - Run each UX plan phase with the `ux-phase` skill (`.claude/skills/ux-phase/SKILL.md`): all
-    of a phase's design questions are asked at its start, in one message.
+  - Build each feature or behaviour change with the `new-feature` skill, and each UX plan phase
+    with `ux-phase` (`.claude/skills/`): all design questions are asked at the start, in one
+    message.
+- While building, run only the tests being worked on (`node --test tests/<name>.test.js`); the
+  full `npm run check` (about 30 s) once per push.
 - Before each push: `npm run check` must pass (formatting, lint, tests), and add an entry of at
   most two lines at the top of `CHANGELOG.md` (on `dev`, under the "Unreleased" heading).
 - Read only the top of `CHANGELOG.md` (the newest entries); older history is in git.
@@ -30,4 +34,3 @@
 - Before writing or changing scenarios, read its editors' grades: `npm run -s scenario -- <id>` prints
   one scenario as learners see it with its reviews (`--list` for all); the whole record is
   `content/scenario-reviews.yaml`.
-- Set up with `npm ci` (the lock file is committed).

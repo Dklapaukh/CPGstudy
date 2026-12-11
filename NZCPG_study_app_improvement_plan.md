@@ -198,6 +198,11 @@ says it is done.
    itself instead of pushing to `main`, then the ruleset gains "Require status checks to pass"
    (`check`) with the owner as a bypass for urgent fixes.
 
+6. **Faster feature chats. Built 11 Dec 2026:** a SessionStart hook (`scripts/session-start.js`)
+   readies every chat on an up-to-date `dev`; the `new-feature` skill sets one order for every
+   feature; while building, only the tests being worked on run. Still possible: a shorter plan
+   (section 14 into `docs/`), and tests for the "by hand" items in `docs/behaviour-checklist.md`.
+
 Done in the same review: the slowest test (`no tick option is a point cut off…`) checks every
 option once, about 10 s to under 1 s; this file and `CLAUDE.md` trimmed; the owner's to-do list
 gathered in 8.4 (rule 6). Owner on smaller releases: fewer, larger releases preferred so users
