@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Mentoring: a run saved to a mentee adds a line to the pair's Timeline; runs opened from
+  the space offer "‹ Back to Mentoring" (MS-AD).
 - 2026-12-11: Continue with Microsoft taken off the preview again; sign-in stays Google or email (SB-Q).
 - 2026-12-11: Mentoring: each section's icon in its own colour (MS-AB); Settings opened from it leads back to
   Mentoring, and "Update now" refreshes the mentoring page too (MS-AA).

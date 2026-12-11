@@ -130,6 +130,29 @@ export function saveRunForMentee(mentee, scenarioId, run) {
   );
 }
 
+/** Today's date on this phone as YYYY-MM-DD, as the Timeline's dates are kept. */
+const localIsoDate = (now = new Date()) =>
+  new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+/** The Timeline line for a run done with a mentee: "Ran Netball ankle together, 80%". */
+export const runTimelineText = (title, score) =>
+  `Ran ${title} together${score === null ? '' : `, ${score}%`}`;
+
+/**
+ * Adds a line to the pair's Timeline in the mentoring space (feature 31, MS-AD) for a run saved
+ * to a mentee; this account is the mentor. Rejects when it fails.
+ */
+export function addRunToTimeline(mentee, text) {
+  const me = state.passcode;
+  return changeRows(
+    'mentoring_items',
+    'POST',
+    { mentor_id: me, mentee_id: mentee, kind: 'session', body: { date: localIsoDate(), text } },
+    false,
+    me,
+  );
+}
+
 /** Why saving for a mentee failed, in words. */
 export const menteeRunFailure = failureMessage;
 

@@ -28,7 +28,12 @@ import { makeSnippet, appendComment } from './comments.js';
 import { getStatus, plural } from './logic.js';
 import { scenarioById, renderScenario, renderScenarioList } from './views/scenarioView.js';
 import { saveScenarioRun } from './scenarioRunState.js';
-import { saveRunForMentee, menteeRunFailure } from './mentorEvents.js';
+import {
+  saveRunForMentee,
+  menteeRunFailure,
+  addRunToTimeline,
+  runTimelineText,
+} from './mentorEvents.js';
 import { scoreOf, runForSaving } from './scenarioLogic.js';
 import { applyUpdate } from './updateState.js';
 import {
@@ -209,7 +214,8 @@ function showRunSaved(scenarioId, message, celebrate = false) {
 }
 
 /**
- * Saves a run a mentor ran for their mentee to the mentee's progress (MV-M). Nothing changes on
+ * Saves a run a mentor ran for their mentee to the mentee's progress (MV-M), with a line on the
+ * pair's Timeline (MS-AD). Nothing changes on
  * this phone (no streak day, Learn next or level). The form stays, with why, if it fails.
  */
 async function saveRunForMenteeFrom(button, scenario, run, mentee) {
@@ -226,10 +232,16 @@ async function saveRunForMenteeFrom(button, scenario, run, mentee) {
   }
   state.runFor = null;
   const score = scoreOf(run.ratings);
+  // The run goes on the pair's Timeline too (MS-AD); the run itself is saved either way.
+  const onTimeline = await addRunToTimeline(mentee, runTimelineText(scenario.title, score)).then(
+    () => ' Added to your Timeline together.',
+    () => ' It could not be added to your Timeline.',
+  );
   showRunSaved(
     scenario.id,
     `Run saved to ${name}.` +
       (score === null ? '' : ` Score ${score}%.`) +
+      onTimeline +
       ' It shows on their phone at its next sync; ticked guidelines are not added to their Learn next.',
   );
 }

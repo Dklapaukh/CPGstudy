@@ -44,6 +44,7 @@ import {
   DEBRIEF_TEXTS,
   MAX_DEBRIEF_NOTE,
   ACTIVITY_FAMILY,
+  TAB,
 } from '../constants.js';
 import { scenarioBodyHtml, scenarioRowHtml, scenarioHref, foldHtml } from './scenarioMarkup.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
@@ -355,12 +356,19 @@ function nextScenario() {
 }
 
 /**
- * Shown in place of Finish once a run is saved: where to go next. The next scenario up at the
+ * Shown in place of Finish once a run is saved: where to go next. Back to Mentoring (when the run
+ * was opened from there), the next scenario up at the
  * learner's level (or a note that the level is done), this one again, the Scenarios list, or
  * the Activities home.
  */
 function whatNextHtml() {
   const next = nextScenario();
+  // A run started from the mentoring space leads back to its Scenarios section (MS-AD).
+  const backToMentoring =
+    state.homeTab === TAB.MENTORING
+      ? `<a class="scenario-queue-button scenario-queue-button--main scenario-next-link"
+          href="mentoring.html#scenarios">‹ Back to Mentoring</a>`
+      : '';
   const nextLink = next
     ? `<a class="scenario-queue-button scenario-queue-button--main scenario-next-link"
         href="${scenarioHref(next)}">Next scenario: ${escapeHtml(next.title)}</a>`
@@ -369,7 +377,7 @@ function whatNextHtml() {
   return `<section class="scenario-card scenario-what-next" id="scenario-what-next" tabindex="-1"
     aria-labelledby="scenario-what-next-title">
     <h2 class="scenario-group-title" id="scenario-what-next-title">What next?</h2>
-    ${nextLink}
+    ${backToMentoring}${nextLink}
     <button class="scenario-queue-button" type="button" data-action="scenario-run-again">
       Run it again</button>
     <a class="scenario-queue-button scenario-next-link" href="#${SCENARIOS_HASH}">All scenarios</a>

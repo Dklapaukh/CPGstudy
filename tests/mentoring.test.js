@@ -437,7 +437,10 @@ test('page: Scenarios lists the mentee’s runs with a link to run one for them'
   click($('[data-section="scenarios"]'));
   assert.match($('main').textContent, /Kim <b> has run 0 of \d+/);
   const link = $('.ms-rows a');
-  assert.match(link.getAttribute('href'), new RegExp(`^\\./#scenario-.+/for/${MENTEE}$`));
+  assert.match(
+    link.getAttribute('href'),
+    new RegExp(`^\\./\\?from=mentoring#scenario-.+/for/${MENTEE}$`),
+  );
 });
 
 test('page: Scenarios has level chips and a recommended scenario (MS-U)', async () => {

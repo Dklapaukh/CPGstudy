@@ -260,9 +260,12 @@ const levelBarHtml = (level) => {
     aria-label="${escapeHtml(levelName(level.level))}: ${percent}%"></progress>`;
 };
 
-/** The address that opens a scenario in the study app; a mentor runs it for the mentee (MV-M). */
+/**
+ * The address that opens a scenario in the study app; a mentor runs it for the mentee (MV-M).
+ * ?from=mentoring makes the study app offer "‹ Back to Mentoring" after the run (MS-AD).
+ */
 const scenarioHref = (scenarioId, pair) =>
-  `./#${SCENARIO_HASH_PREFIX}${encodeURIComponent(scenarioId)}${
+  `./?${FROM_QUERY}=${TAB.MENTORING}#${SCENARIO_HASH_PREFIX}${encodeURIComponent(scenarioId)}${
     pair.isMentor ? `${RUN_FOR_MARKER}${encodeURIComponent(pair.other.id)}` : ''
   }`;
 
