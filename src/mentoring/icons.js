@@ -42,6 +42,16 @@ export function iconHtml(name, className = 'quiz-button__icon') {
   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${OWN_PATHS[name]}</svg>`;
 }
 
+// The mentoring space's own sections each have a colour of their own (a tone, styles at the end
+// of mentoring.css), so the Overview is not one grey (owner, 11 Dec 2026).
+const TONES = ['discuss', 'timeline', 'goals', 'debriefs', 'structure', 'resources', 'notes'];
+
+/** The colour class of a section or study area: the study app's family (NV-Q), a tone, or ''. */
+export const colourClassOf = (name) => {
+  if (familyOf(name)) return `family--${familyOf(name)}`;
+  return TONES.includes(name) ? `ms-tone--${name}` : '';
+};
+
 /** The study app's activity family for a section or study area, for its colour (NV-Q), or ''. */
 export const familyOf = (name) =>
   ({ guidelines: 'guidelines', medicines: 'medicines', scenarios: 'scenarios' })[name] || '';

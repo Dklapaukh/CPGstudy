@@ -186,7 +186,9 @@ export const ACTIVITY_FAMILY = {
   GUIDELINES: 'guidelines',
   SCENARIOS: 'scenarios',
 };
-export const TAB = { GUIDELINES: 'guidelines', ACTIVITIES: 'activities' };
+export const TAB = { GUIDELINES: 'guidelines', ACTIVITIES: 'activities', MENTORING: 'mentoring' };
+// The mentoring page opens Settings with ?from=mentoring, so Settings leads back to it.
+export const FROM_QUERY = 'from';
 export const ACTIVITIES_HASH = 'activities';
 export const SCENARIO_RUN_ENTRY_PREFIX = 'scenario-run-';
 // Only the latest runs are kept and each debrief text is cut to MAX_DEBRIEF_NOTE; older runs are

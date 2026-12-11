@@ -34,17 +34,19 @@ const TABS = [
 
 // The Mentoring tab opens the mentoring space, a page of its own (docs/mentoring.md).
 const MENTORING_TAB = {
-  tab: 'mentoring',
+  tab: TAB.MENTORING,
   href: 'mentoring.html',
   label: 'Mentoring',
   icon: `${ICON_START}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg>`,
 };
 
-/** The address of a tab's home, for Back links that return to it. */
-export const tabHomeHref = (tab) => TABS.find((entry) => entry.tab === tab).href;
+const tabOf = (tab) => [...TABS, MENTORING_TAB].find((entry) => entry.tab === tab);
 
-/** The label of a tab, for Back links ("‹ Activities"). */
-export const tabLabel = (tab) => TABS.find((entry) => entry.tab === tab).label;
+/** The address of a tab's home, for Back links that return to it. */
+export const tabHomeHref = (tab) => tabOf(tab).href;
+
+/** The label of a tab, for Back links ("‹ Activities", "‹ Mentoring"). */
+export const tabLabel = (tab) => tabOf(tab).label;
 
 /** The Settings button (a cog), leading to `href`: the study app's Settings from any page. */
 export const settingsLinkHtml = (href) =>

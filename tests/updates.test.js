@@ -78,6 +78,10 @@ test('version.json matches the content and lists every file the app loads', () =
     ...folderFiles('content'),
     ...folderFiles('src'),
     ...folderFiles('src/views'),
+    // The mentoring page is a tab of the app on phones, so it updates with it (MS-AA).
+    'mentoring.html',
+    'styles/mentoring.css',
+    ...folderFiles('src/mentoring'),
   ];
   assert.deepEqual([...published.files].sort(), appFiles.sort());
   assert.deepEqual(safeFileList(published.files), published.files);

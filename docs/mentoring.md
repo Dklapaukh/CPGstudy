@@ -42,14 +42,16 @@ owner has tried it (MS-J).
   - **Resources:** a title, a web address and a note.
   - **My notes** (mentor only): notes the mentee never sees.
 - **Header:** the title, who the space is with, and the study app's Settings cog (opening its
-  Settings, where Sign out is). There is no Refresh button: the space is read again whenever the
+  Settings, where Sign out is, with "‹ Mentoring" leading back, MS-AA). There is no Refresh button: the space is read again whenever the
   page is come back to, unless a form is open; "Try again" shows if progress fails (MS-Z).
 - **Overview cards (phone):** two to a row; the Scenarios card counts the scenarios run of all
   of them ("2 of 49 run") (MS-Z).
 - **Look:** Navy (MS-W) with a Charcoal header (MS-X): a charcoal band across the top and a
   charcoal accent, white cards with medium corners, small capital headings; in dark mode no
   coloured band. Every section has an icon; guidelines, medicines and scenarios use the study
-  app's own icons and activity family colours (NV-Q).
+  app's own icons and activity family colours (NV-Q), and each other section a colour of its
+  own (MS-AB): To discuss teal, Timeline steel blue, Goals rose, Debriefs amber, Structure
+  olive, Resources cyan, My notes grey.
 - **Forms:** what is wrong (a missing title, say) shows in the form without redrawing it, so
   nothing typed is lost (MS-Y).
 - **Privacy:** the mentee's notes on guidelines stay private; the mentor sees progress numbers
@@ -158,3 +160,13 @@ guidelines to the review-queue entry of the person, or of the other person of th
   automatic read when the page is come back to, skipped while a form is open, with "Try again"
   if progress fails; the one-column cards were a broken line left in the styles by the MS-X
   change, now fixed with a test; the Scenarios card and Overview row say "N of M run".
+- MS-AA (owner, 11 Dec 2026): "Can we please check this will integrate well with the rest of the
+  app." Claude found and fixed two gaps: Settings opened from the mentoring page led back to
+  Guidelines (now "‹ Mentoring", with Mentoring current in the tab bar, by `?from=mentoring`);
+  and the mentoring page's files were not in `version.json`, so "Update now" could leave a
+  phone with an old mentoring page beside a new app. They are now listed (an exception to
+  MV-H, as the page is a tab of the app on phones).
+- MS-AB (owner, 11 Dec 2026): "Lets give the unique icons on the home screen different colours
+  so it doesnt look as monotonous." Claude: a colour per section, kept clear of the study app's
+  blue, purple and orange families and its green, on the icon tiles and the side list's icons;
+  lighter shades in dark mode.

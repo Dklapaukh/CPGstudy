@@ -148,6 +148,22 @@ test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', as
   );
 });
 
+test('Settings opened from the mentoring page leads back to it (owner, 11 Dec 2026)', async () => {
+  history.replaceState(null, '', '?from=mentoring');
+  location.hash = 'settings';
+  await sleep(20);
+  const back = $('.back-link');
+  assert.equal(back.textContent, '‹ Mentoring');
+  assert.equal(back.getAttribute('href'), 'mentoring.html');
+  assert.equal($('.tab-bar a[aria-current="page"]').textContent, 'Mentoring');
+  assert.equal(location.search, '', 'the address is tidied, so later visits lead home as usual');
+  location.hash = 'activities';
+  await sleep(20);
+  location.hash = 'settings';
+  await sleep(20);
+  assert.equal($('.back-link').textContent, '‹ Activities');
+});
+
 test('Settings has Sign out, which goes back to the sign-in screen', async () => {
   location.hash = 'settings';
   await sleep(20);

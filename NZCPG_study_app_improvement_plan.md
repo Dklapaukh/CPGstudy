@@ -101,7 +101,7 @@ Decisions across the whole app:
   inside the guidelines unchanged. R12: no "do not enter patient details" notice (none is
   entered).
 - AU-A: the manager and editor pages share `src/staffPage.js`; the appearance settings are in `src/theme.js`.
-  Both are in `version.json` (an exception to MV-H).
+  Both are in `version.json` (an exception to MV-H), as is the mentoring page (MS-AA).
 - AU-C: `attachEventListeners` and `chartSvg` stay over 40 lines; splitting them would make them
   harder to follow.
 
@@ -136,7 +136,8 @@ says it is done.
 15. Done 11 Dec 2026: the owner checked the Charcoal header, the Overview home and structure
     rows on the preview; the notes are built (MS-Z).
 16. On the preview's mentoring page on a phone: the header has only the Settings cog (it opens
-    the study app's Settings, where Sign out is); the Overview's section cards are two to a row;
+    the study app's Settings, where Sign out is; "‹ Mentoring" at its top leads back); the
+    Overview's section cards are two to a row, each icon in its own colour (MS-AB);
     the Scenarios card says "N of M run". Switch to another app and back: the space reads again.
     Then say "release", or tell Claude what to change.
 
@@ -263,7 +264,7 @@ UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J
 `docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
 is live. Study baseline recorded: all 0 (8.4 item 6). Anonymised jobs (23) wait for the two
 addresses. On `dev`, not yet released: the mentoring space (feature 31, `docs/mentoring.md`,
-MS-A to MS-Z, its table on the live Supabase) and Continue with Microsoft (SB-Q).
+MS-A to MS-AB, its table on the live Supabase) and Continue with Microsoft (SB-Q).
 
 **Next.**
 
@@ -278,7 +279,7 @@ MS-A to MS-Z, its table on the live Supabase) and Continue with Microsoft (SB-Q)
    `state.passcode` (it holds the account id) in the same change.
 4. The security checklist (feature 27, `docs/security.md`); 8.5 items 1, 3 and 4 any time.
 5. Mentoring space: settled (Navy with a Charcoal header, the Overview as home on a phone,
-   MS-W, MS-X, MS-Z); the owner has a last look on the preview (8.4 item 16), then it can be
+   MS-W, MS-X, MS-Z to MS-AB); the owner has a last look on the preview (8.4 item 16), then it can be
    released. Possible later: link sessions to scenario runs done for
    the mentee (MV-M), reminders for goal dates.
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of

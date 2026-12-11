@@ -518,7 +518,7 @@
   background: var(--ms-accent-soft);
   color: var(--ms-accent);
 }
-.ms-list-row[class*='family--'] .quiz-button__icon {
+.ms-list-row:is([class*='family--'], [class*='ms-tone--']) .quiz-button__icon {
   background: var(--colour-green-soft);
   color: var(--colour-accent-text);
 }
@@ -713,7 +713,7 @@
   background: var(--ms-accent-soft);
   color: var(--ms-accent);
 }
-.ms-section-card[class*='family--'] .quiz-button__icon {
+.ms-section-card:is([class*='family--'], [class*='ms-tone--']) .quiz-button__icon {
   background: var(--colour-green-soft);
   color: var(--colour-accent-text);
 }
@@ -780,4 +780,77 @@
   .ms-overview .ms-list-note {
     order: 4;
   }
+}
+
+/* ---------- Section colours (owner, 11 Dec 2026) ---------- */
+
+/* Each of the space's own sections has a tone of its own, as the study app's families do for
+   guidelines, medicines and scenarios (NV-Q), so the Overview is not one grey. The hues keep
+   clear of those three and of the app's green. Used by the icon tiles and the side list. */
+.ms-tone--discuss {
+  --colour-green: #0f766e;
+  --colour-green-soft: #d9f2ee;
+  --colour-accent-text: #0f766e;
+}
+.ms-tone--timeline {
+  --colour-green: #46607a;
+  --colour-green-soft: #e3eaf1;
+  --colour-accent-text: #46607a;
+}
+.ms-tone--goals {
+  --colour-green: #b3245c;
+  --colour-green-soft: #fbe3ec;
+  --colour-accent-text: #b3245c;
+}
+.ms-tone--debriefs {
+  --colour-green: #8a5a00;
+  --colour-green-soft: #fbefd5;
+  --colour-accent-text: #8a5a00;
+}
+.ms-tone--structure {
+  --colour-green: #4f6f12;
+  --colour-green-soft: #ebf3d8;
+  --colour-accent-text: #4f6f12;
+}
+.ms-tone--resources {
+  --colour-green: #0b6f8c;
+  --colour-green-soft: #dcf1f7;
+  --colour-accent-text: #0b6f8c;
+}
+.ms-tone--notes {
+  --colour-green: #4a5260;
+  --colour-green-soft: #e9ebef;
+  --colour-accent-text: #4a5260;
+}
+:root[data-theme='dark'] .ms-tone--discuss {
+  --colour-green-soft: #15302c;
+  --colour-accent-text: #5fd0bf;
+}
+:root[data-theme='dark'] .ms-tone--timeline {
+  --colour-green-soft: #222d3b;
+  --colour-accent-text: #a9c1de;
+}
+:root[data-theme='dark'] .ms-tone--goals {
+  --colour-green-soft: #3a1d29;
+  --colour-accent-text: #f59cbf;
+}
+:root[data-theme='dark'] .ms-tone--debriefs {
+  --colour-green-soft: #352a12;
+  --colour-accent-text: #f0c060;
+}
+:root[data-theme='dark'] .ms-tone--structure {
+  --colour-green-soft: #263014;
+  --colour-accent-text: #b5d66b;
+}
+:root[data-theme='dark'] .ms-tone--resources {
+  --colour-green-soft: #14303a;
+  --colour-accent-text: #6ccbe6;
+}
+:root[data-theme='dark'] .ms-tone--notes {
+  --colour-green-soft: #2a2f35;
+  --colour-accent-text: #c0c6cf;
+}
+/* The side list's icons take their section's colour, but not on the current tab. */
+.ms-tab:is([class*='family--'], [class*='ms-tone--']):not([aria-current='page']) .ms-tab__icon {
+  color: var(--colour-accent-text);
 }

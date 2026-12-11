@@ -51,6 +51,7 @@ import {
   TAB,
   DEMO_TRACKER_LABEL,
   RUN_FOR_MARKER,
+  FROM_QUERY,
 } from './constants.js';
 
 const app = document.getElementById('app');
@@ -162,10 +163,22 @@ function takeRunFor(address) {
   return id;
 }
 
+/**
+ * Settings opened from the mentoring page (?from=mentoring#settings) leads back to it: Mentoring
+ * becomes the tab home, and the address is tidied so later visits lead home as usual.
+ */
+function takeFromMentoring() {
+  const params = new URLSearchParams(location.search);
+  if (params.get(FROM_QUERY) !== TAB.MENTORING) return;
+  state.homeTab = TAB.MENTORING;
+  history.replaceState(null, '', `${location.pathname}${location.hash}`);
+}
+
 /** Shows the list or the guideline named in the web address. */
 export function route() {
   if (state.screen !== SCREEN.TRACKER) return;
   applyAutoReview(); // Complete guidelines past the "mark for review after" days
+  takeFromMentoring();
   const id = takeRunFor(location.hash.slice(1));
   const index = guidelines.findIndex((guideline) => guideline.id === id);
   const scenario = scenarioFromHash(id);

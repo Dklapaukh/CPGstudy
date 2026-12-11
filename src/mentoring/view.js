@@ -11,13 +11,19 @@ import { KIND, itemsOfKind, openCount, readableDate, timelineEvents } from './it
 import { itemFormHtml, headingsFormHtml, guidelineOptionsHtml } from './forms.js';
 import { itemCardHtml } from './cards.js';
 import { button, idData } from './markup.js';
-import { iconHtml, familyOf } from './icons.js';
+import { iconHtml, colourClassOf } from './icons.js';
 import { escapeHtml } from '../logic.js';
 import { staffSignInHtml } from '../staffSupabase.js';
 import { mentoringPageTabBarHtml, settingsLinkHtml } from '../views/tabBar.js';
 import { scenariosRunText } from './overview.js';
 import { levelName } from '../scenarioLogic.js';
-import { SCENARIO_HASH_PREFIX, RUN_FOR_MARKER, SETTINGS_HASH } from '../constants.js';
+import {
+  SCENARIO_HASH_PREFIX,
+  RUN_FOR_MARKER,
+  SETTINGS_HASH,
+  TAB,
+  FROM_QUERY,
+} from '../constants.js';
 
 export const SECTIONS = [
   { id: 'overview', name: 'Overview' },
@@ -65,7 +71,9 @@ const sectionLink = (sectionId, label) =>
  * the study app's tab homes (signing out is in Settings; the space is read again on return).
  */
 function headerHtml(view) {
-  const buttons = view.signedIn ? settingsLinkHtml(`./#${SETTINGS_HASH}`) : '';
+  const buttons = view.signedIn
+    ? settingsLinkHtml(`./?${FROM_QUERY}=${TAB.MENTORING}#${SETTINGS_HASH}`)
+    : '';
   return `<header class="ms-header">
     <div class="ms-header__row">
       <h1 class="ms-title">Mentoring</h1>
@@ -102,7 +110,7 @@ function navHtml(view) {
         ? ` <span class="ms-count">${counts[section.kind]}</span>`
         : '';
       const current = section.id === view.section ? ' aria-current="page"' : '';
-      return `<button class="ms-tab" type="button" data-action="section"
+      return `<button class="ms-tab ${colourClassOf(section.id)}" type="button" data-action="section"
         data-section="${section.id}"${current}>${iconHtml(section.id, 'ms-tab__icon')}<span
         class="ms-tab__name">${section.name}</span>${count}</button>`;
     })
@@ -165,9 +173,14 @@ function summaryOf(sectionId, view) {
 }
 
 /** One Overview card on a phone (MS-X): the section's icon, name and summary; a "+" where it adds. */
-const sectionCardHtml = ({ sectionId, name, value, kind }) => `<div class="ms-section-card ${
-  familyOf(sectionId) ? `family--${familyOf(sectionId)}` : ''
-}" data-action="section" data-section="${sectionId}">${iconHtml(sectionId)}
+const sectionCardHtml = ({
+  sectionId,
+  name,
+  value,
+  kind,
+}) => `<div class="ms-section-card ${colourClassOf(
+  sectionId,
+)}" data-action="section" data-section="${sectionId}">${iconHtml(sectionId)}
     <button class="ms-section-card__name" type="button" data-action="section"
       data-section="${sectionId}">${name}</button>
     <span class="ms-muted">${value}</span>
@@ -187,9 +200,14 @@ const recommendedText = (level) =>
  * One Overview row (MS-V, the List look): the section's icon, its name and summary, a "+" where
  * it adds, and an arrow; tapping anywhere but the "+" opens the section (MS-S).
  */
-const overviewRowHtml = ({ sectionId, name, value, kind }) => `<li class="ms-list-row ${
-  familyOf(sectionId) ? `family--${familyOf(sectionId)}` : ''
-}" data-action="section" data-section="${sectionId}">${iconHtml(sectionId)}
+const overviewRowHtml = ({
+  sectionId,
+  name,
+  value,
+  kind,
+}) => `<li class="ms-list-row ${colourClassOf(
+  sectionId,
+)}" data-action="section" data-section="${sectionId}">${iconHtml(sectionId)}
     <button class="ms-list-row__name" type="button" data-action="section"
       data-section="${sectionId}">${name}</button>
     <span class="ms-muted">${value}</span>

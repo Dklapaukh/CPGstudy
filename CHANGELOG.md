@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Mentoring: each section's icon in its own colour (MS-AB); Settings opened from it leads back to
+  Mentoring, and "Update now" refreshes the mentoring page too (MS-AA).
 - 2026-12-11: Mentoring: the study app's Settings cog in place of Refresh and Sign out (the space reads again on
   return); phone cards two to a row again; the Scenarios card says "N of M run" (MS-Z).
 - 2026-12-11: Mentoring: Charcoal header and the Overview as phone home kept; pickers gone (MS-X).

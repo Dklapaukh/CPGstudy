@@ -477,7 +477,7 @@ test('page: Charcoal, with icons on the tabs; no pickers left (MS-W, MS-X)', asy
 test('page: the header has the study app’s Settings button, not Refresh or Sign out', async () => {
   click($('.ms-tab[data-section="overview"]'));
   const settings = $('.ms-header a.settings-button');
-  assert.equal(settings.getAttribute('href'), './#settings', "the study app's Settings");
+  assert.equal(settings.getAttribute('href'), './?from=mentoring#settings', "the app's Settings");
   assert.equal(settings.getAttribute('aria-label'), 'Settings');
   assert.ok(!$('[data-action="refresh"]'), 'no Refresh button');
   assert.ok(!$('[data-action="sign-out"]'), 'no Sign out button (it is in Settings)');
@@ -512,6 +512,11 @@ test('page: on a phone the Overview is home, with a card per section (MS-X)', as
     ['discuss', 'timeline', 'goals', 'debriefs', 'scenarios', 'structure', 'resources', 'notes'],
   );
   assert.ok(!$('.ms-home-link'), 'no Home button on the home itself');
+  // Each card has a colour of its own: the study app's for Scenarios, a tone for the rest.
+  const colours = cards.map((card) => card.className.match(/(family|ms-tone)--\w+/)?.[0]);
+  assert.equal(colours[4], 'family--scenarios');
+  assert.ok(colours.every(Boolean), 'every card has a colour');
+  assert.equal(new Set(colours).size, colours.length, 'no two cards share one');
   click($('.ms-overview__cards [data-section="goals"] .ms-muted'));
   assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'goals');
   assert.equal($('.ms-home-link').dataset.section, 'overview');

@@ -98,6 +98,16 @@
     "src/views/streakView.js",
     "src/views/tabBar.js",
     "src/views/templates.js",
-    "src/views/updateView.js"
+    "src/views/updateView.js",
+    "mentoring.html",
+    "styles/mentoring.css",
+    "src/mentoring/cards.js",
+    "src/mentoring/forms.js",
+    "src/mentoring/icons.js",
+    "src/mentoring/items.js",
+    "src/mentoring/main.js",
+    "src/mentoring/markup.js",
+    "src/mentoring/overview.js",
+    "src/mentoring/view.js"
   ]
 }
