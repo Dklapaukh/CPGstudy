@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-12: Planned Guideline of the day (feature 33, `docs/guideline-of-the-day.md`); its open
+  decisions are plan 8.3 items 2 to 7. Nothing changes in the app yet.
+
 ## Release 2026-12-12 (whole-app check fixes)
 
 - 2026-12-12: Whole-app check: a shared link opens its screen on a first visit; reports name every screen;
