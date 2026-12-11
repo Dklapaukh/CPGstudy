@@ -8,7 +8,6 @@
  * content/scenario-edits.js and the other files of this folder.
  */
 import { applyTheme } from '../theme.js';
-import { startLooks } from './look.js';
 import { sections, guidelineById } from '../guidelines.js';
 import { scenarios } from '../../content/scenarios.js';
 import { scenarioEdits } from '../../content/scenario-edits.js';
@@ -118,9 +117,10 @@ function content() {
 
 /**
  * Everything the page shows, read in one go: the viewer's name and roles,
- * a manager's team, those people's entries (numbers only, viewer_entries) and history, and the
- * mentor links the viewer may change: their team's, or for the owner everyone's. Only a
- * manager's own team is shown, never mentees: mentors use the mentoring space (MV-N).
+ * a manager's team (everyone for the owner, MV-P), those people's entries (numbers only,
+ * viewer_entries) and history, and the mentor links the viewer may change: their team's, or for
+ * the owner everyone's. Mentees outside a team are never shown: mentors use the mentoring space
+ * (MV-N).
  */
 async function readSupabaseStats() {
   const me = signedInUserId();
@@ -139,7 +139,10 @@ async function readSupabaseStats() {
     viewer.isOwner ? readAllRows('rpc/owner_people?select=*') : [],
   ]);
   const inTeam = new Set(members.map((member) => member.member_id));
-  const teamPeople = profiles.filter((profile) => profile.id !== me && inTeam.has(profile.id));
+  // The owner sees everyone (MV-P); a manager, their team.
+  const teamPeople = profiles.filter(
+    (profile) => profile.id !== me && (viewer.isOwner || inTeam.has(profile.id)),
+  );
   const label = (person) => ({ id: person.id, label: person.name || UNNAMED });
   // Who the Mentors section offers: the team, or for the owner every account.
   const team = viewer.isOwner ? ownerPeople.map(label) : teamPeople.map(label);
@@ -468,7 +471,6 @@ window.addEventListener('hashchange', () => {
 });
 
 applyTheme();
-startLooks();
 takeGoogleReturn().then((message) => {
   state.message = message;
   render();

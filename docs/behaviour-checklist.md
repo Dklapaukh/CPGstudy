@@ -34,7 +34,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   it says mentoring needs an account (MS-AF, `tests/app.test.js`). Who may reach what:
   `npm run check:schema`.
 - Manager page (`tests/manager.test.js`): a wrong password shows the message; the numbers hold
-  no notes; a mentee outside the team is not shown and the Mentors section stays (MV-N); a
+  no notes; a mentee outside the team is not shown and the Mentors section stays (MV-N); team numbers
+  carry labels for the phone's person cards (MV-Q); a
   person page shows every part; the date range redraws the charts;
   sign out clears the numbers; a sign-in the database no longer accepts signs out. With the
   real database: by hand.

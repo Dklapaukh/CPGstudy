@@ -340,6 +340,14 @@ await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.ed]);
 assert.equal((await as('mgr', 'select * from team_members')).length, 3);
 await as('ed', 'select set_team_member($1, $2, false)', [ids.mgr, ids.ed]);
 assert.equal((await as('mgr', 'select * from team_members')).length, 2);
+// The owner sees everyone's numbers and profiles (MV-P); a manager still sees only their team.
+const ownerSees = new Set(
+  (await as('ed', 'select user_id from viewer_entries()')).map((r) => r.user_id),
+);
+assert.ok(ownerSees.has(ids.ann) && ownerSees.has(ids.ben), 'owner sees everyone');
+assert.equal((await as('ed', 'select * from profiles')).length, 4, 'owner reads every profile');
+const managerSees = (await as('mgr', 'select user_id from viewer_entries()')).map((r) => r.user_id);
+assert.equal(managerSees.includes(ids.ed), false, 'a manager does not see outside their team');
 // Mentors (MV-N): the owner links and unlinks any two people, outside any team, and lists all.
 const before = (await as('ed', 'select * from all_mentor_links()')).length;
 await as('ed', 'select assign_mentor($1, $2)', [ids.ann, ids.ed]);

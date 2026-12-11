@@ -19,18 +19,17 @@ export function supabaseSignInHtml(message, isLoading, emailValue) {
 }
 
 /**
- * What a signed-in account with nobody to see is told: a manager with an empty team, the owner
- * (who manages People and roles here), or anyone else, who is sent to the mentoring space (MV-N).
+ * What a signed-in account with nobody to see is told: the owner (who sees everyone, MV-P), a
+ * manager with an empty team, or anyone else, who is sent to the mentoring space (MV-N).
  */
 export function nobodyYetHtml(name, isManager, isOwner) {
   const who = escapeHtml(name);
+  if (isOwner) {
+    return `<p class="subtitle">${who}, nobody else has an account yet.</p>`;
+  }
   if (isManager) {
     return `<p class="subtitle">${who}, nobody is in your team yet. The app’s owner adds people
       to your team.</p>`;
-  }
-  if (isOwner) {
-    return `<p class="subtitle">${who}, tick yourself Manager in People and roles and add
-      people to your team to see their progress here.</p>`;
   }
   return `<p class="subtitle">${who}, this page is for managers. To see a mentee’s progress,
     open the <a href="mentoring.html">mentoring space</a>. To see a team, ask the app’s owner to

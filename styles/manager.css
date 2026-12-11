@@ -1,5 +1,5 @@
-/* Styles for the manager page (manager.html). Loaded after app.css and built on its colours,
-   so it follows dark mode. Wider than the study app: it is mostly tables, read on a computer. */
+/* Styles for the manager page (manager.html). Loaded after app.css and built on its colour
+   names, set here to the page's own Command look (MV-O), so it follows dark mode. Wider than the study app: it is mostly tables, read on a computer. */
 .manager-container {
   max-width: 64rem;
   margin: 0 auto;
@@ -57,9 +57,6 @@
   display: inline-block;
   padding: 0.7rem 0;
   margin: -0.7rem 0;
-}
-:root[data-theme='dark'] .person-link {
-  color: #5fc79a;
 }
 
 /* Labelled numbers */
@@ -154,13 +151,6 @@
 .chart__slot:hover .chart__hit {
   fill: var(--colour-control);
 }
-.chart {
-  /* One measure per chart, so one colour: the app's green, lighter on the dark background. */
-  --chart-mark: var(--colour-green);
-}
-:root[data-theme='dark'] .chart {
-  --chart-mark: #3fae80;
-}
 .chart-data {
   margin-top: 0.6rem;
   font-size: 0.9rem;
@@ -203,9 +193,6 @@
   margin-left: 0.5em;
   color: var(--colour-green);
   border-color: var(--colour-line);
-}
-:root[data-theme='dark'] .mentor-link .switch-button {
-  color: #4cc38a;
 }
 
 /* The owner's People and roles: one row per account with its boxes on the right. */
@@ -256,4 +243,458 @@
 .people-subtitle {
   font-size: 1rem;
   margin: 1rem 0 0.4rem;
+}
+
+/* Every look: the person page's "‹ Team" is a plain link, not the study app's green bar. */
+:root.manager .manager-container .back-link {
+  display: inline-block;
+  background: none;
+  color: var(--colour-green);
+  padding: 0.5rem 0;
+  font-weight: 600;
+}
+/* Every look: the Mentors form in one row on a wide screen (Mentor, Mentee, button). */
+@media (min-width: 40rem) {
+  :root.manager .mentor-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+    gap: 0.8rem;
+  }
+  :root.manager .mentor-form .button {
+    margin-bottom: 0;
+  }
+}
+:root.manager .mentor-form .text-input {
+  margin-bottom: 0;
+}
+:root.manager .mentor-links {
+  list-style: none;
+  padding: 0;
+}
+/* Every look: a tile's number stays on one line. */
+:root.manager .stat-tile__value {
+  white-space: nowrap;
+}
+/* Every look: names stay on one line in the tables (they scroll sideways on a phone). */
+:root.manager .stats-table tbody th {
+  white-space: nowrap;
+}
+/* Every look: page buttons sized to their words rather than the full width. */
+:root.manager .manager-section .button {
+  width: auto;
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  min-height: 44px;
+}
+:root.manager .person-link {
+  text-decoration: none;
+}
+:root.manager .person-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- The Command look (MV-O): a dark navy side panel on a computer (a top bar on a
+   phone), IBM Plex with monospaced numbers, blue accents. html.manager scopes it to this page
+   and outweighs app.css's colour names, in light and dark. ---------- */
+:root.manager {
+  --colour-background: #f1f4f9;
+  --colour-surface: #fff;
+  --colour-text: #0b1324;
+  --colour-muted: #55627a;
+  --colour-line: #dfe5ee;
+  --colour-control: #eaeff6;
+  --colour-green: #1d4ed8;
+  --look-panel: #0b1324;
+  --look-panel-text: #e6ebf5;
+  --look-panel-muted: #8b98b3;
+  --font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --look-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+:root.manager[data-theme='dark'] {
+  --colour-background: #0a0f1a;
+  --colour-surface: #111827;
+  --colour-text: #e6ebf5;
+  --colour-muted: #94a3bd;
+  --colour-line: #1f2a3d;
+  --colour-control: #172133;
+  --colour-green: #60a5fa;
+  --look-panel: #050912;
+}
+:root.manager body {
+  font-family: var(--font-family);
+}
+:root.manager .manager-container {
+  max-width: none;
+}
+:root.manager .manager-cover {
+  background: var(--look-panel);
+  color: var(--look-panel-text);
+  padding: 0.9rem 1rem;
+  margin: 0 0 1.2rem;
+}
+:root.manager .manager-cover .tracker-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--look-panel-muted);
+  font-weight: 600;
+}
+:root.manager .manager-cover h1 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0;
+}
+:root.manager .manager-cover p {
+  font-size: 0.85rem;
+  color: var(--look-panel-muted);
+  opacity: 1;
+}
+:root.manager .manager-cover small {
+  color: var(--look-panel-muted);
+  opacity: 1;
+}
+:root.manager .manager-cover .switch-button {
+  border: 1px solid #2a3753;
+  border-radius: 6px;
+  color: var(--look-panel-text);
+  min-height: 36px;
+  font-weight: 500;
+}
+:root.manager .manager-cover .switch-button:hover {
+  background: #1a2540;
+}
+/* On a computer the header becomes a side panel the full height of the window. */
+@media (min-width: 56rem) {
+  :root.manager .manager-container {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: start;
+    padding: 0;
+    min-height: 100vh;
+  }
+  :root.manager .manager-container > * {
+    grid-column: 2;
+  }
+  :root.manager .manager-cover {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    margin: 0;
+    padding: 1.4rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+  }
+  :root.manager .manager-cover .top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.6rem;
+    margin-bottom: 1.4rem;
+  }
+  :root.manager .manager-cover .top-bar__buttons {
+    order: 2;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  :root.manager .manager-cover .switch-button {
+    justify-content: flex-start;
+    width: 100%;
+    text-align: left;
+  }
+  :root.manager .manager-cover small {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid #1f2a3d;
+  }
+  :root.manager .manager-cover {
+    display: grid;
+    grid-template-rows: auto auto auto 1fr auto;
+  }
+  :root.manager .manager-cover .top-bar {
+    display: contents;
+  }
+  :root.manager .manager-cover .tracker-label {
+    grid-row: 1;
+  }
+  :root.manager .manager-cover h1 {
+    grid-row: 2;
+    margin-top: 0.5rem;
+  }
+  :root.manager .manager-cover p {
+    grid-row: 3;
+  }
+  :root.manager .manager-cover .top-bar__buttons {
+    grid-row: 4;
+    align-self: start;
+    margin-top: 1.6rem;
+    gap: 0.4rem;
+  }
+  :root.manager .manager-cover small {
+    grid-row: 5;
+  }
+  :root.manager .manager-container > .page-padding {
+    padding: 0 2rem;
+    max-width: 70rem;
+  }
+  :root.manager main.page-padding {
+    padding-top: 1.2rem;
+  }
+}
+:root.manager .section-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+:root.manager .person-name {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+:root.manager .table-wrap,
+:root.manager .manager-section,
+:root.manager .accordion {
+  background: var(--colour-surface);
+  border: 1px solid var(--colour-line);
+  border-radius: 6px;
+  margin: 0.6rem 0;
+}
+:root.manager .manager-section {
+  padding: 0.2rem 1.1rem 1rem;
+}
+:root.manager .stats-table thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 2px solid var(--colour-line);
+}
+:root.manager .stats-table td.stats-table__number {
+  font-family: var(--look-mono);
+  font-size: 0.85rem;
+}
+:root.manager .stats-table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--colour-control) 55%, transparent);
+}
+:root.manager .stats-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+:root.manager .person-link {
+  color: var(--colour-green);
+  font-weight: 600;
+}
+:root.manager .stat-tile {
+  background: var(--colour-surface);
+  border: 1px solid var(--colour-line);
+  border-left: 3px solid var(--colour-green);
+  border-radius: 4px;
+  padding: 0.8rem 1rem;
+}
+:root.manager .stat-tile__label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+:root.manager .stat-tile__value {
+  font-family: var(--look-mono);
+  font-size: 1.35rem;
+  font-weight: 500;
+  margin-top: 0.3rem;
+}
+:root.manager .accordion {
+  border-radius: 6px;
+}
+:root.manager .button {
+  border-radius: 6px;
+}
+/* One measure per chart, so one colour: the page's accent. */
+:root.manager .chart {
+  --chart-mark: var(--colour-green);
+}
+
+/* ---------- Sections as cards, and the phone layout (MV-Q) ---------- */
+/* Each section of the page is one card; the tables and tiles inside it sit flat. */
+:root.manager .stats-section:not(.accordion):not(.team-section),
+:root.manager .manager-section {
+  background: var(--colour-surface);
+  border: 1px solid var(--colour-line);
+  border-radius: 8px;
+  padding: 0.2rem 1.1rem 1rem;
+  margin: 1rem 0;
+}
+:root.manager .stats-section:not(.team-section) .table-wrap {
+  border: 0;
+  border-radius: 0;
+  margin: 0.4rem -0.2rem;
+}
+:root.manager .stats-section:not(.team-section) .stat-tile {
+  background: var(--colour-control);
+  border-color: transparent;
+  border-left-color: var(--colour-green);
+}
+:root.manager .stats-section > .section-title,
+:root.manager .manager-section > .section-title {
+  margin-top: 1rem;
+}
+:root.manager .team-section > .section-title {
+  margin-top: 0.4rem;
+}
+/* The person's whole row (a card on a phone) opens their page, not just the name. */
+:root.manager .team-table tbody tr {
+  position: relative;
+  cursor: pointer;
+}
+:root.manager .team-table .person-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+:root.manager .team-table tbody tr:hover {
+  background: var(--colour-control);
+}
+/* The page title stays on one line. */
+:root.manager .manager-cover .tracker-label {
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  /* Header: the title on its own line, the buttons in a row under the words. */
+  :root.manager .manager-cover {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+  }
+  :root.manager .manager-cover .top-bar {
+    display: contents;
+  }
+  :root.manager .manager-cover .tracker-label {
+    order: 1;
+    margin-bottom: 0.4rem;
+  }
+  :root.manager .manager-cover h1 {
+    order: 2;
+    font-size: 1.1rem;
+  }
+  :root.manager .manager-cover p {
+    order: 3;
+  }
+  :root.manager .manager-cover small {
+    order: 4;
+    margin-top: 0.4rem;
+  }
+  :root.manager .manager-cover .top-bar__buttons {
+    order: 5;
+    margin-top: 0.9rem;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  :root.manager .manager-cover .switch-button {
+    min-height: 40px;
+    padding: 0.3rem 0.8rem;
+  }
+  :root.manager main.page-padding,
+  :root.manager .manager-container > .page-padding {
+    padding: 0 0.75rem;
+  }
+  /* Team: one card per person, the name across the top and labelled numbers in two columns. */
+  :root.manager .team-section .table-wrap {
+    background: none;
+    border: 0;
+    overflow: visible;
+    margin: 0;
+  }
+  :root.manager .team-table,
+  :root.manager .team-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  :root.manager .team-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :root.manager .team-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem 0.6rem;
+    margin: 0 0 0.6rem;
+    padding: 0.7rem 0.9rem 0.6rem;
+    background: var(--colour-surface);
+    border: 1px solid var(--colour-line);
+    border-left: 3px solid var(--colour-green);
+    border-radius: 6px;
+  }
+  :root.manager .team-table tbody tr:nth-child(even) {
+    background: var(--colour-surface);
+  }
+  :root.manager .team-table tbody th {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+    font-size: 1.05rem;
+  }
+  :root.manager .team-table tbody th .person-link::before {
+    content: '›';
+    position: absolute;
+    right: 0.9rem;
+    top: 0.55rem;
+    color: var(--colour-muted);
+    font-size: 1.3rem;
+  }
+  /* Each number under its short label. */
+  :root.manager .team-table tbody td {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+  :root.manager .team-table tbody td::before {
+    content: attr(data-label);
+    font-family: var(--font-family);
+    color: var(--colour-muted);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  /* Last active as a footer line across the card. */
+  :root.manager .team-table tbody td:last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--colour-line);
+    font-size: 0.8rem;
+  }
+  /* Tiles two to a row, so a phone shows more at once. */
+  :root.manager .stat-tiles {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  :root.manager .stat-tile {
+    padding: 0.6rem 0.7rem;
+  }
+  :root.manager .stat-tile__value {
+    font-size: 1.1rem;
+  }
+  :root.manager .stats-section:not(.accordion):not(.team-section),
+  :root.manager .manager-section {
+    padding: 0.1rem 0.9rem 0.9rem;
+  }
+}
+/* Dark text on the light blue buttons of dark mode, so they stay readable. */
+:root.manager[data-theme='dark'] .button:not(.button--secondary):not(.button--google) {
+  color: #0a0f1a;
+}
+:root.manager .mentor-form .button {
+  margin-top: 0.8rem;
+}
+@media (min-width: 40rem) {
+  :root.manager .mentor-form .button {
+    margin-top: 0;
+  }
 }

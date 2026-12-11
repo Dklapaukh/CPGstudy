@@ -39,11 +39,34 @@ const SIGNED_IN_BUTTONS =
   '<button class="switch-button" type="button" data-action="refresh">Refresh</button>' +
   '<button class="switch-button" type="button" data-action="sign-out">Sign out</button>';
 
-/** One table. `headings` are text; `rows` are arrays of ready-made cell markup. */
-function tableHtml(caption, headings, rows) {
+/**
+ * Number cells that carry their column's heading, so a phone can show each row as a card with
+ * the labels beside the numbers (MV-Q). `headings` are text, in the same order as `values`.
+ */
+const labelledCells = (headings, values) =>
+  values
+    .map(
+      (value, index) =>
+        `<td class="stats-table__number" data-label="${escapeHtml(headings[index])}">${value}</td>`,
+    )
+    .join('');
+
+// The team table's column names, shortened for a phone's person cards (MV-Q).
+const TEAM_PHONE_LABELS = [
+  'Incomplete',
+  'Review',
+  'Complete',
+  'Quizzes',
+  'Scenarios',
+  'Scenario score',
+  'Last active',
+];
+
+/** One table. `headings` are text; `rows` are ready-made cell markup; `extraClass` is optional. */
+function tableHtml(caption, headings, rows, extraClass = '') {
   const body = rows.map((row) => `<tr>${row}</tr>`).join('');
   const head = headings.map((heading) => `<th scope="col">${escapeHtml(heading)}</th>`).join('');
-  return `<div class="table-wrap"><table class="stats-table">
+  return `<div class="table-wrap"><table class="stats-table ${extraClass}">
     <caption class="visually-hidden">${escapeHtml(caption)}</caption>
     <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
@@ -156,11 +179,21 @@ export function teamHtml(viewer, rows, scenarios, overTime, extras = { mentors: 
   if (rows.length === 0) {
     return `${header}<main class="page-padding">${viewer.nobodyHtml}${extras.mentors}${extras.owner}</main>`;
   }
+  const headings = [
+    'Person',
+    'Incomplete',
+    'For review',
+    'Complete',
+    'Guideline quizzes done',
+    'Scenarios run',
+    'Scenario score',
+    'Last active',
+  ];
   const tableRows = rows.map(
     (row) =>
       `<th scope="row"><a class="person-link" href="#person-${row.index}">` +
       `${escapeHtml(row.label)}</a></th>` +
-      numberCells([
+      labelledCells(TEAM_PHONE_LABELS, [
         row.incomplete,
         row.review,
         row.complete,
@@ -171,25 +204,12 @@ export function teamHtml(viewer, rows, scenarios, overTime, extras = { mentors: 
       ]),
   );
   return `${header}<main class="page-padding">
-    <h2 class="section-title">Team</h2>
-    ${tableHtml(
-      'Progress of each person',
-      [
-        'Person',
-        'Incomplete',
-        'For review',
-        'Complete',
-        'Guideline quizzes done',
-        'Scenarios run',
-        'Scenario score',
-        'Last active',
-      ],
-      tableRows,
-    )}
+    <section class="stats-section team-section"><h2 class="section-title">Team</h2>
+    ${tableHtml('Progress of each person', headings, tableRows, 'team-table')}
     <p class="stats-note">Guideline counts leave out the Medicines section, which has its own
       numbers on each person’s page. Tap a name for detail. Last active is the last time
       anything was saved on the tracker. Scenario score is the average of each scenario’s
-      latest rated run.</p>
+      latest rated run.</p></section>
     ${extras.mentors}${teamScenariosHtml(scenarios)}
     <section class="stats-section"><h2 class="section-title">Over time</h2>${overTime}</section>
     ${extras.owner}</main>`;

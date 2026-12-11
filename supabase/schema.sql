@@ -179,11 +179,12 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
--- True when the signed-in person may see this person's progress: themselves, a manager whose
--- team they are in, or a mentor they added.
+-- True when the signed-in person may see this person's progress: themselves, the owner (who
+-- sees everyone, MV-P), a manager whose team they are in, or a mentor they added.
 create or replace function private.can_view(person uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select person = auth.uid()
+    or exists (select 1 from public.roles r where r.user_id = auth.uid() and r.role = 'owner')
     or exists (
       select 1 from public.team_members tm
       join public.roles r on r.user_id = tm.manager_id and r.role = 'manager'

@@ -32,7 +32,8 @@ It uses the same guideline data and Supabase account as the study app and is pub
   average guideline quiz score and the average scenario score. On the team page they cover everyone; on a person page, that
   person. "Show these numbers as a table" is under the charts.
 - Guideline counts leave out the Medicines section, because it has its own part of the page.
-- A manager sees only their team (`team_members`), never their own mentees outside it (MV-N). A new account
+- A manager sees only their team (`team_members`), never their own mentees outside it (MV-N);
+  the owner sees everyone (MV-P). On a phone each person is a card (MV-Q). A new account
   is in nobody's team until the owner adds a row (`docs/supabase.md`, "Giving someone a role").
 
 **Mentors and the owner's sections.** The **Mentors** section sits under the team table: pick
@@ -102,13 +103,19 @@ Claude's choices, 16 Nov 2026 (say if any should change):
 - MV-M (owner, 10 Dec 2026): a mentor runs a scenario for their mentee on the mentor's phone and
   saves it to the mentee (`docs/scenarios.md`). The links on the person page carry who it is for.
 - MV-O (owner, 11 Dec 2026: "make the manager page a bit more professional looking and sharp,
-  it can look different to the rest of the app. Let's try a few different looks/layouts"): on
-  trial on the preview, a switcher at the bottom of the page (`src/manager/look.js`,
-  `styles/manager-looks.css`) with Current and three looks, each in light and dark: Clinical
-  (white, slim header bar, fine-bordered cards, teal, Inter), Command (navy side panel on a
-  computer, top bar on a phone, IBM Plex with monospaced numbers, blue) and Report (warm paper,
-  serif titles and numbers, sections divided by rules, dark green). Same content in each. Once
-  the owner picks, that look moves into `manager.css` and the switcher and other looks go.
+  it can look different to the rest of the app. Let's try a few different looks/layouts"; then
+  "Command is my favourite"): three looks were tried on the preview with a switcher (Clinical,
+  Command, Report). Kept: Command, in `manager.css` scoped by `html.manager`: a navy side panel
+  on a computer (a top bar on a phone), IBM Plex with monospaced numbers, blue accents, light
+  and dark. The title "Manager view" never splits. Rejected: Clinical (white, teal, Inter) and
+  Report (warm paper, serif numbers).
+- MV-P (owner, 11 Dec 2026, choosing "Owner sees everyone"): the owner sees every account's
+  progress on this page with no team to fill in (`private.can_view` includes the owner); a
+  manager still sees only their team. Notes stay hidden from everyone.
+- MV-Q (owner, 11 Dec 2026: "optimise the phone view. Probably have cards for individual
+  sections"): each section of the page is a card; on a phone the team table becomes one card per
+  person (name, then Incomplete, Review, Complete, Quizzes, Scenarios, Scenario score, and Last
+  active along the bottom), the whole card opening their page; tiles go two to a row.
 - MV-N (owner, 11 Dec 2026: "take the mentoring content off of the manager page", choosing to
   stop mentors using it, "but I want to be able to allocate Mentees to mentors as a manager/
   owner"): the page is for managers and the owner only; it shows a manager's team, never mentees

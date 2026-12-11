@@ -137,10 +137,10 @@ says it is done.
     rows on the preview; the notes are built (MS-Z).
 16. Done 11 Dec 2026: the owner checked MS-AC to MS-AF on the preview and released the
     mentoring space.
-18. Manager page looks (MV-O): on the preview, open the Manager page on a computer and on your
-    phone. Tap Current, Clinical, Command and Report in the dark bar at the bottom to compare
-    (try light and dark in the study app's Settings > Appearance too). Tell Claude which to keep,
-    or what to mix (for example "Clinical, with Report's big numbers").
+18. Manager page (MV-O to MV-Q): on the preview, check the Command look on your phone and a
+    computer: the person cards on the phone, tapping one opens their page, and as owner you see
+    everyone. Claude made the owner-sees-everyone change on the live Supabase (11 Dec 2026).
+    Say "release" if all is well.
 17a. Done 11 Dec 2026: Claude added `all_mentor_links` and the owner's right to link anyone
     (`assign_mentor`, `unassign_mentor`) to the live Supabase through the owner's connector.
 17. Manager page without mentoring (MV-N): on the preview, open Settings > Staff pages > Manager
@@ -286,8 +286,8 @@ with the `npm-audit` check (feature 27, SEC-D, SEC-E).
    bucket with the first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.
 5. Mentoring space: live 11 Dec 2026. Possible later: reminders for goal dates. On `dev`,
    waiting for the owner on the preview: the manager page for managers and the owner only, the
-   owner linking any two people as mentors (MV-N, `docs/manager.md`; 8.4 item 17), and three
-   looks on trial for the manager page (MV-O; 8.4 item 18).
+   owner linking any two people as mentors (MV-N, `docs/manager.md`; 8.4 item 17), and the
+   Command look, phone cards and the owner seeing everyone (MV-O to MV-Q; 8.4 item 18).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 

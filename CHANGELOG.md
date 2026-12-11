@@ -5,8 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
-- 2026-12-11: Manager page: three looks on trial (Clinical, Command, Report) with a switcher at the
-  bottom of the page, for the owner to pick one (MV-O).
+- 2026-12-11: Manager page: the Command look (navy side panel, IBM Plex), sections as cards and a card per
+  person on a phone; the owner sees everyone's progress (MV-O to MV-Q).
 
 - 2026-12-11: Manager page for managers and the owner only: mentees outside the team are no longer shown and
   the mentoring space's "Full progress" link is gone; the owner can link any two people as mentors (MV-N).
