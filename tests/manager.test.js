@@ -403,6 +403,12 @@ test('page: a wrong password shows the message; the right one shows the team tab
   );
   assert.equal($('main').textContent.includes('Kim'), false, 'a mentee outside the team');
   assert.ok($('[aria-label="Mentors"] #assign-mentor'), 'the manager can still link mentors');
+  // Looks on trial (MV-O): the switcher puts a look on the page and keeps it.
+  assert.equal(doc.documentElement.dataset.look, 'current');
+  click($('.look-switcher [data-look="command"]'));
+  assert.equal(doc.documentElement.dataset.look, 'command');
+  assert.equal($('.look-switcher [data-look="command"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(localStorage.getItem('cpg-manager-look'), 'command');
   assert.equal(doc.querySelector('.person-link[href="#person-0"]').textContent, 'Sam <2026>');
   assert.match(rows[1].textContent, /1\s*1\s*\d+ of \d+/);
   assert.equal(doc.querySelectorAll('svg.chart').length, 3);

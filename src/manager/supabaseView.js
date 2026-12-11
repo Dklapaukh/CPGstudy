@@ -70,9 +70,9 @@ export function mentorsSectionHtml(team, links, message, isOwner = false) {
   const form =
     team.length < 2
       ? ''
-      : `${personSelectHtml('assign-mentor', 'Mentor', team)}
-    ${personSelectHtml('assign-mentee', 'Mentee', team)}
-    <button class="button" type="button" data-action="assign-mentor">Make them their mentor</button>`;
+      : `<div class="mentor-form"><div>${personSelectHtml('assign-mentor', 'Mentor', team)}</div>
+    <div>${personSelectHtml('assign-mentee', 'Mentee', team)}</div>
+    <button class="button" type="button" data-action="assign-mentor">Make them their mentor</button></div>`;
   return `<section class="manager-section" aria-label="Mentors"><h2 class="section-title">Mentors</h2>
     <p class="subtitle">A mentor and their mentee share a space in the Mentoring tab, where the
       mentor sees the mentee’s progress.</p>

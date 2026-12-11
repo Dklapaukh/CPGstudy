@@ -7,7 +7,7 @@
 // address, so it saves on the phone under its own names and never touches the live app's data.
 export const IS_PREVIEW =
   typeof location !== 'undefined' && location.pathname.includes('/preview/');
-const KEY_PREFIX = IS_PREVIEW ? 'preview-' : '';
+export const KEY_PREFIX = IS_PREVIEW ? 'preview-' : '';
 export const STORAGE_KEY = `${KEY_PREFIX}eas-cpg-tracker-v2`;
 export const REQUEST_TIMEOUT_MS = 20000;
 // Set once someone opens a tracker other than the demo on this phone.
