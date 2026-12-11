@@ -31,6 +31,8 @@ import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
 import { renderSettingsScreen } from './views/settingsView.js';
+import { refreshTabBar } from './views/tabBar.js';
+import { loadMentorsOnce } from './mentorEvents.js';
 import { renderScenarioList, renderScenario, scenarioFromHash } from './views/scenarioView.js';
 import { applyAutoReview } from './settingsState.js';
 import { markGuidelineSeen } from './updateState.js';
@@ -256,6 +258,7 @@ export function enterTracker() {
   clearHash();
   route();
   syncNow();
+  loadMentorsOnce(refreshTabBar); // the Mentoring tab shows for someone with a mentor or mentee
 }
 
 /**

@@ -39,6 +39,8 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
 
 Owner, 8 Dec 2026:
 
+- MS-K (owner, 11 Dec 2026): a third tab, Mentoring, for someone with a mentor or mentee; it
+  opens the mentoring space (`docs/mentoring.md`).
 - NV-A: bottom tab bar Guidelines · Activities · Skills, icon and label; the top bar keeps the
   title, streak rat and Settings.
 - NV-B: Activities lists the quizzes separately, not grouped: Medicines quiz, Guideline quiz,

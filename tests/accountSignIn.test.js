@@ -109,6 +109,9 @@ test('Start studying opens the account and uploads the shift with the sign-in to
   assert.equal(save.headers.Authorization, `Bearer ${token}`);
   assert.ok(save.body.some((entry) => entry.id === DAYS_OFF_ENTRY_ID));
   assert.match(savedRows[0].n, /"shift":"red"/);
+  const tabs = [...document.querySelectorAll('.tab-bar a')].map((tab) => tab.textContent);
+  assert.deepEqual(tabs, ['Guidelines', 'Activities', 'Mentoring'], 'a mentor has Mentoring');
+  assert.ok($('.tab-bar a[href="mentoring.html"]'));
 });
 
 test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', async () => {

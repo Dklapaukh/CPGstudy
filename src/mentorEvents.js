@@ -18,6 +18,7 @@ import { escapeHtml } from './logic.js';
 import { MESSAGES } from './constants.js';
 
 const MENTORING_PAGE = 'mentoring.html';
+const MENTORING_TAB_KEY_PREFIX = 'cpg-mentoring-tab-';
 const UNNAMED = 'No name yet';
 export const MENTOR_MESSAGES = {
   CODE_NEEDED: 'Please type your mentor’s code.',
@@ -66,10 +67,39 @@ async function loadLinks(redraw) {
     now.message = failureMessage(error);
   }
   now.isLoading = false;
+  if (!now.message) rememberHasLinks(now.links.length > 0);
   redraw();
 }
 
-/** Loads the links the first time Settings shows for this account. */
+/** The storage key for whether this account had mentor links when last read. */
+const hasLinksKey = () => `${MENTORING_TAB_KEY_PREFIX}${state.passcode}`;
+
+/** Keeps whether the account has mentor links, so the Mentoring tab shows at once next time. */
+function rememberHasLinks(hasLinks) {
+  try {
+    if (hasLinks) localStorage.setItem(hasLinksKey(), '1');
+    else localStorage.removeItem(hasLinksKey());
+  } catch {
+    // storage blocked: the tab appears once the links are read, as the first time
+  }
+}
+
+/**
+ * True when the open account mentors someone or has a mentor, so the tab bar shows Mentoring
+ * (feature 31): from the links once read, before that from the last time they were read.
+ */
+export function hasMentoringLinks() {
+  if (!state.isAccount) return false;
+  const { links } = current();
+  if (links !== null) return links.length > 0;
+  try {
+    return localStorage.getItem(hasLinksKey()) === '1';
+  } catch {
+    return false; // storage blocked: shown once the links are read
+  }
+}
+
+/** Loads the links the first time they are needed for this account (Settings, the tab bar). */
 export function loadMentorsOnce(redraw) {
   const now = current();
   if (state.isAccount && now.links === null && !now.isLoading) loadLinks(redraw);

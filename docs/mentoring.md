@@ -7,6 +7,8 @@ owner has tried it (MS-J).
 
 ## How it works
 
+- **Getting there:** the Mentoring tab, third in the study app's tab bar, for anyone with a
+  mentor or mentee (MS-K); or Settings > Mentors.
 - **Who:** each mentor link (made with a mentor code, or by a manager) has one space, shared by
   just those two people. Someone with several mentors or mentees picks the person at the top.
   Removing the link deletes its space, so Remove asks first.
@@ -63,5 +65,9 @@ it, and only the mentor reach `mentor_note`.
   identify a patient (names, addresses, dates of birth, NHIs, exact times and places).
 - MS-I (Claude, 11 Dec 2026): changes by the other person show when the page is reopened or
   Refresh is tapped; there is no live updating (as the manager page).
+- MS-K (owner, 11 Dec 2026): someone with a mentor or mentee has Mentoring as the third tab of
+  the study app's tab bar, opening the space; the space shows the same tab bar, Mentoring
+  current. The links are read when the account opens and remembered on the phone, so the tab
+  shows at once next time.
 - MS-J (owner, 11 Dec 2026): function first, then a design pass; the space should look and feel
   slightly different from the study app.

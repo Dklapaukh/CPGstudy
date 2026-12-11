@@ -1,9 +1,11 @@
 /*
  * The app's top bar (title, streak rat, Settings) on the two tab homes, and the bottom tab bar
- * (Guidelines · Activities) on the screens that show it (docs/navigation.md, NV-A, NV-J).
- * Depends on constants.js and streakView.js.
+ * (Guidelines · Activities, then Mentoring for someone with a mentor or mentee, feature 31) on
+ * the screens that show it (docs/navigation.md, NV-A, NV-J).
+ * Depends on constants.js, streakView.js and mentorEvents.js.
  */
 import { streakButtonHtml } from './streakView.js';
+import { hasMentoringLinks } from '../mentorEvents.js';
 import { TAB, ACTIVITIES_HASH, SETTINGS_HASH } from '../constants.js';
 
 // A standard cog for the Settings button at the right of the top bar.
@@ -30,6 +32,14 @@ const TABS = [
   },
 ];
 
+// The Mentoring tab opens the mentoring space, a page of its own (docs/mentoring.md).
+const MENTORING_TAB = {
+  tab: 'mentoring',
+  href: 'mentoring.html',
+  label: 'Mentoring',
+  icon: `${ICON_START}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg>`,
+};
+
 /** The address of a tab's home, for Back links that return to it. */
 export const tabHomeHref = (tab) => TABS.find((entry) => entry.tab === tab).href;
 
@@ -45,13 +55,37 @@ export function topBarHtml() {
     </div></div>`;
 }
 
+/** The tab links, `activeTab` marked as the current page; `hrefOf` gives each tab's address. */
+function tabLinksHtml(tabs, activeTab, hrefOf) {
+  return tabs
+    .map(({ tab, href, label, icon }) => {
+      const current = tab === activeTab ? ' aria-current="page"' : '';
+      return `<a class="tab-bar__tab" href="${hrefOf(href)}"${current}><span class="tab-bar__pill">${icon}</span>${label}</a>`;
+    })
+    .join('');
+}
+
 /** The bottom tab bar, with `activeTab` marked as the current page. */
 export function tabBarHtml(activeTab) {
-  const links = TABS.map(({ tab, href, label, icon }) => {
-    const current = tab === activeTab ? ' aria-current="page"' : '';
-    return `<a class="tab-bar__tab" href="${href}"${current}><span class="tab-bar__pill">${icon}</span>${label}</a>`;
-  }).join('');
+  const tabs = hasMentoringLinks() ? [...TABS, MENTORING_TAB] : TABS;
+  const links = tabLinksHtml(tabs, activeTab, (href) => href);
+  return `<nav class="tab-bar" aria-label="Sections of the app" data-tab="${activeTab}">${links}</nav>`;
+}
+
+/**
+ * The same tab bar on the mentoring page (mentoring.html), Mentoring current; the other tabs
+ * lead back into the study app.
+ */
+export function mentoringPageTabBarHtml() {
+  const hrefOf = (href) => (href === MENTORING_TAB.href ? href : `./${href === '#' ? '' : href}`);
+  const links = tabLinksHtml([...TABS, MENTORING_TAB], MENTORING_TAB.tab, hrefOf);
   return `<nav class="tab-bar" aria-label="Sections of the app">${links}</nav>`;
+}
+
+/** Draws the tab bar on screen again, as it was, once the mentor links are read. */
+export function refreshTabBar() {
+  const bar = document.querySelector('.tab-bar');
+  if (bar) bar.outerHTML = tabBarHtml(bar.dataset.tab);
 }
 
 /**

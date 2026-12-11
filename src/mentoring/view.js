@@ -1,7 +1,7 @@
 /*
  * Drawing the mentoring space (feature 31, docs/mentoring.md): the page as markup from one view
  * object, so main.js redraws the whole page after every change. Everything typed by a person
- * is escaped. Depends on items.js, logic.js and staffSupabase.js.
+ * is escaped. Depends on items.js, logic.js, staffSupabase.js and views/tabBar.js.
  */
 import {
   KIND,
@@ -19,6 +19,7 @@ import {
 } from './items.js';
 import { escapeHtml } from '../logic.js';
 import { staffSignInHtml } from '../staffSupabase.js';
+import { mentoringPageTabBarHtml } from '../views/tabBar.js';
 
 export const SECTIONS = [
   { id: 'overview', name: 'Overview' },
@@ -383,5 +384,5 @@ export function pageHtml(view) {
   if (view.isLoading && !view.pairs.length) body = '<p class="ms-muted ms-main">Loading…</p>';
   else if (!view.pair) body = noLinksHtml();
   else body = spaceHtml(view);
-  return headerHtml(view) + message + body;
+  return headerHtml(view) + message + body + mentoringPageTabBarHtml();
 }
