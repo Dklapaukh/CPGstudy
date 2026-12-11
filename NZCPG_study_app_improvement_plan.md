@@ -135,20 +135,11 @@ says it is done.
 13. Done 11 Dec 2026: the owner tried it on the preview; the notes are built (MS-S to MS-V).
 15. Done 11 Dec 2026: the owner checked the Charcoal header, the Overview home and structure
     rows on the preview; the notes are built (MS-Z).
-16. On the preview's mentoring page, as the mentor, with your mentee (or a second account) on
-    another phone:
-    1. Mentee adds something to discuss. Mentor: open the study app; the Mentoring tab has a red
-       dot. Open Mentoring: To discuss says "New". Open it, go back home: "New" has gone (MS-AC).
-    2. Mentor: Scenarios, "Run it with them" on one, Finish and save to the mentee. The message
-       says "Added to your Timeline together", and What next offers "‹ Back to Mentoring". Tap it:
-       the Timeline has "Ran … together, N%" (MS-AD).
-    3. Overview, "Save a summary": check both names and every section, without My notes. Tap
-       "Print or save as PDF" and save a PDF (MS-AE). In Settings > Mentors, tap Remove, read the
-       question (it mentions the summary) and tap Cancel.
-    4. Also the earlier checks: the header has only the Settings cog ("‹ Mentoring" leads back);
-       section cards two to a row, each icon its own colour; Scenarios says "N of M run".
-    Then say "release" (it goes live with Continue with Microsoft's removal), or tell Claude
-    what to change.
+16. Checked by the owner on 11 Dec 2026, apart from one fix since: on the preview, open
+    Mentoring, tap Guidelines (or Activities) in its bottom bar: the study app's bar should now
+    show the Mentoring tab within a second or two (it is read on every opening, not only at
+    sign-in). Then say "release" (it goes live with Continue with Microsoft's removal), or tell
+    Claude what to change.
 
 **Supabase checks (Supabase > SQL Editor)**
 
