@@ -75,7 +75,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 21   | Scenario levels, openings, variation cards and competency ratings, `docs/scenario-variations.md` | Built 26 Nov 2026 (SC-N to SC-P, SC-R, SC-U); SC-Q dropped |
 | 22   | Level benchmark and "move on" sets, 5 scenarios per learner level (SC-L) | Built 26 Nov 2026; numbered levels, two up next 3 Dec 2026 (SC-W, SC-X) |
 | 23   | Anonymised jobs: kept outside the app (SharePoint page and work form), `docs/anonymised-jobs.md` | Built 26 Nov 2026; Option C 28 Nov 2026 (AJ-L) |
-| 24   | Streak days off: 4:4, 3:3, custom cycle or weekday roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L); custom rosters on `dev` 11 Dec 2026 (ST-M, ST-N) |
+| 24   | Streak days off: 4:4, 3:3, custom cycle or weekday roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L); custom rosters on `dev` 11 Dec 2026 (ST-M to ST-O) |
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Live 5 Dec 2026; Apps Script removed 7 Dec (SB-O) |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check on `dev` 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
@@ -260,7 +260,7 @@ addresses. Released 11 Dec 2026 after the owner's checks on the preview: the men
 
 **Next.**
 
-0. Custom rosters (feature 24, ST-M, ST-N): on `dev`, waiting for the owner on the preview.
+0. Custom rosters (feature 24, ST-M to ST-O): on `dev`, waiting for the owner on the preview.
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.
 2. Editors review the 9 new Complex scenarios (`docs/scenarios.md`). Ideas not yet written: anaphylaxis needing IV

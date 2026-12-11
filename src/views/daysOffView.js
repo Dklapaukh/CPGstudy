@@ -1,5 +1,5 @@
 /*
- * The "Streak days off" group of Settings > General (feature 24): the roster (4 on, 4 off by
+ * The "Roster" group of Settings > General (feature 24): the roster (4 on, 4 off by
  * shift colour; 3 on, 3 off by today's day of the cycle; a custom cycle of days ticked on or off,
  * saved with Save roster; or days of the week off) and days marked off by hand, with a
  * Remove button for each run of them. Its listeners are attached here; `redraw` (from
@@ -49,7 +49,7 @@ function patternRowHtml(pattern) {
     ${option(ROSTER_PATTERN.FOUR_FOUR, '4 on, 4 off', pattern === ROSTER_PATTERN.FOUR_FOUR)}
     ${option(ROSTER_PATTERN.THREE_THREE, '3 on, 3 off', pattern === ROSTER_PATTERN.THREE_THREE)}
     ${option(ROSTER_PATTERN.CUSTOM, 'Custom cycle', pattern === ROSTER_PATTERN.CUSTOM)}
-    ${option(ROSTER_PATTERN.WEEKLY, 'Days of the week off', pattern === ROSTER_PATTERN.WEEKLY)}
+    ${option(ROSTER_PATTERN.WEEKLY, 'Days of the week', pattern === ROSTER_PATTERN.WEEKLY)}
     </select></label>`;
 }
 
@@ -81,12 +81,17 @@ function currentCustomDraft(roster, today) {
   return { days: '1'.repeat(half) + '0'.repeat(half), todayIs: null };
 }
 
-/** A round button for one day; `pressed` fills it in. */
-const dayChipHtml = (data, text, pressed, label) =>
-  `<button class="filter-chip days-off-chip" type="button" ${data}
-    aria-pressed="${pressed}" aria-label="${label}">${text}</button>`;
+/**
+ * A button for one day, saying On or Off as well as being filled in (on) or dashed (off), so the
+ * colour is never the only sign.
+ */
+const dayChipHtml = (data, name, on) =>
+  `<button class="day-chip${on ? ' day-chip--on' : ''}" type="button" ${data}
+    aria-pressed="${on}" aria-label="${name}: ${on ? 'on shift' : 'day off'}">
+    <span class="day-chip__name">${name}</span>
+    <span class="day-chip__state">${on ? 'On' : 'Off'}</span></button>`;
 
-/** The custom cycle: its length, a button per day (filled = off), today's day and Save roster. */
+/** The custom cycle: its length, a button per day (tap the days on), today's day and Save roster. */
 function customRowsHtml(roster, today) {
   const draft = currentCustomDraft(roster, today);
   const length = draft.days.length;
@@ -99,22 +104,16 @@ function customRowsHtml(roster, today) {
         CUSTOM_CYCLE_DAYS.MIN + i === length,
       ),
   );
-  const chips = [...draft.days].map((mark, index) => {
-    const state = mark === '1' ? 'on' : 'off';
-    return dayChipHtml(
-      `data-custom-day="${index}"`,
-      index + 1,
-      mark === '0',
-      `Day ${index + 1}: ${state}`,
-    );
-  });
+  const chips = [...draft.days].map((mark, index) =>
+    dayChipHtml(`data-custom-day="${index}"`, `Day ${index + 1}`, mark === '1'),
+  );
   const days = Array.from({ length }, (_, index) =>
     option(index + 1, `Day ${index + 1}`, draft.todayIs === index + 1),
   );
   return `<label class="settings-row"><span>Days in the cycle</span>
     <select class="settings-select" id="custom-length">${lengths.join('')}</select></label>
-    <p class="settings-hint">Tap the days off in the cycle.</p>
-    <div class="days-off-chips">${chips.join('')}</div>
+    <p class="settings-hint">Tap the days you work in the cycle.</p>
+    <div class="day-chips">${chips.join('')}</div>
     <label class="settings-row"><span>Today is</span>
     <select class="settings-select" id="custom-today">${option('', 'Choose', !draft.todayIs)}
     ${days.join('')}</select></label>
@@ -123,16 +122,15 @@ function customRowsHtml(roster, today) {
     <p class="settings-hint" id="custom-message" role="status"></p>`;
 }
 
-/** Days of the week off: a button per day (filled = off), saved at each tap. */
+/** Days of the week: a button per day (tap the days on), saved at each tap. */
 function weeklyRowsHtml(roster) {
   const daysOff = roster ? roster.daysOff : [];
   const chips = WEEKDAY_NAMES.map((name, index) => {
-    const off = daysOff.includes(index);
-    const label = `${name}: ${off ? 'off' : 'on'}`;
-    return dayChipHtml(`data-weekday="${index}"`, name.slice(0, 3), off, label);
+    const on = !daysOff.includes(index);
+    return dayChipHtml(`data-weekday="${index}"`, name.slice(0, 3), on);
   });
-  return `<p class="settings-hint">Tap the days you have off every week.</p>
-    <div class="days-off-chips">${chips.join('')}</div>`;
+  return `<p class="settings-hint">Tap the days you work every week.</p>
+    <div class="day-chips">${chips.join('')}</div>`;
 }
 
 /** The sentence saying where today falls in the saved roster, or '' with none. */
@@ -181,12 +179,12 @@ function markFormHtml(today) {
     </div><p class="settings-hint" id="days-off-message" role="status"></p>`;
 }
 
-/** The whole "Streak days off" group. */
+/** The whole "Roster" group. */
 export function daysOffHtml() {
   const today = todayNumber();
   const { roster, extraDays } = savedDaysOff();
   return settingsGroupHtml(
-    'Streak days off',
+    'Roster',
     `<p class="settings-hint">A day off neither adds to your streak nor breaks it. A quiz on a
     day off still counts.</p>
     ${rosterHtml(roster, today)}

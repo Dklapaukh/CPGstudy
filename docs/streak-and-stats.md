@@ -21,23 +21,25 @@
 ## Days off (feature 24)
 
 A day off neither adds to the streak nor breaks it; a quiz finished on one still counts as a
-study day. Set in Settings > General, "Streak days off" (`src/views/daysOffView.js`); the logic is
+study day. Set in Settings > General, "Roster" (`src/views/daysOffView.js`); the logic is
 `src/daysOffState.js`. Saved as one extra entry, `study-days-off` (note = `{ roster, extraDays }`),
 so it belongs to the tracker and every phone on it shares it.
 
-- **Roster:** No roster, 4 on, 4 off, 3 on, 3 off, Custom cycle, or Days of the week off.
+- **Roster:** No roster, 4 on, 4 off, 3 on, 3 off, Custom cycle, or Days of the week.
   - **4 on, 4 off:** choose the shift. First days on (owner): Green 1 Dec 2026, Red 3 Dec,
     Brown 5 Dec, Blue 7 Dec; each repeats every 8 days (`FOUR_FOUR_SHIFTS` in
     `src/constants.js`). Saved as the shift's name, so a wrong date is fixed in one place.
   - **3 on, 3 off:** "Today is" day 1 to 6 of the cycle (days 1 to 3 on). Saved as the day
     number of a first day on.
   - **Custom cycle:** "Days in the cycle" (2 to 16, starting at 8: 4 on, 4 off), a round button
-    per day of the cycle (tap the days off; filled is off), "Today is" day 1 to the cycle's
+    per day of the cycle (tap the days you work), "Today is" day 1 to the cycle's
     length, then Save roster (nothing is saved until then; without today's day it says to choose
     it). Saved as `{ pattern: 'custom', anchor, days }`, `days` a string of '1' (on) and '0' (off),
     `anchor` the day number of the cycle's day 1.
-  - **Days of the week off:** a button per weekday, Monday first (tap the days off every week;
-    filled is off), saved at each tap as `{ pattern: 'weekly', daysOff: [0 to 6] }`, Monday 0.
+  - Each day's button says On (filled green) or Off (dashed, muted) in words, so colour is never
+    the only sign.
+  - **Days of the week:** a button per weekday, Monday first (tap the days you work every
+    week), saved at each tap as `{ pattern: 'weekly', daysOff: [0 to 6] }`, Monday 0.
   - A line says where today falls, such as "Today is day 2 of 8: on shift." or, for days of the
     week, "Today, Friday: on shift."
   - An app from before custom rosters reads a custom or weekly roster as no roster.
@@ -85,7 +87,9 @@ Read only, drawn from what is already saved (`src/views/dataView.js`):
   "Not on a shift roster" for anyone without one.
 - ST-M (owner, 11 Dec 2026): custom rosters, both a cycle with each day ticked ("Build options 1
   and 3, max 16 day cycle": a custom cycle of 2 to 16 days, and days of the week off). Claude
-  chose: filled means a day off in both; the cycle is saved with Save roster, the weekdays at
+  chose: the cycle is saved with Save roster, the weekdays at
   each tap; a new cycle starts as 8 days, 4 on and 4 off.
 - ST-N (owner, 11 Dec 2026): sign-up offers "Custom roster (set it up later in Settings >
   General)", saved as no roster; the custom set-up lives only in Settings.
+- ST-O (owner, 11 Dec 2026): the group is headed "Roster"; you tap the days on, not the days off,
+  and those are highlighted; each day says On or Off, not just a colour.

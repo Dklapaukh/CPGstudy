@@ -82,9 +82,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Streak: the first finished activity of the day (any quiz, or a scenario run) shows the
   celebration and lights the rat; later ones do not; Settings > Data shows the streak, study
   days and stats (`tests/streak.test.js` for the sums).
-- Streak days off: Settings > General sets a 4:4 or 3:3 roster, a custom cycle (2 to 16 days, the
-  days off tapped, today's day chosen, then Save roster) or days of the week off (saved at each
-  tap); the line under it says where today falls (`tests/app.test.js`).
+- Roster: Settings > General sets a 4:4 or 3:3 roster, a custom cycle (2 to 16 days, the days on
+  tapped, today's day chosen, then Save roster) or days of the week (the days on tapped, saved at
+  each tap); each day says On or Off; the line under it says where today falls (`tests/app.test.js`).
 - Editor page (`tests/editor.test.js`): sign in, tap a text to edit it, Edit all, leave out,
   undo; scenarios edited in place, new and deleted; a benchmark set changed and reset; no job sections; Needs
   review after a guidelines change.

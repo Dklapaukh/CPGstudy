@@ -923,11 +923,11 @@ test('the Settings screen changes the appearance and sets the review days with t
     [...dom.window.document.querySelectorAll('details.settings-group')].every((g) => !g.open),
   );
   assert.equal(group('Appearance'), null);
-  group('Streak days off').open = true;
+  group('Roster').open = true;
   await sleep(10);
   group('Review after Complete').open = true;
   await sleep(10);
-  assert.equal(group('Streak days off').open, false, 'only one group open at a time');
+  assert.equal(group('Roster').open, false, 'only one group open at a time');
   const page = dom.window.document.documentElement.dataset;
   const setAppearance = (name, value) => {
     const select = $(`[data-appearance="${name}"]`);
@@ -1025,7 +1025,9 @@ test('Settings sets a custom cycle and days of the week off', async () => {
   choose('#custom-length', '5');
   assert.equal($$('[data-custom-day]').length, 5);
   click($('[data-custom-day="1"]'));
-  assert.equal($('[data-custom-day="1"]').getAttribute('aria-pressed'), 'true', 'day 2 is off');
+  assert.equal($('[data-custom-day="1"]').getAttribute('aria-pressed'), 'false', 'day 2 is off');
+  assert.match($('[data-custom-day="1"]').textContent, /Off/, 'it says Off, not only a colour');
+  assert.match($('[data-custom-day="0"]').textContent, /On/);
   click($('#custom-save'));
   assert.match($('#custom-message').textContent, /today is/, 'today must be chosen first');
   choose('#custom-today', '2');
@@ -1035,7 +1037,8 @@ test('Settings sets a custom cycle and days of the week off', async () => {
   choose('#roster-pattern', 'weekly');
   click($('[data-weekday="6"]'));
   assert.deepEqual(daysOff().roster, { pattern: 'weekly', daysOff: [6] }, 'Sunday off');
-  assert.equal($('[data-weekday="6"]').getAttribute('aria-pressed'), 'true');
+  assert.equal($('[data-weekday="6"]').getAttribute('aria-pressed'), 'false');
+  assert.match($('[data-weekday="6"]').textContent, /Off/);
   choose('#roster-pattern', '');
   dom.window.location.hash = '';
   await sleep(30);

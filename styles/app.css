@@ -880,16 +880,40 @@ body:has(.tab-bar) {
   min-height: 44px;
   font-size: 1rem;
 }
-.days-off-chips {
+.day-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-bottom: 0.4rem;
 }
-.days-off-chip {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.4rem 0.6rem;
+/* One day of a custom or weekly roster: On is filled green, Off is dashed and muted, and each
+   says On or Off in words, so the colour is never the only sign. */
+.day-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0.3rem 0.5rem;
+  border: 2px dashed var(--colour-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--colour-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.day-chip__name {
+  font-size: 0.8rem;
+}
+.day-chip__state {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.day-chip--on {
+  border: 2px solid var(--colour-green);
+  background: var(--colour-green);
+  color: #fff;
 }
 .days-off-list {
   margin: 0;
