@@ -3,7 +3,7 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-11 (mentoring space)
 
 - 2026-12-11: Mentoring tab for everyone: with nobody linked it opens "Start mentoring" (show a code
   or type your mentor's); on the demo it says an account is needed (MS-AF).

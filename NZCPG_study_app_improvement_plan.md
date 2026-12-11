@@ -82,7 +82,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
-| 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Built on `dev` 11 Dec 2026 (MS-A to MS-AE); waiting for the owner on the preview           |
+| 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 
 ### 8.2 Decisions
 
@@ -135,20 +135,8 @@ says it is done.
 13. Done 11 Dec 2026: the owner tried it on the preview; the notes are built (MS-S to MS-V).
 15. Done 11 Dec 2026: the owner checked the Charcoal header, the Overview home and structure
     rows on the preview; the notes are built (MS-Z).
-16. On the preview (MS-AC to MS-AE were checked on 11 Dec 2026), the Mentoring tab for everyone
-    (MS-AF):
-    1. As the mentor: open Mentoring, tap Guidelines in its bottom bar, then Activities: the
-       Mentoring tab stays in the bar each time.
-    2. With an account that has no mentor or mentee (or a second Google or email account): tap
-       Mentoring. "Start mentoring" shows. Tap "Show my code": a code shows with Refresh. On
-       another phone or browser with a different account, also unlinked, type that code under
-       "I have a mentor" and tap "Add my mentor": the shared space opens. Back on the first
-       one, tap Refresh: the space opens there too. Remove the link afterwards in Settings >
-       Mentors if it was only a test.
-    3. Open the preview in a private window (the demo): the Mentoring tab is there and says
-       mentoring needs an account, with Make an account.
-    Then say "release" (it goes live with Continue with Microsoft's removal), or tell Claude
-    what to change.
+16. Done 11 Dec 2026: the owner checked MS-AC to MS-AF on the preview and released the
+    mentoring space.
 
 **Supabase checks (Supabase > SQL Editor)**
 
@@ -264,8 +252,9 @@ Goal: a programmer who does not know the project can read any function once and 
 UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J, CM-A;
 `docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
 is live. Study baseline recorded: all 0 (8.4 item 6). Anonymised jobs (23) wait for the two
-addresses. On `dev`, not yet released: the mentoring space (feature 31, `docs/mentoring.md`,
-MS-A to MS-AF, its table on the live Supabase) and Continue with Microsoft (SB-Q).
+addresses. Released 11 Dec 2026 after the owner's checks on the preview: the mentoring space
+(feature 31, `docs/mentoring.md`, MS-A to MS-AF), with Continue with Microsoft taken off again
+(SB-Q).
 
 **Next.**
 
@@ -279,10 +268,7 @@ MS-A to MS-AF, its table on the live Supabase) and Continue with Microsoft (SB-Q
    tables, the old passcode step, `scripts/sheet-to-supabase.js` and their tests; rename
    `state.passcode` (it holds the account id) in the same change.
 4. The security checklist (feature 27, `docs/security.md`); 8.5 items 1, 3 and 4 any time.
-5. Mentoring space: MS-AC to MS-AE checked by the owner; on `dev`, waiting for the owner on the
-   preview (8.4 item 16): the Mentoring tab for everyone, with Start mentoring for someone with
-   nobody linked (MS-AF); then it can be released. Possible later: reminders
-   for goal dates.
+5. Mentoring space: live 11 Dec 2026. Possible later: reminders for goal dates.
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 
