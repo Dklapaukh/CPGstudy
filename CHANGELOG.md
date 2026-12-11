@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+## Release 2026-12-11 (manager page: home, Command look, Set their study)
+
 - 2026-12-11: Manager page home with cards (Team, Overall, Mentors, Reset); managers add to Learn next and
   recommend scenarios (shown atop Scenarios until run); the owner deletes accounts; Learn next holds 10 (MV-S).
 
