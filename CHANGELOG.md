@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Manager page for managers and the owner only: mentees outside the team are no longer shown and
+  the mentoring space's "Full progress" link is gone; the owner can link any two people as mentors (MV-N).
+
 ## Release 2026-12-11 (custom rosters, Content Security Policy)
 
 - 2026-12-11: Settings group "Streak days off" is now "Roster"; custom and weekday rosters tap the days on, each

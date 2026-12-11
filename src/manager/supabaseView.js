@@ -1,6 +1,6 @@
 /*
  * Manager page markup used only with Supabase sign-in (feature 25, docs/supabase.md): the sign-in
- * screen, the note when an account sees nobody yet, a manager's Mentors section (SB-E) and the
+ * screen, the note when an account sees nobody yet, the Mentors section (SB-E, MV-N) and the
  * owner's password reset (SB-H). Names come from people's accounts, so they are escaped.
  * Depends on staffSupabase.js, staffPage.js, logic.js, constants.js and view.js.
  */
@@ -12,17 +12,30 @@ import { coverHtml } from './view.js';
 
 /** The sign-in screen. */
 export function supabaseSignInHtml(message, isLoading, emailValue) {
-  return `${coverHtml('Study progress of your team or mentees')}
+  return `${coverHtml('Study progress of your team')}
     <main class="page-padding manager-narrow">
     ${staffSignInHtml(message, isLoading, emailValue)}
     <p class="ai-notice">${escapeHtml(MESSAGES.AI_NOTICE)}</p></main>`;
 }
 
-/** What a signed-in account with nobody to see is told. */
-export const nobodyYetHtml = (name) => `<p class="subtitle">${escapeHtml(name)}, nobody’s
-  progress is shared with you yet. A mentee adds you in the study app (Settings, Account,
-  “Add a mentor”) with a code from your app. To see a team, ask the app’s owner to make you a
-  manager.</p>`;
+/**
+ * What a signed-in account with nobody to see is told: a manager with an empty team, the owner
+ * (who manages People and roles here), or anyone else, who is sent to the mentoring space (MV-N).
+ */
+export function nobodyYetHtml(name, isManager, isOwner) {
+  const who = escapeHtml(name);
+  if (isManager) {
+    return `<p class="subtitle">${who}, nobody is in your team yet. The app’s owner adds people
+      to your team.</p>`;
+  }
+  if (isOwner) {
+    return `<p class="subtitle">${who}, tick yourself Manager in People and roles and add
+      people to your team to see their progress here.</p>`;
+  }
+  return `<p class="subtitle">${who}, this page is for managers. To see a mentee’s progress,
+    open the <a href="mentoring.html">mentoring space</a>. To see a team, ask the app’s owner to
+    make you a manager.</p>`;
+}
 
 /** A drop-down of people: [{ id, label }]. */
 function personSelectHtml(id, label, people) {
@@ -36,11 +49,12 @@ function personSelectHtml(id, label, people) {
 }
 
 /**
- * A manager's Mentors section: who mentors whom in their team, with Remove, and a form to make
- * one person the mentor of another. `team` is [{ id, label }]; `links` the rows of
- * team_mentor_links(); `message` the last result.
+ * The Mentors section: who mentors whom, with Remove, and a form to make one person the mentor
+ * of another. A manager sees and picks from their team; the owner, everyone (MV-N). `team` is
+ * [{ id, label }]; `links` the rows of team_mentor_links() or all_mentor_links(); `message` the
+ * last result.
  */
-export function mentorsSectionHtml(team, links, message) {
+export function mentorsSectionHtml(team, links, message, isOwner = false) {
   const rows = links
     .map(
       (link) => `<li class="mentor-link">${escapeHtml(link.mentor_name || 'No name yet')} mentors
@@ -52,7 +66,7 @@ export function mentorsSectionHtml(team, links, message) {
     .join('');
   const list = rows
     ? `<ul class="mentor-links">${rows}</ul>`
-    : '<p class="subtitle">Nobody in your team has a mentor from your team yet.</p>';
+    : `<p class="subtitle">${isOwner ? 'Nobody has a mentor yet.' : 'Nobody in your team has a mentor from your team yet.'}</p>`;
   const form =
     team.length < 2
       ? ''
@@ -60,7 +74,8 @@ export function mentorsSectionHtml(team, links, message) {
     ${personSelectHtml('assign-mentee', 'Mentee', team)}
     <button class="button" type="button" data-action="assign-mentor">Make them their mentor</button>`;
   return `<section class="manager-section" aria-label="Mentors"><h2 class="section-title">Mentors</h2>
-    <p class="subtitle">A mentor sees their mentee’s progress, read only, on this page.</p>
+    <p class="subtitle">A mentor and their mentee share a space in the Mentoring tab, where the
+      mentor sees the mentee’s progress.</p>
     ${warningHtml(message)}${list}${form}</section>`;
 }
 

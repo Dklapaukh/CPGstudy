@@ -136,12 +136,12 @@ export function statsFromSupabase(people, entries, historyRows) {
 }
 
 /**
- * What the signed-in person may do on the page, from their own roles rows and whether they
- * mentor anyone: { isManager, isOwner, role } with role 'manager', 'mentor' or '' (neither).
+ * What the signed-in person may do on the page, from their own roles rows:
+ * { isManager, isOwner, role } with role 'manager' or '' (neither). Mentors use the mentoring
+ * space, not this page (MV-N).
  */
-export function viewerRole(roleRows, mentorsSomeone) {
+export function viewerRole(roleRows) {
   const roles = new Set(roleRows.map((row) => row.role));
   const isManager = roles.has('manager');
-  const role = isManager ? 'manager' : mentorsSomeone ? 'mentor' : '';
-  return { isManager, isOwner: roles.has('owner'), role };
+  return { isManager, isOwner: roles.has('owner'), role: isManager ? 'manager' : '' };
 }

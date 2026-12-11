@@ -340,6 +340,15 @@ await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.ed]);
 assert.equal((await as('mgr', 'select * from team_members')).length, 3);
 await as('ed', 'select set_team_member($1, $2, false)', [ids.mgr, ids.ed]);
 assert.equal((await as('mgr', 'select * from team_members')).length, 2);
+// Mentors (MV-N): the owner links and unlinks any two people, outside any team, and lists all.
+const before = (await as('ed', 'select * from all_mentor_links()')).length;
+await as('ed', 'select assign_mentor($1, $2)', [ids.ann, ids.ed]);
+assert.equal((await as('ed', 'select * from all_mentor_links()')).length, before + 1);
+assert.equal((await as('mgr', 'select * from all_mentor_links()')).length, 0, 'owner only');
+await fails('mgr', 'select unassign_mentor($1, $2)', [ids.ann, ids.ed]);
+await as('ed', 'select unassign_mentor($1, $2)', [ids.ann, ids.ed]);
+assert.equal((await as('ed', 'select * from all_mentor_links()')).length, before);
+await fails('ed', 'select assign_mentor($1, $2)', [ids.ann, ids.ann]);
 
 await db.query(`delete from roles where role = 'owner'`);
 await fails('ann', 'select * from mentor_codes');

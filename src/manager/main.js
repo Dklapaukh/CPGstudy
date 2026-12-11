@@ -76,8 +76,8 @@ const state = {
   emailValue: '', // refills the sign-in email box after a message
   isOwner: false,
   isManager: false,
-  team: [], // a manager's team [{ id, label }], for the Mentors section
-  mentorLinks: [], // a manager's team_mentor_links() rows
+  team: [], // who the Mentors section offers [{ id, label }]: the team, or for the owner everyone
+  mentorLinks: [], // team_mentor_links() rows, or all_mentor_links() for the owner
   mentorMessage: '',
   people: [], // the owner's owner_people() rows, for People and roles
   teamManager: '', // the manager whose team People and roles shows
@@ -117,43 +117,37 @@ function content() {
 
 /**
  * Everything the page shows, read in one go: the viewer's name and roles,
- * the people they may see, those people's entries (numbers only, viewer_entries) and history,
- * whether they mentor anyone and, for a manager, their team and its mentor links.
+ * a manager's team, those people's entries (numbers only, viewer_entries) and history, and the
+ * mentor links the viewer may change: their team's, or for the owner everyone's. Only a
+ * manager's own team is shown, never mentees: mentors use the mentoring space (MV-N).
  */
 async function readSupabaseStats() {
   const me = signedInUserId();
-  const [roles, profiles, entries, historyRows, myLinks] = await Promise.all([
+  const [roles, profiles, entries, historyRows] = await Promise.all([
     readAllRows('roles?select=role'),
     readAllRows('profiles?select=id,name&order=name'),
     readAllRows('rpc/viewer_entries?select=user_id,id,s,n,t&order=user_id,id'),
     readAllRows(`history?select=user_id,entry_id,value,at,source&user_id=neq.${me}&order=row_id`),
-    readAllRows('rpc/my_mentor_links?select=relation'),
   ]);
-  const viewer = viewerRole(
-    roles,
-    myLinks.some((link) => link.relation === 'mentee'),
-  );
+  const viewer = viewerRole(roles);
   const own = profiles.find((profile) => profile.id === me);
-  const people = profiles.filter((profile) => profile.id !== me);
-  let team = [];
-  let mentorLinks = [];
-  if (viewer.isManager) {
-    const [members, links] = await Promise.all([
-      readAllRows(`team_members?select=member_id&manager_id=eq.${me}`),
-      readAllRows('rpc/team_mentor_links?select=*'),
-    ]);
-    const inTeam = new Set(members.map((member) => member.member_id));
-    team = people
-      .filter((person) => inTeam.has(person.id))
-      .map((person) => ({ id: person.id, label: person.name || UNNAMED }));
-    mentorLinks = links;
-  }
-  const ownerPeople = viewer.isOwner ? await readAllRows('rpc/owner_people?select=*') : [];
+  const [members, teamLinks, allLinks, ownerPeople] = await Promise.all([
+    viewer.isManager ? readAllRows(`team_members?select=member_id&manager_id=eq.${me}`) : [],
+    viewer.isManager && !viewer.isOwner ? readAllRows('rpc/team_mentor_links?select=*') : [],
+    // Until all_mentor_links is in the database (8.4 item 17) the owner's list is just empty.
+    viewer.isOwner ? readAllRows('rpc/all_mentor_links?select=*').catch(() => []) : [],
+    viewer.isOwner ? readAllRows('rpc/owner_people?select=*') : [],
+  ]);
+  const inTeam = new Set(members.map((member) => member.member_id));
+  const teamPeople = profiles.filter((profile) => profile.id !== me && inTeam.has(profile.id));
+  const label = (person) => ({ id: person.id, label: person.name || UNNAMED });
+  // Who the Mentors section offers: the team, or for the owner every account.
+  const team = viewer.isOwner ? ownerPeople.map(label) : teamPeople.map(label);
   return {
     viewer: { ...viewer, name: (own && own.name) || UNNAMED },
-    ...statsFromSupabase(people, entries, historyRows),
+    ...statsFromSupabase(teamPeople, entries, historyRows),
     team,
-    mentorLinks,
+    mentorLinks: viewer.isOwner ? allLinks : teamLinks,
     people: ownerPeople,
   };
 }
@@ -227,7 +221,7 @@ async function resetPassword() {
   render();
 }
 
-/** A manager makes one team member the mentor of another, or ends that (SB-E). */
+/** A manager makes one team member the mentor of another, or ends that (SB-E); the owner, anyone. */
 async function changeMentor(functionName, mentor, mentee) {
   if (!mentor || !mentee || mentor === mentee) {
     state.mentorMessage = 'Please choose two different people.';
@@ -260,13 +254,14 @@ async function changePeople(box) {
 }
 
 /**
- * The extra sections of the team screen: Mentors for a manager (under the team table) and, at
- * the end, People and roles and the password reset for the owner.
+ * The extra sections of the team screen: Mentors for a manager or the owner (under the team
+ * table) and, at the end, People and roles and the password reset for the owner.
  */
 function supabaseExtrasHtml() {
-  const mentors = state.isManager
-    ? mentorsSectionHtml(state.team, state.mentorLinks, state.mentorMessage)
-    : '';
+  const mentors =
+    state.isManager || state.isOwner
+      ? mentorsSectionHtml(state.team, state.mentorLinks, state.mentorMessage, state.isOwner)
+      : '';
   if (!state.isOwner) return { mentors, owner: '' };
   const people = peopleSectionHtml(state.people, state.teamManager, state.peopleMessage);
   return { mentors, owner: people + passwordResetHtml(state.resetMessage, state.resetResult) };
@@ -285,7 +280,7 @@ function signOut() {
 
 /** The tracker number in the address ("#person-2"), or null on the team screen. */
 function personIndex() {
-  // The mentoring space links to a person by account (#user-<id>), as the list order can change.
+  // A person by account (#user-<id>), as the list order can change.
   if (location.hash.startsWith(USER_HASH_PREFIX)) {
     const userId = location.hash.slice(USER_HASH_PREFIX.length);
     const index = state.trackers.findIndex((tracker) => tracker.userId === userId);
@@ -382,7 +377,7 @@ function render() {
     return;
   }
   const viewer = { ...state.viewer, message: state.message };
-  viewer.nobodyHtml = nobodyYetHtml(state.viewer.name);
+  viewer.nobodyHtml = nobodyYetHtml(state.viewer.name, state.isManager, state.isOwner);
   const index = personIndex();
   if (index !== null) {
     const person = personSummary(index);

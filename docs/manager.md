@@ -5,8 +5,9 @@ It uses the same guideline data and Supabase account as the study app and is pub
 
 **What it shows**
 
-- Sign in with a study app account (Google, or email and password) that has the manager role,
-  or that mentors someone. Someone already signed in to the app is signed in here.
+- Sign in with a study app account (Google, or email and password) that has the manager role
+  (or the owner role). Someone already signed in to the app is signed in here. Anyone else is
+  told the page is for managers and pointed to the mentoring space (MV-N).
 - **Team table**, one line per person: guidelines incomplete, for review and complete; guideline
   quizzes done; scenarios run and their average latest score; last active (the last time
   anything was saved on the tracker).
@@ -31,12 +32,13 @@ It uses the same guideline data and Supabase account as the study app and is pub
   average guideline quiz score and the average scenario score. On the team page they cover everyone; on a person page, that
   person. "Show these numbers as a table" is under the charts.
 - Guideline counts leave out the Medicines section, because it has its own part of the page.
-- A manager sees only their team (`team_members`); a mentor sees their mentees. A new account
+- A manager sees only their team (`team_members`), never their own mentees outside it (MV-N). A new account
   is in nobody's team until the owner adds a row (`docs/supabase.md`, "Giving someone a role").
 
-**Mentors and the owner's sections.** A manager's **Mentors** section sits under the team
-table: pick a Mentor and a Mentee from the team and press "Make them their mentor"; each link
-has Remove. Both people must be in that manager's team. The owner also gets **People and
+**Mentors and the owner's sections.** The **Mentors** section sits under the team table: pick
+a Mentor and a Mentee and press "Make them their mentor"; each link has Remove. A manager
+picks from and sees the links within their team; the owner picks any two accounts and sees
+every link (`all_mentor_links`, MV-N). The pair then share a space in the Mentoring tab. The owner also gets **People and
 roles** and **Reset a password** at the end of the page: tick Manager or Editor for any
 account, and choose a manager to tick who is in their team. A manager or owner reaches the page
 from the study app's Settings, Staff pages, and a **Study app** button in the header goes back.
@@ -99,3 +101,10 @@ Claude's choices, 16 Nov 2026 (say if any should change):
   (`docs/list-and-settings.md`).
 - MV-M (owner, 10 Dec 2026): a mentor runs a scenario for their mentee on the mentor's phone and
   saves it to the mentee (`docs/scenarios.md`). The links on the person page carry who it is for.
+- MV-N (owner, 11 Dec 2026: "take the mentoring content off of the manager page", choosing to
+  stop mentors using it, "but I want to be able to allocate Mentees to mentors as a manager/
+  owner"): the page is for managers and the owner only; it shows a manager's team, never mentees
+  outside it; mentors are sent to the mentoring space, whose "Full progress" link is gone. The
+  Mentors section stays for managers (their team) and the owner (anyone; new
+  `all_mentor_links`, `assign_mentor` and `unassign_mentor` accept the owner). The scenario links
+  that save a run to a mentee (MV-M) are kept.

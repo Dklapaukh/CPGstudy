@@ -11,6 +11,7 @@ import {
   UNNAMED,
 } from '../src/manager/supabaseStats.js';
 import { isStorableEdit, editsFromRows } from '../src/editor/supabaseEdits.js';
+import { nobodyYetHtml, mentorsSectionHtml } from '../src/manager/supabaseView.js';
 import { editRowsOf, sqlFiles } from '../scripts/sheet-to-supabase.js';
 
 const people = [
@@ -69,18 +70,30 @@ test('notes that are not JSON give no numbers', () => {
   assert.deepEqual(flashcardNumbers('[1,2]'), []);
 });
 
-test('the viewer is a manager, a mentor or neither; the owner can be any of them', () => {
-  assert.deepEqual(viewerRole([{ role: 'manager' }], true), {
+test('the viewer is a manager or neither, never a mentor (MV-N); the owner can be either', () => {
+  assert.deepEqual(viewerRole([{ role: 'manager' }]), {
     isManager: true,
     isOwner: false,
     role: 'manager',
   });
-  assert.equal(viewerRole([], true).role, 'mentor');
-  assert.deepEqual(viewerRole([{ role: 'owner' }], false), {
+  assert.equal(viewerRole([]).role, '');
+  assert.deepEqual(viewerRole([{ role: 'owner' }]), {
     isManager: false,
     isOwner: true,
     role: '',
   });
+});
+
+test('a mentor is sent to the mentoring space; the owner links anyone (MV-N)', () => {
+  assert.match(nobodyYetHtml('Kim', false, false), /href="mentoring\.html"/);
+  assert.match(nobodyYetHtml('Rua', true, false), /nobody is in your team/);
+  assert.match(nobodyYetHtml('Dee', false, true), /People and roles/);
+  const people = [
+    { id: 'a', label: 'Ann' },
+    { id: 'b', label: 'Ben' },
+  ];
+  assert.match(mentorsSectionHtml(people, [], '', true), /Nobody has a mentor yet/);
+  assert.match(mentorsSectionHtml(people, [], ''), /Nobody in your team/);
 });
 
 test('an edit is kept only with a good id, as an object or null, and not too long', () => {

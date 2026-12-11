@@ -340,8 +340,9 @@ const tables = {
     { id: MANAGER.userId, name: 'Rua' },
     { id: SAM_ID, name: 'Sam <2026>' },
     { id: ALEX_ID, name: 'Alex' },
+    { id: 'user-kim', name: 'Kim' }, // Rua's mentee, not in the team: not shown (MV-N)
   ],
-  'rest/v1/rpc/viewer_entries': entryRows,
+  'rest/v1/rpc/viewer_entries': [...entryRows, entry('user-kim', 'cpg-2-1', '', 'c')],
   'rest/v1/history': historyRows,
   'rest/v1/team_members': [{ member_id: SAM_ID }, { member_id: ALEX_ID }],
 };
@@ -400,6 +401,8 @@ test('page: a wrong password shows the message; the right one shows the team tab
     rows.slice(0, 2).map((row) => row.querySelector('th').textContent),
     ['Alex', 'Sam <2026>'],
   );
+  assert.equal($('main').textContent.includes('Kim'), false, 'a mentee outside the team');
+  assert.ok($('[aria-label="Mentors"] #assign-mentor'), 'the manager can still link mentors');
   assert.equal(doc.querySelector('.person-link[href="#person-0"]').textContent, 'Sam <2026>');
   assert.match(rows[1].textContent, /1\s*1\s*\d+ of \d+/);
   assert.equal(doc.querySelectorAll('svg.chart').length, 3);

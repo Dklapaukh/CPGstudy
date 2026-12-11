@@ -1,7 +1,7 @@
 # Mentoring space (feature 31)
 
 A page of its own, `mentoring.html`, where a mentor and a mentee share one private space for
-their mentoring relationship. It replaces the mentor's use of the manager page; the progress
+their mentoring relationship. It replaces the mentor's use of the manager page, which is now for managers only (MV-N); the progress
 numbers still come from the same place. Built function first; the design pass comes after the
 owner has tried it (MS-J).
 
@@ -20,8 +20,8 @@ owner has tried it (MS-J).
   - **Overview:** a row per section (To discuss, Goals, Debriefs, Scenarios) with its icon and
     summary, then the recommended scenario, then the study rows (guidelines and medicines
     complete, with the study app's book and capsule icons and bars) (MS-V). Tapping a row opens
-    its section, and a round "+" adds to it (MS-S). The mentor also has a "Full progress" link
-    to the manager page's person page.
+    its section, and a round "+" adds to it (MS-S). (The mentor's "Full progress" link to the
+    manager page went with MV-N, 11 Dec 2026.)
   - **To discuss:** a list either person adds to. "Record the answer" saves what was decided
     and ticks it off.
   - **Timeline:** what the pair did together, a line or two each, with each debrief and each

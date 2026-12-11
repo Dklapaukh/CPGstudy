@@ -233,14 +233,9 @@ const studyRowHtml = (card, area) => `<li class="ms-list-row ms-list-row--stat f
     <progress class="ms-bar" max="100" value="${card.percent}"
       aria-label="${escapeHtml(card.title)}: ${card.percent}%"></progress></span></li>`;
 
-/** The links beside the Overview's heading: Full progress (mentor) and Save a summary (MS-AE). */
-function overviewLinksHtml(pair) {
-  const fullProgress = pair.isMentor
-    ? `<a class="ms-link-button" href="manager.html#user-${encodeURIComponent(pair.other.id)}">
-      Full progress ›</a>`
-    : '';
-  return `<div class="ms-section__links">${fullProgress}${sectionLink(SUMMARY_SECTION, 'Save a summary')}</div>`;
-}
+/** The link beside the Overview's heading: Save a summary (MS-AE). */
+const overviewLinksHtml = () =>
+  `<div class="ms-section__links">${sectionLink(SUMMARY_SECTION, 'Save a summary')}</div>`;
 
 /** The Overview (MS-V, the List look): a row per section with its summary, then the study. */
 function overviewHtml(view) {

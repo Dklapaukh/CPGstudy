@@ -389,15 +389,16 @@ begin
 end;
 $$;
 
--- A manager makes one of their team the mentor of another (SB-E).
+-- A manager makes one of their team the mentor of another (SB-E); the owner may link any two
+-- people (MV-N).
 create or replace function public.assign_mentor(mentor uuid, mentee uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not private.has_role('manager') or mentor = mentee or not exists (
+  if mentor = mentee or not (private.has_role('owner') or (private.has_role('manager') and exists (
     select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = mentor
-  ) or not exists (
+  ) and exists (
     select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = mentee
-  ) then
+  ))) then
     raise exception 'Only a manager can assign mentors within their team';
   end if;
   insert into public.mentor_links (mentor_id, mentee_id)
@@ -486,15 +487,27 @@ language sql stable security definer set search_path = '' as $$
       where tm.manager_id = auth.uid() and tm.member_id = ml.mentee_id);
 $$;
 
--- A manager ends a mentor link between two people of their team.
+-- For the owner: every mentor link, with names (MV-N).
+create or replace function public.all_mentor_links()
+returns table (mentor_id uuid, mentor_name text, mentee_id uuid, mentee_name text)
+language sql stable security definer set search_path = '' as $$
+  select ml.mentor_id, mp.name, ml.mentee_id, ep.name
+  from public.mentor_links ml
+  join public.profiles mp on mp.id = ml.mentor_id
+  join public.profiles ep on ep.id = ml.mentee_id
+  where private.has_role('owner')
+  order by lower(mp.name), lower(ep.name);
+$$;
+
+-- A manager ends a mentor link between two people of their team; the owner, any link (MV-N).
 create or replace function public.unassign_mentor(mentor uuid, mentee uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not private.has_role('manager') or not exists (
+  if not (private.has_role('owner') or (private.has_role('manager') and exists (
     select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = mentor
-  ) or not exists (
+  ) and exists (
     select 1 from public.team_members tm where tm.manager_id = auth.uid() and tm.member_id = mentee
-  ) then
+  ))) then
     raise exception 'Only a manager can remove mentors within their team';
   end if;
   delete from public.mentor_links ml where ml.mentor_id = mentor and ml.mentee_id = mentee;
@@ -837,7 +850,8 @@ revoke all on public.profiles, public.entries, public.history, public.roles,
 -- Functions: only signed-in people may call the ones the app uses; each checks who is asking.
 revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
-  public.my_mentor_links(), public.team_mentor_links(), public.viewer_entries(),
+  public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
+  public.viewer_entries(),
   public.claim_old_passcode(text), public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
@@ -845,7 +859,8 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
-  public.my_mentor_links(), public.team_mentor_links(), public.viewer_entries(),
+  public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
+  public.viewer_entries(),
   public.claim_old_passcode(text), public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),

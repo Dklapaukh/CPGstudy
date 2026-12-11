@@ -137,6 +137,12 @@ says it is done.
     rows on the preview; the notes are built (MS-Z).
 16. Done 11 Dec 2026: the owner checked MS-AC to MS-AF on the preview and released the
     mentoring space.
+17. Manager page without mentoring (MV-N). First, in Supabase > SQL Editor, paste the whole
+    `supabase/schema.sql` from the `dev` branch and press Run (safe to repeat; it lets the owner
+    link any two people and adds `all_mentor_links`). Then, on the preview, open Settings > Staff pages > Manager
+    page as the owner. Check the Mentors section lists every mentor link and that "Make them
+    their mentor" works for two people outside your team (then Remove it). In the Mentoring
+    tab, check the Overview has no "Full progress" link. Say "release" if all is well.
 
 **Supabase checks (Supabase > SQL Editor)**
 
@@ -274,7 +280,9 @@ with the `npm-audit` check (feature 27, SEC-D, SEC-E).
 4. Security checklist (feature 27): Content Security Policy and `npm-audit` check live 11 Dec
    2026. Left: the privacy items (owner) and the documents
    bucket with the first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.
-5. Mentoring space: live 11 Dec 2026. Possible later: reminders for goal dates.
+5. Mentoring space: live 11 Dec 2026. Possible later: reminders for goal dates. On `dev`,
+   waiting for the owner on the preview: the manager page for managers and the owner only, the
+   owner linking any two people as mentors (MV-N, `docs/manager.md`; 8.4 item 17).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 

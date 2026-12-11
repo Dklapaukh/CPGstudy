@@ -380,7 +380,7 @@ test('page: a mentor sees the mentee by name, the sections and the progress card
     'My notes',
   ]);
   assert.equal(doc.querySelectorAll('.ms-list-row--stat').length, 2);
-  assert.ok($(`a[href="manager.html#user-${MENTEE}"]`), 'a link to the full progress page');
+  assert.equal($('a[href^="manager.html"]'), null, 'no manager page link (MV-N)');
   const read = requests.find((request) => request.path.startsWith('rest/v1/mentoring_items'));
   assert.match(read.path, new RegExp(`mentor_id=eq.${ME}&mentee_id=eq.${MENTEE}`));
 });
