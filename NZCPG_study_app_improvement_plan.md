@@ -132,9 +132,11 @@ says it is done.
     owner's connector; the Security Advisor shows nothing new.
 14. Done 11 Dec 2026: the `structure` kind and `add_to_learn` are on the live Supabase.
 13. Done 11 Dec 2026: the owner tried it on the preview; the notes are built (MS-S to MS-V).
-15. On the preview's mentoring page, Overview, tap each of Cards, Catch-up and List under "Try a
-    look" (on a phone and a computer), then tell Claude which look to keep (or what to mix).
-    Also try a structure with sub-steps and the Scenarios levels. Needed before release.
+15. On the preview's mentoring page, tap each of Clinic, Navy and Study app under "Try a design"
+    at the foot of any section (on a phone and a computer, in light and dark mode), then tell
+    Claude which design to keep (or what to mix). Also try a structure with sub-steps and the
+    Scenarios levels if not done yet. Needed before release. (The Overview look is settled: List,
+    MS-V.)
 
 **Microsoft sign-in (SB-Q; can be done on a phone)**
 
@@ -289,7 +291,8 @@ a page per mentor link with Overview, To discuss, Sessions, Goals, Debriefs, Res
 mentor's own notes. Table on the live Supabase 11 Dec. The owner's notes on the preview artifact are built
 (MS-L to MS-R); on the live Supabase too. The owner's second notes are built (MS-S to MS-V):
 clickable Overview cards with "+", Scenarios levels and a recommended scenario, structure rows
-with sub-steps, and three Overview looks to choose from (8.4 item 15); then a design pass (MS-J: its own look, phone and computer layouts). Possible later:
+with sub-steps. The Overview kept the List look (MS-V); three overall designs, with the study app's
+icons on the sections, are on the preview to choose from (MS-W, 8.4 item 15). Possible later:
 link sessions to scenario runs done for the mentee (MV-M), reminders for goal dates.
 
 Open owner questions: 8.3 item 1.

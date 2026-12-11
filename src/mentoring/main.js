@@ -41,12 +41,12 @@ import {
   MAX_STEPS,
 } from './items.js';
 import { progressCards, scenarioLists, scenarioLevel } from './overview.js';
-import { pageHtml, sectionsFor, OVERVIEW_LOOKS } from './view.js';
+import { pageHtml, sectionsFor, DESIGNS } from './view.js';
 import { stepRowHtml } from './forms.js';
 
 const PAIR_STORAGE_KEY = 'mentoring-pair';
-// The Overview look picked on this browser while the owner tries them (MS-V).
-const LOOK_STORAGE_KEY = 'mentoring-overview-look';
+// The overall design picked on this browser while the owner tries them (MS-W).
+const DESIGN_STORAGE_KEY = 'mentoring-design';
 const DELETE_CHECK = 'Delete this for both of you? This can’t be undone.';
 const PROGRESS_FAILED = 'Progress could not be loaded. Tap Refresh to try again.';
 // Old addresses: Sessions became the Timeline (MS-M).
@@ -70,7 +70,7 @@ const state = {
   scenarios: null, // the Scenarios section's { run, notRun } once loaded
   tracker: null, // the mentee's tracker once loaded, for the scenario level (MS-U)
   scenarioLevel: '', // the level chip picked in Scenarios, or '' for the mentee's own
-  overviewLook: rememberedLook(),
+  design: rememberedDesign(),
   progressMessage: '',
   answering: '', // the id of the to-discuss item whose answer form is open
   learnMessages: {}, // what adding a debrief's guidelines to a list did, by debrief id
@@ -81,13 +81,13 @@ const state = {
 };
 let cachedContent = null;
 
-/** The Overview look kept on this browser (MS-V), or the first. */
-function rememberedLook() {
+/** The overall design kept on this browser (MS-W), or the first. */
+function rememberedDesign() {
   try {
-    const look = localStorage.getItem(LOOK_STORAGE_KEY);
-    return OVERVIEW_LOOKS.some((option) => option.id === look) ? look : OVERVIEW_LOOKS[0].id;
+    const design = localStorage.getItem(DESIGN_STORAGE_KEY);
+    return DESIGNS.some((option) => option.id === design) ? design : DESIGNS[0].id;
   } catch {
-    return OVERVIEW_LOOKS[0].id; // storage blocked: the first look
+    return DESIGNS[0].id; // storage blocked: the first design
   }
 }
 
@@ -362,6 +362,7 @@ function openSection(sectionId) {
 function render() {
   const pair = currentPair();
   const known = pair && sectionsFor(pair.isMentor).some((section) => section.id === state.section);
+  app.dataset.design = state.design; // the overall design's styles (MS-W)
   app.innerHTML = pageHtml({
     ...state,
     section: known ? state.section : 'overview',
@@ -421,12 +422,12 @@ const ACTIONS = {
     state.scenarioLevel = element.dataset.value;
     render();
   },
-  look: (element) => {
-    state.overviewLook = element.dataset.value;
+  design: (element) => {
+    state.design = element.dataset.value;
     try {
-      localStorage.setItem(LOOK_STORAGE_KEY, state.overviewLook);
+      localStorage.setItem(DESIGN_STORAGE_KEY, state.design);
     } catch {
-      // storage blocked: the look lasts until the page is reloaded
+      // storage blocked: the design lasts until the page is reloaded
     }
     render();
   },

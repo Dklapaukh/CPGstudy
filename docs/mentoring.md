@@ -13,14 +13,11 @@ owner has tried it (MS-J).
   just those two people. Someone with several mentors or mentees picks the person at the top.
   Removing the link deletes its space, so Remove asks first.
 - **Sections** (tabs on a phone, a side list on a wide screen):
-  - **Overview:** while the owner tries them (MS-V), three looks, picked with "Try a look" at
-    its foot and kept on that browser: **Cards** (the guidelines and medicines complete cards,
-    then a card each for To discuss, Debriefs, Open goals and Scenarios), **Catch-up** (one panel
-    for the next meeting: things to discuss, the nearest goal, the scenario to run, the last
-    debrief; then slim progress meters) and **List** (a phone-style row per section with its
-    summary, then the study numbers). Tapping a card or row opens its section, and a round "+"
-    adds to it (MS-S). The mentor also has a "Full progress" link to the manager page's person
-    page.
+  - **Overview:** a row per section (To discuss, Goals, Debriefs, Scenarios) with its icon and
+    summary, then the recommended scenario, then the study rows (guidelines and medicines
+    complete, with the study app's book and capsule icons and bars) (MS-V). Tapping a row opens
+    its section, and a round "+" adds to it (MS-S). The mentor also has a "Full progress" link
+    to the manager page's person page.
   - **To discuss:** a list either person adds to. "Record the answer" saves what was decided
     and ticks it off.
   - **Timeline:** what the pair did together, a line or two each, with each debrief and each
@@ -43,20 +40,27 @@ owner has tried it (MS-J).
     `{ title, steps: [{ text, sub }] }`; older structures' lines of `text` read as steps.
   - **Resources:** a title, a web address and a note.
   - **My notes** (mentor only): notes the mentee never sees.
+- **Look:** every section tab has an icon; guidelines, medicines and scenarios use the study
+  app's own icons and activity family colours (NV-Q). While the owner tries them (MS-W), three
+  overall designs are picked with "Try a design" at the foot of each section and kept on that
+  browser: **Clinic** (white header with a slate rule, underlined tabs, flat bordered cards),
+  **Navy** (navy band holding the tabs, small capital headings) and **Study app** (rounded
+  cards, pill tabs, solid icon tiles as on Activities).
 - **Privacy:** the mentee's notes on guidelines stay private; the mentor sees progress numbers
   only, as before. Debriefs warn against anything that could identify a patient.
 
 ## Where the code lives
 
-| Part                                    | File                                              |
-| --------------------------------------- | ------------------------------------------------- |
-| Page                                    | `mentoring.html`, `styles/mentoring.css`          |
-| Start-up, state and events              | `src/mentoring/main.js`                           |
-| Items: shapes, sorting, checks (pure)   | `src/mentoring/items.js`                          |
-| Progress cards, scenario lists (pure)   | `src/mentoring/overview.js`                       |
-| Drawing: page and sections              | `src/mentoring/view.js`                           |
-| Drawing: forms, item cards, shared bits | `src/mentoring/forms.js`, `cards.js`, `markup.js` |
-| Table and rules                         | `supabase/schema.sql` (`mentoring_items`)         |
+| Part                                     | File                                              |
+| ---------------------------------------- | ------------------------------------------------- |
+| Page                                     | `mentoring.html`, `styles/mentoring.css`          |
+| Start-up, state and events               | `src/mentoring/main.js`                           |
+| Items: shapes, sorting, checks (pure)    | `src/mentoring/items.js`                          |
+| Progress cards, scenario lists (pure)    | `src/mentoring/overview.js`                       |
+| Drawing: page and sections               | `src/mentoring/view.js`                           |
+| Drawing: forms, item cards, shared bits  | `src/mentoring/forms.js`, `cards.js`, `markup.js` |
+| Section icons (the study app's and more) | `src/mentoring/icons.js`                          |
+| Table and rules                          | `supabase/schema.sql` (`mentoring_items`)         |
 
 The table `mentoring_items` holds every item of every space: `mentor_id`, `mentee_id`, `kind`
 (`discuss`, `session` (Timeline entries), `goal`, `debrief`, `resource`, `mentor_note`,
@@ -122,4 +126,11 @@ guidelines to the review-queue entry of the person, or of the other person of th
 - MS-U (owner, 11 Dec 2026): the Scenarios section has the study app's levels and a recommended
   scenario. Claude: one recommended (the study app offers two), starting on the mentee's level.
 - MS-V (owner, 11 Dec 2026): try a few looks for the Overview. Claude built three (Cards,
-  Catch-up, List) switchable on the page; the owner picks one, then the picker and the others go.
+  Catch-up, List) switchable on the page; the owner kept List (11 Dec 2026), and the picker and
+  the other two went.
+- MS-W (owner, 11 Dec 2026): try a few designs for the space's overall look, in line with the
+  study app but a little more professional, keeping its icons for guidelines and the like.
+  Claude: the study app's icons and family colours for guidelines, medicines and scenarios, new
+  ones in the same style for the other sections, on the tabs and Overview rows; three designs
+  (Clinic, Navy, Study app) switchable on the page, as MS-V; the owner picks one, then the
+  picker and the others go.

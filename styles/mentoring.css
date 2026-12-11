@@ -1,7 +1,8 @@
 /* Styles for the mentoring space (mentoring.html, feature 31). Loaded after app.css and built
    on its colours, so it follows dark mode, with a slate accent of its own so the space feels
-   apart from the study app (MS-J, MS-L). Phone: tabs across the top. Wide screen: a side list. This is
-   the function-first layout; the design pass comes later. */
+   apart from the study app (MS-J, MS-L). Phone: tabs across the top. Wide screen: a side list.
+   The study app's icons mark the sections and study areas; three overall designs are being
+   tried (MS-W), set by data-design on .ms-page, and their rules are at the end. */
 :root {
   --ms-accent: #3b5a70;
   --ms-accent-soft: #e2eaf0;
@@ -159,15 +160,6 @@
   margin: 0.6rem 0;
   font-size: 1.25rem;
 }
-.ms-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 0.8rem;
-  margin-bottom: 0.8rem;
-}
-.ms-grid--wide {
-  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-}
 .ms-list {
   display: grid;
   gap: 0.8rem;
@@ -215,15 +207,6 @@
   color: var(--colour-muted);
   font-size: 0.85rem;
 }
-.ms-big {
-  font-size: 1.6rem;
-  font-weight: 800;
-}
-.ms-big small {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--colour-muted);
-}
 .ms-bar {
   width: 100%;
   height: 0.5rem;
@@ -244,7 +227,6 @@
   border-radius: 999px;
   background: var(--ms-accent);
 }
-.ms-short-list,
 .ms-checkins {
   margin: 0.3rem 0;
   padding-left: 1.2rem;
@@ -338,17 +320,6 @@
   cursor: pointer;
 }
 
-/* Overview: two small progress cards side by side (MS-L) */
-.ms-grid--stats {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.ms-stat h3 {
-  font-size: 0.85rem;
-  color: var(--colour-muted);
-}
-.ms-stat .ms-big {
-  font-size: 1.3rem;
-}
 .ms-button--small {
   min-height: 44px;
   padding: 0 0.7rem;
@@ -480,26 +451,7 @@
   display: block;
 }
 
-/* Overview cards that open their section (MS-S), and the round add buttons */
-.ms-card--link {
-  cursor: pointer;
-}
-.ms-card--link:hover {
-  outline: 2px solid var(--ms-accent-soft);
-}
-.ms-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.ms-card__head h3 .ms-link-button {
-  min-height: 36px;
-  padding: 0;
-  color: var(--colour-text);
-  font-size: 1rem;
-  font-weight: 700;
-}
+/* The round add buttons of the Overview (MS-S) */
 .ms-plus {
   flex: none;
   width: 44px;
@@ -514,8 +466,8 @@
   cursor: pointer;
 }
 
-/* Overview look picker (MS-V) and chips (also the Scenarios levels, MS-U) */
-.ms-looks,
+/* The design picker (MS-W) and chips (also the Scenarios levels, MS-U) */
+.ms-designs,
 .ms-chips {
   display: flex;
   flex-wrap: wrap;
@@ -539,47 +491,7 @@
   color: var(--ms-accent-text);
 }
 
-/* Look 2, Catch-up: one panel for the next meeting, then slim meters */
-.ms-catchup__rows {
-  list-style: none;
-  margin: 0.6rem 0 0;
-  padding: 0;
-}
-.ms-catchup__row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.6rem 0;
-  border-top: 1px solid var(--colour-line);
-  cursor: pointer;
-}
-.ms-catchup__row b {
-  text-align: right;
-}
-.ms-meters {
-  display: grid;
-  gap: 0.8rem;
-  margin-top: 1rem;
-}
-@media (min-width: 700px) {
-  .ms-meters {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-.ms-meter {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.2rem 0.5rem;
-  font-size: 0.9rem;
-}
-.ms-meter .ms-bar {
-  grid-column: 1 / -1;
-}
-.ms-meter[data-action] {
-  cursor: pointer;
-}
-
-/* Look 3, List: one tappable row per section */
+/* Overview (MS-V, the List look): a row per section with its icon, then the study rows */
 .ms-list-rows {
   list-style: none;
   margin: 0.6rem 0;
@@ -602,7 +514,40 @@
 }
 .ms-list-row--stat {
   cursor: default;
+  padding: 0.5rem 0;
+}
+/* Each row's icon: the study app's tile, slate for the space's own sections and the activity
+   family's colour for guidelines, medicines and scenarios (NV-Q). */
+.ms-list-row .quiz-button__icon {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  background: var(--ms-accent-soft);
+  color: var(--ms-accent);
+}
+.ms-list-row[class*='family--'] .quiz-button__icon {
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+}
+.ms-list-row__arrow {
+  color: var(--colour-muted);
+  font-size: 1.3rem;
+}
+.ms-list-row__stat {
+  flex: 1;
+  display: grid;
+  gap: 0.3rem;
+}
+.ms-list-row__line {
+  display: flex;
   justify-content: space-between;
+  gap: 0.5rem;
+}
+.ms-list-row--stat .ms-bar::-webkit-progress-value {
+  background: var(--colour-green);
+}
+.ms-list-row--stat .ms-bar::-moz-progress-bar {
+  background: var(--colour-green);
 }
 .ms-list-row__name {
   border: 0;
@@ -679,4 +624,182 @@
   margin: 0.1rem 0 0.3rem;
   padding-left: 1.2rem;
   list-style: lower-alpha;
+}
+
+/* Section tabs carry the section's icon */
+.ms-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ms-tab__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.ms-tab__name {
+  flex: 1;
+}
+.ms-designs {
+  margin-top: 2rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--colour-line);
+}
+
+/* ---------- The three overall designs being tried (MS-W) ---------- */
+
+/* Clinic (the default): a white header with a slate rule, tabs underlined rather than pills,
+   flat cards with a hairline border and tighter corners, squarer buttons. Like a clinical
+   record system: calm and businesslike. */
+.ms-page[data-design='clinic'] {
+  --ms-header-bg: var(--colour-surface);
+  --ms-header-text: var(--colour-text);
+}
+.ms-page[data-design='clinic'] .ms-header {
+  border-top: 4px solid var(--ms-accent);
+}
+.ms-page[data-design='clinic'] .ms-title {
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.ms-page[data-design='clinic'] .ms-card {
+  border: 1px solid var(--colour-line);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.ms-page[data-design='clinic'] :is(.ms-button, .ms-header-button, .ms-chip) {
+  border-radius: 8px;
+}
+.ms-page[data-design='clinic'] .ms-nav {
+  gap: 0;
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--colour-line);
+}
+.ms-page[data-design='clinic'] .ms-tab {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--colour-muted);
+}
+.ms-page[data-design='clinic'] .ms-tab[aria-current='page'] {
+  border-bottom-color: var(--ms-accent);
+  background: transparent;
+  color: var(--colour-text);
+}
+.ms-page[data-design='clinic'] .ms-section h2 {
+  font-size: 1.1rem;
+}
+.ms-page[data-design='clinic'] .ms-list-row .quiz-button__icon {
+  border-radius: 8px;
+}
+@media (min-width: 900px) {
+  .ms-page[data-design='clinic'] .ms-nav {
+    border-bottom: 0;
+    border-right: 1px solid var(--colour-line);
+    padding-right: 0.8rem;
+  }
+  .ms-page[data-design='clinic'] .ms-tab {
+    border-bottom: 0;
+    border-left: 3px solid transparent;
+  }
+  .ms-page[data-design='clinic'] .ms-tab[aria-current='page'] {
+    border-left-color: var(--ms-accent);
+    background: var(--ms-accent-soft);
+  }
+}
+
+/* Navy: a deep navy band across the top that the section tabs sit in, white cards with soft
+   shadows and medium corners, small capital headings. Like a professional portfolio. In dark
+   mode there is no coloured band (MS-L). */
+.ms-page[data-design='navy'] {
+  --ms-accent: #24405e;
+  --ms-accent-soft: #e3e9f1;
+  --ms-header-bg: #1d2f45;
+  --ms-header-text: #fff;
+}
+:root[data-theme='dark'] .ms-page[data-design='navy'] {
+  --ms-accent: #a9c1de;
+  --ms-accent-soft: #222d3b;
+  --ms-header-bg: var(--colour-surface);
+  --ms-header-text: var(--colour-text);
+}
+.ms-page[data-design='navy'] .ms-header {
+  border-bottom: 0;
+}
+.ms-page[data-design='navy'] .ms-select {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: inherit;
+}
+:root[data-theme='dark'] .ms-page[data-design='navy'] .ms-select {
+  background-color: var(--colour-control);
+}
+.ms-page[data-design='navy'] .ms-card {
+  border-radius: 14px;
+}
+.ms-page[data-design='navy'] :is(.ms-section h2, .ms-list-title) {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-muted);
+}
+@media (max-width: 899px) {
+  .ms-page[data-design='navy'] .ms-nav {
+    background: var(--ms-header-bg);
+    padding-top: 0;
+  }
+  .ms-page[data-design='navy'] .ms-tab {
+    border-color: transparent;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--ms-header-text);
+  }
+  .ms-page[data-design='navy'] .ms-tab[aria-current='page'] {
+    background: #fff;
+    color: #1d2f45;
+  }
+  :root[data-theme='dark'] .ms-page[data-design='navy'] .ms-tab {
+    background: var(--colour-control);
+  }
+  :root[data-theme='dark'] .ms-page[data-design='navy'] .ms-tab[aria-current='page'] {
+    background: var(--ms-accent);
+    color: var(--ms-accent-text);
+  }
+}
+@media (min-width: 900px) {
+  .ms-page[data-design='navy'] .ms-tab {
+    border: 0;
+    background: transparent;
+  }
+  .ms-page[data-design='navy'] .ms-tab[aria-current='page'] {
+    background: var(--ms-accent);
+    color: #fff;
+  }
+  :root[data-theme='dark'] .ms-page[data-design='navy'] .ms-tab[aria-current='page'] {
+    color: var(--ms-accent-text);
+  }
+}
+
+/* Study app: the closest to the study app; its pale page, rounded cards with soft shadows and
+   pill tabs, and solid icon tiles in each family's colour as on Activities, with slate in place
+   of the app's green. */
+.ms-page[data-design='study'] .ms-list-row .quiz-button__icon {
+  background: var(--ms-accent);
+  color: var(--ms-accent-text);
+  border-radius: 12px;
+}
+.ms-page[data-design='study'] .ms-list-row[class*='family--'] .quiz-button__icon {
+  background: var(--colour-green);
+  color: #fff;
+}
+:root[data-theme='dark']
+  .ms-page[data-design='study']
+  .ms-list-row[class*='family--']
+  .quiz-button__icon {
+  background: var(--colour-accent-text);
+  color: var(--colour-background);
+}
+.ms-page[data-design='study'] .ms-list-row {
+  min-height: 64px;
 }

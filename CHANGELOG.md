@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Mentoring: the Overview keeps the List look; section icons from the study app; three overall designs to
+  try with "Try a design" (MS-V, MS-W).
 - 2026-12-11: Faster feature chats: a session-start hook readies `dev` and packages; a `new-feature` skill; run only
   the tests being worked on while building (plan 8.5 item 6).
 - 2026-12-11: Mentoring: Overview cards open their section with a "+" to add; three Overview looks to try; Scenarios

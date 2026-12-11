@@ -331,7 +331,7 @@ test('page: a mentor sees the mentee by name, the sections and the progress card
     'Resources',
     'My notes',
   ]);
-  assert.equal(doc.querySelectorAll('.ms-stat').length, 2);
+  assert.equal(doc.querySelectorAll('.ms-list-row--stat').length, 2);
   assert.ok($(`a[href="manager.html#user-${MENTEE}"]`), 'a link to the full progress page');
   const read = requests.find((request) => request.path.startsWith('rest/v1/mentoring_items'));
   assert.match(read.path, new RegExp(`mentor_id=eq.${ME}&mentee_id=eq.${MENTEE}`));
@@ -436,9 +436,9 @@ test('page: Scenarios has level chips and a recommended scenario (MS-U)', async 
   assert.equal($('.ms-chip[aria-pressed="true"]').textContent.trim(), 'Level 2');
 });
 
-test('page: the Overview cards open their sections; + adds something to discuss (MS-S)', async () => {
+test('page: the Overview rows open their sections; + adds something to discuss (MS-S)', async () => {
   click($('.ms-tab[data-section="overview"]'));
-  click($('.ms-card--link[data-section="scenarios"] p'));
+  click($('.ms-list-row[data-section="scenarios"] .ms-muted'));
   assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'scenarios');
   click($('.ms-tab[data-section="overview"]'));
   click($('.ms-plus[data-kind="discuss"]'));
@@ -446,13 +446,16 @@ test('page: the Overview cards open their sections; + adds something to discuss 
   assert.ok($('form[data-form="discuss"]'), 'the add form is open');
 });
 
-test('page: the Overview has three looks to try, kept on this browser (MS-V)', async () => {
+test('page: three overall designs to try, kept on this browser; icons on the tabs (MS-W)', async () => {
   click($('.ms-tab[data-section="overview"]'));
-  for (const look of ['catch-up', 'list', 'cards']) {
-    click($(`[data-action="look"][data-value="${look}"]`));
-    assert.ok($(`.ms-look--${look}`), look);
+  assert.ok(!$('[data-action="look"]'), 'the Overview look picker has gone (MS-V)');
+  assert.ok($('.ms-tab[data-section="goals"] svg'), 'each tab has its icon');
+  assert.ok($('.ms-list-row--stat.family--guidelines svg'), "the study app's guideline icon");
+  for (const design of ['navy', 'study', 'clinic']) {
+    click($(`[data-action="design"][data-value="${design}"]`));
+    assert.equal($('#mentoring-app').dataset.design, design);
   }
-  assert.equal(dom.window.localStorage.getItem('mentoring-overview-look'), 'cards');
+  assert.equal(dom.window.localStorage.getItem('mentoring-design'), 'clinic');
 });
 
 test('page: a structure is rows, with sub-steps and more rows added in place (MS-T)', async () => {

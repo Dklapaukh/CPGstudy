@@ -3,14 +3,15 @@
  * object, so main.js redraws the whole page after every change. The header, the section tabs,
  * the Overview, Timeline and Scenarios, and the list sections; forms and item cards are in
  * forms.js and cards.js. Everything typed by a person is escaped.
- * The Overview has three looks the owner is trying (MS-V).
- * Depends on items.js, forms.js, cards.js, markup.js, logic.js, scenarioLogic.js,
+ * The space has three overall designs the owner is trying (MS-W), set on the page by main.js.
+ * Depends on items.js, icons.js, forms.js, cards.js, markup.js, logic.js, scenarioLogic.js,
  * staffSupabase.js and views/tabBar.js.
  */
-import { KIND, itemsOfKind, openCount, readableDate, textOf, timelineEvents } from './items.js';
+import { KIND, itemsOfKind, openCount, readableDate, timelineEvents } from './items.js';
 import { itemFormHtml, headingsFormHtml, guidelineOptionsHtml } from './forms.js';
 import { itemCardHtml } from './cards.js';
 import { button, idData } from './markup.js';
+import { iconHtml, familyOf } from './icons.js';
 import { escapeHtml } from '../logic.js';
 import { staffSignInHtml } from '../staffSupabase.js';
 import { mentoringPageTabBarHtml } from '../views/tabBar.js';
@@ -28,8 +29,6 @@ export const SECTIONS = [
   { id: 'resources', name: 'Resources', kind: KIND.RESOURCE },
   { id: 'notes', name: 'My notes', kind: KIND.MENTOR_NOTE, mentorOnly: true },
 ];
-// How many goals and to-discuss items the Overview lists.
-const OVERVIEW_LIST_LENGTH = 3;
 const ADD_LABELS = {
   [KIND.DISCUSS]: 'Add something to discuss',
   [KIND.SESSION]: 'Add to the timeline',
@@ -103,26 +102,18 @@ function navHtml(view) {
         : '';
       const current = section.id === view.section ? ' aria-current="page"' : '';
       return `<button class="ms-tab" type="button" data-action="section"
-        data-section="${section.id}"${current}>${section.name}${count}</button>`;
+        data-section="${section.id}"${current}>${iconHtml(section.id, 'ms-tab__icon')}<span
+        class="ms-tab__name">${section.name}</span>${count}</button>`;
     })
     .join('');
   return `<nav class="ms-nav" aria-label="Mentoring sections">${tabs}</nav>`;
 }
 
-/** One small progress card: a title, the number done and a bar. */
-const progressCardHtml = (card) => `<div class="ms-card ms-stat">
-    <h3>${escapeHtml(card.title)}</h3>
-    <p class="ms-big">${card.done}<small> of ${card.total}</small></p>
-    <progress class="ms-bar" max="100" value="${card.percent}"
-      aria-label="${escapeHtml(card.title)}: ${card.percent}%"></progress>
-    <p class="ms-muted">${escapeHtml(card.detail)}</p>
-  </div>`;
-
-// The Overview looks the owner is trying on the preview (MS-V); the first is the default.
-export const OVERVIEW_LOOKS = [
-  { id: 'cards', name: 'Cards' },
-  { id: 'catch-up', name: 'Catch-up' },
-  { id: 'list', name: 'List' },
+// The overall designs the owner is trying on the preview (MS-W); the first is the default.
+export const DESIGNS = [
+  { id: 'clinic', name: 'Clinic' },
+  { id: 'navy', name: 'Navy' },
+  { id: 'study', name: 'Study app' },
 ];
 
 /** A small round "+" button that adds an item of `kind` in its section. */
@@ -130,34 +121,12 @@ const plusButton = (kind, sectionId, label) =>
   `<button class="ms-plus" type="button" data-action="add" data-kind="${kind}"
     data-section="${sectionId}" aria-label="${label}" title="${label}">+</button>`;
 
-/**
- * A card the whole of which opens a section (MS-S): tapping anywhere but its own buttons goes
- * there. Its title is a real button, for the keyboard and screen readers.
- */
-const linkedCardHtml = (sectionId, title, body, extra = '', style = '') => `<div
-    class="ms-card ms-card--link ${style}" data-action="section" data-section="${sectionId}">
-    <div class="ms-card__head"><h3>${sectionLink(sectionId, `${title} ›`)}</h3>${extra}</div>
-    ${body}</div>`;
-
-const shortListHtml = (lines, empty = 'None yet.') =>
-  lines.length
-    ? `<ul class="ms-short-list">${lines.map((line) => `<li>${line}</li>`).join('')}</ul>`
-    : `<p class="ms-muted">${empty}</p>`;
-
-/** What the Overview looks share: open to-discuss items and goals, the last debrief, the level. */
+/** What the Overview shows: open to-discuss items and goals, the last debrief, the level. */
 function overviewData(view) {
   const open = (kind) => itemsOfKind(view.items, kind).filter((item) => !item.done);
-  const goals = open(KIND.GOAL);
   return {
     discuss: open(KIND.DISCUSS),
-    discussLines: open(KIND.DISCUSS)
-      .slice(0, OVERVIEW_LIST_LENGTH)
-      .map((item) => escapeHtml(textOf(item.body.text))),
-    goals,
-    goalLines: goals.slice(0, OVERVIEW_LIST_LENGTH).map((item) => {
-      const due = readableDate(item.body.due);
-      return `${escapeHtml(textOf(item.body.title))}${due ? ` <small>by ${due}</small>` : ''}`;
-    }),
+    goals: open(KIND.GOAL),
     latestDebrief: itemsOfKind(view.items, KIND.DEBRIEF)[0] || null,
     level: view.level,
   };
@@ -173,156 +142,85 @@ const levelLine = (level) =>
 const recommendedText = (level) =>
   level.recommended ? escapeHtml(level.recommended.title) : 'Every scenario at this level is done';
 
-/** The Overview's Scenarios card (MS-S): the level, its progress and the recommended scenario. */
-function scenariosCardHtml(view) {
-  const level = view.level;
-  const body = level
-    ? `<p>${levelLine(level)}</p>${levelBarHtml(level)}
-      <p class="ms-muted">Recommended: ${recommendedText(level)}</p>`
-    : `<p class="ms-muted">${view.progressMessage || 'Loading…'}</p>`;
-  return linkedCardHtml('scenarios', 'Scenarios', body);
-}
-
-/** Cards (MS-V, the first look): progress cards, then a card per section, each opening it. */
-function cardsLookHtml(view, data) {
-  const debrief = data.latestDebrief
-    ? `<p>Last debrief: job on ${readableDate(data.latestDebrief.body.date)}</p>`
-    : '<p class="ms-muted">None yet.</p>';
-  return `<div class="ms-grid ms-grid--stats">${statsHtml(view)}</div>
-    <div class="ms-grid ms-grid--wide">
-      ${linkedCardHtml('discuss', 'To discuss', shortListHtml(data.discussLines), plusButton(KIND.DISCUSS, 'discuss', ADD_LABELS[KIND.DISCUSS]))}
-      ${linkedCardHtml('debriefs', 'Debriefs', debrief, plusButton(KIND.DEBRIEF, 'debriefs', ADD_LABELS[KIND.DEBRIEF]))}
-      ${linkedCardHtml('goals', 'Open goals', shortListHtml(data.goalLines), plusButton(KIND.GOAL, 'goals', ADD_LABELS[KIND.GOAL]))}
-      ${scenariosCardHtml(view)}
-    </div>`;
-}
-
 /**
- * Catch-up (MS-V, the second look): one panel for the next time the pair meets (things to
- * discuss, the nearest goal, the recommended scenario), then the progress as slim meters.
+ * One Overview row (MS-V, the List look): the section's icon, its name and summary, a "+" where
+ * it adds, and an arrow; tapping anywhere but the "+" opens the section (MS-S).
  */
-function catchUpLookHtml(view, data) {
-  const [goal] = data.goals;
-  const level = data.level;
-  const rows = [
-    ['goals', 'Nearest goal', goal ? escapeHtml(textOf(goal.body.title)) : 'No open goals'],
-    ['scenarios', 'Scenario to run', level ? recommendedText(level) : 'Loading…'],
-    [
-      'debriefs',
-      'Last debrief',
-      data.latestDebrief ? readableDate(data.latestDebrief.body.date) : 'None yet',
-    ],
-  ]
-    .map(
-      ([sectionId, name, value]) => `<li class="ms-catchup__row" data-action="section"
-        data-section="${sectionId}"><span class="ms-muted">${name}</span><b>${value}</b></li>`,
-    )
-    .join('');
-  const meters = (view.cards || [])
-    .map(
-      (card) => `<div class="ms-meter"><span>${escapeHtml(card.title)}</span>
-        <b>${card.done}/${card.total}</b><progress class="ms-bar" max="100" value="${card.percent}"
-        aria-label="${escapeHtml(card.title)}: ${card.percent}%"></progress></div>`,
-    )
-    .join('');
-  const levelMeter = level
-    ? `<div class="ms-meter" data-action="section" data-section="scenarios">
-        <span>${escapeHtml(levelName(level.level))} scenarios</span>
-        <b>${level.done.length}/${level.total}</b>${levelBarHtml(level)}</div>`
-    : '';
-  return `<div class="ms-catchup ms-card">
-      <div class="ms-card__head"><h3>For your next catch-up</h3>
-        ${plusButton(KIND.DISCUSS, 'discuss', ADD_LABELS[KIND.DISCUSS])}</div>
-      ${shortListHtml(data.discussLines, 'Nothing to discuss yet.')}
-      <ul class="ms-catchup__rows">${rows}</ul></div>
-    <div class="ms-meters">${meters || `<p class="ms-muted">${view.progressMessage || 'Loading progress…'}</p>`}${levelMeter}</div>`;
-}
+const overviewRowHtml = ({ sectionId, name, value, kind }) => `<li class="ms-list-row ${
+  familyOf(sectionId) ? `family--${familyOf(sectionId)}` : ''
+}" data-action="section" data-section="${sectionId}">${iconHtml(sectionId)}
+    <button class="ms-list-row__name" type="button" data-action="section"
+      data-section="${sectionId}">${name}</button>
+    <span class="ms-muted">${value}</span>
+    ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind]) : ''}<span class="ms-list-row__arrow" aria-hidden="true">›</span></li>`;
 
-/** List (MS-V, the third look): one tappable row per section with its summary, as a phone list. */
-function listLookHtml(view, data) {
-  const [guidelines, medicines] = view.cards || [];
-  const level = data.level;
-  const nextDue = data.goals.find((goal) => readableDate(goal.body.due));
-  const rows = [
-    [
-      'discuss',
-      'To discuss',
-      data.discuss.length ? `${data.discuss.length} open` : 'None',
-      KIND.DISCUSS,
-    ],
-    [
-      'goals',
-      'Goals',
-      `${data.goals.length} open${nextDue ? ` · next by ${readableDate(nextDue.body.due)}` : ''}`,
-      KIND.GOAL,
-    ],
-    [
-      'debriefs',
-      'Debriefs',
-      data.latestDebrief ? `Last ${readableDate(data.latestDebrief.body.date)}` : 'None yet',
-      KIND.DEBRIEF,
-    ],
-    [
-      'scenarios',
-      'Scenarios',
-      level
-        ? `${escapeHtml(levelName(level.level))} · ${level.done.length} of ${level.total}`
-        : '…',
-    ],
-  ];
-  const rowHtml = ([sectionId, name, value, kind]) => `<li class="ms-list-row" data-action="section"
-      data-section="${sectionId}"><button class="ms-list-row__name" type="button"
-      data-action="section" data-section="${sectionId}">${name}</button>
-      <span class="ms-muted">${value}</span>
-      ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind]) : ''}<span aria-hidden="true">›</span></li>`;
-  const stat = (card) =>
-    card
-      ? `<li class="ms-list-row ms-list-row--stat"><span>${escapeHtml(card.title)}</span>
-        <span class="ms-muted">${card.done} of ${card.total} · ${card.percent}%</span></li>`
-      : '';
-  const recommended = level?.recommended
-    ? `<p class="ms-muted ms-list-note">Recommended scenario: ${recommendedText(level)}</p>`
-    : '';
-  return `<ul class="ms-list-rows ms-card">${rows.map(rowHtml).join('')}</ul>${recommended}
-    <h3 class="ms-list-title">Study</h3>
-    <ul class="ms-list-rows ms-card">${stat(guidelines)}${stat(medicines)}${
-      view.cards
-        ? ''
-        : `<li class="ms-list-row ms-muted">${view.progressMessage || 'Loading progress…'}</li>`
-    }</ul>`;
-}
+/** One study row: guidelines or medicines complete, with the study app's icon and a bar. */
+const studyRowHtml = (card, area) => `<li class="ms-list-row ms-list-row--stat family--${area}">
+    ${iconHtml(area)}<span class="ms-list-row__stat"><span class="ms-list-row__line">
+    <b>${escapeHtml(card.title)}</b><span class="ms-muted">${card.done} of ${card.total} · ${card.percent}%</span></span>
+    <progress class="ms-bar" max="100" value="${card.percent}"
+      aria-label="${escapeHtml(card.title)}: ${card.percent}%"></progress></span></li>`;
 
-const LOOK_DRAWINGS = { cards: cardsLookHtml, 'catch-up': catchUpLookHtml, list: listLookHtml };
-
-/** The two progress cards, or a message while they load. */
-const statsHtml = (view) =>
-  view.cards
-    ? view.cards.map(progressCardHtml).join('')
-    : `<p class="ms-muted">${view.progressMessage || 'Loading progress…'}</p>`;
-
-/** The chips that switch between the Overview looks while the owner tries them (MS-V). */
-function lookPickerHtml(chosen) {
-  const chips = OVERVIEW_LOOKS.map(
-    (look) => `<button class="ms-chip" type="button" data-action="look" data-value="${look.id}"
-      aria-pressed="${look.id === chosen}">${look.name}</button>`,
-  ).join('');
-  return `<div class="ms-looks" role="group" aria-label="Overview look">
-    <span class="ms-muted">Try a look:</span>${chips}</div>`;
-}
-
-/** The Overview, in the look picked (MS-V). */
+/** The Overview (MS-V, the List look): a row per section with its summary, then the study. */
 function overviewHtml(view) {
   const whose = view.pair.isMentor ? `${escapeHtml(view.pair.other.name)}’s` : 'Your';
   const fullProgress = view.pair.isMentor
     ? `<a class="ms-link-button" href="manager.html#user-${encodeURIComponent(view.pair.other.id)}">
       Full progress ›</a>`
     : '';
-  const look = LOOK_DRAWINGS[view.overviewLook] ? view.overviewLook : OVERVIEW_LOOKS[0].id;
-  return `<section class="ms-section ms-look--${look}">
+  const data = overviewData(view);
+  const level = data.level;
+  const nextDue = data.goals.find((goal) => readableDate(goal.body.due));
+  const rows = [
+    {
+      sectionId: 'discuss',
+      name: 'To discuss',
+      value: data.discuss.length ? `${data.discuss.length} open` : 'None',
+      kind: KIND.DISCUSS,
+    },
+    {
+      sectionId: 'goals',
+      name: 'Goals',
+      value: `${data.goals.length} open${nextDue ? ` · next by ${readableDate(nextDue.body.due)}` : ''}`,
+      kind: KIND.GOAL,
+    },
+    {
+      sectionId: 'debriefs',
+      name: 'Debriefs',
+      value: data.latestDebrief ? `Last ${readableDate(data.latestDebrief.body.date)}` : 'None yet',
+      kind: KIND.DEBRIEF,
+    },
+    {
+      sectionId: 'scenarios',
+      name: 'Scenarios',
+      value: level
+        ? `${escapeHtml(levelName(level.level))} · ${level.done.length} of ${level.total}`
+        : '…',
+    },
+  ];
+  const recommended = level?.recommended
+    ? `<p class="ms-muted ms-list-note">Recommended scenario: ${recommendedText(level)}</p>`
+    : '';
+  const [guidelines, medicines] = view.cards || [];
+  const study = view.cards
+    ? studyRowHtml(guidelines, 'guidelines') + studyRowHtml(medicines, 'medicines')
+    : `<li class="ms-list-row ms-muted">${view.progressMessage || 'Loading progress…'}</li>`;
+  return `<section class="ms-section ms-overview">
     <div class="ms-section__head"><h2>${whose} study</h2>${fullProgress}</div>
-    ${LOOK_DRAWINGS[look](view, overviewData(view))}
-    ${lookPickerHtml(look)}
+    <ul class="ms-list-rows ms-card">${rows.map(overviewRowHtml).join('')}</ul>${recommended}
+    <h3 class="ms-list-title">Study</h3>
+    <ul class="ms-list-rows ms-card">${study}</ul>
   </section>`;
+}
+
+/** The chips that switch between the overall designs while the owner tries them (MS-W). */
+function designPickerHtml(chosen) {
+  const chips = DESIGNS.map(
+    (design) => `<button class="ms-chip" type="button" data-action="design"
+      data-value="${design.id}" aria-pressed="${design.id === chosen}">${design.name}</button>`,
+  ).join('');
+  return `<div class="ms-designs" role="group" aria-label="Design">
+    <span class="ms-muted">Try a design:</span>${chips}</div>`;
 }
 
 /** A level's progress as a thin bar. */
@@ -458,7 +356,7 @@ function spaceHtml(view) {
   const sections = sectionsFor(view.pair.isMentor);
   const section = sections.find((option) => option.id === view.section) || sections[0];
   return `<div class="ms-layout">${navHtml(view)}<main class="ms-main">
-    ${sectionHtml(section, view)}</main></div>${guidelineOptionsHtml(view.guidelines)}`;
+    ${sectionHtml(section, view)}${designPickerHtml(view.design)}</main></div>${guidelineOptionsHtml(view.guidelines)}`;
 }
 
 /** The page when signed in with nobody to mentor or be mentored by yet. */
