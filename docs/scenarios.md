@@ -127,6 +127,22 @@ all optional; in the app later vitals, treatment and follow up are in a folded "
 next (for the mentor)". Staff jobs are not sent through the app: see
 [Anonymised jobs](anonymised-jobs.md).
 
+## Where the content stands (8 Dec 2026)
+
+49 scenarios (Common 23, Undifferentiated 9, Complex 17). The variation cards, re-tags and "give
+if asked" facts are Claude's drafts for editors to check. From the review, for the owner: CPG
+12.12 has no steroids, so the anaphylaxis outcome names its additional treatments;
+`remutaka-motorbike` gained a hidden chest injury; Colonial Knob replaced Ōtaki Forks with no
+helicopter.
+
+Not yet reviewed by editors (Claude's drafts, 26 Nov; plan 8.4 item 8): ICP `missed-dialysis`,
+`missed-her-steroids`, `queen-elizabeth-park-fall`; Paramedic and ICP `indigestion-johnsonville`;
+Paramedic `satay-at-the-takeaway`, `breathless-upper-hutt`, `through-the-glass-door`,
+`blocked-catheter`, `wrist-and-a-fever`.
+
+Possible later: scenario recommendations; adding or removing patients of a scenario on the editor
+page; tap-editing a new scenario's treatment and later vitals.
+
 ## Decisions
 
 - SC-A (18 Nov 2026): level and theme filters; themes from guideline sections

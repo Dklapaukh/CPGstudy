@@ -1,7 +1,7 @@
-# Motion and feedback (feature 28, plan section 14 Phases 3 and 4)
+# Motion and feedback (feature 28, the UX plan)
 
 How the app moves when something is tapped or changes. Plain CSS and a little JavaScript, no
-libraries.
+libraries. Also the record of the UX plan (feature 28) this came from, at the end.
 
 ## Timings
 
@@ -13,8 +13,8 @@ time:
 - `--motion-settle` (250 ms): something arriving or moving into place.
 - `--motion-ease`: fast start, gentle stop.
 
-Big celebrations (the completion rings, the streak rat, the score ring) are longer and only for
-rare events.
+Everyday motion lasts 100 to 250 ms and never blocks input. Big celebrations (the completion
+rings, the streak rat, the score ring) are longer and only for rare events.
 
 ## Reduced motion
 
@@ -71,9 +71,27 @@ thing calls `justChangedClass(key, 'thing--just-…')`, which adds the class onc
 key. The CSS animation on that class plays when the new element appears. The completion rings do
 the same from the data (`takeNewlyClosedRings` in `listView.js`).
 
+## The UX plan (feature 28)
+
+From the owner's review of 6 Dec 2026 (run locally at 390 px): 23 items in six phases, one phase
+per chat with the `ux-phase` skill, design choices asked first. All six phases went live on 8 Dec 2026. Code comments cite the items as "plan section 14 item N" (the plan's former section 14; the
+item texts are in its git history). Standing owner decision for any quiz work: a quiz covers a
+whole guideline or medicine, never a shortened one (UX-A, in `guideline-quiz.md`,
+`medicine-test.md` and `medicines-quiz.md`). Phase 5's measure, the study baseline, is plan 8.4.
+
+| Items | Phase and what it covered                                                             | Decisions                          |
+| ----- | ------------------------------------------------------------------------------------- | ---------------------------------- |
+| 1     | 1 Accuracy: Medicine test options kept their sub-conditions                           | MT-G (`medicine-test.md`)          |
+| 2–5   | 2 Navigation: Back to the quiz menu, a lighter home, quizzes out of hiding, Quiz link | NV-A to NV-K (`navigation.md`)     |
+| 6–8   | 2 Clarity: "Learn next" everywhere, End asks first, Pick the guideline names once     | NV-L, NV-M, NV-N (`navigation.md`) |
+| 9–11  | 3 Everyday feedback: press, Complete fill and tick, "✓ Added"                         | MO-B, MO-C, MO-D                   |
+| 12–16 | 4 Quiz feel: answer reveal, next card, marks, progress bar, drag and glide            | MO-E to MO-I                       |
+| 17–19 | 5 Motivation: finish screen, Today's study, mastery per medicine                      | GM-B, MO-J, NV-O, GM-C             |
+| 20–23 | 6 Polish: dropdowns, review-days wheel (7 Dec), guideline picker, 💬 on one point     | MO-K, PG-J, CM-A                   |
+
 ## Decisions
 
-- MO-A (plan 14, before Phase 3): shared timings as CSS custom properties, one reduced-motion
+- MO-A (UX plan, before Phase 3): shared timings as CSS custom properties, one reduced-motion
   rule, and the `markJustChanged` / `justChangedClass` pattern for animating across redraws.
 - MO-B (item 9): press feedback, scale 0.97 for 100 ms, on everything tappable; it replaces the
   separate 0.96 and 0.98 presses. List rows and comment buttons keep their background change too.

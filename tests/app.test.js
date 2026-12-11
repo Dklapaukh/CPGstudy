@@ -174,6 +174,45 @@ test('opening a guideline shows it, folds headings and handles previous / next',
   assert.equal(second.getAttribute('aria-expanded'), 'true');
 });
 
+test('headings fold again by tap or keyboard; previous and next open the neighbours', async () => {
+  const { guidelines } = await import('../src/guidelines.js');
+  const second = $$('.heading-section')[1].previousElementSibling;
+  click(second);
+  assert.equal($$('.heading-section')[1].hidden, true, 'a second tap folds it');
+  assert.equal(second.getAttribute('aria-expanded'), 'false');
+  const press = (key) =>
+    second.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true }));
+  press('Enter');
+  assert.equal($$('.heading-section')[1].hidden, false, 'Enter unfolds it');
+  press(' ');
+  assert.equal($$('.heading-section')[1].hidden, true, 'Space folds it');
+  // Previous and Next lead to the guidelines either side, in list order.
+  const index = guidelines.findIndex((guideline) => guideline.id === 'cpg-1-2');
+  const [previous, next] = $$('.neighbour-nav a');
+  assert.match(previous.textContent, /‹ Previous/);
+  assert.equal(previous.getAttribute('href'), `#${guidelines[index - 1].id}`);
+  assert.equal(next.getAttribute('href'), `#${guidelines[index + 1].id}`);
+  dom.window.location.hash = next.getAttribute('href');
+  await sleep(30);
+  assert.ok(
+    $$('h1').some((title) => title.textContent === guidelines[index + 1].t),
+    'Next opens it',
+  );
+  assert.equal($('.neighbour-nav a').getAttribute('href'), '#cpg-1-2', 'its Previous comes back');
+  // The first guideline has no Previous and the last no Next.
+  dom.window.location.hash = `#${guidelines[0].id}`;
+  await sleep(30);
+  assert.ok($('.neighbour-nav .neighbour-nav__spacer:first-child'));
+  assert.equal($$('.neighbour-nav a').length, 1);
+  assert.ok($('.neighbour-nav a.neighbour-nav__next'));
+  dom.window.location.hash = `#${guidelines.at(-1).id}`;
+  await sleep(30);
+  assert.equal($$('.neighbour-nav a').length, 1);
+  assert.equal($('.neighbour-nav a.neighbour-nav__next'), null);
+  dom.window.location.hash = '#cpg-1-2'; // the next tests carry on from this guideline
+  await sleep(30);
+});
+
 test('the status buttons and notes come after the guideline text, before related guidelines', () => {
   const order = ['.guideline-body', '.status-buttons', '#notes-input', '.related-panel'];
   const elements = order.map((selector) => $(selector));

@@ -6,7 +6,8 @@ behind it, is in its file in `docs/` (a "Decisions" list at the end); what chang
 content is in the git history of this file.
 
 Section numbers are kept because `CLAUDE.md` and code comments refer to them: 0 rules,
-8 features and open items, 10 style guide, 13 where things stand, 14 the UX plan.
+8 features and open items, 10 style guide, 13 now and next. The finished UX plan (once section
+14) is recorded in `docs/motion.md`.
 
 ---
 
@@ -78,7 +79,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Live 5 Dec 2026; Apps Script removed 7 Dec (SB-O) |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; the after-move items open (SEC-A) |
-| 28   | UX and microinteractions, six phases (section 14)                | All six phases released 8 Dec 2026                        |
+| 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 
@@ -135,8 +136,9 @@ says it is done.
    `select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
 6a. Done 10 Dec 2026: Claude added `add_mentee_run` to the live Supabase through the owner's
    connector (MV-M).
-6. Study baseline (section 14): run 8 Dec 2026 before the release, all five numbers 0. Run it
-   again about 5 Jan 2027 and paste the row to Claude to compare:
+6. Study baseline (how often learners study, UX Phase 5's measure): run 8 Dec 2026 before the
+   release, all five numbers 0 (no streak days in Supabase yet, so any later number is growth).
+   Run it again about 5 Jan 2027 and paste the row to Claude to compare:
    `with t as (select (now() at time zone 'Pacific/Auckland')::date - date '1970-01-01' as today), d as (select e.user_id, x::int as day from public.entries e, jsonb_array_elements_text(e.n::jsonb -> 'days') x where e.id = 'study-streak') select count(distinct user_id) as learners_ever, count(distinct user_id) filter (where day > today - 28) as learners_28d, count(*) filter (where day > today - 28) as study_days_28d, count(distinct user_id) filter (where day > today - 7) as learners_7d, count(*) filter (where day > today - 7) as study_days_7d from d, t;`
 
 **When they come up**
@@ -144,7 +146,7 @@ says it is done.
 7. Give the two Anonymised jobs addresses (AJ-L): the SharePoint page and the Add a job work
    form. Until then `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
    placeholders, so the jobs button and link stay hidden.
-8. Ask editors to review the 9 Claude-drafted scenarios listed in section 13.
+8. Ask editors to review the 9 Claude-drafted scenarios listed in `docs/scenarios.md`.
 9. Email filter on the subject "NZCPG study app:" for the report address.
 10. Morphine 14.32: tell the guideline coordinator the PDF page is cut short.
 11. When the first real PDF update arrives before the next release (D2 starts working once
@@ -231,25 +233,14 @@ Goal: a programmer who does not know the project can read any function once and 
 (feature 25, `docs/supabase.md`). Released 8 Dec 2026 after the owner's review on the preview:
 UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J, CM-A;
 `docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
-is live. Study baseline recorded: all 0 (section 14). Anonymised jobs (23) wait for the two
+is live. Study baseline recorded: all 0 (8.4 item 6). Anonymised jobs (23) wait for the two
 addresses.
-
-**Scenarios.** 49 scenarios (Common 23, Undifferentiated 9, Complex 17), two tags (complexity;
-single or multiple patients), learners pick Level 1 to 5 and see at most two up next (SC-W,
-SC-X, `docs/scenarios.md`). The variation cards, re-tags and "give if asked" facts are Claude's
-drafts for editors to check. Points for the owner from the review: CPG 12.12 has no steroids,
-so the anaphylaxis outcome names its additional treatments; `remutaka-motorbike` gained a
-hidden chest injury; Colonial Knob replaced Ōtaki Forks with no helicopter.
-Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-steroids`,
-`queen-elizabeth-park-fall`; Paramedic and ICP `indigestion-johnsonville`; Paramedic
-`satay-at-the-takeaway`, `breathless-upper-hutt`, `through-the-glass-door`, `blocked-catheter`,
-`wrist-and-a-fever`.
 
 **Next.**
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
-   recorded at the release (section 14).
-2. Editors review the 9 new Complex scenarios. Ideas not yet written: anaphylaxis needing IV
+   recorded at the release.
+2. Editors review the 9 new Complex scenarios (`docs/scenarios.md`). Ideas not yet written: anaphylaxis needing IV
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
    an RSI decision. Open: whether a new ICP scenario replaces a crash in the ICP benchmark set.
@@ -261,59 +252,3 @@ Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-s
    overdoses by medicine class.
 
 Open owner questions: 8.3 item 1.
-
-**Known gaps and possible follow-ups.** A score only compares well when the same mentor rates
-consistently. Possible: a best score for Pick the guideline; changing its second or third
-guideline; scenario recommendations; adding or removing patients of a scenario on the editor
-page; tap-editing a new scenario's treatment and later vitals.
-
----
-
-## 14. UX and microinteractions plan (feature 28, from the owner's review, 6 Dec 2026)
-
-Findings come from a review run locally at 390 px. Verify each before changing it and check it
-against the Decisions lists in `docs/`. One phase per chat, run with the `ux-phase` skill
-(`.claude/skills/ux-phase/SKILL.md`). **Design choices first (owner, 8 Dec 2026):** at the
-start of a phase, ask every design choice of the whole phase in one message, with the full text
-of every option, then build without stopping. `npm run check` after each change.
-
-**How it goes live.** Pushed to `dev`; the owner tries each phase on the preview (8.4) and it
-goes live at the next "release" (`CLAUDE.md`). Screenshots only when the owner asks.
-
-**Owner decisions (6 Dec 2026).** No 5-question or other shortened quiz: a quiz covers a whole
-guideline (or, for the Medicine test, a whole medicine). For time-based review (Medicines quiz)
-consistency matters most: encourage regular study, not shorter sessions.
-
-**Before Phase 5:** record how often learners study now (from `study-streak`), as a baseline.
-Recorded 8 Dec 2026 by the owner before the release (query 8.4 item 6): learners_ever 0,
-learners_28d 0, study_days_28d 0, learners_7d 0, study_days_7d 0. No saved streak days in
-Supabase yet, so any later number is growth; compare about four weeks after the release.
-
-**Phases 1 to 4: done** (6 to 8 Dec 2026; items 1 to 16). Phase 1 accuracy (MT-G,
-`docs/medicine-test.md`); Phase 2 navigation and clarity (NV-A to NV-N, `docs/navigation.md`);
-Phase 3 everyday feedback and Phase 4 quiz feel (MO-A to MO-I, `docs/motion.md`). Item texts are
-in the git history of this file.
-
-**Phase 5: Motivation and consistency** (done 8 Dec 2026 on `dev`)
-
-17. Richer Medicines quiz finish screen. **Done (GM-B, MO-J):** the rat hops once, numbers
-    count up, ratings, newly mastered, due next.
-18. One "Today's study" button. **Done (NV-O):** Medicines quiz, then Learn next guidelines,
-    then a random guideline.
-19. Mastery per medicine with nearby milestones. **Done (GM-C):** "Next:" line and a folded
-    "Each medicine" list.
-
-**Phase 6: Polish** (done 8 Dec 2026 on `dev`, with Phase 5)
-
-20. Style the dropdowns. **Done (MO-K):** the app's field look, the phone's own picker.
-21. Shrink the review-after-days wheel in Settings. **Done 7 Dec** (behind a button).
-22. Quicker choice from 85 guidelines. **Done (PG-J):** search over a list by section, Learn
-    next first; also for "Change guideline".
-23. Less noise from 💬 on every point. **Done (CM-A):** shown on the tapped point only.
-
-**Motion rules.** Learning screens stay distraction free: motion only where it shows what
-changed; fun and gamification come after a period of focus, never during it (owner, 8 Dec 2026,
-MO-E). Plain CSS/JS, no new libraries. Everyday motion 100 to 250 ms and never
-blocks input; big celebrations only for rare events. Respect `prefers-reduced-motion`. Never
-rely on colour or motion alone. Where a screen redraws, trigger the animation on the new
-element (see `completion-ring--just-closed`).
