@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+## Release 2026-12-11 (custom rosters, Content Security Policy)
+
 - 2026-12-11: Settings group "Streak days off" is now "Roster"; custom and weekday rosters tap the days on, each
   day saying On or Off as well as its colour (ST-O).
 - 2026-12-11: Streak days off: custom rosters, a cycle of 2 to 16 days with the days off tapped, or days

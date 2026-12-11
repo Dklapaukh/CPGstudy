@@ -75,10 +75,10 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 21   | Scenario levels, openings, variation cards and competency ratings, `docs/scenario-variations.md` | Built 26 Nov 2026 (SC-N to SC-P, SC-R, SC-U); SC-Q dropped |
 | 22   | Level benchmark and "move on" sets, 5 scenarios per learner level (SC-L) | Built 26 Nov 2026; numbered levels, two up next 3 Dec 2026 (SC-W, SC-X) |
 | 23   | Anonymised jobs: kept outside the app (SharePoint page and work form), `docs/anonymised-jobs.md` | Built 26 Nov 2026; Option C 28 Nov 2026 (AJ-L) |
-| 24   | Streak days off: 4:4, 3:3, custom cycle or weekday roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L); custom rosters on `dev` 11 Dec 2026 (ST-M to ST-O) |
+| 24   | Streak days off: 4:4, 3:3, custom cycle or weekday roster and days marked off; shift asked at sign-up, `docs/streak-and-stats.md` | Built 29 Nov 2026 (ST-J to ST-L); custom rosters live 11 Dec 2026 (ST-M to ST-O) |
 | 25   | Backend moved to Supabase with real sign-in, `docs/supabase.md`  | Live 5 Dec 2026; Apps Script removed 7 Dec (SB-O) |
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
-| 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check on `dev` 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
+| 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
@@ -256,11 +256,12 @@ UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J
 is live. Study baseline recorded: all 0 (8.4 item 6). Anonymised jobs (23) wait for the two
 addresses. Released 11 Dec 2026 after the owner's checks on the preview: the mentoring space
 (feature 31, `docs/mentoring.md`, MS-A to MS-AF), with Continue with Microsoft taken off again
-(SB-Q).
+(SB-Q). Released 11 Dec 2026 (evening): custom rosters (feature 24, ST-M to ST-O: a custom
+cycle or days of the week, the Settings group renamed "Roster") and the Content Security Policy
+with the `npm-audit` check (feature 27, SEC-D, SEC-E).
 
 **Next.**
 
-0. Custom rosters (feature 24, ST-M to ST-O): on `dev`, waiting for the owner on the preview.
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.
 2. Editors review the 9 new Complex scenarios (`docs/scenarios.md`). Ideas not yet written: anaphylaxis needing IV
@@ -270,8 +271,8 @@ addresses. Released 11 Dec 2026 after the owner's checks on the preview: the men
 3. 5 Jan 2027: end old passcode claims (SB-P): remove `claim_old_passcode`, the `legacy_*`
    tables, the old passcode step, `scripts/sheet-to-supabase.js` and their tests; rename
    `state.passcode` (it holds the account id) in the same change.
-4. Security checklist (feature 27): Content Security Policy and `npm-audit` check on `dev`,
-   waiting for the owner on the preview. Left: the privacy items (owner) and the documents
+4. Security checklist (feature 27): Content Security Policy and `npm-audit` check live 11 Dec
+   2026. Left: the privacy items (owner) and the documents
    bucket with the first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.
 5. Mentoring space: live 11 Dec 2026. Possible later: reminders for goal dates.
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
