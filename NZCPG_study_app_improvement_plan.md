@@ -133,12 +133,12 @@ says it is done.
     owner's connector; the Security Advisor shows nothing new.
 14. Done 11 Dec 2026: the `structure` kind and `add_to_learn` are on the live Supabase.
 13. Done 11 Dec 2026: the owner tried it on the preview; the notes are built (MS-S to MS-V).
-15. On the preview's mentoring page on a phone, a last look before release: the Charcoal header
-    in light and dark mode; the Overview as home (open a few sections from its cards and come back
-    with "‹ Home"); in Structure, tap Add with no name (the rows you typed stay, MS-Y); and try a
-    structure with sub-steps and the Scenarios levels if not done yet. Then say "release", or tell
-    Claude what to change. (Settled: List Overview MS-V, Navy MS-W, Charcoal and Overview home
-    MS-X.)
+15. Done 11 Dec 2026: the owner checked the Charcoal header, the Overview home and structure
+    rows on the preview; the notes are built (MS-Z).
+16. On the preview's mentoring page on a phone: the header has only the Settings cog (it opens
+    the study app's Settings, where Sign out is); the Overview's section cards are two to a row;
+    the Scenarios card says "N of M run". Switch to another app and back: the space reads again.
+    Then say "release", or tell Claude what to change.
 
 **Microsoft sign-in (SB-Q; can be done on a phone)**
 
@@ -263,7 +263,7 @@ UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J
 `docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
 is live. Study baseline recorded: all 0 (8.4 item 6). Anonymised jobs (23) wait for the two
 addresses. On `dev`, not yet released: the mentoring space (feature 31, `docs/mentoring.md`,
-MS-A to MS-Y, its table on the live Supabase) and Continue with Microsoft (SB-Q).
+MS-A to MS-Z, its table on the live Supabase) and Continue with Microsoft (SB-Q).
 
 **Next.**
 
@@ -278,7 +278,7 @@ MS-A to MS-Y, its table on the live Supabase) and Continue with Microsoft (SB-Q)
    `state.passcode` (it holds the account id) in the same change.
 4. The security checklist (feature 27, `docs/security.md`); 8.5 items 1, 3 and 4 any time.
 5. Mentoring space: settled (Navy with a Charcoal header, the Overview as home on a phone,
-   MS-W, MS-X); the owner has a last look on the preview (8.4 item 15), then it can be
+   MS-W, MS-X, MS-Z); the owner has a last look on the preview (8.4 item 16), then it can be
    released. Possible later: link sessions to scenario runs done for
    the mentee (MV-M), reminders for goal dates.
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of

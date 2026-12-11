@@ -14,9 +14,10 @@ import { button, idData } from './markup.js';
 import { iconHtml, familyOf } from './icons.js';
 import { escapeHtml } from '../logic.js';
 import { staffSignInHtml } from '../staffSupabase.js';
-import { mentoringPageTabBarHtml } from '../views/tabBar.js';
+import { mentoringPageTabBarHtml, settingsLinkHtml } from '../views/tabBar.js';
+import { scenariosRunText } from './overview.js';
 import { levelName } from '../scenarioLogic.js';
-import { SCENARIO_HASH_PREFIX, RUN_FOR_MARKER } from '../constants.js';
+import { SCENARIO_HASH_PREFIX, RUN_FOR_MARKER, SETTINGS_HASH } from '../constants.js';
 
 export const SECTIONS = [
   { id: 'overview', name: 'Overview' },
@@ -59,12 +60,12 @@ export const sectionsFor = (isMentor) =>
 const sectionLink = (sectionId, label) =>
   button('section', label, ` data-section="${sectionId}"`, 'ms-link-button');
 
-/** The page's top bar: the title, the person picker and the buttons. */
+/**
+ * The page's top bar: the title, the person picker and the study app's Settings button, as on
+ * the study app's tab homes (signing out is in Settings; the space is read again on return).
+ */
 function headerHtml(view) {
-  const buttons = view.signedIn
-    ? button('refresh', 'Refresh', '', 'ms-header-button') +
-      button('sign-out', 'Sign out', '', 'ms-header-button')
-    : '';
+  const buttons = view.signedIn ? settingsLinkHtml(`./#${SETTINGS_HASH}`) : '';
   return `<header class="ms-header">
     <div class="ms-header__row">
       <h1 class="ms-title">Mentoring</h1>
@@ -109,6 +110,10 @@ function navHtml(view) {
   return `<nav class="ms-nav" aria-label="Mentoring sections">${tabs}</nav>`;
 }
 
+/** "Try again" after the progress could not be loaded (there is no Refresh button). */
+const tryAgain = (view) =>
+  view.progressMessage ? ` ${button('refresh', 'Try again', '', 'ms-link-button')}` : '';
+
 /** The "‹ Home" button at the top of a section on a phone, back to the Overview (MS-X). */
 const homeLinkHtml = (sectionId) =>
   sectionId === 'overview'
@@ -133,7 +138,6 @@ function summaryOf(sectionId, view) {
   const section = SECTIONS.find((option) => option.id === sectionId);
   const all = (kind) => itemsOfKind(view.items, kind);
   const open = (kind) => all(kind).filter((item) => !item.done);
-  const level = view.level;
   const goals = open(KIND.GOAL);
   const nextDue = goals.find((goal) => readableDate(goal.body.due));
   const latestDebrief = all(KIND.DEBRIEF)[0];
@@ -145,10 +149,7 @@ function summaryOf(sectionId, view) {
     goals: () =>
       `${goals.length} open${nextDue ? ` · next by ${readableDate(nextDue.body.due)}` : ''}`,
     debriefs: () => (latestDebrief ? `Last ${readableDate(latestDebrief.body.date)}` : 'None yet'),
-    scenarios: () =>
-      level
-        ? `${escapeHtml(levelName(level.level))} · ${level.done.length} of ${level.total}`
-        : '…',
+    scenarios: () => scenariosRunText(view.scenarios),
     structure: () => countText(all(KIND.STRUCTURE).length, 'structure', 'structures', 'None yet'),
     resources: () => countText(all(KIND.RESOURCE).length, 'resource', 'resources', 'None yet'),
     notes: () => countText(all(KIND.MENTOR_NOTE).length, 'note', 'notes', 'Only you see these'),
@@ -218,7 +219,7 @@ function overviewHtml(view) {
   const [guidelines, medicines] = view.cards || [];
   const study = view.cards
     ? studyRowHtml(guidelines, 'guidelines') + studyRowHtml(medicines, 'medicines')
-    : `<li class="ms-list-row ms-muted">${view.progressMessage || 'Loading progress…'}</li>`;
+    : `<li class="ms-list-row ms-muted">${view.progressMessage || 'Loading progress…'}${tryAgain(view)}</li>`;
   // On a phone the Overview is home (MS-X): the study comes first, then a card per section;
   // the rows are for a wide screen. CSS picks which shows.
   const cards = sectionsFor(view.pair.isMentor)
@@ -287,7 +288,7 @@ function recommendedHtml(level, pair) {
 function scenariosHtml(view) {
   if (!view.scenarios) {
     return `<section class="ms-section"><h2>Scenarios</h2>
-      <p class="ms-muted">${view.progressMessage || 'Loading…'}</p></section>`;
+      <p class="ms-muted">${view.progressMessage || 'Loading…'}${tryAgain(view)}</p></section>`;
   }
   const { run, notRun } = view.scenarios;
   const rows = (list) => list.map((scenario) => scenarioRowHtml(scenario, view.pair)).join('');

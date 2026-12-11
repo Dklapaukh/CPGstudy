@@ -23,7 +23,13 @@ import {
   MAX_TEXT_LENGTH,
   structureSteps,
 } from '../src/mentoring/items.js';
-import { progressCards, scenarioLists, scenarioLevel } from '../src/mentoring/overview.js';
+import {
+  progressCards,
+  scenarioLists,
+  scenarioLevel,
+  scenariosRunText,
+} from '../src/mentoring/overview.js';
+import { readFileSync } from 'node:fs';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
 import { SUPABASE_SESSION_KEY } from '../src/constants.js';
@@ -220,6 +226,18 @@ test('the Overview has guidelines and medicines complete; Scenarios lists run an
     [['s1', 2, 5]],
   );
   assert.deepEqual(lists.notRun, [{ id: 's2', title: 'Chest pain' }]);
+  // The Scenarios card's summary: every scenario run, of all of them.
+  assert.equal(scenariosRunText(lists), '1 of 2 run');
+  assert.equal(scenariosRunText(null), '…', 'before the progress loads');
+});
+
+test('the mentoring styles have no stray text, so the phone cards stay two to a row', () => {
+  // A broken line once made the browser drop the two-column rule (owner, 11 Dec 2026).
+  const css = readFileSync(new URL('../styles/mentoring.css', import.meta.url), 'utf8');
+  const outsideComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!outsideComments.includes('*/'), 'no comment end without its start');
+  assert.ok(!/\\\d/.test(outsideComments), 'no left-over replacement text such as \\1');
+  assert.match(css, /\.ms-cards \{\s*display: grid;\s*grid-template-columns: repeat\(2,/);
 });
 
 test('a structure saved as lines reads as steps; sub-steps are kept (MS-T)', () => {
@@ -454,6 +472,35 @@ test('page: Charcoal, with icons on the tabs; no pickers left (MS-W, MS-X)', asy
   assert.ok(!$('.ms-menu-button'), 'no Sections button (MS-X)');
   assert.ok($('.ms-tab[data-section="goals"] svg'), 'each tab has its icon');
   assert.ok($('.ms-list-row--stat.family--guidelines svg'), "the study app's guideline icon");
+});
+
+test('page: the header has the study app’s Settings button, not Refresh or Sign out', async () => {
+  click($('.ms-tab[data-section="overview"]'));
+  const settings = $('.ms-header a.settings-button');
+  assert.equal(settings.getAttribute('href'), './#settings', "the study app's Settings");
+  assert.equal(settings.getAttribute('aria-label'), 'Settings');
+  assert.ok(!$('[data-action="refresh"]'), 'no Refresh button');
+  assert.ok(!$('[data-action="sign-out"]'), 'no Sign out button (it is in Settings)');
+  assert.match(
+    $('.ms-section-card[data-section="scenarios"] .ms-muted').textContent,
+    /^\d+ of \d+ run$/,
+  );
+});
+
+test('page: coming back to the page reads the space again, unless a form is open', async () => {
+  click($('.ms-tab[data-section="overview"]'));
+  const reads = () =>
+    requests.filter((request) => request.path.startsWith('rest/v1/mentoring_items')).length;
+  const before = reads();
+  doc.dispatchEvent(new dom.window.Event('visibilitychange'));
+  await sleep(40);
+  assert.ok(reads() > before, 'read again on return');
+  click($('.ms-plus[data-kind="discuss"]'));
+  const withForm = reads();
+  doc.dispatchEvent(new dom.window.Event('visibilitychange'));
+  await sleep(40);
+  assert.equal(reads(), withForm, 'not while something is being typed');
+  assert.ok($('form[data-form="discuss"]'), 'the form is still open');
 });
 
 test('page: on a phone the Overview is home, with a card per section (MS-X)', async () => {

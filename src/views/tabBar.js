@@ -46,12 +46,16 @@ export const tabHomeHref = (tab) => TABS.find((entry) => entry.tab === tab).href
 /** The label of a tab, for Back links ("‹ Activities"). */
 export const tabLabel = (tab) => TABS.find((entry) => entry.tab === tab).label;
 
+/** The Settings button (a cog), leading to `href`: the study app's Settings from any page. */
+export const settingsLinkHtml = (href) =>
+  `<a class="settings-button" href="${href}" aria-label="Settings" title="Settings">${COG_ICON}</a>`;
+
 /** The top bar of a tab home: the title on the left, the streak rat and Settings on the right. */
 export function topBarHtml() {
   return `<div class="top-bar app-top-bar">
     <p class="app-title">CPG Study<small>EAS Clinical Practice Guidelines</small></p>
     <div class="top-bar__buttons">${streakButtonHtml()}
-    <a class="settings-button" href="#${SETTINGS_HASH}" aria-label="Settings" title="Settings">${COG_ICON}</a>
+    ${settingsLinkHtml(`#${SETTINGS_HASH}`)}
     </div></div>`;
 }
 

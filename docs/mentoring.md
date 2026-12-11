@@ -41,6 +41,11 @@ owner has tried it (MS-J).
     `{ title, steps: [{ text, sub }] }`; older structures' lines of `text` read as steps.
   - **Resources:** a title, a web address and a note.
   - **My notes** (mentor only): notes the mentee never sees.
+- **Header:** the title, who the space is with, and the study app's Settings cog (opening its
+  Settings, where Sign out is). There is no Refresh button: the space is read again whenever the
+  page is come back to, unless a form is open; "Try again" shows if progress fails (MS-Z).
+- **Overview cards (phone):** two to a row; the Scenarios card counts the scenarios run of all
+  of them ("2 of 49 run") (MS-Z).
 - **Look:** Navy (MS-W) with a Charcoal header (MS-X): a charcoal band across the top and a
   charcoal accent, white cards with medium corners, small capital headings; in dark mode no
   coloured band. Every section has an icon; guidelines, medicines and scenarios use the study
@@ -92,7 +97,7 @@ guidelines to the review-queue entry of the person, or of the other person of th
 - MS-H (Claude, 11 Dec 2026): debriefs carry a reminder to leave out anything that could
   identify a patient (names, addresses, dates of birth, NHIs, exact times and places).
 - MS-I (Claude, 11 Dec 2026): changes by the other person show when the page is reopened or
-  Refresh is tapped; there is no live updating (as the manager page).
+  come back to (MS-Z); there is no live updating (as the manager page).
 - MS-K (owner, 11 Dec 2026): someone with a mentor or mentee has Mentoring as the third tab of
   the study app's tab bar, opening the space; the space shows the same tab bar, Mentoring
   current. The links are read when the account opens and remembered on the phone, so the tab
@@ -145,3 +150,11 @@ guidelines to the review-queue entry of the person, or of the other person of th
 - MS-Y (owner, 11 Dec 2026): "In add a structure, hitting add without a title deleted all the
   rows while also giving the please add a title prompt." Claude: every form now shows its
   problem in place instead of redrawing, so nothing typed is lost (all forms had the fault).
+- MS-Z (owner's notes on the preview, 11 Dec 2026): "Why is there a refresh and sign out button
+  not just the normal settings button the rest of the app uses? The cards cover a whole row each
+  when they should be two columns which is what we had in the preview. The scenarios card should
+  just show the total number of scenarios run 2 of however many there are." Claude: the header
+  has the study app's Settings cog (Sign out is there, as in the study app); Refresh became an
+  automatic read when the page is come back to, skipped while a form is open, with "Try again"
+  if progress fails; the one-column cards were a broken line left in the styles by the MS-X
+  change, now fixed with a test; the Scenarios card and Overview row say "N of M run".

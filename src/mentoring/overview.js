@@ -53,6 +53,10 @@ export function scenarioLists(tracker, scenarios) {
   return { run, notRun };
 }
 
+/** The Scenarios card's summary (owner, 11 Dec 2026): "2 of 40 run", or '…' before it loads. */
+export const scenariosRunText = (lists) =>
+  lists ? `${lists.run.length} of ${lists.run.length + lists.notRun.length} run` : '…';
+
 /** The levels shown as chips, as the study app: those with a benchmark set or a scenario. */
 export function levelsShown(scenarios, sets) {
   const inUse = levelsInUse(scenarios);

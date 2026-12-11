@@ -51,19 +51,13 @@
   display: flex;
   gap: 0.4rem;
 }
-.ms-header-button {
-  min-height: 44px;
-  padding: 0 0.7rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
+/* The study app's Settings cog, in the header's own colours (light band or dark mode). */
+.ms-header .settings-button,
+:root[data-theme='dark'] .ms-header .settings-button {
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
   background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  cursor: pointer;
+  box-shadow: none;
+  color: var(--ms-header-text);
 }
 .ms-pair {
   display: block;
@@ -691,9 +685,9 @@
   }
 }
 
-\1, being tried (MS-X) ---------- */
+/* ---------- Getting around on a phone: the Overview is home (MS-X) ---------- */
 
-/* Home cards: the Overview-as-home's cards and the Home grid, two to a row. */
+/* The Overview's section cards, two to a row. */
 .ms-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

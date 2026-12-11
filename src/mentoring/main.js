@@ -26,7 +26,6 @@ import {
   readStaffForm,
   isSignedIn,
   signedInUserId,
-  staffSignOut,
   staffTry,
 } from '../staffSupabase.js';
 import { statsFromSupabase, UNNAMED } from '../manager/supabaseStats.js';
@@ -47,7 +46,7 @@ import { problemHtml } from './markup.js';
 
 const PAIR_STORAGE_KEY = 'mentoring-pair';
 const DELETE_CHECK = 'Delete this for both of you? This can’t be undone.';
-const PROGRESS_FAILED = 'Progress could not be loaded. Tap Refresh to try again.';
+const PROGRESS_FAILED = 'Progress could not be loaded.';
 // Old addresses: Sessions became the Timeline (MS-M).
 const RENAMED_SECTIONS = { sessions: 'timeline' };
 const LEARN_MESSAGES = {
@@ -387,12 +386,7 @@ async function submitSignIn() {
 }
 
 const ACTIONS = {
-  'sign-out': () => {
-    staffSignOut();
-    Object.assign(state, { pairs: [], items: [], pairKey: '', cards: null, message: '' });
-    render();
-  },
-  refresh: loadAll,
+  refresh: loadAll, // the "Try again" after progress could not be loaded
   'staff-google': () => startStaffProviderSignIn(SIGN_IN_PROVIDER.GOOGLE),
   'staff-microsoft': () => startStaffProviderSignIn(SIGN_IN_PROVIDER.MICROSOFT),
   section: (element) => openSection(element.dataset.section),
@@ -470,6 +464,13 @@ app.addEventListener('change', (event) => {
   loadSpace();
 });
 window.addEventListener('hashchange', () => openSection(sectionFromAddress()));
+// Coming back to the page (from the study app or another app) reads the space again, so the
+// other person's changes show without a Refresh button; not while a form is open (MS-I).
+document.addEventListener('visibilitychange', () => {
+  const typing = state.editing || state.adding || state.answering || state.isSaving;
+  if (document.visibilityState === 'visible' && isSignedIn() && !state.isLoading && !typing)
+    loadAll();
+});
 
 state.section = sectionFromAddress();
 applyTheme();
