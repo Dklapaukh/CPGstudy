@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Mentoring: Charcoal header and the Overview as phone home kept; pickers gone (MS-X).
+  A form's problem no longer clears what was typed, such as a structure's rows (MS-Y).
 - 2026-12-11: Mentoring: Navy kept; five header colours and three phone navigations (Overview home, Home grid,
   Menu) in place of the sliding tabs, to try on the preview (MS-W, MS-X).
 - 2026-12-11: Mentoring: the Overview keeps the List look; section icons from the study app; three overall designs to

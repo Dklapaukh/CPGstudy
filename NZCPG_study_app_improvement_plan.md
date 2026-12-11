@@ -82,7 +82,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
-| 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Built on `dev` 11 Dec 2026 (MS-A to MS-X); header colour and phone navigation being tried |
+| 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Built on `dev` 11 Dec 2026 (MS-A to MS-Y); waiting for the owner on the preview            |
 
 ### 8.2 Decisions
 
@@ -133,12 +133,12 @@ says it is done.
     owner's connector; the Security Advisor shows nothing new.
 14. Done 11 Dec 2026: the `structure` kind and `add_to_learn` are on the live Supabase.
 13. Done 11 Dec 2026: the owner tried it on the preview; the notes are built (MS-S to MS-V).
-15. On the preview's mentoring page on a phone (MS-X): at the foot of any section, tap each of
-    Navy, Teal, Forest green, Charcoal and Burgundy under "Try a header colour" (in light and dark
-    mode), and each of Overview home, Home grid and Menu under "Try phone navigation" (open a few
-    sections and come back each way). Tell Claude which colour and which phone navigation to
-    keep. Also try a structure with sub-steps and the Scenarios levels if not done yet. Needed
-    before release. (Settled: the List Overview, MS-V; the Navy look, MS-W.)
+15. On the preview's mentoring page on a phone, a last look before release: the Charcoal header
+    in light and dark mode; the Overview as home (open a few sections from its cards and come back
+    with "‹ Home"); in Structure, tap Add with no name (the rows you typed stay, MS-Y); and try a
+    structure with sub-steps and the Scenarios levels if not done yet. Then say "release", or tell
+    Claude what to change. (Settled: List Overview MS-V, Navy MS-W, Charcoal and Overview home
+    MS-X.)
 
 **Microsoft sign-in (SB-Q; can be done on a phone)**
 
@@ -263,7 +263,7 @@ UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J
 `docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
 is live. Study baseline recorded: all 0 (8.4 item 6). Anonymised jobs (23) wait for the two
 addresses. On `dev`, not yet released: the mentoring space (feature 31, `docs/mentoring.md`,
-MS-A to MS-X, its table on the live Supabase) and Continue with Microsoft (SB-Q).
+MS-A to MS-Y, its table on the live Supabase) and Continue with Microsoft (SB-Q).
 
 **Next.**
 
@@ -277,8 +277,8 @@ MS-A to MS-X, its table on the live Supabase) and Continue with Microsoft (SB-Q)
    tables, the old passcode step, `scripts/sheet-to-supabase.js` and their tests; rename
    `state.passcode` (it holds the account id) in the same change.
 4. The security checklist (feature 27, `docs/security.md`); 8.5 items 1, 3 and 4 any time.
-5. Mentoring space: the Navy design is kept (MS-W); the owner tries the five header colours and
-   three ways of getting around on a phone on the preview (MS-X, 8.4 item 15), then it can be
+5. Mentoring space: settled (Navy with a Charcoal header, the Overview as home on a phone,
+   MS-W, MS-X); the owner has a last look on the preview (8.4 item 15), then it can be
    released. Possible later: link sessions to scenario runs done for
    the mentee (MV-M), reminders for goal dates.
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of

@@ -1,8 +1,8 @@
 /* Styles for the mentoring space (mentoring.html, feature 31). Loaded after app.css and built
    on its colours, so it follows dark mode, with a slate accent of its own so the space feels
-   apart from the study app (MS-J, MS-L), in the Navy look (MS-W). Wide screen: a side list.
-   Phone: one of three ways of getting around, and one of five header colours, being tried
-   (MS-X), set by data-phone-nav and data-header on .ms-page; their rules are at the end. */
+   apart from the study app (MS-J, MS-L), in the Navy look (MS-W) with a
+   Charcoal header (MS-X). Wide screen: a side list. Phone: the Overview is home, with a card per
+   section, and each section has "‹ Home" (MS-X); those rules are at the end. */
 :root {
   --ms-accent: #3b5a70;
   --ms-accent-soft: #e2eaf0;
@@ -466,8 +466,7 @@
   cursor: pointer;
 }
 
-/* The pickers being tried (MS-X) and chips (also the Scenarios levels, MS-U) */
-.ms-trial,
+/* Chips (the Scenarios levels, MS-U) */
 .ms-chips {
   display: flex;
   flex-wrap: wrap;
@@ -640,28 +639,20 @@
 .ms-tab__name {
   flex: 1;
 }
-.ms-trials {
-  margin-top: 2rem;
-  padding-top: 0.2rem;
-  border-top: 1px dashed var(--colour-line);
-}
-.ms-trial {
-  margin: 0.6rem 0;
-}
 
-/* ---------- Navy (MS-W, kept 11 Dec 2026) ---------- */
+/* ---------- Navy (MS-W), in Charcoal (MS-X, kept 11 Dec 2026) ---------- */
 
-/* A deep coloured band across the top, white cards with medium corners, small capital
+/* A deep charcoal band across the top, white cards with medium corners, small capital
    headings. In dark mode there is no coloured band (MS-L). */
 .ms-page {
-  --ms-accent: #24405e;
-  --ms-accent-soft: #e3e9f1;
-  --ms-header-bg: #1d2f45;
+  --ms-accent: #3a434c;
+  --ms-accent-soft: #e6e9ec;
+  --ms-header-bg: #262d34;
   --ms-header-text: #fff;
 }
 :root[data-theme='dark'] .ms-page {
-  --ms-accent: #a9c1de;
-  --ms-accent-soft: #222d3b;
+  --ms-accent: #b8c2cc;
+  --ms-accent-soft: #2a2f35;
   --ms-accent-text: #12191f;
   --ms-header-bg: var(--colour-surface);
   --ms-header-text: var(--colour-text);
@@ -700,47 +691,7 @@
   }
 }
 
-/* ---------- Header colours being tried (MS-X); Navy above is the first ---------- */
-
-/* Each sets the band and the accent to match; in dark mode only the accent changes. */
-.ms-page[data-header='teal'] {
-  --ms-accent: #1a6670;
-  --ms-accent-soft: #dff0f1;
-  --ms-header-bg: #14535a;
-}
-.ms-page[data-header='forest'] {
-  --ms-accent: #2a6049;
-  --ms-accent-soft: #e2efe8;
-  --ms-header-bg: #1f4d3a;
-}
-.ms-page[data-header='charcoal'] {
-  --ms-accent: #3a434c;
-  --ms-accent-soft: #e6e9ec;
-  --ms-header-bg: #262d34;
-}
-.ms-page[data-header='burgundy'] {
-  --ms-accent: #6e2a3b;
-  --ms-accent-soft: #f3e4e8;
-  --ms-header-bg: #5a1f2e;
-}
-:root[data-theme='dark'] .ms-page[data-header='teal'] {
-  --ms-accent: #8fcfd5;
-  --ms-accent-soft: #1d3234;
-}
-:root[data-theme='dark'] .ms-page[data-header='forest'] {
-  --ms-accent: #9fd0b6;
-  --ms-accent-soft: #1f3229;
-}
-:root[data-theme='dark'] .ms-page[data-header='charcoal'] {
-  --ms-accent: #b8c2cc;
-  --ms-accent-soft: #2a2f35;
-}
-:root[data-theme='dark'] .ms-page[data-header='burgundy'] {
-  --ms-accent: #e0a9b6;
-  --ms-accent-soft: #36222a;
-}
-
-/* ---------- Getting around on a phone, being tried (MS-X) ---------- */
+\1, being tried (MS-X) ---------- */
 
 /* Home cards: the Overview-as-home's cards and the Home grid, two to a row. */
 .ms-cards {
@@ -804,11 +755,9 @@
   font-weight: 700;
   cursor: pointer;
 }
-/* By default (and on a wide screen) the home bits and the Sections button are hidden. */
+/* By default (and on a wide screen) the cards and "‹ Home" are hidden. */
 .ms-overview__cards,
-.ms-home-link,
-.ms-menu-button,
-.ms-nav__close {
+.ms-home-link {
   display: none;
 }
 .ms-overview {
@@ -816,51 +765,25 @@
   flex-direction: column;
 }
 @media (max-width: 899px) {
-  /* No sliding tabs on a phone: the home screen or the Sections button leads to each section. */
+  /* No sliding tabs on a phone: the Overview's cards lead to each section, "‹ Home" back. */
   .ms-nav {
     display: none;
   }
-  .ms-page:is([data-phone-nav='overview'], [data-phone-nav='grid']) .ms-home-link {
+  .ms-home-link {
     display: block;
   }
-  /* Overview home: the study first, then a card per section in place of the rows. */
-  .ms-page[data-phone-nav='overview'] .ms-overview__rows {
+  /* The study first, then a card per section in place of the rows. */
+  .ms-overview__rows {
     display: none;
   }
-  .ms-page[data-phone-nav='overview'] .ms-overview__cards {
+  .ms-overview__cards {
     display: grid;
     order: 3;
   }
-  .ms-page[data-phone-nav='overview'] .ms-overview__study {
+  .ms-overview__study {
     order: 2;
   }
-  .ms-page[data-phone-nav='overview'] .ms-overview .ms-list-note {
+  .ms-overview .ms-list-note {
     order: 4;
-  }
-  /* Menu: a Sections button in the header opens the sections as a full-screen list. */
-  .ms-page[data-phone-nav='menu'] .ms-menu-button {
-    display: inline-flex;
-  }
-  .ms-page[data-phone-nav='menu'] .ms-nav[data-open] {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    overflow-y: auto;
-    padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem 2rem;
-    background: var(--colour-background);
-  }
-  .ms-page[data-phone-nav='menu'] .ms-nav[data-open] .ms-nav__close {
-    display: block;
-    align-self: flex-end;
-  }
-  .ms-page[data-phone-nav='menu'] .ms-nav[data-open] .ms-tab {
-    min-height: 52px;
-    border: 0;
-    border-radius: 12px;
-    font-size: 1.05rem;
-    text-align: left;
   }
 }

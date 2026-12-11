@@ -302,7 +302,6 @@ let $;
 let click;
 let submit;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const location = () => dom.window.location;
 const tabNames = () => [...doc.querySelectorAll('.ms-tab')].map((tab) => tab.textContent.trim());
 
 before(() => {
@@ -447,23 +446,19 @@ test('page: the Overview rows open their sections; + adds something to discuss (
   assert.ok($('form[data-form="discuss"]'), 'the add form is open');
 });
 
-test('page: Navy with header colours to try, kept on this browser; icons on the tabs (MS-W, MS-X)', async () => {
+test('page: Charcoal, with icons on the tabs; no pickers left (MS-W, MS-X)', async () => {
   click($('.ms-tab[data-section="overview"]'));
   assert.ok(!$('[data-action="design"]'), 'the design picker has gone (MS-W)');
+  assert.ok(!$('[data-action="header-colour"]'), 'the header colour picker has gone (MS-X)');
+  assert.ok(!$('[data-action="phone-nav"]'), 'the phone navigation picker has gone (MS-X)');
+  assert.ok(!$('.ms-menu-button'), 'no Sections button (MS-X)');
   assert.ok($('.ms-tab[data-section="goals"] svg'), 'each tab has its icon');
   assert.ok($('.ms-list-row--stat.family--guidelines svg'), "the study app's guideline icon");
-  assert.equal($('#mentoring-app').dataset.header, 'navy', 'Navy first');
-  for (const colour of ['teal', 'forest', 'charcoal', 'burgundy']) {
-    click($(`[data-action="header-colour"][data-value="${colour}"]`));
-    assert.equal($('#mentoring-app').dataset.header, colour);
-  }
-  assert.equal(dom.window.localStorage.getItem('mentoring-header-colour'), 'burgundy');
 });
 
-test('page: three ways of getting around on a phone to try (MS-X)', async () => {
+test('page: on a phone the Overview is home, with a card per section (MS-X)', async () => {
   click($('.ms-tab[data-section="overview"]'));
-  assert.equal($('#mentoring-app').dataset.phoneNav, 'overview', 'Overview home first');
-  // Overview home: a card per section but the Overview, and "‹ Home" back to the Overview.
+  // A card per section but the Overview, and "‹ Home" back to the Overview.
   const cards = [...doc.querySelectorAll('.ms-overview__cards .ms-section-card')];
   assert.deepEqual(
     cards.map((card) => card.dataset.section),
@@ -473,33 +468,21 @@ test('page: three ways of getting around on a phone to try (MS-X)', async () => 
   click($('.ms-overview__cards [data-section="goals"] .ms-muted'));
   assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'goals');
   assert.equal($('.ms-home-link').dataset.section, 'overview');
-  // Home grid: "‹ Home" leads to a home screen with a card for every section.
-  click($('[data-action="phone-nav"][data-value="grid"]'));
   click($('.ms-home-link'));
-  assert.match(location().hash, /#home$/);
-  assert.equal(doc.querySelectorAll('.ms-home .ms-section-card').length, 9);
-  assert.ok(!$('.ms-home-link'));
-  click($('.ms-home [data-section="overview"]'));
-  assert.equal($('.ms-home-link').dataset.section, 'home');
-  // Menu: no Home button; the Sections button opens the list, and a section closes it.
-  click($('[data-action="phone-nav"][data-value="menu"]'));
-  assert.ok(!$('.ms-home-link'));
-  assert.ok(!$('.ms-nav[data-open]'));
-  click($('.ms-menu-button'));
-  assert.ok($('.ms-nav[data-open]'), 'the list opens');
-  click($('.ms-nav .ms-tab[data-section="resources"]'));
-  assert.ok(!$('.ms-nav[data-open]'), 'choosing a section closes it');
-  assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'resources');
-  assert.equal(dom.window.localStorage.getItem('mentoring-phone-nav'), 'menu');
-  click($('[data-action="phone-nav"][data-value="overview"]'));
+  assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'overview');
 });
 
 test('page: a structure is rows, with sub-steps and more rows added in place (MS-T)', async () => {
   click($('.ms-tab[data-section="structure"]'));
   click($('[data-action="add"]'));
   const form = $('form[data-form="structure"]');
-  form.querySelector('[name="title"]').value = 'Primary survey';
   form.querySelector('[name="step-0"]').value = 'Airway';
+  // Adding with no name asks for one and keeps every row typed (owner, 11 Dec 2026).
+  submit(form);
+  assert.equal($('.ms-problem').textContent, FORM_PROBLEMS.TITLE_NEEDED);
+  assert.equal($('form[data-form="structure"]'), form, 'the same form, not redrawn');
+  assert.equal(form.querySelector('[name="step-0"]').value, 'Airway', 'the rows stay');
+  form.querySelector('[name="title"]').value = 'Primary survey';
   form.querySelector('[name="step-1"]').value = 'Look in the mouth';
   form.querySelector('[name="sub-1"]').checked = true;
   click(form.querySelector('[data-action="add-step"]'));

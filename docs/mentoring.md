@@ -12,7 +12,8 @@ owner has tried it (MS-J).
 - **Who:** each mentor link (made with a mentor code, or by a manager) has one space, shared by
   just those two people. Someone with several mentors or mentees picks the person at the top.
   Removing the link deletes its space, so Remove asks first.
-- **Sections** (a side list on a wide screen; on a phone one of three ways being tried, below):
+- **Sections:** a side list on a wide screen. On a phone the Overview is home: the study first,
+  then a card per section with its icon, summary and "+"; each section has "‹ Home" (MS-X).
   - **Overview:** a row per section (To discuss, Goals, Debriefs, Scenarios) with its icon and
     summary, then the recommended scenario, then the study rows (guidelines and medicines
     complete, with the study app's book and capsule icons and bars) (MS-V). Tapping a row opens
@@ -40,18 +41,12 @@ owner has tried it (MS-J).
     `{ title, steps: [{ text, sub }] }`; older structures' lines of `text` read as steps.
   - **Resources:** a title, a web address and a note.
   - **My notes** (mentor only): notes the mentee never sees.
-- **Look:** Navy (MS-W): a coloured band across the top, white cards with medium corners, small
-  capital headings; in dark mode no coloured band. Every section has an icon; guidelines,
-  medicines and scenarios use the study app's own icons and activity family colours (NV-Q).
-- **Being tried (MS-X),** picked at the foot of each section and kept on that browser:
-  - **Header colour:** Navy, Teal, Forest green, Charcoal or Burgundy; the band and the accent
-    match (in dark mode only the accent changes).
-  - **Phone navigation** (no sliding tabs; a computer keeps the side list):
-    **Overview home** (the Overview shows the study first, then a card per section with its
-    icon, summary and "+"; each section has "‹ Home"), **Home grid** (a Home screen of cards
-    for every section, the Overview included, opened when the address names no section;
-    "‹ Home" leads back) or **Menu** (a Sections button in the header opens the sections as a
-    full-screen list).
+- **Look:** Navy (MS-W) with a Charcoal header (MS-X): a charcoal band across the top and a
+  charcoal accent, white cards with medium corners, small capital headings; in dark mode no
+  coloured band. Every section has an icon; guidelines, medicines and scenarios use the study
+  app's own icons and activity family colours (NV-Q).
+- **Forms:** what is wrong (a missing title, say) shows in the form without redrawing it, so
+  nothing typed is lost (MS-Y).
 - **Privacy:** the mentee's notes on guidelines stay private; the mentor sees progress numbers
   only, as before. Debriefs warn against anything that could identify a patient.
 
@@ -145,4 +140,8 @@ guidelines to the review-queue entry of the person, or of the other person of th
   some other way of quickly navigating between sections. The PC version looks good but its hard
   to navigate on a phone." Asked to try all three phone ways (Overview home, Home grid, Menu)
   and four colours beside Navy (Teal, Forest green, Charcoal, Burgundy). Claude: both switchable
-  at the foot of each section, as MS-V; the owner picks one of each, then the pickers go.
+  at the foot of each section, as MS-V. The owner kept Charcoal with Overview home (11 Dec
+  2026); the pickers, the other colours, the Home grid and the Menu went.
+- MS-Y (owner, 11 Dec 2026): "In add a structure, hitting add without a title deleted all the
+  rows while also giving the please add a title prompt." Claude: every form now shows its
+  problem in place instead of redrawing, so nothing typed is lost (all forms had the fault).
