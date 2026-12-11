@@ -66,7 +66,7 @@ Owner, 8 Dec 2026, from the mockup:
 - NV-K: "Quiz this guideline" appears under the guideline's title and again below the notes.
 - This replaces Phase 2's "design the home screen once" step and covers Phase 2 items 2 to 5.
 
-Owner, 8 Dec 2026, plan section 14 items 6 to 8:
+Owner, 8 Dec 2026, UX plan items 6 to 8 (`motion.md`, The UX plan):
 
 - NV-L: the five-guideline list is called "Learn next" everywhere: the row "Learn next · n of 5",
   its screen, "Add to Learn next", "✓ In Learn next", "Learn next is full", "Add all to Learn
@@ -77,7 +77,7 @@ Owner, 8 Dec 2026, plan section 14 items 6 to 8:
   number and name, tapped to place the piece or dragged onto; "Change guideline ▾" (opening the picker, PG-J) sits in the
   first box. The separate header and CPG-number buttons are gone.
 
-Owner, 8 Dec 2026, plan section 14 item 18:
+Owner, 8 Dec 2026, UX plan item 18:
 
 - NV-O: Today's study picks "Medicines first, then guidelines on the learn next list then a
   random guideline"; always a whole quiz (UX-A).

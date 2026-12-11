@@ -19,6 +19,11 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
   sessions, debriefs, resources, things to discuss and mentor notes; Remove now asks first (MS-A to MS-J).
 - 2026-12-10: Continue with Microsoft (work accounts) beside Google, on the preview only until Azure is set up (SB-Q).
 
+## 2026-12-11 (straight to `main`; nothing changes for users)
+
+- 2026-12-11: Tests for two phones syncing, offline changes sent when signal returns, and folding headings
+  with Previous/Next (checklist items no longer by hand); plan section 14 moved into `docs/motion.md`.
+
 ## Release 2026-12-10 (subscripts)
 
 - 2026-12-10: SpO₂, ETCO₂ and cmH₂O show their 2 in place instead of on its own line (32 guidelines); the

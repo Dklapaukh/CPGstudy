@@ -10,7 +10,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   account (`tests/signup.test.js`). The sign-in screen offers "Try the demo".
 - List shows 14 sections and 180 guidelines with correct counts; sections stay as left (by hand).
 - Filters (All, Incomplete, Needs review, Complete) and search.
-- Opening a guideline shows all content; headings fold and unfold; previous and next (by hand).
+- Opening a guideline shows all content; headings fold and unfold by tap, Enter or Space;
+  Previous and Next open the guidelines either side, none before the first or after the last.
 - Changing status and notes saves, showing "Saving…" then "Saved". With empty notes, Complete
   shows "Add a note?" (no keyboard) and Review puts the cursor in the notes.
 - Review or Complete sets the marked date on the list row; opening or editing notes does not.
@@ -23,8 +24,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   no notes; a person page shows every part; the date range redraws the charts;
   sign out clears the numbers; a sign-in the database no longer accepts signs out. With the
   real database: by hand.
-- Two phones on one account show the same data after a sync (by hand).
-- Offline: changes are kept and sent when signal returns (by hand).
+- Two phones on one account show the same data after a sync; when both change one guideline
+  the newest change wins on both (`tests/syncAcrossPhones.test.js`).
+- Offline: changes say "Waiting for signal", are kept on the phone (also when the app is closed)
+  and are sent when signal returns (`tests/syncAcrossPhones.test.js`).
 - Related guidelines (at most 5) show under a guideline; Add to Learn next, Add all to Learn next,
   ticking off and emptying work; the progress card has a "Learn next · n of 5" row.
 - Settings: theme, text size and font; the review-after-days wheel saves `app-settings` and is applied when a

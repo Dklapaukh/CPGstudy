@@ -1,18 +1,20 @@
 ---
 name: ux-phase
-description: Run one phase of the UX plan (plan section 14) in the CPGstudy repo, from set-up to the hand-off prompt. Use when asked to continue the UX plan or do Phase N.
+description: Run one phase of a UX plan in the CPGstudy repo, from set-up to the hand-off prompt. Use when asked to continue a UX plan or do Phase N.
 ---
 
 # Run a UX plan phase
 
 The phase number comes from the request (`/ux-phase 4`) or from plan section 13 ("Phase N next").
-Phases 5 and 6 are one chat.
+A UX plan under way lists its phases and items as an open item in plan section 8 (8.5 or its own
+item). The first UX plan (feature 28, 23 items in six phases) is finished; its record and the
+motion rules are in `docs/motion.md`, "The UX plan".
 
 ## 1. Set up (quietly, no narration)
 
 1. `git checkout dev && git merge origin/main`, then `npm ci` if `node_modules` is missing.
-2. Read plan section 14 (the phase's items, motion rules, "Before Phase 5") and section 13's
-   UX line. Read only the `docs/` files the items touch, `docs/motion.md` always for motion.
+2. Read the phase's items where the plan lists them (section 8) and section 13's Now and Next.
+   Read only the `docs/` files the items touch, and `docs/motion.md` always (motion rules).
 3. Find the code for each item (grep, not whole files) and check each finding still holds
    and does not clash with a Decisions list. Drop or reword items that no longer apply.
 
@@ -39,9 +41,11 @@ Phases 5 and 6 are one chat.
 ## 4. Finish the phase
 
 - Decisions (prefix as in `docs/motion.md`, or the feature's own doc) with the owner's words.
-- Plan: mark items done in section 14, update section 13's UX line ("Phase N done on `dev`,
-  waiting for the owner on the preview; Phase N+1 next"), add the phase to the owner's
-  to-do list (plan 8.4, "Before the next release"), and update `docs/behaviour-checklist.md`.
+- Plan: mark items done where they are listed (section 8), update section 13's Now and Next
+  ("Phase N done on `dev`, waiting for the owner on the preview; Phase N+1 next"), add the phase
+  to the owner's to-do list (plan 8.4, "Before the next release"), and update
+  `docs/behaviour-checklist.md`. When the last phase is live, move the plan's items out of
+  section 8 into a record in the feature's doc, as `docs/motion.md` does for the first.
 - Check the `checks` run on `dev` passed (`gh run list --repo Dklapaukh/CPGstudy --branch dev`).
 - Reply briefly: what changed per item, what to try on the preview, and the next prompt:
   `/ux-phase N+1` plus any one-off notes for that phase.

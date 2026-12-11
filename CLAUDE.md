@@ -15,14 +15,14 @@
     live Supabase from the preview: raise it with the owner first. New tables are fine.
   - Build each feature or behaviour change with the `new-feature` skill, and each UX plan phase
     with `ux-phase` (`.claude/skills/`): all design questions are asked at the start, in one
-    message.
+    message. The motion rules and the record of the finished UX plan are in `docs/motion.md`.
 - While building, run only the tests being worked on (`node --test tests/<name>.test.js`); the
   full `npm run check` (about 30 s) once per push.
 - Before each push: `npm run check` must pass (formatting, lint, tests), and add an entry of at
   most two lines at the top of `CHANGELOG.md` (on `dev`, under the "Unreleased" heading).
 - Read only the top of `CHANGELOG.md` (the newest entries); older history is in git.
 - Working rules, open questions and next steps live in `NZCPG_study_app_improvement_plan.md`
-  (section 0 rules, section 8 open items, section 13 where things stand). Code follows its
+  (section 0 rules, section 8 open items, section 13 now, next and open questions). Code follows its
   section 10.
 - Feature detail is in `docs/`, one file per feature, with its decisions at the end: read only
   the one the task needs.

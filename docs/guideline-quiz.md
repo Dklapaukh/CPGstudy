@@ -59,6 +59,8 @@
   Check marks each piece, names the right guideline of a wrong one and counts the streak day.
   Nothing else is saved, and the editor page does not show these questions.
 
+Possible later for Pick the guideline: a best score; changing its second or third guideline.
+
 ## Decisions
 
 - Z12: one ordering round per situation, 2 or more actions. Z13: 2 distractors a round.
