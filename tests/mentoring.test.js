@@ -323,6 +323,7 @@ function fakeSupabase(path, options) {
     return reply(200, [{ person: MENTEE, name: 'Kim <b>', relation: 'mentee' }]);
   }
   if (path === 'rest/v1/rpc/add_to_learn') return reply(200, body.guideline_ids.length);
+  if (path.startsWith('rest/v1/profiles')) return reply(200, [{ name: 'Dana' }]);
   if (path.startsWith('rest/v1/rpc/viewer_entries')) {
     return reply(200, [{ user_id: MENTEE, id: 'cpg-1', s: 'c', n: '', t: 1 }]);
   }
@@ -609,4 +610,51 @@ test('page: what the other person changed shows as New until its section is open
   click($('.ms-tab[data-section="discuss"]'));
   click($('.ms-tab[data-section="overview"]'));
   assert.ok(!$('.ms-new'), 'opening it clears New');
+});
+
+test('page: Save a summary shows everything shared, ready to print, without My notes (MS-AE)', async () => {
+  stored.push({
+    id: `item-${nextId++}`,
+    kind: 'mentor_note',
+    body: { text: 'Private worry about confidence' },
+    done: false,
+    created_by: ME,
+    created_at: new Date().toISOString(),
+  });
+  click($('.ms-tab[data-section="overview"]'));
+  click($('[data-action="section"][data-section="summary"]'));
+  await sleep(20);
+  assert.equal(location.hash, '#summary');
+  const summary = $('.ms-summary');
+  assert.ok(summary, 'the summary shows');
+  const parts = [...summary.querySelectorAll('.ms-summary__part h2')].map((h) => h.textContent);
+  assert.deepEqual(parts, [
+    'Progress',
+    'Timeline',
+    'Goals',
+    'Debriefs',
+    'To discuss',
+    'Structure',
+    'Resources',
+  ]);
+  assert.match(
+    summary.textContent,
+    /Mentor: Dana · Mentee: Kim <b>/,
+    'both names, as typed, escaped',
+  );
+  assert.match(summary.textContent, /Primary survey/, 'structures are in it');
+  assert.match(summary.textContent, /Fluids in burns/, 'to-discuss items are in it');
+  assert.doesNotMatch(summary.textContent, /Private worry/, 'My notes never are');
+  assert.ok(
+    !summary.querySelector('[data-action="add-to-learn"], [data-action="edit"]'),
+    'no item buttons',
+  );
+  let printed = false;
+  dom.window.print = () => {
+    printed = true;
+  };
+  click($('[data-action="print"]'));
+  assert.ok(printed, 'Print or save as PDF opens printing');
+  click($('.ms-summary [data-section="overview"]'));
+  assert.ok($('.ms-overview'), 'Back returns to the Overview');
 });

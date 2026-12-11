@@ -869,3 +869,90 @@
   letter-spacing: 0.03em;
   vertical-align: middle;
 }
+
+/* The Overview's links beside its heading: Full progress (mentor) and Save a summary. */
+.ms-overview .ms-section__head {
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+.ms-overview .ms-section__head h2 {
+  white-space: nowrap;
+}
+.ms-section__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-left: auto;
+}
+
+/* The printable summary (MS-AE): plain, readable blocks on screen and on paper. */
+.ms-summary__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.ms-summary__buttons p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.ms-summary__head p {
+  margin: 0.2rem 0;
+}
+.ms-summary__part {
+  margin-top: 1.2rem;
+}
+.ms-summary__part h2 {
+  padding-bottom: 0.2rem;
+  border-bottom: 2px solid var(--ms-accent);
+}
+.ms-summary__list {
+  padding-left: 1.2rem;
+}
+.ms-summary__item {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--colour-line);
+  break-inside: avoid;
+}
+.ms-summary__item h3 {
+  margin: 0.2rem 0;
+  font-size: 1rem;
+}
+.ms-summary__status {
+  margin: 0;
+  color: var(--colour-muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Printing: only the summary, black on white, without the app's bars and buttons. */
+@page {
+  margin: 15mm;
+}
+@media print {
+  .ms-header,
+  .ms-nav,
+  .ms-home-link,
+  .tab-bar,
+  .ms-summary__buttons {
+    display: none !important;
+  }
+  body,
+  .ms-main {
+    background: #fff !important;
+    color: #000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .ms-layout {
+    display: block !important;
+  }
+  .ms-summary,
+  .ms-summary * {
+    color: #000 !important;
+    background: none !important;
+  }
+}

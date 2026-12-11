@@ -25,8 +25,9 @@ const UNNAMED = 'No name yet';
 export const MENTOR_MESSAGES = {
   CODE_NEEDED: 'Please type your mentor’s code.',
   REMOVE_CHECK: (name) =>
-    `Remove ${name}? This also deletes your shared mentoring space (goals, sessions, ` +
-    'debriefs and notes) for both of you.',
+    `Remove ${name}? This also deletes your shared mentoring space (goals, Timeline, ` +
+    'debriefs and notes) for both of you. To keep a record, tap Cancel, then use ' +
+    '“Save a summary” on the Mentoring page first.',
   CODE_NOT_FOUND:
     'That code wasn’t recognised. Codes work once and last a day: ask your mentor for a new one.',
 };

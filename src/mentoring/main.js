@@ -18,7 +18,7 @@ import { scenarioSets } from '../../content/scenario-sets.js';
 import { scenarioSetEdits } from '../../content/scenario-set-edits.js';
 import { liveSets, SCENARIO_SETS_EDIT_ID } from '../scenarioSets.js';
 import { QUIZ_SECTION_NAME } from '../constants.js';
-import { readAllRows, changeRows, callDatabaseFunction } from '../supabaseData.js';
+import { readAllRows, changeRows, callDatabaseFunction, loadProfileName } from '../supabaseData.js';
 import {
   startStaffGoogleSignIn,
   takeGoogleReturn,
@@ -40,7 +40,7 @@ import {
   MAX_STEPS,
 } from './items.js';
 import { progressCards, scenarioLists, scenarioLevel } from './overview.js';
-import { pageHtml, sectionsFor } from './view.js';
+import { pageHtml, sectionsFor, SUMMARY_SECTION } from './view.js';
 import { stepRowHtml } from './forms.js';
 import { problemHtml } from './markup.js';
 import { newSections, pairRecord, withSectionSeen, readSeen, keepSeen } from './seen.js';
@@ -62,6 +62,7 @@ const state = {
   isLoading: false,
   emailValue: '', // refills the sign-in email box after a message
   pairs: [], // [{ key, mentorId, menteeId, isMentor, other: { id, name } }]
+  myName: '', // this person's name, for the summary (MS-AE)
   pairKey: '',
   section: '',
   items: [], // the open pair's mentoring_items rows
@@ -88,7 +89,9 @@ function sectionFromAddress() {
 
 /** Whether the section can be shown to this person: one of theirs. */
 const isKnownSection = (pair, sectionId) =>
-  Boolean(pair) && sectionsFor(pair.isMentor).some((section) => section.id === sectionId);
+  Boolean(pair) &&
+  (sectionId === SUMMARY_SECTION ||
+    sectionsFor(pair.isMentor).some((section) => section.id === sectionId));
 
 /** What the progress cards need from the content, built once. */
 function content() {
@@ -171,6 +174,10 @@ async function loadAll() {
     return;
   }
   state.pairs = pairsFromLinks(result.reply, signedInUserId());
+  // The summary names both people (MS-AE); quiet when it fails, as it then says "you".
+  staffTry(() => loadProfileName(signedInUserId())).then((name) => {
+    if (name.ok) state.myName = String(name.reply || '').trim();
+  });
   if (!currentPair()) state.pairKey = rememberedPairKey() || (state.pairs[0] || {}).key || '';
   render();
   if (currentPair()) await loadSpace();
@@ -406,6 +413,7 @@ async function submitSignIn() {
 
 const ACTIONS = {
   refresh: loadAll, // the "Try again" after progress could not be loaded
+  print: () => window.print(), // the summary (MS-AE): print it, or save it as a PDF
   'staff-google': startStaffGoogleSignIn,
   section: (element) => openSection(element.dataset.section),
   add: (element) => {

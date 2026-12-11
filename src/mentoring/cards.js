@@ -56,14 +56,18 @@ function resourceContentHtml(body) {
 
 /**
  * A debrief's guidelines to review, each opening in the study app, and the buttons that add
- * them to the "Guidelines to learn" lists (MS-P).
+ * them to the "Guidelines to learn" lists (MS-P); on the printed summary, just their names.
  */
-function reviewGuidelinesHtml(item, view) {
+function reviewGuidelinesHtml(item, view, isPrinted = false) {
   const ids = Array.isArray(item.body.guidelines) ? item.body.guidelines : [];
   const found = ids
     .map((id) => view.guidelines.find((guideline) => guideline.id === id))
     .filter(Boolean);
   if (!found.length) return '';
+  if (isPrinted) {
+    const names = found.map((guideline) => `<li>${escapeHtml(guidelineLabel(guideline))}</li>`);
+    return `<h4>Guidelines to review</h4><ul class="ms-guidelines">${names.join('')}</ul>`;
+  }
   const links = found
     .map(
       (guideline) =>
@@ -87,10 +91,10 @@ function reviewGuidelinesHtml(item, view) {
 }
 
 /** A debrief: its date, a note under each heading and its guidelines to review. */
-const debriefContentHtml = (item, view) =>
+const debriefContentHtml = (item, view, isPrinted = false) =>
   `<h3>Job on ${readableDate(item.body.date)}</h3>${(item.body.notes || [])
     .map((note) => `<h4>${escapeHtml(textOf(note.heading))}</h4>${paragraphs(textOf(note.text))}`)
-    .join('')}${reviewGuidelinesHtml(item, view)}`;
+    .join('')}${reviewGuidelinesHtml(item, view, isPrinted)}`;
 
 /** A to-discuss item: what to talk about, and the answer once recorded (MS-L). */
 function discussContentHtml(item) {
@@ -118,8 +122,8 @@ export function stepsListHtml(steps) {
   return `<ol class="ms-steps">${items}</ol>`;
 }
 
-/** The body of an item card, by kind. */
-function itemContentHtml(item, view) {
+/** The body of an item card, by kind; `isPrinted` leaves out buttons (the summary, MS-AE). */
+export function itemContentHtml(item, view, isPrinted = false) {
   const body = item.body;
   switch (item.kind) {
     case KIND.SESSION:
@@ -127,7 +131,7 @@ function itemContentHtml(item, view) {
     case KIND.GOAL:
       return goalContentHtml(body);
     case KIND.DEBRIEF:
-      return debriefContentHtml(item, view);
+      return debriefContentHtml(item, view, isPrinted);
     case KIND.DISCUSS:
       return discussContentHtml(item);
     case KIND.RESOURCE:

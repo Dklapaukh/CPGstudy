@@ -10,6 +10,7 @@
 import { KIND, itemsOfKind, openCount, readableDate, timelineEvents } from './items.js';
 import { itemFormHtml, headingsFormHtml, guidelineOptionsHtml } from './forms.js';
 import { itemCardHtml } from './cards.js';
+import { summaryHtml } from './summary.js';
 import { button, idData } from './markup.js';
 import { iconHtml, colourClassOf } from './icons.js';
 import { escapeHtml } from '../logic.js';
@@ -58,6 +59,9 @@ const EMPTY_TEXT = {
   [KIND.STRUCTURE]: 'No structures yet. Write down the first process you use together.',
   [KIND.MENTOR_NOTE]: 'Notes here are yours only: your mentee never sees them.',
 };
+
+// The printable summary (MS-AE): opened from the Overview, not a section of the list.
+export const SUMMARY_SECTION = 'summary';
 
 /** The sections this person sees: My notes only for the mentor. */
 export const sectionsFor = (isMentor) =>
@@ -236,6 +240,7 @@ function overviewHtml(view) {
     ? `<a class="ms-link-button" href="manager.html#user-${encodeURIComponent(view.pair.other.id)}">
       Full progress ›</a>`
     : '';
+  const saveSummary = sectionLink(SUMMARY_SECTION, 'Save a summary');
   const level = view.level;
   const rows = ['discuss', 'goals', 'debriefs', 'scenarios'].map((sectionId) =>
     summaryOf(sectionId, view),
@@ -254,7 +259,7 @@ function overviewHtml(view) {
     .map((section) => sectionCardHtml(summaryOf(section.id, view)))
     .join('');
   return `<section class="ms-section ms-overview">
-    <div class="ms-section__head"><h2>${whose} study</h2>${fullProgress}</div>
+    <div class="ms-section__head"><h2>${whose} study</h2><div class="ms-section__links">${fullProgress}${saveSummary}</div></div>
     <ul class="ms-list-rows ms-card ms-overview__rows">${rows.map(overviewRowHtml).join('')}</ul>
     <div class="ms-cards ms-overview__cards">${cards}</div>${recommended}
     <div class="ms-overview__study"><h3 class="ms-list-title">Study</h3>
@@ -395,6 +400,9 @@ function sectionHtml(section, view) {
 
 /** The page when signed in with at least one mentor link. */
 function spaceHtml(view) {
+  if (view.section === SUMMARY_SECTION) {
+    return `<div class="ms-layout">${navHtml(view)}<main class="ms-main">${summaryHtml(view)}</main></div>`;
+  }
   const sections = sectionsFor(view.pair.isMentor);
   const section = sections.find((option) => option.id === view.section) || sections[0];
   return `<div class="ms-layout">${navHtml(view)}<main class="ms-main">
