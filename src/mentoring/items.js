@@ -34,6 +34,9 @@ export const DEBRIEF_TEMPLATE = ['What happened', 'What went well', 'What I’d 
 export const MAX_TEXT_LENGTH = 4000;
 export const MAX_TITLE_LENGTH = 120;
 export const MAX_HEADINGS = 8;
+// The most rows a structure keeps (MS-T), and how many empty rows a new one starts with.
+export const MAX_STEPS = 30;
+export const NEW_STRUCTURE_ROWS = 5;
 
 export const FORM_PROBLEMS = {
   TEXT_NEEDED: 'Please type something first.',
@@ -43,6 +46,7 @@ export const FORM_PROBLEMS = {
   DATE: 'Please pick a date.',
   NO_NOTES: 'Please write a note under at least one heading.',
   NO_HEADINGS: 'Please keep at least one heading.',
+  NO_STEPS: 'Please write at least one step.',
   GUIDELINE: (typed) => `“${typed}” isn’t a guideline: pick one from the list as you type.`,
   DATE_NEEDED: 'A SMART goal needs a target date (the T).',
 };
@@ -152,13 +156,40 @@ function resourceBody(fields) {
   return { body: { title, url, text } };
 }
 
-/** A structure (MS-O): a title and the steps of the process, as the pair writes them. */
+/**
+ * A structure's steps as [{ text, sub }]: `sub` marks a sub-step under the step above (MS-T).
+ * Structures saved before MS-T kept their steps as lines of `text`; those read as steps.
+ */
+export function structureSteps(body) {
+  if (Array.isArray(body.steps)) {
+    return body.steps
+      .map((step) => ({ text: textOf(step?.text).trim(), sub: step?.sub === true }))
+      .filter((step) => step.text);
+  }
+  return textOf(body.text)
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((text) => ({ text, sub: false }));
+}
+
+/**
+ * A structure (MS-O, rows MS-T): a title and its steps, each a row that may be a sub-step.
+ * Empty rows are dropped; a sub-step with no step above it becomes a step.
+ */
 function structureBody(fields) {
   const title = clean(fields.title).slice(0, MAX_TITLE_LENGTH);
-  const text = clean(fields.text);
+  const steps = (Array.isArray(fields.steps) ? fields.steps : [])
+    .map((step) => ({ text: clean(step.text).slice(0, MAX_TITLE_LENGTH * 2), sub: !!step.sub }))
+    .filter((step) => step.text)
+    .slice(0, MAX_STEPS)
+    .map((step, index) => ({ ...step, sub: index > 0 && step.sub }));
   if (!title) return { problem: FORM_PROBLEMS.TITLE_NEEDED };
-  const problem = textProblem(text);
-  return problem ? { problem } : { body: { title, text } };
+  if (!steps.length) return { problem: FORM_PROBLEMS.NO_STEPS };
+  if (steps.reduce((total, step) => total + step.text.length, 0) > MAX_TEXT_LENGTH) {
+    return { problem: FORM_PROBLEMS.TOO_LONG };
+  }
+  return { body: { title, steps } };
 }
 
 /** A to-discuss item's answer: what was decided, which also ticks it off (MS-L). */

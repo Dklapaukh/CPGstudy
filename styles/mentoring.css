@@ -479,3 +479,204 @@
 .ms-row small {
   display: block;
 }
+
+/* Overview cards that open their section (MS-S), and the round add buttons */
+.ms-card--link {
+  cursor: pointer;
+}
+.ms-card--link:hover {
+  outline: 2px solid var(--ms-accent-soft);
+}
+.ms-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.ms-card__head h3 .ms-link-button {
+  min-height: 36px;
+  padding: 0;
+  color: var(--colour-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.ms-plus {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ms-accent);
+  color: var(--ms-accent-text);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Overview look picker (MS-V) and chips (also the Scenarios levels, MS-U) */
+.ms-looks,
+.ms-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 1rem 0 0.6rem;
+}
+.ms-chip {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--ms-accent);
+  border-radius: 999px;
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ms-chip[aria-pressed='true'] {
+  background: var(--ms-accent);
+  color: var(--ms-accent-text);
+}
+
+/* Look 2, Catch-up: one panel for the next meeting, then slim meters */
+.ms-catchup__rows {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+.ms-catchup__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--colour-line);
+  cursor: pointer;
+}
+.ms-catchup__row b {
+  text-align: right;
+}
+.ms-meters {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+@media (min-width: 700px) {
+  .ms-meters {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.ms-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.5rem;
+  font-size: 0.9rem;
+}
+.ms-meter .ms-bar {
+  grid-column: 1 / -1;
+}
+.ms-meter[data-action] {
+  cursor: pointer;
+}
+
+/* Look 3, List: one tappable row per section */
+.ms-list-rows {
+  list-style: none;
+  margin: 0.6rem 0;
+  padding: 0 1rem;
+}
+.ms-list-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 56px;
+  border-top: 1px solid var(--colour-line);
+  cursor: pointer;
+}
+.ms-list-row:first-child {
+  border-top: 0;
+}
+.ms-list-row > .ms-muted {
+  flex: 1;
+  text-align: right;
+}
+.ms-list-row--stat {
+  cursor: default;
+  justify-content: space-between;
+}
+.ms-list-row__name {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--colour-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ms-list-row .ms-plus {
+  width: 36px;
+  height: 36px;
+  font-size: 1.2rem;
+}
+.ms-list-title {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--colour-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ms-list-note {
+  margin: 0 0.2rem;
+}
+
+/* Scenarios: the recommended scenario (MS-U) */
+.ms-recommended {
+  margin: 0.8rem 0;
+  border-left: 4px solid var(--ms-accent);
+}
+.ms-eyebrow {
+  margin: 0;
+  color: var(--ms-accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.ms-recommended .ms-button {
+  margin-top: 0.4rem;
+}
+
+/* Structure rows (MS-T): a box per step; a sub-step sits indented under the one above */
+.ms-steps-edit {
+  display: grid;
+  gap: 0.4rem;
+}
+.ms-step-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ms-step-row:has(input[type='checkbox']:checked) {
+  margin-left: 1.5rem;
+}
+.ms-step-row .ms-input {
+  flex: 1;
+}
+.ms-step-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 44px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--colour-muted);
+  white-space: nowrap;
+}
+.ms-step-sub:has(input:disabled) {
+  visibility: hidden;
+}
+.ms-substeps {
+  margin: 0.1rem 0 0.3rem;
+  padding-left: 1.2rem;
+  list-style: lower-alpha;
+}

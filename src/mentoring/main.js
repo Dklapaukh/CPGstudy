@@ -4,8 +4,9 @@
  * draw: every change calls render(). Items are rows of mentoring_items, which only the two people
  * of a link can reach (supabase/schema.sql); progress numbers come as on the manager page.
  * Depends on items.js, overview.js, view.js, staffSupabase.js, supabaseData.js, theme.js,
- * guidelines.js, logic.js, scenarioEdits.js, manager/supabaseStats.js, content/scenarios.js,
- * content/scenario-edits.js and constants.js.
+ * guidelines.js, logic.js, scenarioEdits.js, scenarioSets.js, manager/supabaseStats.js,
+ * content/scenarios.js, content/scenario-edits.js, content/scenario-sets.js,
+ * content/scenario-set-edits.js and constants.js.
  */
 import { applyTheme } from '../theme.js';
 import { sections } from '../guidelines.js';
@@ -13,6 +14,9 @@ import { plural } from '../logic.js';
 import { scenarios } from '../../content/scenarios.js';
 import { scenarioEdits } from '../../content/scenario-edits.js';
 import { liveScenarios } from '../scenarioEdits.js';
+import { scenarioSets } from '../../content/scenario-sets.js';
+import { scenarioSetEdits } from '../../content/scenario-set-edits.js';
+import { liveSets, SCENARIO_SETS_EDIT_ID } from '../scenarioSets.js';
 import { SIGN_IN_PROVIDER, QUIZ_SECTION_NAME } from '../constants.js';
 import { readAllRows, changeRows, callDatabaseFunction } from '../supabaseData.js';
 import {
@@ -34,11 +38,15 @@ import {
   pickedGuidelineIds,
   MAX_HEADINGS,
   MAX_DEBRIEF_GUIDELINES,
+  MAX_STEPS,
 } from './items.js';
-import { progressCards, scenarioLists } from './overview.js';
-import { pageHtml, sectionsFor } from './view.js';
+import { progressCards, scenarioLists, scenarioLevel } from './overview.js';
+import { pageHtml, sectionsFor, OVERVIEW_LOOKS } from './view.js';
+import { stepRowHtml } from './forms.js';
 
 const PAIR_STORAGE_KEY = 'mentoring-pair';
+// The Overview look picked on this browser while the owner tries them (MS-V).
+const LOOK_STORAGE_KEY = 'mentoring-overview-look';
 const DELETE_CHECK = 'Delete this for both of you? This can’t be undone.';
 const PROGRESS_FAILED = 'Progress could not be loaded. Tap Refresh to try again.';
 // Old addresses: Sessions became the Timeline (MS-M).
@@ -60,6 +68,9 @@ const state = {
   items: [], // the open pair's mentoring_items rows
   cards: null, // the Overview's progress cards once loaded
   scenarios: null, // the Scenarios section's { run, notRun } once loaded
+  tracker: null, // the mentee's tracker once loaded, for the scenario level (MS-U)
+  scenarioLevel: '', // the level chip picked in Scenarios, or '' for the mentee's own
+  overviewLook: rememberedLook(),
   progressMessage: '',
   answering: '', // the id of the to-discuss item whose answer form is open
   learnMessages: {}, // what adding a debrief's guidelines to a list did, by debrief id
@@ -69,6 +80,16 @@ const state = {
   isSaving: false,
 };
 let cachedContent = null;
+
+/** The Overview look kept on this browser (MS-V), or the first. */
+function rememberedLook() {
+  try {
+    const look = localStorage.getItem(LOOK_STORAGE_KEY);
+    return OVERVIEW_LOOKS.some((option) => option.id === look) ? look : OVERVIEW_LOOKS[0].id;
+  } catch {
+    return OVERVIEW_LOOKS[0].id; // storage blocked: the first look
+  }
+}
 
 /** The section named in the address (#goals), or the Overview. */
 function sectionFromAddress() {
@@ -90,6 +111,12 @@ function content() {
       .map((item) => ({ id: item.id, number: item.n, title: item.t })),
     scenarios: liveScenarios(scenarios, scenarioEdits),
   };
+  // The benchmark sets by level (SC-L), with the editors' changes, for the scenario level.
+  cachedContent.sets = liveSets(
+    scenarioSets,
+    scenarioSetEdits[SCENARIO_SETS_EDIT_ID],
+    cachedContent.scenarios.map((scenario) => scenario.id),
+  );
   return cachedContent;
 }
 
@@ -161,6 +188,8 @@ async function loadSpace() {
   const pair = currentPair();
   state.cards = null;
   state.scenarios = null;
+  state.tracker = null;
+  state.scenarioLevel = '';
   state.progressMessage = '';
   const [items] = await Promise.all([loadItems(pair), loadProgress(pair)]);
   if (items.ok) state.items = items.reply;
@@ -190,6 +219,7 @@ async function loadProgress(pair) {
   }
   const person = { id: pair.menteeId, name: '' };
   const [tracker] = statsFromSupabase([person], result.reply, []).trackers;
+  state.tracker = tracker;
   state.cards = progressCards(tracker, content());
   state.scenarios = scenarioLists(tracker, content().scenarios);
 }
@@ -235,7 +265,8 @@ function formFields(form) {
   const fields = {};
   for (const element of form.elements) {
     const unchosen = element.type === 'radio' && !element.checked;
-    if (element.name && !unchosen) fields[element.name] = element.value;
+    if (element.type === 'checkbox') fields[element.name] = element.checked;
+    else if (element.name && !unchosen) fields[element.name] = element.value;
   }
   fields.headings = [];
   fields.notes = [];
@@ -245,6 +276,12 @@ function formFields(form) {
     if (heading === undefined) continue;
     fields.headings.push(heading);
     fields.notes.push({ heading, text: fields[`note-${index}`] || '' });
+  }
+  // A structure's rows (MS-T): step-0, step-1, … with a sub-step box each.
+  fields.steps = [];
+  for (let index = 0; index < MAX_STEPS; index++) {
+    const text = fields[`step-${index}`];
+    if (text !== undefined) fields.steps.push({ text, sub: fields[`sub-${index}`] === true });
   }
   fields.typedGuidelines = Array.from(
     { length: MAX_DEBRIEF_GUIDELINES },
@@ -328,6 +365,9 @@ function render() {
   app.innerHTML = pageHtml({
     ...state,
     section: known ? state.section : 'overview',
+    level: state.tracker
+      ? scenarioLevel(state.tracker, content().scenarios, content().sets, state.scenarioLevel)
+      : null,
     guidelines: content().guidelines,
     signedIn: isSignedIn(),
     me: signedInUserId(),
@@ -376,6 +416,28 @@ const ACTIONS = {
   'cancel-answer': () => {
     Object.assign(state, { answering: '', problems: {} });
     render();
+  },
+  'scenario-level': (element) => {
+    state.scenarioLevel = element.dataset.value;
+    render();
+  },
+  look: (element) => {
+    state.overviewLook = element.dataset.value;
+    try {
+      localStorage.setItem(LOOK_STORAGE_KEY, state.overviewLook);
+    } catch {
+      // storage blocked: the look lasts until the page is reloaded
+    }
+    render();
+  },
+  // Adds an empty row to a structure's form in place, so what is typed stays (MS-T).
+  'add-step': (element) => {
+    const rows = element.closest('form').querySelector('.ms-steps-edit');
+    const count = rows.children.length;
+    if (count >= MAX_STEPS) return;
+    rows.insertAdjacentHTML('beforeend', stepRowHtml(count, { text: '', sub: false }));
+    rows.lastElementChild.querySelector('input').focus();
+    if (count + 1 >= MAX_STEPS) element.hidden = true;
   },
   'add-to-learn': (element) => addToLearn(element.dataset.id, element.dataset.who),
   'cancel-add': () => {

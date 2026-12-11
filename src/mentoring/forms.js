@@ -10,7 +10,11 @@ import {
   SMART_PARTS,
   MAX_HEADINGS,
   MAX_DEBRIEF_GUIDELINES,
+  MAX_STEPS,
+  NEW_STRUCTURE_ROWS,
+  MAX_TITLE_LENGTH,
   debriefHeadings,
+  structureSteps,
   guidelineLabel,
   textOf,
   todayDate,
@@ -73,6 +77,34 @@ function debriefFields(body, view) {
     ${boxes}${guidelineBoxes(body, view.guidelines)}`;
 }
 
+/**
+ * One row of a structure's form (MS-T): a box for the step, and a tick that makes it a
+ * sub-step under the row above (drawn indented). main.js adds rows with "+ Add a row".
+ */
+export const stepRowHtml = (index, step) => `<div class="ms-step-row">
+    <input class="ms-input" name="step-${index}" value="${escapeHtml(step.text)}"
+      maxlength="${MAX_TITLE_LENGTH * 2}" aria-label="Row ${index + 1}">
+    <label class="ms-step-sub" title="A sub-step of the row above"><input type="checkbox"
+      name="sub-${index}"${step.sub ? ' checked' : ''}${index === 0 ? ' disabled' : ''}>
+      Sub-step</label></div>`;
+
+/** A structure's fields: its name, then a row per step, as the debrief structure (MS-T). */
+function structureFields(body) {
+  const saved = structureSteps(body);
+  const rows = [...saved];
+  while (rows.length < Math.max(NEW_STRUCTURE_ROWS, saved.length + 1)) {
+    rows.push({ text: '', sub: false });
+  }
+  const shown = rows.slice(0, MAX_STEPS);
+  return `${field('Name, for example “Primary survey”', textBox('title', textOf(body.title)))}
+    <div class="ms-field"><span>Steps</span>
+      <p class="ms-muted">One step per row; tick Sub-step to put a row under the one above.
+        Leave a row empty to drop it.</p>
+      <div class="ms-steps-edit">${shown.map((step, index) => stepRowHtml(index, step)).join('')}</div>
+      ${shown.length < MAX_STEPS ? button('add-step', '+ Add a row', '', 'ms-link-button') : ''}
+    </div>`;
+}
+
 /** The fields of an item's form, filled from `body` (empty for a new item). */
 function formFields(kind, body, view) {
   switch (kind) {
@@ -92,10 +124,7 @@ function formFields(kind, body, view) {
         field('Note (optional)', textArea('text', textOf(body.text), 2))
       );
     case KIND.STRUCTURE:
-      return (
-        field('Name, for example “Primary survey”', textBox('title', textOf(body.title))) +
-        field('The steps, one per line', textArea('text', textOf(body.text), 6))
-      );
+      return structureFields(body);
     default:
       return field('Note', textArea('text', textOf(body.text)));
   }

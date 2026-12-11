@@ -21,8 +21,9 @@ import {
   DEBRIEF_TEMPLATE,
   FORM_PROBLEMS,
   MAX_TEXT_LENGTH,
+  structureSteps,
 } from '../src/mentoring/items.js';
-import { progressCards, scenarioLists } from '../src/mentoring/overview.js';
+import { progressCards, scenarioLists, scenarioLevel } from '../src/mentoring/overview.js';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
 import { SUPABASE_SESSION_KEY } from '../src/constants.js';
@@ -55,10 +56,21 @@ test('each kind of item keeps its own fields, trimmed, and says what is missing'
   const smartBody = itemBody(KIND.GOAL, { ...smart, due: '2027-02-01' }).body;
   assert.equal(smartBody.specific, 'Lead one');
   assert.equal(smartBody.detail, undefined, 'a SMART goal keeps its parts, not the broad text');
-  assert.deepEqual(itemBody(KIND.STRUCTURE, { title: 'Primary survey', text: 'D\nR' }).body, {
+  const steps = [
+    { text: ' Airway ', sub: true },
+    { text: 'Look', sub: true },
+    { text: '', sub: false },
+    { text: 'Breathing', sub: false },
+  ];
+  assert.deepEqual(itemBody(KIND.STRUCTURE, { title: 'Primary survey', steps }).body, {
     title: 'Primary survey',
-    text: 'D\nR',
+    steps: [
+      { text: 'Airway', sub: false },
+      { text: 'Look', sub: true },
+      { text: 'Breathing', sub: false },
+    ],
   });
+  assert.equal(itemBody(KIND.STRUCTURE, { title: 'X', steps: [] }).problem, FORM_PROBLEMS.NO_STEPS);
   assert.equal(
     itemBody(KIND.RESOURCE, { title: 'x', url: 'javascript:alert(1)' }).problem,
     FORM_PROBLEMS.ADDRESS,
@@ -208,6 +220,42 @@ test('the Overview has guidelines and medicines complete; Scenarios lists run an
     [['s1', 2, 5]],
   );
   assert.deepEqual(lists.notRun, [{ id: 's2', title: 'Chest pain' }]);
+});
+
+test('a structure saved as lines reads as steps; sub-steps are kept (MS-T)', () => {
+  assert.deepEqual(structureSteps({ text: 'D\n\n R ' }), [
+    { text: 'D', sub: false },
+    { text: 'R', sub: false },
+  ]);
+  assert.deepEqual(structureSteps({ steps: [{ text: 'A' }, { text: 'a', sub: true }, null] }), [
+    { text: 'A', sub: false },
+    { text: 'a', sub: true },
+  ]);
+});
+
+test('the scenario level starts on the mentee’s last level and recommends the next (MS-U)', () => {
+  const scenarios = [
+    { id: 'easy', title: 'Easy', complexity: 1, load: 'single', levels: ['student', 'grad'] },
+    { id: 'hard', title: 'Hard', complexity: 3, load: 'single', levels: ['grad'] },
+    { id: 'set', title: 'Set', complexity: 2, load: 'single', levels: ['grad'] },
+  ];
+  const sets = { student: [], grad: ['set'], supervised: [], paramedic: [], icp: [] };
+  const run = (level, at) => ({ count: 1, runs: [{ at, level }] });
+  const tracker = { scenarios: { set: run('grad', 9), easy: run('student', 3) } };
+  const level = scenarioLevel(tracker, scenarios, sets);
+  assert.deepEqual(level.levels, ['student', 'grad']);
+  assert.equal(level.level, 'grad', 'the level of the newest run');
+  assert.deepEqual(
+    level.done.map((scenario) => scenario.id),
+    ['set', 'easy'],
+  );
+  assert.equal(level.total, 3);
+  assert.equal(level.recommended.id, 'hard');
+  const picked = scenarioLevel(tracker, scenarios, sets, 'student');
+  assert.equal(picked.level, 'student');
+  assert.equal(picked.recommended, null, 'every Level 1 scenario is done');
+  assert.equal(scenarioLevel({}, scenarios, sets).level, 'student', 'no runs: the lowest');
+  assert.equal(scenarioLevel({}, [], { student: [] }), null);
 });
 
 /* ---------- The page ---------- */
@@ -372,4 +420,61 @@ test('page: Scenarios lists the mentee’s runs with a link to run one for them'
   assert.match($('main').textContent, /Kim <b> has run 0 of \d+/);
   const link = $('.ms-rows a');
   assert.match(link.getAttribute('href'), new RegExp(`^\\./#scenario-.+/for/${MENTEE}$`));
+});
+
+test('page: Scenarios has level chips and a recommended scenario (MS-U)', async () => {
+  click($('.ms-tab[data-section="scenarios"]'));
+  assert.ok(doc.querySelectorAll('.ms-chips .ms-chip').length > 0, 'level chips');
+  assert.equal(
+    $('.ms-chip[aria-pressed="true"]').textContent.trim(),
+    'Level 1',
+    'no runs: Level 1',
+  );
+  assert.match($('.ms-recommended a').getAttribute('href'), new RegExp(`/for/${MENTEE}$`));
+  const second = doc.querySelectorAll('.ms-chips .ms-chip')[1];
+  click(second);
+  assert.equal($('.ms-chip[aria-pressed="true"]').textContent.trim(), 'Level 2');
+});
+
+test('page: the Overview cards open their sections; + adds something to discuss (MS-S)', async () => {
+  click($('.ms-tab[data-section="overview"]'));
+  click($('.ms-card--link[data-section="scenarios"] p'));
+  assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'scenarios');
+  click($('.ms-tab[data-section="overview"]'));
+  click($('.ms-plus[data-kind="discuss"]'));
+  assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'discuss');
+  assert.ok($('form[data-form="discuss"]'), 'the add form is open');
+});
+
+test('page: the Overview has three looks to try, kept on this browser (MS-V)', async () => {
+  click($('.ms-tab[data-section="overview"]'));
+  for (const look of ['catch-up', 'list', 'cards']) {
+    click($(`[data-action="look"][data-value="${look}"]`));
+    assert.ok($(`.ms-look--${look}`), look);
+  }
+  assert.equal(dom.window.localStorage.getItem('mentoring-overview-look'), 'cards');
+});
+
+test('page: a structure is rows, with sub-steps and more rows added in place (MS-T)', async () => {
+  click($('.ms-tab[data-section="structure"]'));
+  click($('[data-action="add"]'));
+  const form = $('form[data-form="structure"]');
+  form.querySelector('[name="title"]').value = 'Primary survey';
+  form.querySelector('[name="step-0"]').value = 'Airway';
+  form.querySelector('[name="step-1"]').value = 'Look in the mouth';
+  form.querySelector('[name="sub-1"]').checked = true;
+  click(form.querySelector('[data-action="add-step"]'));
+  const last = form.querySelectorAll('.ms-step-row').length - 1;
+  form.querySelector(`[name="step-${last}"]`).value = 'Breathing';
+  assert.equal(form.querySelector('[name="step-0"]').value, 'Airway', 'typed text stays');
+  submit(form);
+  await sleep(30);
+  const saved = stored.find((row) => row.kind === 'structure');
+  assert.deepEqual(saved.body.steps, [
+    { text: 'Airway', sub: false },
+    { text: 'Look in the mouth', sub: true },
+    { text: 'Breathing', sub: false },
+  ]);
+  assert.match($('.ms-steps').textContent, /Airway\s*Look in the mouth\s*Breathing/);
+  assert.ok($('.ms-substeps'), 'the sub-step is nested');
 });

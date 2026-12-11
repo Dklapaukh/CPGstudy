@@ -11,6 +11,7 @@ import {
   readableDate,
   textOf,
   isWebAddress,
+  structureSteps,
 } from './items.js';
 import { itemFormHtml, checkinFormHtml, answerFormHtml } from './forms.js';
 import { button, idData, paragraphs } from './markup.js';
@@ -99,6 +100,24 @@ function discussContentHtml(item) {
   }`;
 }
 
+/** A structure's steps as a numbered list, each sub-step nested under the step above (MS-T). */
+export function stepsListHtml(steps) {
+  const groups = [];
+  for (const step of steps) {
+    if (step.sub && groups.length) groups[groups.length - 1].subs.push(step.text);
+    else groups.push({ text: step.text, subs: [] });
+  }
+  const items = groups
+    .map((group) => {
+      const subs = group.subs.length
+        ? `<ol class="ms-substeps">${group.subs.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ol>`
+        : '';
+      return `<li>${escapeHtml(group.text)}${subs}</li>`;
+    })
+    .join('');
+  return `<ol class="ms-steps">${items}</ol>`;
+}
+
 /** The body of an item card, by kind. */
 function itemContentHtml(item, view) {
   const body = item.body;
@@ -114,12 +133,7 @@ function itemContentHtml(item, view) {
     case KIND.RESOURCE:
       return resourceContentHtml(body);
     case KIND.STRUCTURE:
-      return `<h3>${escapeHtml(textOf(body.title))}</h3>
-        <ol class="ms-steps">${textOf(body.text)
-          .split('\n')
-          .filter((line) => line.trim())
-          .map((line) => `<li>${escapeHtml(line.trim())}</li>`)
-          .join('')}</ol>`;
+      return `<h3>${escapeHtml(textOf(body.title))}</h3>${stepsListHtml(structureSteps(body))}`;
     default:
       return paragraphs(textOf(body.text));
   }

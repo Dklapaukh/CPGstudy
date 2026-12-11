@@ -13,9 +13,14 @@ owner has tried it (MS-J).
   just those two people. Someone with several mentors or mentees picks the person at the top.
   Removing the link deletes its space, so Remove asks first.
 - **Sections** (tabs on a phone, a side list on a wide screen):
-  - **Overview:** two small cards, the mentee's guidelines and medicines complete; then cards
-    for things to discuss, debriefs (the last one, and Add a debrief) and open goals. The mentor
-    also has a "Full progress" link to the manager page's person page.
+  - **Overview:** while the owner tries them (MS-V), three looks, picked with "Try a look" at
+    its foot and kept on that browser: **Cards** (the guidelines and medicines complete cards,
+    then a card each for To discuss, Debriefs, Open goals and Scenarios), **Catch-up** (one panel
+    for the next meeting: things to discuss, the nearest goal, the scenario to run, the last
+    debrief; then slim progress meters) and **List** (a phone-style row per section with its
+    summary, then the study numbers). Tapping a card or row opens its section, and a round "+"
+    adds to it (MS-S). The mentor also has a "Full progress" link to the manager page's person
+    page.
   - **To discuss:** a list either person adds to. "Record the answer" saves what was decided
     and ticks it off.
   - **Timeline:** what the pair did together, a line or two each, with each debrief and each
@@ -27,11 +32,15 @@ owner has tried it (MS-J).
     from the real guidelines (searchable boxes; anything else is refused). The guidelines open
     in the study app, and buttons add them to the mentee's, the mentor's or both "Guidelines to
     learn" lists (at most 5 each, as the app).
-  - **Scenarios:** the mentee's scenarios run (runs, latest score, date), then those not run.
-    Each opens in the study app; for a mentor it runs it with the mentee and saves it to them
-    (MV-M).
+  - **Scenarios:** Level 1 to 5 chips, starting on the level of the mentee's newest run (else
+    Level 1); the level's progress; the **recommended** scenario, the next not run in the
+    level's order as the study app works it out (benchmark set first, `levelOrder`, MS-U); then,
+    folded, the scenarios run (runs, latest score, date) and those not run. Each opens in the
+    study app; for a mentor it runs it with the mentee and saves it to them (MV-M).
   - **Structure:** the assessment and clinical reasoning processes the pair uses, each a name
-    and its steps.
+    and its steps, written as rows like the debrief structure; a row ticked Sub-step sits under
+    the one above, and "+ Add a row" adds more (up to 30, MS-T). Saved as
+    `{ title, steps: [{ text, sub }] }`; older structures' lines of `text` read as steps.
   - **Resources:** a title, a web address and a note.
   - **My notes** (mentor only): notes the mentee never sees.
 - **Privacy:** the mentee's notes on guidelines stay private; the mentor sees progress numbers
@@ -103,3 +112,14 @@ guidelines to the review-queue entry of the person, or of the other person of th
 - MS-R (owner, 11 Dec 2026): the "‹ Study app" header button went, as the tab bar leads back.
   Building an interactive artifact for comments took a long time; next time the owner notes
   changes from the preview instead.
+- MS-S (owner's notes on the preview, 11 Dec 2026): each Overview card opens its section when
+  tapped, and To discuss (Claude added Debriefs and Goals too) has a round "+" to add one. The
+  owner asked for the Scenarios card to open the Scenarios tab, so Claude brought back a
+  Scenarios card (reversing that part of MS-Q) showing the level and the recommended scenario.
+- MS-T (owner, 11 Dec 2026): a structure is written as rows, like the debrief structure, with
+  nested sub-steps. Claude: a Sub-step tick per row (indented under the row above) rather than
+  drag handles, and rows added in place so nothing typed is lost.
+- MS-U (owner, 11 Dec 2026): the Scenarios section has the study app's levels and a recommended
+  scenario. Claude: one recommended (the study app offers two), starting on the mentee's level.
+- MS-V (owner, 11 Dec 2026): try a few looks for the Overview. Claude built three (Cards,
+  Catch-up, List) switchable on the page; the owner picks one, then the picker and the others go.

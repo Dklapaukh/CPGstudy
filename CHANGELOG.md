@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Mentoring: Overview cards open their section with a "+" to add; three Overview looks to try; Scenarios
+  levels and a recommended scenario; structure rows with sub-steps (MS-S to MS-V).
 - 2026-12-11: Mentoring space after the owner's notes: Timeline, Scenarios and Structure sections, broad or SMART
   goals, answers to things to discuss, debrief guidelines picked and added to "to learn", slate colours (MS-L to MS-R).
 - 2026-12-11: Mentoring is the third tab for anyone with a mentor or mentee, and shows on the mentoring

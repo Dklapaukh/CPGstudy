@@ -131,9 +131,10 @@ says it is done.
 12. Done 11 Dec 2026: Claude added the `mentoring_items` table to the live Supabase through the
     owner's connector; the Security Advisor shows nothing new.
 14. Done 11 Dec 2026: the `structure` kind and `add_to_learn` are on the live Supabase.
-13. Then try it on the preview with a mentee (https://dklapaukh.github.io/CPGstudy/preview/mentoring.html,
-    or Settings > Mentors > "mentoring space"), on a phone and a computer, and note what to
-    change for the design pass.
+13. Done 11 Dec 2026: the owner tried it on the preview; the notes are built (MS-S to MS-V).
+15. On the preview's mentoring page, Overview, tap each of Cards, Catch-up and List under "Try a
+    look" (on a phone and a computer), then tell Claude which look to keep (or what to mix).
+    Also try a structure with sub-steps and the Scenarios levels. Needed before release.
 
 **Microsoft sign-in (SB-Q; can be done on a phone)**
 
@@ -281,7 +282,9 @@ Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-s
 **Mentoring space (feature 31, `docs/mentoring.md`).** Function built on `dev` 11 Dec 2026:
 a page per mentor link with Overview, To discuss, Sessions, Goals, Debriefs, Resources and the
 mentor's own notes. Table on the live Supabase 11 Dec. The owner's notes on the preview artifact are built
-(MS-L to MS-R); on the live Supabase too; waiting for a try-out (8.4 item 13); then a design pass (MS-J: its own look, phone and computer layouts). Possible later:
+(MS-L to MS-R); on the live Supabase too. The owner's second notes are built (MS-S to MS-V):
+clickable Overview cards with "+", Scenarios levels and a recommended scenario, structure rows
+with sub-steps, and three Overview looks to choose from (8.4 item 15); then a design pass (MS-J: its own look, phone and computer layouts). Possible later:
 link sessions to scenario runs done for the mentee (MV-M), reminders for goal dates.
 
 Open owner questions: 8.3 item 1.
