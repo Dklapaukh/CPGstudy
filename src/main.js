@@ -11,6 +11,8 @@ import { route, showLogin, openDemo, signOut, refreshScreen } from './navigation
 import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
 import { startWithSupabase } from './accountEvents.js';
+import { loadMentorsOnce } from './mentorEvents.js';
+import { refreshTabBar } from './views/tabBar.js';
 import { SCREEN, BACKGROUND_SYNC_INTERVAL_MS, IS_PREVIEW } from './constants.js';
 
 /** Starts the app: appearance, sync, listeners, then the first screen. */
@@ -54,6 +56,9 @@ function openFirstScreen() {
   if (state.screen === SCREEN.TRACKER) {
     route();
     syncNow();
+    // Read the mentor links on every opening, not only at sign-in, so the Mentoring tab and its
+    // dot show after a reload or on coming back from the mentoring page (feature 31).
+    loadMentorsOnce(refreshTabBar);
   } else if (hasSignedInBefore()) {
     showLogin();
   } else {

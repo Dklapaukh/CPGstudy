@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-11: Mentoring tab now shows (with its dot) when the app is reopened or reached from the
+  Mentoring page, not only straight after signing in (feature 31).
 - 2026-12-11: Mentoring: "Save a summary" makes a printable page of everything shared (not My notes);
   Remove in Settings points to it first (MS-AE).
 - 2026-12-11: Mentoring: "New" on sections the other person changed since you opened them, and a dot
