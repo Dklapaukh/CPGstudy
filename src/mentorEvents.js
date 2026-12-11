@@ -16,6 +16,8 @@ import {
 } from './supabaseData.js';
 import { escapeHtml } from './logic.js';
 import { MESSAGES } from './constants.js';
+import { todayDate } from './mentoring/items.js';
+import { newSections, pairRecord, pairKeyOf, readSeen, keepSeen } from './mentoring/seen.js';
 
 const MENTORING_PAGE = 'mentoring.html';
 const MENTORING_TAB_KEY_PREFIX = 'cpg-mentoring-tab-';
@@ -30,7 +32,16 @@ export const MENTOR_MESSAGES = {
 };
 
 // links: null until loaded, then [{ person, name, relation }]; code: the mentor code shown.
-let mentors = { account: '', links: null, isLoading: false, code: '', message: '', added: '' };
+// hasNews: whether the other person changed something in a space since it was last opened (MS-AC).
+let mentors = {
+  account: '',
+  links: null,
+  isLoading: false,
+  code: '',
+  message: '',
+  added: '',
+  hasNews: false,
+};
 
 /** The mentor state for the open account, starting afresh when the account changes. */
 function current() {
@@ -42,6 +53,7 @@ function current() {
       code: '',
       message: '',
       added: '',
+      hasNews: false,
     };
   }
   return mentors;
@@ -69,7 +81,42 @@ async function loadLinks(redraw) {
   now.isLoading = false;
   if (!now.message) rememberHasLinks(now.links.length > 0);
   redraw();
+  if (now.links.length) loadNews(redraw);
 }
+
+/**
+ * Reads what the other people changed in this account's mentoring spaces and redraws, so the
+ * Mentoring tab shows a dot when a space has something new since it was last opened on this
+ * phone (MS-AC). A space never opened here starts from now. Quiet when it fails.
+ */
+async function loadNews(redraw) {
+  const me = state.passcode;
+  const now = current();
+  let rows;
+  try {
+    rows = await readAllRows(
+      `mentoring_items?select=mentor_id,mentee_id,kind,updated_at,updated_by&updated_by=neq.${encodeURIComponent(me)}`,
+      me,
+    );
+  } catch {
+    return; // no dot this time
+  }
+  const seen = readSeen(me);
+  const byPair = new Map();
+  for (const row of rows) {
+    const key = pairKeyOf(row.mentor_id, row.mentee_id);
+    byPair.set(key, [...(byPair.get(key) || []), row]);
+  }
+  now.hasNews = [...byPair].some(([key, items]) => {
+    const record = pairRecord(seen[key], items);
+    if (record !== seen[key]) keepSeen(me, key, record);
+    return newSections(items, me, record).size > 0;
+  });
+  if (now.hasNews) redraw();
+}
+
+/** True when a mentoring space has something new for this account (the Mentoring tab's dot). */
+export const hasMentoringNews = () => hasMentoringLinks() && current().hasNews;
 
 /** The storage key for whether this account had mentor links when last read. */
 const hasLinksKey = () => `${MENTORING_TAB_KEY_PREFIX}${state.passcode}`;
@@ -130,10 +177,6 @@ export function saveRunForMentee(mentee, scenarioId, run) {
   );
 }
 
-/** Today's date on this phone as YYYY-MM-DD, as the Timeline's dates are kept. */
-const localIsoDate = (now = new Date()) =>
-  new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
 /** The Timeline line for a run done with a mentee: "Ran Netball ankle together, 80%". */
 export const runTimelineText = (title, score) =>
   `Ran ${title} together${score === null ? '' : `, ${score}%`}`;
@@ -147,7 +190,7 @@ export function addRunToTimeline(mentee, text) {
   return changeRows(
     'mentoring_items',
     'POST',
-    { mentor_id: me, mentee_id: mentee, kind: 'session', body: { date: localIsoDate(), text } },
+    { mentor_id: me, mentee_id: mentee, kind: 'session', body: { date: todayDate(), text } },
     false,
     me,
   );

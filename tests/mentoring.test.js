@@ -29,11 +29,40 @@ import {
   scenarioLevel,
   scenariosRunText,
 } from '../src/mentoring/overview.js';
+import {
+  newSections,
+  pairRecord,
+  withSectionSeen,
+  SECTION_OF_KIND,
+} from '../src/mentoring/seen.js';
 import { readFileSync } from 'node:fs';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
 import { SUPABASE_SESSION_KEY } from '../src/constants.js';
 import { guidelines } from '../src/guidelines.js';
+
+/* ---------- What's new (MS-AC) ---------- */
+
+test('a section is new when the other person changed it since it was opened (MS-AC)', () => {
+  const row = (kind, by, at) => ({ kind, updated_by: by, updated_at: at });
+  const old = [row('discuss', 'them', '2026-12-10T01:00:00+00:00')];
+  const first = pairRecord(undefined, old);
+  assert.equal(first.since, '2026-12-10T01:00:00+00:00', 'a first visit starts from now');
+  assert.equal(newSections(old, 'me', first).size, 0, 'nothing old is new');
+  const items = [
+    ...old,
+    row('goal', 'them', '2026-12-11T01:00:00+00:00'),
+    row('debrief_headings', 'them', '2026-12-11T02:00:00+00:00'),
+    row('resource', 'me', '2026-12-11T03:00:00+00:00'),
+    row('mentor_note', 'them', '2026-12-11T03:00:00+00:00'),
+  ];
+  assert.deepEqual([...newSections(items, 'me', first)].sort(), ['debriefs', 'goals']);
+  const opened = withSectionSeen(first, items, 'goals');
+  assert.deepEqual([...newSections(items, 'me', opened)], ['debriefs']);
+  assert.equal(withSectionSeen(opened, items, 'overview'), opened, 'the Overview changes nothing');
+  assert.equal(pairRecord(opened, []), opened, 'a kept record is used as it is');
+  assert.ok(!('mentor_note' in SECTION_OF_KIND), 'My notes are never new');
+});
 
 /* ---------- Items ---------- */
 
@@ -554,4 +583,30 @@ test('page: a structure is rows, with sub-steps and more rows added in place (MS
   ]);
   assert.match($('.ms-steps').textContent, /Airway\s*Look in the mouth\s*Breathing/);
   assert.ok($('.ms-substeps'), 'the sub-step is nested');
+});
+
+test('page: what the other person changed shows as New until its section is opened (MS-AC)', async () => {
+  click($('.ms-tab[data-section="overview"]'));
+  assert.ok(!$('.ms-new'), 'nothing is new to start with');
+  stored.push({
+    id: `item-${nextId++}`,
+    kind: 'discuss',
+    body: { text: 'Fluids in burns' },
+    done: false,
+    created_by: MENTEE,
+    created_at: '2099-01-01T00:00:00+00:00',
+    updated_by: MENTEE,
+    updated_at: '2099-01-01T00:00:00+00:00',
+  });
+  doc.dispatchEvent(new dom.window.Event('visibilitychange'));
+  await sleep(40);
+  const newOn = () =>
+    [...doc.querySelectorAll('.ms-new')].map(
+      (label) => label.closest('[data-section]').dataset.section,
+    );
+  assert.ok(newOn().includes('discuss'), 'To discuss says New');
+  assert.ok(newOn().every((section) => section === 'discuss'));
+  click($('.ms-tab[data-section="discuss"]'));
+  click($('.ms-tab[data-section="overview"]'));
+  assert.ok(!$('.ms-new'), 'opening it clears New');
 });

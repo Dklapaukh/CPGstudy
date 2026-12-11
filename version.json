@@ -108,6 +108,7 @@
     "src/mentoring/main.js",
     "src/mentoring/markup.js",
     "src/mentoring/overview.js",
+    "src/mentoring/seen.js",
     "src/mentoring/view.js"
   ]
 }

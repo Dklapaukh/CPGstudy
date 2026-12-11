@@ -358,6 +358,8 @@ export const GOOGLE_ADDRESS_NOTE = `Google will say you’re continuing to ${new
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
 // The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
 // switch-over, offered back in the "old passcode" step.
+// What this person has seen of each mentoring space, by pair, on this browser (MS-AC).
+export const MENTORING_SEEN_KEY_PREFIX = `${KEY_PREFIX}cpg-mentoring-seen-v1-`;
 export const SUPABASE_SESSION_KEY = `${KEY_PREFIX}cpg-supabase-session-v1`;
 // The secret kept while the person is away at Google (PKCE): only the browser that started a
 // sign-in can finish it.

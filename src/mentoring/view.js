@@ -112,11 +112,17 @@ function navHtml(view) {
       const current = section.id === view.section ? ' aria-current="page"' : '';
       return `<button class="ms-tab ${colourClassOf(section.id)}" type="button" data-action="section"
         data-section="${section.id}"${current}>${iconHtml(section.id, 'ms-tab__icon')}<span
-        class="ms-tab__name">${section.name}</span>${count}</button>`;
+        class="ms-tab__name">${section.name}</span>${count}${newHtml(isNew(view, section.id))}</button>`;
     })
     .join('');
   return `<nav class="ms-nav" aria-label="Mentoring sections">${tabs}</nav>`;
 }
+
+/** Whether the other person changed something in the section since it was opened (MS-AC). */
+const isNew = (view, sectionId) => Boolean(view.news?.has(sectionId));
+
+/** The "New" label on a section's card, row or tab (MS-AC). */
+const newHtml = (shown) => (shown ? '<span class="ms-new">New</span>' : '');
 
 /** "Try again" after the progress could not be loaded (there is no Refresh button). */
 const tryAgain = (view) =>
@@ -140,7 +146,7 @@ const countText = (count, one, many, none) =>
 
 /**
  * A section's one-line summary for the Overview rows and the home cards (MS-S, MS-X):
- * { sectionId, name, value, kind }, with kind where the section's "+" adds.
+ * { sectionId, name, value, kind, isNew }, with kind where the section's "+" adds.
  */
 function summaryOf(sectionId, view) {
   const section = SECTIONS.find((option) => option.id === sectionId);
@@ -169,6 +175,7 @@ function summaryOf(sectionId, view) {
     name: section.name,
     value: typeof value === 'function' ? value() : value,
     kind: addable ? section.kind : '',
+    isNew: isNew(view, sectionId),
   };
 }
 
@@ -178,11 +185,12 @@ const sectionCardHtml = ({
   name,
   value,
   kind,
+  isNew: shown,
 }) => `<div class="ms-section-card ${colourClassOf(
   sectionId,
 )}" data-action="section" data-section="${sectionId}">${iconHtml(sectionId)}
     <button class="ms-section-card__name" type="button" data-action="section"
-      data-section="${sectionId}">${name}</button>
+      data-section="${sectionId}">${name}${newHtml(shown)}</button>
     <span class="ms-muted">${value}</span>
     ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind]) : ''}</div>`;
 
@@ -205,11 +213,12 @@ const overviewRowHtml = ({
   name,
   value,
   kind,
+  isNew: shown,
 }) => `<li class="ms-list-row ${colourClassOf(
   sectionId,
 )}" data-action="section" data-section="${sectionId}">${iconHtml(sectionId)}
     <button class="ms-list-row__name" type="button" data-action="section"
-      data-section="${sectionId}">${name}</button>
+      data-section="${sectionId}">${name}${newHtml(shown)}</button>
     <span class="ms-muted">${value}</span>
     ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind]) : ''}<span class="ms-list-row__arrow" aria-hidden="true">›</span></li>`;
 

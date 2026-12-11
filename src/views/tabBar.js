@@ -5,7 +5,7 @@
  * Depends on constants.js, streakView.js and mentorEvents.js.
  */
 import { streakButtonHtml } from './streakView.js';
-import { hasMentoringLinks } from '../mentorEvents.js';
+import { hasMentoringLinks, hasMentoringNews } from '../mentorEvents.js';
 import { TAB, ACTIVITIES_HASH, SETTINGS_HASH } from '../constants.js';
 
 // A standard cog for the Settings button at the right of the top bar.
@@ -61,12 +61,22 @@ export function topBarHtml() {
     </div></div>`;
 }
 
-/** The tab links, `activeTab` marked as the current page; `hrefOf` gives each tab's address. */
-function tabLinksHtml(tabs, activeTab, hrefOf) {
+// The dot on the Mentoring tab when the other person has changed something (MS-AC).
+const NEWS_DOT = '<span class="tab-bar__dot" aria-hidden="true"></span>';
+const NEWS_WORDS = '<span class="visually-hidden"> (new)</span>';
+
+/**
+ * The tab links, `activeTab` marked as the current page; `hrefOf` gives each tab's address;
+ * `newsTab` (if any) carries a dot.
+ */
+function tabLinksHtml(tabs, activeTab, hrefOf, newsTab = '') {
   return tabs
     .map(({ tab, href, label, icon }) => {
       const current = tab === activeTab ? ' aria-current="page"' : '';
-      return `<a class="tab-bar__tab" href="${hrefOf(href)}"${current}><span class="tab-bar__pill">${icon}</span>${label}</a>`;
+      const hasNews = tab === newsTab;
+      return `<a class="tab-bar__tab" href="${hrefOf(href)}"${current}><span class="tab-bar__pill">${icon}${
+        hasNews ? NEWS_DOT : ''
+      }</span>${label}${hasNews ? NEWS_WORDS : ''}</a>`;
     })
     .join('');
 }
@@ -74,7 +84,8 @@ function tabLinksHtml(tabs, activeTab, hrefOf) {
 /** The bottom tab bar, with `activeTab` marked as the current page. */
 export function tabBarHtml(activeTab) {
   const tabs = hasMentoringLinks() ? [...TABS, MENTORING_TAB] : TABS;
-  const links = tabLinksHtml(tabs, activeTab, (href) => href);
+  const newsTab = hasMentoringNews() && activeTab !== TAB.MENTORING ? TAB.MENTORING : '';
+  const links = tabLinksHtml(tabs, activeTab, (href) => href, newsTab);
   return `<nav class="tab-bar" aria-label="Sections of the app" data-tab="${activeTab}">${links}</nav>`;
 }
 

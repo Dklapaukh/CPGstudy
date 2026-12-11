@@ -43,6 +43,7 @@ import { progressCards, scenarioLists, scenarioLevel } from './overview.js';
 import { pageHtml, sectionsFor } from './view.js';
 import { stepRowHtml } from './forms.js';
 import { problemHtml } from './markup.js';
+import { newSections, pairRecord, withSectionSeen, readSeen, keepSeen } from './seen.js';
 
 const PAIR_STORAGE_KEY = 'mentoring-pair';
 const DELETE_CHECK = 'Delete this for both of you? This can’t be undone.';
@@ -64,6 +65,7 @@ const state = {
   pairKey: '',
   section: '',
   items: [], // the open pair's mentoring_items rows
+  itemsFor: '', // the key of the pair whose items those are
   cards: null, // the Overview's progress cards once loaded
   scenarios: null, // the Scenarios section's { run, notRun } once loaded
   tracker: null, // the mentee's tracker once loaded, for the scenario level (MS-U)
@@ -183,7 +185,7 @@ async function loadSpace() {
   state.scenarioLevel = '';
   state.progressMessage = '';
   const [items] = await Promise.all([loadItems(pair), loadProgress(pair)]);
-  if (items.ok) state.items = items.reply;
+  if (items.ok) Object.assign(state, { items: items.reply, itemsFor: pair.key });
   else showFailure(items);
   render();
 }
@@ -226,8 +228,9 @@ async function saveChange(work) {
     render();
     return false;
   }
-  const items = await loadItems(currentPair());
-  if (items.ok) state.items = items.reply;
+  const pair = currentPair();
+  const items = await loadItems(pair);
+  if (items.ok) Object.assign(state, { items: items.reply, itemsFor: pair.key });
   render();
   return true;
 }
@@ -356,12 +359,28 @@ function openSection(sectionId) {
   window.scrollTo(0, 0);
 }
 
+/**
+ * What's new for the open pair (MS-AC): marks the open section seen on this browser, then gives
+ * the ids of the sections the other person has changed since. A space first opened here starts
+ * from now, so nothing old shows as new.
+ */
+function newsOf(pair, section) {
+  if (!pair || state.itemsFor !== pair.key) return new Set();
+  const me = signedInUserId();
+  const kept = readSeen(me)[pair.key];
+  const record = withSectionSeen(pairRecord(kept, state.items), state.items, section);
+  if (record !== kept) keepSeen(me, pair.key, record);
+  return newSections(state.items, me, record);
+}
+
 /** Draws the page from the state. */
 function render() {
   const pair = currentPair();
+  const section = isKnownSection(pair, state.section) ? state.section : 'overview';
   app.innerHTML = pageHtml({
     ...state,
-    section: isKnownSection(pair, state.section) ? state.section : 'overview',
+    section,
+    news: newsOf(pair, section),
     level: state.tracker
       ? scenarioLevel(state.tracker, content().scenarios, content().sets, state.scenarioLevel)
       : null,

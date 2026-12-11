@@ -626,6 +626,20 @@ body:has(.tab-bar) {
   padding: 0.2rem 1.1rem;
   border-radius: 999px;
 }
+/* The Mentoring tab's dot when the other person changed something (MS-AC). */
+.tab-bar__pill {
+  position: relative;
+}
+.tab-bar__dot {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.85rem;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--colour-surface);
+  border-radius: 50%;
+  background: var(--colour-wrong);
+}
 .tab-bar__icon {
   width: 24px;
   height: 24px;

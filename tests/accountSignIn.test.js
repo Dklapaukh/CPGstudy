@@ -7,7 +7,11 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
-import { SUPABASE_SESSION_KEY, DAYS_OFF_ENTRY_ID } from '../src/constants.js';
+import {
+  SUPABASE_SESSION_KEY,
+  DAYS_OFF_ENTRY_ID,
+  MENTORING_SEEN_KEY_PREFIX,
+} from '../src/constants.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const requests = [];
@@ -38,6 +42,23 @@ function fakeSupabase(path, options) {
     return reply(200, [{ person: 'mentee-1', name: 'Sam', relation: 'mentee' }]);
   }
   if (path === 'rest/v1/mentoring_items') return reply(201, null);
+  if (path.startsWith('rest/v1/mentoring_items?select')) {
+    // Sam added something to discuss after this phone last opened the space (MS-AC).
+    return reply(
+      200,
+      path.includes('offset=0')
+        ? [
+            {
+              mentor_id: 'user-1',
+              mentee_id: 'mentee-1',
+              kind: 'discuss',
+              updated_by: 'mentee-1',
+              updated_at: '2099-01-01T00:00:00+00:00',
+            },
+          ]
+        : [],
+    );
+  }
   if (path === 'rest/v1/rpc/add_mentee_run') {
     return menteeRunWorks ? reply(204, null) : reply(400, { message: 'refused' });
   }
@@ -59,6 +80,12 @@ let submit;
 before(() => {
   ({ $, click, submit } = startFakeBrowser({
     url: 'https://example.test/CPGstudy/',
+    // This phone last opened the space with Sam long ago (MS-AC).
+    storage: {
+      [`${MENTORING_SEEN_KEY_PREFIX}user-1`]: JSON.stringify({
+        'user-1:mentee-1': { since: '2000-01-01T00:00:00+00:00', sections: {} },
+      }),
+    },
     answer: fakeSupabase,
   }));
 });
@@ -109,9 +136,19 @@ test('Start studying opens the account and uploads the shift with the sign-in to
   assert.equal(save.headers.Authorization, `Bearer ${token}`);
   assert.ok(save.body.some((entry) => entry.id === DAYS_OFF_ENTRY_ID));
   assert.match(savedRows[0].n, /"shift":"red"/);
-  const tabs = [...document.querySelectorAll('.tab-bar a')].map((tab) => tab.textContent);
+  const tabs = [...document.querySelectorAll('.tab-bar a')].map((tab) =>
+    tab.textContent.replace(' (new)', ''),
+  );
   assert.deepEqual(tabs, ['Guidelines', 'Activities', 'Mentoring'], 'a mentor has Mentoring');
   assert.ok($('.tab-bar a[href="mentoring.html"]'));
+  await sleep(30);
+  const read = requests.find((request) =>
+    request.path.startsWith('rest/v1/mentoring_items?select'),
+  );
+  assert.match(read.path, /updated_by=neq\.user-1/, 'only what the other person changed');
+  const mentoring = $('.tab-bar a[href="mentoring.html"]');
+  assert.ok(mentoring.querySelector('.tab-bar__dot'), 'the Mentoring tab has a dot');
+  assert.match(mentoring.textContent, /\(new\)/, 'and says so in words');
 });
 
 test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', async () => {

@@ -854,3 +854,18 @@
 .ms-tab:is([class*='family--'], [class*='ms-tone--']):not([aria-current='page']) .ms-tab__icon {
   color: var(--colour-accent-text);
 }
+
+/* "New" on a section the other person has changed since it was opened (MS-AC): words, not
+   colour alone. */
+.ms-new {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--colour-wrong);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  vertical-align: middle;
+}
