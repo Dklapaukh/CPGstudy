@@ -130,10 +130,7 @@ says it is done.
 
 12. Done 11 Dec 2026: Claude added the `mentoring_items` table to the live Supabase through the
     owner's connector; the Security Advisor shows nothing new.
-14. Add the 11 Dec changes to the live Supabase (the `structure` kind and `add_to_learn`): tell
-    Claude "yes" and confirm the Supabase prompt, or paste the whole `supabase/schema.sql` into
-    SQL Editor and press Run. Until then, saving a structure and adding guidelines to the
-    to-learn lists are refused on the preview.
+14. Done 11 Dec 2026: the `structure` kind and `add_to_learn` are on the live Supabase.
 13. Then try it on the preview with a mentee (https://dklapaukh.github.io/CPGstudy/preview/mentoring.html,
     or Settings > Mentors > "mentoring space"), on a phone and a computer, and note what to
     change for the design pass.
@@ -284,7 +281,7 @@ Not yet reviewed (Claude's drafts, 26 Nov): ICP `missed-dialysis`, `missed-her-s
 **Mentoring space (feature 31, `docs/mentoring.md`).** Function built on `dev` 11 Dec 2026:
 a page per mentor link with Overview, To discuss, Sessions, Goals, Debriefs, Resources and the
 mentor's own notes. Table on the live Supabase 11 Dec. The owner's notes on the preview artifact are built
-(MS-L to MS-R); waiting for 8.4 item 14 and a try-out (item 13); then a design pass (MS-J: its own look, phone and computer layouts). Possible later:
+(MS-L to MS-R); on the live Supabase too; waiting for a try-out (8.4 item 13); then a design pass (MS-J: its own look, phone and computer layouts). Possible later:
 link sessions to scenario runs done for the mentee (MV-M), reminders for goal dates.
 
 Open owner questions: 8.3 item 1.
