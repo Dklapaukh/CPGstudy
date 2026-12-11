@@ -21,6 +21,9 @@ import {
   rangeProblem,
   dayRanges,
   rosterFromChoice,
+  customRoster,
+  weekday,
+  rosterSummaryText,
 } from '../src/daysOffState.js';
 
 test('parseStreakDays sorts, removes repeats and survives bad notes', () => {
@@ -163,4 +166,49 @@ test('rosterFromChoice reads the sign-up shift choice', () => {
   assert.equal(rosterFromChoice('', 100), null, 'nothing chosen');
   assert.equal(rosterFromChoice('3:3:9', 100), null);
   assert.equal(rosterFromChoice('4:4:pink', 100), null);
+});
+
+test('custom cycle: today as day 3 of "1101100" sets the roster', () => {
+  const roster = customRoster(100, '1101100', 3);
+  assert.deepEqual(roster, { pattern: 'custom', anchor: 98, days: '1101100' });
+  assert.equal(cycleDay(roster, 100), 3);
+  assert.equal(isRosteredOff(roster, 100), true, 'day 3 is off');
+  assert.equal(isRosteredOff(roster, 101), false, 'day 4 is on');
+  assert.equal(isRosteredOff(roster, 105), false, 'day 1 again after 7 days');
+  assert.equal(isRosteredOff(roster, 97), true, 'works before the anchor (day 7)');
+});
+
+test('weekdays off: Saturday and Sunday off', () => {
+  const roster = { pattern: 'weekly', daysOff: [5, 6] };
+  const day = (date) => dayFromIsoDate(`2026-12-${date}`);
+  assert.equal(weekday(day('07')), 0, '7 Dec 2026 is a Monday');
+  assert.equal(isRosteredOff(roster, day('11')), false, 'Friday is on');
+  assert.equal(isRosteredOff(roster, day('12')), true, 'Saturday is off');
+  assert.equal(isRosteredOff(roster, day('13')), true, 'Sunday is off');
+  assert.match(rosterSummaryText(roster, day('12')), /Saturday: a day off/);
+});
+
+test('parseDaysOff checks custom and weekly rosters', () => {
+  const read = (roster) => parseDaysOff(JSON.stringify({ roster })).roster;
+  assert.deepEqual(read({ pattern: 'custom', anchor: 5, days: '1100' }), {
+    pattern: 'custom',
+    anchor: 5,
+    days: '1100',
+  });
+  assert.equal(read({ pattern: 'custom', anchor: 5, days: '1' }), null, 'too short');
+  assert.equal(read({ pattern: 'custom', anchor: 5, days: '1'.repeat(17) }), null, 'too long');
+  assert.equal(read({ pattern: 'custom', anchor: 5, days: '12' }), null);
+  assert.deepEqual(read({ pattern: 'weekly', daysOff: [6, 5, 5, 9] }), {
+    pattern: 'weekly',
+    daysOff: [5, 6],
+  });
+});
+
+test('rosterSummaryText says where today falls in a cycle', () => {
+  assert.equal(rosterSummaryText(threeThreeRoster(100, 2), 100), 'Today is day 2 of 6: on shift.');
+  assert.equal(rosterSummaryText(null, 100), '');
+});
+
+test('a custom roster at sign-up is set up later, so nothing is saved yet', () => {
+  assert.deepEqual(rosterFromChoice('custom', 100), { roster: null });
 });

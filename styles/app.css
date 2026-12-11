@@ -880,6 +880,17 @@ body:has(.tab-bar) {
   min-height: 44px;
   font-size: 1rem;
 }
+.days-off-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+.days-off-chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+}
 .days-off-list {
   margin: 0;
   padding: 0;

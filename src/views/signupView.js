@@ -5,12 +5,15 @@
 import { escapeHtml } from '../logic.js';
 import { coverHtml, aiNoticeHtml } from './templates.js';
 import { googleButtonHtml, orEmailHtml, switchScreenHtml } from './loginView.js';
-import { NO_ROSTER_CHOICE } from '../daysOffState.js';
+import { NO_ROSTER_CHOICE, CUSTOM_LATER_CHOICE } from '../daysOffState.js';
 import { ROSTER_PATTERN, FOUR_FOUR_SHIFTS, THREE_THREE_DAY_NAMES } from '../constants.js';
 
 const app = document.getElementById('app');
 
-/** The shift drop-down: each 4:4 shift, each day of the 3:3 cycle, or no roster. */
+/**
+ * The shift drop-down: each 4:4 shift, each day of the 3:3 cycle, a custom roster (set up later
+ * in Settings) or no roster.
+ */
 export function shiftSelectHtml(chosen) {
   const option = (value, text) =>
     `<option value="${value}"${value === chosen ? ' selected' : ''}>${text}</option>`;
@@ -25,6 +28,7 @@ export function shiftSelectHtml(chosen) {
     <select class="text-input" id="signup-shift">${option('', 'Choose your shift')}
     <optgroup label="4 on, 4 off">${fourFour.join('')}</optgroup>
     <optgroup label="3 on, 3 off">${threeThree.join('')}</optgroup>
+    ${option(CUSTOM_LATER_CHOICE, 'Custom roster (set it up later in Settings > General)')}
     ${option(NO_ROSTER_CHOICE, 'Not on a shift roster')}</select>
     <p class="settings-hint">You can change it later in Settings.</p>`;
 }

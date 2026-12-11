@@ -1010,6 +1010,37 @@ test('Settings sets a 4 on, 4 off roster and marks days off by hand', async () =
   await sleep(30);
 });
 
+test('Settings sets a custom cycle and days of the week off', async () => {
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  const choose = (selector, value) => {
+    const select = $(selector);
+    select.value = value;
+    select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  };
+  const session = () => JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
+  const daysOff = () => JSON.parse(session().s['study-days-off'].n);
+  choose('#roster-pattern', 'custom');
+  assert.equal($$('[data-custom-day]').length, 8, 'starts as 8 days, 4 on and 4 off');
+  choose('#custom-length', '5');
+  assert.equal($$('[data-custom-day]').length, 5);
+  click($('[data-custom-day="1"]'));
+  assert.equal($('[data-custom-day="1"]').getAttribute('aria-pressed'), 'true', 'day 2 is off');
+  click($('#custom-save'));
+  assert.match($('#custom-message').textContent, /today is/, 'today must be chosen first');
+  choose('#custom-today', '2');
+  click($('#custom-save'));
+  assert.equal(daysOff().roster.days, '10110');
+  assert.match($('.days-off-group').textContent, /Today is day 2 of 5: a day off/);
+  choose('#roster-pattern', 'weekly');
+  click($('[data-weekday="6"]'));
+  assert.deepEqual(daysOff().roster, { pattern: 'weekly', daysOff: [6] }, 'Sunday off');
+  assert.equal($('[data-weekday="6"]').getAttribute('aria-pressed'), 'true');
+  choose('#roster-pattern', '');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Data tab of Settings shows the streak and study stats', async () => {
   dom.window.location.hash = '#stats';
   await sleep(30);

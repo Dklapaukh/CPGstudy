@@ -393,8 +393,25 @@ export const MAX_ENTRY_ID_LENGTH = 40; // as in STORABLE_ENTRY_ID
 // Days off (feature 24): a rostered day off or a day marked off neither adds to the streak nor
 // breaks it. One extra entry (note = JSON { roster, extraDays }), so it needs no backend change.
 export const DAYS_OFF_ENTRY_ID = 'study-days-off';
-export const ROSTER_PATTERN = { FOUR_FOUR: '4:4', THREE_THREE: '3:3' };
+export const ROSTER_PATTERN = {
+  FOUR_FOUR: '4:4',
+  THREE_THREE: '3:3',
+  CUSTOM: 'custom', // a repeating cycle, each day ticked on or off (owner, 11 Dec 2026)
+  WEEKLY: 'weekly', // the same days of the week off every week
+};
 export const ROSTER_DAYS_ON = { '4:4': 4, '3:3': 3 }; // then as many days off
+// A custom cycle is 2 to 16 days long (owner, 11 Dec 2026); saved as '1' for on, '0' for off.
+export const CUSTOM_CYCLE_DAYS = { MIN: 2, MAX: 16, DEFAULT: 8 };
+// Days of the week, Monday first, as the weekly roster numbers them (0 to 6).
+export const WEEKDAY_NAMES = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
 // The first day on of each 4 on, 4 off shift (owner, 29 Nov 2026); every 8 days after repeats.
 export const FOUR_FOUR_SHIFTS = [
   { id: 'green', name: 'Green', firstDayOn: '2026-12-01' },

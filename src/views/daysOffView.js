@@ -1,6 +1,7 @@
 /*
  * The "Streak days off" group of Settings > General (feature 24): the roster (4 on, 4 off by
- * shift colour, or 3 on, 3 off by today's day of the cycle) and days marked off by hand, with a
+ * shift colour; 3 on, 3 off by today's day of the cycle; a custom cycle of days ticked on or off,
+ * saved with Save roster; or days of the week off) and days marked off by hand, with a
  * Remove button for each run of them. Its listeners are attached here; `redraw` (from
  * settingsView.js) draws Settings again after a change.
  * Depends on daysOffState.js, streakState.js, settingsGroup.js and constants.js.
@@ -12,9 +13,9 @@ import {
   addDaysOff,
   removeDaysOff,
   cycleDay,
-  cycleLength,
-  isRosteredOff,
   threeThreeRoster,
+  customRoster,
+  rosterSummaryText,
   dayFromIsoDate,
   isoDateFromDay,
   shortDate,
@@ -26,11 +27,16 @@ import {
   ROSTER_PATTERN,
   FOUR_FOUR_SHIFTS,
   THREE_THREE_DAY_NAMES,
+  CUSTOM_CYCLE_DAYS,
+  WEEKDAY_NAMES,
   DAYS_OFF_LIMITS,
 } from '../constants.js';
 
 // A pattern chosen whose shift or cycle day is not chosen yet; nothing is saved until it is.
 let chosenPattern = null;
+// The custom cycle being edited, { days: '1100…', todayIs } (todayIs null until chosen); saved
+// only by Save roster. null means start again from the saved roster.
+let customDraft = null;
 
 const option = (value, text, selected) =>
   `<option value="${value}"${selected ? ' selected' : ''}>${text}</option>`;
@@ -42,6 +48,8 @@ function patternRowHtml(pattern) {
     ${option('', 'No roster', !pattern)}
     ${option(ROSTER_PATTERN.FOUR_FOUR, '4 on, 4 off', pattern === ROSTER_PATTERN.FOUR_FOUR)}
     ${option(ROSTER_PATTERN.THREE_THREE, '3 on, 3 off', pattern === ROSTER_PATTERN.THREE_THREE)}
+    ${option(ROSTER_PATTERN.CUSTOM, 'Custom cycle', pattern === ROSTER_PATTERN.CUSTOM)}
+    ${option(ROSTER_PATTERN.WEEKLY, 'Days of the week off', pattern === ROSTER_PATTERN.WEEKLY)}
     </select></label>`;
 }
 
@@ -65,12 +73,72 @@ function cycleDayRowHtml(roster, today) {
     ${days.join('')}</select></label>`;
 }
 
+/** The custom cycle being edited: from the draft, else the saved roster, else 4 on, 4 off. */
+function currentCustomDraft(roster, today) {
+  if (customDraft) return customDraft;
+  if (roster) return { days: roster.days, todayIs: cycleDay(roster, today) };
+  const half = CUSTOM_CYCLE_DAYS.DEFAULT / 2;
+  return { days: '1'.repeat(half) + '0'.repeat(half), todayIs: null };
+}
+
+/** A round button for one day; `pressed` fills it in. */
+const dayChipHtml = (data, text, pressed, label) =>
+  `<button class="filter-chip days-off-chip" type="button" ${data}
+    aria-pressed="${pressed}" aria-label="${label}">${text}</button>`;
+
+/** The custom cycle: its length, a button per day (filled = off), today's day and Save roster. */
+function customRowsHtml(roster, today) {
+  const draft = currentCustomDraft(roster, today);
+  const length = draft.days.length;
+  const lengths = Array.from(
+    { length: CUSTOM_CYCLE_DAYS.MAX - CUSTOM_CYCLE_DAYS.MIN + 1 },
+    (_, i) =>
+      option(
+        CUSTOM_CYCLE_DAYS.MIN + i,
+        CUSTOM_CYCLE_DAYS.MIN + i,
+        CUSTOM_CYCLE_DAYS.MIN + i === length,
+      ),
+  );
+  const chips = [...draft.days].map((mark, index) => {
+    const state = mark === '1' ? 'on' : 'off';
+    return dayChipHtml(
+      `data-custom-day="${index}"`,
+      index + 1,
+      mark === '0',
+      `Day ${index + 1}: ${state}`,
+    );
+  });
+  const days = Array.from({ length }, (_, index) =>
+    option(index + 1, `Day ${index + 1}`, draft.todayIs === index + 1),
+  );
+  return `<label class="settings-row"><span>Days in the cycle</span>
+    <select class="settings-select" id="custom-length">${lengths.join('')}</select></label>
+    <p class="settings-hint">Tap the days off in the cycle.</p>
+    <div class="days-off-chips">${chips.join('')}</div>
+    <label class="settings-row"><span>Today is</span>
+    <select class="settings-select" id="custom-today">${option('', 'Choose', !draft.todayIs)}
+    ${days.join('')}</select></label>
+    <div class="settings-row"><span></span><button class="settings-switch-button" type="button"
+    id="custom-save">Save roster</button></div>
+    <p class="settings-hint" id="custom-message" role="status"></p>`;
+}
+
+/** Days of the week off: a button per day (filled = off), saved at each tap. */
+function weeklyRowsHtml(roster) {
+  const daysOff = roster ? roster.daysOff : [];
+  const chips = WEEKDAY_NAMES.map((name, index) => {
+    const off = daysOff.includes(index);
+    const label = `${name}: ${off ? 'off' : 'on'}`;
+    return dayChipHtml(`data-weekday="${index}"`, name.slice(0, 3), off, label);
+  });
+  return `<p class="settings-hint">Tap the days you have off every week.</p>
+    <div class="days-off-chips">${chips.join('')}</div>`;
+}
+
 /** The sentence saying where today falls in the saved roster, or '' with none. */
 function rosterSummary(roster, today) {
   if (!roster) return '';
-  const where = isRosteredOff(roster, today) ? 'a day off' : 'on shift';
-  const position = `day ${cycleDay(roster, today)} of ${cycleLength(roster)}`;
-  return `<p class="settings-hint">Today is ${position}: ${where}.</p>`;
+  return `<p class="settings-hint">${rosterSummaryText(roster, today)}</p>`;
 }
 
 /** The roster rows: the pattern, then the shift or cycle day it needs, then the summary. */
@@ -80,6 +148,8 @@ function rosterHtml(roster, today) {
   let detail = '';
   if (pattern === ROSTER_PATTERN.FOUR_FOUR) detail = shiftRowHtml(saved);
   if (pattern === ROSTER_PATTERN.THREE_THREE) detail = cycleDayRowHtml(saved, today);
+  if (pattern === ROSTER_PATTERN.CUSTOM) detail = customRowsHtml(saved, today);
+  if (pattern === ROSTER_PATTERN.WEEKLY) detail = weeklyRowsHtml(saved);
   return `${patternRowHtml(pattern)}${detail}${rosterSummary(saved, today)}`;
 }
 
@@ -126,11 +196,34 @@ export function daysOffHtml() {
   );
 }
 
+/** Changes the custom cycle being edited: its length or today's day (saved by Save roster). */
+function changeCustomDraft(select) {
+  const draft = currentCustomDraft(savedCustom(), todayNumber());
+  if (select.id === 'custom-today') {
+    customDraft = { ...draft, todayIs: Number(select.value) || null };
+    return;
+  }
+  const length = Number(select.value);
+  const days = draft.days.padEnd(length, '1').slice(0, length);
+  customDraft = { days, todayIs: draft.todayIs > length ? null : draft.todayIs };
+}
+
+/** The saved roster when it is a custom cycle, else null. */
+function savedCustom() {
+  const { roster } = savedDaysOff();
+  return roster && roster.pattern === ROSTER_PATTERN.CUSTOM ? roster : null;
+}
+
 /** Saves a change to one of the roster drop-downs. */
 function changeRoster(select) {
   const value = select.value;
+  if (select.id === 'custom-length' || select.id === 'custom-today') {
+    changeCustomDraft(select);
+    return;
+  }
   if (select.id === 'roster-pattern') {
     chosenPattern = value;
+    customDraft = null;
     if (!value) saveRoster(null);
     return;
   }
@@ -138,6 +231,48 @@ function changeRoster(select) {
   chosenPattern = null;
   if (select.id === 'roster-shift') saveRoster({ pattern: ROSTER_PATTERN.FOUR_FOUR, shift: value });
   else saveRoster(threeThreeRoster(todayNumber(), Number(value)));
+}
+
+/** Switches one day of the custom cycle being edited between on and off. */
+function toggleCustomDay(index) {
+  const draft = currentCustomDraft(savedCustom(), todayNumber());
+  const days = [...draft.days];
+  days[index] = days[index] === '1' ? '0' : '1';
+  customDraft = { ...draft, days: days.join('') };
+}
+
+/** Saves the custom cycle being edited, or says why it cannot be. Returns true when saved. */
+function saveCustomDraft(group) {
+  const draft = currentCustomDraft(savedCustom(), todayNumber());
+  if (!draft.todayIs) {
+    group.querySelector('#custom-message').textContent = 'Choose which day of the cycle today is.';
+    return false;
+  }
+  saveRoster(customRoster(todayNumber(), draft.days, draft.todayIs));
+  chosenPattern = null;
+  customDraft = null;
+  return true;
+}
+
+/** Switches one day of the week off or on, saving at once. */
+function toggleWeekday(index) {
+  const { roster } = savedDaysOff();
+  const daysOff = roster && roster.pattern === ROSTER_PATTERN.WEEKLY ? roster.daysOff : [];
+  const next = daysOff.includes(index)
+    ? daysOff.filter((day) => day !== index)
+    : [...daysOff, index];
+  saveRoster({ pattern: ROSTER_PATTERN.WEEKLY, daysOff: next });
+  chosenPattern = null;
+}
+
+/** Handles a tap on one of the roster's buttons. Returns true when Settings should redraw. */
+function clickRoster(target, group) {
+  const customDay = target.closest('[data-custom-day]');
+  if (customDay) toggleCustomDay(Number(customDay.dataset.customDay));
+  const day = target.closest('[data-weekday]');
+  if (day) toggleWeekday(Number(day.dataset.weekday));
+  if (target.closest('#custom-save')) return saveCustomDraft(group);
+  return Boolean(customDay || day);
 }
 
 /** Marks the chosen range off, or says why it cannot be. Returns true when it was marked. */
@@ -163,6 +298,10 @@ export function attachDaysOff(app, redraw) {
     redraw();
   });
   group.addEventListener('click', (event) => {
+    if (clickRoster(event.target, group)) {
+      redraw();
+      return;
+    }
     const remove = event.target.closest('[data-days-off-remove]');
     if (remove) {
       removeDaysOff(Number(remove.dataset.daysOffRemove), Number(remove.dataset.daysOffTo));

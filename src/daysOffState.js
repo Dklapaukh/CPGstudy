@@ -1,6 +1,7 @@
 /*
- * Days off for the study streak (feature 24): a roster (4 on, 4 off by shift colour, or 3 on,
- * 3 off from the day of the cycle the learner says today is) and days marked off by hand for
+ * Days off for the study streak (feature 24): a roster (4 on, 4 off by shift colour; 3 on, 3 off
+ * or a custom cycle of 2 to 16 days, from the day of the cycle the learner says today is; or the
+ * same days of the week off every week) and days marked off by hand for
  * leave, swaps or sick days. A day off neither adds to the streak nor breaks it; a quiz finished
  * on one still counts. Saved as one extra entry (DAYS_OFF_ENTRY_ID, note = JSON
  * { roster, extraDays }), uploaded and merged like any other entry, so it needs no backend change.
@@ -16,6 +17,8 @@ import {
   ROSTER_PATTERN,
   ROSTER_DAYS_ON,
   FOUR_FOUR_SHIFTS,
+  CUSTOM_CYCLE_DAYS,
+  WEEKDAY_NAMES,
   DAYS_OFF_LIMITS,
   DAYS_OFF_MARKED_KEPT,
   STREAK_DAYS_KEPT,
@@ -23,6 +26,7 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const CUSTOM_DAYS = new RegExp(`^[01]{${CUSTOM_CYCLE_DAYS.MIN},${CUSTOM_CYCLE_DAYS.MAX}}$`);
 
 /* ---------- Pure ---------- */
 
@@ -45,6 +49,9 @@ export const shortDate = (day) =>
     timeZone: 'UTC',
   });
 
+/** The day of the week of a day number, Monday 0 to Sunday 6 (day 0, 1 Jan 1970, a Thursday). */
+export const weekday = (day) => (((day + 3) % 7) + 7) % 7;
+
 /** A saved roster checked and cleaned, or null for none or anything unreadable. */
 function cleanRoster(roster) {
   if (!roster) return null;
@@ -54,6 +61,14 @@ function cleanRoster(roster) {
   }
   if (roster.pattern === ROSTER_PATTERN.THREE_THREE && Number.isInteger(roster.anchor)) {
     return { pattern: roster.pattern, anchor: roster.anchor };
+  }
+  const isCustom = roster.pattern === ROSTER_PATTERN.CUSTOM && Number.isInteger(roster.anchor);
+  if (isCustom && CUSTOM_DAYS.test(roster.days)) {
+    return { pattern: roster.pattern, anchor: roster.anchor, days: roster.days };
+  }
+  if (roster.pattern === ROSTER_PATTERN.WEEKLY && Array.isArray(roster.daysOff)) {
+    const daysOff = roster.daysOff.filter((day) => Number.isInteger(day) && day >= 0 && day < 7);
+    return { pattern: roster.pattern, daysOff: [...new Set(daysOff)].sort((a, b) => a - b) };
   }
   return null;
 }
@@ -72,18 +87,21 @@ export function parseDaysOff(note) {
   }
 }
 
-/** A day number on which the roster's first day on falls, or null for no roster. */
+/** A day number on which the roster's cycle starts (day 1), or null for none or a weekly one. */
 function rosterAnchor(roster) {
-  if (!roster) return null;
-  if (roster.pattern === ROSTER_PATTERN.THREE_THREE) return roster.anchor;
+  if (!roster || roster.pattern === ROSTER_PATTERN.WEEKLY) return null;
+  if (roster.pattern !== ROSTER_PATTERN.FOUR_FOUR) return roster.anchor;
   const shift = FOUR_FOUR_SHIFTS.find((known) => known.id === roster.shift);
   return dayFromIsoDate(shift.firstDayOn);
 }
 
-/** Days in one cycle of the roster (8 for 4 on, 4 off). */
-export const cycleLength = (roster) => 2 * ROSTER_DAYS_ON[roster.pattern];
+/** Days in one cycle of a cycle roster (8 for 4 on, 4 off). */
+export const cycleLength = (roster) =>
+  roster.pattern === ROSTER_PATTERN.CUSTOM
+    ? roster.days.length
+    : 2 * ROSTER_DAYS_ON[roster.pattern];
 
-/** Where `day` falls in the roster's cycle, 1 being the first day on; null for no roster. */
+/** Where `day` falls in the roster's cycle, 1 being its first day; null for none or weekly. */
 export function cycleDay(roster, day) {
   const anchor = rosterAnchor(roster);
   if (anchor === null) return null;
@@ -93,8 +111,23 @@ export function cycleDay(roster, day) {
 
 /** True when `day` is one of the roster's days off. */
 export function isRosteredOff(roster, day) {
+  if (roster && roster.pattern === ROSTER_PATTERN.WEEKLY) {
+    return roster.daysOff.includes(weekday(day));
+  }
   const position = cycleDay(roster, day);
-  return position !== null && position > ROSTER_DAYS_ON[roster.pattern];
+  if (position === null) return false;
+  if (roster.pattern === ROSTER_PATTERN.CUSTOM) return roster.days[position - 1] === '0';
+  return position > ROSTER_DAYS_ON[roster.pattern];
+}
+
+/** The sentence saying where `day` falls in the roster, such as "Today is day 2 of 8: on shift." */
+export function rosterSummaryText(roster, day) {
+  if (!roster) return '';
+  const where = isRosteredOff(roster, day) ? 'a day off' : 'on shift';
+  if (roster.pattern === ROSTER_PATTERN.WEEKLY) {
+    return `Today, ${WEEKDAY_NAMES[weekday(day)]}: ${where}.`;
+  }
+  return `Today is day ${cycleDay(roster, day)} of ${cycleLength(roster)}: ${where}.`;
 }
 
 /** The 3 on, 3 off roster for someone who says today is day `todayCycleDay` (1 to 6). */
@@ -103,15 +136,24 @@ export const threeThreeRoster = (today, todayCycleDay) => ({
   anchor: today - (todayCycleDay - 1),
 });
 
-// The sign-up form's shift choice: 'none', '4:4:<shift id>' or '3:3:<today's cycle day>'.
+/** The custom cycle `days` ('1' on, '0' off) for someone who says today is day `todayCycleDay`. */
+export const customRoster = (today, days, todayCycleDay) => ({
+  pattern: ROSTER_PATTERN.CUSTOM,
+  anchor: today - (todayCycleDay - 1),
+  days,
+});
+
+// The sign-up form's shift choice: 'none', 'custom' (set up later in Settings, so nothing is
+// saved yet), '4:4:<shift id>' or '3:3:<today's cycle day>'.
 export const NO_ROSTER_CHOICE = 'none';
+export const CUSTOM_LATER_CHOICE = 'custom';
 
 /**
  * The roster for a sign-up shift choice: { roster } (roster null for 'none'), or null when the
  * choice is empty or not one the form offers.
  */
 export function rosterFromChoice(choice, today) {
-  if (choice === NO_ROSTER_CHOICE) return { roster: null };
+  if (choice === NO_ROSTER_CHOICE || choice === CUSTOM_LATER_CHOICE) return { roster: null };
   const [pattern, detail] = [choice.slice(0, 3), choice.slice(4)];
   if (pattern === ROSTER_PATTERN.FOUR_FOUR) {
     const roster = cleanRoster({ pattern, shift: detail });
