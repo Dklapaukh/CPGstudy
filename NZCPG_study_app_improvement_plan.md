@@ -155,8 +155,10 @@ says it is done.
     a. Start a chat with "Set up the Guideline of the day reminder in Supabase". Claude adds the
        `push_subscriptions` table and deploys the `guideline-reminder` Edge Function through your
        Supabase connector; approve both when asked (auto mode blocked them on 12 Dec 2026).
-    b. Supabase > Edge Functions > Secrets > Add new secret: name `VAPID_PRIVATE_KEY`, value the
-       key Claude gave in the 12 Dec 2026 chat. Save. Keep it nowhere else.
+    b. In that chat Claude also makes a new reminder key pair, puts its public half in the app
+       (`PUSH_PUBLIC_KEY`) and shows you the private half once. Supabase > Edge Functions >
+       Secrets > Add new secret: name `VAPID_PRIVATE_KEY`, value that private half. Save. Keep it
+       nowhere else.
     c. Supabase > Project Settings > API Keys > Secret keys: copy the "default" key. Open
        `supabase/reminder-schedule.sql`, paste it all into the SQL editor, replace
        `PASTE-SECRET-KEY` with the key, Run. It runs the reminder every 15 minutes.
