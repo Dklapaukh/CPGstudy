@@ -1,7 +1,8 @@
 # Guideline of the day (feature 33)
 
 **State: planned and decided 12 Dec 2026, not built.** It waits for the owner's list of guidelines to
-include (plan 8.4 item 19) and five questions about shifts (plan 8.3 items 2 to 6).
+include (plan 8.4 item 19, ticked in a Claude Sheet) and the order of the 3 on, 3 off shifts
+(plan 8.3 item 2).
 Codes: GD-.
 
 ## Purpose
@@ -16,8 +17,8 @@ guideline is pretty high").
 - **The pick (pure, tested, `src/guidelineOfDay.js`).** Only guidelines on the owner's list
   (`content/guideline-of-day.js`, content not code, style rule 8) are used. The list is put in
   one shuffled order and each New Zealand day (Pacific/Auckland midnight) takes the next one, so
-  every phone gets the same guideline and none comes round again until the whole list has. When
-  the day turns over (midnight or 06:00, so a night shift keeps one guideline) is 8.3 item 6.
+  every phone gets the same guideline and none comes round again until the whole list has. The day
+  turns over at 06:00 New Zealand time, so a whole night shift sees one guideline (GD-18).
 - **Reviewed in the last 2 weeks.** "Reviewed" means marked Review or Complete
   (`src/markedState.js`) or a guideline quiz played. Someone who reviewed today's guideline
   within 14 days is still offered it, with the line "This is today's guideline of the day. You
@@ -37,14 +38,18 @@ guideline is pretty high").
 score } } }`, the last 90 kept), merged like the streak entry, so two phones on one tracker
   agree and the manager view can read it later. No change to tables the live app uses.
 - **Shift-start reminder (optional, off until turned on).** Settings > General, under Roster:
-  "Remind me at the start of a shift". It can only be turned on once a roster is set. It is sent
-  at the shift's start time; nobody mixes rosters, so each roster has its own set times (owner,
-  12 Dec 2026):
-  - 4 on, 4 off: days 06:00 to 18:00, nights 18:00 to 06:00 (which days are nights: 8.3 item 2).
-  - 3 on, 3 off: 06:00 to 18:00, 10:00 to 22:00 or 21:00 to 07:00 (how they fall: 8.3 item 3).
-  - days of the week: 08:30 to 16:30 or 16:30 to 00:30 (8.3 item 4).
-  - part-time staff drop one shift of a set roster or work set days of the week (how they set
-    it: 8.3 item 5).
+  "Remind me during my shift". It can only be turned on once a roster is set. It is sent 2 hours
+  into the shift; anyone who opens the app before then can do the card straight away (GD-19).
+  Nobody mixes rosters, so each roster has set times (owner, 12 Dec 2026):
+  - 4 on, 4 off: days 1 and 2 are day shifts (06:00 to 18:00, reminder 08:00), days 3 and 4
+    night shifts (18:00 to 06:00, reminder 20:00) (GD-14).
+  - 3 on, 3 off: everyone rotates through 06:00 to 18:00, 10:00 to 22:00 and 21:00 to 07:00
+    (reminders 08:00, 12:00, 23:00), one shift per day on; the order is 8.3 item 2 (GD-15).
+  - days of the week: for each weekday worked, 08:30 to 16:30 or 16:30 to 00:30 (reminders 10:30
+    or 18:30), chosen per day with the roster (GD-16).
+  - part time on a set roster: "Part time: the day I don't work" (day 1 to 4 of 4 on, 4 off, or 1
+    to 3 of 3 on, 3 off); the app then knows their days and times, and the streak's days off
+    follow it (GD-17). Part-time staff on days of the week just tick fewer days.
   - the times live in `src/constants.js` beside `FOUR_FOUR_SHIFTS`, never typed by users.
   - sent only on days the roster says are on shift, never on a day off or a day marked off, and
     not once today's guideline is done.
@@ -68,7 +73,7 @@ score } } }`, the last 90 kept), merged like the streak entry, so two phones on 
 2. GD-B: the card, both kinds of finish and the saved entry; behaviour checks in
    `tests/app.test.js`.
 3. GD-C: manifest, icons, service worker and the iPhone prompt.
-4. GD-D: the reminder setting and each roster's shift times (after 8.3 items 2 to 6).
+4. GD-D: the reminder setting and each roster's shift times and the part-time choice (after 8.3 item 2).
 5. GD-E: `push_subscriptions`, the Edge Function and `pg_cron`; owner steps added to 8.4 then.
 6. GD-F (later): team totals in the manager view.
 
@@ -81,8 +86,8 @@ score } } }`, the last 90 kept), merged like the streak entry, so two phones on 
 - GD-3 (owner): "Optional web push at shift start that respects streak rosters/days off
   (feature 24), with an iOS Home Screen install prompt."
 - GD-4 (owner): "Team-level totals, to come in future for now, in the manager view (feature 12)."
-- GD-6 (Claude): the day turns over at the same New Zealand time for everyone (which time: 8.3
-  item 6); the reminder is off until turned on.
+- GD-6 (Claude): the day turns over at the same New Zealand time for everyone (06:00, GD-18);
+  the reminder is off until turned on.
 - GD-7 (owner, 12 Dec 2026): "the same guideline but for people who have reviewed it within the
   last 2 weeks offer it to them saying it's the guideline of the day and if they decline give
   them a random guideline. The benefit of having everyone see and discuss the same guideline is
@@ -102,3 +107,18 @@ score } } }`, the last 90 kept), merged like the streak entry, so two phones on 
 - GD-13 (Claude, closest to the answers): the list is used in one shuffled order with no repeat
   until all have come up; "Give me another" picks from the list, among guidelines not reviewed
   in 14 days.
+- GD-14 (owner, 12 Dec 2026): 4 on, 4 off: days 1 and 2 are day shifts, days 3 and 4 nights
+  (option A).
+- GD-15 (owner): 3 on, 3 off: "everyone rotates through" the three shifts.
+- GD-16 (owner): days of the week: 08:30 or 16:30 chosen for each weekday worked (option B).
+- GD-17 (owner): part-time staff on a set roster choose "Part time: the day I don't work"
+  (option A).
+- GD-18 (owner): the guideline of the day changes at 06:00 New Zealand time (option A).
+- GD-19 (owner): "Everyone gets the notification 2 hours into their shift but if they open the
+  app before then they can just do it."
+- GD-20 (owner and Claude, 12 Dec 2026): the owner picks the guidelines by ticking Include in a
+  Claude Sheet ("Guideline of the day: pick the guidelines") that lists all 180 with their
+  section and whether they have a quiz; Claude reads the ticks into
+  `content/guideline-of-day.js`. Not by marking Complete on the preview with the owner's own
+  account (owner's idea), because those marks are real study records there: they would mix with
+  the owner's progress and manager figures, and count as "reviewed" for the 2-week rule.

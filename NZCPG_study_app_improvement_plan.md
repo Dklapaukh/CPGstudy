@@ -84,7 +84,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
-| 33   | Guideline of the day: the same guideline for everyone each day from the owner's list; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional shift-start web push with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Planned 12 Dec 2026; decisions made (GD-7 to GD-12); waits for 8.3 items 2 to 6 and 8.4 item 19 (GD-A to GD-F) |
+| 33   | Guideline of the day: the same guideline for everyone each day from the owner's list; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional shift-start web push with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Planned 12 Dec 2026; decisions GD-7 to GD-20; waits for 8.3 item 2 and 8.4 item 19 (GD-A to GD-F) |
 
 ### 8.2 Decisions
 
@@ -117,34 +117,13 @@ Decisions across the whole app:
    `content/practice-level-overrides.js`).
    Option B: leave it as built: Paramedics do not get the Eclampsia card.
 
-**Feature 33, Guideline of the day (`docs/guideline-of-the-day.md`).** Shift times are known
-(GD-10); these settle when each person's reminder goes and when the guideline changes.
+**Feature 33, Guideline of the day (`docs/guideline-of-the-day.md`).**
 
-2. **4 on, 4 off: which days are nights?**
-   Option A (recommended): days 1 and 2 of the 4 on are days (06:00), days 3 and 4 are nights
-   (18:00).
-   Option B: another order (tell Claude which of days 1 to 4 are nights).
-3. **3 on, 3 off: how do the three shifts (06:00, 10:00, 21:00) fall?**
-   Option A (recommended): each person always works the same one of the three; they choose it
-   once with their roster in Settings.
-   Option B: they rotate through the cycle in a set order (tell Claude the order, for example day
-   1 06:00, day 2 10:00, day 3 21:00).
-4. **Days of the week: one start time or one per day?**
-   Option A (recommended): each person works one of 08:30 or 16:30 every day they work; they
-   choose it once with their roster.
-   Option B: they choose 08:30 or 16:30 for each weekday they work.
-5. **Part-time staff on a set roster (dropping one shift).**
-   Option A (recommended): a new choice under 4 on, 4 off and 3 on, 3 off, "Part time: the day
-   I don't work" (day 1 to 4, or 1 to 3). The app then knows their days and times, and the
-   streak's days off follow it. Today they would have to set up a Custom cycle, which knows the
-   days but not the times.
-   Option B: they keep using Custom cycle, and each day they work gets a start time picked from
-   the set times (06:00, 10:00, 18:00 or 21:00).
-6. **When the guideline of the day changes.** Night shifts (18:00 to 06:00, 21:00 to 07:00)
-   cross midnight.
-   Option A (recommended): at 06:00 New Zealand time, so a whole night shift sees one guideline
-   and the night crew and the next morning's day crew get different ones.
-   Option B: at midnight, so a night shift sees two guidelines.
+2. **3 on, 3 off: in what order do the shifts come?** Everyone rotates through 06:00, 10:00 and
+   21:00 (GD-15), one per day on.
+   Option A (recommended guess, to be confirmed): day 1 06:00, day 2 10:00, day 3 21:00 (each
+   shift starts later, the usual way a rotation runs forward).
+   Option B: another order, or it changes from one cycle to the next (tell Claude how).
 
 ### 8.4 Owner's to-do list
 
@@ -176,9 +155,10 @@ says it is done.
 
 **Guideline of the day (feature 33)**
 
-19. Choose the guidelines to include (GD-11). Reply in a chat with their numbers (for example
-    "3.1, 3.4, 8.2 to 8.6"); guidelines without a quiz can be included, but finishing one does not
-    count for the streak. Claude can send the full list of 180 with which ones have a quiz.
+19. Choose the guidelines to include (GD-12, GD-20): open the Claude Sheet "Guideline of the
+    day: pick the guidelines" (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick Include
+    for each one (the "Has a quiz" column shows which count for the streak), then tell Claude
+    "the guideline list is done". Claude reads the ticks; no need to copy anything.
 **Supabase checks (Supabase > SQL Editor)**
 
 4. The 7 Dec schema is in: run
@@ -321,7 +301,7 @@ whole-app check fixes (feature 32, AC-A to AC-D).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): planned and decided
-   12 Dec 2026; shift times given (GD-10). Next: the owner answers 8.3 items 2 to 6, then GD-A to
-   GD-E; the card shows nothing until the guideline list (8.4 item 19). GD-F (team totals) later.
+   12 Dec 2026 (GD-1 to GD-20). Next: GD-A to GD-E; the 3:3 order (8.3 item 2) is needed only
+   for GD-D, and the card shows nothing until the guideline list (8.4 item 19). GD-F later.
 
-Open owner questions: 8.3 items 1 to 6.
+Open owner questions: 8.3 items 1 and 2.
