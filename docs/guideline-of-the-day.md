@@ -25,7 +25,8 @@ guideline is pretty high").
   Guidelines tab in place of the completion ring and Random guideline button, above Learn next
   (GD-38). Once done, both go back: Today's study with its usual pick, the ring and the button.
   It shows only "Guideline of the day", the guideline's number and name, and "Read it, then mark
-  it or do its quiz" ("its Medicine test" for a medicine); tapping it opens the guideline.
+  it or do its quiz" ("its Medicine test" for a medicine); tapping it opens the guideline, whose bottom has "Quiz
+  this guideline" or, for a medicine, "Test this medicine" (MT-H).
 - **Done** (GD-34, GD-37): the guideline is marked Review or Complete, its whole guideline quiz is
   finished, or for a medicine its Medicine test is finished, from anywhere, that day. Only the
   quiz or test counts for the streak, through their own `recordQuizFinished`. Finishing or

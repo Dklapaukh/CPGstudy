@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: A medicine guideline has "Test this medicine" below its notes, which starts its
+  Medicine test and leads back to the guideline (MT-H).
+
 - 2026-12-13: Guideline of the day also replaces the Guidelines tab's ring and Random button until
   done; medicines are back in, done by marking or their Medicine test (GD-37, GD-38).
 

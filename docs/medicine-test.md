@@ -20,6 +20,8 @@
   (`medicine-test-<medicine id>`); the medicine picker shows "best n%" at the chosen level and
   the end shows the best with its date ("new best" when it is). The editor page does not show
   these questions.
+- A medicine guideline has a "Test this medicine" card below its notes (MT-H), which starts its
+  test and leads back to the guideline (`state.medicineTestReturn`, as the guideline quiz's return).
 
 ## Decisions
 
@@ -33,3 +35,11 @@
 - UX-A (owner, 6 Dec 2026): a test always covers a whole medicine; no shortened test.
 - MT-G (owner, 6 Dec 2026, Option A): a point is never cut off from its conditions; it is kept
   whole up to 300 characters, as a right or a wrong answer.
+- MT-H (owner, 13 Dec 2026: "add a link to a medicines test at the bottom of a medicine guideline
+  the way that guidelines have their guideline quiz"; Claude for the details): a "Test this
+  medicine" card below the notes only, like the bottom "Quiz this guideline" card in the medicines'
+  colour with the test's icon, shown when the medicine has cards at the chosen practice level. It
+  starts the test at once; the back link, End (before any answer, or after End's question) and
+  the end's main button "Back to the guideline" (Test again second) return to the same place on
+  the guideline, as the guideline quiz does. So a medicine as Guideline of the day can be tested
+  straight from its guideline (GD-37).

@@ -2,8 +2,9 @@
  * The Medicine test screen (address #medicine-test) and its button in the Quiz choice. Drawn
  * from state.medicineTest: the practice level and medicine pickers, one question, or the score
  * at the end with the best score.
+ * Opened from a medicine guideline's "Test this medicine" (MT-H), its links lead back there.
  * Depends on state.js, logic.js, quizState.js, quizView.js, medicineTest.js,
- * medicineTestState.js and constants.js.
+ * medicineTestState.js, endCheck.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
@@ -17,6 +18,7 @@ import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
+import { medicineTestHasAnswers } from '../endCheck.js';
 
 const app = document.getElementById('app');
 const BLANK = '____';
@@ -147,7 +149,48 @@ function finishedHtml(test) {
     <p class="quiz-finished">${escapeHtml(test.name)}: ${test.score} of ${
       test.questions.length
     } (${percent}%)</p>${bestLineHtml(test)}
-    <button class="quiz-start-button" type="button" data-action="test-again">Test again</button>`;
+    ${finishedActionsHtml()}`;
+}
+
+/** The link back to the guideline a test was opened from (MT-H), with its button text. */
+const guidelineLinkHtml = (place, cssClass, text) =>
+  `<a class="${cssClass} quiz-link-button" href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
+
+/**
+ * What next at the end of a test. Opened from a medicine guideline, going back to it is the
+ * main button and Test again the second, as the guideline quiz.
+ */
+function finishedActionsHtml() {
+  const place = state.medicineTestReturn;
+  if (!place) {
+    return '<button class="quiz-start-button" type="button" data-action="test-again">Test again</button>';
+  }
+  return `${guidelineLinkHtml(place, 'quiz-start-button', 'Back to the guideline')}
+    <button class="quiz-end-button" type="button" data-action="test-again">Test again</button>`;
+}
+
+/**
+ * The button under the test. Opened from a guideline it leads back there: straight away before
+ * any answer, after End's question once answered, and not at all at the end (which has its own).
+ */
+function endButtonHtml(test) {
+  const place = state.medicineTestReturn;
+  const endButton = (text) =>
+    `<button class="quiz-end-button" type="button" data-action="test-end">${text}</button>`;
+  const end = (text) =>
+    place ? guidelineLinkHtml(place, 'quiz-end-button', text) : endButton(text);
+  if (!test) return '';
+  if (test.endAsked) return endQuestionHtml('test', 'test-keep', end('End'));
+  if (test.finished) return place ? '' : endButton('Choose another medicine');
+  return place && !medicineTestHasAnswers(test) ? end('End test') : endButton('End test');
+}
+
+/** The link at the top: back to the guideline the test was opened from, or to Activities. */
+function backLinkHtml() {
+  const place = state.medicineTestReturn;
+  return place
+    ? `<a class="back-link family--${ACTIVITY_FAMILY.MEDICINES}" href="#${escapeHtml(place.guidelineId)}">‹ Back to the guideline</a>`
+    : activitiesBackLinkHtml(ACTIVITY_FAMILY.MEDICINES);
 }
 
 /** Draws the Medicine test screen. */
@@ -157,14 +200,10 @@ export function renderMedicineTestScreen() {
   let body = pickerHtml();
   if (test && test.finished) body = finishedHtml(test);
   else if (question) body = questionHtml(question, test);
-  const endButton = (text) =>
-    `<button class="quiz-end-button" type="button" data-action="test-end">${text}</button>`;
-  let end = '';
-  if (test && test.endAsked) end = endQuestionHtml('test', 'test-keep', endButton('End'));
-  else if (test) end = endButton(test.finished ? 'Choose another medicine' : 'End test');
+  const end = endButtonHtml(test);
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
-  app.innerHTML = `${activitiesBackLinkHtml(ACTIVITY_FAMILY.MEDICINES)}
+  app.innerHTML = `${backLinkHtml()}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES} medicine-test-screen${marks}"><h1 class="quiz-title">Medicine test</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

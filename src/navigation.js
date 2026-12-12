@@ -129,18 +129,27 @@ export function showSignup(details = {}) {
   if (details.message) window.scrollTo(0, 0); // as showLogin: bring the message into view
 }
 
+// The quizzes a guideline can open, each with its saved place, its round and its own address:
+// "Quiz this guideline" and a medicine's "Test this medicine" (MT-H).
+const GUIDELINE_RETURNS = [
+  { returnKey: 'guidelineQuizReturn', roundKey: 'guidelineQuiz', hash: GUIDELINE_QUIZ_HASH },
+  { returnKey: 'medicineTestReturn', roundKey: 'medicineTest', hash: MEDICINE_TEST_HASH },
+];
+
 /**
- * Coming back to the guideline whose "Quiz this guideline" opened the quiz: ends the play (a finished one is
- * already saved) and puts the guideline back where the student was. Going anywhere else drops
- * the saved place, so it is never restored later by surprise.
+ * Coming back to the guideline whose quiz or test button opened it: ends the play (a finished
+ * one is already saved) and puts the guideline back where the student was. Going anywhere else
+ * drops the saved place, so it is never restored later by surprise.
  */
 function handleQuizReturn(id) {
-  const place = state.guidelineQuizReturn;
-  if (!place || id === GUIDELINE_QUIZ_HASH) return;
-  state.guidelineQuizReturn = null;
-  if (id !== place.guidelineId) return;
-  state.guidelineQuiz = null;
-  restoreGuidelinePlace(place);
+  GUIDELINE_RETURNS.forEach(({ returnKey, roundKey, hash }) => {
+    const place = state[returnKey];
+    if (!place || id === hash) return;
+    state[returnKey] = null;
+    if (id !== place.guidelineId) return;
+    state[roundKey] = null;
+    restoreGuidelinePlace(place);
+  });
 }
 
 /**

@@ -98,6 +98,7 @@ import {
   COMMENT_CONFIRMATION_MS,
   SEARCH_PAUSE_MS,
   GUIDELINE_QUIZ_HASH,
+  MEDICINE_TEST_HASH,
   QUIZ_HASH,
   MAX_QUEUE_SIZE,
   DEBRIEF_TEXTS,
@@ -511,6 +512,18 @@ function quizOpenGuideline() {
   location.hash = GUIDELINE_QUIZ_HASH;
 }
 
+/**
+ * "Test this medicine" on a medicine guideline (MT-H): as quizOpenGuideline, for its Medicine
+ * test at the chosen practice level.
+ */
+function testOpenMedicine() {
+  if (!state.currentGuideline) return;
+  state.medicineTestReturn = currentGuidelinePlace();
+  state.medicineTestChoice = state.currentGuideline.id;
+  startMedicineTest(state.currentGuideline.id);
+  location.hash = MEDICINE_TEST_HASH;
+}
+
 /* ---------- Demo streak ---------- */
 
 /**
@@ -594,6 +607,7 @@ const clickActions = {
     answerPracticeCard(button.dataset.rating);
   }),
   'quiz-this-guideline': quizOpenGuideline,
+  'test-this-medicine': testOpenMedicine,
   'today-study': startTodayStudy,
   'guideline-of-day-anyway': changeGuidelineOfDay(keepTodayGuideline),
   'guideline-of-day-another': changeGuidelineOfDay(chooseAnotherGuideline),

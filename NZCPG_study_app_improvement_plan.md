@@ -69,7 +69,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 15   | Demo on first visit and self sign-up (Make an account)          | Built and live 18 Nov 2026               |
 | 16   | Gamification: "X of Y mastered" on the Medicines quiz           | Built 18 Nov 2026 (GM-A)                 |
 | 17   | "Pick the guideline" quiz (sort pieces of 2 or 3 related guidelines) | Built 18 Nov 2026 (PG-A to PG-H)    |
-| 18   | Medicine test (a whole medicine as multiple choice)             | Built 18 Nov 2026 (MT-A to MT-F)         |
+| 18   | Medicine test (a whole medicine as multiple choice)             | Built 18 Nov 2026 (MT-A to MT-F); MT-H   |
 | 19   | Scenarios: 40, filters, Finish and debrief, editor page         | Built 19 Nov 2026 (SC-A to SC-D)         |
 | 20   | Reviewing scenarios on the editor page; levels each suits       | Built 24 Nov 2026 (SC-H, SC-I)           |
 | 21   | Scenario levels, openings, variation cards and competency ratings, `docs/scenario-variations.md` | Built 26 Nov 2026 (SC-N to SC-P, SC-R, SC-U); SC-Q dropped |
@@ -306,6 +306,7 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    overdoses by medicine class.
 7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): GD-A to GD-E built
    12 Dec 2026, on `dev`, waiting for the owner on the preview; the reminder needs 8.4 item 20
-   first. GD-F (team totals in the manager view) later.
+   first. GD-F (team totals in the manager view) later. "Test this medicine" on medicine
+   guidelines (MT-H) built 13 Dec 2026, on `dev`, waiting for the owner on the preview.
 
 Open owner questions: 8.3 item 1.

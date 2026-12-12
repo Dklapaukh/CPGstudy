@@ -922,6 +922,48 @@ test('guidelines without a guideline quiz have no Quiz this guideline link', asy
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
   assert.equal($('[data-action="quiz-this-guideline"]'), null);
+  assert.equal($('[data-action="test-this-medicine"]'), null, 'not a medicine');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+test('Test this medicine opens its Medicine test and returns to the guideline (MT-H)', async () => {
+  const { state } = await import('../src/state.js');
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  const links = $$('[data-action="test-this-medicine"]');
+  assert.equal(links.length, 1, 'only below the notes, as the bottom quiz link');
+  assert.ok(links[0].classList.contains('quiz-link--bottom'));
+  assert.ok(links[0].classList.contains('family--medicines'), 'in the medicines colour');
+  assert.match(links[0].textContent, /Test this medicine/);
+  click(links[0]);
+  await sleep(30);
+  assert.equal(dom.window.location.hash, '#medicine-test');
+  assert.match($('.quiz-left').textContent, /^Adrenaline · question 1 of/);
+  assert.equal($('.back-link').getAttribute('href'), '#cpg-14-3');
+  assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-14-3', 'End goes back');
+  const total = state.medicineTest.questions.length;
+  for (let i = 0; i < total; i++) {
+    if ($('[data-action="test-tick"]')) click($('[data-action="test-check"]'));
+    else click($('[data-action="test-pick"]'));
+    if (i === 0) {
+      // Once answered, End asks first and then goes back to the guideline.
+      click($('[data-action="test-end"]'));
+      assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-14-3');
+      click($('[data-action="test-keep"]'));
+    }
+    click($('[data-action="test-next"]'));
+  }
+  assert.ok($('.score-ring'));
+  assert.equal($('a.quiz-start-button').getAttribute('href'), '#cpg-14-3');
+  assert.ok($('[data-action="test-again"]'), 'Test again stays as the second button');
+  assert.equal($('[data-action="test-end"]'), null, 'no Choose another medicine');
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  assert.ok($('.guideline-body'), 'back on the guideline');
+  assert.equal(state.medicineTest, null);
+  assert.equal(state.medicineTestReturn, null);
+  delete state.entries['medicine-test-cpg-14-3']; // so the next test's score is a new best
   dom.window.location.hash = '';
   await sleep(30);
 });

@@ -63,6 +63,8 @@ export const state = {
   // Where the student was on a guideline when they pressed its Quiz button, so the quiz can
   // return there: { guidelineId, scrollY, openHeadings (true or false per heading) }, or null.
   guidelineQuizReturn: null,
+  // The same for a medicine guideline's "Test this medicine" (MT-H), or null.
+  medicineTestReturn: null,
   // The scenario whose guideline link was followed, so that guideline shows "Back to scenario".
   scenarioReturn: null,
   // The level picked on the Scenarios screen (SC-X; '' = the last run's level) and the scenario
