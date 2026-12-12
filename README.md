@@ -28,7 +28,7 @@ How each part works, one file each in `docs/`:
 - [Anonymised jobs](docs/anonymised-jobs.md): kept outside the app; links in Activities open work pages
 - [Scenario design and variations](docs/scenario-variations.md): levels, openings and variation cards; a design, not built
 - [Streak and Data tab](docs/streak-and-stats.md)
-- [Guideline of the day](docs/guideline-of-the-day.md): planned, not built
+- [Guideline of the day](docs/guideline-of-the-day.md): the daily guideline card and shift reminders
 - [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
 - [Manager view](docs/manager.md)
 - [Mentoring space](docs/mentoring.md)

@@ -1,7 +1,7 @@
 # Guideline of the day (feature 33)
 
-**State: planned and decided 12 Dec 2026, not built.** Nothing waits on the owner: every guideline is
-in the daily pick until the owner leaves some out (plan 8.4 item 19, optional, any time).
+**State: built 12 Dec 2026 (GD-A to GD-E) on `dev`, waiting for the owner on the preview.** The
+reminder needs the owner's Supabase steps first (plan 8.4 item 20). GD-F (team totals) is later.
 Codes: GD-.
 
 ## Purpose
@@ -11,74 +11,71 @@ into the guidelines every day. Everyone gets the same guideline that day so crew
 about it on shift (the owner: "the benefit of having everyone see and discuss the same
 guideline is pretty high").
 
-## How it will work
+## How it works
 
-- **The pick (pure, tested, `src/guidelineOfDay.js`).** Each New Zealand day a guideline is
-  picked at random from the list, the same one on every phone (the random choice comes from the
-  day's number, not from each phone). Any guideline can come up, and one can come up again soon
-  (GD-21). The list (`content/guideline-of-day.js`, content not code, style rule 8) starts with
-  all 180 guidelines; the owner can leave some out later (GD-22). The day turns over at 06:00 New
-  Zealand time, so a whole night shift sees one guideline (GD-18).
-- **Reviewed in the last 2 weeks.** "Reviewed" means marked Review or Complete
-  (`src/markedState.js`) or a guideline quiz played. Someone who reviewed today's guideline
-  within 14 days is still offered it, with the line "This is today's guideline of the day. You
-  reviewed it on <date>." and two buttons, "Do it anyway" and "Give me another". The second
-  gives a random guideline from the list not reviewed in the last 14 days, the same one all day.
-- **The card (Activities, at the top, above Today's study).** The guideline's number and title,
-  its headings as a short outline and a "Read the guideline" link, then:
-  - a guideline with a quiz: "Start the quiz", the whole guideline quiz (UX-A holds: never a
-    shortened quiz). Only finishing it counts for the streak, through the quiz's existing call to
-    `recordQuizFinished` (`src/streakState.js`), so nothing new is needed for the streak. Days
-    off (feature 24) behave as they do now.
-  - a guideline without a quiz: "I've read it". This marks it done for the day but does not
-    count for the streak (the owner: "no quiz means the streak doesn't renew"), and the card
-    says so.
-  - once done, the card shows "Done today", with the score if there was a quiz.
-- **Saved.** One extra entry per user, `guideline-of-day` (note = `{ "days": { day number: { id,
-score } } }`, the last 90 kept), merged like the streak entry, so two phones on one tracker
-  agree and the manager view can read it later. No change to tables the live app uses.
-- **Shift-start reminder (optional, off until turned on).** Settings > General, under Roster:
-  "Remind me during my shift". It can only be turned on once a roster is set. It is sent 2 hours
-  into the shift; anyone who opens the app before then can do the card straight away (GD-19).
-  Nobody mixes rosters, so each roster has set times (owner, 12 Dec 2026):
-  - 4 on, 4 off: days 1 and 2 are day shifts (06:00 to 18:00, reminder 08:00), days 3 and 4
-    night shifts (18:00 to 06:00, reminder 20:00) (GD-14).
-  - 3 on, 3 off: everyone rotates through 06:00 to 18:00, 10:00 to 22:00 and 21:00 to 07:00
-    (reminders 08:00, 12:00, 23:00): day 1 06:00, day 2 10:00, day 3 21:00 (GD-15, GD-21).
-  - days of the week: for each weekday worked, 08:30 to 16:30 or 16:30 to 00:30 (reminders 10:30
-    or 18:30), chosen per day with the roster (GD-16).
-  - part time on a set roster: "Part time: the day I don't work" (day 1 to 4 of 4 on, 4 off, or 1
-    to 3 of 3 on, 3 off); the app then knows their days and times, and the streak's days off
-    follow it (GD-17). Part-time staff on days of the week just tick fewer days.
-  - the times live in `src/constants.js` beside `FOUR_FOUR_SHIFTS`, never typed by users.
-  - on shift days only, unless the user turns on "Also on days off" and chooses which: for a
-    cycle roster, which days of the off stretch (for example "Day off 2" and "Day off 3" of 4 on,
-    4 off); for days of the week, which weekdays off. Days off go at one time the user chooses
-    (default 10:00). Days marked off (leave, swaps, sick) get none (GD-23).
-  - never once today's guideline is done.
-  - built as web push: a web app manifest and icons; a small service worker that only shows
-    notifications and opens the app on a tap (no offline caching, so the "Update now" prompt,
-    feature 7, works as it does now); a new table `push_subscriptions` (own rows only, row level
-    security); a Supabase Edge Function run every 15 minutes by `pg_cron` that reads each user's
-    roster from the `study-days-off` entry, using the same rules as `src/daysOffState.js`; the
-    VAPID keys kept as Edge Function secrets, never in the repo.
-- **iPhone.** Safari only allows web push for an app added to the Home Screen (iOS 16.4 or
-  later). When the reminder is turned on in Safari on an iPhone outside the Home Screen app, a
-  short prompt shows how: Share, then Add to Home Screen, then open the app from its icon and
-  turn the reminder on there. It can be closed and does not show again for 30 days.
-- **Team totals (later, feature 12).** The manager team page gains "Guideline of the day: done
-  by X of Y this week" from the `guideline-of-day` entries. Not built in the first version.
-
-## Build order (each a push to `dev`)
-
-1. GD-A: the pick, the 2-week offer and their tests; `content/guideline-of-day.js` with all 180
-   guidelines.
-2. GD-B: the card, both kinds of finish and the saved entry; behaviour checks in
-   `tests/app.test.js`.
-3. GD-C: manifest, icons, service worker and the iPhone prompt.
-4. GD-D: the reminder setting and each roster's shift times the part-time choice and the days-off reminders.
-5. GD-E: `push_subscriptions`, the Edge Function and `pg_cron`; owner steps added to 8.4 then.
-6. GD-F (later): team totals in the manager view.
+- **The pick (`src/guidelineOfDay.js`, pure, tested).** The day turns over at 06:00 New Zealand
+  time, so a whole night shift sees one guideline (GD-18). The list (`content/guideline-of-day.js`,
+  every guideline to start with, GD-22) is worked through in runs: each run is a shuffle of the
+  whole list, so no guideline comes up again until every one has had its turn; then a new
+  shuffle starts the next run, never with the guideline the last run ended on (GD-24). The
+  shuffle comes from the run's number (from 13 Dec 2026), so every phone has the same guideline.
+  Leaving guidelines out of the list later changes the order from then on (GD-25).
+- **Reviewed in the last 2 weeks.** "Reviewed" means marked Review or Complete or a guideline quiz
+  played. Someone who reviewed today's guideline within 14 days sees "This is today's guideline
+  of the day. You reviewed it on <date>." with "Do it anyway" and "Give me another". The second
+  gives a guideline from the list not reviewed in 14 days (GD-13); the choice is saved, so it
+  stays for the day on every phone (GD-26).
+- **The card (`src/views/guidelineOfDayCard.js`, top of Activities, above Today's study).** The
+  guideline's number and title, up to 6 of its headings with "and N more", a "Read the
+  guideline" link, then:
+  - a guideline with a quiz: "Start the quiz", the whole guideline quiz (UX-A). Finishing it
+    counts for the streak through the quiz's own `recordQuizFinished`. Finishing that
+    guideline's quiz from anywhere else that day also marks the card done (GD-27).
+  - a guideline without a quiz: "This guideline has no quiz, so reading it doesn't count for your
+    streak." and "I've read it", which marks the day done only (GD-12).
+  - once done: "Done today ✓", with the score when there was a quiz.
+- **Saved (`src/guidelineOfDayState.js`).** One extra entry per user, `guideline-of-day`, note
+  `{ "days": { day number: { id, other, done, score } } }`, the newest 90 days kept, merged like the
+  streak entry.
+- **Roster details for the reminder (Settings > General > Roster).** 4 on, 4 off and 3 on, 3 off
+  gain "Part time": "Full time" or "Part time: I don't work day N" (GD-17); that day then counts
+  as a day off for the streak too. Days of the week gain each worked day's shift, "08:30 to 16:30"
+  or "16:30 to 00:30" (GD-16). Saved in the roster (`partTimeOff`, `lateDays`); the pure roster
+  rules moved to `src/roster.js` so the Edge Function shares them.
+- **The reminder (`src/reminderRules.js` pure; `src/reminderState.js`; Settings > General, the
+  "Guideline of the day reminder" group under Roster; signed-in accounts only).**
+  - Needs a 4 on, 4 off, 3 on, 3 off or days of the week roster (GD-11); a custom cycle has no
+    set times, so it says so (GD-28).
+  - "Remind me during my shift", Turn on / Turn off. Turning on asks for notifications,
+    subscribes this phone and saves it in `push_subscriptions`; the settings (entry
+    `guideline-of-day-reminder`, `{ on, daysOff, offTime }`) sync, so turning off on one phone
+    turns it off for all (GD-29).
+  - Once on it lists the shifts with their reminder times (2 hours in, GD-19): 4 on, 4 off days
+    1 and 2 08:00, days 3 and 4 20:00; 3 on, 3 off 08:00, 12:00, 23:00; days of the week 10:30
+    or 18:30. Times are in `src/constants.js`, never typed by users.
+  - "Also on days off": a button per day of the off stretch ("Day off 1" to "Day off 4") or per
+    weekday off, and "Days off at" 07:00 to 21:00 on the hour, default 10:00 (GD-23). A part-time
+    day not worked gets no reminder (GD-30). Days marked off by hand get none.
+  - No reminder once today's guideline is done; at most one a day per phone.
+- **Web push (`manifest.webmanifest`, `icons/`, `sw.js`, `src/pushSetup.js`).** A web app
+  manifest with a green book icon; a service worker registered only when the reminder is turned
+  on, which only shows the notification ("Guideline of the day: Today's guideline is waiting. Tap
+  to open it.") and opens Activities on a tap: no caching, so "Update now" works as before. The
+  push carries no message (GD-31).
+- **iPhone and iPad.** Outside the Home Screen app the group says reminders work in the app opened
+  from the Home Screen, with a box: Share, Add to Home Screen, open the app from its icon and turn
+  the reminder on there; Close hides it for 30 days (GD-32).
+- **The sender (`supabase/functions/guideline-reminder/`).** An Edge Function run every 15 minutes
+  by `pg_cron` (`supabase/reminder-schedule.sql`). It reads every phone in `push_subscriptions`,
+  each account's three entries, and sends an empty VAPID-signed push when a reminder is due by
+  the same rules as the app (`shared/` holds copies of `src/constants.js`, `roster.js`,
+  `reminderRules.js` and `guidelineOfDay.js`; run `node scripts/copy-edge-shared.js` after
+  changing them, a test checks). A reminder up to 3 hours late is still sent; phones the push
+  service no longer knows are removed. It accepts only calls carrying the project's secret key;
+  the VAPID private key is the `VAPID_PRIVATE_KEY` secret, the public key is in
+  `src/constants.js` (`PUSH_PUBLIC_KEY`).
+- **Team totals (GD-F, later, feature 12).** The manager team page gains "Guideline of the day:
+  done by X of Y this week" from the `guideline-of-day` entries.
 
 ## Decisions
 
@@ -136,3 +133,22 @@ score } } }`, the last 90 kept), merged like the streak entry, so two phones on 
   days off as well, this could be customisable so only certain days off." Claude's reading:
   the user picks which roster days off (by day of the off stretch, or weekday), at one time
   they choose, default 10:00; days marked off as leave get none.
+- GD-24 (owner, 12 Dec 2026): "Guidelines should not repeat until a complete run has gone
+  through." Replaces GD-21's "one can come up again soon": the list is worked through in
+  shuffled runs; GD-21's random pick and simple list stand.
+- GD-25 (Claude): leaving guidelines out changes the order from then on, so a guideline can come
+  up again sooner once, at that change. Simpler than keeping a record of past picks.
+- GD-26 (Claude): "Do it anyway" and "Give me another" are saved in the day's record, so the
+  choice holds for the day and on every phone.
+- GD-27 (Claude): the card is marked done when that guideline's whole quiz is finished, however
+  it was started.
+- GD-28 (Claude): custom cycles have no set shift times (GD-10 names none), so the reminder is not
+  offered for them.
+- GD-29 (Claude): the reminder settings are one synced entry; each phone that turned it on has
+  its own subscription row.
+- GD-30 (Claude): days-off reminders are offered for the off stretch only (GD-23's "days off"),
+  not for a part-time day not worked.
+- GD-31 (Claude): the push is empty and the service worker shows a fixed text, so nothing needs
+  encrypting and no guideline name leaves the database.
+- GD-32 (Claude): on an iPhone outside the Home Screen app the "Turn on" button is replaced by the
+  how-to, since Safari has no web push there.

@@ -84,7 +84,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
-| 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Planned and decided 12 Dec 2026 (GD-1 to GD-23); ready to build (GD-A to GD-F) |
+| 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Built 12 Dec 2026 (GD-A to GD-E, no repeats until a run is done, GD-24) on `dev`; reminder waits for 8.4 item 20; GD-F later |
 
 ### 8.2 Decisions
 
@@ -151,6 +151,17 @@ says it is done.
     is in until then. Open the Claude Sheet "Guideline of the day: pick the guidelines"
     (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick "Leave out" for each one to drop,
     then tell Claude "the guideline list is done"; Claude reads the ticks.
+20. Before trying the reminder on the preview (GD-E), in this order:
+    a. Start a chat with "Set up the Guideline of the day reminder in Supabase". Claude adds the
+       `push_subscriptions` table and deploys the `guideline-reminder` Edge Function through your
+       Supabase connector; approve both when asked (auto mode blocked them on 12 Dec 2026).
+    b. Supabase > Edge Functions > Secrets > Add new secret: name `VAPID_PRIVATE_KEY`, value the
+       key Claude gave in the 12 Dec 2026 chat. Save. Keep it nowhere else.
+    c. Supabase > Project Settings > API Keys > Secret keys: copy the "default" key. Open
+       `supabase/reminder-schedule.sql`, paste it all into the SQL editor, replace
+       `PASTE-SECRET-KEY` with the key, Run. It runs the reminder every 15 minutes.
+    d. On your phone, open the preview (on an iPhone: Share, Add to Home Screen, open it from the
+       icon), set a roster, then Settings > Guideline of the day reminder > Turn on.
 
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
@@ -291,7 +302,8 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    page changes (MV-N to MV-S, `docs/manager.md`) were released 11 Dec 2026 (late evening).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
-7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): planned and decided
-   12 Dec 2026 (GD-1 to GD-23). Next: build GD-A to GD-E; GD-F (team totals) later.
+7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): GD-A to GD-E built
+   12 Dec 2026, on `dev`, waiting for the owner on the preview; the reminder needs 8.4 item 20
+   first. GD-F (team totals in the manager view) later.
 
 Open owner questions: 8.3 item 1.

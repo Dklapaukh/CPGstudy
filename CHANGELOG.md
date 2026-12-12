@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-12: Guideline of the day built (GD-A to GD-E, GD-24 to GD-32 recorded); reminder waits for
+  the owner's Supabase steps (plan 8.4 item 20).
+
 - 2026-12-12: Guideline of the day GD-E: `push_subscriptions` table, the `guideline-reminder` Edge
   Function (same rules as the app, empty VAPID push) and its 15-minute `pg_cron` schedule.
 
