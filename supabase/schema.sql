@@ -17,6 +17,7 @@
 --   mentor_codes    one-time codes a mentor shows a mentee (made and used by the app)
 --   mentoring_items the shared mentoring space of each mentor link (feature 31, MS-A)
 --   edits           the editors' changes to questions and scenarios (the Edits tab)
+--   push_subscriptions each phone that turned on the Guideline of the day reminder (feature 33)
 --   legacy_*        the Sheet's data, copied once, for "bring my old passcode's progress" (SB-B)
 
 create extension if not exists pgcrypto with schema extensions;
@@ -168,6 +169,19 @@ create table if not exists public.claim_attempts (
 );
 create index if not exists claim_attempts_user on public.claim_attempts (user_id, at);
 create index if not exists claim_attempts_at on public.claim_attempts (at);
+
+-- Guideline of the day reminders (feature 33, GD-E): one row per phone that turned the reminder
+-- on, as the browser gave it (endpoint, p256dh, auth). The reminder Edge Function reads them with
+-- the service key and notes the last day it sent to each phone (a day number, as the app counts).
+create table if not exists public.push_subscriptions (
+  endpoint text primary key check (endpoint ~ '^https://' and char_length(endpoint) <= 1000),
+  user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  p256dh text not null check (char_length(p256dh) <= 200),
+  auth text not null check (char_length(auth) <= 100),
+  last_sent_day integer,
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subscriptions_user on public.push_subscriptions (user_id);
 
 /* ---------- Who may see whom ---------- */
 
@@ -862,6 +876,7 @@ alter table public.legacy_entries enable row level security;
 alter table public.legacy_history enable row level security;
 alter table public.legacy_claims enable row level security;
 alter table public.claim_attempts enable row level security;
+alter table public.push_subscriptions enable row level security;
 
 -- Profiles: read your own and those you may see; change only your own name.
 drop policy if exists "read profiles you may see" on public.profiles;
@@ -917,6 +932,11 @@ create policy "anyone reads edits" on public.edits
 drop policy if exists "editors change edits" on public.edits;
 create policy "editors change edits" on public.edits
   for all to authenticated using (private.has_role('editor')) with check (private.has_role('editor'));
+
+-- Push subscriptions: only your own phones, to add, read and remove.
+drop policy if exists "your own push subscriptions" on public.push_subscriptions;
+create policy "your own push subscriptions" on public.push_subscriptions
+  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- mentor_codes, legacy_* and claim_attempts have no rules, so nobody can read or change them
 -- directly; only the functions above use them.

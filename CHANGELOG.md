@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-12: Guideline of the day GD-E: `push_subscriptions` table, the `guideline-reminder` Edge
+  Function (same rules as the app, empty VAPID push) and its 15-minute `pg_cron` schedule.
+
 - 2026-12-12: Guideline of the day GD-D: "Remind me during my shift" in Settings (each roster's
   shift times, part time, each weekday's shift, chosen days off at a chosen time).
 

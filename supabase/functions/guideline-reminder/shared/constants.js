@@ -1,0 +1,489 @@
+/*
+ * Named constants for the app. Depends on nothing.
+ * Entry fields (kept short because they are stored on phones and in the database): s = status
+ * code, n = note text, t = time of last edit in milliseconds.
+ */
+// The preview copy (published from the `dev` branch under /preview/) shares the live app's web
+// address, so it saves on the phone under its own names and never touches the live app's data.
+export const IS_PREVIEW =
+  typeof location !== 'undefined' && location.pathname.includes('/preview/');
+const KEY_PREFIX = IS_PREVIEW ? 'preview-' : '';
+export const STORAGE_KEY = `${KEY_PREFIX}eas-cpg-tracker-v2`;
+export const REQUEST_TIMEOUT_MS = 20000;
+// Set once someone opens a tracker other than the demo on this phone.
+// Until then the app opens on the demo tracker instead of the sign-in screen.
+export const SIGNED_IN_BEFORE_KEY = `${KEY_PREFIX}eas-cpg-signed-in-v1`;
+export const SYNC_DELAY_AFTER_EDIT_MS = 900;
+export const SYNC_DELAY_MORE_PENDING_MS = 500;
+export const SYNC_DELAY_AFTER_FAILURE_MS = 10000;
+export const BACKGROUND_SYNC_INTERVAL_MS = 30000;
+// A sync asks only for entries edited after the newest one this phone has, less this margin:
+// times come from each phone's clock, so another phone a little behind is still picked up. The
+// first sync after the app opens asks for everything, catching a clock further behind.
+export const SYNC_SINCE_MARGIN_MS = 60 * 60 * 1000;
+// The list is redrawn this long after typing in the search box stops (review item R8).
+export const SEARCH_PAUSE_MS = 150;
+export const COMMENT_CONFIRMATION_MS = 1500;
+export const COMMENT_SNIPPET_LENGTH = 70;
+export const DEFAULT_HEADER_COLOUR = '#00693C';
+
+export const STATUS = { INCOMPLETE: 'i', REVIEW: 'v', COMPLETE: 'c' };
+export const FILTER = {
+  ALL: 'all',
+  INCOMPLETE: 'inc',
+  REVIEW: 'rev',
+  COMPLETE: 'done',
+};
+// How much more likely a guideline is to be suggested, by status: Incomplete first, then
+// Needs review, then Complete. Higher number means more likely.
+export const SUGGESTION_WEIGHT = {
+  [STATUS.INCOMPLETE]: 6,
+  [STATUS.REVIEW]: 3,
+  [STATUS.COMPLETE]: 1,
+};
+
+// The review queue is saved as one extra entry in the tracker's data, so it needs no backend
+// change: its note holds the queue as JSON and its status is always Incomplete.
+export const QUEUE_ENTRY_ID = 'review-queue';
+export const MAX_QUEUE_SIZE = 10; // raised from 5 with the manager page's To learn (MV-S)
+// The date a guideline was last marked Review or Complete is one extra entry per guideline
+// (MARKED_ENTRY_PREFIX + guideline id, note = time in milliseconds), so it needs no backend change
+// and editing the notes never moves it. Opening a guideline changes nothing.
+export const MARKED_ENTRY_PREFIX = 'marked-';
+
+// Where "Report a mistake or request" emails go, as [name, domain]. The repository and the site
+// are public, so the address is never written whole: it is joined with "@" only when the report
+// button is tapped, so it is in neither the source nor the page for address-harvesting robots
+// to find. Set to [] to hide the report button.
+export const FEEDBACK_ADDRESS_PARTS = ['danya.klapaukh', 'gmail.com'];
+export const RELATED_LIST_SIZE = 5;
+export const QUEUE_HASH = 'queue';
+// Why a guideline is related, by the reason code stored in content/related.js.
+export const RELATED_REASON_TEXT = {
+  differential: 'Named in the differential diagnosis',
+  mentions: 'Mentioned in this guideline',
+  'mentioned-by': 'Mentions this guideline',
+  'shared-medicines': 'Uses some of the same medicines',
+  'next-to': 'Next to this guideline in the numbering',
+  'same-section': 'Same section',
+  chosen: 'Recommended pairing',
+};
+
+// Feature 7, the update prompt. version.json is published next to index.html and names the
+// guideline export date and every file of the app (see docs/content-updates.md).
+export const VERSION_FILE_URL = 'version.json';
+export const UPDATE_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-update-v1`; // separate from STORAGE_KEY on purpose
+// Opening the app fires both start-up and "pageshow", so checks closer together are skipped.
+export const UPDATE_CHECK_MIN_INTERVAL_MS = 60000;
+
+export const SCREEN = { LOGIN: 'login', TRACKER: 'tracker' };
+
+// First item of each content block in the guideline data.
+export const BLOCK = {
+  HEADING: 'h',
+  PARAGRAPH: 'p',
+  BULLET: 'b',
+  KEY: 'k',
+  BOX: 'box',
+  TABLE: 'tbl',
+};
+
+export const MESSAGES = {
+  NO_SIGNAL: 'Couldn’t reach the server. Check your signal and try again.',
+  GENERIC_ERROR: 'Something went wrong. Please try again.',
+  UNSENT_CHANGES:
+    'Some changes haven’t uploaded yet. If you switch now they will be lost. Switch anyway?',
+  STORAGE_BLOCKED:
+    'This browser is blocking saved data, so changes can’t be kept on this phone while offline.',
+  NAME_NEEDED: 'Please type your name first.',
+  SHIFT_NEEDED: 'Please choose your shift (or "Not on a shift roster").',
+  EMAIL_NEEDED: 'Please type your email address.',
+  RESET_EMAIL_NEEDED:
+    'Type the email you sign in with above, then tap “Ask the owner to reset it” again.',
+  EMAIL_INVALID: 'That email address doesn’t look right. Please check it.',
+  PASSWORD_TOO_SHORT: 'Please choose a password of at least 8 characters.',
+  PASSWORD_NEEDED: 'Please type your password.',
+  PASSWORD_WEAK:
+    'That password was turned down as too easy to guess. Please try a longer one with letters, numbers and a symbol.',
+  AUTH_REFUSED:
+    'That didn’t work. Please try again; if it happens again, tell the app’s owner this code',
+  SIGN_IN_REFUSED: 'That email and password don’t match an account. Please check them.',
+  ACCOUNT_EXISTS: 'There’s already an account with that email. Sign in with it instead.',
+  TOO_MANY_TRIES: 'Too many tries. Please wait a few minutes and try again.',
+  GOOGLE_NOT_FINISHED: 'Google sign-in didn’t finish. Please try again.',
+  SIGN_IN_AGAIN: 'Please sign in again.',
+  ACCOUNT_CHANGED: 'Another account signed in on this browser. Please sign in again.',
+  UNSENT_KEPT: 'Your unsent changes are kept on this phone until you sign in to the same account.',
+  PROGRESS_NOT_LOADED:
+    'You’re signed in, but your progress couldn’t load. Check your signal and try again.',
+  OLD_PASSCODE_NEEDED: 'Please type your old passcode.',
+  OLD_PASSCODE_NOT_FOUND: 'That passcode wasn’t recognised. Please check it and try again.',
+  OLD_PASSCODE_BUSY: 'Too many passcodes that didn’t match. Please try again in an hour.',
+  DEMO_BANNER:
+    'You’re trying the demo. Anything you mark is kept only until you close the app. Make your own account to keep your progress.',
+  SAVE_FAILED: 'Could not save on this browser',
+  UPDATE_AVAILABLE: 'A new version of the guidelines is available.',
+  UPDATE_BUTTON: 'Update now',
+  UPDATE_DOWNLOADING: 'Downloading the update…',
+  UPDATE_FAILED: 'Couldn’t download the update. Check your signal and try again.',
+  UPDATED_TAG: 'Updated',
+  STUDY_AID_NOTICE:
+    'Study aid only. The guidelines here are an uncontrolled copy; for clinical use refer to ' +
+    'the official guidelines.',
+  AI_NOTICE:
+    'This app was made with AI and may contain mistakes. Use it for study only. For clinical ' +
+    'work, always use the official NZCPG app.',
+  FEEDBACK_LINK: 'Report a mistake or request',
+  MARKED_PREFIX: { [STATUS.REVIEW]: 'Marked for review', [STATUS.COMPLETE]: 'Marked complete' },
+};
+
+// Medicines quiz (flashcards with spaced repetition). Progress is stored through the backend as
+// one extra entry per medicine (QUIZ_ENTRY_PREFIX + guideline id), so a note stays far below the
+// backend's 5000-character limit and two phones only overwrite each other for the same medicine.
+export const QUIZ_HASH = 'quiz';
+export const QUIZ_ENTRY_PREFIX = 'quiz-';
+export const QUIZ_SETTINGS_ENTRY_ID = 'quiz-settings';
+export const QUIZ_SECTION_NAME = 'Medicines';
+// Guideline 1.1, whose table lists the medicines of each practice level (ATP). The quiz can be
+// limited to one level; '' (the default) means every medicine.
+export const ATP_GUIDELINE_ID = 'cpg-1-1';
+export const ALL_PRACTICE_LEVELS = '';
+// Daily limits, set on the quiz screen (Decisions Z6 and Z7). New cards come a whole medicine
+// at a time; reviews are cards already studied that are due again.
+export const QUIZ_NEW_MEDICINES_PER_DAY = { MIN: 1, MAX: 10, STEP: 1, DEFAULT: 2 };
+export const QUIZ_REVIEWS_PER_DAY = { MIN: 10, MAX: 200, STEP: 10, DEFAULT: 30 };
+// A card rated Again comes back after this many other cards in the same session.
+export const QUIZ_AGAIN_GAP = 3;
+// A card counts as mastered once its interval reaches this many days (gamification, 18 Nov 2026).
+export const QUIZ_MASTERED_INTERVAL_DAYS = 21;
+// The overview's milestone line names the next multiple of this many mastered cards (GM-C).
+export const QUIZ_MILESTONE_STEP = 25;
+export const RATING = { AGAIN: 'again', HARD: 'hard', GOOD: 'good', EASY: 'easy' };
+
+// Guideline quiz (feature 9): put a guideline's actions in order, then number and
+// course-of-treatment questions. The best and most recent score per guideline are saved, as one
+// extra entry (GUIDELINE_QUIZ_ENTRY_PREFIX + guideline id), so it needs no backend change.
+export const GUIDELINE_QUIZ_HASH = 'guideline-quiz';
+export const GUIDELINE_QUIZ_ENTRY_PREFIX = 'quiz-order-';
+// "Pick the guideline" quiz: sort pieces of two related guidelines into their boxes. Nothing
+// is saved but the streak day.
+export const SORT_QUIZ_HASH = 'pick-guideline';
+// Medicine test: every topic of one medicine as multiple-choice questions. The best score per
+// medicine and practice level is saved (MT-F) as one extra entry (MEDICINE_TEST_ENTRY_PREFIX +
+// medicine id), so it needs no backend change; the prefix is not one the backend reads.
+export const MEDICINE_TEST_HASH = 'medicine-test';
+export const MEDICINE_TEST_ENTRY_PREFIX = 'medicine-test-';
+// Scenarios (Quiz > Scenarios): openings for mentors to run, from content/scenarios.js with the
+// editors' changes (content/scenario-edits.js). The list is #scenarios and one scenario is
+// #scenario-<id>. Finishing one saves its run and debrief (decision 18 Nov 2026, C3) as one extra
+// entry (SCENARIO_RUN_ENTRY_PREFIX + scenario id, note = JSON), so it needs no backend change.
+export const SCENARIOS_HASH = 'scenarios';
+// The bottom tab bar (docs/navigation.md). The Skills tab stays out until the skills tracker
+// is built (NV-D). Each tab has its own home; ACTIVITIES_HASH is the Activities home.
+// The activity families (NV-Q): each has its own colour on Activities and in its screens.
+export const ACTIVITY_FAMILY = {
+  MEDICINES: 'medicines',
+  GUIDELINES: 'guidelines',
+  SCENARIOS: 'scenarios',
+};
+export const TAB = { GUIDELINES: 'guidelines', ACTIVITIES: 'activities', MENTORING: 'mentoring' };
+// The mentoring page opens Settings with ?from=mentoring, so Settings leads back to it.
+export const FROM_QUERY = 'from';
+export const ACTIVITIES_HASH = 'activities';
+export const SCENARIO_RUN_ENTRY_PREFIX = 'scenario-run-';
+// Scenarios a manager recommends (MV-S): written by recommend_scenario, shown until run.
+export const RECOMMENDED_ENTRY_ID = 'recommended-scenarios';
+// Only the latest runs are kept and each debrief text is cut to MAX_DEBRIEF_NOTE; older runs are
+// dropped until the entry's note fits MAX_SCENARIO_RECORD, under the backend's 5000 characters.
+export const SCENARIO_RUNS_KEPT = 3;
+export const MAX_DEBRIEF_NOTE = 400;
+export const MAX_SCENARIO_RECORD = 4500;
+// The debrief (decision 19 Nov 2026): a PEARLS guide (Eppich and Cheng 2015) for the mentor,
+// then each competency (once each intended outcome) rated on how much help the learner needed (an entrustment-style
+// scale, after the O-SCORE). A run's score is its ratings as a percentage of the most possible.
+export const DEBRIEF_RATINGS = [
+  { value: 0, name: 'Not done', help: 'missed, or I had to do it' },
+  { value: 1, name: 'Talked through', help: 'I had to talk them through it' },
+  { value: 2, name: 'Prompted', help: 'they needed a prompt' },
+  { value: 3, name: 'Independent', help: 'done well without help' },
+];
+export const DEBRIEF_RATING_TOP = 3;
+// What the debrief rates (SC-R, 26 Nov 2026): the same six competencies in every run, so scores
+// compare across scenarios. A scenario's outcomes stay as what it emphasises and are not rated.
+// Runs saved before then rated the outcomes instead; a run's `rated` field says which (a run
+// with no `rated` rated outcomes). `help` says what to look for.
+export const DEBRIEF_COMPETENCIES = [
+  {
+    key: 'assessment',
+    name: 'Structured assessment',
+    help: 'A systematic primary and secondary survey, history and vitals',
+  },
+  {
+    key: 'problem',
+    name: 'Problem representation',
+    help: 'Sums up the patient and the main problem in a sentence or two',
+  },
+  {
+    key: 'differentials',
+    name: 'Differentials',
+    help: 'Names the likely and the dangerous alternatives, and looks for them',
+  },
+  {
+    key: 'management',
+    name: 'Management to the CPG',
+    help: 'Treatment, doses and destination follow the guidelines',
+  },
+  {
+    key: 'escalation',
+    name: 'Escalation and consultation',
+    help: 'Calls for more help, an ICP or clinical advice when it is needed',
+  },
+  {
+    key: 'handover',
+    name: 'Handover and communication',
+    help: 'A clear, structured handover; clear talk with the patient, family and crew',
+  },
+];
+export const RATED_ON = { OUTCOMES: 'outcomes', COMPETENCIES: 'competencies' };
+// The three free-text parts of the debrief, saved with the run (key, label, placeholder).
+export const DEBRIEF_TEXTS = [
+  ['plus', 'Went well', 'What the learner did well'],
+  ['delta', 'To work on', 'What to do differently next time'],
+  ['takeaway', 'Learner’s take-away', 'In the learner’s words: one thing they will do next time'],
+];
+export const SCENARIO_HASH_PREFIX = 'scenario-';
+// A scenario opened for a mentee, from their page in the manager view: #scenario-<id>/for/<their
+// account id>. Finish then starts on saving the run to them (MV-M).
+export const RUN_FOR_MARKER = '/for/';
+// Two filters (decision 19 Nov 2026, option B; simplified 3 Dec 2026): the scenario's level,
+// and whether it has one patient or more. Delegation is no longer a load of its own. The levels (SC-O, SC-U, 26 Nov 2026): 1 one condition to assess in a
+// structured way; 2 a story that fits more than one condition (X or Y); 3 two problems at once
+// (X and Y). Severity is separate, so an arrest can be level 1. `short` is the chip's text.
+export const SCENARIO_COMPLEXITY = {
+  1: { name: 'Common presentation', short: 'Common' },
+  2: { name: 'Undifferentiated presentation', short: 'Undifferentiated' },
+  3: { name: 'Complex or atypical', short: 'Complex' },
+};
+export const SCENARIO_LOADS = {
+  single: { name: 'Single patient', short: 'Single' },
+  several: { name: 'Multiple patients', short: 'Multiple' },
+};
+// Who a scenario suits (decision 24 Nov 2026), lowest first. A scenario may suit several; editors
+// set them on the editor page while reviewing. `short` is the editor's pill and dropdown text.
+// Learners see only `number`, "Level 1" to "Level 5" (owner, 3 Dec 2026, SC-X).
+export const SCENARIO_LEVELS = {
+  student: { name: 'Student', short: 'Student', number: 1 },
+  grad: { name: 'Graduate paramedic', short: 'Grad', number: 2 },
+  supervised: { name: 'Supervised paramedic', short: 'Supervised', number: 3 },
+  paramedic: { name: 'Paramedic', short: 'Paramedic', number: 4 },
+  icp: { name: 'Intensive care paramedic', short: 'ICP', number: 5 },
+};
+// How many not-yet-run scenarios the Scenarios screen offers at once (owner, 3 Dec 2026, SC-X).
+export const SCENARIOS_RECOMMENDED = 2;
+// Variation cards (SC-N, src/scenarioVariations.js): what a card changes (its lever), and for a
+// Complexity card how the two problems relate (after Piette and Kerr; Boyd 2005).
+export const SCENARIO_LEVERS = {
+  uncertainty: { name: 'Uncertainty' },
+  complexity: { name: 'Complexity' },
+  severity: { name: 'Severity' },
+  deterioration: { name: 'Deterioration' },
+  escalation: { name: 'Escalation' },
+  scene: { name: 'Scene load' },
+};
+export const COMPLEXITY_RUNGS = {
+  unrelated: { name: 'Unrelated' },
+  complementary: { name: 'Complementary' },
+  overlapping: { name: 'Overlapping' },
+  contradictory: { name: 'Contradictory' },
+};
+// Above a scenario's "give if asked" facts: how freely to give them by level (SC-P; expertise
+// reversal effect, Kalyuga): the less experienced the learner, the more freely.
+// How freely to give the facts: `editor` names practice levels, `learner` numbers them (SC-X).
+export const GIVE_IF_ASKED_GUIDE = {
+  editor:
+    'Facts the learner finds out by asking. Student: give freely. Grad and Supervised: give when asked. Paramedic and ICP: give only when asked precisely.',
+  learner:
+    'Facts the learner finds out by asking. Level 1: give freely. Levels 2 and 3: give when asked. Levels 4 and 5: give only when asked precisely.',
+};
+// The vitals row, in this order.
+export const SCENARIO_VITALS = [
+  ['gcs', 'GCS'],
+  ['rr', 'RR'],
+  ['spo2', 'SpO₂'],
+  ['hr', 'HR'],
+  ['bp', 'BP'],
+  ['temp', 'Temp'],
+  ['bgl', 'BGL'],
+  ['pain', 'Pain'],
+];
+// Anonymised jobs (docs/anonymised-jobs.md, AJ-L): kept outside the app, which holds no job
+// data. The Quiz choice's "Anonymised jobs" button opens the SharePoint page that holds them and
+// its "Add a job" link opens the work form staff send a job with, each in a new tab.
+// PLACEHOLDERS: replace both with the real addresses (plan section 8). Activities hides both
+// links while either is still one of PLACEHOLDER_JOB_ADDRESSES (NV-C).
+export const PLACEHOLDER_JOB_ADDRESSES = [
+  'https://example.sharepoint.com/sites/anonymised-jobs',
+  'https://forms.office.com/add-a-job',
+];
+export const ANONYMISED_JOBS_URL = 'https://example.sharepoint.com/sites/anonymised-jobs';
+export const ADD_JOB_FORM_URL = 'https://forms.office.com/add-a-job';
+// Scenario editing on the editor page. Paused 25 Nov 2026 while editors reviewed the scenarios
+// and switched back on 26 Nov 2026 when the owner called the review finished (plan 8.3, SC-M).
+// While false the page shows no way to change a scenario (tap-to-edit, leave out, undo, delete,
+// keep or drop, + New scenario) and refuses every save of a
+// `scenario|<id>` edit, including the levels a review ticks.
+export const SCENARIO_EDITING_ENABLED = true;
+
+// Settings screen. Appearance (theme, text size, font) belongs to this phone (localStorage).
+// "Mark for review N days after Complete" belongs to the tracker, so every phone using it shares it:
+// one extra entry (APP_SETTINGS_ENTRY_ID, note = JSON), so it needs no backend change. 0 is off.
+export const SETTINGS_HASH = 'settings';
+export const STATS_HASH = 'stats'; // the Data tab of Settings
+export const THEME_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-theme-v1`;
+export const TEXT_SIZE_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-text-size-v1`;
+export const FONT_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-font-v1`;
+export const APP_SETTINGS_ENTRY_ID = 'app-settings';
+export const REVIEW_AFTER_DAYS = { MIN: 0, MAX: 180, DEFAULT: 0 };
+
+// Study streak (feature 14): the days a quiz was finished, one extra entry (note = JSON), so it
+// needs no backend change. About two years of days are kept, far below the note limit.
+export const STREAK_ENTRY_ID = 'study-streak';
+export const STREAK_DAYS_KEPT = 750;
+// The tracker label used for demonstrations: a double tap on its rat switches today's streak
+// off and on (owner, 17 Nov 2026). Compared without case or surrounding spaces.
+export const DEMO_TRACKER_LABEL = 'demo';
+// Supabase (feature 25, docs/supabase.md): the project's address and publishable key. Both are
+// public by design; the database's row level security rules are what keep data private.
+export const SUPABASE_URL = 'https://ntivdqtfkczabisjbzeh.supabase.co';
+// Shown under each Google button: Google names the sign-in service's address, not the app.
+export const GOOGLE_ADDRESS_NOTE = `Google will say you’re continuing to ${new URL(SUPABASE_URL).host}. That’s this app’s sign-in service (Supabase), so it’s safe to continue. Google shares only your name and email.`;
+export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
+// The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
+// switch-over, offered back in the "old passcode" step.
+// What this person has seen of each mentoring space, by pair, on this browser (MS-AC).
+// Adding a mentor by code, in Settings and on the mentoring page's Start mentoring (MS-AF).
+export const MENTOR_CODE_MESSAGES = {
+  CODE_NEEDED: 'Please type your mentor’s code.',
+  CODE_NOT_FOUND:
+    'That code wasn’t recognised. Codes work once and last a day: ask your mentor for a new one.',
+};
+// The study app's screen for the Mentoring tab on the demo, which has no account (MS-AF).
+export const MENTORING_DEMO_HASH = 'mentoring';
+export const MENTORING_SEEN_KEY_PREFIX = `${KEY_PREFIX}cpg-mentoring-seen-v1-`;
+export const SUPABASE_SESSION_KEY = `${KEY_PREFIX}cpg-supabase-session-v1`;
+// The secret kept while the person is away at Google (PKCE): only the browser that started a
+// sign-in can finish it.
+export const PKCE_VERIFIER_KEY = `${KEY_PREFIX}cpg-pkce-verifier-v1`;
+export const PKCE_VERIFIER_BYTES = 32;
+export const OLD_PASSCODE_KEY = `${KEY_PREFIX}cpg-old-passcode-v1`;
+// Unsent changes of accounts signed out without being asked: { account id: { entry id: entry } }.
+export const UNSENT_BY_ACCOUNT_KEY = `${KEY_PREFIX}cpg-unsent-by-account-v1`;
+// Sign-in service replies that mean a renewal token is no longer good. Anything else (busy,
+// server error, a Wi-Fi sign-in page) is temporary.
+export const SESSION_ENDED_STATUSES = [400, 401, 403];
+// A session is renewed this long before it runs out, so a request never carries a stale one.
+export const SESSION_RENEW_MARGIN_MS = 60000;
+// Supabase returns at most 1000 rows per request, so entries are fetched in pages of this size.
+export const ENTRIES_PAGE_SIZE = 1000;
+export const MIN_PASSWORD_LENGTH = 8;
+// The rule the database checks for each saved entry (supabase/schema.sql); one bad entry would
+// make the whole save fail, so such an entry is never sent.
+export const STORABLE_ENTRY_ID = /^[A-Za-z0-9_.-]{1,40}$/;
+export const MAX_ENTRY_NOTE_LENGTH = 5000;
+export const MAX_ENTRY_ID_LENGTH = 40; // as in STORABLE_ENTRY_ID
+
+// Days off (feature 24): a rostered day off or a day marked off neither adds to the streak nor
+// breaks it. One extra entry (note = JSON { roster, extraDays }), so it needs no backend change.
+export const DAYS_OFF_ENTRY_ID = 'study-days-off';
+export const ROSTER_PATTERN = {
+  FOUR_FOUR: '4:4',
+  THREE_THREE: '3:3',
+  CUSTOM: 'custom', // a repeating cycle, each day ticked on or off (owner, 11 Dec 2026)
+  WEEKLY: 'weekly', // the same days of the week off every week
+};
+export const ROSTER_DAYS_ON = { '4:4': 4, '3:3': 3 }; // then as many days off
+// A custom cycle is 2 to 16 days long (owner, 11 Dec 2026); saved as '1' for on, '0' for off.
+export const CUSTOM_CYCLE_DAYS = { MIN: 2, MAX: 16, DEFAULT: 8 };
+// Days of the week, Monday first, as the weekly roster numbers them (0 to 6).
+export const WEEKDAY_NAMES = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+// The first day on of each 4 on, 4 off shift (owner, 29 Nov 2026); every 8 days after repeats.
+export const FOUR_FOUR_SHIFTS = [
+  { id: 'green', name: 'Green', firstDayOn: '2026-12-01' },
+  { id: 'red', name: 'Red', firstDayOn: '2026-12-03' },
+  { id: 'brown', name: 'Brown', firstDayOn: '2026-12-05' },
+  { id: 'blue', name: 'Blue', firstDayOn: '2026-12-07' },
+];
+// The 3 on, 3 off cycle's days as people know them (day 1 is the first day on).
+export const THREE_THREE_DAY_NAMES = [
+  'first day on',
+  'day on',
+  'last day on',
+  'first day off',
+  'day off',
+  'last day off',
+];
+// Marked days off: from this many days back (a forgotten sick day) up to a year ahead, at most
+// MAX_RANGE days at a time.
+export const DAYS_OFF_LIMITS = { DAYS_BACK: 7, DAYS_AHEAD: 365, MAX_RANGE: 25 };
+// At most this many marked days are kept (the newest), so the note stays far below the
+// backend's 5000-character limit (about 6 characters a day).
+export const DAYS_OFF_MARKED_KEPT = 500;
+
+// Two taps closer together than this are a double tap; a single tap waits this long.
+export const DOUBLE_TAP_MS = 300;
+
+// Guideline of the day (feature 33, docs/guideline-of-the-day.md): one extra entry (note = JSON
+// { days: { day number: { id, ... } } }), the last GUIDELINE_OF_DAY_DAYS_KEPT days kept.
+export const GUIDELINE_OF_DAY_ENTRY_ID = 'guideline-of-day';
+export const GUIDELINE_OF_DAY_DAYS_KEPT = 90;
+// The day turns over at 06:00 New Zealand time for everyone, so a night shift sees one guideline
+// (GD-18).
+export const GUIDELINE_OF_DAY_TIME_ZONE = 'Pacific/Auckland';
+export const GUIDELINE_OF_DAY_START_HOUR = 6;
+// Someone who reviewed today's guideline this recently is offered another (GD-7).
+export const GUIDELINE_OF_DAY_REVIEWED_DAYS = 14;
+// The first day of the first run through the list; no guideline repeats until a run is done
+// (owner, 12 Dec 2026).
+export const GUIDELINE_OF_DAY_FIRST_DAY = '2026-12-13';
+// Guideline of the day reminders (feature 33, GD-C to GD-E): web push. The public key pairs with
+// the private key kept as an Edge Function secret (never in the repo); public by design.
+export const PUSH_PUBLIC_KEY =
+  'BNaAr8VZX46oNLhDBg4xaaJL9WtAc7nFCgOk3YdA9G-1D-OlrWzMbrkV0OG8pUKQ2SN050cmti52-ACMCSxo90k';
+export const SERVICE_WORKER_FILE = 'sw.js';
+// The iPhone "Add to Home Screen" prompt: once closed it stays away this long (GD-C).
+export const INSTALL_PROMPT_CLOSED_KEY = `${KEY_PREFIX}cpg-install-prompt-closed-v1`;
+export const INSTALL_PROMPT_QUIET_DAYS = 30;
+// Shift times for the reminder (owner, 12 Dec 2026, GD-10, GD-14 to GD-16), never typed by
+// users. 4 on, 4 off and 3 on, 3 off by day of the cycle; days of the week early or late.
+export const FOUR_FOUR_SHIFT_TIMES = [
+  { start: '06:00', end: '18:00' },
+  { start: '06:00', end: '18:00' },
+  { start: '18:00', end: '06:00' },
+  { start: '18:00', end: '06:00' },
+];
+export const THREE_THREE_SHIFT_TIMES = [
+  { start: '06:00', end: '18:00' },
+  { start: '10:00', end: '22:00' },
+  { start: '21:00', end: '07:00' },
+];
+export const WEEKLY_SHIFT = { EARLY: 'early', LATE: 'late' };
+export const WEEKLY_SHIFT_TIMES = {
+  early: { start: '08:30', end: '16:30' },
+  late: { start: '16:30', end: '00:30' },
+};
+// The reminder comes this long into the shift (GD-19); a late run of the sender still sends it
+// up to REMINDER_LATE_LIMIT_MINUTES after, but no later.
+export const REMINDER_AFTER_START_MINUTES = 120;
+export const REMINDER_LATE_LIMIT_MINUTES = 180;
+// The reminder settings, synced like any entry (note = JSON { on, daysOff, offTime }).
+export const REMINDER_ENTRY_ID = 'guideline-of-day-reminder';
+// Days-off reminders come at one time the user chooses, on the hour (GD-23).
+export const DAYS_OFF_REMINDER_TIME = { DEFAULT: '10:00', FIRST_HOUR: 7, LAST_HOUR: 21 };
