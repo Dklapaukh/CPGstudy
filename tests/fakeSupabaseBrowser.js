@@ -69,6 +69,7 @@ export function startFakeBrowser({ url, storage = {}, answer, page = 'index.html
 const ENTRIES_PAGE_PATH = 'rest/v1/entries?select';
 const ENTRIES_SAVE_PATH = 'rest/v1/entries?on_conflict';
 const PROFILES_PATH = 'rest/v1/profiles';
+const PUSH_PATH = 'rest/v1/push_subscriptions';
 const FAR_FUTURE_SECONDS = 4000000000;
 
 /** The account id inside a request's `Authorization: Bearer <token>` header, or ''. */
@@ -156,8 +157,22 @@ export function fakeAccountDatabase(startingAccounts) {
       if (options.method === 'PATCH') names[userId] = body.name;
       return reply(200, [{ name: names[userId] || '' }]);
     }
+    if (path.startsWith(PUSH_PATH)) return answerPush(path, options.method, body, userId);
     return reply(404, null);
   }
 
-  return { answer, requests, rowsOf };
+  // Push subscriptions (Guideline of the day reminder), by endpoint: { user_id, p256dh, auth }.
+  const pushSubscriptions = {};
+
+  /** Adds or replaces a phone's subscription, or removes one by its endpoint. */
+  function answerPush(path, method, body, userId) {
+    if (method === 'DELETE') {
+      delete pushSubscriptions[decodeURIComponent(path.split('endpoint=eq.')[1])];
+      return reply(204, null);
+    }
+    pushSubscriptions[body.endpoint] = { user_id: userId, p256dh: body.p256dh, auth: body.auth };
+    return reply(201, null);
+  }
+
+  return { answer, requests, rowsOf, pushSubscriptions };
 }

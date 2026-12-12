@@ -80,7 +80,7 @@ export function closeInstallPrompt() {
  */
 export async function subscribeThisBrowser() {
   if (!pushSupported()) return null;
-  const permission = await Notification.requestPermission();
+  const permission = await window.Notification.requestPermission();
   if (permission !== 'granted') return null;
   const registration = await navigator.serviceWorker.register(SERVICE_WORKER_FILE);
   await navigator.serviceWorker.ready;

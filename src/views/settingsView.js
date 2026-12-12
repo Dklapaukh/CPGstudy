@@ -1,11 +1,13 @@
 /*
  * The Settings screen (#settings). General, in this order: appearance; how many days after
  * Complete a guideline is marked for review (a button showing the days, which opens a wheel
- * like the iPhone's, so scrolling the page never turns it); streak days off; mentors; links to
+ * like the iPhone's, so scrolling the page never turns it); streak days off; the Guideline of the
+ * day reminder (reminderView.js); mentors; links to
  * the staff pages for those with a role; the account or tracker last. Its Data tab (#stats)
  * shows the study stats (dataView.js); the streak days off group is in daysOffView.js.
  * The listeners are attached here, so this file is self-contained. Depends on state.js,
- * settingsState.js, theme.js, logic.js, dataView.js, daysOffView.js, mentorEvents.js,
+ * settingsState.js, theme.js, logic.js, dataView.js, daysOffView.js, reminderView.js,
+ * mentorEvents.js,
  * staffLinks.js and constants.js.
  */
 import { state } from '../state.js';
@@ -14,6 +16,7 @@ import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
 import { escapeHtml } from '../logic.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
+import { reminderHtml, attachReminder } from './reminderView.js';
 import { mentorsGroupHtml, loadMentorsOnce } from '../mentorEvents.js';
 import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
@@ -126,11 +129,11 @@ function appearanceHtml() {
     </section>`;
 }
 
-/** The General tab: appearance, review after, days off, mentors, staff pages, then the account. */
+/** The General tab: appearance, review after, days off, the reminder, mentors, staff pages, then the account. */
 function generalHtml(days) {
   return `${appearanceHtml()}
     ${reviewDaysHtml(days)}
-    ${daysOffHtml()}
+    ${daysOffHtml()}${reminderHtml()}
     ${mentorsGroupHtml()}${staffLinksHtml()}${trackerGroupHtml()}`;
 }
 
@@ -279,6 +282,7 @@ function attachListeners(startDays) {
     app.querySelector('#review-days-done').addEventListener('click', toggleWheel);
   }
   attachDaysOff(app, redrawKeepingPlace);
+  attachReminder(app, redrawKeepingPlace);
 }
 
 /** Draws the General tab again where the learner was on it (after a days-off change). */

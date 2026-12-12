@@ -461,3 +461,29 @@ export const SERVICE_WORKER_FILE = 'sw.js';
 // The iPhone "Add to Home Screen" prompt: once closed it stays away this long (GD-C).
 export const INSTALL_PROMPT_CLOSED_KEY = `${KEY_PREFIX}cpg-install-prompt-closed-v1`;
 export const INSTALL_PROMPT_QUIET_DAYS = 30;
+// Shift times for the reminder (owner, 12 Dec 2026, GD-10, GD-14 to GD-16), never typed by
+// users. 4 on, 4 off and 3 on, 3 off by day of the cycle; days of the week early or late.
+export const FOUR_FOUR_SHIFT_TIMES = [
+  { start: '06:00', end: '18:00' },
+  { start: '06:00', end: '18:00' },
+  { start: '18:00', end: '06:00' },
+  { start: '18:00', end: '06:00' },
+];
+export const THREE_THREE_SHIFT_TIMES = [
+  { start: '06:00', end: '18:00' },
+  { start: '10:00', end: '22:00' },
+  { start: '21:00', end: '07:00' },
+];
+export const WEEKLY_SHIFT = { EARLY: 'early', LATE: 'late' };
+export const WEEKLY_SHIFT_TIMES = {
+  early: { start: '08:30', end: '16:30' },
+  late: { start: '16:30', end: '00:30' },
+};
+// The reminder comes this long into the shift (GD-19); a late run of the sender still sends it
+// up to REMINDER_LATE_LIMIT_MINUTES after, but no later.
+export const REMINDER_AFTER_START_MINUTES = 120;
+export const REMINDER_LATE_LIMIT_MINUTES = 180;
+// The reminder settings, synced like any entry (note = JSON { on, daysOff, offTime }).
+export const REMINDER_ENTRY_ID = 'guideline-of-day-reminder';
+// Days-off reminders come at one time the user chooses, on the hour (GD-23).
+export const DAYS_OFF_REMINDER_TIME = { DEFAULT: '10:00', FIRST_HOUR: 7, LAST_HOUR: 21 };

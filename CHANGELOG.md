@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-12: Guideline of the day GD-D: "Remind me during my shift" in Settings (each roster's
+  shift times, part time, each weekday's shift, chosen days off at a chosen time).
+
 - 2026-12-12: Tidy-up: the pure roster rules moved from `src/daysOffState.js` to `src/roster.js`
   (no change in behaviour), so the reminder Edge Function can use them.
 

@@ -1,7 +1,8 @@
 /*
  * The "Roster" group of Settings > General (feature 24): the roster (4 on, 4 off by
  * shift colour; 3 on, 3 off by today's day of the cycle; a custom cycle of days ticked on or off,
- * saved with Save roster; or days of the week off) and days marked off by hand, with a
+ * saved with Save roster; or days of the week off), the part-time day or each weekday's shift
+ * (feature 33, GD-16, GD-17), and days marked off by hand, with a
  * Remove button for each run of them. Its listeners are attached here; `redraw` (from
  * settingsView.js) draws Settings again after a change.
  * Depends on daysOffState.js, streakState.js, settingsGroup.js and constants.js.
@@ -30,6 +31,8 @@ import {
   CUSTOM_CYCLE_DAYS,
   WEEKDAY_NAMES,
   DAYS_OFF_LIMITS,
+  ROSTER_DAYS_ON,
+  WEEKLY_SHIFT_TIMES,
 } from '../constants.js';
 
 // A pattern chosen whose shift or cycle day is not chosen yet; nothing is saved until it is.
@@ -71,6 +74,35 @@ function cycleDayRowHtml(roster, today) {
   return `<label class="settings-row"><span>Today is</span>
     <select class="settings-select" id="roster-cycle-day">${option('', 'Choose', !todayIs)}
     ${days.join('')}</select></label>`;
+}
+
+/**
+ * "Part time" for a saved 4 on, 4 off or 3 on, 3 off roster (GD-17): full time, or the day on
+ * not worked, which then counts as a day off.
+ */
+function partTimeRowHtml(roster) {
+  if (!roster) return '';
+  const days = Array.from({ length: ROSTER_DAYS_ON[roster.pattern] }, (_, index) =>
+    option(index + 1, `Part time: I don't work day ${index + 1}`, roster.partTimeOff === index + 1),
+  );
+  return `<label class="settings-row"><span>Part time</span>
+    <select class="settings-select" id="roster-part-time">${option('', 'Full time', !roster.partTimeOff)}
+    ${days.join('')}</select></label>`;
+}
+
+/** The shift of each weekday worked, early or late (GD-16), for the reminder's times. */
+function weeklyShiftRowsHtml(roster) {
+  if (!roster) return '';
+  const times = (shift) => `${WEEKLY_SHIFT_TIMES[shift].start} to ${WEEKLY_SHIFT_TIMES[shift].end}`;
+  const rows = WEEKDAY_NAMES.map((name, index) => {
+    if (roster.daysOff.includes(index)) return '';
+    const isLate = (roster.lateDays || []).includes(index);
+    return `<label class="settings-row"><span>${name}</span>
+      <select class="settings-select" data-weekly-shift="${index}">
+      ${option('early', times('early'), !isLate)}${option('late', times('late'), isLate)}
+      </select></label>`;
+  });
+  return `<p class="settings-hint">Your shift on each day you work.</p>${rows.join('')}`;
 }
 
 /** The custom cycle being edited: from the draft, else the saved roster, else 4 on, 4 off. */
@@ -144,10 +176,13 @@ function rosterHtml(roster, today) {
   const pattern = chosenPattern === null ? (roster ? roster.pattern : '') : chosenPattern;
   const saved = roster && roster.pattern === pattern ? roster : null;
   let detail = '';
-  if (pattern === ROSTER_PATTERN.FOUR_FOUR) detail = shiftRowHtml(saved);
-  if (pattern === ROSTER_PATTERN.THREE_THREE) detail = cycleDayRowHtml(saved, today);
+  if (pattern === ROSTER_PATTERN.FOUR_FOUR) detail = shiftRowHtml(saved) + partTimeRowHtml(saved);
+  if (pattern === ROSTER_PATTERN.THREE_THREE) {
+    detail = cycleDayRowHtml(saved, today) + partTimeRowHtml(saved);
+  }
   if (pattern === ROSTER_PATTERN.CUSTOM) detail = customRowsHtml(saved, today);
-  if (pattern === ROSTER_PATTERN.WEEKLY) detail = weeklyRowsHtml(saved);
+  if (pattern === ROSTER_PATTERN.WEEKLY)
+    detail = weeklyRowsHtml(saved) + weeklyShiftRowsHtml(saved);
   return `${patternRowHtml(pattern)}${detail}${rosterSummary(saved, today)}`;
 }
 
@@ -212,9 +247,33 @@ function savedCustom() {
   return roster && roster.pattern === ROSTER_PATTERN.CUSTOM ? roster : null;
 }
 
+/** The saved roster's part-time day when it has `pattern`, as a field to keep, else nothing. */
+function keptPartTime(pattern) {
+  const { roster } = savedDaysOff();
+  const same = roster && roster.pattern === pattern && roster.partTimeOff;
+  return same ? { partTimeOff: roster.partTimeOff } : {};
+}
+
+/** Saves the part-time day (empty for full time) or a weekday's shift, keeping the rest. */
+function changeRosterDetail(select) {
+  const { roster } = savedDaysOff();
+  if (!roster) return;
+  if (select.id === 'roster-part-time') {
+    saveRoster({ ...roster, partTimeOff: Number(select.value) || null });
+    return;
+  }
+  const day = Number(select.dataset.weeklyShift);
+  const others = (roster.lateDays || []).filter((late) => late !== day);
+  saveRoster({ ...roster, lateDays: select.value === 'late' ? [...others, day] : others });
+}
+
 /** Saves a change to one of the roster drop-downs. */
 function changeRoster(select) {
   const value = select.value;
+  if (select.id === 'roster-part-time' || select.dataset.weeklyShift !== undefined) {
+    changeRosterDetail(select);
+    return;
+  }
   if (select.id === 'custom-length' || select.id === 'custom-today') {
     changeCustomDraft(select);
     return;
@@ -227,8 +286,13 @@ function changeRoster(select) {
   }
   if (!value) return;
   chosenPattern = null;
-  if (select.id === 'roster-shift') saveRoster({ pattern: ROSTER_PATTERN.FOUR_FOUR, shift: value });
-  else saveRoster(threeThreeRoster(todayNumber(), Number(value)));
+  if (select.id === 'roster-shift') {
+    const pattern = ROSTER_PATTERN.FOUR_FOUR;
+    saveRoster({ pattern, shift: value, ...keptPartTime(pattern) });
+  } else {
+    const roster = threeThreeRoster(todayNumber(), Number(value));
+    saveRoster({ ...roster, ...keptPartTime(roster.pattern) });
+  }
 }
 
 /** Switches one day of the custom cycle being edited between on and off. */
@@ -259,7 +323,8 @@ function toggleWeekday(index) {
   const next = daysOff.includes(index)
     ? daysOff.filter((day) => day !== index)
     : [...daysOff, index];
-  saveRoster({ pattern: ROSTER_PATTERN.WEEKLY, daysOff: next });
+  const lateDays = roster && roster.pattern === ROSTER_PATTERN.WEEKLY ? roster.lateDays : [];
+  saveRoster({ pattern: ROSTER_PATTERN.WEEKLY, daysOff: next, lateDays });
   chosenPattern = null;
 }
 

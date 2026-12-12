@@ -1167,6 +1167,93 @@ test('Settings sets a custom cycle and days of the week off', async () => {
   await sleep(30);
 });
 
+/** Gives the fake browser web push, as a phone's browser has; returns the subscription's address. */
+function fakeWebPush() {
+  const endpoint = 'https://push.example.test/phone-1';
+  let subscribed = null;
+  const subscription = {
+    endpoint,
+    toJSON: () => ({ endpoint, keys: { p256dh: 'key-p', auth: 'key-a' } }),
+    unsubscribe: async () => {
+      subscribed = null;
+      return true;
+    },
+  };
+  const registration = {
+    pushManager: {
+      subscribe: async () => (subscribed = subscription),
+      getSubscription: async () => subscribed,
+    },
+  };
+  dom.window.PushManager = function PushManager() {};
+  dom.window.Notification = { requestPermission: async () => 'granted' };
+  Object.defineProperty(dom.window.navigator, 'serviceWorker', {
+    configurable: true,
+    value: {
+      register: async () => registration,
+      ready: Promise.resolve(registration),
+      getRegistration: async () => registration,
+    },
+  });
+  return endpoint;
+}
+
+test('Settings: part time, weekday shifts and the Guideline of the day reminder (GD-11 to GD-23)', async () => {
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  const choose = (selector, value) => {
+    const select = $(selector);
+    select.value = value;
+    select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  };
+  const session = () => JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
+  const daysOff = () => JSON.parse(session().s['study-days-off'].n);
+  const reminder = () => JSON.parse(session().s['guideline-of-day-reminder'].n);
+  const group = () => $('.reminder-group');
+  assert.match(
+    group().textContent,
+    /Set your roster above to turn it on/,
+    'needs a roster (GD-11)',
+  );
+  choose('#roster-pattern', '4:4');
+  choose('#roster-shift', 'green');
+  choose('#roster-part-time', '2');
+  assert.equal(daysOff().roster.partTimeOff, 2, 'part time: day 2 not worked (GD-17)');
+  choose('#roster-shift', 'red');
+  assert.equal(daysOff().roster.partTimeOff, 2, 'kept when the shift changes');
+  assert.match(group().textContent, /This browser can't show reminders/);
+  const endpoint = fakeWebPush();
+  dom.window.location.hash = '';
+  await sleep(30);
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  click($('#reminder-switch'));
+  await sleep(50);
+  assert.equal(reminder().on, true);
+  assert.equal(database.pushSubscriptions[endpoint].user_id, SAM.userId, 'this phone is saved');
+  const shifts = $('.reminder-shifts').textContent;
+  assert.match(shifts, /Day 1: 06:00 to 18:00, reminder 08:00/);
+  assert.match(shifts, /Day 3: 18:00 to 06:00, reminder 20:00/);
+  assert.doesNotMatch(shifts, /Day 2:/, 'not on the part-time day');
+  click($('[data-reminder-day-off="6"]'));
+  assert.deepEqual(reminder().daysOff, [6], 'Day off 2 (GD-23)');
+  choose('#reminder-off-time', '09:00');
+  assert.equal(reminder().offTime, '09:00');
+  choose('#roster-pattern', 'weekly');
+  click($('[data-weekday="6"]'));
+  choose('[data-weekly-shift="2"]', 'late');
+  assert.deepEqual(daysOff().roster, { pattern: 'weekly', daysOff: [6], lateDays: [2] });
+  assert.match($('.reminder-shifts').textContent, /Wednesday: 16:30 to 00:30, reminder 18:30/);
+  click($('#reminder-switch'));
+  await sleep(50);
+  assert.equal(reminder().on, false);
+  assert.equal(database.pushSubscriptions[endpoint], undefined, 'this phone is removed');
+  choose('#roster-pattern', '');
+  delete dom.window.PushManager;
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Data tab of Settings shows the streak and study stats', async () => {
   dom.window.location.hash = '#stats';
   await sleep(30);

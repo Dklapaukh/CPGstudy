@@ -40,23 +40,41 @@ export const shortDate = (day) =>
 /** The day of the week of a day number, Monday 0 to Sunday 6 (day 0, 1 Jan 1970, a Thursday). */
 export const weekday = (day) => (((day + 3) % 7) + 7) % 7;
 
+/** Whole weekday numbers (0 to 6) without repeats, in order. */
+const weekdayList = (days) =>
+  [...new Set(days.filter((day) => Number.isInteger(day) && day >= 0 && day < 7))].sort(
+    (a, b) => a - b,
+  );
+
+/**
+ * A 4 on, 4 off or 3 on, 3 off roster with its part-time day kept when it is one of the days on
+ * (GD-17: part-time staff on a set roster don't work one of them, which then counts as off).
+ */
+function withPartTime(clean, roster) {
+  const partTime = roster.partTimeOff;
+  const isDayOn =
+    Number.isInteger(partTime) && partTime >= 1 && partTime <= ROSTER_DAYS_ON[clean.pattern];
+  return isDayOn ? { ...clean, partTimeOff: partTime } : clean;
+}
+
 /** A saved roster checked and cleaned, or null for none or anything unreadable. */
 export function cleanRoster(roster) {
   if (!roster) return null;
   if (roster.pattern === ROSTER_PATTERN.FOUR_FOUR) {
     const known = FOUR_FOUR_SHIFTS.some((shift) => shift.id === roster.shift);
-    return known ? { pattern: roster.pattern, shift: roster.shift } : null;
+    return known ? withPartTime({ pattern: roster.pattern, shift: roster.shift }, roster) : null;
   }
   if (roster.pattern === ROSTER_PATTERN.THREE_THREE && Number.isInteger(roster.anchor)) {
-    return { pattern: roster.pattern, anchor: roster.anchor };
+    return withPartTime({ pattern: roster.pattern, anchor: roster.anchor }, roster);
   }
   const isCustom = roster.pattern === ROSTER_PATTERN.CUSTOM && Number.isInteger(roster.anchor);
   if (isCustom && CUSTOM_DAYS.test(roster.days)) {
     return { pattern: roster.pattern, anchor: roster.anchor, days: roster.days };
   }
   if (roster.pattern === ROSTER_PATTERN.WEEKLY && Array.isArray(roster.daysOff)) {
-    const daysOff = roster.daysOff.filter((day) => Number.isInteger(day) && day >= 0 && day < 7);
-    return { pattern: roster.pattern, daysOff: [...new Set(daysOff)].sort((a, b) => a - b) };
+    const clean = { pattern: roster.pattern, daysOff: weekdayList(roster.daysOff) };
+    const lateDays = weekdayList(roster.lateDays || []);
+    return lateDays.length ? { ...clean, lateDays } : clean;
   }
   return null;
 }
@@ -105,7 +123,7 @@ export function isRosteredOff(roster, day) {
   const position = cycleDay(roster, day);
   if (position === null) return false;
   if (roster.pattern === ROSTER_PATTERN.CUSTOM) return roster.days[position - 1] === '0';
-  return position > ROSTER_DAYS_ON[roster.pattern];
+  return position > ROSTER_DAYS_ON[roster.pattern] || position === roster.partTimeOff;
 }
 
 /** The sentence saying where `day` falls in the roster, such as "Today is day 2 of 8: on shift." */
