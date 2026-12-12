@@ -6,7 +6,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 ## Unreleased
 
 - 2026-12-12: Planned Guideline of the day (feature 33, `docs/guideline-of-the-day.md`), owner's
-  decisions GD-7 to GD-12 recorded; waits for the guideline list and 4:4 shift times (plan 8.4).
+  decisions GD-7 to GD-12 and shift times recorded; waits on plan 8.3 items 2 to 6 and 8.4 item 19.
 
 ## Release 2026-12-12 (whole-app check fixes)
 
