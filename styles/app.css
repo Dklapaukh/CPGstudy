@@ -4286,3 +4286,60 @@ ul.sort-piece__text {
 .scenario-card--recommended {
   border-left: 4px solid var(--family-scenarios);
 }
+
+/* Guideline of the day (feature 33): a card above Today's study in the guidelines colour, with
+   the guideline's outline, a link to read it and its quiz. */
+.guideline-of-day {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--pill-border);
+  border-top: 4px solid var(--colour-green);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+}
+.guideline-of-day__label {
+  margin: 0;
+  color: var(--colour-accent-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.guideline-of-day__title {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+.guideline-of-day__note {
+  margin: 0 0 0.6rem;
+  color: var(--colour-muted);
+  font-size: 0.9rem;
+}
+.guideline-of-day__outline {
+  margin: 0 0 0.6rem;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+.guideline-of-day__more {
+  color: var(--colour-muted);
+  list-style: none;
+}
+.guideline-of-day__read {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 0.4rem;
+  color: var(--colour-accent-text);
+  font-weight: 600;
+}
+.guideline-of-day__choices {
+  display: grid;
+  gap: 0.5rem;
+}
+.guideline-of-day__choices .quiz-end-button {
+  margin-top: 0;
+}
+.guideline-of-day__done {
+  margin: 0;
+  font-weight: 600;
+}

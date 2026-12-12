@@ -1,14 +1,16 @@
 /*
  * The Activities tab home: "Today's study" (plan section 14 item 18, NV-O), each quiz on its own
  * row (NV-B), then the Anonymised jobs links once their addresses are real (NV-C).
+ * The Guideline of the day card sits above Today's study (feature 33).
  * Drawn from the state. Depends on quizState.js, todayStudy.js, guidelines.js, logic.js,
- * templates.js and tabBar.js.
+ * guidelineOfDayCard.js, templates.js and tabBar.js.
  */
 import { currentStudyPlan } from '../quizState.js';
 import { todayStudy, TODAY_STUDY } from '../todayStudy.js';
 import { guidelineById } from '../guidelines.js';
 import { addressesAreReal, plural, escapeHtml } from '../logic.js';
 import { quizIconHtml } from './templates.js';
+import { guidelineOfDayHtml } from './guidelineOfDayCard.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
 import {
   TAB,
@@ -146,6 +148,7 @@ export function renderActivities() {
   const rows = quizRows().map(activityRowHtml).join('');
   app.innerHTML = `<header class="home-header">${topBarHtml()}</header>
     <div class="page-padding activities-screen"><h1 class="visually-hidden">Activities</h1>
+    ${guidelineOfDayHtml()}
     ${todayStudyHtml()}
     <div class="activity-list">${rows}${jobsHtml()}</div>
     </div>${tabBarHtml(TAB.ACTIVITIES)}`;

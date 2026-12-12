@@ -5,12 +5,13 @@
  * the latest score, 15 Nov 2026) as one extra entry (GUIDELINE_QUIZ_ENTRY_PREFIX + guideline id,
  * note = JSON { best, at, last, lastAt }), so it is saved, uploaded and merged by the same code
  * as the guidelines and needs no backend change.
- * Depends on state.js, sync.js, guidelines.js, logic.js, content/related.js,
+ * Depends on state.js, sync.js, guidelineOfDayState.js, guidelines.js, logic.js, content/related.js,
  * content/card-edits.js and the three guidelineQuiz files.
  */
 import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
 import { recordQuizFinished } from './streakState.js';
+import { recordGuidelineOfDayQuiz } from './guidelineOfDayState.js';
 import { sections } from './guidelines.js';
 import { nextTimestamp } from './logic.js';
 import { relatedLinks } from '../content/related.js';
@@ -212,8 +213,10 @@ export function nextStep() {
   Object.assign(quiz, freshStep(quiz.steps[quiz.index]));
   if (quiz.index >= quiz.steps.length) {
     quiz.finished = true;
-    saveScore(quiz.guidelineId, percentOf(quiz.score, quiz.total));
+    const percent = percentOf(quiz.score, quiz.total);
+    saveScore(quiz.guidelineId, percent);
     recordQuizFinished();
+    recordGuidelineOfDayQuiz(quiz.guidelineId, percent);
   }
 }
 

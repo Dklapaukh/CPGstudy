@@ -47,6 +47,12 @@ import {
 import { renderQuizScreen } from './views/quizView.js';
 import { TODAY_STUDY } from './todayStudy.js';
 import {
+  keepTodayGuideline,
+  chooseAnotherGuideline,
+  markTodayGuidelineRead,
+} from './guidelineOfDayState.js';
+import { renderActivities } from './views/activitiesView.js';
+import {
   startGuidelineQuiz,
   moveCardTo,
   moveCardBy,
@@ -485,6 +491,20 @@ function startTodayStudy(button) {
   location.hash = GUIDELINE_QUIZ_HASH;
 }
 
+/** "Start the quiz" on the Guideline of the day card: the whole guideline quiz (GD-9). */
+function startGuidelineOfDayQuiz(button) {
+  state.guidelineQuizReturn = null;
+  state.guidelineQuizChoice = button.dataset.guideline;
+  startGuidelineQuiz(button.dataset.guideline);
+  location.hash = GUIDELINE_QUIZ_HASH;
+}
+
+/** A Guideline of the day choice that changes the card: saves it, then redraws Activities. */
+const changeGuidelineOfDay = (change) => () => {
+  change();
+  renderActivities();
+};
+
 /**
  * "Quiz this guideline" on a guideline: remembers where the student is on the page, starts that
  * guideline's quiz and opens the quiz screen. Coming back is handled by route().
@@ -581,6 +601,10 @@ const clickActions = {
   }),
   'quiz-this-guideline': quizOpenGuideline,
   'today-study': startTodayStudy,
+  'guideline-of-day-quiz': startGuidelineOfDayQuiz,
+  'guideline-of-day-anyway': changeGuidelineOfDay(keepTodayGuideline),
+  'guideline-of-day-another': changeGuidelineOfDay(chooseAnotherGuideline),
+  'guideline-of-day-read': changeGuidelineOfDay(markTodayGuidelineRead),
   'guideline-quiz-start': changeGuidelineQuiz(startChosenGuidelineQuiz, true),
   'guideline-quiz-random': changeGuidelineQuiz(startRandomGuidelineQuiz, true),
   'guideline-quiz-up': changeGuidelineQuiz((button) => moveCardBy(cardIndexOf(button), -1)),

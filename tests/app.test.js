@@ -803,6 +803,107 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   await sleep(30);
 });
 
+/** Opens Activities afresh, so the Guideline of the day card is drawn from the state. */
+async function openActivities() {
+  dom.window.location.hash = '';
+  await sleep(30);
+  dom.window.location.hash = '#activities';
+  await sleep(30);
+}
+
+test('Guideline of the day: today’s guideline on top, offered again or swapped (GD-7, GD-8)', async () => {
+  const { state } = await import('../src/state.js');
+  const { guidelineOfDayNumber, guidelineForDay } = await import('../src/guidelineOfDay.js');
+  const { guidelineOfDayIds } = await import('../content/guideline-of-day.js');
+  const { guidelineById } = await import('../src/guidelines.js');
+  const todayId = guidelineForDay(guidelineOfDayIds, guidelineOfDayNumber(Date.now()));
+  const savedDays = () => JSON.parse(state.entries['guideline-of-day'].n).days;
+  ['guideline-of-day', todayId, `marked-${todayId}`, `quiz-order-${todayId}`].forEach((id) => {
+    delete state.entries[id];
+  });
+  await openActivities();
+  const card = $('.guideline-of-day');
+  const guideline = guidelineById(todayId);
+  assert.equal($('.guideline-of-day__title').textContent, `${guideline.n} ${guideline.t}`);
+  assert.ok(
+    card.compareDocumentPosition($('.today-study')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+    'above Today’s study',
+  );
+  assert.equal($('.guideline-of-day__read').getAttribute('href'), `#${todayId}`);
+  assert.ok($('[data-action="guideline-of-day-quiz"], [data-action="guideline-of-day-read"]'));
+  // Reviewed (marked Review) 2 days ago: offered again first.
+  state.entries[todayId] = { s: 'v', n: '', t: 1 };
+  state.entries[`marked-${todayId}`] = { s: 'i', n: String(Date.now() - 2 * 86400000), t: 1 };
+  await openActivities();
+  assert.match(
+    $('.guideline-of-day').textContent,
+    /This is today's guideline of the\s+day\. You reviewed it on/,
+  );
+  click($('[data-action="guideline-of-day-anyway"]'));
+  assert.equal($('.guideline-of-day__title').textContent, `${guideline.n} ${guideline.t}`);
+  assert.equal($('[data-action="guideline-of-day-anyway"]'), null, 'no offer once chosen');
+  delete state.entries['guideline-of-day'];
+  await openActivities();
+  click($('[data-action="guideline-of-day-another"]'));
+  const [other] = Object.values(savedDays());
+  assert.equal(other.other, true);
+  assert.notEqual(other.id, todayId);
+  assert.match($('.guideline-of-day').textContent, /in place of the guideline of the day/);
+  assert.equal(
+    $('.guideline-of-day__read').getAttribute('href'),
+    `#${other.id}`,
+    'kept for the day',
+  );
+  [todayId, `marked-${todayId}`, 'guideline-of-day'].forEach((id) => delete state.entries[id]);
+});
+
+test('Guideline of the day: the quiz finishes it with a score; "I\'ve read it" skips the streak (GD-9, GD-12)', async () => {
+  const { state } = await import('../src/state.js');
+  const { guidelineOfDayNumber } = await import('../src/guidelineOfDay.js');
+  const day = guidelineOfDayNumber(Date.now());
+  const chooseForToday = (id) => {
+    const note = JSON.stringify({ days: { [day]: { id, other: true } } });
+    state.entries['guideline-of-day'] = { s: 'i', n: note, t: 1 };
+  };
+  chooseForToday('cpg-3-8');
+  await openActivities();
+  assert.ok($('.guideline-of-day__outline li'), 'the headings as an outline');
+  click($('[data-action="guideline-of-day-quiz"]'));
+  await sleep(30);
+  assert.equal(dom.window.location.hash, '#guideline-quiz');
+  assert.match($('.quiz-left').textContent, /^Ventricular Tachycardia · step 1/, 'the whole quiz');
+  while (!state.guidelineQuiz.finished) {
+    const step = state.guidelineQuiz.steps[state.guidelineQuiz.index];
+    if (step.kind === 'order') {
+      playRoundPerfectly(step);
+      click($('[data-action="guideline-quiz-check"]'));
+    } else {
+      const right = step.choices.indexOf(step.answer);
+      click($(`[data-action="guideline-quiz-pick"][data-choice="${right}"]`));
+    }
+    click($('[data-action="guideline-quiz-next"]'));
+  }
+  assert.deepEqual(JSON.parse(state.entries['guideline-of-day'].n).days[day], {
+    id: 'cpg-3-8',
+    other: true,
+    done: true,
+    score: 100,
+  });
+  await openActivities();
+  assert.equal($('.guideline-of-day__done').textContent, 'Done today ✓ · 100%');
+  // A guideline without a quiz: "I've read it" marks the day done but adds no streak day.
+  chooseForToday('cpg-1-2');
+  delete state.entries['study-streak'];
+  await openActivities();
+  assert.match($('.guideline-of-day').textContent, /doesn't\s+count for your streak/);
+  click($('[data-action="guideline-of-day-read"]'));
+  assert.equal($('.guideline-of-day__done').textContent, 'Done today ✓');
+  assert.equal(state.entries['study-streak'], undefined, 'no streak day');
+  delete state.entries['guideline-of-day'];
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('guidelines without a guideline quiz have no Quiz this guideline link', async () => {
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
