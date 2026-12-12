@@ -39,6 +39,7 @@
     "src/motion.js",
     "src/navigation.js",
     "src/practiceLevels.js",
+    "src/pushSetup.js",
     "src/questionEdits.js",
     "src/queue.js",
     "src/queueState.js",

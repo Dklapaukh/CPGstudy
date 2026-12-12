@@ -1,0 +1,48 @@
+// Tests for web push set-up (src/pushSetup.js, feature 33 GD-C): which devices need the
+// "Add to Home Screen" prompt, its 30 quiet days, the key bytes, and the web app files.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { isAppleMobile, installPromptNeeded, keyBytes } from '../src/pushSetup.js';
+import { PUSH_PUBLIC_KEY } from '../src/constants.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15';
+const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_2) AppleWebKit/605.1.15';
+const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120';
+
+test('iPhones and iPads (which say Macintosh but have touch) are Apple mobiles', () => {
+  assert.equal(isAppleMobile(IPHONE, 5), true);
+  assert.equal(isAppleMobile(MAC, 5), true, 'an iPad');
+  assert.equal(isAppleMobile(MAC, 0), false, 'a Mac');
+  assert.equal(isAppleMobile(ANDROID, 5), false);
+});
+
+test('the prompt shows on Apple mobiles outside the Home Screen app, then rests 30 days', () => {
+  const now = Date.parse('2026-12-20T00:00:00Z');
+  const base = { isApple: true, isHomeScreenApp: false, closedAt: 0, now };
+  assert.equal(installPromptNeeded(base), true);
+  assert.equal(installPromptNeeded({ ...base, isHomeScreenApp: true }), false);
+  assert.equal(installPromptNeeded({ ...base, isApple: false }), false);
+  assert.equal(installPromptNeeded({ ...base, closedAt: now - 29 * DAY_MS }), false);
+  assert.equal(installPromptNeeded({ ...base, closedAt: now - 30 * DAY_MS }), true);
+});
+
+test('the public key is a 65-byte uncompressed P-256 point', () => {
+  const bytes = keyBytes(PUSH_PUBLIC_KEY);
+  assert.equal(bytes.length, 65);
+  assert.equal(bytes[0], 4);
+});
+
+test('the web app manifest, icons and service worker are in place', () => {
+  const manifest = JSON.parse(readFileSync('manifest.webmanifest', 'utf8'));
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.scope, './', 'relative, so the preview gets its own');
+  manifest.icons.forEach((icon) => assert.ok(readFileSync(icon.src).length > 0));
+  const page = readFileSync('index.html', 'utf8');
+  assert.match(page, /<link rel="manifest" href="manifest.webmanifest" \/>/);
+  assert.match(page, /<link rel="apple-touch-icon" href="icons\/apple-touch-icon.png" \/>/);
+  const worker = readFileSync('sw.js', 'utf8');
+  assert.match(worker, /addEventListener\('push'/);
+  assert.doesNotMatch(worker, /addEventListener\('fetch'/, 'no caching (feature 7 stays as is)');
+});

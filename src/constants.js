@@ -453,3 +453,11 @@ export const GUIDELINE_OF_DAY_REVIEWED_DAYS = 14;
 // The first day of the first run through the list; no guideline repeats until a run is done
 // (owner, 12 Dec 2026).
 export const GUIDELINE_OF_DAY_FIRST_DAY = '2026-12-13';
+// Guideline of the day reminders (feature 33, GD-C to GD-E): web push. The public key pairs with
+// the private key kept as an Edge Function secret (never in the repo); public by design.
+export const PUSH_PUBLIC_KEY =
+  'BNaAr8VZX46oNLhDBg4xaaJL9WtAc7nFCgOk3YdA9G-1D-OlrWzMbrkV0OG8pUKQ2SN050cmti52-ACMCSxo90k';
+export const SERVICE_WORKER_FILE = 'sw.js';
+// The iPhone "Add to Home Screen" prompt: once closed it stays away this long (GD-C).
+export const INSTALL_PROMPT_CLOSED_KEY = `${KEY_PREFIX}cpg-install-prompt-closed-v1`;
+export const INSTALL_PROMPT_QUIET_DAYS = 30;

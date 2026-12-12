@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-12: Guideline of the day GD-C: web app manifest and icons (Add to Home Screen), a
+  service worker that only shows reminders, and the iPhone prompt rules.
+
 - 2026-12-12: Guideline of the day GD-B: the card at the top of Activities (outline, Read the
   guideline, the whole quiz or "I've read it", offer or swap if reviewed lately), saved per day.
 
