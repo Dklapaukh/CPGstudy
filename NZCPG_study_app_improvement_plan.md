@@ -84,7 +84,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
-| 33   | Guideline of the day: one 2-minute card (summary and 2–3 guideline quiz questions), the same guideline for everyone, weighted to high-risk/low-frequency; counts for the streak; optional shift-start web push with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Planned 12 Dec 2026; waits for 8.3 items 2 to 7 (GD-A to GD-F) |
+| 33   | Guideline of the day: the same guideline for everyone each day from the owner's list; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional shift-start web push with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Planned 12 Dec 2026; decisions made (GD-7 to GD-12); waits for 8.4 items 19 and 20 (GD-A to GD-F) |
 
 ### 8.2 Decisions
 
@@ -117,50 +117,6 @@ Decisions across the whole app:
    `content/practice-level-overrides.js`).
    Option B: leave it as built: Paramedics do not get the Eclampsia card.
 
-**Feature 33, Guideline of the day (`docs/guideline-of-the-day.md`).** Items 2 to 7 are asked
-together at the start of the build chat.
-
-2. **"Same for everyone" and "skip what I reviewed recently" pull apart.** If one user reviewed
-   today's guideline last week, they cannot both get the shared one and skip it.
-   Option A (recommended): one ranked list per day, shared by everyone; each user gets the first
-   guideline on it they have not reviewed in the last 30 days. Most people see the same one;
-   someone who just studied it gets the next.
-   Option B: strictly the same for everyone; "recently" means recently used as guideline of the
-   day (not repeated within 60 days), and what each user reviewed is ignored.
-   Option C: a different guideline for each user, picked from what they have not reviewed.
-3. **Where the summary comes from** (no guideline has one today).
-   Option A (recommended): Claude drafts a 3 to 5 line summary for each of the 85 quiz
-   guidelines from the guideline text; editors check them on the editor page before they show,
-   as with scenarios; a guideline with no checked summary shows its first lines instead.
-   Option B: built from the guideline text with no AI and no review: its first 3 top-level
-   bullets.
-   Option C: no summary: the card shows the guideline's headings and a "Read the guideline"
-   link, then the questions.
-4. **Clash with UX-A ("a quiz covers a whole guideline; no 5-question or shortened play") and
-   guidelines with no quiz.**
-   Option A (recommended): guideline of the day is the one exception to UX-A: 2 or 3 questions
-   finish the card and count for the streak; "Do the whole quiz" is offered after. Only the 85
-   guidelines with a quiz are used.
-   Option B: the same exception, and guidelines without a quiz are used too: summary only, with
-   "I've read it" to finish (counts for the streak).
-   Option C: keep UX-A: the card shows the summary and starts the whole guideline quiz; only
-   finishing that counts.
-5. **When "the start of a shift" is** (rosters store days, not times).
-   Option A (recommended): one time chosen with the reminder (default 06:45), sent on on-shift
-   days only.
-   Option B: two times, day shift and night shift, with the user choosing which applies each
-   cycle day (more set-up, fits 4 on, 4 off with 2 days and 2 nights).
-   Option C: a fixed 07:00 for everyone, no time setting.
-6. **Reminders without a roster.** Someone with "No roster" or days of the week only.
-   Option A (recommended): no roster means every day is a shift day, except days marked off.
-   Option B: the reminder can only be turned on once a roster is set.
-7. **Who sets "high-risk, low-frequency".**
-   Option A (recommended): Claude drafts a weight per guideline (high, normal) in
-   `content/guideline-of-day-weights.js`, the owner checks the list once, and editors can change
-   it later on the editor page.
-   Option B: the owner writes the list of high-risk, low-frequency guidelines.
-   Option C: worked out from the guideline text (red flags, ICP-only medicines), no list.
-
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
@@ -188,6 +144,15 @@ says it is done.
 17a. Done 11 Dec 2026: Claude added `all_mentor_links` and the owner's right to link anyone
     (`assign_mentor`, `unassign_mentor`) to the live Supabase through the owner's connector.
 17. Done 11 Dec 2026: the owner checked MV-N on the preview; released with item 18.
+
+**Guideline of the day (feature 33)**
+
+19. Choose the guidelines to include (GD-11). Reply in a chat with their numbers (for example
+    "3.1, 3.4, 8.2 to 8.6"); guidelines without a quiz can be included, but finishing one does not
+    count for the streak. Claude can send the full list of 180 with which ones have a quiz.
+20. Give the shift start times for the 4 on, 4 off shifts (GD-10): for each of Green, Red,
+    Brown and Blue, the start time of each of its 4 days on (day shifts and night shifts if they
+    differ). Custom, 3 on, 3 off and days-of-the-week rosters enter their own time in the app.
 
 **Supabase checks (Supabase > SQL Editor)**
 
@@ -330,7 +295,8 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    page changes (MV-N to MV-S, `docs/manager.md`) were released 11 Dec 2026 (late evening).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
-7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): planned 12 Dec 2026.
-   Build chat asks 8.3 items 2 to 7 first, then GD-A to GD-E; GD-F (team totals) later.
+7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): planned and decided
+   12 Dec 2026. GD-A to GD-D can be built now; GD-A needs the owner's guideline list (8.4 item
+   19) before it shows anything, GD-E the 4:4 shift times (8.4 item 20). GD-F (team totals) later.
 
-Open owner questions: 8.3 items 1 to 7.
+Open owner questions: 8.3 item 1.
