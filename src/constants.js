@@ -439,3 +439,17 @@ export const DAYS_OFF_MARKED_KEPT = 500;
 
 // Two taps closer together than this are a double tap; a single tap waits this long.
 export const DOUBLE_TAP_MS = 300;
+
+// Guideline of the day (feature 33, docs/guideline-of-the-day.md): one extra entry (note = JSON
+// { days: { day number: { id, ... } } }), the last GUIDELINE_OF_DAY_DAYS_KEPT days kept.
+export const GUIDELINE_OF_DAY_ENTRY_ID = 'guideline-of-day';
+export const GUIDELINE_OF_DAY_DAYS_KEPT = 90;
+// The day turns over at 06:00 New Zealand time for everyone, so a night shift sees one guideline
+// (GD-18).
+export const GUIDELINE_OF_DAY_TIME_ZONE = 'Pacific/Auckland';
+export const GUIDELINE_OF_DAY_START_HOUR = 6;
+// Someone who reviewed today's guideline this recently is offered another (GD-7).
+export const GUIDELINE_OF_DAY_REVIEWED_DAYS = 14;
+// The first day of the first run through the list; no guideline repeats until a run is done
+// (owner, 12 Dec 2026).
+export const GUIDELINE_OF_DAY_FIRST_DAY = '2026-12-13';

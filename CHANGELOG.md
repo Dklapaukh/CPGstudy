@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-12: Guideline of the day GD-A: the daily pick (06:00 NZ, shuffled runs with no repeats
+  until every guideline has had its turn), the 2-week offer and the list of all 180 guidelines.
 - 2026-12-12: Planned Guideline of the day (feature 33, `docs/guideline-of-the-day.md`), owner's
   decisions GD-7 to GD-23 recorded (random daily pick, reminders on chosen days off); ready to build.
 
