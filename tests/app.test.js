@@ -239,16 +239,18 @@ test('the status buttons and notes come after the guideline text, before related
   }
 });
 
-test('there is no Incomplete button and the guideline shows it is not marked yet', () => {
+test('there is no Incomplete button and no line under the buttons until marked', () => {
   assert.equal($$('[data-action="set-status"]').length, 2);
   assert.equal($('[data-status="i"]'), null);
-  assert.match($('#marked-line').textContent, /^Not marked yet/);
+  assert.equal($('#marked-line').textContent, '');
+  assert.ok($('.save-hint .sync-status').hidden, 'no "Saved" before anything is changed');
   assert.match($('.ai-notice').textContent, /made with AI.*official NZCPG app/);
 });
 
 test('changing status and notes saves, then shows Saved', async () => {
   click($('.status-button--complete'));
-  assert.match($('#marked-line').textContent, /^Marked complete \d{1,2} \w{3} \d{4} · press again/);
+  assert.match($('#marked-line').textContent, /^Marked complete \d{1,2} \w{3} \d{4}$/);
+  assert.equal($('.save-hint .sync-status').hidden, false);
   assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
   assert.ok($('.status-button--complete .status-button__tick'), 'Complete carries a drawn tick');
   assert.equal($('.sync-status').textContent, 'Saving…');

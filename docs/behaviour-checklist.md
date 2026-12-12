@@ -14,7 +14,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - A link to a guideline opened on a first visit opens it in the demo (AC-A, `tests/firstVisitLink.test.js`).
 - Opening a guideline shows all content; headings fold and unfold by tap, Enter or Space;
   Previous and Next open the guidelines either side, none before the first or after the last.
-- Changing status and notes saves, showing "Saving…" then "Saved". With empty notes, Complete
+- Changing status and notes saves, showing "Saving…" then "Saved" (nothing before a change on
+  that guideline). Under the status buttons only "Marked complete <date>" once marked, no
+  instructions. With empty notes, Complete
   shows "Add a note?" (no keyboard) and Review puts the cursor in the notes.
 - Review or Complete sets the marked date on the list row; opening or editing notes does not.
 - The made-with-AI, study-only notice shows on the sign-in, list and guideline screens.

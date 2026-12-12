@@ -114,12 +114,13 @@ function testLinkHtml(guideline) {
     }`;
 }
 
-/** The line under the status buttons: when the guideline was last marked, or how to mark it. */
+/** The line under the status buttons: when the guideline was last marked, or nothing. */
 function markedLineText(guidelineId) {
   const markedAt = markedTime(state.entries, guidelineId);
-  if (!markedAt) return 'Not marked yet · press Review or Complete when studied';
+  // No instructions under the buttons (owner, 13 Dec 2026): only when it was marked, if it was.
+  if (!markedAt) return '';
   const prefix = MESSAGES.MARKED_PREFIX[getStatus(state.entries, guidelineId)];
-  return `${prefix} ${formatUpdatedDate(markedAt)} · press again to update`;
+  return `${prefix} ${formatUpdatedDate(markedAt)}`;
 }
 
 /** The link to the previous or next guideline, or an empty spacer at either end. */
@@ -161,7 +162,7 @@ export function renderGuidelineDetail(index) {
       <textarea id="notes-input" maxlength="${MAX_ENTRY_NOTE_LENGTH}"
         placeholder="Notes for this guideline (what you covered, what to revisit)"
         >${escapeHtml(entry.n || '')}</textarea>
-      <div class="save-hint"><span id="updated-date">${updated}</span><span class="sync-status"></span></div>
+      <div class="save-hint"><span id="updated-date">${updated}</span><span class="sync-status" hidden></span></div>
       ${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.BOTTOM)}${testLinkHtml(guideline)}</section>
       <div id="review-panels">${reviewPanelsHtml(guideline)}</div></div>
     <div class="neighbour-nav">${neighbourLinkHtml(guidelines[index - 1], false)}
@@ -186,6 +187,8 @@ export function recordEdit(status, notes) {
   byId('updated-date').textContent = state.storageBlocked
     ? MESSAGES.SAVE_FAILED
     : `Updated ${formatUpdatedDate(timestamp)}`;
+  // "Saved" shows only once something on this guideline was changed, not on every visit.
+  app.querySelector('.save-hint .sync-status').hidden = false;
   updateSyncStatus();
   scheduleSync();
 }

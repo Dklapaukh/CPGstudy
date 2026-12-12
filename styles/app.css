@@ -4358,3 +4358,7 @@ div.today-study {
 .test-again-label + .test-option {
   margin-top: 0.6rem;
 }
+/* Nothing under the status buttons until the guideline is marked. */
+.marked-line:empty {
+  display: none;
+}

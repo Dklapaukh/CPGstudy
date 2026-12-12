@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: A guideline shows "Saved" only after you change something on it, and no "press Review
+  or Complete" instructions under the buttons.
+
 - 2026-12-13: A medicine's test offers every level's test with its card count when your level misses
   cards, and offers them again under "Test again" (MT-J).
 
