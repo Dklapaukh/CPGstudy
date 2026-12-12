@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-12: Tidy-up: the pure roster rules moved from `src/daysOffState.js` to `src/roster.js`
+  (no change in behaviour), so the reminder Edge Function can use them.
+
 - 2026-12-12: Guideline of the day GD-C: web app manifest and icons (Add to Home Screen), a
   service worker that only shows reminders, and the iPhone prompt rules.
 

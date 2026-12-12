@@ -50,6 +50,7 @@
     "src/quizState.js",
     "src/related.js",
     "src/report.js",
+    "src/roster.js",
     "src/scenarioComments.js",
     "src/scenarioEdits.js",
     "src/scenarioLogic.js",
