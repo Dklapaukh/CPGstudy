@@ -114,9 +114,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   email sign-in work, and a real old passcode is brought across: by hand on a phone.
 - Guideline of the day (`tests/guidelineOfDay.test.js`, `tests/app.test.js`,
   `tests/reminderRules.test.js`, `tests/pushSetup.test.js`, `tests/reminderFunction.test.js`):
-  the card above Today's study with the day's guideline (06:00 NZ, no repeats within a run), the
-  2-week offer, Give me another, the whole quiz marking it done with the score, "I've read it"
-  without a streak day; Part time and each weekday's shift in Roster; the reminder group (needs a
+  the card in Today's study's place with the day's guideline (06:00 NZ, no repeats within a run,
+  no medicines), opening the guideline; the 2-week question, Give me another; marking it or
+  finishing its quiz brings Today's study back; Part time and each weekday's shift in Roster; the reminder group (needs a
   roster, Turn on saves this phone, shift times, days off at a time). By hand on a phone, after
   plan 8.4 item 20: Add to Home Screen on an iPhone, a reminder arrives 2 hours into a shift and
   a tap opens Activities; none once the card is done.

@@ -2,16 +2,16 @@
  * Guideline of the day (feature 33, docs/guideline-of-the-day.md): the open tracker's card and
  * its saved days. Saved as one extra entry (GUIDELINE_OF_DAY_ENTRY_ID, note = JSON
  * { days: { day number: { id, other, done, score } } }), uploaded and merged like the streak
- * entry, so two phones on one tracker agree. Finishing the whole guideline quiz counts for the
- * streak through the quiz's own call; "I've read it" (no quiz) marks the day done only (GD-12).
- * Depends on state.js, sync.js, logic.js, guidelines.js, quizDoses.js, guidelineOfDay.js,
+ * entry, so two phones on one tracker agree. It is done once the guideline is marked Review or
+ * Complete or its whole guideline quiz is finished (GD-34); only the quiz counts for the streak,
+ * through the quiz's own call. Until then it takes the place of Today's study (GD-35).
+ * Depends on state.js, sync.js, logic.js, guidelines.js, guidelineOfDay.js,
  * guidelineQuizState.js, content/guideline-of-day.js and constants.js.
  */
 import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
 import { nextTimestamp, markedTime } from './logic.js';
 import { guidelineById } from './guidelines.js';
-import { plainText } from './quizDoses.js';
 import {
   guidelineOfDayNumber,
   guidelineOfDayCard,
@@ -21,9 +21,9 @@ import {
   withDayRecord,
   GUIDELINE_OF_DAY_STATE,
 } from './guidelineOfDay.js';
-import { lastScore, quizzedGuidelines } from './guidelineQuizState.js';
+import { lastScore } from './guidelineQuizState.js';
 import { guidelineOfDayIds } from '../content/guideline-of-day.js';
-import { STATUS, GUIDELINE_OF_DAY_ENTRY_ID, BLOCK } from './constants.js';
+import { STATUS, GUIDELINE_OF_DAY_ENTRY_ID } from './constants.js';
 
 // Only known guidelines are picked, so a stale id in the list never shows an empty card.
 const pickList = () => guidelineOfDayIds.filter((id) => guidelineById(id));
@@ -41,17 +41,7 @@ function reviewedAt(guidelineId) {
   return Math.max(markedTime(state.entries, guidelineId), playedAt);
 }
 
-/** True when the guideline has a guideline quiz. */
-const hasQuiz = (guidelineId) => quizzedGuidelines().some((quizzed) => quizzed.id === guidelineId);
-
-/** A guideline's headings as plain text, for the card's short outline (GD-8). */
-const headingsOf = (guideline) =>
-  guideline.b.filter((block) => block[0] === BLOCK.HEADING).map((block) => plainText(block[1]));
-
-/**
- * Today's card for the open tracker: guidelineOfDayCard's result with the guideline itself,
- * its headings and whether it has a quiz; null when the list is empty.
- */
+/** Today's card for the open tracker: guidelineOfDayCard's result with the guideline itself. */
 export function todayGuidelineCard(now = Date.now()) {
   const day = guidelineOfDayNumber(now);
   const card = guidelineOfDayCard({
@@ -63,7 +53,7 @@ export function todayGuidelineCard(now = Date.now()) {
   });
   const guideline = card && guidelineById(card.id);
   if (!guideline) return null;
-  return { ...card, guideline, headings: headingsOf(guideline), hasQuiz: hasQuiz(card.id) };
+  return { ...card, guideline };
 }
 
 /** Saves today's record, uploaded and merged like any other entry. */
@@ -97,19 +87,16 @@ export function chooseAnotherGuideline() {
   if (id) saveToday({ id, other: true });
 }
 
-/** "I've read it" for a guideline without a quiz: done for the day, but not a streak day. */
-export function markTodayGuidelineRead() {
-  const card = todayGuidelineCard();
-  if (!card || card.hasQuiz || card.state === GUIDELINE_OF_DAY_STATE.DONE) return;
-  saveToday({ id: card.id, other: card.isOther, done: true });
-}
-
 /**
- * Called when a whole guideline quiz is finished: when it was today's guideline and not yet
- * done, the day is marked done with the score (percent), however the quiz was started.
+ * Called when a guideline is marked Review or Complete (no `percent`) or its whole quiz is
+ * finished (the score, percent): when it is today's guideline, the day is saved as done, so
+ * other phones and the reminder sender know. A later quiz adds its score to a marked day.
  */
-export function recordGuidelineOfDayQuiz(guidelineId, percent) {
-  const card = todayGuidelineCard();
-  if (!card || card.id !== guidelineId || card.state === GUIDELINE_OF_DAY_STATE.DONE) return;
-  saveToday({ id: guidelineId, other: card.isOther, done: true, score: percent });
+export function recordGuidelineOfDayDone(guidelineId, percent = null) {
+  const day = guidelineOfDayNumber(Date.now());
+  const saved = savedDays()[day];
+  const id = saved ? saved.id : guidelineForDay(pickList(), day);
+  if (id !== guidelineId || (saved && saved.done && percent === null)) return;
+  const record = { id, other: Boolean(saved && saved.other), done: true };
+  saveToday(percent === null ? record : { ...record, score: percent });
 }

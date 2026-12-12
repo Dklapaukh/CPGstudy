@@ -33,6 +33,13 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
    do goes in 8.4, and the end of each chat lists in the chat the 8.4 items that are new or now
    due, with the exact steps.
 
+### Words
+
+6a. **"Guidelines" means sections 1 to 13, not the medicines** (owner, 13 Dec 2026), when the
+   owner asks for a new feature about guidelines. Medicines are learnt and completed through
+   the Medicines quiz and Medicine test, not a guideline quiz. What exists stays: random
+   guideline picks (Today's study, the random button) still include the medicines.
+
 ### Questions
 
 7. Open questions live in 8.3. Claude asks all the ones relevant to the next step in one

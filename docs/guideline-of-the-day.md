@@ -15,25 +15,25 @@ guideline is pretty high").
 
 - **The pick (`src/guidelineOfDay.js`, pure, tested).** The day turns over at 06:00 New Zealand
   time, so a whole night shift sees one guideline (GD-18). The list (`content/guideline-of-day.js`,
-  every guideline to start with, GD-22) is worked through in runs: each run is a shuffle of the
+  every guideline except the medicines, GD-22, GD-33) is worked through in runs: each run is a shuffle of the
   whole list, so no guideline comes up again until every one has had its turn; then a new
   shuffle starts the next run, never with the guideline the last run ended on (GD-24). The
   shuffle comes from the run's number (from 13 Dec 2026), so every phone has the same guideline.
   Leaving guidelines out of the list later changes the order from then on (GD-25).
+- **The card (`src/views/guidelineOfDayCard.js`).** It takes the place of Today's study on
+  Activities, the same size and look, until today's guideline is done; then Today's study comes
+  back with its usual pick (GD-35). It shows only "Guideline of the day", the guideline's number
+  and name, and "Read it, then mark it or do its quiz"; tapping it opens the guideline.
+- **Done** (GD-34): the guideline is marked Review or Complete, or its whole guideline quiz is
+  finished, from anywhere, that day. Only the quiz counts for the streak (its own
+  `recordQuizFinished`). Marking or finishing saves the day as done (with the quiz score), so
+  other phones and the reminder sender know.
 - **Reviewed in the last 2 weeks.** "Reviewed" means marked Review or Complete or a guideline quiz
-  played. Someone who reviewed today's guideline within 14 days sees "This is today's guideline
-  of the day. You reviewed it on <date>." with "Do it anyway" and "Give me another". The second
-  gives a guideline from the list not reviewed in 14 days (GD-13); the choice is saved, so it
-  stays for the day on every phone (GD-26).
-- **The card (`src/views/guidelineOfDayCard.js`, top of Activities, above Today's study).** The
-  guideline's number and title, up to 6 of its headings with "and N more", a "Read the
-  guideline" link, then:
-  - a guideline with a quiz: "Start the quiz", the whole guideline quiz (UX-A). Finishing it
-    counts for the streak through the quiz's own `recordQuizFinished`. Finishing that
-    guideline's quiz from anywhere else that day also marks the card done (GD-27).
-  - a guideline without a quiz: "This guideline has no quiz, so reading it doesn't count for your
-    streak." and "I've read it", which marks the day done only (GD-12).
-  - once done: "Done today ✓", with the score when there was a quiz.
+  played. Someone who reviewed today's guideline before today and within 14 days sees the card
+  ask "You reviewed it on <date>." with two small buttons, "Do it anyway" and "Give me another"
+  (the card is taller while it asks, GD-36). The second gives a guideline from the list not
+  reviewed in 14 days (GD-13), shown with "In place of the guideline of the day"; the choice is
+  saved, so it stays for the day on every phone (GD-26).
 - **Saved (`src/guidelineOfDayState.js`).** One extra entry per user, `guideline-of-day`, note
   `{ "days": { day number: { id, other, done, score } } }`, the newest 90 days kept, merged like the
   streak entry.
@@ -127,7 +127,7 @@ guideline is pretty high").
   guidelines if needed. I think it's easier to just go for the simple option for now." Replaces
   the shuffled order with no repeats (GD-13) and the owner's pick list (GD-12, which stands for
   quiz-less guidelines not counting for the streak).
-- GD-22 (Claude): the list starts with every guideline, Medicines included; leaving some out
+- GD-22 (Claude, medicines taken out by GD-33): the list starts with every guideline, Medicines included; leaving some out
   is the owner's later job (8.4 item 19).
 - GD-23 (owner, 12 Dec 2026): "include an option to have the daily guideline notification on
   days off as well, this could be customisable so only certain days off." Claude's reading:
@@ -152,3 +152,15 @@ guideline is pretty high").
   encrypting and no guideline name leaves the database.
 - GD-32 (Claude): on an iPhone outside the Home Screen app the "Turn on" button is replaced by the
   how-to, since Safari has no web push there.
+- GD-33 (owner, 13 Dec 2026): "The guidelines should exclude all the medicines." Medicines are
+  out of the list; they are completed through the Medicines quiz and Medicine test.
+- GD-34 (owner, 13 Dec 2026): tapping the card opens the guideline; it is done when marked
+  Review or Complete or its whole quiz is finished. Replaces GD-9's "Start the quiz" button,
+  GD-12's "I've read it" and GD-27.
+- GD-35 (owner, 13 Dec 2026): "I don't think the card needs to have any info about the guideline
+  and it can replace the random guideline in the home screen. It should be the same size and
+  after reading the guideline of the day or marking it as having been read it should go back to
+  being the random guideline card." It takes Today's study's place first, before Medicines and
+  Learn next, until done. Replaces GD-8's outline and "Read the guideline" link.
+- GD-36 (owner, 13 Dec 2026): someone who reviewed it lately is still asked, with two small
+  buttons, though the card is taller while it asks.

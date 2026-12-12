@@ -1,6 +1,7 @@
 /*
  * Guideline of the day (feature 33, docs/guideline-of-the-day.md): the guidelines the daily pick
- * comes from. It starts with every guideline (GD-22); the owner leaves one out by deleting or
+ * comes from: every guideline except the medicines (GD-22, GD-33), which have the Medicines quiz
+ * rather than a guideline quiz. The owner leaves one out by deleting or
  * commenting out its line (8.4 item 19). Each line is a guideline id, then its number and title.
  * Content, not code (style rule 8). Depends on nothing.
  */
@@ -152,51 +153,4 @@ export const guidelineOfDayIds = [
   'cpg-12-16', // 12.16 Adrenal Insufficiency
   'cpg-13-2', // 13.2 Abdominal Pain
   'cpg-13-8', // 13.8 Transient Loss of Consciousness
-  // Medicines
-  'cpg-14-1', // 14.1 Medicines
-  'cpg-14-2', // 14.2 Adenosine
-  'cpg-14-3', // 14.3 Adrenaline
-  'cpg-14-4', // 14.4 Amiodarone
-  'cpg-14-6', // 14.6 Aspirin
-  'cpg-14-7', // 14.7 Atropine
-  'cpg-14-8', // 14.8 Calcium Chloride
-  'cpg-14-49', // 14.49 Cefazolin
-  'cpg-14-9', // 14.9 Ceftriaxone
-  'cpg-14-10', // 14.10 Clopidogrel
-  'cpg-14-11', // 14.11 Droperidol
-  'cpg-14-12', // 14.12 Enoxaparin
-  'cpg-14-13', // 14.13 Fentanyl
-  'cpg-14-15', // 14.15 Glucagon
-  'cpg-14-16', // 14.16 Glucose Gel
-  'cpg-14-50', // 14.50 GTN (Glyceryl Trinitrate) IV
-  'cpg-14-17', // 14.17 GTN (Glyceryl Trinitrate) Spray
-  'cpg-14-20', // 14.20 Hydrocortisone
-  'cpg-14-21', // 14.21 Ibuprofen
-  'cpg-14-22', // 14.22 Ipratropium
-  'cpg-14-23', // 14.23 Ketamine
-  'cpg-14-24', // 14.24 Labetalol
-  'cpg-14-51', // 14.51 Levetiracetam
-  'cpg-14-25', // 14.25 Lignocaine 1%
-  'cpg-14-26', // 14.26 Loratadine
-  'cpg-14-27', // 14.27 Magnesium Sulphate
-  'cpg-14-28', // 14.28 Metaraminol
-  'cpg-14-29', // 14.29 Methoxyflurane
-  'cpg-14-52', // 14.52 Metoprolol Tartrate
-  'cpg-14-31', // 14.31 Midazolam
-  'cpg-14-32', // 14.32 Morphine
-  'cpg-14-33', // 14.33 Naloxone
-  'cpg-14-34', // 14.34 Olanzapine
-  'cpg-14-35', // 14.35 Ondansetron
-  'cpg-14-36', // 14.36 Oxytocin
-  'cpg-14-37', // 14.37 Paracetamol
-  'cpg-14-38', // 14.38 Prednisone and Prednisolone
-  'cpg-14-40', // 14.40 Rocuronium
-  'cpg-14-41', // 14.41 Ropivacaine 0.75%
-  'cpg-14-42', // 14.42 Salbutamol
-  'cpg-14-43', // 14.43 Sodium Bicarbonate 8.4%
-  'cpg-14-44', // 14.44 Suxamethonium
-  'cpg-14-45', // 14.45 Tenecteplase
-  'cpg-14-53', // 14.53 Ticagrelor
-  'cpg-14-46', // 14.46 Tramadol
-  'cpg-14-47', // 14.47 Tranexamic Acid
 ];

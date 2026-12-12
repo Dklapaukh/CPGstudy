@@ -4287,60 +4287,29 @@ ul.sort-piece__text {
   border-left: 4px solid var(--family-scenarios);
 }
 
-/* Guideline of the day (feature 33): a card above Today's study in the guidelines colour, with
-   the guideline's outline, a link to read it and its quiz. */
-.guideline-of-day {
-  margin: 0.4rem 0 0.8rem;
-  padding: 0.9rem 1rem 1rem;
-  border: 1px solid var(--pill-border);
-  border-top: 4px solid var(--colour-green);
-  border-radius: var(--radius-card);
-  background: var(--colour-surface);
-  box-shadow: var(--shadow-card);
+/* Guideline of the day (feature 33): Today's study's card, as a link to the guideline, or with
+   two small buttons when it asks first. */
+a.today-study {
+  box-sizing: border-box;
+  text-decoration: none;
 }
-.guideline-of-day__label {
-  margin: 0;
-  color: var(--colour-accent-text);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.guideline-of-day__title {
-  margin: 0.2rem 0 0.5rem;
-  font-size: 1.15rem;
-}
-.guideline-of-day__note {
-  margin: 0 0 0.6rem;
-  color: var(--colour-muted);
-  font-size: 0.9rem;
-}
-.guideline-of-day__outline {
-  margin: 0 0 0.6rem;
-  padding-left: 1.2rem;
-  font-size: 0.9rem;
-}
-.guideline-of-day__more {
-  color: var(--colour-muted);
-  list-style: none;
-}
-.guideline-of-day__read {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-bottom: 0.4rem;
-  color: var(--colour-accent-text);
-  font-weight: 600;
+div.today-study {
+  box-sizing: border-box;
 }
 .guideline-of-day__choices {
-  display: grid;
+  display: flex;
+  grid-column: 1 / span 2;
   gap: 0.5rem;
+  margin-top: 0.5rem;
 }
-.guideline-of-day__choices .quiz-end-button {
-  margin-top: 0;
-}
-.guideline-of-day__done {
-  margin: 0;
+.guideline-of-day__choice {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   font-weight: 600;
 }
 /* Guideline of the day reminder (feature 33): the shift times it uses, and on an iPhone how to

@@ -3,7 +3,7 @@
  * picks the same guideline each New Zealand day (the day turns over at 06:00), working through
  * the list in a shuffled order so no guideline repeats until the whole list has had its turn;
  * then a new shuffle starts the next run. Someone who reviewed today's guideline in the last
- * 14 days is offered it anyway or another one. Nothing here reads the page or the saved state,
+ * 14 days is asked to do it anyway or have another one; reviewing it today makes it done. Nothing here reads the page or the saved state,
  * so the Edge Function that sends reminders can use it too.
  * Depends on constants.js only.
  */
@@ -105,24 +105,27 @@ export function anotherGuideline({ ids, day, now, reviewedAt, todayId }) {
   return choices[Math.floor(seededRandom(day * ANOTHER_SEED_STEP + 7)() * choices.length)];
 }
 
+/** True when `reviewedAt` (milliseconds, 0 for never) falls on guideline-of-the-day day `day`. */
+const reviewedOnDay = (reviewedAt, day) =>
+  reviewedAt > 0 && guidelineOfDayNumber(reviewedAt) === day;
+
 /**
- * What the card shows on `day`: { state (GUIDELINE_OF_DAY_STATE), id, isOther, score,
- * reviewedAt }. `saved` is that day's saved record ({ id, other, done, score }) or undefined.
- * A saved record keeps the day's guideline; otherwise someone who reviewed today's guideline
- * lately is offered it first. null when the list is empty.
+ * What the card shows on `day`: { state (GUIDELINE_OF_DAY_STATE), id, isOther, reviewedAt }.
+ * `saved` is that day's saved record ({ id, other, done, score }) or undefined. It is done once
+ * saved as done or reviewed (marked Review or Complete, or its quiz played) that day. A saved
+ * record keeps the day's guideline; otherwise someone who reviewed today's guideline in the last
+ * 14 days is asked first. null when the list is empty.
  */
 export function guidelineOfDayCard({ ids, day, now, reviewedAt, saved }) {
-  if (saved) {
-    const state = saved.done ? GUIDELINE_OF_DAY_STATE.DONE : GUIDELINE_OF_DAY_STATE.READY;
-    return { state, id: saved.id, isOther: Boolean(saved.other), score: saved.score ?? null };
-  }
-  const id = guidelineForDay(ids, day);
+  const id = saved ? saved.id : guidelineForDay(ids, day);
   if (id === null) return null;
   const lastReviewed = reviewedAt(id);
-  const state = reviewedLately(lastReviewed, now)
-    ? GUIDELINE_OF_DAY_STATE.OFFER
-    : GUIDELINE_OF_DAY_STATE.READY;
-  return { state, id, isOther: false, score: null, reviewedAt: lastReviewed };
+  const card = { id, isOther: Boolean(saved && saved.other), reviewedAt: lastReviewed };
+  if ((saved && saved.done) || reviewedOnDay(lastReviewed, day)) {
+    return { ...card, state: GUIDELINE_OF_DAY_STATE.DONE };
+  }
+  const isOffer = !saved && reviewedLately(lastReviewed, now);
+  return { ...card, state: isOffer ? GUIDELINE_OF_DAY_STATE.OFFER : GUIDELINE_OF_DAY_STATE.READY };
 }
 
 /** One saved day's record cleaned, or null when it is unreadable. */

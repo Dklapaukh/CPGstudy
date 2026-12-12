@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: Guideline of the day takes Today's study's place until done (marked or its quiz
+  finished), opens the guideline, and leaves out the medicines (GD-33 to GD-36).
+
 - 2026-12-12: Guideline of the day built (GD-A to GD-E, GD-24 to GD-32 recorded); reminder waits for
   the owner's Supabase steps (plan 8.4 item 20).
 

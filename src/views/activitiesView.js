@@ -1,7 +1,7 @@
 /*
  * The Activities tab home: "Today's study" (plan section 14 item 18, NV-O), each quiz on its own
  * row (NV-B), then the Anonymised jobs links once their addresses are real (NV-C).
- * The Guideline of the day card sits above Today's study (feature 33).
+ * The Guideline of the day card takes Today's study's place until it is done (feature 33).
  * Drawn from the state. Depends on quizState.js, todayStudy.js, guidelines.js, logic.js,
  * guidelineOfDayCard.js, templates.js and tabBar.js.
  */
@@ -148,8 +148,7 @@ export function renderActivities() {
   const rows = quizRows().map(activityRowHtml).join('');
   app.innerHTML = `<header class="home-header">${topBarHtml()}</header>
     <div class="page-padding activities-screen"><h1 class="visually-hidden">Activities</h1>
-    ${guidelineOfDayHtml()}
-    ${todayStudyHtml()}
+    ${guidelineOfDayHtml() || todayStudyHtml()}
     <div class="activity-list">${rows}${jobsHtml()}</div>
     </div>${tabBarHtml(TAB.ACTIVITIES)}`;
 }

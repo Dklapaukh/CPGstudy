@@ -11,7 +11,7 @@
 import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
 import { recordQuizFinished } from './streakState.js';
-import { recordGuidelineOfDayQuiz } from './guidelineOfDayState.js';
+import { recordGuidelineOfDayDone } from './guidelineOfDayState.js';
 import { sections } from './guidelines.js';
 import { nextTimestamp } from './logic.js';
 import { relatedLinks } from '../content/related.js';
@@ -216,7 +216,7 @@ export function nextStep() {
     const percent = percentOf(quiz.score, quiz.total);
     saveScore(quiz.guidelineId, percent);
     recordQuizFinished();
-    recordGuidelineOfDayQuiz(quiz.guidelineId, percent);
+    recordGuidelineOfDayDone(quiz.guidelineId, percent);
   }
 }
 

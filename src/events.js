@@ -49,7 +49,7 @@ import { TODAY_STUDY } from './todayStudy.js';
 import {
   keepTodayGuideline,
   chooseAnotherGuideline,
-  markTodayGuidelineRead,
+  recordGuidelineOfDayDone,
 } from './guidelineOfDayState.js';
 import { renderActivities } from './views/activitiesView.js';
 import {
@@ -128,7 +128,10 @@ function changeStatus(button) {
   const notes = byId('notes-input');
   const status = button.dataset.status;
   recordEdit(status, notes.value);
-  if (status !== STATUS.INCOMPLETE) saveMarkedTime(state.currentGuideline.id, Date.now());
+  if (status !== STATUS.INCOMPLETE) {
+    saveMarkedTime(state.currentGuideline.id, Date.now());
+    recordGuidelineOfDayDone(state.currentGuideline.id);
+  }
   showSelectedStatus(status);
   if (status !== STATUS.INCOMPLETE) tickOffQueuedGuideline(state.currentGuideline.id);
   refreshQueueViews();
@@ -491,14 +494,6 @@ function startTodayStudy(button) {
   location.hash = GUIDELINE_QUIZ_HASH;
 }
 
-/** "Start the quiz" on the Guideline of the day card: the whole guideline quiz (GD-9). */
-function startGuidelineOfDayQuiz(button) {
-  state.guidelineQuizReturn = null;
-  state.guidelineQuizChoice = button.dataset.guideline;
-  startGuidelineQuiz(button.dataset.guideline);
-  location.hash = GUIDELINE_QUIZ_HASH;
-}
-
 /** A Guideline of the day choice that changes the card: saves it, then redraws Activities. */
 const changeGuidelineOfDay = (change) => () => {
   change();
@@ -601,10 +596,8 @@ const clickActions = {
   }),
   'quiz-this-guideline': quizOpenGuideline,
   'today-study': startTodayStudy,
-  'guideline-of-day-quiz': startGuidelineOfDayQuiz,
   'guideline-of-day-anyway': changeGuidelineOfDay(keepTodayGuideline),
   'guideline-of-day-another': changeGuidelineOfDay(chooseAnotherGuideline),
-  'guideline-of-day-read': changeGuidelineOfDay(markTodayGuidelineRead),
   'guideline-quiz-start': changeGuidelineQuiz(startChosenGuidelineQuiz, true),
   'guideline-quiz-random': changeGuidelineQuiz(startRandomGuidelineQuiz, true),
   'guideline-quiz-up': changeGuidelineQuiz((button) => moveCardBy(cardIndexOf(button), -1)),

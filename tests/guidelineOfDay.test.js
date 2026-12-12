@@ -54,11 +54,10 @@ test('the pick is the same every time for a day and empty without a list', () =>
   assert.equal(guidelineForDay([], FIRST), null);
 });
 
-test('the list holds every guideline once (GD-22)', () => {
+test('the list holds every guideline once, without the medicines (GD-22, GD-33)', () => {
   assert.equal(new Set(guidelineOfDayIds).size, guidelineOfDayIds.length);
-  const known = new Set(guidelines.map((guideline) => guideline.id));
-  guidelineOfDayIds.forEach((id) => assert.ok(known.has(id), `${id} is not a guideline`));
-  assert.equal(guidelineOfDayIds.length, guidelines.length);
+  const notMedicines = guidelines.filter((guideline) => guideline.sec !== 'Medicines');
+  assert.deepEqual([...guidelineOfDayIds].sort(), notMedicines.map((g) => g.id).sort());
 });
 
 test('reviewed lately means within the last 14 days', () => {
@@ -82,12 +81,16 @@ test('the card offers a guideline reviewed lately, otherwise it is ready', () =>
   assert.equal(guidelineOfDayCard({ ids: [], day, now, reviewedAt: never }), null);
 });
 
-test('a saved record keeps the day’s guideline, done or not', () => {
+test('a saved record keeps the day’s guideline; done once saved done or reviewed that day', () => {
   const card = { ids: IDS, day: FIRST, now: 0, reviewedAt: never };
   const other = guidelineOfDayCard({ ...card, saved: { id: 'g5', other: true } });
-  assert.deepEqual(other, { state: 'ready', id: 'g5', isOther: true, score: null });
+  assert.deepEqual(other, { state: 'ready', id: 'g5', isOther: true, reviewedAt: 0 });
   const done = guidelineOfDayCard({ ...card, saved: { id: 'g5', done: true, score: 80 } });
-  assert.deepEqual(done, { state: 'done', id: 'g5', isOther: false, score: 80 });
+  assert.equal(done.state, 'done');
+  // Marked Complete at 09:00 NZ on the first day: done, not offered (GD-34).
+  const markedToday = () => Date.parse('2026-12-12T20:00:00Z');
+  const today = guidelineOfDayCard({ ...card, now: markedToday() + 1000, reviewedAt: markedToday });
+  assert.equal(today.state, 'done');
 });
 
 test('"Give me another" avoids today and anything reviewed lately, the same all day', () => {
