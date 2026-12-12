@@ -22,6 +22,8 @@
   these questions.
 - A medicine guideline has a "Test this medicine" card below its notes (MT-H), which starts its
   test and leads back to the guideline (`state.medicineTestReturn`, as the guideline quiz's return).
+  When the practice level misses some of its cards it first offers a short test of the level's
+  cards or a full test of them all (MT-I; `startMedicineTest(id, random, everyLevel)`).
 
 ## Decisions
 
@@ -42,4 +44,15 @@
   starts the test at once; the back link, End (before any answer, or after End's question) and
   the end's main button "Back to the guideline" (Test again second) return to the same place on
   the guideline, as the guideline quiz does. So a medicine as Guideline of the day can be tested
-  straight from its guideline (GD-37).
+  straight from its guideline (GD-37). Its subtitle "Every card as multiple choice" was taken
+  off in MT-I.
+- MT-I (owner, 13 Dec 2026, choosing "Option C: Offer the test anyway" for a medicine the
+  chosen practice level does not give: "tell the user that there are no/ missing cards and offer
+  an abridged quiz or the full one"; "We don't need the 'every card as multiple choice' text";
+  Claude for the details): "Test this medicine" shows on every medicine guideline. When the
+  level has all the cards, or every level is chosen, it starts the test at once. When the level
+  misses some, tapping it opens a panel below it: "Your practice level (EMT) has 13 of the 22
+  Adrenaline cards." with "Short test: your level's 13 cards" (main) and "Full test: all 22
+  cards"; with none, "Your practice level (EMT) has no Adenosine cards." and only the full test
+  (main). A full test is named "Adrenaline, all levels" on its screen, Test again repeats it,
+  and its best score is kept under all levels.

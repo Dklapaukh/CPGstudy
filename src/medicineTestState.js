@@ -24,7 +24,7 @@ import {
   parseBestScores,
   withTestScore,
 } from './medicineTest.js';
-import { STATUS, MEDICINE_TEST_ENTRY_PREFIX } from './constants.js';
+import { STATUS, MEDICINE_TEST_ENTRY_PREFIX, ALL_PRACTICE_LEVELS } from './constants.js';
 
 const PERCENT = 100;
 
@@ -79,13 +79,25 @@ function saveTestScore(medicineId, levelKey, percent) {
 const freshQuestion = () => ({ ticked: [], picked: null, checked: false });
 
 /**
- * Starts the test of one medicine. state.medicineTest becomes { medicineId, name, levelKey,
- * questions, index, ticked (option indexes), picked (option index or null), checked, score,
- * finished, isNewBest }.
+ * How many of a medicine's cards the chosen practice level studies, and how many it has in all:
+ * { level, all } (MT-I). The same numbers when every level is chosen.
  */
-export function startMedicineTest(medicineId, random = Math.random) {
+export function medicineCardCounts(medicineId) {
+  const count = (cards) => cards.filter((card) => card.medicineId === medicineId).length;
+  return { level: count(studyCards()), all: count(quizCards()) };
+}
+
+/**
+ * Starts the test of one medicine, at the chosen practice level or, with everyLevel, of all its
+ * cards (MT-I). state.medicineTest becomes { medicineId, name, everyLevel, levelKey, questions,
+ * index, ticked (option indexes), picked (option index or null), checked, score, finished,
+ * isNewBest }.
+ */
+export function startMedicineTest(medicineId, random = Math.random, everyLevel = false) {
   const guideline = guidelineById(medicineId);
-  const testCards = studyCards().filter((card) => card.medicineId === medicineId);
+  const testCards = (everyLevel ? quizCards() : studyCards()).filter(
+    (card) => card.medicineId === medicineId,
+  );
   if (!guideline || testCards.length === 0) return;
   const questions = buildMedicineTest(
     { testCards, allCards: quizCards(), medicineName: guideline.t, namesById: namesById() },
@@ -95,7 +107,8 @@ export function startMedicineTest(medicineId, random = Math.random) {
   state.medicineTest = {
     medicineId,
     name: guideline.t,
-    levelKey: bestScoreKey(getQuizSettings().practiceLevel),
+    everyLevel,
+    levelKey: bestScoreKey(everyLevel ? ALL_PRACTICE_LEVELS : getQuizSettings().practiceLevel),
     questions,
     index: 0,
     score: 0,

@@ -860,7 +860,7 @@ test('Guideline of the day: in Today’s study’s place, asked first if reviewe
   const [other] = Object.values(savedDays());
   assert.equal(other.other, true);
   assert.notEqual(other.id, todayId);
-  assert.match($('.guideline-of-day').textContent, /In place of the guideline of the day/);
+  assert.equal($('.guideline-of-day small'), null, 'no line under the name (MT-I)');
   assert.equal($('.guideline-of-day').getAttribute('href'), `#${other.id}`, 'kept for the day');
   [todayId, `marked-${todayId}`].forEach((id) => delete state.entries[id]);
   await guidelineOfDayDone();
@@ -964,6 +964,51 @@ test('Test this medicine opens its Medicine test and returns to the guideline (M
   assert.equal(state.medicineTest, null);
   assert.equal(state.medicineTestReturn, null);
   delete state.entries['medicine-test-cpg-14-3']; // so the next test's score is a new best
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+test('Test this medicine offers a short or full test when the level misses cards (MT-I)', async () => {
+  const { state } = await import('../src/state.js');
+  const { saveQuizSetting } = await import('../src/quizState.js');
+  saveQuizSetting('practiceLevel', 'EMT');
+  // Some cards at EMT: the card opens the choice instead of the test.
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  assert.equal($('[data-action="test-this-medicine"] small'), null, 'no subtitle');
+  assert.ok($('#test-offer').hidden);
+  click($('[data-action="test-this-medicine"]'));
+  assert.equal(dom.window.location.hash, '#cpg-14-3', 'not started yet');
+  assert.ok(!$('#test-offer').hidden);
+  assert.equal($('[data-action="test-this-medicine"]').getAttribute('aria-expanded'), 'true');
+  assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 22 Adrenaline cards/);
+  assert.match($('[data-action="test-this-medicine-level"]').textContent, /13 cards/);
+  click($('[data-action="test-this-medicine-level"]'));
+  await sleep(30);
+  assert.match($('.quiz-left').textContent, /^Adrenaline · question 1/);
+  assert.equal(state.medicineTest.everyLevel, false);
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  click($('[data-action="test-this-medicine"]'));
+  click($('[data-action="test-this-medicine-all"]'));
+  await sleep(30);
+  assert.match($('.quiz-left').textContent, /^Adrenaline, all levels · question 1/);
+  assert.equal(state.medicineTest.everyLevel, true);
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  assert.equal(state.medicineTest, null, 'going back ended it');
+  // No cards at EMT: still offered, as a full test only.
+  dom.window.location.hash = '#cpg-14-2';
+  await sleep(30);
+  assert.match($('#test-offer p').textContent, /\(EMT\) has no Adenosine cards/);
+  assert.equal($('[data-action="test-this-medicine-level"]'), null);
+  assert.match($('[data-action="test-this-medicine-all"]').textContent, /Full test: all \d+ cards/);
+  saveQuizSetting('practiceLevel', '');
+  dom.window.location.hash = '';
+  await sleep(30);
+  dom.window.location.hash = '#cpg-14-2';
+  await sleep(30);
+  assert.equal($('#test-offer'), null, 'every level chosen: the card starts the test at once');
   dom.window.location.hash = '';
   await sleep(30);
 });

@@ -24,8 +24,8 @@ guideline is pretty high").
   two places, the same card: on Activities in Today's study's place (GD-35), and on the
   Guidelines tab in place of the completion ring and Random guideline button, above Learn next
   (GD-38). Once done, both go back: Today's study with its usual pick, the ring and the button.
-  It shows only "Guideline of the day", the guideline's number and name, and "Read it, then mark
-  it or do its quiz" ("its Medicine test" for a medicine); tapping it opens the guideline, whose bottom has "Quiz
+  It shows only "Guideline of the day" and the guideline's number and name, with no line under
+  them (MT-I); tapping it opens the guideline, whose bottom has "Quiz
   this guideline" or, for a medicine, "Test this medicine" (MT-H).
 - **Done** (GD-34, GD-37): the guideline is marked Review or Complete, its whole guideline quiz is
   finished, or for a medicine its Medicine test is finished, from anywhere, that day. Only the
@@ -35,7 +35,8 @@ guideline is pretty high").
   played. Someone who reviewed today's guideline before today and within 14 days sees the card
   ask "You reviewed it on <date>." with two small buttons, "Do it anyway" and "Give me another"
   (the card is taller while it asks, GD-36). The second gives a guideline from the list not
-  reviewed in 14 days (GD-13), shown with "In place of the guideline of the day"; the choice is
+  reviewed in 14 days (GD-13), on the same card (its "In place of the guideline of the day" line
+  went in MT-I); the choice is
   saved, so it stays for the day on every phone (GD-26).
 - **Saved (`src/guidelineOfDayState.js`).** One extra entry per user, `guideline-of-day`, note
   `{ "days": { day number: { id, other, done, score } } }`, the newest 90 days kept, merged like the

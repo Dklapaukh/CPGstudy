@@ -4330,3 +4330,19 @@ div.today-study {
 .install-prompt ol {
   margin: 0 0 0.5rem;
 }
+
+/* "Test this medicine"'s choice when the practice level misses some of the cards (MT-I). */
+.test-offer {
+  margin-top: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--pill-border);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+}
+.test-offer p {
+  margin: 0;
+}
+.test-offer .quiz-start-button,
+.test-offer .quiz-end-button {
+  margin-top: 0.8rem;
+}

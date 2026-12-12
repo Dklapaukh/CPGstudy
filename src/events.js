@@ -513,15 +513,29 @@ function quizOpenGuideline() {
 }
 
 /**
- * "Test this medicine" on a medicine guideline (MT-H): as quizOpenGuideline, for its Medicine
- * test at the chosen practice level.
+ * Starts a medicine guideline's Medicine test (MT-H): as quizOpenGuideline, at the chosen
+ * practice level or, with everyLevel, of all its cards (MT-I).
  */
-function testOpenMedicine() {
+function testMedicineFromGuideline(everyLevel) {
   if (!state.currentGuideline) return;
   state.medicineTestReturn = currentGuidelinePlace();
   state.medicineTestChoice = state.currentGuideline.id;
-  startMedicineTest(state.currentGuideline.id);
+  startMedicineTest(state.currentGuideline.id, Math.random, everyLevel);
   location.hash = MEDICINE_TEST_HASH;
+}
+
+/**
+ * "Test this medicine": starts the test, or, when the practice level misses some of the
+ * medicine's cards, opens or closes the choice of a short or a full test (MT-I).
+ */
+function testOpenMedicine(button) {
+  const offer = document.getElementById('test-offer');
+  if (!offer) {
+    testMedicineFromGuideline(false);
+    return;
+  }
+  offer.hidden = !offer.hidden;
+  button.setAttribute('aria-expanded', String(!offer.hidden));
 }
 
 /* ---------- Demo streak ---------- */
@@ -608,6 +622,8 @@ const clickActions = {
   }),
   'quiz-this-guideline': quizOpenGuideline,
   'test-this-medicine': testOpenMedicine,
+  'test-this-medicine-level': () => testMedicineFromGuideline(false),
+  'test-this-medicine-all': () => testMedicineFromGuideline(true),
   'today-study': startTodayStudy,
   'guideline-of-day-anyway': changeGuidelineOfDay(keepTodayGuideline),
   'guideline-of-day-another': changeGuidelineOfDay(chooseAnotherGuideline),
@@ -650,7 +666,10 @@ const clickActions = {
   'test-check': changeMedicineTest(marking(checkTicks)),
   'test-pick': changeMedicineTest(marking((button) => pickTestChoice(optionIndexOf(button)))),
   'test-next': changeMedicineTest(nextTestQuestion, true),
-  'test-again': changeMedicineTest(() => startMedicineTest(state.medicineTest.medicineId), true),
+  'test-again': changeMedicineTest(() => {
+    const { medicineId, everyLevel } = state.medicineTest;
+    startMedicineTest(medicineId, Math.random, everyLevel);
+  }, true),
   'test-end': changeMedicineTest(() =>
     askOrEnd(state.medicineTest, medicineTestHasAnswers, endMedicineTest),
   ),

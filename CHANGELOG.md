@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: "Test this medicine" shows at every level, offering a short or full test when the level
+  misses cards; no subtitle on it or line under the guideline of the day (MT-I).
+
 - 2026-12-13: A medicine guideline has "Test this medicine" below its notes, which starts its
   Medicine test and leads back to the guideline (MT-H).
 

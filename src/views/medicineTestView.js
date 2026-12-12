@@ -126,7 +126,7 @@ function questionHtml(question, test) {
     .join('');
   const done = test.index + (test.checked ? 1 : 0);
   return `${progressBarHtml('medicine-test', done, test.questions.length)}
-    <p class="quiz-left">${escapeHtml(test.name)} · question ${test.index + 1} of ${
+    <p class="quiz-left">${escapeHtml(testTitle(test))} · question ${test.index + 1} of ${
       test.questions.length
     } · score ${test.score}</p>
     <h2 class="quiz-prompt">${escapeHtml(question.prompt)}</h2>${blankLineHtml(question)}
@@ -146,11 +146,14 @@ function finishedHtml(test) {
   const percent = Math.round((test.score / test.questions.length) * PERCENT);
   return `<div class="score-ring" role="img" aria-label="Score ${percent}%"
       style="--score-target:${percent}"></div>
-    <p class="quiz-finished">${escapeHtml(test.name)}: ${test.score} of ${
+    <p class="quiz-finished">${escapeHtml(testTitle(test))}: ${test.score} of ${
       test.questions.length
     } (${percent}%)</p>${bestLineHtml(test)}
     ${finishedActionsHtml()}`;
 }
+
+/** The medicine's name, with ", all levels" for a full test chosen over a practice level (MT-I). */
+const testTitle = (test) => (test.everyLevel ? `${test.name}, all levels` : test.name);
 
 /** The link back to the guideline a test was opened from (MT-H), with its button text. */
 const guidelineLinkHtml = (place, cssClass, text) =>
