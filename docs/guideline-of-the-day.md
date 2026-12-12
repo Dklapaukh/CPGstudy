@@ -1,8 +1,7 @@
 # Guideline of the day (feature 33)
 
-**State: planned and decided 12 Dec 2026, not built.** It waits for the owner's list of guidelines to
-include (plan 8.4 item 19, ticked in a Claude Sheet) and the order of the 3 on, 3 off shifts
-(plan 8.3 item 2).
+**State: planned and decided 12 Dec 2026, not built.** Nothing waits on the owner: every guideline is
+in the daily pick until the owner leaves some out (plan 8.4 item 19, optional, any time).
 Codes: GD-.
 
 ## Purpose
@@ -14,11 +13,12 @@ guideline is pretty high").
 
 ## How it will work
 
-- **The pick (pure, tested, `src/guidelineOfDay.js`).** Only guidelines on the owner's list
-  (`content/guideline-of-day.js`, content not code, style rule 8) are used. The list is put in
-  one shuffled order and each New Zealand day (Pacific/Auckland midnight) takes the next one, so
-  every phone gets the same guideline and none comes round again until the whole list has. The day
-  turns over at 06:00 New Zealand time, so a whole night shift sees one guideline (GD-18).
+- **The pick (pure, tested, `src/guidelineOfDay.js`).** Each New Zealand day a guideline is
+  picked at random from the list, the same one on every phone (the random choice comes from the
+  day's number, not from each phone). Any guideline can come up, and one can come up again soon
+  (GD-21). The list (`content/guideline-of-day.js`, content not code, style rule 8) starts with
+  all 180 guidelines; the owner can leave some out later (GD-22). The day turns over at 06:00 New
+  Zealand time, so a whole night shift sees one guideline (GD-18).
 - **Reviewed in the last 2 weeks.** "Reviewed" means marked Review or Complete
   (`src/markedState.js`) or a guideline quiz played. Someone who reviewed today's guideline
   within 14 days is still offered it, with the line "This is today's guideline of the day. You
@@ -44,15 +44,18 @@ score } } }`, the last 90 kept), merged like the streak entry, so two phones on 
   - 4 on, 4 off: days 1 and 2 are day shifts (06:00 to 18:00, reminder 08:00), days 3 and 4
     night shifts (18:00 to 06:00, reminder 20:00) (GD-14).
   - 3 on, 3 off: everyone rotates through 06:00 to 18:00, 10:00 to 22:00 and 21:00 to 07:00
-    (reminders 08:00, 12:00, 23:00), one shift per day on; the order is 8.3 item 2 (GD-15).
+    (reminders 08:00, 12:00, 23:00): day 1 06:00, day 2 10:00, day 3 21:00 (GD-15, GD-21).
   - days of the week: for each weekday worked, 08:30 to 16:30 or 16:30 to 00:30 (reminders 10:30
     or 18:30), chosen per day with the roster (GD-16).
   - part time on a set roster: "Part time: the day I don't work" (day 1 to 4 of 4 on, 4 off, or 1
     to 3 of 3 on, 3 off); the app then knows their days and times, and the streak's days off
     follow it (GD-17). Part-time staff on days of the week just tick fewer days.
   - the times live in `src/constants.js` beside `FOUR_FOUR_SHIFTS`, never typed by users.
-  - sent only on days the roster says are on shift, never on a day off or a day marked off, and
-    not once today's guideline is done.
+  - on shift days only, unless the user turns on "Also on days off" and chooses which: for a
+    cycle roster, which days of the off stretch (for example "Day off 2" and "Day off 3" of 4 on,
+    4 off); for days of the week, which weekdays off. Days off go at one time the user chooses
+    (default 10:00). Days marked off (leave, swaps, sick) get none (GD-23).
+  - never once today's guideline is done.
   - built as web push: a web app manifest and icons; a small service worker that only shows
     notifications and opens the app on a tap (no offline caching, so the "Update now" prompt,
     feature 7, works as it does now); a new table `push_subscriptions` (own rows only, row level
@@ -68,19 +71,19 @@ score } } }`, the last 90 kept), merged like the streak entry, so two phones on 
 
 ## Build order (each a push to `dev`)
 
-1. GD-A: the pick, the 2-week offer and their tests; `content/guideline-of-day.js`, empty until
-   the owner's list (8.4 item 19), so the card stays hidden until then.
+1. GD-A: the pick, the 2-week offer and their tests; `content/guideline-of-day.js` with all 180
+   guidelines.
 2. GD-B: the card, both kinds of finish and the saved entry; behaviour checks in
    `tests/app.test.js`.
 3. GD-C: manifest, icons, service worker and the iPhone prompt.
-4. GD-D: the reminder setting and each roster's shift times and the part-time choice (after 8.3 item 2).
+4. GD-D: the reminder setting and each roster's shift times the part-time choice and the days-off reminders.
 5. GD-E: `push_subscriptions`, the Edge Function and `pg_cron`; owner steps added to 8.4 then.
 6. GD-F (later): team totals in the manager view.
 
 ## Decisions
 
 - GD-1 (owner, 12 Dec 2026): "Same guideline for all users each day" (the weighting and
-  skipping in the first request are replaced by GD-7 and GD-12).
+  skipping in the first request are replaced by GD-7 and GD-21).
 - GD-2 (owner): "It counts towards the study streak (feature 14)", only through a finished quiz
   (GD-9, GD-12).
 - GD-3 (owner): "Optional web push at shift start that respects streak rosters/days off
@@ -104,9 +107,8 @@ score } } }`, the last 90 kept), merged like the streak entry, so two phones on 
 - GD-12 (owner): "I will go through and select all the guidelines that should be included. We'll
   also include guidelines that don't have a quiz but no quiz means the streak doesn't renew."
   The owner's list replaces the high-risk, low-frequency weighting.
-- GD-13 (Claude, closest to the answers): the list is used in one shuffled order with no repeat
-  until all have come up; "Give me another" picks from the list, among guidelines not reviewed
-  in 14 days.
+- GD-13 (Claude): "Give me another" picks from the list, among guidelines not reviewed in 14
+  days.
 - GD-14 (owner, 12 Dec 2026): 4 on, 4 off: days 1 and 2 are day shifts, days 3 and 4 nights
   (option A).
 - GD-15 (owner): 3 on, 3 off: "everyone rotates through" the three shifts.
@@ -116,9 +118,21 @@ score } } }`, the last 90 kept), merged like the streak entry, so two phones on 
 - GD-18 (owner): the guideline of the day changes at 06:00 New Zealand time (option A).
 - GD-19 (owner): "Everyone gets the notification 2 hours into their shift but if they open the
   app before then they can just do it."
-- GD-20 (owner and Claude, 12 Dec 2026): the owner picks the guidelines by ticking Include in a
-  Claude Sheet ("Guideline of the day: pick the guidelines") that lists all 180 with their
+- GD-20 (owner and Claude, 12 Dec 2026): the owner leaves guidelines out by ticking "Leave out"
+  in a Claude Sheet ("Guideline of the day: pick the guidelines") that lists all 180 with their
   section and whether they have a quiz; Claude reads the ticks into
   `content/guideline-of-day.js`. Not by marking Complete on the preview with the owner's own
   account (owner's idea), because those marks are real study records there: they would mix with
   the owner's progress and manager figures, and count as "reviewed" for the 2-week rule.
+- GD-21 (owner, 12 Dec 2026): 3 on, 3 off runs day 1 06:00, day 2 10:00, day 3 21:00 ("Your guess
+  is correct"). "Let's actually just have the daily guideline be completely random so any
+  guideline can be picked but have it as a list so I can go through it at some point and omit
+  guidelines if needed. I think it's easier to just go for the simple option for now." Replaces
+  the shuffled order with no repeats (GD-13) and the owner's pick list (GD-12, which stands for
+  quiz-less guidelines not counting for the streak).
+- GD-22 (Claude): the list starts with every guideline, Medicines included; leaving some out
+  is the owner's later job (8.4 item 19).
+- GD-23 (owner, 12 Dec 2026): "include an option to have the daily guideline notification on
+  days off as well, this could be customisable so only certain days off." Claude's reading:
+  the user picks which roster days off (by day of the off stretch, or weekday), at one time
+  they choose, default 10:00; days marked off as leave get none.

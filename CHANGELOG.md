@@ -6,7 +6,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 ## Unreleased
 
 - 2026-12-12: Planned Guideline of the day (feature 33, `docs/guideline-of-the-day.md`), owner's
-  decisions GD-7 to GD-20 recorded; waits on the 3:3 shift order and the guideline list (Claude Sheet).
+  decisions GD-7 to GD-23 recorded (random daily pick, reminders on chosen days off); ready to build.
 
 ## Release 2026-12-12 (whole-app check fixes)
 

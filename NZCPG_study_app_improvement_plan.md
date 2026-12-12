@@ -84,7 +84,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
-| 33   | Guideline of the day: the same guideline for everyone each day from the owner's list; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional shift-start web push with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Planned 12 Dec 2026; decisions GD-7 to GD-20; waits for 8.3 item 2 and 8.4 item 19 (GD-A to GD-F) |
+| 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Planned and decided 12 Dec 2026 (GD-1 to GD-23); ready to build (GD-A to GD-F) |
 
 ### 8.2 Decisions
 
@@ -117,14 +117,6 @@ Decisions across the whole app:
    `content/practice-level-overrides.js`).
    Option B: leave it as built: Paramedics do not get the Eclampsia card.
 
-**Feature 33, Guideline of the day (`docs/guideline-of-the-day.md`).**
-
-2. **3 on, 3 off: in what order do the shifts come?** Everyone rotates through 06:00, 10:00 and
-   21:00 (GD-15), one per day on.
-   Option A (recommended guess, to be confirmed): day 1 06:00, day 2 10:00, day 3 21:00 (each
-   shift starts later, the usual way a rotation runs forward).
-   Option B: another order, or it changes from one cycle to the next (tell Claude how).
-
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
@@ -155,11 +147,10 @@ says it is done.
 
 **Guideline of the day (feature 33)**
 
-19. Choose the guidelines to include (GD-12, GD-20): open the Claude Sheet "Guideline of the
-    day: pick the guidelines" (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick Include
-    for each one (the "Has a quiz" column shows which count for the streak), then tell Claude
-    "the guideline list is done". Claude reads the ticks; no need to copy anything.
-**Supabase checks (Supabase > SQL Editor)**
+19. Optional, any time: leave guidelines out of Guideline of the day (GD-20, GD-22). Every one
+    is in until then. Open the Claude Sheet "Guideline of the day: pick the guidelines"
+    (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick "Leave out" for each one to drop,
+    then tell Claude "the guideline list is done"; Claude reads the ticks.
 
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
@@ -301,7 +292,6 @@ whole-app check fixes (feature 32, AC-A to AC-D).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): planned and decided
-   12 Dec 2026 (GD-1 to GD-20). Next: GD-A to GD-E; the 3:3 order (8.3 item 2) is needed only
-   for GD-D, and the card shows nothing until the guideline list (8.4 item 19). GD-F later.
+   12 Dec 2026 (GD-1 to GD-23). Next: build GD-A to GD-E; GD-F (team totals) later.
 
-Open owner questions: 8.3 items 1 and 2.
+Open owner questions: 8.3 item 1.
