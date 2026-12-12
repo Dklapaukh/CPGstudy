@@ -82,6 +82,12 @@ function practiceLevelAccess() {
 /** The practice levels a learner can choose, in table order, e.g. ['EMT', 'Paramedic', …]. */
 export const practiceLevels = () => practiceLevelAccess().levels;
 
+/** The cards one practice level studies, or every card for ALL_PRACTICE_LEVELS (MT-J). */
+export const cardsAtLevel = (level) =>
+  level === ALL_PRACTICE_LEVELS
+    ? quizCards()
+    : cardsForLevel(quizCards(), level, practiceLevelAccess());
+
 // The cards of the last practice level asked for, so they are not filtered again on each draw.
 let cachedStudy = { level: null, cards: [] };
 

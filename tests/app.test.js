@@ -968,11 +968,11 @@ test('Test this medicine opens its Medicine test and returns to the guideline (M
   await sleep(30);
 });
 
-test('Test this medicine offers a short or full test when the level misses cards (MT-I)', async () => {
+test('Test this medicine offers each level’s test when the level misses cards (MT-I, MT-J)', async () => {
   const { state } = await import('../src/state.js');
   const { saveQuizSetting } = await import('../src/quizState.js');
   saveQuizSetting('practiceLevel', 'EMT');
-  // Some cards at EMT: the card opens the choice instead of the test.
+  // Some cards at EMT: the card opens the choice of level instead of the test.
   dom.window.location.hash = '#cpg-14-3';
   await sleep(30);
   assert.equal($('[data-action="test-this-medicine"] small'), null, 'no subtitle');
@@ -982,27 +982,39 @@ test('Test this medicine offers a short or full test when the level misses cards
   assert.ok(!$('#test-offer').hidden);
   assert.equal($('[data-action="test-this-medicine"]').getAttribute('aria-expanded'), 'true');
   assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 22 Adrenaline cards/);
-  assert.match($('[data-action="test-this-medicine-level"]').textContent, /13 cards/);
-  click($('[data-action="test-this-medicine-level"]'));
+  const labels = () => $$('.test-option').map((button) => button.textContent.trim());
+  assert.deepEqual(labels(), [
+    'EMT (your level): 13 cards',
+    'Paramedic: 14 cards',
+    'ICP and CCP: 22 cards',
+  ]);
+  assert.ok($('.test-option[data-level="EMT"]').classList.contains('quiz-start-button'), 'main');
+  click($('.test-option[data-level="EMT"]'));
   await sleep(30);
   assert.match($('.quiz-left').textContent, /^Adrenaline · question 1/);
-  assert.equal(state.medicineTest.everyLevel, false);
-  dom.window.location.hash = '#cpg-14-3';
-  await sleep(30);
-  click($('[data-action="test-this-medicine"]'));
-  click($('[data-action="test-this-medicine-all"]'));
-  await sleep(30);
-  assert.match($('.quiz-left').textContent, /^Adrenaline, all levels · question 1/);
-  assert.equal(state.medicineTest.everyLevel, true);
+  assert.equal(state.medicineTest.level, 'EMT');
+  // Finishing offers the levels again, each a new test of that level.
+  for (let i = state.medicineTest.questions.length; i > 0; i--) {
+    if ($('[data-action="test-tick"]')) click($('[data-action="test-check"]'));
+    else click($('[data-action="test-pick"]'));
+    click($('[data-action="test-next"]'));
+  }
+  assert.equal($('a.quiz-start-button').getAttribute('href'), '#cpg-14-3');
+  assert.match($('.test-again-label').textContent, /Test again/);
+  assert.equal($$('[data-action="test-again"]').length, 3);
+  click($('[data-action="test-again"][data-level="ICP"]'));
+  assert.match($('.quiz-left').textContent, /^Adrenaline, ICP · question 1 of/);
+  assert.equal(state.medicineTest.levelKey, 'ICP', 'its best is kept at that level');
+  delete state.entries['medicine-test-cpg-14-3'];
   dom.window.location.hash = '#cpg-14-3';
   await sleep(30);
   assert.equal(state.medicineTest, null, 'going back ended it');
-  // No cards at EMT: still offered, as a full test only.
+  // No cards at EMT: still offered, at the levels that have them.
   dom.window.location.hash = '#cpg-14-2';
   await sleep(30);
   assert.match($('#test-offer p').textContent, /\(EMT\) has no Adenosine cards/);
-  assert.equal($('[data-action="test-this-medicine-level"]'), null);
-  assert.match($('[data-action="test-this-medicine-all"]').textContent, /Full test: all \d+ cards/);
+  assert.deepEqual(labels(), ['ICP and CCP: 8 cards']);
+  assert.ok($('.test-option').classList.contains('quiz-start-button'));
   saveQuizSetting('practiceLevel', '');
   dom.window.location.hash = '';
   await sleep(30);

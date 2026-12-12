@@ -12,8 +12,9 @@ import { scheduleSync, updateSyncStatus } from '../sync.js';
 import { bodyHtml, aiNoticeHtml, quizIconHtml } from './templates.js';
 import { reviewPanelsHtml, refreshQueueViews } from './queueView.js';
 import { quizzedGuidelines } from '../guidelineQuizState.js';
-import { getQuizSettings } from '../quizState.js';
-import { medicineCardCounts } from '../medicineTestState.js';
+import { getQuizSettings, quizMedicines } from '../quizState.js';
+import { medicineTestOptions } from '../medicineTestState.js';
+import { testOptionButtonsHtml } from './medicineTestView.js';
 import { documentInfo } from '../../content/guidelines.js';
 import {
   STATUS,
@@ -80,42 +81,36 @@ function quizLinkHtml(guidelineId, place) {
 
 /**
  * When the chosen practice level misses some of a medicine's cards, what the "Test this
- * medicine" card opens instead of the test (MT-I): how many it has, then a short test of the
- * level's cards (if any) and a full test of them all.
+ * medicine" card opens instead of the test (MT-I, MT-J): how many the level has, then one
+ * button per level's test with its card count, the learner's own (if any) the main one.
  */
-function testOfferHtml(guideline, counts) {
+function testOfferHtml(guideline, offer) {
   const level = escapeHtml(getQuizSettings().practiceLevel);
   const name = escapeHtml(guideline.t);
   const line =
-    counts.level === 0
+    offer.own === 0
       ? `Your practice level (${level}) has no ${name} cards.`
-      : `Your practice level (${level}) has ${counts.level} of the ${counts.all} ${name} cards.`;
-  const short =
-    counts.level === 0
-      ? ''
-      : `<button class="quiz-start-button" type="button" data-action="test-this-medicine-level">
-          Short test: your level’s ${counts.level} cards</button>`;
-  return `<div class="test-offer family--${ACTIVITY_FAMILY.MEDICINES}" id="test-offer" hidden><p>${line}</p>${short}
-    <button class="${short ? 'quiz-end-button' : 'quiz-start-button'}" type="button"
-      data-action="test-this-medicine-all">
-      Full test: all ${counts.all} cards</button></div>`;
+      : `Your practice level (${level}) has ${offer.own} of the ${offer.all} ${name} cards.`;
+  const own = offer.options.find((option) => option.isOwn) || offer.options[0];
+  return `<div class="test-offer family--${ACTIVITY_FAMILY.MEDICINES}" id="test-offer" hidden>
+    <p>${line} Choose a level to test:</p>
+    ${testOptionButtonsHtml(offer.options, 'test-this-medicine-level', own.level)}</div>`;
 }
 
 /**
  * The "Test this medicine" card below the notes of a medicine guideline (MT-H), like the bottom
  * "Quiz this guideline" card but in the medicines' colour with the Medicine test's icon. When
- * the practice level misses some of its cards it opens a choice of test first (MT-I).
+ * the practice level misses some of its cards it opens a choice of level first (MT-I, MT-J).
  */
 function testLinkHtml(guideline) {
-  const counts = medicineCardCounts(guideline.id);
-  if (counts.all === 0) return '';
-  const isMissing = counts.level < counts.all;
-  const opens = isMissing ? ' aria-expanded="false" aria-controls="test-offer"' : '';
+  if (!quizMedicines(true).some((medicine) => medicine.id === guideline.id)) return '';
+  const offer = medicineTestOptions(guideline.id);
+  const opens = offer ? ' aria-expanded="false" aria-controls="test-offer"' : '';
   return `<button class="quiz-link quiz-link--${QUIZ_LINK_PLACE.BOTTOM} family--${ACTIVITY_FAMILY.MEDICINES}"
     type="button" data-action="test-this-medicine"${opens}>${quizIconHtml('clipboard')}
     <span class="activity-row__text"><b>Test this medicine</b></span>
     <span class="quiz-link__arrow" aria-hidden="true">›</span></button>${
-      isMissing ? testOfferHtml(guideline, counts) : ''
+      offer ? testOfferHtml(guideline, offer) : ''
     }`;
 }
 

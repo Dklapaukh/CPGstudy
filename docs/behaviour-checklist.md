@@ -79,8 +79,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Medicine test: the practice level can be changed on its screen; tick questions toggle and
   Check; choice questions mark at once; the end shows the score and the best, and the picker
   shows "best n%". A medicine guideline has "Test this medicine" below its notes: it starts that
-  test, or at a level missing some of its cards first offers "Short test" (the level's) and "Full
-  test" (all; only this with none); Back, End and "Back to the guideline" return to it.
+  test, or at a level missing some of its cards first offers a button per level with its card
+  count (own level main), offered again under "Test again" at the end; Back, End and "Back to
+  the guideline" return to it.
 - End (Guideline quiz, Medicine test, Pick the guideline): with an answer given it asks "End
   now?"; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
 - Scenarios: in Activities; Level 1 to 5 chips; at most two up next (the benchmark set

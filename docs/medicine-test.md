@@ -22,8 +22,9 @@
   these questions.
 - A medicine guideline has a "Test this medicine" card below its notes (MT-H), which starts its
   test and leads back to the guideline (`state.medicineTestReturn`, as the guideline quiz's return).
-  When the practice level misses some of its cards it first offers a short test of the level's
-  cards or a full test of them all (MT-I; `startMedicineTest(id, random, everyLevel)`).
+  When the practice level misses some of its cards it first offers a test at each level, with
+  its card count, and offers them again at the end (MT-I, MT-J; `testLevelOptions` in
+  `medicineTest.js`, `startMedicineTest(id, random, level)`).
 
 ## Decisions
 
@@ -55,4 +56,15 @@
   Adrenaline cards." with "Short test: your level's 13 cards" (main) and "Full test: all 22
   cards"; with none, "Your practice level (EMT) has no Adenosine cards." and only the full test
   (main). A full test is named "Adrenaline, all levels" on its screen, Test again repeats it,
-  and its best score is kept under all levels.
+  and its best score is kept under all levels. The short and full test buttons became one
+  button per level in MT-J.
+- MT-J (owner, 13 Dec 2026: "If there are multiple level options offer all the different options
+  and say how many cards each has, repeating a test should offer the different levels again";
+  Claude for the details): the panel says how many cards the learner's level has, then "Choose a
+  level to test:" and one button per different set of cards, in level order, e.g. "EMT (your
+  level): 13 cards", "Paramedic: 14 cards", "ICP and CCP: 22 cards". Levels that test the same
+  cards share a button; levels with none are left out; "All levels: n cards" is added only when no
+  level has every card. The learner's own level is the main button (the first when it has none).
+  A test at another level is named "Adrenaline, ICP" and its best is kept at that level. At the
+  end of such a test, "Test again" is a label over the same level buttons (under "Back to the
+  guideline" when opened from it); a medicine without the choice keeps the single Test again.

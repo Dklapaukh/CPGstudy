@@ -4346,3 +4346,15 @@ div.today-study {
 .test-offer .quiz-end-button {
   margin-top: 0.8rem;
 }
+/* "Test again" above the level buttons at the end of a test (MT-J). */
+.test-again-label {
+  margin: 1.2rem 0 0;
+  color: var(--colour-muted);
+  font-weight: 600;
+}
+.test-option + .test-option {
+  margin-top: 0.6rem;
+}
+.test-again-label + .test-option {
+  margin-top: 0.6rem;
+}

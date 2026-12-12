@@ -514,24 +514,24 @@ function quizOpenGuideline() {
 
 /**
  * Starts a medicine guideline's Medicine test (MT-H): as quizOpenGuideline, at the chosen
- * practice level or, with everyLevel, of all its cards (MT-I).
+ * practice level or at the level given ('' for every card, MT-I, MT-J).
  */
-function testMedicineFromGuideline(everyLevel) {
+function testMedicineFromGuideline(level) {
   if (!state.currentGuideline) return;
   state.medicineTestReturn = currentGuidelinePlace();
   state.medicineTestChoice = state.currentGuideline.id;
-  startMedicineTest(state.currentGuideline.id, Math.random, everyLevel);
+  startMedicineTest(state.currentGuideline.id, Math.random, level);
   location.hash = MEDICINE_TEST_HASH;
 }
 
 /**
  * "Test this medicine": starts the test, or, when the practice level misses some of the
- * medicine's cards, opens or closes the choice of a short or a full test (MT-I).
+ * medicine's cards, opens or closes the choice of level (MT-I, MT-J).
  */
 function testOpenMedicine(button) {
   const offer = document.getElementById('test-offer');
   if (!offer) {
-    testMedicineFromGuideline(false);
+    testMedicineFromGuideline();
     return;
   }
   offer.hidden = !offer.hidden;
@@ -622,8 +622,7 @@ const clickActions = {
   }),
   'quiz-this-guideline': quizOpenGuideline,
   'test-this-medicine': testOpenMedicine,
-  'test-this-medicine-level': () => testMedicineFromGuideline(false),
-  'test-this-medicine-all': () => testMedicineFromGuideline(true),
+  'test-this-medicine-level': (button) => testMedicineFromGuideline(button.dataset.level),
   'today-study': startTodayStudy,
   'guideline-of-day-anyway': changeGuidelineOfDay(keepTodayGuideline),
   'guideline-of-day-another': changeGuidelineOfDay(chooseAnotherGuideline),
@@ -666,9 +665,11 @@ const clickActions = {
   'test-check': changeMedicineTest(marking(checkTicks)),
   'test-pick': changeMedicineTest(marking((button) => pickTestChoice(optionIndexOf(button)))),
   'test-next': changeMedicineTest(nextTestQuestion, true),
-  'test-again': changeMedicineTest(() => {
-    const { medicineId, everyLevel } = state.medicineTest;
-    startMedicineTest(medicineId, Math.random, everyLevel);
+  // A level button (MT-J) tests that level; the single Test again repeats the same one.
+  'test-again': changeMedicineTest((button) => {
+    const { medicineId, level } = state.medicineTest;
+    const chosen = 'level' in button.dataset ? button.dataset.level : level;
+    startMedicineTest(medicineId, Math.random, chosen);
   }, true),
   'test-end': changeMedicineTest(() =>
     askOrEnd(state.medicineTest, medicineTestHasAnswers, endMedicineTest),

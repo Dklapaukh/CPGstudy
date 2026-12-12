@@ -12,7 +12,8 @@ import { quizMedicines, getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
 import { TICK } from './quizMarkup.js';
 import { TEST_KIND, isRightAnswer } from '../medicineTest.js';
-import { currentTestQuestion, bestTestScore } from '../medicineTestState.js';
+import { currentTestQuestion, bestTestScore, medicineTestOptions } from '../medicineTestState.js';
+import { levelsLabel } from '../practiceLevels.js';
 import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
@@ -152,8 +153,31 @@ function finishedHtml(test) {
     ${finishedActionsHtml()}`;
 }
 
-/** The medicine's name, with ", all levels" for a full test chosen over a practice level (MT-I). */
-const testTitle = (test) => (test.everyLevel ? `${test.name}, all levels` : test.name);
+/**
+ * The medicine's name, with the level tested when it is not the chosen one (MT-I, MT-J):
+ * "Adrenaline, ICP" or "Adrenaline, all levels".
+ */
+const testTitle = (test) =>
+  test.level === getQuizSettings().practiceLevel
+    ? test.name
+    : `${test.name}, ${test.level || 'all levels'}`;
+
+/**
+ * One button per test a medicine offers (MT-J), each with its levels and card count, e.g.
+ * "EMT (your level): 13 cards", "ICP and CCP: 22 cards", "All levels: 22 cards". The one whose
+ * level is `mainLevel` is the main button; none when it is null.
+ */
+export function testOptionButtonsHtml(options, action, mainLevel) {
+  return options
+    .map((option) => {
+      const levels = option.levels.length ? levelsLabel(option.levels) : 'All levels';
+      const own = option.isOwn ? ' (your level)' : '';
+      const cssClass = option.level === mainLevel ? 'quiz-start-button' : 'quiz-end-button';
+      return `<button class="${cssClass} test-option" type="button" data-action="${action}"
+        data-level="${escapeHtml(option.level)}">${escapeHtml(levels)}${own}: ${option.count} cards</button>`;
+    })
+    .join('');
+}
 
 /** The link back to the guideline a test was opened from (MT-H), with its button text. */
 const guidelineLinkHtml = (place, cssClass, text) =>
@@ -165,6 +189,16 @@ const guidelineLinkHtml = (place, cssClass, text) =>
  */
 function finishedActionsHtml() {
   const place = state.medicineTestReturn;
+  const test = state.medicineTest;
+  const offer = medicineTestOptions(test.medicineId);
+  if (offer) {
+    // The level was chosen at the start, so it is offered again (MT-J).
+    const back = place
+      ? guidelineLinkHtml(place, 'quiz-start-button', 'Back to the guideline')
+      : '';
+    return `${back}<p class="test-again-label">Test again</p>
+      ${testOptionButtonsHtml(offer.options, 'test-again', place ? null : test.level)}`;
+  }
   if (!place) {
     return '<button class="quiz-start-button" type="button" data-action="test-again">Test again</button>';
   }

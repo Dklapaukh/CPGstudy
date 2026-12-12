@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: A medicine's test offers every level's test with its card count when your level misses
+  cards, and offers them again under "Test again" (MT-J).
+
 - 2026-12-13: "Test this medicine" shows at every level, offering a short or full test when the level
   misses cards; no subtitle on it or line under the guideline of the day (MT-I).
 

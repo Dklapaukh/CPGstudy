@@ -229,6 +229,42 @@ export function isRightAnswer(question, answer) {
 const ALL_LEVELS_KEY = 'all';
 export const bestScoreKey = (practiceLevel) => practiceLevel || ALL_LEVELS_KEY;
 
+/** What a level's test asks of a card: its id and, for a dose card, which lines are left out. */
+const cardTestKey = (card) =>
+  card.id +
+  (card.otherLevelLines ? `:${card.otherLevelLines.map((l) => (l ? 0 : 1)).join('')}` : '');
+
+/**
+ * The tests a medicine guideline offers when the chosen practice level misses some of its cards
+ * (MT-I, MT-J): one per different set of cards, in level order, e.g. [{ levels: ['EMT'], level:
+ * 'EMT', count: 13, isOwn: true }, { levels: ['ICP', 'CCP'], level: 'ICP', count: 22 }].
+ * Levels that test the same cards share one; levels without any are left out; `level` is the
+ * one the test runs at (the learner's own when it is among them). When no level has every card,
+ * all of them come last as { levels: [], level: '' (every level), count }. Null when the chosen
+ * level has every card or every level is chosen, so the test starts at once.
+ * `cardsByLevel` is { [level]: that level's cards of this medicine }, in level order.
+ */
+export function testLevelOptions({ cardsByLevel, allCards, ownLevel }) {
+  if (!ownLevel || (cardsByLevel[ownLevel] || []).length >= allCards.length) return null;
+  const allKey = allCards.map(cardTestKey).join('|');
+  const options = [];
+  for (const [level, cards] of Object.entries(cardsByLevel)) {
+    if (cards.length === 0) continue;
+    const key = cards.map(cardTestKey).join('|');
+    const same = options.find((option) => option.key === key);
+    if (same) same.levels.push(level);
+    else options.push({ key, levels: [level], level, count: cards.length, isOwn: false });
+  }
+  options.forEach((option) => {
+    if (option.levels.includes(ownLevel)) Object.assign(option, { level: ownLevel, isOwn: true });
+  });
+  if (!options.some((option) => option.key === allKey)) {
+    options.push({ key: allKey, levels: [], level: '', count: allCards.length, isOwn: false });
+  }
+  options.forEach((option) => delete option.key);
+  return options;
+}
+
 /**
  * The best scores saved for one medicine: { [level key]: { best (percent), at (milliseconds) } }.
  * Anything unreadable, or a level whose score is not a number, is left out.
