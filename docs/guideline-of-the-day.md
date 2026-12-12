@@ -15,19 +15,21 @@ guideline is pretty high").
 
 - **The pick (`src/guidelineOfDay.js`, pure, tested).** The day turns over at 06:00 New Zealand
   time, so a whole night shift sees one guideline (GD-18). The list (`content/guideline-of-day.js`,
-  every guideline except the medicines, GD-22, GD-33) is worked through in runs: each run is a shuffle of the
+  every guideline, the medicines included, GD-22, GD-37) is worked through in runs: each run is a shuffle of the
   whole list, so no guideline comes up again until every one has had its turn; then a new
   shuffle starts the next run, never with the guideline the last run ended on (GD-24). The
   shuffle comes from the run's number (from 13 Dec 2026), so every phone has the same guideline.
   Leaving guidelines out of the list later changes the order from then on (GD-25).
-- **The card (`src/views/guidelineOfDayCard.js`).** It takes the place of Today's study on
-  Activities, the same size and look, until today's guideline is done; then Today's study comes
-  back with its usual pick (GD-35). It shows only "Guideline of the day", the guideline's number
-  and name, and "Read it, then mark it or do its quiz"; tapping it opens the guideline.
-- **Done** (GD-34): the guideline is marked Review or Complete, or its whole guideline quiz is
-  finished, from anywhere, that day. Only the quiz counts for the streak (its own
-  `recordQuizFinished`). Marking or finishing saves the day as done (with the quiz score), so
-  other phones and the reminder sender know.
+- **The card (`src/views/guidelineOfDayCard.js`).** Until today's guideline is done it shows in
+  two places, the same card: on Activities in Today's study's place (GD-35), and on the
+  Guidelines tab in place of the completion ring and Random guideline button, above Learn next
+  (GD-38). Once done, both go back: Today's study with its usual pick, the ring and the button.
+  It shows only "Guideline of the day", the guideline's number and name, and "Read it, then mark
+  it or do its quiz" ("its Medicine test" for a medicine); tapping it opens the guideline.
+- **Done** (GD-34, GD-37): the guideline is marked Review or Complete, its whole guideline quiz is
+  finished, or for a medicine its Medicine test is finished, from anywhere, that day. Only the
+  quiz or test counts for the streak, through their own `recordQuizFinished`. Finishing or
+  marking saves the day as done (with the score), so other phones and the reminder sender know.
 - **Reviewed in the last 2 weeks.** "Reviewed" means marked Review or Complete or a guideline quiz
   played. Someone who reviewed today's guideline before today and within 14 days sees the card
   ask "You reviewed it on <date>." with two small buttons, "Do it anyway" and "Give me another"
@@ -127,7 +129,7 @@ guideline is pretty high").
   guidelines if needed. I think it's easier to just go for the simple option for now." Replaces
   the shuffled order with no repeats (GD-13) and the owner's pick list (GD-12, which stands for
   quiz-less guidelines not counting for the streak).
-- GD-22 (Claude, medicines taken out by GD-33): the list starts with every guideline, Medicines included; leaving some out
+- GD-22 (Claude): the list starts with every guideline, Medicines included; leaving some out
   is the owner's later job (8.4 item 19).
 - GD-23 (owner, 12 Dec 2026): "include an option to have the daily guideline notification on
   days off as well, this could be customisable so only certain days off." Claude's reading:
@@ -152,8 +154,7 @@ guideline is pretty high").
   encrypting and no guideline name leaves the database.
 - GD-32 (Claude): on an iPhone outside the Home Screen app the "Turn on" button is replaced by the
   how-to, since Safari has no web push there.
-- GD-33 (owner, 13 Dec 2026): "The guidelines should exclude all the medicines." Medicines are
-  out of the list; they are completed through the Medicines quiz and Medicine test.
+- GD-33 (owner, 13 Dec 2026, replaced by GD-37): medicines left out of the list.
 - GD-34 (owner, 13 Dec 2026): tapping the card opens the guideline; it is done when marked
   Review or Complete or its whole quiz is finished. Replaces GD-9's "Start the quiz" button,
   GD-12's "I've read it" and GD-27.
@@ -164,3 +165,8 @@ guideline is pretty high").
   Learn next, until done. Replaces GD-8's outline and "Read the guideline" link.
 - GD-36 (owner, 13 Dec 2026): someone who reviewed it lately is still asked, with two small
   buttons, though the card is taller while it asks.
+- GD-37 (owner, 13 Dec 2026): "I do want medicines included in the guideline of the day."
+  Replaces GD-33. A medicine is also done when its Medicine test is finished.
+- GD-38 (owner, 13 Dec 2026): "I want guideline of the day to replace the guideline count and
+  random guideline on the home screen", and on Activities too, both "until it's complete"; then
+  the ring and Random guideline button come back.

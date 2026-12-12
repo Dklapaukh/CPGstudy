@@ -6,7 +6,7 @@ import { showPendingCelebration, demoStreakTap } from './views/streakView.js';
 import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
 import { state } from './state.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
-import { showLogin, showSignup, returnToTracker, route } from './navigation.js';
+import { showLogin, showSignup, returnToTracker, route, refreshScreen } from './navigation.js';
 import { renderList } from './views/listView.js';
 import {
   recordEdit,
@@ -51,7 +51,6 @@ import {
   chooseAnotherGuideline,
   recordGuidelineOfDayDone,
 } from './guidelineOfDayState.js';
-import { renderActivities } from './views/activitiesView.js';
 import {
   startGuidelineQuiz,
   moveCardTo,
@@ -494,10 +493,10 @@ function startTodayStudy(button) {
   location.hash = GUIDELINE_QUIZ_HASH;
 }
 
-/** A Guideline of the day choice that changes the card: saves it, then redraws Activities. */
+/** A Guideline of the day choice that changes the card: saves it, then redraws the screen. */
 const changeGuidelineOfDay = (change) => () => {
   change();
-  renderActivities();
+  refreshScreen();
 };
 
 /**

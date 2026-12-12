@@ -94,6 +94,16 @@ test('an account with progress shows 14 sections and 180 guidelines with counts'
   await signIn(SAM);
   assert.equal($$('details.section-group').length, 14);
   assert.equal($$('.guideline-row').length, 180);
+  // Guideline of the day in place of the ring and Random guideline until it is done (GD-38).
+  assert.ok($('.home-card .guideline-of-day'));
+  assert.equal($('.progress-legend'), null);
+  assert.equal($('#random-guideline-button'), null);
+  await guidelineOfDayDone();
+  dom.window.location.hash = '#activities';
+  await sleep(30);
+  dom.window.location.hash = '';
+  await sleep(30);
+  assert.equal($('.guideline-of-day'), null, 'done: the ring is back');
   assert.match($('.progress-legend').textContent, /0 of 180 complete/);
   assert.match($('.app-title').textContent, /^CPG Study/);
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Guidelines');
@@ -852,7 +862,8 @@ test('Guideline of the day: in Today’s study’s place, asked first if reviewe
   assert.notEqual(other.id, todayId);
   assert.match($('.guideline-of-day').textContent, /In place of the guideline of the day/);
   assert.equal($('.guideline-of-day').getAttribute('href'), `#${other.id}`, 'kept for the day');
-  [todayId, `marked-${todayId}`, 'guideline-of-day'].forEach((id) => delete state.entries[id]);
+  [todayId, `marked-${todayId}`].forEach((id) => delete state.entries[id]);
+  await guidelineOfDayDone();
 });
 
 test('Guideline of the day: marking it or finishing its quiz brings Today’s study back (GD-34)', async () => {
@@ -901,7 +912,7 @@ test('Guideline of the day: marking it or finishing its quiz brings Today’s st
   await openActivities();
   assert.equal($('.guideline-of-day'), null);
   if (!state.entries['quiz-order-cpg-3-8']) state.entries['quiz-order-cpg-3-8'] = played;
-  delete state.entries['guideline-of-day'];
+  await guidelineOfDayDone();
   delete state.entries['cpg-1-2'];
   dom.window.location.hash = '';
   await sleep(30);

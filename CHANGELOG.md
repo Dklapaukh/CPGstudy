@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: Guideline of the day also replaces the Guidelines tab's ring and Random button until
+  done; medicines are back in, done by marking or their Medicine test (GD-37, GD-38).
+
 - 2026-12-13: Guideline of the day takes Today's study's place until done (marked or its quiz
   finished), opens the guideline, and leaves out the medicines (GD-33 to GD-36).
 

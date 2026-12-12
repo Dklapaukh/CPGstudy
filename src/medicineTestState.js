@@ -12,6 +12,7 @@ import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
 import { nextTimestamp } from './logic.js';
 import { recordQuizFinished } from './streakState.js';
+import { recordGuidelineOfDayDone } from './guidelineOfDayState.js';
 import { guidelineById } from './guidelines.js';
 import { quizCards, studyCards, quizMedicines, getQuizSettings } from './quizState.js';
 import { tableNames } from './quizCards.js';
@@ -153,6 +154,7 @@ export function nextTestQuestion() {
     const percent = Math.round((test.score / test.questions.length) * PERCENT);
     test.isNewBest = saveTestScore(test.medicineId, test.levelKey, percent);
     recordQuizFinished();
+    recordGuidelineOfDayDone(test.medicineId, percent); // a medicine of the day is done (GD-37)
   }
 }
 

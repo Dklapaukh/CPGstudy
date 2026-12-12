@@ -1,8 +1,9 @@
 /*
  * The Guidelines tab home: a header (top bar, completion ring, random button, To learn row,
- * filters and search) above the sections, then the tab bar.
- * Drawn entirely from the state. Depends on state.js, guidelines.js, logic.js, templates.js and
- * guidelineQuizState.js (the most recent quiz score on each row).
+ * filters and search) above the sections, then the tab bar. Until today's Guideline of the day
+ * is done, its card takes the place of the ring and random button (feature 33, GD-38).
+ * Drawn entirely from the state. Depends on state.js, guidelines.js, logic.js, templates.js,
+ * guidelineOfDayCard.js and guidelineQuizState.js (the most recent quiz score on each row).
  */
 import { state } from '../state.js';
 import { guidelines, sections } from '../guidelines.js';
@@ -19,6 +20,7 @@ import {
   formatUpdatedDate,
 } from '../logic.js';
 import { aiNoticeHtml } from './templates.js';
+import { guidelineOfDayHtml } from './guidelineOfDayCard.js';
 import { queueRowHtml } from './queueView.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
 import { footerHtml, drawUpdateStatus } from './updateView.js';
@@ -97,7 +99,7 @@ function progressHtml(counts, total, justClosed) {
 function homeHeaderHtml(counts, justClosed) {
   return `<header class="home-header">${topBarHtml()}
     <h1 class="visually-hidden">Guidelines</h1>
-    <div class="home-card">${progressHtml(counts, guidelines.length, justClosed)}${queueRowHtml()}</div>
+    <div class="home-card">${guidelineOfDayHtml() || progressHtml(counts, guidelines.length, justClosed)}${queueRowHtml()}</div>
     ${filtersHtml(counts, guidelines.length)}</header>`;
 }
 
@@ -107,7 +109,9 @@ function homeHeaderHtml(counts, justClosed) {
  * The listener is attached here (not in the shared click handler) so this file is self-contained.
  */
 function addRandomGuidelineButtonListener() {
-  app.querySelector('#random-guideline-button').addEventListener('click', () => {
+  const button = app.querySelector('#random-guideline-button');
+  if (!button) return; // the Guideline of the day card is showing instead
+  button.addEventListener('click', () => {
     const openSectionNames = [...app.querySelectorAll('details.section-group[open]')].map(
       (details) => details.dataset.section,
     );

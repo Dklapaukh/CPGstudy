@@ -54,10 +54,9 @@ test('the pick is the same every time for a day and empty without a list', () =>
   assert.equal(guidelineForDay([], FIRST), null);
 });
 
-test('the list holds every guideline once, without the medicines (GD-22, GD-33)', () => {
+test('the list holds every guideline once, the medicines included (GD-22, GD-37)', () => {
   assert.equal(new Set(guidelineOfDayIds).size, guidelineOfDayIds.length);
-  const notMedicines = guidelines.filter((guideline) => guideline.sec !== 'Medicines');
-  assert.deepEqual([...guidelineOfDayIds].sort(), notMedicines.map((g) => g.id).sort());
+  assert.deepEqual([...guidelineOfDayIds].sort(), guidelines.map((g) => g.id).sort());
 });
 
 test('reviewed lately means within the last 14 days', () => {

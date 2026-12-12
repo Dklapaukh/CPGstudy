@@ -8,6 +8,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { startFakeBrowser, fakeAccountDatabase } from './fakeSupabaseBrowser.js';
+import { guidelineOfDayNumber } from '../src/guidelineOfDay.js';
 import {
   SIGNED_IN_BEFORE_KEY,
   SYNC_DELAY_AFTER_EDIT_MS,
@@ -28,6 +29,9 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const database = fakeAccountDatabase([ALEX]);
 const stored = database.rowsOf(ALEX.userId); // Alex's saved entries, as the database holds them
 stored.seed = { s: 'i', n: '', t: 1 }; // so signing in opens the list, not the setup steps
+// Today's Guideline of the day done, so the Guidelines tab shows its ring (GD-38).
+const today = { [guidelineOfDayNumber(Date.now())]: { id: 'cpg-1-1', done: true } };
+stored['guideline-of-day'] = { s: 'i', n: JSON.stringify({ days: today }), t: 1 };
 
 let online = true;
 const phones = {}; // phone name -> its saved data (localStorage), while another phone is in use
