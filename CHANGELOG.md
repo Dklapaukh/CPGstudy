@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: Theme follows the phone until chosen; AI notice only on sign-in, Settings and guideline
+  pages; Scenarios level chips wrap; End is the one way out of a running quiz (UR-Q to UR-T).
 - 2026-12-13: Sign-up: named "CPG Study", short Google note with "Why?", shift optional, Show on
   passwords, clearer header text in dark mode. Plain pop-ups now the app's own box (UR-M to UR-P).
 - 2026-12-13: Search: a guideline found by its text shows the matching line with the words marked

@@ -289,6 +289,11 @@ test('there is no Incomplete button and no line under the buttons until marked',
   assert.equal($('#notes-area').hidden, true, 'with no note the box is closed (UR-E)');
   assert.equal($('#note-prompt').hidden, false, '"Add a note" shows instead');
   assert.match($('.ai-notice').textContent, /made with AI.*official NZCPG app/);
+  assert.equal(
+    $('.ai-notice').previousElementSibling.id,
+    'review-panels',
+    'once, at the bottom of the guideline (UR-R)',
+  );
 });
 
 test('changing status and notes saves, then shows Saved', async () => {
@@ -509,7 +514,9 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   assert.equal($('.quiz-card--just-turned'), null);
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
   assert.ok(stored['quiz-cpg-14-2'], 'the rating is uploaded as the medicine quiz entry');
+  assert.equal($('a.back-link'), null, 'End session is the one way out (UR-T)');
   click($('[data-action="quiz-end"]'));
+  assert.equal($('a.back-link').getAttribute('href'), '#activities', 'the link is back after it');
   // Ended early (UR-C): a plain summary, no rat cheer, with what is left for later.
   assert.equal($('.quiz-finish__heading').textContent, 'Session ended');
   assert.equal($('.quiz-finish__rat'), null, 'no cheer when ended early');
@@ -926,7 +933,9 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   assert.equal(dom.window.location.hash, '#guideline-quiz');
   assert.ok($('.back-link.family--guidelines'), 'the quiz keeps the guidelines colour (NV-Q)');
   assert.match($('.quiz-left').textContent, /^Ventricular Tachycardia · step 1/);
-  assert.equal($('.back-link').getAttribute('href'), '#cpg-3-8');
+  assert.equal($('a.back-link'), null, 'while running End is the one way out (UR-T)');
+  assert.ok($('.back-link--running'), 'the coloured bar stays');
+  assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-3-8', 'End goes back');
   while (!state.guidelineQuiz.finished) {
     const step = state.guidelineQuiz.steps[state.guidelineQuiz.index];
     if (step.kind === 'order') {
@@ -1073,7 +1082,7 @@ test('Test this medicine opens its Medicine test and returns to the guideline (M
   await sleep(30);
   assert.equal(dom.window.location.hash, '#medicine-test');
   assert.match($('.quiz-left').textContent, /^Adrenaline · question 1 of/);
-  assert.equal($('.back-link').getAttribute('href'), '#cpg-14-3');
+  assert.equal($('a.back-link'), null, 'while running End is the one way out (UR-T)');
   assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-14-3', 'End goes back');
   const total = state.medicineTest.questions.length;
   for (let i = 0; i < total; i++) {
@@ -1373,7 +1382,8 @@ test('the Settings screen changes the appearance and sets the review days with t
     select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   };
   const chosen = (name) => $(`[data-appearance="${name}"][aria-pressed="true"]`).dataset.value;
-  assert.equal(chosen('theme'), 'light', 'Light is the default');
+  assert.equal(chosen('theme'), 'phone', 'Match my phone is the default (UR-Q)');
+  assert.ok($('.settings-screen > .ai-notice'), 'the AI notice is at the foot of General (UR-R)');
   assert.deepEqual(
     $$('[data-appearance="textSize"]').map((button) => button.getAttribute('aria-label')),
     ['Small', 'Default', 'Large'],
@@ -1757,6 +1767,7 @@ test('the list footer shows the export date, the last check and the study-aid no
   assert.match(footer, /Guidelines exported 24\.09\.2026/);
   assert.doesNotMatch($('.update-checked-time').textContent, /not yet/);
   assert.match(footer, /Study aid only/);
+  assert.equal($('.ai-notice'), null, 'the AI notice is not on the list (UR-R)');
   assert.equal($('#update-banner').hidden, true);
 });
 

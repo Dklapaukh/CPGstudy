@@ -32,11 +32,12 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
 ## What changes in the app
 
 - The passcode screen becomes a sign-in screen (`src/views/loginView.js`, `renderSignIn`):
-  "Continue with Google" (with Google's "G"), or email and password; "Make an account" asks name, shift, practice level (PL-C), email and a
-  password of at least 8 characters (or Google). The demo stays for visitors who are not signed
+  "Continue with Google" (with Google's "G"), or email and password; "Make an account" asks name, shift (optional, "Skip for now" first, UR-O), practice level
+  (PL-C), email and a password of at least 8 characters (or Google). Password boxes have Show /
+  Hide (UR-P). The banner reads "CPG Study" over "EAS Clinical Practice Guidelines" (UR-N). The demo stays for visitors who are not signed
   in, kept on the phone only.
 - **First sign-in** (`src/accountEvents.js`): after Google, a Welcome step asks the name
-  (Google's to start; it is the name mentors and managers see), the shift and the practice level. Then every new
+  (Google's to start; it is the name mentors and managers see), the shift (optional) and the practice level. Then every new
   account is asked "Do you have an old passcode?"; a passcode that was open on the phone is
   filled in. "I don't have one" skips it; Settings > Account has it too ("Bring its progress"),
   with Sign out.
@@ -70,7 +71,8 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   warning, and a forced sign-out sets changes aside on the phone until the same account signs in.
   The app syncs only with the account its tracker belongs to.
 - Google's account chooser says "continue to ntivdqtfkczabisjbzeh.supabase.co", which looks
-  odd, so a note under every Google button says to expect it. Showing the app's name instead
+  odd, so a note under every Google button says to expect it: one short line, with "Why?"
+  opening the explanation (UR-N, `googleAddressNoteMarkup` in `src/googleLogo.js`). Showing the app's name instead
   needs either a Supabase custom domain (a paid plan and a web address) or Google's branding
   verification (free, but it needs a home page on a domain the owner can verify, and its checker
   often rejects Supabase apps). Kept as a note for now (SB-K).

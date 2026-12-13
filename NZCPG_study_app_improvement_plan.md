@@ -208,6 +208,21 @@ says it is done.
        marked. Tap one: the guideline opens at that line, highlighted for 2 s. Back returns to
        the search.
     Tell Claude anything to change, or "Phase 3 is fine".
+25. On your phone, open the preview and check (UX review Phase 4, UR-M to UR-T):
+    a. Settings › Sign out (or Switch tracker), then Make an account: the green banner reads
+       "CPG Study"; under Continue with Google one line ends "Why?", which opens the rest. The
+       shift starts on "Skip for now". Type a password and tap Show, then Hide. In dark mode the
+       small "Make an account" line in the banner is clear.
+    b. Signed in: turn on Aeroplane mode, mark a guideline Done, then Settings › Sign out: the
+       app's own box asks (Stay is green). Tap Stay, turn Aeroplane mode off.
+    c. Mentoring page: delete a goal, or remove a mentor you can re-add: the same box asks.
+    d. A phone in dark mode that never chose a theme opens dark (Settings › Theme shows Match my
+       phone). The AI notice is gone from the Guidelines list, and at the bottom of a guideline
+       and of Settings.
+    e. Activities › Scenarios on a narrow phone or with Text size Large: Level 5 is whole.
+    f. Start a Guideline quiz: no "‹ Activities" at the top while it runs; End is the way out,
+       and the link is back on the finish screen.
+    Tell Claude anything to change, or "Phase 4 is fine".
 
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
@@ -322,7 +337,8 @@ Most important first. Phase 1 (items 1 to 3) built 13 Dec 2026 on `dev` (UR-A to
 waiting for the owner on the preview (8.4 item 22). Phase 2 (items 4 to 6) built 13 Dec 2026 on
 `dev` (UR-E to UR-H), waiting for the owner on the preview (8.4 item 23). Phase 3 (items 7
 and 8) built 13 Dec 2026 on `dev` (UR-I to UR-L), waiting for the owner on the preview (8.4
-item 24). Phases: 1 = items 1 to 3; 2 = items 4 to 6; 3 = items 7 and 8;
+item 24). Phase 4 (items 9 to 11) built 13 Dec 2026 on `dev` (UR-M to UR-T), waiting for the
+owner on the preview (8.4 item 25): the last phase. Phases: 1 = items 1 to 3; 2 = items 4 to 6; 3 = items 7 and 8;
 4 = items 9 to 11. Each phase's design questions are asked at its start (ux-phase skill).
 
 1. **Install and offline. Built (UR-A).** Manifest, icons and theme-color exist since GD-C (on `dev`), but the
@@ -340,10 +356,10 @@ item 24). Phases: 1 = items 1 to 3; 2 = items 4 to 6; 3 = items 7 and 8;
 7. **Medicine test answers. Built (UR-I, UR-J).** Answers of several lines lose their bullets; the longest is usually
    the right one.
 8. **Search results. Built (UR-K, UR-L).** Show the matching line of text.
-9. **Sign-up.** Name differs from "CPG Study"; the Supabase address explanation; the shift
+9. **Sign-up. Built (UR-N to UR-P).** Name differs from "CPG Study"; the Supabase address explanation; the shift
    question; no show-password; dark-mode contrast of the header's small text.
-10. **Pop-ups.** Plain `confirm` in `src/navigation.js` and the mentoring code.
-11. **Polish.** Theme defaults to Light, not Match my phone; the AI warning on every screen; the
+10. **Pop-ups. Built (UR-M).** Plain `confirm` in `src/navigation.js` and the mentoring code.
+11. **Polish. Built (UR-Q to UR-T).** Theme defaults to Light, not Match my phone; the AI warning on every screen; the
     Level 5 chip cut off on Scenarios; two ways out of a running quiz.
 
 ## 13. Where things stand
@@ -395,7 +411,10 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    UR-A to UR-D) on `dev` 13 Dec 2026, waiting for the owner on the preview (8.4 item 22).
    Phase 2 (notes, related +, Learn next screen; UR-E to UR-H) done on `dev` 13 Dec 2026,
    waiting for the owner on the preview (8.4 item 23). Phase 3 (test answers, search lines;
-   UR-I to UR-L) done on `dev` 13 Dec 2026, waiting for the owner on the preview (8.4 item 24);
-   Phase 4 (8.6 items 9 to 11) next: `/ux-phase 4`.
+   UR-I to UR-L) done on `dev` 13 Dec 2026, waiting for the owner on the preview (8.4 item 24).
+   Phase 4 (sign-up, the app's own ask-first box, polish; UR-M to UR-T in
+   `docs/list-and-settings.md`) done on `dev` 13 Dec 2026, waiting for the owner on the preview
+   (8.4 item 25). That is the last phase: once all four are live, move 8.6 into a record in
+   `docs/list-and-settings.md`.
 
 Open owner questions: 8.3 item 1.

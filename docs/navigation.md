@@ -64,7 +64,8 @@ Owner, 8 Dec 2026, from the mockup:
   tab; the big heading above the filters goes.
 - NV-I: "To learn" opens from a row at the bottom of the progress card on Guidelines.
 - NV-J: the tab bar shows on both tab homes, guideline pages, Settings and each quiz's start
-  screen, and is hidden while a round, test or scenario is running (End is the way out).
+  screen, and is hidden while a round, test or scenario is running (End is the way out). Since
+  UR-T (`list-and-settings.md`) the top link is hidden too while a quiz runs.
 - NV-K: "Quiz this guideline" appears under the guideline's title and again below the notes.
 - This replaces Phase 2's "design the home screen once" step and covers Phase 2 items 2 to 5.
 

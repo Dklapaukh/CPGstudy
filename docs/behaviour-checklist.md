@@ -6,8 +6,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 
 - Sign in with an email and password; a wrong password (or an email with no account) shows the
   message and keeps the email.
-- A first visit opens the demo with Make an account; signing up asks the shift and opens the new
-  account (`tests/signup.test.js`). The sign-in screen offers "Try the demo".
+- A first visit opens the demo with Make an account; signing up offers the shift (optional, UR-O)
+  and opens the new account (`tests/signup.test.js`). The sign-in screen offers "Try the demo".
+  The banner reads "CPG Study"; the Google note is one line with "Why?" (UR-N); Show / Hide
+  shows and hides the password (UR-P).
 - List shows 14 sections and 180 guidelines with correct counts; sections stay as left (by hand).
 - Filters (All, Incomplete, Needs review, Complete) and search; a search lists title and number
   matches first under "Best matches" (AC-D). A row found by its text shows the matching line
@@ -20,13 +22,19 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   instructions. With empty notes only "Add a note" shows (no box, no "Updated" or "Saved"; UR-E,
   UR-F); it opens the box, Complete leaves it closed and Review opens it with the cursor.
 - Review or Complete sets the marked date on the list row; opening or editing notes does not.
-- The made-with-AI, study-only notice shows on the sign-in, list and guideline screens.
+- The made-with-AI, study-only notice shows on the sign-in and sign-up screens, at the foot of
+  Settings › General and at the bottom of each guideline page, not on the list (UR-R).
+- Signing out or switching with unsent changes, removing a mentor and deleting a mentoring item
+  ask in the app's own box; Stay or Keep leaves things as they were (UR-M).
+- While a quiz, test, round or Medicines quiz session runs, End is the only way out: no top link
+  and no tab bar (UR-T, NV-J). Theme follows the phone until chosen (UR-Q).
+- Scenarios' five level chips are never cut off (UR-S, by hand at a narrow width).
 - The report button is under every screen, names the screen it is on (AC-B) and the page holds
   no whole email address.
 - Every page carries the same Content Security Policy and nothing the app does is blocked by it
   (`tests/security.test.js`; by hand: no "Content Security Policy" errors in the browser console).
 - Mentoring space (`tests/mentoring.test.js`): a mentor sees the mentee's sections and progress
-  cards; a goal is added, checked in on, achieved and deleted; a debrief uses the template
+  cards; a goal is added, checked in on, achieved and deleted (after the box asks); a debrief uses the template
   headings and warns about patient details; on a phone, the Overview's cards reach every section
   and "‹ Home" leads back (MS-X); a form with a problem keeps what was typed (MS-Y); the header has the Settings cog only, and
   coming back to the page reads the space again unless a form is open (MS-Z); Settings opened

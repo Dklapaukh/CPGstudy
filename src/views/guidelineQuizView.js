@@ -18,7 +18,7 @@ import {
 } from '../guidelineQuizState.js';
 import { orderHeadHtml, markedRoundHtml, choiceQuestionHtml, cardTextHtml } from './quizMarkup.js';
 import { CARD_LIST } from '../guidelineQuizState.js';
-import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { guidelineQuizHasAnswers } from '../endCheck.js';
@@ -232,7 +232,8 @@ export function renderGuidelineQuizScreen() {
   const end = quiz ? endButtonHtml(quiz) : '';
   const isRunning = Boolean(quiz && !quiz.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
-  app.innerHTML = `${backLinkHtml()}
+  const topBar = activityTopBarHtml(ACTIVITY_FAMILY.GUIDELINES, isRunning, backLinkHtml());
+  app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} guideline-quiz-screen${marks}"><h1 class="quiz-title">Guideline quiz</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

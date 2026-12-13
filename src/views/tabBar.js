@@ -114,6 +114,15 @@ export const activitiesBackLinkHtml = (family) =>
   `<a class="back-link family--${family}" href="#${ACTIVITIES_HASH}">‹ Activities</a>`;
 
 /**
+ * The coloured bar at the top of an activity: its back link (`linkHtml`), or while a round, test
+ * or session is running the bar alone, so End is the one way out (UR-T, like NV-J's tab bar).
+ */
+export const activityTopBarHtml = (family, isRunning, linkHtml) =>
+  isRunning
+    ? `<div class="back-link back-link--running family--${family}" aria-hidden="true">&nbsp;</div>`
+    : linkHtml;
+
+/**
  * The tab bar under an activity's screen, or nothing while a round, test or scenario is
  * running, so a stray tap cannot leave it; its End button is the way out (NV-J).
  */

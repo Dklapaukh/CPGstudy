@@ -16,6 +16,7 @@ import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
 import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
 import { escapeHtml, initialsOf } from '../logic.js';
+import { aiNoticeHtml } from './templates.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
 import { reminderHtml, attachReminder } from './reminderView.js';
@@ -188,7 +189,7 @@ function appearanceHtml() {
 /**
  * The General tab, in this order: Appearance; Study (practice level, the Medicines quiz's daily
  * amounts, review after, roster, the reminder);
- * People (mentors, staff pages); then the account or tracker.
+ * People (mentors, staff pages); then the account or tracker, and the AI notice (UR-R).
  */
 function generalHtml(days) {
   const study =
@@ -201,7 +202,7 @@ function generalHtml(days) {
   return `${appearanceHtml()}
     ${settingsSectionHtml('study', 'Study', settingsCardHtml(study))}
     ${settingsSectionHtml('people', 'People', settingsCardHtml(people, 'settings-people'))}
-    ${trackerGroupHtml()}`;
+    ${trackerGroupHtml()}${aiNoticeHtml()}`;
 }
 
 /**

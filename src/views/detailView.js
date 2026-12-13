@@ -239,9 +239,9 @@ export function renderGuidelineDetail(index) {
       <div class="guideline-meta">CPG EAS ${guideline.n} St John New Zealand<br>
         Uncontrolled document exported ${documentInfo.exportedOn}<br>
         ${documentInfo.sourceLine}</div></div>
-    <div class="page-padding">${statusButtonsHtml(status, STATUS_PLACE.TOP)}${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.TOP)}${aiNoticeHtml()}<div class="guideline-body">${bodyHtml(guideline.b)}</div>
+    <div class="page-padding">${statusButtonsHtml(status, STATUS_PLACE.TOP)}${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.TOP)}<div class="guideline-body">${bodyHtml(guideline.b)}</div>
       ${progressSectionHtml(guideline, status)}
-      <div id="review-panels">${reviewPanelsHtml(guideline)}</div></div>
+      <div id="review-panels">${reviewPanelsHtml(guideline)}</div>${aiNoticeHtml()}</div>
     <div class="neighbour-nav">${neighbourLinkHtml(guidelines[index - 1], false)}
       ${neighbourLinkHtml(guidelines[index + 1], true)}</div>${undoBarHtml()}${tabBarHtml(TAB.GUIDELINES)}`;
   window.scrollTo(0, 0);

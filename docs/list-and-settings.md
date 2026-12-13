@@ -17,7 +17,7 @@
 - Settings has two tabs, General and Data, as a segmented control. General is in the "Clinical
   clean" look (SR-A): small uppercase headings over white cards of rows, in this order.
   APPEARANCE (this phone only, `src/theme.js`): Theme as three buttons (Light, Dark, Match my
-  phone), Text size as three "A"s (Small, Default, Large), Font as a dropdown. STUDY: Review
+  phone; Match my phone until one is chosen, UR-Q), Text size as three "A"s (Small, Default, Large), Font as a dropdown. STUDY: Review
   after Complete (a button showing the days, 0 = off, up to 180, shared with the tracker, that
   opens the wheel with Done, so scrolling the page never turns it), Roster, and the Guideline of
   the day reminder. PEOPLE: Mentors; Staff pages (Manager page for a manager or the owner, Editor
@@ -144,3 +144,32 @@
   scrolled to that point (a third of the way down), its fold opened, highlighted for 2 s and then
   fading over `--motion-settle`; with less motion it simply goes. Only the opening the row was
   tapped for; the back link returns to the search as before.
+
+UX review Phase 4 (plan 8.6 items 9 to 11), owner, 13 Dec 2026:
+
+- UR-M (item 10, "App-styled box"): the phone's plain confirm is gone. Switching or signing out
+  with unsent changes, removing a mentor or mentee, and deleting a mentoring item ask in the
+  app's own box (`src/askFirst.js`, a `dialog`): the question, a line of detail, a filled safe
+  button (Stay or Keep) and the other choice in red text. Escape, the back gesture or a tap
+  outside keeps things as they are. It rises in over `--motion-settle`.
+- UR-N (item 9, "Short line + 'Why?'"): the note under every Google button is "Google may show a
+  <address> address." with "Why?" opening the rest (a `details`, no script). Not asked: the
+  sign-in and sign-up banner reads "CPG Study" over "EAS Clinical Practice Guidelines", as the
+  home top bar (NV-H) and the installed app; the tab title is "CPG Study"; the banner's small
+  line is full white (it was 4.1:1 on the dark-mode green, now 5.1:1).
+- UR-O (item 9, "Same list, optional"): the shift drop-down at sign-up and in the first Google
+  step starts on "Skip for now"; skipping saves no roster (as "Not on a shift roster"), set later
+  in Settings › Roster.
+- UR-P (item 9, not asked): Show / Hide inside every password box (sign-in, Make an account and
+  the staff sign-in), `src/passwordField.js`; the box changes type in place, so typing stays.
+- UR-Q (item 11, not asked): the theme follows the phone until one is chosen; Light is still
+  listed first. Replaces MV-N's "Light stays the default theme".
+- UR-R (item 11, "Also on guideline pages"): the AI notice shows on the sign-in, Make an account
+  and first-sign-in screens, at the foot of Settings › General, and once at the bottom of each
+  guideline page; not on the Guidelines list (its footer keeps "Study aid only").
+- UR-S (item 11, not asked): the Scenarios level chips share the row and wrap when they no longer
+  fit (a narrow phone, larger text or a wider font) instead of being cut off.
+- UR-T (item 11, "End only"): while a Guideline quiz, Medicine test, Pick the guideline round or
+  Medicines quiz session runs, the top bar keeps its colour but loses its link, so End is the one
+  way out (as NV-J hides the tab bar); the link is back on the start and finish screens.
+  Scenarios keep their "‹ Scenarios" link: they have no End.

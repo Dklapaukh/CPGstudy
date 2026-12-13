@@ -14,7 +14,7 @@ import { TICK } from './quizMarkup.js';
 import { TEST_KIND, isRightAnswer } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore, medicineTestOptions } from '../medicineTestState.js';
 import { levelsLabel } from '../practiceLevels.js';
-import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
@@ -254,7 +254,8 @@ export function renderMedicineTestScreen() {
   const end = endButtonHtml(test);
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
-  app.innerHTML = `${backLinkHtml()}
+  const topBar = activityTopBarHtml(ACTIVITY_FAMILY.MEDICINES, isRunning, backLinkHtml());
+  app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES} medicine-test-screen${marks}"><h1 class="quiz-title">Medicine test</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

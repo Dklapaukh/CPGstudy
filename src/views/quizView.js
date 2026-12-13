@@ -33,7 +33,7 @@ import {
   QUIZ_MILESTONE_STEP,
   ACTIVITY_FAMILY,
 } from '../constants.js';
-import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass, markJustChanged } from '../motion.js';
 
@@ -328,7 +328,9 @@ export function renderQuizScreen() {
         state.quiz.practiceMedicineId ? 'practice' : 'session'
       }</button>`
     : '';
-  app.innerHTML = `${activitiesBackLinkHtml(ACTIVITY_FAMILY.MEDICINES)}
+  const family = ACTIVITY_FAMILY.MEDICINES;
+  const topBar = activityTopBarHtml(family, Boolean(card), activitiesBackLinkHtml(family));
+  app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES}"><h1 class="quiz-title">Medicines quiz</h1>
     <span class="sync-status"></span>${body()}${end}</div>${activityTabBarHtml(Boolean(card))}`;
   window.scrollTo(0, 0);

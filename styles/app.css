@@ -4374,19 +4374,20 @@ ul.sort-piece__text {
   margin: 0 0 0.6rem;
 }
 /* The six level chips share one row and shrink their text to fit a narrow phone. */
+/* The five levels share the row; where they no longer fit (a narrow phone, larger text or a
+   wider font) they wrap rather than being cut off (UR-S). */
 .scenario-level-chips {
-  flex-wrap: nowrap;
   gap: 0.3rem;
 }
 .scenario-level-chips .filter-chip {
   flex: 1 1 auto;
-  min-width: 0;
-  padding: 0.4rem 0.3rem;
-  font-size: clamp(0.7rem, 3vw, 0.9rem);
+  min-width: max-content;
+  padding: 0.4rem 0.5rem;
+  font-size: clamp(0.75rem, 3.4vw, 0.9rem);
   white-space: nowrap;
 }
 /* Larger text: rows of chips wrap instead of being cut off. */
-:root[data-text-size='large'] :is(.home-header .filter-chips, .scenario-level-chips) {
+:root[data-text-size='large'] .home-header .filter-chips {
   flex-wrap: wrap;
 }
 :root[data-text-size='large'] .home-header .filter-chip {
@@ -4878,4 +4879,9 @@ div.today-study {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* The top bar of a running quiz keeps its colour and height without its link (UR-T). */
+.back-link--running {
+  user-select: none;
 }

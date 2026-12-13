@@ -20,7 +20,6 @@ import {
   markedTime,
   formatUpdatedDate,
 } from '../logic.js';
-import { aiNoticeHtml } from './templates.js';
 import { guidelineOfDayHtml } from './guidelineOfDayCard.js';
 import { queueRowHtml } from './queueView.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
@@ -271,7 +270,7 @@ export function renderList() {
     ? `<div class="warning-message">${MESSAGES.STORAGE_BLOCKED}</div>`
     : '';
   app.innerHTML = `${demoBannerHtml()}${homeHeaderHtml(counts, newlyClosed.has(OVERALL_RING_NAME))}
-    <div class="page-padding">${warning}${aiNoticeHtml()}${sectionsHtml(newlyClosed)}${footerHtml()}</div>
+    <div class="page-padding">${warning}${sectionsHtml(newlyClosed)}${footerHtml()}</div>
     ${tabBarHtml(TAB.GUIDELINES)}`;
   app.querySelectorAll('details.section-group').forEach((details) => {
     if (state.openSections[details.dataset.section]) details.open = true;
