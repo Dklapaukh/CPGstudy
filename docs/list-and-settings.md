@@ -30,6 +30,9 @@
 - Search uses the plain words of each guideline and redraws the list 150 ms after typing stops.
   While searching, a "Best matches" card comes first: guidelines whose title holds the search, or
   whose number starts with it ("4.22" not 14.22); the sections below hold the rest (AC-D).
+  A row found by its text (not its title or number) shows the first line holding the search,
+  about 90 characters cut at word ends, the words marked (UR-K, `searchSnippet` in `logic.js`);
+  tapping it opens the guideline at that point, its fold opened, highlighted for 2 s (UR-L).
 - A point's 💬 button shows once the point is tapped (one point at a time; tapping it again
   hides it), and always on a point that has a comment; it is still reached by keyboard and
   screen reader. The 💬 button adds a comment line to the notes and highlights the point. The line
@@ -133,3 +136,11 @@
   "Add a guideline" opens the shared guideline picker on the screen, with Cancel; a tap adds the
   guideline, closes the picker and the new row fades in. Shown when empty and under the list
   while there is room; "Learn next is full." otherwise.
+- UR-K (owner, 13 Dec 2026, UX review item 8, "One line, word highlighted"): under rows found by
+  their text, the line holding the search, about 90 characters around it with … at cut ends,
+  the searched words marked in the review amber. Claude: none when the search spans two lines
+  (the row still shows, as before).
+- UR-L (owner, 13 Dec 2026, UX review item 8, "Jump to the line"): such a row opens the guideline
+  scrolled to that point (a third of the way down), its fold opened, highlighted for 2 s and then
+  fading over `--motion-settle`; with less motion it simply goes. Only the opening the row was
+  tapped for; the back link returns to the search as before.

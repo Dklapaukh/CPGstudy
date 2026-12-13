@@ -15,7 +15,9 @@
   medicine's own names put as "It".
 - A point with lines indented under it (conditions such as Adenosine's "…150/minute, and")
   is kept whole, one line each, up to 300 characters (so Rocuronium's long caution is left out).
-  Other options over 140 characters are not used. Finishing counts the streak day and saves the
+  Its lines show under it as indented "»" bullets, as in the guideline (UR-I).
+  Other options over 140 characters are not used. Wrong answers are picked of similar length to
+  the right ones (UR-J), so the longest option gives nothing away. Finishing counts the streak day and saves the
   score as the best for that medicine and practice level if it beats or equals the saved one
   (`medicine-test-<medicine id>`); the medicine picker shows "best n%" at the chosen level and
   the end shows the best with its date ("new best" when it is). The editor page does not show
@@ -68,3 +70,13 @@
   A test at another level is named "Adrenaline, ICP" and its best is kept at that level. At the
   end of such a test, "Test again" is a label over the same level buttons (under "Back to the
   guideline" when opened from it); a medicine without the choice keeps the single Test again.
+- UR-I (owner, 13 Dec 2026, UX review item 7, "Like the guideline"): a point kept with its
+  conditions shows them under it as indented bullets with the guideline's "»" marker, in the
+  options and when marked ("Missed:" stays on the point's line).
+- UR-J (owner, 13 Dec 2026, UX review item 7, "Similar lengths"): tick and mechanism questions
+  take their wrong answers from those closest in length to the right ones (as a ratio; 4 × the
+  number needed, shuffled, so tests still vary), same filters as before. Claude: the first wrong
+  answer is one of those nearest the longest right answer, so a long right answer is not alone.
+  Measured over every medicine: a clearly longest option (1.5 × the next) that is right fell
+  from about 14% of tick questions to about 2%; overall the longest option is now right less
+  often than by chance (Indications had been 48% against 28%).

@@ -10,7 +10,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   account (`tests/signup.test.js`). The sign-in screen offers "Try the demo".
 - List shows 14 sections and 180 guidelines with correct counts; sections stay as left (by hand).
 - Filters (All, Incomplete, Needs review, Complete) and search; a search lists title and number
-  matches first under "Best matches" (AC-D).
+  matches first under "Best matches" (AC-D). A row found by its text shows the matching line
+  with the words marked, and opens the guideline at that line, highlighted for 2 s (UR-K, UR-L).
 - A link to a guideline opened on a first visit opens it in the demo (AC-A, `tests/firstVisitLink.test.js`).
 - Opening a guideline shows all content; headings fold and unfold by tap, Enter or Space;
   Previous and Next open the guidelines either side, none before the first or after the last.
@@ -88,7 +89,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Pick the guideline: Two or Three guidelines; each named once, heading its box (rows for
   three); a piece can be placed by its name, dragged onto a box and taken back; Change guideline starts
   a round with the one picked; Check marks every piece and gives "n of N right".
-- Medicine test: the practice level can be changed on its screen; tick questions toggle and
+- Medicine test: a point with conditions shows them as "»" bullets under it (UR-I); wrong answers
+  are of similar length (UR-J). The practice level can be changed on its screen; tick questions toggle and
   Check; choice questions mark at once; the end shows the score and the best, and the picker
   shows "best n%". A medicine guideline has "Test this medicine" below its notes: it starts that
   test, or at a level missing some of its cards first offers a button per level with its card
