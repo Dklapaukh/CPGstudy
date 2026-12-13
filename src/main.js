@@ -10,6 +10,7 @@ import { attachEventListeners } from './events.js';
 import { route, showLogin, openDemo, signOut, refreshScreen } from './navigation.js';
 import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
+import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
 import { loadMentorsOnce } from './mentorEvents.js';
 import { refreshTabBar } from './views/tabBar.js';
@@ -30,6 +31,7 @@ function startApp() {
   applyTheme();
   setSyncHandlers({ refreshScreen, signOut });
   attachEventListeners();
+  listenForPasswordToggles();
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;

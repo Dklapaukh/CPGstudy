@@ -91,8 +91,13 @@ export const BLOCK = {
 export const MESSAGES = {
   NO_SIGNAL: 'Couldn’t reach the server. Check your signal and try again.',
   GENERIC_ERROR: 'Something went wrong. Please try again.',
-  UNSENT_CHANGES:
-    'Some changes haven’t uploaded yet. If you switch now they will be lost. Switch anyway?',
+  // Asked in the app's own box (UR-M) before switching or signing out with unsent edits.
+  UNSENT_CHANGES: {
+    question: 'Switch with changes not uploaded?',
+    detail: 'Some changes haven’t uploaded yet. If you switch now they will be lost.',
+    keepLabel: 'Stay',
+    goLabel: 'Switch anyway',
+  },
   STORAGE_BLOCKED:
     'This browser is blocking saved data, so changes can’t be kept on this phone while offline.',
   NAME_NEEDED: 'Please type your name first.',
@@ -363,7 +368,11 @@ export const DEMO_TRACKER_LABEL = 'demo';
 // public by design; the database's row level security rules are what keep data private.
 export const SUPABASE_URL = 'https://ntivdqtfkczabisjbzeh.supabase.co';
 // Shown under each Google button: Google names the sign-in service's address, not the app.
-export const GOOGLE_ADDRESS_NOTE = `Google will say you’re continuing to ${new URL(SUPABASE_URL).host}. That’s this app’s sign-in service (Supabase), so it’s safe to continue. Google shares only your name and email.`;
+// The note under each Google button: one short line, with "Why?" opening the rest (UR-N).
+export const GOOGLE_ADDRESS_NOTE = {
+  short: `Google may show a ${new URL(SUPABASE_URL).host} address.`,
+  why: 'That’s this app’s sign-in service (Supabase), so it’s safe to continue. Google shares only your name and email.',
+};
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
 // The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
 // switch-over, offered back in the "old passcode" step.

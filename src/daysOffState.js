@@ -30,6 +30,7 @@ export {
   customRoster,
   NO_ROSTER_CHOICE,
   CUSTOM_LATER_CHOICE,
+  SKIPPED_ROSTER_CHOICE,
   rosterFromChoice,
   dayOffChecker,
   rangeProblem,

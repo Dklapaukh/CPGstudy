@@ -163,7 +163,7 @@ test('rosterFromChoice reads the sign-up shift choice', () => {
     roster: { pattern: '4:4', shift: 'blue' },
   });
   assert.deepEqual(rosterFromChoice('3:3:4', 100), { roster: { pattern: '3:3', anchor: 97 } });
-  assert.equal(rosterFromChoice('', 100), null, 'nothing chosen');
+  assert.deepEqual(rosterFromChoice('', 100), { roster: null }, 'skipped (UR-O)');
   assert.equal(rosterFromChoice('3:3:9', 100), null);
   assert.equal(rosterFromChoice('4:4:pink', 100), null);
 });

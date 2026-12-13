@@ -100,11 +100,12 @@ test('a first visit opens the demo without any backend', async () => {
 test('Make an account asks name, shift, email and password, then the old passcode', async () => {
   click($('.demo-banner [data-action="show-signup"]'));
   assert.ok($('[data-action="google-sign-in"]'), 'Google is offered');
+  assert.equal($('#signup-shift').value, '', 'the shift starts as Skip for now (UR-O)');
   $('#signup-name').value = 'Alex';
   $('#signup-email').value = 'alex@example.com';
   $('#signup-password').value = 'long-password';
   submit($('#email-signup-form'));
-  assert.match($('.warning-message').textContent, /choose your shift/);
+  assert.match($('.warning-message').textContent, /practice level/, 'the shift may be skipped');
   assert.equal($('#signup-email').value, 'alex@example.com', 'the email is kept');
   $('#signup-password').value = 'long-password';
   $('#signup-shift').value = '4:4:red';
@@ -234,7 +235,15 @@ test('Settings has Sign out, which goes back to the sign-in screen', async () =>
   location.hash = 'settings';
   await sleep(20);
   assert.ok($('[data-action="show-old-passcode"]'), 'the old passcode step is in Settings');
+  const { state } = await import('../src/state.js');
+  state.pendingChanges = { 1.1: { s: 'c', n: '', t: 5 } };
   click($('[data-action="account-sign-out"]'));
+  assert.match($('dialog.ask-first').textContent, /haven’t uploaded yet/, 'asks first (UR-M)');
+  click($('.ask-first__keep'));
+  await sleep(10);
+  assert.ok($('[data-action="account-sign-out"]'), 'Stay keeps the account open');
+  click($('[data-action="account-sign-out"]'));
+  click($('.ask-first__go'));
   await sleep(20);
   assert.ok($('#email-sign-in-form'), 'the sign-in screen shows');
   assert.equal(localStorage.getItem(SUPABASE_SESSION_KEY), null, 'the session is forgotten');

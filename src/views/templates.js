@@ -49,12 +49,15 @@ export function aiNoticeHtml() {
   return `<p class="ai-notice" role="note">${INFO_ICON}<span>${MESSAGES.AI_NOTICE}</span></p>`;
 }
 
-/** The green banner at the top of the login, sign-up and list screens. */
+/**
+ * The green banner at the top of the sign-in and sign-up screens, named as on the home top bar
+ * and the installed app (NV-H, UR-N).
+ */
 export function coverHtml({ labelHtml = '', buttonHtml = '', subtitleHtml }) {
   return `<div class="cover">
     <div class="top-bar"><b class="tracker-label">${labelHtml}</b>${buttonHtml}</div>
-    <h1>Emergency Ambulance Service</h1>
-    <p>Clinical Practice Guidelines</p>
+    <h1>CPG Study</h1>
+    <p>EAS Clinical Practice Guidelines</p>
     <small>${subtitleHtml}</small>
   </div>`;
 }

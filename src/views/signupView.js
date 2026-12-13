@@ -5,16 +5,17 @@
 import { escapeHtml } from '../logic.js';
 import { coverHtml, aiNoticeHtml } from './templates.js';
 import { googleButtonHtml, orEmailHtml, switchScreenHtml } from './loginView.js';
-import { NO_ROSTER_CHOICE, CUSTOM_LATER_CHOICE } from '../daysOffState.js';
+import { NO_ROSTER_CHOICE, CUSTOM_LATER_CHOICE, SKIPPED_ROSTER_CHOICE } from '../daysOffState.js';
 import { ROSTER_PATTERN, FOUR_FOUR_SHIFTS, THREE_THREE_DAY_NAMES } from '../constants.js';
 import { ALL_LEVELS_CHOICE } from '../accountForms.js';
 import { practiceLevels } from '../quizState.js';
+import { passwordFieldMarkup } from '../passwordField.js';
 
 const app = document.getElementById('app');
 
 /**
- * The shift drop-down: each 4:4 shift, each day of the 3:3 cycle, a custom roster (set up later
- * in Settings) or no roster.
+ * The shift drop-down: skip for now (UR-O), each 4:4 shift, each day of the 3:3 cycle, a custom
+ * roster (set up later in Settings) or no roster.
  */
 export function shiftSelectHtml(chosen) {
   const option = (value, text) =>
@@ -25,14 +26,14 @@ export function shiftSelectHtml(chosen) {
   const threeThree = THREE_THREE_DAY_NAMES.map((name, index) =>
     option(`${ROSTER_PATTERN.THREE_THREE}:${index + 1}`, `Today is day ${index + 1} (${name})`),
   );
-  return `<label class="signup-field" for="signup-shift">Your shift, so days off don't break
-      your study streak</label>
-    <select class="text-input" id="signup-shift">${option('', 'Choose your shift')}
+  return `<label class="signup-field" for="signup-shift">Your shift (optional), so days off
+      don't break your study streak</label>
+    <select class="text-input" id="signup-shift">${option(SKIPPED_ROSTER_CHOICE, 'Skip for now')}
     <optgroup label="4 on, 4 off">${fourFour.join('')}</optgroup>
     <optgroup label="3 on, 3 off">${threeThree.join('')}</optgroup>
     ${option(CUSTOM_LATER_CHOICE, 'Custom roster (set it up later in Settings > General)')}
     ${option(NO_ROSTER_CHOICE, 'Not on a shift roster')}</select>
-    <p class="settings-hint">You can change it later in Settings.</p>`;
+    <p class="settings-hint">You can set or change it later in Settings.</p>`;
 }
 
 /**
@@ -69,7 +70,7 @@ function emailSignupHtml({ nameValue, shiftValue, levelValue, emailValue }) {
         autocapitalize="off" spellcheck="false" value="${escapeHtml(emailValue || '')}">
       <label class="signup-field" for="signup-password">Choose a password (at least 8
         characters)</label>
-      <input class="text-input" id="signup-password" type="password" autocomplete="new-password">
+      ${passwordFieldMarkup('signup-password', 'new-password')}
       <button class="button" id="email-signup-button" type="submit">Make my account</button>
     </form>
     ${switchScreenHtml('Already have an account?', 'signup-back', 'Sign in')}`;

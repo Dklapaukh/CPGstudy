@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: Sign-up: named "CPG Study", short Google note with "Why?", shift optional, Show on
+  passwords, clearer header text in dark mode. Plain pop-ups now the app's own box (UR-M to UR-P).
 - 2026-12-13: Search: a guideline found by its text shows the matching line with the words marked
   (UR-K); tapping it opens the guideline at that line, highlighted for 2 s (UR-L).
 - 2026-12-13: Medicine test: a point's conditions show as "»" bullets under it (UR-I), and wrong

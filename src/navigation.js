@@ -56,6 +56,7 @@ import {
   RUN_FOR_MARKER,
   FROM_QUERY,
 } from './constants.js';
+import { askFirst } from './askFirst.js';
 
 const app = document.getElementById('app');
 
@@ -92,12 +93,14 @@ export function returnToTracker() {
 
 /**
  * Leaves the open tracker before an account is opened from the sign-in screen. Asks first
- * when edits are still waiting to upload. Returns false when the person chose to stay.
+ * (UR-M) when edits are still waiting to upload. Resolves false when the person chose to stay.
  */
-export function leaveOpenTracker() {
+export async function leaveOpenTracker() {
   if (!state.passcode) return true;
   // Unsent demo edits are not worth a question: the demo is shared and not anyone's progress.
-  if (pendingCount() && !isDemoTracker() && !confirm(MESSAGES.UNSENT_CHANGES)) return false;
+  if (pendingCount() && !isDemoTracker() && !(await askFirst(MESSAGES.UNSENT_CHANGES))) {
+    return false;
+  }
   clearOpenTracker();
   return true;
 }
@@ -297,12 +300,12 @@ export function enterTracker(keepAddress = false) {
 }
 
 /**
- * Leaves the tracker. A chosen sign-out asks first when edits are still waiting to upload. A
- * forced one (`message` says why) cannot ask, so an account's edits are set aside instead.
+ * Leaves the tracker. A chosen sign-out asks first (UR-M) when edits are still waiting to upload.
+ * A forced one (`message` says why) cannot ask, so an account's edits are set aside instead.
  */
-export function signOut(message) {
+export async function signOut(message) {
   const unsent = pendingCount() > 0 && !isDemoTracker();
-  if (!message && unsent && !confirm(MESSAGES.UNSENT_CHANGES)) return;
+  if (!message && unsent && !(await askFirst(MESSAGES.UNSENT_CHANGES))) return;
   const keep = Boolean(message) && unsent && state.isAccount;
   if (keep) keepUnsentChanges(state.passcode, state.pendingChanges);
   // Only this tracker's own sign-in is ended: another account's belongs to another page.

@@ -8,6 +8,7 @@
  * content/scenario-edits.js and the other files of this folder.
  */
 import { applyTheme } from '../theme.js';
+import { listenForPasswordToggles } from '../passwordField.js';
 import { sections, guidelineById } from '../guidelines.js';
 import { scenarios } from '../../content/scenarios.js';
 import { scenarioEdits } from '../../content/scenario-edits.js';
@@ -644,6 +645,7 @@ window.addEventListener('hashchange', () => {
 });
 
 applyTheme();
+listenForPasswordToggles();
 takeGoogleReturn().then((message) => {
   state.message = message;
   render();

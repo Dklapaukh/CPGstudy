@@ -54,7 +54,7 @@ test('back from Google, a new account is asked its name (Google’s to start) an
   $('#account-name').value = 'Sam Green';
   submit($('#account-details-form'));
   await sleep(20);
-  assert.match($('.warning-message').textContent, /choose your shift/);
+  assert.match($('.warning-message').textContent, /practice level/, 'the shift may be skipped');
   assert.equal($('#account-name').value, 'Sam Green', 'the typed name is kept');
 });
 

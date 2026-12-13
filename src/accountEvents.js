@@ -136,7 +136,7 @@ async function openSignedInAccount(session, signup) {
     );
     return;
   }
-  if (!leaveOpenTracker()) return;
+  if (!(await leaveOpenTracker())) return;
   loadAccount(session.userId, name || session.name, entries);
   if (Object.keys(entries).length > 0) {
     enterTracker();

@@ -149,17 +149,19 @@ export const customRoster = (today, days, todayCycleDay) => ({
   days,
 });
 
-// The sign-up form's shift choice: 'none', 'custom' (set up later in Settings, so nothing is
-// saved yet), '4:4:<shift id>' or '3:3:<today's cycle day>'.
+// The sign-up form's shift choice: '' (skipped, UR-O), 'none', 'custom' (set up later in
+// Settings, so nothing is saved yet), '4:4:<shift id>' or '3:3:<today's cycle day>'.
 export const NO_ROSTER_CHOICE = 'none';
 export const CUSTOM_LATER_CHOICE = 'custom';
+export const SKIPPED_ROSTER_CHOICE = ''; // the shift is optional at sign-up (UR-O)
 
 /**
- * The roster for a sign-up shift choice: { roster } (roster null for 'none'), or null when the
- * choice is empty or not one the form offers.
+ * The roster for a sign-up shift choice: { roster } (roster null when skipped, 'none' or
+ * 'custom'), or null when the choice is not one the form offers.
  */
 export function rosterFromChoice(choice, today) {
-  if (choice === NO_ROSTER_CHOICE || choice === CUSTOM_LATER_CHOICE) return { roster: null };
+  const noRosterYet = [SKIPPED_ROSTER_CHOICE, NO_ROSTER_CHOICE, CUSTOM_LATER_CHOICE];
+  if (noRosterYet.includes(choice)) return { roster: null };
   const [pattern, detail] = [choice.slice(0, 3), choice.slice(4)];
   if (pattern === ROSTER_PATTERN.FOUR_FOUR) {
     const roster = cleanRoster({ pattern, shift: detail });

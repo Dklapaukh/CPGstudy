@@ -9,6 +9,7 @@
  * content/scenario-set-edits.js and constants.js.
  */
 import { applyTheme } from '../theme.js';
+import { listenForPasswordToggles } from '../passwordField.js';
 import { sections } from '../guidelines.js';
 import { plural } from '../logic.js';
 import { scenarios } from '../../content/scenarios.js';
@@ -18,6 +19,7 @@ import { scenarioSets } from '../../content/scenario-sets.js';
 import { scenarioSetEdits } from '../../content/scenario-set-edits.js';
 import { liveSets, SCENARIO_SETS_EDIT_ID } from '../scenarioSets.js';
 import { QUIZ_SECTION_NAME, MENTOR_CODE_MESSAGES } from '../constants.js';
+import { askFirst } from '../askFirst.js';
 import { readAllRows, changeRows, callDatabaseFunction, loadProfileName } from '../supabaseData.js';
 import {
   startStaffGoogleSignIn,
@@ -46,7 +48,13 @@ import { problemHtml } from './markup.js';
 import { newSections, pairRecord, withSectionSeen, readSeen, keepSeen } from './seen.js';
 
 const PAIR_STORAGE_KEY = 'mentoring-pair';
-const DELETE_CHECK = 'Delete this for both of you? This can’t be undone.';
+// Asked in the app's own box (UR-M).
+const DELETE_CHECK = {
+  question: 'Delete this for both of you?',
+  detail: 'This can’t be undone.',
+  keepLabel: 'Keep',
+  goLabel: 'Delete',
+};
 const PROGRESS_FAILED = 'Progress could not be loaded.';
 // Old addresses: Sessions became the Timeline (MS-M).
 const RENAMED_SECTIONS = { sessions: 'timeline' };
@@ -498,8 +506,8 @@ const ACTIONS = {
     const item = findItem(element.dataset.id);
     if (item) changeItem(item.id, { done: !item.done });
   },
-  delete: (element) => {
-    if (confirm(DELETE_CHECK)) {
+  delete: async (element) => {
+    if (await askFirst(DELETE_CHECK)) {
       saveChange(() => changeRows(itemAddress(element.dataset.id), 'DELETE'));
     }
   },
@@ -534,6 +542,7 @@ document.addEventListener('visibilitychange', () => {
 
 state.section = sectionFromAddress();
 applyTheme();
+listenForPasswordToggles();
 takeGoogleReturn().then((message) => {
   state.message = message;
   render();

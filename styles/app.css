@@ -178,13 +178,13 @@ h1 {
 .cover p {
   margin: 0.1rem 0;
   font-weight: 400;
-  opacity: 0.85;
 }
+/* Full white, not faded: faded small text fell below 4.5:1 on the dark-mode green (UR-N). */
 .cover small {
   display: block;
   margin-top: 0.8rem;
   font-size: 0.8rem;
-  opacity: 0.85;
+  font-weight: 500;
 }
 .top-bar {
   display: flex;
@@ -4780,4 +4780,102 @@ div.today-study {
 }
 .permission-steps ol {
   padding-left: 1.2rem;
+}
+
+/* The app's own "are you sure?" box (UR-M, src/askFirst.js): in the middle of the screen, the
+   safe choice filled, the other in red text. It rises in like other arriving things (MO-A). */
+.ask-first {
+  width: min(22rem, calc(100% - 2rem));
+  padding: 1.2rem 1.1rem 0.6rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 16px;
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
+  animation: ask-first-in var(--motion-settle) var(--motion-ease);
+}
+.ask-first::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.ask-first__question {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+.ask-first__detail {
+  margin: 0 0 1rem;
+  color: var(--colour-muted);
+  line-height: 1.45;
+}
+.ask-first__buttons {
+  display: grid;
+  gap: 0.2rem;
+}
+.ask-first__go {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--colour-danger-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--motion-press) var(--motion-ease);
+}
+.ask-first__go:active {
+  transform: scale(var(--press-scale));
+}
+@keyframes ask-first-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The note under a Google button (UR-N): one short line; "Why?" opens the rest. */
+.address-note {
+  margin: 0 0 0.8rem;
+  color: var(--colour-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.address-note summary {
+  list-style: none;
+  cursor: pointer;
+}
+.address-note summary::-webkit-details-marker {
+  display: none;
+}
+.address-note__why {
+  color: var(--colour-accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.address-note p {
+  margin: 0.3rem 0 0;
+}
+
+/* A password box with Show / Hide inside its right end (UR-P). */
+.password-field {
+  position: relative;
+  margin-bottom: 0.8rem;
+}
+.password-field .text-input {
+  margin-bottom: 0;
+  padding-right: 4.5rem;
+}
+.password-field__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 44px;
+  height: 100%;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }

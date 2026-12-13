@@ -29,6 +29,7 @@ import {
 } from '../staffSupabase.js';
 import { supabaseEditorRequest } from './supabaseEdits.js';
 import { applyTheme } from '../theme.js';
+import { listenForPasswordToggles } from '../passwordField.js';
 import {
   EDIT_FIELDS,
   LIST_FIELDS,
@@ -960,6 +961,7 @@ async function submitSignIn() {
 }
 
 applyTheme();
+listenForPasswordToggles();
 app.addEventListener('submit', (event) => {
   event.preventDefault();
   if (event.target.id === 'staff-sign-in-form') submitSignIn();
