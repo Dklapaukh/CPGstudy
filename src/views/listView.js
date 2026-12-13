@@ -12,6 +12,7 @@ import {
   getStatus,
   guidelineMatches,
   isBestMatch,
+  searchSnippet,
   escapeHtml,
   ringArcs,
   suggestionCandidates,
@@ -141,6 +142,16 @@ function filtersHtml(counts, total) {
       autocomplete="off">`;
 }
 
+/**
+ * While searching, under a row found by its text: the matching line with the search marked
+ * (UR-K). Such a row opens the guideline at that line (UR-L, `jump-to-match`). '' otherwise.
+ */
+function snippetHtml(snippet) {
+  if (!snippet) return '';
+  const { before, match, after } = snippet;
+  return `<span class="search-snippet">${escapeHtml(before)}<mark>${escapeHtml(match)}</mark>${escapeHtml(after)}</span>`;
+}
+
 /** One guideline row: status dot, title, number and, on the right, score and date. */
 function rowHtml(guideline) {
   const status = getStatus(state.entries, guideline.id);
@@ -152,8 +163,10 @@ function rowHtml(guideline) {
   const updatedTag = state.updatedGuidelineIds.has(guideline.id)
     ? ` <span class="updated-tag">${MESSAGES.UPDATED_TAG}</span>`
     : '';
-  return `<a class="guideline-row" href="#${guideline.id}"><i class="status-dot${dotClass}"></i>
-    <div class="guideline-row__text"><b>${escapeHtml(guideline.t)}${updatedTag}</b><small>CPG EAS ${guideline.n}${notesNote}</small></div>${rowMetaHtml(guideline.id, status)}</a>`;
+  const snippet = searchSnippet(guideline, state.searchText);
+  const jump = snippet ? ' data-action="jump-to-match"' : '';
+  return `<a class="guideline-row" href="#${guideline.id}"${jump}><i class="status-dot${dotClass}"></i>
+    <div class="guideline-row__text"><b>${escapeHtml(guideline.t)}${updatedTag}</b><small>CPG EAS ${guideline.n}${notesNote}</small>${snippetHtml(snippet)}</div>${rowMetaHtml(guideline.id, status)}</a>`;
 }
 
 /**

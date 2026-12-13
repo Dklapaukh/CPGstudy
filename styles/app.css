@@ -1390,6 +1390,27 @@ details.section-group > summary .section-count {
   flex: 1;
   min-width: 0;
 }
+/* While searching: the line that holds the search, under a row found by its text (UR-K). */
+.search-snippet {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.search-snippet mark,
+.search-hit {
+  background: rgb(245 158 11 / 0.25); /* the review amber, light enough for both themes */
+  color: inherit;
+}
+.search-snippet mark {
+  border-radius: 3px;
+}
+/* The line a search result opens at, highlighted for 2 s, then fading (UR-L). */
+.search-hit-line {
+  border-radius: 6px;
+  transition: background-color var(--motion-settle) var(--motion-ease);
+}
 .row-meta {
   flex: none;
   display: flex;

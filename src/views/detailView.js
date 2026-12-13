@@ -250,6 +250,38 @@ export function renderGuidelineDetail(index) {
   updateCommentHighlights();
 }
 
+// How long the line a search found stays highlighted before it fades (UR-L).
+const SEARCH_HIT_MS = 2000;
+// The line a search found is scrolled to a third of the way down the screen, under the header.
+const SEARCH_HIT_PLACE = 3;
+
+/** Text as searched: spaces collapsed, lower case, subscript digits as plain ones ("spo2"). */
+const searchForm = (text) =>
+  text
+    .replace(/[₀-₉]/g, (digit) => digit.normalize('NFKC'))
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+
+/**
+ * Opened from a search result found by its text (UR-L): scrolls the open guideline to the first
+ * point holding `searchText`, opening its fold, and highlights it for SEARCH_HIT_MS. Nothing when no point holds it.
+ */
+export function showSearchMatch(searchText) {
+  const wanted = searchForm(searchText).trim();
+  const holds = (element) => searchForm(element.textContent).includes(wanted);
+  const found = [...app.querySelectorAll('.guideline-body *')].find(
+    (element) => holds(element) && ![...element.children].some(holds),
+  );
+  if (!wanted || !found) return;
+  const point = found.closest('.bullet-row, .key-row, p, td, h2, h3') || found;
+  const section = point.closest('.heading-section');
+  if (section && section.hidden) toggleHeading(section.previousElementSibling); // its fold opens
+  point.classList.add('search-hit-line', 'search-hit'); // the first class makes it fade
+  const top = point.getBoundingClientRect().top + window.scrollY;
+  window.scrollTo(0, Math.max(0, top - window.innerHeight / SEARCH_HIT_PLACE));
+  setTimeout(() => point.classList.remove('search-hit'), SEARCH_HIT_MS);
+}
+
 /**
  * Records a status or notes change for the open guideline: updates the state, queues the change
  * for upload and saves it on the phone.

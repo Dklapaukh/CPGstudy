@@ -656,6 +656,10 @@ const clickActions = {
   'signup-back': leaveSignup,
   'streak-demo-tap': () => demoStreakTap(toggleDemoStreak),
   'back-to-tracker': returnToTracker,
+  // A search result found by its text: the link opens the guideline, at the line (UR-L).
+  'jump-to-match': (row) => {
+    state.searchJump = { id: row.getAttribute('href').slice(1), text: state.searchText };
+  },
   'set-filter': (element) => {
     state.filter = element.dataset.filter;
     renderList();

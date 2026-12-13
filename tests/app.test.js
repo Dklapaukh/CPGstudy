@@ -171,6 +171,39 @@ test('filters and search narrow the list', async () => {
   assert.equal($$('.guideline-row').length, 180);
 });
 
+test('a row found by its text shows the line and opens the guideline at it (UR-K, UR-L)', async () => {
+  const search = $('#search-input');
+  search.value = 'SpO2';
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(SEARCH_PAUSE_MS + 50);
+  const row = $('.guideline-row[data-action="jump-to-match"]');
+  assert.ok(row, 'rows found by their text can jump to the line');
+  assert.equal(row.querySelector('.search-snippet mark').textContent, 'SpO₂');
+  assert.ok(row.querySelector('.search-snippet').textContent.length <= 95, 'about one line');
+  const id = row.getAttribute('href');
+  click(row);
+  dom.window.location.hash = id; // jsdom does not follow the link itself
+  await sleep(30);
+  const hit = $('.guideline-body .search-hit');
+  assert.ok(hit, 'the line is highlighted');
+  assert.match(hit.textContent, /SpO₂/);
+  assert.ok(!hit.closest('.heading-section[hidden]'), 'its fold is open');
+  await sleep(2100);
+  assert.ok(!$('.search-hit') && $('.search-hit-line'), 'the highlight fades after 2 s');
+  dom.window.location.hash = '';
+  await sleep(30);
+  dom.window.location.hash = id; // opened again, not from the search: no highlight
+  await sleep(30);
+  assert.ok(!$('.search-hit'), 'only the opening the row was tapped for');
+  dom.window.location.hash = '';
+  await sleep(30);
+  $('#search-input').value = '';
+  $('#search-input').dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(SEARCH_PAUSE_MS + 50);
+  const titleRow = $('.guideline-row[href="#cpg-14-3"]');
+  assert.ok(!titleRow.querySelector('.search-snippet'), 'no line without a search');
+});
+
 test('opening a guideline shows it, folds headings and handles previous / next', async () => {
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);

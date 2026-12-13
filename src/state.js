@@ -34,6 +34,8 @@ export const state = {
   searchTimer: 0,
   filter: FILTER.ALL,
   searchText: '',
+  // A search result row just tapped: { id, text }, so the guideline opens at its line (UR-L).
+  searchJump: null,
   // The guideline pickers' search texts, by picker name (guidelinePickerView.js).
   pickerSearch: {},
   // The point of the open guideline whose 💬 is shown (its index in page order), or -1.

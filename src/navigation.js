@@ -21,6 +21,7 @@ import { isDemoTracker, isDemoLabel } from './streakState.js';
 import { renderList } from './views/listView.js';
 import {
   renderGuidelineDetail,
+  showSearchMatch,
   refreshDetailFromState,
   restoreGuidelinePlace,
 } from './views/detailView.js';
@@ -201,6 +202,7 @@ export function route() {
     markGuidelineSeen(id); // the "Updated" tag lasts until the guideline is opened (feature 7)
     renderGuidelineDetail(index);
     handleQuizReturn(id);
+    if (state.searchJump && state.searchJump.id === id) showSearchMatch(state.searchJump.text);
   } else if (id === ACTIVITIES_HASH) {
     state.homeTab = TAB.ACTIVITIES;
     renderActivities();
@@ -235,6 +237,7 @@ export function route() {
     window.scrollTo(0, state.listScrollY);
   }
   if (index < 0) handleQuizReturn(id);
+  state.searchJump = null; // only the opening it was tapped for
 }
 
 /** Loads a tracker (or a Supabase account) into the state and saves it, without showing it. */

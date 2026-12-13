@@ -12,6 +12,7 @@ import {
   countStatuses,
   guidelineMatches,
   isBestMatch,
+  searchSnippet,
   guidelineSearchText,
   mergeRemoteEntries,
   syncSinceTime,
@@ -278,4 +279,31 @@ test('addressesAreReal is false while any address is empty or a placeholder', ()
   assert.equal(addressesAreReal(['https://example.com/a', 'https://real/b'], placeholders), false);
   assert.equal(addressesAreReal(['', 'https://real/b'], placeholders), false);
   assert.equal(addressesAreReal(['https://real/a', 'https://real/b'], placeholders), true);
+});
+
+test('searchSnippet: the line holding the search, cut at word ends, for text matches (UR-K)', () => {
+  const long = `${'Word '.repeat(30)}give <b>oxygen</b> if SpO₂ is low ${'more '.repeat(30)}`;
+  const guideline = {
+    n: '1.1',
+    t: 'Airway',
+    sec: 'Adult',
+    b: [
+      ['p', 'First line', 1],
+      ['b', long, 1, '#fff'],
+    ],
+  };
+  const found = searchSnippet(guideline, 'spo2');
+  assert.equal(found.match, 'SpO₂', 'shown as written, subscript and all');
+  assert.match(found.before, /^…Word .*give oxygen if $/, 'markup removed, cut at a word');
+  assert.match(found.after, /^ is low (more )*more…$/);
+  const length = found.before.length + found.match.length + found.after.length;
+  assert.ok(length <= 92, `${length} characters`);
+  assert.equal(searchSnippet(guideline, 'airway'), null, 'a title match needs no line');
+  assert.equal(searchSnippet(guideline, '1.1'), null);
+  assert.equal(searchSnippet(guideline, 'not there'), null);
+  assert.deepEqual(searchSnippet(guideline, 'first'), {
+    before: '',
+    match: 'First',
+    after: ' line',
+  });
 });

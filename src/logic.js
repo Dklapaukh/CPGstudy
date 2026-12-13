@@ -130,6 +130,53 @@ export function guidelineMatches(guideline, status, filter, searchText) {
   return heading.includes(wanted) || getSearchText(guideline).includes(wanted);
 }
 
+// A search snippet shows about this many characters of the matching line (UR-K).
+const SNIPPET_LENGTH = 90;
+
+/** One line of a guideline as a person reads it: markup removed, spaces collapsed. */
+const plainLine = (text) =>
+  text
+    .replace(/<br>/g, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Lower case, with subscript digits as plain ones ("SpO₂" as "spo2"), keeping each place. */
+const searchable = (text) =>
+  text.replace(/[₀-₉]/g, (digit) => digit.normalize('NFKC')).toLowerCase();
+
+/**
+ * For a guideline found by its text rather than its title or number, the first line holding the
+ * search, cut to about SNIPPET_LENGTH characters around it at word ends (UR-K). Returns
+ * { before, match, after } (plain text; before and after start or end with "…" where cut) or
+ * null when the heading matches or no single line holds the search.
+ */
+export function searchSnippet(guideline, searchText) {
+  const wanted = searchText.replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!wanted) return null;
+  const heading = `${guideline.n} ${guideline.t} ${guideline.sec}`.toLowerCase();
+  if (heading.includes(wanted)) return null;
+  for (const line of guideline.b.flatMap(blockTexts).map(plainLine)) {
+    const at = searchable(line).indexOf(wanted);
+    if (at < 0) continue;
+    const room = Math.max(0, SNIPPET_LENGTH - wanted.length);
+    let start = Math.max(0, at - Math.floor(room / 3)); // more after the match than before
+    let end = Math.min(line.length, start + wanted.length + room);
+    start = Math.max(0, end - wanted.length - room);
+    if (start > 0) start = line.indexOf(' ', start) + 1 || start; // a whole first word
+    if (start > at) start = at;
+    if (end < line.length) end = Math.max(line.lastIndexOf(' ', end), at + wanted.length);
+    return {
+      before: (start > 0 ? '…' : '') + line.slice(start, at),
+      match: line.slice(at, at + wanted.length),
+      after: line.slice(at + wanted.length, end) + (end < line.length ? '…' : ''),
+    };
+  }
+  return null;
+}
+
 /**
  * True when a search is a best match for a guideline (shown first while searching): its title
  * holds the search, or a search starting with a digit ("4.22", "CPG 4.2") matches the start of
