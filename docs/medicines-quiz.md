@@ -80,6 +80,8 @@
 - Z21 (owner): no Adrenaline, Midazolam or Morphine indication card is removed from the quiz.
 - Z22: how a line gets its level (above); wrong cases fixed per line in
   `content/practice-level-overrides.js`.
+- Z23 (owner, 14 Dec 2026, plan 8.3 Option A): "an eclamptic seizure is a seizure": Paramedics
+  get "Midazolam – Eclampsia – Dose" (CPG 8.4), by one line override.
 - GM-A (owner, 18 Nov 2026): mastered = interval of at least 21 days.
 - PL-A (owner, 13 Dec 2026): the practice level is also in Settings; the quiz and test dropdowns
   stay.

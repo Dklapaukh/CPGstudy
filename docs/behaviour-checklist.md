@@ -74,7 +74,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   card ends on the finish screen (the rat hops once, numbers count up, once only), Done returns.
   End session with cards answered shows "Session ended" (no rat, "Left for later"); with none it
   goes straight back. "Change daily amounts" opens Settings › Study, where the amounts are (UR-B, UR-C).
-- Guideline page: To revisit and Done under the title and after the notes; tapping the selected one
+- Guideline page: To revisit and Done after the notes only, nothing under the title (UR-U, UR-V); tapping the selected one
   clears it; every change shows "Undo" for 5 s, which restores the status and marked date (UR-D).
 - Offline (UR-A): the worker answers only its own files, never `version.json` or the preview's;
   network first, the kept copy offline (`tests/serviceWorker.test.js`). Install and airplane mode
@@ -91,7 +91,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Guideline quiz: cards move with the arrows and to and from "Not in this guideline"; dragging
   by the grip on a phone (by hand); a perfect play scores 100% and saves `quiz-order-<id>`; the
   picker shows the best score, a new play shows best and most recent, the list row the most
-  recent; "Quiz this guideline" (under the title and below the notes) opens the quiz and "Back
+  recent; "Quiz this guideline" (below the notes only, UR-V) opens the quiz and "Back
   to the guideline" returns to the same place; guidelines with no quiz have no link; a lead-in card ("For pain:") lists the lines under it
   (AC-C). Layout on a phone (by hand).
 - Pick the guideline: Two or Three guidelines; each named once, heading its box (rows for

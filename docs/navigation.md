@@ -87,9 +87,9 @@ Owner, 8 Dec 2026, UX plan item 18:
 
 Owner, 9 Dec 2026:
 
-- NV-P: "Quiz this guideline" gets the Guideline quiz's book icon: under the title in a small
-  green tile before the green text (option B); below the notes as a card with the line "Steps,
-  numbers and decisions" (option C).
+- NV-P: "Quiz this guideline" gets the Guideline quiz's book icon: below the notes as a card with
+  the line "Steps, numbers and decisions" (option C). The small link under the title (option B)
+  was removed by UR-V (14 Dec 2026), so the guideline is read before it is quizzed.
 
 Owner, 10 Dec 2026:
 

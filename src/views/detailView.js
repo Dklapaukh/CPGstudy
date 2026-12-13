@@ -39,32 +39,25 @@ const STATUS_BUTTONS = [
   [STATUS.COMPLETE, 'complete', 'Done'],
 ];
 
-// Where a pair of status buttons sits: small under the title, full size after the notes (UR-D).
-const STATUS_PLACE = { TOP: 'top', BOTTOM: 'bottom' };
-
 // The tick drawn on the Complete button when it is pressed (plan 14 item 10). pathLength lets
 // the CSS draw it with stroke-dashoffset whatever the path's real length.
 const COMPLETE_TICK_SVG = `<svg class="status-button__tick" viewBox="0 0 24 24" aria-hidden="true"
   focusable="false"><path pathLength="100" d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 
-// Where a "Quiz this guideline" button sits: its look differs (NV-P).
-const QUIZ_LINK_PLACE = { TOP: 'top', BOTTOM: 'bottom' };
-
 /** True when the guideline quiz has a play for this guideline (treatment guidelines only). */
 const hasGuidelineQuiz = (guidelineId) =>
   quizzedGuidelines().some((quizzed) => quizzed.id === guidelineId);
 
-/** The To revisit and Done pills; under the title they are small (`place`, UR-D). */
-function statusButtonsHtml(currentStatus, place) {
+/** The To revisit and Done pills, after the guideline text only (UR-U: none under the title). */
+function statusButtonsHtml(currentStatus) {
   const buttons = STATUS_BUTTONS.map(
     ([code, name, text]) => `<button class="status-button status-button--${name}"
       type="button" data-action="set-status" data-status="${code}"
       aria-pressed="${currentStatus === code}"
       >${code === STATUS.COMPLETE ? COMPLETE_TICK_SVG : ''}${text}</button>`,
   ).join('');
-  const label = place === STATUS_PLACE.TOP ? 'Status (top)' : 'Status';
-  return `<div class="status-buttons status-buttons--${place}" role="group"
-    aria-label="${label}">${buttons}</div>`;
+  return `<div class="status-buttons status-buttons--bottom" role="group"
+    aria-label="Status">${buttons}</div>`;
 }
 
 /**
@@ -95,21 +88,15 @@ export function hideUndoBar() {
 }
 
 /**
- * The "Quiz this guideline" button, or nothing when the guideline has no guideline quiz (NV-G).
- * Under the title it is a compact link with the Guideline quiz's book icon; below the notes it is
- * a card like the Guideline quiz row on Activities (NV-K, NV-P), in the guidelines'
- * colour (NV-Q). Neither is a pill, so neither
- * looks like a status.
+ * The "Quiz this guideline" card below the notes, or nothing when the guideline has no guideline
+ * quiz (NV-G). Like the Guideline quiz row on Activities (NV-K, NV-P), in the guidelines' colour
+ * (NV-Q). Only at the bottom, so the guideline is read before it is quizzed (UR-V).
  */
-function quizLinkHtml(guidelineId, place) {
+function quizLinkHtml(guidelineId) {
   if (!hasGuidelineQuiz(guidelineId)) return '';
-  const text =
-    place === QUIZ_LINK_PLACE.TOP
-      ? '<span class="quiz-link__name">Quiz this guideline</span>'
-      : `<span class="activity-row__text"><b>Quiz this guideline</b>
-        <small>Steps, numbers and decisions</small></span>`;
-  return `<button class="quiz-link quiz-link--${place} family--${ACTIVITY_FAMILY.GUIDELINES}" type="button"
-    data-action="quiz-this-guideline">${quizIconHtml('book')}${text}
+  return `<button class="quiz-link quiz-link--bottom family--${ACTIVITY_FAMILY.GUIDELINES}" type="button"
+    data-action="quiz-this-guideline">${quizIconHtml('book')}<span class="activity-row__text"><b>Quiz this guideline</b>
+    <small>Steps, numbers and decisions</small></span>
     <span class="quiz-link__arrow" aria-hidden="true">›</span></button>`;
 }
 
@@ -163,7 +150,7 @@ function testLinkHtml(guideline) {
   const offer = ask ? null : medicineTestOptions(guideline.id);
   const panel = ask ? levelAskHtml() : offer ? testOfferHtml(guideline, offer) : '';
   const opens = panel ? ' aria-expanded="false" aria-controls="test-offer"' : '';
-  return `<button class="quiz-link quiz-link--${QUIZ_LINK_PLACE.BOTTOM} family--${ACTIVITY_FAMILY.MEDICINES}"
+  return `<button class="quiz-link quiz-link--bottom family--${ACTIVITY_FAMILY.MEDICINES}"
     type="button" data-action="test-this-medicine"${opens}>${quizIconHtml('clipboard')}
     <span class="activity-row__text"><b>Test this medicine</b></span>
     <span class="quiz-link__arrow" aria-hidden="true">›</span></button>${panel}`;
@@ -214,7 +201,7 @@ function progressSectionHtml(guideline, status) {
   const notes = entry.n || '';
   const updated = entry.t ? `Updated ${formatUpdatedDate(entry.t)}` : '';
   return `<section class="guideline-progress" aria-label="Your progress on this guideline">
-      ${statusButtonsHtml(status, STATUS_PLACE.BOTTOM)}
+      ${statusButtonsHtml(status)}
       <p class="marked-line" id="marked-line">${markedLineText(guideline.id)}</p>
       <button class="note-prompt" id="note-prompt" type="button" data-action="focus-notes"
         ${notes ? 'hidden' : ''}>Add a note</button>
@@ -224,7 +211,7 @@ function progressSectionHtml(guideline, status) {
           placeholder="Notes for this guideline (what you covered, what to revisit)"
           >${escapeHtml(notes)}</textarea>
         <div class="save-hint"${notes ? '' : ' hidden'}><span id="updated-date">${updated}</span><span class="sync-status" hidden></span></div></div>
-      ${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.BOTTOM)}${testLinkHtml(guideline)}</section>`;
+      ${quizLinkHtml(guideline.id)}${testLinkHtml(guideline)}</section>`;
 }
 
 /** Draws the guideline at `index` in the guideline list. */
@@ -239,7 +226,7 @@ export function renderGuidelineDetail(index) {
       <div class="guideline-meta">CPG EAS ${guideline.n} St John New Zealand<br>
         Uncontrolled document exported ${documentInfo.exportedOn}<br>
         ${documentInfo.sourceLine}</div></div>
-    <div class="page-padding">${statusButtonsHtml(status, STATUS_PLACE.TOP)}${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.TOP)}<div class="guideline-body">${bodyHtml(guideline.b)}</div>
+    <div class="page-padding"><div class="guideline-body">${bodyHtml(guideline.b)}</div>
       ${progressSectionHtml(guideline, status)}
       <div id="review-panels">${reviewPanelsHtml(guideline)}</div>${aiNoticeHtml()}</div>
     <div class="neighbour-nav">${neighbourLinkHtml(guidelines[index - 1], false)}

@@ -6,8 +6,8 @@
   a round button opens a random guideline (weights in `SUGGESTION_WEIGHT`; from the one open
   section if exactly one is open).
 - A guideline page has To revisit and Done (no Incomplete; the status codes are still Review and
-  Complete), small under the title and full size after the guideline, and "Quiz this guideline"
-  under the title and below the notes when it has a guideline quiz. Marking sets the marked date
+  Complete) after the guideline only, and "Quiz this guideline" below the notes when it has a
+  guideline quiz; nothing under the title (UR-U, UR-V). Marking sets the marked date
   shown on its list row; tapping the selected one clears it. Every change shows "Marked done",
   "Marked to revisit" or "Mark cleared" with Undo for 5 s, which puts back the status, its date
   and Learn next (UR-D). Opening a guideline or editing its notes leaves the date alone. With no
@@ -173,3 +173,7 @@ UX review Phase 4 (plan 8.6 items 9 to 11), owner, 13 Dec 2026:
   Medicines quiz session runs, the top bar keeps its colour but loses its link, so End is the one
   way out (as NV-J hides the tab bar); the link is back on the start and finish screens.
   Scenarios keep their "‹ Scenarios" link: they have no End.
+- UR-U (owner, 14 Dec 2026, "To revisit/ done should be removed from the top of a guideline
+  page"): the small pair under the title is gone; the full-size pair after the guideline stays.
+- UR-V (owner, 14 Dec 2026, "Quiz this guideline should only be at the bottom to encourage
+  reading the guideline first"): the link under the title is gone; the card below the notes stays.

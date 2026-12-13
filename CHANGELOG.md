@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-14: Guideline page: To revisit, Done and Quiz this guideline only after the text, none
+  under the title (UR-U, UR-V). Paramedics get the Midazolam Eclampsia dose card (Z23).
 - 2026-12-13: Theme follows the phone until chosen; AI notice only on sign-in, Settings and guideline
   pages; Scenarios level chips wrap; End is the one way out of a running quiz (UR-Q to UR-T).
 - 2026-12-13: Sign-up: named "CPG Study", short Google note with "Why?", shift optional, Show on

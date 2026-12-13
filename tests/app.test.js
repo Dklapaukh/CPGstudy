@@ -274,11 +274,7 @@ test('the status buttons and notes come after the guideline text, before related
 
 test('there is no Incomplete button and no line under the buttons until marked', () => {
   assert.equal($$('.status-buttons--bottom [data-action="set-status"]').length, 2);
-  assert.equal(
-    $$('.status-buttons--top [data-action="set-status"]').length,
-    2,
-    'also under the title (UR-D)',
-  );
+  assert.equal($$('.status-buttons').length, 1, 'none under the title (UR-U)');
   assert.deepEqual(
     $$('.status-buttons--bottom button').map((button) => button.textContent.trim()),
     ['To revisit', 'Done'],
@@ -302,7 +298,11 @@ test('changing status and notes saves, then shows Saved', async () => {
   assert.equal($('.save-hint').hidden, true, 'no "Updated" or "Saved" under an empty note (UR-F)');
   assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
   assert.ok($('.status-button--complete .status-button__tick'), 'Done carries a drawn tick');
-  assert.equal($$('.status-button--complete[aria-pressed="true"]').length, 2, 'both pairs show it');
+  assert.equal(
+    $$('.status-button--complete[aria-pressed="true"]').length,
+    1,
+    'one pair only (UR-U)',
+  );
   assert.equal($('#undo-bar').hidden, false, 'Undo is offered');
   assert.equal($('#undo-bar-text').textContent, 'Marked done');
   assert.equal($('.sync-status').textContent, 'Saving…');
@@ -388,7 +388,7 @@ test('editing notes or opening a guideline keeps the marked date; Done again cle
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
   // UR-D: tapping the selected button clears the mark; Undo puts it back with its old date.
-  click($('.status-buttons--top .status-button--complete'));
+  click($('.status-button--complete'));
   assert.equal($$('[data-action="set-status"][aria-pressed="true"]').length, 0, 'cleared');
   assert.equal($('#marked-line').textContent, '');
   assert.equal($('#undo-bar-text').textContent, 'Mark cleared');
@@ -912,12 +912,12 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   assert.equal($$('.status-buttons--bottom > button').length, 2, 'To revisit and Done only (NV-G)');
   assert.equal(
     $$('[data-action="quiz-this-guideline"]').length,
-    2,
-    'under the title and the notes',
+    1,
+    'only under the notes, so the guideline is read first (UR-V)',
   );
-  assert.ok($('.quiz-link--top .quiz-button__icon'), 'the book icon under the title (NV-P)');
+  assert.ok($('.quiz-link--bottom .quiz-button__icon'), 'the book icon (NV-P)');
   assert.ok(
-    $('.quiz-link--top').classList.contains('family--guidelines'),
+    $('.quiz-link--bottom').classList.contains('family--guidelines'),
     'guidelines blue (NV-Q)',
   );
   assert.match($('.quiz-link--bottom').textContent, /Steps, numbers and decisions/);

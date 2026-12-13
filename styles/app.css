@@ -665,23 +665,6 @@ body:has(.tab-bar) {
   text-align: left;
   cursor: pointer;
 }
-.quiz-link--top {
-  margin-top: 0.3rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--colour-accent-text);
-  font-weight: 600;
-}
-.quiz-link--top .quiz-button__icon {
-  width: 34px;
-  height: 34px;
-  padding: 7px;
-  border-radius: 10px;
-}
-.quiz-link--top .quiz-link__arrow {
-  font-size: 1.3rem;
-}
 .quiz-link--bottom {
   width: 100%;
   gap: 0.8rem;
@@ -1508,17 +1491,6 @@ details.section-group > summary .section-count {
   grid-auto-columns: 1fr;
   gap: 0.5rem;
   margin: 0.9rem 0 0.4rem;
-}
-/* The small pair under the title (UR-D): reachable without scrolling, quieter than the bottom pair. */
-.status-buttons--top {
-  justify-content: start;
-  grid-auto-columns: max-content;
-  margin: 0.2rem 0 0.4rem;
-}
-.status-buttons--top .status-button {
-  min-height: 44px;
-  padding: 0.45rem 0.9rem;
-  font-size: 0.85rem;
 }
 /* "Marked done · Undo" for a few seconds after a status change (UR-D), above the tab bar. */
 .undo-bar {

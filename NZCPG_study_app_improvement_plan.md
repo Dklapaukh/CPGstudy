@@ -110,13 +110,8 @@ Decisions across the whole app:
 
 ### 8.3 Open decisions (owner)
 
-1. **Feature 11: Midazolam for eclampsia at Paramedic level.** CPG 1.1 limits Paramedics to
-   "seizures, acute behavioural disturbance and care during last days of life", so the card
-   "Midazolam – Eclampsia – Dose" (CPG 8.4) is left out for Paramedics, because the word
-   "seizures" is not in its title.
-   Option A: an eclamptic seizure is a seizure: show the card to Paramedics (one entry in
-   `content/practice-level-overrides.js`).
-   Option B: leave it as built: Paramedics do not get the Eclampsia card.
+None. (Midazolam for eclampsia at Paramedic level: Option A chosen 14 Dec 2026, Z23 in
+`docs/medicines-quiz.md`.)
 
 ### 8.4 Owner's to-do list
 
@@ -223,6 +218,10 @@ says it is done.
     f. Start a Guideline quiz: no "‹ Activities" at the top while it runs; End is the way out,
        and the link is back on the finish screen.
     Tell Claude anything to change, or "Phase 4 is fine".
+26. Before release (14 Dec 2026): choose the Related guidelines card look (A cards, B badges,
+    C tiles; Claude builds it on `dev`), then on the preview open a guideline: nothing under the
+    title, To revisit / Done and Quiz this guideline only after the text (UR-U, UR-V), and the
+    new Related card. Then say "release".
 
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
@@ -417,4 +416,8 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    (8.4 item 25). That is the last phase: once all four are live, move 8.6 into a record in
    `docs/list-and-settings.md`.
 
-Open owner questions: 8.3 item 1.
+10. Guideline page (14 Dec 2026): status buttons and Quiz this guideline only after the text
+    (UR-U, UR-V); Midazolam eclampsia card for Paramedics (Z23). On `dev`; the Related
+    guidelines card look is being chosen (8.4 item 26), then release.
+
+Open owner questions: none.

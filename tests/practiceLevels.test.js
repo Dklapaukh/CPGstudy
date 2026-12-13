@@ -282,6 +282,7 @@ test('real cards: Paramedic limits for Adrenaline, Amiodarone, Ketamine and Mida
     'Care During the Last Days of Life',
     'Seizures',
     'Acute Behavioural Disturbance',
+    'Eclampsia', // an eclamptic seizure is a seizure (Z23)
   ]);
   const disturbance = cardFor('Paramedic', 'Midazolam – Acute Behavioural Disturbance – Dose');
   assert.equal(greyedTexts(disturbance).length, 3, 'the IV lines: IV is not for this indication');
