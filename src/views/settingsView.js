@@ -24,7 +24,7 @@ import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
 import { getQuizSettings, saveQuizSetting } from '../quizState.js';
-import { practiceLevelOptionsHtml } from './quizView.js';
+import { practiceLevelOptionsHtml, dailyAmountRowsHtml } from './quizView.js';
 import {
   settingsGroupHtml,
   settingsSectionHtml,
@@ -170,6 +170,15 @@ function practiceLevelRowHtml() {
     )}</select></label>`;
 }
 
+// Set by "Change daily amounts" on the Medicines quiz: the next Settings visit opens at Study.
+let scrollToStudy = false;
+
+/** Opens Settings › General at the Study section (the Medicines quiz's daily amounts, UR-B). */
+export function openStudySettings() {
+  scrollToStudy = true;
+  window.location.hash = SETTINGS_HASH;
+}
+
 /** Theme, text size and font, always in view under a plain heading (MV-N). */
 function appearanceHtml() {
   const rows = Object.entries(APPEARANCE).map(appearanceRowHtml).join('');
@@ -177,12 +186,17 @@ function appearanceHtml() {
 }
 
 /**
- * The General tab, in this order: Appearance; Study (practice level, review after, roster, the
- * reminder);
+ * The General tab, in this order: Appearance; Study (practice level, the Medicines quiz's daily
+ * amounts, review after, roster, the reminder);
  * People (mentors, staff pages); then the account or tracker.
  */
 function generalHtml(days) {
-  const study = practiceLevelRowHtml() + reviewDaysHtml(days) + daysOffHtml() + reminderHtml();
+  const study =
+    practiceLevelRowHtml() +
+    dailyAmountRowsHtml(getQuizSettings()) +
+    reviewDaysHtml(days) +
+    daysOffHtml() +
+    reminderHtml();
   const people = mentorsGroupHtml() + staffLinksHtml();
   return `${appearanceHtml()}
     ${settingsSectionHtml('study', 'Study', settingsCardHtml(study))}
@@ -208,6 +222,8 @@ export function renderSettingsScreen(showData = false, keepWheel = false) {
     ${tabsHtml(showData)}
     ${showData ? dataHtml() : generalHtml(days)}</div>${tabBarHtml(state.homeTab)}`;
   window.scrollTo(0, 0);
+  if (scrollToStudy && !showData) app.querySelector('#settings-study')?.scrollIntoView?.();
+  scrollToStudy = false;
   if (!showData) attachListeners(days);
   if (!showData) loadMentorsOnce(redrawMentors);
   if (!showData) loadStaffRolesOnce(redrawStaffLinks);
@@ -345,6 +361,11 @@ function attachListeners(startDays) {
   }
   const level = app.querySelector('#settings-practice-level');
   level.addEventListener('change', () => saveQuizSetting('practiceLevel', level.value));
+  for (const amount of app.querySelectorAll('[data-quiz-setting]')) {
+    amount.addEventListener('change', () =>
+      saveQuizSetting(amount.dataset.quizSetting, amount.value),
+    );
+  }
   app.querySelector('#review-days-button').addEventListener('click', toggleWheel);
   if (wheelOpen) {
     openDrum = attachWheel(startDays);

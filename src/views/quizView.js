@@ -47,23 +47,28 @@ const RATING_BUTTONS = [
   { rating: RATING.EASY, label: 'Easy', hint: 'I remembered it easily' },
 ];
 
-// The daily-limit dropdowns on the overview: setting name, element id and label.
-const SETTING_SELECTS = [
-  { name: 'newMedicinesPerDay', id: 'quiz-new-medicines', label: 'New medicines per day' },
-  { name: 'reviewsPerDay', id: 'quiz-reviews', label: 'Review cards per day' },
+// The daily-limit dropdowns, in Settings › Study (UR-B): setting name, element id and label.
+const DAILY_AMOUNTS = [
+  { name: 'newMedicinesPerDay', id: 'settings-new-medicines', label: 'New medicines per day' },
+  { name: 'reviewsPerDay', id: 'settings-reviews', label: 'Review cards per day' },
 ];
 
-/** One daily-limit dropdown, with the saved value selected. */
-function settingSelectHtml({ name, id, label }, settings) {
+/** One daily-limit dropdown as a Settings row, with the saved value selected. */
+function dailyAmountRowHtml({ name, id, label }, settings) {
   const limits = QUIZ_SETTINGS[name];
   let options = '';
   for (let value = limits.MIN; value <= limits.MAX; value += limits.STEP) {
     const selected = value === settings[name] ? ' selected' : '';
     options += `<option value="${value}"${selected}>${value}</option>`;
   }
-  return `<label class="quiz-setting">${label}
-    <select id="${id}" data-setting="${name}">${options}</select></label>`;
+  return `<label class="settings-row"><span>${label}</span>
+    <select class="settings-select settings-select--plain" id="${id}"
+      data-quiz-setting="${name}">${options}</select></label>`;
 }
+
+/** The Medicines quiz's daily amounts as Settings rows (UR-B); saved by settingsView. */
+export const dailyAmountRowsHtml = (settings) =>
+  DAILY_AMOUNTS.map((amount) => dailyAmountRowHtml(amount, settings)).join('');
 
 /**
  * The "Practice level" dropdown: all medicines, or only the medicines and doses the chosen ATP
@@ -174,7 +179,8 @@ function overviewHtml() {
     <p class="quiz-totals">${learnt} of ${cards.length} cards started · a card is mastered once
       it comes back ${QUIZ_MASTERED_INTERVAL_DAYS} or more days later</p>
     ${masteryListHtml(mastery)}
-    ${SETTING_SELECTS.map((select) => settingSelectHtml(select, settings)).join('')}
+    <button class="quiz-daily-link" type="button" data-action="quiz-daily-amounts">Change daily
+      amounts (${plural(settings.newMedicinesPerDay, 'new medicine')}, ${plural(settings.reviewsPerDay, 'review')})</button>
     <p class="quiz-help">Read the question, answer it in your head, then tap Show answer and rate
       how hard it was. Cards you find easy come back less often. Each new medicine brings all of
       its cards; review cards are cards you have studied before that are due again.</p>
@@ -268,26 +274,38 @@ function dueNextHtml(next) {
   return `<p class="quiz-finish__line"><b>Due next:</b> ${plural(next.cards, 'card')} ${when}${medicines}</p>`;
 }
 
+/** "Session done", or "Session ended" when it was ended early; practice names the medicine. */
+function finishHeading(practising, endedEarly) {
+  const ending = endedEarly ? 'ended' : 'done';
+  if (!practising) return `Session ${ending}`;
+  return `Practice of ${escapeHtml(medicineNames().get(state.quiz.practiceMedicineId) || '')} ${ending}`;
+}
+
+/** "Left for later: 12 cards" after a session ended early, or ''. */
+function leftForLaterHtml(cardsLeft, practising) {
+  if (!cardsLeft || practising) return '';
+  return `<p class="quiz-finish__line"><b>Left for later:</b> ${plural(cardsLeft, 'card')}</p>`;
+}
+
 /**
  * The finish screen of a session or practice run (item 17, GM-B): the rat cheers once and the
  * numbers count up, then what was rated, what was newly mastered and what is due next. This is
- * where celebration belongs, after a period of focus (MO-E).
+ * where celebration belongs, after a period of focus (MO-E). Ended early (UR-C) it is a plain
+ * summary: no rat or count-up (numbers count only in a just-shown part), the cards done so far and how many were left for later.
  */
 function finishHtml() {
   const practising = Boolean(state.quiz.practiceMedicineId);
-  const cheer = justChangedClass('quiz-finished', 'quiz-finish--just-shown');
-  const heading = practising
-    ? `Practice of ${escapeHtml(medicineNames().get(state.quiz.practiceMedicineId) || '')} done`
-    : 'Session done';
+  const cardsLeft = state.quiz.cardsLeft;
+  const endedEarly = cardsLeft !== undefined;
+  const cheer = endedEarly ? '' : justChangedClass('quiz-finished', 'quiz-finish--just-shown');
   const summary = practising ? null : finishedSession();
+  const done = state.quiz.size - (cardsLeft || 0);
   return `<section class="quiz-finish${cheer}" aria-labelledby="quiz-finish-heading">
-    <div class="quiz-finish__rat">${ratSvg(true)}</div>
-    <h2 id="quiz-finish-heading" class="quiz-finish__heading">${heading}</h2>
-    <p class="quiz-finish__total">${countUpHtml(state.quiz.size)} ${
-      state.quiz.size === 1 ? 'card' : 'cards'
-    }</p>
+    ${endedEarly ? '' : `<div class="quiz-finish__rat">${ratSvg(true)}</div>`}
+    <h2 id="quiz-finish-heading" class="quiz-finish__heading">${finishHeading(practising, endedEarly)}</h2>
+    <p class="quiz-finish__total">${countUpHtml(done)} ${done === 1 ? 'card' : 'cards'}</p>
     <p class="quiz-finish__ratings">${ratingsHtml(state.quiz.ratings || {}, practising)}</p>
-    ${summary ? masteredLineHtml(summary) + dueNextHtml(summary.next) : ''}
+    ${summary ? masteredLineHtml(summary) + leftForLaterHtml(cardsLeft, practising) + dueNextHtml(summary.next) : ''}
     <button class="quiz-start-button" type="button" data-action="quiz-finish-done">Done</button>
     </section>`;
 }
@@ -296,7 +314,8 @@ function finishHtml() {
 export function renderQuizScreen() {
   const card = currentCard();
   const finished = !card && sessionFinished();
-  if (finished && state.quiz.answered && !state.quiz.finishShown) {
+  const endedEarly = state.quiz && state.quiz.cardsLeft !== undefined;
+  if (finished && state.quiz.answered && !state.quiz.finishShown && !endedEarly) {
     // The cheer and count-up play the first time the finish screen is drawn, not on redraws.
     state.quiz.finishShown = true;
     markJustChanged('quiz-finished');

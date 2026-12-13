@@ -413,13 +413,43 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
   assert.ok(stored['quiz-cpg-14-2'], 'the rating is uploaded as the medicine quiz entry');
   click($('[data-action="quiz-end"]'));
+  // Ended early (UR-C): a plain summary, no rat cheer, with what is left for later.
+  assert.equal($('.quiz-finish__heading').textContent, 'Session ended');
+  assert.equal($('.quiz-finish__rat'), null, 'no cheer when ended early');
+  assert.equal($('.quiz-finish--just-shown'), null);
+  assert.match($('.quiz-finish__total').textContent, /^1 card$/);
+  assert.match($('.quiz-finish').textContent, /Left for later:\s+29 cards/);
+  click($('[data-action="quiz-finish-done"]'));
   // Adenosine was started today, so its 7 other cards stay without using a place.
   assert.match($('.quiz-counts').textContent, /1 new medicine \(29 cards\) today/);
-  const select = $('#quiz-new-medicines');
+  // The daily amounts are in Settings › Study now (UR-B); the quiz links there.
+  assert.equal($('#quiz-new-medicines'), null, 'no per-day dropdowns on the start screen');
+  assert.match(
+    $('.quiz-daily-link').textContent,
+    /Change daily\s+amounts \(2 new medicines, 30 reviews\)/,
+  );
+  click($('[data-action="quiz-daily-amounts"]'));
+  await sleep(30);
+  assert.equal(dom.window.location.hash, '#settings');
+  const select = $('#settings-new-medicines');
+  assert.ok(select.closest('#settings-study'), 'in the Study section');
   select.value = '3';
   select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.equal($('#settings-reviews').value, '30', 'review limit defaults to 30');
+  dom.window.location.hash = '#quiz';
+  await sleep(30);
   assert.match($('.quiz-counts').textContent, /2 new medicines \(38 cards\) today/);
-  assert.equal($('#quiz-reviews').value, '30', 'review limit defaults to 30');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+test('ending a session with no card answered goes straight back to the start screen', async () => {
+  dom.window.location.hash = '#quiz';
+  await sleep(30);
+  click($('[data-action="quiz-start"]'));
+  click($('[data-action="quiz-end"]'));
+  assert.equal($('.quiz-finish'), null);
+  assert.ok($('.quiz-counts'));
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -478,6 +508,9 @@ test('Practise one medicine goes through its cards without changing the schedule
   assert.equal(barDone(), '1');
   assert.match($('.quiz-end-button').textContent, /End practice/);
   click($('[data-action="quiz-end"]'));
+  assert.equal($('.quiz-finish__heading').textContent, 'Practice of Adrenaline ended');
+  assert.doesNotMatch($('.quiz-finish').textContent, /Left for later/, 'practice keeps no cards');
+  click($('[data-action="quiz-finish-done"]'));
   assert.equal($('.quiz-counts').textContent, counts, 'daily study unchanged');
   assert.equal($('#quiz-practice-medicine').value, adrenaline.value, 'choice kept');
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
@@ -522,6 +555,7 @@ test('Practice level limits the quiz to the medicines of one ATP and is saved', 
   assert.equal($$('.other-level-line').length, 6, 'the IV lines');
   assert.equal($$('.quiz-answer .bullet-row').length, 8, 'no line is removed');
   click($('[data-action="quiz-end"]'));
+  click($('[data-action="quiz-finish-done"]'));
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
   assert.equal(JSON.parse(stored['quiz-settings'].n).practiceLevel, 'EMT', 'saved to the tracker');
   const reset = $('#quiz-practice-level');

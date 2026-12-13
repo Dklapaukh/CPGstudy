@@ -42,10 +42,12 @@ import {
   endSession,
   rateCurrentCard,
   saveQuizSetting,
+  endSessionEarly,
   startPractice,
   answerPracticeCard,
 } from './quizState.js';
 import { renderQuizScreen } from './views/quizView.js';
+import { openStudySettings } from './views/settingsView.js';
 import { TODAY_STUDY } from './todayStudy.js';
 import {
   keepTodayGuideline,
@@ -621,7 +623,8 @@ const clickActions = {
     markJustChanged('quiz-card-next');
     rateCurrentCard(button.dataset.rating);
   }),
-  'quiz-end': changeQuiz(endSession),
+  'quiz-end': changeQuiz(endSessionEarly),
+  'quiz-daily-amounts': () => openStudySettings(),
   'quiz-finish-done': changeQuiz(endSession),
   'quiz-practise': changeQuiz(() => {
     const select = byId('quiz-practice-medicine');

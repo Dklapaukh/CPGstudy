@@ -289,6 +289,21 @@ export function endSession() {
 }
 
 /**
+ * "End session" or "End practice" (UR-C): with cards answered, the session stops on a plain
+ * summary (the finish screen without the cheer) and remembers how many cards were left; with
+ * none answered it simply ends.
+ */
+export function endSessionEarly() {
+  if (!state.quiz || state.quiz.answered === 0) {
+    endSession();
+    return;
+  }
+  state.quiz.cardsLeft = state.quiz.queue.length;
+  state.quiz.queue = [];
+  state.quiz.revealed = false;
+}
+
+/**
  * The card at the front of the session as the chosen practice level sees it, or null when the
  * session is over. A card that left the level mid-session (the level was changed on another
  * phone) is still shown, whole.

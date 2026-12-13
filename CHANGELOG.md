@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: Ending a Medicines quiz session early shows a plain summary (cards done, left for later);
+  the per-day amounts moved to Settings › Study, with a link from the quiz (UR-B, UR-C).
+
 - 2026-12-13: The app opens without signal after its first visit and can be installed: it loads
   from the internet first and uses the copy on the phone only offline or after 4 s (UR-A).
 
