@@ -142,7 +142,7 @@ test('phone B, signed in to the same account, shows what phone A saved', async (
   await usePhone('B');
   assert.ok($('#email-sign-in-form'), 'a phone not used before starts at the sign-in screen');
   await signIn();
-  assert.match($('.progress-legend').textContent, /1 of 180 complete/);
+  assert.match($('.progress-legend').textContent, /1 of 180 done/);
   assert.deepEqual(await openGuideline(), { status: 'c', notes: 'from phone A' });
 });
 

@@ -171,8 +171,20 @@ says it is done.
 21. On your phone, open the preview (https://dklapaukh.github.io/CPGstudy/preview/), tap the
     Settings cog, and check General in Light and in Dark (Appearance > Theme): the APPEARANCE,
     STUDY, PEOPLE and ACCOUNT headings; tap a few rows (only one opens at a time); turn the
-    Review after Complete wheel; try the three text sizes. Then tell Claude "release" or what to
+    Revisit after Done wheel; try the three text sizes. Then tell Claude "release" or what to
     change.
+
+**UX review Phase 1 (8.6 items 1 to 3)**
+
+22. On your phone, open the preview (https://dklapaukh.github.io/CPGstudy/preview/) and check:
+    a. Offline: open the preview once with signal, add it to the Home Screen (Android: menu >
+       Install app; iPhone: Share > Add to Home Screen), turn on airplane mode, open it from the
+       icon. Guidelines open; signing in and syncing wait for signal.
+    b. Medicines quiz: Start, rate one card, End session: "Session ended" with "Left for later".
+       Tap "Change daily amounts": Settings opens at Study with the two amounts.
+    c. A guideline: To revisit and Done under the title; tap Done, then Done again (cleared),
+       then Undo on the dark bar at the bottom (back to Done with its old date).
+    Tell Claude anything to change, or "Phase 1 is fine".
 
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
@@ -283,17 +295,18 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ### 8.6 UX review, 13 Dec 2026 (second UX plan, `/ux-phase N`)
 
-Most important first. Phases: 1 = items 1 to 3; 2 = items 4 to 6; 3 = items 7 and 8;
+Most important first. Phase 1 (items 1 to 3) built 13 Dec 2026 on `dev` (UR-A to UR-D),
+waiting for the owner on the preview (8.4 item 22). Phases: 1 = items 1 to 3; 2 = items 4 to 6; 3 = items 7 and 8;
 4 = items 9 to 11. Each phase's design questions are asked at its start (ux-phase skill).
 
-1. **Install and offline.** Manifest, icons and theme-color exist since GD-C (on `dev`), but the
+1. **Install and offline. Built (UR-A).** Manifest, icons and theme-color exist since GD-C (on `dev`), but the
    service worker is registered only with the reminder and caches nothing. Register it always;
    cache the app and `content/guidelines.js`. Replaces "No service worker" in
    `docs/content-updates.md`.
-2. **Medicines quiz end.** Ending a session early skips the finish screen: show a summary
+2. **Medicines quiz end. Built (UR-B, UR-C).** Ending a session early skips the finish screen: show a summary
    whenever a session ends. Move "New medicines per day" and "Review cards per day" off the
    start screen.
-3. **Guideline status.** Review and Complete only at the bottom; "Review" unclear; "press again to
+3. **Guideline status. Built (UR-D).** Review and Complete only at the bottom; "Review" unclear; "press again to
    update" unusual. Make them a toggle with Undo.
 4. **Notes.** "Add a note?" and an open box show at once; "Saved" shows when the note is empty.
 5. **Related guidelines.** Each has a large "Add to Learn next" button: use a small + icon.
@@ -351,5 +364,9 @@ whole-app check fixes (feature 32, AC-A to AC-D).
 8. Settings › General in option A's "Clinical clean" look (feature 34, SR-A to SR-F), built
    13 Dec 2026, on `dev`, waiting for the owner on the preview (8.4 item 21). Options B (Aero)
    and C (Clinical console) on the canvas were not chosen.
+
+9. UX review (plan 8.6): Phase 1 (offline, Medicines quiz end, To revisit / Done with Undo;
+   UR-A to UR-D) on `dev` 13 Dec 2026, waiting for the owner on the preview (8.4 item 22);
+   Phase 2 (8.6 items 4 to 6) next: `/ux-phase 2`.
 
 Open owner questions: 8.3 item 1.

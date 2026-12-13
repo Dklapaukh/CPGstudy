@@ -5,10 +5,14 @@
   sections. The account's name is on Settings. In the progress card,
   a round button opens a random guideline (weights in `SUGGESTION_WEIGHT`; from the one open
   section if exactly one is open).
-- A guideline page has Review and Complete (no Incomplete), and "Quiz this guideline" under
-  the title and below the notes when it has a guideline quiz. Pressing Review or Complete, even when already selected, sets the marked date shown on
-  its list row. Opening a guideline or editing its notes does not. With no notes yet, Review
-  opens the notes box (keyboard up); Complete offers "Add a note?" instead (MO-C, `docs/motion.md`).
+- A guideline page has To revisit and Done (no Incomplete; the status codes are still Review and
+  Complete), small under the title and full size after the guideline, and "Quiz this guideline"
+  under the title and below the notes when it has a guideline quiz. Marking sets the marked date
+  shown on its list row; tapping the selected one clears it. Every change shows "Marked done",
+  "Marked to revisit" or "Mark cleared" with Undo for 5 s, which puts back the status, its date
+  and Learn next (UR-D). Opening a guideline or editing its notes leaves the date alone. With no
+  notes yet, To revisit opens the notes box (keyboard up); Done offers "Add a note?" instead
+  (MO-C, `docs/motion.md`).
 - Settings has two tabs, General and Data, as a segmented control. General is in the "Clinical
   clean" look (SR-A): small uppercase headings over white cards of rows, in this order.
   APPEARANCE (this phone only, `src/theme.js`): Theme as three buttons (Light, Dark, Match my
@@ -105,3 +109,7 @@
   activities said "Guideline list".
 - AC-D (owner, 12 Dec 2026, "Title matches first"): while searching, a "Best matches" group at
   the top lists guidelines whose title or number matches, then the sections as now for the rest.
+- UR-D (owner, 13 Dec 2026, UX review item 3, "'To revisit' / 'Done' + top"): the buttons above.
+  Claude, to match: the list filters, ring legend, Learn next and Settings say "To revisit" and
+  "Done" too ("Revisit after Done"); a Guideline of the day counted by a mark stays counted
+  after Undo.

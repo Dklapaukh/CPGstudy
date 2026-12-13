@@ -10,6 +10,8 @@ import { showLogin, showSignup, returnToTracker, route, refreshScreen } from './
 import { renderList } from './views/listView.js';
 import {
   recordEdit,
+  showUndoBar,
+  hideUndoBar,
   showSelectedStatus,
   showNotePrompt,
   updateCommentHighlights,
@@ -98,6 +100,8 @@ import { placesOf, glideFrom } from './views/glide.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
   STATUS,
+  MESSAGES,
+  MARKED_ENTRY_PREFIX,
   COMMENT_CONFIRMATION_MS,
   SEARCH_PAUSE_MS,
   GUIDELINE_QUIZ_HASH,
@@ -128,19 +132,62 @@ function leaveSignup() {
  * 8 Dec 2026); Complete only offers "Add a note?", so the keyboard does not cover the page.
  */
 function changeStatus(button) {
-  const notes = byId('notes-input');
-  const status = button.dataset.status;
-  recordEdit(status, notes.value);
+  const id = state.currentGuideline.id;
+  const before = statusSnapshot(id);
+  // Tapping the selected button again clears the mark (UR-D).
+  const status =
+    button.dataset.status === before.status ? STATUS.INCOMPLETE : button.dataset.status;
+  applyStatus(status);
+  lastStatusChange = { id, before };
+  showUndoBar(MESSAGES.STATUS_CHANGED[status]);
+  const hasNoNotes = !byId('notes-input').value;
+  if (status === STATUS.REVIEW && hasNoNotes) byId('notes-input').focus();
+  showNotePrompt(status === STATUS.COMPLETE && hasNoNotes);
+}
+
+// The change the Undo bar would take back: the guideline and what it was before (UR-D).
+let lastStatusChange = null;
+
+/** What Undo needs to put back: the status, when it was marked and the Learn next list. */
+function statusSnapshot(id) {
+  const marked = state.entries[MARKED_ENTRY_PREFIX + id];
+  return {
+    status: getStatus(state.entries, id),
+    markedAt: marked ? Number(marked.n) || 0 : 0,
+    queue: getQueue(),
+  };
+}
+
+/** Saves `status` for the open guideline; marking also dates it and ticks it off Learn next. */
+function applyStatus(status) {
+  const id = state.currentGuideline.id;
+  recordEdit(status, byId('notes-input').value);
   if (status !== STATUS.INCOMPLETE) {
-    saveMarkedTime(state.currentGuideline.id, Date.now());
-    recordGuidelineOfDayDone(state.currentGuideline.id);
+    saveMarkedTime(id, Date.now());
+    recordGuidelineOfDayDone(id);
+    tickOffQueuedGuideline(id);
   }
   showSelectedStatus(status);
-  if (status !== STATUS.INCOMPLETE) tickOffQueuedGuideline(state.currentGuideline.id);
   refreshQueueViews();
-  const hasNoNotes = !notes.value;
-  if (status === STATUS.REVIEW && hasNoNotes) notes.focus();
-  showNotePrompt(status === STATUS.COMPLETE && hasNoNotes);
+}
+
+/**
+ * Undo: puts back the status, the marked date and the Learn next list from before the last change.
+ * A Guideline of the day it counted for stays counted.
+ */
+function undoStatus() {
+  const change = lastStatusChange;
+  lastStatusChange = null;
+  hideUndoBar();
+  if (!change || !state.currentGuideline || state.currentGuideline.id !== change.id) return;
+  recordEdit(change.before.status, byId('notes-input').value);
+  saveMarkedTime(change.id, change.before.markedAt);
+  if (JSON.stringify(getQueue()) !== JSON.stringify(change.before.queue)) {
+    saveQueue(change.before.queue);
+  }
+  showSelectedStatus(change.before.status);
+  showNotePrompt(false);
+  refreshQueueViews();
 }
 
 /** "Add a note?" was tapped: moves to the notes box and hides the prompt. */
@@ -606,6 +653,7 @@ const clickActions = {
     renderList();
   },
   'set-status': changeStatus,
+  'undo-status': undoStatus,
   'focus-notes': focusNotes,
   'add-to-queue': addGuidelineToQueue,
   'add-all-to-queue': addAllRelatedToQueue,

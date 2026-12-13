@@ -18,8 +18,8 @@ const app = document.getElementById('app');
 
 const STATUS_TEXT = {
   [STATUS.INCOMPLETE]: 'Incomplete',
-  [STATUS.REVIEW]: 'Needs review',
-  [STATUS.COMPLETE]: 'Complete',
+  [STATUS.REVIEW]: 'To revisit',
+  [STATUS.COMPLETE]: 'Done',
 };
 const STATUS_DOT_CLASS = {
   [STATUS.INCOMPLETE]: '',

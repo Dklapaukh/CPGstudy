@@ -117,9 +117,9 @@ function reviewDaysHtml(days) {
         id="review-days-done">Done</button>`
     : '';
   return settingsGroupHtml(
-    'Review after Complete',
-    `<div class="settings-row"><span id="review-days-label">Mark for review after
-      Complete</span>
+    'Revisit after Done',
+    `<div class="settings-row"><span id="review-days-label">Mark to revisit this long after
+      Done</span>
       <button class="settings-switch-button" type="button" id="review-days-button"
         aria-expanded="${wheelOpen}" aria-controls="review-days-summary">${dayText(days)}</button>
       </div>${wheel}

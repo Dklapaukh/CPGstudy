@@ -71,8 +71,8 @@ guideline is pretty high").
     day not worked gets no reminder (GD-30). Days marked off by hand get none.
   - No reminder once today's guideline is done; at most one a day per phone.
 - **Web push (`manifest.webmanifest`, `icons/`, `sw.js`, `src/pushSetup.js`).** A web app
-  manifest with a green book icon; a service worker registered only when the reminder is turned
-  on, which only shows the notification ("Guideline of the day: Today's guideline is waiting. Tap
+  manifest with a green book icon; the service worker (since UR-A also the offline copy,
+  `docs/content-updates.md`, registered on every visit) shows the notification ("Guideline of the day: Today's guideline is waiting. Tap
   to open it.") and opens Activities on a tap: no caching, so "Update now" works as before. The
   push carries no message (GD-31).
 - **iPhone and iPad.** Outside the Home Screen app the group says reminders work in the app opened

@@ -62,13 +62,20 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Activities: Today's study names its pick and starts it, the Medicines quiz first (NV-O).
 - Medicines quiz: "Next:" milestones and the "Each medicine" fold; a run that reaches its last
   card ends on the finish screen (the rat hops once, numbers count up, once only), Done returns.
+  End session with cards answered shows "Session ended" (no rat, "Left for later"); with none it
+  goes straight back. "Change daily amounts" opens Settings › Study, where the amounts are (UR-B, UR-C).
+- Guideline page: To revisit and Done under the title and after the notes; tapping the selected one
+  clears it; every change shows "Undo" for 5 s, which restores the status and marked date (UR-D).
+- Offline (UR-A): the worker answers only its own files, never `version.json` or the preview's;
+  network first, the kept copy offline (`tests/serviceWorker.test.js`). Install and airplane mode
+  on a phone (by hand).
 - Guideline quiz and "Change guideline": the picker narrows as you type, Learn next first; a tap
   starts it (PG-J). Dropdowns open the phone's picker (by hand).
 - A later date in `version.json` shows the banner; "Update now" downloads every file and
   reloads (a failed download shows a message and does not reload); a changed guideline is
   tagged "Updated" until opened; the list footer shows the export date, last check and notice.
 - Medicines quiz: Start shows a card; Show answer reveals it; a rating saves the quiz entry; the
-  new-medicines setting changes the count; Practice level EMT hides Adenosine and Fentanyl from
+  new-medicines setting (Settings › Study) changes the count; Practice level EMT hides Adenosine and Fentanyl from
   the practice list and shows Adrenaline's asthma dose with its IV lines greyed under "ICP and
   CCP". The overview shows "X of Y mastered". Layout on a phone (by hand).
 - Guideline quiz: cards move with the arrows and to and from "Not in this guideline"; dragging

@@ -29,7 +29,9 @@
   hops once and the numbers count up (`src/views/countUp.js`), then the card count, the ratings
   given (Again, Hard, Good, Easy; practice: Again, Got it), cards newly mastered and medicines
   now fully mastered, and when study comes back ("18 cards tomorrow (2 new medicines)" or "in 4
-  days"). Done returns to the start screen. Ending early skips it, as before. On the day's
+  days"). Done returns to the start screen. Ended early with cards answered, it is a plain summary
+  headed "Session ended" (practice: "Practice of X ended"): no rat or count-up, plus "Left for
+  later: N cards"; with none answered End goes straight back (UR-C). On the day's
   first activity the streak power-up shows first.
 - "Practise one medicine" goes through every card of a chosen medicine. Nothing is saved and the
   schedule does not change.
@@ -92,3 +94,8 @@
   above; celebration belongs there, after focus (MO-E).
 - GM-C (owner, 8 Dec 2026, plan 14 item 19, "Milestone line + folded list"): mastery per
   medicine in a fold, a "Next:" line with the nearest medicine and every 25 cards.
+- UR-B (owner, 13 Dec 2026, UX review item 2, "Both places"): New medicines per day and Review
+  cards per day are in Settings › General › Study, under Practice level; the quiz start screen
+  has a "Change daily amounts (2 new medicines, 30 reviews)" link that opens Settings at Study.
+- UR-C (owner, 13 Dec 2026, UX review item 2, "Plain summary"): the early-end summary above;
+  celebration stays for a finished session (GM-B).

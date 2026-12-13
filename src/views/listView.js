@@ -56,7 +56,7 @@ function takeNewlyClosedRings(closedNow) {
 /** SVG ring: green arc for Complete, orange arc for Needs review, empty track for the rest. */
 function ringHtml(counts, total, sizeClass, justClosed, centreHtml = '') {
   const { completePercent, reviewPercent, isClosed } = ringArcs(counts, total);
-  const label = `${counts[STATUS.COMPLETE]} of ${total} complete, ${counts[STATUS.REVIEW]} to review`;
+  const label = `${counts[STATUS.COMPLETE]} of ${total} done, ${counts[STATUS.REVIEW]} to revisit`;
   const closedClass = isClosed ? ' completion-ring--closed' : '';
   const animateClass = justClosed ? ' completion-ring--just-closed' : '';
   const arc = (kind, percent, offset) =>
@@ -85,8 +85,8 @@ function progressHtml(counts, total, justClosed) {
   const centre = `<span class="completion-ring__percent">${percent}%</span>`;
   return `<div class="overall-progress">
     ${ringHtml(counts, total, 'completion-ring--large', justClosed, centre)}
-    <div class="progress-legend"><span>${counts[STATUS.COMPLETE]} of ${total} complete</span>
-    <span>${counts[STATUS.REVIEW]} to review</span>
+    <div class="progress-legend"><span>${counts[STATUS.COMPLETE]} of ${total} done</span>
+    <span>${counts[STATUS.REVIEW]} to revisit</span>
     <span>${counts[STATUS.INCOMPLETE]} not done</span></div>
     <button class="random-button" id="random-guideline-button" type="button"
       aria-label="Random guideline" title="Random guideline">${SHUFFLE_ICON}</button></div>`;
@@ -126,8 +126,8 @@ function filtersHtml(counts, total) {
   const filters = [
     [FILTER.ALL, `All (${total})`],
     [FILTER.INCOMPLETE, `Incomplete (${counts[STATUS.INCOMPLETE]})`],
-    [FILTER.REVIEW, `Needs review (${counts[STATUS.REVIEW]})`],
-    [FILTER.COMPLETE, `Complete (${counts[STATUS.COMPLETE]})`],
+    [FILTER.REVIEW, `To revisit (${counts[STATUS.REVIEW]})`],
+    [FILTER.COMPLETE, `Done (${counts[STATUS.COMPLETE]})`],
   ];
   const chips = filters
     .map(

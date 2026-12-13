@@ -135,7 +135,13 @@ export const MESSAGES = {
     'This app was made with AI and may contain mistakes. Use it for study only. For clinical ' +
     'work, always use the official NZCPG app.',
   FEEDBACK_LINK: 'Report a mistake or request',
-  MARKED_PREFIX: { [STATUS.REVIEW]: 'Marked for review', [STATUS.COMPLETE]: 'Marked complete' },
+  MARKED_PREFIX: { [STATUS.REVIEW]: 'Marked to revisit', [STATUS.COMPLETE]: 'Marked done' },
+  // What the Undo bar says after a status change on a guideline (UR-D).
+  STATUS_CHANGED: {
+    [STATUS.INCOMPLETE]: 'Mark cleared',
+    [STATUS.REVIEW]: 'Marked to revisit',
+    [STATUS.COMPLETE]: 'Marked done',
+  },
 };
 
 // Medicines quiz (flashcards with spaced repetition). Progress is stored through the backend as
@@ -459,6 +465,9 @@ export const GUIDELINE_OF_DAY_FIRST_DAY = '2026-12-13';
 export const PUSH_PUBLIC_KEY =
   'BKpLvkigrTE0IOLw-LHytJVMyrg9G4i4IXiZFYAMTEZ4svqid_RvDMaUXfPUssd53Aw0sOZJgPWS8H17goCZCzI';
 export const SERVICE_WORKER_FILE = 'sw.js';
+
+// How long the Undo bar stays after a guideline's status changes (UR-D), in milliseconds.
+export const UNDO_SHOW_MS = 5000;
 // The iPhone "Add to Home Screen" prompt: once closed it stays away this long (GD-C).
 export const INSTALL_PROMPT_CLOSED_KEY = `${KEY_PREFIX}cpg-install-prompt-closed-v1`;
 export const INSTALL_PROMPT_QUIET_DAYS = 30;

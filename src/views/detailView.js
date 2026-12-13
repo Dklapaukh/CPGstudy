@@ -19,6 +19,7 @@ import { documentInfo } from '../../content/guidelines.js';
 import {
   STATUS,
   MESSAGES,
+  UNDO_SHOW_MS,
   DEFAULT_HEADER_COLOUR,
   SCENARIO_HASH_PREFIX,
   MAX_ENTRY_NOTE_LENGTH,
@@ -31,12 +32,15 @@ import { tabBarHtml } from './tabBar.js';
 const app = document.getElementById('app');
 const byId = (id) => document.getElementById(id);
 
-// No Incomplete button: a guideline leaves Incomplete by being marked, and pressing Review or
-// Complete again (even when already selected) updates the date shown on its card.
+// No Incomplete button: a guideline leaves Incomplete by being marked, and tapping the selected
+// button again clears it back to not marked (UR-D). Every change offers Undo for a few seconds.
 const STATUS_BUTTONS = [
-  [STATUS.REVIEW, 'review', 'Review'],
-  [STATUS.COMPLETE, 'complete', 'Complete'],
+  [STATUS.REVIEW, 'review', 'To revisit'],
+  [STATUS.COMPLETE, 'complete', 'Done'],
 ];
+
+// Where a pair of status buttons sits: small under the title, full size after the notes (UR-D).
+const STATUS_PLACE = { TOP: 'top', BOTTOM: 'bottom' };
 
 // The tick drawn on the Complete button when it is pressed (plan 14 item 10). pathLength lets
 // the CSS draw it with stroke-dashoffset whatever the path's real length.
@@ -50,15 +54,44 @@ const QUIZ_LINK_PLACE = { TOP: 'top', BOTTOM: 'bottom' };
 const hasGuidelineQuiz = (guidelineId) =>
   quizzedGuidelines().some((quizzed) => quizzed.id === guidelineId);
 
-/** The Review and Complete pills. */
-function statusButtonsHtml(currentStatus) {
+/** The To revisit and Done pills; under the title they are small (`place`, UR-D). */
+function statusButtonsHtml(currentStatus, place) {
   const buttons = STATUS_BUTTONS.map(
     ([code, name, text]) => `<button class="status-button status-button--${name}"
-      data-action="set-status" data-status="${code}"
+      type="button" data-action="set-status" data-status="${code}"
       aria-pressed="${currentStatus === code}"
       >${code === STATUS.COMPLETE ? COMPLETE_TICK_SVG : ''}${text}</button>`,
   ).join('');
-  return `<div class="status-buttons" role="group" aria-label="Status">${buttons}</div>`;
+  const label = place === STATUS_PLACE.TOP ? 'Status (top)' : 'Status';
+  return `<div class="status-buttons status-buttons--${place}" role="group"
+    aria-label="${label}">${buttons}</div>`;
+}
+
+/**
+ * The bar that offers Undo after a status change (UR-D): part of the guideline page, so leaving
+ * the page removes it. `text` says what changed; hidden until showUndoBar.
+ */
+const undoBarHtml = () => `<div class="undo-bar" id="undo-bar" role="status" hidden>
+  <span id="undo-bar-text"></span>
+  <button class="undo-bar__button" type="button" data-action="undo-status">Undo</button></div>`;
+
+let undoTimer = 0;
+
+/** Shows the Undo bar with `text` for UNDO_SHOW_MS; a newer change replaces the older one. */
+export function showUndoBar(text) {
+  const bar = byId('undo-bar');
+  if (!bar) return;
+  byId('undo-bar-text').textContent = text;
+  bar.hidden = false;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideUndoBar, UNDO_SHOW_MS);
+}
+
+/** Hides the Undo bar (its time ran out, or Undo was used). */
+export function hideUndoBar() {
+  clearTimeout(undoTimer);
+  const bar = byId('undo-bar');
+  if (bar) bar.hidden = true;
 }
 
 /**
@@ -171,21 +204,15 @@ function backLinkHtml(guidelineId) {
   return '<a class="back-link" href="#">‹ All guidelines</a>';
 }
 
-/** Draws the guideline at `index` in the guideline list. */
-export function renderGuidelineDetail(index) {
-  const guideline = guidelines[index];
+/**
+ * The progress section after the guideline text: the status buttons, when it was marked, the
+ * notes and the links to its quizzes.
+ */
+function progressSectionHtml(guideline, status) {
   const entry = state.entries[guideline.id] || {};
   const updated = entry.t ? `Updated ${formatUpdatedDate(entry.t)}` : '';
-  app.innerHTML = `${backLinkHtml(guideline.id)}
-    <div class="guideline-header"
-      style="--header-colour:${guideline.hc || DEFAULT_HEADER_COLOUR}">
-      <h1>${escapeHtml(guideline.t)}</h1>
-      <div class="guideline-meta">CPG EAS ${guideline.n} St John New Zealand<br>
-        Uncontrolled document exported ${documentInfo.exportedOn}<br>
-        ${documentInfo.sourceLine}</div></div>
-    <div class="page-padding">${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.TOP)}${aiNoticeHtml()}<div class="guideline-body">${bodyHtml(guideline.b)}</div>
-      <section class="guideline-progress" aria-label="Your progress on this guideline">
-      ${statusButtonsHtml(getStatus(state.entries, guideline.id))}
+  return `<section class="guideline-progress" aria-label="Your progress on this guideline">
+      ${statusButtonsHtml(status, STATUS_PLACE.BOTTOM)}
       <p class="marked-line" id="marked-line">${markedLineText(guideline.id)}</p>
       <button class="note-prompt" id="note-prompt" type="button" data-action="focus-notes"
         hidden>Add a note?</button>
@@ -193,10 +220,26 @@ export function renderGuidelineDetail(index) {
         placeholder="Notes for this guideline (what you covered, what to revisit)"
         >${escapeHtml(entry.n || '')}</textarea>
       <div class="save-hint"><span id="updated-date">${updated}</span><span class="sync-status" hidden></span></div>
-      ${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.BOTTOM)}${testLinkHtml(guideline)}</section>
+      ${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.BOTTOM)}${testLinkHtml(guideline)}</section>`;
+}
+
+/** Draws the guideline at `index` in the guideline list. */
+export function renderGuidelineDetail(index) {
+  const guideline = guidelines[index];
+  const status = getStatus(state.entries, guideline.id);
+  hideUndoBar(); // an Undo belongs to the guideline it was offered on
+  app.innerHTML = `${backLinkHtml(guideline.id)}
+    <div class="guideline-header"
+      style="--header-colour:${guideline.hc || DEFAULT_HEADER_COLOUR}">
+      <h1>${escapeHtml(guideline.t)}</h1>
+      <div class="guideline-meta">CPG EAS ${guideline.n} St John New Zealand<br>
+        Uncontrolled document exported ${documentInfo.exportedOn}<br>
+        ${documentInfo.sourceLine}</div></div>
+    <div class="page-padding">${statusButtonsHtml(status, STATUS_PLACE.TOP)}${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.TOP)}${aiNoticeHtml()}<div class="guideline-body">${bodyHtml(guideline.b)}</div>
+      ${progressSectionHtml(guideline, status)}
       <div id="review-panels">${reviewPanelsHtml(guideline)}</div></div>
     <div class="neighbour-nav">${neighbourLinkHtml(guidelines[index - 1], false)}
-      ${neighbourLinkHtml(guidelines[index + 1], true)}</div>${tabBarHtml(TAB.GUIDELINES)}`;
+      ${neighbourLinkHtml(guidelines[index + 1], true)}</div>${undoBarHtml()}${tabBarHtml(TAB.GUIDELINES)}`;
   window.scrollTo(0, 0);
   openGuideline(guideline);
   updateSyncStatus();

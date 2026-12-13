@@ -104,7 +104,7 @@ test('an account with progress shows 14 sections and 180 guidelines with counts'
   dom.window.location.hash = '';
   await sleep(30);
   assert.equal($('.guideline-of-day'), null, 'done: the ring is back');
-  assert.match($('.progress-legend').textContent, /0 of 180 complete/);
+  assert.match($('.progress-legend').textContent, /0 of 180 done/);
   assert.match($('.app-title').textContent, /^CPG Study/);
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Guidelines');
 });
@@ -227,7 +227,7 @@ test('headings fold again by tap or keyboard; previous and next open the neighbo
 });
 
 test('the status buttons and notes come after the guideline text, before related guidelines', () => {
-  const order = ['.guideline-body', '.status-buttons', '#notes-input', '.related-panel'];
+  const order = ['.guideline-body', '.status-buttons--bottom', '#notes-input', '.related-panel'];
   const elements = order.map((selector) => $(selector));
   elements.forEach((element, i) => assert.ok(element, order[i]));
   for (let i = 1; i < elements.length; i++) {
@@ -240,7 +240,16 @@ test('the status buttons and notes come after the guideline text, before related
 });
 
 test('there is no Incomplete button and no line under the buttons until marked', () => {
-  assert.equal($$('[data-action="set-status"]').length, 2);
+  assert.equal($$('.status-buttons--bottom [data-action="set-status"]').length, 2);
+  assert.equal(
+    $$('.status-buttons--top [data-action="set-status"]').length,
+    2,
+    'also under the title (UR-D)',
+  );
+  assert.deepEqual(
+    $$('.status-buttons--bottom button').map((button) => button.textContent.trim()),
+    ['To revisit', 'Done'],
+  );
   assert.equal($('[data-status="i"]'), null);
   assert.equal($('#marked-line').textContent, '');
   assert.ok($('.save-hint .sync-status').hidden, 'no "Saved" before anything is changed');
@@ -249,10 +258,13 @@ test('there is no Incomplete button and no line under the buttons until marked',
 
 test('changing status and notes saves, then shows Saved', async () => {
   click($('.status-button--complete'));
-  assert.match($('#marked-line').textContent, /^Marked complete \d{1,2} \w{3} \d{4}$/);
+  assert.match($('#marked-line').textContent, /^Marked done \d{1,2} \w{3} \d{4}$/);
   assert.equal($('.save-hint .sync-status').hidden, false);
   assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
-  assert.ok($('.status-button--complete .status-button__tick'), 'Complete carries a drawn tick');
+  assert.ok($('.status-button--complete .status-button__tick'), 'Done carries a drawn tick');
+  assert.equal($$('.status-button--complete[aria-pressed="true"]').length, 2, 'both pairs show it');
+  assert.equal($('#undo-bar').hidden, false, 'Undo is offered');
+  assert.equal($('#undo-bar-text').textContent, 'Marked done');
   assert.equal($('.sync-status').textContent, 'Saving…');
   const notes = $('#notes-input');
   assert.equal($('#note-prompt').hidden, false, 'Complete with no notes offers "Add a note?"');
@@ -299,37 +311,50 @@ test('the comment button opens a panel with a report button, and saving adds a n
 test('going back to the list keeps the section state and shows the new count', async () => {
   dom.window.location.hash = '';
   await sleep(30);
-  assert.match($('.progress-legend').textContent, /1 of 180 complete/);
+  assert.match($('.progress-legend').textContent, /1 of 180 done/);
   assert.equal($$('.completion-ring').length, 15); // one overall ring and 14 section rings
-  assert.match($('.completion-ring--large').getAttribute('aria-label'), /^1 of 180 complete/);
+  assert.match($('.completion-ring--large').getAttribute('aria-label'), /^1 of 180 done/);
   assert.equal($$('.completion-ring--just-closed').length, 0);
   assert.match($('.guideline-row small').textContent, /has notes|CPG EAS/);
   const marked = $('a[href="#cpg-1-2"] .marked-date');
   assert.ok(marked, 'the marked guideline shows its date');
-  assert.match(marked.textContent, /^Marked complete \d{1,2} \w{3} \d{4}$/);
+  assert.match(marked.textContent, /^Marked done \d{1,2} \w{3} \d{4}$/);
   assert.equal($$('.marked-date').length, 1, 'unmarked guidelines show no date');
   assert.ok(stored['marked-cpg-1-2'], 'the marked date is uploaded as its own entry');
 });
 
-test('editing notes or opening a guideline keeps the marked date; pressing again updates it', async () => {
+test('editing notes or opening a guideline keeps the marked date; Done again clears, Undo restores', async () => {
   const { state } = await import('../src/state.js');
   state.entries['marked-cpg-1-2'].n = String(Date.UTC(2026, 0, 5, 0));
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
+  assert.equal($('#undo-bar').hidden, true, 'a new visit starts with no Undo');
   const notes = $('#notes-input');
   notes.value = 'more notes';
   notes.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-  assert.match($('#marked-line').textContent, /^Marked complete 5 Jan 2026/);
+  assert.match($('#marked-line').textContent, /^Marked done 5 Jan 2026/);
   dom.window.location.hash = '';
   await sleep(30);
   assert.match($('a[href="#cpg-1-2"] .marked-date').textContent, /5 Jan 2026$/);
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
-  click($('.status-button--complete'));
-  assert.doesNotMatch($('#marked-line').textContent, /5 Jan 2026/);
+  // UR-D: tapping the selected button clears the mark; Undo puts it back with its old date.
+  click($('.status-buttons--top .status-button--complete'));
+  assert.equal($$('[data-action="set-status"][aria-pressed="true"]').length, 0, 'cleared');
+  assert.equal($('#marked-line').textContent, '');
+  assert.equal($('#undo-bar-text').textContent, 'Mark cleared');
+  click($('[data-action="undo-status"]'));
+  assert.equal($('#undo-bar').hidden, true);
+  assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
+  assert.match($('#marked-line').textContent, /^Marked done 5 Jan 2026/, 'the old date is back');
+  // To revisit from Done, then Undo: Done again.
+  click($('.status-button--review'));
+  assert.equal($('#undo-bar-text').textContent, 'Marked to revisit');
+  click($('[data-action="undo-status"]'));
+  assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
   dom.window.location.hash = '';
   await sleep(30);
-  assert.doesNotMatch($('a[href="#cpg-1-2"] .marked-date').textContent, /5 Jan 2026/);
+  assert.match($('a[href="#cpg-1-2"] .marked-date').textContent, /5 Jan 2026$/);
 });
 
 test('related guidelines can be added to the review queue and are ticked off when marked', async () => {
@@ -805,7 +830,7 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   const { state } = await import('../src/state.js');
   dom.window.location.hash = '#cpg-3-8';
   await sleep(30);
-  assert.equal($$('.status-buttons > button').length, 2, 'Review and Complete only (NV-G)');
+  assert.equal($$('.status-buttons--bottom > button').length, 2, 'To revisit and Done only (NV-G)');
   assert.equal(
     $$('[data-action="quiz-this-guideline"]').length,
     2,
@@ -1235,7 +1260,7 @@ test('the Settings screen changes the appearance and sets the review days with t
   assert.equal(group('Appearance'), null);
   group('Roster').open = true;
   await sleep(10);
-  group('Review after Complete').open = true;
+  group('Revisit after Done').open = true;
   await sleep(10);
   assert.equal(group('Roster').open, false, 'only one group open at a time');
   const page = dom.window.document.documentElement.dataset;
@@ -1260,7 +1285,7 @@ test('the Settings screen changes the appearance and sets the review days with t
     'the sections, in order',
   );
   assert.equal(
-    $('[aria-label="Review after Complete"] .settings-group__value').textContent,
+    $('[aria-label="Revisit after Done"] .settings-group__value').textContent,
     'Off',
     'a row shows its value',
   );
@@ -1282,7 +1307,7 @@ test('the Settings screen changes the appearance and sets the review days with t
   assert.equal($('#review-days-button').textContent.trim(), 'Off');
   click($('#review-days-button'));
   assert.equal($('#review-days-button').getAttribute('aria-expanded'), 'true');
-  assert.equal(group('Review after Complete').open, true, 'a redraw keeps the open group open');
+  assert.equal(group('Revisit after Done').open, true, 'a redraw keeps the open group open');
   const wheel = $('#review-days-wheel');
   assert.equal(wheel.getAttribute('aria-valuenow'), '0');
   const press = (key) =>
