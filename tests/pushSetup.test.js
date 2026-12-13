@@ -74,5 +74,9 @@ test('the web app manifest, icons and service worker are in place', () => {
   assert.match(page, /<link rel="apple-touch-icon" href="icons\/apple-touch-icon.png" \/>/);
   const worker = readFileSync('sw.js', 'utf8');
   assert.match(worker, /addEventListener\('push'/);
-  assert.doesNotMatch(worker, /addEventListener\('fetch'/, 'no caching (feature 7 stays as is)');
+  assert.match(
+    worker,
+    /NEVER_KEPT = \['version.json'\]/,
+    'the update check always asks the network',
+  );
 });
