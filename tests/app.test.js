@@ -447,6 +447,35 @@ test('related guidelines can be added to the review queue and are ticked off whe
   assert.equal(savedQueue.filter((queued) => queued.done).length, 1);
 });
 
+test('the related guidelines card: "Up next" line, round number chips and a set ring (RG-A to RG-C)', async () => {
+  dom.window.location.hash = '#cpg-3-8';
+  await sleep(30);
+  assert.match($('.related-panel__eyebrow').textContent, /^Up next · because you read 3\.8$/);
+  const items = $$('.related-item');
+  assert.equal(items.length, 5);
+  assert.equal($$('.related-item .related-chip').length, 5, 'a round number chip on each tile');
+  assert.equal($('.related-chip').textContent.trim(), '3.9');
+  assert.ok(items[0].classList.contains('related-item--wide'), 'the best match spans the row');
+  assert.ok($('.related-item--wide .related-item__reason'), 'only the wide tile says why');
+  assert.equal($$('.related-item__reason').length, 1);
+  assert.equal($('.set-ring').textContent.trim(), '0/5');
+  assert.equal($('.set-ring').getAttribute('aria-label'), '0 of 5 related guidelines done');
+  // Mark the first related guideline Done: its tile becomes a sticker and the ring counts it.
+  const firstId = items[0].querySelector('a').getAttribute('href').slice(1);
+  dom.window.location.hash = `#${firstId}`;
+  await sleep(30);
+  click($('[data-action="set-status"][data-status="c"]'));
+  dom.window.location.hash = '#cpg-3-8';
+  await sleep(30);
+  assert.equal($('.set-ring').textContent.trim(), '1/5');
+  assert.ok($(`.related-item--done a[href="#${firstId}"]`), 'a Done tile is a sticker');
+  dom.window.location.hash = `#${firstId}`;
+  await sleep(30);
+  click($('[data-action="set-status"][data-status="c"]')); // tapping Done again clears it
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Learn next row opens the Learn next screen, where a guideline can be removed', async () => {
   dom.window.location.hash = '';
   await sleep(30);

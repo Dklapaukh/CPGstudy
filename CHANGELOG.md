@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-14: Related guidelines is a green "Up next" card: set tiles with round number chips and a
+  Done ring (RG-A to RG-C). Guideline points' arrows lose their circles (RG-D).
 - 2026-12-14: Guideline page: To revisit, Done and Quiz this guideline only after the text, none
   under the title (UR-U, UR-V). Paramedics get the Midazolam Eclampsia dose card (Z23).
 - 2026-12-13: Theme follows the phone until chosen; AI notice only on sign-in, Settings and guideline

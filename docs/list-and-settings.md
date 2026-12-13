@@ -48,8 +48,14 @@
   bullet under a "differential diagnosis" heading, matched to a title, its bracketed
   abbreviation, or the title without "Exacerbation of" / "Acute") comes first. Then chosen
   pairs, title mentions, shared medicines, numbering and section. At most 5 are shown.
-- Each related guideline's small round + adds it to Learn next, and "Add all" by the heading adds
-  the rest (UR-G); the list holds at most 10 since MV-S. A guideline in the list shows a green ✓
+- The Related guidelines card (RG-A to RG-C) is a bold green panel, meant to look unlike the rest
+  of the page: an "Up next · because you read <n>" line, the heading with a ring counting how many
+  of the set are Done ("1/5"), then tiles in two columns (the best match across the row, the
+  only one that says why it is related). Each tile has a round chip with the guideline's number in
+  its own colour; an unfinished one is a dashed slot, To revisit has an orange edge, and Done is a
+  white sticker with a gold ✓.
+- Each related guideline's small round + adds it to Learn next, and "Add all" by the Up next line
+  adds the rest (UR-G); the list holds at most 10 since MV-S. A guideline in the list shows a green ✓
   (it bumps once just after adding) and the home card's count bumps once (MO-D); when the list is
   full the + greys out. The Learn next screen (from the home card's row) has its title and the
   tab bar; "Add a guideline" opens the guideline picker (search, sections) of the guidelines not
@@ -177,3 +183,15 @@ UX review Phase 4 (plan 8.6 items 9 to 11), owner, 13 Dec 2026:
   page"): the small pair under the title is gone; the full-size pair after the guideline stays.
 - UR-V (owner, 14 Dec 2026, "Quiz this guideline should only be at the bottom to encourage
   reading the guideline first"): the link under the title is gone; the card below the notes stays.
+- RG-A to RG-C (owner, 14 Dec 2026, plan 8.4 item 26, "I want something that looks different to
+  the rest of the guideline page … to encourage people to keep studying"; chosen from mock-ups B to
+  F: "the up next line from spotlight, the layout from collect the set, the round chips for the
+  guideline numbers"). RG-A: the "Up next · because you read <n>" line (from Netflix/Spotify).
+  RG-B: the Collect the set layout (sticker-album tiles and a set ring). RG-C: round number chips
+  (from Duolingo's path). Claude: the heading stays "Related guidelines"; the hint reads "Finish
+  all 5 to complete the <n> set. Tap + to add one to Learn next."; a Done tile keeps its + (not
+  hidden as in the mock-up), so nothing is lost; the panel's colours are fixed, not the guideline's.
+- RG-D (owner, 14 Dec 2026, "the current arrow for actions are surrounded by coloured circles, can
+  we please replace those with just coloured arrows"): a top-level point's › is a large arrow in
+  the section's colour with no circle, like the » of sub-points. Claude: in dark mode the arrows
+  are lightened (55 % colour, 45 % white) so dark section colours stay readable.

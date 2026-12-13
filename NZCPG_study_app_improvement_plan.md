@@ -218,10 +218,15 @@ says it is done.
     f. Start a Guideline quiz: no "‹ Activities" at the top while it runs; End is the way out,
        and the link is back on the finish screen.
     Tell Claude anything to change, or "Phase 4 is fine".
-26. Before release (14 Dec 2026): choose the Related guidelines card look (A cards, B badges,
-    C tiles; Claude builds it on `dev`), then on the preview open a guideline: nothing under the
-    title, To revisit / Done and Quiz this guideline only after the text (UR-U, UR-V), and the
-    new Related card. Then say "release".
+26. Before release (14 Dec 2026), on the preview open Ventricular Tachycardia (3.8) and check:
+    a. Nothing under the title; To revisit / Done and Quiz this guideline only after the text
+       (UR-U, UR-V).
+    b. The points' › are plain coloured arrows, no circles, in light and dark mode (RG-D).
+    c. At the bottom, the green Related guidelines card: "UP NEXT · BECAUSE YOU READ 3.8", a
+       "0/5" ring, tiles with round number chips. Tap + on one: it turns into a white ✓. Open
+       Cardiac Arrest, tap Done, come back: its tile is a white sticker with a gold ✓ and the
+       ring shows 1/5 (RG-A to RG-C). Tap Done again on Cardiac Arrest to clear it.
+    Tell Claude anything to change, or say "release".
 
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
@@ -417,7 +422,8 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    `docs/list-and-settings.md`.
 
 10. Guideline page (14 Dec 2026): status buttons and Quiz this guideline only after the text
-    (UR-U, UR-V); Midazolam eclampsia card for Paramedics (Z23). On `dev`; the Related
-    guidelines card look is being chosen (8.4 item 26), then release.
+    (UR-U, UR-V); Midazolam eclampsia card for Paramedics (Z23); Related guidelines card (Up next
+    line, set tiles, round chips; RG-A to RG-C) and plain coloured arrows (RG-D). On `dev`,
+    waiting for the owner on the preview (8.4 item 26), then release.
 
 Open owner questions: none.

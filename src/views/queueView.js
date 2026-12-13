@@ -12,7 +12,13 @@ import { rankRelated } from '../related.js';
 import { getQueue } from '../queueState.js';
 import { relatedLinks } from '../../content/related.js';
 import { takeJustChanged, justChangedClass } from '../motion.js';
-import { STATUS, RELATED_REASON_TEXT, MAX_QUEUE_SIZE, TAB } from '../constants.js';
+import {
+  STATUS,
+  RELATED_REASON_TEXT,
+  MAX_QUEUE_SIZE,
+  TAB,
+  DEFAULT_HEADER_COLOUR,
+} from '../constants.js';
 import { tabBarHtml } from './tabBar.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 
@@ -65,20 +71,37 @@ function addButtonHtml(guideline, queue) {
     title="${escapeHtml(label)}"${disabled}><span aria-hidden="true">${icon}</span></button>`;
 }
 
-/** One related guideline: link, status, why it is related, and its add button. */
-function relatedItemHtml(item, queue) {
+// A related tile's look for each status: an empty slot, a To revisit outline, a Done sticker (RG-B).
+const RELATED_STATUS_CLASS = {
+  [STATUS.INCOMPLETE]: 'related-item--todo',
+  [STATUS.REVIEW]: 'related-item--review',
+  [STATUS.COMPLETE]: 'related-item--done',
+};
+
+/**
+ * One related guideline as a tile: a round chip with its number in its own colour, the title,
+ * the status and the add button. Only the best match (`isWide`, across the row) says why it is
+ * related (RG-B, RG-C).
+ */
+function relatedItemHtml(item, queue, isWide) {
   const guideline = guidelineById(item.id);
   const status = getStatus(state.entries, item.id);
-  const reason = RELATED_REASON_TEXT[item.reason] || '';
-  return `<li class="related-item"><a class="related-item__link" href="#${escapeHtml(item.id)}">
-    ${statusDotHtml(status)}<span><b>${escapeHtml(guideline.t)}</b>
-    <small>CPG EAS ${guideline.n} · ${STATUS_TEXT[status]} · ${reason}</small></span></a>
+  const reason = isWide
+    ? ` · <span class="related-item__reason">${RELATED_REASON_TEXT[item.reason] || ''}</span>`
+    : '';
+  const classes = `related-item ${RELATED_STATUS_CLASS[status]}${isWide ? ' related-item--wide' : ''}`;
+  return `<li class="${classes}" style="--header-colour:${escapeHtml(guideline.hc || DEFAULT_HEADER_COLOUR)}">
+    <a class="related-item__link" href="#${escapeHtml(item.id)}">
+    <span class="related-chip" aria-label="CPG ${escapeHtml(guideline.n)}">${escapeHtml(guideline.n)}</span>
+    <b>${escapeHtml(guideline.t)}</b><small>${STATUS_TEXT[status]}${reason}</small></a>
     ${addButtonHtml(guideline, queue)}</li>`;
 }
 
 /**
- * The related guidelines panel under a guideline, or nothing when there are none. "Add all" sits
- * by the heading while any of them can still be added (UR-G).
+ * The related guidelines card under a guideline, or nothing when there are none: an "Up next"
+ * line, a ring counting the set's Done guidelines and a grid of tiles (RG-A to RG-C). It is meant
+ * to look unlike the rest of the page. "Add all" sits by the heading while any of them can still
+ * be added (UR-G).
  */
 function relatedPanelHtml(guideline, queue) {
   const items = relatedItems(guideline.id);
@@ -89,11 +112,15 @@ function relatedPanelHtml(guideline, queue) {
     ? `<button class="queue-add-all-button" type="button" data-action="add-all-to-queue"
       aria-label="Add all related guidelines to Learn next">Add all</button>`
     : '';
+  const done = items.filter((item) => getStatus(state.entries, item.id) === STATUS.COMPLETE).length;
   return `<section class="related-panel" aria-labelledby="related-heading">
-    <div class="related-panel__head"><h2 id="related-heading">Related guidelines</h2>${addAll}</div>
-    <p class="related-panel__hint">Studying related guidelines together helps you remember them.
+    <div class="related-panel__head"><p class="related-panel__eyebrow">Up next · because you read ${escapeHtml(guideline.n)}</p>${addAll}</div>
+    <div class="related-panel__title"><h2 id="related-heading">Related guidelines</h2>
+      <span class="set-ring" style="--done:${done / items.length}" role="img"
+        aria-label="${done} of ${items.length} related guidelines done"><b>${done}/${items.length}</b></span></div>
+    <p class="related-panel__hint">Finish all ${items.length} to complete the ${escapeHtml(guideline.n)} set.
       Tap + to add one to Learn next.</p>
-    <ul class="related-list">${items.map((item) => relatedItemHtml(item, queue)).join('')}</ul>
+    <ul class="related-list">${items.map((item, i) => relatedItemHtml(item, queue, i === 0)).join('')}</ul>
     </section>`;
 }
 

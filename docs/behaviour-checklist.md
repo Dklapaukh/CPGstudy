@@ -60,9 +60,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the newest change wins on both (`tests/syncAcrossPhones.test.js`).
 - Offline: changes say "Waiting for signal", are kept on the phone (also when the app is closed)
   and are sent when signal returns (`tests/syncAcrossPhones.test.js`).
-- Related guidelines (at most 5) show under a guideline; the + icons (✓ once listed), "Add all" by
-  the heading, ticking off and emptying work; the progress card has a "Learn next · n of 10" row.
+- Related guidelines (at most 5) show under a guideline as tiles with round number chips, an "Up
+  next" line and a Done ring that counts (RG-A to RG-C); the + icons (✓ once listed), "Add all", ticking off and emptying work; the progress card has a "Learn next · n of 10" row.
   The Learn next screen has its title and tab bar, and "Add a guideline" adds from a picker (UR-H).
+- Guideline text: a point's › is a coloured arrow with no circle (RG-D).
 - Settings › General (SR-A): APPEARANCE, STUDY, PEOPLE, ACCOUNT headings; Theme and Text size
   buttons move their pressed state; rows show their value and open one at a time; theme, text
   size and font; the review-after-days wheel saves `app-settings` and is applied when a
