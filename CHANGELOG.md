@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: Related guidelines add to Learn next with a small + icon (a ✓ once added); "Add all"
+  is a small button by the heading (UR-G).
+
 - 2026-12-13: A guideline's notes box stays closed behind "Add a note" until there is a note, and
   "Updated" and "Saved" show only under a note (UR-E, UR-F).
 

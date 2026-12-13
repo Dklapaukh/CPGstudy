@@ -1265,7 +1265,6 @@ body:has(.tab-bar) {
 }
 :root[data-theme='dark'] .guideline-row,
 :root[data-theme='dark'] .passcode-display,
-:root[data-theme='dark'] .queue-add-all-button,
 :root[data-theme='dark'] .rating-button,
 :root[data-theme='dark'] .order-card,
 :root[data-theme='dark'] .order-list--aside .order-card,
@@ -1971,40 +1970,61 @@ td.table-cell--coloured {
   color: var(--colour-green);
   font-weight: 500;
 }
-.queue-add-button,
-.queue-remove-button,
-.queue-add-all-button {
+.queue-remove-button {
   min-height: 44px;
   padding: 0 1rem;
-  border: 1px solid var(--colour-green);
+  border: 1px solid var(--colour-muted);
   border-radius: 12px;
   background: #fff;
-  color: var(--colour-green);
+  color: var(--colour-muted);
   font-weight: 500;
   cursor: pointer;
 }
-.queue-add-all-button {
-  width: 100%;
-  margin-top: 0.6rem;
-  background: var(--colour-green);
-  color: #fff;
+/* A related guideline's small + icon, a ✓ once in Learn next (UR-G). */
+.queue-add-button {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 1.5px solid var(--colour-green);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--colour-green);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
 }
-.queue-remove-button {
-  border-color: var(--colour-muted);
-  color: var(--colour-muted);
-}
-.queue-add-button:disabled,
-.queue-add-all-button:disabled {
+.queue-add-button:disabled {
   border-color: var(--colour-line);
-  background: var(--colour-line);
   color: var(--colour-muted);
   cursor: default;
 }
-/* "✓ Added" right after adding, and the home card's count the next time it shows (plan 14
-   item 11; the redraw pattern in docs/motion.md). */
-.queue-add-button--just-added:disabled {
-  color: var(--colour-accent-text);
+.queue-add-button--listed:disabled {
+  border-color: var(--colour-green);
+  background: var(--colour-green);
+  color: #fff;
+  font-size: 1.1rem;
 }
+/* "Add all" by the Related guidelines heading (UR-G). */
+.related-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.queue-add-all-button {
+  min-height: 44px;
+  margin: -0.6rem -0.4rem -0.6rem 0;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* The ✓ right after adding, and the home card's count the next time it shows (plan 14
+   item 11; the redraw pattern in docs/motion.md). */
 .queue-add-button--just-added {
   animation: motion-bump var(--motion-settle) var(--motion-ease);
 }

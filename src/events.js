@@ -202,7 +202,7 @@ function changeQueue(newQueue) {
 }
 
 /**
- * Adds guidelines to Learn next. Each one added shows "✓ Added" once, and the home card's count
+ * Adds guidelines to Learn next. Each one added shows its ✓ with a bump once (UR-G), and the home card's count
  * bumps the next time it is drawn (plan 14 item 11, docs/motion.md).
  */
 function addGuidelinesToQueue(guidelineIds) {
