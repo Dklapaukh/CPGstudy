@@ -47,26 +47,31 @@ function relatedItems(guidelineId) {
 }
 
 /**
- * What a related guideline's add icon says to a screen reader, and the icon it shows: a + to add,
- * a ✓ once listed (it bumps on the drawing just after adding), a grey + when the list is full (UR-G).
+ * What a related guideline's icon says to a screen reader, and the icon it shows: a + to add, a
+ * ✓ once listed that removes it again (it fills on the drawing just after adding, RG-F), a grey +
+ * when the list is full (UR-G).
  */
 function addButtonState(guideline, queue) {
   const isQueued = queue.some((item) => item.id === guideline.id);
   const isJustAdded = isQueued && takeJustChanged(`queue-added:${guideline.id}`);
-  if (isQueued) return { label: `${guideline.t} is in Learn next`, icon: '✓', isJustAdded };
+  if (isQueued) return { label: `Remove ${guideline.t} from Learn next`, icon: '✓', isJustAdded };
   if (queueRoom(queue) === 0) return { label: 'Learn next is full', icon: '+', isFull: true };
   return { label: `Add ${guideline.t} to Learn next`, icon: '+' };
 }
 
-/** The small + icon of a related guideline, disabled when listed or the list is full (UR-G). */
+/**
+ * The small + icon of a related guideline (UR-G), disabled when the list is full; once listed a
+ * ✓ that takes it off Learn next (RG-F).
+ */
 function addButtonHtml(guideline, queue) {
   const { label, icon, isJustAdded, isFull } = addButtonState(guideline, queue);
   const isListed = icon === '✓';
-  const disabled = isListed || isFull ? ' disabled' : '';
+  const disabled = isFull ? ' disabled' : '';
+  const action = isListed ? 'remove-from-queue' : 'add-to-queue';
   const classes = `queue-add-button${isListed ? ' queue-add-button--listed' : ''}${
     isJustAdded ? ' queue-add-button--just-added' : ''
   }`;
-  return `<button class="${classes}" type="button" data-action="add-to-queue"
+  return `<button class="${classes}" type="button" data-action="${action}"
     data-id="${escapeHtml(guideline.id)}" aria-label="${escapeHtml(label)}"
     title="${escapeHtml(label)}"${disabled}><span aria-hidden="true">${icon}</span></button>`;
 }

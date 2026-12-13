@@ -48,14 +48,14 @@
   bullet under a "differential diagnosis" heading, matched to a title, its bracketed
   abbreviation, or the title without "Exacerbation of" / "Acute") comes first. Then chosen
   pairs, title mentions, shared medicines, numbering and section. At most 5 are shown.
-- The Related guidelines card (RG-A to RG-C) is a bold green panel, meant to look unlike the rest
-  of the page: an "Up next · because you read <n>" line, the heading with a ring counting how many
+- The Related guidelines card (RG-A to RG-C, RG-E) is a white card with a green outline: an "Up next · because you read <n>" line, the heading with a ring counting how many
   of the set are Done ("1/5"), then tiles in two columns (the best match across the row, the
   only one that says why it is related). Each tile has a round chip with the guideline's number in
-  its own colour; an unfinished one is a dashed slot, To revisit has an orange edge, and Done is a
-  white sticker with a gold ✓.
-- Each related guideline's small round + adds it to Learn next, and "Add all" by the Up next line
-  adds the rest (UR-G); the list holds at most 10 since MV-S. A guideline in the list shows a green ✓
+  its own colour; an unfinished tile is white with its guideline's colour as the outline, To revisit
+  says so in orange, and Done is filled with its colour, with a gold ✓.
+- Each related guideline's small round + adds it to Learn next (its colour sweeps in, then the ✓,
+  like Done), and tapping the ✓ takes it off again (RG-F); "Add all" by the Up next line adds the
+  rest (UR-G); the list holds at most 10 since MV-S. A guideline in the list shows a green ✓
   (it bumps once just after adding) and the home card's count bumps once (MO-D); when the list is
   full the + greys out. The Learn next screen (from the home card's row) has its title and the
   tab bar; "Add a guideline" opens the guideline picker (search, sections) of the guidelines not
@@ -191,6 +191,15 @@ UX review Phase 4 (plan 8.6 items 9 to 11), owner, 13 Dec 2026:
   (from Duolingo's path). Claude: the heading stays "Related guidelines"; the hint reads "Finish
   all 5 to complete the <n> set. Tap + to add one to Learn next."; a Done tile keeps its + (not
   hidden as in the mock-up), so nothing is lost; the panel's colours are fixed, not the guideline's.
+- RG-E (owner, 14 Dec 2026, "have the related guideline card be white with the coloured outline
+  and the completed cards be coloured just without the twist"): the card is white (dark in dark
+  mode) with a green outline; each tile is white with its guideline's colour as the outline; Done
+  tiles are filled with that colour and sit square. Claude: the set ring is green on grey; dark
+  section colours are lightened on the outlines in dark mode, as the arrows (RG-D).
+- RG-F (owner, 14 Dec 2026, "The tick when adding a guideline should fill up like hitting done
+  does. Hitting a tick should also remove it"): just after adding, the button's colour sweeps in
+  from the left (200 ms) and the ✓ appears after it; the ✓ is a button ("Remove <guideline> from
+  Learn next") that takes it off Learn next. Replaces UR-G's bump and its disabled ✓.
 - RG-D (owner, 14 Dec 2026, "the current arrow for actions are surrounded by coloured circles, can
   we please replace those with just coloured arrows"): a top-level point's › is a large arrow in
   the section's colour with no circle, like the » of sub-points. Claude: in dark mode the arrows

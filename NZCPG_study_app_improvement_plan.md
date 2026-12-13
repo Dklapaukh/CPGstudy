@@ -222,10 +222,12 @@ says it is done.
     a. Nothing under the title; To revisit / Done and Quiz this guideline only after the text
        (UR-U, UR-V).
     b. The points' › are plain coloured arrows, no circles, in light and dark mode (RG-D).
-    c. At the bottom, the green Related guidelines card: "UP NEXT · BECAUSE YOU READ 3.8", a
-       "0/5" ring, tiles with round number chips. Tap + on one: it turns into a white ✓. Open
-       Cardiac Arrest, tap Done, come back: its tile is a white sticker with a gold ✓ and the
-       ring shows 1/5 (RG-A to RG-C). Tap Done again on Cardiac Arrest to clear it.
+    c. At the bottom, the white Related guidelines card with a green outline: "UP NEXT · BECAUSE
+       YOU READ 3.8", a "0/5" ring, white tiles outlined in each guideline's colour with round
+       number chips. Tap + on one: green fills it from the left, then the ✓ shows. Tap the ✓: it
+       is off Learn next again (back to +) (RG-F). Open Cardiac Arrest, tap Done, come back: its
+       tile is filled green, square, with a gold ✓, and the ring shows 1/5 (RG-A to RG-C, RG-E).
+       Tap Done again on Cardiac Arrest to clear it.
     Tell Claude anything to change, or say "release".
 
 4. The 7 Dec schema is in: run
@@ -423,7 +425,7 @@ whole-app check fixes (feature 32, AC-A to AC-D).
 
 10. Guideline page (14 Dec 2026): status buttons and Quiz this guideline only after the text
     (UR-U, UR-V); Midazolam eclampsia card for Paramedics (Z23); Related guidelines card (Up next
-    line, set tiles, round chips; RG-A to RG-C) and plain coloured arrows (RG-D). On `dev`,
+    line, set tiles, round chips; RG-A to RG-C, RG-E; ✓ fills and removes, RG-F) and plain coloured arrows (RG-D). On `dev`,
     waiting for the owner on the preview (8.4 item 26), then release.
 
 Open owner questions: none.

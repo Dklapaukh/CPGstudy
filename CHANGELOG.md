@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-14: Related card is white with coloured outlines, Done tiles filled and square (RG-E); a
+  related ✓ fills like Done and tapping it takes the guideline off Learn next (RG-F).
 - 2026-12-14: Related guidelines is a green "Up next" card: set tiles with round number chips and a
   Done ring (RG-A to RG-C). Guideline points' arrows lose their circles (RG-D).
 - 2026-12-14: Guideline page: To revisit, Done and Quiz this guideline only after the text, none

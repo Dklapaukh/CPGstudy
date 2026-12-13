@@ -1981,11 +1981,32 @@ td.table-cell--coloured {
   color: var(--colour-muted);
   cursor: default;
 }
-.queue-add-button--listed:disabled {
-  border-color: var(--colour-green);
-  background: var(--colour-green);
+/* In Learn next: a filled ✓ that removes it when tapped (RG-F). Just after adding, the colour
+   sweeps in from the left and the ✓ follows, like the Done button. */
+.queue-add-button--listed {
+  --add-fill: var(--colour-green);
+  border-color: var(--add-fill);
+  background: linear-gradient(var(--add-fill), var(--add-fill)) left / 100% 100% no-repeat;
   color: #fff;
   font-size: 1.1rem;
+}
+.queue-add-button--listed.queue-add-button--just-added {
+  animation: add-fill var(--motion-quick) var(--motion-ease) both;
+}
+.queue-add-button--listed.queue-add-button--just-added span {
+  display: inline-block;
+  animation: add-tick var(--motion-quick) var(--motion-ease) var(--motion-quick) both;
+}
+@keyframes add-fill {
+  from {
+    background-size: 0% 100%;
+  }
+}
+@keyframes add-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
 }
 /* The Learn next screen (UR-H): "Add a guideline" and its picker under the list. */
 .queue-add-guideline {
@@ -2024,21 +2045,19 @@ td.table-cell--coloured {
   cursor: pointer;
 }
 /*
- * The Related guidelines card (RG-A to RG-C): a bold green panel unlike the rest of the page, an
- * "Up next" line, a ring counting the set's Done guidelines, and tiles with round number chips.
- * An unfinished tile is an empty dashed slot; a Done one a white sticker with a gold stamp.
+ * The Related guidelines card (RG-A to RG-C, RG-E): a white card with a green outline, an "Up
+ * next" line, a ring counting the set's Done guidelines, and tiles with round number chips. An
+ * unfinished tile is white with its guideline's colour as the outline; a Done one is filled with
+ * that colour, with a gold stamp.
  */
 .related-panel {
   --related-gold: #ffd34d;
   margin-top: 1.6rem;
   padding: 1.1rem 1rem 1rem;
+  border: 2px solid var(--colour-green);
   border-radius: 22px;
-  background: linear-gradient(155deg, #0a7a52 0%, #075a49 55%, #0b4a63 100%);
-  color: #fff;
-  box-shadow: 0 14px 30px rgba(5, 60, 45, 0.25);
-}
-:root[data-theme='dark'] .related-panel {
-  box-shadow: none;
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
 }
 /* "Add all" by the Up next line (UR-G). */
 .related-panel__head {
@@ -2049,14 +2068,11 @@ td.table-cell--coloured {
 }
 .related-panel__eyebrow {
   margin: 0;
-  color: #b9f5d6;
+  color: var(--colour-accent-text);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-.related-panel .queue-add-all-button {
-  color: #fff;
 }
 .related-panel__title {
   display: flex;
@@ -2076,8 +2092,8 @@ td.table-cell--coloured {
   height: 3.4rem;
   border-radius: 50%;
   background: conic-gradient(
-    var(--related-gold) calc(var(--done) * 360deg),
-    rgba(255, 255, 255, 0.2) 0
+    var(--colour-ring-complete) calc(var(--done) * 360deg),
+    var(--colour-control) 0
   );
 }
 .set-ring b {
@@ -2086,12 +2102,12 @@ td.table-cell--coloured {
   width: 2.6rem;
   height: 2.6rem;
   border-radius: 50%;
-  background: #075a49;
+  background: var(--colour-surface);
   font-size: 0.85rem;
 }
 .related-panel__hint {
   margin: 0.3rem 0 0.9rem;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--colour-muted);
 }
 .related-list {
   display: grid;
@@ -2107,9 +2123,9 @@ td.table-cell--coloured {
   flex-direction: column;
   min-height: 9rem;
   padding: 0.75rem;
-  border: 1.5px dashed rgba(255, 255, 255, 0.45);
+  border: 2px solid var(--header-colour);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--colour-surface);
 }
 .related-item--wide {
   grid-column: span 2;
@@ -2129,8 +2145,8 @@ td.table-cell--coloured {
   height: 3.1rem;
   border: 3px solid var(--header-colour);
   border-radius: 50%;
-  background: #fff;
-  color: var(--header-colour);
+  background: var(--colour-surface);
+  color: var(--colour-text);
   font-size: 0.85rem;
   font-weight: 800;
 }
@@ -2148,7 +2164,7 @@ td.table-cell--coloured {
   display: block;
   margin-top: 0.25rem;
   padding-right: 2.6rem;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--colour-muted);
   font-size: 0.75rem;
 }
 .related-item--wide .related-item__link {
@@ -2157,27 +2173,27 @@ td.table-cell--coloured {
 .related-item--wide .related-item__link small {
   padding-right: 0;
 }
-.related-item--review {
-  border-style: solid;
-  border-color: #ffb36b;
-}
 .related-item--review .related-item__link small {
-  color: #ffc48f;
+  color: var(--colour-review);
   font-weight: 700;
 }
-.related-item--done {
-  border: 1.5px solid #fff;
-  background: #fff;
-  color: #0d1a16;
-  transform: rotate(-1.5deg);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+/* Dark section colours are dim on the dark card: lighten the outlines, as the arrows (RG-D). */
+:root[data-theme='dark'] .related-item:not(.related-item--done),
+:root[data-theme='dark'] .related-item:not(.related-item--done) .related-chip {
+  border-color: color-mix(in srgb, var(--header-colour) 70%, #fff);
 }
-.related-item--done .related-chip {
+/* Done: filled with the guideline's colour, square to the grid (RG-E), with a gold stamp. */
+.related-item--done {
   background: var(--header-colour);
   color: #fff;
 }
+.related-item--done .related-chip {
+  border-color: #fff;
+  background: #fff;
+  color: var(--header-colour);
+}
 .related-item--done .related-item__link small {
-  color: #0b7a5a;
+  color: #fff;
   font-weight: 700;
 }
 .related-item--done::after {
@@ -2201,8 +2217,6 @@ td.table-cell--coloured {
   bottom: 0.55rem;
   width: 40px;
   height: 40px;
-  border-color: rgba(255, 255, 255, 0.85);
-  color: #fff;
   font-size: 1.2rem;
 }
 .related-item--wide .queue-add-button {
@@ -2210,22 +2224,12 @@ td.table-cell--coloured {
   bottom: auto;
 }
 .related-item--done .queue-add-button {
-  border-color: #0b7a5a;
-  color: #0b7a5a;
-}
-.related-item .queue-add-button--listed:disabled {
   border-color: #fff;
-  background: #fff;
-  color: #0b7a5a;
-}
-.related-item--done .queue-add-button--listed:disabled {
-  border-color: #0b7a5a;
-  background: #0b7a5a;
   color: #fff;
 }
-.related-item .queue-add-button:disabled:not(.queue-add-button--listed) {
-  border-color: rgba(255, 255, 255, 0.35);
-  color: rgba(255, 255, 255, 0.5);
+.related-item--done .queue-add-button--listed {
+  --add-fill: #fff;
+  color: var(--header-colour);
 }
 .queue-add-all-button {
   min-height: 44px;
@@ -2239,9 +2243,7 @@ td.table-cell--coloured {
 }
 /* The ✓ right after adding, and the home card's count the next time it shows (plan 14
    item 11; the redraw pattern in docs/motion.md). */
-.queue-add-button--just-added {
-  animation: motion-bump var(--motion-settle) var(--motion-ease);
-}
+
 .queue-row__count--just-added {
   display: inline-block;
   animation: motion-bump var(--motion-settle) var(--motion-ease) var(--motion-quick) backwards;

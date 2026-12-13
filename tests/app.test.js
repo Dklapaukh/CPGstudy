@@ -416,10 +416,13 @@ test('related guidelines can be added to the review queue and are ticked off whe
   assert.match(firstAdd.getAttribute('aria-label'), /^Add .+ to Learn next$/);
   assert.ok($('.related-panel__head [data-action="add-all-to-queue"]'), '"Add all" by the heading');
   click(firstAdd);
-  assert.equal($('.queue-add-button').disabled, true);
   assert.equal($('.queue-add-button').textContent, '✓');
-  assert.match($('.queue-add-button').getAttribute('aria-label'), / is in Learn next$/);
-  assert.ok($('.queue-add-button--just-added'), 'the icon that was just added bumps once');
+  assert.match($('.queue-add-button').getAttribute('aria-label'), /^Remove .+ from Learn next$/);
+  assert.ok($('.queue-add-button--just-added'), 'the ✓ just added fills once, like Done (RG-F)');
+  click($('.queue-add-button'));
+  assert.equal($('.queue-add-button').textContent, '+', 'tapping the ✓ takes it off (RG-F)');
+  assert.equal($$('.queue-add-button--listed').length, 0);
+  click($('.queue-add-button'));
   assert.equal($('.queue-panel'), null, 'the Learn next list is not on the guideline page');
   click($('[data-action="add-all-to-queue"]'));
   assert.equal($('[data-action="add-all-to-queue"]'), null, '"Add all" goes once all are added');
