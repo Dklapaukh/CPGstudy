@@ -22,7 +22,12 @@ import {
   currentGuidelinePlace,
   redrawTestLink,
 } from './views/detailView.js';
-import { refreshQueueViews, shownRelatedIds } from './views/queueView.js';
+import {
+  refreshQueueViews,
+  shownRelatedIds,
+  renderQueueScreen,
+  showQueuePicker,
+} from './views/queueView.js';
 import { getQueue, saveQueue, tickOffQueuedGuideline } from './queueState.js';
 import { saveMarkedTime } from './markedState.js';
 import { addToQueue, removeFromQueue } from './queue.js';
@@ -216,6 +221,11 @@ function addGuidelinesToQueue(guidelineIds) {
 }
 
 const addGuidelineToQueue = (button) => addGuidelinesToQueue([button.dataset.id]);
+/** A guideline was tapped in the Learn next screen's picker: closes it and adds the guideline (UR-H). */
+const pickForQueue = (button) => {
+  showQueuePicker(false);
+  addGuidelinesToQueue([button.dataset.guideline]);
+};
 const addAllRelatedToQueue = () => addGuidelinesToQueue(shownRelatedIds());
 /* ---------- Scenarios ---------- */
 
@@ -415,6 +425,7 @@ function changeSearchText(input) {
 const PICKER_SCREENS = {
   'guideline-quiz': () => renderGuidelineQuizScreen(),
   'sort-first': () => renderSortQuizScreen(),
+  'queue-add': () => renderQueueScreen(true),
 };
 
 /** Records a guideline picker's search text and redraws its screen once typing has paused. */
@@ -655,6 +666,12 @@ const clickActions = {
   'add-to-queue': addGuidelineToQueue,
   'add-all-to-queue': addAllRelatedToQueue,
   'remove-from-queue': removeGuidelineFromQueue,
+  'queue-picker-open': () => {
+    showQueuePicker(true);
+    app.querySelector('.queue-picker')?.scrollIntoView?.();
+  },
+  'queue-picker-close': () => showQueuePicker(false),
+  'queue-pick': pickForQueue,
   'scenario-level': (button) => setScenarioLevel(button.dataset.value),
   'scenario-finish': () => showScenarioDebrief(state.scenarioReturn),
   'scenario-finish-cancel': () => showScenarioDebrief(null),

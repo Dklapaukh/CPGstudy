@@ -5,14 +5,16 @@
  * queueState.js and content/related.js. Does not import the guideline screen (it imports us).
  */
 import { state } from '../state.js';
-import { guidelineById } from '../guidelines.js';
+import { guidelines, guidelineById } from '../guidelines.js';
 import { getStatus, escapeHtml } from '../logic.js';
 import { queueProgress, queueRoom } from '../queue.js';
 import { rankRelated } from '../related.js';
 import { getQueue } from '../queueState.js';
 import { relatedLinks } from '../../content/related.js';
 import { takeJustChanged, justChangedClass } from '../motion.js';
-import { STATUS, RELATED_REASON_TEXT, MAX_QUEUE_SIZE } from '../constants.js';
+import { STATUS, RELATED_REASON_TEXT, MAX_QUEUE_SIZE, TAB } from '../constants.js';
+import { tabBarHtml } from './tabBar.js';
+import { guidelinePickerHtml } from './guidelinePickerView.js';
 
 const app = document.getElementById('app');
 
@@ -95,12 +97,13 @@ function relatedPanelHtml(guideline, queue) {
     </section>`;
 }
 
-/** One guideline in the review queue, ticked when done. */
+/** One guideline in the review queue, ticked when done; one just added from the picker arrives. */
 function queueItemHtml(item) {
   const guideline = guidelineById(item.id);
   const status = getStatus(state.entries, item.id);
   const tick = item.done ? '<span class="queue-item__tick">✓ Done</span>' : '';
-  return `<li class="queue-item"><a class="queue-item__link" href="#${escapeHtml(item.id)}">
+  const arrived = takeJustChanged(`queue-added:${item.id}`) ? ' queue-item--just-added' : '';
+  return `<li class="queue-item${arrived}"><a class="queue-item__link" href="#${escapeHtml(item.id)}">
     ${statusDotHtml(status)}<span><b>${escapeHtml(guideline.t)}</b>
     <small>CPG EAS ${guideline.n} · ${STATUS_TEXT[status]}</small></span></a>${tick}
     <button class="queue-remove-button" type="button" data-action="remove-from-queue"
@@ -113,8 +116,7 @@ function queuePanelHtml(queue) {
   const items = queue.filter((item) => guidelineById(item.id));
   if (!items.length) return '';
   const { done, total } = queueProgress(items);
-  return `<section class="queue-panel" aria-labelledby="queue-heading">
-    <h2 id="queue-heading">Learn next</h2>
+  return `<section class="queue-panel" aria-label="Guidelines in Learn next">
     <p class="queue-panel__progress">${done} of ${total} done</p>
     <ul class="queue-list">${items.map(queueItemHtml).join('')}</ul></section>`;
 }
@@ -134,22 +136,67 @@ export function queueRowHtml() {
     <span class="queue-row__count${justChangedClass('queue-count', 'queue-row__count--just-added')}">${count} of ${MAX_QUEUE_SIZE} <span aria-hidden="true">›</span></span></a>`;
 }
 
-/** Draws the Learn next screen. */
-export function renderQueueScreen() {
-  const panel = queuePanelHtml(getQueue());
-  const body =
-    panel ||
-    `<p class="empty-message">Nothing in Learn next yet. Add guidelines from Related guidelines
-    on any guideline page.</p>`;
+// Whether the Learn next screen shows its guideline picker (UR-H); a new visit starts closed.
+let pickerOpen = false;
+
+/** Opens or closes the Learn next screen's guideline picker and redraws the screen. */
+export function showQueuePicker(isOpen) {
+  pickerOpen = isOpen;
+  renderQueueScreen(true);
+}
+
+/** The guideline picker for adding to Learn next: every guideline not already in it (UR-H). */
+function queuePickerHtml(queue) {
+  const listed = new Set(queue.map((item) => item.id));
+  const choices = guidelines
+    .filter((guideline) => !listed.has(guideline.id))
+    .map((guideline) => ({
+      id: guideline.id,
+      number: guideline.n,
+      title: guideline.t,
+      section: guideline.sec,
+    }));
+  return `<div class="queue-picker"><div class="queue-picker__head">
+      <h2>Add a guideline</h2><button class="queue-picker__close" type="button"
+      data-action="queue-picker-close">Cancel</button></div>
+    ${guidelinePickerHtml({
+      name: 'queue-add',
+      guidelines: choices,
+      action: 'queue-pick',
+      label: 'Search guidelines to add to Learn next',
+    })}</div>`;
+}
+
+/** "Add a guideline" (UR-H), while Learn next has room: opens the picker. */
+function addGuidelineButtonHtml(queue) {
+  if (queueRoom(queue) === 0) return '<p class="queue-full">Learn next is full.</p>';
+  return `<button class="quiz-start-button queue-add-guideline" type="button"
+    data-action="queue-picker-open">Add a guideline</button>`;
+}
+
+/**
+ * Draws the Learn next screen: its title, the list (or what it is for), "Add a guideline" or its
+ * picker, and the tab bar (UR-H). `keepPicker` keeps the picker open across a redraw.
+ */
+export function renderQueueScreen(keepPicker = false) {
+  if (!keepPicker) pickerOpen = false;
+  const queue = getQueue();
+  if (queueRoom(queue) === 0) pickerOpen = false;
+  const panel =
+    queuePanelHtml(queue) ||
+    `<p class="empty-message queue-empty">Nothing in Learn next yet. Add up to ${MAX_QUEUE_SIZE}
+    guidelines to study next: here, or with + under Related guidelines on any guideline page.</p>`;
+  const action = pickerOpen ? queuePickerHtml(queue) : addGuidelineButtonHtml(queue);
   app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
-    <div class="page-padding queue-screen"><span class="sync-status"></span>${body}</div>`;
-  window.scrollTo(0, 0);
+    <div class="page-padding queue-screen"><h1 class="quiz-title">Learn next</h1>
+    <span class="sync-status"></span>${panel}${action}</div>${tabBarHtml(TAB.GUIDELINES)}`;
+  if (!keepPicker) window.scrollTo(0, 0);
 }
 
 /** Redraws whichever of the guideline screen's panels or the queue screen is showing. */
 export function refreshQueueViews() {
   if (app.querySelector('.queue-screen')) {
-    renderQueueScreen();
+    renderQueueScreen(true);
     return;
   }
   const container = app.querySelector('#review-panels');

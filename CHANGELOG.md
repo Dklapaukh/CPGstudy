@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: The Learn next screen has its title and the tab bar, and "Add a guideline" opens a
+  picker (search or sections) to add any guideline, also when the list is empty (UR-H).
+
 - 2026-12-13: Related guidelines add to Learn next with a small + icon (a ✓ once added); "Add all"
   is a small button by the heading (UR-G).
 

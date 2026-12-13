@@ -1987,10 +1987,10 @@ td.table-cell--coloured {
   height: 44px;
   margin-left: auto;
   padding: 0;
-  border: 1.5px solid var(--colour-green);
+  border: 1.5px solid var(--colour-accent-text);
   border-radius: 50%;
   background: transparent;
-  color: var(--colour-green);
+  color: var(--colour-accent-text);
   font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
@@ -2005,6 +2005,42 @@ td.table-cell--coloured {
   background: var(--colour-green);
   color: #fff;
   font-size: 1.1rem;
+}
+/* The Learn next screen (UR-H): "Add a guideline" and its picker under the list. */
+.queue-add-guideline {
+  margin-top: 1rem;
+}
+.queue-empty {
+  padding-bottom: 0.5rem;
+}
+.queue-full {
+  margin: 1rem 0 0;
+  color: var(--colour-muted);
+  text-align: center;
+}
+.queue-item--just-added {
+  animation: motion-arrive var(--motion-settle) var(--motion-ease);
+}
+.queue-picker {
+  margin-top: 1.2rem;
+}
+.queue-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.queue-picker__head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.queue-picker__close {
+  min-height: 44px;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font-weight: 600;
+  cursor: pointer;
 }
 /* "Add all" by the Related guidelines heading (UR-G). */
 .related-panel__head {
