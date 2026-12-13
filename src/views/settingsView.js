@@ -1,5 +1,6 @@
 /*
- * The Settings screen (#settings). General, in this order: appearance; how many days after
+ * The Settings screen (#settings), in the "Clinical clean" look (SR-A, settingsGroup.js).
+ * General, in this order: appearance; how many days after
  * Complete a guideline is marked for review (a button showing the days, which opens a wheel
  * like the iPhone's, so scrolling the page never turns it); streak days off; the Guideline of the
  * day reminder (reminderView.js); mentors; links to
@@ -13,7 +14,7 @@
 import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
 import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
-import { escapeHtml } from '../logic.js';
+import { escapeHtml, initialsOf } from '../logic.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
 import { reminderHtml, attachReminder } from './reminderView.js';
@@ -23,6 +24,8 @@ import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
 import {
   settingsGroupHtml,
+  settingsSectionHtml,
+  settingsCardHtml,
   forgetOpenSettingsGroup,
   trackSettingsGroups,
 } from './settingsGroup.js';
@@ -34,6 +37,11 @@ const SAVE_DELAY_MS = 150; // wait for the wheel to stop before saving
 // Whether the review-days wheel is open, and its live state while it is (see attachWheel).
 let wheelOpen = false;
 let openDrum = null;
+
+// Text size buttons, smallest first, each an "A" drawn at its size and named for screen readers.
+const TEXT_SIZE_ORDER = ['small', 'default', 'large'];
+// Appearance settings shown as a row of buttons; any other (Font) is a dropdown.
+const BUTTON_SETTINGS = ['theme', 'textSize'];
 
 const dayText = (days) => (days === 0 ? 'Off' : `${days} ${days === 1 ? 'day' : 'days'}`);
 
@@ -58,27 +66,33 @@ function wheelHtml(days) {
       aria-valuetext="${dayText(days)}">${items.join('')}</ol></div>`;
 }
 
-/** A Supabase account's name with Sign out, and a way to bring an old passcode's progress. */
-function accountGroupHtml() {
-  return settingsGroupHtml(
-    'Account',
-    `<div class="settings-row"><span>${escapeHtml(state.label)}</span>
-    <button class="settings-switch-button" type="button" data-action="account-sign-out">Sign
-    out</button></div>
-    <div class="settings-row"><span>Used a passcode before?</span>
-    <button class="settings-switch-button" type="button" data-action="show-old-passcode">Bring
-    its progress</button></div>`,
+/** The name card at the top of Account: initials, the name and what kind of tracker it is. */
+function nameCardHtml(kind) {
+  return settingsCardHtml(
+    `<span class="settings-account__initials" aria-hidden="true">${escapeHtml(initialsOf(state.label))}</span>
+    <span class="settings-account__text"><span class="settings-account__name">${escapeHtml(state.label)}</span>
+    <span class="settings-account__kind">${kind}</span></span>`,
+    'settings-account',
   );
 }
 
-/** The account's name with Sign out, or the demo's name with the Switch tracker button. */
+/**
+ * Account, always open (SR-A): the name card, then its actions as rows. A Supabase account brings
+ * an old passcode's progress or signs out; any other tracker (the demo) can be switched.
+ */
 function trackerGroupHtml() {
-  if (state.isAccount) return accountGroupHtml();
-  return settingsGroupHtml(
-    'Tracker',
-    `<div class="settings-row"><span>${escapeHtml(state.label)}</span>
-    <button class="settings-switch-button" type="button" data-action="switch-tracker">Switch
-    tracker</button></div>`,
+  const actions = state.isAccount
+    ? `<button class="settings-action" type="button" data-action="show-old-passcode">Bring progress
+      from an old passcode</button>
+      <button class="settings-action settings-action--danger" type="button"
+        data-action="account-sign-out">Sign out</button>`
+    : `<button class="settings-action" type="button" data-action="switch-tracker">Switch
+      tracker</button>`;
+  const kind = state.isAccount ? 'Signed in' : 'Tracker on this phone';
+  return settingsSectionHtml(
+    'account',
+    state.isAccount ? 'Account' : 'Tracker',
+    nameCardHtml(kind) + settingsCardHtml(actions),
   );
 }
 
@@ -107,34 +121,58 @@ function reviewDaysHtml(days) {
         aria-expanded="${wheelOpen}" aria-controls="review-days-summary">${dayText(days)}</button>
       </div>${wheel}
       <p class="settings-hint" id="review-days-summary">${summaryText(days)}</p>`,
+    '',
+    { icon: 'review', tint: 'green', value: dayText(days) },
   );
 }
 
-/** One appearance setting: its name and a dropdown of its choices. */
+/** One appearance choice as a button: pressed when chosen; Text size draws an "A" at its size. */
+function appearanceButtonHtml(name, value, text, isChosen) {
+  const isTextSize = name === 'textSize';
+  const content = isTextSize ? 'A' : text;
+  const spokenName = isTextSize ? ` aria-label="${text}"` : '';
+  return `<button class="settings-choice${isTextSize ? ` settings-choice--size-${value}` : ''}"
+    type="button" data-appearance="${name}" data-value="${value}"${spokenName}
+    aria-pressed="${isChosen}">${content}</button>`;
+}
+
+/** One appearance setting: Theme and Text size as rows of buttons, Font as a dropdown. */
 function appearanceRowHtml([name, { label, choices }]) {
   const current = getAppearance(name);
+  const labelId = `appearance-${name}-label`;
+  if (BUTTON_SETTINGS.includes(name)) {
+    const values = name === 'textSize' ? TEXT_SIZE_ORDER : Object.keys(choices);
+    const buttons = values.map((value) =>
+      appearanceButtonHtml(name, value, choices[value], value === current),
+    );
+    return `<div class="settings-row settings-row--${name}"><span id="${labelId}">${label}</span>
+      <div class="settings-choices" role="group" aria-labelledby="${labelId}">${buttons.join('')}</div></div>`;
+  }
   const options = Object.entries(choices).map(
     ([value, text]) =>
       `<option value="${value}"${value === current ? ' selected' : ''}>${text}</option>`,
   );
   return `<label class="settings-row"><span>${label}</span>
-    <select class="settings-select" data-appearance="${name}">${options.join('')}</select></label>`;
+    <select class="settings-select settings-select--plain" data-appearance="${name}">${options.join('')}</select></label>`;
 }
 
 /** Theme, text size and font, always in view under a plain heading (MV-N). */
 function appearanceHtml() {
-  return `<section class="settings-appearance" aria-labelledby="appearance-title">
-    <h2 class="settings-group__name" id="appearance-title">Appearance</h2>
-    <div class="settings-group">${Object.entries(APPEARANCE).map(appearanceRowHtml).join('')}</div>
-    </section>`;
+  const rows = Object.entries(APPEARANCE).map(appearanceRowHtml).join('');
+  return settingsSectionHtml('appearance', 'Appearance', settingsCardHtml(rows));
 }
 
-/** The General tab: appearance, review after, days off, the reminder, mentors, staff pages, then the account. */
+/**
+ * The General tab, in this order: Appearance; Study (review after, roster, the reminder);
+ * People (mentors, staff pages); then the account or tracker.
+ */
 function generalHtml(days) {
+  const study = reviewDaysHtml(days) + daysOffHtml() + reminderHtml();
+  const people = mentorsGroupHtml() + staffLinksHtml();
   return `${appearanceHtml()}
-    ${reviewDaysHtml(days)}
-    ${daysOffHtml()}${reminderHtml()}
-    ${mentorsGroupHtml()}${staffLinksHtml()}${trackerGroupHtml()}`;
+    ${settingsSectionHtml('study', 'Study', settingsCardHtml(study))}
+    ${settingsSectionHtml('people', 'People', settingsCardHtml(people, 'settings-people'))}
+    ${trackerGroupHtml()}`;
 }
 
 /**
@@ -162,9 +200,9 @@ export function renderSettingsScreen(showData = false, keepWheel = false) {
 
 /** Adds the Staff pages group once the account's roles are read, if General is still showing. */
 function redrawStaffLinks() {
-  const account = app.querySelector('[aria-label="Account"]');
-  if (account && !app.querySelector('[aria-label="Staff pages"]')) {
-    account.insertAdjacentHTML('beforebegin', staffLinksHtml());
+  const mentors = app.querySelector('[aria-label="Mentors"]');
+  if (mentors && !app.querySelector('[aria-label="Staff pages"]')) {
+    mentors.insertAdjacentHTML('afterend', staffLinksHtml());
   }
 }
 
@@ -271,10 +309,24 @@ function toggleWheel() {
   else app.querySelector('#review-days-button').focus({ preventScroll: true });
 }
 
-/** Connects the appearance dropdowns and the wheel. */
+/** Saves an appearance button's choice and moves the pressed state to it. */
+function chooseAppearance(button) {
+  setAppearance(button.dataset.appearance, button.dataset.value);
+  for (const other of button.parentElement.children) {
+    other.setAttribute('aria-pressed', String(other === button));
+  }
+}
+
+/** Connects the appearance buttons and dropdown, and the wheel. */
 function attachListeners(startDays) {
-  for (const select of app.querySelectorAll('[data-appearance]')) {
-    select.addEventListener('change', () => setAppearance(select.dataset.appearance, select.value));
+  for (const control of app.querySelectorAll('[data-appearance]')) {
+    if (control.tagName === 'SELECT') {
+      control.addEventListener('change', () =>
+        setAppearance(control.dataset.appearance, control.value),
+      );
+    } else {
+      control.addEventListener('click', () => chooseAppearance(control));
+    }
   }
   app.querySelector('#review-days-button').addEventListener('click', toggleWheel);
   if (wheelOpen) {

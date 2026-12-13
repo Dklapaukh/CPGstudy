@@ -85,6 +85,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Built 12 Dec 2026 (GD-A to GD-E, no repeats until a run is done, GD-24) on `dev`; reminder waits for 8.4 item 20; GD-F later |
+| 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Built 13 Dec 2026 (SR-A to SR-F) on `dev`, waiting for the owner on the preview (8.4 item 21) |
 
 ### 8.2 Decisions
 
@@ -164,6 +165,14 @@ says it is done.
        `PASTE-SECRET-KEY` with the key, Run. It runs the reminder every 15 minutes.
     d. On your phone, open the preview (on an iPhone: Share, Add to Home Screen, open it from the
        icon), set a roster, then Settings > Guideline of the day reminder > Turn on.
+
+**Settings restyle (feature 34)**
+
+21. On your phone, open the preview (https://dklapaukh.github.io/CPGstudy/preview/), tap the
+    Settings cog, and check General in Light and in Dark (Appearance > Theme): the APPEARANCE,
+    STUDY, PEOPLE and ACCOUNT headings; tap a few rows (only one opens at a time); turn the
+    Review after Complete wheel; try the three text sizes. Then tell Claude "release" or what to
+    change.
 
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
@@ -310,5 +319,8 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    guidelines (MT-H), with a choice of each level's test where the practice level misses cards (MT-J) and no
    line under the guideline of the day (MT-I), built 13 Dec 2026, on `dev`, waiting for the owner
    on the preview.
+8. Settings › General in option A's "Clinical clean" look (feature 34, SR-A to SR-F), built
+   13 Dec 2026, on `dev`, waiting for the owner on the preview (8.4 item 21). Options B (Aero)
+   and C (Clinical console) on the canvas were not chosen.
 
 Open owner questions: 8.3 item 1.

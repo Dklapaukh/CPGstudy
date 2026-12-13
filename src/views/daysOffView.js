@@ -41,6 +41,14 @@ let chosenPattern = null;
 // only by Save roster. null means start again from the saved roster.
 let customDraft = null;
 
+// The roster's name in short, shown on the group's title row.
+const ROSTER_SHORT_NAMES = {
+  [ROSTER_PATTERN.FOUR_FOUR]: '4 on, 4 off',
+  [ROSTER_PATTERN.THREE_THREE]: '3 on, 3 off',
+  [ROSTER_PATTERN.CUSTOM]: 'Custom',
+  [ROSTER_PATTERN.WEEKLY]: 'Weekly',
+};
+
 const option = (value, text, selected) =>
   `<option value="${value}"${selected ? ' selected' : ''}>${text}</option>`;
 
@@ -226,6 +234,7 @@ export function daysOffHtml() {
     <p class="settings-row settings-row--stacked">Other days off: leave, swaps or sick days</p>
     ${markFormHtml(today)}${markedListHtml(extraDays, today)}`,
     'days-off-group',
+    { icon: 'calendar', tint: 'orange', value: ROSTER_SHORT_NAMES[roster?.pattern] || 'None' },
   );
 }
 

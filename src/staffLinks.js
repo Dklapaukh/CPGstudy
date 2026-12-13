@@ -56,5 +56,5 @@ export function staffLinksHtml() {
         `<a class="settings-row settings-link" href="${page.href}">${page.name}<span aria-hidden="true">›</span></a>`,
     )
     .join('');
-  return settingsGroupHtml('Staff pages', links);
+  return settingsGroupHtml('Staff pages', links, '', { icon: 'shield', tint: 'purple' });
 }

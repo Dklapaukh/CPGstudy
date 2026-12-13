@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   escapeHtml,
+  initialsOf,
   addressesAreReal,
   escapeForPattern,
   plural,
@@ -37,6 +38,14 @@ const sampleGuidelines = [
   { id: 'b', n: '1.2', t: 'Beta', sec: 'First', b: [['p', 'Give oxygen', 0]] },
   { id: 'c', n: '2.1', t: 'Gamma', sec: 'Second', b: [] },
 ];
+
+test('initialsOf gives up to two capital initials', () => {
+  assert.equal(initialsOf('Alex Paramedic'), 'AP');
+  assert.equal(initialsOf('  sam  '), 'S');
+  assert.equal(initialsOf('Mary Jane van Dyke'), 'MD', 'first and last name');
+  assert.equal(initialsOf(''), '?');
+  assert.equal(initialsOf('Ōtautahi Ngā'), 'ŌN');
+});
 
 test('escapeHtml escapes the four risky characters', () => {
   assert.equal(escapeHtml('<a href="x">&</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;');

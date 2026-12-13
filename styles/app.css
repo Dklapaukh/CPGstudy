@@ -27,6 +27,8 @@
      also said in words, so colour is never the only sign). */
   --colour-wrong: #b3261e;
   --colour-wrong-soft: #fbeaea;
+  /* Sign out and other actions that end something: 6.6:1 on white. */
+  --colour-danger-text: #b3261e;
   /* Right answers stay the app's green inside every activity family's screens (NV-Q). Set on
      the root, so a family's own green below does not change them. */
   --colour-right: var(--colour-green);
@@ -809,24 +811,240 @@ body:has(.tab-bar) {
   font-size: 1rem;
   font-weight: 700;
 }
-/* Appearance: a heading above its card, not an accordion (MV-N). */
-.settings-appearance {
-  margin-top: 1rem;
-}
-.settings-appearance > .settings-group__name {
-  margin: 0;
-}
-.settings-appearance > .settings-group {
-  margin: 0.4rem 0 1rem;
-}
-.settings-appearance .settings-row {
-  padding: 0.3rem 0;
-}
 .accordion[open] {
   padding-bottom: 0.8rem;
 }
 @media (prefers-reduced-motion: reduce) {
   .accordion > summary::after {
+    transition: none;
+  }
+}
+/* Settings > General, "Clinical clean" (SR-A): small uppercase headings over white cards of
+   rows, with inset lines between the rows. An accordion row has a coloured icon tile, its title,
+   its value in grey and a chevron pointing right that turns down when open (MV-L). */
+.settings-section {
+  margin: 1.4rem 0 1.6rem;
+}
+.settings-section__title {
+  margin: 0 0 0.5rem;
+  padding: 0 1rem;
+  color: var(--colour-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.settings-card {
+  margin: 0 0 0.6rem;
+  padding: 0 0 0 1rem;
+  border: 1px solid var(--pill-border);
+  border-radius: 14px;
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+}
+.settings-card > * {
+  padding-right: 0.9rem;
+}
+.settings-card > * + * {
+  border-top: 1px solid var(--colour-line);
+}
+.settings-card > .accordion {
+  margin: 0;
+  padding-left: 0;
+  border-width: 0;
+  border-radius: 0;
+  background: none;
+}
+.settings-card > * + .accordion {
+  border-top: 1px solid var(--colour-line);
+}
+.settings-card > .accordion > summary {
+  gap: 0.75rem;
+  min-height: 56px;
+}
+.settings-card .settings-group__name {
+  flex: 1;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.settings-group__value {
+  color: var(--colour-muted);
+  font-size: 0.95rem;
+  text-align: right;
+}
+.settings-card > .accordion > summary::after {
+  transform: rotate(-90deg);
+}
+.settings-card > .accordion[open] > summary::after {
+  transform: rotate(0deg);
+}
+.settings-card > .accordion[open] {
+  padding-bottom: 0.8rem;
+}
+.settings-card > .accordion > summary:focus-visible {
+  outline: 3px solid var(--colour-text);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+/* The icon tile: the family colours (NV-Q) give each a soft tile and a strong drawing. */
+.settings-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+.settings-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.settings-icon--green {
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+}
+.settings-icon--orange {
+  background: var(--family-scenarios-soft);
+  color: var(--family-scenarios-text);
+}
+.settings-icon--blue {
+  background: var(--family-guidelines-soft);
+  color: var(--family-guidelines-text);
+}
+.settings-icon--purple {
+  background: var(--family-medicines-soft);
+  color: var(--family-medicines-text);
+}
+/* Appearance (MV-N): Theme as three buttons under its name, Text size as three "A"s, Font as a
+   plain dropdown that shows its choice in grey. The chosen button is outlined and tinted green,
+   and says so to screen readers with aria-pressed. */
+.settings-card > .settings-row--theme {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem 0.75rem 0;
+}
+.settings-row--theme > span {
+  text-align: left;
+}
+.settings-choices {
+  display: flex;
+  gap: 0.3rem;
+}
+.settings-row--theme .settings-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.settings-choice {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.4rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 10px;
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: transform var(--motion-press) var(--motion-ease);
+}
+.settings-choice:active {
+  transform: scale(var(--press-scale));
+}
+.settings-choice[aria-pressed='true'] {
+  border: 1.5px solid var(--colour-accent-text);
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+  font-weight: 600;
+}
+.settings-choice:focus-visible {
+  outline: 3px solid var(--colour-text);
+  outline-offset: 2px;
+}
+.settings-choice--size-small {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.settings-choice--size-default {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.settings-choice--size-large {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.settings-select--plain {
+  max-width: 60%;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--colour-muted);
+  text-align: right;
+}
+/* Account: the name card, then its actions as rows of coloured text. */
+.settings-account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+}
+.settings-account > * {
+  padding-right: 0;
+}
+.settings-account > * + * {
+  border-top: 0;
+}
+.settings-account__initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--colour-green);
+  color: #fff;
+  font-weight: 700;
+}
+.settings-account__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.settings-account__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.settings-account__kind {
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.settings-action {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.6rem 0.9rem 0.6rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.settings-card > .settings-action + .settings-action {
+  border-top: 1px solid var(--colour-line);
+}
+.settings-action--danger {
+  color: var(--colour-danger-text);
+}
+.settings-action:focus-visible {
+  outline: 3px solid var(--colour-text);
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-choice {
     transition: none;
   }
 }
@@ -995,6 +1213,7 @@ body:has(.tab-bar) {
   --colour-review: #c86a12;
   --colour-control: #262b29;
   --colour-wrong-soft: #3b1f1d;
+  --colour-danger-text: #ff8a80; /* 7.5:1 on the dark card */
   --colour-accent-text: #4cc38a;
   --family-medicines-soft: #2c2343;
   --family-medicines-text: #c3a5ff;
@@ -3510,15 +3729,18 @@ td.table-cell--coloured {
 .settings-tabs {
   display: flex;
   gap: 0.3rem;
-  padding: 0.25rem;
+  padding: 0.2rem;
   margin: 0.6rem 0 0;
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--colour-control);
 }
 .settings-tab {
   flex: 1;
-  padding: 0.5rem;
-  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border-radius: 9px;
   color: var(--colour-muted);
   font-weight: 600;
   text-align: center;
@@ -3528,6 +3750,10 @@ td.table-cell--coloured {
   background: var(--colour-surface);
   color: var(--colour-text);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+/* In the dark the card colour is too close to the track, so the chosen tab is lifted. */
+:root[data-theme='dark'] .settings-tab[aria-current='page'] {
+  background: #3a413e;
 }
 .stats-group {
   padding: 0.8rem 1rem;

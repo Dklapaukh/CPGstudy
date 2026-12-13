@@ -53,7 +53,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   and are sent when signal returns (`tests/syncAcrossPhones.test.js`).
 - Related guidelines (at most 5) show under a guideline; Add to Learn next, Add all to Learn next,
   ticking off and emptying work; the progress card has a "Learn next · n of 5" row.
-- Settings: theme, text size and font; the review-after-days wheel saves `app-settings` and is applied when a
+- Settings › General (SR-A): APPEARANCE, STUDY, PEOPLE, ACCOUNT headings; Theme and Text size
+  buttons move their pressed state; rows show their value and open one at a time; theme, text
+  size and font; the review-after-days wheel saves `app-settings` and is applied when a
   screen is drawn or new data arrives; Switch tracker.
 - Comment button adds to the notes and highlights the point. It shows only on the point
   tapped (one at a time) and on points with a comment (CM-A).

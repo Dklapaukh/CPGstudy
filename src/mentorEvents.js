@@ -185,6 +185,13 @@ function linkRowHtml(link) {
       Remove</button></div>`;
 }
 
+/** The Mentors title row: its icon and how many links, once they are read (SR-D). */
+const mentorsTitleRow = (links) => ({
+  icon: 'people',
+  tint: 'blue',
+  value: links === null ? '' : String(links.length),
+});
+
 /** The Mentors group of Settings > General, for a Supabase account. */
 export function mentorsGroupHtml() {
   if (!state.isAccount) return '';
@@ -222,6 +229,8 @@ export function mentorsGroupHtml() {
     code</button></div>${codeBox}${openSpace}
     <p class="settings-hint">A mentor sees your progress (marks, quiz scores, scenario ratings),
       never your notes. You can remove them at any time.</p>`,
+    '',
+    mentorsTitleRow(now.links),
   );
 }
 

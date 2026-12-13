@@ -1167,19 +1167,40 @@ test('the Settings screen changes the appearance and sets the review days with t
   await sleep(10);
   assert.equal(group('Roster').open, false, 'only one group open at a time');
   const page = dom.window.document.documentElement.dataset;
+  // Theme and Text size are buttons (SR-A); Font is a dropdown.
   const setAppearance = (name, value) => {
-    const select = $(`[data-appearance="${name}"]`);
+    const button = $(`button[data-appearance="${name}"][data-value="${value}"]`);
+    if (button) return click(button);
+    const select = $(`select[data-appearance="${name}"]`);
     select.value = value;
     select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   };
-  assert.equal($('[data-appearance="theme"]').value, 'light', 'Light is the default');
+  const chosen = (name) => $(`[data-appearance="${name}"][aria-pressed="true"]`).dataset.value;
+  assert.equal(chosen('theme'), 'light', 'Light is the default');
+  assert.deepEqual(
+    $$('[data-appearance="textSize"]').map((button) => button.getAttribute('aria-label')),
+    ['Small', 'Default', 'Large'],
+    'each "A" has a spoken name, smallest first',
+  );
+  assert.deepEqual(
+    $$('.settings-section__title').map((title) => title.textContent),
+    ['Appearance', 'Study', 'People', 'Account'],
+    'the sections, in order',
+  );
+  assert.equal(
+    $('[aria-label="Review after Complete"] .settings-group__value').textContent,
+    'Off',
+    'a row shows its value',
+  );
   setAppearance('theme', 'dark');
+  assert.equal(chosen('theme'), 'dark', 'the pressed button moves');
   assert.equal(page.theme, 'dark');
   assert.equal(dom.window.localStorage.getItem('eas-cpg-theme-v1'), 'dark');
   setAppearance('theme', 'phone');
   assert.equal(page.theme, 'light', 'this phone is not dark');
   setAppearance('textSize', 'large');
   assert.equal(page.textSize, 'large');
+  assert.equal(chosen('textSize'), 'large');
   assert.equal($('#easy-read-font'), null, 'the Easy read font is not downloaded until chosen');
   setAppearance('font', 'easy');
   assert.equal(page.font, 'easy');

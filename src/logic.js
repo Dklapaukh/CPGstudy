@@ -14,6 +14,14 @@ export function escapeHtml(value) {
 /** Makes text safe to put inside a regular expression as literal characters. */
 export const escapeForPattern = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
+/** Up to two capital initials for a name ("Alex Paramedic" gives "AP"), or "?" for none. */
+export function initialsOf(name) {
+  const words = String(name).trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '?';
+  const letters = words.length === 1 ? [words[0]] : [words[0], words[words.length - 1]];
+  return letters.map((word) => [...word][0].toUpperCase()).join('');
+}
+
 /** "1 card", "2 cards": a count with its word, plural unless the count is one. */
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 

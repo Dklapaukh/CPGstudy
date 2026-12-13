@@ -9,13 +9,19 @@
   the title and below the notes when it has a guideline quiz. Pressing Review or Complete, even when already selected, sets the marked date shown on
   its list row. Opening a guideline or editing its notes does not. With no notes yet, Review
   opens the notes box (keyboard up); Complete offers "Add a note?" instead (MO-C, `docs/motion.md`).
-- Settings has two tabs. General, settings first: Appearance (theme: Light,
-  Dark or Match my phone; text size; font; this phone only, `src/theme.js`); "Mark for
-  review after Complete", a button showing the days (0 = off, up to 180; shared with the
-  tracker) that opens the wheel with Done, so scrolling the page never turns it; streak days
-  off; Mentors; Staff pages (Manager page for a manager or the owner, Editor page for an
-  editor, read from the account's roles); Account (Sign out, an old passcode's progress) or
-  Switch tracker last. Data: study stats and the streak (see [Streak and Data tab](streak-and-stats.md)).
+- Settings has two tabs, General and Data, as a segmented control. General is in the "Clinical
+  clean" look (SR-A): small uppercase headings over white cards of rows, in this order.
+  APPEARANCE (this phone only, `src/theme.js`): Theme as three buttons (Light, Dark, Match my
+  phone), Text size as three "A"s (Small, Default, Large), Font as a dropdown. STUDY: Review
+  after Complete (a button showing the days, 0 = off, up to 180, shared with the tracker, that
+  opens the wheel with Done, so scrolling the page never turns it), Roster, and the Guideline of
+  the day reminder. PEOPLE: Mentors; Staff pages (Manager page for a manager or the owner, Editor
+  page for an editor, read from the account's roles). ACCOUNT, always open: a card with the
+  name's initials and the name, then "Bring progress from an old passcode" and "Sign out" (red);
+  the demo shows TRACKER with Switch tracker. Each STUDY and PEOPLE row has a coloured icon, its
+  value in grey (the days, the roster, On or Off, the number of mentors) and a chevron that turns
+  down when it opens (`src/views/settingsGroup.js`). Data: study stats and the streak (see
+  [Streak and Data tab](streak-and-stats.md)).
 - Search uses the plain words of each guideline and redraws the list 150 ms after typing stops.
   While searching, a "Best matches" card comes first: guidelines whose title holds the search, or
   whose number starts with it ("4.22" not 14.22); the sections below hold the rest (AC-D).
@@ -70,13 +76,31 @@
   through the backend (`review-queue`). Q: queue on the Learn next screen only. R: at most 5.
   S: empties itself when every item is done. Differential-diagnosis links rank first.
 - MV-L (owner, 10 Dec 2026): each Settings > General group (Review after Complete,
-  Streak days off, Mentors, Staff pages, Account or Tracker) is an accordion, all closed on a
+  Roster, the reminder, Mentors, Staff pages; Account since SR-E is always open) is an accordion, all closed on a
   visit; opening one closes the others (`src/views/settingsGroup.js`). A redraw in place keeps the
   open one open.
 - MV-N (owner, 10 Dec 2026): Appearance is not an accordion: theme, text size and font are always
   in view under a plain heading. Fonts: Standard (Plus Jakarta Sans), Easy read (Atkinson
   Hyperlegible Next, downloaded only when chosen) and Phone font. Text size scales the page's rem
   (Small 90, Default 100, Large 115%; Extra large was tried and dropped). Light stays the default theme, so nobody's app changes by itself.
+- SR-A (owner, 13 Dec 2026, "restyle Settings › General to match option [A]" of the "Settings
+  redesign options" canvas): the "Clinical clean" look, in light and dark, keeping the order,
+  MV-L's accordions, MV-N's Appearance, the review-days wheel and accessibility.
+- SR-B (owner, 13 Dec 2026, "Grouped cards, as in A"): STUDY (Review after Complete, Roster, the
+  reminder), PEOPLE (Mentors, Staff pages) and ACCOUNT cards; each row still opens in place, one
+  at a time. A section with nothing in it is not shown.
+- SR-C (owner, 13 Dec 2026, "Buttons as in A"): Theme and Text size are buttons (aria-pressed,
+  each "A" named Small, Default or Large); Font stays a dropdown.
+- SR-D (owner, 13 Dec 2026, "Icon and value"): a coloured icon on each row, the current value in
+  grey on the right, a chevron that points right and turns down when open.
+- SR-E (owner, 13 Dec 2026, "Always-open card, as in A"): Account is no longer an accordion: the
+  initials and name card, then its actions as rows; the demo's Tracker looks the same.
+- SR-F (Claude, 13 Dec 2026, choices the canvas left open): the app's words stay ("Match my
+  phone", "Roster"); buttons and tabs are 44 px tall, not the canvas's 36, for rule 16; icon
+  tints are the family colours (Review green, Roster orange, reminder and Mentors blue, Staff
+  pages purple); the name card says "Signed in" or "Tracker on this phone"; in the dark the
+  chosen tab is lifted (#3a413e) so it stands out from the track; Sign out is #b3261e in light,
+  #ff8a80 in dark.
 - AC-B (Claude, 12 Dec 2026, from a whole-app check): a report names every screen; before, most
   activities said "Guideline list".
 - AC-D (owner, 12 Dec 2026, "Title matches first"): while searching, a "Best matches" group at

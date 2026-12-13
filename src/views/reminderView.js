@@ -138,7 +138,13 @@ function reminderBodyHtml() {
 /** The whole group, for signed-in accounts only (reminders are sent to an account). */
 export function reminderHtml() {
   if (!state.isAccount) return '';
-  return settingsGroupHtml(GROUP_LABEL, reminderBodyHtml(), 'reminder-group');
+  const { roster } = savedDaysOff();
+  const isOn = Boolean(roster) && savedReminderSettings().on;
+  return settingsGroupHtml(GROUP_LABEL, reminderBodyHtml(), 'reminder-group', {
+    icon: 'bell',
+    tint: 'blue',
+    value: isOn ? 'On' : 'Off',
+  });
 }
 
 /** Turns the reminder on or off, then redraws with the outcome. */
