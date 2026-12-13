@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: Practice level (ATP) in Settings › General › Study; "Test this medicine" asks for it
+  once if you never chose one, then starts the test (PL-A, PL-B).
+
 - 2026-12-13: Settings › General in the "Clinical clean" look (SR-A to SR-F): headed cards, icon
   rows with their values, Theme and Text size buttons and an always-open Account card.
 

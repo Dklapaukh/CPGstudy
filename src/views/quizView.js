@@ -71,17 +71,23 @@ function settingSelectHtml({ name, id, label }, settings) {
  * tracker. Also on the Medicine test screen, which follows the same level.
  */
 export function practiceLevelSelectHtml(settings) {
+  return `<label class="quiz-setting">Practice level (ATP)
+    <select id="quiz-practice-level" data-setting="practiceLevel">${practiceLevelOptionsHtml(
+      settings.practiceLevel,
+    )}</select></label>`;
+}
+
+/** The practice level's <option>s, "All levels" first, `current` selected (also in Settings). */
+export function practiceLevelOptionsHtml(current) {
   const choices = [{ value: ALL_PRACTICE_LEVELS, label: 'All levels' }].concat(
     practiceLevels().map((level) => ({ value: level, label: level })),
   );
-  const options = choices
+  return choices
     .map(({ value, label }) => {
-      const selected = value === settings.practiceLevel ? ' selected' : '';
+      const selected = value === current ? ' selected' : '';
       return `<option value="${escapeHtml(value)}"${selected}>${escapeHtml(label)}</option>`;
     })
     .join('');
-  return `<label class="quiz-setting">Practice level (ATP)
-    <select id="quiz-practice-level" data-setting="practiceLevel">${options}</select></label>`;
 }
 
 /** The line of today's numbers, for example "12 cards due · 2 new medicines (31 cards) today". */

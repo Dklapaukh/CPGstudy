@@ -18,6 +18,7 @@ import {
   COMMENT_POINT_SELECTOR,
   toggleHeading,
   currentGuidelinePlace,
+  redrawTestLink,
 } from './views/detailView.js';
 import { refreshQueueViews, shownRelatedIds } from './views/queueView.js';
 import { getQueue, saveQueue, tickOffQueuedGuideline } from './queueState.js';
@@ -538,6 +539,16 @@ function testOpenMedicine(button) {
   button.setAttribute('aria-expanded', String(!offer.hidden));
 }
 
+/**
+ * The answer to "What is your practice level?" under "Test this medicine" (PL-B): saves it,
+ * then starts the test, or opens the choice of each level's test when that level misses cards.
+ */
+function testSetLevel(button) {
+  saveQuizSetting('practiceLevel', button.dataset.level);
+  redrawTestLink();
+  testOpenMedicine(document.querySelector('[data-action="test-this-medicine"]'));
+}
+
 /* ---------- Demo streak ---------- */
 
 /**
@@ -623,6 +634,7 @@ const clickActions = {
   'quiz-this-guideline': quizOpenGuideline,
   'test-this-medicine': testOpenMedicine,
   'test-this-medicine-level': (button) => testMedicineFromGuideline(button.dataset.level),
+  'test-this-medicine-set-level': testSetLevel,
   'today-study': startTodayStudy,
   'guideline-of-day-anyway': changeGuidelineOfDay(keepTodayGuideline),
   'guideline-of-day-another': changeGuidelineOfDay(chooseAnotherGuideline),

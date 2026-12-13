@@ -12,7 +12,7 @@ import { scheduleSync, updateSyncStatus } from '../sync.js';
 import { bodyHtml, aiNoticeHtml, quizIconHtml } from './templates.js';
 import { reviewPanelsHtml, refreshQueueViews } from './queueView.js';
 import { quizzedGuidelines } from '../guidelineQuizState.js';
-import { getQuizSettings, quizMedicines } from '../quizState.js';
+import { getQuizSettings, quizMedicines, practiceLevels } from '../quizState.js';
 import { medicineTestOptions } from '../medicineTestState.js';
 import { testOptionButtonsHtml } from './medicineTestView.js';
 import { documentInfo } from '../../content/guidelines.js';
@@ -24,6 +24,7 @@ import {
   MAX_ENTRY_NOTE_LENGTH,
   TAB,
   ACTIVITY_FAMILY,
+  ALL_PRACTICE_LEVELS,
 } from '../constants.js';
 import { tabBarHtml } from './tabBar.js';
 
@@ -98,20 +99,49 @@ function testOfferHtml(guideline, offer) {
 }
 
 /**
+ * What "Test this medicine" opens when no practice level was ever chosen (PL-B): the question,
+ * then one button per level and All levels. The answer is saved, then the test starts (or the
+ * choice of each level's test, when that level misses cards).
+ */
+function levelAskHtml() {
+  const levels = practiceLevels()
+    .map((level) => ({ level, label: level }))
+    .concat({ level: ALL_PRACTICE_LEVELS, label: 'All levels' });
+  const buttons = levels
+    .map(
+      ({ level, label }) => `<button class="quiz-end-button test-option" type="button"
+        data-action="test-this-medicine-set-level" data-level="${escapeHtml(level)}">${escapeHtml(label)}</button>`,
+    )
+    .join('');
+  return `<div class="test-offer family--${ACTIVITY_FAMILY.MEDICINES}" id="test-offer" hidden>
+    <p>What is your practice level (ATP)? It is kept for the Medicines quiz and tests, and you can
+    change it in Settings.</p>${buttons}</div>`;
+}
+
+/**
  * The "Test this medicine" card below the notes of a medicine guideline (MT-H), like the bottom
- * "Quiz this guideline" card but in the medicines' colour with the Medicine test's icon. When
- * the practice level misses some of its cards it opens a choice of level first (MT-I, MT-J).
+ * "Quiz this guideline" card but in the medicines' colour with the Medicine test's icon. It first
+ * asks for the practice level if none was ever chosen (PL-B); when the level misses some of its
+ * cards it opens a choice of level first (MT-I, MT-J).
  */
 function testLinkHtml(guideline) {
   if (!quizMedicines(true).some((medicine) => medicine.id === guideline.id)) return '';
-  const offer = medicineTestOptions(guideline.id);
-  const opens = offer ? ' aria-expanded="false" aria-controls="test-offer"' : '';
+  const ask = !getQuizSettings().practiceLevelChosen;
+  const offer = ask ? null : medicineTestOptions(guideline.id);
+  const panel = ask ? levelAskHtml() : offer ? testOfferHtml(guideline, offer) : '';
+  const opens = panel ? ' aria-expanded="false" aria-controls="test-offer"' : '';
   return `<button class="quiz-link quiz-link--${QUIZ_LINK_PLACE.BOTTOM} family--${ACTIVITY_FAMILY.MEDICINES}"
     type="button" data-action="test-this-medicine"${opens}>${quizIconHtml('clipboard')}
     <span class="activity-row__text"><b>Test this medicine</b></span>
-    <span class="quiz-link__arrow" aria-hidden="true">›</span></button>${
-      offer ? testOfferHtml(guideline, offer) : ''
-    }`;
+    <span class="quiz-link__arrow" aria-hidden="true">›</span></button>${panel}`;
+}
+
+/** Draws the open guideline's "Test this medicine" card again, after the level was chosen (PL-B). */
+export function redrawTestLink() {
+  const button = app.querySelector('[data-action="test-this-medicine"]');
+  if (!button) return;
+  app.querySelector('#test-offer')?.remove();
+  button.outerHTML = testLinkHtml(state.currentGuideline);
 }
 
 /** The line under the status buttons: when the guideline was last marked, or nothing. */

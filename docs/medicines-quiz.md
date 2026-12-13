@@ -33,7 +33,9 @@
   first activity the streak power-up shows first.
 - "Practise one medicine" goes through every card of a chosen medicine. Nothing is saved and the
   schedule does not change.
-- Practice level (ATP): All levels (default), EMT, Paramedic, ICP or CCP. A level limits daily
+- Practice level (ATP): All levels (default), EMT, Paramedic, ICP or CCP; one setting, changed on
+  the Medicines quiz and Medicine test screens or in Settings › General › Study (PL-A). Until a
+  level is chosen, "Test this medicine" asks for it first, saves it and then goes on (PL-B). A level limits daily
   study, the card totals and the practice list to the medicines that ATP may give by any route,
   read from the table in CPG 1.1 (`src/practiceLevels.js`). A row of that table belongs to a
   medicine when every word of its name (the words before the first route or bracket, e.g.
@@ -76,6 +78,10 @@
 - Z22: how a line gets its level (above); wrong cases fixed per line in
   `content/practice-level-overrides.js`.
 - GM-A (owner, 18 Nov 2026): mastered = interval of at least 21 days.
+- PL-A (owner, 13 Dec 2026): the practice level is also in Settings; the quiz and test dropdowns
+  stay.
+- PL-B (owner, 13 Dec 2026): "Test this medicine" asks for the level once, if none was ever
+  chosen (a saved level other than All levels counts as chosen).
 - UX-A (owner, 6 Dec 2026): no shortened sessions; for time-based review, consistency matters
   most, so the app encourages regular study, not shorter sessions.
 - GM-B (owner, 8 Dec 2026, plan 14 item 17, "Rat cheers once, then numbers"): the finish screen

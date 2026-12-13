@@ -156,12 +156,19 @@ const validPracticeLevel = (value) =>
   practiceLevels().includes(value) ? value : ALL_PRACTICE_LEVELS;
 
 /**
- * The quiz settings: { newMedicinesPerDay, reviewsPerDay, practiceLevel }, the limits each
- * within its range and practiceLevel one of practiceLevels() or ALL_PRACTICE_LEVELS.
+ * The quiz settings: { newMedicinesPerDay, reviewsPerDay, practiceLevel, practiceLevelChosen },
+ * the limits each within its range and practiceLevel one of practiceLevels() or
+ * ALL_PRACTICE_LEVELS. practiceLevelChosen is true once the learner has picked a level anywhere
+ * (a saved level other than "All levels" counts, from before the flag was kept, PL-B).
  */
 export function getQuizSettings() {
   const stored = storedSettings();
-  const settings = { practiceLevel: validPracticeLevel(stored.practiceLevel) };
+  const practiceLevel = validPracticeLevel(stored.practiceLevel);
+  const settings = {
+    practiceLevel,
+    practiceLevelChosen:
+      stored.practiceLevelChosen === true || practiceLevel !== ALL_PRACTICE_LEVELS,
+  };
   for (const [name, limits] of Object.entries(QUIZ_SETTINGS)) {
     settings[name] = clampSetting(stored[name], limits);
   }
@@ -175,6 +182,7 @@ export function saveQuizSetting(name, value) {
   else if (QUIZ_SETTINGS[name]) checked = clampSetting(value, QUIZ_SETTINGS[name]);
   else return;
   const settings = { ...getQuizSettings(), [name]: checked };
+  if (name === 'practiceLevel') settings.practiceLevelChosen = true;
   saveNoteEntry(QUIZ_SETTINGS_ENTRY_ID, JSON.stringify(settings));
 }
 

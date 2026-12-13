@@ -1027,6 +1027,44 @@ test('Test this medicine offers each level’s test when the level misses cards 
   await sleep(30);
 });
 
+test('Test this medicine asks for the practice level once, then Settings keeps it (PL-A, PL-B)', async () => {
+  const { state } = await import('../src/state.js');
+  const { getQuizSettings, saveQuizSetting } = await import('../src/quizState.js');
+  const saved = state.entries['quiz-settings'];
+  delete state.entries['quiz-settings']; // a learner who never chose a level
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  assert.ok($('#test-offer').hidden);
+  click($('[data-action="test-this-medicine"]'));
+  assert.equal(dom.window.location.hash, '#cpg-14-3', 'asks first');
+  assert.match($('#test-offer p').textContent, /What is your practice level/);
+  const levels = $$('[data-action="test-this-medicine-set-level"]').map((b) => b.textContent);
+  assert.equal(levels.at(-1), 'All levels');
+  assert.ok(levels.includes('EMT'));
+  // EMT misses some Adrenaline cards: saved, then the choice of each level's test opens.
+  click($('[data-action="test-this-medicine-set-level"][data-level="EMT"]'));
+  assert.equal(getQuizSettings().practiceLevel, 'EMT');
+  assert.ok(getQuizSettings().practiceLevelChosen);
+  assert.ok(!$('#test-offer').hidden);
+  assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 22/);
+  // Settings › General shows the same level, and a change there is saved without asking again.
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  const select = $('#settings-practice-level');
+  assert.equal(select.value, 'EMT');
+  select.value = '';
+  select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.equal(getQuizSettings().practiceLevel, '');
+  assert.ok($('.settings-screen'), 'still on Settings');
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  assert.equal($('#test-offer'), null, 'All levels chosen: no question, the test starts at once');
+  if (saved) state.entries['quiz-settings'] = saved;
+  else saveQuizSetting('practiceLevel', '');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Medicine test asks tick-all and one-of-four questions and gives a score', async () => {
   dom.window.location.hash = '#medicine-test';
   await sleep(30);

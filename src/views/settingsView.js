@@ -1,6 +1,7 @@
 /*
  * The Settings screen (#settings), in the "Clinical clean" look (SR-A, settingsGroup.js).
- * General, in this order: appearance; how many days after
+ * General, in this order: appearance; the practice level (ATP, PL-A, shared with the Medicines
+ * quiz and Medicine test); how many days after
  * Complete a guideline is marked for review (a button showing the days, which opens a wheel
  * like the iPhone's, so scrolling the page never turns it); streak days off; the Guideline of the
  * day reminder (reminderView.js); mentors; links to
@@ -22,6 +23,8 @@ import { mentorsGroupHtml, loadMentorsOnce } from '../mentorEvents.js';
 import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
+import { getQuizSettings, saveQuizSetting } from '../quizState.js';
+import { practiceLevelOptionsHtml } from './quizView.js';
 import {
   settingsGroupHtml,
   settingsSectionHtml,
@@ -156,6 +159,17 @@ function appearanceRowHtml([name, { label, choices }]) {
     <select class="settings-select settings-select--plain" data-appearance="${name}">${options.join('')}</select></label>`;
 }
 
+/**
+ * The practice level (PL-A): the same setting as the Medicines quiz's and Medicine test's
+ * dropdowns, first in Study. Not data-setting, so a change here only saves (attachListeners).
+ */
+function practiceLevelRowHtml() {
+  return `<label class="settings-row"><span>Practice level (ATP)</span>
+    <select class="settings-select settings-select--plain" id="settings-practice-level">${practiceLevelOptionsHtml(
+      getQuizSettings().practiceLevel,
+    )}</select></label>`;
+}
+
 /** Theme, text size and font, always in view under a plain heading (MV-N). */
 function appearanceHtml() {
   const rows = Object.entries(APPEARANCE).map(appearanceRowHtml).join('');
@@ -163,11 +177,12 @@ function appearanceHtml() {
 }
 
 /**
- * The General tab, in this order: Appearance; Study (review after, roster, the reminder);
+ * The General tab, in this order: Appearance; Study (practice level, review after, roster, the
+ * reminder);
  * People (mentors, staff pages); then the account or tracker.
  */
 function generalHtml(days) {
-  const study = reviewDaysHtml(days) + daysOffHtml() + reminderHtml();
+  const study = practiceLevelRowHtml() + reviewDaysHtml(days) + daysOffHtml() + reminderHtml();
   const people = mentorsGroupHtml() + staffLinksHtml();
   return `${appearanceHtml()}
     ${settingsSectionHtml('study', 'Study', settingsCardHtml(study))}
@@ -317,7 +332,7 @@ function chooseAppearance(button) {
   }
 }
 
-/** Connects the appearance buttons and dropdown, and the wheel. */
+/** Connects the appearance buttons and dropdown, the practice level and the wheel. */
 function attachListeners(startDays) {
   for (const control of app.querySelectorAll('[data-appearance]')) {
     if (control.tagName === 'SELECT') {
@@ -328,6 +343,8 @@ function attachListeners(startDays) {
       control.addEventListener('click', () => chooseAppearance(control));
     }
   }
+  const level = app.querySelector('#settings-practice-level');
+  level.addEventListener('change', () => saveQuizSetting('practiceLevel', level.value));
   app.querySelector('#review-days-button').addEventListener('click', toggleWheel);
   if (wheelOpen) {
     openDrum = attachWheel(startDays);

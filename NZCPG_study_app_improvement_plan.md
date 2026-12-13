@@ -318,7 +318,8 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    first. GD-F (team totals in the manager view) later. "Test this medicine" on medicine
    guidelines (MT-H), with a choice of each level's test where the practice level misses cards (MT-J) and no
    line under the guideline of the day (MT-I), built 13 Dec 2026, on `dev`, waiting for the owner
-   on the preview.
+   on the preview. Practice level also in Settings › Study, and asked once by "Test this medicine"
+   when never chosen (PL-A, PL-B), on `dev` 13 Dec 2026.
 8. Settings › General in option A's "Clinical clean" look (feature 34, SR-A to SR-F), built
    13 Dec 2026, on `dev`, waiting for the owner on the preview (8.4 item 21). Options B (Aero)
    and C (Clinical console) on the canvas were not chosen.
