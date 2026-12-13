@@ -2,7 +2,9 @@
  * The "Guideline of the day reminder" group of Settings > General, under Roster (feature 33,
  * GD-D): "Remind me during my shift", only once a roster with set shift times is chosen (GD-11);
  * the shift times it uses; "Also on days off" with the days and time (GD-23); and on an iPhone
- * outside the Home Screen app, how to add it there (GD-C). Its listeners are attached here;
+ * outside the Home Screen app, how to add it there (GD-C). Before the phone asks for
+ * notifications it says to tap Allow (GD-39); when they are blocked it shows where to allow them
+ * for this phone (GD-40), and turns the reminder on by itself once they are (GD-41). Its listeners are attached here;
  * `redraw` (from settingsView.js) draws Settings again after a change.
  * Depends on state.js, daysOffState.js, reminderRules.js, reminderState.js, pushSetup.js,
  * settingsGroup.js and constants.js.
@@ -27,6 +29,8 @@ import {
   openedFromHomeScreen,
   showInstallPrompt,
   closeInstallPrompt,
+  thisPermissionHelp,
+  watchPermission,
 } from '../pushSetup.js';
 import { settingsGroupHtml } from './settingsGroup.js';
 import {
@@ -43,6 +47,53 @@ const GROUP_LABEL = 'Guideline of the day reminder';
 // The message from the last try at turning the reminder on, shown until the next redraw.
 let lastMessage = '';
 let busy = false;
+// True once blocked steps were shown or the phone's question was closed: allowing notifications
+// then turns the reminder on by itself (GD-41).
+let waitingForPermission = false;
+let watching = false;
+// The permission help last drawn, so coming back redraws only when it changed.
+let drawnHelp = '';
+// The latest Settings redraw, for the permission watcher.
+let redrawSettings = () => {};
+
+const APP_NAME = 'CPG Study';
+// Chrome's site settings icon (two sliders), drawn in the address bar picture.
+const SLIDERS_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>`;
+
+/** A small picture of the browser's address bar with the site settings icon ringed. */
+const addressBarHtml = () => `<div class="address-bar" aria-hidden="true">
+    <span class="address-bar__icon">${SLIDERS_ICON}</span>
+    <span class="address-bar__url">${location.host}</span></div>`;
+
+const COME_BACK = '<li>Come back here: the reminder turns on by itself.</li>';
+
+// Where to allow notifications, for each kind of blocked phone (GD-40).
+const BLOCKED_STEPS = {
+  'android-browser': () => `${addressBarHtml()}<ol>
+    <li>Tap the icon to the left of the web address (circled above).</li>
+    <li>Tap Permissions (or Site settings), then Notifications, and choose Allow.</li>${COME_BACK}</ol>
+    <p class="settings-hint">Still blocked? In your phone's Settings, go to Apps, Chrome,
+    Notifications and turn them on.</p>`,
+  'android-app': () => `<ol>
+    <li>On your Home Screen, hold the ${APP_NAME} icon and tap App info (the ⓘ).</li>
+    <li>Tap Notifications and turn them on.</li>${COME_BACK}</ol>`,
+  'apple-app': () => `<ol>
+    <li>Open your iPhone's Settings and tap Notifications.</li>
+    <li>Tap ${APP_NAME} and turn on Allow Notifications.</li>${COME_BACK}</ol>`,
+  browser: () => `${addressBarHtml()}<ol>
+    <li>Click the icon to the left of the web address (circled above).</li>
+    <li>Find Notifications and choose Allow.</li>${COME_BACK}</ol>`,
+};
+
+/** How to allow notifications when they are blocked, or '' when they are not. */
+function blockedStepsHtml(help) {
+  if (!BLOCKED_STEPS[help]) return '';
+  waitingForPermission = true;
+  return `<div class="install-prompt permission-steps" role="note">
+    <p><b>Allow notifications</b></p>${BLOCKED_STEPS[help]()}</div>`;
+}
 
 /** One shift line: "Day 1: 06:00 to 18:00, reminder 08:00". */
 const shiftLine = (name, times) =>
@@ -99,7 +150,16 @@ function reminderSwitchHtml(roster, settings) {
   const button = `<div class="settings-row"><span>Remind me during my shift</span>
     <button class="settings-switch-button" type="button" id="reminder-switch"
     aria-pressed="${settings.on}"${busy ? ' disabled' : ''}>${settings.on ? 'Turn off' : 'Turn on'}</button></div>`;
-  if (!settings.on) return `${button}${message}`;
+  if (!settings.on) {
+    const help = thisPermissionHelp();
+    drawnHelp = help;
+    const ask =
+      help === 'ask' && !lastMessage
+        ? `<p class="settings-hint">When you tap Turn on, your phone asks to show notifications:
+          tap Allow.</p>`
+        : '';
+    return `${button}${message}${ask}${blockedStepsHtml(help)}`;
+  }
   return `${button}${message}${shiftTimesHtml(roster)}${daysOffRemindersHtml(roster, settings)}
     <p class="settings-hint">No reminder on days you mark off, or once today's guideline is done.</p>`;
 }
@@ -154,6 +214,7 @@ async function switchReminder(redraw) {
   const isOn = savedReminderSettings().on;
   lastMessage = isOn ? '' : await turnReminderOn();
   if (isOn) await turnReminderOff();
+  waitingForPermission = !isOn && lastMessage !== '' && thisPermissionHelp() !== 'allowed';
   busy = false;
   redraw();
 }
@@ -167,10 +228,32 @@ function toggleDayOff(key) {
   saveReminderSettings({ ...settings, daysOff });
 }
 
+/**
+ * When permission may have changed: once allowed after the person was waiting, turns the
+ * reminder on (GD-41); otherwise redraws so the steps match. Only while the group is showing.
+ */
+function permissionChanged() {
+  if (!document.querySelector('.reminder-group #reminder-switch') || busy) return;
+  if (savedReminderSettings().on) return;
+  if (waitingForPermission && thisPermissionHelp() === 'allowed') {
+    waitingForPermission = false;
+    switchReminder(redrawSettings);
+    return;
+  }
+  if (thisPermissionHelp() === drawnHelp) return;
+  lastMessage = '';
+  redrawSettings();
+}
+
 /** Connects the group's buttons and time; `redraw` draws Settings again after a change. */
 export function attachReminder(app, redraw) {
   const group = app.querySelector('.reminder-group');
   if (!group) return;
+  redrawSettings = redraw;
+  if (!watching) {
+    watching = true;
+    watchPermission(permissionChanged);
+  }
   group.addEventListener('click', (event) => {
     const dayOff = event.target.closest('[data-reminder-day-off]');
     if (dayOff) {

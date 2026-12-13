@@ -9,15 +9,22 @@
 import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
 import { nextTimestamp } from './logic.js';
-import { subscribeThisBrowser, unsubscribeThisBrowser } from './pushSetup.js';
+import {
+  subscribeThisBrowser,
+  unsubscribeThisBrowser,
+  notificationPermission,
+} from './pushSetup.js';
 import { changeRows } from './supabaseData.js';
 import { parseReminderSettings } from './reminderRules.js';
 import { STATUS, REMINDER_ENTRY_ID } from './constants.js';
 
 // What the person is told when turning the reminder on does not work.
 export const REMINDER_MESSAGES = {
-  NOT_ALLOWED:
-    'Reminders need permission to show notifications. Allow them for this app in your phone’s settings, then try again.',
+  // The phone's question was closed without an answer (GD-40).
+  DISMISSED:
+    'Notifications weren’t allowed. Tap Turn on again and choose Allow. No pop-up? Tap the bell in the address bar.',
+  // Blocked: the steps to allow them show below this (GD-40).
+  BLOCKED: 'Notifications are blocked for this app. Follow the steps below to allow them.',
   NOT_SAVED: 'The reminder couldn’t be turned on just now. Please try again later.',
 };
 
@@ -67,7 +74,11 @@ export async function turnReminderOn() {
     console.warn('Push subscription failed', error);
     return REMINDER_MESSAGES.NOT_SAVED;
   }
-  if (!subscription) return REMINDER_MESSAGES.NOT_ALLOWED;
+  if (!subscription) {
+    return notificationPermission() === 'denied'
+      ? REMINDER_MESSAGES.BLOCKED
+      : REMINDER_MESSAGES.DISMISSED;
+  }
   try {
     await savePushSubscription(subscription);
   } catch (error) {

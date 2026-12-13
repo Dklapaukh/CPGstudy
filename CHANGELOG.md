@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: The reminder says to tap Allow before asking; when notifications are blocked it shows
+  where to allow them for your phone, then turns on by itself once they are (GD-39 to GD-41).
+
 - 2026-12-13: Sign-up asks your practice level after your shift (it sets which medicines and doses
   you are tested on), also after a first Google sign-in (PL-C).
 

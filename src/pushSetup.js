@@ -37,7 +37,51 @@ export function keyBytes(base64Url) {
   return Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
 }
 
+/** True on an Android phone or tablet. */
+export const isAndroid = (userAgent) => /Android/.test(userAgent);
+
+/**
+ * What the reminder group says about notification permission (GD-39 to GD-41):
+ * 'allowed'; 'ask' (the phone will ask, so it says to tap Allow); or, when blocked, which steps
+ * to show: 'android-browser', 'android-app', 'apple-app' or 'browser' (a computer).
+ */
+export function permissionHelp({ permission, isApple, isAndroidPhone, isHomeScreenApp }) {
+  if (permission === 'granted') return 'allowed';
+  if (permission !== 'denied') return 'ask';
+  if (isAndroidPhone) return isHomeScreenApp ? 'android-app' : 'android-browser';
+  if (isApple) return 'apple-app';
+  return 'browser';
+}
+
 /* ---------- This browser ---------- */
+
+/** This browser's notification permission: 'granted', 'denied' or 'default'. */
+export const notificationPermission = () =>
+  'Notification' in window ? window.Notification.permission || 'default' : 'default';
+
+/** Which permission steps this phone needs now (see permissionHelp). */
+export const thisPermissionHelp = () =>
+  permissionHelp({
+    permission: notificationPermission(),
+    isApple: isAppleMobile(navigator.userAgent, navigator.maxTouchPoints || 0),
+    isAndroidPhone: isAndroid(navigator.userAgent),
+    isHomeScreenApp: openedFromHomeScreen(),
+  });
+
+/**
+ * Calls `onChange` when notification permission may have changed: when the person comes back
+ * from their settings (the page shows again) and, where the browser tells, when it changes.
+ */
+export function watchPermission(onChange) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') onChange();
+  });
+  if (!navigator.permissions || !navigator.permissions.query) return;
+  navigator.permissions
+    .query({ name: 'notifications' })
+    .then((status) => status.addEventListener('change', onChange))
+    .catch(() => {}); // not offered here: coming back to the page still checks
+}
 
 /** True when this browser can get web push at all. */
 export const pushSupported = () =>
@@ -45,7 +89,8 @@ export const pushSupported = () =>
 
 /** True when the app was opened from the Home Screen (or installed). */
 export const openedFromHomeScreen = () =>
-  window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+  navigator.standalone === true;
 
 /** When the install prompt was last closed on this phone, in milliseconds (0 never). */
 function promptClosedAt() {

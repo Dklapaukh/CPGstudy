@@ -1428,6 +1428,63 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   await sleep(30);
 });
 
+test('Settings: the reminder says to tap Allow, shows where to allow blocked notifications and turns on once allowed (GD-39 to GD-41)', async () => {
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  const choose = (selector, value) => {
+    const select = $(selector);
+    select.value = value;
+    select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  };
+  const session = () => JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
+  const reminder = () => JSON.parse(session().s['guideline-of-day-reminder'].n);
+  const group = () => $('.reminder-group');
+  const endpoint = fakeWebPush();
+  // The phone's answer to its question, and the permission it then has.
+  let answer = 'default';
+  const permission = { value: 'default' };
+  dom.window.Notification = {
+    get permission() {
+      return permission.value;
+    },
+    requestPermission: async () => (permission.value = answer),
+  };
+  choose('#roster-pattern', '4:4');
+  choose('#roster-shift', 'green');
+  assert.match(group().textContent, /your phone asks to show notifications:\s+tap Allow/, 'GD-39');
+  click($('#reminder-switch'));
+  await sleep(50);
+  assert.match(
+    group().textContent,
+    /weren’t allowed\. Tap Turn on again/,
+    'question closed (GD-40)',
+  );
+  answer = 'denied';
+  click($('#reminder-switch'));
+  await sleep(50);
+  assert.match(group().textContent, /Notifications are blocked for this app/);
+  assert.ok($('.permission-steps .address-bar'), 'the address bar picture');
+  assert.match(
+    $('.permission-steps').textContent,
+    /Come back here: the reminder turns on by itself/,
+  );
+  assert.equal(reminder().on, false);
+  answer = 'granted'; // allowed in the phone's settings
+  permission.value = answer;
+  dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'));
+  await sleep(50);
+  assert.equal(reminder().on, true, 'turned on by itself once allowed (GD-41)');
+  assert.equal(database.pushSubscriptions[endpoint].user_id, SAM.userId);
+  assert.equal($('.permission-steps'), null);
+  click($('#reminder-switch'));
+  await sleep(50);
+  assert.equal(reminder().on, false);
+  choose('#roster-pattern', '');
+  delete dom.window.PushManager;
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Data tab of Settings shows the streak and study stats', async () => {
   dom.window.location.hash = '#stats';
   await sleep(30);

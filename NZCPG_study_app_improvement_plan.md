@@ -315,7 +315,9 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    overdoses by medicine class.
 7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): GD-A to GD-E built
    12 Dec 2026, on `dev`, waiting for the owner on the preview; the reminder needs 8.4 item 20
-   first. GD-F (team totals in the manager view) later. "Test this medicine" on medicine
+   first. Clearer notification permission (say to tap Allow, steps with a picture when blocked,
+   turns on by itself once allowed; GD-39 to GD-41) on `dev` 13 Dec 2026. GD-F (team totals in
+   the manager view) later. "Test this medicine" on medicine
    guidelines (MT-H), with a choice of each level's test where the practice level misses cards (MT-J) and no
    line under the guideline of the day (MT-I), built 13 Dec 2026, on `dev`, waiting for the owner
    on the preview. Practice level also in Settings › Study, and asked once by "Test this medicine"

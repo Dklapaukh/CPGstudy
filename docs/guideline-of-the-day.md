@@ -54,6 +54,15 @@ guideline is pretty high").
     subscribes this phone and saves it in `push_subscriptions`; the settings (entry
     `guideline-of-day-reminder`, `{ on, daysOff, offTime }`) sync, so turning off on one phone
     turns it off for all (GD-29).
+  - Notification permission (GD-39 to GD-41, `permissionHelp` in `src/pushSetup.js`). Before the
+    phone has been asked, the group says it will ask and to tap Allow. If the question is closed
+    unanswered it says to tap Turn on again (or the bell in the address bar). If notifications
+    are blocked it shows "Allow notifications" steps for this phone: Android in Chrome (a
+    picture of the address bar with the site settings icon ringed, then Permissions >
+    Notifications > Allow, and Chrome's own switch in Android Settings if still blocked), the
+    installed Android app (App info > Notifications), the iPhone Home Screen app (Settings >
+    Notifications > CPG Study) or a computer. When the person comes back with notifications
+    allowed, the reminder turns on by itself. A web page cannot open these settings itself.
   - Once on it lists the shifts with their reminder times (2 hours in, GD-19): 4 on, 4 off days
     1 and 2 08:00, days 3 and 4 20:00; 3 on, 3 off 08:00, 12:00, 23:00; days of the week 10:30
     or 18:30. Times are in `src/constants.js`, never typed by users.
@@ -172,3 +181,10 @@ guideline is pretty high").
 - GD-38 (owner, 13 Dec 2026): "I want guideline of the day to replace the guideline count and
   random guideline on the home screen", and on Activities too, both "until it's complete"; then
   the ring and Random guideline button come back.
+- GD-39 (owner, 13 Dec 2026, "Yes please" to explaining before the browser asks): before the
+  phone asks, the group says to tap Allow.
+- GD-40 (owner, 13 Dec 2026, asked for "a link to notification settings or whatever modern apps
+  do"): browsers do not let a page link to its settings, so blocked notifications get steps for
+  this kind of phone with a picture of where to tap.
+- GD-41 (owner, same answer): once notifications are allowed, coming back turns the reminder on
+  without another tap.

@@ -3,7 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isAppleMobile, installPromptNeeded, keyBytes } from '../src/pushSetup.js';
+import {
+  isAppleMobile,
+  isAndroid,
+  installPromptNeeded,
+  keyBytes,
+  permissionHelp,
+} from '../src/pushSetup.js';
 import { PUSH_PUBLIC_KEY } from '../src/constants.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -26,6 +32,30 @@ test('the prompt shows on Apple mobiles outside the Home Screen app, then rests 
   assert.equal(installPromptNeeded({ ...base, isApple: false }), false);
   assert.equal(installPromptNeeded({ ...base, closedAt: now - 29 * DAY_MS }), false);
   assert.equal(installPromptNeeded({ ...base, closedAt: now - 30 * DAY_MS }), true);
+});
+
+test('Android is told apart from Apple and computers', () => {
+  assert.equal(isAndroid(ANDROID), true);
+  assert.equal(isAndroid(IPHONE), false);
+  assert.equal(isAndroid(MAC), false);
+});
+
+test('permission help: allowed, ask, or the steps for where it is blocked (GD-39, GD-40)', () => {
+  const base = {
+    permission: 'denied',
+    isApple: false,
+    isAndroidPhone: false,
+    isHomeScreenApp: false,
+  };
+  assert.equal(permissionHelp({ ...base, permission: 'granted' }), 'allowed');
+  assert.equal(permissionHelp({ ...base, permission: 'default' }), 'ask');
+  assert.equal(permissionHelp({ ...base, isAndroidPhone: true }), 'android-browser');
+  assert.equal(
+    permissionHelp({ ...base, isAndroidPhone: true, isHomeScreenApp: true }),
+    'android-app',
+  );
+  assert.equal(permissionHelp({ ...base, isApple: true, isHomeScreenApp: true }), 'apple-app');
+  assert.equal(permissionHelp(base), 'browser');
 });
 
 test('the public key is a 65-byte uncompressed P-256 point', () => {
