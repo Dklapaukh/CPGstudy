@@ -1600,11 +1600,11 @@ details.section-group > summary .section-count {
   margin-right: 0.3em;
   stroke-dashoffset: 0;
 }
-/* "Add a note?" after marking Complete with empty notes (plan 14 item 10). */
+/* "Add a note": the notes box stays closed behind it until there is a note (UR-E). */
 .note-prompt {
   display: block;
   min-height: 44px;
-  margin: -0.5rem auto 0.3rem;
+  margin: -0.5rem auto 0.6rem;
   padding: 0 1rem;
   border: 0;
   background: none;
@@ -1612,9 +1612,10 @@ details.section-group > summary .section-count {
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
-  animation: motion-arrive var(--motion-settle) var(--motion-ease);
 }
-.note-prompt[hidden] {
+.note-prompt[hidden],
+.notes-area[hidden],
+.save-hint[hidden] {
   display: none;
 }
 textarea {

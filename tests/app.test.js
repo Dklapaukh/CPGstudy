@@ -253,13 +253,15 @@ test('there is no Incomplete button and no line under the buttons until marked',
   assert.equal($('[data-status="i"]'), null);
   assert.equal($('#marked-line').textContent, '');
   assert.ok($('.save-hint .sync-status').hidden, 'no "Saved" before anything is changed');
+  assert.equal($('#notes-area').hidden, true, 'with no note the box is closed (UR-E)');
+  assert.equal($('#note-prompt').hidden, false, '"Add a note" shows instead');
   assert.match($('.ai-notice').textContent, /made with AI.*official NZCPG app/);
 });
 
 test('changing status and notes saves, then shows Saved', async () => {
   click($('.status-button--complete'));
   assert.match($('#marked-line').textContent, /^Marked done \d{1,2} \w{3} \d{4}$/);
-  assert.equal($('.save-hint .sync-status').hidden, false);
+  assert.equal($('.save-hint').hidden, true, 'no "Updated" or "Saved" under an empty note (UR-F)');
   assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
   assert.ok($('.status-button--complete .status-button__tick'), 'Done carries a drawn tick');
   assert.equal($$('.status-button--complete[aria-pressed="true"]').length, 2, 'both pairs show it');
@@ -267,11 +269,17 @@ test('changing status and notes saves, then shows Saved', async () => {
   assert.equal($('#undo-bar-text').textContent, 'Marked done');
   assert.equal($('.sync-status').textContent, 'Saving…');
   const notes = $('#notes-input');
-  assert.equal($('#note-prompt').hidden, false, 'Complete with no notes offers "Add a note?"');
-  assert.notEqual(dom.window.document.activeElement, notes, 'Complete does not open the keyboard');
+  assert.equal($('#notes-area').hidden, true, 'Done leaves the notes closed');
+  assert.equal($('#note-prompt').hidden, false, 'with only "Add a note" (no second prompt)');
+  assert.notEqual(dom.window.document.activeElement, notes, 'Done does not open the keyboard');
+  click($('#note-prompt'));
+  assert.equal($('#notes-area').hidden, false, '"Add a note" opens the box');
+  assert.equal($('#note-prompt').hidden, true);
+  assert.equal(dom.window.document.activeElement, notes);
   notes.value = 'covered dosing';
   notes.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-  assert.equal($('#note-prompt').hidden, true, 'typing a note hides the prompt');
+  assert.equal($('.save-hint').hidden, false, 'the line shows under a note');
+  assert.equal($('.save-hint .sync-status').hidden, false);
   await sleep(1200);
   assert.equal($('.sync-status').textContent, 'Saved');
   assert.deepEqual(
@@ -329,6 +337,9 @@ test('editing notes or opening a guideline keeps the marked date; Done again cle
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
   assert.equal($('#undo-bar').hidden, true, 'a new visit starts with no Undo');
+  assert.equal($('#notes-area').hidden, false, 'a guideline with a note shows it open (UR-E)');
+  assert.equal($('#note-prompt').hidden, true);
+  assert.equal($('.save-hint').hidden, false);
   const notes = $('#notes-input');
   notes.value = 'more notes';
   notes.dispatchEvent(new dom.window.Event('input', { bubbles: true }));

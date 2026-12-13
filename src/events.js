@@ -13,7 +13,7 @@ import {
   showUndoBar,
   hideUndoBar,
   showSelectedStatus,
-  showNotePrompt,
+  showNotesArea,
   updateCommentHighlights,
   commentPointTexts,
   toggleCommentPoint,
@@ -129,7 +129,7 @@ function leaveSignup() {
 /**
  * Review or Complete was pressed: records the status and, every time, the date it was marked.
  * With no notes yet, Review opens the notes at once (a review means something to record, owner
- * 8 Dec 2026); Complete only offers "Add a note?", so the keyboard does not cover the page.
+ * 8 Dec 2026); Complete leaves them behind "Add a note", so the keyboard does not cover the page.
  */
 function changeStatus(button) {
   const id = state.currentGuideline.id;
@@ -140,9 +140,7 @@ function changeStatus(button) {
   applyStatus(status);
   lastStatusChange = { id, before };
   showUndoBar(MESSAGES.STATUS_CHANGED[status]);
-  const hasNoNotes = !byId('notes-input').value;
-  if (status === STATUS.REVIEW && hasNoNotes) byId('notes-input').focus();
-  showNotePrompt(status === STATUS.COMPLETE && hasNoNotes);
+  if (status === STATUS.REVIEW && !byId('notes-input').value) focusNotes();
 }
 
 // The change the Undo bar would take back: the guideline and what it was before (UR-D).
@@ -186,13 +184,12 @@ function undoStatus() {
     saveQueue(change.before.queue);
   }
   showSelectedStatus(change.before.status);
-  showNotePrompt(false);
   refreshQueueViews();
 }
 
-/** "Add a note?" was tapped: moves to the notes box and hides the prompt. */
+/** "Add a note" was tapped (or Review marked with no note): opens the notes box and moves to it. */
 function focusNotes() {
-  showNotePrompt(false);
+  showNotesArea(true);
   byId('notes-input').focus();
 }
 
@@ -747,7 +744,7 @@ function handleInput(event) {
   if (event.target.id === 'notes-input') {
     recordEdit(getStatus(state.entries, state.currentGuideline.id), event.target.value);
     updateCommentHighlights();
-    if (event.target.value) showNotePrompt(false);
+    showNotesArea(true);
   }
 }
 

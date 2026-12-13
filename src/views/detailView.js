@@ -206,20 +206,24 @@ function backLinkHtml(guidelineId) {
 
 /**
  * The progress section after the guideline text: the status buttons, when it was marked, the
- * notes and the links to its quizzes.
+ * notes and the links to its quizzes. With no note yet the box stays closed behind "Add a note",
+ * and the "Updated" and "Saved" line shows only under a note (UR-E, UR-F).
  */
 function progressSectionHtml(guideline, status) {
   const entry = state.entries[guideline.id] || {};
+  const notes = entry.n || '';
   const updated = entry.t ? `Updated ${formatUpdatedDate(entry.t)}` : '';
   return `<section class="guideline-progress" aria-label="Your progress on this guideline">
       ${statusButtonsHtml(status, STATUS_PLACE.BOTTOM)}
       <p class="marked-line" id="marked-line">${markedLineText(guideline.id)}</p>
       <button class="note-prompt" id="note-prompt" type="button" data-action="focus-notes"
-        hidden>Add a note?</button>
-      <textarea id="notes-input" maxlength="${MAX_ENTRY_NOTE_LENGTH}"
-        placeholder="Notes for this guideline (what you covered, what to revisit)"
-        >${escapeHtml(entry.n || '')}</textarea>
-      <div class="save-hint"><span id="updated-date">${updated}</span><span class="sync-status" hidden></span></div>
+        ${notes ? 'hidden' : ''}>Add a note</button>
+      <div class="notes-area" id="notes-area"${notes ? '' : ' hidden'}>
+        <textarea id="notes-input" maxlength="${MAX_ENTRY_NOTE_LENGTH}"
+          aria-label="Notes for this guideline"
+          placeholder="Notes for this guideline (what you covered, what to revisit)"
+          >${escapeHtml(notes)}</textarea>
+        <div class="save-hint"${notes ? '' : ' hidden'}><span id="updated-date">${updated}</span><span class="sync-status" hidden></span></div></div>
       ${quizLinkHtml(guideline.id, QUIZ_LINK_PLACE.BOTTOM)}${testLinkHtml(guideline)}</section>`;
 }
 
@@ -260,8 +264,10 @@ export function recordEdit(status, notes) {
   byId('updated-date').textContent = state.storageBlocked
     ? MESSAGES.SAVE_FAILED
     : `Updated ${formatUpdatedDate(timestamp)}`;
-  // "Saved" shows only once something on this guideline was changed, not on every visit.
+  // "Saved" shows only once something on this guideline was changed, not on every visit, and
+  // the line only under a note (UR-F).
   app.querySelector('.save-hint .sync-status').hidden = false;
+  app.querySelector('.save-hint').hidden = !notes;
   updateSyncStatus();
   scheduleSync();
 }
@@ -277,10 +283,17 @@ export function showSelectedStatus(status) {
   }
 }
 
-/** Shows or hides the "Add a note?" prompt under the status buttons (plan 14 item 10). */
-export function showNotePrompt(isShown) {
+/**
+ * Opens the notes box (hiding "Add a note"), or, with `isOpen` false and no note, closes it back
+ * behind the link (UR-E).
+ */
+export function showNotesArea(isOpen) {
+  const area = byId('notes-area');
   const prompt = byId('note-prompt');
-  if (prompt) prompt.hidden = !isShown;
+  if (!area || !prompt) return;
+  const open = isOpen || Boolean(byId('notes-input').value);
+  area.hidden = !open;
+  prompt.hidden = open;
 }
 
 /** Re-reads the open guideline from the state after new data arrived from the server. */
@@ -289,7 +302,11 @@ export function refreshDetailFromState() {
   showSelectedStatus(entry.s || STATUS.INCOMPLETE);
   const notes = byId('notes-input');
   // Never overwrite notes the person is typing right now.
-  if (notes && document.activeElement !== notes) notes.value = entry.n || '';
+  if (notes && document.activeElement !== notes) {
+    notes.value = entry.n || '';
+    showNotesArea(false);
+    app.querySelector('.save-hint').hidden = !notes.value;
+  }
   updateCommentHighlights();
   refreshQueueViews();
 }

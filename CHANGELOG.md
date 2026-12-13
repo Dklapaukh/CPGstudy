@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: A guideline's notes box stays closed behind "Add a note" until there is a note, and
+  "Updated" and "Saved" show only under a note (UR-E, UR-F).
+
 - 2026-12-13: A guideline's Review and Complete are now To revisit and Done, also under the title;
   tapping the chosen one clears it, and every change offers Undo for 5 seconds (UR-D).
 
