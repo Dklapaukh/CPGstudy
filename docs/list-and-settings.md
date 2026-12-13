@@ -11,8 +11,9 @@
   shown on its list row; tapping the selected one clears it. Every change shows "Marked done",
   "Marked to revisit" or "Mark cleared" with Undo for 5 s, which puts back the status, its date
   and Learn next (UR-D). Opening a guideline or editing its notes leaves the date alone. With no
-  notes yet, To revisit opens the notes box (keyboard up); Done offers "Add a note?" instead
-  (MO-C, `docs/motion.md`).
+  notes yet, the notes box stays closed behind an "Add a note" link (UR-E); To revisit opens it
+  with the keyboard, Done leaves it closed (MO-C, `docs/motion.md`). "Updated <date>" and
+  "Saved" show only under a note (UR-F).
 - Settings has two tabs, General and Data, as a segmented control. General is in the "Clinical
   clean" look (SR-A): small uppercase headings over white cards of rows, in this order.
   APPEARANCE (this phone only, `src/theme.js`): Theme as three buttons (Light, Dark, Match my
@@ -44,9 +45,12 @@
   bullet under a "differential diagnosis" heading, matched to a title, its bracketed
   abbreviation, or the title without "Exacerbation of" / "Acute") comes first. Then chosen
   pairs, title mentions, shared medicines, numbering and section. At most 5 are shown.
-- "Add to Learn next" and "Add all to Learn next" fill the Learn next list (at most 10 since MV-S, shown on
-  its own screen). A button just pressed reads "✓ Added" (later "✓ In Learn next") and the home
-  card's count bumps once (MO-D). Marking a queued guideline Complete or Review ticks it off; the last
+- Each related guideline's small round + adds it to Learn next, and "Add all" by the heading adds
+  the rest (UR-G); the list holds at most 10 since MV-S. A guideline in the list shows a green ✓
+  (it bumps once just after adding) and the home card's count bumps once (MO-D); when the list is
+  full the + greys out. The Learn next screen (from the home card's row) has its title and the
+  tab bar; "Add a guideline" opens the guideline picker (search, sections) of the guidelines not
+  yet listed, in the empty state too, until the list is full (UR-H). Marking a queued guideline Complete or Review ticks it off; the last
   tick empties the list.
 
 ## Report a mistake or request
@@ -113,3 +117,19 @@
   Claude, to match: the list filters, ring legend, Learn next and Settings say "To revisit" and
   "Done" too ("Revisit after Done"); a Guideline of the day counted by a mark stays counted
   after Undo.
+- UR-E (owner, 13 Dec 2026, UX review item 4, "Closed until wanted"): with no note, only "Add a
+  note" shows; tapping it opens the box with the keyboard. A guideline with a note shows it open.
+  To revisit still opens the box (MO-C); Done adds no second prompt. Claude: the box does not
+  close again when emptied, only on the next visit.
+- UR-F (owner, 13 Dec 2026, UX review item 4, "Only under a note"): "Updated <date>" and "Saved"
+  are hidden while the note is empty; the marked line under the buttons still gives the date.
+- UR-G (owner, 13 Dec 2026, UX review item 5, "Small 'Add all' by the heading"): each related
+  guideline's button is a 44 px round + (read out "Add <guideline> to Learn next"), a filled ✓
+  once listed, grey when the list is full; "Add all" is a small text button by the heading,
+  gone when nothing more can be added. Claude: a line under the heading says "Tap + to add one
+  to Learn next."
+- UR-H (owner, 13 Dec 2026, UX review item 6, "'Add a guideline' picker"): the Learn next screen
+  gets the title "Learn next" and the tab bar (Guidelines current, back link kept, as Settings);
+  "Add a guideline" opens the shared guideline picker on the screen, with Cancel; a tap adds the
+  guideline, closes the picker and the new row fades in. Shown when empty and under the list
+  while there is room; "Learn next is full." otherwise.

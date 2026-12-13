@@ -16,8 +16,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   Previous and Next open the guidelines either side, none before the first or after the last.
 - Changing status and notes saves, showing "Saving…" then "Saved" (nothing before a change on
   that guideline). Under the status buttons only "Marked complete <date>" once marked, no
-  instructions. With empty notes, Complete
-  shows "Add a note?" (no keyboard) and Review puts the cursor in the notes.
+  instructions. With empty notes only "Add a note" shows (no box, no "Updated" or "Saved"; UR-E,
+  UR-F); it opens the box, Complete leaves it closed and Review opens it with the cursor.
 - Review or Complete sets the marked date on the list row; opening or editing notes does not.
 - The made-with-AI, study-only notice shows on the sign-in, list and guideline screens.
 - The report button is under every screen, names the screen it is on (AC-B) and the page holds
@@ -51,8 +51,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the newest change wins on both (`tests/syncAcrossPhones.test.js`).
 - Offline: changes say "Waiting for signal", are kept on the phone (also when the app is closed)
   and are sent when signal returns (`tests/syncAcrossPhones.test.js`).
-- Related guidelines (at most 5) show under a guideline; Add to Learn next, Add all to Learn next,
-  ticking off and emptying work; the progress card has a "Learn next · n of 5" row.
+- Related guidelines (at most 5) show under a guideline; the + icons (✓ once listed), "Add all" by
+  the heading, ticking off and emptying work; the progress card has a "Learn next · n of 10" row.
+  The Learn next screen has its title and tab bar, and "Add a guideline" adds from a picker (UR-H).
 - Settings › General (SR-A): APPEARANCE, STUDY, PEOPLE, ACCOUNT headings; Theme and Text size
   buttons move their pressed state; rows show their value and open one at a time; theme, text
   size and font; the review-after-days wheel saves `app-settings` and is applied when a

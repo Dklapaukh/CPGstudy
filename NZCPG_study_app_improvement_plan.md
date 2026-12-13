@@ -187,6 +187,20 @@ says it is done.
        then Undo on the dark bar at the bottom (back to Done with its old date).
     Tell Claude anything to change, or "Phase 1 is fine".
 
+**UX review Phase 2 (8.6 items 4 to 6)**
+
+23. On your phone, open the preview and check:
+    a. A guideline with no note: only "Add a note" under the buttons, no box and no "Saved".
+       Tap Done: still only the link. Tap "Add a note": the box opens with the keyboard; type a
+       word and "Updated" and "Saved" show under it. To revisit on a guideline with no note
+       opens the box at once.
+    b. Related guidelines at the bottom of a guideline: a small + by each; tap one, it becomes a
+       green ✓. "Add all" by the heading adds the rest and then goes.
+    c. Learn next (home card row): a "Learn next" title and the tab bar. Remove everything: the
+       empty screen offers "Add a guideline"; tap it, search "4.2", tap a guideline: it joins
+       the list.
+    Tell Claude anything to change, or "Phase 2 is fine".
+
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
    Three names back means it is in. Otherwise paste the whole `supabase/schema.sql` and press
@@ -297,7 +311,8 @@ Goal: a programmer who does not know the project can read any function once and 
 ### 8.6 UX review, 13 Dec 2026 (second UX plan, `/ux-phase N`)
 
 Most important first. Phase 1 (items 1 to 3) built 13 Dec 2026 on `dev` (UR-A to UR-D),
-waiting for the owner on the preview (8.4 item 22). Phases: 1 = items 1 to 3; 2 = items 4 to 6; 3 = items 7 and 8;
+waiting for the owner on the preview (8.4 item 22). Phase 2 (items 4 to 6) built 13 Dec 2026 on
+`dev` (UR-E to UR-H), waiting for the owner on the preview (8.4 item 23). Phases: 1 = items 1 to 3; 2 = items 4 to 6; 3 = items 7 and 8;
 4 = items 9 to 11. Each phase's design questions are asked at its start (ux-phase skill).
 
 1. **Install and offline. Built (UR-A).** Manifest, icons and theme-color exist since GD-C (on `dev`), but the
@@ -309,9 +324,9 @@ waiting for the owner on the preview (8.4 item 22). Phases: 1 = items 1 to 3; 2 
    start screen.
 3. **Guideline status. Built (UR-D).** Review and Complete only at the bottom; "Review" unclear; "press again to
    update" unusual. Make them a toggle with Undo.
-4. **Notes.** "Add a note?" and an open box show at once; "Saved" shows when the note is empty.
-5. **Related guidelines.** Each has a large "Add to Learn next" button: use a small + icon.
-6. **Learn next screen.** No title or tab bar; the empty state has no button.
+4. **Notes. Built (UR-E, UR-F).** "Add a note?" and an open box show at once; "Saved" shows when the note is empty.
+5. **Related guidelines. Built (UR-G).** Each has a large "Add to Learn next" button: use a small + icon.
+6. **Learn next screen. Built (UR-H).** No title or tab bar; the empty state has no button.
 7. **Medicine test answers.** Answers of several lines lose their bullets; the longest is usually
    the right one.
 8. **Search results.** Show the matching line of text.
@@ -367,7 +382,9 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    and C (Clinical console) on the canvas were not chosen.
 
 9. UX review (plan 8.6): Phase 1 (offline, Medicines quiz end, To revisit / Done with Undo;
-   UR-A to UR-D) on `dev` 13 Dec 2026, waiting for the owner on the preview (8.4 item 22);
-   Phase 2 (8.6 items 4 to 6) next: `/ux-phase 2`.
+   UR-A to UR-D) on `dev` 13 Dec 2026, waiting for the owner on the preview (8.4 item 22).
+   Phase 2 (notes, related +, Learn next screen; UR-E to UR-H) done on `dev` 13 Dec 2026,
+   waiting for the owner on the preview (8.4 item 23); Phase 3 (8.6 items 7 and 8) next:
+   `/ux-phase 3`.
 
 Open owner questions: 8.3 item 1.
