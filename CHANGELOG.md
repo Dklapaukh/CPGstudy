@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: New reminder key pair: the app's public push key is replaced; the private half is
+  the `VAPID_PRIVATE_KEY` Edge Function secret (GD-E, plan 8.4 item 20).
+
 - 2026-12-13: The app opens without signal after its first visit and can be installed: it loads
   from the internet first and uses the copy on the phone only offline or after 4 s (UR-A).
 
