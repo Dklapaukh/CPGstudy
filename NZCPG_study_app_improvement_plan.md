@@ -160,9 +160,10 @@ says it is done.
        (`PUSH_PUBLIC_KEY`) and shows you the private half once. Supabase > Edge Functions >
        Secrets > Add new secret: name `VAPID_PRIVATE_KEY`, value that private half. Save. Keep it
        nowhere else.
-    c. Supabase > Project Settings > API Keys > Secret keys: copy the "default" key. Open
-       `supabase/reminder-schedule.sql`, paste it all into the SQL editor, replace
-       `PASTE-SECRET-KEY` with the key, Run. It runs the reminder every 15 minutes.
+       (a and b done 13 Dec 2026, with the 15-minute schedule from `reminder-schedule.sql`.)
+    c. Supabase > Project Settings > API Keys > Secret keys: copy the "default" key. In the SQL
+       editor run `select vault.create_secret('PASTE-SECRET-KEY', 'reminder_secret_key');` with
+       the key in place of `PASTE-SECRET-KEY`. The schedule then starts working.
     d. On your phone, open the preview (on an iPhone: Share, Add to Home Screen, open it from the
        icon), set a roster, then Settings > Guideline of the day reminder > Turn on.
 
