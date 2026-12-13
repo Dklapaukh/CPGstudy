@@ -62,8 +62,22 @@ function blankLineHtml(question) {
   )}</p>`;
 }
 
-/** An option's text, escaped; a point kept with its conditions shows one condition per line. */
-const optionTextHtml = (option) => option.split('\n').map(escapeHtml).join('<br>');
+/**
+ * An option's text, escaped. A point kept with its conditions shows them under it as indented
+ * bullets with the guideline's "»" marker (UR-I). Spans, not a list: a button holds no blocks.
+ */
+function optionTextHtml(option, mark = '') {
+  const [first, ...conditions] = option.split('\n').map(escapeHtml);
+  const point = mark + first; // the mark ("Missed: ") stays on the point's line
+  if (!conditions.length) return point;
+  const lines = conditions
+    .map(
+      (line) =>
+        `<span class="option-line"><i class="option-line__marker" aria-hidden="true">»</i><span>${line}</span></span>`,
+    )
+    .join('');
+  return `<span class="option-text">${point}<span class="option-lines">${lines}</span></span>`;
+}
 
 /** One point of a tick question: a toggle, or once checked marked in words and colour. */
 function tickOptionHtml(question, option, index, test) {
@@ -84,7 +98,7 @@ function tickOptionHtml(question, option, index, test) {
     mark = '✗ Not this one: ';
     modifier = ' choice-button--wrong';
   }
-  return `<button class="choice-button${modifier}" type="button" disabled>${mark}${optionTextHtml(option)}</button>`;
+  return `<button class="choice-button${modifier}" type="button" disabled>${optionTextHtml(option, mark)}</button>`;
 }
 
 /** One choice of a choice question: a button, or once picked marked right or wrong. */
@@ -99,7 +113,7 @@ function choiceOptionHtml(question, option, index, test) {
   if (isAnswer)
     modifier = isPicked ? ' choice-button--right' : ' choice-button--right choice-button--missed';
   const mark = isAnswer ? `${TICK} ` : isPicked ? '✗ ' : '';
-  return `<button class="choice-button${modifier}" type="button" disabled>${mark}${optionTextHtml(option)}</button>`;
+  return `<button class="choice-button${modifier}" type="button" disabled>${optionTextHtml(option, mark)}</button>`;
 }
 
 /** Under the options: Check (tick questions), then the verdict and Next. */

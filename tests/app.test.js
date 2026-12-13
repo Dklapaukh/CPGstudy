@@ -1163,6 +1163,34 @@ test('Test this medicine asks for the practice level once, then Settings keeps i
   await sleep(30);
 });
 
+test('a test answer with conditions under it shows them as bullets, marks too (UR-I)', async () => {
+  const { state } = await import('../src/state.js');
+  const { renderMedicineTestScreen } = await import('../src/views/medicineTestView.js');
+  dom.window.location.hash = '#medicine-test';
+  await sleep(30);
+  click($('[data-action="test-start"]'));
+  const grouped = 'Point, and\nFirst condition, and\nSecond condition.';
+  state.medicineTest.questions[0] = {
+    kind: 'tick',
+    prompt: 'Indications: tick all that apply',
+    options: [grouped, 'B', 'C', 'D', 'E'],
+    rightIndexes: [0],
+  };
+  renderMedicineTestScreen();
+  const option = $('[data-action="test-tick"]');
+  assert.equal(option.querySelectorAll('.option-line').length, 2, 'two conditions, two bullets');
+  assert.equal(option.querySelector('.option-line__marker').textContent, '»');
+  assert.match(option.querySelector('.option-text').firstChild.textContent, /^Point, and$/);
+  click($('[data-action="test-check"]'));
+  const missed = $('.choice-button--missed .option-text');
+  assert.match(missed.firstChild.textContent, /^Missed: Point, and$/, 'the mark is on the point');
+  click($('[data-action="test-end"]'));
+  if ($('[data-action="end-confirm"]')) click($('[data-action="end-confirm"]'));
+  state.medicineTest = null;
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Medicine test asks tick-all and one-of-four questions and gives a score', async () => {
   dom.window.location.hash = '#medicine-test';
   await sleep(30);

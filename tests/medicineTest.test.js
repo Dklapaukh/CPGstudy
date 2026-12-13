@@ -19,6 +19,7 @@ import {
 } from '../src/medicineTest.js';
 import { namesMedicine } from '../src/quizDoses.js';
 import { QUIZ_SECTION_NAME } from '../src/constants.js';
+import { seededRandom } from '../src/questionEdits.js';
 
 const allCards = buildQuizCards(guidelineData.sections, QUIZ_SECTION_NAME);
 const guidelines = flattenGuidelines(guidelineData);
@@ -163,4 +164,30 @@ test('testLevelOptions: one test per different set of cards, with the learner’
       { levels: [], level: '', count: 2, isOwn: false },
     ],
   );
+});
+
+test('length gives the right answer away rarely: wrong answers are of similar length (UR-J)', () => {
+  const random = seededRandom('ur-j');
+  let questions = 0;
+  let longestRight = 0;
+  for (let run = 0; run < 5; run++) {
+    for (const id of medicineIds) {
+      const testCards = allCards.filter((card) => card.medicineId === id);
+      const made = buildMedicineTest(
+        { testCards, allCards, medicineName: titleOf(id), namesById },
+        random,
+      );
+      for (const question of made.filter((each) => each.kind === TEST_KIND.TICK)) {
+        questions++;
+        const lengths = question.options.map((option) => option.length);
+        const [longest, next] = [...lengths].sort((a, b) => b - a);
+        const isClearlyLongest = longest >= 1.5 * next; // stands out on the screen
+        if (isClearlyLongest && question.rightIndexes.includes(lengths.indexOf(longest))) {
+          longestRight++;
+        }
+      }
+    }
+  }
+  // Before UR-J about 14% of tick questions had one clearly longest option that was right.
+  assert.ok(longestRight / questions < 0.06, `${longestRight} of ${questions}`);
 });

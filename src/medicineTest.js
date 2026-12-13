@@ -37,6 +37,9 @@ const MAX_OPTION_LENGTH = 140;
 // A point with conditions under it ("…150/minute, and" then two more lines) is only right
 // whole, so it is kept whole, one condition per line, with this longer limit (UX plan item 1).
 const MAX_GROUPED_OPTION_LENGTH = 300;
+// Wrong answers come from the candidates closest in length to the right ones (UR-J): this many
+// times the number needed are shuffled and tried first, so a test still varies.
+const LENGTH_POOL_FACTOR = 4;
 const TOP_LEVEL = 1;
 const SENTENCE_END = /(?<=\.)\s+/;
 // Units that make a value a dose; the blank goes on a dose before any time or rate.
@@ -56,6 +59,32 @@ function distinctTexts(candidates, avoid, count) {
     chosen.push(text);
   }
   return chosen;
+}
+
+/**
+ * The candidates in the order to try them as wrong answers, so length gives no clue (UR-J).
+ * First one of those closest in length to the longest right answer, so it is never the one
+ * long option; then the `needed` × LENGTH_POOL_FACTOR closest to any right answer, shuffled;
+ * then the rest from closest to furthest. Length is compared as a ratio, so 40 against 50
+ * characters is as close as 200 against 250.
+ */
+function closestInLength(candidates, rightTexts, needed, random) {
+  const gap = (text, right) => Math.abs(Math.log(text.length / right.length));
+  const longest = rightTexts.reduce((a, b) => (b.length > a.length ? b : a));
+  const byGap = (distance) =>
+    shuffled(candidates, random)
+      .map((text) => ({ text, distance: distance(text) }))
+      .sort((a, b) => a.distance - b.distance)
+      .map((each) => each.text);
+  const poolSize = needed * LENGTH_POOL_FACTOR;
+  const nearLongest = shuffled(
+    byGap((text) => gap(text, longest)).slice(0, LENGTH_POOL_FACTOR),
+    random,
+  );
+  const ordered = byGap((text) => Math.min(...rightTexts.map((right) => gap(text, right))));
+  const first = nearLongest.slice(0, 1);
+  const rest = [...shuffled(ordered.slice(0, poolSize), random), ...ordered.slice(poolSize)];
+  return [...first, ...rest.filter((text) => !first.includes(text))];
 }
 
 /**
@@ -97,10 +126,11 @@ function tickQuestion(card, prompt, context, random) {
   const right = own.slice(0, rightCount);
   const others = context.sameTopic(card).flatMap(shortPoints);
   const usable = others.filter((line) => !namesMedicine(line, context.medicineNames));
+  const needed = TICK_OPTIONS - right.length;
   const wrong = distinctTexts(
-    shuffled(usable, random),
+    closestInLength(usable, right, needed, random),
     answerLines(card),
-    TICK_OPTIONS - right.length,
+    needed,
   );
   if (wrong.length < TICK_OPTIONS - right.length) return null;
   const options = shuffled([...right, ...wrong], random);
@@ -167,7 +197,8 @@ function sentenceChoice(card, prompt, context, random) {
     .map((other) => firstSentence(other, context.namesById))
     .filter((line) => line && line.length <= MAX_OPTION_LENGTH)
     .filter((line) => !namesMedicine(line, context.medicineNames));
-  const wrong = distinctTexts(shuffled(others, random), [answer], CHOICE_OPTIONS - 1);
+  const needed = CHOICE_OPTIONS - 1;
+  const wrong = distinctTexts(closestInLength(others, [answer], needed, random), [answer], needed);
   if (wrong.length < CHOICE_OPTIONS - 1) return null;
   return choiceQuestion(prompt, { answer, choices: shuffled([answer, ...wrong], random) });
 }
