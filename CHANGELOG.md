@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-13: Sign-up asks your practice level after your shift (it sets which medicines and doses
+  you are tested on), also after a first Google sign-in (PL-C).
+
 - 2026-12-13: Practice level (ATP) in Settings › General › Study; "Test this medicine" asks for it
   once if you never chose one, then starts the test (PL-A, PL-B).
 

@@ -108,6 +108,7 @@ test('Make an account asks name, shift, email and password, then the old passcod
   assert.equal($('#signup-email').value, 'alex@example.com', 'the email is kept');
   $('#signup-password').value = 'long-password';
   $('#signup-shift').value = '4:4:red';
+  $('#signup-level').value = 'all';
   submit($('#email-signup-form'));
   await sleep(30);
   const signup = requests.find((request) => request.path === 'auth/v1/signup');

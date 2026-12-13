@@ -15,6 +15,7 @@ import { isStorableChange, entriesFromRows, entriesPageAddress } from '../src/su
 import {
   signInFormProblem,
   signupFormProblem,
+  practiceLevelFromChoice,
   authErrorMessage,
   oldPasscodeErrorMessage,
   resetRequestProblem,
@@ -108,10 +109,20 @@ test('the sign-in forms say what is missing, in order', () => {
   assert.equal(signInFormProblem('alex@ example.com', 'pw'), MESSAGES.EMAIL_INVALID);
   assert.equal(signInFormProblem('alex@example.com', ''), MESSAGES.PASSWORD_NEEDED);
   assert.equal(signInFormProblem('alex@example.com', 'pw'), '');
-  const form = { name: 'Alex', shift: { roster: null }, email: 'a@b.nz', password: '12345678' };
+  const form = {
+    name: 'Alex',
+    shift: { roster: null },
+    level: '',
+    email: 'a@b.nz',
+    password: '12345678',
+  };
   assert.equal(signupFormProblem(form), '');
   assert.equal(signupFormProblem({ ...form, name: '' }), MESSAGES.NAME_NEEDED);
   assert.equal(signupFormProblem({ ...form, shift: null }), MESSAGES.SHIFT_NEEDED);
+  assert.equal(signupFormProblem({ ...form, level: null }), MESSAGES.LEVEL_NEEDED);
+  assert.equal(practiceLevelFromChoice(''), null, 'not chosen');
+  assert.equal(practiceLevelFromChoice('all'), '', 'All levels');
+  assert.equal(practiceLevelFromChoice('EMT'), 'EMT');
   assert.equal(signupFormProblem({ ...form, password: '1234567' }), MESSAGES.PASSWORD_TOO_SHORT);
 });
 

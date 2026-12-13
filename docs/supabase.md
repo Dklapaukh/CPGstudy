@@ -32,11 +32,11 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
 ## What changes in the app
 
 - The passcode screen becomes a sign-in screen (`src/views/loginView.js`, `renderSignIn`):
-  "Continue with Google" (with Google's "G"), or email and password; "Make an account" asks name, shift, email and a
+  "Continue with Google" (with Google's "G"), or email and password; "Make an account" asks name, shift, practice level (PL-C), email and a
   password of at least 8 characters (or Google). The demo stays for visitors who are not signed
   in, kept on the phone only.
 - **First sign-in** (`src/accountEvents.js`): after Google, a Welcome step asks the name
-  (Google's to start; it is the name mentors and managers see) and the shift. Then every new
+  (Google's to start; it is the name mentors and managers see), the shift and the practice level. Then every new
   account is asked "Do you have an old passcode?"; a passcode that was open on the phone is
   filled in. "I don't have one" skips it; Settings > Account has it too ("Bring its progress"),
   with Sign out.

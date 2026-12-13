@@ -48,6 +48,11 @@ test('Make an account asks for a name and shift, then opens the new account', as
   $('#signup-password').value = 'long-password';
   $('#signup-shift').value = '4:4:red';
   submit($('#email-signup-form'));
+  assert.match($('.warning-message').textContent, /practice level/, 'the level is asked for');
+  assert.match($('#signup-level').nextElementSibling.textContent, /medicines and doses/);
+  $('#signup-password').value = 'long-password';
+  $('#signup-level').value = 'Paramedic';
+  submit($('#email-signup-form'));
   await sleep(50);
   const signup = database.requests.find((request) => request.path === 'auth/v1/signup');
   assert.deepEqual(signup.body.data, { name: 'Alex' });
@@ -62,4 +67,7 @@ test('Make an account asks for a name and shift, then opens the new account', as
   const session = JSON.parse(localStorage.getItem('eas-cpg-tracker-v2'));
   const daysOff = JSON.parse(session.s['study-days-off'].n);
   assert.deepEqual(daysOff.roster, { pattern: '4:4', shift: 'red' }, 'the shift is saved');
+  const settings = JSON.parse(session.s['quiz-settings'].n);
+  assert.equal(settings.practiceLevel, 'Paramedic', 'the practice level is saved');
+  assert.equal(settings.practiceLevelChosen, true, 'so Test this medicine does not ask again');
 });

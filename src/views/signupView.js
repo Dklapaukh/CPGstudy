@@ -1,12 +1,14 @@
 /*
  * The Make an account screen (feature 25): Google, or a name, the shift (for the streak's days
- * off), an email and a password. Markup only; see events.js and accountEvents.js.
+ * off), the practice level (PL-C), an email and a password. Markup only; see events.js and accountEvents.js.
  */
 import { escapeHtml } from '../logic.js';
 import { coverHtml, aiNoticeHtml } from './templates.js';
 import { googleButtonHtml, orEmailHtml, switchScreenHtml } from './loginView.js';
 import { NO_ROSTER_CHOICE, CUSTOM_LATER_CHOICE } from '../daysOffState.js';
 import { ROSTER_PATTERN, FOUR_FOUR_SHIFTS, THREE_THREE_DAY_NAMES } from '../constants.js';
+import { ALL_LEVELS_CHOICE } from '../accountForms.js';
+import { practiceLevels } from '../quizState.js';
 
 const app = document.getElementById('app');
 
@@ -34,10 +36,25 @@ export function shiftSelectHtml(chosen) {
 }
 
 /**
- * The Make an account form: Google, or name, shift, email and password. `values` refills
+ * The practice level drop-down (PL-C): each level of the CPG 1.1 table, then All levels. It
+ * sets which medicines and doses the Medicine test and Medicines quiz cover.
+ */
+export function practiceLevelSignupHtml(chosen) {
+  const option = (value, text) =>
+    `<option value="${escapeHtml(value)}"${value === chosen ? ' selected' : ''}>${escapeHtml(text)}</option>`;
+  const levels = practiceLevels().map((level) => option(level, level));
+  return `<label class="signup-field" for="signup-level">Your practice level (ATP)</label>
+    <select class="text-input" id="signup-level">${option('', 'Choose your level')}
+    ${levels.join('')}${option(ALL_LEVELS_CHOICE, 'All levels')}</select>
+    <p class="settings-hint">This sets which medicines and doses you are tested on. You can
+      change it later in Settings.</p>`;
+}
+
+/**
+ * The Make an account form: Google, or name, shift, practice level, email and password. `values` refills
  * the boxes after a message (never the password).
  */
-function emailSignupHtml({ nameValue, shiftValue, emailValue }) {
+function emailSignupHtml({ nameValue, shiftValue, levelValue, emailValue }) {
   return `<h2 class="sign-in-heading">Make an account</h2>
     ${googleButtonHtml()}
     ${orEmailHtml('or make one with your email')}
@@ -46,6 +63,7 @@ function emailSignupHtml({ nameValue, shiftValue, emailValue }) {
       <input class="text-input" id="signup-name" type="text" autocomplete="name" maxlength="60"
         value="${escapeHtml(nameValue || '')}">
       ${shiftSelectHtml(shiftValue || '')}
+      ${practiceLevelSignupHtml(levelValue || '')}
       <label class="signup-field" for="signup-email">Email</label>
       <input class="text-input" id="signup-email" type="email" autocomplete="email"
         autocapitalize="off" spellcheck="false" value="${escapeHtml(emailValue || '')}">
@@ -58,13 +76,13 @@ function emailSignupHtml({ nameValue, shiftValue, emailValue }) {
 }
 
 /**
- * Draws the Make an account screen; `nameValue`, `shiftValue` and `emailValue` refill the form
- * after a message.
+ * Draws the Make an account screen; `nameValue`, `shiftValue`, `levelValue` and `emailValue`
+ * refill the form after a message.
  */
-export function renderSignup({ message, nameValue, shiftValue, emailValue }) {
+export function renderSignup({ message, nameValue, shiftValue, levelValue, emailValue }) {
   const warning = message ? `<div class="warning-message">${escapeHtml(message)}</div>` : '';
   const back = '<a class="back-link" href="#" data-action="signup-back">‹ Back</a>';
   app.innerHTML = `${back}${coverHtml({ subtitleHtml: 'Make an account' })}
     <div class="page-padding">${warning}
-    ${emailSignupHtml({ nameValue, shiftValue, emailValue })}${aiNoticeHtml()}</div>`;
+    ${emailSignupHtml({ nameValue, shiftValue, levelValue, emailValue })}${aiNoticeHtml()}</div>`;
 }

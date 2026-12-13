@@ -62,6 +62,11 @@ test('Continue saves the name, then offers the passcode that was open on this ph
   $('#signup-shift').value = '3:3:2';
   submit($('#account-details-form'));
   await sleep(20);
+  assert.match($('.warning-message').textContent, /practice level/, 'the level is asked for');
+  assert.equal($('#signup-shift').value, '3:3:2', 'the shift is kept');
+  $('#signup-level').value = 'ICP';
+  submit($('#account-details-form'));
+  await sleep(20);
   const patch = requests.find((request) => request.method === 'PATCH');
   assert.deepEqual(patch.body, { name: 'Sam Green' });
   assert.equal($('#old-passcode').value, 'river-moss');

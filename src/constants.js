@@ -97,6 +97,7 @@ export const MESSAGES = {
     'This browser is blocking saved data, so changes can’t be kept on this phone while offline.',
   NAME_NEEDED: 'Please type your name first.',
   SHIFT_NEEDED: 'Please choose your shift (or "Not on a shift roster").',
+  LEVEL_NEEDED: 'Please choose your practice level (or "All levels").',
   EMAIL_NEEDED: 'Please type your email address.',
   RESET_EMAIL_NEEDED:
     'Type the email you sign in with above, then tap “Ask the owner to reset it” again.',
