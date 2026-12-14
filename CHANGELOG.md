@@ -3,6 +3,11 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-14: Plan 8.4 item 20: no reminder sender redeploy needed; the deployed Edge Function
+  already sends at the chosen shift time (GD-42, GD-43).
+
 ## Release 2026-12-14, evening (reminder time and Turn on spinner, old passcode claims ended)
 
 - 2026-12-14: Reminder Turn on/off shows a spinner with "Turning on…"/"Turning off…" and can't be
