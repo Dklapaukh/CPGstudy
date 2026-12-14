@@ -63,9 +63,12 @@ guideline is pretty high").
     installed Android app (App info > Notifications), the iPhone Home Screen app (Settings >
     Notifications > CPG Study) or a computer. When the person comes back with notifications
     allowed, the reminder turns on by itself. A web page cannot open these settings itself.
-  - Once on it lists the shifts with their reminder times (2 hours in, GD-19): 4 on, 4 off days
-    1 and 2 08:00, days 3 and 4 20:00; 3 on, 3 off 08:00, 12:00, 23:00; days of the week 10:30
-    or 18:30. Times are in `src/constants.js`, never typed by users.
+  - Once on, "Shift reminder" chooses how long into each shift it comes: 30 minutes to 4 hours
+    in half-hour steps, default 2 hours (GD-19, GD-42); it never comes after 23:30, so a night
+    shift's reminder stays on its own guideline day (GD-43). Below it, the shifts with their
+    reminder times; at 2 hours: 4 on, 4 off days 1 and 2 08:00, days 3 and 4 20:00; 3 on, 3 off
+    08:00, 12:00, 23:00; days of the week 10:30 or 18:30. Shift times are in `src/constants.js`,
+    never typed by users.
   - "Also on days off": a button per day of the off stretch ("Day off 1" to "Day off 4") or per
     weekday off, and "Days off at" 07:00 to 21:00 on the hour, default 10:00 (GD-23). A part-time
     day not worked gets no reminder (GD-30). Days marked off by hand get none.
@@ -188,3 +191,9 @@ guideline is pretty high").
   this kind of phone with a picture of where to tap.
 - GD-41 (owner, same answer): once notifications are allowed, coming back turns the reminder on
   without another tap.
+- GD-42 (owner, 14 Dec 2026, "Can we please add an option to change the time for the
+  notification", then chose "Hours into shift"): each person chooses how long into each shift the
+  reminder comes, 30 minutes to 4 hours in half-hour steps; 2 hours stays the default. Saved as
+  `afterStart` (minutes) in the reminder entry; days off keep their own time (GD-23).
+- GD-43 (owner, same choice): a shift reminder never comes after 23:30, so on a late night shift
+  (21:00 start) a later choice still arrives on the same guideline day.

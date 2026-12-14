@@ -16,6 +16,7 @@ import {
   shiftReminderTime,
   daysOffChoices,
   daysOffTimeChoices,
+  afterStartChoices,
 } from '../reminderRules.js';
 import {
   savedReminderSettings,
@@ -96,17 +97,40 @@ function blockedStepsHtml(help) {
 }
 
 /** One shift line: "Day 1: 06:00 to 18:00, reminder 08:00". */
-const shiftLine = (name, times) =>
-  `<li>${name}: ${times.start} to ${times.end}, reminder ${shiftReminderTime(times.start)}</li>`;
+const shiftLine = (name, times, afterStart) =>
+  `<li>${name}: ${times.start} to ${times.end}, reminder ${shiftReminderTime(
+    times.start,
+    afterStart,
+  )}</li>`;
+
+/** A time into the shift in words: "30 minutes in", "1 hour in", "1½ hours in" (GD-42). */
+function afterStartLabel(minutes) {
+  if (minutes < 60) return `${minutes} minutes in`;
+  const hours = `${Math.floor(minutes / 60)}${minutes % 60 ? '½' : ''}`;
+  return `${hours} ${hours === '1' ? 'hour' : 'hours'} in`;
+}
+
+/** "Shift reminder": how long into each shift it comes (GD-42). */
+function afterStartHtml(settings) {
+  const options = afterStartChoices().map(
+    (minutes) =>
+      `<option value="${minutes}"${minutes === settings.afterStart ? ' selected' : ''}>${afterStartLabel(
+        minutes,
+      )}</option>`,
+  );
+  return `<label class="settings-row"><span>Shift reminder</span>
+    <select class="settings-select" id="reminder-after-start">${options.join('')}</select></label>`;
+}
 
 /** The roster's shifts with their reminder times, so the person can check them. */
-function shiftTimesHtml(roster) {
+function shiftTimesHtml(roster, afterStart) {
   let lines;
   if (roster.pattern === ROSTER_PATTERN.WEEKLY) {
     lines = WEEKDAY_NAMES.map((name, index) => {
       if (roster.daysOff.includes(index)) return '';
       const late = (roster.lateDays || []).includes(index);
-      return shiftLine(name, WEEKLY_SHIFT_TIMES[late ? WEEKLY_SHIFT.LATE : WEEKLY_SHIFT.EARLY]);
+      const times = WEEKLY_SHIFT_TIMES[late ? WEEKLY_SHIFT.LATE : WEEKLY_SHIFT.EARLY];
+      return shiftLine(name, times, afterStart);
     });
   } else {
     const times =
@@ -114,7 +138,7 @@ function shiftTimesHtml(roster) {
     lines = times
       .slice(0, ROSTER_DAYS_ON[roster.pattern])
       .map((shift, index) =>
-        index + 1 === roster.partTimeOff ? '' : shiftLine(`Day ${index + 1}`, shift),
+        index + 1 === roster.partTimeOff ? '' : shiftLine(`Day ${index + 1}`, shift, afterStart),
       );
   }
   return `<ul class="reminder-shifts">${lines.join('')}</ul>`;
@@ -160,8 +184,12 @@ function reminderSwitchHtml(roster, settings) {
         : '';
     return `${button}${message}${ask}${blockedStepsHtml(help)}`;
   }
-  return `${button}${message}${shiftTimesHtml(roster)}${daysOffRemindersHtml(roster, settings)}
-    <p class="settings-hint">No reminder on days you mark off, or once today's guideline is done.</p>`;
+  return `${button}${message}${afterStartHtml(settings)}${shiftTimesHtml(
+    roster,
+    settings.afterStart,
+  )}${daysOffRemindersHtml(roster, settings)}
+    <p class="settings-hint">No reminder on days you mark off, or once today's guideline is done.
+    A night shift's reminder comes by 23:30 at the latest.</p>`;
 }
 
 /** How to add the app to the Home Screen on an iPhone, with Close (GD-C). */
@@ -176,8 +204,8 @@ const installPromptHtml = () => `<div class="install-prompt" role="note">
 /** The group's body for this roster and this phone. */
 function reminderBodyHtml() {
   const { roster } = savedDaysOff();
-  const intro = `<p class="settings-hint">A reminder 2 hours into each shift to do the guideline of
-    the day.</p>`;
+  const intro = `<p class="settings-hint">A reminder during each shift to do the guideline of the
+    day: 2 hours in, or the time you choose.</p>`;
   if (!roster) return `${intro}<p class="settings-hint">Set your roster above to turn it on.</p>`;
   if (!rosterHasShiftTimes(roster)) {
     return `${intro}<p class="settings-hint">Reminders need a 4 on, 4 off, 3 on, 3 off or days of
@@ -267,8 +295,12 @@ export function attachReminder(app, redraw) {
     }
   });
   group.addEventListener('change', (event) => {
-    if (event.target.id !== 'reminder-off-time') return;
-    saveReminderSettings({ ...savedReminderSettings(), offTime: event.target.value });
+    if (event.target.id === 'reminder-off-time') {
+      saveReminderSettings({ ...savedReminderSettings(), offTime: event.target.value });
+    } else if (event.target.id === 'reminder-after-start') {
+      const afterStart = Number(event.target.value);
+      saveReminderSettings({ ...savedReminderSettings(), afterStart });
+    } else return;
     redraw();
   });
 }

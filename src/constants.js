@@ -498,11 +498,19 @@ export const WEEKLY_SHIFT_TIMES = {
   early: { start: '08:30', end: '16:30' },
   late: { start: '16:30', end: '00:30' },
 };
-// The reminder comes this long into the shift (GD-19); a late run of the sender still sends it
-// up to REMINDER_LATE_LIMIT_MINUTES after, but no later.
-export const REMINDER_AFTER_START_MINUTES = 120;
+// How long into the shift the reminder comes, in minutes: 2 hours unless the person chooses
+// another time from FIRST to LAST in STEP steps (GD-19, GD-42). A reminder never comes after
+// LATEST, so a night shift's reminder stays on the same guideline day (GD-43). A late run of the
+// sender still sends it up to REMINDER_LATE_LIMIT_MINUTES after, but no later.
+export const SHIFT_REMINDER_AFTER = {
+  DEFAULT: 120,
+  FIRST: 30,
+  LAST: 240,
+  STEP: 30,
+  LATEST: '23:30',
+};
 export const REMINDER_LATE_LIMIT_MINUTES = 180;
-// The reminder settings, synced like any entry (note = JSON { on, daysOff, offTime }).
+// The reminder settings, synced like any entry (note = JSON { on, daysOff, offTime, afterStart }).
 export const REMINDER_ENTRY_ID = 'guideline-of-day-reminder';
 // Days-off reminders come at one time the user chooses, on the hour (GD-23).
 export const DAYS_OFF_REMINDER_TIME = { DEFAULT: '10:00', FIRST_HOUR: 7, LAST_HOUR: 21 };

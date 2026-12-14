@@ -146,7 +146,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the card in Today's study's place and in place of the Guidelines tab's ring and Random button
   (06:00 NZ, no repeats within a run), opening the guideline; the 2-week question, Give me another; marking it or
   finishing its quiz brings Today's study back; Part time and each weekday's shift in Roster; the reminder group (needs a
-  roster, Turn on saves this phone, shift times, days off at a time; "tap Allow" before asking,
+  roster, Turn on saves this phone, Shift reminder time into the shift, shift times, days off at a time; "tap Allow" before asking,
   steps when blocked, and turning on by itself once allowed). By hand on a phone, after
-  plan 8.4 item 20: Add to Home Screen on an iPhone, a reminder arrives 2 hours into a shift and
+  plan 8.4 item 20: Add to Home Screen on an iPhone, a reminder arrives at the chosen time into a shift and
   a tap opens Activities; none once the card is done.

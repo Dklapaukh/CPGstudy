@@ -3,6 +3,11 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-14: Guideline of the day reminder: choose how long into each shift it comes, 30 min to
+  4 hours (default 2), never after 23:30 (GD-42, GD-43).
+
 ## Release 2026-12-14 (Guideline of the day, Settings restyle, UX review, Related card)
 
 - 2026-12-14: Related card: thick outline, thin tile outlines, full titles, + beside the number

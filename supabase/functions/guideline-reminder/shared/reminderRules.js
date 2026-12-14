@@ -1,7 +1,7 @@
 /*
  * Guideline of the day reminders (feature 33, GD-D): the pure rules for when a reminder is due.
  * Each roster has set shift times (GD-10, GD-14 to GD-16); the reminder comes 2 hours into a
- * shift (GD-19), on days off only on the ones the user chose, at the time they chose (GD-23),
+ * shift, or the time into it the user chose, never after 23:30 (GD-19, GD-42, GD-43), on days off only on the ones the user chose, at the time they chose (GD-23),
  * never on days marked off by hand, and never once today's guideline is done. Nothing here reads
  * the page or the saved state, so the reminder Edge Function uses the same rules as the app.
  * Times are New Zealand clock times, 'HH:MM'. Depends on roster.js and constants.js.
@@ -15,7 +15,7 @@ import {
   THREE_THREE_SHIFT_TIMES,
   WEEKLY_SHIFT,
   WEEKLY_SHIFT_TIMES,
-  REMINDER_AFTER_START_MINUTES,
+  SHIFT_REMINDER_AFTER,
   REMINDER_LATE_LIMIT_MINUTES,
   DAYS_OFF_REMINDER_TIME,
 } from './constants.js';
@@ -56,9 +56,22 @@ export function shiftOnDay(roster, day) {
   return CYCLE_SHIFT_TIMES[roster.pattern][cycleDay(roster, day) - 1];
 }
 
-/** The reminder time for a shift starting at `start`: 2 hours in. */
-export const shiftReminderTime = (start) =>
-  clockTimeOf(minutesOf(start) + REMINDER_AFTER_START_MINUTES);
+/**
+ * The reminder time for a shift starting at `start`: `afterStart` minutes in (2 hours unless
+ * chosen), but no later than 23:30, so a night shift's reminder stays on its own day (GD-43).
+ */
+export const shiftReminderTime = (start, afterStart = SHIFT_REMINDER_AFTER.DEFAULT) =>
+  clockTimeOf(Math.min(minutesOf(start) + afterStart, minutesOf(SHIFT_REMINDER_AFTER.LATEST)));
+
+/** The times into a shift the reminder can come, in minutes: [30, 60, …, 240] (GD-42). */
+export const afterStartChoices = () =>
+  Array.from(
+    {
+      length:
+        (SHIFT_REMINDER_AFTER.LAST - SHIFT_REMINDER_AFTER.FIRST) / SHIFT_REMINDER_AFTER.STEP + 1,
+    },
+    (_, index) => SHIFT_REMINDER_AFTER.FIRST + index * SHIFT_REMINDER_AFTER.STEP,
+  );
 
 /**
  * The days off a reminder can be chosen for: [{ key, label }]. A cycle roster's days of its off
@@ -80,9 +93,17 @@ export function daysOffChoices(roster) {
 const dayOffKey = (roster, day) =>
   roster.pattern === ROSTER_PATTERN.WEEKLY ? weekday(day) : cycleDay(roster, day);
 
-/** The saved reminder settings: { on, daysOff (keys), offTime }; anything unreadable is off. */
+/**
+ * The saved reminder settings: { on, daysOff (keys), offTime, afterStart (minutes) }; anything
+ * unreadable is off, or the default.
+ */
 export function parseReminderSettings(note) {
-  const settings = { on: false, daysOff: [], offTime: DAYS_OFF_REMINDER_TIME.DEFAULT };
+  const settings = {
+    on: false,
+    daysOff: [],
+    offTime: DAYS_OFF_REMINDER_TIME.DEFAULT,
+    afterStart: SHIFT_REMINDER_AFTER.DEFAULT,
+  };
   try {
     const saved = JSON.parse(note || '{}');
     if (saved.on === true) settings.on = true;
@@ -90,6 +111,7 @@ export function parseReminderSettings(note) {
       settings.daysOff = [...new Set(saved.daysOff.filter(Number.isInteger))].sort((a, b) => a - b);
     }
     if (CLOCK_TIME.test(saved.offTime || '')) settings.offTime = saved.offTime;
+    if (afterStartChoices().includes(saved.afterStart)) settings.afterStart = saved.afterStart;
     return settings;
   } catch {
     return settings;
@@ -97,7 +119,7 @@ export function parseReminderSettings(note) {
 }
 
 /**
- * The reminder time on `day` ('HH:MM'), or null for none: 2 hours into the day's shift; on a
+ * The reminder time on `day` ('HH:MM'), or null for none: the chosen time into the day's shift; on a
  * rostered day off only when the user chose that day off, at their time; none on a day marked
  * off by hand (`extraDays`) or when reminders are off. Every reminder falls after 06:00, so it
  * belongs to the same guideline-of-the-day day as its calendar day.
@@ -105,7 +127,7 @@ export function parseReminderSettings(note) {
 export function reminderTimeOnDay({ roster, extraDays, settings, day }) {
   if (!settings.on || !rosterHasShiftTimes(roster) || extraDays.includes(day)) return null;
   const shift = shiftOnDay(roster, day);
-  if (shift) return shiftReminderTime(shift.start);
+  if (shift) return shiftReminderTime(shift.start, settings.afterStart);
   return settings.daysOff.includes(dayOffKey(roster, day)) ? settings.offTime : null;
 }
 

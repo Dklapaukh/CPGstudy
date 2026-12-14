@@ -11,13 +11,14 @@ import {
   reminderDue,
   rosterHasShiftTimes,
   daysOffTimeChoices,
+  afterStartChoices,
 } from '../src/reminderRules.js';
 import { parseDaysOff, isRosteredOff, threeThreeRoster, dayFromIsoDate } from '../src/roster.js';
 
 const GREEN_FIRST = dayFromIsoDate('2026-12-01'); // Green's first day on (4 on, 4 off)
 const MONDAY = dayFromIsoDate('2026-12-14');
 const fourFour = { pattern: '4:4', shift: 'green' };
-const on = { on: true, daysOff: [], offTime: '10:00' };
+const on = { on: true, daysOff: [], offTime: '10:00', afterStart: 120 };
 const timeOn = (roster, day, settings = on, extraDays = []) =>
   reminderTimeOnDay({ roster, extraDays, settings, day });
 
@@ -95,13 +96,39 @@ test('a reminder is due from its time for 3 hours, once a day, and never once do
 });
 
 test('reminder settings survive bad notes; days-off times run 07:00 to 21:00', () => {
-  assert.deepEqual(parseReminderSettings('x'), { on: false, daysOff: [], offTime: '10:00' });
+  assert.deepEqual(parseReminderSettings('x'), {
+    on: false,
+    daysOff: [],
+    offTime: '10:00',
+    afterStart: 120,
+  });
   assert.deepEqual(parseReminderSettings('{"on":true,"daysOff":[7,5,5,"a"],"offTime":"25:00"}'), {
     on: true,
     daysOff: [5, 7],
     offTime: '10:00',
+    afterStart: 120,
   });
   const times = daysOffTimeChoices();
   assert.equal(times[0], '07:00');
   assert.equal(times[times.length - 1], '21:00');
+});
+
+test('the shift reminder comes the chosen time into the shift, never after 23:30 (GD-42, GD-43)', () => {
+  const choices = afterStartChoices();
+  assert.deepEqual(choices, [30, 60, 90, 120, 150, 180, 210, 240]);
+  assert.equal(parseReminderSettings('{"afterStart":90}').afterStart, 90);
+  assert.equal(parseReminderSettings('{"afterStart":100}').afterStart, 120, 'not a choice');
+  assert.equal(parseReminderSettings('{"afterStart":"60"}').afterStart, 120, 'not a number');
+  assert.equal(shiftReminderTime('06:00', 30), '06:30');
+  assert.equal(shiftReminderTime('16:30', 240), '20:30');
+  assert.equal(shiftReminderTime('21:00', 150), '23:30');
+  assert.equal(shiftReminderTime('21:00', 240), '23:30', 'capped, so it stays on the same day');
+  const roster = threeThreeRoster(100, 1);
+  const late = { ...on, afterStart: 240 };
+  assert.deepEqual(
+    [100, 101, 102].map((day) => timeOn(roster, day, late)),
+    ['10:00', '14:00', '23:30'],
+  );
+  const offDay = { ...late, daysOff: [4] };
+  assert.equal(timeOn(roster, 103, offDay), '10:00', 'days off keep their own time');
 });

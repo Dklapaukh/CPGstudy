@@ -84,7 +84,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
-| 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder waits for 8.4 item 20; GD-F later |
+| 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time (GD-42, GD-43) on `dev`; GD-F later |
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 
 ### 8.2 Decisions
@@ -147,20 +147,11 @@ says it is done.
     is in until then. Open the Claude Sheet "Guideline of the day: pick the guidelines"
     (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick "Leave out" for each one to drop,
     then tell Claude "the guideline list is done"; Claude reads the ticks.
-20. Before trying the reminder on the preview (GD-E), in this order:
-    a. Start a chat with "Set up the Guideline of the day reminder in Supabase". Claude adds the
-       `push_subscriptions` table and deploys the `guideline-reminder` Edge Function through your
-       Supabase connector; approve both when asked (auto mode blocked them on 12 Dec 2026).
-    b. In that chat Claude also makes a new reminder key pair, puts its public half in the app
-       (`PUSH_PUBLIC_KEY`) and shows you the private half once. Supabase > Edge Functions >
-       Secrets > Add new secret: name `VAPID_PRIVATE_KEY`, value that private half. Save. Keep it
-       nowhere else.
-       (a and b done 13 Dec 2026, with the 15-minute schedule from `reminder-schedule.sql`.)
-    c. Supabase > Project Settings > API Keys > Secret keys: copy the "default" key. In the SQL
-       editor run `select vault.create_secret('PASTE-SECRET-KEY', 'reminder_secret_key');` with
-       the key in place of `PASTE-SECRET-KEY`. The schedule then starts working.
-    d. On your phone, open the preview (on an iPhone: Share, Add to Home Screen, open it from the
-       icon), set a roster, then Settings > Guideline of the day reminder > Turn on.
+20. Done 14 Dec 2026: the reminder is set up in Supabase (table, Edge Function, VAPID key,
+    Vault secret key, 15-minute schedule) and the owner's Android phone is signed up. Now, on the
+    preview: Settings > Guideline of the day reminder > Shift reminder, choose a time (for example
+    "1 hour in"), check the shift list shows the new times, and that the reminder arrives then on
+    your next shift. Then say "release" (GD-42, GD-43).
 
 **Released 14 Dec 2026**
 
@@ -311,8 +302,8 @@ the Settings restyle (feature 34), the UX review (UR-A to UR-V, record in
    page changes (MV-N to MV-S, `docs/manager.md`) were released 11 Dec 2026 (late evening).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
-7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): live 14 Dec 2026; the
-   reminder starts once the owner finishes 8.4 item 20. GD-F (team totals in the manager view)
+7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): live 14 Dec 2026; the reminder runs (set up 14 Dec 2026);
+   the chosen shift time (GD-42, GD-43) is on `dev`, waiting for the owner on the preview (8.4 item 20). GD-F (team totals in the manager view)
    later.
 
 Open owner questions: none.

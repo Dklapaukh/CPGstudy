@@ -1609,6 +1609,12 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   const shifts = $('.reminder-shifts').textContent;
   assert.match(shifts, /Day 1: 06:00 to 18:00, reminder 08:00/);
   assert.match(shifts, /Day 3: 18:00 to 06:00, reminder 20:00/);
+  assert.equal($('#reminder-after-start').value, '120', '2 hours in by default (GD-19)');
+  choose('#reminder-after-start', '240');
+  assert.equal(reminder().afterStart, 240, 'chosen time into the shift (GD-42)');
+  assert.match($('.reminder-shifts').textContent, /Day 1: 06:00 to 18:00, reminder 10:00/);
+  assert.match($('.reminder-shifts').textContent, /Day 3: 18:00 to 06:00, reminder 22:00/);
+  choose('#reminder-after-start', '120');
   assert.doesNotMatch(shifts, /Day 2:/, 'not on the part-time day');
   click($('[data-reminder-day-off="6"]'));
   assert.deepEqual(reminder().daysOff, [6], 'Day off 2 (GD-23)');
