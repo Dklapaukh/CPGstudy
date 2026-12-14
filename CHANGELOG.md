@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-14: Feature 35 planned (reviewed related guidelines, RL-A to RL-H); no app change yet.
 - 2026-12-14: Plan 8.4 item 20: no reminder sender redeploy needed; the deployed Edge Function
   already sends at the chosen shift time (GD-42, GD-43).
 
