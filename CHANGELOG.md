@@ -3,7 +3,7 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-14, evening (reminder time and Turn on spinner, old passcode claims ended)
 
 - 2026-12-14: Reminder Turn on/off shows a spinner with "Turning on…"/"Turning off…" and can't be
   tapped twice (GD-45); once on, it says when the next reminder comes (GD-44).
