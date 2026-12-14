@@ -19,8 +19,8 @@ let staff = { account: '', roles: null, isLoading: false };
 
 /** The staff state for the open account, starting afresh when the account changes. */
 function current() {
-  if (staff.account !== state.passcode) {
-    staff = { account: state.passcode, roles: null, isLoading: false };
+  if (staff.account !== state.trackerKey) {
+    staff = { account: state.trackerKey, roles: null, isLoading: false };
   }
   return staff;
 }
@@ -35,7 +35,7 @@ export async function loadStaffRolesOnce(redraw) {
   if (!state.isAccount || now.roles !== null || now.isLoading) return;
   now.isLoading = true;
   try {
-    const rows = await readAllRows('roles?select=role', state.passcode);
+    const rows = await readAllRows('roles?select=role', state.trackerKey);
     now.roles = rows.map((row) => row.role);
   } catch {
     now.roles = []; // no links this time; the pages still open by their address

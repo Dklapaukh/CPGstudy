@@ -37,10 +37,9 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   Hide (UR-P). The banner reads "CPG Study" over "EAS Clinical Practice Guidelines" (UR-N). The demo stays for visitors who are not signed
   in, kept on the phone only.
 - **First sign-in** (`src/accountEvents.js`): after Google, a Welcome step asks the name
-  (Google's to start; it is the name mentors and managers see), the shift (optional) and the practice level. Then every new
-  account is asked "Do you have an old passcode?"; a passcode that was open on the phone is
-  filled in. "I don't have one" skips it; Settings > Account has it too ("Bring its progress"),
-  with Sign out.
+  (Google's to start; it is the name mentors and managers see), the shift (optional) and the practice level, then the
+  tracker opens. Settings > Account has Sign out. (The old passcode step that came next was
+  removed when old passcode claims ended, SB-P.)
 - **Syncing:** `src/sync.js` saves and loads an account's entries through the database
   (`src/supabaseData.js`; entries in pages of 1000); the demo is kept on the phone only. The screens, the extra entries and the merge rules stay the same. The
   sign-in pass is renewed in its last minute (`src/supabaseAuth.js`); if it can no longer be
@@ -84,21 +83,20 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
 
 Every table has row level security on, so each rule below is enforced by the database itself.
 
-| Table             | Holds                                                     | Who can read                              | Who can change                                      |
-| ----------------- | --------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------- |
-| `profiles`        | each account's name                                       | yourself, your managers and mentors       | your own name                                       |
-| `entries`         | everything the app saves (as the Data tab)                | yourself only                             | yourself only                                       |
-| `history`         | status changes, quiz scores, scenario runs                | yourself, your managers and mentors       | the database only                                   |
-| `roles`           | who is a manager, editor or the owner                     | your own row                              | the owner (manager page or Table Editor)            |
-| `team_members`    | which people each manager sees                            | the rows about you                        | the owner (manager page or Table Editor)            |
-| `mentor_links`    | which mentees each mentor sees                            | the rows about you                        | made by a code or a manager; either side can remove |
-| `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`)     | the two people (mentor notes: the mentor) | the two people; removed with the link               |
-| `edits`           | editors' question and scenario changes                    | anyone                                    | editors                                             |
-| `legacy_*`        | the Sheet's data, passcodes kept only as a scrambled hash | nobody directly                           | nobody                                              |
+| Table             | Holds                                                 | Who can read                              | Who can change                                      |
+| ----------------- | ----------------------------------------------------- | ----------------------------------------- | --------------------------------------------------- |
+| `profiles`        | each account's name                                   | yourself, your managers and mentors       | your own name                                       |
+| `entries`         | everything the app saves (as the Data tab)            | yourself only                             | yourself only                                       |
+| `history`         | status changes, quiz scores, scenario runs            | yourself, your managers and mentors       | the database only                                   |
+| `roles`           | who is a manager, editor or the owner                 | your own row                              | the owner (manager page or Table Editor)            |
+| `team_members`    | which people each manager sees                        | the rows about you                        | the owner (manager page or Table Editor)            |
+| `mentor_links`    | which mentees each mentor sees                        | the rows about you                        | made by a code or a manager; either side can remove |
+| `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`) | the two people (mentor notes: the mentor) | the two people; removed with the link               |
+| `edits`           | editors' question and scenario changes                | anyone                                    | editors                                             |
 
 The app can call only these functions, each checking who is asking: `viewer_entries`,
 `new_mentor_code`, `add_mentor`, `assign_mentor`, `unassign_mentor`, `my_mentor_links`,
-`team_mentor_links`, `claim_old_passcode`, `add_mentee_run`, `add_to_learn`, and for the `owner` role only `reset_password`,
+`team_mentor_links`, `add_mentee_run`, `add_to_learn`, and for the `owner` role only `reset_password`,
 `owner_people`, `set_role`, `set_team_member`, `all_mentor_links` and `delete_account`
 (`assign_mentor` and `unassign_mentor` also let the owner link any two people, MV-N);
 `recommend_scenario` and `add_to_learn` also serve a person's manager or the owner (MV-S). The
@@ -123,10 +121,11 @@ the database when an entry is saved.
 
 ## Carrying the history across (SB-B)
 
-Every tracker's data and History rows are copied from the Sheet into Supabase by a script. The
-first time someone signs in, the app asks "Do you have an old passcode?"; entering it copies that
-tracker's progress into their account. A tracker shared by several people can be claimed by each
-of them, and each gets a copy. The Sheet is kept, unchanged, as a backup for at least a month.
+At the switch-over (5 Dec 2026) every tracker's data and History rows were copied from the Sheet
+into Supabase by a script, and a new account was asked "Do you have an old passcode?" to bring
+that tracker's progress into it. Claims ended on 14 Dec 2026, once everyone had moved over or
+stopped (SB-P): the step, the Settings button, `claim_old_passcode`, the `legacy_*` tables and
+the copy script were removed. The Sheet is kept, unchanged, as a backup until 5 Jan 2027.
 
 ## Google sign-in
 
@@ -134,14 +133,8 @@ Google sign-in only comes back to the app if Supabase > Authentication > URL Con
 Site URL `https://dklapaukh.github.io/CPGstudy/` (or that address under Redirect URLs). The preview
 also needs `https://dklapaukh.github.io/CPGstudy/preview/` under Redirect URLs.
 
-**Copying the Sheet** (`scripts/sheet-to-supabase.js`): download the Trackers, Data and History
-tabs (File > Download > Comma-separated values, one tab at a time). Run
-`node scripts/sheet-to-supabase.js <folder with the three files>`; it writes
-`supabase-copy-1.sql` (and more if large) beside them. Paste each into the SQL Editor and press
-Run, in order; the first file empties the legacy tables, so running all of them again starts
-afresh (claims already made are kept). The files hold everyone's progress: never commit them
-(`.gitignore` keeps `*.csv` and these files out). The demo tracker is not copied, nor rows of a
-passcode no longer in the Trackers tab.
+**Copying the Sheet** (done at the switch-over; the script, `scripts/sheet-to-supabase.js`, was
+removed with SB-P and is in git history).
 
 **The editors' edits:** download the Edits tab too, into the same folder, for the copy just
 before the switch-over. With `Edits.csv` there, the first file also replaces the `edits` table
@@ -219,8 +212,8 @@ fallback.
 4. Download the Sheet's tabs as CSV files for the copy script.
 
 **Claude:** all built and switched over (5 Dec 2026); Security Advisor checked; the passcode
-code and the Apps Script backend removed (SB-O, 7 Dec 2026). Next: on 5 Jan 2027 end old
-passcode claims (SB-P).
+code and the Apps Script backend removed (SB-O, 7 Dec 2026); old passcode claims ended
+(SB-P, 14 Dec 2026).
 
 **Owner, next:**
 
@@ -284,7 +277,11 @@ by-hand check, the first edits-sync and archiving the Apps Script deployment.)
   use the stand-in Supabase, `tests/fakeSupabaseBrowser.js`).
 - SB-P (owner, 6 Dec 2026, from a review): old passcode claims are limited to 30 wrong passcodes
   an hour across all accounts as well as 10 per account, and claiming ends on 5 Jan 2027
-  (`claim_old_passcode`, the `legacy_*` tables and the old passcode step removed).
+  (`claim_old_passcode`, the `legacy_*` tables and the old passcode step removed). Brought
+  forward (owner, 14 Dec 2026): "everyone who used the app when it was on passcodes has either
+  stopped using it or moved over already". Removed then, with the Sheet copy script; the app
+  clears a passcode tracker or set-aside passcode still on a phone; `state.passcode` is now
+  `state.trackerKey`. The tables are dropped by running `supabase/schema.sql` after the release.
 - SB-Q (owner, 10–11 Dec 2026): Microsoft work sign-in was added to the preview, then removed
   before release: Azure's sign-up for a personal account would not finish on a phone. Google and
   email stay (SB-G, SB-H). Redo from git (commit 2c1e390) if wanted later.

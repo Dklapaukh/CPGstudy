@@ -1,5 +1,5 @@
-// Tests for the manager, editor and copy parts of Supabase (feature 25): the manager page's
-// numbers from database rows, who the viewer is, the editor's edit checks and the Edits copy.
+// Tests for the manager and editor parts of Supabase (feature 25): the manager page's numbers
+// from database rows, who the viewer is and the editor's edit checks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -12,7 +12,6 @@ import {
 } from '../src/manager/supabaseStats.js';
 import { isStorableEdit, editsFromRows } from '../src/editor/supabaseEdits.js';
 import { nobodyYetHtml, mentorsSectionHtml } from '../src/manager/supabaseView.js';
-import { editRowsOf, sqlFiles } from '../scripts/sheet-to-supabase.js';
 
 const people = [
   { id: 'ann', name: 'Ann' },
@@ -103,23 +102,6 @@ test('an edit is kept only with a good id, as an object or null, and not too lon
   assert.equal(isStorableEdit('q', ['list']), false);
   assert.equal(isStorableEdit('q', { text: 'x'.repeat(20000) }), false);
   assert.deepEqual(editsFromRows([{ id: 'a', edit: { x: 1 } }]), { a: { x: 1 } });
-});
-
-test('the Edits tab is copied when present, replacing the edits table', () => {
-  const { rows, skipped } = editRowsOf([
-    ['ID', 'Edit', 'Editor', 'Updated'],
-    ['q|1', '{"kind":"q"}', 'Eve', '2026-11-20T01:02:03.000Z'],
-    ['bad id', '{"kind":"q"}', 'Eve', ''],
-    ['q|2', 'not json', 'Eve', ''],
-    ['', '', '', ''],
-  ]);
-  assert.deepEqual(rows, [['q|1', '{"kind":"q"}', '2026-11-20T01:02:03.000Z']]);
-  assert.equal(skipped, 2);
-  const base = { trackers: [], entries: [], history: [] };
-  assert.doesNotMatch(sqlFiles(base)[0], /public\.edits/, 'no Edits file: edits left alone');
-  const [withEdits] = sqlFiles({ ...base, edits: rows });
-  assert.match(withEdits, /delete from public\.edits;/);
-  assert.match(withEdits, /insert into public\.edits \(id, edit, updated_at\) values/);
 });
 
 test('Settings links to the staff pages only for the matching roles', async () => {

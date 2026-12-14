@@ -153,6 +153,15 @@ says it is done.
     "1 hour in"), check the shift list shows the new times, and that the reminder arrives then on
     your next shift. Then say "release" (GD-42, GD-43).
 
+**Old passcode claims ended (SB-P, on `dev`)**
+
+27. On the preview, make a new account (email is quickest): after name, shift and level the
+    tracker opens straight away, with no "Do you have an old passcode?" step; Settings > Account
+    shows only Sign out. Then say "release".
+28. At that release Claude removes `claim_old_passcode` and the old `legacy_*` and
+    `claim_attempts` tables from the live Supabase through your connector, after you say yes
+    (it cannot be undone; the Google Sheet and its backup copy still hold the data until item 13).
+
 **Released 14 Dec 2026**
 
 21. Done 14 Dec 2026: the owner checked the guideline page and Related guidelines card (old item
@@ -292,9 +301,8 @@ the Settings restyle (feature 34), the UX review (UR-A to UR-V, record in
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
    an RSI decision. Open: whether a new ICP scenario replaces a crash in the ICP benchmark set.
-3. 5 Jan 2027: end old passcode claims (SB-P): remove `claim_old_passcode`, the `legacy_*`
-   tables, the old passcode step, `scripts/sheet-to-supabase.js` and their tests; rename
-   `state.passcode` (it holds the account id) in the same change.
+3. Old passcode claims ended early (SB-P, owner 14 Dec 2026): on `dev`, waiting for the owner
+   on the preview (8.4 items 27 and 28); the live tables are dropped at the release.
 4. Security checklist (feature 27): Content Security Policy and `npm-audit` check live 11 Dec
    2026. Left: the privacy items (owner) and the documents
    bucket with the first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.

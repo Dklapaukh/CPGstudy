@@ -107,7 +107,7 @@ function forgetOutdatedChanges() {
 async function exchangeWithDatabase(changes, since) {
   // The demo is kept on this phone only and needs no database.
   if (!state.isAccount) return {};
-  const userId = state.passcode;
+  const userId = state.trackerKey;
   if (changes.length) await saveEntries(changes, userId);
   return loadEntries(since, userId);
 }
@@ -137,7 +137,7 @@ function handleSyncFailure(error) {
 
 /** Sends queued edits (or just asks for the latest data) and merges the reply. */
 export async function syncNow() {
-  if (state.screen !== SCREEN.TRACKER || !state.passcode || state.syncInProgress) return;
+  if (state.screen !== SCREEN.TRACKER || !state.trackerKey || state.syncInProgress) return;
   if (!navigator.onLine) {
     state.lastSyncFailed = true;
     updateSyncStatus();
@@ -148,16 +148,16 @@ export async function syncNow() {
   if (isDemoLabel(state.label) && !state.isAccount) state.pendingChanges = {};
   if (state.isAccount) requeueOverLongNotes();
   const { changes, sentTimestamps } = takePendingChanges();
-  const owner = state.passcode;
+  const owner = state.trackerKey;
   try {
     // The first sync each visit fetches everything; later ones only what is newer (see constants).
     const since = state.fullSyncDone ? syncSinceTime(state.entries, SYNC_SINCE_MARGIN_MS) : 0;
     const remoteEntries = await exchangeWithDatabase(changes, since);
     state.syncInProgress = false;
-    if (state.passcode !== owner) return; // another tracker was opened while this one synced
+    if (state.trackerKey !== owner) return; // another tracker was opened while this one synced
     acceptReply(remoteEntries, sentTimestamps);
   } catch (error) {
     state.syncInProgress = false;
-    if (state.passcode === owner) handleSyncFailure(error);
+    if (state.trackerKey === owner) handleSyncFailure(error);
   }
 }

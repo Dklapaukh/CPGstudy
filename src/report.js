@@ -97,7 +97,7 @@ export function reportContext() {
   if (test) return test;
   const scenario = scenarioFromHash(hash);
   let screen = scenario ? `Scenario: ${scenario.title}` : SCREEN_NAMES[hash] || 'Guideline list';
-  if (!state.passcode) screen = 'Sign-in screen';
+  if (!state.trackerKey) screen = 'Sign-in screen';
   return { title: 'mistake or request', lines: [`Screen: ${screen}`] };
 }
 

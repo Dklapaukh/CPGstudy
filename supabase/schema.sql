@@ -18,7 +18,6 @@
 --   mentoring_items the shared mentoring space of each mentor link (feature 31, MS-A)
 --   edits           the editors' changes to questions and scenarios (the Edits tab)
 --   push_subscriptions each phone that turned on the Guideline of the day reminder (feature 33)
---   legacy_*        the Sheet's data, copied once, for "bring my old passcode's progress" (SB-B)
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -135,40 +134,11 @@ create table if not exists public.edits (
   updated_at timestamptz not null default now()
 );
 
--- The Sheet's data. Passcodes are kept only as a SHA-256 of the lower-case, trimmed passcode.
-create table if not exists public.legacy_trackers (
-  passcode_hash text primary key,
-  label text not null
-);
-create table if not exists public.legacy_entries (
-  passcode_hash text not null,
-  id text not null,
-  s text not null,
-  n text not null,
-  t bigint not null,
-  primary key (passcode_hash, id)
-);
-create table if not exists public.legacy_history (
-  passcode_hash text not null,
-  entry_id text not null,
-  value text not null,
-  at bigint not null,
-  source text not null default ''
-);
-create index if not exists legacy_history_passcode on public.legacy_history (passcode_hash);
-create table if not exists public.legacy_claims (
-  passcode_hash text not null,
-  user_id uuid not null references public.profiles (id) on delete cascade,
-  claimed_at timestamptz not null default now(),
-  primary key (passcode_hash, user_id)
-);
--- Wrong passcodes, so nobody can try passcodes over and over (claim_old_passcode).
-create table if not exists public.claim_attempts (
-  user_id uuid not null references public.profiles (id) on delete cascade,
-  at timestamptz not null default now()
-);
-create index if not exists claim_attempts_user on public.claim_attempts (user_id, at);
-create index if not exists claim_attempts_at on public.claim_attempts (at);
+-- The Sheet's data copied for "bring progress from an old passcode" (SB-B), and its wrong-guess
+-- log: taken away when old passcode claims ended (SB-P, 14 Dec 2026).
+drop function if exists public.claim_old_passcode(text);
+drop table if exists public.legacy_claims, public.legacy_history, public.legacy_entries,
+  public.legacy_trackers, public.claim_attempts;
 
 -- Guideline of the day reminders (feature 33, GD-E): one row per phone that turned the reminder
 -- on, as the browser gave it (endpoint, p256dh, auth). The reminder Edge Function reads them with
@@ -316,8 +286,7 @@ language sql immutable set search_path = '' as $$
 $$;
 
 -- Adds history rows for one saved entry: a status change, a new guideline quiz score, and each
--- new scenario run. Notes are never copied into history. Skipped while an old passcode's
--- progress is being copied in (that copies the old history instead).
+-- new scenario run. Notes are never copied into history.
 create or replace function private.entries_history() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -325,9 +294,6 @@ declare
   old_note text := '';
   newest_saved_run bigint;
 begin
-  if coalesce(current_setting('cpg.copying_old_passcode', true), '') = 'on' then
-    return null;
-  end if;
   if tg_op = 'UPDATE' then
     old_status := old.s;
     old_note := old.n;
@@ -808,58 +774,6 @@ language sql stable security definer set search_path = '' as $$
   where e.user_id <> auth.uid() and private.can_view(e.user_id);
 $$;
 
-/* ---------- Bringing an old passcode's progress across (SB-B) ---------- */
-
--- Copies an old passcode's tracker into the signed-in account: its entries (the newest edit of
--- each wins, so nothing newer is overwritten) and its history. Several people may claim one
--- shared tracker; each gets a copy. Returns { ok, label, copied } or { ok: false, error } with
--- error 'not-found' or 'busy': 10 wrong passcodes in an hour from this account, or 30 from
--- everyone together, as new accounts would otherwise each get 10 more guesses (review,
--- 6 Dec 2026). Someone guessing can hold up real claims for the hour; claiming ends 5 Jan 2027.
-create or replace function public.claim_old_passcode(passcode text) returns jsonb
-language plpgsql security definer set search_path = '' as $$
-declare
-  hash text := encode(extensions.digest(lower(trim(passcode)), 'sha256'), 'hex');
-  tracker_label text;
-  copied integer;
-begin
-  if auth.uid() is null then
-    raise exception 'Not signed in';
-  end if;
-  if (select count(*) from public.claim_attempts a
-      where a.user_id = auth.uid() and a.at > now() - interval '1 hour') >= 10
-    or (select count(*) from public.claim_attempts a
-      where a.at > now() - interval '1 hour') >= 30 then
-    return jsonb_build_object('ok', false, 'error', 'busy');
-  end if;
-  select lt.label into tracker_label from public.legacy_trackers lt where lt.passcode_hash = hash;
-  if tracker_label is null or lower(trim(tracker_label)) = 'demo' then
-    insert into public.claim_attempts (user_id) values (auth.uid());
-    return jsonb_build_object('ok', false, 'error', 'not-found');
-  end if;
-  perform set_config('cpg.copying_old_passcode', 'on', true);
-  insert into public.entries (user_id, id, s, n, t)
-  select auth.uid(), le.id,
-    case when le.s in ('v', 'c') then le.s else 'i' end,
-    left(le.n, 5000), le.t
-  from public.legacy_entries le
-  where le.passcode_hash = hash and le.id ~ '^[A-Za-z0-9_.-]{1,40}$'
-  on conflict (user_id, id) do update set s = excluded.s, n = excluded.n, t = excluded.t;
-  get diagnostics copied = row_count;
-  if not exists (
-    select 1 from public.legacy_claims c where c.passcode_hash = hash and c.user_id = auth.uid()
-  ) then
-    insert into public.history (user_id, entry_id, value, at, source)
-    select auth.uid(), lh.entry_id, lh.value, lh.at, lh.source
-    from public.legacy_history lh
-    where lh.passcode_hash = hash;
-    insert into public.legacy_claims (passcode_hash, user_id) values (hash, auth.uid());
-  end if;
-  perform set_config('cpg.copying_old_passcode', 'off', true);
-  return jsonb_build_object('ok', true, 'label', tracker_label, 'copied', copied);
-end;
-$$;
-
 /* ---------- Row level security: who may read and change what ---------- */
 
 alter table public.profiles enable row level security;
@@ -871,11 +785,6 @@ alter table public.mentor_links enable row level security;
 alter table public.mentor_codes enable row level security;
 alter table public.edits enable row level security;
 alter table public.mentoring_items enable row level security;
-alter table public.legacy_trackers enable row level security;
-alter table public.legacy_entries enable row level security;
-alter table public.legacy_history enable row level security;
-alter table public.legacy_claims enable row level security;
-alter table public.claim_attempts enable row level security;
 alter table public.push_subscriptions enable row level security;
 
 -- Profiles: read your own and those you may see; change only your own name.
@@ -938,10 +847,9 @@ drop policy if exists "your own push subscriptions" on public.push_subscriptions
 create policy "your own push subscriptions" on public.push_subscriptions
   for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- mentor_codes, legacy_* and claim_attempts have no rules, so nobody can read or change them
--- directly; only the functions above use them.
-revoke all on public.mentor_codes, public.legacy_trackers, public.legacy_entries,
-  public.legacy_history, public.legacy_claims, public.claim_attempts from anon, authenticated;
+-- mentor_codes has no rules, so nobody can read or change it directly; only the functions above
+-- use it.
+revoke all on public.mentor_codes from anon, authenticated;
 -- Nothing is open to visitors who are not signed in, except reading edits.
 revoke all on public.profiles, public.entries, public.history, public.roles,
   public.team_members, public.mentor_links, public.mentoring_items from anon;
@@ -951,7 +859,7 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
   public.viewer_entries(),
-  public.claim_old_passcode(text), public.reset_password(text, text),
+  public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
@@ -961,7 +869,7 @@ grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
   public.viewer_entries(),
-  public.claim_old_passcode(text), public.reset_password(text, text),
+  public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),

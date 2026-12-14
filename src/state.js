@@ -18,7 +18,7 @@ import {
 export const state = {
   screen: SCREEN.LOGIN,
   // The open tracker's key: the account's id (isAccount) or, for the demo, its label.
-  passcode: '',
+  trackerKey: '',
   label: '', // tracker label, or the account's name
   isAccount: false,
   // The sign-in steps shown after a first Supabase sign-in (see accountEvents.js). Memory only.
@@ -93,14 +93,14 @@ export const state = {
 export const isDemoLabel = (label) => (label || '').trim().toLowerCase() === DEMO_TRACKER_LABEL;
 
 /**
- * Saves the signed-in tracker on this phone so it works offline. For the demo only the passcode
+ * Saves the signed-in tracker on this phone so it works offline. For the demo only its key
  * is kept: anything marked in it lasts until the app is closed (owner, 29 Nov 2026).
  */
 export function saveSession() {
   const isDemo = isDemoLabel(state.label);
   try {
     const saved = {
-      c: state.passcode,
+      c: state.trackerKey,
       l: state.label,
       s: isDemo ? {} : state.entries,
       p: isDemo ? {} : state.pendingChanges,
@@ -128,7 +128,7 @@ export function restoreSession() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && saved.c) {
-      state.passcode = saved.c;
+      state.trackerKey = saved.c;
       state.isAccount = saved.a === 1;
       state.label = saved.l || '';
       state.entries = saved.s || {};

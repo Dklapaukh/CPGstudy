@@ -1,7 +1,7 @@
 /*
  * Supabase sign-in (feature 25) in a simulated browser (jsdom) with a fake Supabase: the trial
- * link, Make an account with email (name, shift), the old passcode step, syncing entries,
- * signing out and a refused sign-in.
+ * link, Make an account with email (name, shift), syncing entries, signing out and a refused
+ * sign-in.
  */
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ let menteeRunWorks = false;
 const token = fakeToken({ sub: 'user-1', exp: 4000000000, user_metadata: { name: 'Alex' } });
 const tokens = { access_token: token, refresh_token: 'r1', expires_in: 3600 };
 
-/** The fake Supabase: sign-up, sign-in, entries, the profile and claim_old_passcode. */
+/** The fake Supabase: sign-up, sign-in, entries, the profile and the mentoring functions. */
 function fakeSupabase(path, options) {
   const body = options.body ? JSON.parse(options.body) : null;
   requests.push({ path, method: options.method, body, headers: options.headers });
@@ -62,14 +62,6 @@ function fakeSupabase(path, options) {
   if (path === 'rest/v1/rpc/add_mentee_run') {
     return menteeRunWorks ? reply(204, null) : reply(400, { message: 'refused' });
   }
-  if (path === 'rest/v1/rpc/claim_old_passcode') {
-    return reply(
-      200,
-      body.passcode === 'river-moss'
-        ? { ok: true, label: 'Alex’s tracker', copied: 12 }
-        : { ok: false, error: 'not-found' },
-    );
-  }
   return reply(404, null);
 }
 
@@ -97,7 +89,7 @@ test('a first visit opens the demo without any backend', async () => {
   assert.equal(requests.length, 0);
 });
 
-test('Make an account asks name, shift, email and password, then the old passcode', async () => {
+test('Make an account asks name, shift, email and password, then opens the account', async () => {
   click($('.demo-banner [data-action="show-signup"]'));
   assert.ok($('[data-action="google-sign-in"]'), 'Google is offered');
   assert.equal($('#signup-shift').value, '', 'the shift starts as Skip for now (UR-O)');
@@ -115,22 +107,10 @@ test('Make an account asks name, shift, email and password, then the old passcod
   const signup = requests.find((request) => request.path === 'auth/v1/signup');
   assert.deepEqual(signup.body.data, { name: 'Alex' }, 'the name goes with the account');
   assert.ok(localStorage.getItem(SUPABASE_SESSION_KEY), 'the session is kept on the phone');
-  assert.ok($('#old-passcode'), 'a new account is asked about an old passcode');
+  assert.equal($('#old-passcode'), null, 'no old passcode step any more (SB-P)');
 });
 
-test('a wrong old passcode is refused; the right one brings its progress across', async () => {
-  $('#old-passcode').value = 'wrong';
-  submit($('#old-passcode-form'));
-  await sleep(20);
-  assert.match($('.warning-message').textContent, /wasn’t recognised/);
-  $('#old-passcode').value = 'river-moss';
-  submit($('#old-passcode-form'));
-  await sleep(20);
-  assert.match($('.success-box').textContent, /12 saved items from “Alex’s tracker”/);
-});
-
-test('Start studying opens the account and uploads the shift with the sign-in token', async () => {
-  click($('[data-action="finish-account-setup"]'));
+test('the new account uploads the shift with the sign-in token', async () => {
   await sleep(50);
   assert.ok($('.guideline-row'), 'the guideline list is showing');
   const save = requests.find((request) => request.path.startsWith('rest/v1/entries?on_conflict'));
@@ -234,7 +214,7 @@ test('Settings opened from the mentoring page leads back to it (owner, 11 Dec 20
 test('Settings has Sign out, which goes back to the sign-in screen', async () => {
   location.hash = 'settings';
   await sleep(20);
-  assert.ok($('[data-action="show-old-passcode"]'), 'the old passcode step is in Settings');
+  assert.equal($('[data-action="show-old-passcode"]'), null, 'no old passcode button (SB-P)');
   const { state } = await import('../src/state.js');
   state.pendingChanges = { 1.1: { s: 'c', n: '', t: 5 } };
   click($('[data-action="account-sign-out"]'));

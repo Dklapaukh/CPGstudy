@@ -125,7 +125,7 @@ const byId = (id) => document.getElementById(id);
 
 /** Back from Make an account: to the tracker behind it, or else the sign-in screen. */
 function leaveSignup() {
-  if (state.passcode) returnToTracker();
+  if (state.trackerKey) returnToTracker();
   else showLogin();
 }
 

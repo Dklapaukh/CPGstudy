@@ -43,13 +43,13 @@ let closedRingsOwner = '';
  */
 function takeNewlyClosedRings(closedNow) {
   const newlyClosed = new Set();
-  if (closedRingsOwner === state.passcode && closedRingNames) {
+  if (closedRingsOwner === state.trackerKey && closedRingNames) {
     closedNow.forEach((name) => {
       if (!closedRingNames.has(name)) newlyClosed.add(name);
     });
   }
   closedRingNames = closedNow;
-  closedRingsOwner = state.passcode;
+  closedRingsOwner = state.trackerKey;
   return newlyClosed;
 }
 

@@ -64,9 +64,7 @@ test('Make an account asks for a name, an optional shift, then opens the new acc
   assert.deepEqual(signup.body.data, { name: 'Alex' });
   assert.equal(localStorage.getItem(SIGNED_IN_BEFORE_KEY), '1');
 
-  click($('[data-action="finish-account-setup"]'));
-  await sleep(50);
-  assert.ok($('.guideline-row'));
+  assert.ok($('.guideline-row'), 'the new account opens');
   assert.equal($('.demo-banner'), null, 'the banner is only on the demo');
   const { state } = await import('../src/state.js');
   assert.match(state.label, /Alex/, 'the new account is open (its name shows on Settings)');

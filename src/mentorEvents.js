@@ -50,9 +50,9 @@ let mentors = {
 
 /** The mentor state for the open account, starting afresh when the account changes. */
 function current() {
-  if (mentors.account !== state.passcode) {
+  if (mentors.account !== state.trackerKey) {
     mentors = {
-      account: state.passcode,
+      account: state.trackerKey,
       links: null,
       isLoading: false,
       code: '',
@@ -77,7 +77,7 @@ async function loadLinks(redraw) {
   try {
     now.links = await readAllRows(
       'rpc/my_mentor_links?select=person,name,relation&order=name',
-      state.passcode,
+      state.trackerKey,
     );
   } catch (error) {
     now.links = [];
@@ -94,7 +94,7 @@ async function loadLinks(redraw) {
  * phone (MS-AC). A space never opened here starts from now. Quiet when it fails.
  */
 async function loadNews(redraw) {
-  const me = state.passcode;
+  const me = state.trackerKey;
   const now = current();
   let rows;
   try {
@@ -156,7 +156,7 @@ export function saveRunForMentee(mentee, scenarioId, run) {
   return callDatabaseFunction(
     'add_mentee_run',
     { mentee, scenario: scenarioId, run },
-    state.passcode,
+    state.trackerKey,
   );
 }
 
@@ -169,7 +169,7 @@ export const runTimelineText = (title, score) =>
  * to a mentee; this account is the mentor. Rejects when it fails.
  */
 export function addRunToTimeline(mentee, text) {
-  const me = state.passcode;
+  const me = state.trackerKey;
   return changeRows(
     'mentoring_items',
     'POST',
@@ -257,7 +257,7 @@ async function change(redraw, work) {
 /** Show my code: a new one-time code for a mentee to type. */
 export const showMentorCode = (redraw) =>
   change(redraw, async (now) => {
-    now.code = await callDatabaseFunction('new_mentor_code', {}, state.passcode);
+    now.code = await callDatabaseFunction('new_mentor_code', {}, state.trackerKey);
   });
 
 /** The Add a mentor form. */
@@ -269,7 +269,7 @@ export function addMentor(redraw) {
     return Promise.resolve();
   }
   return change(redraw, async (now) => {
-    const name = await callDatabaseFunction('add_mentor', { mentor_code: code }, state.passcode);
+    const name = await callDatabaseFunction('add_mentor', { mentor_code: code }, state.trackerKey);
     if (name === null) now.message = MENTOR_MESSAGES.CODE_NOT_FOUND;
     else now.added = name || UNNAMED;
   });
@@ -282,7 +282,7 @@ export function addMentor(redraw) {
 export async function removeMentorLink(element, redraw) {
   const { person, relation, name } = element.dataset;
   if (!(await askFirst(MENTOR_MESSAGES.REMOVE_CHECK(name || UNNAMED)))) return undefined;
-  const me = state.passcode;
+  const me = state.trackerKey;
   const [mentor, mentee] = relation === 'mentor' ? [person, me] : [me, person];
   return change(redraw, () =>
     changeRows(

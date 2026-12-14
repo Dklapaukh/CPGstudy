@@ -59,7 +59,7 @@ const savePushSubscription = (subscription) =>
       auth: subscription.keys.auth,
     },
     true,
-    state.passcode,
+    state.trackerKey,
   );
 
 /**
@@ -96,7 +96,7 @@ export async function turnReminderOff() {
     const endpoint = await unsubscribeThisBrowser();
     if (endpoint) {
       const path = `push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`;
-      await changeRows(path, 'DELETE', undefined, false, state.passcode);
+      await changeRows(path, 'DELETE', undefined, false, state.trackerKey);
     }
   } catch (error) {
     // The setting is off, so the sender skips this account; a stale row does no harm.

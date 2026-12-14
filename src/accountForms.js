@@ -65,11 +65,3 @@ const AUTH_ERROR_MESSAGES = {
  */
 export const authErrorMessage = (code) =>
   AUTH_ERROR_MESSAGES[code] || `${MESSAGES.AUTH_REFUSED} (${code || 'unknown'})`;
-
-/** The message for an old passcode claim_old_passcode refused ('not-found' or 'busy'). */
-export function oldPasscodeErrorMessage(reply) {
-  const error = reply && reply.error;
-  if (error === 'busy') return MESSAGES.OLD_PASSCODE_BUSY;
-  if (error === 'not-found') return MESSAGES.OLD_PASSCODE_NOT_FOUND;
-  return MESSAGES.GENERIC_ERROR;
-}

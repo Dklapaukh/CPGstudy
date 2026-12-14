@@ -81,14 +81,12 @@ function nameCardHtml(kind) {
 }
 
 /**
- * Account, always open (SR-A): the name card, then its actions as rows. A Supabase account brings
- * an old passcode's progress or signs out; any other tracker (the demo) can be switched.
+ * Account, always open (SR-A): the name card, then its actions as rows. A Supabase account signs
+ * out; any other tracker (the demo) can be switched.
  */
 function trackerGroupHtml() {
   const actions = state.isAccount
-    ? `<button class="settings-action" type="button" data-action="show-old-passcode">Bring progress
-      from an old passcode</button>
-      <button class="settings-action settings-action--danger" type="button"
+    ? `<button class="settings-action settings-action--danger" type="button"
         data-action="account-sign-out">Sign out</button>`
     : `<button class="settings-action" type="button" data-action="switch-tracker">Switch
       tracker</button>`;

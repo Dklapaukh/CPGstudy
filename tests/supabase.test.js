@@ -1,7 +1,6 @@
-// Tests for the pure parts of Supabase sign-in and syncing (feature 25) and the Sheet copy script.
+// Tests for the pure parts of Supabase sign-in and syncing (feature 25).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import {
   tokenClaims,
   sessionFromTokens,
@@ -17,13 +16,11 @@ import {
   signupFormProblem,
   practiceLevelFromChoice,
   authErrorMessage,
-  oldPasscodeErrorMessage,
   resetRequestProblem,
 } from '../src/accountForms.js';
 import { passwordResetRequest } from '../src/logic.js';
 import { MESSAGES, ENTRIES_PAGE_SIZE } from '../src/constants.js';
 import { fakeToken } from './fakeToken.js';
-import { parseCsv, passcodeHash, legacyRows, sqlFiles } from '../scripts/sheet-to-supabase.js';
 
 const claims = {
   sub: 'user-1',
@@ -143,76 +140,9 @@ test('the reset request names the account and gives the owner the steps', () => 
   assert.match(body, /Continue with Google/, 'Google accounts need no reset');
 });
 
-test('Supabase’s and claim_old_passcode’s refusals have plain messages', () => {
+test('Supabase’s refusals have plain messages', () => {
   assert.equal(authErrorMessage('invalid_credentials'), MESSAGES.SIGN_IN_REFUSED);
   assert.equal(authErrorMessage('user_already_exists'), MESSAGES.ACCOUNT_EXISTS);
   assert.equal(authErrorMessage('something_new'), `${MESSAGES.AUTH_REFUSED} (something_new)`);
   assert.equal(authErrorMessage('weak_password'), MESSAGES.PASSWORD_WEAK);
-  assert.equal(oldPasscodeErrorMessage({ error: 'busy' }), MESSAGES.OLD_PASSCODE_BUSY);
-  assert.equal(oldPasscodeErrorMessage({ error: 'not-found' }), MESSAGES.OLD_PASSCODE_NOT_FOUND);
-  assert.equal(oldPasscodeErrorMessage(null), MESSAGES.GENERIC_ERROR);
-});
-
-/* ---------- The Sheet copy script ---------- */
-
-test('CSV is read with quotes, commas and line breaks inside fields', () => {
-  const text = 'a,b\r\n"x, y","say ""hi""\nthere"\n1,\n';
-  assert.deepEqual(parseCsv(text), [
-    ['a', 'b'],
-    ['x, y', 'say "hi"\nthere'],
-    ['1', ''],
-  ]);
-});
-
-test('passcodes are hashed as the database does: SHA-256 of the trimmed lower case', () => {
-  const expected = createHash('sha256').update('river-moss').digest('hex');
-  assert.equal(passcodeHash('  River-Moss '), expected);
-});
-
-test('the legacy rows keep known trackers only, leaving out the demo', () => {
-  const tables = legacyRows({
-    trackerRows: [
-      ['Label', 'Passcode'],
-      ['Alex', 'River-Moss'],
-      ['demo', 'demo'],
-      ['Blank', ''],
-    ],
-    dataRows: [
-      ['Key', 'Tracker passcode', 'Guideline', 'Status', 'Note', 'Updated (ms)'],
-      ['k', 'river-moss', '1.1', 'c', 'it\'s "fine"', '1,732,000,000,000'],
-      ['k', 'river-moss', '1.2', 'x', '', '1.73E+12'],
-      ['k', 'demo', '1.1', 'c', '', '5'],
-      ['k', 'unknown', '1.1', 'c', '', '5'],
-    ],
-    historyRows: [
-      ['Tracker passcode', 'Entry', 'Value', 'Time (ms)', 'Source'],
-      ['river-moss', 'quiz-order-1.1', '80', '1732000000000', ''],
-      ['demo', '1.1', 'c', '5', ''],
-    ],
-  });
-  const hash = passcodeHash('river-moss');
-  assert.deepEqual(tables.trackers, [[hash, 'Alex']]);
-  assert.deepEqual(tables.entries, [
-    [hash, '1.1', 'c', 'it\'s "fine"', 1732000000000],
-    [hash, '1.2', 'i', '', 1730000000000],
-  ]);
-  assert.deepEqual(tables.history, [[hash, 'quiz-order-1.1', '80', 1732000000000, '']]);
-  assert.equal(tables.rounded, 1, 'the E-notation time is counted for a warning');
-});
-
-test('the SQL clears the tables first, escapes quotes and splits into small files', () => {
-  const tables = {
-    trackers: [['h', "O'Neil"]],
-    entries: Array.from({ length: 3 }, (_, index) => ['h', `id${index}`, 'c', 'x'.repeat(200), 1]),
-    history: [],
-  };
-  const [first] = sqlFiles(tables);
-  assert.match(first, /^delete from public\.legacy_history;/);
-  assert.match(first, /values\n\('h', 'O''Neil'\)\non conflict do nothing;/);
-  assert.match(first, /\('h', 'id2', 'c', 'x+', 1\)/);
-  assert.equal(
-    sqlFiles(tables, 400).length,
-    2,
-    'a statement too big for the file starts a new one',
-  );
 });

@@ -138,9 +138,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   Activities; Settings goes back to the tab it was opened from. Layout at 390 px:
   `node scripts/screenshots.js`.
 - Supabase sign-in (`tests/accountSignIn.test.js`, `tests/googleSignIn.test.js`, with a fake
-  Supabase): the demo on a first visit, Make an account with email, name and shift, the old passcode step,
-  syncing, Sign out, a wrong password; back from Google, the Welcome step. That real Google and
-  email sign-in work, and a real old passcode is brought across: by hand on a phone.
+  Supabase): the demo on a first visit, Make an account with email, name and shift, then straight
+  to the tracker (no old passcode step, SB-P), syncing, Sign out, a wrong password; back from
+  Google, the Welcome step, and a passcode tracker left on the phone is cleared. That real Google
+  and email sign-in work: by hand on a phone.
 - Guideline of the day (`tests/guidelineOfDay.test.js`, `tests/app.test.js`,
   `tests/reminderRules.test.js`, `tests/pushSetup.test.js`, `tests/reminderFunction.test.js`):
   the card in Today's study's place and in place of the Guidelines tab's ring and Random button

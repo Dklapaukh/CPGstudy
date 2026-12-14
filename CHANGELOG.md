@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-14: Old passcode claims ended (SB-P, brought forward): the old passcode step, its Settings
+  button, `claim_old_passcode`, the `legacy_*` tables and the Sheet copy script are gone.
 - 2026-12-14: Guideline of the day reminder: choose how long into each shift it comes, 30 min to
   4 hours (default 2), never after 23:30 (GD-42, GD-43).
 

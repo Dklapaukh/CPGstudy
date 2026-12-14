@@ -122,9 +122,6 @@ export const MESSAGES = {
   UNSENT_KEPT: 'Your unsent changes are kept on this phone until you sign in to the same account.',
   PROGRESS_NOT_LOADED:
     'You’re signed in, but your progress couldn’t load. Check your signal and try again.',
-  OLD_PASSCODE_NEEDED: 'Please type your old passcode.',
-  OLD_PASSCODE_NOT_FOUND: 'That passcode wasn’t recognised. Please check it and try again.',
-  OLD_PASSCODE_BUSY: 'Too many passcodes that didn’t match. Please try again in an hour.',
   DEMO_BANNER:
     'You’re trying the demo. Anything you mark is kept only until you close the app. Make your own account to keep your progress.',
   SAVE_FAILED: 'Could not save on this browser',
@@ -374,8 +371,6 @@ export const GOOGLE_ADDRESS_NOTE = {
   why: 'That’s this app’s sign-in service (Supabase), so it’s safe to continue. Google shares only your name and email.',
 };
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
-// The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
-// switch-over, offered back in the "old passcode" step.
 // What this person has seen of each mentoring space, by pair, on this browser (MS-AC).
 // Adding a mentor by code, in Settings and on the mentoring page's Start mentoring (MS-AF).
 export const MENTOR_CODE_MESSAGES = {
@@ -386,12 +381,14 @@ export const MENTOR_CODE_MESSAGES = {
 // The study app's screen for the Mentoring tab on the demo, which has no account (MS-AF).
 export const MENTORING_DEMO_HASH = 'mentoring';
 export const MENTORING_SEEN_KEY_PREFIX = `${KEY_PREFIX}cpg-mentoring-seen-v1-`;
+// The signed-in Supabase session (its tokens).
 export const SUPABASE_SESSION_KEY = `${KEY_PREFIX}cpg-supabase-session-v1`;
 // The secret kept while the person is away at Google (PKCE): only the browser that started a
 // sign-in can finish it.
 export const PKCE_VERIFIER_KEY = `${KEY_PREFIX}cpg-pkce-verifier-v1`;
 export const PKCE_VERIFIER_BYTES = 32;
-export const OLD_PASSCODE_KEY = `${KEY_PREFIX}cpg-old-passcode-v1`;
+// Where an old passcode was set aside at the switch-over; kept only to clear it (SB-P).
+export const RETIRED_OLD_PASSCODE_KEY = `${KEY_PREFIX}cpg-old-passcode-v1`;
 // Unsent changes of accounts signed out without being asked: { account id: { entry id: entry } }.
 export const UNSENT_BY_ACCOUNT_KEY = `${KEY_PREFIX}cpg-unsent-by-account-v1`;
 // Sign-in service replies that mean a renewal token is no longer good. Anything else (busy,

@@ -77,14 +77,14 @@ function clearHash() {
 export function showLogin(message, typedValue) {
   state.screen = SCREEN.LOGIN;
   state.accountSetup = null;
-  const backLabel = state.passcode ? state.label : null;
+  const backLabel = state.trackerKey ? state.label : null;
   renderSignIn(message, typedValue, backLabel);
   if (message) window.scrollTo(0, 0); // the message is at the top; on a phone it can be off screen
 }
 
 /** Goes back from the sign-in screen to the tracker (the demo) that is still open. */
 export function returnToTracker() {
-  if (!state.passcode) return;
+  if (!state.trackerKey) return;
   state.screen = SCREEN.TRACKER;
   clearHash();
   route();
@@ -96,7 +96,7 @@ export function returnToTracker() {
  * (UR-M) when edits are still waiting to upload. Resolves false when the person chose to stay.
  */
 export async function leaveOpenTracker() {
-  if (!state.passcode) return true;
+  if (!state.trackerKey) return true;
   // Unsent demo edits are not worth a question: the demo is shared and not anyone's progress.
   if (pendingCount() && !isDemoTracker() && !(await askFirst(MESSAGES.UNSENT_CHANGES))) {
     return false;
@@ -108,7 +108,7 @@ export async function leaveOpenTracker() {
 /** Forgets the open tracker and everything loaded for it. */
 function clearOpenTracker() {
   clearTimeout(state.syncTimer);
-  state.passcode = '';
+  state.trackerKey = '';
   state.isAccount = false;
   state.accountSetup = null;
   state.label = '';
@@ -244,8 +244,8 @@ export function route() {
 }
 
 /** Loads a tracker (or a Supabase account) into the state and saves it, without showing it. */
-function loadTracker(passcode, label, remoteEntries, isAccount) {
-  state.passcode = passcode;
+function loadTracker(key, label, remoteEntries, isAccount) {
+  state.trackerKey = key;
   state.isAccount = isAccount;
   state.label = label || '';
   if (!isDemoLabel(state.label) || isAccount) markSignedInBefore();
@@ -307,10 +307,10 @@ export async function signOut(message) {
   const unsent = pendingCount() > 0 && !isDemoTracker();
   if (!message && unsent && !(await askFirst(MESSAGES.UNSENT_CHANGES))) return;
   const keep = Boolean(message) && unsent && state.isAccount;
-  if (keep) keepUnsentChanges(state.passcode, state.pendingChanges);
+  if (keep) keepUnsentChanges(state.trackerKey, state.pendingChanges);
   // Only this tracker's own sign-in is ended: another account's belongs to another page.
   const session = savedAuthSession();
-  if (state.isAccount && session && session.userId === state.passcode) signOutOfSupabase();
+  if (state.isAccount && session && session.userId === state.trackerKey) signOutOfSupabase();
   clearOpenTracker();
   clearHash();
   showLogin(keep ? `${message} ${MESSAGES.UNSENT_KEPT}` : message);

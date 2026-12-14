@@ -1,12 +1,12 @@
 /*
  * Coming back from Google sign-in (feature 25) in a simulated browser with a fake Supabase: a
- * new account is asked its name and shift, then offered the passcode that was open on the phone.
+ * new account is asked its name and shift, then opens; what passcode sign-in left is cleared.
  */
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
-import { STORAGE_KEY, OLD_PASSCODE_KEY, PKCE_VERIFIER_KEY } from '../src/constants.js';
+import { STORAGE_KEY, RETIRED_OLD_PASSCODE_KEY, PKCE_VERIFIER_KEY } from '../src/constants.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const requests = [];
@@ -30,15 +30,16 @@ function fakeSupabase(path, options) {
 }
 
 let $;
-let click;
 let submit;
 
 before(() => {
-  ({ $, click, submit } = startFakeBrowser({
+  ({ $, submit } = startFakeBrowser({
     url: 'https://example.test/CPGstudy/?code=one-time',
     storage: {
       [PKCE_VERIFIER_KEY]: 'kept-verifier',
+      // Left by passcode sign-in: a passcode tracker and a passcode set aside at the switch-over.
       [STORAGE_KEY]: JSON.stringify({ c: 'river-moss', l: 'Sam', s: {}, p: {} }),
+      [RETIRED_OLD_PASSCODE_KEY]: 'maple-oak',
     },
     answer: fakeSupabase,
   }));
@@ -50,7 +51,7 @@ test('back from Google, a new account is asked its name (Google’s to start) an
   assert.equal(location.search, '', 'the code is taken out of the address');
   assert.equal(localStorage.getItem(PKCE_VERIFIER_KEY), null, 'the verifier is used once');
   assert.equal($('#account-name').value, 'Sam G');
-  assert.equal(localStorage.getItem(OLD_PASSCODE_KEY), 'river-moss', 'the passcode is set aside');
+  assert.equal(localStorage.getItem(RETIRED_OLD_PASSCODE_KEY), null, 'the old passcode is gone');
   $('#account-name').value = 'Sam Green';
   submit($('#account-details-form'));
   await sleep(20);
@@ -58,7 +59,7 @@ test('back from Google, a new account is asked its name (Google’s to start) an
   assert.equal($('#account-name').value, 'Sam Green', 'the typed name is kept');
 });
 
-test('Continue saves the name, then offers the passcode that was open on this phone', async () => {
+test('Continue saves the name, then opens the account and uploads the shift', async () => {
   $('#signup-shift').value = '3:3:2';
   submit($('#account-details-form'));
   await sleep(20);
@@ -69,12 +70,7 @@ test('Continue saves the name, then offers the passcode that was open on this ph
   await sleep(20);
   const patch = requests.find((request) => request.method === 'PATCH');
   assert.deepEqual(patch.body, { name: 'Sam Green' });
-  assert.equal($('#old-passcode').value, 'river-moss');
-});
-
-test('"I don’t have one" opens the account and uploads the shift', async () => {
-  click($('[data-action="finish-account-setup"]'));
-  await sleep(40);
-  assert.ok($('.guideline-row'));
+  await sleep(20);
+  assert.ok($('.guideline-row'), 'no old passcode step (SB-P)');
   assert.ok(requests.some((request) => request.path.startsWith('rest/v1/entries?on_conflict')));
 });

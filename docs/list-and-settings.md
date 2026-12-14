@@ -22,7 +22,7 @@
   opens the wheel with Done, so scrolling the page never turns it), Roster, and the Guideline of
   the day reminder. PEOPLE: Mentors; Staff pages (Manager page for a manager or the owner, Editor
   page for an editor, read from the account's roles). ACCOUNT, always open: a card with the
-  name's initials and the name, then "Bring progress from an old passcode" and "Sign out" (red);
+  name's initials and the name, then "Sign out" (red);
   the demo shows TRACKER with Switch tracker. Each STUDY and PEOPLE row has a coloured icon, its
   value in grey (the days, the roster, On or Off, the number of mentors) and a chevron that turns
   down when it opens (`src/views/settingsGroup.js`). Data: study stats and the streak (see

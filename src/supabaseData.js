@@ -1,7 +1,7 @@
 /*
  * The signed-in person's data in the Supabase database (feature 25, docs/supabase.md): loading
  * and saving entries, their name, and the functions the database offers (for example
- * claim_old_passcode). Row level security lets each person reach only their own rows.
+ * add_mentor). Row level security lets each person reach only their own rows.
  * Depends on constants.js, fetchWithTimeout.js and supabaseAuth.js.
  */
 import { fetchWithTimeout } from './fetchWithTimeout.js';
@@ -163,7 +163,7 @@ export async function saveProfileName(name, userId) {
   });
 }
 
-/** Calls one of the database's functions (for example claim_old_passcode) and returns its reply. */
+/** Calls one of the database's functions (for example add_mentor) and returns its reply. */
 export function callDatabaseFunction(name, args, userId) {
   return databaseRequest(`rpc/${name}`, { method: 'POST', body: args, userId });
 }
