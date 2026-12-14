@@ -46,12 +46,31 @@ follow, with worked examples; corrections from review are added here.
 4. **Fewer is better than filler.** A guideline with two strong links shows two. Lists that grow
    long should be cut back to what the test in principle 1 really supports (the owner's worry:
    too many feels overwhelming).
-5. **Every reason points at the guideline's own words,** so a reviewer can check it quickly.
-   A link that rests only on clinical knowledge, not the text, is marked so in the draft.
-6. **General guidelines** (chapter 1: Authority to Practise, General Principles, Documentation)
-   are linked only where the guideline sends you there for something specific.
+5. **Every reason points at words in either guideline,** naming the other guideline when the
+   words are its, so a reviewer can check it quickly. A link that rests only on clinical
+   knowledge, not the text, is marked so in the draft.
+6. **General guidelines** (Authority to Practise, General Principles, Documentation) are linked
+   only where the guideline sends you there for something specific. Other chapter 1 guidelines
+   are judged like any other: 1.13 Advance Directives is a key link from Cardiac Arrest.
 7. **Medicines go in the medicines row, not the tiles.** A medicine the guideline says not to
-   give is shown in the row marked "Don't give" (draft, not yet confirmed by the owner).
+   give is shown in the row marked "Don't give"; one it gives but withholds in some situations
+   (amiodarone in Cardiac Arrest) is a plain chip (draft, not yet confirmed by the owner).
+8. **What has to be known, not reference.** Link what someone must know while doing the job. A
+   guideline needed only once the action is over is left out, even as the natural next step
+   (1.15 Verification of Death after stopping resuscitation). Reference tables such as 7.2
+   Paediatric Equipment and Drug Doses are not tiles (draft, not yet confirmed by the owner).
+9. **How often it happens counts.** A situation that changes the care but is met very rarely is
+   left out (hypothermic arrest).
+10. **Link where the guidance lives.** If this guideline holds the whole answer for a situation,
+    the other guideline is left out (arrest from anaphylaxis or asthma, both in Cardiac Arrest).
+    If part of it is only in the other guideline, link it and say so in the reason (drowning).
+11. **One tile can cover another.** A tile that leads into a subject covers its parts: Cardiac
+    Arrest Secondary to Trauma covers tension pneumothorax in arrest.
+12. **Treatment, not passing notes.** A diagnostic warning in this guideline ("exclude
+    bradycardia, which can look like asystole") does not earn a link to the guideline that
+    treats the look-alike.
+13. **Similar needs a shared process, not only a shared topic** (Newborn Resuscitation is a very
+    different process from Cardiac Arrest).
 
 ### Worked example: 3.8 Ventricular Tachycardia (agreed 14 Dec 2026)
 
@@ -69,9 +88,33 @@ Medicines row: Amiodarone · Ketamine · Magnesium Sulphate · GTN ("Don't give"
 Left out: Atrial Fibrillation and Atrial Flutter (Similar, but weaker than the six above),
 Requesting a Helicopter (about logistics rather than clinical decisions).
 
-Calibration set still to draft, one at a time: 3.14 Cardiac Arrest (tests the direction
-principle), 2.1 Exacerbation of Asthma, 4.4 Burns, 5.5 Poisoning from Medicines, 1.18 Analgesia
-for Acute Pain, 14.33 Naloxone.
+### Worked example: 3.14 Cardiac Arrest (agreed 14 Dec 2026)
+
+| Guideline                                      | Label              | Reason                                                                                          |
+| ---------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
+| 3.15 Treatment following ROSC                  | Used together      | Care continues there once ROSC occurs, including sedation after rocuronium                      |
+| 3.17 Hyperkalaemia                             | Used together      | 3.14 sends hyperkalaemic arrest there for calcium chloride and sodium bicarbonate               |
+| 11.1 Drowning                                  | Used together      | Only 11.1 covers ventilating through fluid, why an LMA may fail and when to stop                |
+| 1.13 Advance Directives and Advance Care Plans | Used together      | A clear advance directive is one of 3.14's reasons not to start resuscitation                   |
+| 3.8 Ventricular Tachycardia                    | Can look like this | Same rhythm: pulseless VT is shocked here; VT with a pulse is graded there first                |
+| 4.22 Cardiac Arrest Secondary to Trauma        | Can look like this | 3.14 is non-traumatic only; after trauma, compressions wait while reversible causes are treated |
+
+Medicines row: Adrenaline · Amiodarone · Magnesium Sulphate · Sodium Bicarbonate 8.4% · Ketamine ·
+Rocuronium · Naloxone ("Don't give"). 0.9% sodium chloride has no medicine page, so no chip.
+
+3.8 holds no arrest treatment (it is for patients not in cardiac arrest); it stays for the
+contrast (principle 3), which is the direction principle at work.
+
+Left out: 11.4 Hypothermia (rare, principle 9); 4.18 Tension Pneumothorax (covered by 4.22,
+principle 11); 1.15 Verification of Death (reference once stopped, principle 8); 3.12 Bradycardia
+(principle 12); 7.3 Newborn Resuscitation (principle 13); 12.12 Anaphylaxis, 2.1 Asthma, 5.5 and 5.6
+Poisoning, 8.3 Pregnancy (3.14 holds their arrest care, principle 10); 3.16 and 3.4 STEMI pathways
+(they send arrest to 3.14, but 3.14 never mentions them: the link belongs on their lists); 7.2
+Paediatric doses (principle 8); 1.24 Treatment Without Informed Consent (3.14 already states the
+rule it sends you there for); 3.13 Cardiogenic Shock (clinical knowledge only).
+
+Calibration set still to draft, one at a time: 2.1 Exacerbation of Asthma, 4.4 Burns, 5.5
+Poisoning from Medicines, 1.18 Analgesia for Acute Pain, 14.33 Naloxone.
 
 ## Later
 
@@ -103,3 +146,18 @@ for Acute Pain, 14.33 Naloxone.
   too many recommended guidelines"): one list with labels, not a row per kind.
 - RL-H (owner, 14 Dec 2026, "I'm reluctant to give specific rules"): the drafting guide holds
   principles and worked examples, open to challenge, not fixed rules.
+- RL-I (owner, 14 Dec 2026): the 3.14 Cardiac Arrest list, cut from eleven tiles to six ("i agree
+  this list is too long"); 1.13 kept ("a critical guideline from chapter 1 to include"), so
+  principle 6 judges chapter 1 guidelines other than the general ones like any other.
+- RL-J (owner, 14 Dec 2026, "these lists should generally refer to things that have to be known,
+  1.15 is effectively only needed for reference ... It would almost fill like an extra credit
+  slot"): principle 8.
+- RL-K (owner, 14 Dec 2026, "the odds of a hypothermic arrest are miniscule"): principle 9.
+- RL-L (owner, 14 Dec 2026, "the tile will need to note that cardiac arrest post drowning guidance
+  is only in the drowning guideline"): principle 10. Only part of it is only in 11.1, so the
+  reason names that part.
+- RL-M (owner, 14 Dec 2026, "including this justifies excluding tension pneumothorax"):
+  principle 11.
+- RL-N (owner, 14 Dec 2026, "The guideline is for treatment not diagnosis ... risks bloat"):
+  principle 12.
+- RL-O (owner, 14 Dec 2026, "this is a very different process"): principle 13.

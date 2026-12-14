@@ -86,7 +86,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
-| 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibrating with the owner one guideline at a time (RL-A to RL-H); 3.8 agreed 14 Dec 2026 |
+| 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibrating with the owner one guideline at a time (RL-A to RL-O); 3.8 and 3.14 agreed 14 Dec 2026 |
 
 ### 8.2 Decisions
 
@@ -318,7 +318,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    later.
 
 8. Reviewed related guidelines (feature 35, `docs/related-guidelines.md`): calibrating with the
-   owner one guideline at a time (3.8 done; next 3.14, then 2.1, 4.4, 5.5, 1.18, 14.33), then
+   owner one guideline at a time (3.8 and 3.14 done; next 2.1, then 4.4, 5.5, 1.18, 14.33), then
    batch drafts reviewed by editors in the editor page.
 
 Open owner questions: none.
