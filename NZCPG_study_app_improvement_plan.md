@@ -149,9 +149,9 @@ says it is done.
     (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick "Leave out" for each one to drop,
     then tell Claude "the guideline list is done"; Claude reads the ticks.
 20. Done 14 Dec 2026: the reminder is set up in Supabase and GD-42 to GD-45 were released the
-    same evening. The deployed `guideline-reminder` Edge Function (version 2) already sends at the
-    chosen time, never after 23:30; the repo's copy differs only by moved code (GD-44's next
-    reminder), so no redeploy is needed. Optional: on your next shift, check it arrives at the
+    same evening. The `guideline-reminder` Edge Function (version 2) already sent at the chosen
+    time; it was redeployed anyway (version 3, owner's yes) so it matches the repo file for file,
+    and its 22:00 run succeeded. Optional: on your next shift, check it arrives at the
     time chosen in Settings > Guideline of the day reminder > Shift reminder.
 
 **Released 14 Dec 2026 (evening)**
@@ -314,7 +314,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    overdoses by medicine class.
 7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): live 14 Dec 2026; the reminder runs (set up 14 Dec 2026);
    the chosen shift time (GD-42, GD-43) and the Turn on spinner and next-reminder line (GD-44, GD-45) are live
-   (14 Dec 2026, evening), and the deployed sender already uses the chosen time. GD-F (team totals in the manager view)
+   (14 Dec 2026, evening), and the sender in Supabase matches the repo (version 3). GD-F (team totals in the manager view)
    later.
 
 8. Reviewed related guidelines (feature 35, `docs/related-guidelines.md`): calibrating with the
