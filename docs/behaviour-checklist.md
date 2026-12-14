@@ -63,7 +63,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Related guidelines (at most 5) show under a guideline as tiles with round number chips, an "Up
   next" line and a Done ring that counts (RG-A to RG-C); the + icons (✓ once listed, filling like Done; tapping it removes it, RG-F), "Add all", ticking off and emptying work; the progress card has a "Learn next · n of 10" row.
   The Learn next screen has its title and tab bar, and "Add a guideline" adds from a picker (UR-H).
-- Guideline text: a point's › is a coloured arrow with no circle (RG-D).
+- Guideline text: a point's › is a coloured arrow with no circle, level with the point's middle
+  (RG-D, RG-G).
 - Settings › General (SR-A): APPEARANCE, STUDY, PEOPLE, ACCOUNT headings; Theme and Text size
   buttons move their pressed state; rows show their value and open one at a time; theme, text
   size and font; the review-after-days wheel saves `app-settings` and is applied when a

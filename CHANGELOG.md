@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-14: Related card: thick outline, thin tile outlines, full titles, + beside the number
+  (RG-H). Guideline arrows sit level with the middle of each point (RG-G).
 - 2026-12-14: Related card is white with coloured outlines, Done tiles filled and square (RG-E); a
   related ✓ fills like Done and tapping it takes the guideline off Learn next (RG-F).
 - 2026-12-14: Related guidelines is a green "Up next" card: set tiles with round number chips and a

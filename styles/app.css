@@ -1696,11 +1696,14 @@ textarea {
   margin: 0.9rem 0;
   align-items: flex-start;
 }
-/* A point's arrow: the section's colour, no circle behind it (RG-D). Sub-points use "»". */
+/* A point's arrow: the section's colour, no circle behind it (RG-D), level with the middle of
+   the point (RG-G). Sub-points use "»". */
 .bullet-marker {
   flex: none;
+  align-self: center;
   width: 1.7rem;
-  margin-top: -0.25rem;
+  /* the › glyph sits low in its line box: lift it to the text's middle */
+  transform: translateY(-0.45rem);
   color: var(--block-colour);
   font: 800 1.9rem/1 system-ui;
   font-style: normal;
@@ -1708,7 +1711,7 @@ textarea {
 }
 .bullet-row.indent-1 .bullet-marker,
 .bullet-row.indent-2 .bullet-marker {
-  margin-top: -0.1rem;
+  transform: translateY(-0.3rem);
   font-size: 1.5rem;
 }
 /* Without the circle the dark section colours are too dim on the dark page: lighten them. */
@@ -2054,7 +2057,7 @@ td.table-cell--coloured {
   --related-gold: #ffd34d;
   margin-top: 1.6rem;
   padding: 1.1rem 1rem 1rem;
-  border: 2px solid var(--colour-green);
+  border: 4px solid var(--colour-green);
   border-radius: 22px;
   background: var(--colour-surface);
   box-shadow: var(--shadow-card);
@@ -2121,9 +2124,8 @@ td.table-cell--coloured {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 9rem;
   padding: 0.75rem;
-  border: 2px solid var(--header-colour);
+  border: 1px solid var(--header-colour);
   border-radius: 16px;
   background: var(--colour-surface);
 }
@@ -2151,34 +2153,27 @@ td.table-cell--coloured {
   font-weight: 800;
 }
 .related-item__link b {
-  display: -webkit-box;
+  display: block;
   margin-top: 0.5rem;
-  overflow: hidden;
   font-size: 0.92rem;
   font-weight: 600;
   line-height: 1.3;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 .related-item__link small {
   display: block;
   margin-top: 0.25rem;
-  padding-right: 2.6rem;
   color: var(--colour-muted);
   font-size: 0.75rem;
-}
-.related-item--wide .related-item__link {
-  padding-right: 2.8rem;
-}
-.related-item--wide .related-item__link small {
-  padding-right: 0;
 }
 .related-item--review .related-item__link small {
   color: var(--colour-review);
   font-weight: 700;
 }
 /* Dark section colours are dim on the dark card: lighten the outlines, as the arrows (RG-D). */
-:root[data-theme='dark'] .related-item:not(.related-item--done),
+:root[data-theme='dark'] .related-item:not(.related-item--done) {
+  border-color: color-mix(in srgb, var(--header-colour) 70%, #fff);
+}
 :root[data-theme='dark'] .related-item:not(.related-item--done) .related-chip {
   border-color: color-mix(in srgb, var(--header-colour) 70%, #fff);
 }
@@ -2211,17 +2206,14 @@ td.table-cell--coloured {
   font-weight: 800;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
+/* The + sits level with the number chip, top right, so it never covers the title (RG-H). */
 .related-item .queue-add-button {
   position: absolute;
-  right: 0.55rem;
-  bottom: 0.55rem;
+  top: calc(0.75rem + 0.3rem);
+  right: 0.6rem;
   width: 40px;
   height: 40px;
   font-size: 1.2rem;
-}
-.related-item--wide .queue-add-button {
-  top: 0.55rem;
-  bottom: auto;
 }
 .related-item--done .queue-add-button {
   border-color: #fff;

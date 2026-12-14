@@ -221,8 +221,10 @@ says it is done.
 26. Before release (14 Dec 2026), on the preview open Ventricular Tachycardia (3.8) and check:
     a. Nothing under the title; To revisit / Done and Quiz this guideline only after the text
        (UR-U, UR-V).
-    b. The points' › are plain coloured arrows, no circles, in light and dark mode (RG-D).
-    c. At the bottom, the white Related guidelines card with a green outline: "UP NEXT · BECAUSE
+    b. The points' › are plain coloured arrows, no circles, level with the middle of each point,
+       in light and dark mode (RG-D, RG-G).
+    c. At the bottom, the white Related guidelines card with a thick green outline (thin
+       outlines on the tiles, full titles, + beside each number chip; RG-H): "UP NEXT · BECAUSE
        YOU READ 3.8", a "0/5" ring, white tiles outlined in each guideline's colour with round
        number chips. Tap + on one: green fills it from the left, then the ✓ shows. Tap the ✓: it
        is off Learn next again (back to +) (RG-F). Open Cardiac Arrest, tap Done, come back: its

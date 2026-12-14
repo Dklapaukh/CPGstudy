@@ -48,10 +48,11 @@
   bullet under a "differential diagnosis" heading, matched to a title, its bracketed
   abbreviation, or the title without "Exacerbation of" / "Acute") comes first. Then chosen
   pairs, title mentions, shared medicines, numbering and section. At most 5 are shown.
-- The Related guidelines card (RG-A to RG-C, RG-E) is a white card with a green outline: an "Up next · because you read <n>" line, the heading with a ring counting how many
+- The Related guidelines card (RG-A to RG-C, RG-E, RG-H) is a white card with a thick green
+  outline: an "Up next · because you read <n>" line, the heading with a ring counting how many
   of the set are Done ("1/5"), then tiles in two columns (the best match across the row, the
   only one that says why it is related). Each tile has a round chip with the guideline's number in
-  its own colour; an unfinished tile is white with its guideline's colour as the outline, To revisit
+  its own colour, and the + beside it; an unfinished tile is white with a thin outline in its colour, To revisit
   says so in orange, and Done is filled with its colour, with a gold ✓.
 - Each related guideline's small round + adds it to Learn next (its colour sweeps in, then the ✓,
   like Done), and tapping the ✓ takes it off again (RG-F); "Add all" by the Up next line adds the
@@ -200,6 +201,12 @@ UX review Phase 4 (plan 8.6 items 9 to 11), owner, 13 Dec 2026:
   does. Hitting a tick should also remove it"): just after adding, the button's colour sweeps in
   from the left (200 ms) and the ✓ appears after it; the ✓ is a button ("Remove <guideline> from
   Learn next") that takes it off Learn next. Replaces UR-G's bump and its disabled ✓.
+- RG-G (owner, 14 Dec 2026, "can we please have the arrow in the middle"): a point's arrow sits
+  level with the middle of the point, however many lines it has (sub-points' » too).
+- RG-H (owner, 14 Dec 2026, "give the full card the bigger bevel and then a very thin one for the
+  individual guidelines … I don't love how part of the guideline is cut off"): the card's outline
+  is 4px, each tile's 1px; titles show in full (no "…"), and the + sits top right beside the number
+  chip so it never covers a title. Claude: read "bevel" as the outline's thickness.
 - RG-D (owner, 14 Dec 2026, "the current arrow for actions are surrounded by coloured circles, can
   we please replace those with just coloured arrows"): a top-level point's › is a large arrow in
   the section's colour with no circle, like the » of sub-points. Claude: in dark mode the arrows
