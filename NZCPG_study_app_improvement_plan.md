@@ -84,8 +84,8 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
-| 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Built 12 Dec 2026 (GD-A to GD-E, no repeats until a run is done, GD-24) on `dev`; reminder waits for 8.4 item 20; GD-F later |
-| 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Built 13 Dec 2026 (SR-A to SR-F) on `dev`, waiting for the owner on the preview (8.4 item 21) |
+| 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder waits for 8.4 item 20; GD-F later |
+| 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 
 ### 8.2 Decisions
 
@@ -162,75 +162,12 @@ says it is done.
     d. On your phone, open the preview (on an iPhone: Share, Add to Home Screen, open it from the
        icon), set a roster, then Settings > Guideline of the day reminder > Turn on.
 
-**Settings restyle (feature 34)**
+**Released 14 Dec 2026**
 
-21. On your phone, open the preview (https://dklapaukh.github.io/CPGstudy/preview/), tap the
-    Settings cog, and check General in Light and in Dark (Appearance > Theme): the APPEARANCE,
-    STUDY, PEOPLE and ACCOUNT headings; tap a few rows (only one opens at a time); turn the
-    Revisit after Done wheel; try the three text sizes. Then tell Claude "release" or what to
-    change.
-
-**UX review Phase 1 (8.6 items 1 to 3)**
-
-22. On your phone, open the preview (https://dklapaukh.github.io/CPGstudy/preview/) and check:
-    a. Offline: open the preview once with signal, add it to the Home Screen (Android: menu >
-       Install app; iPhone: Share > Add to Home Screen), turn on airplane mode, open it from the
-       icon. Guidelines open; signing in and syncing wait for signal.
-    b. Medicines quiz: Start, rate one card, End session: "Session ended" with "Left for later".
-       Tap "Change daily amounts": Settings opens at Study with the two amounts.
-    c. A guideline: To revisit and Done under the title; tap Done, then Done again (cleared),
-       then Undo on the dark bar at the bottom (back to Done with its old date).
-    Tell Claude anything to change, or "Phase 1 is fine".
-
-**UX review Phase 2 (8.6 items 4 to 6)**
-
-23. On your phone, open the preview and check:
-    a. A guideline with no note: only "Add a note" under the buttons, no box and no "Saved".
-       Tap Done: still only the link. Tap "Add a note": the box opens with the keyboard; type a
-       word and "Updated" and "Saved" show under it. To revisit on a guideline with no note
-       opens the box at once.
-    b. Related guidelines at the bottom of a guideline: a small + by each; tap one, it becomes a
-       green ✓. "Add all" by the heading adds the rest and then goes.
-    c. Learn next (home card row): a "Learn next" title and the tab bar. Remove everything: the
-       empty screen offers "Add a guideline"; tap it, search "4.2", tap a guideline: it joins
-       the list.
-    Tell Claude anything to change, or "Phase 2 is fine".
-24. On your phone, open the preview and check:
-    a. Activities › Medicine test, Adenosine (or Ketamine, Midazolam): an Indications answer
-       with conditions shows them as small "»" bullets under it, also once marked. Over a few
-       questions the longest answer should no longer be the giveaway.
-    b. Guidelines tab, search "oxygen": rows found by their text show a line with "oxygen"
-       marked. Tap one: the guideline opens at that line, highlighted for 2 s. Back returns to
-       the search.
-    Tell Claude anything to change, or "Phase 3 is fine".
-25. On your phone, open the preview and check (UX review Phase 4, UR-M to UR-T):
-    a. Settings › Sign out (or Switch tracker), then Make an account: the green banner reads
-       "CPG Study"; under Continue with Google one line ends "Why?", which opens the rest. The
-       shift starts on "Skip for now". Type a password and tap Show, then Hide. In dark mode the
-       small "Make an account" line in the banner is clear.
-    b. Signed in: turn on Aeroplane mode, mark a guideline Done, then Settings › Sign out: the
-       app's own box asks (Stay is green). Tap Stay, turn Aeroplane mode off.
-    c. Mentoring page: delete a goal, or remove a mentor you can re-add: the same box asks.
-    d. A phone in dark mode that never chose a theme opens dark (Settings › Theme shows Match my
-       phone). The AI notice is gone from the Guidelines list, and at the bottom of a guideline
-       and of Settings.
-    e. Activities › Scenarios on a narrow phone or with Text size Large: Level 5 is whole.
-    f. Start a Guideline quiz: no "‹ Activities" at the top while it runs; End is the way out,
-       and the link is back on the finish screen.
-    Tell Claude anything to change, or "Phase 4 is fine".
-26. Before release (14 Dec 2026), on the preview open Ventricular Tachycardia (3.8) and check:
-    a. Nothing under the title; To revisit / Done and Quiz this guideline only after the text
-       (UR-U, UR-V).
-    b. The points' › are plain coloured arrows, no circles, level with the middle of each point,
-       in light and dark mode (RG-D, RG-G).
-    c. At the bottom, the white Related guidelines card with a thick green outline (thin
-       outlines on the tiles, full titles, + beside each number chip; RG-H): "UP NEXT · BECAUSE
-       YOU READ 3.8", a "0/5" ring, white tiles outlined in each guideline's colour with round
-       number chips. Tap + on one: green fills it from the left, then the ✓ shows. Tap the ✓: it
-       is off Learn next again (back to +) (RG-F). Open Cardiac Arrest, tap Done, come back: its
-       tile is filled green, square, with a gold ✓, and the ring shows 1/5 (RG-A to RG-C, RG-E).
-       Tap Done again on Cardiac Arrest to clear it.
-    Tell Claude anything to change, or say "release".
+21. Done 14 Dec 2026: the owner checked the guideline page and Related guidelines card (old item
+    26) on the preview and released everything on `dev`: Guideline of the day (feature 33),
+    the Settings restyle (feature 34), UX review Phases 1 to 4 (old items 21 to 25, UR-A to
+    UR-V), Z23 and RG-A to RG-H.
 
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
@@ -339,40 +276,9 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ---
 
-### 8.6 UX review, 13 Dec 2026 (second UX plan, `/ux-phase N`)
-
-Most important first. Phase 1 (items 1 to 3) built 13 Dec 2026 on `dev` (UR-A to UR-D),
-waiting for the owner on the preview (8.4 item 22). Phase 2 (items 4 to 6) built 13 Dec 2026 on
-`dev` (UR-E to UR-H), waiting for the owner on the preview (8.4 item 23). Phase 3 (items 7
-and 8) built 13 Dec 2026 on `dev` (UR-I to UR-L), waiting for the owner on the preview (8.4
-item 24). Phase 4 (items 9 to 11) built 13 Dec 2026 on `dev` (UR-M to UR-T), waiting for the
-owner on the preview (8.4 item 25): the last phase. Phases: 1 = items 1 to 3; 2 = items 4 to 6; 3 = items 7 and 8;
-4 = items 9 to 11. Each phase's design questions are asked at its start (ux-phase skill).
-
-1. **Install and offline. Built (UR-A).** Manifest, icons and theme-color exist since GD-C (on `dev`), but the
-   service worker is registered only with the reminder and caches nothing. Register it always;
-   cache the app and `content/guidelines.js`. Replaces "No service worker" in
-   `docs/content-updates.md`.
-2. **Medicines quiz end. Built (UR-B, UR-C).** Ending a session early skips the finish screen: show a summary
-   whenever a session ends. Move "New medicines per day" and "Review cards per day" off the
-   start screen.
-3. **Guideline status. Built (UR-D).** Review and Complete only at the bottom; "Review" unclear; "press again to
-   update" unusual. Make them a toggle with Undo.
-4. **Notes. Built (UR-E, UR-F).** "Add a note?" and an open box show at once; "Saved" shows when the note is empty.
-5. **Related guidelines. Built (UR-G).** Each has a large "Add to Learn next" button: use a small + icon.
-6. **Learn next screen. Built (UR-H).** No title or tab bar; the empty state has no button.
-7. **Medicine test answers. Built (UR-I, UR-J).** Answers of several lines lose their bullets; the longest is usually
-   the right one.
-8. **Search results. Built (UR-K, UR-L).** Show the matching line of text.
-9. **Sign-up. Built (UR-N to UR-P).** Name differs from "CPG Study"; the Supabase address explanation; the shift
-   question; no show-password; dark-mode contrast of the header's small text.
-10. **Pop-ups. Built (UR-M).** Plain `confirm` in `src/navigation.js` and the mentoring code.
-11. **Polish. Built (UR-Q to UR-T).** Theme defaults to Light, not Match my phone; the AI warning on every screen; the
-    Level 5 chip cut off on Scenarios; two ways out of a running quiz.
-
 ## 13. Where things stand
 
-**Now (8 Dec 2026).** Features 1 to 26 are live on `main`; everyone signs in through Supabase
+**Now (14 Dec 2026).** Features 1 to 26 are live on `main`; everyone signs in through Supabase
 (feature 25, `docs/supabase.md`). Released 8 Dec 2026 after the owner's review on the preview:
 UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J, CM-A;
 `docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
@@ -382,7 +288,10 @@ addresses. Released 11 Dec 2026 after the owner's checks on the preview: the men
 (SB-Q). Released 11 Dec 2026 (evening): custom rosters (feature 24, ST-M to ST-O: a custom
 cycle or days of the week, the Settings group renamed "Roster") and the Content Security Policy
 with the `npm-audit` check (feature 27, SEC-D, SEC-E). Released 12 Dec 2026: the
-whole-app check fixes (feature 32, AC-A to AC-D).
+whole-app check fixes (feature 32, AC-A to AC-D). Released 14 Dec 2026 after the owner's
+check on the preview: Guideline of the day (feature 33; the reminder waits for 8.4 item 20),
+the Settings restyle (feature 34), the UX review (UR-A to UR-V, record in
+`docs/list-and-settings.md`), Z23 and the Related guidelines card (RG-A to RG-H).
 
 **Next.**
 
@@ -402,32 +311,8 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    page changes (MV-N to MV-S, `docs/manager.md`) were released 11 Dec 2026 (late evening).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
-7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): GD-A to GD-E built
-   12 Dec 2026, on `dev`, waiting for the owner on the preview; the reminder needs 8.4 item 20
-   first. Clearer notification permission (say to tap Allow, steps with a picture when blocked,
-   turns on by itself once allowed; GD-39 to GD-41) on `dev` 13 Dec 2026. GD-F (team totals in
-   the manager view) later. "Test this medicine" on medicine
-   guidelines (MT-H), with a choice of each level's test where the practice level misses cards (MT-J) and no
-   line under the guideline of the day (MT-I), built 13 Dec 2026, on `dev`, waiting for the owner
-   on the preview. Practice level also in Settings › Study, and asked once by "Test this medicine"
-   when never chosen (PL-A, PL-B); asked at sign-up (PL-C); on `dev` 13 Dec 2026.
-8. Settings › General in option A's "Clinical clean" look (feature 34, SR-A to SR-F), built
-   13 Dec 2026, on `dev`, waiting for the owner on the preview (8.4 item 21). Options B (Aero)
-   and C (Clinical console) on the canvas were not chosen.
-
-9. UX review (plan 8.6): Phase 1 (offline, Medicines quiz end, To revisit / Done with Undo;
-   UR-A to UR-D) on `dev` 13 Dec 2026, waiting for the owner on the preview (8.4 item 22).
-   Phase 2 (notes, related +, Learn next screen; UR-E to UR-H) done on `dev` 13 Dec 2026,
-   waiting for the owner on the preview (8.4 item 23). Phase 3 (test answers, search lines;
-   UR-I to UR-L) done on `dev` 13 Dec 2026, waiting for the owner on the preview (8.4 item 24).
-   Phase 4 (sign-up, the app's own ask-first box, polish; UR-M to UR-T in
-   `docs/list-and-settings.md`) done on `dev` 13 Dec 2026, waiting for the owner on the preview
-   (8.4 item 25). That is the last phase: once all four are live, move 8.6 into a record in
-   `docs/list-and-settings.md`.
-
-10. Guideline page (14 Dec 2026): status buttons and Quiz this guideline only after the text
-    (UR-U, UR-V); Midazolam eclampsia card for Paramedics (Z23); Related guidelines card (Up next
-    line, set tiles, round chips; RG-A to RG-C, RG-E; ✓ fills and removes, RG-F) and plain coloured arrows (RG-D). On `dev`,
-    waiting for the owner on the preview (8.4 item 26), then release.
+7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): live 14 Dec 2026; the
+   reminder starts once the owner finishes 8.4 item 20. GD-F (team totals in the manager view)
+   later.
 
 Open owner questions: none.

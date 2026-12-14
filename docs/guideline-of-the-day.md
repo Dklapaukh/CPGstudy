@@ -1,6 +1,6 @@
 # Guideline of the day (feature 33)
 
-**State: built 12 Dec 2026 (GD-A to GD-E) on `dev`, waiting for the owner on the preview.** The
+**State: live 14 Dec 2026 (GD-A to GD-E).** The
 reminder needs the owner's Supabase steps first (plan 8.4 item 20). GD-F (team totals) is later.
 Codes: GD-.
 

@@ -75,6 +75,32 @@
   holds no whole address). The app sends nothing itself. `[]` hides the button. Filter email on
   the subject "NZCPG study app:".
 
+## UX review record (was plan 8.6, released 14 Dec 2026)
+
+Most important first. All four phases built 13 to 14 Dec 2026 and released 14 Dec 2026 (UR-A to UR-V). Phases: 1 = items 1 to 3; 2 = items 4 to 6; 3 = items 7 and 8;
+4 = items 9 to 11. Each phase's design questions are asked at its start (ux-phase skill).
+
+1. **Install and offline. Built (UR-A).** Manifest, icons and theme-color exist since GD-C (on `dev`), but the
+   service worker is registered only with the reminder and caches nothing. Register it always;
+   cache the app and `content/guidelines.js`. Replaces "No service worker" in
+   `docs/content-updates.md`.
+2. **Medicines quiz end. Built (UR-B, UR-C).** Ending a session early skips the finish screen: show a summary
+   whenever a session ends. Move "New medicines per day" and "Review cards per day" off the
+   start screen.
+3. **Guideline status. Built (UR-D).** Review and Complete only at the bottom; "Review" unclear; "press again to
+   update" unusual. Make them a toggle with Undo.
+4. **Notes. Built (UR-E, UR-F).** "Add a note?" and an open box show at once; "Saved" shows when the note is empty.
+5. **Related guidelines. Built (UR-G).** Each has a large "Add to Learn next" button: use a small + icon.
+6. **Learn next screen. Built (UR-H).** No title or tab bar; the empty state has no button.
+7. **Medicine test answers. Built (UR-I, UR-J).** Answers of several lines lose their bullets; the longest is usually
+   the right one.
+8. **Search results. Built (UR-K, UR-L).** Show the matching line of text.
+9. **Sign-up. Built (UR-N to UR-P).** Name differs from "CPG Study"; the Supabase address explanation; the shift
+   question; no show-password; dark-mode contrast of the header's small text.
+10. **Pop-ups. Built (UR-M).** Plain `confirm` in `src/navigation.js` and the mentoring code.
+11. **Polish. Built (UR-Q to UR-T).** Theme defaults to Light, not Match my phone; the AI warning on every screen; the
+    Level 5 chip cut off on Scenarios; two ways out of a running quiz.
+
 ## Decisions
 
 - No view tracking: only Review or Complete records anything.
