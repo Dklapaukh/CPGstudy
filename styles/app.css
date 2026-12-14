@@ -27,6 +27,8 @@
      also said in words, so colour is never the only sign). */
   --colour-wrong: #b3261e;
   --colour-wrong-soft: #fbeaea;
+  /* Sign out and other actions that end something: 6.6:1 on white. */
+  --colour-danger-text: #b3261e;
   /* Right answers stay the app's green inside every activity family's screens (NV-Q). Set on
      the root, so a family's own green below does not change them. */
   --colour-right: var(--colour-green);
@@ -176,13 +178,13 @@ h1 {
 .cover p {
   margin: 0.1rem 0;
   font-weight: 400;
-  opacity: 0.85;
 }
+/* Full white, not faded: faded small text fell below 4.5:1 on the dark-mode green (UR-N). */
 .cover small {
   display: block;
   margin-top: 0.8rem;
   font-size: 0.8rem;
-  opacity: 0.85;
+  font-weight: 500;
 }
 .top-bar {
   display: flex;
@@ -663,23 +665,6 @@ body:has(.tab-bar) {
   text-align: left;
   cursor: pointer;
 }
-.quiz-link--top {
-  margin-top: 0.3rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--colour-accent-text);
-  font-weight: 600;
-}
-.quiz-link--top .quiz-button__icon {
-  width: 34px;
-  height: 34px;
-  padding: 7px;
-  border-radius: 10px;
-}
-.quiz-link--top .quiz-link__arrow {
-  font-size: 1.3rem;
-}
 .quiz-link--bottom {
   width: 100%;
   gap: 0.8rem;
@@ -809,24 +794,240 @@ body:has(.tab-bar) {
   font-size: 1rem;
   font-weight: 700;
 }
-/* Appearance: a heading above its card, not an accordion (MV-N). */
-.settings-appearance {
-  margin-top: 1rem;
-}
-.settings-appearance > .settings-group__name {
-  margin: 0;
-}
-.settings-appearance > .settings-group {
-  margin: 0.4rem 0 1rem;
-}
-.settings-appearance .settings-row {
-  padding: 0.3rem 0;
-}
 .accordion[open] {
   padding-bottom: 0.8rem;
 }
 @media (prefers-reduced-motion: reduce) {
   .accordion > summary::after {
+    transition: none;
+  }
+}
+/* Settings > General, "Clinical clean" (SR-A): small uppercase headings over white cards of
+   rows, with inset lines between the rows. An accordion row has a coloured icon tile, its title,
+   its value in grey and a chevron pointing right that turns down when open (MV-L). */
+.settings-section {
+  margin: 1.4rem 0 1.6rem;
+}
+.settings-section__title {
+  margin: 0 0 0.5rem;
+  padding: 0 1rem;
+  color: var(--colour-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.settings-card {
+  margin: 0 0 0.6rem;
+  padding: 0 0 0 1rem;
+  border: 1px solid var(--pill-border);
+  border-radius: 14px;
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+}
+.settings-card > * {
+  padding-right: 0.9rem;
+}
+.settings-card > * + * {
+  border-top: 1px solid var(--colour-line);
+}
+.settings-card > .accordion {
+  margin: 0;
+  padding-left: 0;
+  border-width: 0;
+  border-radius: 0;
+  background: none;
+}
+.settings-card > * + .accordion {
+  border-top: 1px solid var(--colour-line);
+}
+.settings-card > .accordion > summary {
+  gap: 0.75rem;
+  min-height: 56px;
+}
+.settings-card .settings-group__name {
+  flex: 1;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.settings-group__value {
+  color: var(--colour-muted);
+  font-size: 0.95rem;
+  text-align: right;
+}
+.settings-card > .accordion > summary::after {
+  transform: rotate(-90deg);
+}
+.settings-card > .accordion[open] > summary::after {
+  transform: rotate(0deg);
+}
+.settings-card > .accordion[open] {
+  padding-bottom: 0.8rem;
+}
+.settings-card > .accordion > summary:focus-visible {
+  outline: 3px solid var(--colour-text);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+/* The icon tile: the family colours (NV-Q) give each a soft tile and a strong drawing. */
+.settings-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+.settings-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.settings-icon--green {
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+}
+.settings-icon--orange {
+  background: var(--family-scenarios-soft);
+  color: var(--family-scenarios-text);
+}
+.settings-icon--blue {
+  background: var(--family-guidelines-soft);
+  color: var(--family-guidelines-text);
+}
+.settings-icon--purple {
+  background: var(--family-medicines-soft);
+  color: var(--family-medicines-text);
+}
+/* Appearance (MV-N): Theme as three buttons under its name, Text size as three "A"s, Font as a
+   plain dropdown that shows its choice in grey. The chosen button is outlined and tinted green,
+   and says so to screen readers with aria-pressed. */
+.settings-card > .settings-row--theme {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem 0.75rem 0;
+}
+.settings-row--theme > span {
+  text-align: left;
+}
+.settings-choices {
+  display: flex;
+  gap: 0.3rem;
+}
+.settings-row--theme .settings-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.settings-choice {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.4rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 10px;
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: transform var(--motion-press) var(--motion-ease);
+}
+.settings-choice:active {
+  transform: scale(var(--press-scale));
+}
+.settings-choice[aria-pressed='true'] {
+  border: 1.5px solid var(--colour-accent-text);
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+  font-weight: 600;
+}
+.settings-choice:focus-visible {
+  outline: 3px solid var(--colour-text);
+  outline-offset: 2px;
+}
+.settings-choice--size-small {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.settings-choice--size-default {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.settings-choice--size-large {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.settings-select--plain {
+  max-width: 60%;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--colour-muted);
+  text-align: right;
+}
+/* Account: the name card, then its actions as rows of coloured text. */
+.settings-account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+}
+.settings-account > * {
+  padding-right: 0;
+}
+.settings-account > * + * {
+  border-top: 0;
+}
+.settings-account__initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--colour-green);
+  color: #fff;
+  font-weight: 700;
+}
+.settings-account__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.settings-account__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.settings-account__kind {
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.settings-action {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.6rem 0.9rem 0.6rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.settings-card > .settings-action + .settings-action {
+  border-top: 1px solid var(--colour-line);
+}
+.settings-action--danger {
+  color: var(--colour-danger-text);
+}
+.settings-action:focus-visible {
+  outline: 3px solid var(--colour-text);
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-choice {
     transition: none;
   }
 }
@@ -995,6 +1196,7 @@ body:has(.tab-bar) {
   --colour-review: #c86a12;
   --colour-control: #262b29;
   --colour-wrong-soft: #3b1f1d;
+  --colour-danger-text: #ff8a80; /* 7.5:1 on the dark card */
   --colour-accent-text: #4cc38a;
   --family-medicines-soft: #2c2343;
   --family-medicines-text: #c3a5ff;
@@ -1046,7 +1248,6 @@ body:has(.tab-bar) {
 }
 :root[data-theme='dark'] .guideline-row,
 :root[data-theme='dark'] .passcode-display,
-:root[data-theme='dark'] .queue-add-all-button,
 :root[data-theme='dark'] .rating-button,
 :root[data-theme='dark'] .order-card,
 :root[data-theme='dark'] .order-list--aside .order-card,
@@ -1172,6 +1373,27 @@ details.section-group > summary .section-count {
   flex: 1;
   min-width: 0;
 }
+/* While searching: the line that holds the search, under a row found by its text (UR-K). */
+.search-snippet {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.search-snippet mark,
+.search-hit {
+  background: rgb(245 158 11 / 0.25); /* the review amber, light enough for both themes */
+  color: inherit;
+}
+.search-snippet mark {
+  border-radius: 3px;
+}
+/* The line a search result opens at, highlighted for 2 s, then fading (UR-L). */
+.search-hit-line {
+  border-radius: 6px;
+  transition: background-color var(--motion-settle) var(--motion-ease);
+}
 .row-meta {
   flex: none;
   display: flex;
@@ -1270,7 +1492,47 @@ details.section-group > summary .section-count {
   gap: 0.5rem;
   margin: 0.9rem 0 0.4rem;
 }
-/* When the guideline was last marked, under the Review and Complete buttons. */
+/* "Marked done · Undo" for a few seconds after a status change (UR-D), above the tab bar. */
+.undo-bar {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.3rem 0.4rem 0.3rem 1rem;
+  border-radius: 14px;
+  background: var(--colour-text);
+  color: var(--colour-surface);
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+  animation: undo-bar-in var(--motion-settle) var(--motion-ease);
+}
+.undo-bar[hidden] {
+  display: none;
+}
+.undo-bar__button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@keyframes undo-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+/* When the guideline was last marked, under the To revisit and Done buttons. */
 .marked-line {
   margin: 0 0 0.7rem;
   text-align: center;
@@ -1330,11 +1592,11 @@ details.section-group > summary .section-count {
   margin-right: 0.3em;
   stroke-dashoffset: 0;
 }
-/* "Add a note?" after marking Complete with empty notes (plan 14 item 10). */
+/* "Add a note": the notes box stays closed behind it until there is a note (UR-E). */
 .note-prompt {
   display: block;
   min-height: 44px;
-  margin: -0.5rem auto 0.3rem;
+  margin: -0.5rem auto 0.6rem;
   padding: 0 1rem;
   border: 0;
   background: none;
@@ -1342,9 +1604,10 @@ details.section-group > summary .section-count {
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
-  animation: motion-arrive var(--motion-settle) var(--motion-ease);
 }
-.note-prompt[hidden] {
+.note-prompt[hidden],
+.notes-area[hidden],
+.save-hint[hidden] {
   display: none;
 }
 textarea {
@@ -1433,28 +1696,27 @@ textarea {
   margin: 0.9rem 0;
   align-items: flex-start;
 }
+/* A point's arrow: the section's colour, no circle behind it (RG-D), level with the middle of
+   the point (RG-G). Sub-points use "»". */
 .bullet-marker {
   flex: none;
+  align-self: center;
   width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 50%;
-  background: var(--block-colour);
-  color: #fff;
-  font: 700 1.1rem/1 system-ui;
-  display: grid;
-  place-items: center;
-  margin-top: 0;
+  /* the › glyph sits low in its line box: lift it to the text's middle */
+  transform: translateY(-0.45rem);
+  color: var(--block-colour);
+  font: 800 1.9rem/1 system-ui;
   font-style: normal;
+  text-align: center;
 }
 .bullet-row.indent-1 .bullet-marker,
 .bullet-row.indent-2 .bullet-marker {
-  background: none;
-  color: var(--block-colour);
-  width: 1.7rem;
-  height: auto;
+  transform: translateY(-0.3rem);
   font-size: 1.5rem;
-  font-weight: 800;
-  margin-top: -0.1rem;
+}
+/* Without the circle the dark section colours are too dim on the dark page: lighten them. */
+:root[data-theme='dark'] .bullet-marker {
+  color: color-mix(in srgb, var(--block-colour) 55%, #fff);
 }
 .key-row {
   display: flex;
@@ -1641,19 +1903,16 @@ td.table-cell--coloured {
 }
 
 /* ---------- Related guidelines and the review queue ---------- */
-.related-panel,
 .queue-panel {
   margin-top: 1.4rem;
   padding: 0.9rem 0.8rem;
   border-radius: 14px;
   background: var(--colour-control);
 }
-.related-panel h2,
 .queue-panel h2 {
   margin: 0 0 0.3rem;
   font-size: 1.1rem;
 }
-.related-panel__hint,
 .queue-panel__progress {
   margin: 0 0 0.6rem;
   color: var(--colour-muted);
@@ -1661,13 +1920,11 @@ td.table-cell--coloured {
 .queue-panel__progress {
   font-weight: 500;
 }
-.related-list,
 .queue-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.related-item,
 .queue-item {
   display: flex;
   flex-wrap: wrap;
@@ -1676,7 +1933,6 @@ td.table-cell--coloured {
   padding: 0.7rem 0;
   border-top: 1px solid var(--colour-line);
 }
-.related-item__link,
 .queue-item__link {
   display: flex;
   flex: 1 1 14rem;
@@ -1686,13 +1942,11 @@ td.table-cell--coloured {
   color: inherit;
   text-decoration: none;
 }
-.related-item__link b,
 .queue-item__link b {
   display: block;
   font-weight: 400;
   line-height: 1.3;
 }
-.related-item__link small,
 .queue-item__link small {
   color: var(--colour-muted);
 }
@@ -1700,43 +1954,288 @@ td.table-cell--coloured {
   color: var(--colour-green);
   font-weight: 500;
 }
-.queue-add-button,
-.queue-remove-button,
-.queue-add-all-button {
+.queue-remove-button {
   min-height: 44px;
   padding: 0 1rem;
-  border: 1px solid var(--colour-green);
+  border: 1px solid var(--colour-muted);
   border-radius: 12px;
   background: #fff;
-  color: var(--colour-green);
+  color: var(--colour-muted);
   font-weight: 500;
   cursor: pointer;
 }
-.queue-add-all-button {
-  width: 100%;
-  margin-top: 0.6rem;
-  background: var(--colour-green);
-  color: #fff;
+/* A related guideline's small + icon, a ✓ once in Learn next (UR-G). */
+.queue-add-button {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border: 1.5px solid var(--colour-accent-text);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--colour-accent-text);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
 }
-.queue-remove-button {
-  border-color: var(--colour-muted);
-  color: var(--colour-muted);
-}
-.queue-add-button:disabled,
-.queue-add-all-button:disabled {
+.queue-add-button:disabled {
   border-color: var(--colour-line);
-  background: var(--colour-line);
   color: var(--colour-muted);
   cursor: default;
 }
-/* "✓ Added" right after adding, and the home card's count the next time it shows (plan 14
-   item 11; the redraw pattern in docs/motion.md). */
-.queue-add-button--just-added:disabled {
+/* In Learn next: a filled ✓ that removes it when tapped (RG-F). Just after adding, the colour
+   sweeps in from the left and the ✓ follows, like the Done button. */
+.queue-add-button--listed {
+  --add-fill: var(--colour-green);
+  border-color: var(--add-fill);
+  background: linear-gradient(var(--add-fill), var(--add-fill)) left / 100% 100% no-repeat;
+  color: #fff;
+  font-size: 1.1rem;
+}
+.queue-add-button--listed.queue-add-button--just-added {
+  animation: add-fill var(--motion-quick) var(--motion-ease) both;
+}
+.queue-add-button--listed.queue-add-button--just-added span {
+  display: inline-block;
+  animation: add-tick var(--motion-quick) var(--motion-ease) var(--motion-quick) both;
+}
+@keyframes add-fill {
+  from {
+    background-size: 0% 100%;
+  }
+}
+@keyframes add-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+/* The Learn next screen (UR-H): "Add a guideline" and its picker under the list. */
+.queue-add-guideline {
+  margin-top: 1rem;
+}
+.queue-empty {
+  padding-bottom: 0.5rem;
+}
+.queue-full {
+  margin: 1rem 0 0;
+  color: var(--colour-muted);
+  text-align: center;
+}
+.queue-item--just-added {
+  animation: motion-arrive var(--motion-settle) var(--motion-ease);
+}
+.queue-picker {
+  margin-top: 1.2rem;
+}
+.queue-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.queue-picker__head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.queue-picker__close {
+  min-height: 44px;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
   color: var(--colour-accent-text);
+  font-weight: 600;
+  cursor: pointer;
 }
-.queue-add-button--just-added {
-  animation: motion-bump var(--motion-settle) var(--motion-ease);
+/*
+ * The Related guidelines card (RG-A to RG-C, RG-E): a white card with a green outline, an "Up
+ * next" line, a ring counting the set's Done guidelines, and tiles with round number chips. An
+ * unfinished tile is white with its guideline's colour as the outline; a Done one is filled with
+ * that colour, with a gold stamp.
+ */
+.related-panel {
+  --related-gold: #ffd34d;
+  margin-top: 1.6rem;
+  padding: 1.1rem 1rem 1rem;
+  border: 4px solid var(--colour-green);
+  border-radius: 22px;
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
 }
+/* "Add all" by the Up next line (UR-G). */
+.related-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+.related-panel__eyebrow {
+  margin: 0;
+  color: var(--colour-accent-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.related-panel__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.related-panel h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.set-ring {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--colour-ring-complete) calc(var(--done) * 360deg),
+    var(--colour-control) 0
+  );
+}
+.set-ring b {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--colour-surface);
+  font-size: 0.85rem;
+}
+.related-panel__hint {
+  margin: 0.3rem 0 0.9rem;
+  color: var(--colour-muted);
+}
+.related-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.related-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border: 1px solid var(--header-colour);
+  border-radius: 16px;
+  background: var(--colour-surface);
+}
+.related-item--wide {
+  grid-column: span 2;
+  min-height: 0;
+}
+.related-item__link {
+  display: block;
+  flex: 1 1 auto;
+  color: inherit;
+  text-decoration: none;
+}
+/* The round chip: the guideline's number in its own colour (RG-C). */
+.related-chip {
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border: 3px solid var(--header-colour);
+  border-radius: 50%;
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.related-item__link b {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.related-item__link small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--colour-muted);
+  font-size: 0.75rem;
+}
+.related-item--review .related-item__link small {
+  color: var(--colour-review);
+  font-weight: 700;
+}
+/* Dark section colours are dim on the dark card: lighten the outlines, as the arrows (RG-D). */
+:root[data-theme='dark'] .related-item:not(.related-item--done) {
+  border-color: color-mix(in srgb, var(--header-colour) 70%, #fff);
+}
+:root[data-theme='dark'] .related-item:not(.related-item--done) .related-chip {
+  border-color: color-mix(in srgb, var(--header-colour) 70%, #fff);
+}
+/* Done: filled with the guideline's colour, square to the grid (RG-E), with a gold stamp. */
+.related-item--done {
+  background: var(--header-colour);
+  color: #fff;
+}
+.related-item--done .related-chip {
+  border-color: #fff;
+  background: #fff;
+  color: var(--header-colour);
+}
+.related-item--done .related-item__link small {
+  color: #fff;
+  font-weight: 700;
+}
+.related-item--done::after {
+  content: '✓';
+  position: absolute;
+  top: -0.5rem;
+  right: -0.4rem;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--related-gold);
+  color: #3b2a00;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+/* The + sits level with the number chip, top right, so it never covers the title (RG-H). */
+.related-item .queue-add-button {
+  position: absolute;
+  top: calc(0.75rem + 0.3rem);
+  right: 0.6rem;
+  width: 40px;
+  height: 40px;
+  font-size: 1.2rem;
+}
+.related-item--done .queue-add-button {
+  border-color: #fff;
+  color: #fff;
+}
+.related-item--done .queue-add-button--listed {
+  --add-fill: #fff;
+  color: var(--header-colour);
+}
+.queue-add-all-button {
+  min-height: 44px;
+  margin: -0.6rem -0.4rem -0.6rem 0;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* The ✓ right after adding, and the home card's count the next time it shows (plan 14
+   item 11; the redraw pattern in docs/motion.md). */
+
 .queue-row__count--just-added {
   display: inline-block;
   animation: motion-bump var(--motion-settle) var(--motion-ease) var(--motion-quick) backwards;
@@ -2228,6 +2727,20 @@ td.table-cell--coloured {
   min-height: 44px;
   min-width: 5rem;
   font-size: 1rem;
+}
+/* "Change daily amounts": a quiet link to Settings › Study (UR-B). */
+.quiz-daily-link {
+  display: block;
+  min-height: 44px;
+  margin: 0.5rem 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
 .quiz-answer {
   border-top: 1px solid var(--colour-line);
@@ -3510,15 +4023,18 @@ td.table-cell--coloured {
 .settings-tabs {
   display: flex;
   gap: 0.3rem;
-  padding: 0.25rem;
+  padding: 0.2rem;
   margin: 0.6rem 0 0;
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--colour-control);
 }
 .settings-tab {
   flex: 1;
-  padding: 0.5rem;
-  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border-radius: 9px;
   color: var(--colour-muted);
   font-weight: 600;
   text-align: center;
@@ -3528,6 +4044,10 @@ td.table-cell--coloured {
   background: var(--colour-surface);
   color: var(--colour-text);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+/* In the dark the card colour is too close to the track, so the chosen tab is lifted. */
+:root[data-theme='dark'] .settings-tab[aria-current='page'] {
+  background: #3a413e;
 }
 .stats-group {
   padding: 0.8rem 1rem;
@@ -3828,6 +4348,26 @@ ul.sort-piece__text {
   font-size: 1.2rem;
   line-height: 1.2;
 }
+/* A point's conditions under it, as the guideline's indented "»" bullets (UR-I). */
+.option-text,
+.option-lines,
+.option-line {
+  display: block;
+}
+.option-lines {
+  margin-top: 0.25rem;
+}
+.option-line {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0 0.6rem;
+}
+.option-line__marker {
+  flex: none;
+  color: var(--colour-accent-text);
+  font-style: normal;
+  font-weight: 800;
+}
 .medicine-test-screen .quiz-start-button,
 .medicine-test-screen select {
   margin-top: 0.8rem;
@@ -3985,19 +4525,20 @@ ul.sort-piece__text {
   margin: 0 0 0.6rem;
 }
 /* The six level chips share one row and shrink their text to fit a narrow phone. */
+/* The five levels share the row; where they no longer fit (a narrow phone, larger text or a
+   wider font) they wrap rather than being cut off (UR-S). */
 .scenario-level-chips {
-  flex-wrap: nowrap;
   gap: 0.3rem;
 }
 .scenario-level-chips .filter-chip {
   flex: 1 1 auto;
-  min-width: 0;
-  padding: 0.4rem 0.3rem;
-  font-size: clamp(0.7rem, 3vw, 0.9rem);
+  min-width: max-content;
+  padding: 0.4rem 0.5rem;
+  font-size: clamp(0.75rem, 3.4vw, 0.9rem);
   white-space: nowrap;
 }
 /* Larger text: rows of chips wrap instead of being cut off. */
-:root[data-text-size='large'] :is(.home-header .filter-chips, .scenario-level-chips) {
+:root[data-text-size='large'] .home-header .filter-chips {
   flex-wrap: wrap;
 }
 :root[data-text-size='large'] .home-header .filter-chip {
@@ -4285,4 +4826,213 @@ ul.sort-piece__text {
 /* Scenarios a manager recommended (MV-S): the scenarios colour down the side. */
 .scenario-card--recommended {
   border-left: 4px solid var(--family-scenarios);
+}
+
+/* Guideline of the day (feature 33): Today's study's card, as a link to the guideline, or with
+   two small buttons when it asks first. */
+a.today-study {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+div.today-study {
+  box-sizing: border-box;
+}
+.guideline-of-day__choices {
+  display: flex;
+  grid-column: 1 / span 2;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.guideline-of-day__choice {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+/* Guideline of the day reminder (feature 33): the shift times it uses, and on an iPhone how to
+   add the app to the Home Screen. */
+.reminder-shifts {
+  margin: 0 0 0.6rem;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+.install-prompt {
+  margin: 0.4rem 0 0.8rem;
+  padding: 0.8rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 14px;
+  background: var(--colour-green-soft);
+}
+.install-prompt p,
+.install-prompt ol {
+  margin: 0 0 0.5rem;
+}
+
+/* "Test this medicine"'s choice when the practice level misses some of the cards (MT-I). */
+.test-offer {
+  margin-top: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--pill-border);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+}
+.test-offer p {
+  margin: 0;
+}
+.test-offer .quiz-start-button,
+.test-offer .quiz-end-button {
+  margin-top: 0.8rem;
+}
+/* "Test again" above the level buttons at the end of a test (MT-J). */
+.test-again-label {
+  margin: 1.2rem 0 0;
+  color: var(--colour-muted);
+  font-weight: 600;
+}
+.test-option + .test-option {
+  margin-top: 0.6rem;
+}
+.test-again-label + .test-option {
+  margin-top: 0.6rem;
+}
+/* Nothing under the status buttons until the guideline is marked. */
+.marked-line:empty {
+  display: none;
+}
+
+/* Guideline of the day reminder: a picture of the address bar with the site settings icon
+   ringed, in the steps to allow blocked notifications (GD-40). */
+.address-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.35rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 999px;
+  background: var(--colour-surface);
+  font-size: 0.85rem;
+  color: var(--colour-muted);
+}
+.address-bar__icon {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 2px solid var(--colour-green);
+  border-radius: 50%;
+  color: var(--colour-text);
+}
+.address-bar__url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.permission-steps ol {
+  padding-left: 1.2rem;
+}
+
+/* The app's own "are you sure?" box (UR-M, src/askFirst.js): in the middle of the screen, the
+   safe choice filled, the other in red text. It rises in like other arriving things (MO-A). */
+.ask-first {
+  width: min(22rem, calc(100% - 2rem));
+  padding: 1.2rem 1.1rem 0.6rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 16px;
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
+  animation: ask-first-in var(--motion-settle) var(--motion-ease);
+}
+.ask-first::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.ask-first__question {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+.ask-first__detail {
+  margin: 0 0 1rem;
+  color: var(--colour-muted);
+  line-height: 1.45;
+}
+.ask-first__buttons {
+  display: grid;
+  gap: 0.2rem;
+}
+.ask-first__go {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--colour-danger-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--motion-press) var(--motion-ease);
+}
+.ask-first__go:active {
+  transform: scale(var(--press-scale));
+}
+@keyframes ask-first-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The note under a Google button (UR-N): one short line; "Why?" opens the rest. */
+.address-note {
+  margin: 0 0 0.8rem;
+  color: var(--colour-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.address-note summary {
+  list-style: none;
+  cursor: pointer;
+}
+.address-note summary::-webkit-details-marker {
+  display: none;
+}
+.address-note__why {
+  color: var(--colour-accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.address-note p {
+  margin: 0.3rem 0 0;
+}
+
+/* A password box with Show / Hide inside its right end (UR-P). */
+.password-field {
+  position: relative;
+  margin-bottom: 0.8rem;
+}
+.password-field .text-input {
+  margin-bottom: 0;
+  padding-right: 4.5rem;
+}
+.password-field__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 44px;
+  height: 100%;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The top bar of a running quiz keeps its colour and height without its link (UR-T). */
+.back-link--running {
+  user-select: none;
 }

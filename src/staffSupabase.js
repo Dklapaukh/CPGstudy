@@ -17,8 +17,9 @@ import { callDatabaseFunction, SignedOutError, DatabaseRefusedError } from './su
 import { signInFormProblem, authErrorMessage } from './accountForms.js';
 import { warningHtml } from './staffPage.js';
 import { escapeHtml } from './logic.js';
-import { MESSAGES, GOOGLE_ADDRESS_NOTE } from './constants.js';
-import { googleButtonMarkup } from './googleLogo.js';
+import { MESSAGES } from './constants.js';
+import { googleButtonMarkup, googleAddressNoteMarkup } from './googleLogo.js';
+import { passwordFieldMarkup } from './passwordField.js';
 
 /**
  * The sign-in form for a staff page. `isLoading` greys the buttons while waiting; `emailValue`
@@ -29,15 +30,14 @@ export function staffSignInHtml(message, isLoading, emailValue = '') {
   return `${warningHtml(message)}
     <h2 class="sign-in-heading">Sign in</h2>
     ${googleButtonMarkup('staff-google', isLoading)}
-    <p class="settings-hint">${escapeHtml(GOOGLE_ADDRESS_NOTE)}</p>
+    ${googleAddressNoteMarkup()}
     <p class="or-divider"><span>or with your study app email</span></p>
     <form class="sign-in-form" id="staff-sign-in-form" novalidate>
       <label class="signup-field" for="staff-email">Email</label>
       <input class="text-input" id="staff-email" type="email" autocomplete="email"
         autocapitalize="off" spellcheck="false" value="${escapeHtml(emailValue)}">
       <label class="signup-field" for="staff-password">Password</label>
-      <input class="text-input" id="staff-password" type="password"
-        autocomplete="current-password">
+      ${passwordFieldMarkup('staff-password', 'current-password')}
       <button class="button" type="submit"${disabled}>
         ${isLoading ? 'Signing in…' : 'Sign in'}</button>
     </form>`;

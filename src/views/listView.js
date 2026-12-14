@@ -1,8 +1,9 @@
 /*
  * The Guidelines tab home: a header (top bar, completion ring, random button, To learn row,
- * filters and search) above the sections, then the tab bar.
- * Drawn entirely from the state. Depends on state.js, guidelines.js, logic.js, templates.js and
- * guidelineQuizState.js (the most recent quiz score on each row).
+ * filters and search) above the sections, then the tab bar. Until today's Guideline of the day
+ * is done, its card takes the place of the ring and random button (feature 33, GD-38).
+ * Drawn entirely from the state. Depends on state.js, guidelines.js, logic.js, templates.js,
+ * guidelineOfDayCard.js and guidelineQuizState.js (the most recent quiz score on each row).
  */
 import { state } from '../state.js';
 import { guidelines, sections } from '../guidelines.js';
@@ -11,6 +12,7 @@ import {
   getStatus,
   guidelineMatches,
   isBestMatch,
+  searchSnippet,
   escapeHtml,
   ringArcs,
   suggestionCandidates,
@@ -18,7 +20,7 @@ import {
   markedTime,
   formatUpdatedDate,
 } from '../logic.js';
-import { aiNoticeHtml } from './templates.js';
+import { guidelineOfDayHtml } from './guidelineOfDayCard.js';
 import { queueRowHtml } from './queueView.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
 import { footerHtml, drawUpdateStatus } from './updateView.js';
@@ -54,7 +56,7 @@ function takeNewlyClosedRings(closedNow) {
 /** SVG ring: green arc for Complete, orange arc for Needs review, empty track for the rest. */
 function ringHtml(counts, total, sizeClass, justClosed, centreHtml = '') {
   const { completePercent, reviewPercent, isClosed } = ringArcs(counts, total);
-  const label = `${counts[STATUS.COMPLETE]} of ${total} complete, ${counts[STATUS.REVIEW]} to review`;
+  const label = `${counts[STATUS.COMPLETE]} of ${total} done, ${counts[STATUS.REVIEW]} to revisit`;
   const closedClass = isClosed ? ' completion-ring--closed' : '';
   const animateClass = justClosed ? ' completion-ring--just-closed' : '';
   const arc = (kind, percent, offset) =>
@@ -83,8 +85,8 @@ function progressHtml(counts, total, justClosed) {
   const centre = `<span class="completion-ring__percent">${percent}%</span>`;
   return `<div class="overall-progress">
     ${ringHtml(counts, total, 'completion-ring--large', justClosed, centre)}
-    <div class="progress-legend"><span>${counts[STATUS.COMPLETE]} of ${total} complete</span>
-    <span>${counts[STATUS.REVIEW]} to review</span>
+    <div class="progress-legend"><span>${counts[STATUS.COMPLETE]} of ${total} done</span>
+    <span>${counts[STATUS.REVIEW]} to revisit</span>
     <span>${counts[STATUS.INCOMPLETE]} not done</span></div>
     <button class="random-button" id="random-guideline-button" type="button"
       aria-label="Random guideline" title="Random guideline">${SHUFFLE_ICON}</button></div>`;
@@ -97,7 +99,7 @@ function progressHtml(counts, total, justClosed) {
 function homeHeaderHtml(counts, justClosed) {
   return `<header class="home-header">${topBarHtml()}
     <h1 class="visually-hidden">Guidelines</h1>
-    <div class="home-card">${progressHtml(counts, guidelines.length, justClosed)}${queueRowHtml()}</div>
+    <div class="home-card">${guidelineOfDayHtml() || progressHtml(counts, guidelines.length, justClosed)}${queueRowHtml()}</div>
     ${filtersHtml(counts, guidelines.length)}</header>`;
 }
 
@@ -107,7 +109,9 @@ function homeHeaderHtml(counts, justClosed) {
  * The listener is attached here (not in the shared click handler) so this file is self-contained.
  */
 function addRandomGuidelineButtonListener() {
-  app.querySelector('#random-guideline-button').addEventListener('click', () => {
+  const button = app.querySelector('#random-guideline-button');
+  if (!button) return; // the Guideline of the day card is showing instead
+  button.addEventListener('click', () => {
     const openSectionNames = [...app.querySelectorAll('details.section-group[open]')].map(
       (details) => details.dataset.section,
     );
@@ -122,8 +126,8 @@ function filtersHtml(counts, total) {
   const filters = [
     [FILTER.ALL, `All (${total})`],
     [FILTER.INCOMPLETE, `Incomplete (${counts[STATUS.INCOMPLETE]})`],
-    [FILTER.REVIEW, `Needs review (${counts[STATUS.REVIEW]})`],
-    [FILTER.COMPLETE, `Complete (${counts[STATUS.COMPLETE]})`],
+    [FILTER.REVIEW, `To revisit (${counts[STATUS.REVIEW]})`],
+    [FILTER.COMPLETE, `Done (${counts[STATUS.COMPLETE]})`],
   ];
   const chips = filters
     .map(
@@ -137,6 +141,16 @@ function filtersHtml(counts, total) {
       autocomplete="off">`;
 }
 
+/**
+ * While searching, under a row found by its text: the matching line with the search marked
+ * (UR-K). Such a row opens the guideline at that line (UR-L, `jump-to-match`). '' otherwise.
+ */
+function snippetHtml(snippet) {
+  if (!snippet) return '';
+  const { before, match, after } = snippet;
+  return `<span class="search-snippet">${escapeHtml(before)}<mark>${escapeHtml(match)}</mark>${escapeHtml(after)}</span>`;
+}
+
 /** One guideline row: status dot, title, number and, on the right, score and date. */
 function rowHtml(guideline) {
   const status = getStatus(state.entries, guideline.id);
@@ -148,8 +162,10 @@ function rowHtml(guideline) {
   const updatedTag = state.updatedGuidelineIds.has(guideline.id)
     ? ` <span class="updated-tag">${MESSAGES.UPDATED_TAG}</span>`
     : '';
-  return `<a class="guideline-row" href="#${guideline.id}"><i class="status-dot${dotClass}"></i>
-    <div class="guideline-row__text"><b>${escapeHtml(guideline.t)}${updatedTag}</b><small>CPG EAS ${guideline.n}${notesNote}</small></div>${rowMetaHtml(guideline.id, status)}</a>`;
+  const snippet = searchSnippet(guideline, state.searchText);
+  const jump = snippet ? ' data-action="jump-to-match"' : '';
+  return `<a class="guideline-row" href="#${guideline.id}"${jump}><i class="status-dot${dotClass}"></i>
+    <div class="guideline-row__text"><b>${escapeHtml(guideline.t)}${updatedTag}</b><small>CPG EAS ${guideline.n}${notesNote}</small>${snippetHtml(snippet)}</div>${rowMetaHtml(guideline.id, status)}</a>`;
 }
 
 /**
@@ -254,7 +270,7 @@ export function renderList() {
     ? `<div class="warning-message">${MESSAGES.STORAGE_BLOCKED}</div>`
     : '';
   app.innerHTML = `${demoBannerHtml()}${homeHeaderHtml(counts, newlyClosed.has(OVERALL_RING_NAME))}
-    <div class="page-padding">${warning}${aiNoticeHtml()}${sectionsHtml(newlyClosed)}${footerHtml()}</div>
+    <div class="page-padding">${warning}${sectionsHtml(newlyClosed)}${footerHtml()}</div>
     ${tabBarHtml(TAB.GUIDELINES)}`;
   app.querySelectorAll('details.section-group').forEach((details) => {
     if (state.openSections[details.dataset.section]) details.open = true;

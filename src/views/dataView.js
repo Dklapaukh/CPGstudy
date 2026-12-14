@@ -95,7 +95,7 @@ function guidelineTiles() {
     ? `${Math.round(bests.reduce((sum, best) => sum + best, 0) / bests.length)}%`
     : '–';
   return [
-    tileHtml(`${complete}<small>/${guidelines.length}</small>`, 'Guidelines complete'),
+    tileHtml(`${complete}<small>/${guidelines.length}</small>`, 'Guidelines done'),
     tileHtml(bests.length, 'Guideline quizzes played'),
     tileHtml(bests.filter((best) => best === PERFECT).length, 'Perfect scores'),
     tileHtml(average, 'Average best score'),

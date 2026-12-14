@@ -448,4 +448,14 @@ await fails('ed', 'select delete_account($1)', [ids.ed]);
 assert.equal((await as('ed', 'select delete_account($1) d', [ids.late]))[0].d, true);
 assert.equal((await db.query('select * from profiles where id = $1', [ids.late])).rows.length, 0);
 
+// Push subscriptions (feature 33): your own phones only.
+const pushRow = `insert into push_subscriptions (endpoint, p256dh, auth) values ($1, 'p', 'a')`;
+await as('ann', pushRow, ['https://push.example.org/ann']);
+assert.equal((await as('ann', 'select * from push_subscriptions')).length, 1);
+assert.equal((await as('ben', 'select * from push_subscriptions')).length, 0, 'not Ann’s phones');
+await fails('ann', pushRow, ['http://not-secure.example.org/ann']);
+assert.equal((await as(null, 'select * from push_subscriptions')).length, 0, 'none signed out');
+await as('ben', `delete from push_subscriptions`);
+assert.equal((await as('ann', 'select * from push_subscriptions')).length, 1, 'Ben removes none');
+
 console.log('schema checks passed');

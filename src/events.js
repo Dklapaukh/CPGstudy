@@ -6,20 +6,28 @@ import { showPendingCelebration, demoStreakTap } from './views/streakView.js';
 import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
 import { state } from './state.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
-import { showLogin, showSignup, returnToTracker, route } from './navigation.js';
+import { showLogin, showSignup, returnToTracker, route, refreshScreen } from './navigation.js';
 import { renderList } from './views/listView.js';
 import {
   recordEdit,
+  showUndoBar,
+  hideUndoBar,
   showSelectedStatus,
-  showNotePrompt,
+  showNotesArea,
   updateCommentHighlights,
   commentPointTexts,
   toggleCommentPoint,
   COMMENT_POINT_SELECTOR,
   toggleHeading,
   currentGuidelinePlace,
+  redrawTestLink,
 } from './views/detailView.js';
-import { refreshQueueViews, shownRelatedIds } from './views/queueView.js';
+import {
+  refreshQueueViews,
+  shownRelatedIds,
+  renderQueueScreen,
+  showQueuePicker,
+} from './views/queueView.js';
 import { getQueue, saveQueue, tickOffQueuedGuideline } from './queueState.js';
 import { saveMarkedTime } from './markedState.js';
 import { addToQueue, removeFromQueue } from './queue.js';
@@ -41,11 +49,18 @@ import {
   endSession,
   rateCurrentCard,
   saveQuizSetting,
+  endSessionEarly,
   startPractice,
   answerPracticeCard,
 } from './quizState.js';
 import { renderQuizScreen } from './views/quizView.js';
+import { openStudySettings } from './views/settingsView.js';
 import { TODAY_STUDY } from './todayStudy.js';
+import {
+  keepTodayGuideline,
+  chooseAnotherGuideline,
+  recordGuidelineOfDayDone,
+} from './guidelineOfDayState.js';
 import {
   startGuidelineQuiz,
   moveCardTo,
@@ -90,9 +105,12 @@ import { placesOf, glideFrom } from './views/glide.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
   STATUS,
+  MESSAGES,
+  MARKED_ENTRY_PREFIX,
   COMMENT_CONFIRMATION_MS,
   SEARCH_PAUSE_MS,
   GUIDELINE_QUIZ_HASH,
+  MEDICINE_TEST_HASH,
   QUIZ_HASH,
   MAX_QUEUE_SIZE,
   DEBRIEF_TEXTS,
@@ -116,24 +134,67 @@ function leaveSignup() {
 /**
  * Review or Complete was pressed: records the status and, every time, the date it was marked.
  * With no notes yet, Review opens the notes at once (a review means something to record, owner
- * 8 Dec 2026); Complete only offers "Add a note?", so the keyboard does not cover the page.
+ * 8 Dec 2026); Complete leaves them behind "Add a note", so the keyboard does not cover the page.
  */
 function changeStatus(button) {
-  const notes = byId('notes-input');
-  const status = button.dataset.status;
-  recordEdit(status, notes.value);
-  if (status !== STATUS.INCOMPLETE) saveMarkedTime(state.currentGuideline.id, Date.now());
-  showSelectedStatus(status);
-  if (status !== STATUS.INCOMPLETE) tickOffQueuedGuideline(state.currentGuideline.id);
-  refreshQueueViews();
-  const hasNoNotes = !notes.value;
-  if (status === STATUS.REVIEW && hasNoNotes) notes.focus();
-  showNotePrompt(status === STATUS.COMPLETE && hasNoNotes);
+  const id = state.currentGuideline.id;
+  const before = statusSnapshot(id);
+  // Tapping the selected button again clears the mark (UR-D).
+  const status =
+    button.dataset.status === before.status ? STATUS.INCOMPLETE : button.dataset.status;
+  applyStatus(status);
+  lastStatusChange = { id, before };
+  showUndoBar(MESSAGES.STATUS_CHANGED[status]);
+  if (status === STATUS.REVIEW && !byId('notes-input').value) focusNotes();
 }
 
-/** "Add a note?" was tapped: moves to the notes box and hides the prompt. */
+// The change the Undo bar would take back: the guideline and what it was before (UR-D).
+let lastStatusChange = null;
+
+/** What Undo needs to put back: the status, when it was marked and the Learn next list. */
+function statusSnapshot(id) {
+  const marked = state.entries[MARKED_ENTRY_PREFIX + id];
+  return {
+    status: getStatus(state.entries, id),
+    markedAt: marked ? Number(marked.n) || 0 : 0,
+    queue: getQueue(),
+  };
+}
+
+/** Saves `status` for the open guideline; marking also dates it and ticks it off Learn next. */
+function applyStatus(status) {
+  const id = state.currentGuideline.id;
+  recordEdit(status, byId('notes-input').value);
+  if (status !== STATUS.INCOMPLETE) {
+    saveMarkedTime(id, Date.now());
+    recordGuidelineOfDayDone(id);
+    tickOffQueuedGuideline(id);
+  }
+  showSelectedStatus(status);
+  refreshQueueViews();
+}
+
+/**
+ * Undo: puts back the status, the marked date and the Learn next list from before the last change.
+ * A Guideline of the day it counted for stays counted.
+ */
+function undoStatus() {
+  const change = lastStatusChange;
+  lastStatusChange = null;
+  hideUndoBar();
+  if (!change || !state.currentGuideline || state.currentGuideline.id !== change.id) return;
+  recordEdit(change.before.status, byId('notes-input').value);
+  saveMarkedTime(change.id, change.before.markedAt);
+  if (JSON.stringify(getQueue()) !== JSON.stringify(change.before.queue)) {
+    saveQueue(change.before.queue);
+  }
+  showSelectedStatus(change.before.status);
+  refreshQueueViews();
+}
+
+/** "Add a note" was tapped (or Review marked with no note): opens the notes box and moves to it. */
 function focusNotes() {
-  showNotePrompt(false);
+  showNotesArea(true);
   byId('notes-input').focus();
 }
 
@@ -146,7 +207,7 @@ function changeQueue(newQueue) {
 }
 
 /**
- * Adds guidelines to Learn next. Each one added shows "✓ Added" once, and the home card's count
+ * Adds guidelines to Learn next. Each one added shows its ✓ with a bump once (UR-G), and the home card's count
  * bumps the next time it is drawn (plan 14 item 11, docs/motion.md).
  */
 function addGuidelinesToQueue(guidelineIds) {
@@ -160,6 +221,11 @@ function addGuidelinesToQueue(guidelineIds) {
 }
 
 const addGuidelineToQueue = (button) => addGuidelinesToQueue([button.dataset.id]);
+/** A guideline was tapped in the Learn next screen's picker: closes it and adds the guideline (UR-H). */
+const pickForQueue = (button) => {
+  showQueuePicker(false);
+  addGuidelinesToQueue([button.dataset.guideline]);
+};
 const addAllRelatedToQueue = () => addGuidelinesToQueue(shownRelatedIds());
 /* ---------- Scenarios ---------- */
 
@@ -359,6 +425,7 @@ function changeSearchText(input) {
 const PICKER_SCREENS = {
   'guideline-quiz': () => renderGuidelineQuizScreen(),
   'sort-first': () => renderSortQuizScreen(),
+  'queue-add': () => renderQueueScreen(true),
 };
 
 /** Records a guideline picker's search text and redraws its screen once typing has paused. */
@@ -485,6 +552,12 @@ function startTodayStudy(button) {
   location.hash = GUIDELINE_QUIZ_HASH;
 }
 
+/** A Guideline of the day choice that changes the card: saves it, then redraws the screen. */
+const changeGuidelineOfDay = (change) => () => {
+  change();
+  refreshScreen();
+};
+
 /**
  * "Quiz this guideline" on a guideline: remembers where the student is on the page, starts that
  * guideline's quiz and opens the quiz screen. Coming back is handled by route().
@@ -495,6 +568,42 @@ function quizOpenGuideline() {
   state.guidelineQuizChoice = state.currentGuideline.id;
   startGuidelineQuiz(state.currentGuideline.id);
   location.hash = GUIDELINE_QUIZ_HASH;
+}
+
+/**
+ * Starts a medicine guideline's Medicine test (MT-H): as quizOpenGuideline, at the chosen
+ * practice level or at the level given ('' for every card, MT-I, MT-J).
+ */
+function testMedicineFromGuideline(level) {
+  if (!state.currentGuideline) return;
+  state.medicineTestReturn = currentGuidelinePlace();
+  state.medicineTestChoice = state.currentGuideline.id;
+  startMedicineTest(state.currentGuideline.id, Math.random, level);
+  location.hash = MEDICINE_TEST_HASH;
+}
+
+/**
+ * "Test this medicine": starts the test, or, when the practice level misses some of the
+ * medicine's cards, opens or closes the choice of level (MT-I, MT-J).
+ */
+function testOpenMedicine(button) {
+  const offer = document.getElementById('test-offer');
+  if (!offer) {
+    testMedicineFromGuideline();
+    return;
+  }
+  offer.hidden = !offer.hidden;
+  button.setAttribute('aria-expanded', String(!offer.hidden));
+}
+
+/**
+ * The answer to "What is your practice level?" under "Test this medicine" (PL-B): saves it,
+ * then starts the test, or opens the choice of each level's test when that level misses cards.
+ */
+function testSetLevel(button) {
+  saveQuizSetting('practiceLevel', button.dataset.level);
+  redrawTestLink();
+  testOpenMedicine(document.querySelector('[data-action="test-this-medicine"]'));
 }
 
 /* ---------- Demo streak ---------- */
@@ -547,15 +656,26 @@ const clickActions = {
   'signup-back': leaveSignup,
   'streak-demo-tap': () => demoStreakTap(toggleDemoStreak),
   'back-to-tracker': returnToTracker,
+  // A search result found by its text: the link opens the guideline, at the line (UR-L).
+  'jump-to-match': (row) => {
+    state.searchJump = { id: row.getAttribute('href').slice(1), text: state.searchText };
+  },
   'set-filter': (element) => {
     state.filter = element.dataset.filter;
     renderList();
   },
   'set-status': changeStatus,
+  'undo-status': undoStatus,
   'focus-notes': focusNotes,
   'add-to-queue': addGuidelineToQueue,
   'add-all-to-queue': addAllRelatedToQueue,
   'remove-from-queue': removeGuidelineFromQueue,
+  'queue-picker-open': () => {
+    showQueuePicker(true);
+    app.querySelector('.queue-picker')?.scrollIntoView?.();
+  },
+  'queue-picker-close': () => showQueuePicker(false),
+  'queue-pick': pickForQueue,
   'scenario-level': (button) => setScenarioLevel(button.dataset.value),
   'scenario-finish': () => showScenarioDebrief(state.scenarioReturn),
   'scenario-finish-cancel': () => showScenarioDebrief(null),
@@ -569,7 +689,8 @@ const clickActions = {
     markJustChanged('quiz-card-next');
     rateCurrentCard(button.dataset.rating);
   }),
-  'quiz-end': changeQuiz(endSession),
+  'quiz-end': changeQuiz(endSessionEarly),
+  'quiz-daily-amounts': () => openStudySettings(),
   'quiz-finish-done': changeQuiz(endSession),
   'quiz-practise': changeQuiz(() => {
     const select = byId('quiz-practice-medicine');
@@ -580,7 +701,12 @@ const clickActions = {
     answerPracticeCard(button.dataset.rating);
   }),
   'quiz-this-guideline': quizOpenGuideline,
+  'test-this-medicine': testOpenMedicine,
+  'test-this-medicine-level': (button) => testMedicineFromGuideline(button.dataset.level),
+  'test-this-medicine-set-level': testSetLevel,
   'today-study': startTodayStudy,
+  'guideline-of-day-anyway': changeGuidelineOfDay(keepTodayGuideline),
+  'guideline-of-day-another': changeGuidelineOfDay(chooseAnotherGuideline),
   'guideline-quiz-start': changeGuidelineQuiz(startChosenGuidelineQuiz, true),
   'guideline-quiz-random': changeGuidelineQuiz(startRandomGuidelineQuiz, true),
   'guideline-quiz-up': changeGuidelineQuiz((button) => moveCardBy(cardIndexOf(button), -1)),
@@ -620,7 +746,12 @@ const clickActions = {
   'test-check': changeMedicineTest(marking(checkTicks)),
   'test-pick': changeMedicineTest(marking((button) => pickTestChoice(optionIndexOf(button)))),
   'test-next': changeMedicineTest(nextTestQuestion, true),
-  'test-again': changeMedicineTest(() => startMedicineTest(state.medicineTest.medicineId), true),
+  // A level button (MT-J) tests that level; the single Test again repeats the same one.
+  'test-again': changeMedicineTest((button) => {
+    const { medicineId, level } = state.medicineTest;
+    const chosen = 'level' in button.dataset ? button.dataset.level : level;
+    startMedicineTest(medicineId, Math.random, chosen);
+  }, true),
   'test-end': changeMedicineTest(() =>
     askOrEnd(state.medicineTest, medicineTestHasAnswers, endMedicineTest),
   ),
@@ -634,7 +765,7 @@ function handleInput(event) {
   if (event.target.id === 'notes-input') {
     recordEdit(getStatus(state.entries, state.currentGuideline.id), event.target.value);
     updateCommentHighlights();
-    if (event.target.value) showNotePrompt(false);
+    showNotesArea(true);
   }
 }
 

@@ -10,10 +10,16 @@ import { attachEventListeners } from './events.js';
 import { route, showLogin, openDemo, signOut, refreshScreen } from './navigation.js';
 import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
+import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
 import { loadMentorsOnce } from './mentorEvents.js';
 import { refreshTabBar } from './views/tabBar.js';
-import { SCREEN, BACKGROUND_SYNC_INTERVAL_MS, IS_PREVIEW } from './constants.js';
+import {
+  SCREEN,
+  BACKGROUND_SYNC_INTERVAL_MS,
+  IS_PREVIEW,
+  SERVICE_WORKER_FILE,
+} from './constants.js';
 
 /** Starts the app: appearance, sync, listeners, then the first screen. */
 function startApp() {
@@ -25,6 +31,7 @@ function startApp() {
   applyTheme();
   setSyncHandlers({ refreshScreen, signOut });
   attachEventListeners();
+  listenForPasswordToggles();
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
@@ -47,6 +54,18 @@ function startApp() {
   recordLoadedContent();
   openFirstScreen();
   checkForUpdate();
+  registerServiceWorker();
+}
+
+/**
+ * Registers the service worker on every visit (UR-A), so the app can be installed and opens
+ * offline. After the page has loaded, so keeping the files never slows the first screen.
+ */
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const register = () => navigator.serviceWorker.register(SERVICE_WORKER_FILE).catch(() => {});
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
 }
 
 /** The first screen: a Google sign-in coming back, the saved tracker, sign-in or the demo. */

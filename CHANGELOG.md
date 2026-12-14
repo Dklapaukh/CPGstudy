@@ -3,7 +3,97 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-14 (Guideline of the day, Settings restyle, UX review, Related card)
+
+- 2026-12-14: Related card: thick outline, thin tile outlines, full titles, + beside the number
+  (RG-H). Guideline arrows sit level with the middle of each point (RG-G).
+- 2026-12-14: Related card is white with coloured outlines, Done tiles filled and square (RG-E); a
+  related ✓ fills like Done and tapping it takes the guideline off Learn next (RG-F).
+- 2026-12-14: Related guidelines is a green "Up next" card: set tiles with round number chips and a
+  Done ring (RG-A to RG-C). Guideline points' arrows lose their circles (RG-D).
+- 2026-12-14: Guideline page: To revisit, Done and Quiz this guideline only after the text, none
+  under the title (UR-U, UR-V). Paramedics get the Midazolam Eclampsia dose card (Z23).
+- 2026-12-13: Theme follows the phone until chosen; AI notice only on sign-in, Settings and guideline
+  pages; Scenarios level chips wrap; End is the one way out of a running quiz (UR-Q to UR-T).
+- 2026-12-13: Sign-up: named "CPG Study", short Google note with "Why?", shift optional, Show on
+  passwords, clearer header text in dark mode. Plain pop-ups now the app's own box (UR-M to UR-P).
+- 2026-12-13: Search: a guideline found by its text shows the matching line with the words marked
+  (UR-K); tapping it opens the guideline at that line, highlighted for 2 s (UR-L).
+- 2026-12-13: Medicine test: a point's conditions show as "»" bullets under it (UR-I), and wrong
+  answers are picked of similar length, so the longest is rarely the right one (UR-J).
+- 2026-12-13: The Learn next screen has its title and the tab bar, and "Add a guideline" opens a
+  picker (search or sections) to add any guideline, also when the list is empty (UR-H).
+
+- 2026-12-13: Related guidelines add to Learn next with a small + icon (a ✓ once added); "Add all"
+  is a small button by the heading (UR-G).
+
+- 2026-12-13: A guideline's notes box stays closed behind "Add a note" until there is a note, and
+  "Updated" and "Saved" show only under a note (UR-E, UR-F).
+
+- 2026-12-13: A guideline's Review and Complete are now To revisit and Done, also under the title;
+  tapping the chosen one clears it, and every change offers Undo for 5 seconds (UR-D).
+
+- 2026-12-13: Ending a Medicines quiz session early shows a plain summary (cards done, left for later);
+  the per-day amounts moved to Settings › Study, with a link from the quiz (UR-B, UR-C).
+
+- 2026-12-13: New reminder key pair: the app's public push key is replaced; the private half is
+  the `VAPID_PRIVATE_KEY` Edge Function secret (GD-E, plan 8.4 item 20).
+
+- 2026-12-13: The app opens without signal after its first visit and can be installed: it loads
+  from the internet first and uses the copy on the phone only offline or after 4 s (UR-A).
+
+- 2026-12-13: The reminder says to tap Allow before asking; when notifications are blocked it shows
+  where to allow them for your phone, then turns on by itself once they are (GD-39 to GD-41).
+
+- 2026-12-13: Sign-up asks your practice level after your shift (it sets which medicines and doses
+  you are tested on), also after a first Google sign-in (PL-C).
+
+- 2026-12-13: Practice level (ATP) in Settings › General › Study; "Test this medicine" asks for it
+  once if you never chose one, then starts the test (PL-A, PL-B).
+
+- 2026-12-13: Settings › General in the "Clinical clean" look (SR-A to SR-F): headed cards, icon
+  rows with their values, Theme and Text size buttons and an always-open Account card.
+
+- 2026-12-13: A guideline shows "Saved" only after you change something on it, and no "press Review
+  or Complete" instructions under the buttons.
+
+- 2026-12-13: A medicine's test offers every level's test with its card count when your level misses
+  cards, and offers them again under "Test again" (MT-J).
+
+- 2026-12-13: "Test this medicine" shows at every level, offering a short or full test when the level
+  misses cards; no subtitle on it or line under the guideline of the day (MT-I).
+
+- 2026-12-13: A medicine guideline has "Test this medicine" below its notes, which starts its
+  Medicine test and leads back to the guideline (MT-H).
+
+- 2026-12-13: Guideline of the day also replaces the Guidelines tab's ring and Random button until
+  done; medicines are back in, done by marking or their Medicine test (GD-37, GD-38).
+
+- 2026-12-13: Guideline of the day takes Today's study's place until done (marked or its quiz
+  finished), opens the guideline, and leaves out the medicines (GD-33 to GD-36).
+
+- 2026-12-12: Guideline of the day built (GD-A to GD-E, GD-24 to GD-32 recorded); reminder waits for
+  the owner's Supabase steps (plan 8.4 item 20).
+
+- 2026-12-12: Guideline of the day GD-E: `push_subscriptions` table, the `guideline-reminder` Edge
+  Function (same rules as the app, empty VAPID push) and its 15-minute `pg_cron` schedule.
+
+- 2026-12-12: Guideline of the day GD-D: "Remind me during my shift" in Settings (each roster's
+  shift times, part time, each weekday's shift, chosen days off at a chosen time).
+
+- 2026-12-12: Tidy-up: the pure roster rules moved from `src/daysOffState.js` to `src/roster.js`
+  (no change in behaviour), so the reminder Edge Function can use them.
+
+- 2026-12-12: Guideline of the day GD-C: web app manifest and icons (Add to Home Screen), a
+  service worker that only shows reminders, and the iPhone prompt rules.
+
+- 2026-12-12: Guideline of the day GD-B: the card at the top of Activities (outline, Read the
+  guideline, the whole quiz or "I've read it", offer or swap if reviewed lately), saved per day.
+
+- 2026-12-12: Guideline of the day GD-A: the daily pick (06:00 NZ, shuffled runs with no repeats
+  until every guideline has had its turn), the 2-week offer and the list of all 180 guidelines.
+- 2026-12-12: Planned Guideline of the day (feature 33, `docs/guideline-of-the-day.md`), owner's
+  decisions GD-7 to GD-23 recorded (random daily pick, reminders on chosen days off); ready to build.
 
 ## Release 2026-12-12 (whole-app check fixes)
 

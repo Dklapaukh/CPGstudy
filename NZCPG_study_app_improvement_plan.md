@@ -69,7 +69,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 15   | Demo on first visit and self sign-up (Make an account)          | Built and live 18 Nov 2026               |
 | 16   | Gamification: "X of Y mastered" on the Medicines quiz           | Built 18 Nov 2026 (GM-A)                 |
 | 17   | "Pick the guideline" quiz (sort pieces of 2 or 3 related guidelines) | Built 18 Nov 2026 (PG-A to PG-H)    |
-| 18   | Medicine test (a whole medicine as multiple choice)             | Built 18 Nov 2026 (MT-A to MT-F)         |
+| 18   | Medicine test (a whole medicine as multiple choice)             | Built 18 Nov 2026 (MT-A to MT-F); MT-H to J |
 | 19   | Scenarios: 40, filters, Finish and debrief, editor page         | Built 19 Nov 2026 (SC-A to SC-D)         |
 | 20   | Reviewing scenarios on the editor page; levels each suits       | Built 24 Nov 2026 (SC-H, SC-I)           |
 | 21   | Scenario levels, openings, variation cards and competency ratings, `docs/scenario-variations.md` | Built 26 Nov 2026 (SC-N to SC-P, SC-R, SC-U); SC-Q dropped |
@@ -84,6 +84,8 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
+| 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder waits for 8.4 item 20; GD-F later |
+| 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 
 ### 8.2 Decisions
 
@@ -108,13 +110,8 @@ Decisions across the whole app:
 
 ### 8.3 Open decisions (owner)
 
-1. **Feature 11: Midazolam for eclampsia at Paramedic level.** CPG 1.1 limits Paramedics to
-   "seizures, acute behavioural disturbance and care during last days of life", so the card
-   "Midazolam – Eclampsia – Dose" (CPG 8.4) is left out for Paramedics, because the word
-   "seizures" is not in its title.
-   Option A: an eclamptic seizure is a seizure: show the card to Paramedics (one entry in
-   `content/practice-level-overrides.js`).
-   Option B: leave it as built: Paramedics do not get the Eclampsia card.
+None. (Midazolam for eclampsia at Paramedic level: Option A chosen 14 Dec 2026, Z23 in
+`docs/medicines-quiz.md`.)
 
 ### 8.4 Owner's to-do list
 
@@ -144,7 +141,33 @@ says it is done.
     (`assign_mentor`, `unassign_mentor`) to the live Supabase through the owner's connector.
 17. Done 11 Dec 2026: the owner checked MV-N on the preview; released with item 18.
 
-**Supabase checks (Supabase > SQL Editor)**
+**Guideline of the day (feature 33)**
+
+19. Optional, any time: leave guidelines out of Guideline of the day (GD-20, GD-22). Every one
+    is in until then. Open the Claude Sheet "Guideline of the day: pick the guidelines"
+    (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick "Leave out" for each one to drop,
+    then tell Claude "the guideline list is done"; Claude reads the ticks.
+20. Before trying the reminder on the preview (GD-E), in this order:
+    a. Start a chat with "Set up the Guideline of the day reminder in Supabase". Claude adds the
+       `push_subscriptions` table and deploys the `guideline-reminder` Edge Function through your
+       Supabase connector; approve both when asked (auto mode blocked them on 12 Dec 2026).
+    b. In that chat Claude also makes a new reminder key pair, puts its public half in the app
+       (`PUSH_PUBLIC_KEY`) and shows you the private half once. Supabase > Edge Functions >
+       Secrets > Add new secret: name `VAPID_PRIVATE_KEY`, value that private half. Save. Keep it
+       nowhere else.
+       (a and b done 13 Dec 2026, with the 15-minute schedule from `reminder-schedule.sql`.)
+    c. Supabase > Project Settings > API Keys > Secret keys: copy the "default" key. In the SQL
+       editor run `select vault.create_secret('PASTE-SECRET-KEY', 'reminder_secret_key');` with
+       the key in place of `PASTE-SECRET-KEY`. The schedule then starts working.
+    d. On your phone, open the preview (on an iPhone: Share, Add to Home Screen, open it from the
+       icon), set a roster, then Settings > Guideline of the day reminder > Turn on.
+
+**Released 14 Dec 2026**
+
+21. Done 14 Dec 2026: the owner checked the guideline page and Related guidelines card (old item
+    26) on the preview and released everything on `dev`: Guideline of the day (feature 33),
+    the Settings restyle (feature 34), UX review Phases 1 to 4 (old items 21 to 25, UR-A to
+    UR-V), Z23 and RG-A to RG-H.
 
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
@@ -255,7 +278,7 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (8 Dec 2026).** Features 1 to 26 are live on `main`; everyone signs in through Supabase
+**Now (14 Dec 2026).** Features 1 to 26 are live on `main`; everyone signs in through Supabase
 (feature 25, `docs/supabase.md`). Released 8 Dec 2026 after the owner's review on the preview:
 UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J, CM-A;
 `docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
@@ -265,7 +288,10 @@ addresses. Released 11 Dec 2026 after the owner's checks on the preview: the men
 (SB-Q). Released 11 Dec 2026 (evening): custom rosters (feature 24, ST-M to ST-O: a custom
 cycle or days of the week, the Settings group renamed "Roster") and the Content Security Policy
 with the `npm-audit` check (feature 27, SEC-D, SEC-E). Released 12 Dec 2026: the
-whole-app check fixes (feature 32, AC-A to AC-D).
+whole-app check fixes (feature 32, AC-A to AC-D). Released 14 Dec 2026 after the owner's
+check on the preview: Guideline of the day (feature 33; the reminder waits for 8.4 item 20),
+the Settings restyle (feature 34), the UX review (UR-A to UR-V, record in
+`docs/list-and-settings.md`), Z23 and the Related guidelines card (RG-A to RG-H).
 
 **Next.**
 
@@ -285,5 +311,8 @@ whole-app check fixes (feature 32, AC-A to AC-D).
    page changes (MV-N to MV-S, `docs/manager.md`) were released 11 Dec 2026 (late evening).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
+7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): live 14 Dec 2026; the
+   reminder starts once the owner finishes 8.4 item 20. GD-F (team totals in the manager view)
+   later.
 
-Open owner questions: 8.3 item 1.
+Open owner questions: none.

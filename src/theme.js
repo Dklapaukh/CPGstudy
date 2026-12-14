@@ -5,12 +5,16 @@
  */
 import { THEME_STORAGE_KEY, TEXT_SIZE_STORAGE_KEY, FONT_STORAGE_KEY } from './constants.js';
 
-/** The three settings; each one's first choice is the default. */
+/**
+ * The three settings. Each one's default is `defaultChoice`, or else its first choice. The theme
+ * follows the phone until one is chosen (UR-Q), though Light is still listed first.
+ */
 export const APPEARANCE = {
   theme: {
     label: 'Theme',
     storageKey: THEME_STORAGE_KEY,
     choices: { light: 'Light', dark: 'Dark', phone: 'Match my phone' },
+    defaultChoice: 'phone',
   },
   textSize: {
     label: 'Text size',
@@ -35,7 +39,7 @@ let followsPhone = false;
 
 /** The current choice of a setting ('theme', 'textSize' or 'font'). */
 export function getAppearance(name) {
-  const { storageKey, choices } = APPEARANCE[name];
+  const { storageKey, choices, defaultChoice } = APPEARANCE[name];
   let value = chosen[name];
   if (!value) {
     try {
@@ -44,7 +48,8 @@ export function getAppearance(name) {
       // Blocked storage: the default below.
     }
   }
-  return Object.hasOwn(choices, value ?? '') ? value : Object.keys(choices)[0];
+  if (Object.hasOwn(choices, value ?? '')) return value;
+  return defaultChoice || Object.keys(choices)[0];
 }
 
 /** Saves a choice on this device and applies it at once. */

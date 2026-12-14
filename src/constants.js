@@ -91,12 +91,18 @@ export const BLOCK = {
 export const MESSAGES = {
   NO_SIGNAL: 'Couldn’t reach the server. Check your signal and try again.',
   GENERIC_ERROR: 'Something went wrong. Please try again.',
-  UNSENT_CHANGES:
-    'Some changes haven’t uploaded yet. If you switch now they will be lost. Switch anyway?',
+  // Asked in the app's own box (UR-M) before switching or signing out with unsent edits.
+  UNSENT_CHANGES: {
+    question: 'Switch with changes not uploaded?',
+    detail: 'Some changes haven’t uploaded yet. If you switch now they will be lost.',
+    keepLabel: 'Stay',
+    goLabel: 'Switch anyway',
+  },
   STORAGE_BLOCKED:
     'This browser is blocking saved data, so changes can’t be kept on this phone while offline.',
   NAME_NEEDED: 'Please type your name first.',
   SHIFT_NEEDED: 'Please choose your shift (or "Not on a shift roster").',
+  LEVEL_NEEDED: 'Please choose your practice level (or "All levels").',
   EMAIL_NEEDED: 'Please type your email address.',
   RESET_EMAIL_NEEDED:
     'Type the email you sign in with above, then tap “Ask the owner to reset it” again.',
@@ -134,7 +140,13 @@ export const MESSAGES = {
     'This app was made with AI and may contain mistakes. Use it for study only. For clinical ' +
     'work, always use the official NZCPG app.',
   FEEDBACK_LINK: 'Report a mistake or request',
-  MARKED_PREFIX: { [STATUS.REVIEW]: 'Marked for review', [STATUS.COMPLETE]: 'Marked complete' },
+  MARKED_PREFIX: { [STATUS.REVIEW]: 'Marked to revisit', [STATUS.COMPLETE]: 'Marked done' },
+  // What the Undo bar says after a status change on a guideline (UR-D).
+  STATUS_CHANGED: {
+    [STATUS.INCOMPLETE]: 'Mark cleared',
+    [STATUS.REVIEW]: 'Marked to revisit',
+    [STATUS.COMPLETE]: 'Marked done',
+  },
 };
 
 // Medicines quiz (flashcards with spaced repetition). Progress is stored through the backend as
@@ -356,7 +368,11 @@ export const DEMO_TRACKER_LABEL = 'demo';
 // public by design; the database's row level security rules are what keep data private.
 export const SUPABASE_URL = 'https://ntivdqtfkczabisjbzeh.supabase.co';
 // Shown under each Google button: Google names the sign-in service's address, not the app.
-export const GOOGLE_ADDRESS_NOTE = `Google will say you’re continuing to ${new URL(SUPABASE_URL).host}. That’s this app’s sign-in service (Supabase), so it’s safe to continue. Google shares only your name and email.`;
+// The note under each Google button: one short line, with "Why?" opening the rest (UR-N).
+export const GOOGLE_ADDRESS_NOTE = {
+  short: `Google may show a ${new URL(SUPABASE_URL).host} address.`,
+  why: 'That’s this app’s sign-in service (Supabase), so it’s safe to continue. Google shares only your name and email.',
+};
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
 // The signed-in Supabase session (its tokens), and an old passcode found on this phone at the
 // switch-over, offered back in the "old passcode" step.
@@ -439,3 +455,54 @@ export const DAYS_OFF_MARKED_KEPT = 500;
 
 // Two taps closer together than this are a double tap; a single tap waits this long.
 export const DOUBLE_TAP_MS = 300;
+
+// Guideline of the day (feature 33, docs/guideline-of-the-day.md): one extra entry (note = JSON
+// { days: { day number: { id, ... } } }), the last GUIDELINE_OF_DAY_DAYS_KEPT days kept.
+export const GUIDELINE_OF_DAY_ENTRY_ID = 'guideline-of-day';
+export const GUIDELINE_OF_DAY_DAYS_KEPT = 90;
+// The day turns over at 06:00 New Zealand time for everyone, so a night shift sees one guideline
+// (GD-18).
+export const GUIDELINE_OF_DAY_TIME_ZONE = 'Pacific/Auckland';
+export const GUIDELINE_OF_DAY_START_HOUR = 6;
+// Someone who reviewed today's guideline this recently is offered another (GD-7).
+export const GUIDELINE_OF_DAY_REVIEWED_DAYS = 14;
+// The first day of the first run through the list; no guideline repeats until a run is done
+// (owner, 12 Dec 2026).
+export const GUIDELINE_OF_DAY_FIRST_DAY = '2026-12-13';
+// Guideline of the day reminders (feature 33, GD-C to GD-E): web push. The public key pairs with
+// the private key kept as an Edge Function secret (never in the repo); public by design.
+export const PUSH_PUBLIC_KEY =
+  'BKpLvkigrTE0IOLw-LHytJVMyrg9G4i4IXiZFYAMTEZ4svqid_RvDMaUXfPUssd53Aw0sOZJgPWS8H17goCZCzI';
+export const SERVICE_WORKER_FILE = 'sw.js';
+
+// How long the Undo bar stays after a guideline's status changes (UR-D), in milliseconds.
+export const UNDO_SHOW_MS = 5000;
+// The iPhone "Add to Home Screen" prompt: once closed it stays away this long (GD-C).
+export const INSTALL_PROMPT_CLOSED_KEY = `${KEY_PREFIX}cpg-install-prompt-closed-v1`;
+export const INSTALL_PROMPT_QUIET_DAYS = 30;
+// Shift times for the reminder (owner, 12 Dec 2026, GD-10, GD-14 to GD-16), never typed by
+// users. 4 on, 4 off and 3 on, 3 off by day of the cycle; days of the week early or late.
+export const FOUR_FOUR_SHIFT_TIMES = [
+  { start: '06:00', end: '18:00' },
+  { start: '06:00', end: '18:00' },
+  { start: '18:00', end: '06:00' },
+  { start: '18:00', end: '06:00' },
+];
+export const THREE_THREE_SHIFT_TIMES = [
+  { start: '06:00', end: '18:00' },
+  { start: '10:00', end: '22:00' },
+  { start: '21:00', end: '07:00' },
+];
+export const WEEKLY_SHIFT = { EARLY: 'early', LATE: 'late' };
+export const WEEKLY_SHIFT_TIMES = {
+  early: { start: '08:30', end: '16:30' },
+  late: { start: '16:30', end: '00:30' },
+};
+// The reminder comes this long into the shift (GD-19); a late run of the sender still sends it
+// up to REMINDER_LATE_LIMIT_MINUTES after, but no later.
+export const REMINDER_AFTER_START_MINUTES = 120;
+export const REMINDER_LATE_LIMIT_MINUTES = 180;
+// The reminder settings, synced like any entry (note = JSON { on, daysOff, offTime }).
+export const REMINDER_ENTRY_ID = 'guideline-of-day-reminder';
+// Days-off reminders come at one time the user chooses, on the hour (GD-23).
+export const DAYS_OFF_REMINDER_TIME = { DEFAULT: '10:00', FIRST_HOUR: 7, LAST_HOUR: 21 };

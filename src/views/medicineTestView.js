@@ -2,8 +2,9 @@
  * The Medicine test screen (address #medicine-test) and its button in the Quiz choice. Drawn
  * from state.medicineTest: the practice level and medicine pickers, one question, or the score
  * at the end with the best score.
+ * Opened from a medicine guideline's "Test this medicine" (MT-H), its links lead back there.
  * Depends on state.js, logic.js, quizState.js, quizView.js, medicineTest.js,
- * medicineTestState.js and constants.js.
+ * medicineTestState.js, endCheck.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
@@ -11,12 +12,14 @@ import { quizMedicines, getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
 import { TICK } from './quizMarkup.js';
 import { TEST_KIND, isRightAnswer } from '../medicineTest.js';
-import { currentTestQuestion, bestTestScore } from '../medicineTestState.js';
-import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { currentTestQuestion, bestTestScore, medicineTestOptions } from '../medicineTestState.js';
+import { levelsLabel } from '../practiceLevels.js';
+import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
+import { medicineTestHasAnswers } from '../endCheck.js';
 
 const app = document.getElementById('app');
 const BLANK = '____';
@@ -59,8 +62,22 @@ function blankLineHtml(question) {
   )}</p>`;
 }
 
-/** An option's text, escaped; a point kept with its conditions shows one condition per line. */
-const optionTextHtml = (option) => option.split('\n').map(escapeHtml).join('<br>');
+/**
+ * An option's text, escaped. A point kept with its conditions shows them under it as indented
+ * bullets with the guideline's "»" marker (UR-I). Spans, not a list: a button holds no blocks.
+ */
+function optionTextHtml(option, mark = '') {
+  const [first, ...conditions] = option.split('\n').map(escapeHtml);
+  const point = mark + first; // the mark ("Missed: ") stays on the point's line
+  if (!conditions.length) return point;
+  const lines = conditions
+    .map(
+      (line) =>
+        `<span class="option-line"><i class="option-line__marker" aria-hidden="true">»</i><span>${line}</span></span>`,
+    )
+    .join('');
+  return `<span class="option-text">${point}<span class="option-lines">${lines}</span></span>`;
+}
 
 /** One point of a tick question: a toggle, or once checked marked in words and colour. */
 function tickOptionHtml(question, option, index, test) {
@@ -81,7 +98,7 @@ function tickOptionHtml(question, option, index, test) {
     mark = '✗ Not this one: ';
     modifier = ' choice-button--wrong';
   }
-  return `<button class="choice-button${modifier}" type="button" disabled>${mark}${optionTextHtml(option)}</button>`;
+  return `<button class="choice-button${modifier}" type="button" disabled>${optionTextHtml(option, mark)}</button>`;
 }
 
 /** One choice of a choice question: a button, or once picked marked right or wrong. */
@@ -96,7 +113,7 @@ function choiceOptionHtml(question, option, index, test) {
   if (isAnswer)
     modifier = isPicked ? ' choice-button--right' : ' choice-button--right choice-button--missed';
   const mark = isAnswer ? `${TICK} ` : isPicked ? '✗ ' : '';
-  return `<button class="choice-button${modifier}" type="button" disabled>${mark}${optionTextHtml(option)}</button>`;
+  return `<button class="choice-button${modifier}" type="button" disabled>${optionTextHtml(option, mark)}</button>`;
 }
 
 /** Under the options: Check (tick questions), then the verdict and Next. */
@@ -124,7 +141,7 @@ function questionHtml(question, test) {
     .join('');
   const done = test.index + (test.checked ? 1 : 0);
   return `${progressBarHtml('medicine-test', done, test.questions.length)}
-    <p class="quiz-left">${escapeHtml(test.name)} · question ${test.index + 1} of ${
+    <p class="quiz-left">${escapeHtml(testTitle(test))} · question ${test.index + 1} of ${
       test.questions.length
     } · score ${test.score}</p>
     <h2 class="quiz-prompt">${escapeHtml(question.prompt)}</h2>${blankLineHtml(question)}
@@ -144,10 +161,87 @@ function finishedHtml(test) {
   const percent = Math.round((test.score / test.questions.length) * PERCENT);
   return `<div class="score-ring" role="img" aria-label="Score ${percent}%"
       style="--score-target:${percent}"></div>
-    <p class="quiz-finished">${escapeHtml(test.name)}: ${test.score} of ${
+    <p class="quiz-finished">${escapeHtml(testTitle(test))}: ${test.score} of ${
       test.questions.length
     } (${percent}%)</p>${bestLineHtml(test)}
-    <button class="quiz-start-button" type="button" data-action="test-again">Test again</button>`;
+    ${finishedActionsHtml()}`;
+}
+
+/**
+ * The medicine's name, with the level tested when it is not the chosen one (MT-I, MT-J):
+ * "Adrenaline, ICP" or "Adrenaline, all levels".
+ */
+const testTitle = (test) =>
+  test.level === getQuizSettings().practiceLevel
+    ? test.name
+    : `${test.name}, ${test.level || 'all levels'}`;
+
+/**
+ * One button per test a medicine offers (MT-J), each with its levels and card count, e.g.
+ * "EMT (your level): 13 cards", "ICP and CCP: 22 cards", "All levels: 22 cards". The one whose
+ * level is `mainLevel` is the main button; none when it is null.
+ */
+export function testOptionButtonsHtml(options, action, mainLevel) {
+  return options
+    .map((option) => {
+      const levels = option.levels.length ? levelsLabel(option.levels) : 'All levels';
+      const own = option.isOwn ? ' (your level)' : '';
+      const cssClass = option.level === mainLevel ? 'quiz-start-button' : 'quiz-end-button';
+      return `<button class="${cssClass} test-option" type="button" data-action="${action}"
+        data-level="${escapeHtml(option.level)}">${escapeHtml(levels)}${own}: ${option.count} cards</button>`;
+    })
+    .join('');
+}
+
+/** The link back to the guideline a test was opened from (MT-H), with its button text. */
+const guidelineLinkHtml = (place, cssClass, text) =>
+  `<a class="${cssClass} quiz-link-button" href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
+
+/**
+ * What next at the end of a test. Opened from a medicine guideline, going back to it is the
+ * main button and Test again the second, as the guideline quiz.
+ */
+function finishedActionsHtml() {
+  const place = state.medicineTestReturn;
+  const test = state.medicineTest;
+  const offer = medicineTestOptions(test.medicineId);
+  if (offer) {
+    // The level was chosen at the start, so it is offered again (MT-J).
+    const back = place
+      ? guidelineLinkHtml(place, 'quiz-start-button', 'Back to the guideline')
+      : '';
+    return `${back}<p class="test-again-label">Test again</p>
+      ${testOptionButtonsHtml(offer.options, 'test-again', place ? null : test.level)}`;
+  }
+  if (!place) {
+    return '<button class="quiz-start-button" type="button" data-action="test-again">Test again</button>';
+  }
+  return `${guidelineLinkHtml(place, 'quiz-start-button', 'Back to the guideline')}
+    <button class="quiz-end-button" type="button" data-action="test-again">Test again</button>`;
+}
+
+/**
+ * The button under the test. Opened from a guideline it leads back there: straight away before
+ * any answer, after End's question once answered, and not at all at the end (which has its own).
+ */
+function endButtonHtml(test) {
+  const place = state.medicineTestReturn;
+  const endButton = (text) =>
+    `<button class="quiz-end-button" type="button" data-action="test-end">${text}</button>`;
+  const end = (text) =>
+    place ? guidelineLinkHtml(place, 'quiz-end-button', text) : endButton(text);
+  if (!test) return '';
+  if (test.endAsked) return endQuestionHtml('test', 'test-keep', end('End'));
+  if (test.finished) return place ? '' : endButton('Choose another medicine');
+  return place && !medicineTestHasAnswers(test) ? end('End test') : endButton('End test');
+}
+
+/** The link at the top: back to the guideline the test was opened from, or to Activities. */
+function backLinkHtml() {
+  const place = state.medicineTestReturn;
+  return place
+    ? `<a class="back-link family--${ACTIVITY_FAMILY.MEDICINES}" href="#${escapeHtml(place.guidelineId)}">‹ Back to the guideline</a>`
+    : activitiesBackLinkHtml(ACTIVITY_FAMILY.MEDICINES);
 }
 
 /** Draws the Medicine test screen. */
@@ -157,14 +251,11 @@ export function renderMedicineTestScreen() {
   let body = pickerHtml();
   if (test && test.finished) body = finishedHtml(test);
   else if (question) body = questionHtml(question, test);
-  const endButton = (text) =>
-    `<button class="quiz-end-button" type="button" data-action="test-end">${text}</button>`;
-  let end = '';
-  if (test && test.endAsked) end = endQuestionHtml('test', 'test-keep', endButton('End'));
-  else if (test) end = endButton(test.finished ? 'Choose another medicine' : 'End test');
+  const end = endButtonHtml(test);
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
-  app.innerHTML = `${activitiesBackLinkHtml(ACTIVITY_FAMILY.MEDICINES)}
+  const topBar = activityTopBarHtml(ACTIVITY_FAMILY.MEDICINES, isRunning, backLinkHtml());
+  app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES} medicine-test-screen${marks}"><h1 class="quiz-title">Medicine test</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

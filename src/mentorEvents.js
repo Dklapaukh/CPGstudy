@@ -16,6 +16,7 @@ import {
 } from './supabaseData.js';
 import { escapeHtml } from './logic.js';
 import { MESSAGES, MENTOR_CODE_MESSAGES, MENTORING_DEMO_HASH } from './constants.js';
+import { askFirst } from './askFirst.js';
 import { todayDate } from './mentoring/items.js';
 import { newSections, pairRecord, pairKeyOf, readSeen, keepSeen } from './mentoring/seen.js';
 
@@ -23,10 +24,16 @@ const MENTORING_PAGE = 'mentoring.html';
 const UNNAMED = 'No name yet';
 export const MENTOR_MESSAGES = {
   ...MENTOR_CODE_MESSAGES,
-  REMOVE_CHECK: (name) =>
-    `Remove ${name}? This also deletes your shared mentoring space (goals, Timeline, ` +
-    'debriefs and notes) for both of you. To keep a record, tap Cancel, then use ' +
-    '“Save a summary” on the Mentoring page first.',
+  // Asked in the app's own box (UR-M).
+  REMOVE_CHECK: (name) => ({
+    question: `Remove ${name}?`,
+    detail:
+      'This also deletes your shared mentoring space (goals, Timeline, debriefs and notes) for ' +
+      'both of you. To keep a record, tap Keep, then use “Save a summary” on the Mentoring ' +
+      'page first.',
+    keepLabel: 'Keep',
+    goLabel: 'Remove',
+  }),
 };
 
 // links: null until loaded, then [{ person, name, relation }]; code: the mentor code shown.
@@ -185,6 +192,13 @@ function linkRowHtml(link) {
       Remove</button></div>`;
 }
 
+/** The Mentors title row: its icon and how many links, once they are read (SR-D). */
+const mentorsTitleRow = (links) => ({
+  icon: 'people',
+  tint: 'blue',
+  value: links === null ? '' : String(links.length),
+});
+
 /** The Mentors group of Settings > General, for a Supabase account. */
 export function mentorsGroupHtml() {
   if (!state.isAccount) return '';
@@ -222,6 +236,8 @@ export function mentorsGroupHtml() {
     code</button></div>${codeBox}${openSpace}
     <p class="settings-hint">A mentor sees your progress (marks, quiz scores, scenario ratings),
       never your notes. You can remove them at any time.</p>`,
+    '',
+    mentorsTitleRow(now.links),
   );
 }
 
@@ -263,9 +279,9 @@ export function addMentor(redraw) {
  * Removes a mentor or mentee, once the person has said yes: it deletes the pair's shared space
  * too (MS-G). `element` is the Remove button.
  */
-export function removeMentorLink(element, redraw) {
+export async function removeMentorLink(element, redraw) {
   const { person, relation, name } = element.dataset;
-  if (!confirm(MENTOR_MESSAGES.REMOVE_CHECK(name || UNNAMED))) return Promise.resolve();
+  if (!(await askFirst(MENTOR_MESSAGES.REMOVE_CHECK(name || UNNAMED)))) return undefined;
   const me = state.passcode;
   const [mentor, mentee] = relation === 'mentor' ? [person, me] : [me, person];
   return change(redraw, () =>

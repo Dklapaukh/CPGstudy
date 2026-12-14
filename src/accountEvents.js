@@ -45,7 +45,9 @@ import {
   authErrorMessage,
   oldPasscodeErrorMessage,
   resetRequestProblem,
+  practiceLevelFromChoice,
 } from './accountForms.js';
+import { saveQuizSetting } from './quizState.js';
 import { joinAddress, passwordResetRequest, feedbackMailto } from './logic.js';
 import { rosterFromChoice, saveRoster } from './daysOffState.js';
 import { todayNumber } from './streakState.js';
@@ -115,7 +117,8 @@ function setAsideSavedTracker() {
 
 /**
  * Opens the account just signed in to: loads its entries and name, then shows the first-time
- * steps for a new account (`signup` is { roster } when the email form already asked the shift)
+ * steps for a new account (`signup` is { roster, level } when the email form already asked the
+ * shift and practice level)
  * or else the tracker.
  */
 async function openSignedInAccount(session, signup) {
@@ -133,12 +136,13 @@ async function openSignedInAccount(session, signup) {
     );
     return;
   }
-  if (!leaveOpenTracker()) return;
+  if (!(await leaveOpenTracker())) return;
   loadAccount(session.userId, name || session.name, entries);
   if (Object.keys(entries).length > 0) {
     enterTracker();
   } else if (signup) {
     saveRoster(signup.roster);
+    saveQuizSetting('practiceLevel', signup.level);
     showOldPasscodeStep(false);
   } else {
     showAccountDetailsStep();
@@ -187,16 +191,23 @@ function askPasswordReset() {
   if (href) window.location.href = href;
 }
 
-/** The email Make an account form: name, shift, email and password. */
+/** The email Make an account form: name, shift, practice level, email and password. */
 async function submitEmailSignup() {
   const form = {
     name: valueOf('signup-name'),
     shiftValue: byId('signup-shift').value,
+    levelValue: byId('signup-level').value,
     email: valueOf('signup-email'),
     password: byId('signup-password').value,
   };
   form.shift = rosterFromChoice(form.shiftValue, todayNumber());
-  const refill = { nameValue: form.name, shiftValue: form.shiftValue, emailValue: form.email };
+  form.level = practiceLevelFromChoice(form.levelValue);
+  const refill = {
+    nameValue: form.name,
+    shiftValue: form.shiftValue,
+    levelValue: form.levelValue,
+    emailValue: form.email,
+  };
   const problem = signupFormProblem(form);
   if (problem) {
     showSignup({ message: problem, ...refill });
@@ -205,7 +216,7 @@ async function submitEmailSignup() {
   showBusy('email-signup-button', 'Making your account…');
   try {
     const result = await signUpWithPassword(form.email, form.password, form.name);
-    if (result.ok) await openSignedInAccount(result.session, form.shift);
+    if (result.ok) await openSignedInAccount(result.session, { ...form.shift, level: form.level });
     else showSignup({ message: authErrorMessage(result.error), ...refill });
   } catch {
     showSignup({ message: MESSAGES.NO_SIGNAL, ...refill });
@@ -214,32 +225,46 @@ async function submitEmailSignup() {
 
 /* ---------- After a first sign-in ---------- */
 
-/** Shows the name and shift step (after a first Google sign-in). */
-function showAccountDetailsStep(message, shiftValue) {
+/** Shows the name, shift and level step (after a first Google sign-in). */
+function showAccountDetailsStep(message, shiftValue, levelValue) {
   state.screen = SCREEN.LOGIN; // syncing waits until the tracker shows
   state.accountSetup = { step: 'details' };
-  renderAccountDetails({ message, nameValue: state.label, shiftValue });
+  renderAccountDetails({ message, nameValue: state.label, shiftValue, levelValue });
 }
 
-/** The name and shift step's Continue: saves the name, then the shift, then asks about passcodes. */
+/** The first missing answer of the name, shift and level step, or '' when all are given. */
+function accountDetailsProblem(name, shift, level) {
+  if (!name) return MESSAGES.NAME_NEEDED;
+  if (!shift) return MESSAGES.SHIFT_NEEDED;
+  return level === null ? MESSAGES.LEVEL_NEEDED : '';
+}
+
+/**
+ * The name, shift and level step's Continue: saves the name, then the shift and practice level
+ * (PL-C), then asks about passcodes.
+ */
 async function submitAccountDetails() {
   const name = valueOf('account-name');
   const shiftValue = byId('signup-shift').value;
+  const levelValue = byId('signup-level').value;
   const shift = rosterFromChoice(shiftValue, todayNumber());
+  const level = practiceLevelFromChoice(levelValue);
   state.label = name;
-  if (!name || !shift) {
-    showAccountDetailsStep(name ? MESSAGES.SHIFT_NEEDED : MESSAGES.NAME_NEEDED, shiftValue);
+  const problem = accountDetailsProblem(name, shift, level);
+  if (problem) {
+    showAccountDetailsStep(problem, shiftValue, levelValue);
     return;
   }
   showBusy('account-details-button', 'Saving…');
   try {
     await saveProfileName(name, state.passcode);
   } catch {
-    showAccountDetailsStep(MESSAGES.NO_SIGNAL, shiftValue);
+    showAccountDetailsStep(MESSAGES.NO_SIGNAL, shiftValue, levelValue);
     return;
   }
   saveSession();
   saveRoster(shift.roster);
+  saveQuizSetting('practiceLevel', level);
   showOldPasscodeStep(false);
 }
 

@@ -29,9 +29,18 @@ test('a first visit opens the demo tracker with a Make an account button', async
   assert.equal(localStorage.getItem(SIGNED_IN_BEFORE_KEY), null);
 });
 
-test('Make an account asks for a name and shift, then opens the new account', async () => {
+test('Make an account asks for a name, an optional shift, then opens the new account', async () => {
   click($('.demo-banner [data-action="show-signup"]'));
   assert.ok($('#signup-name'));
+  assert.equal($('.cover h1').textContent, 'CPG Study', 'named as the app is (UR-N)');
+  assert.match($('.address-note summary').textContent, /supabase\.co address\.\s+Why\?/);
+  assert.match($('.address-note p').textContent, /sign-in service/, 'Why? opens the rest');
+  const toggle = $('#signup-password + .password-field__toggle');
+  click(toggle);
+  assert.equal($('#signup-password').type, 'text', 'Show shows the password (UR-P)');
+  assert.equal(toggle.textContent, 'Hide');
+  click(toggle);
+  assert.equal($('#signup-password').type, 'password');
   $('#signup-email').value = 'alex@example.test';
   $('#signup-password').value = 'long-password';
 
@@ -41,12 +50,14 @@ test('Make an account asks for a name and shift, then opens the new account', as
 
   $('#signup-name').value = 'Alex';
   $('#signup-password').value = 'long-password';
-  submit($('#email-signup-form'));
-  assert.match($('.warning-message').textContent, /choose your shift/, 'the shift is asked for');
-  assert.equal($('#signup-name').value, 'Alex', 'the name is kept');
-
-  $('#signup-password').value = 'long-password';
   $('#signup-shift').value = '4:4:red';
+  submit($('#email-signup-form'));
+  assert.match($('.warning-message').textContent, /practice level/, 'the level is asked for');
+  assert.equal($('#signup-name').value, 'Alex', 'the name is kept');
+  assert.equal($('#signup-shift').value, '4:4:red', 'the shift is kept');
+  assert.match($('#signup-level').nextElementSibling.textContent, /medicines and doses/);
+  $('#signup-password').value = 'long-password';
+  $('#signup-level').value = 'Paramedic';
   submit($('#email-signup-form'));
   await sleep(50);
   const signup = database.requests.find((request) => request.path === 'auth/v1/signup');
@@ -62,4 +73,7 @@ test('Make an account asks for a name and shift, then opens the new account', as
   const session = JSON.parse(localStorage.getItem('eas-cpg-tracker-v2'));
   const daysOff = JSON.parse(session.s['study-days-off'].n);
   assert.deepEqual(daysOff.roster, { pattern: '4:4', shift: 'red' }, 'the shift is saved');
+  const settings = JSON.parse(session.s['quiz-settings'].n);
+  assert.equal(settings.practiceLevel, 'Paramedic', 'the practice level is saved');
+  assert.equal(settings.practiceLevelChosen, true, 'so Test this medicine does not ask again');
 });

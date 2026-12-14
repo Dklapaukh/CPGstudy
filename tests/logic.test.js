@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   escapeHtml,
+  initialsOf,
   addressesAreReal,
   escapeForPattern,
   plural,
@@ -11,6 +12,7 @@ import {
   countStatuses,
   guidelineMatches,
   isBestMatch,
+  searchSnippet,
   guidelineSearchText,
   mergeRemoteEntries,
   syncSinceTime,
@@ -37,6 +39,14 @@ const sampleGuidelines = [
   { id: 'b', n: '1.2', t: 'Beta', sec: 'First', b: [['p', 'Give oxygen', 0]] },
   { id: 'c', n: '2.1', t: 'Gamma', sec: 'Second', b: [] },
 ];
+
+test('initialsOf gives up to two capital initials', () => {
+  assert.equal(initialsOf('Alex Paramedic'), 'AP');
+  assert.equal(initialsOf('  sam  '), 'S');
+  assert.equal(initialsOf('Mary Jane van Dyke'), 'MD', 'first and last name');
+  assert.equal(initialsOf(''), '?');
+  assert.equal(initialsOf('Ōtautahi Ngā'), 'ŌN');
+});
 
 test('escapeHtml escapes the four risky characters', () => {
   assert.equal(escapeHtml('<a href="x">&</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;');
@@ -269,4 +279,31 @@ test('addressesAreReal is false while any address is empty or a placeholder', ()
   assert.equal(addressesAreReal(['https://example.com/a', 'https://real/b'], placeholders), false);
   assert.equal(addressesAreReal(['', 'https://real/b'], placeholders), false);
   assert.equal(addressesAreReal(['https://real/a', 'https://real/b'], placeholders), true);
+});
+
+test('searchSnippet: the line holding the search, cut at word ends, for text matches (UR-K)', () => {
+  const long = `${'Word '.repeat(30)}give <b>oxygen</b> if SpO₂ is low ${'more '.repeat(30)}`;
+  const guideline = {
+    n: '1.1',
+    t: 'Airway',
+    sec: 'Adult',
+    b: [
+      ['p', 'First line', 1],
+      ['b', long, 1, '#fff'],
+    ],
+  };
+  const found = searchSnippet(guideline, 'spo2');
+  assert.equal(found.match, 'SpO₂', 'shown as written, subscript and all');
+  assert.match(found.before, /^…Word .*give oxygen if $/, 'markup removed, cut at a word');
+  assert.match(found.after, /^ is low (more )*more…$/);
+  const length = found.before.length + found.match.length + found.after.length;
+  assert.ok(length <= 92, `${length} characters`);
+  assert.equal(searchSnippet(guideline, 'airway'), null, 'a title match needs no line');
+  assert.equal(searchSnippet(guideline, '1.1'), null);
+  assert.equal(searchSnippet(guideline, 'not there'), null);
+  assert.deepEqual(searchSnippet(guideline, 'first'), {
+    before: '',
+    match: 'First',
+    after: ' line',
+  });
 });

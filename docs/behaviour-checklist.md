@@ -6,24 +6,35 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 
 - Sign in with an email and password; a wrong password (or an email with no account) shows the
   message and keeps the email.
-- A first visit opens the demo with Make an account; signing up asks the shift and opens the new
-  account (`tests/signup.test.js`). The sign-in screen offers "Try the demo".
+- A first visit opens the demo with Make an account; signing up offers the shift (optional, UR-O)
+  and opens the new account (`tests/signup.test.js`). The sign-in screen offers "Try the demo".
+  The banner reads "CPG Study"; the Google note is one line with "Why?" (UR-N); Show / Hide
+  shows and hides the password (UR-P).
 - List shows 14 sections and 180 guidelines with correct counts; sections stay as left (by hand).
 - Filters (All, Incomplete, Needs review, Complete) and search; a search lists title and number
-  matches first under "Best matches" (AC-D).
+  matches first under "Best matches" (AC-D). A row found by its text shows the matching line
+  with the words marked, and opens the guideline at that line, highlighted for 2 s (UR-K, UR-L).
 - A link to a guideline opened on a first visit opens it in the demo (AC-A, `tests/firstVisitLink.test.js`).
 - Opening a guideline shows all content; headings fold and unfold by tap, Enter or Space;
   Previous and Next open the guidelines either side, none before the first or after the last.
-- Changing status and notes saves, showing "Saving…" then "Saved". With empty notes, Complete
-  shows "Add a note?" (no keyboard) and Review puts the cursor in the notes.
+- Changing status and notes saves, showing "Saving…" then "Saved" (nothing before a change on
+  that guideline). Under the status buttons only "Marked complete <date>" once marked, no
+  instructions. With empty notes only "Add a note" shows (no box, no "Updated" or "Saved"; UR-E,
+  UR-F); it opens the box, Complete leaves it closed and Review opens it with the cursor.
 - Review or Complete sets the marked date on the list row; opening or editing notes does not.
-- The made-with-AI, study-only notice shows on the sign-in, list and guideline screens.
+- The made-with-AI, study-only notice shows on the sign-in and sign-up screens, at the foot of
+  Settings › General and at the bottom of each guideline page, not on the list (UR-R).
+- Signing out or switching with unsent changes, removing a mentor and deleting a mentoring item
+  ask in the app's own box; Stay or Keep leaves things as they were (UR-M).
+- While a quiz, test, round or Medicines quiz session runs, End is the only way out: no top link
+  and no tab bar (UR-T, NV-J). Theme follows the phone until chosen (UR-Q).
+- Scenarios' five level chips are never cut off (UR-S, by hand at a narrow width).
 - The report button is under every screen, names the screen it is on (AC-B) and the page holds
   no whole email address.
 - Every page carries the same Content Security Policy and nothing the app does is blocked by it
   (`tests/security.test.js`; by hand: no "Content Security Policy" errors in the browser console).
 - Mentoring space (`tests/mentoring.test.js`): a mentor sees the mentee's sections and progress
-  cards; a goal is added, checked in on, achieved and deleted; a debrief uses the template
+  cards; a goal is added, checked in on, achieved and deleted (after the box asks); a debrief uses the template
   headings and warns about patient details; on a phone, the Overview's cards reach every section
   and "‹ Home" leads back (MS-X); a form with a problem keeps what was typed (MS-Y); the header has the Settings cog only, and
   coming back to the page reads the space again unless a form is open (MS-Z); Settings opened
@@ -49,36 +60,54 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the newest change wins on both (`tests/syncAcrossPhones.test.js`).
 - Offline: changes say "Waiting for signal", are kept on the phone (also when the app is closed)
   and are sent when signal returns (`tests/syncAcrossPhones.test.js`).
-- Related guidelines (at most 5) show under a guideline; Add to Learn next, Add all to Learn next,
-  ticking off and emptying work; the progress card has a "Learn next · n of 5" row.
-- Settings: theme, text size and font; the review-after-days wheel saves `app-settings` and is applied when a
+- Related guidelines (at most 5) show under a guideline as tiles with round number chips, an "Up
+  next" line and a Done ring that counts (RG-A to RG-C); the + icons (✓ once listed, filling like Done; tapping it removes it, RG-F), "Add all", ticking off and emptying work; the progress card has a "Learn next · n of 10" row.
+  The Learn next screen has its title and tab bar, and "Add a guideline" adds from a picker (UR-H).
+- Guideline text: a point's › is a coloured arrow with no circle, level with the point's middle
+  (RG-D, RG-G).
+- Settings › General (SR-A): APPEARANCE, STUDY, PEOPLE, ACCOUNT headings; Theme and Text size
+  buttons move their pressed state; rows show their value and open one at a time; theme, text
+  size and font; the review-after-days wheel saves `app-settings` and is applied when a
   screen is drawn or new data arrives; Switch tracker.
 - Comment button adds to the notes and highlights the point. It shows only on the point
   tapped (one at a time) and on points with a comment (CM-A).
 - Activities: Today's study names its pick and starts it, the Medicines quiz first (NV-O).
 - Medicines quiz: "Next:" milestones and the "Each medicine" fold; a run that reaches its last
   card ends on the finish screen (the rat hops once, numbers count up, once only), Done returns.
+  End session with cards answered shows "Session ended" (no rat, "Left for later"); with none it
+  goes straight back. "Change daily amounts" opens Settings › Study, where the amounts are (UR-B, UR-C).
+- Guideline page: To revisit and Done after the notes only, nothing under the title (UR-U, UR-V); tapping the selected one
+  clears it; every change shows "Undo" for 5 s, which restores the status and marked date (UR-D).
+- Offline (UR-A): the worker answers only its own files, never `version.json` or the preview's;
+  network first, the kept copy offline (`tests/serviceWorker.test.js`). Install and airplane mode
+  on a phone (by hand).
 - Guideline quiz and "Change guideline": the picker narrows as you type, Learn next first; a tap
   starts it (PG-J). Dropdowns open the phone's picker (by hand).
 - A later date in `version.json` shows the banner; "Update now" downloads every file and
   reloads (a failed download shows a message and does not reload); a changed guideline is
   tagged "Updated" until opened; the list footer shows the export date, last check and notice.
 - Medicines quiz: Start shows a card; Show answer reveals it; a rating saves the quiz entry; the
-  new-medicines setting changes the count; Practice level EMT hides Adenosine and Fentanyl from
+  new-medicines setting (Settings › Study) changes the count; Practice level EMT hides Adenosine and Fentanyl from
   the practice list and shows Adrenaline's asthma dose with its IV lines greyed under "ICP and
   CCP". The overview shows "X of Y mastered". Layout on a phone (by hand).
 - Guideline quiz: cards move with the arrows and to and from "Not in this guideline"; dragging
   by the grip on a phone (by hand); a perfect play scores 100% and saves `quiz-order-<id>`; the
   picker shows the best score, a new play shows best and most recent, the list row the most
-  recent; "Quiz this guideline" (under the title and below the notes) opens the quiz and "Back
+  recent; "Quiz this guideline" (below the notes only, UR-V) opens the quiz and "Back
   to the guideline" returns to the same place; guidelines with no quiz have no link; a lead-in card ("For pain:") lists the lines under it
   (AC-C). Layout on a phone (by hand).
 - Pick the guideline: Two or Three guidelines; each named once, heading its box (rows for
   three); a piece can be placed by its name, dragged onto a box and taken back; Change guideline starts
   a round with the one picked; Check marks every piece and gives "n of N right".
-- Medicine test: the practice level can be changed on its screen; tick questions toggle and
+- Medicine test: a point with conditions shows them as "»" bullets under it (UR-I); wrong answers
+  are of similar length (UR-J). The practice level can be changed on its screen; tick questions toggle and
   Check; choice questions mark at once; the end shows the score and the best, and the picker
-  shows "best n%".
+  shows "best n%". A medicine guideline has "Test this medicine" below its notes: it starts that
+  test, or at a level missing some of its cards first offers a button per level with its card
+  count (own level main), offered again under "Test again" at the end; Back, End and "Back to
+  the guideline" return to it. With no level ever chosen it first asks for one (levels, then All
+  levels), saves it and goes on; Settings › General › Study has the same Practice level (PL-A, PL-B). Sign-up (email form and
+  the name step after Google) asks the level after the shift and saves it (PL-C).
 - End (Guideline quiz, Medicine test, Pick the guideline): with an answer given it asks "End
   now?"; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
 - Scenarios: in Activities; Level 1 to 5 chips; at most two up next (the benchmark set
@@ -112,3 +141,12 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   Supabase): the demo on a first visit, Make an account with email, name and shift, the old passcode step,
   syncing, Sign out, a wrong password; back from Google, the Welcome step. That real Google and
   email sign-in work, and a real old passcode is brought across: by hand on a phone.
+- Guideline of the day (`tests/guidelineOfDay.test.js`, `tests/app.test.js`,
+  `tests/reminderRules.test.js`, `tests/pushSetup.test.js`, `tests/reminderFunction.test.js`):
+  the card in Today's study's place and in place of the Guidelines tab's ring and Random button
+  (06:00 NZ, no repeats within a run), opening the guideline; the 2-week question, Give me another; marking it or
+  finishing its quiz brings Today's study back; Part time and each weekday's shift in Roster; the reminder group (needs a
+  roster, Turn on saves this phone, shift times, days off at a time; "tap Allow" before asking,
+  steps when blocked, and turning on by itself once allowed). By hand on a phone, after
+  plan 8.4 item 20: Add to Home Screen on an iPhone, a reminder arrives 2 hours into a shift and
+  a tap opens Activities; none once the card is done.

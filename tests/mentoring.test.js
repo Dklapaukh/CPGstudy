@@ -412,6 +412,17 @@ test('page: a goal is added, checked in on, achieved and deleted', async () => {
   assert.match($('[data-action="toggle-done"]').textContent, /Achieved/);
 
   click($('[data-action="delete"]'));
+  assert.match(
+    $('dialog.ask-first').textContent,
+    /Delete this for both of you/,
+    'asks first (UR-M)',
+  );
+  click($('.ask-first__keep'));
+  await sleep(10);
+  assert.equal(stored.length, 1, 'Keep leaves it');
+  assert.equal($('dialog.ask-first'), null, 'the box closes');
+  click($('[data-action="delete"]'));
+  click($('.ask-first__go'));
   await sleep(30);
   assert.equal(stored.length, 0);
   assert.match($('.ms-list').textContent, /No goals yet/);

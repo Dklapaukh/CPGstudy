@@ -1,8 +1,8 @@
 /* The sign-in screen. Draws markup only; clicks are handled in events.js and accountEvents.js. */
 import { escapeHtml } from '../logic.js';
 import { coverHtml, aiNoticeHtml } from './templates.js';
-import { GOOGLE_ADDRESS_NOTE } from '../constants.js';
-import { googleButtonMarkup } from '../googleLogo.js';
+import { googleButtonMarkup, googleAddressNoteMarkup } from '../googleLogo.js';
+import { passwordFieldMarkup } from '../passwordField.js';
 
 const app = document.getElementById('app');
 
@@ -14,16 +14,12 @@ function backLinkHtml(backLabel) {
   }</a>`;
 }
 
-/** The note under a Google button about the address Google shows (GOOGLE_ADDRESS_NOTE). */
-export const googleAddressNoteHtml = () =>
-  `<p class="settings-hint">${escapeHtml(GOOGLE_ADDRESS_NOTE)}</p>`;
-
 /**
  * The "Continue with Google" button (white, outlined), used on the sign-in and Make an account
  * screens: Google signs in, or makes the account the first time.
  */
 export function googleButtonHtml() {
-  return `${googleButtonMarkup('google-sign-in')}${googleAddressNoteHtml()}`;
+  return `${googleButtonMarkup('google-sign-in')}${googleAddressNoteMarkup()}`;
 }
 
 /** The line between the Google button and the email form. */
@@ -56,8 +52,7 @@ export function renderSignIn(message, emailValue, backLabel) {
       <input class="text-input" id="sign-in-email" type="email" autocomplete="email"
         autocapitalize="off" spellcheck="false" value="${escapeHtml(emailValue || '')}">
       <label class="signup-field" for="sign-in-password">Password</label>
-      <input class="text-input" id="sign-in-password" type="password"
-        autocomplete="current-password">
+      ${passwordFieldMarkup('sign-in-password', 'current-password')}
       <button class="button" id="email-sign-in-button" type="submit">Sign in</button>
     </form>
     ${switchScreenHtml('Forgotten your password?', 'ask-password-reset', 'Ask the owner to reset it')}

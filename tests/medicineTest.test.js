@@ -15,9 +15,11 @@ import {
   parseBestScores,
   withTestScore,
   tickOptionPool,
+  testLevelOptions,
 } from '../src/medicineTest.js';
 import { namesMedicine } from '../src/quizDoses.js';
 import { QUIZ_SECTION_NAME } from '../src/constants.js';
+import { seededRandom } from '../src/questionEdits.js';
 
 const allCards = buildQuizCards(guidelineData.sections, QUIZ_SECTION_NAME);
 const guidelines = flattenGuidelines(guidelineData);
@@ -127,4 +129,65 @@ test('best scores are kept per practice level and only replaced by a score as go
   assert.deepEqual(Object.keys(otherLevel.scores).sort(), ['EMT', 'all']);
   const saved = JSON.stringify({ levels: otherLevel.scores });
   assert.deepEqual(parseBestScores(saved), otherLevel.scores);
+});
+
+test('testLevelOptions: one test per different set of cards, with the learner’s level marked (MT-J)', () => {
+  const card = (id, otherLevelLines) => ({ id, otherLevelLines });
+  const all = [card('a'), card('b'), card('c')];
+  const cardsByLevel = {
+    EMT: [],
+    Paramedic: [card('a'), card('b', [null, ['ICP']])],
+    ICP: all,
+    CCP: all,
+  };
+  assert.deepEqual(testLevelOptions({ cardsByLevel, allCards: all, ownLevel: 'EMT' }), [
+    { levels: ['Paramedic'], level: 'Paramedic', count: 2, isOwn: false },
+    { levels: ['ICP', 'CCP'], level: 'ICP', count: 3, isOwn: false },
+  ]);
+  const fromParamedic = testLevelOptions({ cardsByLevel, allCards: all, ownLevel: 'Paramedic' });
+  assert.deepEqual(fromParamedic[0], {
+    levels: ['Paramedic'],
+    level: 'Paramedic',
+    count: 2,
+    isOwn: true,
+  });
+  assert.equal(testLevelOptions({ cardsByLevel, allCards: all, ownLevel: 'ICP' }), null, 'has all');
+  assert.equal(testLevelOptions({ cardsByLevel, allCards: all, ownLevel: '' }), null, 'all chosen');
+  // Same count, different lines: two tests. No level has every card: all of them last.
+  const split = { EMT: [card('a', [['ICP']])], ICP: [card('a')], CCP: [card('b')] };
+  assert.deepEqual(
+    testLevelOptions({ cardsByLevel: split, allCards: [card('a'), card('b')], ownLevel: 'ICP' }),
+    [
+      { levels: ['EMT'], level: 'EMT', count: 1, isOwn: false },
+      { levels: ['ICP'], level: 'ICP', count: 1, isOwn: true },
+      { levels: ['CCP'], level: 'CCP', count: 1, isOwn: false },
+      { levels: [], level: '', count: 2, isOwn: false },
+    ],
+  );
+});
+
+test('length gives the right answer away rarely: wrong answers are of similar length (UR-J)', () => {
+  const random = seededRandom('ur-j');
+  let questions = 0;
+  let longestRight = 0;
+  for (let run = 0; run < 5; run++) {
+    for (const id of medicineIds) {
+      const testCards = allCards.filter((card) => card.medicineId === id);
+      const made = buildMedicineTest(
+        { testCards, allCards, medicineName: titleOf(id), namesById },
+        random,
+      );
+      for (const question of made.filter((each) => each.kind === TEST_KIND.TICK)) {
+        questions++;
+        const lengths = question.options.map((option) => option.length);
+        const [longest, next] = [...lengths].sort((a, b) => b - a);
+        const isClearlyLongest = longest >= 1.5 * next; // stands out on the screen
+        if (isClearlyLongest && question.rightIndexes.includes(lengths.indexOf(longest))) {
+          longestRight++;
+        }
+      }
+    }
+  }
+  // Before UR-J about 14% of tick questions had one clearly longest option that was right.
+  assert.ok(longestRight / questions < 0.06, `${longestRight} of ${questions}`);
 });

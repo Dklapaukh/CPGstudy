@@ -94,7 +94,17 @@ test('an account with progress shows 14 sections and 180 guidelines with counts'
   await signIn(SAM);
   assert.equal($$('details.section-group').length, 14);
   assert.equal($$('.guideline-row').length, 180);
-  assert.match($('.progress-legend').textContent, /0 of 180 complete/);
+  // Guideline of the day in place of the ring and Random guideline until it is done (GD-38).
+  assert.ok($('.home-card .guideline-of-day'));
+  assert.equal($('.progress-legend'), null);
+  assert.equal($('#random-guideline-button'), null);
+  await guidelineOfDayDone();
+  dom.window.location.hash = '#activities';
+  await sleep(30);
+  dom.window.location.hash = '';
+  await sleep(30);
+  assert.equal($('.guideline-of-day'), null, 'done: the ring is back');
+  assert.match($('.progress-legend').textContent, /0 of 180 done/);
   assert.match($('.app-title').textContent, /^CPG Study/);
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Guidelines');
 });
@@ -161,6 +171,39 @@ test('filters and search narrow the list', async () => {
   assert.equal($$('.guideline-row').length, 180);
 });
 
+test('a row found by its text shows the line and opens the guideline at it (UR-K, UR-L)', async () => {
+  const search = $('#search-input');
+  search.value = 'SpO2';
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(SEARCH_PAUSE_MS + 50);
+  const row = $('.guideline-row[data-action="jump-to-match"]');
+  assert.ok(row, 'rows found by their text can jump to the line');
+  assert.equal(row.querySelector('.search-snippet mark').textContent, 'SpO₂');
+  assert.ok(row.querySelector('.search-snippet').textContent.length <= 95, 'about one line');
+  const id = row.getAttribute('href');
+  click(row);
+  dom.window.location.hash = id; // jsdom does not follow the link itself
+  await sleep(30);
+  const hit = $('.guideline-body .search-hit');
+  assert.ok(hit, 'the line is highlighted');
+  assert.match(hit.textContent, /SpO₂/);
+  assert.ok(!hit.closest('.heading-section[hidden]'), 'its fold is open');
+  await sleep(2100);
+  assert.ok(!$('.search-hit') && $('.search-hit-line'), 'the highlight fades after 2 s');
+  dom.window.location.hash = '';
+  await sleep(30);
+  dom.window.location.hash = id; // opened again, not from the search: no highlight
+  await sleep(30);
+  assert.ok(!$('.search-hit'), 'only the opening the row was tapped for');
+  dom.window.location.hash = '';
+  await sleep(30);
+  $('#search-input').value = '';
+  $('#search-input').dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(SEARCH_PAUSE_MS + 50);
+  const titleRow = $('.guideline-row[href="#cpg-14-3"]');
+  assert.ok(!titleRow.querySelector('.search-snippet'), 'no line without a search');
+});
+
 test('opening a guideline shows it, folds headings and handles previous / next', async () => {
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
@@ -217,7 +260,7 @@ test('headings fold again by tap or keyboard; previous and next open the neighbo
 });
 
 test('the status buttons and notes come after the guideline text, before related guidelines', () => {
-  const order = ['.guideline-body', '.status-buttons', '#notes-input', '.related-panel'];
+  const order = ['.guideline-body', '.status-buttons--bottom', '#notes-input', '.related-panel'];
   const elements = order.map((selector) => $(selector));
   elements.forEach((element, i) => assert.ok(element, order[i]));
   for (let i = 1; i < elements.length; i++) {
@@ -229,25 +272,52 @@ test('the status buttons and notes come after the guideline text, before related
   }
 });
 
-test('there is no Incomplete button and the guideline shows it is not marked yet', () => {
-  assert.equal($$('[data-action="set-status"]').length, 2);
+test('there is no Incomplete button and no line under the buttons until marked', () => {
+  assert.equal($$('.status-buttons--bottom [data-action="set-status"]').length, 2);
+  assert.equal($$('.status-buttons').length, 1, 'none under the title (UR-U)');
+  assert.deepEqual(
+    $$('.status-buttons--bottom button').map((button) => button.textContent.trim()),
+    ['To revisit', 'Done'],
+  );
   assert.equal($('[data-status="i"]'), null);
-  assert.match($('#marked-line').textContent, /^Not marked yet/);
+  assert.equal($('#marked-line').textContent, '');
+  assert.ok($('.save-hint .sync-status').hidden, 'no "Saved" before anything is changed');
+  assert.equal($('#notes-area').hidden, true, 'with no note the box is closed (UR-E)');
+  assert.equal($('#note-prompt').hidden, false, '"Add a note" shows instead');
   assert.match($('.ai-notice').textContent, /made with AI.*official NZCPG app/);
+  assert.equal(
+    $('.ai-notice').previousElementSibling.id,
+    'review-panels',
+    'once, at the bottom of the guideline (UR-R)',
+  );
 });
 
 test('changing status and notes saves, then shows Saved', async () => {
   click($('.status-button--complete'));
-  assert.match($('#marked-line').textContent, /^Marked complete \d{1,2} \w{3} \d{4} · press again/);
+  assert.match($('#marked-line').textContent, /^Marked done \d{1,2} \w{3} \d{4}$/);
+  assert.equal($('.save-hint').hidden, true, 'no "Updated" or "Saved" under an empty note (UR-F)');
   assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
-  assert.ok($('.status-button--complete .status-button__tick'), 'Complete carries a drawn tick');
+  assert.ok($('.status-button--complete .status-button__tick'), 'Done carries a drawn tick');
+  assert.equal(
+    $$('.status-button--complete[aria-pressed="true"]').length,
+    1,
+    'one pair only (UR-U)',
+  );
+  assert.equal($('#undo-bar').hidden, false, 'Undo is offered');
+  assert.equal($('#undo-bar-text').textContent, 'Marked done');
   assert.equal($('.sync-status').textContent, 'Saving…');
   const notes = $('#notes-input');
-  assert.equal($('#note-prompt').hidden, false, 'Complete with no notes offers "Add a note?"');
-  assert.notEqual(dom.window.document.activeElement, notes, 'Complete does not open the keyboard');
+  assert.equal($('#notes-area').hidden, true, 'Done leaves the notes closed');
+  assert.equal($('#note-prompt').hidden, false, 'with only "Add a note" (no second prompt)');
+  assert.notEqual(dom.window.document.activeElement, notes, 'Done does not open the keyboard');
+  click($('#note-prompt'));
+  assert.equal($('#notes-area').hidden, false, '"Add a note" opens the box');
+  assert.equal($('#note-prompt').hidden, true);
+  assert.equal(dom.window.document.activeElement, notes);
   notes.value = 'covered dosing';
   notes.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-  assert.equal($('#note-prompt').hidden, true, 'typing a note hides the prompt');
+  assert.equal($('.save-hint').hidden, false, 'the line shows under a note');
+  assert.equal($('.save-hint .sync-status').hidden, false);
   await sleep(1200);
   assert.equal($('.sync-status').textContent, 'Saved');
   assert.deepEqual(
@@ -287,37 +357,53 @@ test('the comment button opens a panel with a report button, and saving adds a n
 test('going back to the list keeps the section state and shows the new count', async () => {
   dom.window.location.hash = '';
   await sleep(30);
-  assert.match($('.progress-legend').textContent, /1 of 180 complete/);
+  assert.match($('.progress-legend').textContent, /1 of 180 done/);
   assert.equal($$('.completion-ring').length, 15); // one overall ring and 14 section rings
-  assert.match($('.completion-ring--large').getAttribute('aria-label'), /^1 of 180 complete/);
+  assert.match($('.completion-ring--large').getAttribute('aria-label'), /^1 of 180 done/);
   assert.equal($$('.completion-ring--just-closed').length, 0);
   assert.match($('.guideline-row small').textContent, /has notes|CPG EAS/);
   const marked = $('a[href="#cpg-1-2"] .marked-date');
   assert.ok(marked, 'the marked guideline shows its date');
-  assert.match(marked.textContent, /^Marked complete \d{1,2} \w{3} \d{4}$/);
+  assert.match(marked.textContent, /^Marked done \d{1,2} \w{3} \d{4}$/);
   assert.equal($$('.marked-date').length, 1, 'unmarked guidelines show no date');
   assert.ok(stored['marked-cpg-1-2'], 'the marked date is uploaded as its own entry');
 });
 
-test('editing notes or opening a guideline keeps the marked date; pressing again updates it', async () => {
+test('editing notes or opening a guideline keeps the marked date; Done again clears, Undo restores', async () => {
   const { state } = await import('../src/state.js');
   state.entries['marked-cpg-1-2'].n = String(Date.UTC(2026, 0, 5, 0));
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
+  assert.equal($('#undo-bar').hidden, true, 'a new visit starts with no Undo');
+  assert.equal($('#notes-area').hidden, false, 'a guideline with a note shows it open (UR-E)');
+  assert.equal($('#note-prompt').hidden, true);
+  assert.equal($('.save-hint').hidden, false);
   const notes = $('#notes-input');
   notes.value = 'more notes';
   notes.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-  assert.match($('#marked-line').textContent, /^Marked complete 5 Jan 2026/);
+  assert.match($('#marked-line').textContent, /^Marked done 5 Jan 2026/);
   dom.window.location.hash = '';
   await sleep(30);
   assert.match($('a[href="#cpg-1-2"] .marked-date').textContent, /5 Jan 2026$/);
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
+  // UR-D: tapping the selected button clears the mark; Undo puts it back with its old date.
   click($('.status-button--complete'));
-  assert.doesNotMatch($('#marked-line').textContent, /5 Jan 2026/);
+  assert.equal($$('[data-action="set-status"][aria-pressed="true"]').length, 0, 'cleared');
+  assert.equal($('#marked-line').textContent, '');
+  assert.equal($('#undo-bar-text').textContent, 'Mark cleared');
+  click($('[data-action="undo-status"]'));
+  assert.equal($('#undo-bar').hidden, true);
+  assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
+  assert.match($('#marked-line').textContent, /^Marked done 5 Jan 2026/, 'the old date is back');
+  // To revisit from Done, then Undo: Done again.
+  click($('.status-button--review'));
+  assert.equal($('#undo-bar-text').textContent, 'Marked to revisit');
+  click($('[data-action="undo-status"]'));
+  assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
   dom.window.location.hash = '';
   await sleep(30);
-  assert.doesNotMatch($('a[href="#cpg-1-2"] .marked-date').textContent, /5 Jan 2026/);
+  assert.match($('a[href="#cpg-1-2"] .marked-date').textContent, /5 Jan 2026$/);
 });
 
 test('related guidelines can be added to the review queue and are ticked off when marked', async () => {
@@ -325,12 +411,22 @@ test('related guidelines can be added to the review queue and are ticked off whe
   await sleep(30);
   const relatedCount = $$('.related-item').length;
   assert.ok(relatedCount > 0 && relatedCount <= 5);
+  const firstAdd = $('.queue-add-button');
+  assert.equal(firstAdd.textContent, '+', 'a small + icon (UR-G)');
+  assert.match(firstAdd.getAttribute('aria-label'), /^Add .+ to Learn next$/);
+  assert.ok($('.related-panel__head [data-action="add-all-to-queue"]'), '"Add all" by the heading');
+  click(firstAdd);
+  assert.equal($('.queue-add-button').textContent, '✓');
+  assert.match($('.queue-add-button').getAttribute('aria-label'), /^Remove .+ from Learn next$/);
+  assert.ok($('.queue-add-button--just-added'), 'the ✓ just added fills once, like Done (RG-F)');
   click($('.queue-add-button'));
-  assert.equal($('.queue-add-button').disabled, true);
-  assert.equal($('.queue-add-button').textContent, '✓ Added');
-  assert.ok($('.queue-add-button--just-added'), 'the button that was just added bumps once');
+  assert.equal($('.queue-add-button').textContent, '+', 'tapping the ✓ takes it off (RG-F)');
+  assert.equal($$('.queue-add-button--listed').length, 0);
+  click($('.queue-add-button'));
   assert.equal($('.queue-panel'), null, 'the Learn next list is not on the guideline page');
   click($('[data-action="add-all-to-queue"]'));
+  assert.equal($('[data-action="add-all-to-queue"]'), null, '"Add all" goes once all are added');
+  assert.equal($$('.queue-add-button--listed').length, relatedCount);
   dom.window.location.hash = '#queue';
   await sleep(30);
   assert.match($('.queue-panel__progress').textContent, new RegExp(`^0 of ${relatedCount} done`));
@@ -354,6 +450,35 @@ test('related guidelines can be added to the review queue and are ticked off whe
   assert.equal(savedQueue.filter((queued) => queued.done).length, 1);
 });
 
+test('the related guidelines card: "Up next" line, round number chips and a set ring (RG-A to RG-C)', async () => {
+  dom.window.location.hash = '#cpg-3-8';
+  await sleep(30);
+  assert.match($('.related-panel__eyebrow').textContent, /^Up next · because you read 3\.8$/);
+  const items = $$('.related-item');
+  assert.equal(items.length, 5);
+  assert.equal($$('.related-item .related-chip').length, 5, 'a round number chip on each tile');
+  assert.equal($('.related-chip').textContent.trim(), '3.9');
+  assert.ok(items[0].classList.contains('related-item--wide'), 'the best match spans the row');
+  assert.ok($('.related-item--wide .related-item__reason'), 'only the wide tile says why');
+  assert.equal($$('.related-item__reason').length, 1);
+  assert.equal($('.set-ring').textContent.trim(), '0/5');
+  assert.equal($('.set-ring').getAttribute('aria-label'), '0 of 5 related guidelines done');
+  // Mark the first related guideline Done: its tile becomes a sticker and the ring counts it.
+  const firstId = items[0].querySelector('a').getAttribute('href').slice(1);
+  dom.window.location.hash = `#${firstId}`;
+  await sleep(30);
+  click($('[data-action="set-status"][data-status="c"]'));
+  dom.window.location.hash = '#cpg-3-8';
+  await sleep(30);
+  assert.equal($('.set-ring').textContent.trim(), '1/5');
+  assert.ok($(`.related-item--done a[href="#${firstId}"]`), 'a Done tile is a sticker');
+  dom.window.location.hash = `#${firstId}`;
+  await sleep(30);
+  click($('[data-action="set-status"][data-status="c"]')); // tapping Done again clears it
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Learn next row opens the Learn next screen, where a guideline can be removed', async () => {
   dom.window.location.hash = '';
   await sleep(30);
@@ -361,9 +486,30 @@ test('the Learn next row opens the Learn next screen, where a guideline can be r
   assert.ok($('.queue-row__count--just-added'), 'the count bumps the first time home shows it');
   dom.window.location.hash = '#queue';
   await sleep(30);
+  assert.equal($('h1').textContent, 'Learn next', 'the screen has a title (UR-H)');
+  assert.equal($('.tab-bar').dataset.tab, 'guidelines', 'and the tab bar, Guidelines current');
   const before = $$('.queue-item').length;
   click($('.queue-remove-button'));
   assert.equal($$('.queue-item').length, before - 1);
+  // UR-H: "Add a guideline" opens a picker of guidelines not yet listed; a tap adds one.
+  click($('[data-action="queue-picker-open"]'));
+  const listedIds = $$('.queue-item__link').map((link) => link.getAttribute('href').slice(1));
+  const rows = $$('[data-action="queue-pick"]');
+  assert.ok(rows.length > 100, 'every guideline not yet in Learn next');
+  assert.ok(rows.every((row) => !listedIds.includes(row.dataset.guideline)));
+  const picked = rows[0].dataset.guideline;
+  click(rows[0]);
+  assert.equal($('.queue-picker'), null, 'the picker closes');
+  assert.equal($$('.queue-item').length, before);
+  assert.ok($(`.queue-item--just-added a[href="#${picked}"]`), 'the new one arrives in the list');
+  click($('[data-action="queue-picker-open"]'));
+  click($('[data-action="queue-picker-close"]'));
+  assert.equal($('.queue-picker'), null, 'Cancel closes it');
+  dom.window.location.hash = '';
+  await sleep(30);
+  assert.ok($('.queue-row__count--just-added'), 'adding from the picker bumps the count too');
+  dom.window.location.hash = '#queue';
+  await sleep(30);
   dom.window.location.hash = '';
   await sleep(30);
   assert.equal($('.queue-row__count--just-added'), null, 'the bump plays only once');
@@ -400,19 +546,61 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   assert.equal($('.quiz-card--just-turned'), null);
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
   assert.ok(stored['quiz-cpg-14-2'], 'the rating is uploaded as the medicine quiz entry');
+  assert.equal($('a.back-link'), null, 'End session is the one way out (UR-T)');
   click($('[data-action="quiz-end"]'));
+  assert.equal($('a.back-link').getAttribute('href'), '#activities', 'the link is back after it');
+  // Ended early (UR-C): a plain summary, no rat cheer, with what is left for later.
+  assert.equal($('.quiz-finish__heading').textContent, 'Session ended');
+  assert.equal($('.quiz-finish__rat'), null, 'no cheer when ended early');
+  assert.equal($('.quiz-finish--just-shown'), null);
+  assert.match($('.quiz-finish__total').textContent, /^1 card$/);
+  assert.match($('.quiz-finish').textContent, /Left for later:\s+29 cards/);
+  click($('[data-action="quiz-finish-done"]'));
   // Adenosine was started today, so its 7 other cards stay without using a place.
   assert.match($('.quiz-counts').textContent, /1 new medicine \(29 cards\) today/);
-  const select = $('#quiz-new-medicines');
+  // The daily amounts are in Settings › Study now (UR-B); the quiz links there.
+  assert.equal($('#quiz-new-medicines'), null, 'no per-day dropdowns on the start screen');
+  assert.match(
+    $('.quiz-daily-link').textContent,
+    /Change daily\s+amounts \(2 new medicines, 30 reviews\)/,
+  );
+  click($('[data-action="quiz-daily-amounts"]'));
+  await sleep(30);
+  assert.equal(dom.window.location.hash, '#settings');
+  const select = $('#settings-new-medicines');
+  assert.ok(select.closest('#settings-study'), 'in the Study section');
   select.value = '3';
   select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.equal($('#settings-reviews').value, '30', 'review limit defaults to 30');
+  dom.window.location.hash = '#quiz';
+  await sleep(30);
   assert.match($('.quiz-counts').textContent, /2 new medicines \(38 cards\) today/);
-  assert.equal($('#quiz-reviews').value, '30', 'review limit defaults to 30');
   dom.window.location.hash = '';
   await sleep(30);
 });
 
+test('ending a session with no card answered goes straight back to the start screen', async () => {
+  dom.window.location.hash = '#quiz';
+  await sleep(30);
+  click($('[data-action="quiz-start"]'));
+  click($('[data-action="quiz-end"]'));
+  assert.equal($('.quiz-finish'), null);
+  assert.ok($('.quiz-counts'));
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+/** Marks today's Guideline of the day done, so Today's study shows in its place (GD-35). */
+async function guidelineOfDayDone() {
+  const { state } = await import('../src/state.js');
+  const { guidelineOfDayNumber } = await import('../src/guidelineOfDay.js');
+  const day = guidelineOfDayNumber(Date.now());
+  const note = JSON.stringify({ days: { [day]: { id: 'cpg-1-1', other: true, done: true } } });
+  state.entries['guideline-of-day'] = { s: 'i', n: note, t: 1 };
+}
+
 test("Today's study starts the Medicines quiz while cards are waiting (item 18, NV-O)", async () => {
+  await guidelineOfDayDone();
   dom.window.location.hash = '#activities';
   await sleep(30);
   const button = $('.today-study');
@@ -456,6 +644,9 @@ test('Practise one medicine goes through its cards without changing the schedule
   assert.equal(barDone(), '1');
   assert.match($('.quiz-end-button').textContent, /End practice/);
   click($('[data-action="quiz-end"]'));
+  assert.equal($('.quiz-finish__heading').textContent, 'Practice of Adrenaline ended');
+  assert.doesNotMatch($('.quiz-finish').textContent, /Left for later/, 'practice keeps no cards');
+  click($('[data-action="quiz-finish-done"]'));
   assert.equal($('.quiz-counts').textContent, counts, 'daily study unchanged');
   assert.equal($('#quiz-practice-medicine').value, adrenaline.value, 'choice kept');
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
@@ -500,6 +691,7 @@ test('Practice level limits the quiz to the medicines of one ATP and is saved', 
   assert.equal($$('.other-level-line').length, 6, 'the IV lines');
   assert.equal($$('.quiz-answer .bullet-row').length, 8, 'no line is removed');
   click($('[data-action="quiz-end"]'));
+  click($('[data-action="quiz-finish-done"]'));
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
   assert.equal(JSON.parse(stored['quiz-settings'].n).practiceLevel, 'EMT', 'saved to the tracker');
   const reset = $('#quiz-practice-level');
@@ -749,15 +941,15 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   const { state } = await import('../src/state.js');
   dom.window.location.hash = '#cpg-3-8';
   await sleep(30);
-  assert.equal($$('.status-buttons > button').length, 2, 'Review and Complete only (NV-G)');
+  assert.equal($$('.status-buttons--bottom > button').length, 2, 'To revisit and Done only (NV-G)');
   assert.equal(
     $$('[data-action="quiz-this-guideline"]').length,
-    2,
-    'under the title and the notes',
+    1,
+    'only under the notes, so the guideline is read first (UR-V)',
   );
-  assert.ok($('.quiz-link--top .quiz-button__icon'), 'the book icon under the title (NV-P)');
+  assert.ok($('.quiz-link--bottom .quiz-button__icon'), 'the book icon (NV-P)');
   assert.ok(
-    $('.quiz-link--top').classList.contains('family--guidelines'),
+    $('.quiz-link--bottom').classList.contains('family--guidelines'),
     'guidelines blue (NV-Q)',
   );
   assert.match($('.quiz-link--bottom').textContent, /Steps, numbers and decisions/);
@@ -773,7 +965,9 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   assert.equal(dom.window.location.hash, '#guideline-quiz');
   assert.ok($('.back-link.family--guidelines'), 'the quiz keeps the guidelines colour (NV-Q)');
   assert.match($('.quiz-left').textContent, /^Ventricular Tachycardia · step 1/);
-  assert.equal($('.back-link').getAttribute('href'), '#cpg-3-8');
+  assert.equal($('a.back-link'), null, 'while running End is the one way out (UR-T)');
+  assert.ok($('.back-link--running'), 'the coloured bar stays');
+  assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-3-8', 'End goes back');
   while (!state.guidelineQuiz.finished) {
     const step = state.guidelineQuiz.steps[state.guidelineQuiz.index];
     if (step.kind === 'order') {
@@ -803,10 +997,270 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   await sleep(30);
 });
 
+/** Opens Activities afresh, so the Guideline of the day card is drawn from the state. */
+async function openActivities() {
+  dom.window.location.hash = '';
+  await sleep(30);
+  dom.window.location.hash = '#activities';
+  await sleep(30);
+}
+
+test('Guideline of the day: in Today’s study’s place, asked first if reviewed lately (GD-7, GD-35)', async () => {
+  const { state } = await import('../src/state.js');
+  const { guidelineOfDayNumber, guidelineForDay } = await import('../src/guidelineOfDay.js');
+  const { guidelineOfDayIds } = await import('../content/guideline-of-day.js');
+  const { guidelineById } = await import('../src/guidelines.js');
+  const todayId = guidelineForDay(guidelineOfDayIds, guidelineOfDayNumber(Date.now()));
+  const savedDays = () => JSON.parse(state.entries['guideline-of-day'].n).days;
+  ['guideline-of-day', todayId, `marked-${todayId}`, `quiz-order-${todayId}`].forEach((id) => {
+    delete state.entries[id];
+  });
+  await openActivities();
+  const guideline = guidelineById(todayId);
+  assert.equal($$('.today-study').length, 1, 'one card, in Today’s study’s place');
+  assert.equal($('.guideline-of-day').getAttribute('href'), `#${todayId}`, 'opens the guideline');
+  assert.equal($('.today-study__label').textContent, 'Guideline of the day');
+  assert.equal($('.today-study__name').textContent, `${guideline.n} ${guideline.t}`);
+  // Reviewed (marked Review) 2 days ago: asked first.
+  state.entries[todayId] = { s: 'v', n: '', t: 1 };
+  state.entries[`marked-${todayId}`] = { s: 'i', n: String(Date.now() - 2 * 86400000), t: 1 };
+  await openActivities();
+  assert.match($('.guideline-of-day').textContent, /You reviewed it on/);
+  click($('[data-action="guideline-of-day-anyway"]'));
+  assert.equal($('.guideline-of-day').getAttribute('href'), `#${todayId}`);
+  delete state.entries['guideline-of-day'];
+  await openActivities();
+  click($('[data-action="guideline-of-day-another"]'));
+  const [other] = Object.values(savedDays());
+  assert.equal(other.other, true);
+  assert.notEqual(other.id, todayId);
+  assert.equal($('.guideline-of-day small'), null, 'no line under the name (MT-I)');
+  assert.equal($('.guideline-of-day').getAttribute('href'), `#${other.id}`, 'kept for the day');
+  [todayId, `marked-${todayId}`].forEach((id) => delete state.entries[id]);
+  await guidelineOfDayDone();
+});
+
+test('Guideline of the day: marking it or finishing its quiz brings Today’s study back (GD-34)', async () => {
+  const { state } = await import('../src/state.js');
+  const { guidelineOfDayNumber } = await import('../src/guidelineOfDay.js');
+  const day = guidelineOfDayNumber(Date.now());
+  const chooseForToday = (id) => {
+    const note = JSON.stringify({ days: { [day]: { id, other: true } } });
+    state.entries['guideline-of-day'] = { s: 'i', n: note, t: 1 };
+  };
+  const savedToday = () => JSON.parse(state.entries['guideline-of-day'].n).days[day];
+  // Marked Complete on the guideline page.
+  chooseForToday('cpg-1-2');
+  delete state.entries['cpg-1-2'];
+  await openActivities();
+  assert.ok($('.guideline-of-day'));
+  dom.window.location.hash = '#cpg-1-2';
+  await sleep(30);
+  click($('[data-action="set-status"][data-status="c"]'));
+  assert.deepEqual(savedToday(), { id: 'cpg-1-2', other: true, done: true });
+  await openActivities();
+  assert.equal($('.guideline-of-day'), null);
+  assert.ok($('.today-study'), 'Today’s study is back');
+  // The whole guideline quiz, started from the guideline page, with its score.
+  chooseForToday('cpg-3-8');
+  const played = state.entries['quiz-order-cpg-3-8'];
+  delete state.entries['quiz-order-cpg-3-8']; // played by an earlier test
+  await openActivities();
+  assert.ok($('.guideline-of-day'));
+  dom.window.location.hash = '#cpg-3-8';
+  await sleep(30);
+  click($('[data-action="quiz-this-guideline"]'));
+  await sleep(30);
+  while (!state.guidelineQuiz.finished) {
+    const step = state.guidelineQuiz.steps[state.guidelineQuiz.index];
+    if (step.kind === 'order') {
+      playRoundPerfectly(step);
+      click($('[data-action="guideline-quiz-check"]'));
+    } else {
+      const right = step.choices.indexOf(step.answer);
+      click($(`[data-action="guideline-quiz-pick"][data-choice="${right}"]`));
+    }
+    click($('[data-action="guideline-quiz-next"]'));
+  }
+  assert.deepEqual(savedToday(), { id: 'cpg-3-8', other: true, done: true, score: 100 });
+  await openActivities();
+  assert.equal($('.guideline-of-day'), null);
+  if (!state.entries['quiz-order-cpg-3-8']) state.entries['quiz-order-cpg-3-8'] = played;
+  await guidelineOfDayDone();
+  delete state.entries['cpg-1-2'];
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('guidelines without a guideline quiz have no Quiz this guideline link', async () => {
   dom.window.location.hash = '#cpg-1-2';
   await sleep(30);
   assert.equal($('[data-action="quiz-this-guideline"]'), null);
+  assert.equal($('[data-action="test-this-medicine"]'), null, 'not a medicine');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+test('Test this medicine opens its Medicine test and returns to the guideline (MT-H)', async () => {
+  const { state } = await import('../src/state.js');
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  const links = $$('[data-action="test-this-medicine"]');
+  assert.equal(links.length, 1, 'only below the notes, as the bottom quiz link');
+  assert.ok(links[0].classList.contains('quiz-link--bottom'));
+  assert.ok(links[0].classList.contains('family--medicines'), 'in the medicines colour');
+  assert.match(links[0].textContent, /Test this medicine/);
+  click(links[0]);
+  await sleep(30);
+  assert.equal(dom.window.location.hash, '#medicine-test');
+  assert.match($('.quiz-left').textContent, /^Adrenaline · question 1 of/);
+  assert.equal($('a.back-link'), null, 'while running End is the one way out (UR-T)');
+  assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-14-3', 'End goes back');
+  const total = state.medicineTest.questions.length;
+  for (let i = 0; i < total; i++) {
+    if ($('[data-action="test-tick"]')) click($('[data-action="test-check"]'));
+    else click($('[data-action="test-pick"]'));
+    if (i === 0) {
+      // Once answered, End asks first and then goes back to the guideline.
+      click($('[data-action="test-end"]'));
+      assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-14-3');
+      click($('[data-action="test-keep"]'));
+    }
+    click($('[data-action="test-next"]'));
+  }
+  assert.ok($('.score-ring'));
+  assert.equal($('a.quiz-start-button').getAttribute('href'), '#cpg-14-3');
+  assert.ok($('[data-action="test-again"]'), 'Test again stays as the second button');
+  assert.equal($('[data-action="test-end"]'), null, 'no Choose another medicine');
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  assert.ok($('.guideline-body'), 'back on the guideline');
+  assert.equal(state.medicineTest, null);
+  assert.equal(state.medicineTestReturn, null);
+  delete state.entries['medicine-test-cpg-14-3']; // so the next test's score is a new best
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+test('Test this medicine offers each level’s test when the level misses cards (MT-I, MT-J)', async () => {
+  const { state } = await import('../src/state.js');
+  const { saveQuizSetting } = await import('../src/quizState.js');
+  saveQuizSetting('practiceLevel', 'EMT');
+  // Some cards at EMT: the card opens the choice of level instead of the test.
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  assert.equal($('[data-action="test-this-medicine"] small'), null, 'no subtitle');
+  assert.ok($('#test-offer').hidden);
+  click($('[data-action="test-this-medicine"]'));
+  assert.equal(dom.window.location.hash, '#cpg-14-3', 'not started yet');
+  assert.ok(!$('#test-offer').hidden);
+  assert.equal($('[data-action="test-this-medicine"]').getAttribute('aria-expanded'), 'true');
+  assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 22 Adrenaline cards/);
+  const labels = () => $$('.test-option').map((button) => button.textContent.trim());
+  assert.deepEqual(labels(), [
+    'EMT (your level): 13 cards',
+    'Paramedic: 14 cards',
+    'ICP and CCP: 22 cards',
+  ]);
+  assert.ok($('.test-option[data-level="EMT"]').classList.contains('quiz-start-button'), 'main');
+  click($('.test-option[data-level="EMT"]'));
+  await sleep(30);
+  assert.match($('.quiz-left').textContent, /^Adrenaline · question 1/);
+  assert.equal(state.medicineTest.level, 'EMT');
+  // Finishing offers the levels again, each a new test of that level.
+  for (let i = state.medicineTest.questions.length; i > 0; i--) {
+    if ($('[data-action="test-tick"]')) click($('[data-action="test-check"]'));
+    else click($('[data-action="test-pick"]'));
+    click($('[data-action="test-next"]'));
+  }
+  assert.equal($('a.quiz-start-button').getAttribute('href'), '#cpg-14-3');
+  assert.match($('.test-again-label').textContent, /Test again/);
+  assert.equal($$('[data-action="test-again"]').length, 3);
+  click($('[data-action="test-again"][data-level="ICP"]'));
+  assert.match($('.quiz-left').textContent, /^Adrenaline, ICP · question 1 of/);
+  assert.equal(state.medicineTest.levelKey, 'ICP', 'its best is kept at that level');
+  delete state.entries['medicine-test-cpg-14-3'];
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  assert.equal(state.medicineTest, null, 'going back ended it');
+  // No cards at EMT: still offered, at the levels that have them.
+  dom.window.location.hash = '#cpg-14-2';
+  await sleep(30);
+  assert.match($('#test-offer p').textContent, /\(EMT\) has no Adenosine cards/);
+  assert.deepEqual(labels(), ['ICP and CCP: 8 cards']);
+  assert.ok($('.test-option').classList.contains('quiz-start-button'));
+  saveQuizSetting('practiceLevel', '');
+  dom.window.location.hash = '';
+  await sleep(30);
+  dom.window.location.hash = '#cpg-14-2';
+  await sleep(30);
+  assert.equal($('#test-offer'), null, 'every level chosen: the card starts the test at once');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+test('Test this medicine asks for the practice level once, then Settings keeps it (PL-A, PL-B)', async () => {
+  const { state } = await import('../src/state.js');
+  const { getQuizSettings, saveQuizSetting } = await import('../src/quizState.js');
+  const saved = state.entries['quiz-settings'];
+  delete state.entries['quiz-settings']; // a learner who never chose a level
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  assert.ok($('#test-offer').hidden);
+  click($('[data-action="test-this-medicine"]'));
+  assert.equal(dom.window.location.hash, '#cpg-14-3', 'asks first');
+  assert.match($('#test-offer p').textContent, /What is your practice level/);
+  const levels = $$('[data-action="test-this-medicine-set-level"]').map((b) => b.textContent);
+  assert.equal(levels.at(-1), 'All levels');
+  assert.ok(levels.includes('EMT'));
+  // EMT misses some Adrenaline cards: saved, then the choice of each level's test opens.
+  click($('[data-action="test-this-medicine-set-level"][data-level="EMT"]'));
+  assert.equal(getQuizSettings().practiceLevel, 'EMT');
+  assert.ok(getQuizSettings().practiceLevelChosen);
+  assert.ok(!$('#test-offer').hidden);
+  assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 22/);
+  // Settings › General shows the same level, and a change there is saved without asking again.
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  const select = $('#settings-practice-level');
+  assert.equal(select.value, 'EMT');
+  select.value = '';
+  select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.equal(getQuizSettings().practiceLevel, '');
+  assert.ok($('.settings-screen'), 'still on Settings');
+  dom.window.location.hash = '#cpg-14-3';
+  await sleep(30);
+  assert.equal($('#test-offer'), null, 'All levels chosen: no question, the test starts at once');
+  if (saved) state.entries['quiz-settings'] = saved;
+  else saveQuizSetting('practiceLevel', '');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+test('a test answer with conditions under it shows them as bullets, marks too (UR-I)', async () => {
+  const { state } = await import('../src/state.js');
+  const { renderMedicineTestScreen } = await import('../src/views/medicineTestView.js');
+  dom.window.location.hash = '#medicine-test';
+  await sleep(30);
+  click($('[data-action="test-start"]'));
+  const grouped = 'Point, and\nFirst condition, and\nSecond condition.';
+  state.medicineTest.questions[0] = {
+    kind: 'tick',
+    prompt: 'Indications: tick all that apply',
+    options: [grouped, 'B', 'C', 'D', 'E'],
+    rightIndexes: [0],
+  };
+  renderMedicineTestScreen();
+  const option = $('[data-action="test-tick"]');
+  assert.equal(option.querySelectorAll('.option-line').length, 2, 'two conditions, two bullets');
+  assert.equal(option.querySelector('.option-line__marker').textContent, '»');
+  assert.match(option.querySelector('.option-text').firstChild.textContent, /^Point, and$/);
+  click($('[data-action="test-check"]'));
+  const missed = $('.choice-button--missed .option-text');
+  assert.match(missed.firstChild.textContent, /^Missed: Point, and$/, 'the mark is on the point');
+  click($('[data-action="test-end"]'));
+  if ($('[data-action="end-confirm"]')) click($('[data-action="end-confirm"]'));
+  state.medicineTest = null;
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -947,23 +1401,45 @@ test('the Settings screen changes the appearance and sets the review days with t
   assert.equal(group('Appearance'), null);
   group('Roster').open = true;
   await sleep(10);
-  group('Review after Complete').open = true;
+  group('Revisit after Done').open = true;
   await sleep(10);
   assert.equal(group('Roster').open, false, 'only one group open at a time');
   const page = dom.window.document.documentElement.dataset;
+  // Theme and Text size are buttons (SR-A); Font is a dropdown.
   const setAppearance = (name, value) => {
-    const select = $(`[data-appearance="${name}"]`);
+    const button = $(`button[data-appearance="${name}"][data-value="${value}"]`);
+    if (button) return click(button);
+    const select = $(`select[data-appearance="${name}"]`);
     select.value = value;
     select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   };
-  assert.equal($('[data-appearance="theme"]').value, 'light', 'Light is the default');
+  const chosen = (name) => $(`[data-appearance="${name}"][aria-pressed="true"]`).dataset.value;
+  assert.equal(chosen('theme'), 'phone', 'Match my phone is the default (UR-Q)');
+  assert.ok($('.settings-screen > .ai-notice'), 'the AI notice is at the foot of General (UR-R)');
+  assert.deepEqual(
+    $$('[data-appearance="textSize"]').map((button) => button.getAttribute('aria-label')),
+    ['Small', 'Default', 'Large'],
+    'each "A" has a spoken name, smallest first',
+  );
+  assert.deepEqual(
+    $$('.settings-section__title').map((title) => title.textContent),
+    ['Appearance', 'Study', 'People', 'Account'],
+    'the sections, in order',
+  );
+  assert.equal(
+    $('[aria-label="Revisit after Done"] .settings-group__value').textContent,
+    'Off',
+    'a row shows its value',
+  );
   setAppearance('theme', 'dark');
+  assert.equal(chosen('theme'), 'dark', 'the pressed button moves');
   assert.equal(page.theme, 'dark');
   assert.equal(dom.window.localStorage.getItem('eas-cpg-theme-v1'), 'dark');
   setAppearance('theme', 'phone');
   assert.equal(page.theme, 'light', 'this phone is not dark');
   setAppearance('textSize', 'large');
   assert.equal(page.textSize, 'large');
+  assert.equal(chosen('textSize'), 'large');
   assert.equal($('#easy-read-font'), null, 'the Easy read font is not downloaded until chosen');
   setAppearance('font', 'easy');
   assert.equal(page.font, 'easy');
@@ -973,7 +1449,7 @@ test('the Settings screen changes the appearance and sets the review days with t
   assert.equal($('#review-days-button').textContent.trim(), 'Off');
   click($('#review-days-button'));
   assert.equal($('#review-days-button').getAttribute('aria-expanded'), 'true');
-  assert.equal(group('Review after Complete').open, true, 'a redraw keeps the open group open');
+  assert.equal(group('Revisit after Done').open, true, 'a redraw keeps the open group open');
   const wheel = $('#review-days-wheel');
   assert.equal(wheel.getAttribute('aria-valuenow'), '0');
   const press = (key) =>
@@ -1062,6 +1538,150 @@ test('Settings sets a custom cycle and days of the week off', async () => {
   assert.equal($('[data-weekday="6"]').getAttribute('aria-pressed'), 'false');
   assert.match($('[data-weekday="6"]').textContent, /Off/);
   choose('#roster-pattern', '');
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+/** Gives the fake browser web push, as a phone's browser has; returns the subscription's address. */
+function fakeWebPush() {
+  const endpoint = 'https://push.example.test/phone-1';
+  let subscribed = null;
+  const subscription = {
+    endpoint,
+    toJSON: () => ({ endpoint, keys: { p256dh: 'key-p', auth: 'key-a' } }),
+    unsubscribe: async () => {
+      subscribed = null;
+      return true;
+    },
+  };
+  const registration = {
+    pushManager: {
+      subscribe: async () => (subscribed = subscription),
+      getSubscription: async () => subscribed,
+    },
+  };
+  dom.window.PushManager = function PushManager() {};
+  dom.window.Notification = { requestPermission: async () => 'granted' };
+  Object.defineProperty(dom.window.navigator, 'serviceWorker', {
+    configurable: true,
+    value: {
+      register: async () => registration,
+      ready: Promise.resolve(registration),
+      getRegistration: async () => registration,
+    },
+  });
+  return endpoint;
+}
+
+test('Settings: part time, weekday shifts and the Guideline of the day reminder (GD-11 to GD-23)', async () => {
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  const choose = (selector, value) => {
+    const select = $(selector);
+    select.value = value;
+    select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  };
+  const session = () => JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
+  const daysOff = () => JSON.parse(session().s['study-days-off'].n);
+  const reminder = () => JSON.parse(session().s['guideline-of-day-reminder'].n);
+  const group = () => $('.reminder-group');
+  assert.match(
+    group().textContent,
+    /Set your roster above to turn it on/,
+    'needs a roster (GD-11)',
+  );
+  choose('#roster-pattern', '4:4');
+  choose('#roster-shift', 'green');
+  choose('#roster-part-time', '2');
+  assert.equal(daysOff().roster.partTimeOff, 2, 'part time: day 2 not worked (GD-17)');
+  choose('#roster-shift', 'red');
+  assert.equal(daysOff().roster.partTimeOff, 2, 'kept when the shift changes');
+  assert.match(group().textContent, /This browser can't show reminders/);
+  const endpoint = fakeWebPush();
+  dom.window.location.hash = '';
+  await sleep(30);
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  click($('#reminder-switch'));
+  await sleep(50);
+  assert.equal(reminder().on, true);
+  assert.equal(database.pushSubscriptions[endpoint].user_id, SAM.userId, 'this phone is saved');
+  const shifts = $('.reminder-shifts').textContent;
+  assert.match(shifts, /Day 1: 06:00 to 18:00, reminder 08:00/);
+  assert.match(shifts, /Day 3: 18:00 to 06:00, reminder 20:00/);
+  assert.doesNotMatch(shifts, /Day 2:/, 'not on the part-time day');
+  click($('[data-reminder-day-off="6"]'));
+  assert.deepEqual(reminder().daysOff, [6], 'Day off 2 (GD-23)');
+  choose('#reminder-off-time', '09:00');
+  assert.equal(reminder().offTime, '09:00');
+  choose('#roster-pattern', 'weekly');
+  click($('[data-weekday="6"]'));
+  choose('[data-weekly-shift="2"]', 'late');
+  assert.deepEqual(daysOff().roster, { pattern: 'weekly', daysOff: [6], lateDays: [2] });
+  assert.match($('.reminder-shifts').textContent, /Wednesday: 16:30 to 00:30, reminder 18:30/);
+  click($('#reminder-switch'));
+  await sleep(50);
+  assert.equal(reminder().on, false);
+  assert.equal(database.pushSubscriptions[endpoint], undefined, 'this phone is removed');
+  choose('#roster-pattern', '');
+  delete dom.window.PushManager;
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+test('Settings: the reminder says to tap Allow, shows where to allow blocked notifications and turns on once allowed (GD-39 to GD-41)', async () => {
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  const choose = (selector, value) => {
+    const select = $(selector);
+    select.value = value;
+    select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  };
+  const session = () => JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
+  const reminder = () => JSON.parse(session().s['guideline-of-day-reminder'].n);
+  const group = () => $('.reminder-group');
+  const endpoint = fakeWebPush();
+  // The phone's answer to its question, and the permission it then has.
+  let answer = 'default';
+  const permission = { value: 'default' };
+  dom.window.Notification = {
+    get permission() {
+      return permission.value;
+    },
+    requestPermission: async () => (permission.value = answer),
+  };
+  choose('#roster-pattern', '4:4');
+  choose('#roster-shift', 'green');
+  assert.match(group().textContent, /your phone asks to show notifications:\s+tap Allow/, 'GD-39');
+  click($('#reminder-switch'));
+  await sleep(50);
+  assert.match(
+    group().textContent,
+    /weren’t allowed\. Tap Turn on again/,
+    'question closed (GD-40)',
+  );
+  answer = 'denied';
+  click($('#reminder-switch'));
+  await sleep(50);
+  assert.match(group().textContent, /Notifications are blocked for this app/);
+  assert.ok($('.permission-steps .address-bar'), 'the address bar picture');
+  assert.match(
+    $('.permission-steps').textContent,
+    /Come back here: the reminder turns on by itself/,
+  );
+  assert.equal(reminder().on, false);
+  answer = 'granted'; // allowed in the phone's settings
+  permission.value = answer;
+  dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'));
+  await sleep(50);
+  assert.equal(reminder().on, true, 'turned on by itself once allowed (GD-41)');
+  assert.equal(database.pushSubscriptions[endpoint].user_id, SAM.userId);
+  assert.equal($('.permission-steps'), null);
+  click($('#reminder-switch'));
+  await sleep(50);
+  assert.equal(reminder().on, false);
+  choose('#roster-pattern', '');
+  delete dom.window.PushManager;
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -1179,6 +1799,7 @@ test('the list footer shows the export date, the last check and the study-aid no
   assert.match(footer, /Guidelines exported 24\.09\.2026/);
   assert.doesNotMatch($('.update-checked-time').textContent, /not yet/);
   assert.match(footer, /Study aid only/);
+  assert.equal($('.ai-notice'), null, 'the AI notice is not on the list (UR-R)');
   assert.equal($('#update-banner').hidden, true);
 });
 

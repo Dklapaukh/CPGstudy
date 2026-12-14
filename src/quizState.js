@@ -82,6 +82,12 @@ function practiceLevelAccess() {
 /** The practice levels a learner can choose, in table order, e.g. ['EMT', 'Paramedic', …]. */
 export const practiceLevels = () => practiceLevelAccess().levels;
 
+/** The cards one practice level studies, or every card for ALL_PRACTICE_LEVELS (MT-J). */
+export const cardsAtLevel = (level) =>
+  level === ALL_PRACTICE_LEVELS
+    ? quizCards()
+    : cardsForLevel(quizCards(), level, practiceLevelAccess());
+
 // The cards of the last practice level asked for, so they are not filtered again on each draw.
 let cachedStudy = { level: null, cards: [] };
 
@@ -150,12 +156,19 @@ const validPracticeLevel = (value) =>
   practiceLevels().includes(value) ? value : ALL_PRACTICE_LEVELS;
 
 /**
- * The quiz settings: { newMedicinesPerDay, reviewsPerDay, practiceLevel }, the limits each
- * within its range and practiceLevel one of practiceLevels() or ALL_PRACTICE_LEVELS.
+ * The quiz settings: { newMedicinesPerDay, reviewsPerDay, practiceLevel, practiceLevelChosen },
+ * the limits each within its range and practiceLevel one of practiceLevels() or
+ * ALL_PRACTICE_LEVELS. practiceLevelChosen is true once the learner has picked a level anywhere
+ * (a saved level other than "All levels" counts, from before the flag was kept, PL-B).
  */
 export function getQuizSettings() {
   const stored = storedSettings();
-  const settings = { practiceLevel: validPracticeLevel(stored.practiceLevel) };
+  const practiceLevel = validPracticeLevel(stored.practiceLevel);
+  const settings = {
+    practiceLevel,
+    practiceLevelChosen:
+      stored.practiceLevelChosen === true || practiceLevel !== ALL_PRACTICE_LEVELS,
+  };
   for (const [name, limits] of Object.entries(QUIZ_SETTINGS)) {
     settings[name] = clampSetting(stored[name], limits);
   }
@@ -169,6 +182,7 @@ export function saveQuizSetting(name, value) {
   else if (QUIZ_SETTINGS[name]) checked = clampSetting(value, QUIZ_SETTINGS[name]);
   else return;
   const settings = { ...getQuizSettings(), [name]: checked };
+  if (name === 'practiceLevel') settings.practiceLevelChosen = true;
   saveNoteEntry(QUIZ_SETTINGS_ENTRY_ID, JSON.stringify(settings));
 }
 
@@ -272,6 +286,21 @@ export function answerPracticeCard(rating) {
 /** Ends the session, or leaves its finish screen (the schedules already saved are kept). */
 export function endSession() {
   state.quiz = null;
+}
+
+/**
+ * "End session" or "End practice" (UR-C): with cards answered, the session stops on a plain
+ * summary (the finish screen without the cheer) and remembers how many cards were left; with
+ * none answered it simply ends.
+ */
+export function endSessionEarly() {
+  if (!state.quiz || state.quiz.answered === 0) {
+    endSession();
+    return;
+  }
+  state.quiz.cardsLeft = state.quiz.queue.length;
+  state.quiz.queue = [];
+  state.quiz.revealed = false;
 }
 
 /**

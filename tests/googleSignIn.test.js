@@ -54,12 +54,17 @@ test('back from Google, a new account is asked its name (Google’s to start) an
   $('#account-name').value = 'Sam Green';
   submit($('#account-details-form'));
   await sleep(20);
-  assert.match($('.warning-message').textContent, /choose your shift/);
+  assert.match($('.warning-message').textContent, /practice level/, 'the shift may be skipped');
   assert.equal($('#account-name').value, 'Sam Green', 'the typed name is kept');
 });
 
 test('Continue saves the name, then offers the passcode that was open on this phone', async () => {
   $('#signup-shift').value = '3:3:2';
+  submit($('#account-details-form'));
+  await sleep(20);
+  assert.match($('.warning-message').textContent, /practice level/, 'the level is asked for');
+  assert.equal($('#signup-shift').value, '3:3:2', 'the shift is kept');
+  $('#signup-level').value = 'ICP';
   submit($('#account-details-form'));
   await sleep(20);
   const patch = requests.find((request) => request.method === 'PATCH');

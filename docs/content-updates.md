@@ -86,4 +86,9 @@
 - T: the banner is for new guideline content only. U: nothing reloads until "Update now".
   V: "Updated" tags last until opened on that phone.
 - R13: `scripts/contentCheck.js` refuses other markup (above).
-- No service worker (the app needs signal to open); not taken.
+- UR-A (owner, 13 Dec 2026, UX review item 1, "Network first"): a service worker (`sw.js`),
+  registered on every visit, keeps a copy of every same-origin file (on install, all of
+  `version.json`'s list) and uses it only with no signal or no answer within 4 s. With signal
+  the app loads from the internet as before, so U and "Update now" are unchanged; `version.json`
+  is never kept. The live worker leaves `/preview/` to the preview's own. Replaces "no service
+  worker".

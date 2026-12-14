@@ -21,6 +21,7 @@ import { isDemoTracker, isDemoLabel } from './streakState.js';
 import { renderList } from './views/listView.js';
 import {
   renderGuidelineDetail,
+  showSearchMatch,
   refreshDetailFromState,
   restoreGuidelinePlace,
 } from './views/detailView.js';
@@ -55,6 +56,7 @@ import {
   RUN_FOR_MARKER,
   FROM_QUERY,
 } from './constants.js';
+import { askFirst } from './askFirst.js';
 
 const app = document.getElementById('app');
 
@@ -91,12 +93,14 @@ export function returnToTracker() {
 
 /**
  * Leaves the open tracker before an account is opened from the sign-in screen. Asks first
- * when edits are still waiting to upload. Returns false when the person chose to stay.
+ * (UR-M) when edits are still waiting to upload. Resolves false when the person chose to stay.
  */
-export function leaveOpenTracker() {
+export async function leaveOpenTracker() {
   if (!state.passcode) return true;
   // Unsent demo edits are not worth a question: the demo is shared and not anyone's progress.
-  if (pendingCount() && !isDemoTracker() && !confirm(MESSAGES.UNSENT_CHANGES)) return false;
+  if (pendingCount() && !isDemoTracker() && !(await askFirst(MESSAGES.UNSENT_CHANGES))) {
+    return false;
+  }
   clearOpenTracker();
   return true;
 }
@@ -129,18 +133,27 @@ export function showSignup(details = {}) {
   if (details.message) window.scrollTo(0, 0); // as showLogin: bring the message into view
 }
 
+// The quizzes a guideline can open, each with its saved place, its round and its own address:
+// "Quiz this guideline" and a medicine's "Test this medicine" (MT-H).
+const GUIDELINE_RETURNS = [
+  { returnKey: 'guidelineQuizReturn', roundKey: 'guidelineQuiz', hash: GUIDELINE_QUIZ_HASH },
+  { returnKey: 'medicineTestReturn', roundKey: 'medicineTest', hash: MEDICINE_TEST_HASH },
+];
+
 /**
- * Coming back to the guideline whose "Quiz this guideline" opened the quiz: ends the play (a finished one is
- * already saved) and puts the guideline back where the student was. Going anywhere else drops
- * the saved place, so it is never restored later by surprise.
+ * Coming back to the guideline whose quiz or test button opened it: ends the play (a finished
+ * one is already saved) and puts the guideline back where the student was. Going anywhere else
+ * drops the saved place, so it is never restored later by surprise.
  */
 function handleQuizReturn(id) {
-  const place = state.guidelineQuizReturn;
-  if (!place || id === GUIDELINE_QUIZ_HASH) return;
-  state.guidelineQuizReturn = null;
-  if (id !== place.guidelineId) return;
-  state.guidelineQuiz = null;
-  restoreGuidelinePlace(place);
+  GUIDELINE_RETURNS.forEach(({ returnKey, roundKey, hash }) => {
+    const place = state[returnKey];
+    if (!place || id === hash) return;
+    state[returnKey] = null;
+    if (id !== place.guidelineId) return;
+    state[roundKey] = null;
+    restoreGuidelinePlace(place);
+  });
 }
 
 /**
@@ -192,6 +205,7 @@ export function route() {
     markGuidelineSeen(id); // the "Updated" tag lasts until the guideline is opened (feature 7)
     renderGuidelineDetail(index);
     handleQuizReturn(id);
+    if (state.searchJump && state.searchJump.id === id) showSearchMatch(state.searchJump.text);
   } else if (id === ACTIVITIES_HASH) {
     state.homeTab = TAB.ACTIVITIES;
     renderActivities();
@@ -226,6 +240,7 @@ export function route() {
     window.scrollTo(0, state.listScrollY);
   }
   if (index < 0) handleQuizReturn(id);
+  state.searchJump = null; // only the opening it was tapped for
 }
 
 /** Loads a tracker (or a Supabase account) into the state and saves it, without showing it. */
@@ -285,12 +300,12 @@ export function enterTracker(keepAddress = false) {
 }
 
 /**
- * Leaves the tracker. A chosen sign-out asks first when edits are still waiting to upload. A
- * forced one (`message` says why) cannot ask, so an account's edits are set aside instead.
+ * Leaves the tracker. A chosen sign-out asks first (UR-M) when edits are still waiting to upload.
+ * A forced one (`message` says why) cannot ask, so an account's edits are set aside instead.
  */
-export function signOut(message) {
+export async function signOut(message) {
   const unsent = pendingCount() > 0 && !isDemoTracker();
-  if (!message && unsent && !confirm(MESSAGES.UNSENT_CHANGES)) return;
+  if (!message && unsent && !(await askFirst(MESSAGES.UNSENT_CHANGES))) return;
   const keep = Boolean(message) && unsent && state.isAccount;
   if (keep) keepUnsentChanges(state.passcode, state.pendingChanges);
   // Only this tracker's own sign-in is ended: another account's belongs to another page.

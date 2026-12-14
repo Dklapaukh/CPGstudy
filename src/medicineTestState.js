@@ -12,14 +12,23 @@ import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
 import { nextTimestamp } from './logic.js';
 import { recordQuizFinished } from './streakState.js';
+import { recordGuidelineOfDayDone } from './guidelineOfDayState.js';
 import { guidelineById } from './guidelines.js';
-import { quizCards, studyCards, quizMedicines, getQuizSettings } from './quizState.js';
+import {
+  quizCards,
+  studyCards,
+  quizMedicines,
+  getQuizSettings,
+  practiceLevels,
+  cardsAtLevel,
+} from './quizState.js';
 import { tableNames } from './quizCards.js';
 import {
   buildMedicineTest,
   isRightAnswer,
   TEST_KIND,
   bestScoreKey,
+  testLevelOptions,
   parseBestScores,
   withTestScore,
 } from './medicineTest.js';
@@ -77,14 +86,37 @@ function saveTestScore(medicineId, levelKey, percent) {
 /** The parts of the test that start again for every question. */
 const freshQuestion = () => ({ ticked: [], picked: null, checked: false });
 
+const ofMedicine = (cards, medicineId) => cards.filter((card) => card.medicineId === medicineId);
+
 /**
- * Starts the test of one medicine. state.medicineTest becomes { medicineId, name, levelKey,
- * questions, index, ticked (option indexes), picked (option index or null), checked, score,
- * finished, isNewBest }.
+ * The tests a medicine offers when the chosen practice level misses some of its cards, one per
+ * level's set of cards (testLevelOptions in medicineTest.js), with { own, all } card counts; or
+ * null when its test starts at once (MT-I, MT-J).
  */
-export function startMedicineTest(medicineId, random = Math.random) {
+export function medicineTestOptions(medicineId) {
+  const allCards = ofMedicine(quizCards(), medicineId);
+  const cardsByLevel = Object.fromEntries(
+    practiceLevels().map((level) => [level, ofMedicine(cardsAtLevel(level), medicineId)]),
+  );
+  const ownLevel = getQuizSettings().practiceLevel;
+  const options = testLevelOptions({ cardsByLevel, allCards, ownLevel });
+  if (!options) return null;
+  return { options, own: (cardsByLevel[ownLevel] || []).length, all: allCards.length };
+}
+
+/**
+ * Starts the test of one medicine, at the chosen practice level or at the level given (a
+ * practice level, or ALL_PRACTICE_LEVELS for every card, MT-I, MT-J). state.medicineTest
+ * becomes { medicineId, name, level, levelKey, questions, index, ticked (option indexes),
+ * picked (option index or null), checked, score, finished, isNewBest }.
+ */
+export function startMedicineTest(medicineId, random = Math.random, level = undefined) {
   const guideline = guidelineById(medicineId);
-  const testCards = studyCards().filter((card) => card.medicineId === medicineId);
+  const chosen = level === undefined ? getQuizSettings().practiceLevel : level;
+  const testCards = ofMedicine(
+    level === undefined ? studyCards() : cardsAtLevel(level),
+    medicineId,
+  );
   if (!guideline || testCards.length === 0) return;
   const questions = buildMedicineTest(
     { testCards, allCards: quizCards(), medicineName: guideline.t, namesById: namesById() },
@@ -94,7 +126,8 @@ export function startMedicineTest(medicineId, random = Math.random) {
   state.medicineTest = {
     medicineId,
     name: guideline.t,
-    levelKey: bestScoreKey(getQuizSettings().practiceLevel),
+    level: chosen,
+    levelKey: bestScoreKey(chosen),
     questions,
     index: 0,
     score: 0,
@@ -153,6 +186,7 @@ export function nextTestQuestion() {
     const percent = Math.round((test.score / test.questions.length) * PERCENT);
     test.isNewBest = saveTestScore(test.medicineId, test.levelKey, percent);
     recordQuizFinished();
+    recordGuidelineOfDayDone(test.medicineId, percent); // a medicine of the day is done (GD-37)
   }
 }
 

@@ -1,8 +1,10 @@
 /*
- * The "Continue with Google" button's markup, shared by the app's sign-in screens and the staff
- * pages (feature 25). The logo is Google's four-colour "G", as Google's sign-in branding asks:
+ * The "Continue with Google" button's markup and the note under it, shared by the app's sign-in
+ * screens and the staff pages (feature 25). Depends on constants.js. The logo is Google's four-colour "G", as Google's sign-in branding asks:
  * drawn inline so it needs no extra file, and hidden from screen readers (the words name the button).
  */
+
+import { GOOGLE_ADDRESS_NOTE } from './constants.js';
 
 const GOOGLE_LOGO_SVG = `<svg class="google-logo" viewBox="0 0 48 48" width="20" height="20"
   aria-hidden="true" focusable="false">
@@ -17,3 +19,12 @@ export const googleButtonMarkup = (action, disabled = false) =>
   `<button class="button button--google" type="button" data-action="${action}"${
     disabled ? ' disabled' : ''
   }>${GOOGLE_LOGO_SVG}<span>Continue with Google</span></button>`;
+
+/**
+ * The note under a Google button about the address Google shows: one short line with a small
+ * "Why?" that opens the explanation (UR-N). A details element, so it needs no script.
+ */
+export const googleAddressNoteMarkup = () =>
+  `<details class="address-note"><summary>${GOOGLE_ADDRESS_NOTE.short}
+    <span class="address-note__why">Why?</span></summary>
+    <p>${GOOGLE_ADDRESS_NOTE.why}</p></details>`;

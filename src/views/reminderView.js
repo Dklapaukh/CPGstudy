@@ -1,0 +1,274 @@
+/*
+ * The "Guideline of the day reminder" group of Settings > General, under Roster (feature 33,
+ * GD-D): "Remind me during my shift", only once a roster with set shift times is chosen (GD-11);
+ * the shift times it uses; "Also on days off" with the days and time (GD-23); and on an iPhone
+ * outside the Home Screen app, how to add it there (GD-C). Before the phone asks for
+ * notifications it says to tap Allow (GD-39); when they are blocked it shows where to allow them
+ * for this phone (GD-40), and turns the reminder on by itself once they are (GD-41). Its listeners are attached here;
+ * `redraw` (from settingsView.js) draws Settings again after a change.
+ * Depends on state.js, daysOffState.js, reminderRules.js, reminderState.js, pushSetup.js,
+ * settingsGroup.js and constants.js.
+ */
+import { state } from '../state.js';
+import { savedDaysOff } from '../daysOffState.js';
+import {
+  rosterHasShiftTimes,
+  shiftReminderTime,
+  daysOffChoices,
+  daysOffTimeChoices,
+} from '../reminderRules.js';
+import {
+  savedReminderSettings,
+  saveReminderSettings,
+  turnReminderOn,
+  turnReminderOff,
+} from '../reminderState.js';
+import {
+  pushSupported,
+  isAppleMobile,
+  openedFromHomeScreen,
+  showInstallPrompt,
+  closeInstallPrompt,
+  thisPermissionHelp,
+  watchPermission,
+} from '../pushSetup.js';
+import { settingsGroupHtml } from './settingsGroup.js';
+import {
+  ROSTER_PATTERN,
+  ROSTER_DAYS_ON,
+  FOUR_FOUR_SHIFT_TIMES,
+  THREE_THREE_SHIFT_TIMES,
+  WEEKDAY_NAMES,
+  WEEKLY_SHIFT,
+  WEEKLY_SHIFT_TIMES,
+} from '../constants.js';
+
+const GROUP_LABEL = 'Guideline of the day reminder';
+// The message from the last try at turning the reminder on, shown until the next redraw.
+let lastMessage = '';
+let busy = false;
+// True once blocked steps were shown or the phone's question was closed: allowing notifications
+// then turns the reminder on by itself (GD-41).
+let waitingForPermission = false;
+let watching = false;
+// The permission help last drawn, so coming back redraws only when it changed.
+let drawnHelp = '';
+// The latest Settings redraw, for the permission watcher.
+let redrawSettings = () => {};
+
+const APP_NAME = 'CPG Study';
+// Chrome's site settings icon (two sliders), drawn in the address bar picture.
+const SLIDERS_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>`;
+
+/** A small picture of the browser's address bar with the site settings icon ringed. */
+const addressBarHtml = () => `<div class="address-bar" aria-hidden="true">
+    <span class="address-bar__icon">${SLIDERS_ICON}</span>
+    <span class="address-bar__url">${location.host}</span></div>`;
+
+const COME_BACK = '<li>Come back here: the reminder turns on by itself.</li>';
+
+// Where to allow notifications, for each kind of blocked phone (GD-40).
+const BLOCKED_STEPS = {
+  'android-browser': () => `${addressBarHtml()}<ol>
+    <li>Tap the icon to the left of the web address (circled above).</li>
+    <li>Tap Permissions (or Site settings), then Notifications, and choose Allow.</li>${COME_BACK}</ol>
+    <p class="settings-hint">Still blocked? In your phone's Settings, go to Apps, Chrome,
+    Notifications and turn them on.</p>`,
+  'android-app': () => `<ol>
+    <li>On your Home Screen, hold the ${APP_NAME} icon and tap App info (the ⓘ).</li>
+    <li>Tap Notifications and turn them on.</li>${COME_BACK}</ol>`,
+  'apple-app': () => `<ol>
+    <li>Open your iPhone's Settings and tap Notifications.</li>
+    <li>Tap ${APP_NAME} and turn on Allow Notifications.</li>${COME_BACK}</ol>`,
+  browser: () => `${addressBarHtml()}<ol>
+    <li>Click the icon to the left of the web address (circled above).</li>
+    <li>Find Notifications and choose Allow.</li>${COME_BACK}</ol>`,
+};
+
+/** How to allow notifications when they are blocked, or '' when they are not. */
+function blockedStepsHtml(help) {
+  if (!BLOCKED_STEPS[help]) return '';
+  waitingForPermission = true;
+  return `<div class="install-prompt permission-steps" role="note">
+    <p><b>Allow notifications</b></p>${BLOCKED_STEPS[help]()}</div>`;
+}
+
+/** One shift line: "Day 1: 06:00 to 18:00, reminder 08:00". */
+const shiftLine = (name, times) =>
+  `<li>${name}: ${times.start} to ${times.end}, reminder ${shiftReminderTime(times.start)}</li>`;
+
+/** The roster's shifts with their reminder times, so the person can check them. */
+function shiftTimesHtml(roster) {
+  let lines;
+  if (roster.pattern === ROSTER_PATTERN.WEEKLY) {
+    lines = WEEKDAY_NAMES.map((name, index) => {
+      if (roster.daysOff.includes(index)) return '';
+      const late = (roster.lateDays || []).includes(index);
+      return shiftLine(name, WEEKLY_SHIFT_TIMES[late ? WEEKLY_SHIFT.LATE : WEEKLY_SHIFT.EARLY]);
+    });
+  } else {
+    const times =
+      roster.pattern === ROSTER_PATTERN.FOUR_FOUR ? FOUR_FOUR_SHIFT_TIMES : THREE_THREE_SHIFT_TIMES;
+    lines = times
+      .slice(0, ROSTER_DAYS_ON[roster.pattern])
+      .map((shift, index) =>
+        index + 1 === roster.partTimeOff ? '' : shiftLine(`Day ${index + 1}`, shift),
+      );
+  }
+  return `<ul class="reminder-shifts">${lines.join('')}</ul>`;
+}
+
+/** "Also on days off": a button per day off of the roster, and the time when any is chosen. */
+function daysOffRemindersHtml(roster, settings) {
+  const chips = daysOffChoices(roster).map(({ key, label }) => {
+    const on = settings.daysOff.includes(key);
+    return `<button class="day-chip${on ? ' day-chip--on' : ''}" type="button"
+      data-reminder-day-off="${key}" aria-pressed="${on}"
+      aria-label="${label}: ${on ? 'reminder' : 'no reminder'}">
+      <span class="day-chip__name">${label}</span>
+      <span class="day-chip__state">${on ? 'On' : 'Off'}</span></button>`;
+  });
+  const times = daysOffTimeChoices().map(
+    (time) =>
+      `<option value="${time}"${time === settings.offTime ? ' selected' : ''}>${time}</option>`,
+  );
+  const timeRow = settings.daysOff.length
+    ? `<label class="settings-row"><span>Days off at</span>
+      <select class="settings-select" id="reminder-off-time">${times.join('')}</select></label>`
+    : '';
+  return `<p class="settings-row settings-row--stacked">Also on days off: tap the days</p>
+    <div class="day-chips">${chips.join('')}</div>${timeRow}`;
+}
+
+/** The on/off row, with the shift times and days off once it is on. */
+function reminderSwitchHtml(roster, settings) {
+  const message = lastMessage
+    ? `<p class="settings-hint" role="status">${lastMessage}</p>`
+    : '<p class="settings-hint" role="status"></p>';
+  const button = `<div class="settings-row"><span>Remind me during my shift</span>
+    <button class="settings-switch-button" type="button" id="reminder-switch"
+    aria-pressed="${settings.on}"${busy ? ' disabled' : ''}>${settings.on ? 'Turn off' : 'Turn on'}</button></div>`;
+  if (!settings.on) {
+    const help = thisPermissionHelp();
+    drawnHelp = help;
+    const ask =
+      help === 'ask' && !lastMessage
+        ? `<p class="settings-hint">When you tap Turn on, your phone asks to show notifications:
+          tap Allow.</p>`
+        : '';
+    return `${button}${message}${ask}${blockedStepsHtml(help)}`;
+  }
+  return `${button}${message}${shiftTimesHtml(roster)}${daysOffRemindersHtml(roster, settings)}
+    <p class="settings-hint">No reminder on days you mark off, or once today's guideline is done.</p>`;
+}
+
+/** How to add the app to the Home Screen on an iPhone, with Close (GD-C). */
+const installPromptHtml = () => `<div class="install-prompt" role="note">
+    <p><b>Add the app to your Home Screen</b></p>
+    <ol><li>Tap Share <span aria-hidden="true">(the square with an arrow)</span>.</li>
+    <li>Tap Add to Home Screen.</li>
+    <li>Open the app from its new icon and turn the reminder on there.</li></ol>
+    <button class="settings-switch-button" type="button" id="install-prompt-close">Close</button>
+    </div>`;
+
+/** The group's body for this roster and this phone. */
+function reminderBodyHtml() {
+  const { roster } = savedDaysOff();
+  const intro = `<p class="settings-hint">A reminder 2 hours into each shift to do the guideline of
+    the day.</p>`;
+  if (!roster) return `${intro}<p class="settings-hint">Set your roster above to turn it on.</p>`;
+  if (!rosterHasShiftTimes(roster)) {
+    return `${intro}<p class="settings-hint">Reminders need a 4 on, 4 off, 3 on, 3 off or days of
+      the week roster, which have set shift times.</p>`;
+  }
+  const isApple = isAppleMobile(navigator.userAgent, navigator.maxTouchPoints || 0);
+  if (isApple && !openedFromHomeScreen()) {
+    const prompt = showInstallPrompt() ? installPromptHtml() : '';
+    return `${intro}<p class="settings-hint">On an iPhone or iPad, reminders work in the app opened
+      from your Home Screen.</p>${prompt}`;
+  }
+  if (!pushSupported()) {
+    return `${intro}<p class="settings-hint">This browser can't show reminders.</p>`;
+  }
+  return intro + reminderSwitchHtml(roster, savedReminderSettings());
+}
+
+/** The whole group, for signed-in accounts only (reminders are sent to an account). */
+export function reminderHtml() {
+  if (!state.isAccount) return '';
+  const { roster } = savedDaysOff();
+  const isOn = Boolean(roster) && savedReminderSettings().on;
+  return settingsGroupHtml(GROUP_LABEL, reminderBodyHtml(), 'reminder-group', {
+    icon: 'bell',
+    tint: 'blue',
+    value: isOn ? 'On' : 'Off',
+  });
+}
+
+/** Turns the reminder on or off, then redraws with the outcome. */
+async function switchReminder(redraw) {
+  busy = true;
+  redraw();
+  const isOn = savedReminderSettings().on;
+  lastMessage = isOn ? '' : await turnReminderOn();
+  if (isOn) await turnReminderOff();
+  waitingForPermission = !isOn && lastMessage !== '' && thisPermissionHelp() !== 'allowed';
+  busy = false;
+  redraw();
+}
+
+/** Switches the reminder on or off for one day off of the roster. */
+function toggleDayOff(key) {
+  const settings = savedReminderSettings();
+  const daysOff = settings.daysOff.includes(key)
+    ? settings.daysOff.filter((day) => day !== key)
+    : [...settings.daysOff, key];
+  saveReminderSettings({ ...settings, daysOff });
+}
+
+/**
+ * When permission may have changed: once allowed after the person was waiting, turns the
+ * reminder on (GD-41); otherwise redraws so the steps match. Only while the group is showing.
+ */
+function permissionChanged() {
+  if (!document.querySelector('.reminder-group #reminder-switch') || busy) return;
+  if (savedReminderSettings().on) return;
+  if (waitingForPermission && thisPermissionHelp() === 'allowed') {
+    waitingForPermission = false;
+    switchReminder(redrawSettings);
+    return;
+  }
+  if (thisPermissionHelp() === drawnHelp) return;
+  lastMessage = '';
+  redrawSettings();
+}
+
+/** Connects the group's buttons and time; `redraw` draws Settings again after a change. */
+export function attachReminder(app, redraw) {
+  const group = app.querySelector('.reminder-group');
+  if (!group) return;
+  redrawSettings = redraw;
+  if (!watching) {
+    watching = true;
+    watchPermission(permissionChanged);
+  }
+  group.addEventListener('click', (event) => {
+    const dayOff = event.target.closest('[data-reminder-day-off]');
+    if (dayOff) {
+      toggleDayOff(Number(dayOff.dataset.reminderDayOff));
+      redraw();
+    } else if (event.target.closest('#reminder-switch') && !busy) {
+      switchReminder(redraw);
+    } else if (event.target.closest('#install-prompt-close')) {
+      closeInstallPrompt();
+      redraw();
+    }
+  });
+  group.addEventListener('change', (event) => {
+    if (event.target.id !== 'reminder-off-time') return;
+    saveReminderSettings({ ...savedReminderSettings(), offTime: event.target.value });
+    redraw();
+  });
+}
