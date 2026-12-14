@@ -6,7 +6,7 @@
  * the page or the saved state, so the reminder Edge Function uses the same rules as the app.
  * Times are New Zealand clock times, 'HH:MM'. Depends on roster.js and constants.js.
  */
-import { cycleDay, cycleLength, isRosteredOff, weekday } from './roster.js';
+import { cycleDay, cycleLength, isRosteredOff, weekday, shortDate } from './roster.js';
 import {
   ROSTER_PATTERN,
   ROSTER_DAYS_ON,
@@ -18,9 +18,13 @@ import {
   SHIFT_REMINDER_AFTER,
   REMINDER_LATE_LIMIT_MINUTES,
   DAYS_OFF_REMINDER_TIME,
+  GUIDELINE_OF_DAY_TIME_ZONE,
 } from './constants.js';
 
 const MINUTES_PER_HOUR = 60;
+const DAY_MS = 24 * 60 * 60 * 1000;
+// How far ahead the next reminder is looked for: a year covers every roster's cycle.
+const NEXT_REMINDER_SEARCH_DAYS = 366;
 const CLOCK_TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const CYCLE_SHIFT_TIMES = {
   [ROSTER_PATTERN.FOUR_FOUR]: FOUR_FOUR_SHIFT_TIMES,
@@ -150,3 +154,42 @@ export const daysOffTimeChoices = () =>
     { length: DAYS_OFF_REMINDER_TIME.LAST_HOUR - DAYS_OFF_REMINDER_TIME.FIRST_HOUR + 1 },
     (_, index) => clockTimeOf((DAYS_OFF_REMINDER_TIME.FIRST_HOUR + index) * MINUTES_PER_HOUR),
   );
+
+const clockFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: GUIDELINE_OF_DAY_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** New Zealand's calendar day number and clock time ('HH:MM') at `milliseconds`. */
+export function newZealandClock(milliseconds) {
+  const parts = Object.fromEntries(
+    clockFormat.formatToParts(new Date(milliseconds)).map((part) => [part.type, part.value]),
+  );
+  const day = Date.parse(`${parts.year}-${parts.month}-${parts.day}T00:00:00Z`) / DAY_MS;
+  return { day, time: `${parts.hour}:${parts.minute}` };
+}
+
+/**
+ * The next reminder from `day` at `nowTime` ('HH:MM'), { day, time }, or null for none: today's
+ * if its time has not passed and today's guideline is not done (`isDoneToday`), else the first
+ * later day with one (GD-44).
+ */
+export function nextReminder({ roster, extraDays, settings, day, nowTime, isDoneToday = false }) {
+  for (let offset = 0; offset < NEXT_REMINDER_SEARCH_DAYS; offset += 1) {
+    const time = reminderTimeOnDay({ roster, extraDays, settings, day: day + offset });
+    const isPast = offset === 0 && (isDoneToday || minutesOf(time || '00:00') < minutesOf(nowTime));
+    if (time !== null && !isPast) return { day: day + offset, time };
+  }
+  return null;
+}
+
+/** The next reminder in words from `today`: "today at 07:30", "tomorrow at …" or "Thu 17 Dec at …". */
+export function nextReminderWords(next, today) {
+  const names = { 0: 'today', 1: 'tomorrow' };
+  return `${names[next.day - today] || shortDate(next.day)} at ${next.time}`;
+}

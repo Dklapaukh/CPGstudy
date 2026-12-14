@@ -73,6 +73,12 @@ guideline is pretty high").
     weekday off, and "Days off at" 07:00 to 21:00 on the hour, default 10:00 (GD-23). A part-time
     day not worked gets no reminder (GD-30). Days marked off by hand get none.
   - No reminder once today's guideline is done; at most one a day per phone.
+  - While Turn on or Turn off is working (a few seconds on a phone), the button is greyed and
+    can't be tapped, with a turning ring and "Turning on…" or "Turning off…" (GD-45). Once on,
+    the line under it reads "Reminder on. Next one: Thu 17 Dec at 07:30." (or today, tomorrow),
+    then "Next reminder: …" after the next tap or change in the group, worked out each time from
+    the saved roster and times (`nextReminder`, `nextReminderWords` in `src/reminderRules.js`;
+    GD-44).
 - **Web push (`manifest.webmanifest`, `icons/`, `sw.js`, `src/pushSetup.js`).** A web app
   manifest with a green book icon; the service worker (since UR-A also the offline copy,
   `docs/content-updates.md`, registered on every visit) shows the notification ("Guideline of the day: Today's guideline is waiting. Tap
@@ -197,3 +203,12 @@ guideline is pretty high").
   `afterStart` (minutes) in the reminder entry; days off keep their own time (GD-23).
 - GD-43 (owner, same choice): a shift reminder never comes after 23:30, so on a late night shift
   (21:00 start) a later choice still arrives on the same guideline day.
+- GD-44 (owner, 14 Dec 2026, "Yes, show the next reminder"): once the reminder is turned on, the
+  line under the button says "Reminder on. Next one: <day> at <time>."; while it stays on it
+  shows "Next reminder: …", kept up to date with the chosen times (Claude's choice, closest to
+  the answer: the plain "Next reminder" line keeps it from going stale).
+- GD-45 (owner, 14 Dec 2026, "some sort of loading animation when hitting turn on as currently
+  it looks like nothing has happened and pushing it again turns the notifications off", then
+  chose "Spinner + words"): while turning on or off, the button is greyed, can't be tapped, and
+  shows a turning ring with "Turning on…" or "Turning off…". With less motion the ring stands
+  still and the words carry it.

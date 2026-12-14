@@ -151,7 +151,8 @@ says it is done.
     Vault secret key, 15-minute schedule) and the owner's Android phone is signed up. Now, on the
     preview: Settings > Guideline of the day reminder > Shift reminder, choose a time (for example
     "1 hour in"), check the shift list shows the new times, and that the reminder arrives then on
-    your next shift. Then say "release" (GD-42, GD-43).
+    your next shift. Tapping Turn on now shows "Turning on…" with a spinner, then "Reminder on.
+    Next one: …" (GD-44, GD-45). Then say "release" (GD-42 to GD-45).
 
 **Old passcode claims ended (SB-P, on `dev`)**
 
@@ -311,7 +312,7 @@ the Settings restyle (feature 34), the UX review (UR-A to UR-V, record in
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): live 14 Dec 2026; the reminder runs (set up 14 Dec 2026);
-   the chosen shift time (GD-42, GD-43) is on `dev`, waiting for the owner on the preview (8.4 item 20). GD-F (team totals in the manager view)
+   the chosen shift time (GD-42, GD-43) and the Turn on spinner and next-reminder line (GD-44, GD-45) are on `dev`, waiting for the owner on the preview (8.4 item 20). GD-F (team totals in the manager view)
    later.
 
 Open owner questions: none.

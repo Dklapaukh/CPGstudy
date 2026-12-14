@@ -12,8 +12,17 @@ import {
   rosterHasShiftTimes,
   daysOffTimeChoices,
   afterStartChoices,
+  nextReminder,
+  nextReminderWords,
+  newZealandClock,
 } from '../src/reminderRules.js';
-import { parseDaysOff, isRosteredOff, threeThreeRoster, dayFromIsoDate } from '../src/roster.js';
+import {
+  parseDaysOff,
+  isRosteredOff,
+  threeThreeRoster,
+  dayFromIsoDate,
+  shortDate,
+} from '../src/roster.js';
 
 const GREEN_FIRST = dayFromIsoDate('2026-12-01'); // Green's first day on (4 on, 4 off)
 const MONDAY = dayFromIsoDate('2026-12-14');
@@ -131,4 +140,54 @@ test('the shift reminder comes the chosen time into the shift, never after 23:30
   );
   const offDay = { ...late, daysOff: [4] };
   assert.equal(timeOn(roster, 103, offDay), '10:00', 'days off keep their own time');
+});
+
+test('nextReminder: the next reminder from now, skipping today once it has passed or is done (GD-44)', () => {
+  // Green 4:4 is off on 14 to 16 Dec, back on days on 17 Dec (06:00 shifts).
+  const settings = { ...on, afterStart: 90 };
+  const next = (nowTime, isDoneToday = false, day = MONDAY) =>
+    nextReminder({ roster: fourFour, extraDays: [], settings, day, nowTime, isDoneToday });
+  assert.deepEqual(next('18:30'), { day: MONDAY + 3, time: '07:30' }, 'days off are skipped');
+  const thursday = MONDAY + 3;
+  assert.deepEqual(next('07:00', false, thursday), { day: thursday, time: '07:30' }, 'later today');
+  assert.deepEqual(next('07:30', false, thursday), { day: thursday, time: '07:30' }, 'due now');
+  assert.deepEqual(next('07:31', false, thursday), { day: thursday + 1, time: '07:30' }, 'passed');
+  assert.deepEqual(
+    next('07:00', true, thursday),
+    { day: thursday + 1, time: '07:30' },
+    'done today',
+  );
+  assert.equal(
+    nextReminder({
+      roster: fourFour,
+      extraDays: [],
+      settings: { ...settings, on: false },
+      day: MONDAY,
+      nowTime: '09:00',
+    }),
+    null,
+    'none while off',
+  );
+});
+
+test('nextReminderWords: today, tomorrow or the short date, with the time (GD-44)', () => {
+  assert.equal(nextReminderWords({ day: MONDAY, time: '07:30' }, MONDAY), 'today at 07:30');
+  assert.equal(nextReminderWords({ day: MONDAY + 1, time: '19:30' }, MONDAY), 'tomorrow at 19:30');
+  assert.equal(
+    nextReminderWords({ day: MONDAY + 3, time: '07:30' }, MONDAY),
+    `${shortDate(MONDAY + 3)} at 07:30`,
+  );
+  assert.match(shortDate(MONDAY + 3), /Thu,? 17 Dec/);
+});
+
+test('newZealandClock: New Zealand calendar day and time of a moment', () => {
+  // 14 Dec 2026 18:28 in New Zealand (summer time, UTC+13).
+  assert.deepEqual(newZealandClock(Date.parse('2026-12-14T05:28:00Z')), {
+    day: MONDAY,
+    time: '18:28',
+  });
+  assert.deepEqual(newZealandClock(Date.parse('2026-12-14T11:05:00Z')), {
+    day: MONDAY + 1,
+    time: '00:05',
+  });
 });

@@ -1542,21 +1542,28 @@ test('Settings sets a custom cycle and days of the week off', async () => {
   await sleep(30);
 });
 
-/** Gives the fake browser web push, as a phone's browser has; returns the subscription's address. */
-function fakeWebPush() {
+/**
+ * Gives the fake browser web push, as a phone's browser has; returns the subscription's address.
+ * Subscribing and unsubscribing take `delayMs`, as a real phone takes a few seconds.
+ */
+function fakeWebPush(delayMs = 0) {
   const endpoint = 'https://push.example.test/phone-1';
   let subscribed = null;
   const subscription = {
     endpoint,
     toJSON: () => ({ endpoint, keys: { p256dh: 'key-p', auth: 'key-a' } }),
     unsubscribe: async () => {
+      await sleep(delayMs);
       subscribed = null;
       return true;
     },
   };
   const registration = {
     pushManager: {
-      subscribe: async () => (subscribed = subscription),
+      subscribe: async () => {
+        await sleep(delayMs);
+        return (subscribed = subscription);
+      },
       getSubscription: async () => subscribed,
     },
   };
@@ -1597,15 +1604,32 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   choose('#roster-shift', 'red');
   assert.equal(daysOff().roster.partTimeOff, 2, 'kept when the shift changes');
   assert.match(group().textContent, /This browser can't show reminders/);
-  const endpoint = fakeWebPush();
+  const endpoint = fakeWebPush(100);
   dom.window.location.hash = '';
   await sleep(30);
   dom.window.location.hash = '#settings';
   await sleep(30);
   click($('#reminder-switch'));
-  await sleep(50);
-  assert.equal(reminder().on, true);
+  await sleep(10);
+  const busyButton = $('#reminder-switch');
+  assert.equal(busyButton.disabled, true, 'cannot be tapped while turning on (GD-45)');
+  assert.equal(busyButton.getAttribute('aria-busy'), 'true');
+  assert.match(busyButton.textContent, /Turning on…/, 'says what is happening (GD-45)');
+  assert.ok(busyButton.querySelector('.button-spinner'), 'with a spinner (GD-45)');
+  click(busyButton);
+  await sleep(150);
+  assert.equal(reminder().on, true, 'a second tap while busy does not turn it off');
   assert.equal(database.pushSubscriptions[endpoint].user_id, SAM.userId, 'this phone is saved');
+  assert.equal($('#reminder-switch').disabled, false);
+  assert.match($('#reminder-switch').textContent, /Turn off/);
+  assert.match(
+    group().textContent,
+    /Reminder on\. Next one: .+ at \d\d:\d\d\./,
+    'confirms with the next reminder (GD-44)',
+  );
+  choose('#reminder-after-start', '120');
+  assert.doesNotMatch(group().textContent, /Reminder on\./, 'only straight after turning on');
+  assert.match(group().textContent, /Next reminder: .+ at \d\d:\d\d\./, 'kept up to date');
   const shifts = $('.reminder-shifts').textContent;
   assert.match(shifts, /Day 1: 06:00 to 18:00, reminder 08:00/);
   assert.match(shifts, /Day 3: 18:00 to 06:00, reminder 20:00/);
@@ -1626,9 +1650,12 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   assert.deepEqual(daysOff().roster, { pattern: 'weekly', daysOff: [6], lateDays: [2] });
   assert.match($('.reminder-shifts').textContent, /Wednesday: 16:30 to 00:30, reminder 18:30/);
   click($('#reminder-switch'));
-  await sleep(50);
+  await sleep(10);
+  assert.match($('#reminder-switch').textContent, /Turning off…/, 'busy while turning off (GD-45)');
+  await sleep(150);
   assert.equal(reminder().on, false);
   assert.equal(database.pushSubscriptions[endpoint], undefined, 'this phone is removed');
+  assert.doesNotMatch(group().textContent, /Next reminder/, 'none while off');
   choose('#roster-pattern', '');
   delete dom.window.PushManager;
   dom.window.location.hash = '';

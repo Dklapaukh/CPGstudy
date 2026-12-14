@@ -10,17 +10,15 @@
  * shared/constants.js.
  */
 import { parseDaysOff } from './shared/roster.js';
-import { reminderDue, parseReminderSettings } from './shared/reminderRules.js';
+import { reminderDue, parseReminderSettings, newZealandClock } from './shared/reminderRules.js';
 import { parseGuidelineOfDay, doneOnDay, guidelineOfDayNumber } from './shared/guidelineOfDay.js';
 import {
   DAYS_OFF_ENTRY_ID,
   REMINDER_ENTRY_ID,
   GUIDELINE_OF_DAY_ENTRY_ID,
-  GUIDELINE_OF_DAY_TIME_ZONE,
   PUSH_PUBLIC_KEY,
 } from './shared/constants.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 // How long a push service keeps an undelivered reminder: it is no use after the shift's first
 // hours.
 export const REMINDER_TTL_SECONDS = 3 * 60 * 60;
@@ -30,24 +28,8 @@ export const PUSH_CONTACT = 'https://dklapaukh.github.io/CPGstudy/';
 // Push service replies meaning the phone's subscription has ended.
 const GONE_STATUSES = [404, 410];
 
-const clockFormat = new Intl.DateTimeFormat('en-CA', {
-  timeZone: GUIDELINE_OF_DAY_TIME_ZONE,
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
-
-/** New Zealand's calendar day number and clock time ('HH:MM') at `milliseconds`. */
-export function newZealandClock(milliseconds) {
-  const parts = Object.fromEntries(
-    clockFormat.formatToParts(new Date(milliseconds)).map((part) => [part.type, part.value]),
-  );
-  const day = Date.parse(`${parts.year}-${parts.month}-${parts.day}T00:00:00Z`) / DAY_MS;
-  return { day, time: `${parts.hour}:${parts.minute}` };
-}
+// newZealandClock moved to the shared rules (GD-44); kept exported here for the tests.
+export { newZealandClock };
 
 /** The entries notes of one account, by id, from rows { user_id, id, n }. */
 function notesByAccount(entryRows) {

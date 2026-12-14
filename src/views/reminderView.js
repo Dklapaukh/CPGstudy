@@ -4,19 +4,25 @@
  * the shift times it uses; "Also on days off" with the days and time (GD-23); and on an iPhone
  * outside the Home Screen app, how to add it there (GD-C). Before the phone asks for
  * notifications it says to tap Allow (GD-39); when they are blocked it shows where to allow them
- * for this phone (GD-40), and turns the reminder on by itself once they are (GD-41). Its listeners are attached here;
- * `redraw` (from settingsView.js) draws Settings again after a change.
- * Depends on state.js, daysOffState.js, reminderRules.js, reminderState.js, pushSetup.js,
- * settingsGroup.js and constants.js.
+ * for this phone (GD-40), and turns the reminder on by itself once they are (GD-41). While it turns
+ * on or off the button shows a spinner and says so (GD-45); while on, the next reminder is shown
+ * (GD-44). Its listeners are attached here; `redraw` (from settingsView.js) draws Settings again
+ * after a change.
+ * Depends on state.js, daysOffState.js, guidelineOfDayState.js, reminderRules.js,
+ * reminderState.js, pushSetup.js, settingsGroup.js and constants.js.
  */
 import { state } from '../state.js';
 import { savedDaysOff } from '../daysOffState.js';
+import { guidelineOfDayDoneOn } from '../guidelineOfDayState.js';
 import {
   rosterHasShiftTimes,
   shiftReminderTime,
   daysOffChoices,
   daysOffTimeChoices,
   afterStartChoices,
+  newZealandClock,
+  nextReminder,
+  nextReminderWords,
 } from '../reminderRules.js';
 import {
   savedReminderSettings,
@@ -45,9 +51,14 @@ import {
 } from '../constants.js';
 
 const GROUP_LABEL = 'Guideline of the day reminder';
-// The message from the last try at turning the reminder on, shown until the next redraw.
+// The message from the last try at turning the reminder on, shown until the next try.
 let lastMessage = '';
 let busy = false;
+// What the button is busy doing, 'on' or 'off', for its words while busy (GD-45).
+let busyTurning = 'on';
+// True from turning the reminder on until the next tap or change in the group: the next reminder
+// line then starts "Reminder on." (GD-44).
+let justTurnedOn = false;
 // True once blocked steps were shown or the phone's question was closed: allowing notifications
 // then turns the reminder on by itself (GD-41).
 let waitingForPermission = false;
@@ -166,14 +177,35 @@ function daysOffRemindersHtml(roster, settings) {
     <div class="day-chips">${chips.join('')}</div>${timeRow}`;
 }
 
+/** The next reminder as a sentence, from the settings now saved, or '' when there is none (GD-44). */
+function nextReminderLine(roster, settings) {
+  const { day, time } = newZealandClock(Date.now());
+  const { extraDays } = savedDaysOff();
+  const isDoneToday = guidelineOfDayDoneOn(day);
+  const next = nextReminder({ roster, extraDays, settings, day, nowTime: time, isDoneToday });
+  if (!next) return justTurnedOn ? 'Reminder on.' : '';
+  const words = nextReminderWords(next, day);
+  return justTurnedOn ? `Reminder on. Next one: ${words}.` : `Next reminder: ${words}.`;
+}
+
+/** The on/off button: while busy, disabled with a spinner and what it is doing (GD-45). */
+function switchButtonHtml(settings) {
+  if (busy) {
+    const words = busyTurning === 'on' ? 'Turning on…' : 'Turning off…';
+    return `<button class="settings-switch-button settings-switch-button--busy" type="button"
+      id="reminder-switch" aria-pressed="${settings.on}" aria-busy="true" disabled>
+      <span class="button-spinner" aria-hidden="true"></span>${words}</button>`;
+  }
+  return `<button class="settings-switch-button" type="button" id="reminder-switch"
+    aria-pressed="${settings.on}">${settings.on ? 'Turn off' : 'Turn on'}</button>`;
+}
+
 /** The on/off row, with the shift times and days off once it is on. */
 function reminderSwitchHtml(roster, settings) {
-  const message = lastMessage
-    ? `<p class="settings-hint" role="status">${lastMessage}</p>`
-    : '<p class="settings-hint" role="status"></p>';
+  const text = lastMessage || (settings.on && !busy ? nextReminderLine(roster, settings) : '');
+  const message = `<p class="settings-hint" role="status">${text}</p>`;
   const button = `<div class="settings-row"><span>Remind me during my shift</span>
-    <button class="settings-switch-button" type="button" id="reminder-switch"
-    aria-pressed="${settings.on}"${busy ? ' disabled' : ''}>${settings.on ? 'Turn off' : 'Turn on'}</button></div>`;
+    ${switchButtonHtml(settings)}</div>`;
   if (!settings.on) {
     const help = thisPermissionHelp();
     drawnHelp = help;
@@ -237,11 +269,15 @@ export function reminderHtml() {
 
 /** Turns the reminder on or off, then redraws with the outcome. */
 async function switchReminder(redraw) {
-  busy = true;
-  redraw();
   const isOn = savedReminderSettings().on;
+  busy = true;
+  busyTurning = isOn ? 'off' : 'on';
+  justTurnedOn = false;
+  lastMessage = '';
+  redraw();
   lastMessage = isOn ? '' : await turnReminderOn();
   if (isOn) await turnReminderOff();
+  justTurnedOn = !isOn && lastMessage === '';
   waitingForPermission = !isOn && lastMessage !== '' && thisPermissionHelp() !== 'allowed';
   busy = false;
   redraw();
@@ -283,11 +319,13 @@ export function attachReminder(app, redraw) {
     watchPermission(permissionChanged);
   }
   group.addEventListener('click', (event) => {
+    if (busy) return;
     const dayOff = event.target.closest('[data-reminder-day-off]');
     if (dayOff) {
+      justTurnedOn = false;
       toggleDayOff(Number(dayOff.dataset.reminderDayOff));
       redraw();
-    } else if (event.target.closest('#reminder-switch') && !busy) {
+    } else if (event.target.closest('#reminder-switch')) {
       switchReminder(redraw);
     } else if (event.target.closest('#install-prompt-close')) {
       closeInstallPrompt();
@@ -295,6 +333,7 @@ export function attachReminder(app, redraw) {
     }
   });
   group.addEventListener('change', (event) => {
+    justTurnedOn = false;
     if (event.target.id === 'reminder-off-time') {
       saveReminderSettings({ ...savedReminderSettings(), offTime: event.target.value });
     } else if (event.target.id === 'reminder-after-start') {

@@ -19,6 +19,7 @@ import {
   anotherGuideline,
   parseGuidelineOfDay,
   withDayRecord,
+  doneOnDay,
   GUIDELINE_OF_DAY_STATE,
 } from './guidelineOfDay.js';
 import { lastScore } from './guidelineQuizState.js';
@@ -55,6 +56,9 @@ export function todayGuidelineCard(now = Date.now()) {
   if (!guideline) return null;
   return { ...card, guideline };
 }
+
+/** True when the guideline of guideline-of-the-day day `day` is done (for the next reminder, GD-44). */
+export const guidelineOfDayDoneOn = (day) => doneOnDay(savedDays(), day);
 
 /** Saves today's record, uploaded and merged like any other entry. */
 function saveToday(record) {
