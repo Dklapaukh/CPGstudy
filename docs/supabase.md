@@ -281,7 +281,7 @@ by-hand check, the first edits-sync and archiving the Apps Script deployment.)
   forward (owner, 14 Dec 2026): "everyone who used the app when it was on passcodes has either
   stopped using it or moved over already". Removed then, with the Sheet copy script; the app
   clears a passcode tracker or set-aside passcode still on a phone; `state.passcode` is now
-  `state.trackerKey`. The tables are dropped by running `supabase/schema.sql` after the release.
+  `state.trackerKey`. Released 14 Dec 2026; the function and tables were removed from the live Supabase the same evening.
 - SB-Q (owner, 10–11 Dec 2026): Microsoft work sign-in was added to the preview, then removed
   before release: Azure's sign-up for a personal account would not finish on a phone. Google and
   email stay (SB-G, SB-H). Redo from git (commit 2c1e390) if wanted later.

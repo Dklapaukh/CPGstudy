@@ -84,7 +84,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 30   | Skills tracker (the Skills tab)                                  | Planned 8 Dec 2026, after the Phase 2 consistency and clarity work (NV-D) |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
-| 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time (GD-42, GD-43) on `dev`; GD-F later |
+| 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec, the sender's update waits for 8.4 item 20; GD-F later |
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 
 ### 8.2 Decisions
@@ -147,21 +147,20 @@ says it is done.
     is in until then. Open the Claude Sheet "Guideline of the day: pick the guidelines"
     (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick "Leave out" for each one to drop,
     then tell Claude "the guideline list is done"; Claude reads the ticks.
-20. Done 14 Dec 2026: the reminder is set up in Supabase (table, Edge Function, VAPID key,
-    Vault secret key, 15-minute schedule) and the owner's Android phone is signed up. Now, on the
-    preview: Settings > Guideline of the day reminder > Shift reminder, choose a time (for example
-    "1 hour in"), check the shift list shows the new times, and that the reminder arrives then on
-    your next shift. Tapping Turn on now shows "Turning on…" with a spinner, then "Reminder on.
-    Next one: …" (GD-44, GD-45). Then say "release" (GD-42 to GD-45).
+20. The reminder is set up in Supabase (done 14 Dec 2026) and GD-42 to GD-45 were released the
+    same evening, but the reminder sender in Supabase is still the older version, so it sends
+    2 hours into every shift whatever time is chosen. Say "deploy the reminder function" in a
+    chat: Claude updates the `guideline-reminder` Edge Function through your Supabase connector
+    (approve it when asked). Then choose a time in Settings > Guideline of the day reminder >
+    Shift reminder and check the reminder arrives then on your next shift.
 
-**Old passcode claims ended (SB-P, on `dev`)**
+**Released 14 Dec 2026 (evening)**
 
-27. On the preview, make a new account (email is quickest): after name, shift and level the
-    tracker opens straight away, with no "Do you have an old passcode?" step; Settings > Account
-    shows only Sign out. Then say "release".
-28. At that release Claude removes `claim_old_passcode` and the old `legacy_*` and
-    `claim_attempts` tables from the live Supabase through your connector, after you say yes
-    (it cannot be undone; the Google Sheet and its backup copy still hold the data until item 13).
+27. Done 14 Dec 2026: the owner said "release"; the chosen reminder time and Turn on spinner
+    (GD-42 to GD-45) and the end of old passcode claims (SB-P) went live.
+28. Done 14 Dec 2026: with the owner's yes, Claude removed `claim_old_passcode` and the
+    `legacy_*` and `claim_attempts` tables from the live Supabase (migration
+    `sb_p_end_old_passcode_claims`); everyone's entries and history are untouched.
 
 **Released 14 Dec 2026**
 
@@ -292,7 +291,9 @@ with the `npm-audit` check (feature 27, SEC-D, SEC-E). Released 12 Dec 2026: the
 whole-app check fixes (feature 32, AC-A to AC-D). Released 14 Dec 2026 after the owner's
 check on the preview: Guideline of the day (feature 33; the reminder waits for 8.4 item 20),
 the Settings restyle (feature 34), the UX review (UR-A to UR-V, record in
-`docs/list-and-settings.md`), Z23 and the Related guidelines card (RG-A to RG-H).
+`docs/list-and-settings.md`), Z23 and the Related guidelines card (RG-A to RG-H). Released
+14 Dec 2026 (evening): the chosen reminder time and Turn on spinner (GD-42 to GD-45) and the
+end of old passcode claims (SB-P), with the old tables removed from Supabase.
 
 **Next.**
 
@@ -302,8 +303,8 @@ the Settings restyle (feature 34), the UX review (UR-A to UR-V, record in
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
    an RSI decision. Open: whether a new ICP scenario replaces a crash in the ICP benchmark set.
-3. Old passcode claims ended early (SB-P, owner 14 Dec 2026): on `dev`, waiting for the owner
-   on the preview (8.4 items 27 and 28); the live tables are dropped at the release.
+3. 5 Jan 2027: delete the Google Sheet and its backup copy (8.4 item 13). Old passcode claims
+   already ended (SB-P, released 14 Dec 2026, tables removed).
 4. Security checklist (feature 27): Content Security Policy and `npm-audit` check live 11 Dec
    2026. Left: the privacy items (owner) and the documents
    bucket with the first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.
@@ -312,7 +313,8 @@ the Settings restyle (feature 34), the UX review (UR-A to UR-V, record in
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): live 14 Dec 2026; the reminder runs (set up 14 Dec 2026);
-   the chosen shift time (GD-42, GD-43) and the Turn on spinner and next-reminder line (GD-44, GD-45) are on `dev`, waiting for the owner on the preview (8.4 item 20). GD-F (team totals in the manager view)
+   the chosen shift time (GD-42, GD-43) and the Turn on spinner and next-reminder line (GD-44, GD-45) are live
+   (14 Dec 2026, evening); the reminder sender in Supabase still needs updating (8.4 item 20). GD-F (team totals in the manager view)
    later.
 
 Open owner questions: none.
