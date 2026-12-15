@@ -38,6 +38,10 @@ and reviewed by editors in the editor page.
 The owner asked for judgement, not rigid rules (14 Dec 2026). These are the principles the drafts
 follow, with worked examples; corrections from review are added here.
 
+In these reviews Claude takes the role of an expert in medical education and supports its
+arguments with references to the literature (owner, 15 Dec 2026, RL-T). Sources cited so far are
+listed under "Evidence" below.
+
 1. **The test for each link:** would someone studying this guideline remember it better for
    studying that one in the same sitting? Leave out links that only pass because the title appears.
 2. **Used together comes first,** because the owner rates it most important.
@@ -52,15 +56,18 @@ follow, with worked examples; corrections from review are added here.
 6. **General guidelines** (Authority to Practise, General Principles, Documentation) are linked
    only where the guideline sends you there for something specific. Other chapter 1 guidelines
    are judged like any other: 1.13 Advance Directives is a key link from Cardiac Arrest.
-7. **Medicines go in the medicines row, not the tiles.** A medicine the guideline says not to
-   give is shown in the row marked "Don't give"; one it gives but withholds in some situations
-   (amiodarone in Cardiac Arrest) is a plain chip (draft, not yet confirmed by the owner).
+7. **Medicines go in the medicines row, not the tiles.** The row lists every medicine the
+   guideline gives, including one it withholds in some situations (amiodarone in Cardiac
+   Arrest). A medicine the guideline says not to give is shown marked "Don't give" (draft, not
+   yet confirmed by the owner).
 8. **What has to be known, not reference.** Link what someone must know while doing the job. A
    guideline needed only once the action is over is left out, even as the natural next step
-   (1.15 Verification of Death after stopping resuscitation). Reference tables such as 7.2
-   Paediatric Equipment and Drug Doses are not tiles (draft, not yet confirmed by the owner).
-9. **How often it happens counts.** A situation that changes the care but is met very rarely is
-   left out (hypothermic arrest).
+   (1.15 Verification of Death after stopping resuscitation). A reference table the guideline
+   sends you to is linked (7.2 Paediatric Equipment and Drug Doses), and its reason says what to
+   look up there.
+9. **Rarity is not a reason to leave out care found nowhere else.** Rare, high-stakes care is
+   what study has to keep fresh, because the job will not (hypothermic arrest). Rarity counts
+   against a link only when the other guideline adds little.
 10. **Link where the guidance lives.** If this guideline holds the whole answer for a situation,
     the other guideline is left out (arrest from anaphylaxis or asthma, both in Cardiac Arrest).
     If part of it is only in the other guideline, link it and say so in the reason (drowning).
@@ -88,14 +95,16 @@ Medicines row: Amiodarone · Ketamine · Magnesium Sulphate · GTN ("Don't give"
 Left out: Atrial Fibrillation and Atrial Flutter (Similar, but weaker than the six above),
 Requesting a Helicopter (about logistics rather than clinical decisions).
 
-### Worked example: 3.14 Cardiac Arrest (agreed 14 Dec 2026)
+### Worked example: 3.14 Cardiac Arrest (agreed 14 Dec 2026, revised 15 Dec 2026)
 
 | Guideline                                      | Label              | Reason                                                                                          |
 | ---------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
 | 3.15 Treatment following ROSC                  | Used together      | Care continues there once ROSC occurs, including sedation after rocuronium                      |
 | 3.17 Hyperkalaemia                             | Used together      | 3.14 sends hyperkalaemic arrest there for calcium chloride and sodium bicarbonate               |
 | 11.1 Drowning                                  | Used together      | Only 11.1 covers ventilating through fluid, why an LMA may fail and when to stop                |
+| 11.4 Hypothermia                               | Used together      | 3.14 sends hypothermic arrest there: no IV medicines, at most three shocks, asystole means stop |
 | 1.13 Advance Directives and Advance Care Plans | Used together      | A clear advance directive is one of 3.14's reasons not to start resuscitation                   |
+| 7.2 Paediatric Equipment and Drug Doses        | Used together      | 3.14 sends you there for a child's joules and arrest doses, first in each weight band's table   |
 | 3.8 Ventricular Tachycardia                    | Can look like this | Same rhythm: pulseless VT is shocked here; VT with a pulse is graded there first                |
 | 4.22 Cardiac Arrest Secondary to Trauma        | Can look like this | 3.14 is non-traumatic only; after trauma, compressions wait while reversible causes are treated |
 
@@ -105,16 +114,31 @@ Rocuronium · Naloxone ("Don't give"). 0.9% sodium chloride has no medicine page
 3.8 holds no arrest treatment (it is for patients not in cardiac arrest); it stays for the
 contrast (principle 3), which is the direction principle at work.
 
-Left out: 11.4 Hypothermia (rare, principle 9); 4.18 Tension Pneumothorax (covered by 4.22,
-principle 11); 1.15 Verification of Death (reference once stopped, principle 8); 3.12 Bradycardia
+Left out: 4.18 Tension Pneumothorax (covered by 4.22, principle 11); 1.15 Verification of Death (reference once stopped, principle 8); 3.12 Bradycardia
 (principle 12); 7.3 Newborn Resuscitation (principle 13); 12.12 Anaphylaxis, 2.1 Asthma, 5.5 and 5.6
 Poisoning, 8.3 Pregnancy (3.14 holds their arrest care, principle 10); 3.16 and 3.4 STEMI pathways
-(they send arrest to 3.14, but 3.14 never mentions them: the link belongs on their lists); 7.2
-Paediatric doses (principle 8); 1.24 Treatment Without Informed Consent (3.14 already states the
+(they send arrest to 3.14, but 3.14 never mentions them: the link belongs on their lists); 1.24
+Treatment Without Informed Consent (3.14 already states the
 rule it sends you there for); 3.13 Cardiogenic Shock (clinical knowledge only).
 
 Calibration set still to draft, one at a time: 2.1 Exacerbation of Asthma, 4.4 Burns, 5.5
 Poisoning from Medicines, 1.18 Analgesia for Acute Pain, 14.33 Naloxone.
+
+## Evidence
+
+- Contrasts (principle 3): Hatala, Brooks & Norman 2003, Adv Health Sci Educ 8:17–26
+  (contrastive ECG practice 46% vs 30% accuracy); Brunmair & Richter 2019, Psychol Bull
+  145:1029–1052 (interleaving helps most when categories are similar to each other). Caveat:
+  Monteiro et al. 2017, Perspect Med Educ (novices did better blocked at a delayed test), so a
+  contrast tile comes after the guideline is studied, not instead of it.
+- Rarity (principle 9): Arthur et al. 1998, Hum Perform 11:57–101 (skills and knowledge decay
+  with nonuse; cognitive and accuracy tasks decay most); Yang et al. 2012, Resuscitation
+  (ALS knowledge and skills decline from 6 weeks to 2 years); Tuttle & Hubble 2018, West J Emerg Med 19:654–659 (under two
+  out-of-hospital arrests a year per paramedic in some areas; five-year volume ≥ 15 linked
+  with ROSC); high-acuity low-occurrence (HALO) skills in EMS education.
+- Reference tables (principle 8): van Merriënboer's 4C/ID model separates supportive
+  information, studied beforehand, from procedural (just-in-time) information, consulted at the
+  moment of need; a dose table is the second kind, so its tile points to what to look up.
 
 ## Later
 
@@ -152,7 +176,8 @@ Poisoning from Medicines, 1.18 Analgesia for Acute Pain, 14.33 Naloxone.
 - RL-J (owner, 14 Dec 2026, "these lists should generally refer to things that have to be known,
   1.15 is effectively only needed for reference ... It would almost fill like an extra credit
   slot"): principle 8.
-- RL-K (owner, 14 Dec 2026, "the odds of a hypothermic arrest are miniscule"): principle 9.
+- RL-K (owner, 14 Dec 2026, "the odds of a hypothermic arrest are miniscule"): leave out rare
+  situations. Replaced by RL-P.
 - RL-L (owner, 14 Dec 2026, "the tile will need to note that cardiac arrest post drowning guidance
   is only in the drowning guideline"): principle 10. Only part of it is only in 11.1, so the
   reason names that part.
@@ -161,3 +186,13 @@ Poisoning from Medicines, 1.18 Analgesia for Acute Pain, 14.33 Naloxone.
 - RL-N (owner, 14 Dec 2026, "The guideline is for treatment not diagnosis ... risks bloat"):
   principle 12.
 - RL-O (owner, 14 Dec 2026, "this is a very different process"): principle 13.
+- RL-P (owner, 15 Dec 2026, "maybe excluding something because it's extremely rare is wrong if it
+  holds unique information"; the skill-decay evidence supports it): principle 9 as now written;
+  11.4 Hypothermia added to the 3.14 list.
+- RL-Q (owner, 15 Dec 2026, "reference tables should be included I think"): principle 8; 7.2
+  added to the 3.14 list.
+- RL-R (owner, 15 Dec 2026, "a medicine that is given but sometimes withheld should be included
+  ... all medicines given in this guideline"): principle 7.
+- RL-S (owner, 15 Dec 2026, "I agree a tile's reason can quote either guideline"): principle 5.
+- RL-T (owner, 15 Dec 2026, "Now and in future for these conversations please take the role of an
+  expert in medical education, reference the relevant literature to support arguments you make").
