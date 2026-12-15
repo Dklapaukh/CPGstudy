@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-15: Feature 35: the medicines row lists every medicine given, including oxygen and 0.9% sodium
+  chloride, marked "no medicine page" where there is none (RL-AH). No app change yet.
 - 2026-12-15: Feature 35: 4.4 Burns list agreed (eight tiles, "Not given here" magnesium and steroids);
   principles cut from fourteen to seven (RL-AB to RL-AG). No app change yet.
 - 2026-12-15: Feature 35: 2.1 Asthma list agreed (eight tiles); "Not given here" line replaces "Don't give"

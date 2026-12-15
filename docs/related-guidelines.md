@@ -27,7 +27,9 @@ and reviewed by editors in the editor page.
   then Similar.
 - **Length:** as many as are worth studying with this guideline, not a fixed five.
 - **Medicines row:** under the tiles, "Medicines used here" lists every medicine the guideline
-  gives, as small chips that open that medicine. On a medicine's own page the row reads "Used in"
+  gives, as small chips that open that medicine. A medicine with no medicine page (oxygen, 0.9%
+  sodium chloride) is still a chip, marked "no medicine page" and not opening anything (RL-AH).
+  On a medicine's own page the row reads "Used in"
   and lists the guidelines that use it. A medicine the guideline says not to give is not a chip:
   it gets its own line under the row, with the guideline's reason ("Not given here: Naloxone, no
   useful effect once cardiac arrest has occurred"), and that guideline is not in its "Used in" row.
@@ -84,7 +86,10 @@ mapped at the start of Decisions. The worked examples carry the detail.
    only on clinical knowledge is marked so.
 7. **Medicines row.** The row lists every medicine the guideline gives, including one it
    withholds in some situations (amiodarone in Cardiac Arrest), and medicines it gives by sending
-   you to another guideline (4.4's nebulisers from 2.1). A medicine the guideline says not to give
+   you to another guideline (4.4's nebulisers from 2.1). Every medicine counts, with or without
+   a medicine page: oxygen and 0.9% sodium chloride are chips marked "no medicine page", because
+   the whole set has to be remembered (RL-AH). Dressings are not medicines (4.4's burn gels). A
+   medicine the guideline says not to give
    is not a chip: it gets a line under the row, "Not given here: <medicine>", with the guideline's
    reason (RL-U). Where the guideline gives no reason, the line uses its nearest words that
    explain the situation, never a clinical reason it does not state (RL-AD).
@@ -120,9 +125,8 @@ Requesting a Helicopter (about logistics rather than clinical decisions).
 | 4.22 Cardiac Arrest Secondary to Trauma        | Can look like this | 3.14 is non-traumatic only; after trauma, compressions wait while reversible causes are treated |
 
 Medicines row: Adrenaline · Amiodarone · Magnesium Sulphate · Sodium Bicarbonate 8.4% · Ketamine ·
-Rocuronium. Not given here: Naloxone, no useful effect once cardiac arrest has occurred, and not
-after ROSC either (seizures, hypertension, pulmonary oedema or severe agitation). 0.9% sodium
-chloride has no medicine page, so no chip.
+Rocuronium · Oxygen · 0.9% Sodium Chloride (the last two marked no medicine page). Not given here: Naloxone, no useful effect once cardiac arrest has occurred, and not
+after ROSC either (seizures, hypertension, pulmonary oedema or severe agitation).
 
 3.8 holds no arrest treatment (it is for patients not in cardiac arrest); it stays for the
 contrast (principle 4), which is the direction principle at work.
@@ -148,9 +152,10 @@ rule it sends you there for); 3.13 Cardiogenic Shock (clinical knowledge only).
 | 2.9 Bronchiolitis                       | Can look like this | 2.9 takes children under two, with no bronchodilators or steroids under 12 months; 2.1 starts at two                          |
 
 Medicines row: Salbutamol · Ipratropium · Prednisone and Prednisolone · Adrenaline · Magnesium
-Sulphate · Hydrocortisone · Ketamine. Nothing is "not given here": steroids are withheld only for
-most under-fives, so they stay (principle 7). Oxygen, 0.9% sodium chloride and the patient's own
-budesonide/formoterol inhaler have no medicine page, so no chip.
+Sulphate · Hydrocortisone · Ketamine · Oxygen · 0.9% Sodium Chloride · Budesonide and Formoterol
+(the patient's own inhaler, preferred when they have one). The last three are marked no medicine
+page. Nothing is "not given here": steroids are withheld only for
+most under-fives, so they stay (principle 7).
 
 3.14 is linked from here although 3.14 does not link back to 2.1: asthmatic arrest care lives in
 3.14 (principle 3, the direction principle at work). The four contrasts come from 2.1's own
@@ -185,12 +190,12 @@ mention only, principle 1). If the list must be shorter, cut 4.18 first, then 2.
 4.23's tile is marked clinical knowledge: 4.4 says shock from burns "takes several hours to
 develop" and to look for an alternative cause, but does not name bleeding (principle 4, RL-AF).
 
-Medicines row: Salbutamol · Ipratropium · Adrenaline (the bronchodilators through 2.1, whose own
+Medicines row: Salbutamol · Ipratropium · Adrenaline · Oxygen · 0.9% Sodium Chloride (oxygen and
+sodium chloride marked no medicine page; the bronchodilators through 2.1, whose own
 medicine pages list airway burns and smoke inhalation; adrenaline nebulised through 2.6). Not
 given here: Magnesium Sulphate, Prednisone and Prednisolone, Hydrocortisone; bronchospasm after
 inhalational injury is not usually responsive even to the nebulisers (4.4's own words, RL-AD).
-Oxygen and 0.9% sodium chloride have no medicine page; 4.4 names no RSI medicines, so they are
-left to 9.3.
+4.4 names no RSI medicines, so they are left to 9.3; burn gels are a dressing, not a medicine.
 
 1.18 is linked although 4.4 never mentions it: nearly every burns patient needs pain relief and
 4.4 has none (principle 3, RL-AE). 9.3 is CCP care, but 4.4's own Backup section says when to
@@ -262,6 +267,10 @@ Acute Pain, 14.33 Naloxone.
 - Fewer principles, more examples (RL-AC): learners and reviewers take rules from worked examples
   better than from long rule lists (Atkinson et al. 2000, Rev Educ Res 70:181–214), and fewer,
   distinct criteria lower the load of applying them (Sweller 1988, Cogn Sci 12:257–285).
+- Every medicine in the row (principle 7, RL-AH): oxygen and intravenous fluids are drugs, with
+  indications, doses and harms, and are prescribed badly when treated as background (BTS oxygen
+  guideline: O'Driscoll et al. 2017, Thorax 72:i1–i90; Myburgh & Mythen 2013, N Engl J Med
+  369:1243–1251). A complete row is also a complete retrieval cue for the guideline's medicines.
 - Cyanide in house-fire smoke (5.7, left out of 4.4): Baud et al. 1991, N Engl J Med
   325:1761–1766; real, but nothing changes in out-of-hospital care without an antidote kit.
 
@@ -366,3 +375,8 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
 - RL-AG (owner, 15 Dec 2026, "no its not critical"): the 2.1/4.4 difference on withheld medicines,
   and 4.4's Backup wording ("Backup from a CCP or should be requested"), are not reported to the
   CPG authors.
+- RL-AH (owner, 15 Dec 2026, "Let's include medicines even if they don't have a guideline just note
+  that. I think it's important people remember all the drugs needed and sodium chloride and oxygen
+  are drugs we have"): every medicine the guideline gives is in the row; one with no medicine page
+  is marked so. 3.14, 2.1 and 4.4 updated (2.1 also lists the patient's own budesonide and
+  formoterol inhaler).
