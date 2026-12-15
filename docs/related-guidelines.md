@@ -10,7 +10,7 @@ Ventricular Tachycardia because it writes "VT", not the title.
 
 Feature 35 replaces the automatic lists with lists drafted by AI and reviewed by people.
 
-**State (15 Dec 2026): calibrating; 3.8, 3.14 and 2.1 agreed.** Nothing in the app has changed yet. Claude drafts one
+**State (15 Dec 2026): calibrating; 3.8, 3.14, 2.1 and 4.4 agreed.** Nothing in the app has changed yet. Claude drafts one
 guideline at a time with the owner; each correction becomes a principle or a worked example in
 the drafting guide below. Once the drafts need few corrections, the rest are drafted in batches
 and reviewed by editors in the editor page.
@@ -23,7 +23,8 @@ and reviewed by editors in the editor page.
     you take next, a checklist you follow, a guideline it sends you to, or where care moves on to.
   - **Can look like this**: easy to confuse, including the differential diagnosis.
   - **Similar**: alike in topic or approach.
-- **Order:** Used together first, then Can look like this, then Similar.
+- **Order:** Used together first (the owner rates it most important), then Can look like this,
+  then Similar.
 - **Length:** as many as are worth studying with this guideline, not a fixed five.
 - **Medicines row:** under the tiles, "Medicines used here" lists every medicine the guideline
   gives, as small chips that open that medicine. On a medicine's own page the row reads "Used in"
@@ -44,51 +45,49 @@ In these reviews Claude takes the role of an expert in medical education and sup
 arguments with references to the literature (owner, 15 Dec 2026, RL-T). Sources cited so far are
 listed under "Evidence" below.
 
-1. **The test for each link:** would someone studying this guideline remember it better for
-   studying that one in the same sitting? Leave out links that only pass because the title appears.
-2. **Used together comes first,** because the owner rates it most important.
-3. **Keep a contrast where there is a real one.** Studying easily confused things side by side
-   helps tell them apart, and contrasts are rare enough to be crowded out by Used together links.
-4. **Fewer is better than filler.** A guideline with two strong links shows two. Lists that grow
-   long should be cut back to what the test in principle 1 really supports (the owner's worry:
-   too many feels overwhelming). A longer list is fine where the grouping is the point, such as a
-   guideline whose differential diagnosis is the heart of the topic (2.1 Asthma, eight tiles).
-5. **Every reason points at words in either guideline,** naming the other guideline when the
-   words are its, so a reviewer can check it quickly. A link that rests only on clinical
-   knowledge, not the text, is marked so in the draft.
-6. **General guidelines** (Authority to Practise, General Principles, Documentation) are linked
-   only where the guideline sends you there for something specific. Other chapter 1 guidelines
-   are judged like any other: 1.13 Advance Directives is a key link from Cardiac Arrest.
-7. **Medicines go in the medicines row, not the tiles.** The row lists every medicine the
-   guideline gives, including one it withholds in some situations (amiodarone in Cardiac
-   Arrest). A medicine the guideline says not to give is left out of the row and gets a line under
-   it, "Not given here: <medicine>", with the guideline's reason where it gives one (RL-U). A bare
-   name with a small "Don't give" tag risks being remembered without the "not"; a reason makes it
-   stick.
-8. **What has to be known, not reference.** Link what someone must know while doing the job. A
-   guideline needed only once the action is over is left out, even as the natural next step
-   (1.15 Verification of Death after stopping resuscitation). A reference table the guideline
-   sends you to is linked (7.2 Paediatric Equipment and Drug Doses), and its reason says what to
-   look up there.
-9. **Rarity is not a reason to leave out care found nowhere else.** Rare, high-stakes care is
-   what study has to keep fresh, because the job will not (hypothermic arrest). Rarity counts
-   against a link only when the other guideline adds little.
-10. **Link where the guidance lives.** If this guideline holds the whole answer for a situation,
-    the other guideline is left out (arrest from anaphylaxis or asthma, both in Cardiac Arrest).
-    If part of it is only in the other guideline, link it and say so in the reason (drowning).
-11. **One tile can cover another.** A tile that leads into a subject covers its parts: Cardiac
-    Arrest Secondary to Trauma covers tension pneumothorax in arrest.
-12. **Treatment, not passing notes.** A diagnostic warning in this guideline ("exclude
-    bradycardia, which can look like asystole") does not earn a link to the guideline that
-    treats the look-alike. A named differential diagnosis is different: it earns a Can look like
-    this tile when the other guideline holds that condition and treats it differently (2.1's
-    COPD, pulmonary oedema and anaphylaxis; not pneumonia, which has no guideline, nor vocal cord
-    dysfunction, which 2.6 Stridor does not cover).
-13. **Similar needs a shared process, not only a shared topic** (Newborn Resuscitation is a very
-    different process from Cardiac Arrest).
-14. **A contrast's reason names what tells them apart or what changes in treatment,** best of
-    all the same medicine or device used differently (adrenaline IM: first-line in anaphylaxis,
-    reserved in asthma; nebulisers driven by oxygen in asthma, by air in COPD).
+Seven principles since 15 Dec 2026 (RL-AC); decisions before then name the earlier fourteen,
+mapped at the start of Decisions. The worked examples carry the detail.
+
+1. **The test.** Would someone studying this guideline remember it better for studying that one
+   in the same sitting? Fewer strong links beat filler (the owner's worry: too many feels
+   overwhelming). Leave out links that pass only because a title appears, and the general
+   guidelines (Authority to Practise, General Principles, Documentation) unless this guideline
+   sends you there for something specific; other chapter 1 guidelines are judged like any other
+   (1.13 Advance Directives from Cardiac Arrest). A longer list is fine where the grouping is the
+   point (2.1 Asthma, eight tiles).
+2. **What has to be known on the job.** Link care needed while doing the job, including rare,
+   high-stakes care, because study has to keep fresh what the job will not (hypothermic arrest).
+   Leave out what is needed only once the action is over (1.15 Verification of Death after
+   stopping resuscitation). Link a reference table this guideline sends you to, and say in the
+   reason what to look up there (7.2 Paediatric Equipment and Drug Doses). Rarity counts against
+   a link only when the other guideline adds little.
+3. **Link where the guidance lives.** If this guideline holds the whole answer, leave the other
+   out (arrest from anaphylaxis or asthma, both in Cardiac Arrest). If part of it is only in the
+   other guideline, link it and name that part (drowning; 4.20's contact lenses and buffer). If
+   this guideline needs care it never mentions, link the guideline that holds it, with the reason
+   in that guideline's words (1.18 for burns pain, RL-AE). A guideline that only sends you here
+   does not earn a link back (3.16 STEMI pathway to Cardiac Arrest). One tile covers the subjects
+   it leads into (Cardiac Arrest Secondary to Trauma covers tension pneumothorax in arrest).
+4. **Contrasts.** Keep a real contrast: studying easily confused things side by side helps tell
+   them apart, and contrasts are easily crowded out by Used together links. A Can look like this
+   tile needs a differential this guideline names, held by a guideline that treats it
+   differently (2.1's COPD, pulmonary oedema and anaphylaxis; not pneumonia, which has no
+   guideline). A passing diagnostic warning ("exclude bradycardia, which can look like asystole")
+   does not earn one; a warning that changes the treatment does, for its most likely alternative,
+   marked as clinical knowledge when the guideline does not name it (4.4's early shock and
+   bleeding, RL-AF). The reason names what tells them apart or what changes in treatment, best of
+   all the same medicine, fluid or device used differently.
+5. **Similar needs a shared process, not only a shared topic** (Newborn Resuscitation is a very
+   different process from Cardiac Arrest).
+6. **Reasons point at words** in either guideline, naming the other guideline when the words are
+   its, so a reviewer can check it quickly and a CPG update can flag it (RL-Z). A link that rests
+   only on clinical knowledge is marked so.
+7. **Medicines row.** The row lists every medicine the guideline gives, including one it
+   withholds in some situations (amiodarone in Cardiac Arrest), and medicines it gives by sending
+   you to another guideline (4.4's nebulisers from 2.1). A medicine the guideline says not to give
+   is not a chip: it gets a line under the row, "Not given here: <medicine>", with the guideline's
+   reason (RL-U). Where the guideline gives no reason, the line uses its nearest words that
+   explain the situation, never a clinical reason it does not state (RL-AD).
 
 ### Worked example: 3.8 Ventricular Tachycardia (agreed 14 Dec 2026)
 
@@ -126,11 +125,11 @@ after ROSC either (seizures, hypertension, pulmonary oedema or severe agitation)
 chloride has no medicine page, so no chip.
 
 3.8 holds no arrest treatment (it is for patients not in cardiac arrest); it stays for the
-contrast (principle 3), which is the direction principle at work.
+contrast (principle 4), which is the direction principle at work.
 
-Left out: 4.18 Tension Pneumothorax (covered by 4.22, principle 11); 1.15 Verification of Death (reference once stopped, principle 8); 3.12 Bradycardia
-(principle 12); 7.3 Newborn Resuscitation (principle 13); 12.12 Anaphylaxis, 2.1 Asthma, 5.5 and 5.6
-Poisoning, 8.3 Pregnancy (3.14 holds their arrest care, principle 10); 3.16 and 3.4 STEMI pathways
+Left out: 4.18 Tension Pneumothorax (covered by 4.22, principle 3); 1.15 Verification of Death (reference once stopped, principle 2); 3.12 Bradycardia
+(principle 4); 7.3 Newborn Resuscitation (principle 5); 12.12 Anaphylaxis, 2.1 Asthma, 5.5 and 5.6
+Poisoning, 8.3 Pregnancy (3.14 holds their arrest care, principle 3); 3.16 and 3.4 STEMI pathways
 (they send arrest to 3.14, but 3.14 never mentions them: the link belongs on their lists); 1.24
 Treatment Without Informed Consent (3.14 already states the
 rule it sends you there for); 3.13 Cardiogenic Shock (clinical knowledge only).
@@ -154,24 +153,67 @@ most under-fives, so they stay (principle 7). Oxygen, 0.9% sodium chloride and t
 budesonide/formoterol inhaler have no medicine page, so no chip.
 
 3.14 is linked from here although 3.14 does not link back to 2.1: asthmatic arrest care lives in
-3.14 (principle 10, the direction principle at work). The four contrasts come from 2.1's own
-differential list (principle 12) and each reason names the difference (principle 14); eight
-tiles is accepted because the grouping is the point (principle 4).
+3.14 (principle 3, the direction principle at work). The four contrasts come from 2.1's own
+differential list and each reason names the difference (principle 4); eight
+tiles is accepted because the grouping is the point (principle 1).
 
 Left out: 9.3 RSI (2.1 says only that agitated patients are likely to need RSI and backup is
-requested early; 9.3 never mentions asthma, principle 10); 9.7 Mechanical Ventilation (close
+requested early; 9.3 never mentions asthma, principle 3); 9.7 Mechanical Ventilation (close
 call: 2.1 holds the rule that matters, 6 breaths/minute, and 9.7's obstructive-lung settings are
-a CCP reference 2.1 does not send you to, principle 8); 2.6 Stridor (does not cover vocal cord
-dysfunction, principle 12); pneumonia (no guideline); 4.4 Burns and 5.4 Poisoning from Gases (they
+a CCP reference 2.1 does not send you to, principle 2); 2.6 Stridor (does not cover vocal cord
+dysfunction, principle 4); pneumonia (no guideline); 4.4 Burns and 5.4 Poisoning from Gases (they
 send bronchospasm to 2.1, whose "Other causes of bronchospasm" holds the rule: the link belongs on
 their lists); 1.12 Requesting a Helicopter and 1.6 Treatment and Referral Decisions (2.1 holds
-its own asthma criteria, principles 6 and 10); 1.16 Oxygen Administration (its general target
+its own asthma criteria, principles 1 and 3); 1.16 Oxygen Administration (its general target
 applies everywhere; the oxygen-driven nebuliser point is carried by the COPD contrast); 7.1
 Special Considerations in Young Children (2.1 has its own Children section); 6.10 Fever (title
 mention only, principle 1). If the list must be shorter, cut 4.18 first, then 2.9.
 
-Calibration set still to draft, one at a time: 4.4 Burns, 5.5 Poisoning from Medicines, 1.18
-Analgesia for Acute Pain, 14.33 Naloxone.
+### Worked example: 4.4 Burns (agreed 15 Dec 2026)
+
+| Guideline                             | Label              | Reason                                                                                                         |
+| ------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| 1.18 Analgesia for Acute Pain         | Used together      | 4.4 gives no pain medicine; 1.18 calls ketamine particularly useful for burns, given after enough opiate       |
+| 5.4 Poisoning from Gases              | Used together      | 4.4 sends CO from smoke there: reservoir mask at 10 L/min, and SpO₂ is unreliable                              |
+| 2.1 Exacerbation of Asthma            | Used together      | 4.4 sends prominent bronchospasm there; 2.1's "Other causes of bronchospasm" also usually withholds adrenaline |
+| 2.6 Stridor                           | Used together      | 4.4 sends stridor, a sign of airway burns, there: 5 mg nebulised adrenaline, the same dose for a child         |
+| 9.3 RSI (Rapid Sequence Intubation)   | Used together      | 4.4 considers RSI without 9.3's GCS ≤ 10: airway compromise, or face/head burns with a long transport          |
+| 4.20 Eye Injuries                     | Used together      | Same 30-minute irrigation; only 4.20 adds removing contact lenses and a buffer such as diphoterine             |
+| 4.2 Major Trauma Triage and Transport | Used together      | 4.4's destination turns on major trauma (Hutt is a burn centre, not a major trauma hospital); 4.2 holds it     |
+| 4.23 Bleeding following Trauma        | Can look like this | Early shock isn't from the burn (4.4); bleeding gets 500 ml, a low total and tranexamic acid (4.23)            |
+
+4.23's tile is marked clinical knowledge: 4.4 says shock from burns "takes several hours to
+develop" and to look for an alternative cause, but does not name bleeding (principle 4, RL-AF).
+
+Medicines row: Salbutamol · Ipratropium · Adrenaline (the bronchodilators through 2.1, whose own
+medicine pages list airway burns and smoke inhalation; adrenaline nebulised through 2.6). Not
+given here: Magnesium Sulphate, Prednisone and Prednisolone, Hydrocortisone; bronchospasm after
+inhalational injury is not usually responsive even to the nebulisers (4.4's own words, RL-AD).
+Oxygen and 0.9% sodium chloride have no medicine page; 4.4 names no RSI medicines, so they are
+left to 9.3.
+
+1.18 is linked although 4.4 never mentions it: nearly every burns patient needs pain relief and
+4.4 has none (principle 3, RL-AE). 9.3 is CCP care, but 4.4's own Backup section says when to
+call for it, so the list need not supply that (RL-AA).
+
+Left out: 1.16 Oxygen Administration (repeats 4.4's rule, oxygen only for suspected CO, and also
+sends you to 5.4, principle 3); 5.7 Poisoning from Miscellaneous Causes (close call: only 5.7
+says house-fire smoke can carry cyanide, but antidote kits are kept only where cyanide is used,
+so nothing changes at a house fire, principle 2, and the rest of 5.7 is unrelated); 9.2 Airway
+Backup Checklist (covered by 9.3, principle 3; may be the better tile below CCP once lists adjust
+to practice level); 11.4 Hypothermia (4.4 holds "cool the burn but keep the patient warm",
+principle 3); 1.12 Requesting a Helicopter (4.4 holds its own criteria); 7.2 Paediatric Equipment
+and Drug Doses (4.4 states its own child fluid dose and does not send you there); 3.7 dysrhythmia
+(ECG monitoring after electrical injury is a passing note, principle 4); 1.20 Vulnerable Persons
+(names burning only as an example of abuse; 4.4 says nothing on safeguarding, principles 1 and 6).
+If the list must be shorter, cut 4.20 first, then 4.2.
+
+2.1 and 4.4 differ on what is withheld (2.1: adrenaline and steroids, unless complicated by
+asthma; 4.4: magnesium and steroids, without exception). Each list quotes its own guideline; the
+owner judged the difference not critical enough to report (15 Dec 2026).
+
+Calibration set still to draft, one at a time: 5.5 Poisoning from Medicines, 1.18 Analgesia for
+Acute Pain, 14.33 Naloxone.
 
 ## Evidence
 
@@ -205,6 +247,24 @@ Analgesia for Acute Pain, 14.33 Naloxone.
 - Practice level (RL-AA): the expertise reversal effect (Kalyuga et al. 2003, Educ Psychol
   38:23–31) means the same material can help one level and burden another.
 
+- Gap links (principle 3, RL-AE): recall is best when material is learnt together in the
+  setting where it is needed (encoding specificity: Tulving & Thomson 1973, Psychol Rev
+  80:352–373), and pain is often undertreated before hospital (Albrecht et al. 2013, Br J Anaesth
+  110:96–106: 43% of conscious adult trauma patients still in significant pain on arrival).
+- Warnings that change treatment (principle 4, RL-AF): stopping the search once one diagnosis
+  fits (search satisficing, premature closure: Croskerry 2003, Acad Med 78:775–780; Graber 2005
+  above); emergency burns teaching likewise holds that instability is rarely from the burn alone.
+- No invented reasons (principle 7, RL-AD): a mistaken explanation keeps its influence after
+  correction (continued influence effect: Lewandowsky et al. 2012, Psychol Sci Public Interest
+  13:106–131). 4.4's withheld steroids also match the burns trials (Levine et al. 1978, J Trauma,
+  dexamethasone: no difference in mortality or pulmonary complications; Moylan & Chan 1978, Ann
+  Surg 188:34–37), but that is not what the line says.
+- Fewer principles, more examples (RL-AC): learners and reviewers take rules from worked examples
+  better than from long rule lists (Atkinson et al. 2000, Rev Educ Res 70:181–214), and fewer,
+  distinct criteria lower the load of applying them (Sweller 1988, Cogn Sci 12:257–285).
+- Cyanide in house-fire smoke (5.7, left out of 4.4): Baud et al. 1991, N Engl J Med
+  325:1761–1766; real, but nothing changes in out-of-hospital care without an antidote kit.
+
 ## Later
 
 - Review in the editor page: editors keep, remove or add links and reasons, synced into the repo
@@ -224,6 +284,9 @@ Analgesia for Acute Pain, 14.33 Naloxone.
   not say when backup is needed, the list may need to supply it. 2.1 has its own Backup section.
 
 ## Decisions
+
+Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (RL-AC): 1, 4 and 6
+→ 1; 8 and 9 → 2; 10 and 11 → 3; 3, 12 and 14 → 4; 13 → 5; 5 → 6; 7 → 7; 2 → "Order".
 
 - RL-A (owner, 14 Dec 2026, "the key goal is to strengthen understanding and retention which i
   think comes by learning similar things, contrasting things, or most importantly, things are
@@ -287,3 +350,19 @@ Analgesia for Acute Pain, 14.33 Naloxone.
 - RL-AA (owner, 15 Dec 2026, "I think adjusting to practice level is important if the original
   guideline doesn't have the guidance on when back up is needed as knowing when to call for back
   up/ what the specialists will do is important"): see Later.
+- RL-AB (owner, 15 Dec 2026, "1-B 2-B 3-yes 4-yes"): the 4.4 Burns list, seven Used together tiles
+  and one Can look like this (4.23); medicines row Salbutamol, Ipratropium, Adrenaline.
+- RL-AC (owner, 15 Dec 2026, "yes"): the fourteen principles consolidated into seven; the detail
+  moves into the worked examples.
+- RL-AD (owner, 15 Dec 2026, option B): where the guideline gives no reason for a medicine it
+  withholds, the "Not given here" line uses the guideline's nearest explaining words, not a
+  clinical reason. The options were A (no reason) and C (a clinical reason, marked).
+- RL-AE (owner, 15 Dec 2026, "yes"): a guideline holding care this one needs but never mentions
+  is linked (1.18 from 4.4), although a guideline that only sends you here does not earn a link
+  back.
+- RL-AF (owner, 15 Dec 2026, option B): a warning that changes treatment earns a contrast tile for
+  its most likely alternative, marked as clinical knowledge if unnamed (4.23 from 4.4). The other
+  option was leaving 4.23 out under principle 12 as then written.
+- RL-AG (owner, 15 Dec 2026, "no its not critical"): the 2.1/4.4 difference on withheld medicines,
+  and 4.4's Backup wording ("Backup from a CCP or should be requested"), are not reported to the
+  CPG authors.

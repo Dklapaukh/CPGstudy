@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-15: Feature 35: 4.4 Burns list agreed (eight tiles, "Not given here" magnesium and steroids);
+  principles cut from fourteen to seven (RL-AB to RL-AG). No app change yet.
 - 2026-12-15: Feature 35: 2.1 Asthma list agreed (eight tiles); "Not given here" line replaces "Don't give"
   chips; principle 12 boundary and principle 14, with evidence (RL-U to RL-AA). No app change yet.
 - 2026-12-15: Feature 35: 3.14 list revised (Hypothermia and Paediatric doses added); rarity, reference
