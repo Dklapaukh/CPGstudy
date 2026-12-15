@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-15: Feature 35: 2.1 Asthma list agreed (eight tiles); "Not given here" line replaces "Don't give"
+  chips; principle 12 boundary and principle 14, with evidence (RL-U to RL-AA). No app change yet.
 - 2026-12-15: Feature 35: 3.14 list revised (Hypothermia and Paediatric doses added); rarity, reference
   tables, medicines row and either-guideline reasons settled, with evidence (RL-P to RL-T).
 - 2026-12-14: Feature 35: 3.14 Cardiac Arrest related list agreed (six tiles) as the second worked
