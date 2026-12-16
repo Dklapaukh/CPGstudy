@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-17: Feature 30 documented (`docs/skills-log.md`, SK-L to SK-S); plan 8.5 item 7: rework the
+  editor page to edit the skills list and nudge periods.
 - 2026-12-17: Feature 30 built: the Skills tab, a one-screen entry form (Job, Simulation, Scenario) with
   CPG doses filled in, and a needs-attention-first tracker; scenarios offer "Log it in Skills".
 - 2026-12-17: Feature 30: SK-Q1 answered, option C (SK-K): Job entries sync skills, medicines and

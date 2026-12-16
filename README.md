@@ -23,14 +23,14 @@ How each part works, one file each in `docs/`:
 - [Guideline quiz](docs/guideline-quiz.md): includes Pick the guideline
 - [Medicine test](docs/medicine-test.md)
 - [Scenarios](docs/scenarios.md): includes the debrief and reviewing scenarios
-- [Navigation](docs/navigation.md): the tab bar (Guidelines · Activities), each tab's home, phone screenshots
+- [Navigation](docs/navigation.md): the tab bar (Guidelines · Activities · Skills · Mentoring), each tab's home, phone screenshots
 - [Motion and feedback](docs/motion.md): shared timings, reduced motion, press feedback, animating across redraws
 - [Anonymised jobs](docs/anonymised-jobs.md): kept outside the app; links in Activities open work pages
 - [Scenario design and variations](docs/scenario-variations.md): levels, openings and variation cards; a design, not built
 - [Streak and Data tab](docs/streak-and-stats.md)
 - [Reviewed related guidelines](docs/related-guidelines.md): AI-drafted related lists, reviewed by people
 - [Guideline of the day](docs/guideline-of-the-day.md): the daily guideline card and shift reminders
-- [Skills log](docs/skills-log.md): jobs, scenarios and manikin practice on the Skills tab; planned, not built
+- [Skills log](docs/skills-log.md): jobs, scenarios and manikin practice on the Skills tab: the entry form and the tracker
 - [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
 - [Manager view](docs/manager.md)
 - [Mentoring space](docs/mentoring.md)

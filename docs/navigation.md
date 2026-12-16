@@ -2,8 +2,9 @@
 
 The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
 
-- A bottom tab bar, Guidelines · Activities, each with an icon and a label; the current tab has
-  a tinted pill and `aria-current`. Skills joins it with the skills tracker (feature 30).
+- A bottom tab bar, Guidelines · Activities · Skills · Mentoring, each with an icon and a label;
+  the current tab has a tinted pill and `aria-current`. Skills (`#skills`) is the skills log and
+  tracker (feature 30, `docs/skills-log.md`); its entry form hides the tab bar while open.
 - The two tab homes share the top bar: "CPG Study" over "EAS Clinical Practice Guidelines" on
   the left, the streak rat and Settings on the right.
 - Guidelines (`#`, `src/views/listView.js`): the progress card (rings, random guideline, a To
@@ -51,7 +52,7 @@ Owner, 8 Dec 2026:
   hidden while `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
   placeholders.
 - NV-D: the Skills tab is hidden until the skills tracker (feature 30) is built, after the
-  Phase 2 consistency and clarity work.
+  Phase 2 consistency and clarity work. Built 17 Dec 2026 (on `dev`).
 - NV-E: the manager and editor pages stay separate pages.
 - NV-F: the streak rat stays in the top bar and the progress rings on Guidelines (to be
   confirmed with a mockup).

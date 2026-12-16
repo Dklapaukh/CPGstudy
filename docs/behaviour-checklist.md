@@ -151,3 +151,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   steps when blocked, and turning on by itself once allowed). By hand on a phone, after
   plan 8.4 item 20: Add to Home Screen on an iPhone, a reminder arrives at the chosen time into a shift and
   a tap opens Activities; none once the card is done.
+- Skills tab (feature 30, `tests/skillsTab.test.js`, `tests/skillsLog.test.js`): the tab bar reads
+  Guidelines · Activities · Skills · Mentoring; an empty tracker, + Log opens a Job with the patient
+  box and "No names, NHI…"; Save with nothing asks for something first; a skill found and stepped
+  links its guideline; a medicine fills the adult CPG dose, a child band refills it from 7.2, a
+  typed dose is a deviation; status at hospital only after a transport; Save uploads the entry
+  without the patient (kept on the phone) and ticks Learn next; tiles, split per skill and
+  filters; an entry reopens with its patient and deletes everywhere; a finished scenario offers
+  "Log it in Skills", prefilled and talked through. By hand on a phone: the screens look right.
