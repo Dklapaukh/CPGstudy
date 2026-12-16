@@ -30,6 +30,7 @@ How each part works, one file each in `docs/`:
 - [Streak and Data tab](docs/streak-and-stats.md)
 - [Reviewed related guidelines](docs/related-guidelines.md): AI-drafted related lists, reviewed by people
 - [Guideline of the day](docs/guideline-of-the-day.md): the daily guideline card and shift reminders
+- [Skills log](docs/skills-log.md): jobs, scenarios and manikin practice on the Skills tab; planned, not built
 - [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
 - [Manager view](docs/manager.md)
 - [Mentoring space](docs/mentoring.md)
