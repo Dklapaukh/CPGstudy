@@ -64,9 +64,6 @@ The tracker counts every type and labels each one, so the difference is always v
 
 ## Open questions
 
-- SK-Q1: AJ-L (`docs/anonymised-jobs.md`) says the app holds no job data, and R12 (plan 8.2)
-  drops the patient-details notice because none is entered. A Job entry holds de-identified job
-  details (age band, sex, complaint, status, medicines). How should it be stored? (Plan 8.3.)
 - SK-Q2: the age bands, the outcome list and how long "a long time" is for the nudge.
 - SK-Q3: design first: a mockup of the entry form and the Skills tab before building.
 
@@ -89,3 +86,9 @@ The tracker counts every type and labels each one, so the difference is always v
   automatically).
 - SK-J (owner, 17 Dec 2026): the tracker counts skills done and talked through (and practised),
   marked so the difference is visible (rejected: talked through shown in the history only).
+- SK-K (owner, 17 Dec 2026, SK-Q1 option C): entries sync to Supabase, private to the learner
+  (row-level security), but a Job entry syncs only its skills, medicines, guidelines, role and
+  date; its patient details (age band, sex, complaint, status, outcome) stay on the phone only and
+  are lost with it. AJ-L is amended for this; the form carries a short "no patient details" notice
+  (R12 reversed for this form only). Rejected: A, every Job entry on the phone only; B, the
+  whole Job entry synced.

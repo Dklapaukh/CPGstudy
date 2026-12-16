@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-17: Feature 30: SK-Q1 answered, option C (SK-K): Job entries sync skills, medicines and
+  guidelines; patient details stay on the phone. No app change yet.
 - 2026-12-17: Feature 30 planned: skills log for jobs, scenarios and manikin practice (SK-A to
   SK-J, `docs/skills-log.md`); SK-Q1 open. No app change yet.
 - 2026-12-15: Feature 35: the medicines row lists every medicine given, including oxygen and 0.9% sodium

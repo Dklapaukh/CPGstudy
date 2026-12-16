@@ -81,7 +81,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice, `docs/skills-log.md` | Spec agreed 17 Dec 2026 (SK-A to SK-J); waits for SK-Q1 (8.3) and a design mockup |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice, `docs/skills-log.md` | Spec agreed 17 Dec 2026 (SK-A to SK-K); waits for the owner's pick of design options |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
@@ -103,7 +103,7 @@ Decisions across the whole app:
   push. J: modern JavaScript; the Apps Script project needs the V8 runtime.
 - R11: secondary text #565c58, green #1a7d53, orange #b35900, base text 15 px; St John colours
   inside the guidelines unchanged. R12: no "do not enter patient details" notice (none is
-  entered).
+  entered), except on the skills-log entry form (SK-K).
 - AU-A: the manager and editor pages share `src/staffPage.js`; the appearance settings are in `src/theme.js`.
   Both are in `version.json` (an exception to MV-H), as is the mentoring page (MS-AA).
 - AU-C: `attachEventListeners` and `chartSvg` stay over 40 lines; splitting them would make them
@@ -111,15 +111,7 @@ Decisions across the whole app:
 
 ### 8.3 Open decisions (owner)
 
-- SK-Q1 (skills log, `docs/skills-log.md`): AJ-L says the app holds no job data, but a Job
-  entry holds de-identified details (age band, sex, complaint, status, medicines). Options:
-  - A: keep Job entries on the phone only (never sent to Supabase); lost if the phone is lost,
-    no syncing between phones, no manager or mentor view.
-  - B: sync Job entries to Supabase, private to the learner (row-level security), with AJ-L
-    amended to allow de-identified skills-log entries and a short "no patient details" notice
-    on the form (reversing R12 for this form).
-  - C: as B, but Job entries keep only skills, medicines, guidelines, role and date; patient
-    details (age band, sex, complaint, status, outcome) stay on the phone only.
+None.
 
 ### 8.4 Owner's to-do list
 
@@ -328,8 +320,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    owner one guideline at a time (3.8, 3.14, 2.1 and 4.4 done; next 5.5, then 1.18, 14.33), then
    batch drafts reviewed by editors in the editor page.
 
-9. Skills log (feature 30, `docs/skills-log.md`): spec agreed 17 Dec 2026. Next: the owner
-   answers SK-Q1 (8.3), then a design mockup of the entry form and Skills tab, then build with
-   the `new-feature` skill.
+9. Skills log (feature 30, `docs/skills-log.md`): spec agreed 17 Dec 2026; SK-Q1 answered (C,
+   SK-K). Next: the owner picks from the design options for the entry form and Skills tab, then
+   build with the `new-feature` skill.
 
-Open owner questions: SK-Q1 (8.3).
+Open owner questions: skills-log design options (feature 30).

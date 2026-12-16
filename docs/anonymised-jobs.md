@@ -7,7 +7,8 @@ the work form staff send a job with. Both open in a new tab (`target="_blank"`,
 `rel="noopener noreferrer"`). Both stay hidden while either address in `src/constants.js` is
 still a placeholder (NV-C, `docs/navigation.md`).
 
-**The app holds no job data** (AJ-L, 28 Nov 2026). Nothing about a job is sent to, kept in or
+**The app holds no job data** (AJ-L, 28 Nov 2026), except the learner's own skills log, whose
+de-identified patient details never leave the phone (SK-K, `docs/skills-log.md`). Nothing about a job is sent to, kept in or
 published by the app, the backend, the Sheet, Drive or this repository. Checking a job,
 anonymising it, writing its lessons and linking any recording all happen on the SharePoint
 page and the work form, under the organisation's own sign-in and sharing.
@@ -24,7 +25,8 @@ one-line change; `tests/app.test.js` checks each is an https link that opens in 
 
 ## Decisions
 
-- AJ-L (owner, 28 Nov 2026), Option C: the app holds no job data. The Anonymised jobs button
+- AJ-L (owner, 28 Nov 2026), Option C: the app holds no job data. Amended 17 Dec 2026 by SK-K:
+  a skills-log Job entry syncs its skills, medicines and guidelines; its patient details stay on the phone. The Anonymised jobs button
   opens an external SharePoint page and the Add a job link an external work form. Removed: the
   Add a job form (`submit.html`), the in-app list and job screens (`#jobs`, `#job-<id>`), the
   editor page's "Submitted jobs to check" and Anonymised jobs sections, the backend's
