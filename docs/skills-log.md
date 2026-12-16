@@ -65,7 +65,9 @@ The tracker counts every type and labels each one, so the difference is always v
 ## Open questions
 
 - SK-Q2: the age bands, the outcome list and how long "a long time" is for the nudge.
-- SK-Q3: design first: a mockup of the entry form and the Skills tab before building.
+- SK-Q3: design first: the owner picks a form (A one screen, B recent or template first, C step
+  by step) and a tracker (A split bars, B tiles, C needs attention first) from the design canvas
+  https://claude.ai/artifact/7SEqsWHQdYgNtDBXaWoHj7 (17 Dec 2026), then build.
 
 ## Decisions
 
