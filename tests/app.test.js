@@ -1775,7 +1775,11 @@ test('the demo has the Mentoring tab, which says mentoring needs an account (MS-
   [state.label, state.isAccount] = [' Demo ', false];
   renderList();
   const tabs = $$('.tab-bar a').map((tab) => tab.textContent.trim());
-  assert.deepEqual(tabs, ['Guidelines', 'Activities', 'Mentoring'], 'everyone has Mentoring');
+  assert.deepEqual(
+    tabs,
+    ['Guidelines', 'Activities', 'Skills', 'Mentoring'],
+    'everyone has Skills and Mentoring',
+  );
   click($('.tab-bar a[href="#mentoring"]'));
   dom.window.location.hash = '#mentoring';
   await sleep(30);

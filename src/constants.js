@@ -187,15 +187,20 @@ export const MEDICINE_TEST_ENTRY_PREFIX = 'medicine-test-';
 // #scenario-<id>. Finishing one saves its run and debrief (decision 18 Nov 2026, C3) as one extra
 // entry (SCENARIO_RUN_ENTRY_PREFIX + scenario id, note = JSON), so it needs no backend change.
 export const SCENARIOS_HASH = 'scenarios';
-// The bottom tab bar (docs/navigation.md). The Skills tab stays out until the skills tracker
-// is built (NV-D). Each tab has its own home; ACTIVITIES_HASH is the Activities home.
+// The bottom tab bar (docs/navigation.md): Guidelines · Activities · Skills · Mentoring. Each tab
+// has its own home; ACTIVITIES_HASH is the Activities home, SKILLS_HASH the Skills home.
 // The activity families (NV-Q): each has its own colour on Activities and in its screens.
 export const ACTIVITY_FAMILY = {
   MEDICINES: 'medicines',
   GUIDELINES: 'guidelines',
   SCENARIOS: 'scenarios',
 };
-export const TAB = { GUIDELINES: 'guidelines', ACTIVITIES: 'activities', MENTORING: 'mentoring' };
+export const TAB = {
+  GUIDELINES: 'guidelines',
+  ACTIVITIES: 'activities',
+  SKILLS: 'skills',
+  MENTORING: 'mentoring',
+};
 // The mentoring page opens Settings with ?from=mentoring, so Settings leads back to it.
 export const FROM_QUERY = 'from';
 export const ACTIVITIES_HASH = 'activities';
@@ -511,3 +516,103 @@ export const REMINDER_LATE_LIMIT_MINUTES = 180;
 export const REMINDER_ENTRY_ID = 'guideline-of-day-reminder';
 // Days-off reminders come at one time the user chooses, on the hour (GD-23).
 export const DAYS_OFF_REMINDER_TIME = { DEFAULT: '10:00', FIRST_HOUR: 7, LAST_HOUR: 21 };
+
+/* ---------- Skills log (feature 30, docs/skills-log.md) ---------- */
+
+// The Skills tab home (the tracker) and the entry form.
+export const SKILLS_HASH = 'skills';
+export const SKILL_LOG_HASH = 'skills-log';
+// Each entry is one extra entry (prefix + its own id, note = JSON), so it syncs, stays private to
+// the learner (the entries table's row-level security) and needs no backend change (SK-K). A
+// deleted entry keeps its id with an empty note, so the deletion reaches the learner's other phones.
+export const SKILL_LOG_ENTRY_PREFIX = 'skill-log-';
+export const SKILL_LOG_VERSION = 1;
+// A Job's patient details stay on this phone only (SK-K), by account, never in the database.
+export const SKILL_PATIENTS_KEY = `${KEY_PREFIX}cpg-skill-patients-v1`;
+export const ENTRY_TYPE = { JOB: 'job', SCENARIO: 'scenario', SIMULATION: 'sim' };
+// The tracker's word and filter for each type (SK-J).
+export const ENTRY_TYPE_NAMES = {
+  job: { tab: 'Job', count: 'done', filter: 'Done' },
+  scenario: { tab: 'Scenario', count: 'talked through', filter: 'Talked through' },
+  sim: { tab: 'Simulation', count: 'practised', filter: 'Practised' },
+};
+// Roles (SK-D) and the 1.1 practice level whose scope each works in, for medicine doses: a
+// graduate, a supervised paramedic and an ECP work in the Paramedic column (SK-P).
+export const SKILL_ROLES = [
+  { id: 'graduate', name: 'Graduate', level: 'Paramedic' },
+  { id: 'supervised', name: 'Supervised Paramedic', level: 'Paramedic' },
+  { id: 'paramedic', name: 'Paramedic', level: 'Paramedic' },
+  { id: 'icp', name: 'ICP', level: 'ICP' },
+  { id: 'ccp', name: 'CCP', level: 'CCP' },
+  { id: 'ecp', name: 'ECP', level: 'Paramedic' },
+];
+export const DEFAULT_SKILL_ROLE = 'paramedic';
+export const CREW_POSITIONS = [
+  { id: 'oncare', name: 'On care' },
+  { id: 'offsider', name: 'Offsider' },
+];
+// Patient age bands (SK-L): a child picks a 7.2 table band (its heading in guideline 7.2); 14-15
+// years has no column and takes adult doses (1.2: adult doses at 50 kg or more). Adults are 16 and
+// over (1.2); older adults 65 and over (1.20).
+export const PAEDIATRIC_DOSES_GUIDELINE = 'cpg-7-2';
+export const CHILD_BAND = 'child';
+export const CHILD_AGE_BANDS = [
+  { id: 'under-1', name: 'Under 1', table: '5 kg / less than one year' },
+  { id: '1', name: '1 year', table: '10 kg / 1 year' },
+  { id: '2-5', name: '2–5', table: '20 kg / 2-5 years' },
+  { id: '6-10', name: '6–10', table: '30 kg / 6-10 years' },
+  { id: '11-13', name: '11–13', table: '40 kg / 11-13 years' },
+  { id: '14-15', name: '14–15', table: '' },
+];
+export const AGE_BANDS = [
+  { id: CHILD_BAND, name: 'Child' },
+  { id: '16-24', name: '16–24' },
+  { id: '25-39', name: '25–39' },
+  { id: '40-64', name: '40–64' },
+  { id: '65-plus', name: '65+' },
+];
+export const SEXES = [
+  { id: 'm', name: 'Male' },
+  { id: 'f', name: 'Female' },
+];
+export const STATUS_CODES = ['0', '1', '2', '3', '4'];
+// Outcomes (SK-M), from 1.6 Treatment and Referral Decisions, 1.24 and 1.15. Status at hospital
+// is asked only after a transport to a facility by ambulance (SK-F).
+export const OUTCOMES = [
+  { id: 'ed', name: 'Transported to ED', toHospital: true },
+  {
+    id: 'facility',
+    name: 'Transported to another facility (primary care, PCI, birthing unit)',
+    toHospital: true,
+  },
+  { id: 'alternative', name: 'Alternative transport', toHospital: false },
+  { id: 'community', name: 'Not transported, managed in the community', toHospital: false },
+  { id: 'declined', name: 'Declined treatment or transport', toHospital: false },
+  { id: 'died', name: 'Died or resuscitation stopped', toHospital: false },
+];
+export const MEDICINE_EFFECTS = [
+  { id: 'better', name: 'Improved' },
+  { id: 'same', name: 'No change' },
+  { id: 'worse', name: 'Worse' },
+];
+export const SIMULATION_SETTINGS = [
+  { id: 'station', name: 'Station training' },
+  { id: 'course', name: 'Course' },
+  { id: 'cpd', name: 'CPD day' },
+];
+// Most attempts one skill can be logged with in an entry.
+export const MAX_SKILL_ATTEMPTS = 20;
+// Free text in an entry (a complication, why a guideline was left, a medicine typed by hand).
+export const MAX_SKILL_LOG_TEXT = 200;
+// The tracker's skill-picker shows this many recent skills and medicines as chips.
+export const RECENT_PICKS = 5;
+// The Skills home lists this many entries before "Show all".
+export const ENTRIES_SHOWN = 10;
+export const AVERAGE_MONTH_MS = 30.44 * 24 * 60 * 60 * 1000;
+// Asked before an entry is deleted (UR-M's own box).
+export const SKILLS_DELETE_QUESTION = {
+  question: 'Delete this entry?',
+  detail: 'It goes from every phone you use, and this can’t be undone.',
+  keepLabel: 'Keep it',
+  goLabel: 'Delete',
+};

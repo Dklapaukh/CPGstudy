@@ -1,5 +1,5 @@
 /*
- * Moves between screens: sign in, sign out, the two tab homes (Guidelines and Activities), the
+ * Moves between screens: sign in, sign out, the tab homes (Guidelines, Activities and Skills), the
  * guideline pages and the activities.
  * Depends on state.js, sync.js, guidelines.js and the screen files in views/.
  */
@@ -27,6 +27,8 @@ import {
 } from './views/detailView.js';
 import { renderQueueScreen, refreshQueueViews } from './views/queueView.js';
 import { renderActivities } from './views/activitiesView.js';
+import { renderSkills, renderSkillForm } from './views/skillsView.js';
+import { startDraft } from './skillsLogState.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
@@ -50,6 +52,8 @@ import {
   STATS_HASH,
   SCENARIOS_HASH,
   ACTIVITIES_HASH,
+  SKILLS_HASH,
+  SKILL_LOG_HASH,
   MENTORING_DEMO_HASH,
   TAB,
   DEMO_TRACKER_LABEL,
@@ -119,6 +123,7 @@ function clearOpenTracker() {
   state.guidelineQuiz = null;
   state.sortQuiz = null;
   state.medicineTest = null;
+  state.skillDraft = null;
   clearSavedSession();
 }
 
@@ -210,6 +215,14 @@ export function route() {
     state.homeTab = TAB.ACTIVITIES;
     renderActivities();
     window.scrollTo(0, 0);
+  } else if (id === SKILLS_HASH) {
+    state.homeTab = TAB.SKILLS;
+    renderSkills();
+    window.scrollTo(0, 0);
+  } else if (id === SKILL_LOG_HASH) {
+    // A form opened by its address alone (a reload, a shared link) starts a new entry.
+    if (!state.skillDraft) startDraft();
+    renderSkillForm();
   } else if (id === QUEUE_HASH) {
     renderQueueScreen();
   } else if (id === QUIZ_HASH) {
@@ -254,6 +267,7 @@ function loadTracker(key, label, remoteEntries, isAccount) {
   state.guidelineQuiz = null;
   state.sortQuiz = null;
   state.medicineTest = null;
+  state.skillDraft = null;
   state.pendingChanges = {};
   state.fullSyncDone = false;
   saveSession();
@@ -321,13 +335,16 @@ export function refreshScreen() {
   if (state.screen !== SCREEN.TRACKER) return;
   const scrollY = window.scrollY;
   applyAutoReview(); // new data may hold a newer setting or an older Complete
-  if (app.querySelector('.settings-screen, .scenario-screen, .sort-quiz-screen')) {
-    // Nothing to redraw: it would move the wheel being turned, close a scenario's folds, or
-    // change a round under the learner, and nothing saved changes a scenario or a round.
+  if (app.querySelector('.settings-screen, .scenario-screen, .sort-quiz-screen, .skills-form')) {
+    // Nothing to redraw: it would move the wheel being turned, close a scenario's folds, change
+    // a round under the learner or an entry being typed, and nothing saved changes them.
   } else if (state.currentGuideline && app.querySelector('.guideline-body')) {
     refreshDetailFromState();
   } else if (app.querySelector('.activities-screen')) {
     renderActivities(); // the Medicines quiz's count may have changed
+  } else if (app.querySelector('.skills-screen')) {
+    renderSkills(); // entries logged on another phone may have arrived
+    window.scrollTo(0, scrollY);
   } else if (app.querySelector('.queue-screen')) {
     refreshQueueViews();
   } else if (app.querySelector('.medicine-test-screen')) {

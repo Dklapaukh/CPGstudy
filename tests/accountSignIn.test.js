@@ -121,7 +121,11 @@ test('the new account uploads the shift with the sign-in token', async () => {
   const tabs = [...document.querySelectorAll('.tab-bar a')].map((tab) =>
     tab.textContent.replace(' (new)', ''),
   );
-  assert.deepEqual(tabs, ['Guidelines', 'Activities', 'Mentoring'], 'a mentor has Mentoring');
+  assert.deepEqual(
+    tabs,
+    ['Guidelines', 'Activities', 'Skills', 'Mentoring'],
+    'a mentor has Mentoring',
+  );
   assert.ok($('.tab-bar a[href="mentoring.html"]'));
   await sleep(30);
   const read = requests.find((request) =>

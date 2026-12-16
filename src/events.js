@@ -6,6 +6,8 @@ import { showPendingCelebration, demoStreakTap } from './views/streakView.js';
 import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
 import { state } from './state.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
+import { skillsClickActions, skillsInput, skillsChange } from './skillsEvents.js';
+import { renderSkillForm } from './views/skillsView.js';
 import { showLogin, showSignup, returnToTracker, route, refreshScreen } from './navigation.js';
 import { renderList } from './views/listView.js';
 import {
@@ -297,6 +299,7 @@ async function saveRunForMenteeFrom(button, scenario, run, mentee) {
     return;
   }
   state.runFor = null;
+  state.scenarioSavedForSelf = false; // the run is the mentee's, so not logged in these Skills
   const score = scoreOf(run.ratings);
   // The run goes on the pair's Timeline too (MS-AD); the run itself is saved either way.
   const onTimeline = await addRunToTimeline(mentee, runTimelineText(scenario.title, score)).then(
@@ -328,6 +331,7 @@ function saveScenarioDebrief(button) {
   }
   const { struggled } = run;
   saveScenarioRun(scenario.id, run);
+  state.scenarioSavedForSelf = true; // its What next offers a Skills entry (SK-B)
   if (run.level) state.scenarioLevel = run.level; // the Scenarios screen follows the learner (SC-X)
   const score = scoreOf(run.ratings);
   const before = getQueue();
@@ -426,6 +430,9 @@ const PICKER_SCREENS = {
   'guideline-quiz': () => renderGuidelineQuizScreen(),
   'sort-first': () => renderSortQuizScreen(),
   'queue-add': () => renderQueueScreen(true),
+  'skills-skill': renderSkillForm,
+  'skills-medicine': renderSkillForm,
+  'skills-guideline': renderSkillForm,
 };
 
 /** Records a guideline picker's search text and redraws its screen once typing has paused. */
@@ -651,6 +658,7 @@ const dropDraggedPiece = (side, places) =>
 
 const clickActions = {
   ...accountClickActions,
+  ...skillsClickActions,
   'switch-tracker': () => showLogin(),
   'show-signup': () => showSignup(),
   'signup-back': leaveSignup,
@@ -760,6 +768,7 @@ const clickActions = {
 
 /** Typing in the search box or in the notes. */
 function handleInput(event) {
+  if (skillsInput(event.target)) return;
   if (event.target.id === 'search-input') changeSearchText(event.target);
   if (event.target.dataset.picker) changePickerSearch(event.target);
   if (event.target.id === 'notes-input') {
@@ -771,6 +780,7 @@ function handleInput(event) {
 
 /** A quiz setting or a picker changed. */
 function handleChange(event) {
+  if (skillsChange(event.target)) return;
   if (event.target.dataset.setting) {
     saveQuizSetting(event.target.dataset.setting, event.target.value);
     // The practice level is also on the Medicine test screen: redraw whichever is open.

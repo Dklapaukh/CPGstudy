@@ -365,13 +365,20 @@ function nextScenario() {
     : undefined;
 }
 
+/** "Log it in Skills" after the learner's own run: a prefilled Scenario entry (SK-B). */
+const logInSkillsHtml = (scenario) =>
+  state.scenarioSavedForSelf
+    ? `<button class="scenario-queue-button" type="button" data-action="skills-from-scenario"
+        data-id="${escapeHtml(scenario.id)}">Log it in Skills</button>`
+    : '';
+
 /**
  * Shown in place of Finish once a run is saved: where to go next. Back to Mentoring (when the run
  * was opened from there), the next scenario up at the
  * learner's level (or a note that the level is done), this one again, the Scenarios list, or
- * the Activities home.
+ * the Activities home; after the learner's own run, a Skills entry (SK-B).
  */
-function whatNextHtml() {
+function whatNextHtml(scenario) {
   const next = nextScenario();
   // A run started from the mentoring space leads back to its Scenarios section (MS-AD).
   const backToMentoring =
@@ -387,7 +394,7 @@ function whatNextHtml() {
   return `<section class="scenario-card scenario-what-next" id="scenario-what-next" tabindex="-1"
     aria-labelledby="scenario-what-next-title">
     <h2 class="scenario-group-title" id="scenario-what-next-title">What next?</h2>
-    ${backToMentoring}${nextLink}
+    ${backToMentoring}${nextLink}${logInSkillsHtml(scenario)}
     <button class="scenario-queue-button" type="button" data-action="scenario-run-again">
       Run it again</button>
     <a class="scenario-queue-button scenario-next-link" href="#${SCENARIOS_HASH}">All scenarios</a>
@@ -403,7 +410,7 @@ export function renderScenario(scenario) {
   let finish = `<button class="scenario-queue-button" type="button" data-action="scenario-finish">
           Finish scenario</button>`;
   if (state.scenarioDebriefId === scenario.id) finish = debriefFormHtml(scenario);
-  else if (justSaved) finish = whatNextHtml();
+  else if (justSaved) finish = whatNextHtml(scenario);
   // Reads the account's mentees for "Save this run to"; puts the choice in once they arrive.
   loadMentorsOnce(() => {
     const field = document.getElementById('scenario-run-for-field');

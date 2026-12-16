@@ -1,12 +1,12 @@
 /*
- * The app's top bar (title, streak rat, Settings) on the two tab homes, and the bottom tab bar
- * (Guidelines · Activities · Mentoring, for everyone since MS-AF, feature 31) on the screens that
- * show it (docs/navigation.md, NV-A, NV-J).
+ * The app's top bar (title, streak rat, Settings) on the tab homes, and the bottom tab bar
+ * (Guidelines · Activities · Skills · Mentoring; Skills since feature 30, Mentoring for everyone
+ * since MS-AF) on the screens that show it (docs/navigation.md, NV-A, NV-J).
  * Depends on constants.js, streakView.js and mentorEvents.js.
  */
 import { streakButtonHtml } from './streakView.js';
 import { hasMentoringNews, mentoringTabHref } from '../mentorEvents.js';
-import { TAB, ACTIVITIES_HASH, SETTINGS_HASH } from '../constants.js';
+import { TAB, ACTIVITIES_HASH, SKILLS_HASH, SETTINGS_HASH } from '../constants.js';
 
 // A standard cog for the Settings button at the right of the top bar.
 const COG_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
@@ -16,7 +16,8 @@ const COG_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke
 const ICON_START = `<svg class="tab-bar__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none"
   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`;
 
-// Each tab: its address, label and icon (an open book; a lightning bolt for things to do).
+// Each tab: its address, label and icon (an open book; a lightning bolt for things to do; a
+// rising line for the skills tracker, feature 30).
 const TABS = [
   {
     tab: TAB.GUIDELINES,
@@ -29,6 +30,12 @@ const TABS = [
     href: `#${ACTIVITIES_HASH}`,
     label: 'Activities',
     icon: `${ICON_START}<path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
+  },
+  {
+    tab: TAB.SKILLS,
+    href: `#${SKILLS_HASH}`,
+    label: 'Skills',
+    icon: `${ICON_START}<path d="M4 18l5-6 4 3 7-9"/></svg>`,
   },
 ];
 

@@ -1,0 +1,587 @@
+/*
+ * The Skills tab (feature 30, docs/skills-log.md): the tracker home, needs attention first
+ * (design C, SK-Q3), and the entry form, everything on one screen (design A). Drawn from the
+ * state: the log entries and state.skillDraft. Depends on state.js, logic.js, skillsLog.js,
+ * skillsLogState.js, tabBar.js, guidelinePickerView.js, guidelines.js, content/skills-log.js
+ * and constants.js.
+ */
+import { state } from '../state.js';
+import { escapeHtml, plural } from '../logic.js';
+import { guidelines, guidelineById } from '../guidelines.js';
+import { skillsList, skillsLogSettings } from '../../content/skills-log.js';
+import {
+  skillActivity,
+  typeTotals,
+  needsAttention,
+  timeAgo,
+  recentIds,
+  skillKey,
+} from '../skillsLog.js';
+import {
+  logEntries,
+  listedSkill,
+  skillName,
+  medicineChoices,
+  doseOptions,
+  needsChildAge,
+  linkedGuidelineIds,
+  guidelineFlags,
+  draftHasContent,
+} from '../skillsLogState.js';
+import { topBarHtml, tabBarHtml } from './tabBar.js';
+import { guidelinePickerHtml } from './guidelinePickerView.js';
+import {
+  TAB,
+  ENTRY_TYPE,
+  ENTRY_TYPE_NAMES,
+  SKILL_ROLES,
+  CREW_POSITIONS,
+  AGE_BANDS,
+  CHILD_AGE_BANDS,
+  CHILD_BAND,
+  SEXES,
+  STATUS_CODES,
+  OUTCOMES,
+  MEDICINE_EFFECTS,
+  SIMULATION_SETTINGS,
+  RECENT_PICKS,
+  ENTRIES_SHOWN,
+  SKILL_LOG_HASH,
+  SKILLS_HASH,
+} from '../constants.js';
+
+const app = document.getElementById('app');
+const TYPES = [ENTRY_TYPE.JOB, ENTRY_TYPE.SIMULATION, ENTRY_TYPE.SCENARIO];
+
+// One icon per entry type, so a count is never told apart by colour alone (SK-J, rule 16).
+const ICON_START = `<svg class="skills-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`;
+const TYPE_ICONS = {
+  job: `${ICON_START}<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>`,
+  sim: `${ICON_START}<circle cx="12" cy="5" r="2.6"/><path d="M12 8v7M7 11h10M9 21l3-6 3 6"/></svg>`,
+  scenario: `${ICON_START}<path d="M4 5h16v11H10l-6 4z"/></svg>`,
+};
+
+/** Text with its icon for one type's count: "✓ 3" read as "3 done". */
+const countHtml = (type, count) =>
+  `<span class="skills-count skills-count--${type}">${TYPE_ICONS[type]}${count}<span
+    class="visually-hidden"> ${ENTRY_TYPE_NAMES[type].count}</span></span>`;
+
+/** A toggle button: `label`, pressed or not, with its action and data attributes. */
+const toggleHtml = (label, pressed, action, data = '') =>
+  `<button class="skills-chip" type="button" data-action="${action}" ${data}
+    aria-pressed="${pressed ? 'true' : 'false'}">${escapeHtml(label)}</button>`;
+
+/** A guideline as a link: its number and title. */
+function guidelineLinkHtml(id) {
+  const guideline = guidelineById(id);
+  if (!guideline) return '';
+  return `<a class="skills-guideline-link" href="#${escapeHtml(id)}">${escapeHtml(
+    guideline.n,
+  )} ${escapeHtml(guideline.t)}</a>`;
+}
+
+/* ---------- The tracker (design C) ---------- */
+
+/** The three tiles: how many skills were done, practised and talked through. */
+function tilesHtml(totals) {
+  const tile = (type) => `<div class="skills-tile skills-count--${type}">${TYPE_ICONS[type]}
+    <b>${totals[type]}</b><span>${ENTRY_TYPE_NAMES[type].filter}</span></div>`;
+  return `<div class="skills-tiles">${TYPES.map(tile).join('')}</div>`;
+}
+
+/** The name of a skill in the tracker by its key. */
+const nameOfKey = (key, activity) =>
+  key.startsWith('free:') ? activity[key].name : (listedSkill(key) || { name: key }).name;
+
+/** One nudge row: the skill, how long, and "Log practice" (SK-J, SK-N). */
+function nudgeRowHtml(nudge, activity) {
+  const months = plural(nudge.months, 'month');
+  let line = `Nothing logged for ${months}`;
+  if (nudge.kind === 'real') {
+    line = nudge.never ? 'Logged, but not yet on a patient' : `Not on a patient for ${months}`;
+  }
+  const skillData = nudge.key.startsWith('free:') ? '' : `data-skill="${escapeHtml(nudge.key)}"`;
+  return `<li class="skills-nudge"><span><b>${escapeHtml(nameOfKey(nudge.key, activity))}</b>
+    <small>${line}</small></span><button class="skills-small-button" type="button"
+    data-action="skills-log-new" data-type="${ENTRY_TYPE.SIMULATION}" ${skillData}>Log practice</button></li>`;
+}
+
+/** "Worth a refresh": the nudges, longest first, or nothing when there are none. */
+function nudgesHtml(activity) {
+  const nudges = needsAttention(activity, Date.now(), skillsLogSettings);
+  if (!nudges.length) return '';
+  return `<section aria-labelledby="skills-refresh-title"><h2 class="skills-label"
+    id="skills-refresh-title">Worth a refresh</h2><ul class="skills-nudges">${nudges
+      .map((nudge) => nudgeRowHtml(nudge, activity))
+      .join('')}</ul></section>`;
+}
+
+/** The filter chips: every type, or one at a time (SK-J). */
+function filterHtml() {
+  const chip = (type, label) =>
+    toggleHtml(label, state.skillsFilter === type, 'skills-filter', `data-type="${type}"`);
+  return `<div class="skills-chips" role="group" aria-label="Show">${chip('', 'All')}${TYPES.map(
+    (type) => chip(type, ENTRY_TYPE_NAMES[type].filter),
+  ).join('')}</div>`;
+}
+
+/** One skill's row: name (a link to its guideline), the split by type and the last real use. */
+function skillRowHtml(key, record) {
+  const skill = listedSkill(key);
+  const name = escapeHtml(nameOfKey(key, { [key]: record }));
+  const title = skill && skill.guideline ? `<a href="#${skill.guideline}">${name}</a>` : name;
+  const shown = state.skillsFilter ? [state.skillsFilter] : TYPES;
+  return `<li class="skills-row"><span class="skills-row__name"><b>${title}</b>
+    <span class="skills-row__counts">${shown.map((type) => countHtml(type, record.counts[type])).join('')}</span></span>
+    <small class="skills-row__last">On a patient<b>${timeAgo(record.lastReal, Date.now())}</b></small></li>`;
+}
+
+/** "All skills": every logged skill, most logged first, for the chosen type. */
+function allSkillsHtml(activity) {
+  const total = (record) =>
+    state.skillsFilter
+      ? record.counts[state.skillsFilter]
+      : TYPES.reduce((sum, type) => sum + record.counts[type], 0);
+  const rows = Object.entries(activity)
+    .filter(([, record]) => total(record) > 0)
+    .sort((a, b) => total(b[1]) - total(a[1]));
+  const list = rows.length
+    ? rows.map(([key, record]) => skillRowHtml(key, record)).join('')
+    : '<li class="empty-message">Nothing of this type logged yet.</li>';
+  return `<section aria-labelledby="skills-all-title"><h2 class="skills-label"
+    id="skills-all-title">All skills</h2>${filterHtml()}<ul class="skills-list">${list}</ul></section>`;
+}
+
+/** One saved entry in the list: date, type and what was logged; tapping opens it. */
+function entryRowHtml(entry) {
+  const date = new Date(entry.at).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
+  const names = entry.skills.map(skillName).concat(entry.meds.map((medicine) => medicine.medicine));
+  return `<li><button class="skills-entry" type="button" data-action="skills-edit"
+    data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
+      TYPE_ICONS[entry.type]
+    }</span><span><b>${date} · ${ENTRY_TYPE_NAMES[entry.type].tab}</b><small>${escapeHtml(
+      names.join(', ') || 'Guidelines only',
+    )}</small></span><span aria-hidden="true">›</span></button></li>`;
+}
+
+/** "Your entries": the newest first, ENTRIES_SHOWN of them until "Show all". */
+function entriesHtml(entries) {
+  const ofType = entries.filter(
+    (entry) => !state.skillsFilter || entry.type === state.skillsFilter,
+  );
+  if (!ofType.length) return '';
+  const shown = state.skillsShowAll ? ofType : ofType.slice(0, ENTRIES_SHOWN);
+  const more =
+    shown.length < ofType.length
+      ? `<button class="skills-small-button" type="button" data-action="skills-entries-all">Show all ${ofType.length}</button>`
+      : '';
+  return `<section aria-labelledby="skills-entries-title"><h2 class="skills-label"
+    id="skills-entries-title">Your entries</h2><ul class="skills-list">${shown
+      .map(entryRowHtml)
+      .join('')}</ul>${more}</section>`;
+}
+
+/** The first visit: what the tab is for, and the button to start. */
+const emptyHtml = () => `<div class="skills-card skills-empty"><p>Log the skills you do on jobs,
+    practise on a manikin or talk through in a scenario. The tracker counts each kind apart and
+    tells you when a skill could do with a refresh.</p></div>`;
+
+/** The line at the top after a save, and an unfinished entry to go back to. */
+function noticesHtml() {
+  const message = state.skillsMessage
+    ? `<p class="skills-message" role="status">${escapeHtml(state.skillsMessage)}</p>`
+    : '';
+  const draft = state.skillDraft
+    ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the entry you started ›</a>`
+    : '';
+  return message + draft;
+}
+
+/** Draws the Skills tab home. */
+export function renderSkills() {
+  const entries = logEntries();
+  const activity = skillActivity(entries);
+  const body = entries.length
+    ? `${tilesHtml(typeTotals(entries))}${nudgesHtml(activity)}${allSkillsHtml(activity)}${entriesHtml(entries)}`
+    : emptyHtml();
+  app.innerHTML = `<header class="home-header">${topBarHtml()}</header>
+    <main class="page-padding skills-screen">
+    <div class="skills-heading"><h1>Skills</h1><button class="skills-log-button" type="button"
+      data-action="skills-log-new">+ Log</button></div>
+    ${noticesHtml()}${body}</main>${tabBarHtml(TAB.SKILLS)}`;
+  state.skillsMessage = '';
+}
+
+/* ---------- The entry form (design A) ---------- */
+
+/** Job, Simulation or Scenario, as a three-way switch. */
+function typeSwitchHtml(draft) {
+  const button = (type) => `<button class="skills-type" type="button" data-action="skills-type"
+    data-type="${type}" aria-pressed="${draft.type === type}">${ENTRY_TYPE_NAMES[type].tab}</button>`;
+  return `<div class="skills-types" role="group" aria-label="Entry type">${TYPES.map(button).join('')}</div>`;
+}
+
+/** The date and time (filled in, editable, SK-C) as a local datetime value. */
+function localDateTime(time) {
+  const date = new Date(time);
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(time - offset).toISOString().slice(0, 16);
+}
+
+/** When, the role (remembered, SK-D) and, for a Job, the crew position (SK-E). */
+function basicsHtml(draft) {
+  const roles = SKILL_ROLES.map(
+    (role) =>
+      `<option value="${role.id}"${role.id === draft.role ? ' selected' : ''}>${role.name}</option>`,
+  ).join('');
+  const crew =
+    draft.type === ENTRY_TYPE.JOB
+      ? `<div class="skills-chips">${CREW_POSITIONS.map((position) =>
+          toggleHtml(
+            position.name,
+            draft.crew === position.id,
+            'skills-crew',
+            `data-crew="${position.id}"`,
+          ),
+        ).join('')}${toggleHtml('Mentor with me', draft.mentor, 'skills-mentor')}</div>`
+      : '';
+  return `<div class="skills-basics"><label class="skills-field">When<input class="text-input"
+    id="skills-date" type="datetime-local" value="${localDateTime(draft.at)}"></label>
+    <label class="skills-field">Role<select class="text-input" id="skills-role">${roles}</select></label>
+    </div>${crew}`;
+}
+
+/** The skills picker: search, the listed skills that match, and one typed by name. */
+function skillPickerHtml() {
+  const search = (state.pickerSearch['skills-skill'] || '').trim();
+  const matches = skillsList.filter((skill) =>
+    skill.name.toLowerCase().includes(search.toLowerCase()),
+  );
+  const rows = matches
+    .map(
+      (skill) => `<li><button class="picker-row" type="button" data-action="skills-add-skill"
+        data-skill="${skill.id}"><span class="picker-row__title">${escapeHtml(skill.name)}</span></button></li>`,
+    )
+    .join('');
+  const typed = search
+    ? `<li><button class="picker-row" type="button" data-action="skills-add-free-skill">Add
+        “${escapeHtml(search)}” as a skill not on the list</button></li>`
+    : '';
+  return `<div class="skills-picker"><input class="text-input picker-search" id="skills-skill-search"
+    type="search" autocomplete="off" data-picker="skills-skill" value="${escapeHtml(search)}"
+    aria-label="Search skills" placeholder="Search skills"><ul class="picker-groups">${rows}${typed}</ul></div>`;
+}
+
+/** One skill in the draft: attempts and success, or "talked through"; a complication; remove. */
+function skillItemHtml(item, index, draft) {
+  const name = escapeHtml(skillName(item));
+  const remove = `<button class="skills-remove" type="button" data-action="skills-remove-skill"
+    data-index="${index}" aria-label="Remove ${name}">×</button>`;
+  if (draft.type === ENTRY_TYPE.SCENARIO) {
+    return `<li class="skills-item"><div class="skills-item__top"><b>${name}</b><small>Talked
+      through</small>${remove}</div></li>`;
+  }
+  return `<li class="skills-item"><div class="skills-item__top"><b>${name}</b>${remove}</div>
+    <div class="skills-item__controls"><span class="skills-stepper"><button type="button"
+      data-action="skills-attempts" data-index="${index}" data-step="-1"
+      aria-label="One fewer attempt">−</button><span>${plural(item.attempts, 'attempt')}</span><button
+      type="button" data-action="skills-attempts" data-index="${index}" data-step="1"
+      aria-label="One more attempt">+</button></span>${toggleHtml(
+        'Successful',
+        item.success,
+        'skills-success',
+        `data-index="${index}"`,
+      )}</div>
+    <input class="text-input skills-small-input" type="text" maxlength="200" data-skills-text="complication"
+      data-index="${index}" value="${escapeHtml(item.complication || '')}" aria-label="Complications for ${name}"
+      placeholder="Complications (optional)"></li>`;
+}
+
+/** The Skills section: recent skills as chips, the picker, and the skills chosen. */
+function skillsSectionHtml(draft) {
+  const chosen = draft.skills.map(skillKey);
+  const recent = recentIds(logEntries(), 'skills', skillKey, RECENT_PICKS).filter(
+    (key) => listedSkill(key) && !chosen.includes(key),
+  );
+  const chips = recent
+    .map(
+      (id) => `<button class="skills-chip" type="button" data-action="skills-add-skill"
+      data-skill="${id}">+ ${escapeHtml(listedSkill(id).name)}</button>`,
+    )
+    .join('');
+  const open = draft.picker === 'skill';
+  const items = draft.skills.map((item, index) => skillItemHtml(item, index, draft)).join('');
+  return `<section class="skills-section" aria-labelledby="skills-form-skills"><h2 class="skills-label"
+    id="skills-form-skills">Skills</h2><div class="skills-chips">${chips}${toggleHtml(
+      open ? 'Close search' : 'Find a skill',
+      open,
+      'skills-picker',
+      'data-picker="skill"',
+    )}</div>${open ? skillPickerHtml() : ''}<ul class="skills-items">${items}</ul></section>`;
+}
+
+/** The medicine picker: the role's medicines by indication that match, and one typed by hand. */
+function medicinePickerHtml(draft) {
+  const search = (state.pickerSearch['skills-medicine'] || '').trim().toLowerCase();
+  const matches = medicineChoices(draft.role).filter((choice) =>
+    `${choice.medicine} ${choice.indication}`.toLowerCase().includes(search),
+  );
+  const rows = matches
+    .map(
+      (choice) => `<li><button class="picker-row" type="button" data-action="skills-add-medicine"
+        data-card="${escapeHtml(choice.card)}"><span class="picker-row__title">${escapeHtml(
+          choice.medicine,
+        )}</span><small class="picker-row__detail">${escapeHtml(choice.indication)}</small></button></li>`,
+    )
+    .join('');
+  const typed = search
+    ? `<li><button class="picker-row" type="button" data-action="skills-add-other-medicine">Add
+        “${escapeHtml(state.pickerSearch['skills-medicine'].trim())}”: an indication outside the
+        guidelines</button></li>`
+    : '';
+  return `<div class="skills-picker"><input class="text-input picker-search" id="skills-medicine-search"
+    type="search" autocomplete="off" data-picker="skills-medicine"
+    value="${escapeHtml(state.pickerSearch['skills-medicine'] || '')}" aria-label="Search medicines"
+    placeholder="Search medicine or indication"><ul class="picker-groups">${rows}${typed}</ul></div>`;
+}
+
+/** Where a medicine's filled-in dose came from: the CPG for the role and age. */
+function doseSourceText(draft) {
+  const role = SKILL_ROLES.find((candidate) => candidate.id === draft.role).name;
+  const { ageBand, childBand } = draft.patient;
+  if (draft.type === ENTRY_TYPE.JOB && ageBand === CHILD_BAND && childBand) {
+    const band = CHILD_AGE_BANDS.find((candidate) => candidate.id === childBand);
+    return band.table
+      ? `the 7.2 table, ${band.table}`
+      : `the CPG for ${role}: adult doses at 14–15 years`;
+  }
+  return `the CPG for ${role}, adult`;
+}
+
+/** The dose part of a medicine: the CPG doses to tap, and the dose given (a change is a deviation). */
+function doseHtml(medicine, index, draft) {
+  const options = doseOptions(medicine, draft);
+  const childNote = needsChildAge(draft)
+    ? '<p class="skills-note">Pick the child’s age under Patient for their dose.</p>'
+    : '';
+  const choices = options
+    .map((option, optionIndex) =>
+      toggleHtml(
+        option,
+        option === medicine.dose,
+        'skills-dose',
+        `data-index="${index}" data-option="${optionIndex}"`,
+      ),
+    )
+    .join('');
+  const source = options.length
+    ? `<p class="skills-note">From ${escapeHtml(doseSourceText(draft))}</p>`
+    : '';
+  const deviation = medicine.deviation
+    ? '<p class="skills-deviation" role="status">Differs from the CPG: marked as a deviation.</p>'
+    : '';
+  return `${childNote}${source}<div class="skills-doses">${choices}</div>
+    <label class="skills-field">Dose and route given<input class="text-input" type="text" maxlength="200"
+      data-skills-text="dose" data-index="${index}" value="${escapeHtml(medicine.dose)}"></label>${deviation}`;
+}
+
+/** One medicine in the draft: name and indication, dose, repeated, authorisation, effect, remove. */
+function medicineItemHtml(medicine, index, draft) {
+  const name = escapeHtml(medicine.medicine);
+  const effects = MEDICINE_EFFECTS.map((effect) =>
+    toggleHtml(
+      effect.name,
+      medicine.effect === effect.id,
+      'skills-effect',
+      `data-index="${index}" data-effect="${effect.id}"`,
+    ),
+  ).join('');
+  return `<li class="skills-item skills-item--medicine"><div class="skills-item__top"><b>${name}</b>
+    <small>${escapeHtml(medicine.indication || 'Outside the guidelines')}</small><button class="skills-remove"
+    type="button" data-action="skills-remove-medicine" data-index="${index}"
+    aria-label="Remove ${name}">×</button></div>${doseHtml(medicine, index, draft)}
+    <div class="skills-chips">${toggleHtml('Repeated', medicine.repeated, 'skills-med-toggle', `data-index="${index}" data-field="repeated"`)}${toggleHtml(
+      'Authorisation needed',
+      medicine.authorised,
+      'skills-med-toggle',
+      `data-index="${index}" data-field="authorised"`,
+    )}</div><div class="skills-chips" role="group" aria-label="Effect">${effects}</div></li>`;
+}
+
+/** The Medicines section (not for a Simulation): recent ones, the picker, those chosen. */
+function medicinesSectionHtml(draft) {
+  if (draft.type === ENTRY_TYPE.SIMULATION) return '';
+  const choices = medicineChoices(draft.role);
+  const chosen = draft.meds.map((medicine) => medicine.card);
+  const recent = recentIds(logEntries(), 'meds', (medicine) => medicine.card, RECENT_PICKS)
+    .map((card) => choices.find((choice) => choice.card === card))
+    .filter((choice) => choice && !chosen.includes(choice.card));
+  const chips = recent
+    .map(
+      (choice) => `<button class="skills-chip" type="button" data-action="skills-add-medicine"
+      data-card="${escapeHtml(choice.card)}">+ ${escapeHtml(choice.medicine)} · ${escapeHtml(
+        choice.indication,
+      )}</button>`,
+    )
+    .join('');
+  const open = draft.picker === 'medicine';
+  const items = draft.meds
+    .map((medicine, index) => medicineItemHtml(medicine, index, draft))
+    .join('');
+  return `<section class="skills-section" aria-labelledby="skills-form-meds"><h2 class="skills-label"
+    id="skills-form-meds">Medicines · pick the indication</h2><div class="skills-chips">${chips}${toggleHtml(
+      open ? 'Close search' : 'Find a medicine',
+      open,
+      'skills-picker',
+      'data-picker="medicine"',
+    )}</div>${open ? medicinePickerHtml(draft) : ''}<ul class="skills-items">${items}</ul></section>`;
+}
+
+/** One linked guideline: its link, "Deviated?" with why, and "Add to Learn next" (SK-I). */
+function guidelineItemHtml(id, draft) {
+  const flags = guidelineFlags(draft, id);
+  const data = `data-guideline="${escapeHtml(id)}"`;
+  const why = flags.deviated
+    ? `<input class="text-input skills-small-input" type="text" maxlength="200" data-skills-text="why"
+        ${data} value="${escapeHtml(flags.why)}" aria-label="Why did you deviate?" placeholder="Why?">`
+    : '';
+  const remove = draft.extraGuidelines.includes(id)
+    ? `<button class="skills-remove" type="button" data-action="skills-remove-guideline" ${data}
+        aria-label="Remove this guideline">×</button>`
+    : '';
+  return `<li class="skills-item"><div class="skills-item__top">${guidelineLinkHtml(id)}${remove}</div>
+    <div class="skills-chips">${toggleHtml('Deviated?', flags.deviated, 'skills-guideline-flag', `${data} data-flag="deviated"`)}${toggleHtml(
+      'Add to Learn next',
+      flags.learn,
+      'skills-guideline-flag',
+      `${data} data-flag="learn"`,
+    )}</div>${why}</li>`;
+}
+
+/** The Guidelines section: linked from the skills and medicines, and any added by hand. */
+function guidelinesSectionHtml(draft) {
+  const ids = linkedGuidelineIds(draft);
+  const open = draft.picker === 'guideline';
+  const picker = open
+    ? guidelinePickerHtml({
+        name: 'skills-guideline',
+        guidelines: guidelines.map((g) => ({ id: g.id, number: g.n, title: g.t, section: g.sec })),
+        action: 'skills-add-guideline',
+        label: 'Search guidelines to add',
+      })
+    : '';
+  const items = ids.length
+    ? ids.map((id) => guidelineItemHtml(id, draft)).join('')
+    : '<li class="skills-note">Linked from your skills and medicines, or add one.</li>';
+  return `<section class="skills-section" aria-labelledby="skills-form-guidelines"><h2 class="skills-label"
+    id="skills-form-guidelines">Guidelines</h2><ul class="skills-items">${items}</ul><div
+    class="skills-chips">${toggleHtml(open ? 'Close search' : 'Add a guideline', open, 'skills-picker', 'data-picker="guideline"')}</div>${picker}</section>`;
+}
+
+/** A Simulation's optional setting and assessor (SK-A). */
+function simulationHtml(draft) {
+  if (draft.type !== ENTRY_TYPE.SIMULATION) return '';
+  const settings = SIMULATION_SETTINGS.map((setting) =>
+    toggleHtml(
+      setting.name,
+      draft.setting === setting.id,
+      'skills-setting',
+      `data-setting="${setting.id}"`,
+    ),
+  ).join('');
+  return `<section class="skills-section"><h2 class="skills-label">Where (optional)</h2>
+    <div class="skills-chips">${settings}${toggleHtml('Assessor or mentor', draft.assessor, 'skills-assessor')}</div></section>`;
+}
+
+/** A row of chips that sets one patient field. */
+function patientChipsHtml(label, items, field, value) {
+  const chips = items
+    .map((item) =>
+      toggleHtml(
+        item.name,
+        value === item.id,
+        'skills-patient',
+        `data-field="${field}" data-value="${item.id}"`,
+      ),
+    )
+    .join('');
+  return `<div class="skills-patient-row"><span class="skills-patient-label">${label}</span><div
+    class="skills-chips" role="group" aria-label="${label}">${chips}</div></div>`;
+}
+
+/** The status codes 0 to 4 as chips (SK-F). */
+const statusItems = STATUS_CODES.map((code) => ({ id: code, name: code }));
+
+/** The outcome (SK-M) as a list, then status at hospital after a transport by ambulance (SK-F). */
+function outcomeHtml(patient) {
+  const outcome = OUTCOMES.find((candidate) => candidate.id === patient.outcome);
+  const options = [{ id: '', name: 'Outcome…' }, ...OUTCOMES]
+    .map((item) => {
+      const selected = item.id === patient.outcome ? ' selected' : '';
+      return `<option value="${item.id}"${selected}>${escapeHtml(item.name)}</option>`;
+    })
+    .join('');
+  const atHospital =
+    outcome && outcome.toHospital
+      ? patientChipsHtml(
+          'Status at hospital',
+          statusItems,
+          'statusHospital',
+          patient.statusHospital,
+        )
+      : '';
+  return `<label class="skills-field">Outcome<select class="text-input"
+    id="skills-outcome">${options}</select></label>${atHospital}`;
+}
+
+/** A Job's patient: age band, sex, complaint, status, outcome, desk; on this phone only (SK-K). */
+function patientHtml(draft) {
+  if (draft.type !== ENTRY_TYPE.JOB) return '';
+  const patient = draft.patient;
+  const childBands =
+    patient.ageBand === CHILD_BAND
+      ? patientChipsHtml('Child’s age', CHILD_AGE_BANDS, 'childBand', patient.childBand)
+      : '';
+  return `<section class="skills-section skills-patient" aria-labelledby="skills-form-patient">
+    <h2 class="skills-label" id="skills-form-patient">Patient · stays on this phone
+    <small>optional</small></h2>
+    ${patientChipsHtml('Age', AGE_BANDS, 'ageBand', patient.ageBand)}${childBands}
+    ${patientChipsHtml('Sex', SEXES, 'sex', patient.sex)}
+    <label class="skills-field">Chief complaint or working impression<input class="text-input"
+      type="text" maxlength="200" data-skills-text="complaint" value="${escapeHtml(patient.complaint)}"></label>
+    ${patientChipsHtml('Status at scene', statusItems, 'statusScene', patient.statusScene)}
+    ${outcomeHtml(patient)}<div class="skills-chips">${toggleHtml('Clinical desk called', patient.deskCalled, 'skills-desk')}</div>
+    </section>`;
+}
+
+/** The scenario this entry was made from (SK-B), above the form. */
+function scenarioNoteHtml(draft) {
+  if (draft.type !== ENTRY_TYPE.SCENARIO || !draft.scenarioId || draft.entryId) return '';
+  return `<p class="skills-from-scenario">From the scenario you just finished: its guidelines are
+    linked and the skills it covers are marked talked through. Remove any you didn’t cover.</p>`;
+}
+
+/** The footer: the notice (SK-K, R12 reversed here only), Save, and Delete for a saved entry. */
+function footerHtml(draft) {
+  const remove = draft.entryId
+    ? '<button class="skills-delete" type="button" data-action="skills-delete">Delete entry</button>'
+    : '';
+  const message = draft.message
+    ? `<p class="skills-message skills-message--error" role="alert">${escapeHtml(draft.message)}</p>`
+    : '';
+  return `<div class="skills-footer"><p class="skills-notice">No names, NHI, addresses or dates of
+    birth.</p>${message}<button class="skills-save" type="button" data-action="skills-save"
+    ${draftHasContent(draft) ? '' : 'aria-disabled="true"'}>Save entry</button>${remove}</div>`;
+}
+
+/** Draws the entry form for state.skillDraft. */
+export function renderSkillForm() {
+  const draft = state.skillDraft;
+  app.innerHTML = `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>
+    <main class="page-padding skills-screen skills-form">
+    <h1 class="skills-form__title">${draft.entryId ? 'Edit entry' : 'Log an entry'}</h1>
+    ${typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}
+    ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
+    ${simulationHtml(draft)}${patientHtml(draft)}${footerHtml(draft)}</main>`;
+}

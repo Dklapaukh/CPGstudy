@@ -74,9 +74,17 @@ export const state = {
   scenarioLevel: '',
   scenarioDebriefId: null,
   scenarioSavedId: null, // the scenario whose run was just saved: its screen offers what next
+  scenarioSavedForSelf: false, // that run is this learner's own, so it can be logged in Skills
   // A scenario opened from a mentee's page in the manager view: { scenarioHash, mentee } (their
   // account id), so its Finish starts on saving to them (MV-M). Memory only.
   runFor: null,
+  // The skills log (feature 30): the entry being written in the form (see skillsLogState.js),
+  // the tracker's type filter ('' for all), whether every entry is listed, and the line shown
+  // once after a save. Memory only: a saved entry is an entry like any other.
+  skillDraft: null,
+  skillsFilter: '',
+  skillsShowAll: false,
+  skillsMessage: '',
   // Feature 7, kept on this phone only (see updateState.js), never sent to the backend.
   updateAvailable: false,
   updateInProgress: false,
