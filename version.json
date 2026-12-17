@@ -133,6 +133,7 @@
     "src/learningLogState.js",
     "src/learningEvents.js",
     "src/views/learningLogView.js",
-    "src/views/skillsExtrasView.js"
+    "src/views/skillsExtrasView.js",
+    "src/views/skillsHomeView.js"
   ]
 }

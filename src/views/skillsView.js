@@ -9,9 +9,15 @@ import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { guidelines, guidelineById } from '../guidelines.js';
 import { skillsLogSettings } from '../../content/skills-log.js';
-import { skillActivity, typeTotals, needsAttention, timeAgo, recentIds } from '../skillsLog.js';
+import { skillActivity, needsAttention, timeAgo, recentIds } from '../skillsLog.js';
 import { logSettings } from '../skillsLogState.js';
-import { extrasHtml, learningCardHtml, checkFooterHtml } from './skillsExtrasView.js';
+import { learningCardHtml, checkFooterHtml } from './skillsExtrasView.js';
+import {
+  skillsHomeHtml,
+  skillsSubpageHtml,
+  layoutSwitchHtml,
+  skillsLayout,
+} from './skillsHomeView.js';
 import {
   logEntries,
   listedSkill,
@@ -91,7 +97,7 @@ function guidelineLinkHtml(id) {
 /* ---------- The tracker (design C) ---------- */
 
 /** The three tiles: how many skills were done, practised and talked through. */
-function tilesHtml(totals) {
+export function tilesHtml(totals) {
   const tile = (type) => `<div class="skills-tile skills-count--${type}">${TYPE_ICONS[type]}
     <b>${totals[type]}</b><span>${ENTRY_TYPE_NAMES[type].filter}</span></div>`;
   return `<div class="skills-tiles">${TYPES.map(tile).join('')}</div>`;
@@ -102,7 +108,7 @@ export const nameOfKey = (key, activity) =>
   key.startsWith('free:') ? activity[key].name : (listedSkill(key) || { name: key }).name;
 
 /** One nudge row: the skill, how long, and "Log practice" (SK-J, SK-N). */
-function nudgeRowHtml(nudge, activity) {
+export function nudgeRowHtml(nudge, activity) {
   const months = plural(nudge.months, 'month');
   let line = `Nothing logged for ${months}`;
   if (nudge.kind === 'real') {
@@ -119,7 +125,7 @@ function nudgeRowHtml(nudge, activity) {
 }
 
 /** "Worth a refresh": the nudges, longest first, or nothing when there are none. */
-function nudgesHtml(activity) {
+export function nudgesHtml(activity) {
   const nudges = needsAttention(activity, Date.now(), skillsLogSettings, logSettings().targets);
   if (!nudges.length) return '';
   return `<section aria-labelledby="skills-refresh-title"><h2 class="skills-label"
@@ -129,7 +135,7 @@ function nudgesHtml(activity) {
 }
 
 /** The filter chips: every type, or one at a time (SK-J). */
-function filterHtml() {
+export function filterHtml() {
   const chip = (type, label) =>
     toggleHtml(label, state.skillsFilter === type, 'skills-filter', `data-type="${type}"`);
   return `<div class="skills-chips" role="group" aria-label="Show">${chip('', 'All')}${TYPES.map(
@@ -155,7 +161,7 @@ function skillRowHtml(key, record) {
 }
 
 /** "All skills": every logged skill, most logged first, for the chosen type. */
-function allSkillsHtml(activity) {
+export function allSkillsHtml(activity) {
   const total = (record) => {
     const supervised = record.counts.supervised;
     if (state.skillsFilter === ENTRY_TYPE.SIMULATION) return record.counts.sim + supervised;
@@ -173,7 +179,7 @@ function allSkillsHtml(activity) {
 }
 
 /** One saved entry in the list: date, type and what was logged; tapping opens it. */
-function entryRowHtml(entry) {
+export function entryRowHtml(entry) {
   const date = new Date(entry.at).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
   const names = entry.skills.map(skillName).concat(entry.meds.map((medicine) => medicine.medicine));
   const confirmed = state.skillChecks && state.skillChecks[entry.entryId];
@@ -189,7 +195,7 @@ function entryRowHtml(entry) {
 }
 
 /** "Your entries": the newest first, ENTRIES_SHOWN of them until "Show all". */
-function entriesHtml(entries) {
+export function entriesHtml(entries) {
   const ofType = entries.filter(
     (entry) => !state.skillsFilter || entry.type === state.skillsFilter,
   );
@@ -206,12 +212,13 @@ function entriesHtml(entries) {
 }
 
 /** The first visit: what the tab is for, and the button to start. */
-const emptyHtml = () => `<div class="skills-card skills-empty"><p>Log the skills you do on jobs,
+export const emptyHtml =
+  () => `<div class="skills-card skills-empty"><p>Log the skills you do on jobs,
     practise on a manikin or talk through in a scenario. The tracker counts each kind apart and
     tells you when a skill could do with a refresh.</p></div>`;
 
 /** The line at the top after a save, and an unfinished entry to go back to. */
-function noticesHtml() {
+export function noticesHtml() {
   // After a Simulation or Scenario entry: it can go in the learning log, if wanted (SK-AB).
   const offer = state.skillsLearningOffer
     ? ` <button class="skills-small-button" type="button" data-action="learning-from-skills"
@@ -226,22 +233,22 @@ function noticesHtml() {
   return message + draft;
 }
 
-/** Draws the Skills tab home. */
+/** Draws the Skills tab home in the chosen layout (SK-AI, skillsHomeView.js). */
 export function renderSkills() {
   const entries = logEntries();
   const activity = skillActivity(entries);
-  const body = entries.length
-    ? `${tilesHtml(typeTotals(entries))}${nudgesHtml(activity)}${allSkillsHtml(activity)}${entriesHtml(entries)}${extrasHtml(entries, activity)}`
-    : emptyHtml();
   // "Repeat last entry" (SK-AD) once there is one to repeat.
   const repeat = entries.length
     ? `<button class="skills-small-button" type="button" data-action="skills-repeat">Repeat last</button>`
     : '';
-  app.innerHTML = `<header class="home-header">${topBarHtml()}</header>
-    <main class="page-padding skills-screen">
+  const page = state.skillsPage ? skillsSubpageHtml(entries, activity) : '';
+  app.innerHTML = page
+    ? `${page}${tabBarHtml(TAB.SKILLS)}`
+    : `<header class="home-header">${topBarHtml()}</header>
+    <main class="page-padding skills-screen skills-home--${skillsLayout()}">
     <div class="skills-heading"><h1>Skills</h1>${repeat}<button class="skills-log-button" type="button"
-      data-action="skills-log-new">+ Log</button></div>
-    ${noticesHtml()}${body}${learningCardHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
+      data-action="skills-log-new">+ Log</button></div>${layoutSwitchHtml()}
+    ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : `${emptyHtml()}${learningCardHtml()}`}</main>${tabBarHtml(TAB.SKILLS)}`;
   state.skillsMessage = '';
   state.skillsLearningOffer = null;
 }

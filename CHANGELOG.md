@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-17: Skills home: three layouts to try on the preview (SK-AI): Tabs, Tiles and Focus, switched at the
+  top of the Skills tab.
 - 2026-12-17: Guideline lists fold by section (SK-AH; a search opens them); a learning log entry takes one or more
   domains.
 - 2026-12-17: Skills medicines (SK-AG): drug names only, then the indications from the drug's own guideline; the

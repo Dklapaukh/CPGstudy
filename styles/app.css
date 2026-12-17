@@ -2550,6 +2550,10 @@ td.table-cell--coloured {
   text-align: left;
   cursor: pointer;
 }
+/* A row with no guideline number (the skills log's medicines): the text takes the width. */
+.picker-row--plain {
+  grid-template-columns: minmax(0, 1fr);
+}
 .picker-row__number {
   color: var(--colour-accent-text);
   font-weight: 600;
@@ -5825,4 +5829,99 @@ section > .skills-small-button {
     vertical-align: top;
     text-align: left;
   }
+}
+
+/* ---------- The Skills home's layouts to try (SK-AI) ---------- */
+.skills-layouts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem;
+  border: 1.5px dashed var(--colour-muted);
+  border-radius: 14px;
+}
+.skills-layouts .skills-note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+/* Tiles (like Apple Health): two to a row, each opening a page. */
+.skills-nav-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skills-nav-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: 92px;
+  padding: 0.85rem 1.6rem 0.85rem 0.9rem;
+  border: 1px solid var(--pill-border);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.skills-nav-tile small,
+.skills-menu-row small {
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.skills-nav-tile > span {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  color: var(--colour-muted);
+}
+/* Focus (like Duolingo): what to do next stands out. */
+.skills-next {
+  border: 1.5px solid var(--colour-green);
+}
+.skills-next .skills-nudges {
+  box-shadow: none;
+  border: 0;
+}
+/* The short menu: one row per section, like a settings list. */
+.skills-menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--pill-border);
+  overflow: hidden;
+}
+.skills-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--colour-line);
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.skills-menu > li:last-child .skills-menu-row {
+  border-bottom: 0;
+}
+.skills-menu-row > span:first-child {
+  display: flex;
+  flex-direction: column;
 }

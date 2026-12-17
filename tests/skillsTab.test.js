@@ -215,13 +215,17 @@ test('the tracker shows the tiles, the split per skill and the entry (SK-J)', as
   const row = withText('.skills-row', 'IO access');
   assert.match(row.textContent, /1 done/);
   assert.match(row.textContent, /today/);
+  assert.equal($$('.skills-entry').length, 0, 'entries are under History (Tabs layout, SK-AI)');
+  await tap($('[data-action="skills-tab"][data-tab="history"]'));
   assert.equal($$('.skills-entry').length, 1);
+  await tap($('[data-action="skills-tab"][data-tab="overview"]'));
   await tap(withText('.skills-chip', 'Practised'));
   assert.match($('.skills-list').textContent, /Nothing of this type/);
   await tap(withText('.skills-chip', 'All'));
 });
 
 test('an entry opens for editing with its patient details, and can be deleted', async () => {
+  await tap($('[data-action="skills-tab"][data-tab="history"]'));
   await tap($('.skills-entry'));
   assert.match($('.skills-form__title').textContent, /Edit entry/);
   assert.equal($('[data-skills-text="complaint"]').value, 'Bee sting');
@@ -261,6 +265,7 @@ test('a finished scenario offers a prefilled Scenario entry, talked through (SK-
   assert.match($('#scenario-queue-message').textContent, /skills log/);
   location.hash = 'skills';
   await sleep(30);
+  await tap($('[data-action="skills-tab"][data-tab="overview"]'));
   const tiles = $$('.skills-tile b').map((tile) => tile.textContent);
   assert.deepEqual(tiles, ['0', '0', '1'], 'one skill talked through');
 });
@@ -303,7 +308,9 @@ test('a logged scenario offers the learning log, which needs a time (SK-AB)', as
   assert.match($('.learning-print').textContent, /Splint before moving/);
   location.hash = 'skills';
   await sleep(30);
+  await tap($('[data-action="skills-tab"][data-tab="learning"]'));
   assert.match($('.skills-learning').textContent, /1 h 30 min/);
+  await tap($('[data-action="skills-tab"][data-tab="overview"]'));
 });
 
 test('a Graduate rates how each skill was done; as offsider it is supervised (SK-W, SK-X)', async () => {
@@ -377,6 +384,7 @@ test('practice targets are opt-in and show under Worth a refresh when due (SK-Z)
 });
 
 test('your numbers and the guidelines not met yet open from the Skills home (SK-AA, SK-AC)', async () => {
+  await tap($('[data-action="skills-tab"][data-tab="history"]'));
   await tap($('[data-action="skills-fold"][data-fold="stats"]'));
   assert.match(withText('.skills-table tr', 'IV cannulation').textContent, /1\s*100%\s*100%/);
   assert.equal($$('.skills-bars li').length, 6);
@@ -384,4 +392,46 @@ test('your numbers and the guidelines not met yet open from the Skills home (SK-
   assert.equal($$('.skills-gap').length, 5);
   await tap($('.skills-gap [data-action="skills-gap-learn"]'));
   assert.match($('.skills-message').textContent, /Learn next/);
+});
+
+/* ---------- The Skills home's layouts to try (SK-AI) ---------- */
+
+test('Tiles: the totals, then a tile per section that opens a page and comes back', async () => {
+  const { SKILLS_LAYOUT_KEY } = await import('../src/constants.js');
+  localStorage.setItem(SKILLS_LAYOUT_KEY, 'tiles');
+  location.hash = 'activities';
+  await sleep(20);
+  location.hash = 'skills';
+  await sleep(30);
+  assert.ok($('.skills-tiles'), 'the totals first');
+  const tiles = $$('.skills-nav-tile b').map((title) => title.textContent);
+  assert.deepEqual(tiles, [
+    'All skills',
+    'Your entries',
+    'Your numbers',
+    'Not met yet',
+    'Practice targets',
+    'Learning log',
+  ]);
+  await tap(withText('.skills-nav-tile', 'Your numbers'));
+  assert.equal($('.skills-form__title').textContent, 'Your numbers');
+  assert.ok($('.skills-table'), 'the page is open, not folded');
+  await tap($('[data-action="skills-page"][data-page=""]'));
+  assert.ok($('.skills-nav-tiles'), 'back to the tiles');
+});
+
+test('Focus: next up, this month, recent entries, then a short menu', async () => {
+  const { SKILLS_LAYOUT_KEY } = await import('../src/constants.js');
+  localStorage.setItem(SKILLS_LAYOUT_KEY, 'focus');
+  location.hash = 'activities';
+  await sleep(20);
+  location.hash = 'skills';
+  await sleep(30);
+  assert.ok($('.skills-next'), 'next up first');
+  assert.match($('#skills-month-title').textContent, /This month/);
+  assert.ok($$('#skills-recent-title + .skills-list .skills-entry').length >= 1);
+  await tap(withText('.skills-menu-row', 'All entries'));
+  assert.equal($('.skills-form__title').textContent, 'Your entries');
+  await tap($('[data-action="skills-page"][data-page=""]'));
+  localStorage.removeItem(SKILLS_LAYOUT_KEY);
 });

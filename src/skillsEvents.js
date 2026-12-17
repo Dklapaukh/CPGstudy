@@ -41,6 +41,7 @@ import { getQueue, saveQueue } from './queueState.js';
 import { askFirst } from './askFirst.js';
 import { renderSkills, renderSkillForm } from './views/skillsView.js';
 import { drugName } from './views/skillsPickerView.js';
+import { chooseSkillsLayout } from './views/skillsHomeView.js';
 import { scenarioById } from './views/scenarioView.js';
 import { scenarioHref } from './views/scenarioMarkup.js';
 import { skillsList } from '../content/skills-log.js';
@@ -363,6 +364,17 @@ export const skillsClickActions = {
   'skills-entries-all': changeTracker(() => {
     state.skillsShowAll = true;
   }),
+  // The Skills home's layouts (SK-AI): the preview's switch, a tab, a section as a page.
+  'skills-layout': changeTracker((button) => chooseSkillsLayout(button.dataset.layout)),
+  'skills-tab': changeTracker((button) => {
+    state.skillsTab = button.dataset.tab;
+  }),
+  'skills-page': (button) => {
+    state.skillsPage = button.dataset.page;
+    if (state.skillsPage === 'entries') state.skillsShowAll = true;
+    renderSkills();
+    window.scrollTo(0, 0);
+  },
   'skills-type': changeDraft(switchType),
   'skills-crew': changeDraft(setCrew),
   'skills-setting': changeDraft((draft, button) => {

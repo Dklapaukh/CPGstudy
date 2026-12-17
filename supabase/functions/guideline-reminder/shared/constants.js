@@ -623,6 +623,22 @@ export const SKILL_LEVELS = [
 ];
 export const SUPERVISOR_LEVEL = 'supervisor';
 export const PRACTICE_LEVELS = ['observed', SUPERVISOR_LEVEL];
+// The Skills home's layouts to try on the preview (SK-AI): each after a kind of app. The
+// layout chosen is kept on this phone; the live app shows the first until the owner picks one.
+export const SKILLS_LAYOUTS = [
+  { id: 'tabs', name: 'Tabs', like: 'like Strava: Overview, History and Learning' },
+  { id: 'tiles', name: 'Tiles', like: 'like Apple Health: a summary, then tiles to open' },
+  { id: 'focus', name: 'Focus', like: 'like Duolingo: what to do next, then a short menu' },
+];
+export const SKILLS_LAYOUT_KEY = `${KEY_PREFIX}eas-cpg-skills-layout-v1`;
+// The Tabs layout's tabs (SK-AI).
+export const SKILLS_TABS = [
+  { id: 'overview', name: 'Overview' },
+  { id: 'history', name: 'History' },
+  { id: 'learning', name: 'Learning' },
+];
+// How many entries the Focus layout's Recent shows.
+export const FOCUS_RECENT = 3;
 export const LEVEL_ROLES = ['graduate', 'supervised'];
 // The learner's own settings for the log, one more synced entry: practice targets (SK-Z) and
 // the learning log's own target (SK-AB). Its note is not an entry, so the tracker skips it.

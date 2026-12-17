@@ -93,14 +93,16 @@ export function skillsPageHtml(draft) {
 function drugListHtml(drugs, search) {
   const rows = drugs
     .map(
-      (drug) => `<li><button class="picker-row" type="button" data-action="skills-pick-drug"
+      (
+        drug,
+      ) => `<li><button class="picker-row picker-row--plain" type="button" data-action="skills-pick-drug"
         data-medicine="${escapeHtml(drug.medicineId)}"><span class="picker-row__title">${escapeHtml(
           drug.medicine,
         )}</span></button></li>`,
     )
     .join('');
   const typed = search
-    ? `<li><button class="picker-row" type="button" data-action="skills-add-other-medicine">Add
+    ? `<li><button class="picker-row picker-row--plain" type="button" data-action="skills-add-other-medicine">Add
         “${escapeHtml(search)}”: a medicine outside the guidelines</button></li>`
     : '';
   return `<ul class="picker-groups">${rows}${typed}</ul>`;
@@ -110,7 +112,7 @@ function drugListHtml(drugs, search) {
 function indicationListHtml(drug) {
   const rows = drug.indications
     .map(
-      (choice, index) => `<li><button class="picker-row" type="button"
+      (choice, index) => `<li><button class="picker-row picker-row--plain" type="button"
         data-action="skills-add-medicine" data-medicine="${escapeHtml(drug.medicineId)}"
         data-indication="${index}"><span class="picker-row__title">${escapeHtml(
           choice.indication,
@@ -120,7 +122,7 @@ function indicationListHtml(drug) {
   return `<button class="skills-chip" type="button" data-action="skills-pick-drug"
       data-medicine="">‹ All medicines</button>
     <p class="skills-picker-drug"><b>${escapeHtml(drug.medicine)}</b>: pick the indication</p>
-    <ul class="picker-groups">${rows}<li><button class="picker-row" type="button"
+    <ul class="picker-groups">${rows}<li><button class="picker-row picker-row--plain" type="button"
       data-action="skills-add-other-indication" data-medicine="${escapeHtml(drug.medicineId)}">Another
       indication, outside the guidelines</button></li></ul>`;
 }

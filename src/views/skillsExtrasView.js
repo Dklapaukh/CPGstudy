@@ -39,8 +39,12 @@ import {
 
 const DAY_FORMAT = { day: 'numeric', month: 'short' };
 
-/** A folded section: its heading opens it (like the form's Guidelines, SK-V). */
+/**
+ * A folded section: its heading opens it (like the form's Guidelines, SK-V). Shown as a page of
+ * its own (the Tiles and Focus layouts, SK-AI), it is the body alone.
+ */
 function foldHtml(id, title, summary, body) {
+  if (state.skillsPage === id) return `<section class="skills-extra">${body()}</section>`;
   const open = state.skillsOpen[id];
   return `<section class="skills-section skills-extra"><h2 class="skills-label skills-fold-heading"><button
     class="skills-fold" type="button" data-action="skills-fold" data-fold="${id}"
@@ -82,7 +86,7 @@ function targetRowHtml(skill, targets, statuses) {
 }
 
 /** Practice targets: off until the learner sets one; due ones show under Worth a refresh. */
-function targetsHtml(activity) {
+export function targetsHtml(activity) {
   const { targets } = logSettings();
   const count = Object.keys(targets).length;
   return foldHtml('targets', 'Practice targets', count ? `${count} set` : 'optional', () => {
@@ -137,7 +141,7 @@ function numbersTableHtml(entries) {
 }
 
 /** Your numbers: a range and a role to look at, entries per month, and each skill's success. */
-function statsHtml(entries) {
+export function statsHtml(entries) {
   return foldHtml('stats', 'Your numbers', '', () => {
     const range = STATS_RANGES.find((option) => option.id === state.statsRange) || STATS_RANGES[1];
     const roles = SKILL_ROLES.filter((role) => entries.some((entry) => entry.role === role.id));
@@ -171,7 +175,7 @@ function gapRowHtml(id) {
  * Case-mix gaps: the guidelines never met on a job or in a scenario, those with a scenario
  * first, GAPS_SHOWN at a time ("Show others" moves on).
  */
-function gapsHtml(entries) {
+export function gapsHtml(entries) {
   const met = metGuidelines(entries);
   const gaps = caseMixGaps(
     guidelines.map((guideline) => guideline.id),
@@ -194,9 +198,12 @@ function gapsHtml(entries) {
   });
 }
 
-/** The Skills home's folded sections, below the entries. */
-export const extrasHtml = (entries, activity) =>
-  `${targetsHtml(activity)}${statsHtml(entries)}${gapsHtml(entries)}`;
+/** How many guidelines are not met yet (SK-AC), for a summary line. */
+export const gapCount = (entries) =>
+  caseMixGaps(
+    guidelines.map((guideline) => guideline.id),
+    metGuidelines(entries),
+  ).length;
 
 /* ---------- The learning log card (SK-AB) ---------- */
 
