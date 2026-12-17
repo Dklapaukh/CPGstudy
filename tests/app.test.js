@@ -119,7 +119,7 @@ test('the Activities tab lists each quiz on its own, and the jobs links stay hid
     'Medicine test',
     'Guideline quiz',
     'Pick the guideline',
-    'Scenarios',
+    'Verbal scenarios',
   ]);
   const families = $$('.activity-row').map((row) => row.className.match(/family--(\w+)/)[1]);
   assert.deepEqual(
@@ -1816,7 +1816,7 @@ test('the report button shows on every screen and describes what is on it', asyn
     'pick-guideline': 'Pick the guideline',
     'medicine-test': 'Medicine test',
     stats: 'Settings, Data',
-    'scenario-netball-ankle': 'Scenario: Netball ankle',
+    'scenario-netball-ankle': 'Verbal scenario: Netball ankle',
   };
   for (const [hash, screen] of Object.entries(named)) {
     dom.window.location.hash = `#${hash}`;

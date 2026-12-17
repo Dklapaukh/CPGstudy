@@ -284,7 +284,7 @@ export function mentorsGroupHtml() {
     <div class="settings-row"><span>Mentoring someone?</span>
     <button class="settings-switch-button" type="button" data-action="mentor-show-code">Show my
     code</button></div>${codeBox}${openSpace}
-    <p class="settings-hint">A mentor sees your progress (marks, quiz scores, scenario ratings),
+    <p class="settings-hint">A mentor sees your progress (marks, quiz scores, verbal scenario ratings),
       never your notes. You can remove them at any time.</p>`,
     '',
     mentorsTitleRow(now.links),

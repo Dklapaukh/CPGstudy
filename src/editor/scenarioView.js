@@ -128,7 +128,7 @@ export function scenarioSectionHtml(rows, isOpen) {
     ? `<a class="switch-button editor-new-link" href="${NEW_SCENARIO_HASH}">+ New scenario</a>`
     : '';
   return `<details class="section-group" data-section="Scenarios"${isOpen ? ' open' : ''}>
-    <summary><span class="section-name">Scenarios</span>
+    <summary><span class="section-name">Verbal scenarios</span>
     <span class="section-count">${rows.length}</span></summary>${newLink}${items}</details>`;
 }
 
@@ -175,7 +175,7 @@ function setHtml(set, open) {
  */
 export function setsSectionHtml(sets, open, isOpen) {
   const intro = noteHtml(
-    'For each learner level, the scenarios that place a learner there and move them on to it, in order. Learners pick one with the Benchmark set dropdown on the Scenarios list.',
+    'For each learner level, the scenarios that place a learner there and move them on to it, in order. Learners pick one with the Benchmark set dropdown on the Verbal scenarios list.',
   );
   return `<details class="section-group" data-section="Benchmark sets"${isOpen ? ' open' : ''}>
     <summary><span class="section-name">Benchmark sets</span>
@@ -329,7 +329,7 @@ export function scenarioEditorHtml(viewer, view, signedInButtons) {
     ${signedInButtons}</div>
     <div class="guideline-header" style="--header-colour:${DEFAULT_HEADER_COLOUR}">
       <h1>${escapeHtml(live.title)}</h1>
-      <div class="guideline-meta">Scenario · ${escapeHtml(scenarioTagsText(live))} · ${live.patients.length} patient${live.patients.length === 1 ? '' : 's'}<br>
+      <div class="guideline-meta">Verbal scenario · ${escapeHtml(scenarioTagsText(live))} · ${live.patients.length} patient${live.patients.length === 1 ? '' : 's'}<br>
         Signed in as ${escapeHtml(viewer.name)}</div></div>
     <main class="page-padding">${warningHtml(viewer.message)}
     ${noteHtml(SCENARIO_EDITING_ENABLED ? 'The scenario as learners see it, edits included. Tap any text, vital, the complexity, the scene load, the outcomes or the guidelines to change it. Saved edits reach the app the next morning.' : PAUSED_NOTE)}
@@ -372,7 +372,7 @@ function deleteHtml(isDeleting) {
 export function deletedScenarioHtml(viewer, signedInButtons) {
   return `<div class="editor-back-bar"><a class="back-link" href="#">‹ All guidelines</a>
     ${signedInButtons}</div>
-    <main class="page-padding">${warningHtml(viewer.message)}<h1>Scenario deleted</h1>
+    <main class="page-padding">${warningHtml(viewer.message)}<h1>Verbal scenario deleted</h1>
     ${noteHtml('This scenario was deleted for good. It leaves the app the next morning.')}</main>`;
 }
 
@@ -496,7 +496,7 @@ export function goneScenarioHtml(viewer, view, signedInButtons) {
   return `<div class="editor-back-bar"><a class="back-link" href="#">‹ All guidelines</a>
     ${signedInButtons}</div>
     <main class="page-padding">${warningHtml(viewer.message)}
-    <h1>Scenario no longer in the app</h1>
+    <h1>Verbal scenario no longer in the app</h1>
     ${noteHtml('This scenario was taken out of the scenario file, so its edit does nothing.')}
     ${reviewHtml(view)}${SCENARIO_EDITING_ENABLED ? `<div class="editor-buttons">${actionButtonHtml('scenario-undo', 'Remove the edit', '', 'button')}</div>` : ''}</main>`;
 }

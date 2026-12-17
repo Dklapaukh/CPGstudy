@@ -126,7 +126,7 @@ function progressHtml() {
       )
       .join('');
   if (!progress.complexity.some((row) => row.run)) return '';
-  const body = `<p class="scenario-intro">Scenarios run on this tracker, and the average of each
+  const body = `<p class="scenario-intro">Verbal scenarios run on this tracker, and the average of each
     one's latest score (older runs were rated on the scenario's outcomes).</p>
     <table class="scenario-progress"><thead><tr><th scope="col">Presentation</th><th scope="col">Run</th>
     <th scope="col">Average</th></tr></thead><tbody>${rows(progress.complexity)}</tbody>
@@ -163,7 +163,7 @@ function recommendedHtml() {
 export function renderScenarioList() {
   const level = chosenLevel();
   if (!level) {
-    app.innerHTML = '<p class="empty-message">No scenarios yet.</p>';
+    app.innerHTML = '<p class="empty-message">No verbal scenarios yet.</p>';
     return;
   }
   const order = levelOrder(shownScenarios, level, shownSets[level]);
@@ -178,8 +178,8 @@ export function renderScenarioList() {
     ? foldHtml(`Done (${done.length})`, done.map(rowHtml).join(''), false)
     : '';
   app.innerHTML = `${activitiesBackLinkHtml(ACTIVITY_FAMILY.SCENARIOS)}
-    <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}"><h1 class="quiz-title">Scenarios</h1>
-    <p class="scenario-intro">Openings for a mentor to run. Pick your level, run the two up next,
+    <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}"><h1 class="quiz-title">Verbal scenarios</h1>
+    <p class="scenario-intro">Jobs talked through: openings for a mentor to run. Pick your level, run the two up next,
     and finish each one to unlock the next.</p>
     ${levelChipsHtml(level)}
     <p class="scenario-level-progress">${escapeHtml(levelName(level))}: <b>${done.length} of ${order.length}</b>
@@ -403,14 +403,14 @@ function whatNextHtml(scenario, logged) {
     ? `<a class="scenario-queue-button scenario-queue-button--main scenario-next-link"
         href="${scenarioHref(next)}">Next scenario: ${escapeHtml(next.title)}</a>`
     : `<p class="scenario-intro">Every ${escapeHtml(levelName(chosenLevel()))} scenario is done.
-        The Scenarios list suggests the next level.</p>`;
+        The Verbal scenarios list suggests the next level.</p>`;
   return `<section class="scenario-card scenario-what-next" id="scenario-what-next" tabindex="-1"
     aria-labelledby="scenario-what-next-title">
     <h2 class="scenario-group-title" id="scenario-what-next-title">What next?</h2>
     ${backToMentoring}${nextLink}${logInSkillsHtml(scenario, logged)}
     <button class="scenario-queue-button" type="button" data-action="scenario-run-again">
       Run it again</button>
-    <a class="scenario-queue-button scenario-next-link" href="#${SCENARIOS_HASH}">All scenarios</a>
+    <a class="scenario-queue-button scenario-next-link" href="#${SCENARIOS_HASH}">All verbal scenarios</a>
     <a class="scenario-queue-button scenario-next-link" href="#${ACTIVITIES_HASH}">Activities home</a>
     </section>`;
 }
@@ -431,7 +431,7 @@ export function renderScenario(scenario) {
     const field = document.getElementById('scenario-run-for-field');
     if (field) field.outerHTML = runForHtml(scenario);
   });
-  app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Scenarios</a>
+  app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Verbal scenarios</a>
     <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">${scenarioBodyHtml(scenario)}
     ${debriefsHtml(scenario)}${finish}
     <p class="scenario-queue-message" id="scenario-queue-message" role="status">${

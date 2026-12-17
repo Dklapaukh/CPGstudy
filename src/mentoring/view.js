@@ -33,7 +33,7 @@ export const SECTIONS = [
   { id: 'goals', name: 'Goals', kind: KIND.GOAL },
   { id: 'debriefs', name: 'Debriefs', kind: KIND.DEBRIEF },
   { id: 'checks', name: 'Skill checks', kind: KIND.SKILL_CHECK },
-  { id: 'scenarios', name: 'Scenarios' },
+  { id: 'scenarios', name: 'Verbal scenarios' },
   { id: 'structure', name: 'Structure', kind: KIND.STRUCTURE },
   { id: 'resources', name: 'Resources', kind: KIND.RESOURCE },
   { id: 'notes', name: 'My notes', kind: KIND.MENTOR_NOTE, mentorOnly: true },
@@ -346,7 +346,7 @@ function recommendedHtml(level, pair) {
  */
 function scenariosHtml(view) {
   if (!view.scenarios) {
-    return `<section class="ms-section"><h2>Scenarios</h2>
+    return `<section class="ms-section"><h2>Verbal scenarios</h2>
       <p class="ms-muted">${view.progressMessage || 'Loading…'}${tryAgain(view)}</p></section>`;
   }
   const { run, notRun } = view.scenarios;
@@ -358,7 +358,7 @@ function scenariosHtml(view) {
     ? `${levelChipsHtml(view.level)}<p>${levelLine(view.level)}</p>${levelBarHtml(view.level)}
       ${recommendedHtml(view.level, view.pair)}`
     : '';
-  return `<section class="ms-section"><h2>Scenarios</h2>${level}
+  return `<section class="ms-section"><h2>Verbal scenarios</h2>${level}
     <details class="ms-more ms-card"><summary>${whoRan} ${run.length} of ${run.length + notRun.length}</summary>
       ${run.length ? `<ul class="ms-rows">${rows(run)}</ul>` : '<p class="ms-muted">None yet.</p>'}</details>
     <details class="ms-more ms-card"><summary>Not run yet (${notRun.length})</summary>

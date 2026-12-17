@@ -286,7 +286,7 @@ test('a finished scenario offers a prefilled Scenario entry, talked through (SK-
   if (celebration) await tap(celebration);
   await tap($('#scenario-what-next [data-action="skills-from-scenario"]'));
   assert.ok($('.skills-form'));
-  assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Scenario');
+  assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Verbal scenario');
   assert.match($('.skills-from-scenario').textContent, /talked through/);
   assert.match($('.skills-items').textContent, /Splinting\s*Talked\s+through/);
   await tap($('[data-action="skills-guidelines-open"]'));
@@ -323,7 +323,7 @@ test('a logged scenario offers the learning log, which needs a time (SK-AB)', as
   if (celebration) await tap(celebration);
   await tap($('#scenario-what-next [data-action="learning-from-scenario"]'));
   assert.ok($('.learning-form'));
-  assert.match($('[data-learning-text="title"]').value, /^Scenario:/);
+  assert.match($('[data-learning-text="title"]').value, /^Verbal scenario:/);
   assert.equal(
     $('[data-action="learning-domain"][aria-pressed="true"]').dataset.domain,
     'clinical',

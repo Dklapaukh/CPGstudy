@@ -351,7 +351,7 @@ test('page: a mentor sees the mentee by name, the sections and the progress card
     'Goals',
     'Debriefs',
     'Skill checks',
-    'Scenarios',
+    'Verbal scenarios',
     'Structure',
     'Resources',
     'My notes',

@@ -569,7 +569,7 @@ test(
     assert.equal($('[data-section="Scenarios"] a[href="#s-long-lie"]'), null);
     dom.window.location.hash = '#s-long-lie';
     await sleep(20);
-    assert.match($('main').textContent, /Scenario deleted/);
+    assert.match($('main').textContent, /Verbal scenario deleted/);
     assert.equal($('[data-action="scenario-undo"]'), null);
     delete sheetEdits['scenario|long-lie'];
   },

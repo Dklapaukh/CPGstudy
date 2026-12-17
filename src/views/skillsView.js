@@ -693,7 +693,7 @@ function patientHtml(draft) {
 /** The scenario this entry was made from (SK-B), above the form. */
 function scenarioNoteHtml(draft) {
   if (draft.type !== ENTRY_TYPE.SCENARIO || !draft.scenarioId || draft.entryId) return '';
-  return `<p class="skills-from-scenario">From the scenario you just finished: its guidelines are
+  return `<p class="skills-from-scenario">From the verbal scenario you just finished: its guidelines are
     linked and the skills it covers are marked talked through. Remove any you didn’t cover.</p>`;
 }
 

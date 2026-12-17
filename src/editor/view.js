@@ -76,7 +76,7 @@ export function signInHtml(accountFormHtml) {
   return `${coverHtml({
     labelHtml: PAGE_NAME,
     buttonHtml: `<div class="top-bar__buttons">${STUDY_APP_LINK_HTML}</div>`,
-    subtitleHtml: 'Quiz question and scenario editor · sign in',
+    subtitleHtml: 'Quiz question and verbal scenario editor · sign in',
   })}
     <main class="page-padding">${accountFormHtml}${aiNoticeHtml()}</main>`;
 }
@@ -150,7 +150,7 @@ export function homeHtml(viewer, reviewItems, rows, list, scenariosHtml) {
         '',
         reviewItems.map((item) =>
           item.href
-            ? rowHtml(item.href, item.where, 'Scenario', item.reviewLabel)
+            ? rowHtml(item.href, item.where, 'Verbal scenario', item.reviewLabel)
             : rowHtml(
                 `#g-${escapeHtml(item.guidelineId)}`,
                 item.where,

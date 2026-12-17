@@ -163,7 +163,7 @@ function gapRowHtml(id) {
   const guideline = guidelineById(id);
   const scenario = scenarioForGuideline(id);
   const run = scenario
-    ? `<a class="skills-small-button" href="${scenarioHref(scenario)}">Run a scenario</a>`
+    ? `<a class="skills-small-button" href="${scenarioHref(scenario)}">Run a verbal scenario</a>`
     : '';
   return `<li class="skills-gap"><a href="#${escapeHtml(id)}">${escapeHtml(guideline.n)} ${escapeHtml(
     guideline.t,
@@ -191,8 +191,8 @@ export function gapsHtml(entries) {
       ordered.length > GAPS_SHOWN
         ? '<button class="skills-small-button" type="button" data-action="skills-gaps-more">Show others</button>'
         : '';
-    return `<p class="skills-note">Guidelines you haven’t met on a job or in a scenario yet (${met.size}
-      met). A scenario is a good way to meet one.</p><ul class="skills-gaps">${shown
+    return `<p class="skills-note">Guidelines you haven’t met on a job or in a verbal scenario yet (${met.size}
+      met). A verbal scenario is a good way to meet one.</p><ul class="skills-gaps">${shown
         .map(gapRowHtml)
         .join('')}</ul>${more}`;
   });

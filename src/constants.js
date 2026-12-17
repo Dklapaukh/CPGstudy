@@ -539,7 +539,7 @@ export const ENTRY_TYPE = { JOB: 'job', SCENARIO: 'scenario', SIMULATION: 'sim' 
 // The tracker's word and filter for each type (SK-J).
 export const ENTRY_TYPE_NAMES = {
   job: { tab: 'Job', count: 'done', filter: 'Done' },
-  scenario: { tab: 'Scenario', count: 'talked through', filter: 'Talked through' },
+  scenario: { tab: 'Verbal scenario', count: 'talked through', filter: 'Talked through' },
   sim: { tab: 'Simulation', count: 'practised', filter: 'Practised' },
 };
 // Roles (SK-D) and the 1.1 practice level whose scope each works in, for medicine doses: a

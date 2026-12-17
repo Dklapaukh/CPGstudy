@@ -81,8 +81,8 @@ const QUIZ_ROWS = [
   {
     href: `#${SCENARIOS_HASH}`,
     icon: 'pulse',
-    name: 'Scenarios',
-    detail: 'Jobs run with a mentor, then a debrief',
+    name: 'Verbal scenarios',
+    detail: 'Jobs talked through with a mentor, then a debrief',
     family: ACTIVITY_FAMILY.SCENARIOS,
   },
 ];

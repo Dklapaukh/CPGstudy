@@ -62,7 +62,7 @@ export function learningFromSkills(entryId) {
 /** A draft from a finished scenario run: its title and guidelines. */
 export function learningFromScenario(scenario) {
   startLearningDraft({
-    title: `Scenario: ${scenario.title}`.slice(0, 120),
+    title: `Verbal scenario: ${scenario.title}`.slice(0, 120),
     domains: ['clinical'],
     guidelines: [...scenario.guidelines],
     from: { kind: 'scenario', id: scenario.id },

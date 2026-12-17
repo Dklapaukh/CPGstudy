@@ -37,7 +37,7 @@ function progressHtml(view) {
     (card) =>
       `<li><b>${escapeHtml(card.title)}:</b> ${card.done} of ${card.total} (${card.percent}%)</li>`,
   );
-  rows.push(`<li><b>Scenarios:</b> ${escapeHtml(scenariosRunText(view.scenarios))}</li>`);
+  rows.push(`<li><b>Verbal scenarios:</b> ${escapeHtml(scenariosRunText(view.scenarios))}</li>`);
   if (view.level) {
     rows.push(
       `<li><b>${escapeHtml(levelName(view.level.level))}:</b> ${view.level.done.length} of ${view.level.total} done</li>`,

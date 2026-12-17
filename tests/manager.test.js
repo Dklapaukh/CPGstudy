@@ -435,16 +435,16 @@ test('page: a person page has every part, and the date range redraws the charts'
   assert.deepEqual(titles, [
     'Progress',
     'Set their study',
-    'Scenarios',
+    'Verbal scenarios',
     'Guidelines',
     'Guideline quizzes',
     'Medicines',
-    'Scenario scores',
+    'Verbal scenario scores',
     'General',
     'Over time',
   ]);
   // Headline numbers and their scenarios first; the rest folded under "More detail" (MV-K).
-  assert.match($('main').textContent, /Scenarios run\s*1 of \d+/);
+  assert.match($('main').textContent, /Verbal scenarios run\s*1 of \d+/);
   // Every section after Progress is a closed accordion (MV-L).
   const folds = [...doc.querySelectorAll('details.accordion')];
   assert.equal(folds.length, 7);

@@ -34,7 +34,7 @@ const SCREEN_NAMES = {
   [GUIDELINE_QUIZ_HASH]: 'Guideline quiz',
   [QUEUE_HASH]: 'Learn next',
   [SETTINGS_HASH]: 'Settings',
-  [SCENARIOS_HASH]: 'Scenarios',
+  [SCENARIOS_HASH]: 'Verbal scenarios',
   [ACTIVITIES_HASH]: 'Activities',
   [SORT_QUIZ_HASH]: 'Pick the guideline',
   [MEDICINE_TEST_HASH]: 'Medicine test',
@@ -96,7 +96,9 @@ export function reportContext() {
   const test = hash === MEDICINE_TEST_HASH ? medicineTestContext() : null;
   if (test) return test;
   const scenario = scenarioFromHash(hash);
-  let screen = scenario ? `Scenario: ${scenario.title}` : SCREEN_NAMES[hash] || 'Guideline list';
+  let screen = scenario
+    ? `Verbal scenario: ${scenario.title}`
+    : SCREEN_NAMES[hash] || 'Guideline list';
   if (!state.trackerKey) screen = 'Sign-in screen';
   return { title: 'mistake or request', lines: [`Screen: ${screen}`] };
 }
