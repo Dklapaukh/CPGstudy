@@ -17,7 +17,7 @@ import {
 import { itemFormHtml, checkinFormHtml, answerFormHtml } from './forms.js';
 import { button, idData, paragraphs, leaveLink, debriefFormHref } from './markup.js';
 import { escapeHtml } from '../logic.js';
-import { hasLog, isConfirmed } from '../debriefLog.js';
+import { hasLog, isConfirmed, debriefGuidelines } from '../debriefLog.js';
 import { skillsList } from '../../content/skills-log.js';
 import { SKILL_LEVELS, SKILL_ROLES } from '../constants.js';
 
@@ -78,29 +78,45 @@ function resourceContentHtml(body) {
   return `<h3>${heading}</h3>${paragraphs(textOf(body.text))}`;
 }
 
-/** A debrief's guidelines to review as names only, for the printed summary (MS-AE). */
-const printedGuidelinesHtml = (found) =>
-  `<h4>Guidelines to review</h4><ul class="ms-guidelines">${found
-    .map((guideline) => `<li>${escapeHtml(guidelineLabel(guideline))}</li>`)
-    .join('')}</ul>`;
+/** Guidelines as names only, under a heading, for the printed summary (MS-AE). */
+const printedGuidelinesHtml = (heading, found) =>
+  found.length
+    ? `<h4>${heading}</h4><ul class="ms-guidelines">${found
+        .map((guideline) => `<li>${escapeHtml(guidelineLabel(guideline))}</li>`)
+        .join('')}</ul>`
+    : '';
+
+/** Guidelines as links that open in the study app, under a heading. */
+const guidelineLinksHtml = (heading, found) =>
+  found.length
+    ? `<h4>${heading}</h4><ul class="ms-guidelines">${found
+        .map(
+          (guideline) =>
+            `<li><a href="./#${escapeHtml(guideline.id)}">${escapeHtml(guidelineLabel(guideline))}</a></li>`,
+        )
+        .join('')}</ul>`
+    : '';
 
 /**
- * A debrief's guidelines to review, each opening in the study app, and the buttons that add
- * them to the "Guidelines to learn" lists (MS-P); on the printed summary, just their names.
+ * A debrief's guidelines used and guidelines to learn (SK-AL), each opening in the study app;
+ * the buttons add the ones to learn to either person's Learn next, or both (MS-P). On the printed
+ * summary, just their names.
  */
-function reviewGuidelinesHtml(item, view, isPrinted = false) {
-  const ids = Array.isArray(item.body.guidelines) ? item.body.guidelines : [];
-  const found = ids
-    .map((id) => view.guidelines.find((guideline) => guideline.id === id))
-    .filter(Boolean);
-  if (!found.length) return '';
-  if (isPrinted) return printedGuidelinesHtml(found);
-  const links = found
-    .map(
-      (guideline) =>
-        `<li><a href="./#${escapeHtml(guideline.id)}">${escapeHtml(guidelineLabel(guideline))}</a></li>`,
-    )
-    .join('');
+function debriefGuidelinesHtml(item, view, isPrinted = false) {
+  const { used, learn } = debriefGuidelines(item);
+  const known = (ids) =>
+    ids.map((id) => view.guidelines.find((guideline) => guideline.id === id)).filter(Boolean);
+  const [usedFound, learnFound] = [known(used), known(learn)];
+  if (isPrinted) {
+    return (
+      printedGuidelinesHtml('Guidelines used', usedFound) +
+      printedGuidelinesHtml('Guidelines to learn', learnFound)
+    );
+  }
+  const links =
+    guidelineLinksHtml('Guidelines used', usedFound) +
+    guidelineLinksHtml('Guidelines to learn', learnFound);
+  if (!learnFound.length) return links;
   const other = escapeHtml(view.pair.other.name);
   const add = (who, label) =>
     button(
@@ -110,9 +126,8 @@ function reviewGuidelinesHtml(item, view, isPrinted = false) {
       'ms-button ms-button--small',
     );
   const message = view.learnMessages[item.id];
-  return `<h4>Guidelines to review</h4><ul class="ms-guidelines">${links}</ul>
-    <p class="ms-muted">Add to “Guidelines to learn”:</p>
-    <div class="ms-card__buttons">${add('other', `${other}’s list`)}${add('me', 'My list')}
+  return `${links}<p class="ms-muted">Add them to Learn next:</p>
+    <div class="ms-card__buttons">${add('other', `${other}’s`)}${add('me', 'Mine')}
       ${add('both', 'Both')}</div>
     ${message ? `<p class="ms-muted" role="status">${escapeHtml(message)}</p>` : ''}`;
 }
@@ -176,7 +191,7 @@ const debriefContentHtml = (item, view, isPrinted = false) =>
     item.body.notes || []
   )
     .map((note) => `<h4>${escapeHtml(textOf(note.heading))}</h4>${paragraphs(textOf(note.text))}`)
-    .join('')}${reviewGuidelinesHtml(item, view, isPrinted)}${
+    .join('')}${debriefGuidelinesHtml(item, view, isPrinted)}${
     isPrinted
       ? ''
       : '<p><a class="ms-link-button" href="./#learning-log-debrief">Add to my learning log ›</a></p>'

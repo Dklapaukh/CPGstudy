@@ -24,6 +24,7 @@ import {
   needsChildAge,
   linkedGuidelineIds,
   guidelineFlags,
+  learnGuidelineIds,
   draftHasContent,
 } from '../skillsLogState.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
@@ -517,7 +518,7 @@ function medicinesSectionHtml(draft) {
     )}</div>${open ? medicinePickerHtml(draft) : ''}<ul class="skills-items">${items}</ul></section>`;
 }
 
-/** One linked guideline: its link, "Deviated?" with why, and "Add to Learn next" (SK-I). */
+/** One guideline used: its link, "Deviated?" with why, and "Learn this too" (SK-I, SK-AL). */
 function guidelineItemHtml(id, draft) {
   const flags = guidelineFlags(draft, id);
   const data = `data-guideline="${escapeHtml(id)}"`;
@@ -531,40 +532,84 @@ function guidelineItemHtml(id, draft) {
     : '';
   return `<li class="skills-item"><div class="skills-item__top">${guidelineLinkHtml(id)}${remove}</div>
     <div class="skills-chips">${toggleHtml('Deviated?', flags.deviated, 'skills-guideline-flag', `${data} data-flag="deviated"`)}${toggleHtml(
-      'Add to Learn next',
-      flags.learn,
-      'skills-guideline-flag',
-      `${data} data-flag="learn"`,
+      'Learn this too',
+      draft.learnGuidelines.includes(id),
+      'skills-learn-toggle',
+      data,
     )}</div>${why}</li>`;
 }
 
+/** One guideline to learn (SK-AL): its link, "Used" when it is also used, and remove. */
+function learnItemHtml(id, usedIds) {
+  const used = usedIds.includes(id) ? '<small class="skills-note">Used</small>' : '';
+  return `<li class="skills-item"><div class="skills-item__top">${guidelineLinkHtml(id)}${used}<button
+    class="skills-remove" type="button" data-action="skills-learn-toggle" data-guideline="${escapeHtml(id)}"
+    aria-label="Take it off Guidelines to learn">×</button></div></li>`;
+}
+
+/** A folded section's heading button: its name and count, opening `bodyId` (SK-V). */
+const foldHeadingHtml = (label, isOpen, action, bodyId) =>
+  `<h2 class="skills-label skills-fold-heading"><button class="skills-fold" type="button"
+    data-action="${action}" aria-expanded="${isOpen}" aria-controls="${bodyId}">${label}
+    <span class="skills-fold__chevron" aria-hidden="true">›</span></button></h2>`;
+
+/** A guideline search for one of the sections, open when `picker` is the draft's picker. */
+function sectionPickerHtml(draft, picker, action, label) {
+  const open = draft.picker === picker;
+  const search = open
+    ? guidelinePickerHtml({
+        name: `skills-${picker}`,
+        guidelines: guidelines.map((g) => ({ id: g.id, number: g.n, title: g.t, section: g.sec })),
+        action,
+        label,
+      })
+    : '';
+  return `<div class="skills-chips">${toggleHtml(open ? 'Close search' : label, open, 'skills-picker', `data-picker="${picker}"`)}</div>${search}`;
+}
+
 /**
- * The Guidelines section: linked from the skills and medicines, and any added by hand. It starts
- * folded to one line with the count, so the form stays short (SK-V); the heading opens it.
+ * Guidelines used: linked from the skills and medicines, and any added by hand. It starts folded
+ * to one line with the count, so the form stays short (SK-V); the heading opens it.
  */
 function guidelinesSectionHtml(draft) {
   const ids = linkedGuidelineIds(draft);
-  const heading = `<h2 class="skills-label skills-fold-heading"><button class="skills-fold"
-    type="button" data-action="skills-guidelines-open" aria-expanded="${draft.guidelinesOpen}"
-    aria-controls="skills-guidelines-body">Guidelines · ${ids.length} linked
-    <span class="skills-fold__chevron" aria-hidden="true">›</span></button></h2>`;
+  const heading = foldHeadingHtml(
+    `Guidelines used · ${ids.length}`,
+    draft.guidelinesOpen,
+    'skills-guidelines-open',
+    'skills-guidelines-body',
+  );
   if (!draft.guidelinesOpen) {
     return `<section class="skills-section">${heading}<div id="skills-guidelines-body" hidden></div></section>`;
   }
-  const open = draft.picker === 'guideline';
-  const picker = open
-    ? guidelinePickerHtml({
-        name: 'skills-guideline',
-        guidelines: guidelines.map((g) => ({ id: g.id, number: g.n, title: g.t, section: g.sec })),
-        action: 'skills-add-guideline',
-        label: 'Search guidelines to add',
-      })
-    : '';
   const items = ids.length
     ? ids.map((id) => guidelineItemHtml(id, draft)).join('')
     : '<li class="skills-note">Linked from your skills and medicines, or add one.</li>';
   return `<section class="skills-section">${heading}<div id="skills-guidelines-body"><ul
-    class="skills-items">${items}</ul><div class="skills-chips">${toggleHtml(open ? 'Close search' : 'Add a guideline', open, 'skills-picker', 'data-picker="guideline"')}</div>${picker}</div></section>`;
+    class="skills-items">${items}</ul>${sectionPickerHtml(draft, 'guideline', 'skills-add-guideline', 'Add a guideline used')}</div></section>`;
+}
+
+/**
+ * Guidelines to learn (SK-AL): any guideline, used or not ("Learn this too" on a used one puts it
+ * here). Folded like Guidelines used; on saving, the new ones go into Learn next.
+ */
+function learnSectionHtml(draft) {
+  const ids = learnGuidelineIds(draft);
+  const heading = foldHeadingHtml(
+    `Guidelines to learn · ${ids.length}`,
+    draft.learnOpen,
+    'skills-learn-open',
+    'skills-learn-body',
+  );
+  if (!draft.learnOpen) {
+    return `<section class="skills-section">${heading}<div id="skills-learn-body" hidden></div></section>`;
+  }
+  const usedIds = linkedGuidelineIds(draft);
+  const items = ids.length
+    ? ids.map((id) => learnItemHtml(id, usedIds)).join('')
+    : '<li class="skills-note">Any guideline to read up on, used or not.</li>';
+  return `<section class="skills-section">${heading}<div id="skills-learn-body"><ul
+    class="skills-items">${items}</ul><p class="skills-note">They go into Learn next when you save.</p>${sectionPickerHtml(draft, 'learn', 'skills-add-learn', 'Add a guideline to learn')}</div></section>`;
 }
 
 /** A Simulation's optional setting and assessor (SK-A). */
@@ -714,7 +759,7 @@ function debriefFormHtml(draft) {
     <p class="skills-note">Saved for both of you: it goes into your skills log and ${name}’s. Each
     of you adds the patient details on your own phone.</p>
     ${basicsHtml(draft)}${patientHtml(draft)}${skillsSectionHtml(draft)}
-    ${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}${debriefNotesHtml(draft)}
+    ${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}${learnSectionHtml(draft)}${debriefNotesHtml(draft)}
     ${debriefFooterHtml(draft)}</main>`;
 }
 
@@ -746,6 +791,6 @@ export function renderSkillForm() {
     <main class="page-padding skills-screen skills-form">
     <h1 class="skills-form__title">${draft.entryId ? 'Edit entry' : 'Log an entry'}</h1>
     ${typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
-    ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
+    ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}${learnSectionHtml(draft)}
     ${simulationHtml(draft)}${notesHtml(draft)}${footerHtml(draft)}</main>`;
 }

@@ -20,6 +20,7 @@ import {
   typeDose,
   chooseDose,
   guidelineFlags,
+  toggleLearn,
   draftHasContent,
   saveDraft,
   deleteEntry,
@@ -168,7 +169,7 @@ function setPatientField(draft, button) {
   if (field === 'ageBand' || field === 'childBand') refillDoses(); // doses follow the age (SK-G)
 }
 
-/** Flips "Deviated?" or "Add to Learn next" on a linked guideline. */
+/** Flips "Deviated?" on a guideline used. */
 function flipGuidelineFlag(draft, button) {
   const { guideline, flag } = button.dataset;
   const flags = { ...guidelineFlags(draft, guideline) };
@@ -562,6 +563,19 @@ export const skillsClickActions = {
     draft.extraGuidelines = draft.extraGuidelines.filter((id) => id !== button.dataset.guideline);
   }),
   'skills-guideline-flag': changeDraft(flipGuidelineFlag),
+  // Guidelines to learn (SK-AL): "Learn this too" on a used one, × on the list, and its search.
+  'skills-learn-toggle': changeDraft((draft, button) =>
+    toggleLearn(draft, button.dataset.guideline),
+  ),
+  'skills-learn-open': changeDraft((draft) => {
+    draft.learnOpen = !draft.learnOpen;
+  }),
+  'skills-add-learn': changeDraft((draft, button) => {
+    if (!draft.learnGuidelines.includes(button.dataset.guideline)) {
+      toggleLearn(draft, button.dataset.guideline);
+    }
+    draft.picker = '';
+  }),
   'skills-patient': changeDraft(setPatientField),
   'skills-save': saveEntry,
   'skills-delete': removeEntry,

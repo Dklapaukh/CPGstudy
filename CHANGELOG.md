@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-18: Skills log: Guidelines used and Guidelines to learn (SK-AL), any guideline to learn alone or a used one
+  too; kept with the entry and the debrief; Mentoring's buttons add them to Learn next.
 - 2026-12-18: Debriefs on the Skills log form (SK-AK): saved for both, each into their own skills log, done by
   either; the other is asked for patient details; a mentor's save or Confirm confirms.
 - 2026-12-18: Skills (SK-AI, SK-AJ): Focus is the only home layout, no totals; skill groups start folded, an icon

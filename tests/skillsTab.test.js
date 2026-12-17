@@ -141,10 +141,26 @@ test('skills are chosen on a page of cards by group, then stepped (SK-T)', async
 test('the guidelines start folded with their count, and open (SK-V)', async () => {
   const fold = $('[data-action="skills-guidelines-open"]');
   assert.equal(fold.getAttribute('aria-expanded'), 'false');
-  assert.match(fold.textContent, /Guidelines · 1 linked/);
+  assert.match(fold.textContent, /Guidelines used · 1/);
   assert.equal($('.skills-guideline-link'), null, 'folded');
   await tap(fold);
   assert.ok(withText('.skills-guideline-link', 'Cardiac Arrest'), 'IO links to 3.14');
+});
+
+test('guidelines to learn: a used one with Learn this too, or any one on its own (SK-AL)', async () => {
+  const fold = $('[data-action="skills-learn-open"]');
+  assert.match(fold.textContent, /Guidelines to learn · 0/);
+  await tap($('[data-action="skills-learn-toggle"][data-guideline="cpg-3-14"]'));
+  await tap($('[data-action="skills-learn-open"]'));
+  assert.match($('#skills-learn-body').textContent, /Cardiac Arrest\s*Used/);
+  await tap($('[data-action="skills-picker"][data-picker="learn"]'));
+  await tap($('[data-action="skills-add-learn"][data-guideline="cpg-1-9"]'));
+  assert.match($('[data-action="skills-learn-open"]').textContent, /Guidelines to learn · 2/);
+  assert.match(
+    $('[data-action="skills-guidelines-open"]').textContent,
+    /Guidelines used · 1/,
+    'to learn only',
+  );
 });
 
 test('a medicine fills the adult CPG dose; a child band refills it from 7.2 (SK-G)', async () => {
@@ -201,8 +217,6 @@ test('the patient details: complaint, status, outcome, then status at hospital (
 
 test('saving uploads the skills and medicines but keeps the patient on the phone (SK-K)', async () => {
   typeInto($('[data-skills-text="notes"]'), 'Crew swap halfway');
-  const learnNext = $('[data-action="skills-guideline-flag"][data-flag="learn"]');
-  await tap(learnNext);
   await tap($('[data-action="skills-save"]'));
   assert.ok($('.skills-screen'));
   assert.match($('.skills-message').textContent, /Saved/);
@@ -218,7 +232,13 @@ test('saving uploads the skills and medicines but keeps the patient on the phone
   assert.doesNotMatch(stored[id].n, /Bee sting|statusScene|child/);
   const onPhone = JSON.parse(localStorage.getItem(SKILL_PATIENTS_KEY));
   assert.equal(onPhone[ALEX.userId][id].complaint, 'Bee sting');
-  assert.ok(stored['review-queue'] && stored['review-queue'].n.includes('cpg-3-14'), 'Learn next');
+  assert.deepEqual(record.learn, ['cpg-3-14', 'cpg-1-9'], 'guidelines to learn kept (SK-AL)');
+  assert.ok(
+    !record.guidelines.some(({ id }) => id === 'cpg-1-9'),
+    'a guideline to learn only is not used',
+  );
+  const queue = stored['review-queue'] && stored['review-queue'].n;
+  assert.ok(queue.includes('cpg-3-14') && queue.includes('cpg-1-9'), 'both go to Learn next');
 });
 
 test('the Skills home: next up, recent entries and the menu, no totals (SK-AI, SK-AJ)', async () => {

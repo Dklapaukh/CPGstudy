@@ -432,6 +432,7 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
         ],
         meds: [{ medicine: 'Aspirin', indication: 'Chest pain', dose: '300 mg PO' }],
         guidelines: [{ id: first.id, deviated: false, why: '' }],
+        learn: [first.id, guidelines[1].id],
       },
     },
     done: false,
@@ -454,6 +455,7 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
   assert.equal(change.getAttribute('href'), `./#skills-debrief/item-debrief/${ME}:${MENTEE}`);
   assert.match(change.textContent, /add my patient details/, 'the mentor didn’t write it');
   assert.ok($(`.ms-guidelines a[href="./#${first.id}"]`), 'the guideline opens in the study app');
+  assert.match(card.textContent, /Guidelines used.*Guidelines to learn/s, 'both lists (SK-AL)');
 
   click(card.querySelector('[data-action="confirm-debrief"]'));
   await sleep(30);
@@ -468,7 +470,11 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
     added.map((request) => request.body.person),
     [MENTEE, ME],
   );
-  assert.match($('[role="status"]').textContent, /added to Kim <b>’s list.*added to your list/);
+  assert.deepEqual(added[0].body.guideline_ids, [first.id, guidelines[1].id], 'those to learn');
+  assert.match(
+    $('[role="status"]').textContent,
+    /added to Kim <b>’s Learn next.*added to your Learn next/,
+  );
 });
 
 test('page: a to-discuss item gets its answer, which ticks it off', async () => {

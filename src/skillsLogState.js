@@ -130,12 +130,15 @@ export function startDraft({
     meds: [],
     extraGuidelines: [...guidelineIds],
     flags: {},
+    learnGuidelines: [], // Guidelines to learn (SK-AL): any guideline, used or not
+    savedLearn: [], // those the entry had when opened: only new ones go to Learn next on saving
     patient: emptyPatient(),
     scenarioId,
     notes: '', // Additional notes, synced with the entry (SK-AJ)
     picker: '', // the open picker: 'skill' (its own page), 'medicine' or 'guideline'
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
-    guidelinesOpen: false, // the Guidelines section starts folded (SK-V)
+    guidelinesOpen: false, // Guidelines used starts folded (SK-V)
+    learnOpen: false, // and so does Guidelines to learn (SK-AL)
     formScroll: 0, // where the form was when the skills page opened
     checkSent: 0, // when the learner asked their mentor to confirm it (SK-AE)
     message: '',
@@ -191,7 +194,7 @@ export function editEntry(entryId) {
   if (!entry) return false;
   startDraft({ type: entry.type });
   const flags = Object.fromEntries(
-    entry.guidelines.map(({ id, deviated, why }) => [id, { deviated, why, learn: false }]),
+    entry.guidelines.map(({ id, deviated, why }) => [id, { deviated, why }]),
   );
   Object.assign(state.skillDraft, {
     entryId,
@@ -207,6 +210,8 @@ export function editEntry(entryId) {
     })),
     extraGuidelines: entry.guidelines.map(({ id }) => id),
     flags,
+    learnGuidelines: [...entry.learn],
+    savedLearn: [...entry.learn],
     patient: { ...emptyPatient(), ...(patientOf(entryId) || {}) },
     scenarioId: entry.scenarioId || '',
     checkSent: entry.checkSent || 0,
@@ -225,9 +230,19 @@ export function linkedGuidelineIds(draft) {
   return [...new Set(ids)];
 }
 
-/** A guideline's flags in the draft: { deviated, why, learn }. */
-export const guidelineFlags = (draft, id) =>
-  draft.flags[id] || { deviated: false, why: '', learn: false };
+/** A used guideline's flags in the draft: { deviated, why }. */
+export const guidelineFlags = (draft, id) => draft.flags[id] || { deviated: false, why: '' };
+
+/** The draft's guidelines to learn that still exist (SK-AL), in the order added. */
+export const learnGuidelineIds = (draft) =>
+  draft.learnGuidelines.filter((id, index, ids) => guidelineById(id) && ids.indexOf(id) === index);
+
+/** Puts a guideline under Guidelines to learn, or takes it off (SK-AL). */
+export function toggleLearn(draft, id) {
+  draft.learnGuidelines = draft.learnGuidelines.includes(id)
+    ? draft.learnGuidelines.filter((other) => other !== id)
+    : [...draft.learnGuidelines, id];
+}
 
 /* ---------- Skills ---------- */
 
@@ -458,14 +473,16 @@ export const draftHasContent = (draft) =>
   draft.skills.length > 0 ||
   draft.meds.length > 0 ||
   linkedGuidelineIds(draft).length > 0 ||
+  learnGuidelineIds(draft).length > 0 ||
   Boolean(draft.debrief && draft.debrief.notes.some((note) => note.text.trim()));
 
 /**
- * Puts the draft's guidelines ticked "Add to Learn next" in the queue (SK-I) and returns how many
+ * Puts the draft's guidelines to learn in Learn next (SK-I, SK-AL), only those new since the
+ * entry was opened (so editing never brings back one already ticked off), and returns how many
  * did not fit.
  */
-export function addTickedToLearn(draft, guidelineIds) {
-  const toLearn = guidelineIds.filter((id) => guidelineFlags(draft, id).learn);
+export function addNewToLearn(draft) {
+  const toLearn = learnGuidelineIds(draft).filter((id) => !draft.savedLearn.includes(id));
   const queue = getQueue();
   const newQueue = addToQueue(queue, toLearn);
   if (newQueue.length !== queue.length) saveQueue(newQueue);
@@ -488,7 +505,7 @@ export function writeEntry(entryId, note) {
 
 /**
  * Saves the draft as an entry: the synced part to the database, a Job's patient details to this
- * phone, and the guidelines ticked "Add to Learn next" to the queue (SK-I). Returns the number of
+ * phone, and the new guidelines to learn to Learn next (SK-I, SK-AL). Returns the number of
  * guidelines that did not fit in Learn next.
  */
 export function saveDraft() {
@@ -496,9 +513,12 @@ export function saveDraft() {
   const guidelineIds = linkedGuidelineIds(draft);
   draft.guidelines = guidelineIds.map((id) => ({ id, ...guidelineFlags(draft, id) }));
   const entryId = draft.entryId || newEntryId(Date.now(), Math.random);
-  writeEntry(entryId, JSON.stringify(syncedRecord(draft)));
+  writeEntry(
+    entryId,
+    JSON.stringify(syncedRecord({ ...draft, learnGuidelines: learnGuidelineIds(draft) })),
+  );
   savePatient(entryId, draft.type === ENTRY_TYPE.JOB ? { ...draft.patient } : null);
-  const missed = addTickedToLearn(draft, guidelineIds);
+  const missed = addNewToLearn(draft);
   // Practice and scenarios can go in the learning log, if the learner wants (SK-AB).
   state.skillsLearningOffer = draft.type === ENTRY_TYPE.JOB || draft.entryId ? null : { entryId };
   state.skillDraft = null;

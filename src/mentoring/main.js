@@ -18,7 +18,8 @@ import { liveScenarios } from '../scenarioEdits.js';
 import { scenarioSets } from '../../content/scenario-sets.js';
 import { scenarioSetEdits } from '../../content/scenario-set-edits.js';
 import { liveSets, SCENARIO_SETS_EDIT_ID } from '../scenarioSets.js';
-import { QUIZ_SECTION_NAME, MENTOR_CODE_MESSAGES } from '../constants.js';
+import { QUIZ_SECTION_NAME, MENTOR_CODE_MESSAGES, MAX_QUEUE_SIZE } from '../constants.js';
+import { debriefGuidelines } from '../debriefLog.js';
 import { askFirst } from '../askFirst.js';
 import { readAllRows, changeRows, callDatabaseFunction, loadProfileName } from '../supabaseData.js';
 import {
@@ -51,7 +52,8 @@ const PROGRESS_FAILED = 'Progress could not be loaded.';
 const RENAMED_SECTIONS = { sessions: 'timeline' };
 const LEARN_MESSAGES = {
   ADDED: (count, whose) => `${plural(count, 'guideline')} added to ${whose}.`,
-  NOTHING: (whose) => `Nothing added to ${whose}: already listed, or the list is full (5).`,
+  NOTHING: (whose) =>
+    `Nothing added to ${whose}: already there, or Learn next is full (${MAX_QUEUE_SIZE}).`,
   FAILED: 'That didn’t work. Check your signal and try again.',
 };
 
@@ -321,16 +323,16 @@ function builtBody(kind, fields, existing) {
 }
 
 /**
- * Adds a debrief's guidelines to "Guidelines to learn" (MS-P): `who` is 'other', 'me' or
+ * Adds a debrief's guidelines to learn to Learn next (MS-P, SK-AL): `who` is 'other', 'me' or
  * 'both'. The database function adds them to that person's list; their app picks it up.
  */
 async function addToLearn(debriefId, who) {
   const pair = currentPair();
   const debrief = findItem(debriefId);
-  const ids = debrief && Array.isArray(debrief.body.guidelines) ? debrief.body.guidelines : [];
+  const ids = debrief ? debriefGuidelines(debrief).learn : [];
   const people = [];
-  if (who !== 'me') people.push({ id: pair.other.id, whose: `${pair.other.name}’s list` });
-  if (who !== 'other') people.push({ id: signedInUserId(), whose: 'your list' });
+  if (who !== 'me') people.push({ id: pair.other.id, whose: `${pair.other.name}’s Learn next` });
+  if (who !== 'other') people.push({ id: signedInUserId(), whose: 'your Learn next' });
   const lines = [];
   for (const person of people) {
     const result = await staffTry(() =>

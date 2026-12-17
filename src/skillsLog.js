@@ -29,6 +29,8 @@ const MONTH_DAYS = 30;
 // The dose-card prompt has a middle part (the indication) only when it has this many parts.
 const PROMPT_PARTS_WITH_INDICATION = 3;
 const PROMPT_SEPARATOR = ' – ';
+// Most guidelines to learn an entry keeps (SK-AL).
+const MAX_LEARN_IDS = 30;
 
 /** Free text cut to the most an entry keeps. */
 export const shortText = (text) => String(text || '').slice(0, MAX_SKILL_LOG_TEXT);
@@ -67,6 +69,9 @@ export function syncedRecord(draft) {
       why: shortText(why),
     })),
   };
+  // Guidelines to learn (SK-AL): any guideline, used or not; kept only when there are some.
+  const learn = learnIds(draft.learnGuidelines);
+  if (learn.length) record.learn = learn;
   if (draft.type !== ENTRY_TYPE.SIMULATION) record.meds = draft.meds.map(syncedMedicine);
   if (draft.type === ENTRY_TYPE.JOB) record.crew = draft.crew;
   if (draft.type === ENTRY_TYPE.SIMULATION) {
@@ -80,6 +85,13 @@ export function syncedRecord(draft) {
   if (notes) record.notes = notes;
   return record;
 }
+
+/** A list of guidelines to learn as kept (SK-AL): text ids only, each once, at most MAX_LEARN_IDS. */
+export const learnIds = (ids) =>
+  [...new Set((Array.isArray(ids) ? ids : []).filter((id) => typeof id === 'string' && id))].slice(
+    0,
+    MAX_LEARN_IDS,
+  );
 
 /** One medicine as an entry keeps it. */
 const syncedMedicine = (medicine) => ({
@@ -100,7 +112,7 @@ export function parseRecord(note) {
   try {
     const record = JSON.parse(note);
     if (!record || !TYPES.includes(record.type) || !Array.isArray(record.skills)) return null;
-    return { meds: [], guidelines: [], ...record };
+    return { meds: [], guidelines: [], ...record, learn: learnIds(record.learn) };
   } catch {
     return null; // a note that is not JSON is not a skills-log entry; it is left alone
   }

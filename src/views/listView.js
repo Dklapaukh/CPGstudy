@@ -1,5 +1,5 @@
 /*
- * The Guidelines tab home: a header (top bar, completion ring, random button, To learn row,
+ * The Guidelines tab home: a header (top bar, completion ring, random button, Learn next row,
  * filters and search) above the sections, then the tab bar. Until today's Guideline of the day
  * is done, its card takes the place of the ring and random button (feature 33, GD-38).
  * Drawn entirely from the state. Depends on state.js, guidelines.js, logic.js, templates.js,
@@ -93,7 +93,7 @@ function progressHtml(counts, total, justClosed) {
 }
 
 /**
- * The header: the top bar (title, streak, Settings), the progress card with the To learn row,
+ * The header: the top bar (title, streak, Settings), the progress card with the Learn next row,
  * then the filter pills and search (NV-A, NV-H, NV-I). Switch tracker lives on Settings.
  */
 function homeHeaderHtml(counts, justClosed) {

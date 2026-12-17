@@ -3,10 +3,11 @@
  * written on the skills-log form and kept once, in the pair's mentoring space; each person's
  * app then keeps its own entry made from it. Pure functions, tested in tests/debriefLog.test.js.
  * A debrief is a mentoring_items row { id, kind, mentor_id, mentee_id, body, done, created_by,
- * updated_by }; its body is { date, notes: [{ heading, text }], guidelines: [ids], log }.
+ * updated_by }; its body is { date, notes: [{ heading, text }], guidelines: [ids], log }: the
+ * guidelines are those used; the log's `learn` the guidelines to learn (SK-AL).
  * Depends on skillsLog.js and constants.js.
  */
-import { parseRecord, shortText } from './skillsLog.js';
+import { parseRecord, shortText, learnIds } from './skillsLog.js';
 import {
   DEBRIEF_ENTRY_PREFIX,
   SKILL_LOG_VERSION,
@@ -82,6 +83,7 @@ export function dateOfTime(time) {
  */
 export function debriefLog(record, { writerSide, doneBy, roles = {} }) {
   const other = otherSide(writerSide);
+  const learn = learnIds(record.learn);
   return {
     at: record.at,
     onCare: record.crew === 'offsider' ? other : writerSide,
@@ -92,6 +94,9 @@ export function debriefLog(record, { writerSide, doneBy, roles = {} }) {
     })),
     meds: record.meds || [],
     guidelines: record.guidelines,
+    // Guidelines to learn (SK-AL), only when there are some, so a debrief saved before them
+    // reads as unchanged.
+    ...(learn.length ? { learn } : {}),
   };
 }
 
@@ -176,6 +181,8 @@ export function entryFromDebrief(item, me, { keptRole = '', fallbackRole = '' } 
       ...(side === SIDE.MENTEE && isConfirmed(item) ? { confirmed: true } : {}),
     },
   };
+  const learn = learnIds(log.learn);
+  if (learn.length) record.learn = learn;
   if (notes) record.notes = notes;
   return record;
 }
@@ -220,20 +227,28 @@ export const entriesNeedingPatient = (logEntries, me, patientOf) =>
   );
 
 /**
+ * A debrief's guidelines (SK-AL): { used: [ids], learn: [ids] }. An older debrief (notes only)
+ * kept its guidelines "to review", so they are guidelines to learn.
+ */
+export function debriefGuidelines(item) {
+  const log = item.body.log;
+  if (!hasLog(item)) return { used: [], learn: learnIds(item.body.guidelines) };
+  const used = (Array.isArray(log.guidelines) ? log.guidelines : []).map((guideline) =>
+    guideline && typeof guideline === 'object' ? guideline.id : guideline,
+  );
+  return { used: learnIds(used), learn: learnIds(log.learn) };
+}
+
+/**
  * The form's fields for a saved debrief, as `me` sees it: { at, role, crew, skills (each with
- * by 'me' or 'other'), meds, guidelines, notes }. An older debrief (notes only) gives its date,
- * its guidelines and its notes.
+ * by 'me' or 'other'), meds, guidelines (used, with their flags), learn (ids), notes }. An older
+ * debrief (notes only) gives its date, its guidelines to review as guidelines to learn, and its
+ * notes.
  */
 export function debriefFormFields(item, me) {
   const side = sideOf(item, me);
   const log = item.body.log || {};
-  const guidelines = Array.isArray(log.guidelines)
-    ? log.guidelines
-    : (Array.isArray(item.body.guidelines) ? item.body.guidelines : []).map((id) => ({
-        id,
-        deviated: false,
-        why: '',
-      }));
+  const guidelines = Array.isArray(log.guidelines) ? log.guidelines : [];
   return {
     at: timeOf(item),
     role: knownRole((log.roles || {})[side]),
@@ -244,6 +259,7 @@ export function debriefFormFields(item, me) {
     })),
     meds: Array.isArray(log.meds) ? log.meds : [],
     guidelines,
+    learn: debriefGuidelines(item).learn,
     notes: Array.isArray(item.body.notes) ? item.body.notes : [],
   };
 }

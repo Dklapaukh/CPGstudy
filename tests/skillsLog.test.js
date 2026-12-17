@@ -116,6 +116,16 @@ test('a Simulation keeps its setting and no medicines; a Scenario no crew', () =
   assert.equal(scenario.scenarioId, 'chest');
 });
 
+test('guidelines to learn are kept apart from those used, once each, and read back (SK-AL)', () => {
+  const record = syncedRecord(draftWith({ learnGuidelines: ['3.8', '3.8', '', 7, '2.1'] }));
+  assert.deepEqual(record.learn, ['3.8', '2.1']);
+  assert.equal('learn' in syncedRecord(draftWith({})), false);
+  assert.deepEqual(parseRecord(JSON.stringify(record)).learn, ['3.8', '2.1']);
+  const older = { ...record };
+  delete older.learn;
+  assert.deepEqual(parseRecord(JSON.stringify(older)).learn, [], 'an older entry has none');
+});
+
 test('Additional notes sync trimmed and cut, and are left out when empty (SK-AJ)', () => {
   assert.equal(syncedRecord(draftWith({ notes: '  Crew swap  ' })).notes, 'Crew swap');
   assert.equal(syncedRecord(draftWith({ notes: 'x'.repeat(1500) })).notes.length, 1000);

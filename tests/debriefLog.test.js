@@ -13,6 +13,7 @@ import {
   debriefEntryWrites,
   entriesNeedingPatient,
   debriefFormFields,
+  debriefGuidelines,
   noteBoxes,
   parseDebriefAddress,
   debriefAddress,
@@ -38,6 +39,7 @@ const draft = () => ({
   ],
   meds: [],
   guidelines: [{ id: 'cpg-1', deviated: false, why: '' }],
+  learnGuidelines: ['cpg-1', 'cpg-5'],
   notes: '',
 });
 
@@ -81,7 +83,17 @@ test('the log keeps who was on care, each role and who did each skill (SK-AK)', 
     body.log.skills.map((skill) => skill.by),
     ['mentee', 'mentor'],
   );
-  assert.deepEqual(body.guidelines, ['cpg-1'], 'the mentoring card’s guidelines to review');
+  assert.deepEqual(body.guidelines, ['cpg-1'], 'the guidelines used');
+  assert.deepEqual(body.log.learn, ['cpg-1', 'cpg-5'], 'the guidelines to learn (SK-AL)');
+  assert.deepEqual(debriefGuidelines(debriefItem()), {
+    used: ['cpg-1'],
+    learn: ['cpg-1', 'cpg-5'],
+  });
+  assert.deepEqual(
+    entryFromDebrief(debriefItem(), MENTEE).learn,
+    ['cpg-1', 'cpg-5'],
+    'both entries',
+  );
   assert.deepEqual(body.notes, [{ heading: 'What happened', text: 'Chest pain' }]);
   assert.equal(debriefNotesText(body.notes), 'What happened: Chest pain');
 });
@@ -198,7 +210,9 @@ test('the form opens a debrief from its writer’s or the other side; older ones
     body: { date: '2026-12-11', notes: [{ heading: 'Plan', text: 'x' }], guidelines: ['cpg-2'] },
   };
   const olderFields = debriefFormFields(older, MENTOR);
-  assert.deepEqual(olderFields.guidelines, [{ id: 'cpg-2', deviated: false, why: '' }]);
+  assert.deepEqual(olderFields.guidelines, [], 'an older debrief’s guidelines were to review…');
+  assert.deepEqual(olderFields.learn, ['cpg-2'], '…so they are guidelines to learn (SK-AL)');
+  assert.deepEqual(debriefGuidelines(older), { used: [], learn: ['cpg-2'] });
   assert.equal(olderFields.crew, 'oncare');
   assert.equal(new Date(olderFields.at).getDate(), 11);
   assert.deepEqual(noteBoxes(olderFields.notes, ['What happened', 'Plan']), [

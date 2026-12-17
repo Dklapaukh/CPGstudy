@@ -19,7 +19,8 @@ import {
   medicineForForm,
   linkedGuidelineIds,
   guidelineFlags,
-  addTickedToLearn,
+  learnGuidelineIds,
+  addNewToLearn,
 } from './skillsLogState.js';
 import {
   debriefEntryId,
@@ -129,8 +130,10 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
     })),
     extraGuidelines: fields.guidelines.map(({ id }) => id),
     flags: Object.fromEntries(
-      fields.guidelines.map(({ id, deviated, why }) => [id, { deviated, why, learn: false }]),
+      fields.guidelines.map(({ id, deviated, why }) => [id, { deviated, why }]),
     ),
+    learnGuidelines: [...fields.learn],
+    savedLearn: [...fields.learn],
     patient: { ...emptyPatient(), ...(patientOf(debriefEntryId(item.id)) || {}) },
   });
 }
@@ -139,7 +142,8 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
 function draftBody(draft) {
   const debrief = draft.debrief;
   draft.guidelines = linkedGuidelineIds(draft).map((id) => ({ id, ...guidelineFlags(draft, id) }));
-  const log = debriefLog(syncedRecord({ ...draft, notes: '' }), {
+  const learnGuidelines = learnGuidelineIds(draft);
+  const log = debriefLog(syncedRecord({ ...draft, learnGuidelines, notes: '' }), {
     writerSide: debrief.side,
     doneBy: draft.skills.map((item) => item.by),
     roles: debrief.roles,
@@ -152,7 +156,7 @@ function draftBody(draft) {
 /**
  * Saves the debrief (SK-AK): to the pair's mentoring space when anything shared changed (or to
  * confirm it, for a mentor), then to this person's log, with their patient details on this phone
- * and the guidelines ticked for Learn next. A mentor's save confirms it; a mentee's change waits
+ * and the new guidelines to learn in their own Learn next (SK-AL). A mentor's save confirms it; a mentee's change waits
  * for the mentor again. Resolves the number of guidelines Learn next had no room for; rejects
  * when the database could not be reached.
  */
@@ -175,10 +179,7 @@ export async function saveDebrief() {
   const entryId = debriefEntryId(item.id);
   writeEntry(entryId, JSON.stringify(entryFromDebrief(item, me, { keptRole: draft.role })));
   savePatient(entryId, { ...draft.patient });
-  const missed = addTickedToLearn(
-    draft,
-    draft.guidelines.map(({ id }) => id),
-  );
+  const missed = addNewToLearn(draft);
   state.skillDraft = null;
   return missed;
 }

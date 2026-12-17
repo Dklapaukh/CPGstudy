@@ -58,9 +58,14 @@ const launchChrome = () =>
 
 /** Turns "name=hash!click@scroll" into { name, hash, click, scroll } (both selectors optional). */
 function parseShot(text) {
-  const [name, rest = ''] = text.split('=');
-  const [beforeScroll, scroll] = rest.split('@');
-  const [hash, click] = beforeScroll.split('!');
+  // Split at the first of each mark only, so a selector may hold "=" (an attribute value).
+  const at = (whole, mark) => {
+    const index = whole.indexOf(mark);
+    return index < 0 ? [whole, undefined] : [whole.slice(0, index), whole.slice(index + 1)];
+  };
+  const [name, rest = ''] = at(text, '=');
+  const [beforeScroll, scroll] = at(rest, '@');
+  const [hash, click] = at(beforeScroll, '!');
   return { name, hash, click, scroll };
 }
 
