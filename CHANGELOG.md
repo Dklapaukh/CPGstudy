@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-17: Skills medicines (SK-AG): drug names only, then the indications from the drug's own guideline; the
+  doses of each route to tap.
 - 2026-12-17: Skills form (SK-AF): the patient first, each patient field on one row, recent skills first on the
   skills page (off the form); logging a scenario goes back to its What next.
 - 2026-12-17: Skills log additions (SK-W to SK-AE): how a skill was done, mentor skill checks, practice targets,

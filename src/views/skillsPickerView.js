@@ -7,7 +7,7 @@
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { skillKey, recentIds } from '../skillsLog.js';
-import { medicineChoices, logEntries, listedSkill } from '../skillsLogState.js';
+import { drugChoices, drugById, logEntries, listedSkill } from '../skillsLogState.js';
 import { RECENT_PICKS } from '../constants.js';
 import { skillsList, skillGroups } from '../../content/skills-log.js';
 
@@ -89,31 +89,15 @@ export function skillsPageHtml(draft) {
     </main>`;
 }
 
-/** The medicines a role may give, one row per drug, in the CPG order. */
-function drugsFor(roleId) {
-  const drugs = [];
-  medicineChoices(roleId).forEach((choice) => {
-    const drug = drugs.find((candidate) => candidate.medicineId === choice.medicineId);
-    if (drug) drug.choices.push(choice);
-    else
-      drugs.push({ medicineId: choice.medicineId, medicine: choice.medicine, choices: [choice] });
-  });
-  return drugs;
-}
-
-/** Step 1: the drugs that match the search; a drug with one indication is added at once. */
+/** Step 1: the drugs that match the search, by name only (SK-AG). */
 function drugListHtml(drugs, search) {
   const rows = drugs
-    .map((drug) => {
-      const one = drug.choices.length === 1;
-      const action = one
-        ? `data-action="skills-add-medicine" data-card="${escapeHtml(drug.choices[0].card)}"`
-        : `data-action="skills-pick-drug" data-medicine="${escapeHtml(drug.medicineId)}"`;
-      const detail = one ? drug.choices[0].indication : plural(drug.choices.length, 'indication');
-      return `<li><button class="picker-row" type="button" ${action}><span
-        class="picker-row__title">${escapeHtml(drug.medicine)}</span><small
-        class="picker-row__detail">${escapeHtml(detail)}</small></button></li>`;
-    })
+    .map(
+      (drug) => `<li><button class="picker-row" type="button" data-action="skills-pick-drug"
+        data-medicine="${escapeHtml(drug.medicineId)}"><span class="picker-row__title">${escapeHtml(
+          drug.medicine,
+        )}</span></button></li>`,
+    )
     .join('');
   const typed = search
     ? `<li><button class="picker-row" type="button" data-action="skills-add-other-medicine">Add
@@ -122,34 +106,34 @@ function drugListHtml(drugs, search) {
   return `<ul class="picker-groups">${rows}${typed}</ul>`;
 }
 
-/** Step 2: one drug's indications, then another indication outside the guidelines. */
+/** Step 2: one drug's indications from its guideline, then one outside the guidelines (SK-AG). */
 function indicationListHtml(drug) {
-  const rows = drug.choices
+  const rows = drug.indications
     .map(
-      (choice) => `<li><button class="picker-row" type="button" data-action="skills-add-medicine"
-        data-card="${escapeHtml(choice.card)}"><span class="picker-row__title">${escapeHtml(
+      (choice, index) => `<li><button class="picker-row" type="button"
+        data-action="skills-add-medicine" data-medicine="${escapeHtml(drug.medicineId)}"
+        data-indication="${index}"><span class="picker-row__title">${escapeHtml(
           choice.indication,
         )}</span></button></li>`,
     )
     .join('');
-  return `<p class="skills-picker-drug"><b>${escapeHtml(drug.medicine)}</b>: pick the indication</p>
+  return `<button class="skills-chip" type="button" data-action="skills-pick-drug"
+      data-medicine="">‹ All medicines</button>
+    <p class="skills-picker-drug"><b>${escapeHtml(drug.medicine)}</b>: pick the indication</p>
     <ul class="picker-groups">${rows}<li><button class="picker-row" type="button"
       data-action="skills-add-other-indication" data-medicine="${escapeHtml(drug.medicineId)}">Another
-      indication, outside the guidelines</button></li></ul>
-    <button class="skills-chip" type="button" data-action="skills-pick-drug" data-medicine="">‹ All
-      medicines</button>`;
+      indication, outside the guidelines</button></li></ul>`;
 }
 
 /**
- * The medicine picker (SK-U): search the drug by name first, then pick its indication. `draft.pickedDrug`
- * holds the drug chosen in step 1.
+ * The medicine picker (SK-U, SK-AG): search the drug by name first, then pick its indication.
+ * `draft.pickedDrug` holds the drug chosen in step 1.
  */
 export function medicinePickerHtml(draft) {
-  const drugs = drugsFor(draft.role);
-  const picked = drugs.find((drug) => drug.medicineId === draft.pickedDrug);
+  const picked = drugById(draft.role, draft.pickedDrug);
   if (picked) return `<div class="skills-picker">${indicationListHtml(picked)}</div>`;
   const search = (state.pickerSearch['skills-medicine'] || '').trim();
-  const matches = drugs.filter((drug) =>
+  const matches = drugChoices(draft.role).filter((drug) =>
     drug.medicine.toLowerCase().includes(search.toLowerCase()),
   );
   return `<div class="skills-picker"><input class="text-input picker-search" id="skills-medicine-search"
@@ -159,6 +143,6 @@ export function medicinePickerHtml(draft) {
 
 /** The name of a drug the role may give, by its guideline id ('' if none). */
 export function drugName(roleId, medicineId) {
-  const drug = drugsFor(roleId).find((candidate) => candidate.medicineId === medicineId);
+  const drug = drugById(roleId, medicineId);
   return drug ? drug.medicine : '';
 }

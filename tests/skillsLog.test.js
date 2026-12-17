@@ -20,6 +20,10 @@ import {
   recentIds,
   cardGuidelineId,
   cardIndicationLabel,
+  medicineIndications,
+  matchStems,
+  matchingCards,
+  indicationChoices,
   adultDoseLines,
   paediatricDoseTables,
   childDoseLines,
@@ -373,4 +377,65 @@ test('text that may identify someone is caught; clinical text is not (SK-AD)', (
     'Dr on scene',
     'Lt radius',
   ].forEach((text) => assert.equal(identifierReason(text), '', text));
+});
+
+/* ---------- Indications from the drug's own guideline (SK-AG) ---------- */
+
+const guidelineOf = (id) => guidelines.find((guideline) => guideline.id === id);
+const cardsOf = (medicineId) => doseCards.filter((card) => card.medicineId === medicineId);
+const choiceTexts = (choices) =>
+  choices.map((choice) => [choice.indication, choice.cards.map(cardIndicationLabel)]);
+
+test('a drug’s indications are the top points of its Indications heading, tidied', () => {
+  assert.deepEqual(medicineIndications(guidelineOf('cpg-14-6')), ['Myocardial ischaemia', 'STEMI']);
+  const [adenosine] = medicineIndications(guidelineOf('cpg-14-2'));
+  assert.doesNotMatch(adenosine, /, and$/, 'no dangling "and"');
+  assert.deepEqual(medicineIndications(null), []);
+});
+
+test('indication words: routes and severity left out, pain is analgesia', () => {
+  assert.deepEqual(matchStems('IV bolus for analgesia'), ['analg']);
+  assert.deepEqual(matchStems('Moderate to severe pain'), ['analg']);
+  assert.deepEqual(matchStems('Adults with sustained VT'), ['sustai', 'tachy']);
+});
+
+test('an indication matches the dose cards sharing most words, or none', () => {
+  const adrenaline = cardsOf('cpg-14-3');
+  assert.deepEqual(matchingCards('Severe asthma', adrenaline).map(cardIndicationLabel), [
+    'Exacerbation of Asthma',
+  ]);
+  assert.deepEqual(matchingCards('Myocardial ischaemia', cardsOf('cpg-14-6')), []);
+});
+
+test('each indication offers its cards; another level’s only is left out (SK-AG)', () => {
+  const all = cardsOf('cpg-14-3');
+  const paramedic = all.filter((card) => !/Bradycardia|Shock|COPD/.test(cardIndicationLabel(card)));
+  const choices = indicationChoices(medicineIndications(guidelineOf('cpg-14-3')), paramedic, all);
+  const texts = choices.map((choice) => choice.indication);
+  assert.ok(texts.includes('Anaphylaxis'));
+  assert.ok(!texts.some((text) => /Bradycardia/.test(text)), 'bradycardia is another level’s');
+  assert.deepEqual(choiceTexts(choices).find(([text]) => text === 'Anaphylaxis')[1], [
+    'Anaphylaxis',
+  ]);
+});
+
+test('a drug with one usual dose offers it for every indication; RSI is left out', () => {
+  const aspirin = cardsOf('cpg-14-6');
+  assert.deepEqual(
+    choiceTexts(indicationChoices(['Myocardial ischaemia', 'STEMI'], aspirin, aspirin)),
+    [
+      ['Myocardial ischaemia', ['Usual dose']],
+      ['STEMI', ['Usual dose']],
+    ],
+  );
+  const fentanyl = cardsOf('cpg-14-13');
+  const fentanylChoices = indicationChoices(
+    medicineIndications(guidelineOf('cpg-14-13')),
+    fentanyl,
+    fentanyl,
+  );
+  assert.ok(!fentanylChoices.some((choice) => /^Rapid sequence/.test(choice.indication)));
+  const pain = fentanylChoices.find((choice) => choice.indication === 'Moderate to severe pain');
+  assert.ok(pain.cards.length > 1, 'pain offers each route');
+  assert.ok(pain.cards.every((card) => /analgesia/.test(cardIndicationLabel(card))));
 });

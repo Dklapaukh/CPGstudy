@@ -13,6 +13,7 @@ import {
   addSkill,
   stepAttempts,
   addMedicine,
+  drugById,
   addOtherMedicine,
   refillDoses,
   typeDose,
@@ -403,7 +404,9 @@ export const skillsClickActions = {
     item.success = !item.success;
   }),
   'skills-add-medicine': changeDraft((draft, button) => {
-    addMedicine(button.dataset.card);
+    const drug = drugById(draft.role, button.dataset.medicine);
+    const choice = drug && drug.indications[Number(button.dataset.indication)];
+    if (choice) addMedicine(drug.medicineId, choice.indication);
     Object.assign(draft, { picker: '', pickedDrug: '' });
     state.pickerSearch['skills-medicine'] = '';
   }),

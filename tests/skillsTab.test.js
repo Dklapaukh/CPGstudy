@@ -144,11 +144,24 @@ test('a medicine fills the adult CPG dose; a child band refills it from 7.2 (SK-
   await sleep(400);
   const drugs = $$('.skills-picker .picker-row__title').map((title) => title.textContent);
   assert.deepEqual(drugs, ['Adrenaline'], 'drug first: one row per medicine (SK-U)');
+  assert.equal($('.skills-picker .picker-row__detail'), null, 'names only (SK-AG)');
   await tap($('[data-action="skills-pick-drug"]'));
   assert.match($('.skills-picker-drug').textContent, /Adrenaline: pick the indication/);
   await tap(withText('[data-action="skills-add-medicine"]', 'Anaphylaxis'));
   const dose = $('[data-skills-text="dose"]');
   assert.match(dose.value, /mg/);
+  await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
+  const search = $('#skills-medicine-search');
+  search.value = 'aspirin';
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
+  await tap($('[data-action="skills-pick-drug"]'));
+  assert.deepEqual(
+    $$('.skills-picker .picker-row__title').map((title) => title.textContent),
+    ['Myocardial ischaemia', 'STEMI'],
+    'indications from the drug’s own guideline (SK-AG)',
+  );
+  await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
   assert.match($('.skills-item--medicine').textContent, /the CPG for Paramedic, adult/);
   await tap($('[data-action="skills-patient"][data-field="ageBand"][data-value="child"]'));
   assert.match($('.skills-item--medicine').textContent, /Pick the child’s age/);

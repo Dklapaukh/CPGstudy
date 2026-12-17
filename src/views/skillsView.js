@@ -16,7 +16,7 @@ import {
   logEntries,
   listedSkill,
   skillName,
-  medicineChoices,
+  drugById,
   doseOptions,
   needsChildAge,
   linkedGuidelineIds,
@@ -404,21 +404,31 @@ function medicineItemHtml(medicine, index, draft) {
     )}</div><div class="skills-chips" role="group" aria-label="Effect">${effects}</div></li>`;
 }
 
+// A medicine logged for an indication, as one key: the drug's guideline id and the indication.
+const KEY_JOIN = '|';
+const medicineKey = (medicine) =>
+  medicine.medicineId ? `${medicine.medicineId}${KEY_JOIN}${medicine.indication}` : '';
+// The most of an indication a chip shows.
+const CHIP_INDICATION_LETTERS = 32;
+const shortIndication = (text) =>
+  text.length > CHIP_INDICATION_LETTERS ? `${text.slice(0, CHIP_INDICATION_LETTERS - 1)}…` : text;
+
 /** The Medicines section (not for a Simulation): recent ones, the drug-first picker, those chosen. */
 function medicinesSectionHtml(draft) {
   if (draft.type === ENTRY_TYPE.SIMULATION) return '';
-  const choices = medicineChoices(draft.role);
-  const chosen = draft.meds.map((medicine) => medicine.card);
-  const recent = recentIds(logEntries(), 'meds', (medicine) => medicine.card, RECENT_PICKS)
-    .map((card) => choices.find((choice) => choice.card === card))
-    .filter((choice) => choice && !chosen.includes(choice.card));
-  const chips = recent
-    .map(
-      (choice) => `<button class="skills-chip" type="button" data-action="skills-add-medicine"
-      data-card="${escapeHtml(choice.card)}">+ ${escapeHtml(choice.medicine)} · ${escapeHtml(
-        choice.indication,
-      )}</button>`,
-    )
+  const chosen = draft.meds.map(medicineKey);
+  const chips = recentIds(logEntries(), 'meds', medicineKey, RECENT_PICKS)
+    .filter((key) => !chosen.includes(key))
+    .map((key) => {
+      const [medicineId, indication] = key.split(KEY_JOIN);
+      const drug = drugById(draft.role, medicineId);
+      const index = drug ? drug.indications.findIndex((c) => c.indication === indication) : -1;
+      if (index < 0) return '';
+      return `<button class="skills-chip" type="button" data-action="skills-add-medicine"
+        data-medicine="${escapeHtml(medicineId)}" data-indication="${index}">+ ${escapeHtml(
+          drug.medicine,
+        )} · ${escapeHtml(shortIndication(indication))}</button>`;
+    })
     .join('');
   const open = draft.picker === 'medicine';
   const items = draft.meds

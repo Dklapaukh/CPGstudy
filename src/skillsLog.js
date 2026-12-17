@@ -79,6 +79,7 @@ export function syncedRecord(draft) {
 /** One medicine as an entry keeps it. */
 const syncedMedicine = (medicine) => ({
   card: medicine.card,
+  medicineId: medicine.medicineId || '',
   medicine: shortText(medicine.medicine),
   indication: shortText(medicine.indication),
   dose: shortText(medicine.dose),
@@ -382,6 +383,106 @@ export function cardGuidelineId(card) {
 export function cardIndicationLabel(card) {
   const hasMiddle = card.prompt.split(PROMPT_SEPARATOR).length >= PROMPT_PARTS_WITH_INDICATION;
   return hasMiddle ? cardIndication(card) : 'Usual dose';
+}
+
+/**
+ * A medicine guideline's indications (SK-AG): the top-level points under its "Indications"
+ * heading, as plain text without the closing full stop. Sub-points (conditions) are left out.
+ */
+export function medicineIndications(guideline) {
+  const indications = [];
+  let inside = false;
+  (guideline ? guideline.b : []).forEach((block) => {
+    if (block[0] === 'h') inside = /^indications$/i.test(plainText(block[1]).trim());
+    else if (inside && block[0] === 'b' && block[2] === 1) {
+      indications.push(
+        plainText(block[1])
+          .trim()
+          .replace(/[.:,]$/, '')
+          .replace(/,?\s+(and|or)$/i, ''),
+      );
+    }
+  });
+  return indications.filter(Boolean);
+}
+
+// Words that say nothing about which dose card an indication is (routes, severity, joining words).
+const MATCH_STOP_WORDS = new Set(
+  (
+    'for of with the and a an to in on or by from following during after prior usual dose iv im ' +
+    'in sc io po sl infusion bolus patient patients aged adult adults child children severe ' +
+    'moderate mild significant clinically suspected acute arrest immediately life threatening ' +
+    'greater than equal years control associated conjunction usually when where'
+  ).split(' '),
+);
+// Words the indications and the dose cards write differently for the same thing.
+const MATCH_SAME = {
+  pain: 'analg',
+  analgesia: 'analg',
+  analgesic: 'analg',
+  vt: 'tachy',
+  atrial: 'tachy',
+  tachydysrhythmia: 'tachy',
+  tachycardia: 'tachy',
+};
+const STEM_LETTERS = 6;
+// A dose card named by its route alone ("IV bolus for analgesia", "Subcutaneous").
+const ROUTE_LABEL = /^(iv|in|im|sc|io|po|subcutaneous|intraosseous|nebulised)\b/i;
+// RSI is not logged by dose card (its cards are left out), so neither is its indication.
+const RSI_INDICATION = /^rapid sequence intubation/i;
+
+/** The words of a text that can tell dose cards apart, cut to their first letters. */
+export function matchStems(text) {
+  const words =
+    String(text)
+      .toLowerCase()
+      .match(/[a-z]+/g) || [];
+  return words
+    .filter((word) => (word.length > 2 || MATCH_SAME[word]) && !MATCH_STOP_WORDS.has(word))
+    .map((word) => MATCH_SAME[word] || word.slice(0, STEM_LETTERS));
+}
+
+/** The dose cards that share the most words with an indication; [] when none share any. */
+export function matchingCards(indication, cards) {
+  const wanted = new Set(matchStems(indication));
+  const scored = cards.map((card) => ({
+    card,
+    score: new Set(matchStems(cardIndicationLabel(card)).filter((stem) => wanted.has(stem))).size,
+  }));
+  const best = Math.max(0, ...scored.map((item) => item.score));
+  return best ? scored.filter((item) => item.score === best).map((item) => item.card) : [];
+}
+
+/**
+ * The role's cards for an indication that names no card: the usual dose, or else the cards
+ * named by route (which then differ by route only); none when every card names an indication.
+ */
+function unnamedCards(roleCards) {
+  const usual = roleCards.filter((card) => cardIndicationLabel(card) === 'Usual dose');
+  return usual.length
+    ? usual
+    : roleCards.filter((card) => ROUTE_LABEL.test(cardIndicationLabel(card)));
+}
+
+/**
+ * One drug's indications for a role (SK-AG), each with the dose cards it offers:
+ * [{ indication, cards }]. An indication is matched to the dose cards that share most words with
+ * it at any level; one whose cards are another level's only is left out. One that matches no
+ * card takes the usual dose or the route cards (see unnamedCards), or is left out.
+ */
+export function indicationChoices(indications, roleCards, allCards) {
+  const roleIds = roleCards.map((card) => card.id);
+  const wanted = indications.filter((indication) => !RSI_INDICATION.test(indication));
+  // A drug whose cards no indication names (they are named by how to give it) offers them all.
+  const named = wanted.some((indication) => matchingCards(indication, allCards).length);
+  const unnamed = named ? unnamedCards(roleCards) : roleCards;
+  return wanted
+    .map((indication) => {
+      const best = matchingCards(indication, allCards);
+      const cards = best.length ? best.filter((card) => roleIds.includes(card.id)) : unnamed;
+      return { indication, cards };
+    })
+    .filter((choice) => choice.cards.length);
 }
 
 /**
