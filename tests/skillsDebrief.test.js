@@ -1,0 +1,259 @@
+/*
+ * Behaviour check of mentoring debriefs in the Skills tab (feature 30, SK-AK, docs/skills-log.md)
+ * in a simulated browser with a fake Supabase that keeps a mentor link and its debriefs: a
+ * debrief the mentor wrote reaches the mentee's log, the mentee adds their patient details on
+ * their phone, and a debrief written on the form is saved for both.
+ */
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
+import { SIGNED_IN_BEFORE_KEY, SKILL_PATIENTS_KEY } from '../src/constants.js';
+import { debriefEntryId } from '../src/debriefLog.js';
+
+const KIM = {
+  email: 'kim@example.test',
+  password: 'river-stone-path',
+  userId: 'user-kim',
+  name: 'Kim',
+};
+const DANA = 'user-dana';
+const OLD_ID = '0a1b2c3d-1111-4222-8333-444455556666';
+const AT = new Date('2026-12-17T14:30').getTime();
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The pair's debriefs as the mentoring space keeps them; the first written by Dana, the mentor.
+const items = [
+  {
+    id: OLD_ID,
+    kind: 'debrief',
+    mentor_id: DANA,
+    mentee_id: KIM.userId,
+    body: {
+      date: '2026-12-17',
+      notes: [{ heading: 'What happened', text: 'Chest pain, STEMI' }],
+      guidelines: ['cpg-3-3', 'cpg-3-14'],
+      log: {
+        at: AT,
+        onCare: 'mentee',
+        roles: { mentor: 'paramedic' },
+        skills: [
+          {
+            id: 'iv',
+            attempts: 1,
+            success: true,
+            complication: '',
+            level: 'supervised',
+            by: 'mentee',
+          },
+          { id: 'ecg', attempts: 1, success: true, complication: '', by: 'mentor' },
+        ],
+        meds: [],
+        guidelines: [
+          { id: 'cpg-3-3', deviated: false, why: '' },
+          { id: 'cpg-3-14', deviated: false, why: '' },
+        ],
+      },
+    },
+    done: true,
+    created_by: DANA,
+    updated_by: DANA,
+  },
+];
+const itemRequests = [];
+const links = [{ person: DANA, name: 'Dana', relation: 'mentor' }];
+const accounts = fakeAccountDatabase([KIM]);
+accounts.rowsOf(KIM.userId).seed = { s: 'i', n: '', t: 1 }; // an account already set up
+
+/** The fake Supabase: Kim's account and entries, her link to Dana, and the pair's items. */
+function answer(path, options) {
+  const method = options.method || 'GET';
+  if (path.startsWith('rest/v1/rpc/my_mentor_links')) {
+    return reply(200, links);
+  }
+  if (!path.startsWith('rest/v1/mentoring_items')) return accounts.answer(path, options);
+  const body = options.body ? JSON.parse(options.body) : null;
+  itemRequests.push({ path, method, body });
+  const id = new URLSearchParams(path.split('?')[1]).get('id');
+  const found = id && items.find((item) => `eq.${item.id}` === id);
+  if (method === 'POST') items.push({ ...body, created_by: KIM.userId, updated_by: KIM.userId });
+  else if (method === 'PATCH') Object.assign(found, body, { updated_by: KIM.userId });
+  else if (method === 'DELETE') items.splice(items.indexOf(found), 1);
+  else {
+    const kind = path.includes('kind=eq.debrief') ? ['debrief'] : ['debrief', 'debrief_headings'];
+    const offset = Number(new URLSearchParams(path.split('?')[1]).get('offset') || 0);
+    return reply(200, offset ? [] : items.filter((item) => kind.includes(item.kind)));
+  }
+  return reply(201, null);
+}
+
+let $;
+let click;
+let dom;
+const $$ = (selector) => [...dom.window.document.querySelectorAll(selector)];
+const withText = (selector, text) =>
+  $$(selector).find((element) => element.textContent.includes(text));
+const pressed = (selector) =>
+  $$(selector)
+    .filter((element) => element.getAttribute('aria-pressed') === 'true')
+    .map((element) => element.textContent.trim());
+
+/** Clicks an element, then lets the app redraw (and read the fake database). */
+async function tap(element, wait = 30) {
+  assert.ok(element, 'the element to tap is on screen');
+  click(element);
+  await sleep(wait);
+}
+
+before(async () => {
+  let submit;
+  ({ dom, $, click, submit } = startFakeBrowser({
+    url: 'https://example.test/',
+    storage: { [SIGNED_IN_BEFORE_KEY]: '1' },
+    answer,
+  }));
+  await import('../src/main.js');
+  $('#sign-in-email').value = KIM.email;
+  $('#sign-in-password').value = KIM.password;
+  submit($('#email-sign-in-form'));
+  await sleep(120);
+});
+
+test('a debrief the mentor wrote is in the mentee’s log, confirmed, with a dot (SK-AK)', async () => {
+  const skillsTab = withText('.tab-bar__tab', 'Skills');
+  assert.ok(skillsTab.querySelector('.tab-bar__dot'), 'the Skills tab has a dot');
+  location.hash = 'skills';
+  await sleep(60);
+  const entry = $('.skills-entry');
+  assert.match(entry.textContent, /IV cannulation/);
+  assert.match(entry.textContent, /Debrief with Dana/);
+  assert.match(entry.textContent, /Confirmed by your mentor ✓/);
+  assert.match($('.skills-debrief-ask').textContent, /Dana logged a debrief\s+with you/);
+});
+
+test('the mentee adds their patient details on the phone; nothing shared changes', async () => {
+  await tap(withText('.skills-debrief-ask button', 'Add patient details'), 80);
+  assert.equal($('.skills-form__title').textContent, 'Debrief with Dana');
+  assert.deepEqual(pressed('[data-action="skills-crew"]'), ['Me'], 'Kim was on care');
+  assert.deepEqual(pressed('[data-action="skills-done-by"]'), ['Me', 'Dana']);
+  assert.equal($('[data-skills-text="debrief-note"]').value, 'Chest pain, STEMI');
+  assert.match($('.skills-check').textContent, /Confirmed by Dana/);
+  await tap($('[data-action="skills-patient"][data-field="ageBand"][data-value="65-plus"]'));
+  const writesBefore = itemRequests.filter((request) => request.method !== 'GET').length;
+  await tap($('[data-action="skills-save"]'), 60);
+  assert.equal(
+    itemRequests.filter((request) => request.method !== 'GET').length,
+    writesBefore,
+    'only the patient changed, so the debrief stays confirmed',
+  );
+  assert.match($('.skills-message').textContent, /Saved/);
+  assert.equal($('.skills-debrief-ask'), null, 'asked no more');
+  const onPhone = JSON.parse(localStorage.getItem(SKILL_PATIENTS_KEY))[KIM.userId];
+  assert.equal(onPhone[debriefEntryId(OLD_ID)].ageBand, '65-plus');
+});
+
+test('a new debrief from Mentoring: done by either, saved once for both, waits for the mentor', async () => {
+  location.hash = `skills-debrief/new/${DANA}:${KIM.userId}`;
+  await sleep(80);
+  assert.equal($('.skills-form__title').textContent, 'Debrief with Dana');
+  assert.equal($('.skills-type'), null, 'a debrief is a Job');
+  assert.deepEqual(
+    $$('[data-skills-text="debrief-note"]').map(
+      (box) => box.closest('label').firstChild.textContent,
+    ),
+    ['What happened', 'What went well', 'What I’d do differently'],
+    'the pair’s structure (the template here)',
+  );
+  await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="io"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="cpr"]'));
+  await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  await tap($$('[data-action="skills-done-by"][data-by="other"]')[1]);
+  assert.deepEqual(pressed('[data-action="skills-done-by"]'), ['Me', 'Dana']);
+  const box = $('[data-skills-text="debrief-note"]');
+  box.value = 'Arrest at the gym';
+  box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await tap($('[data-action="skills-save"]'), 60);
+  const posted = itemRequests.find((request) => request.method === 'POST');
+  assert.equal(posted.body.kind, 'debrief');
+  assert.equal(posted.body.done, false, 'a mentee’s debrief waits for the mentor');
+  assert.deepEqual(
+    posted.body.body.log.skills.map((skill) => [skill.id, skill.by]),
+    [
+      ['io', 'mentee'],
+      ['cpr', 'mentor'],
+    ],
+  );
+  assert.deepEqual(posted.body.body.notes, [
+    { heading: 'What happened', text: 'Arrest at the gym' },
+  ]);
+  const entry = JSON.parse(localStorage.getItem('cpg-tracker') || 'null');
+  assert.equal(entry, null, 'nothing else kept by name');
+});
+
+test('the new debrief is in the mentee’s own log: IO done, CPR observed', async () => {
+  location.hash = 'skills';
+  await sleep(60);
+  const newest = $('.skills-entry');
+  assert.match(newest.textContent, /IO access, CPR/);
+  assert.match(newest.textContent, /Debrief with Dana/);
+  assert.doesNotMatch(newest.textContent, /Confirmed/);
+  await tap(withText('.skills-menu-row', 'All skills'));
+  assert.match(
+    withText('.skills-row', 'CPR').textContent,
+    /practised/i,
+    'watched: practice (SK-Y)',
+  );
+  await tap($('[data-action="skills-page"][data-page=""]'));
+});
+
+test('a debrief deleted in the form goes from the mentoring space and the log', async () => {
+  await tap($('.skills-entry'), 80);
+  assert.equal($('.skills-form__title').textContent, 'Debrief with Dana');
+  const deleting = tap($('[data-action="skills-delete"]'));
+  await sleep(20);
+  assert.match(
+    $('dialog.ask-first').textContent,
+    /from your mentoring space, your skills log and Dana’s/,
+  );
+  click(withText('.ask-first__form button', 'Delete'));
+  await deleting;
+  await sleep(60);
+  assert.ok(itemRequests.some((request) => request.method === 'DELETE'));
+  assert.equal(items.length, 1);
+  assert.equal($$('.skills-entry').length, 1, 'the old debrief stays');
+});
+
+test('a mentor saving a mentee’s debrief confirms it, with nothing else changed (SK-AK)', async () => {
+  links.push({ person: 'user-sam', name: 'Sam', relation: 'mentee' });
+  items.push({
+    id: 'sam-debrief',
+    kind: 'debrief',
+    mentor_id: KIM.userId,
+    mentee_id: 'user-sam',
+    body: {
+      date: '2026-12-10',
+      notes: [],
+      guidelines: [],
+      log: {
+        at: AT - 7 * 24 * 3600 * 1000,
+        onCare: 'mentee',
+        roles: { mentee: 'graduate' },
+        skills: [{ id: 'iv', attempts: 1, success: true, complication: '', by: 'mentee' }],
+        meds: [],
+        guidelines: [],
+      },
+    },
+    done: false,
+    created_by: 'user-sam',
+    updated_by: 'user-sam',
+  });
+  location.hash = `skills-debrief/sam-debrief/${KIM.userId}:user-sam`;
+  await sleep(80);
+  assert.equal($('.skills-form__title').textContent, 'Debrief with Sam');
+  assert.deepEqual(pressed('[data-action="skills-crew"]'), ['Sam']);
+  assert.match($('.skills-check').textContent, /Saving confirms/);
+  await tap($('[data-action="skills-save"]'), 60);
+  const patched = itemRequests.findLast((request) => request.method === 'PATCH');
+  assert.equal(patched.body.done, true);
+  assert.equal(items.find((item) => item.id === 'sam-debrief').updated_by, KIM.userId);
+});

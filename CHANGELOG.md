@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-18: Debriefs on the Skills log form (SK-AK): saved for both, each into their own skills log, done by
+  either; the other is asked for patient details; a mentor's save or Confirm confirms.
 - 2026-12-18: Skills (SK-AI, SK-AJ): Focus is the only home layout, no totals; skill groups start folded, an icon
   per skill; no clinical desk; synced Additional notes on every entry.
 - 2026-12-17: Feature 30 docs: SK-AF to SK-AI, plan 8.4 item 29 rewritten for the preview check.

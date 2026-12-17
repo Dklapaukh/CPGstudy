@@ -2,8 +2,9 @@
  * Taps and typing on the Skills tab and its entry form (feature 30, docs/skills-log.md). Each
  * action changes the state (skillsLogState.js), then the screen is drawn again from it; typing
  * only records the text, so the box being typed in keeps its focus.
- * Depends on state.js, logic.js, skillsLogState.js, askFirst.js, views/skillsView.js,
- * views/skillsPickerView.js, views/scenarioView.js, content/skills-log.js and constants.js.
+ * Depends on state.js, logic.js, skillsLogState.js, debriefState.js, debriefLog.js, askFirst.js,
+ * views/skillsView.js, views/skillsPickerView.js, views/scenarioView.js, content/skills-log.js
+ * and constants.js.
  */
 import { state } from './state.js';
 import { plural } from './logic.js';
@@ -30,6 +31,15 @@ import {
 } from './skillsLogState.js';
 import { identifierReason, levelName } from './skillsLog.js';
 import {
+  openDebrief,
+  saveDebrief,
+  deleteDebrief,
+  debriefFailure,
+  skipDebriefPatient,
+  resyncDebriefsSoon,
+} from './debriefState.js';
+import { debriefAddress } from './debriefLog.js';
+import {
   loadMentorsOnce,
   mentorLinks,
   sendSkillCheck,
@@ -39,7 +49,7 @@ import {
 import { addToQueue } from './queue.js';
 import { getQueue, saveQueue } from './queueState.js';
 import { askFirst } from './askFirst.js';
-import { renderSkills, renderSkillForm } from './views/skillsView.js';
+import { renderSkills, renderSkillForm, renderDebriefOpening } from './views/skillsView.js';
 import { drugName } from './views/skillsPickerView.js';
 import { scenarioById } from './views/scenarioView.js';
 import { scenarioHref } from './views/scenarioMarkup.js';
@@ -54,7 +64,11 @@ import {
   SUPERVISOR_LEVEL,
   SKILL_ROLES,
   ENTRY_TYPE_NAMES,
+  DEBRIEF_DELETE_QUESTION,
 } from './constants.js';
+
+// Where a debrief's form leads once saved or left: the mentoring page's Debriefs (SK-AK).
+const MENTORING_DEBRIEFS = 'mentoring.html#debriefs';
 
 /** Goes to an address, or draws its screen when the address is already showing. */
 function goTo(hash, render) {
@@ -169,6 +183,7 @@ const typedTexts = (draft) => [
   ...draft.skills.map((item) => `${item.complication || ''} ${item.id ? '' : item.name}`),
   ...draft.meds.map((medicine) => (medicine.card ? '' : medicine.medicine)),
   ...Object.values(draft.flags).map((flags) => flags.why || ''),
+  ...(draft.debrief ? draft.debrief.notes.map((note) => note.text) : []),
 ];
 
 /**
@@ -185,6 +200,10 @@ async function saveEntry() {
   }
   const reason = typedTexts(draft).map(identifierReason).find(Boolean);
   if (reason && !(await askFirst(IDENTIFIER_QUESTION(reason)))) return;
+  if (draft.debrief) {
+    await saveOpenDebrief(draft);
+    return;
+  }
   const fromScenario = !draft.entryId && draft.scenarioId;
   const missed = saveDraft();
   state.skillsMessage = missed
@@ -201,9 +220,94 @@ async function saveEntry() {
   window.scrollTo(0, 0);
 }
 
+/**
+ * Saves the open debrief (SK-AK) for both people, then goes back where it was opened from: the
+ * mentoring page, or the Skills home. Says why on the form when it could not be saved.
+ */
+async function saveOpenDebrief(draft) {
+  const from = draft.debrief.from;
+  draft.message = '';
+  let missed;
+  try {
+    missed = await saveDebrief();
+  } catch (error) {
+    draft.message = debriefFailure(error);
+    renderSkillForm();
+    return;
+  }
+  resyncDebriefsSoon();
+  if (from === 'skills') {
+    state.skillsMessage = missed
+      ? `Saved. Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
+      : 'Saved.';
+    goTo(SKILLS_HASH, renderSkills);
+    return;
+  }
+  location.assign(MENTORING_DEBRIEFS);
+}
+
+/** Deletes the open debrief for both people once asked (SK-AK), then goes back. */
+async function removeDebrief(draft) {
+  if (!(await askFirst(DEBRIEF_DELETE_QUESTION(draft.debrief.otherName)))) return;
+  const from = draft.debrief.from;
+  try {
+    await deleteDebrief();
+  } catch (error) {
+    draft.message = debriefFailure(error);
+    renderSkillForm();
+    return;
+  }
+  if (from === 'skills') {
+    state.skillsMessage = 'Debrief deleted.';
+    goTo(SKILLS_HASH, renderSkills);
+  } else location.assign(MENTORING_DEBRIEFS);
+}
+
+/**
+ * Opens a debrief's form from its address (#skills-debrief/…, SK-AK): reads it, then shows the
+ * form; when it can't be opened, the Skills home says why.
+ */
+export async function openDebriefScreen(address) {
+  const from = state.debriefFrom;
+  state.debriefFrom = '';
+  renderDebriefOpening();
+  const problem = await openDebrief(address);
+  if (problem) {
+    state.skillsMessage = problem;
+    location.replace(`#${SKILLS_HASH}`);
+    return;
+  }
+  state.skillDraft.debrief.from = from || 'mentoring';
+  location.replace(`#${SKILL_LOG_HASH}`);
+}
+
+/** Opens a debrief entry's debrief (from the Skills home or its ask for patient details). */
+function openEntryDebrief(entry) {
+  const { id, mentor, mentee } = entry.debrief;
+  state.debriefFrom = 'skills';
+  location.hash = debriefAddress(id, mentor, mentee);
+}
+
+/**
+ * Who was on care in a debrief (SK-AK): skills done by whoever was on care before follow to
+ * whoever is now, keeping any changed by hand.
+ */
+function setDebriefCrew(draft, crew) {
+  const before = draft.crew === 'offsider' ? 'other' : 'me';
+  const after = crew === 'offsider' ? 'other' : 'me';
+  draft.crew = crew;
+  draft.skills.forEach((item) => {
+    if (item.by === before && before !== after) Object.assign(item, { by: after, level: '' });
+  });
+}
+
 /** Deletes the open entry once the learner says so. */
 async function removeEntry() {
   const draft = state.skillDraft;
+  if (draft && draft.debrief && draft.debrief.item) {
+    await removeDebrief(draft);
+    return;
+  }
   if (!draft || !draft.entryId) return;
   if (!(await askFirst(SKILLS_DELETE_QUESTION))) return;
   deleteEntry(draft.entryId);
@@ -222,6 +326,10 @@ const takeTyped = (pickerName, add) => (draft) => {
 function setCrew(draft, button) {
   const crew = button.dataset.crew;
   if (crew === draft.crew) return;
+  if (draft.debrief) {
+    setDebriefCrew(draft, crew);
+    return;
+  }
   draft.crew = crew;
   draft.skills.forEach((item) => {
     if (crew === 'offsider' && !item.level) item.level = SUPERVISOR_LEVEL;
@@ -356,8 +464,19 @@ export const skillsClickActions = {
   'skills-log-new': openNewEntry,
   'skills-from-scenario': logScenario,
   'skills-edit': (button) => {
-    if (editEntry(button.dataset.entry)) goTo(SKILL_LOG_HASH, renderSkillForm);
+    const entry = logEntries().find((candidate) => candidate.entryId === button.dataset.entry);
+    if (entry && entry.debrief) openEntryDebrief(entry);
+    else if (editEntry(button.dataset.entry)) goTo(SKILL_LOG_HASH, renderSkillForm);
   },
+  // A debrief (SK-AK): who did a skill; a skill done by the other has its level set by itself.
+  'skills-done-by': changeDraft((draft, button) => {
+    const item = draft.skills[Number(button.dataset.index)];
+    if (item.by !== button.dataset.by) Object.assign(item, { by: button.dataset.by, level: '' });
+  }),
+  // The Skills home's ask for patient details from a debrief (SK-AK).
+  'skills-debrief-skip': changeTracker((button) => {
+    skipDebriefPatient(button.dataset.entry);
+  }),
   'skills-filter': changeTracker((button) => {
     state.skillsFilter = button.dataset.type;
   }),
@@ -456,6 +575,7 @@ export function skillsInput(target) {
   const index = Number(target.dataset.index);
   if (field === 'complaint') draft.patient.complaint = target.value;
   if (field === 'notes') draft.notes = target.value;
+  if (field === 'debrief-note') draft.debrief.notes[index].text = target.value;
   if (field === 'complication') draft.skills[index].complication = target.value;
   if (field === 'dose') typeDose(index, target.value);
   if (field === 'why') {

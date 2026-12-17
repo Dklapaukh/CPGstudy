@@ -12,6 +12,8 @@ import { skillsLogSettings } from '../../content/skills-log.js';
 import { skillActivity, needsAttention, timeAgo, recentIds } from '../skillsLog.js';
 import { logSettings } from '../skillsLogState.js';
 import { learningCardHtml, checkFooterHtml } from './skillsExtrasView.js';
+import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
+import { DOING_LEVELS } from '../debriefLog.js';
 import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
 import {
   logEntries,
@@ -53,6 +55,7 @@ import {
 
 const app = document.getElementById('app');
 const TYPES = [ENTRY_TYPE.JOB, ENTRY_TYPE.SIMULATION, ENTRY_TYPE.SCENARIO];
+const DAY_MONTH = { day: 'numeric', month: 'short' };
 
 // One icon per entry type, so a count is never told apart by colour alone (SK-J, rule 16).
 const ICON_START = `<svg class="skills-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -171,16 +174,22 @@ export function allSkillsHtml(activity) {
 export function entryRowHtml(entry) {
   const date = new Date(entry.at).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
   const names = entry.skills.map(skillName).concat(entry.meds.map((medicine) => medicine.medicine));
-  const confirmed = state.skillChecks && state.skillChecks[entry.entryId];
+  const confirmed =
+    (state.skillChecks && state.skillChecks[entry.entryId]) ||
+    Boolean(entry.debrief && entry.debrief.confirmed);
   let check = '';
   if (confirmed) check = '<small class="skills-check">Confirmed by your mentor ✓</small>';
   else if (entry.checkSent) check = '<small class="skills-check">Sent to your mentor</small>';
+  const partner = debriefPartnerName(entry);
+  const debrief = entry.debrief
+    ? `<small class="skills-check">Debrief${partner ? ` with ${escapeHtml(partner)}` : ''}</small>`
+    : '';
   return `<li><button class="skills-entry" type="button" data-action="skills-edit"
     data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
       TYPE_ICONS[entry.type]
     }</span><span><b>${date} · ${ENTRY_TYPE_NAMES[entry.type].tab}</b><small>${escapeHtml(
       names.join(', ') || 'Guidelines only',
-    )}</small>${check}</span><span aria-hidden="true">›</span></button></li>`;
+    )}</small>${debrief}${check}</span><span aria-hidden="true">›</span></button></li>`;
 }
 
 /** "Your entries": the newest first, ENTRIES_SHOWN of them until "Show all". */
@@ -216,10 +225,36 @@ export function noticesHtml() {
   const message = state.skillsMessage
     ? `<p class="skills-message" role="status">${escapeHtml(state.skillsMessage)}${offer}</p>`
     : '';
-  const draft = state.skillDraft
-    ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the entry you started ›</a>`
-    : '';
-  return message + draft;
+  const draft =
+    state.skillDraft && !state.skillDraft.debrief
+      ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the entry you started ›</a>`
+      : '';
+  return message + draft + debriefAsksHtml();
+}
+
+/**
+ * The ask for patient details (SK-AK): a debrief the other person wrote is in this person's log,
+ * but its patient details stay on each phone, so they add their own (or say not needed).
+ */
+function debriefAsksHtml() {
+  return debriefsNeedingPatient()
+    .map((entry) => {
+      const date = new Date(entry.at).toLocaleDateString('en-NZ', DAY_MONTH);
+      const name = escapeHtml(debriefPartnerName(entry) || 'Your mentoring partner');
+      const data = `data-entry="${escapeHtml(entry.entryId)}"`;
+      return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} logged a debrief
+        with you (${date}).</b> It’s in your skills log. The patient details stay on each phone: add
+        yours?</p><div class="skills-chips"><button class="skills-small-button" type="button"
+        data-action="skills-edit" ${data}>Add patient details ›</button><button
+        class="skills-small-button" type="button" data-action="skills-debrief-skip" ${data}>Not needed</button></div></div>`;
+    })
+    .join('');
+}
+
+/** Shown while a debrief opened from the mentoring page is read (SK-AK). */
+export function renderDebriefOpening() {
+  app.innerHTML = `<main class="page-padding skills-screen"><p class="skills-note" role="status">Opening
+    the debrief…</p></main>`;
 }
 
 /** Draws the Skills tab home (SK-AI, skillsHomeView.js). */
@@ -264,8 +299,9 @@ function basicsHtml(draft) {
     (role) =>
       `<option value="${role.id}"${role.id === draft.role ? ' selected' : ''}>${role.name}</option>`,
   ).join('');
-  const crew =
-    draft.type === ENTRY_TYPE.JOB
+  const crew = draft.debrief
+    ? debriefCrewHtml(draft)
+    : draft.type === ENTRY_TYPE.JOB
       ? `<div class="skills-chips">${CREW_POSITIONS.map((position) =>
           toggleHtml(
             position.name,
@@ -279,6 +315,48 @@ function basicsHtml(draft) {
     id="skills-date" type="datetime-local" value="${localDateTime(draft.at)}"></label>
     <label class="skills-field">Role<select class="text-input" id="skills-role">${roles}</select></label>
     </div>${crew}`;
+}
+
+/** A debrief's "Who was on care?" (SK-AK): this person or the other, as a one-row switch. */
+function debriefCrewHtml(draft) {
+  const other = escapeHtml(draft.debrief.otherName);
+  const choice = (crew, label) =>
+    toggleHtml(label, draft.crew === crew, 'skills-crew', `data-crew="${crew}"`);
+  return `<div class="skills-chips" role="group" aria-label="Who was on care?"><span
+    class="skills-chip-label">On care:</span>${choice('oncare', 'Me')}${choice('offsider', other)}</div>`;
+}
+
+/**
+ * A debrief's skill (SK-AK): who did it, then, for whoever did it, how (the doing steps for a
+ * Graduate or Supervised Paramedic writer, or for the mentee). The other person's log counts it
+ * as supervised (a mentor) or observed (a mentee) by itself.
+ */
+function debriefSkillHtml(item, index, draft) {
+  const other = escapeHtml(draft.debrief.otherName);
+  const by = (who, label) =>
+    toggleHtml(label, item.by === who, 'skills-done-by', `data-index="${index}" data-by="${who}"`);
+  const doerIsMentee = (item.by === 'me') === (draft.debrief.side === 'mentee');
+  // A level already chosen always shows, so it can be seen and changed.
+  const showLevels =
+    Boolean(item.level) || (item.by === 'me' ? LEVEL_ROLES.includes(draft.role) : doerIsMentee);
+  const levels = showLevels
+    ? SKILL_LEVELS.filter((level) => DOING_LEVELS.includes(level.id))
+        .map((level) =>
+          toggleHtml(
+            level.name,
+            item.level === level.id,
+            'skills-level',
+            `data-index="${index}" data-level="${level.id}"`,
+          ),
+        )
+        .join('')
+    : '';
+  return `<div class="skills-chips" role="group" aria-label="Done by"><span
+    class="skills-chip-label">Done by:</span>${by('me', 'Me')}${by('other', other)}</div>${
+      levels
+        ? `<div class="skills-chips skills-levels" role="group" aria-label="How">${levels}</div>`
+        : ''
+    }`;
 }
 
 /**
@@ -313,7 +391,7 @@ function skillItemHtml(item, index, draft) {
       through</small>${remove}</div></li>`;
   }
   return `<li class="skills-item"><div class="skills-item__top"><b>${name}</b>${remove}</div>
-    ${levelsHtml(item, index, draft)}<div class="skills-item__controls"><span class="skills-stepper"><button type="button"
+    ${draft.debrief ? debriefSkillHtml(item, index, draft) : levelsHtml(item, index, draft)}<div class="skills-item__controls"><span class="skills-stepper"><button type="button"
       data-action="skills-attempts" data-index="${index}" data-step="-1"
       aria-label="One fewer attempt">−</button><span>${plural(item.attempts, 'attempt')}</span><button
       type="button" data-action="skills-attempts" data-index="${index}" data-step="1"
@@ -581,6 +659,65 @@ const notesHtml = (draft) => `<section class="skills-section" aria-labelledby="s
       data-skills-text="notes" aria-labelledby="skills-form-notes">${escapeHtml(draft.notes)}</textarea>
     </section>`;
 
+/** A debrief's notes under the pair's headings (MS-E), in place of Additional notes (SK-AK). */
+function debriefNotesHtml(draft) {
+  const boxes = draft.debrief.notes
+    .map(
+      (note, index) => `<label class="skills-field">${escapeHtml(note.heading)}<textarea
+        class="text-input skills-notes" rows="2" maxlength="${MAX_SKILL_LOG_NOTES}"
+        data-skills-text="debrief-note" data-index="${index}">${escapeHtml(note.text)}</textarea></label>`,
+    )
+    .join('');
+  return `<section class="skills-section" aria-labelledby="skills-form-debrief"><h2 class="skills-label"
+    id="skills-form-debrief">Debrief notes <small>shared</small></h2>${boxes}<p class="skills-note">Your
+    debrief structure: change the headings in Mentoring › Debriefs.</p></section>`;
+}
+
+/** Where a debrief stands with the mentor (SK-AK): confirmed, or what saving does. */
+function debriefCheckHtml(draft) {
+  const { side, confirmed, otherName, item } = draft.debrief;
+  if (side === 'mentor') {
+    return confirmed ? '' : '<p class="skills-check">Saving confirms the skills in it.</p>';
+  }
+  if (confirmed) return `<p class="skills-check">Confirmed by ${escapeHtml(otherName)} ✓</p>`;
+  return item
+    ? `<p class="skills-check">Waiting for ${escapeHtml(otherName)} to confirm it in Mentoring.</p>`
+    : '';
+}
+
+/** A debrief's footer: the notice, Save debrief, Delete debrief for a saved one (SK-AK). */
+function debriefFooterHtml(draft) {
+  const remove = draft.debrief.item
+    ? '<button class="skills-delete" type="button" data-action="skills-delete">Delete debrief</button>'
+    : '';
+  const message = draft.message
+    ? `<p class="skills-message skills-message--error" role="alert">${escapeHtml(draft.message)}</p>`
+    : '';
+  return `<div class="skills-footer"><p class="skills-notice">No names, NHI, addresses or dates of
+    birth.</p>${message}${debriefCheckHtml(draft)}<button class="skills-save" type="button"
+    data-action="skills-save" ${draftHasContent(draft) ? '' : 'aria-disabled="true"'}>Save
+    debrief</button>${remove}</div>`;
+}
+
+/**
+ * The debrief form (SK-AK): the skills-log Job form for a mentoring pair, saved for both. The
+ * back link leads where it was opened from.
+ */
+function debriefFormHtml(draft) {
+  const name = escapeHtml(draft.debrief.otherName);
+  const back =
+    draft.debrief.from === 'skills'
+      ? `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>`
+      : '<a class="back-link" href="mentoring.html#debriefs">‹ Mentoring</a>';
+  return `${back}<main class="page-padding skills-screen skills-form skills-form--debrief">
+    <h1 class="skills-form__title">Debrief with ${name}</h1>
+    <p class="skills-note">Saved for both of you: it goes into your skills log and ${name}’s. Each
+    of you adds the patient details on your own phone.</p>
+    ${basicsHtml(draft)}${patientHtml(draft)}${skillsSectionHtml(draft)}
+    ${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}${debriefNotesHtml(draft)}
+    ${debriefFooterHtml(draft)}</main>`;
+}
+
 /** The footer: the notice (SK-K, R12 reversed here only), Save, and Delete for a saved entry. */
 function footerHtml(draft) {
   const remove = draft.entryId
@@ -599,6 +736,10 @@ export function renderSkillForm() {
   const draft = state.skillDraft;
   if (draft.picker === 'skill') {
     app.innerHTML = skillsPageHtml(draft);
+    return;
+  }
+  if (draft.debrief) {
+    app.innerHTML = debriefFormHtml(draft);
     return;
   }
   app.innerHTML = `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>

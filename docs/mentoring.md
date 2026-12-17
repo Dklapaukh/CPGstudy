@@ -29,11 +29,15 @@ owner has tried it (MS-J).
   - **Goals:** broad (a title and what it means) or SMART (specific, measurable, achievable,
     relevant, and a target date); dated check-ins; marked achieved.
   - **Debriefs:** the pair agrees their debrief structure (headings) once, starting from a
-    template; after a job either adds a few notes under them, and picks guidelines to review
-    from the real guidelines (searchable boxes; anything else is refused). The guidelines open
-    in the study app, and buttons add them to the mentee's, the mentor's or both "Guidelines to
-    learn" lists (at most 10 each, as the app; 5 until MV-S). Each debrief has "Add to my
-    learning log ›" (SK-AB, `docs/skills-log.md`).
+    template. A debrief is written on the study app's Skills log form (SK-AK,
+    `docs/skills-log.md`): "+ Add a debrief" and Change open it there, with who was on care, who
+    did each skill, medicines, guidelines and a box per heading; it goes into both people's
+    skills logs, and each adds their own patient details on their phone. The card shows who was
+    on care, each skill with who did it and how, the medicines, the notes and the guidelines to
+    review; the guidelines open in the study app, and buttons add them to the mentee's, the
+    mentor's or both "Guidelines to learn" lists (at most 10 each). The mentor confirms a debrief
+    the mentee wrote with Confirm (the mentee sees "Waiting" or "Confirmed by your mentor ✓").
+    Each debrief has "Add to my learning log ›" (SK-AB).
   - **Skill checks** (SK-AE, `docs/skills-log.md`): skills-log entries the mentee sent from
     their Skills tab (date, type, role, each skill with how it was done; never the patient),
     open first. Only the mentor sees Confirm; the mentee sees "Waiting" or "Confirmed". No add
@@ -75,7 +79,8 @@ owner has tried it (MS-J).
 - **Forms:** what is wrong (a missing title, say) shows in the form without redrawing it, so
   nothing typed is lost (MS-Y).
 - **Privacy:** the mentee's notes on guidelines stay private; the mentor sees progress numbers
-  only, as before. Debriefs warn against anything that could identify a patient.
+  only, as before. The debrief form says "No names, NHI, addresses or dates of birth." and asks
+  about text that looks identifying (SK-AD); its patient details never leave the phone.
 
 ## Where the code lives
 
@@ -212,3 +217,8 @@ guidelines to the review-queue entry of the person, or of the other person of th
   shows the tab too, saying mentoring needs an account, with Make an account. Claude: this ends
   the tab going missing after a reload or on coming back from the mentoring page, found on the
   preview the same day, as the tab no longer waits on the links being read.
+- SK-AK (owner, 18 Dec 2026): debriefs are written on the Skills log form and go into both
+  skills logs (decision in full in `docs/skills-log.md`). The page's own debrief form and its
+  guideline boxes went (MS-P's searchable boxes replaced by the form's guidelines); "+ Add a
+  debrief" and Change are links to the study app; the mentor has Confirm on a debrief the mentee
+  wrote.

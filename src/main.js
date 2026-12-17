@@ -7,13 +7,21 @@
 import { state, restoreSession, hasSignedInBefore } from './state.js';
 import { setSyncHandlers, syncNow, updateSyncStatus } from './sync.js';
 import { attachEventListeners } from './events.js';
-import { route, showLogin, openDemo, signOut, refreshScreen } from './navigation.js';
+import {
+  route,
+  showLogin,
+  openDemo,
+  signOut,
+  refreshScreen,
+  redrawAfterDebriefs,
+} from './navigation.js';
 import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
 import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
 import { loadMentorsOnce } from './mentorEvents.js';
-import { refreshTabBar } from './views/tabBar.js';
+import { syncDebriefs, debriefsNeedingPatient } from './debriefState.js';
+import { refreshTabBar, setSkillsNews } from './views/tabBar.js';
 import {
   SCREEN,
   BACKGROUND_SYNC_INTERVAL_MS,
@@ -30,6 +38,8 @@ function startApp() {
   }
   applyTheme();
   setSyncHandlers({ refreshScreen, signOut });
+  // The Skills tab's dot: a debrief waiting for this person's patient details (SK-AK).
+  setSkillsNews(() => debriefsNeedingPatient().length > 0);
   attachEventListeners();
   listenForPasswordToggles();
 
@@ -37,6 +47,7 @@ function startApp() {
     if (document.hidden) return;
     syncNow();
     checkForUpdate();
+    if (state.screen === SCREEN.TRACKER) syncDebriefs(redrawAfterDebriefs); // SK-AK
   });
   window.addEventListener('pageshow', () => {
     syncNow();
@@ -78,6 +89,7 @@ function openFirstScreen() {
     // Read the mentor links on every opening, not only at sign-in, so the Mentoring tab's dot
     // shows after a reload or on coming back from the mentoring page (feature 31).
     loadMentorsOnce(refreshTabBar);
+    syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log (SK-AK)
   } else if (hasSignedInBefore()) {
     showLogin();
   } else {

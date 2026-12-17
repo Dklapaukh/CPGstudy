@@ -527,6 +527,12 @@ export const SKILL_LOG_HASH = 'skills-log';
 // deleted entry keeps its id with an empty note, so the deletion reaches the learner's other phones.
 export const SKILL_LOG_ENTRY_PREFIX = 'skill-log-';
 export const SKILL_LOG_VERSION = 1;
+// A mentoring debrief's entry in each person's skills log (feature 30, SK-AK): this prefix and the
+// debrief's id, so it stays under the 40-character limit and is told apart from the learner's own.
+export const DEBRIEF_ENTRY_PREFIX = `${SKILL_LOG_ENTRY_PREFIX}d`;
+// The debrief form in the study app, opened from the mentoring page: #skills-debrief/<new or the
+// debrief's id>/<mentor id>:<mentee id> (SK-AK).
+export const SKILLS_DEBRIEF_HASH = 'skills-debrief';
 // A Job's patient details stay on this phone only (SK-K), by account, never in the database.
 export const SKILL_PATIENTS_KEY = `${KEY_PREFIX}cpg-skill-patients-v1`;
 export const ENTRY_TYPE = { JOB: 'job', SCENARIO: 'scenario', SIMULATION: 'sim' };
@@ -694,3 +700,10 @@ export const SKILLS_DELETE_QUESTION = {
   keepLabel: 'Keep it',
   goLabel: 'Delete',
 };
+// Asked before a debrief is deleted (SK-AK): it goes from both people's mentoring space and logs.
+export const DEBRIEF_DELETE_QUESTION = (name) => ({
+  question: 'Delete this debrief?',
+  detail: `It goes for both of you: from your mentoring space, your skills log and ${name}’s. This can’t be undone.`,
+  keepLabel: 'Keep it',
+  goLabel: 'Delete',
+});

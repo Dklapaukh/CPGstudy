@@ -73,7 +73,7 @@ function trackerPatients() {
 }
 
 /** Saves (or with null, forgets) one entry's patient details on this phone. */
-function savePatient(entryId, patient) {
+export function savePatient(entryId, patient) {
   if (!state.isAccount) {
     if (patient) demoPatients[entryId] = patient;
     else delete demoPatients[entryId];
@@ -97,7 +97,7 @@ export const patientOf = (entryId) => trackerPatients()[entryId] || null;
 /* ---------- The draft ---------- */
 
 /** A Job's patient details before anything is chosen. */
-const emptyPatient = () => ({
+export const emptyPatient = () => ({
   ageBand: '',
   childBand: '',
   sex: '',
@@ -239,6 +239,12 @@ export function addSkill({ id = '', name = '' }) {
   );
   if (exists || (!id && !name.trim())) return;
   const skill = id ? { id } : { name: shortText(name.trim()) };
+  if (draft.debrief) {
+    // A debrief (SK-AK): done by whoever was on care; the other's level is set by itself.
+    const by = draft.crew === 'offsider' ? 'other' : 'me';
+    draft.skills.push({ ...newSkillItem(skill, false), by });
+    return;
+  }
   const crew = draft.type === ENTRY_TYPE.JOB ? draft.crew : '';
   draft.skills.push(newSkillItem(skill, draft.type === ENTRY_TYPE.SCENARIO, crew));
 }
@@ -447,9 +453,24 @@ export function chooseDose(index, optionIndex) {
 
 /* ---------- Saving ---------- */
 
-/** True when the draft holds something to log. */
+/** True when the draft holds something to log; a debrief may be notes alone (SK-AK). */
 export const draftHasContent = (draft) =>
-  draft.skills.length > 0 || draft.meds.length > 0 || linkedGuidelineIds(draft).length > 0;
+  draft.skills.length > 0 ||
+  draft.meds.length > 0 ||
+  linkedGuidelineIds(draft).length > 0 ||
+  Boolean(draft.debrief && draft.debrief.notes.some((note) => note.text.trim()));
+
+/**
+ * Puts the draft's guidelines ticked "Add to Learn next" in the queue (SK-I) and returns how many
+ * did not fit.
+ */
+export function addTickedToLearn(draft, guidelineIds) {
+  const toLearn = guidelineIds.filter((id) => guidelineFlags(draft, id).learn);
+  const queue = getQueue();
+  const newQueue = addToQueue(queue, toLearn);
+  if (newQueue.length !== queue.length) saveQueue(newQueue);
+  return toLearn.filter((id) => !newQueue.some((item) => item.id === id)).length;
+}
 
 /** Writes one entry's note (empty for a deleted entry) and queues its upload. */
 export function writeEntry(entryId, note) {
@@ -477,11 +498,7 @@ export function saveDraft() {
   const entryId = draft.entryId || newEntryId(Date.now(), Math.random);
   writeEntry(entryId, JSON.stringify(syncedRecord(draft)));
   savePatient(entryId, draft.type === ENTRY_TYPE.JOB ? { ...draft.patient } : null);
-  const toLearn = guidelineIds.filter((id) => guidelineFlags(draft, id).learn);
-  const queue = getQueue();
-  const newQueue = addToQueue(queue, toLearn);
-  if (newQueue.length !== queue.length) saveQueue(newQueue);
-  const missed = toLearn.filter((id) => !newQueue.some((item) => item.id === id)).length;
+  const missed = addTickedToLearn(draft, guidelineIds);
   // Practice and scenarios can go in the learning log, if the learner wants (SK-AB).
   state.skillsLearningOffer = draft.type === ENTRY_TYPE.JOB || draft.entryId ? null : { entryId };
   state.skillDraft = null;

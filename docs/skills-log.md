@@ -14,8 +14,10 @@ draft, saving, the patient details on the phone), `src/skillsEvents.js` (taps an
 `src/views/skillsView.js` (both screens), `content/skills-log.js` (the editable skills list, nudge periods and suggested practice
 targets), `src/views/skillsExtrasView.js` (targets, numbers, gaps, the learning card, the mentor
 check), and the learning log: `src/learningLog.js` (pure, `tests/learningLog.test.js`),
-`src/learningLogState.js`, `src/learningEvents.js`, `src/views/learningLogView.js`. Behaviour:
-`tests/skillsTab.test.js`; the mentoring page's Skill checks in `tests/mentoring.test.js`.
+`src/learningLogState.js`, `src/learningEvents.js`, `src/views/learningLogView.js`. Mentoring
+debriefs (SK-AK): `src/debriefLog.js` (pure, `tests/debriefLog.test.js`) and `src/debriefState.js`.
+Behaviour: `tests/skillsTab.test.js`, `tests/skillsDebrief.test.js`; the mentoring page's Skill
+checks and debriefs in `tests/mentoring.test.js`.
 
 ## Storage (SK-K, SK-R)
 
@@ -138,6 +140,44 @@ and each skill's name, level, attempts and success; never the patient. The entry
 "Confirmed by your mentor ✓". The mentor confirms under Skill checks in the Mentoring tab
 (`docs/mentoring.md`).
 
+## Mentoring debriefs (SK-AK)
+
+A debrief is written on this form, so it has everything the log form has, and goes into both
+people's skills logs; either of them can write it, so they log for each other.
+
+- **Opening:** "+ Add a debrief" (or "+" on the Debriefs card) and Change on a debrief in the
+  mentoring space open `#skills-debrief/<new or id>/<mentor>:<mentee>` in the study app, which
+  reads the pair and their debrief structure, then shows the form titled "Debrief with Kim": a
+  Job (no type switch), "On care: Me · Kim", and for each skill "Done by: Me · Kim" (it starts
+  with whoever was on care, and follows them when that changes). How a skill was done is asked
+  for whoever did it (the doing steps, for a Graduate or Supervised Paramedic writer, or for the
+  mentee). The pair's debrief headings take the place of Additional notes. Save debrief and
+  Delete debrief (asked first) lead back to Mentoring › Debriefs, or to the Skills home when
+  opened from there.
+- **Kept once, shared:** the debrief stays a `debrief` row in `mentoring_items` (no database
+  change): `{ date, notes, guidelines, log }`, `log` being the synced Job record with who was on
+  care (`onCare`), each side's role and who did each skill (`by`: mentor or mentee). Never the
+  patient.
+- **Each person's entry:** each app keeps an entry `skill-log-d` + the debrief's id, made from the
+  debrief as that person sees it: their crew position, skills they did as written, skills the
+  other did as "I supervised it" (a mentor) or "Observed" (a mentee), so both count as practice
+  (SK-X, SK-Y); the notes as "Heading: text". The app reads all the pair's debriefs when it opens,
+  on coming back to it and on the Skills home (at most once a minute) and brings the entries in
+  line; a debrief deleted from a pair still linked takes its entries with it, while removing the
+  link keeps them. The role is each person's own: the one they last saved with, else their
+  newest entry's; choosing one is not a shared change. In the Skills tab these entries say
+  "Debrief with Kim" and open the debrief.
+- **Patient details** stay on each phone (SK-K): the writer's go into their own entry; the other
+  person sees "Dana logged a debrief with you … add yours?" on the Skills home, with a dot on the
+  Skills tab, until they add them ("Add patient details ›" opens the debrief) or tap "Not
+  needed". Saving only patient details changes nothing shared.
+- **Mentor confirmation (SK-AE):** a debrief counts as confirmed when the mentor saved it last
+  (the database sets who changed it, so a mentee cannot confirm their own): one the mentor writes
+  or saves is confirmed; one the mentee writes or changes waits, and the mentor confirms it with
+  Confirm on its card or by saving it. The mentee's entry then shows "Confirmed by your mentor ✓".
+- Older debriefs (notes and guidelines only) open in the form with their date, notes and
+  guidelines, and join the skills logs once saved there.
+
 ## Practice targets (SK-Z)
 
 Off until the learner sets one: "Practice targets" (folded, on the Skills home) lists every
@@ -197,6 +237,8 @@ with "; "; an entry saved with one domain reads back).
 
 - The skills list, nudge periods and suggested targets on the reworked editor page (8.5 item 7);
   practice targets possibly set by a manager later (SK-Z).
+- Possible later: a phone notification (push) when the other person logs a debrief, in place of
+  the in-app ask (needs a sender in Supabase, as the reminder has).
 - Possible later: a push reminder when a practice target falls due (needs the reminder sender
   changed); certificate photos (would need storage, SEC-F).
 
@@ -319,3 +361,17 @@ with "; "; an entry saved with one domain reads back).
   Claude: Recent stays open above the folded groups; a folded group shows how many are chosen;
   notes up to 1000 characters and checked for identifying text; Focus's "This month" went with
   the totals.
+- SK-AK (owner, 18 Dec 2026): "integrate the skills tracker into the debriefing function within
+  mentoring … the debriefing sheet needs everything from the log form … they should be able to
+  log things for each other". Owner's choices: the debrief is written on the Skills log form
+  itself (rejected: a copy inside the Mentoring page); it goes into both logs, each from their
+  own side, "but the person inputting will need to be able to clarify if the other did the
+  skill" (rejected: the mentee's log only; a choice per debrief); patient details stay on each
+  phone, "but the second person will need a notification to fill in the remaining details"
+  (rejected: shared in the debrief; left off); a debrief counts as the mentor's check once the
+  mentor has seen it (rejected: separate skill checks). Claude: the notification is in the app
+  (an ask on the Skills home and a dot on the Skills tab), as a push would need a sender in
+  Supabase; a skill the other did counts as supervised or observed; each person's role is their
+  own; the debrief is the one record, each entry following it; confirmed means the mentor saved
+  it last; the old in-page debrief form went, so the debrief structure's headings fill the form's
+  notes.

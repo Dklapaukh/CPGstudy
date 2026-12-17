@@ -66,6 +66,8 @@
     "src/settingsState.js",
     "src/skillsEvents.js",
     "src/skillsLog.js",
+    "src/debriefLog.js",
+    "src/debriefState.js",
     "src/skillsLogState.js",
     "src/sortQuiz.js",
     "src/sortQuizState.js",

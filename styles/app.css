@@ -5366,6 +5366,18 @@ section > .skills-small-button {
   color: var(--colour-accent-text);
   font-weight: 700;
 }
+/* A debrief (SK-AK): the label before "On care" and "Done by" chips, and the Skills home's ask. */
+.skills-chip-label {
+  align-self: center;
+  color: var(--colour-muted);
+  font-size: 0.875rem;
+}
+.skills-debrief-ask {
+  margin-bottom: 0.75rem;
+}
+.skills-debrief-ask p {
+  margin: 0 0 0.6rem;
+}
 .skills-types {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

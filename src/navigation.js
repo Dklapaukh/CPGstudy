@@ -29,7 +29,8 @@ import { renderQueueScreen, refreshQueueViews } from './views/queueView.js';
 import { renderActivities } from './views/activitiesView.js';
 import { renderSkills, renderSkillForm } from './views/skillsView.js';
 import { startDraft } from './skillsLogState.js';
-import { loadSkillChecksOnce } from './skillsEvents.js';
+import { loadSkillChecksOnce, openDebriefScreen } from './skillsEvents.js';
+import { syncDebriefs } from './debriefState.js';
 import { routeLearning } from './learningEvents.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
@@ -59,6 +60,7 @@ import {
   LEARNING_HASH,
   LEARNING_FORM_HASH,
   LEARNING_DEBRIEF_HASH,
+  SKILLS_DEBRIEF_HASH,
   MENTORING_DEMO_HASH,
   TAB,
   DEMO_TRACKER_LABEL,
@@ -130,6 +132,7 @@ function clearOpenTracker() {
   state.medicineTest = null;
   state.skillDraft = null;
   state.skillChecks = null;
+  state.debriefNames = {};
   state.learningDraft = null;
   clearSavedSession();
 }
@@ -226,6 +229,10 @@ export function route() {
     state.homeTab = TAB.SKILLS;
     renderSkills();
     loadSkillChecksOnce(); // which entries a mentor confirmed (SK-AE)
+    syncDebriefs(redrawAfterDebriefs); // debriefs written by the other person (SK-AK)
+    window.scrollTo(0, 0);
+  } else if (id.startsWith(`${SKILLS_DEBRIEF_HASH}/`)) {
+    openDebriefScreen(id); // a debrief opened from the mentoring page (SK-AK)
     window.scrollTo(0, 0);
   } else if (id === LEARNING_HASH || id === LEARNING_FORM_HASH || id === LEARNING_DEBRIEF_HASH) {
     routeLearning(id);
@@ -280,6 +287,7 @@ function loadTracker(key, label, remoteEntries, isAccount) {
   state.medicineTest = null;
   state.skillDraft = null;
   state.skillChecks = null;
+  state.debriefNames = {};
   state.learningDraft = null;
   state.pendingChanges = {};
   state.fullSyncDone = false;
@@ -324,6 +332,14 @@ export function enterTracker(keepAddress = false) {
   route();
   syncNow();
   loadMentorsOnce(refreshTabBar); // the Mentoring tab's dot, when the other person changed something
+  syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log, and the Skills tab's dot (SK-AK)
+}
+
+/** After the debriefs are read (SK-AK): the Skills home again if it shows, else the tab bar. */
+export function redrawAfterDebriefs() {
+  if (state.screen !== SCREEN.TRACKER) return;
+  if (location.hash === `#${SKILLS_HASH}`) renderSkills();
+  else refreshTabBar();
 }
 
 /**

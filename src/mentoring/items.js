@@ -26,11 +26,8 @@ export const SMART_PARTS = [
   { name: 'achievable', label: 'Achievable: what makes it doable?' },
   { name: 'relevant', label: 'Relevant: why does it matter?' },
 ];
-// How many guidelines a debrief can name to review (each a searchable box).
-export const MAX_DEBRIEF_GUIDELINES = 4;
-
-// The headings a pair starts its debriefs from, then edits (MS-E). Guidelines to review are a
-// field of their own, picked from the real guidelines (MS-P).
+// The headings a pair starts its debriefs from, then edits (MS-E). A debrief is written on the
+// study app's skills log form (SK-AK), which also has its skills, medicines and guidelines.
 export const DEBRIEF_TEMPLATE = ['What happened', 'What went well', 'What I’d do differently'];
 // The database refuses a body longer than this (supabase/schema.sql); kept a little under it.
 export const MAX_TEXT_LENGTH = 4000;
@@ -46,10 +43,8 @@ export const FORM_PROBLEMS = {
   TOO_LONG: `That’s too long: please keep it under ${MAX_TEXT_LENGTH} characters.`,
   ADDRESS: 'Web addresses start with https:// (or leave it empty).',
   DATE: 'Please pick a date.',
-  NO_NOTES: 'Please write a note under at least one heading.',
   NO_HEADINGS: 'Please keep at least one heading.',
   NO_STEPS: 'Please write at least one step.',
-  GUIDELINE: (typed) => `“${typed}” isn’t a guideline: pick one from the list as you type.`,
   DATE_NEEDED: 'A SMART goal needs a target date (the T).',
 };
 
@@ -111,41 +106,8 @@ function goalBody(fields) {
   return { body: { type, title, ...parts, due, checkins } };
 }
 
-/** A debrief: a date and a note under each heading; headings left empty are dropped. */
-function debriefBody(fields) {
-  const date = clean(fields.date);
-  const notes = (Array.isArray(fields.notes) ? fields.notes : [])
-    .map((note) => ({ heading: clean(note.heading), text: clean(note.text) }))
-    .filter((note) => note.heading && note.text);
-  const guidelines = Array.isArray(fields.guidelines) ? fields.guidelines : [];
-  if (!isDate(date)) return { problem: FORM_PROBLEMS.DATE };
-  if (!notes.length && !guidelines.length) return { problem: FORM_PROBLEMS.NO_NOTES };
-  const length = notes.reduce((total, note) => total + note.text.length, 0);
-  if (length > MAX_TEXT_LENGTH) return { problem: FORM_PROBLEMS.TOO_LONG };
-  return { body: { date, notes, guidelines } };
-}
-
-/** How a guideline reads in a picker box and a debrief: "12.3 Anaphylaxis". */
+/** How a guideline reads in a debrief: "12.3 Anaphylaxis". */
 export const guidelineLabel = (guideline) => `${guideline.number} ${guideline.title}`;
-
-/**
- * The guideline ids for what was typed in a debrief's guideline boxes, each matched to a real
- * guideline by its label or its number (MS-P): { ids } or { problem } naming the first that is
- * not one. Empty boxes are skipped; repeats kept once. `guidelines` is [{ id, number, title }].
- */
-export function pickedGuidelineIds(typedList, guidelines) {
-  const ids = [];
-  for (const typed of typedList.map(clean).filter(Boolean)) {
-    const lower = typed.toLowerCase();
-    const found = guidelines.find(
-      (guideline) =>
-        guidelineLabel(guideline).toLowerCase() === lower || String(guideline.number) === typed,
-    );
-    if (!found) return { problem: FORM_PROBLEMS.GUIDELINE(typed) };
-    if (!ids.includes(found.id)) ids.push(found.id);
-  }
-  return { ids };
-}
 
 /** A resource: a title, an optional web address and an optional note. */
 function resourceBody(fields) {
@@ -215,7 +177,6 @@ const BODY_BUILDERS = {
   [KIND.MENTOR_NOTE]: textBody,
   [KIND.SESSION]: sessionBody,
   [KIND.GOAL]: goalBody,
-  [KIND.DEBRIEF]: debriefBody,
   [KIND.RESOURCE]: resourceBody,
   [KIND.DEBRIEF_HEADINGS]: headingsBody,
   [KIND.STRUCTURE]: structureBody,

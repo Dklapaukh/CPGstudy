@@ -173,4 +173,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   up, Recent, the menu; no totals, no switch) and each menu row opens a page that shows the saved
   or Learn next line; the skill groups start folded, show how many are chosen and each skill has
   its own icon; no clinical desk; Additional notes sync, are checked for identifying text and
-  come back on edit (`tests/skillsLog.test.js` too). By hand on a phone: the screens look right.
+  come back on edit (`tests/skillsLog.test.js` too). Debriefs (SK-AK, `tests/skillsDebrief.test.js`,
+  `tests/debriefLog.test.js`, `tests/mentoring.test.js`): a debrief the mentor wrote is in the
+  mentee's log (theirs as written, the mentor's as observed), confirmed, with an ask for patient
+  details and a dot on the Skills tab; adding them changes nothing shared; a new debrief from
+  Mentoring has On care and Done by, the pair's headings, and is posted once, waiting for the
+  mentor; deleting it asks and takes it from both; a mentor's save confirms; the mentoring card
+  shows the log, Add and Change lead to the form and the mentor confirms. By hand on a phone: the
+  screens look right.

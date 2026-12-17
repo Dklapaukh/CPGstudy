@@ -8,10 +8,10 @@
  * staffSupabase.js and views/tabBar.js.
  */
 import { KIND, itemsOfKind, openCount, readableDate, timelineEvents } from './items.js';
-import { itemFormHtml, headingsFormHtml, guidelineOptionsHtml } from './forms.js';
+import { itemFormHtml, headingsFormHtml } from './forms.js';
 import { itemCardHtml } from './cards.js';
 import { summaryHtml } from './summary.js';
-import { button, idData, field, problemHtml } from './markup.js';
+import { button, idData, field, problemHtml, leaveLink, debriefFormHref } from './markup.js';
 import { iconHtml, colourClassOf } from './icons.js';
 import { escapeHtml } from '../logic.js';
 import { staffSignInHtml } from '../staffSupabase.js';
@@ -48,6 +48,9 @@ const ADD_LABELS = {
   [KIND.MENTOR_NOTE]: 'Add a note',
 };
 const INTROS = {
+  [KIND.DEBRIEF]:
+    'Written on the Skills log form, so it goes into both your skills logs: say who did each ' +
+    'skill. Patient details stay on each phone; the other person is asked to add theirs.',
   [KIND.SKILL_CHECK]:
     'Skills the mentee logged in their Skills tab and asked you to confirm: what they did and how ' +
     '(no patient details). Confirming is your word that it matches what you saw.',
@@ -147,9 +150,14 @@ const homeLinkHtml = (sectionId) =>
     : `<button class="ms-home-link" type="button" data-action="section"
     data-section="overview">‹ Home</button>`;
 
-/** A small round "+" button that adds an item of `kind` in its section. */
-const plusButton = (kind, sectionId, label) =>
-  `<button class="ms-plus" type="button" data-action="add" data-kind="${kind}"
+/**
+ * A small round "+" that adds an item of `kind` in its section; for a debrief, a link to the
+ * skills log form (`href`, SK-AK).
+ */
+const plusButton = (kind, sectionId, label, href = '') =>
+  href
+    ? leaveLink(href, '+', 'ms-plus', ` aria-label="${label}" title="${label}"`)
+    : `<button class="ms-plus" type="button" data-action="add" data-kind="${kind}"
     data-section="${sectionId}" aria-label="${label}" title="${label}">+</button>`;
 
 /** A count in words: "1 entry", "3 entries", or the text for none. */
@@ -158,7 +166,8 @@ const countText = (count, one, many, none) =>
 
 /**
  * A section's one-line summary for the Overview rows and the home cards (MS-S, MS-X):
- * { sectionId, name, value, kind, isNew }, with kind where the section's "+" adds.
+ * { sectionId, name, value, kind, href, isNew }, with kind where the section's "+" adds (and
+ * href where it leads to the skills log form, SK-AK).
  */
 function summaryOf(sectionId, view) {
   const section = SECTIONS.find((option) => option.id === sectionId);
@@ -191,6 +200,7 @@ function summaryOf(sectionId, view) {
     name: section.name,
     value: typeof value === 'function' ? value() : value,
     kind: addable ? section.kind : '',
+    href: section.kind === KIND.DEBRIEF ? debriefFormHref(view.pair) : '',
     isNew: isNew(view, sectionId),
   };
 }
@@ -201,6 +211,7 @@ const sectionCardHtml = ({
   name,
   value,
   kind,
+  href,
   isNew: shown,
 }) => `<div class="ms-section-card ${colourClassOf(
   sectionId,
@@ -208,7 +219,7 @@ const sectionCardHtml = ({
     <button class="ms-section-card__name" type="button" data-action="section"
       data-section="${sectionId}">${name}${newHtml(shown)}</button>
     <span class="ms-muted">${value}</span>
-    ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind]) : ''}</div>`;
+    ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind], href) : ''}</div>`;
 
 /** The scenario level in a line: "Level 2: 3 of 14 done", or '' before it loads. */
 const levelLine = (level) =>
@@ -229,6 +240,7 @@ const overviewRowHtml = ({
   name,
   value,
   kind,
+  href,
   isNew: shown,
 }) => `<li class="ms-list-row ${colourClassOf(
   sectionId,
@@ -236,7 +248,7 @@ const overviewRowHtml = ({
     <button class="ms-list-row__name" type="button" data-action="section"
       data-section="${sectionId}">${name}${newHtml(shown)}</button>
     <span class="ms-muted">${value}</span>
-    ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind]) : ''}<span class="ms-list-row__arrow" aria-hidden="true">›</span></li>`;
+    ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind], href) : ''}<span class="ms-list-row__arrow" aria-hidden="true">›</span></li>`;
 
 /** One study row: guidelines or medicines complete, with the study app's icon and a bar. */
 const studyRowHtml = (card, area) => `<li class="ms-list-row ms-list-row--stat family--${area}">
@@ -355,6 +367,13 @@ function scenariosHtml(view) {
 
 /** The add button of a list section, or its form while adding. */
 function addFormHtml(kind, view) {
+  if (kind === KIND.DEBRIEF) {
+    return leaveLink(
+      debriefFormHref(view.pair),
+      `+ ${ADD_LABELS[kind]}`,
+      'ms-button ms-button--main',
+    );
+  }
   if (view.adding !== kind) {
     return button(
       'add',
@@ -418,7 +437,7 @@ function spaceHtml(view) {
   const sections = sectionsFor(view.pair.isMentor);
   const section = sections.find((option) => option.id === view.section) || sections[0];
   return `<div class="ms-layout">${navHtml(view)}<main class="ms-main">
-    ${homeLinkHtml(section.id)}${sectionHtml(section, view)}</main></div>${guidelineOptionsHtml(view.guidelines)}`;
+    ${homeLinkHtml(section.id)}${sectionHtml(section, view)}</main></div>`;
 }
 
 /**

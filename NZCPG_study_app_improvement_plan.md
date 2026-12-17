@@ -81,7 +81,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log, `docs/skills-log.md` | Built on `dev` 17–18 Dec 2026 (SK-A to SK-AJ; `skill_check` kind added to the live table); Focus home layout chosen; waits for "release" |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs, `docs/skills-log.md` | Built on `dev` 17–18 Dec 2026 (SK-A to SK-AK; `skill_check` kind added to the live table); Focus home layout chosen; waits for "release" |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
@@ -160,6 +160,16 @@ says it is done.
     - Run a scenario, Finish, save, "Log it in Skills", Save: you land back on What next with
       "✓ Logged in Skills".
     - Learning log › + Add: pick two domains.
+    - Debriefs into the skills log (SK-AK; needs a mentor and a mentee, or a second account):
+      as one of the pair, Mentoring › Debriefs › "+ Add a debrief" opens the Skills log form
+      "Debrief with …". Set who was on care, add two skills and set "Done by" to each of you,
+      write a note, Save debrief: you land back in Debriefs and the card shows the skills and who
+      did them. In your Skills tab the entry says "Debrief with …".
+    - As the other person: the Skills tab has a dot and the home asks "… logged a debrief with
+      you": the skills you did are as written, the other's as supervised (mentor) or observed
+      (mentee). "Add patient details ›", fill some in, Save: the ask goes.
+    - As the mentor, on a debrief the mentee wrote: Confirm; the mentee's entry then says
+      "Confirmed by your mentor ✓". Delete a debrief: it goes from both Skills tabs.
     Say "release" when happy, or what to change.
 
 **Guideline of the day (feature 33)**
@@ -355,8 +365,10 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    patient fields, recent skills on the skills page, medicine indications from each drug's
    guideline, folded guideline lists, several learning domains, back to What next after logging
    a scenario); the owner chose the Focus home layout (SK-AI) and asked for folded skill groups,
-   an icon per skill, no clinical desk, synced Additional notes and no totals (SK-AJ, 18 Dec):
-   on `dev`, waiting for "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
+   an icon per skill, no clinical desk, synced Additional notes and no totals (SK-AJ, 18 Dec);
+   then mentoring debriefs written on the log form into both people's logs, done by either,
+   patient details asked of the second person, a mentor's save or Confirm confirming (SK-AK,
+   18 Dec): on `dev`, waiting for "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
 
 Open owner questions: none.

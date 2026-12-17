@@ -98,6 +98,8 @@ export const state = {
   // The skills log's mentor checks (SK-AE): { entryId: done } read from the mentoring space,
   // null until read; and the line after asking.
   skillChecks: null,
+  debriefNames: {}, // the other person's name by id, for debrief entries (SK-AK)
+  debriefFrom: '', // 'skills' when a debrief's form is opened from the Skills tab (SK-AK)
   // The learning log (SK-AB): the entry in its form, and the APC year shown (0 this one, -1 the
   // one before).
   learningDraft: null,

@@ -69,19 +69,29 @@ export function topBarHtml() {
     </div></div>`;
 }
 
-// The dot on the Mentoring tab when the other person has changed something (MS-AC).
+// The dot on the Mentoring tab when the other person has changed something (MS-AC), and on the
+// Skills tab when a debrief the other person wrote waits for this person's patient details (SK-AK).
+// Whether the Skills tab has news; the study app sets it (setSkillsNews), so the mentoring page,
+// which shares this file, never loads the skills log.
+let skillsNews = () => false;
+
+/** Sets the check for the Skills tab's dot (SK-AK): a function returning true or false. */
+export function setSkillsNews(check) {
+  skillsNews = check;
+}
+
 const NEWS_DOT = '<span class="tab-bar__dot" aria-hidden="true"></span>';
 const NEWS_WORDS = '<span class="visually-hidden"> (new)</span>';
 
 /**
  * The tab links, `activeTab` marked as the current page; `hrefOf` gives each tab's address;
- * `newsTab` (if any) carries a dot.
+ * the tabs in `newsTabs` carry a dot.
  */
-function tabLinksHtml(tabs, activeTab, hrefOf, newsTab = '') {
+function tabLinksHtml(tabs, activeTab, hrefOf, newsTabs = []) {
   return tabs
     .map(({ tab, href, label, icon }) => {
       const current = tab === activeTab ? ' aria-current="page"' : '';
-      const hasNews = tab === newsTab;
+      const hasNews = newsTabs.includes(tab);
       return `<a class="tab-bar__tab" href="${hrefOf(href)}"${current}><span class="tab-bar__pill">${icon}${
         hasNews ? NEWS_DOT : ''
       }</span>${label}${hasNews ? NEWS_WORDS : ''}</a>`;
@@ -91,9 +101,11 @@ function tabLinksHtml(tabs, activeTab, hrefOf, newsTab = '') {
 
 /** The bottom tab bar, with `activeTab` marked as the current page. */
 export function tabBarHtml(activeTab) {
-  const newsTab = hasMentoringNews() && activeTab !== TAB.MENTORING ? TAB.MENTORING : '';
+  const newsTabs = [hasMentoringNews() && TAB.MENTORING, skillsNews() && TAB.SKILLS].filter(
+    (tab) => tab && tab !== activeTab,
+  );
   const hrefOf = (href) => (href === MENTORING_TAB.href ? mentoringTabHref() : href);
-  const links = tabLinksHtml([...TABS, MENTORING_TAB], activeTab, hrefOf, newsTab);
+  const links = tabLinksHtml([...TABS, MENTORING_TAB], activeTab, hrefOf, newsTabs);
   return `<nav class="tab-bar" aria-label="Sections of the app" data-tab="${activeTab}">${links}</nav>`;
 }
 

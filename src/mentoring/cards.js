@@ -1,6 +1,7 @@
 /*
  * The mentoring space's item cards (feature 31, docs/mentoring.md): what each kind of item
- * shows, who added it, and its buttons. Depends on items.js, forms.js, markup.js and logic.js.
+ * shows, who added it, and its buttons. Depends on items.js, forms.js, markup.js, logic.js,
+ * debriefLog.js, constants.js and content/skills-log.js.
  */
 import {
   KIND,
@@ -14,8 +15,11 @@ import {
   structureSteps,
 } from './items.js';
 import { itemFormHtml, checkinFormHtml, answerFormHtml } from './forms.js';
-import { button, idData, paragraphs } from './markup.js';
+import { button, idData, paragraphs, leaveLink, debriefFormHref } from './markup.js';
 import { escapeHtml } from '../logic.js';
+import { hasLog, isConfirmed } from '../debriefLog.js';
+import { skillsList } from '../../content/skills-log.js';
+import { SKILL_LEVELS, SKILL_ROLES } from '../constants.js';
 
 const DONE_LABELS = {
   [KIND.DISCUSS]: ['Mark as discussed', 'Discussed ✓'],
@@ -113,9 +117,64 @@ function reviewGuidelinesHtml(item, view, isPrinted = false) {
     ${message ? `<p class="ms-muted" role="status">${escapeHtml(message)}</p>` : ''}`;
 }
 
-/** A debrief: its date, a note under each heading and its guidelines to review. */
+/** A name by a debrief side: "You" (or this person's name on the summary) or the other's. */
+function sideName(side, view, isPrinted) {
+  if (side !== (view.pair.isMentor ? 'mentor' : 'mentee')) return view.pair.other.name;
+  return isPrinted && view.myName ? view.myName : 'You';
+}
+
+/** A logged skill's words: its name, who did it, how, and its attempts. */
+function logSkillHtml(skill, view, isPrinted) {
+  const listed = skillsList.find((candidate) => candidate.id === skill.id);
+  const name = listed ? listed.name : textOf(skill.name) || textOf(skill.id);
+  const level = SKILL_LEVELS.find((candidate) => candidate.id === skill.level);
+  const attempts = Number(skill.attempts) || 0;
+  const parts = [
+    sideName(skill.by, view, isPrinted),
+    level ? level.name : '',
+    attempts
+      ? `${attempts} attempt${attempts === 1 ? '' : 's'}${skill.success ? ', successful' : ''}`
+      : '',
+    textOf(skill.complication),
+  ].filter(Boolean);
+  return `<li><b>${escapeHtml(name)}</b> · ${parts.map(escapeHtml).join(' · ')}</li>`;
+}
+
+/**
+ * What a debrief written on the skills log form logged (SK-AK): who was on care, each skill with
+ * who did it and how, and each medicine. Never the patient, which stays on each phone.
+ */
+function debriefLogHtml(item, view, isPrinted) {
+  if (!hasLog(item)) return '';
+  const log = item.body.log;
+  const roles = Object.entries(log.roles || {})
+    .map(([side, roleId]) => {
+      const role = SKILL_ROLES.find((candidate) => candidate.id === roleId);
+      return role ? `${sideName(side, view, isPrinted)}: ${role.name}` : '';
+    })
+    .filter(Boolean);
+  const skills = log.skills.map((skill) => logSkillHtml(skill, view, isPrinted)).join('');
+  const meds = (Array.isArray(log.meds) ? log.meds : [])
+    .map((medicine) => {
+      const parts = [textOf(medicine.indication), textOf(medicine.dose)].filter(Boolean);
+      return `<li><b>${escapeHtml(textOf(medicine.medicine))}</b>${parts.length ? ` · ${parts.map(escapeHtml).join(' · ')}` : ''}</li>`;
+    })
+    .join('');
+  return `<p class="ms-muted">On care: ${escapeHtml(sideName(log.onCare, view, isPrinted))}${
+    roles.length ? ` · ${escapeHtml(roles.join(' · '))}` : ''
+  }</p>${skills ? `<h4>Skills</h4><ul class="ms-skills">${skills}</ul>` : ''}${
+    meds ? `<h4>Medicines</h4><ul class="ms-skills">${meds}</ul>` : ''
+  }`;
+}
+
+/**
+ * A debrief: its date, what it logged (SK-AK), a note under each heading and its guidelines to
+ * review.
+ */
 const debriefContentHtml = (item, view, isPrinted = false) =>
-  `<h3>Job on ${readableDate(item.body.date)}</h3>${(item.body.notes || [])
+  `<h3>Job on ${readableDate(item.body.date)}</h3>${debriefLogHtml(item, view, isPrinted)}${(
+    item.body.notes || []
+  )
     .map((note) => `<h4>${escapeHtml(textOf(note.heading))}</h4>${paragraphs(textOf(note.text))}`)
     .join('')}${reviewGuidelinesHtml(item, view, isPrinted)}${
     isPrinted
@@ -177,6 +236,7 @@ export function itemContentHtml(item, view, isPrinted = false) {
  * check is confirmed by the mentor only, and the mentee sees where it is up to (SK-AE).
  */
 function mainButtonHtml(item, view) {
+  if (item.kind === KIND.DEBRIEF) return debriefCheckHtml(item, view);
   if (item.kind === KIND.DISCUSS && !item.done) {
     return button('answer', 'Record the answer', idData(item));
   }
@@ -187,6 +247,45 @@ function mainButtonHtml(item, view) {
   if (!labels) return '';
   const style = `ms-button${item.done ? ' ms-button--done' : ''}`;
   return button('toggle-done', item.done ? labels[1] : labels[0], idData(item), style);
+}
+
+/**
+ * Where a debrief's skills stand with the mentor (SK-AK): the mentor confirms one the mentee
+ * wrote; the mentee sees whether it is confirmed. Older debriefs (notes only) have neither.
+ */
+function debriefCheckHtml(item, view) {
+  if (!hasLog(item)) return '';
+  const confirmed = isConfirmed(item);
+  if (view.pair.isMentor) {
+    return confirmed
+      ? '<p class="ms-muted">Confirmed ✓</p>'
+      : button('confirm-debrief', 'Confirm', idData(item));
+  }
+  return `<p class="ms-muted">${confirmed ? 'Confirmed by your mentor ✓' : 'Waiting for your mentor'}</p>`;
+}
+
+/**
+ * A debrief's Change, which opens it on the skills log form (SK-AK); for the person who did not
+ * write it, a way to add their own patient details there.
+ */
+function debriefChangeLabel(item, view) {
+  if (hasLog(item) && item.created_by && item.created_by !== view.me) {
+    return 'Change or add my patient details ›';
+  }
+  return 'Change ›';
+}
+
+/** An item's Change button: none for a skill check; for a debrief, the skills log form (SK-AK). */
+function editButtonHtml(item, view) {
+  if (item.kind === KIND.SKILL_CHECK) return '';
+  if (item.kind === KIND.DEBRIEF) {
+    return leaveLink(
+      debriefFormHref(view.pair, item.id),
+      debriefChangeLabel(item, view),
+      'ms-link-button',
+    );
+  }
+  return button('edit', 'Change', idData(item), 'ms-link-button');
 }
 
 /** One item as a card: its content, who wrote it, and its buttons. */
@@ -203,7 +302,7 @@ export function itemCardHtml(item, view) {
     ${author ? `<p class="ms-byline">Added by ${escapeHtml(author)}</p>` : ''}
     ${item.kind === KIND.GOAL && !item.done ? checkinFormHtml(item, view) : ''}
     <div class="ms-card__buttons">${mainButtonHtml(item, view)}
-      ${item.kind === KIND.SKILL_CHECK ? '' : button('edit', 'Change', idData(item), 'ms-link-button')}
+      ${editButtonHtml(item, view)}
       ${button('delete', 'Delete', idData(item), 'ms-link-button ms-link-button--danger')}</div>
   </article>`;
 }

@@ -8,7 +8,6 @@ import {
   itemBody,
   withCheckin,
   withAnswer,
-  pickedGuidelineIds,
   guidelineLabel,
   timelineEvents,
   debriefHeadings,
@@ -113,21 +112,7 @@ test('each kind of item keeps its own fields, trimmed, and says what is missing'
   assert.equal(itemBody('nonsense', {}).problem, FORM_PROBLEMS.TEXT_NEEDED);
 });
 
-test('a debrief keeps only the headings written under; headings are the pair’s or the template', () => {
-  const fields = {
-    date: '2026-12-10',
-    notes: [
-      { heading: 'What went well', text: 'calm scene' },
-      { heading: 'CPGs to review', text: '  ' },
-    ],
-  };
-  assert.deepEqual(itemBody(KIND.DEBRIEF, fields).body.notes, [
-    { heading: 'What went well', text: 'calm scene' },
-  ]);
-  assert.equal(
-    itemBody(KIND.DEBRIEF, { date: '2026-12-10', notes: [] }).problem,
-    FORM_PROBLEMS.NO_NOTES,
-  );
+test('debrief headings are the pair’s or the template', () => {
   assert.deepEqual(debriefHeadings([]), DEBRIEF_TEMPLATE);
   const own = { kind: KIND.DEBRIEF_HEADINGS, body: { headings: ['Plan', 'Do'] } };
   assert.deepEqual(debriefHeadings([own]), ['Plan', 'Do']);
@@ -140,26 +125,16 @@ test('a debrief keeps only the headings written under; headings are the pair’s
   );
 });
 
-test('a to-discuss answer is kept; guideline boxes match real guidelines only', () => {
+test('a to-discuss answer is kept; a guideline reads as its number and title', () => {
   assert.deepEqual(withAnswer({ text: 'Sepsis fluids' }, ' 30 mL/kg ').body, {
     text: 'Sepsis fluids',
     answer: '30 mL/kg',
   });
   assert.equal(withAnswer({ text: 'x' }, ' ').problem, FORM_PROBLEMS.TEXT_NEEDED);
-  const guidelines = [
-    { id: 'cpg-12-3', number: '12.3', title: 'Anaphylaxis' },
-    { id: 'cpg-3-1', number: '3.1', title: 'Chest pain' },
-  ];
-  assert.deepEqual(
-    pickedGuidelineIds(['12.3 anaphylaxis', '', '3.1', '12.3'], guidelines).ids,
-    ['cpg-12-3', 'cpg-3-1'],
-    'by label or number, repeats once',
-  );
   assert.equal(
-    pickedGuidelineIds(['Asthma'], guidelines).problem,
-    FORM_PROBLEMS.GUIDELINE('Asthma'),
+    guidelineLabel({ id: 'cpg-12-3', number: '12.3', title: 'Anaphylaxis' }),
+    '12.3 Anaphylaxis',
   );
-  assert.equal(guidelineLabel(guidelines[0]), '12.3 Anaphylaxis');
 });
 
 test('the timeline has its own entries, debriefs and goals achieved, newest first', () => {
@@ -337,8 +312,9 @@ function fakeSupabase(path, options) {
       done: false,
       created_by: ME,
       created_at: new Date().toISOString(),
+      updated_by: ME,
     });
-  } else if (method === 'PATCH') Object.assign(found, body);
+  } else if (method === 'PATCH') Object.assign(found, body, { updated_by: ME });
   else if (method === 'DELETE') stored.splice(stored.indexOf(found), 1);
   else return reply(200, method === 'GET' && path.includes('offset=0') ? stored : []);
   return reply(201, null);
@@ -429,26 +405,61 @@ test('page: a goal is added, checked in on, achieved and deleted', async () => {
   assert.match($('.ms-list').textContent, /No goals yet/);
 });
 
-test('page: a debrief uses the template headings and warns about patient details', async () => {
+test('page: a debrief is written on the skills log form; the mentor confirms the mentee’s (SK-AK)', async () => {
   click($('[data-section="debriefs"]'));
-  click($('[data-action="add"]'));
-  const form = $('form[data-form="debrief"]');
-  assert.match(form.textContent, /could identify a patient/);
-  const labels = [...form.querySelectorAll('input[type="hidden"]')].map((input) => input.value);
-  assert.deepEqual(labels, DEBRIEF_TEMPLATE);
-  form.querySelector('[name="note-1"]').value = 'Clear handover';
-  form.querySelector('[name="guideline-0"]').value = 'Not a guideline';
-  submit(form);
-  assert.match($('.ms-problem').textContent, /isn’t a guideline/);
+  const add = $('.ms-section a.ms-button--main');
+  assert.equal(add.getAttribute('href'), `./#skills-debrief/new/${ME}:${MENTEE}`);
+  assert.equal(add.dataset.action, 'follow', 'a tap is not taken by the card around it');
+  assert.match($('.ms-section').textContent, /both your skills logs/);
+  assert.equal($('form[data-form="debrief"]'), null, 'no form of its own any more');
   const first = guidelines[0];
-  $('form[data-form="debrief"] [name="note-1"]').value = 'Clear handover';
-  $('form[data-form="debrief"] [name="guideline-0"]').value = `${first.n} ${first.t}`;
-  submit($('form[data-form="debrief"]'));
-  await sleep(30);
-  assert.deepEqual(stored[0].body.notes, [{ heading: 'What went well', text: 'Clear handover' }]);
-  assert.deepEqual(stored[0].body.guidelines, [first.id]);
-  assert.match($('.ms-list').textContent, /What went well\s*Clear handover/);
+  stored.push({
+    id: 'item-debrief',
+    mentor_id: ME,
+    mentee_id: MENTEE,
+    kind: 'debrief',
+    body: {
+      date: '2026-12-17',
+      notes: [{ heading: 'What went well', text: 'Clear handover' }],
+      guidelines: [first.id],
+      log: {
+        at: 1797471000000,
+        onCare: 'mentee',
+        roles: { mentee: 'graduate' },
+        skills: [
+          { id: 'iv', attempts: 2, success: true, complication: '', level: 'help', by: 'mentee' },
+          { id: 'ecg', attempts: 1, success: true, complication: '', by: 'mentor' },
+        ],
+        meds: [{ medicine: 'Aspirin', indication: 'Chest pain', dose: '300 mg PO' }],
+        guidelines: [{ id: first.id, deviated: false, why: '' }],
+      },
+    },
+    done: false,
+    created_by: MENTEE,
+    created_at: new Date().toISOString(),
+    updated_by: MENTEE,
+  });
+  doc.dispatchEvent(new dom.window.Event('visibilitychange'));
+  await sleep(40);
+  const card = $('.ms-list .ms-card');
+  assert.match(card.textContent, /On care: Kim <b> · Kim <b>: Graduate/, 'names escaped');
+  assert.match(
+    card.textContent,
+    /IV cannulation · Kim <b> · Did it with direct help · 2 attempts, successful/,
+  );
+  assert.match(card.textContent, /12-lead ECG · You/);
+  assert.match(card.textContent, /Aspirin · Chest pain · 300 mg PO/);
+  assert.match(card.textContent, /What went well\s*Clear handover/);
+  const change = card.querySelector('a[href*="skills-debrief"]');
+  assert.equal(change.getAttribute('href'), `./#skills-debrief/item-debrief/${ME}:${MENTEE}`);
+  assert.match(change.textContent, /add my patient details/, 'the mentor didn’t write it');
   assert.ok($(`.ms-guidelines a[href="./#${first.id}"]`), 'the guideline opens in the study app');
+
+  click(card.querySelector('[data-action="confirm-debrief"]'));
+  await sleep(30);
+  const saved = stored.find((row) => row.id === 'item-debrief');
+  assert.equal(saved.done, true);
+  assert.match($('.ms-list .ms-card').textContent, /Confirmed ✓/);
 
   click($('[data-action="add-to-learn"][data-who="both"]'));
   await sleep(30);
@@ -665,6 +676,7 @@ test('page: Save a summary shows everything shared, ready to print, without My n
     'both names, as typed, escaped',
   );
   assert.match(summary.textContent, /Primary survey/, 'structures are in it');
+  assert.match(summary.textContent, /12-lead ECG · Dana/, 'a debrief’s skills, by name');
   assert.match(summary.textContent, /Fluids in burns/, 'to-discuss items are in it');
   assert.doesNotMatch(summary.textContent, /Private worry/, 'My notes never are');
   assert.ok(

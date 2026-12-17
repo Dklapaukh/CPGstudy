@@ -129,7 +129,7 @@ test('the new account uploads the shift with the sign-in token', async () => {
   assert.ok($('.tab-bar a[href="mentoring.html"]'));
   await sleep(30);
   const read = requests.find((request) =>
-    request.path.startsWith('rest/v1/mentoring_items?select'),
+    request.path.startsWith('rest/v1/mentoring_items?select=mentor_id'),
   );
   assert.match(read.path, /updated_by=neq\.user-1/, 'only what the other person changed');
   const mentoring = $('.tab-bar a[href="mentoring.html"]');

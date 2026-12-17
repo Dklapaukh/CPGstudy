@@ -31,16 +31,7 @@ import {
   staffTry,
 } from '../staffSupabase.js';
 import { statsFromSupabase, UNNAMED } from '../manager/supabaseStats.js';
-import {
-  KIND,
-  itemBody,
-  withCheckin,
-  withAnswer,
-  pickedGuidelineIds,
-  MAX_HEADINGS,
-  MAX_DEBRIEF_GUIDELINES,
-  MAX_STEPS,
-} from './items.js';
+import { KIND, itemBody, withCheckin, withAnswer, MAX_HEADINGS, MAX_STEPS } from './items.js';
 import { progressCards, scenarioLists, scenarioLevel } from './overview.js';
 import { pageHtml, sectionsFor, SUMMARY_SECTION } from './view.js';
 import { stepRowHtml } from './forms.js';
@@ -270,7 +261,7 @@ function addItem(kind, body) {
 /** Changes an item's fields (body, done). */
 const changeItem = (id, fields) => saveChange(() => changeRows(itemAddress(id), 'PATCH', fields));
 
-/** The typed fields of a form, with numbered headings and notes gathered into lists. */
+/** The typed fields of a form, with numbered headings and structure rows gathered into lists. */
 function formFields(form) {
   const fields = {};
   for (const element of form.elements) {
@@ -279,13 +270,9 @@ function formFields(form) {
     else if (element.name && !unchosen) fields[element.name] = element.value;
   }
   fields.headings = [];
-  fields.notes = [];
-  // A debrief can show the saved debrief's headings and the pair's, so up to twice as many.
-  for (let index = 0; index < MAX_HEADINGS * 2; index++) {
+  for (let index = 0; index < MAX_HEADINGS; index++) {
     const heading = fields[`heading-${index}`];
-    if (heading === undefined) continue;
-    fields.headings.push(heading);
-    fields.notes.push({ heading, text: fields[`note-${index}`] || '' });
+    if (heading !== undefined) fields.headings.push(heading);
   }
   // A structure's rows (MS-T): step-0, step-1, … with a sub-step box each.
   fields.steps = [];
@@ -293,10 +280,6 @@ function formFields(form) {
     const text = fields[`step-${index}`];
     if (text !== undefined) fields.steps.push({ text, sub: fields[`sub-${index}`] === true });
   }
-  fields.typedGuidelines = Array.from(
-    { length: MAX_DEBRIEF_GUIDELINES },
-    (_, index) => fields[`guideline-${index}`] || '',
-  );
   return fields;
 }
 
@@ -334,11 +317,6 @@ function builtBody(kind, fields, existing) {
   if (kind === 'checkin') return withCheckin(existing.body, fields.text, fields.date);
   if (kind === 'answer') return withAnswer(existing.body, fields.text);
   if (kind === KIND.GOAL && existing) fields.checkins = existing.body.checkins;
-  if (kind === KIND.DEBRIEF) {
-    const picked = pickedGuidelineIds(fields.typedGuidelines, content().guidelines);
-    if (picked.problem) return picked;
-    fields.guidelines = picked.ids;
-  }
   return itemBody(kind, fields);
 }
 
@@ -458,7 +436,6 @@ const ACTIONS = {
   'staff-google': startStaffGoogleSignIn,
   section: (element) => openSection(element.dataset.section),
   add: (element) => {
-    // The Overview's "Add a debrief" opens the Debriefs section first.
     if (element.dataset.section) openSection(element.dataset.section);
     Object.assign(state, {
       adding: element.dataset.kind,
@@ -502,6 +479,8 @@ const ACTIONS = {
     Object.assign(state, { editing: '', problems: {} });
     render();
   },
+  // The mentor confirms a debrief the mentee wrote (SK-AK): saved last by the mentor, so it counts.
+  'confirm-debrief': (element) => changeItem(element.dataset.id, { done: true }),
   'toggle-done': (element) => {
     const item = findItem(element.dataset.id);
     if (item) changeItem(item.id, { done: !item.done });
