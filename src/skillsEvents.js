@@ -3,7 +3,7 @@
  * action changes the state (skillsLogState.js), then the screen is drawn again from it; typing
  * only records the text, so the box being typed in keeps its focus.
  * Depends on state.js, logic.js, skillsLogState.js, askFirst.js, views/skillsView.js,
- * views/scenarioView.js, content/skills-log.js and constants.js.
+ * views/skillsPickerView.js, views/scenarioView.js, content/skills-log.js and constants.js.
  */
 import { state } from './state.js';
 import { plural } from './logic.js';
@@ -24,6 +24,7 @@ import {
 } from './skillsLogState.js';
 import { askFirst } from './askFirst.js';
 import { renderSkills, renderSkillForm } from './views/skillsView.js';
+import { drugName } from './views/skillsPickerView.js';
 import { scenarioById } from './views/scenarioView.js';
 import { skillsList } from '../content/skills-log.js';
 import {
@@ -101,9 +102,28 @@ function switchType(draft, button) {
   if (type === ENTRY_TYPE.SIMULATION) draft.meds = [];
 }
 
-/** Opens or closes one of the pickers (skill, medicine or guideline). */
-function togglePicker(draft, button) {
-  draft.picker = draft.picker === button.dataset.picker ? '' : button.dataset.picker;
+/**
+ * Opens or closes one of the pickers. The skills picker is a page of its own (SK-T): it opens
+ * at the top and closes back to where the form was.
+ */
+function togglePicker(button) {
+  const draft = state.skillDraft;
+  if (!draft) return;
+  const name = button.dataset.picker;
+  const opening = draft.picker !== name;
+  if (opening && name === 'skill') draft.formScroll = window.scrollY;
+  const scrollY = name === 'skill' ? (opening ? 0 : draft.formScroll) : window.scrollY;
+  draft.picker = opening ? name : '';
+  draft.pickedDrug = '';
+  renderSkillForm();
+  window.scrollTo(0, scrollY);
+}
+
+/** On the skills page: a card adds its skill, or takes it out when already chosen. */
+function toggleSkill(draft, button) {
+  const index = draft.skills.findIndex((item) => item.id === button.dataset.skill);
+  if (index >= 0) draft.skills.splice(index, 1);
+  else addSkill({ id: button.dataset.skill });
 }
 
 /** Sets a patient field from a chip; tapping the chosen one again clears it. */
@@ -172,21 +192,34 @@ export const skillsClickActions = {
   'skills-crew': changeDraft((draft, button) => {
     draft.crew = button.dataset.crew;
   }),
-  'skills-mentor': changeDraft((draft) => {
-    draft.mentor = !draft.mentor;
-  }),
   'skills-setting': changeDraft((draft, button) => {
     draft.setting = draft.setting === button.dataset.setting ? '' : button.dataset.setting;
   }),
   'skills-assessor': changeDraft((draft) => {
     draft.assessor = !draft.assessor;
   }),
-  'skills-picker': changeDraft(togglePicker),
+  'skills-picker': togglePicker,
+  'skills-toggle-skill': changeDraft(toggleSkill),
+  'skills-guidelines-open': changeDraft((draft) => {
+    draft.guidelinesOpen = !draft.guidelinesOpen;
+  }),
+  'skills-pick-drug': changeDraft((draft, button) => {
+    draft.pickedDrug = button.dataset.medicine;
+    state.pickerSearch['skills-medicine'] = '';
+  }),
+  'skills-add-other-indication': changeDraft((draft, button) => {
+    addOtherMedicine(drugName(draft.role, button.dataset.medicine));
+    Object.assign(draft, { picker: '', pickedDrug: '' });
+  }),
   'skills-add-skill': changeDraft((draft, button) => {
     addSkill({ id: button.dataset.skill });
     draft.picker = '';
   }),
-  'skills-add-free-skill': changeDraft(takeTyped('skills-skill', (name) => addSkill({ name }))),
+  // On the skills page: the typed skill is added and the page stays open for more.
+  'skills-add-free-skill': changeDraft(() => {
+    addSkill({ name: (state.pickerSearch['skills-skill'] || '').trim() });
+    state.pickerSearch['skills-skill'] = '';
+  }),
   'skills-remove-skill': changeDraft((draft, button) => {
     draft.skills.splice(Number(button.dataset.index), 1);
   }),
@@ -199,7 +232,8 @@ export const skillsClickActions = {
   }),
   'skills-add-medicine': changeDraft((draft, button) => {
     addMedicine(button.dataset.card);
-    draft.picker = '';
+    Object.assign(draft, { picker: '', pickedDrug: '' });
+    state.pickerSearch['skills-medicine'] = '';
   }),
   'skills-add-other-medicine': changeDraft(takeTyped('skills-medicine', addOtherMedicine)),
   'skills-remove-medicine': changeDraft((draft, button) => {

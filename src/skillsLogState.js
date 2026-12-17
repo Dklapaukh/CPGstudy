@@ -119,7 +119,6 @@ export function startDraft({
     at: Date.now(),
     role: lastRole(logEntries()),
     crew: 'oncare',
-    mentor: false,
     setting: '',
     assessor: false,
     skills: skillIds.map((id) => newSkillItem({ id }, talkedThrough)),
@@ -128,7 +127,10 @@ export function startDraft({
     flags: {},
     patient: emptyPatient(),
     scenarioId,
-    picker: '',
+    picker: '', // the open picker: 'skill' (its own page), 'medicine' or 'guideline'
+    pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
+    guidelinesOpen: false, // the Guidelines section starts folded (SK-V)
+    formScroll: 0, // where the form was when the skills page opened
     message: '',
   };
 }
@@ -154,7 +156,6 @@ export function editEntry(entryId) {
     at: entry.at,
     role: entry.role,
     crew: entry.crew || 'oncare',
-    mentor: Boolean(entry.mentor),
     setting: entry.setting || '',
     assessor: Boolean(entry.assessor),
     skills: entry.skills.map((skill) => ({ ...skill })),
@@ -214,7 +215,8 @@ function childTables() {
 }
 
 /**
- * The medicines a role may give, one per indication: [{ card, medicine, indication, guideline }],
+ * The medicines a role may give, one per indication:
+ * [{ card, medicineId, medicine, indication, guideline }],
  * in the CPG order (the dose cards of the role's 1.1 column).
  */
 export function medicineChoices(roleId) {
@@ -222,6 +224,7 @@ export function medicineChoices(roleId) {
     .filter((card) => card.isDose && !card.isRsi)
     .map((card) => ({
       card: card.id,
+      medicineId: card.medicineId,
       medicine: (guidelineById(card.medicineId) || {}).t || card.medicineId,
       indication: cardIndicationLabel(card),
       guideline: cardGuidelineId(card),

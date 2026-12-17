@@ -5502,3 +5502,107 @@ section > .skills-small-button {
   background: var(--colour-green-soft);
   color: var(--colour-accent-text);
 }
+/* The skills page (SK-T): cards with their group's icon, two to a row, a Done bar at the foot. */
+.back-link--button {
+  width: 100%;
+  border: 0;
+  padding-bottom: 0.9rem;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.skills-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skills-card-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  min-height: 92px;
+  padding: 0.75rem;
+  border-radius: var(--radius-card);
+  border: 1.5px solid var(--pill-border);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--colour-text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.skills-card-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--family-guidelines-text);
+}
+.skills-card-button[aria-pressed='true'] {
+  border-color: var(--colour-green);
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+}
+.skills-card-button[aria-pressed='true'] .skills-card-icon {
+  color: var(--colour-accent-text);
+}
+.skills-card-button[aria-pressed='true'] span::before {
+  content: '✓ ';
+}
+.skills-done-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 0.75rem 0 1rem;
+  background: var(--colour-background);
+}
+.skills-done-bar .skills-save {
+  width: 100%;
+}
+.skills-chip--open {
+  border-style: dashed;
+}
+.skills-picker-drug {
+  margin: 0 0 0.4rem;
+}
+/* The Guidelines section's heading opens and folds it (SK-V). */
+.skills-fold-heading {
+  margin: 0;
+}
+.skills-fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.skills-fold__chevron {
+  font-size: 1.3rem;
+  transition: transform 0.2s;
+}
+.skills-fold[aria-expanded='true'] .skills-fold__chevron {
+  transform: rotate(90deg);
+}
+.skills-fold[aria-expanded='true'] {
+  margin-bottom: 0.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skills-fold__chevron {
+    transition: none;
+  }
+}

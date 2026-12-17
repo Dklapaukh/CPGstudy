@@ -33,19 +33,23 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 
 - A Job · Simulation · Scenario switch; the form shows only the fields the type needs (SK-A).
 - When (filled in, editable, SK-C) and Role (Graduate, Supervised Paramedic, Paramedic, ICP,
-  CCP, ECP; the newest entry's role is the default, SK-D). A Job has On care or Offsider and an
-  optional "Mentor with me" (SK-E; no names).
-- **Skills**: recent skills as chips, "Find a skill" (search the list, or add one by name), then
-  for each: attempts (− and +), Successful, an optional complication. A Scenario's skills are
+  CCP, ECP; the newest entry's role is the default, SK-D). A Job has On care or Offsider
+  (mentoring): the offsider is the mentor (SK-E; no names).
+- **Skills**: recent skills as chips and "Choose skills ›", which opens a page of its own: a
+  search box, then every listed skill as a card with its group's icon (lungs, a drop, a heart
+  with a pulse, a bandage, a syringe, a baby), two to a row under the group headings; tap any
+  number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each: attempts (− and +), Successful, an optional complication. A Scenario's skills are
   "talked through", with no attempts.
-- **Medicines** (Job and Scenario): recent ones as chips, "Find a medicine" lists the role's
-  medicines by indication (the dose cards of the role's 1.1 column, SK-P), or one typed by hand
-  for an indication outside the guidelines. The CPG doses are offered as chips and the first is
+- **Medicines** (Job and Scenario): recent ones as chips; "Find a medicine" searches the drugs
+  the role may give (the dose cards of the role's 1.1 column, SK-P) by name, then lists the chosen
+  drug's indications (a drug with one is added at once), with "Another indication, outside the
+  guidelines" and, for a name typed that matches nothing, a medicine outside the guidelines (SK-U). The CPG doses are offered as chips and the first is
   filled in: adult doses by the role's scope, or for a child the row of the 7.2 table for their
   band. "Dose and route given" can be changed; a dose that is not one of the CPG doses is marked
   as a deviation (SK-G). Repeated (optional, SK-H), Authorisation needed, and the effect
   (Improved, No change, Worse).
-- **Guidelines**: linked from the skills and medicines, plus any added by hand; each is a link to
+- **Guidelines**: folded at first to one line, "Guidelines · 2 linked", which opens it (SK-V).
+  Linked from the skills and medicines, plus any added by hand; each is a link to
   its page with "Deviated?" (then "Why?") and "Add to Learn next" (nothing is added unless ticked,
   SK-I; a full Learn next is said after saving).
 - **Where** (Simulation, optional): Station training, Course or CPD day, and Assessor or mentor.
@@ -106,8 +110,9 @@ change the list and the nudge periods on the reworked editor page (plan 8.5 item
 - SK-C (owner, 17 Dec 2026): the date is automatic.
 - SK-D (owner, 17 Dec 2026): roles Graduate, Supervised Paramedic, Paramedic, ICP, CCP, ECP
   (extended care paramedic); remembered, changeable per entry.
-- SK-E (owner, 17 Dec 2026): On care and Offsider, with an optional Mentor (rejected: lead and
-  support).
+- SK-E (owner, 17 Dec 2026; amended the same day): On care and Offsider (mentoring): "an
+  offsider is the mentor (the idea is you're not directly in charge but you're mentoring)", so
+  there is no separate Mentor switch (rejected: lead and support).
 - SK-F (owner, 17 Dec 2026): status (not acuity) 0 to 4, asked at scene and at hospital.
 - SK-G (owner, 17 Dec 2026): dose and route assumed from the indication, by role scope and age
   ("age should be fine given the guideline tables"); free text only for an indication outside the
@@ -154,3 +159,10 @@ change the list and the nudge periods on the reworked editor page (plan 8.5 item
   reach; dose and route are one text ("Administer 0.5 mg IM for an adult."), as the CPG writes
   them; the effect is Improved, No change or Worse; the mentor and assessor are yes/no, never a
   name.
+- SK-T (owner, 17 Dec 2026, after trying it): "can we try the skills as a full page of cards
+  with icons to make navigation/selection easier". Built as a page of its own with the skills in
+  groups (`skillGroups` in `content/skills-log.js`), one icon per group (Claude: an icon per
+  skill would not be told apart at card size).
+- SK-U (owner, 17 Dec 2026): "searching a drug should be drug first then indication from there".
+- SK-V (owner, 17 Dec 2026): "the guidelines should start collapsed to make navigation easier";
+  the whole Guidelines section folds, its heading giving the count.

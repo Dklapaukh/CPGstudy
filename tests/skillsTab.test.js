@@ -72,6 +72,9 @@ test('the tab bar has Skills, which opens an empty tracker with + Log (NV-A, NV-
 
 test('the form starts on a Job with the patient box and the no-patient-details notice', async () => {
   await tap($('[data-action="skills-log-new"]'));
+  const crew = $$('[data-action="skills-crew"]').map((chip) => chip.textContent.trim());
+  assert.deepEqual(crew, ['On care', 'Offsider (mentoring)'], 'the offsider is the mentor (SK-E)');
+  assert.equal($('[data-action="skills-mentor"]'), null);
   assert.ok($('.skills-form'));
   assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Job');
   assert.match($('.skills-patient').textContent, /stays on this phone/);
@@ -84,21 +87,54 @@ test('saving with nothing chosen asks for a skill, medicine or guideline first',
   assert.match($('.skills-message--error').textContent, /Add a skill/);
 });
 
-test('a skill is found, added and stepped; its guideline is linked', async () => {
+test('skills are chosen on a page of cards by group, then stepped (SK-T)', async () => {
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
-  await tap($('[data-action="skills-add-skill"][data-skill="io"]'));
+  assert.ok($('.skills-skill-page'), 'the skills page replaces the form');
+  assert.deepEqual(
+    $$('.skills-skill-page h2').map((heading) => heading.textContent),
+    [
+      'Airway and breathing',
+      'Circulation and access',
+      'Cardiac',
+      'Trauma',
+      'Pain and sedation',
+      'Birth and newborn',
+    ],
+  );
+  assert.ok($('[data-skill="io"] .skills-card-icon'), 'each card has its icon');
+  await tap($('[data-action="skills-toggle-skill"][data-skill="io"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
+  assert.equal($('[data-skill="io"]').getAttribute('aria-pressed'), 'true');
+  assert.equal($('[data-skill="bvm"]').getAttribute('aria-pressed'), 'false', 'tapped again: out');
+  assert.match($('.skills-done-bar').textContent, /1 skill chosen/);
+  await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  assert.ok($('.skills-form'), 'Done goes back to the form');
   assert.match($('.skills-items').textContent, /IO access/);
   await tap($('[data-action="skills-attempts"][data-step="1"]'));
   assert.match($('.skills-stepper').textContent, /2 attempts/);
+});
+
+test('the guidelines start folded with their count, and open (SK-V)', async () => {
+  const fold = $('[data-action="skills-guidelines-open"]');
+  assert.equal(fold.getAttribute('aria-expanded'), 'false');
+  assert.match(fold.textContent, /Guidelines · 1 linked/);
+  assert.equal($('.skills-guideline-link'), null, 'folded');
+  await tap(fold);
   assert.ok(withText('.skills-guideline-link', 'Cardiac Arrest'), 'IO links to 3.14');
 });
 
 test('a medicine fills the adult CPG dose; a child band refills it from 7.2 (SK-G)', async () => {
   await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
-  const anaphylaxis = $$('[data-action="skills-add-medicine"]').find((button) =>
-    /Adrenaline.*Anaphylaxis/s.test(button.textContent),
-  );
-  await tap(anaphylaxis);
+  const searchBox = $('#skills-medicine-search');
+  searchBox.value = 'adren';
+  searchBox.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
+  const drugs = $$('.skills-picker .picker-row__title').map((title) => title.textContent);
+  assert.deepEqual(drugs, ['Adrenaline'], 'drug first: one row per medicine (SK-U)');
+  await tap($('[data-action="skills-pick-drug"]'));
+  assert.match($('.skills-picker-drug').textContent, /Adrenaline: pick the indication/);
+  await tap(withText('[data-action="skills-add-medicine"]', 'Anaphylaxis'));
   const dose = $('[data-skills-text="dose"]');
   assert.match(dose.value, /mg/);
   assert.match($('.skills-item--medicine').textContent, /the CPG for Paramedic, adult/);
@@ -188,6 +224,7 @@ test('a finished scenario offers a prefilled Scenario entry, talked through (SK-
   assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Scenario');
   assert.match($('.skills-from-scenario').textContent, /talked through/);
   assert.match($('.skills-items').textContent, /Splinting\s*Talked\s+through/);
+  await tap($('[data-action="skills-guidelines-open"]'));
   const linked = $$('.skills-guideline-link').map((link) => link.getAttribute('href'));
   assert.deepEqual(linked, ['#cpg-4-11', '#cpg-1-17', '#cpg-1-9']);
   assert.equal($('.skills-patient'), null, 'no patient for a scenario');

@@ -547,9 +547,11 @@ export const SKILL_ROLES = [
   { id: 'ecp', name: 'ECP', level: 'Paramedic' },
 ];
 export const DEFAULT_SKILL_ROLE = 'paramedic';
+// On a Job (SK-E, amended 17 Dec 2026): on care, or the offsider, who is not in charge but
+// mentoring the one on care.
 export const CREW_POSITIONS = [
   { id: 'oncare', name: 'On care' },
-  { id: 'offsider', name: 'Offsider' },
+  { id: 'offsider', name: 'Offsider (mentoring)' },
 ];
 // Patient age bands (SK-L): a child picks a 7.2 table band (its heading in guideline 7.2); 14-15
 // years has no column and takes adult doses (1.2: adult doses at 50 kg or more). Adults are 16 and

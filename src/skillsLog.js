@@ -63,8 +63,7 @@ export function syncedRecord(draft) {
     })),
   };
   if (draft.type !== ENTRY_TYPE.SIMULATION) record.meds = draft.meds.map(syncedMedicine);
-  if (draft.type === ENTRY_TYPE.JOB)
-    Object.assign(record, { crew: draft.crew, mentor: draft.mentor });
+  if (draft.type === ENTRY_TYPE.JOB) record.crew = draft.crew;
   if (draft.type === ENTRY_TYPE.SIMULATION) {
     Object.assign(record, { setting: draft.setting, assessor: draft.assessor });
   }

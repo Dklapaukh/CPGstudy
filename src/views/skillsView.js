@@ -8,7 +8,7 @@
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { guidelines, guidelineById } from '../guidelines.js';
-import { skillsList, skillsLogSettings } from '../../content/skills-log.js';
+import { skillsLogSettings } from '../../content/skills-log.js';
 import {
   skillActivity,
   typeTotals,
@@ -30,6 +30,7 @@ import {
 } from '../skillsLogState.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
+import { skillsPageHtml, medicinePickerHtml } from './skillsPickerView.js';
 import {
   TAB,
   ENTRY_TYPE,
@@ -244,33 +245,12 @@ function basicsHtml(draft) {
             'skills-crew',
             `data-crew="${position.id}"`,
           ),
-        ).join('')}${toggleHtml('Mentor with me', draft.mentor, 'skills-mentor')}</div>`
+        ).join('')}</div>`
       : '';
   return `<div class="skills-basics"><label class="skills-field">When<input class="text-input"
     id="skills-date" type="datetime-local" value="${localDateTime(draft.at)}"></label>
     <label class="skills-field">Role<select class="text-input" id="skills-role">${roles}</select></label>
     </div>${crew}`;
-}
-
-/** The skills picker: search, the listed skills that match, and one typed by name. */
-function skillPickerHtml() {
-  const search = (state.pickerSearch['skills-skill'] || '').trim();
-  const matches = skillsList.filter((skill) =>
-    skill.name.toLowerCase().includes(search.toLowerCase()),
-  );
-  const rows = matches
-    .map(
-      (skill) => `<li><button class="picker-row" type="button" data-action="skills-add-skill"
-        data-skill="${skill.id}"><span class="picker-row__title">${escapeHtml(skill.name)}</span></button></li>`,
-    )
-    .join('');
-  const typed = search
-    ? `<li><button class="picker-row" type="button" data-action="skills-add-free-skill">Add
-        “${escapeHtml(search)}” as a skill not on the list</button></li>`
-    : '';
-  return `<div class="skills-picker"><input class="text-input picker-search" id="skills-skill-search"
-    type="search" autocomplete="off" data-picker="skills-skill" value="${escapeHtml(search)}"
-    aria-label="Search skills" placeholder="Search skills"><ul class="picker-groups">${rows}${typed}</ul></div>`;
 }
 
 /** One skill in the draft: attempts and success, or "talked through"; a complication; remove. */
@@ -298,7 +278,7 @@ function skillItemHtml(item, index, draft) {
       placeholder="Complications (optional)"></li>`;
 }
 
-/** The Skills section: recent skills as chips, the picker, and the skills chosen. */
+/** The Skills section: recent skills as chips, "Choose skills" (the card page), the skills chosen. */
 function skillsSectionHtml(draft) {
   const chosen = draft.skills.map(skillKey);
   const recent = recentIds(logEntries(), 'skills', skillKey, RECENT_PICKS).filter(
@@ -310,40 +290,11 @@ function skillsSectionHtml(draft) {
       data-skill="${id}">+ ${escapeHtml(listedSkill(id).name)}</button>`,
     )
     .join('');
-  const open = draft.picker === 'skill';
   const items = draft.skills.map((item, index) => skillItemHtml(item, index, draft)).join('');
   return `<section class="skills-section" aria-labelledby="skills-form-skills"><h2 class="skills-label"
-    id="skills-form-skills">Skills</h2><div class="skills-chips">${chips}${toggleHtml(
-      open ? 'Close search' : 'Find a skill',
-      open,
-      'skills-picker',
-      'data-picker="skill"',
-    )}</div>${open ? skillPickerHtml() : ''}<ul class="skills-items">${items}</ul></section>`;
-}
-
-/** The medicine picker: the role's medicines by indication that match, and one typed by hand. */
-function medicinePickerHtml(draft) {
-  const search = (state.pickerSearch['skills-medicine'] || '').trim().toLowerCase();
-  const matches = medicineChoices(draft.role).filter((choice) =>
-    `${choice.medicine} ${choice.indication}`.toLowerCase().includes(search),
-  );
-  const rows = matches
-    .map(
-      (choice) => `<li><button class="picker-row" type="button" data-action="skills-add-medicine"
-        data-card="${escapeHtml(choice.card)}"><span class="picker-row__title">${escapeHtml(
-          choice.medicine,
-        )}</span><small class="picker-row__detail">${escapeHtml(choice.indication)}</small></button></li>`,
-    )
-    .join('');
-  const typed = search
-    ? `<li><button class="picker-row" type="button" data-action="skills-add-other-medicine">Add
-        “${escapeHtml(state.pickerSearch['skills-medicine'].trim())}”: an indication outside the
-        guidelines</button></li>`
-    : '';
-  return `<div class="skills-picker"><input class="text-input picker-search" id="skills-medicine-search"
-    type="search" autocomplete="off" data-picker="skills-medicine"
-    value="${escapeHtml(state.pickerSearch['skills-medicine'] || '')}" aria-label="Search medicines"
-    placeholder="Search medicine or indication"><ul class="picker-groups">${rows}${typed}</ul></div>`;
+    id="skills-form-skills">Skills</h2><div class="skills-chips">${chips}<button class="skills-chip
+    skills-chip--open" type="button" data-action="skills-picker" data-picker="skill">Choose
+    skills ›</button></div><ul class="skills-items">${items}</ul></section>`;
 }
 
 /** Where a medicine's filled-in dose came from: the CPG for the role and age. */
@@ -409,7 +360,7 @@ function medicineItemHtml(medicine, index, draft) {
     )}</div><div class="skills-chips" role="group" aria-label="Effect">${effects}</div></li>`;
 }
 
-/** The Medicines section (not for a Simulation): recent ones, the picker, those chosen. */
+/** The Medicines section (not for a Simulation): recent ones, the drug-first picker, those chosen. */
 function medicinesSectionHtml(draft) {
   if (draft.type === ENTRY_TYPE.SIMULATION) return '';
   const choices = medicineChoices(draft.role);
@@ -430,7 +381,7 @@ function medicinesSectionHtml(draft) {
     .map((medicine, index) => medicineItemHtml(medicine, index, draft))
     .join('');
   return `<section class="skills-section" aria-labelledby="skills-form-meds"><h2 class="skills-label"
-    id="skills-form-meds">Medicines · pick the indication</h2><div class="skills-chips">${chips}${toggleHtml(
+    id="skills-form-meds">Medicines</h2><div class="skills-chips">${chips}${toggleHtml(
       open ? 'Close search' : 'Find a medicine',
       open,
       'skills-picker',
@@ -459,9 +410,19 @@ function guidelineItemHtml(id, draft) {
     )}</div>${why}</li>`;
 }
 
-/** The Guidelines section: linked from the skills and medicines, and any added by hand. */
+/**
+ * The Guidelines section: linked from the skills and medicines, and any added by hand. It starts
+ * folded to one line with the count, so the form stays short (SK-V); the heading opens it.
+ */
 function guidelinesSectionHtml(draft) {
   const ids = linkedGuidelineIds(draft);
+  const heading = `<h2 class="skills-label skills-fold-heading"><button class="skills-fold"
+    type="button" data-action="skills-guidelines-open" aria-expanded="${draft.guidelinesOpen}"
+    aria-controls="skills-guidelines-body">Guidelines · ${ids.length} linked
+    <span class="skills-fold__chevron" aria-hidden="true">›</span></button></h2>`;
+  if (!draft.guidelinesOpen) {
+    return `<section class="skills-section">${heading}<div id="skills-guidelines-body" hidden></div></section>`;
+  }
   const open = draft.picker === 'guideline';
   const picker = open
     ? guidelinePickerHtml({
@@ -474,9 +435,8 @@ function guidelinesSectionHtml(draft) {
   const items = ids.length
     ? ids.map((id) => guidelineItemHtml(id, draft)).join('')
     : '<li class="skills-note">Linked from your skills and medicines, or add one.</li>';
-  return `<section class="skills-section" aria-labelledby="skills-form-guidelines"><h2 class="skills-label"
-    id="skills-form-guidelines">Guidelines</h2><ul class="skills-items">${items}</ul><div
-    class="skills-chips">${toggleHtml(open ? 'Close search' : 'Add a guideline', open, 'skills-picker', 'data-picker="guideline"')}</div>${picker}</section>`;
+  return `<section class="skills-section">${heading}<div id="skills-guidelines-body"><ul
+    class="skills-items">${items}</ul><div class="skills-chips">${toggleHtml(open ? 'Close search' : 'Add a guideline', open, 'skills-picker', 'data-picker="guideline"')}</div>${picker}</div></section>`;
 }
 
 /** A Simulation's optional setting and assessor (SK-A). */
@@ -578,6 +538,10 @@ function footerHtml(draft) {
 /** Draws the entry form for state.skillDraft. */
 export function renderSkillForm() {
   const draft = state.skillDraft;
+  if (draft.picker === 'skill') {
+    app.innerHTML = skillsPageHtml(draft);
+    return;
+  }
   app.innerHTML = `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>
     <main class="page-padding skills-screen skills-form">
     <h1 class="skills-form__title">${draft.entryId ? 'Edit entry' : 'Log an entry'}</h1>

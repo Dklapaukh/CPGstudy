@@ -43,7 +43,6 @@ const draftWith = (changes) => ({
   at: NOW,
   role: 'paramedic',
   crew: 'oncare',
-  mentor: false,
   setting: '',
   assessor: false,
   skills: [],

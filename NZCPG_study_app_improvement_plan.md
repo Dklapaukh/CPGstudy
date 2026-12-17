@@ -81,7 +81,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice, `docs/skills-log.md` | Built on `dev` 17 Dec 2026 (SK-A to SK-S); waits for the owner on the preview |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice, `docs/skills-log.md` | Built on `dev` 17 Dec 2026 (SK-A to SK-V); waits for the owner on the preview |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
@@ -335,7 +335,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    batch drafts reviewed by editors in the editor page.
 
 9. Skills log (feature 30, `docs/skills-log.md`): built on `dev` 17 Dec 2026 (form A, tracker C,
-   SK-L to SK-S), waiting for the owner on the preview (8.4 item 29). Later: the "Also planned"
-   list in its doc, and the skills list and nudge periods on the reworked editor page (8.5 item 7).
+   SK-L to SK-V), waiting for the owner on the preview (8.4 item 29). Next chat (owner, 17 Dec
+   2026): look at existing skills trackers and logbooks for features to integrate or ideas to use,
+   and bring them to the owner as options. Later: the "Also planned" list in its doc, and the
+   skills list and nudge periods on the reworked editor page (8.5 item 7).
 
 Open owner questions: none.
