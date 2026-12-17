@@ -110,9 +110,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the name step after Google) asks the level after the shift and saves it (PL-C).
 - End (Guideline quiz, Medicine test, Pick the guideline): with an answer given it asks "End
   now?"; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
-- Scenarios: in Activities; Level 1 to 5 chips; at most two up next (the benchmark set
+- Verbal scenarios (named so everywhere, SK-AM): in Activities; Level 1 to 5 chips; at most two up next (the benchmark set
   first), done ones folded; levels show as numbers to learners; a scenario shows its vitals, tags and guidelines; a guideline opened from it has
-  "Back to scenario", forgotten once another guideline is opened; Finish shows the PEARLS guide,
+  "Back to verbal scenario", forgotten once another guideline is opened; Finish shows the PEARLS guide,
   the learner's level (starting on the last run's), what the scenario emphasises and one
   rating row per competency (six); Save the run gives the score, adds ticked guidelines to
   Learn next and shows the debrief; the list shows the run, its score and the progress
@@ -179,5 +179,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   details and a dot on the Skills tab; adding them changes nothing shared; a new debrief from
   Mentoring has On care and Done by, the pair's headings, and is posted once, waiting for the
   mentor; deleting it asks and takes it from both; a mentor's save confirms; the mentoring card
-  shows the log, Add and Change lead to the form and the mentor confirms. By hand on a phone: the
+  shows the log, Add and Change lead to the form and the mentor confirms. Guidelines used and
+  Guidelines to learn (SK-AL): both fold with a count; "Learn this too" on a used one, or any one
+  to learn only from its search; saving keeps both lists and puts those to learn in Learn next; a
+  verbal scenario's struggled guidelines start the list; a debrief keeps both and its Mentoring card
+  shows both, its buttons adding those to learn to either Learn next. By hand on a phone: the
   screens look right.

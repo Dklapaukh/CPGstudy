@@ -27,8 +27,9 @@ checks and debriefs in `tests/mentoring.test.js`.
   which an entry never writes to). No new table or database change.
 - What syncs: the type, date and time, role, crew position and mentor (Job), setting and
   assessor (Simulation), each skill (attempts, success, complication), each medicine (indication,
-  dose and route, deviation, repeated, authorisation, effect), each guideline (deviated, why) and
-  the Additional notes (SK-AJ, up to 1000 characters, left out when empty).
+  dose and route, deviation, repeated, authorisation, effect), each guideline used (deviated,
+  why), the guidelines to learn (`learn`, ids, left out when none, SK-AL) and the Additional notes
+  (SK-AJ, up to 1000 characters, left out when empty).
 - A Job's patient details (age band, sex, complaint, status at scene and at hospital, outcome)
   stay on this phone only (`SKILL_PATIENTS_KEY`, by account) and are lost with
   it. The demo keeps them in memory only.
@@ -40,7 +41,8 @@ checks and debriefs in `tests/mentoring.test.js`.
 Everything on one screen, `#skills-log`; the tab bar is hidden while it is open (an unfinished
 entry is kept, and the Skills home offers "Finish the entry you started").
 
-- A Job · Simulation · Scenario switch; the form shows only the fields the type needs (SK-A).
+- A Job · Simulation · Verbal scenario switch; the form shows only the fields the type needs
+  (SK-A; "Verbal scenario" since SK-AM).
 - When (filled in, editable, SK-C) and Role (Graduate, Supervised Paramedic, Paramedic, ICP,
   CCP, ECP; the newest entry's role is the default, SK-D). A Job has On care or Offsider
   (mentoring): the offsider is the mentor (SK-E; no names).
@@ -66,10 +68,16 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   band. "Dose and route given" can be changed; a dose that is not one of the CPG doses is marked
   as a deviation (SK-G). Repeated (optional, SK-H), Authorisation needed, and the effect
   (Improved, No change, Worse).
-- **Guidelines**: folded at first to one line, "Guidelines · 2 linked", which opens it (SK-V).
-  Linked from the skills and medicines, plus any added by hand; each is a link to
-  its page with "Deviated?" (then "Why?") and "Add to Learn next" (nothing is added unless ticked,
-  SK-I; a full Learn next is said after saving).
+- **Guidelines used**: folded at first to one line, "Guidelines used · 2", which opens it (SK-V).
+  Linked from the skills and medicines, plus any added by hand ("Add a guideline used"); each is
+  a link to its page with "Deviated?" (then "Why?") and "Learn this too", which also lists it
+  under Guidelines to learn (SK-AL).
+- **Guidelines to learn** (SK-AL): folded the same way, "Guidelines to learn · 1". Any guideline,
+  used or not: "Add a guideline to learn" searches them all, so one can be to learn only; a used
+  one says "Used"; × takes it off. Saving puts the new ones (not those the entry already had) in
+  Learn next (nothing is added otherwise, SK-I; a full Learn next is said after saving). After a
+  verbal scenario, "Log it in Skills" starts with the run's struggled guidelines here (Finish
+  already put them in Learn next).
 - **Where** (Simulation, optional): Station training, Course or CPD day, and Assessor or mentor.
 - **Patient · stays on this phone** (Job, optional; first on the form, SK-AF): each choice is
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
@@ -156,8 +164,12 @@ people's skills logs; either of them can write it, so they log for each other.
   opened from there.
 - **Kept once, shared:** the debrief stays a `debrief` row in `mentoring_items` (no database
   change): `{ date, notes, guidelines, log }`, `log` being the synced Job record with who was on
-  care (`onCare`), each side's role and who did each skill (`by`: mentor or mentee). Never the
-  patient.
+  care (`onCare`), each side's role, who did each skill (`by`: mentor or mentee) and the
+  guidelines to learn (`learn`, SK-AL); `guidelines` are those used. Never the patient. Both
+  people's entries carry both lists; saving puts the writer's new guidelines to learn in their own
+  Learn next, and the Mentoring card's "Add them to Learn next: Kim's · Mine · Both" adds them
+  for either. An older debrief's guidelines (its "guidelines to review") read as guidelines to
+  learn.
 - **Each person's entry:** each app keeps an entry `skill-log-d` + the debrief's id, made from the
   debrief as that person sees it: their crew position, skills they did as written, skills the
   other did as "I supervised it" (a mentor) or "Observed" (a mentee), so both count as practice
@@ -193,15 +205,15 @@ months ago". In-app only. Kept in the learner's settings entry (`skill-log-setti
   entries per month for the last six months (bars with their counts); each skill attempted on a
   job or a manikin (not observed, not talked through) with times, successful and first-attempt
   success.
-- **Not met yet** (folded): guidelines never linked to a Job or Scenario entry, those with a
-  scenario first, five at a time ("Show others"), each with "Run a scenario" and "Add to Learn
-  next".
+- **Not met yet** (folded): guidelines never used in a Job or Verbal scenario entry (a guideline
+  to learn only is not met), those with a verbal scenario first, five at a time ("Show others"),
+  each with "Run a verbal scenario" and "Add to Learn next".
 
 ## Repeat last and the identifying-text check (SK-AD)
 
 - "Repeat last" (beside + Log) starts a new entry like the newest: type, role, crew, skills (one
   successful attempt each, levels as the crew sets them), medicines (doses filled again) and
-  guidelines added by hand; never the patient.
+  guidelines used added by hand; never the patient or the guidelines to learn.
 - Saving a skills or learning entry whose text looks like an NHI, a date, a date of birth, a
   phone number, a title and name ("Mrs Smith") or a street address asks first: "Go back and
   change it" or "Save anyway".
@@ -375,3 +387,21 @@ with "; "; an entry saved with one domain reads back).
   own; the debrief is the one record, each entry following it; confirmed means the mentor saved
   it last; the old in-page debrief form went, so the debrief structure's headings fill the form's
   notes.
+- SK-AL (owner, 18 Dec 2026): "the skills log needs guidelines used and guidelines to learn (the
+  former might also be the latter)". Owner's choices: two sections, "Guidelines used" and
+  "Guidelines to learn", each folded with a count, "but please make sure a guideline can be added
+  as to learn only as that situation might arise" (rejected: one section with two lists; one list
+  with Used and To learn tags); kept and synced with the entry and the debrief, the debrief card
+  showing both and its buttons adding those to learn (rejected: Learn next only, not kept).
+  Claude: "Learn this too" on a used guideline; only guidelines new to the entry go to Learn next
+  on saving, so an edit never brings back one ticked off; a debrief's writer gets them in their
+  own Learn next and the card's buttons do the other's; an older debrief's guidelines to review
+  are guidelines to learn; a verbal scenario's struggled guidelines start the entry's list;
+  Repeat last leaves them out; a guideline to learn only does not count as met (SK-AC).
+- SK-AM (owner, 18 Dec 2026): "rename scenarios to verbal scenarios to more clearly differentiate
+  them from simulations". Claude: every name, heading, tab, menu row, button, type and screen
+  name says "Verbal scenario(s)", in the study app, the mentoring, manager and editor pages and
+  the privacy page; a sentence on a verbal scenario's own screens may say "scenario" after that;
+  the addresses (`#scenarios`, `#scenario-<id>`), ids, stored type (`scenario`) and code names
+  are unchanged, so links and saved entries keep working; a learning log entry from a Simulation
+  is titled "Simulation", as the form names it (was "Manikin practice").

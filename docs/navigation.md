@@ -7,22 +7,23 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
   tracker (feature 30, `docs/skills-log.md`); its entry form hides the tab bar while open.
 - The two tab homes share the top bar: "CPG Study" over "EAS Clinical Practice Guidelines" on
   the left, the streak rat and Settings on the right.
-- Guidelines (`#`, `src/views/listView.js`): the progress card (rings, random guideline, a To
-  learn row with "n of 5"), filters, search and the sections.
+- Guidelines (`#`, `src/views/listView.js`): the progress card (rings, random guideline, a Learn
+  next row with "n of 10"), filters, search and the sections.
 - Activities (`#activities`, `src/views/activitiesView.js`): one row per quiz with a short line
   under its name (the Medicines quiz's says how many cards are waiting today), in the order
-  Medicines quiz, Guideline quiz, Pick the guideline, Medicine test, Scenarios.
+  Medicines quiz, Medicine test, Guideline quiz, Pick the guideline, Verbal scenarios, under the
+  Guideline of the day card (`docs/guideline-of-the-day.md`) while it is not done.
 - "Today's study" (`src/todayStudy.js`) is a green button above them that names its pick and
   starts it: the Medicines quiz (a session starts at once) while cards wait today; then a
   guideline quiz for each Learn next guideline not ticked off and not played today; then a
-  random guideline not played today, the same one all day until it is played. Scenarios are
+  random guideline not played today, the same one all day until it is played. Verbal scenarios are
   left out (they need a mentor). If every guideline was played today it reads "Today's study
   done ✓". Anonymised jobs and "Add a job you went to"
   follow once both addresses in `src/constants.js` are real (`addressesAreReal`).
 - The tab bar shows on both homes, guideline pages (Guidelines), Settings (the tab it was opened
   from, which its Back link returns to) and each activity's start or finish screen
   (Activities). It is hidden while a Medicines quiz session, guideline quiz play, Medicine test,
-  Pick the guideline round or a scenario is running.
+  Pick the guideline round or a verbal scenario is running.
 - Back from an activity goes to Activities; from a guideline quiz opened by "Quiz this
   guideline" it goes back to the guideline (as before).
 - Ending a round (`src/endCheck.js`, `src/views/endQuestion.js`): once a Guideline quiz,

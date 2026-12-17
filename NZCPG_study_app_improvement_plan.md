@@ -70,7 +70,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 16   | Gamification: "X of Y mastered" on the Medicines quiz           | Built 18 Nov 2026 (GM-A)                 |
 | 17   | "Pick the guideline" quiz (sort pieces of 2 or 3 related guidelines) | Built 18 Nov 2026 (PG-A to PG-H)    |
 | 18   | Medicine test (a whole medicine as multiple choice)             | Built 18 Nov 2026 (MT-A to MT-F); MT-H to J |
-| 19   | Scenarios: 40, filters, Finish and debrief, editor page         | Built 19 Nov 2026 (SC-A to SC-D)         |
+| 19   | Scenarios (Verbal scenarios since 18 Dec 2026, SK-AM): 40, filters, Finish and debrief, editor page | Built 19 Nov 2026 (SC-A to SC-D)         |
 | 20   | Reviewing scenarios on the editor page; levels each suits       | Built 24 Nov 2026 (SC-H, SC-I)           |
 | 21   | Scenario levels, openings, variation cards and competency ratings, `docs/scenario-variations.md` | Built 26 Nov 2026 (SC-N to SC-P, SC-R, SC-U); SC-Q dropped |
 | 22   | Level benchmark and "move on" sets, 5 scenarios per learner level (SC-L) | Built 26 Nov 2026; numbered levels, two up next 3 Dec 2026 (SC-W, SC-X) |
@@ -80,8 +80,8 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 26   | Read-only demo: nothing marked in it is kept (C8, `docs/backend.md`) | Built 29 Nov 2026 |
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
-| 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs, `docs/skills-log.md` | Built on `dev` 17–18 Dec 2026 (SK-A to SK-AK; `skill_check` kind added to the live table); Focus home layout chosen; waits for "release" |
+| 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills · Mentoring, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn, `docs/skills-log.md` | Built on `dev` 17–18 Dec 2026 (SK-A to SK-AM; `skill_check` kind added to the live table); Focus home layout chosen; waits for "release" |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
@@ -111,7 +111,25 @@ Decisions across the whole app:
 
 ### 8.3 Open decisions (owner)
 
-None.
+Whole-app check, 18 Dec 2026 (AC-E to AC-H; changes to how features work, so the owner's call):
+
+- AC-E Skills role and Practice level (ATP): the Skills form's Role (Graduate to ECP) and
+  Settings › Practice level (ATP) are kept apart, so a new user sets their level twice.
+  A (recommended): the Skills role starts from the Practice level until the first entry is saved
+  (Paramedic, ICP and CCP carry across; Graduate, Supervised Paramedic and ECP exist only in
+  Skills); saving a role never changes Settings. B: one setting: saving an entry with a role
+  also sets the Practice level to that role's column, so the Medicines quiz follows. C: keep
+  them apart, as now.
+- AC-F Guideline pages and verbal scenarios: only Skills › Not met yet links a guideline to a
+  verbal scenario that uses it. A (recommended): a "Verbal scenarios with this guideline" row
+  under "Quiz this guideline", each opening the scenario. B: leave it as now.
+- AC-G The study streak counts finished quizzes and verbal scenario runs, not Skills entries.
+  A (recommended): keep it so: the streak is for study, and a job is not study. B: a saved Job,
+  Simulation or Verbal scenario entry also counts for the day.
+- AC-H A debrief's guidelines to learn go into the writer's Learn next on saving; the Mentoring
+  card's buttons add them for the other person. A (recommended): keep it so. B: they go into the
+  mentee's Learn next whoever writes it (the mentor's through the card's "Mine"). C: into both
+  people's Learn next on saving.
 
 ### 8.4 Owner's to-do list
 
@@ -144,7 +162,13 @@ says it is done.
 **Skills log (feature 30)**
 
 29. On the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone, the
-    changes from your preview notes (SK-AF to SK-AJ):
+    changes from your preview notes (SK-AF to SK-AM):
+    - Activities shows "Verbal scenarios"; the Skills form's switch reads Job · Simulation ·
+      Verbal scenario (SK-AM).
+    - + Log a Job, add IO: "Guidelines used · 1" and "Guidelines to learn · 0", both folded. Open
+      Guidelines used, tap "Learn this too" on 3.14; open Guidelines to learn, "Add a guideline to
+      learn", pick one you did not use: it shows without "Used". Save, then check both are in
+      Learn next; reopen the entry and both lists are still there (SK-AL).
     - Skills tab: the Focus layout only (no switch, no Done/Practised/Talked through totals):
       Next up, Recent, then the menu rows, each opening a page with "‹ Skills".
     - + Log › Choose skills: the groups start folded; each skill has its own icon. No "Clinical
@@ -157,14 +181,17 @@ says it is done.
       Try Aspirin (Myocardial ischaemia, STEMI) and Adrenaline.
     - Guidelines › Add a guideline: the sections are folded; open one, or search to open matches.
       The same in Learn next and the quizzes.
-    - Run a scenario, Finish, save, "Log it in Skills", Save: you land back on What next with
+    - Run a verbal scenario, Finish with a guideline ticked as struggled, save, "Log it in
+      Skills": Guidelines to learn already has it; Save: you land back on What next with
       "✓ Logged in Skills".
     - Learning log › + Add: pick two domains.
     - Debriefs into the skills log (SK-AK; needs a mentor and a mentee, or a second account):
       as one of the pair, Mentoring › Debriefs › "+ Add a debrief" opens the Skills log form
       "Debrief with …". Set who was on care, add two skills and set "Done by" to each of you,
       write a note, Save debrief: you land back in Debriefs and the card shows the skills and who
-      did them. In your Skills tab the entry says "Debrief with …".
+      did them. In your Skills tab the entry says "Debrief with …". Add a guideline to learn on
+      the debrief: the card shows "Guidelines used" and "Guidelines to learn", and "Add them to
+      Learn next: …'s · Mine · Both" works.
     - As the other person: the Skills tab has a dot and the home asks "… logged a debrief with
       you": the skills you did are as written, the other's as supervised (mentor) or observed
       (mentee). "Add patient details ›", fill some in, Save: the ask goes.
@@ -368,7 +395,10 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    an icon per skill, no clinical desk, synced Additional notes and no totals (SK-AJ, 18 Dec);
    then mentoring debriefs written on the log form into both people's logs, done by either,
    patient details asked of the second person, a mentor's save or Confirm confirming (SK-AK,
-   18 Dec): on `dev`, waiting for "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
+   18 Dec); then Guidelines used and Guidelines to learn, kept with entries and debriefs (SK-AL),
+   Scenarios renamed Verbal scenarios everywhere (SK-AM) and a whole-app consistency check
+   (18 Dec): on `dev`, waiting for "release" (8.4 item 29). Raised by the check, for the owner
+   (see Open owner questions). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
 
-Open owner questions: none.
+Open owner questions: AC-E to AC-H in 8.3 (from the whole-app check, 18 Dec 2026).

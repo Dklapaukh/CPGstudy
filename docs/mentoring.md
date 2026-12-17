@@ -33,9 +33,10 @@ owner has tried it (MS-J).
     `docs/skills-log.md`): "+ Add a debrief" and Change open it there, with who was on care, who
     did each skill, medicines, guidelines and a box per heading; it goes into both people's
     skills logs, and each adds their own patient details on their phone. The card shows who was
-    on care, each skill with who did it and how, the medicines, the notes and the guidelines to
-    review; the guidelines open in the study app, and buttons add them to the mentee's, the
-    mentor's or both "Guidelines to learn" lists (at most 10 each). The mentor confirms a debrief
+    on care, each skill with who did it and how, the medicines, the notes, the guidelines used
+    and the guidelines to learn (SK-AL); the guidelines open in the study app, and "Add them to
+    Learn next: Kim's · Mine · Both" adds those to learn to the mentee's, the mentor's or both
+    Learn next lists (at most 10 each). The mentor confirms a debrief
     the mentee wrote with Confirm (the mentee sees "Waiting" or "Confirmed by your mentor ✓").
     Each debrief has "Add to my learning log ›" (SK-AB).
   - **Skill checks** (SK-AE, `docs/skills-log.md`): skills-log entries the mentee sent from

@@ -149,6 +149,11 @@ Most important first. All four phases built 13 to 14 Dec 2026 and released 14 De
   activities said "Guideline list".
 - AC-D (owner, 12 Dec 2026, "Title matches first"): while searching, a "Best matches" group at
   the top lists guidelines whose title or number matches, then the sections as now for the rest.
+- AC-I (Claude, 18 Dec 2026, from a second whole-app check): the Mentoring page called Learn
+  next "Guidelines to learn" and said it holds 5; it now says Learn next and its real limit (10,
+  NV-L, MV-S). The empty Learn next screen names every way in (a verbal scenario's Finish and a
+  Skills entry's Guidelines to learn too). Links drawn as small buttons on the Skills pages look
+  like buttons (no underline). Open questions from the check: AC-E to AC-H, plan 8.3.
 - UR-D (owner, 13 Dec 2026, UX review item 3, "'To revisit' / 'Done' + top"): the buttons above.
   Claude, to match: the list filters, ring legend, Learn next and Settings say "To revisit" and
   "Done" too ("Revisit after Done"); a Guideline of the day counted by a mark stays counted
