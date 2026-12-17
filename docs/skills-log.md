@@ -2,14 +2,20 @@
 
 The Skills tab (feature 30, NV-D in `docs/navigation.md`): a quick personal log of skills done,
 medicines given and guidelines used, on real jobs, in scenarios and on manikins, feeding back into
-study. **Built on `dev` 17 Dec 2026, waiting for the owner on the preview.** It is a study and
-currency tool, not patient documentation: every entry is quick, and anything that only
-documentation needs is left out.
+study. **Built on `dev` 17 Dec 2026, with the additions SK-W to SK-AE the same day; waiting for
+the owner on the preview.** It is a study and currency tool, not patient documentation: every
+entry is quick, and anything that only documentation needs is left out. The additions came from
+a look at other logbooks (SnapMedic, the College of Paramedicine and ParaFolio CPD trackers,
+CFR Skills Logbook, procedure logbooks with supervisor sign-off, entrustment scales, and
+Te Kaunihera's CPD record template).
 
 Code: `src/skillsLog.js` (pure logic, `tests/skillsLog.test.js`), `src/skillsLogState.js` (the
 draft, saving, the patient details on the phone), `src/skillsEvents.js` (taps and typing),
-`src/views/skillsView.js` (both screens), `content/skills-log.js` (the editable skills list and
-nudge periods). Behaviour: `tests/skillsTab.test.js`.
+`src/views/skillsView.js` (both screens), `content/skills-log.js` (the editable skills list, nudge periods and suggested practice
+targets), `src/views/skillsExtrasView.js` (targets, numbers, gaps, the learning card, the mentor
+check), and the learning log: `src/learningLog.js` (pure, `tests/learningLog.test.js`),
+`src/learningLogState.js`, `src/learningEvents.js`, `src/views/learningLogView.js`. Behaviour:
+`tests/skillsTab.test.js`; the mentoring page's Skill checks in `tests/mentoring.test.js`.
 
 ## Storage (SK-K, SK-R)
 
@@ -92,15 +98,79 @@ splinting, C-spine immobilisation, haemorrhage control, assisting a birth, newbo
 resuscitation), each linked to its guideline. A skill's id never changes once used. Editors will
 change the list and the nudge periods on the reworked editor page (plan 8.5 item 7).
 
-## Also planned
+## How a skill was done (SK-W, SK-X, SK-Y)
 
-- A reflection prompt after each entry (what went well, what to do differently).
-- Case-mix gaps: guidelines never met on a job or scenario, offered for study.
-- A CPD export (PDF) grouped by entry type, for Paramedic Council recertification.
-- Preceptor sign-off for graduates and supervised paramedics (may link to the mentoring space).
-- Stats: entries per month, skill counts, success rates.
-- Templates for common jobs (recent skills and medicines are already chips).
-- A warning when free text looks like it names or identifies someone.
+On a Job, each skill has optional chips: Observed · Did it with direct help · Did it, supervised ·
+Did it on my own · I supervised it, all five for a Graduate or a Supervised Paramedic, only "I
+supervised it" for other roles. Choosing Offsider (mentoring) makes skills with no level "I
+supervised it" (and back). A skill supervised counts apart (its own eye icon and count in All
+skills, filed with Practised, in the Practised tile) and, like an observed one, counts as
+practice, not as done on a patient, so it never resets "Not on a patient".
+
+## Mentor skill checks (SK-AE)
+
+A saved Job or Simulation entry with skills has "Ask your mentor to confirm": with one mentor it
+is sent at once, with several the learner picks one. It becomes a `skill_check` item in the
+pair's mentoring space (`mentoring_items`, no access rule changed) holding the date, type, role
+and each skill's name, level, attempts and success; never the patient. The entry keeps
+`checkSent`; the Skills home reads the checks once per account and shows "Sent to your mentor" or
+"Confirmed by your mentor ✓". The mentor confirms under Skill checks in the Mentoring tab
+(`docs/mentoring.md`).
+
+## Practice targets (SK-Z)
+
+Off until the learner sets one: "Practice targets" (folded, on the Skills home) lists every
+listed skill with Off or every 1, 2, 3, 6 or 12 months, the suggestion marked (`practiceTargets`
+in `content/skills-log.js`: 3 months for intubation, RSI, cricothyroidotomy and laryngoscopy,
+6 for most, 12 for everyday skills). Practice is anything but talking it through. A target due
+(or never practised) comes first under Worth a refresh: "Your target: every 3 months · last 4
+months ago". In-app only. Kept in the learner's settings entry (`skill-log-settings`, synced).
+
+## Your numbers (SK-AA) and Not met yet (SK-AC)
+
+- **Your numbers** (folded): 3 months, 12 months or All, and a role when more than one is logged;
+  entries per month for the last six months (bars with their counts); each skill attempted on a
+  job or a manikin (not observed, not talked through) with times, successful and first-attempt
+  success.
+- **Not met yet** (folded): guidelines never linked to a Job or Scenario entry, those with a
+  scenario first, five at a time ("Show others"), each with "Run a scenario" and "Add to Learn
+  next".
+
+## Repeat last and the identifying-text check (SK-AD)
+
+- "Repeat last" (beside + Log) starts a new entry like the newest: type, role, crew, skills (one
+  successful attempt each, levels as the crew sets them), medicines (doses filled again) and
+  guidelines added by hand; never the patient.
+- Saving a skills or learning entry whose text looks like an NHI, a date, a date of birth, a
+  phone number, a title and name ("Mrs Smith") or a street address asks first: "Go back and
+  change it" or "Save anyway".
+
+## Learning log (SK-AB)
+
+Optional, on the Skills home as a card (this APC year's hours and culture hours) and its own page,
+`#learning-log`. It never says what counts: "Your own record, laid out like Te Kaunihera's CPD
+template. Te Kaunihera decides what counts."
+
+- **An entry** (`#learning-log-entry`): title, provider, date, time (hours and a quarter hour),
+  one of the template's five domains, Relates to culture, Certificate received, what it was, an
+  optional reflection (What did I learn? How will it change my practice? What further learning
+  do I need?) and guidelines, each with "Add to Learn next". Needs a title, a time and a domain.
+- **Offered** (never added without the learner): after saving a Simulation or Scenario skills
+  entry ("Add to learning log" beside "Saved."), after the learner's own scenario run (What
+  next), and from each mentoring debrief (`#learning-log-debrief`); prefilled, all changeable.
+  "+ Add" for anything else.
+- **The page:** the APC year (1 April to 31 March, ‹ › between years), its totals, the entries,
+  Download CSV (the template's columns) and Print or save as PDF (a printed table only), and
+  "Your own target (optional)": whole hours, which the totals then show against. The app never
+  states the Council's figure.
+- Entries are synced skills-log entries of type `learning` (the tracker skips them).
+
+## Still planned
+
+- The skills list, nudge periods and suggested targets on the reworked editor page (8.5 item 7);
+  practice targets possibly set by a manager later (SK-Z).
+- Possible later: a push reminder when a practice target falls due (needs the reminder sender
+  changed); certificate photos (would need storage, SEC-F).
 
 ## Decisions
 
@@ -166,3 +236,30 @@ change the list and the nudge periods on the reworked editor page (plan 8.5 item
 - SK-U (owner, 17 Dec 2026): "searching a drug should be drug first then indication from there".
 - SK-V (owner, 17 Dec 2026): "the guidelines should start collapsed to make navigation easier";
   the whole Guidelines section folds, its heading giving the count.
+- SK-W (owner, 17 Dec 2026): supervision steps "Observed · Did it with direct help · Did it,
+  supervised · Did it on my own" for a Graduate and a Supervised Paramedic, "but we need some way
+  for people to log a skill they directly supervised" (rejected: three steps; five-step
+  entrustment scale).
+- SK-X (owner, 17 Dec 2026): "I supervised it" as a fifth step for every role, suggested as the
+  offsider, counted apart "but I think it should be equivalent to doing it in simulation"
+  (rejected: counted as done; a separate Supervised tile).
+- SK-Y (Claude, 17 Dec 2026, closest to SK-X): "Observed" on a Job also counts as practice, not as
+  done on a patient; levels are offered on Jobs only.
+- SK-Z (owner, 17 Dec 2026): practice targets, "currently optional. In future possibly a manager
+  function": the learner opts in per skill, suggested periods marked, in-app only (rejected:
+  suggested ones on by default; push reminders).
+- SK-AA (owner, 17 Dec 2026, "yep"): stats: range and role, entries per month, success and
+  first-attempt success per skill.
+- SK-AB (owner, 17 Dec 2026): a learning log in the template's format, "but make it optional, I'm
+  cautious about saying it counts as CPD as I'm not an authority": named Learning log, totals
+  with the learner's own target only (rejected: the template's 25/30 h figures; no targets),
+  offered after practice, scenarios and debriefs (rejected: also after quizzes; manual only).
+  Claude: the own target sits on the learning log page rather than in Settings, beside the
+  totals it changes; certificates are yes/no, no uploads.
+- SK-AC (owner, 17 Dec 2026, "yep"): case-mix gaps, called "Not met yet", met meaning a Job or
+  Scenario entry linked the guideline (Claude: manikin practice is not meeting a case).
+- SK-AD (owner, 17 Dec 2026, "yep"): Repeat last (in place of job templates) and the
+  identifying-text check, which asks rather than blocks.
+- SK-AE (owner, 17 Dec 2026): mentor confirmation "can work into the mentoring tab": a
+  `skill_check` kind (the owner approved adding it to the live table, applied 17 Dec 2026), only
+  what the mentee sends, confirmed by the mentor only.

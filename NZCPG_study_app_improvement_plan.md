@@ -81,7 +81,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice, `docs/skills-log.md` | Built on `dev` 17 Dec 2026 (SK-A to SK-V); waits for the owner on the preview |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log, `docs/skills-log.md` | Built on `dev` 17 Dec 2026 (SK-A to SK-AE; `skill_check` kind added to the live table); waits for the owner on the preview |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
@@ -147,7 +147,14 @@ says it is done.
     Skills, then + Log. Log a Job with a skill, a medicine (check the dose filled in, then pick
     Child and an age and check it changes) and the patient details; Save. Check the tracker's
     tiles and rows, open the entry again (the patient details are there), then delete it. Run a
-    scenario, Finish, save, and try "Log it in Skills". Say "release" when happy, or what to change.
+    scenario, Finish, save, and try "Log it in Skills". Then the additions (SK-W to SK-AE): set
+    Role to Graduate on a Job and pick how a skill was done; tap Offsider (mentoring) and add a
+    skill (it shows "I supervised it"); save and check the eye count in All skills. Open the
+    entry and tap "Ask your mentor to confirm" (needs a mentor linked), then confirm it as the
+    mentor under Mentoring › Skill checks. Try Repeat last; type "Mrs Smith" in a complication
+    and Save (it asks). Open Practice targets and set one; open Your numbers and Not met yet.
+    Save a Simulation, tap "Add to learning log", fill in a time and save; check Download CSV
+    and Print or save as PDF. Say "release" when happy, or what to change.
 
 **Guideline of the day (feature 33)**
 
@@ -335,9 +342,10 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    batch drafts reviewed by editors in the editor page.
 
 9. Skills log (feature 30, `docs/skills-log.md`): built on `dev` 17 Dec 2026 (form A, tracker C,
-   SK-L to SK-V), waiting for the owner on the preview (8.4 item 29). Next chat (owner, 17 Dec
-   2026): look at existing skills trackers and logbooks for features to integrate or ideas to use,
-   and bring them to the owner as options. Later: the "Also planned" list in its doc, and the
-   skills list and nudge periods on the reworked editor page (8.5 item 7).
+   SK-L to SK-V), then the same day the additions from the logbook research (SK-W to SK-AE:
+   supervision levels, mentor skill checks, practice targets, numbers, Not met yet, Repeat last,
+   the identifying-text check and the optional learning log); waiting for the owner on the
+   preview (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
+   and suggested targets on the reworked editor page (8.5 item 7).
 
 Open owner questions: none.

@@ -160,4 +160,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   typed dose is a deviation; status at hospital only after a transport; Save uploads the entry
   without the patient (kept on the phone) and ticks Learn next; tiles, split per skill and
   filters; an entry reopens with its patient and deletes everywhere; a finished scenario offers
-  "Log it in Skills", prefilled and talked through. By hand on a phone: the screens look right.
+  "Log it in Skills", prefilled and talked through. Additions (SK-W to SK-AE): a saved Scenario
+  offers the learning log, which needs a time and shows the APC year's totals, CSV and print; a
+  Graduate rates each skill (five steps), the offsider's skills are "I supervised it" and count
+  apart, not done; Repeat last; text that may identify someone is asked about; practice targets
+  are opt-in and show under Worth a refresh; Your numbers and Not met yet open. The mentoring page
+  (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. By hand on a phone:
+  the screens look right.

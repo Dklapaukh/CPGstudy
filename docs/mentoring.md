@@ -32,7 +32,12 @@ owner has tried it (MS-J).
     template; after a job either adds a few notes under them, and picks guidelines to review
     from the real guidelines (searchable boxes; anything else is refused). The guidelines open
     in the study app, and buttons add them to the mentee's, the mentor's or both "Guidelines to
-    learn" lists (at most 10 each, as the app; 5 until MV-S).
+    learn" lists (at most 10 each, as the app; 5 until MV-S). Each debrief has "Add to my
+    learning log ›" (SK-AB, `docs/skills-log.md`).
+  - **Skill checks** (SK-AE, `docs/skills-log.md`): skills-log entries the mentee sent from
+    their Skills tab (date, type, role, each skill with how it was done; never the patient),
+    open first. Only the mentor sees Confirm; the mentee sees "Waiting" or "Confirmed". No add
+    button and no Change (kind `skill_check`, added to the live table 17 Dec 2026).
   - **Scenarios:** Level 1 to 5 chips, starting on the level of the mentee's newest run (else
     Level 1); the level's progress; the **recommended** scenario, the next not run in the
     level's order as the study app works it out (benchmark set first, `levelOrder`, MS-U); then,
