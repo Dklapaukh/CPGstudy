@@ -20,7 +20,27 @@ import { escapeHtml } from '../logic.js';
 const DONE_LABELS = {
   [KIND.DISCUSS]: ['Mark as discussed', 'Discussed ✓'],
   [KIND.GOAL]: ['Mark as achieved', 'Achieved ✓'],
+  [KIND.SKILL_CHECK]: ['Confirm', 'Confirmed ✓'],
 };
+
+/**
+ * A skill check (SK-AE): the entry's date, type and role, then each skill with how it was done,
+ * its attempts and whether it worked. Nothing about the patient is ever sent.
+ */
+function skillCheckContentHtml(body) {
+  const skills = (Array.isArray(body.skills) ? body.skills : [])
+    .map((skill) => {
+      const how = textOf(skill.level) ? ` · ${escapeHtml(skill.level)}` : '';
+      const tries =
+        Number(skill.attempts) > 0
+          ? ` · ${Number(skill.attempts)} attempt${Number(skill.attempts) === 1 ? '' : 's'}${skill.success ? ', successful' : ''}`
+          : '';
+      return `<li><b>${escapeHtml(textOf(skill.name))}</b>${how}${tries}</li>`;
+    })
+    .join('');
+  const what = [textOf(body.type), textOf(body.role)].filter(Boolean).map(escapeHtml).join(' · ');
+  return `<h3>${readableDate(body.date)}${what ? ` · ${what}` : ''}</h3><ul class="ms-skills">${skills}</ul>`;
+}
 
 /** A goal's title, target date, what it means (or its SMART parts) and its check-ins. */
 function goalContentHtml(body) {
@@ -97,7 +117,11 @@ function reviewGuidelinesHtml(item, view, isPrinted = false) {
 const debriefContentHtml = (item, view, isPrinted = false) =>
   `<h3>Job on ${readableDate(item.body.date)}</h3>${(item.body.notes || [])
     .map((note) => `<h4>${escapeHtml(textOf(note.heading))}</h4>${paragraphs(textOf(note.text))}`)
-    .join('')}${reviewGuidelinesHtml(item, view, isPrinted)}`;
+    .join('')}${reviewGuidelinesHtml(item, view, isPrinted)}${
+    isPrinted
+      ? ''
+      : '<p><a class="ms-link-button" href="./#learning-log-debrief">Add to my learning log ›</a></p>'
+  }`;
 
 /** A to-discuss item: what to talk about, and the answer once recorded (MS-L). */
 function discussContentHtml(item) {
@@ -141,15 +165,23 @@ export function itemContentHtml(item, view, isPrinted = false) {
       return resourceContentHtml(body);
     case KIND.STRUCTURE:
       return `<h3>${escapeHtml(textOf(body.title))}</h3>${stepsListHtml(structureSteps(body))}`;
+    case KIND.SKILL_CHECK:
+      return skillCheckContentHtml(body);
     default:
       return paragraphs(textOf(body.text));
   }
 }
 
-/** The main button of a card: record the answer, or mark as discussed or achieved. */
-function mainButtonHtml(item) {
+/**
+ * The main button of a card: record the answer, or mark as discussed or achieved; a skill
+ * check is confirmed by the mentor only, and the mentee sees where it is up to (SK-AE).
+ */
+function mainButtonHtml(item, view) {
   if (item.kind === KIND.DISCUSS && !item.done) {
     return button('answer', 'Record the answer', idData(item));
+  }
+  if (item.kind === KIND.SKILL_CHECK && !view.pair.isMentor) {
+    return `<p class="ms-muted">${item.done ? 'Confirmed by your mentor ✓' : 'Waiting for your mentor'}</p>`;
   }
   const labels = DONE_LABELS[item.kind];
   if (!labels) return '';
@@ -170,8 +202,8 @@ export function itemCardHtml(item, view) {
     ${itemContentHtml(item, view)}
     ${author ? `<p class="ms-byline">Added by ${escapeHtml(author)}</p>` : ''}
     ${item.kind === KIND.GOAL && !item.done ? checkinFormHtml(item, view) : ''}
-    <div class="ms-card__buttons">${mainButtonHtml(item)}
-      ${button('edit', 'Change', idData(item), 'ms-link-button')}
+    <div class="ms-card__buttons">${mainButtonHtml(item, view)}
+      ${item.kind === KIND.SKILL_CHECK ? '' : button('edit', 'Change', idData(item), 'ms-link-button')}
       ${button('delete', 'Delete', idData(item), 'ms-link-button ms-link-button--danger')}</div>
   </article>`;
 }

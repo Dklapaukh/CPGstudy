@@ -32,6 +32,7 @@ export const SECTIONS = [
   { id: 'timeline', name: 'Timeline', kind: KIND.SESSION },
   { id: 'goals', name: 'Goals', kind: KIND.GOAL },
   { id: 'debriefs', name: 'Debriefs', kind: KIND.DEBRIEF },
+  { id: 'checks', name: 'Skill checks', kind: KIND.SKILL_CHECK },
   { id: 'scenarios', name: 'Scenarios' },
   { id: 'structure', name: 'Structure', kind: KIND.STRUCTURE },
   { id: 'resources', name: 'Resources', kind: KIND.RESOURCE },
@@ -47,11 +48,17 @@ const ADD_LABELS = {
   [KIND.MENTOR_NOTE]: 'Add a note',
 };
 const INTROS = {
+  [KIND.SKILL_CHECK]:
+    'Skills the mentee logged in their Skills tab and asked you to confirm: what they did and how ' +
+    '(no patient details). Confirming is your word that it matches what you saw.',
   [KIND.STRUCTURE]:
     'The assessment and clinical reasoning processes you use together, step by step: for ' +
     'example your primary survey, or how you talk through a differential.',
 };
 const EMPTY_TEXT = {
+  [KIND.SKILL_CHECK]:
+    'Nothing to confirm yet. The mentee sends an entry from their Skills tab: open it, then ' +
+    '“Ask your mentor to confirm”.',
   [KIND.DISCUSS]: 'Nothing to discuss yet. Either of you can add things here.',
   [KIND.GOAL]: 'No goals yet. Set one together.',
   [KIND.DEBRIEF]: 'No debriefs yet. Add a few notes together after a job.',
@@ -107,6 +114,7 @@ function navHtml(view) {
   const counts = {
     [KIND.DISCUSS]: openCount(view.items, KIND.DISCUSS),
     [KIND.GOAL]: openCount(view.items, KIND.GOAL),
+    [KIND.SKILL_CHECK]: openCount(view.items, KIND.SKILL_CHECK),
   };
   const tabs = sectionsFor(view.pair.isMentor)
     .map((section) => {
@@ -167,6 +175,10 @@ function summaryOf(sectionId, view) {
     goals: () =>
       `${goals.length} open${nextDue ? ` · next by ${readableDate(nextDue.body.due)}` : ''}`,
     debriefs: () => (latestDebrief ? `Last ${readableDate(latestDebrief.body.date)}` : 'None yet'),
+    checks: () =>
+      open(KIND.SKILL_CHECK).length
+        ? `${open(KIND.SKILL_CHECK).length} to confirm`
+        : 'None waiting',
     scenarios: () => scenariosRunText(view.scenarios),
     structure: () => countText(all(KIND.STRUCTURE).length, 'structure', 'structures', 'None yet'),
     resources: () => countText(all(KIND.RESOURCE).length, 'resource', 'resources', 'None yet'),
@@ -388,7 +400,7 @@ function listSectionHtml(section, view) {
   return `<section class="ms-section">
     <div class="ms-section__head"><h2>${section.name}</h2></div>${intro}
     ${section.kind === KIND.DEBRIEF ? headingsFormHtml(view) : ''}
-    ${addFormHtml(section.kind, view)}<div class="ms-list">${list}</div></section>`;
+    ${ADD_LABELS[section.kind] ? addFormHtml(section.kind, view) : ''}<div class="ms-list">${list}</div></section>`;
 }
 
 /** The open section's markup. */

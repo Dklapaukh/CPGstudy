@@ -834,6 +834,11 @@
   --colour-green-soft: #dcf1f7;
   --colour-accent-text: #0b6f8c;
 }
+.ms-tone--checks {
+  --colour-green: #1f6f78;
+  --colour-green-soft: #e2f1f2;
+  --colour-accent-text: #1f6f78;
+}
 .ms-tone--notes {
   --colour-green: #4a5260;
   --colour-green-soft: #e9ebef;
@@ -862,6 +867,10 @@
 :root[data-theme='dark'] .ms-tone--resources {
   --colour-green-soft: #14303a;
   --colour-accent-text: #6ccbe6;
+}
+:root[data-theme='dark'] .ms-tone--checks {
+  --colour-green-soft: #1d3436;
+  --colour-accent-text: #8fd0d6;
 }
 :root[data-theme='dark'] .ms-tone--notes {
   --colour-green-soft: #2a2f35;
@@ -972,4 +981,13 @@
     color: #000 !important;
     background: none !important;
   }
+}
+
+/* A skill check's skills (SK-AE). */
+.ms-skills {
+  margin: 0.4rem 0;
+  padding-left: 1.2rem;
+}
+.ms-skills li {
+  margin-bottom: 0.25rem;
 }

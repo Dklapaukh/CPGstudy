@@ -29,6 +29,8 @@ import { renderQueueScreen, refreshQueueViews } from './views/queueView.js';
 import { renderActivities } from './views/activitiesView.js';
 import { renderSkills, renderSkillForm } from './views/skillsView.js';
 import { startDraft } from './skillsLogState.js';
+import { loadSkillChecksOnce } from './skillsEvents.js';
+import { routeLearning } from './learningEvents.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
@@ -54,6 +56,9 @@ import {
   ACTIVITIES_HASH,
   SKILLS_HASH,
   SKILL_LOG_HASH,
+  LEARNING_HASH,
+  LEARNING_FORM_HASH,
+  LEARNING_DEBRIEF_HASH,
   MENTORING_DEMO_HASH,
   TAB,
   DEMO_TRACKER_LABEL,
@@ -124,6 +129,8 @@ function clearOpenTracker() {
   state.sortQuiz = null;
   state.medicineTest = null;
   state.skillDraft = null;
+  state.skillChecks = null;
+  state.learningDraft = null;
   clearSavedSession();
 }
 
@@ -218,6 +225,10 @@ export function route() {
   } else if (id === SKILLS_HASH) {
     state.homeTab = TAB.SKILLS;
     renderSkills();
+    loadSkillChecksOnce(); // which entries a mentor confirmed (SK-AE)
+    window.scrollTo(0, 0);
+  } else if (id === LEARNING_HASH || id === LEARNING_FORM_HASH || id === LEARNING_DEBRIEF_HASH) {
+    routeLearning(id);
     window.scrollTo(0, 0);
   } else if (id === SKILL_LOG_HASH) {
     // A form opened by its address alone (a reload, a shared link) starts a new entry.
@@ -268,6 +279,8 @@ function loadTracker(key, label, remoteEntries, isAccount) {
   state.sortQuiz = null;
   state.medicineTest = null;
   state.skillDraft = null;
+  state.skillChecks = null;
+  state.learningDraft = null;
   state.pendingChanges = {};
   state.fullSyncDone = false;
   saveSession();

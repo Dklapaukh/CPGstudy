@@ -611,6 +611,78 @@ export const RECENT_PICKS = 5;
 // The Skills home lists this many entries before "Show all".
 export const ENTRIES_SHOWN = 10;
 export const AVERAGE_MONTH_MS = 30.44 * 24 * 60 * 60 * 1000;
+// How a skill was done (SK-W): learner-rated, offered to a Graduate and a Supervised Paramedic,
+// with "I supervised it" offered to every role (SK-X). Observed and supervised count as practice,
+// not as done on a patient (SK-X, SK-Y).
+export const SKILL_LEVELS = [
+  { id: 'observed', name: 'Observed' },
+  { id: 'help', name: 'Did it with direct help' },
+  { id: 'supervised', name: 'Did it, supervised' },
+  { id: 'own', name: 'Did it on my own' },
+  { id: 'supervisor', name: 'I supervised it' },
+];
+export const SUPERVISOR_LEVEL = 'supervisor';
+export const PRACTICE_LEVELS = ['observed', SUPERVISOR_LEVEL];
+export const LEVEL_ROLES = ['graduate', 'supervised'];
+// The learner's own settings for the log, one more synced entry: practice targets (SK-Z) and
+// the learning log's own target (SK-AB). Its note is not an entry, so the tracker skips it.
+export const SKILL_LOG_SETTINGS_ID = `${SKILL_LOG_ENTRY_PREFIX}settings`;
+// The practice-target periods a learner can choose, in months (SK-Z).
+export const TARGET_MONTHS = [1, 2, 3, 6, 12];
+// The stats' date ranges (SK-AA): months back, 0 for everything.
+export const STATS_RANGES = [
+  { id: '3', name: '3 months', months: 3 },
+  { id: '12', name: '12 months', months: 12 },
+  { id: 'all', name: 'All', months: 0 },
+];
+// The stats' entries-per-month chart shows this many months.
+export const STATS_MONTHS_SHOWN = 6;
+// Case-mix gaps (SK-AC): how many guidelines never met are offered at a time.
+export const GAPS_SHOWN = 5;
+// Asked before saving text that looks like it identifies someone (SK-AD).
+export const IDENTIFIER_QUESTION = (reason) => ({
+  question: 'This may identify someone',
+  detail: `${reason} Entries keep no names, NHI, addresses or dates of birth.`,
+  keepLabel: 'Go back and change it',
+  goLabel: 'Save anyway',
+});
+
+/* ---------- Learning log (SK-AB, docs/skills-log.md) ---------- */
+
+export const LEARNING_HASH = 'learning-log';
+export const LEARNING_FORM_HASH = 'learning-log-entry';
+// Opened from a debrief in the mentoring space: a new entry titled "Mentoring debrief".
+export const LEARNING_DEBRIEF_HASH = 'learning-log-debrief';
+export const LEARNING_TYPE = 'learning';
+// The domains of Te Kaunihera's CPD record template; each entry picks one.
+export const LEARNING_DOMAINS = [
+  { id: 'professional', name: 'Professional and ethical practice' },
+  { id: 'communication', name: 'Communication and collaboration' },
+  { id: 'evidence', name: 'Evidence-based practice' },
+  { id: 'safety', name: 'Safety and risk management' },
+  { id: 'clinical', name: 'Paramedic clinical practice' },
+];
+// Time is kept in 15-minute steps, as the template asks, up to 40 hours an entry.
+export const LEARNING_STEP_MINUTES = 15;
+export const LEARNING_MAX_MINUTES = 40 * 60;
+// The reflection's three prompts, from the template's guidance.
+export const REFLECTION_PROMPTS = [
+  { id: 'learned', label: 'What did I learn?' },
+  { id: 'change', label: 'How will it change my practice?' },
+  { id: 'further', label: 'What further learning do I need?' },
+];
+export const MAX_LEARNING_TEXT = 1200;
+export const LEARNING_NOTE =
+  'Your own record, laid out like Te Kaunihera’s CPD template. Te Kaunihera decides what counts.';
+export const LEARNING_DELETE_QUESTION = {
+  question: 'Delete this learning log entry?',
+  detail: 'It goes from every phone you use, and this can’t be undone.',
+  keepLabel: 'Keep it',
+  goLabel: 'Delete',
+};
+// The APC year runs 1 April to 31 March (month index 3 is April).
+export const APC_YEAR_START_MONTH = 3;
+
 // Asked before an entry is deleted (UR-M's own box).
 export const SKILLS_DELETE_QUESTION = {
   question: 'Delete this entry?',

@@ -16,6 +16,9 @@ import {
   CHILD_AGE_BANDS,
   AVERAGE_MONTH_MS,
   MAX_SKILL_LOG_TEXT,
+  SUPERVISOR_LEVEL,
+  PRACTICE_LEVELS,
+  SKILL_LEVELS,
 } from './constants.js';
 
 const TYPES = Object.values(ENTRY_TYPE);
@@ -55,6 +58,7 @@ export function syncedRecord(draft) {
       attempts: skill.attempts,
       success: skill.success,
       complication: shortText(skill.complication),
+      ...(skill.level ? { level: skill.level } : {}),
     })),
     guidelines: draft.guidelines.map(({ id, deviated, why }) => ({
       id,
@@ -68,6 +72,7 @@ export function syncedRecord(draft) {
     Object.assign(record, { setting: draft.setting, assessor: draft.assessor });
   }
   if (draft.scenarioId) record.scenarioId = draft.scenarioId;
+  if (draft.checkSent) record.checkSent = draft.checkSent;
   return record;
 }
 
@@ -114,17 +119,36 @@ export function levelForRole(roleId) {
   return role ? role.level : SKILL_ROLES.find((r) => r.id === DEFAULT_SKILL_ROLE).level;
 }
 
-/** Each skill's history: key -> { name?, counts by type, lastAny, lastReal, firstAny }. */
+/**
+ * The type a logged skill counts as (SK-X, SK-Y): a Job skill only observed, or supervised by
+ * the learner, counts as practice, like a Simulation; anything else counts as its entry's type.
+ */
+export function countedType(entry, item) {
+  if (entry.type === ENTRY_TYPE.JOB && PRACTICE_LEVELS.includes(item.level)) {
+    return ENTRY_TYPE.SIMULATION;
+  }
+  return entry.type;
+}
+
+/**
+ * Each skill's history: key -> { name?, counts by type (and supervised, SK-X), lastAny, lastReal,
+ * lastPractice (anything but talked through, for targets, SK-Z), firstAny }.
+ */
 export function skillActivity(logEntries) {
   const activity = {};
   logEntries.forEach((entry) => {
     entry.skills.forEach((item) => {
       const key = skillKey(item);
       const record = activity[key] || newActivity(item);
-      record.counts[entry.type] += 1;
+      const type = countedType(entry, item);
+      if (item.level === SUPERVISOR_LEVEL) record.counts.supervised += 1;
+      else record.counts[type] += 1;
       record.lastAny = Math.max(record.lastAny, entry.at);
       record.firstAny = Math.min(record.firstAny, entry.at);
-      if (entry.type === ENTRY_TYPE.JOB) record.lastReal = Math.max(record.lastReal, entry.at);
+      if (type === ENTRY_TYPE.JOB) record.lastReal = Math.max(record.lastReal, entry.at);
+      if (type !== ENTRY_TYPE.SCENARIO) {
+        record.lastPractice = Math.max(record.lastPractice, entry.at);
+      }
       activity[key] = record;
     });
   });
@@ -134,32 +158,54 @@ export function skillActivity(logEntries) {
 /** An empty history for one skill. */
 function newActivity(item) {
   const counts = Object.fromEntries(TYPES.map((type) => [type, 0]));
-  return { name: item.id ? '' : item.name, counts, lastAny: 0, lastReal: 0, firstAny: Infinity };
+  counts.supervised = 0;
+  return {
+    name: item.id ? '' : item.name,
+    counts,
+    lastAny: 0,
+    lastReal: 0,
+    lastPractice: 0,
+    firstAny: Infinity,
+  };
 }
 
 /** How many skills were logged of each type, for the tiles: { job, scenario, sim }. */
 export function typeTotals(logEntries) {
   const totals = Object.fromEntries(TYPES.map((type) => [type, 0]));
   logEntries.forEach((entry) => {
-    totals[entry.type] += entry.skills.length;
+    entry.skills.forEach((item) => {
+      totals[countedType(entry, item)] += 1;
+    });
   });
   return totals;
 }
+
+/** A level's words, or '' for none. */
+export const levelName = (levelId) =>
+  (SKILL_LEVELS.find((level) => level.id === levelId) || { name: '' }).name;
 
 /** Whole months between two times. */
 export const monthsBetween = (earlier, later) => Math.floor((later - earlier) / AVERAGE_MONTH_MS);
 
 /**
- * The skills worth a refresh (SK-J, SK-N), longest first: [{ key, kind, months }]. Only skills
- * logged at least once are nudged. kind 'refresh': nothing of any type for nudgeAfterMonths;
- * 'real': logged lately but not done on a patient for realUseAfterMonths (or never, once the
- * first log is that old).
+ * The skills worth a refresh (SK-J, SK-N, SK-Z): [{ key, kind, months, never?, target? }],
+ * practice targets first, then longest first. Only skills logged at least once are nudged,
+ * except a target, which is due from the start. kind 'target': a practice target due (nothing
+ * but talking it through for `targets[key]` months); 'refresh': nothing of any type for
+ * nudgeAfterMonths; 'real': logged lately but not done on a patient for realUseAfterMonths (or
+ * never, once the first log is that old).
  */
-export function needsAttention(activity, now, settings) {
-  return Object.entries(activity)
+export function needsAttention(activity, now, settings, targets = {}) {
+  const due = targetStatus(activity, targets, now)
+    .filter((status) => status.due)
+    .map(({ key, months, never, target }) => ({ key, kind: 'target', months, never, target }));
+  const dueKeys = due.map((nudge) => nudge.key);
+  const others = Object.entries(activity)
+    .filter(([key]) => !dueKeys.includes(key))
     .map(([key, record]) => attentionOf(key, record, now, settings))
     .filter(Boolean)
     .sort((a, b) => b.months - a.months);
+  return [...due.sort((a, b) => b.months - a.months), ...others];
 }
 
 /** One skill's nudge, or null. */
@@ -171,6 +217,134 @@ function attentionOf(key, record, now, { nudgeAfterMonths, realUseAfterMonths })
     return { key, kind: 'real', months: sinceReal, never: !record.lastReal };
   }
   return null;
+}
+
+/**
+ * Each practice target's state (SK-Z): [{ key, target, last, dueAt, due, months, never }] in
+ * the order of `targets`. Practice is anything but talking it through; a skill never practised
+ * is due at once.
+ */
+export function targetStatus(activity, targets, now) {
+  return Object.entries(targets || {})
+    .filter(([, target]) => target > 0)
+    .map(([key, target]) => {
+      const last = (activity[key] || {}).lastPractice || 0;
+      const dueAt = last ? last + target * AVERAGE_MONTH_MS : now;
+      return {
+        key,
+        target,
+        last,
+        dueAt,
+        due: dueAt <= now,
+        months: last ? monthsBetween(last, now) : Infinity,
+        never: !last,
+      };
+    });
+}
+
+/* ---------- Stats (SK-AA) ---------- */
+
+/** "2026-12" for a time, in the phone's own time zone. */
+export function monthKey(time) {
+  const date = new Date(time);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/** The entries in the stats' range: since `months` before now (0 for all) and of `role` ('' all). */
+export function entriesInRange(logEntries, now, months, role) {
+  const since = months ? now - months * AVERAGE_MONTH_MS : 0;
+  return logEntries.filter((entry) => entry.at >= since && (!role || entry.role === role));
+}
+
+/** Entries per month for the last `count` months, oldest first: [{ month, count }]. */
+export function entriesPerMonth(logEntries, now, count) {
+  const months = [];
+  const date = new Date(now);
+  for (let back = count - 1; back >= 0; back -= 1) {
+    months.push(monthKey(new Date(date.getFullYear(), date.getMonth() - back, 1).getTime()));
+  }
+  return months.map((month) => ({
+    month,
+    count: logEntries.filter((entry) => monthKey(entry.at) === month).length,
+  }));
+}
+
+/**
+ * Each skill's numbers where it was attempted (a Job or a Simulation, not talked through or only
+ * watched): [{ key, name?, times, attempts, successes, firstTime }], most times first. A success
+ * at the first attempt is firstTime.
+ */
+export function skillNumbers(logEntries) {
+  const numbers = {};
+  logEntries
+    .filter((entry) => entry.type !== ENTRY_TYPE.SCENARIO)
+    .forEach((entry) => {
+      entry.skills
+        .filter((item) => item.attempts > 0 && item.level !== 'observed')
+        .forEach((item) => {
+          const key = skillKey(item);
+          const row = numbers[key] || {
+            key,
+            name: item.id ? '' : item.name,
+            times: 0,
+            attempts: 0,
+            successes: 0,
+            firstTime: 0,
+          };
+          row.times += 1;
+          row.attempts += item.attempts;
+          if (item.success) row.successes += 1;
+          if (item.success && item.attempts === 1) row.firstTime += 1;
+          numbers[key] = row;
+        });
+    });
+  return Object.values(numbers).sort((a, b) => b.times - a.times);
+}
+
+/** A share as a whole percent, or '–' when there is nothing to share. */
+export const percentOf = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : '–');
+
+/* ---------- Case-mix gaps (SK-AC) ---------- */
+
+/** The guidelines met on a Job or in a Scenario: a Set of ids. */
+export function metGuidelines(logEntries) {
+  const met = new Set();
+  logEntries
+    .filter((entry) => entry.type === ENTRY_TYPE.JOB || entry.type === ENTRY_TYPE.SCENARIO)
+    .forEach((entry) => entry.guidelines.forEach(({ id }) => met.add(id)));
+  return met;
+}
+
+/** The guideline ids (in their order) never met, leaving out those in `skip`. */
+export const caseMixGaps = (guidelineIds, met, skip = []) =>
+  guidelineIds.filter((id) => !met.has(id) && !skip.includes(id));
+
+/* ---------- Text that may identify someone (SK-AD) ---------- */
+
+const IDENTIFIER_CHECKS = [
+  // An NHI: three letters (no I or O) then four digits, or the newer two digits and two letters.
+  {
+    pattern: /\b[A-HJ-NP-Z]{3}(\d{4}|\d{2}[A-HJ-NP-Z]{2})\b/i,
+    reason: 'It looks like it has an NHI number.',
+  },
+  { pattern: /\b\d{1,2}[/.-]\d{1,2}[/.-](19|20)?\d{2}\b/, reason: 'It looks like it has a date.' },
+  { pattern: /\b(dob|d\.o\.b|born)\b/i, reason: 'It mentions a date of birth.' },
+  { pattern: /(\d[\s-]?){7,}/, reason: 'It looks like it has a phone number.' },
+  {
+    pattern: /\b(?:[Mm]rs?|[Mm]s|[Mm]iss|[Dd]r)\.?\s+[A-Z][a-z]/,
+    reason: 'It looks like it has someone’s name.',
+  },
+  {
+    pattern:
+      /\b\d+[a-z]?\s+[A-Z][a-z]+\s+(st|street|rd|road|ave|avenue|place|pl|cres|crescent|drive|dr|lane|ln|terrace|tce|way)\b/i,
+    reason: 'It looks like it has an address.',
+  },
+];
+
+/** Why a piece of text may identify someone, or '' when nothing looks like it does. */
+export function identifierReason(text) {
+  const found = IDENTIFIER_CHECKS.find((check) => check.pattern.test(String(text || '')));
+  return found ? found.reason : '';
 }
 
 /** "today", "yesterday", "3 days ago", "2 weeks ago", "4 months ago", or "never" for 0. */

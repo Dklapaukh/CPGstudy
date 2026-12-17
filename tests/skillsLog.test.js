@@ -24,6 +24,15 @@ import {
   paediatricDoseTables,
   childDoseLines,
   takesChildDoses,
+  levelName,
+  targetStatus,
+  entriesInRange,
+  entriesPerMonth,
+  skillNumbers,
+  percentOf,
+  metGuidelines,
+  caseMixGaps,
+  identifierReason,
 } from '../src/skillsLog.js';
 import {
   SKILL_LOG_ENTRY_PREFIX,
@@ -154,7 +163,7 @@ test('the tracker counts each type apart and keeps the last real use (SK-J)', ()
     [ENTRY_TYPE.SCENARIO, 0, ['io']],
   ]);
   const activity = skillActivity(log);
-  assert.deepEqual(activity.io.counts, { job: 1, scenario: 1, sim: 1 });
+  assert.deepEqual(activity.io.counts, { job: 1, scenario: 1, sim: 1, supervised: 0 });
   assert.equal(activity.io.lastAny, NOW);
   assert.equal(activity.io.lastReal, NOW - 2 * DAY);
   assert.equal(activity.bvm.lastReal, 0);
@@ -236,4 +245,132 @@ test('a child dose comes from the 7.2 table of their band; 14-15 has none', () =
   assert.ok(takesChildDoses({ ageBand: 'child', childBand: '1' }));
   assert.ok(!takesChildDoses({ ageBand: 'child', childBand: '14-15' }));
   assert.ok(!takesChildDoses({ ageBand: '25-39' }));
+});
+
+/* ---------- Supervision levels, targets, stats, gaps (SK-W to SK-AD) ---------- */
+
+const entryOf = (type, at, skills, extra = {}) => ({
+  type,
+  at,
+  role: 'graduate',
+  skills,
+  meds: [],
+  guidelines: [],
+  ...extra,
+});
+
+test('a level is kept; observed or supervised on a Job count as practice (SK-W, SK-X, SK-Y)', () => {
+  const draft = draftWith({ skills: [{ id: 'iv', attempts: 1, success: true, level: 'help' }] });
+  assert.equal(syncedRecord(draft).skills[0].level, 'help');
+  assert.equal(
+    'level' in syncedRecord(draftWith({ skills: [{ id: 'iv', attempts: 1 }] })).skills[0],
+    false,
+  );
+  const entries = [
+    entryOf(ENTRY_TYPE.JOB, NOW - DAY, [
+      { id: 'iv', attempts: 1, success: true, level: 'supervisor' },
+    ]),
+    entryOf(ENTRY_TYPE.JOB, NOW - 2 * DAY, [
+      { id: 'iv', attempts: 1, success: true, level: 'observed' },
+    ]),
+    entryOf(ENTRY_TYPE.JOB, NOW - 3 * DAY, [
+      { id: 'iv', attempts: 1, success: true, level: 'own' },
+    ]),
+  ];
+  const iv = skillActivity(entries).iv;
+  assert.deepEqual(iv.counts, { job: 1, scenario: 0, sim: 1, supervised: 1 });
+  assert.equal(iv.lastReal, NOW - 3 * DAY, 'only the one done on a patient is real use');
+  assert.equal(iv.lastPractice, NOW - DAY);
+  assert.deepEqual(typeTotals(entries), { job: 1, scenario: 0, sim: 2 });
+  assert.equal(levelName('supervisor'), 'I supervised it');
+});
+
+test('a practice target is due after its months, and at once when never practised (SK-Z)', () => {
+  const month = AVERAGE_MONTH_MS;
+  const entries = [
+    entryOf(ENTRY_TYPE.SIMULATION, NOW - 4 * month, [{ id: 'ett', attempts: 1, success: true }]),
+    entryOf(ENTRY_TYPE.SCENARIO, NOW - DAY, [{ id: 'ett', attempts: 0, success: false }]),
+    entryOf(ENTRY_TYPE.JOB, NOW - DAY, [{ id: 'cpr', attempts: 1, success: true }]),
+  ];
+  const activity = skillActivity(entries);
+  const status = targetStatus(activity, { ett: 3, cpr: 3, cric: 6 }, NOW);
+  assert.deepEqual(
+    status.map(({ key, due, never }) => [key, due, never]),
+    [
+      ['ett', true, false],
+      ['cpr', false, false],
+      ['cric', true, true],
+    ],
+    'talking it through is not practice',
+  );
+  const nudges = needsAttention(activity, NOW, skillsLogSettings, { ett: 3, cric: 6 });
+  assert.deepEqual(
+    nudges.map(({ key, kind }) => [key, kind]),
+    [
+      ['cric', 'target'],
+      ['ett', 'target'],
+    ],
+    'targets first, and a skill with a target due is not nudged twice',
+  );
+});
+
+test('stats: entries in range by role, per month, success and first-attempt success (SK-AA)', () => {
+  const entries = [
+    entryOf(ENTRY_TYPE.JOB, NOW - DAY, [{ id: 'iv', attempts: 1, success: true }]),
+    entryOf(ENTRY_TYPE.JOB, NOW - 40 * DAY, [{ id: 'iv', attempts: 3, success: true }], {
+      role: 'paramedic',
+    }),
+    entryOf(ENTRY_TYPE.SIMULATION, NOW - 400 * DAY, [{ id: 'iv', attempts: 2, success: false }]),
+    entryOf(ENTRY_TYPE.SCENARIO, NOW - DAY, [{ id: 'iv', attempts: 0, success: false }]),
+  ];
+  assert.equal(entriesInRange(entries, NOW, 3, '').length, 3);
+  assert.equal(entriesInRange(entries, NOW, 0, 'graduate').length, 3);
+  assert.equal(entriesInRange(entries, NOW, 12, 'paramedic').length, 1);
+  const months = entriesPerMonth(entries, NOW, 3);
+  assert.deepEqual(
+    months.map((month) => month.month),
+    ['2026-10', '2026-11', '2026-12'],
+  );
+  assert.equal(months[2].count, 2);
+  const [iv] = skillNumbers(entries);
+  assert.deepEqual(
+    { times: iv.times, attempts: iv.attempts, successes: iv.successes, firstTime: iv.firstTime },
+    { times: 3, attempts: 6, successes: 2, firstTime: 1 },
+  );
+  assert.equal(percentOf(2, 3), '67%');
+  assert.equal(percentOf(0, 0), '–');
+});
+
+test('case-mix gaps: guidelines never met on a Job or in a Scenario (SK-AC)', () => {
+  const entries = [
+    entryOf(ENTRY_TYPE.JOB, NOW, [], { guidelines: [{ id: 'cpg-3-14' }] }),
+    entryOf(ENTRY_TYPE.SCENARIO, NOW, [], { guidelines: [{ id: 'cpg-2-5' }] }),
+    entryOf(ENTRY_TYPE.SIMULATION, NOW, [], { guidelines: [{ id: 'cpg-9-2' }] }),
+  ];
+  const met = metGuidelines(entries);
+  assert.deepEqual(
+    caseMixGaps(['cpg-2-5', 'cpg-3-14', 'cpg-9-2', 'cpg-1-1'], met, ['cpg-1-1']),
+    ['cpg-9-2'],
+    'manikin practice is not meeting a case',
+  );
+});
+
+test('text that may identify someone is caught; clinical text is not (SK-AD)', () => {
+  [
+    'NHI ZZZ0016',
+    'zab12cd',
+    'born 12/03/1980',
+    'DOB given',
+    'called 021 123 4567',
+    'Mrs Smith',
+    '14 Queen Street',
+  ].forEach((text) => assert.ok(identifierReason(text), text));
+  [
+    'Chest pain, STEMI',
+    'GCS 14, BGL 5.6',
+    '2 attempts at IO',
+    'ETCO2 35',
+    'Dr on scene',
+    'Lt radius',
+  ].forEach((text) => assert.equal(identifierReason(text), '', text));
 });

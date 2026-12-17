@@ -34,7 +34,10 @@ import {
   PAEDIATRIC_DOSES_GUIDELINE,
   CHILD_BAND,
   MAX_SKILL_ATTEMPTS,
+  SKILL_LOG_SETTINGS_ID,
+  SUPERVISOR_LEVEL,
 } from './constants.js';
+import { parseLogSettings, logSettingsNote } from './learningLog.js';
 
 /** Every skills-log entry of the open tracker, newest first. */
 export const logEntries = () => logEntriesFrom(state.entries);
@@ -131,17 +134,53 @@ export function startDraft({
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
     guidelinesOpen: false, // the Guidelines section starts folded (SK-V)
     formScroll: 0, // where the form was when the skills page opened
+    checkSent: 0, // when the learner asked their mentor to confirm it (SK-AE)
     message: '',
   };
 }
 
-/** A skill as first added: one attempt, a success. */
-const newSkillItem = (skill, talkedThrough) => ({
+/**
+ * A skill as first added: one attempt, a success; as the offsider on a Job, "I supervised it"
+ * (SK-X).
+ */
+const newSkillItem = (skill, talkedThrough, crew = '') => ({
   ...skill,
   attempts: talkedThrough ? 0 : 1,
   success: !talkedThrough,
   complication: '',
+  level: !talkedThrough && crew === 'offsider' ? SUPERVISOR_LEVEL : '',
 });
+
+/**
+ * "Repeat last entry" (SK-AD): a new entry like the newest one, its type, role, crew, skills
+ * (one successful attempt each), medicines (doses filled in again) and guidelines added by
+ * hand, dated now; never its patient. False when there is none.
+ */
+export function repeatLastEntry() {
+  const last = logEntries()[0];
+  if (!last) return false;
+  startDraft({ type: last.type, guidelineIds: [] });
+  const draft = state.skillDraft;
+  draft.role = last.role;
+  draft.crew = last.crew || 'oncare';
+  draft.setting = last.setting || '';
+  draft.skills = last.skills.map((item) =>
+    newSkillItem(
+      item.id ? { id: item.id } : { name: item.name },
+      last.type === ENTRY_TYPE.SCENARIO,
+      draft.crew,
+    ),
+  );
+  last.meds.forEach((medicine) => {
+    if (medicine.card) addMedicine(medicine.card);
+    else addOtherMedicine(medicine.medicine);
+  });
+  const fromItems = linkedGuidelineIds({ ...draft, extraGuidelines: [] });
+  draft.extraGuidelines = last.guidelines
+    .map(({ id }) => id)
+    .filter((id) => !fromItems.includes(id));
+  return true;
+}
 
 /** Opens a saved entry in the form. */
 export function editEntry(entryId) {
@@ -164,6 +203,7 @@ export function editEntry(entryId) {
     flags,
     patient: { ...emptyPatient(), ...(patientOf(entryId) || {}) },
     scenarioId: entry.scenarioId || '',
+    checkSent: entry.checkSent || 0,
   });
   return true;
 }
@@ -192,7 +232,8 @@ export function addSkill({ id = '', name = '' }) {
   );
   if (exists || (!id && !name.trim())) return;
   const skill = id ? { id } : { name: shortText(name.trim()) };
-  draft.skills.push(newSkillItem(skill, draft.type === ENTRY_TYPE.SCENARIO));
+  const crew = draft.type === ENTRY_TYPE.JOB ? draft.crew : '';
+  draft.skills.push(newSkillItem(skill, draft.type === ENTRY_TYPE.SCENARIO, crew));
 }
 
 /** Changes a skill's attempts by `step`, between 1 and the most allowed. */
@@ -307,7 +348,7 @@ export const draftHasContent = (draft) =>
   draft.skills.length > 0 || draft.meds.length > 0 || linkedGuidelineIds(draft).length > 0;
 
 /** Writes one entry's note (empty for a deleted entry) and queues its upload. */
-function writeEntry(entryId, note) {
+export function writeEntry(entryId, note) {
   const previous = state.entries[entryId];
   const entry = {
     s: STATUS.INCOMPLETE,
@@ -337,8 +378,40 @@ export function saveDraft() {
   const newQueue = addToQueue(queue, toLearn);
   if (newQueue.length !== queue.length) saveQueue(newQueue);
   const missed = toLearn.filter((id) => !newQueue.some((item) => item.id === id)).length;
+  // Practice and scenarios can go in the learning log, if the learner wants (SK-AB).
+  state.skillsLearningOffer = draft.type === ENTRY_TYPE.JOB || draft.entryId ? null : { entryId };
   state.skillDraft = null;
   return missed;
+}
+
+/** Marks a saved entry as sent to the mentor to confirm (SK-AE). */
+export function markCheckSent(entryId, time) {
+  const entry = logEntries().find((candidate) => candidate.entryId === entryId);
+  if (!entry) return;
+  const record = { ...entry, checkSent: time };
+  delete record.entryId; // the id is the entry's key, not part of its note
+  writeEntry(entryId, JSON.stringify(record));
+}
+
+/* ---------- The learner's own settings: practice targets (SK-Z) and the learning target ---------- */
+
+/** The learner's log settings: { targets, learningTarget }. */
+export const logSettings = () =>
+  parseLogSettings((state.entries[SKILL_LOG_SETTINGS_ID] || {}).n || '');
+
+/** Saves a change to the log settings (synced like an entry). */
+export function changeLogSettings(change) {
+  const settings = logSettings();
+  change(settings);
+  writeEntry(SKILL_LOG_SETTINGS_ID, logSettingsNote(settings));
+}
+
+/** Sets (or with 0, takes off) a skill's practice target in months. */
+export function setTarget(key, months) {
+  changeLogSettings((settings) => {
+    if (months) settings.targets[key] = months;
+    else delete settings.targets[key];
+  });
 }
 
 /** Deletes an entry everywhere: its note is emptied (so other phones drop it too), its patient forgotten. */

@@ -61,6 +61,10 @@ const shownSets = liveSets(
 /** The scenario with this id, or undefined. */
 export const scenarioById = (id) => shownScenarios.find((scenario) => scenario.id === id);
 
+/** The first scenario that uses a guideline, or undefined (case-mix gaps, SK-AC). */
+export const scenarioForGuideline = (id) =>
+  shownScenarios.find((scenario) => scenario.guidelines.includes(id));
+
 /** The scenario named by an address like "scenario-long-lie", or undefined. */
 export const scenarioFromHash = (hash) =>
   hash.startsWith(SCENARIO_HASH_PREFIX)
@@ -369,7 +373,9 @@ function nextScenario() {
 const logInSkillsHtml = (scenario) =>
   state.scenarioSavedForSelf
     ? `<button class="scenario-queue-button" type="button" data-action="skills-from-scenario"
-        data-id="${escapeHtml(scenario.id)}">Log it in Skills</button>`
+        data-id="${escapeHtml(scenario.id)}">Log it in Skills</button><button
+        class="scenario-queue-button" type="button" data-action="learning-from-scenario"
+        data-id="${escapeHtml(scenario.id)}">Add to learning log</button>`
     : '';
 
 /**

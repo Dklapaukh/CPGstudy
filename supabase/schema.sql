@@ -121,7 +121,7 @@ create table if not exists public.mentoring_items (
 alter table public.mentoring_items drop constraint if exists mentoring_items_kind_check;
 alter table public.mentoring_items add constraint mentoring_items_kind_check check (kind in
   ('discuss', 'session', 'goal', 'debrief', 'resource', 'mentor_note', 'debrief_headings',
-   'structure'));
+   'structure', 'skill_check'));
 create index if not exists mentoring_items_pair on public.mentoring_items (mentor_id, mentee_id);
 -- One set of debrief headings per pair.
 create unique index if not exists mentoring_items_one_heading_set

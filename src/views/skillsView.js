@@ -17,6 +17,8 @@ import {
   recentIds,
   skillKey,
 } from '../skillsLog.js';
+import { logSettings } from '../skillsLogState.js';
+import { extrasHtml, learningCardHtml, checkFooterHtml } from './skillsExtrasView.js';
 import {
   logEntries,
   listedSkill,
@@ -49,6 +51,9 @@ import {
   ENTRIES_SHOWN,
   SKILL_LOG_HASH,
   SKILLS_HASH,
+  SKILL_LEVELS,
+  SUPERVISOR_LEVEL,
+  LEVEL_ROLES,
 } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -61,15 +66,23 @@ const TYPE_ICONS = {
   job: `${ICON_START}<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>`,
   sim: `${ICON_START}<circle cx="12" cy="5" r="2.6"/><path d="M12 8v7M7 11h10M9 21l3-6 3 6"/></svg>`,
   scenario: `${ICON_START}<path d="M4 5h16v11H10l-6 4z"/></svg>`,
+  // Supervised by the learner (SK-X): an eye, counted apart from practice but nudged like it.
+  supervised: `${ICON_START}<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+};
+const COUNT_WORDS = {
+  ...Object.fromEntries(
+    Object.entries(ENTRY_TYPE_NAMES).map(([type, names]) => [type, names.count]),
+  ),
+  supervised: 'supervised',
 };
 
 /** Text with its icon for one type's count: "✓ 3" read as "3 done". */
-const countHtml = (type, count) =>
+export const countHtml = (type, count) =>
   `<span class="skills-count skills-count--${type}">${TYPE_ICONS[type]}${count}<span
-    class="visually-hidden"> ${ENTRY_TYPE_NAMES[type].count}</span></span>`;
+    class="visually-hidden"> ${COUNT_WORDS[type]}</span></span>`;
 
 /** A toggle button: `label`, pressed or not, with its action and data attributes. */
-const toggleHtml = (label, pressed, action, data = '') =>
+export const toggleHtml = (label, pressed, action, data = '') =>
   `<button class="skills-chip" type="button" data-action="${action}" ${data}
     aria-pressed="${pressed ? 'true' : 'false'}">${escapeHtml(label)}</button>`;
 
@@ -92,7 +105,7 @@ function tilesHtml(totals) {
 }
 
 /** The name of a skill in the tracker by its key. */
-const nameOfKey = (key, activity) =>
+export const nameOfKey = (key, activity) =>
   key.startsWith('free:') ? activity[key].name : (listedSkill(key) || { name: key }).name;
 
 /** One nudge row: the skill, how long, and "Log practice" (SK-J, SK-N). */
@@ -102,6 +115,10 @@ function nudgeRowHtml(nudge, activity) {
   if (nudge.kind === 'real') {
     line = nudge.never ? 'Logged, but not yet on a patient' : `Not on a patient for ${months}`;
   }
+  if (nudge.kind === 'target') {
+    const every = `Your target: every ${plural(nudge.target, 'month')}`;
+    line = nudge.never ? `${every} · not practised yet` : `${every} · last ${months} ago`;
+  }
   const skillData = nudge.key.startsWith('free:') ? '' : `data-skill="${escapeHtml(nudge.key)}"`;
   return `<li class="skills-nudge"><span><b>${escapeHtml(nameOfKey(nudge.key, activity))}</b>
     <small>${line}</small></span><button class="skills-small-button" type="button"
@@ -110,7 +127,7 @@ function nudgeRowHtml(nudge, activity) {
 
 /** "Worth a refresh": the nudges, longest first, or nothing when there are none. */
 function nudgesHtml(activity) {
-  const nudges = needsAttention(activity, Date.now(), skillsLogSettings);
+  const nudges = needsAttention(activity, Date.now(), skillsLogSettings, logSettings().targets);
   if (!nudges.length) return '';
   return `<section aria-labelledby="skills-refresh-title"><h2 class="skills-label"
     id="skills-refresh-title">Worth a refresh</h2><ul class="skills-nudges">${nudges
@@ -133,17 +150,25 @@ function skillRowHtml(key, record) {
   const name = escapeHtml(nameOfKey(key, { [key]: record }));
   const title = skill && skill.guideline ? `<a href="#${skill.guideline}">${name}</a>` : name;
   const shown = state.skillsFilter ? [state.skillsFilter] : TYPES;
+  // Skills supervised by the learner show with practice (SK-X), when there are any.
+  const withSupervised =
+    record.counts.supervised &&
+    (!state.skillsFilter || state.skillsFilter === ENTRY_TYPE.SIMULATION)
+      ? [...shown, 'supervised']
+      : shown;
   return `<li class="skills-row"><span class="skills-row__name"><b>${title}</b>
-    <span class="skills-row__counts">${shown.map((type) => countHtml(type, record.counts[type])).join('')}</span></span>
+    <span class="skills-row__counts">${withSupervised.map((type) => countHtml(type, record.counts[type])).join('')}</span></span>
     <small class="skills-row__last">On a patient<b>${timeAgo(record.lastReal, Date.now())}</b></small></li>`;
 }
 
 /** "All skills": every logged skill, most logged first, for the chosen type. */
 function allSkillsHtml(activity) {
-  const total = (record) =>
-    state.skillsFilter
-      ? record.counts[state.skillsFilter]
-      : TYPES.reduce((sum, type) => sum + record.counts[type], 0);
+  const total = (record) => {
+    const supervised = record.counts.supervised;
+    if (state.skillsFilter === ENTRY_TYPE.SIMULATION) return record.counts.sim + supervised;
+    if (state.skillsFilter) return record.counts[state.skillsFilter];
+    return TYPES.reduce((sum, type) => sum + record.counts[type], supervised);
+  };
   const rows = Object.entries(activity)
     .filter(([, record]) => total(record) > 0)
     .sort((a, b) => total(b[1]) - total(a[1]));
@@ -158,12 +183,16 @@ function allSkillsHtml(activity) {
 function entryRowHtml(entry) {
   const date = new Date(entry.at).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
   const names = entry.skills.map(skillName).concat(entry.meds.map((medicine) => medicine.medicine));
+  const confirmed = state.skillChecks && state.skillChecks[entry.entryId];
+  let check = '';
+  if (confirmed) check = '<small class="skills-check">Confirmed by your mentor ✓</small>';
+  else if (entry.checkSent) check = '<small class="skills-check">Sent to your mentor</small>';
   return `<li><button class="skills-entry" type="button" data-action="skills-edit"
     data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
       TYPE_ICONS[entry.type]
     }</span><span><b>${date} · ${ENTRY_TYPE_NAMES[entry.type].tab}</b><small>${escapeHtml(
       names.join(', ') || 'Guidelines only',
-    )}</small></span><span aria-hidden="true">›</span></button></li>`;
+    )}</small>${check}</span><span aria-hidden="true">›</span></button></li>`;
 }
 
 /** "Your entries": the newest first, ENTRIES_SHOWN of them until "Show all". */
@@ -190,8 +219,13 @@ const emptyHtml = () => `<div class="skills-card skills-empty"><p>Log the skills
 
 /** The line at the top after a save, and an unfinished entry to go back to. */
 function noticesHtml() {
+  // After a Simulation or Scenario entry: it can go in the learning log, if wanted (SK-AB).
+  const offer = state.skillsLearningOffer
+    ? ` <button class="skills-small-button" type="button" data-action="learning-from-skills"
+        data-entry="${escapeHtml(state.skillsLearningOffer.entryId)}">Add to learning log</button>`
+    : '';
   const message = state.skillsMessage
-    ? `<p class="skills-message" role="status">${escapeHtml(state.skillsMessage)}</p>`
+    ? `<p class="skills-message" role="status">${escapeHtml(state.skillsMessage)}${offer}</p>`
     : '';
   const draft = state.skillDraft
     ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the entry you started ›</a>`
@@ -204,14 +238,19 @@ export function renderSkills() {
   const entries = logEntries();
   const activity = skillActivity(entries);
   const body = entries.length
-    ? `${tilesHtml(typeTotals(entries))}${nudgesHtml(activity)}${allSkillsHtml(activity)}${entriesHtml(entries)}`
+    ? `${tilesHtml(typeTotals(entries))}${nudgesHtml(activity)}${allSkillsHtml(activity)}${entriesHtml(entries)}${extrasHtml(entries, activity)}`
     : emptyHtml();
+  // "Repeat last entry" (SK-AD) once there is one to repeat.
+  const repeat = entries.length
+    ? `<button class="skills-small-button" type="button" data-action="skills-repeat">Repeat last</button>`
+    : '';
   app.innerHTML = `<header class="home-header">${topBarHtml()}</header>
     <main class="page-padding skills-screen">
-    <div class="skills-heading"><h1>Skills</h1><button class="skills-log-button" type="button"
+    <div class="skills-heading"><h1>Skills</h1>${repeat}<button class="skills-log-button" type="button"
       data-action="skills-log-new">+ Log</button></div>
-    ${noticesHtml()}${body}</main>${tabBarHtml(TAB.SKILLS)}`;
+    ${noticesHtml()}${body}${learningCardHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
   state.skillsMessage = '';
+  state.skillsLearningOffer = null;
 }
 
 /* ---------- The entry form (design A) ---------- */
@@ -253,6 +292,28 @@ function basicsHtml(draft) {
     </div>${crew}`;
 }
 
+/**
+ * How a Job's skill was done (SK-W, SK-X): every step for a Graduate or a Supervised Paramedic,
+ * and "I supervised it" for every role. Optional; tapping the chosen one again clears it.
+ */
+function levelsHtml(item, index, draft) {
+  if (draft.type !== ENTRY_TYPE.JOB) return '';
+  const levels = LEVEL_ROLES.includes(draft.role)
+    ? SKILL_LEVELS
+    : SKILL_LEVELS.filter((level) => level.id === SUPERVISOR_LEVEL);
+  const chips = levels
+    .map((level) =>
+      toggleHtml(
+        level.name,
+        item.level === level.id,
+        'skills-level',
+        `data-index="${index}" data-level="${level.id}"`,
+      ),
+    )
+    .join('');
+  return `<div class="skills-chips skills-levels" role="group" aria-label="How">${chips}</div>`;
+}
+
 /** One skill in the draft: attempts and success, or "talked through"; a complication; remove. */
 function skillItemHtml(item, index, draft) {
   const name = escapeHtml(skillName(item));
@@ -263,7 +324,7 @@ function skillItemHtml(item, index, draft) {
       through</small>${remove}</div></li>`;
   }
   return `<li class="skills-item"><div class="skills-item__top"><b>${name}</b>${remove}</div>
-    <div class="skills-item__controls"><span class="skills-stepper"><button type="button"
+    ${levelsHtml(item, index, draft)}<div class="skills-item__controls"><span class="skills-stepper"><button type="button"
       data-action="skills-attempts" data-index="${index}" data-step="-1"
       aria-label="One fewer attempt">−</button><span>${plural(item.attempts, 'attempt')}</span><button
       type="button" data-action="skills-attempts" data-index="${index}" data-step="1"
@@ -532,7 +593,7 @@ function footerHtml(draft) {
     : '';
   return `<div class="skills-footer"><p class="skills-notice">No names, NHI, addresses or dates of
     birth.</p>${message}<button class="skills-save" type="button" data-action="skills-save"
-    ${draftHasContent(draft) ? '' : 'aria-disabled="true"'}>Save entry</button>${remove}</div>`;
+    ${draftHasContent(draft) ? '' : 'aria-disabled="true"'}>Save entry</button>${checkFooterHtml(draft)}${remove}</div>`;
 }
 
 /** Draws the entry form for state.skillDraft. */

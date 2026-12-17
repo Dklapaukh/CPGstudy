@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-17: Skills log additions (SK-W to SK-AE): how a skill was done, mentor skill checks, practice targets,
+  your numbers, guidelines not met yet, Repeat last, an identifying-text check and an optional learning log.
 - 2026-12-17: Skills log: Offsider means mentoring; skills chosen on a page of cards with icons; medicines
   searched drug first, then the indication; the Guidelines section starts folded (SK-E, SK-T to SK-V).
 - 2026-12-17: Feature 30 documented (`docs/skills-log.md`, SK-L to SK-S); plan 8.5 item 7: rework the

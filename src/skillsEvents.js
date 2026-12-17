@@ -21,7 +21,22 @@ import {
   draftHasContent,
   saveDraft,
   deleteEntry,
+  repeatLastEntry,
+  setTarget,
+  markCheckSent,
+  logEntries,
+  skillName,
 } from './skillsLogState.js';
+import { identifierReason, levelName } from './skillsLog.js';
+import {
+  loadMentorsOnce,
+  mentorLinks,
+  sendSkillCheck,
+  readSkillChecks,
+  skillCheckFailure,
+} from './mentorEvents.js';
+import { addToQueue } from './queue.js';
+import { getQueue, saveQueue } from './queueState.js';
 import { askFirst } from './askFirst.js';
 import { renderSkills, renderSkillForm } from './views/skillsView.js';
 import { drugName } from './views/skillsPickerView.js';
@@ -33,6 +48,10 @@ import {
   SKILL_LOG_HASH,
   SKILLS_DELETE_QUESTION,
   CHILD_BAND,
+  IDENTIFIER_QUESTION,
+  SUPERVISOR_LEVEL,
+  SKILL_ROLES,
+  ENTRY_TYPE_NAMES,
 } from './constants.js';
 
 /** Goes to an address, or draws its screen when the address is already showing. */
@@ -142,8 +161,19 @@ function flipGuidelineFlag(draft, button) {
   draft.flags[guideline] = flags;
 }
 
-/** Saves the entry and goes back to the tracker with a line saying so. */
-function saveEntry() {
+/** The text typed in a draft, to check for anything that may identify someone (SK-AD). */
+const typedTexts = (draft) => [
+  draft.patient.complaint,
+  ...draft.skills.map((item) => `${item.complication || ''} ${item.id ? '' : item.name}`),
+  ...draft.meds.map((medicine) => (medicine.card ? '' : medicine.medicine)),
+  ...Object.values(draft.flags).map((flags) => flags.why || ''),
+];
+
+/**
+ * Saves the entry and goes back to the tracker with a line saying so; text that looks like it
+ * may identify someone is asked about first (SK-AD).
+ */
+async function saveEntry() {
   const draft = state.skillDraft;
   if (!draft) return;
   if (!draftHasContent(draft)) {
@@ -151,6 +181,8 @@ function saveEntry() {
     renderSkillForm();
     return;
   }
+  const reason = typedTexts(draft).map(identifierReason).find(Boolean);
+  if (reason && !(await askFirst(IDENTIFIER_QUESTION(reason)))) return;
   const missed = saveDraft();
   state.skillsMessage = missed
     ? `Saved. Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
@@ -176,7 +208,141 @@ const takeTyped = (pickerName, add) => (draft) => {
   draft.picker = '';
 };
 
+/** A Job's crew position; as the offsider, skills with no level become "I supervised it" (SK-X). */
+function setCrew(draft, button) {
+  const crew = button.dataset.crew;
+  if (crew === draft.crew) return;
+  draft.crew = crew;
+  draft.skills.forEach((item) => {
+    if (crew === 'offsider' && !item.level) item.level = SUPERVISOR_LEVEL;
+    if (crew !== 'offsider' && item.level === SUPERVISOR_LEVEL) item.level = '';
+  });
+}
+
+/* ---------- Ask your mentor to confirm (SK-AE) ---------- */
+
+/** What a skill check shares: the date, type, role and each skill; never the patient. */
+function checkBody(entry) {
+  const role = SKILL_ROLES.find((candidate) => candidate.id === entry.role) || { name: '' };
+  const date = new Date(entry.at);
+  const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate(),
+  ).padStart(2, '0')}`;
+  return {
+    entryId: entry.entryId,
+    date: day,
+    type: ENTRY_TYPE_NAMES[entry.type].tab,
+    role: role.name,
+    skills: entry.skills.map((item) => ({
+      name: skillName(item),
+      level: levelName(item.level),
+      attempts: item.attempts,
+      success: Boolean(item.success),
+    })),
+  };
+}
+
+/** Sends the open entry to `mentor`, then says so on the form. */
+async function sendCheck(mentor) {
+  const draft = state.skillDraft;
+  const entry = logEntries().find((candidate) => candidate.entryId === draft.entryId);
+  if (!entry) return;
+  draft.message = '';
+  try {
+    await sendSkillCheck(mentor, checkBody(entry));
+  } catch (error) {
+    draft.message = skillCheckFailure(error);
+    renderSkillForm();
+    return;
+  }
+  const time = Date.now();
+  markCheckSent(entry.entryId, time);
+  Object.assign(draft, { checkSent: time, choosingMentor: false });
+  renderSkillForm();
+}
+
+/** "Ask your mentor to confirm": sends it to the one mentor, or lets the learner pick one. */
+function askMentor() {
+  const draft = state.skillDraft;
+  if (!draft || !draft.entryId) return;
+  const mentors = mentorLinks();
+  if (mentors === null) {
+    draft.message = 'Finding your mentor…';
+    loadMentorsOnce(() => {
+      if (state.skillDraft === draft && mentorLinks() !== null) askMentor();
+    });
+    renderSkillForm();
+    return;
+  }
+  if (!mentors.length) {
+    draft.message = 'Add a mentor first: Settings › Mentors.';
+    renderSkillForm();
+    return;
+  }
+  if (mentors.length === 1) {
+    sendCheck(mentors[0].person);
+    return;
+  }
+  Object.assign(draft, { choosingMentor: true, message: '' });
+  renderSkillForm();
+}
+
+let checksLoading = false;
+
+/** Reads which entries the learner's mentors confirmed, once per account, then redraws. */
+export function loadSkillChecksOnce() {
+  if (!state.isAccount || state.skillChecks !== null || checksLoading) return;
+  checksLoading = true;
+  readSkillChecks().then((checks) => {
+    checksLoading = false;
+    state.skillChecks = checks;
+    if (location.hash === `#${SKILLS_HASH}`) renderSkills();
+  });
+}
+
+/** Adds a guideline never met to Learn next (SK-AC), with a line saying whether it fitted. */
+function learnGap(button) {
+  const queue = getQueue();
+  const newQueue = addToQueue(queue, [button.dataset.guideline]);
+  if (newQueue.length !== queue.length) saveQueue(newQueue);
+  const added = newQueue.some((item) => item.id === button.dataset.guideline);
+  state.skillsMessage = added
+    ? 'Added to Learn next.'
+    : 'Learn next is full (or it’s already there).';
+  window.scrollTo(0, 0);
+}
+
 export const skillsClickActions = {
+  'skills-repeat': () => {
+    if (repeatLastEntry()) goTo(SKILL_LOG_HASH, renderSkillForm);
+  },
+  'skills-level': changeDraft((draft, button) => {
+    const item = draft.skills[Number(button.dataset.index)];
+    item.level = item.level === button.dataset.level ? '' : button.dataset.level;
+  }),
+  'skills-check': askMentor,
+  'skills-check-send': (button) => sendCheck(button.dataset.mentor),
+  'skills-fold': (button) => {
+    const scrollY = window.scrollY;
+    const fold = button.dataset.fold;
+    state.skillsOpen = { ...state.skillsOpen, [fold]: !state.skillsOpen[fold] };
+    renderSkills();
+    window.scrollTo(0, scrollY);
+  },
+  'skills-stats': (button) => {
+    const scrollY = window.scrollY;
+    if (button.dataset.field === 'range') state.statsRange = button.dataset.value;
+    else state.statsRole = button.dataset.value;
+    renderSkills();
+    window.scrollTo(0, scrollY);
+  },
+  'skills-gaps-more': () => {
+    const scrollY = window.scrollY;
+    state.gapsShown += 1;
+    renderSkills();
+    window.scrollTo(0, scrollY);
+  },
+  'skills-gap-learn': changeTracker(learnGap),
   'skills-log-new': openNewEntry,
   'skills-from-scenario': logScenario,
   'skills-edit': (button) => {
@@ -189,9 +355,7 @@ export const skillsClickActions = {
     state.skillsShowAll = true;
   }),
   'skills-type': changeDraft(switchType),
-  'skills-crew': changeDraft((draft, button) => {
-    draft.crew = button.dataset.crew;
-  }),
+  'skills-crew': changeDraft(setCrew),
   'skills-setting': changeDraft((draft, button) => {
     draft.setting = draft.setting === button.dataset.setting ? '' : button.dataset.setting;
   }),
@@ -284,8 +448,18 @@ export function skillsInput(target) {
   return true;
 }
 
-/** A finished change: the date, role, outcome or a typed dose (shown as a deviation). */
+/**
+ * A finished change: a practice target on the Skills home (SK-Z), or in the form the date,
+ * role, outcome or a typed dose (shown as a deviation).
+ */
 export function skillsChange(target) {
+  if (target.dataset.skillsTarget) {
+    const scrollY = window.scrollY;
+    setTarget(target.dataset.skillsTarget, Number(target.value));
+    renderSkills();
+    window.scrollTo(0, scrollY);
+    return true;
+  }
   const draft = state.skillDraft;
   if (!draft) return false;
   const changes = {

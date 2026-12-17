@@ -7,6 +7,8 @@ import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakSta
 import { state } from './state.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
 import { skillsClickActions, skillsInput, skillsChange } from './skillsEvents.js';
+import { learningClickActions, learningInput, learningChange } from './learningEvents.js';
+import { renderLearningForm } from './views/learningLogView.js';
 import { renderSkillForm } from './views/skillsView.js';
 import { showLogin, showSignup, returnToTracker, route, refreshScreen } from './navigation.js';
 import { renderList } from './views/listView.js';
@@ -433,6 +435,7 @@ const PICKER_SCREENS = {
   'skills-skill': renderSkillForm,
   'skills-medicine': renderSkillForm,
   'skills-guideline': renderSkillForm,
+  'learning-guideline': renderLearningForm,
 };
 
 /** Records a guideline picker's search text and redraws its screen once typing has paused. */
@@ -659,6 +662,7 @@ const dropDraggedPiece = (side, places) =>
 const clickActions = {
   ...accountClickActions,
   ...skillsClickActions,
+  ...learningClickActions,
   'switch-tracker': () => showLogin(),
   'show-signup': () => showSignup(),
   'signup-back': leaveSignup,
@@ -768,7 +772,7 @@ const clickActions = {
 
 /** Typing in the search box or in the notes. */
 function handleInput(event) {
-  if (skillsInput(event.target)) return;
+  if (skillsInput(event.target) || learningInput(event.target)) return;
   if (event.target.id === 'search-input') changeSearchText(event.target);
   if (event.target.dataset.picker) changePickerSearch(event.target);
   if (event.target.id === 'notes-input') {
@@ -780,7 +784,7 @@ function handleInput(event) {
 
 /** A quiz setting or a picker changed. */
 function handleChange(event) {
-  if (skillsChange(event.target)) return;
+  if (skillsChange(event.target) || learningChange(event.target)) return;
   if (event.target.dataset.setting) {
     saveQuizSetting(event.target.dataset.setting, event.target.value);
     // The practice level is also on the Medicine test screen: redraw whichever is open.

@@ -374,6 +374,7 @@ test('page: a mentor sees the mentee by name, the sections and the progress card
     'Timeline',
     'Goals',
     'Debriefs',
+    'Skill checks',
     'Scenarios',
     'Structure',
     'Resources',
@@ -553,12 +554,22 @@ test('page: on a phone the Overview is home, with a card per section (MS-X)', as
   const cards = [...doc.querySelectorAll('.ms-overview__cards .ms-section-card')];
   assert.deepEqual(
     cards.map((card) => card.dataset.section),
-    ['discuss', 'timeline', 'goals', 'debriefs', 'scenarios', 'structure', 'resources', 'notes'],
+    [
+      'discuss',
+      'timeline',
+      'goals',
+      'debriefs',
+      'checks',
+      'scenarios',
+      'structure',
+      'resources',
+      'notes',
+    ],
   );
   assert.ok(!$('.ms-home-link'), 'no Home button on the home itself');
   // Each card has a colour of its own: the study app's for Scenarios, a tone for the rest.
   const colours = cards.map((card) => card.className.match(/(family|ms-tone)--\w+/)?.[0]);
-  assert.equal(colours[4], 'family--scenarios');
+  assert.equal(colours[5], 'family--scenarios');
   assert.ok(colours.every(Boolean), 'every card has a colour');
   assert.equal(new Set(colours).size, colours.length, 'no two cards share one');
   click($('.ms-overview__cards [data-section="goals"] .ms-muted'));
@@ -668,4 +679,35 @@ test('page: Save a summary shows everything shared, ready to print, without My n
   assert.ok(printed, 'Print or save as PDF opens printing');
   click($('.ms-summary [data-section="overview"]'));
   assert.ok($('.ms-overview'), 'Back returns to the Overview');
+});
+
+test('page: a skill check from the mentee is confirmed by the mentor only (SK-AE)', async () => {
+  stored.push({
+    id: 'item-check',
+    mentor_id: ME,
+    mentee_id: MENTEE,
+    kind: 'skill_check',
+    body: {
+      entryId: 'skill-log-x',
+      date: '2026-12-17',
+      type: 'Job',
+      role: 'Graduate',
+      skills: [{ name: 'IV cannulation', level: 'Did it, supervised', attempts: 2, success: true }],
+    },
+    done: false,
+    created_by: MENTEE,
+    created_at: new Date().toISOString(),
+  });
+  click($('.ms-tab[data-section="overview"]'));
+  doc.dispatchEvent(new dom.window.Event('visibilitychange'));
+  await sleep(40);
+  click($('.ms-tab[data-section="checks"]'));
+  const card = $('.ms-card');
+  assert.match(card.textContent, /IV cannulation · Did it, supervised · 2 attempts, successful/);
+  assert.equal(card.querySelector('[data-action="edit"]'), null, 'nothing to change in a check');
+  assert.equal($('.ms-section [data-action="add"]'), null, 'only the mentee sends checks');
+  click(card.querySelector('[data-action="toggle-done"]'));
+  await sleep(30);
+  assert.equal(stored.find((row) => row.id === 'item-check').done, true);
+  assert.equal(SECTION_OF_KIND.skill_check, 'checks');
 });

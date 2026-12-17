@@ -19,6 +19,7 @@ export const SECTION_OF_KIND = {
   debrief_headings: 'debriefs',
   structure: 'structure',
   resource: 'resources',
+  skill_check: 'checks',
 };
 
 /** The newest updated_at among `items`, or '' for none. */

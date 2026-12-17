@@ -148,6 +148,56 @@ export function menteeLinks() {
         .map((link) => ({ person: link.person, name: link.name || UNNAMED }));
 }
 
+/** The account's mentors, [{ person, name }], to send a skill check to (SK-AE); null until read. */
+export function mentorLinks() {
+  const { links } = current();
+  return links === null
+    ? null
+    : links
+        .filter((link) => link.relation === 'mentor')
+        .map((link) => ({ person: link.person, name: link.name || UNNAMED }));
+}
+
+/**
+ * Sends a skills-log entry to a mentor to confirm (SK-AE): a skill_check item in the pair's
+ * mentoring space holding only what `body` gives (the date, type, role and each skill's name
+ * and level; never the patient). Rejects when it fails.
+ */
+export function sendSkillCheck(mentor, body) {
+  const me = state.trackerKey;
+  return changeRows(
+    'mentoring_items',
+    'POST',
+    { mentor_id: mentor, mentee_id: me, kind: 'skill_check', body },
+    false,
+    me,
+  );
+}
+
+/**
+ * The account's skill checks, { entryId: confirmed }, newest answer winning (SK-AE). Resolves
+ * {} when they can't be read: the entries then show only "Sent".
+ */
+export async function readSkillChecks() {
+  const me = state.trackerKey;
+  try {
+    const rows = await readAllRows(
+      `mentoring_items?select=body,done,updated_at&kind=eq.skill_check&mentee_id=eq.${encodeURIComponent(me)}&order=updated_at`,
+      me,
+    );
+    return Object.fromEntries(
+      rows
+        .filter((row) => row.body && typeof row.body.entryId === 'string')
+        .map((row) => [row.body.entryId, Boolean(row.done)]),
+    );
+  } catch {
+    return {};
+  }
+}
+
+/** Why sending a skill check failed, in words. */
+export const skillCheckFailure = failureMessage;
+
 /**
  * Saves a scenario run to a mentee's own progress (MV-M): `run` is as saved (runForSaving).
  * Rejects with the database's error when it fails, for the caller to say why.

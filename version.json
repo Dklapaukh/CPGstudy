@@ -128,6 +128,11 @@
     "src/mentoring/overview.js",
     "src/mentoring/seen.js",
     "src/mentoring/summary.js",
-    "src/mentoring/view.js"
+    "src/mentoring/view.js",
+    "src/learningLog.js",
+    "src/learningLogState.js",
+    "src/learningEvents.js",
+    "src/views/learningLogView.js",
+    "src/views/skillsExtrasView.js"
   ]
 }

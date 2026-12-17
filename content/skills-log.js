@@ -6,6 +6,7 @@
  *   guideline  the CPG it links to ('' when no one guideline covers it)
  *   group      one of skillGroups: the heading and icon it is shown under when choosing
  *   level      the lowest practice level in 1.1 that may do it ('all' for every level)
+ * A skill's suggested practice target (SK-Z) is in practiceTargets below, in months.
  * The 1.1 rows come first, then everyday skills every level does (SK-O).
  */
 // The groups the skills are shown in when choosing (SK-T), in order; each has its own icon
@@ -120,6 +121,28 @@ export const skillsList = [
     level: 'all',
   },
 ];
+
+// The practice target offered for a skill when the learner sets one (SK-Z, owner 17 Dec 2026:
+// optional, the learner opts in; possibly a manager setting later). High-risk skills done
+// rarely get the shortest; any skill not listed here is offered 6 months.
+export const practiceTargets = {
+  ett: 3,
+  rsi: 3,
+  cric: 3,
+  laryngoscopy: 3,
+  needle: 6,
+  finger: 6,
+  pacing: 6,
+  io: 6,
+  cardioversion: 6,
+  defib: 6,
+  newborn: 6,
+  birth: 12,
+  splinting: 12,
+  'c-spine': 12,
+  ecg: 12,
+};
+export const DEFAULT_PRACTICE_TARGET = 6;
 
 // How long before the tracker nudges (SK-N, owner 17 Dec 2026: option 2 of SK-Q2, to be
 // changeable later in the editor's settings).

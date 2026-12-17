@@ -14,6 +14,8 @@ export const KIND = {
   MENTOR_NOTE: 'mentor_note',
   DEBRIEF_HEADINGS: 'debrief_headings',
   STRUCTURE: 'structure',
+  // A skills-log entry the mentee asked their mentor to confirm (SK-AE); sent from the study app.
+  SKILL_CHECK: 'skill_check',
 };
 
 export const GOAL_TYPE = { BROAD: 'broad', SMART: 'smart' };
@@ -259,6 +261,7 @@ const ORDER = {
   [KIND.RESOURCE]: (a, b) => textOf(a.body.title).localeCompare(textOf(b.body.title)),
   [KIND.MENTOR_NOTE]: newestFirst,
   [KIND.STRUCTURE]: (a, b) => textOf(a.body.title).localeCompare(textOf(b.body.title)),
+  [KIND.SKILL_CHECK]: (a, b) => openFirst(a, b) || byDateNewestFirst(a, b),
 };
 
 /**
