@@ -207,7 +207,7 @@ export function teamBodyHtml(rows, nobodyHtml) {
     ${tableHtml('Progress of each person', TEAM_HEADINGS, rows.map(teamRowHtml), 'team-table')}
     <p class="stats-note">Guideline counts leave out the Medicines section, which has its own
       numbers on each person’s page. Tap a name for detail. Last active is the last time
-      anything was saved on the tracker. Scenario score is the average of each scenario’s
+      anything was saved on the tracker. Verbal scenario score is the average of each scenario’s
       latest rated run.</p></section>`;
 }
 

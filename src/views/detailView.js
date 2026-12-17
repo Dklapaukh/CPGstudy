@@ -186,7 +186,7 @@ function neighbourLinkHtml(guideline, isNext) {
 function backLinkHtml(guidelineId) {
   const scenario = state.scenarioReturn && scenarioById(state.scenarioReturn);
   if (scenario && scenario.guidelines.includes(guidelineId)) {
-    return `<a class="back-link" href="#${SCENARIO_HASH_PREFIX}${escapeHtml(scenario.id)}">‹ Back to scenario: ${escapeHtml(scenario.title)}</a>`;
+    return `<a class="back-link" href="#${SCENARIO_HASH_PREFIX}${escapeHtml(scenario.id)}">‹ Back to verbal scenario: ${escapeHtml(scenario.title)}</a>`;
   }
   return '<a class="back-link" href="#">‹ All guidelines</a>';
 }

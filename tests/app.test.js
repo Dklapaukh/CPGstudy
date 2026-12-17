@@ -2055,7 +2055,7 @@ test('Scenarios open from Activities; a guideline opened from one links back to 
   click($('[data-action="scenario-finish-cancel"]'));
   dom.window.location.hash = '#cpg-13-3';
   await sleep(30);
-  assert.equal($('.back-link').textContent, '‹ Back to scenario: Long lie');
+  assert.equal($('.back-link').textContent, '‹ Back to verbal scenario: Long lie');
   assert.equal($('.back-link').getAttribute('href'), '#scenario-long-lie');
   dom.window.location.hash = '#cpg-1-2'; // not one of the scenario's guidelines
   await sleep(30);

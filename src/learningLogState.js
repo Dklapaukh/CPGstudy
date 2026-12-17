@@ -11,7 +11,7 @@ import { newEntryId } from './skillsLog.js';
 import { learningEntriesFrom, learningRecord, learningProblem, wholeHours } from './learningLog.js';
 import { addToQueue } from './queue.js';
 import { getQueue, saveQueue } from './queueState.js';
-import { ENTRY_TYPE, ENTRY_TYPE_NAMES } from './constants.js';
+import { ENTRY_TYPE_NAMES } from './constants.js';
 
 /** Every learning entry of the open tracker, newest first. */
 export const learningEntries = () => learningEntriesFrom(state.entries);
@@ -47,8 +47,7 @@ export function learningFromSkills(entryId) {
   const entry = logEntries().find((candidate) => candidate.entryId === entryId);
   if (!entry) return false;
   const names = entry.skills.map(skillName).join(', ');
-  const kind =
-    entry.type === ENTRY_TYPE.SIMULATION ? 'Manikin practice' : ENTRY_TYPE_NAMES[entry.type].tab;
+  const kind = ENTRY_TYPE_NAMES[entry.type].tab; // the type's own name, as on the form
   startLearningDraft({
     at: entry.at,
     title: `${kind}${names ? `: ${names}` : ''}`.slice(0, 120),

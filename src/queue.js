@@ -60,7 +60,7 @@ export function removeFromQueue(queue, guidelineId) {
   return emptyWhenFinished(queue.filter((item) => item.id !== guidelineId));
 }
 
-/** Returns { done, total } for the progress text, for example "2 of 5 done". */
+/** Returns { done, total } for the progress text, for example "2 of 10 done". */
 export function queueProgress(queue) {
   return {
     done: queue.filter((item) => item.done).length,

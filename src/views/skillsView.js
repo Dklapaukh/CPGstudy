@@ -213,7 +213,7 @@ export function entriesHtml(entries) {
 /** The first visit: what the tab is for, and the button to start. */
 export const emptyHtml =
   () => `<div class="skills-card skills-empty"><p>Log the skills you do on jobs,
-    practise on a manikin or talk through in a scenario. The tracker counts each kind apart and
+    practise on a manikin or talk through in a verbal scenario. The tracker counts each kind apart and
     tells you when a skill could do with a refresh.</p></div>`;
 
 /** The line at the top after a save, and an unfinished entry to go back to. */

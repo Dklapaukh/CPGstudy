@@ -143,7 +143,7 @@ function queueItemHtml(item) {
       aria-label="${escapeHtml(`Remove ${guideline.t} from Learn next`)}">Remove</button></li>`;
 }
 
-/** The queue with its progress, for example "2 of 5 done". Empty text when nothing is queued. */
+/** The queue with its progress, for example "2 of 10 done". Empty text when nothing is queued. */
 function queuePanelHtml(queue) {
   const items = queue.filter((item) => guidelineById(item.id));
   if (!items.length) return '';
@@ -161,7 +161,7 @@ export function reviewPanelsHtml(guideline) {
   return relatedPanelHtml(guideline, getQueue());
 }
 
-/** The Learn next row at the foot of the progress card: how many of the 5 places are used (NV-I). */
+/** The Learn next row at the foot of the progress card: how many of its places are used (NV-I). */
 export function queueRowHtml() {
   const count = getQueue().filter((item) => guidelineById(item.id)).length;
   return `<a class="queue-row" href="#queue"><span>Learn next</span>
@@ -217,7 +217,8 @@ export function renderQueueScreen(keepPicker = false) {
   const panel =
     queuePanelHtml(queue) ||
     `<p class="empty-message queue-empty">Nothing in Learn next yet. Add up to ${MAX_QUEUE_SIZE}
-    guidelines to study next: here, or with + under Related guidelines on any guideline page.</p>`;
+    guidelines to study next: here, with + under Related guidelines on any guideline page, or
+    from a verbal scenario's Finish or a Skills entry's Guidelines to learn.</p>`;
   const action = pickerOpen ? queuePickerHtml(queue) : addGuidelineButtonHtml(queue);
   app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
     <div class="page-padding queue-screen"><h1 class="quiz-title">Learn next</h1>

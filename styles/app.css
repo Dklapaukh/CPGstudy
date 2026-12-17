@@ -5233,6 +5233,12 @@ div.today-study {
   font-weight: 700;
   cursor: pointer;
 }
+/* A link drawn as a small button (Open learning log, Run a verbal scenario) looks like one. */
+a.skills-small-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
 section > .skills-small-button {
   margin-top: 0.5rem;
   color: var(--colour-accent-text);

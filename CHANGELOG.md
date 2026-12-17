@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-18: App check: Mentoring says Learn next (and its limit of 10); a verbal scenario's struggled guidelines
+  prefill the Skills entry's Guidelines to learn; small wording and link-button fixes.
 - 2026-12-18: Scenarios are now "Verbal scenarios" everywhere they are named (study app, Skills type, mentoring,
   manager and editor pages), to tell them apart from manikin simulations; links unchanged.
 - 2026-12-18: Skills log: Guidelines used and Guidelines to learn (SK-AL), any guideline to learn alone or a used one

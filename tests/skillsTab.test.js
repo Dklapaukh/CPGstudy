@@ -281,12 +281,18 @@ test('a finished scenario offers a prefilled Scenario entry, talked through (SK-
   location.hash = 'scenario-netball-ankle';
   await sleep(30);
   await tap($('[data-action="scenario-finish"]'));
+  $('input[name="struggled"][value="cpg-1-17"]').checked = true;
   await tap($('[data-action="scenario-finish-save"]'));
   const celebration = $('.streak-celebration__button');
   if (celebration) await tap(celebration);
   await tap($('#scenario-what-next [data-action="skills-from-scenario"]'));
   assert.ok($('.skills-form'));
   assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Verbal scenario');
+  assert.match(
+    $('[data-action="skills-learn-open"]').textContent,
+    /Guidelines to learn · 1/,
+    'what the learner struggled with is to learn (SK-AL)',
+  );
   assert.match($('.skills-from-scenario').textContent, /talked through/);
   assert.match($('.skills-items').textContent, /Splinting\s*Talked\s+through/);
   await tap($('[data-action="skills-guidelines-open"]'));

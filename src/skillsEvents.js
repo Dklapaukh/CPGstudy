@@ -3,8 +3,8 @@
  * action changes the state (skillsLogState.js), then the screen is drawn again from it; typing
  * only records the text, so the box being typed in keeps its focus.
  * Depends on state.js, logic.js, skillsLogState.js, debriefState.js, debriefLog.js, askFirst.js,
- * views/skillsView.js, views/skillsPickerView.js, views/scenarioView.js, content/skills-log.js
- * and constants.js.
+ * views/skillsView.js, views/skillsPickerView.js, views/scenarioView.js, scenarioRunState.js,
+ * content/skills-log.js and constants.js.
  */
 import { state } from './state.js';
 import { plural } from './logic.js';
@@ -53,6 +53,7 @@ import { askFirst } from './askFirst.js';
 import { renderSkills, renderSkillForm, renderDebriefOpening } from './views/skillsView.js';
 import { drugName } from './views/skillsPickerView.js';
 import { scenarioById } from './views/scenarioView.js';
+import { getScenarioRuns } from './scenarioRunState.js';
 import { scenarioHref } from './views/scenarioMarkup.js';
 import { skillsList } from '../content/skills-log.js';
 import {
@@ -107,7 +108,8 @@ function openNewEntry(button) {
 /**
  * "Log it in Skills" after a scenario run (SK-B): a Scenario entry with the scenario's guidelines
  * linked and the listed skills of those guidelines marked talked through (SK-Q, the scenarios
- * list no skills of their own); the learner removes any not covered.
+ * list no skills of their own); the learner removes any not covered. The run's struggled
+ * guidelines are its guidelines to learn (SK-AL).
  */
 function logScenario(button) {
   const scenario = scenarioById(button.dataset.id);
@@ -121,6 +123,11 @@ function logScenario(button) {
     guidelineIds: scenario.guidelines,
     scenarioId: scenario.id,
   });
+  // The guidelines the learner struggled with in this run are their guidelines to learn (SK-AL);
+  // Finish already put them in Learn next, so saving does not add them again.
+  const [run] = getScenarioRuns(scenario.id).runs;
+  const struggled = run ? run.struggled : [];
+  Object.assign(state.skillDraft, { learnGuidelines: [...struggled], savedLearn: [...struggled] });
   goTo(SKILL_LOG_HASH, renderSkillForm);
   window.scrollTo(0, 0);
 }
