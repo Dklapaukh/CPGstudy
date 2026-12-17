@@ -75,6 +75,7 @@ export const state = {
   scenarioDebriefId: null,
   scenarioSavedId: null, // the scenario whose run was just saved: its screen offers what next
   scenarioSavedForSelf: false, // that run is this learner's own, so it can be logged in Skills
+  scenarioLoggedId: null, // the scenario just logged in Skills: back on its What next (SK-AF)
   // A scenario opened from a mentee's page in the manager view: { scenarioHash, mentee } (their
   // account id), so its Finish starts on saving to them (MV-M). Memory only.
   runFor: null,

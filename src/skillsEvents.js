@@ -41,6 +41,7 @@ import { askFirst } from './askFirst.js';
 import { renderSkills, renderSkillForm } from './views/skillsView.js';
 import { drugName } from './views/skillsPickerView.js';
 import { scenarioById } from './views/scenarioView.js';
+import { scenarioHref } from './views/scenarioMarkup.js';
 import { skillsList } from '../content/skills-log.js';
 import {
   ENTRY_TYPE,
@@ -104,7 +105,6 @@ function logScenario(button) {
     guidelineIds: scenario.guidelines,
     scenarioId: scenario.id,
   });
-  state.scenarioSavedForSelf = false; // logged once
   goTo(SKILL_LOG_HASH, renderSkillForm);
   window.scrollTo(0, 0);
 }
@@ -183,10 +183,18 @@ async function saveEntry() {
   }
   const reason = typedTexts(draft).map(identifierReason).find(Boolean);
   if (reason && !(await askFirst(IDENTIFIER_QUESTION(reason)))) return;
+  const fromScenario = !draft.entryId && draft.scenarioId;
   const missed = saveDraft();
   state.skillsMessage = missed
     ? `Saved. Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
     : 'Saved.';
+  if (fromScenario) {
+    // Logged from a scenario's What next: back there, marked logged (SK-AF).
+    state.scenarioLoggedId = fromScenario;
+    state.skillsMessage = '';
+    location.hash = scenarioHref(scenarioById(fromScenario)).slice(1);
+    return;
+  }
   goTo(SKILLS_HASH, renderSkills);
   window.scrollTo(0, 0);
 }

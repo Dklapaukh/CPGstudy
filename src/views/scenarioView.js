@@ -369,11 +369,18 @@ function nextScenario() {
     : undefined;
 }
 
-/** "Log it in Skills" after the learner's own run: a prefilled Scenario entry (SK-B). */
-const logInSkillsHtml = (scenario) =>
+/**
+ * "Log it in Skills" after the learner's own run: a prefilled Scenario entry (SK-B); once saved,
+ * the learner is back here and it says so (SK-AF).
+ */
+const logInSkillsHtml = (scenario, logged) =>
   state.scenarioSavedForSelf
-    ? `<button class="scenario-queue-button" type="button" data-action="skills-from-scenario"
-        data-id="${escapeHtml(scenario.id)}">Log it in Skills</button><button
+    ? `${
+        logged
+          ? '<p class="scenario-logged">✓ Logged in Skills</p>'
+          : `<button class="scenario-queue-button" type="button" data-action="skills-from-scenario"
+        data-id="${escapeHtml(scenario.id)}">Log it in Skills</button>`
+      }<button
         class="scenario-queue-button" type="button" data-action="learning-from-scenario"
         data-id="${escapeHtml(scenario.id)}">Add to learning log</button>`
     : '';
@@ -384,7 +391,7 @@ const logInSkillsHtml = (scenario) =>
  * learner's level (or a note that the level is done), this one again, the Scenarios list, or
  * the Activities home; after the learner's own run, a Skills entry (SK-B).
  */
-function whatNextHtml(scenario) {
+function whatNextHtml(scenario, logged) {
   const next = nextScenario();
   // A run started from the mentoring space leads back to its Scenarios section (MS-AD).
   const backToMentoring =
@@ -400,7 +407,7 @@ function whatNextHtml(scenario) {
   return `<section class="scenario-card scenario-what-next" id="scenario-what-next" tabindex="-1"
     aria-labelledby="scenario-what-next-title">
     <h2 class="scenario-group-title" id="scenario-what-next-title">What next?</h2>
-    ${backToMentoring}${nextLink}${logInSkillsHtml(scenario)}
+    ${backToMentoring}${nextLink}${logInSkillsHtml(scenario, logged)}
     <button class="scenario-queue-button" type="button" data-action="scenario-run-again">
       Run it again</button>
     <a class="scenario-queue-button scenario-next-link" href="#${SCENARIOS_HASH}">All scenarios</a>
@@ -411,12 +418,14 @@ function whatNextHtml(scenario) {
 /** Draws one scenario. Guidelines opened from it link back here. */
 export function renderScenario(scenario) {
   state.scenarioReturn = scenario.id;
-  const justSaved = state.scenarioSavedId === scenario.id;
+  const logged = state.scenarioLoggedId === scenario.id;
+  const justSaved = state.scenarioSavedId === scenario.id || logged;
   state.scenarioSavedId = null; // shown once, straight after the save
+  state.scenarioLoggedId = null;
   let finish = `<button class="scenario-queue-button" type="button" data-action="scenario-finish">
           Finish scenario</button>`;
   if (state.scenarioDebriefId === scenario.id) finish = debriefFormHtml(scenario);
-  else if (justSaved) finish = whatNextHtml(scenario);
+  else if (justSaved) finish = whatNextHtml(scenario, logged);
   // Reads the account's mentees for "Save this run to"; puts the choice in once they arrive.
   loadMentorsOnce(() => {
     const field = document.getElementById('scenario-run-for-field');
@@ -425,5 +434,8 @@ export function renderScenario(scenario) {
   app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Scenarios</a>
     <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">${scenarioBodyHtml(scenario)}
     ${debriefsHtml(scenario)}${finish}
-    <p class="scenario-queue-message" id="scenario-queue-message" role="status"></p></div>`;
+    <p class="scenario-queue-message" id="scenario-queue-message" role="status">${
+      logged ? 'Saved to your skills log.' : ''
+    }</p></div>`;
+  if (logged) document.getElementById('scenario-what-next').scrollIntoView?.({ block: 'center' });
 }

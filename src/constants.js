@@ -559,8 +559,8 @@ export const CREW_POSITIONS = [
 export const PAEDIATRIC_DOSES_GUIDELINE = 'cpg-7-2';
 export const CHILD_BAND = 'child';
 export const CHILD_AGE_BANDS = [
-  { id: 'under-1', name: 'Under 1', table: '5 kg / less than one year' },
-  { id: '1', name: '1 year', table: '10 kg / 1 year' },
+  { id: 'under-1', name: 'Under 1', short: '<1', table: '5 kg / less than one year' },
+  { id: '1', name: '1 year', short: '1', table: '10 kg / 1 year' },
   { id: '2-5', name: '2–5', table: '20 kg / 2-5 years' },
   { id: '6-10', name: '6–10', table: '30 kg / 6-10 years' },
   { id: '11-13', name: '11–13', table: '40 kg / 11-13 years' },

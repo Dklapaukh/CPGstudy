@@ -4537,6 +4537,15 @@ ul.sort-piece__text {
   font-weight: 600;
   cursor: pointer;
 }
+/* "Logged in Skills" on What next, once the run is in the skills log (SK-AF). */
+.scenario-logged {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 14px;
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+  font-weight: 700;
+}
 .scenario-queue-message {
   min-height: 1.5em;
   margin: 0.5rem 0 0;
@@ -5460,15 +5469,43 @@ section > .skills-small-button {
   background: var(--colour-background);
   box-shadow: none;
 }
+/* A patient field on one row: its label, then a switch of equal segments (SK-AF). */
 .skills-patient-row {
-  margin-bottom: 0.2rem;
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
 }
 .skills-patient-label {
-  display: block;
-  margin-bottom: 0.3rem;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--colour-muted);
+}
+.skills-segments {
+  display: grid;
+  grid-template-columns: repeat(var(--segments), minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--colour-control);
+}
+.skills-segment {
+  min-height: 44px;
+  padding: 0 0.15rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.skills-segment[aria-pressed='true'] {
+  background: var(--colour-green);
+  color: #fff;
 }
 .skills-footer {
   display: flex;

@@ -82,6 +82,18 @@ test('the form starts on a Job with the patient box and the no-patient-details n
   assert.equal($('#skills-role').value, 'paramedic');
 });
 
+test('a Job puts the patient first, each patient field on one row (SK-AF)', async () => {
+  const sections = $$('.skills-form > section, .skills-form > .skills-section');
+  assert.ok(sections[0].classList.contains('skills-patient'), 'the patient comes first');
+  const ages = $$('[data-field="ageBand"]');
+  assert.equal(ages.length, 5);
+  assert.ok(
+    ages.every((age) => age.closest('.skills-segments')),
+    'one switch, one row',
+  );
+  assert.equal($('[data-field="childBand"]'), null, 'child years only after Child');
+});
+
 test('saving with nothing chosen asks for a skill, medicine or guideline first', async () => {
   await tap($('[data-action="skills-save"]'));
   assert.match($('.skills-message--error').textContent, /Add a skill/);
@@ -229,6 +241,13 @@ test('a finished scenario offers a prefilled Scenario entry, talked through (SK-
   assert.deepEqual(linked, ['#cpg-4-11', '#cpg-1-17', '#cpg-1-9']);
   assert.equal($('.skills-patient'), null, 'no patient for a scenario');
   await tap($('[data-action="skills-save"]'));
+  await sleep(30);
+  assert.ok($('#scenario-what-next'), 'back on the scenario’s What next (SK-AF)');
+  assert.match($('.scenario-logged').textContent, /Logged in Skills/);
+  assert.equal($('[data-action="skills-from-scenario"]'), null, 'logged once');
+  assert.match($('#scenario-queue-message').textContent, /skills log/);
+  location.hash = 'skills';
+  await sleep(30);
   const tiles = $$('.skills-tile b').map((tile) => tile.textContent);
   assert.deepEqual(tiles, ['0', '0', '1'], 'one skill talked through');
 });
@@ -241,10 +260,16 @@ function choose(element, value) {
   element.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
 }
 
-test('a saved Scenario entry offers the learning log, which needs a time (SK-AB)', async () => {
-  await tap($('[data-action="learning-from-skills"]'));
+test('a logged scenario offers the learning log, which needs a time (SK-AB)', async () => {
+  location.hash = 'scenario-netball-ankle';
+  await sleep(30);
+  await tap($('[data-action="scenario-finish"]'));
+  await tap($('[data-action="scenario-finish-save"]'));
+  const celebration = $('.streak-celebration__button');
+  if (celebration) await tap(celebration);
+  await tap($('#scenario-what-next [data-action="learning-from-scenario"]'));
   assert.ok($('.learning-form'));
-  assert.match($('[data-learning-text="title"]').value, /^Scenario: Splinting/);
+  assert.match($('[data-learning-text="title"]').value, /^Scenario:/);
   assert.equal(
     $('[data-action="learning-domain"][aria-pressed="true"]').dataset.domain,
     'clinical',
@@ -270,7 +295,11 @@ test('a Graduate rates how each skill was done; as offsider it is supervised (SK
   await tap($('[data-action="skills-log-new"]'));
   choose($('#skills-role'), 'graduate');
   await sleep(20);
+  assert.equal($('[data-action="skills-add-skill"]'), null, 'no recent chips on the form (SK-AF)');
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+  const firstGroup = $('.skills-skill-page section');
+  assert.equal(firstGroup.querySelector('h2').textContent, 'Recent', 'recent skills first');
+  assert.match(firstGroup.textContent, /Splinting/);
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
   const levels = $$('[data-action="skills-level"]').map((chip) => chip.textContent.trim());

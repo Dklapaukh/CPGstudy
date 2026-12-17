@@ -9,14 +9,7 @@ import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { guidelines, guidelineById } from '../guidelines.js';
 import { skillsLogSettings } from '../../content/skills-log.js';
-import {
-  skillActivity,
-  typeTotals,
-  needsAttention,
-  timeAgo,
-  recentIds,
-  skillKey,
-} from '../skillsLog.js';
+import { skillActivity, typeTotals, needsAttention, timeAgo, recentIds } from '../skillsLog.js';
 import { logSettings } from '../skillsLogState.js';
 import { extrasHtml, learningCardHtml, checkFooterHtml } from './skillsExtrasView.js';
 import {
@@ -339,21 +332,11 @@ function skillItemHtml(item, index, draft) {
       placeholder="Complications (optional)"></li>`;
 }
 
-/** The Skills section: recent skills as chips, "Choose skills" (the card page), the skills chosen. */
+/** The Skills section: "Choose skills" (the card page, recent ones first, SK-AF) and those chosen. */
 function skillsSectionHtml(draft) {
-  const chosen = draft.skills.map(skillKey);
-  const recent = recentIds(logEntries(), 'skills', skillKey, RECENT_PICKS).filter(
-    (key) => listedSkill(key) && !chosen.includes(key),
-  );
-  const chips = recent
-    .map(
-      (id) => `<button class="skills-chip" type="button" data-action="skills-add-skill"
-      data-skill="${id}">+ ${escapeHtml(listedSkill(id).name)}</button>`,
-    )
-    .join('');
   const items = draft.skills.map((item, index) => skillItemHtml(item, index, draft)).join('');
   return `<section class="skills-section" aria-labelledby="skills-form-skills"><h2 class="skills-label"
-    id="skills-form-skills">Skills</h2><div class="skills-chips">${chips}<button class="skills-chip
+    id="skills-form-skills">Skills</h2><div class="skills-chips"><button class="skills-chip
     skills-chip--open" type="button" data-action="skills-picker" data-picker="skill">Choose
     skills ›</button></div><ul class="skills-items">${items}</ul></section>`;
 }
@@ -515,20 +498,23 @@ function simulationHtml(draft) {
     <div class="skills-chips">${settings}${toggleHtml('Assessor or mentor', draft.assessor, 'skills-assessor')}</div></section>`;
 }
 
-/** A row of chips that sets one patient field. */
+/**
+ * One patient field as a one-row switch, the label beside it (SK-AF). An item's `short` is shown
+ * when the full name would not fit; the full name is still read out.
+ */
 function patientChipsHtml(label, items, field, value) {
-  const chips = items
-    .map((item) =>
-      toggleHtml(
-        item.name,
-        value === item.id,
-        'skills-patient',
-        `data-field="${field}" data-value="${item.id}"`,
-      ),
-    )
+  const segments = items
+    .map((item) => {
+      const name = escapeHtml(item.name);
+      const text = item.short ? `<span aria-hidden="true">${escapeHtml(item.short)}</span>` : name;
+      const spoken = item.short ? ` aria-label="${name}"` : '';
+      return `<button class="skills-segment" type="button" data-action="skills-patient"
+        data-field="${field}" data-value="${item.id}" aria-pressed="${value === item.id}"${spoken}>${text}</button>`;
+    })
     .join('');
   return `<div class="skills-patient-row"><span class="skills-patient-label">${label}</span><div
-    class="skills-chips" role="group" aria-label="${label}">${chips}</div></div>`;
+    class="skills-segments" style="--segments: ${items.length}" role="group"
+    aria-label="${label}">${segments}</div></div>`;
 }
 
 /** The status codes 0 to 4 as chips (SK-F). */
@@ -562,7 +548,7 @@ function patientHtml(draft) {
   const patient = draft.patient;
   const childBands =
     patient.ageBand === CHILD_BAND
-      ? patientChipsHtml('Child’s age', CHILD_AGE_BANDS, 'childBand', patient.childBand)
+      ? patientChipsHtml('Years', CHILD_AGE_BANDS, 'childBand', patient.childBand)
       : '';
   return `<section class="skills-section skills-patient" aria-labelledby="skills-form-patient">
     <h2 class="skills-label" id="skills-form-patient">Patient · stays on this phone
@@ -571,7 +557,7 @@ function patientHtml(draft) {
     ${patientChipsHtml('Sex', SEXES, 'sex', patient.sex)}
     <label class="skills-field">Chief complaint or working impression<input class="text-input"
       type="text" maxlength="200" data-skills-text="complaint" value="${escapeHtml(patient.complaint)}"></label>
-    ${patientChipsHtml('Status at scene', statusItems, 'statusScene', patient.statusScene)}
+    ${patientChipsHtml('Status', statusItems, 'statusScene', patient.statusScene)}
     ${outcomeHtml(patient)}<div class="skills-chips">${toggleHtml('Clinical desk called', patient.deskCalled, 'skills-desk')}</div>
     </section>`;
 }
@@ -606,7 +592,7 @@ export function renderSkillForm() {
   app.innerHTML = `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>
     <main class="page-padding skills-screen skills-form">
     <h1 class="skills-form__title">${draft.entryId ? 'Edit entry' : 'Log an entry'}</h1>
-    ${typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}
+    ${typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
     ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
-    ${simulationHtml(draft)}${patientHtml(draft)}${footerHtml(draft)}</main>`;
+    ${simulationHtml(draft)}${footerHtml(draft)}</main>`;
 }

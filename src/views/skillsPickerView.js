@@ -6,8 +6,9 @@
  */
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
-import { skillKey } from '../skillsLog.js';
-import { medicineChoices } from '../skillsLogState.js';
+import { skillKey, recentIds } from '../skillsLog.js';
+import { medicineChoices, logEntries, listedSkill } from '../skillsLogState.js';
+import { RECENT_PICKS } from '../constants.js';
 import { skillsList, skillGroups } from '../../content/skills-log.js';
 
 // One icon per group (aria-hidden: the card's name says what it is).
@@ -46,6 +47,12 @@ function groupHtml(group, skills, chosen) {
       .join('')}</ul></section>`;
 }
 
+/** The listed skills logged most recently, newest first (SK-AF: on this page, not the form). */
+const recentSkills = () =>
+  recentIds(logEntries(), 'skills', skillKey, RECENT_PICKS)
+    .map((key) => listedSkill(key))
+    .filter(Boolean);
+
 /**
  * The skills page (SK-T): search, then every listed skill as a card by group; tap any number,
  * then Done. Text typed that matches nothing can be added as a skill not on the list.
@@ -55,6 +62,7 @@ export function skillsPageHtml(draft) {
   const lower = search.toLowerCase();
   const chosen = draft.skills.map(skillKey);
   const matches = skillsList.filter((skill) => skill.name.toLowerCase().includes(lower));
+  const recent = search ? '' : groupHtml({ id: 'recent', name: 'Recent' }, recentSkills(), chosen);
   const groups = skillGroups
     .map((group) =>
       groupHtml(
@@ -75,7 +83,7 @@ export function skillsPageHtml(draft) {
     <input class="text-input picker-search" id="skills-skill-search" type="search"
       autocomplete="off" data-picker="skills-skill" value="${escapeHtml(search)}"
       aria-label="Search skills" placeholder="Search skills">
-    ${groups || '<p class="skills-note">No listed skill matches.</p>'}${typed}
+    ${recent}${groups || '<p class="skills-note">No listed skill matches.</p>'}${typed}
     <div class="skills-done-bar"><button class="skills-save" type="button" data-action="skills-picker"
       data-picker="skill">Done${count ? ` · ${plural(count, 'skill')} chosen` : ''}</button></div>
     </main>`;
