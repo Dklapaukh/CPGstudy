@@ -26,7 +26,7 @@ const draft = (changes = {}) => ({
   title: 'Airway course',
   provider: 'Hato Hone St John',
   minutes: 130,
-  domain: 'clinical',
+  domains: ['clinical'],
   culture: false,
   certificate: true,
   description: 'Difficult airway refresher',
@@ -45,11 +45,21 @@ test('time is kept in 15-minute steps and read as hours', () => {
   assert.equal(hoursText(120), '2 h');
 });
 
-test('a learning entry needs a title, a time and a domain', () => {
+test('a learning entry needs a title, a time and one or more domains (SK-AH)', () => {
   assert.equal(learningProblem(draft()), '');
   assert.equal(learningProblem(draft({ title: '  ' })), LEARNING_PROBLEMS.TITLE);
   assert.equal(learningProblem(draft({ minutes: 5 })), LEARNING_PROBLEMS.TIME);
-  assert.equal(learningProblem(draft({ domain: '' })), LEARNING_PROBLEMS.DOMAIN);
+  assert.equal(learningProblem(draft({ domains: [] })), LEARNING_PROBLEMS.DOMAIN);
+  assert.equal(learningProblem(draft({ domains: ['made-up'] })), LEARNING_PROBLEMS.DOMAIN);
+  assert.equal(learningProblem(draft({ domains: ['clinical', 'safety'] })), '');
+});
+
+test('several domains are kept in the template order; one saved before SK-AH reads back', () => {
+  const record = learningRecord(draft({ domains: ['clinical', 'made-up', 'safety'] }));
+  assert.deepEqual(record.domains, ['safety', 'clinical']);
+  const old = parseLearning(JSON.stringify({ ...record, domains: undefined, domain: 'safety' }));
+  assert.deepEqual(old.domains, ['safety']);
+  assert.equal('domain' in old, false);
 });
 
 test('a learning entry keeps the template fields and reads back; skills entries skip it', () => {

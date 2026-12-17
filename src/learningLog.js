@@ -48,13 +48,16 @@ export function hoursText(minutes) {
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
 
+/** The template's domain ids among `ids`, in the template's order (SK-AH: one or more). */
+export const knownDomains = (ids) =>
+  LEARNING_DOMAINS.map((domain) => domain.id).filter((id) => (ids || []).includes(id));
+
 /** The first problem with a draft, or ''. */
 export function learningProblem(draft) {
   if (!clean(draft.title, TITLE_LENGTH)) return LEARNING_PROBLEMS.TITLE;
   if (!Number.isFinite(draft.at)) return LEARNING_PROBLEMS.DATE;
   if (!roundedMinutes(draft.minutes)) return LEARNING_PROBLEMS.TIME;
-  if (!LEARNING_DOMAINS.some((domain) => domain.id === draft.domain))
-    return LEARNING_PROBLEMS.DOMAIN;
+  if (!knownDomains(draft.domains).length) return LEARNING_PROBLEMS.DOMAIN;
   return '';
 }
 
@@ -73,7 +76,7 @@ export function learningRecord(draft) {
     title: clean(draft.title, TITLE_LENGTH),
     provider: clean(draft.provider, MAX_SKILL_LOG_TEXT),
     minutes: roundedMinutes(draft.minutes),
-    domain: draft.domain,
+    domains: knownDomains(draft.domains),
     culture: Boolean(draft.culture),
     certificate: Boolean(draft.certificate),
     description: clean(draft.description, MAX_LEARNING_TEXT),
@@ -89,7 +92,10 @@ export function parseLearning(note) {
   try {
     const record = JSON.parse(note);
     if (!record || record.type !== LEARNING_TYPE || !Number.isFinite(record.at)) return null;
-    return { reflection: {}, guidelines: [], ...record };
+    // An entry saved before SK-AH has one `domain`.
+    const domains = record.domains || (record.domain ? [record.domain] : []);
+    const { domain: _single, ...rest } = record; // eslint-disable-line no-unused-vars
+    return { reflection: {}, guidelines: [], ...rest, domains };
   } catch {
     return null; // not JSON: not a learning entry
   }
@@ -147,6 +153,9 @@ export function yearTotals(learning) {
 export const domainName = (id) =>
   (LEARNING_DOMAINS.find((domain) => domain.id === id) || { name: '' }).name;
 
+/** An entry's domains by name, joined with `separator`. */
+export const domainNames = (ids, separator) => knownDomains(ids).map(domainName).join(separator);
+
 /** "17 Dec 2026", in New Zealand English. */
 const dayText = (time) =>
   new Date(time).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -161,7 +170,7 @@ export const CSV_HEADINGS = [
   'Title',
   'Provider',
   'Date',
-  'Domain',
+  'Domains',
   'Relates to culture',
   'Certificate',
   'Time (hours)',
@@ -177,7 +186,7 @@ export function learningCsv(learning) {
       entry.title,
       entry.provider,
       dayText(entry.at),
-      domainName(entry.domain),
+      domainNames(entry.domains, '; '),
       entry.culture ? 'Yes' : 'No',
       entry.certificate ? 'Yes' : 'No',
       (entry.minutes / MINUTES_PER_HOUR).toFixed(2),

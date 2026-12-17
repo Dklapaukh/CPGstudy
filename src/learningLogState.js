@@ -24,7 +24,7 @@ export function startLearningDraft(prefill = {}) {
     title: '',
     provider: '',
     minutes: 0,
-    domain: '',
+    domains: [],
     culture: false,
     certificate: false,
     description: '',
@@ -52,7 +52,7 @@ export function learningFromSkills(entryId) {
   startLearningDraft({
     at: entry.at,
     title: `${kind}${names ? `: ${names}` : ''}`.slice(0, 120),
-    domain: 'clinical',
+    domains: ['clinical'],
     guidelines: entry.guidelines.map(({ id }) => id),
     from: { kind: 'skills', id: entryId },
   });
@@ -63,7 +63,7 @@ export function learningFromSkills(entryId) {
 export function learningFromScenario(scenario) {
   startLearningDraft({
     title: `Scenario: ${scenario.title}`.slice(0, 120),
-    domain: 'clinical',
+    domains: ['clinical'],
     guidelines: [...scenario.guidelines],
     from: { kind: 'scenario', id: scenario.id },
   });

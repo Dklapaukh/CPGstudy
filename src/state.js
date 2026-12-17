@@ -38,6 +38,7 @@ export const state = {
   searchJump: null,
   // The guideline pickers' search texts, by picker name (guidelinePickerView.js).
   pickerSearch: {},
+  openPickerGroups: {}, // guideline picker groups opened by hand, by 'picker:group' (SK-AH)
   // The point of the open guideline whose 💬 is shown (its index in page order), or -1.
   shownCommentPoint: -1,
   // True while Pick the guideline shows the picker for its first guideline.

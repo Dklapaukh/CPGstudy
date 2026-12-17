@@ -730,10 +730,19 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
   // The picker (item 22, PG-J): typing a number narrows the list, a tap starts the quiz.
   const search = $('#guideline-quiz-search');
   assert.ok($$('.picker-group__name').length > 3, 'grouped by section');
+  const openNames = $$('details.picker-group[open] > summary').map((name) => name.textContent);
+  assert.ok(
+    openNames.every((name) => name.startsWith('Learn next')),
+    'the sections start folded (SK-AH)',
+  );
   search.focus();
   search.value = 'cpg 3.8';
   search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   await sleep(SEARCH_PAUSE_MS + 50);
+  assert.ok(
+    $$('details.picker-group').every((group) => group.open),
+    'a search opens the matches',
+  );
   assert.equal(dom.window.document.activeElement, $('#guideline-quiz-search'), 'typing goes on');
   const rows = $$('.picker-row');
   assert.ok(

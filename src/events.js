@@ -848,6 +848,9 @@ export function attachEventListeners() {
       if (event.target.matches('details.section-group')) {
         state.openSections[event.target.dataset.section] = event.target.open;
       }
+      if (event.target.matches('details.picker-group')) {
+        state.openPickerGroups[event.target.dataset.pickerGroup] = event.target.open;
+      }
     },
     true,
   );

@@ -146,7 +146,10 @@ export const learningClickActions = {
   'learning-print': () => window.print(),
   'learning-target-save': saveTarget,
   'learning-domain': changeDraft((draft, button) => {
-    draft.domain = draft.domain === button.dataset.domain ? '' : button.dataset.domain;
+    // One or more domains (SK-AH): a tap adds or takes out.
+    const id = button.dataset.domain;
+    const domains = draft.domains || [];
+    draft.domains = domains.includes(id) ? domains.filter((each) => each !== id) : [...domains, id];
   }),
   'learning-flag': changeDraft((draft, button) => {
     draft[button.dataset.field] = !draft[button.dataset.field];

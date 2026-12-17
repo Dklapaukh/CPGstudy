@@ -14,7 +14,7 @@ import {
   entriesInYear,
   yearTotals,
   hoursText,
-  domainName,
+  domainNames,
 } from '../learningLog.js';
 import { learningEntries } from '../learningLogState.js';
 import { logSettings } from '../skillsLogState.js';
@@ -73,7 +73,7 @@ const entryRowHtml = (entry) => `<li><button class="skills-entry" type="button"
       entry.title,
     )}</b><small>${new Date(entry.at).toLocaleDateString('en-NZ', DATE_FORMAT)} · ${hoursText(
       entry.minutes,
-    )} · ${escapeHtml(domainName(entry.domain))}${entry.culture ? ' · Culture' : ''}</small></span><span
+    )} · ${escapeHtml(domainNames(entry.domains, ' · '))}${entry.culture ? ' · Culture' : ''}</small></span><span
     aria-hidden="true">›</span></button></li>`;
 
 /** The printable record: the template's columns, oldest first, shown only when printing. */
@@ -83,7 +83,7 @@ function printHtml(entries, year, totals) {
     .map(
       (entry) => `<tr><td>${escapeHtml(entry.title)}</td><td>${escapeHtml(entry.provider)}</td>
       <td>${new Date(entry.at).toLocaleDateString('en-NZ', DATE_FORMAT)}</td><td>${escapeHtml(
-        domainName(entry.domain),
+        domainNames(entry.domains, '; '),
       )}</td><td>${entry.culture ? 'Yes' : 'No'}</td><td>${entry.certificate ? 'Yes' : 'No'}</td>
       <td>${hoursText(entry.minutes)}</td><td>${escapeHtml(entry.description)}${REFLECTION_PROMPTS.map(
         ({ id, label }) =>
@@ -200,7 +200,7 @@ export function renderLearningForm() {
   const domains = LEARNING_DOMAINS.map((domain) =>
     toggleHtml(
       domain.name,
-      draft.domain === domain.id,
+      (draft.domains || []).includes(domain.id),
       'learning-domain',
       `data-domain="${domain.id}"`,
     ),
@@ -221,8 +221,8 @@ export function renderLearningForm() {
     ${textFieldHtml('title', 'Title', draft.title)}${textFieldHtml('provider', 'Provider (optional)', draft.provider)}
     <label class="skills-field">Date<input class="text-input" id="learning-date" type="date"
       value="${dateValue(draft.at)}"></label>${timeHtml(draft)}
-    <section class="skills-section"><h2 class="skills-label">Domain</h2><div class="skills-chips"
-      role="group" aria-label="Domain">${domains}</div><div class="skills-chips">${toggleHtml(
+    <section class="skills-section"><h2 class="skills-label">Domains <small>one or more</small></h2><div
+      class="skills-chips" role="group" aria-label="Domains">${domains}</div><div class="skills-chips">${toggleHtml(
         'Relates to culture',
         draft.culture,
         'learning-flag',

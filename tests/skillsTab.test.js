@@ -287,6 +287,8 @@ test('a logged scenario offers the learning log, which needs a time (SK-AB)', as
     $('[data-action="learning-domain"][aria-pressed="true"]').dataset.domain,
     'clinical',
   );
+  await tap($('[data-action="learning-domain"][data-domain="safety"]'));
+  assert.equal($$('[data-action="learning-domain"][aria-pressed="true"]').length, 2, 'SK-AH');
   assert.match($('.learning-form').textContent, /Te Kaunihera decides what counts/);
   await tap($('[data-action="learning-save"]'));
   assert.match($('.skills-message--error').textContent, /time it took/);

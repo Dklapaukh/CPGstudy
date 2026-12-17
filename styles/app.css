@@ -2497,12 +2497,42 @@ td.table-cell--coloured {
   list-style: none;
 }
 .picker-group__name {
-  margin: 0.9rem 0 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 0.2rem;
+  border-bottom: 1px solid var(--colour-line);
+  color: var(--colour-text);
+  font-size: 0.95rem;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+.picker-group__name::-webkit-details-marker {
+  display: none;
+}
+/* The section's count, then a chevron that turns when the group opens (SK-AH). */
+.picker-group__count {
+  margin-left: auto;
   color: var(--colour-muted);
   font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+}
+.picker-group__name::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.3rem 0 0.1rem;
+  border-right: 2px solid var(--colour-muted);
+  border-top: 2px solid var(--colour-muted);
+  transform: rotate(45deg);
+}
+.picker-group[open] > .picker-group__name::after {
+  transform: rotate(135deg);
+}
+.picker-group[open] > .picker-group__name {
+  color: var(--colour-accent-text);
 }
 .picker-row {
   display: grid;
