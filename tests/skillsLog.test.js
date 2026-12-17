@@ -116,6 +116,13 @@ test('a Simulation keeps its setting and no medicines; a Scenario no crew', () =
   assert.equal(scenario.scenarioId, 'chest');
 });
 
+test('Additional notes sync trimmed and cut, and are left out when empty (SK-AJ)', () => {
+  assert.equal(syncedRecord(draftWith({ notes: '  Crew swap  ' })).notes, 'Crew swap');
+  assert.equal(syncedRecord(draftWith({ notes: 'x'.repeat(1500) })).notes.length, 1000);
+  assert.equal('notes' in syncedRecord(draftWith({ notes: '   ' })), false);
+  assert.equal('notes' in syncedRecord(draftWith({})), false);
+});
+
 test('free text is cut, and a skill not on the list is kept by name', () => {
   const record = syncedRecord(
     draftWith({ skills: [{ name: 'Wound glue', attempts: 1, complication: 'x'.repeat(500) }] }),

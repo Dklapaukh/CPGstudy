@@ -10,41 +10,42 @@ import { skillKey, recentIds } from '../skillsLog.js';
 import { drugChoices, drugById, logEntries, listedSkill } from '../skillsLogState.js';
 import { RECENT_PICKS } from '../constants.js';
 import { skillsList, skillGroups } from '../../content/skills-log.js';
+import { skillIconHtml } from './skillIcons.js';
 
-// One icon per group (aria-hidden: the card's name says what it is).
-const ICON_START = `<svg class="skills-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`;
-const GROUP_ICONS = {
-  // Lungs.
-  airway: `${ICON_START}<path d="M12 4v8"/><path d="M12 11c-1.5 1-3-1-5-1-2 0-3 3-3 6 0 3 1.5 4 3.5 4S12 18 12 15"/><path d="M12 11c1.5 1 3-1 5-1 2 0 3 3 3 6 0 3-1.5 4-3.5 4S12 18 12 15"/></svg>`,
-  // A drop.
-  circulation: `${ICON_START}<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>`,
-  // A heart with a pulse.
-  cardiac: `${ICON_START}<path d="M20.8 8.6a5 5 0 0 0-8.8-3.2 5 5 0 0 0-8.8 3.2c0 5.4 8.8 11.4 8.8 11.4s8.8-6 8.8-11.4z"/><path d="M5 12h3.5l1.5-2.5 3 5 1.5-2.5H19"/></svg>`,
-  // A bandage.
-  trauma: `${ICON_START}<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M10.5 12h.01M12 10.5h.01M13.5 12h.01M12 13.5h.01"/></svg>`,
-  // A syringe.
-  pain: `${ICON_START}<path d="M18 2l4 4M15 5l4 4M17 7l-9 9H5v-3l9-9M9.5 9.5l2 2M7 12l2 2M5 19l-3 3"/></svg>`,
-  // A baby.
-  birth: `${ICON_START}<circle cx="12" cy="8" r="4"/><path d="M10.5 8h.01M13.5 8h.01M5 21c0-4 3-7 7-7s7 3 7 7"/></svg>`,
-};
-
-/** One skill as a card: its group's icon and its name; pressed when chosen (tapping toggles). */
+/** One skill as a card: its own icon (SK-AJ) and its name; pressed when chosen (tapping toggles). */
 function skillCardHtml(skill, chosen) {
   const pressed = chosen.includes(skill.id);
   return `<li><button class="skills-card-button" type="button" data-action="skills-toggle-skill"
-    data-skill="${skill.id}" aria-pressed="${pressed}">${GROUP_ICONS[skill.group] || ''}<span>${escapeHtml(
+    data-skill="${skill.id}" aria-pressed="${pressed}">${skillIconHtml(skill)}<span>${escapeHtml(
       skill.name,
     )}</span></button></li>`;
 }
 
-/** One group of cards under its heading, or nothing when the search leaves none. */
-function groupHtml(group, skills, chosen) {
+/** The cards of one group. */
+const cardsHtml = (skills, chosen) =>
+  `<ul class="skills-cards">${skills.map((skill) => skillCardHtml(skill, chosen)).join('')}</ul>`;
+
+/** Recent, open above the groups, or nothing when there is none. */
+function recentHtml(skills, chosen) {
   if (!skills.length) return '';
-  return `<section aria-labelledby="skills-group-${group.id}"><h2 class="skills-label"
-    id="skills-group-${group.id}">${escapeHtml(group.name)}</h2><ul class="skills-cards">${skills
-      .map((skill) => skillCardHtml(skill, chosen))
-      .join('')}</ul></section>`;
+  return `<section aria-labelledby="skills-group-recent"><h2 class="skills-label"
+    id="skills-group-recent">Recent</h2>${cardsHtml(skills, chosen)}</section>`;
+}
+
+/**
+ * One group, folded to its name and how many are chosen (SK-AJ); open while searching or once
+ * opened by hand. Nothing when the search leaves none.
+ */
+function groupHtml(group, skills, chosen, searching) {
+  if (!skills.length) return '';
+  const key = `skills-skill:${group.id}`;
+  const open = searching || Boolean(state.openPickerGroups[key]);
+  const picked = skills.filter((skill) => chosen.includes(skill.id)).length;
+  const count = picked ? `${picked} of ${skills.length}` : `${skills.length}`;
+  return `<details class="picker-group skills-group" data-picker-group="${key}"${
+    open ? ' open' : ''
+  }><summary class="picker-group__name">${escapeHtml(group.name)}<span
+    class="picker-group__count">${count}</span></summary>${cardsHtml(skills, chosen)}</details>`;
 }
 
 /** The listed skills logged most recently, newest first (SK-AF: on this page, not the form). */
@@ -54,21 +55,22 @@ const recentSkills = () =>
     .filter(Boolean);
 
 /**
- * The skills page (SK-T): search, then every listed skill as a card by group; tap any number,
- * then Done. Text typed that matches nothing can be added as a skill not on the list.
+ * The skills page (SK-T): search, Recent, then every listed skill as a card in groups that start
+ * folded (SK-AJ); tap any number, then Done. Text typed that matches nothing can be added as a skill not on the list.
  */
 export function skillsPageHtml(draft) {
   const search = (state.pickerSearch['skills-skill'] || '').trim();
   const lower = search.toLowerCase();
   const chosen = draft.skills.map(skillKey);
   const matches = skillsList.filter((skill) => skill.name.toLowerCase().includes(lower));
-  const recent = search ? '' : groupHtml({ id: 'recent', name: 'Recent' }, recentSkills(), chosen);
+  const recent = search ? '' : recentHtml(recentSkills(), chosen);
   const groups = skillGroups
     .map((group) =>
       groupHtml(
         group,
         matches.filter((skill) => skill.group === group.id),
         chosen,
+        Boolean(search),
       ),
     )
     .join('');

@@ -86,7 +86,6 @@ export const state = {
   skillDraft: null,
   skillsFilter: '',
   skillsShowAll: false,
-  skillsTab: 'overview', // the Tabs layout's tab (SK-AI)
   skillsPage: '', // a Skills home section shown as a page (Tiles and Focus layouts, SK-AI)
   skillsMessage: '',
   // After saving a Simulation or Scenario entry: { entryId } for "Add to learning log?" (SK-AB).

@@ -16,6 +16,7 @@ import {
   CHILD_AGE_BANDS,
   AVERAGE_MONTH_MS,
   MAX_SKILL_LOG_TEXT,
+  MAX_SKILL_LOG_NOTES,
   SUPERVISOR_LEVEL,
   PRACTICE_LEVELS,
   SKILL_LEVELS,
@@ -73,6 +74,10 @@ export function syncedRecord(draft) {
   }
   if (draft.scenarioId) record.scenarioId = draft.scenarioId;
   if (draft.checkSent) record.checkSent = draft.checkSent;
+  const notes = String(draft.notes || '')
+    .trim()
+    .slice(0, MAX_SKILL_LOG_NOTES);
+  if (notes) record.notes = notes;
   return record;
 }
 

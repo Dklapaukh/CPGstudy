@@ -105,7 +105,6 @@ const emptyPatient = () => ({
   statusScene: '',
   outcome: '',
   statusHospital: '',
-  deskCalled: false,
 });
 
 /**
@@ -133,6 +132,7 @@ export function startDraft({
     flags: {},
     patient: emptyPatient(),
     scenarioId,
+    notes: '', // Additional notes, synced with the entry (SK-AJ)
     picker: '', // the open picker: 'skill' (its own page), 'medicine' or 'guideline'
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
     guidelinesOpen: false, // the Guidelines section starts folded (SK-V)
@@ -210,6 +210,7 @@ export function editEntry(entryId) {
     patient: { ...emptyPatient(), ...(patientOf(entryId) || {}) },
     scenarioId: entry.scenarioId || '',
     checkSent: entry.checkSent || 0,
+    notes: entry.notes || '',
   });
   return true;
 }

@@ -41,7 +41,6 @@ import { getQueue, saveQueue } from './queueState.js';
 import { askFirst } from './askFirst.js';
 import { renderSkills, renderSkillForm } from './views/skillsView.js';
 import { drugName } from './views/skillsPickerView.js';
-import { chooseSkillsLayout } from './views/skillsHomeView.js';
 import { scenarioById } from './views/scenarioView.js';
 import { scenarioHref } from './views/scenarioMarkup.js';
 import { skillsList } from '../content/skills-log.js';
@@ -166,6 +165,7 @@ function flipGuidelineFlag(draft, button) {
 /** The text typed in a draft, to check for anything that may identify someone (SK-AD). */
 const typedTexts = (draft) => [
   draft.patient.complaint,
+  draft.notes,
   ...draft.skills.map((item) => `${item.complication || ''} ${item.id ? '' : item.name}`),
   ...draft.meds.map((medicine) => (medicine.card ? '' : medicine.medicine)),
   ...Object.values(draft.flags).map((flags) => flags.why || ''),
@@ -365,10 +365,6 @@ export const skillsClickActions = {
     state.skillsShowAll = true;
   }),
   // The Skills home's layouts (SK-AI): the preview's switch, a tab, a section as a page.
-  'skills-layout': changeTracker((button) => chooseSkillsLayout(button.dataset.layout)),
-  'skills-tab': changeTracker((button) => {
-    state.skillsTab = button.dataset.tab;
-  }),
   'skills-page': (button) => {
     state.skillsPage = button.dataset.page;
     if (state.skillsPage === 'entries') state.skillsShowAll = true;
@@ -448,9 +444,6 @@ export const skillsClickActions = {
   }),
   'skills-guideline-flag': changeDraft(flipGuidelineFlag),
   'skills-patient': changeDraft(setPatientField),
-  'skills-desk': changeDraft((draft) => {
-    draft.patient.deskCalled = !draft.patient.deskCalled;
-  }),
   'skills-save': saveEntry,
   'skills-delete': removeEntry,
 };
@@ -462,6 +455,7 @@ export function skillsInput(target) {
   if (!draft || !field) return false;
   const index = Number(target.dataset.index);
   if (field === 'complaint') draft.patient.complaint = target.value;
+  if (field === 'notes') draft.notes = target.value;
   if (field === 'complication') draft.skills[index].complication = target.value;
   if (field === 'dose') typeDose(index, target.value);
   if (field === 'why') {

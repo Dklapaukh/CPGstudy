@@ -12,12 +12,7 @@ import { skillsLogSettings } from '../../content/skills-log.js';
 import { skillActivity, needsAttention, timeAgo, recentIds } from '../skillsLog.js';
 import { logSettings } from '../skillsLogState.js';
 import { learningCardHtml, checkFooterHtml } from './skillsExtrasView.js';
-import {
-  skillsHomeHtml,
-  skillsSubpageHtml,
-  layoutSwitchHtml,
-  skillsLayout,
-} from './skillsHomeView.js';
+import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
 import {
   logEntries,
   listedSkill,
@@ -53,6 +48,7 @@ import {
   SKILL_LEVELS,
   SUPERVISOR_LEVEL,
   LEVEL_ROLES,
+  MAX_SKILL_LOG_NOTES,
 } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -95,13 +91,6 @@ function guidelineLinkHtml(id) {
 }
 
 /* ---------- The tracker (design C) ---------- */
-
-/** The three tiles: how many skills were done, practised and talked through. */
-export function tilesHtml(totals) {
-  const tile = (type) => `<div class="skills-tile skills-count--${type}">${TYPE_ICONS[type]}
-    <b>${totals[type]}</b><span>${ENTRY_TYPE_NAMES[type].filter}</span></div>`;
-  return `<div class="skills-tiles">${TYPES.map(tile).join('')}</div>`;
-}
 
 /** The name of a skill in the tracker by its key. */
 export const nameOfKey = (key, activity) =>
@@ -233,7 +222,7 @@ export function noticesHtml() {
   return message + draft;
 }
 
-/** Draws the Skills tab home in the chosen layout (SK-AI, skillsHomeView.js). */
+/** Draws the Skills tab home (SK-AI, skillsHomeView.js). */
 export function renderSkills() {
   const entries = logEntries();
   const activity = skillActivity(entries);
@@ -241,13 +230,13 @@ export function renderSkills() {
   const repeat = entries.length
     ? `<button class="skills-small-button" type="button" data-action="skills-repeat">Repeat last</button>`
     : '';
-  const page = state.skillsPage ? skillsSubpageHtml(entries, activity) : '';
+  const page = state.skillsPage ? skillsSubpageHtml(entries, activity, noticesHtml()) : '';
   app.innerHTML = page
     ? `${page}${tabBarHtml(TAB.SKILLS)}`
     : `<header class="home-header">${topBarHtml()}</header>
-    <main class="page-padding skills-screen skills-home--${skillsLayout()}">
+    <main class="page-padding skills-screen skills-home">
     <div class="skills-heading"><h1>Skills</h1>${repeat}<button class="skills-log-button" type="button"
-      data-action="skills-log-new">+ Log</button></div>${layoutSwitchHtml()}
+      data-action="skills-log-new">+ Log</button></div>
     ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : `${emptyHtml()}${learningCardHtml()}`}</main>${tabBarHtml(TAB.SKILLS)}`;
   state.skillsMessage = '';
   state.skillsLearningOffer = null;
@@ -559,7 +548,7 @@ function outcomeHtml(patient) {
     id="skills-outcome">${options}</select></label>${atHospital}`;
 }
 
-/** A Job's patient: age band, sex, complaint, status, outcome, desk; on this phone only (SK-K). */
+/** A Job's patient: age band, sex, complaint, status, outcome; on this phone only (SK-K). */
 function patientHtml(draft) {
   if (draft.type !== ENTRY_TYPE.JOB) return '';
   const patient = draft.patient;
@@ -575,8 +564,7 @@ function patientHtml(draft) {
     <label class="skills-field">Chief complaint or working impression<input class="text-input"
       type="text" maxlength="200" data-skills-text="complaint" value="${escapeHtml(patient.complaint)}"></label>
     ${patientChipsHtml('Status', statusItems, 'statusScene', patient.statusScene)}
-    ${outcomeHtml(patient)}<div class="skills-chips">${toggleHtml('Clinical desk called', patient.deskCalled, 'skills-desk')}</div>
-    </section>`;
+    ${outcomeHtml(patient)}</section>`;
 }
 
 /** The scenario this entry was made from (SK-B), above the form. */
@@ -585,6 +573,13 @@ function scenarioNoteHtml(draft) {
   return `<p class="skills-from-scenario">From the scenario you just finished: its guidelines are
     linked and the skills it covers are marked talked through. Remove any you didn’t cover.</p>`;
 }
+
+/** Additional notes, free text, synced with the entry (SK-AJ). */
+const notesHtml = (draft) => `<section class="skills-section" aria-labelledby="skills-form-notes">
+    <h2 class="skills-label" id="skills-form-notes">Additional notes <small>optional</small></h2>
+    <textarea class="text-input skills-notes" rows="3" maxlength="${MAX_SKILL_LOG_NOTES}"
+      data-skills-text="notes" aria-labelledby="skills-form-notes">${escapeHtml(draft.notes)}</textarea>
+    </section>`;
 
 /** The footer: the notice (SK-K, R12 reversed here only), Save, and Delete for a saved entry. */
 function footerHtml(draft) {
@@ -611,5 +606,5 @@ export function renderSkillForm() {
     <h1 class="skills-form__title">${draft.entryId ? 'Edit entry' : 'Log an entry'}</h1>
     ${typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
     ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
-    ${simulationHtml(draft)}${footerHtml(draft)}</main>`;
+    ${simulationHtml(draft)}${notesHtml(draft)}${footerHtml(draft)}</main>`;
 }

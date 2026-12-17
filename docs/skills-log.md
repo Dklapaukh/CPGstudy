@@ -25,9 +25,10 @@ check), and the learning log: `src/learningLog.js` (pure, `tests/learningLog.tes
   which an entry never writes to). No new table or database change.
 - What syncs: the type, date and time, role, crew position and mentor (Job), setting and
   assessor (Simulation), each skill (attempts, success, complication), each medicine (indication,
-  dose and route, deviation, repeated, authorisation, effect) and each guideline (deviated, why).
-- A Job's patient details (age band, sex, complaint, status at scene and at hospital, outcome,
-  clinical desk) stay on this phone only (`SKILL_PATIENTS_KEY`, by account) and are lost with
+  dose and route, deviation, repeated, authorisation, effect), each guideline (deviated, why) and
+  the Additional notes (SK-AJ, up to 1000 characters, left out when empty).
+- A Job's patient details (age band, sex, complaint, status at scene and at hospital, outcome)
+  stay on this phone only (`SKILL_PATIENTS_KEY`, by account) and are lost with
   it. The demo keeps them in memory only.
 - Deleting an entry empties its note (so the deletion reaches the learner's other phones) and
   forgets its patient details.
@@ -43,8 +44,10 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   (mentoring): the offsider is the mentor (SK-E; no names).
 - **Patient** first for a Job (SK-AF; see below).
 - **Skills**: "Choose skills ›", which opens a page of its own: a search box, the skills logged
-  most recently under "Recent" (SK-AF: not as chips on the form), then every listed skill as a card with its group's icon (lungs, a drop, a heart
-  with a pulse, a bandage, a syringe, a baby), two to a row under the group headings; tap any
+  most recently under "Recent" (SK-AF: not as chips on the form), then the groups, folded at
+  first to their name and count ("Circulation and access · 1 of 3" once one is chosen), open
+  while searching or once tapped (SK-AJ). Each listed skill is a card with its own icon
+  (`src/views/skillIcons.js`; a typed skill has its group's), two to a row; tap any
   number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each: attempts (− and +), Successful, an optional complication. A Scenario's skills are
   "talked through", with no attempts.
 - **Medicines** (Job and Scenario): recent ones as chips; "Find a medicine" searches the drugs
@@ -70,29 +73,26 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
   7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
   or working impression, status at scene 0 to 4, outcome (SK-M), status at hospital only after
-  "Transported to ED" or "to another facility" (SK-F), and Clinical desk called.
+  "Transported to ED" or "to another facility" (SK-F). (Clinical desk called was removed, SK-AJ;
+  one already saved on a phone is ignored.)
+- **Additional notes** (every type, optional, SK-AJ): a free-text box, synced with the entry and
+  checked for identifying text on saving (SK-AD); it comes back when the entry is edited, not
+  with Repeat last.
 - The footer: "No names, NHI, addresses or dates of birth." (R12 reversed for this form only),
   Save entry, and Delete entry for a saved one (asked first).
 
 ## The tracker (design C, SK-J)
 
-The Skills home, `#skills`, in one of three layouts to try (SK-AI, `src/views/skillsHomeView.js`).
-The preview shows a switch above the home ("Layout to try (preview only)"); the choice is kept on
-the phone, and the live app shows Tabs until the owner picks one:
+The Skills home, `#skills`, in the Focus layout (like Duolingo; SK-AI,
+`src/views/skillsHomeView.js`): **Next up** (the skill most worth practising, "N more due ›"
+opening Worth a refresh), **Recent** (the three newest entries), then a short menu of rows (as
+Settings), each with a summary line: All skills, All entries, Your numbers, Not met yet,
+Practice targets and the Learning log. Each opens a page of its own with "‹ Skills"; a saved
+line or "Added to Learn next" shows under the page's title. No totals of done, practised and
+talked through (SK-AJ).
 
-- **Tabs** (like Strava): Overview (tiles, Worth a refresh, All skills, Practice targets) ·
-  History (Your entries, Your numbers, Not met yet) · Learning (the learning log card).
-- **Tiles** (like Apple Health): the tiles and Worth a refresh, then a tile, two to a row, for
-  All skills, Your entries, Your numbers, Not met yet, Practice targets and the Learning log;
-  each opens a page of its own with "‹ Skills".
-- **Focus** (like Duolingo): Next up (the skill most worth practising, "N more due ›"), This
-  month as the three tiles, the three newest entries, then a short menu of rows (as Settings)
-  opening the same pages.
+The pages:
 
-The parts:
-
-- Three tiles: skills Done (Job), Practised (Simulation) and Talked through (Scenario), each with
-  its icon, so status is never told by colour alone.
 - **Worth a refresh**: logged skills with nothing logged of any type for 3 months ("Nothing
   logged for 7 months"), then those not done on a patient for 6 months, or never once first
   logged 6 months ago ("Not on a patient for 7 months", "Logged, but not yet on a patient"),
@@ -306,6 +306,16 @@ with "; "; an entry saved with one domain reads back).
 - SK-AH (owner, 17 Dec 2026): "the guidelines need to be scrollable by group first rather than
   all being expanded", everywhere the guideline list is used (rejected: only Skills and the
   learning log); "you should be able to select more than one domain in the learning log".
-- SK-AI (owner, 17 Dec 2026): the Skills tab is "a bit overwhelming … take inspiration from
-  other apps", then "give me a few options to try based on different apps": Tabs, Tiles and
-  Focus on the preview, switchable, until the owner picks one (8.4 item 29).
+- SK-AI (owner, 17 Dec 2026; chosen 18 Dec 2026): the Skills tab is "a bit overwhelming … take
+  inspiration from other apps", then "give me a few options to try based on different apps":
+  Tabs (like Strava), Tiles (like Apple Health) and Focus (like Duolingo) on the preview. After
+  trying them the owner chose **Focus**, now the only layout: the preview switch,
+  `SKILLS_LAYOUTS` and its saved choice are gone. Rejected: Tabs, Tiles.
+- SK-AJ (owner, 18 Dec 2026, after the preview): "when adding skills I want the categories to
+  start collapsed"; "make individual icons for each skill"; "remove the clinical desk button";
+  "add a free text box for additional notes"; "in the overview let's remove the
+  done/practiced/talked through total cards". Owner: the notes are synced with the entry
+  (rejected: on the phone only, like the patient) and on every entry type (rejected: Job only).
+  Claude: Recent stays open above the folded groups; a folded group shows how many are chosen;
+  notes up to 1000 characters and checked for identifying text; Focus's "This month" went with
+  the totals.

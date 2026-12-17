@@ -158,8 +158,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   and stepped; the Guidelines section starts folded with its count; a medicine searched drug
   first, then its indication, fills the adult CPG dose, a child band refills it from 7.2, a
   typed dose is a deviation; status at hospital only after a transport; Save uploads the entry
-  without the patient (kept on the phone) and ticks Learn next; tiles, split per skill and
-  filters; an entry reopens with its patient and deletes everywhere; a finished scenario offers
+  without the patient (kept on the phone) and ticks Learn next; split per skill and filters; an entry reopens with its patient and deletes everywhere; a finished scenario offers
   "Log it in Skills", prefilled and talked through. Additions (SK-W to SK-AE): a saved Scenario
   offers the learning log, which needs a time and shows the APC year's totals, CSV and print; a
   Graduate rates each skill (five steps), the offsider's skills are "I supervised it" and count
@@ -170,5 +169,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   page and no recent chips are on the form; the medicine search shows names only and Aspirin's
   indications are its own; a logged scenario goes back to What next, marked logged; the
   guideline lists start folded and a search opens them (`tests/app.test.js`); a learning entry
-  takes two domains (`tests/learningLog.test.js`); the Tabs, Tiles and Focus layouts each show
-  their parts and open a section as a page. By hand on a phone: the screens look right.
+  takes two domains (`tests/learningLog.test.js`). SK-AI and SK-AJ: the home is Focus only (Next
+  up, Recent, the menu; no totals, no switch) and each menu row opens a page that shows the saved
+  or Learn next line; the skill groups start folded, show how many are chosen and each skill has
+  its own icon; no clinical desk; Additional notes sync, are checked for identifying text and
+  come back on edit (`tests/skillsLog.test.js` too). By hand on a phone: the screens look right.
