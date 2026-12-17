@@ -41,16 +41,23 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - When (filled in, editable, SK-C) and Role (Graduate, Supervised Paramedic, Paramedic, ICP,
   CCP, ECP; the newest entry's role is the default, SK-D). A Job has On care or Offsider
   (mentoring): the offsider is the mentor (SK-E; no names).
-- **Skills**: recent skills as chips and "Choose skills ›", which opens a page of its own: a
-  search box, then every listed skill as a card with its group's icon (lungs, a drop, a heart
+- **Patient** first for a Job (SK-AF; see below).
+- **Skills**: "Choose skills ›", which opens a page of its own: a search box, the skills logged
+  most recently under "Recent" (SK-AF: not as chips on the form), then every listed skill as a card with its group's icon (lungs, a drop, a heart
   with a pulse, a bandage, a syringe, a baby), two to a row under the group headings; tap any
   number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each: attempts (− and +), Successful, an optional complication. A Scenario's skills are
   "talked through", with no attempts.
 - **Medicines** (Job and Scenario): recent ones as chips; "Find a medicine" searches the drugs
-  the role may give (the dose cards of the role's 1.1 column, SK-P) by name, then lists the chosen
-  drug's indications (a drug with one is added at once), with "Another indication, outside the
-  guidelines" and, for a name typed that matches nothing, a medicine outside the guidelines (SK-U). The CPG doses are offered as chips and the first is
-  filled in: adult doses by the role's scope, or for a child the row of the 7.2 table for their
+  the role may give (the dose cards of the role's 1.1 column, SK-P) by name only, then lists the
+  chosen drug's indications from its own guideline's Indications heading (SK-AG), with "Another
+  indication, outside the guidelines" and, for a name typed that matches nothing, a medicine
+  outside the guidelines (SK-U). Each indication is matched to the dose cards sharing most of its
+  words at any level (`indicationChoices` in `src/skillsLog.js`; routes and severity words left
+  out, pain read as analgesia): one whose cards are another level's only is not offered; one
+  that matches no card takes the usual dose, or every route card (Fentanyl for cardiogenic
+  pulmonary oedema); the RSI indications are left out (RSI is not logged by dose card). The CPG
+  doses of every card the indication offers (so every route) are offered as chips and the first
+  is filled in: adult doses by the role's scope, or for a child the row of the 7.2 table for their
   band. "Dose and route given" can be changed; a dose that is not one of the CPG doses is marked
   as a deviation (SK-G). Repeated (optional, SK-H), Authorisation needed, and the effect
   (Improved, No change, Worse).
@@ -59,8 +66,9 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   its page with "Deviated?" (then "Why?") and "Add to Learn next" (nothing is added unless ticked,
   SK-I; a full Learn next is said after saving).
 - **Where** (Simulation, optional): Station training, Course or CPD day, and Assessor or mentor.
-- **Patient · stays on this phone** (Job, optional): age (Child, 16–24, 25–39, 40–64, 65+; Child
-  then asks the 7.2 band: Under 1, 1 year, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
+- **Patient · stays on this phone** (Job, optional; first on the form, SK-AF): each choice is
+  one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
+  7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
   or working impression, status at scene 0 to 4, outcome (SK-M), status at hospital only after
   "Transported to ED" or "to another facility" (SK-F), and Clinical desk called.
 - The footer: "No names, NHI, addresses or dates of birth." (R12 reversed for this form only),
@@ -68,7 +76,20 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 
 ## The tracker (design C, SK-J)
 
-The Skills home, `#skills`:
+The Skills home, `#skills`, in one of three layouts to try (SK-AI, `src/views/skillsHomeView.js`).
+The preview shows a switch above the home ("Layout to try (preview only)"); the choice is kept on
+the phone, and the live app shows Tabs until the owner picks one:
+
+- **Tabs** (like Strava): Overview (tiles, Worth a refresh, All skills, Practice targets) ·
+  History (Your entries, Your numbers, Not met yet) · Learning (the learning log card).
+- **Tiles** (like Apple Health): the tiles and Worth a refresh, then a tile, two to a row, for
+  All skills, Your entries, Your numbers, Not met yet, Practice targets and the Learning log;
+  each opens a page of its own with "‹ Skills".
+- **Focus** (like Duolingo): Next up (the skill most worth practising, "N more due ›"), This
+  month as the three tiles, the three newest entries, then a short menu of rows (as Settings)
+  opening the same pages.
+
+The parts:
 
 - Three tiles: skills Done (Job), Practised (Simulation) and Talked through (Scenario), each with
   its icon, so status is never told by colour alone.
@@ -164,6 +185,13 @@ template. Te Kaunihera decides what counts."
   "Your own target (optional)": whole hours, which the totals then show against. The app never
   states the Council's figure.
 - Entries are synced skills-log entries of type `learning` (the tracker skips them).
+
+After saving a Scenario entry made from "Log it in Skills", the learner is back on the
+scenario's What next, which says "✓ Logged in Skills" and still offers the learning log (SK-AF).
+Every guideline list in the app (this form, the learning log, Learn next, the quizzes) shows its
+sections folded, with a count; a search, Learn next and the current choice's section open
+(SK-AH). A learning log entry takes one or more domains (SK-AH; CSV column "Domains", joined
+with "; "; an entry saved with one domain reads back).
 
 ## Still planned
 
@@ -263,3 +291,21 @@ template. Te Kaunihera decides what counts."
 - SK-AE (owner, 17 Dec 2026): mentor confirmation "can work into the mentoring tab": a
   `skill_check` kind (the owner approved adding it to the live table, applied 17 Dec 2026), only
   what the mentee sends, confirmed by the mentor only.
+- SK-AF (owner, 17 Dec 2026, after the preview): "skills doesn't need to recommend previous
+  skills on the form, maybe push recent skills to the top of the skills page"; "if logging a
+  scenario in skills hitting submit should go back to the end scenario menu"; "can we make the
+  ages one row on the form"; "patient notes should come first"; and, of Claude's extras, compact
+  patient rows (sex and status also one-row switches). Claude: the child years show "<1" and
+  "1" in short, read out in full. Rejected extras: Save always visible, recent medicines at the
+  top of the search, back to Skills after saving.
+- SK-AG (owner, 17 Dec 2026): "the medicines are still clunky and have unnecessary indication
+  text on the first search screen. The indications for medications haven't come across
+  correctly": names only, then "indications from the drug's own list", the route and dose as
+  chips (rejected: keep the dose cards and fix their labels). Claude: the route is in the dose
+  chips (each CPG dose line names its route) rather than a separate row of routes.
+- SK-AH (owner, 17 Dec 2026): "the guidelines need to be scrollable by group first rather than
+  all being expanded", everywhere the guideline list is used (rejected: only Skills and the
+  learning log); "you should be able to select more than one domain in the learning log".
+- SK-AI (owner, 17 Dec 2026): the Skills tab is "a bit overwhelming … take inspiration from
+  other apps", then "give me a few options to try based on different apps": Tabs, Tiles and
+  Focus on the preview, switchable, until the owner picks one (8.4 item 29).

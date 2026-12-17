@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-17: Feature 30 docs: SK-AF to SK-AI, plan 8.4 item 29 rewritten for the preview check.
 - 2026-12-17: Skills home: three layouts to try on the preview (SK-AI): Tabs, Tiles and Focus, switched at the
   top of the Skills tab.
 - 2026-12-17: Guideline lists fold by section (SK-AH; a search opens them); a learning log entry takes one or more

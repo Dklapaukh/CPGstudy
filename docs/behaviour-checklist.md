@@ -165,5 +165,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   Graduate rates each skill (five steps), the offsider's skills are "I supervised it" and count
   apart, not done; Repeat last; text that may identify someone is asked about; practice targets
   are opt-in and show under Worth a refresh; Your numbers and Not met yet open. The mentoring page
-  (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. By hand on a phone:
-  the screens look right.
+  (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. Preview notes (SK-AF
+  to SK-AI): a Job shows the patient first, each field a one-row switch; Recent leads the skills
+  page and no recent chips are on the form; the medicine search shows names only and Aspirin's
+  indications are its own; a logged scenario goes back to What next, marked logged; the
+  guideline lists start folded and a search opens them (`tests/app.test.js`); a learning entry
+  takes two domains (`tests/learningLog.test.js`); the Tabs, Tiles and Focus layouts each show
+  their parts and open a section as a page. By hand on a phone: the screens look right.
