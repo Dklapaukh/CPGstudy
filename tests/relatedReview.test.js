@@ -244,7 +244,8 @@ test('every reviewed list the app loads matches its record; quotes a PDF update 
   const record = parse(readFileSync('content/related-reviewed.yaml', 'utf8')) || {};
   Object.entries(relatedReviewed).forEach(([id, list]) => {
     const problems = relatedEntryProblems(id, record[id], texts);
-    if (problems.length) console.warn(`${id}: quoted words now gone; the next daily sync drops it`, problems);
+    if (problems.length)
+      console.warn(`${id}: quoted words now gone; the next daily sync drops it`, problems);
     assert.deepEqual(list, relatedForApp(record[id], list.at), `${id} differs from its record`);
   });
 });

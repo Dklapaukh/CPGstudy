@@ -5,10 +5,18 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 35: a PDF update that removes words a reviewed list quotes only warns; the daily sync drops the list (RL-BN).
 - 2026-12-20: Feature 35: editor page Related lists: batches with progress, each draft reviewed item by item (Keep, Change,
   Remove), saved as `related|<id>`; the daily sync writes agreed lists to `content/related-reviewed.*`.
 - 2026-12-20: Feature 35: a guideline with a reviewed list (`content/related-reviewed.js`, empty for now) shows it in its
   Related guidelines card: labelled tiles with reasons, medicine chips, Not given and reversal lines.
+- 2026-12-20: Feature 35: batch 8 (infection) drafted.
+- 2026-12-20: Feature 35: batch 6 (limbs, wounds and pain) drafted.
+- 2026-12-20: Feature 35: batch 7 (airway, oxygen and dissociation) drafted.
+- 2026-12-20: Feature 35: batch 5 (poisoning, metabolic and behaviour) drafted.
+- 2026-12-20: Feature 35: batch 2 (chest pain and shock) drafted.
+- 2026-12-20: Feature 35: batches 3 (breathing and allergy) and 4 (major trauma) drafted.
+- 2026-12-20: Feature 35: batch 1 (dysrhythmias) drafted: 3.7, 3.9, 3.10, 3.19, 3.11, 3.12, 3.15, 3.17.
 - 2026-12-20: Feature 35: drafts split into one file per batch (`content/related-drafts/`), with
   `scripts/check-related-drafts.js` to check one file while drafting.
 - 2026-12-20: Feature 35: batch drafting agreed (RL-AW to RL-AZ); first draft 3.9 in `content/related-drafts.yaml`,
