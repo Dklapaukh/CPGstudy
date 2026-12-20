@@ -1,0 +1,646 @@
+# Batch 7, airway, oxygen and dissociation: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-07.yaml
+
+cpg-9-2: # 9.2 Airway Backup Checklist
+  batch: 7
+  tiles:
+    - to: cpg-9-3
+      label: used-together
+      reason: 'What you prepare for: RSI at GCS 10 or less, and the CCP backup is worth waiting for only if it arrives 15 minutes faster than transport'
+      words:
+        - { in: cpg-9-2, text: 'prepare a patient for RSI while awaiting CCP backup' }
+        - {
+            in: cpg-9-3,
+            text: 'RSI is indicated for a patient with a GCS less than or equal to 10',
+          }
+        - {
+            in: cpg-9-3,
+            text: 'such backup must arrive at least 15 minutes faster than the patient can be transported to an appropriate hospital',
+          }
+    - to: cpg-9-4
+      label: used-together
+      reason: "The CCP's checklist picks up where 9.2 stops: roles, the PEEP valve set to 5 cmH₂O, medicines drawn up and a team brief"
+      words:
+        - { in: cpg-9-4, text: 'Manual ventilation bag with PEEP valve set to 5 cmH₂O' }
+        - { in: cpg-9-4, text: 'Medicines drawn up, labelled and doses confirmed' }
+        - { in: cpg-9-4, text: 'Team briefing' }
+      closeCall: 'Could be Similar (the same preparation, principle 5); drafted as Used together because the two run one after the other on the same patient'
+    - to: cpg-1-16
+      label: used-together
+      reason: "9.2's bag with a PEEP valve: 1.16 sets PEEP at 5 cmH₂O and warns it reduces cardiac output, so use it with caution in shock"
+      words:
+        - { in: cpg-9-2, text: 'Prepare a manual ventilation bag with PEEP valve' }
+        - { in: cpg-1-16, text: 'Apply PEEP at 5 cmH₂O for all other conditions' }
+        - {
+            in: cpg-1-16,
+            text: 'PEEP reduces cardiac output and should be used with caution in patients showing signs of shock',
+          }
+      closeCall: '9.2 never mentions 1.16; drafted as a gap link (principle 3, RL-AE) because 9.2 names the PEEP valve but not its setting. Weakest of the three'
+  medicines:
+    - { name: Oxygen, noPage: true }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+  notes:
+    - "0.9% sodium chloride is only a prepared running line, not a treatment dose; kept as a chip because 9.2 names it (RL-AH). Close call: the other choice is to leave it off as 1.18's intraosseous fluid was"
+    - '9.2 is a short checklist used below CCP level; the indications that call for it (4.10, 5.8, 3.15, 4.4) are reached through the 9.3 tile, as their own Backup sections say when to call (RL-AA)'
+  leftOut:
+    - to: cpg-12-10
+      why: "'Position the patient for optimal airway control' is 12.10's ramping in an obese patient, but 9.2 names no obesity; the link is on 9.3's list"
+      closeCall: true
+    - to: cpg-4-10
+      why: 'With 5.8 and 3.15: they call CCP backup for RSI, and their own lists carry 9.3; 9.2 holds nothing condition-specific'
+    - to: cpg-5-8
+      why: 'As 4.10'
+    - to: cpg-3-15
+      why: 'As 4.10'
+    - to: cpg-9-6
+      why: 'Care after intubation, done by the CCP; reached through 9.3 and 9.4'
+    - to: cpg-1-12
+      why: "'Consider travelling toward backup' is not in 1.12, which names RSI only as an example of a specific requirement"
+    - to: cpg-1-8
+      why: "Its team brief belongs with 9.4's roles and briefing; it is on 9.4's list"
+  cutFirst: [cpg-1-16]
+
+cpg-9-3: # 9.3 RSI (Rapid Sequence Intubation)
+  batch: 7
+  tiles:
+    - to: cpg-9-4
+      label: used-together
+      reason: "'Utilise the RSI checklist': roles, monitoring, medicines drawn up including post intubation sedation and metaraminol, and a failed-intubation plan"
+      words:
+        - { in: cpg-9-3, text: 'Utilise the RSI checklist' }
+        - { in: cpg-9-4, text: 'Post intubation sedation' }
+        - { in: cpg-9-4, text: 'Airway plan, including failed intubation' }
+    - to: cpg-9-6
+      label: used-together
+      reason: '9.3 sends ongoing sedation, paralysis and vasopressor there: fluid, then metaraminol, as positive pressure reduces venous return'
+      words:
+        - {
+            in: cpg-9-3,
+            text: 'Administer ongoing sedation, analgesia, neuromuscular blockade and vasopressor',
+          }
+        - {
+            in: cpg-9-3,
+            text: 'Positive pressure ventilation will further reduce venous return to the heart',
+          }
+        - {
+            in: cpg-9-6,
+            text: 'Administer metaraminol IV in addition to 0.9% sodium chloride, if the patient remains hypotensive',
+          }
+    - to: cpg-9-2
+      label: used-together
+      reason: 'Calling a CCP: backup must arrive 15 minutes faster than transport; 9.2 is what the crew prepares while it comes'
+      words:
+        - {
+            in: cpg-9-3,
+            text: 'Personnel calling for backup from a CCP must consider how long it will take for backup to arrive',
+          }
+        - {
+            in: cpg-9-2,
+            text: 'This checklist should be used to prepare a patient for RSI while awaiting CCP backup',
+          }
+      closeCall: '9.3 never names 9.2; drafted because 9.3 addresses the crew calling for backup, and 9.2 is their part (RL-AA)'
+    - to: cpg-4-10
+      label: used-together
+      reason: "Severe TBI is 9.3's first reason for fentanyl; 4.10 calls RSI indicated for it, then ventilates to an ETCO₂ of 30-35 mmHg"
+      words:
+        - { in: cpg-9-3, text: 'Traumatic brain injury, or' }
+        - { in: cpg-4-10, text: 'RSI is indicated for severe TBI' }
+        - {
+            in: cpg-4-10,
+            text: 'The target ETCO₂ for patients ventilated via an endotracheal tube is 30-35 mmHg',
+          }
+      closeCall: '4.10 sends you here, but 9.3 names TBI in its indications, fentanyl and general principles, so it is not only a link back (principle 3)'
+    - to: cpg-5-8
+      label: used-together
+      reason: '5.8 considers RSI if a seizure continues after midazolam and levetiracetam; 9.3 then keeps the full ketamine dose, not the reduced one'
+      words:
+        - { in: cpg-5-8, text: 'Consider performing RSI if the seizure continues' }
+        - {
+            in: cpg-9-3,
+            text: 'Do not reduce the dose of ketamine in the setting of RSI for prolonged seizures',
+          }
+    - to: cpg-12-10
+      label: used-together
+      reason: '9.3 counts morbid obesity in the balance of risk; 12.10: they desaturate faster, so ramp and use a bougie routinely'
+      words:
+        - { in: cpg-9-3, text: 'specific patient factors such as morbid obesity and pregnancy' }
+        - {
+            in: cpg-12-10,
+            text: 'causing the patient to desaturate faster than a non-obese patient',
+          }
+        - {
+            in: cpg-12-10,
+            text: 'Routinely ramp the patient by elevating their upper body to align their ears with their sternal notch',
+          }
+        - { in: cpg-12-10, text: 'Routinely use a bougie and anterior laryngeal manipulation' }
+    - to: cpg-5-6
+      label: can-look-like-this
+      reason: 'Meets the GCS and poor-breathing criteria, but GHB usually improves in 20-30 minutes with assisted ventilation, so 9.3 shifts RSI to hospital'
+      words:
+        - {
+            in: cpg-9-3,
+            text: 'a trajectory of expected improvement such as GHB poisoning usually shifts the balance of risk toward RSI occurring in hospital',
+          }
+        - {
+            in: cpg-5-6,
+            text: 'Commonly the patient requires assisted ventilation and improves rapidly after 20-30 minutes',
+          }
+      closeCall: '9.3 names GHB as its example of an improving trajectory, not as a differential; drafted as a contrast because the same patient is treated differently there (principle 4)'
+  medicines:
+    - { page: cpg-14-13 }
+    - { page: cpg-14-23 }
+    - { page: cpg-14-40 }
+    - { page: cpg-14-44 }
+    - { name: Oxygen, noPage: true }
+  notes:
+    - 'Fentanyl stays a chip although it is withheld without its indications, in shock and in a crash RSI: withheld only in some situations (principle 7)'
+    - "Oxygen: pre-oxygenation, and nasal prongs at 15 L/min during laryngoscopy if hypoxia is severe; 9.3's own device and flow, so 1.16 is not linked"
+    - "Midazolam is named only as already given for seizures (5.8's), so it is not a chip; 9.6's sedation, metaraminol and adrenaline are its general sequence, left to that tile (RL-AK)"
+    - "Suxamethonium's contraindications (malignant hyperthermia, paraplegia or quadriplegia, long-term muscle weakness, suspected hyperkalaemia) stay on its page: 9.3 names none of those situations (RL-AO)"
+    - 'No reversal line for fentanyl: naloxone would undo intended sedation in an intubated patient, so principle 7 is not applied literally here (raised with the owner in the report)'
+  leftOut:
+    - to: cpg-9-7
+      why: 'Reached through 9.6, which sends you there (principle 3)'
+    - to: cpg-1-27
+      why: "Same ketamine at 1 mg/kg, the dose 9.3 uses for delayed sequence intubation and in shock, but 9.3 names no confusion with dissociation (principle 4); the contrast belongs on 1.27's list if anywhere"
+      closeCall: true
+    - to: cpg-3-15
+      why: 'Sends ROSC patients for RSI backup; 9.3 holds the trajectory rule that matters (ROSC after prolonged arrest shifts RSI out of hospital)'
+    - to: cpg-1-8
+      why: "Its PACE example is set during an RSI, but the team brief is 9.4's; it is on 9.4's list"
+    - to: cpg-7-2
+      why: '7.2 says RSI doses are not in its tables but in 9.3, which has its own paediatric table'
+    - to: cpg-4-4
+      why: 'With 2.5, 12.8 and 12.14: they send patients here with their own caveats; the links belong on their lists'
+    - to: cpg-2-5
+      why: 'As 4.4'
+    - to: cpg-12-8
+      why: 'As 4.4'
+    - to: cpg-12-14
+      why: 'As 4.4'
+    - to: cpg-4-23
+      why: "9.3's 'S: Shock' holds the rule (RSI usually in hospital, with concurrent resuscitation); 4.23 never mentions RSI"
+    - to: cpg-3-17
+      why: "Suxamethonium's hyperkalaemia contraindication stays on its page (RL-AO); 9.3 names no hyperkalaemia"
+    - to: cpg-8-3
+      why: '9.3 names pregnancy as a special circumstance, but 8.3 holds nothing on airway or RSI'
+    - to: cpg-1-16
+      why: '9.3 states its own oxygen device and flow'
+  cutFirst: [cpg-12-10, cpg-5-6]
+
+cpg-9-4: # 9.4 RSI Checklist
+  batch: 7
+  tiles:
+    - to: cpg-9-3
+      label: used-together
+      reason: "The procedure the checklist precedes; 9.3 decides 'Fentanyl (if indicated)': TBI, intracranial pathology or hypertension, never in shock"
+      words:
+        - { in: cpg-9-4, text: 'Fentanyl (if indicated)' }
+        - {
+            in: cpg-9-3,
+            text: 'Withhold fentanyl if the above clinical indications are not present, or there are signs of shock',
+          }
+      closeCall: '9.3 sends you here; kept because 9.4 holds no doses or indications at all, so what each line means is only in 9.3 (as 3.7 keeps the rhythm guidelines)'
+    - to: cpg-9-6
+      label: used-together
+      reason: "'Post intubation sedation' and 'Metaraminol' are drawn up for 9.6: fentanyl 200 mcg with ketamine 200 mg in 20 ml, metaraminol 0.5-1 mg"
+      words:
+        - { in: cpg-9-4, text: 'Post intubation sedation' }
+        - {
+            in: cpg-9-6,
+            text: 'Draw up 200 mcg of fentanyl in combination with 200 mg of ketamine',
+          }
+        - { in: cpg-9-6, text: 'Administer an initial bolus of 0.5-1 mg metaraminol IV' }
+    - to: cpg-1-8
+      label: used-together
+      reason: "9.4's roles and team brief are 1.8's team check, and 1.8's PACE example is an RSI: 'STOP the intubation attempt, we need to reoxygenate'"
+      words:
+        - { in: cpg-9-4, text: 'Any concerns before proceeding?' }
+        - { in: cpg-1-8, text: 'Below is an example of PACE used during an RSI' }
+        - { in: cpg-1-8, text: 'STOP the intubation attempt, we need to reoxygenate the patient' }
+      closeCall: '9.4 never names 1.8; a chapter 1 guideline judged on its own (principle 1), kept because its one worked example is this procedure'
+    - to: cpg-9-2
+      label: similar
+      reason: 'The same preparation done before the CCP arrives: pre-oxygenation, ETCO₂, a running line, the PEEP valve, ETT holder and suction'
+      words:
+        - { in: cpg-9-2, text: 'Pre-oxygenate by mask' }
+        - { in: cpg-9-2, text: 'Prepare a manual ventilation bag with PEEP valve' }
+        - { in: cpg-9-4, text: 'IV access patent. Running line attached' }
+      closeCall: "From 9.2 it is Used together; here Similar, because the CCP checks what 9.2's crew did rather than following it (direction principle)"
+  medicines:
+    - { page: cpg-14-13 }
+    - { page: cpg-14-23 }
+    - { page: cpg-14-40 }
+    - { page: cpg-14-44 }
+    - { page: cpg-14-28 }
+    - { name: Oxygen, noPage: true }
+  notes:
+    - "9.4 names 'Neuromuscular blocker' without choosing; Rocuronium and Suxamethonium are both chips because 9.3 gives either (close call: the other choice is no chip for an unnamed medicine)"
+    - "Post intubation sedation is fentanyl with ketamine (9.6), already chips. 'Running line attached' names no fluid, so 0.9% sodium chloride is not a chip"
+  leftOut:
+    - to: cpg-12-10
+      why: "'Position optimised' is ramping in obesity, with a bougie and video laryngoscope; 9.4 names no obesity, and 9.3's list carries 12.10"
+      closeCall: true
+    - to: cpg-7-2
+      why: "Holds a child's ETT size and length at lips, but 9.4 does not send you there and RSI doses are not in its tables"
+      closeCall: true
+    - to: cpg-1-16
+      why: '9.4 states its own PEEP setting'
+    - to: cpg-9-7
+      why: 'Reached through 9.6'
+    - to: cpg-4-10
+      why: 'With 5.8: indications reach 9.4 through 9.3'
+    - to: cpg-5-8
+      why: 'As 4.10'
+  cutFirst: [cpg-9-2, cpg-1-8]
+
+cpg-9-6: # 9.6 Post Intubation
+  batch: 7
+  tiles:
+    - to: cpg-9-7
+      label: used-together
+      reason: '9.6 ventilates by 9.7: settings by lung type, FiO₂ titrated to an SpO₂ of 94-98%, and action cards when it goes wrong'
+      words:
+        - { in: cpg-9-6, text: "Ventilate using the 'mechanical ventilation' guideline" }
+        - {
+            in: cpg-9-7,
+            text: 'Provided pulse oximetry is reliable FiO₂ should be adjusted to maintain an SpO₂ of 94-98%',
+          }
+        - { in: cpg-9-7, text: 'Use the action cards to troubleshoot the following problems' }
+    - to: cpg-7-2
+      label: used-together
+      reason: "9.6 sends a child's sedation, rocuronium, metaraminol and adrenaline there: the post intubation mix is its own row, and adrenaline the 'not cardiac arrest' row"
+      words:
+        - {
+            in: cpg-9-6,
+            text: 'For a child administer the volume described in the paediatric drug dose tables',
+          }
+        - { in: cpg-7-2, text: 'Fentanyl and ketamine IV for post intubation sedation' }
+        - { in: cpg-7-2, text: 'Adrenaline IV (not cardiac arrest)' }
+    - to: cpg-4-10
+      label: used-together
+      reason: 'After TBI, metaraminol starts below 120 mmHg systolic, and raised ICP (signs include severe hypertension with tachycardia) gets sodium bicarbonate'
+      words:
+        - { in: cpg-4-10, text: 'if the systolic blood pressure is less than 120 mmHg in an adult' }
+        - {
+            in: cpg-4-10,
+            text: 'If the patient has been intubated and has clinical signs of raised intracranial pressure',
+          }
+        - { in: cpg-4-10, text: 'Severe hypertension with bradycardia or tachycardia' }
+        - {
+            in: cpg-9-6,
+            text: 'Increase the dose and frequency of administration if the patient has hypertension and tachycardia',
+          }
+      closeCall: "9.6 never names TBI; drafted as a gap link (principle 3, RL-AE): 9.6's 'hypotensive' has no number, and its sign of light sedation overlaps 4.10's sign of raised ICP"
+    - to: cpg-3-15
+      label: used-together
+      reason: 'After arrest, 9.6 applies only once ROSC is sustained; 3.15 sets the target for the same fluid and metaraminol: systolic 100 mmHg or more'
+      words:
+        - { in: cpg-9-6, text: 'this guideline should only be used if sustained ROSC occurs' }
+        - {
+            in: cpg-3-15,
+            text: 'targeting a systolic BP of greater than or equal to 100 mmHg in an adult',
+          }
+      closeCall: '3.15 sends you here, and principle 3 gives no link back to a guideline that only sends you here; drafted because 9.6 names ROSC and 3.15 holds the blood pressure target 9.6 lacks'
+  medicines:
+    - { page: cpg-14-13 }
+    - { page: cpg-14-23 }
+    - { page: cpg-14-40 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-28 }
+    - { page: cpg-14-3 }
+  notes:
+    - 'Adrenaline stays a chip with no line although 9.6 says not to give it as an IV infusion under five: only the route is withheld (principle 7)'
+    - "Rocuronium's page says to withhold it if possible in an adult with a very poor prognosis; 9.6 says the same in its own words (sedation without neuromuscular blockade if end of life care in ED is likely), so no line (RL-AO)"
+    - '9.6 never names oxygen (9.7 sets the FiO₂), so it is not a chip'
+    - 'No reversal line for fentanyl, as for 9.3 (raised with the owner in the report)'
+    - 'The 4.10 and 3.15 tiles give the two blood pressure targets for the same vasopressor sequence, 120 and 100 mmHg systolic'
+  leftOut:
+    - to: cpg-9-3
+      why: "Sends you here ('using the post intubation guideline'); 9.6 also covers intubation without RSI and after arrest, and 9.3's list carries 9.6 (principle 3)"
+      closeCall: true
+    - to: cpg-9-4
+      why: "Draws up 9.6's medicines; its own list carries 9.6"
+    - to: cpg-3-13
+      why: 'The same 500 ml, metaraminol then adrenaline, but 9.6 holds its own sequence (principle 5)'
+    - to: cpg-3-12
+      why: '9.6 holds its own adrenaline for a patient hypotensive and bradycardic'
+    - to: cpg-1-14
+      why: "9.6's 'end of life care within the emergency department' is about withholding paralysis; 1.14 is care at home"
+    - to: cpg-12-10
+      why: "Its ventilation advice belongs with 9.7, and 9.6's lower doses for small or frail patients hold the sedation rule"
+    - to: cpg-1-16
+      why: '9.6 gives no oxygen'
+  cutFirst: [cpg-3-15, cpg-4-10]
+
+cpg-9-7: # 9.7 Mechanical Ventilation
+  batch: 7
+  tiles:
+    - to: cpg-9-6
+      label: used-together
+      reason: "'Plan for ongoing sedation and neuromuscular blockade': 9.6's fentanyl-ketamine and rocuronium, given more often if hypertensive and tachycardic"
+      words:
+        - { in: cpg-9-7, text: 'Plan for ongoing sedation and neuromuscular blockade' }
+        - {
+            in: cpg-9-6,
+            text: 'Increase the dose and frequency of administration if the patient has hypertension and tachycardia',
+          }
+      closeCall: '9.6 sends you here; kept because 9.7 names the sedation plan but holds none of it'
+    - to: cpg-4-10
+      label: used-together
+      reason: '4.10 targets an ETCO₂ of 30-35 mmHg in every ventilated TBI, and after bicarbonate expects to raise the rate about 20% for 5-15 minutes'
+      words:
+        - { in: cpg-9-7, text: 'Mild hyperventilation to ETCO₂ of 30-35 mmHg' }
+        - {
+            in: cpg-4-10,
+            text: 'The target ETCO₂ for patients ventilated via an endotracheal tube is 30-35 mmHg',
+          }
+        - {
+            in: cpg-4-10,
+            text: 'Anticipate the possibility that an increase in the ventilation rate by approximately 20% may be needed',
+          }
+    - to: cpg-2-1
+      label: used-together
+      reason: 'Bronchospasm: 2.1 keeps the rate at six a minute, and says shock is usually hyperinflation, not tension; decompress only on very convincing signs'
+      words:
+        - { in: cpg-9-7, text: 'Monitor for dynamic hyperinflation and tension pneumothorax' }
+        - {
+            in: cpg-2-1,
+            text: 'the ventilation rate must be kept at six breaths/minute in patients receiving positive pressure ventilation for immediately life-threatening asthma',
+          }
+        - {
+            in: cpg-2-1,
+            text: 'the cause is usually dynamic hyperinflation rather than tension pneumothorax',
+          }
+        - {
+            in: cpg-2-1,
+            text: 'Chest decompression should only be undertaken if there are very convincing clinical signs of a tension pneumothorax',
+          }
+    - to: cpg-4-18
+      label: used-together
+      reason: "DOPES 'P': 4.18 decompresses every ventilated patient by finger thoracostomy, and reopens the wound if signs recur"
+      words:
+        - {
+            in: cpg-9-7,
+            text: 'Decompress the chest if tension pneumothorax is suspected, preferably by finger thoracostomy',
+          }
+        - { in: cpg-4-18, text: 'If the patient is ventilated or is peri-arrest/in cardiac arrest' }
+        - {
+            in: cpg-4-18,
+            text: 'Reopen the thoracostomy wounds if signs of tension pneumothorax recur',
+          }
+    - to: cpg-1-16
+      label: used-together
+      reason: "When troubleshooting fails, 9.7 goes to manual ventilation: 1.16's bag at 10 L/min with PEEP 5 cmH₂O, none during arrest"
+      words:
+        - {
+            in: cpg-9-7,
+            text: 'disconnect the patient from the mechanical ventilator and commence manual ventilation',
+          }
+        - { in: cpg-1-16, text: 'Manual ventilation bag 10 litres/minute' }
+        - { in: cpg-1-16, text: 'Apply PEEP at 5 cmH₂O for all other conditions' }
+        - { in: cpg-1-16, text: 'Do not attach PEEP during cardiac arrest' }
+      closeCall: '9.7 never names 1.16; a gap link (principle 3) for the fallback, and the weakest tile'
+    - to: cpg-2-5
+      label: similar
+      reason: 'Both set positive pressure by condition, start PEEP or EPAP at 5 cmH₂O and use it with caution in shock; NIV is for patients still breathing'
+      words:
+        - {
+            in: cpg-9-7,
+            text: 'PEEP reduces venous return to the heart and should be used with caution in patients with signs of shock',
+          }
+        - { in: cpg-2-5, text: '5 cmH₂O expiratory positive airway pressure (EPAP)' }
+        - { in: cpg-2-5, text: 'Ineffective breathing or inadequate ventilatory drive' }
+      closeCall: 'A shared process (setting positive pressure by lung type, principle 5) rather than a shared topic; neither names the other'
+  medicines:
+    - { name: Oxygen, noPage: true }
+  notes:
+    - "Oxygen is 9.7's only medicine (FiO₂ 1.0, titrated to an SpO₂ of 94-98%); sedation and paralysis are 9.6's, left to that tile (RL-AK)"
+    - "9.7 gives hyperventilation to 30-35 mmHg for raised intracranial pressure; 4.10 targets 30-35 mmHg for every ventilated severe TBI. 9.7's obstructive column says 6-8/min; 2.1 says the rate 'must be kept at six' in immediately life-threatening asthma. Each tile quotes its own guideline; not reported (as RL-AG)"
+  leftOut:
+    - to: cpg-12-10
+      why: "9.7's restrictive column names obesity and already holds 12.10's advice (PEEP 10 cmH₂O, higher relief pressure, raising the head)"
+      closeCall: true
+    - to: cpg-2-2
+      why: "In the obstructive column; 2.2's 88-92% target is for a patient breathing for themselves, and 9.7 sets its own target"
+    - to: cpg-11-1
+      why: 'Aspiration is in the restrictive column; 11.1 holds ventilation during arrest, which 9.7 excludes'
+    - to: cpg-3-14
+      why: '9.7 is for intubated patients not in cardiac arrest; 3.14 holds arrest ventilation'
+    - to: cpg-9-3
+      why: 'Reaches 9.7 through 9.6'
+    - to: cpg-7-2
+      why: '9.7 holds its own child ventilation rates; 7.2 holds no ventilator settings'
+    - to: cpg-2-9
+      why: 'Bronchiolitis is in the obstructive column, but 9.7 says seek clinical advice under five'
+    - to: cpg-3-15
+      why: "States its own ETCO₂ target, 35-45 mmHg, 9.7's normal-lung target"
+  cutFirst: [cpg-1-16, cpg-2-5]
+
+cpg-1-16: # 1.16 Oxygen Administration
+  batch: 7
+  tiles:
+    - to: cpg-2-2
+      label: used-together
+      reason: "1.16's commonest patient at risk of hypercarbia: 2.2 starts oxygen only below 88%, not 92%, then titrates to 88-92%"
+      words:
+        - { in: cpg-1-16, text: 'Patients at high risk of hypercarbia include patients with COPD' }
+        - { in: cpg-2-2, text: 'Only administer oxygen if the patient has an SpO₂ less than 88%' }
+        - { in: cpg-2-2, text: 'Titrate the oxygen flow to maintain an SpO₂ of 88-92%' }
+    - to: cpg-3-6
+      label: used-together
+      reason: "1.16 sends an adult with cardiogenic pulmonary oedema there: PEEP at 10 cmH₂O, up to 15, not 1.16's 5"
+      words:
+        - { in: cpg-1-16, text: 'if the patient is an adult and has cardiogenic pulmonary oedema' }
+        - { in: cpg-3-6, text: 'Apply PEEP at 10 cmH₂O' }
+        - {
+            in: cpg-3-6,
+            text: 'Consider increasing PEEP to 15 cmH₂O if the patient is not improving',
+          }
+    - to: cpg-5-4
+      label: used-together
+      reason: '1.16 sends smoke inhalation there: oxygen only for suspected CO, by reservoir mask at 10 L/min, and SpO₂ is unreliable'
+      words:
+        - { in: cpg-1-16, text: 'should be reserved for patients that have suspected CO poisoning' }
+        - { in: cpg-5-4, text: 'Administer oxygen via a reservoir mask at 10 litres/minute if' }
+        - { in: cpg-5-4, text: 'Measurement of SpO₂ is unreliable if the patient has CO poisoning' }
+    - to: cpg-7-3
+      label: used-together
+      reason: '1.16 keeps PEEP at 5 cmH₂O for newborns even in arrest; 7.3 ventilates without oxygen first, adding 10 L/min if the heart rate stays at 100 or below'
+      words:
+        - { in: cpg-1-16, text: 'Apply PEEP at 5 cmH₂O, including during cardiac arrest' }
+        - {
+            in: cpg-1-16,
+            text: 'Routine oxygen administration during neonatal resuscitation appears to make outcomes worse',
+          }
+        - {
+            in: cpg-7-3,
+            text: 'Ventilate at a rate of 60/minute, using PEEP set to 5 cmH₂O, initially without added oxygen',
+          }
+        - {
+            in: cpg-7-3,
+            text: 'add oxygen at 10 litres/minute if the heart rate fails to rise above 100/minute after two minutes',
+          }
+    - to: cpg-2-5
+      label: used-together
+      reason: "When oxygen is not enough: 2.5's CPAP for an SpO₂ below 92% despite treatment (88% in COPD), the PEEP effect 1.16 explains"
+      words:
+        - {
+            in: cpg-2-5,
+            text: 'An SpO₂ of less than 92% due to a respiratory problem despite treatment',
+          }
+        - { in: cpg-2-5, text: 'less than 88% if COPD or known chronic hypoxia' }
+        - { in: cpg-1-16, text: 'PEEP improves oxygenation and reduces work of breathing' }
+      closeCall: '1.16 never names 2.5; a gap link (principle 3) for the next step when its own targets are not met'
+    - to: cpg-4-10
+      label: used-together
+      reason: "A 'specific indication': 4.10 gives oxygen routinely in severe TBI, even at an SpO₂ of 92% or more, usually by simple mask at 6 L/min"
+      words:
+        - { in: cpg-1-16, text: 'or a specific indication as described within these CPGs' }
+        - { in: cpg-4-10, text: 'even if their SpO₂ is greater than or equal to 92%' }
+        - {
+            in: cpg-4-10,
+            text: 'for most patients a simple mask at 6 litres/minute is appropriate',
+          }
+      closeCall: 'One example of the guidelines that give oxygen whatever the SpO₂ (also 13.6, 11.2, 5.1, 4.13, 1.27); 4.10 chosen as the highest-stakes. Could be dropped, or the others added'
+  medicines:
+    - { name: Oxygen, noPage: true }
+  notes:
+    - '1.16 is in effect oxygen''s medicine page (oxygen has none in chapter 14), but it is drafted as a condition list: a medicine-page "Used in" row would list most of the CPGs'
+    - 'Nothing is "not given here": oxygen is withheld only in some situations (no indication, smoke without CO, after bleomycin, confined spaces), so it stays a chip (principle 7)'
+  leftOut:
+    - to: cpg-9-7
+      why: "Ventilated patients are titrated to 94-98%, not 1.16's 92-96%; a CCP reference 1.16 does not send you to (principle 2)"
+      closeCall: true
+    - to: cpg-13-6
+      why: 'With 11.2, 5.1, 4.13 and 1.27: other specific indications for oxygen; 4.10 is the one example kept'
+      closeCall: true
+    - to: cpg-11-2
+      why: 'As 13.6'
+    - to: cpg-5-1
+      why: 'As 13.6'
+    - to: cpg-4-13
+      why: 'As 13.6'
+    - to: cpg-1-27
+      why: 'As 13.6'
+    - to: cpg-3-14
+      why: "1.16 holds the arrest rule (no PEEP during CPR); 3.14 says only 'Oxygen flow and supply adequate' (principle 3)"
+    - to: cpg-12-10
+      why: "Repeats 1.16's list of patients at risk of hypercarbia"
+    - to: cpg-2-9
+      why: "1.16 holds the warning about an exhausted small child and the bag's valves; 2.9's list carries 1.16"
+    - to: cpg-2-1
+      why: 'Oxygen-driven nebulisers; the difference is carried by the 2.2 tile'
+    - to: cpg-4-4
+      why: 'Repeats the smoke rule and also sends you to 5.4, which is linked'
+    - to: cpg-5-7
+      why: '1.16 names nitrites only as making pulse oximetry unreliable'
+    - to: cpg-1-17
+      why: '1.16 holds its own pulse oximetry guidance'
+  cutFirst: [cpg-4-10, cpg-2-5]
+
+cpg-1-27: # 1.27 Procedural Dissociation
+  batch: 7
+  tiles:
+    - to: cpg-4-15
+      label: used-together
+      reason: "1.27's 'limb alignment': 4.15 relocates a wrist, knee or ankle under its dose and checklist, unless hospital is under 15 minutes away"
+      words:
+        - { in: cpg-1-27, text: 'for example limb alignment or cardioversion' }
+        - {
+            in: cpg-4-15,
+            text: 'Administer 1 mg/kg of ketamine IV (up to a maximum of 150 mg) to achieve dissociation',
+          }
+        - { in: cpg-4-15, text: 'unless time to hospital is less than 15 minutes' }
+      closeCall: '4.15 sends you here; kept because 1.27 holds no indication, so when dissociation is used lives only in the procedure guidelines (as 3.7 keeps the rhythm guidelines)'
+    - to: cpg-3-8
+      label: used-together
+      reason: "1.27's 'cardioversion': required unless unconscious; a paramedic without an ICP/CCP seeks clinical advice first (also 3.9)"
+      words:
+        - {
+            in: cpg-3-8,
+            text: 'Dissociation is required prior to cardioversion unless the patient is unconscious',
+          }
+        - {
+            in: cpg-3-8,
+            text: 'Paramedics should seek clinical advice if dissociation is required for cardioversion and an ICP/CCP is not immediately available',
+          }
+      closeCall: '3.9 has the same words and 3.11 the action list; 3.8 chosen as the rhythm cardioverted at the lowest grade. 1.27 says nothing on practice level, so the paramedic rule is part of the reason (RL-AA)'
+    - to: cpg-5-1
+      label: can-look-like-this
+      reason: '1.27 sends agitation there: same 1 mg/kg IV (max 150 mg), but given every five minutes as required, not repeated only once'
+      words:
+        - { in: cpg-1-27, text: 'if the patient requires sedation for control of agitation' }
+        - { in: cpg-1-27, text: '1 mg/kg IV up to a maximum of 150 mg. This may be repeated once' }
+        - {
+            in: cpg-5-1,
+            text: '1 mg/kg of ketamine IV (up to a maximum of 150 mg) every five minutes as required',
+          }
+    - to: cpg-1-18
+      label: can-look-like-this
+      reason: "Same ketamine at a fifth of the dose: 0.2 mg/kg (max 20 mg) there; a patient already given its opiates has a caution, so halve 1.27's dose"
+      words:
+        - { in: cpg-1-18, text: '0.2 mg/kg IV for an adult, up to a maximum of 20 mg' }
+        - { in: cpg-1-18, text: 'for analgesia (as opposed to dissociation)' }
+        - { in: cpg-1-27, text: 'Halve all doses if a caution is present' }
+        - { in: cpg-14-23, text: 'Concurrent administration of opiates or midazolam' }
+      closeCall: "1.27 never names 1.18; 1.18 tells the two uses apart (RL-AN), and this is the mirror of 1.18's tile. The halving is a caution on 14.23, the chip's page"
+    - to: cpg-4-13
+      label: similar
+      reason: "Same oxygen, one person monitoring and bag and mask ready, but 4.13's low-dose midazolam keeps the patient obeying commands at all times"
+      words:
+        - { in: cpg-1-27, text: 'One person monitoring airway, breathing and vital signs' }
+        - {
+            in: cpg-4-13,
+            text: 'During midazolam administration the patient must be able to obey commands at all times',
+          }
+        - { in: cpg-4-13, text: 'Have a manual ventilation bag and mask immediately available' }
+      closeCall: 'Neither names the other; a shared process (procedural sedation with the same preparation, principle 5) at a different depth'
+  medicines:
+    - { page: cpg-14-23 }
+    - { name: Oxygen, noPage: true }
+  notGiven:
+    - medicine: cpg-14-31
+      reason: "routinely, for hallucinations after ketamine: with ketamine it commonly reduces the level of consciousness, and most hallucinations settle with explanation and time (14.23's words; RL-AJ)"
+      words:
+        - {
+            in: cpg-14-23,
+            text: 'Do not treat hallucinations routinely with midazolam because the combination of midazolam and ketamine is commonly associated with a reduced level of consciousness',
+          }
+        - {
+            in: cpg-14-23,
+            text: 'Most hallucinations will settle with a combination of explanation and time',
+          }
+      closeCall: 'Not absolute: 14.23 allows low-dose IV midazolam for severe hallucinations if the patient obeys commands and is stable. Drafted under RL-AJ (the page of a medicine 1.27 gives); the other choice is to leave it on 14.23'
+  notes:
+    - "Ketamine's cautions (altered consciousness, shock, opiates or midazolam, 75 or older, under five) stay on its page; 1.27's 'halve all doses if a caution is present' points there, and the 1.18 tile names the commonest one (RL-AO)"
+    - '1.27 is short and holds no indication: its tiles are the procedures it names and the other ketamine and sedation uses it must not be confused with'
+  leftOut:
+    - to: cpg-3-11
+      why: "The cardioversion action list ('Ensure the patient is dissociated if indicated'); the 3.8 tile holds when it is indicated"
+      closeCall: true
+    - to: cpg-3-9
+      why: 'Same dissociation words as 3.8, named in its tile'
+    - to: cpg-4-11
+      why: 'Requests ICP/CCP backup if dissociation is likely; the 4.15 tile carries limb alignment and the 3.8 tile the practice-level rule'
+      closeCall: true
+    - to: cpg-7-2
+      why: "Holds the 10 mg/ml dilution for a child's dissociation, but 1.27 does not send you there and gives its dose per kg; 1.18's list carries the 7.2 contrast"
+      closeCall: true
+    - to: cpg-9-3
+      why: 'Ketamine 2 mg/kg for anaesthesia with neuromuscular blockade; 1.27 names no confusion with RSI (principle 4)'
+      closeCall: true
+    - to: cpg-4-18
+      why: 'Considers a dissociative dose before finger thoracostomy; the link belongs on its list'
+    - to: cpg-8-2
+      why: 'Considers dissociation for bimanual compression; the link belongs on its list'
+    - to: cpg-1-3
+      why: 'Uses a paramedic giving ketamine for dissociation as its example; the 3.8 tile carries the clinical-advice rule'
+    - to: cpg-1-5
+      why: "'Informed consent gained if appropriate' is general (principle 1)"
+    - to: cpg-1-16
+      why: "1.27 holds its own rule, 'Oxygen being administered'"
+    - to: cpg-12-9
+      why: "The 75-and-over caution is on 14.23's page (RL-AO)"
+  cutFirst: [cpg-4-13, cpg-5-1]
