@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 35 docs: 14.33 Naloxone worked example completes the calibration set; principle 8 for medicine pages
+  (Used in, few tiles, Not given in, Reverses; RL-AR to RL-AV).
 - 2026-12-20: Docs for AC-J (skills-log.md, list-and-settings.md, medicine-test.md); plan 8.4 item 29 updated.
 - 2026-12-20: No more job titles (AC-J): Settings asks the ATP you're studying to, which sets the Skills log's medicines
   and doses too; a Job has "Working under supervision" for the supervision steps.

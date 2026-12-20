@@ -10,10 +10,10 @@ Ventricular Tachycardia because it writes "VT", not the title.
 
 Feature 35 replaces the automatic lists with lists drafted by AI and reviewed by people.
 
-**State (20 Dec 2026): calibrating; 3.8, 3.14, 2.1, 4.4, 5.5 and 1.18 agreed.** Nothing in the app has changed yet. Claude drafts one
-guideline at a time with the owner; each correction becomes a principle or a worked example in
-the drafting guide below. Once the drafts need few corrections, the rest are drafted in batches
-and reviewed by editors in the editor page.
+**State (20 Dec 2026): calibration set agreed (3.8, 3.14, 2.1, 4.4, 5.5, 1.18 and 14.33).** Nothing
+in the app has changed yet. Claude drafted one guideline at a time with the owner; each correction
+became a principle or a worked example in the drafting guide below. Next, the rest are drafted in
+batches and reviewed by editors in the editor page.
 
 ## What a related list holds (planned)
 
@@ -29,10 +29,13 @@ and reviewed by editors in the editor page.
 - **Medicines row:** under the tiles, "Medicines used here" lists every medicine the guideline
   gives, as small chips that open that medicine. A medicine with no medicine page (oxygen, 0.9%
   sodium chloride) is still a chip, marked "no medicine page" and not opening anything (RL-AH).
-  On a medicine's own page the row reads "Used in"
-  and lists the guidelines that use it. A medicine the guideline says not to give is not a chip:
+  A medicine the guideline says not to give is not a chip:
   it gets its own line under the row, with the guideline's reason ("Not given here: Naloxone, no
   useful effect once cardiac arrest has occurred"), and that guideline is not in its "Used in" row.
+- **Medicine pages** (principle 8, RL-AR): the row reads "Used in" and lists every guideline whose
+  own text gives the medicine; a few tiles, only where a guideline adds something about this
+  medicine; "Not given in" lines for guidelines that say not to give it; and a "Reverses" line of
+  medicine chips for the medicines it reverses.
 - **Reversal line:** where the guideline gives a medicine whose reversal no guideline holds, a line
   under the row names the reversing medicine ("If opiates cause too much effect: Naloxone"), RL-AP.
 - **Direction:** each guideline's list is its own judgement. A link in one direction does not
@@ -49,8 +52,9 @@ In these reviews Claude takes the role of an expert in medical education and sup
 arguments with references to the literature (owner, 15 Dec 2026, RL-T). Sources cited so far are
 listed under "Evidence" below.
 
-Seven principles since 15 Dec 2026 (RL-AC); decisions before then name the earlier fourteen,
-mapped at the start of Decisions. The worked examples carry the detail.
+Seven principles since 15 Dec 2026 (RL-AC), and an eighth for medicine pages since 20 Dec 2026
+(RL-AR); decisions before 15 Dec name the earlier fourteen, mapped at the start of Decisions. The
+worked examples carry the detail.
 
 1. **The test.** Would someone studying this guideline remember it better for studying that one
    in the same sitting? Fewer strong links beat filler (the owner's worry: too many feels
@@ -107,6 +111,21 @@ mapped at the start of Decisions. The worked examples carry the detail.
    patient-group contraindications stay on the chips' pages, and "withhold unless" is carried by
    the tile (1.18; RL-AO). Where no guideline holds the reversal of a medicine this guideline
    gives, a reversal line names it (1.18's naloxone, from 14.33; RL-AP).
+8. **Medicine pages** answer "when do I reach for this, how much, and when not", so their list is
+   mostly the mirror of the guidelines' lists (RL-AR):
+   - **Used in** lists every guideline whose own words give the medicine, never one that only
+     reverses or follows it (14.33 has no 1.18, RL-AU). It is built from the reviewed medicines
+     rows, so the two always agree.
+   - **Tiles** are few: only a guideline that holds something about this medicine the page does
+     not, such as a narrower indication (5.5's "strongly suspected" for naloxone). Using the
+     medicine is not enough, since the row shows that, and a guideline whose words repeat another
+     tile's stays a chip (5.6, RL-AS). A dose table that holds only this medicine's child dose is
+     left out, as from 5.5 (7.2, RL-AT). A guideline may be both a chip and a tile.
+   - **Not given in** replaces "Not given here": each line names a guideline that says not to
+     give the medicine, with the reason in the page's or that guideline's words. The page's own
+     contraindications stay on the page.
+   - **Reverses** is the mirror of a reversal line (principle 7): the medicines this one reverses,
+     as chips, not the guidelines that give them (RL-AU).
 
 ### Worked example: 3.8 Ventricular Tachycardia (agreed 14 Dec 2026)
 
@@ -337,7 +356,42 @@ Requesting a Helicopter and 1.6 Treatment and Referral Decisions (1.18 holds its
 Authority to Practise (general); 1.4 Patient Capacity (analgesia only as an example). If the list
 must be shorter, cut 1.14 first, then 12.9.
 
-Calibration set still to draft: 14.33 Naloxone.
+### Worked example: 14.33 Naloxone (agreed 20 Dec 2026)
+
+| Guideline                    | Label         | Reason                                                                                                                                                                          |
+| ---------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5.5 Poisoning from Medicines | Used together | Only if opiates are strongly suspected: altered consciousness after medicine poisoning is usually benzodiazepines, antidepressants, antipsychotics, opiates, sedatives or a mix |
+
+Used in: 5.5 Poisoning from Medicines · 5.6 Poisoning from Recreational Drugs (both give 14.33's own
+doses in their own words).
+
+Not given in: 3.14 Cardiac Arrest, for arrest from opiate poisoning: no useful effect once cardiac
+arrest has occurred, and not after ROSC either (seizures, hypertension, pulmonary oedema or severe
+agitation). These are 14.33's own words (Additional information) and 3.14's.
+
+Reverses, if they cause too much effect: Fentanyl · Morphine (14.33's indication "excess adverse
+effects from administration of opiates"; both pages call their medicine an opiate). This is the
+mirror of 1.18's reversal line (RL-AP); 1.18 is not in "Used in", because 1.18 never gives naloxone
+(RL-AU).
+
+The one tile aims at the commonest naloxone error, expecting it to wake an unknown or mixed
+poisoning: 14.33's indication reads "suspected", and only 5.5 and 5.6 narrow it. 5.6 says the same
+in the same words, so it stays a chip (RL-AS).
+
+Left out: 5.6 as a tile (its naloxone words are 5.5's; a tile pairing its usual non-transport with
+naloxone wearing off before the opiate was the other option, RL-AS); 7.2 Paediatric Equipment and
+Drug Doses (only the child's dose, as from 5.5, RL-AT); 1.18 and the other guidelines that give
+opiates (3.2, 3.4, 3.5, 3.12, 3.16, 12.1, 1.14, 9.6; the Reverses line covers them, RL-AU); Tramadol
+in the Reverses line (its page says "multiple actions … including opiate receptor stimulation", so
+a partial reversal would rest on clinical knowledge only); 1.1 Authority to Practise (general; the
+page states its practice levels); 5.1 Acute Behavioural Disturbance (close call: agitation after
+naloxone is real, but 14.33 holds the rule that prevents it, the minimum dose and a planned team
+approach, and 5.1 never mentions opiates, principle 3); 5.8 Seizures and 3.6 Cardiogenic Pulmonary
+Oedema (effects of rapid reversal, prevented by the minimum dose, their care unchanged); 5.3
+Hypoglycaemia (a differential 5.5 and 5.6 name: it belongs on their lists); 12.10 Obesity (its
+warning is about opiates and is on the fentanyl page); 1.16 Oxygen (14.33 holds "treatment of
+severe hypoxia takes precedence"). 14.33's "suspected" and 5.5 and 5.6's "strongly suspected" are
+not reported (RL-AV).
 
 ## Evidence
 
@@ -421,6 +475,17 @@ Calibration set still to draft: 14.33 Naloxone.
 - 12.9 from 1.18: older patients are less likely to receive pain medicine (Platts-Mills et al. 2012,
   Ann Emerg Med 60:199–206), and tramadol carries a higher delirium risk than most opioids (Swart et
   al. 2017, Drugs Aging 34:437–443).
+- Medicine pages (principle 8, RL-AR): medicines are best learnt from their indications (WHO Guide
+  to Good Prescribing: de Vries et al. 1994), so "Used in" is complete. The page is what is read
+  while giving the medicine and the tiles carry what is needed beforehand, when choosing it (4C/ID:
+  van Merriënboer, Clark & de Croock 2002, above); a tile that repeats the row or the page adds load
+  without learning (Kalyuga, Chandler & Sweller 1999, above).
+- 14.33's 5.5 tile and 3.14 line: naloxone reverses only the opioid in a mixed poisoning, should be
+  titrated, and wears off sooner than many opioids (Boyer 2012, N Engl J Med 367:146–155); in
+  opioid-associated arrest, CPR with ventilation comes first and naloxone has no proven benefit
+  (Lavonas et al. 2023, Circulation 148:e149–e184). Against the rejected 5.6 tile: death after
+  refusing transport following prehospital reversal is rare in heroin series (Vilke et al. 2003, Acad
+  Emerg Med 10:893–896; Wampler et al. 2011, Prehosp Emerg Care 15:320–324).
 
 ## Later
 
@@ -562,3 +627,19 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
   1.18 is in its "Used in" row. The options were B (left out) and C (a full chip).
 - RL-AQ (owner, 20 Dec 2026, Q5 "yes"): the 1.19/14.29 methoxyflurane mismatch is added to the
   possible report under Later.
+- RL-AR (owner, 20 Dec 2026, Q1 option A): the medicine-page model, principle 8: a complete "Used
+  in" row, a few tiles only where a guideline adds something about the medicine, "Not given in"
+  lines and a "Reverses" line. The options were B (row and lines only, no tiles) and C (no row;
+  every guideline that gives it a tile).
+- RL-AS (owner, 20 Dec 2026, Q2 option C): 5.6 is a chip only on 14.33. The options were A (a tile:
+  "Most aren't transported once they obey commands and mobilise; 14.33: naloxone may wear off before
+  the opiate and need repeating") and B (a tile: "Same strongly-suspected rule, but recreational
+  drugs are often adulterated and combined, so the stated drug is unreliable").
+- RL-AT (owner, 20 Dec 2026, Q3 option C): 7.2 is left out of 14.33, as from 5.5 (RL-AI). The
+  options were A (a tile under principle 2) and B (a "Child's dose" line on every medicine page that
+  sends children to 7.2).
+- RL-AU (owner, 20 Dec 2026, Q4 option A): 14.33's reversal mirror is "Reverses: Fentanyl ·
+  Morphine"; 1.18 is not in its "Used in" row (settles RL-AP). The options were B (1.18 in "Used
+  in") and C (a Reverses line naming 1.18 and the eight other guidelines that give opiates).
+- RL-AV (owner, 20 Dec 2026, Q5 "agree no"): 14.33's "suspected" against 5.5 and 5.6's "strongly
+  suspected" is not added to the possible report.
