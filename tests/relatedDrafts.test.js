@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import { guidelineData } from '../content/guidelines.js';
 import { guidelineTexts, normaliseText, relatedEntryProblems } from '../scripts/relatedCheck.js';
+import { draftsModuleText, draftsModuleOnDisk } from '../scripts/build-related-drafts.js';
 
 const texts = guidelineTexts(guidelineData);
 const folder = new URL('../content/related-drafts/', import.meta.url);
@@ -47,4 +48,26 @@ test('the checker reports a quote a CPG update removed, a bad label and an unmar
     'cpg-3-9 tile 1 (cpg-3-7): "not there at all" not in cpg-3-9',
     'cpg-3-9 medicine Oxygen: no page and not marked noPage',
   ]);
+});
+
+test('content/related-drafts.js is up to date (run node scripts/build-related-drafts.js)', () => {
+  assert.equal(draftsModuleOnDisk(), draftsModuleText());
+});
+
+test('the batch table holds every condition guideline once, and only real guidelines', async () => {
+  const { relatedBatches } = await import('../content/related-batches.js');
+  const listed = relatedBatches.flatMap((batch) => batch.guidelines);
+  assert.deepEqual(
+    listed.filter((id) => !texts[id]),
+    [],
+  );
+  assert.equal(new Set(listed).size, listed.length);
+  const conditions = guidelineData.sections
+    .flatMap((section) => section.items)
+    .filter((item) => !item.n.startsWith('14.'))
+    .map((item) => item.id);
+  assert.deepEqual(
+    conditions.filter((id) => !listed.includes(id)),
+    [],
+  );
 });
