@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 35: batches 3 (breathing and allergy) and 4 (major trauma) drafted.
 - 2026-12-20: Feature 35: batch 1 (dysrhythmias) drafted: 3.7, 3.9, 3.10, 3.19, 3.11, 3.12, 3.15, 3.17.
 - 2026-12-20: Feature 35: drafts split into one file per batch (`content/related-drafts/`), with
   `scripts/check-related-drafts.js` to check one file while drafting.
