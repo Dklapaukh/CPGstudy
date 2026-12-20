@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 36: anyone can run a verbal scenario for anyone: the learner shows a 30-minute code (Verbal
+  scenarios › Show my code), the runner picks Save this run to › Someone else and types it (CS-B; `run_codes` table).
 - 2026-12-20: Feature 35: a PDF update that removes words a reviewed list quotes only warns; the daily sync drops the list (RL-BN).
 - 2026-12-20: Feature 35: editor page Related lists: batches with progress, each draft reviewed item by item (Keep, Change,
   Remove), saved as `related|<id>`; the daily sync writes agreed lists to `content/related-reviewed.*`.

@@ -33,6 +33,7 @@ import {
 } from '../scenarioLogic.js';
 import { getScenarioRuns, lastLearnerLevel, recommendedScenarioIds } from '../scenarioRunState.js';
 import { menteeLinks, loadMentorsOnce } from '../mentorEvents.js';
+import { RUN_FOR_CODE, RUN_CODE_MINUTES } from '../runCodes.js';
 import {
   SCENARIOS_HASH,
   ACTIVITIES_HASH,
@@ -190,7 +191,8 @@ export function renderScenarioList() {
     <div class="scenario-level-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
       aria-valuenow="${percent}" aria-label="${escapeHtml(levelName(level))} progress"><span
       style="width: ${percent}%"></span></div>
-    ${recommendedHtml()}${upNext}${doneFold}${progressHtml()}</div>${activityTabBarHtml(false)}`;
+    ${recommendedHtml()}${upNext}${doneFold}${progressHtml()}${runCodeCardHtml()}</div>
+    ${activityTabBarHtml(false)}`;
 }
 
 /**
@@ -291,27 +293,69 @@ function learnerLevelHtml() {
     <select id="scenario-debrief-level">${options}</select></label>`;
 }
 
+/** The choice "Save this run to" starts on: someone's code, a mentee, or '' (Me). */
+function runForPicked(scenario) {
+  if (state.runForCode) return RUN_FOR_CODE;
+  return state.runFor?.scenarioHash === `${SCENARIO_HASH_PREFIX}${scenario.id}`
+    ? state.runFor.mentee
+    : '';
+}
+
+/** The box for someone else's run code, with whose it is once a whole code is typed (CS-B). */
+const runCodeBoxHtml =
+  () => `<label class="scenario-label" for="scenario-run-code">Their code</label>
+  <input class="text-input scenario-run-code" id="scenario-run-code" type="text"
+    autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8"
+    value="${escapeHtml(state.runCodeTyped)}">
+  <p class="scenario-intro" id="scenario-run-code-name" role="status">${escapeHtml(state.runCodeName)}</p>
+  <p class="scenario-intro">They get it on their phone: Verbal scenarios › Show my code. It lasts
+  ${RUN_CODE_MINUTES} minutes.</p>`;
+
 /**
- * "Save this run to": Me or one of the account's mentees (MV-M); '' for an account with none.
- * Starts on the mentee whose page in the manager view opened this scenario.
+ * "Save this run to": Me, one of the account's mentees (MV-M) or someone else by their run code
+ * (CS-B); '' for a phone with no account. Starts on the mentee whose page in the manager view
+ * opened this scenario.
  */
 export function runForHtml(scenario) {
-  const mentees = menteeLinks();
-  if (!state.isAccount || !mentees || !mentees.length) {
-    return '<span id="scenario-run-for-field"></span>'; // filled in once the mentees are read
-  }
-  const picked =
-    state.runFor?.scenarioHash === `${SCENARIO_HASH_PREFIX}${scenario.id}`
-      ? state.runFor.mentee
-      : '';
-  const options = [{ person: '', name: 'Me' }, ...mentees]
+  if (!state.isAccount) return '<span id="scenario-run-for-field"></span>';
+  const picked = runForPicked(scenario);
+  const choices = [
+    { person: '', name: 'Me' },
+    ...(menteeLinks() || []), // redrawn once the mentees are read
+    { person: RUN_FOR_CODE, name: 'Someone else (their code)' },
+  ];
+  const options = choices
     .map(
       ({ person, name }) =>
         `<option value="${escapeHtml(person)}"${person === picked ? ' selected' : ''}>${escapeHtml(name)}</option>`,
     )
     .join('');
-  return `<label class="quiz-setting scenario-theme-setting" id="scenario-run-for-field">Save this
-    run to <select id="scenario-run-for">${options}</select></label>`;
+  return `<div id="scenario-run-for-field"><label class="quiz-setting scenario-theme-setting">Save
+    this run to <select id="scenario-run-for">${options}</select></label>
+    ${picked === RUN_FOR_CODE ? runCodeBoxHtml() : ''}</div>`;
+}
+
+/** The time a run code lasts until, such as "10:45 pm". */
+const untilText = (until) =>
+  new Date(until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+/**
+ * The learner's side of a run code (CS-B), for an account: Show my code, then the code in large
+ * letters until it runs out, so anyone running a scenario with them can save it to them.
+ */
+function runCodeCardHtml() {
+  if (!state.isAccount) return '';
+  const mine = state.myRunCode && state.myRunCode.until > Date.now() ? state.myRunCode : null;
+  const body = mine
+    ? `<p class="scenario-run-code-shown" aria-label="Your code: ${escapeHtml(mine.code.split('').join(' '))}">${escapeHtml(mine.code)}</p>
+      <p class="scenario-intro">Lasts until ${escapeHtml(untilText(mine.until))}. Whoever runs it picks
+      Save this run to › Someone else and types it. The run comes to this phone at its next sync.</p>`
+    : `<p class="scenario-intro">Anyone can run a verbal scenario with you, not just a mentor. Show
+      them your code so they can save the run to you.</p>`;
+  return `<section class="scenario-card scenario-run-code-card">
+    <h2 class="scenario-group-title">Running one with someone?</h2>${body}
+    <button class="scenario-queue-button" type="button" data-action="run-code-show">${mine ? 'New code' : 'Show my code'}</button>
+    <p class="scenario-queue-message" id="run-code-message" role="status"></p></section>`;
 }
 
 /** What the scenario emphasises (its intended outcomes), as a list; '' when it has none. */

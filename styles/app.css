@@ -6024,3 +6024,17 @@ section > .skills-small-button {
   display: flex;
   flex-direction: column;
 }
+/* Run codes (CS-B): the learner's code in large, spaced letters, easy to read across a room. */
+.scenario-run-code-shown {
+  margin: 0.4rem 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+/* The runner's box for that code: capitals, spaced, as it is shown. */
+.scenario-run-code {
+  max-width: 12rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}

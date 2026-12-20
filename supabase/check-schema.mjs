@@ -280,6 +280,48 @@ const big = (await as('ann', `select n from entries where id = 'scenario-run-net
 assert.ok(big.length <= 4500, 'old runs dropped to stay under the limit');
 assert.equal(JSON.parse(big).runs.length, 2);
 
+// Run codes (CS-B): anyone can save a run to someone who showed them their code.
+const runCode = (await as('ann', 'select new_run_code() c'))[0].c;
+assert.match(runCode, /^[A-HJKMNP-Z2-9]{6}$/);
+assert.equal((await as('ed', 'select run_code_name($1) n', [runCode.toLowerCase()]))[0].n, 'Ann');
+assert.equal((await as('ed', 'select run_code_name($1) n', ['ZZZZZZ']))[0].n, null, 'wrong code');
+await fails(null, 'select run_code_name($1)', [runCode]);
+await fails(null, 'select add_run_by_code($1, $2, $3)', [runCode, 'codes', menteeRun(1)]);
+await fails('ed', 'select add_run_by_code($1, $2, $3)', [runCode, 'bad id!', menteeRun(1)]);
+assert.equal(
+  (await as('ed', 'select add_run_by_code($1, $2, $3) n', ['ZZZZZZ', 'codes', menteeRun(1)]))[0].n,
+  null,
+  'nothing saved with a wrong code',
+);
+for (const at of [1, 2]) {
+  const named = await as('ed', 'select add_run_by_code($1, $2, $3) n', [
+    runCode,
+    'codes',
+    menteeRun(at),
+  ]);
+  assert.equal(named[0].n, 'Ann', 'one code saves several runs');
+}
+const byCode = JSON.parse(
+  (await as('ann', `select n from entries where id = 'scenario-run-codes'`))[0].n,
+);
+assert.equal(byCode.count, 2);
+await fails('ed', 'select * from run_codes');
+const newer = (await as('ann', 'select new_run_code() c'))[0].c;
+assert.equal(
+  (await db.query('select count(*)::int c from run_codes')).rows[0].c,
+  1,
+  'one code each',
+);
+if (newer !== runCode) {
+  assert.equal(
+    (await as('ed', 'select run_code_name($1) n', [runCode]))[0].n,
+    null,
+    'old code ends',
+  );
+}
+await db.query(`update run_codes set expires_at = now() - interval '1 minute'`);
+assert.equal((await as('ed', 'select run_code_name($1) n', [newer]))[0].n, null, 'expired code');
+
 // A run with competencies left blank (null ratings) saves, and is scored on those rated.
 await as('ann', 'insert into entries (id, s, n, t) values ($1, $2, $3, $4)', [
   'scenario-run-blank',
