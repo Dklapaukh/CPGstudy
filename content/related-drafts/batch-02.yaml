@@ -1,0 +1,723 @@
+# Batch 2, chest pain and shock: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-02.yaml
+
+cpg-3-2: # 3.2 Myocardial Ischaemia
+  batch: 2
+  tiles:
+    - to: cpg-3-3
+      label: used-together
+      reason: "3.2 says treat STEMI if present but not how to tell: 3.3's ST elevation criteria, its mimics, and high-risk patterns without STEMI"
+      words:
+        - { in: cpg-3-2, text: 'If STEMI is present, treat using the relevant STEMI guideline' }
+        - { in: cpg-3-3, text: 'An absence of clear 12 lead ECG mimics of STEMI' }
+      closeCall: '3.2 never names 3.3; drafted as a gap link (principle 3, RL-AE), since only 3.3 holds the criteria that move a patient out of 3.2'
+    - to: cpg-3-16
+      label: used-together
+      reason: 'STEMI with a PCI hospital clearly within 90 minutes: GTN only with caution, withheld if poorly perfused; ticagrelor if asked'
+      words:
+        - { in: cpg-3-2, text: 'If STEMI is present, treat using the relevant STEMI guideline' }
+        - { in: cpg-3-16, text: 'can clearly occur within 90 minutes of STEMI diagnosis' }
+        - { in: cpg-3-16, text: 'withhold GTN SL if signs of poor perfusion are present' }
+    - to: cpg-3-4
+      label: used-together
+      reason: 'STEMI without PCI clearly within 90 minutes: fibrinolysis, which comes before pain relief, after its checklist'
+      words:
+        - { in: cpg-3-4, text: 'cannot clearly occur within 90 minutes of STEMI diagnosis' }
+        - {
+            in: cpg-3-4,
+            text: 'fibrinolytic therapy has a higher priority than administering pain relief',
+          }
+    - to: cpg-3-13
+      label: used-together
+      reason: "Signs of shock bring ICP/CCP backup; 3.13, used with 3.2, gives fluid then metaraminol, and shock is a caution on GTN's page"
+      words:
+        - { in: cpg-3-2, text: 'Backup from an ICP/CCP should be requested if the patient has' }
+        - {
+            in: cpg-3-13,
+            text: 'Treat in conjunction with the appropriate guideline if myocardial ischaemia',
+          }
+        - {
+            in: cpg-14-17,
+            text: 'The patient’s reduced cardiac output may fall further with GTN administration',
+          }
+    - to: cpg-3-6
+      label: similar
+      reason: 'Same GTN spray every five minutes, but 0.8 mg for pulmonary oedema, which ischaemia commonly causes; 0.4 mg here'
+      words:
+        - { in: cpg-3-2, text: 'Administer 0.4 mg of GTN SL' }
+        - { in: cpg-3-6, text: 'Administer 0.8 mg of GTN SL' }
+        - {
+            in: cpg-3-6,
+            text: 'commonly caused by myocardial ischaemia involving the left ventricle',
+          }
+      closeCall: 'Used together would also fit (3.6: commonly caused by ischaemia), and so would Can look like this (the same GTN at double the dose), but 3.2 names no pulmonary oedema; Similar because the shared process is GTN every five minutes with the same caution interval'
+  medicines:
+    - { page: cpg-14-6 }
+    - { page: cpg-14-17 }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-32 }
+  notGiven:
+    - medicine: cpg-14-37
+      reason: 'not indicated for pain associated with myocardial ischaemia (its own page)'
+      words:
+        - {
+            in: cpg-14-37,
+            text: 'Paracetamol is not indicated for pain associated with myocardial ischaemia',
+          }
+      closeCall: "RL-AJ names two sources (a guideline that sends patients here, or the page of a medicine 3.2 leads to); this page is neither, but the words are about 3.2's own condition. Drop the three analgesic lines if RL-AJ's sources are meant strictly"
+    - medicine: cpg-14-21
+      reason: 'not indicated for pain associated with myocardial ischaemia (its own page)'
+      words:
+        - {
+            in: cpg-14-21,
+            text: 'Ibuprofen is not indicated for pain associated with myocardial ischaemia',
+          }
+      closeCall: 'As paracetamol'
+    - medicine: cpg-14-46
+      reason: 'not indicated for pain associated with myocardial ischaemia (its own page)'
+      words:
+        - {
+            in: cpg-14-46,
+            text: 'Tramadol is not indicated for pain associated with myocardial ischaemia',
+          }
+      closeCall: 'As paracetamol'
+  reversal:
+    medicine: cpg-14-33
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - '"An opiate" is unnamed, so both opiates with a pain indication are chips (Fentanyl, Morphine), as in 1.18; their pages hold the doses 3.2 does not give'
+    - "Reversal line: if opiates cause too much effect, Naloxone (14.33's indication; 3.2 never mentions it; RL-AP)"
+    - "GTN's own contraindications (systolic BP under 110, heart rate under 40 or over 150, VT) and aspirin's third trimester stay on the chips' pages (RL-AO): 3.2 sends none of these presentations elsewhere"
+    - 'Oxygen is not a chip: 3.2 never gives it'
+  leftOut:
+    - to: cpg-3-18
+      why: "3.2 names aortic dissection only among chest pain's life-threatening causes, a passing warning that does not change 3.2's own treatment (principle 4); 3.4's tile holds dissection's pain, and 3.18 is ICP/CCP transfer of a diagnosed dissection"
+      closeCall: true
+    - to: cpg-4-18
+      why: "Pneumothorax is in the same list of causes; 4.18's spontaneous pneumothorax (tall young male, pleuritic pain) is a real contrast with 3.2's young patients, but 4.18 treats only tension, and 3.2 changes nothing (principle 4)"
+      closeCall: true
+    - to: cpg-3-7
+      why: "Brady- and tachydysrhythmia are only backup triggers in 3.2; GTN's heart-rate limits are on its page"
+    - to: cpg-3-12
+      why: 'As 3.7'
+    - to: cpg-6-6
+      why: "Tells its chest pain apart from ischaemia and myocarditis and sends it here: the link belongs on 6.6's list"
+    - to: cpg-13-2
+      why: "Epigastric pain gets a 12 lead because a normal ECG doesn't rule out ischaemia: the link belongs on 13.2's list"
+    - to: cpg-12-9
+      why: 'Atypical ischaemia in the elderly; 3.2 holds its own silent ischaemia section (principle 3)'
+    - to: cpg-5-2
+      why: 'Names silent ischaemia in diabetes; 3.2 holds the rule (principle 3)'
+    - to: cpg-5-6
+      why: "Cocaine's coronary artery spasm, which 3.2 names in young patients, but 5.6 treats it no differently (principle 4)"
+    - to: cpg-1-18
+      why: '1.18 never names ischaemia; the opiate chips hold the doses, and the three "not indicated" lines carry 1.18''s other medicines'
+    - to: cpg-1-16
+      why: '3.2 gives no oxygen'
+    - to: cpg-1-12
+      why: '3.2 holds its own helicopter criteria'
+  cutFirst: [cpg-3-6, cpg-3-13]
+
+cpg-3-3: # 3.3 The Diagnosis of STEMI
+  batch: 2
+  tiles:
+    - to: cpg-3-2
+      label: used-together
+      reason: 'Without STEMI, 3.2 treats the ischaemia and repeats the ECG every 15–30 minutes; a normal ECG does not rule it out'
+      words:
+        - {
+            in: cpg-3-3,
+            text: 'symptoms of myocardial ischaemia that are not clearly resolving with treatment',
+          }
+        - {
+            in: cpg-3-2,
+            text: 'a 12 lead ECG should be repeated every 15-30 minutes looking for evolving ECG changes',
+          }
+        - { in: cpg-3-2, text: 'a normal 12 lead ECG does not rule out myocardial ischaemia' }
+    - to: cpg-3-16
+      label: used-together
+      reason: 'A clear STEMI activates 3.16 if PCI is clearly within 90 minutes; high-risk patterns go to a PCI hospital without activating it'
+      words:
+        - { in: cpg-3-3, text: 'without activating the PCI pathway' }
+        - { in: cpg-3-16, text: 'can clearly occur within 90 minutes of STEMI diagnosis' }
+    - to: cpg-3-4
+      label: used-together
+      reason: 'A clear STEMI further than 90 minutes from PCI gets fibrinolysis, which can cause bleeding: one reason mimics must be excluded'
+      words:
+        - { in: cpg-3-4, text: 'cannot clearly occur within 90 minutes of STEMI diagnosis' }
+        - { in: cpg-3-4, text: 'Rarely the medicine can cause bleeding' }
+        - { in: cpg-3-3, text: 'An absence of clear 12 lead ECG mimics of STEMI' }
+    - to: cpg-3-15
+      label: used-together
+      reason: "Post-arrest ST elevation can last 20–30 minutes; 3.15's 12 lead is delayed or repeated 10 minutes after ROSC"
+      words:
+        - {
+            in: cpg-3-3,
+            text: 'Consider delaying or repeating the 12 lead ECG 10 minutes following ROSC',
+          }
+        - {
+            in: cpg-3-15,
+            text: 'Acquire a 12 lead ECG. Treat as per the appropriate guideline if STEMI or dysrhythmia is present',
+          }
+      closeCall: '3.3 does not send you to 3.15 and 3.15 does not name 3.3; drafted because 3.15 is where the post-arrest ECG is taken. Can look like this also fits (post cardiac arrest is a listed mimic)'
+    - to: cpg-3-17
+      label: can-look-like-this
+      reason: 'A listed ST elevation mimic: 3.17 grades peaked T waves and a broad QRS, and treats with salbutamol, calcium and bicarbonate'
+      words:
+        - { in: cpg-3-3, text: 'Hyperkalaemia' }
+        - { in: cpg-3-17, text: 'Mild to moderate ECG changes include peaked T waves' }
+        - { in: cpg-3-17, text: 'Administer 6.8 mmol (1 g) of calcium chloride IV' }
+  notes:
+    - '3.3 gives no medicines: dual antiplatelet therapy or anticoagulation comes only through clinical advice on a long transport, so the medicines row is empty'
+  leftOut:
+    - to: cpg-13-6
+      why: 'Subarachnoid haemorrhage is only a line in the mimics box; 13.6 holds it as a headache, a different presentation (principle 4)'
+      closeCall: true
+    - to: cpg-6-6
+      why: 'Pericarditis or myocarditis is a listed mimic, but 6.6 treats it as possible ischaemia, nothing different (principle 4)'
+    - to: cpg-3-14
+      why: 'Post-arrest ST elevation is met in 3.15, which carries it'
+    - to: cpg-3-8
+      why: 'Bundle branch block and paced rhythm are mimics with no guideline; 3.8 names bundle branch block only as SVT mimicking VT'
+    - to: cpg-1-23
+      why: 'Names STEMI as an example of a chief complaint only'
+  cutFirst: [cpg-3-15, cpg-3-4]
+
+cpg-3-16: # 3.16 STEMI: Primary PCI Pathway
+  batch: 2
+  tiles:
+    - to: cpg-3-3
+      label: used-together
+      reason: '3.16 starts at a STEMI diagnosis; 3.3 needs matching symptoms, ST elevation criteria and no clear mimic, and warns monitors over-call it'
+      words:
+        - { in: cpg-3-16, text: 'within 90 minutes of STEMI diagnosis' }
+        - { in: cpg-3-3, text: 'An absence of clear 12 lead ECG mimics of STEMI' }
+        - {
+            in: cpg-3-3,
+            text: 'the analytic software has limitations which may indicate STEMI is present when it is not',
+          }
+      closeCall: '3.16 never names 3.3; a gap link (principle 3, RL-AE): activating the pathway rests on the diagnosis only 3.3 defines'
+    - to: cpg-3-4
+      label: used-together
+      reason: 'Any delay past 90 minutes favours fibrinolysis instead; 3.16 also takes tenecteplase from 3.4 if arrest has no ROSC within five minutes'
+      words:
+        - {
+            in: cpg-3-16,
+            text: 'the balance of risk is in favour of administering fibrinolysis if there will be any delays',
+          }
+        - { in: cpg-3-16, text: 'from the tables in the' }
+        - {
+            in: cpg-3-16,
+            text: 'if ROSC does not occur within five minutes of commencing resuscitation',
+          }
+    - to: cpg-3-14
+      label: used-together
+      reason: '3.16 sends arrest there: about 5% arrest, usually in VF, and most get ROSC after 1–2 shocks; pads only routinely on a helicopter'
+      words:
+        - { in: cpg-3-16, text: 'Commence resuscitation using the' }
+        - { in: cpg-3-16, text: 'the initial rhythm will usually be ventricular fibrillation' }
+        - {
+            in: cpg-3-16,
+            text: 'most patients will achieve return of spontaneous circulation after 1-2 shocks',
+          }
+    - to: cpg-3-13
+      label: used-together
+      reason: 'Signs of shock: ICP/CCP backup and no GTN; 3.13 holds the fluid and metaraminol, and a CCP may come by helicopter'
+      words:
+        - { in: cpg-3-16, text: 'withhold GTN SL if signs of poor perfusion are present' }
+        - {
+            in: cpg-3-16,
+            text: 'if a CCP is required for the management of a dysrhythmia or cardiogenic shock',
+          }
+        - {
+            in: cpg-3-13,
+            text: 'Administer metaraminol IV if the systolic blood pressure is less than 100 mmHg',
+          }
+      closeCall: '3.13 sends STEMI here ("treat in conjunction"), and a link back is not earned by that alone; drafted because 3.16 names shock (backup, helicopter, poor perfusion) but holds none of its care (principle 3)'
+  medicines:
+    - { page: cpg-14-6 }
+    - { page: cpg-14-53 }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-32 }
+    - { page: cpg-14-17 }
+    - { page: cpg-14-45 }
+    - { page: cpg-14-35 }
+    - { page: cpg-14-11 }
+  reversal:
+    medicine: cpg-14-33
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - 'Ticagrelor is given only if the receiving clinician asks, and GTN is withheld with poor perfusion: both withheld only in some situations, so chips with no line (principle 7)'
+    - 'Tenecteplase is a chip: 3.16 gives it in arrest without ROSC within five minutes, with the dose from 3.4. The arrest medicines are left to the 3.14 tile (RL-AK)'
+    - '"Have a low threshold for administering antiemetics" names none; the chips are 12.5''s two antiemetics, Ondansetron first and Droperidol if it persists (close call: the other option is no chips, leaving antiemetics to the text)'
+    - 'Reversal line: if opiates cause too much effect, Naloxone (RL-AP), as on 3.2'
+    - '3.2''s three "not indicated" analgesic lines are not repeated here: their words say myocardial ischaemia, and applying them to STEMI would be an inference (close call)'
+  leftOut:
+    - to: cpg-3-2
+      why: "Sends STEMI here, and 3.16 never mentions it (principle 3); GTN's smaller role in STEMI is on 14.17, which the GTN chip opens"
+      closeCall: true
+    - to: cpg-3-15
+      why: 'Covered by the 3.14 tile, which leads into it (principle 3)'
+    - to: cpg-3-5
+      why: "A transfer between hospitals for PCI, not this crew's next step"
+    - to: cpg-12-5
+      why: 'The antiemetic chips open the doses; 12.5 adds nothing about STEMI'
+    - to: cpg-3-7
+      why: 'Brady- and tachydysrhythmia are only backup triggers'
+    - to: cpg-1-12
+      why: '3.16 holds its own helicopter criteria'
+  cutFirst: [cpg-3-13, cpg-3-3]
+
+cpg-3-4: # 3.4 STEMI: Fibrinolysis Pathway
+  batch: 2
+  tiles:
+    - to: cpg-3-3
+      label: used-together
+      reason: "Fibrinolysis can cause bleeding, so the STEMI must be clear: 3.3's criteria and mimics, and monitors may call STEMI when it is not"
+      words:
+        - { in: cpg-3-4, text: 'Rarely the medicine can cause bleeding' }
+        - { in: cpg-3-3, text: 'An absence of clear 12 lead ECG mimics of STEMI' }
+        - {
+            in: cpg-3-3,
+            text: 'the analytic software has limitations which may indicate STEMI is present when it is not',
+          }
+      closeCall: '3.4 never names 3.3; a gap link, as from 3.16'
+    - to: cpg-3-14
+      label: used-together
+      reason: 'Arrest before lysis: 3.14, plus tenecteplase if no ROSC within five minutes; more than ten minutes of CPR is on the checklist'
+      words:
+        - { in: cpg-3-4, text: 'If cardiac arrest occurs prior to fibrinolysis' }
+        - {
+            in: cpg-3-4,
+            text: 'if ROSC does not occur within five minutes of commencing resuscitation',
+          }
+        - { in: cpg-3-4, text: 'More than ten minutes of CPR.' }
+    - to: cpg-3-13
+      label: used-together
+      reason: 'Signs of shock: ICP/CCP backup and no GTN; 3.13 holds the fluid and metaraminol, and a CCP may come by helicopter'
+      words:
+        - { in: cpg-3-4, text: 'withhold GTN SL if signs of poor perfusion are present' }
+        - {
+            in: cpg-3-4,
+            text: 'if a CCP is required for the management of a dysrhythmia or cardiogenic shock',
+          }
+        - {
+            in: cpg-3-13,
+            text: 'Administer metaraminol IV if the systolic blood pressure is less than 100 mmHg',
+          }
+      closeCall: 'As from 3.16'
+    - to: cpg-3-16
+      label: similar
+      reason: 'Same aspirin, opiate and GTN with caution; within 90 minutes PCI instead, with ticagrelor if asked rather than clopidogrel and enoxaparin'
+      words:
+        - { in: cpg-3-4, text: 'cannot clearly occur within 90 minutes of STEMI diagnosis' }
+        - {
+            in: cpg-3-16,
+            text: 'Administer 180 mg of ticagrelor PO if asked to do so by the receiving clinician',
+          }
+      closeCall: 'Used together also fits (the 90-minute rule chooses between them, and 3.16 marks 3.4 Used together); Similar because both share the same first steps and differ in reperfusion'
+    - to: cpg-3-18
+      label: can-look-like-this
+      reason: 'Dissection can cause STEMI: severe pain maximal at onset, tearing, to the back; advice before lysis, and 3.18 lowers SBP to 100–120'
+      words:
+        - {
+            in: cpg-3-4,
+            text: 'Aortic dissection may involve the coronary arteries and cause STEMI',
+          }
+        - { in: cpg-3-4, text: 'maximal at the time of onset' }
+        - { in: cpg-3-18, text: 'maintain a target systolic BP of 100-120 mmHg' }
+  medicines:
+    - { page: cpg-14-6 }
+    - { page: cpg-14-45 }
+    - { page: cpg-14-12 }
+    - { page: cpg-14-10 }
+    - { page: cpg-14-17 }
+    - { page: cpg-14-24 }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-32 }
+    - { page: cpg-14-35 }
+    - { page: cpg-14-11 }
+  reversal:
+    medicine: cpg-14-33
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - 'IV enoxaparin is withheld at 75 and over, and labetalol if contraindicated (then clinical advice): withheld only in some situations, so chips with no line (principle 7)'
+    - "0.9% sodium chloride is only the diluent for IV enoxaparin, not a treatment, so not a chip (close call, as 14.2's flush in 3.9)"
+    - 'Antiemetic chips and the reversal line as on 3.16'
+    - "No reversal line for tenecteplase or enoxaparin: no medicine page holds one; bleeding after fibrinolysis goes to clinical advice (3.4's words)"
+  leftOut:
+    - to: cpg-3-5
+      why: 'The same GTN then labetalol steps for transfer after fibrinolysis; 3.4 holds the whole answer, including why rescue PCI (principle 3)'
+      closeCall: true
+    - to: cpg-12-12
+      why: "Names angioedema after fibrinolytic therapy (no IM or IV adrenaline); 3.4 never names it, and 12.8 holds alteplase's angioedema care: the link belongs on 12.12's list"
+      closeCall: true
+    - to: cpg-12-6
+      why: 'Stroke and TIA are only checklist items that call for clinical advice'
+    - to: cpg-12-7
+      why: 'As 12.6'
+    - to: cpg-12-15
+      why: '3.4 sends bleeding after fibrinolysis to clinical advice, and 12.15 never names fibrinolysis'
+    - to: cpg-1-5
+      why: '3.4 holds its own informed consent section'
+    - to: cpg-8-3
+      why: 'Pregnancy is only a checklist item'
+    - to: cpg-3-2
+      why: 'Sends STEMI here only'
+    - to: cpg-1-12
+      why: '3.4 holds its own helicopter criteria'
+  cutFirst: [cpg-3-13, cpg-3-3]
+
+cpg-3-5: # 3.5 Inter-hospital Transfer of Patients with STEMI
+  batch: 2
+  tiles:
+    - to: cpg-3-4
+      label: used-together
+      reason: "After fibrinolysis 3.4's care goes on: the same BP targets; about 30% need rescue PCI, and watch for bleeding"
+      words:
+        - { in: cpg-3-5, text: 'Has received fibrinolytic therapy and is being transferred' }
+        - {
+            in: cpg-3-4,
+            text: 'approximately 30% of patients receiving fibrinolytic therapy will not achieve reperfusion',
+          }
+        - {
+            in: cpg-3-4,
+            text: 'Monitor the patient closely for signs of complications, particularly bleeding',
+          }
+    - to: cpg-3-18
+      label: similar
+      reason: 'Same handover and labetalol infusion, but dissection is treated above SBP 120 to a 100–120 target, with heart rate 50–80 and no GTN'
+      words:
+        - { in: cpg-3-5, text: 'maintain a systolic BP of 140-160 mmHg' }
+        - { in: cpg-3-18, text: 'maintain a target systolic BP of 100-120 mmHg' }
+    - to: cpg-12-8
+      label: similar
+      reason: 'Same SBP 140–160 target after fibrinolysis, but 12.8 starts labetalol without GTN, and stops alteplase above 200 systolic'
+      words:
+        - { in: cpg-3-5, text: 'Administer 0.4 - 0.8 mg of GTN SL every five minutes' }
+        - {
+            in: cpg-12-8,
+            text: 'commence treatment with labetalol to maintain a systolic BP of 140-160 mmHg',
+          }
+        - { in: cpg-12-8, text: 'The systolic BP is greater than 200 mmHg' }
+      closeCall: 'The same targets, so the contrast is only GTN first; kept because the three labetalol transfers (3.5, 3.18, 12.8) are a group worth studying together (principle 1)'
+  medicines:
+    - { page: cpg-14-17 }
+    - { page: cpg-14-24 }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-32 }
+    - { page: cpg-14-35 }
+    - { page: cpg-14-11 }
+  reversal:
+    medicine: cpg-14-33
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - '"Ensure an opiate has been administered IV and be generous with dosing": both opiates are chips, as on 3.2'
+    - 'Antiemetic chips and the reversal line as on 3.16'
+  leftOut:
+    - to: cpg-3-14
+      why: '3.5 names arrest only as readiness (pads not routinely attached); the STEMI arrest facts are in 3.4 and 3.16, and 3.14 adds nothing specific to transfer'
+      closeCall: true
+    - to: cpg-3-16
+      why: "Names transfer for primary PCI, but the hospital has started that care; 3.16's steps are for a crew at the scene"
+    - to: cpg-1-9
+      why: 'General; 3.5 lists what the handover must include'
+    - to: cpg-12-5
+      why: 'As from 3.16'
+  cutFirst: [cpg-12-8]
+
+cpg-3-6: # 3.6 Cardiogenic Pulmonary Oedema
+  batch: 2
+  tiles:
+    - to: cpg-2-5
+      label: used-together
+      reason: '3.6 sends moderate to severe distress there: CPAP from 5 up to 10, then 15 cmH₂O, with caution if there are signs of shock'
+      words:
+        - {
+            in: cpg-3-6,
+            text: 'Apply CPAP if the patient has moderate to severe respiratory distress',
+          }
+        - { in: cpg-2-5, text: 'Commence at 5 cmH₂O' }
+        - { in: cpg-2-5, text: 'Use NIV with caution if the patient has' }
+    - to: cpg-3-13
+      label: used-together
+      reason: "With shock, 3.13 treats alongside 3.6: no fluid while oedema is present, metaraminol below SBP 100, and GTN's page forbids it below 110"
+      words:
+        - {
+            in: cpg-3-13,
+            text: 'provided the patient has no signs or symptoms of pulmonary oedema',
+          }
+        - {
+            in: cpg-3-13,
+            text: 'Administer metaraminol IV if the systolic blood pressure is less than 100 mmHg',
+          }
+        - { in: cpg-14-17, text: 'Systolic BP less than 110 mmHg' }
+    - to: cpg-3-2
+      label: used-together
+      reason: 'New oedema is commonly from ischaemia; 3.2 adds aspirin and serial ECGs, and gives GTN 0.4 mg, half this dose'
+      words:
+        - {
+            in: cpg-3-6,
+            text: 'commonly caused by myocardial ischaemia involving the left ventricle',
+          }
+        - { in: cpg-3-2, text: 'Administer 300 mg of aspirin PO' }
+        - { in: cpg-3-2, text: 'Administer 0.4 mg of GTN SL' }
+      closeCall: "3.6 never says to treat with 3.2 (3.10, 3.19 and 3.13 do); drafted on 3.6's cause and the doubled GTN dose"
+    - to: cpg-2-2
+      label: can-look-like-this
+      reason: 'Known COPD, never symptom free; 2.2 nebulises with air, uses BiPAP not CPAP, and gives midazolam, not an opiate, for severe anxiety'
+      words:
+        - { in: cpg-3-6, text: 'Are not symptom free between exacerbations' }
+        - { in: cpg-2-2, text: 'Consider 0.5 mg of midazolam IV for severe anxiety' }
+        - {
+            in: cpg-2-5,
+            text: 'BiPAP is indicated if the patient has moderate to severe respiratory distress',
+          }
+    - to: cpg-2-1
+      label: can-look-like-this
+      reason: 'Known asthma, symptom free between attacks; 2.1 nebulises salbutamol with oxygen, and 2.5 makes BiPAP its mode'
+      words:
+        - { in: cpg-3-6, text: 'Are symptom free between exacerbations' }
+        - { in: cpg-2-1, text: 'using oxygen as the driving gas' }
+        - {
+            in: cpg-2-5,
+            text: 'BiPAP is indicated if the patient has moderate to severe respiratory distress',
+          }
+  medicines:
+    - { page: cpg-14-17 }
+    - { page: cpg-14-50 }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-32 }
+    - { name: Oxygen, noPage: true }
+  notGiven:
+    - medicine: cpg-14-17
+      reason: "in negative pressure pulmonary oedema, after an obstructed airway: the patient usually has signs of hypovolaemia, because the fluid in the lungs has come from the circulation (3.6's nearest words, RL-AD); CPAP or PEEP still apply"
+      words:
+        - {
+            in: cpg-3-6,
+            text: 'Do not administer GTN but it is appropriate to administer CPAP or PEEP',
+          }
+        - {
+            in: cpg-3-6,
+            text: 'the fluid that has entered the lungs has come from the circulation',
+          }
+    - medicine: 0.9% Sodium Chloride
+      noPage: true
+      reason: "even with signs of shock: 3.13 gives fluid only without pulmonary oedema, as it may make pulmonary oedema worse (3.13's words, RL-AJ)"
+      words:
+        - {
+            in: cpg-3-13,
+            text: 'must be administered with caution as it may make pulmonary oedema worse',
+          }
+        - {
+            in: cpg-3-13,
+            text: 'Stop fluid administration if the patient develops signs or symptoms of pulmonary oedema',
+          }
+      closeCall: "14.17 says to be ready with 0.9% sodium chloride if GTN given with a caution causes a significant fall in blood pressure; for a 3.6 patient that sits uneasily with 3.13's rule"
+  reversal:
+    medicine: cpg-14-33
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - 'GTN IV is a separate chip (14.50, CCPs) from the spray (14.17)'
+    - 'Opiates are chips: "not a treatment for cardiogenic pulmonary oedema but may be used for symptom relief of severe anxiety" (3.6), as both opiate pages list'
+    - "Oxygen (no medicine page) is a close call: 3.6 never names it, but its CPAP is 2.5's, which titrates FiO₂, and CPAP treats this condition (principle 7)"
+    - 'The GTN line is for a presentation 3.6 sends elsewhere ("Refer to the relevant guideline"), so a chip may have it (RL-AO)'
+    - 'Reversal line as on 3.2'
+  leftOut:
+    - to: cpg-11-1
+      why: 'Drowning oedema is treated with CPAP in 2.5, but 3.6 never names drowning'
+    - to: cpg-6-2
+      why: 'Pneumonia is a named differential with signs of sepsis, but no guideline holds pneumonia (as from 2.1, principle 4)'
+      closeCall: true
+    - to: cpg-3-10
+      why: 'With 3.19, sends oedema here to be treated together: the link belongs on their lists'
+    - to: cpg-3-19
+      why: 'As 3.10'
+    - to: cpg-1-16
+      why: 'Sends PEEP for this condition here; 3.6 holds its own PEEP settings'
+    - to: cpg-3-16
+      why: 'STEMI is only a backup trigger in 3.6'
+  cutFirst: [cpg-3-2, cpg-2-1]
+
+cpg-3-13: # 3.13 Cardiogenic Shock
+  batch: 2
+  tiles:
+    - to: cpg-3-6
+      label: used-together
+      reason: 'Treated together: poor left ventricular function brings oedema, which stops the fluid; 3.6 uses PEEP with caution in shock'
+      words:
+        - { in: cpg-3-13, text: 'commonly associated with the development of pulmonary oedema' }
+        - {
+            in: cpg-3-13,
+            text: 'Stop fluid administration if the patient develops signs or symptoms of pulmonary oedema',
+          }
+        - { in: cpg-3-6, text: 'Use PEEP with caution if the patient has signs of shock' }
+    - to: cpg-3-2
+      label: used-together
+      reason: '3.2 adds a V4R lead if inferior STEMI is suspected: right ventricular shock from inferior MI is more likely to respond to fluid'
+      words:
+        - {
+            in: cpg-3-2,
+            text: 'Acquire an additional 12 lead ECG using a V4R lead position if an inferior STEMI is suspected',
+          }
+        - {
+            in: cpg-3-13,
+            text: 'commonly caused by acute inferior myocardial infarction which is more likely to respond to 0.9% sodium chloride IV',
+          }
+    - to: cpg-3-16
+      label: used-together
+      reason: 'With STEMI, primary PCI if within 90 minutes; 3.16 withholds GTN with poor perfusion, and a CCP may come by helicopter for shock'
+      words:
+        - {
+            in: cpg-3-13,
+            text: 'Treat in conjunction with the appropriate guideline if myocardial ischaemia, STEMI',
+          }
+        - { in: cpg-3-16, text: 'withhold GTN SL if signs of poor perfusion are present' }
+        - {
+            in: cpg-3-16,
+            text: 'if a CCP is required for the management of a dysrhythmia or cardiogenic shock',
+          }
+    - to: cpg-3-8
+      label: used-together
+      reason: 'Shock from a dysrhythmia, particularly VT, moves to its own guideline: 3.8 cardioverts when moderately or severely compromised'
+      words:
+        - {
+            in: cpg-3-13,
+            text: 'Move to the appropriate guideline if the primary cause is dysrhythmia',
+          }
+        - { in: cpg-3-13, text: 'Dysrhythmia (particularly VT)' }
+        - { in: cpg-3-8, text: 'using maximum joules in synchronised mode' }
+    - to: cpg-3-12
+      label: can-look-like-this
+      reason: 'Hypotensive and bradycardic: adrenaline here; if the bradycardia is the cause, 3.12 starts below 40/min with atropine, then the same adrenaline'
+      words:
+        - { in: cpg-3-13, text: 'the patient is hypotensive and bradycardic' }
+        - { in: cpg-3-12, text: 'Initiate treatment if the heart rate is less than 40/minute' }
+        - { in: cpg-3-12, text: 'Consider administering 0.6 mg of atropine IV' }
+    - to: cpg-4-18
+      label: can-look-like-this
+      reason: 'A named mimic: progressively worsening shock and dyspnoea define it, and 4.18 decompresses the chest instead'
+      words:
+        - { in: cpg-3-13, text: 'Other conditions that can present like cardiogenic shock include' }
+        - {
+            in: cpg-4-18,
+            text: 'Progressively worsening shock. This is an important defining feature',
+          }
+        - {
+            in: cpg-4-18,
+            text: 'Decompress the affected side(s) using a specific chest decompression device',
+          }
+    - to: cpg-6-2
+      label: similar
+      reason: 'Same metaraminol then adrenaline, and the same bradycardia rule, but sepsis gets 1–2 litres; 3.13 only 500 ml, repeated once'
+      words:
+        - { in: cpg-6-2, text: '1-2 litres for an adult' }
+        - { in: cpg-3-13, text: 'Administer 500 ml IV. This may be repeated once, if required' }
+        - {
+            in: cpg-6-2,
+            text: 'Consider administering adrenaline IV if the blood pressure is unresponsive to metaraminol, or the patient is hypotensive and bradycardic',
+          }
+  medicines:
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-28 }
+    - { page: cpg-14-3 }
+  notGiven:
+    - medicine: cpg-14-17
+      reason: 'with a systolic BP under 110 or signs of shock: the reduced cardiac output may fall further (its own page); 3.16 and 3.4 withhold it with poor perfusion'
+      words:
+        - { in: cpg-14-17, text: 'Systolic BP less than 110 mmHg' }
+        - {
+            in: cpg-14-17,
+            text: 'The patient’s reduced cardiac output may fall further with GTN administration',
+          }
+        - { in: cpg-3-16, text: 'withhold GTN SL if signs of poor perfusion are present' }
+      closeCall: '3.13 never names GTN, but it is treated with 3.2, 3.16, 3.4 and 3.6, which all give it; the page of a medicine 3.13 leads you to (RL-AJ)'
+  notes:
+    - 'Fluid is withheld with pulmonary oedema, carried by the 3.6 tile; adrenaline is the second vasopressor, preferred only after metaraminol fails or with bradycardia (principle 7)'
+    - "Fentanyl's page cautions that it may make shock worse; 3.13 gives no opiate, so it stays there (RL-AO)"
+  leftOut:
+    - to: cpg-3-4
+      why: 'Says the same as 3.16 about GTN and the helicopter; 3.16 is the preferred pathway and 3.13 sends to a cath lab'
+      closeCall: true
+    - to: cpg-3-7
+      why: 'The move to a dysrhythmia guideline is carried by the 3.8 and 3.12 tiles'
+    - to: cpg-3-14
+      why: 'Not mentioned; arrest from shock is ordinary 3.14 care (principle 3)'
+    - to: cpg-3-18
+      why: 'Names tamponade as a complication of dissection, but 3.13 names no dissection'
+    - to: cpg-3-9
+      why: "Names cardiogenic shock as a cause of sinus tachycardia: the link belongs on 3.9's list"
+    - to: cpg-12-13
+      why: 'Fluid loss is not a named mimic; 6.2 is the Similar with the fluid contrast'
+    - to: cpg-7-2
+      why: 'Children: clinical advice; 3.13 sends no dose there'
+  cutFirst: [cpg-6-2, cpg-3-2]
+
+cpg-3-18: # 3.18 Inter-hospital Transfer for Aortic Dissection
+  batch: 2
+  tiles:
+    - to: cpg-3-4
+      label: can-look-like-this
+      reason: 'Coronary dissection shows as acute MI; 3.4 seeks advice before lysis if dissection is suspected: pain maximal at onset, tearing'
+      words:
+        - { in: cpg-3-18, text: 'Coronary dissection (usually with clinical signs of acute MI)' }
+        - { in: cpg-3-4, text: 'Suspected aortic dissection.' }
+        - {
+            in: cpg-3-4,
+            text: 'often described as sharp, tearing or stabbing and may radiate to the back',
+          }
+    - to: cpg-3-5
+      label: similar
+      reason: 'Same handover and labetalol infusion, but STEMI after fibrinolysis is treated above SBP 180 to 140–160, with GTN first'
+      words:
+        - { in: cpg-3-18, text: 'maintain a target systolic BP of 100-120 mmHg' }
+        - { in: cpg-3-5, text: 'maintain a systolic BP of 140-160 mmHg' }
+        - { in: cpg-3-5, text: 'Administer 0.4 - 0.8 mg of GTN SL every five minutes' }
+    - to: cpg-12-8
+      label: similar
+      reason: 'Same labetalol infusion, but stroke after fibrinolysis is treated above SBP 180 to 140–160, with no heart rate target'
+      words:
+        - {
+            in: cpg-12-8,
+            text: 'commence treatment with labetalol to maintain a systolic BP of 140-160 mmHg',
+          }
+        - { in: cpg-3-18, text: 'maintain a target systolic BP of 100-120 mmHg' }
+  medicines:
+    - { page: cpg-14-24 }
+    - { page: cpg-14-35 }
+    - { page: cpg-14-11 }
+  notGiven:
+    - medicine: cpg-14-24
+      reason: 'with bradycardia: labetalol will further reduce the heart rate (its own page), yet 3.18 accepts a heart rate under 50/minute if needed to get the systolic BP under 120'
+      words:
+        - { in: cpg-14-24, text: 'Bradycardia. Labetalol will further reduce the heart rate' }
+        - {
+            in: cpg-3-18,
+            text: 'It is acceptable for the heart rate to be less than 50/minute if this is required to achieve a systolic blood pressure of less than 120 mmHg',
+          }
+      closeCall: 'A chip''s own page contradicting 3.18 for a situation 3.18 names (RL-AO), but as a "Not given here" line it reads against 3.18''s own instruction; possibly an item for the report to the CPG authors (Later, RL-AL) instead'
+  notes:
+    - 'Antiemetic chips as on 3.16 ("Have a low threshold for administering antiemetics")'
+    - 'Blood is not a chip (close call): 3.18 only continues a transfusion a medical practitioner started, and the CPGs never call blood a medicine'
+    - '3.18 is for ICPs and CCPs on transfer of a diagnosed dissection, so its tiles are the other labetalol transfers and the STEMI it can look like'
+  leftOut:
+    - to: cpg-3-13
+      why: 'Hypotension means suspect complications (rupture, tamponade, valve failure) and seek clinical advice; 3.13 treats pump failure, which 3.18 does not name'
+      closeCall: true
+    - to: cpg-3-16
+      why: 'Coronary dissection would look like STEMI on either pathway; 3.4 holds the dissection words'
+    - to: cpg-3-2
+      why: "Names dissection among chest pain causes: the link, if any, belongs on 3.2's list"
+    - to: cpg-13-2
+      why: 'A leaking abdominal aortic aneurysm is a different condition'
+    - to: cpg-12-15
+      why: 'Blood is continued, not started; 12.15 never names dissection'
+    - to: cpg-12-5
+      why: 'As from 3.16'
+  cutFirst: [cpg-12-8]
