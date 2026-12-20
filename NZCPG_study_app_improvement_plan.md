@@ -81,7 +81,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills · Mentoring, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn, `docs/skills-log.md` | Built on `dev` 17–18 Dec 2026 (SK-A to SK-AM; `skill_check` kind added to the live table); Focus home layout chosen; waits for "release" |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn, `docs/skills-log.md` | Built on `dev` 17–20 Dec 2026 (SK-A to SK-AN; `skill_check` kind added to the live table); Focus home layout chosen; waits for "release" |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
@@ -157,7 +157,7 @@ says it is done.
 **Skills log (feature 30)**
 
 29. On the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone, the
-    changes from your preview notes (SK-AF to SK-AM, AC-J):
+    changes from your preview notes (SK-AF to SK-AN, AC-J):
     - Activities shows "Verbal scenarios"; the Skills form's switch reads Job · Simulation ·
       Verbal scenario (SK-AM).
     - + Log a Job, add IO: "Guidelines used · 1" and "Guidelines to learn · 0", both folded. Open
@@ -167,10 +167,14 @@ says it is done.
     - Open guideline 1.6: below the notes, "Verbal scenarios with this guideline" shows three
       and "5 more"; tap one and it opens (AC-F).
     - No more job titles (AC-J): Settings › Study reads "ATP you're studying to". Set it to
-      EMT, then + Log a Job and add Adrenaline: the dose says "the CPG for EMT". The form has no
+      EMT, then + Log a Job and "Find a medicine": only EMT medicines are offered. The form has no
       Role; tap "Working under supervision" and each skill offers Observed · Did it with direct
       help · Did it, supervised · Did it on my own · I supervised it (only the last when off).
       The next Job starts with the switch as you left it.
+    - SK-AN: "Choose skills ›" opens straight onto search and the folded groups, with no Recent
+      group. Add Adrenaline for Anaphylaxis: it shows only the name and indication and an "Add a
+      note (optional)" box; no dose, Repeated, Authorisation needed or effect. Type a note, save,
+      reopen the entry: the note is still there.
     - Skills tab: the Focus layout only (no switch, no Done/Practised/Talked through totals):
       Next up, Recent, then the menu rows, each opening a page with "‹ Skills".
     - + Log › Choose skills: the groups start folded; each skill has its own icon. No "Clinical
@@ -408,7 +412,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    Scenarios renamed Verbal scenarios everywhere (SK-AM) and a whole-app consistency check
    (18 Dec); the owner's answers to the check (20 Dec: AC-F verbal scenarios on guideline pages,
    AC-H debrief guidelines to learn for both, AC-J the ATP you're studying to in place of job
-   titles): on `dev`, waiting for
+   titles); then no Recent skills group and medicines as name, indication and an optional note,
+   no doses (SK-AN, 20 Dec): on `dev`, waiting for
    "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
 

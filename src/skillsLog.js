@@ -1,18 +1,16 @@
 /*
  * The skills log's pure logic (feature 30, docs/skills-log.md): reading and writing entries, the
- * tracker's counts and nudges, and the doses filled in from the CPGs. Takes data, returns
+ * tracker's counts and nudges, and each drug's indications matched to its CPG cards. Takes data, returns
  * results; tested in tests/skillsLog.test.js.
  * Depends on constants.js, quizDoses.js and practiceLevels.js.
  */
-import { plainText, blockText, hasDose } from './quizDoses.js';
+import { plainText } from './quizDoses.js';
 import { cardIndication } from './practiceLevels.js';
 import {
   SKILL_LOG_ENTRY_PREFIX,
   SKILL_LOG_VERSION,
   ENTRY_TYPE,
   LEGACY_SUPERVISED_ROLES,
-  CHILD_BAND,
-  CHILD_AGE_BANDS,
   AVERAGE_MONTH_MS,
   MAX_SKILL_LOG_TEXT,
   MAX_SKILL_LOG_NOTES,
@@ -99,11 +97,7 @@ const syncedMedicine = (medicine) => ({
   medicineId: medicine.medicineId || '',
   medicine: shortText(medicine.medicine),
   indication: shortText(medicine.indication),
-  dose: shortText(medicine.dose),
-  deviation: medicine.deviation,
-  repeated: medicine.repeated,
-  authorised: medicine.authorised,
-  effect: medicine.effect,
+  ...(medicine.note ? { note: shortText(medicine.note) } : {}),
 });
 
 /** An entry's note read back, or null when it is empty (deleted) or not a skills-log entry. */
@@ -506,66 +500,4 @@ export function indicationChoices(indications, roleCards, allCards) {
       return { indication, cards };
     })
     .filter((choice) => choice.cards.length);
-}
-
-/**
- * The adult dose lines of a dose card that a level may give (lines another level's only are
- * left out), as text: what the form offers to fill in.
- */
-export function adultDoseLines(card) {
-  return card.answerBlocks
-    .map((block, index) => ({ text: blockText(block), other: (card.otherLevelLines || [])[index] }))
-    .filter(({ text, other }) => !other && hasDose(text))
-    .map(({ text }) => text);
-}
-
-/**
- * The 7.2 paediatric drug tables: { heading: [{ name, dose, volume }] }, one list per weight
- * heading ("10 kg / 1 year"). Rows with no dose ("-") and the "Other drugs" title rows are left
- * out; the tables before the first weight heading (dilutions) are not dose tables.
- */
-export function paediatricDoseTables(guideline) {
-  const tables = {};
-  let heading = '';
-  guideline.b.forEach((block) => {
-    if (block[0] === 'h') heading = plainText(block[1]);
-    if (block[0] !== 'tbl' || !/kg/.test(heading)) return;
-    tables[heading] = (tables[heading] || []).concat(block[1].map(tableRow).filter(Boolean));
-  });
-  return tables;
-}
-
-/** One row of a 7.2 dose table, or null for a title row or a row with no dose. */
-function tableRow(row) {
-  const [name, dose, volume] = row.map((cell) => plainText(cell ? cell.t : ''));
-  if (!name || !dose || dose === '-' || /^dose$/i.test(dose)) return null;
-  return { name, dose, volume: volume === '-' ? '' : volume };
-}
-
-/** The first word of a medicine's name, lowercased, as the 7.2 rows start ("Lignocaine 1%"). */
-const nameWord = (medicineName) => medicineName.toLowerCase().split(/[\s,(]+/)[0];
-
-/**
- * A child's dose lines for one medicine from the 7.2 table of their band: "Fentanyl IN: 10 mcg
- * (0.2 ml undiluted)". [] when the band has no table (14-15 years) or the medicine no row.
- */
-export function childDoseLines(tables, childBandId, medicineName) {
-  const band = CHILD_AGE_BANDS.find((candidate) => candidate.id === childBandId);
-  const rows = band && band.table ? tables[band.table] || [] : [];
-  const word = nameWord(medicineName);
-  return rows
-    .filter((row) =>
-      row.name
-        .toLowerCase()
-        .split(/[\s/]+/)
-        .includes(word),
-    )
-    .map((row) => `${row.name}: ${row.dose}${row.volume ? ` (${row.volume})` : ''}`);
-}
-
-/** True when the patient's age band takes child doses from the 7.2 tables (not 14-15 years). */
-export function takesChildDoses(patient) {
-  if (!patient || patient.ageBand !== CHILD_BAND) return false;
-  const band = CHILD_AGE_BANDS.find((candidate) => candidate.id === patient.childBand);
-  return Boolean(band && band.table);
 }

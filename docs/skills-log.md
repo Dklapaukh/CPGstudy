@@ -27,8 +27,8 @@ checks and debriefs in `tests/mentoring.test.js`.
   which an entry never writes to). No new table or database change.
 - What syncs: the type, date and time, crew position, mentor and `supervised` (Job, AC-J, only
   when on), setting and
-  assessor (Simulation), each skill (attempts, success, complication), each medicine (indication,
-  dose and route, deviation, repeated, authorisation, effect), each guideline used (deviated,
+  assessor (Simulation), each skill (attempts, success, complication), each medicine (name,
+  indication and an optional note, SK-AN; older entries' doses stay in their data, unshown), each guideline used (deviated,
   why), the guidelines to learn (`learn`, ids, left out when none, SK-AL) and the Additional notes
   (SK-AJ, up to 1000 characters, left out when empty).
 - A Job's patient details (age band, sex, complaint, status at scene and at hospital, outcome)
@@ -45,11 +45,11 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - A Job · Simulation · Verbal scenario switch; the form shows only the fields the type needs
   (SK-A; "Verbal scenario" since SK-AM).
 - When (filled in, editable, SK-C). No job titles (AC-J, which replaced SK-D's Role): the
-  medicines and doses follow Settings › ATP you're studying to. A Job has On care or Offsider
+  medicines follow Settings › ATP you're studying to. A Job has On care or Offsider
   (mentoring): the offsider is the mentor (SK-E; no names).
 - **Patient** first for a Job (SK-AF; see below).
-- **Skills**: "Choose skills ›", which opens a page of its own: a search box, the skills logged
-  most recently under "Recent" (SK-AF: not as chips on the form), then the groups, folded at
+- **Skills**: "Choose skills ›", which opens a page of its own: a search box, then the groups (no
+  Recent group since SK-AN), folded at
   first to their name and count ("Circulation and access · 1 of 3" once one is chosen), open
   while searching or once tapped (SK-AJ). Each listed skill is a card with its own icon
   (`src/views/skillIcons.js`; a typed skill has its group's), two to a row; tap any
@@ -57,19 +57,15 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   "talked through", with no attempts.
 - **Medicines** (Job and Scenario): recent ones as chips; "Find a medicine" searches the drugs
   the ATP being studied to may give (the dose cards of its 1.1 column, every column's for All;
-  AC-J) by name only, then lists the
-  chosen drug's indications from its own guideline's Indications heading (SK-AG), with "Another
-  indication, outside the guidelines" and, for a name typed that matches nothing, a medicine
-  outside the guidelines (SK-U). Each indication is matched to the dose cards sharing most of its
-  words at any level (`indicationChoices` in `src/skillsLog.js`; routes and severity words left
-  out, pain read as analgesia): one whose cards are another level's only is not offered; one
-  that matches no card takes the usual dose, or every route card (Fentanyl for cardiogenic
-  pulmonary oedema); the RSI indications are left out (RSI is not logged by dose card). The CPG
-  doses of every card the indication offers (so every route) are offered as chips and the first
-  is filled in: adult doses at the ATP studied to, or for a child the row of the 7.2 table for their
-  band. "Dose and route given" can be changed; a dose that is not one of the CPG doses is marked
-  as a deviation (SK-G). Repeated (optional, SK-H), Authorisation needed, and the effect
-  (Improved, No change, Worse).
+  AC-J) by name only, then lists the chosen drug's indications from its own guideline's
+  Indications heading (SK-AG), with "Another indication, outside the guidelines" and, for a name
+  typed that matches nothing, a medicine outside the guidelines (SK-U). Each indication is matched
+  to the dose cards sharing most of its words at any level (`indicationChoices` in
+  `src/skillsLog.js`; routes and severity words left out, pain read as analgesia), which gives
+  the guideline it links: one whose cards are another level's only is not offered; the RSI
+  indications are left out (RSI is not logged by dose card). A logged medicine is its name and
+  indication, with an optional free-text note ("Add a note (optional)", up to 200 characters,
+  synced; SK-AN). No dose, route, deviation, repeat, authorisation or effect since SK-AN.
 - **Guidelines used**: folded at first to one line, "Guidelines used · 2", which opens it (SK-V).
   Linked from the skills and medicines, plus any added by hand ("Add a guideline used"); each is
   a link to its page with "Deviated?" (then "Why?") and "Learn this too", which also lists it
@@ -214,7 +210,7 @@ months ago". In-app only. Kept in the learner's settings entry (`skill-log-setti
 ## Repeat last and the identifying-text check (SK-AD)
 
 - "Repeat last" (beside + Log) starts a new entry like the newest: type, supervision, crew, skills (one
-  successful attempt each, levels as the crew sets them), medicines (doses filled again) and
+  successful attempt each, levels as the crew sets them), medicines (with their indications) and
   guidelines used added by hand; never the patient or the guidelines to learn.
 - Saving a skills or learning entry whose text looks like an NHI, a date, a date of birth, a
   phone number, a title and name ("Mrs Smith") or a street address asks first: "Go back and
@@ -270,8 +266,8 @@ with "; "; an entry saved with one domain reads back).
 - SK-F (owner, 17 Dec 2026): status (not acuity) 0 to 4, asked at scene and at hospital.
 - SK-G (owner, 17 Dec 2026): dose and route assumed from the indication, by role scope and age
   ("age should be fine given the guideline tables"); free text only for an indication outside the
-  guidelines.
-- SK-H (owner, 17 Dec 2026): logging repeat doses is optional ("this isn't a documentation tool").
+  guidelines. Replaced by SK-AN (20 Dec 2026): no doses.
+- SK-H (owner, 17 Dec 2026): logging repeat doses is optional ("this isn't a documentation tool"). Repeated removed by SK-AN.
 - SK-I (owner, 17 Dec 2026): adding a guideline to learn is optional (rejected: bumping it
   automatically).
 - SK-J (owner, 17 Dec 2026): the tracker counts skills done and talked through (and practised),
@@ -374,7 +370,7 @@ with "; "; an entry saved with one domain reads back).
   "add a free text box for additional notes"; "in the overview let's remove the
   done/practiced/talked through total cards". Owner: the notes are synced with the entry
   (rejected: on the phone only, like the patient) and on every entry type (rejected: Job only).
-  Claude: Recent stays open above the folded groups; a folded group shows how many are chosen;
+  Claude: Recent stays open above the folded groups (removed by SK-AN); a folded group shows how many are chosen;
   notes up to 1000 characters and checked for identifying text; Focus's "This month" went with
   the totals.
 - SK-AK (owner, 18 Dec 2026): "integrate the skills tracker into the debriefing function within
@@ -422,3 +418,12 @@ with "; "; an entry saved with one domain reads back).
   went; entries and debriefs saved before keep their role in their data, unshown, and a Job saved
   as a Graduate or Supervised Paramedic counts as under supervision; "All" offers every column's
   medicines and doses; a step already chosen still shows with the switch off.
+- SK-AN (owner, 20 Dec 2026): "In the skills tracker when logging skills remove the recent
+  section"; "Remove doses from the skills tracker so we just have medicine and indication".
+  Owner's choices: a medicine keeps its name and indication "plus an optional add note function
+  for free text" (rejected: removing only the dose and keeping Repeated, Authorisation needed and
+  the effect); only the Recent group on the Choose skills page goes, the recent medicine chips on
+  the form stay (rejected: both). Claude: the note is per medicine, synced, up to 200 characters,
+  left out when empty; entries and debriefs saved with a dose keep it in their data, unshown (the
+  debrief card shows the indication and note); the 7.2 child band question stays as a patient
+  detail; the code that filled in doses went.

@@ -168,7 +168,7 @@ test('guidelines to learn: a used one with Learn this too, or any one on its own
   );
 });
 
-test('a medicine fills the adult CPG dose; a child band refills it from 7.2 (SK-G)', async () => {
+test('a medicine is its name and indication, with an optional note and no dose (SK-AN)', async () => {
   await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
   const searchBox = $('#skills-medicine-search');
   searchBox.value = 'adren';
@@ -180,8 +180,10 @@ test('a medicine fills the adult CPG dose; a child band refills it from 7.2 (SK-
   await tap($('[data-action="skills-pick-drug"]'));
   assert.match($('.skills-picker-drug').textContent, /Adrenaline: pick the indication/);
   await tap(withText('[data-action="skills-add-medicine"]', 'Anaphylaxis'));
-  const dose = $('[data-skills-text="dose"]');
-  assert.match(dose.value, /mg/);
+  const item = $('.skills-item--medicine');
+  assert.match(item.textContent, /Adrenaline\s*Anaphylaxis/);
+  assert.equal($('[data-skills-text="dose"]'), null, 'no dose (SK-AN)');
+  assert.doesNotMatch(item.textContent, /Repeated|Authorisation|Improved|deviation/);
   await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
   const search = $('#skills-medicine-search');
   search.value = 'aspirin';
@@ -194,19 +196,15 @@ test('a medicine fills the adult CPG dose; a child band refills it from 7.2 (SK-
     'indications from the drug’s own guideline (SK-AG)',
   );
   await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
-  assert.match(
-    $('.skills-item--medicine').textContent,
-    /the CPG for all ATPs, adult/,
-    'All levels (AC-J)',
-  );
-  await tap($('[data-action="skills-patient"][data-field="ageBand"][data-value="child"]'));
-  assert.match($('.skills-item--medicine').textContent, /Pick the child’s age/);
-  await tap($('[data-action="skills-patient"][data-field="childBand"][data-value="1"]'));
-  assert.match($('[data-skills-text="dose"]').value, /^Adrenaline/);
-  assert.match($('.skills-item--medicine').textContent, /10 kg \/ 1 year/);
-  typeInto($('[data-skills-text="dose"]'), '0.3 mg IM');
+  typeInto($('[data-skills-text="medicine-note"]'), 'Second dose at 5 min');
   await sleep(20);
-  assert.match($('.skills-deviation').textContent, /deviation/);
+  await tap($('[data-action="skills-patient"][data-field="ageBand"][data-value="child"]'));
+  await tap($('[data-action="skills-patient"][data-field="childBand"][data-value="1"]'));
+  assert.equal(
+    $('[data-skills-text="medicine-note"]').value,
+    'Second dose at 5 min',
+    'the note survives a redraw',
+  );
 });
 
 test('the patient details: complaint, status, outcome, then status at hospital (SK-F)', async () => {
@@ -236,7 +234,9 @@ test('saving uploads the skills and medicines but keeps the patient on the phone
   assert.equal(record.type, 'job');
   assert.equal(record.skills[0].id, 'io');
   assert.equal(record.skills[0].attempts, 2);
-  assert.equal(record.meds[0].deviation, true);
+  assert.equal(record.meds[0].indication, 'Anaphylaxis');
+  assert.equal(record.meds[0].note, 'Second dose at 5 min', 'a medicine’s note syncs (SK-AN)');
+  assert.equal(record.meds[0].dose, undefined, 'no dose (SK-AN)');
   assert.equal(record.notes, 'Crew swap halfway', 'Additional notes sync (SK-AJ)');
   assert.doesNotMatch(stored[id].n, /Bee sting|statusScene|child/);
   const onPhone = JSON.parse(localStorage.getItem(SKILL_PATIENTS_KEY));
@@ -366,9 +366,8 @@ test('under supervision, each skill says how it was done; as offsider it is supe
   await tap($('[data-action="skills-log-new"]'));
   assert.equal($('[data-action="skills-add-skill"]'), null, 'no recent chips on the form (SK-AF)');
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
-  const firstGroup = $('.skills-skill-page section');
-  assert.equal(firstGroup.querySelector('h2').textContent, 'Recent', 'recent skills first');
-  assert.match(firstGroup.textContent, /Splinting/);
+  assert.equal($('#skills-group-recent'), null, 'no Recent group (SK-AN)');
+  assert.ok($('.skills-skill-page details.skills-group'), 'the groups come straight after search');
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
   assert.deepEqual(
@@ -454,7 +453,7 @@ test('your numbers and the guidelines not met yet open from the Skills home (SK-
   assert.match($('.skills-message').textContent, /Learn next/);
 });
 
-test('the medicines and doses follow the ATP being studied to, set in Settings (AC-J)', async () => {
+test('the medicines follow the ATP being studied to, set in Settings (AC-J)', async () => {
   location.hash = 'settings';
   await sleep(30);
   choose($('#settings-practice-level'), 'EMT');
@@ -470,7 +469,7 @@ test('the medicines and doses follow the ATP being studied to, set in Settings (
   await sleep(400);
   await tap($('[data-action="skills-pick-drug"]'));
   await tap(withText('[data-action="skills-add-medicine"]', 'Anaphylaxis'));
-  assert.match($('.skills-item--medicine').textContent, /the CPG for EMT, adult/);
+  assert.match($('.skills-item--medicine').textContent, /Adrenaline\s*Anaphylaxis/);
   location.hash = 'settings';
   await sleep(30);
   choose($('#settings-practice-level'), '');

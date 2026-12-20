@@ -24,10 +24,6 @@ import {
   matchStems,
   matchingCards,
   indicationChoices,
-  adultDoseLines,
-  paediatricDoseTables,
-  childDoseLines,
-  takesChildDoses,
   levelName,
   targetStatus,
   entriesInRange,
@@ -38,13 +34,7 @@ import {
   caseMixGaps,
   identifierReason,
 } from '../src/skillsLog.js';
-import {
-  SKILL_LOG_ENTRY_PREFIX,
-  ENTRY_TYPE,
-  AVERAGE_MONTH_MS,
-  PAEDIATRIC_DOSES_GUIDELINE,
-  CHILD_AGE_BANDS,
-} from '../src/constants.js';
+import { SKILL_LOG_ENTRY_PREFIX, ENTRY_TYPE, AVERAGE_MONTH_MS } from '../src/constants.js';
 
 const guidelines = flattenGuidelines(guidelineData);
 const DAY = 24 * 60 * 60 * 1000;
@@ -95,7 +85,10 @@ test('a new entry id has the prefix and fits the database limit', () => {
 test('a Job keeps its skills, medicines and supervision but never the patient (SK-K, AC-J)', () => {
   const draft = draftWith({
     skills: [{ id: 'iv', attempts: 2, success: true, complication: '' }],
-    meds: [{ card: 'x', medicine: 'Fentanyl', indication: 'Pain', dose: '50 mcg IV' }],
+    meds: [
+      { card: 'x', medicine: 'Fentanyl', indication: 'Pain', dose: '50 mcg IV', note: 'IN first' },
+      { card: 'y', medicine: 'Ondansetron', indication: 'Nausea', note: '' },
+    ],
   });
   const record = syncedRecord(draft);
   assert.equal('role' in record, false, 'no job titles since AC-J');
@@ -108,7 +101,14 @@ test('a Job keeps its skills, medicines and supervision but never the patient (S
   );
   assert.equal(record.crew, 'oncare');
   assert.equal(record.skills[0].id, 'iv');
-  assert.equal(record.meds[0].dose, '50 mcg IV');
+  assert.deepEqual(
+    record.meds,
+    [
+      { card: 'x', medicineId: '', medicine: 'Fentanyl', indication: 'Pain', note: 'IN first' },
+      { card: 'y', medicineId: '', medicine: 'Ondansetron', indication: 'Nausea' },
+    ],
+    'the medicine and indication, a note when there is one, never a dose (SK-AN)',
+  );
   assert.equal(record.patient, undefined);
   assert.doesNotMatch(JSON.stringify(record), /Chest pain|40-64/);
 });
@@ -252,30 +252,6 @@ test('a dose card names its indication and guideline (SK-G)', () => {
   const adenosine = doseCards.find((card) => card.medicineId === 'cpg-14-2');
   assert.equal(cardIndicationLabel(adenosine), 'Usual dose');
   assert.equal(cardGuidelineId(adenosine), 'cpg-14-2');
-});
-
-test('adult dose lines are the lines with a dose that the level may give', () => {
-  const card = cardOf('cpg-14-3|dose-cpg-12-12');
-  const lines = adultDoseLines(card);
-  assert.ok(lines.includes('Administer 0.5 mg IM for an adult.'));
-  const icpOnly = card.answerBlocks.map(() => ['ICP']);
-  assert.deepEqual(adultDoseLines({ ...card, otherLevelLines: icpOnly }), []);
-});
-
-test('a child dose comes from the 7.2 table of their band; 14-15 has none', () => {
-  const tables = paediatricDoseTables(guidelines.find((g) => g.id === PAEDIATRIC_DOSES_GUIDELINE));
-  CHILD_AGE_BANDS.filter((band) => band.table).forEach((band) =>
-    assert.ok(tables[band.table] && tables[band.table].length > 10, `table for ${band.table}`),
-  );
-  const oneYear = childDoseLines(tables, '1', 'Adrenaline');
-  assert.ok(oneYear.includes('Adrenaline IM: 0.1 mg (0.1 ml (undiluted))'), oneYear.join('\n'));
-  assert.ok(
-    childDoseLines(tables, '2-5', 'Lignocaine 1%').some((line) => /lignocaine IO/.test(line)),
-  );
-  assert.deepEqual(childDoseLines(tables, '14-15', 'Adrenaline'), []);
-  assert.ok(takesChildDoses({ ageBand: 'child', childBand: '1' }));
-  assert.ok(!takesChildDoses({ ageBand: 'child', childBand: '14-15' }));
-  assert.ok(!takesChildDoses({ ageBand: '25-39' }));
 });
 
 /* ---------- Supervision levels, targets, stats, gaps (SK-W to SK-AD) ---------- */
