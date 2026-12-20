@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-21: Feature 36: `run_codes` and `custom_scenarios` added to the live Supabase (plan 8.4 item 31 done).
 - 2026-12-21: Feature 36 docs: `docs/custom-scenarios.md` (CS-A to CS-G), privacy page, plan 8.4 items 31 and 32.
 - 2026-12-21: Feature 36: editor page "Suggested by staff": each suggested scenario opens filled in; tick its levels and
   Add to the bank (saved as `scenario|<id>` under the same id) or Not for the bank (CS-D).
