@@ -34,7 +34,8 @@ const CLINICAL_KNOWLEDGE_TEXT = 'Clinical knowledge, not the guideline’s words
 /**
  * What the card needs from the page it is drawn on: `guidelineById`, `statusOf(id)`,
  * `addButtonHtml(guideline)` (the study app's +, or nothing), `addAllHtml`, and for the editor
- * page `after(key)` (controls drawn under an item) and `itemClass(key)` (an extra class).
+ * page `after(key)` (controls drawn under an item), `itemClass(key)` (an extra class) and
+ * `linkTo(id)` (the attributes of a link that opens a guideline; in the app `href="#<id>"`).
  * Item keys: `tile|<id>`, `medicines`, `used-in`, `not-given|<index>`, `reversal`.
  */
 const withDefaults = (context) => ({
@@ -43,6 +44,7 @@ const withDefaults = (context) => ({
   addAllHtml: '',
   after: () => '',
   itemClass: () => '',
+  linkTo: (id) => `href="#${escapeHtml(id)}"`,
   ...context,
 });
 
@@ -58,7 +60,7 @@ const medicineName = (medicine, context) =>
  */
 export function medicineChipHtml(medicine, context) {
   if (medicine.page && context.guidelineById(medicine.page)) {
-    return `<li><a class="medicine-chip" href="#${escapeHtml(medicine.page)}">${medicineName(medicine, context)}</a></li>`;
+    return `<li><a class="medicine-chip" ${context.linkTo(medicine.page)}>${medicineName(medicine, context)}</a></li>`;
   }
   return `<li><span class="medicine-chip medicine-chip--no-page">${medicineName(medicine, context)}
     <small>${NO_PAGE_TEXT}</small></span></li>`;
@@ -68,7 +70,7 @@ export function medicineChipHtml(medicine, context) {
 function guidelineChipHtml(id, context) {
   const guideline = context.guidelineById(id);
   if (!guideline) return '';
-  return `<li><a class="medicine-chip" href="#${escapeHtml(id)}"><b>${escapeHtml(guideline.n)}</b>
+  return `<li><a class="medicine-chip" ${context.linkTo(id)}><b>${escapeHtml(guideline.n)}</b>
     ${escapeHtml(guideline.t)}</a></li>`;
 }
 
@@ -91,7 +93,7 @@ function tileHtml(tile, context) {
     : '';
   const classes = `related-item related-item--wide ${RELATED_STATUS_CLASS[status]} ${context.itemClass(key)}`;
   return `<li class="${classes}" style="--header-colour:${escapeHtml(guideline.hc || DEFAULT_HEADER_COLOUR)}">
-    <a class="related-item__link" href="#${escapeHtml(tile.to)}">
+    <a class="related-item__link" ${context.linkTo(tile.to)}>
     <span class="related-chip" aria-label="CPG ${escapeHtml(guideline.n)}">${escapeHtml(guideline.n)}</span>
     <b>${escapeHtml(guideline.t)}</b><small>${RELATED_STATUS_TEXT[status]}</small>
     <span class="related-item__why">${escapeHtml(tile.reason)}</span>${known}</a>

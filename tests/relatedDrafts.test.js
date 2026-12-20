@@ -50,12 +50,12 @@ test('the checker reports a quote a CPG update removed, a bad label and an unmar
   ]);
 });
 
-test('content/related-drafts.js is up to date (run node scripts/build-related-drafts.js)', () => {
+test('content/related-drafts/drafts.js is up to date (run node scripts/build-related-drafts.js)', () => {
   assert.equal(draftsModuleOnDisk(), draftsModuleText());
 });
 
 test('the batch table holds every condition guideline once, and only real guidelines', async () => {
-  const { relatedBatches } = await import('../content/related-batches.js');
+  const { relatedBatches } = await import('../content/related-drafts/batches.js');
   const listed = relatedBatches.flatMap((batch) => batch.guidelines);
   assert.deepEqual(
     listed.filter((id) => !texts[id]),

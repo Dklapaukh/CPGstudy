@@ -1,5 +1,5 @@
 /*
- * Builds content/related-drafts.js, the drafted related-guideline lists (feature 35) as one
+ * Builds content/related-drafts/drafts.js, the drafted related-guideline lists (feature 35) as one
  * module the editor page can import: every file in content/related-drafts/, merged by guideline
  * id. Run `node scripts/build-related-drafts.js` after changing a draft file;
  * tests/relatedDrafts.test.js fails while the module is out of date.
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 
 const folder = new URL('../content/related-drafts/', import.meta.url);
-const target = new URL('../content/related-drafts.js', import.meta.url);
+const target = new URL('../content/related-drafts/drafts.js', import.meta.url);
 const HEADER = `/*
  * Drafted related-guideline lists waiting for the owner's review (feature 35), by guideline id,
  * from content/related-drafts/*.yaml. Built by scripts/build-related-drafts.js; do not edit by
@@ -28,14 +28,16 @@ export function readDrafts() {
   );
 }
 
-/** The text of content/related-drafts.js for the drafts as they are now. */
+/** The text of content/related-drafts/drafts.js for the drafts as they are now. */
 export const draftsModuleText = () =>
   `${HEADER}\nexport const relatedDrafts = ${JSON.stringify(readDrafts(), null, 2)};\n`;
 
-/** The text content/related-drafts.js holds now. */
+/** The text content/related-drafts/drafts.js holds now. */
 export const draftsModuleOnDisk = () => readFileSync(target, 'utf8');
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(target, draftsModuleText());
-  console.log(`content/related-drafts.js: ${Object.keys(readDrafts()).length} drafted lists.`);
+  console.log(
+    `content/related-drafts/drafts.js: ${Object.keys(readDrafts()).length} drafted lists.`,
+  );
 }

@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 35: editor page Related lists: batches with progress, each draft reviewed item by item (Keep, Change,
+  Remove), saved as `related|<id>`; the daily sync writes agreed lists to `content/related-reviewed.*`.
 - 2026-12-20: Feature 35: a guideline with a reviewed list (`content/related-reviewed.js`, empty for now) shows it in its
   Related guidelines card: labelled tiles with reasons, medicine chips, Not given and reversal lines.
 - 2026-12-20: Feature 35: drafts split into one file per batch (`content/related-drafts/`), with

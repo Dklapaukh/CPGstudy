@@ -247,3 +247,89 @@
   color: var(--colour-muted);
   margin-left: 0.4rem;
 }
+
+/* Related lists (feature 35): each batch's heading on the first screen. */
+.related-batch h3 {
+  font-size: 0.9rem;
+  margin: 0.9rem 0.8rem 0.3rem;
+}
+/* One list's review: the card as learners will see it, with controls under each item. */
+.related-review {
+  margin-top: 0.5rem;
+}
+.related-review__mark {
+  color: var(--colour-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin: 0.3rem 0;
+}
+.related-words {
+  color: var(--colour-muted);
+  font-size: 0.8rem;
+  margin: 0.3rem 0;
+  padding-left: 1rem;
+}
+.related-words__gone {
+  color: var(--colour-danger-text);
+}
+.related-choices {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+.related-choice {
+  flex: 1 1 0;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--colour-control);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+/* The chosen one is filled and ticked, so it is not shown by colour alone. */
+.related-choice--on {
+  background: var(--colour-green);
+  color: #fff;
+}
+.related-choice--on::before {
+  content: '✓ ';
+}
+/* A removed item stays drawn, faded and struck through, so the choice can be changed back. */
+.related-review--removed > a,
+.related-row.related-review--removed > ul,
+li.related-review--removed {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.related-review--removed .related-review {
+  text-decoration: none;
+}
+.related-close-calls ul,
+.related-left-out ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.related-close,
+.related-left-out li {
+  border: 1px solid var(--colour-line);
+  border-radius: 0.6rem;
+  margin: 0.6rem 0;
+  padding: 0.7rem 0.8rem;
+}
+.related-close p,
+.related-left-out p {
+  font-size: 0.85rem;
+  margin: 0.3rem 0;
+}
+.related-add {
+  margin: 1rem 0;
+}
+.related-add__row {
+  display: flex;
+  gap: 0.5rem;
+}
+.related-add__row .text-input {
+  flex: 1;
+}

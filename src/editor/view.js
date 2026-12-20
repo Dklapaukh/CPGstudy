@@ -150,7 +150,7 @@ export function homeHtml(viewer, reviewItems, rows, list, scenariosHtml) {
         '',
         reviewItems.map((item) =>
           item.href
-            ? rowHtml(item.href, item.where, 'Verbal scenario', item.reviewLabel)
+            ? rowHtml(item.href, item.where, item.small || 'Verbal scenario', item.reviewLabel)
             : rowHtml(
                 `#g-${escapeHtml(item.guidelineId)}`,
                 item.where,

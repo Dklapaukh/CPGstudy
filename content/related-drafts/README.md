@@ -5,7 +5,7 @@ Feature 35 (`docs/related-guidelines.md`). One YAML file per drafting batch (`ba
 owner's review in the editor page (RL-AY). `tests/relatedDrafts.test.js` checks every file; to
 check one while drafting: `node scripts/check-related-drafts.js content/related-drafts/batch-NN.yaml`.
 After changing any draft file run `node scripts/build-related-drafts.js`: it rebuilds
-`content/related-drafts.js`, which the editor page reads, and the test fails while it is out of date.
+`content/related-drafts/drafts.js`, which the editor page reads, and the test fails while it is out of date.
 
 Each top-level key is a guideline id (`cpg-3-9`, with its number and name in a comment) holding:
 
@@ -35,4 +35,4 @@ guideline's own text, typos included.
 
 Batch 0 is the agreed worked examples (3.8, 3.14, 2.1, 4.4, 5.5, 1.18, 14.33): they reach the app
 only once written in this format and saved in the editor page like any other list (RL-BD). The
-batch names and guidelines the editor page counts are in `content/related-batches.js`.
+batch names and guidelines the editor page counts are in `content/related-drafts/batches.js`.
