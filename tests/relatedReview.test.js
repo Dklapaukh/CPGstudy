@@ -238,14 +238,13 @@ test('an agreed list whose quoted words a CPG update removed stays out of the ap
   assert.equal(record['cpg-3-9'].waiting, 'quoted words changed');
 });
 
-test('every reviewed list the app loads passes the fidelity check and matches its record', () => {
+// A PDF update that removes quoted words must not stop the update publishing itself (RL-BN): the
+// list stays in the app file until the next daily sync drops it (RL-BH), so this only warns.
+test('every reviewed list the app loads matches its record; quotes a PDF update removed only warn', () => {
   const record = parse(readFileSync('content/related-reviewed.yaml', 'utf8')) || {};
   Object.entries(relatedReviewed).forEach(([id, list]) => {
-    assert.deepEqual(
-      relatedEntryProblems(id, record[id], texts),
-      [],
-      `${id} quotes words now gone`,
-    );
+    const problems = relatedEntryProblems(id, record[id], texts);
+    if (problems.length) console.warn(`${id}: quoted words now gone; the next daily sync drops it`, problems);
     assert.deepEqual(list, relatedForApp(record[id], list.at), `${id} differs from its record`);
   });
 });

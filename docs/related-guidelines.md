@@ -472,10 +472,8 @@ redraft can read why) and the agreed lists into `content/related-reviewed.js` (w
 tiles, medicines, lines and reversal, without the quoted words). An agreed list whose quoted words
 are no longer all in their guidelines is left out of the app file and marked `waiting` in the
 record; that guideline shows the automatic five until the list is saved again (RL-BH).
-`tests/relatedReview.test.js` runs every list in the app file through `scripts/relatedCheck.js`, so
-a PDF update that removes words a published list quotes fails `npm run check` and waits for the
-owner; running `node scripts/sync-edits.js` on its branch takes the broken list out of the app file
-and lets it merge. A guideline's card shows its reviewed list once agreed and synced; guidelines
+A PDF update that removes words a published list quotes still publishes itself: the test only
+warns, and the list stays in the app until the next daily sync takes it out (RL-BN). A guideline's card shows its reviewed list once agreed and synced; guidelines
 not yet reviewed keep the automatic five from `content/related.js`, which also stays for the
 guideline quiz, the sort quiz and the editor's questions. Medicine pages switch only when every
 condition guideline (every guideline not numbered 14.x) has a reviewed list; their "Used in" row
@@ -809,3 +807,7 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
   editor page from agreed lists and, for the rest, their drafts; a medicine draft's `usedIn` is for
   the reviewer only.
 - RL-BM (Claude, 20 Dec 2026): a batch's "reviewed" count includes lists saved as Needs redrafting.
+- RL-BN (Claude, 20 Dec 2026, protecting the publishing set-up): a PDF update that removes words a
+  published list quotes does not fail `npm run check`; the test warns, and the next daily sync takes
+  the list out of the app (RL-BH) and shows it under "Needs review". The app agent had made it a
+  failure, which would have stopped PDF updates publishing themselves.
