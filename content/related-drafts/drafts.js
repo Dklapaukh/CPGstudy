@@ -10656,5 +10656,1065 @@ export const relatedDrafts = {
       "cpg-13-6",
       "cpg-3-5"
     ]
+  },
+  "cpg-8-1": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-3",
+        "label": "used-together",
+        "reason": "8.1 never says it: view the perineum for bleeding, but hands inside the vagina only for severe PPH, shoulder dystocia or breech; an LMC present directs care",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "It is appropriate to view the patient's perineum with their consent, looking for signs of the baby, umbilical cord, or bleeding"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "It is inappropriate to place your fingers or hands inside the vagina except in the setting of severe PPH, shoulder dystocia, or breech presentation"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "If a lead maternity carer (LMC) is present, the LMC is in charge of directing the treatment unless this responsibility is formally handed over to ambulance personnel"
+          }
+        ],
+        "closeCall": "8.1 never names 8.3; drafted as a gap link (principle 3, RL-AE) because 8.1 holds no rule on examining or on who leads. The other reason considered was 8.3's trauma rule (see 4.23 under Left out)"
+      },
+      {
+        "to": "cpg-8-5",
+        "label": "can-look-like-this",
+        "reason": "The 20-week line: before it, 8.5 gives TXA only for severe shock and light bleeding may stay home; after it, even spotting is APH",
+        "words": [
+          {
+            "in": "cpg-8-1",
+            "text": "even if only 'spotting', occurring after 20 weeks gestation must be considered antepartum haemorrhage (APH) until proven otherwise"
+          },
+          {
+            "in": "cpg-8-5",
+            "text": "If shock is severe"
+          },
+          {
+            "in": "cpg-8-5",
+            "text": "Provide a clear recommendation that the patient is seen within 24 hours by their LMC or in primary care"
+          }
+        ],
+        "closeCall": "8.5 sends bleeding after 20 weeks here, and principle 3 gives no Used together link back; kept as a contrast because the gestation decides the guideline and is often only estimated (8.5: 'how many weeks have elapsed since the last menstrual period')"
+      },
+      {
+        "to": "cpg-8-2",
+        "label": "similar",
+        "reason": "Same fluids, warming, blood and vasopressor advice; after birth, every PPH gets TXA, with oxytocin and firm uterine massage",
+        "words": [
+          {
+            "in": "cpg-8-1",
+            "text": "occurring after 20 weeks gestation and prior to birth"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "Administer 1 g of tranexamic acid IV"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "Massage the uterus firmly for approximately 10 minutes"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-47"
+      }
+    ],
+    "notes": [
+      "Tranexamic acid is given only if shock and/or bleeding is severe; withheld in some situations, so a chip with no line (principle 7)",
+      "Vasopressor support is only 'seek clinical advice regarding the possibility', and 8.1 names no medicine, so no chip (metaraminol would be clinical knowledge). Blood is not a chip (as 4.23: called for only under a protocol)",
+      "14.47 lists APH as an indication but gives no APH dose (its doses are for trauma, non-traumatic bleeding, tonsillectomy and epistaxis); 8.1's 1 g matches the non-traumatic dose. Not an owner decision; noted for a possible report"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-23",
+        "why": "Bleeding after trauma in pregnancy changes TXA to 2 g and the destination, but 8.1 never names trauma or warns of it (principle 4, RL-AF); 8.3 sends trauma to its own guideline and an ED, and 4.2 links from 8.3",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-8-8",
+        "why": "Used only with an LMC present, a rule 8.3 holds; the 8.3 tile's 'LMC present' leads there (principle 3)"
+      },
+      {
+        "to": "cpg-12-15",
+        "why": "Same fluid and blood wording, but it is for bleeding that does not fit another guideline (principle 5)"
+      },
+      {
+        "to": "cpg-3-14",
+        "why": "Severe shock can end in arrest, but 8.1 never sends arrest on (principle 2); 3.14's arrest after 20 weeks is linked from 8.3"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "8.1 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-2",
+      "cpg-8-3"
+    ]
+  },
+  "cpg-8-2": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-6",
+        "label": "used-together",
+        "reason": "8.6 gives every mother 10 units of oxytocin IM after birth; if PPH follows, 8.2 still gives another 10 units",
+        "words": [
+          {
+            "in": "cpg-8-6",
+            "text": "Administer 10 units of oxytocin IM into the mother's lateral thigh"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "If oxytocin has already been administered after birth, an additional 10 units of oxytocin should be administered in the setting of PPH"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-27",
+        "label": "used-together",
+        "reason": "8.2 considers ketamine for bimanual compression in severe shock; 1.27 holds the checklist and 1 mg/kg IV, halved because shock is a ketamine caution",
+        "words": [
+          {
+            "in": "cpg-8-2",
+            "text": "Perform bimanual compression of the uterus. Consider dissociation with ketamine"
+          },
+          {
+            "in": "cpg-1-27",
+            "text": "1 mg/kg IV up to a maximum of 150 mg"
+          },
+          {
+            "in": "cpg-1-27",
+            "text": "Halve all doses if a caution is present"
+          },
+          {
+            "in": "cpg-14-23",
+            "text": "Signs of shock. Ketamine may make shock worse"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-7",
+        "label": "used-together",
+        "reason": "Placenta not delivered: 8.2 seeks urgent advice on cord traction if no LMC; 8.7 calls it retained at 60 minutes, for the nearest obstetric unit",
+        "words": [
+          {
+            "in": "cpg-8-2",
+            "text": "If the placenta has not delivered and an LMC is not present, seek urgent clinical advice regarding controlled cord traction"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "This is when the placenta has not been delivered within 60 minutes of birth"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "Commence urgent transport to the nearest obstetric unit"
+          }
+        ],
+        "closeCall": "8.7's retained placenta list sends PPH here, and principle 3 gives no link back to a guideline that only sends you here; drafted because 8.2 names the undelivered placenta and retained products as a common cause, and only 8.7 defines it and its destination"
+      },
+      {
+        "to": "cpg-8-1",
+        "label": "similar",
+        "reason": "Same fluids, warming, blood and vasopressor advice; before birth, TXA waits until shock or bleeding is severe, and there is no oxytocin",
+        "words": [
+          {
+            "in": "cpg-8-1",
+            "text": "If shock and/or bleeding is severe"
+          },
+          {
+            "in": "cpg-8-1",
+            "text": "Administer 1 g of tranexamic acid IV"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "Administer 1 g of tranexamic acid IV"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-36"
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-47"
+      },
+      {
+        "page": "cpg-14-23"
+      }
+    ],
+    "notes": [
+      "Ketamine is a chip because 8.2 names it ('Consider dissociation with ketamine'); its dose and checklist are left to the 1.27 tile. Its shock caution is carried by that tile, not a line (RL-AO)",
+      "Adrenaline is not a chip (close call): for amniotic fluid embolism an infusion 'may have a role' and personnel 'should seek clinical advice if this is being considered', so 8.2 does not give it on its own authority. Vasopressor support is unnamed; blood is not a chip (as 4.23)",
+      "14.47 lists PPH as an indication but gives no PPH dose; 8.2's 1 g matches its non-traumatic dose (noted for a possible report, as for 8.1)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-6-2",
+        "why": "Birth in the last four weeks is one of 6.2's sources, and infection can lie behind secondary PPH, but for shock out of proportion to blood loss 8.2 names only amniotic fluid embolism (principle 4; clinical knowledge only)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-8-3",
+        "why": "Its exception for hands inside the vagina in severe PPH is 8.2's own bimanual compression, which 8.2 explains itself (principle 3)"
+      },
+      {
+        "to": "cpg-3-14",
+        "why": "8.2 never sends arrest on (principle 2); 3.14's pregnancy section is for gestation over 20 weeks, not after birth"
+      },
+      {
+        "to": "cpg-4-23",
+        "why": "Same fluid, warming and blood wording, but a different bleed with a different TXA dose that 8.2 never names (principle 5)"
+      },
+      {
+        "to": "cpg-12-15",
+        "why": "For bleeding that does not fit another guideline"
+      },
+      {
+        "to": "cpg-8-5",
+        "why": "Bleeding before 20 weeks; 8.1 is the closer Similar (principle 5)"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "8.2 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-1",
+      "cpg-8-7"
+    ]
+  },
+  "cpg-8-3": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-8",
+        "label": "used-together",
+        "reason": "8.3 sends you there before every transport with an LMC present: roles, monitoring (SpO₂, plus NIBP for the mother), the baby's restraint, heaters",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "If an LMC is present, always utilise the pregnancy related transport checklist prior to commencing transport"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "the minimum monitoring required is pulse oximetry and NIBP"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "Confirm the restraint requirement/plan for the baby"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-7",
+        "label": "used-together",
+        "reason": "8.3's cord prolapse and its hands-inside exceptions (shoulder dystocia, breech) are 8.7's lists; for cord prolapse: no pushing, head down, urgent transport",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "Exclude an obvious cord prolapse. If this is present, the patient requires immediate transport by ambulance"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "except in the setting of severe PPH, shoulder dystocia, or breech presentation"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "Instruct the patient not to push"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "so that their head is below their pelvis"
+          }
+        ]
+      },
+      {
+        "to": "cpg-7-3",
+        "label": "used-together",
+        "reason": "Pre-term labour: be ready for neonatal resuscitation; 7.3 wraps a premature baby in plastic without drying, and doses adrenaline by gestation",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "be prepared to provide neonatal resuscitation if required"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "The torso and limbs of a premature baby requiring resuscitation should be immediately wrapped in plastic without being dried"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "0.01 mg (0.1 ml of 1:10,000) for gestation less than or equal to 26 weeks"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-2",
+        "label": "used-together",
+        "reason": "Trauma follows its own guideline; 4.2 counts pregnancy as a reason to consider a major trauma hospital, and 8.3 sends any abdominal or pelvic injury after 20 weeks to ED",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "If a pregnant patient has a non-pregnancy-related condition, for example asthma or trauma, treat according to the appropriate guideline"
+          },
+          {
+            "in": "cpg-4-2",
+            "text": "Additional patient risk factors of concern, such as pregnancy"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "even if the trauma is minor and the patient is asymptomatic"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-14",
+        "label": "used-together",
+        "reason": "The same supine hypotension in arrest after 20 weeks: displace the uterus by hand, and transport with CPR if hospital is under 10 minutes, for caesarean to save the mother",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "manually displace the uterus to the left if feasible"
+          },
+          {
+            "in": "cpg-3-14",
+            "text": "Manually displace the uterus to the left to alleviate this"
+          },
+          {
+            "in": "cpg-3-14",
+            "text": "if ROSC is not immediately achieved and time to a hospital is less than 10 minutes"
+          },
+          {
+            "in": "cpg-3-14",
+            "text": "the primary reason for emergency caesarean section is to improve the chance of survival for the mother"
+          }
+        ],
+        "closeCall": "8.3 never mentions arrest; drafted under principle 2 (rare, high-stakes) and principle 3 (the pregnancy arrest rules live only in 3.14). 3.14 leaves 8.3 out, which is the direction principle at work"
+      },
+      {
+        "to": "cpg-1-10",
+        "label": "used-together",
+        "reason": "8.3's destination turns on status one or two; 1.10 raises the mother's status when the unborn baby is at risk",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "If the patient is status one or status two, transport should usually be to an ED"
+          },
+          {
+            "in": "cpg-1-10",
+            "text": "Consideration should be given to adjusting the status code of the mother to take into account the threat to life for the unborn baby"
+          }
+        ]
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "8.3 gives no medicine. It is a hub of principles, so its tiles are where its own sections lead: the transport checklist, the birth emergencies, neonatal resuscitation, trauma and arrest"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-23",
+        "why": "8.3 names trauma only generally; 4.2 holds the pregnancy point (principle 3)"
+      },
+      {
+        "to": "cpg-8-6",
+        "why": "8.3 names a rapid birth only; the 7.3 and 8.7 tiles carry what pre-term labour and ruptured membranes lead into",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-8-1",
+        "why": "8.3 never names it; 8.1 holds its own tilt and destination, and links 8.3 on its own list"
+      },
+      {
+        "to": "cpg-8-4",
+        "why": "8.3 never names it; 8.4 holds its own positioning and destination"
+      },
+      {
+        "to": "cpg-8-5",
+        "why": "8.3 never names it; its principles mostly start at 20 weeks"
+      },
+      {
+        "to": "cpg-1-5",
+        "why": "8.3 holds its own consent rule for viewing the perineum and emergency interventions"
+      },
+      {
+        "to": "cpg-1-26",
+        "why": "Has a version for pregnant women, but 8.3 never names it"
+      },
+      {
+        "to": "cpg-2-1",
+        "why": "Asthma is only 8.3's example of a non-pregnancy condition"
+      }
+    ],
+    "cutFirst": [
+      "cpg-1-10",
+      "cpg-4-2"
+    ]
+  },
+  "cpg-8-4": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-5-3",
+        "label": "used-together",
+        "reason": "8.4 checks glucose in every seizure; 5.3 holds 'treat accordingly': 100 ml of 10% glucose IV, or glucagon IM without IV access",
+        "words": [
+          {
+            "in": "cpg-8-4",
+            "text": "Measure the blood glucose concentration and treat accordingly"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "100 ml of 10% glucose IV for an adult"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "Administer glucagon if unable to gain IV access"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-8",
+        "label": "can-look-like-this",
+        "reason": "Same midazolam and levetiracetam, but 5.8 waits five minutes and gives no magnesium; from 20 weeks to six weeks after birth, presume eclampsia",
+        "words": [
+          {
+            "in": "cpg-8-4",
+            "text": "should be presumed to have eclampsia"
+          },
+          {
+            "in": "cpg-8-4",
+            "text": "Administer magnesium and midazolam concurrently if possible"
+          },
+          {
+            "in": "cpg-5-8",
+            "text": "Administer midazolam if the seizure is generalised and continues for longer than five minutes"
+          }
+        ]
+      },
+      {
+        "to": "cpg-13-6",
+        "label": "can-look-like-this",
+        "reason": "Headache in pregnancy may be pre-eclampsia, which 13.6 sends here: not 13.6's droperidol (contraindicated in pregnancy, 14.11), but the LMC for urgent assessment",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Headache during pregnancy is a potential sign of pre-eclampsia"
+          },
+          {
+            "in": "cpg-13-6",
+            "text": "Administer droperidol 1.25 mg IV/IM if headache is severe"
+          },
+          {
+            "in": "cpg-14-11",
+            "text": "Pregnancy (unless indicated for acute behavioural disturbance)"
+          },
+          {
+            "in": "cpg-8-4",
+            "text": "If pre-eclampsia is suspected, contact the LMC directly and arrange for an urgent assessment to occur"
+          }
+        ],
+        "closeCall": "13.6 sends pre-eclampsia here (principle 3 gives no Used together link back); kept as a contrast because 8.4 names headache as a feature of pre-eclampsia and the treatment differs"
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-27"
+      },
+      {
+        "page": "cpg-14-31"
+      },
+      {
+        "page": "cpg-14-51"
+      },
+      {
+        "page": "cpg-14-24"
+      }
+    ],
+    "notes": [
+      "Glucose and glucagon are left to the 5.3 tile, as batch 5 did for 5.8: they treat hypoglycaemia, not eclampsia (RL-AK)",
+      "Labetalol: paramedics may give it only after seeking clinical advice (14.24's practice levels); left to the chip",
+      "Possible report item, not an owner decision: 5.8 refers eclampsia on only 'If the patient is more than 20 weeks pregnant', while 8.4 presumes eclampsia up to six weeks postpartum",
+      "Droperidol gets no line: 8.4 never leads to it; the 13.6 tile carries the contraindication. Methoxyflurane's pre-eclampsia caution (14.29) stays on its page: 8.4 never leads to it (RL-AO)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-9-3",
+        "why": "5.8 considers RSI for a continuing seizure; 8.4 never mentions it, and its Backup requests a CCP (RL-AA)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-12-1",
+        "why": "Same labetalol and a similar threshold, but a different condition (principle 5); it names labour as a trigger, so the link belongs on its list"
+      },
+      {
+        "to": "cpg-5-1",
+        "why": "8.4 sends agitation in pre-eclampsia to clinical advice, not to 5.1"
+      },
+      {
+        "to": "cpg-8-3",
+        "why": "8.4 holds its own positioning and destination"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "8.4 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-13-6",
+      "cpg-5-3"
+    ]
+  },
+  "cpg-8-5": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-1",
+        "label": "can-look-like-this",
+        "reason": "8.5 sends bleeding after 20 weeks there: even spotting is APH, transport starts at once, and TXA is for severe bleeding as well as severe shock",
+        "words": [
+          {
+            "in": "cpg-8-5",
+            "text": "Refer to the 'antepartum haemorrhage guideline' for patients with vaginal bleeding occurring after 20 weeks gestation"
+          },
+          {
+            "in": "cpg-8-1",
+            "text": "Commence transport as soon as possible"
+          },
+          {
+            "in": "cpg-8-1",
+            "text": "If shock and/or bleeding is severe"
+          }
+        ]
+      },
+      {
+        "to": "cpg-13-2",
+        "label": "can-look-like-this",
+        "reason": "Ectopic pregnancy may bring pain without bleeding; under 13.2 an overdue period or pregnancy is a red flag for ED, and no fluids are given",
+        "words": [
+          {
+            "in": "cpg-8-5",
+            "text": "Although ectopic pregnancy does not always present with vaginal bleeding"
+          },
+          {
+            "in": "cpg-13-2",
+            "text": "A female aged 10-50 years whose menstrual period is overdue may have an ectopic pregnancy"
+          }
+        ],
+        "closeCall": "13.2 is referral only, so the treatment differs little; kept because a painful ectopic without bleeding falls outside 8.5 and is the most concerning cause it names"
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-47"
+      }
+    ],
+    "notes": [
+      "14.47's indications do not name early-pregnancy bleeding; the nearest is 'Non-traumatic bleeding and shock is severe', with the same 1 g (noted for a possible report)",
+      "A ruptured ectopic without vaginal bleeding falls outside 8.5's scope, which needs vaginal bleeding; 12.15 would then apply in its own words. Left to the reviewer"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-12-15",
+        "why": "Same fluids and 1 g TXA for severe shock, but it is for bleeding that does not fit another guideline (principle 5); see the ectopic note",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-13-8",
+        "why": "Syncope is one of 8.5's own reasons for ED (principle 3)"
+      },
+      {
+        "to": "cpg-6-2",
+        "why": "Miscarriage in the last four weeks is one of 6.2's sources, but 8.5 never names infection (principle 4)"
+      },
+      {
+        "to": "cpg-8-3",
+        "why": "Its principles mostly start at 20 weeks; 8.5 holds its own referral"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "8.5 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-13-2"
+    ]
+  },
+  "cpg-8-6": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-7-3",
+        "label": "used-together",
+        "reason": "8.6 moves there if activity or breathing is abnormal: stimulate while drying, ventilate at 60/min without oxygen at first, and cut the cord at once if needed to ventilate",
+        "words": [
+          {
+            "in": "cpg-8-6",
+            "text": "If at any stage the baby's activity or breathing is abnormal, move to the 'newborn resuscitation' guideline"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Ventilate at a rate of 60/minute, using PEEP set to 5 cmH₂O, initially without added oxygen"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Clamp and cut the cord immediately if this is required to enable ventilation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-7",
+        "label": "used-together",
+        "reason": "Where normal birth stops: no birth two contractions after the head (traction there, never in 8.6), breech, cord prolapse, or no placenta by 60 minutes",
+        "words": [
+          {
+            "in": "cpg-8-7",
+            "text": "This is when the baby's head is born, but birth does not occur with the next two contractions"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "Support the baby's head and shoulders as they appear, without applying traction"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "Apply traction to the baby's head"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "This usually occurs within 30 minutes but may take up to 60 minutes"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "This is when the placenta has not been delivered within 60 minutes of birth"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-2",
+        "label": "used-together",
+        "reason": "Bleeding over 500 ml after birth: another 10 units of oxytocin despite 8.6's routine dose, with TXA and firm uterine massage",
+        "words": [
+          {
+            "in": "cpg-8-2",
+            "text": "vaginal bleeding estimated to be more than 500 ml, occurring within six weeks of birth"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "If oxytocin has already been administered after birth, an additional 10 units of oxytocin should be administered in the setting of PPH"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "Massage the uterus firmly for approximately 10 minutes"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-3",
+        "label": "used-together",
+        "reason": "8.6 never says who leads: an LMC present directs care unless formally handed over; labour before 37 weeks goes to hospital, ready for neonatal resuscitation",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "If a lead maternity carer (LMC) is present, the LMC is in charge of directing the treatment unless this responsibility is formally handed over to ambulance personnel"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "This is the onset of labour after 20 weeks and prior to 37 weeks of pregnancy"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "be prepared to provide neonatal resuscitation if required"
+          }
+        ],
+        "closeCall": "8.6 never names 8.3; drafted as a gap link (principle 3, RL-AE) because 8.6 holds no rule on who leads or on pre-term labour"
+      },
+      {
+        "to": "cpg-8-8",
+        "label": "used-together",
+        "reason": "With an LMC present, 8.8 is run before transport: it confirms the baby's restraint plan from 8.6's options, the monitoring and heaters",
+        "words": [
+          {
+            "in": "cpg-8-8",
+            "text": "This checklist is to be used prior to transport (including from birthing units) if an LMC is present"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "Confirm the restraint requirement/plan for the baby"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "The choice of restraint for the mother and baby requires clinical judgment"
+          }
+        ],
+        "closeCall": "8.6 never names 8.8 (8.3 holds the rule); drafted because the baby restraint plan 8.8 confirms is set out only in 8.6"
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-36"
+      }
+    ],
+    "notes": [
+      "Oxytocin's 'If multiple babies are present, administration must occur after delivery of the last baby' stays on its page: 8.6 names no twins (RL-AO)",
+      "Possible report item, not an owner decision: for a well baby 8.6 clamps the cord '5 or more minutes after birth', while 7.3 (updated June 2026) clamps it 'at 2-3 minutes'. The tiles avoid quoting either timing"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-1-2",
+        "why": "Sends newborn restraint here"
+      },
+      {
+        "to": "cpg-12-16",
+        "why": "Names labour as a stress, but 8.6 holds nothing on adrenal insufficiency"
+      },
+      {
+        "to": "cpg-12-1",
+        "why": "Names labour as a trigger; 8.6 holds nothing on it"
+      },
+      {
+        "to": "cpg-1-7",
+        "why": "8.6 asks for times to be documented; general (principle 1)"
+      },
+      {
+        "to": "cpg-5-3",
+        "why": "Sends a newborn's low glucose to 7.3, which the 7.3 tile covers"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-8",
+      "cpg-8-3"
+    ]
+  },
+  "cpg-8-7": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-7-3",
+        "label": "used-together",
+        "reason": "Every list ends 'Prepare for newborn resuscitation': 7.3 ventilates at 60/min without oxygen at first, CPR 3:1 below 60/min, and ICP/CCP or LMC backup",
+        "words": [
+          {
+            "in": "cpg-8-7",
+            "text": "Prepare for newborn resuscitation"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Ventilate at a rate of 60/minute, using PEEP set to 5 cmH₂O, initially without added oxygen"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Start CPR at a ratio of 3:1"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Backup from an ICP/CCP and/or LMC must be requested if ventilation is required at any stage"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-6",
+        "label": "used-together",
+        "reason": "Once the baby is born, care moves to 8.6, which never applies traction; 8.7 pulls only in shoulder dystocia and breech",
+        "words": [
+          {
+            "in": "cpg-8-7",
+            "text": "Move to the 'birth' guideline if the baby is born"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "Support the baby's body as it appears, without applying traction"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "Apply traction to the baby's head"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-2",
+        "label": "used-together",
+        "reason": "Retained placenta: watch for PPH and move there, for oxytocin, TXA and urgent advice on cord traction",
+        "words": [
+          {
+            "in": "cpg-8-7",
+            "text": "Monitor closely for signs of PPH"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "If the placenta has not delivered and an LMC is not present, seek urgent clinical advice regarding controlled cord traction"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-3",
+        "label": "used-together",
+        "reason": "8.3 allows hands inside the vagina only for shoulder dystocia, breech or severe PPH, explaining as you act; it checks for cord prolapse when the waters break",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "It is inappropriate to place your fingers or hands inside the vagina except in the setting of severe PPH, shoulder dystocia, or breech presentation"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "it is appropriate to initiate emergency interventions while explaining what is being done"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "Exclude an obvious cord prolapse"
+          }
+        ],
+        "closeCall": "8.3 names 8.7's emergencies but neither guideline names the other; drafted because 8.3 holds the consent and examination rule 8.7's hands-in steps rest on"
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "8.7 gives no medicine: retained placenta gains IV access only. Oxytocin is in 8.6 and 8.2, reached through their tiles"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-8",
+        "why": "8.7 never names it; 8.3 holds the rule and 8.7's urgent transports leave care to the lists"
+      },
+      {
+        "to": "cpg-8-1",
+        "why": "Bleeding before birth; 8.7 names none"
+      },
+      {
+        "to": "cpg-3-14",
+        "why": "8.7's lists end in newborn resuscitation, not maternal arrest"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-3"
+    ]
+  },
+  "cpg-8-8": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-3",
+        "label": "used-together",
+        "reason": "'Confirm roles' rests on 8.3: an LMC present directs treatment unless formally handed over, but transfer from a birthing unit is ambulance personnel's responsibility",
+        "words": [
+          {
+            "in": "cpg-8-8",
+            "text": "Confirm roles"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "the LMC is in charge of directing the treatment unless this responsibility is formally handed over to ambulance personnel"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "Ambulance transfer (by both road and air) from primary birthing units is the responsibility of ambulance personnel"
+          }
+        ],
+        "closeCall": "8.3 sends you here, and principle 3 gives no link back to a guideline that only sends you here; drafted because the checklist names roles but only 8.3 says what they are"
+      },
+      {
+        "to": "cpg-8-6",
+        "label": "used-together",
+        "reason": "'Restraint plan for the baby' is 8.6's: on the stretcher if treated or monitored, a car seat only if never treated, or skin to skin for warmth",
+        "words": [
+          {
+            "in": "cpg-8-8",
+            "text": "Confirm the restraint requirement/plan for the baby"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "The baby should be transported on a stretcher if active treatment and/or continuous monitoring of vital signs is required"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "provided the baby has never required any form of intervention or treatment"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "The baby may be transported on the mother's chest, skin to skin"
+          }
+        ]
+      },
+      {
+        "to": "cpg-7-3",
+        "label": "used-together",
+        "reason": "Concern about the baby: SpO₂ at minimum, on the right hand (7.3); 'heaters on' because 7.3 makes the ambulance as hot as possible",
+        "words": [
+          {
+            "in": "cpg-8-8",
+            "text": "If the reason for transport is concern about the baby, the minimum monitoring required is pulse oximetry"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Pulse oximetry should be monitored using the right hand whenever possible"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "Confirm heaters are on if appropriate"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "The interior of the ambulance should be made as hot as possible"
+          }
+        ]
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "8.8 gives no medicine. It is a checklist, so its tiles are where each item is explained"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-1",
+        "why": "Concern about the mother (SpO₂ and NIBP) applies to 8.1, 8.2 and 8.4 alike; none names 8.8 and the checklist adds nothing to their care"
+      },
+      {
+        "to": "cpg-8-2",
+        "why": "As 8.1"
+      },
+      {
+        "to": "cpg-8-4",
+        "why": "As 8.1"
+      },
+      {
+        "to": "cpg-1-8",
+        "why": "'Confirm roles' is 8.3's LMC rule, not general teamwork (principle 1)"
+      },
+      {
+        "to": "cpg-1-2",
+        "why": "General restraint rules; 8.6 holds the baby's and 1.2 sends you there"
+      }
+    ],
+    "cutFirst": [
+      "cpg-7-3"
+    ]
+  },
+  "cpg-7-3": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-6",
+        "label": "used-together",
+        "reason": "7.3 requires the baby restrained; 8.6 holds how: on the stretcher if treated or monitored, never a car seat after any intervention",
+        "words": [
+          {
+            "in": "cpg-7-3",
+            "text": "Mother and baby must be safely restrained during transport"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "The baby should be transported on a stretcher if active treatment and/or continuous monitoring of vital signs is required"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "The baby may be transported in a baby car seat, provided the baby has never required any form of intervention or treatment"
+          }
+        ],
+        "closeCall": "8.6 sends abnormal babies here, and principle 3 gives no link back to a guideline that only sends you here; drafted as a gap link because the baby's restraint is only in 8.6"
+      },
+      {
+        "to": "cpg-8-8",
+        "label": "used-together",
+        "reason": "Leaving a birthing unit with the LMC: 8.8 confirms roles, SpO₂ monitoring at minimum, the baby's restraint and heaters",
+        "words": [
+          {
+            "in": "cpg-7-3",
+            "text": "If a lead maternity carer (LMC) is present, they are usually the team leader"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "This checklist is to be used prior to transport (including from birthing units) if an LMC is present"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "If the reason for transport is concern about the baby, the minimum monitoring required is pulse oximetry"
+          }
+        ],
+        "closeCall": "7.3 never names 8.8 (8.3 holds the rule); drafted because a resuscitated baby is often transported with an LMC present"
+      }
+    ],
+    "medicines": [
+      {
+        "name": "Oxygen",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-3"
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-16"
+      },
+      {
+        "name": "10% Glucose",
+        "noPage": true
+      }
+    ],
+    "notes": [
+      "Oxygen is withheld at first ('Routine oxygen administration during neonatal resuscitation appears to make outcomes worse') but given if the heart rate stays low; withheld only in some situations, so a chip with no line (principle 7)",
+      "0.9% sodium chloride: 'consider administering 10 ml/kg' if the baby has bled or shows shock. 10% glucose IV has no medicine page",
+      "14.3 Adrenaline gives no newborn dose and no newborn indication; 7.3's gestation doses are only in 7.3. 14.16 repeats glucose gel every ten minutes, 7.3 every 5-10 minutes (minor; noted only)",
+      "Possible report item, not an owner decision: 7.3 clamps a well baby's cord at 2-3 minutes, 8.6 at 5 or more minutes (see 8.6's note)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-7",
+        "why": "Sends 'prepare for newborn resuscitation' here; 7.3 never names it (principle 3)"
+      },
+      {
+        "to": "cpg-3-14",
+        "why": "3.14 names newborns' 3:1 as its exception, but 7.3 names no confusion with it (principle 4), and the process differs (principle 5, RL-O); the link belongs on 3.14's list",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-7-2",
+        "why": "Holds the newborn ETT size and length at lips, but 7.3 does not send you there and holds its own doses (principle 2)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-3",
+        "why": "Sends newborns here; 7.3 holds the neonatal glucose rule"
+      },
+      {
+        "to": "cpg-1-16",
+        "why": "7.3 holds its own oxygen rule; 1.16 links 7.3 on its own list"
+      },
+      {
+        "to": "cpg-8-3",
+        "why": "7.3 holds its own LMC team-leader rule"
+      },
+      {
+        "to": "cpg-1-15",
+        "why": "7.3 holds its own stopping rule"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "7.3 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-8"
+    ]
   }
 };
