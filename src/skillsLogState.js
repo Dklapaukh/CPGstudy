@@ -129,6 +129,7 @@ export function startDraft({
     patient: emptyPatient(),
     scenarioId,
     notes: '', // Additional notes, synced with the entry (SK-AJ)
+    lesson: '', // "Lesson for the team?", synced with the entry (owner, 21 Dec 2026)
     picker: '', // the open picker: 'skill' (its own page), 'medicine' or 'guideline'
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
     guidelinesOpen: false, // Guidelines used starts folded (SK-V)
@@ -208,6 +209,7 @@ export function editEntry(entryId) {
     scenarioId: entry.scenarioId || '',
     checkSent: entry.checkSent || 0,
     notes: entry.notes || '',
+    lesson: entry.lesson || '',
   });
   return true;
 }

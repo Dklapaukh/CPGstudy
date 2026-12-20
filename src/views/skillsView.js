@@ -28,7 +28,7 @@ import {
 } from '../skillsLogState.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
-import { skillsPageHtml, medicinePickerHtml } from './skillsPickerView.js';
+import { skillsPageHtml, medicinePickerHtml, indicationHtml } from './skillsPickerView.js';
 import {
   TAB,
   ENTRY_TYPE,
@@ -308,6 +308,14 @@ const openRowHtml = (label, value, attributes) =>
     class="skills-line__label">${label}</span>${value ? `<span class="skills-line__value">${value}</span>` : ''}<span
     class="skills-chevron" aria-hidden="true">›</span></button>`;
 
+/**
+ * A one-line free-text box (owner, 21 Dec 2026): every typed note on the form looks the same,
+ * outlined, so it is never mistaken for a row that opens a list. `field` is its data-skills-text.
+ */
+const fieldHtml = (field, text, spoken, data = '', placeholder = 'Add note') =>
+  `<input class="text-input skills-field" type="text" maxlength="200" data-skills-text="${field}"
+    ${data} value="${escapeHtml(text || '')}" aria-label="${spoken}" placeholder="${placeholder}">`;
+
 /** A section: its heading (with an optional note on the right) over a panel of rows. */
 const sectionHtml = (id, label, note, body, extraClass = '') =>
   `<section class="skills-section${extraClass}" aria-labelledby="${id}"><h2 class="skills-label"
@@ -423,7 +431,7 @@ function levelsFor(item, draft) {
     : SKILL_LEVELS.filter((level) => level.id === SUPERVISOR_LEVEL || level.id === item.level);
 }
 
-/** One skill in the draft: attempts and success, or "talked through"; how; a complication; remove. */
+/** One skill in the draft: attempts and success, or "talked through"; how; a note; remove. */
 function skillItemHtml(item, index, draft) {
   const name = escapeHtml(skillName(item));
   const remove = `<button class="skills-remove" type="button" data-action="skills-remove-skill"
@@ -444,10 +452,12 @@ function skillItemHtml(item, index, draft) {
         `data-index="${index}"`,
         ' skills-switch-row--compact',
       )}</div>
-    ${howHtml(item, index, draft, levelsFor(item, draft))}<input class="text-input skills-small-input"
-      type="text" maxlength="200" data-skills-text="complication" data-index="${index}"
-      value="${escapeHtml(item.complication || '')}" aria-label="Complications for ${name}"
-      placeholder="Complications (optional)"></li>`;
+    ${howHtml(item, index, draft, levelsFor(item, draft))}${fieldHtml(
+      'complication',
+      item.complication,
+      `Note for ${name}`,
+      `data-index="${index}"`,
+    )}</li>`;
 }
 
 /** The Skills section: those chosen, then "Choose skills" (the card page, SK-T). */
@@ -467,28 +477,24 @@ function skillsSectionHtml(draft) {
   );
 }
 
-/** One medicine in the draft: its name and indication, an optional note, and remove. */
+/** One medicine in the draft: its name, its indication under it, an optional note, and remove. */
 function medicineItemHtml(medicine, index) {
   const name = escapeHtml(medicine.medicine);
   return `<li class="skills-item skills-item--medicine"><div class="skills-item__top"><span
-    class="skills-item__name"><b>${name}</b><small>${escapeHtml(medicine.indication || 'Outside the guidelines')}</small></span><button
-    class="skills-remove" type="button" data-action="skills-remove-medicine" data-index="${index}"
-    aria-label="Remove ${name}">×</button></div>
-    <input class="text-input skills-small-input" type="text" maxlength="200" data-skills-text="medicine-note"
-      data-index="${index}" value="${escapeHtml(medicine.note || '')}" aria-label="Note for ${name}"
-      placeholder="Add a note (optional)"></li>`;
+    class="skills-item__name"><b>${name}</b>${indicationHtml(
+      medicine.indication || 'Outside the guidelines',
+      medicine.guideline,
+    )}</span><button class="skills-remove" type="button" data-action="skills-remove-medicine"
+    data-index="${index}" aria-label="Remove ${name}">×</button></div>
+    ${fieldHtml('medicine-note', medicine.note, `Note for ${name}`, `data-index="${index}"`)}</li>`;
 }
 
 // A medicine logged for an indication, as one key: the drug's guideline id and the indication.
 const KEY_JOIN = '|';
 const medicineKey = (medicine) =>
   medicine.medicineId ? `${medicine.medicineId}${KEY_JOIN}${medicine.indication}` : '';
-// The most of an indication a recent medicine's row shows.
-const SHORT_INDICATION_LETTERS = 32;
-const shortIndication = (text) =>
-  text.length > SHORT_INDICATION_LETTERS ? `${text.slice(0, SHORT_INDICATION_LETTERS - 1)}…` : text;
 
-/** The Medicines section (not for a Simulation): those chosen, recent ones, the drug-first picker. */
+/** The Medicines section (not for a Simulation): those chosen, recent ones, Find a medicine. */
 function medicinesSectionHtml(draft) {
   if (draft.type === ENTRY_TYPE.SIMULATION) return '';
   const chosen = draft.meds.map(medicineKey);
@@ -499,19 +505,20 @@ function medicinesSectionHtml(draft) {
       const drug = drugById(doseLevel(), medicineId);
       const index = drug ? drug.indications.findIndex((c) => c.indication === indication) : -1;
       if (index < 0) return '';
-      return `<button class="skills-option skills-option--add" type="button"
+      return `<button class="skills-option skills-option--add skills-option--medicine" type="button"
         data-action="skills-add-medicine" data-medicine="${escapeHtml(medicineId)}"
         data-indication="${index}"><span class="skills-option__plus" aria-hidden="true">+</span><span
-        class="skills-line__label">${escapeHtml(drug.medicine)}</span><span class="skills-line__value"><span
-        class="visually-hidden">for </span>${escapeHtml(shortIndication(indication))}</span></button>`;
+        class="skills-item__name"><b>${escapeHtml(drug.medicine)}</b>${indicationHtml(
+          indication,
+          drug.medicineId,
+        )}</span></button>`;
     })
     .join('');
-  const open = draft.picker === 'medicine';
   const items = draft.meds.map((medicine, index) => medicineItemHtml(medicine, index)).join('');
   const find = openRowHtml(
-    open ? 'Close search' : 'Find a medicine',
+    'Find a medicine',
     '',
-    `data-action="skills-picker" data-picker="medicine" aria-pressed="${open}" data-accent`,
+    'data-action="skills-picker" data-picker="medicine" data-accent',
   );
   return sectionHtml(
     'skills-form-meds',
@@ -522,30 +529,30 @@ function medicinesSectionHtml(draft) {
         ? `<p class="skills-subhead" id="skills-recent-meds">Recent</p><div class="skills-options"
           role="group" aria-labelledby="skills-recent-meds">${recent}</div>`
         : ''
-    }${find}${open ? `<div class="skills-panel__inset">${medicinePickerHtml(draft)}</div>` : ''}`,
+    }${find}`,
   );
 }
 
-/** One guideline used: its link, "Deviated?" with why, and "Learn this too" (SK-I, SK-AL). */
+/**
+ * One guideline used: its link, "Add to learn" (SK-I, SK-AL) and a note (in place of "Deviated?",
+ * kept as the guideline's `why`).
+ */
 function guidelineItemHtml(id, draft) {
   const flags = guidelineFlags(draft, id);
   const data = `data-guideline="${escapeHtml(id)}"`;
-  const why = flags.deviated
-    ? `<input class="text-input skills-small-input" type="text" maxlength="200" data-skills-text="why"
-        ${data} value="${escapeHtml(flags.why)}" aria-label="Why did you deviate?" placeholder="Why?">`
-    : '';
+  const guideline = guidelineById(id);
   const remove = draft.extraGuidelines.includes(id)
     ? `<button class="skills-remove" type="button" data-action="skills-remove-guideline" ${data}
         aria-label="Remove this guideline">×</button>`
     : '';
   return `<li class="skills-item"><div class="skills-item__top">${guidelineLinkHtml(id)}${remove}</div>
-    ${switchRowHtml('Deviated?', flags.deviated, 'skills-guideline-flag', `${data} data-flag="deviated"`, ' skills-switch-row--compact')}${why}${switchRowHtml(
-      'Learn this too',
+    ${switchRowHtml(
+      'Add to learn',
       draft.learnGuidelines.includes(id),
       'skills-learn-toggle',
       data,
       ' skills-switch-row--compact',
-    )}</li>`;
+    )}${fieldHtml('why', flags.why, `Note for ${escapeHtml(guideline ? guideline.n : id)}`, data)}</li>`;
 }
 
 /** One guideline to learn (SK-AL): its link, "Used" when it is also used, and remove. */
@@ -564,22 +571,38 @@ const foldRowHtml = (label, count, isOpen, action, bodyId) =>
     `data-action="${action}" aria-expanded="${isOpen}" aria-controls="${bodyId}"`,
   )}</h3>`;
 
-/** A guideline search for one of the lists, open when `picker` is the draft's picker. */
-function sectionPickerHtml(draft, picker, action, label) {
-  const open = draft.picker === picker;
-  const search = open
-    ? `<div class="skills-panel__inset">${guidelinePickerHtml({
-        name: `skills-${picker}`,
-        guidelines: guidelines.map((g) => ({ id: g.id, number: g.n, title: g.t, section: g.sec })),
-        action,
-        label,
-      })}</div>`
-    : '';
-  return `${openRowHtml(
-    open ? 'Close search' : label,
-    '',
-    `data-action="skills-picker" data-picker="${picker}" aria-pressed="${open}" data-accent`,
-  )}${search}`;
+/** A row opening the guideline search for one of the lists, a page of its own like Choose skills. */
+const sectionPickerHtml = (draft, picker, action, label) =>
+  openRowHtml(label, '', `data-action="skills-picker" data-picker="${picker}" data-accent`);
+
+// The pages a picker opens (as Choose skills, SK-T): their titles and, for guidelines, the action
+// a row takes and the search's name.
+const PICKER_PAGES = {
+  medicine: { title: 'Find a medicine' },
+  guideline: { title: 'Add a guideline used', action: 'skills-add-guideline' },
+  learn: { title: 'Add a guideline to learn', action: 'skills-add-learn' },
+};
+
+/** The medicine or guideline search as a page of its own (owner, 21 Dec 2026, as Choose skills). */
+function pickerPageHtml(draft) {
+  const page = PICKER_PAGES[draft.picker];
+  const body =
+    draft.picker === 'medicine'
+      ? medicinePickerHtml(draft)
+      : guidelinePickerHtml({
+          name: `skills-${draft.picker}`,
+          guidelines: guidelines.map((g) => ({
+            id: g.id,
+            number: g.n,
+            title: g.t,
+            section: g.sec,
+          })),
+          action: page.action,
+          label: page.title,
+        });
+  return `<button class="back-link back-link--button" type="button" data-action="skills-picker"
+    data-picker="${draft.picker}">‹ Back to the entry</button><main class="page-padding skills-screen
+    skills-skill-page skills-picker-page"><h1 class="skills-form__title">${page.title}</h1>${body}</main>`;
 }
 
 /**
@@ -714,10 +737,13 @@ function patientHtml(draft) {
     'Optional',
     `${patientBarHtml('Age', AGE_BANDS, 'ageBand', patient.ageBand)}${childBands}
     ${patientBarHtml('Sex', SEXES, 'sex', patient.sex)}
-    <label class="skills-line"><span class="skills-line__label">Complaint</span><input
-      class="skills-line__input" type="text" maxlength="200" data-skills-text="complaint"
-      aria-label="Chief complaint or working impression" placeholder="Working impression"
-      value="${escapeHtml(patient.complaint)}"></label>
+    <div class="skills-line skills-line--field">${fieldHtml(
+      'complaint',
+      patient.complaint,
+      'Chief complaint or working impression',
+      '',
+      'Working impression',
+    )}</div>
     ${patientBarHtml('Status on scene', statusItems, 'statusScene', patient.statusScene)}
     ${outcomeHtml(patient)}`,
     ' skills-patient',
@@ -731,15 +757,32 @@ function scenarioNoteHtml(draft) {
     linked and the skills it covers are marked talked through. Remove any you didn’t cover.</p>`;
 }
 
+/** A free-text box filling its row, for a whole section's notes. */
+const boxHtml = (field, text, labelId, placeholder) =>
+  `<div class="skills-line skills-line--field"><textarea class="skills-field skills-notes" rows="3"
+    maxlength="${MAX_SKILL_LOG_NOTES}" data-skills-text="${field}" aria-labelledby="${labelId}"
+    placeholder="${placeholder}">${escapeHtml(text || '')}</textarea></div>`;
+
 /** Additional notes, free text, synced with the entry (SK-AJ). */
 const notesHtml = (draft) =>
   sectionHtml(
     'skills-form-notes',
     'Additional notes',
     'Optional',
-    `<textarea class="skills-notes" rows="3" maxlength="${MAX_SKILL_LOG_NOTES}"
-      data-skills-text="notes" aria-labelledby="skills-form-notes"
-      placeholder="Anything else worth remembering">${escapeHtml(draft.notes)}</textarea>`,
+    boxHtml('notes', draft.notes, 'skills-form-notes', 'Anything else worth remembering'),
+  );
+
+/**
+ * "Lesson for the team?" (owner, 21 Dec 2026): free text kept with the entry, with a reminder that
+ * lessons are worth sharing with clinical leaders. It goes nowhere else (the learner shares it).
+ */
+const lessonHtml = (draft) =>
+  sectionHtml(
+    'skills-form-lesson',
+    'Lesson for the team?',
+    'Optional',
+    `${boxHtml('lesson', draft.lesson, 'skills-form-lesson', 'What would help others next time?')}<p
+      class="skills-note skills-panel__note">Lessons are worth sharing with your clinical leaders.</p>`,
   );
 
 /** A debrief's notes under the pair's headings (MS-E), in place of Additional notes (SK-AK). */
@@ -750,7 +793,7 @@ function debriefNotesHtml(draft) {
         note,
         index,
       ) => `<label class="skills-line skills-line--stack">${escapeHtml(note.heading)}<textarea
-        class="skills-notes" rows="2" maxlength="${MAX_SKILL_LOG_NOTES}"
+        class="skills-field skills-notes" rows="2" maxlength="${MAX_SKILL_LOG_NOTES}"
         data-skills-text="debrief-note" data-index="${index}">${escapeHtml(note.text)}</textarea></label>`,
     )
     .join('');
@@ -815,7 +858,7 @@ function debriefFormHtml(draft) {
     <p class="skills-note">Saved for both of you: it goes into your skills log and ${name}’s. Each
     of you adds the patient details on your own phone.</p>
     ${basicsHtml(draft)}${patientHtml(draft)}${skillsSectionHtml(draft)}
-    ${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}${debriefNotesHtml(draft)}
+    ${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}${debriefNotesHtml(draft)}${lessonHtml(draft)}
     ${debriefFooterHtml(draft)}</main>`;
 }
 
@@ -838,6 +881,10 @@ export function renderSkillForm() {
     app.innerHTML = skillsPageHtml(draft);
     return;
   }
+  if (PICKER_PAGES[draft.picker]) {
+    app.innerHTML = pickerPageHtml(draft);
+    return;
+  }
   if (draft.debrief) {
     app.innerHTML = debriefFormHtml(draft);
     return;
@@ -847,5 +894,5 @@ export function renderSkillForm() {
     <h1 class="skills-form__title">${draft.entryId ? 'Edit entry' : 'Log an entry'}</h1>
     ${typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
     ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
-    ${simulationHtml(draft)}${notesHtml(draft)}${footerHtml(draft)}</main>`;
+    ${simulationHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${footerHtml(draft)}</main>`;
 }

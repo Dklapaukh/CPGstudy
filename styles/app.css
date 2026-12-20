@@ -6096,9 +6096,12 @@ button.skills-line {
 }
 .skills-line__input:focus-visible,
 .skills-line__select:focus-visible {
-  outline: 2px solid var(--colour-accent-text);
-  outline-offset: 2px;
-  border-radius: 4px;
+  outline: none;
+}
+/* The focus ring is drawn inside the row, so the panel's edge never cuts it off. */
+.skills-line:has(.skills-line__input:focus-visible),
+.skills-line:has(.skills-line__select:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--colour-accent-text);
 }
 .skills-chevron {
   flex: none;
@@ -6155,7 +6158,9 @@ button.skills-line {
   border-radius: 16px;
   background: var(--colour-control);
   box-shadow: inset 0 0 0 1px var(--colour-line);
-  transition: background-color var(--motion-quick) var(--motion-ease);
+  transition:
+    background-color var(--motion-settle) var(--motion-ease),
+    box-shadow var(--motion-settle) var(--motion-ease);
 }
 .skills-switch::after {
   content: '';
@@ -6167,7 +6172,26 @@ button.skills-line {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform var(--motion-quick) var(--motion-ease);
+  transition: transform var(--motion-settle) var(--motion-ease);
+}
+/* Just after a redraw the tapped switch is first drawn as it was, then slides (skillsEvents.js). */
+.skills-switch-row--was .skills-switch,
+.skills-switch-row--was .skills-switch::after {
+  transition: none;
+}
+.skills-switch-row--was[aria-checked='true'] .skills-switch {
+  background: var(--colour-control);
+  box-shadow: inset 0 0 0 1px var(--colour-line);
+}
+.skills-switch-row--was[aria-checked='true'] .skills-switch::after {
+  transform: none;
+}
+.skills-switch-row--was[aria-checked='false'] .skills-switch {
+  background: var(--colour-green);
+  box-shadow: none;
+}
+.skills-switch-row--was[aria-checked='false'] .skills-switch::after {
+  transform: translateX(20px);
 }
 .skills-switch-row[aria-checked='true'] .skills-switch {
   background: var(--colour-green);
@@ -6320,26 +6344,81 @@ button.skills-line {
 .skills-log-form .skills-item .skills-line--button[aria-expanded='true'] {
   border-radius: 10px 10px 0 0;
 }
-.skills-log-form .skills-small-input,
-.skills-notes {
-  border: 1px solid var(--colour-line);
-  border-radius: 10px;
-  background: var(--colour-background);
-}
-.skills-log-form .skills-notes {
+/* A typed note: always an outlined box filling its row, so it never looks like a row that opens
+   a list (owner, 21 Dec 2026). Rows that open a list (How, Outcome) have no box. */
+.skills-log-form .skills-field {
   display: block;
   width: 100%;
-  border: 0;
-  border-radius: 0;
-  padding: 0.75rem 1rem;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--pill-border);
+  border-radius: 4px;
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  font: inherit;
+}
+.skills-log-form .skills-field::placeholder {
+  color: var(--colour-muted);
+}
+.skills-log-form .skills-field:focus-visible {
+  outline: 2px solid var(--colour-accent-text);
+  outline-offset: -1px;
+}
+.skills-log-form textarea.skills-field {
+  resize: vertical;
+}
+.skills-line--field {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+/* How opens a list: a plain row between hairlines, with its chevron. */
+.skills-log-form .skills-item .skills-line--button {
+  padding: 0;
+  border-top: 1px solid var(--colour-line);
+  border-bottom: 1px solid var(--colour-line);
   background: transparent;
+}
+.skills-log-form .skills-item .skills-line--button .skills-line__label {
+  color: var(--colour-muted);
+}
+.skills-log-form .skills-item .skills-line--button .skills-line__value {
   color: var(--colour-text);
 }
-.skills-log-form .skills-line--stack .skills-notes {
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--colour-line);
-  border-radius: 10px;
-  background: var(--colour-background);
+.skills-log-form .skills-item .skills-options {
+  margin-top: -0.6rem;
+  border: 0;
+  border-bottom: 1px solid var(--colour-line);
+}
+/* A medicine's indication, as the guidelines show a point: the arrow in its guideline's colour. */
+.skills-indication {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  margin-top: 0.2rem;
+  color: var(--colour-text);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.skills-indication .bullet-marker {
+  align-self: flex-start;
+  width: 0.8rem;
+  transform: translateY(-0.12rem);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.skills-option--medicine {
+  align-items: flex-start;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+.skills-option--medicine .skills-option__plus {
+  line-height: 1.4;
+}
+.picker-row .skills-indication {
+  margin: 0;
+  color: var(--colour-text);
+  font-size: 1rem;
 }
 .skills-log-form .skills-panel .skills-picker,
 .skills-log-form .skills-panel .picker {

@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-21: Skills log form: one outlined box for every typed note ("Add note"), indications under the name with
+  the guidelines' arrow, medicine and guideline searches as pages, smoother switches, "Lesson for the team?".
 - 2026-12-21: Skills tab's one look: Clinical slate's colours and type with the Academic logbook's shapes;
   the other trial looks' styles removed (SK-AP).
 - 2026-12-21: Skills log form in layout A: bars, switches and stacked lists, no chip rows (SK-AO); four trial

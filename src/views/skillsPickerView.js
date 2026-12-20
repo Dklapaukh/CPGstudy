@@ -2,9 +2,10 @@
  * Choosing skills and medicines in the skills log's entry form (feature 30, docs/skills-log.md):
  * the skills as a full page of cards with icons, by group (SK-T), and the medicines drug first,
  * then the indication (SK-U). Drawn from state.skillDraft and the picker search text.
- * Depends on state.js, logic.js, skillsLog.js, skillsLogState.js, content/skills-log.js.
+ * Depends on state.js, guidelines.js, logic.js, skillsLog.js, skillsLogState.js, content/skills-log.js.
  */
 import { state } from '../state.js';
+import { guidelineById } from '../guidelines.js';
 import { escapeHtml, plural } from '../logic.js';
 import { skillKey } from '../skillsLog.js';
 import { drugChoices, drugById, doseLevel } from '../skillsLogState.js';
@@ -76,6 +77,19 @@ export function skillsPageHtml(draft) {
     </main>`;
 }
 
+/**
+ * A medicine's indication as the guidelines show a point: the "›" arrow in its guideline's colour,
+ * then the text, on a line of its own under the name.
+ */
+export function indicationHtml(text, guidelineId) {
+  const guideline = guidelineById(guidelineId);
+  const colour = guideline && guideline.hc ? guideline.hc : 'var(--colour-accent-text)';
+  return `<span class="skills-indication" style="--block-colour:${escapeHtml(colour)}"><i
+    class="bullet-marker" aria-hidden="true">›</i><span><span class="visually-hidden">for </span>${escapeHtml(
+      text,
+    )}</span></span>`;
+}
+
 /** Step 1: the drugs that match the search, by name only (SK-AG). */
 function drugListHtml(drugs, search) {
   const rows = drugs
@@ -101,9 +115,7 @@ function indicationListHtml(drug) {
     .map(
       (choice, index) => `<li><button class="picker-row picker-row--plain" type="button"
         data-action="skills-add-medicine" data-medicine="${escapeHtml(drug.medicineId)}"
-        data-indication="${index}"><span class="picker-row__title">${escapeHtml(
-          choice.indication,
-        )}</span></button></li>`,
+        data-indication="${index}">${indicationHtml(choice.indication, drug.medicineId)}</button></li>`,
     )
     .join('');
   return `<button class="skills-chip" type="button" data-action="skills-pick-drug"

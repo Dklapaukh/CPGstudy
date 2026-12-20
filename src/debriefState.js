@@ -133,6 +133,7 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
     ),
     learnGuidelines: [...fields.learn],
     savedLearn: [...fields.learn],
+    lesson: fields.lesson,
     patient: { ...emptyPatient(), ...(patientOf(debriefEntryId(item.id)) || {}) },
   });
 }

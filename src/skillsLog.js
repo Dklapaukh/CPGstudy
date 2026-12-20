@@ -81,6 +81,10 @@ export function syncedRecord(draft) {
     .trim()
     .slice(0, MAX_SKILL_LOG_NOTES);
   if (notes) record.notes = notes;
+  const lesson = String(draft.lesson || '')
+    .trim()
+    .slice(0, MAX_SKILL_LOG_NOTES);
+  if (lesson) record.lesson = lesson;
   return record;
 }
 

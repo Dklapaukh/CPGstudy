@@ -76,13 +76,44 @@ function goTo(hash, render) {
   else location.hash = hash;
 }
 
-/** Runs a change to the draft, then draws the form again where it was. */
+// The pickers that are pages of their own (SK-T; medicines and guidelines since 21 Dec 2026).
+const PAGE_PICKERS = ['skill', 'medicine', 'guideline', 'learn'];
+
+/** A switch's identity across a redraw: its action and data attributes. */
+const switchKey = (element) => JSON.stringify({ ...element.dataset });
+
+/**
+ * After a redraw, slides the switch that was tapped from where it was to where it is now: the
+ * form is drawn afresh, so without this the knob would jump (owner, 21 Dec 2026: "smoother").
+ */
+function slideSwitch(key) {
+  const fresh = [...document.querySelectorAll('[role="switch"]')].find(
+    (candidate) => switchKey(candidate) === key,
+  );
+  if (!fresh) return;
+  fresh.classList.add('skills-switch-row--was');
+  void fresh.offsetWidth; // the old position is drawn first, so the change animates
+  fresh.classList.remove('skills-switch-row--was');
+}
+
+/**
+ * Runs a change to the draft, then draws the form again where it was. Closing a picker page
+ * (by picking from it) goes back to where the form was.
+ */
 const changeDraft = (change) => (element) => {
-  if (!state.skillDraft) return;
-  const scrollY = window.scrollY;
-  change(state.skillDraft, element);
+  const draft = state.skillDraft;
+  if (!draft) return;
+  const onPage = PAGE_PICKERS.includes(draft.picker);
+  let scrollY = window.scrollY;
+  const tapped =
+    element && element.getAttribute && element.getAttribute('role') === 'switch'
+      ? switchKey(element)
+      : '';
+  change(draft, element);
+  if (onPage && !draft.picker) scrollY = draft.formScroll;
   renderSkillForm();
   window.scrollTo(0, scrollY);
+  if (tapped) slideSwitch(tapped);
 };
 
 /** Runs a change to the tracker's view, then draws it again. */
@@ -143,16 +174,16 @@ function switchType(draft, button) {
 }
 
 /**
- * Opens or closes one of the pickers. The skills picker is a page of its own (SK-T): it opens
- * at the top and closes back to where the form was.
+ * Opens or closes one of the pickers, each a page of its own (SK-T; medicines and guidelines as
+ * well since 21 Dec 2026): it opens at the top and closes back to where the form was.
  */
 function togglePicker(button) {
   const draft = state.skillDraft;
   if (!draft) return;
   const name = button.dataset.picker;
   const opening = draft.picker !== name;
-  if (opening && name === 'skill') draft.formScroll = window.scrollY;
-  const scrollY = name === 'skill' ? (opening ? 0 : draft.formScroll) : window.scrollY;
+  if (opening && PAGE_PICKERS.includes(name)) draft.formScroll = window.scrollY;
+  const scrollY = PAGE_PICKERS.includes(name) ? (opening ? 0 : draft.formScroll) : window.scrollY;
   draft.picker = opening ? name : '';
   draft.pickedDrug = '';
   renderSkillForm();
@@ -173,18 +204,11 @@ function setPatientField(draft, button) {
   if (field === 'ageBand' && draft.patient.ageBand !== CHILD_BAND) draft.patient.childBand = '';
 }
 
-/** Flips "Deviated?" on a guideline used. */
-function flipGuidelineFlag(draft, button) {
-  const { guideline, flag } = button.dataset;
-  const flags = { ...guidelineFlags(draft, guideline) };
-  flags[flag] = !flags[flag];
-  draft.flags[guideline] = flags;
-}
-
 /** The text typed in a draft, to check for anything that may identify someone (SK-AD). */
 const typedTexts = (draft) => [
   draft.patient.complaint,
   draft.notes,
+  draft.lesson,
   ...draft.skills.map((item) => `${item.complication || ''} ${item.id ? '' : item.name}`),
   ...draft.meds.map((medicine) => (medicine.card ? '' : medicine.medicine)),
   ...Object.values(draft.flags).map((flags) => flags.why || ''),
@@ -563,8 +587,7 @@ export const skillsClickActions = {
   'skills-remove-guideline': changeDraft((draft, button) => {
     draft.extraGuidelines = draft.extraGuidelines.filter((id) => id !== button.dataset.guideline);
   }),
-  'skills-guideline-flag': changeDraft(flipGuidelineFlag),
-  // Guidelines to learn (SK-AL): "Learn this too" on a used one, × on the list, and its search.
+  // Guidelines to learn (SK-AL): "Add to learn" on a used one, × on the list, and its search.
   'skills-learn-toggle': changeDraft((draft, button) =>
     toggleLearn(draft, button.dataset.guideline),
   ),
@@ -590,6 +613,7 @@ export function skillsInput(target) {
   const index = Number(target.dataset.index);
   if (field === 'complaint') draft.patient.complaint = target.value;
   if (field === 'notes') draft.notes = target.value;
+  if (field === 'lesson') draft.lesson = target.value;
   if (field === 'debrief-note') draft.debrief.notes[index].text = target.value;
   if (field === 'complication') draft.skills[index].complication = target.value;
   if (field === 'medicine-note') typeMedicineNote(index, target.value);

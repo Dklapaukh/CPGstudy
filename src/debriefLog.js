@@ -94,6 +94,8 @@ export function debriefLog(record, { writerSide, doneBy }) {
     // Guidelines to learn (SK-AL), only when there are some, so a debrief saved before them
     // reads as unchanged.
     ...(learn.length ? { learn } : {}),
+    // The lesson for the team (owner, 21 Dec 2026), only when written.
+    ...(record.lesson ? { lesson: record.lesson } : {}),
   };
 }
 
@@ -179,6 +181,8 @@ export function entryFromDebrief(item, me) {
   const learn = learnIds(log.learn);
   if (learn.length) record.learn = learn;
   if (notes) record.notes = notes;
+  const lesson = String(log.lesson || '').slice(0, MAX_SKILL_LOG_NOTES);
+  if (lesson) record.lesson = lesson;
   return record;
 }
 
@@ -254,6 +258,7 @@ export function debriefFormFields(item, me) {
     guidelines,
     learn: debriefGuidelines(item).learn,
     notes: Array.isArray(item.body.notes) ? item.body.notes : [],
+    lesson: String(log.lesson || ''),
   };
 }
 

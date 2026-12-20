@@ -154,13 +154,19 @@ test('the guidelines start folded with their count, and open (SK-V)', async () =
   assert.ok(withText('.skills-guideline-link', 'Cardiac Arrest'), 'IO links to 3.14');
 });
 
-test('guidelines to learn: a used one with Learn this too, or any one on its own (SK-AL)', async () => {
+test('guidelines to learn: a used one with Add to learn, or any one on its own (SK-AL)', async () => {
   const fold = $('[data-action="skills-learn-open"]');
   assert.match(fold.textContent, /Guidelines to learn\D*0/);
   await tap($('[data-action="skills-learn-toggle"][data-guideline="cpg-3-14"]'));
   await tap($('[data-action="skills-learn-open"]'));
   assert.match($('#skills-learn-body').textContent, /Cardiac Arrest\s*Used/);
+  const usedItem = withText('#skills-guidelines-body .skills-item', 'Cardiac Arrest');
+  assert.match(usedItem.textContent, /Add to learn/, 'worded as the Guidelines section is');
+  assert.doesNotMatch(usedItem.textContent, /Deviated/, 'a note in place of Deviated?');
+  assert.equal(usedItem.querySelector('[data-skills-text="why"]').placeholder, 'Add note');
   await tap($('[data-action="skills-picker"][data-picker="learn"]'));
+  assert.ok($('.skills-picker-page'), 'Add a guideline to learn opens a page, as Choose skills');
+  assert.equal($('.skills-log-form'), null);
   await tap($('[data-action="skills-add-learn"][data-guideline="cpg-1-9"]'));
   assert.match($('[data-action="skills-learn-open"]').textContent, /Guidelines to learn\D*2/);
   assert.match(
@@ -172,6 +178,7 @@ test('guidelines to learn: a used one with Learn this too, or any one on its own
 
 test('a medicine is its name and indication, with an optional note and no dose (SK-AN)', async () => {
   await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
+  assert.match($('.skills-picker-page h1').textContent, /Find a medicine/, 'a page of its own');
   const searchBox = $('#skills-medicine-search');
   searchBox.value = 'adren';
   searchBox.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
@@ -183,7 +190,11 @@ test('a medicine is its name and indication, with an optional note and no dose (
   assert.match($('.skills-picker-drug').textContent, /Adrenaline: pick the indication/);
   await tap(withText('[data-action="skills-add-medicine"]', 'Anaphylaxis'));
   const item = $('.skills-item--medicine');
-  assert.match(item.textContent, /Adrenaline\s*Anaphylaxis/);
+  assert.match(
+    item.textContent,
+    /Adrenaline›for Anaphylaxis/,
+    'the indication under the name, with the arrow',
+  );
   assert.equal($('[data-skills-text="dose"]'), null, 'no dose (SK-AN)');
   assert.doesNotMatch(item.textContent, /Repeated|Authorisation|Improved|deviation/);
   await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
@@ -193,7 +204,9 @@ test('a medicine is its name and indication, with an optional note and no dose (
   await sleep(400);
   await tap($('[data-action="skills-pick-drug"]'));
   assert.deepEqual(
-    $$('.skills-picker .picker-row__title').map((title) => title.textContent),
+    $$('.skills-picker .skills-indication > span').map((title) =>
+      title.textContent.replace('for ', ''),
+    ),
     ['Myocardial ischaemia', 'STEMI'],
     'indications from the drug’s own guideline (SK-AG)',
   );
@@ -211,7 +224,10 @@ test('a medicine is its name and indication, with an optional note and no dose (
 
 test('the patient details: complaint, status, outcome, then status at hospital (SK-F)', async () => {
   assert.doesNotMatch($('.skills-patient').textContent, /Clinical desk/, 'removed (SK-AJ)');
-  typeInto($('[data-skills-text="complaint"]'), 'Bee sting');
+  const complaint = $('[data-skills-text="complaint"]');
+  assert.equal(complaint.placeholder, 'Working impression');
+  assert.ok(complaint.classList.contains('skills-field'), 'one outlined text box');
+  typeInto(complaint, 'Bee sting');
   await tap($('[data-action="skills-patient"][data-field="statusScene"][data-value="2"]'));
   assert.equal($('[data-field="statusHospital"]'), null, 'not asked before the outcome');
   typeInto($('#skills-outcome'), 'ed');
@@ -226,6 +242,9 @@ test('the patient details: complaint, status, outcome, then status at hospital (
 
 test('saving uploads the skills and medicines but keeps the patient on the phone (SK-K)', async () => {
   typeInto($('[data-skills-text="notes"]'), 'Crew swap halfway');
+  assert.match($('#skills-form-lesson').textContent, /Lesson for the team\?/);
+  assert.match($('.skills-log-form').textContent, /worth sharing with your clinical leaders/);
+  typeInto($('[data-skills-text="lesson"]'), 'Pre-draw the adrenaline');
   await tap($('[data-action="skills-save"]'));
   assert.ok($('.skills-screen'));
   assert.match($('.skills-message').textContent, /Saved/);
@@ -240,6 +259,7 @@ test('saving uploads the skills and medicines but keeps the patient on the phone
   assert.equal(record.meds[0].note, 'Second dose at 5 min', 'a medicine’s note syncs (SK-AN)');
   assert.equal(record.meds[0].dose, undefined, 'no dose (SK-AN)');
   assert.equal(record.notes, 'Crew swap halfway', 'Additional notes sync (SK-AJ)');
+  assert.equal(record.lesson, 'Pre-draw the adrenaline', 'the lesson for the team syncs');
   assert.doesNotMatch(stored[id].n, /Bee sting|statusScene|child/);
   const onPhone = JSON.parse(localStorage.getItem(SKILL_PATIENTS_KEY));
   assert.equal(onPhone[ALEX.userId][id].complaint, 'Bee sting');
@@ -475,7 +495,7 @@ test('the medicines follow the ATP being studied to, set in Settings (AC-J)', as
   await sleep(400);
   await tap($('[data-action="skills-pick-drug"]'));
   await tap(withText('[data-action="skills-add-medicine"]', 'Anaphylaxis'));
-  assert.match($('.skills-item--medicine').textContent, /Adrenaline\s*Anaphylaxis/);
+  assert.match($('.skills-item--medicine').textContent, /Adrenaline›for Anaphylaxis/);
   location.hash = 'settings';
   await sleep(30);
   choose($('#settings-practice-level'), '');
