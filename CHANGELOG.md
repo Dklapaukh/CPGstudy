@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 35: batch drafting agreed (RL-AW to RL-AZ); first draft 3.9 in `content/related-drafts.yaml`,
+  with a test that every quoted reason is still in its guideline (`scripts/relatedCheck.js`).
 - 2026-12-20: Feature 35 docs: 14.33 Naloxone worked example completes the calibration set; principle 8 for medicine pages
   (Used in, few tiles, Not given in, Reverses; RL-AR to RL-AV).
 - 2026-12-20: Docs for AC-J (skills-log.md, list-and-settings.md, medicine-test.md); plan 8.4 item 29 updated.

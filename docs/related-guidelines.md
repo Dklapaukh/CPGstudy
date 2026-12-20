@@ -10,10 +10,10 @@ Ventricular Tachycardia because it writes "VT", not the title.
 
 Feature 35 replaces the automatic lists with lists drafted by AI and reviewed by people.
 
-**State (20 Dec 2026): calibration set agreed (3.8, 3.14, 2.1, 4.4, 5.5, 1.18 and 14.33).** Nothing
-in the app has changed yet. Claude drafted one guideline at a time with the owner; each correction
-became a principle or a worked example in the drafting guide below. Next, the rest are drafted in
-batches and reviewed by editors in the editor page.
+**State (20 Dec 2026): calibration set agreed (3.8, 3.14, 2.1, 4.4, 5.5, 1.18 and 14.33); batch
+drafting agreed (RL-AW to RL-AZ).** Nothing in the app has changed yet. Claude drafted one guideline
+at a time with the owner; each correction became a principle or a worked example in the drafting
+guide below. The first batch draft, 3.9, is in `content/related-drafts.yaml`; see "Batch drafting".
 
 ## What a related list holds (planned)
 
@@ -393,6 +393,61 @@ warning is about opiates and is on the fentanyl page); 1.16 Oxygen (14.33 holds 
 severe hypoxia takes precedence"). 14.33's "suspected" and 5.5 and 5.6's "strongly suspected" are
 not reported (RL-AV).
 
+## Batch drafting (agreed 20 Dec 2026)
+
+**Order (RL-AW): cluster by cluster, starting next to the worked examples; medicine pages last.**
+Medicine pages come after every condition list, because their "Used in" row is built from the
+reviewed medicines rows (RL-AR).
+
+| Batch | Cluster                                | Guidelines                                                              |
+| ----- | -------------------------------------- | ----------------------------------------------------------------------- |
+| 1     | Dysrhythmias                           | 3.7, 3.9, 3.10, 3.19, 3.11, 3.12, 3.15, 3.17                            |
+| 2     | Chest pain and shock                   | 3.2, 3.3, 3.16, 3.4, 3.5, 3.6, 3.13, 3.18                               |
+| 3     | Breathing and allergy                  | 2.2, 2.3, 2.5, 2.6, 2.7, 2.8, 2.9, 12.12, 12.4                          |
+| 4     | Major trauma                           | 4.22, 4.2, 4.5, 4.23, 4.9, 4.10, 4.16, 4.17, 4.18                       |
+| 5     | Poisoning, metabolic and behaviour     | 5.2, 5.3, 5.4, 5.6, 5.7, 5.1, 5.8, 12.16                                |
+| 6     | Limbs, wounds and pain                 | 4.11 to 4.15, 4.19, 4.20, 4.21, 1.19                                    |
+| 7     | Airway, oxygen and dissociation        | 9.2, 9.3, 9.4, 9.6, 9.7, 1.16, 1.27                                     |
+| 8     | Infection                              | 6.2, 6.3, 6.4, 6.6, 6.7, 6.8, 6.10, 6.9                                 |
+| 9     | Neurology                              | 12.6, 12.7, 12.8, 13.6, 13.9, 13.8, 12.1                                |
+| 10    | Birth and pregnancy                    | 8.1 to 8.8, 7.3                                                         |
+| 11    | Environment, bleeding and fluid loss   | 11.1 to 11.4, 12.15, 12.14, 12.3, 12.13                                 |
+| 12    | Mental health and consent              | 10.1 to 10.6, 1.4, 1.5, 1.24                                            |
+| 13    | Other presentations and patient groups | 12.5, 13.2, 13.7, 13.3, 12.2, 12.11, 12.9, 12.10, 7.1, 7.2              |
+| 14    | End of life and assessment             | 1.13, 1.14, 1.15, 1.17, 1.26, 1.10, 1.20                                |
+| 15    | Chapter 1 general and operational      | 1.1, 1.2, 1.3, 1.6, 1.7, 1.8, 1.9, 1.11, 1.12, 1.22, 1.23, 1.25         |
+| 16–20 | Medicine pages                         | the 45 left, about nine a batch, grouped by the clusters that give them |
+
+**All drafted without waiting for review (RL-AX).** Claude drafts the batches one after another in
+this order, over as many chats as it takes, and the owner reviews whenever convenient. Because no
+batch waits for the last one's review, a correction from review is applied to every draft not yet
+reviewed: Claude adds it to the drafting guide and rechecks the drafts it touches.
+
+**How a draft is written.** Each guideline is read with `npm run -s guideline -- <number>`, and every
+candidate's own text is checked with `--find` before it is included. A draft entry in
+`content/related-drafts.yaml` holds the tiles (target, label, reason, the exact guideline words each
+rests on, and a close-call or clinical-knowledge flag), the medicines row, the "Not given here" and
+reversal lines with their words, notes for the reviewer, the Left out list with reasons, and the
+cut order. `tests/relatedDrafts.test.js` (with `scripts/relatedCheck.js`) fails if a target does not
+exist, a label is unknown, a medicine without a page is unmarked, or any quoted words are not in
+their guideline (the fidelity check, RL-Z).
+
+**Reviewing (RL-AY: the owner alone for now).** Planned in the editor page: each list drawn as the card
+learners will see (ED-G), with each tile's quoted words under it (tapping them opens the guideline
+there); Keep, Change or Remove on every tile and line, with no "approve all", so a list counts as
+reviewed only when every item has a choice; close calls first; "Left out by the draft" with its
+reasons and "Add as a tile" on each; "+ Add a guideline" (checked CPG number); and a verdict (Use as
+it is, Small changes, Needs redrafting) with "Anything unsafe or wrong?". A review is saved in the
+`edits` table as `related|<guideline id>` (today's daily sync drops kinds it does not know, so the
+live app is unaffected until the new sync is released).
+
+**Into the app (RL-AZ).** The daily sync copies agreed lists into `content/related-reviewed.yaml`
+(the readable record) and `content/related-reviewed.js` (what the app loads). A guideline's card
+shows its reviewed list once agreed and released; guidelines not yet reviewed keep the automatic
+five from `content/related.js`, which also stays for the guideline quiz, the sort quiz and the
+editor's questions. Medicine pages switch only when every condition list is reviewed. When a CPG
+update removes the words a reason rests on, the list goes under "Needs review", as card edits do.
+
 ## Evidence
 
 - Contrasts (principle 3): Hatala, Brooks & Norman 2003, Adv Health Sci Educ 8:17–26
@@ -486,18 +541,32 @@ not reported (RL-AV).
   (Lavonas et al. 2023, Circulation 148:e149–e184). Against the rejected 5.6 tile: death after
   refusing transport following prehospital reversal is rare in heroin series (Vilke et al. 2003, Acad
   Emerg Med 10:893–896; Wampler et al. 2011, Prehosp Emerg Care 15:320–324).
+- Batch order (RL-AW): transfer is most reliable to cases close to the learnt one (Barnett & Ceci
+  2002, Psychol Bull 128:612–637), so drafting starts next to the worked examples; experts organise
+  knowledge by clinical presentation (Mandin et al. 1997, Acad Med 72:173–179; Bordage & Lemieux
+  1991, Acad Med 66:S70–S72), and reviewing a cluster together puts its contrasts side by side
+  (Kang & Pashler 2012, above).
+- All at once (RL-AX): feedback works best when it comes soon and is specific (Hattie & Timperley
+  2007, Rev Educ Res 77:81–112). Drafting everything first gives that up, so corrections are applied
+  back over the drafts not yet reviewed. Sustained checking loses accuracy within about 15 minutes
+  (Warm, Parasuraman & Matthews 2008, Hum Factors 50:433–441), so reviewing goes best a few lists
+  at a sitting.
+- Review format (RL-AY): people checking automated output both accept its errors and miss what it
+  left out (automation bias: Skitka, Mosier & Burdick 1999, Int J Hum Comput Stud 51:991–1006;
+  Goddard, Roudsari & Wyatt 2012, J Am Med Inform Assoc 19:121–127), more so when checking is hard
+  (Lyell & Coiera 2017, J Am Med Inform Assoc 24:423–431); hence quoted words beside each reason, a
+  choice on every item and the Left out list shown. A second independent reviewer catches more
+  (single data extraction made more errors than double: Buscemi et al. 2006, J Clin Epidemiol
+  59:697–703), which is the case for adding editors later.
 
 ## Later
 
-- Review in the editor page: editors keep, remove or add links and reasons, synced into the repo
-  like card edits; the build reads the reviewed lists.
+- More reviewers (RL-AY): other editors, independently, once the owner is ready to add them.
 - See how people use the card (owner, 14 Dec 2026: "if this becomes a commonly used feature we'll
   need to see how people are using it"), for example by counting opens and adds per tile, before
   changing the order.
 - Possible: a "study this group" option from groups of guidelines that link to each other, and
   groupings by patient presentation (owner, RL-V), for example wheeze: 2.1, 2.2, 2.9, 3.6, 12.12.
-- Fidelity check (RL-Z): once the reviewed lists are data, each reason carries the guideline words
-  it rests on, and a test fails when a CPG update removes them, so the reason is reviewed again.
 - Quiz questions from contrast tiles (RL-Y): wanted, but only with a solid review process for
   AI-written questions; not started.
 - Practice level (RL-AA): how lists adjust to the learner's practice level is still to be worked
@@ -643,3 +712,20 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
   in") and C (a Reverses line naming 1.18 and the eight other guidelines that give opiates).
 - RL-AV (owner, 20 Dec 2026, Q5 "agree no"): 14.33's "suspected" against 5.5 and 5.6's "strongly
   suspected" is not added to the possible report.
+- RL-AW (owner, 20 Dec 2026, option A): draft cluster by cluster, starting with the dysrhythmias next
+  to 3.8 and 3.14, then the other clusters holding a worked example, then the rest by clinical
+  stakes; chapter 1's general guidelines last of the conditions; medicine pages after every
+  condition list. The options were B (the most common presentations first) and C (the CPG's own
+  chapter order).
+- RL-AX (owner, 20 Dec 2026, "I'm happy to do them all at once if it can be done reasonably
+  efficiently"): all 173 lists are drafted in order without waiting for review, and corrections from
+  review are applied back over the drafts not yet reviewed (Claude's reading of the answer). The
+  options were A (about 8 a batch, each waiting for the last batch's corrections), B (4 or 5) and C
+  (a whole chapter).
+- RL-AY (owner, 20 Dec 2026, "Just me at this stage"): the owner reviews every list. The options were
+  A (two editors independently, the owner settling disagreements), B (one editor, then the owner)
+  and C (one editor, the owner seeing only flagged lists).
+- RL-AZ (owner, 20 Dec 2026, option A): a reviewed list replaces a guideline's automatic five once
+  agreed and released; unreviewed guidelines keep the automatic five; medicine pages switch when
+  every condition list is reviewed. The options were B (switch everything at once) and C (hide the
+  card on unreviewed guidelines).
