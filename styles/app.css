@@ -111,7 +111,8 @@ button,
 .streak-button,
 .tab-bar__tab,
 .quiz-link-button,
-.rating-pill {
+.rating-pill,
+a.medicine-chip {
   transition: transform var(--motion-press) var(--motion-ease);
 }
 button:not(:disabled):active,
@@ -122,7 +123,8 @@ button:not(:disabled):active,
 .streak-button:active,
 .tab-bar__tab:active,
 .quiz-link-button:active,
-.rating-pill:active {
+.rating-pill:active,
+a.medicine-chip:active {
   transform: scale(var(--press-scale));
 }
 /* Shared everyday movements: a small grow-and-settle, and arriving from just above. */
@@ -2266,6 +2268,107 @@ td.table-cell--coloured {
   color: var(--colour-accent-text);
   font-weight: 600;
   cursor: pointer;
+}
+/*
+ * A reviewed list (feature 35): tiles under their labels, each across the card with its reason,
+ * then the medicines row as small chips and the "Not given here" and reversal lines.
+ */
+.related-group {
+  margin: 1rem 0 0.5rem;
+  color: var(--colour-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.related-panel__hint + .related-group {
+  margin-top: 0.2rem;
+}
+/* One tile per row: the number chip on the left, the title, status and reason beside it. */
+.related-list--reviewed {
+  grid-template-columns: 1fr;
+}
+.related-list--reviewed .related-item__link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  column-gap: 0.75rem;
+  padding-right: 2.8rem;
+}
+.related-list--reviewed .related-chip {
+  grid-row: span 4;
+  width: 2.7rem;
+  height: 2.7rem;
+  font-size: 0.8rem;
+}
+.related-list--reviewed .related-item__link b {
+  margin-top: 0.1rem;
+}
+.related-list--reviewed .related-item .queue-add-button {
+  top: 0.6rem;
+}
+.related-item__why {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.related-item__known {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--colour-muted);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+.related-item--done .related-item__known {
+  color: #fff;
+}
+.related-row {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--colour-line);
+}
+.related-row__heading {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+.medicine-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.medicine-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1.5px solid var(--colour-green);
+  border-radius: 999px;
+  color: var(--colour-accent-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.medicine-chip--no-page {
+  border-style: dashed;
+  border-color: var(--colour-line);
+  color: var(--colour-text);
+  font-weight: 500;
+}
+.medicine-chip small {
+  color: var(--colour-muted);
+  font-size: 0.72rem;
+}
+.related-lines {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.related-lines li + li {
+  margin-top: 0.4rem;
 }
 /* The ✓ right after adding, and the home card's count the next time it shows (plan 14
    item 11; the redraw pattern in docs/motion.md). */

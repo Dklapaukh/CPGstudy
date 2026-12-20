@@ -1,8 +1,11 @@
 /*
  * The related-guideline panel for the guideline screen, and the Learn next (review
  * queue) screen.
- * Drawn from the state. Depends on state.js, guidelines.js, logic.js, queue.js, related.js,
- * queueState.js and content/related.js. Does not import the guideline screen (it imports us).
+ * Drawn from the state. A guideline with a reviewed list (content/related-reviewed.js, feature
+ * 35) shows it, drawn by relatedMarkup.js; the others keep the automatic five (RL-AZ).
+ * Depends on state.js, guidelines.js, logic.js, queue.js, related.js, relatedLists.js,
+ * queueState.js, relatedMarkup.js, content/related.js and content/related-reviewed.js.
+ * Does not import the guideline screen (it imports us).
  */
 import { state } from '../state.js';
 import { guidelines, guidelineById } from '../guidelines.js';
@@ -11,6 +14,9 @@ import { queueProgress, queueRoom } from '../queue.js';
 import { rankRelated } from '../related.js';
 import { getQueue } from '../queueState.js';
 import { relatedLinks } from '../../content/related.js';
+import { relatedReviewed } from '../../content/related-reviewed.js';
+import { reviewedListFor, usedInFor } from '../relatedLists.js';
+import { reviewedPanelHtml, RELATED_STATUS_TEXT, RELATED_STATUS_CLASS } from './relatedMarkup.js';
 import { takeJustChanged, justChangedClass } from '../motion.js';
 import {
   STATUS,
@@ -24,11 +30,7 @@ import { guidelinePickerHtml } from './guidelinePickerView.js';
 
 const app = document.getElementById('app');
 
-const STATUS_TEXT = {
-  [STATUS.INCOMPLETE]: 'Incomplete',
-  [STATUS.REVIEW]: 'To revisit',
-  [STATUS.COMPLETE]: 'Done',
-};
+const STATUS_TEXT = RELATED_STATUS_TEXT;
 const STATUS_DOT_CLASS = {
   [STATUS.INCOMPLETE]: '',
   [STATUS.REVIEW]: ' status-dot--review',
@@ -40,8 +42,17 @@ function statusDotHtml(status) {
   return `<i class="status-dot${STATUS_DOT_CLASS[status]}"></i>`;
 }
 
+/** A guideline's reviewed list, or null when it keeps the automatic five (RL-AZ). */
+const reviewedList = (guideline) => reviewedListFor(guideline, relatedReviewed, guidelines);
+
 /** The related guidelines to show for one guideline: [{ id, reason }] (unknown ids dropped). */
 function relatedItems(guidelineId) {
+  const reviewed = reviewedList(guidelineById(guidelineId));
+  if (reviewed) {
+    return (reviewed.tiles || [])
+      .filter((tile) => guidelineById(tile.to))
+      .map((tile) => ({ id: tile.to }));
+  }
   const ranked = rankRelated(relatedLinks[guidelineId] || [], state.entries);
   return ranked.filter((item) => guidelineById(item.id));
 }
@@ -76,13 +87,6 @@ function addButtonHtml(guideline, queue) {
     title="${escapeHtml(label)}"${disabled}><span aria-hidden="true">${icon}</span></button>`;
 }
 
-// A related tile's look for each status: an empty slot, a To revisit outline, a Done sticker (RG-B).
-const RELATED_STATUS_CLASS = {
-  [STATUS.INCOMPLETE]: 'related-item--todo',
-  [STATUS.REVIEW]: 'related-item--review',
-  [STATUS.COMPLETE]: 'related-item--done',
-};
-
 /**
  * One related guideline as a tile: a round chip with its number in its own colour, the title,
  * the status and the add button. Only the best match (`isWide`, across the row) says why it is
@@ -110,13 +114,10 @@ function relatedItemHtml(item, queue, isWide) {
  */
 function relatedPanelHtml(guideline, queue) {
   const items = relatedItems(guideline.id);
+  const reviewed = reviewedList(guideline);
+  if (reviewed) return reviewedCardHtml(guideline, reviewed, items, queue);
   if (!items.length) return '';
-  const canAddMore =
-    queueRoom(queue) > 0 && items.some((item) => !queue.some((q) => q.id === item.id));
-  const addAll = canAddMore
-    ? `<button class="queue-add-all-button" type="button" data-action="add-all-to-queue"
-      aria-label="Add all related guidelines to Learn next">Add all</button>`
-    : '';
+  const addAll = addAllHtml(items, queue);
   const done = items.filter((item) => getStatus(state.entries, item.id) === STATUS.COMPLETE).length;
   return `<section class="related-panel" aria-labelledby="related-heading">
     <div class="related-panel__head"><p class="related-panel__eyebrow">Up next · because you read ${escapeHtml(guideline.n)}</p>${addAll}</div>
@@ -127,6 +128,27 @@ function relatedPanelHtml(guideline, queue) {
       Tap + to add one to Learn next.</p>
     <ul class="related-list">${items.map((item, i) => relatedItemHtml(item, queue, i === 0)).join('')}</ul>
     </section>`;
+}
+
+/** "Add all" by the Up next line while any of `items` can still be added (UR-G), or nothing. */
+function addAllHtml(items, queue) {
+  const canAddMore =
+    queueRoom(queue) > 0 && items.some((item) => !queue.some((q) => q.id === item.id));
+  return canAddMore
+    ? `<button class="queue-add-all-button" type="button" data-action="add-all-to-queue"
+      aria-label="Add all related guidelines to Learn next">Add all</button>`
+    : '';
+}
+
+/** The card for a reviewed list (feature 35), with the study app's + buttons and statuses. */
+function reviewedCardHtml(guideline, list, items, queue) {
+  const usedIn = usedInFor(guideline.id, relatedReviewed, guidelines);
+  return reviewedPanelHtml(guideline, list, usedIn, {
+    guidelineById,
+    statusOf: (id) => getStatus(state.entries, id),
+    addButtonHtml: (related) => addButtonHtml(related, queue),
+    addAllHtml: addAllHtml(items, queue),
+  });
 }
 
 /** One guideline in the review queue, ticked when done; one just added from the picker arrives. */

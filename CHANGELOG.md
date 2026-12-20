@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 35: a guideline with a reviewed list (`content/related-reviewed.js`, empty for now) shows it in its
+  Related guidelines card: labelled tiles with reasons, medicine chips, Not given and reversal lines.
 - 2026-12-20: Feature 35: drafts split into one file per batch (`content/related-drafts/`), with
   `scripts/check-related-drafts.js` to check one file while drafting.
 - 2026-12-20: Feature 35: batch drafting agreed (RL-AW to RL-AZ); first draft 3.9 in `content/related-drafts.yaml`,

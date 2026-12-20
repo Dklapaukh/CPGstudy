@@ -479,6 +479,54 @@ test('the related guidelines card: "Up next" line, round number chips and a set 
   await sleep(30);
 });
 
+test('a reviewed list replaces the automatic five: labelled tiles, medicines and lines (feature 35)', async () => {
+  const { relatedReviewed } = await import('../content/related-reviewed.js');
+  relatedReviewed['cpg-3-9'] = {
+    tiles: [
+      { to: 'cpg-3-8', label: 'can-look-like-this', reason: 'Treat it as VT if unsure' },
+      {
+        to: 'cpg-3-7',
+        label: 'used-together',
+        reason: 'Its grade decides',
+        clinicalKnowledge: true,
+      },
+    ],
+    medicines: [{ page: 'cpg-14-2' }, { name: 'Oxygen', noPage: true }],
+    notGiven: [{ medicine: 'cpg-14-23', reason: 'not in this test' }],
+    reversal: { medicine: 'cpg-14-33', reason: 'If opiates cause too much effect' },
+  };
+  relatedReviewed['cpg-14-2'] = { tiles: [{ to: 'cpg-3-9', label: 'used-together', reason: 'x' }] };
+  dom.window.location.hash = '#cpg-3-9';
+  await sleep(30);
+  assert.deepEqual(
+    $$('.related-group').map((heading) => heading.textContent),
+    ['Used together', 'Can look like this'],
+    'tiles grouped under their labels, Used together first',
+  );
+  assert.deepEqual(
+    $$('.related-item a').map((link) => link.getAttribute('href')),
+    ['#cpg-3-7', '#cpg-3-8'],
+  );
+  assert.equal($('.related-item__why').textContent, 'Its grade decides', 'each tile says why');
+  assert.ok($('.related-item__known'), 'a clinical-knowledge link is marked so');
+  assert.equal($('.set-ring').getAttribute('aria-label'), '0 of 2 related guidelines done');
+  assert.ok($('.related-item .queue-add-button'), 'each tile keeps its + for Learn next');
+  assert.equal($('.medicine-chips a[href="#cpg-14-2"]').textContent, 'Adenosine');
+  assert.match($('.medicine-chip--no-page').textContent, /Oxygen\s+no medicine page/);
+  assert.match($('.related-lines').textContent, /Ketamine: not in this test/);
+  assert.match($('.related-panel').textContent, /If opiates cause too much effect\s+Naloxone/);
+  click($('[data-action="add-all-to-queue"]'));
+  assert.equal($$('.queue-add-button--listed').length, 2, '"Add all" adds the reviewed tiles');
+  $$('.queue-add-button--listed').forEach((button) => click(button));
+  dom.window.location.hash = '#cpg-14-2';
+  await sleep(30);
+  assert.equal($('.related-group'), null, 'a medicine page waits for every condition list (RL-AZ)');
+  delete relatedReviewed['cpg-3-9'];
+  delete relatedReviewed['cpg-14-2'];
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Learn next row opens the Learn next screen, where a guideline can be removed', async () => {
   dom.window.location.hash = '';
   await sleep(30);
