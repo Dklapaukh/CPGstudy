@@ -87,6 +87,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 | 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; waiting for the owner on the preview; drafting batches 1 to 20 goes on in `content/related-drafts/` |
+| 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); the two new tables wait for 8.4 item 31 |
 
 ### 8.2 Decisions
 
@@ -95,7 +96,7 @@ comments: list and queue (L to S, R4, R8) in `list-and-settings.md`; PDF and upd
 V, Y, R13) in `content-updates.md`; medicines quiz (E, Z1 to Z22, GM-A) in `medicines-quiz.md`;
 guideline quiz (Z12 to Z16, PG-) in `guideline-quiz.md`; MT- in `medicine-test.md`; MV-, SC-G in
 `manager.md`; ED-, SC-D in `editor.md`; ST- in `streak-and-stats.md`; SB- in `supabase.md`; SEC- in `security.md`; SC- in `scenarios.md`;
-SC-K, SC-N to SC-U in `scenario-variations.md`; NV- in `navigation.md`; AJ- in `anonymised-jobs.md`; C2, C4, C5 in `backend.md`.
+SC-K, SC-N to SC-U in `scenario-variations.md`; NV- in `navigation.md`; AJ- in `anonymised-jobs.md`; CS- in `custom-scenarios.md`; C2, C4, C5 in `backend.md`.
 
 Decisions across the whole app:
 
@@ -153,6 +154,24 @@ says it is done.
     question: ignore those rows, they go with the release). Review
     lists whenever convenient (RL-AX); after the release, each agreed list shows on its guideline
     the next morning.
+
+**Custom verbal scenarios and run codes (feature 36)**
+
+31. Before trying feature 36 on the preview, add its two new tables to Supabase (nothing the live
+    app uses changes; Claude's own attempt was blocked as a change to the live database): either
+    tell Claude in chat "yes, apply the feature 36 migration to Supabase", or do it yourself:
+    Supabase › SQL Editor › New query, paste the whole of `supabase/schema.sql` (on the `dev`
+    branch) and press Run (safe to repeat). Check with
+    `select table_name from information_schema.tables where table_name in ('run_codes', 'custom_scenarios');`:
+    two rows back means it is in.
+32. Then on the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, with a second
+    person (or a second account in another browser): Activities › Verbal scenarios. (a) **+ Write
+    your own**: fill in the form, tick "It's made up", keep "Suggest it for the bank" ticked,
+    Save and run it, then Finish and save a run. (b) On the other phone, **Show my code**; on
+    the first, run any scenario, Finish, **Save this run to › Someone else**, type the code (it
+    says "Saving to <name>.") and save; the run shows on the other phone after its next sync.
+    (c) On the editor page (preview), **Suggested by staff**: open yours, tick a level and **Add
+    to the bank**. Say "release" when happy, or send notes.
 
 **Skills log (feature 30)**
 
@@ -416,5 +435,10 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    no doses (SK-AN, 20 Dec): on `dev`, waiting for
    "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
+
+10. Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`): built on
+    `dev` 21 Dec 2026 (CS-A to CS-G): Write your own, run codes and the editor page's Suggested
+    by staff. Waiting for the owner: the database step (8.4 item 31), then a check on the preview
+    (8.4 item 32). Possible later: a QR code for the run code (CS-C), changing a written scenario.
 
 Open owner questions: none.

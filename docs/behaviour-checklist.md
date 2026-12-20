@@ -199,3 +199,15 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   `tests/skillsLog.test.js`, `tests/skillsTab.test.js`). A guideline page lists the verbal scenarios that use it, three
   then "n more" (AC-F, `tests/app.test.js`). By hand on a phone: the
   screens look right.
+- **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an
+  account, Verbal scenarios has + Write your own: the editors' form; saving needs "It's made up"
+  ticked and every box, saves to `custom_scenarios` (Suggest it for the bank as ticked) and opens
+  the scenario to run, with its "Your own scenario" card; Your own (n) lists it and a scenario
+  someone ran with you (read by id); its writer deletes it after asking. Show my code shows a
+  6-letter code; Finish › Save this run to › Someone else shows the code box, names whose code it
+  is, refuses a wrong one and saves to them with nothing on this phone (`tests/accountSignIn.test.js`,
+  `tests/runCodes.test.js`, `tests/customScenarios.test.js`). Editor page: Suggested by staff
+  lists those waiting; one opens filled in, needs a level, and Add to the bank saves
+  `scenario|<same id>` with its levels and marks it added; Not for the bank asks, then marks it
+  declined (`tests/editor.test.js`). Database rules: `npm run check:schema`. By hand on a phone:
+  the screens look right.
