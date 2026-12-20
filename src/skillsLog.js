@@ -15,7 +15,8 @@ import {
   MAX_SKILL_LOG_TEXT,
   MAX_SKILL_LOG_NOTES,
   SUPERVISOR_LEVEL,
-  PRACTICE_LEVELS,
+  WITNESSED_LEVEL,
+  WATCHING_LEVELS,
   SKILL_LEVELS,
 } from './constants.js';
 
@@ -58,6 +59,8 @@ export function syncedRecord(draft) {
       success: skill.success,
       complication: shortText(skill.complication),
       ...(skill.level ? { level: skill.level } : {}),
+      // Who did it (owner, 21 Dec 2026): kept only when someone else did.
+      ...(draft.type === ENTRY_TYPE.JOB && skill.by === 'other' ? { by: 'other' } : {}),
     })),
     guidelines: draft.guidelines.map(({ id, deviated, why }) => ({
       id,
@@ -65,8 +68,14 @@ export function syncedRecord(draft) {
       why: shortText(why),
     })),
   };
-  // "Working under supervision" on a Job (AC-J), kept only when on.
-  if (draft.type === ENTRY_TYPE.JOB && draft.supervised) record.supervised = true;
+  // On care: "Supervised" (AC-J), kept only when on. Offsider: "Mentoring", always kept, as an
+  // offsider entry saved before the switch counts as mentoring (SK-E).
+  if (draft.type === ENTRY_TYPE.JOB && draft.crew !== 'offsider' && draft.supervised) {
+    record.supervised = true;
+  }
+  if (draft.type === ENTRY_TYPE.JOB && draft.crew === 'offsider') {
+    record.mentoring = Boolean(draft.mentoring);
+  }
   // Guidelines to learn (SK-AL): any guideline, used or not; kept only when there are some.
   const learn = learnIds(draft.learnGuidelines);
   if (learn.length) record.learn = learn;
@@ -135,25 +144,51 @@ export const isSupervised = (entry) =>
   (entry.supervised === true ||
     (entry.supervised === undefined && LEGACY_SUPERVISED_ROLES.includes(entry.role)));
 
-/** "Working under supervision" for a new Job: as the newest Job entry had it (AC-J). */
+/** "Supervised" for a new Job: as the newest Job entry had it (AC-J). */
 export function lastSupervised(logEntries) {
   const lastJob = logEntries.find((entry) => entry.type === ENTRY_TYPE.JOB);
   return lastJob ? isSupervised(lastJob) : false;
 }
 
 /**
- * The type a logged skill counts as (SK-X, SK-Y): a Job skill only observed, or supervised by
- * the learner, counts as practice, like a Simulation; anything else counts as its entry's type.
+ * Whether a Job was logged as the offsider mentoring (owner, 21 Dec 2026): its own switch, or for
+ * one saved before it, being the offsider (SK-E: "an offsider is the mentor").
+ */
+export const isMentoring = (entry) =>
+  entry.type === ENTRY_TYPE.JOB && entry.crew === 'offsider' && entry.mentoring !== false;
+
+/** "Mentoring" for a new Job: as the newest Job as the offsider had it. */
+export function lastMentoring(logEntries) {
+  const last = logEntries.find(
+    (entry) => entry.type === ENTRY_TYPE.JOB && entry.crew === 'offsider',
+  );
+  return last ? isMentoring(last) : false;
+}
+
+/**
+ * Who did a logged skill: 'other' when kept so, or for one saved before, when it was supervised or
+ * observed (the learner was watching); otherwise 'me'.
+ */
+export const doneBy = (item) =>
+  item.by === 'other' || (item.by === undefined && WATCHING_LEVELS.includes(item.level))
+    ? 'other'
+    : 'me';
+
+/**
+ * The type a logged skill counts as: a Job skill witnessed counts as practice, like a Simulation
+ * (SK-Y); one the learner supervised counts as done on a patient (owner, 21 Dec 2026, replacing
+ * SK-X's practice); anything else counts as its entry's type.
  */
 export function countedType(entry, item) {
-  if (entry.type === ENTRY_TYPE.JOB && PRACTICE_LEVELS.includes(item.level)) {
+  if (entry.type === ENTRY_TYPE.JOB && item.level === WITNESSED_LEVEL) {
     return ENTRY_TYPE.SIMULATION;
   }
   return entry.type;
 }
 
 /**
- * Each skill's history: key -> { name?, counts by type (and supervised, SK-X), lastAny, lastReal,
+ * Each skill's history: key -> { name?, counts by type (supervised and witnessed apart, each shown
+ * with its own mark), lastAny, lastReal,
  * lastPractice (anything but talked through, for targets, SK-Z), firstAny }.
  */
 export function skillActivity(logEntries) {
@@ -163,8 +198,11 @@ export function skillActivity(logEntries) {
       const key = skillKey(item);
       const record = activity[key] || newActivity(item);
       const type = countedType(entry, item);
-      if (item.level === SUPERVISOR_LEVEL) record.counts.supervised += 1;
-      else record.counts[type] += 1;
+      if (entry.type === ENTRY_TYPE.JOB && item.level === SUPERVISOR_LEVEL) {
+        record.counts.supervised += 1;
+      } else if (entry.type === ENTRY_TYPE.JOB && item.level === WITNESSED_LEVEL) {
+        record.counts.witnessed += 1;
+      } else record.counts[type] += 1;
       record.lastAny = Math.max(record.lastAny, entry.at);
       record.firstAny = Math.min(record.firstAny, entry.at);
       if (type === ENTRY_TYPE.JOB) record.lastReal = Math.max(record.lastReal, entry.at);
@@ -181,6 +219,7 @@ export function skillActivity(logEntries) {
 function newActivity(item) {
   const counts = Object.fromEntries(TYPES.map((type) => [type, 0]));
   counts.supervised = 0;
+  counts.witnessed = 0;
   return {
     name: item.id ? '' : item.name,
     counts,
@@ -302,7 +341,7 @@ export function skillNumbers(logEntries) {
     .filter((entry) => entry.type !== ENTRY_TYPE.SCENARIO)
     .forEach((entry) => {
       entry.skills
-        .filter((item) => item.attempts > 0 && item.level !== 'observed')
+        .filter((item) => item.attempts > 0 && item.level !== WITNESSED_LEVEL)
         .forEach((item) => {
           const key = skillKey(item);
           const row = numbers[key] || {

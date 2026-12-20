@@ -17,6 +17,9 @@ import {
   logEntriesFrom,
   lastSupervised,
   isSupervised,
+  lastMentoring,
+  isMentoring,
+  doneBy,
   newEntryId,
   syncedRecord,
   cardGuidelineId,
@@ -116,7 +119,9 @@ export function startDraft({
     entryId: '',
     type,
     at: Date.now(),
-    supervised: lastSupervised(logEntries()), // "Working under supervision" (AC-J)
+    supervised: lastSupervised(logEntries()), // on care: "Supervised" (AC-J)
+    mentoring: lastMentoring(logEntries()), // the offsider: "Mentoring" (owner, 21 Dec 2026)
+    partner: null, // the second person on a Job, { id, name }, once added
     crew: 'oncare',
     setting: '',
     assessor: false,
@@ -142,16 +147,21 @@ export function startDraft({
 }
 
 /**
- * A skill as first added: one attempt, a success; as the offsider on a Job, "I supervised it"
- * (SK-X).
+ * A skill as first added: one attempt, a success, done by the learner; when mentoring as the
+ * offsider on a Job, done by the other person and "I supervised it" (SK-X).
  */
-const newSkillItem = (skill, talkedThrough, crew = '') => ({
+const newSkillItem = (skill, talkedThrough, mentoring = false) => ({
   ...skill,
   attempts: talkedThrough ? 0 : 1,
   success: !talkedThrough,
   complication: '',
-  level: !talkedThrough && crew === 'offsider' ? SUPERVISOR_LEVEL : '',
+  level: !talkedThrough && mentoring ? SUPERVISOR_LEVEL : '',
+  by: !talkedThrough && mentoring ? 'other' : 'me',
 });
+
+/** True when the draft is a Job logged as the offsider mentoring. */
+export const draftMentoring = (draft) =>
+  draft.type === ENTRY_TYPE.JOB && draft.crew === 'offsider' && Boolean(draft.mentoring);
 
 /**
  * "Repeat last entry" (SK-AD): a new entry like the newest one, its type, supervision, crew, skills
@@ -164,13 +174,14 @@ export function repeatLastEntry() {
   startDraft({ type: last.type, guidelineIds: [] });
   const draft = state.skillDraft;
   draft.supervised = isSupervised(last);
+  draft.mentoring = isMentoring(last);
   draft.crew = last.crew || 'oncare';
   draft.setting = last.setting || '';
   draft.skills = last.skills.map((item) =>
     newSkillItem(
       item.id ? { id: item.id } : { name: item.name },
       last.type === ENTRY_TYPE.SCENARIO,
-      draft.crew,
+      draftMentoring(draft),
     ),
   );
   last.meds.forEach((medicine) => {
@@ -196,10 +207,11 @@ export function editEntry(entryId) {
     entryId,
     at: entry.at,
     supervised: isSupervised(entry),
+    mentoring: isMentoring(entry),
     crew: entry.crew || 'oncare',
     setting: entry.setting || '',
     assessor: Boolean(entry.assessor),
-    skills: entry.skills.map((skill) => ({ ...skill })),
+    skills: entry.skills.map((skill) => ({ ...skill, by: doneBy(skill) })),
     meds: entry.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),
     extraGuidelines: entry.guidelines.map(({ id }) => id),
     flags,
@@ -254,8 +266,7 @@ export function addSkill({ id = '', name = '' }) {
     draft.skills.push({ ...newSkillItem(skill, false), by });
     return;
   }
-  const crew = draft.type === ENTRY_TYPE.JOB ? draft.crew : '';
-  draft.skills.push(newSkillItem(skill, draft.type === ENTRY_TYPE.SCENARIO, crew));
+  draft.skills.push(newSkillItem(skill, draft.type === ENTRY_TYPE.SCENARIO, draftMentoring(draft)));
 }
 
 /** Changes a skill's attempts by `step`, between 1 and the most allowed. */

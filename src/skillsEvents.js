@@ -28,6 +28,7 @@ import {
   markCheckSent,
   logEntries,
   skillName,
+  draftMentoring,
 } from './skillsLogState.js';
 import { identifierReason, levelName } from './skillsLog.js';
 import {
@@ -63,6 +64,7 @@ import {
   CHILD_BAND,
   IDENTIFIER_QUESTION,
   SUPERVISOR_LEVEL,
+  WITNESSED_LEVEL,
   ENTRY_TYPE_NAMES,
   DEBRIEF_DELETE_QUESTION,
 } from './constants.js';
@@ -351,7 +353,28 @@ const takeTyped = (pickerName, add) => (draft) => {
   draft.picker = '';
 };
 
-/** A Job's crew position; as the offsider, skills with no level become "I supervised it" (SK-X). */
+/**
+ * Runs a change to a Job's crew or Mentoring switch, then brings the skills in line (SK-X): once
+ * mentoring, skills you did with no step become done by the other person and "I supervised it";
+ * once not, those go back to you.
+ */
+function changeMentoring(draft, change) {
+  const before = draftMentoring(draft);
+  change();
+  const after = draftMentoring(draft);
+  if (before === after) return;
+  draft.skills.forEach((item) => {
+    if (after && item.by !== 'other' && !item.level) {
+      Object.assign(item, { by: 'other', level: SUPERVISOR_LEVEL });
+    }
+    if (!after && item.by === 'other' && item.level === SUPERVISOR_LEVEL) {
+      Object.assign(item, { by: 'me', level: '' });
+    }
+  });
+  draft.howOpen = -1;
+}
+
+/** A Job's crew position (SK-E), which shows Supervised (on care) or Mentoring (offsider). */
 function setCrew(draft, button) {
   const crew = button.dataset.crew;
   if (crew === draft.crew) return;
@@ -359,11 +382,26 @@ function setCrew(draft, button) {
     setDebriefCrew(draft, crew);
     return;
   }
-  draft.crew = crew;
-  draft.skills.forEach((item) => {
-    if (crew === 'offsider' && !item.level) item.level = SUPERVISOR_LEVEL;
-    if (crew !== 'offsider' && item.level === SUPERVISOR_LEVEL) item.level = '';
+  changeMentoring(draft, () => {
+    draft.crew = crew;
   });
+}
+
+/**
+ * Who did a skill (owner, 21 Dec 2026): one the other person did counts for you as "I supervised
+ * it" when mentoring, else witnessed; one you did starts with no step. A debrief's (SK-AK) has its
+ * other side's level set by itself.
+ */
+function setDoneBy(draft, button) {
+  const item = draft.skills[Number(button.dataset.index)];
+  const by = button.dataset.by;
+  if (item.by === by) return;
+  let level = '';
+  if (!draft.debrief && by === 'other') {
+    level = draftMentoring(draft) ? SUPERVISOR_LEVEL : WITNESSED_LEVEL;
+  }
+  Object.assign(item, { by, level });
+  draft.howOpen = -1;
 }
 
 /* ---------- Ask your mentor to confirm (SK-AE) ---------- */
@@ -500,11 +538,7 @@ export const skillsClickActions = {
     if (entry && entry.debrief) openEntryDebrief(entry);
     else if (editEntry(button.dataset.entry)) goTo(SKILL_LOG_HASH, renderSkillForm);
   },
-  // A debrief (SK-AK): who did a skill; a skill done by the other has its level set by itself.
-  'skills-done-by': changeDraft((draft, button) => {
-    const item = draft.skills[Number(button.dataset.index)];
-    if (item.by !== button.dataset.by) Object.assign(item, { by: button.dataset.by, level: '' });
-  }),
+  'skills-done-by': changeDraft(setDoneBy),
   // The Skills home's ask for patient details from a debrief (SK-AK).
   'skills-debrief-skip': changeTracker((button) => {
     skipDebriefPatient(button.dataset.entry);
@@ -530,10 +564,16 @@ export const skillsClickActions = {
   'skills-assessor': changeDraft((draft) => {
     draft.assessor = !draft.assessor;
   }),
-  // "Working under supervision" on a Job (AC-J): shows each skill's supervision steps.
+  // On care, "Supervised" (AC-J): shows the doing steps of the skills you did.
   'skills-supervised': changeDraft((draft) => {
     draft.supervised = !draft.supervised;
   }),
+  // As the offsider, "Mentoring" (owner, 21 Dec 2026).
+  'skills-mentoring': changeDraft((draft) =>
+    changeMentoring(draft, () => {
+      draft.mentoring = !draft.mentoring;
+    }),
+  ),
   'skills-picker': togglePicker,
   'skills-toggle-skill': changeDraft(toggleSkill),
   'skills-guidelines-open': changeDraft((draft) => {

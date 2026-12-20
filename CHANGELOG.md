@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-21: Skills log Job: who did each skill; on care opens Supervised, offsider opens Mentoring; a skill you
+  supervised counts as done, one witnessed as practice marked witnessed.
 - 2026-12-21: Skills log form: one outlined box for every typed note ("Add note"), indications under the name with
   the guidelines' arrow, medicine and guideline searches as pages, smoother switches, "Lesson for the team?".
 - 2026-12-21: Skills tab's one look: Clinical slate's colours and type with the Academic logbook's shapes;

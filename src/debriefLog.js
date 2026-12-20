@@ -23,8 +23,6 @@ export const SIDE = { MENTOR: 'mentor', MENTEE: 'mentee' };
 // How a skill the other person did counts for you (SK-AK): a mentor supervised it, a mentee
 // watched it (both count as practice, SK-X, SK-Y).
 const WATCHED_LEVEL = { [SIDE.MENTOR]: SUPERVISOR_LEVEL, [SIDE.MENTEE]: 'observed' };
-// The doing steps a skill done by the mentee can have (not Observed or I supervised it).
-export const DOING_LEVELS = ['help', 'supervised', 'own'];
 // An entry id keeps this many letters of the debrief's id (a uuid), under the 40-letter limit.
 const ID_LETTERS = 24;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;

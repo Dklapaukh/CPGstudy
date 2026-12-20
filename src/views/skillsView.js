@@ -13,7 +13,6 @@ import { skillActivity, needsAttention, timeAgo, recentIds } from '../skillsLog.
 import { logSettings } from '../skillsLogState.js';
 import { learningCardHtml, checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
-import { DOING_LEVELS } from '../debriefLog.js';
 import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
 import {
   logEntries,
@@ -47,6 +46,8 @@ import {
   SKILLS_HASH,
   SKILL_LEVELS,
   SUPERVISOR_LEVEL,
+  WITNESSED_LEVEL,
+  DOING_LEVELS,
   MAX_SKILL_LOG_NOTES,
 } from '../constants.js';
 
@@ -61,14 +62,17 @@ const TYPE_ICONS = {
   job: `${ICON_START}<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>`,
   sim: `${ICON_START}<circle cx="12" cy="5" r="2.6"/><path d="M12 8v7M7 11h10M9 21l3-6 3 6"/></svg>`,
   scenario: `${ICON_START}<path d="M4 5h16v11H10l-6 4z"/></svg>`,
-  // Supervised by the learner (SK-X): an eye, counted apart from practice but nudged like it.
-  supervised: `${ICON_START}<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  // Supervised by the learner: a person with a tick, done on a patient (owner, 21 Dec 2026).
+  supervised: `${ICON_START}<circle cx="9" cy="7" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 11.5l2 2 4-4"/></svg>`,
+  // Witnessed: an eye, counted as practice and marked as witnessed (owner, 21 Dec 2026).
+  witnessed: `${ICON_START}<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
 };
 const COUNT_WORDS = {
   ...Object.fromEntries(
     Object.entries(ENTRY_TYPE_NAMES).map(([type, names]) => [type, names.count]),
   ),
   supervised: 'supervised',
+  witnessed: 'witnessed',
 };
 
 /** Text with its icon for one type's count: "✓ 3" read as "3 done". */
@@ -137,25 +141,25 @@ function skillRowHtml(key, record) {
   const skill = listedSkill(key);
   const name = escapeHtml(nameOfKey(key, { [key]: record }));
   const title = skill && skill.guideline ? `<a href="#${skill.guideline}">${name}</a>` : name;
-  const shown = state.skillsFilter ? [state.skillsFilter] : TYPES;
-  // Skills supervised by the learner show with practice (SK-X), when there are any.
-  const withSupervised =
-    record.counts.supervised &&
-    (!state.skillsFilter || state.skillsFilter === ENTRY_TYPE.SIMULATION)
-      ? [...shown, 'supervised']
-      : shown;
+  const shown = (state.skillsFilter ? [state.skillsFilter] : TYPES).flatMap((type) => [
+    type,
+    // Supervised shows beside done and witnessed beside practised, when there are any.
+    ...(type === ENTRY_TYPE.JOB && record.counts.supervised ? ['supervised'] : []),
+    ...(type === ENTRY_TYPE.SIMULATION && record.counts.witnessed ? ['witnessed'] : []),
+  ]);
   return `<li class="skills-row"><span class="skills-row__name"><b>${title}</b>
-    <span class="skills-row__counts">${withSupervised.map((type) => countHtml(type, record.counts[type])).join('')}</span></span>
+    <span class="skills-row__counts">${shown.map((type) => countHtml(type, record.counts[type])).join('')}</span></span>
     <small class="skills-row__last">On a patient<b>${timeAgo(record.lastReal, Date.now())}</b></small></li>`;
 }
 
 /** "All skills": every logged skill, most logged first, for the chosen type. */
 export function allSkillsHtml(activity) {
   const total = (record) => {
-    const supervised = record.counts.supervised;
-    if (state.skillsFilter === ENTRY_TYPE.SIMULATION) return record.counts.sim + supervised;
-    if (state.skillsFilter) return record.counts[state.skillsFilter];
-    return TYPES.reduce((sum, type) => sum + record.counts[type], supervised);
+    const { counts } = record;
+    if (state.skillsFilter === ENTRY_TYPE.JOB) return counts.job + counts.supervised;
+    if (state.skillsFilter === ENTRY_TYPE.SIMULATION) return counts.sim + counts.witnessed;
+    if (state.skillsFilter) return counts[state.skillsFilter];
+    return TYPES.reduce((sum, type) => sum + counts[type], counts.supervised + counts.witnessed);
   };
   const rows = Object.entries(activity)
     .filter(([, record]) => total(record) > 0)
@@ -337,9 +341,11 @@ function localDateTime(time) {
 }
 
 /**
- * The job: when and, for a Job, the crew position (SK-E) and "Working under supervision" (AC-J,
- * remembered from the last Job), which shows each skill's supervision steps. A debrief has "Who
- * was on care?" instead and no switch: the mentee's skills always have the steps.
+ * The job: when and, for a Job, the crew position (SK-E), then the switch that position opens
+ * (owner, 21 Dec 2026): on care, "Supervised" (AC-J), which shows the doing steps of the skills
+ * you did; the offsider, "Mentoring", which makes the skills the other person did "I supervised
+ * it". Each is remembered from the last Job. A debrief has "Who was on care?" instead and no
+ * switch: the mentee's skills always have the steps.
  */
 function basicsHtml(draft) {
   const when = `<label class="skills-line"><span class="skills-line__label">When</span><input
@@ -355,11 +361,11 @@ function basicsHtml(draft) {
         `data-crew="${position.id}"`,
       ),
     ).join('');
-    crew = `${stackRowHtml('Your role', segmentBarHtml('Your role', segments, CREW_POSITIONS.length))}${switchRowHtml(
-      'Working under supervision',
-      draft.supervised,
-      'skills-supervised',
-    )}`;
+    const opened =
+      draft.crew === 'offsider'
+        ? switchRowHtml('Mentoring', draft.mentoring, 'skills-mentoring')
+        : switchRowHtml('Supervised', draft.supervised, 'skills-supervised');
+    crew = `${stackRowHtml('Your role', segmentBarHtml('Your role', segments, CREW_POSITIONS.length))}${opened}`;
   }
   const heading = draft.type === ENTRY_TYPE.JOB ? 'The job' : 'When';
   return sectionHtml('skills-form-job', heading, '', `${when}${crew}`, ' skills-basics-section');
@@ -401,12 +407,18 @@ function howHtml(item, index, draft, levels) {
   }</div>`;
 }
 
+/** The name of the other person on a Job: the debrief's, the second person's, or "Crewmate". */
+const otherNameOf = (draft) => {
+  if (draft.debrief) return draft.debrief.otherName;
+  return draft.partner ? draft.partner.name : 'Crewmate';
+};
+
 /**
- * A debrief's skill (SK-AK): who did it, then, when the mentee did it, how (the doing steps). The
- * other person's log counts it as supervised (a mentor) or observed (a mentee) by itself.
+ * Who did a Job's skill (owner, 21 Dec 2026; a debrief's since SK-AK): Me or the other person.
+ * A skill the other did counts for you as supervised or witnessed.
  */
-function debriefDoneByHtml(item, index, draft) {
-  const other = escapeHtml(draft.debrief.otherName);
+function doneByHtml(item, index, draft) {
+  const other = escapeHtml(otherNameOf(draft));
   const by = (who, label) =>
     segmentHtml(label, item.by === who, 'skills-done-by', `data-index="${index}" data-by="${who}"`);
   return stackRowHtml(
@@ -415,20 +427,27 @@ function debriefDoneByHtml(item, index, draft) {
   );
 }
 
-/** The steps a skill can show: a debrief's doing steps, or a Job's (SK-W, SK-X, AC-J). */
+// The steps of a skill someone else did, as How offers them.
+const WATCHING_ORDER = [SUPERVISOR_LEVEL, WITNESSED_LEVEL];
+
+/**
+ * The steps a skill can show: a debrief's doing steps, or a Job's: for a skill the other person
+ * did, I supervised it or Witnessed; for one you did, the doing steps when on care and
+ * supervised (SK-W, AC-J). A step already chosen always shows, so it can be seen and changed.
+ */
 function levelsFor(item, draft) {
+  const doing = SKILL_LEVELS.filter((level) => DOING_LEVELS.includes(level.id));
   if (draft.debrief) {
     const doerIsMentee = (item.by === 'me') === (draft.debrief.side === 'mentee');
-    // A level already chosen always shows, so it can be seen and changed.
     if (!item.level && !doerIsMentee) return [];
-    return SKILL_LEVELS.filter((level) => DOING_LEVELS.includes(level.id));
+    return doing;
   }
   if (draft.type !== ENTRY_TYPE.JOB) return [];
-  // Every step when working under supervision; else "I supervised it", and a step already chosen
-  // so it can be seen and cleared with the switch off.
-  return draft.supervised
-    ? SKILL_LEVELS
-    : SKILL_LEVELS.filter((level) => level.id === SUPERVISOR_LEVEL || level.id === item.level);
+  if (item.by === 'other') {
+    return WATCHING_ORDER.map((id) => SKILL_LEVELS.find((level) => level.id === id));
+  }
+  if (draft.crew !== 'offsider' && draft.supervised) return doing;
+  return SKILL_LEVELS.filter((level) => level.id === item.level);
 }
 
 /** One skill in the draft: attempts and success, or "talked through"; how; a note; remove. */
@@ -441,7 +460,7 @@ function skillItemHtml(item, index, draft) {
       through</small>${remove}</div></li>`;
   }
   return `<li class="skills-item"><div class="skills-item__top"><b>${name}</b>${remove}</div>
-    ${draft.debrief ? debriefDoneByHtml(item, index, draft) : ''}<div class="skills-item__controls"><span
+    ${draft.type === ENTRY_TYPE.JOB ? doneByHtml(item, index, draft) : ''}<div class="skills-item__controls"><span
       class="skills-stepper"><button type="button" data-action="skills-attempts" data-index="${index}"
       data-step="-1" aria-label="One fewer attempt">−</button><span>${plural(item.attempts, 'attempt')}</span><button
       type="button" data-action="skills-attempts" data-index="${index}" data-step="1"

@@ -558,7 +558,7 @@ export const ENTRY_TYPE_NAMES = {
 // mentoring the one on care.
 export const CREW_POSITIONS = [
   { id: 'oncare', name: 'On care' },
-  { id: 'offsider', name: 'Offsider (mentoring)' },
+  { id: 'offsider', name: 'Offsider' },
 ];
 // Patient age bands (SK-L): a child picks a 7.2 table band (its heading in guideline 7.2, kept as
 // `table`); 14-15 years has no column. Adults are 16 and over (1.2); older adults 65 and over (1.20).
@@ -613,18 +613,21 @@ export const RECENT_PICKS = 5;
 // The Skills home lists this many entries before "Show all".
 export const ENTRIES_SHOWN = 10;
 export const AVERAGE_MONTH_MS = 30.44 * 24 * 60 * 60 * 1000;
-// How a skill was done (SK-W): learner-rated, offered to a Graduate and a Supervised Paramedic,
-// with "I supervised it" offered to every role (SK-X). Observed and supervised count as practice,
-// not as done on a patient (SK-X, SK-Y).
+// How a skill was done (SK-W): learner-rated. Since 21 Dec 2026 (owner) a skill supervised counts
+// as done on a patient; one witnessed (stored as 'observed') counts as practice, marked witnessed.
 export const SKILL_LEVELS = [
-  { id: 'observed', name: 'Observed' },
+  { id: 'observed', name: 'Witnessed' },
   { id: 'help', name: 'Did it with direct help' },
   { id: 'supervised', name: 'Did it, supervised' },
   { id: 'own', name: 'Did it on my own' },
   { id: 'supervisor', name: 'I supervised it' },
 ];
 export const SUPERVISOR_LEVEL = 'supervisor';
-export const PRACTICE_LEVELS = ['observed', SUPERVISOR_LEVEL];
+export const WITNESSED_LEVEL = 'observed';
+// The levels of a skill someone else did: the learner supervised it, or witnessed it.
+export const WATCHING_LEVELS = [WITNESSED_LEVEL, SUPERVISOR_LEVEL];
+// The steps of a skill the learner did themselves (the doing steps).
+export const DOING_LEVELS = ['help', 'supervised', 'own'];
 // How many entries the Skills home's Recent shows (Focus layout, SK-AI).
 export const FOCUS_RECENT = 3;
 // The job titles (SK-D, removed by AC-J) whose Job entries count as worked under supervision.

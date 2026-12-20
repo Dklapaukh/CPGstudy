@@ -73,7 +73,7 @@ test('the tab bar has Skills, which opens an empty tracker with + Log (NV-A, NV-
 test('the form starts on a Job with the patient box and the no-patient-details notice', async () => {
   await tap($('[data-action="skills-log-new"]'));
   const crew = $$('[data-action="skills-crew"]').map((chip) => chip.textContent.trim());
-  assert.deepEqual(crew, ['On care', 'Offsider (mentoring)'], 'the offsider is the mentor (SK-E)');
+  assert.deepEqual(crew, ['On care', 'Offsider']);
   assert.equal($('[data-action="skills-mentor"]'), null);
   assert.ok($('.skills-form'));
   assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Job');
@@ -83,8 +83,9 @@ test('the form starts on a Job with the patient box and the no-patient-details n
   assert.equal(
     $('[data-action="skills-supervised"]').getAttribute('aria-checked'),
     'false',
-    'Working under supervision starts off',
+    'on care opens Supervised, off at first',
   );
+  assert.equal($('[data-action="skills-mentoring"]'), null, 'Mentoring is the offsider’s');
 });
 
 test('a Job puts the patient first, each patient field on one row (SK-AF)', async () => {
@@ -384,7 +385,7 @@ test('a logged scenario offers the learning log, which needs a time (SK-AB)', as
   assert.match(withText('.skills-menu-row', 'Learning log').textContent, /1 h 30 min/);
 });
 
-test('under supervision, each skill says how it was done; as offsider it is supervised (SK-W, SK-X, AC-J)', async () => {
+test('who did each skill; on care opens Supervised, offsider opens Mentoring (owner, 21 Dec 2026)', async () => {
   await tap($('[data-action="skills-log-new"]'));
   assert.equal($('[data-action="skills-add-skill"]'), null, 'no recent chips on the form (SK-AF)');
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
@@ -392,46 +393,55 @@ test('under supervision, each skill says how it was done; as offsider it is supe
   assert.ok($('.skills-skill-page details.skills-group'), 'the groups come straight after search');
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  const doneBy = $$('[data-action="skills-done-by"]').map((part) => part.textContent.trim());
+  assert.deepEqual(doneBy, ['Me', 'Crewmate'], 'every Job skill says who did it');
+  assert.equal($('[data-action="skills-done-by"][aria-pressed="true"]').dataset.by, 'me');
+  assert.equal($('[data-action="skills-how"]'), null, 'not supervised: nothing to ask');
+  await tap($('[data-action="skills-supervised"]'));
   assert.equal($('[data-action="skills-level"]'), null, 'How starts folded to one row (SK-AO)');
   await tap($('[data-action="skills-how"]'));
-  assert.equal($('[data-action="skills-how"]').getAttribute('aria-expanded'), 'true');
   assert.deepEqual(
     $$('[data-action="skills-level"]').map((chip) => chip.textContent.trim()),
-    ['I supervised it'],
-    'not under supervision: only I supervised it',
+    ['Did it with direct help', 'Did it, supervised', 'Did it on my own'],
   );
-  await tap($('[data-action="skills-supervised"]'));
-  const levels = $$('[data-action="skills-level"]').map((chip) => chip.textContent.trim());
-  assert.deepEqual(levels, [
-    'Observed',
-    'Did it with direct help',
-    'Did it, supervised',
-    'Did it on my own',
-    'I supervised it',
-  ]);
   await tap(withText('[data-action="skills-level"]', 'Did it, supervised'));
   assert.equal($('[data-action="skills-level"]'), null, 'picking a step folds the list');
   await tap($('[data-action="skills-crew"][data-crew="offsider"]'));
+  assert.equal($('[data-action="skills-supervised"]'), null, 'Supervised is on care’s');
+  await tap($('[data-action="skills-mentoring"]'));
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
   const pressed = $$('[data-action="skills-how"] .skills-line__value').map((value) =>
     value.textContent.trim(),
   );
-  assert.deepEqual(pressed, ['Did it, supervised', 'I supervised it']);
+  assert.deepEqual(pressed, ['Did it, supervised', 'I supervised it'], 'mentoring: they did it');
+  await tap($$('[data-action="skills-how"]')[1]);
+  assert.deepEqual(
+    $$('[data-action="skills-level"]').map((chip) => chip.textContent.trim()),
+    ['I supervised it', 'Witnessed'],
+  );
+  await tap($$('[data-action="skills-how"]')[1]);
   await tap($('[data-action="skills-save"]'));
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 150);
   const records = Object.entries(stored)
     .filter(([key, row]) => key.startsWith(SKILL_LOG_ENTRY_PREFIX) && row.n.includes('"job"'))
     .map(([, row]) => JSON.parse(row.n));
+  const saved = records.at(-1);
   assert.deepEqual(
-    records.at(-1).skills.map((skill) => skill.level),
-    ['supervised', 'supervisor'],
+    saved.skills.map((skill) => [skill.level, skill.by]),
+    [
+      ['supervised', undefined],
+      ['supervisor', 'other'],
+    ],
   );
+  assert.equal(saved.mentoring, true);
   await tap(withText('.skills-menu-row', 'All skills'));
+  await tap($('[data-action="skills-filter"][data-type="job"]'));
   const bvm = withText('.skills-row', 'BVM');
+  assert.ok(bvm, 'supervising counts as done on a patient');
   assert.match(bvm.textContent, /1 supervised/);
-  assert.match(bvm.textContent, /0 done/, 'supervising is not done on a patient (SK-X)');
+  await tap($('[data-action="skills-filter"][data-type=""]'));
   await tap($('[data-action="skills-page"][data-page=""]'));
 });
 

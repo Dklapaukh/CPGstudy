@@ -13,6 +13,9 @@ import {
   logEntriesFrom,
   lastSupervised,
   isSupervised,
+  isMentoring,
+  lastMentoring,
+  doneBy,
   skillActivity,
   typeTotals,
   needsAttention,
@@ -194,7 +197,13 @@ test('the tracker counts each type apart and keeps the last real use (SK-J)', ()
     [ENTRY_TYPE.SCENARIO, 0, ['io']],
   ]);
   const activity = skillActivity(log);
-  assert.deepEqual(activity.io.counts, { job: 1, scenario: 1, sim: 1, supervised: 0 });
+  assert.deepEqual(activity.io.counts, {
+    job: 1,
+    scenario: 1,
+    sim: 1,
+    supervised: 0,
+    witnessed: 0,
+  });
   assert.equal(activity.io.lastAny, NOW);
   assert.equal(activity.io.lastReal, NOW - 2 * DAY);
   assert.equal(activity.bvm.lastReal, 0);
@@ -265,7 +274,7 @@ const entryOf = (type, at, skills, extra = {}) => ({
   ...extra,
 });
 
-test('a level is kept; observed or supervised on a Job count as practice (SK-W, SK-X, SK-Y)', () => {
+test('a level is kept; supervised on a Job counts as done, witnessed as practice (owner, 21 Dec 2026)', () => {
   const draft = draftWith({ skills: [{ id: 'iv', attempts: 1, success: true, level: 'help' }] });
   assert.equal(syncedRecord(draft).skills[0].level, 'help');
   assert.equal(
@@ -284,11 +293,37 @@ test('a level is kept; observed or supervised on a Job count as practice (SK-W, 
     ]),
   ];
   const iv = skillActivity(entries).iv;
-  assert.deepEqual(iv.counts, { job: 1, scenario: 0, sim: 1, supervised: 1 });
-  assert.equal(iv.lastReal, NOW - 3 * DAY, 'only the one done on a patient is real use');
+  assert.deepEqual(iv.counts, { job: 1, scenario: 0, sim: 0, supervised: 1, witnessed: 1 });
+  assert.equal(iv.lastReal, NOW - DAY, 'supervising it counts as doing it on a patient');
   assert.equal(iv.lastPractice, NOW - DAY);
-  assert.deepEqual(typeTotals(entries), { job: 1, scenario: 0, sim: 2 });
+  assert.deepEqual(typeTotals(entries), { job: 2, scenario: 0, sim: 1 }, 'witnessed is practice');
   assert.equal(levelName('supervisor'), 'I supervised it');
+  assert.equal(levelName('observed'), 'Witnessed');
+  const witnessedOnly = skillActivity([entries[1]]).iv;
+  assert.equal(witnessedOnly.lastReal, 0, 'witnessing is not done on a patient');
+  assert.equal(witnessedOnly.lastAny, NOW - 2 * DAY, 'but it counts for recency');
+});
+
+test('who did a skill and the Mentoring switch are kept (owner, 21 Dec 2026)', () => {
+  const draft = draftWith({
+    crew: 'offsider',
+    mentoring: false,
+    supervised: true,
+    skills: [
+      { id: 'iv', attempts: 1, success: true, level: 'observed', by: 'other' },
+      { id: 'ecg', attempts: 1, success: true, level: '', by: 'me' },
+    ],
+  });
+  const record = syncedRecord(draft);
+  assert.equal(record.skills[0].by, 'other');
+  assert.equal('by' in record.skills[1], false, 'done by me is left out');
+  assert.equal(record.mentoring, false, 'kept when off, as an older offsider entry counts as on');
+  assert.equal(record.supervised, undefined, 'Supervised is the on care switch only');
+  assert.equal(isMentoring(record), false);
+  assert.equal(isMentoring({ type: ENTRY_TYPE.JOB, crew: 'offsider' }), true, 'older: SK-E');
+  assert.equal(doneBy({ level: 'supervisor' }), 'other', 'older: supervised means the other did');
+  assert.equal(doneBy({ level: 'own' }), 'me');
+  assert.equal(lastMentoring([{ ...record, type: ENTRY_TYPE.JOB }]), false);
 });
 
 test('a practice target is due after its months, and at once when never practised (SK-Z)', () => {
