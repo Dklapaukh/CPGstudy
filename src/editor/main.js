@@ -96,6 +96,13 @@ import {
   relatedClick,
   relatedInput,
 } from './relatedPage.js';
+import {
+  setUpSuggested,
+  suggestedHomeSectionHtml,
+  renderSuggested,
+  suggestedClick,
+  suggestedInput,
+} from './suggestedPage.js';
 import { REVIEW_FORM_ID, reviewProgressHtml } from './reviewView.js';
 import { guidelines, guidelineById } from '../guidelines.js';
 import { cardEdits } from '../../content/card-edits.js';
@@ -158,6 +165,8 @@ const state = {
 };
 
 setUpRelated({ state, request, render });
+// The ids in use, read when needed (takenScenarioIds is defined further down).
+setUpSuggested({ state, request, render, takenScenarioIds: () => takenScenarioIds() });
 
 /* ---------- Talking to the database ---------- */
 
@@ -731,6 +740,7 @@ function renderGuideline(viewer) {
 
 /** Draws a related list's review if the address names one (#r-<id>); true when it drew. */
 const renderRelatedScreen = (viewer) => renderRelated(app, viewer, SIGNED_IN_BUTTONS);
+const renderSuggestedScreen = (viewer) => renderSuggested(app, viewer, SIGNED_IN_BUTTONS);
 
 /** Draws the first screen: edits to review, scenarios, benchmark sets, related lists and the guideline list. */
 function renderHome(viewer) {
@@ -744,12 +754,19 @@ function renderHome(viewer) {
     Boolean(state.openSections['Benchmark sets']),
   );
   const relatedSection = relatedHomeSectionHtml(Boolean(state.openSections['Related lists']));
-  const sections = reviewProgress() + scenarioSection + setsSection + relatedSection;
+  const suggested = suggestedHomeSectionHtml(Boolean(state.openSections['Suggested by staff']));
+  const sections = reviewProgress() + scenarioSection + suggested + setsSection + relatedSection;
   app.innerHTML = homeHtml(viewer, reviewItems(), guidelineRows(), state, sections);
 }
 
 // The screens an address can ask for, tried in this order; the first that matches draws.
-const ADDRESS_SCREENS = [renderNewScenario, renderScenario, renderRelatedScreen, renderGuideline];
+const ADDRESS_SCREENS = [
+  renderNewScenario,
+  renderScenario,
+  renderSuggestedScreen,
+  renderRelatedScreen,
+  renderGuideline,
+];
 
 /** Draws the screen the state and the address call for. */
 function render() {
@@ -863,7 +880,7 @@ app.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const { action, path } = button.dataset;
-  if (relatedClick(action, button)) return;
+  if (relatedClick(action, button) || suggestedClick(action, button)) return;
   if (action === 'edit-box') openBox(button);
   else if (action === 'comment-open') openComment(button.dataset.part);
   else if (action === 'scenario-keep') {
@@ -915,6 +932,7 @@ app.addEventListener('input', (event) => {
     state.reviewForm = { scenarioId: currentScenarioId(), form: reviewFormOnPage() };
     return;
   }
+  if (suggestedInput(event.target)) return; // a suggested scenario's form (CS-D)
   const { draft } = event.target.dataset;
   if (draft) {
     state.draft = withScenarioValue(state.draft, draft, event.target.value);

@@ -28,6 +28,7 @@ import { cleanEdits, cleanScenarioEdits } from '../scripts/sync-edits.js';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
 import { SCENARIO_EDITING_ENABLED } from '../src/constants.js';
+import { scenarios } from '../content/scenarios.js';
 
 // Tests of changing scenarios run only while scenario editing is on (see constants.js); while it
 // is paused, the "paused" tests below check that nothing can change a scenario.
@@ -293,6 +294,16 @@ let $;
 let click;
 let submit;
 const sheetEdits = {}; // the edits table, by id
+// Two scenarios staff suggested for the bank (CS-D): bank scenarios under other ids.
+const suggestedOf = (bankId, id, title) => {
+  const { levels, giveIfAsked, variations, ...rest } = scenarios.find((each) => each.id === bankId); // eslint-disable-line no-unused-vars
+  return { id, scenario: { ...rest, id, title } };
+};
+const suggestedRows = [
+  suggestedOf('netball-ankle', 'kuia-fall-ab12', 'Kuia fall'),
+  suggestedOf('netball-ankle', 'odd-one-cd34', 'Odd one'),
+];
+const decisions = {};
 const $$ = (selector) => [...doc.querySelectorAll(selector)];
 let isOffline = false; // when true, every request fails as if there were no signal
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -309,6 +320,17 @@ function fakeSupabase(path, options) {
   if (path === 'auth/v1/logout') return reply(204, null);
   if (path.startsWith('rest/v1/roles')) return reply(200, [{ role: 'editor' }]);
   if (path.startsWith('rest/v1/profiles')) return reply(200, [{ name: 'Eve' }]);
+  // Scenarios staff suggested for the bank (CS-D), and the editors' decisions on them.
+  if (path.startsWith('rest/v1/custom_scenarios?select')) {
+    return reply(
+      200,
+      suggestedRows.filter((row) => !decisions[row.id]),
+    );
+  }
+  if (path === 'rest/v1/rpc/set_custom_scenario_status') {
+    decisions[body.scenario_id] = body.new_status;
+    return reply(204, null);
+  }
   if (options.method === 'DELETE') {
     delete sheetEdits[decodeURIComponent(path.split('id=eq.')[1])];
     return reply(204, null);
@@ -541,6 +563,64 @@ test(
     assert.ok($('[data-section="Scenarios"] a[href="#s-fall-at-the-marae"]'));
   },
 );
+
+test(
+  'page: a suggested scenario opens filled in, needs a level, and is added to the bank (CS-D)',
+  EDITING_ONLY,
+  async () => {
+    dom.window.location.hash = '';
+    await sleep(30);
+    const section = $('[data-section="Suggested by staff"]');
+    assert.match(section.querySelector('.section-count').textContent, /^2$/);
+    assert.ok(section.querySelector('a[href="#cs-kuia-fall-ab12"]'));
+    dom.window.location.hash = '#cs-kuia-fall-ab12';
+    await sleep(20);
+    assert.equal($('[data-draft="title"]').value, 'Kuia fall', 'filled in from the suggestion');
+    const title = $('[data-draft="title"]');
+    title.value = 'Kuia fall at the marae';
+    title.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    click($('[data-action="suggested-add"]'));
+    await sleep(20);
+    assert.match($('.warning-message').textContent, /at least one level/);
+    assert.equal($('[data-draft="title"]').value, 'Kuia fall at the marae', 'typing kept');
+    ['paramedic', 'student'].forEach((level) => {
+      const tick = $(`input[name="suggested-level"][value="${level}"]`);
+      tick.checked = true;
+      tick.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    });
+    click($('[data-action="suggested-add"]'));
+    await sleep(40);
+    const saved = sheetEdits['scenario|kuia-fall-ab12'];
+    assert.equal(saved.added.id, 'kuia-fall-ab12', 'the same id, so runs saved with it count');
+    assert.equal(saved.added.title, 'Kuia fall at the marae');
+    assert.deepEqual(saved.added.levels, ['student', 'paramedic']);
+    assert.equal(decisions['kuia-fall-ab12'], 'added');
+    assert.equal(dom.window.location.hash, '#s-kuia-fall-ab12', 'opens it as a bank scenario');
+    delete sheetEdits['scenario|kuia-fall-ab12'];
+  },
+);
+
+test('page: a suggested scenario can be kept out of the bank, after asking (CS-D)', async () => {
+  dom.window.location.hash = '#cs-odd-one-cd34';
+  await sleep(20);
+  click($('[data-action="suggested-decline"]'));
+  await sleep(10);
+  click($('.ask-first__go'));
+  await sleep(30);
+  assert.equal(decisions['odd-one-cd34'], 'declined');
+  assert.equal(dom.window.location.hash, '');
+  await sleep(20);
+  assert.match(
+    $('[data-section="Suggested by staff"]').textContent,
+    /None waiting/,
+    'both decided',
+  );
+  dom.window.location.hash = '#cs-odd-one-cd34';
+  await sleep(20);
+  assert.match($('main').textContent, /isn’t waiting any more/);
+  dom.window.location.hash = '';
+  await sleep(20);
+});
 
 test(
   'page: deleting asks first; a new scenario goes, a written one is deleted for good',

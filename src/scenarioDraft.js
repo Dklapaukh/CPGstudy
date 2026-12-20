@@ -1,10 +1,52 @@
 /*
- * Changes to the verbal scenario form's draft from its buttons (Add a patient, Remove this
- * patient, Add later vitals, Remove these vitals), shared by the editor page's New scenario form
- * and the study app's Write your own (CS-A). Pure: takes a draft, returns a new one.
- * Depends on scenarioEdits.js.
+ * The verbal scenario form's draft (each box's text, scenarioEdits.js emptyScenarioDraft): changes
+ * from its buttons (Add a patient, Remove this patient, Add later vitals, Remove these vitals),
+ * shared by the editor page's New scenario form and the study app's Write your own (CS-A), and a
+ * whole scenario put back into the form for the editors to check (CS-D). Pure.
+ * Depends on constants.js and scenarioEdits.js.
  */
-import { emptyPatient, emptyLaterVitals, MAX_PATIENTS, MAX_LATER_VITALS } from './scenarioEdits.js';
+import { SCENARIO_VITALS } from './constants.js';
+import {
+  emptyPatient,
+  emptyLaterVitals,
+  MAX_PATIENTS,
+  MAX_LATER_VITALS,
+  SCENARIO_TEXT_FIELDS,
+  PATIENT_TEXT_FIELDS,
+} from './scenarioEdits.js';
+
+const textOf = (value) => (value === undefined || value === null ? '' : String(value));
+const vitalsTextOf = (vitals) =>
+  Object.fromEntries(SCENARIO_VITALS.map(([key]) => [key, textOf(vitals?.[key])]));
+const PATIENT_LONG_TEXTS = ['vitalsNote', 'assessment', 'treatment', 'followUp'];
+
+/** One patient as the form's box texts. */
+const patientDraftOf = (patient) => ({
+  ...emptyPatient(),
+  ...Object.fromEntries(
+    [...PATIENT_TEXT_FIELDS, ...PATIENT_LONG_TEXTS].map((field) => [field, textOf(patient[field])]),
+  ),
+  vitals: vitalsTextOf(patient.vitals),
+  laterVitals: (patient.laterVitals || []).map((set) => ({
+    note: textOf(set.note),
+    vitals: vitalsTextOf(set.vitals),
+  })),
+});
+
+/**
+ * A whole scenario as the form's box texts, so reading the form (readNewScenario) gives it back.
+ * `numberOf(guidelineId)` gives a guideline's CPG number for the Guidelines box.
+ */
+export function draftOfScenario(scenario, numberOf) {
+  return {
+    ...Object.fromEntries(SCENARIO_TEXT_FIELDS.map((field) => [field, textOf(scenario[field])])),
+    complexity: textOf(scenario.complexity),
+    load: textOf(scenario.load),
+    outcomes: (scenario.outcomes || []).join('\n'),
+    guidelines: (scenario.guidelines || []).map(numberOf).join(', '),
+    patients: scenario.patients.map(patientDraftOf),
+  };
+}
 
 /** A patient's later vitals changed by `change(sets)`; the other boxes keep their text. */
 const withLaterVitals = (draft, index, change) => ({

@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-21: Feature 36: editor page "Suggested by staff": each suggested scenario opens filled in; tick its levels and
+  Add to the bank (saved as `scenario|<id>` under the same id) or Not for the bank (CS-D).
 - 2026-12-21: Feature 36: Verbal scenarios › Write your own: the editors' full form, an "It's made up" tick and Suggest it
   for the bank; it opens to run and is listed under Your own (CS-A; `custom_scenarios` table).
 - 2026-12-20: Feature 35: batch 0 (the seven agreed worked examples in the draft format) drafted.

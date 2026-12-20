@@ -51,3 +51,21 @@ test('the form’s buttons add and remove patients and later vitals, keeping the
   }
   assert.equal(changedDraft(vitals, 'draft-add-vitals', 0), null);
 });
+
+test('a scenario put back into the form reads back the same (CS-D)', async () => {
+  const { draftOfScenario } = await import('../src/scenarioDraft.js');
+  const { readNewScenario, cleanAddedScenario } = await import('../src/scenarioEdits.js');
+  const { scenarios } = await import('../content/scenarios.js');
+  const { guidelines, guidelineById } = await import('../src/guidelines.js');
+  const idOfNumber = (number) => guidelines.find((guideline) => guideline.n === number)?.id;
+  const numberOf = (id) => guidelineById(id)?.n || id;
+  const isGuidelineId = (id) => Boolean(guidelineById(id));
+  for (const bank of scenarios.slice(0, 15)) {
+    const { levels, giveIfAsked, variations, ...rest } = bank; // eslint-disable-line no-unused-vars
+    const written = cleanAddedScenario(rest, 'written-ab12', isGuidelineId);
+    assert.ok(written, bank.id);
+    const read = readNewScenario(draftOfScenario(written, numberOf), [], idOfNumber);
+    assert.ok(read.value, `${bank.id}: ${read.error}`);
+    assert.deepEqual({ ...read.value, id: written.id }, written, bank.id);
+  }
+});
