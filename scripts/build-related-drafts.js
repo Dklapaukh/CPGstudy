@@ -1,10 +1,13 @@
 /*
  * Builds content/related-drafts/drafts.js, the drafted related-guideline lists (feature 35) as one
  * module the editor page can import: every file in content/related-drafts/, merged by guideline
- * id. Run `node scripts/build-related-drafts.js` after changing a draft file;
+ * id. Only files git tracks count (all files where git is missing), so a draft still being
+ * written, not yet added, never reaches the module or its up-to-date test. Run
+ * `node scripts/build-related-drafts.js` after committing (or `git add`) a draft file;
  * tests/relatedDrafts.test.js fails while the module is out of date.
  * Depends on the yaml package.
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
@@ -17,11 +20,23 @@ const HEADER = `/*
  * hand: change the YAML and run the script again.
  */`;
 
+/** The draft files' names: those git tracks, or every file in the folder where git is missing. */
+function draftFileNames() {
+  try {
+    return execFileSync('git', ['ls-files', '--', '*.yaml'], { cwd: fileURLToPath(folder) })
+      .toString()
+      .split('\n')
+      .filter(Boolean);
+  } catch {
+    return readdirSync(folder);
+  }
+}
+
 /** Every draft file's lists merged into one object, files in name order, ids as written. */
 export function readDrafts() {
   return Object.assign(
     {},
-    ...readdirSync(folder)
+    ...draftFileNames()
       .filter((name) => name.endsWith('.yaml'))
       .sort()
       .map((name) => parse(readFileSync(new URL(name, folder), 'utf8')) || {}),
