@@ -21,8 +21,6 @@ import {
   skillName,
   drugById,
   doseLevel,
-  doseOptions,
-  needsChildAge,
   linkedGuidelineIds,
   guidelineFlags,
   learnGuidelineIds,
@@ -42,7 +40,6 @@ import {
   SEXES,
   STATUS_CODES,
   OUTCOMES,
-  MEDICINE_EFFECTS,
   SIMULATION_SETTINGS,
   RECENT_PICKS,
   ENTRIES_SHOWN,
@@ -406,7 +403,7 @@ function skillItemHtml(item, index, draft) {
       placeholder="Complications (optional)"></li>`;
 }
 
-/** The Skills section: "Choose skills" (the card page, recent ones first, SK-AF) and those chosen. */
+/** The Skills section: "Choose skills" (the card page, SK-T) and those chosen. */
 function skillsSectionHtml(draft) {
   const items = draft.skills.map((item, index) => skillItemHtml(item, index, draft)).join('');
   return `<section class="skills-section" aria-labelledby="skills-form-skills"><h2 class="skills-label"
@@ -415,67 +412,16 @@ function skillsSectionHtml(draft) {
     skills ›</button></div><ul class="skills-items">${items}</ul></section>`;
 }
 
-/** Where a medicine's filled-in dose came from: the CPG at the ATP studied to (AC-J) and age. */
-function doseSourceText(draft) {
-  const atp = doseLevel() || 'all ATPs';
-  const { ageBand, childBand } = draft.patient;
-  if (draft.type === ENTRY_TYPE.JOB && ageBand === CHILD_BAND && childBand) {
-    const band = CHILD_AGE_BANDS.find((candidate) => candidate.id === childBand);
-    return band.table
-      ? `the 7.2 table, ${band.table}`
-      : `the CPG for ${atp}: adult doses at 14–15 years`;
-  }
-  return `the CPG for ${atp}, adult`;
-}
-
-/** The dose part of a medicine: the CPG doses to tap, and the dose given (a change is a deviation). */
-function doseHtml(medicine, index, draft) {
-  const options = doseOptions(medicine, draft);
-  const childNote = needsChildAge(draft)
-    ? '<p class="skills-note">Pick the child’s age under Patient for their dose.</p>'
-    : '';
-  const choices = options
-    .map((option, optionIndex) =>
-      toggleHtml(
-        option,
-        option === medicine.dose,
-        'skills-dose',
-        `data-index="${index}" data-option="${optionIndex}"`,
-      ),
-    )
-    .join('');
-  const source = options.length
-    ? `<p class="skills-note">From ${escapeHtml(doseSourceText(draft))}</p>`
-    : '';
-  const deviation = medicine.deviation
-    ? '<p class="skills-deviation" role="status">Differs from the CPG: marked as a deviation.</p>'
-    : '';
-  return `${childNote}${source}<div class="skills-doses">${choices}</div>
-    <label class="skills-field">Dose and route given<input class="text-input" type="text" maxlength="200"
-      data-skills-text="dose" data-index="${index}" value="${escapeHtml(medicine.dose)}"></label>${deviation}`;
-}
-
-/** One medicine in the draft: name and indication, dose, repeated, authorisation, effect, remove. */
-function medicineItemHtml(medicine, index, draft) {
+/** One medicine in the draft: its name and indication, an optional note, and remove. */
+function medicineItemHtml(medicine, index) {
   const name = escapeHtml(medicine.medicine);
-  const effects = MEDICINE_EFFECTS.map((effect) =>
-    toggleHtml(
-      effect.name,
-      medicine.effect === effect.id,
-      'skills-effect',
-      `data-index="${index}" data-effect="${effect.id}"`,
-    ),
-  ).join('');
   return `<li class="skills-item skills-item--medicine"><div class="skills-item__top"><b>${name}</b>
     <small>${escapeHtml(medicine.indication || 'Outside the guidelines')}</small><button class="skills-remove"
     type="button" data-action="skills-remove-medicine" data-index="${index}"
-    aria-label="Remove ${name}">×</button></div>${doseHtml(medicine, index, draft)}
-    <div class="skills-chips">${toggleHtml('Repeated', medicine.repeated, 'skills-med-toggle', `data-index="${index}" data-field="repeated"`)}${toggleHtml(
-      'Authorisation needed',
-      medicine.authorised,
-      'skills-med-toggle',
-      `data-index="${index}" data-field="authorised"`,
-    )}</div><div class="skills-chips" role="group" aria-label="Effect">${effects}</div></li>`;
+    aria-label="Remove ${name}">×</button></div>
+    <input class="text-input skills-small-input" type="text" maxlength="200" data-skills-text="medicine-note"
+      data-index="${index}" value="${escapeHtml(medicine.note || '')}" aria-label="Note for ${name}"
+      placeholder="Add a note (optional)"></li>`;
 }
 
 // A medicine logged for an indication, as one key: the drug's guideline id and the indication.
@@ -505,9 +451,7 @@ function medicinesSectionHtml(draft) {
     })
     .join('');
   const open = draft.picker === 'medicine';
-  const items = draft.meds
-    .map((medicine, index) => medicineItemHtml(medicine, index, draft))
-    .join('');
+  const items = draft.meds.map((medicine, index) => medicineItemHtml(medicine, index)).join('');
   return `<section class="skills-section" aria-labelledby="skills-form-meds"><h2 class="skills-label"
     id="skills-form-meds">Medicines</h2><div class="skills-chips">${chips}${toggleHtml(
       open ? 'Close search' : 'Find a medicine',

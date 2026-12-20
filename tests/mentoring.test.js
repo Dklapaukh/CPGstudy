@@ -430,7 +430,9 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
           { id: 'iv', attempts: 2, success: true, complication: '', level: 'help', by: 'mentee' },
           { id: 'ecg', attempts: 1, success: true, complication: '', by: 'mentor' },
         ],
-        meds: [{ medicine: 'Aspirin', indication: 'Chest pain', dose: '300 mg PO' }],
+        meds: [
+          { medicine: 'Aspirin', indication: 'Chest pain', dose: '300 mg PO', note: 'Chewed' },
+        ],
         guidelines: [{ id: first.id, deviated: false, why: '' }],
         learn: [first.id, guidelines[1].id],
       },
@@ -450,7 +452,8 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
     /IV cannulation · Kim <b> · Did it with direct help · 2 attempts, successful/,
   );
   assert.match(card.textContent, /12-lead ECG · You/);
-  assert.match(card.textContent, /Aspirin · Chest pain · 300 mg PO/);
+  assert.match(card.textContent, /Aspirin · Chest pain · Chewed/);
+  assert.doesNotMatch(card.textContent, /300 mg/, 'an older dose is not shown (SK-AN)');
   assert.match(card.textContent, /What went well\s*Clear handover/);
   const change = card.querySelector('a[href*="skills-debrief"]');
   assert.equal(change.getAttribute('href'), `./#skills-debrief/item-debrief/${ME}:${MENTEE}`);

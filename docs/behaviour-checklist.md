@@ -165,8 +165,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   box and "No names, NHI…" and the crew is On care or Offsider (mentoring); Save with nothing asks
   for something first; skills chosen on the card page by group (tap again to take out, Done)
   and stepped; the Guidelines section starts folded with its count; a medicine searched drug
-  first, then its indication, fills the adult CPG dose, a child band refills it from 7.2, a
-  typed dose is a deviation; status at hospital only after a transport; Save uploads the entry
+  first, then its indication, is its name and indication with an optional note that syncs, no
+  dose (SK-AN); status at hospital only after a transport; Save uploads the entry
   without the patient (kept on the phone) and ticks Learn next; split per skill and filters; an entry reopens with its patient and deletes everywhere; a finished scenario offers
   "Log it in Skills", prefilled and talked through. Additions (SK-W to SK-AE): a saved Scenario
   offers the learning log, which needs a time and shows the APC year's totals, CSV and print; a
@@ -174,8 +174,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   apart, not done; Repeat last; text that may identify someone is asked about; practice targets
   are opt-in and show under Worth a refresh; Your numbers and Not met yet open. The mentoring page
   (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. Preview notes (SK-AF
-  to SK-AI): a Job shows the patient first, each field a one-row switch; Recent leads the skills
-  page and no recent chips are on the form; the medicine search shows names only and Aspirin's
+  to SK-AI): a Job shows the patient first, each field a one-row switch; the skills page has no
+  Recent group (SK-AN) and no recent skill chips are on the form; the medicine search shows names only and Aspirin's
   indications are its own; a logged scenario goes back to What next, marked logged; the
   guideline lists start folded and a search opens them (`tests/app.test.js`); a learning entry
   takes two domains (`tests/learningLog.test.js`). SK-AI and SK-AJ: the home is Focus only (Next

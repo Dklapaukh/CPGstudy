@@ -126,10 +126,7 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
     at: fields.at || draft.at,
     crew: fields.crew,
     skills: fields.skills,
-    meds: fields.meds.map((medicine) => ({
-      ...medicineForForm(doseLevel(), medicine),
-      typed: medicine.deviation,
-    })),
+    meds: fields.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),
     extraGuidelines: fields.guidelines.map(({ id }) => id),
     flags: Object.fromEntries(
       fields.guidelines.map(({ id, deviated, why }) => [id, { deviated, why }]),

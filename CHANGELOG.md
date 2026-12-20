@@ -6,6 +6,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 ## Unreleased
 
 - 2026-12-20: Feature 35: batch 10 (birth and pregnancy) drafted.
+- 2026-12-20: Skills log (SK-AN): no Recent group on Choose skills; a medicine is its name and indication
+  with an optional note, no dose, repeat, authorisation or effect.
 - 2026-12-20: Feature 35: batch 9 (neurology) drafted.
 - 2026-12-20: Feature 35: the drafts module is built only from committed draft files.
 - 2026-12-20: Feature 35: a PDF update that removes words a reviewed list quotes only warns; the daily sync drops the list (RL-BN).

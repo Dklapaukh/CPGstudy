@@ -5456,9 +5456,6 @@ section > .skills-small-button {
   content: '✓ ';
   white-space: pre;
 }
-.skills-doses .skills-chip {
-  border-radius: 14px;
-}
 .skills-card,
 .skills-section {
   padding: 0.9rem;
@@ -5613,12 +5610,6 @@ section > .skills-small-button {
   margin: 0 0 0.4rem;
   color: var(--colour-muted);
   font-size: 0.85rem;
-}
-.skills-deviation {
-  margin: -0.2rem 0 0.5rem;
-  color: var(--colour-review);
-  font-size: 0.85rem;
-  font-weight: 700;
 }
 .skills-guideline-link {
   color: var(--family-guidelines-text);

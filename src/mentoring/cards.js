@@ -165,7 +165,7 @@ function debriefLogHtml(item, view, isPrinted) {
   const skills = log.skills.map((skill) => logSkillHtml(skill, view, isPrinted)).join('');
   const meds = (Array.isArray(log.meds) ? log.meds : [])
     .map((medicine) => {
-      const parts = [textOf(medicine.indication), textOf(medicine.dose)].filter(Boolean);
+      const parts = [textOf(medicine.indication), textOf(medicine.note)].filter(Boolean);
       return `<li><b>${escapeHtml(textOf(medicine.medicine))}</b>${parts.length ? ` · ${parts.map(escapeHtml).join(' · ')}` : ''}</li>`;
     })
     .join('');

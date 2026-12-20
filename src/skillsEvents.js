@@ -17,9 +17,7 @@ import {
   drugById,
   doseLevel,
   addOtherMedicine,
-  refillDoses,
-  typeDose,
-  chooseDose,
+  typeMedicineNote,
   guidelineFlags,
   toggleLearn,
   draftHasContent,
@@ -173,7 +171,6 @@ function setPatientField(draft, button) {
   const { field, value } = button.dataset;
   draft.patient[field] = draft.patient[field] === value ? '' : value;
   if (field === 'ageBand' && draft.patient.ageBand !== CHILD_BAND) draft.patient.childBand = '';
-  if (field === 'ageBand' || field === 'childBand') refillDoses(); // doses follow the age (SK-G)
 }
 
 /** Flips "Deviated?" on a guideline used. */
@@ -550,17 +547,6 @@ export const skillsClickActions = {
   'skills-remove-medicine': changeDraft((draft, button) => {
     draft.meds.splice(Number(button.dataset.index), 1);
   }),
-  'skills-dose': changeDraft((draft, button) => {
-    chooseDose(Number(button.dataset.index), Number(button.dataset.option));
-  }),
-  'skills-med-toggle': changeDraft((draft, button) => {
-    const medicine = draft.meds[Number(button.dataset.index)];
-    medicine[button.dataset.field] = !medicine[button.dataset.field];
-  }),
-  'skills-effect': changeDraft((draft, button) => {
-    const medicine = draft.meds[Number(button.dataset.index)];
-    medicine.effect = medicine.effect === button.dataset.effect ? '' : button.dataset.effect;
-  }),
   'skills-add-guideline': changeDraft((draft, button) => {
     if (!draft.extraGuidelines.includes(button.dataset.guideline)) {
       draft.extraGuidelines.push(button.dataset.guideline);
@@ -599,7 +585,7 @@ export function skillsInput(target) {
   if (field === 'notes') draft.notes = target.value;
   if (field === 'debrief-note') draft.debrief.notes[index].text = target.value;
   if (field === 'complication') draft.skills[index].complication = target.value;
-  if (field === 'dose') typeDose(index, target.value);
+  if (field === 'medicine-note') typeMedicineNote(index, target.value);
   if (field === 'why') {
     const id = target.dataset.guideline;
     draft.flags[id] = { ...guidelineFlags(draft, id), why: target.value };
@@ -608,8 +594,8 @@ export function skillsInput(target) {
 }
 
 /**
- * A finished change: a practice target on the Skills home (SK-Z), or in the form the date,
- * role, outcome or a typed dose (shown as a deviation).
+ * A finished change: a practice target on the Skills home (SK-Z), or in the form the date or
+ * outcome.
  */
 export function skillsChange(target) {
   if (target.dataset.skillsTarget) {
@@ -630,7 +616,7 @@ export function skillsChange(target) {
       draft.patient.outcome = target.value;
     },
   };
-  const change = changes[target.id] || (target.dataset.skillsText === 'dose' ? () => {} : null);
+  const change = changes[target.id];
   if (!change) return false;
   change();
   changeDraft(() => {})();
