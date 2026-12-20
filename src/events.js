@@ -453,6 +453,7 @@ const PICKER_SCREENS = {
   'skills-medicine': renderSkillForm,
   'skills-guideline': renderSkillForm,
   'skills-learn': renderSkillForm,
+  'skills-person': renderSkillForm,
   'learning-guideline': renderLearningForm,
 };
 

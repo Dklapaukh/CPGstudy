@@ -203,6 +203,8 @@ export const TAB = {
 };
 // The mentoring page opens Settings with ?from=mentoring, so Settings leads back to it.
 export const FROM_QUERY = 'from';
+// A sign-up link shared from the Skills log's second-person search opens Make an account (?signup).
+export const SIGNUP_QUERY = 'signup';
 export const ACTIVITIES_HASH = 'activities';
 export const SCENARIO_RUN_ENTRY_PREFIX = 'scenario-run-';
 // Scenarios a manager recommends (MV-S): written by recommend_scenario, shown until run.

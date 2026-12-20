@@ -498,4 +498,47 @@ assert.equal((await as(null, 'select * from push_subscriptions')).length, 0, 'no
 await as('ben', `delete from push_subscriptions`);
 assert.equal((await as('ann', 'select * from push_subscriptions')).length, 1, 'Ben removes none');
 
+// Shared jobs (skills log): offered to the second person, who adds it or turns it down.
+const job = (note) => JSON.stringify({ type: 'job', skills: [], notes: note });
+assert.deepEqual(
+  (await as('ann', 'select name from crew_person_by_email($1)', ['BEN@example.org '])).map(
+    (row) => row.name,
+  ),
+  ['Ben'],
+  'found by the whole email, any case',
+);
+assert.equal((await as('ann', 'select * from crew_person_by_email($1)', ['ben@'])).length, 0);
+assert.equal(
+  (await as('ann', 'select * from crew_person_by_email($1)', ['ann@example.org'])).length,
+  0,
+  'never yourself',
+);
+await fails(null, 'select * from crew_person_by_email($1)', ['ben@example.org']);
+await fails('ann', 'select share_job($1, $2, $3)', [ids.ann, 'skill-log-x', job('self')]);
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-x', job('first')]);
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-x', job('second')]);
+let offered = await as('ben', 'select * from shared_jobs_for_me()');
+assert.equal(offered.length, 1, 'one offer per entry');
+assert.equal(offered[0].from_name, 'Ann');
+assert.equal(offered[0].body.notes, 'second', 'a waiting offer takes the new copy');
+assert.equal((await as('ed', 'select * from shared_jobs')).length, 0, 'not Eve’s');
+await fails('ann', `update shared_jobs set status = 'added'`);
+await fails('ben', 'select answer_shared_job($1, $2)', [offered[0].id, 'maybe']);
+await as('ed', 'select answer_shared_job($1, $2)', [offered[0].id, 'added']);
+assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 1, 'only Ben answers');
+await as('ben', 'select answer_shared_job($1, $2)', [offered[0].id, 'added']);
+assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 0);
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-x', job('third')]);
+await as('ann', 'select unshare_job($1)', ['skill-log-x']);
+offered = await as('ben', 'select body, status from shared_jobs');
+assert.deepEqual(
+  [offered[0].status, offered[0].body.notes],
+  ['added', 'second'],
+  'kept once added',
+);
+await as('ann', 'select share_job($1, $2, $3)', [ids.ed, 'skill-log-x', job('to Eve')]);
+assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 1, 'a new person');
+await as('ann', 'select unshare_job($1)', ['skill-log-x']);
+assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 0, 'taken back');
+
 console.log('schema checks passed');

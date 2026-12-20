@@ -76,6 +76,14 @@ export function syncedRecord(draft) {
   if (draft.type === ENTRY_TYPE.JOB && draft.crew === 'offsider') {
     record.mentoring = Boolean(draft.mentoring);
   }
+  // The second person on a Job (owner, 21 Dec 2026): their id and name, so the entry shows them.
+  if (draft.type === ENTRY_TYPE.JOB && draft.partner && draft.partner.id) {
+    record.partner = {
+      id: draft.partner.id,
+      name: shortText(draft.partner.name).slice(0, 60),
+      ...(draft.partner.from ? { from: true } : {}),
+    };
+  }
   // Guidelines to learn (SK-AL): any guideline, used or not; kept only when there are some.
   const learn = learnIds(draft.learnGuidelines);
   if (learn.length) record.learn = learn;

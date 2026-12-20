@@ -10,6 +10,7 @@ import { attachEventListeners } from './events.js';
 import {
   route,
   showLogin,
+  showSignup,
   openDemo,
   signOut,
   refreshScreen,
@@ -21,12 +22,14 @@ import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
 import { loadMentorsOnce } from './mentorEvents.js';
 import { syncDebriefs, debriefsNeedingPatient } from './debriefState.js';
+import { syncSharedJobs, waitingJobs } from './sharedJobsState.js';
 import { refreshTabBar, setSkillsNews } from './views/tabBar.js';
 import {
   SCREEN,
   BACKGROUND_SYNC_INTERVAL_MS,
   IS_PREVIEW,
   SERVICE_WORKER_FILE,
+  SIGNUP_QUERY,
 } from './constants.js';
 
 /** Starts the app: appearance, sync, listeners, then the first screen. */
@@ -38,8 +41,9 @@ function startApp() {
   }
   applyTheme();
   setSyncHandlers({ refreshScreen, signOut });
-  // The Skills tab's dot: a debrief waiting for this person's patient details (SK-AK).
-  setSkillsNews(() => debriefsNeedingPatient().length > 0);
+  // The Skills tab's dot: a debrief waiting for this person's patient details (SK-AK), or a job
+  // someone logged with them waiting to be added (owner, 21 Dec 2026).
+  setSkillsNews(() => debriefsNeedingPatient().length > 0 || waitingJobs().length > 0);
   attachEventListeners();
   listenForPasswordToggles();
 
@@ -47,7 +51,10 @@ function startApp() {
     if (document.hidden) return;
     syncNow();
     checkForUpdate();
-    if (state.screen === SCREEN.TRACKER) syncDebriefs(redrawAfterDebriefs); // SK-AK
+    if (state.screen === SCREEN.TRACKER) {
+      syncDebriefs(redrawAfterDebriefs); // SK-AK
+      syncSharedJobs(redrawAfterDebriefs); // jobs logged with this person
+    }
   });
   window.addEventListener('pageshow', () => {
     syncNow();
@@ -90,6 +97,9 @@ function openFirstScreen() {
     // shows after a reload or on coming back from the mentoring page (feature 31).
     loadMentorsOnce(refreshTabBar);
     syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log (SK-AK)
+    syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
+  } else if (new URLSearchParams(location.search).has(SIGNUP_QUERY)) {
+    showSignup(); // a crewmate's sign-up link (owner, 21 Dec 2026)
   } else if (hasSignedInBefore()) {
     showLogin();
   } else {

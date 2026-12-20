@@ -147,6 +147,8 @@
     "src/learningEvents.js",
     "src/views/learningLogView.js",
     "src/views/skillsExtrasView.js",
-    "src/views/skillsHomeView.js"
+    "src/views/skillsHomeView.js",
+    "src/sharedJobs.js",
+    "src/sharedJobsState.js"
   ]
 }

@@ -31,6 +31,7 @@ import { renderSkills, renderSkillForm } from './views/skillsView.js';
 import { startDraft } from './skillsLogState.js';
 import { loadSkillChecksOnce, openDebriefScreen } from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
+import { syncSharedJobs } from './sharedJobsState.js';
 import { routeLearning } from './learningEvents.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
@@ -232,6 +233,7 @@ export function route() {
     renderSkills();
     loadSkillChecksOnce(); // which entries a mentor confirmed (SK-AE)
     syncDebriefs(redrawAfterDebriefs); // debriefs written by the other person (SK-AK)
+    syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
     window.scrollTo(0, 0);
   } else if (id.startsWith(`${SKILLS_DEBRIEF_HASH}/`)) {
     openDebriefScreen(id); // a debrief opened from the mentoring page (SK-AK)
@@ -341,6 +343,7 @@ export function enterTracker(keepAddress = false) {
   syncNow();
   loadMentorsOnce(refreshTabBar); // the Mentoring tab's dot, when the other person changed something
   syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log, and the Skills tab's dot (SK-AK)
+  syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person, and the dot
 }
 
 /** After the debriefs are read (SK-AK): the Skills home again if it shows, else the tab bar. */

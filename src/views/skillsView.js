@@ -14,6 +14,8 @@ import { logSettings } from '../skillsLogState.js';
 import { learningCardHtml, checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
 import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
+import { waitingJobs, crewPeople } from '../sharedJobsState.js';
+import { matchingPeople, isEmailAddress, sharedSummary } from '../sharedJobs.js';
 import {
   logEntries,
   listedSkill,
@@ -182,9 +184,12 @@ export function entryRowHtml(entry) {
   if (confirmed) check = '<small class="skills-check">Confirmed by your mentor ✓</small>';
   else if (entry.checkSent) check = '<small class="skills-check">Sent to your mentor</small>';
   const partner = debriefPartnerName(entry);
-  const debrief = entry.debrief
+  let debrief = entry.debrief
     ? `<small class="skills-check">Debrief${partner ? ` with ${escapeHtml(partner)}` : ''}</small>`
     : '';
+  if (!entry.debrief && entry.partner && entry.partner.name) {
+    debrief = `<small class="skills-check">With ${escapeHtml(entry.partner.name)}</small>`;
+  }
   return `<li><button class="skills-entry" type="button" data-action="skills-edit"
     data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
       TYPE_ICONS[entry.type]
@@ -230,7 +235,28 @@ export function noticesHtml() {
     state.skillDraft && !state.skillDraft.debrief
       ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the entry you started ›</a>`
       : '';
-  return message + draft + debriefAsksHtml();
+  return message + draft + offersHtml() + debriefAsksHtml();
+}
+
+/**
+ * Jobs someone logged with this person (owner, 21 Dec 2026: "Kim accepts first"): nothing is in
+ * their log until they add it, which opens it in the form to check and add the patient details.
+ */
+function offersHtml() {
+  return waitingJobs()
+    .map(({ id, fromName, record }) => {
+      const date = new Date(record.at).toLocaleDateString('en-NZ', DAY_MONTH);
+      const name = escapeHtml(fromName || (record.partner && record.partner.name) || 'Someone');
+      const summary = sharedSummary(record, skillName);
+      const data = `data-offer="${escapeHtml(id)}"`;
+      return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} logged a job
+        with you (${date}).</b>${summary ? ` ${escapeHtml(summary)}.` : ''} Add it to your log?</p><div
+        class="skills-chips"><button class="skills-small-button" type="button"
+        data-action="skills-offer-open" ${data}>Check and add ›</button><button
+        class="skills-small-button" type="button" data-action="skills-offer-decline" ${data}>Not
+        mine</button></div></div>`;
+    })
+    .join('');
 }
 
 /**
@@ -365,10 +391,90 @@ function basicsHtml(draft) {
       draft.crew === 'offsider'
         ? switchRowHtml('Mentoring', draft.mentoring, 'skills-mentoring')
         : switchRowHtml('Supervised', draft.supervised, 'skills-supervised');
-    crew = `${stackRowHtml('Your role', segmentBarHtml('Your role', segments, CREW_POSITIONS.length))}${opened}`;
+    crew = `${stackRowHtml('Your role', segmentBarHtml('Your role', segments, CREW_POSITIONS.length))}${opened}${partnerRowHtml(draft)}`;
   }
   const heading = draft.type === ENTRY_TYPE.JOB ? 'The job' : 'When';
   return sectionHtml('skills-form-job', heading, '', `${when}${crew}`, ' skills-basics-section');
+}
+
+/**
+ * The second person on a Job (owner, 21 Dec 2026), for an account: a row opening the search, or
+ * their name with ×. A job they logged and offered shows them without ×.
+ */
+function partnerRowHtml(draft) {
+  if (!state.isAccount) return '';
+  const partner = draft.partner;
+  if (!partner) {
+    return openRowHtml(
+      'Add the second person',
+      'Optional',
+      'data-action="skills-picker" data-picker="person" data-accent',
+    );
+  }
+  const remove = partner.from
+    ? ''
+    : `<button class="skills-remove" type="button" data-action="skills-remove-person"
+        aria-label="Take ${escapeHtml(partner.name)} off this job">×</button>`;
+  const note = partner.from
+    ? 'They logged this job with you.'
+    : 'When you save, they’re asked to add it to their log, with their skills as you mark them.';
+  return `<div class="skills-line skills-line--stack"><div class="skills-item__top"><span
+    class="skills-line__label">Second person</span><b class="skills-partner">${escapeHtml(
+      partner.name || 'Someone',
+    )}</b>${remove}</div><small class="skills-note">${note}</small></div>`;
+}
+
+/**
+ * The second-person search (owner, 21 Dec 2026): your mentors, mentees and team as you type
+ * their name; anyone else by their whole email; and a sign-up link for someone without the app.
+ */
+function personPickerHtml(draft) {
+  const search = (state.pickerSearch['skills-person'] || '').trim();
+  const list = crewPeople();
+  const rows =
+    list === null
+      ? '<li class="skills-note">Finding your mentors, mentees and team…</li>'
+      : matchingPeople(list, search, state.trackerKey)
+          .map(
+            (person) => `<li><button class="picker-row picker-row--plain" type="button"
+              data-action="skills-pick-person" data-person="${escapeHtml(person.person)}"
+              data-name="${escapeHtml(person.name || '')}"><span class="picker-row__title">${escapeHtml(
+                person.name || 'No name yet',
+              )}</span></button></li>`,
+          )
+          .join('');
+  // The last email looked up, while it is still the text in the search box.
+  const found =
+    draft.personFound && draft.personFound.text === search ? draft.personFound.value : null;
+  let lookup = '';
+  if (found && found.person) {
+    lookup = `<li><button class="picker-row picker-row--plain" type="button"
+      data-action="skills-pick-person" data-person="${escapeHtml(found.person)}"
+      data-name="${escapeHtml(found.name || '')}"><span class="picker-row__title">${escapeHtml(
+        found.name || search,
+      )}</span></button></li>`;
+  } else if (typeof found === 'string') {
+    lookup = `<li class="skills-note" role="status">${escapeHtml(found)}</li>`;
+  } else if (isEmailAddress(search)) {
+    lookup = `<li><button class="picker-row picker-row--plain" type="button"
+      data-action="skills-find-email"><span class="picker-row__title">Find
+      ${escapeHtml(search)}</span></button></li>`;
+  }
+  const empty =
+    list && !rows && !lookup
+      ? '<li class="skills-note">No one linked matches. Type their whole email to find anyone else.</li>'
+      : '';
+  return `<input class="text-input picker-search" id="skills-person-search" type="search"
+    autocomplete="off" data-picker="skills-person" value="${escapeHtml(search)}"
+    aria-label="Name or email" placeholder="Name, or their whole email">
+    <ul class="picker-groups">${lookup}${rows}${empty}</ul>
+    <div class="skills-card skills-invite"><p><b>Not on the app?</b> Send them the link to make an
+    account, then add them here.</p><button class="skills-small-button" type="button"
+    data-action="skills-invite">Share the sign-up link</button>${
+      draft.personMessage
+        ? `<p class="skills-note" role="status">${escapeHtml(draft.personMessage)}</p>`
+        : ''
+    }</div>`;
 }
 
 /** A debrief's "Who was on care?" (SK-AK): this person or the other, as a two-part bar. */
@@ -600,25 +706,28 @@ const PICKER_PAGES = {
   medicine: { title: 'Find a medicine' },
   guideline: { title: 'Add a guideline used', action: 'skills-add-guideline' },
   learn: { title: 'Add a guideline to learn', action: 'skills-add-learn' },
+  person: { title: 'The second person' },
 };
 
 /** The medicine or guideline search as a page of its own (owner, 21 Dec 2026, as Choose skills). */
 function pickerPageHtml(draft) {
   const page = PICKER_PAGES[draft.picker];
-  const body =
-    draft.picker === 'medicine'
-      ? medicinePickerHtml(draft)
-      : guidelinePickerHtml({
-          name: `skills-${draft.picker}`,
-          guidelines: guidelines.map((g) => ({
-            id: g.id,
-            number: g.n,
-            title: g.t,
-            section: g.sec,
-          })),
-          action: page.action,
-          label: page.title,
-        });
+  let body;
+  if (draft.picker === 'medicine') body = medicinePickerHtml(draft);
+  else if (draft.picker === 'person') body = personPickerHtml(draft);
+  else {
+    body = guidelinePickerHtml({
+      name: `skills-${draft.picker}`,
+      guidelines: guidelines.map((g) => ({
+        id: g.id,
+        number: g.n,
+        title: g.t,
+        section: g.sec,
+      })),
+      action: page.action,
+      label: page.title,
+    });
+  }
   return `<button class="back-link back-link--button" type="button" data-action="skills-picker"
     data-picker="${draft.picker}">‹ Back to the entry</button><main class="page-padding skills-screen
     skills-skill-page skills-picker-page"><h1 class="skills-form__title">${page.title}</h1>${body}</main>`;

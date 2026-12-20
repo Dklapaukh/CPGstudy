@@ -29,7 +29,16 @@ import {
   logEntries,
   skillName,
   draftMentoring,
+  lastSavedEntry,
 } from './skillsLogState.js';
+import {
+  loadCrewPeopleOnce,
+  findByEmail,
+  offerSavedJob,
+  withdrawJob,
+  openOffer,
+  answerOffer,
+} from './sharedJobsState.js';
 import { identifierReason, levelName } from './skillsLog.js';
 import {
   openDebrief,
@@ -79,7 +88,7 @@ function goTo(hash, render) {
 }
 
 // The pickers that are pages of their own (SK-T; medicines and guidelines since 21 Dec 2026).
-const PAGE_PICKERS = ['skill', 'medicine', 'guideline', 'learn'];
+const PAGE_PICKERS = ['skill', 'medicine', 'guideline', 'learn', 'person'];
 
 /** A switch's identity across a redraw: its action and data attributes. */
 const switchKey = (element) => JSON.stringify({ ...element.dataset });
@@ -188,8 +197,71 @@ function togglePicker(button) {
   const scrollY = PAGE_PICKERS.includes(name) ? (opening ? 0 : draft.formScroll) : window.scrollY;
   draft.picker = opening ? name : '';
   draft.pickedDrug = '';
+  if (name === 'person') {
+    Object.assign(draft, { personFound: null, personMessage: '' });
+    // The linked people arrive a moment later: drawn again if the search is still open.
+    loadCrewPeopleOnce(() => {
+      if (state.skillDraft === draft && draft.picker === 'person') renderSkillForm();
+    });
+  }
   renderSkillForm();
   window.scrollTo(0, scrollY);
+}
+
+/** Looks up the whole email typed in the second-person search (owner, 21 Dec 2026). */
+async function findEmail() {
+  const draft = state.skillDraft;
+  if (!draft) return;
+  const text = (state.pickerSearch['skills-person'] || '').trim();
+  const found = await findByEmail(text);
+  if (state.skillDraft !== draft || draft.picker !== 'person') return;
+  const value =
+    found === null ? 'No account has that email. Send them the sign-up link below.' : found;
+  draft.personFound = { text, value };
+  renderSkillForm();
+}
+
+/**
+ * Shares the link to make an account with someone not on the app yet: the phone's share sheet,
+ * else copied. The link opens Make an account (?signup, main.js).
+ */
+async function shareSignupLink() {
+  const draft = state.skillDraft;
+  const url = `${location.origin}${location.pathname}?signup`;
+  let message = '';
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: 'CPG Study',
+        text: 'Make an account so we can log jobs together:',
+        url,
+      });
+    } else {
+      await navigator.clipboard.writeText(url);
+      message = 'Link copied. Paste it in a message to them.';
+    }
+  } catch {
+    message = `Send them this link: ${url}`; // share closed or copying not allowed
+  }
+  if (draft && message) {
+    draft.personMessage = message;
+    renderSkillForm();
+  }
+}
+
+/**
+ * After saving: answers the offer it came from, and offers the Job to its second person (or takes
+ * an offer back); a line under "Saved." says when it could not reach them.
+ */
+function afterSaving() {
+  const saved = lastSavedEntry();
+  if (!saved) return;
+  if (saved.sharedJobId) answerOffer(saved.sharedJobId, 'added');
+  offerSavedJob(saved).then((problem) => {
+    if (!problem) return;
+    state.skillsMessage = `Saved. ${problem}`;
+    if (location.hash === `#${SKILLS_HASH}`) renderSkills();
+  });
 }
 
 /** On the skills page: a card adds its skill, or takes it out when already chosen. */
@@ -237,6 +309,7 @@ async function saveEntry() {
   }
   const fromScenario = !draft.entryId && draft.scenarioId;
   const missed = saveDraft();
+  afterSaving();
   state.skillsMessage = missed
     ? `Saved. Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
     : 'Saved.';
@@ -341,6 +414,7 @@ async function removeEntry() {
   }
   if (!draft || !draft.entryId) return;
   if (!(await askFirst(SKILLS_DELETE_QUESTION))) return;
+  if (draft.savedPartner && !draft.savedPartner.from) withdrawJob(draft.entryId);
   deleteEntry(draft.entryId);
   state.skillsMessage = 'Entry deleted.';
   goTo(SKILLS_HASH, renderSkills);
@@ -575,6 +649,27 @@ export const skillsClickActions = {
     }),
   ),
   'skills-picker': togglePicker,
+  // The second person on a Job (owner, 21 Dec 2026).
+  'skills-pick-person': changeDraft((draft, button) => {
+    draft.partner = { id: button.dataset.person, name: button.dataset.name };
+    draft.picker = '';
+    state.pickerSearch['skills-person'] = '';
+  }),
+  'skills-remove-person': changeDraft((draft) => {
+    draft.partner = null;
+  }),
+  'skills-find-email': findEmail,
+  'skills-invite': shareSignupLink,
+  // A job someone logged with this person: check and add it, or not theirs.
+  'skills-offer-open': (button) => {
+    if (openOffer(button.dataset.offer)) {
+      goTo(SKILL_LOG_HASH, renderSkillForm);
+      window.scrollTo(0, 0);
+    }
+  },
+  'skills-offer-decline': changeTracker((button) => {
+    answerOffer(button.dataset.offer, 'declined');
+  }),
   'skills-toggle-skill': changeDraft(toggleSkill),
   'skills-guidelines-open': changeDraft((draft) => {
     draft.guidelinesOpen = !draft.guidelinesOpen;

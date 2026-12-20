@@ -20,6 +20,7 @@
 --   edits           the editors' changes to questions and scenarios (the Edits tab)
 --   custom_scenarios verbal scenarios staff write and run themselves (CS-A)
 --   push_subscriptions each phone that turned on the Guideline of the day reminder (feature 33)
+--   shared_jobs     a skills-log Job offered to the second person on it, to add to their log
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -176,6 +177,24 @@ create table if not exists public.push_subscriptions (
   created_at timestamptz not null default now()
 );
 create index if not exists push_subscriptions_user on public.push_subscriptions (user_id);
+
+-- Shared jobs (feature 30, docs/skills-log.md, 21 Dec 2026): a Job in the skills log logged with
+-- a second person, offered to them as their own copy (body, never the patient). Nothing is in
+-- their log until they add it (added) or say it isn't theirs (declined). One per writer's entry;
+-- only the functions below change it.
+create table if not exists public.shared_jobs (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null references public.profiles (id) on delete cascade,
+  to_id uuid not null references public.profiles (id) on delete cascade,
+  entry_id text not null check (char_length(entry_id) <= 40),
+  body jsonb not null default '{}' check (length(body::text) <= 10000),
+  status text not null default 'waiting' check (status in ('waiting', 'added', 'declined')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (from_id, entry_id),
+  check (from_id <> to_id)
+);
+create index if not exists shared_jobs_to on public.shared_jobs (to_id);
 
 /* ---------- Who may see whom ---------- */
 
@@ -538,6 +557,86 @@ $$;
 -- Custom scenarios by id (CS-A), for whoever has a run of one saved to them (by a run code or a
 -- mentor): the scenario itself, so it can be shown and run again. Only signed-in people, and
 -- only by id, so nobody can list everyone's scenarios.
+/* ---------- Shared jobs (skills log) ---------- */
+
+-- The people the second-person search lists by name: your mentors and mentees, your manager or
+-- team, and the others in a team you are in. Anyone else only by their whole email (below).
+create or replace function public.crew_people()
+returns table (person uuid, name text)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.name from public.profiles p
+  where auth.uid() is not null and p.id <> auth.uid() and (
+    exists (select 1 from public.mentor_links ml
+      where (ml.mentor_id = auth.uid() and ml.mentee_id = p.id)
+         or (ml.mentee_id = auth.uid() and ml.mentor_id = p.id))
+    or exists (select 1 from public.team_members tm
+      where (tm.manager_id = auth.uid() and tm.member_id = p.id)
+         or (tm.member_id = auth.uid() and tm.manager_id = p.id))
+    or exists (select 1 from public.team_members mine
+      join public.team_members theirs on theirs.manager_id = mine.manager_id
+      where mine.member_id = auth.uid() and theirs.member_id = p.id))
+  order by lower(p.name);
+$$;
+
+-- The account with exactly this email (any letter case), other than your own: its id and name.
+create or replace function public.crew_person_by_email(address text)
+returns table (person uuid, name text)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.name from auth.users u join public.profiles p on p.id = u.id
+  where auth.uid() is not null and u.id <> auth.uid()
+    and lower(u.email) = lower(trim(address))
+  limit 1;
+$$;
+
+-- Offers your entry's Job to `person`, or brings the offer in line when it is saved again: a
+-- waiting offer takes the new copy; a new person gets a new offer; one already answered stays.
+create or replace function public.share_job(person uuid, entry text, job jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or person is null or person = auth.uid()
+    or not exists (select 1 from public.profiles p where p.id = person) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  insert into public.shared_jobs as s (from_id, to_id, entry_id, body)
+  values (auth.uid(), person, entry, job)
+  on conflict (from_id, entry_id) do update set
+    body = case when s.status = 'waiting' or s.to_id <> excluded.to_id
+      then excluded.body else s.body end,
+    status = case when s.to_id <> excluded.to_id then 'waiting' else s.status end,
+    to_id = excluded.to_id,
+    updated_at = now();
+end;
+$$;
+
+-- Takes back your offer of an entry's Job, unless the other person has already answered it.
+create or replace function public.unshare_job(entry text) returns void
+language sql security definer set search_path = '' as $$
+  delete from public.shared_jobs
+  where from_id = auth.uid() and entry_id = entry and status = 'waiting';
+$$;
+
+-- The jobs others offered you that you have not answered, with the writer's name.
+create or replace function public.shared_jobs_for_me()
+returns table (id uuid, from_name text, body jsonb, updated_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select j.id, p.name, j.body, j.updated_at from public.shared_jobs j
+  join public.profiles p on p.id = j.from_id
+  where j.to_id = auth.uid() and j.status = 'waiting'
+  order by j.created_at;
+$$;
+
+-- Answers an offer made to you: 'added' (it is in your log now) or 'declined' (not yours).
+create or replace function public.answer_shared_job(job uuid, answer text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if answer not in ('added', 'declined') then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  update public.shared_jobs set status = answer, updated_at = now()
+  where id = job and to_id = auth.uid();
+end;
+$$;
+
 create or replace function public.custom_scenarios_by_id(wanted text[])
 returns table (id text, scenario jsonb)
 language plpgsql stable security definer set search_path = '' as $$
@@ -919,6 +1018,7 @@ alter table public.edits enable row level security;
 alter table public.mentoring_items enable row level security;
 alter table public.push_subscriptions enable row level security;
 alter table public.custom_scenarios enable row level security;
+alter table public.shared_jobs enable row level security;
 
 -- Profiles: read your own and those you may see; change only your own name.
 drop policy if exists "read profiles you may see" on public.profiles;
@@ -989,6 +1089,11 @@ drop policy if exists "delete your own scenarios" on public.custom_scenarios;
 create policy "delete your own scenarios" on public.custom_scenarios
   for delete to authenticated using (author_id = auth.uid() and status <> 'added');
 
+-- Shared jobs: the writer and the other person read theirs; only the functions change them.
+drop policy if exists "read your shared jobs" on public.shared_jobs;
+create policy "read your shared jobs" on public.shared_jobs
+  for select to authenticated using (from_id = auth.uid() or to_id = auth.uid());
+
 -- Push subscriptions: only your own phones, to add, read and remove.
 drop policy if exists "your own push subscriptions" on public.push_subscriptions;
 create policy "your own push subscriptions" on public.push_subscriptions
@@ -999,8 +1104,10 @@ create policy "your own push subscriptions" on public.push_subscriptions
 revoke all on public.mentor_codes, public.run_codes from anon, authenticated;
 -- Nothing is open to visitors who are not signed in, except reading edits.
 revoke all on public.profiles, public.entries, public.history, public.roles,
-  public.team_members, public.mentor_links, public.mentoring_items, public.custom_scenarios
+  public.team_members, public.mentor_links, public.mentoring_items, public.custom_scenarios,
+  public.shared_jobs
   from anon;
+revoke insert, update, delete on public.shared_jobs from authenticated;
 -- Custom scenarios change only through their rules and set_custom_scenario_status.
 revoke update on public.custom_scenarios from authenticated;
 
@@ -1015,7 +1122,9 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
-  public.delete_account(uuid)
+  public.delete_account(uuid), public.crew_people(), public.crew_person_by_email(text),
+  public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
+  public.answer_shared_job(uuid, text)
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.custom_scenarios_by_id(text[]), public.set_custom_scenario_status(text, text),
@@ -1027,7 +1136,9 @@ grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
-  public.delete_account(uuid)
+  public.delete_account(uuid), public.crew_people(), public.crew_person_by_email(text),
+  public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
+  public.answer_shared_job(uuid, text)
   to authenticated;
 -- The helpers: the rules need has_role and can_view; nobody calls the rest directly.
 revoke execute on all functions in schema private from public, anon, authenticated;

@@ -195,33 +195,46 @@ export function repeatLastEntry() {
   return true;
 }
 
+/**
+ * Fills `draft` from a Job, Simulation or Scenario record (a saved entry, or a job someone logged
+ * with this person): everything but its id, patient and the guidelines it already had.
+ */
+export function editableFromRecord(draft, record) {
+  const flags = Object.fromEntries(
+    record.guidelines.map(({ id, deviated, why }) => [id, { deviated, why }]),
+  );
+  Object.assign(draft, {
+    type: record.type,
+    at: record.at,
+    supervised: isSupervised(record),
+    mentoring: isMentoring(record),
+    crew: record.crew || 'oncare',
+    setting: record.setting || '',
+    assessor: Boolean(record.assessor),
+    skills: record.skills.map((skill) => ({ ...skill, by: doneBy(skill) })),
+    meds: record.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),
+    extraGuidelines: record.guidelines.map(({ id }) => id),
+    flags,
+    learnGuidelines: [...record.learn],
+    partner: record.partner || null,
+    notes: record.notes || '',
+    lesson: record.lesson || '',
+  });
+}
+
 /** Opens a saved entry in the form. */
 export function editEntry(entryId) {
   const entry = logEntries().find((candidate) => candidate.entryId === entryId);
   if (!entry) return false;
   startDraft({ type: entry.type });
-  const flags = Object.fromEntries(
-    entry.guidelines.map(({ id, deviated, why }) => [id, { deviated, why }]),
-  );
+  editableFromRecord(state.skillDraft, entry);
   Object.assign(state.skillDraft, {
     entryId,
-    at: entry.at,
-    supervised: isSupervised(entry),
-    mentoring: isMentoring(entry),
-    crew: entry.crew || 'oncare',
-    setting: entry.setting || '',
-    assessor: Boolean(entry.assessor),
-    skills: entry.skills.map((skill) => ({ ...skill, by: doneBy(skill) })),
-    meds: entry.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),
-    extraGuidelines: entry.guidelines.map(({ id }) => id),
-    flags,
-    learnGuidelines: [...entry.learn],
     savedLearn: [...entry.learn],
+    savedPartner: entry.partner || null, // to take back an offer when the person is taken off
     patient: { ...emptyPatient(), ...(patientOf(entryId) || {}) },
     scenarioId: entry.scenarioId || '',
     checkSent: entry.checkSent || 0,
-    notes: entry.notes || '',
-    lesson: entry.lesson || '',
   });
   return true;
 }
@@ -450,17 +463,29 @@ export function saveDraft() {
   const guidelineIds = linkedGuidelineIds(draft);
   draft.guidelines = guidelineIds.map((id) => ({ id, ...guidelineFlags(draft, id) }));
   const entryId = draft.entryId || newEntryId(Date.now(), Math.random);
-  writeEntry(
-    entryId,
-    JSON.stringify(syncedRecord({ ...draft, learnGuidelines: learnGuidelineIds(draft) })),
-  );
+  const record = syncedRecord({ ...draft, learnGuidelines: learnGuidelineIds(draft) });
+  writeEntry(entryId, JSON.stringify(record));
   savePatient(entryId, draft.type === ENTRY_TYPE.JOB ? { ...draft.patient } : null);
   const missed = addNewToLearn(draft);
   // Practice and scenarios can go in the learning log, if the learner wants (SK-AB).
   state.skillsLearningOffer = draft.type === ENTRY_TYPE.JOB || draft.entryId ? null : { entryId };
   state.skillDraft = null;
+  lastSaved = {
+    entryId,
+    record,
+    before: draft.savedPartner || null,
+    sharedJobId: draft.sharedJobId,
+  };
   return missed;
 }
+
+let lastSaved = null;
+
+/**
+ * The entry saveDraft saved last: { entryId, record, before (its second person when opened),
+ * sharedJobId (when it was a job someone else logged with this person) }, or null.
+ */
+export const lastSavedEntry = () => lastSaved;
 
 /** Marks a saved entry as sent to the mentor to confirm (SK-AE). */
 export function markCheckSent(entryId, time) {
