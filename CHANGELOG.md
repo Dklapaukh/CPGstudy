@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 35: batch 6 (limbs, wounds and pain) drafted.
 - 2026-12-20: Feature 35: batch 7 (airway, oxygen and dissociation) drafted.
 - 2026-12-20: Feature 35: batch 5 (poisoning, metabolic and behaviour) drafted.
 - 2026-12-20: Feature 35: batch 2 (chest pain and shock) drafted.

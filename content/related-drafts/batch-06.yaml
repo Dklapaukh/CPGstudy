@@ -1,0 +1,651 @@
+# Batch 6, limbs, wounds and pain: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-06.yaml
+
+cpg-4-11: # 4.11 Limb and/or Soft Tissue Injuries
+  batch: 6
+  tiles:
+    - to: cpg-1-18
+      label: used-together
+      reason: "4.11 calls a Paramedic for significant pain but gives no medicine; 1.18's fascia iliaca block is for a fractured neck or proximal shaft of femur, over 30 minutes from hospital"
+      words:
+        - {
+            in: cpg-4-11,
+            text: 'Backup from a Paramedic should be requested if the patient has significant pain',
+          }
+        - {
+            in: cpg-1-18,
+            text: 'pain associated with a fractured neck of the femur, or a fractured proximal shaft of femur',
+          }
+        - {
+            in: cpg-1-18,
+            text: 'transport time (including extrication time) to hospital is greater than 30 minutes',
+          }
+      closeCall: "4.11 never names 1.18; drafted as a gap link (principle 3, RL-AE), since 4.11 names significant pain and the femur fractures 1.18's block is for. 1.18 left 4.11 out, which is the direction principle at work"
+    - to: cpg-1-27
+      label: used-together
+      reason: 'Realigning a displaced fracture usually needs dissociation: 4.11 calls an ICP/CCP, and 1.27 holds the checklist and 1 mg/kg ketamine (max 150 mg)'
+      words:
+        - {
+            in: cpg-4-11,
+            text: 'Backup from an ICP/CCP should be requested if the patient is likely to require dissociation',
+          }
+        - { in: cpg-1-27, text: 'for example limb alignment' }
+        - { in: cpg-1-27, text: '1 mg/kg IV up to a maximum of 150 mg' }
+    - to: cpg-4-15
+      label: used-together
+      reason: '4.11 sends dislocations on; 4.15 relocates a wrist, knee or ankle with ketamine even with a compound fracture, but not a hip or elbow without advice'
+      words:
+        - {
+            in: cpg-4-11,
+            text: 'Consider relocating a dislocated joint. See the relevant guideline.',
+          }
+        - {
+            in: cpg-4-15,
+            text: 'the presence of associated fractures (including compound fractures) does not change the need to relocate/realign the joint',
+          }
+        - {
+            in: cpg-4-15,
+            text: 'Do not attempt to relocate a dislocated hip or elbow without seeking clinical advice',
+          }
+      closeCall: "4.11's 'relevant guideline' is any of 4.12 to 4.15; 4.15 is drafted as the one that shares 4.11's realignment of severe deformity and its orthopaedic destination (the other three under Left out)"
+    - to: cpg-4-2
+      label: used-together
+      reason: "One obvious fracture goes to an orthopaedic hospital here; more than one femur, tibia or humerus shaft is major trauma in 4.2, and the neck of femur doesn't count"
+      words:
+        - { in: cpg-4-11, text: 'unless major trauma is present' }
+        - { in: cpg-4-2, text: 'More than one long bone fracture' }
+        - {
+            in: cpg-4-2,
+            text: 'A fracture that is clinically isolated to the neck of femur or to the ankle is not considered a long bone fracture',
+          }
+    - to: cpg-4-21
+      label: can-look-like-this
+      reason: '4.21 takes minor wounds, with cefazolin only if large and contaminated; a wound beyond minor or over a compound fracture is treated here, cefazolin always'
+      words:
+        - {
+            in: cpg-4-21,
+            text: "See the 'limb and/or soft tissue injuries' guideline if the wound is more than minor, or is associated with a compound fracture",
+          }
+        - {
+            in: cpg-4-21,
+            text: 'Administer 1 g cefazolin IV for an adult if the wound is large and contaminated',
+          }
+        - { in: cpg-4-11, text: 'Administer cefazolin IV if a compound fracture is present' }
+      closeCall: "4.21 sends wounds here and principle 3 gives no link back; 4.11 never names minor wounds. Drafted as a contrast because the boundary and the cefazolin difference are written only in 4.21 (as 3.9's 3.8 tile). Could be Similar instead"
+  medicines:
+    - { page: cpg-14-49 }
+    - { page: cpg-14-23 }
+  notes:
+    - "Ketamine is a chip although 4.11 names only dissociation, not ketamine: the dissociation is for realigning this guideline's fractures, and 1.27's only dissociative medicine is ketamine (close call, principle 7). Oxygen comes only from 1.27's checklist, a sequence left to the 1.27 tile (RL-AK)"
+    - "1.18's analgesics are not chips: 4.11 never sends you to 1.18, as 4.4 (the 1.18 tile carries them)"
+    - "The text reads 'ther impaired perfusion' and 'a compound fr is present'; quoted words avoid the gaps"
+  leftOut:
+    - to: cpg-4-12
+      why: "One of 4.11's 'relevant guideline' for dislocations, but a minor relocation with analgesia and no fracture realignment; 4.15 is the one that shares 4.11's process"
+      closeCall: true
+    - to: cpg-4-13
+      why: 'As 4.12; 4.13 relocates only without a humeral fracture'
+      closeCall: true
+    - to: cpg-4-14
+      why: 'As 4.12; its compound fracture link is drafted on 4.14'
+      closeCall: true
+    - to: cpg-4-23
+      why: "4.11 names no bleeding or shock; 4.21 sends severe bleeding there, and 4.23 holds 'splint long bone fractures' itself (principle 3)"
+      closeCall: true
+    - to: cpg-7-2
+      why: "Only a child's cefazolin (RL-AI, RL-AT)"
+    - to: cpg-4-19
+      why: 'Same cefazolin, but 4.11 never names amputation; 4.2 covers severe limb injury with amputation'
+    - to: cpg-4-5
+      why: '4.11 never names crush; 4.5 is for a whole lower limb trapped over 60 minutes'
+    - to: cpg-1-10
+      why: 'Grades fractures and dislocations by limb ischaemia, but 4.11 never sends you there (principle 1)'
+    - to: cpg-4-22
+      why: '4.22 holds its own task, aligning long bones in arrest; 4.11 adds nothing for arrest'
+    - to: cpg-11-4
+      why: 'A fractured neck of femur on a cold floor is only an example in 11.4 (principle 1)'
+  cutFirst: [cpg-4-21, cpg-4-2]
+
+cpg-4-12: # 4.12 Patella Dislocation
+  batch: 6
+  tiles:
+    - to: cpg-1-18
+      label: used-together
+      reason: "4.12's 'appropriate analgesia' is 1.18's: IN fentanyl 100 mcg, or methoxyflurane, which 1.18 keeps for pain worsening during relocation of a joint"
+      words:
+        - { in: cpg-4-12, text: 'Administer appropriate analgesia.' }
+        - { in: cpg-1-18, text: '100 mcg for an adult' }
+        - {
+            in: cpg-1-18,
+            text: 'for example during relocation of a joint but not during IV insertion',
+          }
+    - to: cpg-4-15
+      label: can-look-like-this
+      reason: 'Feel for the patella laterally: a dislocated knee, unlike the patella, risks the popliteal artery and peroneal nerve, and is relocated under ketamine, then taken for surgery'
+      words:
+        - { in: cpg-4-12, text: 'this needs to be confirmed by palpating it' }
+        - {
+            in: cpg-4-15,
+            text: 'This is in contrast to a dislocated patella, which is not associated with arterial or nerve damage',
+          }
+        - {
+            in: cpg-4-15,
+            text: 'may be associated with damage to the popliteal artery or peroneal nerve',
+          }
+        - { in: cpg-4-15, text: 'Administer 1 mg/kg of ketamine IV' }
+      closeCall: '4.12 never names knee dislocation; the contrast is written in 4.15 (a gap link, principle 3, as 3.9 to 3.8)'
+    - to: cpg-4-13
+      label: similar
+      reason: 'Same non-transport rule after fentanyl, methoxyflurane or midazolam and review within 48 hours; but a shoulder is relocated only after a previous anterior dislocation'
+      words:
+        - { in: cpg-4-12, text: 'An attempt to relocate a dislocated patella should usually occur' }
+        - { in: cpg-4-13, text: 'The patient has had a previous dislocation of the same joint' }
+        - { in: cpg-4-13, text: 'The shoulder is dislocated anteriorly' }
+        - {
+            in: cpg-4-12,
+            text: 'Is instructed not to drive a vehicle or operate machinery for at least 24 hours',
+          }
+  medicines:
+    - { page: cpg-14-13 }
+    - { page: cpg-14-29 }
+    - { page: cpg-14-31 }
+  reversal:
+    medicine: cpg-14-33
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - "The three chips are the medicines 4.12's own non-transport rule names ('a patient administered fentanyl, methoxyflurane or midazolam'); 'appropriate analgesia' is otherwise left to the 1.18 tile. Midazolam is named only there (close call); 14.31 lists 'sedation, for example, for joint relocation'"
+    - 'Paracetamol and an anti-inflammatory are advice for after relocation, not given by the crew, so not chips (close call)'
+    - "Reversal line: if opiates cause too much effect, Naloxone (14.33's indication; 4.12 never mentions it; RL-AP)"
+  leftOut:
+    - to: cpg-4-14
+      why: 'Also usually relocated by the crew, but its x-ray is always needed; 4.13 is the closer pair, with the same non-transport rule (principle 5)'
+      closeCall: true
+    - to: cpg-4-11
+      why: "Only sends dislocations to 'the relevant guideline' (principle 3)"
+    - to: cpg-1-27
+      why: '4.12 uses no dissociation'
+    - to: cpg-1-6
+      why: '4.12 holds its own transport and non-transport criteria'
+  cutFirst: [cpg-4-13]
+
+cpg-4-13: # 4.13 Shoulder Dislocation
+  batch: 6
+  tiles:
+    - to: cpg-1-18
+      label: used-together
+      reason: '4.13 sends its low-dose midazolam there: 0.5–1 mg IV, aged 12 or more, for spasm or anxiety, only after enough opiate (usually 150–200 mcg fentanyl)'
+      words:
+        - {
+            in: cpg-4-13,
+            text: "Administer low dose midazolam IV (as per the 'analgesia' guideline) if required",
+          }
+        - { in: cpg-1-18, text: 'Pain is associated with muscle spasm or anxiety' }
+        - { in: cpg-1-18, text: 'This will usually require 150-200 mcg of fentanyl' }
+    - to: cpg-4-12
+      label: similar
+      reason: 'Same non-transport rule and review within 48 hours; but a patella is usually relocated even the first time, with an x-ray after a first dislocation'
+      words:
+        - { in: cpg-4-12, text: 'An attempt to relocate a dislocated patella should usually occur' }
+        - { in: cpg-4-12, text: 'if it is the first time that the patella has dislocated' }
+        - { in: cpg-4-13, text: 'Has a GCS of 15' }
+    - to: cpg-4-15
+      label: similar
+      reason: "Same sustained traction, but 4.15's joints are relocated under ketamine dissociation; a shoulder only with analgesia and low-dose midazolam, obeying commands, two attempts at most"
+      words:
+        - {
+            in: cpg-4-15,
+            text: 'Administer 1 mg/kg of ketamine IV (up to a maximum of 150 mg) to achieve dissociation',
+          }
+        - { in: cpg-4-13, text: 'provided the patient can obey commands at all times' }
+        - { in: cpg-4-13, text: 'A maximum of two attempts may be made' }
+      closeCall: '4.13 and 4.15 never name each other (4.15 lists no shoulder); kept for the sedation contrast, midazolam with commands obeyed against ketamine dissociation'
+  medicines:
+    - { page: cpg-14-31 }
+    - { name: Oxygen, noPage: true }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-29 }
+  reversal:
+    medicine: cpg-14-33
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - "Oxygen is routine whenever midazolam is given (4.13's own 'Providing sedation'). Fentanyl and methoxyflurane are the analgesia 4.13's non-transport rule names; 'appropriate analgesia' is otherwise left to the 1.18 tile"
+    - 'Paracetamol and an anti-inflammatory are advice for after relocation, not given by the crew, so not chips (close call)'
+    - "Reversal line: if opiates cause too much effect, Naloxone (14.33's indication; 4.13 never mentions it; RL-AP)"
+    - 'Acromioclavicular joint dislocation, the look-alike 4.13 names, has no guideline'
+  leftOut:
+    - to: cpg-4-11
+      why: "The humeral fracture 4.13 excludes is 4.11's, but 4.11's 'realign as soon as possible' could read as permission to manipulate a fracture-dislocation; 4.13 holds the rule that matters, no relocation (principle 3)"
+      closeCall: true
+    - to: cpg-1-27
+      why: '4.13 sedates with midazolam, keeping the patient obeying commands, and holds its own sedation precautions; 1.27 is ketamine dissociation'
+    - to: cpg-4-14
+      why: 'Also relocated by the crew, but with a ring block; 4.12 is the closer pair (principle 5)'
+    - to: cpg-1-6
+      why: '4.13 holds its own transport and non-transport criteria'
+  cutFirst: [cpg-4-15, cpg-4-12]
+
+cpg-4-14: # 4.14 Digit Dislocation
+  batch: 6
+  tiles:
+    - to: cpg-1-18
+      label: used-together
+      reason: "4.14's ring block is 1.18's: 1% lignocaine 1–2 ml per site (20 ml at most for several digits), sensation recorded first, repeated once after 30 minutes"
+      words:
+        - { in: cpg-4-14, text: 'Administer a digital ring block.' }
+        - { in: cpg-1-18, text: '1-2 ml per injection site' }
+        - { in: cpg-1-18, text: 'The maximum for multiple digits is 20 ml for an adult' }
+        - {
+            in: cpg-1-18,
+            text: 'May be repeated once after 30 minutes if the block was effective and pain returns',
+          }
+    - to: cpg-4-11
+      label: used-together
+      reason: 'Fracture is common: a compound one makes the x-ray urgent, and 4.11 gives cefazolin, sending it to orthopaedics unless it is isolated to the tip of a digit'
+      words:
+        - { in: cpg-4-14, text: 'provided there are no signs of a compound fracture' }
+        - { in: cpg-4-11, text: 'Administer cefazolin IV if a compound fracture is present' }
+        - { in: cpg-4-11, text: 'except those isolated to the tip of a digit' }
+      closeCall: '4.14 names a compound fracture only as what makes the x-ray urgent, and never names 4.11; Used together (treated alongside) or Can look like this'
+    - to: cpg-4-12
+      label: similar
+      reason: 'Also usually relocated by the crew, often without ambulance transport; but a digit always needs an x-ray, a patella only after a first dislocation'
+      words:
+        - {
+            in: cpg-4-14,
+            text: 'An x-ray is always required as there is a high association with fracture',
+          }
+        - {
+            in: cpg-4-12,
+            text: 'An x-ray is required if it is the first time the patella has dislocated',
+          }
+  medicines:
+    - { page: cpg-14-25 }
+  notes:
+    - "'Administer additional analgesia if required' names no medicine; left to the 1.18 tile"
+    - "Lignocaine's anticoagulant caution for ring blocks stays on 14.25 (RL-AO)"
+  leftOut:
+    - to: cpg-7-2
+      why: "1.18 sends a child's maximum lignocaine there, but 4.14 does not, and it is only that dose (RL-AI, RL-AT)"
+    - to: cpg-4-13
+      why: 'Also relocated by the crew, but with midazolam and strict conditions; 4.12 is the closer pair (principle 5)'
+    - to: cpg-4-19
+      why: '4.14 never names amputation; a digit amputation is not a look-alike'
+    - to: cpg-4-21
+      why: 'Wounds to the hands may need specialist care, but 4.14 names no wound'
+  cutFirst: [cpg-4-12]
+
+cpg-4-15: # 4.15 Other Dislocations
+  batch: 6
+  tiles:
+    - to: cpg-1-27
+      label: used-together
+      reason: '4.15 gives the IV dose and sends you to the checklist; 1.27 adds the IM dose (5 mg/kg, max 400 mg), halving with a caution, and advice under five'
+      words:
+        - { in: cpg-4-15, text: "Use the 'preparation for dissociation' checklist." }
+        - { in: cpg-1-27, text: '5 mg/kg IM up to a maximum of 400 mg, once only' }
+        - { in: cpg-1-27, text: 'Halve all doses if a caution is present' }
+        - { in: cpg-1-27, text: 'Seek clinical advice if the patient is aged less than five years' }
+    - to: cpg-4-11
+      label: used-together
+      reason: "Fractures, even compound, don't stop relocation here; 4.11 adds cefazolin for a compound fracture and realigns displaced fractures"
+      words:
+        - {
+            in: cpg-4-15,
+            text: 'the presence of associated fractures (including compound fractures) does not change the need to relocate/realign the joint',
+          }
+        - { in: cpg-4-11, text: 'Administer cefazolin IV if a compound fracture is present' }
+        - {
+            in: cpg-4-11,
+            text: 'Fractures with significant displacement should be realigned as soon as possible',
+          }
+    - to: cpg-1-18
+      label: used-together
+      reason: "4.15 gives only dissociation; pain before it, or when hospital is under 15 minutes away, is 1.18's, where ketamine suits traumatic pain after enough opiate"
+      words:
+        - { in: cpg-4-15, text: 'unless time to hospital is less than 15 minutes' }
+        - {
+            in: cpg-1-18,
+            text: 'Ketamine is particularly useful in the context of severe pain associated with traumatic injuries or burns',
+          }
+      closeCall: '4.15 never names analgesia or 1.18; a gap link (principle 3, RL-AE) like 4.4 Burns, since every patient with a dislocated joint is in pain before and without dissociation'
+    - to: cpg-4-12
+      label: can-look-like-this
+      reason: "A dislocated knee threatens the popliteal artery and peroneal nerve; a dislocated patella doesn't: analgesia, push it medially, often no transport"
+      words:
+        - {
+            in: cpg-4-15,
+            text: 'This is in contrast to a dislocated patella, which is not associated with arterial or nerve damage',
+          }
+        - {
+            in: cpg-4-12,
+            text: 'Grasp the patella and push it medially (inwards) while simultaneously straightening the knee',
+          }
+    - to: cpg-4-13
+      label: similar
+      reason: 'The shoulder is not in 4.15: relocated only after a previous anterior dislocation, with analgesia and low-dose midazolam instead of ketamine'
+      words:
+        - {
+            in: cpg-4-15,
+            text: 'This guideline is for dislocations or severe deformities of the wrist, elbow, knee, ankle or hip joint',
+          }
+        - { in: cpg-4-13, text: 'The patient has had a previous dislocation of the same joint' }
+        - { in: cpg-4-13, text: 'Administer low dose midazolam IV' }
+      closeCall: '4.15 never names the shoulder; kept for the sedation contrast (ketamine dissociation against midazolam with commands obeyed), as on 4.13'
+  medicines:
+    - { page: cpg-14-23 }
+  notes:
+    - "Oxygen comes only from 1.27's checklist, a sequence left to the 1.27 tile (RL-AK)"
+    - 'Hip and elbow: seek clinical advice before any attempt; no guideline holds more'
+  leftOut:
+    - to: cpg-4-2
+      why: '4.2 counts signs of limb ischaemia as an additional risk factor, but 4.15 states its own destination (an orthopaedic hospital) and never names major trauma'
+    - to: cpg-1-10
+      why: 'Grades dislocations by limb ischaemia, but 4.15 never sends you there (principle 1)'
+    - to: cpg-4-14
+      why: 'Digits are not in 4.15, and their ring block is a different process (principle 5)'
+    - to: cpg-7-2
+      why: "4.15's dose is per kg and it sends no child dose there"
+    - to: cpg-4-23
+      why: "4.15 names damage to arteries, but treats it by relocation and traction; 4.23's bleeding care is not named (principle 3)"
+  cutFirst: [cpg-4-13, cpg-1-18]
+
+cpg-4-19: # 4.19 Amputation
+  batch: 6
+  tiles:
+    - to: cpg-4-23
+      label: used-together
+      reason: '4.19 holds the tourniquet and calls backup for severe shock, but no fluid: 4.23 gives 500 ml boluses, minimising the total, and 2 g tranexamic acid'
+      words:
+        - {
+            in: cpg-4-19,
+            text: 'Backup from an ICP/CCP should be requested if the patient has severe shock',
+          }
+        - { in: cpg-4-19, text: 'appropriate fluid resuscitation has been commenced' }
+        - { in: cpg-4-23, text: 'Repeat as required, minimising the total volume' }
+        - { in: cpg-4-23, text: '2 g IV for an adult' }
+      closeCall: '4.19 never names 4.23; a gap link (principle 3, RL-AE), since 4.19 assumes fluid resuscitation but gives none. 4.23 left 4.19 out because 4.23 holds the tourniquet itself'
+    - to: cpg-4-2
+      label: used-together
+      reason: '4.2 makes amputation above the wrist or ankle major trauma, and a tourniquet left on needs vascular surgery; 4.19 sends an isolated amputation to plastic surgery'
+      words:
+        - {
+            in: cpg-4-19,
+            text: 'If there are signs or symptoms of major trauma in addition to the amputation, the patient must be transported to a major trauma hospital',
+          }
+        - {
+            in: cpg-4-2,
+            text: 'amputation or severe limb injury must occur proximal to the wrist or the ankle',
+          }
+        - {
+            in: cpg-4-2,
+            text: 'a tourniquet remains in place the patient should be transported to a major trauma hospital with vascular surgical facilities',
+          }
+      closeCall: "As on 4.2's list (batch 4): for an isolated amputation above the wrist or ankle the two destinations can differ (4.19's list includes Hutt, not a major trauma hospital); the tile puts them side by side rather than settling it"
+    - to: cpg-1-18
+      label: used-together
+      reason: '4.19 gives no pain medicine; 1.18 usually prefers fentanyl with signs of shock, halving IN and IM doses, and calls ketamine useful for traumatic pain'
+      words:
+        - { in: cpg-1-18, text: 'Fentanyl is usually preferred if the patient' }
+        - { in: cpg-1-18, text: 'Halve the dose if the patient is frail or has signs of shock' }
+        - {
+            in: cpg-1-18,
+            text: 'Ketamine is particularly useful in the context of severe pain associated with traumatic injuries or burns',
+          }
+      closeCall: '4.19 never names pain or 1.18; a gap link (principle 3, RL-AE) like 4.4 Burns'
+  medicines:
+    - { page: cpg-14-49 }
+  notes:
+    - "0.9% sodium chloride washes a severely contaminated amputated part; it is not given to the patient, so not a chip (close call, as 14.2's flush in 3.9)"
+    - "Fluids, tranexamic acid and analgesia are left to the 4.23 and 1.18 tiles: 4.19 never sends you there (as 4.4's analgesia)"
+    - "4.19 holds its own tourniquet section (almost word for word 4.23's) and helicopter criteria"
+  leftOut:
+    - to: cpg-4-11
+      why: 'Same 1 g cefazolin, and a near-complete amputation can look like a severe compound fracture (plastic surgery within four hours here, orthopaedics there), but 4.19 never names fractures'
+      closeCall: true
+    - to: cpg-4-5
+      why: "4.5's amputation is surgical, for a trapped limb; 4.19 notes only that crushed parts still travel (title-like mention, principle 1)"
+    - to: cpg-1-12
+      why: '4.19 holds its own helicopter criteria'
+    - to: cpg-7-2
+      why: "Only a child's cefazolin (RL-AI, RL-AT)"
+    - to: cpg-4-14
+      why: 'Digits appear in both, but a dislocation is not an amputation'
+  cutFirst: [cpg-4-2, cpg-1-18]
+
+cpg-4-20: # 4.20 Eye Injuries
+  batch: 6
+  tiles:
+    - to: cpg-12-5
+      label: used-together
+      reason: '4.20 sends you there for an antiemetic, routine if the globe looks penetrated, since vomiting raises eye pressure; 12.5: ondansetron 8 mg IV (4 mg IM), then droperidol'
+      words:
+        - { in: cpg-4-20, text: "See the 'nausea and/or vomiting' guideline" }
+        - {
+            in: cpg-4-20,
+            text: 'Vomiting raises intraocular pressure and this is why an antiemetic is routinely administered',
+          }
+        - { in: cpg-12-5, text: 'Administer 8 mg of ondansetron IV once for an adult' }
+        - { in: cpg-12-5, text: 'Nausea and/or vomiting persists despite ondansetron' }
+    - to: cpg-1-18
+      label: used-together
+      reason: '4.20 names deep or severe pain but gives no pain medicine; 1.18 holds it (4.20 forbids only lignocaine or ropivacaine dropped on the eye)'
+      words:
+        - { in: cpg-4-20, text: 'Deep and/or severe pain.' }
+        - { in: cpg-4-20, text: 'Do not apply lignocaine or ropivacaine topically to the eye' }
+        - {
+            in: cpg-1-18,
+            text: 'Administer an opiate (IV, IN or IM) and titrate further doses to effect',
+          }
+      closeCall: '4.20 never names 1.18; a gap link (principle 3, RL-AE) like 4.4 Burns, though many eye injuries need little analgesia (photokeratitis: oral pain relief)'
+  medicines:
+    - { page: cpg-14-35 }
+    - { page: cpg-14-11 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+  notGiven:
+    - medicine: cpg-14-25
+      reason: 'topically to the eye: the solutions contain a preservative that may cause harm'
+      words:
+        - {
+            in: cpg-4-20,
+            text: 'Do not apply lignocaine or ropivacaine topically to the eye because the solutions contain a preservative that may cause harm',
+          }
+    - medicine: cpg-14-41
+      reason: 'topically to the eye: the solutions contain a preservative that may cause harm'
+      words:
+        - {
+            in: cpg-4-20,
+            text: 'Do not apply lignocaine or ropivacaine topically to the eye because the solutions contain a preservative that may cause harm',
+          }
+  notes:
+    - "Ondansetron and droperidol come through 12.5, which 4.20 sends you to for its antiemetic (principle 7, as 4.4's nebulisers from 2.1); droperidol is 12.5's second line"
+    - "0.9% sodium chloride is a chip because 4.20 gives it to the patient as treatment: flushing a floating foreign body and saline drops to keep the eye moist (close call: irrigation could be read as cleaning, like a dressing). Diphoterine is a buffering agent used only 'if available', not a chip"
+    - "The Not given lines are 4.20's own words and reason; neither medicine is a chip here (the 1.18 tile gives lignocaine only for ring blocks and IO pain)"
+  leftOut:
+    - to: cpg-4-4
+      why: 'Same 30-minute irrigation for chemical eye burns, word for word, but 4.20 holds it in full and more (contact lenses, buffer); 4.4 links 4.20 on its own list (principle 3)'
+      closeCall: true
+    - to: cpg-4-10
+      why: 'An unequal pupil after a blow could be a lateralising sign, but 4.20 is for injuries isolated to the eye and names no brain injury (clinical knowledge only, principle 4)'
+      closeCall: true
+    - to: cpg-4-9
+      why: "As 4.10: a 'black eye' is a blow to the head, but 4.20 says the facial bones shield the eye and names no head injury"
+    - to: cpg-1-12
+      why: '4.20 holds its own helicopter criteria'
+    - to: cpg-4-2
+      why: 'Severe facial injury is major trauma, but 4.20 takes injuries isolated to the eye'
+    - to: cpg-5-7
+      why: '4.20 holds capsicum spray itself'
+  cutFirst: [cpg-1-18]
+
+cpg-4-21: # 4.21 Wounds
+  batch: 6
+  tiles:
+    - to: cpg-4-11
+      label: used-together
+      reason: '4.21 sends a wound beyond minor, or over a compound fracture, there: cefazolin for every compound fracture, and an orthopaedic hospital'
+      words:
+        - {
+            in: cpg-4-21,
+            text: 'if the wound is more than minor, or is associated with a compound fracture',
+          }
+        - { in: cpg-4-11, text: 'Administer cefazolin IV if a compound fracture is present' }
+        - {
+            in: cpg-4-11,
+            text: 'Transport the patient to a hospital with orthopaedic surgical facilities',
+          }
+    - to: cpg-4-23
+      label: used-together
+      reason: "4.21 sends severe bleeding there: a tourniquet if a limb's bleeding isn't easily controlled by pressure, packing otherwise, and 2 g tranexamic acid"
+      words:
+        - {
+            in: cpg-4-21,
+            text: "See the 'bleeding following trauma' guideline if the bleeding is severe",
+          }
+        - {
+            in: cpg-4-23,
+            text: 'Apply an arterial tourniquet if life-threatening bleeding from a limb is not easily controlled by manual external pressure',
+          }
+        - { in: cpg-4-23, text: 'Consider packing the wound' }
+        - { in: cpg-4-23, text: '2 g IV for an adult' }
+    - to: cpg-6-4
+      label: can-look-like-this
+      reason: 'An infected wound without systemic signs, or a bite, goes to primary care here; as cellulitis (6.4), a bite is a red flag for ED, and cefazolin is given if not referred directly'
+      words:
+        - { in: cpg-4-21, text: 'Signs of infection without systemic involvement.' }
+        - { in: cpg-4-21, text: 'Secondary to a bite.' }
+        - { in: cpg-6-4, text: 'Associated with a bite wound.' }
+        - {
+            in: cpg-6-4,
+            text: 'Administer 1 g cefazolin IV if the patient is not being directly referred to a medical facility or to an ECP',
+          }
+      closeCall: '4.21 names infection, not cellulitis; drafted because 6.4 treats the infected skin differently (cefazolin, the bite red flag). 6.4 also leads into 6.2 for sepsis, which 4.21 sends to ED'
+  medicines:
+    - { page: cpg-14-49 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+  notes:
+    - "0.9% sodium chloride is a chip as one of 4.21's two irrigation fluids, 'clean running water or 0.9% sodium chloride' (close call, as on 4.20: irrigation could be read as cleaning, like a dressing)"
+    - 'Tetanus prophylaxis is a referral within 24 hours, not given by the crew; petroleum jelly is advice for grazes; dressings and wound tape are not medicines'
+  leftOut:
+    - to: cpg-6-2
+      why: '4.21 sends infection with systemic involvement to ED; the 6.4 tile leads into 6.2 (principle 3)'
+    - to: cpg-7-2
+      why: "Only a child's cefazolin (RL-AI, RL-AT)"
+    - to: cpg-4-5
+      why: 'Crush injury is only an ED referral reason here; 4.5 is for a whole lower limb trapped over 60 minutes'
+    - to: cpg-4-19
+      why: 'Significant tissue loss is an ED referral reason; 4.21 never names amputation'
+    - to: cpg-12-9
+      why: 'Skin tears matter most in the elderly, but 12.9 says only that skin thins with age (principle 1)'
+    - to: cpg-4-20
+      why: 'Eyelid lacerations are 4.20 referral signs, but 4.21 names face wounds only generally'
+    - to: cpg-12-4
+      why: '12.4 covers allergy to bites and stings, not the wound'
+  cutFirst: [cpg-6-4]
+
+cpg-1-19: # 1.19 Acute Exacerbations of Chronic Pain
+  batch: 6
+  tiles:
+    - to: cpg-1-18
+      label: used-together
+      reason: "1.19 sends you there for paracetamol, ibuprofen and early droperidol (0.625 mg once, an adjunct for chronic opiate use); 1.18's opiates, ketamine and midazolam are avoided here"
+      words:
+        - {
+            in: cpg-1-19,
+            text: "Administer paracetamol and/or ibuprofen PO as per the 'analgesia' guideline",
+          }
+        - {
+            in: cpg-1-19,
+            text: "Consider early use of droperidol as per the 'analgesia' guideline",
+          }
+        - { in: cpg-1-18, text: 'Chronic use of opiates.' }
+        - { in: cpg-1-18, text: 'Dosage: 0.625 mg IV/IM, once only' }
+      closeCall: 'Used together (1.19 sends you there for its doses) or Can look like this (the same medicines used differently, as 1.18 labels 1.19, RL-AN)'
+    - to: cpg-13-2
+      label: can-look-like-this
+      reason: "1.19's own example: appendicitis on chronic lower abdominal pain; 13.2's red flags (tenderness, pain worse on movement) mean a doctor within two hours"
+      words:
+        - {
+            in: cpg-1-19,
+            text: 'consider the possibility of a new clinical problem unrelated to their chronic condition',
+          }
+        - {
+            in: cpg-1-19,
+            text: 'a patient may develop acute appendicitis on a background of chronic lower abdominal pain',
+          }
+        - { in: cpg-13-2, text: 'Pain made worse by movement.' }
+        - {
+            in: cpg-13-2,
+            text: 'must be given a clear recommendation to be assessed by a doctor within two hours',
+          }
+    - to: cpg-1-14
+      label: similar
+      reason: "Same plan first, with the patient's usual clinicians, and often no transport; but 1.14 repeats opiates with no maximum, as those already on opiates may need more"
+      words:
+        - {
+            in: cpg-1-19,
+            text: "Locate and follow the patient's care plan/pain management plan if they have one",
+          }
+        - { in: cpg-1-14, text: 'There is no total maximum dose' }
+        - {
+            in: cpg-1-14,
+            text: 'patients that are already taking opiates or other palliative medications may need higher doses than anticipated',
+          }
+        - {
+            in: cpg-1-19,
+            text: 'Avoid the administration of parenteral opiates, ketamine, and/or midazolam, if feasible',
+          }
+    - to: cpg-13-7
+      label: similar
+      reason: 'Same movement, heat and oral analgesia, with IV analgesia held back; but 13.7 allows one dose of methoxyflurane to mobilise, which 1.19 forbids'
+      words:
+        - { in: cpg-1-19, text: 'Encourage movement even during an acute episode' }
+        - { in: cpg-13-7, text: 'Withold IV analgesia unless pain is very severe' }
+        - {
+            in: cpg-13-7,
+            text: 'Consider administering one dose of methoxyflurane, if required, to enable the patient to be mobilised',
+          }
+        - { in: cpg-1-19, text: 'Do not administer methoxyflurane.' }
+      closeCall: 'Neither guideline names the other, nor says which applies to a flare of chronic back pain, where the methoxyflurane rules differ (see notes). Similar (shared process) rather than Can look like this, since 1.19 names no back pain'
+  medicines:
+    - { page: cpg-14-37 }
+    - { page: cpg-14-21 }
+    - { page: cpg-14-11 }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-32 }
+    - { page: cpg-14-23 }
+    - { page: cpg-14-31 }
+  notGiven:
+    - medicine: cpg-14-29
+      reason: "acute exacerbations of chronic pain are physiologically very different to other forms of acute pain, and standard analgesic medicines are often not the most effective treatment (1.19's nearest words, RL-AD)"
+      words:
+        - { in: cpg-1-19, text: 'Do not administer methoxyflurane.' }
+        - {
+            in: cpg-1-19,
+            text: 'Acute exacerbations of chronic pain are physiologically very different to other forms of acute pain',
+          }
+        - {
+            in: cpg-1-19,
+            text: 'administration of standard analgesic medicines is often not the most effective treatment',
+          }
+  reversal:
+    medicine: cpg-14-33
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - "Parenteral opiates, ketamine and midazolam are avoided 'if feasible', and the transport rule covers a patient given them, so they stay chips with no line (principle 7). 'An opiate' is unnamed, so Fentanyl and Morphine are both chips, as in 1.18"
+    - "The patient's own prescribed oral analgesia comes first, but names no medicine, so it is not a chip (unlike 2.1's named inhaler)"
+    - "Reversal line: if opiates cause too much effect, Naloxone (14.33's indication; 1.19 never mentions it; RL-AP)"
+    - 'The 1.19/14.29 methoxyflurane mismatch is already under Later (RL-AQ). A second for the possible report: a flare of chronic lumbar back pain fits both 1.19 (no methoxyflurane) and 13.7 (one dose to mobilise), and neither says which applies'
+  leftOut:
+    - to: cpg-13-6
+      why: '1.18 sends headache there, but 1.19 names no headache'
+    - to: cpg-1-6
+      why: '1.19 holds its own transport and non-transport criteria'
+    - to: cpg-1-27
+      why: 'Ketamine is avoided here; dissociation is not in 1.19'
+    - to: cpg-12-9
+      why: '1.19 names no age group (principle 1)'
+  cutFirst: [cpg-1-14, cpg-13-7]
