@@ -792,36 +792,9 @@ cpg-7-2: # 7.2 Paediatric Equipment and Drug Doses
         - { in: cpg-7-2, text: '5 kg / less than one year' }
       clinicalKnowledge: true
       closeCall: "7.2 never mentions newborns; a preterm baby given the under-one row gets up to five times 7.3's dose (principle 4, RL-AF). Rare, but high-stakes (principle 2)"
-  medicines:
-    - { page: cpg-14-3 }
-    - { page: cpg-14-4 }
-    - { page: cpg-14-49 }
-    - { page: cpg-14-9 }
-    - { page: cpg-14-13 }
-    - { page: cpg-14-23 }
-    - { page: cpg-14-15 }
-    - { name: 10% Glucose, noPage: true }
-    - { page: cpg-14-20 }
-    - { page: cpg-14-21 }
-    - { page: cpg-14-51 }
-    - { page: cpg-14-25 }
-    - { page: cpg-14-26 }
-    - { page: cpg-14-27 }
-    - { page: cpg-14-28 }
-    - { page: cpg-14-31 }
-    - { page: cpg-14-32 }
-    - { page: cpg-14-33 }
-    - { page: cpg-14-35 }
-    - { page: cpg-14-37 }
-    - { page: cpg-14-38 }
-    - { page: cpg-14-40 }
-    - { page: cpg-14-41 }
-    - { name: 0.9% Sodium Chloride, noPage: true }
-    - { page: cpg-14-43 }
-    - { page: cpg-14-47 }
+  medicines: []
   notes:
-    - "The row is every medicine in the tables, in the tables' order (principle 7: a complete row is a complete retrieval cue). 5% glucose is only a diluent for fentanyl, ketamine and metaraminol, so it is not a chip"
-    - "Close call for the owner: by principle 8, 7.2's row puts 7.2 in the 'Used in' row of 24 medicine pages, though RL-AT leaves 7.2 out as a tile on medicine pages because it holds only the child's dose. The alternative is an empty row here with a note"
+    - "No medicines row (RL-AT and the agreed 14.33, whose Used in leaves 7.2 out): 7.2 holds only children's doses of medicines other guidelines give, so it would otherwise sit in the Used in row of 24 medicine pages. Set by the coordinator from the 14.33 precedent; the agent had drafted all 26 medicines as chips"
     - "Blank cells (for example ondansetron, ketamine and magnesium under one year) are not 'Not given here' lines: the tables give no reason, and the pages hold the age contraindications (RL-AD, RL-AO)"
     - '7.2 is a reference table that most guidelines send children to; those guidelines do not earn a link back (principle 3), so its tiles are the physiology behind it, the one dose set it sends elsewhere, and the rows most easily confused'
   leftOut:
