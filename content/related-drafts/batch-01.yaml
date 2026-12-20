@@ -1,19 +1,6 @@
-# Drafted related-guideline lists (feature 35, docs/related-guidelines.md), waiting for review.
-# Written by Claude from the drafting guide; reviewed by the owner in the editor page (RL-AY).
-# tests/relatedDrafts.test.js checks every target exists and every quoted `words` text is still in
-# its guideline, so each reason can be checked quickly and a CPG update flags it (RL-Z).
-#
-# Per guideline id:
-#   batch: the drafting cluster (RL-AW)
-#   tiles: to, label (used-together | can-look-like-this | similar), reason, words, and
-#          closeCall or clinicalKnowledge when they apply
-#   medicines: page (a medicine guideline id), or name with noPage: true (RL-AH)
-#   notGiven: medicine, reason, words, closeCall (principle 7)
-#   reversal: medicine, words (RL-AP)
-#   notes: close calls and choices outside the tiles, for the reviewer
-#   leftOut: to, why, closeCall
-#   cutFirst: the tiles to cut first if the list must be shorter
-# words: [{ in: guideline id, text: exact words in that guideline }]
+# Batch 1, dysrhythmias: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-01.yaml
 
 cpg-3-9: # 3.9 Supraventricular Tachycardia
   batch: 1

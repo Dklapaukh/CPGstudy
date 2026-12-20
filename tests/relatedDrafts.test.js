@@ -1,15 +1,19 @@
-// Tests for the related-guideline drafts (content/related-drafts.yaml) and their checker
+// Tests for the related-guideline drafts (content/related-drafts/*.yaml) and their checker
 // (scripts/relatedCheck.js): targets exist, labels are known, quoted words are in the guidelines.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import { guidelineData } from '../content/guidelines.js';
 import { guidelineTexts, normaliseText, relatedEntryProblems } from '../scripts/relatedCheck.js';
 
 const texts = guidelineTexts(guidelineData);
-const drafts = parse(
-  readFileSync(new URL('../content/related-drafts.yaml', import.meta.url), 'utf8'),
+const folder = new URL('../content/related-drafts/', import.meta.url);
+const drafts = Object.assign(
+  {},
+  ...readdirSync(folder)
+    .filter((name) => name.endsWith('.yaml'))
+    .map((name) => parse(readFileSync(new URL(name, folder), 'utf8')) || {}),
 );
 
 test('normaliseText ignores case, curly quotes and spacing', () => {

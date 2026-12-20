@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 35: drafts split into one file per batch (`content/related-drafts/`), with
+  `scripts/check-related-drafts.js` to check one file while drafting.
 - 2026-12-20: Feature 35: batch drafting agreed (RL-AW to RL-AZ); first draft 3.9 in `content/related-drafts.yaml`,
   with a test that every quoted reason is still in its guideline (`scripts/relatedCheck.js`).
 - 2026-12-20: Feature 35 docs: 14.33 Naloxone worked example completes the calibration set; principle 8 for medicine pages

@@ -13,7 +13,7 @@ Feature 35 replaces the automatic lists with lists drafted by AI and reviewed by
 **State (20 Dec 2026): calibration set agreed (3.8, 3.14, 2.1, 4.4, 5.5, 1.18 and 14.33); batch
 drafting agreed (RL-AW to RL-AZ).** Nothing in the app has changed yet. Claude drafted one guideline
 at a time with the owner; each correction became a principle or a worked example in the drafting
-guide below. The first batch draft, 3.9, is in `content/related-drafts.yaml`; see "Batch drafting".
+guide below. The first batch draft, 3.9, is in `content/related-drafts/` (one file per batch); see "Batch drafting".
 
 ## What a related list holds (planned)
 
@@ -425,7 +425,7 @@ reviewed: Claude adds it to the drafting guide and rechecks the drafts it touche
 
 **How a draft is written.** Each guideline is read with `npm run -s guideline -- <number>`, and every
 candidate's own text is checked with `--find` before it is included. A draft entry in
-`content/related-drafts.yaml` holds the tiles (target, label, reason, the exact guideline words each
+`content/related-drafts/` (one file per batch) holds the tiles (target, label, reason, the exact guideline words each
 rests on, and a close-call or clinical-knowledge flag), the medicines row, the "Not given here" and
 reversal lines with their words, notes for the reviewer, the Left out list with reasons, and the
 cut order. `tests/relatedDrafts.test.js` (with `scripts/relatedCheck.js`) fails if a target does not
