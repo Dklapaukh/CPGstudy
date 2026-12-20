@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 35: batch 0 (the seven agreed worked examples in the draft format) drafted.
 - 2026-12-20: Feature 35: batch 15 (chapter 1 general and operational) drafted.
 - 2026-12-20: Feature 35: batch 14 (end of life and assessment; 7.2 medicines row emptied as for 14.33) drafted.
 - 2026-12-20: Feature 35: batch 13 (other presentations and patient groups) drafted.

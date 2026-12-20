@@ -60,10 +60,13 @@ before(async () => {
 test('the first screen lists the batches in order with their progress', () => {
   const section = $('[data-section="Related lists"]');
   assert.ok(section, 'a Related lists section');
+  const headings = [...section.querySelectorAll('.related-batch h3')].map((h) => h.textContent);
   assert.match(
-    section.querySelector('.related-batch h3').textContent,
-    /^Batch 1: dysrhythmias, 0 of 8 reviewed/,
+    headings[0],
+    /^Batch 0: worked examples, 0 of 7 reviewed/,
+    'the agreed examples first',
   );
+  assert.match(headings[1], /^Batch 1: dysrhythmias, 0 of 8 reviewed/);
   assert.ok(section.querySelector('a[href="#r-cpg-3-9"]'), 'each drafted list opens');
 });
 
@@ -130,5 +133,5 @@ test('a redrafted list is listed under "Needs review"', async () => {
   await sleep(20);
   assert.match($('main').textContent, /Needs review \(1\)/);
   assert.match($('a[href="#r-cpg-3-9"]').textContent, /list redrafted/);
-  assert.match($('.related-batch h3').textContent, /1 of 8 reviewed/);
+  assert.match($$('.related-batch h3')[1].textContent, /1 of 8 reviewed/);
 });
