@@ -9728,5 +9728,4197 @@ export const relatedDrafts = {
     "cutFirst": [
       "cpg-6-6"
     ]
+  },
+  "cpg-12-6": {
+    "batch": 9,
+    "tiles": [
+      {
+        "to": "cpg-5-3",
+        "label": "can-look-like-this",
+        "reason": "Stroke-like signs can persist for hours after hypoglycaemia is treated: use 5.3 instead, with glucose, or glucagon IM if no IV",
+        "words": [
+          {
+            "in": "cpg-12-6",
+            "text": "Hypoglycaemia can cause signs and symptoms that mimic a stroke, and these may persist for many hours following treatment"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "Administer glucagon if unable to gain IV access"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-8",
+        "label": "can-look-like-this",
+        "reason": "Postictal signs can mimic stroke for hours: after any seizure use 5.8, where a first seizure goes to ED",
+        "words": [
+          {
+            "in": "cpg-12-6",
+            "text": "Seizures can cause signs and symptoms that mimic a stroke during the postictal phase"
+          },
+          {
+            "in": "cpg-5-8",
+            "text": "if this is the first time they have had a seizure"
+          }
+        ]
+      },
+      {
+        "to": "cpg-13-9",
+        "label": "can-look-like-this",
+        "reason": "FAST can miss cerebellar stroke: vertigo with nystagmus beyond ten seconds or a failed finger-nose test points to it; BPPV gets an Epley",
+        "words": [
+          {
+            "in": "cpg-12-6",
+            "text": "The FAST assessment can miss posterior circulation strokes"
+          },
+          {
+            "in": "cpg-13-9",
+            "text": "Nystagmus that persists for longer than ten seconds when the patient is focusing on your finger is usually due to a central cause such as cerebellar stroke"
+          },
+          {
+            "in": "cpg-13-9",
+            "text": "Perform an Epley manoeuvre if the patient has known or suspected BPPV"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-7",
+        "label": "can-look-like-this",
+        "reason": "If every sign has fully resolved it is a TIA: still a doctor the same day, but primary care with a confirmed appointment is allowed",
+        "words": [
+          {
+            "in": "cpg-12-7",
+            "text": "Treat as a transient ischaemic attack (TIA) only if all signs and symptoms have completely resolved"
+          },
+          {
+            "in": "cpg-12-7",
+            "text": "an appointment is confirmed for the same day"
+          }
+        ],
+        "closeCall": "12.6 never names TIA; its exclusion \"The FAST assessment is normal (negative)\" is where 12.7 begins, and 12.7 sends persisting signs here. Could be Similar instead"
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "12.6 gives no medicine (IV access only, preferably an 18G in the antecubital fossa), so it has no medicines row",
+      "Hypertension: 12.6 says not to treat it without clinical advice but names no medicine, so there is no \"Not given here\" line (principle 7 needs a medicine); 12.8 holds the treatment after fibrinolysis",
+      "12.6 is an assessment and destination guideline, so its tiles are the two mimics it names, the cerebellar stroke FAST can miss, and the TIA boundary; none is Used together",
+      "Possible item for the report to the CPG authors (Later, RL-AL): 12.6 holds two different helicopter criteria, \"Helicopter criteria\" (within eight hours of the last known well time; road time usually over 100 minutes) and \"Response and/or transport by helicopter\" (within four hours from onset; road time usually over 90 minutes)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-12-8",
+        "why": "Where stroke clot retrieval care goes on, and its BP treatment after fibrinolysis contrasts with 12.6's untreated hypertension, but it is an ICP/CCP transfer between hospitals, not this crew's next step (as 3.5 from 3.16); 12.6 holds its own IV and BP rules (principle 3)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-13-6",
+        "why": "Sudden severe headache with focal signs is 13.6's intracerebral haemorrhage, but 12.6 never names headache and already says to follow 12.6 even if haemorrhagic stroke is suspected: the contrast belongs on 13.6's list",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-11-2",
+        "why": "Gas embolism after diving gives stroke-like symptoms, but 12.6 never names it: the link belongs on 11.2's list (principle 4)"
+      },
+      {
+        "to": "cpg-1-17",
+        "why": "Requires a glucose in every patient with stroke signs; the 5.3 tile carries why (principle 3)"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "12.6 holds its own helicopter criteria"
+      },
+      {
+        "to": "cpg-1-23",
+        "why": "12.6 lists what to tell the hospital: FAST, PASTA result and last known well time"
+      },
+      {
+        "to": "cpg-1-10",
+        "why": "12.6 states its own status codes"
+      },
+      {
+        "to": "cpg-9-3",
+        "why": "Names haemorrhagic stroke only for fentanyl before ketamine in RSI; 12.6 gives no airway care"
+      }
+    ],
+    "cutFirst": [
+      "cpg-12-7",
+      "cpg-13-9"
+    ]
+  },
+  "cpg-12-7": {
+    "batch": 9,
+    "tiles": [
+      {
+        "to": "cpg-12-6",
+        "label": "used-together",
+        "reason": "Any sign that persists makes it a stroke: 12.6's FAST, PASTA and last known well time decide a stroke hospital at status two",
+        "words": [
+          {
+            "in": "cpg-12-7",
+            "text": "Treat using the 'stroke' guideline if the patient has any signs or symptoms of stroke that persist"
+          },
+          {
+            "in": "cpg-12-6",
+            "text": "Designate the patient as status two and transport to a designated stroke hospital"
+          }
+        ]
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "12.7 gives no medicine",
+      "One tile: 12.7 is the boundary of 12.6, and its only other care is the same-day doctor rule it holds itself (principle 1: fewer strong links)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-5-3",
+        "why": "12.6 excludes hypoglycaemia because its stroke-like signs can persist for hours after treatment, but 12.7 names no mimic (principle 4); the 12.6 tile leads there",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-8",
+        "why": "As 5.3, for postictal signs",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-13-8",
+        "why": "Another transient event, but 12.7 never names loss of consciousness (principle 4)"
+      },
+      {
+        "to": "cpg-1-6",
+        "why": "12.7 holds its own referral rule: a doctor the same day, primary care only with a confirmed appointment"
+      },
+      {
+        "to": "cpg-3-4",
+        "why": "Names TIA within three months only as a fibrinolysis checklist item"
+      }
+    ],
+    "cutFirst": []
+  },
+  "cpg-12-8": {
+    "batch": 9,
+    "tiles": [
+      {
+        "to": "cpg-12-12",
+        "label": "can-look-like-this",
+        "reason": "Isolated swelling after alteplase is angioedema: hydrocortisone and nebulised adrenaline, never IM, and IV only for convincing anaphylaxis",
+        "words": [
+          {
+            "in": "cpg-12-12",
+            "text": "Isolated oedema, particularly of the mouth and/or face in the absence of systemic signs of anaphylaxis is usually caused by angioedema and not anaphylaxis"
+          },
+          {
+            "in": "cpg-12-8",
+            "text": "Do not administer adrenaline IM because it has no useful role in treating angioedema"
+          },
+          {
+            "in": "cpg-12-8",
+            "text": "Do not administer adrenaline IV unless there are convincing signs of anaphylaxis"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-5",
+        "label": "similar",
+        "reason": "Same labetalol infusion and 140–160 target after fibrinolysis, but STEMI starts with an opiate and GTN SL, which 12.8 forbids",
+        "words": [
+          {
+            "in": "cpg-3-5",
+            "text": "Administer 0.4 - 0.8 mg of GTN SL every five minutes"
+          },
+          {
+            "in": "cpg-12-8",
+            "text": "Do not use GTN SL in this setting"
+          },
+          {
+            "in": "cpg-3-5",
+            "text": "maintain a systolic BP of 140-160 mmHg"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-18",
+        "label": "similar",
+        "reason": "Same handover and labetalol infusion, but dissection is treated above SBP 120 to a 100–120 target, with a heart rate target too",
+        "words": [
+          {
+            "in": "cpg-12-8",
+            "text": "commence treatment with labetalol to maintain a systolic BP of 140-160 mmHg"
+          },
+          {
+            "in": "cpg-3-18",
+            "text": "maintain a target systolic BP of 100-120 mmHg"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-24"
+      },
+      {
+        "page": "cpg-14-20"
+      },
+      {
+        "page": "cpg-14-3"
+      },
+      {
+        "name": "Alteplase",
+        "noPage": true
+      }
+    ],
+    "notGiven": [
+      {
+        "medicine": "cpg-14-17",
+        "reason": "after fibrinolysis for stroke: it may cause a rapid fall in BP which may worsen brain ischaemia (12.8's words)",
+        "words": [
+          {
+            "in": "cpg-12-8",
+            "text": "Do not use GTN SL in this setting because it may be associated with a rapid fall in BP which may worsen brain ischaemia"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "Alteplase is a chip marked no medicine page: 12.8 continues the infusion started at the referring hospital until it is complete and stops it for set signs, so it is given here (principle 7, RL-AH). Close call: 3.18 left blood out because the CPGs never call blood a medicine; alteplase is one. Tenecteplase (14.45) is a different fibrinolytic and not a chip",
+      "Adrenaline is a chip (5 mg nebulised for stridor or airway concern); \"do not administer adrenaline IM\" and IV only for convincing anaphylaxis are carried by the 12.12 tile, not a line, as on 2.6 (principle 7). Close call: a line \"Not given here: Adrenaline IM, for angioedema after fibrinolysis: no useful role, and it risks haemorrhage\" was the other option",
+      "Hydrocortisone is supplied by the referring hospital unless ambulance personnel carry it; 14.20 lists this angioedema as its first indication",
+      "The three labetalol transfers (3.5, 3.18, 12.8) link to each other as in batch 2"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-12-6",
+        "why": "The same patient before CT, but 12.6 holds no fibrinolysis care, and 12.8 states its own rule for a patient not given fibrinolysis (clinical advice), the same as 12.6's (principle 3)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-2-6",
+        "why": "Holds angioedema's features and the same nebulised adrenaline, but 12.8 states its own 5 mg dose and the 12.12 tile carries the IM and IV rule (principle 3)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-9-3",
+        "why": "12.8 holds the warning that matters: RSI with extreme caution, as intubation is likely to be difficult (RL-AA)"
+      },
+      {
+        "to": "cpg-13-6",
+        "why": "Sudden headache is one of 12.8's own signs of intracranial haemorrhage, which stop the alteplase"
+      },
+      {
+        "to": "cpg-12-15",
+        "why": "12.8 sends severe bleeding to clinical advice, and 12.15 never names fibrinolysis"
+      },
+      {
+        "to": "cpg-3-4",
+        "why": "Another fibrinolytic, given at the scene for STEMI; 3.5 is the closer transfer (principle 5)"
+      },
+      {
+        "to": "cpg-8-4",
+        "why": "The same labetalol infusion and target, but not a transfer; the Similar group is the three transfers"
+      },
+      {
+        "to": "cpg-1-9",
+        "why": "12.8 lists what the handover must include"
+      }
+    ],
+    "cutFirst": [
+      "cpg-3-18"
+    ]
+  },
+  "cpg-13-6": {
+    "batch": 9,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "used-together",
+        "reason": "13.6 takes only 1.18's oral doses: paracetamol 1–1.5 g and ibuprofen 400–600 mg by weight; 1.18 sends headache back here",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Administer paracetamol and/or ibuprofen PO as per the 'analgesia' guideline"
+          },
+          {
+            "in": "cpg-1-18",
+            "text": "1.5 g PO for an adult weighing greater than 80 kg"
+          },
+          {
+            "in": "cpg-1-18",
+            "text": "600 mg PO for an adult weighing greater than 80 kg"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-5",
+        "label": "used-together",
+        "reason": "13.6 sends you there for ondansetron: 8 mg IV once, or 4 mg IM; 12.5's droperidol is 0.625 mg, half 13.6's headache dose",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Administer ondansetron as per the 'nausea and vomiting' guideline"
+          },
+          {
+            "in": "cpg-12-5",
+            "text": "Administer 8 mg of ondansetron IV once for an adult"
+          },
+          {
+            "in": "cpg-12-5",
+            "text": "Consider administering 0.625 mg droperidol IV/IM"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-4",
+        "label": "used-together",
+        "reason": "13.6 sends suspected pre-eclampsia there: contact the LMC for urgent assessment, and seek advice above SBP 160 or DBP 110",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Headache during pregnancy is a potential sign of pre-eclampsia"
+          },
+          {
+            "in": "cpg-8-4",
+            "text": "If pre-eclampsia is suspected, contact the LMC directly and arrange for an urgent assessment to occur"
+          },
+          {
+            "in": "cpg-8-4",
+            "text": "Seek clinical advice if the patient has a systolic blood pressure greater than 160 mmHg"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-6",
+        "label": "can-look-like-this",
+        "reason": "Sudden severe headache with focal signs may be a bleed: 12.6 applies even if haemorrhagic stroke is suspected, and opiates are then allowed",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Intracerebral haemorrhage usually presents with sudden onset of severe headache and focal neurological signs"
+          },
+          {
+            "in": "cpg-12-6",
+            "text": "Follow this guideline even if haemorrhagic stroke is suspected"
+          },
+          {
+            "in": "cpg-13-6",
+            "text": "may be administered if the headache has a secondary cause such as presumed subarachnoid haemorrhage or intracerebral haemorrhage"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-9",
+        "label": "can-look-like-this",
+        "reason": "Headache after a blow to the head is concussion, not 13.6's: 4.9's red flags (any loss of consciousness, repeated vomiting) send it to ED",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Do not use this guideline if the headache is thought to be secondary to another underlying cause such as meningitis or concussion"
+          },
+          {
+            "in": "cpg-4-9",
+            "text": "Assess for symptoms of concussion such as headache and nausea"
+          },
+          {
+            "in": "cpg-4-9",
+            "text": "Loss of consciousness at any time"
+          },
+          {
+            "in": "cpg-4-9",
+            "text": "More than one episode of vomiting"
+          }
+        ]
+      },
+      {
+        "to": "cpg-6-3",
+        "label": "can-look-like-this",
+        "reason": "Meningitis pain comes on more slowly, is constant and persists; 6.3: not usually time critical, antibiotics only on 6.2's criteria",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "The symptoms of meningitis are similar to those of migraine"
+          },
+          {
+            "in": "cpg-6-3",
+            "text": "Meningitis is not usually time critical in terms of commencing antibiotic treatment"
+          }
+        ],
+        "closeCall": "Meningitis is one paragraph of 6.3, whose subject is meningococcal septicaemia; kept because 13.6 names meningitis in its exclusion and red flags, and only 6.3 says whether to give antibiotics (principle 3)"
+      },
+      {
+        "to": "cpg-13-9",
+        "label": "similar",
+        "reason": "Same droperidol 1.25 mg, ondansetron, fluid and red-flag referral; 13.9 gives droperidol to every patient, and counts headache as a red flag",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Administer droperidol 1.25 mg IV/IM if headache is severe"
+          },
+          {
+            "in": "cpg-13-9",
+            "text": "Administer droperidol 1.25 mg IV/IM"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-11"
+      },
+      {
+        "page": "cpg-14-35"
+      },
+      {
+        "page": "cpg-14-37"
+      },
+      {
+        "page": "cpg-14-21"
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "name": "Oxygen",
+        "noPage": true
+      }
+    ],
+    "notGiven": [
+      {
+        "medicine": "cpg-14-13",
+        "reason": "for primary headache: opiates should not be administered, but may be if the headache has a secondary cause such as presumed subarachnoid or intracerebral haemorrhage (13.6's words)",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Do not administer an opiate or methoxyflurane"
+          },
+          {
+            "in": "cpg-13-6",
+            "text": "Opiates should not be administered for primary headache"
+          }
+        ]
+      },
+      {
+        "medicine": "cpg-14-32",
+        "reason": "as Fentanyl",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Opiates should not be administered for primary headache"
+          }
+        ]
+      },
+      {
+        "medicine": "cpg-14-29",
+        "reason": "it does not have a role in treating primary headache syndromes (13.6's words)",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Methoxyflurane does not have a role in treating primary headache syndromes"
+          }
+        ]
+      },
+      {
+        "medicine": "cpg-14-21",
+        "reason": "with signs of dehydration: it can worsen renal impairment (its own page, 14.21), although 13.6 gives paracetamol and/or ibuprofen and names dehydration as a reason for fluid",
+        "words": [
+          {
+            "in": "cpg-14-21",
+            "text": "The presence of sepsis, dehydration, shock or clinically significant bleeding"
+          },
+          {
+            "in": "cpg-13-6",
+            "text": "or has signs of dehydration"
+          }
+        ],
+        "closeCall": "A chip's own page against a situation 13.6 names (RL-AO), as 1.18's ibuprofen line; 13.6 does not pair ibuprofen with dehydration itself"
+      }
+    ],
+    "notes": [
+      "Ondansetron is a chip given through 12.5, and paracetamol and ibuprofen through 1.18, because 13.6 sends you there for them (principle 7)",
+      "Oxygen is a chip (no medicine page): 15 L/min by reservoir mask for 15-20 minutes for cluster headache, a use no other guideline holds",
+      "Tramadol gets no line: 13.6 takes only paracetamol and ibuprofen from 1.18, and whether its \"no opiate\" covers tramadol would rest on 14.46's \"including opiate receptor stimulation\", as on 14.33 (close call)",
+      "Ibuprofen in pregnancy stays on its page: 13.6 sends headache in pregnancy to 8.4 (RL-AO)",
+      "13.6 is defined by what it excludes, so its contrasts are the secondary headaches that have their own guideline (seven tiles; the grouping is the point, principle 1)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-12-1",
+        "why": "Headache from hypertension in chronic spinal cord impairment, treated there with opiates, but 13.6 never names it: the contrast belongs on 12.1's list (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-6-10",
+        "why": "Fever with severe headache or neck stiffness is a red flag there too; 6.3 holds the meningitis antibiotic rule (principle 3)"
+      },
+      {
+        "to": "cpg-6-2",
+        "why": "6.3 sends meningitis antibiotics to 6.2's criteria; covered by the 6.3 tile (principle 3)"
+      },
+      {
+        "to": "cpg-5-4",
+        "why": "Headache is the first symptom of CO poisoning, but neither guideline names the other (as on 5.4's list, principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-4-10",
+        "why": "Covered by the 4.9 tile, whose red flags lead there (principle 3)"
+      },
+      {
+        "to": "cpg-1-19",
+        "why": "13.6 names no chronic pain; 1.18 sends you to both (principle 4)"
+      },
+      {
+        "to": "cpg-12-8",
+        "why": "Sudden headache as a sign of bleeding after fibrinolysis is transfer care 12.8 holds whole"
+      },
+      {
+        "to": "cpg-1-6",
+        "why": "13.6 holds its own red-flag referral and worsening advice"
+      }
+    ],
+    "cutFirst": [
+      "cpg-6-3",
+      "cpg-13-9"
+    ]
+  },
+  "cpg-13-9": {
+    "batch": 9,
+    "tiles": [
+      {
+        "to": "cpg-12-6",
+        "label": "used-together",
+        "reason": "Suspected cerebellar stroke, which FAST can miss, goes to a designated stroke hospital, with clinical advice if that bypasses another hospital",
+        "words": [
+          {
+            "in": "cpg-13-9",
+            "text": "Cerebellar stroke is less common but much more serious and can easily be missed"
+          },
+          {
+            "in": "cpg-12-6",
+            "text": "If an acute posterior circulation stroke is confidently suspected the patient should be transported to a designated stroke hospital"
+          },
+          {
+            "in": "cpg-12-6",
+            "text": "Personnel should seek clinical advice if transport to a designated stroke hospital will bypass another hospital"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-5",
+        "label": "used-together",
+        "reason": "13.9 sends you there for ondansetron: 8 mg IV once, or 4 mg IM; 12.5's droperidol is 0.625 mg, half 13.9's dose",
+        "words": [
+          {
+            "in": "cpg-13-9",
+            "text": "Administer ondansetron as per the 'nausea and vomiting' guideline"
+          },
+          {
+            "in": "cpg-12-5",
+            "text": "Administer 8 mg of ondansetron IV once for an adult"
+          },
+          {
+            "in": "cpg-12-5",
+            "text": "Consider administering 0.625 mg droperidol IV/IM"
+          }
+        ]
+      },
+      {
+        "to": "cpg-13-6",
+        "label": "similar",
+        "reason": "Same droperidol 1.25 mg, ondansetron, fluid and red-flag referral; 13.6 gives droperidol only if severe, and adds oral analgesia",
+        "words": [
+          {
+            "in": "cpg-13-9",
+            "text": "Administer droperidol 1.25 mg IV/IM"
+          },
+          {
+            "in": "cpg-13-6",
+            "text": "Administer droperidol 1.25 mg IV/IM if headache is severe"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-11"
+      },
+      {
+        "page": "cpg-14-35"
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      }
+    ],
+    "notes": [
+      "The Epley manoeuvre is a procedure, not a medicine",
+      "Ondansetron is a chip given through 12.5 (principle 7)",
+      "13.9 holds its own tests for telling cerebellar stroke from BPPV and vestibular neuritis (nystagmus, finger-nose test), so the 12.6 tile names only where the stroke goes"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-9",
+        "why": "4.9 also uses the finger-nose test, but 13.9 names only \"recent trauma, especially head or neck injury\" as a red flag, not concussion (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-13-8",
+        "why": "13.9 separates vertigo from light-headedness, but 13.8 is for loss of consciousness and neither names the other (principle 4)"
+      },
+      {
+        "to": "cpg-12-7",
+        "why": "13.9 names no transient symptoms"
+      },
+      {
+        "to": "cpg-1-6",
+        "why": "13.9 holds its own red-flag referral and worsening advice"
+      }
+    ],
+    "cutFirst": [
+      "cpg-13-6"
+    ]
+  },
+  "cpg-13-8": {
+    "batch": 9,
+    "tiles": [
+      {
+        "to": "cpg-5-8",
+        "label": "can-look-like-this",
+        "reason": "Rhythmic jerking, tongue biting or confusion beyond a few minutes point to a seizure: 5.8 sends a first seizure to ED",
+        "words": [
+          {
+            "in": "cpg-13-8",
+            "text": "rhythmic jerking movements or more than brief abnormal movements suggest a seizure may have occurred"
+          },
+          {
+            "in": "cpg-13-8",
+            "text": "Tongue biting and/or urinary incontinence suggest a seizure has occurred"
+          },
+          {
+            "in": "cpg-5-8",
+            "text": "if this is the first time they have had a seizure"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-12",
+        "label": "can-look-like-this",
+        "reason": "Benign syncope's bradycardia is brief and recovers lying down; a persistent rate under 50 is a feature of concern, and 3.12 treats below 40 with compromise",
+        "words": [
+          {
+            "in": "cpg-13-8",
+            "text": "Benign syncope is due to a brief fall in cardiac output, usually associated with bradycardia"
+          },
+          {
+            "in": "cpg-13-8",
+            "text": "A persistent heart rate of less than 50/minute"
+          },
+          {
+            "in": "cpg-3-12",
+            "text": "Initiate treatment if the heart rate is less than 40/minute and there is moderate or severe cardiovascular compromise"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-5",
+        "label": "can-look-like-this",
+        "reason": "Pregnancy is a red flag: syncope in early pregnancy goes to ED, and a bleeding ectopic may not cause tachycardia",
+        "words": [
+          {
+            "in": "cpg-8-5",
+            "text": "Syncope has occurred"
+          },
+          {
+            "in": "cpg-8-5",
+            "text": "Some patients may not become tachycardic despite significant hypovolaemia"
+          },
+          {
+            "in": "cpg-13-8",
+            "text": "usually associated with bradycardia"
+          }
+        ],
+        "clinicalKnowledge": true,
+        "closeCall": "13.8 names \"Pregnant\" only as a red flag, not ectopic pregnancy; 8.5 names syncope and vagal slowing of the heart in ectopic pregnancy, which is what makes it look like benign syncope (principle 4, RL-AF)"
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "13.8 gives no medicine",
+      "13.8 is a red- and orange-flag referral guideline, so its tiles are the causes it warns about whose care lives elsewhere; 5.8 and 3.12 left 13.8 out of their own lists so the contrast would sit here"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-3-7",
+        "why": "A dysrhythmia still present is graded through 3.7, but 13.8 uses \"any dysrhythmia\" only as an ECG feature of concern that sends the patient to ED (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-3",
+        "why": "The commonest reason not to wake quickly, but 13.8 names only a neurological cause for slow recovery (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-4-9",
+        "why": "Loss of consciousness is a 4.9 red flag after a head strike, but 13.8 names only \"clinically significant injury\" (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-3-3",
+        "why": "ST elevation is one ECG feature of concern sending the patient to ED; 13.8 needs no STEMI criteria (principle 1)"
+      },
+      {
+        "to": "cpg-13-3",
+        "why": "Sends a fall from loss of consciousness here; the link belongs on 13.3's list (principle 3)"
+      },
+      {
+        "to": "cpg-12-16",
+        "why": "Names syncope among adrenal crisis signs; 13.8 never names adrenal insufficiency"
+      },
+      {
+        "to": "cpg-12-12",
+        "why": "Fainting is one anaphylaxis sign; 13.8 never names it (as on 12.12's list)"
+      },
+      {
+        "to": "cpg-1-17",
+        "why": "13.8 defines postural hypotension itself"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-5"
+    ]
+  },
+  "cpg-12-1": {
+    "batch": 9,
+    "tiles": [
+      {
+        "to": "cpg-12-2",
+        "label": "used-together",
+        "reason": "The commonest stimulus is a full bladder: 12.2's checks of bag and tubing, then a flush, but straight to transport if septic",
+        "words": [
+          {
+            "in": "cpg-12-1",
+            "text": "Bladder distension, for example from a blocked urinary catheter"
+          },
+          {
+            "in": "cpg-12-2",
+            "text": "Drainage bag is below pubic height"
+          },
+          {
+            "in": "cpg-12-2",
+            "text": "Recommend transport to a medical facility without further intervention if clinically significant signs of sepsis are present"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-12",
+        "label": "can-look-like-this",
+        "reason": "Bradycardia here is a reflex to the hypertension, treated by its cause; 3.12 sends bradycardia secondary to another condition to that condition's guideline",
+        "words": [
+          {
+            "in": "cpg-12-1",
+            "text": "Bradycardia. This occurs as a reflex cardiovascular response to hypertension"
+          },
+          {
+            "in": "cpg-3-12",
+            "text": "Refer to the relevant guideline if the bradycardia is suspected to be secondary to another clinical condition"
+          }
+        ]
+      },
+      {
+        "to": "cpg-13-6",
+        "label": "can-look-like-this",
+        "reason": "Headache with chronic cord impairment and high BP is dysreflexia: opiates are given here, which 13.6 withholds for primary headache",
+        "words": [
+          {
+            "in": "cpg-12-1",
+            "text": "Headache. This occurs as a result of the hypertension"
+          },
+          {
+            "in": "cpg-12-1",
+            "text": "even if the patient cannot feel pain"
+          },
+          {
+            "in": "cpg-13-6",
+            "text": "Do not administer an opiate or methoxyflurane"
+          }
+        ],
+        "clinicalKnowledge": true,
+        "closeCall": "Neither guideline names the other; 12.1 names headache as a sign, and the same medicine used in opposite ways is the contrast (principle 4, RL-AF)"
+      },
+      {
+        "to": "cpg-3-5",
+        "label": "similar",
+        "reason": "The same steps and target: an opiate, GTN SL every five minutes, then labetalol to SBP 140–160; 3.5 starts above 180 after fibrinolysis",
+        "words": [
+          {
+            "in": "cpg-3-5",
+            "text": "Ensure an opiate has been administered IV and be generous with dosing"
+          },
+          {
+            "in": "cpg-3-5",
+            "text": "If the systolic BP is greater than 180 mmHg"
+          },
+          {
+            "in": "cpg-12-1",
+            "text": "If the patient remains symptomatic with a systolic BP greater than 160 mmHg"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-13"
+      },
+      {
+        "page": "cpg-14-32"
+      },
+      {
+        "page": "cpg-14-17"
+      },
+      {
+        "page": "cpg-14-24"
+      },
+      {
+        "name": "The patient's own enema",
+        "noPage": true
+      }
+    ],
+    "notGiven": [
+      {
+        "medicine": "cpg-14-24",
+        "reason": "with bradycardia: labetalol will further reduce the heart rate (its own page), yet 12.1 names bradycardia as a usual sign of dysreflexia and gives labetalol",
+        "words": [
+          {
+            "in": "cpg-14-24",
+            "text": "Bradycardia. Labetalol will further reduce the heart rate"
+          },
+          {
+            "in": "cpg-12-1",
+            "text": "Bradycardia. This occurs as a reflex cardiovascular response to hypertension"
+          }
+        ],
+        "closeCall": "A chip's own page against a situation 12.1 names (RL-AO), but as a \"Not given here\" line it reads against 12.1's own treatment, as with 3.18 in batch 2; possibly an item for the report to the CPG authors (Later, RL-AL) instead"
+      }
+    ],
+    "reversal": {
+      "medicine": "cpg-14-33",
+      "words": [
+        {
+          "in": "cpg-14-33",
+          "text": "Excess adverse effects from administration of opiates"
+        }
+      ]
+    },
+    "notes": [
+      "Fentanyl and morphine are given \"even if the patient cannot feel pain\"; both pages list autonomic dysreflexia",
+      "Reversal line: if opiates cause too much effect, Naloxone (RL-AP)",
+      "The patient's own enema is a chip marked no medicine page, as the patient's own medicines in 2.1 and 5.8: personnel may give it if no caregiver is there (close call: it treats the stimulus, not the dysreflexia)",
+      "GTN IV is not a chip: 12.1 names it only in its transport rule (\"GTN IV or labetalol IV is administered\") and never gives it, and 14.50 lists only cardiogenic pulmonary oedema (close call)",
+      "GTN's contraindication below 40/minute stays on its page: 12.1 names bradycardia without a rate (RL-AO)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-16",
+        "why": "Acute cord injury gives neurogenic shock (hypotension, vasodilation below the injury), the opposite of dysreflexia, but 12.1 never names it and the BP tells them apart (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-12-8",
+        "why": "The same labetalol infusion and target, but no GTN; 3.5 shares 12.1's whole sequence (principle 5)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-3-18",
+        "why": "The same labetalol infusion, but a different target and no GTN (principle 5)"
+      },
+      {
+        "to": "cpg-8-4",
+        "why": "Labour is a named stimulus and 8.4 uses the same labetalol from SBP 160, but 12.1 notes these women are usually admitted electively, and 8.4 is for seizures (principle 4)"
+      },
+      {
+        "to": "cpg-1-18",
+        "why": "12.1 holds its own opiate doses"
+      },
+      {
+        "to": "cpg-4-11",
+        "why": "Fractures are named only as a stimulus"
+      },
+      {
+        "to": "cpg-4-4",
+        "why": "Burns are named only as a stimulus"
+      },
+      {
+        "to": "cpg-7-1",
+        "why": "Children: 12.1 says seek clinical advice"
+      }
+    ],
+    "cutFirst": [
+      "cpg-13-6",
+      "cpg-3-5"
+    ]
+  },
+  "cpg-8-1": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-3",
+        "label": "used-together",
+        "reason": "8.1 never says it: view the perineum for bleeding, but hands inside the vagina only for severe PPH, shoulder dystocia or breech; an LMC present directs care",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "It is appropriate to view the patient's perineum with their consent, looking for signs of the baby, umbilical cord, or bleeding"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "It is inappropriate to place your fingers or hands inside the vagina except in the setting of severe PPH, shoulder dystocia, or breech presentation"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "If a lead maternity carer (LMC) is present, the LMC is in charge of directing the treatment unless this responsibility is formally handed over to ambulance personnel"
+          }
+        ],
+        "closeCall": "8.1 never names 8.3; drafted as a gap link (principle 3, RL-AE) because 8.1 holds no rule on examining or on who leads. The other reason considered was 8.3's trauma rule (see 4.23 under Left out)"
+      },
+      {
+        "to": "cpg-8-5",
+        "label": "can-look-like-this",
+        "reason": "The 20-week line: before it, 8.5 gives TXA only for severe shock and light bleeding may stay home; after it, even spotting is APH",
+        "words": [
+          {
+            "in": "cpg-8-1",
+            "text": "even if only 'spotting', occurring after 20 weeks gestation must be considered antepartum haemorrhage (APH) until proven otherwise"
+          },
+          {
+            "in": "cpg-8-5",
+            "text": "If shock is severe"
+          },
+          {
+            "in": "cpg-8-5",
+            "text": "Provide a clear recommendation that the patient is seen within 24 hours by their LMC or in primary care"
+          }
+        ],
+        "closeCall": "8.5 sends bleeding after 20 weeks here, and principle 3 gives no Used together link back; kept as a contrast because the gestation decides the guideline and is often only estimated (8.5: 'how many weeks have elapsed since the last menstrual period')"
+      },
+      {
+        "to": "cpg-8-2",
+        "label": "similar",
+        "reason": "Same fluids, warming, blood and vasopressor advice; after birth, every PPH gets TXA, with oxytocin and firm uterine massage",
+        "words": [
+          {
+            "in": "cpg-8-1",
+            "text": "occurring after 20 weeks gestation and prior to birth"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "Administer 1 g of tranexamic acid IV"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "Massage the uterus firmly for approximately 10 minutes"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-47"
+      }
+    ],
+    "notes": [
+      "Tranexamic acid is given only if shock and/or bleeding is severe; withheld in some situations, so a chip with no line (principle 7)",
+      "Vasopressor support is only 'seek clinical advice regarding the possibility', and 8.1 names no medicine, so no chip (metaraminol would be clinical knowledge). Blood is not a chip (as 4.23: called for only under a protocol)",
+      "14.47 lists APH as an indication but gives no APH dose (its doses are for trauma, non-traumatic bleeding, tonsillectomy and epistaxis); 8.1's 1 g matches the non-traumatic dose. Not an owner decision; noted for a possible report"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-23",
+        "why": "Bleeding after trauma in pregnancy changes TXA to 2 g and the destination, but 8.1 never names trauma or warns of it (principle 4, RL-AF); 8.3 sends trauma to its own guideline and an ED, and 4.2 links from 8.3",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-8-8",
+        "why": "Used only with an LMC present, a rule 8.3 holds; the 8.3 tile's 'LMC present' leads there (principle 3)"
+      },
+      {
+        "to": "cpg-12-15",
+        "why": "Same fluid and blood wording, but it is for bleeding that does not fit another guideline (principle 5)"
+      },
+      {
+        "to": "cpg-3-14",
+        "why": "Severe shock can end in arrest, but 8.1 never sends arrest on (principle 2); 3.14's arrest after 20 weeks is linked from 8.3"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "8.1 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-2",
+      "cpg-8-3"
+    ]
+  },
+  "cpg-8-2": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-6",
+        "label": "used-together",
+        "reason": "8.6 gives every mother 10 units of oxytocin IM after birth; if PPH follows, 8.2 still gives another 10 units",
+        "words": [
+          {
+            "in": "cpg-8-6",
+            "text": "Administer 10 units of oxytocin IM into the mother's lateral thigh"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "If oxytocin has already been administered after birth, an additional 10 units of oxytocin should be administered in the setting of PPH"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-27",
+        "label": "used-together",
+        "reason": "8.2 considers ketamine for bimanual compression in severe shock; 1.27 holds the checklist and 1 mg/kg IV, halved because shock is a ketamine caution",
+        "words": [
+          {
+            "in": "cpg-8-2",
+            "text": "Perform bimanual compression of the uterus. Consider dissociation with ketamine"
+          },
+          {
+            "in": "cpg-1-27",
+            "text": "1 mg/kg IV up to a maximum of 150 mg"
+          },
+          {
+            "in": "cpg-1-27",
+            "text": "Halve all doses if a caution is present"
+          },
+          {
+            "in": "cpg-14-23",
+            "text": "Signs of shock. Ketamine may make shock worse"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-7",
+        "label": "used-together",
+        "reason": "Placenta not delivered: 8.2 seeks urgent advice on cord traction if no LMC; 8.7 calls it retained at 60 minutes, for the nearest obstetric unit",
+        "words": [
+          {
+            "in": "cpg-8-2",
+            "text": "If the placenta has not delivered and an LMC is not present, seek urgent clinical advice regarding controlled cord traction"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "This is when the placenta has not been delivered within 60 minutes of birth"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "Commence urgent transport to the nearest obstetric unit"
+          }
+        ],
+        "closeCall": "8.7's retained placenta list sends PPH here, and principle 3 gives no link back to a guideline that only sends you here; drafted because 8.2 names the undelivered placenta and retained products as a common cause, and only 8.7 defines it and its destination"
+      },
+      {
+        "to": "cpg-8-1",
+        "label": "similar",
+        "reason": "Same fluids, warming, blood and vasopressor advice; before birth, TXA waits until shock or bleeding is severe, and there is no oxytocin",
+        "words": [
+          {
+            "in": "cpg-8-1",
+            "text": "If shock and/or bleeding is severe"
+          },
+          {
+            "in": "cpg-8-1",
+            "text": "Administer 1 g of tranexamic acid IV"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "Administer 1 g of tranexamic acid IV"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-36"
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-47"
+      },
+      {
+        "page": "cpg-14-23"
+      }
+    ],
+    "notes": [
+      "Ketamine is a chip because 8.2 names it ('Consider dissociation with ketamine'); its dose and checklist are left to the 1.27 tile. Its shock caution is carried by that tile, not a line (RL-AO)",
+      "Adrenaline is not a chip (close call): for amniotic fluid embolism an infusion 'may have a role' and personnel 'should seek clinical advice if this is being considered', so 8.2 does not give it on its own authority. Vasopressor support is unnamed; blood is not a chip (as 4.23)",
+      "14.47 lists PPH as an indication but gives no PPH dose; 8.2's 1 g matches its non-traumatic dose (noted for a possible report, as for 8.1)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-6-2",
+        "why": "Birth in the last four weeks is one of 6.2's sources, and infection can lie behind secondary PPH, but for shock out of proportion to blood loss 8.2 names only amniotic fluid embolism (principle 4; clinical knowledge only)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-8-3",
+        "why": "Its exception for hands inside the vagina in severe PPH is 8.2's own bimanual compression, which 8.2 explains itself (principle 3)"
+      },
+      {
+        "to": "cpg-3-14",
+        "why": "8.2 never sends arrest on (principle 2); 3.14's pregnancy section is for gestation over 20 weeks, not after birth"
+      },
+      {
+        "to": "cpg-4-23",
+        "why": "Same fluid, warming and blood wording, but a different bleed with a different TXA dose that 8.2 never names (principle 5)"
+      },
+      {
+        "to": "cpg-12-15",
+        "why": "For bleeding that does not fit another guideline"
+      },
+      {
+        "to": "cpg-8-5",
+        "why": "Bleeding before 20 weeks; 8.1 is the closer Similar (principle 5)"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "8.2 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-1",
+      "cpg-8-7"
+    ]
+  },
+  "cpg-8-3": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-8",
+        "label": "used-together",
+        "reason": "8.3 sends you there before every transport with an LMC present: roles, monitoring (SpO₂, plus NIBP for the mother), the baby's restraint, heaters",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "If an LMC is present, always utilise the pregnancy related transport checklist prior to commencing transport"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "the minimum monitoring required is pulse oximetry and NIBP"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "Confirm the restraint requirement/plan for the baby"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-7",
+        "label": "used-together",
+        "reason": "8.3's cord prolapse and its hands-inside exceptions (shoulder dystocia, breech) are 8.7's lists; for cord prolapse: no pushing, head down, urgent transport",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "Exclude an obvious cord prolapse. If this is present, the patient requires immediate transport by ambulance"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "except in the setting of severe PPH, shoulder dystocia, or breech presentation"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "Instruct the patient not to push"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "so that their head is below their pelvis"
+          }
+        ]
+      },
+      {
+        "to": "cpg-7-3",
+        "label": "used-together",
+        "reason": "Pre-term labour: be ready for neonatal resuscitation; 7.3 wraps a premature baby in plastic without drying, and doses adrenaline by gestation",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "be prepared to provide neonatal resuscitation if required"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "The torso and limbs of a premature baby requiring resuscitation should be immediately wrapped in plastic without being dried"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "0.01 mg (0.1 ml of 1:10,000) for gestation less than or equal to 26 weeks"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-2",
+        "label": "used-together",
+        "reason": "Trauma follows its own guideline; 4.2 counts pregnancy as a reason to consider a major trauma hospital, and 8.3 sends any abdominal or pelvic injury after 20 weeks to ED",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "If a pregnant patient has a non-pregnancy-related condition, for example asthma or trauma, treat according to the appropriate guideline"
+          },
+          {
+            "in": "cpg-4-2",
+            "text": "Additional patient risk factors of concern, such as pregnancy"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "even if the trauma is minor and the patient is asymptomatic"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-14",
+        "label": "used-together",
+        "reason": "The same supine hypotension in arrest after 20 weeks: displace the uterus by hand, and transport with CPR if hospital is under 10 minutes, for caesarean to save the mother",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "manually displace the uterus to the left if feasible"
+          },
+          {
+            "in": "cpg-3-14",
+            "text": "Manually displace the uterus to the left to alleviate this"
+          },
+          {
+            "in": "cpg-3-14",
+            "text": "if ROSC is not immediately achieved and time to a hospital is less than 10 minutes"
+          },
+          {
+            "in": "cpg-3-14",
+            "text": "the primary reason for emergency caesarean section is to improve the chance of survival for the mother"
+          }
+        ],
+        "closeCall": "8.3 never mentions arrest; drafted under principle 2 (rare, high-stakes) and principle 3 (the pregnancy arrest rules live only in 3.14). 3.14 leaves 8.3 out, which is the direction principle at work"
+      },
+      {
+        "to": "cpg-1-10",
+        "label": "used-together",
+        "reason": "8.3's destination turns on status one or two; 1.10 raises the mother's status when the unborn baby is at risk",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "If the patient is status one or status two, transport should usually be to an ED"
+          },
+          {
+            "in": "cpg-1-10",
+            "text": "Consideration should be given to adjusting the status code of the mother to take into account the threat to life for the unborn baby"
+          }
+        ]
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "8.3 gives no medicine. It is a hub of principles, so its tiles are where its own sections lead: the transport checklist, the birth emergencies, neonatal resuscitation, trauma and arrest"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-23",
+        "why": "8.3 names trauma only generally; 4.2 holds the pregnancy point (principle 3)"
+      },
+      {
+        "to": "cpg-8-6",
+        "why": "8.3 names a rapid birth only; the 7.3 and 8.7 tiles carry what pre-term labour and ruptured membranes lead into",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-8-1",
+        "why": "8.3 never names it; 8.1 holds its own tilt and destination, and links 8.3 on its own list"
+      },
+      {
+        "to": "cpg-8-4",
+        "why": "8.3 never names it; 8.4 holds its own positioning and destination"
+      },
+      {
+        "to": "cpg-8-5",
+        "why": "8.3 never names it; its principles mostly start at 20 weeks"
+      },
+      {
+        "to": "cpg-1-5",
+        "why": "8.3 holds its own consent rule for viewing the perineum and emergency interventions"
+      },
+      {
+        "to": "cpg-1-26",
+        "why": "Has a version for pregnant women, but 8.3 never names it"
+      },
+      {
+        "to": "cpg-2-1",
+        "why": "Asthma is only 8.3's example of a non-pregnancy condition"
+      }
+    ],
+    "cutFirst": [
+      "cpg-1-10",
+      "cpg-4-2"
+    ]
+  },
+  "cpg-8-4": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-5-3",
+        "label": "used-together",
+        "reason": "8.4 checks glucose in every seizure; 5.3 holds 'treat accordingly': 100 ml of 10% glucose IV, or glucagon IM without IV access",
+        "words": [
+          {
+            "in": "cpg-8-4",
+            "text": "Measure the blood glucose concentration and treat accordingly"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "100 ml of 10% glucose IV for an adult"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "Administer glucagon if unable to gain IV access"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-8",
+        "label": "can-look-like-this",
+        "reason": "Same midazolam and levetiracetam, but 5.8 waits five minutes and gives no magnesium; from 20 weeks to six weeks after birth, presume eclampsia",
+        "words": [
+          {
+            "in": "cpg-8-4",
+            "text": "should be presumed to have eclampsia"
+          },
+          {
+            "in": "cpg-8-4",
+            "text": "Administer magnesium and midazolam concurrently if possible"
+          },
+          {
+            "in": "cpg-5-8",
+            "text": "Administer midazolam if the seizure is generalised and continues for longer than five minutes"
+          }
+        ]
+      },
+      {
+        "to": "cpg-13-6",
+        "label": "can-look-like-this",
+        "reason": "Headache in pregnancy may be pre-eclampsia, which 13.6 sends here: not 13.6's droperidol (contraindicated in pregnancy, 14.11), but the LMC for urgent assessment",
+        "words": [
+          {
+            "in": "cpg-13-6",
+            "text": "Headache during pregnancy is a potential sign of pre-eclampsia"
+          },
+          {
+            "in": "cpg-13-6",
+            "text": "Administer droperidol 1.25 mg IV/IM if headache is severe"
+          },
+          {
+            "in": "cpg-14-11",
+            "text": "Pregnancy (unless indicated for acute behavioural disturbance)"
+          },
+          {
+            "in": "cpg-8-4",
+            "text": "If pre-eclampsia is suspected, contact the LMC directly and arrange for an urgent assessment to occur"
+          }
+        ],
+        "closeCall": "13.6 sends pre-eclampsia here (principle 3 gives no Used together link back); kept as a contrast because 8.4 names headache as a feature of pre-eclampsia and the treatment differs"
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-27"
+      },
+      {
+        "page": "cpg-14-31"
+      },
+      {
+        "page": "cpg-14-51"
+      },
+      {
+        "page": "cpg-14-24"
+      }
+    ],
+    "notes": [
+      "Glucose and glucagon are left to the 5.3 tile, as batch 5 did for 5.8: they treat hypoglycaemia, not eclampsia (RL-AK)",
+      "Labetalol: paramedics may give it only after seeking clinical advice (14.24's practice levels); left to the chip",
+      "Possible report item, not an owner decision: 5.8 refers eclampsia on only 'If the patient is more than 20 weeks pregnant', while 8.4 presumes eclampsia up to six weeks postpartum",
+      "Droperidol gets no line: 8.4 never leads to it; the 13.6 tile carries the contraindication. Methoxyflurane's pre-eclampsia caution (14.29) stays on its page: 8.4 never leads to it (RL-AO)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-9-3",
+        "why": "5.8 considers RSI for a continuing seizure; 8.4 never mentions it, and its Backup requests a CCP (RL-AA)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-12-1",
+        "why": "Same labetalol and a similar threshold, but a different condition (principle 5); it names labour as a trigger, so the link belongs on its list"
+      },
+      {
+        "to": "cpg-5-1",
+        "why": "8.4 sends agitation in pre-eclampsia to clinical advice, not to 5.1"
+      },
+      {
+        "to": "cpg-8-3",
+        "why": "8.4 holds its own positioning and destination"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "8.4 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-13-6",
+      "cpg-5-3"
+    ]
+  },
+  "cpg-8-5": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-1",
+        "label": "can-look-like-this",
+        "reason": "8.5 sends bleeding after 20 weeks there: even spotting is APH, transport starts at once, and TXA is for severe bleeding as well as severe shock",
+        "words": [
+          {
+            "in": "cpg-8-5",
+            "text": "Refer to the 'antepartum haemorrhage guideline' for patients with vaginal bleeding occurring after 20 weeks gestation"
+          },
+          {
+            "in": "cpg-8-1",
+            "text": "Commence transport as soon as possible"
+          },
+          {
+            "in": "cpg-8-1",
+            "text": "If shock and/or bleeding is severe"
+          }
+        ]
+      },
+      {
+        "to": "cpg-13-2",
+        "label": "can-look-like-this",
+        "reason": "Ectopic pregnancy may bring pain without bleeding; under 13.2 an overdue period or pregnancy is a red flag for ED, and no fluids are given",
+        "words": [
+          {
+            "in": "cpg-8-5",
+            "text": "Although ectopic pregnancy does not always present with vaginal bleeding"
+          },
+          {
+            "in": "cpg-13-2",
+            "text": "A female aged 10-50 years whose menstrual period is overdue may have an ectopic pregnancy"
+          }
+        ],
+        "closeCall": "13.2 is referral only, so the treatment differs little; kept because a painful ectopic without bleeding falls outside 8.5 and is the most concerning cause it names"
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-47"
+      }
+    ],
+    "notes": [
+      "14.47's indications do not name early-pregnancy bleeding; the nearest is 'Non-traumatic bleeding and shock is severe', with the same 1 g (noted for a possible report)",
+      "A ruptured ectopic without vaginal bleeding falls outside 8.5's scope, which needs vaginal bleeding; 12.15 would then apply in its own words. Left to the reviewer"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-12-15",
+        "why": "Same fluids and 1 g TXA for severe shock, but it is for bleeding that does not fit another guideline (principle 5); see the ectopic note",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-13-8",
+        "why": "Syncope is one of 8.5's own reasons for ED (principle 3)"
+      },
+      {
+        "to": "cpg-6-2",
+        "why": "Miscarriage in the last four weeks is one of 6.2's sources, but 8.5 never names infection (principle 4)"
+      },
+      {
+        "to": "cpg-8-3",
+        "why": "Its principles mostly start at 20 weeks; 8.5 holds its own referral"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "8.5 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-13-2"
+    ]
+  },
+  "cpg-8-6": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-7-3",
+        "label": "used-together",
+        "reason": "8.6 moves there if activity or breathing is abnormal: stimulate while drying, ventilate at 60/min without oxygen at first, and cut the cord at once if needed to ventilate",
+        "words": [
+          {
+            "in": "cpg-8-6",
+            "text": "If at any stage the baby's activity or breathing is abnormal, move to the 'newborn resuscitation' guideline"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Ventilate at a rate of 60/minute, using PEEP set to 5 cmH₂O, initially without added oxygen"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Clamp and cut the cord immediately if this is required to enable ventilation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-7",
+        "label": "used-together",
+        "reason": "Where normal birth stops: no birth two contractions after the head (traction there, never in 8.6), breech, cord prolapse, or no placenta by 60 minutes",
+        "words": [
+          {
+            "in": "cpg-8-7",
+            "text": "This is when the baby's head is born, but birth does not occur with the next two contractions"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "Support the baby's head and shoulders as they appear, without applying traction"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "Apply traction to the baby's head"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "This usually occurs within 30 minutes but may take up to 60 minutes"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "This is when the placenta has not been delivered within 60 minutes of birth"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-2",
+        "label": "used-together",
+        "reason": "Bleeding over 500 ml after birth: another 10 units of oxytocin despite 8.6's routine dose, with TXA and firm uterine massage",
+        "words": [
+          {
+            "in": "cpg-8-2",
+            "text": "vaginal bleeding estimated to be more than 500 ml, occurring within six weeks of birth"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "If oxytocin has already been administered after birth, an additional 10 units of oxytocin should be administered in the setting of PPH"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "Massage the uterus firmly for approximately 10 minutes"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-3",
+        "label": "used-together",
+        "reason": "8.6 never says who leads: an LMC present directs care unless formally handed over; labour before 37 weeks goes to hospital, ready for neonatal resuscitation",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "If a lead maternity carer (LMC) is present, the LMC is in charge of directing the treatment unless this responsibility is formally handed over to ambulance personnel"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "This is the onset of labour after 20 weeks and prior to 37 weeks of pregnancy"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "be prepared to provide neonatal resuscitation if required"
+          }
+        ],
+        "closeCall": "8.6 never names 8.3; drafted as a gap link (principle 3, RL-AE) because 8.6 holds no rule on who leads or on pre-term labour"
+      },
+      {
+        "to": "cpg-8-8",
+        "label": "used-together",
+        "reason": "With an LMC present, 8.8 is run before transport: it confirms the baby's restraint plan from 8.6's options, the monitoring and heaters",
+        "words": [
+          {
+            "in": "cpg-8-8",
+            "text": "This checklist is to be used prior to transport (including from birthing units) if an LMC is present"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "Confirm the restraint requirement/plan for the baby"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "The choice of restraint for the mother and baby requires clinical judgment"
+          }
+        ],
+        "closeCall": "8.6 never names 8.8 (8.3 holds the rule); drafted because the baby restraint plan 8.8 confirms is set out only in 8.6"
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-36"
+      }
+    ],
+    "notes": [
+      "Oxytocin's 'If multiple babies are present, administration must occur after delivery of the last baby' stays on its page: 8.6 names no twins (RL-AO)",
+      "Possible report item, not an owner decision: for a well baby 8.6 clamps the cord '5 or more minutes after birth', while 7.3 (updated June 2026) clamps it 'at 2-3 minutes'. The tiles avoid quoting either timing"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-1-2",
+        "why": "Sends newborn restraint here"
+      },
+      {
+        "to": "cpg-12-16",
+        "why": "Names labour as a stress, but 8.6 holds nothing on adrenal insufficiency"
+      },
+      {
+        "to": "cpg-12-1",
+        "why": "Names labour as a trigger; 8.6 holds nothing on it"
+      },
+      {
+        "to": "cpg-1-7",
+        "why": "8.6 asks for times to be documented; general (principle 1)"
+      },
+      {
+        "to": "cpg-5-3",
+        "why": "Sends a newborn's low glucose to 7.3, which the 7.3 tile covers"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-8",
+      "cpg-8-3"
+    ]
+  },
+  "cpg-8-7": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-7-3",
+        "label": "used-together",
+        "reason": "Every list ends 'Prepare for newborn resuscitation': 7.3 ventilates at 60/min without oxygen at first, CPR 3:1 below 60/min, and ICP/CCP or LMC backup",
+        "words": [
+          {
+            "in": "cpg-8-7",
+            "text": "Prepare for newborn resuscitation"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Ventilate at a rate of 60/minute, using PEEP set to 5 cmH₂O, initially without added oxygen"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Start CPR at a ratio of 3:1"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Backup from an ICP/CCP and/or LMC must be requested if ventilation is required at any stage"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-6",
+        "label": "used-together",
+        "reason": "Once the baby is born, care moves to 8.6, which never applies traction; 8.7 pulls only in shoulder dystocia and breech",
+        "words": [
+          {
+            "in": "cpg-8-7",
+            "text": "Move to the 'birth' guideline if the baby is born"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "Support the baby's body as it appears, without applying traction"
+          },
+          {
+            "in": "cpg-8-7",
+            "text": "Apply traction to the baby's head"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-2",
+        "label": "used-together",
+        "reason": "Retained placenta: watch for PPH and move there, for oxytocin, TXA and urgent advice on cord traction",
+        "words": [
+          {
+            "in": "cpg-8-7",
+            "text": "Monitor closely for signs of PPH"
+          },
+          {
+            "in": "cpg-8-2",
+            "text": "If the placenta has not delivered and an LMC is not present, seek urgent clinical advice regarding controlled cord traction"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-3",
+        "label": "used-together",
+        "reason": "8.3 allows hands inside the vagina only for shoulder dystocia, breech or severe PPH, explaining as you act; it checks for cord prolapse when the waters break",
+        "words": [
+          {
+            "in": "cpg-8-3",
+            "text": "It is inappropriate to place your fingers or hands inside the vagina except in the setting of severe PPH, shoulder dystocia, or breech presentation"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "it is appropriate to initiate emergency interventions while explaining what is being done"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "Exclude an obvious cord prolapse"
+          }
+        ],
+        "closeCall": "8.3 names 8.7's emergencies but neither guideline names the other; drafted because 8.3 holds the consent and examination rule 8.7's hands-in steps rest on"
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "8.7 gives no medicine: retained placenta gains IV access only. Oxytocin is in 8.6 and 8.2, reached through their tiles"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-8",
+        "why": "8.7 never names it; 8.3 holds the rule and 8.7's urgent transports leave care to the lists"
+      },
+      {
+        "to": "cpg-8-1",
+        "why": "Bleeding before birth; 8.7 names none"
+      },
+      {
+        "to": "cpg-3-14",
+        "why": "8.7's lists end in newborn resuscitation, not maternal arrest"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-3"
+    ]
+  },
+  "cpg-8-8": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-3",
+        "label": "used-together",
+        "reason": "'Confirm roles' rests on 8.3: an LMC present directs treatment unless formally handed over, but transfer from a birthing unit is ambulance personnel's responsibility",
+        "words": [
+          {
+            "in": "cpg-8-8",
+            "text": "Confirm roles"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "the LMC is in charge of directing the treatment unless this responsibility is formally handed over to ambulance personnel"
+          },
+          {
+            "in": "cpg-8-3",
+            "text": "Ambulance transfer (by both road and air) from primary birthing units is the responsibility of ambulance personnel"
+          }
+        ],
+        "closeCall": "8.3 sends you here, and principle 3 gives no link back to a guideline that only sends you here; drafted because the checklist names roles but only 8.3 says what they are"
+      },
+      {
+        "to": "cpg-8-6",
+        "label": "used-together",
+        "reason": "'Restraint plan for the baby' is 8.6's: on the stretcher if treated or monitored, a car seat only if never treated, or skin to skin for warmth",
+        "words": [
+          {
+            "in": "cpg-8-8",
+            "text": "Confirm the restraint requirement/plan for the baby"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "The baby should be transported on a stretcher if active treatment and/or continuous monitoring of vital signs is required"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "provided the baby has never required any form of intervention or treatment"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "The baby may be transported on the mother's chest, skin to skin"
+          }
+        ]
+      },
+      {
+        "to": "cpg-7-3",
+        "label": "used-together",
+        "reason": "Concern about the baby: SpO₂ at minimum, on the right hand (7.3); 'heaters on' because 7.3 makes the ambulance as hot as possible",
+        "words": [
+          {
+            "in": "cpg-8-8",
+            "text": "If the reason for transport is concern about the baby, the minimum monitoring required is pulse oximetry"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "Pulse oximetry should be monitored using the right hand whenever possible"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "Confirm heaters are on if appropriate"
+          },
+          {
+            "in": "cpg-7-3",
+            "text": "The interior of the ambulance should be made as hot as possible"
+          }
+        ]
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "8.8 gives no medicine. It is a checklist, so its tiles are where each item is explained"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-1",
+        "why": "Concern about the mother (SpO₂ and NIBP) applies to 8.1, 8.2 and 8.4 alike; none names 8.8 and the checklist adds nothing to their care"
+      },
+      {
+        "to": "cpg-8-2",
+        "why": "As 8.1"
+      },
+      {
+        "to": "cpg-8-4",
+        "why": "As 8.1"
+      },
+      {
+        "to": "cpg-1-8",
+        "why": "'Confirm roles' is 8.3's LMC rule, not general teamwork (principle 1)"
+      },
+      {
+        "to": "cpg-1-2",
+        "why": "General restraint rules; 8.6 holds the baby's and 1.2 sends you there"
+      }
+    ],
+    "cutFirst": [
+      "cpg-7-3"
+    ]
+  },
+  "cpg-7-3": {
+    "batch": 10,
+    "tiles": [
+      {
+        "to": "cpg-8-6",
+        "label": "used-together",
+        "reason": "7.3 requires the baby restrained; 8.6 holds how: on the stretcher if treated or monitored, never a car seat after any intervention",
+        "words": [
+          {
+            "in": "cpg-7-3",
+            "text": "Mother and baby must be safely restrained during transport"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "The baby should be transported on a stretcher if active treatment and/or continuous monitoring of vital signs is required"
+          },
+          {
+            "in": "cpg-8-6",
+            "text": "The baby may be transported in a baby car seat, provided the baby has never required any form of intervention or treatment"
+          }
+        ],
+        "closeCall": "8.6 sends abnormal babies here, and principle 3 gives no link back to a guideline that only sends you here; drafted as a gap link because the baby's restraint is only in 8.6"
+      },
+      {
+        "to": "cpg-8-8",
+        "label": "used-together",
+        "reason": "Leaving a birthing unit with the LMC: 8.8 confirms roles, SpO₂ monitoring at minimum, the baby's restraint and heaters",
+        "words": [
+          {
+            "in": "cpg-7-3",
+            "text": "If a lead maternity carer (LMC) is present, they are usually the team leader"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "This checklist is to be used prior to transport (including from birthing units) if an LMC is present"
+          },
+          {
+            "in": "cpg-8-8",
+            "text": "If the reason for transport is concern about the baby, the minimum monitoring required is pulse oximetry"
+          }
+        ],
+        "closeCall": "7.3 never names 8.8 (8.3 holds the rule); drafted because a resuscitated baby is often transported with an LMC present"
+      }
+    ],
+    "medicines": [
+      {
+        "name": "Oxygen",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-3"
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-16"
+      },
+      {
+        "name": "10% Glucose",
+        "noPage": true
+      }
+    ],
+    "notes": [
+      "Oxygen is withheld at first ('Routine oxygen administration during neonatal resuscitation appears to make outcomes worse') but given if the heart rate stays low; withheld only in some situations, so a chip with no line (principle 7)",
+      "0.9% sodium chloride: 'consider administering 10 ml/kg' if the baby has bled or shows shock. 10% glucose IV has no medicine page",
+      "14.3 Adrenaline gives no newborn dose and no newborn indication; 7.3's gestation doses are only in 7.3. 14.16 repeats glucose gel every ten minutes, 7.3 every 5-10 minutes (minor; noted only)",
+      "Possible report item, not an owner decision: 7.3 clamps a well baby's cord at 2-3 minutes, 8.6 at 5 or more minutes (see 8.6's note)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-7",
+        "why": "Sends 'prepare for newborn resuscitation' here; 7.3 never names it (principle 3)"
+      },
+      {
+        "to": "cpg-3-14",
+        "why": "3.14 names newborns' 3:1 as its exception, but 7.3 names no confusion with it (principle 4), and the process differs (principle 5, RL-O); the link belongs on 3.14's list",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-7-2",
+        "why": "Holds the newborn ETT size and length at lips, but 7.3 does not send you there and holds its own doses (principle 2)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-3",
+        "why": "Sends newborns here; 7.3 holds the neonatal glucose rule"
+      },
+      {
+        "to": "cpg-1-16",
+        "why": "7.3 holds its own oxygen rule; 1.16 links 7.3 on its own list"
+      },
+      {
+        "to": "cpg-8-3",
+        "why": "7.3 holds its own LMC team-leader rule"
+      },
+      {
+        "to": "cpg-1-15",
+        "why": "7.3 holds its own stopping rule"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "7.3 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-8-8"
+    ]
+  },
+  "cpg-11-1": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-3-14",
+        "label": "used-together",
+        "reason": "11.1's arrest care is added to 3.14's usual treatment: 15:2 even for an adult, an ETT within minutes (not after 10), IV drugs a very low priority",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "In addition to usual treatment"
+          },
+          {
+            "in": "cpg-11-1",
+            "text": "use a CPR ratio of 15:2 unless an ETT is in place"
+          },
+          {
+            "in": "cpg-3-14",
+            "text": "If ROSC has not been achieved within 10 minutes, intubation with an ETT may occur"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-5",
+        "label": "used-together",
+        "reason": "11.1 calls CPAP usually helpful; 2.5 lists drowning's pulmonary oedema for CPAP (adults only), with caution in shock, and 11.1's patient may be hypovolaemic",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "CPAP or PEEP is usually helpful"
+          },
+          {
+            "in": "cpg-2-5",
+            "text": "Pulmonary oedema due to drowning"
+          },
+          {
+            "in": "cpg-2-5",
+            "text": "Signs of shock"
+          },
+          {
+            "in": "cpg-11-1",
+            "text": "The patient may be hypovolaemic"
+          }
+        ]
+      },
+      {
+        "to": "cpg-11-4",
+        "label": "used-together",
+        "reason": "11.1 sends moderate to severe hypothermia to ED; 11.4 grades it by signs (thermometers are unreliable) and avoids IV fluid unless shock is severe",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "Assess for signs or symptoms of hypothermia"
+          },
+          {
+            "in": "cpg-11-1",
+            "text": "The patient has moderate to severe hypothermia"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "Tympanic and digital thermometers are unreliable when the patient is hypothermic"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "avoid IV fluid administration unless signs of severe hypovolaemic shock are clearly present"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-3",
+        "label": "used-together",
+        "reason": "A medical event such as hypoglycaemia may have caused the drowning, but 11.1 holds no glucose check; 5.3 treats below 3.5 mmol/litre",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "a medical event (for example, hypoglycaemia or a seizure) may have occurred prior to drowning"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "a blood glucose concentration less than 3.5 mmol/litre"
+          }
+        ],
+        "closeCall": "A gap link (principle 3, RL-AE) resting on a cause 11.1 names only as something to consider; 5.8 Seizures, the other cause it names, is left out"
+      },
+      {
+        "to": "cpg-3-6",
+        "label": "can-look-like-this",
+        "reason": "Same crackles and CPAP or PEEP, but drowning oedema comes from the circulation: no GTN, and fluid may be needed; 3.6 gives GTN 0.8 mg",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "There is no role for treatment with GTN"
+          },
+          {
+            "in": "cpg-11-1",
+            "text": "the pulmonary oedema fluid has come from the circulation"
+          },
+          {
+            "in": "cpg-3-6",
+            "text": "Administer 0.8 mg of GTN SL"
+          }
+        ],
+        "closeCall": "11.1 names no diagnostic confusion (the history tells them apart); the contrast is one finding treated in opposite ways, GTN given there and withheld here, as RL-AN allows for one medicine used two ways. Similar (shared CPAP) was the other label"
+      }
+    ],
+    "medicines": [
+      {
+        "name": "Oxygen",
+        "noPage": true
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      }
+    ],
+    "notGiven": [
+      {
+        "medicine": "cpg-14-17",
+        "reason": "for drowning's pulmonary oedema: there is no role for it, as the fluid has come from the circulation and the patient may be hypovolaemic (11.1's nearest words, RL-AD)",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "There is no role for treatment with GTN"
+          },
+          {
+            "in": "cpg-11-1",
+            "text": "The patient may be hypovolaemic (the pulmonary oedema fluid has come from the circulation)"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "Oxygen is a close call: 11.1 never says to give it, but it keeps 'the oxygen mask' on rather than suction, and its CPAP is 2.5's, which titrates FiO₂ (as 3.6's oxygen chip)",
+      "The arrest medicines (adrenaline and the rest) are 3.14's sequence, left to its tile (RL-AK); 11.1 says only that IV drugs have a very low priority",
+      "The GTN line names the spray (14.17); 11.1 withholds GTN in any form, so it covers GTN IV (14.50) too",
+      "11.1 and 11.4 meet in a cold drowned patient in arrest: 11.1 ventilates 15:2 and says water temperature should not change the duration; 11.4 ventilates at 6/minute and stops for asystole. Each list quotes its own guideline; not a principle conflict"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-5-8",
+        "why": "The other prior medical event 11.1 names; by the time of care the seizure has usually stopped and 5.8's care is unchanged (as from 5.5, principle 3)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-11-2",
+        "why": "A diver found in the water may have arterial gas embolism, but 11.1 never names diving; clinical knowledge only (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-3-12",
+        "why": "\"Beware misdiagnosing severe bradycardia as asystole\" is a passing diagnostic warning (principle 4)"
+      },
+      {
+        "to": "cpg-4-17",
+        "why": "11.1 holds the rule: cervical spine injury is rare without trauma and not an initial priority (principle 3)"
+      },
+      {
+        "to": "cpg-1-15",
+        "why": "Needed only once resuscitation has stopped (principle 2)"
+      },
+      {
+        "to": "cpg-9-3",
+        "why": "11.1's ETT is placed in cardiac arrest, not by RSI; its CPAP and transport rules cover the patient who is breathing"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "11.1 holds its own helicopter criteria"
+      },
+      {
+        "to": "cpg-1-16",
+        "why": "11.1 holds its own oxygen rule (keep the mask on, do not suction); the 2.5 tile carries CPAP"
+      }
+    ],
+    "cutFirst": [
+      "cpg-5-3",
+      "cpg-11-4"
+    ]
+  },
+  "cpg-11-2": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "used-together",
+        "reason": "Joint pain is 11.2's first sign of decompression sickness, but 11.2 gives no analgesia; 1.18 holds it, an opiate titrated to effect for moderate or severe pain",
+        "words": [
+          {
+            "in": "cpg-11-2",
+            "text": "Joint pain, particularly in large joints"
+          },
+          {
+            "in": "cpg-1-18",
+            "text": "Administer an opiate (IV, IN or IM) and titrate further doses to effect"
+          }
+        ],
+        "closeCall": "A gap link (principle 3, RL-AE) as 1.18 from 4.4, but 1.18 says nothing about diving, unlike its \"particularly useful for burns\""
+      },
+      {
+        "to": "cpg-4-16",
+        "label": "can-look-like-this",
+        "reason": "Same cord signs: without trauma after a dive, 11.2 lays the patient flat, gives reservoir-mask oxygen and goes to a recompression ED, not an SCI centre",
+        "words": [
+          {
+            "in": "cpg-11-2",
+            "text": "Treat the patient using this guideline and not the 'spinal cord injury' guideline"
+          },
+          {
+            "in": "cpg-11-2",
+            "text": "Administer oxygen via a reservoir mask"
+          },
+          {
+            "in": "cpg-4-16",
+            "text": "Transport the patient direct to a spinal cord impairment (SCI) centre"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-6",
+        "label": "can-look-like-this",
+        "reason": "Sudden stroke-like signs during or just after ascent are arterial gas embolism, treated as decompression sickness, not by 12.6 at a stroke hospital",
+        "words": [
+          {
+            "in": "cpg-11-2",
+            "text": "during or immediately after ascent"
+          },
+          {
+            "in": "cpg-11-2",
+            "text": "The treatment of a patient with arterial gas embolism is the same as the treatment of a patient with decompression sickness"
+          },
+          {
+            "in": "cpg-12-6",
+            "text": "Transport to a designated stroke hospital without delay"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "name": "Oxygen",
+        "noPage": true
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      }
+    ],
+    "notes": [
+      "Oxygen is by reservoir mask whatever the SpO₂, a specific device 1.16 allows ('unless specific devices and/or flow rates are described')",
+      "No analgesics in the row: 11.2 never gives or sends to any (as 4.4, whose row has none; RL-AK)",
+      "The 12.6 tile is close to clinical knowledge: 11.2 says 'stroke- like symptoms' (its own spacing) but never names 12.6; the destination differs (North Shore or Christchurch ED)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-11-1",
+        "why": "A diver may also have drowned, but 11.2 never names drowning (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-1-16",
+        "why": "11.2 holds its own device (reservoir mask); 1.16 defers to it"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "11.2 holds its own helicopter criteria and the 300-metre altitude rule"
+      },
+      {
+        "to": "cpg-4-18",
+        "why": "Lung damage from gas expansion on ascent could cause pneumothorax, but 11.2 names only gas embolism; clinical knowledge only (principle 4)"
+      },
+      {
+        "to": "cpg-3-2",
+        "why": "Chest pain is one sign in a list; 11.2 holds the rule for any symptom within 24 hours of a dive"
+      },
+      {
+        "to": "cpg-4-17",
+        "why": "Its \"diving headfirst into shallow water\" is a different diving; a word match only (principle 1)"
+      },
+      {
+        "to": "cpg-7-2",
+        "why": "11.2 states its own child fluid dose"
+      }
+    ],
+    "cutFirst": [
+      "cpg-1-18",
+      "cpg-12-6"
+    ]
+  },
+  "cpg-11-3": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-5-8",
+        "label": "used-together",
+        "reason": "11.3 sends seizures there: midazolam if generalised beyond five minutes; 11.3 adds that hyponatraemia can cause them and needs urgent advice",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Treat seizures as per the 'seizures' guideline"
+          },
+          {
+            "in": "cpg-5-8",
+            "text": "Administer midazolam if the seizure is generalised and continues for longer than five minutes"
+          },
+          {
+            "in": "cpg-11-3",
+            "text": "Seek urgent clinical advice if hyponatremia is suspected"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-3",
+        "label": "used-together",
+        "reason": "Hypoglycaemia may occur, especially when severe; 11.3 says measure glucose and treat accordingly, and 5.3 holds how",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Hypoglycaemia may occur, particularly in the setting of severe hyperthermia"
+          },
+          {
+            "in": "cpg-11-3",
+            "text": "Measure the blood glucose concentration and treat accordingly"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "Administer glucose IV if the patient has a significantly altered level of consciousness or cannot swallow safely"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-1",
+        "label": "used-together",
+        "reason": "11.3 has a low threshold for midazolam or ketamine but gives no dose; 5.1 holds them (2–3 mg midazolam IV, 1 mg/kg ketamine IV), after its olanzapine and droperidol steps",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Have a low threshold for controlling agitation with midazolam or ketamine"
+          },
+          {
+            "in": "cpg-5-1",
+            "text": "2-3 mg of midazolam IV every five minutes as required"
+          },
+          {
+            "in": "cpg-5-1",
+            "text": "1 mg/kg of ketamine IV (up to a maximum of 150 mg)"
+          }
+        ],
+        "closeCall": "11.3 names only midazolam and ketamine, skipping 5.1's olanzapine and droperidol, but gives no reason; 5.1 is for 12 and over"
+      },
+      {
+        "to": "cpg-3-17",
+        "label": "used-together",
+        "reason": "11.3 warns that potassium from heat-injured muscle causes dysrhythmias but holds no treatment; 3.17 grades the ECG: salbutamol, then calcium chloride and bicarbonate",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Electrolyte abnormalities (particularly hyperkalaemia) will interfere with normal cardiac conduction"
+          },
+          {
+            "in": "cpg-3-17",
+            "text": "Administer continuous nebulised salbutamol"
+          },
+          {
+            "in": "cpg-3-17",
+            "text": "Administer 6.8 mmol (1 g) of calcium chloride IV"
+          }
+        ],
+        "closeCall": "3.17 names rhabdomyolysis only from prolonged immobility; a gap link (principle 3) for a rare complication"
+      },
+      {
+        "to": "cpg-6-10",
+        "label": "can-look-like-this",
+        "reason": "Fever raises the set point: 6.10 gives paracetamol above 39 degrees for discomfort; 11.3 cools physically, and cools fever only above 40°C",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Hyperthermia is distinct from fever"
+          },
+          {
+            "in": "cpg-11-3",
+            "text": "utilise the cooling principles within this guideline if their temperature is greater than 40°C"
+          },
+          {
+            "in": "cpg-6-10",
+            "text": "Administer paracetamol if the patient has a temperature greater than 39 degrees"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-5",
+        "label": "can-look-like-this",
+        "reason": "Hot, agitated and seizing after medicines may be serotonin syndrome: 5.5 cools above 39°C, uses low-dose midazolam and avoids high-dose droperidol",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "If the patient is febrile due to another cause (for example sepsis or poisoning)"
+          },
+          {
+            "in": "cpg-5-5",
+            "text": "Commence cooling and administer 0.9% sodium chloride IV if the temperature is greater than 39°C"
+          },
+          {
+            "in": "cpg-5-5",
+            "text": "avoid high dose droperidol as this may worsen serotonin syndrome"
+          }
+        ]
+      },
+      {
+        "to": "cpg-11-4",
+        "label": "similar",
+        "reason": "The mirror: same severity table and community criteria, but 11.3 cools at the scene before transport and repeats fluid; 11.4 avoids IV fluid and cannot rewarm",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Immediately commence rapid cooling at the scene, as a higher priority than commencing transport"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "It is not feasible to provide sufficient heat to warm a patient with moderate to severe hypothermia in the out-of-hospital setting"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "avoid IV fluid administration unless signs of severe hypovolaemic shock are clearly present"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-31"
+      },
+      {
+        "page": "cpg-14-23"
+      }
+    ],
+    "notes": [
+      "Midazolam and ketamine are chips because 11.3 names them for agitation; their doses are 5.1's (the 5.1 tile)",
+      "Glucose and the seizure medicines are left to the 5.3 and 5.8 tiles (RL-AK), as on 5.8 and 12.16",
+      "Sodium bicarbonate is not a chip: 11.3 says hyponatraemia 'may' need it, only after urgent clinical advice (close call)",
+      "The 5.5 tile shows 5.5 cooling at 39°C against 11.3 applying its cooling to poisoning above 40°C, the difference saved under Later (RL-AL)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-6-2",
+        "why": "Named as a cause to rule out before leaving the patient at home; the fever contrast is carried by 6.10, and 6.2's fluid is the same",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-6",
+        "why": "Names MDMA hyperthermia but holds no treatment for it; 5.5 is the poisoning contrast with its own treatment"
+      },
+      {
+        "to": "cpg-3-15",
+        "why": "\"No role for active cooling unless the patient has hyperthermia\" after ROSC; 11.3 holds the cooling"
+      },
+      {
+        "to": "cpg-4-5",
+        "why": "Rhabdomyolysis too, but from crush; 11.3 names no confusion (principle 4)"
+      },
+      {
+        "to": "cpg-12-13",
+        "why": "11.3 holds its own fluid and transport rules for dehydration"
+      },
+      {
+        "to": "cpg-7-2",
+        "why": "11.3 states its own child fluid doses"
+      }
+    ],
+    "cutFirst": [
+      "cpg-3-17",
+      "cpg-5-1"
+    ]
+  },
+  "cpg-11-4": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-5-3",
+        "label": "used-together",
+        "reason": "Prolonged shivering depletes glucose, and hypoglycaemia can also cause the exposure, but 11.4 holds no glucose check; 5.3 treats it",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "Hypoglycaemia may occur in patients with hypothermia"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "for example sepsis, stroke, hypoglycaemia, intoxication or injuries"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "Administer glucose IV if the patient has a significantly altered level of consciousness or cannot swallow safely"
+          }
+        ],
+        "closeCall": "A gap link (principle 3, RL-AE): 11.3 measures glucose, 11.4 does not"
+      },
+      {
+        "to": "cpg-3-14",
+        "label": "can-look-like-this",
+        "reason": "Hypothermic arrest changes 3.14's routine: no IV medicines, at most three shocks, ventilation 6/min not 10, and no compressions in PEA",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "Do not administer IV medicines"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "providing a maximum of three shocks"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "stop chest compressions and ventilate at a rate of six breaths/minute"
+          },
+          {
+            "in": "cpg-3-14",
+            "text": "the ventilation rate should be no more than 10/minute"
+          }
+        ],
+        "closeCall": "3.14 only sends hypothermic arrest here, and principle 3 gives no link back; drafted as a contrast, as 3.14's own list holds 4.22 (same arrest, different cause, different treatment)"
+      },
+      {
+        "to": "cpg-6-2",
+        "label": "can-look-like-this",
+        "reason": "Sepsis can bring the cold: 6.2 counts a fall in temperature as a sign in the elderly and gives 1–2 litres; 11.4 avoids IV fluid unless shock is severe",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "An underlying medical condition (for example sepsis) contributing to hypothermia is ruled out"
+          },
+          {
+            "in": "cpg-6-2",
+            "text": "A fall in temperature is a very important sign that is often associated with sepsis in the elderly"
+          },
+          {
+            "in": "cpg-6-2",
+            "text": "1-2 litres for an adult"
+          }
+        ]
+      },
+      {
+        "to": "cpg-11-3",
+        "label": "similar",
+        "reason": "The mirror: same severity table and community criteria, but 11.3 cools at the scene and repeats fluid; 11.4 only prevents further loss and avoids fluid",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "The goal is to prevent further heat loss and transport the patient to a hospital"
+          },
+          {
+            "in": "cpg-11-3",
+            "text": "Immediately commence rapid cooling at the scene, as a higher priority than commencing transport"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      }
+    ],
+    "notGiven": [
+      {
+        "medicine": "cpg-14-3",
+        "reason": "in cardiac arrest: do not administer IV medicines; 11.4's nearest words are that impaired cellular metabolism may impair the response to treatment (RL-AD)",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "Do not administer IV medicines"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "Impaired cellular metabolism may impair the response to treatment"
+          }
+        ],
+        "closeCall": "11.4 gives no reason for withholding IV medicines; its nearest words are about pacing, cardioversion and defibrillation"
+      },
+      {
+        "medicine": "cpg-14-4",
+        "reason": "in cardiac arrest, as adrenaline",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "Do not administer IV medicines"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "0.9% sodium chloride stays a chip: withheld unless severe hypovolaemic shock is clearly present, then warmed (principle 7)",
+      "The carbohydrate drink and food for mild hypothermia are food, not medicines",
+      "The not-given lines name 3.14's two main arrest medicines; 11.4's 'IV medicines' covers the rest of 3.14's (magnesium, bicarbonate) too"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-11-1",
+        "why": "11.1 sends hypothermia here; 11.4 never names drowning, though the two differ for a cold drowned patient in arrest (note on 11.1)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-3-12",
+        "why": "11.4 names bradycardia as a sign of its grades and warns pacing may fail, but never says how or whether to treat it (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-3-15",
+        "why": "After ROSC, 3.15 actively warms only hypothermic arrest, which matches 11.4's own wrap and heat source",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-1-15",
+        "why": "Telling hypothermic arrest from death and cooling is in 11.4; 1.15 never mentions cold (principle 2)"
+      },
+      {
+        "to": "cpg-12-9",
+        "why": "Names the elderly's lower heat production; 11.4 holds its own risk groups"
+      },
+      {
+        "to": "cpg-13-3",
+        "why": "11.4's example of a fall and a long lie is its own"
+      },
+      {
+        "to": "cpg-5-6",
+        "why": "Names hypothermia among abnormal signs; the link belongs on its list"
+      }
+    ],
+    "cutFirst": [
+      "cpg-11-3",
+      "cpg-5-3"
+    ]
+  },
+  "cpg-12-15": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-12-14",
+        "label": "can-look-like-this",
+        "reason": "Vomiting blood within three weeks of tonsillectomy is 12.14, not gut bleeding: TXA nebulised and IV even without hypovolaemia, to an ENT hospital",
+        "words": [
+          {
+            "in": "cpg-12-15",
+            "text": "for example gastrointestinal bleeding"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "Bleeding often presents as vomiting of blood"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "TXA is indicated if there are any signs of bleeding, even if the patent does not have signs of hypovolaemia"
+          }
+        ],
+        "closeCall": "12.15 names no confusion, only that it takes bleeding that 'does not clearly fit into another guideline'; the look-alike is 12.14's own words"
+      },
+      {
+        "to": "cpg-12-13",
+        "label": "can-look-like-this",
+        "reason": "Hypovolaemia from fluid loss gets 1 litre, repeated as required; from bleeding, 500 ml with the total minimised, as fluid worsens coagulopathy",
+        "words": [
+          {
+            "in": "cpg-12-13",
+            "text": "1 litre for an adult"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "500 ml IV for an adult"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "Large volumes of crystalloid may worsen bleeding by contributing to coagulopathy"
+          }
+        ],
+        "clinicalKnowledge": true,
+        "closeCall": "12.15 never names fluid loss; kept for the same fluid used differently (principle 4, RL-AF), since gut bleeding can pass as gastroenteritis until the blood is seen"
+      },
+      {
+        "to": "cpg-4-23",
+        "label": "similar",
+        "reason": "Same 500 ml boluses, warming, blood and metaraminol below 80 systolic, but 4.23 gives 2 g TXA with the first fluid; 12.15 gives 1 g only if shock is severe",
+        "words": [
+          {
+            "in": "cpg-4-23",
+            "text": "2 g IV for an adult"
+          },
+          {
+            "in": "cpg-4-23",
+            "text": "it should usually be administered with the first dose of 0.9% sodium chloride"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "If shock is severe"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "1 g IV for an adult"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-47"
+      },
+      {
+        "page": "cpg-14-28"
+      }
+    ],
+    "notes": [
+      "Blood is not a chip (as 4.23: called for only under a protocol, not carried). Metaraminol is adults only, with clinical advice considered, and is not a priority",
+      "12.15 is a catch-all for bleeding with no guideline of its own, so its contrasts are the guidelines that take bleeding away from it or treat it differently"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-5",
+        "why": "Takes its own bleeding (with 8.1 and 8.2) and treats it almost the same: 500 ml, 1 g TXA if severe, warming, blood"
+      },
+      {
+        "to": "cpg-8-1",
+        "why": "As 8.5; a bleed in pregnancy is not easily mistaken for gut bleeding"
+      },
+      {
+        "to": "cpg-8-2",
+        "why": "As 8.1"
+      },
+      {
+        "to": "cpg-12-3",
+        "why": "Takes nosebleeds; 12.3 lacks fluid for shock, so the link belongs on 12.3's list (gap link)"
+      },
+      {
+        "to": "cpg-13-2",
+        "why": "Names a leaking aneurysm, which 12.15 would treat, but 13.2 holds no treatment; the link belongs on 13.2's list"
+      },
+      {
+        "to": "cpg-7-2",
+        "why": "Only a child's TXA (RL-AI); the table's row is named 'non-traumatic bleeding', so it is hard to mistake",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-11-4",
+        "why": "12.15 holds its own active warming rule"
+      },
+      {
+        "to": "cpg-4-2",
+        "why": "12.15 holds its own staging rule for blood"
+      },
+      {
+        "to": "cpg-12-5",
+        "why": "12.15 gives no antiemetic and 12.5 names vomiting of blood only in its worsening advice"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "12.15 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-12-13",
+      "cpg-12-14"
+    ]
+  },
+  "cpg-12-14": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-12-5",
+        "label": "used-together",
+        "reason": "12.14 sends vomiting there with a low threshold (ondansetron 8 mg IV), but warns antiemetics may fail: blood in the stomach makes people vomit",
+        "words": [
+          {
+            "in": "cpg-12-14",
+            "text": "Have a low threshold for administering antiemetics, using the 'nausea and vomiting' guideline"
+          },
+          {
+            "in": "cpg-12-5",
+            "text": "Administer 8 mg of ondansetron IV once for an adult"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "vomiting is a normal physiological response to blood in the stomach"
+          }
+        ]
+      },
+      {
+        "to": "cpg-7-2",
+        "label": "used-together",
+        "reason": "Most patients are children: look up 7.2's 'non-traumatic bleeding' TXA row, half the trauma row, since 12.14's IV dose is lower than trauma's",
+        "words": [
+          {
+            "in": "cpg-12-14",
+            "text": "See the paediatric drug dose tables for a child"
+          },
+          {
+            "in": "cpg-7-2",
+            "text": "Tranexamic acid IV (non-traumatic bleeding)"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "The IV dose of TXA administered for post tonsillectomy bleeding is lower than the dose of TXA for bleeding following trauma"
+          }
+        ],
+        "closeCall": "RL-AI and RL-AT leave 7.2 out when it holds only one child's dose; kept here because 7.2 has two TXA IV rows that differ two-fold and neither is named for tonsillectomy. 'Most patients are children' is clinical knowledge (12.14 says 'particularly in young children')"
+      },
+      {
+        "to": "cpg-12-15",
+        "label": "similar",
+        "reason": "Same 500 ml, 1 g TXA, warming and blood, but 12.15 gives TXA only if shock is severe; 12.14 gives it, nebulised too, for any sign of bleeding",
+        "words": [
+          {
+            "in": "cpg-12-15",
+            "text": "If shock is severe"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "TXA is indicated if there are any signs of bleeding, even if the patent does not have signs of hypovolaemia"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "500 mg nebulised for an adult or a child"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-3",
+        "label": "similar",
+        "reason": "TXA also goes onto the bleeding site, IN with compression, but after IN adrenaline; nebulised adrenaline has no role after tonsillectomy",
+        "words": [
+          {
+            "in": "cpg-12-3",
+            "text": "Administer 200 mg of tranexamic acid (2 ml undiluted) per bleeding nostril"
+          },
+          {
+            "in": "cpg-12-3",
+            "text": "Administer adrenaline IN into each bleeding nostril"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "Nebulised adrenaline does not have a role in the treatment of post tonsillectomy bleeding"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-47"
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-35"
+      },
+      {
+        "page": "cpg-14-11"
+      },
+      {
+        "page": "cpg-14-28"
+      }
+    ],
+    "notGiven": [
+      {
+        "medicine": "cpg-14-3",
+        "reason": "nebulised: it does not have a role in post tonsillectomy bleeding (12.14 gives no reason)",
+        "words": [
+          {
+            "in": "cpg-12-14",
+            "text": "Nebulised adrenaline does not have a role in the treatment of post tonsillectomy bleeding"
+          }
+        ]
+      },
+      {
+        "medicine": "cpg-14-9",
+        "reason": "although the bleeding is commonly associated with infection, there is no role for antibiotics out of hospital",
+        "words": [
+          {
+            "in": "cpg-12-14",
+            "text": "Although commonly associated with infection, there is no role for antibiotics in the out-of-hospital setting"
+          }
+        ],
+        "closeCall": "12.14 names antibiotics as a class; ceftriaxone (14.9) is the line because it is the general antibiotic, but cefazolin (14.49) is equally covered"
+      }
+    ],
+    "notes": [
+      "Ondansetron and droperidol are chips through 12.5 (RL-AK): they treat this guideline's vomiting, as 4.4's nebulisers through 2.1. Close call: droperidol is 12.5's second step, for 12 and over",
+      "Metaraminol is a chip as a close call: 12.14 says it may have a role in severe shock with a prolonged transport, usually after clinical advice",
+      "Blood is not a chip (as 12.15)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-9-3",
+        "why": "12.14 holds the rule that matters: RSI carries significant additional risks here and needs clinical advice (RL-AA)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-4-23",
+        "why": "Only the TXA dose contrast ('lower than ... trauma'), carried by the 7.2 tile"
+      },
+      {
+        "to": "cpg-6-8",
+        "why": "Throat infection, but 12.14 says no antibiotics; the line carries it"
+      },
+      {
+        "to": "cpg-2-3",
+        "why": "Airway obstruction is named as a cause of harm, but from blood, which 12.14 handles (sit forward, suction from the front)"
+      },
+      {
+        "to": "cpg-11-4",
+        "why": "12.14 holds its own active warming rule"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "12.14 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-12-3",
+      "cpg-7-2"
+    ]
+  },
+  "cpg-12-3": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-12-15",
+        "label": "used-together",
+        "reason": "12.3 gives no fluid for severe uncontrolled bleeding; 12.15 holds it: 500 ml, total minimised, warming, and transport to a surgical hospital",
+        "words": [
+          {
+            "in": "cpg-12-3",
+            "text": "Severe bleeding that remains uncontrolled"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "500 ml IV for an adult"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "minimising the total volume of IV fluid"
+          }
+        ],
+        "closeCall": "A gap link (principle 3, RL-AE): 12.15 takes bleeding 'that does not clearly fit into another guideline', and epistaxis has one, but 12.3 holds no hypovolaemia care"
+      },
+      {
+        "to": "cpg-12-14",
+        "label": "similar",
+        "reason": "Also TXA on the bleeding site, nebulised there (500 mg, repeated after 30 minutes), with 1 g IV for any bleeding; but nebulised adrenaline has no role",
+        "words": [
+          {
+            "in": "cpg-12-14",
+            "text": "500 mg nebulised for an adult or a child"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "Nebulised adrenaline does not have a role in the treatment of post tonsillectomy bleeding"
+          },
+          {
+            "in": "cpg-12-3",
+            "text": "Administer adrenaline IN into each bleeding nostril"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-3"
+      },
+      {
+        "page": "cpg-14-47"
+      }
+    ],
+    "notes": [
+      "12.3 gives its own IN doses for ages 5-11 and sends under-fives to clinical advice; only the child's IV TXA is in 7.2, so 7.2 is left out (RL-AI)",
+      "12.3 gives no fluid, oxygen or analgesia, so the row is its two topical medicines (TXA also IV)",
+      "Hypertension \"should not be specifically treated by ambulance personnel without seeking clinical advice\": no medicine is named, so there is no line"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-7-2",
+        "why": "Only a child's IV TXA (RL-AI); 12.3 states its own IN doses"
+      },
+      {
+        "to": "cpg-3-4",
+        "why": "Tenecteplase causes epistaxis (its page), but 12.3 names only anticoagulants and dual antiplatelet therapy, as reasons for follow-up"
+      },
+      {
+        "to": "cpg-4-23",
+        "why": "12.3 never names trauma; the same TXA IV dose is carried by 12.15 and 12.14"
+      },
+      {
+        "to": "cpg-1-6",
+        "why": "12.3 holds its own referral criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-12-14"
+    ]
+  },
+  "cpg-12-13": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-5-2",
+        "label": "used-together",
+        "reason": "12.13 sends hyperglycaemic fluid loss there: the same litre but over an hour, ketones measured, and always to ED",
+        "words": [
+          {
+            "in": "cpg-12-13",
+            "text": "See the 'hyperglycaemia' guideline if the fluid loss is associated with a hyperglycaemic state"
+          },
+          {
+            "in": "cpg-5-2",
+            "text": "1 litre for an adult over one hour"
+          },
+          {
+            "in": "cpg-5-2",
+            "text": "The patient must be given a clear recommendation to be transported to an ED by ambulance if DKA or HHNS is suspected"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-5",
+        "label": "used-together",
+        "reason": "Gastroenteritis vomits, but 12.13 gives no antiemetic; 12.5 gives ondansetron and still allows the patient to stay home if the problem is minor",
+        "words": [
+          {
+            "in": "cpg-12-13",
+            "text": "For example, from gastroenteritis"
+          },
+          {
+            "in": "cpg-12-5",
+            "text": "Administer 8 mg of ondansetron IV once for an adult"
+          },
+          {
+            "in": "cpg-12-5",
+            "text": "Appears to have a minor clinical problem"
+          }
+        ],
+        "closeCall": "12.13 never mentions vomiting or 12.5; a gap link (principle 3, RL-AE) on its own example, gastroenteritis"
+      },
+      {
+        "to": "cpg-12-16",
+        "label": "can-look-like-this",
+        "reason": "Vomiting or diarrhoea in someone at risk of adrenal crisis (such as over a month of steroids): 12.16 gives hydrocortisone first and always transports",
+        "words": [
+          {
+            "in": "cpg-12-16",
+            "text": "An illness such as infection, vomiting, or diarrhea (status three or worse)"
+          },
+          {
+            "in": "cpg-12-16",
+            "text": "taking a steroid (for example prednisone or dexamethasone) for more than one month"
+          },
+          {
+            "in": "cpg-12-16",
+            "text": "100 mg IV or IM for an adult"
+          }
+        ],
+        "clinicalKnowledge": true,
+        "closeCall": "12.13 names no differential; 12.16 links 12.13 the same way (batch 5). Kept because a missed adrenal crisis looks like a gastro bug and only the hydrocortisone differs (RL-AF)"
+      },
+      {
+        "to": "cpg-12-15",
+        "label": "can-look-like-this",
+        "reason": "If the loss is blood, fluid changes: 500 ml with the total minimised, as crystalloid worsens coagulopathy, and TXA if shock is severe",
+        "words": [
+          {
+            "in": "cpg-12-15",
+            "text": "500 ml IV for an adult"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "Large volumes of crystalloid may worsen bleeding by contributing to coagulopathy"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "If shock is severe"
+          }
+        ],
+        "clinicalKnowledge": true,
+        "closeCall": "12.13 never names bleeding; kept for the same fluid used differently (principle 4, RL-AF)"
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      }
+    ],
+    "notes": [
+      "Antiemetics are not chips: 12.13 never gives or sends to them (RL-AK); the 12.5 tile carries them",
+      "Fluid boluses are given over 30-60 minutes unless shock is severe, and patients are encouraged to drink"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-6-2",
+        "why": "Sepsis can also cause vomiting and hypovolaemia, but 12.13 names no confusion and 6.2 never names fluid loss (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-11-3",
+        "why": "11.3 holds its own fluid for heat dehydration; the link would belong on its list"
+      },
+      {
+        "to": "cpg-1-6",
+        "why": "12.13 sends you to the generic non-transport checklist and adds its own criteria; general (principle 1)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-7-1",
+        "why": "12.13 states its own child dose and never sends there"
+      },
+      {
+        "to": "cpg-12-9",
+        "why": "Not named; general (principle 1)"
+      }
+    ],
+    "cutFirst": [
+      "cpg-12-15",
+      "cpg-12-5"
+    ]
+  },
+  "cpg-10-1": {
+    "batch": 12,
+    "tiles": [
+      {
+        "to": "cpg-10-2",
+        "label": "used-together",
+        "reason": "10.1 says always assess mental status; 10.2 holds how (BATOMI), and many patients with abnormal mental status have a normal GCS",
+        "words": [
+          {
+            "in": "cpg-10-1",
+            "text": "Always assess and document the patient’s mental status"
+          },
+          {
+            "in": "cpg-10-2",
+            "text": "many patients with abnormal mental status will have a normal GCS"
+          },
+          {
+            "in": "cpg-10-2",
+            "text": "The BATOMI mnemonic provides a useful structure"
+          }
+        ]
+      },
+      {
+        "to": "cpg-10-6",
+        "label": "used-together",
+        "reason": "Depression and bipolar disorder raise the risk of suicide, and suicidal ideation is a sign of depression; 10.6 screens that risk",
+        "words": [
+          {
+            "in": "cpg-10-1",
+            "text": "Patients who have depression are at an increased risk of suicide"
+          },
+          {
+            "in": "cpg-10-1",
+            "text": "Patients with bipolar disorder are at increased risk of suicide"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "to assess their risk of committing suicide"
+          }
+        ]
+      },
+      {
+        "to": "cpg-10-4",
+        "label": "used-together",
+        "reason": "Personality disorders raise the risk of non-suicidal self-harm; 10.4 tells it from a suicide attempt by intent, not method",
+        "words": [
+          {
+            "in": "cpg-10-1",
+            "text": "Patients with a personality disorder are at increased risk of non-suicidal self-harm"
+          },
+          {
+            "in": "cpg-10-4",
+            "text": "these patients do not intend for their actions to be lethal"
+          }
+        ]
+      },
+      {
+        "to": "cpg-10-3",
+        "label": "used-together",
+        "reason": "After an attempt, 10.3 judges the threat to life; a life-threatening attempt cannot be declined, even with capacity",
+        "words": [
+          {
+            "in": "cpg-10-1",
+            "text": "at an increased risk of suicide, or attempted suicide"
+          },
+          {
+            "in": "cpg-10-3",
+            "text": "Assess the threat to the patient’s life from the suicide attempt"
+          },
+          {
+            "in": "cpg-10-3",
+            "text": "The patient cannot decline this, even if they have capacity"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-1",
+        "label": "used-together",
+        "reason": "10.1 adds safety for hallucinations or severe agitation; 5.1 names acute psychosis as a cause, but anxiety or distress alone is not agitation",
+        "words": [
+          {
+            "in": "cpg-10-1",
+            "text": "Additional attention to safety is required if the patient has hallucinations, severe agitation or very abnormal behaviour"
+          },
+          {
+            "in": "cpg-5-1",
+            "text": "Acute psychosis"
+          },
+          {
+            "in": "cpg-5-1",
+            "text": "Anxiety and/or signs of mental distress alone are not enough to define the patient as being agitated"
+          }
+        ]
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "10.1 gives no medicine, so it has no medicines row and no lines",
+      "10.1 is the chapter's introduction and holds no treatment: its tiles are the rest of chapter 10 where its conditions lead (mental status, suicide screening, self-harm, attempts) and 5.1 for the safety it asks for. 10.1 never names them by title; each rests on a risk or principle 10.1 states (principle 3, RL-AE)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-6-2",
+        "why": "Named only as an example of physical illness that often co-exists with a mental health deterioration, not as a look-alike, and its care does not change here (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-1-4",
+        "why": "10.1 never mentions capacity; its rules for these patients are reached through 10.3 and 10.6, which state them",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-12-9",
+        "why": "Dementia's hallucinations and delusions are in 12.9, but 10.1 never names dementia (principle 4)"
+      },
+      {
+        "to": "cpg-1-6",
+        "why": "10.1's transport principle (community assessment unless ED is needed for a physical problem) is its own; 1.6 is general (principle 1)"
+      },
+      {
+        "to": "cpg-5-8",
+        "why": "Names a mental health problem only for a minority of non-epileptic seizures; belongs on 5.8"
+      },
+      {
+        "to": "cpg-10-5",
+        "why": "For personnel's own wellness, not patients"
+      }
+    ],
+    "cutFirst": [
+      "cpg-10-3",
+      "cpg-10-4"
+    ]
+  },
+  "cpg-10-2": {
+    "batch": 12,
+    "tiles": [
+      {
+        "to": "cpg-10-1",
+        "label": "used-together",
+        "reason": "Hallucinations and delusions are most common in schizophrenia and psychotic disorders; 10.1 holds those conditions and asks for this check every time",
+        "words": [
+          {
+            "in": "cpg-10-2",
+            "text": "They are most common in patients with schizophrenia or other psychotic disorders"
+          },
+          {
+            "in": "cpg-10-1",
+            "text": "Always assess and document the patient’s mental status"
+          }
+        ],
+        "closeCall": "10.1 asks for this assessment, and principle 3 gives no link back to a guideline that only sends you here; kept because 10.2 names no condition, so what its findings point to is only in 10.1 (as 3.7 links the rhythms)"
+      },
+      {
+        "to": "cpg-10-6",
+        "label": "used-together",
+        "reason": "Suicidal ideation is the example 10.2 gives of harmful ideas; 10.6 grades the risk with its screening tool",
+        "words": [
+          {
+            "in": "cpg-10-2",
+            "text": "may be harmful, for example suicidal ideation"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "to assess their risk of committing suicide"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-4",
+        "label": "used-together",
+        "reason": "10.2 checks memory and insight; 1.4 tests them against the decision: after 2-3 minutes, can they explain it back?",
+        "words": [
+          {
+            "in": "cpg-10-2",
+            "text": "Assess the patient’s insight by noting whether they can understand their situation and act appropriately"
+          },
+          {
+            "in": "cpg-1-4",
+            "text": "After 2-3 minutes, ask them to explain back to you their clinical condition"
+          },
+          {
+            "in": "cpg-1-4",
+            "text": "Remember information to the extent needed to make a decision"
+          }
+        ],
+        "closeCall": "Neither names the other; kept because a declining patient is where a mental status check is most often acted on, and 1.4, not 10.2, decides capacity. Could be left out as general"
+      },
+      {
+        "to": "cpg-12-9",
+        "label": "used-together",
+        "reason": "Memory and orientation can be low for years in dementia; 12.9 says family and caregivers are the most likely to notice a change in mental status",
+        "words": [
+          {
+            "in": "cpg-12-9",
+            "text": "resulting in a long-term reduction in cognition, intellect and memory"
+          },
+          {
+            "in": "cpg-12-9",
+            "text": "they are the most likely to notice subtle changes, for example changes in mental status"
+          }
+        ],
+        "closeCall": "10.2 never mentions dementia or the elderly (a gap link, principle 3): its memory and orientation tests cannot tell a new change from the patient's usual, and only 12.9 says how to find out"
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "10.2 gives no medicine, so it has no medicines row and no lines",
+      "10.2 is an assessment tool: its tiles are where its findings are used (10.1, 10.6, 1.4) and the one guideline that says how to read them against a baseline (12.9)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-9",
+        "why": "4.9 sends you here to check mental status; it links 10.2 on its own list (principle 3)"
+      },
+      {
+        "to": "cpg-6-2",
+        "why": "6.2, 6.6, 6.10 and 2.2 make new onset of altered mental status a red flag, but 10.2 names none of them, and one tile among four would be arbitrary",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-8",
+        "why": "Partial seizures can bring hallucinations and repetitive movements (10.2's lip smacking), but 10.2 names no seizures; the contrast would rest on clinical knowledge only (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-1",
+        "why": "10.2's restlessness is not 5.1's agitation, but 10.2 names no confusion with it (principle 4); 10.1 carries 5.1"
+      },
+      {
+        "to": "cpg-4-10",
+        "why": "The GCS is named only as too basic for mental status"
+      }
+    ],
+    "cutFirst": [
+      "cpg-12-9",
+      "cpg-1-4"
+    ]
+  },
+  "cpg-10-3": {
+    "batch": 12,
+    "tiles": [
+      {
+        "to": "cpg-1-24",
+        "label": "used-together",
+        "reason": "10.3 sends you there: a life-threatening attempt can't be declined; 1.24 holds what to do if they resist: TENR, sedation only for safety, police",
+        "words": [
+          {
+            "in": "cpg-10-3",
+            "text": "The patient cannot decline this, even if they have capacity"
+          },
+          {
+            "in": "cpg-1-24",
+            "text": "Assess and manage the risks using the TENR tool"
+          },
+          {
+            "in": "cpg-1-24",
+            "text": "Administer sedation only if required to ensure the safety of the patient or personnel"
+          },
+          {
+            "in": "cpg-1-24",
+            "text": "Call for assistance from police if there is a significant risk of physical harm"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-4",
+        "label": "used-together",
+        "reason": "If not life-threatening, a patient with capacity may decline the ED; 1.4: intoxication alone doesn't remove capacity, and suicidal intent isn't counted",
+        "words": [
+          {
+            "in": "cpg-10-3",
+            "text": "The patient may decline this if they have capacity"
+          },
+          {
+            "in": "cpg-1-4",
+            "text": "by itself does not prevent the patient from having capacity"
+          },
+          {
+            "in": "cpg-1-4",
+            "text": "Suicidal intent is not taken into account when assessing capacity"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-5",
+        "label": "used-together",
+        "reason": "Self-poisoning is treated there; 5.5 lets the mental health assessment happen in the community only if clearly not harmful and a competent adult observes",
+        "words": [
+          {
+            "in": "cpg-10-3",
+            "text": "Treat and/or transport in conjunction with the relevant guidelines if the suicide attempt is associated with poisoning"
+          },
+          {
+            "in": "cpg-5-5",
+            "text": "The poisoning is clearly not harmful"
+          },
+          {
+            "in": "cpg-5-5",
+            "text": "The patient can be observed by a competent adult until assessment occurs"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-13",
+        "label": "used-together",
+        "reason": "10.3 never says it: an advance directive can't refuse treatment for a life-threatening attempt; seek clinical advice if there is one",
+        "words": [
+          {
+            "in": "cpg-1-13",
+            "text": "a patient cannot refuse treatment for attempted suicide if the attempt is life-threatening"
+          },
+          {
+            "in": "cpg-1-13",
+            "text": "Seek clinical advice if a patient with a valid advance directive has attempted suicide"
+          }
+        ],
+        "closeCall": "A gap link (principle 3, RL-AE): rare, but the rule is only in 1.13 and the stakes are high (principle 2). Could be left out as rare"
+      },
+      {
+        "to": "cpg-10-4",
+        "label": "can-look-like-this",
+        "reason": "10.3 sends an attempt not considered genuine there: the same methods, such as cutting the wrists, but no intent to die, and no routine mental health assessment",
+        "words": [
+          {
+            "in": "cpg-10-3",
+            "text": "if the suicide attempt is not considered to be genuine"
+          },
+          {
+            "in": "cpg-10-4",
+            "text": "for example, cutting the wrists"
+          },
+          {
+            "in": "cpg-10-4",
+            "text": "does not routinely require referral for a mental health assessment"
+          }
+        ]
+      },
+      {
+        "to": "cpg-10-6",
+        "label": "similar",
+        "reason": "Same crisis-team referral and safety plan; with thoughts only, 10.6 grades risk by screening and makes ED a last resort",
+        "words": [
+          {
+            "in": "cpg-10-3",
+            "text": "Refer the patient via phone to a mental health crisis team"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "Refer the patient via phone to a mental health crisis team"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "Transport to ED should be a last resort"
+          }
+        ]
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "10.3 gives no medicine: poisoning and injury are treated by \"the relevant guidelines\", and sedation of a resisting patient is a general sequence reached through 1.24 and 5.1 (RL-AK)",
+      "1.4 is linked although 10.3 sends only to 1.24 by name: whether the patient \"may decline\" turns on capacity at every branch, and 1.4 holds the test (principle 3)",
+      "5.5 also sends attempts here; it stays because 10.3 sends poisoning to \"the relevant guidelines\" and 5.5 holds the commonest one (self-poisoning) and the community-assessment conditions"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-5-7",
+        "why": "One of \"the relevant guidelines\" for poisoning; it links 10.3 on its own list, and 5.5 is the commoner self-poisoning",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-4",
+        "why": "As 5.7 (CO); 5.4 links 10.3 on its own list"
+      },
+      {
+        "to": "cpg-5-6",
+        "why": "5.6 states its one rule (no mental health assessment unless an attempt) and does not send here"
+      },
+      {
+        "to": "cpg-5-1",
+        "why": "Reached through 1.24, which sends sedation and restraint there (principle 3: one tile covers the subjects it leads into)"
+      },
+      {
+        "to": "cpg-4-21",
+        "why": "Injuries are treated by \"the relevant guidelines\"; no single injury guideline is the usual one for an attempt"
+      },
+      {
+        "to": "cpg-1-5",
+        "why": "10.3 states its own rule: a reasonable attempt to gain informed consent whenever feasible"
+      },
+      {
+        "to": "cpg-1-20",
+        "why": "Its \"safeguarding plan\" is for harm from others or neglect; 10.3 holds its own safety plan"
+      },
+      {
+        "to": "cpg-10-1",
+        "why": "10.1's raised risks lead here; 10.3 needs none of 10.1's content to act"
+      }
+    ],
+    "cutFirst": [
+      "cpg-1-13",
+      "cpg-10-6"
+    ]
+  },
+  "cpg-10-4": {
+    "batch": 12,
+    "tiles": [
+      {
+        "to": "cpg-10-6",
+        "label": "used-together",
+        "reason": "10.4 sends thoughts of suicide there; its screening tool grades the risk, and refusing to engage counts as high risk",
+        "words": [
+          {
+            "in": "cpg-10-4",
+            "text": "If the patient has thoughts of suicide"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "Assume that the patient is at high risk if they refuse to engage with screening"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-21",
+        "label": "used-together",
+        "reason": "Cutting is 10.4's first example; 4.21 checks function beyond the wound, sends its loss to ED, and can call an ECP to close it at home",
+        "words": [
+          {
+            "in": "cpg-10-4",
+            "text": "Examples include cutting or burning skin"
+          },
+          {
+            "in": "cpg-4-21",
+            "text": "Assess sensation, movement and blood supply in the area of (and distal to) the wound"
+          },
+          {
+            "in": "cpg-4-21",
+            "text": "Loss of distal sensory or motor function"
+          },
+          {
+            "in": "cpg-4-21",
+            "text": "Consider requesting backup from an ECP if one is available, for wounds requiring closure"
+          }
+        ],
+        "closeCall": "10.4 says only \"injury ... requiring transport\", naming no guideline; 4.21 is linked as the injury in its own example (principle 3). 4.21 is for minor wounds and sends larger ones to 4.11"
+      },
+      {
+        "to": "cpg-5-5",
+        "label": "used-together",
+        "reason": "5.5 sends self-harm poisoning here, and recommends ED if vital signs are abnormal or the dose is potentially harmful",
+        "words": [
+          {
+            "in": "cpg-10-4",
+            "text": "Assess the patient for injury and/or poisoning requiring transport to a medical facility"
+          },
+          {
+            "in": "cpg-5-5",
+            "text": "if they have abnormal vital signs or the medicine/dose taken is potentially harmful"
+          }
+        ]
+      },
+      {
+        "to": "cpg-10-1",
+        "label": "used-together",
+        "reason": "10.4 never names it: personality disorder raises the risk of self-harm, and 10.1 says to communicate optimistically, encourage coping skills and set clear boundaries",
+        "words": [
+          {
+            "in": "cpg-10-1",
+            "text": "Patients with a personality disorder are at increased risk of non-suicidal self-harm"
+          },
+          {
+            "in": "cpg-10-1",
+            "text": "communicate with these patients in an optimistic manner, to encourage coping skills and to establish clear boundaries"
+          }
+        ],
+        "closeCall": "A gap link (principle 3): 10.4 says what support is needed but not how to talk with the patient; 10.1 holds that for the condition it ties to self-harm. Could be left out as background"
+      },
+      {
+        "to": "cpg-10-3",
+        "label": "can-look-like-this",
+        "reason": "Same methods, such as cutting the wrists, but meaning to die: 10.3 recommends an ED mental health assessment, and a crisis-team referral if declined",
+        "words": [
+          {
+            "in": "cpg-10-4",
+            "text": "Assess the patient to rule out a suicide attempt"
+          },
+          {
+            "in": "cpg-10-4",
+            "text": "for example, cutting the wrists"
+          },
+          {
+            "in": "cpg-10-3",
+            "text": "Make a clear recommendation that a face to face mental health assessment is required in an ED"
+          },
+          {
+            "in": "cpg-10-3",
+            "text": "The patient cannot decline this referral, even if they have capacity"
+          }
+        ]
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "10.4 gives no medicine, so it has no medicines row and no lines",
+      "10.3 is a Can look like this tile although 10.4 sends you there: telling the two apart is the point of 10.4 (\"It is important to differentiate\"), and what changes is the referral (principle 4)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-4",
+        "why": "Burning is 10.4's second example, but 4.4's care is for burns of any cause and adds nothing self-harm-specific; 4.21 carries the injury link",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-4-11",
+        "why": "Reached through 4.21, which sends wounds that are more than minor there"
+      },
+      {
+        "to": "cpg-1-4",
+        "why": "10.4 holds no decision the patient may decline beyond injury care, which the injury guidelines handle"
+      },
+      {
+        "to": "cpg-1-20",
+        "why": "Self-harm is not abuse or neglect; 10.4 holds its own support and follow up"
+      }
+    ],
+    "cutFirst": [
+      "cpg-10-1",
+      "cpg-4-21"
+    ]
+  },
+  "cpg-10-6": {
+    "batch": 12,
+    "tiles": [
+      {
+        "to": "cpg-1-24",
+        "label": "used-together",
+        "reason": "Without consent only if risk is high and no safety plan can be made; 10.6 sends the risk to personnel there: TENR, and police if resisting",
+        "words": [
+          {
+            "in": "cpg-10-6",
+            "text": "A safety plan must be unable to be implemented"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "must be balanced with the risks to personnel"
+          },
+          {
+            "in": "cpg-1-24",
+            "text": "Assess and manage the risks using the TENR tool"
+          },
+          {
+            "in": "cpg-1-24",
+            "text": "Call for assistance from police if there is a significant risk of physical harm"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-4",
+        "label": "used-together",
+        "reason": "Low and medium risk may decline with capacity; 10.6 asks about alcohol and drugs, and 1.4: intoxication alone doesn't remove capacity, nor is suicidal intent counted",
+        "words": [
+          {
+            "in": "cpg-10-6",
+            "text": "The patient may decline these recommendations if they have capacity"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "Any recent alcohol and/or recreational drug use"
+          },
+          {
+            "in": "cpg-1-4",
+            "text": "by itself does not prevent the patient from having capacity"
+          },
+          {
+            "in": "cpg-1-4",
+            "text": "Suicidal intent is not taken into account when assessing capacity"
+          }
+        ]
+      },
+      {
+        "to": "cpg-10-3",
+        "label": "similar",
+        "reason": "Same crisis-team referral and safety plan; once they have acted, 10.3 judges the threat to life, and a life-threatening attempt can't be declined",
+        "words": [
+          {
+            "in": "cpg-10-6",
+            "text": "Refer the patient via phone to a mental health crisis team"
+          },
+          {
+            "in": "cpg-10-3",
+            "text": "Assess the threat to the patient’s life from the suicide attempt"
+          },
+          {
+            "in": "cpg-10-3",
+            "text": "The patient cannot decline this, even if they have capacity"
+          }
+        ],
+        "closeCall": "Could be Can look like this: an act now (for example pills taken) moves the patient to 10.3, but 10.6 names no such confusion, so it is drafted as Similar for the shared referral and safety plan (principle 5)"
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "10.6 gives no medicine, so it has no medicines row and no lines",
+      "10.6 holds its own screening tool, threshold and safety plan, so its list is short: the two consent guidelines its decisions turn on, and its sister guideline (principle 1)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-10-4",
+        "why": "10.4 sends thoughts of suicide here; it links 10.6 on its own list (principle 3)"
+      },
+      {
+        "to": "cpg-10-2",
+        "why": "10.2's suicidal ideation leads here; it links 10.6 on its own list"
+      },
+      {
+        "to": "cpg-10-1",
+        "why": "10.6 asks only for \"any history of mental illness\"; the screening tool, not the diagnosis, grades the risk",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-1-6",
+        "why": "10.6 holds its own transport rules (ED a last resort; an agreed place for assessment)"
+      },
+      {
+        "to": "cpg-7-1",
+        "why": "10.6 is for 12 years and over, and no guideline holds suicide screening for younger children"
+      }
+    ],
+    "cutFirst": [
+      "cpg-10-3"
+    ]
+  },
+  "cpg-10-5": {
+    "batch": 12,
+    "tiles": [
+      {
+        "to": "cpg-1-25",
+        "label": "used-together",
+        "reason": "After a critical case, 1.25's hot debrief discusses psychological welfare and support options; MANERS then follows up",
+        "words": [
+          {
+            "in": "cpg-1-25",
+            "text": "Psychological welfare"
+          },
+          {
+            "in": "cpg-1-25",
+            "text": "Options of additional support, such as employee counselling services, peer support, or managerial support, should be discussed"
+          },
+          {
+            "in": "cpg-10-5",
+            "text": "Arrange a follow-up phone call or visit to check on how they are doing"
+          }
+        ],
+        "closeCall": "Could be Similar (both are structured team reflections: 10.5 ends each shift asking what could be done better, 1.25 asks for opportunities to improve). Drafted as Used together because a distressing case calls for both"
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "10.5 is for personnel, not patients, and gives no medicine; its only close partner is the hot debrief, so the list is one tile (principle 1: fewer strong links)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-1-8",
+        "why": "1.8's self check asks whether you are mentally ready, with controlled breathing, but it is about performance on scene, not wellness (principle 5)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-10-1",
+        "why": "About patients' mental health conditions, not personnel's"
+      }
+    ],
+    "cutFirst": []
+  },
+  "cpg-1-4": {
+    "batch": 12,
+    "tiles": [
+      {
+        "to": "cpg-1-24",
+        "label": "used-together",
+        "reason": "1.4 lets a person legally able to consent decide; only 1.24 says who (a parent of an under-16, an active EPOA, a welfare guardian) and what to do if the patient resists",
+        "words": [
+          {
+            "in": "cpg-1-4",
+            "text": "If a person legally able to provide informed consent on behalf of the patient is contactable"
+          },
+          {
+            "in": "cpg-1-24",
+            "text": "Is the parent or guardian of a child aged under 16 years"
+          },
+          {
+            "in": "cpg-1-24",
+            "text": "Holds an active enduring power of attorney (EPOA) for personal care and welfare"
+          },
+          {
+            "in": "cpg-1-24",
+            "text": "Is legally appointed as a welfare guardian"
+          },
+          {
+            "in": "cpg-1-24",
+            "text": "Assess and manage the risks using the TENR tool"
+          }
+        ]
+      },
+      {
+        "to": "cpg-10-3",
+        "label": "used-together",
+        "reason": "1.4's first exception: 10.3 judges the attempt's threat to life; if not life-threatening, a patient with capacity may decline the ED but not the crisis-team referral",
+        "words": [
+          {
+            "in": "cpg-1-4",
+            "text": "They have attempted suicide, and treatment and/or transport is indicated for a life-threatening condition"
+          },
+          {
+            "in": "cpg-10-3",
+            "text": "Assess the threat to the patient’s life from the suicide attempt"
+          },
+          {
+            "in": "cpg-10-3",
+            "text": "The patient cannot decline this referral, even if they have capacity"
+          }
+        ]
+      },
+      {
+        "to": "cpg-10-6",
+        "label": "used-together",
+        "reason": "1.4's second exception, but 10.6 sets the bar: high risk and no workable safety plan; screening high risk alone is not enough",
+        "words": [
+          {
+            "in": "cpg-1-4",
+            "text": "Treatment and/or transport is indicated to prevent suicide"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "A safety plan must be unable to be implemented"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "Solely screening as high risk does not, by itself, meet the threshold"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-13",
+        "label": "used-together",
+        "reason": "Without capacity, 1.4 weighs any advance directive; 1.13 says when to comply: it is available, applies to now, and is clear",
+        "words": [
+          {
+            "in": "cpg-1-4",
+            "text": "Any information within an advance directive"
+          },
+          {
+            "in": "cpg-1-13",
+            "text": "An advance directive comes into effect when a patient no longer has capacity"
+          },
+          {
+            "in": "cpg-1-13",
+            "text": "Personnel must comply with the requests in an advance directive or advance care plan provided that"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-20",
+        "label": "used-together",
+        "reason": "1.4 sends you there: a patient with capacity can decline care but not a report the law requires; 1.20 needs no consent to report",
+        "words": [
+          {
+            "in": "cpg-1-4",
+            "text": "notification to an appropriate agency must occur and the patient cannot decline this"
+          },
+          {
+            "in": "cpg-1-20",
+            "text": "Consent is not required for personnel to report their concerns"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-5",
+        "label": "used-together",
+        "reason": "Capacity is the first condition of consent; 1.5 adds telling the patient about any student, and documenting whenever they decline",
+        "words": [
+          {
+            "in": "cpg-1-5",
+            "text": "The patient must be explicitly informed if a student is present"
+          },
+          {
+            "in": "cpg-1-5",
+            "text": "personnel must document when a patient declines to accept information or to give consent"
+          }
+        ],
+        "closeCall": "1.4 asks to be read with 1.5, but 1.5's explanation of condition, recommendations, benefits and risks repeats 1.4's own capacity steps; kept for the two duties only 1.5 holds. Could be left out"
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "1.4 gives no medicine: paracetamol and oxygen appear only as examples (a non-essential medicine a patient may decline; hypoxia improving with oxygen). No medicines row and no lines",
+      "1.4 and 1.24 share four sections word for word (capacity, no capacity, diminished or fluctuating, a child); the 1.24 tile names only what 1.24 adds",
+      "1.13 is linked although 1.4 never names it: 1.4 weighs \"any information within an advance directive\" twice, and only 1.13 says when one must be followed (principle 3)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-1-6",
+        "why": "1.4 asks to be read with it, but 1.6 only says to assess capacity and sends back to 1.4 and 1.24",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-8",
+        "why": "The postictal patient usually lacks capacity and often refuses, and 5.8 warns forcing care may not be in their interest: a good example, but 1.4 holds the balance rule and its own fluctuating-capacity example (principle 3)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-5",
+        "why": "Sends a declining suicide attempt here; it links 1.4 on its own list (principle 3)"
+      },
+      {
+        "to": "cpg-5-7",
+        "why": "As 5.5"
+      },
+      {
+        "to": "cpg-5-6",
+        "why": "1.4 holds the intoxication rule; 5.6's refusals add nothing to it"
+      },
+      {
+        "to": "cpg-7-1",
+        "why": "1.4 has its own section for children"
+      },
+      {
+        "to": "cpg-12-9",
+        "why": "Dementia reduces comprehension, but 12.9 never mentions capacity (principle 4)"
+      },
+      {
+        "to": "cpg-3-14",
+        "why": "Sends family declining resuscitation to 1.24; the link belongs on 3.14's list"
+      }
+    ],
+    "cutFirst": [
+      "cpg-1-5",
+      "cpg-1-13"
+    ]
+  },
+  "cpg-1-5": {
+    "batch": 12,
+    "tiles": [
+      {
+        "to": "cpg-1-4",
+        "label": "used-together",
+        "reason": "1.5 sends you there: capacity means they can understand, weigh consequences, remember and communicate, checked by explain-back after 2-3 minutes",
+        "words": [
+          {
+            "in": "cpg-1-5",
+            "text": "Consider the patient's capacity to make informed decisions"
+          },
+          {
+            "in": "cpg-1-4",
+            "text": "The patient has capacity if they demonstrate they can"
+          },
+          {
+            "in": "cpg-1-4",
+            "text": "After 2-3 minutes, ask them to explain back to you their clinical condition"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-24",
+        "label": "used-together",
+        "reason": "Without capacity, care may go ahead without consent; 1.24 says who may consent for the patient, and that family/whānau cannot unless legally able",
+        "words": [
+          {
+            "in": "cpg-1-5",
+            "text": "it may be appropriate to provide treatment without informed consent, when this is in the best interest of the patient"
+          },
+          {
+            "in": "cpg-1-24",
+            "text": "Provide informed consent on behalf of the patient, unless they have the legal ability to do so"
+          }
+        ],
+        "closeCall": "1.5 sends you to 1.4 and 1.6 for this, not 1.24 by name; linked because 1.4 and 1.6 both send it on to 1.24, which holds the rule (principle 3)"
+      },
+      {
+        "to": "cpg-3-4",
+        "label": "similar",
+        "reason": "3.4 is the CPGs' one worked consent script: the condition, the clot, why early, and the rare fatal bleed, in plain words",
+        "words": [
+          {
+            "in": "cpg-3-4",
+            "text": "Written consent is not required for fibrinolytic therapy, but the patient needs to provide informed consent"
+          },
+          {
+            "in": "cpg-3-4",
+            "text": "Very rarely this bleeding can cause death but the risk of this is very low"
+          },
+          {
+            "in": "cpg-1-5",
+            "text": "The benefits and risks of the proposed treatments and/or transport"
+          }
+        ],
+        "closeCall": "1.5 never mentions it; kept as Similar for the shared process (principle 5): a worked example of 1.5's list in non-clinical language. Could be left out as a title-free extra"
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "1.5 gives no medicine, so it has no medicines row and no lines"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-1-6",
+        "why": "1.5 sends you there for additional information, but 1.6 repeats the duty to obtain consent and sends capacity on to 1.4 and 1.24",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-1-3",
+        "why": "Repeats 1.5's rule that the patient may decline a student's involvement"
+      },
+      {
+        "to": "cpg-1-27",
+        "why": "Its checklist only says \"informed consent gained if appropriate\""
+      },
+      {
+        "to": "cpg-1-13",
+        "why": "Advance directives apply once capacity is lost; reached through 1.4 and 1.24"
+      },
+      {
+        "to": "cpg-10-3",
+        "why": "Holds its own rule (a reasonable attempt to gain consent whenever feasible); reached through 1.24"
+      }
+    ],
+    "cutFirst": [
+      "cpg-3-4"
+    ]
+  },
+  "cpg-1-24": {
+    "batch": 12,
+    "tiles": [
+      {
+        "to": "cpg-5-1",
+        "label": "used-together",
+        "reason": "1.24 sends sedation and restraint there: verbal de-escalation first unless the risk is severe, the minimum of each, and never face down",
+        "words": [
+          {
+            "in": "cpg-1-24",
+            "text": "Administer sedation only if required to ensure the safety of the patient or personnel"
+          },
+          {
+            "in": "cpg-5-1",
+            "text": "must occur prior to providing sedation and/or restraint unless there is a severe or immediately life-threatening risk to safety"
+          },
+          {
+            "in": "cpg-5-1",
+            "text": "Never restrain the patient face down"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-4",
+        "label": "used-together",
+        "reason": "Every branch here starts from capacity; 1.4 holds the test (explain-back after 2-3 minutes) and presumes it diminished with severely impaired vital signs",
+        "words": [
+          {
+            "in": "cpg-1-4",
+            "text": "After 2-3 minutes, ask them to explain back to you their clinical condition"
+          },
+          {
+            "in": "cpg-1-4",
+            "text": "The patient should be presumed to have diminished capacity if they have severely impaired vital signs"
+          }
+        ]
+      },
+      {
+        "to": "cpg-10-3",
+        "label": "used-together",
+        "reason": "The first exception: 10.3 sets the threshold (a clear and genuine threat to life) and judges a poisoning's by dose, timing and Toxinz",
+        "words": [
+          {
+            "in": "cpg-1-24",
+            "text": "They have attempted suicide, and treatment and/or transport is indicated for a life-threatening condition"
+          },
+          {
+            "in": "cpg-10-3",
+            "text": "There must be a clear and genuine threat to the patient’s life"
+          },
+          {
+            "in": "cpg-10-3",
+            "text": "Information from the Toxinz website"
+          }
+        ]
+      },
+      {
+        "to": "cpg-10-6",
+        "label": "used-together",
+        "reason": "The second exception: 10.6 needs high risk and no workable safety plan, and mental health advice first whenever feasible",
+        "words": [
+          {
+            "in": "cpg-1-24",
+            "text": "Treatment and/or transport is indicated to prevent suicide"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "A safety plan must be unable to be implemented"
+          },
+          {
+            "in": "cpg-10-6",
+            "text": "advice from mental healthcare personnel should be obtained prior to deciding"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-20",
+        "label": "used-together",
+        "reason": "1.24 sends you there: a report the law requires can't be declined; 1.20 says when it must be made and to which agency",
+        "words": [
+          {
+            "in": "cpg-1-24",
+            "text": "notification to an appropriate agency must occur and the patient cannot decline this"
+          },
+          {
+            "in": "cpg-1-20",
+            "text": "personnel must report their concerns to a statutory agency"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-13",
+        "label": "used-together",
+        "reason": "1.24 weighs any advance directive when there is no capacity; 1.13 says when to comply, and to treat while unsure",
+        "words": [
+          {
+            "in": "cpg-1-24",
+            "text": "Any information within an advance directive"
+          },
+          {
+            "in": "cpg-1-13",
+            "text": "Personnel must comply with the requests in an advance directive or advance care plan provided that"
+          },
+          {
+            "in": "cpg-1-13",
+            "text": "If there is uncertainty, resuscitation and/or treatment should commence when personnel believe it is in the best interest of the patient"
+          }
+        ],
+        "closeCall": "1.24 never names 1.13 (a gap link, principle 3); 1.24 holds the EPOA rules itself, so 1.13 adds only the advance directive. Could be left out"
+      }
+    ],
+    "medicines": [],
+    "notes": [
+      "1.24 gives no medicine of its own: it sends sedation to 5.1, a general sequence left to the 5.1 tile (RL-AK). No medicines row and no lines",
+      "10.3 and 10.6 are both linked: 1.24 names two suicide exceptions, and each one's threshold is held only in its own guideline (principle 3)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-1-5",
+        "why": "1.24 asks to be read with it, but 1.24 is about care without consent; the capacity link is carried by 1.4",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-1-6",
+        "why": "1.24 asks to be read with it, but 1.6 only says to insist when it is in the best interest of a patient without capacity, and sends that here"
+      },
+      {
+        "to": "cpg-5-8",
+        "why": "With 5.6: forcing care on a postictal or intoxicated patient may need restraint and sedation more dangerous than the condition; 1.24 holds the balance and TENR (principle 3)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-6",
+        "why": "As 5.8"
+      },
+      {
+        "to": "cpg-3-14",
+        "why": "Sends family declining resuscitation here; the link belongs on 3.14's list"
+      },
+      {
+        "to": "cpg-7-1",
+        "why": "1.24 has its own section for children, including Oranga Tamariki"
+      }
+    ],
+    "cutFirst": [
+      "cpg-1-13",
+      "cpg-1-20"
+    ]
   }
 };

@@ -6,9 +6,8 @@
  */
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
-import { skillKey, recentIds } from '../skillsLog.js';
-import { drugChoices, drugById, logEntries, listedSkill, doseLevel } from '../skillsLogState.js';
-import { RECENT_PICKS } from '../constants.js';
+import { skillKey } from '../skillsLog.js';
+import { drugChoices, drugById, doseLevel } from '../skillsLogState.js';
 import { skillsList, skillGroups } from '../../content/skills-log.js';
 import { skillIconHtml } from './skillIcons.js';
 
@@ -24,13 +23,6 @@ function skillCardHtml(skill, chosen) {
 /** The cards of one group. */
 const cardsHtml = (skills, chosen) =>
   `<ul class="skills-cards">${skills.map((skill) => skillCardHtml(skill, chosen)).join('')}</ul>`;
-
-/** Recent, open above the groups, or nothing when there is none. */
-function recentHtml(skills, chosen) {
-  if (!skills.length) return '';
-  return `<section aria-labelledby="skills-group-recent"><h2 class="skills-label"
-    id="skills-group-recent">Recent</h2>${cardsHtml(skills, chosen)}</section>`;
-}
 
 /**
  * One group, folded to its name and how many are chosen (SK-AJ); open while searching or once
@@ -48,14 +40,8 @@ function groupHtml(group, skills, chosen, searching) {
     class="picker-group__count">${count}</span></summary>${cardsHtml(skills, chosen)}</details>`;
 }
 
-/** The listed skills logged most recently, newest first (SK-AF: on this page, not the form). */
-const recentSkills = () =>
-  recentIds(logEntries(), 'skills', skillKey, RECENT_PICKS)
-    .map((key) => listedSkill(key))
-    .filter(Boolean);
-
 /**
- * The skills page (SK-T): search, Recent, then every listed skill as a card in groups that start
+ * The skills page (SK-T): search, then every listed skill as a card in groups that start
  * folded (SK-AJ); tap any number, then Done. Text typed that matches nothing can be added as a skill not on the list.
  */
 export function skillsPageHtml(draft) {
@@ -63,7 +49,6 @@ export function skillsPageHtml(draft) {
   const lower = search.toLowerCase();
   const chosen = draft.skills.map(skillKey);
   const matches = skillsList.filter((skill) => skill.name.toLowerCase().includes(lower));
-  const recent = search ? '' : recentHtml(recentSkills(), chosen);
   const groups = skillGroups
     .map((group) =>
       groupHtml(
@@ -85,7 +70,7 @@ export function skillsPageHtml(draft) {
     <input class="text-input picker-search" id="skills-skill-search" type="search"
       autocomplete="off" data-picker="skills-skill" value="${escapeHtml(search)}"
       aria-label="Search skills" placeholder="Search skills">
-    ${recent}${groups || '<p class="skills-note">No listed skill matches.</p>'}${typed}
+    ${groups || '<p class="skills-note">No listed skill matches.</p>'}${typed}
     <div class="skills-done-bar"><button class="skills-save" type="button" data-action="skills-picker"
       data-picker="skill">Done${count ? ` · ${plural(count, 'skill')} chosen` : ''}</button></div>
     </main>`;

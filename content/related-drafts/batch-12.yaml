@@ -1,0 +1,639 @@
+# Batch 12, mental health and consent: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-12.yaml
+
+cpg-10-1: # 10.1 Mental Health Conditions
+  batch: 12
+  tiles:
+    - to: cpg-10-2
+      label: used-together
+      reason: '10.1 says always assess mental status; 10.2 holds how (BATOMI), and many patients with abnormal mental status have a normal GCS'
+      words:
+        - { in: cpg-10-1, text: 'Always assess and document the patient’s mental status' }
+        - { in: cpg-10-2, text: 'many patients with abnormal mental status will have a normal GCS' }
+        - { in: cpg-10-2, text: 'The BATOMI mnemonic provides a useful structure' }
+    - to: cpg-10-6
+      label: used-together
+      reason: 'Depression and bipolar disorder raise the risk of suicide, and suicidal ideation is a sign of depression; 10.6 screens that risk'
+      words:
+        - { in: cpg-10-1, text: 'Patients who have depression are at an increased risk of suicide' }
+        - { in: cpg-10-1, text: 'Patients with bipolar disorder are at increased risk of suicide' }
+        - { in: cpg-10-6, text: 'to assess their risk of committing suicide' }
+    - to: cpg-10-4
+      label: used-together
+      reason: 'Personality disorders raise the risk of non-suicidal self-harm; 10.4 tells it from a suicide attempt by intent, not method'
+      words:
+        - {
+            in: cpg-10-1,
+            text: 'Patients with a personality disorder are at increased risk of non-suicidal self-harm',
+          }
+        - { in: cpg-10-4, text: 'these patients do not intend for their actions to be lethal' }
+    - to: cpg-10-3
+      label: used-together
+      reason: 'After an attempt, 10.3 judges the threat to life; a life-threatening attempt cannot be declined, even with capacity'
+      words:
+        - { in: cpg-10-1, text: 'at an increased risk of suicide, or attempted suicide' }
+        - { in: cpg-10-3, text: 'Assess the threat to the patient’s life from the suicide attempt' }
+        - { in: cpg-10-3, text: 'The patient cannot decline this, even if they have capacity' }
+    - to: cpg-5-1
+      label: used-together
+      reason: '10.1 adds safety for hallucinations or severe agitation; 5.1 names acute psychosis as a cause, but anxiety or distress alone is not agitation'
+      words:
+        - {
+            in: cpg-10-1,
+            text: 'Additional attention to safety is required if the patient has hallucinations, severe agitation or very abnormal behaviour',
+          }
+        - { in: cpg-5-1, text: 'Acute psychosis' }
+        - {
+            in: cpg-5-1,
+            text: 'Anxiety and/or signs of mental distress alone are not enough to define the patient as being agitated',
+          }
+  medicines: []
+  notes:
+    - '10.1 gives no medicine, so it has no medicines row and no lines'
+    - "10.1 is the chapter's introduction and holds no treatment: its tiles are the rest of chapter 10 where its conditions lead (mental status, suicide screening, self-harm, attempts) and 5.1 for the safety it asks for. 10.1 never names them by title; each rests on a risk or principle 10.1 states (principle 3, RL-AE)"
+  leftOut:
+    - to: cpg-6-2
+      why: 'Named only as an example of physical illness that often co-exists with a mental health deterioration, not as a look-alike, and its care does not change here (principle 4)'
+      closeCall: true
+    - to: cpg-1-4
+      why: '10.1 never mentions capacity; its rules for these patients are reached through 10.3 and 10.6, which state them'
+      closeCall: true
+    - to: cpg-12-9
+      why: "Dementia's hallucinations and delusions are in 12.9, but 10.1 never names dementia (principle 4)"
+    - to: cpg-1-6
+      why: "10.1's transport principle (community assessment unless ED is needed for a physical problem) is its own; 1.6 is general (principle 1)"
+    - to: cpg-5-8
+      why: 'Names a mental health problem only for a minority of non-epileptic seizures; belongs on 5.8'
+    - to: cpg-10-5
+      why: "For personnel's own wellness, not patients"
+  cutFirst: [cpg-10-3, cpg-10-4]
+
+cpg-10-2: # 10.2 Assessing Mental Status
+  batch: 12
+  tiles:
+    - to: cpg-10-1
+      label: used-together
+      reason: 'Hallucinations and delusions are most common in schizophrenia and psychotic disorders; 10.1 holds those conditions and asks for this check every time'
+      words:
+        - {
+            in: cpg-10-2,
+            text: 'They are most common in patients with schizophrenia or other psychotic disorders',
+          }
+        - { in: cpg-10-1, text: 'Always assess and document the patient’s mental status' }
+      closeCall: '10.1 asks for this assessment, and principle 3 gives no link back to a guideline that only sends you here; kept because 10.2 names no condition, so what its findings point to is only in 10.1 (as 3.7 links the rhythms)'
+    - to: cpg-10-6
+      label: used-together
+      reason: 'Suicidal ideation is the example 10.2 gives of harmful ideas; 10.6 grades the risk with its screening tool'
+      words:
+        - { in: cpg-10-2, text: 'may be harmful, for example suicidal ideation' }
+        - { in: cpg-10-6, text: 'to assess their risk of committing suicide' }
+    - to: cpg-1-4
+      label: used-together
+      reason: '10.2 checks memory and insight; 1.4 tests them against the decision: after 2-3 minutes, can they explain it back?'
+      words:
+        - {
+            in: cpg-10-2,
+            text: 'Assess the patient’s insight by noting whether they can understand their situation and act appropriately',
+          }
+        - {
+            in: cpg-1-4,
+            text: 'After 2-3 minutes, ask them to explain back to you their clinical condition',
+          }
+        - { in: cpg-1-4, text: 'Remember information to the extent needed to make a decision' }
+      closeCall: 'Neither names the other; kept because a declining patient is where a mental status check is most often acted on, and 1.4, not 10.2, decides capacity. Could be left out as general'
+    - to: cpg-12-9
+      label: used-together
+      reason: 'Memory and orientation can be low for years in dementia; 12.9 says family and caregivers are the most likely to notice a change in mental status'
+      words:
+        - {
+            in: cpg-12-9,
+            text: 'resulting in a long-term reduction in cognition, intellect and memory',
+          }
+        - {
+            in: cpg-12-9,
+            text: 'they are the most likely to notice subtle changes, for example changes in mental status',
+          }
+      closeCall: "10.2 never mentions dementia or the elderly (a gap link, principle 3): its memory and orientation tests cannot tell a new change from the patient's usual, and only 12.9 says how to find out"
+  medicines: []
+  notes:
+    - '10.2 gives no medicine, so it has no medicines row and no lines'
+    - '10.2 is an assessment tool: its tiles are where its findings are used (10.1, 10.6, 1.4) and the one guideline that says how to read them against a baseline (12.9)'
+  leftOut:
+    - to: cpg-4-9
+      why: '4.9 sends you here to check mental status; it links 10.2 on its own list (principle 3)'
+    - to: cpg-6-2
+      why: '6.2, 6.6, 6.10 and 2.2 make new onset of altered mental status a red flag, but 10.2 names none of them, and one tile among four would be arbitrary'
+      closeCall: true
+    - to: cpg-5-8
+      why: "Partial seizures can bring hallucinations and repetitive movements (10.2's lip smacking), but 10.2 names no seizures; the contrast would rest on clinical knowledge only (principle 4)"
+      closeCall: true
+    - to: cpg-5-1
+      why: "10.2's restlessness is not 5.1's agitation, but 10.2 names no confusion with it (principle 4); 10.1 carries 5.1"
+    - to: cpg-4-10
+      why: 'The GCS is named only as too basic for mental status'
+  cutFirst: [cpg-12-9, cpg-1-4]
+
+cpg-10-3: # 10.3 Attempted Suicide
+  batch: 12
+  tiles:
+    - to: cpg-1-24
+      label: used-together
+      reason: "10.3 sends you there: a life-threatening attempt can't be declined; 1.24 holds what to do if they resist: TENR, sedation only for safety, police"
+      words:
+        - { in: cpg-10-3, text: 'The patient cannot decline this, even if they have capacity' }
+        - { in: cpg-1-24, text: 'Assess and manage the risks using the TENR tool' }
+        - {
+            in: cpg-1-24,
+            text: 'Administer sedation only if required to ensure the safety of the patient or personnel',
+          }
+        - {
+            in: cpg-1-24,
+            text: 'Call for assistance from police if there is a significant risk of physical harm',
+          }
+    - to: cpg-1-4
+      label: used-together
+      reason: "If not life-threatening, a patient with capacity may decline the ED; 1.4: intoxication alone doesn't remove capacity, and suicidal intent isn't counted"
+      words:
+        - { in: cpg-10-3, text: 'The patient may decline this if they have capacity' }
+        - { in: cpg-1-4, text: 'by itself does not prevent the patient from having capacity' }
+        - { in: cpg-1-4, text: 'Suicidal intent is not taken into account when assessing capacity' }
+    - to: cpg-5-5
+      label: used-together
+      reason: 'Self-poisoning is treated there; 5.5 lets the mental health assessment happen in the community only if clearly not harmful and a competent adult observes'
+      words:
+        - {
+            in: cpg-10-3,
+            text: 'Treat and/or transport in conjunction with the relevant guidelines if the suicide attempt is associated with poisoning',
+          }
+        - { in: cpg-5-5, text: 'The poisoning is clearly not harmful' }
+        - {
+            in: cpg-5-5,
+            text: 'The patient can be observed by a competent adult until assessment occurs',
+          }
+    - to: cpg-1-13
+      label: used-together
+      reason: "10.3 never says it: an advance directive can't refuse treatment for a life-threatening attempt; seek clinical advice if there is one"
+      words:
+        - {
+            in: cpg-1-13,
+            text: 'a patient cannot refuse treatment for attempted suicide if the attempt is life-threatening',
+          }
+        - {
+            in: cpg-1-13,
+            text: 'Seek clinical advice if a patient with a valid advance directive has attempted suicide',
+          }
+      closeCall: 'A gap link (principle 3, RL-AE): rare, but the rule is only in 1.13 and the stakes are high (principle 2). Could be left out as rare'
+    - to: cpg-10-4
+      label: can-look-like-this
+      reason: '10.3 sends an attempt not considered genuine there: the same methods, such as cutting the wrists, but no intent to die, and no routine mental health assessment'
+      words:
+        - { in: cpg-10-3, text: 'if the suicide attempt is not considered to be genuine' }
+        - { in: cpg-10-4, text: 'for example, cutting the wrists' }
+        - {
+            in: cpg-10-4,
+            text: 'does not routinely require referral for a mental health assessment',
+          }
+    - to: cpg-10-6
+      label: similar
+      reason: 'Same crisis-team referral and safety plan; with thoughts only, 10.6 grades risk by screening and makes ED a last resort'
+      words:
+        - { in: cpg-10-3, text: 'Refer the patient via phone to a mental health crisis team' }
+        - { in: cpg-10-6, text: 'Refer the patient via phone to a mental health crisis team' }
+        - { in: cpg-10-6, text: 'Transport to ED should be a last resort' }
+  medicines: []
+  notes:
+    - '10.3 gives no medicine: poisoning and injury are treated by "the relevant guidelines", and sedation of a resisting patient is a general sequence reached through 1.24 and 5.1 (RL-AK)'
+    - '1.4 is linked although 10.3 sends only to 1.24 by name: whether the patient "may decline" turns on capacity at every branch, and 1.4 holds the test (principle 3)'
+    - '5.5 also sends attempts here; it stays because 10.3 sends poisoning to "the relevant guidelines" and 5.5 holds the commonest one (self-poisoning) and the community-assessment conditions'
+  leftOut:
+    - to: cpg-5-7
+      why: 'One of "the relevant guidelines" for poisoning; it links 10.3 on its own list, and 5.5 is the commoner self-poisoning'
+      closeCall: true
+    - to: cpg-5-4
+      why: 'As 5.7 (CO); 5.4 links 10.3 on its own list'
+    - to: cpg-5-6
+      why: '5.6 states its one rule (no mental health assessment unless an attempt) and does not send here'
+    - to: cpg-5-1
+      why: 'Reached through 1.24, which sends sedation and restraint there (principle 3: one tile covers the subjects it leads into)'
+    - to: cpg-4-21
+      why: 'Injuries are treated by "the relevant guidelines"; no single injury guideline is the usual one for an attempt'
+    - to: cpg-1-5
+      why: '10.3 states its own rule: a reasonable attempt to gain informed consent whenever feasible'
+    - to: cpg-1-20
+      why: 'Its "safeguarding plan" is for harm from others or neglect; 10.3 holds its own safety plan'
+    - to: cpg-10-1
+      why: "10.1's raised risks lead here; 10.3 needs none of 10.1's content to act"
+  cutFirst: [cpg-1-13, cpg-10-6]
+
+cpg-10-4: # 10.4 Non-suicidal Self-harm
+  batch: 12
+  tiles:
+    - to: cpg-10-6
+      label: used-together
+      reason: '10.4 sends thoughts of suicide there; its screening tool grades the risk, and refusing to engage counts as high risk'
+      words:
+        - { in: cpg-10-4, text: 'If the patient has thoughts of suicide' }
+        - {
+            in: cpg-10-6,
+            text: 'Assume that the patient is at high risk if they refuse to engage with screening',
+          }
+    - to: cpg-4-21
+      label: used-together
+      reason: "Cutting is 10.4's first example; 4.21 checks function beyond the wound, sends its loss to ED, and can call an ECP to close it at home"
+      words:
+        - { in: cpg-10-4, text: 'Examples include cutting or burning skin' }
+        - {
+            in: cpg-4-21,
+            text: 'Assess sensation, movement and blood supply in the area of (and distal to) the wound',
+          }
+        - { in: cpg-4-21, text: 'Loss of distal sensory or motor function' }
+        - {
+            in: cpg-4-21,
+            text: 'Consider requesting backup from an ECP if one is available, for wounds requiring closure',
+          }
+      closeCall: '10.4 says only "injury ... requiring transport", naming no guideline; 4.21 is linked as the injury in its own example (principle 3). 4.21 is for minor wounds and sends larger ones to 4.11'
+    - to: cpg-5-5
+      label: used-together
+      reason: '5.5 sends self-harm poisoning here, and recommends ED if vital signs are abnormal or the dose is potentially harmful'
+      words:
+        - {
+            in: cpg-10-4,
+            text: 'Assess the patient for injury and/or poisoning requiring transport to a medical facility',
+          }
+        - {
+            in: cpg-5-5,
+            text: 'if they have abnormal vital signs or the medicine/dose taken is potentially harmful',
+          }
+    - to: cpg-10-1
+      label: used-together
+      reason: '10.4 never names it: personality disorder raises the risk of self-harm, and 10.1 says to communicate optimistically, encourage coping skills and set clear boundaries'
+      words:
+        - {
+            in: cpg-10-1,
+            text: 'Patients with a personality disorder are at increased risk of non-suicidal self-harm',
+          }
+        - {
+            in: cpg-10-1,
+            text: 'communicate with these patients in an optimistic manner, to encourage coping skills and to establish clear boundaries',
+          }
+      closeCall: 'A gap link (principle 3): 10.4 says what support is needed but not how to talk with the patient; 10.1 holds that for the condition it ties to self-harm. Could be left out as background'
+    - to: cpg-10-3
+      label: can-look-like-this
+      reason: 'Same methods, such as cutting the wrists, but meaning to die: 10.3 recommends an ED mental health assessment, and a crisis-team referral if declined'
+      words:
+        - { in: cpg-10-4, text: 'Assess the patient to rule out a suicide attempt' }
+        - { in: cpg-10-4, text: 'for example, cutting the wrists' }
+        - {
+            in: cpg-10-3,
+            text: 'Make a clear recommendation that a face to face mental health assessment is required in an ED',
+          }
+        - {
+            in: cpg-10-3,
+            text: 'The patient cannot decline this referral, even if they have capacity',
+          }
+  medicines: []
+  notes:
+    - '10.4 gives no medicine, so it has no medicines row and no lines'
+    - '10.3 is a Can look like this tile although 10.4 sends you there: telling the two apart is the point of 10.4 ("It is important to differentiate"), and what changes is the referral (principle 4)'
+  leftOut:
+    - to: cpg-4-4
+      why: "Burning is 10.4's second example, but 4.4's care is for burns of any cause and adds nothing self-harm-specific; 4.21 carries the injury link"
+      closeCall: true
+    - to: cpg-4-11
+      why: 'Reached through 4.21, which sends wounds that are more than minor there'
+    - to: cpg-1-4
+      why: '10.4 holds no decision the patient may decline beyond injury care, which the injury guidelines handle'
+    - to: cpg-1-20
+      why: 'Self-harm is not abuse or neglect; 10.4 holds its own support and follow up'
+  cutFirst: [cpg-10-1, cpg-4-21]
+
+cpg-10-6: # 10.6 Thoughts of Suicide
+  batch: 12
+  tiles:
+    - to: cpg-1-24
+      label: used-together
+      reason: 'Without consent only if risk is high and no safety plan can be made; 10.6 sends the risk to personnel there: TENR, and police if resisting'
+      words:
+        - { in: cpg-10-6, text: 'A safety plan must be unable to be implemented' }
+        - { in: cpg-10-6, text: 'must be balanced with the risks to personnel' }
+        - { in: cpg-1-24, text: 'Assess and manage the risks using the TENR tool' }
+        - {
+            in: cpg-1-24,
+            text: 'Call for assistance from police if there is a significant risk of physical harm',
+          }
+    - to: cpg-1-4
+      label: used-together
+      reason: "Low and medium risk may decline with capacity; 10.6 asks about alcohol and drugs, and 1.4: intoxication alone doesn't remove capacity, nor is suicidal intent counted"
+      words:
+        - {
+            in: cpg-10-6,
+            text: 'The patient may decline these recommendations if they have capacity',
+          }
+        - { in: cpg-10-6, text: 'Any recent alcohol and/or recreational drug use' }
+        - { in: cpg-1-4, text: 'by itself does not prevent the patient from having capacity' }
+        - { in: cpg-1-4, text: 'Suicidal intent is not taken into account when assessing capacity' }
+    - to: cpg-10-3
+      label: similar
+      reason: "Same crisis-team referral and safety plan; once they have acted, 10.3 judges the threat to life, and a life-threatening attempt can't be declined"
+      words:
+        - { in: cpg-10-6, text: 'Refer the patient via phone to a mental health crisis team' }
+        - { in: cpg-10-3, text: 'Assess the threat to the patient’s life from the suicide attempt' }
+        - { in: cpg-10-3, text: 'The patient cannot decline this, even if they have capacity' }
+      closeCall: 'Could be Can look like this: an act now (for example pills taken) moves the patient to 10.3, but 10.6 names no such confusion, so it is drafted as Similar for the shared referral and safety plan (principle 5)'
+  medicines: []
+  notes:
+    - '10.6 gives no medicine, so it has no medicines row and no lines'
+    - '10.6 holds its own screening tool, threshold and safety plan, so its list is short: the two consent guidelines its decisions turn on, and its sister guideline (principle 1)'
+  leftOut:
+    - to: cpg-10-4
+      why: '10.4 sends thoughts of suicide here; it links 10.6 on its own list (principle 3)'
+    - to: cpg-10-2
+      why: "10.2's suicidal ideation leads here; it links 10.6 on its own list"
+    - to: cpg-10-1
+      why: '10.6 asks only for "any history of mental illness"; the screening tool, not the diagnosis, grades the risk'
+      closeCall: true
+    - to: cpg-1-6
+      why: '10.6 holds its own transport rules (ED a last resort; an agreed place for assessment)'
+    - to: cpg-7-1
+      why: '10.6 is for 12 years and over, and no guideline holds suicide screening for younger children'
+  cutFirst: [cpg-10-3]
+
+cpg-10-5: # 10.5 Psychological Wellness
+  batch: 12
+  tiles:
+    - to: cpg-1-25
+      label: used-together
+      reason: "After a critical case, 1.25's hot debrief discusses psychological welfare and support options; MANERS then follows up"
+      words:
+        - { in: cpg-1-25, text: 'Psychological welfare' }
+        - {
+            in: cpg-1-25,
+            text: 'Options of additional support, such as employee counselling services, peer support, or managerial support, should be discussed',
+          }
+        - {
+            in: cpg-10-5,
+            text: 'Arrange a follow-up phone call or visit to check on how they are doing',
+          }
+      closeCall: 'Could be Similar (both are structured team reflections: 10.5 ends each shift asking what could be done better, 1.25 asks for opportunities to improve). Drafted as Used together because a distressing case calls for both'
+  medicines: []
+  notes:
+    - '10.5 is for personnel, not patients, and gives no medicine; its only close partner is the hot debrief, so the list is one tile (principle 1: fewer strong links)'
+  leftOut:
+    - to: cpg-1-8
+      why: "1.8's self check asks whether you are mentally ready, with controlled breathing, but it is about performance on scene, not wellness (principle 5)"
+      closeCall: true
+    - to: cpg-10-1
+      why: "About patients' mental health conditions, not personnel's"
+  cutFirst: []
+
+cpg-1-4: # 1.4 Patient Capacity
+  batch: 12
+  tiles:
+    - to: cpg-1-24
+      label: used-together
+      reason: '1.4 lets a person legally able to consent decide; only 1.24 says who (a parent of an under-16, an active EPOA, a welfare guardian) and what to do if the patient resists'
+      words:
+        - {
+            in: cpg-1-4,
+            text: 'If a person legally able to provide informed consent on behalf of the patient is contactable',
+          }
+        - { in: cpg-1-24, text: 'Is the parent or guardian of a child aged under 16 years' }
+        - {
+            in: cpg-1-24,
+            text: 'Holds an active enduring power of attorney (EPOA) for personal care and welfare',
+          }
+        - { in: cpg-1-24, text: 'Is legally appointed as a welfare guardian' }
+        - { in: cpg-1-24, text: 'Assess and manage the risks using the TENR tool' }
+    - to: cpg-10-3
+      label: used-together
+      reason: "1.4's first exception: 10.3 judges the attempt's threat to life; if not life-threatening, a patient with capacity may decline the ED but not the crisis-team referral"
+      words:
+        - {
+            in: cpg-1-4,
+            text: 'They have attempted suicide, and treatment and/or transport is indicated for a life-threatening condition',
+          }
+        - { in: cpg-10-3, text: 'Assess the threat to the patient’s life from the suicide attempt' }
+        - {
+            in: cpg-10-3,
+            text: 'The patient cannot decline this referral, even if they have capacity',
+          }
+    - to: cpg-10-6
+      label: used-together
+      reason: "1.4's second exception, but 10.6 sets the bar: high risk and no workable safety plan; screening high risk alone is not enough"
+      words:
+        - { in: cpg-1-4, text: 'Treatment and/or transport is indicated to prevent suicide' }
+        - { in: cpg-10-6, text: 'A safety plan must be unable to be implemented' }
+        - {
+            in: cpg-10-6,
+            text: 'Solely screening as high risk does not, by itself, meet the threshold',
+          }
+    - to: cpg-1-13
+      label: used-together
+      reason: 'Without capacity, 1.4 weighs any advance directive; 1.13 says when to comply: it is available, applies to now, and is clear'
+      words:
+        - { in: cpg-1-4, text: 'Any information within an advance directive' }
+        - {
+            in: cpg-1-13,
+            text: 'An advance directive comes into effect when a patient no longer has capacity',
+          }
+        - {
+            in: cpg-1-13,
+            text: 'Personnel must comply with the requests in an advance directive or advance care plan provided that',
+          }
+    - to: cpg-1-20
+      label: used-together
+      reason: '1.4 sends you there: a patient with capacity can decline care but not a report the law requires; 1.20 needs no consent to report'
+      words:
+        - {
+            in: cpg-1-4,
+            text: 'notification to an appropriate agency must occur and the patient cannot decline this',
+          }
+        - { in: cpg-1-20, text: 'Consent is not required for personnel to report their concerns' }
+    - to: cpg-1-5
+      label: used-together
+      reason: 'Capacity is the first condition of consent; 1.5 adds telling the patient about any student, and documenting whenever they decline'
+      words:
+        - { in: cpg-1-5, text: 'The patient must be explicitly informed if a student is present' }
+        - {
+            in: cpg-1-5,
+            text: 'personnel must document when a patient declines to accept information or to give consent',
+          }
+      closeCall: "1.4 asks to be read with 1.5, but 1.5's explanation of condition, recommendations, benefits and risks repeats 1.4's own capacity steps; kept for the two duties only 1.5 holds. Could be left out"
+  medicines: []
+  notes:
+    - '1.4 gives no medicine: paracetamol and oxygen appear only as examples (a non-essential medicine a patient may decline; hypoxia improving with oxygen). No medicines row and no lines'
+    - '1.4 and 1.24 share four sections word for word (capacity, no capacity, diminished or fluctuating, a child); the 1.24 tile names only what 1.24 adds'
+    - '1.13 is linked although 1.4 never names it: 1.4 weighs "any information within an advance directive" twice, and only 1.13 says when one must be followed (principle 3)'
+  leftOut:
+    - to: cpg-1-6
+      why: '1.4 asks to be read with it, but 1.6 only says to assess capacity and sends back to 1.4 and 1.24'
+      closeCall: true
+    - to: cpg-5-8
+      why: 'The postictal patient usually lacks capacity and often refuses, and 5.8 warns forcing care may not be in their interest: a good example, but 1.4 holds the balance rule and its own fluctuating-capacity example (principle 3)'
+      closeCall: true
+    - to: cpg-5-5
+      why: 'Sends a declining suicide attempt here; it links 1.4 on its own list (principle 3)'
+    - to: cpg-5-7
+      why: 'As 5.5'
+    - to: cpg-5-6
+      why: "1.4 holds the intoxication rule; 5.6's refusals add nothing to it"
+    - to: cpg-7-1
+      why: '1.4 has its own section for children'
+    - to: cpg-12-9
+      why: 'Dementia reduces comprehension, but 12.9 never mentions capacity (principle 4)'
+    - to: cpg-3-14
+      why: "Sends family declining resuscitation to 1.24; the link belongs on 3.14's list"
+  cutFirst: [cpg-1-5, cpg-1-13]
+
+cpg-1-5: # 1.5 Informed Consent
+  batch: 12
+  tiles:
+    - to: cpg-1-4
+      label: used-together
+      reason: '1.5 sends you there: capacity means they can understand, weigh consequences, remember and communicate, checked by explain-back after 2-3 minutes'
+      words:
+        - { in: cpg-1-5, text: "Consider the patient's capacity to make informed decisions" }
+        - { in: cpg-1-4, text: 'The patient has capacity if they demonstrate they can' }
+        - {
+            in: cpg-1-4,
+            text: 'After 2-3 minutes, ask them to explain back to you their clinical condition',
+          }
+    - to: cpg-1-24
+      label: used-together
+      reason: 'Without capacity, care may go ahead without consent; 1.24 says who may consent for the patient, and that family/whānau cannot unless legally able'
+      words:
+        - {
+            in: cpg-1-5,
+            text: 'it may be appropriate to provide treatment without informed consent, when this is in the best interest of the patient',
+          }
+        - {
+            in: cpg-1-24,
+            text: 'Provide informed consent on behalf of the patient, unless they have the legal ability to do so',
+          }
+      closeCall: '1.5 sends you to 1.4 and 1.6 for this, not 1.24 by name; linked because 1.4 and 1.6 both send it on to 1.24, which holds the rule (principle 3)'
+    - to: cpg-3-4
+      label: similar
+      reason: "3.4 is the CPGs' one worked consent script: the condition, the clot, why early, and the rare fatal bleed, in plain words"
+      words:
+        - {
+            in: cpg-3-4,
+            text: 'Written consent is not required for fibrinolytic therapy, but the patient needs to provide informed consent',
+          }
+        - {
+            in: cpg-3-4,
+            text: 'Very rarely this bleeding can cause death but the risk of this is very low',
+          }
+        - {
+            in: cpg-1-5,
+            text: 'The benefits and risks of the proposed treatments and/or transport',
+          }
+      closeCall: "1.5 never mentions it; kept as Similar for the shared process (principle 5): a worked example of 1.5's list in non-clinical language. Could be left out as a title-free extra"
+  medicines: []
+  notes:
+    - '1.5 gives no medicine, so it has no medicines row and no lines'
+  leftOut:
+    - to: cpg-1-6
+      why: '1.5 sends you there for additional information, but 1.6 repeats the duty to obtain consent and sends capacity on to 1.4 and 1.24'
+      closeCall: true
+    - to: cpg-1-3
+      why: "Repeats 1.5's rule that the patient may decline a student's involvement"
+    - to: cpg-1-27
+      why: 'Its checklist only says "informed consent gained if appropriate"'
+    - to: cpg-1-13
+      why: 'Advance directives apply once capacity is lost; reached through 1.4 and 1.24'
+    - to: cpg-10-3
+      why: 'Holds its own rule (a reasonable attempt to gain consent whenever feasible); reached through 1.24'
+  cutFirst: [cpg-3-4]
+
+cpg-1-24: # 1.24 Treatment and/or Transport Without Informed Consent
+  batch: 12
+  tiles:
+    - to: cpg-5-1
+      label: used-together
+      reason: '1.24 sends sedation and restraint there: verbal de-escalation first unless the risk is severe, the minimum of each, and never face down'
+      words:
+        - {
+            in: cpg-1-24,
+            text: 'Administer sedation only if required to ensure the safety of the patient or personnel',
+          }
+        - {
+            in: cpg-5-1,
+            text: 'must occur prior to providing sedation and/or restraint unless there is a severe or immediately life-threatening risk to safety',
+          }
+        - { in: cpg-5-1, text: 'Never restrain the patient face down' }
+    - to: cpg-1-4
+      label: used-together
+      reason: 'Every branch here starts from capacity; 1.4 holds the test (explain-back after 2-3 minutes) and presumes it diminished with severely impaired vital signs'
+      words:
+        - {
+            in: cpg-1-4,
+            text: 'After 2-3 minutes, ask them to explain back to you their clinical condition',
+          }
+        - {
+            in: cpg-1-4,
+            text: 'The patient should be presumed to have diminished capacity if they have severely impaired vital signs',
+          }
+    - to: cpg-10-3
+      label: used-together
+      reason: "The first exception: 10.3 sets the threshold (a clear and genuine threat to life) and judges a poisoning's by dose, timing and Toxinz"
+      words:
+        - {
+            in: cpg-1-24,
+            text: 'They have attempted suicide, and treatment and/or transport is indicated for a life-threatening condition',
+          }
+        - { in: cpg-10-3, text: 'There must be a clear and genuine threat to the patient’s life' }
+        - { in: cpg-10-3, text: 'Information from the Toxinz website' }
+    - to: cpg-10-6
+      label: used-together
+      reason: 'The second exception: 10.6 needs high risk and no workable safety plan, and mental health advice first whenever feasible'
+      words:
+        - { in: cpg-1-24, text: 'Treatment and/or transport is indicated to prevent suicide' }
+        - { in: cpg-10-6, text: 'A safety plan must be unable to be implemented' }
+        - {
+            in: cpg-10-6,
+            text: 'advice from mental healthcare personnel should be obtained prior to deciding',
+          }
+    - to: cpg-1-20
+      label: used-together
+      reason: "1.24 sends you there: a report the law requires can't be declined; 1.20 says when it must be made and to which agency"
+      words:
+        - {
+            in: cpg-1-24,
+            text: 'notification to an appropriate agency must occur and the patient cannot decline this',
+          }
+        - { in: cpg-1-20, text: 'personnel must report their concerns to a statutory agency' }
+    - to: cpg-1-13
+      label: used-together
+      reason: '1.24 weighs any advance directive when there is no capacity; 1.13 says when to comply, and to treat while unsure'
+      words:
+        - { in: cpg-1-24, text: 'Any information within an advance directive' }
+        - {
+            in: cpg-1-13,
+            text: 'Personnel must comply with the requests in an advance directive or advance care plan provided that',
+          }
+        - {
+            in: cpg-1-13,
+            text: 'If there is uncertainty, resuscitation and/or treatment should commence when personnel believe it is in the best interest of the patient',
+          }
+      closeCall: '1.24 never names 1.13 (a gap link, principle 3); 1.24 holds the EPOA rules itself, so 1.13 adds only the advance directive. Could be left out'
+  medicines: []
+  notes:
+    - '1.24 gives no medicine of its own: it sends sedation to 5.1, a general sequence left to the 5.1 tile (RL-AK). No medicines row and no lines'
+    - "10.3 and 10.6 are both linked: 1.24 names two suicide exceptions, and each one's threshold is held only in its own guideline (principle 3)"
+  leftOut:
+    - to: cpg-1-5
+      why: '1.24 asks to be read with it, but 1.24 is about care without consent; the capacity link is carried by 1.4'
+      closeCall: true
+    - to: cpg-1-6
+      why: '1.24 asks to be read with it, but 1.6 only says to insist when it is in the best interest of a patient without capacity, and sends that here'
+    - to: cpg-5-8
+      why: 'With 5.6: forcing care on a postictal or intoxicated patient may need restraint and sedation more dangerous than the condition; 1.24 holds the balance and TENR (principle 3)'
+      closeCall: true
+    - to: cpg-5-6
+      why: 'As 5.8'
+    - to: cpg-3-14
+      why: "Sends family declining resuscitation here; the link belongs on 3.14's list"
+    - to: cpg-7-1
+      why: '1.24 has its own section for children, including Oranga Tamariki'
+  cutFirst: [cpg-1-13, cpg-1-20]

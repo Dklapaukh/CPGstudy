@@ -23,18 +23,12 @@ import {
   cardIndicationLabel,
   medicineIndications,
   indicationChoices,
-  adultDoseLines,
-  paediatricDoseTables,
-  childDoseLines,
-  takesChildDoses,
   shortText,
 } from './skillsLog.js';
 import {
   ENTRY_TYPE,
   STATUS,
   SKILL_PATIENTS_KEY,
-  PAEDIATRIC_DOSES_GUIDELINE,
-  CHILD_BAND,
   MAX_SKILL_ATTEMPTS,
   SKILL_LOG_SETTINGS_ID,
   SUPERVISOR_LEVEL,
@@ -159,7 +153,7 @@ const newSkillItem = (skill, talkedThrough, crew = '') => ({
 
 /**
  * "Repeat last entry" (SK-AD): a new entry like the newest one, its type, supervision, crew, skills
- * (one successful attempt each), medicines (doses filled in again) and guidelines added by
+ * (one successful attempt each), medicines (with their indications) and guidelines added by
  * hand, dated now; never its patient. False when there is none.
  */
 export function repeatLastEntry() {
@@ -204,10 +198,7 @@ export function editEntry(entryId) {
     setting: entry.setting || '',
     assessor: Boolean(entry.assessor),
     skills: entry.skills.map((skill) => ({ ...skill })),
-    meds: entry.meds.map((medicine) => ({
-      ...medicineForForm(doseLevel(), medicine),
-      typed: medicine.deviation,
-    })),
+    meds: entry.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),
     extraGuidelines: entry.guidelines.map(({ id }) => id),
     flags,
     learnGuidelines: [...entry.learn],
@@ -272,24 +263,13 @@ export function stepAttempts(index, step) {
 
 /* ---------- Medicines (SK-G) ---------- */
 
-let cachedTables = null;
-
-/** The 7.2 paediatric dose tables, read once. */
-function childTables() {
-  if (!cachedTables) {
-    const guideline = guidelineById(PAEDIATRIC_DOSES_GUIDELINE);
-    cachedTables = guideline ? paediatricDoseTables(guideline) : {};
-  }
-  return cachedTables;
-}
-
 /** The dose cards a level may give (RSI cards are logged as skills, not by dose). */
 const doseCards = (level) => cardsAtLevel(level).filter((card) => card.isDose && !card.isRsi);
 
 const drugsByLevel = {};
 
 /**
- * The ATP whose medicines and doses the Skills log offers (AC-J): the one the learner is studying
+ * The ATP whose medicines the Skills log offers (AC-J): the one the learner is studying
  * to (Settings), every level's for "All".
  */
 export const doseLevel = () => getQuizSettings().practiceLevel || ALL_PRACTICE_LEVELS;
@@ -351,44 +331,17 @@ function savedChoice(level, medicine) {
   return choice ? { drug, choice } : null;
 }
 
-/** A saved medicine, ready for the form: its drug id and the dose cards it may take. */
+/** A saved medicine, ready for the form: its drug id found again, and its note. */
 export function medicineForForm(level, medicine) {
   const found = medicine.card ? savedChoice(level, medicine) : null;
   return {
     ...medicine,
     medicineId: found ? found.drug.medicineId : medicine.medicineId || '',
-    cards: found ? found.choice.cards : medicine.card ? [medicine.card] : [],
+    note: medicine.note || '',
   };
 }
 
-/** The CPG dose lines for a medicine in the draft, each with its card: by the ATP and age. */
-function doseLines(medicine, draft) {
-  if (!medicine.card) return [];
-  if (takesChildDoses(draft.patient)) {
-    return childDoseLines(childTables(), draft.patient.childBand, medicine.medicine).map(
-      (text) => ({ text, card: medicine.card }),
-    );
-  }
-  const roleCards = doseCards(doseLevel());
-  const lines = [];
-  (medicine.cards && medicine.cards.length ? medicine.cards : [medicine.card]).forEach((id) => {
-    const card = roleCards.find((candidate) => candidate.id === id);
-    if (!card) return;
-    adultDoseLines(card).forEach((text) => {
-      if (!lines.some((line) => line.text === text)) lines.push({ text, card: id });
-    });
-  });
-  return lines;
-}
-
-/** The CPG doses offered for a medicine in the draft (each says its route): to tap. */
-export const doseOptions = (medicine, draft) => doseLines(medicine, draft).map((line) => line.text);
-
-/** True when the child's age is still needed before a child dose can be filled in. */
-export const needsChildAge = (draft) =>
-  draft.type === ENTRY_TYPE.JOB && draft.patient.ageBand === CHILD_BAND && !draft.patient.childBand;
-
-/** Adds a drug for one of its indications (SK-AG), with the first CPG dose filled in. */
+/** Adds a drug for one of its indications (SK-AG): the medicine and indication, no dose. */
 export function addMedicine(medicineId, indication) {
   const draft = state.skillDraft;
   const drug = drugById(doseLevel(), medicineId);
@@ -398,20 +351,14 @@ export function addMedicine(medicineId, indication) {
     medicine.medicineId === medicineId && medicine.indication === indication;
   if (draft.meds.some(same)) return;
   const card = choice.cards[0];
-  const medicine = {
+  draft.meds.push({
     card,
-    cards: choice.cards,
     medicineId,
     medicine: drug.medicine,
     indication,
     guideline: cardGuidelineId(doseCards(doseLevel()).find((candidate) => candidate.id === card)),
-    dose: '',
-    deviation: false,
-    typed: false,
-  };
-  Object.assign(medicine, { repeated: false, authorised: false, effect: '' });
-  medicine.dose = doseOptions(medicine, draft)[0] || '';
-  draft.meds.push(medicine);
+    note: '',
+  });
 }
 
 /** Adds a saved medicine again (Repeat last): by its indication, or its card if renamed since. */
@@ -429,45 +376,13 @@ export function addOtherMedicine(name) {
     medicine: shortText(name.trim()),
     indication: '',
     guideline: '',
-    dose: '',
-    deviation: false,
-    typed: true,
-    repeated: false,
-    authorised: false,
-    effect: '',
+    note: '',
   });
 }
 
-/** Fills in the CPG dose again for each medicine whose dose was not typed (after an age change). */
-export function refillDoses() {
-  const draft = state.skillDraft;
-  draft.meds
-    .filter((medicine) => medicine.card && !medicine.typed)
-    .forEach((medicine) => {
-      medicine.dose = doseOptions(medicine, draft)[0] || '';
-    });
-}
-
-/** A dose typed by the learner: a deviation unless it is one of the CPG doses (SK-G). */
-export function typeDose(index, text) {
-  const medicine = state.skillDraft.meds[index];
-  medicine.dose = shortText(text);
-  medicine.typed = true;
-  medicine.deviation =
-    Boolean(medicine.card) && !doseOptions(medicine, state.skillDraft).includes(medicine.dose);
-}
-
-/** One of the CPG doses chosen: never a deviation; its card is the one the dose comes from. */
-export function chooseDose(index, optionIndex) {
-  const medicine = state.skillDraft.meds[index];
-  const line = doseLines(medicine, state.skillDraft)[optionIndex];
-  if (line && line.card !== medicine.card) {
-    const card = doseCards(doseLevel()).find((c) => c.id === line.card);
-    Object.assign(medicine, { card: line.card, guideline: cardGuidelineId(card) });
-  }
-  if (line) medicine.dose = line.text;
-  medicine.typed = false;
-  medicine.deviation = false;
+/** A medicine's optional note, typed by the learner. */
+export function typeMedicineNote(index, text) {
+  state.skillDraft.meds[index].note = shortText(text);
 }
 
 /* ---------- Saving ---------- */

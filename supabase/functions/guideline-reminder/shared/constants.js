@@ -550,10 +550,8 @@ export const CREW_POSITIONS = [
   { id: 'oncare', name: 'On care' },
   { id: 'offsider', name: 'Offsider (mentoring)' },
 ];
-// Patient age bands (SK-L): a child picks a 7.2 table band (its heading in guideline 7.2); 14-15
-// years has no column and takes adult doses (1.2: adult doses at 50 kg or more). Adults are 16 and
-// over (1.2); older adults 65 and over (1.20).
-export const PAEDIATRIC_DOSES_GUIDELINE = 'cpg-7-2';
+// Patient age bands (SK-L): a child picks a 7.2 table band (its heading in guideline 7.2, kept as
+// `table`); 14-15 years has no column. Adults are 16 and over (1.2); older adults 65 and over (1.20).
 export const CHILD_BAND = 'child';
 export const CHILD_AGE_BANDS = [
   { id: 'under-1', name: 'Under 1', short: '<1', table: '5 kg / less than one year' },
@@ -588,11 +586,6 @@ export const OUTCOMES = [
   { id: 'community', name: 'Not transported, managed in the community', toHospital: false },
   { id: 'declined', name: 'Declined treatment or transport', toHospital: false },
   { id: 'died', name: 'Died or resuscitation stopped', toHospital: false },
-];
-export const MEDICINE_EFFECTS = [
-  { id: 'better', name: 'Improved' },
-  { id: 'same', name: 'No change' },
-  { id: 'worse', name: 'Worse' },
 ];
 export const SIMULATION_SETTINGS = [
   { id: 'station', name: 'Station training' },

@@ -1,0 +1,534 @@
+# Batch 9, neurology: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-09.yaml
+
+cpg-12-6: # 12.6 Stroke
+  batch: 9
+  tiles:
+    - to: cpg-5-3
+      label: can-look-like-this
+      reason: 'Stroke-like signs can persist for hours after hypoglycaemia is treated: use 5.3 instead, with glucose, or glucagon IM if no IV'
+      words:
+        - {
+            in: cpg-12-6,
+            text: 'Hypoglycaemia can cause signs and symptoms that mimic a stroke, and these may persist for many hours following treatment',
+          }
+        - { in: cpg-5-3, text: 'Administer glucagon if unable to gain IV access' }
+    - to: cpg-5-8
+      label: can-look-like-this
+      reason: 'Postictal signs can mimic stroke for hours: after any seizure use 5.8, where a first seizure goes to ED'
+      words:
+        - {
+            in: cpg-12-6,
+            text: 'Seizures can cause signs and symptoms that mimic a stroke during the postictal phase',
+          }
+        - { in: cpg-5-8, text: 'if this is the first time they have had a seizure' }
+    - to: cpg-13-9
+      label: can-look-like-this
+      reason: 'FAST can miss cerebellar stroke: vertigo with nystagmus beyond ten seconds or a failed finger-nose test points to it; BPPV gets an Epley'
+      words:
+        - { in: cpg-12-6, text: 'The FAST assessment can miss posterior circulation strokes' }
+        - {
+            in: cpg-13-9,
+            text: 'Nystagmus that persists for longer than ten seconds when the patient is focusing on your finger is usually due to a central cause such as cerebellar stroke',
+          }
+        - {
+            in: cpg-13-9,
+            text: 'Perform an Epley manoeuvre if the patient has known or suspected BPPV',
+          }
+    - to: cpg-12-7
+      label: can-look-like-this
+      reason: 'If every sign has fully resolved it is a TIA: still a doctor the same day, but primary care with a confirmed appointment is allowed'
+      words:
+        - {
+            in: cpg-12-7,
+            text: 'Treat as a transient ischaemic attack (TIA) only if all signs and symptoms have completely resolved',
+          }
+        - { in: cpg-12-7, text: 'an appointment is confirmed for the same day' }
+      closeCall: '12.6 never names TIA; its exclusion "The FAST assessment is normal (negative)" is where 12.7 begins, and 12.7 sends persisting signs here. Could be Similar instead'
+  medicines: []
+  notes:
+    - '12.6 gives no medicine (IV access only, preferably an 18G in the antecubital fossa), so it has no medicines row'
+    - 'Hypertension: 12.6 says not to treat it without clinical advice but names no medicine, so there is no "Not given here" line (principle 7 needs a medicine); 12.8 holds the treatment after fibrinolysis'
+    - '12.6 is an assessment and destination guideline, so its tiles are the two mimics it names, the cerebellar stroke FAST can miss, and the TIA boundary; none is Used together'
+    - 'Possible item for the report to the CPG authors (Later, RL-AL): 12.6 holds two different helicopter criteria, "Helicopter criteria" (within eight hours of the last known well time; road time usually over 100 minutes) and "Response and/or transport by helicopter" (within four hours from onset; road time usually over 90 minutes)'
+  leftOut:
+    - to: cpg-12-8
+      why: "Where stroke clot retrieval care goes on, and its BP treatment after fibrinolysis contrasts with 12.6's untreated hypertension, but it is an ICP/CCP transfer between hospitals, not this crew's next step (as 3.5 from 3.16); 12.6 holds its own IV and BP rules (principle 3)"
+      closeCall: true
+    - to: cpg-13-6
+      why: "Sudden severe headache with focal signs is 13.6's intracerebral haemorrhage, but 12.6 never names headache and already says to follow 12.6 even if haemorrhagic stroke is suspected: the contrast belongs on 13.6's list"
+      closeCall: true
+    - to: cpg-11-2
+      why: "Gas embolism after diving gives stroke-like symptoms, but 12.6 never names it: the link belongs on 11.2's list (principle 4)"
+    - to: cpg-1-17
+      why: 'Requires a glucose in every patient with stroke signs; the 5.3 tile carries why (principle 3)'
+    - to: cpg-1-12
+      why: '12.6 holds its own helicopter criteria'
+    - to: cpg-1-23
+      why: '12.6 lists what to tell the hospital: FAST, PASTA result and last known well time'
+    - to: cpg-1-10
+      why: '12.6 states its own status codes'
+    - to: cpg-9-3
+      why: 'Names haemorrhagic stroke only for fentanyl before ketamine in RSI; 12.6 gives no airway care'
+  cutFirst: [cpg-12-7, cpg-13-9]
+
+cpg-12-7: # 12.7 TIA (Transient Ischaemic Attack)
+  batch: 9
+  tiles:
+    - to: cpg-12-6
+      label: used-together
+      reason: "Any sign that persists makes it a stroke: 12.6's FAST, PASTA and last known well time decide a stroke hospital at status two"
+      words:
+        - {
+            in: cpg-12-7,
+            text: "Treat using the 'stroke' guideline if the patient has any signs or symptoms of stroke that persist",
+          }
+        - {
+            in: cpg-12-6,
+            text: 'Designate the patient as status two and transport to a designated stroke hospital',
+          }
+  medicines: []
+  notes:
+    - '12.7 gives no medicine'
+    - 'One tile: 12.7 is the boundary of 12.6, and its only other care is the same-day doctor rule it holds itself (principle 1: fewer strong links)'
+  leftOut:
+    - to: cpg-5-3
+      why: '12.6 excludes hypoglycaemia because its stroke-like signs can persist for hours after treatment, but 12.7 names no mimic (principle 4); the 12.6 tile leads there'
+      closeCall: true
+    - to: cpg-5-8
+      why: 'As 5.3, for postictal signs'
+      closeCall: true
+    - to: cpg-13-8
+      why: 'Another transient event, but 12.7 never names loss of consciousness (principle 4)'
+    - to: cpg-1-6
+      why: '12.7 holds its own referral rule: a doctor the same day, primary care only with a confirmed appointment'
+    - to: cpg-3-4
+      why: 'Names TIA within three months only as a fibrinolysis checklist item'
+  cutFirst: []
+
+cpg-12-8: # 12.8 Inter-hospital Transfer for SCR (Stroke Clot Retrieval)
+  batch: 9
+  tiles:
+    - to: cpg-12-12
+      label: can-look-like-this
+      reason: 'Isolated swelling after alteplase is angioedema: hydrocortisone and nebulised adrenaline, never IM, and IV only for convincing anaphylaxis'
+      words:
+        - {
+            in: cpg-12-12,
+            text: 'Isolated oedema, particularly of the mouth and/or face in the absence of systemic signs of anaphylaxis is usually caused by angioedema and not anaphylaxis',
+          }
+        - {
+            in: cpg-12-8,
+            text: 'Do not administer adrenaline IM because it has no useful role in treating angioedema',
+          }
+        - {
+            in: cpg-12-8,
+            text: 'Do not administer adrenaline IV unless there are convincing signs of anaphylaxis',
+          }
+    - to: cpg-3-5
+      label: similar
+      reason: 'Same labetalol infusion and 140–160 target after fibrinolysis, but STEMI starts with an opiate and GTN SL, which 12.8 forbids'
+      words:
+        - { in: cpg-3-5, text: 'Administer 0.4 - 0.8 mg of GTN SL every five minutes' }
+        - { in: cpg-12-8, text: 'Do not use GTN SL in this setting' }
+        - { in: cpg-3-5, text: 'maintain a systolic BP of 140-160 mmHg' }
+    - to: cpg-3-18
+      label: similar
+      reason: 'Same handover and labetalol infusion, but dissection is treated above SBP 120 to a 100–120 target, with a heart rate target too'
+      words:
+        - {
+            in: cpg-12-8,
+            text: 'commence treatment with labetalol to maintain a systolic BP of 140-160 mmHg',
+          }
+        - { in: cpg-3-18, text: 'maintain a target systolic BP of 100-120 mmHg' }
+  medicines:
+    - { page: cpg-14-24 }
+    - { page: cpg-14-20 }
+    - { page: cpg-14-3 }
+    - { name: Alteplase, noPage: true }
+  notGiven:
+    - medicine: cpg-14-17
+      reason: "after fibrinolysis for stroke: it may cause a rapid fall in BP which may worsen brain ischaemia (12.8's words)"
+      words:
+        - {
+            in: cpg-12-8,
+            text: 'Do not use GTN SL in this setting because it may be associated with a rapid fall in BP which may worsen brain ischaemia',
+          }
+  notes:
+    - 'Alteplase is a chip marked no medicine page: 12.8 continues the infusion started at the referring hospital until it is complete and stops it for set signs, so it is given here (principle 7, RL-AH). Close call: 3.18 left blood out because the CPGs never call blood a medicine; alteplase is one. Tenecteplase (14.45) is a different fibrinolytic and not a chip'
+    - 'Adrenaline is a chip (5 mg nebulised for stridor or airway concern); "do not administer adrenaline IM" and IV only for convincing anaphylaxis are carried by the 12.12 tile, not a line, as on 2.6 (principle 7). Close call: a line "Not given here: Adrenaline IM, for angioedema after fibrinolysis: no useful role, and it risks haemorrhage" was the other option'
+    - 'Hydrocortisone is supplied by the referring hospital unless ambulance personnel carry it; 14.20 lists this angioedema as its first indication'
+    - 'The three labetalol transfers (3.5, 3.18, 12.8) link to each other as in batch 2'
+  leftOut:
+    - to: cpg-12-6
+      why: "The same patient before CT, but 12.6 holds no fibrinolysis care, and 12.8 states its own rule for a patient not given fibrinolysis (clinical advice), the same as 12.6's (principle 3)"
+      closeCall: true
+    - to: cpg-2-6
+      why: "Holds angioedema's features and the same nebulised adrenaline, but 12.8 states its own 5 mg dose and the 12.12 tile carries the IM and IV rule (principle 3)"
+      closeCall: true
+    - to: cpg-9-3
+      why: '12.8 holds the warning that matters: RSI with extreme caution, as intubation is likely to be difficult (RL-AA)'
+    - to: cpg-13-6
+      why: "Sudden headache is one of 12.8's own signs of intracranial haemorrhage, which stop the alteplase"
+    - to: cpg-12-15
+      why: '12.8 sends severe bleeding to clinical advice, and 12.15 never names fibrinolysis'
+    - to: cpg-3-4
+      why: 'Another fibrinolytic, given at the scene for STEMI; 3.5 is the closer transfer (principle 5)'
+    - to: cpg-8-4
+      why: 'The same labetalol infusion and target, but not a transfer; the Similar group is the three transfers'
+    - to: cpg-1-9
+      why: '12.8 lists what the handover must include'
+  cutFirst: [cpg-3-18]
+
+cpg-13-6: # 13.6 Headache
+  batch: 9
+  tiles:
+    - to: cpg-1-18
+      label: used-together
+      reason: "13.6 takes only 1.18's oral doses: paracetamol 1–1.5 g and ibuprofen 400–600 mg by weight; 1.18 sends headache back here"
+      words:
+        - {
+            in: cpg-13-6,
+            text: "Administer paracetamol and/or ibuprofen PO as per the 'analgesia' guideline",
+          }
+        - { in: cpg-1-18, text: '1.5 g PO for an adult weighing greater than 80 kg' }
+        - { in: cpg-1-18, text: '600 mg PO for an adult weighing greater than 80 kg' }
+    - to: cpg-12-5
+      label: used-together
+      reason: "13.6 sends you there for ondansetron: 8 mg IV once, or 4 mg IM; 12.5's droperidol is 0.625 mg, half 13.6's headache dose"
+      words:
+        - {
+            in: cpg-13-6,
+            text: "Administer ondansetron as per the 'nausea and vomiting' guideline",
+          }
+        - { in: cpg-12-5, text: 'Administer 8 mg of ondansetron IV once for an adult' }
+        - { in: cpg-12-5, text: 'Consider administering 0.625 mg droperidol IV/IM' }
+    - to: cpg-8-4
+      label: used-together
+      reason: '13.6 sends suspected pre-eclampsia there: contact the LMC for urgent assessment, and seek advice above SBP 160 or DBP 110'
+      words:
+        - { in: cpg-13-6, text: 'Headache during pregnancy is a potential sign of pre-eclampsia' }
+        - {
+            in: cpg-8-4,
+            text: 'If pre-eclampsia is suspected, contact the LMC directly and arrange for an urgent assessment to occur',
+          }
+        - {
+            in: cpg-8-4,
+            text: 'Seek clinical advice if the patient has a systolic blood pressure greater than 160 mmHg',
+          }
+    - to: cpg-12-6
+      label: can-look-like-this
+      reason: 'Sudden severe headache with focal signs may be a bleed: 12.6 applies even if haemorrhagic stroke is suspected, and opiates are then allowed'
+      words:
+        - {
+            in: cpg-13-6,
+            text: 'Intracerebral haemorrhage usually presents with sudden onset of severe headache and focal neurological signs',
+          }
+        - { in: cpg-12-6, text: 'Follow this guideline even if haemorrhagic stroke is suspected' }
+        - {
+            in: cpg-13-6,
+            text: 'may be administered if the headache has a secondary cause such as presumed subarachnoid haemorrhage or intracerebral haemorrhage',
+          }
+    - to: cpg-4-9
+      label: can-look-like-this
+      reason: "Headache after a blow to the head is concussion, not 13.6's: 4.9's red flags (any loss of consciousness, repeated vomiting) send it to ED"
+      words:
+        - {
+            in: cpg-13-6,
+            text: 'Do not use this guideline if the headache is thought to be secondary to another underlying cause such as meningitis or concussion',
+          }
+        - { in: cpg-4-9, text: 'Assess for symptoms of concussion such as headache and nausea' }
+        - { in: cpg-4-9, text: 'Loss of consciousness at any time' }
+        - { in: cpg-4-9, text: 'More than one episode of vomiting' }
+    - to: cpg-6-3
+      label: can-look-like-this
+      reason: "Meningitis pain comes on more slowly, is constant and persists; 6.3: not usually time critical, antibiotics only on 6.2's criteria"
+      words:
+        - { in: cpg-13-6, text: 'The symptoms of meningitis are similar to those of migraine' }
+        - {
+            in: cpg-6-3,
+            text: 'Meningitis is not usually time critical in terms of commencing antibiotic treatment',
+          }
+      closeCall: 'Meningitis is one paragraph of 6.3, whose subject is meningococcal septicaemia; kept because 13.6 names meningitis in its exclusion and red flags, and only 6.3 says whether to give antibiotics (principle 3)'
+    - to: cpg-13-9
+      label: similar
+      reason: 'Same droperidol 1.25 mg, ondansetron, fluid and red-flag referral; 13.9 gives droperidol to every patient, and counts headache as a red flag'
+      words:
+        - { in: cpg-13-6, text: 'Administer droperidol 1.25 mg IV/IM if headache is severe' }
+        - { in: cpg-13-9, text: 'Administer droperidol 1.25 mg IV/IM' }
+  medicines:
+    - { page: cpg-14-11 }
+    - { page: cpg-14-35 }
+    - { page: cpg-14-37 }
+    - { page: cpg-14-21 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { name: Oxygen, noPage: true }
+  notGiven:
+    - medicine: cpg-14-13
+      reason: "for primary headache: opiates should not be administered, but may be if the headache has a secondary cause such as presumed subarachnoid or intracerebral haemorrhage (13.6's words)"
+      words:
+        - { in: cpg-13-6, text: 'Do not administer an opiate or methoxyflurane' }
+        - { in: cpg-13-6, text: 'Opiates should not be administered for primary headache' }
+    - medicine: cpg-14-32
+      reason: 'as Fentanyl'
+      words:
+        - { in: cpg-13-6, text: 'Opiates should not be administered for primary headache' }
+    - medicine: cpg-14-29
+      reason: "it does not have a role in treating primary headache syndromes (13.6's words)"
+      words:
+        - {
+            in: cpg-13-6,
+            text: 'Methoxyflurane does not have a role in treating primary headache syndromes',
+          }
+    - medicine: cpg-14-21
+      reason: 'with signs of dehydration: it can worsen renal impairment (its own page, 14.21), although 13.6 gives paracetamol and/or ibuprofen and names dehydration as a reason for fluid'
+      words:
+        - {
+            in: cpg-14-21,
+            text: 'The presence of sepsis, dehydration, shock or clinically significant bleeding',
+          }
+        - { in: cpg-13-6, text: 'or has signs of dehydration' }
+      closeCall: "A chip's own page against a situation 13.6 names (RL-AO), as 1.18's ibuprofen line; 13.6 does not pair ibuprofen with dehydration itself"
+  notes:
+    - 'Ondansetron is a chip given through 12.5, and paracetamol and ibuprofen through 1.18, because 13.6 sends you there for them (principle 7)'
+    - 'Oxygen is a chip (no medicine page): 15 L/min by reservoir mask for 15-20 minutes for cluster headache, a use no other guideline holds'
+    - 'Tramadol gets no line: 13.6 takes only paracetamol and ibuprofen from 1.18, and whether its "no opiate" covers tramadol would rest on 14.46''s "including opiate receptor stimulation", as on 14.33 (close call)'
+    - 'Ibuprofen in pregnancy stays on its page: 13.6 sends headache in pregnancy to 8.4 (RL-AO)'
+    - '13.6 is defined by what it excludes, so its contrasts are the secondary headaches that have their own guideline (seven tiles; the grouping is the point, principle 1)'
+  leftOut:
+    - to: cpg-12-1
+      why: "Headache from hypertension in chronic spinal cord impairment, treated there with opiates, but 13.6 never names it: the contrast belongs on 12.1's list (principle 4)"
+      closeCall: true
+    - to: cpg-6-10
+      why: 'Fever with severe headache or neck stiffness is a red flag there too; 6.3 holds the meningitis antibiotic rule (principle 3)'
+    - to: cpg-6-2
+      why: "6.3 sends meningitis antibiotics to 6.2's criteria; covered by the 6.3 tile (principle 3)"
+    - to: cpg-5-4
+      why: "Headache is the first symptom of CO poisoning, but neither guideline names the other (as on 5.4's list, principle 4)"
+      closeCall: true
+    - to: cpg-4-10
+      why: 'Covered by the 4.9 tile, whose red flags lead there (principle 3)'
+    - to: cpg-1-19
+      why: '13.6 names no chronic pain; 1.18 sends you to both (principle 4)'
+    - to: cpg-12-8
+      why: 'Sudden headache as a sign of bleeding after fibrinolysis is transfer care 12.8 holds whole'
+    - to: cpg-1-6
+      why: '13.6 holds its own red-flag referral and worsening advice'
+  cutFirst: [cpg-6-3, cpg-13-9]
+
+cpg-13-9: # 13.9 Vertigo
+  batch: 9
+  tiles:
+    - to: cpg-12-6
+      label: used-together
+      reason: 'Suspected cerebellar stroke, which FAST can miss, goes to a designated stroke hospital, with clinical advice if that bypasses another hospital'
+      words:
+        - {
+            in: cpg-13-9,
+            text: 'Cerebellar stroke is less common but much more serious and can easily be missed',
+          }
+        - {
+            in: cpg-12-6,
+            text: 'If an acute posterior circulation stroke is confidently suspected the patient should be transported to a designated stroke hospital',
+          }
+        - {
+            in: cpg-12-6,
+            text: 'Personnel should seek clinical advice if transport to a designated stroke hospital will bypass another hospital',
+          }
+    - to: cpg-12-5
+      label: used-together
+      reason: "13.9 sends you there for ondansetron: 8 mg IV once, or 4 mg IM; 12.5's droperidol is 0.625 mg, half 13.9's dose"
+      words:
+        - {
+            in: cpg-13-9,
+            text: "Administer ondansetron as per the 'nausea and vomiting' guideline",
+          }
+        - { in: cpg-12-5, text: 'Administer 8 mg of ondansetron IV once for an adult' }
+        - { in: cpg-12-5, text: 'Consider administering 0.625 mg droperidol IV/IM' }
+    - to: cpg-13-6
+      label: similar
+      reason: 'Same droperidol 1.25 mg, ondansetron, fluid and red-flag referral; 13.6 gives droperidol only if severe, and adds oral analgesia'
+      words:
+        - { in: cpg-13-9, text: 'Administer droperidol 1.25 mg IV/IM' }
+        - { in: cpg-13-6, text: 'Administer droperidol 1.25 mg IV/IM if headache is severe' }
+  medicines:
+    - { page: cpg-14-11 }
+    - { page: cpg-14-35 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+  notes:
+    - 'The Epley manoeuvre is a procedure, not a medicine'
+    - 'Ondansetron is a chip given through 12.5 (principle 7)'
+    - '13.9 holds its own tests for telling cerebellar stroke from BPPV and vestibular neuritis (nystagmus, finger-nose test), so the 12.6 tile names only where the stroke goes'
+  leftOut:
+    - to: cpg-4-9
+      why: '4.9 also uses the finger-nose test, but 13.9 names only "recent trauma, especially head or neck injury" as a red flag, not concussion (principle 4)'
+      closeCall: true
+    - to: cpg-13-8
+      why: '13.9 separates vertigo from light-headedness, but 13.8 is for loss of consciousness and neither names the other (principle 4)'
+    - to: cpg-12-7
+      why: '13.9 names no transient symptoms'
+    - to: cpg-1-6
+      why: '13.9 holds its own red-flag referral and worsening advice'
+  cutFirst: [cpg-13-6]
+
+cpg-13-8: # 13.8 Transient Loss of Consciousness
+  batch: 9
+  tiles:
+    - to: cpg-5-8
+      label: can-look-like-this
+      reason: 'Rhythmic jerking, tongue biting or confusion beyond a few minutes point to a seizure: 5.8 sends a first seizure to ED'
+      words:
+        - {
+            in: cpg-13-8,
+            text: 'rhythmic jerking movements or more than brief abnormal movements suggest a seizure may have occurred',
+          }
+        - {
+            in: cpg-13-8,
+            text: 'Tongue biting and/or urinary incontinence suggest a seizure has occurred',
+          }
+        - { in: cpg-5-8, text: 'if this is the first time they have had a seizure' }
+    - to: cpg-3-12
+      label: can-look-like-this
+      reason: "Benign syncope's bradycardia is brief and recovers lying down; a persistent rate under 50 is a feature of concern, and 3.12 treats below 40 with compromise"
+      words:
+        - {
+            in: cpg-13-8,
+            text: 'Benign syncope is due to a brief fall in cardiac output, usually associated with bradycardia',
+          }
+        - { in: cpg-13-8, text: 'A persistent heart rate of less than 50/minute' }
+        - {
+            in: cpg-3-12,
+            text: 'Initiate treatment if the heart rate is less than 40/minute and there is moderate or severe cardiovascular compromise',
+          }
+    - to: cpg-8-5
+      label: can-look-like-this
+      reason: 'Pregnancy is a red flag: syncope in early pregnancy goes to ED, and a bleeding ectopic may not cause tachycardia'
+      words:
+        - { in: cpg-8-5, text: 'Syncope has occurred' }
+        - {
+            in: cpg-8-5,
+            text: 'Some patients may not become tachycardic despite significant hypovolaemia',
+          }
+        - { in: cpg-13-8, text: 'usually associated with bradycardia' }
+      clinicalKnowledge: true
+      closeCall: '13.8 names "Pregnant" only as a red flag, not ectopic pregnancy; 8.5 names syncope and vagal slowing of the heart in ectopic pregnancy, which is what makes it look like benign syncope (principle 4, RL-AF)'
+  medicines: []
+  notes:
+    - '13.8 gives no medicine'
+    - '13.8 is a red- and orange-flag referral guideline, so its tiles are the causes it warns about whose care lives elsewhere; 5.8 and 3.12 left 13.8 out of their own lists so the contrast would sit here'
+  leftOut:
+    - to: cpg-3-7
+      why: 'A dysrhythmia still present is graded through 3.7, but 13.8 uses "any dysrhythmia" only as an ECG feature of concern that sends the patient to ED (principle 4)'
+      closeCall: true
+    - to: cpg-5-3
+      why: 'The commonest reason not to wake quickly, but 13.8 names only a neurological cause for slow recovery (principle 4)'
+      closeCall: true
+    - to: cpg-4-9
+      why: 'Loss of consciousness is a 4.9 red flag after a head strike, but 13.8 names only "clinically significant injury" (principle 4)'
+      closeCall: true
+    - to: cpg-3-3
+      why: 'ST elevation is one ECG feature of concern sending the patient to ED; 13.8 needs no STEMI criteria (principle 1)'
+    - to: cpg-13-3
+      why: "Sends a fall from loss of consciousness here; the link belongs on 13.3's list (principle 3)"
+    - to: cpg-12-16
+      why: 'Names syncope among adrenal crisis signs; 13.8 never names adrenal insufficiency'
+    - to: cpg-12-12
+      why: "Fainting is one anaphylaxis sign; 13.8 never names it (as on 12.12's list)"
+    - to: cpg-1-17
+      why: '13.8 defines postural hypotension itself'
+  cutFirst: [cpg-8-5]
+
+cpg-12-1: # 12.1 Autonomic Dysreflexia
+  batch: 9
+  tiles:
+    - to: cpg-12-2
+      label: used-together
+      reason: "The commonest stimulus is a full bladder: 12.2's checks of bag and tubing, then a flush, but straight to transport if septic"
+      words:
+        - { in: cpg-12-1, text: 'Bladder distension, for example from a blocked urinary catheter' }
+        - { in: cpg-12-2, text: 'Drainage bag is below pubic height' }
+        - {
+            in: cpg-12-2,
+            text: 'Recommend transport to a medical facility without further intervention if clinically significant signs of sepsis are present',
+          }
+    - to: cpg-3-12
+      label: can-look-like-this
+      reason: "Bradycardia here is a reflex to the hypertension, treated by its cause; 3.12 sends bradycardia secondary to another condition to that condition's guideline"
+      words:
+        - {
+            in: cpg-12-1,
+            text: 'Bradycardia. This occurs as a reflex cardiovascular response to hypertension',
+          }
+        - {
+            in: cpg-3-12,
+            text: 'Refer to the relevant guideline if the bradycardia is suspected to be secondary to another clinical condition',
+          }
+    - to: cpg-13-6
+      label: can-look-like-this
+      reason: 'Headache with chronic cord impairment and high BP is dysreflexia: opiates are given here, which 13.6 withholds for primary headache'
+      words:
+        - { in: cpg-12-1, text: 'Headache. This occurs as a result of the hypertension' }
+        - { in: cpg-12-1, text: 'even if the patient cannot feel pain' }
+        - { in: cpg-13-6, text: 'Do not administer an opiate or methoxyflurane' }
+      clinicalKnowledge: true
+      closeCall: 'Neither guideline names the other; 12.1 names headache as a sign, and the same medicine used in opposite ways is the contrast (principle 4, RL-AF)'
+    - to: cpg-3-5
+      label: similar
+      reason: 'The same steps and target: an opiate, GTN SL every five minutes, then labetalol to SBP 140–160; 3.5 starts above 180 after fibrinolysis'
+      words:
+        - {
+            in: cpg-3-5,
+            text: 'Ensure an opiate has been administered IV and be generous with dosing',
+          }
+        - { in: cpg-3-5, text: 'If the systolic BP is greater than 180 mmHg' }
+        - {
+            in: cpg-12-1,
+            text: 'If the patient remains symptomatic with a systolic BP greater than 160 mmHg',
+          }
+  medicines:
+    - { page: cpg-14-13 }
+    - { page: cpg-14-32 }
+    - { page: cpg-14-17 }
+    - { page: cpg-14-24 }
+    - { name: "The patient's own enema", noPage: true }
+  notGiven:
+    - medicine: cpg-14-24
+      reason: 'with bradycardia: labetalol will further reduce the heart rate (its own page), yet 12.1 names bradycardia as a usual sign of dysreflexia and gives labetalol'
+      words:
+        - { in: cpg-14-24, text: 'Bradycardia. Labetalol will further reduce the heart rate' }
+        - {
+            in: cpg-12-1,
+            text: 'Bradycardia. This occurs as a reflex cardiovascular response to hypertension',
+          }
+      closeCall: 'A chip''s own page against a situation 12.1 names (RL-AO), but as a "Not given here" line it reads against 12.1''s own treatment, as with 3.18 in batch 2; possibly an item for the report to the CPG authors (Later, RL-AL) instead'
+  reversal:
+    medicine: cpg-14-33
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - 'Fentanyl and morphine are given "even if the patient cannot feel pain"; both pages list autonomic dysreflexia'
+    - 'Reversal line: if opiates cause too much effect, Naloxone (RL-AP)'
+    - "The patient's own enema is a chip marked no medicine page, as the patient's own medicines in 2.1 and 5.8: personnel may give it if no caregiver is there (close call: it treats the stimulus, not the dysreflexia)"
+    - 'GTN IV is not a chip: 12.1 names it only in its transport rule ("GTN IV or labetalol IV is administered") and never gives it, and 14.50 lists only cardiogenic pulmonary oedema (close call)'
+    - "GTN's contraindication below 40/minute stays on its page: 12.1 names bradycardia without a rate (RL-AO)"
+  leftOut:
+    - to: cpg-4-16
+      why: 'Acute cord injury gives neurogenic shock (hypotension, vasodilation below the injury), the opposite of dysreflexia, but 12.1 never names it and the BP tells them apart (principle 4)'
+      closeCall: true
+    - to: cpg-12-8
+      why: "The same labetalol infusion and target, but no GTN; 3.5 shares 12.1's whole sequence (principle 5)"
+      closeCall: true
+    - to: cpg-3-18
+      why: 'The same labetalol infusion, but a different target and no GTN (principle 5)'
+    - to: cpg-8-4
+      why: 'Labour is a named stimulus and 8.4 uses the same labetalol from SBP 160, but 12.1 notes these women are usually admitted electively, and 8.4 is for seizures (principle 4)'
+    - to: cpg-1-18
+      why: '12.1 holds its own opiate doses'
+    - to: cpg-4-11
+      why: 'Fractures are named only as a stimulus'
+    - to: cpg-4-4
+      why: 'Burns are named only as a stimulus'
+    - to: cpg-7-1
+      why: 'Children: 12.1 says seek clinical advice'
+  cutFirst: [cpg-13-6, cpg-3-5]
