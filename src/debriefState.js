@@ -3,12 +3,19 @@
  * debrief from the mentoring page, saving it to the pair's mentoring space and to this person's
  * own log, deleting it, and keeping this person's log in step with every debrief of their pairs
  * (the other person's included). The patient details stay on each phone (SK-K).
- * Depends on state.js, supabaseData.js, skillsLog.js, skillsLogState.js, debriefLog.js,
+ * Depends on state.js, supabaseData.js, skillsLog.js, quizState.js, skillsLogState.js, debriefLog.js,
  * mentoring/items.js and constants.js.
  */
 import { state } from './state.js';
-import { readAllRows, changeRows, SignedOutError, DatabaseRefusedError } from './supabaseData.js';
+import {
+  readAllRows,
+  changeRows,
+  callDatabaseFunction,
+  SignedOutError,
+  DatabaseRefusedError,
+} from './supabaseData.js';
 import { syncedRecord, lastRole } from './skillsLog.js';
+import { getQuizSettings } from './quizState.js';
 import {
   startDraft,
   logEntries,
@@ -20,6 +27,7 @@ import {
   linkedGuidelineIds,
   guidelineFlags,
   learnGuidelineIds,
+  newLearnIds,
   addNewToLearn,
 } from './skillsLogState.js';
 import {
@@ -62,7 +70,11 @@ export function debriefFailure(error) {
 const itemAddress = (id) => `mentoring_items?id=eq.${encodeURIComponent(id)}`;
 
 /** This person's own entries' role, for a debrief they have not saved with a role of their own. */
-const ownRole = () => lastRole(logEntries().filter((entry) => !entry.debrief));
+const ownRole = () =>
+  lastRole(
+    logEntries().filter((entry) => !entry.debrief),
+    getQuizSettings().practiceLevel,
+  );
 
 /**
  * Opens the form for the debrief named in `address` (SK-AK): a new one for the pair, or a saved
@@ -154,11 +166,30 @@ function draftBody(draft) {
 }
 
 /**
+ * Puts a debrief's new guidelines to learn in the other person's Learn next too (AC-H), through
+ * the database function the mentoring card's buttons use; their app picks it up at its next sync.
+ */
+async function addToOthersLearn(draft, ids) {
+  if (!ids.length) return;
+  const { side, mentorId, menteeId } = draft.debrief;
+  const other = side === 'mentor' ? menteeId : mentorId;
+  try {
+    await callDatabaseFunction(
+      'add_to_learn',
+      { person: other, guideline_ids: ids },
+      state.trackerKey,
+    );
+  } catch {
+    // Safe: the debrief is saved, and its Mentoring card's buttons still add them for either.
+  }
+}
+
+/**
  * Saves the debrief (SK-AK): to the pair's mentoring space when anything shared changed (or to
- * confirm it, for a mentor), then to this person's log, with their patient details on this phone
- * and the new guidelines to learn in their own Learn next (SK-AL). A mentor's save confirms it; a mentee's change waits
- * for the mentor again. Resolves the number of guidelines Learn next had no room for; rejects
- * when the database could not be reached.
+ * confirm it, for a mentor), then to this person's log, with their patient details on this phone;
+ * its new guidelines to learn go into both people's Learn next (SK-AL, AC-H). A mentor's save
+ * confirms it; a mentee's change waits for the mentor again. Resolves the number of guidelines
+ * this person's Learn next had no room for; rejects when the database could not be reached.
  */
 export async function saveDebrief() {
   const draft = state.skillDraft;
@@ -179,6 +210,7 @@ export async function saveDebrief() {
   const entryId = debriefEntryId(item.id);
   writeEntry(entryId, JSON.stringify(entryFromDebrief(item, me, { keptRole: draft.role })));
   savePatient(entryId, { ...draft.patient });
+  await addToOthersLearn(draft, newLearnIds(draft));
   const missed = addNewToLearn(draft);
   state.skillDraft = null;
   return missed;

@@ -677,6 +677,18 @@ body:has(.tab-bar) {
   box-shadow: var(--shadow-card);
   color: var(--colour-text);
 }
+/* The verbal scenarios that use a guideline, below its quiz card (AC-F). */
+.scenario-links__title {
+  margin: 1.2rem 0 0;
+  font-size: 1.1rem;
+}
+.scenario-links__title ~ .scenario-fold {
+  margin-top: 0.6rem;
+}
+a.quiz-link--bottom {
+  color: inherit;
+  text-decoration: none;
+}
 .quiz-link--bottom .quiz-link__arrow {
   margin-left: auto;
   color: var(--colour-muted);

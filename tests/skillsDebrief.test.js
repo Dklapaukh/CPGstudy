@@ -60,6 +60,7 @@ const items = [
   },
 ];
 const itemRequests = [];
+const learnRequests = []; // add_to_learn calls (AC-H)
 const links = [{ person: DANA, name: 'Dana', relation: 'mentor' }];
 const accounts = fakeAccountDatabase([KIM]);
 accounts.rowsOf(KIM.userId).seed = { s: 'i', n: '', t: 1 }; // an account already set up
@@ -69,6 +70,10 @@ function answer(path, options) {
   const method = options.method || 'GET';
   if (path.startsWith('rest/v1/rpc/my_mentor_links')) {
     return reply(200, links);
+  }
+  if (path.startsWith('rest/v1/rpc/add_to_learn')) {
+    learnRequests.push(JSON.parse(options.body));
+    return reply(200, 1);
   }
   if (!path.startsWith('rest/v1/mentoring_items')) return accounts.answer(path, options);
   const body = options.body ? JSON.parse(options.body) : null;
@@ -172,7 +177,14 @@ test('a new debrief from Mentoring: done by either, saved once for both, waits f
   const box = $('[data-skills-text="debrief-note"]');
   box.value = 'Arrest at the gym';
   box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await tap($('[data-action="skills-guidelines-open"]'));
+  await tap($('[data-action="skills-learn-toggle"][data-guideline="cpg-3-14"]'));
   await tap($('[data-action="skills-save"]'), 60);
+  assert.deepEqual(
+    learnRequests,
+    [{ person: DANA, guideline_ids: ['cpg-3-14'] }],
+    'the guidelines to learn go into Dana’s Learn next too (AC-H)',
+  );
   const posted = itemRequests.find((request) => request.method === 'POST');
   assert.equal(posted.body.kind, 'debrief');
   assert.equal(posted.body.done, false, 'a mentee’s debrief waits for the mentor');

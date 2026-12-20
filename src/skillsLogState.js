@@ -8,7 +8,7 @@
 import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
 import { nextTimestamp } from './logic.js';
-import { cardsAtLevel } from './quizState.js';
+import { cardsAtLevel, getQuizSettings } from './quizState.js';
 import { addToQueue } from './queue.js';
 import { getQueue, saveQueue } from './queueState.js';
 import { guidelineById } from './guidelines.js';
@@ -122,7 +122,7 @@ export function startDraft({
     entryId: '',
     type,
     at: Date.now(),
-    role: lastRole(logEntries()),
+    role: lastRole(logEntries(), getQuizSettings().practiceLevel),
     crew: 'oncare',
     setting: '',
     assessor: false,
@@ -476,13 +476,17 @@ export const draftHasContent = (draft) =>
   learnGuidelineIds(draft).length > 0 ||
   Boolean(draft.debrief && draft.debrief.notes.some((note) => note.text.trim()));
 
+/** The draft's guidelines to learn that the entry did not have when opened (SK-AL). */
+export const newLearnIds = (draft) =>
+  learnGuidelineIds(draft).filter((id) => !draft.savedLearn.includes(id));
+
 /**
  * Puts the draft's guidelines to learn in Learn next (SK-I, SK-AL), only those new since the
  * entry was opened (so editing never brings back one already ticked off), and returns how many
  * did not fit.
  */
 export function addNewToLearn(draft) {
-  const toLearn = learnGuidelineIds(draft).filter((id) => !draft.savedLearn.includes(id));
+  const toLearn = newLearnIds(draft);
   const queue = getQueue();
   const newQueue = addToQueue(queue, toLearn);
   if (newQueue.length !== queue.length) saveQueue(newQueue);

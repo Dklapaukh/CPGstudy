@@ -266,6 +266,8 @@ export const DEBRIEF_TEXTS = [
   ['takeaway', 'Learner’s take-away', 'In the learner’s words: one thing they will do next time'],
 ];
 export const SCENARIO_HASH_PREFIX = 'scenario-';
+// Verbal scenarios shown as cards on a guideline page before the rest fold (AC-F).
+export const SCENARIO_LINKS_SHOWN = 3;
 // A scenario opened for a mentee, from their page in the manager view: #scenario-<id>/for/<their
 // account id>. Finish then starts on saving the run to them (MV-M).
 export const RUN_FOR_MARKER = '/for/';
@@ -542,17 +544,27 @@ export const ENTRY_TYPE_NAMES = {
   scenario: { tab: 'Verbal scenario', count: 'talked through', filter: 'Talked through' },
   sim: { tab: 'Simulation', count: 'practised', filter: 'Practised' },
 };
-// Roles (SK-D) and the 1.1 practice level whose scope each works in, for medicine doses: a
-// graduate, a supervised paramedic and an ECP work in the Paramedic column (SK-P).
+// Roles (SK-D) and the 1.1 practice level (ATP) whose scope each works in, for medicine doses
+// (SK-P, AC-E): a role is not an ATP. A graduate becomes an EMT during the grad year and a
+// supervised paramedic stays one until the paramedic assessment, so both get the EMT column; an
+// ECP works in the Paramedic column.
 export const SKILL_ROLES = [
-  { id: 'graduate', name: 'Graduate', level: 'Paramedic' },
-  { id: 'supervised', name: 'Supervised Paramedic', level: 'Paramedic' },
+  { id: 'graduate', name: 'Graduate', level: 'EMT' },
+  { id: 'supervised', name: 'Supervised Paramedic', level: 'EMT' },
   { id: 'paramedic', name: 'Paramedic', level: 'Paramedic' },
   { id: 'icp', name: 'ICP', level: 'ICP' },
   { id: 'ccp', name: 'CCP', level: 'CCP' },
   { id: 'ecp', name: 'ECP', level: 'Paramedic' },
 ];
 export const DEFAULT_SKILL_ROLE = 'paramedic';
+// The role a first entry starts on from Settings › Practice level (ATP) (AC-E): Paramedic, ICP
+// and CCP are the same as roles; an EMT is most likely a graduate. Any other level: the default.
+export const ROLE_FOR_PRACTICE_LEVEL = {
+  EMT: 'graduate',
+  Paramedic: 'paramedic',
+  ICP: 'icp',
+  CCP: 'ccp',
+};
 // On a Job (SK-E, amended 17 Dec 2026): on care, or the offsider, who is not in charge but
 // mentoring the one on care.
 export const CREW_POSITIONS = [

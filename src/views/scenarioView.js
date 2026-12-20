@@ -61,9 +61,12 @@ const shownSets = liveSets(
 /** The scenario with this id, or undefined. */
 export const scenarioById = (id) => shownScenarios.find((scenario) => scenario.id === id);
 
+/** The scenarios that use a guideline, in list order (AC-F). */
+export const scenariosForGuideline = (id) =>
+  shownScenarios.filter((scenario) => scenario.guidelines.includes(id));
+
 /** The first scenario that uses a guideline, or undefined (case-mix gaps, SK-AC). */
-export const scenarioForGuideline = (id) =>
-  shownScenarios.find((scenario) => scenario.guidelines.includes(id));
+export const scenarioForGuideline = (id) => scenariosForGuideline(id)[0];
 
 /** The scenario named by an address like "scenario-long-lie", or undefined. */
 export const scenarioFromHash = (hash) =>

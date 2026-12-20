@@ -2063,6 +2063,14 @@ test('Scenarios open from Activities; a guideline opened from one links back to 
   dom.window.location.hash = '#cpg-13-3';
   await sleep(30);
   assert.equal($('.back-link').textContent, '‹ All guidelines', 'the link back is forgotten');
+  assert.ok(
+    $$('.quiz-link.family--scenarios').some(
+      (link) =>
+        link.getAttribute('href') === '#scenario-long-lie' && link.textContent.includes('Long lie'),
+    ),
+    'a guideline page lists the verbal scenarios that use it (AC-F)',
+  );
+  assert.equal($('.scenario-links__title').textContent, 'Verbal scenarios with this guideline');
   dom.window.location.hash = '#scenario-transmission-gully-crash';
   await sleep(30);
   assert.equal($$('.scenario-patient').length, 3, 'each patient of a multi-patient scenario');

@@ -3,7 +3,7 @@
  * then the status buttons and notes, then the review queue and related guidelines.
  * Drawn from the state. Depends on state.js, guidelines.js, logic.js, comments.js, templates.js.
  */
-import { scenarioById } from './scenarioView.js';
+import { scenarioById, scenariosForGuideline } from './scenarioView.js';
 import { state, saveSession } from '../state.js';
 import { guidelines } from '../guidelines.js';
 import { getStatus, escapeHtml, formatUpdatedDate, nextTimestamp, markedTime } from '../logic.js';
@@ -26,8 +26,10 @@ import {
   TAB,
   ACTIVITY_FAMILY,
   ALL_PRACTICE_LEVELS,
+  SCENARIO_LINKS_SHOWN,
 } from '../constants.js';
 import { tabBarHtml } from './tabBar.js';
+import { scenarioHref, foldHtml } from './scenarioMarkup.js';
 
 const app = document.getElementById('app');
 const byId = (id) => document.getElementById(id);
@@ -98,6 +100,29 @@ function quizLinkHtml(guidelineId) {
     data-action="quiz-this-guideline">${quizIconHtml('book')}<span class="activity-row__text"><b>Quiz this guideline</b>
     <small>Steps, numbers and decisions</small></span>
     <span class="quiz-link__arrow" aria-hidden="true">›</span></button>`;
+}
+
+/** One verbal scenario as a card in the scenarios' colour, opening it (AC-F). */
+const scenarioLinkHtml = (scenario) =>
+  `<a class="quiz-link quiz-link--bottom family--${ACTIVITY_FAMILY.SCENARIOS}"
+    href="${scenarioHref(scenario)}">${quizIconHtml('pulse')}<span class="activity-row__text"><b>${escapeHtml(
+      scenario.title,
+    )}</b><small>Verbal scenario</small></span>
+    <span class="quiz-link__arrow" aria-hidden="true">›</span></a>`;
+
+/**
+ * The verbal scenarios that use this guideline (AC-F), below "Quiz this guideline": the first
+ * SCENARIO_LINKS_SHOWN as cards, any others folded under "n more". Nothing when none uses it.
+ */
+function scenarioLinksHtml(guidelineId) {
+  const found = scenariosForGuideline(guidelineId);
+  if (!found.length) return '';
+  const shown = found.slice(0, SCENARIO_LINKS_SHOWN).map(scenarioLinkHtml).join('');
+  const rest = found.slice(SCENARIO_LINKS_SHOWN);
+  const more = rest.length
+    ? foldHtml(`${rest.length} more`, rest.map(scenarioLinkHtml).join(''), false)
+    : '';
+  return `<h2 class="scenario-links__title">Verbal scenarios with this guideline</h2>${shown}${more}`;
 }
 
 /**
@@ -211,7 +236,7 @@ function progressSectionHtml(guideline, status) {
           placeholder="Notes for this guideline (what you covered, what to revisit)"
           >${escapeHtml(notes)}</textarea>
         <div class="save-hint"${notes ? '' : ' hidden'}><span id="updated-date">${updated}</span><span class="sync-status" hidden></span></div></div>
-      ${quizLinkHtml(guideline.id)}${testLinkHtml(guideline)}</section>`;
+      ${quizLinkHtml(guideline.id)}${testLinkHtml(guideline)}${scenarioLinksHtml(guideline.id)}</section>`;
 }
 
 /** Draws the guideline at `index` in the guideline list. */

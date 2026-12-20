@@ -158,12 +158,16 @@ test('entries read back newest first; deleted or foreign notes are skipped', () 
     [`${SKILL_LOG_ENTRY_PREFIX}b`, `${SKILL_LOG_ENTRY_PREFIX}a`],
   );
   assert.equal(lastRole(list), 'ccp');
+  assert.equal(lastRole(list, 'EMT'), 'ccp', 'the newest entry wins over Settings');
   assert.equal(lastRole([]), 'paramedic');
+  assert.equal(lastRole([], 'ICP'), 'icp', 'before any entry, the role of the ATP (AC-E)');
+  assert.equal(lastRole([], 'EMT'), 'graduate');
   assert.equal(parseRecord(''), null);
 });
 
-test('roles work in their 1.1 column; graduates and ECPs in Paramedic (SK-P)', () => {
-  assert.equal(levelForRole('graduate'), 'Paramedic');
+test('roles work in their ATP column: graduates and supervised in EMT, ECPs in Paramedic (AC-E)', () => {
+  assert.equal(levelForRole('graduate'), 'EMT');
+  assert.equal(levelForRole('supervised'), 'EMT');
   assert.equal(levelForRole('ecp'), 'Paramedic');
   assert.equal(levelForRole('icp'), 'ICP');
   assert.equal(levelForRole('nobody'), 'Paramedic');

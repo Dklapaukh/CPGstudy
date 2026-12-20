@@ -12,6 +12,7 @@ import {
   ENTRY_TYPE,
   SKILL_ROLES,
   DEFAULT_SKILL_ROLE,
+  ROLE_FOR_PRACTICE_LEVEL,
   CHILD_BAND,
   CHILD_AGE_BANDS,
   AVERAGE_MONTH_MS,
@@ -128,8 +129,12 @@ export function logEntriesFrom(entries) {
     .sort((a, b) => b.at - a.at);
 }
 
-/** The role of the newest entry, remembered for the next one (SK-D), or the default. */
-export const lastRole = (logEntries) => (logEntries[0] ? logEntries[0].role : DEFAULT_SKILL_ROLE);
+/**
+ * The role of the newest entry, remembered for the next one (SK-D); before any, the role that
+ * matches Settings › Practice level (ATP) (AC-E), else the default.
+ */
+export const lastRole = (logEntries, practiceLevel = '') =>
+  logEntries[0] ? logEntries[0].role : ROLE_FOR_PRACTICE_LEVEL[practiceLevel] || DEFAULT_SKILL_ROLE;
 
 /** The 1.1 practice level a role works in (SK-P). */
 export function levelForRole(roleId) {

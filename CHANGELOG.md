@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Owner's answers to the app check: a guideline page lists its verbal scenarios (AC-F); a debrief's guidelines
+  to learn go to both people's Learn next (AC-H); Graduate and Supervised use the EMT column, first role from ATP (AC-E).
 - 2026-12-20: Feature 35 docs: 5.5 Poisoning from Medicines worked example (eight tiles); contraindications written
   elsewhere get a "Not given here" line (RL-AI to RL-AL).
 - 2026-12-18: Docs for SK-AL, SK-AM and the app check (AC-I); four open questions from the check in plan 8.3
