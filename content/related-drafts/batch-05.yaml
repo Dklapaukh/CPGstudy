@@ -1,0 +1,765 @@
+# Batch 5, poisoning, metabolic and behaviour: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-05.yaml
+
+cpg-5-3: # 5.3 Hypoglycaemia
+  batch: 5
+  tiles:
+    - to: cpg-7-3
+      label: used-together
+      reason: '5.3 sends a newborn there: hypoglycaemic only below 2.5 mmol/litre, gel first, and 10 ml of 10% glucose IV only if no rise after 20 minutes'
+      words:
+        - {
+            in: cpg-5-3,
+            text: "See the 'neonatal resuscitation' guideline if the patient is a newborn baby",
+          }
+        - {
+            in: cpg-7-3,
+            text: 'a neonate is not hypoglycaemic unless the glucose concentration is less than 2.5 mmol/litre',
+          }
+        - {
+            in: cpg-7-3,
+            text: 'Administer 10 ml of 10% glucose IV if the blood glucose concentration does not rise 20 minutes after oral glucose',
+          }
+    - to: cpg-6-2
+      label: used-together
+      reason: "5.3 names severe sepsis as a cause, mainly in young children, where glucagon won't work; 6.2 holds the fluids, and clinical advice on antibiotics under 12"
+      words:
+        - { in: cpg-5-3, text: 'severe sepsis (particularly in young children)' }
+        - {
+            in: cpg-5-3,
+            text: 'Glucagon will be ineffective if the patient has depleted glycogen stores',
+          }
+        - {
+            in: cpg-6-2,
+            text: 'Seek clinical advice regarding antibiotic administration if the patient is aged less than 12 years and is very unwell',
+          }
+      closeCall: '5.3 names sepsis as a cause but does not send it on; 6.3 is the sepsis guideline that names hypoglycaemia, but it covers meningococcal septicaemia only, and 6.2 sends that on'
+    - to: cpg-5-5
+      label: used-together
+      reason: "5.3 makes overdose of insulin or oral hypoglycaemics a red flag; 5.5 holds poisoning's referral: ED if the dose may be harmful, 1.4 if an attempt declines"
+      words:
+        - { in: cpg-5-3, text: 'Overdose (including accidental) of insulin or oral hypoglycaemics' }
+        - { in: cpg-5-5, text: 'the medicine/dose taken is potentially harmful' }
+        - {
+            in: cpg-5-5,
+            text: "See the 'patient capacity' guideline for more information if the poisoning is a suicide attempt",
+          }
+      closeCall: "The mirror of 5.5's agreed 5.3 tile; 5.5 says nothing about hypoglycaemic medicines, so the tile rests on its general referral rules"
+    - to: cpg-12-16
+      label: used-together
+      reason: '5.3 never mentions it: adrenal crisis causes hypoglycaemia and needs hydrocortisone (12.16), and glucagon may fail in adrenal insufficiency (14.15)'
+      words:
+        - {
+            in: cpg-12-16,
+            text: 'Adrenal crisis is a life-threatening form of adrenal insufficiency, leading to shock and/or hypoglycaemia',
+          }
+        - { in: cpg-12-16, text: 'Hydrocortisone is the primary treatment' }
+        - { in: cpg-14-15, text: 'Is suffering from adrenal insufficiency' }
+      closeCall: 'A gap link (principle 3, RL-AE): 5.3 holds the glucose, but only 12.16 holds the hydrocortisone, and the glucagon caveat is on its page, not in 5.3'
+  medicines:
+    - { page: cpg-14-16 }
+    - { name: 10% Glucose, noPage: true }
+    - { page: cpg-14-15 }
+  notes:
+    - "The Glucose Gel chip stands for 5.3's oral glucose (10-20 g PO): 5.3 accepts any simple carbohydrate (tablets, gel, sugar, juice), and 14.16 is the only oral glucose page. Close call: a 'Glucose PO' chip with no medicine page is the alternative"
+    - "Glucagon stays a chip although 5.3 says it is ineffective with depleted glycogen and is not repeated: it is given, and 'will not be harmful' (principle 7)"
+    - "5.2 Hyperglycaemia is left out (close call): the classic pairing, and 1.17 and 5.1 name them together, but neither guideline names the other, so principle 4's named differential is missing; owner may prefer a Can look like this tile both ways"
+  leftOut:
+    - to: cpg-5-2
+      why: 'Neither names the other as a differential, and they share no treatment (principle 4); see notes'
+      closeCall: true
+    - to: cpg-5-6
+      why: "Sends alcohol hypoglycaemia here; its one-dose-of-10%-glucose non-transport rule belongs on 5.6's list (principle 3)"
+      closeCall: true
+    - to: cpg-6-3
+      why: 'Names hypoglycaemia as common in meningococcal septicaemia, but 6.2 covers sepsis and sends meningococcal on; the link belongs on 6.3'
+    - to: cpg-7-2
+      why: '5.3 states its own child doses (2 ml/kg of 10% glucose, 0.5 mg glucagon) and does not send you there'
+    - to: cpg-1-17
+      why: "Its glucose check is general; 5.3 holds its own measuring rules (capillary blood, not the patient's meter)"
+    - to: cpg-5-8
+      why: 'Sends hypoglycaemia here ("treat accordingly"); the link belongs on 5.8'
+    - to: cpg-4-10
+      why: 'Names hypoglycaemia as a TBI mimic; the contrast belongs on 4.10'
+    - to: cpg-12-6
+      why: 'Names hypoglycaemia as a stroke mimic; the contrast belongs on 12.6'
+    - to: cpg-11-3
+      why: 'Names hypoglycaemia in severe hyperthermia; belongs on 11.3'
+    - to: cpg-1-12
+      why: '5.3 holds its own helicopter criterion'
+  cutFirst: [cpg-12-16, cpg-5-5]
+
+cpg-5-2: # 5.2 Hyperglycaemia
+  batch: 5
+  tiles:
+    - to: cpg-6-2
+      label: used-together
+      reason: 'Diabetes raises the risk of infection (5.2, and a sepsis risk factor in 6.2); 6.2 gives 1-2 litres, but hyperglycaemic hypovolaemia avoids rapid boluses'
+      words:
+        - { in: cpg-5-2, text: 'increased risk of developing infection' }
+        - { in: cpg-6-2, text: '1-2 litres for an adult' }
+        - {
+            in: cpg-5-2,
+            text: 'Rapid boluses of IV fluid are avoided if the cause of hypovolaemia is hyperglycaemia, unless the patient has severe shock',
+          }
+      closeCall: 'Rests on 5.2''s "patients with diabetes who are unwell" note; the fluid difference is the point, so it could also be a Can look like this tile'
+    - to: cpg-3-17
+      label: used-together
+      reason: '5.2 warns of electrolyte disorders; 3.17 names very severe DKA as a cause, treated by its ECG changes: salbutamol, then calcium and bicarbonate'
+      words:
+        - { in: cpg-5-2, text: 'metabolic or electrolyte disorders' }
+        - { in: cpg-3-17, text: 'Very severe diabetic ketoacidosis' }
+        - { in: cpg-3-17, text: 'Determine the severity of ECG changes' }
+      closeCall: '5.2 does not name hyperkalaemia; 3.17 names DKA. Kept because hyperkalaemia is a lethal complication of DKA and only 3.17 holds its care; 3.17 is for 12 years and over'
+    - to: cpg-3-2
+      label: used-together
+      reason: 'Unwell patients with diabetes risk silent ischaemia (5.2); 3.2 diagnoses it only from 12 lead ECG signs, and may give GTN'
+      words:
+        - { in: cpg-5-2, text: 'silent myocardial ischaemia' }
+        - {
+            in: cpg-3-2,
+            text: 'Patients who are elderly or have diabetes are particularly at risk of this because they may have autonomic neuropathy',
+          }
+        - { in: cpg-3-2, text: 'there must be signs of myocardial ischaemia on the 12 lead ECG' }
+    - to: cpg-12-13
+      label: can-look-like-this
+      reason: 'Vomiting and hypovolaemia in both; 12.13 sends hyperglycaemic fluid loss here, and only 12.13 may leave a patient at home after a litre'
+      words:
+        - { in: cpg-5-2, text: 'reduced oral intake and vomiting' }
+        - {
+            in: cpg-12-13,
+            text: "See the 'hyperglycaemia' guideline if the fluid loss is associated with a hyperglycaemic state",
+          }
+        - {
+            in: cpg-12-13,
+            text: 'A maximum of one litre of 0.9% sodium chloride is administered for an adult',
+          }
+        - {
+            in: cpg-5-2,
+            text: 'The patient must be given a clear recommendation to be transported to an ED by ambulance if DKA or HHNS is suspected',
+          }
+      closeCall: '12.13 sends this boundary here, and 5.2 names vomiting, not gastroenteritis; kept as the contrast that prevents DKA being treated as a gastro bug (principle 4, as 3.8 on 3.14)'
+  medicines:
+    - { name: 0.9% Sodium Chloride, noPage: true }
+  notGiven:
+    - medicine: Insulin
+      noPage: true
+      reason: 'no role out of hospital: rapid falls in glucose risk causing cerebral oedema'
+      words:
+        - {
+            in: cpg-5-2,
+            text: 'There is no role for out-of-hospital administration of insulin because rapid falls in glucose risk causing cerebral oedema',
+          }
+  notes:
+    - '0.9% sodium chloride''s "no rapid boluses unless severe shock" is withhold-unless, so it stays a chip; the 6.2 tile names the difference (principle 7)'
+    - "Insulin has no medicine page; its line is marked noPage. 1.3 uses insulin as its example of a medicine outside the CPGs, given only on the on-call doctor's instruction; left to 1.3"
+    - '5.2 holds its own rules that matter most (do not coach the breathing down; euglycaemic DKA with SGLT2 inhibitors; children most at risk of cerebral oedema), so no tile is needed for them'
+  leftOut:
+    - to: cpg-5-3
+      why: 'Neither names the other as a differential, and they share no treatment (principle 4); the owner may prefer a Can look like this tile both ways'
+      closeCall: true
+    - to: cpg-13-2
+      why: '5.2 names non-specific abdominal pain, but 13.2 never names DKA and gives no treatment (principle 4)'
+    - to: cpg-1-3
+      why: 'Uses insulin only as an example (principle 1)'
+    - to: cpg-7-2
+      why: '5.2 states its own child fluid dose'
+    - to: cpg-1-17
+      why: 'Its glucose check is general; 5.2 holds its ketone measurement'
+    - to: cpg-12-16
+      why: 'Another metabolic emergency with fluids, but no shared process or named confusion (principle 5)'
+  cutFirst: [cpg-3-2, cpg-3-17]
+
+cpg-5-4: # 5.4 Poisoning from Gases
+  batch: 5
+  tiles:
+    - to: cpg-2-1
+      label: used-together
+      reason: '5.4''s nebulised bronchodilators come from 2.1, whose "Other causes of bronchospasm" says they rarely help after toxic gas and usually withholds adrenaline and steroids'
+      words:
+        - {
+            in: cpg-5-4,
+            text: 'Administer nebulised bronchodilators if clinical signs of bronchospasm are prominent',
+          }
+        - {
+            in: cpg-2-1,
+            text: 'bronchospasm resulting from smoke inhalation, toxic gas inhalation',
+          }
+        - { in: cpg-2-1, text: 'usually withholding adrenaline and steroids' }
+    - to: cpg-10-3
+      label: used-together
+      reason: "5.4 sends a suicide attempt there (CO often is one); 10.3 judges the threat to life, and a life-threatening attempt can't be declined"
+      words:
+        - { in: cpg-5-4, text: 'CO poisoning may occur as a suicide attempt' }
+        - {
+            in: cpg-5-4,
+            text: "See the 'attempted suicide' and 'non-suicidal self-harm' guidelines",
+          }
+        - { in: cpg-10-3, text: 'The patient cannot decline this, even if they have capacity' }
+    - to: cpg-4-4
+      label: used-together
+      reason: "Smoke is in 5.4's scope, but only 4.4 holds airway burns: burns inside the mouth or nose, lost nasal hair, stridor, voice change, and a CCP"
+      words:
+        - { in: cpg-5-4, text: 'gases, solvents, smoke and/or fumes' }
+        - { in: cpg-4-4, text: 'Burn involving the inside of the mouth or nose' }
+        - {
+            in: cpg-4-4,
+            text: 'Backup from a CCP or should be requested if the patient has airway burns',
+          }
+      closeCall: "4.4 sends smoke's CO here, so this is partly a link back; kept as a gap link (principle 3, RL-AE) because 5.4 never mentions airway burns"
+    - to: cpg-1-11
+      label: used-together
+      reason: "5.4 starts with scene safety; 1.11's HAZMAT section: suspect it when responders get symptoms, and do not approach three or more casualties"
+      words:
+        - { in: cpg-5-4, text: 'Ensure scene safety' }
+        - {
+            in: cpg-1-11,
+            text: 'Unexplained symptoms in responding personnel such as chest pain, respiratory distress or headache',
+          }
+        - { in: cpg-1-11, text: 'Three or more casualties: Do not approach' }
+      closeCall: 'Rare but high-stakes (principle 2); 5.4 names HAZMAT only for H₂S, and 1.11 is mostly about major incidents'
+    - to: cpg-5-7
+      label: similar
+      reason: 'H₂S acts like cyanide, at a mitochondrial level; 5.7 holds the cyanide kits 5.4 says to use (hydroxocobalamin, amyl nitrite, thiosulfate) and the same three-minute shower'
+      words:
+        - { in: cpg-5-4, text: 'H₂S impairs oxygen utilisation at a mitochondrial level' }
+        - {
+            in: cpg-5-4,
+            text: 'if a cyanide antidote kit is immediately available, the contents should be administered',
+          }
+        - {
+            in: cpg-5-7,
+            text: 'Cyanide antidotes include hydroxocobalamin, amyl nitrite and sodium thiosulfate',
+          }
+  medicines:
+    - { name: Oxygen, noPage: true }
+    - { page: cpg-14-42 }
+    - { page: cpg-14-22 }
+    - { name: Cyanide antidotes (the kit's contents), noPage: true }
+  notGiven:
+    - medicine: cpg-14-27
+      reason: "after smoke inhalation: bronchospasm following inhalational injury is not usually responsive to bronchodilators, and magnesium and steroids are not given (4.4's words)"
+      words:
+        - {
+            in: cpg-4-4,
+            text: 'Bronchospasm following inhalational injury is not usually responsive to bronchodilators',
+          }
+        - { in: cpg-4-4, text: 'do not administer magnesium or steroids' }
+      closeCall: 'RL-AJ (4.4 sends smoke''s CO here), but 4.4''s words cover smoke only; for other toxic gases the 2.1 tile carries 2.1''s softer "usually withholding adrenaline and steroids"'
+    - medicine: cpg-14-38
+      reason: 'as Magnesium Sulphate'
+      words:
+        - { in: cpg-4-4, text: 'do not administer magnesium or steroids' }
+    - medicine: cpg-14-20
+      reason: 'as Magnesium Sulphate'
+      words:
+        - { in: cpg-4-4, text: 'do not administer magnesium or steroids' }
+  notes:
+    - 'Salbutamol and ipratropium stand for 5.4''s "nebulised bronchodilators", as on 4.4''s row; both pages list smoke inhalation'
+    - "Cyanide antidotes are a no-page chip because 5.4 gives the kit's contents for H₂S; 5.7 names them. Close call: they could be left to the 5.7 tile instead"
+    - 'Oxygen is a chip: a reservoir mask at 10 L/min for CO, high flow for H₂S'
+  leftOut:
+    - to: cpg-1-16
+      why: "Sends smoke inhalation here, and its CO pulse oximetry warning repeats 5.4's; the link belongs on 1.16"
+    - to: cpg-10-4
+      why: 'Sends poisoning back to 10.3 (as from 5.5)'
+    - to: cpg-4-20
+      why: "Chlorine's mucous membrane irritation is flushed in a shower and settles in 1-2 hours; 4.20's chemical eye care is for burns"
+      closeCall: true
+    - to: cpg-13-6
+      why: 'Headache is the first CO symptom, but 13.6 never names CO and 5.4 names no headache differential (principle 4)'
+      closeCall: true
+    - to: cpg-3-6
+      why: "Chlorine can cause pulmonary oedema, but 5.4 gives it no treatment and names no confusion; 3.6's care is for cardiogenic oedema (principle 4)"
+    - to: cpg-3-14
+      why: '5.4 holds the one arrest rule that differs (H₂S arrest is almost certainly fatal; no prolonged resuscitation)'
+    - to: cpg-5-5
+      why: 'Same layout, different poisons; 5.7 is the closer Similar (principle 5)'
+    - to: cpg-1-4
+      why: '5.4 does not send there; 10.3 holds the rule for attempts'
+  cutFirst: [cpg-1-11, cpg-4-4]
+
+cpg-5-6: # 5.6 Poisoning from Recreational Drugs
+  batch: 5
+  tiles:
+    - to: cpg-5-5
+      label: used-together
+      reason: '5.6 never names it: MDMA and amphetamines can cause serotonin syndrome, treated in 5.5: cool above 39°C, low-dose midazolam, no ondansetron'
+      words:
+        - {
+            in: cpg-5-5,
+            text: 'Examples include SSRIs, MDMA, amphetamines, antidepressants and tramadol',
+          }
+        - {
+            in: cpg-5-5,
+            text: 'Commence cooling and administer 0.9% sodium chloride IV if the temperature is greater than 39°C',
+          }
+        - { in: cpg-5-5, text: 'Treat agitation using low dose midazolam' }
+      closeCall: 'A gap link (principle 3, RL-AE), replacing the Similar tile 5.5 gives 5.6: from here the serotonin syndrome care is what 5.6 lacks'
+    - to: cpg-5-3
+      label: used-together
+      reason: "Alcohol can cause hypoglycaemia, especially in the young; 5.6 allows one dose of 10% glucose, then 5.3's non-transport criteria (a competent adult for four hours)"
+      words:
+        - {
+            in: cpg-5-6,
+            text: 'Alcohol impairs gluconeogenesis and may occasionally cause hypoglycaemia, particularly in children and adolescents',
+          }
+        - {
+            in: cpg-5-6,
+            text: "provided only one dose of 10% glucose is required and the non-transport criteria within the 'hypoglycaemia' guideline are followed",
+          }
+        - {
+            in: cpg-5-3,
+            text: 'A competent adult can stay with the patient for the next four hours',
+          }
+    - to: cpg-5-8
+      label: used-together
+      reason: "Seizures after drugs, especially synthetics, are common and 5.6 gives no anticonvulsant: 5.8's midazolam if generalised for over five minutes"
+      words:
+        - {
+            in: cpg-5-6,
+            text: 'Seizures following recreational drug use are common, particularly with synthetics',
+          }
+        - {
+            in: cpg-5-8,
+            text: 'Administer midazolam if the seizure is generalised and continues for longer than five minutes',
+          }
+    - to: cpg-5-1
+      label: used-together
+      reason: 'Amphetamines and cathinones can cause severe disturbed behaviour; 5.1 grades the risk and sedates, ketamine if severe, since uncontrolled agitation can cause arrest'
+      words:
+        - {
+            in: cpg-5-6,
+            text: 'Amphetamines and methamphetamine may cause severe hypertension, tachycardia and disturbed behaviour',
+          }
+        - { in: cpg-5-1, text: 'Acute alcohol and drug intoxication' }
+        - {
+            in: cpg-5-1,
+            text: 'Uncontrolled severe agitation carries a risk of precipitating cardiac arrest',
+          }
+    - to: cpg-12-5
+      label: used-together
+      reason: '5.6 gives antiemetics at events; 12.5 holds them: not usually with an altered level of consciousness, and low-dose droperidol for cannabinoid hyperemesis'
+      words:
+        - { in: cpg-5-6, text: 'Antiemetics for nausea and/or vomiting' }
+        - {
+            in: cpg-12-5,
+            text: 'Antiemetics should not usually be administered for vomiting associated with an altered level of consciousness',
+          }
+        - { in: cpg-12-5, text: 'The patient has cannabinoid hyperemesis syndrome' }
+    - to: cpg-11-3
+      label: used-together
+      reason: 'MDMA can cause hyperthermia; 11.3, which names poisoning, holds how to cool above 40°C'
+      words:
+        - {
+            in: cpg-5-6,
+            text: 'MDMA may cause an altered level of consciousness, seizures and hyperthermia',
+          }
+        - {
+            in: cpg-11-3,
+            text: 'If the patient is febrile due to another cause (for example sepsis or poisoning)',
+          }
+        - {
+            in: cpg-11-3,
+            text: 'utilise the cooling principles within this guideline if their temperature is greater than 40°C',
+          }
+      closeCall: "The 5.5 tile already sends MDMA's serotonin syndrome to cooling above 39°C; 11.3 adds the method (the 39/40°C difference is already under Later, RL-AL)"
+    - to: cpg-4-10
+      label: can-look-like-this
+      reason: "5.6's non-transport needs no sign of TBI; after trauma, 4.10 presumes severe TBI in an intoxicated patient who can't obey commands"
+      words:
+        - {
+            in: cpg-5-6,
+            text: 'There is no history, signs or symptoms of acute traumatic brain injury',
+          }
+        - {
+            in: cpg-4-10,
+            text: 'A patient with alcohol or drug intoxication who cannot obey commands following trauma should be presumed to have severe TBI until proven otherwise',
+          }
+  medicines:
+    - { page: cpg-14-33 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { name: 10% Glucose, noPage: true }
+    - { page: cpg-14-35 }
+    - { page: cpg-14-11 }
+  notGiven:
+    - medicine: cpg-14-35
+      reason: "if serotonin syndrome is suspected (MDMA, amphetamines): it may worsen serotonin syndrome (5.5's words; a contraindication on 14.35)"
+      words:
+        - { in: cpg-14-35, text: 'Suspected serotonin syndrome' }
+        - {
+            in: cpg-5-5,
+            text: 'Nausea and/or vomiting must not be treated with ondansetron as this may worsen serotonin syndrome',
+          }
+      closeCall: 'RL-AO allows a chip a line where its own page contradicts the guideline for a situation it names; 5.6 names MDMA and gives antiemetics, but never names serotonin syndrome'
+  notes:
+    - 'Ondansetron and droperidol stand for 5.6''s "antiemetics" (12.5''s two); close call, as for 5.7''s antiemetic'
+    - 'Naloxone stays a chip although given only when opiate poisoning is strongly suspected; 0.9% sodium chloride stays although "not indicated" for alcohol alone unless hypovolaemic (withhold-unless, principle 7)'
+    - "5.6 is a hub: its care is supportive, so most tiles are where its named drugs' complications are treated"
+  leftOut:
+    - to: cpg-4-9
+      why: 'Lowers the transport threshold with intoxication, but 4.10 holds the stronger rule (presume severe TBI); one tile covers it'
+      closeCall: true
+    - to: cpg-10-3
+      why: '5.6 states its one rule (no mental health assessment unless an attempt) and does not send there'
+    - to: cpg-1-4
+      why: "5.6 holds its own non-transport and police criteria; 1.4's intoxication rule is reached from 5.5 and 5.7"
+    - to: cpg-11-4
+      why: 'Names intoxication as contributing to hypothermia; belongs on 11.4'
+    - to: cpg-3-2
+      why: 'Cocaine coronary spasm is named in a list of drug effects only; 3.2 never mentions cocaine (principle 1)'
+    - to: cpg-3-14
+      why: 'Synthetics can cause arrest, but 3.14 holds no recreational-drug arrest care (its opiate rule is from 5.5)'
+    - to: cpg-7-2
+      why: "Only a child's naloxone (as from 5.5, RL-AI)"
+  cutFirst: [cpg-11-3, cpg-12-5]
+
+cpg-5-7: # 5.7 Poisoning from Miscellaneous Causes
+  batch: 5
+  tiles:
+    - to: cpg-10-3
+      label: used-together
+      reason: "5.7 sends you there; 10.3 judges a poisoning's threat to life (dose, timing, Toxinz), and a life-threatening attempt can't be declined"
+      words:
+        - {
+            in: cpg-5-7,
+            text: "See the 'attempted suicide' and 'non-suicidal self-harm' guidelines for more information",
+          }
+        - { in: cpg-10-3, text: 'Information from the Toxinz website' }
+        - { in: cpg-10-3, text: 'The patient cannot decline this, even if they have capacity' }
+    - to: cpg-1-4
+      label: used-together
+      reason: "5.7 sends a declining suicide attempt there: intoxication alone doesn't remove capacity, and suicidal intent isn't counted"
+      words:
+        - {
+            in: cpg-5-7,
+            text: "See the 'patient capacity' guideline for more information if the poisoning is a suicide attempt and the patient declines the recommendation",
+          }
+        - { in: cpg-1-4, text: 'by itself does not prevent the patient from having capacity' }
+        - { in: cpg-1-4, text: 'Suicidal intent is not taken into account when assessing capacity' }
+    - to: cpg-12-5
+      label: used-together
+      reason: '5.7 has a low threshold for an antiemetic after acid or alkali, but names none; 12.5 holds them: 8 mg ondansetron IV, then 0.625 mg droperidol'
+      words:
+        - { in: cpg-5-7, text: 'Have a low threshold for administering an antiemetic' }
+        - { in: cpg-12-5, text: 'Administer 8 mg of ondansetron IV once for an adult' }
+        - { in: cpg-12-5, text: 'Consider administering 0.625 mg droperidol IV/IM' }
+    - to: cpg-3-12
+      label: can-look-like-this
+      reason: 'Same atropine: 3.12 gives 0.6 mg for slow rates with compromise, and sends secondary bradycardia away; organophosphates get 1.2 mg every five minutes, escalating'
+      words:
+        - { in: cpg-3-12, text: 'Consider administering 0.6 mg of atropine IV' }
+        - {
+            in: cpg-3-12,
+            text: 'Refer to the relevant guideline if the bradycardia is suspected to be secondary to another clinical condition',
+          }
+        - { in: cpg-5-7, text: 'Administer 1.2 mg atropine IV' }
+        - { in: cpg-5-7, text: 'Repeated and escalating doses may be required' }
+    - to: cpg-5-4
+      label: similar
+      reason: "Cyanide acts like 5.4's H₂S, at a mitochondrial level, with the same antidote kits and three-minute shower; but H₂S endangers crews: do not enter"
+      words:
+        - { in: cpg-5-7, text: 'Cyanide impairs oxygen utilisation at a mitochondrial level' }
+        - { in: cpg-5-4, text: "of approximately three minutes' duration" }
+        - { in: cpg-5-4, text: 'Do not enter the enclosed space' }
+  medicines:
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-7 }
+    - { name: Cyanide antidotes (the kit's contents), noPage: true }
+    - { page: cpg-14-35 }
+    - { page: cpg-14-11 }
+  notes:
+    - 'Ondansetron and droperidol stand for 5.7''s "antiemetic" (12.5''s two, given through the 12.5 tile). Close call: they treat the caustic ingestion''s vomiting, so they count under RL-AK, but 5.7 names neither'
+    - 'Cyanide antidotes (hydroxocobalamin, amyl nitrite, sodium thiosulfate) are one no-page chip: 5.7 gives the kit as a whole'
+    - 'Methylene blue, the nitrite antidote, is given in ED, not by ambulance, so it is not a chip; inducing vomiting is not a medicine, so 5.7''s "Do not induce vomiting" gets no line'
+    - "3.12's contrast is the one-medicine-two-uses kind (RL-AN), except that 5.7 does not itself tell them apart; 14.7's page holds both (0.6 mg, and escalating doses for organophosphates)"
+  leftOut:
+    - to: cpg-5-1
+      why: "5.7 sends agitation there, but names nothing that changes 5.1's care (unlike 5.5's serotonin syndrome), and its Backup says when (RL-AK, RL-AA)"
+      closeCall: true
+    - to: cpg-10-4
+      why: 'Sends poisoning back to 10.3 (as from 5.5)'
+    - to: cpg-2-1
+      why: "Organophosphate wheeze resolves with atropine, not 2.1's bronchodilators, but neither guideline says so (clinical knowledge only, principle 4)"
+      closeCall: true
+    - to: cpg-3-14
+      why: '5.7 holds the one arrest rule that differs (nitrite arrest under 10 minutes from ED: transport with CPR for the antidote); 3.14 holds nothing on these poisons'
+    - to: cpg-1-23
+      why: "Nitrite poisoning needs early notification, but 1.23's method is general (principle 1)"
+    - to: cpg-2-3
+      why: '5.7 is for swallowed objects, not inhaled ones, and names no airway obstruction'
+    - to: cpg-4-4
+      why: "House-fire cyanide is named, but nothing changes at a house fire without a kit (as on 4.4's list)"
+    - to: cpg-5-5
+      why: 'Same layout, different poisons; 5.4 is the closer Similar (principle 5)'
+    - to: cpg-1-16
+      why: 'Its nitrite pulse oximetry warning adds little to 5.7''s "often unresponsive to supplemental oxygen"'
+  cutFirst: [cpg-12-5, cpg-1-4]
+
+cpg-5-1: # 5.1 Acute Behavioural Disturbance
+  batch: 5
+  tiles:
+    - to: cpg-5-5
+      label: used-together
+      reason: '5.1 names overdose and serotonin syndrome as causes; in serotonin syndrome 5.5 uses low-dose midazolam and avoids high-dose droperidol'
+      words:
+        - { in: cpg-5-1, text: 'including drug overdose and serotonin syndrome' }
+        - { in: cpg-5-5, text: 'Treat agitation using low dose midazolam' }
+        - { in: cpg-5-5, text: 'avoid high dose droperidol as this may worsen serotonin syndrome' }
+    - to: cpg-12-9
+      label: used-together
+      reason: '5.1 names dementia and keeps ketamine as a last resort; 12.9 avoids sedation where safe (higher mortality) and looks for pain or sepsis first'
+      words:
+        - {
+            in: cpg-5-1,
+            text: 'Ketamine should not be administered to patients with dementia unless all other options have been exhausted',
+          }
+        - { in: cpg-12-9, text: 'Avoid sedation whenever it is feasible and safe to do so' }
+        - { in: cpg-12-9, text: 'is associated with an increased risk of mortality' }
+        - { in: cpg-12-9, text: 'Assessing for a treatable underlying cause, for example sepsis' }
+    - to: cpg-1-24
+      label: used-together
+      reason: '5.1 sedates and restrains without consent but never says when that is lawful; 1.24 holds it: best interest if no capacity, and every sedation and restraint documented'
+      words:
+        - {
+            in: cpg-1-24,
+            text: 'Administer sedation only if required to ensure the safety of the patient or personnel',
+          }
+        - {
+            in: cpg-1-24,
+            text: 'treatment and/or transport may occur if personnel believe this is clearly in the best interest of the patient',
+          }
+        - { in: cpg-1-24, text: 'Any sedation and/or restraint provided' }
+      closeCall: "1.24 sends sedation and restraint here, so this is partly a link back; kept as a gap link (principle 3, RL-AE) because 5.1 holds the police's legal limits but not the crew's"
+    - to: cpg-4-10
+      label: can-look-like-this
+      reason: "TBI is a cause 5.1 names: 4.10 avoids sedation unless care can't be given safely, and then prefers ketamine, not 5.1's olanzapine first"
+      words:
+        - { in: cpg-5-1, text: 'Traumatic brain injury' }
+        - {
+            in: cpg-4-10,
+            text: 'Sedation increases the risk of secondary brain injury and must be avoided unless',
+          }
+        - { in: cpg-4-10, text: 'If sedation is required, the preferred medicine is ketamine' }
+    - to: cpg-5-3
+      label: can-look-like-this
+      reason: 'Hypoglycaemia is a cause 5.1 names that glucose, not sedation, corrects; 5.3 gives IV glucose when the patient cannot swallow safely'
+      words:
+        - { in: cpg-5-1, text: 'Hypoglycaemia or hyperglycaemia' }
+        - {
+            in: cpg-5-3,
+            text: 'Administer glucose IV if the patient has a significantly altered level of consciousness or cannot swallow safely',
+          }
+    - to: cpg-1-27
+      label: similar
+      reason: 'Same dissociating ketamine, 1 mg/kg IV (max 150 mg); 5.1 repeats it every five minutes, 1.27 only once, halving doses if a caution is present'
+      words:
+        - {
+            in: cpg-5-1,
+            text: '1 mg/kg of ketamine IV (up to a maximum of 150 mg) every five minutes as required',
+          }
+        - { in: cpg-1-27, text: '1 mg/kg IV up to a maximum of 150 mg. This may be repeated once' }
+        - { in: cpg-1-27, text: 'Halve all doses if a caution is present' }
+      closeCall: "1.27 sends agitation here, and 5.1 never names 1.27; kept as Similar (shared process: dissociation, principle 5) rather than a link back. RL-AN's contrast needs the guideline itself to tell the uses apart, which 5.1 does not"
+  medicines:
+    - { page: cpg-14-34 }
+    - { page: cpg-14-11 }
+    - { page: cpg-14-31 }
+    - { page: cpg-14-23 }
+    - { name: Oxygen, noPage: true }
+  notGiven:
+    - medicine: cpg-14-34
+      reason: 'after poisoning with an antipsychotic such as quetiapine, risperidone or olanzapine (a contraindication on its own page, 14.34, which gives no reason)'
+      words:
+        - {
+            in: cpg-14-34,
+            text: 'Poisoning with an antipsychotic, for example quetiapine, risperidone or olanzapine',
+          }
+        - { in: cpg-5-1, text: 'including drug overdose' }
+    - medicine: cpg-14-11
+      reason: "high-dose droperidol in serotonin syndrome: it may worsen serotonin syndrome (5.5's words)"
+      words:
+        - { in: cpg-5-5, text: 'avoid high dose droperidol as this may worsen serotonin syndrome' }
+  notes:
+    - 'Both lines follow RL-AO: 5.1 sends overdose and serotonin syndrome to "the relevant CPG", and olanzapine''s page contradicts 5.1''s first step for an overdose it names. They mirror 5.5''s agreed lines'
+    - 'Ketamine''s "not in dementia unless all other options have been exhausted" is withhold-unless, so it stays a chip; the 12.9 tile carries it'
+    - '5.1 lists nine causes; tiles go to the four whose guideline changes the sedation or replaces it (5.5, 12.9, 4.10, 5.3)'
+  leftOut:
+    - to: cpg-5-6
+      why: "Intoxication is a cause 5.1 names, but 5.6's care is supportive and its police section repeats 5.1's"
+      closeCall: true
+    - to: cpg-6-2
+      why: 'Sepsis is a named cause and 6.2 says it may present as agitation, but its care does not change the sedation (principle 4)'
+      closeCall: true
+    - to: cpg-5-8
+      why: "Epilepsy is a named cause; 5.8's postictal agitation passes, and its capacity rule adds little here"
+    - to: cpg-5-2
+      why: "Named with hypoglycaemia, but 5.2's fluids don't change the sedation; 5.3 is the tile"
+    - to: cpg-10-1
+      why: 'Acute psychosis is a named cause, but 10.1 holds no sedation of its own'
+    - to: cpg-1-4
+      why: 'Covered by 1.24, which reads with it'
+    - to: cpg-3-14
+      why: '5.1 states the rule that matters (uncontrolled agitation risks arrest)'
+    - to: cpg-7-2
+      why: '5.1 is for 12 years and over; under 12, seek clinical advice'
+  cutFirst: [cpg-1-24, cpg-1-27]
+
+cpg-5-8: # 5.8 Seizures
+  batch: 5
+  tiles:
+    - to: cpg-5-3
+      label: used-together
+      reason: '5.8 starts with glucose and "treat accordingly"; 5.3 holds how: glucose PO or 10% IV, or glucagon IM if there''s no IV access'
+      words:
+        - { in: cpg-5-8, text: 'Measure the blood glucose concentration and treat accordingly' }
+        - { in: cpg-5-3, text: 'Administer glucagon if unable to gain IV access' }
+    - to: cpg-7-2
+      label: used-together
+      reason: "5.8 sends you there for a child's midazolam IV and IM (the seizure rows) and levetiracetam"
+      words:
+        - { in: cpg-5-8, text: 'See the paediatric drug dose tables for a child' }
+        - { in: cpg-7-2, text: 'Midazolam IV (seizures)' }
+        - { in: cpg-7-2, text: 'Midazolam IM (seizures)' }
+    - to: cpg-8-4
+      label: used-together
+      reason: '5.8 sends suspected eclampsia after 20 weeks there: the same midazolam, with 5 g magnesium IV given alongside, and labetalol for high BP'
+      words:
+        - {
+            in: cpg-5-8,
+            text: "If the patient is more than 20 weeks pregnant and eclampsia is suspected, refer to the 'eclampsia' guideline",
+          }
+        - { in: cpg-8-4, text: 'Administer magnesium and midazolam concurrently if possible' }
+        - {
+            in: cpg-8-4,
+            text: 'Administer 20 mmol (5 g) of magnesium IV, over approximately 15 minutes',
+          }
+    - to: cpg-9-3
+      label: used-together
+      reason: '5.8 considers RSI if the seizure continues; 9.3 then keeps the full ketamine dose, an anticonvulsant dose, despite the midazolam given'
+      words:
+        - { in: cpg-5-8, text: 'Consider performing RSI if the seizure continues' }
+        - {
+            in: cpg-9-3,
+            text: 'Do not reduce the dose of ketamine in the setting of RSI for prolonged seizures',
+          }
+        - { in: cpg-9-3, text: 'an anticonvulsant dose of ketamine is required' }
+    - to: cpg-6-10
+      label: used-together
+      reason: "Febrile seizures are usually from a viral illness; 6.10 holds the under-fives' flags and paracetamol only above 39°C with discomfort"
+      words:
+        - { in: cpg-5-8, text: 'The most common cause of febrile seizures is a viral illness' }
+        - {
+            in: cpg-6-10,
+            text: 'Assess paediatric patients using the paediatric assessment triangle',
+          }
+        - {
+            in: cpg-6-10,
+            text: 'Administer paracetamol if the patient has a temperature greater than 39 degrees and the fever is causing discomfort',
+          }
+      closeCall: "5.8 holds its own febrile cooling rule and never names 6.10; kept because febrile seizures are common and 6.10 holds the fever's referral flags (principle 3)"
+  medicines:
+    - { page: cpg-14-31 }
+    - { page: cpg-14-51 }
+    - { name: Oxygen, noPage: true }
+    - {
+        name: "The patient's own prescribed seizure medicine (rectal, nasal or buccal)",
+        noPage: true,
+      }
+  notes:
+    - "The patient's own medicine is a chip, as 2.1's own inhaler: all personnel may give it after five minutes or with recurrent seizures"
+    - 'Glucose and glucagon are left to the 5.3 tile, as a sequence the patient enters there (RL-AK). Close call: they treat a hypoglycaemic seizure, so they could be chips; 12.16 is drafted the same way'
+    - 'Midazolam''s "maximum of two doses" if seizures continue is a dose limit, not a withholding, so there is no line'
+  leftOut:
+    - to: cpg-13-8
+      why: 'Names seizure signs (rhythmic jerking, tongue biting) for telling syncope apart; 5.8 never names syncope, so the contrast belongs on 13.8 (principle 4)'
+      closeCall: true
+    - to: cpg-4-10
+      why: 'Sends seizures here for midazolam and adds levetiracetam even if they stop; belongs on 4.10'
+    - to: cpg-11-3
+      why: 'Sends seizures here; 5.8 holds its own cooling rule (aggressive cooling only above 40°C)'
+    - to: cpg-5-6
+      why: "Its recreational-drug seizure section repeats 5.8's word for word (principle 3)"
+    - to: cpg-12-6
+      why: "12.6 is not used after a seizure; the boundary belongs on 12.6's list"
+    - to: cpg-1-4
+      why: '5.8 holds the postictal capacity rule'
+    - to: cpg-5-5
+      why: "Names seizures in some poisonings, but 5.8's care doesn't change (as on 5.5's list)"
+    - to: cpg-1-12
+      why: '5.8 holds its own helicopter criteria'
+  cutFirst: [cpg-6-10, cpg-9-3]
+
+cpg-12-16: # 12.16 Adrenal Insufficiency
+  batch: 5
+  tiles:
+    - to: cpg-5-3
+      label: used-together
+      reason: 'Adrenal crisis can cause hypoglycaemia, and 12.16 says "treat accordingly": 5.3''s glucose, but glucagon may fail in adrenal insufficiency (14.15)'
+      words:
+        - { in: cpg-12-16, text: 'leading to shock and/or hypoglycaemia' }
+        - { in: cpg-12-16, text: 'Measure the blood glucose concentration and treat accordingly' }
+        - { in: cpg-14-15, text: 'Is suffering from adrenal insufficiency' }
+    - to: cpg-6-2
+      label: used-together
+      reason: 'If not responding rapidly with no obvious cause, 12.16 sends suspected sepsis there for antibiotics; 6.2 counts oral steroids as an impaired immune system'
+      words:
+        - {
+            in: cpg-12-16,
+            text: 'if the patient is not responding rapidly to the above treatment, consider the possibility of bacterial sepsis',
+          }
+        - { in: cpg-6-2, text: 'Administer an antibiotic if indicated' }
+        - {
+            in: cpg-6-2,
+            text: 'Impaired immune system (illness or drugs, including oral steroids)',
+          }
+    - to: cpg-3-17
+      label: used-together
+      reason: '12.16 sends suspected hyperkalaemia there, with ICP/CCP backup; 3.17 treats by ECG changes: salbutamol, then calcium and bicarbonate'
+      words:
+        - { in: cpg-12-16, text: 'Patients with adrenal crisis are at risk of hyperkalaemia' }
+        - {
+            in: cpg-12-16,
+            text: "See the 'hyperkalaemia' guideline for additional treatment if this is suspected",
+          }
+        - { in: cpg-3-17, text: 'Determine the severity of ECG changes' }
+    - to: cpg-7-2
+      label: used-together
+      reason: "12.16 sends you there for a child's hydrocortisone (IV 10 mg/ml, or IM undiluted) and metaraminol boluses"
+      words:
+        - { in: cpg-12-16, text: 'See the paediatric drug dose tables for a child' }
+        - { in: cpg-7-2, text: 'Hydrocortisone IM' }
+        - { in: cpg-7-2, text: 'Metaraminol IV 0.1 mg/ml' }
+    - to: cpg-12-13
+      label: can-look-like-this
+      reason: "Vomiting or diarrhoea in someone at risk (such as over a month of steroids) is treated here: hydrocortisone first, not only 12.13's fluids"
+      words:
+        - {
+            in: cpg-12-16,
+            text: 'An illness such as infection, vomiting, or diarrhea (status three or worse)',
+          }
+        - {
+            in: cpg-12-16,
+            text: 'taking a steroid (for example prednisone or dexamethasone) for more than one month',
+          }
+        - { in: cpg-12-13, text: 'For example, from gastroenteritis' }
+      closeCall: '12.16 names vomiting and diarrhoea as a stress, not 12.13 as a differential; kept because a missed adrenal crisis looks like a gastro bug, and the treatments differ (principle 4)'
+  medicines:
+    - { page: cpg-14-20 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-28 }
+  notes:
+    - "Glucose is left to the 5.3 tile, as for 5.8 (close call: hypoglycaemia is part of adrenal crisis in 12.16's own words, so glucose could be a chip)"
+    - 'Glucagon gets no line: 14.15 says it may be ineffective in adrenal insufficiency, not that it is withheld; the 5.3 tile carries it'
+    - 'Hydrocortisone: 12.16 has a low threshold ("unlikely to cause harm if the diagnosis is unclear") and follows the patient''s own plan and their own hydrocortisone'
+  leftOut:
+    - to: cpg-13-2
+      why: 'Abdominal pain is one sign of adrenal crisis, but 13.2 never names it (principle 4)'
+    - to: cpg-2-1
+      why: 'Hydrocortisone for another use, which 12.16 does not tell apart (RL-AN)'
+    - to: cpg-8-6
+      why: 'Labour is named as a stress, but 8.6 holds nothing on adrenal insufficiency'
+    - to: cpg-3-13
+      why: 'Shares the metaraminol infusion, but 6.2 already holds it and is the linked shock (principle 5)'
+  cutFirst: [cpg-12-13, cpg-3-17]
