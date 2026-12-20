@@ -133,6 +133,7 @@ export function startDraft({
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
     guidelinesOpen: false, // Guidelines used starts folded (SK-V)
     learnOpen: false, // and so does Guidelines to learn (SK-AL)
+    howOpen: -1, // the skill whose How steps are open, if any (SK-AO)
     formScroll: 0, // where the form was when the skills page opened
     checkSent: 0, // when the learner asked their mentor to confirm it (SK-AE)
     message: '',

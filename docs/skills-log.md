@@ -427,3 +427,24 @@ with "; "; an entry saved with one domain reads back).
   left out when empty; entries and debriefs saved with a dose keep it in their data, unshown (the
   debrief card shows the indication and note); the 7.2 child band question stays as a patient
   detail; the code that filled in doses went.
+- SK-AO (owner, 21 Dec 2026): restyle the log entry form to option A of the "Log a job form: three
+  looks" design canvas: "no wrapping chip rows … every choice should be a full-width segmented
+  bar, an equal grid or a stacked list. Keep all current fields, behaviour and accessibility."
+  Owner's choices: a skill's How is "a row that opens a list" (rejected: always-open stacked list;
+  a dropdown). Claude, from A: sections are a small heading over a panel of rows; the job (When,
+  Your role, Working under supervision) comes first, then the patient (no dashed outline, the
+  heading says it stays on this phone); on/off choices (Working under supervision, Successful,
+  Deviated?, Learn this too, Assessor or mentor) are whole-row switches (`role="switch"`); Your
+  role, Who was on care, Done by, the patient fields and a Simulation's setting are bars; the
+  How steps, recent medicines and Which mentor are stacked lists; Guidelines used and to learn
+  are two folded rows in one Guidelines panel; Outcome is a row with the phone's own list; Save
+  is pinned to the foot of the screen; picking a step folds How, and only one skill's How is open.
+- SK-AP (owner, 21 Dec 2026): "try a few different colour and style options … the activities
+  section subtly leans into being a little more gamified, this should be subtly more
+  professional, tactical or academic." Owner's choices: four looks to compare, Clinical slate,
+  Field kit, Academic logbook and Ink monochrome, for the whole Skills tab (rejected: the forms
+  only); shown with a link on the preview (`?skills-look=<name>`, `default` goes back), plus
+  screenshots in the chat. Claude: each look re-sets the colour tokens inside `.skills-screen`
+  (and the page and header behind it) only, so the tab bar and other tabs keep theirs; no
+  downloaded fonts (system serif and monospace). Waiting for the owner's pick: that look becomes
+  the tab's only one and the switch and the others go.

@@ -172,7 +172,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   offers the learning log, which needs a time and shows the APC year's totals, CSV and print; a
   Job under supervision rates each skill (five steps, AC-J), the offsider's skills are "I supervised it" and count
   apart, not done; Repeat last; text that may identify someone is asked about; practice targets
-  are opt-in and show under Worth a refresh; Your numbers and Not met yet open. The mentoring page
+  are opt-in and show under Worth a refresh; Your numbers and Not met yet open. Layout A (SK-AO): the job then the
+  patient, Working under supervision a switch, How folded to a row that opens the steps and folds
+  on a pick. The mentoring page
   (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. Preview notes (SK-AF
   to SK-AI): a Job shows the patient first, each field a one-row switch; the skills page has no
   Recent group (SK-AN) and no recent skill chips are on the form; the medicine search shows names only and Aspirin's

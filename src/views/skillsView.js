@@ -274,7 +274,45 @@ export function renderSkills() {
   state.skillsLearningOffer = null;
 }
 
-/* ---------- The entry form (design A) ---------- */
+/* ---------- The entry form (design A, layout SK-AO) ---------- */
+/*
+ * Every choice is a full-width segmented bar, an equal grid or a stacked list, never a wrapping
+ * row of chips (SK-AO). Sections are a small heading over a panel of rows; on/off choices are
+ * switch rows; Save is pinned to the foot of the screen.
+ */
+
+/** One segment of a bar: `text` shown, pressed or not, with its action and data attributes. */
+const segmentHtml = (text, pressed, action, data, spoken = '') =>
+  `<button class="skills-segment" type="button" data-action="${action}" ${data}
+    aria-pressed="${pressed ? 'true' : 'false'}"${spoken}>${text}</button>`;
+
+/** Segments as one bar of equal parts, named `label` for screen readers. */
+const segmentBarHtml = (label, segments, count) =>
+  `<div class="skills-segments" style="--segments: ${count}" role="group"
+    aria-label="${label}">${segments}</div>`;
+
+/** A row with its label above a bar (or other control). */
+const stackRowHtml = (label, control) =>
+  `<div class="skills-line skills-line--stack"><span class="skills-line__label">${label}</span>${control}</div>`;
+
+/** An on/off choice as a whole-row switch: tapping anywhere on the row flips it. */
+const switchRowHtml = (label, on, action, data = '', extraClass = '') =>
+  `<button class="skills-line skills-switch-row${extraClass}" type="button" role="switch"
+    data-action="${action}" ${data} aria-checked="${on ? 'true' : 'false'}"><span
+    class="skills-line__label">${escapeHtml(label)}</span><span class="skills-switch"
+    aria-hidden="true"></span></button>`;
+
+/** A row that opens something: its label, a value on the right and a chevron. */
+const openRowHtml = (label, value, attributes) =>
+  `<button class="skills-line skills-line--button" type="button" ${attributes}><span
+    class="skills-line__label">${label}</span>${value ? `<span class="skills-line__value">${value}</span>` : ''}<span
+    class="skills-chevron" aria-hidden="true">›</span></button>`;
+
+/** A section: its heading (with an optional note on the right) over a panel of rows. */
+const sectionHtml = (id, label, note, body, extraClass = '') =>
+  `<section class="skills-section${extraClass}" aria-labelledby="${id}"><h2 class="skills-label"
+    id="${id}"><span>${label}</span>${note ? `<small>${note}</small>` : ''}</h2><div
+    class="skills-panel">${body}</div></section>`;
 
 /** Job, Simulation or Scenario, as a three-way switch. */
 function typeSwitchHtml(draft) {
@@ -291,94 +329,101 @@ function localDateTime(time) {
 }
 
 /**
- * When and, for a Job, the crew position (SK-E) and "Working under supervision" (AC-J, remembered
- * from the last Job), which shows each skill's supervision steps. A debrief has neither switch:
- * the mentee's skills always have the steps.
+ * The job: when and, for a Job, the crew position (SK-E) and "Working under supervision" (AC-J,
+ * remembered from the last Job), which shows each skill's supervision steps. A debrief has "Who
+ * was on care?" instead and no switch: the mentee's skills always have the steps.
  */
 function basicsHtml(draft) {
-  const crew = draft.debrief
-    ? debriefCrewHtml(draft)
-    : draft.type === ENTRY_TYPE.JOB
-      ? `<div class="skills-chips">${CREW_POSITIONS.map((position) =>
-          toggleHtml(
-            position.name,
-            draft.crew === position.id,
-            'skills-crew',
-            `data-crew="${position.id}"`,
-          ),
-        ).join(
-          '',
-        )}${toggleHtml('Working under supervision', draft.supervised, 'skills-supervised')}</div>`
-      : '';
-  return `<div class="skills-basics"><label class="skills-field">When<input class="text-input"
-    id="skills-date" type="datetime-local" value="${localDateTime(draft.at)}"></label>
-    </div>${crew}`;
+  const when = `<label class="skills-line"><span class="skills-line__label">When</span><input
+    class="skills-line__input" id="skills-date" type="datetime-local" value="${localDateTime(draft.at)}"></label>`;
+  let crew = '';
+  if (draft.debrief) crew = debriefCrewHtml(draft);
+  else if (draft.type === ENTRY_TYPE.JOB) {
+    const segments = CREW_POSITIONS.map((position) =>
+      segmentHtml(
+        escapeHtml(position.name),
+        draft.crew === position.id,
+        'skills-crew',
+        `data-crew="${position.id}"`,
+      ),
+    ).join('');
+    crew = `${stackRowHtml('Your role', segmentBarHtml('Your role', segments, CREW_POSITIONS.length))}${switchRowHtml(
+      'Working under supervision',
+      draft.supervised,
+      'skills-supervised',
+    )}`;
+  }
+  const heading = draft.type === ENTRY_TYPE.JOB ? 'The job' : 'When';
+  return sectionHtml('skills-form-job', heading, '', `${when}${crew}`, ' skills-basics-section');
 }
 
-/** A debrief's "Who was on care?" (SK-AK): this person or the other, as a one-row switch. */
+/** A debrief's "Who was on care?" (SK-AK): this person or the other, as a two-part bar. */
 function debriefCrewHtml(draft) {
   const other = escapeHtml(draft.debrief.otherName);
   const choice = (crew, label) =>
-    toggleHtml(label, draft.crew === crew, 'skills-crew', `data-crew="${crew}"`);
-  return `<div class="skills-chips" role="group" aria-label="Who was on care?"><span
-    class="skills-chip-label">On care:</span>${choice('oncare', 'Me')}${choice('offsider', other)}</div>`;
+    segmentHtml(label, draft.crew === crew, 'skills-crew', `data-crew="${crew}"`);
+  return stackRowHtml(
+    'Who was on care?',
+    segmentBarHtml('Who was on care?', `${choice('oncare', 'Me')}${choice('offsider', other)}`, 2),
+  );
 }
 
 /**
- * A debrief's skill (SK-AK): who did it, then, when the mentee did it, how (the doing steps). The other person's log counts it
- * as supervised (a mentor) or observed (a mentee) by itself.
+ * How a skill was done, as a row that opens a stacked list of the steps (SK-AO): the chosen step
+ * shows on the row; picking one folds the list; tapping the chosen one again clears it.
  */
-function debriefSkillHtml(item, index, draft) {
-  const other = escapeHtml(draft.debrief.otherName);
-  const by = (who, label) =>
-    toggleHtml(label, item.by === who, 'skills-done-by', `data-index="${index}" data-by="${who}"`);
-  const doerIsMentee = (item.by === 'me') === (draft.debrief.side === 'mentee');
-  // A level already chosen always shows, so it can be seen and changed.
-  const showLevels = Boolean(item.level) || doerIsMentee;
-  const levels = showLevels
-    ? SKILL_LEVELS.filter((level) => DOING_LEVELS.includes(level.id))
-        .map((level) =>
-          toggleHtml(
-            level.name,
-            item.level === level.id,
-            'skills-level',
-            `data-index="${index}" data-level="${level.id}"`,
-          ),
-        )
-        .join('')
-    : '';
-  return `<div class="skills-chips" role="group" aria-label="Done by"><span
-    class="skills-chip-label">Done by:</span>${by('me', 'Me')}${by('other', other)}</div>${
-      levels
-        ? `<div class="skills-chips skills-levels" role="group" aria-label="How">${levels}</div>`
-        : ''
-    }`;
-}
-
-/**
- * How a Job's skill was done (SK-W, SK-X): every step when working under supervision (AC-J), and
- * "I supervised it" always. Optional; tapping the chosen one again clears it.
- */
-function levelsHtml(item, index, draft) {
-  if (draft.type !== ENTRY_TYPE.JOB) return '';
-  // A step already chosen always shows, so it can be seen and cleared with the switch off.
-  const levels = draft.supervised
-    ? SKILL_LEVELS
-    : SKILL_LEVELS.filter((level) => level.id === SUPERVISOR_LEVEL || level.id === item.level);
-  const chips = levels
-    .map((level) =>
-      toggleHtml(
-        level.name,
-        item.level === level.id,
-        'skills-level',
-        `data-index="${index}" data-level="${level.id}"`,
-      ),
+function howHtml(item, index, draft, levels) {
+  if (!levels.length) return '';
+  const open = draft.howOpen === index;
+  const chosen = SKILL_LEVELS.find((level) => level.id === item.level);
+  const listId = `skills-how-${index}`;
+  const options = levels
+    .map(
+      (level) => `<button class="skills-option" type="button" data-action="skills-level"
+        data-index="${index}" data-level="${level.id}" aria-pressed="${item.level === level.id}"><span
+        class="skills-option__tick" aria-hidden="true"></span>${escapeHtml(level.name)}</button>`,
     )
     .join('');
-  return `<div class="skills-chips skills-levels" role="group" aria-label="How">${chips}</div>`;
+  return `${openRowHtml(
+    'How',
+    chosen ? escapeHtml(chosen.name) : 'Optional',
+    `data-action="skills-how" data-index="${index}" aria-expanded="${open}" aria-controls="${listId}"`,
+  )}<div class="skills-options" id="${listId}" role="group" aria-label="How"${open ? '' : ' hidden'}>${
+    open ? options : ''
+  }</div>`;
 }
 
-/** One skill in the draft: attempts and success, or "talked through"; a complication; remove. */
+/**
+ * A debrief's skill (SK-AK): who did it, then, when the mentee did it, how (the doing steps). The
+ * other person's log counts it as supervised (a mentor) or observed (a mentee) by itself.
+ */
+function debriefDoneByHtml(item, index, draft) {
+  const other = escapeHtml(draft.debrief.otherName);
+  const by = (who, label) =>
+    segmentHtml(label, item.by === who, 'skills-done-by', `data-index="${index}" data-by="${who}"`);
+  return stackRowHtml(
+    'Done by',
+    segmentBarHtml('Done by', `${by('me', 'Me')}${by('other', other)}`, 2),
+  );
+}
+
+/** The steps a skill can show: a debrief's doing steps, or a Job's (SK-W, SK-X, AC-J). */
+function levelsFor(item, draft) {
+  if (draft.debrief) {
+    const doerIsMentee = (item.by === 'me') === (draft.debrief.side === 'mentee');
+    // A level already chosen always shows, so it can be seen and changed.
+    if (!item.level && !doerIsMentee) return [];
+    return SKILL_LEVELS.filter((level) => DOING_LEVELS.includes(level.id));
+  }
+  if (draft.type !== ENTRY_TYPE.JOB) return [];
+  // Every step when working under supervision; else "I supervised it", and a step already chosen
+  // so it can be seen and cleared with the switch off.
+  return draft.supervised
+    ? SKILL_LEVELS
+    : SKILL_LEVELS.filter((level) => level.id === SUPERVISOR_LEVEL || level.id === item.level);
+}
+
+/** One skill in the draft: attempts and success, or "talked through"; how; a complication; remove. */
 function skillItemHtml(item, index, draft) {
   const name = escapeHtml(skillName(item));
   const remove = `<button class="skills-remove" type="button" data-action="skills-remove-skill"
@@ -388,36 +433,46 @@ function skillItemHtml(item, index, draft) {
       through</small>${remove}</div></li>`;
   }
   return `<li class="skills-item"><div class="skills-item__top"><b>${name}</b>${remove}</div>
-    ${draft.debrief ? debriefSkillHtml(item, index, draft) : levelsHtml(item, index, draft)}<div class="skills-item__controls"><span class="skills-stepper"><button type="button"
-      data-action="skills-attempts" data-index="${index}" data-step="-1"
-      aria-label="One fewer attempt">−</button><span>${plural(item.attempts, 'attempt')}</span><button
+    ${draft.debrief ? debriefDoneByHtml(item, index, draft) : ''}<div class="skills-item__controls"><span
+      class="skills-stepper"><button type="button" data-action="skills-attempts" data-index="${index}"
+      data-step="-1" aria-label="One fewer attempt">−</button><span>${plural(item.attempts, 'attempt')}</span><button
       type="button" data-action="skills-attempts" data-index="${index}" data-step="1"
-      aria-label="One more attempt">+</button></span>${toggleHtml(
+      aria-label="One more attempt">+</button></span>${switchRowHtml(
         'Successful',
         item.success,
         'skills-success',
         `data-index="${index}"`,
+        ' skills-switch-row--compact',
       )}</div>
-    <input class="text-input skills-small-input" type="text" maxlength="200" data-skills-text="complication"
-      data-index="${index}" value="${escapeHtml(item.complication || '')}" aria-label="Complications for ${name}"
+    ${howHtml(item, index, draft, levelsFor(item, draft))}<input class="text-input skills-small-input"
+      type="text" maxlength="200" data-skills-text="complication" data-index="${index}"
+      value="${escapeHtml(item.complication || '')}" aria-label="Complications for ${name}"
       placeholder="Complications (optional)"></li>`;
 }
 
-/** The Skills section: "Choose skills" (the card page, SK-T) and those chosen. */
+/** The Skills section: those chosen, then "Choose skills" (the card page, SK-T). */
 function skillsSectionHtml(draft) {
   const items = draft.skills.map((item, index) => skillItemHtml(item, index, draft)).join('');
-  return `<section class="skills-section" aria-labelledby="skills-form-skills"><h2 class="skills-label"
-    id="skills-form-skills">Skills</h2><div class="skills-chips"><button class="skills-chip
-    skills-chip--open" type="button" data-action="skills-picker" data-picker="skill">Choose
-    skills ›</button></div><ul class="skills-items">${items}</ul></section>`;
+  const count = draft.skills.length ? `${draft.skills.length} chosen` : '';
+  const choose = openRowHtml(
+    'Choose skills',
+    '',
+    'data-action="skills-picker" data-picker="skill" data-accent',
+  );
+  return sectionHtml(
+    'skills-form-skills',
+    'Skills',
+    count,
+    `${items ? `<ul class="skills-items">${items}</ul>` : ''}${choose}`,
+  );
 }
 
 /** One medicine in the draft: its name and indication, an optional note, and remove. */
 function medicineItemHtml(medicine, index) {
   const name = escapeHtml(medicine.medicine);
-  return `<li class="skills-item skills-item--medicine"><div class="skills-item__top"><b>${name}</b>
-    <small>${escapeHtml(medicine.indication || 'Outside the guidelines')}</small><button class="skills-remove"
-    type="button" data-action="skills-remove-medicine" data-index="${index}"
+  return `<li class="skills-item skills-item--medicine"><div class="skills-item__top"><span
+    class="skills-item__name"><b>${name}</b><small>${escapeHtml(medicine.indication || 'Outside the guidelines')}</small></span><button
+    class="skills-remove" type="button" data-action="skills-remove-medicine" data-index="${index}"
     aria-label="Remove ${name}">×</button></div>
     <input class="text-input skills-small-input" type="text" maxlength="200" data-skills-text="medicine-note"
       data-index="${index}" value="${escapeHtml(medicine.note || '')}" aria-label="Note for ${name}"
@@ -428,37 +483,47 @@ function medicineItemHtml(medicine, index) {
 const KEY_JOIN = '|';
 const medicineKey = (medicine) =>
   medicine.medicineId ? `${medicine.medicineId}${KEY_JOIN}${medicine.indication}` : '';
-// The most of an indication a chip shows.
-const CHIP_INDICATION_LETTERS = 32;
+// The most of an indication a recent medicine's row shows.
+const SHORT_INDICATION_LETTERS = 32;
 const shortIndication = (text) =>
-  text.length > CHIP_INDICATION_LETTERS ? `${text.slice(0, CHIP_INDICATION_LETTERS - 1)}…` : text;
+  text.length > SHORT_INDICATION_LETTERS ? `${text.slice(0, SHORT_INDICATION_LETTERS - 1)}…` : text;
 
-/** The Medicines section (not for a Simulation): recent ones, the drug-first picker, those chosen. */
+/** The Medicines section (not for a Simulation): those chosen, recent ones, the drug-first picker. */
 function medicinesSectionHtml(draft) {
   if (draft.type === ENTRY_TYPE.SIMULATION) return '';
   const chosen = draft.meds.map(medicineKey);
-  const chips = recentIds(logEntries(), 'meds', medicineKey, RECENT_PICKS)
+  const recent = recentIds(logEntries(), 'meds', medicineKey, RECENT_PICKS)
     .filter((key) => !chosen.includes(key))
     .map((key) => {
       const [medicineId, indication] = key.split(KEY_JOIN);
       const drug = drugById(doseLevel(), medicineId);
       const index = drug ? drug.indications.findIndex((c) => c.indication === indication) : -1;
       if (index < 0) return '';
-      return `<button class="skills-chip" type="button" data-action="skills-add-medicine"
-        data-medicine="${escapeHtml(medicineId)}" data-indication="${index}">+ ${escapeHtml(
-          drug.medicine,
-        )} · ${escapeHtml(shortIndication(indication))}</button>`;
+      return `<button class="skills-option skills-option--add" type="button"
+        data-action="skills-add-medicine" data-medicine="${escapeHtml(medicineId)}"
+        data-indication="${index}"><span class="skills-option__plus" aria-hidden="true">+</span><span
+        class="skills-line__label">${escapeHtml(drug.medicine)}</span><span class="skills-line__value"><span
+        class="visually-hidden">for </span>${escapeHtml(shortIndication(indication))}</span></button>`;
     })
     .join('');
   const open = draft.picker === 'medicine';
   const items = draft.meds.map((medicine, index) => medicineItemHtml(medicine, index)).join('');
-  return `<section class="skills-section" aria-labelledby="skills-form-meds"><h2 class="skills-label"
-    id="skills-form-meds">Medicines</h2><div class="skills-chips">${chips}${toggleHtml(
-      open ? 'Close search' : 'Find a medicine',
-      open,
-      'skills-picker',
-      'data-picker="medicine"',
-    )}</div>${open ? medicinePickerHtml(draft) : ''}<ul class="skills-items">${items}</ul></section>`;
+  const find = openRowHtml(
+    open ? 'Close search' : 'Find a medicine',
+    '',
+    `data-action="skills-picker" data-picker="medicine" aria-pressed="${open}" data-accent`,
+  );
+  return sectionHtml(
+    'skills-form-meds',
+    'Medicines',
+    '',
+    `${items ? `<ul class="skills-items">${items}</ul>` : ''}${
+      recent
+        ? `<p class="skills-subhead" id="skills-recent-meds">Recent</p><div class="skills-options"
+          role="group" aria-labelledby="skills-recent-meds">${recent}</div>`
+        : ''
+    }${find}${open ? `<div class="skills-panel__inset">${medicinePickerHtml(draft)}</div>` : ''}`,
+  );
 }
 
 /** One guideline used: its link, "Deviated?" with why, and "Learn this too" (SK-I, SK-AL). */
@@ -474,12 +539,13 @@ function guidelineItemHtml(id, draft) {
         aria-label="Remove this guideline">×</button>`
     : '';
   return `<li class="skills-item"><div class="skills-item__top">${guidelineLinkHtml(id)}${remove}</div>
-    <div class="skills-chips">${toggleHtml('Deviated?', flags.deviated, 'skills-guideline-flag', `${data} data-flag="deviated"`)}${toggleHtml(
+    ${switchRowHtml('Deviated?', flags.deviated, 'skills-guideline-flag', `${data} data-flag="deviated"`, ' skills-switch-row--compact')}${why}${switchRowHtml(
       'Learn this too',
       draft.learnGuidelines.includes(id),
       'skills-learn-toggle',
       data,
-    )}</div>${why}</li>`;
+      ' skills-switch-row--compact',
+    )}</li>`;
 }
 
 /** One guideline to learn (SK-AL): its link, "Used" when it is also used, and remove. */
@@ -490,112 +556,137 @@ function learnItemHtml(id, usedIds) {
     aria-label="Take it off Guidelines to learn">×</button></div></li>`;
 }
 
-/** A folded section's heading button: its name and count, opening `bodyId` (SK-V). */
-const foldHeadingHtml = (label, isOpen, action, bodyId) =>
-  `<h2 class="skills-label skills-fold-heading"><button class="skills-fold" type="button"
-    data-action="${action}" aria-expanded="${isOpen}" aria-controls="${bodyId}">${label}
-    <span class="skills-fold__chevron" aria-hidden="true">›</span></button></h2>`;
+/** A folded list's row: its name and count, opening `bodyId` (SK-V). */
+const foldRowHtml = (label, count, isOpen, action, bodyId) =>
+  `<h3 class="skills-fold-heading">${openRowHtml(
+    label,
+    String(count),
+    `data-action="${action}" aria-expanded="${isOpen}" aria-controls="${bodyId}"`,
+  )}</h3>`;
 
-/** A guideline search for one of the sections, open when `picker` is the draft's picker. */
+/** A guideline search for one of the lists, open when `picker` is the draft's picker. */
 function sectionPickerHtml(draft, picker, action, label) {
   const open = draft.picker === picker;
   const search = open
-    ? guidelinePickerHtml({
+    ? `<div class="skills-panel__inset">${guidelinePickerHtml({
         name: `skills-${picker}`,
         guidelines: guidelines.map((g) => ({ id: g.id, number: g.n, title: g.t, section: g.sec })),
         action,
         label,
-      })
+      })}</div>`
     : '';
-  return `<div class="skills-chips">${toggleHtml(open ? 'Close search' : label, open, 'skills-picker', `data-picker="${picker}"`)}</div>${search}`;
+  return `${openRowHtml(
+    open ? 'Close search' : label,
+    '',
+    `data-action="skills-picker" data-picker="${picker}" aria-pressed="${open}" data-accent`,
+  )}${search}`;
 }
 
 /**
- * Guidelines used: linked from the skills and medicines, and any added by hand. It starts folded
- * to one line with the count, so the form stays short (SK-V); the heading opens it.
+ * Guidelines used (linked from the skills and medicines, and any added by hand) and Guidelines to
+ * learn (SK-AL: any guideline, used or not; on saving, the new ones go into Learn next). Both start
+ * folded to one row with the count, so the form stays short (SK-V); the row opens it.
  */
 function guidelinesSectionHtml(draft) {
-  const ids = linkedGuidelineIds(draft);
-  const heading = foldHeadingHtml(
-    `Guidelines used · ${ids.length}`,
+  const usedIds = linkedGuidelineIds(draft);
+  const learnIds = learnGuidelineIds(draft);
+  const usedRow = foldRowHtml(
+    'Guidelines used',
+    usedIds.length,
     draft.guidelinesOpen,
     'skills-guidelines-open',
     'skills-guidelines-body',
   );
-  if (!draft.guidelinesOpen) {
-    return `<section class="skills-section">${heading}<div id="skills-guidelines-body" hidden></div></section>`;
-  }
-  const items = ids.length
-    ? ids.map((id) => guidelineItemHtml(id, draft)).join('')
-    : '<li class="skills-note">Linked from your skills and medicines, or add one.</li>';
-  return `<section class="skills-section">${heading}<div id="skills-guidelines-body"><ul
-    class="skills-items">${items}</ul>${sectionPickerHtml(draft, 'guideline', 'skills-add-guideline', 'Add a guideline used')}</div></section>`;
-}
-
-/**
- * Guidelines to learn (SK-AL): any guideline, used or not ("Learn this too" on a used one puts it
- * here). Folded like Guidelines used; on saving, the new ones go into Learn next.
- */
-function learnSectionHtml(draft) {
-  const ids = learnGuidelineIds(draft);
-  const heading = foldHeadingHtml(
-    `Guidelines to learn · ${ids.length}`,
+  const usedItems = usedIds.length
+    ? usedIds.map((id) => guidelineItemHtml(id, draft)).join('')
+    : '<li class="skills-item skills-note">Linked from your skills and medicines, or add one.</li>';
+  const usedBody = draft.guidelinesOpen
+    ? `<div class="skills-fold-body" id="skills-guidelines-body"><ul class="skills-items">${usedItems}</ul>${sectionPickerHtml(
+        draft,
+        'guideline',
+        'skills-add-guideline',
+        'Add a guideline used',
+      )}</div>`
+    : '<div id="skills-guidelines-body" hidden></div>';
+  const learnRow = foldRowHtml(
+    'Guidelines to learn',
+    learnIds.length,
     draft.learnOpen,
     'skills-learn-open',
     'skills-learn-body',
   );
-  if (!draft.learnOpen) {
-    return `<section class="skills-section">${heading}<div id="skills-learn-body" hidden></div></section>`;
-  }
-  const usedIds = linkedGuidelineIds(draft);
-  const items = ids.length
-    ? ids.map((id) => learnItemHtml(id, usedIds)).join('')
-    : '<li class="skills-note">Any guideline to read up on, used or not.</li>';
-  return `<section class="skills-section">${heading}<div id="skills-learn-body"><ul
-    class="skills-items">${items}</ul><p class="skills-note">They go into Learn next when you save.</p>${sectionPickerHtml(draft, 'learn', 'skills-add-learn', 'Add a guideline to learn')}</div></section>`;
+  const learnItems = learnIds.length
+    ? learnIds.map((id) => learnItemHtml(id, usedIds)).join('')
+    : '<li class="skills-item skills-note">Any guideline to read up on, used or not.</li>';
+  const learnBody = draft.learnOpen
+    ? `<div class="skills-fold-body" id="skills-learn-body"><ul class="skills-items">${learnItems}</ul><p
+        class="skills-note skills-panel__note">They go into Learn next when you save.</p>${sectionPickerHtml(
+          draft,
+          'learn',
+          'skills-add-learn',
+          'Add a guideline to learn',
+        )}</div>`
+    : '<div id="skills-learn-body" hidden></div>';
+  return sectionHtml(
+    'skills-form-guidelines',
+    'Guidelines',
+    '',
+    `${usedRow}${usedBody}${learnRow}${learnBody}`,
+  );
 }
 
 /** A Simulation's optional setting and assessor (SK-A). */
 function simulationHtml(draft) {
   if (draft.type !== ENTRY_TYPE.SIMULATION) return '';
   const settings = SIMULATION_SETTINGS.map((setting) =>
-    toggleHtml(
-      setting.name,
+    segmentHtml(
+      escapeHtml(setting.name),
       draft.setting === setting.id,
       'skills-setting',
       `data-setting="${setting.id}"`,
     ),
   ).join('');
-  return `<section class="skills-section"><h2 class="skills-label">Where (optional)</h2>
-    <div class="skills-chips">${settings}${toggleHtml('Assessor or mentor', draft.assessor, 'skills-assessor')}</div></section>`;
+  return sectionHtml(
+    'skills-form-where',
+    'Where',
+    'Optional',
+    `${stackRowHtml('Setting', segmentBarHtml('Setting', settings, SIMULATION_SETTINGS.length))}${switchRowHtml(
+      'Assessor or mentor',
+      draft.assessor,
+      'skills-assessor',
+    )}`,
+  );
 }
 
 /**
- * One patient field as a one-row switch, the label beside it (SK-AF). An item's `short` is shown
+ * One patient field as a full-width bar under its label (SK-AF, SK-AO). An item's `short` is shown
  * when the full name would not fit; the full name is still read out.
  */
-function patientChipsHtml(label, items, field, value) {
+function patientBarHtml(label, items, field, value) {
   const segments = items
     .map((item) => {
       const name = escapeHtml(item.name);
       const text = item.short ? `<span aria-hidden="true">${escapeHtml(item.short)}</span>` : name;
       const spoken = item.short ? ` aria-label="${name}"` : '';
-      return `<button class="skills-segment" type="button" data-action="skills-patient"
-        data-field="${field}" data-value="${item.id}" aria-pressed="${value === item.id}"${spoken}>${text}</button>`;
+      return segmentHtml(
+        text,
+        value === item.id,
+        'skills-patient',
+        `data-field="${field}" data-value="${item.id}"`,
+        spoken,
+      );
     })
     .join('');
-  return `<div class="skills-patient-row"><span class="skills-patient-label">${label}</span><div
-    class="skills-segments" style="--segments: ${items.length}" role="group"
-    aria-label="${label}">${segments}</div></div>`;
+  return stackRowHtml(label, segmentBarHtml(label, segments, items.length));
 }
 
-/** The status codes 0 to 4 as chips (SK-F). */
+/** The status codes 0 to 4 (SK-F). */
 const statusItems = STATUS_CODES.map((code) => ({ id: code, name: code }));
 
-/** The outcome (SK-M) as a list, then status at hospital after a transport by ambulance (SK-F). */
+/** The outcome (SK-M) as a list on one row, then status at hospital after a transport (SK-F). */
 function outcomeHtml(patient) {
   const outcome = OUTCOMES.find((candidate) => candidate.id === patient.outcome);
-  const options = [{ id: '', name: 'Outcome…' }, ...OUTCOMES]
+  const options = [{ id: '', name: 'Choose…' }, ...OUTCOMES]
     .map((item) => {
       const selected = item.id === patient.outcome ? ' selected' : '';
       return `<option value="${item.id}"${selected}>${escapeHtml(item.name)}</option>`;
@@ -603,15 +694,10 @@ function outcomeHtml(patient) {
     .join('');
   const atHospital =
     outcome && outcome.toHospital
-      ? patientChipsHtml(
-          'Status at hospital',
-          statusItems,
-          'statusHospital',
-          patient.statusHospital,
-        )
+      ? patientBarHtml('Status at hospital', statusItems, 'statusHospital', patient.statusHospital)
       : '';
-  return `<label class="skills-field">Outcome<select class="text-input"
-    id="skills-outcome">${options}</select></label>${atHospital}`;
+  return `<label class="skills-line"><span class="skills-line__label">Outcome</span><select
+    class="skills-line__select" id="skills-outcome">${options}</select></label>${atHospital}`;
 }
 
 /** A Job's patient: age band, sex, complaint, status, outcome; on this phone only (SK-K). */
@@ -620,17 +706,22 @@ function patientHtml(draft) {
   const patient = draft.patient;
   const childBands =
     patient.ageBand === CHILD_BAND
-      ? patientChipsHtml('Years', CHILD_AGE_BANDS, 'childBand', patient.childBand)
+      ? patientBarHtml('Years', CHILD_AGE_BANDS, 'childBand', patient.childBand)
       : '';
-  return `<section class="skills-section skills-patient" aria-labelledby="skills-form-patient">
-    <h2 class="skills-label" id="skills-form-patient">Patient · stays on this phone
-    <small>optional</small></h2>
-    ${patientChipsHtml('Age', AGE_BANDS, 'ageBand', patient.ageBand)}${childBands}
-    ${patientChipsHtml('Sex', SEXES, 'sex', patient.sex)}
-    <label class="skills-field">Chief complaint or working impression<input class="text-input"
-      type="text" maxlength="200" data-skills-text="complaint" value="${escapeHtml(patient.complaint)}"></label>
-    ${patientChipsHtml('Status', statusItems, 'statusScene', patient.statusScene)}
-    ${outcomeHtml(patient)}</section>`;
+  return sectionHtml(
+    'skills-form-patient',
+    'Patient · stays on this phone',
+    'Optional',
+    `${patientBarHtml('Age', AGE_BANDS, 'ageBand', patient.ageBand)}${childBands}
+    ${patientBarHtml('Sex', SEXES, 'sex', patient.sex)}
+    <label class="skills-line"><span class="skills-line__label">Complaint</span><input
+      class="skills-line__input" type="text" maxlength="200" data-skills-text="complaint"
+      aria-label="Chief complaint or working impression" placeholder="Working impression"
+      value="${escapeHtml(patient.complaint)}"></label>
+    ${patientBarHtml('Status on scene', statusItems, 'statusScene', patient.statusScene)}
+    ${outcomeHtml(patient)}`,
+    ' skills-patient',
+  );
 }
 
 /** The scenario this entry was made from (SK-B), above the form. */
@@ -641,24 +732,35 @@ function scenarioNoteHtml(draft) {
 }
 
 /** Additional notes, free text, synced with the entry (SK-AJ). */
-const notesHtml = (draft) => `<section class="skills-section" aria-labelledby="skills-form-notes">
-    <h2 class="skills-label" id="skills-form-notes">Additional notes <small>optional</small></h2>
-    <textarea class="text-input skills-notes" rows="3" maxlength="${MAX_SKILL_LOG_NOTES}"
-      data-skills-text="notes" aria-labelledby="skills-form-notes">${escapeHtml(draft.notes)}</textarea>
-    </section>`;
+const notesHtml = (draft) =>
+  sectionHtml(
+    'skills-form-notes',
+    'Additional notes',
+    'Optional',
+    `<textarea class="skills-notes" rows="3" maxlength="${MAX_SKILL_LOG_NOTES}"
+      data-skills-text="notes" aria-labelledby="skills-form-notes"
+      placeholder="Anything else worth remembering">${escapeHtml(draft.notes)}</textarea>`,
+  );
 
 /** A debrief's notes under the pair's headings (MS-E), in place of Additional notes (SK-AK). */
 function debriefNotesHtml(draft) {
   const boxes = draft.debrief.notes
     .map(
-      (note, index) => `<label class="skills-field">${escapeHtml(note.heading)}<textarea
-        class="text-input skills-notes" rows="2" maxlength="${MAX_SKILL_LOG_NOTES}"
+      (
+        note,
+        index,
+      ) => `<label class="skills-line skills-line--stack">${escapeHtml(note.heading)}<textarea
+        class="skills-notes" rows="2" maxlength="${MAX_SKILL_LOG_NOTES}"
         data-skills-text="debrief-note" data-index="${index}">${escapeHtml(note.text)}</textarea></label>`,
     )
     .join('');
-  return `<section class="skills-section" aria-labelledby="skills-form-debrief"><h2 class="skills-label"
-    id="skills-form-debrief">Debrief notes <small>shared</small></h2>${boxes}<p class="skills-note">Your
-    debrief structure: change the headings in Mentoring › Debriefs.</p></section>`;
+  return sectionHtml(
+    'skills-form-debrief',
+    'Debrief notes',
+    'Shared',
+    `${boxes}<p class="skills-note skills-panel__note">Your debrief structure: change the headings in
+    Mentoring › Debriefs.</p>`,
+  );
 }
 
 /** Where a debrief stands with the mentor (SK-AK): confirmed, or what saving does. */
@@ -673,18 +775,29 @@ function debriefCheckHtml(draft) {
     : '';
 }
 
+/** Save, pinned to the foot of the screen while the form scrolls (SK-AO). */
+const saveBarHtml = (draft, label) =>
+  `<div class="skills-save-bar"><button class="skills-save" type="button" data-action="skills-save"
+    ${draftHasContent(draft) ? '' : 'aria-disabled="true"'}>${label}</button></div>`;
+
+/** An error from saving, read out at once. */
+const formMessageHtml = (draft) =>
+  draft.message
+    ? `<p class="skills-message skills-message--error" role="alert">${escapeHtml(draft.message)}</p>`
+    : '';
+
+const NOTICE = '<p class="skills-notice">No names, NHI, addresses or dates of birth.</p>';
+
 /** A debrief's footer: the notice, Save debrief, Delete debrief for a saved one (SK-AK). */
 function debriefFooterHtml(draft) {
   const remove = draft.debrief.item
     ? '<button class="skills-delete" type="button" data-action="skills-delete">Delete debrief</button>'
     : '';
-  const message = draft.message
-    ? `<p class="skills-message skills-message--error" role="alert">${escapeHtml(draft.message)}</p>`
-    : '';
-  return `<div class="skills-footer"><p class="skills-notice">No names, NHI, addresses or dates of
-    birth.</p>${message}${debriefCheckHtml(draft)}<button class="skills-save" type="button"
-    data-action="skills-save" ${draftHasContent(draft) ? '' : 'aria-disabled="true"'}>Save
-    debrief</button>${remove}</div>`;
+  // The bar is a child of <main>, so it can stay pinned while the whole form scrolls.
+  return `<div class="skills-footer">${NOTICE}${formMessageHtml(draft)}${debriefCheckHtml(draft)}</div>${saveBarHtml(
+    draft,
+    'Save debrief',
+  )}${remove ? `<div class="skills-footer skills-footer--after">${remove}</div>` : ''}`;
 }
 
 /**
@@ -697,12 +810,12 @@ function debriefFormHtml(draft) {
     draft.debrief.from === 'skills'
       ? `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>`
       : '<a class="back-link" href="mentoring.html#debriefs">‹ Mentoring</a>';
-  return `${back}<main class="page-padding skills-screen skills-form skills-form--debrief">
+  return `${back}<main class="page-padding skills-screen skills-form skills-log-form skills-form--debrief">
     <h1 class="skills-form__title">Debrief with ${name}</h1>
     <p class="skills-note">Saved for both of you: it goes into your skills log and ${name}’s. Each
     of you adds the patient details on your own phone.</p>
     ${basicsHtml(draft)}${patientHtml(draft)}${skillsSectionHtml(draft)}
-    ${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}${learnSectionHtml(draft)}${debriefNotesHtml(draft)}
+    ${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}${debriefNotesHtml(draft)}
     ${debriefFooterHtml(draft)}</main>`;
 }
 
@@ -711,12 +824,11 @@ function footerHtml(draft) {
   const remove = draft.entryId
     ? '<button class="skills-delete" type="button" data-action="skills-delete">Delete entry</button>'
     : '';
-  const message = draft.message
-    ? `<p class="skills-message skills-message--error" role="alert">${escapeHtml(draft.message)}</p>`
-    : '';
-  return `<div class="skills-footer"><p class="skills-notice">No names, NHI, addresses or dates of
-    birth.</p>${message}<button class="skills-save" type="button" data-action="skills-save"
-    ${draftHasContent(draft) ? '' : 'aria-disabled="true"'}>Save entry</button>${checkFooterHtml(draft)}${remove}</div>`;
+  const after = `${checkFooterHtml(draft)}${remove}`;
+  return `<div class="skills-footer">${NOTICE}${formMessageHtml(draft)}</div>${saveBarHtml(
+    draft,
+    'Save entry',
+  )}${after ? `<div class="skills-footer skills-footer--after">${after}</div>` : ''}`;
 }
 
 /** Draws the entry form for state.skillDraft. */
@@ -731,9 +843,9 @@ export function renderSkillForm() {
     return;
   }
   app.innerHTML = `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>
-    <main class="page-padding skills-screen skills-form">
+    <main class="page-padding skills-screen skills-form skills-log-form">
     <h1 class="skills-form__title">${draft.entryId ? 'Edit entry' : 'Log an entry'}</h1>
     ${typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
-    ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}${learnSectionHtml(draft)}
+    ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
     ${simulationHtml(draft)}${notesHtml(draft)}${footerHtml(draft)}</main>`;
 }

@@ -440,6 +440,12 @@ export const skillsClickActions = {
   'skills-level': changeDraft((draft, button) => {
     const item = draft.skills[Number(button.dataset.index)];
     item.level = item.level === button.dataset.level ? '' : button.dataset.level;
+    draft.howOpen = -1; // picking a step folds the list again (SK-AO)
+  }),
+  // A skill's How row opens its steps as a stacked list, one skill at a time (SK-AO).
+  'skills-how': changeDraft((draft, button) => {
+    const index = Number(button.dataset.index);
+    draft.howOpen = draft.howOpen === index ? -1 : index;
   }),
   'skills-check': askMentor,
   'skills-check-send': (button) => sendCheck(button.dataset.mentor),
@@ -528,6 +534,7 @@ export const skillsClickActions = {
   }),
   'skills-remove-skill': changeDraft((draft, button) => {
     draft.skills.splice(Number(button.dataset.index), 1);
+    draft.howOpen = -1;
   }),
   'skills-attempts': changeDraft((draft, button) => {
     stepAttempts(Number(button.dataset.index), Number(button.dataset.step));

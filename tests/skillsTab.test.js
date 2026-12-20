@@ -81,7 +81,7 @@ test('the form starts on a Job with the patient box and the no-patient-details n
   assert.match($('.skills-notice').textContent, /No names, NHI/);
   assert.equal($('#skills-role'), null, 'no job titles (AC-J)');
   assert.equal(
-    $('[data-action="skills-supervised"]').getAttribute('aria-pressed'),
+    $('[data-action="skills-supervised"]').getAttribute('aria-checked'),
     'false',
     'Working under supervision starts off',
   );
@@ -89,7 +89,9 @@ test('the form starts on a Job with the patient box and the no-patient-details n
 
 test('a Job puts the patient first, each patient field on one row (SK-AF)', async () => {
   const sections = $$('.skills-form > section, .skills-form > .skills-section');
-  assert.ok(sections[0].classList.contains('skills-patient'), 'the patient comes first');
+  assert.equal(sections[0].id, '', 'the job (when, role) comes first');
+  assert.ok(sections[0].querySelector('#skills-date'));
+  assert.ok(sections[1].classList.contains('skills-patient'), 'then the patient (SK-AF, SK-AO)');
   const ages = $$('[data-field="ageBand"]');
   assert.equal(ages.length, 5);
   assert.ok(
@@ -146,7 +148,7 @@ test('skills are chosen on a page of cards by group, then stepped (SK-T)', async
 test('the guidelines start folded with their count, and open (SK-V)', async () => {
   const fold = $('[data-action="skills-guidelines-open"]');
   assert.equal(fold.getAttribute('aria-expanded'), 'false');
-  assert.match(fold.textContent, /Guidelines used · 1/);
+  assert.match(fold.textContent, /Guidelines used\D*1/);
   assert.equal($('.skills-guideline-link'), null, 'folded');
   await tap(fold);
   assert.ok(withText('.skills-guideline-link', 'Cardiac Arrest'), 'IO links to 3.14');
@@ -154,16 +156,16 @@ test('the guidelines start folded with their count, and open (SK-V)', async () =
 
 test('guidelines to learn: a used one with Learn this too, or any one on its own (SK-AL)', async () => {
   const fold = $('[data-action="skills-learn-open"]');
-  assert.match(fold.textContent, /Guidelines to learn · 0/);
+  assert.match(fold.textContent, /Guidelines to learn\D*0/);
   await tap($('[data-action="skills-learn-toggle"][data-guideline="cpg-3-14"]'));
   await tap($('[data-action="skills-learn-open"]'));
   assert.match($('#skills-learn-body').textContent, /Cardiac Arrest\s*Used/);
   await tap($('[data-action="skills-picker"][data-picker="learn"]'));
   await tap($('[data-action="skills-add-learn"][data-guideline="cpg-1-9"]'));
-  assert.match($('[data-action="skills-learn-open"]').textContent, /Guidelines to learn · 2/);
+  assert.match($('[data-action="skills-learn-open"]').textContent, /Guidelines to learn\D*2/);
   assert.match(
     $('[data-action="skills-guidelines-open"]').textContent,
-    /Guidelines used · 1/,
+    /Guidelines used\D*1/,
     'to learn only',
   );
 });
@@ -299,7 +301,7 @@ test('a finished scenario offers a prefilled Scenario entry, talked through (SK-
   assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Verbal scenario');
   assert.match(
     $('[data-action="skills-learn-open"]').textContent,
-    /Guidelines to learn · 1/,
+    /Guidelines to learn\D*1/,
     'what the learner struggled with is to learn (SK-AL)',
   );
   assert.match($('.skills-from-scenario').textContent, /talked through/);
@@ -370,6 +372,9 @@ test('under supervision, each skill says how it was done; as offsider it is supe
   assert.ok($('.skills-skill-page details.skills-group'), 'the groups come straight after search');
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  assert.equal($('[data-action="skills-level"]'), null, 'How starts folded to one row (SK-AO)');
+  await tap($('[data-action="skills-how"]'));
+  assert.equal($('[data-action="skills-how"]').getAttribute('aria-expanded'), 'true');
   assert.deepEqual(
     $$('[data-action="skills-level"]').map((chip) => chip.textContent.trim()),
     ['I supervised it'],
@@ -385,12 +390,13 @@ test('under supervision, each skill says how it was done; as offsider it is supe
     'I supervised it',
   ]);
   await tap(withText('[data-action="skills-level"]', 'Did it, supervised'));
+  assert.equal($('[data-action="skills-level"]'), null, 'picking a step folds the list');
   await tap($('[data-action="skills-crew"][data-crew="offsider"]'));
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
-  const pressed = $$('[data-action="skills-level"][aria-pressed="true"]').map((chip) =>
-    chip.textContent.trim(),
+  const pressed = $$('[data-action="skills-how"] .skills-line__value').map((value) =>
+    value.textContent.trim(),
   );
   assert.deepEqual(pressed, ['Did it, supervised', 'I supervised it']);
   await tap($('[data-action="skills-save"]'));

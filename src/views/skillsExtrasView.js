@@ -233,9 +233,9 @@ export function checkFooterHtml(draft) {
   const mentors = mentorLinks();
   const choose =
     draft.choosingMentor && mentors && mentors.length > 1
-      ? `<div class="skills-chips" role="group" aria-label="Which mentor">${mentors
+      ? `<div class="skills-options skills-options--boxed" role="group" aria-label="Which mentor">${mentors
           .map(
-            (mentor) => `<button class="skills-chip" type="button" data-action="skills-check-send"
+            (mentor) => `<button class="skills-option" type="button" data-action="skills-check-send"
             data-mentor="${escapeHtml(mentor.person)}">${escapeHtml(mentor.name)}</button>`,
           )
           .join('')}</div>`

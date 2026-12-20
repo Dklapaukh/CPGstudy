@@ -5967,6 +5967,406 @@ section > .skills-small-button {
   }
 }
 
+/* ---------- The log form, layout A (SK-AO) ---------- */
+/* Every choice is a full-width bar, an equal grid or a stacked list; nothing wraps. Sections are
+   a small heading over a panel of rows split by hairlines; on/off choices are switch rows. */
+.skills-log-form {
+  gap: 0;
+  padding-bottom: 0;
+}
+.skills-log-form .skills-form__title {
+  margin: 0.8rem 0 1rem;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+}
+.skills-log-form > .skills-note,
+.skills-log-form > .skills-from-scenario {
+  margin-top: 0.75rem;
+}
+.skills-types {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 12px;
+}
+.skills-type {
+  border-radius: 10px;
+  line-height: 1.15;
+}
+.skills-log-form .skills-section {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.skills-log-form .skills-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 1.5rem 1rem 0.5rem;
+}
+.skills-log-form .skills-label small {
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+/* A section's rows sit on one panel, split by hairlines. */
+.skills-panel {
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--pill-border);
+  overflow: hidden;
+}
+.skills-panel > * + *,
+.skills-fold-body > * + * {
+  border-top: 1px solid var(--colour-line);
+}
+.skills-panel__inset {
+  padding: 0.75rem 1rem;
+}
+.skills-panel__note {
+  margin: 0;
+  padding: 0.6rem 1rem;
+}
+/* One row: a label on the left and its value or control on the right. */
+.skills-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+}
+button.skills-line {
+  cursor: pointer;
+}
+.skills-line__label {
+  flex: 1;
+  min-width: 0;
+}
+.skills-line__value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--colour-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A row whose control sits under its label: a bar, or a box of text. */
+.skills-line--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+.skills-line--stack .skills-line__label {
+  flex: none;
+}
+.skills-line__input,
+.skills-line__select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--colour-muted);
+  font: inherit;
+  text-align: right;
+}
+.skills-line__input::placeholder {
+  color: var(--colour-muted);
+  opacity: 0.7;
+}
+.skills-line__select {
+  padding-right: 1.1rem;
+  background: var(--select-chevron) no-repeat right center / 0.7rem;
+  text-align-last: right;
+  text-overflow: ellipsis;
+  appearance: none;
+}
+.skills-line__input:focus-visible,
+.skills-line__select:focus-visible {
+  outline: 2px solid var(--colour-accent-text);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.skills-chevron {
+  flex: none;
+  color: var(--colour-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  transition: transform var(--motion-quick) var(--motion-ease);
+}
+.skills-line[aria-expanded='true'] .skills-chevron {
+  transform: rotate(90deg);
+}
+.skills-line[data-accent] {
+  color: var(--colour-accent-text);
+  font-weight: 700;
+}
+.skills-line[data-accent] .skills-line__label::before {
+  content: '+ ';
+}
+.skills-line[data-accent][aria-pressed='true'] .skills-line__label::before {
+  content: '';
+}
+.skills-fold-heading {
+  margin: 0;
+  font: inherit;
+}
+/* A bar of equal segments, the chosen one raised (form A). */
+.skills-segments {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 12px;
+}
+.skills-segment {
+  padding: 0.2rem 0.15rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.15;
+  white-space: normal;
+}
+.skills-segment[aria-pressed='true'] {
+  background: var(--colour-surface);
+  color: var(--colour-accent-text);
+  box-shadow: 0 1px 3px rgba(13, 40, 30, 0.16);
+}
+:root[data-theme='dark'] .skills-segment[aria-pressed='true'] {
+  background: var(--colour-green-soft);
+  box-shadow: inset 0 0 0 1.5px var(--colour-accent-text);
+}
+/* A switch: the track fills with the accent when on; the knob slides across. */
+.skills-switch {
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  border-radius: 16px;
+  background: var(--colour-control);
+  box-shadow: inset 0 0 0 1px var(--colour-line);
+  transition: background-color var(--motion-quick) var(--motion-ease);
+}
+.skills-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform var(--motion-quick) var(--motion-ease);
+}
+.skills-switch-row[aria-checked='true'] .skills-switch {
+  background: var(--colour-green);
+  box-shadow: none;
+}
+.skills-switch-row[aria-checked='true'] .skills-switch::after {
+  transform: translateX(20px);
+}
+.skills-switch-row--compact {
+  min-height: 44px;
+  padding: 0;
+}
+/* A stacked list of choices: each a full-width row, the chosen one ticked. */
+.skills-options {
+  display: flex;
+  flex-direction: column;
+  background: var(--colour-background);
+}
+.skills-options[hidden] {
+  display: none;
+}
+.skills-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--colour-line);
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.skills-option:last-child {
+  border-bottom: 0;
+}
+.skills-option__tick {
+  flex: none;
+  width: 1.1rem;
+  color: var(--colour-accent-text);
+  font-weight: 700;
+}
+.skills-option[aria-pressed='true'] {
+  color: var(--colour-accent-text);
+  font-weight: 700;
+}
+.skills-option[aria-pressed='true'] .skills-option__tick::before {
+  content: '✓';
+}
+.skills-option__plus {
+  flex: none;
+  color: var(--colour-accent-text);
+  font-weight: 700;
+}
+.skills-option--add {
+  background: var(--colour-surface);
+}
+.skills-options--boxed {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--colour-line);
+}
+.skills-subhead {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--colour-background);
+  color: var(--colour-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* Chosen skills, medicines and guidelines: one block each inside the panel. */
+.skills-log-form .skills-items {
+  gap: 0;
+  border-radius: 0;
+}
+.skills-log-form .skills-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem 1rem;
+  border-radius: 0;
+  border-bottom: 1px solid var(--colour-line);
+  background: transparent;
+}
+.skills-log-form .skills-item:last-child {
+  border-bottom: 0;
+}
+.skills-log-form .skills-item.skills-note {
+  margin: 0;
+  padding-bottom: 0.75rem;
+}
+.skills-log-form .skills-item__top {
+  margin: 0;
+}
+.skills-log-form .skills-item__top b {
+  font-size: 1.05rem;
+}
+.skills-item__name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.skills-item__name b {
+  font-weight: 600;
+}
+.skills-log-form .skills-item .skills-line {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Attempts and Successful side by side, two equal halves. */
+.skills-log-form .skills-item__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  margin: 0;
+}
+.skills-log-form .skills-stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--colour-line);
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.skills-log-form .skills-stepper button {
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--colour-accent-text);
+}
+.skills-log-form .skills-item .skills-line--button,
+.skills-log-form .skills-item .skills-options {
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  background: var(--colour-background);
+}
+.skills-log-form .skills-item .skills-options {
+  padding: 0;
+  margin-top: -0.4rem;
+  border: 1px solid var(--colour-line);
+}
+.skills-log-form .skills-item .skills-line--button[aria-expanded='true'] {
+  border-radius: 10px 10px 0 0;
+}
+.skills-log-form .skills-small-input,
+.skills-notes {
+  border: 1px solid var(--colour-line);
+  border-radius: 10px;
+  background: var(--colour-background);
+}
+.skills-log-form .skills-notes {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  color: var(--colour-text);
+}
+.skills-log-form .skills-line--stack .skills-notes {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 10px;
+  background: var(--colour-background);
+}
+.skills-log-form .skills-panel .skills-picker,
+.skills-log-form .skills-panel .picker {
+  margin: 0;
+}
+/* The footer: the notice, then Save pinned to the foot of the screen while the form scrolls. */
+.skills-log-form .skills-footer {
+  margin: 1.25rem 0 0.75rem;
+  gap: 0.5rem;
+}
+.skills-log-form .skills-footer--after {
+  margin: 0.5rem 0 1.5rem;
+}
+.skills-save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 -0.8rem;
+  padding: 0.75rem 0.8rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--colour-line);
+  background: color-mix(in srgb, var(--colour-background) 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+.skills-save-bar .skills-save {
+  width: 100%;
+}
+
 /* ---------- The Skills home, Focus layout (SK-AI) ---------- */
 .skills-menu-row small {
   color: var(--colour-muted);
@@ -6082,4 +6482,238 @@ section > .skills-small-button {
 .scenario-form-vital .text-input {
   margin-top: 0.2rem;
   width: 100%;
+}
+
+/* ---------- The Skills tab's trial looks (SK-AP) ---------- */
+/* Four looks to compare on the preview, opened with ?skills-look=<name> (theme.js). Each one
+   re-sets the app's colour tokens inside the Skills screens only, so the tab bar and the other
+   tabs keep theirs. Once the owner picks one, it becomes the Skills tab's only look and the
+   rest of this block goes. Every strong colour keeps white text above 4.5:1. */
+:root[data-skills-look] body:has(.skills-screen) {
+  background: var(--skills-page);
+}
+:root[data-skills-look] #app:has(.skills-screen) .back-link {
+  background: var(--skills-header);
+}
+:root[data-skills-look] .skills-screen {
+  background: var(--skills-page);
+}
+
+/* Clinical slate: slate-navy, hairline outlines, tighter corners, ruled headings. */
+:root[data-skills-look='slate'] {
+  --skills-page: #eef1f4;
+  --skills-header: #2c4a6b;
+}
+:root[data-skills-look='slate'] .skills-screen {
+  --colour-background: #eef1f4;
+  --colour-green: #2c4a6b;
+  --colour-green-soft: #e3eaf2;
+  --colour-accent-text: #2c4a6b;
+  --colour-line: #dde3e9;
+  --colour-control: #e3e8ed;
+  --pill-border: #d3dbe3;
+  --shadow-card: none;
+  --radius-card: 10px;
+}
+:root[data-skills-look='slate'][data-theme='dark'] {
+  --skills-page: #111418;
+  --skills-header: #23384f;
+}
+:root[data-skills-look='slate'][data-theme='dark'] .skills-screen {
+  --colour-background: #111418;
+  --colour-surface: #1a1f25;
+  --colour-green: #3a6591;
+  --colour-green-soft: #1c2734;
+  --colour-accent-text: #9ec3ea;
+  --colour-line: #2f3741;
+  --colour-control: #232a32;
+  --pill-border: #2f3741;
+}
+:root[data-skills-look='slate'] .skills-label {
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--pill-border);
+  letter-spacing: 0.09em;
+}
+:root[data-skills-look='slate'] .skills-screen h1 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* Field kit: sage-olive with muted amber for chosen parts, monospaced numbers, square corners. */
+:root[data-skills-look='field'] {
+  --skills-page: #eceee6;
+  --skills-header: #4a5638;
+}
+:root[data-skills-look='field'] .skills-screen {
+  --colour-background: #eceee6;
+  --colour-surface: #fbfbf8;
+  --colour-green: #4a5638;
+  --colour-green-soft: #e8ebdf;
+  --colour-accent-text: #4a5638;
+  --colour-line: #dfe1d6;
+  --colour-control: #e2e4d9;
+  --pill-border: #d4d7c9;
+  --shadow-card: none;
+  --radius-card: 6px;
+  --skills-chosen: #d9a441;
+  --skills-chosen-text: #1d1a10;
+}
+:root[data-skills-look='field'][data-theme='dark'] {
+  --skills-page: #12140f;
+  --skills-header: #343d27;
+}
+:root[data-skills-look='field'][data-theme='dark'] .skills-screen {
+  --colour-background: #12140f;
+  --colour-surface: #1b1e17;
+  --colour-green: #5c6b42;
+  --colour-green-soft: #262c1d;
+  --colour-accent-text: #bccb93;
+  --colour-line: #30352a;
+  --colour-control: #252920;
+  --pill-border: #30352a;
+}
+:root[data-skills-look='field'] .skills-segment[aria-pressed='true'],
+:root[data-skills-look='field'] .skills-type[aria-pressed='true'] {
+  background: var(--skills-chosen);
+  color: var(--skills-chosen-text);
+  box-shadow: none;
+}
+:root[data-skills-look='field'] .skills-segment,
+:root[data-skills-look='field'] .skills-type,
+:root[data-skills-look='field'] .skills-segments,
+:root[data-skills-look='field'] .skills-types,
+:root[data-skills-look='field'] .skills-stepper,
+:root[data-skills-look='field'] .skills-save {
+  border-radius: 4px;
+}
+:root[data-skills-look='field'] .skills-label {
+  font-stretch: 87.5%;
+  letter-spacing: 0.14em;
+}
+:root[data-skills-look='field'] .skills-screen h1 {
+  font-stretch: 87.5%;
+  letter-spacing: 0.01em;
+}
+:root[data-skills-look='field'] [data-field^='status'],
+:root[data-skills-look='field'] [data-field='ageBand'],
+:root[data-skills-look='field'] .skills-stepper > span,
+:root[data-skills-look='field'] .skills-line__value,
+:root[data-skills-look='field'] .skills-label small,
+:root[data-skills-look='field'] .skills-count,
+:root[data-skills-look='field'] .skills-row__last {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* Academic logbook: oxblood on warm paper, serif headings, ruled panels, numbered sections. */
+:root[data-skills-look='academic'] {
+  --skills-page: #f3f0e8;
+  --skills-header: #7b2633;
+}
+:root[data-skills-look='academic'] .skills-screen {
+  --colour-background: #f3f0e8;
+  --colour-surface: #fffdf8;
+  --colour-green: #7b2633;
+  --colour-green-soft: #f4e4e6;
+  --colour-accent-text: #7b2633;
+  --colour-line: #e6dfd2;
+  --colour-control: #ebe6dc;
+  --pill-border: #ddd4c4;
+  --shadow-card: none;
+  --radius-card: 4px;
+}
+:root[data-skills-look='academic'][data-theme='dark'] {
+  --skills-page: #15130f;
+  --skills-header: #5c1c27;
+}
+:root[data-skills-look='academic'][data-theme='dark'] .skills-screen {
+  --colour-background: #15130f;
+  --colour-surface: #1f1c17;
+  --colour-green: #a33a4b;
+  --colour-green-soft: #3a1f24;
+  --colour-accent-text: #f0a3ae;
+  --colour-line: #3a342b;
+  --colour-control: #2a261f;
+  --pill-border: #3a342b;
+}
+:root[data-skills-look='academic'] .skills-screen h1,
+:root[data-skills-look='academic'] .skills-label,
+:root[data-skills-look='academic'] .skills-item__top b {
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+}
+:root[data-skills-look='academic'] .skills-screen h1 {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+:root[data-skills-look='academic'] .skills-label {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  text-transform: lowercase;
+  color: var(--colour-text);
+}
+:root[data-skills-look='academic'] .skills-log-form {
+  counter-reset: skills-section;
+}
+:root[data-skills-look='academic']
+  .skills-log-form
+  > .skills-section
+  > .skills-label
+  > span::before {
+  counter-increment: skills-section;
+  content: counter(skills-section) '\00a0\00a0';
+  color: var(--colour-accent-text);
+}
+:root[data-skills-look='academic'] .skills-segments,
+:root[data-skills-look='academic'] .skills-types {
+  border-radius: 4px;
+}
+:root[data-skills-look='academic'] .skills-segment,
+:root[data-skills-look='academic'] .skills-type {
+  border-radius: 3px;
+}
+
+/* Ink: charcoal and white; the app green only for Save, switches and chosen parts. */
+:root[data-skills-look='ink'] {
+  --skills-page: #f4f5f5;
+  --skills-header: #1f2328;
+}
+:root[data-skills-look='ink'] .skills-screen {
+  --colour-background: #f4f5f5;
+  --colour-green-soft: #eceeed;
+  --colour-accent-text: #1f2328;
+  --colour-line: #e3e5e4;
+  --colour-control: #e8eaea;
+  --pill-border: #d9dcdb;
+  --shadow-card: none;
+  --radius-card: 12px;
+}
+:root[data-skills-look='ink'][data-theme='dark'] {
+  --skills-page: #0f1010;
+  --skills-header: #1f2328;
+}
+:root[data-skills-look='ink'][data-theme='dark'] .skills-screen {
+  --colour-background: #0f1010;
+  --colour-surface: #191b1a;
+  --colour-green-soft: #262928;
+  --colour-accent-text: #eceeed;
+  --colour-line: #2e3230;
+  --colour-control: #232625;
+  --pill-border: #2e3230;
+}
+:root[data-skills-look='ink'] .skills-segment[aria-pressed='true'],
+:root[data-skills-look='ink'] .skills-type[aria-pressed='true'] {
+  background: var(--colour-text);
+  color: var(--colour-surface);
+  box-shadow: none;
+}
+:root[data-skills-look='ink'] .skills-label {
+  color: var(--colour-text);
+  font-weight: 800;
+}
+:root[data-skills-look='ink'] .skills-screen h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }

@@ -171,6 +171,12 @@ says it is done.
 
 **Skills log (feature 30)**
 
+33. On the preview, on a phone: + Log in Skills is now layout A (SK-AO): try a Job with a skill
+    (How opens as a list, Successful is a switch) and Save pinned at the foot. Then try each
+    trial look (SK-AP) by opening these links, and say which one to keep (or "default"):
+    https://dklapaukh.github.io/CPGstudy/preview/?skills-look=slate ·
+    `?skills-look=field` · `?skills-look=academic` · `?skills-look=ink` ·
+    `?skills-look=default` (back to today's colours). The look stays on the phone until changed.
 29. On the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone, the
     changes from your preview notes (SK-AF to SK-AN, AC-J):
     - Activities shows "Verbal scenarios"; the Skills form's switch reads Job · Simulation ·
@@ -428,8 +434,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    (18 Dec); the owner's answers to the check (20 Dec: AC-F verbal scenarios on guideline pages,
    AC-H debrief guidelines to learn for both, AC-J the ATP you're studying to in place of job
    titles); then no Recent skills group and medicines as name, indication and an optional note,
-   no doses (SK-AN, 20 Dec): on `dev`, waiting for
-   "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
+   no doses (SK-AN, 20 Dec); the log form in layout A and four trial looks (SK-AO, SK-AP,
+   21 Dec): on `dev`, waiting for the owner's pick (8.4 item 33) and "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
 
 10. Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`): built on

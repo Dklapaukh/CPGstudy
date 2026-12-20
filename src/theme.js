@@ -3,7 +3,14 @@
  * device (localStorage), so the manager and editor pages follow them too. Each choice is put on
  * <html> as a data attribute that styles/app.css reads. Depends on constants.js.
  */
-import { THEME_STORAGE_KEY, TEXT_SIZE_STORAGE_KEY, FONT_STORAGE_KEY } from './constants.js';
+import {
+  THEME_STORAGE_KEY,
+  TEXT_SIZE_STORAGE_KEY,
+  FONT_STORAGE_KEY,
+  SKILLS_LOOK_STORAGE_KEY,
+  SKILLS_LOOKS,
+  SKILLS_LOOK_QUERY,
+} from './constants.js';
 
 /**
  * The three settings. Each one's default is `defaultChoice`, or else its first choice. The theme
@@ -82,6 +89,24 @@ function loadEasyReadFont() {
   document.head.append(link);
 }
 
+/**
+ * The Skills tab's trial look (SK-AP): one named in the address is kept on this phone; "default"
+ * (or any other name) clears it. Empty when none is chosen.
+ */
+export function skillsLook() {
+  try {
+    const asked = new URLSearchParams(location.search).get(SKILLS_LOOK_QUERY);
+    if (asked !== null) {
+      if (SKILLS_LOOKS.includes(asked)) localStorage.setItem(SKILLS_LOOK_STORAGE_KEY, asked);
+      else localStorage.removeItem(SKILLS_LOOK_STORAGE_KEY);
+    }
+    const look = localStorage.getItem(SKILLS_LOOK_STORAGE_KEY);
+    return SKILLS_LOOKS.includes(look) ? look : '';
+  } catch {
+    return ''; // blocked storage: the default look
+  }
+}
+
 /** Puts the saved theme, text size and font on the page. */
 export function applyTheme() {
   const theme = getAppearance('theme');
@@ -91,6 +116,9 @@ export function applyTheme() {
   dataset.theme = theme === 'phone' ? phoneTheme : theme;
   dataset.textSize = getAppearance('textSize');
   dataset.font = font;
+  const look = skillsLook();
+  if (look) dataset.skillsLook = look;
+  else delete dataset.skillsLook;
   followPhone();
   if (font === 'easy') loadEasyReadFont();
 }
