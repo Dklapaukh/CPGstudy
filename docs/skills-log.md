@@ -446,5 +446,9 @@ with "; "; an entry saved with one domain reads back).
   only); shown with a link on the preview (`?skills-look=<name>`, `default` goes back), plus
   screenshots in the chat. Claude: each look re-sets the colour tokens inside `.skills-screen`
   (and the page and header behind it) only, so the tab bar and other tabs keep theirs; no
-  downloaded fonts (system serif and monospace). Waiting for the owner's pick: that look becomes
-  the tab's only one and the switch and the others go.
+  downloaded fonts (system serif and monospace). Picked (owner, 21 Dec 2026): "slate's colours
+  and fonts but academic's shapes": Clinical slate's colours, ruled headings and type, with the
+  Academic logbook's 4 px corners and numbered sections, is the tab's only look (`styles/app.css`,
+  "The Skills tab's look"); the other three looks' styles went. Claude: `theme.js`, the
+  `SKILLS_LOOK` constants and the screenshot `--query` option stay, as the owner allowed, so the
+  address switch still sets `data-skills-look` but nothing reads it.

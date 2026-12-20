@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-21: Skills tab's one look: Clinical slate's colours and type with the Academic logbook's shapes;
+  the other trial looks' styles removed (SK-AP).
 - 2026-12-21: Skills log form in layout A: bars, switches and stacked lists, no chip rows (SK-AO); four trial
   looks for the Skills tab on the preview via `?skills-look=` (SK-AP).
 - 2026-12-21: Feature 36: `run_codes` and `custom_scenarios` added to the live Supabase (plan 8.4 item 31 done).

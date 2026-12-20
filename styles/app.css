@@ -6484,27 +6484,27 @@ button.skills-line {
   width: 100%;
 }
 
-/* ---------- The Skills tab's trial looks (SK-AP) ---------- */
-/* Four looks to compare on the preview, opened with ?skills-look=<name> (theme.js). Each one
-   re-sets the app's colour tokens inside the Skills screens only, so the tab bar and the other
-   tabs keep theirs. Once the owner picks one, it becomes the Skills tab's only look and the
-   rest of this block goes. Every strong colour keeps white text above 4.5:1. */
-:root[data-skills-look] body:has(.skills-screen) {
+/* ---------- The Skills tab's look (SK-AP) ---------- */
+/* Clinical slate's colours and type with the Academic logbook's shapes (tight corners, numbered
+   sections), chosen by the owner on 21 Dec 2026. It re-sets the colour tokens inside the Skills
+   screens only, so the tab bar and the other tabs keep theirs. White text on the slate stays
+   above 4.5:1. */
+body:has(.skills-screen) {
   background: var(--skills-page);
 }
-:root[data-skills-look] #app:has(.skills-screen) .back-link {
+#app:has(.skills-screen) .back-link {
   background: var(--skills-header);
 }
-:root[data-skills-look] .skills-screen {
-  background: var(--skills-page);
-}
-
-/* Clinical slate: slate-navy, hairline outlines, tighter corners, ruled headings. */
-:root[data-skills-look='slate'] {
+:root {
   --skills-page: #eef1f4;
   --skills-header: #2c4a6b;
 }
-:root[data-skills-look='slate'] .skills-screen {
+:root[data-theme='dark'] {
+  --skills-page: #111418;
+  --skills-header: #23384f;
+}
+.skills-screen {
+  background: var(--skills-page);
   --colour-background: #eef1f4;
   --colour-green: #2c4a6b;
   --colour-green-soft: #e3eaf2;
@@ -6513,13 +6513,9 @@ button.skills-line {
   --colour-control: #e3e8ed;
   --pill-border: #d3dbe3;
   --shadow-card: none;
-  --radius-card: 10px;
+  --radius-card: 4px;
 }
-:root[data-skills-look='slate'][data-theme='dark'] {
-  --skills-page: #111418;
-  --skills-header: #23384f;
-}
-:root[data-skills-look='slate'][data-theme='dark'] .skills-screen {
+:root[data-theme='dark'] .skills-screen {
   --colour-background: #111418;
   --colour-surface: #1a1f25;
   --colour-green: #3a6591;
@@ -6529,191 +6525,28 @@ button.skills-line {
   --colour-control: #232a32;
   --pill-border: #2f3741;
 }
-:root[data-skills-look='slate'] .skills-label {
+.skills-screen .skills-label {
   padding-bottom: 0.35rem;
   border-bottom: 1px solid var(--pill-border);
   letter-spacing: 0.09em;
 }
-:root[data-skills-look='slate'] .skills-screen h1 {
+.skills-screen h1 {
   font-weight: 650;
   letter-spacing: -0.01em;
 }
-
-/* Field kit: sage-olive with muted amber for chosen parts, monospaced numbers, square corners. */
-:root[data-skills-look='field'] {
-  --skills-page: #eceee6;
-  --skills-header: #4a5638;
-}
-:root[data-skills-look='field'] .skills-screen {
-  --colour-background: #eceee6;
-  --colour-surface: #fbfbf8;
-  --colour-green: #4a5638;
-  --colour-green-soft: #e8ebdf;
-  --colour-accent-text: #4a5638;
-  --colour-line: #dfe1d6;
-  --colour-control: #e2e4d9;
-  --pill-border: #d4d7c9;
-  --shadow-card: none;
-  --radius-card: 6px;
-  --skills-chosen: #d9a441;
-  --skills-chosen-text: #1d1a10;
-}
-:root[data-skills-look='field'][data-theme='dark'] {
-  --skills-page: #12140f;
-  --skills-header: #343d27;
-}
-:root[data-skills-look='field'][data-theme='dark'] .skills-screen {
-  --colour-background: #12140f;
-  --colour-surface: #1b1e17;
-  --colour-green: #5c6b42;
-  --colour-green-soft: #262c1d;
-  --colour-accent-text: #bccb93;
-  --colour-line: #30352a;
-  --colour-control: #252920;
-  --pill-border: #30352a;
-}
-:root[data-skills-look='field'] .skills-segment[aria-pressed='true'],
-:root[data-skills-look='field'] .skills-type[aria-pressed='true'] {
-  background: var(--skills-chosen);
-  color: var(--skills-chosen-text);
-  box-shadow: none;
-}
-:root[data-skills-look='field'] .skills-segment,
-:root[data-skills-look='field'] .skills-type,
-:root[data-skills-look='field'] .skills-segments,
-:root[data-skills-look='field'] .skills-types,
-:root[data-skills-look='field'] .skills-stepper,
-:root[data-skills-look='field'] .skills-save {
-  border-radius: 4px;
-}
-:root[data-skills-look='field'] .skills-label {
-  font-stretch: 87.5%;
-  letter-spacing: 0.14em;
-}
-:root[data-skills-look='field'] .skills-screen h1 {
-  font-stretch: 87.5%;
-  letter-spacing: 0.01em;
-}
-:root[data-skills-look='field'] [data-field^='status'],
-:root[data-skills-look='field'] [data-field='ageBand'],
-:root[data-skills-look='field'] .skills-stepper > span,
-:root[data-skills-look='field'] .skills-line__value,
-:root[data-skills-look='field'] .skills-label small,
-:root[data-skills-look='field'] .skills-count,
-:root[data-skills-look='field'] .skills-row__last {
-  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-}
-
-/* Academic logbook: oxblood on warm paper, serif headings, ruled panels, numbered sections. */
-:root[data-skills-look='academic'] {
-  --skills-page: #f3f0e8;
-  --skills-header: #7b2633;
-}
-:root[data-skills-look='academic'] .skills-screen {
-  --colour-background: #f3f0e8;
-  --colour-surface: #fffdf8;
-  --colour-green: #7b2633;
-  --colour-green-soft: #f4e4e6;
-  --colour-accent-text: #7b2633;
-  --colour-line: #e6dfd2;
-  --colour-control: #ebe6dc;
-  --pill-border: #ddd4c4;
-  --shadow-card: none;
-  --radius-card: 4px;
-}
-:root[data-skills-look='academic'][data-theme='dark'] {
-  --skills-page: #15130f;
-  --skills-header: #5c1c27;
-}
-:root[data-skills-look='academic'][data-theme='dark'] .skills-screen {
-  --colour-background: #15130f;
-  --colour-surface: #1f1c17;
-  --colour-green: #a33a4b;
-  --colour-green-soft: #3a1f24;
-  --colour-accent-text: #f0a3ae;
-  --colour-line: #3a342b;
-  --colour-control: #2a261f;
-  --pill-border: #3a342b;
-}
-:root[data-skills-look='academic'] .skills-screen h1,
-:root[data-skills-look='academic'] .skills-label,
-:root[data-skills-look='academic'] .skills-item__top b {
-  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
-}
-:root[data-skills-look='academic'] .skills-screen h1 {
-  font-weight: 700;
-  letter-spacing: 0;
-}
-:root[data-skills-look='academic'] .skills-label {
-  font-size: 1rem;
-  font-weight: 700;
-  font-variant: small-caps;
-  letter-spacing: 0.05em;
-  text-transform: lowercase;
-  color: var(--colour-text);
-}
-:root[data-skills-look='academic'] .skills-log-form {
+.skills-log-form {
   counter-reset: skills-section;
 }
-:root[data-skills-look='academic']
-  .skills-log-form
-  > .skills-section
-  > .skills-label
-  > span::before {
+.skills-log-form > .skills-section > .skills-label > span::before {
   counter-increment: skills-section;
   content: counter(skills-section) '\00a0\00a0';
   color: var(--colour-accent-text);
 }
-:root[data-skills-look='academic'] .skills-segments,
-:root[data-skills-look='academic'] .skills-types {
+.skills-screen .skills-segments,
+.skills-screen .skills-types {
   border-radius: 4px;
 }
-:root[data-skills-look='academic'] .skills-segment,
-:root[data-skills-look='academic'] .skills-type {
+.skills-screen .skills-segment,
+.skills-screen .skills-type {
   border-radius: 3px;
-}
-
-/* Ink: charcoal and white; the app green only for Save, switches and chosen parts. */
-:root[data-skills-look='ink'] {
-  --skills-page: #f4f5f5;
-  --skills-header: #1f2328;
-}
-:root[data-skills-look='ink'] .skills-screen {
-  --colour-background: #f4f5f5;
-  --colour-green-soft: #eceeed;
-  --colour-accent-text: #1f2328;
-  --colour-line: #e3e5e4;
-  --colour-control: #e8eaea;
-  --pill-border: #d9dcdb;
-  --shadow-card: none;
-  --radius-card: 12px;
-}
-:root[data-skills-look='ink'][data-theme='dark'] {
-  --skills-page: #0f1010;
-  --skills-header: #1f2328;
-}
-:root[data-skills-look='ink'][data-theme='dark'] .skills-screen {
-  --colour-background: #0f1010;
-  --colour-surface: #191b1a;
-  --colour-green-soft: #262928;
-  --colour-accent-text: #eceeed;
-  --colour-line: #2e3230;
-  --colour-control: #232625;
-  --pill-border: #2e3230;
-}
-:root[data-skills-look='ink'] .skills-segment[aria-pressed='true'],
-:root[data-skills-look='ink'] .skills-type[aria-pressed='true'] {
-  background: var(--colour-text);
-  color: var(--colour-surface);
-  box-shadow: none;
-}
-:root[data-skills-look='ink'] .skills-label {
-  color: var(--colour-text);
-  font-weight: 800;
-}
-:root[data-skills-look='ink'] .skills-screen h1 {
-  font-weight: 800;
-  letter-spacing: -0.02em;
 }

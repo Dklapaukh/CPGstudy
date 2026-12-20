@@ -361,8 +361,8 @@ export const SCENARIO_EDITING_ENABLED = true;
 export const SETTINGS_HASH = 'settings';
 export const STATS_HASH = 'stats'; // the Data tab of Settings
 export const THEME_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-theme-v1`;
-// The Skills tab's trial looks (SK-AP), for the owner to compare on the preview. Opened with
-// ?skills-look=<name> (?skills-look=default goes back) and kept on this phone; goes once one is picked.
+// The Skills tab's trial looks (SK-AP): ?skills-look=<name> still sets data-skills-look, but no
+// style reads it since the owner's pick (21 Dec 2026); kept for a later trial.
 export const SKILLS_LOOK_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-skills-look-v1`;
 export const SKILLS_LOOKS = ['slate', 'field', 'academic', 'ink'];
 export const SKILLS_LOOK_QUERY = 'skills-look';
