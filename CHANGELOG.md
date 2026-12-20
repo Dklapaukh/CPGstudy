@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-21: Docs: skills log SK-AQ and SK-AR, behaviour checklist, plan 8.4 items 34 and 35.
 - 2026-12-21: Skills log: add the second person on a Job (linked people by name, anyone by whole email, sign-up link);
   they're offered their copy and add it or not (`shared_jobs`, not yet on the live Supabase).
 - 2026-12-21: Skills log Job: who did each skill; on care opens Supervised, offsider opens Mentoring; a skill you

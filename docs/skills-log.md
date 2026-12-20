@@ -16,6 +16,8 @@ targets), `src/views/skillsExtrasView.js` (targets, numbers, gaps, the learning 
 check), and the learning log: `src/learningLog.js` (pure, `tests/learningLog.test.js`),
 `src/learningLogState.js`, `src/learningEvents.js`, `src/views/learningLogView.js`. Mentoring
 debriefs (SK-AK): `src/debriefLog.js` (pure, `tests/debriefLog.test.js`) and `src/debriefState.js`.
+Jobs with a second person (SK-AR): `src/sharedJobs.js` (pure, `tests/sharedJobs.test.js`) and
+`src/sharedJobsState.js`, behaviour in `tests/skillsShared.test.js`.
 Behaviour: `tests/skillsTab.test.js`, `tests/skillsDebrief.test.js`; the mentoring page's Skill
 checks and debriefs in `tests/mentoring.test.js`.
 
@@ -25,12 +27,15 @@ checks and debriefs in `tests/mentoring.test.js`.
   so it syncs between the learner's phones, works offline and is private to them (the table's
   row-level security: only the learner reads or writes their entries; managers see `history`,
   which an entry never writes to). No new table or database change.
-- What syncs: the type, date and time, crew position, mentor and `supervised` (Job, AC-J, only
-  when on), setting and
-  assessor (Simulation), each skill (attempts, success, complication), each medicine (name,
-  indication and an optional note, SK-AN; older entries' doses stay in their data, unshown), each guideline used (deviated,
-  why), the guidelines to learn (`learn`, ids, left out when none, SK-AL) and the Additional notes
-  (SK-AJ, up to 1000 characters, left out when empty).
+- What syncs: the type, date and time, crew position, `supervised` (on care, AC-J, only when
+  on), `mentoring` (the offsider, always kept, SK-AQ), the second person (`partner`: id and name,
+  with `from` on a copy someone offered, SK-AR), setting and assessor (Simulation), each skill
+  (attempts, success, its note as `complication`, its level, and `by: 'other'` when the other
+  person did it), each medicine (name, indication and an optional note, SK-AN; older entries'
+  doses stay in their data, unshown), each guideline used (`why` holds its note; `deviated` stays
+  in older entries, unshown), the guidelines to learn (`learn`, ids, left out when none, SK-AL),
+  the Additional notes (SK-AJ, up to 1000 characters, left out when empty) and the lesson for the
+  team (`lesson`, the same).
 - A Job's patient details (age band, sex, complaint, status at scene and at hospital, outcome)
   stay on this phone only (`SKILL_PATIENTS_KEY`, by account) and are lost with
   it. The demo keeps them in memory only.
@@ -45,17 +50,22 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - A Job · Simulation · Verbal scenario switch; the form shows only the fields the type needs
   (SK-A; "Verbal scenario" since SK-AM).
 - When (filled in, editable, SK-C). No job titles (AC-J, which replaced SK-D's Role): the
-  medicines follow Settings › ATP you're studying to. A Job has On care or Offsider
-  (mentoring): the offsider is the mentor (SK-E; no names).
+  medicines follow Settings › ATP you're studying to. A Job has On care or Offsider (SK-E);
+  On care opens a "Supervised" switch, Offsider a "Mentoring" switch (SK-AQ), each remembered
+  from the last Job (an offsider entry saved before counts as mentoring). For an account, "Add
+  the second person" (SK-AR, below).
 - **Patient** first for a Job (SK-AF; see below).
 - **Skills**: "Choose skills ›", which opens a page of its own: a search box, then the groups (no
   Recent group since SK-AN), folded at
   first to their name and count ("Circulation and access · 1 of 3" once one is chosen), open
   while searching or once tapped (SK-AJ). Each listed skill is a card with its own icon
   (`src/views/skillIcons.js`; a typed skill has its group's), two to a row; tap any
-  number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each: attempts (− and +), Successful, an optional complication. A Scenario's skills are
-  "talked through", with no attempts.
-- **Medicines** (Job and Scenario): recent ones as chips; "Find a medicine" searches the drugs
+  number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each:
+  on a Job, Done by (Me · the second person's name, or "Crewmate"), attempts (− and +),
+  Successful, How (when it has steps) and an "Add note" box (kept as `complication`). A Scenario's
+  skills are "talked through", with no attempts.
+- **Medicines** (Job and Scenario): recent ones as rows, each the name with its indication under
+  it; "Find a medicine" opens a page of its own (as Choose skills, SK-AQ) that searches the drugs
   the ATP being studied to may give (the dose cards of its 1.1 column, every column's for All;
   AC-J) by name only, then lists the chosen drug's indications from its own guideline's
   Indications heading (SK-AG), with "Another indication, outside the guidelines" and, for a name
@@ -64,14 +74,17 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   `src/skillsLog.js`; routes and severity words left out, pain read as analgesia), which gives
   the guideline it links: one whose cards are another level's only is not offered; the RSI
   indications are left out (RSI is not logged by dose card). A logged medicine is its name and
-  indication, with an optional free-text note ("Add a note (optional)", up to 200 characters,
-  synced; SK-AN). No dose, route, deviation, repeat, authorisation or effect since SK-AN.
+  indication, with an optional free-text note ("Add note", up to 200 characters, synced; SK-AN).
+  The indication shows under the name as the guidelines show a point: the "›" arrow in the drug
+  guideline's colour (SK-AQ), on the form, the recent rows and the picker's indication list. No
+  dose, route, deviation, repeat, authorisation or effect since SK-AN.
 - **Guidelines used**: folded at first to one line, "Guidelines used · 2", which opens it (SK-V).
-  Linked from the skills and medicines, plus any added by hand ("Add a guideline used"); each is
-  a link to its page with "Deviated?" (then "Why?") and "Learn this too", which also lists it
-  under Guidelines to learn (SK-AL).
+  Linked from the skills and medicines, plus any added by hand ("Add a guideline used", a page of
+  its own, SK-AQ); each is a link to its page with "Add to learn", which also lists it under
+  Guidelines to learn (SK-AL), and an "Add note" box (in place of "Deviated?", SK-AQ).
 - **Guidelines to learn** (SK-AL): folded the same way, "Guidelines to learn · 1". Any guideline,
-  used or not: "Add a guideline to learn" searches them all, so one can be to learn only; a used
+  used or not: "Add a guideline to learn" (a page of its own) searches them all, so one can be to
+  learn only; a used
   one says "Used"; × takes it off. Saving puts the new ones (not those the entry already had) in
   Learn next (nothing is added otherwise, SK-I; a full Learn next is said after saving). After a
   verbal scenario, "Log it in Skills" starts with the run's struggled guidelines here (Finish
@@ -80,12 +93,20 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - **Patient · stays on this phone** (Job, optional; first on the form, SK-AF): each choice is
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
   7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
-  or working impression, status at scene 0 to 4, outcome (SK-M), status at hospital only after
+  or working impression (one outlined box, "Working impression", SK-AQ), status at scene 0 to 4, outcome (SK-M), status at hospital only after
   "Transported to ED" or "to another facility" (SK-F). (Clinical desk called was removed, SK-AJ;
   one already saved on a phone is ignored.)
 - **Additional notes** (every type, optional, SK-AJ): a free-text box, synced with the entry and
   checked for identifying text on saving (SK-AD); it comes back when the entry is edited, not
   with Repeat last.
+- **Lesson for the team?** (every type and debriefs, optional, SK-AQ): a free-text box under "Lessons
+  are worth sharing with your clinical leaders.", kept and synced like the notes (a debrief's log
+  and both people's entries keep it; a second person's copy too) and checked the same way. It
+  goes nowhere else: the learner shares it.
+- Every typed note is the same outlined box ("Add note" for a skill, a medicine or a guideline);
+  rows that open a list (How, Outcome) have no box and a chevron, so the two are not confused.
+  Switches slide when tapped (the form is drawn afresh, so the tapped switch is drawn as it was,
+  then moved, `slideSwitch` in `src/skillsEvents.js`).
 - The footer: "No names, NHI, addresses or dates of birth." (R12 reversed for this form only),
   Save entry, and Delete entry for a saved one (asked first).
 
@@ -127,15 +148,51 @@ splinting, C-spine immobilisation, haemorrhage control, assisting a birth, newbo
 resuscitation), each linked to its guideline. A skill's id never changes once used. Editors will
 change the list and the nudge periods on the reworked editor page (plan 8.5 item 7).
 
-## How a skill was done (SK-W, SK-X, SK-Y)
+## Who did a skill, and how (SK-W, SK-Y, SK-AQ)
 
-On a Job, each skill has optional chips: Observed · Did it with direct help · Did it, supervised ·
-Did it on my own · I supervised it: all five when the Job's "Working under supervision" switch
-is on (AC-J; remembered from the last Job, and on for a Job saved before with a Graduate or
-Supervised Paramedic role), otherwise only "I supervised it" and any step already chosen. Choosing Offsider (mentoring) makes skills with no level "I
-supervised it" (and back). A skill supervised counts apart (its own eye icon and count in All
-skills, filed with Practised, in the Practised tile) and, like an observed one, counts as
-practice, not as done on a patient, so it never resets "Not on a patient".
+On a Job each skill says who did it: Me or the other person (the second person's name, else
+"Crewmate"). New skills are yours, or the other person's with "I supervised it" when you are the
+offsider mentoring; turning Mentoring on (or off) moves skills with no step across (and back).
+
+- A skill **you** did: when on care with Supervised on, How offers the doing steps, Did it with
+  direct help · Did it, supervised · Did it on my own (AC-J); otherwise no How (a step from an
+  older entry still shows).
+- A skill **the other person** did: How offers I supervised it (the default when mentoring) or
+  Witnessed (the default otherwise).
+- **Counting** (owner, 21 Dec 2026, replacing SK-X's "equivalent to doing it in simulation"): a
+  skill you supervised counts as done on a patient, so it resets "Not on a patient", shown with
+  its own mark (a person with a tick) beside done in All skills and under the Done filter. A
+  skill witnessed (stored as `observed`, named "Witnessed") counts as practice for recency, like
+  a Simulation, with its own mark (an eye) beside practised and under the Practised filter; it is
+  never done on a patient and never in Your numbers.
+- An entry saved before keeps working: a skill whose level is `observed` or `supervisor` with no
+  `by` reads as done by the other person.
+
+## Jobs with a second person (SK-AR)
+
+For an account, "Add the second person" on a Job opens a page: the person's mentors, mentees,
+manager and team (`crew_people`) as they type a name; anyone else only by their whole email
+("Find kim@…", `crew_person_by_email`, any letter case); and "Share the sign-up link" (the
+phone's share sheet, else copied) for someone not on the app, opening Make an account
+(`?signup`, `src/main.js`). The person shows on the form with × and a line saying what saving
+does; the entry keeps them (`partner`) and the Skills home's entry row says "With Kim".
+
+- **Saving offers their copy** (`share_job`): the Job as they see it (`partnerRecord`): the other
+  crew position; Supervised and Mentoring swapped; skills they did as theirs ("Did it,
+  supervised" where you supervised them), skills you did as theirs to have supervised (when you
+  were supervised) or witnessed; medicines, guidelines, notes, guidelines to learn and the lesson
+  as written; never the patient. Saving again updates an offer not yet answered; a new person
+  gets a new offer; taking the person off, or deleting the entry, takes back an unanswered offer
+  (`unshare_job`). When it can't be sent, "Saved." says so and saving again sends it.
+- **They accept first** (owner): offers show on their Skills home ("Dana logged a job with you
+  (20 Dec). 12-lead ECG. Add it to your log?") with a dot on the Skills tab, read with the
+  debriefs (at most once a minute). "Check and add ›" opens it in the form as a new entry, to
+  check and add their own patient details; saving adds it (`answer_shared_job`: added) and puts
+  its guidelines to learn in Learn next. "Not mine" turns it down. Nothing is in their log until
+  added; an added copy is theirs and never offered back; an answer made offline is sent with the
+  next read.
+- **The database** (`supabase/schema.sql`): `shared_jobs` (one row per writer's entry: from,
+  to, the copy, waiting · added · declined), read by both people, changed only by its functions.
 
 ## Mentor skill checks (SK-AE)
 
@@ -170,7 +227,7 @@ people's skills logs; either of them can write it, so they log for each other.
   learn.
 - **Each person's entry:** each app keeps an entry `skill-log-d` + the debrief's id, made from the
   debrief as that person sees it: their crew position, skills they did as written, skills the
-  other did as "I supervised it" (a mentor) or "Observed" (a mentee), so both count as practice
+  other did as "I supervised it" (a mentor, done since SK-AQ) or "Witnessed" (a mentee, practice)
   (SK-X, SK-Y); the notes as "Heading: text". The app reads all the pair's debriefs when it opens,
   on coming back to it and on the Skills home (at most once a minute) and brings the entries in
   line; a debrief deleted from a pair still linked takes its entries with it, while removing the
@@ -249,6 +306,7 @@ with "; "; an entry saved with one domain reads back).
   practice targets possibly set by a manager later (SK-Z).
 - Possible later: a phone notification (push) when the other person logs a debrief, in place of
   the in-app ask (needs a sender in Supabase, as the reminder has).
+- Possible later: a push notification when someone logs a job with you (as for debriefs).
 - Possible later: a push reminder when a practice target falls due (needs the reminder sender
   changed); certificate photos (would need storage, SEC-F).
 
@@ -452,3 +510,36 @@ with "; "; an entry saved with one domain reads back).
   "The Skills tab's look"); the other three looks' styles went. Claude: `theme.js`, the
   `SKILLS_LOOK` constants and the screenshot `--query` option stay, as the owner allowed, so the
   address switch still sets `data-skills-look` but nothing reads it.
+- SK-AQ (owner, 21 Dec 2026, after the preview): "in the log form selecting on care opens a
+  'supervised' toggle or hitting offsider opens a 'mentoring' toggle"; "Supervising counts as
+  having done the skill, witnessing the skill counts as a simulated skill for recency but with a
+  note that it was witnessed"; "Complaint/ working impression row needs to be a single obvious
+  text box with working impression as the starter text"; "The outcome dropdown border isn't
+  clean"; "make the toggles smoother"; "The free text for skills should just say add note not
+  complications"; "The how dropdown and free text should look different so their function isn't
+  confused. Functionality like that should be consistent across the form"; "The drug name and
+  indication are running into each other. Can we use the formatting from the guidelines for the
+  indications with the arrow and some sort of colouring"; "Pressing find medicine or add
+  guideline should open a full wheel scroll like add skill"; "Instead of deviated as a toggle
+  let's just have an add note free text"; "Instead of learn this too can the wording be add this
+  to learn"; "a 'lesson for the team?' Note which tells people that lessons are worth sharing with
+  clinical leaders". Owner's choice: the lesson stays with the entry (rejected: also posted to the
+  mentoring space). Claude: "Offsider (mentoring)" is now "Offsider"; the step "Observed" is named
+  "Witnessed" (stored id unchanged); the guideline note is kept as the old `why`, so an older
+  deviation's reason shows as its note; the arrow takes the drug guideline's own colour, as on
+  its page; "Add to learn" (not "Add this to learn") to match the switch rows; the lesson is on
+  debriefs too; the outcome's focus ring is drawn inside its row; on care unsupervised and the
+  offsider not mentoring offer no How for your own skills.
+- SK-AR (owner, 21 Dec 2026): "Anyone filling in a job should be able to add someone else from a
+  search bar as the second person (like the debriefing equivalent works) and the skills should
+  automatically carry over to the other person. That means the form needs to be able to log who
+  did the skill." Owner's choices: the search finds your mentors, mentees and team by name and
+  anyone else only by their whole email, "+ a link for the make an account form if working with
+  someone who doesn't have the app so they can sign up" (rejected: anyone by name; linked people
+  only); "Kim accepts first": nothing is in their log until they add it (rejected: straight in,
+  like a debrief). Claude: a new table, `shared_jobs`, with functions only (no table the live app
+  uses changes); the copy is worked out by the writer's app (`partnerRecord`); adding opens the
+  copy in the form, so they check it and add their patient details; edits after it is answered
+  are not sent again (their copy is theirs); "Crewmate" names the other person when none is
+  added; the sign-up link is the app's own address with `?signup`; a signed-in person who opens it
+  just gets the app.

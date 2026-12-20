@@ -162,7 +162,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   a tap opens Activities; none once the card is done.
 - Skills tab (feature 30, `tests/skillsTab.test.js`, `tests/skillsLog.test.js`): the tab bar reads
   Guidelines · Activities · Skills · Mentoring; an empty tracker, + Log opens a Job with the patient
-  box and "No names, NHI…" and the crew is On care or Offsider (mentoring); Save with nothing asks
+  box and "No names, NHI…" and the crew is On care or Offsider; Save with nothing asks
   for something first; skills chosen on the card page by group (tap again to take out, Done)
   and stepped; the Guidelines section starts folded with its count; a medicine searched drug
   first, then its indication, is its name and indication with an optional note that syncs, no
@@ -170,10 +170,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   without the patient (kept on the phone) and ticks Learn next; split per skill and filters; an entry reopens with its patient and deletes everywhere; a finished scenario offers
   "Log it in Skills", prefilled and talked through. Additions (SK-W to SK-AE): a saved Scenario
   offers the learning log, which needs a time and shows the APC year's totals, CSV and print; a
-  Job under supervision rates each skill (five steps, AC-J), the offsider's skills are "I supervised it" and count
-  apart, not done; Repeat last; text that may identify someone is asked about; practice targets
+  Job's skills say who did them (Me · the other person); on care opens Supervised (the doing
+  steps for your skills), the offsider opens Mentoring (their skills "I supervised it"); a skill
+  you supervised counts as done, one witnessed as practice, each with its own mark; Repeat last; text that may identify someone is asked about; practice targets
   are opt-in and show under Worth a refresh; Your numbers and Not met yet open. Layout A (SK-AO): the job then the
-  patient, Working under supervision a switch, How folded to a row that opens the steps and folds
+  patient, Supervised or Mentoring a switch that slides, How folded to a row that opens the steps and folds
   on a pick. The mentoring page
   (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. Preview notes (SK-AF
   to SK-AI): a Job shows the patient first, each field a one-row switch; the skills page has no
@@ -191,7 +192,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   Mentoring has On care and Done by, the pair's headings, and is posted once, waiting for the
   mentor; deleting it asks and takes it from both; a mentor's save confirms; the mentoring card
   shows the log, Add and Change lead to the form and the mentor confirms. Guidelines used and
-  Guidelines to learn (SK-AL): both fold with a count; "Learn this too" on a used one, or any one
+  Guidelines to learn (SK-AL): both fold with a count; "Add to learn" and an "Add note" box on a used one, or any one
   to learn only from its search; saving keeps both lists and puts those to learn in Learn next; a
   verbal scenario's struggled guidelines start the list; a debrief keeps both and its Mentoring card
   shows both, its buttons adding those to learn to either Learn next; saving a debrief puts new
@@ -199,8 +200,16 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   medicines and doses follow Settings › ATP you're studying to; "Working under supervision"
   shows the steps and a Graduate or Supervised entry from before counts as on (AC-J,
   `tests/skillsLog.test.js`, `tests/skillsTab.test.js`). A guideline page lists the verbal scenarios that use it, three
-  then "n more" (AC-F, `tests/app.test.js`). By hand on a phone: the
-  screens look right.
+  then "n more" (AC-F, `tests/app.test.js`). Form changes (SK-AQ): every typed note is one
+  outlined "Add note" box; the complaint is one box, "Working impression"; a medicine's indication
+  sits under its name with the guidelines' arrow; Find a medicine and both guideline searches open
+  as pages; "Lesson for the team?" syncs. A second person on a Job (SK-AR,
+  `tests/skillsShared.test.js`, `tests/sharedJobs.test.js`): found by name among linked people or
+  by whole email, with a sign-up link for someone not on the app; saving offers them their copy
+  (skills mirrored, never the patient); taking them off takes the offer back; an offer shows on
+  the Skills home with a dot, opens in the form to check, and is added on saving or turned down,
+  never offered back. Database rules: `npm run check:schema`. By hand on a phone: the screens
+  look right.
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an
   account, Verbal scenarios has + Write your own: the editors' form; saving needs "It's made up"
   ticked and every box, saves to `custom_scenarios` (Suggest it for the bank as ticked) and opens

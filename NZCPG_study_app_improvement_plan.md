@@ -81,7 +81,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills · Mentoring, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn, `docs/skills-log.md` | Built on `dev` 17–20 Dec 2026 (SK-A to SK-AN; `skill_check` kind added to the live table); Focus home layout chosen; waits for "release" |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill and jobs offered to the second person, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-AR; `skill_check` kind added to the live table); Focus home layout chosen; waits for "release" |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
@@ -171,6 +171,21 @@ says it is done.
 
 **Skills log (feature 30)**
 
+34. Say "yes" in a chat for Claude to add the `shared_jobs` table and its six functions to the
+    live Supabase (a new table only; nothing the live app uses changes; the same SQL is in
+    `supabase/schema.sql`). Until then the preview's second-person search lists nobody and saving
+    says the job couldn't reach them.
+35. Then on the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone,
+    with a second account (another phone or browser): (a) + Log: On care shows "Supervised",
+    Offsider shows "Mentoring"; switches slide; each skill has "Done by: Me · Crewmate"; How and
+    "Add note" look different; the complaint is one "Working impression" box; Find a medicine,
+    Add a guideline used and Add a guideline to learn open as pages; a medicine shows "›" and its
+    indication under the name; a used guideline has "Add to learn" and "Add note"; "Lesson for the
+    team?" is at the foot. (b) "Add the second person": type the other account's whole email, tap
+    Find, pick them; add a skill, set Done by, Save. (c) On the other account: the Skills tab has a
+    dot and the home says "<name> logged a job with you"; Check and add, look it over, Save: it is
+    in their log, "With <name>". (d) "Share the sign-up link" opens the phone's share sheet.
+    Say "release" when happy, or send notes.
 29. On the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone, the
     changes from your preview notes (SK-AF to SK-AN, AC-J):
     - Activities shows "Verbal scenarios"; the Skills form's switch reads Job · Simulation ·
@@ -429,7 +444,11 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    AC-H debrief guidelines to learn for both, AC-J the ATP you're studying to in place of job
    titles); then no Recent skills group and medicines as name, indication and an optional note,
    no doses (SK-AN, 20 Dec); the log form in layout A and the Skills tab's one look, slate colours with academic shapes (SK-AO, SK-AP,
-   21 Dec): on `dev`, waiting for "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
+   21 Dec); then the owner's form notes (SK-AQ: Supervised and Mentoring switches, who did each
+   skill, supervising counts as done and witnessing as practice, outlined notes, indications with
+   the guidelines' arrow, picker pages, the lesson for the team) and a second person on a Job
+   (SK-AR: found by name or whole email, a sign-up link, offered their copy to add; `shared_jobs`
+   waits for 8.4 item 34): on `dev`, waiting for 8.4 items 34 and 35 and "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
 
 10. Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`): built on
