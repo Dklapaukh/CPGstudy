@@ -44,7 +44,8 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - A Job · Simulation · Verbal scenario switch; the form shows only the fields the type needs
   (SK-A; "Verbal scenario" since SK-AM).
 - When (filled in, editable, SK-C) and Role (Graduate, Supervised Paramedic, Paramedic, ICP,
-  CCP, ECP; the newest entry's role is the default, SK-D). A Job has On care or Offsider
+  CCP, ECP; the newest entry's role is the default, SK-D; before any entry, the role of
+  Settings › Practice level (ATP), EMT being Graduate, AC-E in `docs/list-and-settings.md`). A Job has On care or Offsider
   (mentoring): the offsider is the mentor (SK-E; no names).
 - **Patient** first for a Job (SK-AF; see below).
 - **Skills**: "Choose skills ›", which opens a page of its own: a search box, the skills logged
@@ -55,7 +56,8 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each: attempts (− and +), Successful, an optional complication. A Scenario's skills are
   "talked through", with no attempts.
 - **Medicines** (Job and Scenario): recent ones as chips; "Find a medicine" searches the drugs
-  the role may give (the dose cards of the role's 1.1 column, SK-P) by name only, then lists the
+  the role may give (the dose cards of the role's 1.1 column, SK-P, AC-E: EMT for a Graduate or
+  Supervised Paramedic) by name only, then lists the
   chosen drug's indications from its own guideline's Indications heading (SK-AG), with "Another
   indication, outside the guidelines" and, for a name typed that matches nothing, a medicine
   outside the guidelines (SK-U). Each indication is matched to the dose cards sharing most of its
@@ -166,9 +168,9 @@ people's skills logs; either of them can write it, so they log for each other.
   change): `{ date, notes, guidelines, log }`, `log` being the synced Job record with who was on
   care (`onCare`), each side's role, who did each skill (`by`: mentor or mentee) and the
   guidelines to learn (`learn`, SK-AL); `guidelines` are those used. Never the patient. Both
-  people's entries carry both lists; saving puts the writer's new guidelines to learn in their own
-  Learn next, and the Mentoring card's "Add them to Learn next: Kim's · Mine · Both" adds them
-  for either. An older debrief's guidelines (its "guidelines to review") read as guidelines to
+  people's entries carry both lists; saving puts the new guidelines to learn in both people's
+  Learn next (AC-H: the writer's on the phone, the other's through `add_to_learn`), and the
+  Mentoring card's "Add them to Learn next: Kim's · Mine · Both" adds them again for either. An older debrief's guidelines (its "guidelines to review") read as guidelines to
   learn.
 - **Each person's entry:** each app keeps an entry `skill-log-d` + the debrief's id, made from the
   debrief as that person sees it: their crew position, skills they did as written, skills the
@@ -299,7 +301,8 @@ with "; "; an entry saved with one domain reads back).
   until the editor page can change it, plan 8.5 item 7). Rejected: the 1.1 interventions only.
 - SK-P (Claude, 17 Dec 2026, closest to SK-G): a Graduate, a Supervised Paramedic and an ECP
   get the Paramedic column of 1.1 for doses (an ECP's scope includes all of the Paramedic's;
-  the role list has no EMT).
+  the role list has no EMT). Amended by AC-E (owner, 20 Dec 2026): a Graduate and a Supervised
+  Paramedic hold an EMT ATP until the paramedic assessment, so they get the EMT column.
 - SK-Q (Claude, 17 Dec 2026, closest to SK-B): scenarios list no skills, so the skills talked
   through are the listed skills linked to the scenario's guidelines; the learner removes any not
   covered.
@@ -395,7 +398,8 @@ with "; "; an entry saved with one domain reads back).
   showing both and its buttons adding those to learn (rejected: Learn next only, not kept).
   Claude: "Learn this too" on a used guideline; only guidelines new to the entry go to Learn next
   on saving, so an edit never brings back one ticked off; a debrief's writer gets them in their
-  own Learn next and the card's buttons do the other's; an older debrief's guidelines to review
+  own Learn next and the card's buttons do the other's (changed by AC-H: both people's on
+  saving); an older debrief's guidelines to review
   are guidelines to learn; a verbal scenario's struggled guidelines start the entry's list;
   Repeat last leaves them out; a guideline to learn only does not count as met (SK-AC).
 - SK-AM (owner, 18 Dec 2026): "rename scenarios to verbal scenarios to more clearly differentiate

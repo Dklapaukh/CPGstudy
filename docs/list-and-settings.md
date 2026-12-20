@@ -6,7 +6,8 @@
   a round button opens a random guideline (weights in `SUGGESTION_WEIGHT`; from the one open
   section if exactly one is open).
 - A guideline page has To revisit and Done (no Incomplete; the status codes are still Review and
-  Complete) after the guideline only, and "Quiz this guideline" below the notes when it has a
+  Complete) after the guideline only, "Verbal scenarios with this guideline" below the quiz card
+  when any use it (AC-F), and "Quiz this guideline" below the notes when it has a
   guideline quiz; nothing under the title (UR-U, UR-V). Marking sets the marked date
   shown on its list row; tapping the selected one clears it. Every change shows "Marked done",
   "Marked to revisit" or "Mark cleared" with Undo for 5 s, which puts back the status, its date
@@ -153,7 +154,26 @@ Most important first. All four phases built 13 to 14 Dec 2026 and released 14 De
   next "Guidelines to learn" and said it holds 5; it now says Learn next and its real limit (10,
   NV-L, MV-S). The empty Learn next screen names every way in (a verbal scenario's Finish and a
   Skills entry's Guidelines to learn too). Links drawn as small buttons on the Skills pages look
-  like buttons (no underline). Open questions from the check: AC-E to AC-H, plan 8.3.
+  like buttons (no underline). The check's open questions, AC-E to AC-H, were answered on 20 Dec
+  2026 (below).
+- AC-E (owner, 20 Dec 2026, "I'll explain and you decide"): "we have ATP and roles as slightly
+  different things. A grad will become an EMT during their grad year. A supervised paramedic is
+  the role immediately after the Grad year. They will do a paramedic assessment at some point. On
+  completion of the assessment they take on the role and ATP of a paramedic. ICP and CCP are the
+  same." Claude: the Skills role and Settings › Practice level (ATP) stay apart (saving a role
+  never changes Settings, since a role does not say the ATP); Graduate and Supervised Paramedic
+  now work in the EMT column of 1.1 for medicines and doses (was Paramedic, SK-P), ECP stays in
+  Paramedic; before any entry, the role starts from the ATP: EMT → Graduate, Paramedic, ICP and
+  CCP → the same role (`ROLE_FOR_PRACTICE_LEVEL`). Entries already saved keep their doses.
+- AC-F (owner, 20 Dec 2026, "A"): below "Quiz this guideline", "Verbal scenarios with this
+  guideline": one card per verbal scenario that uses it, opening it (Claude: three shown, the
+  rest folded under "n more", `SCENARIO_LINKS_SHOWN`). Rejected: leave it to Skills › Not met yet.
+- AC-G (owner, 20 Dec 2026, "A"): the streak stays for study: finished quizzes and verbal
+  scenario runs, not Skills entries. Rejected: a saved Skills entry counts for the day.
+- AC-H (owner, 20 Dec 2026, "C"): saving a debrief puts its new guidelines to learn in both
+  people's Learn next: the writer's on the phone, the other's through `add_to_learn` (Claude: a
+  failure there is quiet, the card's buttons still work). Rejected: the writer's only; the
+  mentee's only.
 - UR-D (owner, 13 Dec 2026, UX review item 3, "'To revisit' / 'Done' + top"): the buttons above.
   Claude, to match: the list filters, ring legend, Learn next and Settings say "To revisit" and
   "Done" too ("Revisit after Done"); a Guideline of the day counted by a mark stays counted

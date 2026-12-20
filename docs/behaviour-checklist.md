@@ -183,5 +183,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   Guidelines to learn (SK-AL): both fold with a count; "Learn this too" on a used one, or any one
   to learn only from its search; saving keeps both lists and puts those to learn in Learn next; a
   verbal scenario's struggled guidelines start the list; a debrief keeps both and its Mentoring card
-  shows both, its buttons adding those to learn to either Learn next. By hand on a phone: the
+  shows both, its buttons adding those to learn to either Learn next; saving a debrief puts new
+  ones in both people's Learn next (AC-H, `tests/skillsDebrief.test.js`). A Graduate or
+  Supervised Paramedic gets EMT doses and a first entry's role follows the ATP (AC-E,
+  `tests/skillsLog.test.js`). A guideline page lists the verbal scenarios that use it, three
+  then "n more" (AC-F, `tests/app.test.js`). By hand on a phone: the
   screens look right.

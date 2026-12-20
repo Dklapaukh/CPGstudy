@@ -111,25 +111,7 @@ Decisions across the whole app:
 
 ### 8.3 Open decisions (owner)
 
-Whole-app check, 18 Dec 2026 (AC-E to AC-H; changes to how features work, so the owner's call):
-
-- AC-E Skills role and Practice level (ATP): the Skills form's Role (Graduate to ECP) and
-  Settings › Practice level (ATP) are kept apart, so a new user sets their level twice.
-  A (recommended): the Skills role starts from the Practice level until the first entry is saved
-  (Paramedic, ICP and CCP carry across; Graduate, Supervised Paramedic and ECP exist only in
-  Skills); saving a role never changes Settings. B: one setting: saving an entry with a role
-  also sets the Practice level to that role's column, so the Medicines quiz follows. C: keep
-  them apart, as now.
-- AC-F Guideline pages and verbal scenarios: only Skills › Not met yet links a guideline to a
-  verbal scenario that uses it. A (recommended): a "Verbal scenarios with this guideline" row
-  under "Quiz this guideline", each opening the scenario. B: leave it as now.
-- AC-G The study streak counts finished quizzes and verbal scenario runs, not Skills entries.
-  A (recommended): keep it so: the streak is for study, and a job is not study. B: a saved Job,
-  Simulation or Verbal scenario entry also counts for the day.
-- AC-H A debrief's guidelines to learn go into the writer's Learn next on saving; the Mentoring
-  card's buttons add them for the other person. A (recommended): keep it so. B: they go into the
-  mentee's Learn next whoever writes it (the mentor's through the card's "Mine"). C: into both
-  people's Learn next on saving.
+None. (AC-E to AC-H answered 20 Dec 2026: decisions in `docs/list-and-settings.md`.)
 
 ### 8.4 Owner's to-do list
 
@@ -169,6 +151,11 @@ says it is done.
       Guidelines used, tap "Learn this too" on 3.14; open Guidelines to learn, "Add a guideline to
       learn", pick one you did not use: it shows without "Used". Save, then check both are in
       Learn next; reopen the entry and both lists are still there (SK-AL).
+    - Open guideline 1.6: below the notes, "Verbal scenarios with this guideline" shows three
+      and "5 more"; tap one and it opens (AC-F).
+    - Change the Role to Graduate, add a medicine: only EMT medicines and doses are offered
+      (AC-E). A brand-new account with Settings › Practice level ICP starts its first entry as
+      ICP.
     - Skills tab: the Focus layout only (no switch, no Done/Practised/Talked through totals):
       Next up, Recent, then the menu rows, each opening a page with "‹ Skills".
     - + Log › Choose skills: the groups start folded; each skill has its own icon. No "Clinical
@@ -190,8 +177,9 @@ says it is done.
       "Debrief with …". Set who was on care, add two skills and set "Done by" to each of you,
       write a note, Save debrief: you land back in Debriefs and the card shows the skills and who
       did them. In your Skills tab the entry says "Debrief with …". Add a guideline to learn on
-      the debrief: the card shows "Guidelines used" and "Guidelines to learn", and "Add them to
-      Learn next: …'s · Mine · Both" works.
+      the debrief and save: it is in your Learn next and, after their app syncs, in the other
+      person's too (AC-H). The card shows "Guidelines used" and "Guidelines to learn", and "Add
+      them to Learn next: …'s · Mine · Both" still works.
     - As the other person: the Skills tab has a dot and the home asks "… logged a debrief with
       you": the skills you did are as written, the other's as supervised (mentor) or observed
       (mentee). "Add patient details ›", fill some in, Save: the ask goes.
@@ -397,8 +385,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    patient details asked of the second person, a mentor's save or Confirm confirming (SK-AK,
    18 Dec); then Guidelines used and Guidelines to learn, kept with entries and debriefs (SK-AL),
    Scenarios renamed Verbal scenarios everywhere (SK-AM) and a whole-app consistency check
-   (18 Dec): on `dev`, waiting for "release" (8.4 item 29). Raised by the check, for the owner
-   (see Open owner questions). Later: "Still planned" in its doc, and the skills list, nudge periods
+   (18 Dec); the owner's answers to the check (20 Dec: AC-E roles and ATP, AC-F verbal scenarios
+   on guideline pages, AC-H debrief guidelines to learn for both): on `dev`, waiting for
+   "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
 
-Open owner questions: AC-E to AC-H in 8.3 (from the whole-app check, 18 Dec 2026).
+Open owner questions: none.

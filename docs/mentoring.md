@@ -36,7 +36,8 @@ owner has tried it (MS-J).
     on care, each skill with who did it and how, the medicines, the notes, the guidelines used
     and the guidelines to learn (SK-AL); the guidelines open in the study app, and "Add them to
     Learn next: Kim's · Mine · Both" adds those to learn to the mentee's, the mentor's or both
-    Learn next lists (at most 10 each). The mentor confirms a debrief
+    Learn next lists (at most 10 each); saving the debrief on the log form already puts new ones
+    in both (AC-H). The mentor confirms a debrief
     the mentee wrote with Confirm (the mentee sees "Waiting" or "Confirmed by your mentor ✓").
     Each debrief has "Add to my learning log ›" (SK-AB).
   - **Skill checks** (SK-AE, `docs/skills-log.md`): skills-log entries the mentee sent from
