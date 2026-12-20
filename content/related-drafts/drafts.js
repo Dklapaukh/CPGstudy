@@ -11716,5 +11716,1132 @@ export const relatedDrafts = {
     "cutFirst": [
       "cpg-8-8"
     ]
+  },
+  "cpg-11-1": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-3-14",
+        "label": "used-together",
+        "reason": "11.1's arrest care is added to 3.14's usual treatment: 15:2 even for an adult, an ETT within minutes (not after 10), IV drugs a very low priority",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "In addition to usual treatment"
+          },
+          {
+            "in": "cpg-11-1",
+            "text": "use a CPR ratio of 15:2 unless an ETT is in place"
+          },
+          {
+            "in": "cpg-3-14",
+            "text": "If ROSC has not been achieved within 10 minutes, intubation with an ETT may occur"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-5",
+        "label": "used-together",
+        "reason": "11.1 calls CPAP usually helpful; 2.5 lists drowning's pulmonary oedema for CPAP (adults only), with caution in shock, and 11.1's patient may be hypovolaemic",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "CPAP or PEEP is usually helpful"
+          },
+          {
+            "in": "cpg-2-5",
+            "text": "Pulmonary oedema due to drowning"
+          },
+          {
+            "in": "cpg-2-5",
+            "text": "Signs of shock"
+          },
+          {
+            "in": "cpg-11-1",
+            "text": "The patient may be hypovolaemic"
+          }
+        ]
+      },
+      {
+        "to": "cpg-11-4",
+        "label": "used-together",
+        "reason": "11.1 sends moderate to severe hypothermia to ED; 11.4 grades it by signs (thermometers are unreliable) and avoids IV fluid unless shock is severe",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "Assess for signs or symptoms of hypothermia"
+          },
+          {
+            "in": "cpg-11-1",
+            "text": "The patient has moderate to severe hypothermia"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "Tympanic and digital thermometers are unreliable when the patient is hypothermic"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "avoid IV fluid administration unless signs of severe hypovolaemic shock are clearly present"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-3",
+        "label": "used-together",
+        "reason": "A medical event such as hypoglycaemia may have caused the drowning, but 11.1 holds no glucose check; 5.3 treats below 3.5 mmol/litre",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "a medical event (for example, hypoglycaemia or a seizure) may have occurred prior to drowning"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "a blood glucose concentration less than 3.5 mmol/litre"
+          }
+        ],
+        "closeCall": "A gap link (principle 3, RL-AE) resting on a cause 11.1 names only as something to consider; 5.8 Seizures, the other cause it names, is left out"
+      },
+      {
+        "to": "cpg-3-6",
+        "label": "can-look-like-this",
+        "reason": "Same crackles and CPAP or PEEP, but drowning oedema comes from the circulation: no GTN, and fluid may be needed; 3.6 gives GTN 0.8 mg",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "There is no role for treatment with GTN"
+          },
+          {
+            "in": "cpg-11-1",
+            "text": "the pulmonary oedema fluid has come from the circulation"
+          },
+          {
+            "in": "cpg-3-6",
+            "text": "Administer 0.8 mg of GTN SL"
+          }
+        ],
+        "closeCall": "11.1 names no diagnostic confusion (the history tells them apart); the contrast is one finding treated in opposite ways, GTN given there and withheld here, as RL-AN allows for one medicine used two ways. Similar (shared CPAP) was the other label"
+      }
+    ],
+    "medicines": [
+      {
+        "name": "Oxygen",
+        "noPage": true
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      }
+    ],
+    "notGiven": [
+      {
+        "medicine": "cpg-14-17",
+        "reason": "for drowning's pulmonary oedema: there is no role for it, as the fluid has come from the circulation and the patient may be hypovolaemic (11.1's nearest words, RL-AD)",
+        "words": [
+          {
+            "in": "cpg-11-1",
+            "text": "There is no role for treatment with GTN"
+          },
+          {
+            "in": "cpg-11-1",
+            "text": "The patient may be hypovolaemic (the pulmonary oedema fluid has come from the circulation)"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "Oxygen is a close call: 11.1 never says to give it, but it keeps 'the oxygen mask' on rather than suction, and its CPAP is 2.5's, which titrates FiO₂ (as 3.6's oxygen chip)",
+      "The arrest medicines (adrenaline and the rest) are 3.14's sequence, left to its tile (RL-AK); 11.1 says only that IV drugs have a very low priority",
+      "The GTN line names the spray (14.17); 11.1 withholds GTN in any form, so it covers GTN IV (14.50) too",
+      "11.1 and 11.4 meet in a cold drowned patient in arrest: 11.1 ventilates 15:2 and says water temperature should not change the duration; 11.4 ventilates at 6/minute and stops for asystole. Each list quotes its own guideline; not a principle conflict"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-5-8",
+        "why": "The other prior medical event 11.1 names; by the time of care the seizure has usually stopped and 5.8's care is unchanged (as from 5.5, principle 3)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-11-2",
+        "why": "A diver found in the water may have arterial gas embolism, but 11.1 never names diving; clinical knowledge only (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-3-12",
+        "why": "\"Beware misdiagnosing severe bradycardia as asystole\" is a passing diagnostic warning (principle 4)"
+      },
+      {
+        "to": "cpg-4-17",
+        "why": "11.1 holds the rule: cervical spine injury is rare without trauma and not an initial priority (principle 3)"
+      },
+      {
+        "to": "cpg-1-15",
+        "why": "Needed only once resuscitation has stopped (principle 2)"
+      },
+      {
+        "to": "cpg-9-3",
+        "why": "11.1's ETT is placed in cardiac arrest, not by RSI; its CPAP and transport rules cover the patient who is breathing"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "11.1 holds its own helicopter criteria"
+      },
+      {
+        "to": "cpg-1-16",
+        "why": "11.1 holds its own oxygen rule (keep the mask on, do not suction); the 2.5 tile carries CPAP"
+      }
+    ],
+    "cutFirst": [
+      "cpg-5-3",
+      "cpg-11-4"
+    ]
+  },
+  "cpg-11-2": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "used-together",
+        "reason": "Joint pain is 11.2's first sign of decompression sickness, but 11.2 gives no analgesia; 1.18 holds it, an opiate titrated to effect for moderate or severe pain",
+        "words": [
+          {
+            "in": "cpg-11-2",
+            "text": "Joint pain, particularly in large joints"
+          },
+          {
+            "in": "cpg-1-18",
+            "text": "Administer an opiate (IV, IN or IM) and titrate further doses to effect"
+          }
+        ],
+        "closeCall": "A gap link (principle 3, RL-AE) as 1.18 from 4.4, but 1.18 says nothing about diving, unlike its \"particularly useful for burns\""
+      },
+      {
+        "to": "cpg-4-16",
+        "label": "can-look-like-this",
+        "reason": "Same cord signs: without trauma after a dive, 11.2 lays the patient flat, gives reservoir-mask oxygen and goes to a recompression ED, not an SCI centre",
+        "words": [
+          {
+            "in": "cpg-11-2",
+            "text": "Treat the patient using this guideline and not the 'spinal cord injury' guideline"
+          },
+          {
+            "in": "cpg-11-2",
+            "text": "Administer oxygen via a reservoir mask"
+          },
+          {
+            "in": "cpg-4-16",
+            "text": "Transport the patient direct to a spinal cord impairment (SCI) centre"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-6",
+        "label": "can-look-like-this",
+        "reason": "Sudden stroke-like signs during or just after ascent are arterial gas embolism, treated as decompression sickness, not by 12.6 at a stroke hospital",
+        "words": [
+          {
+            "in": "cpg-11-2",
+            "text": "during or immediately after ascent"
+          },
+          {
+            "in": "cpg-11-2",
+            "text": "The treatment of a patient with arterial gas embolism is the same as the treatment of a patient with decompression sickness"
+          },
+          {
+            "in": "cpg-12-6",
+            "text": "Transport to a designated stroke hospital without delay"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "name": "Oxygen",
+        "noPage": true
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      }
+    ],
+    "notes": [
+      "Oxygen is by reservoir mask whatever the SpO₂, a specific device 1.16 allows ('unless specific devices and/or flow rates are described')",
+      "No analgesics in the row: 11.2 never gives or sends to any (as 4.4, whose row has none; RL-AK)",
+      "The 12.6 tile is close to clinical knowledge: 11.2 says 'stroke- like symptoms' (its own spacing) but never names 12.6; the destination differs (North Shore or Christchurch ED)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-11-1",
+        "why": "A diver may also have drowned, but 11.2 never names drowning (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-1-16",
+        "why": "11.2 holds its own device (reservoir mask); 1.16 defers to it"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "11.2 holds its own helicopter criteria and the 300-metre altitude rule"
+      },
+      {
+        "to": "cpg-4-18",
+        "why": "Lung damage from gas expansion on ascent could cause pneumothorax, but 11.2 names only gas embolism; clinical knowledge only (principle 4)"
+      },
+      {
+        "to": "cpg-3-2",
+        "why": "Chest pain is one sign in a list; 11.2 holds the rule for any symptom within 24 hours of a dive"
+      },
+      {
+        "to": "cpg-4-17",
+        "why": "Its \"diving headfirst into shallow water\" is a different diving; a word match only (principle 1)"
+      },
+      {
+        "to": "cpg-7-2",
+        "why": "11.2 states its own child fluid dose"
+      }
+    ],
+    "cutFirst": [
+      "cpg-1-18",
+      "cpg-12-6"
+    ]
+  },
+  "cpg-11-3": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-5-8",
+        "label": "used-together",
+        "reason": "11.3 sends seizures there: midazolam if generalised beyond five minutes; 11.3 adds that hyponatraemia can cause them and needs urgent advice",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Treat seizures as per the 'seizures' guideline"
+          },
+          {
+            "in": "cpg-5-8",
+            "text": "Administer midazolam if the seizure is generalised and continues for longer than five minutes"
+          },
+          {
+            "in": "cpg-11-3",
+            "text": "Seek urgent clinical advice if hyponatremia is suspected"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-3",
+        "label": "used-together",
+        "reason": "Hypoglycaemia may occur, especially when severe; 11.3 says measure glucose and treat accordingly, and 5.3 holds how",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Hypoglycaemia may occur, particularly in the setting of severe hyperthermia"
+          },
+          {
+            "in": "cpg-11-3",
+            "text": "Measure the blood glucose concentration and treat accordingly"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "Administer glucose IV if the patient has a significantly altered level of consciousness or cannot swallow safely"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-1",
+        "label": "used-together",
+        "reason": "11.3 has a low threshold for midazolam or ketamine but gives no dose; 5.1 holds them (2–3 mg midazolam IV, 1 mg/kg ketamine IV), after its olanzapine and droperidol steps",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Have a low threshold for controlling agitation with midazolam or ketamine"
+          },
+          {
+            "in": "cpg-5-1",
+            "text": "2-3 mg of midazolam IV every five minutes as required"
+          },
+          {
+            "in": "cpg-5-1",
+            "text": "1 mg/kg of ketamine IV (up to a maximum of 150 mg)"
+          }
+        ],
+        "closeCall": "11.3 names only midazolam and ketamine, skipping 5.1's olanzapine and droperidol, but gives no reason; 5.1 is for 12 and over"
+      },
+      {
+        "to": "cpg-3-17",
+        "label": "used-together",
+        "reason": "11.3 warns that potassium from heat-injured muscle causes dysrhythmias but holds no treatment; 3.17 grades the ECG: salbutamol, then calcium chloride and bicarbonate",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Electrolyte abnormalities (particularly hyperkalaemia) will interfere with normal cardiac conduction"
+          },
+          {
+            "in": "cpg-3-17",
+            "text": "Administer continuous nebulised salbutamol"
+          },
+          {
+            "in": "cpg-3-17",
+            "text": "Administer 6.8 mmol (1 g) of calcium chloride IV"
+          }
+        ],
+        "closeCall": "3.17 names rhabdomyolysis only from prolonged immobility; a gap link (principle 3) for a rare complication"
+      },
+      {
+        "to": "cpg-6-10",
+        "label": "can-look-like-this",
+        "reason": "Fever raises the set point: 6.10 gives paracetamol above 39 degrees for discomfort; 11.3 cools physically, and cools fever only above 40°C",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Hyperthermia is distinct from fever"
+          },
+          {
+            "in": "cpg-11-3",
+            "text": "utilise the cooling principles within this guideline if their temperature is greater than 40°C"
+          },
+          {
+            "in": "cpg-6-10",
+            "text": "Administer paracetamol if the patient has a temperature greater than 39 degrees"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-5",
+        "label": "can-look-like-this",
+        "reason": "Hot, agitated and seizing after medicines may be serotonin syndrome: 5.5 cools above 39°C, uses low-dose midazolam and avoids high-dose droperidol",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "If the patient is febrile due to another cause (for example sepsis or poisoning)"
+          },
+          {
+            "in": "cpg-5-5",
+            "text": "Commence cooling and administer 0.9% sodium chloride IV if the temperature is greater than 39°C"
+          },
+          {
+            "in": "cpg-5-5",
+            "text": "avoid high dose droperidol as this may worsen serotonin syndrome"
+          }
+        ]
+      },
+      {
+        "to": "cpg-11-4",
+        "label": "similar",
+        "reason": "The mirror: same severity table and community criteria, but 11.3 cools at the scene before transport and repeats fluid; 11.4 avoids IV fluid and cannot rewarm",
+        "words": [
+          {
+            "in": "cpg-11-3",
+            "text": "Immediately commence rapid cooling at the scene, as a higher priority than commencing transport"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "It is not feasible to provide sufficient heat to warm a patient with moderate to severe hypothermia in the out-of-hospital setting"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "avoid IV fluid administration unless signs of severe hypovolaemic shock are clearly present"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-31"
+      },
+      {
+        "page": "cpg-14-23"
+      }
+    ],
+    "notes": [
+      "Midazolam and ketamine are chips because 11.3 names them for agitation; their doses are 5.1's (the 5.1 tile)",
+      "Glucose and the seizure medicines are left to the 5.3 and 5.8 tiles (RL-AK), as on 5.8 and 12.16",
+      "Sodium bicarbonate is not a chip: 11.3 says hyponatraemia 'may' need it, only after urgent clinical advice (close call)",
+      "The 5.5 tile shows 5.5 cooling at 39°C against 11.3 applying its cooling to poisoning above 40°C, the difference saved under Later (RL-AL)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-6-2",
+        "why": "Named as a cause to rule out before leaving the patient at home; the fever contrast is carried by 6.10, and 6.2's fluid is the same",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-5-6",
+        "why": "Names MDMA hyperthermia but holds no treatment for it; 5.5 is the poisoning contrast with its own treatment"
+      },
+      {
+        "to": "cpg-3-15",
+        "why": "\"No role for active cooling unless the patient has hyperthermia\" after ROSC; 11.3 holds the cooling"
+      },
+      {
+        "to": "cpg-4-5",
+        "why": "Rhabdomyolysis too, but from crush; 11.3 names no confusion (principle 4)"
+      },
+      {
+        "to": "cpg-12-13",
+        "why": "11.3 holds its own fluid and transport rules for dehydration"
+      },
+      {
+        "to": "cpg-7-2",
+        "why": "11.3 states its own child fluid doses"
+      }
+    ],
+    "cutFirst": [
+      "cpg-3-17",
+      "cpg-5-1"
+    ]
+  },
+  "cpg-11-4": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-5-3",
+        "label": "used-together",
+        "reason": "Prolonged shivering depletes glucose, and hypoglycaemia can also cause the exposure, but 11.4 holds no glucose check; 5.3 treats it",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "Hypoglycaemia may occur in patients with hypothermia"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "for example sepsis, stroke, hypoglycaemia, intoxication or injuries"
+          },
+          {
+            "in": "cpg-5-3",
+            "text": "Administer glucose IV if the patient has a significantly altered level of consciousness or cannot swallow safely"
+          }
+        ],
+        "closeCall": "A gap link (principle 3, RL-AE): 11.3 measures glucose, 11.4 does not"
+      },
+      {
+        "to": "cpg-3-14",
+        "label": "can-look-like-this",
+        "reason": "Hypothermic arrest changes 3.14's routine: no IV medicines, at most three shocks, ventilation 6/min not 10, and no compressions in PEA",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "Do not administer IV medicines"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "providing a maximum of three shocks"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "stop chest compressions and ventilate at a rate of six breaths/minute"
+          },
+          {
+            "in": "cpg-3-14",
+            "text": "the ventilation rate should be no more than 10/minute"
+          }
+        ],
+        "closeCall": "3.14 only sends hypothermic arrest here, and principle 3 gives no link back; drafted as a contrast, as 3.14's own list holds 4.22 (same arrest, different cause, different treatment)"
+      },
+      {
+        "to": "cpg-6-2",
+        "label": "can-look-like-this",
+        "reason": "Sepsis can bring the cold: 6.2 counts a fall in temperature as a sign in the elderly and gives 1–2 litres; 11.4 avoids IV fluid unless shock is severe",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "An underlying medical condition (for example sepsis) contributing to hypothermia is ruled out"
+          },
+          {
+            "in": "cpg-6-2",
+            "text": "A fall in temperature is a very important sign that is often associated with sepsis in the elderly"
+          },
+          {
+            "in": "cpg-6-2",
+            "text": "1-2 litres for an adult"
+          }
+        ]
+      },
+      {
+        "to": "cpg-11-3",
+        "label": "similar",
+        "reason": "The mirror: same severity table and community criteria, but 11.3 cools at the scene and repeats fluid; 11.4 only prevents further loss and avoids fluid",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "The goal is to prevent further heat loss and transport the patient to a hospital"
+          },
+          {
+            "in": "cpg-11-3",
+            "text": "Immediately commence rapid cooling at the scene, as a higher priority than commencing transport"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      }
+    ],
+    "notGiven": [
+      {
+        "medicine": "cpg-14-3",
+        "reason": "in cardiac arrest: do not administer IV medicines; 11.4's nearest words are that impaired cellular metabolism may impair the response to treatment (RL-AD)",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "Do not administer IV medicines"
+          },
+          {
+            "in": "cpg-11-4",
+            "text": "Impaired cellular metabolism may impair the response to treatment"
+          }
+        ],
+        "closeCall": "11.4 gives no reason for withholding IV medicines; its nearest words are about pacing, cardioversion and defibrillation"
+      },
+      {
+        "medicine": "cpg-14-4",
+        "reason": "in cardiac arrest, as adrenaline",
+        "words": [
+          {
+            "in": "cpg-11-4",
+            "text": "Do not administer IV medicines"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "0.9% sodium chloride stays a chip: withheld unless severe hypovolaemic shock is clearly present, then warmed (principle 7)",
+      "The carbohydrate drink and food for mild hypothermia are food, not medicines",
+      "The not-given lines name 3.14's two main arrest medicines; 11.4's 'IV medicines' covers the rest of 3.14's (magnesium, bicarbonate) too"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-11-1",
+        "why": "11.1 sends hypothermia here; 11.4 never names drowning, though the two differ for a cold drowned patient in arrest (note on 11.1)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-3-12",
+        "why": "11.4 names bradycardia as a sign of its grades and warns pacing may fail, but never says how or whether to treat it (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-3-15",
+        "why": "After ROSC, 3.15 actively warms only hypothermic arrest, which matches 11.4's own wrap and heat source",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-1-15",
+        "why": "Telling hypothermic arrest from death and cooling is in 11.4; 1.15 never mentions cold (principle 2)"
+      },
+      {
+        "to": "cpg-12-9",
+        "why": "Names the elderly's lower heat production; 11.4 holds its own risk groups"
+      },
+      {
+        "to": "cpg-13-3",
+        "why": "11.4's example of a fall and a long lie is its own"
+      },
+      {
+        "to": "cpg-5-6",
+        "why": "Names hypothermia among abnormal signs; the link belongs on its list"
+      }
+    ],
+    "cutFirst": [
+      "cpg-11-3",
+      "cpg-5-3"
+    ]
+  },
+  "cpg-12-15": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-12-14",
+        "label": "can-look-like-this",
+        "reason": "Vomiting blood within three weeks of tonsillectomy is 12.14, not gut bleeding: TXA nebulised and IV even without hypovolaemia, to an ENT hospital",
+        "words": [
+          {
+            "in": "cpg-12-15",
+            "text": "for example gastrointestinal bleeding"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "Bleeding often presents as vomiting of blood"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "TXA is indicated if there are any signs of bleeding, even if the patent does not have signs of hypovolaemia"
+          }
+        ],
+        "closeCall": "12.15 names no confusion, only that it takes bleeding that 'does not clearly fit into another guideline'; the look-alike is 12.14's own words"
+      },
+      {
+        "to": "cpg-12-13",
+        "label": "can-look-like-this",
+        "reason": "Hypovolaemia from fluid loss gets 1 litre, repeated as required; from bleeding, 500 ml with the total minimised, as fluid worsens coagulopathy",
+        "words": [
+          {
+            "in": "cpg-12-13",
+            "text": "1 litre for an adult"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "500 ml IV for an adult"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "Large volumes of crystalloid may worsen bleeding by contributing to coagulopathy"
+          }
+        ],
+        "clinicalKnowledge": true,
+        "closeCall": "12.15 never names fluid loss; kept for the same fluid used differently (principle 4, RL-AF), since gut bleeding can pass as gastroenteritis until the blood is seen"
+      },
+      {
+        "to": "cpg-4-23",
+        "label": "similar",
+        "reason": "Same 500 ml boluses, warming, blood and metaraminol below 80 systolic, but 4.23 gives 2 g TXA with the first fluid; 12.15 gives 1 g only if shock is severe",
+        "words": [
+          {
+            "in": "cpg-4-23",
+            "text": "2 g IV for an adult"
+          },
+          {
+            "in": "cpg-4-23",
+            "text": "it should usually be administered with the first dose of 0.9% sodium chloride"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "If shock is severe"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "1 g IV for an adult"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-47"
+      },
+      {
+        "page": "cpg-14-28"
+      }
+    ],
+    "notes": [
+      "Blood is not a chip (as 4.23: called for only under a protocol, not carried). Metaraminol is adults only, with clinical advice considered, and is not a priority",
+      "12.15 is a catch-all for bleeding with no guideline of its own, so its contrasts are the guidelines that take bleeding away from it or treat it differently"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-5",
+        "why": "Takes its own bleeding (with 8.1 and 8.2) and treats it almost the same: 500 ml, 1 g TXA if severe, warming, blood"
+      },
+      {
+        "to": "cpg-8-1",
+        "why": "As 8.5; a bleed in pregnancy is not easily mistaken for gut bleeding"
+      },
+      {
+        "to": "cpg-8-2",
+        "why": "As 8.1"
+      },
+      {
+        "to": "cpg-12-3",
+        "why": "Takes nosebleeds; 12.3 lacks fluid for shock, so the link belongs on 12.3's list (gap link)"
+      },
+      {
+        "to": "cpg-13-2",
+        "why": "Names a leaking aneurysm, which 12.15 would treat, but 13.2 holds no treatment; the link belongs on 13.2's list"
+      },
+      {
+        "to": "cpg-7-2",
+        "why": "Only a child's TXA (RL-AI); the table's row is named 'non-traumatic bleeding', so it is hard to mistake",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-11-4",
+        "why": "12.15 holds its own active warming rule"
+      },
+      {
+        "to": "cpg-4-2",
+        "why": "12.15 holds its own staging rule for blood"
+      },
+      {
+        "to": "cpg-12-5",
+        "why": "12.15 gives no antiemetic and 12.5 names vomiting of blood only in its worsening advice"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "12.15 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-12-13",
+      "cpg-12-14"
+    ]
+  },
+  "cpg-12-14": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-12-5",
+        "label": "used-together",
+        "reason": "12.14 sends vomiting there with a low threshold (ondansetron 8 mg IV), but warns antiemetics may fail: blood in the stomach makes people vomit",
+        "words": [
+          {
+            "in": "cpg-12-14",
+            "text": "Have a low threshold for administering antiemetics, using the 'nausea and vomiting' guideline"
+          },
+          {
+            "in": "cpg-12-5",
+            "text": "Administer 8 mg of ondansetron IV once for an adult"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "vomiting is a normal physiological response to blood in the stomach"
+          }
+        ]
+      },
+      {
+        "to": "cpg-7-2",
+        "label": "used-together",
+        "reason": "Most patients are children: look up 7.2's 'non-traumatic bleeding' TXA row, half the trauma row, since 12.14's IV dose is lower than trauma's",
+        "words": [
+          {
+            "in": "cpg-12-14",
+            "text": "See the paediatric drug dose tables for a child"
+          },
+          {
+            "in": "cpg-7-2",
+            "text": "Tranexamic acid IV (non-traumatic bleeding)"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "The IV dose of TXA administered for post tonsillectomy bleeding is lower than the dose of TXA for bleeding following trauma"
+          }
+        ],
+        "closeCall": "RL-AI and RL-AT leave 7.2 out when it holds only one child's dose; kept here because 7.2 has two TXA IV rows that differ two-fold and neither is named for tonsillectomy. 'Most patients are children' is clinical knowledge (12.14 says 'particularly in young children')"
+      },
+      {
+        "to": "cpg-12-15",
+        "label": "similar",
+        "reason": "Same 500 ml, 1 g TXA, warming and blood, but 12.15 gives TXA only if shock is severe; 12.14 gives it, nebulised too, for any sign of bleeding",
+        "words": [
+          {
+            "in": "cpg-12-15",
+            "text": "If shock is severe"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "TXA is indicated if there are any signs of bleeding, even if the patent does not have signs of hypovolaemia"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "500 mg nebulised for an adult or a child"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-3",
+        "label": "similar",
+        "reason": "TXA also goes onto the bleeding site, IN with compression, but after IN adrenaline; nebulised adrenaline has no role after tonsillectomy",
+        "words": [
+          {
+            "in": "cpg-12-3",
+            "text": "Administer 200 mg of tranexamic acid (2 ml undiluted) per bleeding nostril"
+          },
+          {
+            "in": "cpg-12-3",
+            "text": "Administer adrenaline IN into each bleeding nostril"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "Nebulised adrenaline does not have a role in the treatment of post tonsillectomy bleeding"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-47"
+      },
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      },
+      {
+        "page": "cpg-14-35"
+      },
+      {
+        "page": "cpg-14-11"
+      },
+      {
+        "page": "cpg-14-28"
+      }
+    ],
+    "notGiven": [
+      {
+        "medicine": "cpg-14-3",
+        "reason": "nebulised: it does not have a role in post tonsillectomy bleeding (12.14 gives no reason)",
+        "words": [
+          {
+            "in": "cpg-12-14",
+            "text": "Nebulised adrenaline does not have a role in the treatment of post tonsillectomy bleeding"
+          }
+        ]
+      },
+      {
+        "medicine": "cpg-14-9",
+        "reason": "although the bleeding is commonly associated with infection, there is no role for antibiotics out of hospital",
+        "words": [
+          {
+            "in": "cpg-12-14",
+            "text": "Although commonly associated with infection, there is no role for antibiotics in the out-of-hospital setting"
+          }
+        ],
+        "closeCall": "12.14 names antibiotics as a class; ceftriaxone (14.9) is the line because it is the general antibiotic, but cefazolin (14.49) is equally covered"
+      }
+    ],
+    "notes": [
+      "Ondansetron and droperidol are chips through 12.5 (RL-AK): they treat this guideline's vomiting, as 4.4's nebulisers through 2.1. Close call: droperidol is 12.5's second step, for 12 and over",
+      "Metaraminol is a chip as a close call: 12.14 says it may have a role in severe shock with a prolonged transport, usually after clinical advice",
+      "Blood is not a chip (as 12.15)"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-9-3",
+        "why": "12.14 holds the rule that matters: RSI carries significant additional risks here and needs clinical advice (RL-AA)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-4-23",
+        "why": "Only the TXA dose contrast ('lower than ... trauma'), carried by the 7.2 tile"
+      },
+      {
+        "to": "cpg-6-8",
+        "why": "Throat infection, but 12.14 says no antibiotics; the line carries it"
+      },
+      {
+        "to": "cpg-2-3",
+        "why": "Airway obstruction is named as a cause of harm, but from blood, which 12.14 handles (sit forward, suction from the front)"
+      },
+      {
+        "to": "cpg-11-4",
+        "why": "12.14 holds its own active warming rule"
+      },
+      {
+        "to": "cpg-1-12",
+        "why": "12.14 holds its own helicopter criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-12-3",
+      "cpg-7-2"
+    ]
+  },
+  "cpg-12-3": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-12-15",
+        "label": "used-together",
+        "reason": "12.3 gives no fluid for severe uncontrolled bleeding; 12.15 holds it: 500 ml, total minimised, warming, and transport to a surgical hospital",
+        "words": [
+          {
+            "in": "cpg-12-3",
+            "text": "Severe bleeding that remains uncontrolled"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "500 ml IV for an adult"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "minimising the total volume of IV fluid"
+          }
+        ],
+        "closeCall": "A gap link (principle 3, RL-AE): 12.15 takes bleeding 'that does not clearly fit into another guideline', and epistaxis has one, but 12.3 holds no hypovolaemia care"
+      },
+      {
+        "to": "cpg-12-14",
+        "label": "similar",
+        "reason": "Also TXA on the bleeding site, nebulised there (500 mg, repeated after 30 minutes), with 1 g IV for any bleeding; but nebulised adrenaline has no role",
+        "words": [
+          {
+            "in": "cpg-12-14",
+            "text": "500 mg nebulised for an adult or a child"
+          },
+          {
+            "in": "cpg-12-14",
+            "text": "Nebulised adrenaline does not have a role in the treatment of post tonsillectomy bleeding"
+          },
+          {
+            "in": "cpg-12-3",
+            "text": "Administer adrenaline IN into each bleeding nostril"
+          }
+        ]
+      }
+    ],
+    "medicines": [
+      {
+        "page": "cpg-14-3"
+      },
+      {
+        "page": "cpg-14-47"
+      }
+    ],
+    "notes": [
+      "12.3 gives its own IN doses for ages 5-11 and sends under-fives to clinical advice; only the child's IV TXA is in 7.2, so 7.2 is left out (RL-AI)",
+      "12.3 gives no fluid, oxygen or analgesia, so the row is its two topical medicines (TXA also IV)",
+      "Hypertension \"should not be specifically treated by ambulance personnel without seeking clinical advice\": no medicine is named, so there is no line"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-7-2",
+        "why": "Only a child's IV TXA (RL-AI); 12.3 states its own IN doses"
+      },
+      {
+        "to": "cpg-3-4",
+        "why": "Tenecteplase causes epistaxis (its page), but 12.3 names only anticoagulants and dual antiplatelet therapy, as reasons for follow-up"
+      },
+      {
+        "to": "cpg-4-23",
+        "why": "12.3 never names trauma; the same TXA IV dose is carried by 12.15 and 12.14"
+      },
+      {
+        "to": "cpg-1-6",
+        "why": "12.3 holds its own referral criteria"
+      }
+    ],
+    "cutFirst": [
+      "cpg-12-14"
+    ]
+  },
+  "cpg-12-13": {
+    "batch": 11,
+    "tiles": [
+      {
+        "to": "cpg-5-2",
+        "label": "used-together",
+        "reason": "12.13 sends hyperglycaemic fluid loss there: the same litre but over an hour, ketones measured, and always to ED",
+        "words": [
+          {
+            "in": "cpg-12-13",
+            "text": "See the 'hyperglycaemia' guideline if the fluid loss is associated with a hyperglycaemic state"
+          },
+          {
+            "in": "cpg-5-2",
+            "text": "1 litre for an adult over one hour"
+          },
+          {
+            "in": "cpg-5-2",
+            "text": "The patient must be given a clear recommendation to be transported to an ED by ambulance if DKA or HHNS is suspected"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-5",
+        "label": "used-together",
+        "reason": "Gastroenteritis vomits, but 12.13 gives no antiemetic; 12.5 gives ondansetron and still allows the patient to stay home if the problem is minor",
+        "words": [
+          {
+            "in": "cpg-12-13",
+            "text": "For example, from gastroenteritis"
+          },
+          {
+            "in": "cpg-12-5",
+            "text": "Administer 8 mg of ondansetron IV once for an adult"
+          },
+          {
+            "in": "cpg-12-5",
+            "text": "Appears to have a minor clinical problem"
+          }
+        ],
+        "closeCall": "12.13 never mentions vomiting or 12.5; a gap link (principle 3, RL-AE) on its own example, gastroenteritis"
+      },
+      {
+        "to": "cpg-12-16",
+        "label": "can-look-like-this",
+        "reason": "Vomiting or diarrhoea in someone at risk of adrenal crisis (such as over a month of steroids): 12.16 gives hydrocortisone first and always transports",
+        "words": [
+          {
+            "in": "cpg-12-16",
+            "text": "An illness such as infection, vomiting, or diarrhea (status three or worse)"
+          },
+          {
+            "in": "cpg-12-16",
+            "text": "taking a steroid (for example prednisone or dexamethasone) for more than one month"
+          },
+          {
+            "in": "cpg-12-16",
+            "text": "100 mg IV or IM for an adult"
+          }
+        ],
+        "clinicalKnowledge": true,
+        "closeCall": "12.13 names no differential; 12.16 links 12.13 the same way (batch 5). Kept because a missed adrenal crisis looks like a gastro bug and only the hydrocortisone differs (RL-AF)"
+      },
+      {
+        "to": "cpg-12-15",
+        "label": "can-look-like-this",
+        "reason": "If the loss is blood, fluid changes: 500 ml with the total minimised, as crystalloid worsens coagulopathy, and TXA if shock is severe",
+        "words": [
+          {
+            "in": "cpg-12-15",
+            "text": "500 ml IV for an adult"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "Large volumes of crystalloid may worsen bleeding by contributing to coagulopathy"
+          },
+          {
+            "in": "cpg-12-15",
+            "text": "If shock is severe"
+          }
+        ],
+        "clinicalKnowledge": true,
+        "closeCall": "12.13 never names bleeding; kept for the same fluid used differently (principle 4, RL-AF)"
+      }
+    ],
+    "medicines": [
+      {
+        "name": "0.9% Sodium Chloride",
+        "noPage": true
+      }
+    ],
+    "notes": [
+      "Antiemetics are not chips: 12.13 never gives or sends to them (RL-AK); the 12.5 tile carries them",
+      "Fluid boluses are given over 30-60 minutes unless shock is severe, and patients are encouraged to drink"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-6-2",
+        "why": "Sepsis can also cause vomiting and hypovolaemia, but 12.13 names no confusion and 6.2 never names fluid loss (principle 4)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-11-3",
+        "why": "11.3 holds its own fluid for heat dehydration; the link would belong on its list"
+      },
+      {
+        "to": "cpg-1-6",
+        "why": "12.13 sends you to the generic non-transport checklist and adds its own criteria; general (principle 1)",
+        "closeCall": true
+      },
+      {
+        "to": "cpg-7-1",
+        "why": "12.13 states its own child dose and never sends there"
+      },
+      {
+        "to": "cpg-12-9",
+        "why": "Not named; general (principle 1)"
+      }
+    ],
+    "cutFirst": [
+      "cpg-12-15",
+      "cpg-12-5"
+    ]
   }
 };
