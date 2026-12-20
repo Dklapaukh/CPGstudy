@@ -54,13 +54,12 @@ import {
   readScenarioBox,
   scenarioEditDeleted,
   emptyScenarioDraft,
-  emptyPatient,
-  emptyLaterVitals,
   readNewScenario,
   addedScenarioEditWith,
   withScenarioValue,
   tidyLevels,
 } from '../scenarioEdits.js';
+import { changedDraft } from '../scenarioDraft.js';
 import {
   REVIEW_CRITERIA,
   reviewEditId,
@@ -632,18 +631,16 @@ function saveNewScenario(scenario) {
   return request({ action: 'edit-save', id, edit: { kind: 'scenario', added: scenario } });
 }
 
-/** Adds later vitals to a patient of the form, or removes a set; other boxes keep their text. */
-function changeDraftLaterVitals(index, change) {
-  changeDraftPatients((patients) =>
-    patients.map((patient, each) =>
-      each === index ? { ...patient, laterVitals: change(patient.laterVitals || []) } : patient,
-    ),
+/** A form button (Add a patient, Remove these vitals…): changes the draft and redraws. */
+function changeDraft(action, button) {
+  const changed = changedDraft(
+    state.draft,
+    action,
+    Number(button.dataset.index),
+    Number(button.dataset.set),
   );
-}
-
-/** Adds a patient to the form, or removes one; the other boxes keep what was typed. */
-function changeDraftPatients(change) {
-  state.draft = { ...state.draft, patients: change(state.draft.patients) };
+  if (!changed) return;
+  state.draft = changed;
   state.draftError = null;
   render();
 }
@@ -851,7 +848,6 @@ const ACTIONS = {
     render();
   },
   'scenario-delete-yes': deleteScenario,
-  'draft-add-patient': () => changeDraftPatients((patients) => [...patients, emptyPatient()]),
   'draft-save': saveDraft,
   'box-save': (id) => saveEdit(id, editFromBox()),
   save: (id) => saveEdit(id, editFromForm(questionBank().byId[id].question)),
@@ -874,17 +870,8 @@ app.addEventListener('click', (event) => {
     changeScenarioEdit((view) => keepScenarioPath(view.written, view.edit, path));
   } else if (action === 'scenario-drop')
     changeScenarioEdit((view) => dropScenarioPath(view.edit, path));
-  else if (action === 'draft-remove-patient') {
-    const index = Number(button.dataset.index);
-    changeDraftPatients((patients) => patients.filter((patient, each) => each !== index));
-  } else if (action === 'draft-add-vitals') {
-    changeDraftLaterVitals(Number(button.dataset.index), (sets) => [...sets, emptyLaterVitals()]);
-  } else if (action === 'draft-remove-vitals') {
-    const set = Number(button.dataset.set);
-    changeDraftLaterVitals(Number(button.dataset.index), (sets) =>
-      sets.filter((each, index) => index !== set),
-    );
-  } else if (ACTIONS[action]) ACTIONS[action](button.dataset.id);
+  else if (action.startsWith('draft-') && action !== 'draft-save') changeDraft(action, button);
+  else if (ACTIONS[action]) ACTIONS[action](button.dataset.id);
 });
 // Keys: Enter signs in or opens a focused box; in a box, Escape cancels and Ctrl+Enter saves.
 app.addEventListener('keydown', (event) => {

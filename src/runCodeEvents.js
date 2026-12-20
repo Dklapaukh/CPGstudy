@@ -1,6 +1,6 @@
 /*
  * The study app's handling of run codes (CS-B, docs/custom-scenarios.md): Show my code on the
- * Scenarios screen, and on the Finish form "Save this run to › Someone else (their code)", the
+ * Scenarios screen, and on the Finish form "Save this run to › Someone else", the
  * code box with whose code it is, and saving the run to that person.
  * Depends on state.js, runCodes.js, scenarioLogic.js and views/scenarioView.js.
  */

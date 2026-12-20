@@ -41,6 +41,7 @@ import { refreshTabBar } from './views/tabBar.js';
 import { loadMentorsOnce, mentoringTabHref } from './mentorEvents.js';
 import { renderMentoringDemo } from './views/mentoringDemoView.js';
 import { renderScenarioList, renderScenario, scenarioFromHash } from './views/scenarioView.js';
+import { openWriteScenario, refreshCustomScenariosOnList } from './customScenarioEvents.js';
 import { applyAutoReview } from './settingsState.js';
 import { markGuidelineSeen } from './updateState.js';
 import {
@@ -54,6 +55,7 @@ import {
   SETTINGS_HASH,
   STATS_HASH,
   SCENARIOS_HASH,
+  WRITE_SCENARIO_HASH,
   ACTIVITIES_HASH,
   SKILLS_HASH,
   SKILL_LOG_HASH,
@@ -253,9 +255,15 @@ export function route() {
   } else if (id === MEDICINE_TEST_HASH) {
     renderMedicineTestScreen();
     window.scrollTo(0, 0);
+  } else if (id === WRITE_SCENARIO_HASH) {
+    openWriteScenario(); // Write your own (CS-A)
+    window.scrollTo(0, 0);
   } else if (id === SCENARIOS_HASH || scenario) {
     if (scenario) renderScenario(scenario);
-    else renderScenarioList();
+    else {
+      renderScenarioList();
+      refreshCustomScenariosOnList(); // custom scenarios written or run elsewhere (CS-A)
+    }
     window.scrollTo(0, 0);
   } else if (id === MENTORING_DEMO_HASH) {
     // The demo's Mentoring tab (MS-AF); an account has the mentoring space instead.

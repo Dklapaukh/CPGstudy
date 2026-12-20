@@ -15,6 +15,11 @@ import {
   isSavingByCode,
   saveRunByCodeFrom,
 } from './runCodeEvents.js';
+import {
+  customScenarioClickActions,
+  customScenarioInput,
+  customScenarioChange,
+} from './customScenarioEvents.js';
 import { renderLearningForm } from './views/learningLogView.js';
 import { renderSkillForm } from './views/skillsView.js';
 import { showLogin, showSignup, returnToTracker, route, refreshScreen } from './navigation.js';
@@ -677,6 +682,7 @@ const clickActions = {
   ...skillsClickActions,
   ...learningClickActions,
   ...runCodeClickActions,
+  ...customScenarioClickActions,
   'switch-tracker': () => showLogin(),
   'show-signup': () => showSignup(),
   'signup-back': leaveSignup,
@@ -786,8 +792,9 @@ const clickActions = {
 
 /** Typing in the search box or in the notes. */
 function handleInput(event) {
-  if (skillsInput(event.target) || learningInput(event.target) || runCodeInput(event.target))
-    return;
+  const { target } = event;
+  if (skillsInput(target) || learningInput(target) || runCodeInput(target)) return;
+  if (customScenarioInput(target)) return;
   if (event.target.id === 'search-input') changeSearchText(event.target);
   if (event.target.dataset.picker) changePickerSearch(event.target);
   if (event.target.id === 'notes-input') {
@@ -799,8 +806,9 @@ function handleInput(event) {
 
 /** A quiz setting or a picker changed. */
 function handleChange(event) {
-  if (skillsChange(event.target) || learningChange(event.target) || runCodeChange(event.target))
-    return;
+  const { target } = event;
+  if (skillsChange(target) || learningChange(target) || runCodeChange(target)) return;
+  if (customScenarioChange(target)) return;
   if (event.target.dataset.setting) {
     saveQuizSetting(event.target.dataset.setting, event.target.value);
     // The practice level is also on the Medicine test screen: redraw whichever is open.

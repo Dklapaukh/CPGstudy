@@ -322,6 +322,53 @@ if (newer !== runCode) {
 await db.query(`update run_codes set expires_at = now() - interval '1 minute'`);
 assert.equal((await as('ed', 'select run_code_name($1) n', [newer]))[0].n, null, 'expired code');
 
+// Custom scenarios (CS-A): each person's own; editors see the suggested ones and decide.
+const custom = (id, suggested = true) => [id, JSON.stringify({ id, title: id }), suggested];
+const addCustom = 'insert into custom_scenarios (id, scenario, suggested) values ($1, $2, $3)';
+await as('ann', addCustom, custom('fall-at-home-ab12'));
+await as('ann', addCustom, custom('my-own-cd34', false));
+await fails('ann', addCustom, custom('Bad Id!'));
+await fails(null, addCustom, custom('anon-ef56'));
+await fails('ben', 'insert into custom_scenarios (id, scenario, author_id) values ($1, $2, $3)', [
+  'not-mine-gh78',
+  '{}',
+  ids.ann,
+]);
+await fails(
+  'ann',
+  `insert into custom_scenarios (id, scenario, status) values ('x-ij90', '{}', 'added')`,
+);
+assert.equal((await as('ann', 'select id from custom_scenarios')).length, 2, 'own scenarios');
+assert.equal((await as('ben', 'select id from custom_scenarios')).length, 0, 'not others’');
+assert.deepEqual(
+  (await as('ed', 'select id from custom_scenarios')).map((row) => row.id),
+  ['fall-at-home-ab12'],
+  'editors see the suggested ones only',
+);
+const byId = await as('ben', 'select * from custom_scenarios_by_id($1)', [['my-own-cd34', 'nope']]);
+assert.deepEqual(
+  byId.map((row) => row.id),
+  ['my-own-cd34'],
+  'anyone signed in, by id',
+);
+await fails(null, 'select * from custom_scenarios_by_id($1)', [['my-own-cd34']]);
+await as('ann', `update custom_scenarios set status = 'added'`).catch(() => {});
+assert.equal(
+  (await db.query(`select count(*)::int c from custom_scenarios where status = 'added'`)).rows[0].c,
+  0,
+  'authors cannot mark their own as added',
+);
+await fails('ann', 'select set_custom_scenario_status($1, $2)', ['fall-at-home-ab12', 'added']);
+await fails('ed', 'select set_custom_scenario_status($1, $2)', ['my-own-cd34', 'added']);
+await fails('ed', 'select set_custom_scenario_status($1, $2)', ['fall-at-home-ab12', 'gone']);
+await as('ed', 'select set_custom_scenario_status($1, $2)', ['fall-at-home-ab12', 'added']);
+await as('ann', 'delete from custom_scenarios');
+assert.deepEqual(
+  (await db.query('select id from custom_scenarios')).rows.map((row) => row.id),
+  ['fall-at-home-ab12'],
+  'own deleted, except one added to the bank',
+);
+
 // A run with competencies left blank (null ratings) saves, and is scored on those rated.
 await as('ann', 'insert into entries (id, s, n, t) values ($1, $2, $3, $4)', [
   'scenario-run-blank',

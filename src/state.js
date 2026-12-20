@@ -87,6 +87,13 @@ export const state = {
   runCodeTyped: '',
   runCodeName: '',
   myRunCode: null,
+  // Write your own (CS-A): the form's box texts (scenarioEdits.js emptyScenarioDraft, made when
+  // the form first opens), the box that couldn't be kept ({ path, error }, or { error }) and the
+  // two ticks. Memory only, until saved.
+  customDraft: null,
+  customDraftError: null,
+  customMadeUp: false,
+  customSuggest: true,
   // The skills log (feature 30): the entry being written in the form (see skillsLogState.js),
   // the tracker's type filter ('' for all), whether every entry is listed, and the line shown
   // once after a save. Memory only: a saved entry is an entry like any other.

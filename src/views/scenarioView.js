@@ -11,8 +11,11 @@
  * A guideline opened from here gets a "Back to scenario" link (state.scenarioReturn).
  * Scenarios come from content/scenarios.js with the editors' changes, new scenarios and deletions (content/scenario-edits.js). A level's order
  * starts with its benchmark set (SC-L, content/scenario-sets.js with content/scenario-set-edits.js).
+ * Custom scenarios (CS-A, customScenarios.js) open here too, after the bank's, and are listed
+ * under Your own; run codes (CS-B) let anyone save a run to someone else.
  * Depends on state.js, logic.js, guidelines.js, constants.js, scenarioEdits.js, scenarioSets.js,
- * scenarioLogic.js, scenarioRunState.js, scenarioMarkup.js and templates.js.
+ * scenarioLogic.js, scenarioRunState.js, customScenarios.js, runCodes.js, scenarioMarkup.js,
+ * customScenarioView.js and templates.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
@@ -34,10 +37,13 @@ import {
 import { getScenarioRuns, lastLearnerLevel, recommendedScenarioIds } from '../scenarioRunState.js';
 import { menteeLinks, loadMentorsOnce } from '../mentorEvents.js';
 import { RUN_FOR_CODE, RUN_CODE_MINUTES } from '../runCodes.js';
+import { customScenarios, customScenarioById } from '../customScenarios.js';
+import { customScenarioCardHtml } from './customScenarioView.js';
 import {
   SCENARIOS_HASH,
   ACTIVITIES_HASH,
   SCENARIO_HASH_PREFIX,
+  WRITE_SCENARIO_HASH,
   SCENARIO_LEVELS,
   DEBRIEF_RATINGS,
   DEBRIEF_COMPETENCIES,
@@ -59,8 +65,15 @@ const shownSets = liveSets(
   shownScenarios.map((scenario) => scenario.id),
 );
 
-/** The scenario with this id, or undefined. */
-export const scenarioById = (id) => shownScenarios.find((scenario) => scenario.id === id);
+/** The ids of the bank's scenarios (not the custom ones), for reading custom scenarios (CS-A). */
+export const bankScenarioIds = () => shownScenarios.map((scenario) => scenario.id);
+
+/**
+ * The scenario with this id, or undefined: the bank's first, then a custom one written here or
+ * run with this person (CS-A). A custom scenario the editors added to the bank is the bank's.
+ */
+export const scenarioById = (id) =>
+  shownScenarios.find((scenario) => scenario.id === id) || customScenarioById(id);
 
 /** The scenarios that use a guideline, in list order (AC-F). */
 export const scenariosForGuideline = (id) =>
@@ -191,7 +204,7 @@ export function renderScenarioList() {
     <div class="scenario-level-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
       aria-valuenow="${percent}" aria-label="${escapeHtml(levelName(level))} progress"><span
       style="width: ${percent}%"></span></div>
-    ${recommendedHtml()}${upNext}${doneFold}${progressHtml()}${runCodeCardHtml()}</div>
+    ${recommendedHtml()}${upNext}${doneFold}${progressHtml()}${yourOwnHtml()}${runCodeCardHtml()}</div>
     ${activityTabBarHtml(false)}`;
 }
 
@@ -322,7 +335,7 @@ export function runForHtml(scenario) {
   const choices = [
     { person: '', name: 'Me' },
     ...(menteeLinks() || []), // redrawn once the mentees are read
-    { person: RUN_FOR_CODE, name: 'Someone else (their code)' },
+    { person: RUN_FOR_CODE, name: 'Someone else' },
   ];
   const options = choices
     .map(
@@ -333,6 +346,18 @@ export function runForHtml(scenario) {
   return `<div id="scenario-run-for-field"><label class="quiz-setting scenario-theme-setting">Save
     this run to <select id="scenario-run-for">${options}</select></label>
     ${picked === RUN_FOR_CODE ? runCodeBoxHtml() : ''}</div>`;
+}
+
+/**
+ * Custom scenarios (CS-A), for an account: Write your own, then "Your own (n)", folded, with
+ * those written here and those someone wrote and ran with this person.
+ */
+function yourOwnHtml() {
+  if (!state.isAccount) return '';
+  const { mine, shared } = customScenarios();
+  const rows = [...mine.map((each) => each.scenario), ...shared].map(rowHtml).join('');
+  return `<a class="scenario-queue-button scenario-next-link" href="#${WRITE_SCENARIO_HASH}">+ Write your own</a>
+    ${rows ? foldHtml(`Your own (${mine.length + shared.length})`, rows, false) : ''}`;
 }
 
 /** The time a run code lasts until, such as "10:45 pm". */
@@ -479,7 +504,7 @@ export function renderScenario(scenario) {
     if (field) field.outerHTML = runForHtml(scenario);
   });
   app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Verbal scenarios</a>
-    <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">${scenarioBodyHtml(scenario)}
+    <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">${customScenarioCardHtml(scenario)}${scenarioBodyHtml(scenario)}
     ${debriefsHtml(scenario)}${finish}
     <p class="scenario-queue-message" id="scenario-queue-message" role="status">${
       logged ? 'Saved to your skills log.' : ''

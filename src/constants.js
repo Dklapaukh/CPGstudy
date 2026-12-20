@@ -266,6 +266,11 @@ export const DEBRIEF_TEXTS = [
   ['takeaway', 'Learner’s take-away', 'In the learner’s words: one thing they will do next time'],
 ];
 export const SCENARIO_HASH_PREFIX = 'scenario-';
+// Write your own verbal scenario (CS-A); not under scenario-, so no scenario id can clash with it.
+export const WRITE_SCENARIO_HASH = 'write-scenario';
+// Custom verbal scenarios (CS-A) kept on this phone by account, so they open without signal:
+// the ones written here and those someone ran with this person.
+export const CUSTOM_SCENARIOS_KEY = `${KEY_PREFIX}cpg-custom-scenarios-v1`;
 // Verbal scenarios shown as cards on a guideline page before the rest fold (AC-F).
 export const SCENARIO_LINKS_SHOWN = 3;
 // A scenario opened for a mentee, from their page in the manager view: #scenario-<id>/for/<their

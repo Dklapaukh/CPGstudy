@@ -506,10 +506,10 @@ test(
     click($('[data-action="draft-add-patient"]'));
     await sleep(20);
     assert.equal($('[data-draft="title"]').value, 'Fall at the marae', 'typing survives a redraw');
-    assert.equal($$('.editor-patient').length, 2);
+    assert.equal($$('.scenario-form-patient').length, 2);
     click($('[data-action="draft-remove-patient"][data-index="1"]'));
     await sleep(20);
-    assert.equal($$('.editor-patient').length, 1);
+    assert.equal($$('.scenario-form-patient').length, 1);
     click($('[data-action="draft-save"]'));
     await sleep(20);
     assert.match($('.warning-message').textContent, /Story: This can’t be empty/);

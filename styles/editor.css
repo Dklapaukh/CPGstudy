@@ -142,30 +142,6 @@
   line-height: 2.4;
   text-decoration: none;
 }
-.editor-patient {
-  border: 1px solid var(--colour-line);
-  border-radius: 12px;
-  margin: 1rem 0 0;
-  padding: 0.2rem 0.8rem 0.8rem;
-}
-.editor-patient legend {
-  font-weight: 600;
-  padding: 0 0.3rem;
-}
-/* The eight vitals, four to a row on a phone and all in one row on a wide screen. */
-.editor-vitals {
-  display: grid;
-  gap: 0.4rem;
-  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
-}
-.editor-vital {
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.editor-vital .text-input {
-  margin-top: 0.2rem;
-  width: 100%;
-}
 
 /* Deleting for good: red, and the question that makes sure is boxed in red too. */
 .editor-buttons .switch-button.editor-danger {

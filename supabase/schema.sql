@@ -18,6 +18,7 @@
 --   run_codes       a learner's code for saving a scenario run to them (CS-B)
 --   mentoring_items the shared mentoring space of each mentor link (feature 31, MS-A)
 --   edits           the editors' changes to questions and scenarios (the Edits tab)
+--   custom_scenarios verbal scenarios staff write and run themselves (CS-A)
 --   push_subscriptions each phone that turned on the Guideline of the day reminder (feature 33)
 
 create extension if not exists pgcrypto with schema extensions;
@@ -141,6 +142,21 @@ create table if not exists public.edits (
   editor_id uuid default auth.uid() references public.profiles (id) on delete set null,
   updated_at timestamptz not null default now()
 );
+
+-- Verbal scenarios staff write and run themselves (CS-A, docs/custom-scenarios.md): the whole
+-- scenario as the editor page's New scenario form makes it, under an id that is never a bank
+-- scenario's. suggested: offered to the editors for the bank; status: what the editors did
+-- (added to the bank under the same id, or not for the bank).
+create table if not exists public.custom_scenarios (
+  id text primary key check (id ~ '^[a-z0-9-]{1,27}$'),
+  author_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  scenario jsonb not null
+    check (jsonb_typeof(scenario) = 'object' and char_length(scenario::text) <= 20000),
+  suggested boolean not null default true,
+  status text not null default 'new' check (status in ('new', 'added', 'declined')),
+  created_at timestamptz not null default now()
+);
+create index if not exists custom_scenarios_author on public.custom_scenarios (author_id);
 
 -- The Sheet's data copied for "bring progress from an old passcode" (SB-B), and its wrong-guess
 -- log: taken away when old passcode claims ended (SB-P, 14 Dec 2026).
@@ -519,6 +535,42 @@ begin
 end;
 $$;
 
+-- Custom scenarios by id (CS-A), for whoever has a run of one saved to them (by a run code or a
+-- mentor): the scenario itself, so it can be shown and run again. Only signed-in people, and
+-- only by id, so nobody can list everyone's scenarios.
+create or replace function public.custom_scenarios_by_id(wanted text[])
+returns table (id text, scenario jsonb)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  if coalesce(array_length(wanted, 1), 0) > 100 then
+    raise exception 'Ask for at most 100 scenarios';
+  end if;
+  return query select c.id, c.scenario from public.custom_scenarios c where c.id = any (wanted);
+end;
+$$;
+
+-- An editor marks a suggested custom scenario as added to the bank or not for the bank (CS-D).
+create or replace function public.set_custom_scenario_status(scenario_id text, new_status text)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.has_role('editor') then
+    raise exception 'Only editors decide on suggested scenarios';
+  end if;
+  if new_status not in ('new', 'added', 'declined') then
+    raise exception 'Not a status';
+  end if;
+  update public.custom_scenarios c set status = new_status
+  where c.id = scenario_id and c.suggested;
+  if not found then
+    raise exception 'No suggested scenario with that id';
+  end if;
+end;
+$$;
+
 -- The signed-in person's mentors and mentees, with names, for Settings > Account. A mentee
 -- cannot read their mentor's profile (the rules let mentors see mentees, not the other way), so
 -- the names come through here. relation is 'mentor' (they mentor me) or 'mentee'.
@@ -866,6 +918,7 @@ alter table public.run_codes enable row level security;
 alter table public.edits enable row level security;
 alter table public.mentoring_items enable row level security;
 alter table public.push_subscriptions enable row level security;
+alter table public.custom_scenarios enable row level security;
 
 -- Profiles: read your own and those you may see; change only your own name.
 drop policy if exists "read profiles you may see" on public.profiles;
@@ -922,6 +975,20 @@ drop policy if exists "editors change edits" on public.edits;
 create policy "editors change edits" on public.edits
   for all to authenticated using (private.has_role('editor')) with check (private.has_role('editor'));
 
+-- Custom scenarios (CS-A): each person writes, reads and deletes their own (not once added to
+-- the bank); editors read those suggested for the bank. Changes after that go through
+-- set_custom_scenario_status.
+drop policy if exists "write your own scenarios" on public.custom_scenarios;
+create policy "write your own scenarios" on public.custom_scenarios
+  for insert to authenticated with check (author_id = auth.uid() and status = 'new');
+drop policy if exists "read your own scenarios, editors the suggested" on public.custom_scenarios;
+create policy "read your own scenarios, editors the suggested" on public.custom_scenarios
+  for select to authenticated
+  using (author_id = auth.uid() or (suggested and private.has_role('editor')));
+drop policy if exists "delete your own scenarios" on public.custom_scenarios;
+create policy "delete your own scenarios" on public.custom_scenarios
+  for delete to authenticated using (author_id = auth.uid() and status <> 'added');
+
 -- Push subscriptions: only your own phones, to add, read and remove.
 drop policy if exists "your own push subscriptions" on public.push_subscriptions;
 create policy "your own push subscriptions" on public.push_subscriptions
@@ -932,10 +999,14 @@ create policy "your own push subscriptions" on public.push_subscriptions
 revoke all on public.mentor_codes, public.run_codes from anon, authenticated;
 -- Nothing is open to visitors who are not signed in, except reading edits.
 revoke all on public.profiles, public.entries, public.history, public.roles,
-  public.team_members, public.mentor_links, public.mentoring_items from anon;
+  public.team_members, public.mentor_links, public.mentoring_items, public.custom_scenarios
+  from anon;
+-- Custom scenarios change only through their rules and set_custom_scenario_status.
+revoke update on public.custom_scenarios from authenticated;
 
 -- Functions: only signed-in people may call the ones the app uses; each checks who is asking.
 revoke execute on function public.new_mentor_code(), public.add_mentor(text),
+  public.custom_scenarios_by_id(text[]), public.set_custom_scenario_status(text, text),
   public.new_run_code(), public.run_code_name(text), public.add_run_by_code(text, text, jsonb),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
@@ -947,6 +1018,7 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.delete_account(uuid)
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
+  public.custom_scenarios_by_id(text[]), public.set_custom_scenario_status(text, text),
   public.new_run_code(), public.run_code_name(text), public.add_run_by_code(text, text, jsonb),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
