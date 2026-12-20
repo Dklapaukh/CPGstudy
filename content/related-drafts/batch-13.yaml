@@ -1,0 +1,815 @@
+# Batch 13, other presentations and patient groups: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-13.yaml
+
+cpg-12-5: # 12.5 Nausea and/or Vomiting
+  batch: 13
+  tiles:
+    - to: cpg-12-13
+      label: used-together
+      reason: '12.5 gives no fluid: vomiting from gastroenteritis with signs of hypovolaemia gets 1 litre (20 ml/kg for a child), and then usually transport'
+      words:
+        - { in: cpg-12-13, text: 'For example, from gastroenteritis.' }
+        - { in: cpg-12-13, text: '1 litre for an adult.' }
+        - {
+            in: cpg-12-13,
+            text: 'The patient should usually be given a clear recommendation to be transported to an ED by ambulance if 0.9% sodium chloride is administered.',
+          }
+      closeCall: '12.5 never mentions fluid: a gap link (principle 3, RL-AE), because dehydration is the commonest harm of vomiting; 13.6 and 13.9 both give 1 litre for significant vomiting'
+    - to: cpg-13-2
+      label: used-together
+      reason: 'Severe abdominal pain is a call-111 sign here; 13.2 makes persistent or recurrent vomiting a red flag: seen by a doctor within two hours'
+      words:
+        - { in: cpg-12-5, text: 'Severe abdominal pain.' }
+        - { in: cpg-13-2, text: 'Persistent or recurrent vomiting.' }
+        - {
+            in: cpg-13-2,
+            text: 'must be given a clear recommendation to be assessed by a doctor within two hours',
+          }
+    - to: cpg-12-16
+      label: used-together
+      reason: '12.5 never mentions it: vomiting in known or at-risk adrenal insufficiency, status three or worse, needs 100 mg hydrocortisone, not only an antiemetic'
+      words:
+        - {
+            in: cpg-12-16,
+            text: 'An illness such as infection, vomiting, or diarrhea (status three or worse).',
+          }
+        - { in: cpg-12-16, text: '100 mg IV or IM for an adult.' }
+      closeCall: 'A gap link (principle 3, RL-AE): uncommon, but the missed hydrocortisone is high-stakes and only 12.16 holds it (principle 2). 12.5 names no cause to look for'
+    - to: cpg-13-9
+      label: can-look-like-this
+      reason: "Vertigo brings nausea too: 13.9 gives droperidol first, at 1.25 mg, double 12.5's dose, and red-flags cerebellar stroke"
+      words:
+        - { in: cpg-13-9, text: 'is usually accompanied by nausea and loss of balance' }
+        - { in: cpg-13-9, text: 'Administer droperidol 1.25 mg IV/IM' }
+        - { in: cpg-12-5, text: 'Consider administering 0.625 mg droperidol IV/IM' }
+      clinicalKnowledge: true
+      closeCall: '12.5 names motion sickness, not vertigo; vertigo is the likeliest look-alike for "nausea" and changes the dose and the referral (principle 4, RL-AF)'
+    - to: cpg-4-9
+      label: can-look-like-this
+      reason: 'After a blow to the head vomiting is a concussion sign, and more than one episode means ED; an antiemetic can affect the neurological assessment'
+      words:
+        - { in: cpg-4-9, text: 'Assess for signs of concussion such as vomiting' }
+        - { in: cpg-4-9, text: 'More than one episode of vomiting.' }
+        - { in: cpg-12-5, text: 'can affect the neurological assessment of the patient' }
+      clinicalKnowledge: true
+      closeCall: "12.5's warning is about vomiting with an altered level of consciousness; head injury is drafted as its most likely alternative, where the patient obeys commands but referral changes (principle 4, RL-AF)"
+    - to: cpg-1-14
+      label: similar
+      reason: 'Same droperidol for nausea, but in the last days of life it comes first, at 1.25 mg IV or 2.5 mg IM/SC, repeated as required'
+      words:
+        - {
+            in: cpg-1-14,
+            text: 'Administer droperidol 1.25 mg IV or 2.5 mg IM/SC and administer additional doses as required.',
+          }
+        - { in: cpg-14-11, text: '0.625 mg IV/IM for an adult, once only.' }
+  medicines:
+    - { page: cpg-14-35 }
+    - { page: cpg-14-11 }
+    - { name: Alcohol swab (inhaled vapour), noPage: true }
+  notes:
+    - 'The alcohol swab is a chip marked no medicine page: it is inhaled for its antiemetic effect, so it counts as a medicine (RL-AH), unlike a dressing. Close call: it could be left out as a non-medicine measure'
+    - 'Ondansetron for motion sickness is "usually ineffective" and droperidol preferred, and antiemetics are "not usually" given with an altered level of consciousness: withheld only in some situations, so both stay chips with no line (principle 7)'
+    - "Ondansetron's contraindications on 14.35 (under one year, suspected serotonin syndrome) and droperidol's on 14.11 (under 12, pregnancy) stay on the chips' pages: 12.5 names none of these situations (RL-AO)"
+    - '0.9% sodium chloride is not a chip: 12.5 never gives it or sends you to a guideline that does; the 12.13 tile carries it'
+  leftOut:
+    - to: cpg-7-2
+      why: "Only a child's ondansetron, as 7.2 from 5.5 (RL-AI); droperidol is for 12 and over"
+    - to: cpg-5-5
+      why: 'Nausea in serotonin syndrome must not get ondansetron, but 12.5 never names serotonin syndrome; the contraindication is on 14.35 (RL-AO)'
+      closeCall: true
+    - to: cpg-13-6
+      why: "Sends nausea here; its 1.25 mg droperidol is the same contrast as 13.9's, and its 'persistent vomiting after antiemetics' red flag is for headache (principle 3)"
+      closeCall: true
+    - to: cpg-8-3
+      why: 'Droperidol is contraindicated in pregnancy for nausea (14.11) and ondansetron allowed if severe (14.35), but 12.5 names no pregnancy and 8.3 says nothing on nausea (RL-AO)'
+      closeCall: true
+    - to: cpg-4-10
+      why: 'Vomiting with an altered level of consciousness: 12.5 states the rule itself; 4.9 is the closer look-alike'
+    - to: cpg-5-4
+      why: 'Carbon monoxide causes headache, nausea and vomiting, but 12.5 names no poisoning (principle 4)'
+    - to: cpg-5-2
+      why: 'DKA brings vomiting, but 12.5 does not name it (principle 4)'
+    - to: cpg-12-12
+      why: 'Severe vomiting can be gastrointestinal anaphylaxis, but 12.5 names no allergen (principle 4)'
+    - to: cpg-5-6
+      why: "Sends its antiemetics here; its cannabis line adds nothing to 12.5's cannabinoid hyperemesis section"
+    - to: cpg-1-18
+      why: 'Gives its own droperidol for pain with nausea; 12.5 names no opiates (the mirror of 1.18 leaving 12.5 out)'
+    - to: cpg-4-17
+      why: "Sends prophylaxis here; 12.5's 'transport position' rule covers it. The link belongs on 4.17's list"
+    - to: cpg-12-14
+      why: 'Sends a low threshold for antiemetics here; the link belongs on its list'
+    - to: cpg-4-20
+      why: 'Sends a penetrated globe here; the link belongs on its list'
+  cutFirst: [cpg-4-9, cpg-1-14]
+
+cpg-13-2: # 13.2 Abdominal Pain
+  batch: 13
+  tiles:
+    - to: cpg-1-18
+      label: used-together
+      reason: '13.2 gives no pain relief: 1.18 gives an opiate, preferably IV, for severe pain; oral medicines are usually withheld if very unwell or vomiting (14.37)'
+      words:
+        - {
+            in: cpg-1-18,
+            text: 'Administer an opiate, preferably IV, and titrate further doses to effect.',
+          }
+        - {
+            in: cpg-14-37,
+            text: 'the possibility of significant intra-abdominal pathology exists and oral medicines should usually be withheld',
+          }
+      closeCall: "13.2 never mentions analgesia: a gap link (principle 3, RL-AE), as 1.18's own list noted"
+    - to: cpg-12-15
+      label: used-together
+      reason: 'Haematemesis is a red flag; 12.15 treats gastrointestinal bleeding: 500 ml, TXA if shock is severe, to a hospital with acute surgical facilities'
+      words:
+        - { in: cpg-13-2, text: 'Haematemesis' }
+        - { in: cpg-12-15, text: 'for example gastrointestinal bleeding' }
+        - { in: cpg-12-15, text: 'This should be to a hospital with acute surgical facilities' }
+      closeCall: 'A leaking AAA with shock is also non-traumatic bleeding, but 12.15 does not name it, so the reason keeps to haematemesis'
+    - to: cpg-12-5
+      label: used-together
+      reason: 'Persistent or recurrent vomiting is a red flag; 13.2 gives no antiemetic, 12.5 gives 8 mg ondansetron IV, then droperidol'
+      words:
+        - { in: cpg-13-2, text: 'Persistent or recurrent vomiting.' }
+        - { in: cpg-12-5, text: 'Administer 8 mg of ondansetron IV once for an adult.' }
+      closeCall: 'A gap link (principle 3, RL-AE); cut first if the list must be shorter'
+    - to: cpg-3-2
+      label: can-look-like-this
+      reason: 'Epigastric pain over 35 gets an ECG: ischaemia can mimic upper abdominal pain, a normal ECG does not rule it out, and 3.2 gives aspirin and GTN'
+      words:
+        - {
+            in: cpg-13-2,
+            text: 'Acquire a 12 lead ECG if the abdominal pain is epigastric and the patient is aged over 35 years.',
+          }
+        - {
+            in: cpg-3-2,
+            text: 'may mimic the pain from many other causes in terms of location, sensation and radiation',
+          }
+        - { in: cpg-13-2, text: 'noting that a normal ECG does not rule out myocardial ischaemia' }
+    - to: cpg-8-5
+      label: can-look-like-this
+      reason: 'An overdue period at 10-50 may be ectopic; 8.5 sends abdominal or shoulder tip pain to ED by ambulance unless an intrauterine pregnancy is confirmed'
+      words:
+        - {
+            in: cpg-13-2,
+            text: 'A female aged 10-50 years whose menstrual period is overdue may have an ectopic pregnancy.',
+          }
+        - {
+            in: cpg-8-5,
+            text: 'Abdominal or shoulder tip pain are present and intrauterine pregnancy has not been confirmed by imaging.',
+          }
+    - to: cpg-6-7
+      label: can-look-like-this
+      reason: "Lower abdominal discomfort with dysuria is 6.7's UTI, where 38-40°C is only an orange flag (red here); flank or loin pain is red in both"
+      words:
+        - { in: cpg-6-7, text: 'Lower abdominal discomfort.' }
+        - { in: cpg-6-7, text: 'Temperature 38-40°C.' }
+        - { in: cpg-13-2, text: 'Temperature ≤ 35°C or ≥ 38°C.' }
+        - { in: cpg-6-7, text: 'Flank/loin pain.' }
+      clinicalKnowledge: true
+      closeCall: '13.2 names pyelonephritis but not UTI; drafted for the different fever threshold, which changes the referral (principle 4)'
+    - to: cpg-13-7
+      label: can-look-like-this
+      reason: 'Pain radiating to the back may be a leaking AAA; 13.7 makes abdominal pain or tenderness a red flag for back pain, and examines both'
+      words:
+        - {
+            in: cpg-13-2,
+            text: 'A leaking abdominal aortic aneurysm usually presents with abdominal pain that radiates to the back and signs of shock.',
+          }
+        - { in: cpg-13-7, text: 'Abdominal pain or tenderness.' }
+        - { in: cpg-13-7, text: 'Always examine the back and abdomen for signs of tenderness.' }
+  medicines: []
+  notes:
+    - '13.2 gives no medicine, so it has no medicines row and no lines; its one action besides assessment is the ECG for epigastric pain'
+    - '13.2 is a referral hub like 3.7: its tiles are the care it never gives (analgesia, antiemetic, bleeding) and the red flags that another guideline treats differently'
+  leftOut:
+    - to: cpg-6-2
+      why: 'Rigors and abnormal temperature are red flags here, but 13.2 only refers them on; 6.7 and 6.10 lead into 6.2 (principle 3)'
+      closeCall: true
+    - to: cpg-12-16
+      why: 'Adrenal crisis can present with abdominal pain, but 13.2 names steroids only as immunocompromise (principle 4)'
+      closeCall: true
+    - to: cpg-12-13
+      why: 'Abnormal vital signs are a red flag, but 13.2 names no fluid loss; vomiting reaches 12.13 through 12.5'
+      closeCall: true
+    - to: cpg-5-2
+      why: 'Non-specific abdominal pain in DKA; 13.2 does not name it (principle 4)'
+    - to: cpg-8-3
+      why: "'Pregnant' is a red flag; 8.3's abdominal section is about injury, and 8.5 carries early pregnancy"
+    - to: cpg-3-18
+      why: 'Inter-hospital transfer only; 13.2 names a leaking AAA, not dissection'
+    - to: cpg-1-19
+      why: "Names appendicitis on a background of chronic abdominal pain; the link belongs on 1.19's list"
+    - to: cpg-6-10
+      why: "Lists abdominal tenderness among its flags; the link belongs on 6.10's list"
+    - to: cpg-12-12
+      why: 'Abdominal pain can be gastrointestinal anaphylaxis, but 13.2 names no allergen (principle 4)'
+  cutFirst: [cpg-12-5, cpg-6-7]
+
+cpg-13-7: # 13.7 Non-traumatic Lumbar Back Pain
+  batch: 13
+  tiles:
+    - to: cpg-1-18
+      label: used-together
+      reason: "13.7 sends oral analgesia there: paracetamol 1-1.5 g, ibuprofen, tramadol 50 mg; 1.18 otherwise reserves methoxyflurane for when an opiate can't be given"
+      words:
+        - { in: cpg-13-7, text: "Administer oral analgesia as per the 'analgesia' guideline." }
+        - { in: cpg-1-18, text: '1 g PO for an adult weighing 80 kg or less.' }
+        - { in: cpg-1-18, text: 'Methoxyflurane should be reserved for when:' }
+        - {
+            in: cpg-13-7,
+            text: 'Consider administering one dose of methoxyflurane, if required, to enable the patient to be mobilised.',
+          }
+    - to: cpg-1-19
+      label: can-look-like-this
+      reason: "If it is a flare of chronic pain, 1.19 uses the patient's own analgesia first and gives no methoxyflurane, which 13.7 gives to help mobilise"
+      words:
+        - {
+            in: cpg-1-19,
+            text: "Utilise the patient's own prescribed oral analgesia, in preference to administration of medicines from ambulance personnel.",
+          }
+        - { in: cpg-1-19, text: 'Do not administer methoxyflurane.' }
+        - { in: cpg-13-7, text: 'to enable the patient to be mobilised' }
+      clinicalKnowledge: true
+      closeCall: '13.7 never names chronic pain, but back pain is the commonest chronic pain and the methoxyflurane rule is reversed (principle 4, RL-AF). Neither guideline says which applies to a flare of chronic lumbar back pain (already noted on the 1.19 draft, batch 6, for the possible report)'
+    - to: cpg-13-2
+      label: can-look-like-this
+      reason: 'Abdominal pain radiating to the back may be a leaking AAA, pancreatitis or pyelonephritis: a red flag here, and 13.2 red-flags pain radiating to the back'
+      words:
+        - {
+            in: cpg-13-7,
+            text: 'Abdominal pain radiating to the lumbar spine or flank may result from conditions such as pancreatitis',
+          }
+        - { in: cpg-13-7, text: 'Abdominal pain or tenderness.' }
+        - { in: cpg-13-2, text: 'Pain radiating to the back.' }
+  medicines:
+    - { page: cpg-14-37 }
+    - { page: cpg-14-21 }
+    - { page: cpg-14-46 }
+    - { page: cpg-14-29 }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-32 }
+  notes:
+    - "Fentanyl and Morphine are chips because 13.7 gives 'IV analgesia' when pain is very severe and transport to ED is planned, without naming it; 1.18's severe pain gives an opiate, preferably IV. Close call, as for 3.12's unnamed opiate"
+    - "'Withold IV analgesia unless' is carried by the medicines row and 1.18's list (its 13.7 tile), not a line: withheld only in some situations (principle 7, RL-AO)"
+    - "1.19's 'Do not administer methoxyflurane' gets no line: 13.7 sends no chronic pain there, so the 1.19 tile carries it (RL-AO)"
+  leftOut:
+    - to: cpg-6-7
+      why: 'Pyelonephritis and kidney tenderness are named, but 6.7 adds only that flank pain is a red flag; the 13.2 tile covers the abdominal causes'
+      closeCall: true
+    - to: cpg-4-16
+      why: "Cord compression signs are 13.7's red flags, but 4.16 is spinal cord injury after trauma (principle 4)"
+    - to: cpg-6-10
+      why: 'Fever as a sign of epidural abscess: 13.7 holds the rule, a red flag'
+    - to: cpg-3-2
+      why: 'Thoracic spine or chest pain is a red flag, but 13.7 names no cause (principle 4)'
+    - to: cpg-3-18
+      why: 'As 3.2; inter-hospital transfer only'
+    - to: cpg-12-16
+      why: 'Back pain is a sign of adrenal crisis, but 13.7 does not name it (principle 4)'
+    - to: cpg-13-3
+      why: '13.7 is non-traumatic; back pain after a fall is assessed there'
+    - to: cpg-12-9
+      why: '13.7 names no age-related cause (principle 4)'
+  cutFirst: [cpg-13-2]
+
+cpg-13-3: # 13.3 Falls
+  batch: 13
+  tiles:
+    - to: cpg-13-8
+      label: used-together
+      reason: '13.3 sends a fall from loss of consciousness there: a suspected cardiac cause, a worrying ECG or onset on exertion are red flags'
+      words:
+        - {
+            in: cpg-13-3,
+            text: "Use the 'transient loss of consciousness' guideline if the patient is suspected to have fallen due to loss of consciousness.",
+          }
+        - { in: cpg-13-8, text: 'Suspected cardiac cause, for example suspected dysrhythmia.' }
+        - { in: cpg-13-8, text: 'Occurred during exertion.' }
+    - to: cpg-4-9
+      label: used-together
+      reason: 'A head strike in a fall: 13.3 flags a new headache with vomiting or an anticoagulant; 4.9 red-flags any loss of consciousness and more than one vomit'
+      words:
+        - {
+            in: cpg-13-3,
+            text: 'New onset of headache following the fall, especially if worsening, or associated with nausea and/or vomiting.',
+          }
+        - { in: cpg-4-9, text: 'Loss of consciousness at any time.' }
+        - { in: cpg-4-9, text: 'More than one episode of vomiting.' }
+      closeCall: "13.3 never names 4.9 (it borrows 13.6's red flags for headache); drafted because 4.9 is the guideline for a blow to the head, and 13.6 excludes concussion (principle 3, RL-AE)"
+    - to: cpg-1-18
+      label: used-together
+      reason: '13.3 red-flags significant pain but gives no analgesia: 1.18 halves opiate doses if frail and adds a fascia iliaca block for a fractured neck of femur'
+      words:
+        - { in: cpg-13-3, text: 'Clinically significant pain.' }
+        - { in: cpg-1-18, text: 'Halve the dose if the patient is frail or has signs of shock.' }
+        - {
+            in: cpg-1-18,
+            text: 'may be administered for pain associated with a fractured neck of the femur',
+          }
+      closeCall: '13.3 never mentions analgesia: a gap link (principle 3, RL-AE), as 4.4 links 1.18'
+    - to: cpg-11-4
+      label: used-together
+      reason: '13.3 never mentions a long lie: 11.4 names the elderly faller with a fractured neck of femur on a cold floor, and passive warming helps only above 35°C'
+      words:
+        - {
+            in: cpg-11-4,
+            text: 'elderly patients with a fractured neck of femur who lie on a cold floor for a prolonged period',
+          }
+        - {
+            in: cpg-11-4,
+            text: 'Passive warming (for example the use of blankets) is only useful when the patient has a temperature over 35°C.',
+          }
+      closeCall: "A gap link resting on 11.4's words, not 13.3's (principle 3, RL-AE); cut it if the long lie is thought too rare (principle 2)"
+    - to: cpg-4-2
+      label: used-together
+      reason: "13.3's raised suspicion starts at a one-metre fall; 4.2 considers a major trauma hospital above three metres, or if elderly or anticoagulated"
+      words:
+        - {
+            in: cpg-13-3,
+            text: 'Has fallen a significant height, for example greater than one metre or five stairs in an adult, or',
+          }
+        - { in: cpg-4-2, text: 'Fall greater than three metres.' }
+        - { in: cpg-4-2, text: 'Taking an oral anticoagulant or dual antiplatelet therapy.' }
+      closeCall: '13.3 never mentions 4.2; drafted for the two height thresholds, which a learner easily mixes up. Could be Can look like this'
+    - to: cpg-12-6
+      label: can-look-like-this
+      reason: "A fall can be a stroke: 'signs of stroke' is only a red flag here, but 12.6 sends it to a stroke hospital without delay within eight hours of last known well"
+      words:
+        - { in: cpg-13-3, text: 'Signs of stroke.' }
+        - { in: cpg-12-6, text: 'Transport to a designated stroke hospital without delay if:' }
+        - {
+            in: cpg-12-6,
+            text: 'The patient will arrive in hospital within eight hours of the last known well time',
+          }
+  medicines: []
+  notes:
+    - '13.3 gives no medicine, so it has no medicines row and no lines'
+    - "13.3 is a referral hub: its tiles are where a fall's cause or injury is treated, and the care it never gives (analgesia, warming)"
+  leftOut:
+    - to: cpg-12-9
+      why: 'Sends falls here; its fragile bones and subtle subdural bleeding are general to the elderly, and the 1.18 tile carries frailty dosing (principle 3)'
+      closeCall: true
+    - to: cpg-13-6
+      why: '13.3 borrows its red flags for a headache after a fall, but 13.6 is for primary headache and excludes concussion; 4.9 drafted instead'
+      closeCall: true
+    - to: cpg-4-11
+      why: "'Clinically significant injury' is a red flag; the hip, the injury that matters most, is carried by the 1.18 tile (principle 3)"
+      closeCall: true
+    - to: cpg-5-3
+      why: 'Named only as an example of an unstable condition (diabetes with poor glucose control), principle 4'
+    - to: cpg-1-20
+      why: '13.3 says nothing on safeguarding (principles 1 and 6)'
+    - to: cpg-1-13
+      why: '13.3 names no ceiling of care; 12.9 does'
+  cutFirst: [cpg-4-2, cpg-11-4]
+
+cpg-12-2: # 12.2 Blocked Urinary Catheter
+  batch: 13
+  tiles:
+    - to: cpg-6-2
+      label: used-together
+      reason: '12.2 checks for sepsis first, since a flush may precipitate severe sepsis; 6.2 holds the sepsis features, fluids and 2 g ceftriaxone'
+      words:
+        - { in: cpg-12-2, text: 'Examine the patient for signs of sepsis.' }
+        - { in: cpg-12-2, text: 'flushing the catheter may precipitate severe sepsis' }
+        - { in: cpg-6-2, text: '2 g ceftriaxone IV for all other sources of sepsis.' }
+    - to: cpg-12-1
+      label: used-together
+      reason: "12.2 never says it: a blocked catheter is among 12.1's commonest triggers of autonomic dysreflexia, and then must be replaced urgently"
+      words:
+        - { in: cpg-12-1, text: 'Bladder distension, for example from a blocked urinary catheter.' }
+        - {
+            in: cpg-12-1,
+            text: 'If the urinary catheter is blocked and cannot be unblocked, it needs to be replaced urgently.',
+          }
+      closeCall: '12.2 never mentions it: a gap link (principle 3, RL-AE). Uncommon, but a patient with chronic spinal cord impairment and a catheter is a common user of 12.2, and the hypertension is high-stakes (principle 2)'
+    - to: cpg-6-7
+      label: can-look-like-this
+      reason: 'Sediment in catheter urine is very common and is not a UTI; 6.7 judges a UTI by its flags, with significant haematuria or retention sent to ED'
+      words:
+        - { in: cpg-12-2, text: 'This does not mean that a urinary tract infection is present.' }
+        - { in: cpg-6-7, text: 'Significant haematuria.' }
+        - { in: cpg-6-7, text: 'Urinary retention.' }
+      closeCall: '12.2 names UTI only to say sediment is not one; kept because over-calling infection is the likely error, and red urine after a flush is sent by ambulance here too'
+  medicines:
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { name: Sterile water, noPage: true }
+  notes:
+    - "Both are chips as 12.2's two flush fluids, '0.9% sodium chloride or sterile water' (close call, as 4.20 and 4.21's irrigation: a flush could be read as device care, not a medicine)"
+    - '12.1 is reached through its own words only; its reason says so'
+  leftOut:
+    - to: cpg-12-15
+      why: '12.2 holds its own rule for large clots or red urine after a flush (transport by ambulance)'
+    - to: cpg-13-2
+      why: 'Urinary retention is not named there; 12.2 holds its own referral'
+    - to: cpg-6-10
+      why: "Fever is reached through 6.2's features; 12.2 names sepsis, not fever"
+    - to: cpg-1-18
+      why: 'Discomfort during the flush is expected; 12.2 holds the rule (stop if severe pain)'
+    - to: cpg-4-16
+      why: '12.1 is for chronic spinal cord impairment; 4.16 is the acute injury'
+  cutFirst: [cpg-6-7]
+
+cpg-12-11: # 12.11 Patients with Existing Vascular Access
+  batch: 13
+  tiles:
+    - to: cpg-3-17
+      label: used-together
+      reason: "3.17's commonest patient is on dialysis: calcium and bicarbonate, with a large flush between them, may justify a fistula or line when no other access can be gained"
+      words:
+        - {
+            in: cpg-3-17,
+            text: 'The most common cause is end stage renal failure, particularly if the patient is on dialysis',
+          }
+        - {
+            in: cpg-3-17,
+            text: 'The flush of 0.9% sodium chloride between calcium administration and sodium bicarbonate administration is required',
+          }
+        - {
+            in: cpg-12-11,
+            text: 'immediately life- threatening condition and alternative vascular access cannot be obtained',
+          }
+  medicines: []
+  notes:
+    - "12.11 gives no medicine: it says when a line may be used, 'Administer medicines or fluids as usual followed by a minimum of a 10 ml flush', without naming the flush, so there is no row"
+    - '12.11 is a procedure reference that no other guideline sends you to; 3.17 is the one condition whose patients it names (dialysis), so the list is one tile'
+  leftOut:
+    - to: cpg-3-14
+      why: "Arrest is the commonest 'immediately life-threatening condition', but 12.11 holds the rule and 3.14 names no line (principle 3)"
+      closeCall: true
+    - to: cpg-6-2
+      why: 'A line can be a source of sepsis, but 12.11 does not say so (principle 4)'
+    - to: cpg-12-2
+      why: "Also a patient's own device with a clean technique and a flush, but a different process (principle 5)"
+    - to: cpg-1-18
+      why: 'Its IO lignocaine concerns the alternative access, which 12.11 never names'
+  cutFirst: []
+
+cpg-12-9: # 12.9 Special Considerations in the Elderly
+  batch: 13
+  tiles:
+    - to: cpg-1-18
+      label: used-together
+      reason: "12.9: the elderly are less likely to get pain relief, and doses are reduced if frail; 1.18 halves them and adds a fascia iliaca block 'particularly if elderly'"
+      words:
+        - {
+            in: cpg-12-9,
+            text: 'There is some evidence that the elderly are less likely to receive pain relief than younger patients.',
+          }
+        - { in: cpg-1-18, text: 'Halve the dose if the patient is frail or has signs of shock.' }
+        - { in: cpg-1-18, text: 'particularly if the patient is elderly and/or frail' }
+    - to: cpg-5-1
+      label: used-together
+      reason: "If sedation is needed in dementia, 12.9 uses 5.1's order, olanzapine, droperidol, midazolam, at the reduced dose (75 or over is a caution); ketamine rarely"
+      words:
+        - {
+            in: cpg-12-9,
+            text: 'the preferred medicines (in order) are olanzapine, droperidol and midazolam',
+          }
+        - {
+            in: cpg-5-1,
+            text: '10 mg of olanzapine PO. Consider reducing the dose to 5 mg if a caution is present.',
+          }
+        - { in: cpg-14-34, text: 'Aged greater than or equal to 75 years, particularly if frail.' }
+        - { in: cpg-12-9, text: 'ketamine administration to patients with dementia should be rare' }
+    - to: cpg-1-13
+      label: used-together
+      reason: "12.9's uncertain ceiling of treatment: 1.13's shared goals of care form, common in aged residential care, sets four levels, from curative to the last days of life"
+      words:
+        - {
+            in: cpg-12-9,
+            text: 'uncertainty regarding what ceiling (or maximum level) of treatment and/or intervention is appropriate',
+          }
+        - {
+            in: cpg-1-13,
+            text: "Patients in hospital level care or aged residential care may have a 'shared goals of care' form",
+          }
+    - to: cpg-13-3
+      label: used-together
+      reason: '12.9 sends falls there: three questions, and a falls prevention referral for anyone 65 or over living independently and not transported'
+      words:
+        - { in: cpg-12-9, text: "See the 'falls' guideline." }
+        - { in: cpg-13-3, text: 'Have you slipped, tripped or fallen in the last year?' }
+        - {
+            in: cpg-13-3,
+            text: 'perform a falls risk assessment if the patient is aged greater than or equal to 65 years, is living independently',
+          }
+    - to: cpg-4-9
+      label: used-together
+      reason: "12.9's subtle subdural bleeding: 4.9 says it can follow a fall where the patient seems uninjured, slowly over days, as a slight drop in cognition"
+      words:
+        - { in: cpg-12-9, text: 'The signs and symptoms of subdural bleeding may be subtle' }
+        - {
+            in: cpg-4-9,
+            text: 'even with minor injury such as a fall where the patient appears to be uninjured',
+          }
+        - {
+            in: cpg-4-9,
+            text: 'Subdural bleeding may occur slowly over many days, and the patient may present with subtle signs and/or symptoms such as a slight reduction in cognitive function.',
+          }
+      closeCall: "12.9 never mentions 4.9; drafted because 4.9's elderly section holds what 'subtle' looks like and its red flags decide referral (principle 3, RL-AE). Could be Can look like this (a slight drop in cognition read as dementia)"
+    - to: cpg-3-2
+      label: can-look-like-this
+      reason: "12.9's atypical myocardial ischaemia: 3.2 says the elderly may have it silently, as breathlessness, weakness or malaise, seen only on the ECG"
+      words:
+        - {
+            in: cpg-12-9,
+            text: 'they are more likely to have an atypical presentation of myocardial ischaemia',
+          }
+        - {
+            in: cpg-3-2,
+            text: 'Patients who are elderly or have diabetes are particularly at risk of this',
+          }
+        - { in: cpg-3-2, text: 'there must be signs of myocardial ischaemia on the 12 lead ECG' }
+    - to: cpg-6-2
+      label: can-look-like-this
+      reason: 'Worse dementia behaviour may be sepsis (12.9); 6.2: in the elderly a fall in temperature is a very important sign, and new AF is common'
+      words:
+        - { in: cpg-12-9, text: 'Assessing for a treatable underlying cause, for example sepsis.' }
+        - {
+            in: cpg-6-2,
+            text: 'A fall in temperature is a very important sign that is often associated with sepsis in the elderly.',
+          }
+        - {
+            in: cpg-6-2,
+            text: 'New onset of tachydysrhythmia (particularly atrial fibrillation) is common in the elderly with sepsis.',
+          }
+  medicines:
+    - { page: cpg-14-34 }
+    - { page: cpg-14-11 }
+    - { page: cpg-14-31 }
+    - { page: cpg-14-23 }
+  notGiven:
+    - medicine: cpg-14-46
+      reason: 'for pain in a patient with dementia: drugs with anticholinergic activity may make confusion worse'
+      words:
+        - {
+            in: cpg-12-9,
+            text: 'avoid tramadol because drugs with anticholinergic activity may make confusion worse',
+          }
+  notes:
+    - "The four chips are 12.9's own sedation order for dementia, 'if sedation is required to ensure safety'; ketamine 'must be reserved' and should be rare, so it stays a chip with no line (principle 7). Close call: 12.9 is a patient-group guideline, and the row could be left empty with the 5.1 tile carrying them"
+    - "Pain relief is given 'a lowered threshold' but no medicine is named, so the analgesics are left to the 1.18 tile"
+    - '12.9 is a hub for a patient group; seven tiles because the grouping is the point (principle 1, as 2.1)'
+  leftOut:
+    - to: cpg-6-7
+      why: 'Names UTI as a common cause of altered mental status in the elderly; 6.2, the higher-stakes cause 12.9 names, is drafted instead'
+      closeCall: true
+    - to: cpg-4-2
+      why: "Lists 'elderly' as a risk factor for a major trauma hospital, but 12.9 names no trauma (principle 4)"
+    - to: cpg-11-4
+      why: "12.9's lower heat production is general physiology; 11.4 names the elderly but 12.9 sends nothing there"
+    - to: cpg-11-3
+      why: 'As 11.4, for a hot environment'
+    - to: cpg-1-14
+      why: '12.9 names the ceiling of care; 1.13 holds how it is set, and 1.14 follows only once last days are recognised'
+    - to: cpg-7-1
+      why: 'The other end of age, a similar topic but a different process (principle 5)'
+    - to: cpg-12-10
+      why: 'Another patient-group guideline; a shared topic only (principle 5)'
+    - to: cpg-1-4
+      why: '12.9 never mentions capacity; dementia is named only for communication and behaviour'
+  cutFirst: [cpg-4-9, cpg-3-2]
+
+cpg-12-10: # 12.10 Obesity
+  batch: 13
+  tiles:
+    - to: cpg-1-16
+      label: used-together
+      reason: "12.10's hypercarbia with oxygen: 1.16 names morbid obesity as high risk and titrates oxygen to the known normal SpO₂, or else 88-92%"
+      words:
+        - {
+            in: cpg-12-10,
+            text: 'The patient is at higher risk of hypercarbia with oxygen administration.',
+          }
+        - {
+            in: cpg-1-16,
+            text: 'Patients at high risk of hypercarbia include patients with COPD, morbid obesity',
+          }
+        - { in: cpg-1-16, text: 'titrate the oxygen flow rate to an SpO₂ of 88-92%' }
+    - to: cpg-3-14
+      label: used-together
+      reason: '12.10 never mentions arrest: 3.14 routinely places the pads anterior/posterior for morbidly obese patients'
+      words:
+        - {
+            in: cpg-3-14,
+            text: 'Routinely place pads in the anterior/posterior position for small children and morbidly obese patients.',
+          }
+      closeCall: 'A gap link (principle 3, RL-AE): 12.10 covers the airway, ventilation and finger thoracostomy but not defibrillation, and the pad position changes the shock'
+    - to: cpg-9-7
+      label: used-together
+      reason: '12.10 considers PEEP 10 and a higher peak pressure; 9.7 ventilates obesity on its restrictive lung settings, and cautions PEEP in shock'
+      words:
+        - { in: cpg-12-10, text: 'Consider increasing the PEEP to 10 cmH₂O.' }
+        - {
+            in: cpg-9-7,
+            text: 'For patients with restrictive or stiff lungs, for example, pneumonia, COVID, aspiration, ARDS, or obesity.',
+          }
+        - {
+            in: cpg-9-7,
+            text: 'PEEP reduces venous return to the heart and should be used with caution in patients with signs of shock.',
+          }
+    - to: cpg-9-3
+      label: used-together
+      reason: 'Intubation is harder (ramp, video laryngoscope, bougie); 9.3 counts morbid obesity among the special circumstances that weigh where RSI happens'
+      words:
+        - {
+            in: cpg-12-10,
+            text: 'Routinely ramp the patient by elevating their upper body to align their ears with their sternal notch.',
+          }
+        - { in: cpg-9-3, text: 'specific patient factors such as morbid obesity and pregnancy' }
+      closeCall: "12.10 holds the technique itself and 9.3 only names obesity as a factor; kept because the decision to intubate out of hospital is 9.3's (RL-AA)"
+    - to: cpg-3-2
+      label: can-look-like-this
+      reason: 'A flat or inverted T wave may be from obesity, but not from obesity alone; 3.2 reads the same T waves as silent ischaemia'
+      words:
+        - {
+            in: cpg-12-10,
+            text: 'Flattening or inversion of the T wave may be due to obesity, but should not be attributed to obesity alone.',
+          }
+        - {
+            in: cpg-3-2,
+            text: 'These signs include ST depression, T wave inversion and T wave flattening.',
+          }
+  medicines: []
+  notes:
+    - '12.10 gives no medicine: it warns about oxygen, opiates and midazolam, but gives none, so it has no row and no lines'
+    - '12.10 is a patient-group guideline: its tiles are where each of its warnings is acted on'
+  leftOut:
+    - to: cpg-3-12
+      why: "Obese patients are likely to need a higher pacing energy, but 12.10 never mentions pacing; 3.14's pads are the more common need"
+      closeCall: true
+    - to: cpg-4-17
+      why: '4.17 gives alternatives when a collar will not fit in severe obesity, but 12.10 never mentions spinal care'
+      closeCall: true
+    - to: cpg-1-18
+      why: '12.10 states the respiratory depression warning itself; it is also a caution on the fentanyl and midazolam pages'
+    - to: cpg-4-18
+      why: '12.10 holds its own finger thoracostomy rule (a longer incision, assertive dissection), principle 3'
+    - to: cpg-2-2
+      why: 'The same hypercarbia group, but 1.16 holds the shared oxygen rule'
+    - to: cpg-2-5
+      why: "12.10 holds the rule that matters: bring the patient's own CPAP or BiPAP"
+    - to: cpg-6-2
+      why: 'Lists morbid obesity as a sepsis risk, but 12.10 holds the lowered threshold for assessment'
+    - to: cpg-1-12
+      why: '12.10 holds the air transport rule (discuss with Air Desk)'
+    - to: cpg-12-9
+      why: 'Another patient-group guideline; a shared topic only (principle 5)'
+  cutFirst: [cpg-9-3, cpg-9-7]
+
+cpg-7-1: # 7.1 Special Considerations in Young Children
+  batch: 13
+  tiles:
+    - to: cpg-7-2
+      label: used-together
+      reason: '7.1 judges a child against age: 7.2 holds the normal heart rate, breathing rate and systolic BP by age, and the infant GCS'
+      words:
+        - {
+            in: cpg-7-1,
+            text: 'the trend of blood pressure and pulse pressure over time are useful',
+          }
+        - { in: cpg-7-1, text: 'GCS scoring is more difficult in small children.' }
+        - { in: cpg-7-2, text: 'Paediatric vital signs' }
+        - { in: cpg-7-2, text: 'Infant Glasgow Coma Scale' }
+      closeCall: '7.1 never names 7.2: a gap link (principle 3, RL-AE), because 7.1 says what is abnormal but not the normal values'
+    - to: cpg-6-10
+      label: used-together
+      reason: "6.10 assesses a feverish child with 7.1's paediatric assessment triangle; infants may not raise a temperature, and under 12 months 6.10 sends to ED by ambulance"
+      words:
+        - {
+            in: cpg-6-10,
+            text: 'Assess paediatric patients using the paediatric assessment triangle',
+          }
+        - {
+            in: cpg-7-1,
+            text: 'infants may not be able to generate an elevated temperature in response to infection',
+          }
+        - {
+            in: cpg-6-10,
+            text: 'Provide a clear recommendation to be transported to ED by ambulance if the patient is aged less than 12 months',
+          }
+    - to: cpg-4-23
+      label: used-together
+      reason: 'Small children can be shocked by scalp or skull bleeding, and their BP falls late; 4.23 gives 10 ml/kg, rarely past 40 ml/kg'
+      words:
+        - {
+            in: cpg-7-1,
+            text: 'small children can become shocked from bleeding within their skull or from their scalp',
+          }
+        - { in: cpg-4-23, text: '10 ml/kg IV for a child.' }
+        - {
+            in: cpg-4-23,
+            text: 'it should be rare to exceed two litres in an adult or 40 ml/kg in a child',
+          }
+      closeCall: "7.1 names the bleeding but not where it is treated; 4.23 drafted as the guideline that holds a child's volume (principle 3). 4.10 holds the same 10 ml/kg for a head injury"
+    - to: cpg-3-12
+      label: can-look-like-this
+      reason: "A child's falling heart rate in hypoxia is a very late sign of imminent arrest; 3.12 is for adults and says treat a child's hypoxia or hypovolaemia first"
+      words:
+        - { in: cpg-7-1, text: 'If hypoxia is very severe the heart rate will begin to fall.' }
+        - {
+            in: cpg-3-12,
+            text: 'Bradycardia in children is usually due to hypoxia or hypovolaemia and treating the underlying cause takes priority over drug therapy.',
+          }
+  medicines: []
+  notes:
+    - '7.1 gives no medicine, so it has no medicines row and no lines'
+    - '7.1 is physiology for a patient group: its tiles are where each of its warnings changes care'
+  leftOut:
+    - to: cpg-4-10
+      why: "Children are more prone to TBI, but 7.1 states the airway and GCS points itself; 4.23 carries the child's fluid volume"
+      closeCall: true
+    - to: cpg-4-2
+      why: 'Its Children section (Starship, a tertiary hospital by helicopter) is about destination; 7.1 names hidden internal injuries but no destination'
+      closeCall: true
+    - to: cpg-7-3
+      why: "7.1's neonates section is about a low threshold for transport, not resuscitation, a different process (principle 5)"
+    - to: cpg-11-4
+      why: 'Heat loss is general physiology here; 7.1 sends nothing to 11.4'
+    - to: cpg-1-10
+      why: '7.1 states its own link from the triangle to status one and two'
+    - to: cpg-1-26
+      why: "Has a children's version, but 7.1 uses the triangle (principle 5)"
+    - to: cpg-2-9
+      why: "7.1's signs of respiratory distress apply to every breathing guideline; none is named"
+    - to: cpg-12-9
+      why: 'The other end of age, a similar topic but a different process (principle 5)'
+  cutFirst: [cpg-4-23, cpg-3-12]
+
+cpg-7-2: # 7.2 Paediatric Equipment and Drug Doses
+  batch: 13
+  tiles:
+    - to: cpg-7-1
+      label: used-together
+      reason: "7.2's vital signs and infant GCS are read through 7.1: a child's blood pressure falls very late in shock, and the motor score matters most"
+      words:
+        - { in: cpg-7-2, text: 'Infant Glasgow Coma Scale' }
+        - { in: cpg-7-1, text: 'a fall in blood pressure is a very late sign of shock' }
+        - { in: cpg-7-1, text: 'Focus on the motor score as it is the most important component.' }
+    - to: cpg-9-3
+      label: used-together
+      reason: "RSI doses are not in these tables but in 9.3's own; 7.2's fentanyl/ketamine and rocuronium rows are for after intubation"
+      words:
+        - {
+            in: cpg-7-2,
+            text: "Drug doses for rapid sequence intubation (RSI) are not contained within these tables, but are contained within the 'RSI' guideline.",
+          }
+        - { in: cpg-9-3, text: 'Paediatric dose summary table' }
+        - { in: cpg-7-2, text: 'Fentanyl/ketamine IV (post intubation)' }
+    - to: cpg-3-14
+      label: can-look-like-this
+      reason: "Two IV adrenaline rows: 3.14's arrest dose, 1:10,000, comes first in each table; 'not cardiac arrest' boluses are 1:1,000,000, a fiftieth of the dose"
+      words:
+        - { in: cpg-7-2, text: 'Adrenaline 1:10,000 (0.1 mg/ml)' }
+        - { in: cpg-7-2, text: 'Adrenaline IV 1:1,000,000 (0.001 mg/ml)' }
+        - { in: cpg-7-2, text: 'Adrenaline IV (not cardiac arrest)' }
+        - { in: cpg-3-14, text: 'See the paediatric drug dose tables for a child.' }
+      closeCall: "Two uses of one medicine that 7.2 itself tells apart (principle 4, RL-AN); 3.14 chosen as the target because the arrest row is its own, while the 'not cardiac arrest' row serves many guidelines (12.12, 3.13, 3.15, 6.2)"
+    - to: cpg-1-27
+      label: can-look-like-this
+      reason: "Two IV ketamine rows: 1.27's dissociation is 10 mg/ml as a bolus; analgesia is 1 mg/ml, diluted again and given over about 15 minutes"
+      words:
+        - { in: cpg-7-2, text: 'Ketamine IV for dissociation 10 mg/ml' }
+        - { in: cpg-7-2, text: 'Ketamine IV for analgesia 1 mg/ml' }
+        - { in: cpg-7-2, text: 'Administer IV over approximately 15 minutes.' }
+      closeCall: 'As the adrenaline tile (RL-AN); 1.27 chosen over 1.18 because 1.18 sends its child doses here and only that (principle 3), while the tenfold error is giving the dissociation strength for pain'
+    - to: cpg-7-3
+      label: can-look-like-this
+      reason: "A newborn's arrest doses are 7.3's, by gestation: 0.01-0.05 mg adrenaline every four minutes, not the under-one row's 0.05 mg"
+      words:
+        - {
+            in: cpg-7-3,
+            text: '0.01 mg (0.1 ml of 1:10,000) for gestation less than or equal to 26 weeks.',
+          }
+        - {
+            in: cpg-7-3,
+            text: '0.05 mg (0.5 ml of 1:10,000) for gestation greater than or equal to 38 weeks.',
+          }
+        - { in: cpg-7-2, text: '5 kg / less than one year' }
+      clinicalKnowledge: true
+      closeCall: "7.2 never mentions newborns; a preterm baby given the under-one row gets up to five times 7.3's dose (principle 4, RL-AF). Rare, but high-stakes (principle 2)"
+  medicines: []
+  notes:
+    - "No medicines row (RL-AT and the agreed 14.33, whose Used in leaves 7.2 out): 7.2 holds only children's doses of medicines other guidelines give, so it would otherwise sit in the Used in row of 24 medicine pages. Set by the coordinator from the 14.33 precedent; the agent had drafted all 26 medicines as chips"
+    - "Blank cells (for example ondansetron, ketamine and magnesium under one year) are not 'Not given here' lines: the tables give no reason, and the pages hold the age contraindications (RL-AD, RL-AO)"
+    - '7.2 is a reference table that most guidelines send children to; those guidelines do not earn a link back (principle 3), so its tiles are the physiology behind it, the one dose set it sends elsewhere, and the rows most easily confused'
+  leftOut:
+    - to: cpg-1-18
+      why: 'Sends its child analgesia here and holds nothing more for children (principle 3); its two ketamine uses are carried by the 1.27 tile'
+      closeCall: true
+    - to: cpg-12-12
+      why: "Its child IM adrenaline and 'not cardiac arrest' boluses come from here; the adrenaline contrast is carried by the 3.14 tile"
+      closeCall: true
+    - to: cpg-9-6
+      why: 'Its post-intubation rows are here; 9.6 sends children here (principle 3)'
+    - to: cpg-5-8
+      why: 'Sends its midazolam and levetiracetam here (principle 3)'
+    - to: cpg-14-1
+      why: "7.2 says to read the tables with the 'medicines' section, but tiles are conditions only"
+    - to: cpg-1-1
+      why: 'General; the practice levels for each medicine are on its page'
+  cutFirst: [cpg-7-3, cpg-1-27]

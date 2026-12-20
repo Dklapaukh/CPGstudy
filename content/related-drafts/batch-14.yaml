@@ -1,0 +1,544 @@
+# Batch 14, end of life and assessment: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-14.yaml
+
+cpg-1-13: # 1.13 Advance Directives and Advance Care Plans
+  batch: 14
+  tiles:
+    - to: cpg-3-14
+      label: used-together
+      reason: "A clear directive is one of 3.14's reasons not to start; futility is another, such as dying from cancer, even without one"
+      words:
+        - {
+            in: cpg-3-14,
+            text: 'A clear advance directive not to receive resuscitation for cardiac arrest',
+          }
+        - {
+            in: cpg-3-14,
+            text: 'patients who are dying from cancer and patients with severe life-limiting disease',
+          }
+    - to: cpg-1-14
+      label: used-together
+      reason: 'The last goals-of-care category is comfort only; 1.14 follows the advance care plan and gives the opiate, midazolam and droperidol'
+      words:
+        - {
+            in: cpg-1-13,
+            text: 'Treatment is limited to that which provides comfort and alleviates suffering',
+          }
+        - {
+            in: cpg-1-14,
+            text: "Locate and follow the patient's advance care plan if this is available",
+          }
+    - to: cpg-10-3
+      label: used-together
+      reason: 'A directive cannot refuse treatment for a life-threatening suicide attempt; 10.3 judges the threat to life, then treats and transports even with capacity'
+      words:
+        - {
+            in: cpg-1-13,
+            text: 'a patient cannot refuse treatment for attempted suicide if the attempt is life-threatening',
+          }
+        - { in: cpg-10-3, text: "Assess the threat to the patient's life from the suicide attempt" }
+        - { in: cpg-10-3, text: 'The patient cannot decline this, even if they have capacity' }
+    - to: cpg-1-4
+      label: used-together
+      reason: 'A directive comes into effect only once capacity is lost; 1.4 holds the test: understand, weigh the consequences, remember, communicate'
+      words:
+        - {
+            in: cpg-1-13,
+            text: 'An advance directive comes into effect when a patient no longer has capacity',
+          }
+        - { in: cpg-1-4, text: 'Understand and consider the consequences of their decision' }
+        - { in: cpg-1-4, text: 'Any information within an advance directive' }
+    - to: cpg-1-24
+      label: used-together
+      reason: "Only an active EPOA (a doctor finds no capacity, a lawyer activates it) can decline for the patient; family otherwise give the patient's views"
+      words:
+        - {
+            in: cpg-1-24,
+            text: 'For an EPOA to be active, a registered medical practitioner must determine the patient does not have capacity, and a lawyer must activate the EPOA',
+          }
+        - {
+            in: cpg-1-24,
+            text: 'have a role in providing information on the known views of the patient',
+          }
+        - {
+            in: cpg-3-14,
+            text: 'Family/whānau do not have the right to decline resuscitation on behalf of a patient unless they have an Enduring Power of Attorney',
+          }
+      closeCall: "1.13 never mentions an EPOA or who may decide for the patient; drafted as a gap link (principle 3, RL-AE) because 1.13 sends you to the family for information, and 3.14 sends family declining resuscitation to 1.24. Overlaps the 1.4 tile (1.24 repeats 1.4's capacity sections)"
+  medicines: []
+  notGiven:
+    - medicine: 0.9% Sodium Chloride
+      noPage: true
+      reason: 'IV for shock, with an allow natural death request: a resuscitative treatment for an illness or injury that is immediately life-threatening'
+      words:
+        - { in: cpg-1-13, text: '0.9% sodium chloride IV for shock' }
+        - {
+            in: cpg-1-13,
+            text: 'in the event of an illness or injury that is immediately life-threatening',
+          }
+      closeCall: '1.13 gives no medicine, so there is no row above this line; sodium chloride is only its example of a resuscitative treatment, but the one medicine it says not to give (principle 7). Could be left to the text'
+  notes:
+    - '1.13 gives no medicine. IV pain relief for a fractured neck of femur is its example of usual treatment that an allow natural death request never withholds; it names no medicine, so no chip'
+    - 'The DNR/DNAR versus allow natural death distinction is within 1.13, so it has no tile; its examples of resuscitation a DNR may still allow (choking, anaphylaxis) were left out of 2.3 and 12.12 too'
+  leftOut:
+    - to: cpg-1-15
+      why: 'Needed once the decision not to resuscitate is made (principle 2, RL-J); 1.15 itself says verifying death is a different decision from futility'
+      closeCall: true
+    - to: cpg-6-2
+      why: "1.13's third category allows limited antibiotics, and 6.2 holds when they help (life expectancy of months to years), but 6.2's point is carried by the 1.14 tile and 1.14's own list"
+      closeCall: true
+    - to: cpg-1-3
+      why: "Its rule for following written care-plan instructions matches 1.13's own (available, apply, clear); its pre-supplied medicines belong on 1.14's list"
+    - to: cpg-12-9
+      why: "Sends the ceiling-of-treatment question to the patient's known wishes; the link belongs on 12.9's list"
+    - to: cpg-1-6
+      why: 'Names advance directives among all available information, and the DEWS; general (principle 1)'
+    - to: cpg-1-5
+      why: 'General; 1.13 is about patients who can no longer consent, carried by the 1.4 tile'
+    - to: cpg-2-3
+      why: 'Choking is only an example of resuscitation a DNR may still allow'
+    - to: cpg-12-12
+      why: 'As 2.3'
+    - to: cpg-1-18
+      why: 'IV pain relief for a fractured neck of femur is only an example; 1.13 holds the rule that relief of pain is never withheld'
+  cutFirst: [cpg-1-24, cpg-1-4]
+
+cpg-1-14: # 1.14 Care During the Last Days of Life
+  batch: 14
+  tiles:
+    - to: cpg-1-13
+      label: used-together
+      reason: "The advance care plan 1.14 follows; 1.13's last goals-of-care category limits treatment to comfort, and a clear plan must be complied with"
+      words:
+        - {
+            in: cpg-1-14,
+            text: "Locate and follow the patient's advance care plan if this is available",
+          }
+        - {
+            in: cpg-1-13,
+            text: 'Treatment is limited to that which provides comfort and alleviates suffering',
+          }
+        - {
+            in: cpg-1-13,
+            text: 'Personnel must comply with the requests in an advance directive or advance care plan',
+          }
+    - to: cpg-1-3
+      label: used-together
+      reason: 'A last days of life plan may come with pre-supplied medicines: 1.3 says give them, even outside your authority, if indicated with clear written instructions'
+      words:
+        - { in: cpg-1-3, text: 'example a patient with a last days of life care plan' }
+        - {
+            in: cpg-1-3,
+            text: 'including providing treatments outside their authorised medicines and interventions',
+          }
+        - { in: cpg-1-3, text: 'There are clear written instructions' }
+      closeCall: '1.14 never mentions 1.3; drafted as a gap link (principle 3, RL-AE) because 1.14 sends you to the care plan, and only 1.3 says what to do with the medicines that come with it. 1.3 is chapter 1 but not one of the general three (principle 1)'
+    - to: cpg-1-18
+      label: used-together
+      reason: '1.14 says only "an opiate": 1.18 prefers morphine in the last days of life and holds the doses, though here there is no total maximum'
+      words:
+        - { in: cpg-1-14, text: 'Administer an opiate IV/IM/SC' }
+        - { in: cpg-1-18, text: 'Is receiving care during the last days of life' }
+        - { in: cpg-1-14, text: 'There is no total maximum dose' }
+      closeCall: '1.18 sends you here, and principle 3 gives no link back to a guideline that only sends you here; drafted because the choice of opiate is only in 1.18. 1.18 lists 1.14 as Similar; from here it could be Similar too'
+    - to: cpg-6-2
+      label: used-together
+      reason: '1.14 calls treating sepsis usually inappropriate; 6.2: no routine antibiotics in the last days of life, as they can prolong dying'
+      words:
+        - {
+            in: cpg-1-14,
+            text: 'It is usually inappropriate to commence treatment for sepsis or hypotension',
+          }
+        - {
+            in: cpg-6-2,
+            text: 'Antibiotics should not routinely be administered to patients who are receiving care during the last days of life, as they can prolong the dying process',
+          }
+  medicines:
+    - { page: cpg-14-32 }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-11 }
+    - { page: cpg-14-31 }
+  reversal:
+    medicine: cpg-14-33
+    reason: 'If opiates cause too much effect'
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+      - {
+          in: cpg-14-33,
+          text: 'If the patient is taking an opiate chronically, there is a risk of adverse physiological effects associated with rapid opiate withdrawal',
+        }
+  notes:
+    - '"An opiate" is unnamed, so both opiates are chips; Morphine first, because 1.18 prefers it in the last days of life'
+    - 'Close call on the reversal line (principle 7, RL-AP, applied as written): 1.14''s aim is relief "without intentionally hastening the patient''s death", and 14.33 cautions that chronic opiate use risks withdrawal on rapid reversal, so the reviewer may judge the line unhelpful here'
+    - 'Midazolam''s page (14.31) gives it for anxiety or shortness of breath "that does not respond to an opiate during the last days of life", but 1.14 gives midazolam first for both, and an opiate only if shortness of breath does not respond to midazolam. Not a "Not given here" line (nothing is withheld); raised for the owner as a possible report to the CPG authors'
+    - "Morphine's page lists renal failure as a contraindication; a patient-group contraindication, so it stays on the chip's page (RL-AO)"
+    - 'Antibiotics and fluids are not "Not given here" lines: 1.14 names no medicine for sepsis or hypotension, and 6.2''s antibiotic rule is carried by its tile'
+    - 'The SC flush (0.5-1 ml) names no fluid, so no chip; the medicines in a care plan (1.3) are unnamed, so no chips'
+  leftOut:
+    - to: cpg-1-15
+      why: 'The patient may die while you are there, and 1.15 holds the expected-death-at-home path (doctor or nurse practitioner, not the Coroner), but it is needed once care is over (principle 2, RL-J)'
+      closeCall: true
+    - to: cpg-2-2
+      why: 'Midazolam for breathlessness here, never for distress in 2.2, but 1.14 never names COPD; 2.2 links 1.14 on its own list (principle 4)'
+      closeCall: true
+    - to: cpg-5-1
+      why: 'Same midazolam and droperidol for agitation at other doses, but 1.14 names no confusion (principle 4)'
+    - to: cpg-12-5
+      why: '1.14 holds its own droperidol for nausea'
+    - to: cpg-1-17
+      why: "Names the last days of life as a reason not to record vital signs; the link belongs on 1.17's list"
+    - to: cpg-1-26
+      why: 'As 1.17, for the EWS'
+    - to: cpg-12-9
+      why: "Its frailty dose reduction does not apply where 1.14 sets no maximum; 12.9's advance directive point is carried by the 1.13 tile"
+    - to: cpg-4-16
+      why: 'Traumatic cord injury only; metastatic spinal cord compression, a palliative emergency 1.14 names, has no guideline'
+    - to: cpg-2-6
+      why: 'Stridor is one symptom of superior vena cava obstruction, which 1.14 sends to ED if active treatment fits the goals of care'
+    - to: cpg-1-6
+      why: '1.14 holds its own referral and transport'
+    - to: cpg-1-1
+      why: 'General; practice levels for midazolam are on its page'
+  cutFirst: [cpg-6-2, cpg-1-3]
+
+cpg-1-15: # 1.15 Verification of Death
+  batch: 14
+  tiles:
+    - to: cpg-3-14
+      label: can-look-like-this
+      reason: '1.15 is not for deciding resuscitation is futile; 3.14 decides that: rigor mortis, lividity, a clear directive or futility'
+      words:
+        - {
+            in: cpg-1-15,
+            text: 'It is not to be used to determine whether resuscitation attempts are futile as these two decisions are very different',
+          }
+        - { in: cpg-3-14, text: 'Signs of rigor mortis or post-mortem lividity' }
+        - {
+            in: cpg-3-14,
+            text: 'Scenarios where resuscitation is futile or clearly not in the best interest of the patient',
+          }
+    - to: cpg-11-4
+      label: can-look-like-this
+      reason: 'Rigidity, unreactive pupils and undetectable output can be severe hypothermia; 11.4 tells hypothermic arrest from a body that cooled after death'
+      words:
+        - { in: cpg-1-15, text: 'Pupils that are dilated and unreactive to light' }
+        - { in: cpg-11-4, text: 'Unreactive pupils' }
+        - {
+            in: cpg-11-4,
+            text: 'It is important to try to differentiate cardiac arrest secondary to hypothermia, from the circumstance where a patient has died and then cooled after death',
+          }
+        - {
+            in: cpg-11-4,
+            text: 'The patient is likely to have cardiac output that cannot be detected clinically',
+          }
+      closeCall: "1.15 never mentions cold, so this is not a differential it names (principle 4); drafted as a gap link (principle 3, RL-AE) for rare, high-stakes care (principle 2), with the distinction in 11.4's own words. 11.4 leaves 1.15 out, which is the direction principle at work"
+  medicines: []
+  notes:
+    - '1.15 gives no medicine, so it has no medicines row and no lines'
+    - '1.15 is mostly reference (RL-J), so its list is short: the two contrasts that keep a wrong verification from happening'
+  leftOut:
+    - to: cpg-1-14
+      why: 'An expected death at home is 1.15''s "not unexpected" path, but 1.15 holds it and 1.14''s care is over by then'
+      closeCall: true
+    - to: cpg-4-22
+      why: 'Has its own start and stop rules after trauma; the futility contrast is carried by the 3.14 tile'
+    - to: cpg-1-13
+      why: '1.15 never mentions directives; carried by the 3.14 tile'
+    - to: cpg-3-12
+      why: 'Slow broad complexes at the second examination: 1.15 holds the rule (wait for asystole)'
+    - to: cpg-7-3
+      why: "1.15 holds its own rule for an infant's pulse (brachial)"
+    - to: cpg-1-10
+      why: 'Status zero is dead; a label only'
+    - to: cpg-10-3
+      why: 'Suicide appears only as a reason to report to the Coroner'
+    - to: cpg-1-7
+      why: 'General; 1.15 holds its own documentation'
+  cutFirst: [cpg-11-4]
+
+cpg-1-17: # 1.17 Vital Signs
+  batch: 14
+  tiles:
+    - to: cpg-1-26
+      label: used-together
+      reason: '1.17 never names it: 1.26 makes the EWS an extra vital sign, scored from these for status two and three patients'
+      words:
+        - { in: cpg-1-26, text: 'The EWS should be considered as an additional vital sign' }
+        - {
+            in: cpg-1-26,
+            text: 'An EWS should be recorded for patients who are status two or status three, and are having vital signs recorded',
+          }
+    - to: cpg-1-10
+      label: used-together
+      reason: 'Status sets how often: every 10-15 minutes at status one or two, 20-30 at three; 1.10 sets the status, partly from vital signs'
+      words:
+        - {
+            in: cpg-1-17,
+            text: 'Vital signs should usually be recorded every 10-15 minutes for a patient that is status one or status two',
+          }
+        - { in: cpg-1-17, text: 'every 20-30 minutes for a patient that is status three' }
+        - {
+            in: cpg-1-10,
+            text: 'Allocated to a patient after considering the nature of the illness or injuries, the vital signs and the potential threat to life',
+          }
+    - to: cpg-7-2
+      label: used-together
+      reason: "1.17 gives no normal ranges; look up a child's heart rate, respiratory rate and systolic BP by age in 7.2's paediatric vital signs table"
+      words:
+        - { in: cpg-7-2, text: 'Paediatric vital signs' }
+        - { in: cpg-1-17, text: 'Interaction and activity, particularly in small children' }
+      closeCall: "Principle 2 links a reference table this guideline sends you to, and 1.17 does not send you there; drafted as a gap link (principle 3, RL-AE), because a child's vital signs cannot be judged abnormal without it"
+    - to: cpg-5-3
+      label: used-together
+      reason: 'Glucose is checked to rule out hypoglycaemia (diabetes, altered consciousness, seizure, stroke, poisoning); 5.3 treats below 3.5 mmol/litre'
+      words:
+        - {
+            in: cpg-1-17,
+            text: 'It should be recorded to rule out hypoglycaemia or hyperglycaemia',
+          }
+        - {
+            in: cpg-5-3,
+            text: 'This guideline is for patients with a blood glucose concentration less than 3.5 mmol/litre',
+          }
+    - to: cpg-11-3
+      label: used-together
+      reason: 'Above 40°C is potentially life-threatening; 11.3 cools fever from sepsis or poisoning above 40°C, and calls hyperthermia distinct from fever'
+      words:
+        - { in: cpg-1-17, text: 'A temperature greater than 40°C is potentially life-threatening' }
+        - {
+            in: cpg-11-3,
+            text: 'utilise the cooling principles within this guideline if their temperature is greater than 40°C',
+          }
+        - { in: cpg-11-3, text: 'Hyperthermia is distinct from fever' }
+        - { in: cpg-1-17, text: 'Hyperthermia is most commonly due to infection' }
+      closeCall: '1.17 never mentions cooling; Used together for cooling above 40°C (a gap link, principle 3). It is also a contrast of terms (1.17 calls a raised temperature from infection hyperthermia; 11.3 separates the two), so it could be Can look like this'
+  medicines: []
+  notes:
+    - '1.17 gives no medicine, so it has no medicines row and no lines'
+    - '1.17 is an assessment hub named by many guidelines (as an example of time-critical care, a prerequisite for GTN and so on); its tiles are where its own rules lead: the score built from the signs, the status that times them, the normal values for a child, and the two signs it gives a threshold for (glucose, temperature)'
+  leftOut:
+    - to: cpg-1-6
+      why: 'Its non-transport checklist needs "no unexplained abnormal vital signs", but 1.17 holds its own non-transport rules (a set of vital signs, a temperature, 40°C and 35°C) (principle 3)'
+      closeCall: true
+    - to: cpg-1-16
+      why: '1.17 says SpO₂ measures oxygenation, not ventilation; 1.16 holds the targets, but 1.17 never gives oxygen'
+      closeCall: true
+    - to: cpg-3-7
+      why: 'Uses capillary refill and pulse pressure to grade compromise; 1.17 explains the signs and 3.7 left 1.17 out the other way'
+      closeCall: true
+    - to: cpg-11-4
+      why: 'A temperature below 35°C is read here as a sign of low cardiac output, not environmental exposure; 1.17 holds the transport rule'
+    - to: cpg-5-2
+      why: 'Glucose rules out hyperglycaemia too, but 5.3 carries the commoner, faster threat; 5.2 holds its own threshold'
+    - to: cpg-6-10
+      why: "1.17's temperature rules for non-transport stand alone; 6.10 holds its own flags"
+    - to: cpg-1-14
+      why: '1.17 holds the rule (vital signs are not a prerequisite in the last days of life)'
+    - to: cpg-12-12
+      why: 'Only an example of a time-critical problem'
+    - to: cpg-7-1
+      why: "Repeats 1.17's tympanic thermometer point and holds no normal values; its assessment triangle is linked from 1.10"
+    - to: cpg-9-6
+      why: '1.17 holds the ETCO₂ rule for an intubated patient'
+  cutFirst: [cpg-11-3, cpg-5-3]
+
+cpg-1-26: # 1.26 Early Warning Score
+  batch: 14
+  tiles:
+    - to: cpg-1-17
+      label: used-together
+      reason: 'The EWS is scored from vital signs; 1.17 holds the minimum set, temperature included, and how they mislead (a beta blocker hides tachycardia)'
+      words:
+        - { in: cpg-1-26, text: 'The EWS should be considered as an additional vital sign' }
+        - {
+            in: cpg-1-17,
+            text: 'A set of vital signs should include as a minimum: respiratory rate, heart rate, blood pressure, capillary refill time, SpO₂, GCS and temperature',
+          }
+        - {
+            in: cpg-1-17,
+            text: 'tachycardia may not be present if the patient is taking a beta blocker',
+          }
+    - to: cpg-1-10
+      label: used-together
+      reason: 'A worsening EWS prompts a status code review, but they can disagree: a STEMI may score low and is still status one'
+      words:
+        - { in: cpg-1-26, text: 'A deterioration in the EWS should prompt a review of the' }
+        - { in: cpg-1-26, text: 'With an immediate threat to life from STEMI may have a low EWS' }
+        - { in: cpg-1-10, text: 'ST elevation myocardial infarction' }
+    - to: cpg-1-6
+      label: can-look-like-this
+      reason: "Aged residential care's DEWS uses the same colours, but no DEWS threshold mandates anything; an EWS of 5 or more reviews non-transport"
+      words:
+        - {
+            in: cpg-1-6,
+            text: 'being progressively introduced into aged residential care facilities',
+          }
+        - {
+            in: cpg-1-6,
+            text: 'There is no threshold at which a specific DEWS mandates treatment or transport',
+          }
+        - {
+            in: cpg-1-26,
+            text: 'An EWS greater than or equal to five, or any vital sign in the red or blue zone, must trigger a review of the non-transport decision',
+          }
+      closeCall: "1.26 never names the DEWS; drafted as a contrast because the two scores share colours and purpose but differ in their rules (principle 4). 1.6's non-transport checklist also holds the EWS rule, so it could be Used together instead"
+  medicines: []
+  notes:
+    - '1.26 gives no medicine ("supplemental O₂ required" is scored, not given), so it has no medicines row and no lines'
+  leftOut:
+    - to: cpg-2-9
+      why: "Grades bronchiolitis by EWS zone; the link belongs on 2.9's list"
+    - to: cpg-8-3
+      why: '1.26 has a maternity version, but 8.3 never names the EWS'
+    - to: cpg-7-2
+      why: '1.26 holds its own paediatric tables'
+    - to: cpg-3-3
+      why: 'STEMI is only an example of a low EWS with a threat to life; carried by the 1.10 tile'
+    - to: cpg-3-9
+      why: 'SVT is only an example of a high EWS without a threat to life'
+    - to: cpg-1-14
+      why: 'An example of when an EWS is not needed; 1.26 holds the rule'
+    - to: cpg-4-2
+      why: 'As 1.14'
+    - to: cpg-12-8
+      why: 'As 1.14'
+    - to: cpg-1-9
+      why: '1.26 holds its own handover rule (the EWS and its trend)'
+    - to: cpg-1-7
+      why: 'General'
+  cutFirst: [cpg-1-6]
+
+cpg-1-10: # 1.10 Status Codes
+  batch: 14
+  tiles:
+    - to: cpg-3-7
+      label: used-together
+      reason: '1.10 codes a dysrhythmia by its compromise grade; 3.7 defines the grades and checks them against how the patient looks'
+      words:
+        - { in: cpg-1-10, text: 'Dysrhythmia causing severe cardiovascular compromise' }
+        - {
+            in: cpg-3-7,
+            text: "If the patient 'looks status one' the patient is usually severely compromised",
+          }
+    - to: cpg-7-1
+      label: used-together
+      reason: "Age does not change the code; for a child, 7.1's assessment triangle: two abnormal segments likely status two, three likely status one"
+      words:
+        - {
+            in: cpg-1-10,
+            text: "the physical environment (for example, trapped or not trapped) or the patient's age",
+          }
+        - {
+            in: cpg-7-1,
+            text: 'If two segments of the PAT are abnormal, the child is seriously ill or injured and is likely to be status two',
+          }
+        - {
+            in: cpg-7-1,
+            text: 'If three segments of the PAT are abnormal, the child is severely ill or injured and is likely to be status one',
+          }
+      closeCall: "1.10 never mentions children or the PAT; drafted as a gap link (principle 3, RL-AE), because assigning a child's status is where 1.10's examples help least"
+    - to: cpg-1-11
+      label: used-together
+      reason: '1.11 triages a major incident with these codes and wristbands; a patient almost certain to die may be red, yet wait'
+      words:
+        - { in: cpg-1-11, text: 'Perform primary (or initial) triage using status codes' }
+        - {
+            in: cpg-1-11,
+            text: 'Patients considered almost certain to die may initially be triaged as red',
+          }
+        - { in: cpg-1-10, text: 'Triage tag colour' }
+    - to: cpg-1-26
+      label: used-together
+      reason: '1.26 scores status two and three patients; a worsening EWS prompts a status review, but a STEMI may score low'
+      words:
+        - {
+            in: cpg-1-26,
+            text: 'An EWS should be recorded for patients who are status two or status three',
+          }
+        - { in: cpg-1-26, text: 'A deterioration in the EWS should prompt a review of the' }
+        - { in: cpg-1-26, text: 'With an immediate threat to life from STEMI may have a low EWS' }
+    - to: cpg-1-17
+      label: used-together
+      reason: 'The status sets how often 1.17 records vital signs: every 10-15 minutes at status one or two, 20-30 at three'
+      words:
+        - {
+            in: cpg-1-17,
+            text: 'Vital signs should usually be recorded every 10-15 minutes for a patient that is status one or status two',
+          }
+        - { in: cpg-1-17, text: 'every 20-30 minutes for a patient that is status three' }
+  medicines: []
+  notes:
+    - '1.10 gives no medicine, so it has no medicines row and no lines'
+    - '1.10 is a hub of examples naming many guidelines (stridor, STEMI, ischaemia, fractures, TIA, fever, headache). Examples alone do not earn tiles (principle 1); the tiles are the guidelines that use the codes themselves (3.7, 7.1, 1.11, 1.26, 1.17). 3.7 sends you here too; it stays because 1.10 names its grades'
+  leftOut:
+    - to: cpg-8-3
+      why: 'Uses status one or two for the destination; 1.10 holds its own pregnancy rule'
+    - to: cpg-3-2
+      why: 'Nitrate response moves ischaemia between status two and three, but it is one example among many (principle 1)'
+      closeCall: true
+    - to: cpg-4-2
+      why: 'Uses status one or two only for children in the Auckland area'
+    - to: cpg-3-3
+      why: 'STEMI is an example only'
+    - to: cpg-2-6
+      why: 'Stridor grades are examples only'
+    - to: cpg-1-15
+      why: 'Status zero is dead; a label only'
+    - to: cpg-13-8
+      why: 'An example only, as are 12.7, 6.10 and 13.6'
+  cutFirst: [cpg-1-17, cpg-1-26]
+
+cpg-1-20: # 1.20 Vulnerable Persons
+  batch: 14
+  tiles:
+    - to: cpg-1-4
+      label: used-together
+      reason: '1.20 may act without consent at medium to high risk; 1.4: a patient with capacity may decline transport even at serious risk, but not a notification the law requires'
+      words:
+        - { in: cpg-1-20, text: "Consider taking actions without the patient's consent if" }
+        - {
+            in: cpg-1-4,
+            text: 'the patient may decline recommendations for treatment and/or transport, even if doing so risks serious harm, including death',
+          }
+        - {
+            in: cpg-1-4,
+            text: 'In situations required by law, notification to an appropriate agency must occur and the patient cannot decline this',
+          }
+      closeCall: '1.4 sends you here, and principle 3 gives no link back to a guideline that only sends you here; drafted because 1.20 never says whether a patient with capacity can decline transport to a place of safety, and only 1.4 does'
+    - to: cpg-10-6
+      label: similar
+      reason: 'Same shape: risk graded low to high, a plan to keep the person safe, a place of safety; consent needed at low risk, not for a high-risk referral'
+      words:
+        - { in: cpg-1-20, text: 'Transport the patient to a place of safety' }
+        - {
+            in: cpg-10-6,
+            text: 'Consider transport to a place of safety if a safety plan cannot be implemented',
+          }
+        - {
+            in: cpg-10-6,
+            text: 'Refer the patient via phone to a mental health crisis team. The patient cannot decline this referral, even if they have capacity',
+          }
+  medicines: []
+  notes:
+    - '1.20 gives no medicine, so it has no medicines row and no lines'
+    - '1.20 stands largely alone: its agencies, reports and documentation are all in its own text, so its list is short'
+  leftOut:
+    - to: cpg-1-24
+      why: 'Same words as 1.4 on capacity and notification'
+    - to: cpg-6-10
+      why: "Sends concern about neglect or non-accidental injury here; the link belongs on 6.10's list"
+    - to: cpg-10-3
+      why: 'Has a safety plan too, but is not graded by risk; 10.6 is the closer Similar (principle 5)'
+      closeCall: true
+    - to: cpg-13-3
+      why: 'A falls prevention referral with consent, but 1.20 says general social issues without risk of harm are not vulnerability'
+    - to: cpg-4-4
+      why: 'Burning is only an example of abuse'
+    - to: cpg-5-5
+      why: 'Poisoning is only an example of abuse'
+    - to: cpg-12-9
+      why: 'Holds nothing on elder abuse or neglect'
+    - to: cpg-1-7
+      why: 'General; 1.20 holds its own documentation'
+  cutFirst: [cpg-1-4]
