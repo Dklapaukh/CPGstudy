@@ -10,7 +10,7 @@ Ventricular Tachycardia because it writes "VT", not the title.
 
 Feature 35 replaces the automatic lists with lists drafted by AI and reviewed by people.
 
-**State (15 Dec 2026): calibrating; 3.8, 3.14, 2.1 and 4.4 agreed.** Nothing in the app has changed yet. Claude drafts one
+**State (20 Dec 2026): calibrating; 3.8, 3.14, 2.1, 4.4 and 5.5 agreed.** Nothing in the app has changed yet. Claude drafts one
 guideline at a time with the owner; each correction becomes a principle or a worked example in
 the drafting guide below. Once the drafts need few corrections, the rest are drafted in batches
 and reviewed by editors in the editor page.
@@ -86,13 +86,18 @@ mapped at the start of Decisions. The worked examples carry the detail.
    only on clinical knowledge is marked so.
 7. **Medicines row.** The row lists every medicine the guideline gives, including one it
    withholds in some situations (amiodarone in Cardiac Arrest), and medicines it gives by sending
-   you to another guideline (4.4's nebulisers from 2.1). Every medicine counts, with or without
+   you to another guideline when they treat this guideline's condition (4.4's nebulisers for airway
+   burns, from 2.1); a general sequence the patient enters there is left to that tile, which names
+   what changes (5.1's sedation from 5.5, RL-AK). Every medicine counts, with or without
    a medicine page: oxygen and 0.9% sodium chloride are chips marked "no medicine page", because
    the whole set has to be remembered (RL-AH). Dressings are not medicines (4.4's burn gels). A
    medicine the guideline says not to give
    is not a chip: it gets a line under the row, "Not given here: <medicine>", with the guideline's
    reason (RL-U). Where the guideline gives no reason, the line uses its nearest words that
-   explain the situation, never a clinical reason it does not state (RL-AD).
+   explain the situation, never a clinical reason it does not state (RL-AD). A contraindication
+   for this guideline's condition written elsewhere, in a guideline that sends patients here or on
+   the page of a medicine this guideline leads you to, also gets a line, in those words and
+   naming where they are (5.5's amiodarone from 3.8, olanzapine from 14.34; RL-AJ).
 
 ### Worked example: 3.8 Ventricular Tachycardia (agreed 14 Dec 2026)
 
@@ -217,8 +222,58 @@ If the list must be shorter, cut 4.20 first, then 4.2.
 asthma; 4.4: magnesium and steroids, without exception). Each list quotes its own guideline; the
 owner judged the difference not critical enough to report (15 Dec 2026).
 
-Calibration set still to draft, one at a time: 5.5 Poisoning from Medicines, 1.18 Analgesia for
-Acute Pain, 14.33 Naloxone.
+### Worked example: 5.5 Poisoning from Medicines (agreed 20 Dec 2026)
+
+| Guideline                             | Label              | Reason                                                                                                                                 |
+| ------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 3.14 Cardiac Arrest                   | Used together      | Arrest from opiates or cyclic antidepressants is treated there: no naloxone, even after ROSC; bicarbonate, no amiodarone               |
+| 5.1 Acute Behavioural Disturbance     | Used together      | 5.5 sends agitation there, but in serotonin syndrome: low-dose midazolam, and avoid high-dose droperidol                               |
+| 5.3 Hypoglycaemia                     | Used together      | 5.5 never mentions it: 5.3 makes overdose of insulin or oral hypoglycaemics a red flag, and a cause in under-fives                     |
+| 11.3 Hyperthermia                     | Used together      | 5.5 cools serotonin syndrome above 39°C; 11.3, which names poisoning, holds how to cool                                                |
+| 10.3 Attempted Suicide                | Used together      | 5.5 sends you there; 10.3 judges a poisoning's threat to life (dose, timing, Toxinz), and a life-threatening attempt can't be declined |
+| 1.4 Patient Capacity                  | Used together      | 5.5 sends a declining suicide attempt there: intoxication alone doesn't remove capacity, and suicidal intent isn't counted             |
+| 3.8 Ventricular Tachycardia           | Can look like this | Same broad QRS: 3.8 gives VT amiodarone, but forbids it from cyclic antidepressants and sends it here for bicarbonate                  |
+| 5.6 Poisoning from Recreational Drugs | Similar            | Same naloxone, fluids and backup, but 5.6 rarely transports; 5.5 sends paracetamol, iron and colchicine even when well                 |
+
+Medicines row: Naloxone · Sodium Bicarbonate 8.4% · Adrenaline · Midazolam · 0.9% Sodium Chloride
+(the last marked no medicine page). Naloxone stays a chip although it is given only when opiate
+poisoning is strongly suspected (principle 7). Adrenaline is an infusion for beta-blocker or calcium
+channel blocker poisoning, preferred over metaraminol; metaraminol is less preferred, not forbidden,
+so it gets no line. Midazolam is 5.5's low dose for agitation in serotonin syndrome. Oxygen is not a
+chip: 5.5 never gives it. 5.1's other sedatives are left to its tile (RL-AK).
+
+Not given here:
+
+- Glucagon: no role in beta-blocker or calcium channel blocker poisoning; it rarely gives a
+  sustained heart rate rise on top of high-dose adrenaline and needs much higher doses than
+  ambulances carry.
+- Ondansetron, for nausea or vomiting in serotonin syndrome: it may worsen serotonin syndrome.
+- High-dose droperidol in serotonin syndrome: it may worsen it.
+- Amiodarone, for VT from cyclic antidepressants: it can severely worsen shock without resolving the
+  rhythm (3.8's words; also 3.14 and its own page; RL-AJ).
+- Olanzapine, after poisoning with an antipsychotic such as quetiapine, risperidone or olanzapine (a
+  contraindication on its own page, 14.34, which gives no reason; RL-AJ). 5.5 sends agitation to
+  5.1, where olanzapine comes first, and lists agitation as a sign of this poisoning.
+
+5.5 is a hub: by its own words treatment "is rarely medicine specific" and is supportive, so most
+of its care lives elsewhere. 5.3 is linked although 5.5 never mentions it (principle 3, RL-AE).
+3.14 is linked although 3.14 does not link back (it holds the arrest care, principle 3). 3.8 sends
+5.5 its VT; it stays here as a contrast, not as a link back.
+
+Left out: 3.12 Bradycardia (owner's cut: it holds the adrenaline infusion and when to seek advice,
+but 5.5 states the preference that matters, RL-AI); 7.2 Paediatric Equipment and Drug Doses
+(owner's cut: only a child's naloxone, RL-AI); 10.4 Non-suicidal Self-harm (sends poisoning back to
+10.3, principle 3); 1.24 Treatment Without Informed Consent (10.3 states the rule and sends you
+there); 5.8 Seizures (close call: 5.5 names seizures in three poisonings, but 5.8's care does not
+change and a seizure is not left untreated, unlike burns pain, principle 3); 5.7 and 5.4 Poisoning
+(same layout, different poisons; 5.6 is the closer Similar, principle 5); 3.17 Hyperkalaemia (broad
+QRS and bicarbonate too, but 5.5 names no confusion, principle 4); 12.5 Nausea and Vomiting (the
+ondansetron line carries its one rule); 9.3 RSI (5.5's Backup says when, RL-AA); 4.10 Severe TBI
+(a differential 5.6 names, not 5.5: it belongs on 5.6's list); 1.20 Vulnerable Persons (as for
+4.4); 1.16 Oxygen (5.5 gives none); 1.17 Vital Signs (its glucose check is covered by 5.3). If the
+list must be shorter, cut 1.4 first, then 11.3.
+
+Calibration set still to draft, one at a time: 1.18 Analgesia for Acute Pain, 14.33 Naloxone.
 
 ## Evidence
 
@@ -271,6 +326,18 @@ Acute Pain, 14.33 Naloxone.
   indications, doses and harms, and are prescribed badly when treated as background (BTS oxygen
   guideline: O'Driscoll et al. 2017, Thorax 72:i1–i90; Myburgh & Mythen 2013, N Engl J Med
   369:1243–1251). A complete row is also a complete retrieval cue for the guideline's medicines.
+- Contraindications written elsewhere (principle 7, RL-AJ): a contraindication that changes which
+  medicine is chosen is supportive information, learnt beforehand; a medicine page is procedural
+  information, read only at the moment of giving, after the choice is made (4C/ID: van
+  Merriënboer, Clark & de Croock 2002, Educ Technol Res Dev 50:39–64). Knowing what not to do
+  (Gartmeier 2008, above) is what protects here.
+- 5.5's tiles aim at its highest-stakes poisonings: self-poisoning is the most common method of
+  self-harm seen in hospital (Hawton, Saunders & O'Connor 2012, Lancet 379:2373–2382); paracetamol
+  is treatable only early (Smilkstein et al. 1988, N Engl J Med 319:1557–1562); QRS width predicts
+  seizures and ventricular dysrhythmias with cyclic antidepressants (Boehnert & Lovejoy 1985, N
+  Engl J Med 313:474–479); one or two sulfonylurea tablets can harm a toddler (Little & Boniface
+  2005, J Emerg Med 28:305–310); serotonin syndrome (Boyer & Shannon 2005, N Engl J Med
+  352:1112–1120).
 - Cyanide in house-fire smoke (5.7, left out of 4.4): Baud et al. 1991, N Engl J Med
   325:1761–1766; real, but nothing changes in out-of-hospital care without an antidote kit.
 
@@ -291,6 +358,10 @@ Acute Pain, 14.33 Naloxone.
   out. Starting point: tiles about care above the learner's level are not hidden, because knowing
   when to call for backup and what specialists will do matters; where the guideline itself does
   not say when backup is needed, the list may need to supply it. 2.1 has its own Backup section.
+- Possible report to the CPG authors (RL-AL, saved for later; a passion project for now): neither
+  5.5 nor 5.1 warns that olanzapine, 5.1's first step for agitation, is contraindicated after
+  antipsychotic poisoning (only 14.34 says so); and 5.5 cools serotonin syndrome above 39°C while
+  11.3 applies its cooling to poisoning above 40°C.
 
 ## Decisions
 
@@ -380,3 +451,16 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
   are drugs we have"): every medicine the guideline gives is in the row; one with no medicine page
   is marked so. 3.14, 2.1 and 4.4 updated (2.1 also lists the patient's own budesonide and
   formoterol inhaler).
+- RL-AI (owner, 20 Dec 2026, Q1 "but bradycardia and 7.2", confirmed as "Cut 3.12 and 7.2"): the
+  5.5 list, eight tiles (six Used together, 3.8 Can look like this, 5.6 Similar). The options were
+  ten tiles, nine without 1.4, or seven without 1.4, 11.3 and 7.2.
+- RL-AJ (owner, 20 Dec 2026, Q2 option A): a contraindication for this guideline's condition
+  written in a guideline that sends patients here, or on the page of a medicine this guideline
+  leads you to, gets a "Not given here" line naming its source (5.5: amiodarone, olanzapine).
+  The options were B (carried in tile reasons only) and C (5.5's own words only).
+- RL-AK (owner, 20 Dec 2026, Q3 option A): medicines given by sending you elsewhere count only
+  when they treat this guideline's condition, not a general sequence such as 5.1's sedation. The
+  other option was B (all of 5.1's medicines as chips).
+- RL-AL (owner, 20 Dec 2026, Q4 "save it as a potential action for later seeing as this is still a
+  passion project"): the olanzapine gap and the 39/40°C difference are kept under Later, not
+  reported now.

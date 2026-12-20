@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Feature 35 docs: 5.5 Poisoning from Medicines worked example (eight tiles); contraindications written
+  elsewhere get a "Not given here" line (RL-AI to RL-AL).
 - 2026-12-18: Docs for SK-AL, SK-AM and the app check (AC-I); four open questions from the check in plan 8.3
   (AC-E to AC-H); plan 8.4 item 29 gains the new preview checks.
 - 2026-12-18: App check: Mentoring says Learn next (and its limit of 10); a verbal scenario's struggled guidelines
