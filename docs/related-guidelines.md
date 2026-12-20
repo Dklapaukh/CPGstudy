@@ -10,7 +10,7 @@ Ventricular Tachycardia because it writes "VT", not the title.
 
 Feature 35 replaces the automatic lists with lists drafted by AI and reviewed by people.
 
-**State (20 Dec 2026): calibrating; 3.8, 3.14, 2.1, 4.4 and 5.5 agreed.** Nothing in the app has changed yet. Claude drafts one
+**State (20 Dec 2026): calibrating; 3.8, 3.14, 2.1, 4.4, 5.5 and 1.18 agreed.** Nothing in the app has changed yet. Claude drafts one
 guideline at a time with the owner; each correction becomes a principle or a worked example in
 the drafting guide below. Once the drafts need few corrections, the rest are drafted in batches
 and reviewed by editors in the editor page.
@@ -33,6 +33,8 @@ and reviewed by editors in the editor page.
   and lists the guidelines that use it. A medicine the guideline says not to give is not a chip:
   it gets its own line under the row, with the guideline's reason ("Not given here: Naloxone, no
   useful effect once cardiac arrest has occurred"), and that guideline is not in its "Used in" row.
+- **Reversal line:** where the guideline gives a medicine whose reversal no guideline holds, a line
+  under the row names the reversing medicine ("If opiates cause too much effect: Naloxone"), RL-AP.
 - **Direction:** each guideline's list is its own judgement. A link in one direction does not
   copy itself back, and the label may differ (VT → Cardiac Arrest is Used together; from Cardiac
   Arrest, VT is a Can look like this contrast: same rhythm, but with a pulse the treatment is
@@ -78,7 +80,9 @@ mapped at the start of Decisions. The worked examples carry the detail.
    does not earn one; a warning that changes the treatment does, for its most likely alternative,
    marked as clinical knowledge when the guideline does not name it (4.4's early shock and
    bleeding, RL-AF). The reason names what tells them apart or what changes in treatment, best of
-   all the same medicine, fluid or device used differently.
+   all the same medicine, fluid or device used differently. Two uses of one medicine that this
+   guideline itself tells apart are also a contrast, with no diagnosis needed (1.18's ketamine for
+   analgesia, "as opposed to dissociation", and 1.27; RL-AN).
 5. **Similar needs a shared process, not only a shared topic** (Newborn Resuscitation is a very
    different process from Cardiac Arrest).
 6. **Reasons point at words** in either guideline, naming the other guideline when the words are
@@ -97,7 +101,12 @@ mapped at the start of Decisions. The worked examples carry the detail.
    explain the situation, never a clinical reason it does not state (RL-AD). A contraindication
    for this guideline's condition written elsewhere, in a guideline that sends patients here or on
    the page of a medicine this guideline leads you to, also gets a line, in those words and
-   naming where they are (5.5's amiodarone from 3.8, olanzapine from 14.34; RL-AJ).
+   naming where they are (5.5's amiodarone from 3.8, olanzapine from 14.34; RL-AJ). A medicine
+   that is a chip gets such a line only for a presentation this guideline sends elsewhere, or
+   where its own page contradicts what this guideline recommends for a situation it names; other
+   patient-group contraindications stay on the chips' pages, and "withhold unless" is carried by
+   the tile (1.18; RL-AO). Where no guideline holds the reversal of a medicine this guideline
+   gives, a reversal line names it (1.18's naloxone, from 14.33; RL-AP).
 
 ### Worked example: 3.8 Ventricular Tachycardia (agreed 14 Dec 2026)
 
@@ -273,7 +282,62 @@ ondansetron line carries its one rule); 9.3 RSI (5.5's Backup says when, RL-AA);
 4.4); 1.16 Oxygen (5.5 gives none); 1.17 Vital Signs (its glucose check is covered by 5.3). If the
 list must be shorter, cut 1.4 first, then 11.3.
 
-Calibration set still to draft, one at a time: 1.18 Analgesia for Acute Pain, 14.33 Naloxone.
+### Worked example: 1.18 Analgesia for Acute Pain (agreed 20 Dec 2026)
+
+| Guideline                                  | Label              | Reason                                                                                                                                                   |
+| ------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7.2 Paediatric Equipment and Drug Doses    | Used together      | 1.18 sends you there for a child's paracetamol, ibuprofen, opiate, ketamine and lignocaine; ketamine is 1 mg/ml for analgesia, 10 mg/ml for dissociation |
+| 12.9 Special Considerations in the Elderly | Used together      | 1.18 halves doses if frail; 12.9 says the elderly are less likely to get pain relief, and to avoid tramadol in dementia                                  |
+| 1.27 Procedural Dissociation               | Can look like this | Same ketamine: 0.2 mg/kg (max 20 mg) after enough opiate here; 1 mg/kg (max 150 mg) with oxygen and full monitoring there                                |
+| 13.6 Headache                              | Can look like this | 1.18 sends headache there: no opiate or methoxyflurane for primary headache; droperidol 1.25 mg if severe                                                |
+| 1.19 Acute Exacerbations of Chronic Pain   | Can look like this | 1.18 sends it there: the patient's own analgesia first, early droperidol, parenteral opiates avoided, no methoxyflurane                                  |
+| 13.7 Non-traumatic Lumbar Back Pain        | Can look like this | Oral analgesia from 1.18, but IV analgesia withheld unless pain is very severe and transport to ED is planned                                            |
+| 1.14 Care During the Last Days of Life     | Similar            | Same opiate then droperidol for pain, but SC preferred, no maximum, droperidol 1.25 mg IV or 2.5 mg IM/SC, repeated                                      |
+
+Medicines row: Paracetamol · Ibuprofen · Tramadol · Methoxyflurane · Fentanyl · Morphine · Ketamine ·
+Lignocaine 1% · Ropivacaine · Midazolam · Droperidol. All have medicine pages; 1.18 gives no oxygen
+or fluid (the intraosseous fluid it waits a minute for is given for another reason). The Ropivacaine
+chip opens 14.41 Ropivacaine 0.75%, whose page dilutes it to 1.18's 0.375%. Tramadol ("do not
+routinely" with an opiate or ketamine) and methoxyflurane (reserved) are withheld only in some
+situations, so they stay chips with no line (principle 7).
+
+Not given here:
+
+- Opiates and methoxyflurane, for primary headache: opiates "should not be administered for primary
+  headache" unless it has a secondary cause such as a bleed, and methoxyflurane has no role (13.6's
+  words; RL-AO).
+- Methoxyflurane, for an acute exacerbation of chronic pain: such pain is "physiologically very
+  different", and standard analgesic medicines are often not the most effective treatment (1.19's
+  words; RL-AO).
+- Ibuprofen with signs of shock, sepsis, dehydration or clinically significant bleeding: it can worsen
+  renal impairment and increase the risk of bleeding (its own page, 14.21), although 1.18 calls it
+  particularly useful for soft tissue and musculoskeletal pain (RL-AO).
+
+If opiates cause too much effect: Naloxone (14.33's indication, "excess adverse effects from
+administration of opiates"; 1.18 never mentions it; RL-AP).
+
+1.18 is a hub of medicines, so its tiles are mostly the presentations it sends elsewhere and the
+contrasts with its own medicines used differently. 13.7's "withhold IV analgesia unless" is carried
+by its tile, not a line: IV analgesia is withheld only in some situations (principle 7, RL-AO). The
+other patient-group contraindications on the chips' pages (pregnancy, renal impairment, malignant
+hyperthermia, under-12s, groin surgery, local infection) stay there: 1.18 names none of them, and a
+dozen lines would repeat what the chips open (RL-AO).
+
+Left out: 4.4 Burns and the trauma guidelines (1.18 names burns and trauma only as where ketamine
+helps; 4.4 links 1.18 on its own list, principle 3); 4.12 to 4.15 Dislocations (send their ring block
+and low-dose midazolam here); 13.2 Abdominal Pain (gives no analgesia: a gap link for 13.2's own
+list, as 4.4 has); 3.2, 3.4, 3.5, 3.16, 3.6, 3.12, 9.6 and 12.1 (opiates for other uses that 1.18
+does not name, principle 4); 5.1 Acute Behavioural Disturbance (the same three medicines at other
+doses, but 1.18 names no confusion; 1.27 sends agitation there); 5.5 Poisoning from Medicines
+(poisoning, not over-treatment; the naloxone line carries the reversal); 12.5 Nausea and Vomiting
+(1.18 holds its own droperidol for nausea; 12.5 names no opiates); 4.11 Limb and Soft Tissue Injuries
+(1.18 holds the fascia iliaca block; 4.11's dissociation backup is carried by 1.27); 12.10 Obesity
+(its respiratory depression warning is a caution on the fentanyl and midazolam pages); 1.12
+Requesting a Helicopter and 1.6 Treatment and Referral Decisions (1.18 holds its own criteria); 1.1
+Authority to Practise (general); 1.4 Patient Capacity (analgesia only as an example). If the list
+must be shorter, cut 1.14 first, then 12.9.
+
+Calibration set still to draft: 14.33 Naloxone.
 
 ## Evidence
 
@@ -340,6 +404,23 @@ Calibration set still to draft, one at a time: 1.18 Analgesia for Acute Pain, 14
   352:1112–1120).
 - Cyanide in house-fire smoke (5.7, left out of 4.4): Baud et al. 1991, N Engl J Med
   325:1761–1766; real, but nothing changes in out-of-hospital care without an antidote kit.
+- One medicine, two uses (principle 4, RL-AN): dosing errors are common in out-of-hospital care
+  (Hoyle et al. 2012, Prehosp Emerg Care 16:59–66: about a third of paediatric doses wrong), and
+  contrast helps most between close categories with the difference named (Brunmair & Richter 2019;
+  Kang & Pashler 2012, above): 1.18's ketamine and 1.27's differ five-fold.
+- Limiting lines for chips (principle 7, RL-AO): repeating what learners can already open adds load
+  without learning (redundancy effect: Kalyuga, Chandler & Sweller 1999, Appl Cogn Psychol
+  13:351–371), and long lists of warnings fade (Mayo 2004; Skurnik 2005, above). The three kept:
+  opioids for migraine are on headache medicine's "avoid" list (Loder et al. 2013, Headache
+  53:1651–1659); NSAIDs reduce renal perfusion when the patient is volume depleted (Whelton 1999, Am
+  J Med 106(5B):13S–24S); 1.19's reason, pain not matching pathology, underlies chronic pain
+  guidance (Dowell et al. 2022, MMWR Recomm Rep 71(3):1–95).
+- Reversal line (principle 7, RL-AP): opioid-induced respiratory depression is rare but serious
+  (Dahan, Aarts & Smith 2010, Anesthesiology 112:226–238), and 1.18 adds midazolam to opiates; rare,
+  high-stakes care has to be kept fresh by study (Arthur 1998, above).
+- 12.9 from 1.18: older patients are less likely to receive pain medicine (Platts-Mills et al. 2012,
+  Ann Emerg Med 60:199–206), and tramadol carries a higher delirium risk than most opioids (Swart et
+  al. 2017, Drugs Aging 34:437–443).
 
 ## Later
 
@@ -361,7 +442,9 @@ Calibration set still to draft, one at a time: 1.18 Analgesia for Acute Pain, 14
 - Possible report to the CPG authors (RL-AL, saved for later; a passion project for now): neither
   5.5 nor 5.1 warns that olanzapine, 5.1's first step for agitation, is contraindicated after
   antipsychotic poisoning (only 14.34 says so); and 5.5 cools serotonin syndrome above 39°C while
-  11.3 applies its cooling to poisoning above 40°C.
+  11.3 applies its cooling to poisoning above 40°C. Also (RL-AQ): 1.19 says "Do not administer
+  methoxyflurane" in acute exacerbations of chronic pain, but 14.29 Methoxyflurane lists it only as
+  a caution.
 
 ## Decisions
 
@@ -464,3 +547,18 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
 - RL-AL (owner, 20 Dec 2026, Q4 "save it as a potential action for later seeing as this is still a
   passion project"): the olanzapine gap and the 39/40°C difference are kept under Later, not
   reported now.
+- RL-AM (owner, 20 Dec 2026, Q1 option C): the 1.18 list, seven tiles (7.2 and 12.9 Used together;
+  1.27, 13.6, 1.19 and 13.7 Can look like this; 1.14 Similar). The options were A (six, without
+  13.7) and B (five, without 1.14 or 13.7).
+- RL-AN (owner, 20 Dec 2026, Q2 option A): two uses of one medicine that the guideline itself tells
+  apart are a Can look like this contrast (1.27 from 1.18). The other option was B (Similar).
+- RL-AO (owner, 20 Dec 2026, Q3 option A): a medicine that is a chip gets a "Not given here" line
+  only for a presentation the guideline sends elsewhere, or where its own page contradicts what the
+  guideline recommends for a situation it names; other patient-group contraindications stay on the
+  chips' pages. The options were B (no lines; carried by the 13.6 and 1.19 tiles) and C (every page
+  contraindication beyond allergy, about nine more lines).
+- RL-AP (owner, 20 Dec 2026, Q4 option A): where no guideline holds the reversal of a medicine the
+  guideline gives, a reversal line names it (naloxone for 1.18); 14.33's own list decides whether
+  1.18 is in its "Used in" row. The options were B (left out) and C (a full chip).
+- RL-AQ (owner, 20 Dec 2026, Q5 "yes"): the 1.19/14.29 methoxyflurane mismatch is added to the
+  possible report under Later.
