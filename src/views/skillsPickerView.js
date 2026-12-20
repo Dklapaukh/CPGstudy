@@ -7,7 +7,7 @@
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { skillKey, recentIds } from '../skillsLog.js';
-import { drugChoices, drugById, logEntries, listedSkill } from '../skillsLogState.js';
+import { drugChoices, drugById, logEntries, listedSkill, doseLevel } from '../skillsLogState.js';
 import { RECENT_PICKS } from '../constants.js';
 import { skillsList, skillGroups } from '../../content/skills-log.js';
 import { skillIconHtml } from './skillIcons.js';
@@ -134,10 +134,10 @@ function indicationListHtml(drug) {
  * `draft.pickedDrug` holds the drug chosen in step 1.
  */
 export function medicinePickerHtml(draft) {
-  const picked = drugById(draft.role, draft.pickedDrug);
+  const picked = drugById(doseLevel(), draft.pickedDrug);
   if (picked) return `<div class="skills-picker">${indicationListHtml(picked)}</div>`;
   const search = (state.pickerSearch['skills-medicine'] || '').trim();
-  const matches = drugChoices(draft.role).filter((drug) =>
+  const matches = drugChoices(doseLevel()).filter((drug) =>
     drug.medicine.toLowerCase().includes(search.toLowerCase()),
   );
   return `<div class="skills-picker"><input class="text-input picker-search" id="skills-medicine-search"
@@ -145,8 +145,8 @@ export function medicinePickerHtml(draft) {
     aria-label="Search medicines" placeholder="Search medicines">${drugListHtml(matches, search)}</div>`;
 }
 
-/** The name of a drug the role may give, by its guideline id ('' if none). */
-export function drugName(roleId, medicineId) {
-  const drug = drugById(roleId, medicineId);
+/** The name of a drug the level may give, by its guideline id ('' if none). */
+export function drugName(level, medicineId) {
+  const drug = drugById(level, medicineId);
   return drug ? drug.medicine : '';
 }

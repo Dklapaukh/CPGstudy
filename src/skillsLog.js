@@ -10,9 +10,7 @@ import {
   SKILL_LOG_ENTRY_PREFIX,
   SKILL_LOG_VERSION,
   ENTRY_TYPE,
-  SKILL_ROLES,
-  DEFAULT_SKILL_ROLE,
-  ROLE_FOR_PRACTICE_LEVEL,
+  LEGACY_SUPERVISED_ROLES,
   CHILD_BAND,
   CHILD_AGE_BANDS,
   AVERAGE_MONTH_MS,
@@ -56,7 +54,6 @@ export function syncedRecord(draft) {
     v: SKILL_LOG_VERSION,
     type: draft.type,
     at: draft.at,
-    role: draft.role,
     skills: draft.skills.map((skill) => ({
       ...(skill.id ? { id: skill.id } : { name: shortText(skill.name) }),
       attempts: skill.attempts,
@@ -70,6 +67,8 @@ export function syncedRecord(draft) {
       why: shortText(why),
     })),
   };
+  // "Working under supervision" on a Job (AC-J), kept only when on.
+  if (draft.type === ENTRY_TYPE.JOB && draft.supervised) record.supervised = true;
   // Guidelines to learn (SK-AL): any guideline, used or not; kept only when there are some.
   const learn = learnIds(draft.learnGuidelines);
   if (learn.length) record.learn = learn;
@@ -130,16 +129,18 @@ export function logEntriesFrom(entries) {
 }
 
 /**
- * The role of the newest entry, remembered for the next one (SK-D); before any, the role that
- * matches Settings › Practice level (ATP) (AC-E), else the default.
+ * Whether an entry was a Job worked under supervision (AC-J): its own switch, or for one saved
+ * before it, a Graduate or Supervised Paramedic role (SK-D's job titles, now gone).
  */
-export const lastRole = (logEntries, practiceLevel = '') =>
-  logEntries[0] ? logEntries[0].role : ROLE_FOR_PRACTICE_LEVEL[practiceLevel] || DEFAULT_SKILL_ROLE;
+export const isSupervised = (entry) =>
+  entry.type === ENTRY_TYPE.JOB &&
+  (entry.supervised === true ||
+    (entry.supervised === undefined && LEGACY_SUPERVISED_ROLES.includes(entry.role)));
 
-/** The 1.1 practice level a role works in (SK-P). */
-export function levelForRole(roleId) {
-  const role = SKILL_ROLES.find((candidate) => candidate.id === roleId);
-  return role ? role.level : SKILL_ROLES.find((r) => r.id === DEFAULT_SKILL_ROLE).level;
+/** "Working under supervision" for a new Job: as the newest Job entry had it (AC-J). */
+export function lastSupervised(logEntries) {
+  const lastJob = logEntries.find((entry) => entry.type === ENTRY_TYPE.JOB);
+  return lastJob ? isSupervised(lastJob) : false;
 }
 
 /**
@@ -273,10 +274,10 @@ export function monthKey(time) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
-/** The entries in the stats' range: since `months` before now (0 for all) and of `role` ('' all). */
-export function entriesInRange(logEntries, now, months, role) {
+/** The entries in the stats' range: since `months` before now (0 for all). */
+export function entriesInRange(logEntries, now, months) {
   const since = months ? now - months * AVERAGE_MONTH_MS : 0;
-  return logEntries.filter((entry) => entry.at >= since && (!role || entry.role === role));
+  return logEntries.filter((entry) => entry.at >= since);
 }
 
 /** Entries per month for the last `count` months, oldest first: [{ month, count }]. */

@@ -76,7 +76,7 @@ export const dailyAmountRowsHtml = (settings) =>
  * tracker. Also on the Medicine test screen, which follows the same level.
  */
 export function practiceLevelSelectHtml(settings) {
-  return `<label class="quiz-setting">Practice level (ATP)
+  return `<label class="quiz-setting">ATP you’re studying to
     <select id="quiz-practice-level" data-setting="practiceLevel">${practiceLevelOptionsHtml(
       settings.practiceLevel,
     )}</select></label>`;

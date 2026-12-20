@@ -52,7 +52,11 @@ test('Make an account asks for a name, an optional shift, then opens the new acc
   $('#signup-password').value = 'long-password';
   $('#signup-shift').value = '4:4:red';
   submit($('#email-signup-form'));
-  assert.match($('.warning-message').textContent, /practice level/, 'the level is asked for');
+  assert.match(
+    $('.warning-message').textContent,
+    /ATP you’re studying to/,
+    'the level is asked for',
+  );
   assert.equal($('#signup-name').value, 'Alex', 'the name is kept');
   assert.equal($('#signup-shift').value, '4:4:red', 'the shift is kept');
   assert.match($('#signup-level').nextElementSibling.textContent, /medicines and doses/);

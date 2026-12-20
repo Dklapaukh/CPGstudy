@@ -3,7 +3,7 @@
  * debrief from the mentoring page, saving it to the pair's mentoring space and to this person's
  * own log, deleting it, and keeping this person's log in step with every debrief of their pairs
  * (the other person's included). The patient details stay on each phone (SK-K).
- * Depends on state.js, supabaseData.js, skillsLog.js, quizState.js, skillsLogState.js, debriefLog.js,
+ * Depends on state.js, supabaseData.js, skillsLog.js, skillsLogState.js, debriefLog.js,
  * mentoring/items.js and constants.js.
  */
 import { state } from './state.js';
@@ -14,8 +14,7 @@ import {
   SignedOutError,
   DatabaseRefusedError,
 } from './supabaseData.js';
-import { syncedRecord, lastRole } from './skillsLog.js';
-import { getQuizSettings } from './quizState.js';
+import { syncedRecord } from './skillsLog.js';
 import {
   startDraft,
   logEntries,
@@ -28,6 +27,7 @@ import {
   guidelineFlags,
   learnGuidelineIds,
   newLearnIds,
+  doseLevel,
   addNewToLearn,
 } from './skillsLogState.js';
 import {
@@ -68,13 +68,6 @@ export function debriefFailure(error) {
 
 /** The address of one debrief row. */
 const itemAddress = (id) => `mentoring_items?id=eq.${encodeURIComponent(id)}`;
-
-/** This person's own entries' role, for a debrief they have not saved with a role of their own. */
-const ownRole = () =>
-  lastRole(
-    logEntries().filter((entry) => !entry.debrief),
-    getQuizSettings().practiceLevel,
-  );
 
 /**
  * Opens the form for the debrief named in `address` (SK-AK): a new one for the pair, or a saved
@@ -124,20 +117,17 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
     side,
     otherName,
     notes: noteBoxes(fields ? fields.notes : [], debriefHeadings(items)),
-    roles: item && item.body.log ? item.body.log.roles || {} : {},
     item, // the debrief as read, to tell whether anything shared changed
     confirmed: Boolean(item && isConfirmed(item)),
     writer: item ? item.created_by || '' : state.trackerKey,
   };
   if (!fields) return;
-  const role = fields.role || ownRole();
   Object.assign(draft, {
     at: fields.at || draft.at,
-    role,
     crew: fields.crew,
     skills: fields.skills,
     meds: fields.meds.map((medicine) => ({
-      ...medicineForForm(role, medicine),
+      ...medicineForForm(doseLevel(), medicine),
       typed: medicine.deviation,
     })),
     extraGuidelines: fields.guidelines.map(({ id }) => id),
@@ -158,7 +148,6 @@ function draftBody(draft) {
   const log = debriefLog(syncedRecord({ ...draft, learnGuidelines, notes: '' }), {
     writerSide: debrief.side,
     doneBy: draft.skills.map((item) => item.by),
-    roles: debrief.roles,
   });
   const body = debriefBody(log, debrief.notes);
   const changed = !debrief.item || bodiesDiffer(debrief.item.body, body);
@@ -208,7 +197,7 @@ export async function saveDebrief() {
     item = { ...item, body, done: isMentor, updated_by: me };
   }
   const entryId = debriefEntryId(item.id);
-  writeEntry(entryId, JSON.stringify(entryFromDebrief(item, me, { keptRole: draft.role })));
+  writeEntry(entryId, JSON.stringify(entryFromDebrief(item, me)));
   savePatient(entryId, { ...draft.patient });
   await addToOthersLearn(draft, newLearnIds(draft));
   const missed = addNewToLearn(draft);
@@ -271,7 +260,6 @@ export async function syncDebriefs(redraw) {
     entries: state.entries,
     me,
     pairKeys,
-    fallbackRole: ownRole(),
   });
   writes.forEach(({ entryId, note }) => writeEntry(entryId, note));
   // Drawn again only when something shows differently, so a "Saved." line is not lost.

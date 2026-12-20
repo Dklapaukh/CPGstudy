@@ -163,7 +163,7 @@ function appearanceRowHtml([name, { label, choices }]) {
  * dropdowns, first in Study. Not data-setting, so a change here only saves (attachListeners).
  */
 function practiceLevelRowHtml() {
-  return `<label class="settings-row"><span>Practice level (ATP)</span>
+  return `<label class="settings-row"><span>ATP you’re studying to</span>
     <select class="settings-select settings-select--plain" id="settings-practice-level">${practiceLevelOptionsHtml(
       getQuizSettings().practiceLevel,
     )}</select></label>`;

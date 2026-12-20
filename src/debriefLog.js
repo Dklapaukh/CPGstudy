@@ -12,7 +12,6 @@ import {
   DEBRIEF_ENTRY_PREFIX,
   SKILL_LOG_VERSION,
   ENTRY_TYPE,
-  SKILL_ROLES,
   SKILL_LEVELS,
   SUPERVISOR_LEVEL,
   MAX_SKILL_LOG_NOTES,
@@ -78,16 +77,14 @@ export function dateOfTime(time) {
 /**
  * The log a debrief keeps for both people (SK-AK), from the writer's synced record of the form
  * (syncedRecord, a Job). `writerSide` is the writer's side; `doneBy` says per skill whether
- * 'me' (the writer) or 'other' did it; `roles` are the roles already kept ({ mentor, mentee }),
- * the writer's replaced by the form's.
+ * 'me' (the writer) or 'other' did it. No roles since AC-J (a debrief saved before may hold them).
  */
-export function debriefLog(record, { writerSide, doneBy, roles = {} }) {
+export function debriefLog(record, { writerSide, doneBy }) {
   const other = otherSide(writerSide);
   const learn = learnIds(record.learn);
   return {
     at: record.at,
     onCare: record.crew === 'offsider' ? other : writerSide,
-    roles: { ...roles, [writerSide]: record.role },
     skills: record.skills.map((skill, index) => ({
       ...skill,
       by: doneBy[index] === 'other' ? other : writerSide,
@@ -101,11 +98,15 @@ export function debriefLog(record, { writerSide, doneBy, roles = {} }) {
 }
 
 /**
- * True when two debrief bodies differ in anything shared (SK-AK). The roles are left out: each
- * person keeps their own in their entry, so choosing one never unconfirms a debrief.
+ * True when two debrief bodies differ in anything shared (SK-AK). The roles a debrief saved
+ * before AC-J holds are left out, so saving it again never unconfirms it.
  */
 export function bodiesDiffer(before, after) {
-  const shared = (body) => ({ ...body, log: body.log ? { ...body.log, roles: {} } : body.log });
+  const withoutRoles = (log) => {
+    const { roles, ...rest } = log; // eslint-disable-line no-unused-vars -- left out on purpose
+    return rest;
+  };
+  const shared = (body) => ({ ...body, log: body.log ? withoutRoles(body.log) : body.log });
   return JSON.stringify(shared(before)) !== JSON.stringify(shared(after));
 }
 
@@ -136,9 +137,6 @@ function cleanSkill(skill) {
   };
 }
 
-/** A role id as kept, or '' when it is not one of the roles. */
-const knownRole = (role) => (SKILL_ROLES.some((candidate) => candidate.id === role) ? role : '');
-
 /** When the job was: the log's time, else the debrief's date at midday. */
 function timeOf(item) {
   const time = Number((item.body.log || {}).at);
@@ -150,21 +148,18 @@ function timeOf(item) {
 /**
  * The skills-log record `me` keeps from a debrief (SK-AK), or null when it has no log or `me`
  * is not one of the pair. Skills `me` did are as written; skills the other person did count as
- * supervised (a mentor) or observed (a mentee). The role is the one `me` keeps (`keptRole`,
- * their entry's), else the one they last saved the debrief with, else `fallbackRole`. A
- * mentee's entry says whether the mentor confirmed it.
+ * supervised (a mentor) or observed (a mentee). A mentee's entry says whether the mentor
+ * confirmed it.
  */
-export function entryFromDebrief(item, me, { keptRole = '', fallbackRole = '' } = {}) {
+export function entryFromDebrief(item, me) {
   const side = sideOf(item, me);
   if (!side || !hasLog(item)) return null;
   const log = item.body.log;
-  const roles = log.roles || {};
   const notes = debriefNotesText(item.body.notes);
   const record = {
     v: SKILL_LOG_VERSION,
     type: ENTRY_TYPE.JOB,
     at: timeOf(item),
-    role: knownRole(keptRole) || knownRole(roles[side]) || fallbackRole,
     crew: log.onCare === side ? 'oncare' : 'offsider',
     skills: log.skills.map((skill) =>
       skill.by === side
@@ -191,17 +186,16 @@ export function entryFromDebrief(item, me, { keptRole = '', fallbackRole = '' } 
  * The changes that bring `me`'s skills log in line with the debriefs (SK-AK): [{ entryId, note }].
  * `items` are every debrief `me` can read; `entries` their tracker's entries; `pairKeys` the
  * pairs still linked (a debrief gone from a linked pair was deleted, so its entry goes too; one
- * from a link since removed is kept, as the space went with the link). An entry keeps its role.
+ * from a link since removed is kept, as the space went with the link).
  */
-export function debriefEntryWrites({ items, entries, me, pairKeys, fallbackRole }) {
+export function debriefEntryWrites({ items, entries, me, pairKeys }) {
   const writes = [];
   const current = new Set();
   for (const item of items.filter(hasLog)) {
     const entryId = debriefEntryId(item.id);
     current.add(entryId);
     const kept = entries[entryId] ? entries[entryId].n : '';
-    const before = parseRecord(kept);
-    const record = entryFromDebrief(item, me, { keptRole: before && before.role, fallbackRole });
+    const record = entryFromDebrief(item, me);
     if (!record) continue;
     const note = JSON.stringify(record);
     if (note !== kept) writes.push({ entryId, note });
@@ -240,7 +234,7 @@ export function debriefGuidelines(item) {
 }
 
 /**
- * The form's fields for a saved debrief, as `me` sees it: { at, role, crew, skills (each with
+ * The form's fields for a saved debrief, as `me` sees it: { at, crew, skills (each with
  * by 'me' or 'other'), meds, guidelines (used, with their flags), learn (ids), notes }. An older
  * debrief (notes only) gives its date, its guidelines to review as guidelines to learn, and its
  * notes.
@@ -251,7 +245,6 @@ export function debriefFormFields(item, me) {
   const guidelines = Array.isArray(log.guidelines) ? log.guidelines : [];
   return {
     at: timeOf(item),
-    role: knownRole((log.roles || {})[side]),
     crew: !log.onCare || log.onCare === side ? 'oncare' : 'offsider',
     skills: (Array.isArray(log.skills) ? log.skills : []).map((skill) => ({
       ...cleanSkill(skill),

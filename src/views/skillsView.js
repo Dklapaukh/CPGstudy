@@ -20,6 +20,7 @@ import {
   listedSkill,
   skillName,
   drugById,
+  doseLevel,
   doseOptions,
   needsChildAge,
   linkedGuidelineIds,
@@ -34,7 +35,6 @@ import {
   TAB,
   ENTRY_TYPE,
   ENTRY_TYPE_NAMES,
-  SKILL_ROLES,
   CREW_POSITIONS,
   AGE_BANDS,
   CHILD_AGE_BANDS,
@@ -50,7 +50,6 @@ import {
   SKILLS_HASH,
   SKILL_LEVELS,
   SUPERVISOR_LEVEL,
-  LEVEL_ROLES,
   MAX_SKILL_LOG_NOTES,
 } from '../constants.js';
 
@@ -294,12 +293,12 @@ function localDateTime(time) {
   return new Date(time - offset).toISOString().slice(0, 16);
 }
 
-/** When, the role (remembered, SK-D) and, for a Job, the crew position (SK-E). */
+/**
+ * When and, for a Job, the crew position (SK-E) and "Working under supervision" (AC-J, remembered
+ * from the last Job), which shows each skill's supervision steps. A debrief has neither switch:
+ * the mentee's skills always have the steps.
+ */
 function basicsHtml(draft) {
-  const roles = SKILL_ROLES.map(
-    (role) =>
-      `<option value="${role.id}"${role.id === draft.role ? ' selected' : ''}>${role.name}</option>`,
-  ).join('');
   const crew = draft.debrief
     ? debriefCrewHtml(draft)
     : draft.type === ENTRY_TYPE.JOB
@@ -310,11 +309,12 @@ function basicsHtml(draft) {
             'skills-crew',
             `data-crew="${position.id}"`,
           ),
-        ).join('')}</div>`
+        ).join(
+          '',
+        )}${toggleHtml('Working under supervision', draft.supervised, 'skills-supervised')}</div>`
       : '';
   return `<div class="skills-basics"><label class="skills-field">When<input class="text-input"
     id="skills-date" type="datetime-local" value="${localDateTime(draft.at)}"></label>
-    <label class="skills-field">Role<select class="text-input" id="skills-role">${roles}</select></label>
     </div>${crew}`;
 }
 
@@ -328,8 +328,7 @@ function debriefCrewHtml(draft) {
 }
 
 /**
- * A debrief's skill (SK-AK): who did it, then, for whoever did it, how (the doing steps for a
- * Graduate or Supervised Paramedic writer, or for the mentee). The other person's log counts it
+ * A debrief's skill (SK-AK): who did it, then, when the mentee did it, how (the doing steps). The other person's log counts it
  * as supervised (a mentor) or observed (a mentee) by itself.
  */
 function debriefSkillHtml(item, index, draft) {
@@ -338,8 +337,7 @@ function debriefSkillHtml(item, index, draft) {
     toggleHtml(label, item.by === who, 'skills-done-by', `data-index="${index}" data-by="${who}"`);
   const doerIsMentee = (item.by === 'me') === (draft.debrief.side === 'mentee');
   // A level already chosen always shows, so it can be seen and changed.
-  const showLevels =
-    Boolean(item.level) || (item.by === 'me' ? LEVEL_ROLES.includes(draft.role) : doerIsMentee);
+  const showLevels = Boolean(item.level) || doerIsMentee;
   const levels = showLevels
     ? SKILL_LEVELS.filter((level) => DOING_LEVELS.includes(level.id))
         .map((level) =>
@@ -361,14 +359,15 @@ function debriefSkillHtml(item, index, draft) {
 }
 
 /**
- * How a Job's skill was done (SK-W, SK-X): every step for a Graduate or a Supervised Paramedic,
- * and "I supervised it" for every role. Optional; tapping the chosen one again clears it.
+ * How a Job's skill was done (SK-W, SK-X): every step when working under supervision (AC-J), and
+ * "I supervised it" always. Optional; tapping the chosen one again clears it.
  */
 function levelsHtml(item, index, draft) {
   if (draft.type !== ENTRY_TYPE.JOB) return '';
-  const levels = LEVEL_ROLES.includes(draft.role)
+  // A step already chosen always shows, so it can be seen and cleared with the switch off.
+  const levels = draft.supervised
     ? SKILL_LEVELS
-    : SKILL_LEVELS.filter((level) => level.id === SUPERVISOR_LEVEL);
+    : SKILL_LEVELS.filter((level) => level.id === SUPERVISOR_LEVEL || level.id === item.level);
   const chips = levels
     .map((level) =>
       toggleHtml(
@@ -416,17 +415,17 @@ function skillsSectionHtml(draft) {
     skills ›</button></div><ul class="skills-items">${items}</ul></section>`;
 }
 
-/** Where a medicine's filled-in dose came from: the CPG for the role and age. */
+/** Where a medicine's filled-in dose came from: the CPG at the ATP studied to (AC-J) and age. */
 function doseSourceText(draft) {
-  const role = SKILL_ROLES.find((candidate) => candidate.id === draft.role).name;
+  const atp = doseLevel() || 'all ATPs';
   const { ageBand, childBand } = draft.patient;
   if (draft.type === ENTRY_TYPE.JOB && ageBand === CHILD_BAND && childBand) {
     const band = CHILD_AGE_BANDS.find((candidate) => candidate.id === childBand);
     return band.table
       ? `the 7.2 table, ${band.table}`
-      : `the CPG for ${role}: adult doses at 14–15 years`;
+      : `the CPG for ${atp}: adult doses at 14–15 years`;
   }
-  return `the CPG for ${role}, adult`;
+  return `the CPG for ${atp}, adult`;
 }
 
 /** The dose part of a medicine: the CPG doses to tap, and the dose given (a change is a deviation). */
@@ -496,7 +495,7 @@ function medicinesSectionHtml(draft) {
     .filter((key) => !chosen.includes(key))
     .map((key) => {
       const [medicineId, indication] = key.split(KEY_JOIN);
-      const drug = drugById(draft.role, medicineId);
+      const drug = drugById(doseLevel(), medicineId);
       const index = drug ? drug.indications.findIndex((c) => c.indication === indication) : -1;
       if (index < 0) return '';
       return `<button class="skills-chip" type="button" data-action="skills-add-medicine"

@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: No more job titles (AC-J): Settings asks the ATP you're studying to, which sets the Skills log's medicines
+  and doses too; a Job has "Working under supervision" for the supervision steps.
 - 2026-12-20: Docs for AC-E to AC-H (list-and-settings.md, skills-log.md); plan 8.3 empty; 8.4 item 29 gains the checks.
 - 2026-12-20: Owner's answers to the app check: a guideline page lists its verbal scenarios (AC-F); a debrief's guidelines
   to learn go to both people's Learn next (AC-H); Graduate and Supervised use the EMT column, first role from ATP (AC-E).

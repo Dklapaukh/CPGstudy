@@ -93,7 +93,7 @@ export const state = {
   // The Skills home's folded sections, open or not, and the stats' range and role (SK-AA).
   skillsOpen: { targets: false, stats: false, gaps: false },
   statsRange: '12',
-  statsRole: '',
+
   gapsShown: 0, // how many case-mix gaps were skipped with "Show others" (SK-AC)
   // The skills log's mentor checks (SK-AE): { entryId: done } read from the mentoring space,
   // null until read; and the line after asking.

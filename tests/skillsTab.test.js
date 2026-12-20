@@ -79,7 +79,12 @@ test('the form starts on a Job with the patient box and the no-patient-details n
   assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Job');
   assert.match($('.skills-patient').textContent, /stays on this phone/);
   assert.match($('.skills-notice').textContent, /No names, NHI/);
-  assert.equal($('#skills-role').value, 'paramedic');
+  assert.equal($('#skills-role'), null, 'no job titles (AC-J)');
+  assert.equal(
+    $('[data-action="skills-supervised"]').getAttribute('aria-pressed'),
+    'false',
+    'Working under supervision starts off',
+  );
 });
 
 test('a Job puts the patient first, each patient field on one row (SK-AF)', async () => {
@@ -189,7 +194,11 @@ test('a medicine fills the adult CPG dose; a child band refills it from 7.2 (SK-
     'indications from the drug’s own guideline (SK-AG)',
   );
   await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
-  assert.match($('.skills-item--medicine').textContent, /the CPG for Paramedic, adult/);
+  assert.match(
+    $('.skills-item--medicine').textContent,
+    /the CPG for all ATPs, adult/,
+    'All levels (AC-J)',
+  );
   await tap($('[data-action="skills-patient"][data-field="ageBand"][data-value="child"]'));
   assert.match($('.skills-item--medicine').textContent, /Pick the child’s age/);
   await tap($('[data-action="skills-patient"][data-field="childBand"][data-value="1"]'));
@@ -353,10 +362,8 @@ test('a logged scenario offers the learning log, which needs a time (SK-AB)', as
   assert.match(withText('.skills-menu-row', 'Learning log').textContent, /1 h 30 min/);
 });
 
-test('a Graduate rates how each skill was done; as offsider it is supervised (SK-W, SK-X)', async () => {
+test('under supervision, each skill says how it was done; as offsider it is supervised (SK-W, SK-X, AC-J)', async () => {
   await tap($('[data-action="skills-log-new"]'));
-  choose($('#skills-role'), 'graduate');
-  await sleep(20);
   assert.equal($('[data-action="skills-add-skill"]'), null, 'no recent chips on the form (SK-AF)');
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
   const firstGroup = $('.skills-skill-page section');
@@ -364,6 +371,12 @@ test('a Graduate rates how each skill was done; as offsider it is supervised (SK
   assert.match(firstGroup.textContent, /Splinting/);
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  assert.deepEqual(
+    $$('[data-action="skills-level"]').map((chip) => chip.textContent.trim()),
+    ['I supervised it'],
+    'not under supervision: only I supervised it',
+  );
+  await tap($('[data-action="skills-supervised"]'));
   const levels = $$('[data-action="skills-level"]').map((chip) => chip.textContent.trim());
   assert.deepEqual(levels, [
     'Observed',
@@ -439,4 +452,28 @@ test('your numbers and the guidelines not met yet open from the Skills home (SK-
   assert.equal($$('.skills-gap').length, 5);
   await tap($('.skills-gap [data-action="skills-gap-learn"]'));
   assert.match($('.skills-message').textContent, /Learn next/);
+});
+
+test('the medicines and doses follow the ATP being studied to, set in Settings (AC-J)', async () => {
+  location.hash = 'settings';
+  await sleep(30);
+  choose($('#settings-practice-level'), 'EMT');
+  location.hash = 'skills';
+  await sleep(30);
+  const back = $('[data-action="skills-page"][data-page=""]');
+  if (back) await tap(back);
+  await tap($('[data-action="skills-log-new"]'));
+  await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
+  const search = $('#skills-medicine-search');
+  search.value = 'adren';
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
+  await tap($('[data-action="skills-pick-drug"]'));
+  await tap(withText('[data-action="skills-add-medicine"]', 'Anaphylaxis'));
+  assert.match($('.skills-item--medicine').textContent, /the CPG for EMT, adult/);
+  location.hash = 'settings';
+  await sleep(30);
+  choose($('#settings-practice-level'), '');
+  location.hash = 'skills';
+  await sleep(30);
 });

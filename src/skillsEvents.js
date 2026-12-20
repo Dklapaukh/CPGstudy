@@ -15,6 +15,7 @@ import {
   stepAttempts,
   addMedicine,
   drugById,
+  doseLevel,
   addOtherMedicine,
   refillDoses,
   typeDose,
@@ -64,7 +65,6 @@ import {
   CHILD_BAND,
   IDENTIFIER_QUESTION,
   SUPERVISOR_LEVEL,
-  SKILL_ROLES,
   ENTRY_TYPE_NAMES,
   DEBRIEF_DELETE_QUESTION,
 } from './constants.js';
@@ -347,9 +347,8 @@ function setCrew(draft, button) {
 
 /* ---------- Ask your mentor to confirm (SK-AE) ---------- */
 
-/** What a skill check shares: the date, type, role and each skill; never the patient. */
+/** What a skill check shares: the date, type and each skill; never the patient. */
 function checkBody(entry) {
-  const role = SKILL_ROLES.find((candidate) => candidate.id === entry.role) || { name: '' };
   const date = new Date(entry.at);
   const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
     date.getDate(),
@@ -358,7 +357,6 @@ function checkBody(entry) {
     entryId: entry.entryId,
     date: day,
     type: ENTRY_TYPE_NAMES[entry.type].tab,
-    role: role.name,
     skills: entry.skills.map((item) => ({
       name: skillName(item),
       level: levelName(item.level),
@@ -457,8 +455,7 @@ export const skillsClickActions = {
   },
   'skills-stats': (button) => {
     const scrollY = window.scrollY;
-    if (button.dataset.field === 'range') state.statsRange = button.dataset.value;
-    else state.statsRole = button.dataset.value;
+    state.statsRange = button.dataset.value;
     renderSkills();
     window.scrollTo(0, scrollY);
   },
@@ -506,6 +503,10 @@ export const skillsClickActions = {
   'skills-assessor': changeDraft((draft) => {
     draft.assessor = !draft.assessor;
   }),
+  // "Working under supervision" on a Job (AC-J): shows each skill's supervision steps.
+  'skills-supervised': changeDraft((draft) => {
+    draft.supervised = !draft.supervised;
+  }),
   'skills-picker': togglePicker,
   'skills-toggle-skill': changeDraft(toggleSkill),
   'skills-guidelines-open': changeDraft((draft) => {
@@ -516,7 +517,7 @@ export const skillsClickActions = {
     state.pickerSearch['skills-medicine'] = '';
   }),
   'skills-add-other-indication': changeDraft((draft, button) => {
-    addOtherMedicine(drugName(draft.role, button.dataset.medicine));
+    addOtherMedicine(drugName(doseLevel(), button.dataset.medicine));
     Object.assign(draft, { picker: '', pickedDrug: '' });
   }),
   'skills-add-skill': changeDraft((draft, button) => {
@@ -539,7 +540,7 @@ export const skillsClickActions = {
     item.success = !item.success;
   }),
   'skills-add-medicine': changeDraft((draft, button) => {
-    const drug = drugById(draft.role, button.dataset.medicine);
+    const drug = drugById(doseLevel(), button.dataset.medicine);
     const choice = drug && drug.indications[Number(button.dataset.indication)];
     if (choice) addMedicine(drug.medicineId, choice.indication);
     Object.assign(draft, { picker: '', pickedDrug: '' });
@@ -624,10 +625,6 @@ export function skillsChange(target) {
     'skills-date': () => {
       const time = new Date(target.value).getTime();
       if (!Number.isNaN(time)) draft.at = time;
-    },
-    'skills-role': () => {
-      draft.role = target.value;
-      refillDoses(); // the dose follows the role's scope (SK-G)
     },
     'skills-outcome': () => {
       draft.patient.outcome = target.value;

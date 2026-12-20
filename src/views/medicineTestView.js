@@ -185,7 +185,7 @@ export function testOptionButtonsHtml(options, action, mainLevel) {
   return options
     .map((option) => {
       const levels = option.levels.length ? levelsLabel(option.levels) : 'All levels';
-      const own = option.isOwn ? ' (your level)' : '';
+      const own = option.isOwn ? ' (your ATP)' : '';
       const cssClass = option.level === mainLevel ? 'quiz-start-button' : 'quiz-end-button';
       return `<button class="${cssClass} test-option" type="button" data-action="${action}"
         data-level="${escapeHtml(option.level)}">${escapeHtml(levels)}${own}: ${option.count} cards</button>`;

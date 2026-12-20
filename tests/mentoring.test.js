@@ -443,7 +443,8 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
   doc.dispatchEvent(new dom.window.Event('visibilitychange'));
   await sleep(40);
   const card = $('.ms-list .ms-card');
-  assert.match(card.textContent, /On care: Kim <b> · Kim <b>: Graduate/, 'names escaped');
+  assert.match(card.textContent, /On care: Kim <b>/, 'names escaped');
+  assert.doesNotMatch(card.textContent, /Graduate/, 'no job titles (AC-J)');
   assert.match(
     card.textContent,
     /IV cannulation · Kim <b> · Did it with direct help · 2 attempts, successful/,

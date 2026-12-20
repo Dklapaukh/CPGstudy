@@ -97,7 +97,11 @@ test('Make an account asks name, shift, email and password, then opens the accou
   $('#signup-email').value = 'alex@example.com';
   $('#signup-password').value = 'long-password';
   submit($('#email-signup-form'));
-  assert.match($('.warning-message').textContent, /practice level/, 'the shift may be skipped');
+  assert.match(
+    $('.warning-message').textContent,
+    /ATP you’re studying to/,
+    'the shift may be skipped',
+  );
   assert.equal($('#signup-email').value, 'alex@example.com', 'the email is kept');
   $('#signup-password').value = 'long-password';
   $('#signup-shift').value = '4:4:red';

@@ -102,7 +102,7 @@ export const MESSAGES = {
     'This browser is blocking saved data, so changes can’t be kept on this phone while offline.',
   NAME_NEEDED: 'Please type your name first.',
   SHIFT_NEEDED: 'Please choose your shift (or "Not on a shift roster").',
-  LEVEL_NEEDED: 'Please choose your practice level (or "All levels").',
+  LEVEL_NEEDED: 'Please choose the ATP you’re studying to (or "All levels").',
   EMAIL_NEEDED: 'Please type your email address.',
   RESET_EMAIL_NEEDED:
     'Type the email you sign in with above, then tap “Ask the owner to reset it” again.',
@@ -544,27 +544,6 @@ export const ENTRY_TYPE_NAMES = {
   scenario: { tab: 'Verbal scenario', count: 'talked through', filter: 'Talked through' },
   sim: { tab: 'Simulation', count: 'practised', filter: 'Practised' },
 };
-// Roles (SK-D) and the 1.1 practice level (ATP) whose scope each works in, for medicine doses
-// (SK-P, AC-E): a role is not an ATP. A graduate becomes an EMT during the grad year and a
-// supervised paramedic stays one until the paramedic assessment, so both get the EMT column; an
-// ECP works in the Paramedic column.
-export const SKILL_ROLES = [
-  { id: 'graduate', name: 'Graduate', level: 'EMT' },
-  { id: 'supervised', name: 'Supervised Paramedic', level: 'EMT' },
-  { id: 'paramedic', name: 'Paramedic', level: 'Paramedic' },
-  { id: 'icp', name: 'ICP', level: 'ICP' },
-  { id: 'ccp', name: 'CCP', level: 'CCP' },
-  { id: 'ecp', name: 'ECP', level: 'Paramedic' },
-];
-export const DEFAULT_SKILL_ROLE = 'paramedic';
-// The role a first entry starts on from Settings › Practice level (ATP) (AC-E): Paramedic, ICP
-// and CCP are the same as roles; an EMT is most likely a graduate. Any other level: the default.
-export const ROLE_FOR_PRACTICE_LEVEL = {
-  EMT: 'graduate',
-  Paramedic: 'paramedic',
-  ICP: 'icp',
-  CCP: 'ccp',
-};
 // On a Job (SK-E, amended 17 Dec 2026): on care, or the offsider, who is not in charge but
 // mentoring the one on care.
 export const CREW_POSITIONS = [
@@ -645,7 +624,8 @@ export const SUPERVISOR_LEVEL = 'supervisor';
 export const PRACTICE_LEVELS = ['observed', SUPERVISOR_LEVEL];
 // How many entries the Skills home's Recent shows (Focus layout, SK-AI).
 export const FOCUS_RECENT = 3;
-export const LEVEL_ROLES = ['graduate', 'supervised'];
+// The job titles (SK-D, removed by AC-J) whose Job entries count as worked under supervision.
+export const LEGACY_SUPERVISED_ROLES = ['graduate', 'supervised'];
 // The learner's own settings for the log, one more synced entry: practice targets (SK-Z) and
 // the learning log's own target (SK-AB). Its note is not an entry, so the tracker skips it.
 export const SKILL_LOG_SETTINGS_ID = `${SKILL_LOG_ENTRY_PREFIX}settings`;

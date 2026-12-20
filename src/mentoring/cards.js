@@ -19,7 +19,7 @@ import { button, idData, paragraphs, leaveLink, debriefFormHref } from './markup
 import { escapeHtml } from '../logic.js';
 import { hasLog, isConfirmed, debriefGuidelines } from '../debriefLog.js';
 import { skillsList } from '../../content/skills-log.js';
-import { SKILL_LEVELS, SKILL_ROLES } from '../constants.js';
+import { SKILL_LEVELS } from '../constants.js';
 
 const DONE_LABELS = {
   [KIND.DISCUSS]: ['Mark as discussed', 'Discussed ✓'],
@@ -162,12 +162,6 @@ function logSkillHtml(skill, view, isPrinted) {
 function debriefLogHtml(item, view, isPrinted) {
   if (!hasLog(item)) return '';
   const log = item.body.log;
-  const roles = Object.entries(log.roles || {})
-    .map(([side, roleId]) => {
-      const role = SKILL_ROLES.find((candidate) => candidate.id === roleId);
-      return role ? `${sideName(side, view, isPrinted)}: ${role.name}` : '';
-    })
-    .filter(Boolean);
   const skills = log.skills.map((skill) => logSkillHtml(skill, view, isPrinted)).join('');
   const meds = (Array.isArray(log.meds) ? log.meds : [])
     .map((medicine) => {
@@ -175,9 +169,7 @@ function debriefLogHtml(item, view, isPrinted) {
       return `<li><b>${escapeHtml(textOf(medicine.medicine))}</b>${parts.length ? ` · ${parts.map(escapeHtml).join(' · ')}` : ''}</li>`;
     })
     .join('');
-  return `<p class="ms-muted">On care: ${escapeHtml(sideName(log.onCare, view, isPrinted))}${
-    roles.length ? ` · ${escapeHtml(roles.join(' · '))}` : ''
-  }</p>${skills ? `<h4>Skills</h4><ul class="ms-skills">${skills}</ul>` : ''}${
+  return `<p class="ms-muted">On care: ${escapeHtml(sideName(log.onCare, view, isPrinted))}</p>${skills ? `<h4>Skills</h4><ul class="ms-skills">${skills}</ul>` : ''}${
     meds ? `<h4>Medicines</h4><ul class="ms-skills">${meds}</ul>` : ''
   }`;
 }

@@ -44,11 +44,11 @@ export function practiceLevelSignupHtml(chosen) {
   const option = (value, text) =>
     `<option value="${escapeHtml(value)}"${value === chosen ? ' selected' : ''}>${escapeHtml(text)}</option>`;
   const levels = practiceLevels().map((level) => option(level, level));
-  return `<label class="signup-field" for="signup-level">Your practice level (ATP)</label>
-    <select class="text-input" id="signup-level">${option('', 'Choose your level')}
+  return `<label class="signup-field" for="signup-level">ATP you’re studying to</label>
+    <select class="text-input" id="signup-level">${option('', 'Choose an ATP')}
     ${levels.join('')}${option(ALL_LEVELS_CHOICE, 'All levels')}</select>
-    <p class="settings-hint">This sets which medicines and doses you are tested on. You can
-      change it later in Settings.</p>`;
+    <p class="settings-hint">This sets the medicines and doses you study and test, and those the
+      Skills log offers. You can change it later in Settings.</p>`;
 }
 
 /**

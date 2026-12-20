@@ -15,8 +15,8 @@ import { guidelineById } from './guidelines.js';
 import { skillsList } from '../content/skills-log.js';
 import {
   logEntriesFrom,
-  lastRole,
-  levelForRole,
+  lastSupervised,
+  isSupervised,
   newEntryId,
   syncedRecord,
   cardGuidelineId,
@@ -122,7 +122,7 @@ export function startDraft({
     entryId: '',
     type,
     at: Date.now(),
-    role: lastRole(logEntries(), getQuizSettings().practiceLevel),
+    supervised: lastSupervised(logEntries()), // "Working under supervision" (AC-J)
     crew: 'oncare',
     setting: '',
     assessor: false,
@@ -158,7 +158,7 @@ const newSkillItem = (skill, talkedThrough, crew = '') => ({
 });
 
 /**
- * "Repeat last entry" (SK-AD): a new entry like the newest one, its type, role, crew, skills
+ * "Repeat last entry" (SK-AD): a new entry like the newest one, its type, supervision, crew, skills
  * (one successful attempt each), medicines (doses filled in again) and guidelines added by
  * hand, dated now; never its patient. False when there is none.
  */
@@ -167,7 +167,7 @@ export function repeatLastEntry() {
   if (!last) return false;
   startDraft({ type: last.type, guidelineIds: [] });
   const draft = state.skillDraft;
-  draft.role = last.role;
+  draft.supervised = isSupervised(last);
   draft.crew = last.crew || 'oncare';
   draft.setting = last.setting || '';
   draft.skills = last.skills.map((item) =>
@@ -199,13 +199,13 @@ export function editEntry(entryId) {
   Object.assign(state.skillDraft, {
     entryId,
     at: entry.at,
-    role: entry.role,
+    supervised: isSupervised(entry),
     crew: entry.crew || 'oncare',
     setting: entry.setting || '',
     assessor: Boolean(entry.assessor),
     skills: entry.skills.map((skill) => ({ ...skill })),
     meds: entry.meds.map((medicine) => ({
-      ...medicineForForm(entry.role, medicine),
+      ...medicineForForm(doseLevel(), medicine),
       typed: medicine.deviation,
     })),
     extraGuidelines: entry.guidelines.map(({ id }) => id),
@@ -286,20 +286,26 @@ function childTables() {
 /** The dose cards a level may give (RSI cards are logged as skills, not by dose). */
 const doseCards = (level) => cardsAtLevel(level).filter((card) => card.isDose && !card.isRsi);
 
-const drugsByRole = {};
+const drugsByLevel = {};
 
 /**
- * The drugs a role may give, in the CPG order, each with its indications from the drug's own
+ * The ATP whose medicines and doses the Skills log offers (AC-J): the one the learner is studying
+ * to (Settings), every level's for "All".
+ */
+export const doseLevel = () => getQuizSettings().practiceLevel || ALL_PRACTICE_LEVELS;
+
+/**
+ * The drugs a level may give, in the CPG order, each with its indications from the drug's own
  * guideline and the dose cards each offers (SK-AG):
  * [{ medicineId, medicine, indications: [{ indication, cards: [card ids] }] }].
  * A drug whose guideline lists no indications offers its dose cards by their own names.
  */
-export function drugChoices(roleId) {
-  if (drugsByRole[roleId]) return drugsByRole[roleId];
-  const roleCards = doseCards(levelForRole(roleId));
+export function drugChoices(level) {
+  if (drugsByLevel[level]) return drugsByLevel[level];
+  const roleCards = doseCards(level);
   const allCards = doseCards(ALL_PRACTICE_LEVELS);
   const ids = [...new Set(roleCards.map((card) => card.medicineId))];
-  drugsByRole[roleId] = ids.map((medicineId) => {
+  drugsByLevel[level] = ids.map((medicineId) => {
     const guideline = guidelineById(medicineId) || {};
     const own = (cards) => cards.filter((card) => card.medicineId === medicineId);
     const matched = indicationChoices(
@@ -319,16 +325,16 @@ export function drugChoices(roleId) {
       })),
     };
   });
-  return drugsByRole[roleId];
+  return drugsByLevel[level];
 }
 
-/** A drug the role may give, by its guideline id, or undefined. */
-export const drugById = (roleId, medicineId) =>
-  drugChoices(roleId).find((drug) => drug.medicineId === medicineId);
+/** A drug the level may give, by its guideline id, or undefined. */
+export const drugById = (level, medicineId) =>
+  drugChoices(level).find((drug) => drug.medicineId === medicineId);
 
-/** The drug a dose card belongs to, for the role, or undefined (an entry saved before SK-AG). */
-const drugOfCard = (roleId, cardId) =>
-  drugChoices(roleId).find((drug) =>
+/** The drug a dose card belongs to, at the level, or undefined (an entry saved before SK-AG). */
+const drugOfCard = (level, cardId) =>
+  drugChoices(level).find((drug) =>
     drug.indications.some((choice) => choice.cards.includes(cardId)),
   );
 
@@ -336,8 +342,8 @@ const drugOfCard = (roleId, cardId) =>
  * A saved medicine's choice again: its drug and the dose cards its indication offers (an
  * indication saved before SK-AG takes the first that offers its card).
  */
-function savedChoice(roleId, medicine) {
-  const drug = drugById(roleId, medicine.medicineId) || drugOfCard(roleId, medicine.card);
+function savedChoice(level, medicine) {
+  const drug = drugById(level, medicine.medicineId) || drugOfCard(level, medicine.card);
   if (!drug) return null;
   const choice =
     drug.indications.find((item) => item.indication === medicine.indication) ||
@@ -346,8 +352,8 @@ function savedChoice(roleId, medicine) {
 }
 
 /** A saved medicine, ready for the form: its drug id and the dose cards it may take. */
-export function medicineForForm(roleId, medicine) {
-  const found = medicine.card ? savedChoice(roleId, medicine) : null;
+export function medicineForForm(level, medicine) {
+  const found = medicine.card ? savedChoice(level, medicine) : null;
   return {
     ...medicine,
     medicineId: found ? found.drug.medicineId : medicine.medicineId || '',
@@ -355,7 +361,7 @@ export function medicineForForm(roleId, medicine) {
   };
 }
 
-/** The CPG dose lines for a medicine in the draft, each with its card: by role scope and age. */
+/** The CPG dose lines for a medicine in the draft, each with its card: by the ATP and age. */
 function doseLines(medicine, draft) {
   if (!medicine.card) return [];
   if (takesChildDoses(draft.patient)) {
@@ -363,7 +369,7 @@ function doseLines(medicine, draft) {
       (text) => ({ text, card: medicine.card }),
     );
   }
-  const roleCards = doseCards(levelForRole(draft.role));
+  const roleCards = doseCards(doseLevel());
   const lines = [];
   (medicine.cards && medicine.cards.length ? medicine.cards : [medicine.card]).forEach((id) => {
     const card = roleCards.find((candidate) => candidate.id === id);
@@ -385,7 +391,7 @@ export const needsChildAge = (draft) =>
 /** Adds a drug for one of its indications (SK-AG), with the first CPG dose filled in. */
 export function addMedicine(medicineId, indication) {
   const draft = state.skillDraft;
-  const drug = drugById(draft.role, medicineId);
+  const drug = drugById(doseLevel(), medicineId);
   const choice = drug && drug.indications.find((item) => item.indication === indication);
   if (!choice) return;
   const same = (medicine) =>
@@ -398,9 +404,7 @@ export function addMedicine(medicineId, indication) {
     medicineId,
     medicine: drug.medicine,
     indication,
-    guideline: cardGuidelineId(
-      doseCards(levelForRole(draft.role)).find((candidate) => candidate.id === card),
-    ),
+    guideline: cardGuidelineId(doseCards(doseLevel()).find((candidate) => candidate.id === card)),
     dose: '',
     deviation: false,
     typed: false,
@@ -412,7 +416,7 @@ export function addMedicine(medicineId, indication) {
 
 /** Adds a saved medicine again (Repeat last): by its indication, or its card if renamed since. */
 export function addSavedMedicine(medicine) {
-  const found = savedChoice(state.skillDraft.role, medicine);
+  const found = savedChoice(doseLevel(), medicine);
   if (found) addMedicine(found.drug.medicineId, found.choice.indication);
   else addOtherMedicine(medicine.medicine);
 }
@@ -458,7 +462,7 @@ export function chooseDose(index, optionIndex) {
   const medicine = state.skillDraft.meds[index];
   const line = doseLines(medicine, state.skillDraft)[optionIndex];
   if (line && line.card !== medicine.card) {
-    const card = doseCards(levelForRole(state.skillDraft.role)).find((c) => c.id === line.card);
+    const card = doseCards(doseLevel()).find((c) => c.id === line.card);
     Object.assign(medicine, { card: line.card, guideline: cardGuidelineId(card) });
   }
   if (line) medicine.dose = line.text;

@@ -31,7 +31,6 @@ const AT = new Date('2026-12-17T14:30').getTime();
 const draft = () => ({
   type: 'job',
   at: AT,
-  role: 'paramedic',
   crew: 'offsider',
   skills: [
     { id: 'iv', attempts: 2, success: true, complication: 'tissued', level: 'supervised' },
@@ -74,11 +73,11 @@ test('a debrief entry id fits the database and is told apart from the learner’
   assert.equal(sideOf(debriefItem(), 'someone else'), '');
 });
 
-test('the log keeps who was on care, each role and who did each skill (SK-AK)', () => {
+test('the log keeps who was on care and who did each skill, no job titles (SK-AK, AC-J)', () => {
   const { body } = debriefItem();
   assert.equal(body.date, '2026-12-17');
   assert.equal(body.log.onCare, 'mentee', 'the writer was the offsider');
-  assert.deepEqual(body.log.roles, { mentor: 'paramedic' });
+  assert.equal('roles' in body.log, false);
   assert.deepEqual(
     body.log.skills.map((skill) => skill.by),
     ['mentee', 'mentor'],
@@ -100,9 +99,9 @@ test('the log keeps who was on care, each role and who did each skill (SK-AK)', 
 
 test('each person’s entry: skills they did as written, the other’s supervised or observed', () => {
   const item = debriefItem();
-  const mentee = entryFromDebrief(item, MENTEE, { fallbackRole: 'graduate' });
+  const mentee = entryFromDebrief(item, MENTEE);
   assert.equal(mentee.crew, 'oncare');
-  assert.equal(mentee.role, 'graduate', 'a role not yet given comes from their own log');
+  assert.equal('role' in mentee, false, 'no job titles (AC-J)');
   assert.deepEqual(mentee.skills[0], {
     id: 'iv',
     attempts: 2,
@@ -119,10 +118,8 @@ test('each person’s entry: skills they did as written, the other’s supervise
     writer: MENTOR,
     confirmed: true,
   });
-  const mentor = entryFromDebrief(item, MENTOR, { fallbackRole: 'icp' });
+  const mentor = entryFromDebrief(item, MENTOR);
   assert.equal(mentor.crew, 'offsider');
-  assert.equal(mentor.role, 'paramedic', 'the writer’s own role');
-  assert.equal(entryFromDebrief(item, MENTOR, { keptRole: 'ccp' }).role, 'ccp', 'their entry’s');
   assert.equal(mentor.skills[0].level, 'supervisor', 'the mentee’s IV: I supervised it');
   assert.equal(mentor.skills[0].complication, '');
   assert.equal(mentor.skills[1].level, undefined, 'the 12-lead the mentor did, as written');
@@ -133,7 +130,7 @@ test('each person’s entry: skills they did as written, the other’s supervise
   assert.equal(entryFromDebrief({ ...item, body: { date: '2026-12-01' } }, MENTEE), null);
 });
 
-test('choosing a role is not a shared change; anything else is', () => {
+test('the roles of a debrief saved before AC-J are not a shared change; anything else is', () => {
   const { body } = debriefItem();
   const roleOnly = { ...body, log: { ...body.log, roles: { mentor: 'paramedic', mentee: 'icp' } } };
   assert.equal(bodiesDiffer(body, roleOnly), false);
@@ -157,16 +154,14 @@ test('the logs follow the debriefs: added, changed, deleted, kept when the link 
     entries: {},
     me: MENTEE,
     pairKeys,
-    fallbackRole: 'graduate',
   });
   assert.equal(first.length, 1);
   const entries = { [entryId]: { s: 'i', n: first[0].note, t: 1 } };
-  const args = { entries, me: MENTEE, pairKeys, fallbackRole: 'ecp' };
+  const args = { entries, me: MENTEE, pairKeys };
   assert.deepEqual(debriefEntryWrites({ ...args, items: [item] }), [], 'nothing changed');
-  assert.equal(logEntriesFrom(entries)[0].role, 'graduate');
+  assert.equal(logEntriesFrom(entries).length, 1);
   const changed = debriefItem({ updated_by: MENTEE });
   const [write] = debriefEntryWrites({ ...args, items: [changed] });
-  assert.equal(JSON.parse(write.note).role, 'graduate', 'the role first given is kept');
   assert.equal(JSON.parse(write.note).debrief.confirmed, undefined);
   assert.deepEqual(debriefEntryWrites({ ...args, items: [] }), [{ entryId, note: '' }]);
   assert.deepEqual(
@@ -196,7 +191,6 @@ test('the second person is asked for patient details until added or skipped (SK-
 test('the form opens a debrief from its writer’s or the other side; older ones too', () => {
   const fields = debriefFormFields(debriefItem(), MENTEE);
   assert.equal(fields.crew, 'oncare');
-  assert.equal(fields.role, '', 'no role of their own yet');
   assert.deepEqual(
     fields.skills.map((skill) => skill.by),
     ['me', 'other'],

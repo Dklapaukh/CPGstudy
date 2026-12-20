@@ -135,8 +135,8 @@ function testOfferHtml(guideline, offer) {
   const name = escapeHtml(guideline.t);
   const line =
     offer.own === 0
-      ? `Your practice level (${level}) has no ${name} cards.`
-      : `Your practice level (${level}) has ${offer.own} of the ${offer.all} ${name} cards.`;
+      ? `The ATP you’re studying to (${level}) has no ${name} cards.`
+      : `The ATP you’re studying to (${level}) has ${offer.own} of the ${offer.all} ${name} cards.`;
   const own = offer.options.find((option) => option.isOwn) || offer.options[0];
   return `<div class="test-offer family--${ACTIVITY_FAMILY.MEDICINES}" id="test-offer" hidden>
     <p>${line} Choose a level to test:</p>
@@ -159,8 +159,8 @@ function levelAskHtml() {
     )
     .join('');
   return `<div class="test-offer family--${ACTIVITY_FAMILY.MEDICINES}" id="test-offer" hidden>
-    <p>What is your practice level (ATP)? It is kept for the Medicines quiz and tests, and you can
-    change it in Settings.</p>${buttons}</div>`;
+    <p>What ATP are you studying to? It is kept for the Medicines quiz, the tests and the Skills
+    log, and you can change it in Settings.</p>${buttons}</div>`;
 }
 
 /**

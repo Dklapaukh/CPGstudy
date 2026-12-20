@@ -11,8 +11,8 @@ import {
   syncedRecord,
   parseRecord,
   logEntriesFrom,
-  lastRole,
-  levelForRole,
+  lastSupervised,
+  isSupervised,
   skillActivity,
   typeTotals,
   needsAttention,
@@ -54,7 +54,7 @@ const NOW = Date.UTC(2026, 11, 17);
 const draftWith = (changes) => ({
   type: ENTRY_TYPE.JOB,
   at: NOW,
-  role: 'paramedic',
+  supervised: false,
   crew: 'oncare',
   setting: '',
   assessor: false,
@@ -92,13 +92,20 @@ test('a new entry id has the prefix and fits the database limit', () => {
   );
 });
 
-test('a Job keeps its skills, medicines and role but never the patient (SK-K)', () => {
+test('a Job keeps its skills, medicines and supervision but never the patient (SK-K, AC-J)', () => {
   const draft = draftWith({
     skills: [{ id: 'iv', attempts: 2, success: true, complication: '' }],
     meds: [{ card: 'x', medicine: 'Fentanyl', indication: 'Pain', dose: '50 mcg IV' }],
   });
   const record = syncedRecord(draft);
-  assert.equal(record.role, 'paramedic');
+  assert.equal('role' in record, false, 'no job titles since AC-J');
+  assert.equal('supervised' in record, false, 'kept only when on');
+  assert.equal(syncedRecord({ ...draft, supervised: true }).supervised, true);
+  assert.equal(
+    'supervised' in syncedRecord({ ...draft, supervised: true, type: ENTRY_TYPE.SIMULATION }),
+    false,
+    'a Job only',
+  );
   assert.equal(record.crew, 'oncare');
   assert.equal(record.skills[0].id, 'iv');
   assert.equal(record.meds[0].dose, '50 mcg IV');
@@ -143,8 +150,8 @@ test('free text is cut, and a skill not on the list is kept by name', () => {
 });
 
 test('entries read back newest first; deleted or foreign notes are skipped', () => {
-  const older = draftWith({ at: NOW - DAY, role: 'icp' });
-  const newer = draftWith({ at: NOW, role: 'ccp' });
+  const older = draftWith({ at: NOW - DAY, supervised: true });
+  const newer = draftWith({ at: NOW, type: ENTRY_TYPE.SIMULATION });
   const entries = {
     'cpg-1-1': { s: 'c', n: '', t: 1 },
     [`${SKILL_LOG_ENTRY_PREFIX}a`]: stored(older),
@@ -157,20 +164,19 @@ test('entries read back newest first; deleted or foreign notes are skipped', () 
     list.map((entry) => entry.entryId),
     [`${SKILL_LOG_ENTRY_PREFIX}b`, `${SKILL_LOG_ENTRY_PREFIX}a`],
   );
-  assert.equal(lastRole(list), 'ccp');
-  assert.equal(lastRole(list, 'EMT'), 'ccp', 'the newest entry wins over Settings');
-  assert.equal(lastRole([]), 'paramedic');
-  assert.equal(lastRole([], 'ICP'), 'icp', 'before any entry, the role of the ATP (AC-E)');
-  assert.equal(lastRole([], 'EMT'), 'graduate');
+  assert.equal(lastSupervised(list), true, 'as the newest Job had it');
+  assert.equal(lastSupervised([]), false);
   assert.equal(parseRecord(''), null);
 });
 
-test('roles work in their ATP column: graduates and supervised in EMT, ECPs in Paramedic (AC-E)', () => {
-  assert.equal(levelForRole('graduate'), 'EMT');
-  assert.equal(levelForRole('supervised'), 'EMT');
-  assert.equal(levelForRole('ecp'), 'Paramedic');
-  assert.equal(levelForRole('icp'), 'ICP');
-  assert.equal(levelForRole('nobody'), 'Paramedic');
+test('working under supervision: the switch, or a Graduate or Supervised entry from before (AC-J)', () => {
+  const job = { type: ENTRY_TYPE.JOB };
+  assert.equal(isSupervised({ ...job, supervised: true }), true);
+  assert.equal(isSupervised({ ...job, role: 'graduate' }), true, 'saved before AC-J');
+  assert.equal(isSupervised({ ...job, role: 'supervised' }), true);
+  assert.equal(isSupervised({ ...job, role: 'icp' }), false);
+  assert.equal(isSupervised({ ...job }), false);
+  assert.equal(isSupervised({ type: ENTRY_TYPE.SIMULATION, role: 'graduate' }), false);
 });
 
 /** Log entries made from [type, days ago, skill ids]. */
@@ -277,7 +283,6 @@ test('a child dose comes from the 7.2 table of their band; 14-15 has none', () =
 const entryOf = (type, at, skills, extra = {}) => ({
   type,
   at,
-  role: 'graduate',
   skills,
   meds: [],
   guidelines: [],
@@ -339,18 +344,16 @@ test('a practice target is due after its months, and at once when never practise
   );
 });
 
-test('stats: entries in range by role, per month, success and first-attempt success (SK-AA)', () => {
+test('stats: entries in range, per month, success and first-attempt success (SK-AA)', () => {
   const entries = [
     entryOf(ENTRY_TYPE.JOB, NOW - DAY, [{ id: 'iv', attempts: 1, success: true }]),
-    entryOf(ENTRY_TYPE.JOB, NOW - 40 * DAY, [{ id: 'iv', attempts: 3, success: true }], {
-      role: 'paramedic',
-    }),
+    entryOf(ENTRY_TYPE.JOB, NOW - 40 * DAY, [{ id: 'iv', attempts: 3, success: true }]),
     entryOf(ENTRY_TYPE.SIMULATION, NOW - 400 * DAY, [{ id: 'iv', attempts: 2, success: false }]),
     entryOf(ENTRY_TYPE.SCENARIO, NOW - DAY, [{ id: 'iv', attempts: 0, success: false }]),
   ];
-  assert.equal(entriesInRange(entries, NOW, 3, '').length, 3);
-  assert.equal(entriesInRange(entries, NOW, 0, 'graduate').length, 3);
-  assert.equal(entriesInRange(entries, NOW, 12, 'paramedic').length, 1);
+  assert.equal(entriesInRange(entries, NOW, 3).length, 3);
+  assert.equal(entriesInRange(entries, NOW, 0).length, 4);
+  assert.equal(entriesInRange(entries, NOW, 12).length, 3);
   const months = entriesPerMonth(entries, NOW, 3);
   assert.deepEqual(
     months.map((month) => month.month),

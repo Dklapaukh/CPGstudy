@@ -1167,7 +1167,7 @@ test('Test this medicine offers each level’s test when the level misses cards 
   assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 22 Adrenaline cards/);
   const labels = () => $$('.test-option').map((button) => button.textContent.trim());
   assert.deepEqual(labels(), [
-    'EMT (your level): 13 cards',
+    'EMT (your ATP): 13 cards',
     'Paramedic: 14 cards',
     'ICP and CCP: 22 cards',
   ]);
@@ -1218,7 +1218,7 @@ test('Test this medicine asks for the practice level once, then Settings keeps i
   assert.ok($('#test-offer').hidden);
   click($('[data-action="test-this-medicine"]'));
   assert.equal(dom.window.location.hash, '#cpg-14-3', 'asks first');
-  assert.match($('#test-offer p').textContent, /What is your practice level/);
+  assert.match($('#test-offer p').textContent, /What ATP are you studying to/);
   const levels = $$('[data-action="test-this-medicine-set-level"]').map((b) => b.textContent);
   assert.equal(levels.at(-1), 'All levels');
   assert.ok(levels.includes('EMT'));

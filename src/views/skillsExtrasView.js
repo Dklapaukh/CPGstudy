@@ -31,7 +31,6 @@ import {
   STATS_RANGES,
   STATS_MONTHS_SHOWN,
   GAPS_SHOWN,
-  SKILL_ROLES,
   LEARNING_HASH,
   LEARNING_NOTE,
   ENTRY_TYPE,
@@ -140,19 +139,14 @@ function numbersTableHtml(entries) {
     <th scope="col">Successful</th><th scope="col">First attempt</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-/** Your numbers: a range and a role to look at, entries per month, and each skill's success. */
+/** Your numbers: a range to look at, entries per month, and each skill's success. */
 export function statsHtml(entries) {
   return foldHtml('stats', 'Your numbers', '', () => {
     const range = STATS_RANGES.find((option) => option.id === state.statsRange) || STATS_RANGES[1];
-    const roles = SKILL_ROLES.filter((role) => entries.some((entry) => entry.role === role.id));
-    const shown = entriesInRange(entries, Date.now(), range.months, state.statsRole);
-    const roleChips =
-      roles.length > 1
-        ? statsChipsHtml('Role', [{ id: '', name: 'All roles' }, ...roles], 'role', state.statsRole)
-        : '';
-    return `${statsChipsHtml('Range', STATS_RANGES, 'range', range.id)}${roleChips}
+    const shown = entriesInRange(entries, Date.now(), range.months);
+    return `${statsChipsHtml('Range', STATS_RANGES, 'range', range.id)}
       <p class="skills-note">${shown.length} ${shown.length === 1 ? 'entry' : 'entries'} in this range.</p>
-      ${monthsHtml(entriesInRange(entries, Date.now(), 0, state.statsRole))}${numbersTableHtml(shown)}`;
+      ${monthsHtml(entriesInRange(entries, Date.now(), 0))}${numbersTableHtml(shown)}`;
   });
 }
 
