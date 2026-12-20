@@ -106,7 +106,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   test, or at a level missing some of its cards first offers a button per level with its card
   count (own level main), offered again under "Test again" at the end; Back, End and "Back to
   the guideline" return to it. With no level ever chosen it first asks for one (levels, then All
-  levels), saves it and goes on; Settings › General › Study has the same Practice level (PL-A, PL-B). Sign-up (email form and
+  levels), saves it and goes on; Settings › General › Study has the same "ATP you're studying to" (PL-A, PL-B, AC-J). Sign-up (email form and
   the name step after Google) asks the level after the shift and saves it (PL-C).
 - End (Guideline quiz, Medicine test, Pick the guideline): with an answer given it asks "End
   now?"; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
@@ -161,7 +161,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   without the patient (kept on the phone) and ticks Learn next; split per skill and filters; an entry reopens with its patient and deletes everywhere; a finished scenario offers
   "Log it in Skills", prefilled and talked through. Additions (SK-W to SK-AE): a saved Scenario
   offers the learning log, which needs a time and shows the APC year's totals, CSV and print; a
-  Graduate rates each skill (five steps), the offsider's skills are "I supervised it" and count
+  Job under supervision rates each skill (five steps, AC-J), the offsider's skills are "I supervised it" and count
   apart, not done; Repeat last; text that may identify someone is asked about; practice targets
   are opt-in and show under Worth a refresh; Your numbers and Not met yet open. The mentoring page
   (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. Preview notes (SK-AF
@@ -184,8 +184,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   to learn only from its search; saving keeps both lists and puts those to learn in Learn next; a
   verbal scenario's struggled guidelines start the list; a debrief keeps both and its Mentoring card
   shows both, its buttons adding those to learn to either Learn next; saving a debrief puts new
-  ones in both people's Learn next (AC-H, `tests/skillsDebrief.test.js`). A Graduate or
-  Supervised Paramedic gets EMT doses and a first entry's role follows the ATP (AC-E,
-  `tests/skillsLog.test.js`). A guideline page lists the verbal scenarios that use it, three
+  ones in both people's Learn next (AC-H, `tests/skillsDebrief.test.js`). No Role field; the
+  medicines and doses follow Settings › ATP you're studying to; "Working under supervision"
+  shows the steps and a Graduate or Supervised entry from before counts as on (AC-J,
+  `tests/skillsLog.test.js`, `tests/skillsTab.test.js`). A guideline page lists the verbal scenarios that use it, three
   then "n more" (AC-F, `tests/app.test.js`). By hand on a phone: the
   screens look right.

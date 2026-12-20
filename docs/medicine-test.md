@@ -54,9 +54,9 @@
   an abridged quiz or the full one"; "We don't need the 'every card as multiple choice' text";
   Claude for the details): "Test this medicine" shows on every medicine guideline. When the
   level has all the cards, or every level is chosen, it starts the test at once. When the level
-  misses some, tapping it opens a panel below it: "Your practice level (EMT) has 13 of the 22
+  misses some, tapping it opens a panel below it: "The ATP you're studying to (EMT) has 13 of the 22
   Adrenaline cards." with "Short test: your level's 13 cards" (main) and "Full test: all 22
-  cards"; with none, "Your practice level (EMT) has no Adenosine cards." and only the full test
+  cards"; with none, "The ATP you're studying to (EMT) has no Adenosine cards." and only the full test
   (main). A full test is named "Adrenaline, all levels" on its screen, Test again repeats it,
   and its best score is kept under all levels. The short and full test buttons became one
   button per level in MT-J.

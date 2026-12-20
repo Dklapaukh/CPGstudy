@@ -25,7 +25,8 @@ checks and debriefs in `tests/mentoring.test.js`.
   so it syncs between the learner's phones, works offline and is private to them (the table's
   row-level security: only the learner reads or writes their entries; managers see `history`,
   which an entry never writes to). No new table or database change.
-- What syncs: the type, date and time, role, crew position and mentor (Job), setting and
+- What syncs: the type, date and time, crew position, mentor and `supervised` (Job, AC-J, only
+  when on), setting and
   assessor (Simulation), each skill (attempts, success, complication), each medicine (indication,
   dose and route, deviation, repeated, authorisation, effect), each guideline used (deviated,
   why), the guidelines to learn (`learn`, ids, left out when none, SK-AL) and the Additional notes
@@ -43,9 +44,8 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 
 - A Job · Simulation · Verbal scenario switch; the form shows only the fields the type needs
   (SK-A; "Verbal scenario" since SK-AM).
-- When (filled in, editable, SK-C) and Role (Graduate, Supervised Paramedic, Paramedic, ICP,
-  CCP, ECP; the newest entry's role is the default, SK-D; before any entry, the role of
-  Settings › Practice level (ATP), EMT being Graduate, AC-E in `docs/list-and-settings.md`). A Job has On care or Offsider
+- When (filled in, editable, SK-C). No job titles (AC-J, which replaced SK-D's Role): the
+  medicines and doses follow Settings › ATP you're studying to. A Job has On care or Offsider
   (mentoring): the offsider is the mentor (SK-E; no names).
 - **Patient** first for a Job (SK-AF; see below).
 - **Skills**: "Choose skills ›", which opens a page of its own: a search box, the skills logged
@@ -56,8 +56,8 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each: attempts (− and +), Successful, an optional complication. A Scenario's skills are
   "talked through", with no attempts.
 - **Medicines** (Job and Scenario): recent ones as chips; "Find a medicine" searches the drugs
-  the role may give (the dose cards of the role's 1.1 column, SK-P, AC-E: EMT for a Graduate or
-  Supervised Paramedic) by name only, then lists the
+  the ATP being studied to may give (the dose cards of its 1.1 column, every column's for All;
+  AC-J) by name only, then lists the
   chosen drug's indications from its own guideline's Indications heading (SK-AG), with "Another
   indication, outside the guidelines" and, for a name typed that matches nothing, a medicine
   outside the guidelines (SK-U). Each indication is matched to the dose cards sharing most of its
@@ -66,7 +66,7 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   that matches no card takes the usual dose, or every route card (Fentanyl for cardiogenic
   pulmonary oedema); the RSI indications are left out (RSI is not logged by dose card). The CPG
   doses of every card the indication offers (so every route) are offered as chips and the first
-  is filled in: adult doses by the role's scope, or for a child the row of the 7.2 table for their
+  is filled in: adult doses at the ATP studied to, or for a child the row of the 7.2 table for their
   band. "Dose and route given" can be changed; a dose that is not one of the CPG doses is marked
   as a deviation (SK-G). Repeated (optional, SK-H), Authorisation needed, and the effect
   (Improved, No change, Worse).
@@ -134,8 +134,9 @@ change the list and the nudge periods on the reworked editor page (plan 8.5 item
 ## How a skill was done (SK-W, SK-X, SK-Y)
 
 On a Job, each skill has optional chips: Observed · Did it with direct help · Did it, supervised ·
-Did it on my own · I supervised it, all five for a Graduate or a Supervised Paramedic, only "I
-supervised it" for other roles. Choosing Offsider (mentoring) makes skills with no level "I
+Did it on my own · I supervised it: all five when the Job's "Working under supervision" switch
+is on (AC-J; remembered from the last Job, and on for a Job saved before with a Graduate or
+Supervised Paramedic role), otherwise only "I supervised it" and any step already chosen. Choosing Offsider (mentoring) makes skills with no level "I
 supervised it" (and back). A skill supervised counts apart (its own eye icon and count in All
 skills, filed with Practised, in the Practised tile) and, like an observed one, counts as
 practice, not as done on a patient, so it never resets "Not on a patient".
@@ -144,7 +145,7 @@ practice, not as done on a patient, so it never resets "Not on a patient".
 
 A saved Job or Simulation entry with skills has "Ask your mentor to confirm": with one mentor it
 is sent at once, with several the learner picks one. It becomes a `skill_check` item in the
-pair's mentoring space (`mentoring_items`, no access rule changed) holding the date, type, role
+pair's mentoring space (`mentoring_items`, no access rule changed) holding the date, type
 and each skill's name, level, attempts and success; never the patient. The entry keeps
 `checkSent`; the Skills home reads the checks once per account and shows "Sent to your mentor" or
 "Confirmed by your mentor ✓". The mentor confirms under Skill checks in the Mentoring tab
@@ -160,13 +161,12 @@ people's skills logs; either of them can write it, so they log for each other.
   reads the pair and their debrief structure, then shows the form titled "Debrief with Kim": a
   Job (no type switch), "On care: Me · Kim", and for each skill "Done by: Me · Kim" (it starts
   with whoever was on care, and follows them when that changes). How a skill was done is asked
-  for whoever did it (the doing steps, for a Graduate or Supervised Paramedic writer, or for the
-  mentee). The pair's debrief headings take the place of Additional notes. Save debrief and
+  when the mentee did it (the doing steps; AC-J). The pair's debrief headings take the place of Additional notes. Save debrief and
   Delete debrief (asked first) lead back to Mentoring › Debriefs, or to the Skills home when
   opened from there.
 - **Kept once, shared:** the debrief stays a `debrief` row in `mentoring_items` (no database
   change): `{ date, notes, guidelines, log }`, `log` being the synced Job record with who was on
-  care (`onCare`), each side's role, who did each skill (`by`: mentor or mentee) and the
+  care (`onCare`), who did each skill (`by`: mentor or mentee) and the
   guidelines to learn (`learn`, SK-AL); `guidelines` are those used. Never the patient. Both
   people's entries carry both lists; saving puts the new guidelines to learn in both people's
   Learn next (AC-H: the writer's on the phone, the other's through `add_to_learn`), and the
@@ -178,8 +178,8 @@ people's skills logs; either of them can write it, so they log for each other.
   (SK-X, SK-Y); the notes as "Heading: text". The app reads all the pair's debriefs when it opens,
   on coming back to it and on the Skills home (at most once a minute) and brings the entries in
   line; a debrief deleted from a pair still linked takes its entries with it, while removing the
-  link keeps them. The role is each person's own: the one they last saved with, else their
-  newest entry's; choosing one is not a shared change. In the Skills tab these entries say
+  link keeps them. A debrief saved before AC-J may hold each side's role: it is no longer shown
+  or compared. In the Skills tab these entries say
   "Debrief with Kim" and open the debrief.
 - **Patient details** stay on each phone (SK-K): the writer's go into their own entry; the other
   person sees "Dana logged a debrief with you … add yours?" on the Skills home, with a dot on the
@@ -203,7 +203,7 @@ months ago". In-app only. Kept in the learner's settings entry (`skill-log-setti
 
 ## Your numbers (SK-AA) and Not met yet (SK-AC)
 
-- **Your numbers** (folded): 3 months, 12 months or All, and a role when more than one is logged;
+- **Your numbers** (folded): 3 months, 12 months or All (no role filter since AC-J);
   entries per month for the last six months (bars with their counts); each skill attempted on a
   job or a manikin (not observed, not talked through) with times, successful and first-attempt
   success.
@@ -213,7 +213,7 @@ months ago". In-app only. Kept in the learner's settings entry (`skill-log-setti
 
 ## Repeat last and the identifying-text check (SK-AD)
 
-- "Repeat last" (beside + Log) starts a new entry like the newest: type, role, crew, skills (one
+- "Repeat last" (beside + Log) starts a new entry like the newest: type, supervision, crew, skills (one
   successful attempt each, levels as the crew sets them), medicines (doses filled again) and
   guidelines used added by hand; never the patient or the guidelines to learn.
 - Saving a skills or learning entry whose text looks like an NHI, a date, a date of birth, a
@@ -263,7 +263,7 @@ with "; "; an entry saved with one domain reads back).
   referenced and the skills talked through.
 - SK-C (owner, 17 Dec 2026): the date is automatic.
 - SK-D (owner, 17 Dec 2026): roles Graduate, Supervised Paramedic, Paramedic, ICP, CCP, ECP
-  (extended care paramedic); remembered, changeable per entry.
+  (extended care paramedic); remembered, changeable per entry. Removed by AC-J (20 Dec 2026).
 - SK-E (owner, 17 Dec 2026; amended the same day): On care and Offsider (mentoring): "an
   offsider is the mentor (the idea is you're not directly in charge but you're mentoring)", so
   there is no separate Mentor switch (rejected: lead and support).
@@ -302,7 +302,8 @@ with "; "; an entry saved with one domain reads back).
 - SK-P (Claude, 17 Dec 2026, closest to SK-G): a Graduate, a Supervised Paramedic and an ECP
   get the Paramedic column of 1.1 for doses (an ECP's scope includes all of the Paramedic's;
   the role list has no EMT). Amended by AC-E (owner, 20 Dec 2026): a Graduate and a Supervised
-  Paramedic hold an EMT ATP until the paramedic assessment, so they get the EMT column.
+  Paramedic hold an EMT ATP until the paramedic assessment, so they get the EMT column. Both
+  replaced by AC-J: the column is the ATP being studied to.
 - SK-Q (Claude, 17 Dec 2026, closest to SK-B): scenarios list no skills, so the skills talked
   through are the listed skills linked to the scenario's guidelines; the learner removes any not
   covered.
@@ -409,3 +410,15 @@ with "; "; an entry saved with one domain reads back).
   the addresses (`#scenarios`, `#scenario-<id>`), ids, stored type (`scenario`) and code names
   are unchanged, so links and saved entries keep working; a learning log entry from a Simulation
   is titled "Simulation", as the form names it (was "Manikin practice").
+- AC-J (owner, 20 Dec 2026, replacing AC-E's Claude decisions and SK-D's Role): "ask for the
+  practice level and ask what ATP they want to study to. Supervised paramedics need to be
+  studying to paramedic for their assessment and many grads may want to do that. In fact we can
+  get rid of the job titles and just have what ATP are you studying to." Owner's choices: one
+  question, "ATP you're studying to", which sets the Medicines quiz, the Medicine test and the
+  Skills log's medicines and doses (rejected: a current ATP and a studying-to ATP); a "Working
+  under supervision" switch on the Job, remembered from the last entry, shows the supervision
+  steps, and a debrief's mentee always has them (rejected: everyone; below the target ATP).
+  Claude: the Role field, its stats filter and the roles on the debrief card and in skill checks
+  went; entries and debriefs saved before keep their role in their data, unshown, and a Job saved
+  as a Graduate or Supervised Paramedic counts as under supervision; "All" offers every column's
+  medicines and doses; a step already chosen still shows with the switch off.

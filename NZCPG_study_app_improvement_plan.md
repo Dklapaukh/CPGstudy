@@ -144,7 +144,7 @@ says it is done.
 **Skills log (feature 30)**
 
 29. On the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone, the
-    changes from your preview notes (SK-AF to SK-AM):
+    changes from your preview notes (SK-AF to SK-AM, AC-J):
     - Activities shows "Verbal scenarios"; the Skills form's switch reads Job · Simulation ·
       Verbal scenario (SK-AM).
     - + Log a Job, add IO: "Guidelines used · 1" and "Guidelines to learn · 0", both folded. Open
@@ -153,9 +153,11 @@ says it is done.
       Learn next; reopen the entry and both lists are still there (SK-AL).
     - Open guideline 1.6: below the notes, "Verbal scenarios with this guideline" shows three
       and "5 more"; tap one and it opens (AC-F).
-    - Change the Role to Graduate, add a medicine: only EMT medicines and doses are offered
-      (AC-E). A brand-new account with Settings › Practice level ICP starts its first entry as
-      ICP.
+    - No more job titles (AC-J): Settings › Study reads "ATP you're studying to". Set it to
+      EMT, then + Log a Job and add Adrenaline: the dose says "the CPG for EMT". The form has no
+      Role; tap "Working under supervision" and each skill offers Observed · Did it with direct
+      help · Did it, supervised · Did it on my own · I supervised it (only the last when off).
+      The next Job starts with the switch as you left it.
     - Skills tab: the Focus layout only (no switch, no Done/Practised/Talked through totals):
       Next up, Recent, then the menu rows, each opening a page with "‹ Skills".
     - + Log › Choose skills: the groups start folded; each skill has its own icon. No "Clinical
@@ -385,8 +387,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    patient details asked of the second person, a mentor's save or Confirm confirming (SK-AK,
    18 Dec); then Guidelines used and Guidelines to learn, kept with entries and debriefs (SK-AL),
    Scenarios renamed Verbal scenarios everywhere (SK-AM) and a whole-app consistency check
-   (18 Dec); the owner's answers to the check (20 Dec: AC-E roles and ATP, AC-F verbal scenarios
-   on guideline pages, AC-H debrief guidelines to learn for both): on `dev`, waiting for
+   (18 Dec); the owner's answers to the check (20 Dec: AC-F verbal scenarios on guideline pages,
+   AC-H debrief guidelines to learn for both, AC-J the ATP you're studying to in place of job
+   titles): on `dev`, waiting for
    "release" (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
 

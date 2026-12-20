@@ -165,6 +165,9 @@ Most important first. All four phases built 13 to 14 Dec 2026 and released 14 De
   now work in the EMT column of 1.1 for medicines and doses (was Paramedic, SK-P), ECP stays in
   Paramedic; before any entry, the role starts from the ATP: EMT → Graduate, Paramedic, ICP and
   CCP → the same role (`ROLE_FOR_PRACTICE_LEVEL`). Entries already saved keep their doses.
+  Replaced the same day by AC-J (`docs/skills-log.md`): no job titles; Settings asks "ATP you're
+  studying to" (was "Practice level (ATP)"), on sign-up, account set-up, the Medicines quiz and
+  the Medicine test too, and it sets the Skills log's medicines and doses.
 - AC-F (owner, 20 Dec 2026, "A"): below "Quiz this guideline", "Verbal scenarios with this
   guideline": one card per verbal scenario that uses it, opening it (Claude: three shown, the
   rest folded under "n more", `SCENARIO_LINKS_SHOWN`). Rejected: leave it to Skills › Not met yet.

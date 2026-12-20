@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-20: Docs for AC-J (skills-log.md, list-and-settings.md, medicine-test.md); plan 8.4 item 29 updated.
 - 2026-12-20: No more job titles (AC-J): Settings asks the ATP you're studying to, which sets the Skills log's medicines
   and doses too; a Job has "Working under supervision" for the supervision steps.
 - 2026-12-20: Feature 35 docs: 1.18 Analgesia for Acute Pain worked example (seven tiles); limits on lines for chips, a
