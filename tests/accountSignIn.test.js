@@ -59,6 +59,13 @@ function fakeSupabase(path, options) {
         : [],
     );
   }
+  // Run codes (CS-B): ANNE42 is Kim's.
+  if (path === 'rest/v1/rpc/new_run_code') return reply(200, 'HJK234');
+  if (path === 'rest/v1/rpc/run_code_name')
+    return reply(200, body.run_code === 'ANNE42' ? 'Kim' : null);
+  if (path === 'rest/v1/rpc/add_run_by_code') {
+    return reply(200, body.run_code === 'ANNE42' ? 'Kim' : null);
+  }
   if (path === 'rest/v1/rpc/add_mentee_run') {
     return menteeRunWorks ? reply(204, null) : reply(400, { message: 'refused' });
   }
@@ -151,7 +158,7 @@ test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', as
   assert.equal($('#scenario-run-for').value, 'mentee-1');
   assert.deepEqual(
     [...document.querySelectorAll('#scenario-run-for option')].map((option) => option.textContent),
-    ['Me', 'Sam'],
+    ['Me', 'Sam', 'Someone else (their code)'],
   );
   $('input[name="rating-0"][value="3"]').checked = true;
   const savesBefore = savedRows.length;
@@ -201,6 +208,60 @@ test('a run opened from the mentoring space leads back to it (MS-AD)', async () 
   assert.equal(back.textContent.trim(), '‹ Back to Mentoring');
   location.hash = 'activities'; // later visits lead home as usual
   await sleep(20);
+});
+
+test('the learner shows their run code on the Scenarios screen (CS-B)', async () => {
+  location.hash = 'scenarios';
+  await sleep(30);
+  assert.match(
+    $('.scenario-run-code-card').textContent,
+    /Anyone can run a verbal scenario with you/,
+  );
+  click($('[data-action="run-code-show"]'));
+  await sleep(30);
+  assert.equal($('.scenario-run-code-shown').textContent, 'HJK234');
+  assert.match($('.scenario-run-code-card').textContent, /Lasts until/);
+  assert.equal($('[data-action="run-code-show"]').textContent, 'New code');
+});
+
+test('anyone saves a run to someone else by their code (CS-B)', async () => {
+  location.hash = 'scenario-netball-ankle';
+  await sleep(30);
+  click($('[data-action="scenario-finish"]'));
+  assert.ok(!$('#scenario-run-code'), 'no code box until Someone else is picked');
+  const choice = $('#scenario-run-for');
+  choice.value = 'code';
+  choice.dispatchEvent(new Event('change', { bubbles: true }));
+  const box = $('#scenario-run-code');
+  assert.ok(box, 'the code box appears');
+  box.value = 'zzzzzz';
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  await sleep(30);
+  assert.match($('#scenario-run-code-name').textContent, /No one has that code/);
+  $('input[name="rating-0"][value="3"]').checked = true;
+  click($('[data-action="scenario-finish-save"]'));
+  await sleep(30);
+  assert.match($('#scenario-queue-message').textContent, /No one has that code.*not saved yet/);
+  assert.ok($('#scenario-run-code'), 'the form stays to try again');
+  $('#scenario-run-code').value = 'anne 42';
+  $('#scenario-run-code').dispatchEvent(new Event('input', { bubbles: true }));
+  await sleep(30);
+  assert.equal($('#scenario-run-code-name').textContent, 'Saving to Kim.');
+  const savesBefore = savedRows.length;
+  click($('[data-action="scenario-finish-save"]'));
+  await sleep(30);
+  const call = requests.findLast((request) => request.path === 'rest/v1/rpc/add_run_by_code');
+  assert.equal(call.body.run_code, 'ANNE42');
+  assert.equal(call.body.scenario, 'netball-ankle');
+  assert.deepEqual(call.body.run.ratings.slice(0, 1), [3]);
+  assert.match($('#scenario-queue-message').textContent, /Run saved to Kim\. Score 100%/);
+  assert.ok($('#scenario-what-next'));
+  assert.ok(!$('[data-action="skills-from-scenario"]'), 'not offered for these Skills');
+  await sleep(1100); // past the sync delay
+  assert.ok(
+    !savedRows.slice(savesBefore).some((row) => row.id.startsWith('scenario-run-')),
+    'nothing is saved to the runner’s own progress',
+  );
 });
 
 test('Settings opened from the mentoring page leads back to it (owner, 11 Dec 2026)', async () => {

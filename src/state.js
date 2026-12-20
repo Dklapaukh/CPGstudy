@@ -80,6 +80,13 @@ export const state = {
   // A scenario opened from a mentee's page in the manager view: { scenarioHash, mentee } (their
   // account id), so its Finish starts on saving to them (MV-M). Memory only.
   runFor: null,
+  // Run codes (CS-B): whether Finish saves to someone else by their code, the code typed and
+  // whose it is (kept for the next run with the same person), and this account's own code
+  // shown on the Scenarios screen ({ code, until }). Memory only.
+  runForCode: false,
+  runCodeTyped: '',
+  runCodeName: '',
+  myRunCode: null,
   // The skills log (feature 30): the entry being written in the form (see skillsLogState.js),
   // the tracker's type filter ('' for all), whether every entry is listed, and the line shown
   // once after a save. Memory only: a saved entry is an entry like any other.

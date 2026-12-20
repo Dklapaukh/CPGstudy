@@ -58,6 +58,8 @@
     "src/reminderState.js",
     "src/report.js",
     "src/roster.js",
+    "src/runCodeEvents.js",
+    "src/runCodes.js",
     "src/scenarioComments.js",
     "src/scenarioEdits.js",
     "src/scenarioLogic.js",

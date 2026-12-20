@@ -15,6 +15,7 @@
 --   team_members    which people each manager sees (set by the owner, the same ways)
 --   mentor_links    which mentees each mentor sees (made by the app, SB-E)
 --   mentor_codes    one-time codes a mentor shows a mentee (made and used by the app)
+--   run_codes       a learner's code for saving a scenario run to them (CS-B)
 --   mentoring_items the shared mentoring space of each mentor link (feature 31, MS-A)
 --   edits           the editors' changes to questions and scenarios (the Edits tab)
 --   push_subscriptions each phone that turned on the Guideline of the day reminder (feature 33)
@@ -97,6 +98,13 @@ create index if not exists mentor_links_mentee on public.mentor_links (mentee_id
 create table if not exists public.mentor_codes (
   code text primary key,
   mentor_id uuid not null unique references public.profiles (id) on delete cascade,
+  expires_at timestamptz not null
+);
+
+-- Run codes (CS-B): a learner's code, so anyone can save a scenario run to them for 30 minutes.
+create table if not exists public.run_codes (
+  code text primary key,
+  learner_id uuid not null unique references public.profiles (id) on delete cascade,
   expires_at timestamptz not null
 );
 
@@ -388,12 +396,11 @@ begin
 end;
 $$;
 
--- A mentor saves a scenario run they ran for their mentee (MV-M): the run is added to the
--- mentee's own record of that scenario, as the app would save it on the mentee's phone, so the
--- history trigger logs it and the mentee's app picks it up at its next sync. Only a mentor
--- linked to that mentee may. Keeps the newest 3 runs and stays under the entry's 5000
--- characters, as the app does (withScenarioRun).
-create or replace function public.add_mentee_run(mentee uuid, scenario text, run jsonb)
+-- Adds one scenario run to a person's own record of that scenario, as the app would save it on
+-- their phone, so the history trigger logs it and their app picks it up at its next sync.
+-- Keeps the newest 3 runs and stays under the entry's 5000 characters, as the app does
+-- (withScenarioRun). Called by add_mentee_run and add_run_by_code, which check who may.
+create or replace function private.add_scenario_run(person uuid, scenario text, run jsonb)
 returns void
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -405,17 +412,12 @@ declare
   next_note text;
   kept int;
 begin
-  if auth.uid() is null or not exists (
-    select 1 from public.mentor_links ml where ml.mentor_id = auth.uid() and ml.mentee_id = mentee
-  ) then
-    raise exception 'Only their mentor can save a run for this person';
-  end if;
   if scenario !~ '^[A-Za-z0-9_-]{1,27}$' or jsonb_typeof(run) <> 'object'
     or jsonb_typeof(run -> 'at') <> 'number' or jsonb_typeof(run -> 'struggled') <> 'array'
     or char_length(run::text) > 4000 then
     raise exception 'Not a scenario run';
   end if;
-  select * into saved from public.entries e where e.user_id = mentee and e.id = entry_id for update;
+  select * into saved from public.entries e where e.user_id = person and e.id = entry_id for update;
   saved_record := private.try_json(saved.n);
   runs := case when jsonb_typeof(saved_record -> 'runs') = 'array' then saved_record -> 'runs' else '[]' end;
   saved_count := greatest(
@@ -434,9 +436,86 @@ begin
     kept := kept - 1;
   end loop;
   insert into public.entries (user_id, id, s, n, t)
-  values (mentee, entry_id, 'i', next_note,
+  values (person, entry_id, 'i', next_note,
     greatest(coalesce(saved.t, 0) + 1, (extract(epoch from clock_timestamp()) * 1000)::bigint))
   on conflict (user_id, id) do update set s = excluded.s, n = excluded.n, t = excluded.t;
+end;
+$$;
+
+-- A mentor saves a scenario run they ran for their mentee (MV-M) to the mentee's own record.
+-- Only a mentor linked to that mentee may.
+create or replace function public.add_mentee_run(mentee uuid, scenario text, run jsonb)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.mentor_links ml where ml.mentor_id = auth.uid() and ml.mentee_id = mentee
+  ) then
+    raise exception 'Only their mentor can save a run for this person';
+  end if;
+  perform private.add_scenario_run(mentee, scenario, run);
+end;
+$$;
+
+-- Run codes (CS-B, docs/custom-scenarios.md): anyone can run a scenario for anyone else, not
+-- only a mentor for a mentee. The learner shows a code that lasts 30 minutes; the person running
+-- it types it to save the run to the learner's record. A new code replaces the old one.
+create or replace function public.new_run_code() returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  letters constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  made text := '';
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  for i in 1..6 loop
+    made := made || substr(letters, 1 + floor(random() * length(letters))::int, 1);
+  end loop;
+  insert into public.run_codes (code, learner_id, expires_at)
+  values (made, auth.uid(), now() + interval '30 minutes')
+  on conflict (learner_id) do update set code = excluded.code, expires_at = excluded.expires_at;
+  return made;
+end;
+$$;
+
+-- The learner a run code belongs to, or null for a wrong or expired code.
+create or replace function private.run_code_learner(run_code text) returns uuid
+language sql stable security definer set search_path = '' as $$
+  select c.learner_id from public.run_codes c
+  where c.code = upper(trim(run_code)) and c.expires_at > now();
+$$;
+
+-- The name of the learner a run code belongs to, so the person running the scenario sees who
+-- the run goes to; null for a wrong or expired code.
+create or replace function public.run_code_name(run_code text) returns text
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  return (select coalesce(nullif(p.name, ''), 'Someone') from public.profiles p
+    where p.id = private.run_code_learner(run_code));
+end;
+$$;
+
+-- Saves a run to the learner whose code this is, for as long as the code lasts (several runs
+-- may be saved with one code). Returns the learner's name, or null for a wrong or expired code.
+create or replace function public.add_run_by_code(run_code text, scenario text, run jsonb)
+returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  learner uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  learner := private.run_code_learner(run_code);
+  if learner is null then
+    return null;
+  end if;
+  perform private.add_scenario_run(learner, scenario, run);
+  return (select coalesce(nullif(p.name, ''), 'Someone') from public.profiles p where p.id = learner);
 end;
 $$;
 
@@ -783,6 +862,7 @@ alter table public.roles enable row level security;
 alter table public.team_members enable row level security;
 alter table public.mentor_links enable row level security;
 alter table public.mentor_codes enable row level security;
+alter table public.run_codes enable row level security;
 alter table public.edits enable row level security;
 alter table public.mentoring_items enable row level security;
 alter table public.push_subscriptions enable row level security;
@@ -847,15 +927,16 @@ drop policy if exists "your own push subscriptions" on public.push_subscriptions
 create policy "your own push subscriptions" on public.push_subscriptions
   for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- mentor_codes has no rules, so nobody can read or change it directly; only the functions above
--- use it.
-revoke all on public.mentor_codes from anon, authenticated;
+-- mentor_codes and run_codes have no rules, so nobody can read or change them directly; only the
+-- functions above use them.
+revoke all on public.mentor_codes, public.run_codes from anon, authenticated;
 -- Nothing is open to visitors who are not signed in, except reading edits.
 revoke all on public.profiles, public.entries, public.history, public.roles,
   public.team_members, public.mentor_links, public.mentoring_items from anon;
 
 -- Functions: only signed-in people may call the ones the app uses; each checks who is asking.
 revoke execute on function public.new_mentor_code(), public.add_mentor(text),
+  public.new_run_code(), public.run_code_name(text), public.add_run_by_code(text, text, jsonb),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
   public.viewer_entries(),
@@ -866,6 +947,7 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.delete_account(uuid)
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
+  public.new_run_code(), public.run_code_name(text), public.add_run_by_code(text, text, jsonb),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
   public.viewer_entries(),

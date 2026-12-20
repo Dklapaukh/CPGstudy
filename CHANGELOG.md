@@ -6,6 +6,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 ## Unreleased
 
 - 2026-12-20: Feature 35: batch 13 (other presentations and patient groups) drafted.
+- 2026-12-20: Feature 36: anyone can run a verbal scenario for anyone: the learner shows a 30-minute code (Verbal
+  scenarios › Show my code), the runner picks Save this run to › Someone else and types it (CS-B; `run_codes` table).
 - 2026-12-20: Feature 35: batch 12 (mental health and consent) drafted.
 - 2026-12-20: Feature 35: batch 11 (environment, bleeding and fluid loss) drafted.
 - 2026-12-20: Feature 35: batch 10 (birth and pregnancy) drafted.

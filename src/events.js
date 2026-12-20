@@ -8,6 +8,13 @@ import { state } from './state.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
 import { skillsClickActions, skillsInput, skillsChange } from './skillsEvents.js';
 import { learningClickActions, learningInput, learningChange } from './learningEvents.js';
+import {
+  runCodeClickActions,
+  runCodeInput,
+  runCodeChange,
+  isSavingByCode,
+  saveRunByCodeFrom,
+} from './runCodeEvents.js';
 import { renderLearningForm } from './views/learningLogView.js';
 import { renderSkillForm } from './views/skillsView.js';
 import { showLogin, showSignup, returnToTracker, route, refreshScreen } from './navigation.js';
@@ -320,12 +327,17 @@ async function saveRunForMenteeFrom(button, scenario, run, mentee) {
 /**
  * Saves the run with its debrief (ratings and notes), adds the ticked guidelines to Guidelines
  * to learn, says the score and how many guidelines fitted, and plays any streak power-up. A run
- * saved to a mentee goes to them instead (saveRunForMenteeFrom).
+ * saved to a mentee goes to them instead (saveRunForMenteeFrom), as does one saved to someone
+ * else by their run code (saveRunByCodeFrom, CS-B).
  */
 function saveScenarioDebrief(button) {
   const scenario = scenarioById(button.dataset.id);
   if (!scenario) return;
   const run = readDebrief();
+  if (isSavingByCode()) {
+    saveRunByCodeFrom(button, scenario, run, showRunSaved);
+    return;
+  }
   const mentee = byId('scenario-run-for')?.value;
   if (mentee) {
     saveRunForMenteeFrom(button, scenario, run, mentee);
@@ -664,6 +676,7 @@ const clickActions = {
   ...accountClickActions,
   ...skillsClickActions,
   ...learningClickActions,
+  ...runCodeClickActions,
   'switch-tracker': () => showLogin(),
   'show-signup': () => showSignup(),
   'signup-back': leaveSignup,
@@ -773,7 +786,8 @@ const clickActions = {
 
 /** Typing in the search box or in the notes. */
 function handleInput(event) {
-  if (skillsInput(event.target) || learningInput(event.target)) return;
+  if (skillsInput(event.target) || learningInput(event.target) || runCodeInput(event.target))
+    return;
   if (event.target.id === 'search-input') changeSearchText(event.target);
   if (event.target.dataset.picker) changePickerSearch(event.target);
   if (event.target.id === 'notes-input') {
@@ -785,7 +799,8 @@ function handleInput(event) {
 
 /** A quiz setting or a picker changed. */
 function handleChange(event) {
-  if (skillsChange(event.target) || learningChange(event.target)) return;
+  if (skillsChange(event.target) || learningChange(event.target) || runCodeChange(event.target))
+    return;
   if (event.target.dataset.setting) {
     saveQuizSetting(event.target.dataset.setting, event.target.value);
     // The practice level is also on the Medicine test screen: redraw whichever is open.
