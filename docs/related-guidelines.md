@@ -11,11 +11,13 @@ Ventricular Tachycardia because it writes "VT", not the title.
 Feature 35 replaces the automatic lists with lists drafted by AI and reviewed by people.
 
 **State (20 Dec 2026): calibration set agreed (3.8, 3.14, 2.1, 4.4, 5.5, 1.18 and 14.33); batch
-drafting agreed (RL-AW to RL-AZ).** Nothing in the app has changed yet. Claude drafted one guideline
-at a time with the owner; each correction became a principle or a worked example in the drafting
-guide below. The first batch draft, 3.9, is in `content/related-drafts/` (one file per batch); see "Batch drafting".
+drafting agreed (RL-AW to RL-AZ); the app side built (RL-BA to RL-BM), waiting for the owner on the
+preview.** The editor page reviews drafted lists, the daily sync copies agreed ones into
+`content/related-reviewed.js`, and a guideline's card shows its reviewed list; none is reviewed yet,
+so every card still shows the automatic five. Drafts are in `content/related-drafts/` (one file per
+batch); see "Batch drafting".
 
-## What a related list holds (planned)
+## What a related list holds
 
 - **Tiles: other guidelines, conditions only**, each with a short label and a one-line reason.
   There are three labels:
@@ -430,23 +432,63 @@ rests on, and a close-call or clinical-knowledge flag), the medicines row, the "
 reversal lines with their words, notes for the reviewer, the Left out list with reasons, and the
 cut order. `tests/relatedDrafts.test.js` (with `scripts/relatedCheck.js`) fails if a target does not
 exist, a label is unknown, a medicine without a page is unmarked, or any quoted words are not in
-their guideline (the fidelity check, RL-Z).
+their guideline (the fidelity check, RL-Z). After any change to a draft file, `node scripts/build-related-drafts.js`
+rebuilds `content/related-drafts/drafts.js`, which the editor page reads (the test fails while it is
+stale, RL-BJ).
 
-**Reviewing (RL-AY: the owner alone for now).** Planned in the editor page: each list drawn as the card
-learners will see (ED-G), with each tile's quoted words under it (tapping them opens the guideline
-there); Keep, Change or Remove on every tile and line, with no "approve all", so a list counts as
-reviewed only when every item has a choice; close calls first; "Left out by the draft" with its
-reasons and "Add as a tile" on each; "+ Add a guideline" (checked CPG number); and a verdict (Use as
-it is, Small changes, Needs redrafting) with "Anything unsafe or wrong?". A review is saved in the
-`edits` table as `related|<guideline id>` (today's daily sync drops kinds it does not know, so the
-live app is unaffected until the new sync is released).
+**Reviewing (RL-AY: the owner alone for now).** The editor page's Related lists section lists the
+batches in order with their progress ("Batch 1: dysrhythmias, 3 of 8 reviewed · 5 drafted so far";
+names and guidelines from `content/related-drafts/batches.js`, batch 0 being the worked examples,
+RL-BD) and opens each drafted list (`#r-<guideline id>`, `src/editor/relatedPage.js`). The screen
+shows, in order:
 
-**Into the app (RL-AZ).** The daily sync copies agreed lists into `content/related-reviewed.yaml`
-(the readable record) and `content/related-reviewed.js` (what the app loads). A guideline's card
-shows its reviewed list once agreed and released; guidelines not yet reviewed keep the automatic
-five from `content/related.js`, which also stays for the guideline quiz, the sort quiz and the
-editor's questions. Medicine pages switch only when every condition list is reviewed. When a CPG
-update removes the words a reason rests on, the list goes under "Needs review", as card edits do.
+- the draft's notes, then **close calls** in their own block, each with why it is close and its
+  choices (RL-BE);
+- the card as learners will see it (`src/views/relatedMarkup.js`, ED-G), with the choices applied:
+  a removed item faded and struck through, a changed one with its new label and reason. Under
+  each tile and line its quoted words, each naming its guideline, a word a CPG update removed
+  marked "No longer in 3.9" (not tappable, RL-BA; tiles and chips open the guideline in the study
+  app). Under each item **Keep, Change, Remove**; Change edits a tile's label and reason, a line's
+  reason, the reversal line's lead-in, or the medicines row as one per line (RL-BF);
+- **Left out by the draft**, each with its reason and "Add as a tile", and **+ Add a guideline**
+  (a CPG number, checked: it exists, is not this guideline, is not already a tile). An added tile
+  starts as Used together and needs a reason (RL-BG);
+- the **verdict** (Use as it is, Small changes, Needs redrafting), "Anything unsafe or wrong?",
+  Save review and Save and next (the next drafted list with no review).
+
+There is no "approve all": a list can be saved only when every item has a choice and every tile a
+reason, except with Needs redrafting, which needs a note instead (RL-BB). The review is saved in
+the `edits` table as `related|<guideline id>`: `{ kind: 'related', guideline, reviewer, at, verdict,
+note, list, choices, changes, added, draftKey, draft }`, where `list` is the final list in the draft
+format (without notes, left-out and cut order) and `draft` the draft it was made from (RL-BK). A
+list is agreed when saved with any verdict but Needs redrafting. The first screen lists a saved
+review under "Needs review" when its draft was redrafted since (`draftKey` differs) or when its
+list's quoted words are no longer all in their guidelines (`scripts/relatedCheck.js`); opening it
+and saving again settles it, and saving drops the words no longer found (RL-BG).
+
+**Into the app (RL-AZ).** Every morning `scripts/sync-edits.js` copies the related reviews into
+`content/related-reviewed.yaml` (the readable record: every review with its verdict and note, so a
+redraft can read why) and the agreed lists into `content/related-reviewed.js` (what the app loads:
+tiles, medicines, lines and reversal, without the quoted words). An agreed list whose quoted words
+are no longer all in their guidelines is left out of the app file and marked `waiting` in the
+record; that guideline shows the automatic five until the list is saved again (RL-BH).
+`tests/relatedReview.test.js` runs every list in the app file through `scripts/relatedCheck.js`, so
+a PDF update that removes words a published list quotes fails `npm run check` and waits for the
+owner; running `node scripts/sync-edits.js` on its branch takes the broken list out of the app file
+and lets it merge. A guideline's card shows its reviewed list once agreed and synced; guidelines
+not yet reviewed keep the automatic five from `content/related.js`, which also stays for the
+guideline quiz, the sort quiz and the editor's questions. Medicine pages switch only when every
+condition guideline (every guideline not numbered 14.x) has a reviewed list; their "Used in" row
+is built from the reviewed medicines rows (RL-BL).
+
+**The card (RL-BI).** The same card as before (Up next line, Add all, the ring and hint), then the
+tiles under small label headings in card order, each across the card with its number chip, title,
+status, reason and +; a tile resting on clinical knowledge only says so. Under the tiles,
+"Medicines used here" (chips that open the medicine page; a medicine with no page is a dashed chip
+marked "no medicine page"), "Not given here" lines (the medicine in bold, then the reason) and the
+reversal line (its lead-in, then the medicine's chip). A medicine page shows "Used in" (guideline
+chips), its few tiles, "Not given in" lines (the guideline, then the reason) and "Reverses" chips.
+A list with no tiles has no ring or hint.
 
 ## Evidence
 
@@ -729,3 +771,41 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
   agreed and released; unreviewed guidelines keep the automatic five; medicine pages switch when
   every condition list is reviewed. The options were B (switch everything at once) and C (hide the
   card on unreviewed guidelines).
+- RL-BA (Claude, 20 Dec 2026, building RL-AY): each item's quoted words are shown under it but are
+  not tappable, because the editor page cannot open a guideline's text (the owner's "if the editor
+  page can already open guidelines"); tiles and chips open the guideline in the study app in a new
+  tab instead.
+- RL-BB (Claude, 20 Dec 2026): Needs redrafting can be saved without a choice on every item but
+  needs a note saying what to redraft; the other verdicts need a choice on every item and a reason
+  on every tile.
+- RL-BC (Claude, 20 Dec 2026): the draft format for medicine pages: a "Not given in" line names its
+  guideline in `to`; a reversal line's `medicine` may be a list (the Reverses row), and its `reason`
+  is the lead-in on a guideline's card ("If opiates cause too much effect").
+- RL-BD (Claude, 20 Dec 2026): the seven worked examples are batch 0 in the editor page; they reach
+  the app only once written in the draft format and saved like any other list, so medicine pages
+  cannot switch before they are.
+- RL-BE (Claude, 20 Dec 2026): close calls come first in their own block, with their choices; in
+  the card they are marked "Close call" with the choice made, so each item is chosen in one place.
+- RL-BF (Claude, 20 Dec 2026): the medicines row is one item to Keep, Change or Remove; Change takes
+  one medicine per line, a medicine page by its CPG number or name, anything else shown as "no
+  medicine page".
+- RL-BG (Claude, 20 Dec 2026): a tile the reviewer adds, and an item whose quoted words a CPG update
+  removed and the reviewer saved again, rests on the reviewer's judgement (`byReviewer: true`, no
+  words needed by the check); saving drops the words no longer found.
+- RL-BH (Claude, 20 Dec 2026): an agreed list a CPG update broke is left out of the app by the
+  daily sync (automatic five meanwhile) and listed under Needs review, rather than kept live as a
+  card edit is, because its reasons point at words that are gone.
+- RL-BI (Claude, 20 Dec 2026): the reviewed card keeps the existing card's look (RG-A to RG-H);
+  label headings group the tiles, every tile spans the card with its reason, a clinical-knowledge
+  tile is marked so (principle 6), and "Not given here" lines are a bulleted list under one heading.
+- RL-BJ (Claude, 20 Dec 2026): the drafts are built into `content/related-drafts/drafts.js` by
+  `scripts/build-related-drafts.js` (a test fails while it is stale), and the batch table is
+  `content/related-drafts/batches.js`; both sit in the drafts folder so the app's "Update now"
+  download leaves them out.
+- RL-BK (Claude, 20 Dec 2026): the saved row keeps the whole draft and a `draftKey`; if the row would
+  pass the table's 20,000-character limit, the draft is kept without its notes, left-out list and
+  cut order, and `draftKey` still notices a redraft.
+- RL-BL (Claude, 20 Dec 2026): learners' "Used in" comes from the reviewed medicines rows; in the
+  editor page from agreed lists and, for the rest, their drafts; a medicine draft's `usedIn` is for
+  the reviewer only.
+- RL-BM (Claude, 20 Dec 2026): a batch's "reviewed" count includes lists saved as Needs redrafting.

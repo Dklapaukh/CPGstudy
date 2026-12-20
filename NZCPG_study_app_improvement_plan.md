@@ -86,7 +86,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
-| 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV: 3.8, 3.14, 2.1, 4.4, 5.5, 1.18, 14.33) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026): all 173 lists drafted in cluster order, the owner reviews; first draft 3.9 in `content/related-drafts/` (one file per batch); next, the rest of batch 1 and the editor-page review |
+| 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; waiting for the owner on the preview; drafting batches 1 to 20 goes on in `content/related-drafts/` |
 
 ### 8.2 Decisions
 
@@ -140,6 +140,19 @@ says it is done.
 17a. Done 11 Dec 2026: Claude added `all_mentor_links` and the owner's right to link anyone
     (`assign_mentor`, `unassign_mentor`) to the live Supabase through the owner's connector.
 17. Done 11 Dec 2026: the owner checked MV-N on the preview; released with item 18.
+
+**Reviewed related guidelines (feature 35)**
+
+30. Once the app side is on the preview: open the editor page on the preview
+    (https://dklapaukh.github.io/CPGstudy/preview/editor.html), sign in, open "Related lists",
+    then "3.9 Supraventricular Tachycardia". Check it reads well on your phone: close calls first,
+    the card as learners will see it, the quoted words under each tile, Keep / Change / Remove,
+    "Left out by the draft" and the verdict. Reviews saved there go into the live `edits` table but
+    reach learners only after "release" (the live app's daily copy ignores them until then; until
+    then the live editor page also lists each saved review under "Needs review" as a removed
+    question: ignore those rows, they go with the release). Review
+    lists whenever convenient (RL-AX); after the release, each agreed list shows on its guideline
+    the next morning.
 
 **Skills log (feature 30)**
 
@@ -371,10 +384,14 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    later.
 
 8. Reviewed related guidelines (feature 35, `docs/related-guidelines.md`): calibration done and
-   batch drafting agreed 20 Dec 2026 (RL-AW to RL-AZ): every list drafted in the cluster order of
-   its "Batch drafting" table without waiting for review, the owner reviewing alone in the editor
-   page. Done: 3.9 in `content/related-drafts/` (one file per batch), checked by `tests/relatedDrafts.test.js`.
-   Next: the rest of batch 1, the editor-page review section, then batches 2 to 20.
+   batch drafting agreed 20 Dec 2026 (RL-AW to RL-AZ). App side built 20 Dec 2026 (RL-BA to RL-BM):
+   the editor page's Related lists section (batches with progress, each draft reviewed item by item,
+   saved as `related|<id>` in the `edits` table), the daily sync writing agreed lists to
+   `content/related-reviewed.yaml` and `.js`, and the reviewed Related guidelines card (no list is
+   reviewed yet, so every card still shows the automatic five). Waiting for the owner on the
+   preview; the sync's new files reach `main` only with "release". Next: the rest of the batches in
+   `content/related-drafts/` (rebuild `drafts.js` after each), the seven worked examples written in
+   the draft format as batch 0 (RL-BD), then the owner's review.
 
 9. Skills log (feature 30, `docs/skills-log.md`): built on `dev` 17 Dec 2026 (form A, tracker C,
    SK-L to SK-V), then the same day the additions from the logbook research (SK-W to SK-AE:

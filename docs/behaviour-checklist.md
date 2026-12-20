@@ -63,6 +63,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Related guidelines (at most 5) show under a guideline as tiles with round number chips, an "Up
   next" line and a Done ring that counts (RG-A to RG-C); the + icons (✓ once listed, filling like Done; tapping it removes it, RG-F), "Add all", ticking off and emptying work; the progress card has a "Learn next · n of 10" row.
   The Learn next screen has its title and tab bar, and "Add a guideline" adds from a picker (UR-H).
+- A guideline with a reviewed list (feature 35, `tests/app.test.js`) shows it in place of the
+  automatic five: tiles under Used together, Can look like this and Similar, each with its reason
+  (a clinical-knowledge tile marked); medicine chips that open the medicine (no-page ones marked);
+  "Not given here" lines; the reversal line; "Add all" adds the tiles. A medicine page keeps the
+  automatic five until every condition guideline has a reviewed list (RL-AZ).
 - Guideline text: a point's › is a coloured arrow with no circle, level with the point's middle
   (RG-D, RG-G).
 - Settings › General (SR-A): APPEARANCE, STUDY, PEOPLE, ACCOUNT headings; Theme and Text size
@@ -125,7 +130,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   each tap); each day says On or Off; the line under it says where today falls (`tests/app.test.js`).
 - Editor page (`tests/editor.test.js`): sign in, tap a text to edit it, Edit all, leave out,
   undo; scenarios edited in place, new and deleted; a benchmark set changed and reset; no job sections; Needs
-  review after a guidelines change.
+  review after a guidelines change. Related lists (`tests/relatedEditor.test.js`): batches with
+  "n of N reviewed"; a list drawn as the learner card with close calls first and quoted words;
+  saving refused without a verdict and a choice on every item; Keep, Change (label and reason),
+  Remove, Add as a tile and + Add a guideline (checked); saved as `related|<id>`; a redrafted list
+  under Needs review. Daily copy and fidelity check: `tests/relatedReview.test.js`.
 - Anonymised jobs (`tests/app.test.js`): hidden in Activities while the addresses are
   placeholders; `#jobs` is gone. Once the real addresses are in `src/constants.js`, by hand:
   the row and the Add a job link appear and open the SharePoint page and work form in a new tab.
