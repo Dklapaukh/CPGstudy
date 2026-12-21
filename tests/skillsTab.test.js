@@ -119,24 +119,22 @@ test('skills are chosen on a page of cards by group, then stepped (SK-T)', async
       'Trauma',
       'Pain and sedation',
       'Birth and newborn',
+      'Medical and assessment',
     ],
   );
   assert.equal($$('.skills-group[open]').length, 0, 'the groups start folded (SK-AJ)');
-  assert.ok($('[data-skill="io"] .skills-card-icon'), 'each card has its icon');
-  assert.notEqual(
-    $('[data-skill="io"] .skills-card-icon').innerHTML,
-    $('[data-skill="iv"] .skills-card-icon').innerHTML,
-    'each skill its own icon, even in one group (SK-AJ)',
-  );
+  assert.equal($$('.skills-cards svg').length, 0, 'the cards have no icons (SK-AU)');
+  assert.equal($('.skills-form__title').textContent, 'Choose skills and techniques');
+  assert.match($('[data-skill="valsalva"]').textContent, /Valsalva manoeuvre/);
   await tap($('[data-action="skills-toggle-skill"][data-skill="io"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
   assert.equal($('[data-skill="io"]').getAttribute('aria-pressed'), 'true');
   assert.equal($('[data-skill="bvm"]').getAttribute('aria-pressed'), 'false', 'tapped again: out');
-  assert.match($('.skills-done-bar').textContent, /1 skill chosen/);
+  assert.match($('.skills-done-bar').textContent, /1 chosen/);
   assert.match(
     withText('.skills-group > summary', 'Circulation').textContent,
-    /1 of 3/,
+    /1 of 4/,
     'a folded group says how many are chosen',
   );
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
@@ -285,7 +283,7 @@ test('the Skills home: next up, recent entries and the menu, no totals (SK-AI, S
   assert.equal($('.skills-layouts'), null, 'no layout switch: Focus only');
   assert.ok($('.skills-next'), 'next up first');
   assert.equal($$('#skills-recent-title + .skills-list .skills-entry').length, 1);
-  await tap(withText('.skills-menu-row', 'All skills'));
+  await tap(withText('.skills-menu-row', 'All skills and techniques'));
   const row = withText('.skills-row', 'IO access');
   assert.match(row.textContent, /1 done/);
   assert.match(row.textContent, /today/);
@@ -346,7 +344,7 @@ test('a finished scenario offers a prefilled Scenario entry, talked through (SK-
   assert.match($('#scenario-queue-message').textContent, /skills log/);
   location.hash = 'skills';
   await sleep(30);
-  await tap(withText('.skills-menu-row', 'All skills'));
+  await tap(withText('.skills-menu-row', 'All skills and techniques'));
   assert.match(withText('.skills-row', 'Splinting').textContent, /1 talked through/);
   await tap($('[data-action="skills-page"][data-page=""]'));
 });
@@ -446,7 +444,7 @@ test('who did each skill; on care opens Supervised, offsider opens Mentoring (ow
     ],
   );
   assert.equal(saved.mentoring, true);
-  await tap(withText('.skills-menu-row', 'All skills'));
+  await tap(withText('.skills-menu-row', 'All skills and techniques'));
   await tap($('[data-action="skills-filter"][data-type="job"]'));
   const bvm = withText('.skills-row', 'BVM');
   assert.ok(bvm, 'supervising counts as done on a patient');
@@ -521,4 +519,18 @@ test('the medicines follow the ATP being studied to, set in Settings (AC-J)', as
   choose($('#settings-practice-level'), '');
   location.hash = 'skills';
   await sleep(30);
+});
+
+test('a scenario leaves out techniques its guidelines only sometimes need (SK-AU)', async () => {
+  location.hash = 'scenario-birth-in-the-bathroom';
+  await sleep(30);
+  await tap($('[data-action="scenario-finish"]'));
+  await tap($('[data-action="scenario-finish-save"]'));
+  const celebration = $('.streak-celebration__button');
+  if (celebration) await tap(celebration);
+  await tap($('#scenario-what-next [data-action="skills-from-scenario"]'));
+  const names = $('.skills-items').textContent;
+  assert.match(names, /Assisting a birth/);
+  assert.match(names, /Newborn resuscitation/);
+  assert.doesNotMatch(names, /dystocia|Breech|prolapse/, 'the learner adds one if it came up');
 });

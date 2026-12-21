@@ -1,16 +1,18 @@
 /*
- * The skills log's editable lists (feature 30, docs/skills-log.md): the skills a learner can log
+ * The skills log's editable lists (feature 30, docs/skills-log.md): the skills and techniques a learner can log
  * and the tracker's nudge periods. Kept as content, not code, so the editor page can change them
  * later (SK-N, SK-O; plan 8.5). Each skill is { id, name, guideline, group, level }:
  *   id         never changes once used (saved entries point at it)
  *   guideline  the CPG it links to ('' when no one guideline covers it)
  *   group      one of skillGroups: the heading and icon it is shown under when choosing
  *   level      the lowest practice level in 1.1 that may do it ('all' for every level)
+ *   situational  true when its guideline only calls for it in some cases: left out when a verbal
+ *              scenario fills in an entry, for the learner to add (SK-AU)
  * A skill's suggested practice target (SK-Z) is in practiceTargets below, in months.
- * The 1.1 rows come first, then everyday skills every level does (SK-O).
+ * The 1.1 rows come first, then everyday skills every level does (SK-O), then techniques the
+ * guidelines describe (SK-AU).
  */
-// The groups the skills are shown in when choosing (SK-T), in order; each has its own icon
-// (src/views/skillsPickerView.js).
+// The groups the skills are shown in when choosing (SK-T), in order.
 export const skillGroups = [
   { id: 'airway', name: 'Airway and breathing' },
   { id: 'circulation', name: 'Circulation and access' },
@@ -18,6 +20,7 @@ export const skillGroups = [
   { id: 'trauma', name: 'Trauma' },
   { id: 'pain', name: 'Pain and sedation' },
   { id: 'birth', name: 'Birth and newborn' },
+  { id: 'medical', name: 'Medical and assessment' },
 ];
 
 export const skillsList = [
@@ -118,6 +121,257 @@ export const skillsList = [
     name: 'Newborn resuscitation',
     guideline: 'cpg-7-3',
     group: 'birth',
+    level: 'all',
+  },
+  // Techniques the guidelines describe (SK-AU).
+  {
+    id: 'back-blows',
+    name: 'Back blows and chest thrusts',
+    guideline: 'cpg-2-3',
+    group: 'airway',
+    level: 'all',
+  },
+  {
+    id: 'stoma',
+    name: 'Tracheostomy and stoma care',
+    guideline: 'cpg-2-8',
+    group: 'airway',
+    level: 'all',
+  },
+  {
+    id: 'two-person-bvm',
+    name: 'Two-person BVM ventilation',
+    guideline: 'cpg-12-10',
+    group: 'airway',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'chest-seal',
+    name: 'Chest seal',
+    guideline: 'cpg-4-23',
+    group: 'airway',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'valsalva',
+    name: 'Valsalva manoeuvre',
+    guideline: 'cpg-3-9',
+    group: 'cardiac',
+    level: 'all',
+  },
+  {
+    id: 'ap-pads',
+    name: 'Anterior/posterior pad placement',
+    guideline: 'cpg-3-14',
+    group: 'cardiac',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'dsd',
+    name: 'Double sequential defibrillation (if trained)',
+    guideline: 'cpg-3-14',
+    group: 'cardiac',
+    level: 'Paramedic',
+    situational: true,
+  },
+  {
+    id: 'v4r',
+    name: 'V4R ECG',
+    guideline: 'cpg-3-2',
+    group: 'cardiac',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'picc',
+    name: 'Using a PICC line',
+    guideline: 'cpg-12-11',
+    group: 'circulation',
+    level: 'Paramedic',
+    situational: true,
+  },
+  {
+    id: 'wound-packing',
+    name: 'Wound packing',
+    guideline: 'cpg-4-23',
+    group: 'trauma',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'pelvic-splint',
+    name: 'Pelvic splint',
+    guideline: 'cpg-4-23',
+    group: 'trauma',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'fracture-realign',
+    name: 'Realigning a fracture',
+    guideline: 'cpg-4-11',
+    group: 'trauma',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'patella',
+    name: 'Patella relocation',
+    guideline: 'cpg-4-12',
+    group: 'trauma',
+    level: 'all',
+  },
+  {
+    id: 'shoulder',
+    name: 'Shoulder relocation',
+    guideline: 'cpg-4-13',
+    group: 'trauma',
+    level: 'all',
+  },
+  { id: 'digit', name: 'Digit relocation', guideline: 'cpg-4-14', group: 'trauma', level: 'all' },
+  {
+    id: 'c-spine-clear',
+    name: 'Clearing the cervical spine',
+    guideline: 'cpg-4-17',
+    group: 'trauma',
+    level: 'all',
+  },
+  {
+    id: 'amputation',
+    name: 'Care of an amputated part',
+    guideline: 'cpg-4-19',
+    group: 'trauma',
+    level: 'all',
+  },
+  {
+    id: 'burn-cooling',
+    name: 'Burn cooling and dressing',
+    guideline: 'cpg-4-4',
+    group: 'trauma',
+    level: 'all',
+  },
+  {
+    id: 'eye-irrigation',
+    name: 'Eye irrigation',
+    guideline: 'cpg-4-20',
+    group: 'trauma',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'wound-irrigation',
+    name: 'Wound irrigation and skin tears',
+    guideline: 'cpg-4-21',
+    group: 'trauma',
+    level: 'all',
+  },
+  {
+    id: 'ring-block',
+    name: 'Digital ring block',
+    guideline: 'cpg-1-18',
+    group: 'pain',
+    level: 'Paramedic',
+    situational: true,
+  },
+  {
+    id: 'shoulder-dystocia',
+    name: 'Shoulder dystocia manoeuvres',
+    guideline: 'cpg-8-7',
+    group: 'birth',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'breech',
+    name: 'Breech birth',
+    guideline: 'cpg-8-7',
+    group: 'birth',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'cord-prolapse',
+    name: 'Cord prolapse positioning',
+    guideline: 'cpg-8-7',
+    group: 'birth',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'uterine-massage',
+    name: 'Uterine massage',
+    guideline: 'cpg-8-2',
+    group: 'birth',
+    level: 'all',
+  },
+  {
+    id: 'bimanual',
+    name: 'Bimanual compression of the uterus',
+    guideline: 'cpg-8-2',
+    group: 'birth',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'cord-clamp',
+    name: 'Clamping and cutting the cord',
+    guideline: 'cpg-8-6',
+    group: 'birth',
+    level: 'all',
+  },
+  {
+    id: 'uterus-tilt',
+    name: 'Left tilt and displacing the uterus',
+    guideline: 'cpg-8-3',
+    group: 'birth',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'epley',
+    name: 'Epley manoeuvre',
+    guideline: 'cpg-13-9',
+    group: 'medical',
+    level: 'all',
+    situational: true,
+  },
+  {
+    id: 'catheter-flush',
+    name: 'Urinary catheter flush',
+    guideline: 'cpg-12-2',
+    group: 'medical',
+    level: 'all',
+  },
+  {
+    id: 'rapid-cooling',
+    name: 'Rapid cooling',
+    guideline: 'cpg-11-3',
+    group: 'medical',
+    level: 'all',
+  },
+  {
+    id: 'hypothermia-wrap',
+    name: 'Hypothermia wrap',
+    guideline: 'cpg-11-4',
+    group: 'medical',
+    level: 'all',
+  },
+  {
+    id: 'de-escalation',
+    name: 'De-escalation and safe restraint',
+    guideline: 'cpg-5-1',
+    group: 'medical',
+    level: 'all',
+  },
+  { id: 'fast', name: 'FAST assessment', guideline: 'cpg-12-6', group: 'medical', level: 'all' },
+  {
+    id: 'verify-death',
+    name: 'Verification of death',
+    guideline: 'cpg-1-15',
+    group: 'medical',
     level: 'all',
   },
 ];

@@ -186,14 +186,14 @@ function openNewEntry(button) {
 /**
  * "Log it in Skills" after a scenario run (SK-B): a Scenario entry with the scenario's guidelines
  * linked and the listed skills of those guidelines marked talked through (SK-Q, the scenarios
- * list no skills of their own); the learner removes any not covered. The run's struggled
+ * list no skills of their own), but for situational ones (SK-AU); the learner removes any not covered. The run's struggled
  * guidelines are its guidelines to learn (SK-AL).
  */
 function logScenario(button) {
   const scenario = scenarioById(button.dataset.id);
   if (!scenario) return;
   const skillIds = skillsList
-    .filter((skill) => scenario.guidelines.includes(skill.guideline))
+    .filter((skill) => !skill.situational && scenario.guidelines.includes(skill.guideline))
     .map((skill) => skill.id);
   startDraft({
     type: ENTRY_TYPE.SCENARIO,

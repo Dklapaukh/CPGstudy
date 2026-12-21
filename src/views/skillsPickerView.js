@@ -1,22 +1,21 @@
 /*
  * Choosing skills and medicines in the skills log's entry form (feature 30, docs/skills-log.md):
- * the skills as a full page of cards with icons, by group (SK-T), and the medicines drug first,
+ * the skills as a full page of cards, by group (SK-T), and the medicines drug first,
  * then the indication (SK-U). Drawn from state.skillDraft and the picker search text.
  * Depends on state.js, guidelines.js, logic.js, skillsLog.js, skillsLogState.js, content/skills-log.js.
  */
 import { state } from '../state.js';
 import { guidelineById } from '../guidelines.js';
-import { escapeHtml, plural } from '../logic.js';
+import { escapeHtml } from '../logic.js';
 import { skillKey } from '../skillsLog.js';
 import { drugChoices, drugById, doseLevel } from '../skillsLogState.js';
 import { skillsList, skillGroups } from '../../content/skills-log.js';
-import { skillIconHtml } from './skillIcons.js';
 
-/** One skill as a card: its own icon (SK-AJ) and its name; pressed when chosen (tapping toggles). */
+/** One skill as a card: its name; pressed when chosen (tapping toggles). */
 function skillCardHtml(skill, chosen) {
   const pressed = chosen.includes(skill.id);
   return `<li><button class="skills-card-button" type="button" data-action="skills-toggle-skill"
-    data-skill="${skill.id}" aria-pressed="${pressed}">${skillIconHtml(skill)}<span>${escapeHtml(
+    data-skill="${skill.id}" aria-pressed="${pressed}"><span>${escapeHtml(
       skill.name,
     )}</span></button></li>`;
 }
@@ -62,18 +61,18 @@ export function skillsPageHtml(draft) {
     .join('');
   const typed = search
     ? `<button class="skills-chip" type="button" data-action="skills-add-free-skill">+ Add
-        “${escapeHtml(search)}” as a skill not on the list</button>`
+        “${escapeHtml(search)}” as a skill or technique not on the list</button>`
     : '';
   const count = draft.skills.length;
   return `<button class="back-link back-link--button" type="button" data-action="skills-picker"
     data-picker="skill">‹ Back to the entry</button><main class="page-padding skills-screen skills-skill-page">
-    <h1 class="skills-form__title">Choose skills</h1>
+    <h1 class="skills-form__title">Choose skills and techniques</h1>
     <input class="text-input picker-search" id="skills-skill-search" type="search"
       autocomplete="off" data-picker="skills-skill" value="${escapeHtml(search)}"
-      aria-label="Search skills" placeholder="Search skills">
-    ${groups || '<p class="skills-note">No listed skill matches.</p>'}${typed}
+      aria-label="Search skills and techniques" placeholder="Search skills and techniques">
+    ${groups || '<p class="skills-note">Nothing on the list matches.</p>'}${typed}
     <div class="skills-done-bar"><button class="skills-save" type="button" data-action="skills-picker"
-      data-picker="skill">Done${count ? ` · ${plural(count, 'skill')} chosen` : ''}</button></div>
+      data-picker="skill">Done${count ? ` · ${count} chosen` : ''}</button></div>
     </main>`;
 }
 

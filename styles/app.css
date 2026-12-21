@@ -5228,13 +5228,24 @@ div.today-study {
 }
 .skills-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
 .skills-heading h1 {
+  flex: 1 1 7rem;
   margin: 0;
   font-size: 1.5rem;
+}
+/* The narrowest phones: the title on its own line, its buttons below. */
+@media (max-width: 340px) {
+  .skills-heading h1 {
+    flex-basis: 100%;
+  }
+  .skills-heading {
+    justify-content: flex-start;
+  }
 }
 .skills-form__title {
   margin: 0.8rem 0 0;
@@ -5713,13 +5724,10 @@ section > .skills-small-button {
 }
 .skills-card-button {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem;
+  align-items: center;
   width: 100%;
   height: 100%;
-  min-height: 92px;
+  min-height: 56px;
   padding: 0.75rem;
   border-radius: var(--radius-card);
   border: 1.5px solid var(--pill-border);
@@ -5744,17 +5752,9 @@ section > .skills-small-button {
   resize: vertical;
   font: inherit;
 }
-.skills-card-icon {
-  width: 28px;
-  height: 28px;
-  color: var(--family-guidelines-text);
-}
 .skills-card-button[aria-pressed='true'] {
   border-color: var(--colour-green);
   background: var(--colour-green-soft);
-  color: var(--colour-accent-text);
-}
-.skills-card-button[aria-pressed='true'] .skills-card-icon {
   color: var(--colour-accent-text);
 }
 .skills-card-button[aria-pressed='true'] span::before {
@@ -5811,9 +5811,8 @@ section > .skills-small-button {
 }
 
 /* ---------- Skills log additions (SK-W to SK-AE) ---------- */
-.skills-heading .skills-small-button {
-  margin-left: auto;
-  margin-right: 0.5rem;
+.skills-heading button {
+  white-space: nowrap;
 }
 .skills-levels {
   margin: 0.4rem 0;

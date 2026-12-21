@@ -57,8 +57,8 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - **Skills**: "Choose skills ›", which opens a page of its own: a search box, then the groups (no
   Recent group since SK-AN), folded at
   first to their name and count ("Circulation and access · 1 of 3" once one is chosen), open
-  while searching or once tapped (SK-AJ). Each listed skill is a card with its own icon
-  (`src/views/skillIcons.js`; a typed skill has its group's), two to a row; tap any
+  while searching or once tapped (SK-AJ). Each listed skill is a card with its
+  name only (no icons since SK-AU), two to a row; tap any
   number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each:
   on a Job, Done by (Me · the second person's name, or "Crewmate"), attempts (− and +),
   Successful, How (when it has steps; an in-line list that starts open and folds once one is picked, SK-AS) and an "Add note" box (kept as `complication`). A Scenario's
@@ -137,16 +137,18 @@ The pages:
 
 After the learner saves their own scenario run (not one saved to a mentee), What next offers
 "Log it in Skills": a Scenario entry with the scenario's guidelines linked and the listed skills
-of those guidelines marked talked through, to remove any not covered.
+of those guidelines marked talked through, to remove any not covered. A skill marked
+`situational` in the list is left out, for the learner to add if it came up (SK-AU).
 
-## The skills list (SK-O)
+## The skills and techniques list (SK-O, SK-AU)
 
 `content/skills-log.js`: the non-medicine rows of the 1.1 table (laryngoscopy, PEEP, SGA, CPAP,
 IO, IV, manual defibrillation, synchronised cardioversion, needle decompression, finger
 thoracostomy, cricothyroidotomy, intubation, fascia iliaca block, pacing, procedural
 dissociation, RSI, mechanical ventilation) and everyday skills (CPR, BVM, 12-lead ECG,
 splinting, C-spine immobilisation, haemorrhage control, assisting a birth, newborn
-resuscitation), each linked to its guideline. A skill's id never changes once used. Editors will
+resuscitation), then 35 techniques the guidelines describe (SK-AU: Valsalva, the birth emergencies,
+relocations and so on, with a seventh group, Medical and assessment), each linked to its guideline. A skill's id never changes once used. Editors will
 change the list and the nudge periods on the reworked editor page (plan 8.5 item 7).
 
 ## Who did a skill, and how (SK-W, SK-Y, SK-AQ)
@@ -563,3 +565,14 @@ with "; "; an entry saved with one domain reads back).
   plus fixed. Claude: the section takes the place of the "Add a debrief" switch, so there is still
   one way in; it needs no second person; sharing is its own switch, off at first, so notes written
   for yourself never go to anyone by adding a person.
+- SK-AU (owner, 22 Dec 2026): "change skills to skills and techniques", with what the guidelines
+  describe and the list lacked "like the Valsalva manoeuvre and techniques for birthing
+  complications". Claude proposed 38; the owner left out capnography, wrist, knee or ankle
+  relocation, and nose compression and nasal tamponade. The full name is on the page titles, the
+  form and the choosing page; the bottom tab stays "Skills" (rejected: the full name on the tab in
+  small text over two lines). Birth in the bathroom's entry is not to fill in shoulder dystocia,
+  breech and cord prolapse, as "the scenario doesn't require all three". Claude: the same for every
+  technique its guideline calls for only in some cases (`situational`), such as double sequential
+  defibrillation; controlled cord traction left out (8.2: on urgent clinical advice only). "Remove
+  all the icons from skills and techniques": the cards' icons (SK-AJ) are gone; the tab's icon and
+  the marks for done, practised and talked through stay, as they carry meaning.

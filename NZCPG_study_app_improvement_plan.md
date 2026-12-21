@@ -81,7 +81,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills · Mentoring, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-AS; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-AU; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
 | 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
@@ -184,6 +184,11 @@ says it is done.
     logs and Mentoring › Debriefs, and is there without accepting. (e) Mentoring › Debriefs, "+ Add
     a debrief": the same form. (f) "Share the sign-up link" opens the phone's share sheet. Say
     "release" when happy, or send notes.
+36. On the preview, on a phone (SK-AU): (a) Skills tab: the title reads "Skills and techniques".
+    (b) + Log › Choose skills and techniques: no icons; search "valsalva"; open Birth and newborn
+    and Medical and assessment and check the names read as your crews would say them. (c) Run Birth
+    in the bathroom, Finish, save, "Log it in Skills": no dystocia, breech or cord prolapse filled
+    in. Say "release" when happy, or what to change.
 29. On the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone, the
     changes from your preview notes (SK-AF to SK-AN, AC-J):
     - Activities shows "Verbal scenarios"; the Skills form's switch reads Job · Simulation ·
@@ -205,7 +210,7 @@ says it is done.
       reopen the entry: the note is still there.
     - Skills tab: the Focus layout only (no switch, no Done/Practised/Talked through totals):
       Next up, Recent, then the menu rows, each opening a page with "‹ Skills".
-    - + Log › Choose skills: the groups start folded; each skill has its own icon. No "Clinical
+    - + Log › Choose skills: the groups start folded. No "Clinical
       desk called" under Patient. "Additional notes" at the bottom (every entry type): type
       something, save, reopen the entry and check it is still there.
     - + Log a Job: the patient comes first, each choice on one row (tap Child: Years shows on a
@@ -447,7 +452,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    the guidelines' arrow, picker pages, the lesson for the team) and a second person on a Job
    (SK-AR: found by name or whole email, a sign-up link, offered their copy to add), and the
    notes on those (SK-AS: one form for jobs and debriefs, a folded Debrief section on every Job
-   (SK-AT), shift-colour search, in-line lists that start open, sliding bars): on `dev`, waiting for 8.4 item 35 and "release"
+   (SK-AT), shift-colour search, in-line lists that start open, sliding bars): then 35 techniques
+   from the guidelines, the name Skills and techniques and no card icons (SK-AU, 22 Dec):
+   on `dev`, waiting for 8.4 items 35 and 36 and "release"
    (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
 

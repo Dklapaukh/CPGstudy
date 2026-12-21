@@ -121,7 +121,6 @@
     "src/views/settingsGroup.js",
     "src/views/settingsView.js",
     "src/views/signupView.js",
-    "src/views/skillIcons.js",
     "src/views/skillsPickerView.js",
     "src/views/skillsView.js",
     "src/views/sortDrag.js",

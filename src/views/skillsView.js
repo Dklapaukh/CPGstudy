@@ -172,7 +172,7 @@ export function allSkillsHtml(activity) {
     ? rows.map(([key, record]) => skillRowHtml(key, record)).join('')
     : '<li class="empty-message">Nothing of this type logged yet.</li>';
   return `<section aria-labelledby="skills-all-title"><h2 class="skills-label"
-    id="skills-all-title">All skills</h2>${filterHtml()}<ul class="skills-list">${list}</ul></section>`;
+    id="skills-all-title">All skills and techniques</h2>${filterHtml()}<ul class="skills-list">${list}</ul></section>`;
 }
 
 /** One saved entry in the list: date, type and what was logged; tapping opens it. */
@@ -221,9 +221,9 @@ export function entriesHtml(entries) {
 
 /** The first visit: what the tab is for, and the button to start. */
 export const emptyHtml =
-  () => `<div class="skills-card skills-empty"><p>Log the skills you do on jobs,
+  () => `<div class="skills-card skills-empty"><p>Log the skills and techniques you use on jobs,
     practise on a manikin or talk through in a verbal scenario. The tracker counts each kind apart and
-    tells you when a skill could do with a refresh.</p></div>`;
+    tells you when one could do with a refresh.</p></div>`;
 
 /** The line at the top after a save, and an unfinished entry to go back to. */
 export function noticesHtml() {
@@ -301,7 +301,7 @@ export function renderSkills() {
     ? `${page}${tabBarHtml(TAB.SKILLS)}`
     : `<header class="home-header">${topBarHtml()}</header>
     <main class="page-padding skills-screen skills-home">
-    <div class="skills-heading"><h1>Skills</h1>${repeat}<button class="skills-log-button" type="button"
+    <div class="skills-heading"><h1>Skills and techniques</h1>${repeat}<button class="skills-log-button" type="button"
       data-action="skills-log-new">+ Log</button></div>
     ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : `${emptyHtml()}${learningCardHtml()}`}</main>${tabBarHtml(TAB.SKILLS)}`;
   state.skillsMessage = '';
@@ -608,13 +608,13 @@ function skillsSectionHtml(draft) {
   const items = draft.skills.map((item, index) => skillItemHtml(item, index, draft)).join('');
   const count = draft.skills.length ? `${draft.skills.length} chosen` : '';
   const choose = openRowHtml(
-    'Choose skills',
+    'Choose skills and techniques',
     '',
     'data-action="skills-picker" data-picker="skill" data-accent',
   );
   return sectionHtml(
     'skills-form-skills',
-    'Skills',
+    'Skills and techniques',
     count,
     `${items ? `<ul class="skills-items">${items}</ul>` : ''}${choose}`,
   );

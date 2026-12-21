@@ -90,7 +90,7 @@ export function targetsHtml(activity) {
   const count = Object.keys(targets).length;
   return foldHtml('targets', 'Practice targets', count ? `${count} set` : 'optional', () => {
     const statuses = targetStatus(activity, targets, Date.now());
-    return `<p class="skills-note">Choose how often you want to practise a skill (on a job, a manikin or
+    return `<p class="skills-note">Choose how often you want to practise a skill or technique (on a job, a manikin or
       supervising). When one is due it shows under Worth a refresh.</p><ul class="skills-targets">${skillsList
         .map((skill) => targetRowHtml(skill, targets, statuses))
         .join('')}</ul>`;
@@ -134,8 +134,8 @@ function numbersTableHtml(entries) {
         <td>${percentOf(row.successes, row.times)}</td><td>${percentOf(row.firstTime, row.times)}</td></tr>`,
     )
     .join('');
-  if (!rows) return '<p class="skills-note">No skills attempted in this range.</p>';
-  return `<table class="skills-table"><thead><tr><th scope="col">Skill</th><th scope="col">Times</th>
+  if (!rows) return '<p class="skills-note">Nothing attempted in this range.</p>';
+  return `<table class="skills-table"><thead><tr><th scope="col">Skill or technique</th><th scope="col">Times</th>
     <th scope="col">Successful</th><th scope="col">First attempt</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 

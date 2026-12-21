@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-22: Skills is titled "Skills and techniques" (tab unchanged), with 35 techniques added from the guidelines and no
+  card icons; a scenario's entry leaves out those only sometimes needed (SK-AU).
 - 2026-12-21: Every Job has a folded, optional Debrief section, with "Share with" for a second person (SK-AT); fixed the
   Outcome row's overlapping text, the gap under "All medicines" and the off-centre plus on Mentoring's Debriefs card.
 - 2026-12-21: Skills log: one form for jobs and debriefs, with "Add a debrief" for any second person; the search lists

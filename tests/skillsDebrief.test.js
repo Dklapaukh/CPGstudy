@@ -221,7 +221,7 @@ test('the new debrief is in the mentee’s own log: IO done, CPR observed', asyn
   assert.match(newest.textContent, /IO access, CPR/);
   assert.match(newest.textContent, /Debrief with Dana/);
   assert.doesNotMatch(newest.textContent, /Confirmed/);
-  await tap(withText('.skills-menu-row', 'All skills'));
+  await tap(withText('.skills-menu-row', 'All skills and techniques'));
   assert.match(
     withText('.skills-row', 'CPR').textContent,
     /practised/i,

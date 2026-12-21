@@ -172,7 +172,7 @@ function debriefLogHtml(item, view, isPrinted) {
   // Additional notes and the lesson for the team, when written (SK-AS).
   const text = (heading, value) =>
     textOf(value) ? `<h4>${heading}</h4>${paragraphs(textOf(value))}` : '';
-  return `<p class="ms-muted">On care: ${escapeHtml(sideName(log.onCare, view, isPrinted))}</p>${skills ? `<h4>Skills</h4><ul class="ms-skills">${skills}</ul>` : ''}${
+  return `<p class="ms-muted">On care: ${escapeHtml(sideName(log.onCare, view, isPrinted))}</p>${skills ? `<h4>Skills and techniques</h4><ul class="ms-skills">${skills}</ul>` : ''}${
     meds ? `<h4>Medicines</h4><ul class="ms-skills">${meds}</ul>` : ''
   }${text('Additional notes', log.notes)}${text('Lesson for the team', log.lesson)}`;
 }

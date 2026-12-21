@@ -6,7 +6,7 @@
  * learningLogState.js, skillsView.js, skillsExtrasView.js, content/skills-log.js and constants.js.
  */
 import { state } from '../state.js';
-import { escapeHtml, plural } from '../logic.js';
+import { escapeHtml } from '../logic.js';
 import { needsAttention } from '../skillsLog.js';
 import { logSettings } from '../skillsLogState.js';
 import { apcYearOf, entriesInYear, yearTotals, hoursText } from '../learningLog.js';
@@ -28,7 +28,10 @@ import { FOCUS_RECENT, LEARNING_HASH } from '../constants.js';
 /** What each page is called, and draws. */
 const PAGES = {
   refresh: { title: 'Worth a refresh', body: (entries, activity) => nudgesHtml(activity) },
-  skills: { title: 'All skills', body: (entries, activity) => allSkillsHtml(activity) },
+  skills: {
+    title: 'All skills and techniques',
+    body: (entries, activity) => allSkillsHtml(activity),
+  },
   entries: {
     title: 'Your entries',
     body: (entries) => `${filterHtml()}${entriesHtml(entries)}`,
@@ -60,7 +63,7 @@ function summaries(entries, activity) {
   const year = yearTotals(entriesInYear(learningEntries(), apcYearOf(Date.now())));
   return {
     refresh: nudges.length ? `${nudges.length} due` : 'All caught up',
-    skills: plural(Object.keys(activity).length, 'skill'),
+    skills: `${Object.keys(activity).length} logged`,
     entries: entriesText(entries.length),
     stats: 'Success and entries per month',
     gaps: `${gapCount(entries)} guidelines`,
@@ -95,7 +98,7 @@ const recentHtml = (entries) => `<section aria-labelledby="skills-recent-title">
 function menuHtml(entries, activity) {
   const lines = summaries(entries, activity);
   const rows = [
-    ['skills', 'All skills'],
+    ['skills', 'All skills and techniques'],
     ['entries', 'All entries'],
     ['stats', 'Your numbers'],
     ['gaps', 'Not met yet'],
