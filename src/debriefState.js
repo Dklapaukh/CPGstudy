@@ -117,9 +117,13 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
   startDraft({ type: ENTRY_TYPE.JOB });
   const draft = state.skillDraft;
   const fields = item ? debriefFormFields(item, state.trackerKey) : null;
-  // The other person is the form's second person, with "Add a debrief" on (SK-AS).
+  // The other person is the form's second person, with the debrief open and shared (SK-AS).
   const other = side === 'mentor' ? pair.mentee_id : pair.mentor_id;
-  Object.assign(draft, { partner: { id: other, name: otherName }, debriefing: true });
+  Object.assign(draft, {
+    partner: { id: other, name: otherName },
+    debriefOpen: true,
+    debriefing: true,
+  });
   draft.debriefNotes = noteBoxes(fields ? fields.notes : [], debriefHeadings(items));
   draft.debrief = {
     itemId: item ? item.id : '',
@@ -167,7 +171,7 @@ function alignLevels(draft) {
 }
 
 /**
- * Turns "Add a debrief" on for the draft's second person (SK-AS). With a linked mentor or mentee
+ * Shares the draft's debrief with its second person (SK-AS, SK-AT). With a linked mentor or mentee
  * and a new Job it becomes a debrief of the pair, under the pair's own headings, saved to
  * Mentoring and both logs; with anyone else (or a Job already saved or offered to this person)
  * the notes stay with the entry and travel with the offered job. Resolves '' or why it couldn't.
@@ -214,7 +218,7 @@ export async function startDebriefing(draft) {
   return '';
 }
 
-/** Turns "Add a debrief" off: a plain Job again. What was typed comes back if it is turned on. */
+/** Stops sharing the debrief: a plain Job again, with what was typed kept in this log only. */
 export function stopDebriefing(draft) {
   const wasPair = Boolean(draft.debrief);
   Object.assign(draft, { debriefing: false, debrief: null });

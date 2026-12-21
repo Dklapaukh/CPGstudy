@@ -186,6 +186,7 @@ test('a debrief with someone who isn’t a mentor or mentee travels with the job
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  await tap($('[data-action="skills-debrief-open"]'));
   await tap($('[data-action="skills-debriefing"]'), 60);
   assert.equal($$('[data-skills-text="debrief-note"]').length, 3, 'the usual three headings');
   assert.ok($('[data-action="skills-crew"]'), 'still the Job form');
@@ -202,5 +203,32 @@ test('a debrief with someone who isn’t a mentor or mentee travels with the job
   assert.equal($('[data-skills-text="debrief-note"]').value, 'Long carry out');
   await tap($('[data-action="skills-debriefing"]'), 60);
   await tap($('[data-action="skills-save"]'), 60);
-  assert.equal(callsOf('share_job').at(-1).job.debriefNotes, undefined, 'turned off: gone');
+  const resent = callsOf('share_job').at(-1).job;
+  assert.equal(resent.debriefNotes, undefined, 'not shared: gone from their copy');
+  assert.equal(resent.debriefPrivate, undefined);
+  await tap(withText('.skills-entry', 'With Kim'));
+  assert.equal($('[data-action="skills-debriefing"]').getAttribute('aria-checked'), 'false');
+  assert.equal($('[data-skills-text="debrief-note"]').value, 'Long carry out', 'kept in my log');
+});
+
+test('a debrief of your own, with no second person, is enough to save a Job (SK-AT)', async () => {
+  location.hash = 'skills';
+  await new Promise((done) => setTimeout(done, 40));
+  await tap($('[data-action="skills-log-new"]'));
+  await tap($('[data-action="skills-debrief-open"]'));
+  assert.equal($('.skills-save').getAttribute('aria-disabled'), 'true');
+  const box = $('[data-skills-text="debrief-note"]');
+  box.value = 'Slow handover';
+  box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  assert.equal($('.skills-save').getAttribute('aria-disabled'), null);
+  const offers = callsOf('share_job').length;
+  await tap($('[data-action="skills-save"]'), 60);
+  assert.equal(callsOf('share_job').length, offers, 'offered to nobody');
+  await tap(withText('.skills-entry', 'Debrief notes only'));
+  assert.equal(
+    $('[data-skills-text="debrief-note"]').value,
+    'Slow handover',
+    'open, as it has notes',
+  );
+  assert.equal($$('[data-skills-text="debrief-note"]').length, 3);
 });

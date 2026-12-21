@@ -286,7 +286,7 @@ test('a mentor saving a mentee’s debrief confirms it, with nothing else change
 const sections = () =>
   $$('.skills-log-form .skills-section .skills-label > span').map((label) => label.textContent);
 
-test('one form: + Log with a mentor and "Add a debrief" on is the same as Mentoring’s (SK-AS)', async () => {
+test('one form: + Log with a mentor and the debrief shared is the same as Mentoring’s (SK-AS)', async () => {
   location.hash = `skills-debrief/new/${DANA}:${KIM.userId}`;
   await sleep(80);
   const fromMentoring = sections();
@@ -295,10 +295,16 @@ test('one form: + Log with a mentor and "Add a debrief" on is the same as Mentor
   await sleep(60);
   state.skillDraft = null;
   await tap($('[data-action="skills-log-new"]'));
-  assert.equal($('[data-action="skills-debriefing"]'), null, 'needs a second person');
+  assert.ok(sections().includes('Debrief'), 'on every Job');
+  assert.equal($('[data-action="skills-debrief-open"]').getAttribute('aria-expanded'), 'false');
+  assert.equal($('[data-skills-text="debrief-note"]'), null, 'folded at first');
+  await tap($('[data-action="skills-debrief-open"]'));
+  assert.equal($$('[data-skills-text="debrief-note"]').length, 3);
+  assert.equal($('[data-action="skills-debriefing"]'), null, 'nobody to share it with yet');
   await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
   await tap(withText('[data-action="skills-pick-person"]', 'Dana'));
-  assert.ok(!sections().includes('Debrief'), 'optional, off at first');
+  assert.equal($('[data-action="skills-debriefing"]').getAttribute('aria-checked'), 'false');
+  assert.ok($('[data-action="skills-supervised"]'), 'a plain Job until shared');
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="cpr"]'));
@@ -310,9 +316,10 @@ test('one form: + Log with a mentor and "Add a debrief" on is the same as Mentor
   assert.equal($$('[data-action="skills-how"]').length, 1, 'How for the mentee’s own skill only');
   typeInto($('[data-skills-text="debrief-note"]'), 'Fall at home');
   typeInto($('[data-skills-text="notes"]'), 'Good handover');
-  // Off and on again: a plain Job, then what was typed is back.
+  // Not shared, then shared again: a plain Job between, and what was typed stays.
   await tap($('[data-action="skills-debriefing"]'), 60);
   assert.ok($('[data-action="skills-supervised"]'), 'a plain Job again');
+  assert.equal($('[data-skills-text="debrief-note"]').value, 'Fall at home');
   assert.equal(state.skillDraft.skills[1].level, 'observed', 'the other person’s skill: witnessed');
   await tap($('[data-action="skills-debriefing"]'), 60);
   assert.equal($('[data-skills-text="debrief-note"]').value, 'Fall at home');

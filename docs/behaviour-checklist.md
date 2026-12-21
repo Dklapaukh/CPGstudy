@@ -209,9 +209,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   (skills mirrored, never the patient); taking them off takes the offer back; an offer shows on
   the Skills home with a dot, opens in the form to check, and is added on saving or turned down,
   never offered back. One form (SK-AS, `tests/skillsDebrief.test.js`, `tests/skillsShared.test.js`):
-  "Add a debrief" under the second person gives the same sections as Mentoring's "+ Add a debrief";
-  with a mentor or mentee it is saved as their debrief, with anyone else it travels with the
-  offered job; off and on again keeps what was typed. The search lists your shift colour. Database rules: `npm run check:schema`. By hand on a phone: the screens
+  every Job has a Debrief section, folded at first, which can be saved alone (SK-AT); its "Share
+  with" switch, off at first, gives the same form as Mentoring's "+ Add a debrief"; with a mentor
+  or mentee it is saved as their debrief, with anyone else it travels with the offered job; not
+  shared, it stays in the writer's log. The search lists your shift colour. Database rules: `npm run check:schema`. By hand on a phone: the screens
   look right.
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an
   account, Verbal scenarios has + Write your own: the editors' form; saving needs "It's made up"

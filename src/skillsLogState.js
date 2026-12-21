@@ -3,7 +3,8 @@
  * form's draft, saving and deleting, and the patient details kept on this phone only (SK-K).
  * An entry is one extra entry (SKILL_LOG_ENTRY_PREFIX + id, note = JSON), saved and synced by the
  * same code as the guidelines. Depends on state.js, sync.js, logic.js, skillsLog.js, quizState.js,
- * queue.js, queueState.js, guidelines.js, content/skills-log.js and constants.js.
+ * queue.js, queueState.js, guidelines.js, debriefLog.js, mentoring/items.js,
+ * content/skills-log.js and constants.js.
  */
 import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
@@ -38,6 +39,8 @@ import {
   ALL_PRACTICE_LEVELS,
 } from './constants.js';
 import { parseLogSettings, logSettingsNote } from './learningLog.js';
+import { noteBoxes } from './debriefLog.js';
+import { DEBRIEF_TEMPLATE } from './mentoring/items.js';
 
 /** Every skills-log entry of the open tracker, newest first. */
 export const logEntries = () => logEntriesFrom(state.entries);
@@ -140,8 +143,9 @@ export function startDraft({
     guidelinesOpen: false, // Guidelines used starts folded (SK-V)
     learnOpen: false, // and so does Guidelines to learn (SK-AL)
     outcomeOpen: undefined, // Outcome's list: open until one is picked, or as last tapped (SK-AS)
-    debriefing: false, // "Add a debrief" with the second person (SK-AS)
-    debriefNotes: [], // its note boxes, [{ heading, text }]
+    debriefOpen: false, // the Debrief section starts folded (SK-AT)
+    debriefing: false, // the debrief is shared with the second person (SK-AS)
+    debriefNotes: noteBoxes([], DEBRIEF_TEMPLATE), // its note boxes, [{ heading, text }]
     formScroll: 0, // where the form was when the skills page opened
     checkSent: 0, // when the learner asked their mentor to confirm it (SK-AE)
     message: '',
@@ -205,6 +209,7 @@ export function editableFromRecord(draft, record) {
   const flags = Object.fromEntries(
     record.guidelines.map(({ id, deviated, why }) => [id, { deviated, why }]),
   );
+  const debriefNotes = record.debriefNotes || [];
   Object.assign(draft, {
     type: record.type,
     at: record.at,
@@ -221,8 +226,9 @@ export function editableFromRecord(draft, record) {
     partner: record.partner || null,
     notes: record.notes || '',
     lesson: record.lesson || '',
-    debriefing: Boolean(record.debriefNotes && record.debriefNotes.length),
-    debriefNotes: (record.debriefNotes || []).map((note) => ({ ...note })),
+    debriefOpen: debriefNotes.length > 0,
+    debriefing: debriefNotes.length > 0 && Boolean(record.partner) && !record.debriefPrivate,
+    debriefNotes: noteBoxes(debriefNotes, DEBRIEF_TEMPLATE),
   });
 }
 
@@ -418,13 +424,17 @@ export function typeMedicineNote(index, text) {
 
 /* ---------- Saving ---------- */
 
+/** How many of a Job's debrief boxes have something written in them. */
+export const debriefNotesWritten = (draft) =>
+  draft.type === ENTRY_TYPE.JOB ? draft.debriefNotes.filter((note) => note.text.trim()).length : 0;
+
 /** True when the draft holds something to log; a debrief may be notes alone (SK-AK). */
 export const draftHasContent = (draft) =>
   draft.skills.length > 0 ||
   draft.meds.length > 0 ||
   linkedGuidelineIds(draft).length > 0 ||
   learnGuidelineIds(draft).length > 0 ||
-  Boolean(draft.debriefing && draft.debriefNotes.some((note) => note.text.trim()));
+  debriefNotesWritten(draft) > 0;
 
 /** The draft's guidelines to learn that the entry did not have when opened (SK-AL). */
 export const newLearnIds = (draft) =>

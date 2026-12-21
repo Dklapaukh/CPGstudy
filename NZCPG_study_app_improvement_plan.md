@@ -178,8 +178,8 @@ says it is done.
     second person on the preview too: (a) + Log: no numbers on titles, clay edges and names,
     switches slide both ways, age, sex and the other bars slide; Outcome and How start open and
     fold once you pick; Find a medicine fills the page. (b) "Add the second person": your shift
-    colour is listed by name; pick someone, add a skill, set Done by, turn on "Add a debrief", type
-    a note, Save. (c) On their phone: the Skills tab has a dot; "Check and add" shows the job with
+    colour is listed by name; pick someone, add a skill, set Done by, open Debrief notes, turn on
+    "Share with", type a note, Save (SK-AT; left off, the notes stay in your log). (c) On their phone: the Skills tab has a dot; "Check and add" shows the job with
     the debrief; Save. (d) The same with your linked mentor or mentee: it says it goes into both
     logs and Mentoring › Debriefs, and is there without accepting. (e) Mentoring › Debriefs, "+ Add
     a debrief": the same form. (f) "Share the sign-up link" opens the phone's share sheet. Say
@@ -446,8 +446,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    skill, supervising counts as done and witnessing as practice, outlined notes, indications with
    the guidelines' arrow, picker pages, the lesson for the team) and a second person on a Job
    (SK-AR: found by name or whole email, a sign-up link, offered their copy to add), and the
-   notes on those (SK-AS: one form for jobs and debriefs, "Add a debrief", shift-colour search,
-   in-line lists that start open, sliding bars): on `dev`, waiting for 8.4 item 35 and "release"
+   notes on those (SK-AS: one form for jobs and debriefs, a folded Debrief section on every Job
+   (SK-AT), shift-colour search, in-line lists that start open, sliding bars): on `dev`, waiting for 8.4 item 35 and "release"
    (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
 

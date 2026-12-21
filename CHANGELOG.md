@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-21: Every Job has a folded, optional Debrief section, with "Share with" for a second person (SK-AT); fixed the
+  Outcome row's overlapping text, the gap under "All medicines" and the off-centre plus on Mentoring's Debriefs card.
 - 2026-12-21: Skills log: one form for jobs and debriefs, with "Add a debrief" for any second person; the search lists
   your shift colour; `shared_jobs` added to the live Supabase, everyone in the owner's team (SK-AS, 8.4 item 34 done).
 - 2026-12-21: Skills log form: Outcome in line, it and How start open; switches and bars slide; medicines fill the

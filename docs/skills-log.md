@@ -52,7 +52,7 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - When (filled in, editable, SK-C). No job titles (AC-J, which replaced SK-D's Role): the
   medicines follow Settings › ATP you're studying to. A Job has On care or Offsider (SK-E);
   On care opens a "Supervised" switch, Offsider a "Mentoring" switch (SK-AQ), each remembered
-  from the last Job (an offsider entry saved before counts as mentoring). For an account, "Add the second person" (SK-AR, below), then "Add a debrief" (SK-AS, Mentoring debriefs below).
+  from the last Job (an offsider entry saved before counts as mentoring). For an account, "Add the second person" (SK-AR, below).
 - **Patient** first for a Job (SK-AF; see below).
 - **Skills**: "Choose skills ›", which opens a page of its own: a search box, then the groups (no
   Recent group since SK-AN), folded at
@@ -95,6 +95,9 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   or working impression (one outlined box, "Working impression", SK-AQ), status at scene 0 to 4, outcome (SK-M; an in-line list like How, SK-AS), status at hospital only after
   "Transported to ED" or "to another facility" (SK-F). (Clinical desk called was removed, SK-AJ;
   one already saved on a phone is ignored.)
+- **Debrief** (every Job, optional, SK-AT): folded to one row, "Debrief notes", until opened (open
+  when it already has notes): the usual three headings' boxes, and "Share with Kim" when there is a
+  second person (Mentoring debriefs below). It may be all that is logged.
 - **Additional notes** (every type, optional, SK-AJ): a free-text box, synced with the entry and
   checked for identifying text on saving (SK-AD); it comes back when the entry is edited, not
   with Repeat last.
@@ -203,13 +206,13 @@ and each skill's name, level, attempts and success; never the patient. The entry
 
 ## Mentoring debriefs (SK-AK)
 
-There is one form (SK-AS): a debrief is the Job form with its **Debrief** section on, drawn by the same function (`renderSkillForm`), so a change to one shows in both. It goes into both people's skills logs; either of them can write it, so they log for each other.
+There is one form (SK-AS): a debrief is the Job form with its **Debrief** section open and shared, drawn by the same function (`renderSkillForm`), so a change to one shows in both. It goes into both people's skills logs; either of them can write it, so they log for each other.
 
-- **"Add a debrief"** is a switch under the second person on a Job. With a **linked mentor or mentee** on a new Job it becomes a debrief of the pair, under the pair's own headings: saving puts it straight into both logs and Mentoring › Debriefs, as below, with nothing to accept. With **anyone else** (and on a Job already saved, or one offered to you) the usual three headings' notes are kept in the entry (`debriefNotes`, up to 500 characters each, to stay inside an entry's 5000) and travel with the offered copy (`shared_jobs`); they are not in Mentoring. Turning the switch off, or taking the person off, makes it a plain Job again; what was typed comes back if it is turned on again.
+- **"Share with Kim"** is a switch in the Debrief section of a Job with a second person, off at first (SK-AT): off, the notes stay in the writer's own log (`debriefPrivate` in the entry). On, with a **linked mentor or mentee** on a new Job it becomes a debrief of the pair, under the pair's own headings: saving puts it straight into both logs and Mentoring › Debriefs, as below, with nothing to accept. With **anyone else** (and on a Job already saved, or one offered to you) the usual three headings' notes are kept in the entry (`debriefNotes`, up to 500 characters each, to stay inside an entry's 5000) and travel with the offered copy (`shared_jobs`); they are not in Mentoring. Turning the switch off, or taking the person off, makes it a plain Job again; what was typed stays, in the writer's log only. With no second person the notes are kept the same way.
 
 - **Opening:** "+ Add a debrief" (or "+" on the Debriefs card) and Change on a debrief in the
   mentoring space open `#skills-debrief/<new or id>/<mentor>:<mentee>` in the study app, which
-  reads the pair and their debrief structure, then shows the form titled "Debrief with Kim" with Kim as the second person and "Add a debrief" on: a Job (no type switch), your role (On care · Offsider, with no Supervised or Mentoring switch, as who mentors whom is known), and for each skill "Done by: Me · Kim" (it starts
+  reads the pair and their debrief structure, then shows the form titled "Debrief with Kim" with Kim as the second person and the Debrief section open and shared: a Job (no type switch), your role (On care · Offsider, with no Supervised or Mentoring switch, as who mentors whom is known), and for each skill "Done by: Me · Kim" (it starts
   with whoever was on care, and follows them when that changes). How a skill was done is asked
   when the mentee did it (the doing steps; AC-J). The pair's debrief headings are a section of their own; Additional notes stay (kept in the log as `notes`, shown on the Mentoring card with the lesson). Save debrief and
   Delete debrief (asked first) lead back to Mentoring › Debriefs, or to the Skills home when
@@ -555,3 +558,8 @@ with "; "; an entry saved with one domain reads back).
   only; two ways in). Claude: an owner and anyone in nobody's team find each other, so a new
   account needs no row; people who share only a manager, not a colour, are not listed to each
   other; clay for the edge and the names; a debrief on a Job already saved stays in the two logs.
+- SK-AT (owner, 21 Dec 2026, preview notes): "add an optional debrief section that starts collapsed
+  to the log a job form"; the outcome's text, the gap under "All medicines" and the Debriefs card's
+  plus fixed. Claude: the section takes the place of the "Add a debrief" switch, so there is still
+  one way in; it needs no second person; sharing is its own switch, off at first, so notes written
+  for yourself never go to anyone by adding a person.

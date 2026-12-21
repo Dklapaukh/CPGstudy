@@ -214,7 +214,7 @@ function logScenario(button) {
 function switchType(draft, button) {
   const type = button.dataset.type;
   if (type === draft.type) return;
-  if (draft.debriefing) stopDebriefing(draft); // only a Job has a second person to debrief with
+  if (draft.debriefing) stopDebriefing(draft); // only a Job has a second person to share with
   draft.type = type;
   draft.skills.forEach((item) => {
     item.attempts = type === ENTRY_TYPE.SCENARIO ? 0 : Math.max(1, item.attempts);
@@ -304,7 +304,7 @@ function afterSaving() {
 }
 
 /**
- * "Add a debrief" with the second person (SK-AS). Turning it on first reads whether they are a
+ * "Share with Kim" in the Debrief section (SK-AS, SK-AT). Turning it on first reads whether they are a
  * linked mentor or mentee, so the switch moves once that is known.
  */
 async function toggleDebriefing(button) {
@@ -346,7 +346,7 @@ const typedTexts = (draft) => [
   ...draft.skills.map((item) => `${item.complication || ''} ${item.id ? '' : item.name}`),
   ...draft.meds.map((medicine) => (medicine.card ? '' : medicine.medicine)),
   ...Object.values(draft.flags).map((flags) => flags.why || ''),
-  ...(draft.debriefing ? draft.debriefNotes.map((note) => note.text) : []),
+  ...(draft.type === ENTRY_TYPE.JOB ? draft.debriefNotes.map((note) => note.text) : []),
 ];
 
 /**
@@ -357,7 +357,10 @@ async function saveEntry() {
   const draft = state.skillDraft;
   if (!draft) return;
   if (!draftHasContent(draft)) {
-    draft.message = 'Add a skill, a medicine or a guideline first.';
+    draft.message =
+      draft.type === ENTRY_TYPE.JOB
+        ? 'Add a skill, a medicine, a guideline or a debrief first.'
+        : 'Add a skill, a medicine or a guideline first.';
     renderSkillForm();
     return;
   }
@@ -651,6 +654,9 @@ export const skillsClickActions = {
     draft.patient.outcome = draft.patient.outcome === value ? '' : value;
     draft.outcomeOpen = false;
   }),
+  'skills-debrief-open': changeDraft((draft) => {
+    draft.debriefOpen = !draft.debriefOpen;
+  }),
   'skills-debriefing': toggleDebriefing,
   'skills-check': askMentor,
   'skills-check-send': (button) => sendCheck(button.dataset.mentor),
@@ -720,7 +726,7 @@ export const skillsClickActions = {
   'skills-picker': togglePicker,
   // The second person on a Job (owner, 21 Dec 2026).
   'skills-pick-person': changeDraft((draft, button) => {
-    if (draft.debriefing) stopDebriefing(draft); // a debrief is with one person: turned on again
+    if (draft.debriefing) stopDebriefing(draft); // shared with one person: turned on again
     draft.partner = { id: button.dataset.person, name: button.dataset.name };
     draft.picker = '';
     state.pickerSearch['skills-person'] = '';
@@ -819,7 +825,13 @@ export function skillsInput(target) {
   if (field === 'complaint') draft.patient.complaint = target.value;
   if (field === 'notes') draft.notes = target.value;
   if (field === 'lesson') draft.lesson = target.value;
-  if (field === 'debrief-note') draft.debriefNotes[index].text = target.value;
+  if (field === 'debrief-note') {
+    draft.debriefNotes[index].text = target.value;
+    // A debrief may be all there is to save, and typing doesn't draw the form again.
+    const save = document.querySelector('.skills-save');
+    if (draftHasContent(draft)) save.removeAttribute('aria-disabled');
+    else save.setAttribute('aria-disabled', 'true');
+  }
   if (field === 'complication') draft.skills[index].complication = target.value;
   if (field === 'medicine-note') typeMedicineNote(index, target.value);
   if (field === 'why') {

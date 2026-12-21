@@ -71,7 +71,8 @@ export function partnerRecord(record, writer) {
   if (learn.length) copy.learn = learn;
   if (record.notes) copy.notes = record.notes;
   if (record.lesson) copy.lesson = record.lesson;
-  if (record.debriefNotes) copy.debriefNotes = record.debriefNotes; // a debrief (SK-AS)
+  // A debrief (SK-AS), unless the writer kept it to themselves (SK-AT).
+  if (record.debriefNotes && !record.debriefPrivate) copy.debriefNotes = record.debriefNotes;
   return copy;
 }
 

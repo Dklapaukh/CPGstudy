@@ -118,10 +118,13 @@ export function syncedRecord(draft) {
     .trim()
     .slice(0, MAX_SKILL_LOG_NOTES);
   if (lesson) record.lesson = lesson;
-  // A debrief with someone who isn't a mentor or mentee (SK-AS): kept in the entry itself.
-  const debriefNotes =
-    draft.type === ENTRY_TYPE.JOB && draft.debriefing ? cleanDebriefNotes(draft.debriefNotes) : [];
-  if (debriefNotes.length) record.debriefNotes = debriefNotes;
+  // A Job's debrief (SK-AS, SK-AT), kept in the entry itself; with a second person it goes with
+  // the job they are offered only when shared.
+  const debriefNotes = draft.type === ENTRY_TYPE.JOB ? cleanDebriefNotes(draft.debriefNotes) : [];
+  if (debriefNotes.length) {
+    record.debriefNotes = debriefNotes;
+    if (record.partner && !record.partner.from && !draft.debriefing) record.debriefPrivate = true;
+  }
   return record;
 }
 

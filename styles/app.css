@@ -5773,7 +5773,7 @@ section > .skills-small-button {
   border-style: dashed;
 }
 .skills-picker-drug {
-  margin: 0 0 0.4rem;
+  margin: 1rem 0 0.4rem;
 }
 /* The Guidelines section's heading opens and folds it (SK-V). */
 .skills-fold-heading {
@@ -6049,6 +6049,15 @@ button.skills-line {
 .skills-line__label {
   flex: 1;
   min-width: 0;
+}
+/* On the form a row's label keeps its width and a long value (an Outcome) wraps beside it. */
+.skills-log-form .skills-line--button .skills-line__label {
+  flex: 1 0 auto;
+}
+.skills-log-form .skills-line--button .skills-line__value {
+  padding: 0.5rem 0;
+  text-align: right;
+  white-space: normal;
 }
 .skills-line__value {
   min-width: 0;

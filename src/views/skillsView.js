@@ -26,6 +26,7 @@ import {
   guidelineFlags,
   learnGuidelineIds,
   draftHasContent,
+  debriefNotesWritten,
 } from '../skillsLogState.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
@@ -189,14 +190,15 @@ export function entryRowHtml(entry) {
     ? `<small class="skills-check">Debrief${partner ? ` with ${escapeHtml(partner)}` : ''}</small>`
     : '';
   if (!entry.debrief && entry.partner && entry.partner.name) {
-    const word = entry.debriefNotes ? 'Debrief with' : 'With';
+    const word = entry.debriefNotes && !entry.debriefPrivate ? 'Debrief with' : 'With';
     debrief = `<small class="skills-check">${word} ${escapeHtml(entry.partner.name)}</small>`;
   }
+  const nothingDone = entry.guidelines.length ? 'Guidelines only' : 'Debrief notes only';
   return `<li><button class="skills-entry" type="button" data-action="skills-edit"
     data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
       TYPE_ICONS[entry.type]
     }</span><span><b>${date} · ${ENTRY_TYPE_NAMES[entry.type].tab}</b><small>${escapeHtml(
-      names.join(', ') || 'Guidelines only',
+      names.join(', ') || nothingDone,
     )}</small>${debrief}${check}</span><span aria-hidden="true">›</span></button></li>`;
 }
 
@@ -439,17 +441,10 @@ function partnerRowHtml(draft) {
     note =
       'Saved for both of you: it goes into both skills logs and Mentoring › Debriefs. Each of you adds the patient details on your own phone.';
   }
-  // "Add a debrief" (SK-AS), an optional extra section; a saved debrief always is one.
-  const debriefSwitch = isSavedDebrief
-    ? ''
-    : switchRowHtml('Add a debrief', draft.debriefing, 'skills-debriefing');
-  const problem = draft.debriefMessage
-    ? `<p class="skills-message skills-message--error skills-panel__note" role="alert">${escapeHtml(draft.debriefMessage)}</p>`
-    : '';
   return `<div class="skills-line skills-line--stack"><div class="skills-item__top"><span
     class="skills-line__label">Second person</span><b class="skills-partner">${escapeHtml(
       partner.name || 'Someone',
-    )}</b>${remove}</div><small class="skills-note">${note}</small></div>${debriefSwitch}${problem}`;
+    )}</b>${remove}</div><small class="skills-note">${note}</small></div>`;
 }
 
 /**
@@ -955,11 +950,28 @@ const lessonHtml = (draft) =>
   );
 
 /**
- * The debrief section (SK-AS), only with "Add a debrief" on: a box under each heading, the pair's
- * own with a mentor or mentee (MS-E), else the usual three.
+ * "Share with Kim" (SK-AT), for a Job with a second person: off, the debrief stays in this log.
+ * A saved debrief of a pair is always shared, and a job they logged is never offered back.
+ */
+function debriefShareHtml(draft) {
+  const { partner, debrief } = draft;
+  if (!partner || partner.from || (debrief && debrief.item)) return '';
+  const name = partner.name || 'the second person';
+  const note = draft.debriefing
+    ? ''
+    : '<p class="skills-note skills-panel__note">Kept in your log only.</p>';
+  const problem = draft.debriefMessage
+    ? `<p class="skills-message skills-message--error skills-panel__note" role="alert">${escapeHtml(draft.debriefMessage)}</p>`
+    : '';
+  return `${switchRowHtml(`Share with ${name}`, draft.debriefing, 'skills-debriefing')}${note}${problem}`;
+}
+
+/**
+ * A Job's optional debrief (SK-AS, SK-AT), folded to one row until opened: a box under each
+ * heading, the pair's own when shared with a mentor or mentee (MS-E), else the usual three.
  */
 function debriefNotesHtml(draft) {
-  if (!draft.debriefing) return '';
+  if (draft.type !== ENTRY_TYPE.JOB) return '';
   const limit = draft.debrief ? MAX_SKILL_LOG_NOTES : MAX_ENTRY_DEBRIEF_NOTE;
   const structure = draft.debrief
     ? `<p class="skills-note skills-panel__note">Your debrief structure: change the headings in
@@ -975,11 +987,21 @@ function debriefNotesHtml(draft) {
         data-skills-text="debrief-note" data-index="${index}">${escapeHtml(note.text)}</textarea></label>`,
     )
     .join('');
+  const written = debriefNotesWritten(draft);
+  const row = `<h3 class="skills-fold-heading">${openRowHtml(
+    'Debrief notes',
+    written ? `${written} written` : '',
+    `data-action="skills-debrief-open" aria-expanded="${draft.debriefOpen}" aria-controls="skills-debrief-body"`,
+  )}</h3>`;
+  const body = draft.debriefOpen
+    ? `<div class="skills-fold-body" id="skills-debrief-body">${debriefShareHtml(draft)}${boxes}${structure}</div>`
+    : '<div id="skills-debrief-body" hidden></div>';
+  const isShared = draft.debriefing && !(draft.partner && draft.partner.from);
   return sectionHtml(
     'skills-form-debrief',
     'Debrief',
-    `Shared with ${escapeHtml(otherNameOf(draft))}`,
-    `${boxes}${structure}`,
+    isShared ? `Shared with ${escapeHtml(otherNameOf(draft))}` : 'Optional',
+    `${row}${body}`,
   );
 }
 
@@ -1011,7 +1033,7 @@ const NOTICE = '<p class="skills-notice">No names, NHI, addresses or dates of bi
 
 /**
  * True when the form was opened as a debrief (Mentoring's "+ Add a debrief", or a saved one),
- * rather than a Job with "Add a debrief" turned on: it is titled so and leads back there.
+ * rather than a Job whose debrief is shared: it is titled so and leads back there.
  */
 const openedAsDebrief = (draft) =>
   Boolean(draft.debrief && (draft.debrief.item || draft.debrief.from === 'mentoring'));
@@ -1032,7 +1054,7 @@ function footerHtml(draft) {
 
 /**
  * Draws the entry form for state.skillDraft. There is one form: a mentoring debrief is this Job
- * form with its debrief section on, so a change here shows in both (SK-AS).
+ * form with its debrief section open and shared, so a change here shows in both (SK-AS).
  */
 export function renderSkillForm() {
   const draft = state.skillDraft;
