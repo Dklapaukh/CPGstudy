@@ -5,6 +5,10 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-21: Skills log: one form for jobs and debriefs, with "Add a debrief" for any second person; the search lists
+  your shift colour; `shared_jobs` added to the live Supabase, everyone in the owner's team (SK-AS, 8.4 item 34 done).
+- 2026-12-21: Skills log form: Outcome in line, it and How start open; switches and bars slide; medicines fill the
+  page; clay edges and chosen names; no section numbers; the lesson's text in its box (SK-AS).
 - 2026-12-21: Docs: skills log SK-AQ and SK-AR, behaviour checklist, plan 8.4 items 34 and 35.
 - 2026-12-21: Skills log: add the second person on a Job (linked people by name, anyone by whole email, sign-up link);
   they're offered their copy and add it or not (`shared_jobs`, not yet on the live Supabase).

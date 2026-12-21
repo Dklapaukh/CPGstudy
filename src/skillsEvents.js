@@ -39,11 +39,13 @@ import {
   openOffer,
   answerOffer,
 } from './sharedJobsState.js';
-import { identifierReason, levelName } from './skillsLog.js';
+import { identifierReason, levelName, isListOpen } from './skillsLog.js';
 import {
   openDebrief,
   saveDebrief,
   deleteDebrief,
+  startDebriefing,
+  stopDebriefing,
   debriefFailure,
   skipDebriefPatient,
   resyncDebriefsSoon,
@@ -93,18 +95,57 @@ const PAGE_PICKERS = ['skill', 'medicine', 'guideline', 'learn', 'person'];
 /** A switch's identity across a redraw: its action and data attributes. */
 const switchKey = (element) => JSON.stringify({ ...element.dataset });
 
+/** Where every switch and bar on the form is now: { switches: Map, bars: Map } by their keys. */
+function controlPositions() {
+  const all = (selector) => [...document.querySelectorAll(selector)];
+  return {
+    switches: new Map(
+      all('.skills-log-form [role="switch"]').map((element) => [
+        switchKey(element),
+        element.getAttribute('aria-checked'),
+      ]),
+    ),
+    bars: new Map(
+      all('.skills-log-form [data-bar]').map((bar) => [
+        bar.dataset.bar,
+        { chosen: bar.style.getPropertyValue('--chosen'), empty: bar.dataset.empty },
+      ]),
+    ),
+  };
+}
+
 /**
- * After a redraw, slides the switch that was tapped from where it was to where it is now: the
- * form is drawn afresh, so without this the knob would jump (owner, 21 Dec 2026: "smoother").
+ * After a redraw, slides every switch and bar whose choice changed from where it was to where it
+ * is now: the form is drawn afresh, so without this they would jump (owner, 21 Dec 2026). Each
+ * is first drawn as it was, with no transition, then set as it is.
  */
-function slideSwitch(key) {
-  const fresh = [...document.querySelectorAll('[role="switch"]')].find(
-    (candidate) => switchKey(candidate) === key,
-  );
-  if (!fresh) return;
-  fresh.classList.add('skills-switch-row--was');
-  void fresh.offsetWidth; // the old position is drawn first, so the change animates
-  fresh.classList.remove('skills-switch-row--was');
+function slideControls(before) {
+  const moved = [];
+  document.querySelectorAll('.skills-log-form [role="switch"]').forEach((element) => {
+    const was = before.switches.get(switchKey(element));
+    if (!was || was === element.getAttribute('aria-checked')) return;
+    element.classList.add('skills-switch-row--was');
+    moved.push(() => element.classList.remove('skills-switch-row--was'));
+  });
+  document.querySelectorAll('.skills-log-form [data-bar]').forEach((bar) => {
+    const was = before.bars.get(bar.dataset.bar);
+    const chosen = bar.style.getPropertyValue('--chosen');
+    const empty = bar.dataset.empty;
+    if (!was || (was.chosen === chosen && was.empty === empty)) return;
+    // With nothing chosen before or now, the raised part fades in or out where it is.
+    const place = empty === 'true' ? was.chosen : chosen;
+    bar.classList.add('skills-bar--was');
+    bar.style.setProperty('--chosen', was.empty === 'true' ? chosen : was.chosen);
+    bar.dataset.empty = was.empty;
+    moved.push(() => {
+      bar.classList.remove('skills-bar--was');
+      bar.style.setProperty('--chosen', place);
+      bar.dataset.empty = empty;
+    });
+  });
+  if (!moved.length) return;
+  void document.body.offsetWidth; // the old positions are drawn first, so the changes animate
+  moved.forEach((settle) => settle());
 }
 
 /**
@@ -116,15 +157,12 @@ const changeDraft = (change) => (element) => {
   if (!draft) return;
   const onPage = PAGE_PICKERS.includes(draft.picker);
   let scrollY = window.scrollY;
-  const tapped =
-    element && element.getAttribute && element.getAttribute('role') === 'switch'
-      ? switchKey(element)
-      : '';
+  const before = controlPositions();
   change(draft, element);
   if (onPage && !draft.picker) scrollY = draft.formScroll;
   renderSkillForm();
   window.scrollTo(0, scrollY);
-  if (tapped) slideSwitch(tapped);
+  slideControls(before);
 };
 
 /** Runs a change to the tracker's view, then draws it again. */
@@ -176,6 +214,7 @@ function logScenario(button) {
 function switchType(draft, button) {
   const type = button.dataset.type;
   if (type === draft.type) return;
+  if (draft.debriefing) stopDebriefing(draft); // only a Job has a second person to debrief with
   draft.type = type;
   draft.skills.forEach((item) => {
     item.attempts = type === ENTRY_TYPE.SCENARIO ? 0 : Math.max(1, item.attempts);
@@ -264,6 +303,27 @@ function afterSaving() {
   });
 }
 
+/**
+ * "Add a debrief" with the second person (SK-AS). Turning it on first reads whether they are a
+ * linked mentor or mentee, so the switch moves once that is known.
+ */
+async function toggleDebriefing(button) {
+  const draft = state.skillDraft;
+  if (!draft || !draft.partner || draft.debriefBusy) return;
+  if (draft.debriefing) {
+    changeDraft(stopDebriefing)(button);
+    return;
+  }
+  draft.debriefBusy = true;
+  const problem = await startDebriefing(draft);
+  draft.debriefBusy = false;
+  if (state.skillDraft !== draft || draft.picker || location.hash !== `#${SKILL_LOG_HASH}`) return;
+  // Already on in the draft: the form is drawn again, and the switch slides from off.
+  changeDraft(() => {
+    draft.debriefMessage = problem;
+  })(button);
+}
+
 /** On the skills page: a card adds its skill, or takes it out when already chosen. */
 function toggleSkill(draft, button) {
   const index = draft.skills.findIndex((item) => item.id === button.dataset.skill);
@@ -286,7 +346,7 @@ const typedTexts = (draft) => [
   ...draft.skills.map((item) => `${item.complication || ''} ${item.id ? '' : item.name}`),
   ...draft.meds.map((medicine) => (medicine.card ? '' : medicine.medicine)),
   ...Object.values(draft.flags).map((flags) => flags.why || ''),
-  ...(draft.debrief ? draft.debrief.notes.map((note) => note.text) : []),
+  ...(draft.debriefing ? draft.debriefNotes.map((note) => note.text) : []),
 ];
 
 /**
@@ -401,7 +461,8 @@ function setDebriefCrew(draft, crew) {
   const after = crew === 'offsider' ? 'other' : 'me';
   draft.crew = crew;
   draft.skills.forEach((item) => {
-    if (item.by === before && before !== after) Object.assign(item, { by: after, level: '' });
+    if (item.by === before && before !== after)
+      Object.assign(item, { by: after, level: '', howOpen: undefined });
   });
 }
 
@@ -442,10 +503,9 @@ function changeMentoring(draft, change) {
       Object.assign(item, { by: 'other', level: SUPERVISOR_LEVEL });
     }
     if (!after && item.by === 'other' && item.level === SUPERVISOR_LEVEL) {
-      Object.assign(item, { by: 'me', level: '' });
+      Object.assign(item, { by: 'me', level: '', howOpen: undefined });
     }
   });
-  draft.howOpen = -1;
 }
 
 /** A Job's crew position (SK-E), which shows Supervised (on care) or Mentoring (offsider). */
@@ -474,8 +534,7 @@ function setDoneBy(draft, button) {
   if (!draft.debrief && by === 'other') {
     level = draftMentoring(draft) ? SUPERVISOR_LEVEL : WITNESSED_LEVEL;
   }
-  Object.assign(item, { by, level });
-  draft.howOpen = -1;
+  Object.assign(item, { by, level, howOpen: undefined });
 }
 
 /* ---------- Ask your mentor to confirm (SK-AE) ---------- */
@@ -576,13 +635,23 @@ export const skillsClickActions = {
   'skills-level': changeDraft((draft, button) => {
     const item = draft.skills[Number(button.dataset.index)];
     item.level = item.level === button.dataset.level ? '' : button.dataset.level;
-    draft.howOpen = -1; // picking a step folds the list again (SK-AO)
+    item.howOpen = false; // picking a step folds the list again (SK-AO)
   }),
-  // A skill's How row opens its steps as a stacked list, one skill at a time (SK-AO).
+  // A skill's How starts open until a step is picked (SK-AS); its row folds or opens it.
   'skills-how': changeDraft((draft, button) => {
-    const index = Number(button.dataset.index);
-    draft.howOpen = draft.howOpen === index ? -1 : index;
+    const item = draft.skills[Number(button.dataset.index)];
+    item.howOpen = !isListOpen(item.howOpen, item.level);
   }),
+  // Outcome works the same way (SK-AS).
+  'skills-outcome-open': changeDraft((draft) => {
+    draft.outcomeOpen = !isListOpen(draft.outcomeOpen, draft.patient.outcome);
+  }),
+  'skills-outcome': changeDraft((draft, button) => {
+    const { value } = button.dataset;
+    draft.patient.outcome = draft.patient.outcome === value ? '' : value;
+    draft.outcomeOpen = false;
+  }),
+  'skills-debriefing': toggleDebriefing,
   'skills-check': askMentor,
   'skills-check-send': (button) => sendCheck(button.dataset.mentor),
   'skills-fold': (button) => {
@@ -651,11 +720,13 @@ export const skillsClickActions = {
   'skills-picker': togglePicker,
   // The second person on a Job (owner, 21 Dec 2026).
   'skills-pick-person': changeDraft((draft, button) => {
+    if (draft.debriefing) stopDebriefing(draft); // a debrief is with one person: turned on again
     draft.partner = { id: button.dataset.person, name: button.dataset.name };
     draft.picker = '';
     state.pickerSearch['skills-person'] = '';
   }),
   'skills-remove-person': changeDraft((draft) => {
+    if (draft.debriefing) stopDebriefing(draft);
     draft.partner = null;
   }),
   'skills-find-email': findEmail,
@@ -693,7 +764,6 @@ export const skillsClickActions = {
   }),
   'skills-remove-skill': changeDraft((draft, button) => {
     draft.skills.splice(Number(button.dataset.index), 1);
-    draft.howOpen = -1;
   }),
   'skills-attempts': changeDraft((draft, button) => {
     stepAttempts(Number(button.dataset.index), Number(button.dataset.step));
@@ -749,7 +819,7 @@ export function skillsInput(target) {
   if (field === 'complaint') draft.patient.complaint = target.value;
   if (field === 'notes') draft.notes = target.value;
   if (field === 'lesson') draft.lesson = target.value;
-  if (field === 'debrief-note') draft.debrief.notes[index].text = target.value;
+  if (field === 'debrief-note') draft.debriefNotes[index].text = target.value;
   if (field === 'complication') draft.skills[index].complication = target.value;
   if (field === 'medicine-note') typeMedicineNote(index, target.value);
   if (field === 'why') {
@@ -760,8 +830,7 @@ export function skillsInput(target) {
 }
 
 /**
- * A finished change: a practice target on the Skills home (SK-Z), or in the form the date or
- * outcome.
+ * A finished change: a practice target on the Skills home (SK-Z), or the form's date.
  */
 export function skillsChange(target) {
   if (target.dataset.skillsTarget) {
@@ -777,9 +846,6 @@ export function skillsChange(target) {
     'skills-date': () => {
       const time = new Date(target.value).getTime();
       if (!Number.isNaN(time)) draft.at = time;
-    },
-    'skills-outcome': () => {
-      draft.patient.outcome = target.value;
     },
   };
   const change = changes[target.id];

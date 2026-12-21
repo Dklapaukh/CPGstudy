@@ -174,8 +174,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   steps for your skills), the offsider opens Mentoring (their skills "I supervised it"); a skill
   you supervised counts as done, one witnessed as practice, each with its own mark; Repeat last; text that may identify someone is asked about; practice targets
   are opt-in and show under Worth a refresh; Your numbers and Not met yet open. Layout A (SK-AO): the job then the
-  patient, Supervised or Mentoring a switch that slides, How folded to a row that opens the steps and folds
-  on a pick. The mentoring page
+  patient, Supervised or Mentoring a switch that slides, How and Outcome in-line lists that start open and fold
+  on a pick (SK-AS). The mentoring page
   (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. Preview notes (SK-AF
   to SK-AI): a Job shows the patient first, each field a one-row switch; the skills page has no
   Recent group (SK-AN) and no recent skill chips are on the form; the medicine search shows names only and Aspirin's
@@ -208,7 +208,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   by whole email, with a sign-up link for someone not on the app; saving offers them their copy
   (skills mirrored, never the patient); taking them off takes the offer back; an offer shows on
   the Skills home with a dot, opens in the form to check, and is added on saving or turned down,
-  never offered back. Database rules: `npm run check:schema`. By hand on a phone: the screens
+  never offered back. One form (SK-AS, `tests/skillsDebrief.test.js`, `tests/skillsShared.test.js`):
+  "Add a debrief" under the second person gives the same sections as Mentoring's "+ Add a debrief";
+  with a mentor or mentee it is saved as their debrief, with anyone else it travels with the
+  offered job; off and on again keeps what was typed. The search lists your shift colour. Database rules: `npm run check:schema`. By hand on a phone: the screens
   look right.
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an
   account, Verbal scenarios has + Write your own: the editors' form; saving needs "It's made up"

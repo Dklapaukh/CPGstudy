@@ -187,7 +187,7 @@ create table if not exists public.shared_jobs (
   from_id uuid not null references public.profiles (id) on delete cascade,
   to_id uuid not null references public.profiles (id) on delete cascade,
   entry_id text not null check (char_length(entry_id) <= 40),
-  body jsonb not null default '{}' check (length(body::text) <= 10000),
+  body jsonb not null default '{}' check (length(body::text) <= 20000),
   status text not null default 'waiting' check (status in ('waiting', 'added', 'declined')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
@@ -559,8 +559,18 @@ $$;
 -- only by id, so nobody can list everyone's scenarios.
 /* ---------- Shared jobs (skills log) ---------- */
 
--- The people the second-person search lists by name: your mentors and mentees, your manager or
--- team, and the others in a team you are in. Anyone else only by their whole email (below).
+-- The shift colour (4 on, 4 off) someone set in Study days off, or null. Read from the text, so
+-- a note that is empty or not JSON never raises an error; only that roster has a "shift".
+create or replace function private.shift_of(owner_of uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select substring(e.n from '"shift" *: *"([a-z]+)"') from public.entries e
+  where e.user_id = owner_of and e.id = 'study-days-off';
+$$;
+
+-- The people the second-person search lists by name (SK-AS): your mentors and mentees, your
+-- manager or the people you manage, and everyone on your own shift colour (a team by colour that
+-- keeps itself up to date). Until a team has a manager of its own the owner is it: the owner and
+-- anyone in nobody's team find each other. Anyone else only by their whole email (below).
 create or replace function public.crew_people()
 returns table (person uuid, name text)
 language sql stable security definer set search_path = '' as $$
@@ -572,9 +582,13 @@ language sql stable security definer set search_path = '' as $$
     or exists (select 1 from public.team_members tm
       where (tm.manager_id = auth.uid() and tm.member_id = p.id)
          or (tm.member_id = auth.uid() and tm.manager_id = p.id))
-    or exists (select 1 from public.team_members mine
-      join public.team_members theirs on theirs.manager_id = mine.manager_id
-      where mine.member_id = auth.uid() and theirs.member_id = p.id))
+    or private.shift_of(p.id) = private.shift_of(auth.uid())
+    or exists (select 1 from public.roles r
+      where r.role = 'owner' and (
+        (r.user_id = auth.uid()
+          and not exists (select 1 from public.team_members tm where tm.member_id = p.id))
+        or (r.user_id = p.id
+          and not exists (select 1 from public.team_members tm where tm.member_id = auth.uid())))))
   order by lower(p.name);
 $$;
 

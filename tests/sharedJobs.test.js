@@ -131,3 +131,16 @@ test('the second-person search: linked names as typed, an email looked up whole'
   assert.equal(isEmailAddress('kim@'), false);
   assert.equal(partnerOf({ name: 'No id' }), null);
 });
+
+test('a debrief’s notes go in the copy, checked and cut to fit as they come back (SK-AS)', () => {
+  const record = { v: 1, type: 'job', at: 1, crew: 'oncare', skills: [], guidelines: [] };
+  const debriefNotes = [{ heading: 'What happened', text: 'A fall' }];
+  const copy = partnerRecord({ ...record, debriefNotes }, { id: 'me', name: 'Me' });
+  assert.deepEqual(recordFromShared(copy).debriefNotes, debriefNotes);
+  const odd = [null, 'text', { heading: 'No text' }, { heading: 'Long', text: 'x'.repeat(900) }];
+  const cleaned = recordFromShared({ ...copy, debriefNotes: odd }).debriefNotes;
+  assert.deepEqual(
+    cleaned.map((note) => [note.heading, note.text.length]),
+    [['Long', 500]],
+  );
+});

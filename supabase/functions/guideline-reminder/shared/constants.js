@@ -610,6 +610,10 @@ export const MAX_SKILL_ATTEMPTS = 20;
 export const MAX_SKILL_LOG_TEXT = 200;
 // An entry's Additional notes (SK-AJ): longer than other free text, well inside the note limit.
 export const MAX_SKILL_LOG_NOTES = 1000;
+// Each debrief note kept in the entries themselves (no mentor link, SK-AS): shorter, so three of
+// them, the notes and the lesson stay inside an entry's 5000 characters.
+export const MAX_ENTRY_DEBRIEF_NOTE = 500;
+export const MAX_ENTRY_DEBRIEF_NOTES = 5;
 // The tracker's skill-picker shows this many recent skills and medicines as chips.
 export const RECENT_PICKS = 5;
 // The Skills home lists this many entries before "Show all".

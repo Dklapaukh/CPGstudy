@@ -83,16 +83,17 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
 
 Every table has row level security on, so each rule below is enforced by the database itself.
 
-| Table             | Holds                                                 | Who can read                              | Who can change                                      |
-| ----------------- | ----------------------------------------------------- | ----------------------------------------- | --------------------------------------------------- |
-| `profiles`        | each account's name                                   | yourself, your managers and mentors       | your own name                                       |
-| `entries`         | everything the app saves (as the Data tab)            | yourself only                             | yourself only                                       |
-| `history`         | status changes, quiz scores, scenario runs            | yourself, your managers and mentors       | the database only                                   |
-| `roles`           | who is a manager, editor or the owner                 | your own row                              | the owner (manager page or Table Editor)            |
-| `team_members`    | which people each manager sees                        | the rows about you                        | the owner (manager page or Table Editor)            |
-| `mentor_links`    | which mentees each mentor sees                        | the rows about you                        | made by a code or a manager; either side can remove |
-| `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`) | the two people (mentor notes: the mentor) | the two people; removed with the link               |
-| `edits`           | editors' question and scenario changes                | anyone                                    | editors                                             |
+| Table             | Holds                                                                | Who can read                              | Who can change                                                       |
+| ----------------- | -------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------- |
+| `profiles`        | each account's name                                                  | yourself, your managers and mentors       | your own name                                                        |
+| `entries`         | everything the app saves (as the Data tab)                           | yourself only                             | yourself only                                                        |
+| `history`         | status changes, quiz scores, scenario runs                           | yourself, your managers and mentors       | the database only                                                    |
+| `roles`           | who is a manager, editor or the owner                                | your own row                              | the owner (manager page or Table Editor)                             |
+| `team_members`    | which people each manager sees                                       | the rows about you                        | the owner (manager page or Table Editor)                             |
+| `shared_jobs`     | a skills-log Job offered to its second person (`docs/skills-log.md`) | your own offers, both ways                | only its functions (`share_job`, `unshare_job`, `answer_shared_job`) |
+| `mentor_links`    | which mentees each mentor sees                                       | the rows about you                        | made by a code or a manager; either side can remove                  |
+| `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`)                | the two people (mentor notes: the mentor) | the two people; removed with the link                                |
+| `edits`           | editors' question and scenario changes                               | anyone                                    | editors                                                              |
 
 The app can call only these functions, each checking who is asking: `viewer_entries`,
 `new_mentor_code`, `add_mentor`, `assign_mentor`, `unassign_mentor`, `my_mentor_links`,

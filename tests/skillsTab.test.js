@@ -231,8 +231,11 @@ test('the patient details: complaint, status, outcome, then status at hospital (
   typeInto(complaint, 'Bee sting');
   await tap($('[data-action="skills-patient"][data-field="statusScene"][data-value="2"]'));
   assert.equal($('[data-field="statusHospital"]'), null, 'not asked before the outcome');
-  typeInto($('#skills-outcome'), 'ed');
-  await sleep(20);
+  assert.equal($('#skills-outcomes select'), null, 'no pop-up list');
+  assert.equal($$('[data-action="skills-outcome"]').length, 6, 'Outcome starts open (SK-AS)');
+  await tap($('[data-action="skills-outcome"][data-value="ed"]'));
+  assert.equal($('[data-action="skills-outcome"]'), null, 'picking one folds it');
+  assert.match($('[data-action="skills-outcome-open"]').textContent, /Transported to ED/);
   await tap($('[data-action="skills-patient"][data-field="statusHospital"][data-value="3"]'));
   assert.equal(
     $('[data-field="statusHospital"][aria-pressed="true"]').dataset.value,
@@ -244,7 +247,11 @@ test('the patient details: complaint, status, outcome, then status at hospital (
 test('saving uploads the skills and medicines but keeps the patient on the phone (SK-K)', async () => {
   typeInto($('[data-skills-text="notes"]'), 'Crew swap halfway');
   assert.match($('#skills-form-lesson').textContent, /Lesson for the team\?/);
-  assert.match($('.skills-log-form').textContent, /worth sharing with your clinical leaders/);
+  assert.match(
+    $('[data-skills-text="lesson"]').placeholder,
+    /worth sharing with your clinical leaders.*share this yourself/,
+    'said in the box itself (SK-AS)',
+  );
   typeInto($('[data-skills-text="lesson"]'), 'Pre-draw the adrenaline');
   await tap($('[data-action="skills-save"]'));
   assert.ok($('.skills-screen'));
@@ -398,8 +405,11 @@ test('who did each skill; on care opens Supervised, offsider opens Mentoring (ow
   assert.equal($('[data-action="skills-done-by"][aria-pressed="true"]').dataset.by, 'me');
   assert.equal($('[data-action="skills-how"]'), null, 'not supervised: nothing to ask');
   await tap($('[data-action="skills-supervised"]'));
-  assert.equal($('[data-action="skills-level"]'), null, 'How starts folded to one row (SK-AO)');
-  await tap($('[data-action="skills-how"]'));
+  assert.equal(
+    $('[data-action="skills-how"]').getAttribute('aria-expanded'),
+    'true',
+    'How starts open until a step is picked (SK-AS)',
+  );
   assert.deepEqual(
     $$('[data-action="skills-level"]').map((chip) => chip.textContent.trim()),
     ['Did it with direct help', 'Did it, supervised', 'Did it on my own'],

@@ -179,3 +179,28 @@ test('taking the person off takes the offer back; someone not on the app gets th
   await tap($('[data-action="skills-invite"]'), 60);
   assert.match($('.skills-invite').textContent, /\?signup/, 'the link to make an account');
 });
+
+test('a debrief with someone who isn’t a mentor or mentee travels with the job (SK-AS)', async () => {
+  // The last test left the second-person search open on a new entry.
+  await tap($('[data-action="skills-pick-person"]'));
+  await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
+  await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  await tap($('[data-action="skills-debriefing"]'), 60);
+  assert.equal($$('[data-skills-text="debrief-note"]').length, 3, 'the usual three headings');
+  assert.ok($('[data-action="skills-crew"]'), 'still the Job form');
+  const box = $('[data-skills-text="debrief-note"]');
+  box.value = 'Long carry out';
+  box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await tap($('[data-action="skills-save"]'), 60);
+  const shared = callsOf('share_job').at(-1);
+  assert.equal(shared.person, 'user-kim');
+  const notes = [{ heading: 'What happened', text: 'Long carry out' }];
+  assert.deepEqual(shared.job.debriefNotes, notes);
+  await tap(withText('.skills-entry', 'Debrief with Kim'));
+  assert.equal($('[data-action="skills-debriefing"]').getAttribute('aria-checked'), 'true');
+  assert.equal($('[data-skills-text="debrief-note"]').value, 'Long carry out');
+  await tap($('[data-action="skills-debriefing"]'), 60);
+  await tap($('[data-action="skills-save"]'), 60);
+  assert.equal(callsOf('share_job').at(-1).job.debriefNotes, undefined, 'turned off: gone');
+});

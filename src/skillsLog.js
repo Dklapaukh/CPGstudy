@@ -14,6 +14,8 @@ import {
   AVERAGE_MONTH_MS,
   MAX_SKILL_LOG_TEXT,
   MAX_SKILL_LOG_NOTES,
+  MAX_ENTRY_DEBRIEF_NOTE,
+  MAX_ENTRY_DEBRIEF_NOTES,
   SUPERVISOR_LEVEL,
   WITNESSED_LEVEL,
   WATCHING_LEVELS,
@@ -43,6 +45,20 @@ export function newEntryId(now, random) {
 
 /** The skill a logged item counts towards: its list id, or its typed name for one not listed. */
 export const skillKey = (item) => (item.id ? item.id : `free:${item.name.trim().toLowerCase()}`);
+
+/** Debrief notes as an entry keeps them: those written, [{ heading, text }], each cut to fit. */
+export function cleanDebriefNotes(notes) {
+  return (Array.isArray(notes) ? notes : [])
+    .filter((note) => note && typeof note === 'object')
+    .map((note) => ({
+      heading: shortText(String(note.heading || '').trim()),
+      text: String(note.text || '')
+        .trim()
+        .slice(0, MAX_ENTRY_DEBRIEF_NOTE),
+    }))
+    .filter((note) => note.heading && note.text)
+    .slice(0, MAX_ENTRY_DEBRIEF_NOTES);
+}
 
 /**
  * What a Job, Scenario or Simulation entry keeps in the database (SK-K): never the patient.
@@ -102,6 +118,10 @@ export function syncedRecord(draft) {
     .trim()
     .slice(0, MAX_SKILL_LOG_NOTES);
   if (lesson) record.lesson = lesson;
+  // A debrief with someone who isn't a mentor or mentee (SK-AS): kept in the entry itself.
+  const debriefNotes =
+    draft.type === ENTRY_TYPE.JOB && draft.debriefing ? cleanDebriefNotes(draft.debriefNotes) : [];
+  if (debriefNotes.length) record.debriefNotes = debriefNotes;
   return record;
 }
 
@@ -552,3 +572,9 @@ export function indicationChoices(indications, roleCards, allCards) {
     })
     .filter((choice) => choice.cards.length);
 }
+
+/**
+ * Whether an in-line list on the form (a skill's How, Outcome) is open (SK-AS): as last tapped,
+ * else open until something is chosen.
+ */
+export const isListOpen = (tapped, chosen) => (tapped === undefined ? !chosen : tapped);

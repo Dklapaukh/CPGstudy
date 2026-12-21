@@ -9,7 +9,7 @@ import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { guidelines, guidelineById } from '../guidelines.js';
 import { skillsLogSettings } from '../../content/skills-log.js';
-import { skillActivity, needsAttention, timeAgo, recentIds } from '../skillsLog.js';
+import { skillActivity, needsAttention, timeAgo, recentIds, isListOpen } from '../skillsLog.js';
 import { logSettings } from '../skillsLogState.js';
 import { learningCardHtml, checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
@@ -51,6 +51,7 @@ import {
   WITNESSED_LEVEL,
   DOING_LEVELS,
   MAX_SKILL_LOG_NOTES,
+  MAX_ENTRY_DEBRIEF_NOTE,
 } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -188,7 +189,8 @@ export function entryRowHtml(entry) {
     ? `<small class="skills-check">Debrief${partner ? ` with ${escapeHtml(partner)}` : ''}</small>`
     : '';
   if (!entry.debrief && entry.partner && entry.partner.name) {
-    debrief = `<small class="skills-check">With ${escapeHtml(entry.partner.name)}</small>`;
+    const word = entry.debriefNotes ? 'Debrief with' : 'With';
+    debrief = `<small class="skills-check">${word} ${escapeHtml(entry.partner.name)}</small>`;
   }
   return `<li><button class="skills-entry" type="button" data-action="skills-edit"
     data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
@@ -232,7 +234,7 @@ export function noticesHtml() {
     ? `<p class="skills-message" role="status">${escapeHtml(state.skillsMessage)}${offer}</p>`
     : '';
   const draft =
-    state.skillDraft && !state.skillDraft.debrief
+    state.skillDraft && !openedAsDebrief(state.skillDraft)
       ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the entry you started ›</a>`
       : '';
   return message + draft + offersHtml() + debriefAsksHtml();
@@ -316,9 +318,16 @@ const segmentHtml = (text, pressed, action, data, spoken = '') =>
   `<button class="skills-segment" type="button" data-action="${action}" ${data}
     aria-pressed="${pressed ? 'true' : 'false'}"${spoken}>${text}</button>`;
 
+/**
+ * What a bar needs to raise its chosen part and slide it (skillsEvents.js, slideControls): its
+ * key across redraws, how many parts, and which is `chosen` (its index, -1 for none).
+ */
+const barHtml = (key, count, chosen) =>
+  `data-bar="${escapeHtml(key)}" data-empty="${chosen < 0}" style="--segments: ${count}; --chosen: ${Math.max(0, chosen)}"`;
+
 /** Segments as one bar of equal parts, named `label` for screen readers. */
-const segmentBarHtml = (label, segments, count) =>
-  `<div class="skills-segments" style="--segments: ${count}" role="group"
+const segmentBarHtml = (label, segments, count, chosen, key = label) =>
+  `<div class="skills-segments" ${barHtml(key, count, chosen)} role="group"
     aria-label="${label}">${segments}</div>`;
 
 /** A row with its label above a bar (or other control). */
@@ -356,7 +365,7 @@ const sectionHtml = (id, label, note, body, extraClass = '') =>
 function typeSwitchHtml(draft) {
   const button = (type) => `<button class="skills-type" type="button" data-action="skills-type"
     data-type="${type}" aria-pressed="${draft.type === type}">${ENTRY_TYPE_NAMES[type].tab}</button>`;
-  return `<div class="skills-types" role="group" aria-label="Entry type">${TYPES.map(button).join('')}</div>`;
+  return `<div class="skills-types" ${barHtml('type', TYPES.length, TYPES.indexOf(draft.type))} role="group" aria-label="Entry type">${TYPES.map(button).join('')}</div>`;
 }
 
 /** The date and time (filled in, editable, SK-C) as a local datetime value. */
@@ -370,15 +379,14 @@ function localDateTime(time) {
  * The job: when and, for a Job, the crew position (SK-E), then the switch that position opens
  * (owner, 21 Dec 2026): on care, "Supervised" (AC-J), which shows the doing steps of the skills
  * you did; the offsider, "Mentoring", which makes the skills the other person did "I supervised
- * it". Each is remembered from the last Job. A debrief has "Who was on care?" instead and no
- * switch: the mentee's skills always have the steps.
+ * it". Each is remembered from the last Job. A debrief with a mentor or mentee has no such switch,
+ * as who mentors whom is known: the mentee's skills always have the steps.
  */
 function basicsHtml(draft) {
   const when = `<label class="skills-line"><span class="skills-line__label">When</span><input
     class="skills-line__input" id="skills-date" type="datetime-local" value="${localDateTime(draft.at)}"></label>`;
   let crew = '';
-  if (draft.debrief) crew = debriefCrewHtml(draft);
-  else if (draft.type === ENTRY_TYPE.JOB) {
+  if (draft.type === ENTRY_TYPE.JOB) {
     const segments = CREW_POSITIONS.map((position) =>
       segmentHtml(
         escapeHtml(position.name),
@@ -387,11 +395,18 @@ function basicsHtml(draft) {
         `data-crew="${position.id}"`,
       ),
     ).join('');
-    const opened =
-      draft.crew === 'offsider'
-        ? switchRowHtml('Mentoring', draft.mentoring, 'skills-mentoring')
-        : switchRowHtml('Supervised', draft.supervised, 'skills-supervised');
-    crew = `${stackRowHtml('Your role', segmentBarHtml('Your role', segments, CREW_POSITIONS.length))}${opened}${partnerRowHtml(draft)}`;
+    const position = CREW_POSITIONS.findIndex((candidate) => candidate.id === draft.crew);
+    let opened = '';
+    if (!draft.debrief) {
+      opened =
+        draft.crew === 'offsider'
+          ? switchRowHtml('Mentoring', draft.mentoring, 'skills-mentoring')
+          : switchRowHtml('Supervised', draft.supervised, 'skills-supervised');
+    }
+    crew = `${stackRowHtml(
+      'Your role',
+      segmentBarHtml('Your role', segments, CREW_POSITIONS.length, position),
+    )}${opened}${partnerRowHtml(draft)}`;
   }
   const heading = draft.type === ENTRY_TYPE.JOB ? 'The job' : 'When';
   return sectionHtml('skills-form-job', heading, '', `${when}${crew}`, ' skills-basics-section');
@@ -411,17 +426,30 @@ function partnerRowHtml(draft) {
       'data-action="skills-picker" data-picker="person" data-accent',
     );
   }
-  const remove = partner.from
-    ? ''
-    : `<button class="skills-remove" type="button" data-action="skills-remove-person"
+  const isSavedDebrief = Boolean(draft.debrief && draft.debrief.item);
+  const remove =
+    partner.from || isSavedDebrief
+      ? ''
+      : `<button class="skills-remove" type="button" data-action="skills-remove-person"
         aria-label="Take ${escapeHtml(partner.name)} off this job">×</button>`;
-  const note = partner.from
-    ? 'They logged this job with you.'
-    : 'When you save, they’re asked to add it to their log, with their skills as you mark them.';
+  let note =
+    'When you save, they’re asked to add it to their log, with their skills as you mark them.';
+  if (partner.from) note = 'They logged this job with you.';
+  if (draft.debrief) {
+    note =
+      'Saved for both of you: it goes into both skills logs and Mentoring › Debriefs. Each of you adds the patient details on your own phone.';
+  }
+  // "Add a debrief" (SK-AS), an optional extra section; a saved debrief always is one.
+  const debriefSwitch = isSavedDebrief
+    ? ''
+    : switchRowHtml('Add a debrief', draft.debriefing, 'skills-debriefing');
+  const problem = draft.debriefMessage
+    ? `<p class="skills-message skills-message--error skills-panel__note" role="alert">${escapeHtml(draft.debriefMessage)}</p>`
+    : '';
   return `<div class="skills-line skills-line--stack"><div class="skills-item__top"><span
     class="skills-line__label">Second person</span><b class="skills-partner">${escapeHtml(
       partner.name || 'Someone',
-    )}</b>${remove}</div><small class="skills-note">${note}</small></div>`;
+    )}</b>${remove}</div><small class="skills-note">${note}</small></div>${debriefSwitch}${problem}`;
 }
 
 /**
@@ -477,24 +505,13 @@ function personPickerHtml(draft) {
     }</div>`;
 }
 
-/** A debrief's "Who was on care?" (SK-AK): this person or the other, as a two-part bar. */
-function debriefCrewHtml(draft) {
-  const other = escapeHtml(draft.debrief.otherName);
-  const choice = (crew, label) =>
-    segmentHtml(label, draft.crew === crew, 'skills-crew', `data-crew="${crew}"`);
-  return stackRowHtml(
-    'Who was on care?',
-    segmentBarHtml('Who was on care?', `${choice('oncare', 'Me')}${choice('offsider', other)}`, 2),
-  );
-}
-
 /**
- * How a skill was done, as a row that opens a stacked list of the steps (SK-AO): the chosen step
- * shows on the row; picking one folds the list; tapping the chosen one again clears it.
+ * How a skill was done, as a row over a stacked list of the steps (SK-AO): it starts open
+ * (SK-AS); picking one folds the list and shows it on the row; tapping it again clears it.
  */
 function howHtml(item, index, draft, levels) {
   if (!levels.length) return '';
-  const open = draft.howOpen === index;
+  const open = isListOpen(item.howOpen, item.level);
   const chosen = SKILL_LEVELS.find((level) => level.id === item.level);
   const listId = `skills-how-${index}`;
   const options = levels
@@ -529,7 +546,13 @@ function doneByHtml(item, index, draft) {
     segmentHtml(label, item.by === who, 'skills-done-by', `data-index="${index}" data-by="${who}"`);
   return stackRowHtml(
     'Done by',
-    segmentBarHtml('Done by', `${by('me', 'Me')}${by('other', other)}`, 2),
+    segmentBarHtml(
+      'Done by',
+      `${by('me', 'Me')}${by('other', other)}`,
+      2,
+      item.by === 'other' ? 1 : 0,
+      `done-by:${item.id || item.name}`,
+    ),
   );
 }
 
@@ -801,11 +824,15 @@ function simulationHtml(draft) {
     'skills-form-where',
     'Where',
     'Optional',
-    `${stackRowHtml('Setting', segmentBarHtml('Setting', settings, SIMULATION_SETTINGS.length))}${switchRowHtml(
-      'Assessor or mentor',
-      draft.assessor,
-      'skills-assessor',
-    )}`,
+    `${stackRowHtml(
+      'Setting',
+      segmentBarHtml(
+        'Setting',
+        settings,
+        SIMULATION_SETTINGS.length,
+        SIMULATION_SETTINGS.findIndex((setting) => setting.id === draft.setting),
+      ),
+    )}${switchRowHtml('Assessor or mentor', draft.assessor, 'skills-assessor')}`,
   );
 }
 
@@ -828,27 +855,37 @@ function patientBarHtml(label, items, field, value) {
       );
     })
     .join('');
-  return stackRowHtml(label, segmentBarHtml(label, segments, items.length));
+  const chosen = items.findIndex((item) => item.id === value);
+  return stackRowHtml(label, segmentBarHtml(label, segments, items.length, chosen));
 }
 
 /** The status codes 0 to 4 (SK-F). */
 const statusItems = STATUS_CODES.map((code) => ({ id: code, name: code }));
 
-/** The outcome (SK-M) as a list on one row, then status at hospital after a transport (SK-F). */
-function outcomeHtml(patient) {
+/**
+ * The outcome (SK-M) as an in-line list like How (SK-AS): open until one is picked, then folded to
+ * its row; then status at hospital after a transport (SK-F).
+ */
+function outcomeHtml(draft) {
+  const patient = draft.patient;
   const outcome = OUTCOMES.find((candidate) => candidate.id === patient.outcome);
-  const options = [{ id: '', name: 'Choose…' }, ...OUTCOMES]
-    .map((item) => {
-      const selected = item.id === patient.outcome ? ' selected' : '';
-      return `<option value="${item.id}"${selected}>${escapeHtml(item.name)}</option>`;
-    })
-    .join('');
+  const open = isListOpen(draft.outcomeOpen, patient.outcome);
+  const options = OUTCOMES.map(
+    (item) => `<button class="skills-option" type="button" data-action="skills-outcome"
+      data-value="${item.id}" aria-pressed="${item.id === patient.outcome}"><span
+      class="skills-option__tick" aria-hidden="true"></span>${escapeHtml(item.name)}</button>`,
+  ).join('');
   const atHospital =
     outcome && outcome.toHospital
       ? patientBarHtml('Status at hospital', statusItems, 'statusHospital', patient.statusHospital)
       : '';
-  return `<label class="skills-line"><span class="skills-line__label">Outcome</span><select
-    class="skills-line__select" id="skills-outcome">${options}</select></label>${atHospital}`;
+  return `${openRowHtml(
+    'Outcome',
+    outcome ? escapeHtml(outcome.name) : 'Optional',
+    `data-action="skills-outcome-open" aria-expanded="${open}" aria-controls="skills-outcomes"`,
+  )}<div class="skills-options" id="skills-outcomes" role="group" aria-label="Outcome"${
+    open ? '' : ' hidden'
+  }>${open ? options : ''}</div>${atHospital}`;
 }
 
 /** A Job's patient: age band, sex, complaint, status, outcome; on this phone only (SK-K). */
@@ -873,7 +910,7 @@ function patientHtml(draft) {
       'Working impression',
     )}</div>
     ${patientBarHtml('Status on scene', statusItems, 'statusScene', patient.statusScene)}
-    ${outcomeHtml(patient)}`,
+    ${outcomeHtml(draft)}`,
     ' skills-patient',
   );
 }
@@ -901,41 +938,54 @@ const notesHtml = (draft) =>
   );
 
 /**
- * "Lesson for the team?" (owner, 21 Dec 2026): free text kept with the entry, with a reminder that
- * lessons are worth sharing with clinical leaders. It goes nowhere else (the learner shares it).
+ * "Lesson for the team?" (owner, 21 Dec 2026): free text kept with the entry. The box itself says
+ * that lessons are worth sharing and that the learner does it: the app sends it nowhere (SK-AS).
  */
 const lessonHtml = (draft) =>
   sectionHtml(
     'skills-form-lesson',
     'Lesson for the team?',
     'Optional',
-    `${boxHtml('lesson', draft.lesson, 'skills-form-lesson', 'What would help others next time?')}<p
-      class="skills-note skills-panel__note">Lessons are worth sharing with your clinical leaders.</p>`,
+    boxHtml(
+      'lesson',
+      draft.lesson,
+      'skills-form-lesson',
+      'Lessons are worth sharing with your clinical leaders. You need to share this yourself: the app doesn’t send it to them.',
+    ),
   );
 
-/** A debrief's notes under the pair's headings (MS-E), in place of Additional notes (SK-AK). */
+/**
+ * The debrief section (SK-AS), only with "Add a debrief" on: a box under each heading, the pair's
+ * own with a mentor or mentee (MS-E), else the usual three.
+ */
 function debriefNotesHtml(draft) {
-  const boxes = draft.debrief.notes
+  if (!draft.debriefing) return '';
+  const limit = draft.debrief ? MAX_SKILL_LOG_NOTES : MAX_ENTRY_DEBRIEF_NOTE;
+  const structure = draft.debrief
+    ? `<p class="skills-note skills-panel__note">Your debrief structure: change the headings in
+        Mentoring › Debriefs.</p>`
+    : '';
+  const boxes = draft.debriefNotes
     .map(
       (
         note,
         index,
       ) => `<label class="skills-line skills-line--stack">${escapeHtml(note.heading)}<textarea
-        class="skills-field skills-notes" rows="2" maxlength="${MAX_SKILL_LOG_NOTES}"
+        class="skills-field skills-notes" rows="2" maxlength="${limit}"
         data-skills-text="debrief-note" data-index="${index}">${escapeHtml(note.text)}</textarea></label>`,
     )
     .join('');
   return sectionHtml(
     'skills-form-debrief',
-    'Debrief notes',
-    'Shared',
-    `${boxes}<p class="skills-note skills-panel__note">Your debrief structure: change the headings in
-    Mentoring › Debriefs.</p>`,
+    'Debrief',
+    `Shared with ${escapeHtml(otherNameOf(draft))}`,
+    `${boxes}${structure}`,
   );
 }
 
 /** Where a debrief stands with the mentor (SK-AK): confirmed, or what saving does. */
 function debriefCheckHtml(draft) {
+  if (!draft.debrief) return '';
   const { side, confirmed, otherName, item } = draft.debrief;
   if (side === 'mentor') {
     return confirmed ? '' : '<p class="skills-check">Saving confirms the skills in it.</p>';
@@ -959,50 +1009,31 @@ const formMessageHtml = (draft) =>
 
 const NOTICE = '<p class="skills-notice">No names, NHI, addresses or dates of birth.</p>';
 
-/** A debrief's footer: the notice, Save debrief, Delete debrief for a saved one (SK-AK). */
-function debriefFooterHtml(draft) {
-  const remove = draft.debrief.item
-    ? '<button class="skills-delete" type="button" data-action="skills-delete">Delete debrief</button>'
-    : '';
-  // The bar is a child of <main>, so it can stay pinned while the whole form scrolls.
-  return `<div class="skills-footer">${NOTICE}${formMessageHtml(draft)}${debriefCheckHtml(draft)}</div>${saveBarHtml(
-    draft,
-    'Save debrief',
-  )}${remove ? `<div class="skills-footer skills-footer--after">${remove}</div>` : ''}`;
-}
-
 /**
- * The debrief form (SK-AK): the skills-log Job form for a mentoring pair, saved for both. The
- * back link leads where it was opened from.
+ * True when the form was opened as a debrief (Mentoring's "+ Add a debrief", or a saved one),
+ * rather than a Job with "Add a debrief" turned on: it is titled so and leads back there.
  */
-function debriefFormHtml(draft) {
-  const name = escapeHtml(draft.debrief.otherName);
-  const back =
-    draft.debrief.from === 'skills'
-      ? `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>`
-      : '<a class="back-link" href="mentoring.html#debriefs">‹ Mentoring</a>';
-  return `${back}<main class="page-padding skills-screen skills-form skills-log-form skills-form--debrief">
-    <h1 class="skills-form__title">Debrief with ${name}</h1>
-    <p class="skills-note">Saved for both of you: it goes into your skills log and ${name}’s. Each
-    of you adds the patient details on your own phone.</p>
-    ${basicsHtml(draft)}${patientHtml(draft)}${skillsSectionHtml(draft)}
-    ${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}${debriefNotesHtml(draft)}${lessonHtml(draft)}
-    ${debriefFooterHtml(draft)}</main>`;
-}
+const openedAsDebrief = (draft) =>
+  Boolean(draft.debrief && (draft.debrief.item || draft.debrief.from === 'mentoring'));
 
 /** The footer: the notice (SK-K, R12 reversed here only), Save, and Delete for a saved entry. */
 function footerHtml(draft) {
-  const remove = draft.entryId
-    ? '<button class="skills-delete" type="button" data-action="skills-delete">Delete entry</button>'
+  const noun = openedAsDebrief(draft) ? 'debrief' : 'entry';
+  const isSaved = draft.entryId || (draft.debrief && draft.debrief.item);
+  const remove = isSaved
+    ? `<button class="skills-delete" type="button" data-action="skills-delete">Delete ${noun}</button>`
     : '';
   const after = `${checkFooterHtml(draft)}${remove}`;
-  return `<div class="skills-footer">${NOTICE}${formMessageHtml(draft)}</div>${saveBarHtml(
+  return `<div class="skills-footer">${NOTICE}${formMessageHtml(draft)}${debriefCheckHtml(draft)}</div>${saveBarHtml(
     draft,
-    'Save entry',
+    `Save ${noun}`,
   )}${after ? `<div class="skills-footer skills-footer--after">${after}</div>` : ''}`;
 }
 
-/** Draws the entry form for state.skillDraft. */
+/**
+ * Draws the entry form for state.skillDraft. There is one form: a mentoring debrief is this Job
+ * form with its debrief section on, so a change here shows in both (SK-AS).
+ */
 export function renderSkillForm() {
   const draft = state.skillDraft;
   if (draft.picker === 'skill') {
@@ -1013,14 +1044,17 @@ export function renderSkillForm() {
     app.innerHTML = pickerPageHtml(draft);
     return;
   }
-  if (draft.debrief) {
-    app.innerHTML = debriefFormHtml(draft);
-    return;
-  }
-  app.innerHTML = `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>
+  const isDebrief = openedAsDebrief(draft);
+  let title = draft.entryId ? 'Edit entry' : 'Log an entry';
+  if (isDebrief) title = `Debrief with ${escapeHtml(draft.debrief.otherName)}`;
+  const back =
+    isDebrief && draft.debrief.from === 'mentoring'
+      ? '<a class="back-link" href="mentoring.html#debriefs">‹ Mentoring</a>'
+      : `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>`;
+  app.innerHTML = `${back}
     <main class="page-padding skills-screen skills-form skills-log-form">
-    <h1 class="skills-form__title">${draft.entryId ? 'Edit entry' : 'Log an entry'}</h1>
-    ${typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
+    <h1 class="skills-form__title">${title}</h1>
+    ${isDebrief ? '' : typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
     ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
-    ${simulationHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${footerHtml(draft)}</main>`;
+    ${simulationHtml(draft)}${debriefNotesHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${footerHtml(draft)}</main>`;
 }

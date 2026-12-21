@@ -139,7 +139,9 @@ export function startDraft({
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
     guidelinesOpen: false, // Guidelines used starts folded (SK-V)
     learnOpen: false, // and so does Guidelines to learn (SK-AL)
-    howOpen: -1, // the skill whose How steps are open, if any (SK-AO)
+    outcomeOpen: undefined, // Outcome's list: open until one is picked, or as last tapped (SK-AS)
+    debriefing: false, // "Add a debrief" with the second person (SK-AS)
+    debriefNotes: [], // its note boxes, [{ heading, text }]
     formScroll: 0, // where the form was when the skills page opened
     checkSent: 0, // when the learner asked their mentor to confirm it (SK-AE)
     message: '',
@@ -219,6 +221,8 @@ export function editableFromRecord(draft, record) {
     partner: record.partner || null,
     notes: record.notes || '',
     lesson: record.lesson || '',
+    debriefing: Boolean(record.debriefNotes && record.debriefNotes.length),
+    debriefNotes: (record.debriefNotes || []).map((note) => ({ ...note })),
   });
 }
 
@@ -420,7 +424,7 @@ export const draftHasContent = (draft) =>
   draft.meds.length > 0 ||
   linkedGuidelineIds(draft).length > 0 ||
   learnGuidelineIds(draft).length > 0 ||
-  Boolean(draft.debrief && draft.debrief.notes.some((note) => note.text.trim()));
+  Boolean(draft.debriefing && draft.debriefNotes.some((note) => note.text.trim()));
 
 /** The draft's guidelines to learn that the entry did not have when opened (SK-AL). */
 export const newLearnIds = (draft) =>

@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
 import { SIGNED_IN_BEFORE_KEY, SKILL_PATIENTS_KEY } from '../src/constants.js';
 import { debriefEntryId } from '../src/debriefLog.js';
+import { state } from '../src/state.js';
 
 const KIM = {
   email: 'kim@example.test',
@@ -60,6 +61,7 @@ const items = [
   },
 ];
 const itemRequests = [];
+const shareRequests = []; // share_job calls: none for a debrief with a mentor
 const learnRequests = []; // add_to_learn calls (AC-H)
 const links = [{ person: DANA, name: 'Dana', relation: 'mentor' }];
 const accounts = fakeAccountDatabase([KIM]);
@@ -71,6 +73,10 @@ function answer(path, options) {
   if (path.startsWith('rest/v1/rpc/my_mentor_links')) {
     return reply(200, links);
   }
+  if (path.startsWith('rest/v1/rpc/crew_people')) {
+    return reply(200, [{ person: DANA, name: 'Dana' }]);
+  }
+  if (path.startsWith('rest/v1/rpc/share_job')) shareRequests.push(options.body);
   if (path.startsWith('rest/v1/rpc/add_to_learn')) {
     learnRequests.push(JSON.parse(options.body));
     return reply(200, 1);
@@ -101,6 +107,12 @@ const pressed = (selector) =>
   $$(selector)
     .filter((element) => element.getAttribute('aria-pressed') === 'true')
     .map((element) => element.textContent.trim());
+
+/** Types into a text box. */
+function typeInto(box, text) {
+  box.value = text;
+  box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+}
 
 /** Clicks an element, then lets the app redraw (and read the fake database). */
 async function tap(element, wait = 30) {
@@ -138,7 +150,7 @@ test('a debrief the mentor wrote is in the mentee’s log, confirmed, with a dot
 test('the mentee adds their patient details on the phone; nothing shared changes', async () => {
   await tap(withText('.skills-debrief-ask button', 'Add patient details'), 80);
   assert.equal($('.skills-form__title').textContent, 'Debrief with Dana');
-  assert.deepEqual(pressed('[data-action="skills-crew"]'), ['Me'], 'Kim was on care');
+  assert.deepEqual(pressed('[data-action="skills-crew"]'), ['On care'], 'Kim was on care');
   assert.deepEqual(pressed('[data-action="skills-done-by"]'), ['Me', 'Dana']);
   assert.equal($('[data-skills-text="debrief-note"]').value, 'Chest pain, STEMI');
   assert.match($('.skills-check').textContent, /Confirmed by Dana/);
@@ -262,10 +274,55 @@ test('a mentor saving a mentee’s debrief confirms it, with nothing else change
   location.hash = `skills-debrief/sam-debrief/${KIM.userId}:user-sam`;
   await sleep(80);
   assert.equal($('.skills-form__title').textContent, 'Debrief with Sam');
-  assert.deepEqual(pressed('[data-action="skills-crew"]'), ['Sam']);
+  assert.deepEqual(pressed('[data-action="skills-crew"]'), ['Offsider'], 'Sam was on care');
   assert.match($('.skills-check').textContent, /Saving confirms/);
   await tap($('[data-action="skills-save"]'), 60);
   const patched = itemRequests.findLast((request) => request.method === 'PATCH');
   assert.equal(patched.body.done, true);
   assert.equal(items.find((item) => item.id === 'sam-debrief').updated_by, KIM.userId);
+});
+
+/** The headings of the form's sections, in order. */
+const sections = () =>
+  $$('.skills-log-form .skills-section .skills-label > span').map((label) => label.textContent);
+
+test('one form: + Log with a mentor and "Add a debrief" on is the same as Mentoring’s (SK-AS)', async () => {
+  location.hash = `skills-debrief/new/${DANA}:${KIM.userId}`;
+  await sleep(80);
+  const fromMentoring = sections();
+  const basics = $('.skills-basics-section').textContent.replace(/\s+/g, ' ');
+  location.hash = 'skills';
+  await sleep(60);
+  state.skillDraft = null;
+  await tap($('[data-action="skills-log-new"]'));
+  assert.equal($('[data-action="skills-debriefing"]'), null, 'needs a second person');
+  await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
+  await tap(withText('[data-action="skills-pick-person"]', 'Dana'));
+  assert.ok(!sections().includes('Debrief'), 'optional, off at first');
+  await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="cpr"]'));
+  await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  await tap($$('[data-action="skills-done-by"][data-by="other"]')[1]);
+  await tap($('[data-action="skills-debriefing"]'), 60);
+  assert.deepEqual(sections(), fromMentoring, 'the same sections in the same order');
+  assert.equal($('.skills-basics-section').textContent.replace(/\s+/g, ' '), basics);
+  assert.equal($$('[data-action="skills-how"]').length, 1, 'How for the mentee’s own skill only');
+  typeInto($('[data-skills-text="debrief-note"]'), 'Fall at home');
+  typeInto($('[data-skills-text="notes"]'), 'Good handover');
+  // Off and on again: a plain Job, then what was typed is back.
+  await tap($('[data-action="skills-debriefing"]'), 60);
+  assert.ok($('[data-action="skills-supervised"]'), 'a plain Job again');
+  assert.equal(state.skillDraft.skills[1].level, 'observed', 'the other person’s skill: witnessed');
+  await tap($('[data-action="skills-debriefing"]'), 60);
+  assert.equal($('[data-skills-text="debrief-note"]').value, 'Fall at home');
+  await tap($('[data-action="skills-save"]'), 80);
+  const posted = itemRequests.findLast((request) => request.method === 'POST').body;
+  assert.equal(posted.kind, 'debrief');
+  assert.equal(posted.mentor_id, DANA);
+  assert.deepEqual(posted.body.notes, [{ heading: 'What happened', text: 'Fall at home' }]);
+  assert.equal(posted.body.log.notes, 'Good handover', 'Additional notes are kept beside it');
+  assert.deepEqual(shareRequests, [], 'straight into both logs, not offered as well');
+  assert.match($('.skills-message').textContent, /Saved/, 'back on the Skills home');
+  assert.match($('.skills-entry').textContent, /Debrief with Dana/);
 });

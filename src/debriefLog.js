@@ -94,6 +94,8 @@ export function debriefLog(record, { writerSide, doneBy }) {
     ...(learn.length ? { learn } : {}),
     // The lesson for the team (owner, 21 Dec 2026), only when written.
     ...(record.lesson ? { lesson: record.lesson } : {}),
+    // Additional notes beside the debrief's own headings (SK-AS), only when written.
+    ...(record.notes ? { notes: record.notes } : {}),
   };
 }
 
@@ -178,7 +180,8 @@ export function entryFromDebrief(item, me) {
   };
   const learn = learnIds(log.learn);
   if (learn.length) record.learn = learn;
-  if (notes) record.notes = notes;
+  const extra = String(log.notes || '').slice(0, MAX_SKILL_LOG_NOTES);
+  if (notes || extra) record.notes = [notes, extra].filter(Boolean).join('\n');
   const lesson = String(log.lesson || '').slice(0, MAX_SKILL_LOG_NOTES);
   if (lesson) record.lesson = lesson;
   return record;
@@ -237,7 +240,8 @@ export function debriefGuidelines(item) {
 
 /**
  * The form's fields for a saved debrief, as `me` sees it: { at, crew, skills (each with
- * by 'me' or 'other'), meds, guidelines (used, with their flags), learn (ids), notes }. An older
+ * by 'me' or 'other'), meds, guidelines (used, with their flags), learn (ids), notes (under the
+ * headings), lesson, extraNotes (Additional notes) }. An older
  * debrief (notes only) gives its date, its guidelines to review as guidelines to learn, and its
  * notes.
  */
@@ -257,6 +261,7 @@ export function debriefFormFields(item, me) {
     learn: debriefGuidelines(item).learn,
     notes: Array.isArray(item.body.notes) ? item.body.notes : [],
     lesson: String(log.lesson || ''),
+    extraNotes: String(log.notes || ''),
   };
 }
 

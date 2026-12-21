@@ -5,7 +5,7 @@
  * { id, from_name, body, updated_at }: its body is the other person's record, ready to save.
  * Depends on skillsLog.js and constants.js.
  */
-import { parseRecord, shortText, learnIds } from './skillsLog.js';
+import { parseRecord, shortText, learnIds, cleanDebriefNotes } from './skillsLog.js';
 import {
   ENTRY_TYPE,
   SKILL_LEVELS,
@@ -71,6 +71,7 @@ export function partnerRecord(record, writer) {
   if (learn.length) copy.learn = learn;
   if (record.notes) copy.notes = record.notes;
   if (record.lesson) copy.lesson = record.lesson;
+  if (record.debriefNotes) copy.debriefNotes = record.debriefNotes; // a debrief (SK-AS)
   return copy;
 }
 
@@ -112,6 +113,7 @@ export function recordFromShared(body) {
     partner: partnerOf(record.partner),
     notes: text(record.notes),
     lesson: text(record.lesson),
+    debriefNotes: cleanDebriefNotes(record.debriefNotes),
   };
 }
 

@@ -541,4 +541,41 @@ assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 1, '
 await as('ann', 'select unshare_job($1)', ['skill-log-x']);
 assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 0, 'taken back');
 
+// The second-person search (SK-AS): your shift colour, and the owner with anyone in no team.
+const crew = {};
+for (const [who, note] of [
+  ['green1', { roster: { pattern: '4:4', shift: 'green' }, extraDays: [] }],
+  ['green2', { extraDays: [], roster: { pattern: '4:4', shift: 'green', partTimeOff: 2 } }],
+  ['brown', { roster: { pattern: '4:4', shift: 'brown' } }],
+  ['custom', { roster: { pattern: 'custom', anchor: 1, days: '0101001' } }],
+  ['cleared', null],
+]) {
+  ids[who] = (
+    await db.query(
+      `insert into auth.users (id, raw_user_meta_data) values (gen_random_uuid(), $1) returning id`,
+      [JSON.stringify({ name: who })],
+    )
+  ).rows[0].id;
+  await as(who, `insert into entries (id, n) values ('study-days-off', $1)`, [
+    note ? JSON.stringify(note) : '',
+  ]);
+}
+for (const who of ['green1', 'brown', 'custom', 'cleared', 'ed']) {
+  crew[who] = (await as(who, 'select name from crew_people()')).map((row) => row.name);
+}
+assert.deepEqual(crew.green1, ['Eve', 'green2'], 'your colour, and the owner while in no team');
+assert.deepEqual(crew.brown, ['Eve'], 'nobody of another colour');
+assert.deepEqual(crew.custom, ['Eve'], 'no colour matches nobody');
+assert.deepEqual(crew.cleared, ['Eve'], 'an emptied note is no error');
+assert.ok(crew.ed.includes('custom') && crew.ed.includes('brown'), 'the owner: anyone in no team');
+await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.green1]);
+await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.brown]);
+assert.deepEqual(
+  (await as('green1', 'select name from crew_people()')).map((row) => row.name),
+  ['green2', 'Mia'],
+  'their own manager instead of the owner, and not the manager’s people of another colour',
+);
+await fails(null, 'select * from crew_people()');
+await fails('ann', 'select private.shift_of($1)', [ids.green1]);
+
 console.log('schema checks passed');

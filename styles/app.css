@@ -5618,10 +5618,6 @@ section > .skills-small-button {
 .skills-picker {
   margin-bottom: 0.5rem;
 }
-.skills-picker .picker-groups {
-  max-height: 18rem;
-  overflow-y: auto;
-}
 .skills-patient {
   border: 1.5px dashed var(--colour-muted);
   background: var(--colour-background);
@@ -6071,8 +6067,7 @@ button.skills-line {
 .skills-line--stack .skills-line__label {
   flex: none;
 }
-.skills-line__input,
-.skills-line__select {
+.skills-line__input {
   flex: 1;
   min-width: 0;
   min-height: 44px;
@@ -6087,20 +6082,11 @@ button.skills-line {
   color: var(--colour-muted);
   opacity: 0.7;
 }
-.skills-line__select {
-  padding-right: 1.1rem;
-  background: var(--select-chevron) no-repeat right center / 0.7rem;
-  text-align-last: right;
-  text-overflow: ellipsis;
-  appearance: none;
-}
-.skills-line__input:focus-visible,
-.skills-line__select:focus-visible {
+.skills-line__input:focus-visible {
   outline: none;
 }
 /* The focus ring is drawn inside the row, so the panel's edge never cuts it off. */
-.skills-line:has(.skills-line__input:focus-visible),
-.skills-line:has(.skills-line__select:focus-visible) {
+.skills-line:has(.skills-line__input:focus-visible) {
   box-shadow: inset 0 0 0 2px var(--colour-accent-text);
 }
 .skills-chevron {
@@ -6140,14 +6126,44 @@ button.skills-line {
   line-height: 1.15;
   white-space: normal;
 }
-.skills-segment[aria-pressed='true'] {
-  background: var(--colour-surface);
-  color: var(--colour-accent-text);
-  box-shadow: 0 1px 3px rgba(13, 40, 30, 0.16);
+/* The raised part is one piece behind the segments that slides to the chosen one (SK-AS); with
+   nothing chosen it fades out. Equal columns, so its place is worked out from --chosen. */
+.skills-log-form [data-bar] {
+  position: relative;
 }
-:root[data-theme='dark'] .skills-segment[aria-pressed='true'] {
+.skills-log-form [data-bar]::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px - (var(--segments) - 1) * 2px) / var(--segments));
+  border-radius: 3px;
+  background: var(--colour-surface);
+  box-shadow: 0 1px 3px rgba(13, 40, 30, 0.16);
+  transform: translateX(calc(var(--chosen) * (100% + 2px)));
+  transition:
+    transform var(--motion-settle) var(--motion-ease),
+    opacity var(--motion-settle) var(--motion-ease);
+}
+.skills-log-form [data-bar][data-empty='true']::before {
+  opacity: 0;
+}
+.skills-log-form .skills-bar--was::before {
+  transition: none;
+}
+:root[data-theme='dark'] .skills-log-form [data-bar]::before {
   background: var(--colour-green-soft);
   box-shadow: inset 0 0 0 1.5px var(--colour-accent-text);
+}
+.skills-log-form [data-bar] > button,
+:root[data-theme='dark'] .skills-log-form [data-bar] > button {
+  position: relative;
+  background: transparent;
+  box-shadow: none;
+}
+.skills-log-form [data-bar] > button[aria-pressed='true'] {
+  color: var(--colour-accent-text);
 }
 /* A switch: the track fills with the accent when on; the knob slides across. */
 .skills-switch {
@@ -6174,7 +6190,15 @@ button.skills-line {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   transition: transform var(--motion-settle) var(--motion-ease);
 }
-/* Just after a redraw the tapped switch is first drawn as it was, then slides (skillsEvents.js). */
+.skills-switch-row[aria-checked='true'] .skills-switch {
+  background: var(--colour-green);
+  box-shadow: none;
+}
+.skills-switch-row[aria-checked='true'] .skills-switch::after {
+  transform: translateX(20px);
+}
+/* Just after a redraw a changed switch is first drawn as it was, then slides (skillsEvents.js).
+   These come after the rules above, which weigh the same, or turning on would jump. */
 .skills-switch-row--was .skills-switch,
 .skills-switch-row--was .skills-switch::after {
   transition: none;
@@ -6191,13 +6215,6 @@ button.skills-line {
   box-shadow: none;
 }
 .skills-switch-row--was[aria-checked='false'] .skills-switch::after {
-  transform: translateX(20px);
-}
-.skills-switch-row[aria-checked='true'] .skills-switch {
-  background: var(--colour-green);
-  box-shadow: none;
-}
-.skills-switch-row[aria-checked='true'] .skills-switch::after {
   transform: translateX(20px);
 }
 .skills-switch-row--compact {
@@ -6564,8 +6581,7 @@ button.skills-line {
 }
 
 /* ---------- The Skills tab's look (SK-AP) ---------- */
-/* Clinical slate's colours and type with the Academic logbook's shapes (tight corners, numbered
-   sections), chosen by the owner on 21 Dec 2026. It re-sets the colour tokens inside the Skills
+/* Clinical slate's colours and type with the Academic logbook's shapes (tight corners), chosen by the owner on 21 Dec 2026. It re-sets the colour tokens inside the Skills
    screens only, so the tab bar and the other tabs keep theirs. White text on the slate stays
    above 4.5:1. */
 body:has(.skills-screen) {
@@ -6577,10 +6593,15 @@ body:has(.skills-screen) {
 :root {
   --skills-page: #eef1f4;
   --skills-header: #2c4a6b;
+  /* Clay, the slate's complement (SK-AS): the sections' edge, and the names of what was chosen. */
+  --skills-edge: #dcc0a8;
+  --skills-chosen: #8a4b22;
 }
 :root[data-theme='dark'] {
   --skills-page: #111418;
   --skills-header: #23384f;
+  --skills-edge: #6a5141;
+  --skills-chosen: #e2b593;
 }
 .skills-screen {
   background: var(--skills-page);
@@ -6613,13 +6634,12 @@ body:has(.skills-screen) {
   font-weight: 650;
   letter-spacing: -0.01em;
 }
-.skills-log-form {
-  counter-reset: skills-section;
+/* The form's sections have a clay edge, and a chosen skill's or medicine's name is clay (SK-AS). */
+.skills-log-form .skills-panel {
+  border-color: var(--skills-edge);
 }
-.skills-log-form > .skills-section > .skills-label > span::before {
-  counter-increment: skills-section;
-  content: counter(skills-section) '\00a0\00a0';
-  color: var(--colour-accent-text);
+.skills-log-form .skills-item .skills-item__top b {
+  color: var(--skills-chosen);
 }
 .skills-screen .skills-segments,
 .skills-screen .skills-types {

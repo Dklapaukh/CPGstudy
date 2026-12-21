@@ -52,8 +52,7 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - When (filled in, editable, SK-C). No job titles (AC-J, which replaced SK-D's Role): the
   medicines follow Settings › ATP you're studying to. A Job has On care or Offsider (SK-E);
   On care opens a "Supervised" switch, Offsider a "Mentoring" switch (SK-AQ), each remembered
-  from the last Job (an offsider entry saved before counts as mentoring). For an account, "Add
-  the second person" (SK-AR, below).
+  from the last Job (an offsider entry saved before counts as mentoring). For an account, "Add the second person" (SK-AR, below), then "Add a debrief" (SK-AS, Mentoring debriefs below).
 - **Patient** first for a Job (SK-AF; see below).
 - **Skills**: "Choose skills ›", which opens a page of its own: a search box, then the groups (no
   Recent group since SK-AN), folded at
@@ -62,7 +61,7 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   (`src/views/skillIcons.js`; a typed skill has its group's), two to a row; tap any
   number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each:
   on a Job, Done by (Me · the second person's name, or "Crewmate"), attempts (− and +),
-  Successful, How (when it has steps) and an "Add note" box (kept as `complication`). A Scenario's
+  Successful, How (when it has steps; an in-line list that starts open and folds once one is picked, SK-AS) and an "Add note" box (kept as `complication`). A Scenario's
   skills are "talked through", with no attempts.
 - **Medicines** (Job and Scenario): recent ones as rows, each the name with its indication under
   it; "Find a medicine" opens a page of its own (as Choose skills, SK-AQ) that searches the drugs
@@ -93,20 +92,19 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - **Patient · stays on this phone** (Job, optional; first on the form, SK-AF): each choice is
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
   7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
-  or working impression (one outlined box, "Working impression", SK-AQ), status at scene 0 to 4, outcome (SK-M), status at hospital only after
+  or working impression (one outlined box, "Working impression", SK-AQ), status at scene 0 to 4, outcome (SK-M; an in-line list like How, SK-AS), status at hospital only after
   "Transported to ED" or "to another facility" (SK-F). (Clinical desk called was removed, SK-AJ;
   one already saved on a phone is ignored.)
 - **Additional notes** (every type, optional, SK-AJ): a free-text box, synced with the entry and
   checked for identifying text on saving (SK-AD); it comes back when the entry is edited, not
   with Repeat last.
-- **Lesson for the team?** (every type and debriefs, optional, SK-AQ): a free-text box under "Lessons
-  are worth sharing with your clinical leaders.", kept and synced like the notes (a debrief's log
+- **Lesson for the team?** (every type and debriefs, optional, SK-AQ): a free-text box whose own grey text says lessons are worth sharing with your clinical leaders and that you share them yourself (SK-AS), kept and synced like the notes (a debrief's log
   and both people's entries keep it; a second person's copy too) and checked the same way. It
   goes nowhere else: the learner shares it.
 - Every typed note is the same outlined box ("Add note" for a skill, a medicine or a guideline);
   rows that open a list (How, Outcome) have no box and a chevron, so the two are not confused.
-  Switches slide when tapped (the form is drawn afresh, so the tapped switch is drawn as it was,
-  then moved, `slideSwitch` in `src/skillsEvents.js`).
+  Switches slide when tapped, both ways, and the raised part of every bar (type, role, age, sex, status, done by) slides to the new choice, fading in when nothing was chosen (the form is drawn afresh, so each control that changed is drawn as it was, then moved, `slideControls` in `src/skillsEvents.js`).
+- Section titles have no numbers; each section has a thin clay edge, and a chosen skill's or medicine's name is clay, the slate's complement (`--skills-edge`, `--skills-chosen`; SK-AS).
 - The footer: "No names, NHI, addresses or dates of birth." (R12 reversed for this form only),
   Save entry, and Delete entry for a saved one (asked first).
 
@@ -170,8 +168,7 @@ offsider mentoring; turning Mentoring on (or off) moves skills with no step acro
 
 ## Jobs with a second person (SK-AR)
 
-For an account, "Add the second person" on a Job opens a page: the person's mentors, mentees,
-manager and team (`crew_people`) as they type a name; anyone else only by their whole email
+For an account, "Add the second person" on a Job opens a page: the person's mentors, mentees, manager (or the people they manage) and everyone on their own shift colour (`crew_people`, SK-AS) as they type a name; anyone else only by their whole email
 ("Find kim@…", `crew_person_by_email`, any letter case); and "Share the sign-up link" (the
 phone's share sheet, else copied) for someone not on the app, opening Make an account
 (`?signup`, `src/main.js`). The person shows on the form with × and a line saying what saving
@@ -206,15 +203,15 @@ and each skill's name, level, attempts and success; never the patient. The entry
 
 ## Mentoring debriefs (SK-AK)
 
-A debrief is written on this form, so it has everything the log form has, and goes into both
-people's skills logs; either of them can write it, so they log for each other.
+There is one form (SK-AS): a debrief is the Job form with its **Debrief** section on, drawn by the same function (`renderSkillForm`), so a change to one shows in both. It goes into both people's skills logs; either of them can write it, so they log for each other.
+
+- **"Add a debrief"** is a switch under the second person on a Job. With a **linked mentor or mentee** on a new Job it becomes a debrief of the pair, under the pair's own headings: saving puts it straight into both logs and Mentoring › Debriefs, as below, with nothing to accept. With **anyone else** (and on a Job already saved, or one offered to you) the usual three headings' notes are kept in the entry (`debriefNotes`, up to 500 characters each, to stay inside an entry's 5000) and travel with the offered copy (`shared_jobs`); they are not in Mentoring. Turning the switch off, or taking the person off, makes it a plain Job again; what was typed comes back if it is turned on again.
 
 - **Opening:** "+ Add a debrief" (or "+" on the Debriefs card) and Change on a debrief in the
   mentoring space open `#skills-debrief/<new or id>/<mentor>:<mentee>` in the study app, which
-  reads the pair and their debrief structure, then shows the form titled "Debrief with Kim": a
-  Job (no type switch), "On care: Me · Kim", and for each skill "Done by: Me · Kim" (it starts
+  reads the pair and their debrief structure, then shows the form titled "Debrief with Kim" with Kim as the second person and "Add a debrief" on: a Job (no type switch), your role (On care · Offsider, with no Supervised or Mentoring switch, as who mentors whom is known), and for each skill "Done by: Me · Kim" (it starts
   with whoever was on care, and follows them when that changes). How a skill was done is asked
-  when the mentee did it (the doing steps; AC-J). The pair's debrief headings take the place of Additional notes. Save debrief and
+  when the mentee did it (the doing steps; AC-J). The pair's debrief headings are a section of their own; Additional notes stay (kept in the log as `notes`, shown on the Mentoring card with the lesson). Save debrief and
   Delete debrief (asked first) lead back to Mentoring › Debriefs, or to the Skills home when
   opened from there.
 - **Kept once, shared:** the debrief stays a `debrief` row in `mentoring_items` (no database
@@ -543,3 +540,18 @@ with "; "; an entry saved with one domain reads back).
   are not sent again (their copy is theirs); "Crewmate" names the other person when none is
   added; the sign-up link is the app's own address with `?signup`; a signed-in person who opens it
   just gets the app.
+- SK-AS (owner, 21 Dec 2026, preview notes): "remove the numbers from the section titles"; "When
+  scrolling medicines the field should take up the whole screen like the guidelines do"; "add
+  everyone to a team based on their shift colour"; outcome "an in line drop down not a pop up like
+  supervision is"; the supervision drop-down "start open and close when something is selected. The
+  outcome drop down should be the same"; switches "smooth when deselecting but still too fast when
+  selecting"; "make the other selectors like sex and age smoother"; "a subtle coloured border
+  around sections with a complimentary colour to the theme"; a chosen skill or drug's name "a
+  subtle contrasting colour"; the lesson's text in its box, explaining "that this needs to be done
+  themselves not in the app"; the debrief form to be the same and stay the same. Owner's choices:
+  teams by shift colour kept up automatically, "but keep me as everyone's manager for now so that
+  I'm every teams manager until managers are added" (rejected: hand-kept teams only; everyone
+  finds everyone); one form with a debrief section for any second person (rejected: mentor pairs
+  only; two ways in). Claude: an owner and anyone in nobody's team find each other, so a new
+  account needs no row; people who share only a manager, not a colour, are not listed to each
+  other; clay for the edge and the names; a debrief on a Job already saved stays in the two logs.

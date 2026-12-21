@@ -169,9 +169,12 @@ function debriefLogHtml(item, view, isPrinted) {
       return `<li><b>${escapeHtml(textOf(medicine.medicine))}</b>${parts.length ? ` · ${parts.map(escapeHtml).join(' · ')}` : ''}</li>`;
     })
     .join('');
+  // Additional notes and the lesson for the team, when written (SK-AS).
+  const text = (heading, value) =>
+    textOf(value) ? `<h4>${heading}</h4>${paragraphs(textOf(value))}` : '';
   return `<p class="ms-muted">On care: ${escapeHtml(sideName(log.onCare, view, isPrinted))}</p>${skills ? `<h4>Skills</h4><ul class="ms-skills">${skills}</ul>` : ''}${
     meds ? `<h4>Medicines</h4><ul class="ms-skills">${meds}</ul>` : ''
-  }`;
+  }${text('Additional notes', log.notes)}${text('Lesson for the team', log.lesson)}`;
 }
 
 /**
