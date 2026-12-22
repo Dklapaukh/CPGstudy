@@ -131,22 +131,25 @@
     "src/views/updateView.js",
     "mentoring.html",
     "styles/mentoring.css",
+    "src/mentoring/address.js",
     "src/mentoring/cards.js",
     "src/mentoring/forms.js",
     "src/mentoring/icons.js",
     "src/mentoring/items.js",
-    "src/mentoring/main.js",
+    "src/mentoring/redirect.js",
+    "src/mentoring/screen.js",
     "src/mentoring/markup.js",
     "src/mentoring/overview.js",
     "src/mentoring/seen.js",
     "src/mentoring/summary.js",
     "src/mentoring/view.js",
+    "src/manager/stats.js",
+    "src/manager/supabaseStats.js",
     "src/views/skillsExtrasView.js",
     "src/views/skillsHomeView.js",
     "src/sharedJobs.js",
     "src/sharedJobsState.js",
     "src/screenTrail.js",
-    "src/skillPeople.js",
-    "src/mentoring/kept.js"
+    "src/skillPeople.js"
   ]
 }

@@ -464,7 +464,7 @@ function whatNextHtml(scenario, logged) {
   const backToMentoring =
     state.homeTab === TAB.MENTORING
       ? `<a class="scenario-queue-button scenario-queue-button--main scenario-next-link"
-          href="mentoring.html#scenarios">‹ Back to Mentoring</a>`
+          href="#mentoring/scenarios">‹ Back to Mentoring</a>`
       : '';
   const nextLink = next
     ? `<a class="scenario-queue-button scenario-queue-button--main scenario-next-link"

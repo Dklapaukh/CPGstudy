@@ -7,20 +7,20 @@ import { MAX_TEXT_LENGTH, MAX_TITLE_LENGTH } from './items.js';
 import { escapeHtml } from '../logic.js';
 import { debriefAddress } from '../debriefLog.js';
 
-/** A button that runs `action` (main.js ACTIONS); `data` is extra ready-made attributes. */
+/** A button that runs `action` (screen.js ACTIONS); `data` is extra ready-made attributes. */
 export const button = (action, label, data = '', style = 'ms-button') =>
   `<button class="${style}" type="button" data-action="${action}"${data}>${label}</button>`;
 
 /**
- * A link that leaves the page (SK-AK): `data-action="follow"` has no action, so a tap is not
+ * A link that leaves the space (SK-AK): `data-action="follow"` has no action, so a tap is not
  * taken by a card or row around it and the link is simply followed.
  */
 export const leaveLink = (href, label, style, extra = '') =>
   `<a class="${style}" href="${escapeHtml(href)}" data-action="follow"${extra}>${label}</a>`;
 
-/** Where a debrief is written or changed (SK-AK): the study app's skills log form. */
+/** Where a debrief is written or changed (SK-AK): the skills log form. */
 export const debriefFormHref = (pair, itemId = '') =>
-  `./#${debriefAddress(itemId, pair.mentorId, pair.menteeId)}`;
+  `#${debriefAddress(itemId, pair.mentorId, pair.menteeId)}`;
 
 /** The data-id attribute for an item's buttons and forms. */
 export const idData = (item) => ` data-id="${escapeHtml(item.id)}"`;

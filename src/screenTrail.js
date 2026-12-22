@@ -1,11 +1,10 @@
 /*
  * One way back (NV-R, docs/navigation.md): the phone's Back button or gesture and the app's own
  * "‹" links always return to the screen before, never to one already left.
- *   - The trail: the screens visited in this tab, one per history step, shared by the study app
- *     and the mentoring page. A "‹" link goes back along it instead of adding a new step.
+ *   - The trail: the screens visited in this tab, one per history step. A "‹" link goes back along it instead of adding a new step.
  *   - Layers: something opened over a screen without an address of its own (a search page, a quiz
  *     round, a question box). Each takes one history step, so Back closes it first.
- * Depends on constants.js. Used by navigation.js, the event files, askFirst.js and mentoring/main.js.
+ * Depends on constants.js. Used by navigation.js, the event files, askFirst.js and mentoring/screen.js.
  */
 import { SCREEN_TRAIL_KEY } from './constants.js';
 
@@ -41,8 +40,7 @@ function keepTrail(trail) {
 export function screenAddress(address) {
   const url = new URL(address, location.href);
   const page = url.pathname.split('/').pop().replace('index.html', '');
-  const isMentoringHome = page === 'mentoring.html' && url.hash === '#overview';
-  return page + (url.hash === '#' || isMentoringHome ? '' : url.hash);
+  return page + (url.hash === '#' ? '' : url.hash);
 }
 
 /** Records the screen now showing. Call when a screen is drawn; the same step is only updated. */
@@ -86,14 +84,14 @@ function replacePage(address) {
 
 /**
  * Goes back to `address` (a "‹" link's, or where a form was opened from): to the nearest step it
- * was shown at (or one of its pages: #skills/entries for #skills), or in place of this screen when
- * it never was, so Back does not return here.
+ * was shown at (or one of its pages: #skills/entries for #skills, unless `isExact`), or in place of
+ * this screen when it never was, so Back does not return here.
  */
-export async function goBackTo(address) {
+export async function goBackTo(address, isExact = false) {
   const { place, screens } = readTrail();
   const wanted = screenAddress(address);
   const isWanted = (screen = '') =>
-    screen === wanted || (wanted.includes('#') && screen.startsWith(`${wanted}/`));
+    screen === wanted || (!isExact && wanted.includes('#') && screen.startsWith(`${wanted}/`));
   let target = place - 1;
   while (target >= 0 && !isWanted(screens[target])) target -= 1;
   layers.length = 0;

@@ -7,6 +7,8 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
   tracker (feature 30, `docs/skills-log.md`); its entry form hides the tab bar while open.
 - The two tab homes share the top bar: "CPG Study" over "EAS Clinical Practice Guidelines" on
   the left, the streak rat and Settings on the right.
+- Mentoring (`#mentoring`, its sections `#mentoring/<section>`, `src/mentoring/screen.js`): the
+  mentoring space, a page of its own until MS-AH (`docs/mentoring.md`).
 - Guidelines (`#`, `src/views/listView.js`): the progress card (rings, random guideline, a Learn
   next row with "n of 10"), filters, search and the sections.
 - Activities (`#activities`, `src/views/activitiesView.js`): one row per quiz with a short line

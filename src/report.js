@@ -14,6 +14,8 @@ import { currentCard } from './quizState.js';
 import { currentStep } from './guidelineQuizState.js';
 import { currentTestQuestion } from './medicineTestState.js';
 import { scenarioFromHash } from './views/scenarioView.js';
+import { isMentoringAddress, sectionOfAddress } from './mentoring/address.js';
+import { sectionName } from './mentoring/view.js';
 import {
   FEEDBACK_ADDRESS_PARTS,
   QUIZ_HASH,
@@ -25,7 +27,6 @@ import {
   SORT_QUIZ_HASH,
   MEDICINE_TEST_HASH,
   STATS_HASH,
-  MENTORING_DEMO_HASH,
 } from './constants.js';
 
 const app = document.getElementById('app');
@@ -39,7 +40,6 @@ const SCREEN_NAMES = {
   [SORT_QUIZ_HASH]: 'Pick the guideline',
   [MEDICINE_TEST_HASH]: 'Medicine test',
   [STATS_HASH]: 'Settings, Data',
-  [MENTORING_DEMO_HASH]: 'Mentoring',
 };
 
 /** True when the report button should show (an address is set). */
@@ -73,6 +73,10 @@ function medicineTestContext() {
   return { title, lines: [step, `Question: ${question.prompt}`] };
 }
 
+/** The mentoring section on screen, "Mentoring, Goals": never whose space it is (MS-AI). */
+const mentoringScreenName = (hash) =>
+  ['Mentoring', sectionName(sectionOfAddress(hash))].filter(Boolean).join(', ');
+
 /** What is on screen now: { title, lines }. */
 export function reportContext() {
   const hash = window.location.hash.slice(1);
@@ -99,6 +103,7 @@ export function reportContext() {
   let screen = scenario
     ? `Verbal scenario: ${scenario.title}`
     : SCREEN_NAMES[hash] || 'Guideline list';
+  if (isMentoringAddress(hash)) screen = mentoringScreenName(hash);
   if (!state.trackerKey) screen = 'Sign-in screen';
   return { title: 'mistake or request', lines: [`Screen: ${screen}`] };
 }

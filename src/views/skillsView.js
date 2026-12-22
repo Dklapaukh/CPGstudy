@@ -290,7 +290,7 @@ function debriefAsksHtml() {
     .join('');
 }
 
-/** Shown while a debrief opened from the mentoring page is read (SK-AK). */
+/** Shown while a debrief opened from Mentoring is read (SK-AK). */
 export function renderDebriefOpening() {
   app.innerHTML = `<main class="page-padding skills-screen"><p class="skills-note" role="status">Opening
     the debrief…</p></main>`;
@@ -1070,7 +1070,7 @@ export function renderSkillForm() {
   if (isDebrief) title = `Debrief with ${escapeHtml(draft.debrief.otherName)}`;
   const back =
     isDebrief && draft.debrief.from === 'mentoring'
-      ? '<a class="back-link" href="mentoring.html#debriefs">‹ Mentoring</a>'
+      ? '<a class="back-link" href="#mentoring/debriefs">‹ Mentoring</a>'
       : `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>`;
   app.innerHTML = `${back}
     <main class="page-padding skills-screen skills-form skills-log-form">

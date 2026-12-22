@@ -82,7 +82,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills · Mentoring, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
 | 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-AU; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
-| 31   | Mentoring space (`mentoring.html`), `docs/mentoring.md`          | Live 11 Dec 2026 (MS-A to MS-AF)                                                           |
+| 31   | Mentoring space (the Mentoring tab), `docs/mentoring.md`         | Live 11 Dec 2026 (MS-A to MS-AF); a screen of the app instead of its own page (MS-AH, MS-AI) built 22 Dec 2026, in a pull request into `dev` |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
@@ -171,12 +171,23 @@ says it is done.
 
 **Skills log (feature 30)**
 
-37. On the preview, once the pull request "Study and Skills Tracker" is merged into `dev`, signed in on
-    a phone (SK-AW, NV-R, MS-AG, SR-H): (a) open Mentoring, leave, open it again: it shows at once.
+37. On the preview, signed in on a phone (SK-AW, NV-R, SR-H; pull request #11, merged 22 Dec 2026):
+    (a) replaced by 38.
     (b) + Log a Job, add two people, add a skill, set each person's part, Save; find it under All
     entries by a name. (c) On their phones: "Check and add" shows the job as they saw it. (d) Use the
-    phone's Back from the form, a search page, a quiz and a Mentoring section. (e) If the app is on
-    your Home Screen, remove it and add it again for the new name. Say "release" when happy.
+    phone's Back from the form, a search page, a quiz and a Mentoring section. (e) The icon on your Home
+    Screen keeps its old name until it is removed and added again. **Warning: removing the icon can
+    delete patient details for good.** The patient details of your logged Jobs are stored only on that
+    phone, so nobody can get them back. If you have logged any, leave the icon as it is: only its name
+    is old. Say "release" when happy.
+38. Mentoring in the app (MS-AH, MS-AI). First merge the pull request "Mentoring opens inside the
+    app" into `dev`: open it on GitHub, check it says "All checks have passed", press "Merge pull
+    request", then "Confirm merge"; the preview updates a few minutes later. Then on the preview,
+    signed in, on a phone: (a) open the app, wait a couple of seconds, tap Mentoring: it shows at once.
+    (b) Open two or three sections and use the phone's Back. (c) To discuss, "+", type a word, tap
+    another tab: it asks "Leave without saving?"; Keep writing keeps it. (d) Open an old
+    link, https://dklapaukh.github.io/CPGstudy/preview/mentoring.html#goals: Goals opens in the app.
+    (e) If you mentor someone, ask them to open theirs too. Say "release" when happy.
 34. Done 21 Dec 2026: with the owner's yes, Claude added `shared_jobs` and its functions to the live
     Supabase (migration `skills_shared_jobs_and_crew_by_shift`), and put every account in the owner's
     team; nothing the live app uses changed.
@@ -416,7 +427,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 4. Security checklist (feature 27): Content Security Policy and `npm-audit` check live 11 Dec
    2026. Left: the privacy items (owner) and the documents
    bucket with the first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.
-5. Mentoring space: live 11 Dec 2026. Possible later: reminders for goal dates. The manager
+5. Mentoring space: live 11 Dec 2026. Now a screen of the app that opens at once (MS-AH, MS-AI, 22 Dec
+   2026), in a pull request into `dev`: the owner merges it, then checks it (8.4 item 38). Possible later: reminders for goal dates. The manager
    page changes (MV-N to MV-S, `docs/manager.md`) were released 11 Dec 2026 (late evening).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
@@ -462,7 +474,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    on `dev`, waiting for 8.4 items 35 and 36 and "release"
    (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
-   Then the owner's 22 Dec 2026 list (SK-AW, with NV-R, NV-S, MS-AG, SR-H): in a pull request into `dev`.
+   Then the owner's 22 Dec 2026 list (SK-AW, with NV-R, NV-S, SR-H): pull request #11, merged into
+   `dev` 22 Dec 2026; waiting for the owner on the preview (8.4 item 37) and "release".
 
 10. Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`): built on
     `dev` 21 Dec 2026 (CS-A to CS-G): Write your own, run codes and the editor page's Suggested

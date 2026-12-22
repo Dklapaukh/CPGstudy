@@ -1,7 +1,7 @@
 /*
  * The app's own "are you sure?" box (UR-M), in place of the phone's plain confirm: a dialog in
  * the middle of the screen with the question, a filled safe button and the other choice in red
- * text. Shared by the study app, the mentoring page and the staff pages (all load app.css).
+ * text. Shared by the study app and the staff pages (all load app.css).
  * Depends on logic.js (escapeHtml) and screenTrail.js.
  */
 import { escapeHtml } from './logic.js';

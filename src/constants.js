@@ -205,8 +205,6 @@ export const TAB = {
   SKILLS: 'skills',
   MENTORING: 'mentoring',
 };
-// The mentoring page opens Settings with ?from=mentoring, so Settings leads back to it.
-export const FROM_QUERY = 'from';
 // A sign-up link shared from the Skills log's second-person search opens Make an account (?signup).
 export const SIGNUP_QUERY = 'signup';
 export const ACTIVITIES_HASH = 'activities';
@@ -395,17 +393,18 @@ export const GOOGLE_ADDRESS_NOTE = {
 };
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
 // What this person has seen of each mentoring space, by pair, on this browser (MS-AC).
-// Adding a mentor by code, in Settings and on the mentoring page's Start mentoring (MS-AF).
+// Adding a mentor by code, in Settings and in Mentoring's Start mentoring (MS-AF).
 export const MENTOR_CODE_MESSAGES = {
   CODE_NEEDED: 'Please type your mentor’s code.',
   CODE_NOT_FOUND:
     'That code wasn’t recognised. Codes work once and last a day: ask your mentor for a new one.',
 };
-// The study app's screen for the Mentoring tab on the demo, which has no account (MS-AF).
-export const MENTORING_DEMO_HASH = 'mentoring';
+// The Mentoring tab: the mentoring space, a section at #mentoring/<section> (MS-AH), or on the demo,
+// which has no account, a screen that says so (MS-AF).
+export const MENTORING_HASH = 'mentoring';
+// The Mentoring address to open after a Google sign-in, kept for this tab only while away at Google.
+export const AFTER_SIGN_IN_KEY = `${KEY_PREFIX}cpg-after-sign-in-v1`;
 export const MENTORING_SEEN_KEY_PREFIX = `${KEY_PREFIX}cpg-mentoring-seen-v1-`;
-// The mentoring space as last read, for this tab only (mentoring/kept.js).
-export const MENTORING_KEPT_KEY = `${KEY_PREFIX}cpg-mentoring-kept-v1`;
 // The signed-in Supabase session (its tokens).
 export const SUPABASE_SESSION_KEY = `${KEY_PREFIX}cpg-supabase-session-v1`;
 // The secret kept while the person is away at Google (PKCE): only the browser that started a
@@ -550,7 +549,7 @@ export const SKILL_LOG_VERSION = 1;
 // A mentoring debrief's entry in each person's skills log (feature 30, SK-AK): this prefix and the
 // debrief's id, so it stays under the 40-character limit and is told apart from the learner's own.
 export const DEBRIEF_ENTRY_PREFIX = `${SKILL_LOG_ENTRY_PREFIX}d`;
-// The debrief form in the study app, opened from the mentoring page: #skills-debrief/<new or the
+// The debrief form, opened from Mentoring's Debriefs: #skills-debrief/<new or the
 // debrief's id>/<mentor id>:<mentee id> (SK-AK).
 export const SKILLS_DEBRIEF_HASH = 'skills-debrief';
 // A Job's patient details stay on this phone only (SK-K), by account, never in the database.

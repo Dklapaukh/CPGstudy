@@ -1852,7 +1852,7 @@ test('the demo has the Mentoring tab, which says mentoring needs an account (MS-
   saveSession();
   dom.window.location.hash = '';
   await sleep(30);
-  assert.ok($('.tab-bar a[href="mentoring.html"]'), 'an account’s tab opens the mentoring space');
+  assert.ok($('.tab-bar a[href="#mentoring"]'), 'an account’s tab opens the mentoring space');
 });
 
 test('the report button shows on every screen and describes what is on it', async () => {

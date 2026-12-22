@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import {
   fingerprintText,
   guidelineFingerprints,
@@ -78,11 +79,28 @@ test('version.json matches the content and lists every file the app loads', () =
     ...folderFiles('content'),
     ...folderFiles('src'),
     ...folderFiles('src/views'),
-    // The mentoring page is a tab of the app on phones, so it updates with it (MS-AA).
+    // The mentoring space, the numbers it shares with the manager page, and its old address (MS-AH).
+    'src/manager/stats.js',
+    'src/manager/supabaseStats.js',
     'mentoring.html',
     'styles/mentoring.css',
     ...folderFiles('src/mentoring'),
   ];
   assert.deepEqual([...published.files].sort(), appFiles.sort());
   assert.deepEqual(safeFileList(published.files), published.files);
+  // Every file reached from the app's own script, however deep, so none is left behind.
+  const needed = new Set();
+  const follow = (file) => {
+    if (needed.has(file)) return;
+    needed.add(file);
+    const source = readFileSync(file, 'utf8');
+    for (const [, path] of source.matchAll(/^(?:import|export)[^;]*?from\s+'(\.[^']+)'/gm)) {
+      follow(join(dirname(file), path));
+    }
+  };
+  follow('src/main.js');
+  assert.deepEqual(
+    [...needed].filter((file) => !published.files.includes(file)),
+    [],
+  );
 });

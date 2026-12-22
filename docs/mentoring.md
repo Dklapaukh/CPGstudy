@@ -1,7 +1,7 @@
 # Mentoring space (feature 31)
 
-A page of its own, `mentoring.html`, where a mentor and a mentee share one private space for
-their mentoring relationship. It replaces the mentor's use of the manager page, which is now for managers only (MV-N); the progress
+A tab of the study app (`#mentoring`) where a mentor and a mentee share one private space for
+their mentoring relationship. It was a page of its own until MS-AH. It replaces the mentor's use of the manager page, which is now for managers only (MV-N); the progress
 numbers still come from the same place. Built function first; the design pass comes after the
 owner has tried it (MS-J).
 
@@ -12,6 +12,14 @@ owner has tried it (MS-J).
   for a mentor, and a box for a mentee to type it, which then opens the shared space. On the demo
   (no account) the tab opens a study app screen saying mentoring needs an account, with Make an
   account.
+- **Addresses (MS-AH):** `#mentoring` is the Overview and `#mentoring/<section>` a section, opened by
+  `route()`; Back works through `src/screenTrail.js`. Old links to `mentoring.html` and its
+  `#section` addresses are sent on by `src/mentoring/redirect.js`; signed out, an account's Mentoring
+  link opens after signing in.
+- **Reading (MS-AH):** once the first screen is up and the app is quiet, the last-open pair's space is
+  read in the background, saying nothing if it fails. Opening the tab shows it at once and reads it
+  again. It is held in memory only and forgotten on signing out. Its taps, forms and re-reading run
+  only while it is showing.
 - **Who:** each mentor link (made with a mentor code, or by a manager) has one space, shared by
   just those two people. Someone with several mentors or mentees picks the person at the top.
   Removing the link deletes its space, so Remove asks first.
@@ -54,9 +62,9 @@ owner has tried it (MS-J).
     `{ title, steps: [{ text, sub }] }`; older structures' lines of `text` read as steps.
   - **Resources:** a title, a web address and a note.
   - **My notes** (mentor only): notes the mentee never sees.
-- **Header:** the title, who the space is with, and the study app's Settings cog (opening its
-  Settings, where Sign out is, with "‹ Mentoring" leading back, MS-AA). There is no Refresh button: the space is read again whenever the
-  page is come back to, unless a form is open; "Try again" shows if progress fails (MS-Z).
+- **Header:** the title, who the space is with, and the Settings cog (where Sign out is,
+  with "‹ Mentoring" leading back, MS-AA). There is no Refresh button: the space is read again whenever the
+  tab or the app is come back to, unless a form is open; "Try again" shows if progress fails (MS-Z).
 - **Overview cards (phone):** two to a row; the Scenarios card counts the scenarios run of all
   of them ("2 of 49 run") (MS-Z).
 - **Look:** Navy (MS-W) with a Charcoal header (MS-X): a charcoal band across the top and a
@@ -71,33 +79,35 @@ owner has tried it (MS-J).
   computer by the database's change times; a space first opened on a device starts from then,
   so nothing old shows as new. My notes are never new.
 - **Runs done together (MS-AD):** a run a mentor saves to their mentee adds a Timeline line
-  ("Ran Netball ankle together, 80%"). Scenarios opened from the space carry `?from=mentoring`,
-  so What next after the run offers "‹ Back to Mentoring" (to Scenarios), for either person.
+  ("Ran Netball ankle together, 80%"). After a run opened from the space,
+  What next offers "‹ Back to Mentoring" (to Scenarios), for either person.
 - **Save a summary (MS-AE):** on the Overview; opens `#summary`, one plain page of the pair's
   progress, Timeline, goals with check-ins, debriefs, to discuss, structures and resources (never
   My notes), with both names and the date, and "Print or save as PDF". Printing leaves out the
   header, bars and buttons. Remove in Settings says to save one first, as it deletes the space.
 - **Forms:** what is wrong (a missing title, say) shows in the form without redrawing it, so
-  nothing typed is lost (MS-Y).
+  nothing typed is lost (MS-Y). Leaving with something typed asks first (MS-AI).
 - **Privacy:** the mentee's notes on guidelines stay private; the mentor sees progress numbers
   only, as before. The debrief form says "No names, NHI, addresses or dates of birth." and asks
   about text that looks identifying (SK-AD); its patient details never leave the phone.
 
 ## Where the code lives
 
-| Part                                     | File                                               |
-| ---------------------------------------- | -------------------------------------------------- |
-| Page                                     | `mentoring.html`, `styles/mentoring.css`           |
-| Start-up, state and events               | `src/mentoring/main.js`                            |
-| Items: shapes, sorting, checks (pure)    | `src/mentoring/items.js`                           |
-| Progress cards, scenario lists (pure)    | `src/mentoring/overview.js`                        |
-| Drawing: page and sections               | `src/mentoring/view.js`                            |
-| Drawing: forms, item cards, shared bits  | `src/mentoring/forms.js`, `cards.js`, `markup.js`  |
-| Section icons (the study app's and more) | `src/mentoring/icons.js`                           |
-| What's new: seen times per pair (MS-AC)  | `src/mentoring/seen.js` (also the study app's tab) |
-| The printable summary (MS-AE)            | `src/mentoring/summary.js`                         |
-| A run's Timeline line, the tab's dot     | `src/mentorEvents.js`, `src/views/tabBar.js`       |
-| Table and rules                          | `supabase/schema.sql` (`mentoring_items`)          |
+| Part                                     | File                                              |
+| ---------------------------------------- | ------------------------------------------------- |
+| Styles (every class starts `ms-`)        | `styles/mentoring.css`                            |
+| State, reading, events                   | `src/mentoring/screen.js`                         |
+| Addresses (pure)                         | `src/mentoring/address.js`                        |
+| The old page's redirect                  | `mentoring.html`, `src/mentoring/redirect.js`     |
+| Items: shapes, sorting, checks (pure)    | `src/mentoring/items.js`                          |
+| Progress cards, scenario lists (pure)    | `src/mentoring/overview.js`                       |
+| Drawing: page and sections               | `src/mentoring/view.js`                           |
+| Drawing: forms, item cards, shared bits  | `src/mentoring/forms.js`, `cards.js`, `markup.js` |
+| Section icons (the study app's and more) | `src/mentoring/icons.js`                          |
+| What's new: seen times per pair (MS-AC)  | `src/mentoring/seen.js` (also the tab's dot)      |
+| The printable summary (MS-AE)            | `src/mentoring/summary.js`                        |
+| A run's Timeline line, the tab's dot     | `src/mentorEvents.js`, `src/views/tabBar.js`      |
+| Table and rules                          | `supabase/schema.sql` (`mentoring_items`)         |
 
 The table `mentoring_items` holds every item of every space: `mentor_id`, `mentee_id`, `kind`
 (`discuss`, `session` (Timeline entries), `goal`, `debrief`, `resource`, `mentor_note`,
@@ -191,7 +201,7 @@ guidelines to the review-queue entry of the person, or of the other person of th
   change, now fixed with a test; the Scenarios card and Overview row say "N of M run".
 - MS-AA (owner, 11 Dec 2026): "Can we please check this will integrate well with the rest of the
   app." Claude found and fixed two gaps: Settings opened from the mentoring page led back to
-  Guidelines (now "‹ Mentoring", with Mentoring current in the tab bar, by `?from=mentoring`);
+  Guidelines (now "‹ Mentoring", with Mentoring current in the tab bar, then by `?from=mentoring`, since MS-AH by the app itself);
   and the mentoring page's files were not in `version.json`, so "Update now" could leave a
   phone with an old mentoring page beside a new app. They are now listed (an exception to
   MV-H, as the page is a tab of the app on phones).
@@ -223,10 +233,19 @@ guidelines to the review-queue entry of the person, or of the other person of th
   guideline boxes went (MS-P's searchable boxes replaced by the form's guidelines); "+ Add a
   debrief" and Change are links to the study app; the mentor has Confirm on a debrief the mentee
   wrote.
-- MS-AG (owner, 22 Dec 2026): "Mentoring currently is slow to load". The page is separate from the
-  study app: its 55 files loaded in six rounds, each waiting for the last, with nothing drawn until
-  all were in, and only then were the links read, then the space. Now the header is in the page
-  itself, every file is asked for at once (`modulepreload`, list checked by
-  `tests/mentoringStart.test.js`), the space last open is read together with the links, and it is
-  kept for the tab (`src/mentoring/kept.js`) so coming back shows it at once. Measured at 80 ms a
-  round trip: header 1.0 s to 0.2 s, content 1.3 s to 0.4 s on coming back, 1.0 s the first time.
+- MS-AG (owner, 22 Dec 2026): "Mentoring currently is slow to load". The first answer kept the
+  separate page and loaded its files together; MS-AH replaced it the same day, before release.
+- MS-AH (owner, 22 Dec 2026): Mentoring becomes a screen of the app, "so it opens as instantly as
+  the Skills tab", without changing its look; the last-open pair is read in the background after the
+  app opens, quietly offline; `mentoring.html` stays as a redirect. Measured in Chrome at 80 ms a
+  round trip (middle of 10): first opening 409 ms to 29 ms (study numbers 494 ms to 29 ms), coming
+  back 307 ms to 29 ms, the Skills tab 29 ms; the app's first screen unchanged (about 0.7 s).
+  Claude: nothing of a space is kept on the phone; a pair never opened on this phone starts with
+  the first person; a mentee's own progress comes from the app, with no request; opening a tab home
+  ends a run meant for a mentee, so it is never saved to them by surprise later; with no signal and
+  nothing read, it says so with "Try again", not "Start mentoring".
+- MS-AI (owner, 22 Dec 2026): in the app, Mentoring uses the app's own font; the "Report a mistake or
+  request" link shows (it names the section only, never the pair or their words); leaving a form with
+  something typed asks "Leave without saving?" (Keep writing / Leave), an untouched one does not.
+  Claude: it also asks before a tap inside the space that would lose typing (Cancel does not ask), and
+  a save that fails keeps what was typed, with the reason in the form.

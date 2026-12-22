@@ -1,7 +1,7 @@
 /*
  * Mentors in the study app (feature 25, SB-E and SB-H, docs/supabase.md), in Settings > Account:
  * a mentee adds their mentor with the one-time code shown in the mentor's app, and either side
- * can remove the link. The pair then share a mentoring space (mentoring.html, feature 31).
+ * can remove the link. The pair then share a mentoring space (mentoring/screen.js, feature 31).
  * Only for Supabase accounts. Holds its own small state, kept per account while the app is open.
  * Depends on state.js, supabaseData.js, logic.js, views/settingsGroup.js and constants.js.
  */
@@ -15,12 +15,11 @@ import {
   DatabaseRefusedError,
 } from './supabaseData.js';
 import { escapeHtml } from './logic.js';
-import { MESSAGES, MENTOR_CODE_MESSAGES, MENTORING_DEMO_HASH } from './constants.js';
+import { MESSAGES, MENTOR_CODE_MESSAGES, MENTORING_HASH } from './constants.js';
 import { askFirst } from './askFirst.js';
 import { todayDate } from './mentoring/items.js';
 import { newSections, pairRecord, pairKeyOf, readSeen, keepSeen } from './mentoring/seen.js';
 
-const MENTORING_PAGE = 'mentoring.html';
 const UNNAMED = 'No name yet';
 export const MENTOR_MESSAGES = {
   ...MENTOR_CODE_MESSAGES,
@@ -29,23 +28,24 @@ export const MENTOR_MESSAGES = {
     question: `Remove ${name}?`,
     detail:
       'This also deletes your shared mentoring space (goals, Timeline, debriefs and notes) for ' +
-      'both of you. To keep a record, tap Keep, then use “Save a summary” on the Mentoring ' +
-      'page first.',
+      'both of you. To keep a record, tap Keep, then use “Save a summary” in Mentoring ' +
+      'first.',
     keepLabel: 'Keep',
     goLabel: 'Remove',
   }),
 };
 
 // links: null until loaded, then [{ person, name, relation }]; code: the mentor code shown.
-// hasNews: whether the other person changed something in a space since it was last opened (MS-AC).
+// reading: the links being read now, shared by whoever needs them; spaces: what the other people
+// changed in each space, by pair key, for the tab's dot (MS-AC).
 let mentors = {
   account: '',
   links: null,
-  isLoading: false,
+  reading: null,
   code: '',
   message: '',
   added: '',
-  hasNews: false,
+  spaces: new Map(),
 };
 
 /** The mentor state for the open account, starting afresh when the account changes. */
@@ -54,36 +54,55 @@ function current() {
     mentors = {
       account: state.trackerKey,
       links: null,
-      isLoading: false,
+      reading: null,
       code: '',
       message: '',
       added: '',
-      hasNews: false,
+      spaces: new Map(),
     };
   }
   return mentors;
 }
 
 /** The message for a failed request. */
-const failureMessage = (error) => {
+export const failureMessage = (error) => {
   if (error instanceof SignedOutError) return MESSAGES.SIGN_IN_AGAIN;
   return error instanceof DatabaseRefusedError ? MESSAGES.GENERIC_ERROR : MESSAGES.NO_SIGNAL;
 };
 
+/**
+ * Reads the account's mentors and mentees, [{ person, name, relation }], and keeps them for
+ * Settings and the scenarios too. Rejects when it fails.
+ */
+export function readMentorLinks() {
+  const now = current();
+  const reading = readAllRows(
+    'rpc/my_mentor_links?select=person,name,relation&order=name',
+    state.trackerKey,
+  )
+    .then((links) => (now.links = links))
+    .finally(() => {
+      if (now.reading === reading) now.reading = null;
+    });
+  now.reading = reading;
+  return reading;
+}
+
+/** The links being read now, else those already read, else a new read. */
+export function latestMentorLinks() {
+  const { reading, links } = current();
+  return reading || (links && links.length ? Promise.resolve(links) : readMentorLinks());
+}
+
 /** Reads the account's mentors and mentees, then redraws. */
 async function loadLinks(redraw) {
   const now = current();
-  now.isLoading = true;
   try {
-    now.links = await readAllRows(
-      'rpc/my_mentor_links?select=person,name,relation&order=name',
-      state.trackerKey,
-    );
+    await readMentorLinks();
   } catch (error) {
     now.links = [];
     now.message = failureMessage(error);
   }
-  now.isLoading = false;
   redraw();
   if (now.links.length) loadNews(redraw);
 }
@@ -106,33 +125,39 @@ async function loadNews(redraw) {
     return; // no dot this time
   }
   const seen = readSeen(me);
-  const byPair = new Map();
+  const spaces = new Map();
   for (const row of rows) {
     const key = pairKeyOf(row.mentor_id, row.mentee_id);
-    byPair.set(key, [...(byPair.get(key) || []), row]);
+    spaces.set(key, [...(spaces.get(key) || []), row]);
   }
-  now.hasNews = [...byPair].some(([key, items]) => {
+  for (const [key, items] of spaces) {
     const record = pairRecord(seen[key], items);
     if (record !== seen[key]) keepSeen(me, key, record);
-    return newSections(items, me, record).size > 0;
-  });
-  if (now.hasNews) redraw();
+  }
+  now.spaces = spaces;
+  if (hasMentoringNews()) redraw();
 }
 
-/** True when a mentoring space has something new for this account (the Mentoring tab's dot). */
-export const hasMentoringNews = () => state.isAccount && current().hasNews;
+/** A pair's items as the mentoring space has just read them, so the tab's dot follows them. */
+export const noteSpaceRead = (pairKey, items) => current().spaces.set(pairKey, items);
 
 /**
- * Where the Mentoring tab leads: the mentoring space for an account, or on the demo (no
- * account) a screen in the study app saying mentoring needs one (MS-AF).
+ * True when a mentoring space has something new for this account (the Mentoring tab's dot).
+ * Worked out each time, so it goes as soon as the sections have been opened.
  */
-export const mentoringTabHref = () =>
-  state.isAccount ? MENTORING_PAGE : `#${MENTORING_DEMO_HASH}`;
+export function hasMentoringNews() {
+  if (!state.isAccount) return false;
+  const me = state.trackerKey;
+  const seen = readSeen(me);
+  return [...current().spaces].some(
+    ([key, items]) => newSections(items, me, pairRecord(seen[key], items)).size > 0,
+  );
+}
 
 /** Loads the links the first time they are needed for this account (Settings, the tab bar). */
 export function loadMentorsOnce(redraw) {
   const now = current();
-  if (state.isAccount && now.links === null && !now.isLoading) loadLinks(redraw);
+  if (state.isAccount && now.links === null && !now.reading) loadLinks(redraw);
 }
 
 /**
@@ -269,7 +294,7 @@ export function mentorsGroupHtml() {
   const openSpace = links.length
     ? `<p class="settings-hint">Goals, sessions, debriefs and notes with your
       ${links.length === 1 ? 'mentor or mentee' : 'mentors and mentees'} are in the
-      <a href="${MENTORING_PAGE}">mentoring space</a>.</p>`
+      <a href="#${MENTORING_HASH}">mentoring space</a>.</p>`
     : '';
   return settingsGroupHtml(
     'Mentors',

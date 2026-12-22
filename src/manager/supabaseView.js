@@ -32,7 +32,7 @@ export function nobodyYetHtml(name, isManager, isOwner) {
       to your team.</p>`;
   }
   return `<p class="subtitle">${who}, this page is for managers. To see a mentee’s progress,
-    open the <a href="mentoring.html">mentoring space</a>. To see a team, ask the app’s owner to
+    open the <a href="./#mentoring">mentoring space</a>. To see a team, ask the app’s owner to
     make you a manager.</p>`;
 }
 

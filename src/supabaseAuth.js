@@ -9,7 +9,6 @@ import {
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY,
   SUPABASE_SESSION_KEY,
-  MENTORING_KEPT_KEY,
   SESSION_RENEW_MARGIN_MS,
   SESSION_ENDED_STATUSES,
   PKCE_VERIFIER_KEY,
@@ -121,7 +120,6 @@ export function saveAuthSession(session) {
 export function forgetAuthSession() {
   try {
     localStorage.removeItem(SUPABASE_SESSION_KEY);
-    sessionStorage.removeItem(MENTORING_KEPT_KEY); // the account's mentoring space goes with it
   } catch {
     // Blocked storage: nothing was saved to forget.
   }

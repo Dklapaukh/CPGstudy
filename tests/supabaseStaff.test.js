@@ -84,7 +84,7 @@ test('the viewer is a manager or neither, never a mentor (MV-N); the owner can b
 });
 
 test('a mentor is sent to the mentoring space; the owner links anyone (MV-N)', () => {
-  assert.match(nobodyYetHtml('Kim', false, false), /href="mentoring\.html"/);
+  assert.match(nobodyYetHtml('Kim', false, false), /href="\.\/#mentoring"/);
   assert.match(nobodyYetHtml('Rua', true, false), /nobody is in your team/);
   assert.match(nobodyYetHtml('Dee', true, true), /nobody else has an account/);
   const people = [

@@ -1,11 +1,11 @@
 /*
- * Drawing the mentoring space (feature 31, docs/mentoring.md): the page as markup from one view
- * object, so main.js redraws the whole page after every change. The header, the section tabs,
+ * Drawing the mentoring space (feature 31, docs/mentoring.md): the screen as markup from one view
+ * object, so screen.js redraws the whole page after every change. The header, the section tabs,
  * the Overview, Timeline and Scenarios, and the list sections; forms and item cards are in
  * forms.js and cards.js. Everything typed by a person is escaped.
  * The look is Navy with a Charcoal header (MS-W, MS-X); on a phone the Overview is home (MS-X).
  * Depends on items.js, icons.js, forms.js, cards.js, markup.js, logic.js, scenarioLogic.js,
- * staffSupabase.js and views/tabBar.js.
+ * address.js and views/tabBar.js.
  */
 import { KIND, itemsOfKind, openCount, readableDate, timelineEvents } from './items.js';
 import { itemFormHtml, headingsFormHtml } from './forms.js';
@@ -14,19 +14,12 @@ import { summaryHtml } from './summary.js';
 import { button, idData, field, problemHtml, leaveLink, debriefFormHref } from './markup.js';
 import { iconHtml, colourClassOf } from './icons.js';
 import { escapeHtml } from '../logic.js';
-import { staffSignInHtml } from '../staffSupabase.js';
-import { mentoringPageTabBarHtml, settingsLinkHtml } from '../views/tabBar.js';
+import { tabBarHtml, settingsLinkHtml } from '../views/tabBar.js';
 import { scenariosRunText } from './overview.js';
 import { levelName } from '../scenarioLogic.js';
-import {
-  SCENARIO_HASH_PREFIX,
-  RUN_FOR_MARKER,
-  SETTINGS_HASH,
-  TAB,
-  FROM_QUERY,
-} from '../constants.js';
+import { SCENARIO_HASH_PREFIX, RUN_FOR_MARKER, SETTINGS_HASH, TAB } from '../constants.js';
 
-export const SECTIONS = [
+const SECTIONS = [
   { id: 'overview', name: 'Overview' },
   { id: 'discuss', name: 'To discuss', kind: KIND.DISCUSS },
   { id: 'timeline', name: 'Timeline', kind: KIND.SESSION },
@@ -80,18 +73,21 @@ export const sectionsFor = (isMentor) =>
 const sectionLink = (sectionId, label) =>
   button('section', label, ` data-section="${sectionId}"`, 'ms-link-button');
 
+/** A section's name for the report email, "Goals"; '' for the Overview or an unknown one. */
+export const sectionName = (sectionId) =>
+  sectionId === SUMMARY_SECTION
+    ? 'Summary'
+    : SECTIONS.slice(1).find((section) => section.id === sectionId)?.name || '';
+
 /**
- * The page's top bar: the title, the person picker and the study app's Settings button, as on
- * the study app's tab homes (signing out is in Settings; the space is read again on return).
+ * The top bar: the title, the person picker and the Settings button, as on the app's other tab
+ * homes (signing out is in Settings; the space is read again on return).
  */
 function headerHtml(view) {
-  const buttons = view.signedIn
-    ? settingsLinkHtml(`./?${FROM_QUERY}=${TAB.MENTORING}#${SETTINGS_HASH}`)
-    : '';
   return `<header class="ms-header">
     <div class="ms-header__row">
       <h1 class="ms-title">Mentoring</h1>
-      <div class="ms-header__buttons">${buttons}</div>
+      <div class="ms-header__buttons">${settingsLinkHtml(`#${SETTINGS_HASH}`)}</div>
     </div>
     ${view.pair ? pairPickerHtml(view.pairs, view.pair) : ''}
   </header>`;
@@ -297,12 +293,9 @@ const levelBarHtml = (level) => {
     aria-label="${escapeHtml(levelName(level.level))}: ${percent}%"></progress>`;
 };
 
-/**
- * The address that opens a scenario in the study app; a mentor runs it for the mentee (MV-M).
- * ?from=mentoring makes the study app offer "‹ Back to Mentoring" after the run (MS-AD).
- */
+/** The address that opens a scenario; a mentor runs it for the mentee (MV-M). */
 const scenarioHref = (scenarioId, pair) =>
-  `./?${FROM_QUERY}=${TAB.MENTORING}#${SCENARIO_HASH_PREFIX}${encodeURIComponent(scenarioId)}${
+  `#${SCENARIO_HASH_PREFIX}${encodeURIComponent(scenarioId)}${
     pair.isMentor ? `${RUN_FOR_MARKER}${encodeURIComponent(pair.other.id)}` : ''
   }`;
 
@@ -466,18 +459,23 @@ function startHtml(start, isSaving) {
       Settings, Mentors.</p></main>`;
 }
 
-/** The whole page from the view object (see main.js). */
+/** Nothing read yet and no signal: the message says why, and this reads again (MS-AH). */
+const notReadHtml = () =>
+  `<main class="ms-main ms-empty">${button('refresh', 'Try again', '', 'ms-button ms-button--main')}</main>`;
+
+/** What the screen holds under its header: the space, or what stands in for it. */
+function bodyHtml(view) {
+  if (view.pair) return spaceHtml(view);
+  if (view.isLoading) return '<p class="ms-muted ms-main">Loading…</p>';
+  return view.linksRead ? startHtml(view.start, view.isSaving) : notReadHtml();
+}
+
+/** The whole screen from the view object (see screen.js). */
 export function pageHtml(view) {
   const message = view.message
     ? `<div class="warning-message" role="alert">${escapeHtml(view.message)}</div>`
     : '';
-  let body;
-  if (!view.signedIn) {
-    body = `<main class="ms-main ms-sign-in">${staffSignInHtml(view.message, view.isLoading, view.emailValue)}</main>`;
-    return headerHtml(view) + body;
-  }
-  if (view.isLoading && !view.pairs.length) body = '<p class="ms-muted ms-main">Loading…</p>';
-  else if (!view.pair) body = startHtml(view.start, view.isSaving);
-  else body = spaceHtml(view);
-  return headerHtml(view) + message + body + mentoringPageTabBarHtml();
+  return `<div class="ms-page">${headerHtml(view)}${message}${bodyHtml(view)}${tabBarHtml(
+    TAB.MENTORING,
+  )}</div>`;
 }

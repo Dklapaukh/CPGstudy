@@ -1,6 +1,6 @@
 /*
- * Moves between screens: sign in, sign out, the tab homes (Guidelines, Activities and Skills), the
- * guideline pages and the activities.
+ * Moves between screens: sign in, sign out, the tab homes (Guidelines, Activities, Skills and
+ * Mentoring), the guideline pages and the activities.
  * Depends on state.js, sync.js, guidelines.js and the screen files in views/.
  */
 import {
@@ -39,7 +39,15 @@ import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
 import { renderSettingsScreen } from './views/settingsView.js';
 import { refreshTabBar } from './views/tabBar.js';
-import { loadMentorsOnce, mentoringTabHref } from './mentorEvents.js';
+import { loadMentorsOnce } from './mentorEvents.js';
+import {
+  openMentoring,
+  forgetMentoring,
+  readMentoringAhead,
+  isMentoringShowing,
+  refreshMentoring,
+} from './mentoring/screen.js';
+import { isMentoringAddress } from './mentoring/address.js';
 import { renderMentoringDemo } from './views/mentoringDemoView.js';
 import { renderScenarioList, renderScenario, scenarioFromHash } from './views/scenarioView.js';
 import { openWriteScenario, refreshCustomScenariosOnList } from './customScenarioEvents.js';
@@ -61,11 +69,9 @@ import {
   SKILLS_HASH,
   SKILL_LOG_HASH,
   SKILLS_DEBRIEF_HASH,
-  MENTORING_DEMO_HASH,
   TAB,
   DEMO_TRACKER_LABEL,
   RUN_FOR_MARKER,
-  FROM_QUERY,
 } from './constants.js';
 import { askFirst } from './askFirst.js';
 import { noteScreen, openLayer, forgetLayers } from './screenTrail.js';
@@ -143,6 +149,8 @@ function clearOpenTracker() {
   state.skillDraft = null;
   state.skillChecks = null;
   state.debriefNames = {};
+  state.runFor = null;
+  forgetMentoring();
   clearSavedSession();
 }
 
@@ -202,27 +210,21 @@ function takeRunFor(address) {
   return id;
 }
 
-/**
- * Settings opened from the mentoring page (?from=mentoring#settings) leads back to it: Mentoring
- * becomes the tab home, and the address is tidied so later visits lead home as usual.
- */
-function takeFromMentoring() {
-  const params = new URLSearchParams(location.search);
-  if (params.get(FROM_QUERY) !== TAB.MENTORING) return;
-  state.homeTab = TAB.MENTORING;
-  history.replaceState(history.state, '', `${location.pathname}${location.hash}`);
-}
+// The tab homes: opening one ends a run meant for a mentee, so the same scenario opened later from
+// Activities is not saved to them by surprise.
+const isTabHome = (id) =>
+  !id || id === ACTIVITIES_HASH || id === SKILLS_HASH || isMentoringAddress(id);
 
 /** Shows the list or the guideline named in the web address. */
 export function route() {
   if (state.screen !== SCREEN.TRACKER) return;
   applyAutoReview(); // Complete guidelines past the "mark for review after" days
-  takeFromMentoring();
   const id = takeRunFor(location.hash.slice(1));
   noteScreen();
   const index = guidelines.findIndex((guideline) => guideline.id === id);
   const scenario = scenarioFromHash(id);
   keepScenarioReturn(id, scenario);
+  if (isTabHome(id)) state.runFor = null;
   if (index < 0 && id && app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
   if (index >= 0) {
     // Remember where the list was scrolled to, so Back returns to the same place.
@@ -244,7 +246,7 @@ export function route() {
     syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
     window.scrollTo(0, 0);
   } else if (id.startsWith(`${SKILLS_DEBRIEF_HASH}/`)) {
-    openDebriefScreen(id); // a debrief opened from the mentoring page (SK-AK)
+    openDebriefScreen(id); // a debrief opened from Mentoring (SK-AK)
     window.scrollTo(0, 0);
   } else if (id === SKILL_LOG_HASH) {
     // A form opened by its address alone (a reload, a shared link) starts a new entry.
@@ -272,10 +274,11 @@ export function route() {
       refreshCustomScenariosOnList(); // custom scenarios written or run elsewhere (CS-A)
     }
     window.scrollTo(0, 0);
-  } else if (id === MENTORING_DEMO_HASH) {
-    // The demo's Mentoring tab (MS-AF); an account has the mentoring space instead.
-    if (state.isAccount) location.replace(mentoringTabHref());
-    else renderMentoringDemo();
+  } else if (isMentoringAddress(id)) {
+    if (state.isAccount) {
+      state.homeTab = TAB.MENTORING;
+      openMentoring(id);
+    } else renderMentoringDemo(); // mentoring needs an account (MS-AF)
     window.scrollTo(0, 0);
   } else if (id === SORT_QUIZ_HASH) {
     renderSortQuizScreen();
@@ -349,6 +352,7 @@ export function enterTracker(keepAddress = false) {
   loadMentorsOnce(refreshTabBar); // the Mentoring tab's dot, when the other person changed something
   syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log, and the Skills tab's dot (SK-AK)
   syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person, and the dot
+  readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
 }
 
 /** After the debriefs are read (SK-AK): the Skills home again if it shows, else the tab bar. */
@@ -387,6 +391,8 @@ export function refreshScreen() {
   if (app.querySelector(REDRAW_EXEMPT)) {
     // Nothing to redraw: it would move the wheel being turned, close a scenario's folds, change
     // a round under the learner or an entry being typed, and nothing saved changes them.
+  } else if (isMentoringShowing()) {
+    refreshMentoring();
   } else if (state.currentGuideline && app.querySelector('.guideline-body')) {
     refreshDetailFromState();
   } else if (app.querySelector('.activities-screen')) {

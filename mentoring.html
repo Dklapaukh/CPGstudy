@@ -9,79 +9,11 @@
     />
     <title>Mentoring · Study and Skills Tracker</title>
     <meta name="robots" content="noindex" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🤝%3C/text%3E%3C/svg%3E"
-    />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="stylesheet" href="styles/app.css" />
-    <link rel="stylesheet" href="styles/mentoring.css" />
-    <!-- Every file main.js needs, asked for at once instead of one round after another (MS-AG);
-         tests/mentoringStart.test.js checks the list. -->
-    <link rel="modulepreload" href="content/guidelines.js" />
-    <link rel="modulepreload" href="content/scenario-edits.js" />
-    <link rel="modulepreload" href="content/scenario-set-edits.js" />
-    <link rel="modulepreload" href="content/scenario-sets.js" />
-    <link rel="modulepreload" href="content/scenarios.js" />
-    <link rel="modulepreload" href="content/skills-log.js" />
-    <link rel="modulepreload" href="src/accountForms.js" />
-    <link rel="modulepreload" href="src/askFirst.js" />
-    <link rel="modulepreload" href="src/constants.js" />
-    <link rel="modulepreload" href="src/daysOffState.js" />
-    <link rel="modulepreload" href="src/debriefLog.js" />
-    <link rel="modulepreload" href="src/fetchWithTimeout.js" />
-    <link rel="modulepreload" href="src/googleLogo.js" />
-    <link rel="modulepreload" href="src/guidelines.js" />
-    <link rel="modulepreload" href="src/logic.js" />
-    <link rel="modulepreload" href="src/manager/stats.js" />
-    <link rel="modulepreload" href="src/manager/supabaseStats.js" />
-    <link rel="modulepreload" href="src/mentorEvents.js" />
-    <link rel="modulepreload" href="src/mentoring/cards.js" />
-    <link rel="modulepreload" href="src/mentoring/forms.js" />
-    <link rel="modulepreload" href="src/mentoring/icons.js" />
-    <link rel="modulepreload" href="src/mentoring/items.js" />
-    <link rel="modulepreload" href="src/mentoring/kept.js" />
-    <link rel="modulepreload" href="src/mentoring/markup.js" />
-    <link rel="modulepreload" href="src/mentoring/overview.js" />
-    <link rel="modulepreload" href="src/mentoring/seen.js" />
-    <link rel="modulepreload" href="src/mentoring/summary.js" />
-    <link rel="modulepreload" href="src/mentoring/view.js" />
-    <link rel="modulepreload" href="src/passwordField.js" />
-    <link rel="modulepreload" href="src/practiceLevels.js" />
-    <link rel="modulepreload" href="src/queue.js" />
-    <link rel="modulepreload" href="src/quizDoses.js" />
-    <link rel="modulepreload" href="src/quizSchedule.js" />
-    <link rel="modulepreload" href="src/roster.js" />
-    <link rel="modulepreload" href="src/scenarioEdits.js" />
-    <link rel="modulepreload" href="src/scenarioLogic.js" />
-    <link rel="modulepreload" href="src/scenarioSets.js" />
-    <link rel="modulepreload" href="src/scenarioVariations.js" />
-    <link rel="modulepreload" href="src/screenTrail.js" />
-    <link rel="modulepreload" href="src/skillPeople.js" />
-    <link rel="modulepreload" href="src/skillsLog.js" />
-    <link rel="modulepreload" href="src/staffPage.js" />
-    <link rel="modulepreload" href="src/staffSupabase.js" />
-    <link rel="modulepreload" href="src/state.js" />
-    <link rel="modulepreload" href="src/streakState.js" />
-    <link rel="modulepreload" href="src/supabaseAuth.js" />
-    <link rel="modulepreload" href="src/supabaseData.js" />
-    <link rel="modulepreload" href="src/sync.js" />
-    <link rel="modulepreload" href="src/theme.js" />
-    <link rel="modulepreload" href="src/views/ratDrawings.js" />
-    <link rel="modulepreload" href="src/views/settingsGroup.js" />
-    <link rel="modulepreload" href="src/views/streakView.js" />
-    <link rel="modulepreload" href="src/views/tabBar.js" />
-    <link rel="modulepreload" href="src/views/templates.js" />
+    <!-- The mentoring space is a screen of the app (MS-AH): old links are sent on to it. -->
+    <script type="module" src="src/mentoring/redirect.js"></script>
   </head>
   <body>
-    <div class="ms-page" id="mentoring-app">
-      <!-- Shown until main.js draws the page, so the tab opens at once (MS-AG). -->
-      <header class="ms-header">
-        <div class="ms-header__row"><h1 class="ms-title">Mentoring</h1></div>
-      </header>
-      <p class="ms-muted ms-main">Loading…</p>
-    </div>
-    <noscript>The mentoring space needs JavaScript.</noscript>
-    <script type="module" src="src/mentoring/main.js"></script>
+    <p>Mentoring has moved into the app: <a href="./#mentoring">open Mentoring</a>.</p>
   </body>
 </html>

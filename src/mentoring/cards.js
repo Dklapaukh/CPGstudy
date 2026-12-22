@@ -91,7 +91,7 @@ const guidelineLinksHtml = (heading, found) =>
     ? `<h4>${heading}</h4><ul class="ms-guidelines">${found
         .map(
           (guideline) =>
-            `<li><a href="./#${escapeHtml(guideline.id)}">${escapeHtml(guidelineLabel(guideline))}</a></li>`,
+            `<li><a href="#${escapeHtml(guideline.id)}">${escapeHtml(guidelineLabel(guideline))}</a></li>`,
         )
         .join('')}</ul>`
     : '';

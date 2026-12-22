@@ -40,7 +40,7 @@ export function sideOf(item, person) {
 /** The other side of the pair. */
 export const otherSide = (side) => (side === SIDE.MENTOR ? SIDE.MENTEE : SIDE.MENTOR);
 
-/** The pair's key, as the mentoring page and the address use it: "<mentor id>:<mentee id>". */
+/** The pair's key, as the mentoring space and the address use it: "<mentor id>:<mentee id>". */
 export const pairKeyOf = (mentorId, menteeId) => `${mentorId}:${menteeId}`;
 
 /** True for a debrief written on the skills-log form (older ones have notes only). */
@@ -293,7 +293,7 @@ export function debriefFormFields(item, me) {
 
 /**
  * The note boxes of the form: the saved debrief's headings first, then the pair's own that it
- * lacks (as the mentoring page did, MS-E), each with its text.
+ * lacks (as the mentoring space did, MS-E), each with its text.
  */
 export function noteBoxes(savedNotes, headings) {
   const boxes = savedNotes.map((note) => ({
