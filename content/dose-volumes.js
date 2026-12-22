@@ -5,9 +5,12 @@
  * a dose whose lines are no longer in the guideline is left out of the app (drawUp.js), and
  * tests/drawUp.test.js fails, so a guideline update is always looked at. No other dependencies.
  *
- * A preparation: { page, lines, shown, strength (units of the dose per ml), wrong, own }.
+ * A preparation: { page, lines, shown, strength (units of the dose per ml), wrong, own, note,
+ * syringes }.
  *   shown   what is drawn up from, in words
- *   wrong   two wrong preparations: the learner chooses first (DU-B). None: shown straight away
+ *   wrong   two wrong preparations: the learner chooses first, diluted or not (DU-J)
+ *   note    said with its lines once chosen
+ *   syringes   the sizes in ml it can only be in (pre-filled); none: any of SYRINGE_SIZES
  * A dose: { id, medicineId, indication, route, page, lines, prep, unit, who, … } and either
  *   amount    the one amount; or
  *   patients  [[who, amount], …], from a table or a line per weight; or
@@ -19,19 +22,27 @@
 const ADULT = 'Adult';
 const UNDER_75 = 'aged 62';
 const OVER_75 = 'aged 78';
+// For a medicine whose guideline neither dilutes this dose nor says "undiluted".
+const NO_DILUTION = 'The guideline gives no dilution for this dose.';
 
 export const preparations = {
   adenosine: {
     page: '14.2',
     lines: ['Ampoule containing 6 mg in 2 ml.'],
-    shown: 'Ampoules of 6 mg in 2 ml',
+    shown: 'Ampoules of 6 mg in 2 ml, undiluted',
     strength: 3,
+    wrong: ['6 mg diluted to 10 ml: 0.6 mg/ml', '6 mg in a 100 ml bag: 0.06 mg/ml'],
+    note: NO_DILUTION,
   },
   adrenaline: {
     page: '14.3',
     lines: ['Ampoule containing 1 mg in 1 ml.'],
     shown: 'Ampoules of 1 mg in 1 ml, undiluted',
     strength: 1,
+    wrong: [
+      '1 mg diluted to 10 ml: 1:10,000, 0.1 mg/ml',
+      '1 mg in a 1 litre bag: 1:1,000,000, 0.001 mg/ml',
+    ],
   },
   adrenalineTenThousand: {
     page: '14.3',
@@ -57,18 +68,22 @@ export const preparations = {
     ],
     shown: 'Ampoules of 150 mg in 3 ml, undiluted',
     strength: 50,
+    wrong: ['300 mg diluted to 30 ml: 10 mg/ml', '300 mg in a 100 ml bag of 5% glucose'],
   },
   atropine: {
     page: '14.7',
     lines: ['Ampoule containing 0.6 mg in 1 ml.', 'Administer undiluted as a rapid IV bolus.'],
     shown: 'Ampoules of 0.6 mg in 1 ml, undiluted',
     strength: 0.6,
+    wrong: ['0.6 mg diluted to 10 ml: 0.06 mg/ml', '0.6 mg in a 100 ml bag: 0.006 mg/ml'],
   },
   calcium: {
     page: '14.8',
     lines: ['Ampoule containing 6.8 mmol (1 g) in 10 ml.'],
-    shown: 'Ampoules of 1 g (6.8 mmol) in 10 ml',
+    shown: 'Ampoules of 1 g (6.8 mmol) in 10 ml, undiluted',
     strength: 0.1,
+    wrong: ['1 g diluted to 20 ml: 0.05 g/ml', '1 g in a 100 ml bag: 0.01 g/ml'],
+    note: NO_DILUTION,
   },
   cefazolin: {
     page: '14.49',
@@ -107,6 +122,7 @@ export const preparations = {
     lines: ['Ampoule containing 2.5 mg in 1 ml.', 'IM administration: Administer undiluted.'],
     shown: 'Ampoules of 2.5 mg in 1 ml, undiluted',
     strength: 2.5,
+    wrong: ['2.5 mg diluted to 4 ml: 0.625 mg/ml', '2.5 mg diluted to 10 ml: 0.25 mg/ml'],
   },
   droperidolLowDoseIv: {
     page: '14.11',
@@ -128,8 +144,10 @@ export const preparations = {
   enoxaparin: {
     page: '14.12',
     lines: ['Pre-filled syringe containing 100 mg in 1 ml.'],
-    shown: 'Pre-filled syringe of 100 mg in 1 ml',
+    shown: 'Pre-filled syringe of 100 mg in 1 ml, undiluted',
     strength: 100,
+    wrong: ['100 mg diluted to 10 ml: 10 mg/ml', '100 mg diluted to 20 ml: 5 mg/ml'],
+    syringes: [1], // pre-filled
   },
   enoxaparinIv: {
     page: '14.12',
@@ -143,6 +161,10 @@ export const preparations = {
     lines: ['Ampoule containing 100 mcg in 2 ml.', 'Draw up fentanyl undiluted'],
     shown: 'Ampoules of 100 mcg in 2 ml, undiluted',
     strength: 50,
+    wrong: [
+      '100 mcg (2 ml) diluted to 10 ml: 10 mcg/ml',
+      '100 mcg (2 ml) in a 100 ml bag: 1 mcg/ml',
+    ],
   },
   fentanylTen: {
     own: true,
@@ -170,6 +192,10 @@ export const preparations = {
     ],
     shown: 'Vial of 100 mg made up in 2 ml, not diluted further',
     strength: 50,
+    wrong: [
+      'Vial of 100 mg made up in 2 ml, then diluted to about 10 ml',
+      'Vial of 100 mg made up in 2 ml, then added to a 100 ml bag',
+    ],
   },
   hydrocortisoneIv: {
     page: '14.20',
@@ -186,6 +212,10 @@ export const preparations = {
     lines: ['Ampoule containing 200 mg in 2 ml.', 'Administer IM ketamine undiluted.'],
     shown: 'Ampoules of 200 mg in 2 ml, undiluted',
     strength: 100,
+    wrong: [
+      '100 mg (1 ml) diluted to 10 ml: 10 mg/ml',
+      '100 mg (1 ml) in a 100 ml bag of 5% glucose: 1 mg/ml',
+    ],
   },
   ketamineAnalgesiaIv: {
     page: '14.23',
@@ -214,24 +244,37 @@ export const preparations = {
     lines: ['Ampoule containing 100 mg in 20 ml.', 'Draw up 100 mg undiluted'],
     shown: 'Ampoules of 100 mg in 20 ml, undiluted',
     strength: 5,
+    wrong: ['100 mg (20 ml) diluted to 50 ml: 2 mg/ml', '100 mg (20 ml) in a 100 ml bag: 1 mg/ml'],
   },
   levetiracetam: {
     page: '14.51',
     lines: ['Ampoule containing 500 mg in 5 ml.'],
-    shown: 'Ampoules of 500 mg in 5 ml',
+    shown: 'Ampoules of 500 mg in 5 ml, undiluted',
     strength: 0.1,
+    wrong: [
+      'Ampoules of 500 mg in 5 ml, each diluted to 10 ml',
+      'Ampoules of 500 mg in 5 ml, each diluted to 20 ml',
+    ],
+    note: NO_DILUTION,
   },
   lignocaine: {
     page: '14.25',
     lines: ['Ampoule containing 50 mg in 5 ml.'],
-    shown: 'Ampoules of 50 mg in 5 ml (1%)',
+    shown: 'Ampoules of 50 mg in 5 ml (1%), undiluted',
     strength: 10,
+    wrong: ['50 mg (5 ml) diluted to 10 ml (0.5%)', '50 mg (5 ml) diluted to 20 ml (0.25%)'],
+    note: NO_DILUTION,
   },
   magnesium: {
     page: '14.27',
     lines: ['5 ml ampoule containing 10 mmol (2.5 g) of magnesium.'],
-    shown: 'Ampoules of 10 mmol (2.5 g) in 5 ml',
+    shown: 'The dose drawn up from 10 mmol in 5 ml ampoules, undiluted',
     strength: 2,
+    wrong: [
+      'The dose drawn up from 10 mmol in 5 ml ampoules, then diluted to 20 ml',
+      'The dose drawn up from 10 mmol in 5 ml ampoules, then diluted to 50 ml',
+    ],
+    note: 'Two ampoules are already 10 ml, the volume the guideline dilutes a dose to.',
   },
   magnesiumDiluted: {
     page: '14.27',
@@ -248,6 +291,7 @@ export const preparations = {
     lines: ['Draw up the dose from a 15 mg/3 ml ampoule. Do not dilute.'],
     shown: 'Ampoules of 15 mg in 3 ml, undiluted',
     strength: 5,
+    wrong: ['10 mg (2 ml) diluted to 10 ml: 1 mg/ml', '15 mg (3 ml) diluted to 10 ml: 1.5 mg/ml'],
   },
   midazolamIv: {
     page: '14.31',
@@ -263,24 +307,29 @@ export const preparations = {
     lines: ['Ampoule containing 0.4 mg in 1 ml.', 'IM: administer undiluted.'],
     shown: 'Ampoules of 0.4 mg in 1 ml, undiluted',
     strength: 0.4,
+    wrong: ['0.4 mg diluted to 4 ml: 0.1 mg/ml', '0.4 mg diluted to 10 ml: 0.04 mg/ml'],
   },
   ondansetron: {
     page: '14.35',
     lines: ['Ampoule containing 4 mg in 2 ml.', 'Ampoule containing 8 mg in 4 ml.'],
     shown: 'Ampoules of 4 mg in 2 ml or 8 mg in 4 ml, undiluted',
     strength: 2,
+    wrong: ['8 mg (4 ml) diluted to 10 ml: 0.8 mg/ml', '8 mg (4 ml) in a 100 ml bag: 0.08 mg/ml'],
   },
   oxytocinIm: {
     page: '14.36',
     lines: ['Ampoule containing 10 units in 1 ml.', 'Administer IM undiluted.'],
     shown: 'Ampoules of 10 units in 1 ml, undiluted',
     strength: 10,
+    wrong: ['10 units diluted to 10 ml: 1 unit/ml', '10 units in a 1 litre bag: 0.01 units/ml'],
   },
   rocuronium: {
     page: '14.40',
     lines: ['Ampoule containing 50 mg in 5 ml.'],
     shown: 'Ampoules of 50 mg in 5 ml, undiluted',
     strength: 10,
+    wrong: ['50 mg (5 ml) diluted to 10 ml: 5 mg/ml', '50 mg (5 ml) in a 100 ml bag: 0.5 mg/ml'],
+    note: NO_DILUTION,
   },
   ropivacaine: {
     page: '14.41',
@@ -300,26 +349,35 @@ export const preparations = {
     ],
     shown: 'Ampoules of 100 mg in 2 ml, undiluted',
     strength: 50,
+    wrong: ['100 mg (2 ml) diluted to 10 ml: 10 mg/ml', '100 mg (2 ml) diluted to 20 ml: 5 mg/ml'],
   },
   tenecteplase: {
     page: '14.45',
     lines: [
       'Glass ampoule containing 50 mg of tenecteplase, in powder form with a pre-filled syringe containing 10 ml of sterile water.',
     ],
-    shown: '50 mg dissolved in the 10 ml of sterile water in the kit',
+    shown: '50 mg dissolved in the 10 ml of sterile water, undiluted',
     strength: 5,
+    wrong: [
+      '50 mg dissolved in the 10 ml of sterile water, then diluted to 20 ml',
+      '50 mg dissolved in the 10 ml of sterile water, then added to a 100 ml bag',
+    ],
+    syringes: [10], // the one in the kit
   },
   tranexamic: {
     page: '14.47',
     lines: ['10 ml ampoule containing 1 g.', '5 ml ampoule containing 500 mg.'],
     shown: 'Ampoules of 1 g in 10 ml or 500 mg in 5 ml, undiluted',
     strength: 0.1,
+    wrong: ['1 g (10 ml) diluted to 20 ml: 0.05 g/ml', '1 g (10 ml) in a 100 ml bag: 0.01 g/ml'],
+    note: NO_DILUTION,
   },
   tranexamicIn: {
     page: '14.47',
     lines: ['10 ml ampoule containing 1 g.', 'IN: administer undiluted.'],
     shown: 'Ampoules of 1 g in 10 ml or 500 mg in 5 ml, undiluted',
     strength: 100,
+    wrong: ['1 g (10 ml) diluted to 20 ml: 50 mg/ml', '500 mg (5 ml) diluted to 20 ml: 25 mg/ml'],
   },
 };
 

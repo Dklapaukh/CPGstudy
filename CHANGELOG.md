@@ -7,6 +7,11 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 - 2026-12-23: Push up to answer: cards for number questions, the land for how sure you are in the Medicines quiz;
   Settings › Study › Answer by, Moving or Tapping (feature 37 Phase 3, DD-H to DD-M, DD-W to DD-Y).
+- 2026-12-23: Draw up the dose: real syringe sizes that fill to the top, in one pull on short phones too; the
+  preparation is asked for every dose, diluted or not (DU-I, DU-J).
+- 2026-12-23: Medicines quiz: the Morphine card for acute pain shows its doses; Midazolam gains one, for ICP and
+  CCP (Z24, Z25).
+- 2026-12-23: Plan: the agreed order (Skill tracker home, tests, Cloudflare) and the home's open questions (8.3).
 - 2026-12-23: Medicine test: a wrong option never matches a right one apart from punctuation (MT-K). Guidelines tab:
   the sections are one full-width list with dividers; folding and status dots as before (DD-V).
 - 2026-12-23: To revisit and Done are coloured dots and plain buttons again, as before the tick and arrow boxes (DD-U).

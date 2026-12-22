@@ -284,6 +284,9 @@ test('real cards: Paramedic limits for Adrenaline, Amiodarone, Ketamine and Mida
     'Acute Behavioural Disturbance',
     'Eclampsia', // an eclamptic seizure is a seizure (Z23)
   ]);
+  // An adjunct to analgesia is for an ICP and CCP only (Z25).
+  for (const level of ['ICP', 'CCP'])
+    assert.ok(promptsFor(level, 'Midazolam').includes('Analgesia for Acute Pain'), level);
   const disturbance = cardFor('Paramedic', 'Midazolam – Acute Behavioural Disturbance – Dose');
   assert.equal(greyedTexts(disturbance).length, 3, 'the IV lines: IV is not for this indication');
   assert.ok(greyedTexts(disturbance).every((text) => !/\bIM\b/.test(text)));

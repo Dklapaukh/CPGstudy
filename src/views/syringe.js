@@ -18,6 +18,10 @@ const SHORT_MARK = 12;
 const LABEL_GAP = 6;
 const TEXT_DROP = 4.5; // from a line's middle to its text's baseline
 const PAGE_KEY_MARKS = 5;
+// A pull fills the syringe before the finger reaches this close to the bottom of the screen, but
+// marks are never closer than a finger can tell apart: with less room, a second pull goes on.
+const SCREEN_EDGE = 32;
+const MIN_MARK_HEIGHT = 4;
 
 const yOf = (marks, scale) => BARREL.TOP + (marks / scale.count) * BARREL.LENGTH;
 
@@ -107,6 +111,17 @@ export function showMarks(question, marks) {
 }
 
 /**
+ * How far a finger at `fingerY` moves for one mark: as far as the marks are apart, or less when
+ * the rest of the pull would run off the bottom of a short screen.
+ */
+function pullPerMark(fingerY, startMarks, scale, markHeight) {
+  const marksLeft = scale.count - startMarks;
+  if (marksLeft <= 0) return markHeight;
+  const roomPerMark = (window.innerHeight - SCREEN_EDGE - fingerY) / marksLeft;
+  return Math.min(markHeight, Math.max(MIN_MARK_HEIGHT, roomPerMark));
+}
+
+/**
  * Starts pulling the plunger (`event` is a pointerdown on the syringe): it moves with the finger
  * from where it was, mark by mark. `setMarks(marks)` is called with each new place.
  */
@@ -116,9 +131,10 @@ export function startPlungerDrag(event, startMarks, scale, setMarks) {
   const syringe = event.target.closest('[data-syringe]');
   const shownAt = syringe.getBoundingClientRect().height / HEIGHT || 1;
   const markHeight = (BARREL.LENGTH * shownAt) / scale.count;
+  const perMark = pullPerMark(event.clientY, startMarks, scale, markHeight);
   const onMove = (moveEvent) => {
     moveEvent.preventDefault();
-    setMarks(startMarks + (moveEvent.clientY - event.clientY) / markHeight);
+    setMarks(startMarks + (moveEvent.clientY - event.clientY) / perMark);
   };
   const onEnd = () => {
     window.removeEventListener('pointermove', onMove);

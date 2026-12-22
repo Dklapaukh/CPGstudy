@@ -4,9 +4,9 @@
  * else. Depends on constants.js, quizDoses.js and practiceLevels.js.
  *
  * A question is { dose, prep, who, amount, scale, options, isRepeat }:
- *   scale    { step, count, labelEvery }: `count` marks of `step` units, a longer labelled one
- *            every `labelEvery`
- *   options  the preparations to choose from (texts), or null when it is shown straight away
+ *   scale    { size, step, count, labelEvery }: a syringe of `size` ml with `count` marks of
+ *            `step` units, a longer labelled one every `labelEvery`
+ *   options  the preparations to choose from (texts)
  */
 import { BLOCK } from './constants.js';
 import { blockText } from './quizDoses.js';
@@ -14,21 +14,27 @@ import { cardForLevel } from './practiceLevels.js';
 
 export const MIXED_ROUND_SIZE = 10;
 
+// The syringes on the shelf, in ml (DU-I).
+export const SYRINGE_SIZES = [1, 3, 5, 10, 20, 50];
+const SIZES_PER_DOSE = 2;
+
 // The steps between marks: these digits at any power of ten, each with how many marks apart the
-// labels are, so every label is a short number, and the most marks that leaves readable.
+// labels can be, the best first.
 const STEP_SHAPES = [
-  { digits: 1, labelEvery: 5 },
-  { digits: 1.25, labelEvery: 4 },
-  { digits: 2, labelEvery: 5 },
-  { digits: 2.5, labelEvery: 4 },
-  { digits: 5, labelEvery: 2 },
+  { digits: 1, labels: [5, 2] },
+  { digits: 1.25, labels: [4, 5] },
+  { digits: 2, labels: [5, 2] },
+  { digits: 2.5, labels: [4, 2] },
+  { digits: 5, labels: [2, 5] },
 ];
+// Only for a syringe that none of the usual steps fit (Droperidol 0.625 mg/ml).
+const SPARE_SHAPES = [{ digits: 6.25, labels: [2] }];
 const STEP_POWERS = [-3, -2, -1, 0, 1, 2];
-// Marks closer than this many to a barrel are too tight for a thumb; fewer say too much.
-const MARKS = { MIN: 10, MAX: 24 };
-// The answer is at least this many marks along, and the syringe always holds more than the dose.
-const MIN_ANSWER_MARKS = 3;
-const MIN_ROOM = 1.15;
+// More marks than this in a barrel are too tight for a thumb; fewer say too much.
+const MARKS = { MIN: 10, MAX: 25 };
+// The answer is at least this many marks along.
+const MIN_ANSWER_MARKS = 2;
+const MAX_LABEL_LENGTH = 5;
 const PRECISION = 1e6;
 const VOLUME_DECIMALS = 100;
 
@@ -104,21 +110,38 @@ export function dosePatients(dose) {
 
 /* ---------- The syringe's marks ---------- */
 
-/** Every set of marks that has the amount on a mark, with room above it. */
-export function possibleScales(amount) {
-  const scales = [];
-  for (const { digits, labelEvery } of STEP_SHAPES) {
-    for (const power of STEP_POWERS) {
-      const step = exact(digits * 10 ** power);
-      const answer = exact(amount / step);
-      if (!Number.isInteger(answer) || answer < MIN_ANSWER_MARKS) continue;
-      for (let count = labelEvery; count <= MARKS.MAX; count += labelEvery) {
-        const hasRoom = count >= answer * MIN_ROOM;
-        if (count >= MARKS.MIN && hasRoom) scales.push({ step, count, labelEvery });
-      }
-    }
-  }
-  return scales;
+/** The marks one step apart that fill a syringe exactly, with the amount on one, or null. */
+function scaleFor(amount, size, full, step, labels) {
+  const count = exact(full / step);
+  const answer = exact(amount / step);
+  if (!Number.isInteger(count) || !Number.isInteger(answer)) return null;
+  if (count < MARKS.MIN || count > MARKS.MAX || answer < MIN_ANSWER_MARKS) return null;
+  const isShort = (every) => String(exact(every * step)).length <= MAX_LABEL_LENGTH;
+  const labelEvery = labels.find((every) => count % every === 0 && isShort(every));
+  return labelEvery ? { size, step, count, labelEvery } : null;
+}
+
+/** Every set of marks these step shapes give a syringe that holds `full` units. */
+const scalesWith = (shapes, amount, size, full) =>
+  shapes
+    .flatMap(({ digits, labels }) =>
+      STEP_POWERS.map((power) => scaleFor(amount, size, full, exact(digits * 10 ** power), labels)),
+    )
+    .filter(Boolean);
+
+/**
+ * Every set of marks for an amount: on the two smallest real syringes that hold it (or the ones
+ * its preparation comes in), marked to the top, with the amount on a mark. It may fill one.
+ */
+export function possibleScales(amount, prep) {
+  const sizes = (prep.syringes || SYRINGE_SIZES)
+    .filter((size) => exact(size * prep.strength) >= amount)
+    .slice(0, SIZES_PER_DOSE);
+  return sizes.flatMap((size) => {
+    const full = exact(size * prep.strength);
+    const usual = scalesWith(STEP_SHAPES, amount, size, full);
+    return usual.length > 0 ? usual : scalesWith(SPARE_SHAPES, amount, size, full);
+  });
 }
 
 /** The amount at a mark. */
@@ -136,7 +159,17 @@ export function doseText(amount, { dose, prep }) {
 
 /* ---------- The round ---------- */
 
-/** One question for a dose: a patient, marks for the syringe and any preparations, at random. */
+/** A syringe for an amount: its size first, so neither size is likelier, then its marks. */
+function pickScale(amount, prep, random) {
+  const scales = possibleScales(amount, prep);
+  const size = pickOne([...new Set(scales.map((scale) => scale.size))], random);
+  return pickOne(
+    scales.filter((scale) => scale.size === size),
+    random,
+  );
+}
+
+/** One question for a dose: a patient, a syringe and the preparations to choose from, at random. */
 export function drawUpQuestion(dose, preparations, random) {
   const prep = preparations[dose.prep];
   const { who, amount } = pickOne(dosePatients(dose), random);
@@ -145,8 +178,8 @@ export function drawUpQuestion(dose, preparations, random) {
     prep,
     who,
     amount,
-    scale: pickOne(possibleScales(amount), random),
-    options: prep.wrong ? shuffled([prep.shown, ...prep.wrong], random) : null,
+    scale: pickScale(amount, prep, random),
+    options: shuffled([prep.shown, ...prep.wrong], random),
     isRepeat: false,
   };
 }
@@ -154,8 +187,8 @@ export function drawUpQuestion(dose, preparations, random) {
 /** A missed question again: the same patient, with new marks and the preparations reordered. */
 export const repeatQuestion = (question, random) => ({
   ...question,
-  scale: pickOne(possibleScales(question.amount), random),
-  options: question.options && shuffled(question.options, random),
+  scale: pickScale(question.amount, question.prep, random),
+  options: shuffled(question.options, random),
   isRepeat: true,
 });
 
@@ -180,9 +213,9 @@ export function mixedDoses(doses, size, random) {
 /** The mark the right amount is on. */
 export const answerMarks = (question) => Math.round(question.amount / question.scale.step);
 
-/** True when the preparation picked (an option index) is the right one, or none was asked. */
+/** True when the preparation picked (an option index) is the right one. */
 export const isRightPreparation = (question, picked) =>
-  !question.options || question.options[picked] === question.prep.shown;
+  question.options[picked] === question.prep.shown;
 
 // How far out a miss is, in words, when it is one of the well-known slips.
 const SLIPS = [

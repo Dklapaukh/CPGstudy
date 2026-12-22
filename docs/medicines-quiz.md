@@ -11,7 +11,9 @@
   (Adrenaline, Midazolam, Morphine) gets one card per guideline that gives it an adult dose
   (`src/quizDoses.js`); guidelines with identical instructions share a card. A labelled pointer
   to a named guideline ("IV for sedation post intubation: see the ‘post intubation’ guideline")
-  gets that guideline's doses. A dose belongs to the nearest medicine named in its line.
+  gets that guideline's doses. A dose belongs to the nearest medicine named in its line. Where
+  a guideline has a section headed with just the medicine's name (Morphine and Midazolam in CPG 1.18), the
+  card is that section's doses only.
 - Paediatric doses are never tested. The Paediatrics section, Croup and Bronchiolitis
   (`CHILD_ONLY_GUIDELINE_TITLES`) are not searched, and lines or sentences that name a child and
   not an adult are removed with the lines indented under them.
@@ -87,6 +89,10 @@
   `content/practice-level-overrides.js`.
 - Z23 (owner, 14 Dec 2026, plan 8.3 Option A): "an eclamptic seizure is a seizure": Paramedics
   get "Midazolam – Eclampsia – Dose" (CPG 8.4), by one line override.
+- Z24 (owner, 23 Dec 2026): the Morphine card for acute pain shows "the doses only" (1-5 mg IV, 5-10 mg
+  IM/SC), without the advice about 15-20 mg of morphine before other medicines.
+- Z25 (owner, 23 Dec 2026): Midazolam gets a card for acute pain (0.5-1 mg IV); "remember that its ICP/ CCP
+  only", which the limits of CPG 1.1 already give.
 - GM-A (owner, 18 Nov 2026): mastered = interval of at least 21 days.
 - PL-A (owner, 13 Dec 2026): the practice level is also in Settings; the quiz and test dropdowns
   stay.

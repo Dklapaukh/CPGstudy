@@ -88,8 +88,8 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 | 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; all 179 lists approved as a group 22 Dec 2026 (RL-BO; medicine pages by indication and contraindication, RL-BP), on the preview, waiting for "release" |
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
-| 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 (push up to answer) on `dev`, waiting for the owner on the preview (8.4 item 44) |
-| 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-H, `docs/draw-up.md`); waiting for the owner on the preview (8.4 item 41) |
+| 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 (push up to answer) on `dev`, waiting for the owner on the preview (8.4 item 45) |
+| 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-J, `docs/draw-up.md`); owner's notes built 23 Dec, waiting for the owner on the preview (8.4 item 44) |
 
 ### 8.2 Decisions
 
@@ -127,6 +127,26 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
+Feature 30, the Skill tracker home redesign (owner, 23 Dec 2026: mainly for answering a specific
+question about your own practice, and for showing what you may not realise you've missed, without
+listing the many things almost nobody uses):
+
+2. **"How much of a drug":** (A) count the times given, by indication, from today's entries
+   (Claude's pick); (B) add an optional amount and unit to each medicine logged, so totals can be shown
+   from then on (reverses part of SK-AN).
+3. **What the home leads with:** (A) a search box, "What do you want to know?", over skills,
+   medicines and guidelines, then question rows, then one "Worth a look" card (Claude's pick); (B)
+   question rows only; (C) "Worth a look" first, as Next up is now, with the questions below.
+4. **Rarely used things:** (A) an owner-marked "rare but critical" list is prompted, the rest stay
+   quiet and searchable, and each person can add or mute items (Claude's pick); (B) each person picks
+   what to be prompted on; (C) everything unused is listed.
+5. **What counts as reading a guideline:** (A) record when its page is opened, shown as "last
+   opened", with Done or a quiz as the stronger "reviewed" (Claude's pick); (B) only Done or a
+   quiz. Opening is not recorded today and cannot be filled in later.
+6. **Release or Cloudflare first:** (A) test, move to Cloudflare, check there, then release
+   (Claude's pick: patient details are kept on the phone by web address, so any logged at the old
+   one do not move); (B) test, release at today's address, then move.
+
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
@@ -143,7 +163,7 @@ says it is done.
 
 38. Done 22 Dec 2026: the owner tried prototype round 2 and answered (DD-O to DD-R).
 43. Done 23 Dec 2026: the owner tried Phase 2: likes the guideline's line; statuses go back to dots (DD-U).
-44. On the preview, on a phone (Phase 3): (a) Activities › Guideline quiz: play any guideline to a "Which
+45. On the preview, on a phone (Phase 3): (a) Activities › Guideline quiz: play any guideline to a "Which
     number is right?" question; push a card up past the line and let go; on the next one, tap an answer
     and press Answer. (b) Medicines quiz › Start: push the land up as far as you are sure, then Missed
     it or Got it; does the return date under Got it feel right for how sure you were? (c) Settings ›
@@ -152,12 +172,14 @@ says it is done.
 
 **Draw up the dose (feature 38)**
 
-41. On the preview, Activities › Draw up the dose: play "10 mixed doses", then Ketamine and Fentanyl as one
-    medicine. (a) Do the marks, the drag and − and + work on your phone? (b) Confirm DU-F: where the
-    guideline gives its own preparation the app uses it (Fentanyl IN undiluted, Ketamine IM undiluted,
-    Ketamine IV for analgesia 1 mg/ml), and yours only where it gives none. Say "release" when happy.
-42. Decide: the Medicines quiz's Morphine card for acute pain misses the doses in CPG 1.18 (1-5 mg IV,
-    5-10 mg IM/SC) and shows only the advice around them. Say "fix the morphine card" to have it fixed.
+41. Done 23 Dec 2026: the owner tried it; notes built (DU-I, DU-J), DU-F confirmed.
+42. Done 23 Dec 2026: Morphine card fixed, Midazolam card added (Z24, Z25).
+44. On the preview: (a) Activities › Draw up the dose › Rocuronium: pull the plunger to the top mark in one
+    go. (b) Play "10 mixed doses" and check the preparation choices, above all where the note says "The
+    guideline gives no dilution for this dose": Adenosine, Calcium, Levetiracetam, Lignocaine IO, Rocuronium,
+    Tranexamic acid IV. Say if you prepare any of them differently. (c) Medicines quiz › Practise one
+    medicine › Morphine, then Midazolam (level ICP or CCP): read the Analgesia for Acute Pain dose cards.
+    Say "release" when happy.
 
 **Mentoring space (feature 31)**
 
@@ -507,7 +529,7 @@ file's git history (commit 9099dc1):
 2. **See the line and clear marks** (first app change). Built on `dev` 22 Dec 2026 and
    accepted 23 Dec 2026, without the status boxes (DD-S to DD-U).
 3. **Push up to answer.** Built on `dev` 23 Dec 2026 (DD-V to DD-Y), waiting for the owner on the
-   preview (8.4 item 44): number questions (Handbook's cards), the Medicines quiz push
+   preview (8.4 item 45): number questions (Handbook's cards), the Medicines quiz push
    (Country's land), "Answer by" and the changed motion rule (DD-H to DD-M, DD-Q, DD-R).
 4. **The looks and CPG colours**, in light and dark: Handbook for Activities, Country for the Medicines
    quiz, then the other screens once chosen (8.3). No moving part in regular lists (DD-P).
@@ -580,6 +602,11 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 
 **Next.**
 
+**Agreed order (owner, 23 Dec 2026).** Keep to it; other activity changes may carry on beside it.
+(1) Redesign the Skill tracker home (8.3 items 2 to 5). (2) A series of tests of everything on `dev`,
+brainstormed with the owner, before any release. (3) Move hosting to Cloudflare and make the repo
+private (8.3 item 6 settles whether the release comes before or after).
+
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.
 2. Editors review the 9 new Complex scenarios (`docs/scenarios.md`). Ideas not yet written: anaphylaxis needing IV
@@ -649,9 +676,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 
 11. New design direction (feature 37, 8.6): Phase 2 (the guideline's line) is on `dev`, accepted by the
     owner 23 Dec 2026. Phase 3 (push up to answer, DD-V to DD-Y) done on `dev`, waiting for the owner on
-    the preview (8.4 item 44); Phase 4 (the looks and CPG colours) next:
+    the preview (8.4 item 45); Phase 4 (the looks and CPG colours) next:
     the looks of Skills and Mentoring are chosen before Phase 4 (8.3).
-12. Draw up the dose (feature 38, `docs/draw-up.md`): built on `dev` 22 Dec 2026; waiting for the owner on
-    the preview (8.4 items 41 and 42) and "release".
+12. Draw up the dose (feature 38, `docs/draw-up.md`): built on `dev` 22 Dec 2026, the owner's
+    preview notes 23 Dec (DU-I, DU-J, Z24, Z25); waiting for the owner on the preview (8.4 item 44) and "release".
 
 Open owner questions: 8.3 (feature 37).
