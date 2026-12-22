@@ -579,7 +579,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    notes on those (SK-AS: one form for jobs and debriefs, a folded Debrief section on every Job
    (SK-AT), shift-colour search, in-line lists that start open, sliding bars): then 35 techniques
    from the guidelines, the name Skills and techniques and no card icons (SK-AU, 22 Dec);
-   then realistic pictures, laryngoscopy and IV cannulation first (SK-AX; style in 8.2):
+   then realistic pictures, the first nine (SK-AX; style in 8.2):
    on `dev`, waiting for 8.4 items 35 and 36 and "release"
    (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).

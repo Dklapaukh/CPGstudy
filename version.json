@@ -152,6 +152,13 @@
     "src/screenTrail.js",
     "src/skillPeople.js",
     "icons/skills/laryngoscopy.png",
-    "icons/skills/iv.png"
+    "icons/skills/iv.png",
+    "icons/skills/ett.png",
+    "icons/skills/io.png",
+    "icons/skills/haemorrhage.png",
+    "icons/skills/bvm.png",
+    "icons/skills/peep.png",
+    "icons/skills/cpap.png",
+    "icons/skills/sga.png"
   ]
 }

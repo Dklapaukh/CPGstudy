@@ -545,4 +545,5 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   Thermomix shows ingredients, in place of SK-AJ's line icons; "slightly less realistic" than the
   first trial, and "the cannula we use is self locking without wings". Laryngoscopy
   first ("perfect"), then IV cannulation, modelled on the owner's
-  photo of theirs (push button, clear barrel; "the entire thing with the needle in"); a skill without a picture shows its name only. The style is in the plan, 8.2.
+  photo of theirs (push button, clear barrel; "the entire thing with the needle in"); a skill without a picture shows its name only. The style is in the plan, 8.2. Then seven from the owner's photos
+  ("Great work"): PEEP, i-gel, CPAP, Parker Flex-Tip, EZ-IO, SPUR II and the orange C-A-T.

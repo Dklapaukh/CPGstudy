@@ -49,14 +49,14 @@ device in `devices/<skill id>.py`, `render.py` and `add.py`. Set-up: `pip instal
 
 ## The owner's equipment
 
-| Skill id       | Device                                | Picture                        |
-| -------------- | ------------------------------------- | ------------------------------ |
-| `laryngoscopy` | Macintosh blade and handle            | In the app                     |
-| `iv`           | BD Insyte Autoguard, 18G, no wings    | In the app                     |
-| `ett`          | Parker Flex-Tip, cuffed               | Drafted, waiting for the owner |
-| `io`           | Arrow EZ-IO driver, yellow needle set | Drafted, waiting for the owner |
-| `haemorrhage`  | C-A-T Gen 7, orange                   | Drafted, waiting for the owner |
-| `bvm`          | Ambu SPUR II                          | Drafted, waiting for the owner |
-| `peep`         | Ambu disposable PEEP valve            | Drafted, waiting for the owner |
-| `cpap`         | O-Two single-use, with manometer      | Drafted, waiting for the owner |
-| `sga`          | i-gel, size 4 (green)                 | Drafted, waiting for the owner |
+| Skill id       | Device                                | Picture    |
+| -------------- | ------------------------------------- | ---------- |
+| `laryngoscopy` | Macintosh blade and handle            | In the app |
+| `iv`           | BD Insyte Autoguard, 18G, no wings    | In the app |
+| `ett`          | Parker Flex-Tip, cuffed               | In the app |
+| `io`           | Arrow EZ-IO driver, yellow needle set | In the app |
+| `haemorrhage`  | C-A-T Gen 7, orange                   | In the app |
+| `bvm`          | Ambu SPUR II                          | In the app |
+| `peep`         | Ambu disposable PEEP valve            | In the app |
+| `cpap`         | O-Two single-use, with manometer      | In the app |
+| `sga`          | i-gel, size 4 (green)                 | In the app |
