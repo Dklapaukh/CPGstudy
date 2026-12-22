@@ -173,7 +173,7 @@ says it is done.
     guideline gives no dilution for this dose": Adenosine, Calcium, Levetiracetam, Lignocaine IO, Rocuronium,
     Tranexamic acid IV. Say if you prepare any of them differently. (c) Medicines quiz › Practise one
     medicine › Morphine, then Midazolam (level ICP or CCP): read the Analgesia for Acute Pain dose cards.
-    Say "release" when happy.
+    The release waits for the agreed tests (section 13).
 
 **Mentoring space (feature 31)**
 
