@@ -63,6 +63,10 @@ export const state = {
   // finished }, or null. Memory only (see medicineTestState.js).
   medicineTest: null,
   medicineTestChoice: '', // the medicine chosen on the Medicine test screen
+  // The "Draw up the dose" round, or null, and the medicine chosen on its start screen. Memory
+  // only; the best scores are entries (see drawUpState.js).
+  drawUp: null,
+  drawUpChoice: '',
   // Where the student was on a guideline when they pressed its Quiz button, so the quiz can
   // return there: { guidelineId, scrollY, openHeadings (true or false per heading) }, or null.
   guidelineQuizReturn: null,

@@ -186,6 +186,11 @@ export const SORT_QUIZ_HASH = 'pick-guideline';
 // medicine id), so it needs no backend change; the prefix is not one the backend reads.
 export const MEDICINE_TEST_HASH = 'medicine-test';
 export const MEDICINE_TEST_ENTRY_PREFIX = 'medicine-test-';
+// Draw up the dose (feature 38). The best score per practice level is saved as one extra entry for
+// each medicine (DRAW_UP_ENTRY_PREFIX + medicine id) and one for the mixed rounds.
+export const DRAW_UP_HASH = 'draw-up';
+export const DRAW_UP_ENTRY_PREFIX = 'draw-up-';
+export const DRAW_UP_MIXED = 'mixed';
 // Scenarios (Quiz > Scenarios): openings for mentors to run, from content/scenarios.js with the
 // editors' changes (content/scenario-edits.js). The list is #scenarios and one scenario is
 // #scenario-<id>. Finishing one saves its run and debrief (decision 18 Nov 2026, C3) as one extra

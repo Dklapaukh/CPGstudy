@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-22: New activity, Draw up the dose: choose the preparation, then pull a syringe to the adult dose;
+  mixed or one medicine, misses come back, best score kept (feature 38, DU-A to DU-H, `docs/draw-up.md`).
 - 2026-12-22: Related guidelines card: a list with one tile reads "Finish this one to complete the <n> set".
 - 2026-12-22: Skill pictures: seven more devices modelled, needle to PICC line; awaiting approval, not in the app yet (SK-AX).
 - 2026-12-22: Docs: design prototype round 2 published (six looks), waiting for the owner (plan 8.3, 8.4 item 38, 8.6).
