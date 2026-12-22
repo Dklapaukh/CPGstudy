@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-22: Choosing skills: long names such as Cricothyroidotomy and Needle chest decompression stay inside their
+  cards, breaking with a hyphen only where they must (SK-AZ).
 - 2026-12-22: Choosing skills: pictures for needle and finger decompression, cricothyroidotomy, ventilation, chest seal,
   stoma care and PICC line, sixteen in all (SK-AX).
 - 2026-12-22: Related guidelines on medicine pages: only what their Indications and Contraindications name, as two

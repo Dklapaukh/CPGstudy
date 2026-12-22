@@ -557,3 +557,8 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   form. Claude: three of each, on their own pages; only Jobs count (debriefs are Jobs), not
   simulations or verbal scenarios, each Job once, whoever on it did the skill; a favourite medicine
   is the drug, and its indication is picked as usual; only medicines the ATP being studied to may give.
+- SK-AZ (owner, 22 Dec 2026): on the skill cards "the cricothyroidotomy and needle chest
+  decompression spills ... otherwise it looks great". Claude: it was the names, not the pictures. A
+  long word moves to its own line, then takes a hyphen at a sensible place (`WORD_BREAKS` in
+  `skillsPickerView.js`; add any new long word there), and cards with a picture have slightly
+  narrower sides. The browser's own hyphenation was not used, as it varies between phones.

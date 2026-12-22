@@ -5689,6 +5689,19 @@ section > .skills-small-button {
   text-align: left;
   cursor: pointer;
 }
+/* Long names break at their soft hyphens (SK-AZ); anywhere only if that is still too wide. */
+.skills-card-button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.skills-long-word {
+  display: inline-block;
+  max-width: 100%;
+}
+.skills-card-button:has(.skills-card-picture) {
+  gap: 0.4rem;
+  padding-inline: 0.5rem;
+}
 /* A skill's picture beside its name (SK-AX). */
 .skills-card-picture {
   flex: none;
@@ -5715,7 +5728,7 @@ section > .skills-small-button {
   background: var(--colour-green-soft);
   color: var(--colour-accent-text);
 }
-.skills-card-button[aria-pressed='true'] span::before {
+.skills-card-button[aria-pressed='true'] > span::before {
   content: '✓ ';
 }
 .skills-done-bar {
