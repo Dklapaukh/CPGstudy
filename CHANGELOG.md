@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Plan: the agreed order (Skill tracker home, tests, Cloudflare) and the home's open questions (8.3).
 - 2026-12-23: Medicine test: a wrong option never matches a right one apart from punctuation (MT-K). Guidelines tab:
   the sections are one full-width list with dividers; folding and status dots as before (DD-V).
 - 2026-12-23: To revisit and Done are coloured dots and plain buttons again, as before the tick and arrow boxes (DD-U).
