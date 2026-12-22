@@ -18837,19 +18837,23 @@ export const relatedDrafts = {
       {
         "to": "cpg-12-6",
         "label": "used-together",
-        "reason": "Stroke's own helicopter criteria: PASTA positive, reaching a stroke hospital within eight hours, and saving over 30 minutes",
+        "reason": "Stroke's own helicopter criteria: PASTA positive, clearly reaching a stroke hospital within four hours of onset, and saving over 30 minutes",
         "words": [
           {
             "in": "cpg-12-6",
-            "text": "Is PASTA positive, and"
+            "text": "Transport by helicopter may be indicated if the patient is:"
           },
           {
             "in": "cpg-12-6",
-            "text": "Will reach a designated stroke hospital within eight hours of the last known well time"
+            "text": "PASTA positive, and"
           },
           {
             "in": "cpg-12-6",
-            "text": "Helicopter transport will save more than 30 minutes compared with road transport"
+            "text": "It will save more than 30 minutes compared to road transport"
+          },
+          {
+            "in": "cpg-12-6",
+            "text": "The patient will clearly arrive in a stroke hospital within four hours from onset."
           }
         ]
       },

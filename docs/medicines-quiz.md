@@ -8,11 +8,11 @@
   Dose": one per labelled dose in its own Dosage section (unlabelled steps stay together) and
   one per row of the CPG 9.3 adult RSI table that names it.
 - A medicine whose Dosage section is missing or says "See the individual guideline"
-  (Adrenaline, Midazolam, Morphine) gets one card per guideline that gives it an adult dose
+  (Adrenaline, Midazolam) gets one card per guideline that gives it an adult dose
   (`src/quizDoses.js`); guidelines with identical instructions share a card. A labelled pointer
   to a named guideline ("IV for sedation post intubation: see the ‘post intubation’ guideline")
   gets that guideline's doses. A dose belongs to the nearest medicine named in its line. Where
-  a guideline has a section headed with just the medicine's name (Morphine and Midazolam in CPG 1.18), the
+  a guideline has a section headed with just the medicine's name (Midazolam in CPG 1.18), the
   card is that section's doses only.
 - Paediatric doses are never tested. The Paediatrics section, Croup and Bronchiolitis
   (`CHILD_ONLY_GUIDELINE_TITLES`) are not searched, and lines or sentences that name a child and
@@ -81,7 +81,8 @@
 - Z6: 10 to 200 reviews a day, default 30. Z7: 1 to 10 new medicines a day, default 2.
 - Z8 to Z10: Adrenaline, Midazolam, Morphine get one adult-dose card per guideline that doses
   them; guidelines with identical instructions share a card.
-- Z11: Morphine 14.32 is cut short in St John's PDF; wait for St John to fix it.
+- Z11: closed 23 Dec 2026: the PDF exported 22.12.2026 has the whole Morphine 14.32 page, so its dose cards
+  come from its own Dosage section (this replaces Morphine's part of Z8 to Z10 and Z24).
 - Z17 (owner, 16 Nov 2026): the quiz can be limited to one practice level from the CPG 1.1 table.
 - Z18 (owner): higher-level lines are greyed under a label, so the learner sees what backup gives.
 - Z19 (owner): the bracketed limits in CPG 1.1 apply ("cardiac arrest only" and so on).

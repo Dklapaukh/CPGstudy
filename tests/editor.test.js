@@ -399,7 +399,8 @@ test('page: an edit whose question changed is listed, and "Keep the edit" accept
   dom.window.location.hash = '';
   click($('[data-action="refresh"]'));
   await sleep(20);
-  assert.match($('main').textContent, /Needs review \(1\)/);
+  // Not counted: a guideline update can leave drafted lists waiting here too.
+  assert.match($('main').textContent, /Needs review \(\d+\)[\s\S]*question changed/);
   dom.window.location.hash = '#g-cpg-3-8';
   await sleep(20);
   assert.match(
@@ -494,7 +495,7 @@ test(
     dom.window.location.hash = '';
     click($('[data-action="refresh"]'));
     await sleep(20);
-    assert.match($('main').textContent, /Needs review \(1\)/);
+    assert.match($('main').textContent, /Needs review \(\d+\)[\s\S]*scenario changed/);
     dom.window.location.hash = '#s-long-lie';
     await sleep(20);
     assert.match(

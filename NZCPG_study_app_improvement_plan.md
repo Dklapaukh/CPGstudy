@@ -167,7 +167,8 @@ says it is done.
     go. (b) Play "10 mixed doses" and check the preparation choices, above all where the note says "The
     guideline gives no dilution for this dose": Adenosine, Calcium, Levetiracetam, Lignocaine IO, Rocuronium,
     Tranexamic acid IV. Say if you prepare any of them differently. (c) Medicines quiz › Practise one
-    medicine › Morphine, then Midazolam (level ICP or CCP): read the Analgesia for Acute Pain dose cards.
+    medicine › Morphine, then Midazolam (level ICP or CCP): read Morphine's IV and IM/SC dose cards (now from its own
+    page) and Midazolam's Analgesia for Acute Pain card.
     The release waits for the agreed tests (section 13).
 
 **Mentoring space (feature 31)**
@@ -354,7 +355,10 @@ says it is done.
    placeholders, so the jobs button and link stay hidden.
 8. Ask editors to review the 9 Claude-drafted scenarios listed in `docs/scenarios.md`.
 9. Email filter on the subject "NZCPG study app:" for the report address.
-10. Morphine 14.32: tell the guideline coordinator the PDF page is cut short.
+10. Done 23 Dec 2026: the PDF exported 22.12.2026 has the whole Morphine 14.32 page.
+48. Related guidelines for 1.12 Requesting a Helicopter: its stroke tile was redrafted on 23 Dec 2026 because 12.6 lost
+    its eight-hour helicopter criteria. Until you approve it, the list drops out of the app at the next sync. Tell Claude
+    "approve 1.12", or review it on the editor page under "Needs review".
 11. When the first real PDF update arrives before the next release (D2 starts working once
     `pdf-check.yml` reaches `main`): read the "Check formatting" list in the pull request and run
     `node scripts/practice-level-review.js` on its branch before merging. After the release, a

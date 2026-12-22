@@ -85,15 +85,17 @@ test('a medicine sent to "the individual guideline" gets one card per indication
 });
 
 test("a medicine's own section of a guideline gives its doses, not advice elsewhere (Z24)", () => {
-  const textOf = (medicineId) => {
-    const card = cards.find((each) => each.id === `${medicineId}|dose-cpg-1-18`);
+  const textOf = (cardId) => {
+    const card = cards.find((each) => each.id === cardId);
     return card.answerBlocks.map(blockText).join('\n');
   };
-  const morphine = textOf('cpg-14-32');
-  assert.match(morphine, /1-5 mg IV for an adult/);
-  assert.match(morphine, /5-10 mg IM\/SC for an adult/);
+  // Morphine's doses come from its own Dosage section, not from CPG 1.18.
+  assert.ok(!cards.some((card) => card.id === 'cpg-14-32|dose-cpg-1-18'));
+  const morphine = textOf('cpg-14-32|dose-iv-for-analgesia');
+  assert.match(morphine, /1-5 mg every five minutes for an adult/);
   assert.doesNotMatch(morphine, /15-20 mg|ketamine|child/);
-  const midazolam = textOf('cpg-14-31');
+  assert.match(textOf('cpg-14-32|dose-im-and-sc-for-analgesia'), /5-10 mg IM\/SC/);
+  const midazolam = textOf('cpg-14-31|dose-cpg-1-18');
   assert.match(midazolam, /0\.5 - 1 mg IV/);
   assert.doesNotMatch(midazolam, /fentanyl/);
 });

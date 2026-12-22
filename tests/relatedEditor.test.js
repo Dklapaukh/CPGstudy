@@ -131,7 +131,7 @@ test('a redrafted list is listed under "Needs review"', async () => {
   await sleep(20);
   click($('[data-action="refresh"]'));
   await sleep(20);
-  assert.match($('main').textContent, /Needs review \(1\)/);
+  assert.match($('main').textContent, /Needs review \(\d+\)/);
   assert.match($('a[href="#r-cpg-3-9"]').textContent, /list redrafted/);
   assert.match($$('.related-batch h3')[1].textContent, /1 of 8 reviewed/);
 });
