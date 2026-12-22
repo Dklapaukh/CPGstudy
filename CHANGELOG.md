@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-22: Docs: feedback on the three design prototypes, open questions and proposed phases (plan 8.3, 8.6,
+  feature 37); no app change.
 - 2026-12-22: Choosing skills: realistic pictures on the Laryngoscopy and IV cannulation cards, the first of a set (SK-AX).
 - 2026-12-22: Jobs take several people; each skill says who did it, their one supervisor and who witnessed it, and each
   person with an account is offered their own copy (SK-AW).
