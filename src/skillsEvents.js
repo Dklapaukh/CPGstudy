@@ -80,8 +80,8 @@ import {
   DEBRIEF_DELETE_QUESTION,
 } from './constants.js';
 
-// Where a debrief's form leads once saved or left: the mentoring page's Debriefs (SK-AK).
-const MENTORING_DEBRIEFS = 'mentoring.html#debriefs';
+// Where a debrief's form leads once saved or left: Mentoring's Debriefs (SK-AK).
+const MENTORING_DEBRIEFS = '#mentoring/debriefs';
 
 /** Goes to an address, or draws its screen when the address is already showing. */
 function goTo(hash, render) {
@@ -406,7 +406,7 @@ async function saveEntry() {
 
 /**
  * Saves the open debrief (SK-AK) for both people, then goes back where it was opened from: the
- * mentoring page, or the Skills home. Says why on the form when it could not be saved.
+ * Mentoring's Debriefs, or the Skills home. Says why on the form when it could not be saved.
  */
 async function saveOpenDebrief(draft) {
   const from = draft.debrief.from;

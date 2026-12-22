@@ -1,6 +1,6 @@
 /*
  * Mentoring debriefs on the skills-log form (feature 30, SK-AK, docs/skills-log.md): opening a
- * debrief from the mentoring page, saving it to the pair's mentoring space and to this person's
+ * debrief from Mentoring, saving it to the pair's mentoring space and to this person's
  * own log, deleting it, and keeping this person's log in step with every debrief of their pairs
  * (the other person's included). The patient details stay on each phone (SK-K).
  * Depends on state.js, supabaseData.js, skillsLog.js, skillPeople.js, skillsLogState.js, debriefLog.js,

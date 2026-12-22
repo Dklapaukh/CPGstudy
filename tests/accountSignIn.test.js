@@ -167,13 +167,13 @@ test('the new account uploads the shift with the sign-in token', async () => {
     ['Guidelines', 'Activities', 'Skills', 'Mentoring'],
     'a mentor has Mentoring',
   );
-  assert.ok($('.tab-bar a[href="mentoring.html"]'));
+  assert.ok($('.tab-bar a[href="#mentoring"]'));
   await sleep(30);
   const read = requests.find((request) =>
     request.path.startsWith('rest/v1/mentoring_items?select=mentor_id'),
   );
   assert.match(read.path, /updated_by=neq\.user-1/, 'only what the other person changed');
-  const mentoring = $('.tab-bar a[href="mentoring.html"]');
+  const mentoring = $('.tab-bar a[href="#mentoring"]');
   assert.ok(mentoring.querySelector('.tab-bar__dot'), 'the Mentoring tab has a dot');
   assert.match(mentoring.textContent, /\(new\)/, 'and says so in words');
 });
@@ -215,7 +215,7 @@ test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', as
   assert.match(timeline.body.body.date, /^\d{4}-\d{2}-\d{2}$/);
   assert.match($('#scenario-queue-message').textContent, /Added to your Timeline together/);
   assert.ok(
-    !$('#scenario-what-next a[href="mentoring.html#scenarios"]'),
+    !$('#scenario-what-next a[href="#mentoring/scenarios"]'),
     'no Back to Mentoring when the run was opened from the manager page',
   );
   await sleep(1100); // past the sync delay
@@ -226,14 +226,15 @@ test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', as
 });
 
 test('a run opened from the mentoring space leads back to it (MS-AD)', async () => {
-  history.replaceState(null, '', '?from=mentoring');
+  location.hash = 'mentoring/scenarios';
+  await sleep(40);
   location.hash = 'scenario-netball-ankle/for/mentee-1';
   await sleep(40);
   click($('[data-action="scenario-finish"]'));
   $('input[name="rating-0"][value="3"]').checked = true;
   click($('[data-action="scenario-finish-save"]'));
   await sleep(30);
-  const back = $('#scenario-what-next a[href="mentoring.html#scenarios"]');
+  const back = $('#scenario-what-next a[href="#mentoring/scenarios"]');
   assert.ok(back, 'Back to Mentoring is offered');
   assert.equal(back.textContent.trim(), '‹ Back to Mentoring');
   location.hash = 'activities'; // later visits lead home as usual
@@ -381,15 +382,15 @@ test('the writer deletes their own scenario after asking (CS-A)', async () => {
   assert.ok(!$(`a[href="#scenario-${id}"]`), 'gone from Your own');
 });
 
-test('Settings opened from the mentoring page leads back to it (owner, 11 Dec 2026)', async () => {
-  history.replaceState(null, '', '?from=mentoring');
+test('Settings opened from Mentoring leads back to it (owner, 11 Dec 2026)', async () => {
+  location.hash = 'mentoring';
+  await sleep(40);
   location.hash = 'settings';
   await sleep(20);
   const back = $('.back-link');
   assert.equal(back.textContent, '‹ Mentoring');
-  assert.equal(back.getAttribute('href'), 'mentoring.html');
+  assert.equal(back.getAttribute('href'), '#mentoring');
   assert.equal($('.tab-bar a[aria-current="page"]').textContent, 'Mentoring');
-  assert.equal(location.search, '', 'the address is tidied, so later visits lead home as usual');
   location.hash = 'activities';
   await sleep(20);
   location.hash = 'settings';

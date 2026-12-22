@@ -14,7 +14,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
   person with an account is offered their own copy (SK-AW).
 - 2026-12-22: Skill tracker: own header, used/simulated table of every skill, entry search, Guidelines page, last three
   jobs; Repeat last, the streak and the learning log gone (saved entries kept) (SK-AW).
-- 2026-12-22: Back returns to the previous screen everywhere (NV-R); Mentoring opens faster (MS-AG).
+- 2026-12-22: Mentoring is a screen of the app and opens at once, read ahead after the first screen; old links redirect;
+  leaving a half-typed form asks first, and the report link shows (MS-AH, MS-AI).
+- 2026-12-22: Back returns to the previous screen everywhere (NV-R).
 - 2026-12-22: Renamed the Study and Skills Tracker (NV-S); Settings: "Bring back Done guidelines", Roster in Account,
   Practice targets in Study (SR-H).
 - 2026-12-22: Skills is titled "Skills and techniques" (tab unchanged), with 35 techniques added from the guidelines and no

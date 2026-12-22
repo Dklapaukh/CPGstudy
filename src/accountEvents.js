@@ -44,8 +44,15 @@ import { rosterFromChoice, saveRoster } from './daysOffState.js';
 import { todayNumber } from './streakState.js';
 import { renderAccountDetails } from './views/accountSetupView.js';
 import { redrawMentors } from './views/settingsView.js';
+import { isMentoringAddress } from './mentoring/address.js';
 import { showMentorCode, addMentor, removeMentorLink } from './mentorEvents.js';
-import { SCREEN, MESSAGES, RETIRED_OLD_PASSCODE_KEY, FEEDBACK_ADDRESS_PARTS } from './constants.js';
+import {
+  SCREEN,
+  MESSAGES,
+  RETIRED_OLD_PASSCODE_KEY,
+  FEEDBACK_ADDRESS_PARTS,
+  AFTER_SIGN_IN_KEY,
+} from './constants.js';
 
 const byId = (id) => document.getElementById(id);
 const valueOf = (id) => byId(id).value.trim();
@@ -104,7 +111,7 @@ async function openSignedInAccount(session, signup) {
   if (!(await leaveOpenTracker())) return;
   loadAccount(session.userId, name || session.name, entries);
   if (Object.keys(entries).length > 0) {
-    enterTracker();
+    enterTracker(isMentoringAddress(location.hash.slice(1))); // an old Mentoring link (MS-AH)
   } else if (signup) {
     saveRoster(signup.roster);
     saveQuizSetting('practiceLevel', signup.level);
@@ -114,8 +121,31 @@ async function openSignedInAccount(session, signup) {
   }
 }
 
+/** Keeps a Mentoring address while the person is away at Google, which drops it (MS-AH). */
+function keepWantedScreen() {
+  try {
+    if (isMentoringAddress(location.hash.slice(1))) {
+      sessionStorage.setItem(AFTER_SIGN_IN_KEY, location.hash);
+    }
+  } catch {
+    // Blocked storage: the app opens on Guidelines, as after any sign-in.
+  }
+}
+
+/** Puts back the address kept before going to Google, if there is one. */
+function takeWantedScreen() {
+  try {
+    const wanted = sessionStorage.getItem(AFTER_SIGN_IN_KEY);
+    sessionStorage.removeItem(AFTER_SIGN_IN_KEY);
+    if (wanted) history.replaceState(history.state, '', wanted);
+  } catch {
+    // Blocked storage: nothing was kept.
+  }
+}
+
 /** The Google button: off to Google, which comes back to this page signed in. */
 function startGoogleSignIn() {
+  keepWantedScreen();
   return goToGoogleSignIn(location.origin + location.pathname);
 }
 
@@ -250,6 +280,7 @@ export function startWithSupabase() {
   const fromGoogle = takeSignInReturn();
   clearOldSavedTracker();
   if (!fromGoogle) return false;
+  takeWantedScreen();
   showLogin(); // shown for the moment it takes to load the account
   openGoogleReturn(fromGoogle);
   return true;

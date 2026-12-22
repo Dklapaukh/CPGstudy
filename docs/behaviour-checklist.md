@@ -33,11 +33,17 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   no whole email address.
 - Every page carries the same Content Security Policy and nothing the app does is blocked by it
   (`tests/security.test.js`; by hand: no "Content Security Policy" errors in the browser console).
+- Mentoring in the app (`tests/mentoringInApp.test.js`, MS-AH, MS-AI): the last-open space is read
+  after the first screen, quietly offline, so the tab opens at once; Back and "‹ Home" lead back; it
+  reads only while showing and a sync does not redraw it; typing is never lost to a tab, Back or
+  another person without asking, nor to a failed save; old `mentoring.html` links open their
+  section, signed out too (`tests/mentoringSignIn.test.js`); the report link names the section only;
+  signing out forgets the space.
 - Mentoring space (`tests/mentoring.test.js`): a mentor sees the mentee's sections and progress
   cards; a goal is added, checked in on, achieved and deleted (after the box asks); a debrief uses the template
   headings and warns about patient details; on a phone, the Overview's cards reach every section
   and "‹ Home" leads back (MS-X); a form with a problem keeps what was typed (MS-Y); the header has the Settings cog only, and
-  coming back to the page reads the space again unless a form is open (MS-Z); Settings opened
+  coming back to the app reads the space again unless a form is open (MS-Z); Settings opened
   from it leads back with "‹ Mentoring" (MS-AA, `tests/accountSignIn.test.js`); each section card
   has its own colour (MS-AB); what the other person changed shows "New" until its section is
   opened, with a dot on the study app's Mentoring tab (MS-AC); a run saved to a mentee adds a

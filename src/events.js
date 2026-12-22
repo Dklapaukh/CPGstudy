@@ -29,6 +29,12 @@ import {
   route,
   refreshScreen,
 } from './navigation.js';
+import {
+  mentoringClick,
+  mentoringSubmit,
+  mentoringInput,
+  mentoringChange,
+} from './mentoring/screen.js';
 import { listenForBackLinks, matchLayer, closeLayer } from './screenTrail.js';
 import { renderSkills } from './views/skillsView.js';
 import { renderList } from './views/listView.js';
@@ -850,6 +856,7 @@ const clickActions = {
 /** Typing in the search box or in the notes. */
 function handleInput(event) {
   const { target } = event;
+  if (mentoringInput()) return;
   if (skillsInput(target) || runCodeInput(target)) return;
   if (customScenarioInput(target)) return;
   if (event.target.id === 'search-input') changeSearchText(event.target);
@@ -864,6 +871,7 @@ function handleInput(event) {
 /** A quiz setting or a picker changed. */
 function handleChange(event) {
   const { target } = event;
+  if (mentoringChange(event)) return;
   if (skillsChange(target) || runCodeChange(target)) return;
   if (customScenarioChange(target)) return;
   if (event.target.dataset.setting) {
@@ -889,6 +897,7 @@ function handleKeydown(event) {
 /** Attaches every listener for the app container. Called once at start-up. */
 export function attachEventListeners() {
   app.addEventListener('click', (event) => {
+    if (mentoringClick(event)) return; // the mentoring space has actions of its own
     const element = event.target.closest('[data-action]');
     // A tap on a guideline point (not a link in it) shows its 💬 button (item 23, CM-A).
     const point =
@@ -914,6 +923,7 @@ export function attachEventListeners() {
   // The Supabase sign-in forms (accountEvents.js): sent here instead of reloading the page.
   app.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (mentoringSubmit(event)) return;
     const send = accountFormActions[event.target.id];
     if (send) send();
   });

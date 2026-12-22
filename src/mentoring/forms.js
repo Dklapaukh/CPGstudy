@@ -2,7 +2,7 @@
  * The mentoring space's forms (feature 31, docs/mentoring.md): adding and changing each kind of
  * item (a debrief is written on the study app's skills log form, SK-AK), a goal's check-in, a
  * to-discuss item's answer, and the pair's debrief structure. A form
- * is <form data-form="kind" data-id="item id or ''">; main.js reads its named fields.
+ * is <form data-form="kind" data-id="item id or ''">; screen.js reads its named fields.
  * Depends on items.js, markup.js and logic.js.
  */
 import {
@@ -41,7 +41,7 @@ function goalFields(body) {
 
 /**
  * One row of a structure's form (MS-T): a box for the step, and a tick that makes it a
- * sub-step under the row above (drawn indented). main.js adds rows with "+ Add a row".
+ * sub-step under the row above (drawn indented). screen.js adds rows with "+ Add a row".
  */
 export const stepRowHtml = (index, step) => `<div class="ms-step-row">
     <input class="ms-input" name="step-${index}" value="${escapeHtml(step.text)}"

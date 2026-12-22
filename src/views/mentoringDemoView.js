@@ -1,6 +1,6 @@
 /*
  * The Mentoring tab on the demo tracker (MS-AF, docs/mentoring.md): the demo has no account, so
- * this screen says what mentoring is and offers Make an account. Accounts go to mentoring.html.
+ * this screen says what mentoring is and offers Make an account. Accounts get the mentoring space (mentoring/screen.js).
  * Depends on tabBar.js and constants.js.
  */
 import { topBarHtml, tabBarHtml } from './tabBar.js';

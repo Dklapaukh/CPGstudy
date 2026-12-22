@@ -21,6 +21,7 @@ import { applyTheme } from './theme.js';
 import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
 import { loadMentorsOnce } from './mentorEvents.js';
+import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
 import { syncDebriefs, debriefsNeedingPatient } from './debriefState.js';
 import { syncSharedJobs, waitingJobs } from './sharedJobsState.js';
 import { refreshTabBar, setSkillsNews } from './views/tabBar.js';
@@ -54,6 +55,7 @@ function startApp() {
     if (state.screen === SCREEN.TRACKER) {
       syncDebriefs(redrawAfterDebriefs); // SK-AK
       syncSharedJobs(redrawAfterDebriefs); // jobs logged with this person
+      rereadMentoring(); // the other person's changes, while the space is showing (MS-Z)
     }
   });
   window.addEventListener('pageshow', () => {
@@ -94,10 +96,11 @@ function openFirstScreen() {
     route();
     syncNow();
     // Read the mentor links on every opening, not only at sign-in, so the Mentoring tab's dot
-    // shows after a reload or on coming back from the mentoring page (feature 31).
+    // shows after a reload (feature 31).
     loadMentorsOnce(refreshTabBar);
     syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log (SK-AK)
     syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
+    readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
   } else if (new URLSearchParams(location.search).has(SIGNUP_QUERY)) {
     showSignup(); // a crewmate's sign-up link (owner, 21 Dec 2026)
   } else if (hasSignedInBefore()) {

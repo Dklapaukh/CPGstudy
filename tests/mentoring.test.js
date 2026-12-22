@@ -1,6 +1,6 @@
 // Tests for the mentoring space (feature 31, docs/mentoring.md): the items' checks and order
 // (src/mentoring/items.js), the Overview cards (src/mentoring/overview.js), and the page
-// (mentoring.html) against a fake Supabase that keeps the pair's items.
+// (#mentoring in the app, src/mentoring/screen.js) against a fake Supabase that keeps the pair's items.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -37,7 +37,7 @@ import {
 import { readFileSync } from 'node:fs';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
-import { SUPABASE_SESSION_KEY } from '../src/constants.js';
+import { SUPABASE_SESSION_KEY, STORAGE_KEY } from '../src/constants.js';
 import { guidelines } from '../src/guidelines.js';
 
 /* ---------- What's new (MS-AC) ---------- */
@@ -285,6 +285,7 @@ test('the scenario level starts on the mentee’s last level and recommends the 
 const ME = 'user-mentor';
 const MENTEE = 'user-mentee';
 const FAR_FUTURE = 4000000000000;
+const SPACE_READ = 'rest/v1/mentoring_items?select=*'; // the space itself, not the tab's dot
 const stored = []; // the pair's mentoring_items rows, as the fake database keeps them
 const requests = [];
 let nextId = 1;
@@ -303,7 +304,10 @@ function fakeSupabase(path, options) {
     return reply(200, [{ user_id: MENTEE, id: 'cpg-1', s: 'c', n: '', t: 1 }]);
   }
   if (!path.startsWith('rest/v1/mentoring_items')) return reply(200, []);
-  const id = new URLSearchParams(path.split('?')[1]).get('id');
+  const query = new URLSearchParams(path.split('?')[1]);
+  const id = query.get('id');
+  const kind = query.get('kind');
+  const rows = kind ? stored.filter((row) => kind.includes(row.kind)) : stored;
   const found = id && stored.find((row) => `eq.${row.id}` === id);
   if (method === 'POST') {
     stored.push({
@@ -316,7 +320,7 @@ function fakeSupabase(path, options) {
     });
   } else if (method === 'PATCH') Object.assign(found, body, { updated_by: ME });
   else if (method === 'DELETE') stored.splice(stored.indexOf(found), 1);
-  else return reply(200, method === 'GET' && path.includes('offset=0') ? stored : []);
+  else return reply(200, method === 'GET' && path.includes('offset=0') ? rows : []);
   return reply(201, null);
 }
 
@@ -332,16 +336,18 @@ before(() => {
   const accessToken = fakeToken({ sub: ME, exp: FAR_FUTURE / 1000 });
   const session = { accessToken, refreshToken: 'r', userId: ME, expiresAt: FAR_FUTURE };
   ({ dom, $, click, submit } = startFakeBrowser({
-    url: 'https://example.test/mentoring.html',
-    page: 'mentoring.html',
-    storage: { [SUPABASE_SESSION_KEY]: JSON.stringify(session) },
+    url: 'https://example.test/#mentoring',
+    storage: {
+      [SUPABASE_SESSION_KEY]: JSON.stringify(session),
+      [STORAGE_KEY]: JSON.stringify({ c: ME, l: 'Dana', a: 1, s: {}, p: {} }),
+    },
     answer: fakeSupabase,
   }));
   doc = dom.window.document;
 });
 
 test('page: a mentor sees the mentee by name, the sections and the progress cards', async () => {
-  await import('../src/mentoring/main.js');
+  await import('../src/main.js');
   await sleep(40);
   assert.equal($('.ms-pair').textContent, 'Mentee: Kim <b>', 'the name is escaped');
   assert.deepEqual(tabNames(), [
@@ -358,7 +364,7 @@ test('page: a mentor sees the mentee by name, the sections and the progress card
   ]);
   assert.equal(doc.querySelectorAll('.ms-list-row--stat').length, 2);
   assert.equal($('a[href^="manager.html"]'), null, 'no manager page link (MV-N)');
-  const read = requests.find((request) => request.path.startsWith('rest/v1/mentoring_items'));
+  const read = requests.find((request) => request.path.startsWith(SPACE_READ));
   assert.match(read.path, new RegExp(`mentor_id=eq.${ME}&mentee_id=eq.${MENTEE}`));
 });
 
@@ -408,7 +414,7 @@ test('page: a goal is added, checked in on, achieved and deleted', async () => {
 test('page: a debrief is written on the skills log form; the mentor confirms the mentee’s (SK-AK)', async () => {
   click($('[data-section="debriefs"]'));
   const add = $('.ms-section a.ms-button--main');
-  assert.equal(add.getAttribute('href'), `./#skills-debrief/new/${ME}:${MENTEE}`);
+  assert.equal(add.getAttribute('href'), `#skills-debrief/new/${ME}:${MENTEE}`);
   assert.equal(add.dataset.action, 'follow', 'a tap is not taken by the card around it');
   assert.match($('.ms-section').textContent, /both your skills logs/);
   assert.equal($('form[data-form="debrief"]'), null, 'no form of its own any more');
@@ -456,9 +462,9 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
   assert.doesNotMatch(card.textContent, /300 mg/, 'an older dose is not shown (SK-AN)');
   assert.match(card.textContent, /What went well\s*Clear handover/);
   const change = card.querySelector('a[href*="skills-debrief"]');
-  assert.equal(change.getAttribute('href'), `./#skills-debrief/item-debrief/${ME}:${MENTEE}`);
+  assert.equal(change.getAttribute('href'), `#skills-debrief/item-debrief/${ME}:${MENTEE}`);
   assert.match(change.textContent, /add my patient details/, 'the mentor didn’t write it');
-  assert.ok($(`.ms-guidelines a[href="./#${first.id}"]`), 'the guideline opens in the study app');
+  assert.ok($(`.ms-guidelines a[href="#${first.id}"]`), 'the guideline opens in the study app');
   assert.match(card.textContent, /Guidelines used.*Guidelines to learn/s, 'both lists (SK-AL)');
 
   click(card.querySelector('[data-action="confirm-debrief"]'));
@@ -476,7 +482,7 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
   );
   assert.deepEqual(added[0].body.guideline_ids, [first.id, guidelines[1].id], 'those to learn');
   assert.match(
-    $('[role="status"]').textContent,
+    $('.ms-page [role="status"]').textContent,
     /added to Kim <b>’s Learn next.*added to your Learn next/,
   );
 });
@@ -500,10 +506,7 @@ test('page: Scenarios lists the mentee’s runs with a link to run one for them'
   click($('[data-section="scenarios"]'));
   assert.match($('main').textContent, /Kim <b> has run 0 of \d+/);
   const link = $('.ms-rows a');
-  assert.match(
-    link.getAttribute('href'),
-    new RegExp(`^\\./\\?from=mentoring#scenario-.+/for/${MENTEE}$`),
-  );
+  assert.match(link.getAttribute('href'), new RegExp(`^#scenario-.+/for/${MENTEE}$`));
 });
 
 test('page: Scenarios has level chips and a recommended scenario (MS-U)', async () => {
@@ -543,7 +546,7 @@ test('page: Charcoal, with icons on the tabs; no pickers left (MS-W, MS-X)', asy
 test('page: the header has the study app’s Settings button, not Refresh or Sign out', async () => {
   click($('.ms-tab[data-section="overview"]'));
   const settings = $('.ms-header a.settings-button');
-  assert.equal(settings.getAttribute('href'), './?from=mentoring#settings', "the app's Settings");
+  assert.equal(settings.getAttribute('href'), '#settings', "the app's Settings");
   assert.equal(settings.getAttribute('aria-label'), 'Settings');
   assert.ok(!$('[data-action="refresh"]'), 'no Refresh button');
   assert.ok(!$('[data-action="sign-out"]'), 'no Sign out button (it is in Settings)');
@@ -555,8 +558,7 @@ test('page: the header has the study app’s Settings button, not Refresh or Sig
 
 test('page: coming back to the page reads the space again, unless a form is open', async () => {
   click($('.ms-tab[data-section="overview"]'));
-  const reads = () =>
-    requests.filter((request) => request.path.startsWith('rest/v1/mentoring_items')).length;
+  const reads = () => requests.filter((request) => request.path.startsWith(SPACE_READ)).length;
   const before = reads();
   doc.dispatchEvent(new dom.window.Event('visibilitychange'));
   await sleep(40);
@@ -595,7 +597,7 @@ test('page: on a phone the Overview is home, with a card per section (MS-X)', as
   assert.equal(new Set(colours).size, colours.length, 'no two cards share one');
   click($('.ms-overview__cards [data-section="goals"] .ms-muted'));
   assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'goals');
-  assert.equal(dom.window.location.hash, '#goals', 'a section has its own address');
+  assert.equal(dom.window.location.hash, '#mentoring/goals', 'a section has its own address');
   click($('.ms-home-link'));
   await sleep(60);
   assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'overview');
@@ -668,7 +670,7 @@ test('page: Save a summary shows everything shared, ready to print, without My n
   click($('.ms-tab[data-section="overview"]'));
   click($('[data-action="section"][data-section="summary"]'));
   await sleep(20);
-  assert.equal(location.hash, '#summary');
+  assert.equal(location.hash, '#mentoring/summary');
   const summary = $('.ms-summary');
   assert.ok(summary, 'the summary shows');
   const parts = [...summary.querySelectorAll('.ms-summary__part h2')].map((h) => h.textContent);

@@ -1,12 +1,10 @@
-// Tests for Start mentoring (feature 31, MS-AF, docs/mentoring.md): the mentoring page for
+// Tests for Start mentoring (feature 31, MS-AF, docs/mentoring.md): the Mentoring tab for
 // someone signed in with nobody linked yet shows a mentor code or takes their mentor's code.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
-import { SUPABASE_SESSION_KEY, MENTOR_CODE_MESSAGES } from '../src/constants.js';
+import { SUPABASE_SESSION_KEY, STORAGE_KEY, MENTOR_CODE_MESSAGES } from '../src/constants.js';
 
 const ME = 'user-new';
 const FAR_FUTURE = 4000000000000;
@@ -36,15 +34,17 @@ before(() => {
   const accessToken = fakeToken({ sub: ME, exp: FAR_FUTURE / 1000 });
   const session = { accessToken, refreshToken: 'r', userId: ME, expiresAt: FAR_FUTURE };
   ({ $, click, submit } = startFakeBrowser({
-    url: 'https://example.test/mentoring.html',
-    page: 'mentoring.html',
-    storage: { [SUPABASE_SESSION_KEY]: JSON.stringify(session) },
+    url: 'https://example.test/#mentoring',
+    storage: {
+      [SUPABASE_SESSION_KEY]: JSON.stringify(session),
+      [STORAGE_KEY]: JSON.stringify({ c: ME, l: 'New', a: 1, s: {}, p: {} }),
+    },
     answer: fakeSupabase,
   }));
 });
 
 test('nobody linked: Start mentoring, with the tab bar', async () => {
-  await import('../src/mentoring/main.js');
+  await import('../src/main.js');
   await sleep(40);
   assert.match($('.ms-start h2').textContent, /Start mentoring/);
   assert.ok($('[data-action="show-code"]'), 'a mentor can show their code');
@@ -74,21 +74,4 @@ test('Add my mentor: empty and wrong codes say so; the right one opens the share
   assert.deepEqual(call.body, { mentor_code: 'ABC123' }, 'the code is trimmed');
   assert.equal($('.ms-start'), null, 'Start mentoring has gone');
   assert.match($('.ms-pair').textContent, /Dana/, 'the space with Dana is open');
-});
-
-test('the page asks for every file it needs at once, and no other (MS-AG)', () => {
-  const needed = new Set();
-  const follow = (file) => {
-    if (needed.has(file)) return;
-    needed.add(file);
-    const source = readFileSync(file, 'utf8');
-    for (const [, path] of source.matchAll(/^(?:import|export)[^;]*?from\s+'(\.[^']+)'/gm)) {
-      follow(join(dirname(file), path));
-    }
-  };
-  follow('src/mentoring/main.js');
-  needed.delete('src/mentoring/main.js'); // the page's own script tag
-  const page = readFileSync('mentoring.html', 'utf8');
-  const asked = [...page.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(([, file]) => file);
-  assert.deepEqual(asked, [...needed].sort());
 });

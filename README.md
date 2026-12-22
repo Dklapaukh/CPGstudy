@@ -65,7 +65,7 @@ How each part works, one file each in `docs/`:
 | `src/updates.js`, `src/updateState.js`, `version.json`                    | Update prompt: pure logic, checking and downloading, the published date and file list.            |
 | `src/views/`                                                              | One file per screen or screen part.                                                               |
 | `manager.html`, `styles/manager.css`, `src/manager/`                      | The manager view: `main.js` (sign in, drawing), `stats.js` (pure sums), `view.js`, `chart.js`.    |
-| `mentoring.html`, `styles/mentoring.css`, `src/mentoring/`                | The mentoring space: `main.js` (sign in, state), `items.js` and `overview.js` (pure), `view.js`.  |
+| `mentoring.html`, `styles/mentoring.css`, `src/mentoring/`                | The Mentoring tab: `screen.js` (state), `items.js`, `overview.js` (pure); the page redirects.     |
 | `editor.html`, `styles/editor.css`, `src/editor/`                         | The editor page: `main.js` (sign in, saving), `questions.js` (every question), `view.js`.         |
 | `src/staffPage.js`                                                        | What the manager and editor pages share: markup helpers, refusal messages, warnings.              |
 | `src/questionEdits.js`                                                    | Editors' changes to quiz questions, pure logic: applying them, finding ones to review.            |

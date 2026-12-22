@@ -100,7 +100,8 @@ Claude's choices, 16 Nov 2026 (say if any should change):
 - MV-F: Medicines left out of guideline counts; "learnt" = interval ≥ 1 day, "due" = today or
   earlier.
 - MV-G: manager passcode in sessionStorage only; Assignments labels match ignoring capitals.
-- MV-H: `src/manager/` is not in `version.json`, so phones don't download it.
+- MV-H: `src/manager/` is not in `version.json`, so phones don't download it, but for `stats.js` and
+  `supabaseStats.js`, which Mentoring uses (MS-AH).
 - MV-I: "stats" sends every History row and the page does the sums; revisit with C5.
 - SC-G (19 Nov 2026): scenario trends are first rated run against latest rated run, plus a
   weekly average and the most-struggled guidelines; debrief texts never sent; each run adds a
