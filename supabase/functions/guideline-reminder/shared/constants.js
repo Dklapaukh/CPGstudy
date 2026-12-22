@@ -619,8 +619,9 @@ export const MAX_SKILL_LOG_NOTES = 1000;
 // them, the notes and the lesson stay inside an entry's 5000 characters.
 export const MAX_ENTRY_DEBRIEF_NOTE = 500;
 export const MAX_ENTRY_DEBRIEF_NOTES = 5;
-// The tracker's skill-picker shows this many recent skills and medicines as chips.
-export const RECENT_PICKS = 5;
+// Choosing skills or medicines shows this many favourites once this many jobs are logged (SK-AY).
+export const FAVOURITES_SHOWN = 3;
+export const FAVOURITES_AFTER_JOBS = 5;
 // The Skills home lists this many entries before "Show all".
 export const ENTRIES_SHOWN = 10;
 export const AVERAGE_MONTH_MS = 30.44 * 24 * 60 * 60 * 1000;

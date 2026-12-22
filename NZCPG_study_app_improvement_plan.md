@@ -81,7 +81,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills · Mentoring, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-AU; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-AY; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
 | 31   | Mentoring space (the Mentoring tab), `docs/mentoring.md`         | Live 11 Dec 2026 (MS-A to MS-AF); a screen of the app instead of its own page (MS-AH, MS-AI) built 22 Dec 2026, in a pull request into `dev` |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
@@ -248,7 +248,7 @@ says it is done.
       desk called" under Patient. "Additional notes" at the bottom (every entry type): type
       something, save, reopen the entry and check it is still there.
     - + Log a Job: the patient comes first, each choice on one row (tap Child: Years shows on a
-      second row). Choose skills: what you logged recently is under Recent at the top.
+      second row).
     - Find a medicine: type "fent", the list shows names only; tap Fentanyl and check the
       indications are the CPG's (Moderate to severe pain…); pick one and check the dose chips.
       Try Aspirin (Myocardial ischaemia, STEMI) and Adrenaline.
@@ -272,6 +272,11 @@ says it is done.
     - As the mentor, on a debrief the mentee wrote: Confirm; the mentee's entry then says
       "Confirmed by your mentor ✓". Delete a debrief: it goes from both Skills tabs.
     Say "release" when happy, or what to change.
+
+39. On the preview, signed in, on a phone (SK-AY): (a) + Log a Job: Medicines has only "Find a
+    medicine", no Recent; the same when you open a debrief. (b) With five or more Jobs logged, open
+    Choose skills, then Find a medicine: up to three Favourites are at the top of each. (c) Type in
+    the search: Favourites goes, and only matches show. Say "release" when happy.
 
 **Guideline of the day (feature 33)**
 
@@ -589,7 +594,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
    Then the owner's 22 Dec 2026 list (SK-AW, with NV-R, NV-S, SR-H): pull request #11, merged into
-   `dev` 22 Dec 2026; waiting for the owner on the preview (8.4 item 37) and "release".
+   `dev` 22 Dec 2026; waiting for the owner on the preview (8.4 item 37) and "release". Then no recent medicines, and favourites after five Jobs (SK-AY,
+   22 Dec 2026; 8.4 item 39).
 
 10. Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`): built on
     `dev` 21 Dec 2026 (CS-A to CS-G): Write your own, run codes and the editor page's Suggested

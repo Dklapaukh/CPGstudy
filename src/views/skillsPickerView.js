@@ -7,8 +7,8 @@
 import { state } from '../state.js';
 import { guidelineById } from '../guidelines.js';
 import { escapeHtml } from '../logic.js';
-import { skillKey } from '../skillsLog.js';
-import { drugChoices, drugById, doseLevel } from '../skillsLogState.js';
+import { skillKey, favouriteIds } from '../skillsLog.js';
+import { drugChoices, drugById, doseLevel, listedSkill, logEntries } from '../skillsLogState.js';
 import { skillsList, skillGroups } from '../../content/skills-log.js';
 
 /** A skill's picture (SK-AX), or '' until it has one; its alt is empty as the name is beside it. */
@@ -25,6 +25,13 @@ function skillCardHtml(skill, chosen) {
       skill.name,
     )}</span></button></li>`;
 }
+
+/** The favourites above a list (SK-AY), or '' until there are some. */
+const favouritesHtml = (listHtml) =>
+  listHtml
+    ? `<section class="skills-favourites" aria-labelledby="skills-favourites-title"><h2
+        class="skills-label" id="skills-favourites-title">Favourites</h2>${listHtml}</section>`
+    : '';
 
 /** The cards of one group. */
 const cardsHtml = (skills, chosen) =>
@@ -46,9 +53,16 @@ function groupHtml(group, skills, chosen, searching) {
     class="picker-group__count">${count}</span></summary>${cardsHtml(skills, chosen)}</details>`;
 }
 
+/** The skills logged on the most jobs, as cards (SK-AY). */
+function favouriteSkillsHtml(chosen) {
+  const skills = favouriteIds(logEntries(), 'skills', skillKey, listedSkill).map(listedSkill);
+  return favouritesHtml(skills.length ? cardsHtml(skills, chosen) : '');
+}
+
 /**
- * The skills page (SK-T): search, then every listed skill as a card in groups that start
- * folded (SK-AJ); tap any number, then Done. Text typed that matches nothing can be added as a skill not on the list.
+ * The skills page (SK-T): search, the favourites (SK-AY), then every listed skill as a card in
+ * groups that start folded (SK-AJ); tap any number, then Done. Text typed that matches nothing
+ * can be added as a skill not on the list.
  */
 export function skillsPageHtml(draft) {
   const search = (state.pickerSearch['skills-skill'] || '').trim();
@@ -76,7 +90,7 @@ export function skillsPageHtml(draft) {
     <input class="text-input picker-search" id="skills-skill-search" type="search"
       autocomplete="off" data-picker="skills-skill" value="${escapeHtml(search)}"
       aria-label="Search skills and techniques" placeholder="Search skills and techniques">
-    ${groups || '<p class="skills-note">Nothing on the list matches.</p>'}${typed}
+    ${search ? '' : favouriteSkillsHtml(chosen)}${groups || '<p class="skills-note">Nothing on the list matches.</p>'}${typed}
     <div class="skills-done-bar"><button class="skills-save" type="button" data-action="skills-picker"
       data-picker="skill">Done${count ? ` · ${count} chosen` : ''}</button></div>
     </main>`;
@@ -95,18 +109,26 @@ export function indicationHtml(text, guidelineId) {
     )}</span></span>`;
 }
 
-/** Step 1: the drugs that match the search, by name only (SK-AG). */
+/** One drug as a row, by name only (SK-AG); tapping it lists its indications. */
+const drugRowHtml = (drug) =>
+  `<li><button class="picker-row picker-row--plain" type="button" data-action="skills-pick-drug"
+    data-medicine="${escapeHtml(drug.medicineId)}"><span class="picker-row__title">${escapeHtml(
+      drug.medicine,
+    )}</span></button></li>`;
+
+/** The medicines logged on the most jobs that the level may give (SK-AY). */
+function favouriteDrugsHtml() {
+  const drugOf = (id) => drugById(doseLevel(), id);
+  const drugs = favouriteIds(logEntries(), 'meds', (medicine) => medicine.medicineId, drugOf);
+  const rows = drugs.map((id) => drugRowHtml(drugOf(id))).join('');
+  if (!rows) return '';
+  return `${favouritesHtml(`<ul class="picker-groups">${rows}</ul>`)}<h2
+    class="skills-label">All medicines</h2>`;
+}
+
+/** Step 1: the drugs that match the search. */
 function drugListHtml(drugs, search) {
-  const rows = drugs
-    .map(
-      (
-        drug,
-      ) => `<li><button class="picker-row picker-row--plain" type="button" data-action="skills-pick-drug"
-        data-medicine="${escapeHtml(drug.medicineId)}"><span class="picker-row__title">${escapeHtml(
-          drug.medicine,
-        )}</span></button></li>`,
-    )
-    .join('');
+  const rows = drugs.map(drugRowHtml).join('');
   const typed = search
     ? `<li><button class="picker-row picker-row--plain" type="button" data-action="skills-add-other-medicine">Add
         “${escapeHtml(search)}”: a medicine outside the guidelines</button></li>`
@@ -132,7 +154,8 @@ function indicationListHtml(drug) {
 }
 
 /**
- * The medicine picker (SK-U, SK-AG): search the drug by name first, then pick its indication.
+ * The medicine picker (SK-U, SK-AG): search the drug by name or tap a favourite (SK-AY), then
+ * pick its indication.
  * `draft.pickedDrug` holds the drug chosen in step 1.
  */
 export function medicinePickerHtml(draft) {
@@ -144,7 +167,9 @@ export function medicinePickerHtml(draft) {
   );
   return `<div class="skills-picker"><input class="text-input picker-search" id="skills-medicine-search"
     type="search" autocomplete="off" data-picker="skills-medicine" value="${escapeHtml(search)}"
-    aria-label="Search medicines" placeholder="Search medicines">${drugListHtml(matches, search)}</div>`;
+    aria-label="Search medicines" placeholder="Search medicines">${
+      search ? '' : favouriteDrugsHtml()
+    }${drugListHtml(matches, search)}</div>`;
 }
 
 /** The name of a drug the level may give, by its guideline id ('' if none). */

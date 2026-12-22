@@ -13,7 +13,6 @@ import {
   skillActivity,
   needsAttention,
   timeAgo,
-  recentIds,
   isListOpen,
   skillKey,
   matchingEntries,
@@ -30,8 +29,6 @@ import {
   logEntries,
   listedSkill,
   skillName,
-  drugById,
-  doseLevel,
   linkedGuidelineIds,
   guidelineFlags,
   learnGuidelineIds,
@@ -53,7 +50,6 @@ import {
   STATUS_CODES,
   OUTCOMES,
   SIMULATION_SETTINGS,
-  RECENT_PICKS,
   ENTRIES_SHOWN,
   SKILL_LOG_HASH,
   SKILLS_HASH,
@@ -625,31 +621,9 @@ function medicineItemHtml(medicine, index) {
     ${fieldHtml('medicine-note', medicine.note, `Note for ${name}`, `data-index="${index}"`)}</li>`;
 }
 
-// A medicine logged for an indication, as one key: the drug's guideline id and the indication.
-const KEY_JOIN = '|';
-const medicineKey = (medicine) =>
-  medicine.medicineId ? `${medicine.medicineId}${KEY_JOIN}${medicine.indication}` : '';
-
-/** The Medicines section (not for a Simulation): those chosen, recent ones, Find a medicine. */
+/** The Medicines section (not for a Simulation): those chosen, then Find a medicine. */
 function medicinesSectionHtml(draft) {
   if (draft.type === ENTRY_TYPE.SIMULATION) return '';
-  const chosen = draft.meds.map(medicineKey);
-  const recent = recentIds(logEntries(), 'meds', medicineKey, RECENT_PICKS)
-    .filter((key) => !chosen.includes(key))
-    .map((key) => {
-      const [medicineId, indication] = key.split(KEY_JOIN);
-      const drug = drugById(doseLevel(), medicineId);
-      const index = drug ? drug.indications.findIndex((c) => c.indication === indication) : -1;
-      if (index < 0) return '';
-      return `<button class="skills-option skills-option--add skills-option--medicine" type="button"
-        data-action="skills-add-medicine" data-medicine="${escapeHtml(medicineId)}"
-        data-indication="${index}"><span class="skills-option__plus" aria-hidden="true">+</span><span
-        class="skills-item__name"><b>${escapeHtml(drug.medicine)}</b>${indicationHtml(
-          indication,
-          drug.medicineId,
-        )}</span></button>`;
-    })
-    .join('');
   const items = draft.meds.map((medicine, index) => medicineItemHtml(medicine, index)).join('');
   const find = openRowHtml(
     'Find a medicine',
@@ -660,12 +634,7 @@ function medicinesSectionHtml(draft) {
     'skills-form-meds',
     'Medicines',
     '',
-    `${items ? `<ul class="skills-items">${items}</ul>` : ''}${
-      recent
-        ? `<p class="skills-subhead" id="skills-recent-meds">Recent</p><div class="skills-options"
-          role="group" aria-labelledby="skills-recent-meds">${recent}</div>`
-        : ''
-    }${find}`,
+    `${items ? `<ul class="skills-items">${items}</ul>` : ''}${find}`,
   );
 }
 

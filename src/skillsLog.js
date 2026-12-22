@@ -20,6 +20,8 @@ import {
   WITNESSED_LEVEL,
   TARGET_MONTHS,
   SKILL_LEVELS,
+  FAVOURITES_SHOWN,
+  FAVOURITES_AFTER_JOBS,
 } from './constants.js';
 
 const TYPES = Object.values(ENTRY_TYPE);
@@ -437,16 +439,24 @@ export function timeAgo(time, now) {
   return `${monthsBetween(time, now)} months ago`;
 }
 
-/** The ids most recently logged first, without repeats, at most `limit`. */
-export function recentIds(logEntries, listName, idOf, limit) {
-  const seen = [];
-  logEntries.forEach((entry) => {
-    (entry[listName] || []).forEach((item) => {
-      const id = idOf(item);
-      if (id && !seen.includes(id)) seen.push(id);
+/**
+ * The favourites (SK-AY): the ids logged on the most jobs, once enough jobs are logged. Each job
+ * counts an id once; a tie goes to the one logged most recently (`logEntries` is newest first).
+ * Only ids that `isOffered` allows, so one no longer listed does not take a place.
+ */
+export function favouriteIds(logEntries, listName, idOf, isOffered) {
+  const jobs = logEntries.filter((entry) => entry.type === ENTRY_TYPE.JOB);
+  if (jobs.length < FAVOURITES_AFTER_JOBS) return [];
+  const counts = new Map();
+  jobs.forEach((job) => {
+    new Set((job[listName] || []).map(idOf)).forEach((id) => {
+      if (id && isOffered(id)) counts.set(id, (counts.get(id) || 0) + 1);
     });
   });
-  return seen.slice(0, limit);
+  return [...counts]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, FAVOURITES_SHOWN)
+    .map(([id]) => id);
 }
 
 /* ---------- Medicines (SK-G) ---------- */

@@ -183,7 +183,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   on a pick (SK-AS). The mentoring page
   (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. Preview notes (SK-AF
   to SK-AI): a Job shows the patient first, each field a one-row switch; the skills page has no
-  Recent group (SK-AN) and no recent skill chips are on the form; the medicine search shows names only and Aspirin's
+  Recent group (SK-AN) and the form no recent skills or medicines; from five jobs the three most used
+  lead each page as Favourites (SK-AY); the medicine search shows names only and Aspirin's
   indications are its own; a logged scenario goes back to What next, marked logged; the
   guideline lists start folded and a search opens them (`tests/app.test.js`); a learning entry
   takes two domains (`tests/learningLog.test.js`). SK-AI and SK-AJ: the home is Focus only (Next

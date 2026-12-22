@@ -10,6 +10,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 - 2026-12-22: Docs: design prototype round 2 published (six looks), waiting for the owner (plan 8.3, 8.4 item 38, 8.6).
 - 2026-12-22: Related guidelines: the owner approved the 135 drafted lists as a group; every condition guideline and
   Naloxone now show theirs (RL-BO).
+- 2026-12-22: Skills log: no recent medicines on the job form; after five jobs, the three most used skills and medicines
+  lead their pages as Favourites (SK-AY).
 - 2026-12-22: Choosing skills: pictures for PEEP, i-gel, CPAP, intubation, BVM, IO access and the tourniquet (SK-AX).
 - 2026-12-22: Working method: `skill-picture` skill and `scripts/skill-icons/` (studio, a file per device, render, add);
   seven more devices modelled from the owner's photos (SK-AX).

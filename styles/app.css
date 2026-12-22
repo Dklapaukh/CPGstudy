@@ -5696,6 +5696,9 @@ section > .skills-small-button {
   height: 48px;
 }
 /* A folded group on the skills page (SK-AJ): its cards below the name once opened. */
+.skills-favourites {
+  margin-bottom: 1rem;
+}
 .skills-group > .skills-cards {
   margin: 0.6rem 0 0.4rem;
 }
@@ -6191,28 +6194,10 @@ button.skills-line {
 .skills-option[aria-pressed='true'] .skills-option__tick::before {
   content: '✓';
 }
-.skills-option__plus {
-  flex: none;
-  color: var(--colour-accent-text);
-  font-weight: 700;
-}
-.skills-option--add {
-  background: var(--colour-surface);
-}
 .skills-options--boxed {
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--colour-line);
-}
-.skills-subhead {
-  margin: 0;
-  padding: 0.5rem 1rem;
-  background: var(--colour-background);
-  color: var(--colour-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 /* Chosen skills, medicines and guidelines: one block each inside the panel. */
 .skills-log-form .skills-items {
@@ -6353,14 +6338,6 @@ button.skills-line {
   transform: translateY(-0.12rem);
   font-size: 1.5rem;
   line-height: 1;
-}
-.skills-option--medicine {
-  align-items: flex-start;
-  padding-top: 0.6rem;
-  padding-bottom: 0.6rem;
-}
-.skills-option--medicine .skills-option__plus {
-  line-height: 1.4;
 }
 .picker-row .skills-indication {
   margin: 0;

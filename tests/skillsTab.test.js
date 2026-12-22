@@ -14,6 +14,7 @@ import {
   SYNC_DELAY_AFTER_EDIT_MS,
 } from '../src/constants.js';
 import { skillsList } from '../content/skills-log.js';
+import { state } from '../src/state.js';
 
 const published = JSON.parse(readFileSync('version.json', 'utf8'));
 
@@ -581,4 +582,53 @@ test('a scenario leaves out techniques its guidelines only sometimes need (SK-AU
   assert.match(names, /Assisting a birth/);
   assert.match(names, /Newborn resuscitation/);
   assert.doesNotMatch(names, /dystocia|Breech|prolapse/, 'the learner adds one if it came up');
+});
+
+/** Puts `count` Jobs, each with one skill and one medicine, in the tracker. */
+function addJobs(count, skill, medicineId, medicine) {
+  for (let index = 0; index < count; index += 1) {
+    const record = {
+      type: 'job',
+      at: Date.now() - index,
+      skills: [{ id: skill, attempts: 1, success: true }],
+      meds: [{ card: '', medicineId, medicine, indication: 'Anaphylaxis' }],
+    };
+    const id = `${SKILL_LOG_ENTRY_PREFIX}favourite-${skill}-${index}`;
+    state.entries[id] = { s: '', n: JSON.stringify(record), t: 1 };
+  }
+}
+
+test('five jobs in, the three most used lead Choose skills and Find a medicine (SK-AY)', async () => {
+  const entriesBefore = state.entries;
+  state.entries = {};
+  const names = (selector) => $$(selector).map((item) => item.textContent.trim());
+  const favourites = '.skills-favourites button';
+  try {
+    addJobs(4, 'io', 'cpg-14-3', 'Adrenaline');
+    location.hash = 'skills';
+    await sleep(30);
+    await tap($('[data-action="skills-log-new"]'));
+    assert.doesNotMatch($('#skills-form-meds').parentElement.textContent, /Recent|Adrenaline/);
+    await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+    assert.equal($('.skills-favourites'), null, 'none after four jobs');
+
+    addJobs(1, 'iv', 'cpg-14-2', 'Adenosine');
+    await tap($('.skills-done-bar [data-action="skills-picker"]'));
+    await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+    const nameOf = (id) => skillsList.find((skill) => skill.id === id).name;
+    assert.deepEqual(names(favourites), [nameOf('io'), nameOf('iv')]);
+    await tap($(favourites));
+    assert.equal($(favourites).getAttribute('aria-pressed'), 'true', 'a tap chooses it');
+    await tap($('.skills-done-bar [data-action="skills-picker"]'));
+
+    await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
+    assert.deepEqual(names(favourites), ['Adrenaline', 'Adenosine']);
+    const search = $('#skills-medicine-search');
+    search.value = 'adren';
+    search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    await sleep(400);
+    assert.equal($('.skills-favourites'), null, 'a search shows only its matches');
+  } finally {
+    state.entries = entriesBefore;
+  }
 });
