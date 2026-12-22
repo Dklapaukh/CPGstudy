@@ -377,6 +377,9 @@ export const SKILLS_LOOKS = ['slate', 'field', 'academic', 'ink'];
 export const SKILLS_LOOK_QUERY = 'skills-look';
 export const TEXT_SIZE_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-text-size-v1`;
 export const FONT_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-font-v1`;
+// "Answer by" (DD-K): push up to answer, or tap. Belongs to this phone, like the appearance.
+export const ANSWER_BY_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-answer-by-v1`;
+export const ANSWER_BY = { MOVING: 'moving', TAPPING: 'tapping' };
 export const APP_SETTINGS_ENTRY_ID = 'app-settings';
 export const REVIEW_AFTER_DAYS = { MIN: 0, MAX: 180, DEFAULT: 0 };
 

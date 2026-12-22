@@ -18,7 +18,8 @@
 - Settings has two tabs, General and Data, as a segmented control. General is in the "Clinical
   clean" look (SR-A): small uppercase headings over white cards of rows, in this order.
   APPEARANCE (this phone only, `src/theme.js`): Theme as three buttons (Light, Dark, Match my
-  phone; Match my phone until one is chosen, UR-Q), Text size as three "A"s (Small, Default, Large), Font as a dropdown. STUDY: Review
+  phone; Match my phone until one is chosen, UR-Q), Text size as three "A"s (Small, Default, Large), Font as a dropdown. STUDY: Answer by
+  (Moving or Tapping, this phone only, `src/answerBy.js`, DD-K), Review
   after Complete (a button showing the days, 0 = off, up to 180, shared with the tracker, that
   opens the wheel with Done, so scrolling the page never turns it), Roster, and the Guideline of
   the day reminder. PEOPLE: Mentors; Staff pages (Manager page for a manager or the owner, Editor

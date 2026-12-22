@@ -76,6 +76,7 @@ import { scoreOf, runForSaving } from './scenarioLogic.js';
 import { applyUpdate } from './updateState.js';
 import {
   startSession,
+  revealAnswer,
   endSession,
   rateCurrentCard,
   saveQuizSetting,
@@ -99,6 +100,7 @@ import {
   returnCard,
   checkRound,
   pickChoice,
+  chooseBeforeAnswer,
   nextStep,
   endGuidelineQuiz,
   quizzedGuidelines,
@@ -108,6 +110,9 @@ import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
 import { renderDrawUpScreen } from './views/drawUpView.js';
 import { showMarks, startPlungerDrag, marksForKey } from './views/syringe.js';
+import { startPush, showChosenCard } from './views/pushPad.js';
+import { PUSH_KIND } from './pushAnswer.js';
+import { answersByMoving } from './answerBy.js';
 import {
   startDrawUp,
   currentDrawUpQuestion,
@@ -563,7 +568,31 @@ const changeQuiz = (change) => (element) => {
 /** Turns the Medicines quiz card over to show its answer. */
 const showQuizAnswer = () => {
   if (!state.quiz) return;
-  state.quiz.revealed = true;
+  revealAnswer();
+  markJustChanged('quiz-card-turned');
+};
+
+/**
+ * Runs `answer`, which redraws the screen and so removes the button used. When answers are by moving
+ * the focus then goes to what a keyboard or screen reader needs next (`selector`: the answer, the
+ * next card or Next), which is read out. Its outline shows only for someone using the keyboard.
+ */
+function answerThenFocus(answer, selector) {
+  const isByKeyboard = Boolean(document.querySelector(':focus-visible'));
+  answer();
+  if (!answersByMoving()) return;
+  app.querySelector(selector)?.focus({ preventScroll: true, focusVisible: isByKeyboard });
+}
+
+/** A Medicines quiz action that ends on a card, which then has the focus. */
+const changeQuizCard = (change) => (element) => {
+  answerThenFocus(() => changeQuiz(change)(element), '.quiz-card');
+};
+
+/** How sure you are, pushed or tapped, turns the card over (DD-J). */
+const sayHowSure = (level) => {
+  if (!state.quiz) return;
+  revealAnswer(level);
   markJustChanged('quiz-card-turned');
 };
 
@@ -790,6 +819,19 @@ const dropDraggedCard = (cardIndex, listName, position, places) =>
     moveCardTo(cardIndex, listName, position);
   })(null, places);
 
+/** Answers the guideline quiz's choice question, then puts the focus on Next. */
+function answerQuestion(choice) {
+  const answer = changeGuidelineQuiz(marking(() => pickChoice(choice)));
+  answerThenFocus(() => answer(), '[data-action="guideline-quiz-next"]');
+}
+
+/** A push let go past a line: a number question's answer, or how sure you are of a card. */
+function answerByPush(kind, column, level) {
+  dropOpenEndQuestions();
+  if (kind === PUSH_KIND.CARDS) answerQuestion(column);
+  else changeQuizCard(() => sayHowSure(level))();
+}
+
 /** A "Pick the guideline" piece dropped on a guideline's box: an answer, as dropDraggedCard. */
 const dropDraggedPiece = (side, places) =>
   changeSortQuiz(() => {
@@ -839,7 +881,8 @@ const clickActions = {
   'line-sheet-toggle': toggleLineSheet,
   'quiz-start': changeQuiz(startSession),
   'quiz-show-answer': changeQuiz(showQuizAnswer),
-  'quiz-rate': changeQuiz((button) => {
+  'quiz-sure': changeQuizCard((button) => sayHowSure(Number(button.dataset.level))),
+  'quiz-rate': changeQuizCard((button) => {
     markJustChanged('quiz-card-next');
     rateCurrentCard(button.dataset.rating);
   }),
@@ -850,7 +893,7 @@ const clickActions = {
     const select = byId('quiz-practice-medicine');
     if (select) startPractice(select.value);
   }),
-  'quiz-practice-answer': changeQuiz((button) => {
+  'quiz-practice-answer': changeQuizCard((button) => {
     markJustChanged('quiz-card-next');
     answerPracticeCard(button.dataset.rating);
   }),
@@ -868,9 +911,12 @@ const clickActions = {
   'guideline-quiz-discard': changeGuidelineQuiz((button) => discardCard(cardIndexOf(button))),
   'guideline-quiz-return': changeGuidelineQuiz((button) => returnCard(cardIndexOf(button))),
   'guideline-quiz-check': changeGuidelineQuiz(marking(checkRound)),
-  'guideline-quiz-pick': changeGuidelineQuiz(
-    marking((button) => pickChoice(Number(button.dataset.choice))),
-  ),
+  'guideline-quiz-choose': (button) => {
+    const choice = Number(button.dataset.choice);
+    const text = chooseBeforeAnswer(choice);
+    if (text) showChosenCard(choice, text);
+  },
+  'guideline-quiz-pick': (button) => answerQuestion(Number(button.dataset.choice)),
   'guideline-quiz-next': changeGuidelineQuiz(nextStep, true),
   'guideline-quiz-again': changeGuidelineQuiz(
     () => startGuidelineQuiz(state.guidelineQuiz.guidelineId),
@@ -1003,6 +1049,11 @@ export function attachEventListeners() {
   app.addEventListener('pointerdown', (event) => {
     const question = event.target.closest('[data-syringe]') && currentDrawUpQuestion();
     if (question) startPlungerDrag(event, state.drawUp.marks, question.scale, pullPlungerTo);
+  });
+
+  // Pushing up to answer (the buttons under the drawing do the same, DD-H and DD-J).
+  app.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('[data-push]')) startPush(event, answerByPush);
   });
 
   // The Supabase sign-in forms (accountEvents.js): sent here instead of reloading the page.

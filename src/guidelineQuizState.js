@@ -133,6 +133,7 @@ const freshStep = (step) => ({
   discarded: [],
   marked: null,
   picked: null,
+  chosen: null, // tapped on the push pad, not yet given as the answer
 });
 
 /** True while the current ordering round can still be changed. */
@@ -189,6 +190,14 @@ export function checkRound() {
     quiz.discarded,
   );
   quiz.score += quiz.marked.score;
+}
+
+/** Notes the choice tapped on the push pad; the Answer button then gives it. Returns its text. */
+export function chooseBeforeAnswer(choiceIndex) {
+  const step = currentStep();
+  if (!step || step.kind !== 'choice' || state.guidelineQuiz.picked !== null) return '';
+  state.guidelineQuiz.chosen = choiceIndex;
+  return step.choices[choiceIndex];
 }
 
 /** Answers the current choice question (once). */

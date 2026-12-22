@@ -13,6 +13,7 @@ import {
   ANONYMISED_JOBS_URL,
   ADD_JOB_FORM_URL,
   SIGNED_IN_BEFORE_KEY,
+  ANSWER_BY_STORAGE_KEY,
 } from '../src/constants.js';
 
 // Sam has one saved entry so that signing in opens the list at once (an account with no
@@ -60,7 +61,8 @@ before(() => {
   // Signed in before, so the first screen is the sign-in screen rather than the demo.
   ({ dom, $, click, submit } = startFakeBrowser({
     url: 'https://example.test/',
-    storage: { [SIGNED_IN_BEFORE_KEY]: '1' },
+    // Answers by tapping; answering by moving is in pushAnswerApp.test.js.
+    storage: { [SIGNED_IN_BEFORE_KEY]: '1', [ANSWER_BY_STORAGE_KEY]: 'tapping' },
     answer: database.answer,
     other: otherRequests,
   }));

@@ -3456,6 +3456,178 @@ button.line-sheet__grip:active {
   background: var(--line-mark-colour);
   border-radius: 6px;
 }
+/* Push up to answer (feature 37, Phase 3; views/pushPad.js): a drawing with its answers as buttons
+   on the ground under it. A finger on it pushes, so it does not scroll the page. */
+.push-pad {
+  --push-ink: #101513;
+  --push-paper: #fff;
+  --push-ground: #e9efec;
+  --push-ground-ink: #101513;
+  --push-spent: #c9d2cd;
+  --push-sky: var(--colour-surface);
+  --push-hills-far: #a9c4c4;
+  --push-hills-near: #bfa557;
+  container-type: inline-size;
+  max-width: 28rem;
+  margin: 0.8rem auto 0;
+  border: 1px solid var(--colour-line);
+  border-radius: 14px;
+  background: var(--push-ground);
+  overflow: hidden;
+}
+:root[data-theme='dark'] .push-pad {
+  --push-ink: #eef3f0;
+  --push-paper: #16211c;
+  --push-ground: #1b2722;
+  --push-ground-ink: #eef3f0;
+  --push-spent: #33443c;
+  --push-hills-far: #254045;
+  --push-hills-near: #3d3823;
+}
+.push-pad--land,
+:root[data-theme='dark'] .push-pad--land {
+  --push-sky: #f6e0a0;
+  --push-ground: #14442e;
+  --push-ground-ink: #fff;
+}
+:root[data-theme='dark'] .push-pad--land {
+  --push-sky: #0b1a24;
+}
+.push-pad[data-push] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.push-drawing {
+  display: block;
+  width: 100%;
+  background: var(--push-ground);
+}
+.push-card__paper {
+  fill: var(--push-paper);
+}
+.push-card__band,
+.push-hill {
+  fill: var(--colour-green); /* the activity family's colour */
+}
+.push-card--spent .push-card__band,
+.push-card--wrong .push-card__band {
+  fill: var(--push-spent);
+}
+.push-card__rules {
+  stroke: var(--push-spent);
+  stroke-width: 1.2;
+}
+.push-card__edge {
+  fill: none;
+  stroke: var(--push-ink);
+  stroke-width: 1.8;
+}
+.push-ground {
+  fill: var(--push-ground);
+}
+.push-ground__edge {
+  stroke: var(--push-ink);
+  stroke-width: 2.5;
+}
+.push-sky {
+  fill: var(--push-sky);
+}
+.push-hills--far {
+  fill: var(--push-hills-far);
+}
+.push-hills--near {
+  fill: var(--push-hills-near);
+}
+.push-hill__shade {
+  fill: rgba(0, 0, 0, 0.2);
+}
+/* The lines to push past: dashed, and solid once passed. */
+.push-line {
+  fill: var(--push-ink);
+  stroke: var(--push-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+.push-line text {
+  stroke: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+.push-line--passed {
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.push-line--passed text {
+  font-weight: 800;
+}
+.push-buttons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  color: var(--push-ground-ink);
+}
+.push-button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.2rem;
+  min-height: 56px;
+  padding: 0.2rem 0.15rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: clamp(0.75rem, 4cqi, 1.05rem); /* "micrograms" fits a quarter of the pad */
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.push-button:is([aria-pressed='true'], .push-button--held) {
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+.push-button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -4px;
+}
+span.push-button {
+  cursor: default;
+}
+.push-button--right {
+  background: var(--colour-right-soft);
+  color: var(--colour-text);
+  font-weight: 800;
+}
+.push-button--wrong > span:last-child {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.push-tip {
+  min-height: 3em;
+  margin: 0.6rem auto;
+  color: var(--colour-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.push-confirm:disabled {
+  background: var(--colour-control);
+  color: var(--colour-muted);
+  cursor: default;
+}
+.push-said {
+  margin: 0;
+  padding: 0.1rem 0.8rem 0.6rem;
+  color: var(--push-ground-ink);
+  text-align: center;
+}
+.quiz-card:focus {
+  outline: none; /* focused only so its words are read out; it cannot be pressed */
+}
 /* Movable cards fill the width (no list numbers) and no text gets selected while dragging. */
 .order-list[data-drop-list] {
   padding-left: 0;

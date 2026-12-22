@@ -110,6 +110,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Pick the guideline: Two or Three guidelines; each named once, heading its box (rows for
   three); a piece can be placed by its name, dragged onto a box and taken back; Change guideline starts
   a round with the one picked; Check marks every piece and gives "n of N right".
+- Answer by, on Moving (`tests/pushAnswer.test.js`, `tests/pushAnswerApp.test.js`): a number question is
+  answered by pushing its card past the line, or by tapping it and pressing Answer; let go below the line,
+  nothing is answered. In the Medicines quiz and its practice, the push or its three buttons say how sure
+  you are, the answer shows, then Missed it or Got it. Tapping brings the plain buttons back. By hand: the
+  page does not scroll under the push; less motion; VoiceOver or TalkBack on the buttons.
 - Guideline quiz (questions with choices) and Medicine test: after an answer the yellow strip shows the
   guideline's line and does not cover Next; pulling it up or tapping it opens the page at the
   marked line; a pull down, a tap, Escape or Back returns to the same question (DD-N, DD-T).
