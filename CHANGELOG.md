@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Privacy page matches the app: patient details stay on the phone, who sees the skills log and
+  mentoring space, and what shift reminders keep.
 - 2026-12-23: Skill tracker home: "Your log", a searchable table of medicines, skills and guidelines with a page each,
   replaces All skills and Guidelines (SK-BF); a Done date outlasts To revisit (SK-BG); review intervals, off (SK-BH).
 - 2026-12-23: Push up to answer: cards for number questions, the land for how sure you are in the Medicines quiz;
