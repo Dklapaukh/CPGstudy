@@ -302,7 +302,7 @@ says it is done.
     Needle chest decompression now stay inside their cards. Say "names fit" to close this item.
 
 46. On the preview, signed in, on a phone (SK-BF): Skills, below Recent activity, "Your log". (a) Switch
-    between Medicines, Skills and Guidelines, and the three orders. (b) Search a drug, tap it: jobs,
+    between Medicines, Skills and Guidelines, and Most used and Least used. (b) Search a drug, tap it: jobs,
     dates, what it was given for and its entries; the phone's Back returns to the table. (c) Mark a
     guideline Done: Reviewed shows today; mark it To revisit: the date stays. Send notes, or say
     "the tracker home is fine" to move on to the tests.

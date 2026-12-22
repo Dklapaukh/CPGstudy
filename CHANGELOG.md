@@ -13,6 +13,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
   opened from a guideline or Today's study (NV-T). The Settings cog has no pill; guideline rows sit in a little.
 - 2026-12-23: Medicines quiz: Moving is push only; Tapping asks how sure first, then Again, Hard, Good or Easy (DD-Z).
   Guideline quiz number questions are plain buttons again (DD-AA).
+- 2026-12-23: Privacy page matches the app: patient details stay on the phone, who sees the skills log and
+  mentoring space, and what shift reminders keep.
 - 2026-12-23: Skill tracker home: "Your log", a searchable table of medicines, skills and guidelines with a page each,
   replaces All skills and Guidelines (SK-BF); a Done date outlasts To revisit (SK-BG); review intervals, off (SK-BH).
 - 2026-12-23: Push up to answer: cards for number questions, the land for how sure you are in the Medicines quiz;
