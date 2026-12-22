@@ -292,7 +292,7 @@ says it is done.
     (SK-AZ): + Log a Job, Choose skills and techniques, Airway and breathing. Cricothyroidotomy and
     Needle chest decompression now stay inside their cards. Say "names fit" to close this item.
 
-45. On the preview, signed in, on a phone (SK-BF): Skills, below Recent activity, "Your log". (a) Switch
+46. On the preview, signed in, on a phone (SK-BF): Skills, below Recent activity, "Your log". (a) Switch
     between Medicines, Skills and Guidelines, and the three orders. (b) Search a drug, tap it: jobs,
     dates, what it was given for and its entries; the phone's Back returns to the table. (c) Mark a
     guideline Done: Reviewed shows today; mark it To revisit: the date stays. Send notes, or say
@@ -590,7 +590,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 
 **Agreed order (owner, 23 Dec 2026).** Keep to it; other activity changes may carry on beside it.
 (1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BH), waiting for the
-owner (8.4 item 45). (2) A series of tests of everything on `dev`,
+owner (8.4 item 46). (2) A series of tests of everything on `dev`,
 brainstormed with the owner, before any release. (3) Move hosting to Cloudflare and make the repo
 private, and check there. (4) Release (SK-BE).
 
