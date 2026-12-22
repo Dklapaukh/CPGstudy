@@ -2,15 +2,15 @@
  * The skills log's pure logic (feature 30, docs/skills-log.md): reading and writing entries, the
  * tracker's counts and nudges, and each drug's indications matched to its CPG cards. Takes data, returns
  * results; tested in tests/skillsLog.test.js.
- * Depends on constants.js, quizDoses.js and practiceLevels.js.
+ * Depends on constants.js, quizDoses.js, practiceLevels.js and skillPeople.js.
  */
 import { plainText } from './quizDoses.js';
 import { cardIndication } from './practiceLevels.js';
+import { peopleFrom, packPeople } from './skillPeople.js';
 import {
   SKILL_LOG_ENTRY_PREFIX,
   SKILL_LOG_VERSION,
   ENTRY_TYPE,
-  LEGACY_SUPERVISED_ROLES,
   AVERAGE_MONTH_MS,
   MAX_SKILL_LOG_TEXT,
   MAX_SKILL_LOG_NOTES,
@@ -18,7 +18,7 @@ import {
   MAX_ENTRY_DEBRIEF_NOTES,
   SUPERVISOR_LEVEL,
   WITNESSED_LEVEL,
-  WATCHING_LEVELS,
+  TARGET_MONTHS,
   SKILL_LEVELS,
 } from './constants.js';
 
@@ -65,6 +65,7 @@ export function cleanDebriefNotes(notes) {
  * `draft` is the form's state (see skillsLogState.js); returns a plain object.
  */
 export function syncedRecord(draft) {
+  const people = draft.type === ENTRY_TYPE.JOB ? peopleFrom(draft.people) : [];
   const record = {
     v: SKILL_LOG_VERSION,
     type: draft.type,
@@ -77,6 +78,8 @@ export function syncedRecord(draft) {
       ...(skill.level ? { level: skill.level } : {}),
       // Who did it (owner, 21 Dec 2026): kept only when someone else did.
       ...(draft.type === ENTRY_TYPE.JOB && skill.by === 'other' ? { by: 'other' } : {}),
+      // Everyone who did, supervised or witnessed it, when others were on the Job (SK-AW).
+      ...(people.length && skill.doers ? packPeople(skill, people) : {}),
     })),
     guidelines: draft.guidelines.map(({ id, deviated, why }) => ({
       id,
@@ -84,22 +87,8 @@ export function syncedRecord(draft) {
       why: shortText(why),
     })),
   };
-  // On care: "Supervised" (AC-J), kept only when on. Offsider: "Mentoring", always kept, as an
-  // offsider entry saved before the switch counts as mentoring (SK-E).
-  if (draft.type === ENTRY_TYPE.JOB && draft.crew !== 'offsider' && draft.supervised) {
-    record.supervised = true;
-  }
-  if (draft.type === ENTRY_TYPE.JOB && draft.crew === 'offsider') {
-    record.mentoring = Boolean(draft.mentoring);
-  }
-  // The second person on a Job (owner, 21 Dec 2026): their id and name, so the entry shows them.
-  if (draft.type === ENTRY_TYPE.JOB && draft.partner && draft.partner.id) {
-    record.partner = {
-      id: draft.partner.id,
-      name: shortText(draft.partner.name).slice(0, 60),
-      ...(draft.partner.from ? { from: true } : {}),
-    };
-  }
+  // The others on a Job (SK-AW): their ids and names, so the entry and its search show them.
+  if (people.length) record.people = people;
   // Guidelines to learn (SK-AL): any guideline, used or not; kept only when there are some.
   const learn = learnIds(draft.learnGuidelines);
   if (learn.length) record.learn = learn;
@@ -123,7 +112,7 @@ export function syncedRecord(draft) {
   const debriefNotes = draft.type === ENTRY_TYPE.JOB ? cleanDebriefNotes(draft.debriefNotes) : [];
   if (debriefNotes.length) {
     record.debriefNotes = debriefNotes;
-    if (record.partner && !record.partner.from && !draft.debriefing) record.debriefPrivate = true;
+    if (people.length && !draft.debriefing && !wasOffered(people)) record.debriefPrivate = true;
   }
   return record;
 }
@@ -150,7 +139,13 @@ export function parseRecord(note) {
   try {
     const record = JSON.parse(note);
     if (!record || !TYPES.includes(record.type) || !Array.isArray(record.skills)) return null;
-    return { meds: [], guidelines: [], ...record, learn: learnIds(record.learn) };
+    return {
+      meds: [],
+      guidelines: [],
+      ...record,
+      learn: learnIds(record.learn),
+      people: peopleFrom(record.people, record.partner),
+    };
   } catch {
     return null; // a note that is not JSON is not a skills-log entry; it is left alone
   }
@@ -166,44 +161,11 @@ export function logEntriesFrom(entries) {
     .sort((a, b) => b.at - a.at);
 }
 
-/**
- * Whether an entry was a Job worked under supervision (AC-J): its own switch, or for one saved
- * before it, a Graduate or Supervised Paramedic role (SK-D's job titles, now gone).
- */
-export const isSupervised = (entry) =>
-  entry.type === ENTRY_TYPE.JOB &&
-  (entry.supervised === true ||
-    (entry.supervised === undefined && LEGACY_SUPERVISED_ROLES.includes(entry.role)));
+/** True for a Job someone else logged and offered, so this copy is never offered on. */
+export const wasOffered = (people) => people.some((person) => person.from);
 
-/** "Supervised" for a new Job: as the newest Job entry had it (AC-J). */
-export function lastSupervised(logEntries) {
-  const lastJob = logEntries.find((entry) => entry.type === ENTRY_TYPE.JOB);
-  return lastJob ? isSupervised(lastJob) : false;
-}
-
-/**
- * Whether a Job was logged as the offsider mentoring (owner, 21 Dec 2026): its own switch, or for
- * one saved before it, being the offsider (SK-E: "an offsider is the mentor").
- */
-export const isMentoring = (entry) =>
-  entry.type === ENTRY_TYPE.JOB && entry.crew === 'offsider' && entry.mentoring !== false;
-
-/** "Mentoring" for a new Job: as the newest Job as the offsider had it. */
-export function lastMentoring(logEntries) {
-  const last = logEntries.find(
-    (entry) => entry.type === ENTRY_TYPE.JOB && entry.crew === 'offsider',
-  );
-  return last ? isMentoring(last) : false;
-}
-
-/**
- * Who did a logged skill: 'other' when kept so, or for one saved before, when it was supervised or
- * observed (the learner was watching); otherwise 'me'.
- */
-export const doneBy = (item) =>
-  item.by === 'other' || (item.by === undefined && WATCHING_LEVELS.includes(item.level))
-    ? 'other'
-    : 'me';
+/** True when a logged skill was someone else's alone: they did it, and you had no part in it. */
+const isNotYours = (item) => item.by === 'other' && !item.level;
 
 /**
  * The type a logged skill counts as: a Job skill witnessed counts as practice, like a Simulation
@@ -218,22 +180,23 @@ export function countedType(entry, item) {
 }
 
 /**
- * Each skill's history: key -> { name?, counts by type (supervised and witnessed apart, each shown
- * with its own mark), lastAny, lastReal,
- * lastPractice (anything but talked through, for targets, SK-Z), firstAny }.
+ * Each skill's history: key -> { name?, lastUsed (you did it on a Job) and lastSimulated (on a
+ * manikin or talked through) for the All skills table (SK-AW); and for the nudges lastAny,
+ * firstAny, lastReal (done or supervised on a Job) and lastPractice (anything but talked through,
+ * for targets, SK-Z) }. Times are 0 for never.
  */
 export function skillActivity(logEntries) {
   const activity = {};
   logEntries.forEach((entry) => {
     entry.skills.forEach((item) => {
+      if (isNotYours(item)) return;
       const key = skillKey(item);
       const record = activity[key] || newActivity(item);
       const type = countedType(entry, item);
-      if (entry.type === ENTRY_TYPE.JOB && item.level === SUPERVISOR_LEVEL) {
-        record.counts.supervised += 1;
-      } else if (entry.type === ENTRY_TYPE.JOB && item.level === WITNESSED_LEVEL) {
-        record.counts.witnessed += 1;
-      } else record.counts[type] += 1;
+      const isWatched = item.level === SUPERVISOR_LEVEL || item.level === WITNESSED_LEVEL;
+      if (entry.type !== ENTRY_TYPE.JOB) {
+        record.lastSimulated = Math.max(record.lastSimulated, entry.at);
+      } else if (!isWatched) record.lastUsed = Math.max(record.lastUsed, entry.at);
       record.lastAny = Math.max(record.lastAny, entry.at);
       record.firstAny = Math.min(record.firstAny, entry.at);
       if (type === ENTRY_TYPE.JOB) record.lastReal = Math.max(record.lastReal, entry.at);
@@ -248,28 +211,15 @@ export function skillActivity(logEntries) {
 
 /** An empty history for one skill. */
 function newActivity(item) {
-  const counts = Object.fromEntries(TYPES.map((type) => [type, 0]));
-  counts.supervised = 0;
-  counts.witnessed = 0;
   return {
     name: item.id ? '' : item.name,
-    counts,
+    lastUsed: 0,
+    lastSimulated: 0,
     lastAny: 0,
     lastReal: 0,
     lastPractice: 0,
     firstAny: Infinity,
   };
-}
-
-/** How many skills were logged of each type, for the tiles: { job, scenario, sim }. */
-export function typeTotals(logEntries) {
-  const totals = Object.fromEntries(TYPES.map((type) => [type, 0]));
-  logEntries.forEach((entry) => {
-    entry.skills.forEach((item) => {
-      totals[countedType(entry, item)] += 1;
-    });
-  });
-  return totals;
 }
 
 /** A level's words, or '' for none. */
@@ -372,7 +322,7 @@ export function skillNumbers(logEntries) {
     .filter((entry) => entry.type !== ENTRY_TYPE.SCENARIO)
     .forEach((entry) => {
       entry.skills
-        .filter((item) => item.attempts > 0 && item.level !== WITNESSED_LEVEL)
+        .filter((item) => item.attempts > 0 && item.level !== WITNESSED_LEVEL && !isNotYours(item))
         .forEach((item) => {
           const key = skillKey(item);
           const row = numbers[key] || {
@@ -396,20 +346,57 @@ export function skillNumbers(logEntries) {
 /** A share as a whole percent, or '–' when there is nothing to share. */
 export const percentOf = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : '–');
 
-/* ---------- Case-mix gaps (SK-AC) ---------- */
+/* ---------- Guidelines met (SK-AC, SK-AW) ---------- */
 
-/** The guidelines met on a Job or in a Scenario: a Set of ids. */
-export function metGuidelines(logEntries) {
-  const met = new Set();
-  logEntries
-    .filter((entry) => entry.type === ENTRY_TYPE.JOB || entry.type === ENTRY_TYPE.SCENARIO)
-    .forEach((entry) => entry.guidelines.forEach(({ id }) => met.add(id)));
-  return met;
+/**
+ * When each guideline was last met: a Map of id -> { used, talked }, `used` on a Job and `talked`
+ * in a verbal scenario or a Simulation (0 for never).
+ */
+export function guidelineActivity(logEntries) {
+  const activity = new Map();
+  logEntries.forEach((entry) => {
+    entry.guidelines.forEach(({ id }) => {
+      const met = activity.get(id) || { used: 0, talked: 0 };
+      const how = entry.type === ENTRY_TYPE.JOB ? 'used' : 'talked';
+      met[how] = Math.max(met[how], entry.at);
+      activity.set(id, met);
+    });
+  });
+  return activity;
 }
 
-/** The guideline ids (in their order) never met, leaving out those in `skip`. */
-export const caseMixGaps = (guidelineIds, met, skip = []) =>
-  guidelineIds.filter((id) => !met.has(id) && !skip.includes(id));
+/* ---------- Finding entries (SK-AW) ---------- */
+
+/**
+ * The entries that match every word of `text`: in the names `namesOf(entry)` gives (its skills,
+ * medicines and the people on it). All of them when nothing is typed.
+ */
+export function matchingEntries(logEntries, text, namesOf) {
+  const words = String(text).trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return logEntries;
+  return logEntries.filter((entry) => {
+    const names = namesOf(entry).join(' ').toLowerCase();
+    return words.every((word) => names.includes(word));
+  });
+}
+
+/* ---------- The learner's own settings for the log (SK-Z) ---------- */
+
+/** The settings entry read back: { targets: { skillKey: months } } and anything else it holds. */
+export function parseLogSettings(note) {
+  try {
+    const saved = JSON.parse(note || '{}') || {};
+    const targets = Object.fromEntries(
+      Object.entries(saved.targets || {}).filter(([, months]) => TARGET_MONTHS.includes(months)),
+    );
+    return { ...saved, targets };
+  } catch {
+    return { targets: {} }; // unreadable: no targets, which the learner can set again
+  }
+}
+
+/** The settings entry's note. */
+export const logSettingsNote = (settings) => JSON.stringify({ ...settings, v: SKILL_LOG_VERSION });
 
 /* ---------- Text that may identify someone (SK-AD) ---------- */
 

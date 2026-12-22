@@ -16,11 +16,6 @@ import { guidelineById } from './guidelines.js';
 import { skillsList } from '../content/skills-log.js';
 import {
   logEntriesFrom,
-  lastSupervised,
-  isSupervised,
-  lastMentoring,
-  isMentoring,
-  doneBy,
   newEntryId,
   syncedRecord,
   cardGuidelineId,
@@ -28,17 +23,18 @@ import {
   medicineIndications,
   indicationChoices,
   shortText,
+  parseLogSettings,
+  logSettingsNote,
 } from './skillsLog.js';
+import { ME, PART, newDoer, setPart, yourView, peopleForForm } from './skillPeople.js';
 import {
   ENTRY_TYPE,
   STATUS,
   SKILL_PATIENTS_KEY,
   MAX_SKILL_ATTEMPTS,
   SKILL_LOG_SETTINGS_ID,
-  SUPERVISOR_LEVEL,
   ALL_PRACTICE_LEVELS,
 } from './constants.js';
-import { parseLogSettings, logSettingsNote } from './learningLog.js';
 import { noteBoxes } from './debriefLog.js';
 import { DEBRIEF_TEMPLATE } from './mentoring/items.js';
 
@@ -117,18 +113,16 @@ export function startDraft({
   guidelineIds = [],
   scenarioId = '',
 } = {}) {
-  const talkedThrough = type === ENTRY_TYPE.SCENARIO;
   state.skillDraft = {
     entryId: '',
     type,
     at: Date.now(),
-    supervised: lastSupervised(logEntries()), // on care: "Supervised" (AC-J)
-    mentoring: lastMentoring(logEntries()), // the offsider: "Mentoring" (owner, 21 Dec 2026)
-    partner: null, // the second person on a Job, { id, name }, once added
+    people: [], // the others on a Job, [{ id, name }] (SK-AW)
+    savedPeople: [], // those the entry had when opened, to take back offers of any taken off
     crew: 'oncare',
     setting: '',
     assessor: false,
-    skills: skillIds.map((id) => newSkillItem({ id }, talkedThrough)),
+    skills: skillIds.map((id) => newSkillItem({ id })),
     meds: [],
     extraGuidelines: [...guidelineIds],
     flags: {},
@@ -144,7 +138,7 @@ export function startDraft({
     learnOpen: false, // and so does Guidelines to learn (SK-AL)
     outcomeOpen: undefined, // Outcome's list: open until one is picked, or as last tapped (SK-AS)
     debriefOpen: false, // the Debrief section starts folded (SK-AT)
-    debriefing: false, // the debrief is shared with the second person (SK-AS)
+    debriefing: false, // the debrief is shared with the others on the Job (SK-AS)
     debriefNotes: noteBoxes([], DEBRIEF_TEMPLATE), // its note boxes, [{ heading, text }]
     formScroll: 0, // where the form was when the skills page opened
     checkSent: 0, // when the learner asked their mentor to confirm it (SK-AE)
@@ -152,54 +146,13 @@ export function startDraft({
   };
 }
 
-/**
- * A skill as first added: one attempt, a success, done by the learner; when mentoring as the
- * offsider on a Job, done by the other person and "I supervised it" (SK-X).
- */
-const newSkillItem = (skill, talkedThrough, mentoring = false) => ({
+/** A skill as first added: done by you, one attempt, a success. */
+const newSkillItem = (skill) => ({
   ...skill,
-  attempts: talkedThrough ? 0 : 1,
-  success: !talkedThrough,
   complication: '',
-  level: !talkedThrough && mentoring ? SUPERVISOR_LEVEL : '',
-  by: !talkedThrough && mentoring ? 'other' : 'me',
+  doers: [newDoer(ME)],
+  witnesses: [],
 });
-
-/** True when the draft is a Job logged as the offsider mentoring. */
-export const draftMentoring = (draft) =>
-  draft.type === ENTRY_TYPE.JOB && draft.crew === 'offsider' && Boolean(draft.mentoring);
-
-/**
- * "Repeat last entry" (SK-AD): a new entry like the newest one, its type, supervision, crew, skills
- * (one successful attempt each), medicines (with their indications) and guidelines added by
- * hand, dated now; never its patient. False when there is none.
- */
-export function repeatLastEntry() {
-  const last = logEntries()[0];
-  if (!last) return false;
-  startDraft({ type: last.type, guidelineIds: [] });
-  const draft = state.skillDraft;
-  draft.supervised = isSupervised(last);
-  draft.mentoring = isMentoring(last);
-  draft.crew = last.crew || 'oncare';
-  draft.setting = last.setting || '';
-  draft.skills = last.skills.map((item) =>
-    newSkillItem(
-      item.id ? { id: item.id } : { name: item.name },
-      last.type === ENTRY_TYPE.SCENARIO,
-      draftMentoring(draft),
-    ),
-  );
-  last.meds.forEach((medicine) => {
-    if (medicine.card) addSavedMedicine(medicine);
-    else addOtherMedicine(medicine.medicine);
-  });
-  const fromItems = linkedGuidelineIds({ ...draft, extraGuidelines: [] });
-  draft.extraGuidelines = last.guidelines
-    .map(({ id }) => id)
-    .filter((id) => !fromItems.includes(id));
-  return true;
-}
 
 /**
  * Fills `draft` from a Job, Simulation or Scenario record (a saved entry, or a job someone logged
@@ -210,24 +163,23 @@ export function editableFromRecord(draft, record) {
     record.guidelines.map(({ id, deviated, why }) => [id, { deviated, why }]),
   );
   const debriefNotes = record.debriefNotes || [];
+  const { people, skills } = peopleForForm(record);
   Object.assign(draft, {
     type: record.type,
     at: record.at,
-    supervised: isSupervised(record),
-    mentoring: isMentoring(record),
     crew: record.crew || 'oncare',
     setting: record.setting || '',
     assessor: Boolean(record.assessor),
-    skills: record.skills.map((skill) => ({ ...skill, by: doneBy(skill) })),
+    people,
+    skills,
     meds: record.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),
     extraGuidelines: record.guidelines.map(({ id }) => id),
     flags,
     learnGuidelines: [...record.learn],
-    partner: record.partner || null,
     notes: record.notes || '',
     lesson: record.lesson || '',
     debriefOpen: debriefNotes.length > 0,
-    debriefing: debriefNotes.length > 0 && Boolean(record.partner) && !record.debriefPrivate,
+    debriefing: debriefNotes.length > 0 && people.length > 0 && !record.debriefPrivate,
     debriefNotes: noteBoxes(debriefNotes, DEBRIEF_TEMPLATE),
   });
 }
@@ -241,7 +193,7 @@ export function editEntry(entryId) {
   Object.assign(state.skillDraft, {
     entryId,
     savedLearn: [...entry.learn],
-    savedPartner: entry.partner || null, // to take back an offer when the person is taken off
+    savedPeople: entry.people,
     patient: { ...emptyPatient(), ...(patientOf(entryId) || {}) },
     scenarioId: entry.scenarioId || '',
     checkSent: entry.checkSent || 0,
@@ -283,19 +235,35 @@ export function addSkill({ id = '', name = '' }) {
   );
   if (exists || (!id && !name.trim())) return;
   const skill = id ? { id } : { name: shortText(name.trim()) };
-  if (draft.debrief) {
-    // A debrief (SK-AK): done by whoever was on care; the other's level is set by itself.
-    const by = draft.crew === 'offsider' ? 'other' : 'me';
-    draft.skills.push({ ...newSkillItem(skill, false), by });
-    return;
-  }
-  draft.skills.push(newSkillItem(skill, draft.type === ENTRY_TYPE.SCENARIO, draftMentoring(draft)));
+  const item = newSkillItem(skill);
+  if (draft.debrief) setDebriefPeople(draft, item);
+  else copyPeople(draft.skills.at(-1), item);
+  draft.skills.push(item);
 }
 
-/** Changes a skill's attempts by `step`, between 1 and the most allowed. */
-export function stepAttempts(index, step) {
-  const item = state.skillDraft.skills[index];
-  item.attempts = Math.min(MAX_SKILL_ATTEMPTS, Math.max(1, item.attempts + step));
+/** A new skill starts with the last one's people, as the same crew often did both (SK-AW). */
+function copyPeople(last, item) {
+  if (!last) return;
+  item.doers = last.doers.map(({ who, by }) => newDoer(who, by));
+  item.witnesses = [...last.witnesses];
+}
+
+/**
+ * A pair's debrief (SK-AK): a skill is done by whoever was on care, the mentee supervised by the
+ * mentor, the mentor watched by the mentee.
+ */
+export function setDebriefPeople(draft, item) {
+  const other = draft.people[0].id;
+  const [doer, watcher] = draft.crew === 'offsider' ? [other, ME] : [ME, other];
+  const doerIsMentee = (doer === ME) === (draft.debrief.side === 'mentee');
+  Object.assign(item, { doers: [], witnesses: [] });
+  setPart(item, doer, doerIsMentee ? `${PART.DID}:${watcher}` : PART.DID);
+  if (!doerIsMentee) setPart(item, watcher, PART.WITNESSED);
+}
+
+/** Changes one person's attempts at a skill by `step`, between 1 and the most allowed. */
+export function stepAttempts(doer, step) {
+  doer.attempts = Math.min(MAX_SKILL_ATTEMPTS, Math.max(1, doer.attempts + step));
 }
 
 /* ---------- Medicines (SK-G) ---------- */
@@ -398,13 +366,6 @@ export function addMedicine(medicineId, indication) {
   });
 }
 
-/** Adds a saved medicine again (Repeat last): by its indication, or its card if renamed since. */
-export function addSavedMedicine(medicine) {
-  const found = savedChoice(doseLevel(), medicine);
-  if (found) addMedicine(found.drug.medicineId, found.choice.indication);
-  else addOtherMedicine(medicine.medicine);
-}
-
 /** Adds a medicine typed by hand: an indication outside the guidelines (SK-G). */
 export function addOtherMedicine(name) {
   if (!name.trim()) return;
@@ -468,6 +429,19 @@ export function writeEntry(entryId, note) {
 }
 
 /**
+ * The draft's skills as they count for you (yourView): what the tracker reads. Only a Job has
+ * other people, and a verbal scenario's skills are talked through, with no attempts.
+ */
+export function countedSkills(draft) {
+  return draft.skills.map((item) => {
+    if (draft.type === ENTRY_TYPE.SCENARIO) return { ...item, attempts: 0, success: false };
+    if (draft.type === ENTRY_TYPE.JOB) return { ...item, ...yourView(item) };
+    const { attempts, success } = item.doers.find((doer) => doer.who === ME) || newDoer(ME);
+    return { ...item, attempts, success, level: '', by: ME };
+  });
+}
+
+/**
  * Saves the draft as an entry: the synced part to the database, a Job's patient details to this
  * phone, and the new guidelines to learn to Learn next (SK-I, SK-AL). Returns the number of
  * guidelines that did not fit in Learn next.
@@ -477,17 +451,19 @@ export function saveDraft() {
   const guidelineIds = linkedGuidelineIds(draft);
   draft.guidelines = guidelineIds.map((id) => ({ id, ...guidelineFlags(draft, id) }));
   const entryId = draft.entryId || newEntryId(Date.now(), Math.random);
-  const record = syncedRecord({ ...draft, learnGuidelines: learnGuidelineIds(draft) });
+  const record = syncedRecord({
+    ...draft,
+    skills: countedSkills(draft),
+    learnGuidelines: learnGuidelineIds(draft),
+  });
   writeEntry(entryId, JSON.stringify(record));
   savePatient(entryId, draft.type === ENTRY_TYPE.JOB ? { ...draft.patient } : null);
   const missed = addNewToLearn(draft);
-  // Practice and scenarios can go in the learning log, if the learner wants (SK-AB).
-  state.skillsLearningOffer = draft.type === ENTRY_TYPE.JOB || draft.entryId ? null : { entryId };
   state.skillDraft = null;
   lastSaved = {
     entryId,
     record,
-    before: draft.savedPartner || null,
+    before: draft.savedPeople,
     sharedJobId: draft.sharedJobId,
   };
   return missed;
@@ -496,7 +472,7 @@ export function saveDraft() {
 let lastSaved = null;
 
 /**
- * The entry saveDraft saved last: { entryId, record, before (its second person when opened),
+ * The entry saveDraft saved last: { entryId, record, before (its people when opened),
  * sharedJobId (when it was a job someone else logged with this person) }, or null.
  */
 export const lastSavedEntry = () => lastSaved;
@@ -510,9 +486,9 @@ export function markCheckSent(entryId, time) {
   writeEntry(entryId, JSON.stringify(record));
 }
 
-/* ---------- The learner's own settings: practice targets (SK-Z) and the learning target ---------- */
+/* ---------- The learner's own settings: practice targets (SK-Z) ---------- */
 
-/** The learner's log settings: { targets, learningTarget }. */
+/** The learner's log settings: { targets }. */
 export const logSettings = () =>
   parseLogSettings((state.entries[SKILL_LOG_SETTINGS_ID] || {}).n || '');
 

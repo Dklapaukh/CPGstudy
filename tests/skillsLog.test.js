@@ -11,13 +11,7 @@ import {
   syncedRecord,
   parseRecord,
   logEntriesFrom,
-  lastSupervised,
-  isSupervised,
-  isMentoring,
-  lastMentoring,
-  doneBy,
   skillActivity,
-  typeTotals,
   needsAttention,
   timeAgo,
   recentIds,
@@ -33,11 +27,18 @@ import {
   entriesPerMonth,
   skillNumbers,
   percentOf,
-  metGuidelines,
-  caseMixGaps,
   identifierReason,
+  guidelineActivity,
+  matchingEntries,
+  parseLogSettings,
+  logSettingsNote,
 } from '../src/skillsLog.js';
-import { SKILL_LOG_ENTRY_PREFIX, ENTRY_TYPE, AVERAGE_MONTH_MS } from '../src/constants.js';
+import {
+  SKILL_LOG_ENTRY_PREFIX,
+  ENTRY_TYPE,
+  AVERAGE_MONTH_MS,
+  MAX_ENTRY_NOTE_LENGTH,
+} from '../src/constants.js';
 
 const guidelines = flattenGuidelines(guidelineData);
 const DAY = 24 * 60 * 60 * 1000;
@@ -85,7 +86,7 @@ test('a new entry id has the prefix and fits the database limit', () => {
   );
 });
 
-test('a Job keeps its skills, medicines and supervision but never the patient (SK-K, AC-J)', () => {
+test('a Job keeps its skills and medicines but never the patient (SK-K, AC-J)', () => {
   const draft = draftWith({
     skills: [{ id: 'iv', attempts: 2, success: true, complication: '' }],
     meds: [
@@ -95,13 +96,6 @@ test('a Job keeps its skills, medicines and supervision but never the patient (S
   });
   const record = syncedRecord(draft);
   assert.equal('role' in record, false, 'no job titles since AC-J');
-  assert.equal('supervised' in record, false, 'kept only when on');
-  assert.equal(syncedRecord({ ...draft, supervised: true }).supervised, true);
-  assert.equal(
-    'supervised' in syncedRecord({ ...draft, supervised: true, type: ENTRY_TYPE.SIMULATION }),
-    false,
-    'a Job only',
-  );
   assert.equal(record.crew, 'oncare');
   assert.equal(record.skills[0].id, 'iv');
   assert.deepEqual(
@@ -167,19 +161,7 @@ test('entries read back newest first; deleted or foreign notes are skipped', () 
     list.map((entry) => entry.entryId),
     [`${SKILL_LOG_ENTRY_PREFIX}b`, `${SKILL_LOG_ENTRY_PREFIX}a`],
   );
-  assert.equal(lastSupervised(list), true, 'as the newest Job had it');
-  assert.equal(lastSupervised([]), false);
   assert.equal(parseRecord(''), null);
-});
-
-test('working under supervision: the switch, or a Graduate or Supervised entry from before (AC-J)', () => {
-  const job = { type: ENTRY_TYPE.JOB };
-  assert.equal(isSupervised({ ...job, supervised: true }), true);
-  assert.equal(isSupervised({ ...job, role: 'graduate' }), true, 'saved before AC-J');
-  assert.equal(isSupervised({ ...job, role: 'supervised' }), true);
-  assert.equal(isSupervised({ ...job, role: 'icp' }), false);
-  assert.equal(isSupervised({ ...job }), false);
-  assert.equal(isSupervised({ type: ENTRY_TYPE.SIMULATION, role: 'graduate' }), false);
 });
 
 /** Log entries made from [type, days ago, skill ids]. */
@@ -190,24 +172,18 @@ const logOf = (rows) =>
     skills: ids.map((id) => ({ id })),
   }));
 
-test('the tracker counts each type apart and keeps the last real use (SK-J)', () => {
+test('the tracker keeps when each skill was last used and simulated (SK-J, SK-AW)', () => {
   const log = logOf([
     [ENTRY_TYPE.JOB, 2, ['io']],
     [ENTRY_TYPE.SIMULATION, 1, ['io', 'bvm']],
     [ENTRY_TYPE.SCENARIO, 0, ['io']],
   ]);
   const activity = skillActivity(log);
-  assert.deepEqual(activity.io.counts, {
-    job: 1,
-    scenario: 1,
-    sim: 1,
-    supervised: 0,
-    witnessed: 0,
-  });
+  assert.equal(activity.io.lastUsed, NOW - 2 * DAY);
+  assert.equal(activity.io.lastSimulated, NOW, 'verbal and manikin count the same (SK-AW)');
   assert.equal(activity.io.lastAny, NOW);
   assert.equal(activity.io.lastReal, NOW - 2 * DAY);
   assert.equal(activity.bvm.lastReal, 0);
-  assert.deepEqual(typeTotals(log), { job: 1, scenario: 1, sim: 2 });
 });
 
 test('nudges: nothing for 3 months, or no real use for 6, longest first (SK-N)', () => {
@@ -293,10 +269,9 @@ test('a level is kept; supervised on a Job counts as done, witnessed as practice
     ]),
   ];
   const iv = skillActivity(entries).iv;
-  assert.deepEqual(iv.counts, { job: 1, scenario: 0, sim: 0, supervised: 1, witnessed: 1 });
+  assert.equal(iv.lastUsed, NOW - 3 * DAY, 'used: only when you did it (SK-AW)');
   assert.equal(iv.lastReal, NOW - DAY, 'supervising it counts as doing it on a patient');
   assert.equal(iv.lastPractice, NOW - DAY);
-  assert.deepEqual(typeTotals(entries), { job: 2, scenario: 0, sim: 1 }, 'witnessed is practice');
   assert.equal(levelName('supervisor'), 'I supervised it');
   assert.equal(levelName('observed'), 'Witnessed');
   const witnessedOnly = skillActivity([entries[1]]).iv;
@@ -304,26 +279,63 @@ test('a level is kept; supervised on a Job counts as done, witnessed as practice
   assert.equal(witnessedOnly.lastAny, NOW - 2 * DAY, 'but it counts for recency');
 });
 
-test('who did a skill and the Mentoring switch are kept (owner, 21 Dec 2026)', () => {
-  const draft = draftWith({
-    crew: 'offsider',
-    mentoring: false,
-    supervised: true,
-    skills: [
-      { id: 'iv', attempts: 1, success: true, level: 'observed', by: 'other' },
-      { id: 'ecg', attempts: 1, success: true, level: '', by: 'me' },
-    ],
-  });
-  const record = syncedRecord(draft);
-  assert.equal(record.skills[0].by, 'other');
-  assert.equal('by' in record.skills[1], false, 'done by me is left out');
-  assert.equal(record.mentoring, false, 'kept when off, as an older offsider entry counts as on');
-  assert.equal(record.supervised, undefined, 'Supervised is the on care switch only');
-  assert.equal(isMentoring(record), false);
-  assert.equal(isMentoring({ type: ENTRY_TYPE.JOB, crew: 'offsider' }), true, 'older: SK-E');
-  assert.equal(doneBy({ level: 'supervisor' }), 'other', 'older: supervised means the other did');
-  assert.equal(doneBy({ level: 'own' }), 'me');
-  assert.equal(lastMentoring([{ ...record, type: ENTRY_TYPE.JOB }]), false);
+test('others on a Job are kept with who did each skill; one not yours does not count (SK-AW)', () => {
+  const people = [{ id: 'user-kim', name: 'Kim' }];
+  const doers = [{ who: 'user-kim', by: '', attempts: 1, success: true }];
+  const skill = {
+    id: 'iv',
+    attempts: 1,
+    success: true,
+    level: '',
+    by: 'other',
+    doers,
+    witnesses: [],
+  };
+  const record = syncedRecord(draftWith({ people, skills: [skill] }));
+  assert.deepEqual(record.people, people);
+  assert.deepEqual(record.skills[0].doers, [[1, -1, 1, 1]]);
+  assert.deepEqual(skillActivity([record]), {}, 'Kim’s alone');
+  assert.deepEqual(skillNumbers([record]), []);
+  const alone = syncedRecord(draftWith({ skills: [{ ...skill, by: 'me' }] }));
+  assert.equal('people' in alone, false);
+  assert.equal('doers' in alone.skills[0], false, 'on your own, as short as before');
+  const older = parseRecord(JSON.stringify({ type: 'job', skills: [], partner: people[0] }));
+  assert.equal(older.people[0].name, 'Kim', 'an older entry’s second person');
+});
+
+test('a long Job with several people stays inside an entry (SK-AW)', () => {
+  const people = [1, 2, 3].map((n) => ({
+    id: `3f2c9a10-55aa-4b7e-9c1d-00000000000${n}`,
+    name: `Person ${n}`,
+  }));
+  const doers = people.map(({ id }) => ({ who: id, by: 'me', attempts: 1, success: true }));
+  const skills = skillsList.slice(0, 20).map(({ id }) => ({
+    id,
+    attempts: 1,
+    success: true,
+    level: 'supervisor',
+    by: 'other',
+    doers,
+    witnesses: [],
+  }));
+  const note = JSON.stringify(syncedRecord(draftWith({ people, skills })));
+  assert.ok(note.length < MAX_ENTRY_NOTE_LENGTH, `${note.length} characters`);
+});
+
+test('entries are found by every word typed, in their skills and people (SK-AW)', () => {
+  const entries = [{ names: ['IV cannulation', 'Kim Ngata'] }, { names: ['12-lead ECG', 'Kim'] }];
+  const found = (text) => matchingEntries(entries, text, (entry) => entry.names).length;
+  assert.equal(found(''), 2);
+  assert.equal(found('kim'), 2);
+  assert.equal(found('KIM cannul'), 1);
+  assert.equal(found('kim splint'), 0);
+});
+
+test('the log settings keep what a hidden feature saved (the learning log’s target)', () => {
+  const settings = parseLogSettings('{"targets":{"iv":3,"io":5},"learningTarget":{"hours":20}}');
+  assert.deepEqual(settings.targets, { iv: 3 }, 'only periods on offer');
+  assert.deepEqual(JSON.parse(logSettingsNote(settings)).learningTarget, { hours: 20 });
+  assert.deepEqual(parseLogSettings('not json').targets, {});
 });
 
 test('a practice target is due after its months, and at once when never practised (SK-Z)', () => {
@@ -380,18 +392,16 @@ test('stats: entries in range, per month, success and first-attempt success (SK-
   assert.equal(percentOf(0, 0), '–');
 });
 
-test('case-mix gaps: guidelines never met on a Job or in a Scenario (SK-AC)', () => {
+test('guidelines: used on a Job, talked through in a scenario or Simulation, or neither (SK-AW)', () => {
   const entries = [
     entryOf(ENTRY_TYPE.JOB, NOW, [], { guidelines: [{ id: 'cpg-3-14' }] }),
-    entryOf(ENTRY_TYPE.SCENARIO, NOW, [], { guidelines: [{ id: 'cpg-2-5' }] }),
+    entryOf(ENTRY_TYPE.SCENARIO, NOW - DAY, [], { guidelines: [{ id: 'cpg-3-14' }] }),
     entryOf(ENTRY_TYPE.SIMULATION, NOW, [], { guidelines: [{ id: 'cpg-9-2' }] }),
   ];
-  const met = metGuidelines(entries);
-  assert.deepEqual(
-    caseMixGaps(['cpg-2-5', 'cpg-3-14', 'cpg-9-2', 'cpg-1-1'], met, ['cpg-1-1']),
-    ['cpg-9-2'],
-    'manikin practice is not meeting a case',
-  );
+  const met = guidelineActivity(entries);
+  assert.deepEqual(met.get('cpg-3-14'), { used: NOW, talked: NOW - DAY });
+  assert.deepEqual(met.get('cpg-9-2'), { used: 0, talked: NOW });
+  assert.equal(met.has('cpg-1-1'), false);
 });
 
 test('text that may identify someone is caught; clinical text is not (SK-AD)', () => {

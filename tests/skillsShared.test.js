@@ -118,14 +118,14 @@ test('a job someone logged with you waits for you to check and add it', async ()
   assert.equal($('.skills-entry'), null, 'nothing is in the log until it is added');
   await tap(withText('.skills-debrief-ask button', 'Check and add'), 60);
   assert.ok($('.skills-log-form'));
-  assert.match($('.skills-basics-section').textContent, /Second person\s*Dana/);
+  assert.match($('.skills-basics-section').textContent, /Also on this\s+job\s*Dana/);
   assert.equal($('[data-action="skills-remove-person"]'), null, 'their job: no ×');
   assert.equal(
     $('[data-action="skills-crew"][aria-pressed="true"]').dataset.crew,
     'oncare',
     'Dana was the offsider, so Alex was on care',
   );
-  assert.equal($('[data-action="skills-supervised"]').getAttribute('aria-checked'), 'true');
+  assert.equal($('[data-skills-part="me"]').value, 'did:user-dana', 'Dana supervised Alex');
   await tap($('[data-action="skills-save"]'), 60);
   assert.deepEqual(callsOf('answer_shared_job'), [{ job: 'offer-1', answer: 'added' }]);
   assert.deepEqual(callsOf('share_job'), [], 'never offered back to Dana');
@@ -133,47 +133,53 @@ test('a job someone logged with you waits for you to check and add it', async ()
   assert.equal($('.skills-debrief-ask'), null);
 });
 
-test('the second person is found by name or whole email, and saving offers them their copy', async () => {
+test('people are found by name or whole email, and saving offers each their own copy (SK-AW)', async () => {
   await tap($('[data-action="skills-log-new"]'));
   await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
-  assert.match($('.skills-picker-page h1').textContent, /The second person/);
+  assert.match($('.skills-picker-page h1').textContent, /Add someone on this job/);
   assert.ok(withText('[data-action="skills-pick-person"]', 'Kim'), 'linked people listed');
   await search('#skills-person-search', 'sam@example.nz');
   assert.equal($('[data-action="skills-pick-person"]'), null, 'no linked Sam');
   await tap($('[data-action="skills-find-email"]'), 60);
   await tap(withText('[data-action="skills-pick-person"]', 'Sam'));
   assert.ok($('.skills-log-form'), 'back on the form');
-  assert.match($('.skills-partner').textContent, /Sam/);
+  assert.match($('.skills-people').textContent, /Sam/);
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
-  assert.deepEqual(
-    $$('[data-action="skills-done-by"]').map((part) => part.textContent.trim()),
-    ['Me', 'Sam'],
-  );
+  await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
+  await tap(withText('[data-action="skills-pick-person"]', 'Kim'));
+  const mine = $('[data-skills-part="me"]');
+  mine.value = 'did:user-sam';
+  mine.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  await sleep(20);
   await tap($('[data-action="skills-save"]'), 60);
-  const [shared] = callsOf('share_job');
-  assert.equal(shared.person, 'user-sam');
-  assert.equal(shared.job.crew, 'offsider', 'Sam was the offsider');
-  assert.equal(shared.job.mentoring, true);
+  const shared = Object.fromEntries(callsOf('share_job').map((call) => [call.person, call]));
+  assert.deepEqual(Object.keys(shared).sort(), ['user-kim', 'user-sam']);
+  assert.notEqual(shared['user-kim'].entry, shared['user-sam'].entry, 'one offer each');
+  const levelFor = (person) => shared[person].job.skills[0].level;
+  assert.equal(levelFor('user-sam'), 'supervisor', 'Sam supervised Alex');
+  assert.equal(levelFor('user-kim'), undefined, 'Kim had no part in it');
   assert.deepEqual(
-    shared.job.skills.map((skill) => [skill.id, skill.level, skill.by]),
-    [['iv', 'supervisor', 'other']],
-    'Alex did it under supervision (remembered from the last Job), so Sam supervised it',
+    shared['user-kim'].job.people.map((person) => person.name),
+    ['Alex', 'Sam'],
   );
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 150);
   const saved = Object.entries(stored)
     .filter(([key]) => key.startsWith(SKILL_LOG_ENTRY_PREFIX))
     .map(([, row]) => (row.n ? JSON.parse(row.n) : null))
-    .filter((record) => record && record.partner && record.partner.id === 'user-sam');
+    .filter(
+      (record) => record && record.people && record.people.some(({ id }) => id === 'user-sam'),
+    );
   assert.equal(saved.length, 1, 'Alex’s own entry names Sam');
 });
 
 test('taking the person off takes the offer back; someone not on the app gets the sign-up link', async () => {
-  await tap(withText('.skills-entry', 'With Sam'));
-  await tap($('[data-action="skills-remove-person"]'));
+  await tap(withText('.skills-entry', 'With Sam, Kim'));
+  await tap($('[data-action="skills-remove-person"][data-person="user-sam"]'));
   await tap($('[data-action="skills-save"]'), 60);
-  assert.equal(callsOf('unshare_job').length, 1);
+  const samsOffer = callsOf('share_job').find((call) => call.person === 'user-sam').entry;
+  assert.deepEqual(callsOf('unshare_job'), [{ entry: samsOffer }], 'only Sam’s goes');
   await tap($('[data-action="skills-log-new"]'));
   await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
   await tap($('[data-action="skills-invite"]'), 60);
@@ -211,7 +217,7 @@ test('a debrief with someone who isn’t a mentor or mentee travels with the job
   assert.equal($('[data-skills-text="debrief-note"]').value, 'Long carry out', 'kept in my log');
 });
 
-test('a debrief of your own, with no second person, is enough to save a Job (SK-AT)', async () => {
+test('a debrief of your own, with nobody else on it, is enough to save a Job (SK-AT)', async () => {
   location.hash = 'skills';
   await new Promise((done) => setTimeout(done, 40));
   await tap($('[data-action="skills-log-new"]'));

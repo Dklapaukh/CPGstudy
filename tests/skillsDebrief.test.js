@@ -108,6 +108,17 @@ const pressed = (selector) =>
     .filter((element) => element.getAttribute('aria-pressed') === 'true')
     .map((element) => element.textContent.trim());
 
+/** What each person did for each skill, by the selects on the form. */
+const parts = () => $$('[data-skills-part]').map((select) => select.selectedOptions[0].textContent);
+
+/** Sets a person's part in the skill at `index`. */
+async function setPartOf(index, who, value) {
+  const select = $(`[data-skills-part="${who}"][data-index="${index}"]`);
+  select.value = value;
+  select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  await sleep(20);
+}
+
 /** Types into a text box. */
 function typeInto(box, text) {
   box.value = text;
@@ -151,7 +162,12 @@ test('the mentee adds their patient details on the phone; nothing shared changes
   await tap(withText('.skills-debrief-ask button', 'Add patient details'), 80);
   assert.equal($('.skills-form__title').textContent, 'Debrief with Dana');
   assert.deepEqual(pressed('[data-action="skills-crew"]'), ['On care'], 'Kim was on care');
-  assert.deepEqual(pressed('[data-action="skills-done-by"]'), ['Me', 'Dana']);
+  assert.deepEqual(parts(), [
+    'Did it, supervised by Dana',
+    'Supervising',
+    'Witnessed it',
+    'Did it',
+  ]);
   assert.equal($('[data-skills-text="debrief-note"]').value, 'Chest pain, STEMI');
   assert.match($('.skills-check').textContent, /Confirmed by Dana/);
   await tap($('[data-action="skills-patient"][data-field="ageBand"][data-value="65-plus"]'));
@@ -184,8 +200,8 @@ test('a new debrief from Mentoring: done by either, saved once for both, waits f
   await tap($('[data-action="skills-toggle-skill"][data-skill="io"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="cpr"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
-  await tap($$('[data-action="skills-done-by"][data-by="other"]')[1]);
-  assert.deepEqual(pressed('[data-action="skills-done-by"]'), ['Me', 'Dana']);
+  await setPartOf(1, DANA, 'did');
+  await setPartOf(1, 'me', 'witnessed');
   const box = $('[data-skills-text="debrief-note"]');
   box.value = 'Arrest at the gym';
   box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
@@ -201,10 +217,10 @@ test('a new debrief from Mentoring: done by either, saved once for both, waits f
   assert.equal(posted.body.kind, 'debrief');
   assert.equal(posted.body.done, false, 'a mentee’s debrief waits for the mentor');
   assert.deepEqual(
-    posted.body.body.log.skills.map((skill) => [skill.id, skill.by]),
+    posted.body.body.log.skills.map(({ id, doers }) => [id, doers[0].who, doers[0].by]),
     [
-      ['io', 'mentee'],
-      ['cpr', 'mentor'],
+      ['io', 'mentee', 'mentor'],
+      ['cpr', 'mentor', ''],
     ],
   );
   assert.deepEqual(posted.body.body.notes, [
@@ -221,13 +237,13 @@ test('the new debrief is in the mentee’s own log: IO done, CPR observed', asyn
   assert.match(newest.textContent, /IO access, CPR/);
   assert.match(newest.textContent, /Debrief with Dana/);
   assert.doesNotMatch(newest.textContent, /Confirmed/);
-  await tap(withText('.skills-menu-row', 'All skills and techniques'));
-  assert.match(
-    withText('.skills-row', 'CPR').textContent,
-    /practised/i,
-    'watched: practice (SK-Y)',
-  );
-  await tap($('[data-action="skills-page"][data-page=""]'));
+  location.hash = 'skills/skills';
+  await sleep(40);
+  const row = (name) => withText('.skills-table--when tr', name).textContent;
+  assert.match(row('IO access'), /today/, 'done by you');
+  assert.doesNotMatch(row('CPR'), /today/, 'witnessed is not used (SK-AW)');
+  location.hash = 'skills';
+  await sleep(40);
 });
 
 test('a debrief deleted in the form goes from the mentoring space and the log', async () => {
@@ -304,23 +320,23 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
   await tap(withText('[data-action="skills-pick-person"]', 'Dana'));
   assert.equal($('[data-action="skills-debriefing"]').getAttribute('aria-checked'), 'false');
-  assert.ok($('[data-action="skills-supervised"]'), 'a plain Job until shared');
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="cpr"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
-  await tap($$('[data-action="skills-done-by"][data-by="other"]')[1]);
+  await setPartOf(1, 'me', 'witnessed');
+  await setPartOf(1, DANA, 'did');
   await tap($('[data-action="skills-debriefing"]'), 60);
   assert.deepEqual(sections(), fromMentoring, 'the same sections in the same order');
-  assert.equal($('.skills-basics-section').textContent.replace(/\s+/g, ' '), basics);
-  assert.equal($$('[data-action="skills-how"]').length, 1, 'How for the mentee’s own skill only');
+  assert.match(basics, /Also on this job\s*Dana/);
+  assert.match($('.skills-basics-section').textContent, /Saved for both of you/);
   typeInto($('[data-skills-text="debrief-note"]'), 'Fall at home');
   typeInto($('[data-skills-text="notes"]'), 'Good handover');
   // Not shared, then shared again: a plain Job between, and what was typed stays.
   await tap($('[data-action="skills-debriefing"]'), 60);
-  assert.ok($('[data-action="skills-supervised"]'), 'a plain Job again');
+  assert.match($('.skills-basics-section').textContent, /asked to add it/, 'a plain Job again');
   assert.equal($('[data-skills-text="debrief-note"]').value, 'Fall at home');
-  assert.equal(state.skillDraft.skills[1].level, 'observed', 'the other person’s skill: witnessed');
+  assert.deepEqual(state.skillDraft.skills[1].witnesses, ['me'], 'who did what stays');
   await tap($('[data-action="skills-debriefing"]'), 60);
   assert.equal($('[data-skills-text="debrief-note"]').value, 'Fall at home');
   await tap($('[data-action="skills-save"]'), 80);

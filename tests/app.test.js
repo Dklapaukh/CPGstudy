@@ -105,7 +105,7 @@ test('an account with progress shows 14 sections and 180 guidelines with counts'
   await sleep(30);
   assert.equal($('.guideline-of-day'), null, 'done: the ring is back');
   assert.match($('.progress-legend').textContent, /0 of 180 done/);
-  assert.match($('.app-title').textContent, /^CPG Study/);
+  assert.match($('.app-title').textContent, /^Study and Skills Tracker/);
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Guidelines');
 });
 
@@ -1458,7 +1458,7 @@ test('the Settings screen changes the appearance and sets the review days with t
   assert.equal(group('Appearance'), null);
   group('Roster').open = true;
   await sleep(10);
-  group('Revisit after Done').open = true;
+  group('Bring back Done guidelines').open = true;
   await sleep(10);
   assert.equal(group('Roster').open, false, 'only one group open at a time');
   const page = dom.window.document.documentElement.dataset;
@@ -1483,8 +1483,9 @@ test('the Settings screen changes the appearance and sets the review days with t
     ['Appearance', 'Study', 'People', 'Account'],
     'the sections, in order',
   );
+  assert.ok(group('Roster').closest('#settings-account'), 'the roster is under Account (SR-H)');
   assert.equal(
-    $('[aria-label="Revisit after Done"] .settings-group__value').textContent,
+    $('[aria-label="Bring back Done guidelines"] .settings-group__value').textContent,
     'Off',
     'a row shows its value',
   );
@@ -1506,7 +1507,11 @@ test('the Settings screen changes the appearance and sets the review days with t
   assert.equal($('#review-days-button').textContent.trim(), 'Off');
   click($('#review-days-button'));
   assert.equal($('#review-days-button').getAttribute('aria-expanded'), 'true');
-  assert.equal(group('Revisit after Done').open, true, 'a redraw keeps the open group open');
+  assert.equal(
+    group('Bring back Done guidelines').open,
+    true,
+    'a redraw keeps the open group open',
+  );
   const wheel = $('#review-days-wheel');
   assert.equal(wheel.getAttribute('aria-valuenow'), '0');
   const press = (key) =>

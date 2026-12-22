@@ -102,3 +102,12 @@ Owner, 10 Dec 2026:
   answers stay green; the tab bar and guideline pages keep their own colours. Replaces NV-B's order.
 - AC-A (Claude, 12 Dec 2026, from a whole-app check): a shared link opened on a new phone keeps
   its screen; the demo used to clear the address and show the list.
+
+Owner, 22 Dec 2026:
+
+- NV-R: the phone's Back takes the person "back to the previous screen", everywhere
+  (`src/screenTrail.js`). A "‹" link goes back rather than adding a step, so Back never returns to a
+  screen just left; Skills pages and Mentoring sections have their own addresses; Back closes a
+  search page, question box, comment panel or celebration first; during a round it is End (asking
+  first when there are answers). A web app cannot change the phone's Home button.
+- NV-S: the app is the "Study and Skills Tracker" (`APP_NAME`), "Study + Skills" under its icon.

@@ -3,10 +3,10 @@
  * General, in this order: appearance; the practice level (ATP, PL-A, shared with the Medicines
  * quiz and Medicine test); how many days after
  * Complete a guideline is marked for review (a button showing the days, which opens a wheel
- * like the iPhone's, so scrolling the page never turns it); streak days off; the Guideline of the
- * day reminder (reminderView.js); mentors; links to
- * the staff pages for those with a role; the account or tracker last. Its Data tab (#stats)
- * shows the study stats (dataView.js); the streak days off group is in daysOffView.js.
+ * like the iPhone's, so scrolling the page never turns it); practice targets
+ * (skillsExtrasView.js); the Guideline of the day reminder (reminderView.js); mentors; links to
+ * the staff pages for those with a role; the account or tracker, with the roster, last. Its Data tab (#stats)
+ * shows the study stats (dataView.js); the roster group is in daysOffView.js.
  * The listeners are attached here, so this file is self-contained. Depends on state.js,
  * settingsState.js, theme.js, logic.js, dataView.js, daysOffView.js, reminderView.js,
  * mentorEvents.js,
@@ -20,6 +20,7 @@ import { aiNoticeHtml } from './templates.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
 import { reminderHtml, attachReminder } from './reminderView.js';
+import { targetsGroupHtml } from './skillsExtrasView.js';
 import { mentorsGroupHtml, loadMentorsOnce } from '../mentorEvents.js';
 import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
@@ -52,8 +53,8 @@ const dayText = (days) => (days === 0 ? 'Off' : `${days} ${days === 1 ? 'day' : 
 /** The sentence under the wheel saying what the chosen days do. */
 function summaryText(days) {
   return days === 0
-    ? 'Complete guidelines stay Complete.'
-    : `Complete guidelines go back to Needs review ${dayText(days)} after they were marked.`;
+    ? 'Off: guidelines you mark Done stay Done.'
+    : `${dayText(days)} after you mark a guideline Done, it moves back to To revisit, so you know to read it again.`;
 }
 
 /** The scrolling wheel of day choices. */
@@ -82,7 +83,8 @@ function nameCardHtml(kind) {
 
 /**
  * Account, always open (SR-A): the name card, then its actions as rows. A Supabase account signs
- * out; any other tracker (the demo) can be switched.
+ * out; any other tracker (the demo) can be switched. The roster is here too, as it is about the
+ * person (SR-H).
  */
 function trackerGroupHtml() {
   const actions = state.isAccount
@@ -94,7 +96,7 @@ function trackerGroupHtml() {
   return settingsSectionHtml(
     'account',
     state.isAccount ? 'Account' : 'Tracker',
-    nameCardHtml(kind) + settingsCardHtml(actions),
+    nameCardHtml(kind) + settingsCardHtml(daysOffHtml() + actions),
   );
 }
 
@@ -116,9 +118,9 @@ function reviewDaysHtml(days) {
         id="review-days-done">Done</button>`
     : '';
   return settingsGroupHtml(
-    'Revisit after Done',
-    `<div class="settings-row"><span id="review-days-label">Mark to revisit this long after
-      Done</span>
+    'Bring back Done guidelines',
+    `<div class="settings-row"><span id="review-days-label">Move a Done guideline back to To
+      revisit after</span>
       <button class="settings-switch-button" type="button" id="review-days-button"
         aria-expanded="${wheelOpen}" aria-controls="review-days-summary">${dayText(days)}</button>
       </div>${wheel}
@@ -186,15 +188,15 @@ function appearanceHtml() {
 
 /**
  * The General tab, in this order: Appearance; Study (practice level, the Medicines quiz's daily
- * amounts, review after, roster, the reminder);
- * People (mentors, staff pages); then the account or tracker, and the AI notice (UR-R).
+ * amounts, bringing back Done guidelines, practice targets, the reminder);
+ * People (mentors, staff pages); then the account or tracker with the roster, and the AI notice (UR-R).
  */
 function generalHtml(days) {
   const study =
     practiceLevelRowHtml() +
     dailyAmountRowsHtml(getQuizSettings()) +
     reviewDaysHtml(days) +
-    daysOffHtml() +
+    targetsGroupHtml() +
     reminderHtml();
   const people = mentorsGroupHtml() + staffLinksHtml();
   return `${appearanceHtml()}

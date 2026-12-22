@@ -7,7 +7,6 @@ import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakSta
 import { state } from './state.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
 import { skillsClickActions, skillsInput, skillsChange } from './skillsEvents.js';
-import { learningClickActions, learningInput, learningChange } from './learningEvents.js';
 import {
   runCodeClickActions,
   runCodeInput,
@@ -20,9 +19,18 @@ import {
   customScenarioInput,
   customScenarioChange,
 } from './customScenarioEvents.js';
-import { renderLearningForm } from './views/learningLogView.js';
 import { renderSkillForm } from './views/skillsView.js';
-import { showLogin, showSignup, returnToTracker, route, refreshScreen } from './navigation.js';
+import {
+  showLogin,
+  showSignup,
+  showOverTracker,
+  SIGN_IN_LAYER,
+  returnToTracker,
+  route,
+  refreshScreen,
+} from './navigation.js';
+import { listenForBackLinks, matchLayer, closeLayer } from './screenTrail.js';
+import { renderSkills } from './views/skillsView.js';
 import { renderList } from './views/listView.js';
 import {
   recordEdit,
@@ -141,8 +149,14 @@ const byId = (id) => document.getElementById(id);
 
 /** Back from Make an account: to the tracker behind it, or else the sign-in screen. */
 function leaveSignup() {
-  if (state.trackerKey) returnToTracker();
+  if (state.trackerKey) leaveSignIn();
   else showLogin();
+}
+
+/** The sign-in screen's own Back: to the tracker behind it. */
+function leaveSignIn() {
+  closeLayer(SIGN_IN_LAYER);
+  returnToTracker();
 }
 
 /* ---------- Guideline list and guideline page ---------- */
@@ -237,9 +251,15 @@ function addGuidelinesToQueue(guidelineIds) {
 }
 
 const addGuidelineToQueue = (button) => addGuidelinesToQueue([button.dataset.id]);
+/** Opens or closes the Learn next screen's picker; Back closes it too. */
+function openQueuePicker(isOpen) {
+  showQueuePicker(isOpen);
+  matchLayer('queue-picker', isOpen, () => showQueuePicker(false));
+}
+
 /** A guideline was tapped in the Learn next screen's picker: closes it and adds the guideline (UR-H). */
 const pickForQueue = (button) => {
-  showQueuePicker(false);
+  openQueuePicker(false);
   addGuidelinesToQueue([button.dataset.guideline]);
 };
 const addAllRelatedToQueue = () => addGuidelinesToQueue(shownRelatedIds());
@@ -454,7 +474,7 @@ const PICKER_SCREENS = {
   'skills-guideline': renderSkillForm,
   'skills-learn': renderSkillForm,
   'skills-person': renderSkillForm,
-  'learning-guideline': renderLearningForm,
+  'skills-entries': renderSkills,
 };
 
 /** Records a guideline picker's search text and redraws its screen once typing has paused. */
@@ -469,11 +489,47 @@ function changePickerSearch(input) {
   );
 }
 
+/* ---------- Back during a round (NV-R) ---------- */
+
+// Each round's layer: whether one is on, and End as its button does it.
+const ROUNDS = {
+  quiz: { isOn: () => Boolean(state.quiz), end: 'quiz-end' },
+  'guideline-quiz': { isOn: () => Boolean(state.guidelineQuiz), end: 'guideline-quiz-end' },
+  'sort-quiz': { isOn: () => Boolean(state.sortQuiz), end: 'sort-end' },
+  'medicine-test': { isOn: () => Boolean(state.medicineTest), end: 'test-end' },
+};
+
+/**
+ * Runs a change to a round, then keeps Back in step: a round started on its own start screen is a
+ * layer over it, and Back there is End (asking first when there are answers, NV-M).
+ */
+function withRoundLayer(name, change) {
+  const round = ROUNDS[name];
+  const wasOn = round.isOn();
+  change();
+  if (wasOn && !round.isOn()) closeLayer(name);
+  else if (!wasOn && round.isOn()) openRoundLayer(name);
+}
+
+/** The layer of the round now on; still on after End asked, it takes its place again. */
+function openRoundLayer(name) {
+  matchLayer(name, true, () => {
+    clickActions[ROUNDS[name].end]();
+    if (ROUNDS[name].isOn()) openRoundLayer(name);
+  });
+}
+
+/** Closes the "Change guideline" picker of Pick the guideline: Back's way out of it. */
+function closeSortPicker() {
+  state.sortPicking = false;
+  renderSortQuizScreen();
+}
+
 /* ---------- Medicines quiz ---------- */
 
 /** Runs a change to the quiz session, then redraws the quiz screen. */
 const changeQuiz = (change) => (element) => {
-  change(element);
+  withRoundLayer('quiz', () => change(element));
   renderQuizScreen();
   showPendingCelebration();
 };
@@ -507,7 +563,7 @@ const SORT_PIECES = '[data-sort-item]';
 const changeGuidelineQuiz =
   (change, toTop = false) =>
   (element, places = placesOf(MOVABLE_CARDS, 'card')) => {
-    change(element);
+    withRoundLayer('guideline-quiz', () => change(element));
     const scrollY = window.scrollY;
     renderGuidelineQuizScreen();
     window.scrollTo(0, toTop || !state.guidelineQuiz ? 0 : scrollY);
@@ -521,7 +577,8 @@ const cardIndexOf = (button) => Number(button.dataset.card);
 const changeSortQuiz =
   (change, toTop = false) =>
   (element, places = placesOf(SORT_PIECES, 'sortItem')) => {
-    change(element);
+    withRoundLayer('sort-quiz', () => change(element));
+    matchLayer('sort-picker', state.sortPicking, closeSortPicker);
     const scrollY = window.scrollY;
     renderSortQuizScreen();
     window.scrollTo(0, toTop || !state.sortQuiz ? 0 : scrollY);
@@ -534,7 +591,7 @@ const changeSortQuiz =
 const changeMedicineTest =
   (change, toTop = false) =>
   (element) => {
-    change(element);
+    withRoundLayer('medicine-test', () => change(element));
     const scrollY = window.scrollY;
     renderMedicineTestScreen();
     window.scrollTo(0, toTop || !state.medicineTest ? 0 : scrollY);
@@ -681,14 +738,13 @@ const dropDraggedPiece = (side, places) =>
 const clickActions = {
   ...accountClickActions,
   ...skillsClickActions,
-  ...learningClickActions,
   ...runCodeClickActions,
   ...customScenarioClickActions,
-  'switch-tracker': () => showLogin(),
-  'show-signup': () => showSignup(),
+  'switch-tracker': () => showOverTracker(showLogin),
+  'show-signup': () => showOverTracker(showSignup),
   'signup-back': leaveSignup,
   'streak-demo-tap': () => demoStreakTap(toggleDemoStreak),
-  'back-to-tracker': returnToTracker,
+  'back-to-tracker': leaveSignIn,
   // A search result found by its text: the link opens the guideline, at the line (UR-L).
   'jump-to-match': (row) => {
     state.searchJump = { id: row.getAttribute('href').slice(1), text: state.searchText };
@@ -704,10 +760,10 @@ const clickActions = {
   'add-all-to-queue': addAllRelatedToQueue,
   'remove-from-queue': removeGuidelineFromQueue,
   'queue-picker-open': () => {
-    showQueuePicker(true);
+    openQueuePicker(true);
     app.querySelector('.queue-picker')?.scrollIntoView?.();
   },
-  'queue-picker-close': () => showQueuePicker(false),
+  'queue-picker-close': () => openQueuePicker(false),
   'queue-pick': pickForQueue,
   'scenario-level': (button) => setScenarioLevel(button.dataset.value),
   'scenario-finish': () => showScenarioDebrief(state.scenarioReturn),
@@ -794,7 +850,7 @@ const clickActions = {
 /** Typing in the search box or in the notes. */
 function handleInput(event) {
   const { target } = event;
-  if (skillsInput(target) || learningInput(target) || runCodeInput(target)) return;
+  if (skillsInput(target) || runCodeInput(target)) return;
   if (customScenarioInput(target)) return;
   if (event.target.id === 'search-input') changeSearchText(event.target);
   if (event.target.dataset.picker) changePickerSearch(event.target);
@@ -808,7 +864,7 @@ function handleInput(event) {
 /** A quiz setting or a picker changed. */
 function handleChange(event) {
   const { target } = event;
-  if (skillsChange(target) || learningChange(target) || runCodeChange(target)) return;
+  if (skillsChange(target) || runCodeChange(target)) return;
   if (customScenarioChange(target)) return;
   if (event.target.dataset.setting) {
     saveQuizSetting(event.target.dataset.setting, event.target.value);
@@ -881,6 +937,7 @@ export function attachEventListeners() {
   );
 
   window.addEventListener('hashchange', route);
+  listenForBackLinks(app);
 
   // The update banner sits outside the app container (see views/updateView.js).
   byId('update-banner').addEventListener('click', (event) => {

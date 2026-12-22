@@ -5,24 +5,21 @@
  * A debrief is a mentoring_items row { id, kind, mentor_id, mentee_id, body, done, created_by,
  * updated_by }; its body is { date, notes: [{ heading, text }], guidelines: [ids], log }: the
  * guidelines are those used; the log's `learn` the guidelines to learn (SK-AL).
- * Depends on skillsLog.js and constants.js.
+ * Each skill keeps who did it, their supervisor and who witnessed it by side of the pair (SK-AW).
+ * Depends on skillsLog.js, skillPeople.js and constants.js.
  */
 import { parseRecord, shortText, learnIds } from './skillsLog.js';
+import { ME, PART, newDoer, setPart, yourView, renamePeople } from './skillPeople.js';
 import {
   DEBRIEF_ENTRY_PREFIX,
   SKILL_LOG_VERSION,
   ENTRY_TYPE,
-  SKILL_LEVELS,
-  SUPERVISOR_LEVEL,
   MAX_SKILL_LOG_NOTES,
   MAX_SKILL_ATTEMPTS,
   SKILLS_DEBRIEF_HASH,
 } from './constants.js';
 
 export const SIDE = { MENTOR: 'mentor', MENTEE: 'mentee' };
-// How a skill the other person did counts for you (SK-AK): a mentor supervised it, a mentee
-// watched it (both count as practice, SK-X, SK-Y).
-const WATCHED_LEVEL = { [SIDE.MENTOR]: SUPERVISOR_LEVEL, [SIDE.MENTEE]: 'observed' };
 // An entry id keeps this many letters of the debrief's id (a uuid), under the 40-letter limit.
 const ID_LETTERS = 24;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -74,18 +71,19 @@ export function dateOfTime(time) {
 
 /**
  * The log a debrief keeps for both people (SK-AK), from the writer's synced record of the form
- * (syncedRecord, a Job). `writerSide` is the writer's side; `doneBy` says per skill whether
- * 'me' (the writer) or 'other' did it. No roles since AC-J (a debrief saved before may hold them).
+ * (syncedRecord, a Job) and the draft's `skills`, whose doers and witnesses are kept by side.
+ * No roles since AC-J (a debrief saved before may hold them).
  */
-export function debriefLog(record, { writerSide, doneBy }) {
+export function debriefLog(record, { writerSide, skills }) {
   const other = otherSide(writerSide);
   const learn = learnIds(record.learn);
   return {
     at: record.at,
     onCare: record.crew === 'offsider' ? other : writerSide,
     skills: record.skills.map((skill, index) => ({
-      ...skill,
-      by: doneBy[index] === 'other' ? other : writerSide,
+      ...(skill.id ? { id: skill.id } : { name: skill.name }),
+      complication: skill.complication,
+      ...renamePeople(skills[index], (who) => (who === ME ? writerSide : other)),
     })),
     meds: record.meds || [],
     guidelines: record.guidelines,
@@ -100,15 +98,49 @@ export function debriefLog(record, { writerSide, doneBy }) {
 }
 
 /**
+ * A debrief's logged skill, checked, as it may have been written by the other person's app: its
+ * doers and witnesses by side. One saved before SK-AW has only `by`: the mentor supervised what
+ * the mentee did, and the mentee watched what the mentor did.
+ */
+export function debriefSkill(skill) {
+  const isSide = (side) => side === SIDE.MENTOR || side === SIDE.MENTEE;
+  const cleanDoer = ({ who, by, attempts, success }) => ({
+    who,
+    by: isSide(by) && by !== who ? by : '',
+    attempts: Math.min(MAX_SKILL_ATTEMPTS, Math.max(1, Math.round(Number(attempts)) || 1)),
+    success: Boolean(success),
+  });
+  const item = {
+    ...(typeof skill.id === 'string' && skill.id
+      ? { id: skill.id }
+      : { name: shortText(skill.name) }),
+    complication: shortText(skill.complication),
+    doers: [],
+    witnesses: [],
+  };
+  if (Array.isArray(skill.doers)) {
+    item.doers = skill.doers.filter((doer) => doer && isSide(doer.who)).map(cleanDoer);
+    item.witnesses = (Array.isArray(skill.witnesses) ? skill.witnesses : []).filter(isSide);
+    return item;
+  }
+  const side = skill.by === SIDE.MENTOR ? SIDE.MENTOR : SIDE.MENTEE;
+  item.doers = [cleanDoer({ ...newDoer(side), ...skill, who: side, by: '' })];
+  if (side === SIDE.MENTEE) item.doers[0].by = SIDE.MENTOR;
+  else setPart(item, SIDE.MENTEE, PART.WITNESSED);
+  return item;
+}
+
+/**
  * True when two debrief bodies differ in anything shared (SK-AK). The roles a debrief saved
- * before AC-J holds are left out, so saving it again never unconfirms it.
+ * before AC-J holds are left out, and skills saved before SK-AW are read as the form reads them,
+ * so saving an older debrief again never unconfirms it.
  */
 export function bodiesDiffer(before, after) {
-  const withoutRoles = (log) => {
+  const comparable = (log) => {
     const { roles, ...rest } = log; // eslint-disable-line no-unused-vars -- left out on purpose
-    return rest;
+    return { ...rest, skills: (rest.skills || []).map(debriefSkill) };
   };
-  const shared = (body) => ({ ...body, log: body.log ? withoutRoles(body.log) : body.log });
+  const shared = (body) => ({ ...body, log: body.log ? comparable(body.log) : body.log });
   return JSON.stringify(shared(before)) !== JSON.stringify(shared(after));
 }
 
@@ -124,21 +156,6 @@ export function debriefBody(log, notes) {
   };
 }
 
-/** A logged skill as an entry keeps it, checked: the debrief was written by someone else. */
-function cleanSkill(skill) {
-  const attempts = Math.min(MAX_SKILL_ATTEMPTS, Math.max(0, Math.round(Number(skill.attempts))));
-  const level = SKILL_LEVELS.some((candidate) => candidate.id === skill.level) ? skill.level : '';
-  return {
-    ...(typeof skill.id === 'string' && skill.id
-      ? { id: skill.id }
-      : { name: shortText(skill.name) }),
-    attempts: Number.isFinite(attempts) ? attempts : 0,
-    success: Boolean(skill.success),
-    complication: shortText(skill.complication),
-    ...(level ? { level } : {}),
-  };
-}
-
 /** When the job was: the log's time, else the debrief's date at midday. */
 function timeOf(item) {
   const time = Number((item.body.log || {}).at);
@@ -147,11 +164,23 @@ function timeOf(item) {
   return ISO_DATE.test(date) ? new Date(`${date}T12:00`).getTime() : 0;
 }
 
+/** A debrief's skill as it counts in the log of the person on `side`; the note is the doer's own. */
+function entrySkill({ doers, witnesses, ...skill }, side) {
+  const toMe = (who) => (who === side ? ME : who);
+  const { by, level, ...view } = yourView(renamePeople({ doers, witnesses }, toMe));
+  return {
+    ...skill,
+    ...view,
+    complication: by === ME ? skill.complication : '',
+    ...(level ? { level } : {}),
+    ...(by === ME ? {} : { by }),
+  };
+}
+
 /**
  * The skills-log record `me` keeps from a debrief (SK-AK), or null when it has no log or `me`
- * is not one of the pair. Skills `me` did are as written; skills the other person did count as
- * supervised (a mentor) or observed (a mentee). A mentee's entry says whether the mentor
- * confirmed it.
+ * is not one of the pair. Each skill counts by what `me` did for it: did, supervised or witnessed
+ * it. A mentee's entry says whether the mentor confirmed it.
  */
 export function entryFromDebrief(item, me) {
   const side = sideOf(item, me);
@@ -163,11 +192,7 @@ export function entryFromDebrief(item, me) {
     type: ENTRY_TYPE.JOB,
     at: timeOf(item),
     crew: log.onCare === side ? 'oncare' : 'offsider',
-    skills: log.skills.map((skill) =>
-      skill.by === side
-        ? cleanSkill(skill)
-        : { ...cleanSkill(skill), complication: '', level: WATCHED_LEVEL[side] },
-    ),
+    skills: log.skills.map((skill) => entrySkill(debriefSkill(skill), side)),
     meds: Array.isArray(log.meds) ? log.meds : [],
     guidelines: Array.isArray(log.guidelines) ? log.guidelines : [],
     debrief: {
@@ -239,22 +264,23 @@ export function debriefGuidelines(item) {
 }
 
 /**
- * The form's fields for a saved debrief, as `me` sees it: { at, crew, skills (each with
- * by 'me' or 'other'), meds, guidelines (used, with their flags), learn (ids), notes (under the
+ * The form's fields for a saved debrief, as `me` sees it: { at, crew, skills (each with its
+ * doers and witnesses, `me` as "me" and the other person by id), meds, guidelines (used, with their flags), learn (ids), notes (under the
  * headings), lesson, extraNotes (Additional notes) }. An older
  * debrief (notes only) gives its date, its guidelines to review as guidelines to learn, and its
  * notes.
  */
 export function debriefFormFields(item, me) {
   const side = sideOf(item, me);
+  const other = side === SIDE.MENTOR ? item.mentee_id : item.mentor_id;
   const log = item.body.log || {};
   const guidelines = Array.isArray(log.guidelines) ? log.guidelines : [];
   return {
     at: timeOf(item),
     crew: !log.onCare || log.onCare === side ? 'oncare' : 'offsider',
-    skills: (Array.isArray(log.skills) ? log.skills : []).map((skill) => ({
-      ...cleanSkill(skill),
-      by: skill.by && skill.by !== side ? 'other' : 'me',
+    skills: (Array.isArray(log.skills) ? log.skills : []).map(debriefSkill).map((skill) => ({
+      ...skill,
+      ...renamePeople(skill, (who) => (who === side ? ME : other)),
     })),
     meds: Array.isArray(log.meds) ? log.meds : [],
     guidelines,

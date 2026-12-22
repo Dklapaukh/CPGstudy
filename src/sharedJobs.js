@@ -1,72 +1,87 @@
 /*
- * Jobs logged with a second person (feature 30, docs/skills-log.md, owner 21 Dec 2026): the
+ * Jobs logged with other people (feature 30, docs/skills-log.md, owner 21 Dec 2026): the
  * writer's Job as the other person sees it, and that copy checked as it comes back. Pure
  * functions, tested in tests/sharedJobs.test.js. A shared job is a shared_jobs row
  * { id, from_name, body, updated_at }: its body is the other person's record, ready to save.
- * Depends on skillsLog.js and constants.js.
+ * Depends on skillsLog.js, skillPeople.js and constants.js.
  */
 import { parseRecord, shortText, learnIds, cleanDebriefNotes } from './skillsLog.js';
 import {
-  ENTRY_TYPE,
-  SKILL_LEVELS,
-  SUPERVISOR_LEVEL,
-  WITNESSED_LEVEL,
-  MAX_SKILL_ATTEMPTS,
-  MAX_SKILL_LOG_NOTES,
-} from './constants.js';
+  ME,
+  peopleForForm,
+  packPeople,
+  renamePeople,
+  yourView,
+  peopleFrom,
+} from './skillPeople.js';
+import { ENTRY_TYPE, MAX_SKILL_LOG_NOTES } from './constants.js';
 
-// The step a skill the other person did gets in their copy when the writer was mentoring them.
-const MENTORED_LEVEL = 'supervised';
-// The longest name kept for the person a job was logged with (as profiles.name).
-const MAX_NAME_LETTERS = 60;
+// Joins an entry's id and a person's part, to offer one entry to several people (SK-AW).
+const OFFER_JOIN = '~';
+const HASH_START = 5381;
+const HASH_STEP = 33;
 // An email address as typed in the second-person search: something@something.something.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** True when the search text is a whole email address, so it can be looked up exactly. */
 export const isEmailAddress = (text) => EMAIL.test(String(text).trim());
 
+/** A short code for a person's id, so an offer's id stays under the database's 40 letters. */
+const codeOf = (id) =>
+  [...id]
+    .reduce((hash, letter) => (hash * HASH_STEP + letter.charCodeAt(0)) >>> 0, HASH_START)
+    .toString(36);
+
 /**
- * The second person as an entry keeps it: { id, name }, with `from: true` when they logged the job
- * and this is the copy they offered (so it is never offered back), or null.
+ * The id an entry's offer to `person` is kept under. The database allows one offer per id, so
+ * each person has their own; someone offered it before several could be keeps the plain one.
  */
-export function partnerOf(value) {
-  if (!value || typeof value.id !== 'string' || !value.id) return null;
+export const offerId = (entryId, person) =>
+  person.first ? entryId : `${entryId}${OFFER_JOIN}${codeOf(person.id)}`;
+
+/** A saved skill with its people packed again and counted as its new owner sees it. */
+function skillFor(skill, people) {
+  const { by, level, ...view } = yourView(skill);
+  const kept = { ...skill, ...view };
+  delete kept.by;
+  delete kept.level;
   return {
-    id: value.id,
-    name: String(value.name || '').slice(0, MAX_NAME_LETTERS),
-    ...(value.from === true ? { from: true } : {}),
+    ...kept,
+    ...(level ? { level } : {}),
+    ...(by === ME ? {} : { by }),
+    ...packPeople(skill, people),
   };
 }
 
 /**
- * The Job `record` (syncedRecord, with who did each skill) as the second person keeps it: their
- * crew position is the other one; on care and supervised becomes the offsider mentoring and back;
- * the skills they did are theirs ("Did it, supervised" when the writer supervised them), and the
- * ones the writer did they supervised (when the writer was supervised) or witnessed. Never the
- * patient, which stays on the writer's phone. `writer` is { id, name }.
+ * The Job `record` (syncedRecord) as `reader`, one of its people, keeps it: the same people, with
+ * the writer in it and themselves as "me", so each skill counts for them by what they did. With
+ * two on the Job their crew position is the other one. Never the patient, which stays on the
+ * writer's phone. `writer` and `reader` are { id, name }.
  */
-export function partnerRecord(record, writer) {
-  const writerMentoring = record.crew === 'offsider' && record.mentoring !== false;
-  const writerSupervised = record.crew !== 'offsider' && record.supervised === true;
-  const theirSkill = (skill) => {
-    const { by, level, ...rest } = skill;
-    if (by === 'other') {
-      return { ...rest, ...(level === SUPERVISOR_LEVEL ? { level: MENTORED_LEVEL } : {}) };
-    }
-    return { ...rest, level: writerSupervised ? SUPERVISOR_LEVEL : WITNESSED_LEVEL, by: 'other' };
+export function copyFor(record, writer, reader) {
+  const { people, skills } = peopleForForm(record);
+  const others = people
+    .filter((person) => person.id !== reader.id)
+    .map(({ id, name }) => ({ id, name }));
+  const theirPeople = [{ id: writer.id, name: writer.name, from: true }, ...others];
+  const rename = (who) => {
+    if (who === ME) return writer.id;
+    return who === reader.id ? ME : who;
   };
+  const isPair = !others.length;
   const copy = {
     v: record.v,
     type: ENTRY_TYPE.JOB,
     at: record.at,
-    crew: record.crew === 'offsider' ? 'oncare' : 'offsider',
-    skills: record.skills.map(theirSkill),
+    crew: isPair && record.crew === 'offsider' ? 'oncare' : 'offsider',
+    people: theirPeople,
+    skills: skills.map((skill) =>
+      skillFor({ ...skill, ...renamePeople(skill, rename) }, theirPeople),
+    ),
     meds: record.meds || [],
     guidelines: record.guidelines || [],
-    partner: { ...partnerOf(writer), from: true },
   };
-  if (writerMentoring) copy.supervised = true;
-  if (record.crew !== 'offsider') copy.mentoring = writerSupervised;
   const learn = learnIds(record.learn);
   if (learn.length) copy.learn = learn;
   if (record.notes) copy.notes = record.notes;
@@ -76,20 +91,19 @@ export function partnerRecord(record, writer) {
   return copy;
 }
 
-/** A skill from someone else's copy, checked: known level, whole attempts, short text. */
-function cleanSkill(skill) {
-  const attempts = Math.min(MAX_SKILL_ATTEMPTS, Math.max(0, Math.round(Number(skill.attempts))));
-  const level = SKILL_LEVELS.some((candidate) => candidate.id === skill.level) ? skill.level : '';
-  return {
-    ...(typeof skill.id === 'string' && skill.id
-      ? { id: skill.id }
-      : { name: shortText(skill.name) }),
-    attempts: Number.isFinite(attempts) ? attempts : 0,
-    success: Boolean(skill.success),
-    complication: shortText(skill.complication),
-    ...(level ? { level } : {}),
-    ...(skill.by === 'other' ? { by: 'other' } : {}),
-  };
+/** A skill from someone else's copy, checked: its name and note cut to fit, its people known. */
+function cleanSkill(skill, people) {
+  const known = typeof skill.id === 'string' && skill.id;
+  const { doers, witnesses } = skill;
+  return skillFor(
+    {
+      ...(known ? { id: skill.id } : { name: shortText(skill.name) }),
+      complication: shortText(skill.complication),
+      doers,
+      witnesses,
+    },
+    people,
+  );
 }
 
 /**
@@ -103,15 +117,17 @@ export function recordFromShared(body) {
     String(value || '')
       .trim()
       .slice(0, MAX_SKILL_LOG_NOTES);
+  const { people, skills } = peopleForForm(record);
   return {
-    ...record,
+    v: record.v,
+    type: record.type,
+    at: record.at,
     crew: record.crew === 'offsider' ? 'offsider' : 'oncare',
-    skills: record.skills.map(cleanSkill),
+    people: peopleFrom(people),
+    skills: skills.map((skill) => cleanSkill(skill, people)),
     meds: Array.isArray(record.meds) ? record.meds : [],
     guidelines: Array.isArray(record.guidelines) ? record.guidelines : [],
-    supervised: record.supervised === true,
-    mentoring: record.mentoring === true,
-    partner: partnerOf(record.partner),
+    learn: record.learn,
     notes: text(record.notes),
     lesson: text(record.lesson),
     debriefNotes: cleanDebriefNotes(record.debriefNotes),
@@ -127,14 +143,14 @@ export function sharedSummary(record, skillName) {
 }
 
 /**
- * The people the second-person search lists for `text`: linked people whose name holds it (all of
- * them when nothing is typed), never the learner. `people` is [{ person, name }].
+ * The people the search lists for `text`: linked people whose name holds it (all of them when
+ * nothing is typed), never those in `taken` (ids). `people` is [{ person, name }].
  */
-export function matchingPeople(people, text, me) {
+export function matchingPeople(people, text, taken) {
   const wanted = String(text).trim().toLowerCase();
   return people.filter(
     (candidate) =>
-      candidate.person !== me &&
+      !taken.includes(candidate.person) &&
       (!wanted ||
         String(candidate.name || '')
           .toLowerCase()

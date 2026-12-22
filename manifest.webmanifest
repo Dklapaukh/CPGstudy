@@ -1,7 +1,7 @@
 {
-  "name": "CPG Study",
-  "short_name": "CPG Study",
-  "description": "Study the EAS Clinical Practice Guidelines.",
+  "name": "Study and Skills Tracker",
+  "short_name": "Study + Skills",
+  "description": "Study the EAS Clinical Practice Guidelines and log your skills.",
   "start_url": "./#activities",
   "scope": "./",
   "display": "standalone",

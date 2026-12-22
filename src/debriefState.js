@@ -3,7 +3,7 @@
  * debrief from the mentoring page, saving it to the pair's mentoring space and to this person's
  * own log, deleting it, and keeping this person's log in step with every debrief of their pairs
  * (the other person's included). The patient details stay on each phone (SK-K).
- * Depends on state.js, supabaseData.js, skillsLog.js, skillsLogState.js, debriefLog.js,
+ * Depends on state.js, supabaseData.js, skillsLog.js, skillPeople.js, skillsLogState.js, debriefLog.js,
  * mentoring/items.js and constants.js.
  */
 import { state } from './state.js';
@@ -15,6 +15,7 @@ import {
   DatabaseRefusedError,
 } from './supabaseData.js';
 import { syncedRecord } from './skillsLog.js';
+import { hasAccount } from './skillPeople.js';
 import {
   startDraft,
   logEntries,
@@ -29,7 +30,7 @@ import {
   newLearnIds,
   doseLevel,
   addNewToLearn,
-  draftMentoring,
+  countedSkills,
 } from './skillsLogState.js';
 import {
   debriefEntryId,
@@ -47,13 +48,7 @@ import {
   parseDebriefAddress,
 } from './debriefLog.js';
 import { debriefHeadings, DEBRIEF_TEMPLATE } from './mentoring/items.js';
-import {
-  ENTRY_TYPE,
-  MESSAGES,
-  DOING_LEVELS,
-  SUPERVISOR_LEVEL,
-  WITNESSED_LEVEL,
-} from './constants.js';
+import { ENTRY_TYPE, MESSAGES } from './constants.js';
 
 const LINKS_ADDRESS = 'rpc/my_mentor_links?select=person,name,relation&order=name';
 const ITEM_FIELDS = 'id,kind,mentor_id,mentee_id,body,done,created_by,updated_by';
@@ -117,10 +112,10 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
   startDraft({ type: ENTRY_TYPE.JOB });
   const draft = state.skillDraft;
   const fields = item ? debriefFormFields(item, state.trackerKey) : null;
-  // The other person is the form's second person, with the debrief open and shared (SK-AS).
+  // The other person is on the Job, with the debrief open and shared (SK-AS).
   const other = side === 'mentor' ? pair.mentee_id : pair.mentor_id;
   Object.assign(draft, {
-    partner: { id: other, name: otherName },
+    people: [{ id: other, name: otherName }],
     debriefOpen: true,
     debriefing: true,
   });
@@ -154,40 +149,25 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
 }
 
 /**
- * How each skill reads once the draft becomes a debrief of the pair (or stops being one, SK-AS):
- * a debrief asks only how the mentee did a skill, and sets how the other person saw it by itself;
- * a plain Job says "I supervised it" or "Witnessed" for a skill the other person did.
- */
-function alignLevels(draft) {
-  draft.skills.forEach((item) => {
-    const isDoing = DOING_LEVELS.includes(item.level);
-    if (draft.debrief) {
-      const doerIsMentee = (item.by !== 'other') === (draft.debrief.side === 'mentee');
-      if (!doerIsMentee || !isDoing) item.level = '';
-    } else if (item.by === 'other') {
-      item.level = draftMentoring(draft) ? SUPERVISOR_LEVEL : WITNESSED_LEVEL;
-    } else if (!isDoing || draft.crew === 'offsider' || !draft.supervised) item.level = '';
-  });
-}
-
-/**
- * Shares the draft's debrief with its second person (SK-AS, SK-AT). With a linked mentor or mentee
- * and a new Job it becomes a debrief of the pair, under the pair's own headings, saved to
- * Mentoring and both logs; with anyone else (or a Job already saved or offered to this person)
- * the notes stay with the entry and travel with the offered job. Resolves '' or why it couldn't.
+ * Shares the draft's debrief with the others on the Job (SK-AS, SK-AT). With a linked mentor or
+ * mentee alone on a new Job it becomes a debrief of the pair, under the pair's own headings, saved
+ * to Mentoring and both logs; with anyone else, or more than one person (or a Job already saved or
+ * offered to this person), the notes stay with the entry and travel with the offered job.
+ * Resolves '' or why it couldn't.
  */
 export async function startDebriefing(draft) {
   const me = state.trackerKey;
-  const partner = draft.partner;
+  const { people } = draft;
+  const [other] = people;
   let headings = DEBRIEF_TEMPLATE;
   let debrief = null;
-  if (!draft.entryId && !partner.from) {
+  if (!draft.entryId && people.length === 1 && hasAccount(other) && !other.from) {
     try {
       const links = await readAllRows(LINKS_ADDRESS, me);
-      const link = links.find((candidate) => candidate.person === partner.id);
+      const link = links.find((candidate) => candidate.person === other.id);
       if (link) {
         const isMentor = link.relation === 'mentee'; // the other person is my mentee
-        const [mentorId, menteeId] = isMentor ? [me, partner.id] : [partner.id, me];
+        const [mentorId, menteeId] = isMentor ? [me, other.id] : [other.id, me];
         const items = await readAllRows(
           `mentoring_items?select=${ITEM_FIELDS}&mentor_id=eq.${encodeURIComponent(mentorId)}` +
             `&mentee_id=eq.${encodeURIComponent(menteeId)}&kind=eq.debrief_headings`,
@@ -199,7 +179,7 @@ export async function startDebriefing(draft) {
           mentorId,
           menteeId,
           side: isMentor ? 'mentor' : 'mentee',
-          otherName: link.name || partner.name || UNNAMED,
+          otherName: link.name || other.name || UNNAMED,
           item: null,
           confirmed: false,
           writer: me,
@@ -210,19 +190,16 @@ export async function startDebriefing(draft) {
       return debriefFailure(error);
     }
   }
-  // The person may have been changed or taken off while the link was read.
-  if (state.skillDraft !== draft || draft.partner !== partner) return '';
+  // The people may have changed while the link was read.
+  if (state.skillDraft !== draft || draft.people !== people) return '';
   const written = draft.debriefNotes.filter((note) => note.text.trim());
   Object.assign(draft, { debriefing: true, debrief, debriefNotes: noteBoxes(written, headings) });
-  if (debrief) alignLevels(draft);
   return '';
 }
 
 /** Stops sharing the debrief: a plain Job again, with what was typed kept in this log only. */
 export function stopDebriefing(draft) {
-  const wasPair = Boolean(draft.debrief);
   Object.assign(draft, { debriefing: false, debrief: null });
-  if (wasPair) alignLevels(draft);
 }
 
 /** The body the draft saves, and whether it differs from the debrief as read. */
@@ -230,10 +207,8 @@ function draftBody(draft) {
   const debrief = draft.debrief;
   draft.guidelines = linkedGuidelineIds(draft).map((id) => ({ id, ...guidelineFlags(draft, id) }));
   const learnGuidelines = learnGuidelineIds(draft);
-  const log = debriefLog(syncedRecord({ ...draft, learnGuidelines }), {
-    writerSide: debrief.side,
-    doneBy: draft.skills.map((item) => item.by),
-  });
+  const record = syncedRecord({ ...draft, skills: countedSkills(draft), learnGuidelines });
+  const log = debriefLog(record, { writerSide: debrief.side, skills: draft.skills });
   const body = debriefBody(log, draft.debriefNotes);
   const changed = !debrief.item || bodiesDiffer(debrief.item.body, body);
   return { body, changed };

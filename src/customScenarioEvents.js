@@ -3,7 +3,7 @@
  * your own form (its boxes, buttons and two ticks), saving a scenario and opening it to run,
  * deleting one, and reading them again when the Scenarios screen opens.
  * Depends on state.js, scenarioEdits.js, scenarioDraft.js, customScenarios.js, supabaseData.js,
- * guidelines.js, askFirst.js, constants.js and the scenario views.
+ * guidelines.js, askFirst.js, screenTrail.js, constants.js and the scenario views.
  */
 import { state } from './state.js';
 import { emptyScenarioDraft, readNewScenario, withScenarioValue } from './scenarioEdits.js';
@@ -18,6 +18,7 @@ import {
 import { SignedOutError, DatabaseRefusedError } from './supabaseData.js';
 import { guidelines } from './guidelines.js';
 import { askFirst } from './askFirst.js';
+import { goBackTo, replaceScreen } from './screenTrail.js';
 import {
   MESSAGES,
   SCENARIOS_HASH,
@@ -48,7 +49,7 @@ const guidelineIdOfNumber = (number) => guidelines.find((guideline) => guideline
 /** Opens Write your own (an account only; the demo keeps nothing, so it shows the list). */
 export function openWriteScenario() {
   if (!state.isAccount) {
-    location.replace(`#${SCENARIOS_HASH}`);
+    replaceScreen(`#${SCENARIOS_HASH}`);
     return;
   }
   if (!state.customDraft) state.customDraft = emptyScenarioDraft();
@@ -118,7 +119,7 @@ async function saveWrittenScenario(button) {
   state.customDraftError = null;
   state.customMadeUp = false;
   state.customSuggest = true;
-  location.hash = `#${SCENARIO_HASH_PREFIX}${id}`;
+  replaceScreen(`#${SCENARIO_HASH_PREFIX}${id}`); // Back leads to the list, not an empty form
 }
 
 /** Deletes one of this account's scenarios for good, after asking, then shows the list. */
@@ -132,7 +133,7 @@ async function deleteWrittenScenario(button) {
     byId('custom-scenario-message').textContent = saveFailure(error);
     return;
   }
-  location.hash = `#${SCENARIOS_HASH}`;
+  goBackTo(`#${SCENARIOS_HASH}`);
 }
 
 /** A form button (Add a patient, Remove these vitals…): changes the draft and redraws. */

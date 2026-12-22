@@ -167,12 +167,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   and stepped; the Guidelines section starts folded with its count; a medicine searched drug
   first, then its indication, is its name and indication with an optional note that syncs, no
   dose (SK-AN); status at hospital only after a transport; Save uploads the entry
-  without the patient (kept on the phone) and ticks Learn next; split per skill and filters; an entry reopens with its patient and deletes everywhere; a finished scenario offers
-  "Log it in Skills", prefilled and talked through. Additions (SK-W to SK-AE): a saved Scenario
-  offers the learning log, which needs a time and shows the APC year's totals, CSV and print; a
-  Job's skills say who did them (Me · the other person); on care opens Supervised (the doing
-  steps for your skills), the offsider opens Mentoring (their skills "I supervised it"); a skill
-  you supervised counts as done, one witnessed as practice, each with its own mark; Repeat last; text that may identify someone is asked about; practice targets
+  without the patient (kept on the phone) and ticks Learn next; All skills lists every skill with when it was used and simulated; entries searched by skill or person; an entry reopens with its patient and deletes everywhere; a finished scenario offers
+  "Log it in Skills", prefilled and talked through. Additions (SK-W to SK-AE): a Job
+  takes several people, each skill saying who did it, their one supervisor and witnesses (SK-AW,
+  `tests/skillPeople.test.js`); a skill
+  you supervised counts as done, one witnessed as practice, text that may identify someone is asked about; practice targets
   are opt-in and show under Worth a refresh; Your numbers and Not met yet open. Layout A (SK-AO): the job then the
   patient, Supervised or Mentoring a switch that slides, How and Outcome in-line lists that start open and fold
   on a pick (SK-AS). The mentoring page
@@ -226,3 +225,5 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   `scenario|<same id>` with its levels and marks it added; Not for the bank asks, then marks it
   declined (`tests/editor.test.js`). Database rules: `npm run check:schema`. By hand on a phone:
   the screens look right.
+- Back (NV-R): from every screen the phone's Back returns to the one before; it closes a search
+  page, question box or comment panel first, and is End during a round.

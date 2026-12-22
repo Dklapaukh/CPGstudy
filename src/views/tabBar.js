@@ -6,7 +6,7 @@
  */
 import { streakButtonHtml } from './streakView.js';
 import { hasMentoringNews, mentoringTabHref } from '../mentorEvents.js';
-import { TAB, ACTIVITIES_HASH, SKILLS_HASH, SETTINGS_HASH } from '../constants.js';
+import { APP_NAME, TAB, ACTIVITIES_HASH, SKILLS_HASH, SETTINGS_HASH } from '../constants.js';
 
 // A standard cog for the Settings button at the right of the top bar.
 const COG_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
@@ -63,7 +63,7 @@ export const settingsLinkHtml = (href) =>
 /** The top bar of a tab home: the title on the left, the streak rat and Settings on the right. */
 export function topBarHtml() {
   return `<div class="top-bar app-top-bar">
-    <p class="app-title">CPG Study<small>EAS Clinical Practice Guidelines</small></p>
+    <p class="app-title">${APP_NAME}<small>EAS Clinical Practice Guidelines</small></p>
     <div class="top-bar__buttons">${streakButtonHtml()}
     ${settingsLinkHtml(`#${SETTINGS_HASH}`)}
     </div></div>`;

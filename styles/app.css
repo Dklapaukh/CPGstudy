@@ -5226,26 +5226,43 @@ div.today-study {
   gap: 1rem;
   padding-bottom: 1.5rem;
 }
-.skills-heading {
+/* The tab's own header, as Mentoring's: a charcoal band with the title, + Log and Settings, so it
+   reads as a tool beside the study app (SK-AW). Dark mode has no band, as Mentoring (MS-L). */
+.skills-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.6rem;
+  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1rem 0.6rem;
+  background: #262d34;
+  color: #fff;
 }
-.skills-heading h1 {
-  flex: 1 1 7rem;
+.skills-header h1 {
+  flex: 1;
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.2rem;
+  font-weight: 800;
 }
-/* The narrowest phones: the title on its own line, its buttons below. */
-@media (max-width: 340px) {
-  .skills-heading h1 {
-    flex-basis: 100%;
-  }
-  .skills-heading {
-    justify-content: flex-start;
-  }
+/* White on the charcoal band; in dark mode, with no band, as elsewhere. */
+.skills-header .skills-log-button {
+  background: #fff;
+  color: #262d34;
+}
+.skills-header .settings-button,
+:root[data-theme='dark'] .skills-header .settings-button {
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+:root[data-theme='dark'] .skills-header {
+  background: var(--colour-surface);
+  color: var(--colour-text);
+}
+.skills-home {
+  padding-top: 1rem;
 }
 .skills-form__title {
   margin: 0.8rem 0 0;
@@ -5276,31 +5293,6 @@ div.today-study {
 }
 .skills-count--scenario {
   color: var(--family-scenarios-text);
-}
-.skills-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-.skills-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.1rem;
-  padding: 0.7rem 0.4rem;
-  border-radius: var(--radius-card);
-  background: var(--colour-surface);
-  box-shadow: var(--shadow-card);
-  border: 1px solid var(--pill-border);
-}
-.skills-tile b {
-  font-size: 1.4rem;
-  color: var(--colour-text);
-}
-.skills-tile span {
-  font-size: 0.8rem;
-  color: var(--colour-muted);
-  text-align: center;
 }
 .skills-label {
   margin: 0 0 0.5rem;
@@ -5374,7 +5366,6 @@ section > .skills-small-button {
   box-shadow: var(--shadow-card);
   border: 1px solid var(--pill-border);
 }
-.skills-row,
 .skills-entry {
   display: flex;
   align-items: center;
@@ -5382,40 +5373,8 @@ section > .skills-small-button {
   padding: 0.65rem 0.9rem;
   border-bottom: 1px solid var(--colour-line);
 }
-.skills-list > li:last-child .skills-entry,
-.skills-row:last-child {
+.skills-list > li:last-child .skills-entry {
   border-bottom: 0;
-}
-.skills-row__name {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-.skills-row__name a {
-  color: inherit;
-}
-.skills-row__counts {
-  display: flex;
-  gap: 0.7rem;
-}
-.skills-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-.skills-row__last {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  color: var(--colour-muted);
-  font-size: 0.75rem;
-  text-align: right;
-}
-.skills-row__last b {
-  color: var(--colour-text);
 }
 .skills-entry {
   width: 100%;
@@ -5496,11 +5455,6 @@ section > .skills-small-button {
   font-weight: 700;
 }
 /* A debrief (SK-AK): the label before "On care" and "Done by" chips, and the Skills home's ask. */
-.skills-chip-label {
-  align-self: center;
-  color: var(--colour-muted);
-  font-size: 0.875rem;
-}
 .skills-debrief-ask {
   margin-bottom: 0.75rem;
 }
@@ -5612,11 +5566,6 @@ section > .skills-small-button {
   font-size: 1.2rem;
   cursor: pointer;
 }
-.skills-small-input {
-  margin-bottom: 0;
-  padding: 0.6rem 0.8rem;
-  background: var(--colour-surface);
-}
 .skills-note {
   margin: 0 0 0.4rem;
   color: var(--colour-muted);
@@ -5635,18 +5584,6 @@ section > .skills-small-button {
   box-shadow: none;
 }
 /* A patient field on one row: its label, then a switch of equal segments (SK-AF). */
-.skills-patient-row {
-  display: grid;
-  grid-template-columns: 3.6rem minmax(0, 1fr);
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.6rem;
-}
-.skills-patient-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--colour-muted);
-}
 .skills-segments {
   display: grid;
   grid-template-columns: repeat(var(--segments), minmax(0, 1fr));
@@ -5769,40 +5706,12 @@ section > .skills-small-button {
 .skills-done-bar .skills-save {
   width: 100%;
 }
-.skills-chip--open {
-  border-style: dashed;
-}
 .skills-picker-drug {
   margin: 1rem 0 0.4rem;
 }
 /* The Guidelines section's heading opens and folds it (SK-V). */
 .skills-fold-heading {
   margin: 0;
-}
-.skills-fold {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  cursor: pointer;
-}
-.skills-fold__chevron {
-  font-size: 1.3rem;
-  transition: transform 0.2s;
-}
-.skills-fold[aria-expanded='true'] .skills-fold__chevron {
-  transform: rotate(90deg);
-}
-.skills-fold[aria-expanded='true'] {
-  margin-bottom: 0.5rem;
 }
 @media (prefers-reduced-motion: reduce) {
   .skills-fold__chevron {
@@ -5814,9 +5723,6 @@ section > .skills-small-button {
 .skills-heading button {
   white-space: nowrap;
 }
-.skills-levels {
-  margin: 0.4rem 0;
-}
 .skills-check {
   display: block;
   margin: 0.2rem 0 0;
@@ -5827,14 +5733,12 @@ section > .skills-small-button {
   margin-top: 1rem;
 }
 .skills-targets,
-.skills-gaps,
 .skills-bars {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.skills-target,
-.skills-gap {
+.skills-target {
   padding: 0.6rem 0;
   border-bottom: 1px solid var(--colour-line);
 }
@@ -5847,11 +5751,6 @@ section > .skills-small-button {
 .skills-target select {
   width: auto;
   max-width: 55%;
-}
-.skills-gap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
 }
 .skills-subheading {
   margin: 0.8rem 0 0.4rem;
@@ -5898,68 +5797,76 @@ section > .skills-small-button {
 .skills-table thead th:first-child {
   text-align: left;
 }
-.skills-learning {
-  margin-top: 1.2rem;
+/* When each skill or guideline was last met (SK-AW): its name, then two narrow columns. */
+.skills-table--when {
+  table-layout: fixed;
+  font-size: 0.9rem;
 }
-.skills-learning p {
-  margin: 0.3rem 0;
+.skills-table--when thead th {
+  position: sticky;
+  top: 0;
+  background: var(--colour-background);
+  font-size: 0.8rem;
 }
-.skills-tiles--two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0.8rem 0;
+.skills-table--when :is(th, td):not(:first-child) {
+  width: 5.6rem;
 }
-.learning-year {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.6rem;
+.skills-table--when th[scope='row'] {
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
-.learning-year small {
+.skills-table--when th[scope='row'] a {
+  display: block;
+  padding: 0.3rem 0;
+  color: inherit;
+}
+.skills-table--when :is(th, td) {
+  border-width: 0 0 1px;
+}
+.skills-table--when th[scope='row'] a {
+  text-decoration: none;
+}
+.skills-table--when small {
+  display: block;
+  color: var(--colour-muted);
+  font-size: 0.75rem;
+}
+.skills-table__never {
   color: var(--colour-muted);
 }
-.learning-target {
-  margin-top: 1rem;
-}
-.learning-target summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  font-weight: 700;
-  cursor: pointer;
-}
-.learning-time {
-  border: 0;
-  padding: 0;
+/* The others on a Job, and each person's part in a skill (SK-AW): a name, then a select. */
+.skills-people {
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.learning-form textarea {
-  resize: vertical;
+.skills-people .skills-item__top {
+  min-height: 44px;
 }
-/* The learning log printed or saved as a PDF: only its table (SK-AB). */
-.learning-print {
-  display: none;
+.skills-part {
+  display: grid;
+  grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
 }
-@media print {
-  body:has(.learning-print) > *:not(#app),
-  #app:has(.learning-print) > *:not(.learning-print) {
-    display: none !important;
-  }
-  .learning-print {
-    display: block;
-    color: #000;
-    font-size: 10pt;
-  }
-  .learning-print table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  .learning-print th,
-  .learning-print td {
-    padding: 4pt;
-    border: 1px solid #999;
-    vertical-align: top;
-    text-align: left;
-  }
+.skills-part > span {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skills-part__select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 10px;
+  background: var(--colour-surface);
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  appearance: auto; /* the phone's own arrow, so it reads as a choice */
 }
 
 /* ---------- The log form, layout A (SK-AO) ---------- */
@@ -6018,9 +5925,6 @@ section > .skills-small-button {
 .skills-panel > * + *,
 .skills-fold-body > * + * {
   border-top: 1px solid var(--colour-line);
-}
-.skills-panel__inset {
-  padding: 0.75rem 1rem;
 }
 .skills-panel__note {
   margin: 0;
