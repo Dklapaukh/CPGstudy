@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Guidelines updated from the PDF exported 22.12.2026 (1.7, 1.11, 4.11, 12.6, 14.32);
+  tests read the export date from the content, so a new PDF no longer fails them.
 - 2026-12-14: Feature 35 planned (reviewed related guidelines, RL-A to RL-H); no app change yet.
 - 2026-12-14: Plan 8.4 item 20: no reminder sender redeploy needed; the deployed Edge Function
   already sends at the chosen shift time (GD-42, GD-43).
