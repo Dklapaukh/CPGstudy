@@ -8,6 +8,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 - 2026-12-22: Choosing skills: pictures for PEEP, i-gel, CPAP, intubation, BVM, IO access and the tourniquet (SK-AX).
 - 2026-12-22: Working method: `skill-picture` skill and `scripts/skill-icons/` (studio, a file per device, render, add);
   seven more devices modelled from the owner's photos (SK-AX).
+- 2026-12-22: Docs: design direction answers and agreed phases (DD-A to DD-N, plan 8.6); "Draw up the dose" is its own
+  feature 38; no app change.
 - 2026-12-22: Docs: feedback on the three design prototypes, open questions and proposed phases (plan 8.3, 8.6,
   feature 37); no app change.
 - 2026-12-22: Choosing skills: realistic pictures on the Laryngoscopy and IV cannulation cards, the first of a set (SK-AX).
