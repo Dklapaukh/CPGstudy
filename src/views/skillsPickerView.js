@@ -17,13 +17,51 @@ const skillPictureHtml = (skill) =>
     ? `<img class="skills-card-picture" src="icons/skills/${skill.id}.png" alt="" width="48" height="48">`
     : '';
 
+// Where the long words in skill names may break, so they stay inside a card (SK-AZ).
+const WORD_BREAKS = [
+  'crico-thyroid-otomy',
+  'decom-pression',
+  'laryngo-scopy',
+  'supra-glottic',
+  'thoraco-stomy',
+  'endo-tracheal',
+  'intu-bation',
+  'mech-anical',
+  'venti-lation',
+  'tracheo-stomy',
+  'cannu-lation',
+  'haemor-rhage',
+  'tourni-quet',
+  'anterior/-posterior',
+  'place-ment',
+  'immobil-isation',
+  'obstruc-tion',
+];
+const SOFT_HYPHEN = '&shy;';
+
+/** One word of a name: a listed long word moves to its own line first, then takes a hyphen. */
+function nameWordHtml(word) {
+  const breaks = WORD_BREAKS.find((long) => word.toLowerCase().includes(long.replaceAll('-', '')));
+  if (!breaks) return escapeHtml(word);
+  const parts = breaks.split('-');
+  let at = word.toLowerCase().indexOf(parts.join(''));
+  const pieces = parts.slice(0, -1).map((part, index) => {
+    const start = index ? at : 0;
+    at += part.length;
+    return word.slice(start, at);
+  });
+  const html = [...pieces, word.slice(at)].map(escapeHtml).join(SOFT_HYPHEN);
+  return `<span class="skills-long-word">${html.replace(`/${SOFT_HYPHEN}`, '/<wbr>')}</span>`;
+}
+
+/** A skill's name as HTML, its long words able to break (SK-AZ). */
+const skillNameHtml = (name) => name.split(' ').map(nameWordHtml).join(' ');
+
 /** One skill as a card: its picture and name; pressed when chosen (tapping toggles). */
 function skillCardHtml(skill, chosen) {
   const pressed = chosen.includes(skill.id);
   return `<li><button class="skills-card-button" type="button" data-action="skills-toggle-skill"
-    data-skill="${skill.id}" aria-pressed="${pressed}">${skillPictureHtml(skill)}<span>${escapeHtml(
-      skill.name,
-    )}</span></button></li>`;
+    data-skill="${skill.id}" aria-pressed="${pressed}">${skillPictureHtml(skill)}<span>${skillNameHtml(skill.name)}</span></button></li>`;
 }
 
 /** The favourites above a list (SK-AY), or '' until there are some. */

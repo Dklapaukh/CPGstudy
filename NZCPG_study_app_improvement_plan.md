@@ -286,10 +286,9 @@ says it is done.
     medicine", no Recent; the same when you open a debrief. (b) With five or more Jobs logged, open
     Choose skills, then Find a medicine: up to three Favourites are at the top of each. (c) Type in
     the search: Favourites goes, and only matches show. Say "release" when happy.
-40. On the preview, on a phone (SK-AX): + Log a Job, Choose skills and techniques. The seven new
-    pictures show in light and dark: needle chest decompression, finger thoracostomy,
-    cricothyroidotomy, mechanical ventilation, chest seal, tracheostomy and stoma care (Airway),
-    and PICC line (Circulation).
+40. Pictures checked 22 Dec 2026: all sixteen approved. Left to check on the preview, on a phone
+    (SK-AZ): + Log a Job, Choose skills and techniques, Airway and breathing. Cricothyroidotomy and
+    Needle chest decompression now stay inside their cards. Say "names fit" to close this item.
 
 **Guideline of the day (feature 33)**
 
