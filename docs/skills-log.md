@@ -53,16 +53,16 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   medicines follow Settings › ATP you're studying to. A Job has On care or Offsider (SK-E) and "Add
   people on this job" (SK-AW, below).
 - **Patient** first for a Job (SK-AF; see below).
-- **Skills**: "Choose skills ›", which opens a page of its own: a search box, then the groups (no
-  Recent group since SK-AN), folded at
+- **Skills**: "Choose skills ›", which opens a page of its own: a search box, the favourites (SK-AY,
+  below; no Recent group since SK-AN), then the groups, folded at
   first to their name and count ("Circulation and access · 1 of 3" once one is chosen), open
   while searching or once tapped (SK-AJ). Each listed skill is a card with its
   name, with a realistic picture once it has one (SK-AX), two to a row; tap any
   number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each:
   who did it when others are on the Job (SK-AW), attempts (− and +) and Successful for each who did, and an "Add note" box (kept as `complication`). A Scenario's
   skills are "talked through", with no attempts.
-- **Medicines** (Job and Scenario): recent ones as rows, each the name with its indication under
-  it; "Find a medicine" opens a page of its own (as Choose skills, SK-AQ) that searches the drugs
+- **Medicines** (Job and Scenario): those chosen, then "Find a medicine" (no recent ones since
+  SK-AY), which opens a page of its own (as Choose skills, SK-AQ) that searches the drugs
   the ATP being studied to may give (the dose cards of its 1.1 column, every column's for All;
   AC-J) by name only, then lists the chosen drug's indications from its own guideline's
   Indications heading (SK-AG), with "Another indication, outside the guidelines" and, for a name
@@ -73,8 +73,11 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   indications are left out (RSI is not logged by dose card). A logged medicine is its name and
   indication, with an optional free-text note ("Add note", up to 200 characters, synced; SK-AN).
   The indication shows under the name as the guidelines show a point: the "›" arrow in the drug
-  guideline's colour (SK-AQ), on the form, the recent rows and the picker's indication list. No
+  guideline's colour (SK-AQ), on the form and the picker's indication list. No
   dose, route, deviation, repeat, authorisation or effect since SK-AN.
+- **Favourites** (SK-AY): once five Jobs are logged, the three skills and the three medicines on
+  the most Jobs lead Choose skills and Find a medicine (`favouriteIds` in `src/skillsLog.js`; a tie
+  goes to the latest). Each stays in its usual place too; a search hides them.
 - **Guidelines used**: folded at first to one line, "Guidelines used · 2", which opens it (SK-V).
   Linked from the skills and medicines, plus any added by hand ("Add a guideline used", a page of
   its own, SK-AQ); each is a link to its page with "Add to learn", which also lists it under
@@ -546,4 +549,11 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   first trial, and "the cannula we use is self locking without wings". Laryngoscopy
   first ("perfect"), then IV cannulation, modelled on the owner's
   photo of theirs (push button, clear barrel; "the entire thing with the needle in"); a skill without a picture shows its name only. The style is in the plan, 8.2. Then seven from the owner's photos
-  ("Great work"): PEEP, i-gel, CPAP, Parker Flex-Tip, EZ-IO, SPUR II and the orange C-A-T.
+  ("Great work"): PEEP, i-gel, CPAP, Parker Flex-Tip, EZ-IO, SPUR II and the orange C-A-T. Then seven
+  more (approved: "all"): needle, finger, cric, ventilation, chest seal, stoma and PICC line.
+- SK-AY (owner, 22 Dec 2026): "remove the recent function for the medicines section in log a job/
+  debrief"; "When browsing through skills/ medicines the 3 most used can show up at the top as
+  favourites after someone has logged 5 jobs". This replaces SK-AN's recent medicine rows on the
+  form. Claude: three of each, on their own pages; only Jobs count (debriefs are Jobs), not
+  simulations or verbal scenarios, each Job once, whoever on it did the skill; a favourite medicine
+  is the drug, and its indication is picked as usual; only medicines the ATP being studied to may give.

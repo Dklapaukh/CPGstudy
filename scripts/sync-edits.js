@@ -34,7 +34,6 @@ import { SCENARIO_SETS_EDIT_ID, cleanSetsEdit } from '../src/scenarioSets.js';
 import { isReviewEditId, cleanReview, reviewReport } from '../src/scenarioReviews.js';
 import { allComments, partName } from '../src/scenarioComments.js';
 import { guidelineById } from '../src/guidelines.js';
-import { RELATED_LABELS, reversalMedicines } from '../src/relatedLists.js';
 import {
   RELATED_EDIT_KIND,
   RELATED_VERDICTS,
@@ -45,7 +44,7 @@ import {
 } from '../src/editor/relatedReview.js';
 import { relatedDrafts } from '../content/related-drafts/drafts.js';
 import { relatedApproval } from '../content/related-drafts/approved.js';
-import { guidelineTexts, relatedEntryProblems } from './relatedCheck.js';
+import { guidelineTexts, labelsForId, relatedEntryProblems } from './relatedCheck.js';
 import { scenarios } from '../content/scenarios.js';
 import { guidelineData } from '../content/guidelines.js';
 
@@ -211,21 +210,17 @@ const cleanMedicines = (medicines) =>
 function cleanList(list, guidelineId) {
   const tiles = (list?.tiles || [])
     .filter((tile) => isGuidelineId(tile?.to) && tile.to !== guidelineId)
-    .filter((tile) => RELATED_LABELS.includes(tile.label) && isText(tile.reason))
+    .filter((tile) => labelsForId(guidelineId).includes(tile.label) && isText(tile.reason))
     .map((tile) => withWords(tile, ['to', 'label', 'reason', 'clinicalKnowledge']));
   const notGiven = (list?.notGiven || [])
     .filter((line) => isText(line?.reason))
-    .filter(
-      (line) => isGuidelineId(line.to || line.medicine) || (line.noPage && isText(line.medicine)),
-    )
-    .map((line) => withWords(line, ['medicine', 'to', 'noPage', 'reason']));
+    .filter((line) => isGuidelineId(line.medicine) || (line.noPage && isText(line.medicine)))
+    .map((line) => withWords(line, ['medicine', 'noPage', 'reason']));
   const reversal = list?.reversal;
-  const medicines = reversalMedicines(reversal);
   const clean = { tiles, medicines: cleanMedicines(list?.medicines), notGiven };
-  if (medicines.length && medicines.every(isGuidelineId)) {
+  if (isGuidelineId(reversal?.medicine)) {
     clean.reversal = withWords(reversal, ['medicine', 'reason']);
   }
-  if (Array.isArray(list?.usedIn)) clean.usedIn = list.usedIn.filter(isGuidelineId);
   return clean;
 }
 
@@ -234,7 +229,7 @@ export const relatedForApp = (list, at) => ({
   at,
   tiles: list.tiles.map((tile) => pick(tile, ['to', 'label', 'reason', 'clinicalKnowledge'])),
   medicines: list.medicines,
-  notGiven: list.notGiven.map((line) => pick(line, ['medicine', 'to', 'noPage', 'reason'])),
+  notGiven: list.notGiven.map((line) => pick(line, ['medicine', 'noPage', 'reason'])),
   ...(list.reversal ? { reversal: pick(list.reversal, ['medicine', 'reason']) } : {}),
 });
 

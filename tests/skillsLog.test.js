@@ -14,7 +14,7 @@ import {
   skillActivity,
   needsAttention,
   timeAgo,
-  recentIds,
+  favouriteIds,
   cardGuidelineId,
   cardIndicationLabel,
   medicineIndications,
@@ -218,13 +218,25 @@ test('times read as words', () => {
   assert.equal(timeAgo(NOW - 100 * DAY, NOW), '3 months ago');
 });
 
-test('recent picks come newest first without repeats', () => {
-  const log = logOf([
-    [ENTRY_TYPE.JOB, 0, ['iv', 'ecg']],
-    [ENTRY_TYPE.JOB, 1, ['ecg', 'bvm']],
-  ]);
-  assert.deepEqual(recentIds(log, 'skills', skillKey, 5), ['iv', 'ecg', 'bvm']);
-  assert.deepEqual(recentIds(log, 'skills', skillKey, 2), ['iv', 'ecg']);
+test('favourites: the three on the most jobs, once five jobs are logged (SK-AY)', () => {
+  const any = () => true;
+  const jobs = [
+    [ENTRY_TYPE.JOB, 0, ['bvm', 'cric']],
+    [ENTRY_TYPE.JOB, 1, ['ecg', 'iv']],
+    [ENTRY_TYPE.JOB, 2, ['ecg', 'iv']],
+    [ENTRY_TYPE.JOB, 3, ['ecg']],
+  ];
+  const practice = [ENTRY_TYPE.SIMULATION, 4, ['cric']];
+  const four = logOf([...jobs, practice, practice]);
+  assert.deepEqual(favouriteIds(four, 'skills', skillKey, any), [], 'four jobs and practice');
+  const five = logOf([...jobs, [ENTRY_TYPE.JOB, 5, []], practice, practice]);
+  assert.deepEqual(
+    favouriteIds(five, 'skills', skillKey, any),
+    ['ecg', 'iv', 'bvm'],
+    'most jobs first, a tie to the newest, practice not counted',
+  );
+  const offered = (id) => id !== 'ecg';
+  assert.deepEqual(favouriteIds(five, 'skills', skillKey, offered), ['iv', 'bvm', 'cric']);
 });
 
 const doseCards = buildQuizCards(guidelineData.sections, 'Medicines').filter((card) => card.isDose);

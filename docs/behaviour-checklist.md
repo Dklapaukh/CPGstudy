@@ -72,8 +72,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - A guideline with a reviewed list (feature 35, `tests/app.test.js`) shows it in place of the
   automatic five: tiles under Used together, Can look like this and Similar, each with its reason
   (a clinical-knowledge tile marked); medicine chips that open the medicine (no-page ones marked);
-  "Not given here" lines; the reversal line; "Add all" adds the tiles. A medicine page keeps the
-  automatic five until every condition guideline has a reviewed list (RL-AZ).
+  "Not given here" lines; the reversal line; "Add all" adds the tiles. A medicine page has
+  only tiles, under Indications and Contraindications (RL-BP). One tile: "Finish this one…" (RL-BQ).
 - Guideline text: a point's › is a coloured arrow with no circle, level with the point's middle
   (RG-D, RG-G).
 - Settings › General (SR-A): APPEARANCE, STUDY, PEOPLE, ACCOUNT headings; Theme and Text size
@@ -186,13 +186,14 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   on a pick (SK-AS). The mentoring page
   (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. Preview notes (SK-AF
   to SK-AI): a Job shows the patient first, each field a one-row switch; the skills page has no
-  Recent group (SK-AN) and no recent skill chips are on the form; the medicine search shows names only and Aspirin's
+  Recent group (SK-AN) and the form no recent skills or medicines; from five jobs the three most used
+  lead each page as Favourites (SK-AY); the medicine search shows names only and Aspirin's
   indications are its own; a logged scenario goes back to What next, marked logged; the
   guideline lists start folded and a search opens them (`tests/app.test.js`); a learning entry
   takes two domains (`tests/learningLog.test.js`). SK-AI and SK-AJ: the home is Focus only (Next
   up, Recent, the menu; no totals, no switch) and each menu row opens a page that shows the saved
   or Learn next line; the skill groups start folded, show how many are chosen and the cards
-  have no line icons (SK-AU), and nine have a realistic picture: laryngoscopy, PEEP, SGA, CPAP, IO, IV, intubation, BVM and haemorrhage control (SK-AX); a scenario's entry leaves out situational techniques (SK-AU); no clinical desk; Additional notes sync, are checked for identifying text and
+  have no line icons (SK-AU), and sixteen have a realistic picture: laryngoscopy, PEEP, SGA, CPAP, IO, IV, intubation, BVM, haemorrhage control, needle chest decompression, finger thoracostomy, cricothyroidotomy, mechanical ventilation, chest seal, tracheostomy and stoma care, and PICC line (SK-AX); a scenario's entry leaves out situational techniques (SK-AU); no clinical desk; Additional notes sync, are checked for identifying text and
   come back on edit (`tests/skillsLog.test.js` too). Debriefs (SK-AK, `tests/skillsDebrief.test.js`,
   `tests/debriefLog.test.js`, `tests/mentoring.test.js`): a debrief the mentor wrote is in the
   mentee's log (theirs as written, the mentor's as observed), confirmed, with an ask for patient

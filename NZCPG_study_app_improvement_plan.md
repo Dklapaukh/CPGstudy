@@ -81,12 +81,12 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills · Mentoring, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-AU; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-AY; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
 | 31   | Mentoring space (the Mentoring tab), `docs/mentoring.md`         | Live 11 Dec 2026 (MS-A to MS-AF); a screen of the app instead of its own page (MS-AH, MS-AI) built 22 Dec 2026, in a pull request into `dev` |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
-| 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; batches 0 to 15 approved as a group 22 Dec 2026 (RL-BO), on the preview, waiting for "release"; the 45 medicine pages (batches 16 to 20) still to draft |
+| 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; all 179 lists approved as a group 22 Dec 2026 (RL-BO; medicine pages by indication and contraindication, RL-BP), on the preview, waiting for "release" |
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
 | 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Phases agreed 22 Dec 2026 (DD-A to DD-N); Phase 1, the second prototype round, published 22 Dec 2026 and waiting for the owner; the app is unchanged |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-H, `docs/draw-up.md`); waiting for the owner on the preview (8.4 item 39) |
@@ -177,8 +177,8 @@ says it is done.
 
 **Reviewed related guidelines (feature 35)**
 
-30. Done 22 Dec 2026: the owner approved the 135 drafted lists (batches 0 to 15) as a group, without
-    an item-by-item review (RL-BO). They are on the preview and go live with the next "release".
+30. Done 22 Dec 2026: the owner approved all 179 drafted lists (batches 0 to 20) as a group, without
+    an item-by-item review (RL-BO, RL-BP). They are on the preview and go live with the next "release".
     Optional, any time: correct a list in the editor page (Related lists); a review saved there
     replaces the approved draft the morning after (after the release).
 
@@ -257,7 +257,7 @@ says it is done.
       desk called" under Patient. "Additional notes" at the bottom (every entry type): type
       something, save, reopen the entry and check it is still there.
     - + Log a Job: the patient comes first, each choice on one row (tap Child: Years shows on a
-      second row). Choose skills: what you logged recently is under Recent at the top.
+      second row).
     - Find a medicine: type "fent", the list shows names only; tap Fentanyl and check the
       indications are the CPG's (Moderate to severe pain…); pick one and check the dose chips.
       Try Aspirin (Myocardial ischaemia, STEMI) and Adrenaline.
@@ -281,6 +281,15 @@ says it is done.
     - As the mentor, on a debrief the mentee wrote: Confirm; the mentee's entry then says
       "Confirmed by your mentor ✓". Delete a debrief: it goes from both Skills tabs.
     Say "release" when happy, or what to change.
+
+39. On the preview, signed in, on a phone (SK-AY): (a) + Log a Job: Medicines has only "Find a
+    medicine", no Recent; the same when you open a debrief. (b) With five or more Jobs logged, open
+    Choose skills, then Find a medicine: up to three Favourites are at the top of each. (c) Type in
+    the search: Favourites goes, and only matches show. Say "release" when happy.
+40. On the preview, on a phone (SK-AX): + Log a Job, Choose skills and techniques. The seven new
+    pictures show in light and dark: needle chest decompression, finger thoracostomy,
+    cricothyroidotomy, mechanical ventilation, chest seal, tracheostomy and stoma care (Airway),
+    and PICC line (Circulation).
 
 **Guideline of the day (feature 33)**
 
@@ -563,9 +572,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    the editor page's Related lists section (batches with progress, each draft reviewed item by item,
    saved as `related|<id>` in the `edits` table), the daily sync writing agreed lists to
    `content/related-reviewed.yaml` and `.js`, and the reviewed Related guidelines card for each
-   agreed list. Batches 0 to 15 are drafted and approved as a group (22 Dec 2026, RL-BO), on the
-   preview, waiting for "release". Next: draft the other 45 medicine pages (batches 16 to 20) in
-   `content/related-drafts/` (rebuild `drafts.js` after each), then ask the owner to approve them.
+   agreed list. All 179 lists (batches 0 to 20) are
+   drafted and approved as a group (22 Dec 2026, RL-BO, RL-BP: medicine pages link only their
+   indications and contraindications), on the preview, waiting for "release".
 
 9. Skills log (feature 30, `docs/skills-log.md`): built on `dev` 17 Dec 2026 (form A, tracker C,
    SK-L to SK-V), then the same day the additions from the logbook research (SK-W to SK-AE:
@@ -591,12 +600,13 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    notes on those (SK-AS: one form for jobs and debriefs, a folded Debrief section on every Job
    (SK-AT), shift-colour search, in-line lists that start open, sliding bars): then 35 techniques
    from the guidelines, the name Skills and techniques and no card icons (SK-AU, 22 Dec);
-   then realistic pictures, the first nine (SK-AX; style in 8.2):
+   then realistic pictures, sixteen so far (SK-AX; style in 8.2):
    on `dev`, waiting for 8.4 items 35 and 36 and "release"
    (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
    Then the owner's 22 Dec 2026 list (SK-AW, with NV-R, NV-S, SR-H): pull request #11, merged into
-   `dev` 22 Dec 2026; waiting for the owner on the preview (8.4 item 37) and "release".
+   `dev` 22 Dec 2026; waiting for the owner on the preview (8.4 item 37) and "release". Then no recent medicines, and favourites after five Jobs (SK-AY,
+   22 Dec 2026; 8.4 item 39).
 
 10. Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`): built on
     `dev` 21 Dec 2026 (CS-A to CS-G): Write your own, run codes and the editor page's Suggested

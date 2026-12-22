@@ -1681,17 +1681,20 @@ export const relatedDrafts = {
     "tiles": [
       {
         "to": "cpg-5-5",
-        "label": "used-together",
-        "reason": "Only if opiates are strongly suspected: altered consciousness after medicine poisoning is usually benzodiazepines, antidepressants, antipsychotics, opiates, sedatives or a mix",
+        "label": "indication",
+        "reason": "Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing",
         "words": [
           {
-            "in": "cpg-5-5",
-            "text": "Naloxone is not indicated in the treatment of poisoning associated with an altered level of consciousness unless opiate poisoning is strongly suspected"
-          },
-          {
-            "in": "cpg-5-5",
-            "text": "An altered level of consciousness following poisoning from medicines is usually caused by benzodiazepines, antidepressants, antipsychotics, opiates, sedatives or a combination of these"
-          },
+            "in": "cpg-14-33",
+            "text": "Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-6",
+        "label": "indication",
+        "reason": "Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing",
+        "words": [
           {
             "in": "cpg-14-33",
             "text": "Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing"
@@ -1699,108 +1702,14 @@ export const relatedDrafts = {
         ]
       }
     ],
-    "usedIn": [
-      "cpg-5-5",
-      "cpg-5-6"
-    ],
-    "notGiven": [
-      {
-        "to": "cpg-3-14",
-        "reason": "for arrest from opiate poisoning: no useful effect once cardiac arrest has occurred, and not after ROSC either (seizures, hypertension, pulmonary oedema or severe agitation)",
-        "words": [
-          {
-            "in": "cpg-14-33",
-            "text": "There is no role for naloxone in the treatment of cardiac arrest associated with opiate poisoning"
-          },
-          {
-            "in": "cpg-14-33",
-            "text": "once cardiac arrest has occurred naloxone has no useful effect"
-          },
-          {
-            "in": "cpg-14-33",
-            "text": "If ROSC occurs, naloxone should still not be administered because it may be associated with seizures, hypertension, pulmonary oedema or severe agitation"
-          },
-          {
-            "in": "cpg-3-14",
-            "text": "There is no role for naloxone because cardiac arrest is secondary to respiratory arrest and once cardiac arrest has occurred naloxone has no useful effect"
-          }
-        ]
-      }
-    ],
-    "reversal": {
-      "medicine": [
-        "cpg-14-13",
-        "cpg-14-32"
-      ],
-      "reason": "if they cause too much effect",
-      "words": [
-        {
-          "in": "cpg-14-33",
-          "text": "Excess adverse effects from administration of opiates"
-        },
-        {
-          "in": "cpg-14-13",
-          "text": "Fentanyl is an opiate analgesic"
-        },
-        {
-          "in": "cpg-14-32",
-          "text": "Morphine is an opiate analgesic"
-        }
-      ]
-    },
     "notes": [
-      "Agreed with the owner on 20 Dec 2026 (worked example; RL-AR to RL-AV). Copied as agreed, not redrafted",
-      "Used in: 5.5 and 5.6, which both give 14.33's own doses in their own words. 1.18 is not in it, because 1.18 never gives naloxone (RL-AU); the Reverses line is the mirror of 1.18's reversal line (RL-AP)",
-      "The one tile aims at the commonest naloxone error, expecting it to wake an unknown or mixed poisoning: 14.33's indication reads \"suspected\", and only 5.5 and 5.6 narrow it. 5.6 says the same in the same words, so it stays a chip (RL-AS)",
-      "The \"Not given in\" line rests on 14.33's own words (Additional information) and 3.14's",
-      "14.33's \"suspected\" against 5.5 and 5.6's \"strongly suspected\" is not reported (RL-AV)",
-      "Also left out: the other guidelines that give opiates (3.2, 3.4, 3.5, 3.12, 3.16, 12.1, 1.14, 9.6), covered by the Reverses line as 1.18 is (RL-AU)"
+      "Redrafted 22 Dec 2026 to the indication and contraindication rule (RL-BP), replacing the worked example agreed on 20 Dec 2026",
+      "\"Excess adverse effects from administration of opiates\" has no guideline that covers it: 1.18 gives opiates but never naloxone (RL-AU)"
     ],
     "leftOut": [
       {
-        "to": "cpg-5-6",
-        "why": "As a tile: its naloxone words are 5.5's; a tile pairing its usual non-transport with naloxone wearing off before the opiate was the other option (RL-AS)"
-      },
-      {
-        "to": "cpg-7-2",
-        "why": "Only the child's dose, as from 5.5 (RL-AT)"
-      },
-      {
-        "to": "cpg-1-18",
-        "why": "With the other guidelines that give opiates: the Reverses line covers them (RL-AU)"
-      },
-      {
-        "to": "cpg-14-46",
-        "why": "Not in the Reverses line: its page says \"multiple actions … including opiate receptor stimulation\", so a partial reversal would rest on clinical knowledge only"
-      },
-      {
-        "to": "cpg-1-1",
-        "why": "General; the page states its practice levels"
-      },
-      {
-        "to": "cpg-5-1",
-        "why": "Agitation after naloxone is real, but 14.33 holds the rule that prevents it, the minimum dose and a planned team approach, and 5.1 never mentions opiates (principle 3)",
-        "closeCall": true
-      },
-      {
-        "to": "cpg-5-8",
-        "why": "Effects of rapid reversal, prevented by the minimum dose, their care unchanged"
-      },
-      {
-        "to": "cpg-3-6",
-        "why": "As 5.8"
-      },
-      {
-        "to": "cpg-5-3",
-        "why": "A differential 5.5 and 5.6 name: it belongs on their lists"
-      },
-      {
-        "to": "cpg-12-10",
-        "why": "Its warning is about opiates and is on the fentanyl page"
-      },
-      {
-        "to": "cpg-1-16",
-        "why": "14.33 holds \"treatment of severe hypoxia takes precedence\""
+        "to": "cpg-3-14",
+        "why": "Naloxone has no role in cardiac arrest, but that is in its Additional information, not its contraindications"
       }
     ]
   },
@@ -19208,6 +19117,2294 @@ export const relatedDrafts = {
     ],
     "cutFirst": [
       "cpg-1-8"
+    ]
+  },
+  "cpg-14-2": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-9",
+        "label": "indication",
+        "reason": "SVT at 150/minute or more, aged 12 or over, not severely compromised, that fails to revert after two Valsalva manoeuvres",
+        "words": [
+          {
+            "in": "cpg-14-2",
+            "text": "Patients aged greater than or equal to 12 years with SVT and a ventricular rate greater than or equal to 150/minute"
+          },
+          {
+            "in": "cpg-14-2",
+            "text": "The patient is not severely compromised"
+          },
+          {
+            "in": "cpg-14-2",
+            "text": "The rhythm fails to revert following two Valsalva manoeuvres"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-3-12",
+        "why": "Sick sinus syndrome and heart block are contraindications because adenosine may cause bradycardia; 3.12 names neither"
+      },
+      {
+        "to": "cpg-3-10",
+        "why": "Possibly fast atrial fibrillation in WPW is a caution, not a contraindication"
+      },
+      {
+        "to": "cpg-2-1",
+        "why": "Asthma is a caution, not a contraindication"
+      }
+    ]
+  },
+  "cpg-14-4": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-14",
+        "label": "indication",
+        "reason": "Cardiac arrest with VF or VT after three shocks. Contraindicated: torsades de pointes is present or has occurred",
+        "words": [
+          {
+            "in": "cpg-14-4",
+            "text": "Cardiac arrest with VF or VT after three shocks"
+          },
+          {
+            "in": "cpg-14-4",
+            "text": "If torsades de pointes is present or has occurred"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-8",
+        "label": "indication",
+        "reason": "Adults with sustained VT in the absence of cardiac arrest. Contraindicated: torsades de pointes is present or has occurred",
+        "words": [
+          {
+            "in": "cpg-14-4",
+            "text": "Adults with sustained VT in the absence of cardiac arrest"
+          },
+          {
+            "in": "cpg-14-4",
+            "text": "If torsades de pointes is present or has occurred"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-10",
+        "label": "indication",
+        "reason": "Adults with moderate cardiovascular compromise as a result of atrial fibrillation, where the ventricular rate is predominantly greater than 130/minute and metoprolol PO is contraindicated",
+        "words": [
+          {
+            "in": "cpg-14-4",
+            "text": "Adults with moderate cardiovascular compromise as a result of atrial fibrillation, where the ventricular rate is predominantly greater than 130/minute and metoprolol PO is contraindicated"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-19",
+        "label": "indication",
+        "reason": "Adults with moderate cardiovascular compromise as a result of atrial flutter, where the ventricular rate is predominantly greater than 130/minute",
+        "words": [
+          {
+            "in": "cpg-14-4",
+            "text": "Adults with moderate cardiovascular compromise as a result of atrial flutter, where the ventricular rate is predominantly greater than 130/minute"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-5",
+        "label": "contraindication",
+        "reason": "VT secondary to cyclic antidepressant poisoning: it can severely worsen shock without resolving the rhythm",
+        "words": [
+          {
+            "in": "cpg-14-4",
+            "text": "VT secondary to cyclic antidepressant poisoning"
+          },
+          {
+            "in": "cpg-14-4",
+            "text": "can be associated with severe worsening of shock, without resolution of the rhythm"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-52": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-10",
+        "label": "indication",
+        "reason": "Adults with moderate cardiovascular compromise as a result of atrial fibrillation, where the ventricular rate is predominantly greater than 130/minute",
+        "words": [
+          {
+            "in": "cpg-14-52",
+            "text": "Adults with moderate cardiovascular compromise as a result of atrial fibrillation, where the ventricular rate is predominantly greater than 130/minute"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "Hypotension is a contraindication with no guideline of its own"
+    ]
+  },
+  "cpg-14-7": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-12",
+        "label": "indication",
+        "reason": "Adults with bradycardia, particularly if the rhythm is narrow complex",
+        "words": [
+          {
+            "in": "cpg-14-7",
+            "text": "Adults with bradycardia, particularly if the rhythm is narrow complex"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-7",
+        "label": "indication",
+        "reason": "Organophosphate poisoning",
+        "words": [
+          {
+            "in": "cpg-14-7",
+            "text": "Organophosphate poisoning"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-6": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-2",
+        "label": "indication",
+        "reason": "Myocardial ischaemia",
+        "words": [
+          {
+            "in": "cpg-14-6",
+            "text": "Myocardial ischaemia"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-16",
+        "label": "indication",
+        "reason": "STEMI",
+        "words": [
+          {
+            "in": "cpg-14-6",
+            "text": "STEMI"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-4",
+        "label": "indication",
+        "reason": "STEMI",
+        "words": [
+          {
+            "in": "cpg-14-6",
+            "text": "STEMI"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-3",
+        "label": "contraindication",
+        "reason": "Third trimester of pregnancy",
+        "words": [
+          {
+            "in": "cpg-14-6",
+            "text": "Third trimester of pregnancy"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-3-3",
+        "why": "Diagnosing STEMI; the two pathways hold its treatment"
+      }
+    ]
+  },
+  "cpg-14-17": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-2",
+        "label": "indication",
+        "reason": "Myocardial ischaemia",
+        "words": [
+          {
+            "in": "cpg-14-17",
+            "text": "Myocardial ischaemia"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-6",
+        "label": "indication",
+        "reason": "Cardiogenic pulmonary oedema",
+        "words": [
+          {
+            "in": "cpg-14-17",
+            "text": "Cardiogenic pulmonary oedema"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-1",
+        "label": "indication",
+        "reason": "Control of hypertension associated with autonomic dysreflexia",
+        "words": [
+          {
+            "in": "cpg-14-17",
+            "text": "Control of hypertension associated with autonomic dysreflexia"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-4",
+        "label": "indication",
+        "reason": "STEMI, and control of hypertension (usually in conjunction with labetalol) prior to fibrinolytic treatment",
+        "words": [
+          {
+            "in": "cpg-14-17",
+            "text": "STEMI"
+          },
+          {
+            "in": "cpg-14-17",
+            "text": "Control of hypertension (usually in conjunction with labetalol) prior to fibrinolytic treatment for STEMI"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-5",
+        "label": "indication",
+        "reason": "Control of hypertension (usually in conjunction with labetalol) during inter-hospital transfer for STEMI",
+        "words": [
+          {
+            "in": "cpg-14-17",
+            "text": "Control of hypertension (usually in conjunction with labetalol) during inter-hospital transfer for STEMI"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-16",
+        "label": "indication",
+        "reason": "STEMI",
+        "words": [
+          {
+            "in": "cpg-14-17",
+            "text": "STEMI"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-8",
+        "label": "contraindication",
+        "reason": "Ventricular tachycardia",
+        "words": [
+          {
+            "in": "cpg-14-17",
+            "text": "Ventricular tachycardia"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-12",
+        "label": "contraindication",
+        "reason": "Heart rate less than 40/minute",
+        "words": [
+          {
+            "in": "cpg-14-17",
+            "text": "Heart rate less than 40/minute"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "Systolic BP less than 110 mmHg and a heart rate over 150/minute are contraindications with no one guideline of their own"
+    ]
+  },
+  "cpg-14-50": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-6",
+        "label": "indication",
+        "reason": "Cardiogenic pulmonary oedema and the patient is not rapidly improving with GTN SL and CPAP",
+        "words": [
+          {
+            "in": "cpg-14-50",
+            "text": "Cardiogenic pulmonary oedema and the patient is not rapidly improving with GTN SL and CPAP"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-8",
+        "label": "contraindication",
+        "reason": "Ventricular tachycardia",
+        "words": [
+          {
+            "in": "cpg-14-50",
+            "text": "Ventricular tachycardia"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-12",
+        "label": "contraindication",
+        "reason": "Heart rate less than 40/minute",
+        "words": [
+          {
+            "in": "cpg-14-50",
+            "text": "Heart rate less than 40/minute"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "As the GTN spray for systolic BP and fast heart rates"
+    ]
+  },
+  "cpg-14-10": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-4",
+        "label": "indication",
+        "reason": "STEMI in conjunction with fibrinolytic therapy",
+        "words": [
+          {
+            "in": "cpg-14-10",
+            "text": "STEMI in conjunction with fibrinolytic therapy"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-12": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-4",
+        "label": "indication",
+        "reason": "STEMI in conjunction with fibrinolytic therapy",
+        "words": [
+          {
+            "in": "cpg-14-12",
+            "text": "STEMI in conjunction with fibrinolytic therapy"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-45": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-4",
+        "label": "indication",
+        "reason": "STEMI when following the fibrinolytic pathway",
+        "words": [
+          {
+            "in": "cpg-14-45",
+            "text": "STEMI when following the fibrinolytic pathway"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-3-16",
+        "why": "Primary PCI; the indication names the fibrinolytic pathway"
+      }
+    ]
+  },
+  "cpg-14-53": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-16",
+        "label": "indication",
+        "reason": "STEMI, in conjunction with the primary PCI pathway, when requested by the accepting clinician",
+        "words": [
+          {
+            "in": "cpg-14-53",
+            "text": "STEMI, in conjunction with the primary PCI pathway, when requested by the accepting clinician"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-24": {
+    "batch": 16,
+    "tiles": [
+      {
+        "to": "cpg-3-4",
+        "label": "indication",
+        "reason": "Control of hypertension prior to fibrinolytic therapy for STEMI",
+        "words": [
+          {
+            "in": "cpg-14-24",
+            "text": "Control of hypertension prior to fibrinolytic therapy for STEMI"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-5",
+        "label": "indication",
+        "reason": "Control of hypertension during inter-hospital transfer for STEMI",
+        "words": [
+          {
+            "in": "cpg-14-24",
+            "text": "Control of hypertension during inter-hospital transfer for STEMI"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-8",
+        "label": "indication",
+        "reason": "Control of hypertension during inter-hospital transfer for stroke clot retrieval",
+        "words": [
+          {
+            "in": "cpg-14-24",
+            "text": "Control of hypertension during inter-hospital transfer for stroke clot retrieval"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-1",
+        "label": "indication",
+        "reason": "Control of hypertension associated with autonomic dysreflexia",
+        "words": [
+          {
+            "in": "cpg-14-24",
+            "text": "Control of hypertension associated with autonomic dysreflexia"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-4",
+        "label": "indication",
+        "reason": "Control of hypertension associated with eclampsia",
+        "words": [
+          {
+            "in": "cpg-14-24",
+            "text": "Control of hypertension associated with eclampsia"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-18",
+        "label": "indication",
+        "reason": "Control of hypertension during inter-hospital transfer for acute aortic dissection",
+        "words": [
+          {
+            "in": "cpg-14-24",
+            "text": "Control of hypertension during inter-hospital transfer for acute aortic dissection"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-12",
+        "label": "contraindication",
+        "reason": "Bradycardia: labetalol will further reduce the heart rate",
+        "words": [
+          {
+            "in": "cpg-14-24",
+            "text": "Bradycardia. Labetalol will further reduce the heart rate"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "Hypotension is a contraindication with no guideline of its own"
+    ]
+  },
+  "cpg-14-3": {
+    "batch": 17,
+    "tiles": [
+      {
+        "to": "cpg-3-14",
+        "label": "indication",
+        "reason": "Cardiac arrest",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Cardiac arrest"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-12",
+        "label": "indication",
+        "reason": "Anaphylaxis",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Anaphylaxis"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-1",
+        "label": "indication",
+        "reason": "Severe asthma",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Severe asthma"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-2",
+        "label": "indication",
+        "reason": "Imminent respiratory arrest from COPD",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Imminent respiratory arrest from COPD"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-12",
+        "label": "indication",
+        "reason": "Bradycardia with moderate or severe cardiovascular compromise",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Bradycardia with moderate or severe cardiovascular compromise"
+          }
+        ]
+      },
+      {
+        "to": "cpg-6-2",
+        "label": "indication",
+        "reason": "Septic shock unresponsive to 0.9% sodium chloride IV and metaraminol IV",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Septic shock, cardiogenic shock, and neurogenic shock, unresponsive to 0.9% sodium chloride IV and metaraminol IV"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-13",
+        "label": "indication",
+        "reason": "Cardiogenic shock unresponsive to 0.9% sodium chloride IV and metaraminol IV",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Septic shock, cardiogenic shock, and neurogenic shock, unresponsive to 0.9% sodium chloride IV and metaraminol IV"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-16",
+        "label": "indication",
+        "reason": "Neurogenic shock unresponsive to 0.9% sodium chloride IV and metaraminol IV",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Septic shock, cardiogenic shock, and neurogenic shock, unresponsive to 0.9% sodium chloride IV and metaraminol IV"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-6",
+        "label": "indication",
+        "reason": "Stridor causing moderate or severe respiratory distress",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Stridor causing moderate or severe respiratory distress"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-7",
+        "label": "indication",
+        "reason": "Stridor causing moderate or severe respiratory distress, here from croup",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Stridor causing moderate or severe respiratory distress"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-3",
+        "label": "indication",
+        "reason": "IN for clinically significant epistaxis",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "IN for clinically significant epistaxis"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-23",
+        "label": "indication",
+        "reason": "Topical for clinically significant bleeding from a wound",
+        "words": [
+          {
+            "in": "cpg-14-3",
+            "text": "Topical for clinically significant bleeding from a wound"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "2.7 is a tile beside 2.6 because 2.6 sends stridor from croup there",
+      "\"Blood pressure support if unresponsive to metaraminol\" names no condition, so it adds no tile"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-6-3",
+        "why": "Meningococcal septicaemia; 6.2 covers septic shock"
+      }
+    ]
+  },
+  "cpg-14-28": {
+    "batch": 17,
+    "tiles": [
+      {
+        "to": "cpg-6-2",
+        "label": "indication",
+        "reason": "Hypotension in the setting of septic shock",
+        "words": [
+          {
+            "in": "cpg-14-28",
+            "text": "Hypotension in the setting of septic shock"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-15",
+        "label": "indication",
+        "reason": "Hypotension post cardiac arrest",
+        "words": [
+          {
+            "in": "cpg-14-28",
+            "text": "Hypotension in the setting of septic shock, post cardiac arrest"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-13",
+        "label": "indication",
+        "reason": "Hypotension in the setting of cardiogenic shock",
+        "words": [
+          {
+            "in": "cpg-14-28",
+            "text": "cardiogenic shock"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-16",
+        "label": "indication",
+        "reason": "Hypotension in the setting of adrenal crisis",
+        "words": [
+          {
+            "in": "cpg-14-28",
+            "text": "adrenal crisis"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-10",
+        "label": "indication",
+        "reason": "Hypotension in the setting of severe traumatic brain injury",
+        "words": [
+          {
+            "in": "cpg-14-28",
+            "text": "severe traumatic brain injury"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-16",
+        "label": "indication",
+        "reason": "Hypotension in the setting of neurogenic shock",
+        "words": [
+          {
+            "in": "cpg-14-28",
+            "text": "neurogenic shock"
+          }
+        ]
+      },
+      {
+        "to": "cpg-9-4",
+        "label": "indication",
+        "reason": "Hypotension in the setting of rapid sequence intubation",
+        "words": [
+          {
+            "in": "cpg-14-28",
+            "text": "rapid sequence intubation and post intubation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-9-6",
+        "label": "indication",
+        "reason": "Hypotension post intubation",
+        "words": [
+          {
+            "in": "cpg-14-28",
+            "text": "rapid sequence intubation and post intubation"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-9-3",
+        "why": "Never names metaraminol; the RSI checklist (9.4) does"
+      },
+      {
+        "to": "cpg-6-3",
+        "why": "Meningococcal septicaemia; 6.2 covers septic shock"
+      }
+    ]
+  },
+  "cpg-14-42": {
+    "batch": 17,
+    "tiles": [
+      {
+        "to": "cpg-2-1",
+        "label": "indication",
+        "reason": "Bronchospasm secondary to asthma",
+        "words": [
+          {
+            "in": "cpg-14-42",
+            "text": "Bronchospasm secondary to asthma or COPD"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-2",
+        "label": "indication",
+        "reason": "Bronchospasm secondary to COPD",
+        "words": [
+          {
+            "in": "cpg-14-42",
+            "text": "Bronchospasm secondary to asthma or COPD"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-4",
+        "label": "indication",
+        "reason": "Prominent bronchospasm secondary to airway burns",
+        "words": [
+          {
+            "in": "cpg-14-42",
+            "text": "Prominent bronchospasm secondary to airway burns, smoke inhalation or chest infection"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-4",
+        "label": "indication",
+        "reason": "Prominent bronchospasm secondary to smoke inhalation",
+        "words": [
+          {
+            "in": "cpg-14-42",
+            "text": "Prominent bronchospasm secondary to airway burns, smoke inhalation or chest infection"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-5",
+        "label": "indication",
+        "reason": "Release syndrome following crush injury",
+        "words": [
+          {
+            "in": "cpg-14-42",
+            "text": "Release syndrome following crush injury"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-17",
+        "label": "indication",
+        "reason": "Known or suspected hyperkalaemia with ECG changes",
+        "words": [
+          {
+            "in": "cpg-14-42",
+            "text": "Known or suspected hyperkalaemia with ECG changes"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "No guideline covers bronchospasm from a chest infection"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-2-9",
+        "why": "Gives salbutamol, but bronchiolitis is not in the indications"
+      }
+    ]
+  },
+  "cpg-14-22": {
+    "batch": 17,
+    "tiles": [
+      {
+        "to": "cpg-2-1",
+        "label": "indication",
+        "reason": "Bronchospasm secondary to asthma",
+        "words": [
+          {
+            "in": "cpg-14-22",
+            "text": "Bronchospasm secondary to asthma or COPD"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-2",
+        "label": "indication",
+        "reason": "Bronchospasm secondary to COPD",
+        "words": [
+          {
+            "in": "cpg-14-22",
+            "text": "Bronchospasm secondary to asthma or COPD"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-4",
+        "label": "indication",
+        "reason": "Prominent bronchospasm secondary to airway burns",
+        "words": [
+          {
+            "in": "cpg-14-22",
+            "text": "Prominent bronchospasm secondary to airway burns, smoke inhalation or chest infection"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-4",
+        "label": "indication",
+        "reason": "Prominent bronchospasm secondary to smoke inhalation",
+        "words": [
+          {
+            "in": "cpg-14-22",
+            "text": "Prominent bronchospasm secondary to airway burns, smoke inhalation or chest infection"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "No guideline covers bronchospasm from a chest infection"
+    ]
+  },
+  "cpg-14-27": {
+    "batch": 17,
+    "tiles": [
+      {
+        "to": "cpg-2-1",
+        "label": "indication",
+        "reason": "Bronchospasm secondary to severe or immediately life-threatening asthma",
+        "words": [
+          {
+            "in": "cpg-14-27",
+            "text": "Bronchospasm secondary to severe or immediately life-threatening asthma"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-2",
+        "label": "indication",
+        "reason": "Bronchospasm secondary to severe COPD or imminent respiratory arrest from COPD",
+        "words": [
+          {
+            "in": "cpg-14-27",
+            "text": "Bronchospasm secondary to severe COPD or imminent respiratory arrest from COPD"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-8",
+        "label": "indication",
+        "reason": "Torsades de pointes is present or has occurred",
+        "words": [
+          {
+            "in": "cpg-14-27",
+            "text": "If torsades de pointes is present or has occurred"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-14",
+        "label": "indication",
+        "reason": "Torsades de pointes is present or has occurred, in cardiac arrest",
+        "words": [
+          {
+            "in": "cpg-14-27",
+            "text": "If torsades de pointes is present or has occurred"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-4",
+        "label": "indication",
+        "reason": "Suspected eclampsia",
+        "words": [
+          {
+            "in": "cpg-14-27",
+            "text": "Suspected eclampsia"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-20": {
+    "batch": 17,
+    "tiles": [
+      {
+        "to": "cpg-12-8",
+        "label": "indication",
+        "reason": "Adults with angioedema occurring during inter-hospital transfer for stroke clot retrieval",
+        "words": [
+          {
+            "in": "cpg-14-20",
+            "text": "Adults with angioedema occurring during inter-hospital transfer for stroke clot retrieval"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-16",
+        "label": "indication",
+        "reason": "At risk of adrenal crisis or suspected to have adrenal crisis",
+        "words": [
+          {
+            "in": "cpg-14-20",
+            "text": "At risk of adrenal crisis or suspected to have adrenal crisis"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-1",
+        "label": "indication",
+        "reason": "Severe or immediately life-threatening asthma",
+        "words": [
+          {
+            "in": "cpg-14-20",
+            "text": "Severe or immediately life-threatening asthma"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-2",
+        "label": "indication",
+        "reason": "Severe COPD or imminent respiratory arrest from COPD",
+        "words": [
+          {
+            "in": "cpg-14-20",
+            "text": "Severe COPD or imminent respiratory arrest from COPD"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-38": {
+    "batch": 17,
+    "tiles": [
+      {
+        "to": "cpg-2-1",
+        "label": "indication",
+        "reason": "Bronchospasm associated with asthma",
+        "words": [
+          {
+            "in": "cpg-14-38",
+            "text": "Bronchospasm associated with asthma or COPD"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-2",
+        "label": "indication",
+        "reason": "Bronchospasm associated with COPD",
+        "words": [
+          {
+            "in": "cpg-14-38",
+            "text": "Bronchospasm associated with asthma or COPD"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-7",
+        "label": "indication",
+        "reason": "Croup",
+        "words": [
+          {
+            "in": "cpg-14-38",
+            "text": "Croup"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-4",
+        "label": "indication",
+        "reason": "Minor allergy associated with rash",
+        "words": [
+          {
+            "in": "cpg-14-38",
+            "text": "Minor allergy associated with rash"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-26": {
+    "batch": 17,
+    "tiles": [
+      {
+        "to": "cpg-12-4",
+        "label": "indication",
+        "reason": "Minor allergic reactions confined to skin involvement",
+        "words": [
+          {
+            "in": "cpg-14-26",
+            "text": "Minor allergic reactions confined to skin involvement"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-12",
+        "label": "indication",
+        "reason": "Itch or rash associated with anaphylaxis, provided all systemic signs of anaphylaxis are improving",
+        "words": [
+          {
+            "in": "cpg-14-26",
+            "text": "Itch or rash associated with anaphylaxis, provided all systemic signs of anaphylaxis are improving"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-13": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Moderate to severe pain",
+        "words": [
+          {
+            "in": "cpg-14-13",
+            "text": "Moderate to severe pain"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-6",
+        "label": "indication",
+        "reason": "Cardiogenic pulmonary oedema with severe anxiety",
+        "words": [
+          {
+            "in": "cpg-14-13",
+            "text": "Cardiogenic pulmonary oedema with severe anxiety"
+          }
+        ]
+      },
+      {
+        "to": "cpg-9-3",
+        "label": "indication",
+        "reason": "Rapid sequence intubation",
+        "words": [
+          {
+            "in": "cpg-14-13",
+            "text": "Rapid sequence intubation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-9-6",
+        "label": "indication",
+        "reason": "Sedation post intubation",
+        "words": [
+          {
+            "in": "cpg-14-13",
+            "text": "Sedation post intubation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-14",
+        "label": "indication",
+        "reason": "Control of pain, agitation, or shortness of breath during the last days of life",
+        "words": [
+          {
+            "in": "cpg-14-13",
+            "text": "Control of pain, agitation, or shortness of breath during the last days of life"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-1",
+        "label": "indication",
+        "reason": "Autonomic dysreflexia, even if the patient cannot feel pain",
+        "words": [
+          {
+            "in": "cpg-14-13",
+            "text": "Autonomic dysreflexia, even if the patient cannot feel pain"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-12",
+        "why": "Pain is covered by 1.18 (as for 4.13, 13.7, 1.19 and the chest pain guidelines)"
+      }
+    ]
+  },
+  "cpg-14-32": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Moderate to severe pain",
+        "words": [
+          {
+            "in": "cpg-14-32",
+            "text": "Moderate to severe pain"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-6",
+        "label": "indication",
+        "reason": "Cardiogenic pulmonary oedema with severe anxiety",
+        "words": [
+          {
+            "in": "cpg-14-32",
+            "text": "Cardiogenic pulmonary oedema with severe anxiety"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-14",
+        "label": "indication",
+        "reason": "Control of pain, agitation, or shortness of breath during the last days of life",
+        "words": [
+          {
+            "in": "cpg-14-32",
+            "text": "Control of pain, agitation, or shortness of breath during the last days of life"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-1",
+        "label": "indication",
+        "reason": "Autonomic dysreflexia, even if patient cannot feel pain",
+        "words": [
+          {
+            "in": "cpg-14-32",
+            "text": "Autonomic dysreflexia, even if patient cannot feel pain"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "Renal failure is a contraindication with no guideline of its own"
+    ]
+  },
+  "cpg-14-46": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Moderate to severe pain, particularly if an opiate and/or ketamine is not going to be administered",
+        "words": [
+          {
+            "in": "cpg-14-46",
+            "text": "Moderate to severe pain, particularly if an opiate and/or ketamine is not going to be administered"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-29": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Acute moderate to severe pain if an opiate can’t be given or will be significantly delayed, or pain will severely worsen during a procedure or extrication",
+        "words": [
+          {
+            "in": "cpg-14-29",
+            "text": "Acute moderate to severe pain if"
+          },
+          {
+            "in": "cpg-14-29",
+            "text": "An opiate cannot be administered because of a contraindication or caution"
+          },
+          {
+            "in": "cpg-14-29",
+            "text": "Opiate administration will be significantly delayed"
+          },
+          {
+            "in": "cpg-14-29",
+            "text": "There will be severe worsening of pain during a procedure or extrication"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "Malignant hyperthermia, renal impairment and recent doses are contraindications with no guideline of their own"
+    ]
+  },
+  "cpg-14-37": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Mild or moderate pain, and moderate to severe pain in addition to other medicines",
+        "words": [
+          {
+            "in": "cpg-14-37",
+            "text": "Mild or moderate pain"
+          },
+          {
+            "in": "cpg-14-37",
+            "text": "Moderate to severe pain, in addition to other medicines"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-6-10",
+        "why": "Fever is not in the indications"
+      }
+    ]
+  },
+  "cpg-14-21": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Mild to moderate pain, usually with paracetamol; moderate to severe pain, usually with other medicines",
+        "words": [
+          {
+            "in": "cpg-14-21",
+            "text": "Mild to moderate pain, usually in combination with paracetamol"
+          },
+          {
+            "in": "cpg-14-21",
+            "text": "Moderate to severe pain, usually in combination with other medicines"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-3",
+        "label": "contraindication",
+        "reason": "Pregnancy",
+        "words": [
+          {
+            "in": "cpg-14-21",
+            "text": "Pregnancy"
+          }
+        ]
+      },
+      {
+        "to": "cpg-6-2",
+        "label": "contraindication",
+        "reason": "Sepsis: ibuprofen can worsen renal impairment",
+        "words": [
+          {
+            "in": "cpg-14-21",
+            "text": "The presence of sepsis, dehydration, shock or clinically significant bleeding"
+          },
+          {
+            "in": "cpg-14-21",
+            "text": "Ibuprofen can worsen renal impairment and increase the risk of bleeding"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-13",
+        "label": "contraindication",
+        "reason": "Dehydration: ibuprofen can worsen renal impairment",
+        "words": [
+          {
+            "in": "cpg-14-21",
+            "text": "The presence of sepsis, dehydration, shock or clinically significant bleeding"
+          },
+          {
+            "in": "cpg-14-21",
+            "text": "Ibuprofen can worsen renal impairment and increase the risk of bleeding"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-23",
+        "label": "contraindication",
+        "reason": "Clinically significant bleeding: ibuprofen can increase the risk of bleeding",
+        "words": [
+          {
+            "in": "cpg-14-21",
+            "text": "The presence of sepsis, dehydration, shock or clinically significant bleeding"
+          },
+          {
+            "in": "cpg-14-21",
+            "text": "Ibuprofen can worsen renal impairment and increase the risk of bleeding"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-15",
+        "label": "contraindication",
+        "reason": "Clinically significant bleeding: ibuprofen can increase the risk of bleeding",
+        "words": [
+          {
+            "in": "cpg-14-21",
+            "text": "The presence of sepsis, dehydration, shock or clinically significant bleeding"
+          },
+          {
+            "in": "cpg-14-21",
+            "text": "Ibuprofen can worsen renal impairment and increase the risk of bleeding"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-1",
+        "label": "contraindication",
+        "reason": "Asthma with known worsening of bronchospasm with NSAIDs",
+        "words": [
+          {
+            "in": "cpg-14-21",
+            "text": "Known worsening of bronchospasm with NSAIDs"
+          },
+          {
+            "in": "cpg-14-21",
+            "text": "Some patients with asthma or COPD have known worsening of bronchospasm with NSAIDs"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-2",
+        "label": "contraindication",
+        "reason": "COPD with known worsening of bronchospasm with NSAIDs",
+        "words": [
+          {
+            "in": "cpg-14-21",
+            "text": "Known worsening of bronchospasm with NSAIDs"
+          },
+          {
+            "in": "cpg-14-21",
+            "text": "Some patients with asthma or COPD have known worsening of bronchospasm with NSAIDs"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-23": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Severe pain that has not been adequately controlled with an opiate",
+        "words": [
+          {
+            "in": "cpg-14-23",
+            "text": "Severe pain that has not been adequately controlled with an opiate"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-27",
+        "label": "indication",
+        "reason": "Inducing dissociation",
+        "words": [
+          {
+            "in": "cpg-14-23",
+            "text": "Inducing dissociation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-1",
+        "label": "indication",
+        "reason": "Acute behavioural disturbance causing a severe to immediately life-threatening risk to safety",
+        "words": [
+          {
+            "in": "cpg-14-23",
+            "text": "Acute behavioural disturbance causing a severe to immediately life-threatening risk to safety"
+          }
+        ]
+      },
+      {
+        "to": "cpg-9-3",
+        "label": "indication",
+        "reason": "Rapid sequence intubation (RSI)",
+        "words": [
+          {
+            "in": "cpg-14-23",
+            "text": "Rapid sequence intubation (RSI)"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-14",
+        "label": "indication",
+        "reason": "Significant movement during CPR that is interfering with resuscitation",
+        "words": [
+          {
+            "in": "cpg-14-23",
+            "text": "Significant movement during CPR that is interfering with resuscitation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-1",
+        "label": "indication",
+        "reason": "Asthma with severe agitation that is impairing the ability to safely provide treatment or transport",
+        "words": [
+          {
+            "in": "cpg-14-23",
+            "text": "Asthma with severe agitation that is impairing the ability to safely provide treatment or transport"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-25": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Digital ring blocks for analgesia, and significant bone pain associated with intraosseous administration",
+        "words": [
+          {
+            "in": "cpg-14-25",
+            "text": "Subcutaneous injection for digital ring blocks for analgesia"
+          },
+          {
+            "in": "cpg-14-25",
+            "text": "Intraosseous injection for significant bone pain associated with intraosseous administration"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "No guideline covers lignocaine before IV cannulation"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-14",
+        "why": "Uses the ring block; 1.18 holds how it is done"
+      }
+    ]
+  },
+  "cpg-14-41": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Severe pain from an obvious fractured neck or proximal shaft of femur, not adequately controlled with an opiate, more than 30 minutes from hospital",
+        "words": [
+          {
+            "in": "cpg-14-41",
+            "text": "Severe pain associated with clinically obvious fractured neck of femur or fractured proximal shaft of femur, where pain has not been adequately controlled with an opiate and transport time (including extrication time) to hospital is greater than 30 minutes"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-11",
+        "why": "Limb injuries; 1.18 holds the fascia iliaca block"
+      }
+    ]
+  },
+  "cpg-14-11": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-5-1",
+        "label": "indication",
+        "reason": "Acute behavioural disturbance causing a mild to moderate risk to safety, aged 12 or over, when olanzapine has not been administered or is ineffective",
+        "words": [
+          {
+            "in": "cpg-14-11",
+            "text": "Patients aged greater than or equal to 12 years with acute behavioural disturbance causing a mild to moderate risk to safety, when olanzapine has not been administered or is ineffective"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Severe pain, usually in conjunction with an opiate, with chronic use of opiates, severe psychological distress, or nausea and/or vomiting",
+        "words": [
+          {
+            "in": "cpg-14-11",
+            "text": "Severe pain, usually in conjunction with an opiate, associated with one of the following"
+          },
+          {
+            "in": "cpg-14-11",
+            "text": "Chronic use of opiates"
+          },
+          {
+            "in": "cpg-14-11",
+            "text": "Severe psychological distress"
+          },
+          {
+            "in": "cpg-14-11",
+            "text": "Nausea and/or vomiting"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-14",
+        "label": "indication",
+        "reason": "Management of nausea and agitation or pain that does not respond to an opiate during the last days of life",
+        "words": [
+          {
+            "in": "cpg-14-11",
+            "text": "Management of nausea and agitation or pain that does not respond to an opiate during the last days of life"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-5",
+        "label": "indication",
+        "reason": "Nausea and/or vomiting that persists despite ondansetron, or with motion sickness or cannabinoid hyperemesis syndrome",
+        "words": [
+          {
+            "in": "cpg-14-11",
+            "text": "That persists despite ondansetron"
+          },
+          {
+            "in": "cpg-14-11",
+            "text": "Where motion sickness is a component of the patient’s nausea and/or vomiting"
+          },
+          {
+            "in": "cpg-14-11",
+            "text": "The patient has cannabinoid hyperemesis syndrome"
+          }
+        ]
+      },
+      {
+        "to": "cpg-13-9",
+        "label": "indication",
+        "reason": "Vertigo",
+        "words": [
+          {
+            "in": "cpg-14-11",
+            "text": "Vertigo"
+          }
+        ]
+      },
+      {
+        "to": "cpg-13-6",
+        "label": "indication",
+        "reason": "Primary headache that is severe",
+        "words": [
+          {
+            "in": "cpg-14-11",
+            "text": "Primary headache that is severe"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-3",
+        "label": "contraindication",
+        "reason": "Pregnancy (unless indicated for acute behavioural disturbance)",
+        "words": [
+          {
+            "in": "cpg-14-11",
+            "text": "Pregnancy (unless indicated for acute behavioural disturbance)"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-7-1",
+        "why": "Aged less than 12 years is a contraindication; 7.1 holds nothing about it"
+      }
+    ]
+  },
+  "cpg-14-34": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-5-1",
+        "label": "indication",
+        "reason": "Acute behavioural disturbance causing a mild to moderate risk to safety, aged 12 or over, when the patient will take an oral medicine",
+        "words": [
+          {
+            "in": "cpg-14-34",
+            "text": "Patients aged greater than or equal to 12 years with acute behavioural disturbance causing a mild to moderate risk to safety, when the patient will take an oral medicine"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-5",
+        "label": "contraindication",
+        "reason": "Poisoning with an antipsychotic, for example quetiapine, risperidone or olanzapine",
+        "words": [
+          {
+            "in": "cpg-14-34",
+            "text": "Poisoning with an antipsychotic, for example quetiapine, risperidone or olanzapine"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-35": {
+    "batch": 18,
+    "tiles": [
+      {
+        "to": "cpg-12-5",
+        "label": "indication",
+        "reason": "Clinically significant nausea and/or vomiting",
+        "words": [
+          {
+            "in": "cpg-14-35",
+            "text": "Clinically significant nausea and/or vomiting"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-5",
+        "label": "contraindication",
+        "reason": "Suspected serotonin syndrome",
+        "words": [
+          {
+            "in": "cpg-14-35",
+            "text": "Suspected serotonin syndrome"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-31": {
+    "batch": 19,
+    "tiles": [
+      {
+        "to": "cpg-5-8",
+        "label": "indication",
+        "reason": "Generalised seizures that continue for more than five minutes, or seizures are recurrent",
+        "words": [
+          {
+            "in": "cpg-14-31",
+            "text": "Generalised seizures that continue for more than five minutes, or seizures are recurrent"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-1",
+        "label": "indication",
+        "reason": "Acute behavioural disturbance causing a mild to moderate risk to safety and droperidol is unavailable or ineffective",
+        "words": [
+          {
+            "in": "cpg-14-31",
+            "text": "Acute behavioural disturbance causing a mild to moderate risk to safety and droperidol is unavailable or ineffective"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-18",
+        "label": "indication",
+        "reason": "Pain associated with severe muscle spasm or severe anxiety if adequate analgesia is not being achieved with an opiate and ketamine is not appropriate",
+        "words": [
+          {
+            "in": "cpg-14-31",
+            "text": "Pain associated with severe muscle spasm or severe anxiety if adequate analgesia is not being achieved with an opiate and ketamine is not appropriate"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-13",
+        "label": "indication",
+        "reason": "Sedation, for example, for joint relocation",
+        "words": [
+          {
+            "in": "cpg-14-31",
+            "text": "Sedation, for example, for joint relocation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-12",
+        "label": "indication",
+        "reason": "Sedation, for example, for joint relocation",
+        "words": [
+          {
+            "in": "cpg-14-31",
+            "text": "Sedation, for example, for joint relocation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-2-2",
+        "label": "indication",
+        "reason": "Severe anxiety associated with COPD",
+        "words": [
+          {
+            "in": "cpg-14-31",
+            "text": "Severe anxiety associated with COPD"
+          }
+        ]
+      },
+      {
+        "to": "cpg-1-14",
+        "label": "indication",
+        "reason": "Control of anxiety or shortness of breath that does not respond to an opiate during the last days of life",
+        "words": [
+          {
+            "in": "cpg-14-31",
+            "text": "Control of anxiety or shortness of breath that does not respond to an opiate during the last days of life"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-4",
+        "why": "Eclampsia gives it, but the indication is seizures, covered by 5.8"
+      },
+      {
+        "to": "cpg-4-14",
+        "why": "Relocation there uses a ring block, not midazolam"
+      }
+    ]
+  },
+  "cpg-14-51": {
+    "batch": 19,
+    "tiles": [
+      {
+        "to": "cpg-5-8",
+        "label": "indication",
+        "reason": "Seizure that continues or recurs after two doses of parenteral midazolam",
+        "words": [
+          {
+            "in": "cpg-14-51",
+            "text": "Seizure that continues or recurs after two doses of parenteral midazolam"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-10",
+        "label": "indication",
+        "reason": "Seizure activity associated with severe TBI, even if seizure activity has ceased following midazolam",
+        "words": [
+          {
+            "in": "cpg-14-51",
+            "text": "Seizure activity associated with severe TBI, even if seizure activity has ceased following midazolam"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-4",
+        "why": "Eclampsia is not in the indications"
+      }
+    ]
+  },
+  "cpg-14-40": {
+    "batch": 19,
+    "tiles": [
+      {
+        "to": "cpg-9-3",
+        "label": "indication",
+        "reason": "Neuromuscular blockade for RSI",
+        "words": [
+          {
+            "in": "cpg-14-40",
+            "text": "Neuromuscular blockade for RSI"
+          }
+        ]
+      },
+      {
+        "to": "cpg-9-6",
+        "label": "indication",
+        "reason": "Neuromuscular blockade following endotracheal intubation. Contraindicated: tube position has not been confirmed by capnography",
+        "words": [
+          {
+            "in": "cpg-14-40",
+            "text": "Neuromuscular blockade following endotracheal intubation"
+          },
+          {
+            "in": "cpg-14-40",
+            "text": "Endotracheal tube position has not been confirmed by capnography"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-14",
+        "label": "indication",
+        "reason": "Movement during cardiac arrest that interferes with resuscitation despite ketamine, once intubated. Contraindicated: tube position has not been confirmed by capnography",
+        "words": [
+          {
+            "in": "cpg-14-40",
+            "text": "Patient movement during cardiac arrest that is interferring with resuscitation, despite ketamine administration, provided the patient has been intubated"
+          },
+          {
+            "in": "cpg-14-40",
+            "text": "Endotracheal tube position has not been confirmed by capnography"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-44": {
+    "batch": 19,
+    "tiles": [
+      {
+        "to": "cpg-9-3",
+        "label": "indication",
+        "reason": "Neuromuscular blockade for rapid sequence intubation (RSI)",
+        "words": [
+          {
+            "in": "cpg-14-44",
+            "text": "Neuromuscular blockade for rapid sequence intubation (RSI)"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-17",
+        "label": "contraindication",
+        "reason": "Hyperkalaemia is strongly suspected: suxamethonium will cause a brief rise in potassium",
+        "words": [
+          {
+            "in": "cpg-14-44",
+            "text": "Hyperkalaemia is strongly suspected"
+          },
+          {
+            "in": "cpg-14-44",
+            "text": "Suxamethonium will cause a brief rise in the potassium concentration"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "Malignant hyperthermia and muscle disorders are contraindications with no guideline of their own"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-16",
+        "why": "A new spinal cord injury; the contraindication is paraplegia or quadriplegia the patient already has"
+      },
+      {
+        "to": "cpg-12-1",
+        "why": "As 4.16: it covers dysreflexia, not RSI"
+      }
+    ]
+  },
+  "cpg-14-8": {
+    "batch": 19,
+    "tiles": [
+      {
+        "to": "cpg-4-5",
+        "label": "indication",
+        "reason": "Release syndrome following crush injury in adults",
+        "words": [
+          {
+            "in": "cpg-14-8",
+            "text": "Release syndrome following crush injury in adults"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-17",
+        "label": "indication",
+        "reason": "Suspected hyperkalaemia with severe ECG changes, or cardiac arrest secondary to it",
+        "words": [
+          {
+            "in": "cpg-14-8",
+            "text": "Suspected hyperkalaemia with severe ECG changes"
+          },
+          {
+            "in": "cpg-14-8",
+            "text": "Cardiac arrest secondary to suspected hyperkalaemia"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-3-14",
+        "why": "Sends hyperkalaemic arrest to 3.17, which holds the dose"
+      }
+    ]
+  },
+  "cpg-14-43": {
+    "batch": 19,
+    "tiles": [
+      {
+        "to": "cpg-4-5",
+        "label": "indication",
+        "reason": "Release syndrome following crush injury in an adult",
+        "words": [
+          {
+            "in": "cpg-14-43",
+            "text": "Release syndrome following crush injury in an adult"
+          }
+        ]
+      },
+      {
+        "to": "cpg-3-17",
+        "label": "indication",
+        "reason": "Known or suspected hyperkalaemia with severe ECG changes, or cardiac arrest secondary to it",
+        "words": [
+          {
+            "in": "cpg-14-43",
+            "text": "Known or suspected hyperkalaemia with severe ECG changes"
+          },
+          {
+            "in": "cpg-14-43",
+            "text": "Cardiac arrest secondary to hyperkalaemia"
+          }
+        ]
+      },
+      {
+        "to": "cpg-5-5",
+        "label": "indication",
+        "reason": "Suspected cyclic antidepressant poisoning with QRS prolongation",
+        "words": [
+          {
+            "in": "cpg-14-43",
+            "text": "Suspected cyclic antidepressant poisoning with QRS prolongation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-10",
+        "label": "indication",
+        "reason": "Severe TBI and intubated with clinical signs of raised intracranial pressure",
+        "words": [
+          {
+            "in": "cpg-14-43",
+            "text": "Severe TBI and intubated with clinical signs of raised intracranial pressure"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-3-14",
+        "why": "Sends hyperkalaemic arrest to 3.17, which holds the dose"
+      }
+    ]
+  },
+  "cpg-14-15": {
+    "batch": 19,
+    "tiles": [
+      {
+        "to": "cpg-5-3",
+        "label": "indication",
+        "reason": "Hypoglycaemia when the patient cannot safely swallow glucose/food and IV access cannot be obtained",
+        "words": [
+          {
+            "in": "cpg-14-15",
+            "text": "Hypoglycaemia when the patient cannot safely swallow glucose/food and IV access cannot be obtained"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-16": {
+    "batch": 19,
+    "tiles": [
+      {
+        "to": "cpg-5-3",
+        "label": "indication",
+        "reason": "Hypoglycaemia in adults and children provided the patient is conscious enough to be able to swallow safely",
+        "words": [
+          {
+            "in": "cpg-14-16",
+            "text": "Hypoglycaemia in adults and children provided the patient is conscious enough to be able to swallow safely"
+          }
+        ]
+      },
+      {
+        "to": "cpg-7-3",
+        "label": "indication",
+        "reason": "Hypoglycaemia in neonates",
+        "words": [
+          {
+            "in": "cpg-14-16",
+            "text": "Hypoglycaemia in neonates"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-49": {
+    "batch": 20,
+    "tiles": [
+      {
+        "to": "cpg-6-2",
+        "label": "indication",
+        "reason": "Sepsis that appears to be from the soft tissues or a joint, with features indicating antibiotics, more than 30 minutes from hospital",
+        "words": [
+          {
+            "in": "cpg-14-49",
+            "text": "Sepsis, where the source of infection appears to be the soft tissues or joint"
+          },
+          {
+            "in": "cpg-14-49",
+            "text": "Has one or more clinical features indicating antibiotics"
+          },
+          {
+            "in": "cpg-14-49",
+            "text": "Time to hospital is greater than 30 minutes"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-11",
+        "label": "indication",
+        "reason": "Compound fracture",
+        "words": [
+          {
+            "in": "cpg-14-49",
+            "text": "Compound fracture"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-21",
+        "label": "indication",
+        "reason": "Large contaminated wound",
+        "words": [
+          {
+            "in": "cpg-14-49",
+            "text": "Large contaminated wound"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-18",
+        "label": "indication",
+        "reason": "Following chest decompression",
+        "words": [
+          {
+            "in": "cpg-14-49",
+            "text": "Following chest decompression"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-19",
+        "label": "indication",
+        "reason": "Following amputation",
+        "words": [
+          {
+            "in": "cpg-14-49",
+            "text": "Following amputation"
+          }
+        ]
+      },
+      {
+        "to": "cpg-6-4",
+        "label": "indication",
+        "reason": "Cellulitis: a single dose if the patient is not being directly referred or transported to a medical facility",
+        "words": [
+          {
+            "in": "cpg-14-49",
+            "text": "Cellulitis. In this setting a single dose may be administered if the patient is not being directly referred (or transported) to a medical facility"
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-4-10",
+        "why": "Severe TBI is not in the indications"
+      }
+    ]
+  },
+  "cpg-14-9": {
+    "batch": 20,
+    "tiles": [
+      {
+        "to": "cpg-6-3",
+        "label": "indication",
+        "reason": "Suspected meningococcal septicaemia",
+        "words": [
+          {
+            "in": "cpg-14-9",
+            "text": "Suspected meningococcal septicaemia"
+          }
+        ]
+      },
+      {
+        "to": "cpg-6-2",
+        "label": "indication",
+        "reason": "Sepsis where cefazolin is not indicated, with features indicating antibiotics, more than 30 minutes from hospital",
+        "words": [
+          {
+            "in": "cpg-14-9",
+            "text": "Sepsis, where cefazolin is not indicated"
+          },
+          {
+            "in": "cpg-14-9",
+            "text": "One or more clinical features indicating antibiotics are present"
+          },
+          {
+            "in": "cpg-14-9",
+            "text": "Time to hospital is greater than 30 minutes"
+          }
+        ]
+      }
+    ]
+  },
+  "cpg-14-47": {
+    "batch": 20,
+    "tiles": [
+      {
+        "to": "cpg-8-2",
+        "label": "indication",
+        "reason": "Postpartum haemorrhage",
+        "words": [
+          {
+            "in": "cpg-14-47",
+            "text": "Postpartum haemorrhage"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-23",
+        "label": "indication",
+        "reason": "Clinically significant bleeding or signs of hypovolaemia following trauma. Contraindicated: more than three hours after the time of injury",
+        "words": [
+          {
+            "in": "cpg-14-47",
+            "text": "Clinically significant bleeding or signs of hypovolaemia following trauma"
+          },
+          {
+            "in": "cpg-14-47",
+            "text": "Trauma when tranexamic acid will be administered more than three hours after the time of injury"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-15",
+        "label": "indication",
+        "reason": "Non-traumatic bleeding and shock is severe",
+        "words": [
+          {
+            "in": "cpg-14-47",
+            "text": "Non-traumatic bleeding and shock is severe"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-22",
+        "label": "indication",
+        "reason": "Cardiac arrest secondary to trauma",
+        "words": [
+          {
+            "in": "cpg-14-47",
+            "text": "Cardiac arrest secondary to trauma"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-14",
+        "label": "indication",
+        "reason": "Bleeding following tonsillectomy",
+        "words": [
+          {
+            "in": "cpg-14-47",
+            "text": "Bleeding following tonsillectomy"
+          }
+        ]
+      },
+      {
+        "to": "cpg-4-5",
+        "label": "indication",
+        "reason": "Crush injury",
+        "words": [
+          {
+            "in": "cpg-14-47",
+            "text": "Crush injury"
+          }
+        ]
+      },
+      {
+        "to": "cpg-12-3",
+        "label": "indication",
+        "reason": "Moderate to severe epistaxis, not controlled following one dose of adrenaline IN",
+        "words": [
+          {
+            "in": "cpg-14-47",
+            "text": "Moderate to severe epistaxis, not controlled following one dose of adrenaline IN"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-1",
+        "label": "indication",
+        "reason": "Antepartum haemorrhage if shock and/or bleeding is severe",
+        "words": [
+          {
+            "in": "cpg-14-47",
+            "text": "Antepartum haemorrhage if shock and/or bleeding is severe"
+          }
+        ]
+      }
+    ],
+    "notes": [
+      "The three-hour contraindication applies to all trauma; it is on 4.23, the general trauma bleeding guideline"
+    ],
+    "leftOut": [
+      {
+        "to": "cpg-8-5",
+        "why": "Bleeding in early pregnancy is not in the indications by name"
+      }
+    ]
+  },
+  "cpg-14-36": {
+    "batch": 20,
+    "tiles": [
+      {
+        "to": "cpg-8-6",
+        "label": "indication",
+        "reason": "Following normal birth",
+        "words": [
+          {
+            "in": "cpg-14-36",
+            "text": "Following normal birth"
+          }
+        ]
+      },
+      {
+        "to": "cpg-8-2",
+        "label": "indication",
+        "reason": "Postpartum haemorrhage",
+        "words": [
+          {
+            "in": "cpg-14-36",
+            "text": "Postpartum haemorrhage"
+          }
+        ]
+      }
     ]
   }
 };

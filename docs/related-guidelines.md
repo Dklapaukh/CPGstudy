@@ -10,13 +10,11 @@ Ventricular Tachycardia because it writes "VT", not the title.
 
 Feature 35 replaces the automatic lists with lists drafted by AI and reviewed by people.
 
-**State (20 Dec 2026): calibration set agreed (3.8, 3.14, 2.1, 4.4, 5.5, 1.18 and 14.33); batch
-drafting agreed (RL-AW to RL-AZ); the app side built (RL-BA to RL-BM), waiting for the owner on the
-preview.** The editor page reviews drafted lists, the daily sync copies agreed ones into
-`content/related-reviewed.js`, and a guideline's card shows its reviewed list. **22 Dec 2026: the
-owner approved batches 0 to 15 (135 lists) as a group (RL-BO)**, so every condition guideline and
-14.33 show their drafted list on `dev`; the other 45 medicine pages keep the automatic five. Drafts are in `content/related-drafts/` (one file per
-batch); see "Batch drafting".
+**State (22 Dec 2026): every list is drafted, approved as a group (RL-BO, RL-BP) and on the preview,
+waiting for "release".** Batches 0 to 15 are the 135 lists for every condition guideline and 14.33;
+batches 16 to 20 are the other 44 medicine pages. 14.1 Medicines, the chapter's introduction, has no
+list and keeps the automatic five. Drafts are in `content/related-drafts/` (one file per batch; see
+"Batch drafting"); the editor page can still review any of them.
 
 ## What a related list holds
 
@@ -34,11 +32,10 @@ batch); see "Batch drafting".
   sodium chloride) is still a chip, marked "no medicine page" and not opening anything (RL-AH).
   A medicine the guideline says not to give is not a chip:
   it gets its own line under the row, with the guideline's reason ("Not given here: Naloxone, no
-  useful effect once cardiac arrest has occurred"), and that guideline is not in its "Used in" row.
-- **Medicine pages** (principle 8, RL-AR): the row reads "Used in" and lists every guideline whose
-  own text gives the medicine; a few tiles, only where a guideline adds something about this
-  medicine; "Not given in" lines for guidelines that say not to give it; and a "Reverses" line of
-  medicine chips for the medicines it reverses.
+  useful effect once cardiac arrest has occurred").
+- **Medicine pages** (principle 8, RL-BP) have tiles only, under two headings, **Indications** and
+  **Contraindications**: the guideline that covers each thing those two lists name, with the page's
+  words as the reason.
 - **Reversal line:** where the guideline gives a medicine whose reversal no guideline holds, a line
   under the row names the reversing medicine ("If opiates cause too much effect: Naloxone"), RL-AP.
 - **Direction:** each guideline's list is its own judgement. A link in one direction does not
@@ -114,21 +111,16 @@ worked examples carry the detail.
    patient-group contraindications stay on the chips' pages, and "withhold unless" is carried by
    the tile (1.18; RL-AO). Where no guideline holds the reversal of a medicine this guideline
    gives, a reversal line names it (1.18's naloxone, from 14.33; RL-AP).
-8. **Medicine pages** answer "when do I reach for this, how much, and when not", so their list is
-   mostly the mirror of the guidelines' lists (RL-AR):
-   - **Used in** lists every guideline whose own words give the medicine, never one that only
-     reverses or follows it (14.33 has no 1.18, RL-AU). It is built from the reviewed medicines
-     rows, so the two always agree.
-   - **Tiles** are few: only a guideline that holds something about this medicine the page does
-     not, such as a narrower indication (5.5's "strongly suspected" for naloxone). Using the
-     medicine is not enough, since the row shows that, and a guideline whose words repeat another
-     tile's stays a chip (5.6, RL-AS). A dose table that holds only this medicine's child dose is
-     left out, as from 5.5 (7.2, RL-AT). A guideline may be both a chip and a tile.
-   - **Not given in** replaces "Not given here": each line names a guideline that says not to
-     give the medicine, with the reason in the page's or that guideline's words. The page's own
-     contraindications stay on the page.
-   - **Reverses** is the mirror of a reversal line (principle 7): the medicines this one reverses,
-     as chips, not the guidelines that give them (RL-AU).
+8. **Medicine pages** link only what their own Indications and Contraindications lists name (owner,
+   RL-BP, replacing RL-AR):
+   - Each indication or contraindication links the guideline that covers it, not every guideline that
+     gives the medicine for it: fentanyl's "Moderate to severe pain" is 1.18 only. Where two
+     guidelines each hold part of it, both are tiles (STEMI: 3.16 and 3.4).
+   - The reason is the page's own words, shortened where long. A guideline named by both lists is one
+     tile under Indications, with "Contraindicated: …" added (tranexamic acid and 4.23).
+   - One with no guideline that covers it (allergy, age, hypotension, renal failure) has no tile.
+     Cautions and Additional information add none. There are no rows or lines under the tiles.
+   - `tests/relatedDrafts.test.js` fails if a tile's words are not in the matching list.
 
 ### Worked example: 3.8 Ventricular Tachycardia (agreed 14 Dec 2026)
 
@@ -359,67 +351,45 @@ Requesting a Helicopter and 1.6 Treatment and Referral Decisions (1.18 holds its
 Authority to Practise (general); 1.4 Patient Capacity (analgesia only as an example). If the list
 must be shorter, cut 1.14 first, then 12.9.
 
-### Worked example: 14.33 Naloxone (agreed 20 Dec 2026)
+### Worked example: 14.33 Naloxone (redrafted 22 Dec 2026, RL-BP)
 
-| Guideline                    | Label         | Reason                                                                                                                                                                          |
-| ---------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 5.5 Poisoning from Medicines | Used together | Only if opiates are strongly suspected: altered consciousness after medicine poisoning is usually benzodiazepines, antidepressants, antipsychotics, opiates, sedatives or a mix |
+| Guideline                             | Label       | Reason                                                                                                                                |
+| ------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 5.5 Poisoning from Medicines          | Indications | Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing |
+| 5.6 Poisoning from Recreational Drugs | Indications | The same words                                                                                                                        |
 
-Used in: 5.5 Poisoning from Medicines · 5.6 Poisoning from Recreational Drugs (both give 14.33's own
-doses in their own words).
-
-Not given in: 3.14 Cardiac Arrest, for arrest from opiate poisoning: no useful effect once cardiac
-arrest has occurred, and not after ROSC either (seizures, hypertension, pulmonary oedema or severe
-agitation). These are 14.33's own words (Additional information) and 3.14's.
-
-Reverses, if they cause too much effect: Fentanyl · Morphine (14.33's indication "excess adverse
-effects from administration of opiates"; both pages call their medicine an opiate). This is the
-mirror of 1.18's reversal line (RL-AP); 1.18 is not in "Used in", because 1.18 never gives naloxone
-(RL-AU).
-
-The one tile aims at the commonest naloxone error, expecting it to wake an unknown or mixed
-poisoning: 14.33's indication reads "suspected", and only 5.5 and 5.6 narrow it. 5.6 says the same
-in the same words, so it stays a chip (RL-AS).
-
-Left out: 5.6 as a tile (its naloxone words are 5.5's; a tile pairing its usual non-transport with
-naloxone wearing off before the opiate was the other option, RL-AS); 7.2 Paediatric Equipment and
-Drug Doses (only the child's dose, as from 5.5, RL-AT); 1.18 and the other guidelines that give
-opiates (3.2, 3.4, 3.5, 3.12, 3.16, 12.1, 1.14, 9.6; the Reverses line covers them, RL-AU); Tramadol
-in the Reverses line (its page says "multiple actions … including opiate receptor stimulation", so
-a partial reversal would rest on clinical knowledge only); 1.1 Authority to Practise (general; the
-page states its practice levels); 5.1 Acute Behavioural Disturbance (close call: agitation after
-naloxone is real, but 14.33 holds the rule that prevents it, the minimum dose and a planned team
-approach, and 5.1 never mentions opiates, principle 3); 5.8 Seizures and 3.6 Cardiogenic Pulmonary
-Oedema (effects of rapid reversal, prevented by the minimum dose, their care unchanged); 5.3
-Hypoglycaemia (a differential 5.5 and 5.6 name: it belongs on their lists); 12.10 Obesity (its
-warning is about opiates and is on the fentanyl page); 1.16 Oxygen (14.33 holds "treatment of
-severe hypoxia takes precedence"). 14.33's "suspected" and 5.5 and 5.6's "strongly suspected" are
-not reported (RL-AV).
+Left out: 1.18 for "Excess adverse effects from administration of opiates" (it gives opiates but never
+naloxone, RL-AU); 3.14 Cardiac Arrest (naloxone has no role there, but that is in the page's Additional
+information, not its contraindications). The only contraindication, severe allergy, has no tile. 3.14's
+and 1.18's own cards still name naloxone.
 
 ## Batch drafting (agreed 20 Dec 2026)
 
 **Order (RL-AW): cluster by cluster, starting next to the worked examples; medicine pages last.**
-Medicine pages come after every condition list, because their "Used in" row is built from the
-reviewed medicines rows (RL-AR).
+Medicine pages come last.
 
-| Batch | Cluster                                | Guidelines                                                              |
-| ----- | -------------------------------------- | ----------------------------------------------------------------------- |
-| 1     | Dysrhythmias                           | 3.7, 3.9, 3.10, 3.19, 3.11, 3.12, 3.15, 3.17                            |
-| 2     | Chest pain and shock                   | 3.2, 3.3, 3.16, 3.4, 3.5, 3.6, 3.13, 3.18                               |
-| 3     | Breathing and allergy                  | 2.2, 2.3, 2.5, 2.6, 2.7, 2.8, 2.9, 12.12, 12.4                          |
-| 4     | Major trauma                           | 4.22, 4.2, 4.5, 4.23, 4.9, 4.10, 4.16, 4.17, 4.18                       |
-| 5     | Poisoning, metabolic and behaviour     | 5.2, 5.3, 5.4, 5.6, 5.7, 5.1, 5.8, 12.16                                |
-| 6     | Limbs, wounds and pain                 | 4.11 to 4.15, 4.19, 4.20, 4.21, 1.19                                    |
-| 7     | Airway, oxygen and dissociation        | 9.2, 9.3, 9.4, 9.6, 9.7, 1.16, 1.27                                     |
-| 8     | Infection                              | 6.2, 6.3, 6.4, 6.6, 6.7, 6.8, 6.10, 6.9                                 |
-| 9     | Neurology                              | 12.6, 12.7, 12.8, 13.6, 13.9, 13.8, 12.1                                |
-| 10    | Birth and pregnancy                    | 8.1 to 8.8, 7.3                                                         |
-| 11    | Environment, bleeding and fluid loss   | 11.1 to 11.4, 12.15, 12.14, 12.3, 12.13                                 |
-| 12    | Mental health and consent              | 10.1 to 10.6, 1.4, 1.5, 1.24                                            |
-| 13    | Other presentations and patient groups | 12.5, 13.2, 13.7, 13.3, 12.2, 12.11, 12.9, 12.10, 7.1, 7.2              |
-| 14    | End of life and assessment             | 1.13, 1.14, 1.15, 1.17, 1.26, 1.10, 1.20                                |
-| 15    | Chapter 1 general and operational      | 1.1, 1.2, 1.3, 1.6, 1.7, 1.8, 1.9, 1.11, 1.12, 1.22, 1.23, 1.25         |
-| 16–20 | Medicine pages                         | the 45 left, about nine a batch, grouped by the clusters that give them |
+| Batch | Cluster                                 | Guidelines                                                                         |
+| ----- | --------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1     | Dysrhythmias                            | 3.7, 3.9, 3.10, 3.19, 3.11, 3.12, 3.15, 3.17                                       |
+| 2     | Chest pain and shock                    | 3.2, 3.3, 3.16, 3.4, 3.5, 3.6, 3.13, 3.18                                          |
+| 3     | Breathing and allergy                   | 2.2, 2.3, 2.5, 2.6, 2.7, 2.8, 2.9, 12.12, 12.4                                     |
+| 4     | Major trauma                            | 4.22, 4.2, 4.5, 4.23, 4.9, 4.10, 4.16, 4.17, 4.18                                  |
+| 5     | Poisoning, metabolic and behaviour      | 5.2, 5.3, 5.4, 5.6, 5.7, 5.1, 5.8, 12.16                                           |
+| 6     | Limbs, wounds and pain                  | 4.11 to 4.15, 4.19, 4.20, 4.21, 1.19                                               |
+| 7     | Airway, oxygen and dissociation         | 9.2, 9.3, 9.4, 9.6, 9.7, 1.16, 1.27                                                |
+| 8     | Infection                               | 6.2, 6.3, 6.4, 6.6, 6.7, 6.8, 6.10, 6.9                                            |
+| 9     | Neurology                               | 12.6, 12.7, 12.8, 13.6, 13.9, 13.8, 12.1                                           |
+| 10    | Birth and pregnancy                     | 8.1 to 8.8, 7.3                                                                    |
+| 11    | Environment, bleeding and fluid loss    | 11.1 to 11.4, 12.15, 12.14, 12.3, 12.13                                            |
+| 12    | Mental health and consent               | 10.1 to 10.6, 1.4, 1.5, 1.24                                                       |
+| 13    | Other presentations and patient groups  | 12.5, 13.2, 13.7, 13.3, 12.2, 12.11, 12.9, 12.10, 7.1, 7.2                         |
+| 14    | End of life and assessment              | 1.13, 1.14, 1.15, 1.17, 1.26, 1.10, 1.20                                           |
+| 15    | Chapter 1 general and operational       | 1.1, 1.2, 1.3, 1.6, 1.7, 1.8, 1.9, 1.11, 1.12, 1.22, 1.23, 1.25                    |
+| 16    | Heart medicines                         | 14.2, 14.4, 14.6, 14.7, 14.10, 14.12, 14.17, 14.24, 14.45, 14.50, 14.52, 14.53     |
+| 17    | Shock, breathing and allergy medicines  | 14.3, 14.20, 14.22, 14.26, 14.27, 14.28, 14.38, 14.42                              |
+| 18    | Pain, nausea and behaviour medicines    | 14.11, 14.13, 14.21, 14.23, 14.25, 14.29, 14.32, 14.34, 14.35, 14.37, 14.41, 14.46 |
+| 19    | Airway, seizure and metabolic medicines | 14.8, 14.15, 14.16, 14.31, 14.40, 14.43, 14.44, 14.51                              |
+| 20    | Infection, bleeding and birth medicines | 14.9, 14.36, 14.47, 14.49                                                          |
 
 **All drafted without waiting for review (RL-AX).** Claude drafts the batches one after another in
 this order, over as many chats as it takes, and the owner reviews whenever convenient. Because no
@@ -476,9 +446,7 @@ record; that guideline shows the automatic five until the list is saved again (R
 A PDF update that removes words a published list quotes still publishes itself: the test only
 warns, and the list stays in the app until the next daily sync takes it out (RL-BN). A guideline's card shows its reviewed list once agreed and synced; guidelines
 not yet reviewed keep the automatic five from `content/related.js`, which also stays for the
-guideline quiz, the sort quiz and the editor's questions. Medicine pages switch only when every
-condition guideline (every guideline not numbered 14.x) has a reviewed list; their "Used in" row
-is built from the reviewed medicines rows (RL-BL).
+guideline quiz, the sort quiz and the editor's questions.
 
 **Approved as a group (RL-BO).** `node scripts/approve-related-drafts.js 0-15` (batches; only when
 the owner says so) records each list's `draftKey` in `content/related-drafts/approved.js`; the sync
@@ -492,9 +460,8 @@ tiles under small label headings in card order, each across the card with its nu
 status, reason and +; a tile resting on clinical knowledge only says so. Under the tiles,
 "Medicines used here" (chips that open the medicine page; a medicine with no page is a dashed chip
 marked "no medicine page"), "Not given here" lines (the medicine in bold, then the reason) and the
-reversal line (its lead-in, then the medicine's chip). A medicine page shows "Used in" (guideline
-chips), its few tiles, "Not given in" lines (the guideline, then the reason) and "Reverses" chips.
-A list with no tiles has no ring or hint.
+reversal line (its lead-in, then the medicine's chip). A medicine page shows only its
+tiles, under Indications and Contraindications. A list with no tiles has no ring or hint.
 
 ## Evidence
 
@@ -578,17 +545,8 @@ A list with no tiles has no ring or hint.
 - 12.9 from 1.18: older patients are less likely to receive pain medicine (Platts-Mills et al. 2012,
   Ann Emerg Med 60:199–206), and tramadol carries a higher delirium risk than most opioids (Swart et
   al. 2017, Drugs Aging 34:437–443).
-- Medicine pages (principle 8, RL-AR): medicines are best learnt from their indications (WHO Guide
-  to Good Prescribing: de Vries et al. 1994), so "Used in" is complete. The page is what is read
-  while giving the medicine and the tiles carry what is needed beforehand, when choosing it (4C/ID:
-  van Merriënboer, Clark & de Croock 2002, above); a tile that repeats the row or the page adds load
-  without learning (Kalyuga, Chandler & Sweller 1999, above).
-- 14.33's 5.5 tile and 3.14 line: naloxone reverses only the opioid in a mixed poisoning, should be
-  titrated, and wears off sooner than many opioids (Boyer 2012, N Engl J Med 367:146–155); in
-  opioid-associated arrest, CPR with ventilation comes first and naloxone has no proven benefit
-  (Lavonas et al. 2023, Circulation 148:e149–e184). Against the rejected 5.6 tile: death after
-  refusing transport following prehospital reversal is rare in heroin series (Vilke et al. 2003, Acad
-  Emerg Med 10:893–896; Wampler et al. 2011, Prehosp Emerg Care 15:320–324).
+- Medicine pages (principle 8): medicines are best learnt from their indications (WHO Guide to Good
+  Prescribing: de Vries et al. 1994), which the two groups follow.
 - Batch order (RL-AW): transfer is most reliable to cases close to the learnt one (Barnett & Ceci
   2002, Psychol Bull 128:612–637), so drafting starts next to the worked examples; experts organise
   knowledge by clinical presentation (Mandin et al. 1997, Acad Med 72:173–179; Bordage & Lemieux
@@ -744,7 +702,7 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
   1.18 is in its "Used in" row. The options were B (left out) and C (a full chip).
 - RL-AQ (owner, 20 Dec 2026, Q5 "yes"): the 1.19/14.29 methoxyflurane mismatch is added to the
   possible report under Later.
-- RL-AR (owner, 20 Dec 2026, Q1 option A): the medicine-page model, principle 8: a complete "Used
+- RL-AR (owner, 20 Dec 2026, Q1 option A; replaced by RL-BP, with RL-AS and RL-AU's Reverses row): the medicine-page model, principle 8: a complete "Used
   in" row, a few tiles only where a guideline adds something about the medicine, "Not given in"
   lines and a "Reverses" line. The options were B (row and lines only, no tiles) and C (no row;
   every guideline that gives it a tile).
@@ -784,9 +742,6 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
 - RL-BB (Claude, 20 Dec 2026): Needs redrafting can be saved without a choice on every item but
   needs a note saying what to redraft; the other verdicts need a choice on every item and a reason
   on every tile.
-- RL-BC (Claude, 20 Dec 2026): the draft format for medicine pages: a "Not given in" line names its
-  guideline in `to`; a reversal line's `medicine` may be a list (the Reverses row), and its `reason`
-  is the lead-in on a guideline's card ("If opiates cause too much effect").
 - RL-BD (Claude, 20 Dec 2026): the seven worked examples are batch 0 in the editor page; they reach
   the app only once written in the draft format and saved like any other list, so medicine pages
   cannot switch before they are.
@@ -811,9 +766,6 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
 - RL-BK (Claude, 20 Dec 2026): the saved row keeps the whole draft and a `draftKey`; if the row would
   pass the table's 20,000-character limit, the draft is kept without its notes, left-out list and
   cut order, and `draftKey` still notices a redraft.
-- RL-BL (Claude, 20 Dec 2026): learners' "Used in" comes from the reviewed medicines rows; in the
-  editor page from agreed lists and, for the rest, their drafts; a medicine draft's `usedIn` is for
-  the reviewer only.
 - RL-BM (Claude, 20 Dec 2026): a batch's "reviewed" count includes lists saved as Needs redrafting.
 - RL-BN (Claude, 20 Dec 2026, protecting the publishing set-up): a PDF update that removes words a
   published list quotes does not fail `npm run check`; the test warns, and the next daily sync takes
@@ -824,3 +776,13 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
   drafted, as a group, close calls included, without an item-by-item review. This sets aside RL-BB's
   no "approve all" for these lists. Claude's part: kept apart from real reviews in the record, tied
   to each draft as it stood, and open to a review at any time.
+- RL-BP (owner, 22 Dec 2026, "I want the medicines to only have related guidelines from their
+  indication and contraindication list"): principle 8 as it now stands. The owner chose, of the options
+  given: only the guideline for each indication (not every guideline that uses the medicine for it);
+  two groups of tiles, with the "Used in", "Not given in" and "Reverses" rows gone (not two rows of
+  chips, nor tiles with the extra lines kept); and approval as a group for the preview. A medicine page
+  no longer waits for the condition lists (RL-AZ), since nothing on it is built from them. RL-BC and
+  RL-BL, the format of the old rows, are removed. Claude's part: a guideline in both lists is one tile;
+  2.7 Croup sits beside 2.6 for stridor, because 2.6 sends croup there; 14.1 keeps the automatic five.
+- RL-BQ (owner, 22 Dec 2026): a card with one tile reads "Finish this one to complete the <n> set. Tap +
+  to add it to Learn next."

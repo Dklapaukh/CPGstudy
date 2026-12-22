@@ -6,9 +6,10 @@
  * Depends on scripts/lookupText.js and src/relatedLists.js.
  */
 import { allGuidelines, blockLines } from './lookupText.js';
-import { RELATED_LABELS, reversalMedicines } from '../src/relatedLists.js';
+import { labelsFor } from '../src/relatedLists.js';
 
-export { RELATED_LABELS };
+/** The labels a list's tiles may have, from its guideline id ("cpg-14-33" is page 14.33). */
+export const labelsForId = (id) => labelsFor({ n: id.replace(/^cpg-/, '').replace('-', '.') });
 
 /** Lower case, straight quotes and single spaces, so a quote matches however it was typed. */
 export const normaliseText = (text) =>
@@ -47,33 +48,28 @@ function tileProblems(id, tile, index, texts) {
   const where = `${id} tile ${index + 1} (${tile.to})`;
   return [
     ...(texts[tile.to] && tile.to !== id ? [] : [`${where}: bad target`]),
-    ...(RELATED_LABELS.includes(tile.label) ? [] : [`${where}: unknown label ${tile.label}`]),
+    ...(labelsForId(id).includes(tile.label) ? [] : [`${where}: unknown label ${tile.label}`]),
     ...(tile.reason ? [] : [`${where}: no reason`]),
     ...wordsProblems(tile, texts, where),
   ];
 }
 
-/**
- * The problems with a "Not given here" line (its medicine, or on a medicine page the guideline
- * it names in `to`) and its quoted words.
- */
+/** The problems with a "Not given here" line: its medicine and its quoted words. */
 function lineProblems(id, line, texts) {
-  const named = line.to || line.medicine;
-  const where = `${id} line (${named})`;
+  const where = `${id} line (${line.medicine})`;
   return [
-    ...(texts[named] || (line.noPage && line.medicine) ? [] : [`${where}: unknown medicine`]),
+    ...(texts[line.medicine] || (line.noPage && line.medicine)
+      ? []
+      : [`${where}: unknown medicine`]),
     ...wordsProblems(line, texts, where),
   ];
 }
 
-/** The problems with a reversal line: one medicine or several, each a page, and its words. */
+/** The problems with a reversal line: its medicine, which has a page, and its words. */
 function reversalProblems(id, reversal, texts) {
-  const ids = reversalMedicines(reversal);
-  const where = `${id} reversal (${ids.join(', ')})`;
+  const where = `${id} reversal (${reversal.medicine})`;
   return [
-    ...(ids.length && ids.every((medicine) => texts[medicine])
-      ? []
-      : [`${where}: unknown medicine`]),
+    ...(texts[reversal.medicine] ? [] : [`${where}: unknown medicine`]),
     ...wordsProblems(reversal, texts, where),
   ];
 }

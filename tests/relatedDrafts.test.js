@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import { guidelineData } from '../content/guidelines.js';
 import { guidelineTexts, normaliseText, relatedEntryProblems } from '../scripts/relatedCheck.js';
+import { allGuidelines, blockLines, headingPart } from '../scripts/lookupText.js';
 import { draftsModuleText, draftsModuleOnDisk } from '../scripts/build-related-drafts.js';
 
 const texts = guidelineTexts(guidelineData);
@@ -28,6 +29,40 @@ test('every drafted list is sound and its quoted words are in the guidelines', (
   const problems = Object.entries(drafts).flatMap(([id, entry]) =>
     relatedEntryProblems(id, entry, texts),
   );
+  assert.deepEqual(problems, []);
+});
+
+test('every medicine page links only what its Indications or Contraindications name (RL-BP)', () => {
+  const medicines = allGuidelines(guidelineData).filter(
+    (item) => item.n.startsWith('14.') && headingPart(item.b, 'Indications').length,
+  );
+  const partText = (item, heading) =>
+    normaliseText(headingPart(item.b, heading).flatMap(blockLines).join(' '));
+  const problems = medicines.flatMap((item) => {
+    const draft = drafts[item.id];
+    if (!draft?.tiles?.length) return [`${item.n}: no tiles`];
+    const extra = ['medicines', 'notGiven', 'reversal'].filter((part) => draft[part]);
+    // "Indications" also matches "Contraindications", which always comes second.
+    const lists = `${partText(item, 'Indications')} ${partText(item, 'Contraindications')}`;
+    const wordsOf = (tile) =>
+      tile.words.filter((word) => word.in !== item.id || !lists.includes(normaliseText(word.text)));
+    return [
+      ...extra.map((part) => `${item.n}: has ${part}`),
+      ...draft.tiles.flatMap((tile) => {
+        const own = partText(
+          item,
+          tile.label === 'indication' ? 'Indications' : 'Contraindications',
+        );
+        const found = tile.words.some((word) => own.includes(normaliseText(word.text)));
+        return [
+          ...(found ? [] : [`${item.n} ${tile.to}: not in its ${tile.label} list`]),
+          ...wordsOf(tile).map(
+            (word) => `${item.n} ${tile.to}: "${word.text}" is outside both lists`,
+          ),
+        ];
+      }),
+    ];
+  });
   assert.deepEqual(problems, []);
 });
 

@@ -1,0 +1,309 @@
+# Batch 17: shock, breathing and allergy medicines (feature 35, principle 8: indications and contraindications only, RL-BP)
+
+cpg-14-3: # 14.3 Adrenaline
+  batch: 17
+  tiles:
+    - to: cpg-3-14
+      label: indication
+      reason: 'Cardiac arrest'
+      words:
+        - { in: cpg-14-3, text: 'Cardiac arrest' }
+    - to: cpg-12-12
+      label: indication
+      reason: 'Anaphylaxis'
+      words:
+        - { in: cpg-14-3, text: 'Anaphylaxis' }
+    - to: cpg-2-1
+      label: indication
+      reason: 'Severe asthma'
+      words:
+        - { in: cpg-14-3, text: 'Severe asthma' }
+    - to: cpg-2-2
+      label: indication
+      reason: 'Imminent respiratory arrest from COPD'
+      words:
+        - { in: cpg-14-3, text: 'Imminent respiratory arrest from COPD' }
+    - to: cpg-3-12
+      label: indication
+      reason: 'Bradycardia with moderate or severe cardiovascular compromise'
+      words:
+        - { in: cpg-14-3, text: 'Bradycardia with moderate or severe cardiovascular compromise' }
+    - to: cpg-6-2
+      label: indication
+      reason: 'Septic shock unresponsive to 0.9% sodium chloride IV and metaraminol IV'
+      words:
+        - {
+            in: cpg-14-3,
+            text: 'Septic shock, cardiogenic shock, and neurogenic shock, unresponsive to 0.9% sodium chloride IV and metaraminol IV',
+          }
+    - to: cpg-3-13
+      label: indication
+      reason: 'Cardiogenic shock unresponsive to 0.9% sodium chloride IV and metaraminol IV'
+      words:
+        - {
+            in: cpg-14-3,
+            text: 'Septic shock, cardiogenic shock, and neurogenic shock, unresponsive to 0.9% sodium chloride IV and metaraminol IV',
+          }
+    - to: cpg-4-16
+      label: indication
+      reason: 'Neurogenic shock unresponsive to 0.9% sodium chloride IV and metaraminol IV'
+      words:
+        - {
+            in: cpg-14-3,
+            text: 'Septic shock, cardiogenic shock, and neurogenic shock, unresponsive to 0.9% sodium chloride IV and metaraminol IV',
+          }
+    - to: cpg-2-6
+      label: indication
+      reason: 'Stridor causing moderate or severe respiratory distress'
+      words:
+        - { in: cpg-14-3, text: 'Stridor causing moderate or severe respiratory distress' }
+    - to: cpg-2-7
+      label: indication
+      reason: 'Stridor causing moderate or severe respiratory distress, here from croup'
+      words:
+        - { in: cpg-14-3, text: 'Stridor causing moderate or severe respiratory distress' }
+    - to: cpg-12-3
+      label: indication
+      reason: 'IN for clinically significant epistaxis'
+      words:
+        - { in: cpg-14-3, text: 'IN for clinically significant epistaxis' }
+    - to: cpg-4-23
+      label: indication
+      reason: 'Topical for clinically significant bleeding from a wound'
+      words:
+        - { in: cpg-14-3, text: 'Topical for clinically significant bleeding from a wound' }
+  notes:
+    - '2.7 is a tile beside 2.6 because 2.6 sends stridor from croup there'
+    - '"Blood pressure support if unresponsive to metaraminol" names no condition, so it adds no tile'
+  leftOut:
+    - to: cpg-6-3
+      why: 'Meningococcal septicaemia; 6.2 covers septic shock'
+
+cpg-14-28: # 14.28 Metaraminol
+  batch: 17
+  tiles:
+    - to: cpg-6-2
+      label: indication
+      reason: 'Hypotension in the setting of septic shock'
+      words:
+        - { in: cpg-14-28, text: 'Hypotension in the setting of septic shock' }
+    - to: cpg-3-15
+      label: indication
+      reason: 'Hypotension post cardiac arrest'
+      words:
+        - { in: cpg-14-28, text: 'Hypotension in the setting of septic shock, post cardiac arrest' }
+    - to: cpg-3-13
+      label: indication
+      reason: 'Hypotension in the setting of cardiogenic shock'
+      words:
+        - { in: cpg-14-28, text: 'cardiogenic shock' }
+    - to: cpg-12-16
+      label: indication
+      reason: 'Hypotension in the setting of adrenal crisis'
+      words:
+        - { in: cpg-14-28, text: 'adrenal crisis' }
+    - to: cpg-4-10
+      label: indication
+      reason: 'Hypotension in the setting of severe traumatic brain injury'
+      words:
+        - { in: cpg-14-28, text: 'severe traumatic brain injury' }
+    - to: cpg-4-16
+      label: indication
+      reason: 'Hypotension in the setting of neurogenic shock'
+      words:
+        - { in: cpg-14-28, text: 'neurogenic shock' }
+    - to: cpg-9-4
+      label: indication
+      reason: 'Hypotension in the setting of rapid sequence intubation'
+      words:
+        - { in: cpg-14-28, text: 'rapid sequence intubation and post intubation' }
+    - to: cpg-9-6
+      label: indication
+      reason: 'Hypotension post intubation'
+      words:
+        - { in: cpg-14-28, text: 'rapid sequence intubation and post intubation' }
+  leftOut:
+    - to: cpg-9-3
+      why: 'Never names metaraminol; the RSI checklist (9.4) does'
+    - to: cpg-6-3
+      why: 'Meningococcal septicaemia; 6.2 covers septic shock'
+
+cpg-14-42: # 14.42 Salbutamol
+  batch: 17
+  tiles:
+    - to: cpg-2-1
+      label: indication
+      reason: 'Bronchospasm secondary to asthma'
+      words:
+        - { in: cpg-14-42, text: 'Bronchospasm secondary to asthma or COPD' }
+    - to: cpg-2-2
+      label: indication
+      reason: 'Bronchospasm secondary to COPD'
+      words:
+        - { in: cpg-14-42, text: 'Bronchospasm secondary to asthma or COPD' }
+    - to: cpg-4-4
+      label: indication
+      reason: 'Prominent bronchospasm secondary to airway burns'
+      words:
+        - {
+            in: cpg-14-42,
+            text: 'Prominent bronchospasm secondary to airway burns, smoke inhalation or chest infection',
+          }
+    - to: cpg-5-4
+      label: indication
+      reason: 'Prominent bronchospasm secondary to smoke inhalation'
+      words:
+        - {
+            in: cpg-14-42,
+            text: 'Prominent bronchospasm secondary to airway burns, smoke inhalation or chest infection',
+          }
+    - to: cpg-4-5
+      label: indication
+      reason: 'Release syndrome following crush injury'
+      words:
+        - { in: cpg-14-42, text: 'Release syndrome following crush injury' }
+    - to: cpg-3-17
+      label: indication
+      reason: 'Known or suspected hyperkalaemia with ECG changes'
+      words:
+        - { in: cpg-14-42, text: 'Known or suspected hyperkalaemia with ECG changes' }
+  notes:
+    - 'No guideline covers bronchospasm from a chest infection'
+  leftOut:
+    - to: cpg-2-9
+      why: 'Gives salbutamol, but bronchiolitis is not in the indications'
+
+cpg-14-22: # 14.22 Ipratropium
+  batch: 17
+  tiles:
+    - to: cpg-2-1
+      label: indication
+      reason: 'Bronchospasm secondary to asthma'
+      words:
+        - { in: cpg-14-22, text: 'Bronchospasm secondary to asthma or COPD' }
+    - to: cpg-2-2
+      label: indication
+      reason: 'Bronchospasm secondary to COPD'
+      words:
+        - { in: cpg-14-22, text: 'Bronchospasm secondary to asthma or COPD' }
+    - to: cpg-4-4
+      label: indication
+      reason: 'Prominent bronchospasm secondary to airway burns'
+      words:
+        - {
+            in: cpg-14-22,
+            text: 'Prominent bronchospasm secondary to airway burns, smoke inhalation or chest infection',
+          }
+    - to: cpg-5-4
+      label: indication
+      reason: 'Prominent bronchospasm secondary to smoke inhalation'
+      words:
+        - {
+            in: cpg-14-22,
+            text: 'Prominent bronchospasm secondary to airway burns, smoke inhalation or chest infection',
+          }
+  notes:
+    - 'No guideline covers bronchospasm from a chest infection'
+
+cpg-14-27: # 14.27 Magnesium Sulphate
+  batch: 17
+  tiles:
+    - to: cpg-2-1
+      label: indication
+      reason: 'Bronchospasm secondary to severe or immediately life-threatening asthma'
+      words:
+        - {
+            in: cpg-14-27,
+            text: 'Bronchospasm secondary to severe or immediately life-threatening asthma',
+          }
+    - to: cpg-2-2
+      label: indication
+      reason: 'Bronchospasm secondary to severe COPD or imminent respiratory arrest from COPD'
+      words:
+        - {
+            in: cpg-14-27,
+            text: 'Bronchospasm secondary to severe COPD or imminent respiratory arrest from COPD',
+          }
+    - to: cpg-3-8
+      label: indication
+      reason: 'Torsades de pointes is present or has occurred'
+      words:
+        - { in: cpg-14-27, text: 'If torsades de pointes is present or has occurred' }
+    - to: cpg-3-14
+      label: indication
+      reason: 'Torsades de pointes is present or has occurred, in cardiac arrest'
+      words:
+        - { in: cpg-14-27, text: 'If torsades de pointes is present or has occurred' }
+    - to: cpg-8-4
+      label: indication
+      reason: 'Suspected eclampsia'
+      words:
+        - { in: cpg-14-27, text: 'Suspected eclampsia' }
+
+cpg-14-20: # 14.20 Hydrocortisone
+  batch: 17
+  tiles:
+    - to: cpg-12-8
+      label: indication
+      reason: 'Adults with angioedema occurring during inter-hospital transfer for stroke clot retrieval'
+      words:
+        - {
+            in: cpg-14-20,
+            text: 'Adults with angioedema occurring during inter-hospital transfer for stroke clot retrieval',
+          }
+    - to: cpg-12-16
+      label: indication
+      reason: 'At risk of adrenal crisis or suspected to have adrenal crisis'
+      words:
+        - { in: cpg-14-20, text: 'At risk of adrenal crisis or suspected to have adrenal crisis' }
+    - to: cpg-2-1
+      label: indication
+      reason: 'Severe or immediately life-threatening asthma'
+      words:
+        - { in: cpg-14-20, text: 'Severe or immediately life-threatening asthma' }
+    - to: cpg-2-2
+      label: indication
+      reason: 'Severe COPD or imminent respiratory arrest from COPD'
+      words:
+        - { in: cpg-14-20, text: 'Severe COPD or imminent respiratory arrest from COPD' }
+
+cpg-14-38: # 14.38 Prednisone and Prednisolone
+  batch: 17
+  tiles:
+    - to: cpg-2-1
+      label: indication
+      reason: 'Bronchospasm associated with asthma'
+      words:
+        - { in: cpg-14-38, text: 'Bronchospasm associated with asthma or COPD' }
+    - to: cpg-2-2
+      label: indication
+      reason: 'Bronchospasm associated with COPD'
+      words:
+        - { in: cpg-14-38, text: 'Bronchospasm associated with asthma or COPD' }
+    - to: cpg-2-7
+      label: indication
+      reason: 'Croup'
+      words:
+        - { in: cpg-14-38, text: 'Croup' }
+    - to: cpg-12-4
+      label: indication
+      reason: 'Minor allergy associated with rash'
+      words:
+        - { in: cpg-14-38, text: 'Minor allergy associated with rash' }
+
+cpg-14-26: # 14.26 Loratadine
+  batch: 17
+  tiles:
+    - to: cpg-12-4
+      label: indication
+      reason: 'Minor allergic reactions confined to skin involvement'
+      words:
+        - { in: cpg-14-26, text: 'Minor allergic reactions confined to skin involvement' }
+    - to: cpg-12-12
+      label: indication
+      reason: 'Itch or rash associated with anaphylaxis, provided all systemic signs of anaphylaxis are improving'
+      words:
+        - {
+            in: cpg-14-26,
+            text: 'Itch or rash associated with anaphylaxis, provided all systemic signs of anaphylaxis are improving',
+          }

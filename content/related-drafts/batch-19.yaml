@@ -1,0 +1,213 @@
+# Batch 19: airway, seizure and metabolic medicines (feature 35, principle 8: indications and contraindications only, RL-BP)
+
+cpg-14-31: # 14.31 Midazolam
+  batch: 19
+  tiles:
+    - to: cpg-5-8
+      label: indication
+      reason: 'Generalised seizures that continue for more than five minutes, or seizures are recurrent'
+      words:
+        - {
+            in: cpg-14-31,
+            text: 'Generalised seizures that continue for more than five minutes, or seizures are recurrent',
+          }
+    - to: cpg-5-1
+      label: indication
+      reason: 'Acute behavioural disturbance causing a mild to moderate risk to safety and droperidol is unavailable or ineffective'
+      words:
+        - {
+            in: cpg-14-31,
+            text: 'Acute behavioural disturbance causing a mild to moderate risk to safety and droperidol is unavailable or ineffective',
+          }
+    - to: cpg-1-18
+      label: indication
+      reason: 'Pain associated with severe muscle spasm or severe anxiety if adequate analgesia is not being achieved with an opiate and ketamine is not appropriate'
+      words:
+        - {
+            in: cpg-14-31,
+            text: 'Pain associated with severe muscle spasm or severe anxiety if adequate analgesia is not being achieved with an opiate and ketamine is not appropriate',
+          }
+    - to: cpg-4-13
+      label: indication
+      reason: 'Sedation, for example, for joint relocation'
+      words:
+        - { in: cpg-14-31, text: 'Sedation, for example, for joint relocation' }
+    - to: cpg-4-12
+      label: indication
+      reason: 'Sedation, for example, for joint relocation'
+      words:
+        - { in: cpg-14-31, text: 'Sedation, for example, for joint relocation' }
+    - to: cpg-2-2
+      label: indication
+      reason: 'Severe anxiety associated with COPD'
+      words:
+        - { in: cpg-14-31, text: 'Severe anxiety associated with COPD' }
+    - to: cpg-1-14
+      label: indication
+      reason: 'Control of anxiety or shortness of breath that does not respond to an opiate during the last days of life'
+      words:
+        - {
+            in: cpg-14-31,
+            text: 'Control of anxiety or shortness of breath that does not respond to an opiate during the last days of life',
+          }
+  leftOut:
+    - to: cpg-8-4
+      why: 'Eclampsia gives it, but the indication is seizures, covered by 5.8'
+    - to: cpg-4-14
+      why: 'Relocation there uses a ring block, not midazolam'
+
+cpg-14-51: # 14.51 Levetiracetam
+  batch: 19
+  tiles:
+    - to: cpg-5-8
+      label: indication
+      reason: 'Seizure that continues or recurs after two doses of parenteral midazolam'
+      words:
+        - {
+            in: cpg-14-51,
+            text: 'Seizure that continues or recurs after two doses of parenteral midazolam',
+          }
+    - to: cpg-4-10
+      label: indication
+      reason: 'Seizure activity associated with severe TBI, even if seizure activity has ceased following midazolam'
+      words:
+        - {
+            in: cpg-14-51,
+            text: 'Seizure activity associated with severe TBI, even if seizure activity has ceased following midazolam',
+          }
+  leftOut:
+    - to: cpg-8-4
+      why: 'Eclampsia is not in the indications'
+
+cpg-14-40: # 14.40 Rocuronium
+  batch: 19
+  tiles:
+    - to: cpg-9-3
+      label: indication
+      reason: 'Neuromuscular blockade for RSI'
+      words:
+        - { in: cpg-14-40, text: 'Neuromuscular blockade for RSI' }
+    - to: cpg-9-6
+      label: indication
+      reason: 'Neuromuscular blockade following endotracheal intubation. Contraindicated: tube position has not been confirmed by capnography'
+      words:
+        - { in: cpg-14-40, text: 'Neuromuscular blockade following endotracheal intubation' }
+        - {
+            in: cpg-14-40,
+            text: 'Endotracheal tube position has not been confirmed by capnography',
+          }
+    - to: cpg-3-14
+      label: indication
+      reason: 'Movement during cardiac arrest that interferes with resuscitation despite ketamine, once intubated. Contraindicated: tube position has not been confirmed by capnography'
+      words:
+        - {
+            in: cpg-14-40,
+            text: 'Patient movement during cardiac arrest that is interferring with resuscitation, despite ketamine administration, provided the patient has been intubated',
+          }
+        - {
+            in: cpg-14-40,
+            text: 'Endotracheal tube position has not been confirmed by capnography',
+          }
+
+cpg-14-44: # 14.44 Suxamethonium
+  batch: 19
+  tiles:
+    - to: cpg-9-3
+      label: indication
+      reason: 'Neuromuscular blockade for rapid sequence intubation (RSI)'
+      words:
+        - { in: cpg-14-44, text: 'Neuromuscular blockade for rapid sequence intubation (RSI)' }
+    - to: cpg-3-17
+      label: contraindication
+      reason: 'Hyperkalaemia is strongly suspected: suxamethonium will cause a brief rise in potassium'
+      words:
+        - { in: cpg-14-44, text: 'Hyperkalaemia is strongly suspected' }
+        - {
+            in: cpg-14-44,
+            text: 'Suxamethonium will cause a brief rise in the potassium concentration',
+          }
+  notes:
+    - 'Malignant hyperthermia and muscle disorders are contraindications with no guideline of their own'
+  leftOut:
+    - to: cpg-4-16
+      why: 'A new spinal cord injury; the contraindication is paraplegia or quadriplegia the patient already has'
+    - to: cpg-12-1
+      why: 'As 4.16: it covers dysreflexia, not RSI'
+
+cpg-14-8: # 14.8 Calcium Chloride
+  batch: 19
+  tiles:
+    - to: cpg-4-5
+      label: indication
+      reason: 'Release syndrome following crush injury in adults'
+      words:
+        - { in: cpg-14-8, text: 'Release syndrome following crush injury in adults' }
+    - to: cpg-3-17
+      label: indication
+      reason: 'Suspected hyperkalaemia with severe ECG changes, or cardiac arrest secondary to it'
+      words:
+        - { in: cpg-14-8, text: 'Suspected hyperkalaemia with severe ECG changes' }
+        - { in: cpg-14-8, text: 'Cardiac arrest secondary to suspected hyperkalaemia' }
+  leftOut:
+    - to: cpg-3-14
+      why: 'Sends hyperkalaemic arrest to 3.17, which holds the dose'
+
+cpg-14-43: # 14.43 Sodium Bicarbonate 8.4%
+  batch: 19
+  tiles:
+    - to: cpg-4-5
+      label: indication
+      reason: 'Release syndrome following crush injury in an adult'
+      words:
+        - { in: cpg-14-43, text: 'Release syndrome following crush injury in an adult' }
+    - to: cpg-3-17
+      label: indication
+      reason: 'Known or suspected hyperkalaemia with severe ECG changes, or cardiac arrest secondary to it'
+      words:
+        - { in: cpg-14-43, text: 'Known or suspected hyperkalaemia with severe ECG changes' }
+        - { in: cpg-14-43, text: 'Cardiac arrest secondary to hyperkalaemia' }
+    - to: cpg-5-5
+      label: indication
+      reason: 'Suspected cyclic antidepressant poisoning with QRS prolongation'
+      words:
+        - { in: cpg-14-43, text: 'Suspected cyclic antidepressant poisoning with QRS prolongation' }
+    - to: cpg-4-10
+      label: indication
+      reason: 'Severe TBI and intubated with clinical signs of raised intracranial pressure'
+      words:
+        - {
+            in: cpg-14-43,
+            text: 'Severe TBI and intubated with clinical signs of raised intracranial pressure',
+          }
+  leftOut:
+    - to: cpg-3-14
+      why: 'Sends hyperkalaemic arrest to 3.17, which holds the dose'
+
+cpg-14-15: # 14.15 Glucagon
+  batch: 19
+  tiles:
+    - to: cpg-5-3
+      label: indication
+      reason: 'Hypoglycaemia when the patient cannot safely swallow glucose/food and IV access cannot be obtained'
+      words:
+        - {
+            in: cpg-14-15,
+            text: 'Hypoglycaemia when the patient cannot safely swallow glucose/food and IV access cannot be obtained',
+          }
+
+cpg-14-16: # 14.16 Glucose Gel
+  batch: 19
+  tiles:
+    - to: cpg-5-3
+      label: indication
+      reason: 'Hypoglycaemia in adults and children provided the patient is conscious enough to be able to swallow safely'
+      words:
+        - {
+            in: cpg-14-16,
+            text: 'Hypoglycaemia in adults and children provided the patient is conscious enough to be able to swallow safely',
+          }
+    - to: cpg-7-3
+      label: indication
+      reason: 'Hypoglycaemia in neonates'
+      words:
+        - { in: cpg-14-16, text: 'Hypoglycaemia in neonates' }

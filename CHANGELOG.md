@@ -7,11 +7,16 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 - 2026-12-22: New activity, Draw up the dose: choose the preparation, then pull a syringe to the adult dose;
   mixed or one medicine, misses come back, best score kept (feature 38, DU-A to DU-H, `docs/draw-up.md`).
+- 2026-12-22: Choosing skills: pictures for needle and finger decompression, cricothyroidotomy, ventilation, chest seal,
+  stoma care and PICC line, sixteen in all (SK-AX).
+- 2026-12-22: Related guidelines on medicine pages: only what their Indications and Contraindications name, as two
+  groups of tiles; the 44 medicines left are drafted and approved as a group (RL-BP).
 - 2026-12-22: Related guidelines card: a list with one tile reads "Finish this one to complete the <n> set".
-- 2026-12-22: Skill pictures: seven more devices modelled, needle to PICC line; awaiting approval, not in the app yet (SK-AX).
 - 2026-12-22: Docs: design prototype round 2 published (six looks), waiting for the owner (plan 8.3, 8.4 item 38, 8.6).
 - 2026-12-22: Related guidelines: the owner approved the 135 drafted lists as a group; every condition guideline and
   Naloxone now show theirs (RL-BO).
+- 2026-12-22: Skills log: no recent medicines on the job form; after five jobs, the three most used skills and medicines
+  lead their pages as Favourites (SK-AY).
 - 2026-12-22: Choosing skills: pictures for PEEP, i-gel, CPAP, intubation, BVM, IO access and the tourniquet (SK-AX).
 - 2026-12-22: Working method: `skill-picture` skill and `scripts/skill-icons/` (studio, a file per device, render, add);
   seven more devices modelled from the owner's photos (SK-AX).

@@ -102,9 +102,9 @@ test('the final list keeps, changes and removes; quoted words a CPG update remov
 });
 
 test('a tile the reviewer adds needs a reason and rests on their judgement', () => {
-  const review = { ...allChosen(), added: [addedTile('cpg-6-2')] };
+  const review = { ...allChosen(), added: [addedTile('cpg-6-2', { n: '3.9' })] };
   assert.match(reviewProblem(draft, review), /Every tile needs a reason/);
-  review.added = [{ ...addedTile('cpg-6-2'), reason: 'Exclude sinus tachycardia' }];
+  review.added = [{ ...addedTile('cpg-6-2', { n: '3.9' }), reason: 'Exclude sinus tachycardia' }];
   assert.equal(reviewProblem(draft, review), '');
   const [, , added] = finalList(draft, review, holds).tiles;
   assert.deepEqual(added, {
