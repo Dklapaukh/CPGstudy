@@ -148,6 +148,7 @@
     "src/screenTrail.js",
     "src/skillPeople.js",
     "src/mentoring/kept.js",
-    "icons/skills/laryngoscopy.png"
+    "icons/skills/laryngoscopy.png",
+    "icons/skills/iv.png"
   ]
 }

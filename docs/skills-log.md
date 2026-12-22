@@ -544,4 +544,5 @@ sections folded, with a count; a search, Learn next and the current choice's sec
 - SK-AX (owner, 22 Dec 2026): realistic pictures of the equipment on the skill cards, in the way
   Thermomix shows ingredients, in place of SK-AJ's line icons; "slightly less realistic" than the
   first trial, and "the cannula we use is self locking without wings". Laryngoscopy
-  first ("perfect"), IV cannulation next; a skill without a picture shows its name only. The style is in the plan, 8.2.
+  first ("perfect"), then IV cannulation, modelled on the owner's
+  photo of theirs (push button, clear barrel; "the entire thing with the needle in"); a skill without a picture shows its name only. The style is in the plan, 8.2.

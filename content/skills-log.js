@@ -50,6 +50,7 @@ export const skillsList = [
     guideline: '',
     group: 'circulation',
     level: 'Paramedic',
+    picture: true,
   },
   {
     id: 'defib',
