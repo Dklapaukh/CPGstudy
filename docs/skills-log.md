@@ -562,3 +562,19 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   long word moves to its own line, then takes a hyphen at a sensible place (`WORD_BREAKS` in
   `skillsPickerView.js`; add any new long word there), and cards with a picture have slightly
   narrower sides. The browser's own hyphenation was not used, as it varies between phones.
+- SK-BA (owner, 23 Dec 2026): "how much of a drug" is the times given, by indication, from the
+  entries as they are (rejected: an optional amount and unit when logging).
+- SK-BB (owner, 23 Dec 2026): the tracker's home "should only present information", with no
+  "implication that this is answering questions". So a plain search, labels that state facts
+  ("Most used", "Last reviewed 8 months ago"), no question wording and no advice (rejected: "What do
+  you want to know?" and question rows). Layout open: plan 8.3 item 2.
+- SK-BC (owner, 23 Dec 2026): only an owner-marked "rare but critical" list is prompted when rarely
+  used; the rest stay searchable, and each person can add or mute items (rejected: each person
+  picks; listing everything unused). "Once there is regular usage I think people or an overarching
+  organisation would just state how often a given skill needs to be reviewed". Claude: so each item
+  gets a review interval, which an organisation could set later, built on practice targets (SK-Z).
+- SK-BD (owner, 23 Dec 2026): a guideline counts as reviewed only when marked or its quiz is played;
+  opening its page is not recorded (rejected: a "last opened" date).
+- SK-BE (owner, 23 Dec 2026): test, move to Cloudflare, check there, then release (rejected: release
+  at today's address first). No special work for people with few entries: "everyone understands that
+  it takes time".
