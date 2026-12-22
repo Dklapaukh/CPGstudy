@@ -5,6 +5,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { documentInfo } from '../content/guidelines.js';
 import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
 import {
   SEARCH_PAUSE_MS,
@@ -212,7 +213,7 @@ test('opening a guideline shows it, folds headings and handles previous / next',
   await sleep(30);
   assert.ok($('.guideline-body'));
   assert.equal($('.neighbour-nav__next') !== null, true);
-  assert.match($('.guideline-meta').textContent, /exported 24\.09\.2026/);
+  assert.ok($('.guideline-meta').textContent.includes(`exported ${documentInfo.exportedOn}`));
   const sections = $$('.heading-section');
   assert.ok(sections.length > 1);
   assert.equal(sections[0].hidden, false);
@@ -2075,7 +2076,7 @@ async function checkAgain() {
 
 test('the list footer shows the export date, the last check and the study-aid notice', () => {
   const footer = $('.app-footer').textContent;
-  assert.match(footer, /Guidelines exported 24\.09\.2026/);
+  assert.ok(footer.includes(`Guidelines exported ${documentInfo.exportedOn}`));
   assert.doesNotMatch($('.update-checked-time').textContent, /not yet/);
   assert.match(footer, /Study aid only/);
   assert.equal($('.ai-notice'), null, 'the AI notice is not on the list (UR-R)');
