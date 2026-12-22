@@ -124,11 +124,13 @@ export const activitiesBackLinkHtml = (family) =>
 
 /**
  * The coloured bar at the top of an activity: its back link (`linkHtml`), or while a round, test
- * or session is running the bar alone, so End is the one way out (UR-T, like NV-J's tab bar).
+ * or session is running a Back button that does what End does (`endAction`, '' when none is
+ * running), so it asks first in the same way (NV-T).
  */
-export const activityTopBarHtml = (family, isRunning, linkHtml) =>
-  isRunning
-    ? `<div class="back-link back-link--running family--${family}" aria-hidden="true">&nbsp;</div>`
+export const activityTopBarHtml = (family, endAction, linkHtml) =>
+  endAction
+    ? `<button class="back-link back-link--button back-link--running family--${family}" type="button"
+        data-action="${endAction}">‹ Back</button>`
     : linkHtml;
 
 /**

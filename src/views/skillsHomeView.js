@@ -71,7 +71,7 @@ function nextUpHtml(activity) {
   const body = nudges.length
     ? `<ul class="skills-nudges">${nudgeRowHtml(nudges[0], activity)}</ul>${more}`
     : '<p class="skills-note">All caught up: nothing is due for a refresh.</p>';
-  return `<section class="skills-card skills-next" aria-labelledby="skills-next-title"><h2
+  return `<section class="skills-block skills-next" aria-labelledby="skills-next-title"><h2
     class="skills-label" id="skills-next-title">Next up</h2>${body}</section>`;
 }
 
@@ -81,7 +81,7 @@ function recentHtml(entries) {
   const body = jobs.length
     ? `<ul class="skills-list">${jobs.map(entryRowHtml).join('')}</ul>`
     : '<p class="skills-note">No jobs logged yet.</p>';
-  return `<section aria-labelledby="skills-recent-title"><h2 class="skills-label"
+  return `<section class="skills-block" aria-labelledby="skills-recent-title"><h2 class="skills-label"
     id="skills-recent-title">Recent activity</h2>${body}</section>`;
 }
 
@@ -98,7 +98,8 @@ function menuHtml(entries) {
         )}</small></span><span aria-hidden="true">›</span></a></li>`,
     )
     .join('');
-  return `<ul class="skills-menu">${rows}</ul>`;
+  return `<section class="skills-block" aria-labelledby="skills-more-title"><h2 class="skills-label"
+    id="skills-more-title">More</h2><ul class="skills-menu">${rows}</ul></section>`;
 }
 
 /** The Skills home below its header (SK-AI): next up, recent jobs, the table, then the menu. */

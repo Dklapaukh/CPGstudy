@@ -219,8 +219,8 @@ function turnFaceDown() {
   state.quiz.sureness = 0;
 }
 
-/** Shows the current card's answer. `sureness` is the level said by moving (pushAnswer.js), or 0. */
-export function revealAnswer(sureness = 0) {
+/** Shows the current card's answer, after how sure you said you were (a level of pushAnswer.js). */
+export function revealAnswer(sureness) {
   if (!state.quiz || state.quiz.revealed) return;
   state.quiz.revealed = true;
   state.quiz.sureness = sureness;
@@ -306,10 +306,10 @@ export function endSession() {
 /**
  * "End session" or "End practice" (UR-C): with cards answered, the session stops on a plain
  * summary (the finish screen without the cheer) and remembers how many cards were left; with
- * none answered it simply ends.
+ * none answered, or already on its finish screen (the phone's Back), it simply ends.
  */
 export function endSessionEarly() {
-  if (!state.quiz || state.quiz.answered === 0) {
+  if (!state.quiz || state.quiz.answered === 0 || state.quiz.queue.length === 0) {
     endSession();
     return;
   }

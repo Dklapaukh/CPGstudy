@@ -13,8 +13,9 @@ import {
   renamePeople,
   yourView,
   peopleFrom,
+  canHavePeople,
 } from './skillPeople.js';
-import { ENTRY_TYPE, MAX_SKILL_LOG_NOTES } from './constants.js';
+import { ENTRY_TYPE, SIMULATION_SETTINGS, MAX_SKILL_LOG_NOTES } from './constants.js';
 
 // Joins an entry's id and a person's part, to offer one entry to several people (SK-AW).
 const OFFER_JOIN = '~';
@@ -54,7 +55,7 @@ function skillFor(skill, people) {
 }
 
 /**
- * The Job `record` (syncedRecord) as `reader`, one of its people, keeps it: the same people, with
+ * The Job or Simulation `record` (syncedRecord) as `reader`, one of its people, keeps it: the same people, with
  * the writer in it and themselves as "me", so each skill counts for them by what they did. With
  * two on the Job their crew position is the other one. Never the patient, which stays on the
  * writer's phone. `writer` and `reader` are { id, name }.
@@ -72,9 +73,11 @@ export function copyFor(record, writer, reader) {
   const isPair = !others.length;
   const copy = {
     v: record.v,
-    type: ENTRY_TYPE.JOB,
+    type: record.type,
     at: record.at,
-    crew: isPair && record.crew === 'offsider' ? 'oncare' : 'offsider',
+    ...(record.type === ENTRY_TYPE.JOB
+      ? { crew: isPair && record.crew === 'offsider' ? 'oncare' : 'offsider' }
+      : { setting: record.setting || '' }),
     people: theirPeople,
     skills: skills.map((skill) =>
       skillFor({ ...skill, ...renamePeople(skill, rename) }, theirPeople),
@@ -107,12 +110,12 @@ function cleanSkill(skill, people) {
 }
 
 /**
- * A shared job's body read back as a Job record to open in the form, or null when it is not one.
+ * A shared job's body read back as a Job or Simulation record to open in the form, or null when it is not one.
  * It was written by someone else's app, so every part is checked.
  */
 export function recordFromShared(body) {
   const record = parseRecord(body ? JSON.stringify(body) : '');
-  if (!record || record.type !== ENTRY_TYPE.JOB) return null;
+  if (!record || !canHavePeople(record.type)) return null;
   const text = (value) =>
     String(value || '')
       .trim()
@@ -123,6 +126,7 @@ export function recordFromShared(body) {
     type: record.type,
     at: record.at,
     crew: record.crew === 'offsider' ? 'offsider' : 'oncare',
+    setting: SIMULATION_SETTINGS.some(({ id }) => id === record.setting) ? record.setting : '',
     people: peopleFrom(people),
     skills: skills.map((skill) => cleanSkill(skill, people)),
     meds: Array.isArray(record.meds) ? record.meds : [],

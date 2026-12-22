@@ -330,7 +330,7 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   await setPartOf(1, DANA, 'did');
   await tap($('[data-action="skills-debriefing"]'), 60);
   assert.deepEqual(sections(), fromMentoring, 'the same sections in the same order');
-  assert.match(basics, /Also on this job\s*Dana/);
+  assert.match(basics, /Also\s+on this job\s*Dana/);
   assert.match($('.skills-basics-section').textContent, /Saved for both of you/);
   typeInto($('[data-skills-text="debrief-note"]'), 'Fall at home');
   typeInto($('[data-skills-text="notes"]'), 'Good handover');

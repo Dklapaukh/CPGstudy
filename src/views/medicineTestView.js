@@ -194,7 +194,7 @@ export function testOptionButtonsHtml(options, action, mainLevel) {
 
 /** The link back to the guideline a test was opened from (MT-H), with its button text. */
 const guidelineLinkHtml = (place, cssClass, text) =>
-  `<a class="${cssClass} quiz-link-button" href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
+  `<a class="${cssClass} quiz-link-button" data-goes-back href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
 
 /**
  * What next at the end of a test. Opened from a medicine guideline, going back to it is the
@@ -253,7 +253,11 @@ export function renderMedicineTestScreen() {
   const end = endButtonHtml(test);
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
-  const topBar = activityTopBarHtml(ACTIVITY_FAMILY.MEDICINES, isRunning, backLinkHtml());
+  const topBar = activityTopBarHtml(
+    ACTIVITY_FAMILY.MEDICINES,
+    isRunning ? 'test-end' : '',
+    backLinkHtml(),
+  );
   const line = question && test.checked ? lineSheetHtml(answeredPage(question, test.ticked)) : '';
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES} medicine-test-screen${marks}"><h1 class="quiz-title">Medicine test</h1>

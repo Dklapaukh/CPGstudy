@@ -39,7 +39,7 @@ test('a skill counts each job you did it on once; supervising and simulating are
   assert.deepEqual([cric.allJobs, cric.lastUsed], [0, 0]);
 });
 
-test('least used and longest ago put what was never used last', () => {
+test('least used puts what was never used last', () => {
   const row = (name, jobs, lastUsed) => ({
     key: name,
     name,
@@ -52,7 +52,6 @@ test('least used and longest ago put what was never used last', () => {
   const order = (sort) => sortedRows(rows, sort).map(({ name }) => name);
   assert.deepEqual(order(PRACTICE_SORT.MOST), ['often', 'once', 'old', 'never']);
   assert.deepEqual(order(PRACTICE_SORT.LEAST), ['old', 'once', 'often', 'never']);
-  assert.deepEqual(order(PRACTICE_SORT.LONGEST), ['old', 'once', 'often', 'never']);
   assert.deepEqual(
     matchingRows(rows, ' OFT ').map(({ name }) => name),
     ['often'],

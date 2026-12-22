@@ -615,7 +615,7 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
     null,
     'no motion at the start',
   );
-  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-sure"]'));
   assert.ok($('.quiz-answer').textContent.trim().length > 0);
   assert.equal($('.quiz-answer .comment-button'), null, 'answers have no comment buttons');
   assert.ok($('.quiz-card--just-turned .quiz-answer'), 'the answer fades in (MO-E)');
@@ -627,7 +627,7 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   assert.equal($('.quiz-card--just-turned'), null);
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
   assert.ok(stored['quiz-cpg-14-2'], 'the rating is uploaded as the medicine quiz entry');
-  assert.equal($('a.back-link'), null, 'End session is the one way out (UR-T)');
+  assert.equal($('.back-link').dataset.action, 'quiz-end', 'Back is End session (NV-T)');
   click($('[data-action="quiz-end"]'));
   assert.equal($('a.back-link').getAttribute('href'), '#activities', 'the link is back after it');
   // Ended early (UR-C): a plain summary, no rat cheer, with what is left for later.
@@ -712,14 +712,14 @@ test('Practise one medicine goes through its cards without changing the schedule
   click($('[data-action="quiz-practise"]'));
   assert.match($('.quiz-left').textContent, /^Practice · 22 cards left$/);
   assert.match($('.quiz-prompt').textContent, /^Adrenaline – Indications$/);
-  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-sure"]'));
   assert.equal($$('.rating-button').length, 2);
   const barDone = () => $('.quiz-progress').getAttribute('aria-valuenow');
   assert.equal($('.quiz-progress').getAttribute('aria-valuemax'), '22', 'a progress bar (item 15)');
   click($('[data-action="quiz-practice-answer"][data-rating="again"]'));
   assert.match($('.quiz-left').textContent, /22 cards left/, 'Again keeps the card');
   assert.equal(barDone(), '0', 'an Again card is not done yet');
-  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-sure"]'));
   click($('[data-action="quiz-practice-answer"][data-rating="good"]'));
   assert.match($('.quiz-left').textContent, /21 cards left/);
   assert.equal(barDone(), '1');
@@ -763,10 +763,10 @@ test('Practice level limits the quiz to the medicines of one ATP and is saved', 
   practice.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   click($('[data-action="quiz-practise"]'));
   while (!/Asthma/.test($('.quiz-prompt').textContent)) {
-    click($('[data-action="quiz-show-answer"]'));
+    click($('[data-action="quiz-sure"]'));
     click($('[data-action="quiz-practice-answer"][data-rating="good"]'));
   }
-  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-sure"]'));
   assert.equal($('.other-level-label').textContent, 'ICP and CCP');
   assert.equal($$('.other-level-label').length, 1, 'one label for the run of greyed lines');
   assert.equal($$('.other-level-line').length, 6, 'the IV lines');
@@ -1032,10 +1032,10 @@ test('Medicines quiz: milestones, each medicine, and a finish screen with the ra
   select.value = smallest.value;
   select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   click($('[data-action="quiz-practise"]'));
-  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-sure"]'));
   click($('[data-action="quiz-practice-answer"][data-rating="again"]'));
-  while ($('[data-action="quiz-show-answer"]')) {
-    click($('[data-action="quiz-show-answer"]'));
+  while ($('[data-action="quiz-sure"]')) {
+    click($('[data-action="quiz-sure"]'));
     click($('[data-action="quiz-practice-answer"][data-rating="good"]'));
   }
   if ($('.streak-celebration')) click($('.streak-celebration__button'));
@@ -1083,8 +1083,7 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   assert.equal(dom.window.location.hash, '#guideline-quiz');
   assert.ok($('.back-link.family--guidelines'), 'the quiz keeps the guidelines colour (NV-Q)');
   assert.match($('.quiz-left').textContent, /^Ventricular Tachycardia · step 1/);
-  assert.equal($('a.back-link'), null, 'while running End is the one way out (UR-T)');
-  assert.ok($('.back-link--running'), 'the coloured bar stays');
+  assert.equal($('.back-link').dataset.action, 'guideline-quiz-end', 'Back is End (NV-T)');
   assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-3-8', 'End goes back');
   while (!state.guidelineQuiz.finished) {
     const step = state.guidelineQuiz.steps[state.guidelineQuiz.index];
@@ -1232,7 +1231,7 @@ test('Test this medicine opens its Medicine test and returns to the guideline (M
   await sleep(30);
   assert.equal(dom.window.location.hash, '#medicine-test');
   assert.match($('.quiz-left').textContent, /^Adrenaline · question 1 of/);
-  assert.equal($('a.back-link'), null, 'while running End is the one way out (UR-T)');
+  assert.equal($('.back-link').dataset.action, 'test-end', 'Back is End (NV-T)');
   assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-14-3', 'End goes back');
   const total = state.medicineTest.questions.length;
   for (let i = 0; i < total; i++) {

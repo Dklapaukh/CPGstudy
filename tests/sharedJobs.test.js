@@ -58,6 +58,22 @@ test('each person’s copy: the same people, counted by what they did (SK-AW)', 
   assert.equal(JSON.stringify(sams).includes('patient'), false);
 });
 
+test('a Simulation’s supervisor gets a copy that says they supervised (SK-BI)', () => {
+  const doers = [{ who: 'me', by: KIM.id, attempts: 1, success: true }];
+  const skill = { id: 'iv', ...packPeople({ doers, witnesses: [] }, [KIM]) };
+  const writers = job({
+    type: ENTRY_TYPE.SIMULATION,
+    setting: 'course',
+    people: [KIM],
+    skills: [skill],
+  });
+  const kims = recordFromShared(copyFor(writers, DANA, KIM));
+  assert.equal(kims.type, ENTRY_TYPE.SIMULATION);
+  assert.equal(kims.setting, 'course');
+  assert.equal(kims.skills[0].level, 'supervisor');
+  assert.equal(copyFor(writers, DANA, KIM).crew, undefined);
+});
+
 test('two on the job have opposite crew positions', () => {
   assert.equal(copyFor(job({ people: [KIM] }), DANA, KIM).crew, 'offsider');
   assert.equal(copyFor(job({ people: [KIM], crew: 'offsider' }), DANA, KIM).crew, 'oncare');
@@ -89,7 +105,12 @@ test('a copy coming back is checked before it opens in the form', () => {
   assert.equal(record.skills[0].level, 'supervised');
   assert.equal(record.skills[0].complication.length, 200);
   assert.equal(record.people[0].name.length, 60);
-  assert.equal(recordFromShared({ type: 'sim', skills: [] }), null, 'only a Job');
+  assert.equal(
+    recordFromShared({ type: 'scenario', skills: [] }),
+    null,
+    'only a Job or Simulation',
+  );
+  assert.equal(recordFromShared({ type: 'sim', skills: [], setting: 'the moon' }).setting, '');
   assert.equal(recordFromShared(null), null);
 });
 

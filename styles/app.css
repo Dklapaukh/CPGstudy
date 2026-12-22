@@ -446,7 +446,7 @@ select.text-input {
   align-items: center;
   gap: 0.4rem;
 }
-/* Settings: a round cog button to the right of Switch tracker, matching its pill border. */
+/* Settings: the cog alone on the background, with room around it to tap. */
 .settings-button {
   flex: none;
   display: inline-flex;
@@ -454,16 +454,13 @@ select.text-input {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--header-border);
   border-radius: 50%;
-  background: var(--header-control);
-  box-shadow: var(--shadow-card);
   color: var(--header-text);
   text-decoration: none;
 }
 .settings-button svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 /* Home top bar: the title on the left, the streak and Settings buttons on the right. */
 .home-header .top-bar {
@@ -1413,6 +1410,10 @@ details.section-group > summary .section-count {
   color: inherit;
   min-height: 56px;
   background: var(--colour-surface);
+}
+/* The guidelines sit a little in from their section's name. */
+.section-list .guideline-row {
+  padding-left: 1.6rem;
 }
 .guideline-row:first-of-type {
   border-top: 0;
@@ -2889,17 +2890,6 @@ td.table-cell--coloured {
   line-height: 1.35;
 }
 .quiz-start-button,
-.quiz-show-button {
-  width: 100%;
-  min-height: 48px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--colour-green);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-}
 .quiz-end-button {
   width: 100%;
   margin-top: 1.5rem;
@@ -2913,6 +2903,7 @@ td.table-cell--coloured {
 }
 /* "End now?" in place of a round's End button (NV-M): Keep going is the filled, safe choice. */
 .end-question {
+  scroll-margin: 1rem 0 calc(var(--line-strip, 0px) + 1rem); /* clear of the guideline's line */
   margin-top: 1.5rem;
   padding: 0.75rem;
   border: 1px solid var(--colour-line);
@@ -3456,42 +3447,27 @@ button.line-sheet__grip:active {
   background: var(--line-mark-colour);
   border-radius: 6px;
 }
-/* Push up to answer (feature 37, Phase 3; views/pushPad.js): a drawing with its answers as buttons
-   on the ground under it. A finger on it pushes, so it does not scroll the page. */
+/* Push the land up to say how sure you are (DD-J, DD-Q; views/pushPad.js). A finger on it pushes, so
+   it does not scroll the page. */
 .push-pad {
   --push-ink: #101513;
-  --push-paper: #fff;
-  --push-ground: #e9efec;
-  --push-ground-ink: #101513;
-  --push-spent: #c9d2cd;
-  --push-sky: var(--colour-surface);
+  --push-sky: #f6e0a0;
+  --push-ground: #14442e;
   --push-hills-far: #a9c4c4;
   --push-hills-near: #bfa557;
-  container-type: inline-size;
   max-width: 28rem;
   margin: 0.8rem auto 0;
   border: 1px solid var(--colour-line);
   border-radius: 14px;
   background: var(--push-ground);
+  color: #fff;
   overflow: hidden;
 }
 :root[data-theme='dark'] .push-pad {
   --push-ink: #eef3f0;
-  --push-paper: #16211c;
-  --push-ground: #1b2722;
-  --push-ground-ink: #eef3f0;
-  --push-spent: #33443c;
+  --push-sky: #0b1a24;
   --push-hills-far: #254045;
   --push-hills-near: #3d3823;
-}
-.push-pad--land,
-:root[data-theme='dark'] .push-pad--land {
-  --push-sky: #f6e0a0;
-  --push-ground: #14442e;
-  --push-ground-ink: #fff;
-}
-:root[data-theme='dark'] .push-pad--land {
-  --push-sky: #0b1a24;
 }
 .push-pad[data-push] {
   touch-action: none;
@@ -3504,32 +3480,11 @@ button.line-sheet__grip:active {
   width: 100%;
   background: var(--push-ground);
 }
-.push-card__paper {
-  fill: var(--push-paper);
-}
-.push-card__band,
 .push-hill {
   fill: var(--colour-green); /* the activity family's colour */
 }
-.push-card--spent .push-card__band,
-.push-card--wrong .push-card__band {
-  fill: var(--push-spent);
-}
-.push-card__rules {
-  stroke: var(--push-spent);
-  stroke-width: 1.2;
-}
-.push-card__edge {
-  fill: none;
-  stroke: var(--push-ink);
-  stroke-width: 1.8;
-}
 .push-ground {
   fill: var(--push-ground);
-}
-.push-ground__edge {
-  stroke: var(--push-ink);
-  stroke-width: 2.5;
 }
 .push-sky {
   fill: var(--push-sky);
@@ -3562,50 +3517,32 @@ button.line-sheet__grip:active {
 .push-line--passed text {
   font-weight: 800;
 }
+/* The keyboard's and screen reader's buttons: a tap can't reach them (DD-Z), and they show only while
+   the keyboard is on one. */
 .push-buttons {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  color: var(--push-ground-ink);
+}
+.push-buttons:not(:has(:focus-visible)) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .push-button {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 0.2rem;
-  min-height: 56px;
-  padding: 0.2rem 0.15rem;
+  min-height: 48px;
   border: 0;
   background: none;
   color: inherit;
-  font-size: clamp(0.75rem, 4cqi, 1.05rem); /* "micrograms" fits a quarter of the pad */
+  font-size: 1rem;
   font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
   cursor: pointer;
-}
-.push-button:is([aria-pressed='true'], .push-button--held) {
-  font-weight: 800;
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 5px;
 }
 .push-button:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: -4px;
-}
-span.push-button {
-  cursor: default;
-}
-.push-button--right {
-  background: var(--colour-right-soft);
-  color: var(--colour-text);
-  font-weight: 800;
-}
-.push-button--wrong > span:last-child {
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
 }
 .push-tip {
   min-height: 3em;
@@ -3614,16 +3551,38 @@ span.push-button {
   font-size: 0.9rem;
   text-align: center;
 }
-.push-confirm:disabled {
-  background: var(--colour-control);
-  color: var(--colour-muted);
-  cursor: default;
-}
 .push-said {
+  margin: 0.8rem 0 0;
+  text-align: center;
+}
+.push-pad .push-said {
   margin: 0;
   padding: 0.1rem 0.8rem 0.6rem;
-  color: var(--push-ground-ink);
+}
+/* How sure you are, asked by buttons (Answer by Tapping, DD-Z). */
+.sure-question {
+  margin-top: 1rem;
+}
+.sure-question__text {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
   text-align: center;
+}
+.sure-question__buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.sure-button {
+  min-height: 56px;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--colour-green);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
 }
 .quiz-card:focus {
   outline: none; /* focused only so its words are read out; it cannot be pressed */
@@ -3708,7 +3667,7 @@ span.push-button {
 
 /* ---------- Study streak (feature 14) ---------- */
 
-/* The top-bar rat and day count: a pill as tall as the Settings cog, so the bar keeps its height. */
+/* The top-bar rat and day count: a pill. */
 .streak-button {
   flex: none;
   display: inline-flex;
@@ -5710,8 +5669,9 @@ div.today-study {
   cursor: pointer;
 }
 
-/* The top bar of a running quiz keeps its colour and height without its link (UR-T). */
+/* Back while a round is running does what End does (NV-T); as tall as the link it stands in for. */
 .back-link--running {
+  min-height: 44px;
   user-select: none;
 }
 
@@ -5750,9 +5710,6 @@ div.today-study {
 }
 .skills-header .settings-button,
 :root[data-theme='dark'] .skills-header .settings-button {
-  border-color: color-mix(in srgb, currentColor 35%, transparent);
-  background: transparent;
-  box-shadow: none;
   color: inherit;
 }
 :root[data-theme='dark'] .skills-header {
@@ -5855,7 +5812,8 @@ a.skills-small-button {
   align-items: center;
   text-decoration: none;
 }
-section > .skills-small-button {
+section > .skills-small-button,
+.skills-box > .skills-small-button {
   margin-top: 0.5rem;
   color: var(--colour-accent-text);
 }
@@ -5899,30 +5857,6 @@ section > .skills-small-button {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 0.5rem;
-}
-.skills-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.3rem 0.9rem;
-  border-radius: 999px;
-  border: 1.5px solid var(--colour-line);
-  background: var(--colour-surface);
-  color: var(--colour-text);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-.skills-chip[aria-pressed='true'] {
-  border-color: var(--colour-green);
-  background: var(--colour-green-soft);
-  color: var(--colour-accent-text);
-}
-.skills-chip[aria-pressed='true']::before {
-  content: '✓ ';
-  white-space: pre;
 }
 .skills-card,
 .skills-section {
@@ -6076,11 +6010,6 @@ section > .skills-small-button {
 .skills-picker {
   margin-bottom: 0.5rem;
 }
-.skills-patient {
-  border: 1.5px dashed var(--colour-muted);
-  background: var(--colour-background);
-  box-shadow: none;
-}
 /* A patient field on one row: its label, then a switch of equal segments (SK-AF). */
 .skills-segments {
   display: grid;
@@ -6102,10 +6031,6 @@ section > .skills-small-button {
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-}
-.skills-segment[aria-pressed='true'] {
-  background: var(--colour-green);
-  color: #fff;
 }
 .skills-footer {
   display: flex;
@@ -6250,9 +6175,6 @@ section > .skills-small-button {
   color: var(--colour-accent-text);
   font-weight: 600;
 }
-.skills-extra {
-  margin-top: 1rem;
-}
 .skills-targets,
 .skills-bars {
   list-style: none;
@@ -6311,7 +6233,8 @@ section > .skills-small-button {
 .skills-table th,
 .skills-table td {
   padding: 0.45rem 0.3rem;
-  border-bottom: 1px solid var(--colour-line);
+  border: 0 solid var(--colour-line);
+  border-bottom-width: 1px;
   text-align: right;
 }
 .skills-table th[scope='row'],
@@ -6326,7 +6249,7 @@ section > .skills-small-button {
 .skills-table--when thead th {
   position: sticky;
   top: 0;
-  background: var(--colour-background);
+  background: var(--colour-surface);
   font-size: 0.8rem;
 }
 .skills-table--when :is(th, td):not(:first-child) {
@@ -6368,15 +6291,8 @@ section > .skills-small-button {
 .skills-table--practice :is(th, td):nth-child(2) {
   width: 2.6rem;
 }
-.skills-practice {
-  margin: 1.2rem 0;
-}
 .skills-practice .skills-segments {
-  margin: 0.6rem 0;
-}
-.skills-practice__sorts .skills-chip {
-  padding: 0.3rem 0.6rem;
-  font-size: 0.85rem;
+  margin-top: 0.6rem;
 }
 .skills-practice__range {
   display: flex;
@@ -6469,18 +6385,15 @@ section > .skills-small-button {
   line-height: 1.15;
 }
 .skills-log-form .skills-section {
+  margin-top: 1.1rem;
   padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  overflow: clip;
 }
 .skills-log-form .skills-label {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
-  margin: 1.5rem 1rem 0.5rem;
 }
 .skills-log-form .skills-label small {
   margin: 0;
@@ -6490,11 +6403,7 @@ section > .skills-small-button {
 }
 /* A section's rows sit on one panel, split by hairlines. */
 .skills-panel {
-  border-radius: var(--radius-card);
   background: var(--colour-surface);
-  box-shadow: var(--shadow-card);
-  border: 1px solid var(--pill-border);
-  overflow: hidden;
 }
 .skills-panel > * + *,
 .skills-fold-body > * + * {
@@ -6614,10 +6523,10 @@ button.skills-line {
 }
 /* The raised part is one piece behind the segments that slides to the chosen one (SK-AS); with
    nothing chosen it fades out. Equal columns, so its place is worked out from --chosen. */
-.skills-log-form [data-bar] {
+.skills-screen [data-bar] {
   position: relative;
 }
-.skills-log-form [data-bar]::before {
+.skills-screen [data-bar]::before {
   content: '';
   position: absolute;
   top: 2px;
@@ -6632,23 +6541,23 @@ button.skills-line {
     transform var(--motion-settle) var(--motion-ease),
     opacity var(--motion-settle) var(--motion-ease);
 }
-.skills-log-form [data-bar][data-empty='true']::before {
+.skills-screen [data-bar][data-empty='true']::before {
   opacity: 0;
 }
-.skills-log-form .skills-bar--was::before {
+.skills-screen .skills-bar--was::before {
   transition: none;
 }
-:root[data-theme='dark'] .skills-log-form [data-bar]::before {
+:root[data-theme='dark'] .skills-screen [data-bar]::before {
   background: var(--colour-green-soft);
   box-shadow: inset 0 0 0 1.5px var(--colour-accent-text);
 }
-.skills-log-form [data-bar] > button,
-:root[data-theme='dark'] .skills-log-form [data-bar] > button {
+.skills-screen [data-bar] > button,
+:root[data-theme='dark'] .skills-screen [data-bar] > button {
   position: relative;
   background: transparent;
   box-shadow: none;
 }
-.skills-log-form [data-bar] > button[aria-pressed='true'] {
+.skills-screen [data-bar] > button[aria-pressed='true'] {
   color: var(--colour-accent-text);
 }
 /* A switch: the track fills with the accent when on; the knob slides across. */
@@ -6928,14 +6837,6 @@ button.skills-line {
   color: var(--colour-muted);
   font-size: 0.85rem;
 }
-/* What to do next stands out. */
-.skills-next {
-  border: 1.5px solid var(--colour-green);
-}
-.skills-next .skills-nudges {
-  box-shadow: none;
-  border: 0;
-}
 /* The short menu: one row per section, like a settings list. */
 .skills-menu {
   margin: 0;
@@ -7051,7 +6952,11 @@ body:has(.skills-screen) {
   background: var(--skills-header);
 }
 :root {
-  --skills-page: #eef1f4;
+  --skills-page: #e6ebf0;
+  --skills-band: #2c4a6b;
+  --skills-band-text: #fff;
+  --skills-next-band: #8a4b22;
+  --skills-rule: #b4c1ce;
   --skills-header: #2c4a6b;
   /* Clay, the slate's complement (SK-AS): the sections' edge, and the names of what was chosen. */
   --skills-edge: #dcc0a8;
@@ -7059,18 +6964,22 @@ body:has(.skills-screen) {
 }
 :root[data-theme='dark'] {
   --skills-page: #111418;
+  --skills-band: #23384f;
+  --skills-band-text: #e6eef7;
+  --skills-next-band: #6b3d20;
+  --skills-rule: #3b4856;
   --skills-header: #23384f;
   --skills-edge: #6a5141;
   --skills-chosen: #e2b593;
 }
 .skills-screen {
   background: var(--skills-page);
-  --colour-background: #eef1f4;
+  --colour-background: #e6ebf0;
   --colour-green: #2c4a6b;
   --colour-green-soft: #e3eaf2;
   --colour-accent-text: #2c4a6b;
   --colour-line: #dde3e9;
-  --colour-control: #e3e8ed;
+  --colour-control: #d5dde5;
   --pill-border: #d3dbe3;
   --shadow-card: none;
   --radius-card: 4px;
@@ -7085,27 +6994,85 @@ body:has(.skills-screen) {
   --colour-control: #232a32;
   --pill-border: #2f3741;
 }
+/* Each section is a block: a coloured band with its name over a white panel (SK-BK). What to do next
+   has the clay band; the rest are slate. */
+.skills-block {
+  border: 1px solid var(--skills-rule);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  overflow: clip;
+}
 .skills-screen .skills-label {
-  padding-bottom: 0.35rem;
-  border-bottom: 1px solid var(--pill-border);
-  letter-spacing: 0.09em;
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--skills-band);
+  color: var(--skills-band-text);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+.skills-screen .skills-label small {
+  color: inherit;
+}
+.skills-screen .skills-next {
+  border-color: var(--skills-chosen);
+}
+.skills-screen .skills-next .skills-label {
+  background: var(--skills-next-band);
+}
+/* A block's own list fills it, without a second edge; anything else has room around it. */
+.skills-block :is(.skills-list, .skills-menu, .skills-nudges) {
+  border: 0;
+  border-radius: 0;
+}
+.skills-block > :is(.skills-note, .skills-small-button) {
+  margin: 0.7rem 0.9rem;
+}
+.skills-box {
+  padding: 0.9rem;
+}
+.skills-segments + .skills-note {
+  margin-top: 0.7rem;
+}
+.skills-box > :last-child {
+  margin-bottom: 0;
+}
+.skills-block > .skills-facts {
+  padding: 0 0.9rem;
+}
+.skills-facts > div:last-child {
+  border-bottom: 0;
 }
 .skills-screen h1 {
   font-weight: 650;
   letter-spacing: -0.01em;
 }
 /* The form's sections have a clay edge, and a chosen skill's or medicine's name is clay (SK-AS). */
-.skills-log-form .skills-panel {
+.skills-log-form .skills-section {
   border-color: var(--skills-edge);
 }
 .skills-log-form .skills-item .skills-item__top b {
   color: var(--skills-chosen);
 }
-.skills-screen .skills-segments,
-.skills-screen .skills-types {
+/* A search box straight on the page is a white field, so it stands out from it. */
+.skills-screen .picker-search {
+  border: 1px solid var(--skills-rule);
+  background: var(--colour-surface);
+}
+/* Square corners on every control of the tab, its header included (SK-BJ). */
+.skills-header .skills-log-button,
+.skills-screen :is(button, select, textarea, input, .skills-small-button, .skills-message),
+.skills-screen :is(.skills-types, .skills-segments, .skills-stepper, .picker-group),
+.skills-log-form .skills-item .skills-options {
   border-radius: 4px;
 }
-.skills-screen .skills-segment,
-.skills-screen .skills-type {
+.skills-screen :is(.skills-segment, .skills-type) {
   border-radius: 3px;
+}
+/* Rows that fill their block have no corners of their own. */
+.skills-screen :is(.skills-entry, .skills-line, .skills-option) {
+  border-radius: 0;
+}
+.skills-screen .skills-switch,
+.skills-screen .skills-switch::after {
+  border-radius: 4px;
 }

@@ -1,7 +1,6 @@
 /*
- * "Answer by: Moving or Tapping" (Settings › Study, DD-K). Moving pushes up to answer the number
- * questions of the Guideline quiz and to say how sure you are in the Medicines quiz; Tapping keeps
- * the plain buttons. Kept on this phone like the appearance settings (DD-X). Depends on constants.js.
+ * "Answer by: Moving or Tapping" (Settings › Study, DD-K), for the Medicines quiz. Both ask how sure
+ * you are first: Moving by pushing the land up, Tapping by buttons, then the usual ratings (DD-Z). Kept on this phone like the appearance settings (DD-X). Depends on constants.js.
  */
 import { ANSWER_BY, ANSWER_BY_STORAGE_KEY } from './constants.js';
 

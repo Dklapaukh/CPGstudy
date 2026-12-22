@@ -182,8 +182,9 @@ function answerByRowHtml() {
   return `<div><div class="settings-row"><span id="answer-by-label">Answer by</span>
     <div class="settings-choices" role="group" aria-labelledby="answer-by-label"
       aria-describedby="answer-by-hint">${buttons.join('')}</div></div>
-    <p class="settings-hint" id="answer-by-hint">Moving: push up to answer number questions, and to say how
-      sure you are in the Medicines quiz. Tapping: buttons only.</p></div>`;
+    <p class="settings-hint" id="answer-by-hint">For the Medicines quiz. Moving: push the land up to say how
+      sure you are, then Missed it or Got it. Tapping: tap how sure you are, then Again, Hard, Good or
+      Easy.</p></div>`;
 }
 
 // Set by "Change daily amounts" on the Medicines quiz: the next Settings visit opens at Study.

@@ -653,7 +653,7 @@ export const RECENT_JOBS = 3;
 // The Skill tracker's table (SK-BF): what it lists, its sorts, how far back jobs are counted, and how
 // many logged rows show before "Show all".
 export const PRACTICE_KIND = { MEDICINE: 'medicine', SKILL: 'skill', GUIDELINE: 'guideline' };
-export const PRACTICE_SORT = { MOST: 'most', LEAST: 'least', LONGEST: 'longest' };
+export const PRACTICE_SORT = { MOST: 'most', LEAST: 'least' };
 export const PRACTICE_MONTHS = 12;
 export const PRACTICE_ROWS_SHOWN = 10;
 // The learner's own settings for the log, one more synced entry: practice targets (SK-Z). Its note is not an entry, so the tracker skips it.

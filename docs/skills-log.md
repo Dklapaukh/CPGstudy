@@ -89,7 +89,8 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   Learn next (nothing is added otherwise, SK-I; a full Learn next is said after saving). After a
   verbal scenario, "Log it in Skills" starts with the run's struggled guidelines here (Finish
   already put them in Learn next).
-- **Where** (Simulation, optional): Station training, Course or CPD day, and Assessor or mentor.
+- **Where** (Simulation, optional): Station training, Course or CPD day, and Assessor or mentor (a yes or no kept
+  with the entry that nothing else reads; plan 8.3).
 - **Patient · stays on this phone** (Job, optional; first on the form, SK-AF): each choice is
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
   7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
@@ -132,8 +133,8 @@ Each menu row opens a page with its own address, so Back returns here:
 activity and the menu. It states what is in the log, with no questions or advice (SK-BB):
 
 - A search over medicines, skills and guidelines at once, results under each kind.
-- Otherwise one table: Medicines · Skills · Guidelines, in the order Most used, Least used or Longest
-  ago (what was never used comes last in every order). Columns: Jobs (last 12 months, or All time),
+- Otherwise one table: Medicines · Skills · Guidelines, Most used or Least used by a two-way
+  toggle (what was never used comes last in both). Columns: Jobs (last 12 months, or All time),
   Last used, and Simulated (a manikin or talked through) or, for guidelines, Reviewed.
 - At first only what is in the log, up to ten; "Show all 180" lists everything.
 - A **job counts once** however often a medicine was given, as repeat doses are not logged, and
@@ -168,7 +169,10 @@ resuscitation), then 35 techniques the guidelines describe (SK-AU: Valsalva, the
 relocations and so on, with a seventh group, Medical and assessment), each linked to its guideline. A skill's id never changes once used. Editors will
 change the list and the nudge periods on the reworked editor page (plan 8.5 item 7).
 
-## The people on a Job (SK-AW, SK-AR)
+## The people on a Job or Simulation (SK-AW, SK-AR, SK-BI)
+
+A Simulation has the same people and parts as a Job (`canHavePeople`), under "Add who supervised or took part"; what is
+said below of a Job holds for it, but for crew positions and the debrief, and everything in it counts as simulated.
 
 "Add people on this job" opens a search, for as many people as were there: the person's mentors,
 mentees, manager (or the people they manage) and their shift colour (`crew_people`) as they type a
@@ -602,3 +606,13 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   replace the Done date, so the Done date is now kept by itself.
 - SK-BH (owner, 23 Dec 2026): review intervals: "for now build the feature but we wont add it until
   theres more oversight and use". Built, switched off.
+- SK-BI (owner, 23 Dec 2026): "In log a simulation can we keep the options for supervision so that someone else can
+  validate the skill done". Claude: the same people, parts and offered copy as on a Job. Adding the copy is the
+  supervisor's own record; it does not mark the learner's entry as confirmed, which is still "Ask your mentor to
+  confirm" (SK-AE).
+- SK-BJ (owner, 23 Dec 2026): "remove the longest ago feature … make the most used/ least used a toggle with a smooth
+  action like in other areas … keep the squarer edges throughout the skill tracker functions". Claude: the kind, order,
+  range and entry filters are all the form's sliding bar; every button, box and switch has 4 px corners.
+- SK-BK (owner, 23 Dec 2026): "contrast the sections a bit more clearly with colour, structure or whatever else you think
+  is best". Claude: each section is a block with its name on a solid slate band (`.skills-block`), Next up's in clay, on a
+  slightly darker page; the form's sections are the same, keeping their clay edge (SK-AS).

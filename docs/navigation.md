@@ -30,7 +30,8 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
   guideline" it goes back to the guideline (as before).
 - Ending a round (`src/endCheck.js`, `src/views/endQuestion.js`): once a Guideline quiz,
   Medicine test or Pick the guideline round has an answer, End turns into "End now? This quiz /
-  test / round won't be saved." with Keep going and End; any other tap drops the question. The
+  test / round won't be saved." with Keep going and End; any other tap drops the question. "‹ Back" at the
+  top left and the phone's Back do just what End does (NV-T, `pressEnd` and `ROUNDS` in `src/events.js`). The
   Medicines quiz never asks (each rating is already saved), nor does a finished round.
 - A link to a screen (a guideline, an activity) opened on a first visit opens that screen in the
   demo, not the list (AC-A, `tests/firstVisitLink.test.js`).
@@ -113,3 +114,11 @@ Owner, 22 Dec 2026:
   search page, question box, comment panel or celebration first; during a round it is End (asking
   first when there are answers). A web app cannot change the phone's Home button.
 - NV-S: the app is the "Study and Skills Tracker" (`APP_NAME`), "Study + Skills" under its icon.
+
+Owner, 23 Dec 2026:
+
+- NV-T: "In the activities can we bring back a back button at the top left corner but make it use the same
+  conditions as the end activity button. The native back button should work the same". Replaces UR-T's empty
+  bar. Claude: it reads "‹ Back"; End's question is brought into view, as End sits at the foot of the
+  screen; a round opened from a guideline or Today's study now asks too on the phone's Back, which used to
+  leave at once; Back on the Medicines quiz's finish screen leaves it.

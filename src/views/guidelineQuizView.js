@@ -5,7 +5,7 @@
  * Cards start in one list in shuffled order and are moved by dragging their grip (see
  * dragCards.js) or with the up and down arrows, which also work with a screen reader.
  * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js,
- * endQuestion.js, guidelinePickerView.js, pushPad.js, pushAnswer.js, answerBy.js and constants.js.
+ * endQuestion.js, guidelinePickerView.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
@@ -16,16 +16,7 @@ import {
   lastScore,
   percentOf,
 } from '../guidelineQuizState.js';
-import {
-  orderHeadHtml,
-  markedRoundHtml,
-  choiceQuestionHtml,
-  questionHeadHtml,
-  cardTextHtml,
-} from './quizMarkup.js';
-import { cardsPadHtml, markedCardsPadHtml, settleMarkedCards } from './pushPad.js';
-import { canPushAnswer } from '../pushAnswer.js';
-import { answersByMoving } from '../answerBy.js';
+import { orderHeadHtml, markedRoundHtml, choiceQuestionHtml, cardTextHtml } from './quizMarkup.js';
 import { CARD_LIST } from '../guidelineQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
@@ -140,23 +131,15 @@ function orderStepHtml(step) {
 
 /* ---------- Choice question ---------- */
 
-/** A number question answered by moving (DD-H): the cards to push up, or how it went. */
-function pushedQuestionHtml(step) {
-  const { picked, chosen } = state.guidelineQuiz;
-  const pad = picked === null ? cardsPadHtml(step, chosen) : markedCardsPadHtml(step, picked);
-  return questionHeadHtml(step) + pad;
-}
-
 /** A choice question: its prompt, the choices and, after a pick, the verdict and Next. */
 function choiceStepHtml(step) {
   const { picked } = state.guidelineQuiz;
-  const isPushed = answersByMoving() && canPushAnswer(step);
   const verdict =
     picked === null
       ? ''
       : `<div class="quiz-verdict"><p class="quiz-counts" id="${VERDICT_ID}">${step.choices[picked] === step.answer ? 'Right' : `Wrong: the answer is ${escapeHtml(step.answer)}`}</p>
         ${nextButtonHtml(VERDICT_ID)}</div>`;
-  return (isPushed ? pushedQuestionHtml(step) : choiceQuestionHtml(step, picked)) + verdict;
+  return choiceQuestionHtml(step, picked) + verdict;
 }
 
 /* ---------- Result and screen ---------- */
@@ -181,7 +164,7 @@ function finishedHtml() {
   const place = state.guidelineQuizReturn;
   // Opened from a guideline: going back to it is the main button, Play again the second.
   const actions = place
-    ? `<a class="quiz-start-button quiz-link-button" href="#${escapeHtml(place.guidelineId)}"
+    ? `<a class="quiz-start-button quiz-link-button" data-goes-back href="#${escapeHtml(place.guidelineId)}"
         >Back to the guideline</a>
       <button class="quiz-end-button" type="button" data-action="guideline-quiz-again">Play again</button>`
     : `<button class="quiz-start-button" type="button" data-action="guideline-quiz-again">Play again</button>`;
@@ -200,7 +183,7 @@ function endButtonHtml(quiz) {
   if (place && quiz.finished) return ''; // the finished screen has its own Back button
   const endText = quiz.finished ? 'Choose another guideline' : 'End quiz';
   const endLink = (text) =>
-    `<a class="quiz-end-button quiz-link-button" href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
+    `<a class="quiz-end-button quiz-link-button" data-goes-back href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
   const endButton = (text) =>
     `<button class="quiz-end-button" type="button" data-action="guideline-quiz-end">${text}</button>`;
   if (quiz.endAsked) {
@@ -256,9 +239,12 @@ export function renderGuidelineQuizScreen() {
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   // An ordering round shows the guideline's own order instead (DD-T).
   const line = step && quiz.picked !== null ? lineSheetHtml(step.page) : '';
-  const topBar = activityTopBarHtml(ACTIVITY_FAMILY.GUIDELINES, isRunning, backLinkHtml());
+  const topBar = activityTopBarHtml(
+    ACTIVITY_FAMILY.GUIDELINES,
+    isRunning ? 'guideline-quiz-end' : '',
+    backLinkHtml(),
+  );
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} guideline-quiz-screen${marks}"><h1 class="quiz-title">Guideline quiz</h1>
     <span class="sync-status"></span>${body}${end}</div>${line}${activityTabBarHtml(isRunning)}`;
-  if (marks) settleMarkedCards();
 }

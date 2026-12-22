@@ -97,7 +97,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - A later date in `version.json` shows the banner; "Update now" downloads every file and
   reloads (a failed download shows a message and does not reload); a changed guideline is
   tagged "Updated" until opened; the list footer shows the export date, last check and notice.
-- Medicines quiz: Start shows a card; Show answer reveals it; a rating saves the quiz entry; the
+- Medicines quiz: Start shows a card; saying how sure you are reveals the answer; a rating saves the quiz entry; the
   new-medicines setting (Settings › Study) changes the count; Practice level EMT hides Adenosine and Fentanyl from
   the practice list and shows Adrenaline's asthma dose with its IV lines greyed under "ICP and
   CCP". The overview shows "X of Y mastered". Layout on a phone (by hand).
@@ -110,11 +110,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Pick the guideline: Two or Three guidelines; each named once, heading its box (rows for
   three); a piece can be placed by its name, dragged onto a box and taken back; Change guideline starts
   a round with the one picked; Check marks every piece and gives "n of N right".
-- Answer by, on Moving (`tests/pushAnswer.test.js`, `tests/pushAnswerApp.test.js`): a number question is
-  answered by pushing its card past the line, or by tapping it and pressing Answer; let go below the line,
-  nothing is answered. In the Medicines quiz and its practice, the push or its three buttons say how sure
-  you are, the answer shows, then Missed it or Got it. Tapping brings the plain buttons back. By hand: the
-  page does not scroll under the push; less motion; VoiceOver or TalkBack on the buttons.
+- Answer by (`tests/pushAnswer.test.js`, `tests/pushAnswerApp.test.js`), in the Medicines quiz and its practice: on
+  Moving, only a push past a line says how sure you are (a tap or a short push does nothing), the answer shows, then
+  Missed it or Got it; on Tapping, three buttons ask it, then the usual four ratings. Guideline quiz questions are plain
+  buttons on both. By hand: the page does not scroll under the push; less motion; VoiceOver or TalkBack.
 - Guideline quiz (questions with choices) and Medicine test: after an answer the yellow strip shows the
   guideline's line and does not cover Next; pulling it up or tapping it opens the page at the
   marked line; a pull down, a tap, Escape or Back returns to the same question (DD-N, DD-T).
@@ -245,4 +244,6 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   declined (`tests/editor.test.js`). Database rules: `npm run check:schema`. By hand on a phone:
   the screens look right.
 - Back (NV-R): from every screen the phone's Back returns to the one before; it closes a search
-  page, question box or comment panel first, and is End during a round.
+  page, question box or comment panel first, and is End during a round, wherever it was started from, as is
+  "‹ Back" at the top (NV-T, `tests/roundBack.test.js`): End's question is scrolled into view, Keep going returns to
+  the same place, and a round opened from a guideline ends back on it.

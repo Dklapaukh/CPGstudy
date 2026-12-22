@@ -79,7 +79,6 @@ const COMPARE = {
     (a, b) => a.jobs - b.jobs,
     (a, b) => a.lastUsed - b.lastUsed,
   ],
-  [PRACTICE_SORT.LONGEST]: [firstIf((row) => row.lastUsed > 0), (a, b) => a.lastUsed - b.lastUsed],
 };
 
 /** The rows in the order of a sort (PRACTICE_SORT). */

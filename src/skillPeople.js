@@ -1,5 +1,5 @@
 /*
- * Who did each skill on a Job, who supervised them and who witnessed it (feature 30, SK-AW,
+ * Who did each skill on a Job or in a Simulation, who supervised them and who witnessed it (feature 30, SK-AW, SK-BI,
  * docs/skills-log.md). While in the form a skill has
  *   doers: [{ who, by, attempts, success }]  one per person who did it; `by` is their one
  *                                            supervisor, or '' when not supervised
@@ -10,11 +10,15 @@
  * tracker counts. Pure functions, tested in tests/skillPeople.test.js. Depends on constants.js.
  */
 import {
+  ENTRY_TYPE,
   SUPERVISED_LEVEL,
   SUPERVISOR_LEVEL,
   WITNESSED_LEVEL,
   MAX_SKILL_ATTEMPTS,
 } from './constants.js';
+
+/** True for the entry types that can have others on them: a verbal scenario is only talked through. */
+export const canHavePeople = (type) => type === ENTRY_TYPE.JOB || type === ENTRY_TYPE.SIMULATION;
 
 export const ME = 'me';
 // Someone on the Job without an account is kept by name alone, never offered a copy.

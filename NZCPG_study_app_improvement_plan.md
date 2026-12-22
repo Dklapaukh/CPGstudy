@@ -81,14 +81,14 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills · Mentoring, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-AY; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-BK; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
 | 31   | Mentoring space (the Mentoring tab), `docs/mentoring.md`         | Live 11 Dec 2026 (MS-A to MS-AF); a screen of the app instead of its own page (MS-AH, MS-AI) built 22 Dec 2026, in a pull request into `dev` |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 | 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; all 179 lists approved as a group 22 Dec 2026 (RL-BO; medicine pages by indication and contraindication, RL-BP), on the preview, waiting for "release" |
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
-| 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 (push up to answer) on `dev`, waiting for the owner on the preview (8.4 item 45) |
+| 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 (push the land up) on `dev` with the owner's notes built (DD-Z to DD-AB), waiting for the owner on the preview (8.4 item 47) |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-J, `docs/draw-up.md`); owner's notes built 23 Dec, waiting for the owner on the preview (8.4 item 44) |
 
 ### 8.2 Decisions
@@ -127,6 +127,13 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
+Skills log (feature 30):
+
+2. **"Assessor or mentor" on a Simulation.** It only keeps a yes or no with the entry: nothing reads it, nobody
+   is told and no skill is confirmed. Now that the supervisor can be named (SK-BI) it says nothing more.
+   - Option A (recommended): remove the switch; older entries keep it in their data, unshown.
+   - Option B: keep it as it is.
+
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
@@ -143,12 +150,14 @@ says it is done.
 
 38. Done 22 Dec 2026: the owner tried prototype round 2 and answered (DD-O to DD-R).
 43. Done 23 Dec 2026: the owner tried Phase 2: likes the guideline's line; statuses go back to dots (DD-U).
-45. On the preview, on a phone (Phase 3): (a) Activities › Guideline quiz: play any guideline to a "Which
-    number is right?" question; push a card up past the line and let go; on the next one, tap an answer
-    and press Answer. (b) Medicines quiz › Start: push the land up as far as you are sure, then Missed
-    it or Got it; does the return date under Got it feel right for how sure you were? (c) Settings ›
-    Study › Answer by: try Tapping, then go back. (d) Guidelines tab: the sections are one list with
-    dividers. Say "Phase 3 is good", or what to change.
+45. Done 23 Dec 2026: the owner tried Phase 3; notes built (DD-Z to DD-AB, NV-T, SK-BI to SK-BK).
+47. On the preview, on a phone: (a) Medicines quiz › Start, on Moving: tapping the land does nothing; push it.
+    Then Settings › Study › Answer by › Tapping: say how sure you are, then Again, Hard, Good or Easy.
+    (b) Guideline quiz: "Which number is right?" is plain buttons. After one answer press "‹ Back" at the top
+    left, Keep going, then the phone's own Back: both ask "End now?". (c) Skills: the blocks, the Most
+    used / Least used toggle. (d) Skills › + Log › Simulation › Add who supervised or took part: add
+    someone, set "Did it, supervised by …", and save. (e) Say whether to remove "Assessor or mentor" (8.3).
+    Then say "Phase 3 is good", or what to change.
 
 **Draw up the dose (feature 38)**
 
@@ -497,8 +506,23 @@ file's git history (commit 9099dc1):
   card as before, so the prototype's snow is not shown. The drawings are SVG and take the activity's
   colour, so Phase 4's colours reach them by themselves.
 
+**The owner's notes on Phase 3 (23 Dec 2026: "I really like the phase 3 changes")**
+
+- DD-Z (owner): "When moving is selected we shouldn't be able to tap an answer as well. If tapping is
+  selected let's keep the standard anki layout but ask for the confidence first the way that moving
+  does". Replaces DD-J's "Tapping keeps Show answer". Claude: with Tapping, A guess, Fairly sure or
+  Certain shows the answer, then the usual Again, Hard, Good and Easy; what you said is shown but does not
+  change the dates. With Moving, a button for each line stays for the keyboard and screen readers, seen
+  only while the keyboard is on it.
+- DD-AA (owner): "The guideline quiz doesn't really work with the moving so let's roll it back to how it was
+  before". Number questions are plain buttons whatever "Answer by" says; Handbook's cards are gone
+  (replaces DD-H, DD-R and DD-Y's tapped card).
+- DD-AB (owner): the guidelines in the Guidelines tab are indented under their section's name, and the
+  Settings cog has no pill.
+
 **Rejected, and why**
 
+- Pushing up cards to answer number questions (DD-AA, tried on the preview).
 - Tick and return-arrow boxes for To revisit and Done (DD-U, tried on the preview).
 - Kit bag, Strip and The pair (DD-O); moving parts beside regular lists: the page edges, dial, hills,
   zip and strip (DD-P). Instrument: not chosen for any screen so far; its syringe is feature 38.
@@ -514,9 +538,9 @@ file's git history (commit 9099dc1):
 1. **Prototype round 2** (the artifact only). Done 22 Dec 2026 (DD-O to DD-R).
 2. **See the line and clear marks** (first app change). Built on `dev` 22 Dec 2026 and
    accepted 23 Dec 2026, without the status boxes (DD-S to DD-U).
-3. **Push up to answer.** Built on `dev` 23 Dec 2026 (DD-V to DD-Y), waiting for the owner on the
-   preview (8.4 item 45): number questions (Handbook's cards), the Medicines quiz push
-   (Country's land), "Answer by" and the changed motion rule (DD-H to DD-M, DD-Q, DD-R).
+3. **Push up to answer.** Built on `dev` 23 Dec 2026 (DD-V to DD-Y) and changed from the owner's notes the
+   same day (DD-Z to DD-AB): the Medicines quiz push (Country's land), "Answer by" and the changed
+   motion rule. Waiting for the owner on the preview (8.4 item 47).
 4. **The looks and CPG colours**, in light and dark: Handbook for Activities, Country for the Medicines
    quiz, then the other screens once chosen (8.3). No moving part in regular lists (DD-P).
 
@@ -589,8 +613,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 **Next.**
 
 **Agreed order (owner, 23 Dec 2026).** Keep to it; other activity changes may carry on beside it.
-(1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BH), waiting for the
-owner (8.4 item 46). (2) A series of tests of everything on `dev`,
+(1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BK), waiting for the
+owner (8.4 items 46 and 47). (2) A series of tests of everything on `dev`,
 brainstormed with the owner, before any release. (3) Move hosting to Cloudflare and make the repo
 private, and check there. (4) Release (SK-BE).
 
@@ -662,10 +686,10 @@ private, and check there. (4) Release (SK-BE).
     preview (8.4 item 32). Possible later: a QR code for the run code (CS-C), changing a written scenario.
 
 11. New design direction (feature 37, 8.6): Phase 2 (the guideline's line) is on `dev`, accepted by the
-    owner 23 Dec 2026. Phase 3 (push up to answer, DD-V to DD-Y) done on `dev`, waiting for the owner on
-    the preview (8.4 item 45); Phase 4 (the looks and CPG colours) next:
+    owner 23 Dec 2026. Phase 3 (push the land up, DD-V to DD-AB) done on `dev`, waiting for the owner on
+    the preview (8.4 item 47); Phase 4 (the looks and CPG colours) next:
     the looks of Skills and Mentoring are chosen before Phase 4 (8.3).
 12. Draw up the dose (feature 38, `docs/draw-up.md`): built on `dev` 22 Dec 2026, the owner's
     preview notes 23 Dec (DU-I, DU-J, Z24, Z25); waiting for the owner on the preview (8.4 item 44) and "release".
 
-Open owner questions: 8.3 (feature 37).
+Open owner questions: 8.3 (features 37 and 30).

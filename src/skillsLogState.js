@@ -121,7 +121,7 @@ export function startDraft({
     entryId: '',
     type,
     at: Date.now(),
-    people: [], // the others on a Job, [{ id, name }] (SK-AW)
+    people: [], // the others on a Job or Simulation, [{ id, name }] (SK-AW, SK-BI)
     savedPeople: [], // those the entry had when opened, to take back offers of any taken off
     crew: 'oncare',
     setting: '',
@@ -433,16 +433,16 @@ export function writeEntry(entryId, note) {
 }
 
 /**
- * The draft's skills as they count for you (yourView): what the tracker reads. Only a Job has
- * other people, and a verbal scenario's skills are talked through, with no attempts.
+ * The draft's skills as they count for you (yourView): what the tracker reads. A verbal scenario's
+ * skills are talked through, with no attempts and nobody else.
  */
 export function countedSkills(draft) {
-  return draft.skills.map((item) => {
-    if (draft.type === ENTRY_TYPE.SCENARIO) return { ...item, attempts: 0, success: false };
-    if (draft.type === ENTRY_TYPE.JOB) return { ...item, ...yourView(item) };
-    const { attempts, success } = item.doers.find((doer) => doer.who === ME) || newDoer(ME);
-    return { ...item, attempts, success, level: '', by: ME };
-  });
+  const isTalkedThrough = draft.type === ENTRY_TYPE.SCENARIO;
+  const talkedThrough = { attempts: 0, success: false };
+  return draft.skills.map((item) => ({
+    ...item,
+    ...(isTalkedThrough ? talkedThrough : yourView(item)),
+  }));
 }
 
 /**

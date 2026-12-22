@@ -181,7 +181,13 @@ export function renderSortQuizScreen() {
   const isRunning = Boolean(quiz && !quiz.checked);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const family = ACTIVITY_FAMILY.GUIDELINES;
-  const topBar = activityTopBarHtml(family, isRunning, activitiesBackLinkHtml(family));
+  // Back closes the guideline picker first, as the phone's Back does.
+  const endAction = state.sortPicking ? 'sort-change-cancel' : 'sort-end';
+  const topBar = activityTopBarHtml(
+    family,
+    isRunning ? endAction : '',
+    activitiesBackLinkHtml(family),
+  );
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} sort-quiz-screen${marks}"><h1 class="quiz-title">Pick the guideline</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;

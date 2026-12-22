@@ -21,11 +21,13 @@
   the top of `src/quizSchedule.js`). New medicines per day: 1 to 10, default 2; each brings all
   of its cards. Review cards per day: 10 to 200, default 30; a card rated Again today always
   comes back.
-- With "Answer by" on Moving (Settings › Study), the land under a card is pushed up as far as you are sure (A
-  guess, Fairly sure, Certain; three buttons do the same), and only then does the answer show. Then
-  "Missed it" is Again, and "Got it" is Hard, Good or Easy by how sure you said (DD-J, `SURENESS` in
-  `src/pushAnswer.js`); nothing new is saved. Practice works the same way, saving nothing (DD-W).
-  Tapping keeps Show answer and the four ratings.
+- **How sure you are comes first** (DD-J, DD-Z, `SURENESS` in `src/pushAnswer.js`): A guess, Fairly sure or
+  Certain, and then the answer shows. "Answer by" (Settings › Study) says how:
+  - Moving: the land under the card is pushed up as far as you are sure (`src/views/pushPad.js`). A tap does
+    nothing. Then "Missed it" is Again, and "Got it" is Hard, Good or Easy by how sure you said.
+  - Tapping: three buttons, then the usual Again, Hard, Good and Easy. What you said is shown and does not
+    change the dates.
+    Nothing new is saved. Practice asks the same way, saving nothing (DD-W).
 - The overview shows "X of Y mastered": cards whose interval is 21 days or more
   (`QUIZ_MASTERED_INTERVAL_DAYS`), out of the cards of the chosen practice level.
 - Under the total, "Next:" names the nearest milestones: the medicine on its way (some cards

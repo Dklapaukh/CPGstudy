@@ -27,7 +27,7 @@ import { nearestMilestones, totalMastered } from '../quizProgress.js';
 import { ratSvg } from './ratDrawings.js';
 import { startCountUps } from './countUp.js';
 import { cardPromptHtml, turnedCardHtml } from './quizMarkup.js';
-import { landPadHtml, pushedLandHtml } from './pushPad.js';
+import { landPadHtml, pushedLandHtml, surenessButtonsHtml, saidHtml } from './pushPad.js';
 import { surenessOf } from '../pushAnswer.js';
 import { answersByMoving } from '../answerBy.js';
 import {
@@ -162,8 +162,8 @@ function masteryListHtml(mastery) {
 }
 
 // How a card is answered, by the "Answer by" setting.
-const HOW_TO_TAPPING = `Read the question, answer it in your head, then tap Show answer and rate how
-  hard it was. Cards you find easy come back less often.`;
+const HOW_TO_TAPPING = `Read the question, answer it in your head, then tap how sure you are. The
+  answer shows; rate how hard it was. Cards you find easy come back less often.`;
 const HOW_TO_MOVING = `Read the question, answer it in your head, then push the land up as far as you’re
   sure. The answer shows; say if you got it. The surer you were, the later the card comes back.`;
 
@@ -244,14 +244,22 @@ function gotItButtonsHtml(card, sureness, practising) {
   );
 }
 
-/** What is under a turned card: the land as pushed with Missed it and Got it, or the ratings. */
+/** How sure you are, asked by buttons before the answer shows, as the push does (DD-Z). */
+const surenessQuestionHtml = () => `<div class="sure-question" role="group"
+    aria-labelledby="sure-question-text"><p class="sure-question__text" id="sure-question-text">How sure are
+    you?</p><div class="sure-question__buttons">${surenessButtonsHtml('sure-button')}</div></div>`;
+
+/**
+ * What is under a turned card, after how sure you said you were: by moving, the land as pushed with
+ * Missed it and Got it; by tapping, the usual ratings (DD-Z).
+ */
 function answeredHtml(card, practising, arrival) {
   const { sureness } = state.quiz;
-  const isTwo = practising || sureness;
+  const isMoving = answersByMoving();
   const ratings = practising ? practiceButtonsHtml() : ratingButtonsHtml(card);
-  return `${sureness ? pushedLandHtml(sureness) : ''}<div class="rating-buttons${
-    isTwo ? ' rating-buttons--practice' : ''
-  }${arrival}">${sureness ? gotItButtonsHtml(card, sureness, practising) : ratings}</div>`;
+  return `${isMoving ? pushedLandHtml(sureness) : saidHtml(sureness)}<div class="rating-buttons${
+    isMoving || practising ? ' rating-buttons--practice' : ''
+  }${arrival}">${isMoving ? gotItButtonsHtml(card, sureness, practising) : ratings}</div>`;
 }
 
 /** One quiz card: the prompt, then the answer and buttons once turned over. */
@@ -267,9 +275,7 @@ function cardHtml(card) {
   // in, so you can tell something changed; nothing moves.
   const next = justChangedClass('quiz-card-next', 'quiz-card--just-arrived');
   if (!state.quiz.revealed) {
-    const answering = answersByMoving()
-      ? landPadHtml()
-      : '<button class="quiz-show-button" type="button" data-action="quiz-show-answer">Show answer</button>';
+    const answering = answersByMoving() ? landPadHtml() : surenessQuestionHtml();
     return `${leftLine}<div class="quiz-card${next}" tabindex="-1">${cardPromptHtml(card)}</div>${answering}`;
   }
   const turned = justChangedClass('quiz-card-turned', 'quiz-card--just-turned');
@@ -367,7 +373,7 @@ export function renderQuizScreen() {
       }</button>`
     : '';
   const family = ACTIVITY_FAMILY.MEDICINES;
-  const topBar = activityTopBarHtml(family, Boolean(card), activitiesBackLinkHtml(family));
+  const topBar = activityTopBarHtml(family, card ? 'quiz-end' : '', activitiesBackLinkHtml(family));
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES}"><h1 class="quiz-title">Medicines quiz</h1>
     <span class="sync-status"></span>${body()}${end}</div>${activityTabBarHtml(Boolean(card))}`;

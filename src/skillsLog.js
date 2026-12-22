@@ -6,7 +6,7 @@
  */
 import { plainText } from './quizDoses.js';
 import { cardIndication } from './practiceLevels.js';
-import { peopleFrom, packPeople } from './skillPeople.js';
+import { peopleFrom, packPeople, canHavePeople } from './skillPeople.js';
 import {
   SKILL_LOG_ENTRY_PREFIX,
   SKILL_LOG_VERSION,
@@ -67,7 +67,7 @@ export function cleanDebriefNotes(notes) {
  * `draft` is the form's state (see skillsLogState.js); returns a plain object.
  */
 export function syncedRecord(draft) {
-  const people = draft.type === ENTRY_TYPE.JOB ? peopleFrom(draft.people) : [];
+  const people = canHavePeople(draft.type) ? peopleFrom(draft.people) : [];
   const record = {
     v: SKILL_LOG_VERSION,
     type: draft.type,
@@ -79,8 +79,8 @@ export function syncedRecord(draft) {
       complication: shortText(skill.complication),
       ...(skill.level ? { level: skill.level } : {}),
       // Who did it (owner, 21 Dec 2026): kept only when someone else did.
-      ...(draft.type === ENTRY_TYPE.JOB && skill.by === 'other' ? { by: 'other' } : {}),
-      // Everyone who did, supervised or witnessed it, when others were on the Job (SK-AW).
+      ...(canHavePeople(draft.type) && skill.by === 'other' ? { by: 'other' } : {}),
+      // Everyone who did, supervised or witnessed it, when others were there (SK-AW, SK-BI).
       ...(people.length && skill.doers ? packPeople(skill, people) : {}),
     })),
     guidelines: draft.guidelines.map(({ id, deviated, why }) => ({
@@ -89,7 +89,7 @@ export function syncedRecord(draft) {
       why: shortText(why),
     })),
   };
-  // The others on a Job (SK-AW): their ids and names, so the entry and its search show them.
+  // The others there (SK-AW): their ids and names, so the entry and its search show them.
   if (people.length) record.people = people;
   // Guidelines to learn (SK-AL): any guideline, used or not; kept only when there are some.
   const learn = learnIds(draft.learnGuidelines);

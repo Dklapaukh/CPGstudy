@@ -223,7 +223,7 @@ export function renderDrawUpScreen() {
     );
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const family = ACTIVITY_FAMILY.MEDICINES;
-  app.innerHTML = `${activityTopBarHtml(family, isRunning, activitiesBackLinkHtml(family))}
+  app.innerHTML = `${activityTopBarHtml(family, isRunning ? 'draw-up-end' : '', activitiesBackLinkHtml(family))}
     <div class="page-padding quiz-screen family--${family} draw-up-screen${marks}"><h1 class="quiz-title">Draw up the dose</h1>
     <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
 }

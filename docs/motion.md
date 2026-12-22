@@ -32,11 +32,11 @@ include `transform` in it, or it loses the press.
 
 Quiz screens are for focus. Two rules (MO-E as changed by DD-M, owner, 23 Dec 2026):
 
-- **Movement you make yourself to answer is allowed.** Pushing up a card or the land, or pulling the
+- **Movement you make yourself to answer is allowed.** Pushing up the land, or pulling the
   syringe, is part of the test. It follows the finger one to one, and only inside an activity, never in
   a regular list (DD-P).
 - **The app's own movement stays minimal:** only where it shows what changed (an answer turned over, a
-  mark, where a card went, a pushed card settling). Fun and celebration, and the rat's games, come
+  mark, where a card went, the pushed land settling). Fun and celebration, and the rat's games, come
   after a period of focus (the finish screens, the streak), never during it.
 
 Everything that can be moved also works by buttons, the keyboard and a screen reader, and Settings ›
@@ -44,7 +44,7 @@ Study › Answer by turns the push off (DD-K).
 
 ## Quiz feel (Phase 4)
 
-- The Medicines quiz question sits in a card box. Show answer fades the answer and the rating
+- The Medicines quiz question sits in a card box. Saying how sure you are fades the answer and the rating
   buttons in; rating a card fades the next card in. Nothing moves or turns (MO-E).
 - After an answer or Check (`markJustChanged('answer-marked')`, drawn as `marks--just-shown` on
   the screen), a right answer pops and its ✓ (`.mark-tick`, from `TICK` in `quizMarkup.js`) is

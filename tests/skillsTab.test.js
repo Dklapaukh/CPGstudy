@@ -569,14 +569,14 @@ test('your numbers, and the guidelines in the table with when each was reviewed 
   const now = String(Date.now());
   state.entries[id] = { s: 'v', n: '', t: 5 };
   state.entries[`marked-${id}`] = { s: 'i', n: now, t: 5 };
-  await tap(withText('.skills-chip', 'Most used'));
+  await tap(withText('.skills-segment', 'Most used'));
   assert.match(
     $('.skills-table--when tbody tr').textContent,
     /–/,
     'To revisit is not a review (SK-BD)',
   );
   state.entries[`done-${id}`] = { s: 'i', n: now, t: 5 };
-  await tap(withText('.skills-chip', 'Most used'));
+  await tap(withText('.skills-segment', 'Most used'));
   assert.doesNotMatch($('.skills-table--when tbody tr').textContent, /–/, 'Done is');
   [id, `marked-${id}`, `done-${id}`].forEach((key) => delete state.entries[key]);
 });
@@ -697,4 +697,44 @@ test('five jobs in, the three most used lead Choose skills and Find a medicine (
   } finally {
     state.entries = entriesBefore;
   }
+});
+
+test('a Simulation can say who supervised each skill (SK-BI)', async () => {
+  state.skillDraft = null; // left open by the test before
+  await open('skills');
+  await tap($('[data-action="skills-log-new"]'));
+  await tap($('.skills-type[data-type="sim"]'));
+  assert.match($('[data-picker="person"]').textContent, /Add who supervised or took part/);
+  await tap($('[data-picker="skill"]'));
+  await tap($('[data-action="skills-toggle-skill"]'));
+  await back();
+  await tap($('[data-picker="person"]'));
+  state.pickerSearch['skills-person'] = 'Kim';
+  await tap($('[data-picker="person"]'));
+  await tap($('[data-picker="person"]'));
+  await tap($('[data-action="skills-name-person"]'));
+  const mine = $('[data-skills-part="me"]');
+  mine.value = 'did:name:kim';
+  mine.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  await sleep(30);
+  assert.equal(withText('option[selected]', 'Supervising').textContent, 'Supervising');
+  await tap($('[data-action="skills-save"]'));
+  const [saved] = Object.entries(state.entries)
+    .filter(([id]) => id.startsWith(SKILL_LOG_ENTRY_PREFIX))
+    .map(([, entry]) => (entry.n ? JSON.parse(entry.n) : {}))
+    .filter((record) => record.type === 'sim' && record.people);
+  assert.deepEqual(saved.people, [{ id: 'name:kim', name: 'Kim' }]);
+  assert.equal(saved.skills[0].level, 'supervised');
+  assert.deepEqual(saved.skills[0].doers, [[0, 1, 1, 1]]);
+});
+
+test('the table’s order is a two-way sliding bar, Most used or Least used (SK-BJ)', async () => {
+  await open('skills');
+  const bar = () => $('[data-bar="Order"]');
+  assert.equal(bar().children.length, 2);
+  assert.equal(bar().style.getPropertyValue('--chosen'), '0');
+  await tap(withText('.skills-segment', 'Least used'));
+  assert.equal(bar().style.getPropertyValue('--chosen'), '1', 'the raised part slides across');
+  assert.equal(state.practiceSort, 'least');
+  await tap(withText('.skills-segment', 'Most used'));
 });

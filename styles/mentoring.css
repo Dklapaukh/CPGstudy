@@ -54,9 +54,6 @@
 /* The study app's Settings cog, in the header's own colours (light band or dark mode). */
 .ms-header .settings-button,
 :root[data-theme='dark'] .ms-header .settings-button {
-  border-color: color-mix(in srgb, currentColor 35%, transparent);
-  background: transparent;
-  box-shadow: none;
   color: var(--ms-header-text);
 }
 .ms-pair {

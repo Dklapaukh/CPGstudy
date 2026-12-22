@@ -5,6 +5,14 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Log a Simulation: add who supervised or took part, with who did, supervised or witnessed each skill; they
+  are offered their copy as on a Job (SK-BI).
+- 2026-12-23: Skill tracker: each section is a block with a coloured name band, square corners throughout, sliding bars;
+  Most used / Least used is a two-way toggle and Longest ago is gone (SK-BJ, SK-BK).
+- 2026-12-23: Back during a round: "‹ Back" at the top left and the phone's Back both do what End does, also when it was
+  opened from a guideline or Today's study (NV-T). The Settings cog has no pill; guideline rows sit in a little.
+- 2026-12-23: Medicines quiz: Moving is push only; Tapping asks how sure first, then Again, Hard, Good or Easy (DD-Z).
+  Guideline quiz number questions are plain buttons again (DD-AA).
 - 2026-12-23: Skill tracker home: "Your log", a searchable table of medicines, skills and guidelines with a page each,
   replaces All skills and Guidelines (SK-BF); a Done date outlasts To revisit (SK-BG); review intervals, off (SK-BH).
 - 2026-12-23: Push up to answer: cards for number questions, the land for how sure you are in the Medicines quiz;

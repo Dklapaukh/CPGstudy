@@ -156,10 +156,10 @@ function handleStep() {
 
 window.addEventListener('popstate', handleStep);
 
-/** Makes every "‹" link under `root` go back along the trail. */
+/** Makes every "‹" link (and any marked `data-goes-back`) under `root` go back along the trail. */
 export function listenForBackLinks(root) {
   root.addEventListener('click', (event) => {
-    const link = event.target.closest('a.back-link:not([data-action])');
+    const link = event.target.closest(':is(a.back-link, a[data-goes-back]):not([data-action])');
     if (!link) return;
     event.preventDefault();
     goBackTo(link.href);

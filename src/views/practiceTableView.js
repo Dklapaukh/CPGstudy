@@ -24,7 +24,7 @@ import {
   medicineForForm,
   guidelineReviewedAt,
 } from '../skillsLogState.js';
-import { toggleHtml, whenCellHtml, entryRowHtml } from './skillsView.js';
+import { segmentHtml, segmentBarHtml, whenCellHtml, entryRowHtml } from './skillsView.js';
 import { skillsList } from '../../content/skills-log.js';
 import {
   PRACTICE_KIND,
@@ -69,7 +69,6 @@ const KINDS = {
 const SORT_NAMES = [
   [PRACTICE_SORT.MOST, 'Most used'],
   [PRACTICE_SORT.LEAST, 'Least used'],
-  [PRACTICE_SORT.LONGEST, 'Longest ago'],
 ];
 
 /** The start of the months jobs are counted over. */
@@ -130,19 +129,23 @@ function foundHtml(entries, text, since) {
   return found || '<p class="skills-note">Nothing by that name.</p>';
 }
 
+/** A sliding bar of the table's choices, `choices` as [value, name]; `field` is 'kind' or 'sort'. */
+function choiceBarHtml(label, field, choices, current) {
+  const segments = choices
+    .map(([value, name]) =>
+      segmentHtml(name, value === current, `skills-practice-${field}`, `data-${field}="${value}"`),
+    )
+    .join('');
+  const chosen = choices.findIndex(([value]) => value === current);
+  return segmentBarHtml(label, segments, choices.length, chosen);
+}
+
 /** The chosen kind's table, with its kind and sort buttons and "Show all". */
 function chosenHtml(entries, since) {
   const { practiceKind, practiceSort, practiceShowAll } = state;
-  const kinds = Object.entries(KINDS)
-    .map(
-      ([kind, { name }]) => `<button class="skills-segment" type="button"
-        data-action="skills-practice-kind" data-kind="${kind}"
-        aria-pressed="${kind === practiceKind}">${name}</button>`,
-    )
-    .join('');
-  const sorts = SORT_NAMES.map(([sort, name]) =>
-    toggleHtml(name, sort === practiceSort, 'skills-practice-sort', `data-sort="${sort}"`),
-  ).join('');
+  const kindNames = Object.entries(KINDS).map(([kind, { name }]) => [kind, name]);
+  const kinds = choiceBarHtml('List', 'kind', kindNames, practiceKind);
+  const sorts = choiceBarHtml('Order', 'sort', SORT_NAMES, practiceSort);
   const rows = sortedRows(rowsOf(practiceKind, entries, since), practiceSort);
   // Only what is in the log at first: most medicines, skills and guidelines are almost never used.
   const logged = rows.filter((row) => row.allJobs || row.lastSimulated);
@@ -156,9 +159,7 @@ function chosenHtml(entries, since) {
           practiceShowAll ? 'Show fewer' : `Show all ${rows.length}`
         }</button>`
       : '';
-  return `<div class="skills-segments" style="--segments: 3" role="group" aria-label="List">${kinds}</div>
-    <div class="skills-chips skills-practice__sorts" role="group" aria-label="Order">${sorts}</div>
-    ${table}${more}`;
+  return `${kinds}${sorts}${table}${more}`;
 }
 
 /** The table's section of the Skills home. */
@@ -167,8 +168,8 @@ export function practiceTableHtml(entries) {
   const since = state.practiceAllTime ? 0 : rangeStart();
   const range = state.practiceAllTime ? 'of all time' : `in the last ${PRACTICE_MONTHS} months`;
   const other = state.practiceAllTime ? `Last ${PRACTICE_MONTHS} months` : 'All time';
-  return `<section class="skills-practice" aria-labelledby="skills-practice-title"><h2
-    class="skills-label" id="skills-practice-title">Your log</h2><input
+  return `<section class="skills-block skills-practice" aria-labelledby="skills-practice-title"><h2
+    class="skills-label" id="skills-practice-title">Your log</h2><div class="skills-box"><input
     class="text-input picker-search" id="skills-practice-search" type="search" autocomplete="off"
     data-picker="${SEARCH_NAME}" value="${escapeHtml(search)}"
     aria-label="Search medicines, skills and guidelines"
@@ -176,7 +177,7 @@ export function practiceTableHtml(entries) {
     ${search.trim() ? foundHtml(entries, search, since) : chosenHtml(entries, since)}
     <p class="skills-note skills-practice__range"><span>Jobs ${range}</span><button
       class="skills-small-button" type="button"
-      data-action="skills-practice-range">${other}</button></p></section>`;
+      data-action="skills-practice-range">${other}</button></p></div></section>`;
 }
 
 /* ---------- One item's page ---------- */
@@ -215,6 +216,10 @@ const whenText = (time, none) =>
     ? `${new Date(time).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short', year: 'numeric' })} (${timeAgo(time, Date.now())})`
     : none;
 
+/** A titled block of the page. */
+const blockHtml = (title, body) =>
+  `<section class="skills-block"><h2 class="skills-label">${title}</h2>${body}</section>`;
+
 /** What a medicine was given for, with the jobs for each. */
 function indicationsHtml(key, entries) {
   const counts = indicationCounts(key, entries);
@@ -225,7 +230,7 @@ function indicationsHtml(key, entries) {
         `<div><dt>${escapeHtml(indication || 'No indication logged')}</dt><dd>${plural(jobs, 'job')}</dd></div>`,
     )
     .join('');
-  return `<h2 class="skills-label">Given for</h2><dl class="skills-facts">${rows}</dl>`;
+  return blockHtml('Given for', `<dl class="skills-facts">${rows}</dl>`);
 }
 
 /** The entries an item is in, newest first, ENTRIES_SHOWN until "Show all". */
@@ -236,9 +241,8 @@ function itemEntriesHtml(entries) {
     shown.length < entries.length
       ? `<button class="skills-small-button" type="button" data-action="skills-entries-all">Show all ${entries.length}</button>`
       : '';
-  return `<h2 class="skills-label">Entries</h2><ul class="skills-list">${shown
-    .map(entryRowHtml)
-    .join('')}</ul>${more}`;
+  const rows = shown.map(entryRowHtml).join('');
+  return blockHtml('Entries', `<ul class="skills-list">${rows}</ul>${more}`);
 }
 
 /** An item's page: its jobs and dates, what a medicine was given for, its guideline and entries. */
@@ -262,11 +266,14 @@ export function itemPageHtml(item, logged) {
     .map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`)
     .join('');
   const link = guideline
-    ? `<ul class="skills-menu"><li><a class="skills-menu-row" href="#${escapeHtml(guideline.id)}"><span><b>${escapeHtml(
-        `${guideline.n} ${guideline.t}`,
-      )}</b><small>Open the guideline</small></span><span aria-hidden="true">›</span></a></li></ul>`
+    ? blockHtml(
+        'Guideline',
+        `<ul class="skills-menu"><li><a class="skills-menu-row" href="#${escapeHtml(guideline.id)}"><span><b>${escapeHtml(
+          `${guideline.n} ${guideline.t}`,
+        )}</b><small>Open the guideline</small></span><span aria-hidden="true">›</span></a></li></ul>`,
+      )
     : '';
-  return `<dl class="skills-facts">${factsHtml}</dl>${link}${
+  return `${blockHtml('Use', `<dl class="skills-facts">${factsHtml}</dl>`)}${link}${
     kind === PRACTICE_KIND.MEDICINE ? indicationsHtml(key, entries) : ''
   }${itemEntriesHtml(entriesWith(kind, key, entries))}`;
 }

@@ -113,12 +113,12 @@ test('a job someone logged with you waits for you to check and add it', async ()
   location.hash = 'skills';
   await sleep(60);
   const ask = $('.skills-debrief-ask');
-  assert.match(ask.textContent, /Dana logged a job\s+with you/);
+  assert.match(ask.textContent, /Dana logged a\s+job with you/);
   assert.match(ask.textContent, /12-lead ECG/);
   assert.equal($('.skills-entry'), null, 'nothing is in the log until it is added');
   await tap(withText('.skills-debrief-ask button', 'Check and add'), 60);
   assert.ok($('.skills-log-form'));
-  assert.match($('.skills-basics-section').textContent, /Also on this\s+job\s*Dana/);
+  assert.match($('.skills-basics-section').textContent, /Also\s+on this job\s*Dana/);
   assert.equal($('[data-action="skills-remove-person"]'), null, 'their job: no ×');
   assert.equal(
     $('[data-action="skills-crew"][aria-pressed="true"]').dataset.crew,
@@ -136,7 +136,7 @@ test('a job someone logged with you waits for you to check and add it', async ()
 test('people are found by name or whole email, and saving offers each their own copy (SK-AW)', async () => {
   await tap($('[data-action="skills-log-new"]'));
   await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
-  assert.match($('.skills-picker-page h1').textContent, /Add someone on this job/);
+  assert.match($('.skills-picker-page h1').textContent, /Add someone/);
   assert.ok(withText('[data-action="skills-pick-person"]', 'Kim'), 'linked people listed');
   await search('#skills-person-search', 'sam@example.nz');
   assert.equal($('[data-action="skills-pick-person"]'), null, 'no linked Sam');

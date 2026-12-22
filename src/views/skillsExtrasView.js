@@ -3,7 +3,7 @@
  * the practice targets in Settings (SK-Z); and
  * the entry form's "Ask your mentor to confirm" (SK-AE). Drawn from the state.
  * Depends on state.js, logic.js, skillsLog.js, skillsLogState.js,
- * settingsGroup.js, mentorEvents.js, content/skills-log.js and constants.js.
+ * skillsView.js, settingsGroup.js, mentorEvents.js, content/skills-log.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
@@ -17,6 +17,7 @@ import {
   monthsBetween,
 } from '../skillsLog.js';
 import { logSettings, listedSkill, logEntries } from '../skillsLogState.js';
+import { segmentHtml, segmentBarHtml } from './skillsView.js';
 import { settingsGroupHtml } from './settingsGroup.js';
 import { mentorLinks } from '../mentorEvents.js';
 import { skillsList, practiceTargets, DEFAULT_PRACTICE_TARGET } from '../../content/skills-log.js';
@@ -82,16 +83,16 @@ export function targetsGroupHtml() {
 
 /* ---------- Your numbers (SK-AA) ---------- */
 
-/** A row of chips that sets one of the stats' filters. */
-function statsChipsHtml(label, items, field, value) {
-  const chips = items
-    .map(
-      (item) => `<button class="skills-chip" type="button" data-action="skills-stats"
-        data-field="${field}" data-value="${item.id}" aria-pressed="${item.id === value}">${escapeHtml(item.name)}</button>`,
-    )
-    .join('');
-  return `<div class="skills-chips" role="group" aria-label="${label}">${chips}</div>`;
-}
+/** The range the stats look at, as a sliding bar. */
+const statsRangeHtml = (current) =>
+  segmentBarHtml(
+    'Range',
+    STATS_RANGES.map(({ id, name }) =>
+      segmentHtml(escapeHtml(name), id === current, 'skills-stats', `data-value="${id}"`),
+    ).join(''),
+    STATS_RANGES.length,
+    STATS_RANGES.findIndex(({ id }) => id === current),
+  );
 
 /** Entries per month as small bars with their counts (the count is always written). */
 function monthsHtml(entries) {
@@ -126,9 +127,9 @@ function numbersTableHtml(entries) {
 export function statsHtml(entries) {
   const range = STATS_RANGES.find((option) => option.id === state.statsRange) || STATS_RANGES[1];
   const shown = entriesInRange(entries, Date.now(), range.months);
-  return `<section class="skills-extra">${statsChipsHtml('Range', STATS_RANGES, 'range', range.id)}
+  return `<section class="skills-block"><h2 class="skills-label">Attempts and success</h2><div class="skills-box">${statsRangeHtml(range.id)}
     <p class="skills-note">${shown.length} ${shown.length === 1 ? 'entry' : 'entries'} in this range.</p>
-    ${monthsHtml(entriesInRange(entries, Date.now(), 0))}${numbersTableHtml(shown)}</section>`;
+    ${monthsHtml(entriesInRange(entries, Date.now(), 0))}${numbersTableHtml(shown)}</div></section>`;
 }
 
 /* ---------- Ask your mentor to confirm (SK-AE) ---------- */

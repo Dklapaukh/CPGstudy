@@ -39,7 +39,15 @@ import {
   answerOffer,
 } from './sharedJobsState.js';
 import { identifierReason, levelName, isListOpen } from './skillsLog.js';
-import { ME, PART, newDoer, setPart, dropPerson, namedPerson } from './skillPeople.js';
+import {
+  ME,
+  PART,
+  newDoer,
+  setPart,
+  dropPerson,
+  namedPerson,
+  canHavePeople,
+} from './skillPeople.js';
 import {
   openDebrief,
   saveDebrief,
@@ -99,7 +107,7 @@ const PAGE_PICKERS = ['skill', 'medicine', 'guideline', 'learn', 'person'];
 /** A switch's identity across a redraw: its action and data attributes. */
 const switchKey = (element) => JSON.stringify({ ...element.dataset });
 
-/** Where every switch and bar on the form is now: { switches: Map, bars: Map } by their keys. */
+/** Where every switch on the form and every bar on the tab is now: { switches: Map, bars: Map } by their keys. */
 function controlPositions() {
   const all = (selector) => [...document.querySelectorAll(selector)];
   return {
@@ -110,7 +118,7 @@ function controlPositions() {
       ]),
     ),
     bars: new Map(
-      all('.skills-log-form [data-bar]').map((bar) => [
+      all('.skills-screen [data-bar]').map((bar) => [
         bar.dataset.bar,
         { chosen: bar.style.getPropertyValue('--chosen'), empty: bar.dataset.empty },
       ]),
@@ -131,7 +139,7 @@ function slideControls(before) {
     element.classList.add('skills-switch-row--was');
     moved.push(() => element.classList.remove('skills-switch-row--was'));
   });
-  document.querySelectorAll('.skills-log-form [data-bar]').forEach((bar) => {
+  document.querySelectorAll('.skills-screen [data-bar]').forEach((bar) => {
     const was = before.bars.get(bar.dataset.bar);
     const chosen = bar.style.getPropertyValue('--chosen');
     const empty = bar.dataset.empty;
@@ -185,12 +193,14 @@ const changeTracker = (change) => (element) => {
   renderSkills();
 };
 
-/** Runs a change to the tracker's table, then draws it again where the screen was. */
+/** Runs a change to the tracker's table, then draws it again where the screen was; its bars slide. */
 const changeTable = (change) => (element) => {
   const { scrollY } = window;
+  const before = controlPositions();
   change(element);
   renderSkills();
   window.scrollTo(0, scrollY);
+  slideControls(before);
 };
 
 /**
@@ -232,7 +242,7 @@ function logScenario(button) {
   window.scrollTo(0, 0);
 }
 
-/** Makes sure you are among those who did a skill, as only a Job has other people. */
+/** Makes sure you are among those who did a skill, as a verbal scenario has nobody else. */
 function includeMe(item) {
   if (!item.doers.some((doer) => doer.who === ME)) item.doers.push(newDoer(ME));
 }
@@ -243,7 +253,7 @@ function switchType(draft, button) {
   if (type === draft.type) return;
   if (draft.debriefing) stopDebriefing(draft); // only a Job has others to share with
   draft.type = type;
-  if (type !== ENTRY_TYPE.JOB) draft.skills.forEach(includeMe);
+  if (!canHavePeople(type)) draft.skills.forEach(includeMe);
   if (type === ENTRY_TYPE.SIMULATION) draft.meds = [];
 }
 
@@ -652,12 +662,9 @@ export const skillsClickActions = {
   'skills-debriefing': toggleDebriefing,
   'skills-check': askMentor,
   'skills-check-send': (button) => sendCheck(button.dataset.mentor),
-  'skills-stats': (button) => {
-    const scrollY = window.scrollY;
+  'skills-stats': changeTable((button) => {
     state.statsRange = button.dataset.value;
-    renderSkills();
-    window.scrollTo(0, scrollY);
-  },
+  }),
   // The tracker's table (SK-BF): what it lists, its order, how far back, and every row.
   'skills-practice-kind': changeTable((button) => {
     Object.assign(state, { practiceKind: button.dataset.kind, practiceShowAll: false });
@@ -682,7 +689,7 @@ export const skillsClickActions = {
   'skills-debrief-skip': changeTracker((button) => {
     skipDebriefPatient(button.dataset.entry);
   }),
-  'skills-filter': changeTracker((button) => {
+  'skills-filter': changeTable((button) => {
     state.skillsFilter = button.dataset.type;
   }),
   'skills-entries-all': changeTracker(() => {
