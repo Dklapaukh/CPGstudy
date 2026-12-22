@@ -76,7 +76,9 @@ test('a medicine sent to "the individual guideline" gets one card per indication
   assert.match(JSON.stringify(anaphylaxis.answerBlocks), /0\.5 mg IM for an adult/);
   assert.doesNotMatch(JSON.stringify(anaphylaxis.answerBlocks), /child/i);
   const morphine = cards.filter((card) => card.medicineId === 'cpg-14-32').map((c) => c.prompt);
-  assert.ok(morphine.includes('Morphine – Cardiogenic Pulmonary Oedema – Dose'));
+  // Morphine has its own Dosage section, so its dose cards come from there.
+  assert.ok(morphine.includes('Morphine – IV for analgesia – Dose'));
+  assert.ok(morphine.includes('Morphine – IV for autonomic dysreflexia – Dose'));
   const midazolam = cards.filter((card) => card.medicineId === 'cpg-14-31').map((c) => c.prompt);
   assert.ok(!midazolam.some((prompt) => prompt.includes('Analgesia for Acute Pain')));
 });

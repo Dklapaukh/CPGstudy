@@ -1,8 +1,8 @@
 {
   "sourceUrl": "https://cpg.stjohn.org.nz/assets/pdf/EAS.pdf",
-  "sha256": "4a2c113786caa40e9e26bb140821fed254a5db983ed920463cda6e3337c67148",
-  "sizeBytes": 17929753,
-  "exportedOn": "24.09.2026",
+  "sha256": "736918c8f49f619fb686978b83ce936484cb4cb4c335f9e16ffe5cf2c2cbbd2c",
+  "sizeBytes": 18310499,
+  "exportedOn": "22.12.2026",
   "guidelines": {
     "1.1": {
       "date": "28 October 2024",
@@ -34,7 +34,11 @@
       "version": "1.1.0.1",
       "change": "Update: Non-transport decision-making and Early Warning Score guidance updated."
     },
-    "1.7": null,
+    "1.7": {
+      "date": "16 June 2026",
+      "version": "1.1.0.1",
+      "change": "Update: Documentation requirements updated."
+    },
     "1.8": {
       "date": "16 June 2026",
       "version": "1.1.0.1",
@@ -277,7 +281,11 @@
       "version": "1.0.5",
       "change": "Update: Multiple changes."
     },
-    "4.11": null,
+    "4.11": {
+      "date": "28 October 2024",
+      "version": "1.0.5",
+      "change": "Update: Multiple changes."
+    },
     "4.12": {
       "date": "28 October 2024",
       "version": "1.0.5",
@@ -716,7 +724,11 @@
       "version": "1.0.5.3",
       "change": "Update: Indications updated."
     },
-    "14.32": null,
+    "14.32": {
+      "date": "28 October 2024",
+      "version": "1.0.5",
+      "change": "Update: Contraindications updated."
+    },
     "14.33": null,
     "14.34": {
       "date": "11 September 2023",
