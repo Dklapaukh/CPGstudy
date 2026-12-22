@@ -1,13 +1,12 @@
 /*
- * The Skills pages beside the tracker's own (feature 30, docs/skills-log.md): your numbers (SK-AA)
- * and the guidelines used or talked through (SK-AW); the practice targets in Settings (SK-Z); and
+ * The Skills pages beside the tracker's own (feature 30, docs/skills-log.md): your numbers (SK-AA);
+ * the practice targets in Settings (SK-Z); and
  * the entry form's "Ask your mentor to confirm" (SK-AE). Drawn from the state.
- * Depends on state.js, logic.js, skillsLog.js, skillsLogState.js, guidelines.js, skillsView.js,
+ * Depends on state.js, logic.js, skillsLog.js, skillsLogState.js,
  * settingsGroup.js, mentorEvents.js, content/skills-log.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
-import { guidelines } from '../guidelines.js';
 import {
   skillActivity,
   targetStatus,
@@ -15,11 +14,9 @@ import {
   entriesPerMonth,
   skillNumbers,
   percentOf,
-  guidelineActivity,
   monthsBetween,
 } from '../skillsLog.js';
 import { logSettings, listedSkill, logEntries } from '../skillsLogState.js';
-import { toggleHtml, whenCellHtml } from './skillsView.js';
 import { settingsGroupHtml } from './settingsGroup.js';
 import { mentorLinks } from '../mentorEvents.js';
 import { skillsList, practiceTargets, DEFAULT_PRACTICE_TARGET } from '../../content/skills-log.js';
@@ -132,55 +129,6 @@ export function statsHtml(entries) {
   return `<section class="skills-extra">${statsChipsHtml('Range', STATS_RANGES, 'range', range.id)}
     <p class="skills-note">${shown.length} ${shown.length === 1 ? 'entry' : 'entries'} in this range.</p>
     ${monthsHtml(entriesInRange(entries, Date.now(), 0))}${numbersTableHtml(shown)}</section>`;
-}
-
-/* ---------- Guidelines used and talked through (SK-AW) ---------- */
-
-// The filter chips: each guideline is used, talked through (or simulated), both, or neither.
-const GUIDELINE_FILTERS = [
-  { id: '', name: 'All', keeps: () => true },
-  { id: 'used', name: 'Used', keeps: (met) => met.used > 0 },
-  { id: 'talked', name: 'Talked through', keeps: (met) => met.talked > 0 },
-  { id: 'neither', name: 'Neither', keeps: (met) => !met.used && !met.talked },
-];
-
-/**
- * Guidelines (SK-AW): every guideline in a table, as All skills: when it was last used on a job
- * and last talked through (a verbal scenario or a Simulation), the latest first, then the rest in
- * the CPG order.
- */
-export function guidelinesMetHtml(entries) {
-  const NEVER = { used: 0, talked: 0 };
-  const activity = guidelineActivity(entries);
-  const latest = ({ met }) => Math.max(met.used, met.talked);
-  const all = guidelines.map((guideline) => ({
-    guideline,
-    met: activity.get(guideline.id) || NEVER,
-  }));
-  const chips = GUIDELINE_FILTERS.map(({ id, name, keeps }) =>
-    toggleHtml(
-      `${name} (${all.filter(({ met }) => keeps(met)).length})`,
-      state.guidelinesFilter === id,
-      'skills-guidelines-filter',
-      `data-filter="${id}"`,
-    ),
-  ).join('');
-  const filter = GUIDELINE_FILTERS.find(({ id }) => id === state.guidelinesFilter);
-  const rows = all
-    .filter(({ met }) => filter.keeps(met))
-    .sort((a, b) => latest(b) - latest(a))
-    .map(
-      ({ guideline, met }) =>
-        `<tr><th scope="row"><a href="#${escapeHtml(guideline.id)}">${escapeHtml(
-          guideline.n,
-        )} ${escapeHtml(guideline.t)}</a></th>${whenCellHtml(met.used)}${whenCellHtml(met.talked)}</tr>`,
-    )
-    .join('');
-  const table = rows
-    ? `<table class="skills-table skills-table--when"><thead><tr><th scope="col">Guideline</th><th
-        scope="col">Used</th><th scope="col">Talked through</th></tr></thead><tbody>${rows}</tbody></table>`
-    : '<p class="skills-note">None yet.</p>';
-  return `<div class="skills-chips" role="group" aria-label="Show">${chips}</div>${table}`;
 }
 
 /* ---------- Ask your mentor to confirm (SK-AE) ---------- */

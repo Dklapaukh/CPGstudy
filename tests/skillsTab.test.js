@@ -13,7 +13,7 @@ import {
   SKILL_PATIENTS_KEY,
   SYNC_DELAY_AFTER_EDIT_MS,
 } from '../src/constants.js';
-import { skillsList } from '../content/skills-log.js';
+import { skillsList, reviewIntervals } from '../content/skills-log.js';
 import { state } from '../src/state.js';
 
 const published = JSON.parse(readFileSync('version.json', 'utf8'));
@@ -52,6 +52,14 @@ async function back() {
 /** Types in the entries' search box and waits for the list. */
 async function searchEntries(text) {
   const box = $('#skills-entries-search');
+  box.value = text;
+  box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
+}
+
+/** Types in the tracker's table search and waits for the rows. */
+async function searchTable(text) {
+  const box = $('#skills-practice-search');
   box.value = text;
   box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   await sleep(400);
@@ -328,11 +336,18 @@ test('the Skills home: next up, recent entries and the menu, no totals (SK-AI, S
   assert.equal(withText('button', 'Repeat last'), undefined);
   assert.equal(withText('.skills-menu-row', 'Learning log'), undefined);
   assert.equal(withText('.skills-menu-row', 'Practice targets'), undefined, 'in Settings');
-  await open('skills/skills');
+  await tap(withText('.skills-segment', 'Skills'));
+  assert.equal($$('.skills-table--when tbody tr').length, 1, 'only what is logged at first');
+  await tap(withText('button', 'Show all'));
   const rows = $$('.skills-table--when tbody tr');
   assert.equal(rows.length, skillsList.length, 'every skill, logged or not');
-  assert.match(rows[0].textContent, /IO access.*today.*–/s, 'logged first: used, not simulated');
+  assert.match(rows[0].textContent, /IO access1.*today.*–/s, 'one job: used, not simulated');
   assert.equal($('.skills-table--when svg'), null, 'no icons');
+  await tap(withText('button', 'Show fewer'));
+  await open('skills/skill/io');
+  assert.equal($('.skills-form__title').textContent, 'IO access');
+  assert.match($('.skills-facts').textContent, /last 12 months1.*all time1.*today/s);
+  assert.equal($$('.skills-entry').length, 1, 'the job behind it');
   await back();
   assert.ok($('.skills-home'), 'back on the Skills home');
   await open('skills/entries');
@@ -392,12 +407,14 @@ test('a finished scenario offers a prefilled Scenario entry, talked through (SK-
   assert.match($('.scenario-logged').textContent, /Logged in Skills/);
   assert.equal($('[data-action="skills-from-scenario"]'), null, 'logged once');
   assert.match($('#scenario-queue-message').textContent, /skills log/);
-  await open('skills/skills');
+  await open('skills');
+  await searchTable('splinting');
   assert.match(
     withText('.skills-table--when tr', 'Splinting').textContent,
-    /–.*today/s,
+    /0–.*today/s,
     'talked through counts as simulated (SK-AW)',
   );
+  await searchTable('');
   await open('skills');
   assert.match($('#skills-recent-title').parentElement.textContent, /No jobs logged/, 'jobs only');
 });
@@ -473,9 +490,11 @@ test('several people on a job: who did each skill, their one supervisor, witness
   await searchEntries('priya iv');
   assert.equal($$('.skills-entry').length, 1, 'found by a person and a skill together');
   await searchEntries('');
-  await open('skills/skills');
+  await open('skills');
+  await searchTable('bvm');
   const bvm = withText('.skills-table--when tr', 'BVM');
   assert.doesNotMatch(bvm.textContent, /today/, 'witnessing is not using it');
+  await searchTable('');
   await open('skills');
 });
 
@@ -535,22 +554,63 @@ test('practice targets are set in Settings and show when due (SK-Z, SK-AW)', asy
   assert.match(nudge.textContent, /Your target: every 3 months · not practised yet/);
 });
 
-test('your numbers, and every guideline used, talked through or neither (SK-AA, SK-AW)', async () => {
+test('your numbers, and the guidelines in the table with when each was reviewed (SK-AA, SK-BF)', async () => {
   await open('skills/stats');
   assert.equal($('.skills-form__title').textContent, 'Your numbers');
   assert.match(withText('.skills-table tr', 'IV cannulation').textContent, /1\s*100%\s*100%/);
   assert.equal($$('.skills-bars li').length, 6);
   await open('skills');
-  assert.match(withText('.skills-menu-row', 'Guidelines').textContent, /of 180 used or talked/);
-  await open('skills/guidelines');
-  assert.equal($('.skills-form__title').textContent, 'Guidelines');
-  assert.equal($$('.skills-table--when tbody tr').length, 180);
-  await tap(withText('.skills-chip', 'Talked through'));
-  assert.ok(withText('.skills-table--when th', '4.11'), 'from the scenario');
-  const talked = $$('.skills-table--when tbody tr').length;
-  await tap(withText('.skills-chip', 'Neither'));
-  assert.ok($$('.skills-table--when tbody tr').length <= 180 - talked);
-  await tap(withText('.skills-chip', 'All'));
+  assert.equal(withText('.skills-menu-row', 'Guidelines'), undefined, 'in the table instead');
+  await tap(withText('.skills-segment', 'Guidelines'));
+  assert.match(withText('button', 'Show all').textContent, /Show all 180/);
+  const [first] = $$('.skills-table--when tbody tr');
+  assert.match(first.textContent, /today.*–/s, 'used, not reviewed');
+  const id = first.querySelector('a').getAttribute('href').split('/').pop();
+  const now = String(Date.now());
+  state.entries[id] = { s: 'v', n: '', t: 5 };
+  state.entries[`marked-${id}`] = { s: 'i', n: now, t: 5 };
+  await tap(withText('.skills-chip', 'Most used'));
+  assert.match(
+    $('.skills-table--when tbody tr').textContent,
+    /–/,
+    'To revisit is not a review (SK-BD)',
+  );
+  state.entries[`done-${id}`] = { s: 'i', n: now, t: 5 };
+  await tap(withText('.skills-chip', 'Most used'));
+  assert.doesNotMatch($('.skills-table--when tbody tr').textContent, /–/, 'Done is');
+  [id, `marked-${id}`, `done-${id}`].forEach((key) => delete state.entries[key]);
+});
+
+test('the table searches every kind, and a medicine’s page says what it was given for', async () => {
+  await searchTable('zzzz');
+  assert.match($('.skills-practice').textContent, /Nothing by that name/);
+  await searchTable('');
+  const given = [{ medicineId: 'cpg-4-11', medicine: 'Fentanyl', indication: 'Pain', card: '' }];
+  const seeded = { v: 1, type: 'job', at: Date.now(), skills: [], guidelines: [], meds: given };
+  const seedId = `${SKILL_LOG_ENTRY_PREFIX}seeded`;
+  state.entries[seedId] = { s: 'i', n: JSON.stringify(seeded), t: 5 };
+  await tap(withText('.skills-segment', 'Medicines'));
+  const [first] = $$('.skills-table--when tbody tr');
+  assert.match(first.textContent, /[1-9]/);
+  await open(first.querySelector('a').getAttribute('href').slice(1));
+  assert.match($('.skills-subpage').textContent, /Given for.*Pain.*1 job/s);
+  delete state.entries[seedId];
+  await back();
+  await tap(withText('.skills-practice__range button', 'All time'));
+  assert.match($('.skills-practice__range').textContent, /Jobs of all time/);
+  await tap(withText('.skills-practice__range button', 'Last 12 months'));
+});
+
+test('review intervals show nothing until switched on, then a due guideline (SK-BH)', async () => {
+  reviewIntervals.guidelines = { 'cpg-1-1': 6 };
+  await open('skills/refresh');
+  assert.equal(withText('.skills-nudge', '1.1 '), undefined);
+  reviewIntervals.isOn = true;
+  await open('skills');
+  assert.match($('.skills-next').textContent, /Not reviewed yet · every 6 months/);
+  Object.assign(reviewIntervals, { isOn: false, guidelines: {} });
+  await open('skills/refresh');
+  await open('skills');
 });
 
 test('the medicines follow the ATP being studied to, set in Settings (AC-J)', async () => {

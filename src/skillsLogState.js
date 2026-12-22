@@ -3,8 +3,8 @@
  * form's draft, saving and deleting, and the patient details kept on this phone only (SK-K).
  * An entry is one extra entry (SKILL_LOG_ENTRY_PREFIX + id, note = JSON), saved and synced by the
  * same code as the guidelines. Depends on state.js, sync.js, logic.js, skillsLog.js, quizState.js,
- * queue.js, queueState.js, guidelines.js, debriefLog.js, mentoring/items.js,
- * content/skills-log.js and constants.js.
+ * queue.js, queueState.js, guidelines.js, guidelineQuizState.js, markedState.js, practiceTable.js,
+ * debriefLog.js, mentoring/items.js, content/skills-log.js and constants.js.
  */
 import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
@@ -13,7 +13,10 @@ import { cardsAtLevel, getQuizSettings } from './quizState.js';
 import { addToQueue } from './queue.js';
 import { getQueue, saveQueue } from './queueState.js';
 import { guidelineById } from './guidelines.js';
-import { skillsList } from '../content/skills-log.js';
+import { skillsList, skillsLogSettings, reviewIntervals } from '../content/skills-log.js';
+import { lastScore } from './guidelineQuizState.js';
+import { doneTime } from './markedState.js';
+import { reviewsDue } from './practiceTable.js';
 import {
   logEntriesFrom,
   newEntryId,
@@ -25,6 +28,7 @@ import {
   shortText,
   parseLogSettings,
   logSettingsNote,
+  needsAttention,
 } from './skillsLog.js';
 import { ME, PART, newDoer, setPart, yourView, peopleForForm } from './skillPeople.js';
 import {
@@ -512,4 +516,23 @@ export function deleteEntry(entryId) {
   writeEntry(entryId, '');
   savePatient(entryId, null);
   state.skillDraft = null;
+}
+
+/* ---------- What is due (SK-J, SK-Z, SK-BH) ---------- */
+
+/** When a guideline was last reviewed: marked Done or its quiz played (SK-BD); 0 never. */
+export function guidelineReviewedAt(guidelineId) {
+  const quiz = lastScore(guidelineId);
+  return Math.max(doneTime(guidelineId), (quiz && Number(quiz.lastAt)) || 0);
+}
+
+/**
+ * What Next up and Worth a refresh show: the skills due (skillsLog.js, needsAttention), after any
+ * guidelines past their review interval once those are switched on (reviewIntervals).
+ */
+export function dueNow(activity, now = Date.now()) {
+  const { isOn, skills, guidelines } = reviewIntervals;
+  const targets = { ...(isOn ? skills : {}), ...logSettings().targets };
+  const reviews = isOn ? reviewsDue(guidelines, guidelineReviewedAt, now) : [];
+  return [...reviews, ...needsAttention(activity, now, skillsLogSettings, targets)];
 }

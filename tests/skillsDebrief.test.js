@@ -237,11 +237,13 @@ test('the new debrief is in the mentee’s own log: IO done, CPR observed', asyn
   assert.match(newest.textContent, /IO access, CPR/);
   assert.match(newest.textContent, /Debrief with Dana/);
   assert.doesNotMatch(newest.textContent, /Confirmed/);
-  location.hash = 'skills/skills';
-  await sleep(40);
-  const row = (name) => withText('.skills-table--when tr', name).textContent;
-  assert.match(row('IO access'), /today/, 'done by you');
-  assert.doesNotMatch(row('CPR'), /today/, 'witnessed is not used (SK-AW)');
+  const factsOf = async (skill) => {
+    location.hash = `skills/skill/${skill}`;
+    await sleep(40);
+    return $('.skills-facts').textContent;
+  };
+  assert.match(await factsOf('io'), /Last used on a job.*today/s, 'done by you');
+  assert.match(await factsOf('cpr'), /on a jobNone logged/, 'witnessed is not used (SK-AW)');
   location.hash = 'skills';
   await sleep(40);
 });

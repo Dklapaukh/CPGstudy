@@ -167,7 +167,11 @@ export function logEntriesFrom(entries) {
 export const wasOffered = (people) => people.some((person) => person.from);
 
 /** True when a logged skill was someone else's alone: they did it, and you had no part in it. */
-const isNotYours = (item) => item.by === 'other' && !item.level;
+export const isNotYours = (item) => item.by === 'other' && !item.level;
+
+/** True when you only supervised or witnessed a logged skill. */
+export const isWatchedSkill = (item) =>
+  item.level === SUPERVISOR_LEVEL || item.level === WITNESSED_LEVEL;
 
 /**
  * The type a logged skill counts as: a Job skill witnessed counts as practice, like a Simulation
@@ -182,9 +186,7 @@ export function countedType(entry, item) {
 }
 
 /**
- * Each skill's history: key -> { name?, lastUsed (you did it on a Job) and lastSimulated (on a
- * manikin or talked through) for the All skills table (SK-AW); and for the nudges lastAny,
- * firstAny, lastReal (done or supervised on a Job) and lastPractice (anything but talked through,
+ * Each skill's history for the nudges: key -> { name?, lastAny, firstAny, lastReal (done or supervised on a Job) and lastPractice (anything but talked through,
  * for targets, SK-Z) }. Times are 0 for never.
  */
 export function skillActivity(logEntries) {
@@ -195,10 +197,6 @@ export function skillActivity(logEntries) {
       const key = skillKey(item);
       const record = activity[key] || newActivity(item);
       const type = countedType(entry, item);
-      const isWatched = item.level === SUPERVISOR_LEVEL || item.level === WITNESSED_LEVEL;
-      if (entry.type !== ENTRY_TYPE.JOB) {
-        record.lastSimulated = Math.max(record.lastSimulated, entry.at);
-      } else if (!isWatched) record.lastUsed = Math.max(record.lastUsed, entry.at);
       record.lastAny = Math.max(record.lastAny, entry.at);
       record.firstAny = Math.min(record.firstAny, entry.at);
       if (type === ENTRY_TYPE.JOB) record.lastReal = Math.max(record.lastReal, entry.at);
@@ -215,8 +213,6 @@ export function skillActivity(logEntries) {
 function newActivity(item) {
   return {
     name: item.id ? '' : item.name,
-    lastUsed: 0,
-    lastSimulated: 0,
     lastAny: 0,
     lastReal: 0,
     lastPractice: 0,
@@ -347,25 +343,6 @@ export function skillNumbers(logEntries) {
 
 /** A share as a whole percent, or '–' when there is nothing to share. */
 export const percentOf = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : '–');
-
-/* ---------- Guidelines met (SK-AC, SK-AW) ---------- */
-
-/**
- * When each guideline was last met: a Map of id -> { used, talked }, `used` on a Job and `talked`
- * in a verbal scenario or a Simulation (0 for never).
- */
-export function guidelineActivity(logEntries) {
-  const activity = new Map();
-  logEntries.forEach((entry) => {
-    entry.guidelines.forEach(({ id }) => {
-      const met = activity.get(id) || { used: 0, talked: 0 };
-      const how = entry.type === ENTRY_TYPE.JOB ? 'used' : 'talked';
-      met[how] = Math.max(met[how], entry.at);
-      activity.set(id, met);
-    });
-  });
-  return activity;
-}
 
 /* ---------- Finding entries (SK-AW) ---------- */
 

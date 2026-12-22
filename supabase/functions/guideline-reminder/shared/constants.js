@@ -54,6 +54,9 @@ export const MAX_QUEUE_SIZE = 10; // raised from 5 with the manager page's To le
 // (MARKED_ENTRY_PREFIX + guideline id, note = time in milliseconds), so it needs no backend change
 // and editing the notes never moves it. Opening a guideline changes nothing.
 export const MARKED_ENTRY_PREFIX = 'marked-';
+// When a guideline was last marked Done, kept the same way, as To revisit takes the marked entry's
+// place (SK-BG).
+export const DONE_ENTRY_PREFIX = 'done-';
 
 // Where "Report a mistake or request" emails go, as [name, domain]. The repository and the site
 // are public, so the address is never written whole: it is joined with "@" only when the report
@@ -644,6 +647,12 @@ export const SUPERVISED_LEVEL = 'supervised';
 export const WITNESSED_LEVEL = 'observed';
 // How many jobs the Skills home's Recent activity shows (SK-AW).
 export const RECENT_JOBS = 3;
+// The Skill tracker's table (SK-BF): what it lists, its sorts, how far back jobs are counted, and how
+// many logged rows show before "Show all".
+export const PRACTICE_KIND = { MEDICINE: 'medicine', SKILL: 'skill', GUIDELINE: 'guideline' };
+export const PRACTICE_SORT = { MOST: 'most', LEAST: 'least', LONGEST: 'longest' };
+export const PRACTICE_MONTHS = 12;
+export const PRACTICE_ROWS_SHOWN = 10;
 // The learner's own settings for the log, one more synced entry: practice targets (SK-Z). Its note is not an entry, so the tracker skips it.
 export const SKILL_LOG_SETTINGS_ID = `${SKILL_LOG_ENTRY_PREFIX}settings`;
 // The practice-target periods a learner can choose, in months (SK-Z).

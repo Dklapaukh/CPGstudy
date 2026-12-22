@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Skill tracker home: "Your log", a searchable table of medicines, skills and guidelines with a page each,
+  replaces All skills and Guidelines (SK-BF); a Done date outlasts To revisit (SK-BG); review intervals, off (SK-BH).
 - 2026-12-23: Draw up the dose: real syringe sizes that fill to the top, in one pull on short phones too; the
   preparation is asked for every dose, diluted or not (DU-I, DU-J).
 - 2026-12-23: Medicines quiz: the Morphine card for acute pain shows its doses; Midazolam gains one, for ICP and

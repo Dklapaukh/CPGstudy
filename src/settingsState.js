@@ -1,12 +1,14 @@
 /*
  * Settings: "mark guidelines for review N days after they were marked Complete" (saved with the
  * tracker as APP_SETTINGS_ENTRY_ID, so it is uploaded and merged like any other entry). Dark mode
- * is in theme.js. Depends on state.js, sync.js, logic.js and guidelines.js.
+ * is in theme.js. Depends on state.js, sync.js, logic.js, guidelines.js and
+ * markedState.js.
  */
 import { state, saveSession } from './state.js';
 import { scheduleSync } from './sync.js';
 import { getStatus, markedTime, nextTimestamp, noteObject } from './logic.js';
 import { guidelines } from './guidelines.js';
+import { keepDoneTime } from './markedState.js';
 import {
   APP_SETTINGS_ENTRY_ID,
   MARKED_ENTRY_PREFIX,
@@ -70,6 +72,7 @@ export function dueForReviewIds(allGuidelines, entries, days, now) {
 export function applyAutoReview(now = Date.now()) {
   const ids = dueForReviewIds(guidelines, state.entries, getReviewAfterDays(), now);
   ids.forEach((id) => {
+    keepDoneTime(id); // its Done date outlasts To revisit (SK-BG)
     saveEntry(id, STATUS.REVIEW, state.entries[id].n || '', now);
     saveEntry(MARKED_ENTRY_PREFIX + id, STATUS.INCOMPLETE, String(now), now);
   });

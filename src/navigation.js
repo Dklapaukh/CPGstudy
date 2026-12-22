@@ -242,12 +242,16 @@ export function route() {
     window.scrollTo(0, 0);
   } else if (id === SKILLS_HASH || id.startsWith(`${SKILLS_HASH}/`)) {
     state.homeTab = TAB.SKILLS;
+    if (app.querySelector('.skills-home')) state.skillsHomeScroll = window.scrollY;
     state.skillsPage = skillsPageOf(id);
+    state.skillsShowAll = false;
     renderSkills();
     loadSkillChecksOnce(); // which entries a mentor confirmed (SK-AE)
     syncDebriefs(redrawAfterDebriefs); // debriefs written by the other person (SK-AK)
     syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
-    window.scrollTo(0, 0);
+    // Back from an item or a page returns to the same place on the home.
+    window.scrollTo(0, state.skillsPage ? 0 : state.skillsHomeScroll);
+    if (!state.skillsPage) state.skillsHomeScroll = 0;
   } else if (id.startsWith(`${SKILLS_DEBRIEF_HASH}/`)) {
     openDebriefScreen(id); // a debrief opened from Mentoring (SK-AK)
     window.scrollTo(0, 0);

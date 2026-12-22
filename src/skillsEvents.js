@@ -185,6 +185,14 @@ const changeTracker = (change) => (element) => {
   renderSkills();
 };
 
+/** Runs a change to the tracker's table, then draws it again where the screen was. */
+const changeTable = (change) => (element) => {
+  const { scrollY } = window;
+  change(element);
+  renderSkills();
+  window.scrollTo(0, scrollY);
+};
+
 /**
  * "+ Log" or "Log practice": a new entry of the button's type (a Job by default), with its skill
  * already chosen. An unfinished entry is kept instead when the plain "+ Log" is tapped.
@@ -650,8 +658,18 @@ export const skillsClickActions = {
     renderSkills();
     window.scrollTo(0, scrollY);
   },
-  'skills-guidelines-filter': changeTracker((button) => {
-    state.guidelinesFilter = button.dataset.filter;
+  // The tracker's table (SK-BF): what it lists, its order, how far back, and every row.
+  'skills-practice-kind': changeTable((button) => {
+    Object.assign(state, { practiceKind: button.dataset.kind, practiceShowAll: false });
+  }),
+  'skills-practice-sort': changeTable((button) => {
+    state.practiceSort = button.dataset.sort;
+  }),
+  'skills-practice-range': changeTable(() => {
+    state.practiceAllTime = !state.practiceAllTime;
+  }),
+  'skills-practice-all': changeTable(() => {
+    state.practiceShowAll = !state.practiceShowAll;
   }),
   'skills-log-new': openNewEntry,
   'skills-from-scenario': logScenario,

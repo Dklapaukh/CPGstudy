@@ -115,25 +115,40 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 
 The Skills home, `#skills` (SK-AI, `src/views/skillsHomeView.js`), has a header of its own like
 Mentoring's: "Skill tracker", + Log and Settings, no streak (SK-AW). Below it **Next up** (the skill
-most worth practising, "N more due ›"), **Recent activity** (the last three jobs) and a short menu.
-Each row opens a page with its own address, so Back returns here:
+most worth practising, "N more due ›"), **Recent activity** (the last three jobs), **Your log** (below) and a short menu.
+Each menu row opens a page with its own address, so Back returns here:
 
 - **Worth a refresh** (`#skills/refresh`): logged skills with nothing logged of any type for 3
   months ("Nothing logged for 7 months"), then those not done on a patient for 6 months, or never
   once first logged 6 months ago, longest first, each with "Log practice" (a Simulation entry with
   that skill). Periods in `content/skills-log.js` (SK-N).
-- **All skills and techniques** (`#skills/skills`): a table of every listed skill (and any typed by
-  name): Used (you did it on a job) and Simulated (a manikin or talked through), each the date and
-  how long ago. Those logged come first, latest at the top; no icons. A skill you only supervised
-  or witnessed shows no Used date.
 - **All entries** (`#skills/entries`): a search by skill, medicine or person (every word must match),
   type chips, newest first; tapping one opens it to edit or delete.
 - **Your numbers** (`#skills/stats`, SK-AA): 3 months, 12 months or All; entries per month for the
   last six months; each skill attempted on a job or a manikin (not witnessed, not talked through)
   with times, successful and first-attempt success.
-- **Guidelines** (`#skills/guidelines`, in place of "Not met yet"): every guideline in the same
-  table, Used (on a job) and Talked through (a verbal scenario or Simulation), with chips All · Used
-  · Talked through · Neither and their counts.
+
+**Your log** (SK-BF, `src/practiceTable.js` pure, `src/views/practiceTableView.js`) sits between Recent
+activity and the menu. It states what is in the log, with no questions or advice (SK-BB):
+
+- A search over medicines, skills and guidelines at once, results under each kind.
+- Otherwise one table: Medicines · Skills · Guidelines, in the order Most used, Least used or Longest
+  ago (what was never used comes last in every order). Columns: Jobs (last 12 months, or All time),
+  Last used, and Simulated (a manikin or talked through) or, for guidelines, Reviewed.
+- At first only what is in the log, up to ten; "Show all 180" lists everything.
+- A **job counts once** however often a medicine was given, as repeat doses are not logged, and
+  whoever on the job gave it. A skill counts when you did it, not when you only supervised or
+  witnessed it. A guideline counts when it is on the job, including those its skills and medicines link.
+- Each row opens the item's page (`#skills/medicine/<id>`, `#skills/skill/<id>`,
+  `#skills/guideline/<id>`): its jobs, dates, when its guideline was last reviewed, a link to that, what
+  a medicine was given for, and the entries it is in. Back returns to the same place on the home.
+- **Reviewed** is the later of last marked Done and last quizzed (`guidelineReviewedAt`). The Done
+  date is an entry of its own (`done-` + id, SK-BG).
+
+**Review intervals** (SK-BH): `reviewIntervals` in `content/skills-log.js`, switched off (`isOn`). On, a
+skill or guideline past its interval shows under Next up and Worth a refresh; a learner's own
+practice target for a skill comes first. Still to settle then: who sets them, which are "rare but
+critical", and adding or muting one yourself (SK-BC).
 
 ## Scenarios (SK-B, SK-Q)
 
@@ -567,7 +582,7 @@ sections folded, with a count; a search, Learn next and the current choice's sec
 - SK-BB (owner, 23 Dec 2026): the tracker's home "should only present information", with no
   "implication that this is answering questions". So a plain search, labels that state facts
   ("Most used", "Last reviewed 8 months ago"), no question wording and no advice (rejected: "What do
-  you want to know?" and question rows). Layout open: plan 8.3 item 2.
+  you want to know?" and question rows). Layout: SK-BF.
 - SK-BC (owner, 23 Dec 2026): only an owner-marked "rare but critical" list is prompted when rarely
   used; the rest stay searchable, and each person can add or mute items (rejected: each person
   picks; listing everything unused). "Once there is regular usage I think people or an overarching
@@ -578,3 +593,12 @@ sections folded, with a count; a search, Learn next and the current choice's sec
 - SK-BE (owner, 23 Dec 2026): test, move to Cloudflare, check there, then release (rejected: release
   at today's address first). No special work for people with few entries: "everyone understands that
   it takes time".
+- SK-BF (owner, 23 Dec 2026): the table (layout B) "integrated into the current layout below the
+  current recent activity section", Next up staying at the top; jobs over the last 12 months with a
+  switch to all time (rejected: A, cards of the most used; C, a timeline; all time only). Claude: it
+  replaces the All skills and Guidelines pages, whose dates are in the table and on each item's page.
+- SK-BG (owner, 23 Dec 2026): To revisit does not count as reviewing here, only Done or a quiz
+  (Guideline of the day still counts it). Claude: To revisit, by hand or after the chosen days, used to
+  replace the Done date, so the Done date is now kept by itself.
+- SK-BH (owner, 23 Dec 2026): review intervals: "for now build the feature but we wont add it until
+  theres more oversight and use". Built, switched off.

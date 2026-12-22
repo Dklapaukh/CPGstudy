@@ -452,3 +452,13 @@ export const skillsLogSettings = {
   // The gentle note: a logged skill not done on a real patient for this long.
   realUseAfterMonths: 6,
 };
+
+// How often something needs reviewing, in months, once someone with oversight sets it (SK-BH, owner
+// 23 Dec 2026: "build the feature but we wont add it until theres more oversight and use"). While
+// isOn is false nothing here shows. A due one shows under Next up. A learner's own practice target
+// for a skill comes before the one here.
+export const reviewIntervals = {
+  isOn: false,
+  skills: {}, // skill id -> months since last practised
+  guidelines: {}, // guideline id -> months since last marked Done or quizzed
+};

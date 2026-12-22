@@ -59,7 +59,7 @@ import {
   showQueuePicker,
 } from './views/queueView.js';
 import { getQueue, saveQueue, tickOffQueuedGuideline } from './queueState.js';
-import { saveMarkedTime } from './markedState.js';
+import { saveMarkedTime, saveDoneTime, doneTime, keepDoneTime } from './markedState.js';
 import { addToQueue, removeFromQueue } from './queue.js';
 import { markJustChanged } from './motion.js';
 import { makeSnippet, appendComment } from './comments.js';
@@ -213,6 +213,7 @@ function statusSnapshot(id) {
   return {
     status: getStatus(state.entries, id),
     markedAt: marked ? Number(marked.n) || 0 : 0,
+    doneAt: doneTime(id),
     queue: getQueue(),
   };
 }
@@ -220,6 +221,8 @@ function statusSnapshot(id) {
 /** Saves `status` for the open guideline; marking also dates it and ticks it off Learn next. */
 function applyStatus(status) {
   const id = state.currentGuideline.id;
+  if (status === STATUS.COMPLETE) saveDoneTime(id, Date.now());
+  else keepDoneTime(id);
   recordEdit(status, byId('notes-input').value);
   if (status !== STATUS.INCOMPLETE) {
     saveMarkedTime(id, Date.now());
@@ -241,6 +244,7 @@ function undoStatus() {
   if (!change || !state.currentGuideline || state.currentGuideline.id !== change.id) return;
   recordEdit(change.before.status, byId('notes-input').value);
   saveMarkedTime(change.id, change.before.markedAt);
+  saveDoneTime(change.id, change.before.doneAt);
   if (JSON.stringify(getQueue()) !== JSON.stringify(change.before.queue)) {
     saveQueue(change.before.queue);
   }
@@ -501,6 +505,7 @@ const PICKER_SCREENS = {
   'skills-learn': renderSkillForm,
   'skills-person': renderSkillForm,
   'skills-entries': renderSkills,
+  'skills-practice': renderSkills,
 };
 
 /** Records a guideline picker's search text and redraws its screen once typing has paused. */

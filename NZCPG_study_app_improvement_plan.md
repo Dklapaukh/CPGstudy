@@ -127,14 +127,6 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Feature 30, the Skill tracker home redesign (decided so far: SK-BA to SK-BE in `docs/skills-log.md`):
-
-2. **The home's layout**, sketched in the chat of 23 Dec 2026, all with a plain "Search your log" box:
-   (A) Overview: Medicines, Skills and Guidelines cards, each with its most used and "See all", then
-   "Past review interval"; (B) Table: one list with a Medicines · Skills · Guidelines switch and sort
-   buttons; (C) Timeline: a row per item with a mark for each use and each review over 12 months.
-   Claude's pick: A as the home, B as its "See all" pages, C's strip on each item's own page.
-
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
@@ -293,6 +285,12 @@ says it is done.
 40. Pictures checked 22 Dec 2026: all sixteen approved. Left to check on the preview, on a phone
     (SK-AZ): + Log a Job, Choose skills and techniques, Airway and breathing. Cricothyroidotomy and
     Needle chest decompression now stay inside their cards. Say "names fit" to close this item.
+
+45. On the preview, signed in, on a phone (SK-BF): Skills, below Recent activity, "Your log". (a) Switch
+    between Medicines, Skills and Guidelines, and the three orders. (b) Search a drug, tap it: jobs,
+    dates, what it was given for and its entries; the phone's Back returns to the table. (c) Mark a
+    guideline Done: Reviewed shows today; mark it To revisit: the date stays. Send notes, or say
+    "the tracker home is fine" to move on to the tests.
 
 **Guideline of the day (feature 33)**
 
@@ -577,7 +575,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 **Next.**
 
 **Agreed order (owner, 23 Dec 2026).** Keep to it; other activity changes may carry on beside it.
-(1) Redesign the Skill tracker home (8.3 item 2, SK-BA to SK-BE). (2) A series of tests of everything on `dev`,
+(1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BH), waiting for the
+owner (8.4 item 45). (2) A series of tests of everything on `dev`,
 brainstormed with the owner, before any release. (3) Move hosting to Cloudflare and make the repo
 private, and check there. (4) Release (SK-BE).
 

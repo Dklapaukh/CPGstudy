@@ -6180,6 +6180,59 @@ section > .skills-small-button {
   color: var(--colour-muted);
   font-size: 0.75rem;
 }
+/* The tracker's table (SK-BF): the item, its jobs, then two dates. */
+.skills-table--practice :is(th, td):not(:first-child) {
+  width: 5.3rem;
+}
+.skills-table--practice :is(th, td) {
+  vertical-align: top;
+}
+.skills-table--practice td {
+  padding-top: 0.75rem;
+}
+.skills-table--practice small {
+  white-space: nowrap;
+}
+.skills-table--practice :is(th, td):nth-child(2) {
+  width: 2.6rem;
+}
+.skills-practice {
+  margin: 1.2rem 0;
+}
+.skills-practice .skills-segments {
+  margin: 0.6rem 0;
+}
+.skills-practice__sorts .skills-chip {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.85rem;
+}
+.skills-practice__range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.skills-screen .skills-practice__range .skills-small-button {
+  border-color: var(--colour-green);
+  color: var(--colour-accent-text);
+}
+/* An item's page: each fact's name, then its value. */
+.skills-facts {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.skills-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--colour-line);
+}
+.skills-facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
 .skills-table__never {
   color: var(--colour-muted);
 }

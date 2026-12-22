@@ -1,26 +1,23 @@
 /*
  * The Skills home (feature 30, SK-AI, docs/skills-log.md), in the Focus layout the owner chose
- * (like Duolingo): the skill most worth practising next, the last three jobs, then a short menu
- * of rows that each open a page. Drawn from the state and the log entries.
- * Depends on state.js, logic.js, guidelines.js, skillsLog.js, skillsLogState.js, skillsView.js,
- * skillsExtrasView.js, content/skills-log.js and constants.js.
+ * (like Duolingo): the skill most worth practising next, the last three jobs, the table of what
+ * was used (SK-BF, practiceTableView.js), then a short menu of rows that each open a page. Drawn from the state and the log entries.
+ * Depends on state.js, logic.js, skillsLogState.js, skillsView.js, skillsExtrasView.js,
+ * practiceTableView.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml } from '../logic.js';
-import { guidelines } from '../guidelines.js';
-import { needsAttention, guidelineActivity } from '../skillsLog.js';
-import { logSettings } from '../skillsLogState.js';
-import { skillsLogSettings } from '../../content/skills-log.js';
+import { dueNow } from '../skillsLogState.js';
 import {
   nudgesHtml,
   nudgeRowHtml,
-  allSkillsHtml,
   filterHtml,
   entriesHtml,
   entrySearchHtml,
   entryRowHtml,
 } from './skillsView.js';
-import { statsHtml, guidelinesMetHtml } from './skillsExtrasView.js';
+import { statsHtml } from './skillsExtrasView.js';
+import { practiceTableHtml, itemOf, itemPageHtml } from './practiceTableView.js';
 import { RECENT_JOBS, ENTRY_TYPE, SKILLS_HASH } from '../constants.js';
 
 /* ---------- The sections as pages ---------- */
@@ -28,22 +25,17 @@ import { RECENT_JOBS, ENTRY_TYPE, SKILLS_HASH } from '../constants.js';
 /** What each page is called, and draws; its address is #skills/<its key>. */
 const PAGES = {
   refresh: { title: 'Worth a refresh', body: (entries, activity) => nudgesHtml(activity) },
-  skills: {
-    title: 'All skills and techniques',
-    body: (entries, activity) => allSkillsHtml(activity),
-  },
   entries: {
     title: 'All entries',
     body: (entries) => `${entrySearchHtml()}${filterHtml()}${entriesHtml(entries)}`,
   },
   stats: { title: 'Your numbers', body: (entries) => statsHtml(entries) },
-  guidelines: { title: 'Guidelines', body: (entries) => guidelinesMetHtml(entries) },
 };
 
-/** The page an address names (#skills/entries), or '' for the Skills home. */
+/** The page an address names (#skills/entries, #skills/skill/io), or '' for the Skills home. */
 export const skillsPageOf = (address) => {
   const page = address.slice(SKILLS_HASH.length + 1);
-  return PAGES[page] ? page : '';
+  return PAGES[page] || itemOf(page) ? page : '';
 };
 
 /** True while the Skills tab itself (its home or one of its pages) is showing, not the form. */
@@ -54,10 +46,13 @@ export const isSkillsShowing = () => /^#skills(\/|$)/.test(location.hash);
  * line) show under its title.
  */
 export function skillsSubpageHtml(entries, activity, notices = '') {
-  const page = PAGES[state.skillsPage];
+  const item = itemOf(state.skillsPage);
+  const page = item
+    ? { title: item.name, body: () => itemPageHtml(item, entries) }
+    : PAGES[state.skillsPage];
   if (!page) return '';
   return `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a><main class="page-padding
-    skills-screen skills-subpage"><h1 class="skills-form__title">${page.title}</h1>${notices}${page.body(
+    skills-screen skills-subpage"><h1 class="skills-form__title">${escapeHtml(page.title)}</h1>${notices}${page.body(
       entries,
       activity,
     )}</main>`;
@@ -68,7 +63,7 @@ const entriesText = (count) => `${count} ${count === 1 ? 'entry' : 'entries'}`;
 
 /** The one skill most worth practising next, or a note that nothing is due. */
 function nextUpHtml(activity) {
-  const nudges = needsAttention(activity, Date.now(), skillsLogSettings, logSettings().targets);
+  const nudges = dueNow(activity);
   const more =
     nudges.length > 1
       ? `<a class="skills-small-button" href="#${SKILLS_HASH}/refresh">${nudges.length - 1} more due ›</a>`
@@ -91,14 +86,10 @@ function recentHtml(entries) {
 }
 
 /** The short menu: a row per page, with its summary. */
-function menuHtml(entries, activity) {
-  const met = guidelineActivity(entries);
-  const metCount = guidelines.filter((guideline) => met.has(guideline.id)).length;
+function menuHtml(entries) {
   const rows = [
-    ['skills', 'All skills and techniques', `${Object.keys(activity).length} logged`],
     ['entries', 'All entries', entriesText(entries.length)],
     ['stats', 'Your numbers', 'Success and entries per month'],
-    ['guidelines', 'Guidelines', `${metCount} of ${guidelines.length} used or talked through`],
   ]
     .map(
       ([page, title, summary]) =>
@@ -110,6 +101,6 @@ function menuHtml(entries, activity) {
   return `<ul class="skills-menu">${rows}</ul>`;
 }
 
-/** The Skills home below its header (SK-AI): next up, recent jobs, then the menu. */
+/** The Skills home below its header (SK-AI): next up, recent jobs, the table, then the menu. */
 export const skillsHomeHtml = (entries, activity) =>
-  `${nextUpHtml(activity)}${recentHtml(entries)}${menuHtml(entries, activity)}`;
+  `${nextUpHtml(activity)}${recentHtml(entries)}${practiceTableHtml(entries)}${menuHtml(entries)}`;

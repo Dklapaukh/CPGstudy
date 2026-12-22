@@ -8,24 +8,16 @@
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { guidelines, guidelineById } from '../guidelines.js';
-import { skillsList, skillsLogSettings } from '../../content/skills-log.js';
-import {
-  skillActivity,
-  needsAttention,
-  timeAgo,
-  isListOpen,
-  skillKey,
-  matchingEntries,
-  wasOffered,
-} from '../skillsLog.js';
+import { skillActivity, timeAgo, isListOpen, matchingEntries, wasOffered } from '../skillsLog.js';
 import { ME, PART, partOf, hasAccount } from '../skillPeople.js';
-import { logSettings } from '../skillsLogState.js';
 import { checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
 import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
 import { waitingJobs, crewPeople } from '../sharedJobsState.js';
 import { matchingPeople, isEmailAddress, sharedSummary } from '../sharedJobs.js';
 import {
+  logSettings,
+  dueNow,
   logEntries,
   listedSkill,
   skillName,
@@ -93,13 +85,15 @@ export const nameOfKey = (key, activity) =>
 
 /** One nudge row: the skill, how long, and "Log practice" (SK-J, SK-N). */
 export function nudgeRowHtml(nudge, activity) {
+  if (nudge.kind === 'review') return reviewRowHtml(nudge);
   const months = plural(nudge.months, 'month');
   let line = `Nothing logged for ${months}`;
   if (nudge.kind === 'real') {
     line = nudge.never ? 'Logged, but not yet on a patient' : `Not on a patient for ${months}`;
   }
   if (nudge.kind === 'target') {
-    const every = `Your target: every ${plural(nudge.target, 'month')}`;
+    const isOwn = Boolean(logSettings().targets[nudge.key]);
+    const every = `${isOwn ? 'Your target: every' : 'Every'} ${plural(nudge.target, 'month')}`;
     line = nudge.never ? `${every} · not practised yet` : `${every} · last ${months} ago`;
   }
   const skillData = nudge.key.startsWith('free:') ? '' : `data-skill="${escapeHtml(nudge.key)}"`;
@@ -108,9 +102,18 @@ export function nudgeRowHtml(nudge, activity) {
     data-action="skills-log-new" data-type="${ENTRY_TYPE.SIMULATION}" ${skillData}>Log practice</button></li>`;
 }
 
+/** A guideline past its review interval (SK-BH): when it was last reviewed, and its page. */
+function reviewRowHtml({ key, months, target, never }) {
+  const guideline = guidelineById(key);
+  const last = never ? 'Not reviewed yet' : `Last reviewed ${plural(months, 'month')} ago`;
+  return `<li class="skills-nudge"><span><b>${escapeHtml(guideline.n)} ${escapeHtml(guideline.t)}</b>
+    <small>${last} · every ${plural(target, 'month')}</small></span><a class="skills-small-button"
+    href="#${escapeHtml(key)}">Open</a></li>`;
+}
+
 /** "Worth a refresh": the nudges, longest first, or nothing when there are none. */
 export function nudgesHtml(activity) {
-  const nudges = needsAttention(activity, Date.now(), skillsLogSettings, logSettings().targets);
+  const nudges = dueNow(activity);
   if (!nudges.length) return '';
   return `<section aria-labelledby="skills-refresh-title"><h2 class="skills-label"
     id="skills-refresh-title">Worth a refresh</h2><ul class="skills-nudges">${nudges
@@ -138,30 +141,6 @@ export function whenCellHtml(time) {
     isThisYear ? DAY_MONTH : { ...DAY_MONTH, year: '2-digit' },
   );
   return `<td>${words}<small>${timeAgo(time, Date.now())}</small></td>`;
-}
-
-/**
- * "All skills" (SK-AW): every listed skill and technique, and any typed by name, as a table: when
- * you last used it on a job and last simulated it (a manikin or talked through). Those logged come
- * first, the latest at the top, then the rest by name.
- */
-export function allSkillsHtml(activity) {
-  const NEVER = { lastAny: 0, lastUsed: 0, lastSimulated: 0 };
-  const keys = [...new Set([...Object.keys(activity), ...skillsList.map(skillKey)])];
-  const rows = keys
-    .map((key) => ({ ...(activity[key] || NEVER), key, name: nameOfKey(key, activity) }))
-    .sort((a, b) => b.lastAny - a.lastAny || a.name.localeCompare(b.name))
-    .map(({ key, name, lastUsed, lastSimulated }) => {
-      const guideline = (listedSkill(key) || {}).guideline;
-      const title = guideline
-        ? `<a href="#${escapeHtml(guideline)}">${escapeHtml(name)}</a>`
-        : escapeHtml(name);
-      return `<tr><th scope="row">${title}</th>${whenCellHtml(lastUsed)}${whenCellHtml(lastSimulated)}</tr>`;
-    })
-    .join('');
-  return `<table class="skills-table skills-table--when"><thead><tr><th scope="col">Skill or technique</th><th
-    scope="col">Used</th><th scope="col">Simulated</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="skills-note">Used: you did it on a job. Simulated: on a manikin or talked through.</p>`;
 }
 
 /** The names of the others on an entry: its people, or a debrief's other person. */

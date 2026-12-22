@@ -180,7 +180,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   and stepped; the Guidelines section starts folded with its count; a medicine searched drug
   first, then its indication, is its name and indication with an optional note that syncs, no
   dose (SK-AN); status at hospital only after a transport; Save uploads the entry
-  without the patient (kept on the phone) and ticks Learn next; All skills lists every skill with when it was used and simulated; entries searched by skill or person; an entry reopens with its patient and deletes everywhere; a finished scenario offers
+  without the patient (kept on the phone) and ticks Learn next; Your log lists medicines, skills and guidelines with jobs and dates, searched, sorted and each with a page (`tests/practiceTable.test.js`); entries searched by skill or person; an entry reopens with its patient and deletes everywhere; a finished scenario offers
   "Log it in Skills", prefilled and talked through. Additions (SK-W to SK-AE): a Job
   takes several people, each skill saying who did it, their one supervisor and witnesses (SK-AW,
   `tests/skillPeople.test.js`); a skill

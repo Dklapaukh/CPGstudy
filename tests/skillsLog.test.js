@@ -28,7 +28,6 @@ import {
   skillNumbers,
   percentOf,
   identifierReason,
-  guidelineActivity,
   matchingEntries,
   parseLogSettings,
   logSettingsNote,
@@ -172,15 +171,13 @@ const logOf = (rows) =>
     skills: ids.map((id) => ({ id })),
   }));
 
-test('the tracker keeps when each skill was last used and simulated (SK-J, SK-AW)', () => {
+test('the tracker keeps when each skill was last logged, done and practised (SK-J)', () => {
   const log = logOf([
     [ENTRY_TYPE.JOB, 2, ['io']],
     [ENTRY_TYPE.SIMULATION, 1, ['io', 'bvm']],
     [ENTRY_TYPE.SCENARIO, 0, ['io']],
   ]);
   const activity = skillActivity(log);
-  assert.equal(activity.io.lastUsed, NOW - 2 * DAY);
-  assert.equal(activity.io.lastSimulated, NOW, 'verbal and manikin count the same (SK-AW)');
   assert.equal(activity.io.lastAny, NOW);
   assert.equal(activity.io.lastReal, NOW - 2 * DAY);
   assert.equal(activity.bvm.lastReal, 0);
@@ -281,7 +278,6 @@ test('a level is kept; supervised on a Job counts as done, witnessed as practice
     ]),
   ];
   const iv = skillActivity(entries).iv;
-  assert.equal(iv.lastUsed, NOW - 3 * DAY, 'used: only when you did it (SK-AW)');
   assert.equal(iv.lastReal, NOW - DAY, 'supervising it counts as doing it on a patient');
   assert.equal(iv.lastPractice, NOW - DAY);
   assert.equal(levelName('supervisor'), 'I supervised it');
@@ -402,18 +398,6 @@ test('stats: entries in range, per month, success and first-attempt success (SK-
   );
   assert.equal(percentOf(2, 3), '67%');
   assert.equal(percentOf(0, 0), '–');
-});
-
-test('guidelines: used on a Job, talked through in a scenario or Simulation, or neither (SK-AW)', () => {
-  const entries = [
-    entryOf(ENTRY_TYPE.JOB, NOW, [], { guidelines: [{ id: 'cpg-3-14' }] }),
-    entryOf(ENTRY_TYPE.SCENARIO, NOW - DAY, [], { guidelines: [{ id: 'cpg-3-14' }] }),
-    entryOf(ENTRY_TYPE.SIMULATION, NOW, [], { guidelines: [{ id: 'cpg-9-2' }] }),
-  ];
-  const met = guidelineActivity(entries);
-  assert.deepEqual(met.get('cpg-3-14'), { used: NOW, talked: NOW - DAY });
-  assert.deepEqual(met.get('cpg-9-2'), { used: 0, talked: NOW });
-  assert.equal(met.has('cpg-1-1'), false);
 });
 
 test('text that may identify someone is caught; clinical text is not (SK-AD)', () => {

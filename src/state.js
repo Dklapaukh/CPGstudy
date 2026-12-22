@@ -106,10 +106,14 @@ export const state = {
   skillsShowAll: false,
   skillsPage: '', // the page of the Skills tab shown, from its address ('' the home)
   skillsMessage: '',
-  // The stats' range (SK-AA) and the Guidelines page's filter (SK-AW).
-  statsRange: '12',
-
-  guidelinesFilter: '',
+  statsRange: '12', // the stats' range (SK-AA)
+  // The Skill tracker's table (SK-BF): its kind and sort, whether jobs of all time are counted and
+  // every row shown, and where the home was scrolled to when an item was opened from it.
+  practiceKind: 'medicine',
+  practiceSort: 'most',
+  practiceAllTime: false,
+  practiceShowAll: false,
+  skillsHomeScroll: 0,
   // The skills log's mentor checks (SK-AE): { entryId: done } read from the mentoring space,
   // null until read; and the line after asking.
   skillChecks: null,

@@ -131,9 +131,7 @@ test('each person’s entry: skills they did as written, the other’s supervise
   assert.equal(mentor.skills[1].level, undefined, 'the 12-lead the mentor did, as written');
   assert.equal(mentor.debrief.confirmed, undefined, 'only a mentee’s entry is confirmed');
   const activity = skillActivity([mentor]);
-  assert.equal(activity.iv.lastUsed, 0, 'supervising is not using it (SK-AW)');
   assert.equal(activity.iv.lastReal, AT, 'but it needs no refresh');
-  assert.equal(activity.ecg.lastUsed, AT);
   assert.equal(entryFromDebrief({ ...item, body: { date: '2026-12-01' } }, MENTEE), null);
 });
 
