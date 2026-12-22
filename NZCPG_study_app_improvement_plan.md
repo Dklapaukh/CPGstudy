@@ -88,7 +88,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 | 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; batches 0 to 15 approved as a group 22 Dec 2026 (RL-BO), on the preview, waiting for "release"; the 45 medicine pages (batches 16 to 20) still to draft |
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
-| 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Phases agreed 22 Dec 2026 (DD-A to DD-N); Phase 1, the second prototype round, under way; the app is unchanged |
+| 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Phases agreed 22 Dec 2026 (DD-A to DD-N); Phase 1, the second prototype round, published 22 Dec 2026 and waiting for the owner; the app is unchanged |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Agreed 22 Dec 2026; can be built any time, in its own chat; see 8.6 |
 
 ### 8.2 Decisions
@@ -122,7 +122,15 @@ Decisions across the whole app:
 
 ### 8.3 Open decisions (owner)
 
-None.
+Feature 37, after trying prototype round 2 (8.4 item 38):
+
+1. **The look** for everything outside the guidelines: A Handbook, B Instrument, C Country, D The pair,
+   E Kit bag, F Strip, parts of several, or another round.
+2. **The moving part beside a list**: in which of Activities, Choose a medicine, Skills and Mentoring it
+   earns its space, and where the plain list is enough.
+3. **The Medicines quiz push** (DD-J). A: keep it, how sure you are before the answer, then Got it or
+   Missed it sets the rating. B: push up after the answer instead, the height being Hard, Good or
+   Easy. C: no push there; today's Show answer and four ratings.
 
 ### 8.4 Owner's to-do list
 
@@ -135,6 +143,12 @@ says it is done.
    released them.
 2. Streak days off (feature 24) and the read-only demo (feature 26) on a phone.
 3. Done 9 Dec 2026: the owner signed in with Google on a phone; the live app recorded a 2-day streak.
+
+**New design direction (feature 37)**
+
+38. Try round 2 of the prototype on your phone (https://claude.ai/artifact/7TaztxDsayX2G5ZBmSAU1w): the
+    arrows at the top change the look and keep the screen; the button beside them has every screen,
+    "Answer by" and round 1. Then answer 8.3.
 
 **Mentoring space (feature 31)**
 
@@ -361,8 +375,9 @@ see fewer changes; to be weighed per release.
 ### 8.6 New design direction (feature 37)
 
 Prototype: the owner's private artifact "CPG study design directions"
-(https://claude.ai/artifact/7TaztxDsayX2G5ZBmSAU1w): `handbook.js` = A, `instrument.js` = B,
-`country.js` = C, `shared.js` = common parts.
+(https://claude.ai/artifact/7TaztxDsayX2G5ZBmSAU1w): round 2 is `round2.js` (screens), `looks.js`
+(the six looks) and `round2.css`; round 1 opens from its settings (`handbook.js`, `instrument.js`,
+`country.js`); `shared.js` = common parts.
 
 - **A Handbook:** today's layout, ruled lines, a thumb edge of 180 page edges.
 - **B Instrument:** a weighted dial home, draw up the dose in a syringe, the rat on the wheel.
@@ -431,9 +446,14 @@ file's git history (commit 9099dc1):
 
 **Phases (agreed by the owner 22 Dec 2026, with DD-E)**
 
-1. **Prototype round 2** (the artifact only): the same screens in every look; the Guidelines tab the
-   same in all of them; each look's moving idea used in Activities, choosing a medicine, Skills and
-   Mentoring, always beside a plain list. The owner picks a look, or parts of several.
+1. **Prototype round 2** (the artifact only). Published 22 Dec 2026, waiting for the owner (8.4 item
+   38). Six looks: A Handbook, B Instrument, C Country, D the pair (B for medicines, C for the rest),
+   and two new ones, E Kit bag (a zip, webbing straps) and F Strip (chart paper pulled under a
+   needle). The Guidelines tab and pages are the same in all six (DD-D). In Activities, Choose a
+   medicine, Skills and Mentoring a plain list is always on screen and the look's moving part runs
+   through it; tapping and scrolling still work (DD-E). It also has push up, the Medicines quiz push
+   (DD-J), the pull-up line, Draw up the dose with five doses, and "Answer by". The owner picks a
+   look, or parts of several.
 2. **See the line and clear marks** (first app change): the tick and return symbols, and the pull-up
    line in the Guideline quiz and Medicine test (DD-C, DD-N).
 3. **Push up to answer**: number questions, the Medicines quiz push, "Answer by" and the changed
@@ -577,7 +597,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
     preview (8.4 item 32). Possible later: a QR code for the run code (CS-C), changing a written scenario.
 
 11. New design direction (feature 37, 8.6): answers recorded and phases agreed 22 Dec 2026. Phase 1, the
-    second prototype round, is under way; no app change before Phase 2. "Draw up the dose"
+    second prototype round, is published and waits for the owner (8.4 item 38, 8.3); no app change
+    before Phase 2. "Draw up the dose"
     (feature 38) is separate and can be built any time.
 
-Open owner questions: none.
+Open owner questions: 8.3 (feature 37).
