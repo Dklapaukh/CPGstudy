@@ -190,7 +190,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   takes two domains (`tests/learningLog.test.js`). SK-AI and SK-AJ: the home is Focus only (Next
   up, Recent, the menu; no totals, no switch) and each menu row opens a page that shows the saved
   or Learn next line; the skill groups start folded, show how many are chosen and the cards
-  have no line icons (SK-AU), and nine have a realistic picture: laryngoscopy, PEEP, SGA, CPAP, IO, IV, intubation, BVM and haemorrhage control (SK-AX); a scenario's entry leaves out situational techniques (SK-AU); no clinical desk; Additional notes sync, are checked for identifying text and
+  have no line icons (SK-AU), and sixteen have a realistic picture: laryngoscopy, PEEP, SGA, CPAP, IO, IV, intubation, BVM, haemorrhage control, needle chest decompression, finger thoracostomy, cricothyroidotomy, mechanical ventilation, chest seal, tracheostomy and stoma care, and PICC line (SK-AX); a scenario's entry leaves out situational techniques (SK-AU); no clinical desk; Additional notes sync, are checked for identifying text and
   come back on edit (`tests/skillsLog.test.js` too). Debriefs (SK-AK, `tests/skillsDebrief.test.js`,
   `tests/debriefLog.test.js`, `tests/mentoring.test.js`): a debrief the mentor wrote is in the
   mentee's log (theirs as written, the mentor's as observed), confirmed, with an ask for patient

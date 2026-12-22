@@ -159,6 +159,13 @@
     "icons/skills/bvm.png",
     "icons/skills/peep.png",
     "icons/skills/cpap.png",
-    "icons/skills/sga.png"
+    "icons/skills/sga.png",
+    "icons/skills/needle.png",
+    "icons/skills/finger.png",
+    "icons/skills/cric.png",
+    "icons/skills/ventilation.png",
+    "icons/skills/chest-seal.png",
+    "icons/skills/stoma.png",
+    "icons/skills/picc.png"
   ]
 }

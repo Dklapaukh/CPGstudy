@@ -277,6 +277,10 @@ says it is done.
     medicine", no Recent; the same when you open a debrief. (b) With five or more Jobs logged, open
     Choose skills, then Find a medicine: up to three Favourites are at the top of each. (c) Type in
     the search: Favourites goes, and only matches show. Say "release" when happy.
+40. On the preview, on a phone (SK-AX): + Log a Job, Choose skills and techniques. The seven new
+    pictures show in light and dark: needle chest decompression, finger thoracostomy,
+    cricothyroidotomy, mechanical ventilation, chest seal, tracheostomy and stoma care (Airway),
+    and PICC line (Circulation).
 
 **Guideline of the day (feature 33)**
 
@@ -589,7 +593,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    notes on those (SK-AS: one form for jobs and debriefs, a folded Debrief section on every Job
    (SK-AT), shift-colour search, in-line lists that start open, sliding bars): then 35 techniques
    from the guidelines, the name Skills and techniques and no card icons (SK-AU, 22 Dec);
-   then realistic pictures, the first nine (SK-AX; style in 8.2):
+   then realistic pictures, sixteen so far (SK-AX; style in 8.2):
    on `dev`, waiting for 8.4 items 35 and 36 and "release"
    (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).

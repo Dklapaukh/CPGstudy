@@ -87,6 +87,7 @@ export const skillsList = [
     guideline: 'cpg-4-18',
     group: 'airway',
     level: 'ICP',
+    picture: true,
   },
   {
     id: 'finger',
@@ -94,8 +95,16 @@ export const skillsList = [
     guideline: 'cpg-4-18',
     group: 'airway',
     level: 'ICP',
+    picture: true,
   },
-  { id: 'cric', name: 'Cricothyroidotomy', guideline: 'cpg-9-2', group: 'airway', level: 'ICP' },
+  {
+    id: 'cric',
+    name: 'Cricothyroidotomy',
+    guideline: 'cpg-9-2',
+    group: 'airway',
+    level: 'ICP',
+    picture: true,
+  },
   {
     id: 'ett',
     name: 'Endotracheal intubation',
@@ -120,6 +129,7 @@ export const skillsList = [
     guideline: 'cpg-9-7',
     group: 'airway',
     level: 'CCP',
+    picture: true,
   },
   // Everyday skills every level does.
   { id: 'cpr', name: 'CPR', guideline: 'cpg-3-14', group: 'cardiac', level: 'all' },
@@ -170,6 +180,7 @@ export const skillsList = [
     guideline: 'cpg-2-8',
     group: 'airway',
     level: 'all',
+    picture: true,
   },
   {
     id: 'two-person-bvm',
@@ -186,6 +197,7 @@ export const skillsList = [
     group: 'airway',
     level: 'all',
     situational: true,
+    picture: true,
   },
   {
     id: 'valsalva',
@@ -225,6 +237,7 @@ export const skillsList = [
     group: 'circulation',
     level: 'Paramedic',
     situational: true,
+    picture: true,
   },
   {
     id: 'wound-packing',
