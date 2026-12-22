@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Medicine test: a wrong option never matches a right one apart from punctuation (MT-K). Guidelines tab:
+  the sections are one full-width list with dividers; folding and status dots as before (DD-V).
 - 2026-12-23: To revisit and Done are coloured dots and plain buttons again, as before the tick and arrow boxes (DD-U).
 - 2026-12-22: After an answer in the Guideline quiz or Medicine test a strip shows the guideline's line; pull it up or tap
   it to read the page at that line (DD-N, DD-T, `src/guidelineLine.js`, `src/views/lineSheet.js`).

@@ -92,7 +92,7 @@ test('an email with no account is not recognised and the sign-in screen stays', 
 
 test('an account with progress shows 14 sections and 180 guidelines with counts', async () => {
   await signIn(SAM);
-  assert.equal($$('details.section-group').length, 14);
+  assert.equal($$('.section-list > details.section-group').length, 14, 'one list (DD-V)');
   assert.equal($$('.guideline-row').length, 180);
   // Guideline of the day in place of the ring and Random guideline until it is done (GD-38).
   assert.ok($('.home-card .guideline-of-day'));

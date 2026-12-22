@@ -471,6 +471,11 @@ file's git history (commit 9099dc1):
 - DD-U (owner, 23 Dec 2026): "roll the complete/ needing review check boxes back to the previous": To
   revisit and Done are coloured dots in the lists again, and the buttons are as before (MO-C).
 
+**Phase 3 (23 Dec 2026)**
+
+- DD-V (owner, 23 Dec 2026, "Yes, change it now"): the Guidelines tab's section cards are one full-width
+  list with dividers; the folding and the coloured status dots stay. Its colours wait for Phase 4.
+
 **Rejected, and why**
 
 - Tick and return-arrow boxes for To revisit and Done (DD-U, tried on the preview).
