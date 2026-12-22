@@ -5,7 +5,7 @@
  * Cards start in one list in shuffled order and are moved by dragging their grip (see
  * dragCards.js) or with the up and down arrows, which also work with a screen reader.
  * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js,
- * endQuestion.js, guidelinePickerView.js and constants.js.
+ * endQuestion.js, guidelinePickerView.js, pushPad.js, pushAnswer.js, answerBy.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
@@ -16,7 +16,16 @@ import {
   lastScore,
   percentOf,
 } from '../guidelineQuizState.js';
-import { orderHeadHtml, markedRoundHtml, choiceQuestionHtml, cardTextHtml } from './quizMarkup.js';
+import {
+  orderHeadHtml,
+  markedRoundHtml,
+  choiceQuestionHtml,
+  questionHeadHtml,
+  cardTextHtml,
+} from './quizMarkup.js';
+import { cardsPadHtml, markedCardsPadHtml, settleMarkedCards } from './pushPad.js';
+import { canPushAnswer } from '../pushAnswer.js';
+import { answersByMoving } from '../answerBy.js';
 import { CARD_LIST } from '../guidelineQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
@@ -28,8 +37,10 @@ import { justChangedClass } from '../motion.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 
 const app = document.getElementById('app');
-const NEXT_BUTTON = `<button class="quiz-start-button" type="button"
-  data-action="guideline-quiz-next">Next</button>`;
+const VERDICT_ID = 'guideline-quiz-verdict';
+/** The Next button; `describedBy` names the words read out with it when it takes the focus. */
+const nextButtonHtml = (describedBy = '') => `<button class="quiz-start-button" type="button"
+  data-action="guideline-quiz-next"${describedBy ? ` aria-describedby="${describedBy}"` : ''}>Next</button>`;
 
 /** The guideline picker (item 22, PG-J): tapping a guideline starts its quiz. */
 function pickerListHtml() {
@@ -121,21 +132,31 @@ function orderingHtml(step) {
 /** An ordering round: the cards to order, or the marked result and Next. */
 function orderStepHtml(step) {
   const quiz = state.guidelineQuiz;
-  const body = quiz.marked ? `${markedRoundHtml(step, quiz)}${NEXT_BUTTON}` : orderingHtml(step);
+  const body = quiz.marked
+    ? `${markedRoundHtml(step, quiz)}${nextButtonHtml()}`
+    : orderingHtml(step);
   return `${orderHeadHtml(step)}${body}`;
 }
 
 /* ---------- Choice question ---------- */
 
+/** A number question answered by moving (DD-H): the cards to push up, or how it went. */
+function pushedQuestionHtml(step) {
+  const { picked, chosen } = state.guidelineQuiz;
+  const pad = picked === null ? cardsPadHtml(step, chosen) : markedCardsPadHtml(step, picked);
+  return questionHeadHtml(step) + pad;
+}
+
 /** A choice question: its prompt, the choices and, after a pick, the verdict and Next. */
 function choiceStepHtml(step) {
   const { picked } = state.guidelineQuiz;
+  const isPushed = answersByMoving() && canPushAnswer(step);
   const verdict =
     picked === null
       ? ''
-      : `<div class="quiz-verdict"><p class="quiz-counts">${step.choices[picked] === step.answer ? 'Right' : `Wrong: the answer is ${escapeHtml(step.answer)}`}</p>
-        ${NEXT_BUTTON}</div>`;
-  return `${choiceQuestionHtml(step, picked)}${verdict}`;
+      : `<div class="quiz-verdict"><p class="quiz-counts" id="${VERDICT_ID}">${step.choices[picked] === step.answer ? 'Right' : `Wrong: the answer is ${escapeHtml(step.answer)}`}</p>
+        ${nextButtonHtml(VERDICT_ID)}</div>`;
+  return (isPushed ? pushedQuestionHtml(step) : choiceQuestionHtml(step, picked)) + verdict;
 }
 
 /* ---------- Result and screen ---------- */
@@ -239,4 +260,5 @@ export function renderGuidelineQuizScreen() {
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} guideline-quiz-screen${marks}"><h1 class="quiz-title">Guideline quiz</h1>
     <span class="sync-status"></span>${body}${end}</div>${line}${activityTabBarHtml(isRunning)}`;
+  if (marks) settleMarkedCards();
 }

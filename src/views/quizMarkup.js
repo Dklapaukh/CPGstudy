@@ -190,11 +190,15 @@ function choiceButtonHtml(step, choice, index, picked, editing) {
   return `<button class="choice-button${modifier}" type="button"${clickable}>${mark}${escapeHtml(choice)}</button>`;
 }
 
+/** What a choice question asks: its prompt and its line. */
+export const questionHeadHtml = (step, editing) =>
+  `<h2 class="quiz-prompt">${escapeHtml(step.prompt)}</h2>${questionLineHtml(step, editing)}`;
+
 /** A choice question: its prompt, its line and the choices; `picked` is the choice index or null. */
 export function choiceQuestionHtml(step, picked, editing) {
   const buttons = step.choices
     .map((choice, index) => choiceButtonHtml(step, choice, index, picked, editing))
     .join('');
-  return `<h2 class="quiz-prompt">${escapeHtml(step.prompt)}</h2>${questionLineHtml(step, editing)}
+  return `${questionHeadHtml(step, editing)}
     <div class="choice-buttons">${buttons}</div>`;
 }

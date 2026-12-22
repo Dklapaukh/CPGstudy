@@ -206,10 +206,24 @@ export function startSession() {
     queue,
     size: queue.length,
     revealed: false,
+    sureness: 0,
     answered: 0,
     ratings: {},
     masteryAtStart: currentMastery(),
   };
+}
+
+/** The next card starts unanswered: its answer hidden, and how sure you are not said yet. */
+function turnFaceDown() {
+  state.quiz.revealed = false;
+  state.quiz.sureness = 0;
+}
+
+/** Shows the current card's answer. `sureness` is the level said by moving (pushAnswer.js), or 0. */
+export function revealAnswer(sureness = 0) {
+  if (!state.quiz || state.quiz.revealed) return;
+  state.quiz.revealed = true;
+  state.quiz.sureness = sureness;
 }
 
 /** Counts one answer of the running session under its rating, for the finish screen. */
@@ -268,6 +282,7 @@ export function startPractice(medicineId) {
     queue,
     size: queue.length,
     revealed: false,
+    sureness: 0,
     answered: 0,
     ratings: {},
     practiceMedicineId: medicineId,
@@ -278,7 +293,7 @@ export function startPractice(medicineId) {
 export function answerPracticeCard(rating) {
   if (!state.quiz || !state.quiz.practiceMedicineId || state.quiz.queue.length === 0) return;
   state.quiz.queue = advanceSession(state.quiz.queue, rating, QUIZ_AGAIN_GAP);
-  state.quiz.revealed = false;
+  turnFaceDown();
   tallyRating(rating);
   if (state.quiz.queue.length === 0) recordQuizFinished();
 }
@@ -300,7 +315,7 @@ export function endSessionEarly() {
   }
   state.quiz.cardsLeft = state.quiz.queue.length;
   state.quiz.queue = [];
-  state.quiz.revealed = false;
+  turnFaceDown();
 }
 
 /**
@@ -329,7 +344,7 @@ export function rateCurrentCard(rating) {
   schedules[card.key] = nextSchedule(schedules[card.key] || null, rating, today());
   saveNoteEntry(medicineEntryId(card.medicineId), serialiseSchedules(schedules));
   state.quiz.queue = advanceSession(state.quiz.queue, rating, QUIZ_AGAIN_GAP);
-  state.quiz.revealed = false;
+  turnFaceDown();
   tallyRating(rating);
   if (state.quiz.queue.length === 0) recordQuizFinished();
 }

@@ -25,6 +25,10 @@
   number with a wrong unit (`WRONG_UNITS`). Never a value from the same line. Not asked for
   Paediatrics, Croup, Bronchiolitis, child-only lines, lines for ages under 15 or the 0.9% of
   "0.9% sodium chloride". Constants are at the top of `src/guidelineQuizNumbers.js`.
+- With "Answer by" on Moving (Settings › Study, `src/answerBy.js`), a number question with four short
+  answers is four index cards: push one up past the line and let go to answer, or tap an answer and press
+  Answer (DD-H, DD-R). An answer too long to fit under a card (`canPushAnswer` in
+  `src/pushAnswer.js`), every other question, and Tapping keep the plain buttons. Scores are the same.
 - Course-changing questions (up to 2 of each): which situation an action belongs to; which of
   four is a red flag of this guideline (the wrong ones are red flags of other guidelines sharing
   less than 60% of their words with this guideline's flags, so some may also be true here);

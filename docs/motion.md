@@ -30,9 +30,17 @@ include `transform` in it, or it loses the press.
 
 ## While learning (owner, 8 Dec 2026)
 
-Quiz screens are for focus, so motion there is kept to a minimum: only where it shows what
-changed (an answer turned over, a mark, where a card went). Fun and celebration come after a
-period of focus (the finish screens, the streak), never during it.
+Quiz screens are for focus. Two rules (MO-E as changed by DD-M, owner, 23 Dec 2026):
+
+- **Movement you make yourself to answer is allowed.** Pushing up a card or the land, or pulling the
+  syringe, is part of the test. It follows the finger one to one, and only inside an activity, never in
+  a regular list (DD-P).
+- **The app's own movement stays minimal:** only where it shows what changed (an answer turned over, a
+  mark, where a card went, a pushed card settling). Fun and celebration, and the rat's games, come
+  after a period of focus (the finish screens, the streak), never during it.
+
+Everything that can be moved also works by buttons, the keyboard and a screen reader, and Settings ›
+Study › Answer by turns the push off (DD-K).
 
 ## Quiz feel (Phase 4)
 
@@ -50,6 +58,11 @@ period of focus (the finish screens, the streak), never during it.
   drop, so the card settles from under the finger. This uses the Web Animations API, which the
   CSS reduced-motion rule does not reach, so `glide.js` checks `prefers-reduced-motion` itself.
 
+- Push up to answer (`src/pushAnswer.js` the rules, `src/views/pushDrawings.js` the drawings,
+  `src/views/pushPad.js` the finger): the drawing follows the finger, stiffens past the last line, and
+  settles on a spring when let go. The line passed turns solid and the words under the drawing say what
+  letting go would answer. The spring is JavaScript, so like `glide.js` it checks
+  `prefers-reduced-motion` itself: with less motion it still follows the finger, and nothing springs.
 - The guideline's line (DD-N): the strip slides up after an answer and follows a finger one to one;
   let go, it settles open or shut (`--motion-settle`), a flick deciding over the distance.
 
@@ -111,6 +124,7 @@ whole guideline or medicine, never a shortened one (UX-A, in `guideline-quiz.md`
   gamification can occur after a period of focus but we don't want focus broken by unnecessary
   gamification." So no slide and no rolling count: the next card only fades in (150 ms), so a
   change of card is not missed. This rule applies to all quiz motion.
+  Changed 23 Dec 2026 (DD-M): movement you make yourself to answer is allowed.
 - MO-F (item 14, owner 8 Dec 2026, "Everywhere answers are marked"): right answers pop with a
   drawn ✓, wrong picks shake once, then the missed answer pulses; after Check, ordering cards and
   Pick the guideline pieces mark one after another, 40 ms apart (at most 10 steps). No vibration.

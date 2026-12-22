@@ -8,13 +8,14 @@
  * the staff pages for those with a role; the account or tracker, with the roster, last. Its Data tab (#stats)
  * shows the study stats (dataView.js); the roster group is in daysOffView.js.
  * The listeners are attached here, so this file is self-contained. Depends on state.js,
- * settingsState.js, theme.js, logic.js, dataView.js, daysOffView.js, reminderView.js,
+ * settingsState.js, theme.js, answerBy.js, logic.js, dataView.js, daysOffView.js, reminderView.js,
  * mentorEvents.js,
  * staffLinks.js and constants.js.
  */
 import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
 import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
+import { ANSWER_BY_CHOICES, getAnswerBy, saveAnswerBy } from '../answerBy.js';
 import { escapeHtml, initialsOf } from '../logic.js';
 import { aiNoticeHtml } from './templates.js';
 import { dataHtml } from './dataView.js';
@@ -171,6 +172,20 @@ function practiceLevelRowHtml() {
     )}</select></label>`;
 }
 
+/** "Answer by: Moving or Tapping" (DD-K), kept on this phone, with what each does. */
+function answerByRowHtml() {
+  const current = getAnswerBy();
+  const buttons = Object.entries(ANSWER_BY_CHOICES).map(
+    ([value, text]) => `<button class="settings-choice" type="button" data-answer-by="${value}"
+      aria-pressed="${value === current}">${text}</button>`,
+  );
+  return `<div><div class="settings-row"><span id="answer-by-label">Answer by</span>
+    <div class="settings-choices" role="group" aria-labelledby="answer-by-label"
+      aria-describedby="answer-by-hint">${buttons.join('')}</div></div>
+    <p class="settings-hint" id="answer-by-hint">Moving: push up to answer number questions, and to say how
+      sure you are in the Medicines quiz. Tapping: buttons only.</p></div>`;
+}
+
 // Set by "Change daily amounts" on the Medicines quiz: the next Settings visit opens at Study.
 let scrollToStudy = false;
 
@@ -187,13 +202,14 @@ function appearanceHtml() {
 }
 
 /**
- * The General tab, in this order: Appearance; Study (practice level, the Medicines quiz's daily
- * amounts, bringing back Done guidelines, practice targets, the reminder);
+ * The General tab, in this order: Appearance; Study (practice level, answer by, the Medicines quiz's
+ * daily amounts, bringing back Done guidelines, practice targets, the reminder);
  * People (mentors, staff pages); then the account or tracker with the roster, and the AI notice (UR-R).
  */
 function generalHtml(days) {
   const study =
     practiceLevelRowHtml() +
+    answerByRowHtml() +
     dailyAmountRowsHtml(getQuizSettings()) +
     reviewDaysHtml(days) +
     targetsGroupHtml() +
@@ -341,12 +357,23 @@ function toggleWheel() {
   else app.querySelector('#review-days-button').focus({ preventScroll: true });
 }
 
-/** Saves an appearance button's choice and moves the pressed state to it. */
-function chooseAppearance(button) {
-  setAppearance(button.dataset.appearance, button.dataset.value);
+/** Moves the pressed state of a row of buttons to the one chosen. */
+function showPressed(button) {
   for (const other of button.parentElement.children) {
     other.setAttribute('aria-pressed', String(other === button));
   }
+}
+
+/** Saves an appearance button's choice and shows it pressed. */
+function chooseAppearance(button) {
+  setAppearance(button.dataset.appearance, button.dataset.value);
+  showPressed(button);
+}
+
+/** Saves the "Answer by" choice and shows it pressed. */
+function chooseAnswerBy(button) {
+  saveAnswerBy(button.dataset.answerBy);
+  showPressed(button);
 }
 
 /** Connects the appearance buttons and dropdown, the practice level and the wheel. */
@@ -359,6 +386,9 @@ function attachListeners(startDays) {
     } else {
       control.addEventListener('click', () => chooseAppearance(control));
     }
+  }
+  for (const button of app.querySelectorAll('[data-answer-by]')) {
+    button.addEventListener('click', () => chooseAnswerBy(button));
   }
   const level = app.querySelector('#settings-practice-level');
   level.addEventListener('change', () => saveQuizSetting('practiceLevel', level.value));
