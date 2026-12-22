@@ -4,7 +4,7 @@
 
 - A **study day** is a local day on which at least one Quiz-tab activity was finished: a
   Medicines quiz session or Practise one medicine run, a guideline quiz play, a Pick the
-  guideline round (Check), a Medicine test, or a scenario run (Save the run). Ending early
+  guideline round (Check), a Medicine test, a Draw up the dose round, or a scenario run (Save the run). Ending early
   counts nothing. `recordQuizFinished` in `src/streakState.js` is called by each one.
 - The days are saved as one extra entry, `study-streak` (note = `{ "days": [day numbers] }`, the
   last 750 kept), merged like any other entry, so two phones on one tracker share the streak.

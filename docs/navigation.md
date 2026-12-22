@@ -13,7 +13,7 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
   next row with "n of 10"), filters, search and the sections.
 - Activities (`#activities`, `src/views/activitiesView.js`): one row per quiz with a short line
   under its name (the Medicines quiz's says how many cards are waiting today), in the order
-  Medicines quiz, Medicine test, Guideline quiz, Pick the guideline, Verbal scenarios, under the
+  Medicines quiz, Medicine test, Draw up the dose, Guideline quiz, Pick the guideline, Verbal scenarios, under the
   Guideline of the day card (`docs/guideline-of-the-day.md`) while it is not done.
 - "Today's study" (`src/todayStudy.js`) is a green button above them that names its pick and
   starts it: the Medicines quiz (a session starts at once) while cards wait today; then a

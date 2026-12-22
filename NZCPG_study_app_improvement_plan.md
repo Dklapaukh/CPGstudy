@@ -86,17 +86,17 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
-| 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; batches 0 to 15 approved as a group 22 Dec 2026 (RL-BO), on the preview, waiting for "release"; the 45 medicine pages (batches 16 to 20) still to draft |
+| 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; all 179 lists approved as a group 22 Dec 2026 (RL-BO; medicine pages by indication and contraindication, RL-BP), on the preview, waiting for "release" |
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
 | 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (marks, the guideline's line) built on `dev` 22 Dec 2026, waiting for the owner on the preview; Phase 3 next |
-| 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Agreed 22 Dec 2026; can be built any time, in its own chat; see 8.6 |
+| 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-H, `docs/draw-up.md`); waiting for the owner on the preview (8.4 item 41) |
 
 ### 8.2 Decisions
 
 Each feature's decisions are listed at the end of its doc, under the codes used in code
 comments: list and queue (L to S, R4, R8) in `list-and-settings.md`; PDF and updates (D, I, T to
 V, Y, R13) in `content-updates.md`; medicines quiz (E, Z1 to Z22, GM-A) in `medicines-quiz.md`;
-guideline quiz (Z12 to Z16, PG-) in `guideline-quiz.md`; MT- in `medicine-test.md`; MV-, SC-G in
+guideline quiz (Z12 to Z16, PG-) in `guideline-quiz.md`; MT- in `medicine-test.md`; DU- in `draw-up.md`; MV-, SC-G in
 `manager.md`; ED-, SC-D in `editor.md`; ST- in `streak-and-stats.md`; SB- in `supabase.md`; SEC- in `security.md`; SC- in `scenarios.md`;
 SC-K, SC-N to SC-U in `scenario-variations.md`; NV- in `navigation.md`; AJ- in `anonymised-jobs.md`; CS- in `custom-scenarios.md`; C2, C4, C5 in `backend.md`.
 
@@ -142,10 +142,19 @@ says it is done.
 **New design direction (feature 37)**
 
 38. Done 22 Dec 2026: the owner tried prototype round 2 and answered (DD-O to DD-R).
-41. On the preview, on a phone (Phase 2, DD-S, DD-T): (a) mark a guideline To revisit and another Done:
+43. On the preview, on a phone (Phase 2, DD-S, DD-T): (a) mark a guideline To revisit and another Done:
     the return arrow and the tick show on the buttons and in the list; (b) Guideline quiz: answer a
     "Which number is right?" question, pull the yellow strip up, then back down; try a tap and the
     phone's Back too; (c) the same in a Medicine test, once with a "tick all that apply" question.
+
+**Draw up the dose (feature 38)**
+
+41. On the preview, Activities › Draw up the dose: play "10 mixed doses", then Ketamine and Fentanyl as one
+    medicine. (a) Do the marks, the drag and − and + work on your phone? (b) Confirm DU-F: where the
+    guideline gives its own preparation the app uses it (Fentanyl IN undiluted, Ketamine IM undiluted,
+    Ketamine IV for analgesia 1 mg/ml), and yours only where it gives none. Say "release" when happy.
+42. Decide: the Medicines quiz's Morphine card for acute pain misses the doses in CPG 1.18 (1-5 mg IV,
+    5-10 mg IM/SC) and shows only the advice around them. Say "fix the morphine card" to have it fixed.
 
 **Mentoring space (feature 31)**
 
@@ -165,8 +174,8 @@ says it is done.
 
 **Reviewed related guidelines (feature 35)**
 
-30. Done 22 Dec 2026: the owner approved the 135 drafted lists (batches 0 to 15) as a group, without
-    an item-by-item review (RL-BO). They are on the preview and go live with the next "release".
+30. Done 22 Dec 2026: the owner approved all 179 drafted lists (batches 0 to 20) as a group, without
+    an item-by-item review (RL-BO, RL-BP). They are on the preview and go live with the next "release".
     Optional, any time: correct a list in the editor page (Related lists); a review saved there
     replaces the approved draft the morning after (after the release).
 
@@ -274,10 +283,9 @@ says it is done.
     medicine", no Recent; the same when you open a debrief. (b) With five or more Jobs logged, open
     Choose skills, then Find a medicine: up to three Favourites are at the top of each. (c) Type in
     the search: Favourites goes, and only matches show. Say "release" when happy.
-40. On the preview, on a phone (SK-AX): + Log a Job, Choose skills and techniques. The seven new
-    pictures show in light and dark: needle chest decompression, finger thoracostomy,
-    cricothyroidotomy, mechanical ventilation, chest seal, tracheostomy and stoma care (Airway),
-    and PICC line (Circulation).
+40. Pictures checked 22 Dec 2026: all sixteen approved. Left to check on the preview, on a phone
+    (SK-AZ): + Log a Job, Choose skills and techniques, Airway and breathing. Cricothyroidotomy and
+    Needle chest decompression now stay inside their cards. Say "names fit" to close this item.
 
 **Guideline of the day (feature 33)**
 
@@ -480,7 +488,7 @@ file's git history (commit 9099dc1):
 
 1. **Prototype round 2** (the artifact only). Done 22 Dec 2026 (DD-O to DD-R).
 2. **See the line and clear marks** (first app change). Built on `dev` 22 Dec 2026 (DD-S, DD-T), waiting for the
-   owner on the preview (8.4 item 41).
+   owner on the preview (8.4 item 43).
 3. **Push up to answer** (next): number questions (Handbook's cards), the Medicines quiz push
    (Country's land), "Answer by" and the changed motion rule (DD-H to DD-M, DD-Q, DD-R).
 4. **The looks and CPG colours**, in light and dark: Handbook for Activities, Country for the Medicines
@@ -490,9 +498,7 @@ Every phase: one chat, tried on the preview; every moving part also works by but
 screen reader, and with less motion. `dev` already holds features 30, 35 and 36 waiting for
 "release"; best released before Phase 2, or the first design changes go live with them.
 
-**Feature 38, Draw up the dose** (own chat, `new-feature` skill): doses with one amount whose volume
-follows from the guideline: undiluted from the "Usual preparation", or a dilution the page states.
-First list them, and list for the owner the medicines whose preparation is missing or unclear.
+**Feature 38, Draw up the dose**: built 22 Dec 2026, `docs/draw-up.md`.
 
 ## 10. Style guide: how all code is written
 
@@ -582,9 +588,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    the editor page's Related lists section (batches with progress, each draft reviewed item by item,
    saved as `related|<id>` in the `edits` table), the daily sync writing agreed lists to
    `content/related-reviewed.yaml` and `.js`, and the reviewed Related guidelines card for each
-   agreed list. Batches 0 to 15 are drafted and approved as a group (22 Dec 2026, RL-BO), on the
-   preview, waiting for "release". Next: draft the other 45 medicine pages (batches 16 to 20) in
-   `content/related-drafts/` (rebuild `drafts.js` after each), then ask the owner to approve them.
+   agreed list. All 179 lists (batches 0 to 20) are
+   drafted and approved as a group (22 Dec 2026, RL-BO, RL-BP: medicine pages link only their
+   indications and contraindications), on the preview, waiting for "release".
 
 9. Skills log (feature 30, `docs/skills-log.md`): built on `dev` 17 Dec 2026 (form A, tracker C,
    SK-L to SK-V), then the same day the additions from the logbook research (SK-W to SK-AE:
@@ -624,8 +630,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
     preview (8.4 item 32). Possible later: a QR code for the run code (CS-C), changing a written scenario.
 
 11. New design direction (feature 37, 8.6): Phase 2 (the marks and the guideline's line) built on `dev`
-    22 Dec 2026, waiting for the owner on the preview (8.4 item 41). Phase 3 (push up to answer) next;
-    the looks of Skills and Mentoring are chosen before Phase 4 (8.3). "Draw up the dose"
-    (feature 38) is separate and can be built any time.
+    22 Dec 2026, waiting for the owner on the preview (8.4 item 43). Phase 3 (push up to answer) next;
+    the looks of Skills and Mentoring are chosen before Phase 4 (8.3).
+12. Draw up the dose (feature 38, `docs/draw-up.md`): built on `dev` 22 Dec 2026; waiting for the owner on
+    the preview (8.4 items 41 and 42) and "release".
 
 Open owner questions: 8.3 (feature 37).

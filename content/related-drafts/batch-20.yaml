@@ -1,0 +1,135 @@
+# Batch 20: infection, bleeding and birth medicines (feature 35, principle 8: indications and contraindications only, RL-BP)
+
+cpg-14-49: # 14.49 Cefazolin
+  batch: 20
+  tiles:
+    - to: cpg-6-2
+      label: indication
+      reason: 'Sepsis that appears to be from the soft tissues or a joint, with features indicating antibiotics, more than 30 minutes from hospital'
+      words:
+        - {
+            in: cpg-14-49,
+            text: 'Sepsis, where the source of infection appears to be the soft tissues or joint',
+          }
+        - { in: cpg-14-49, text: 'Has one or more clinical features indicating antibiotics' }
+        - { in: cpg-14-49, text: 'Time to hospital is greater than 30 minutes' }
+    - to: cpg-4-11
+      label: indication
+      reason: 'Compound fracture'
+      words:
+        - { in: cpg-14-49, text: 'Compound fracture' }
+    - to: cpg-4-21
+      label: indication
+      reason: 'Large contaminated wound'
+      words:
+        - { in: cpg-14-49, text: 'Large contaminated wound' }
+    - to: cpg-4-18
+      label: indication
+      reason: 'Following chest decompression'
+      words:
+        - { in: cpg-14-49, text: 'Following chest decompression' }
+    - to: cpg-4-19
+      label: indication
+      reason: 'Following amputation'
+      words:
+        - { in: cpg-14-49, text: 'Following amputation' }
+    - to: cpg-6-4
+      label: indication
+      reason: 'Cellulitis: a single dose if the patient is not being directly referred or transported to a medical facility'
+      words:
+        - {
+            in: cpg-14-49,
+            text: 'Cellulitis. In this setting a single dose may be administered if the patient is not being directly referred (or transported) to a medical facility',
+          }
+  leftOut:
+    - to: cpg-4-10
+      why: 'Severe TBI is not in the indications'
+
+cpg-14-9: # 14.9 Ceftriaxone
+  batch: 20
+  tiles:
+    - to: cpg-6-3
+      label: indication
+      reason: 'Suspected meningococcal septicaemia'
+      words:
+        - { in: cpg-14-9, text: 'Suspected meningococcal septicaemia' }
+    - to: cpg-6-2
+      label: indication
+      reason: 'Sepsis where cefazolin is not indicated, with features indicating antibiotics, more than 30 minutes from hospital'
+      words:
+        - { in: cpg-14-9, text: 'Sepsis, where cefazolin is not indicated' }
+        - { in: cpg-14-9, text: 'One or more clinical features indicating antibiotics are present' }
+        - { in: cpg-14-9, text: 'Time to hospital is greater than 30 minutes' }
+
+cpg-14-47: # 14.47 Tranexamic Acid
+  batch: 20
+  tiles:
+    - to: cpg-8-2
+      label: indication
+      reason: 'Postpartum haemorrhage'
+      words:
+        - { in: cpg-14-47, text: 'Postpartum haemorrhage' }
+    - to: cpg-4-23
+      label: indication
+      reason: 'Clinically significant bleeding or signs of hypovolaemia following trauma. Contraindicated: more than three hours after the time of injury'
+      words:
+        - {
+            in: cpg-14-47,
+            text: 'Clinically significant bleeding or signs of hypovolaemia following trauma',
+          }
+        - {
+            in: cpg-14-47,
+            text: 'Trauma when tranexamic acid will be administered more than three hours after the time of injury',
+          }
+    - to: cpg-12-15
+      label: indication
+      reason: 'Non-traumatic bleeding and shock is severe'
+      words:
+        - { in: cpg-14-47, text: 'Non-traumatic bleeding and shock is severe' }
+    - to: cpg-4-22
+      label: indication
+      reason: 'Cardiac arrest secondary to trauma'
+      words:
+        - { in: cpg-14-47, text: 'Cardiac arrest secondary to trauma' }
+    - to: cpg-12-14
+      label: indication
+      reason: 'Bleeding following tonsillectomy'
+      words:
+        - { in: cpg-14-47, text: 'Bleeding following tonsillectomy' }
+    - to: cpg-4-5
+      label: indication
+      reason: 'Crush injury'
+      words:
+        - { in: cpg-14-47, text: 'Crush injury' }
+    - to: cpg-12-3
+      label: indication
+      reason: 'Moderate to severe epistaxis, not controlled following one dose of adrenaline IN'
+      words:
+        - {
+            in: cpg-14-47,
+            text: 'Moderate to severe epistaxis, not controlled following one dose of adrenaline IN',
+          }
+    - to: cpg-8-1
+      label: indication
+      reason: 'Antepartum haemorrhage if shock and/or bleeding is severe'
+      words:
+        - { in: cpg-14-47, text: 'Antepartum haemorrhage if shock and/or bleeding is severe' }
+  notes:
+    - 'The three-hour contraindication applies to all trauma; it is on 4.23, the general trauma bleeding guideline'
+  leftOut:
+    - to: cpg-8-5
+      why: 'Bleeding in early pregnancy is not in the indications by name'
+
+cpg-14-36: # 14.36 Oxytocin
+  batch: 20
+  tiles:
+    - to: cpg-8-6
+      label: indication
+      reason: 'Following normal birth'
+      words:
+        - { in: cpg-14-36, text: 'Following normal birth' }
+    - to: cpg-8-2
+      label: indication
+      reason: 'Postpartum haemorrhage'
+      words:
+        - { in: cpg-14-36, text: 'Postpartum haemorrhage' }

@@ -5,7 +5,7 @@
  * Nothing is sent by the app itself: there is no form or server to abuse, and the address is
  * only put together at the tap (see FEEDBACK_ADDRESS_PARTS).
  * Depends on state.js, guidelines.js, logic.js, quizState.js, guidelineQuizState.js,
- * medicineTestState.js, views/scenarioView.js and constants.js.
+ * medicineTestState.js, drawUpState.js, views/scenarioView.js and constants.js.
  */
 import { state } from './state.js';
 import { documentInfo } from '../content/guidelines.js';
@@ -13,6 +13,7 @@ import { joinAddress, reportMessage, feedbackMailto } from './logic.js';
 import { currentCard } from './quizState.js';
 import { currentStep } from './guidelineQuizState.js';
 import { currentTestQuestion } from './medicineTestState.js';
+import { currentDrawUpQuestion } from './drawUpState.js';
 import { scenarioFromHash } from './views/scenarioView.js';
 import { isMentoringAddress, sectionOfAddress } from './mentoring/address.js';
 import { sectionName } from './mentoring/view.js';
@@ -26,6 +27,7 @@ import {
   ACTIVITIES_HASH,
   SORT_QUIZ_HASH,
   MEDICINE_TEST_HASH,
+  DRAW_UP_HASH,
   STATS_HASH,
 } from './constants.js';
 
@@ -39,6 +41,7 @@ const SCREEN_NAMES = {
   [ACTIVITIES_HASH]: 'Activities',
   [SORT_QUIZ_HASH]: 'Pick the guideline',
   [MEDICINE_TEST_HASH]: 'Medicine test',
+  [DRAW_UP_HASH]: 'Draw up the dose',
   [STATS_HASH]: 'Settings, Data',
 };
 
@@ -73,6 +76,22 @@ function medicineTestContext() {
   return { title, lines: [step, `Question: ${question.prompt}`] };
 }
 
+/** The dose being drawn up, as { title, lines }, or null. */
+function drawUpContext() {
+  const question = currentDrawUpQuestion();
+  if (!question) return null;
+  const { dose, prep, who, amount } = question;
+  const title = `Draw up the dose, ${question.name}`;
+  return {
+    title,
+    lines: [
+      `${title}: ${dose.indication}, ${dose.route}, ${who} (${dose.id})`,
+      `Preparation: ${prep.shown}`,
+      `Answer given by the app: ${amount} ${dose.unit}, from CPG ${dose.page}`,
+    ],
+  };
+}
+
 /** The mentoring section on screen, "Mentoring, Goals": never whose space it is (MS-AI). */
 const mentoringScreenName = (hash) =>
   ['Mentoring', sectionName(sectionOfAddress(hash))].filter(Boolean).join(', ');
@@ -99,6 +118,8 @@ export function reportContext() {
   }
   const test = hash === MEDICINE_TEST_HASH ? medicineTestContext() : null;
   if (test) return test;
+  const drawUp = hash === DRAW_UP_HASH ? drawUpContext() : null;
+  if (drawUp) return drawUp;
   const scenario = scenarioFromHash(hash);
   let screen = scenario
     ? `Verbal scenario: ${scenario.title}`

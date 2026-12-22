@@ -5,12 +5,11 @@
  * (MEDICINE_TEST_ENTRY_PREFIX + medicine id, note = JSON { levels: { level: { best, at } } }),
  * uploaded and merged like any other entry. The questions are built by medicineTest.js from
  * the cards the chosen practice level studies.
- * Depends on state.js, sync.js, logic.js, streakState.js, guidelines.js, quizState.js,
+ * Depends on state.js, bestScores.js, streakState.js, guidelineOfDayState.js, guidelines.js, quizState.js,
  * quizCards.js, medicineTest.js and constants.js.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
-import { nextTimestamp } from './logic.js';
+import { state } from './state.js';
+import { savedBestScore, saveBestScore } from './bestScores.js';
 import { recordQuizFinished } from './streakState.js';
 import { recordGuidelineOfDayDone } from './guidelineOfDayState.js';
 import { guidelineById } from './guidelines.js';
@@ -29,10 +28,8 @@ import {
   TEST_KIND,
   bestScoreKey,
   testLevelOptions,
-  parseBestScores,
-  withTestScore,
 } from './medicineTest.js';
-import { STATUS, MEDICINE_TEST_ENTRY_PREFIX } from './constants.js';
+import { MEDICINE_TEST_ENTRY_PREFIX } from './constants.js';
 
 const PERCENT = 100;
 
@@ -52,34 +49,9 @@ function namesById() {
 
 const entryId = (medicineId) => MEDICINE_TEST_ENTRY_PREFIX + medicineId;
 
-/** Every saved best score of a medicine, by level key (see parseBestScores). */
-function savedBestScores(medicineId) {
-  const entry = state.entries[entryId(medicineId)];
-  return parseBestScores(entry && entry.n);
-}
-
 /** The best score of a medicine at the chosen practice level: { best, at }, or null. */
 export const bestTestScore = (medicineId) =>
-  savedBestScores(medicineId)[bestScoreKey(getQuizSettings().practiceLevel)] || null;
-
-/** Saves a finished test's percent as the best at its level when it beats the saved one. */
-function saveTestScore(medicineId, levelKey, percent) {
-  const now = Date.now();
-  const { scores, isBest } = withTestScore(savedBestScores(medicineId), levelKey, percent, now);
-  if (!isBest) return false;
-  const id = entryId(medicineId);
-  const previous = state.entries[id];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: JSON.stringify({ levels: scores }),
-    t: nextTimestamp(previous ? previous.t : 0, now),
-  };
-  state.entries[id] = entry;
-  state.pendingChanges[id] = { ...entry };
-  saveSession();
-  scheduleSync();
-  return true;
-}
+  savedBestScore(entryId(medicineId), getQuizSettings().practiceLevel);
 
 /* ---------- The test ---------- */
 
@@ -184,7 +156,7 @@ export function nextTestQuestion() {
   if (test.index >= test.questions.length) {
     test.finished = true;
     const percent = Math.round((test.score / test.questions.length) * PERCENT);
-    test.isNewBest = saveTestScore(test.medicineId, test.levelKey, percent);
+    test.isNewBest = saveBestScore(entryId(test.medicineId), test.levelKey, percent);
     recordQuizFinished();
     recordGuidelineOfDayDone(test.medicineId, percent); // a medicine of the day is done (GD-37)
   }

@@ -106,6 +106,18 @@ import {
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
+import { renderDrawUpScreen } from './views/drawUpView.js';
+import { showMarks, startPlungerDrag, marksForKey } from './views/syringe.js';
+import {
+  startDrawUp,
+  currentDrawUpQuestion,
+  pickPreparation,
+  goToSyringe,
+  setMarks,
+  checkDrawUp,
+  nextDrawUp,
+  endDrawUp,
+} from './drawUpState.js';
 import {
   startMedicineTest,
   toggleTick,
@@ -127,6 +139,7 @@ import {
   dropEndQuestions,
   guidelineQuizHasAnswers,
   medicineTestHasAnswers,
+  drawUpHasAnswers,
   sortQuizHasAnswers,
 } from './endCheck.js';
 import { startCardDrag } from './views/dragCards.js';
@@ -147,6 +160,7 @@ import {
   SEARCH_PAUSE_MS,
   GUIDELINE_QUIZ_HASH,
   MEDICINE_TEST_HASH,
+  DRAW_UP_MIXED,
   QUIZ_HASH,
   MAX_QUEUE_SIZE,
   DEBRIEF_TEXTS,
@@ -509,6 +523,7 @@ const ROUNDS = {
   'guideline-quiz': { isOn: () => Boolean(state.guidelineQuiz), end: 'guideline-quiz-end' },
   'sort-quiz': { isOn: () => Boolean(state.sortQuiz), end: 'sort-end' },
   'medicine-test': { isOn: () => Boolean(state.medicineTest), end: 'test-end' },
+  'draw-up': { isOn: () => Boolean(state.drawUp), end: 'draw-up-end' },
 };
 
 /**
@@ -621,6 +636,41 @@ function startChosenMedicineTest() {
   startMedicineTest(select.value);
 }
 
+/** A "Draw up the dose" action: changes the round, redraws, then plays any streak power-up. */
+const changeDrawUp =
+  (change, toTop = false) =>
+  (element) => {
+    withRoundLayer('draw-up', () => change(element));
+    const scrollY = window.scrollY;
+    renderDrawUpScreen();
+    window.scrollTo(0, toTop || !state.drawUp ? 0 : scrollY);
+    showPendingCelebration();
+  };
+
+/** Pulls the plunger to a mark. Only the syringe is changed, so a drag or a focus is not lost. */
+function pullPlungerTo(marks) {
+  const question = currentDrawUpQuestion();
+  if (question) showMarks(question, setMarks(marks));
+}
+
+/** Starts the doses of the medicine chosen in the dropdown. */
+function startChosenDrawUp() {
+  const select = byId('draw-up-choice');
+  if (!select) return;
+  state.drawUpChoice = select.value;
+  startDrawUp(select.value);
+}
+
+/** A key on the syringe moves the plunger, as on any slider. */
+function moveSyringeByKey(event) {
+  const question = event.target.closest('[data-syringe]') && currentDrawUpQuestion();
+  if (!question) return;
+  const marks = marksForKey(event.key, state.drawUp.marks, question.scale);
+  if (marks === null) return;
+  event.preventDefault();
+  pullPlungerTo(marks);
+}
+
 /** Starts the guideline tapped in the picker, and remembers it as the choice. */
 function startChosenGuidelineQuiz(button) {
   state.guidelineQuizChoice = button.dataset.guideline;
@@ -727,9 +777,9 @@ function toggleDemoStreak() {
 
 // End asks first on a round with answers; pressing End again ends it. Any other action (an
 // answer, Keep going) drops the question, so it never lingers on the screen.
-const END_ACTIONS = new Set(['guideline-quiz-end', 'sort-end', 'test-end']);
+const END_ACTIONS = new Set(['guideline-quiz-end', 'sort-end', 'test-end', 'draw-up-end']);
 const dropOpenEndQuestions = () =>
-  dropEndQuestions([state.guidelineQuiz, state.sortQuiz, state.medicineTest]);
+  dropEndQuestions([state.guidelineQuiz, state.sortQuiz, state.medicineTest, state.drawUp]);
 // Keep going: the click handler has already dropped the question; the wrapper redraws.
 const keepGoing = () => {};
 
@@ -860,6 +910,17 @@ const clickActions = {
     askOrEnd(state.medicineTest, medicineTestHasAnswers, endMedicineTest),
   ),
   'test-keep': changeMedicineTest(keepGoing),
+  'draw-up-mixed': changeDrawUp(() => startDrawUp(DRAW_UP_MIXED), true),
+  'draw-up-medicine': changeDrawUp(startChosenDrawUp, true),
+  'draw-up-prepare': changeDrawUp(marking((button) => pickPreparation(optionIndexOf(button)))),
+  'draw-up-syringe': changeDrawUp(goToSyringe, true),
+  'draw-up-less': () => pullPlungerTo(state.drawUp.marks - 1),
+  'draw-up-more': () => pullPlungerTo(state.drawUp.marks + 1),
+  'draw-up-check': changeDrawUp(marking(() => checkDrawUp())),
+  'draw-up-next': changeDrawUp(nextDrawUp, true),
+  'draw-up-again': changeDrawUp(() => startDrawUp(state.drawUp.kind), true),
+  'draw-up-end': changeDrawUp(() => askOrEnd(state.drawUp, drawUpHasAnswers, endDrawUp)),
+  'draw-up-keep': changeDrawUp(keepGoing),
 };
 
 /** Typing in the search box or in the notes. */
@@ -885,16 +946,18 @@ function handleChange(event) {
   if (customScenarioChange(target)) return;
   if (event.target.dataset.setting) {
     saveQuizSetting(event.target.dataset.setting, event.target.value);
-    // The practice level is also on the Medicine test screen: redraw whichever is open.
+    // The practice level is also on two other medicines screens: redraw whichever is open.
     if (event.target.closest('.medicine-test-screen')) renderMedicineTestScreen();
+    else if (event.target.closest('.draw-up-screen')) renderDrawUpScreen();
     else renderQuizScreen();
   }
   // Remembered so a redraw (for example after a sync) keeps the medicine chosen.
   if (event.target.id === 'quiz-practice-medicine') state.practiceChoice = event.target.value;
   if (event.target.id === 'medicine-test-choice') state.medicineTestChoice = event.target.value;
+  if (event.target.id === 'draw-up-choice') state.drawUpChoice = event.target.value;
 }
 
-/** Enter or Space on a folding heading; Escape on an open guideline line. */
+/** Enter or Space on a folding heading, a key on the syringe, or Escape on an open guideline line. */
 function handleKeydown(event) {
   if (event.key === 'Escape') closeLineSheet();
   const heading = event.target.closest && event.target.closest('[data-action="toggle-heading"]');
@@ -902,6 +965,7 @@ function handleKeydown(event) {
     event.preventDefault();
     toggleHeading(heading);
   }
+  if (event.target.closest) moveSyringeByKey(event);
 }
 
 /** Attaches every listener for the app container. Called once at start-up. */
@@ -933,6 +997,12 @@ export function attachEventListeners() {
   // Pulling up the guideline's line after an answer (tapping it does the same, DD-N).
   app.addEventListener('pointerdown', (event) => {
     if (event.target.closest('.line-sheet__grip')) startLineSheetDrag(event);
+  });
+
+  // Pulling the syringe's plunger (the − and + buttons and the arrow keys do the same).
+  app.addEventListener('pointerdown', (event) => {
+    const question = event.target.closest('[data-syringe]') && currentDrawUpQuestion();
+    if (question) startPlungerDrag(event, state.drawUp.marks, question.scale, pullPlungerTo);
   });
 
   // The Supabase sign-in forms (accountEvents.js): sent here instead of reloading the page.

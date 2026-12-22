@@ -18,6 +18,7 @@ import {
   GUIDELINE_QUIZ_HASH,
   SORT_QUIZ_HASH,
   MEDICINE_TEST_HASH,
+  DRAW_UP_HASH,
   SCENARIOS_HASH,
   ANONYMISED_JOBS_URL,
   ADD_JOB_FORM_URL,
@@ -62,6 +63,13 @@ const QUIZ_ROWS = [
     icon: 'clipboard',
     name: 'Medicine test',
     detail: 'A whole medicine as multiple choice',
+    family: ACTIVITY_FAMILY.MEDICINES,
+  },
+  {
+    href: `#${DRAW_UP_HASH}`,
+    icon: 'syringe',
+    name: 'Draw up the dose',
+    detail: 'Pull a syringe to the right dose',
     family: ACTIVITY_FAMILY.MEDICINES,
   },
   {

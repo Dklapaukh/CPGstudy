@@ -26,6 +26,8 @@ const QUIZ_ICON_PATHS = {
     '<rect x="8" y="2" width="8" height="4" rx="1"/>' +
     '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>' +
     '<path d="m9 14 2 2 4-4"/>',
+  // A syringe: Draw up the dose.
+  syringe: '<path d="m18 2 4 4M20 4l-4 4M12.5 5.5l6 6M14 7 5 16v3h3l9-9M5 19l-3 3M9 12l2.5 2.5"/>',
   // A heartbeat line: Scenarios.
   pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   // A folder: Anonymised jobs.
@@ -36,7 +38,7 @@ const QUIZ_ICON_PATHS = {
     '<rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
 };
 
-/** One Quiz choice icon by name (capsule, book, clipboard, pulse, folder or grid), hidden from screen readers. */
+/** One Quiz choice icon by name (a key of QUIZ_ICON_PATHS), hidden from screen readers. */
 export const quizIconHtml = (name) =>
   `<svg class="quiz-button__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none"
   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${QUIZ_ICON_PATHS[name]}</svg>`;

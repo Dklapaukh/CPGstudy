@@ -117,6 +117,7 @@ test('the Activities tab lists each quiz on its own, and the jobs links stay hid
   assert.deepEqual(names, [
     'Medicines quiz',
     'Medicine test',
+    'Draw up the dose',
     'Guideline quiz',
     'Pick the guideline',
     'Verbal scenarios',
@@ -124,7 +125,7 @@ test('the Activities tab lists each quiz on its own, and the jobs links stay hid
   const families = $$('.activity-row').map((row) => row.className.match(/family--(\w+)/)[1]);
   assert.deepEqual(
     families,
-    ['medicines', 'medicines', 'guidelines', 'guidelines', 'scenarios'],
+    ['medicines', 'medicines', 'medicines', 'guidelines', 'guidelines', 'scenarios'],
     'each row in its family colour, grouped (NV-Q)',
   );
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Activities');
@@ -501,7 +502,14 @@ test('a reviewed list replaces the automatic five: labelled tiles, medicines and
     notGiven: [{ medicine: 'cpg-14-23', reason: 'not in this test' }],
     reversal: { medicine: 'cpg-14-33', reason: 'If opiates cause too much effect' },
   };
-  relatedReviewed['cpg-14-2'] = { tiles: [{ to: 'cpg-3-9', label: 'used-together', reason: 'x' }] };
+  relatedReviewed['cpg-14-4'] = {
+    tiles: [
+      { to: 'cpg-5-5', label: 'contraindication', reason: 'Cyclic antidepressants' },
+      { to: 'cpg-3-8', label: 'indication', reason: 'Sustained VT' },
+    ],
+    medicines: [],
+    notGiven: [],
+  };
   dom.window.location.hash = '#cpg-3-9';
   await sleep(30);
   assert.deepEqual(
@@ -524,9 +532,14 @@ test('a reviewed list replaces the automatic five: labelled tiles, medicines and
   click($('[data-action="add-all-to-queue"]'));
   assert.equal($$('.queue-add-button--listed').length, 2, '"Add all" adds the reviewed tiles');
   $$('.queue-add-button--listed').forEach((button) => click(button));
-  dom.window.location.hash = '#cpg-14-2';
+  dom.window.location.hash = '#cpg-14-4';
   await sleep(30);
-  assert.equal($('.related-group'), null, 'a medicine page waits for every condition list (RL-AZ)');
+  assert.deepEqual(
+    $$('.related-group').map((heading) => heading.textContent),
+    ['Indications', 'Contraindications'],
+    'a medicine page groups its tiles under its two lists (RL-BP)',
+  );
+  assert.equal($('.related-panel .related-row'), null, 'and has no rows under them');
   clearReviewed();
   Object.assign(relatedReviewed, savedReviewed);
   dom.window.location.hash = '';
@@ -1406,6 +1419,106 @@ test('the Medicine test asks tick-all and one-of-four questions and gives a scor
   await sleep(30);
 });
 
+/** Answers the dose on the screen of Draw up the dose: right, or one mark out. */
+async function drawUpAnswer(right) {
+  const { state } = await import('../src/state.js');
+  const { answerMarks } = await import('../src/drawUp.js');
+  const question = state.drawUp.questions[state.drawUp.index];
+  if (question.options) {
+    const option = question.options.indexOf(question.prep.shown);
+    click($(`[data-action="draw-up-prepare"][data-option="${option}"]`));
+    assert.match($('.quiz-counts').textContent, /^Right$/);
+    click($('[data-action="draw-up-syringe"]'));
+  }
+  assert.ok($('[data-action="draw-up-check"]').disabled, 'nothing to check on an empty syringe');
+  for (let i = answerMarks(question) + (right ? 0 : 1); i > 0; i--)
+    click($('[data-action="draw-up-more"]'));
+  click($('[data-action="draw-up-check"]'));
+  return question;
+}
+
+test('Draw up the dose: a missed dose comes back once, the score counts first tries (DU-D)', async () => {
+  const { state } = await import('../src/state.js');
+  dom.window.location.hash = '#draw-up';
+  await sleep(30);
+  assert.match($('[data-action="draw-up-mixed"]').textContent, /^10 mixed doses$/);
+  $('#draw-up-choice').value = 'cpg-14-31';
+  click($('[data-action="draw-up-medicine"]'));
+  assert.equal($('.tab-bar'), null, 'the tab bar is hidden while a round runs');
+  const total = state.drawUp.total;
+  for (let i = 0; i < total; i++) {
+    const question = await drawUpAnswer(i > 0);
+    assert.match($('.quiz-counts').textContent, i > 0 ? /Right/ : /Not quite/);
+    assert.ok($('.draw-up-answer').textContent.startsWith(`${question.amount} `));
+    assert.match($('.draw-up-line').textContent, /From CPG/, 'the guideline line shows');
+    assert.ok($('.syringe__answer'), 'the right mark shows on the syringe');
+    if (i === 0) assert.match($('.draw-up-beside').textContent, /comes back at the end/);
+    click($('[data-action="draw-up-next"]'));
+  }
+  assert.match($('.quiz-left').textContent, /one you missed, 1 of 1/);
+  await drawUpAnswer(true);
+  click($('[data-action="draw-up-next"]'));
+  assert.match(
+    $('.quiz-finished').textContent.replace(/\s+/g, ' '),
+    new RegExp(`${total - 1} of ${total} right`),
+  );
+  assert.match($('.quiz-totals').textContent, /new best$/);
+  assert.equal($$('.draw-up-missed li').length, 1);
+  assert.ok(state.entries['draw-up-cpg-14-31'], 'saved for the medicine');
+  click($('[data-action="draw-up-end"]'));
+  assert.match(
+    $('#draw-up-choice').selectedOptions[0].textContent,
+    /^Midazolam \(\d+\) · best \d+%$/,
+  );
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+test('the syringe moves by dragging, keys and buttons, and End asks first once answered', async () => {
+  const { state } = await import('../src/state.js');
+  dom.window.location.hash = '#draw-up';
+  await sleep(30);
+  $('#draw-up-choice').value = 'cpg-14-7'; // Atropine: undiluted, so straight to the syringe
+  click($('[data-action="draw-up-medicine"]'));
+  const syringe = $('[data-syringe]');
+  const { step, count } = state.drawUp.questions[0].scale;
+  const press = (key) =>
+    syringe.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true }));
+  press('ArrowUp');
+  assert.equal(Number(syringe.getAttribute('aria-valuenow')), step);
+  assert.equal($('.draw-up-reading b').textContent, String(step), 'the reading follows');
+  press('End');
+  assert.equal(state.drawUp.marks, count);
+  press('ArrowUp');
+  assert.equal(state.drawUp.marks, count, 'no further than the barrel');
+  press('Home');
+  assert.equal(state.drawUp.marks, 0);
+  const pointer = (type, target, clientY) =>
+    target.dispatchEvent(new dom.window.MouseEvent(type, { clientY, bubbles: true }));
+  pointer('pointerdown', syringe, 100);
+  pointer('pointermove', dom.window, 100 + (180 / count) * 4);
+  pointer('pointerup', dom.window, 0);
+  assert.equal(state.drawUp.marks, 4, 'pulled four marks down');
+  pointer('pointermove', dom.window, 0);
+  assert.equal(state.drawUp.marks, 4, 'let go');
+  assert.equal($('[data-syringe]'), syringe, 'the syringe was never redrawn');
+  click($('[data-action="draw-up-check"]'));
+  assert.equal($('[data-syringe]'), null, 'checked: it no longer moves');
+  click($('[data-action="draw-up-end"]'));
+  assert.match($('.end-question').textContent, /This round\s+won't be saved/);
+  click($('[data-action="draw-up-end"]'));
+  assert.equal(state.drawUp, null);
+  const level = $('#quiz-practice-level');
+  level.value = 'EMT';
+  level.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.ok($('.draw-up-screen'), 'the start screen is redrawn for the level');
+  assert.match($('[data-action="draw-up-mixed"]').textContent, /^4 mixed doses/);
+  $('#quiz-practice-level').value = '';
+  $('#quiz-practice-level').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('Pick the guideline puts each piece in a box, takes one back and marks the round', async () => {
   dom.window.location.hash = '#pick-guideline';
   await sleep(30);
@@ -1917,6 +2030,7 @@ test('the report button shows on every screen and describes what is on it', asyn
     activities: 'Activities',
     'pick-guideline': 'Pick the guideline',
     'medicine-test': 'Medicine test',
+    'draw-up': 'Draw up the dose',
     stats: 'Settings, Data',
     'scenario-netball-ankle': 'Verbal scenario: Netball ankle',
   };

@@ -37,6 +37,7 @@ import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
+import { renderDrawUpScreen } from './views/drawUpView.js';
 import { renderSettingsScreen } from './views/settingsView.js';
 import { refreshTabBar } from './views/tabBar.js';
 import { loadMentorsOnce } from './mentorEvents.js';
@@ -61,6 +62,7 @@ import {
   GUIDELINE_QUIZ_HASH,
   SORT_QUIZ_HASH,
   MEDICINE_TEST_HASH,
+  DRAW_UP_HASH,
   SETTINGS_HASH,
   STATS_HASH,
   SCENARIOS_HASH,
@@ -146,6 +148,7 @@ function clearOpenTracker() {
   state.guidelineQuiz = null;
   state.sortQuiz = null;
   state.medicineTest = null;
+  state.drawUp = null;
   state.skillDraft = null;
   state.skillChecks = null;
   state.debriefNames = {};
@@ -264,6 +267,9 @@ export function route() {
   } else if (id === MEDICINE_TEST_HASH) {
     renderMedicineTestScreen();
     window.scrollTo(0, 0);
+  } else if (id === DRAW_UP_HASH) {
+    renderDrawUpScreen();
+    window.scrollTo(0, 0);
   } else if (id === WRITE_SCENARIO_HASH) {
     openWriteScenario(); // Write your own (CS-A)
     window.scrollTo(0, 0);
@@ -303,6 +309,7 @@ function loadTracker(key, label, remoteEntries, isAccount) {
   state.guidelineQuiz = null;
   state.sortQuiz = null;
   state.medicineTest = null;
+  state.drawUp = null;
   state.skillDraft = null;
   state.skillChecks = null;
   state.debriefNames = {};
@@ -406,6 +413,8 @@ export function refreshScreen() {
     // Only the picker is redrawn (a new practice level may have arrived): a test is never
     // interrupted.
     if (!state.medicineTest) renderMedicineTestScreen();
+  } else if (app.querySelector('.draw-up-screen')) {
+    if (!state.drawUp) renderDrawUpScreen(); // only the start screen, as the Medicine test
   } else if (app.querySelector('.guideline-quiz-screen')) {
     // Only the picker is redrawn (best scores may have arrived): a play is never interrupted.
     if (!state.guidelineQuiz) renderGuidelineQuizScreen();

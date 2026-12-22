@@ -1,7 +1,7 @@
 # NZCPG study app
 
 A phone-first web app for studying the EAS clinical practice guidelines: the guidelines, a status
-and notes for each, four quizzes (Medicines quiz, Guideline quiz, Medicine test, Pick the
+and notes for each, five quizzes (Medicines quiz, Guideline quiz, Medicine test, Draw up the dose, Pick the
 guideline), mentor-run scenarios, a study streak, and progress saved in Supabase. People make their own account (email or
 Google) in the app; first visits open a demo that keeps nothing.
 Published at <https://dklapaukh.github.io/CPGstudy/>. Study aid only, not for clinical use.
@@ -22,6 +22,7 @@ How each part works, one file each in `docs/`:
 - [Medicines quiz](docs/medicines-quiz.md)
 - [Guideline quiz](docs/guideline-quiz.md): includes Pick the guideline
 - [Medicine test](docs/medicine-test.md)
+- [Draw up the dose](docs/draw-up.md)
 - [Scenarios](docs/scenarios.md): includes the debrief and reviewing scenarios
 - [Custom verbal scenarios and run codes](docs/custom-scenarios.md): Write your own, running one for anyone by their code, editors adding them to the bank
 - [Navigation](docs/navigation.md): the tab bar (Guidelines · Activities · Skills · Mentoring), each tab's home, phone screenshots
@@ -58,6 +59,8 @@ How each part works, one file each in `docs/`:
 | `src/guidelineQuizState.js`                                               | Guideline quiz: the play in memory and saved scores.                                              |
 | `src/sortQuiz.js`, `src/sortQuizState.js`                                 | Pick the guideline: pieces of 2 or 3 related guidelines, pure logic; the round in memory.         |
 | `src/medicineTest.js`, `src/medicineTestState.js`                         | Medicine test: one medicine's cards as tick-all and one-of-four questions; best scores.           |
+| `src/drawUp.js`, `src/drawUpState.js`, `content/dose-volumes.js`          | Draw up the dose: pure logic; the round; the doses and preparations, by hand.                     |
+| `src/bestScores.js`                                                       | Best scores per practice level, for the Medicine test and Draw up the dose.                       |
 | `src/practiceLevels.js`, `content/practice-level-overrides.js`            | Medicines quiz ATP filter: reads the 1.1 table (pure); hand-set rows for unmatched medicines.     |
 | `src/streakState.js`                                                      | Study streak: the days with a finished Quiz-tab activity, saved as one extra entry.               |
 | `src/daysOffState.js`, `src/views/daysOffView.js`                         | Streak days off: the roster and days marked off (pure logic and saving); the Settings group.      |
@@ -109,19 +112,20 @@ the phone and in Supabase's `entries` table, one row per entry. The newest `t` w
 differ. Everything beyond a guideline's status and notes is stored as an extra entry on the same
 path, so new features need no backend change. Do not edit these rows by hand.
 
-| Entry id                      | Holds (in its note)                                   | Rows per tracker |
-| ----------------------------- | ----------------------------------------------------- | ---------------- |
-| `<guideline id>`              | Status and the notes text                             | up to 180        |
-| `marked-<guideline id>`       | When the guideline was last marked Review or Complete | up to 180        |
-| `review-queue`                | The Learn next list, as JSON                          | 1                |
-| `app-settings`                | "Mark for review after N days", as JSON               | 1                |
-| `quiz-<medicine id>`          | That medicine's card schedules, as JSON               | up to 45         |
-| `quiz-settings`               | Daily limits and practice level (ATP), as JSON        | 1                |
-| `quiz-order-<guideline id>`   | Guideline quiz best and most recent score, as JSON    | up to 85         |
-| `medicine-test-<medicine id>` | Medicine test best score per practice level, as JSON  | up to 45         |
-| `scenario-run-<scenario id>`  | Run count and the last 3 runs with debriefs, as JSON  | one per scenario |
-| `study-streak`                | The study days (last 750), as JSON                    | 1                |
-| `study-days-off`              | Streak roster and days marked off, as JSON            | 1                |
+| Entry id                                 | Holds (in its note)                                     | Rows per tracker |
+| ---------------------------------------- | ------------------------------------------------------- | ---------------- |
+| `<guideline id>`                         | Status and the notes text                               | up to 180        |
+| `marked-<guideline id>`                  | When the guideline was last marked Review or Complete   | up to 180        |
+| `review-queue`                           | The Learn next list, as JSON                            | 1                |
+| `app-settings`                           | "Mark for review after N days", as JSON                 | 1                |
+| `quiz-<medicine id>`                     | That medicine's card schedules, as JSON                 | up to 45         |
+| `quiz-settings`                          | Daily limits and practice level (ATP), as JSON          | 1                |
+| `quiz-order-<guideline id>`              | Guideline quiz best and most recent score, as JSON      | up to 85         |
+| `medicine-test-<medicine id>`            | Medicine test best score per practice level, as JSON    | up to 45         |
+| `draw-up-mixed`, `draw-up-<medicine id>` | Draw up the dose best score per practice level, as JSON | up to 26         |
+| `scenario-run-<scenario id>`             | Run count and the last 3 runs with debriefs, as JSON    | one per scenario |
+| `study-streak`                           | The study days (last 750), as JSON                      | 1                |
+| `study-days-off`                         | Streak roster and days marked off, as JSON              | 1                |
 
 The database refuses a note over 5000 characters. A whole entry is replaced on save, so two phones
 changing the same entry before syncing keep only the newer one.

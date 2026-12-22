@@ -962,74 +962,24 @@ cpg-14-33: # 14.33 Naloxone
   batch: 0
   tiles:
     - to: cpg-5-5
-      label: used-together
-      reason: 'Only if opiates are strongly suspected: altered consciousness after medicine poisoning is usually benzodiazepines, antidepressants, antipsychotics, opiates, sedatives or a mix'
+      label: indication
+      reason: 'Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing'
       words:
-        - {
-            in: cpg-5-5,
-            text: 'Naloxone is not indicated in the treatment of poisoning associated with an altered level of consciousness unless opiate poisoning is strongly suspected',
-          }
-        - {
-            in: cpg-5-5,
-            text: 'An altered level of consciousness following poisoning from medicines is usually caused by benzodiazepines, antidepressants, antipsychotics, opiates, sedatives or a combination of these',
-          }
         - {
             in: cpg-14-33,
             text: 'Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing',
           }
-  usedIn: [cpg-5-5, cpg-5-6]
-  notGiven:
-    - to: cpg-3-14
-      reason: 'for arrest from opiate poisoning: no useful effect once cardiac arrest has occurred, and not after ROSC either (seizures, hypertension, pulmonary oedema or severe agitation)'
+    - to: cpg-5-6
+      label: indication
+      reason: 'Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing'
       words:
         - {
             in: cpg-14-33,
-            text: 'There is no role for naloxone in the treatment of cardiac arrest associated with opiate poisoning',
+            text: 'Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing',
           }
-        - { in: cpg-14-33, text: 'once cardiac arrest has occurred naloxone has no useful effect' }
-        - {
-            in: cpg-14-33,
-            text: 'If ROSC occurs, naloxone should still not be administered because it may be associated with seizures, hypertension, pulmonary oedema or severe agitation',
-          }
-        - {
-            in: cpg-3-14,
-            text: 'There is no role for naloxone because cardiac arrest is secondary to respiratory arrest and once cardiac arrest has occurred naloxone has no useful effect',
-          }
-  reversal:
-    medicine: [cpg-14-13, cpg-14-32]
-    reason: 'if they cause too much effect'
-    words:
-      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
-      - { in: cpg-14-13, text: 'Fentanyl is an opiate analgesic' }
-      - { in: cpg-14-32, text: 'Morphine is an opiate analgesic' }
   notes:
-    - 'Agreed with the owner on 20 Dec 2026 (worked example; RL-AR to RL-AV). Copied as agreed, not redrafted'
-    - "Used in: 5.5 and 5.6, which both give 14.33's own doses in their own words. 1.18 is not in it, because 1.18 never gives naloxone (RL-AU); the Reverses line is the mirror of 1.18's reversal line (RL-AP)"
-    - 'The one tile aims at the commonest naloxone error, expecting it to wake an unknown or mixed poisoning: 14.33''s indication reads "suspected", and only 5.5 and 5.6 narrow it. 5.6 says the same in the same words, so it stays a chip (RL-AS)'
-    - 'The "Not given in" line rests on 14.33''s own words (Additional information) and 3.14''s'
-    - '14.33''s "suspected" against 5.5 and 5.6''s "strongly suspected" is not reported (RL-AV)'
-    - 'Also left out: the other guidelines that give opiates (3.2, 3.4, 3.5, 3.12, 3.16, 12.1, 1.14, 9.6), covered by the Reverses line as 1.18 is (RL-AU)'
+    - 'Redrafted 22 Dec 2026 to the indication and contraindication rule (RL-BP), replacing the worked example agreed on 20 Dec 2026'
+    - '"Excess adverse effects from administration of opiates" has no guideline that covers it: 1.18 gives opiates but never naloxone (RL-AU)'
   leftOut:
-    - to: cpg-5-6
-      why: "As a tile: its naloxone words are 5.5's; a tile pairing its usual non-transport with naloxone wearing off before the opiate was the other option (RL-AS)"
-    - to: cpg-7-2
-      why: "Only the child's dose, as from 5.5 (RL-AT)"
-    - to: cpg-1-18
-      why: 'With the other guidelines that give opiates: the Reverses line covers them (RL-AU)'
-    - to: cpg-14-46
-      why: 'Not in the Reverses line: its page says "multiple actions … including opiate receptor stimulation", so a partial reversal would rest on clinical knowledge only'
-    - to: cpg-1-1
-      why: 'General; the page states its practice levels'
-    - to: cpg-5-1
-      why: 'Agitation after naloxone is real, but 14.33 holds the rule that prevents it, the minimum dose and a planned team approach, and 5.1 never mentions opiates (principle 3)'
-      closeCall: true
-    - to: cpg-5-8
-      why: 'Effects of rapid reversal, prevented by the minimum dose, their care unchanged'
-    - to: cpg-3-6
-      why: 'As 5.8'
-    - to: cpg-5-3
-      why: 'A differential 5.5 and 5.6 name: it belongs on their lists'
-    - to: cpg-12-10
-      why: 'Its warning is about opiates and is on the fentanyl page'
-    - to: cpg-1-16
-      why: '14.33 holds "treatment of severe hypoxia takes precedence"'
+    - to: cpg-3-14
+      why: 'Naloxone has no role in cardiac arrest, but that is in its Additional information, not its contraindications'

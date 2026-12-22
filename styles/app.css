@@ -4680,6 +4680,165 @@ ul.sort-piece__text {
   margin-top: 0.8rem;
 }
 
+/* Draw up the dose (feature 38): the syringe on the left, its reading and buttons beside it. */
+.draw-up-screen .quiz-start-button,
+.draw-up-screen .quiz-end-button,
+.draw-up-screen select {
+  margin-top: 0.8rem;
+}
+.draw-up-screen .quiz-prompt {
+  margin-bottom: 0.1rem;
+}
+.draw-up-asked {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+}
+.draw-up-asked span {
+  display: block;
+  color: var(--colour-muted);
+  font-weight: 500;
+}
+.draw-up-step {
+  margin: 0.4rem 0;
+}
+.draw-up-from {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: var(--family-medicines-soft);
+  color: var(--colour-text);
+}
+.draw-up-from small {
+  display: block;
+  color: var(--colour-muted);
+}
+.draw-up-area {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-top: 0.6rem;
+}
+.draw-up-beside {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1.2rem;
+}
+.syringe {
+  flex: none;
+  width: 150px;
+  height: 440px;
+  border-radius: 12px;
+  cursor: grab;
+  touch-action: none; /* a pull on the syringe moves the plunger instead of scrolling the page */
+  user-select: none;
+}
+.syringe:active {
+  cursor: grabbing;
+}
+/* Checked, it is a picture again: the page scrolls from it. */
+.syringe--checked {
+  cursor: default;
+  touch-action: auto;
+}
+.syringe__needle {
+  stroke: var(--colour-muted);
+  stroke-width: 2.5;
+}
+.syringe__hub,
+.syringe__rod {
+  fill: var(--colour-control);
+  stroke: var(--colour-muted);
+}
+.syringe__glass {
+  fill: var(--colour-surface);
+  stroke: var(--colour-muted);
+  stroke-width: 1.5;
+}
+.syringe__liquid {
+  fill: var(--family-medicines);
+  opacity: 0.3;
+}
+.syringe__bung {
+  fill: var(--colour-text);
+}
+.syringe__thumb,
+.syringe__flange {
+  fill: var(--colour-muted);
+}
+.syringe__marks path {
+  stroke: var(--colour-text);
+  stroke-width: 1.5;
+}
+.syringe__marks text {
+  fill: var(--colour-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: end;
+}
+.syringe__answer path {
+  stroke: var(--colour-right);
+  stroke-width: 3.5;
+}
+.syringe__answer text {
+  fill: var(--colour-right);
+  font-size: 15px;
+  font-weight: 800;
+}
+.draw-up-reading {
+  margin: 0;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.draw-up-reading b {
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+.draw-up-reading__volume {
+  display: block;
+  color: var(--colour-muted);
+}
+.draw-up-nudge {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.draw-up-nudge .quiz-end-button {
+  font-size: 1.4rem;
+}
+.draw-up-answer {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.draw-up-beside p {
+  margin-block: 0 0.5rem;
+}
+.draw-up-line {
+  margin: 0.8rem 0 0;
+  padding: 0.1rem 0 0.1rem 0.8rem;
+  border-left: 3px solid var(--colour-right);
+}
+.draw-up-line p {
+  margin: 0 0 0.3rem;
+}
+.draw-up-line cite {
+  color: var(--colour-muted);
+  font-size: 0.9rem;
+  font-style: normal;
+}
+.draw-up-note {
+  margin: 0.8rem 0 0;
+}
+.draw-up-missed {
+  margin: 0 0 0.6rem;
+  padding-left: 1.2rem;
+}
+.draw-up-missed li {
+  margin-bottom: 0.5rem;
+}
+.draw-up-missed a {
+  color: var(--family-medicines-text);
+}
+
 /* Scenarios (Quiz > Scenarios). Cards match the guideline list's section cards. */
 .scenario-screen {
   padding-top: 0.8rem;
@@ -5814,6 +5973,19 @@ section > .skills-small-button {
   text-align: left;
   cursor: pointer;
 }
+/* Long names break at their soft hyphens (SK-AZ); anywhere only if that is still too wide. */
+.skills-card-button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.skills-long-word {
+  display: inline-block;
+  max-width: 100%;
+}
+.skills-card-button:has(.skills-card-picture) {
+  gap: 0.4rem;
+  padding-inline: 0.5rem;
+}
 /* A skill's picture beside its name (SK-AX). */
 .skills-card-picture {
   flex: none;
@@ -5840,7 +6012,7 @@ section > .skills-small-button {
   background: var(--colour-green-soft);
   color: var(--colour-accent-text);
 }
-.skills-card-button[aria-pressed='true'] span::before {
+.skills-card-button[aria-pressed='true'] > span::before {
   content: '✓ ';
 }
 .skills-done-bar {

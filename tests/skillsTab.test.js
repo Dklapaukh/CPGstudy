@@ -158,6 +158,11 @@ test('skills are chosen on a page of cards by group, then stepped (SK-T)', async
     assert.ok(existsSync(file), `${file} exists`);
     assert.ok(published.files.includes(file), `${file} is kept for offline use`);
   });
+  const cardName = (id) => $(`[data-skill="${id}"] > span`).textContent;
+  assert.equal(cardName('cric'), 'Crico\u00adthyroid\u00adotomy', 'long words can break (SK-AZ)');
+  skillsList.forEach((skill) =>
+    assert.equal(cardName(skill.id).replaceAll('\u00ad', ''), skill.name, 'the name is unchanged'),
+  );
   assert.equal($('.skills-form__title').textContent, 'Choose skills and techniques');
   assert.match($('[data-skill="valsalva"]').textContent, /Valsalva manoeuvre/);
   await tap($('[data-action="skills-toggle-skill"][data-skill="io"]'));
@@ -601,7 +606,8 @@ function addJobs(count, skill, medicineId, medicine) {
 test('five jobs in, the three most used lead Choose skills and Find a medicine (SK-AY)', async () => {
   const entriesBefore = state.entries;
   state.entries = {};
-  const names = (selector) => $$(selector).map((item) => item.textContent.trim());
+  const names = (selector) =>
+    $$(selector).map((item) => item.textContent.replaceAll('\u00ad', '').trim());
   const favourites = '.skills-favourites button';
   try {
     addJobs(4, 'io', 'cpg-14-3', 'Adrenaline');

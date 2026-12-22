@@ -3,7 +3,7 @@
 // scripts/sync-edits.js from Supabase's edits table every morning; do not edit by hand.
 export const relatedReviewed = {
   'cpg-1-1': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-3',
@@ -16,7 +16,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-10': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-7',
@@ -53,7 +53,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-11': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-10',
@@ -78,7 +78,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-12': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-4-2',
@@ -109,7 +109,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-13': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-14',
@@ -153,7 +153,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-1-14': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-13',
@@ -201,7 +201,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-1-15': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-14',
@@ -220,7 +220,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-16': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-2-2',
@@ -268,7 +268,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-17': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-26',
@@ -305,7 +305,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-18': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-7-2',
@@ -417,7 +417,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-1-19': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -479,7 +479,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-1-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-7-2',
@@ -510,7 +510,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-20': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-4',
@@ -529,7 +529,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-22': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-7',
@@ -548,7 +548,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-23': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-9',
@@ -573,7 +573,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-24': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-1',
@@ -616,7 +616,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-25': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-10-5',
@@ -635,7 +635,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-26': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-17',
@@ -660,7 +660,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-27': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-4-15',
@@ -711,7 +711,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-1-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-1',
@@ -742,7 +742,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-4': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-24',
@@ -785,7 +785,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-5': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-4',
@@ -810,7 +810,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-6': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-4',
@@ -841,7 +841,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-7': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-6',
@@ -878,7 +878,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-8': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-14',
@@ -909,7 +909,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-1-9': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-23',
@@ -934,7 +934,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-10-1': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-10-2',
@@ -971,7 +971,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-10-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-10-1',
@@ -1002,7 +1002,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-10-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-24',
@@ -1045,7 +1045,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-10-4': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-10-6',
@@ -1082,7 +1082,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-10-5': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-25',
@@ -1095,7 +1095,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-10-6': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-24',
@@ -1120,7 +1120,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-11-1': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-14',
@@ -1172,7 +1172,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-11-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -1206,7 +1206,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-11-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-8',
@@ -1266,7 +1266,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-11-4': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-3',
@@ -1312,7 +1312,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-12-1': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-2',
@@ -1370,7 +1370,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-12-10': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-16',
@@ -1407,7 +1407,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-11': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-17',
@@ -1420,7 +1420,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-12': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-14',
@@ -1468,7 +1468,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-13': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-2',
@@ -1506,7 +1506,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-14': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-5',
@@ -1565,7 +1565,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-12-15': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-14',
@@ -1602,7 +1602,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-16': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-3',
@@ -1650,7 +1650,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-6-2',
@@ -1684,7 +1684,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-15',
@@ -1710,7 +1710,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-4': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-12',
@@ -1744,7 +1744,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-5': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-13',
@@ -1800,7 +1800,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-6': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-3',
@@ -1831,7 +1831,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-7': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-6',
@@ -1844,7 +1844,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-12-8': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-12',
@@ -1889,7 +1889,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-12-9': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -1957,7 +1957,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-13-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -2007,7 +2007,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-13-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-13-8',
@@ -2050,7 +2050,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-13-6': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -2139,7 +2139,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-13-7': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -2184,7 +2184,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-13-8': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-8',
@@ -2210,7 +2210,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-13-9': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-6',
@@ -2245,31 +2245,1183 @@ export const relatedReviewed = {
     ],
     notGiven: [],
   },
-  'cpg-14-33': {
-    at: 1797924264254,
+  'cpg-14-10': {
+    at: 1797925739637,
     tiles: [
       {
-        to: 'cpg-5-5',
-        label: 'used-together',
-        reason:
-          'Only if opiates are strongly suspected: altered consciousness after medicine poisoning is usually benzodiazepines, antidepressants, antipsychotics, opiates, sedatives or a mix',
+        to: 'cpg-3-4',
+        label: 'indication',
+        reason: 'STEMI in conjunction with fibrinolytic therapy',
       },
     ],
     medicines: [],
-    notGiven: [
+    notGiven: [],
+  },
+  'cpg-14-11': {
+    at: 1797925739637,
+    tiles: [
       {
-        to: 'cpg-3-14',
+        to: 'cpg-5-1',
+        label: 'indication',
         reason:
-          'for arrest from opiate poisoning: no useful effect once cardiac arrest has occurred, and not after ROSC either (seizures, hypertension, pulmonary oedema or severe agitation)',
+          'Acute behavioural disturbance causing a mild to moderate risk to safety, aged 12 or over, when olanzapine has not been administered or is ineffective',
+      },
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason:
+          'Severe pain, usually in conjunction with an opiate, with chronic use of opiates, severe psychological distress, or nausea and/or vomiting',
+      },
+      {
+        to: 'cpg-1-14',
+        label: 'indication',
+        reason:
+          'Management of nausea and agitation or pain that does not respond to an opiate during the last days of life',
+      },
+      {
+        to: 'cpg-12-5',
+        label: 'indication',
+        reason:
+          'Nausea and/or vomiting that persists despite ondansetron, or with motion sickness or cannabinoid hyperemesis syndrome',
+      },
+      {
+        to: 'cpg-13-9',
+        label: 'indication',
+        reason: 'Vertigo',
+      },
+      {
+        to: 'cpg-13-6',
+        label: 'indication',
+        reason: 'Primary headache that is severe',
+      },
+      {
+        to: 'cpg-8-3',
+        label: 'contraindication',
+        reason: 'Pregnancy (unless indicated for acute behavioural disturbance)',
       },
     ],
-    reversal: {
-      medicine: ['cpg-14-13', 'cpg-14-32'],
-      reason: 'if they cause too much effect',
-    },
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-12': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-4',
+        label: 'indication',
+        reason: 'STEMI in conjunction with fibrinolytic therapy',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-13': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason: 'Moderate to severe pain',
+      },
+      {
+        to: 'cpg-3-6',
+        label: 'indication',
+        reason: 'Cardiogenic pulmonary oedema with severe anxiety',
+      },
+      {
+        to: 'cpg-9-3',
+        label: 'indication',
+        reason: 'Rapid sequence intubation',
+      },
+      {
+        to: 'cpg-9-6',
+        label: 'indication',
+        reason: 'Sedation post intubation',
+      },
+      {
+        to: 'cpg-1-14',
+        label: 'indication',
+        reason: 'Control of pain, agitation, or shortness of breath during the last days of life',
+      },
+      {
+        to: 'cpg-12-1',
+        label: 'indication',
+        reason: 'Autonomic dysreflexia, even if the patient cannot feel pain',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-15': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-5-3',
+        label: 'indication',
+        reason:
+          'Hypoglycaemia when the patient cannot safely swallow glucose/food and IV access cannot be obtained',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-16': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-5-3',
+        label: 'indication',
+        reason:
+          'Hypoglycaemia in adults and children provided the patient is conscious enough to be able to swallow safely',
+      },
+      {
+        to: 'cpg-7-3',
+        label: 'indication',
+        reason: 'Hypoglycaemia in neonates',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-17': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-2',
+        label: 'indication',
+        reason: 'Myocardial ischaemia',
+      },
+      {
+        to: 'cpg-3-6',
+        label: 'indication',
+        reason: 'Cardiogenic pulmonary oedema',
+      },
+      {
+        to: 'cpg-12-1',
+        label: 'indication',
+        reason: 'Control of hypertension associated with autonomic dysreflexia',
+      },
+      {
+        to: 'cpg-3-4',
+        label: 'indication',
+        reason:
+          'STEMI, and control of hypertension (usually in conjunction with labetalol) prior to fibrinolytic treatment',
+      },
+      {
+        to: 'cpg-3-5',
+        label: 'indication',
+        reason:
+          'Control of hypertension (usually in conjunction with labetalol) during inter-hospital transfer for STEMI',
+      },
+      {
+        to: 'cpg-3-16',
+        label: 'indication',
+        reason: 'STEMI',
+      },
+      {
+        to: 'cpg-3-8',
+        label: 'contraindication',
+        reason: 'Ventricular tachycardia',
+      },
+      {
+        to: 'cpg-3-12',
+        label: 'contraindication',
+        reason: 'Heart rate less than 40/minute',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-2': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-9',
+        label: 'indication',
+        reason:
+          'SVT at 150/minute or more, aged 12 or over, not severely compromised, that fails to revert after two Valsalva manoeuvres',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-20': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-12-8',
+        label: 'indication',
+        reason:
+          'Adults with angioedema occurring during inter-hospital transfer for stroke clot retrieval',
+      },
+      {
+        to: 'cpg-12-16',
+        label: 'indication',
+        reason: 'At risk of adrenal crisis or suspected to have adrenal crisis',
+      },
+      {
+        to: 'cpg-2-1',
+        label: 'indication',
+        reason: 'Severe or immediately life-threatening asthma',
+      },
+      {
+        to: 'cpg-2-2',
+        label: 'indication',
+        reason: 'Severe COPD or imminent respiratory arrest from COPD',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-21': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason:
+          'Mild to moderate pain, usually with paracetamol; moderate to severe pain, usually with other medicines',
+      },
+      {
+        to: 'cpg-8-3',
+        label: 'contraindication',
+        reason: 'Pregnancy',
+      },
+      {
+        to: 'cpg-6-2',
+        label: 'contraindication',
+        reason: 'Sepsis: ibuprofen can worsen renal impairment',
+      },
+      {
+        to: 'cpg-12-13',
+        label: 'contraindication',
+        reason: 'Dehydration: ibuprofen can worsen renal impairment',
+      },
+      {
+        to: 'cpg-4-23',
+        label: 'contraindication',
+        reason: 'Clinically significant bleeding: ibuprofen can increase the risk of bleeding',
+      },
+      {
+        to: 'cpg-12-15',
+        label: 'contraindication',
+        reason: 'Clinically significant bleeding: ibuprofen can increase the risk of bleeding',
+      },
+      {
+        to: 'cpg-2-1',
+        label: 'contraindication',
+        reason: 'Asthma with known worsening of bronchospasm with NSAIDs',
+      },
+      {
+        to: 'cpg-2-2',
+        label: 'contraindication',
+        reason: 'COPD with known worsening of bronchospasm with NSAIDs',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-22': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-2-1',
+        label: 'indication',
+        reason: 'Bronchospasm secondary to asthma',
+      },
+      {
+        to: 'cpg-2-2',
+        label: 'indication',
+        reason: 'Bronchospasm secondary to COPD',
+      },
+      {
+        to: 'cpg-4-4',
+        label: 'indication',
+        reason: 'Prominent bronchospasm secondary to airway burns',
+      },
+      {
+        to: 'cpg-5-4',
+        label: 'indication',
+        reason: 'Prominent bronchospasm secondary to smoke inhalation',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-23': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason: 'Severe pain that has not been adequately controlled with an opiate',
+      },
+      {
+        to: 'cpg-1-27',
+        label: 'indication',
+        reason: 'Inducing dissociation',
+      },
+      {
+        to: 'cpg-5-1',
+        label: 'indication',
+        reason:
+          'Acute behavioural disturbance causing a severe to immediately life-threatening risk to safety',
+      },
+      {
+        to: 'cpg-9-3',
+        label: 'indication',
+        reason: 'Rapid sequence intubation (RSI)',
+      },
+      {
+        to: 'cpg-3-14',
+        label: 'indication',
+        reason: 'Significant movement during CPR that is interfering with resuscitation',
+      },
+      {
+        to: 'cpg-2-1',
+        label: 'indication',
+        reason:
+          'Asthma with severe agitation that is impairing the ability to safely provide treatment or transport',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-24': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-4',
+        label: 'indication',
+        reason: 'Control of hypertension prior to fibrinolytic therapy for STEMI',
+      },
+      {
+        to: 'cpg-3-5',
+        label: 'indication',
+        reason: 'Control of hypertension during inter-hospital transfer for STEMI',
+      },
+      {
+        to: 'cpg-12-8',
+        label: 'indication',
+        reason: 'Control of hypertension during inter-hospital transfer for stroke clot retrieval',
+      },
+      {
+        to: 'cpg-12-1',
+        label: 'indication',
+        reason: 'Control of hypertension associated with autonomic dysreflexia',
+      },
+      {
+        to: 'cpg-8-4',
+        label: 'indication',
+        reason: 'Control of hypertension associated with eclampsia',
+      },
+      {
+        to: 'cpg-3-18',
+        label: 'indication',
+        reason:
+          'Control of hypertension during inter-hospital transfer for acute aortic dissection',
+      },
+      {
+        to: 'cpg-3-12',
+        label: 'contraindication',
+        reason: 'Bradycardia: labetalol will further reduce the heart rate',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-25': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason:
+          'Digital ring blocks for analgesia, and significant bone pain associated with intraosseous administration',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-26': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-12-4',
+        label: 'indication',
+        reason: 'Minor allergic reactions confined to skin involvement',
+      },
+      {
+        to: 'cpg-12-12',
+        label: 'indication',
+        reason:
+          'Itch or rash associated with anaphylaxis, provided all systemic signs of anaphylaxis are improving',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-27': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-2-1',
+        label: 'indication',
+        reason: 'Bronchospasm secondary to severe or immediately life-threatening asthma',
+      },
+      {
+        to: 'cpg-2-2',
+        label: 'indication',
+        reason: 'Bronchospasm secondary to severe COPD or imminent respiratory arrest from COPD',
+      },
+      {
+        to: 'cpg-3-8',
+        label: 'indication',
+        reason: 'Torsades de pointes is present or has occurred',
+      },
+      {
+        to: 'cpg-3-14',
+        label: 'indication',
+        reason: 'Torsades de pointes is present or has occurred, in cardiac arrest',
+      },
+      {
+        to: 'cpg-8-4',
+        label: 'indication',
+        reason: 'Suspected eclampsia',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-28': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-6-2',
+        label: 'indication',
+        reason: 'Hypotension in the setting of septic shock',
+      },
+      {
+        to: 'cpg-3-15',
+        label: 'indication',
+        reason: 'Hypotension post cardiac arrest',
+      },
+      {
+        to: 'cpg-3-13',
+        label: 'indication',
+        reason: 'Hypotension in the setting of cardiogenic shock',
+      },
+      {
+        to: 'cpg-12-16',
+        label: 'indication',
+        reason: 'Hypotension in the setting of adrenal crisis',
+      },
+      {
+        to: 'cpg-4-10',
+        label: 'indication',
+        reason: 'Hypotension in the setting of severe traumatic brain injury',
+      },
+      {
+        to: 'cpg-4-16',
+        label: 'indication',
+        reason: 'Hypotension in the setting of neurogenic shock',
+      },
+      {
+        to: 'cpg-9-4',
+        label: 'indication',
+        reason: 'Hypotension in the setting of rapid sequence intubation',
+      },
+      {
+        to: 'cpg-9-6',
+        label: 'indication',
+        reason: 'Hypotension post intubation',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-29': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason:
+          'Acute moderate to severe pain if an opiate can’t be given or will be significantly delayed, or pain will severely worsen during a procedure or extrication',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-3': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-14',
+        label: 'indication',
+        reason: 'Cardiac arrest',
+      },
+      {
+        to: 'cpg-12-12',
+        label: 'indication',
+        reason: 'Anaphylaxis',
+      },
+      {
+        to: 'cpg-2-1',
+        label: 'indication',
+        reason: 'Severe asthma',
+      },
+      {
+        to: 'cpg-2-2',
+        label: 'indication',
+        reason: 'Imminent respiratory arrest from COPD',
+      },
+      {
+        to: 'cpg-3-12',
+        label: 'indication',
+        reason: 'Bradycardia with moderate or severe cardiovascular compromise',
+      },
+      {
+        to: 'cpg-6-2',
+        label: 'indication',
+        reason: 'Septic shock unresponsive to 0.9% sodium chloride IV and metaraminol IV',
+      },
+      {
+        to: 'cpg-3-13',
+        label: 'indication',
+        reason: 'Cardiogenic shock unresponsive to 0.9% sodium chloride IV and metaraminol IV',
+      },
+      {
+        to: 'cpg-4-16',
+        label: 'indication',
+        reason: 'Neurogenic shock unresponsive to 0.9% sodium chloride IV and metaraminol IV',
+      },
+      {
+        to: 'cpg-2-6',
+        label: 'indication',
+        reason: 'Stridor causing moderate or severe respiratory distress',
+      },
+      {
+        to: 'cpg-2-7',
+        label: 'indication',
+        reason: 'Stridor causing moderate or severe respiratory distress, here from croup',
+      },
+      {
+        to: 'cpg-12-3',
+        label: 'indication',
+        reason: 'IN for clinically significant epistaxis',
+      },
+      {
+        to: 'cpg-4-23',
+        label: 'indication',
+        reason: 'Topical for clinically significant bleeding from a wound',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-31': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-5-8',
+        label: 'indication',
+        reason:
+          'Generalised seizures that continue for more than five minutes, or seizures are recurrent',
+      },
+      {
+        to: 'cpg-5-1',
+        label: 'indication',
+        reason:
+          'Acute behavioural disturbance causing a mild to moderate risk to safety and droperidol is unavailable or ineffective',
+      },
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason:
+          'Pain associated with severe muscle spasm or severe anxiety if adequate analgesia is not being achieved with an opiate and ketamine is not appropriate',
+      },
+      {
+        to: 'cpg-4-13',
+        label: 'indication',
+        reason: 'Sedation, for example, for joint relocation',
+      },
+      {
+        to: 'cpg-4-12',
+        label: 'indication',
+        reason: 'Sedation, for example, for joint relocation',
+      },
+      {
+        to: 'cpg-2-2',
+        label: 'indication',
+        reason: 'Severe anxiety associated with COPD',
+      },
+      {
+        to: 'cpg-1-14',
+        label: 'indication',
+        reason:
+          'Control of anxiety or shortness of breath that does not respond to an opiate during the last days of life',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-32': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason: 'Moderate to severe pain',
+      },
+      {
+        to: 'cpg-3-6',
+        label: 'indication',
+        reason: 'Cardiogenic pulmonary oedema with severe anxiety',
+      },
+      {
+        to: 'cpg-1-14',
+        label: 'indication',
+        reason: 'Control of pain, agitation, or shortness of breath during the last days of life',
+      },
+      {
+        to: 'cpg-12-1',
+        label: 'indication',
+        reason: 'Autonomic dysreflexia, even if patient cannot feel pain',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-33': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-5-5',
+        label: 'indication',
+        reason:
+          'Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing',
+      },
+      {
+        to: 'cpg-5-6',
+        label: 'indication',
+        reason:
+          'Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-34': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-5-1',
+        label: 'indication',
+        reason:
+          'Acute behavioural disturbance causing a mild to moderate risk to safety, aged 12 or over, when the patient will take an oral medicine',
+      },
+      {
+        to: 'cpg-5-5',
+        label: 'contraindication',
+        reason:
+          'Poisoning with an antipsychotic, for example quetiapine, risperidone or olanzapine',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-35': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-12-5',
+        label: 'indication',
+        reason: 'Clinically significant nausea and/or vomiting',
+      },
+      {
+        to: 'cpg-5-5',
+        label: 'contraindication',
+        reason: 'Suspected serotonin syndrome',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-36': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-8-6',
+        label: 'indication',
+        reason: 'Following normal birth',
+      },
+      {
+        to: 'cpg-8-2',
+        label: 'indication',
+        reason: 'Postpartum haemorrhage',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-37': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason: 'Mild or moderate pain, and moderate to severe pain in addition to other medicines',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-38': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-2-1',
+        label: 'indication',
+        reason: 'Bronchospasm associated with asthma',
+      },
+      {
+        to: 'cpg-2-2',
+        label: 'indication',
+        reason: 'Bronchospasm associated with COPD',
+      },
+      {
+        to: 'cpg-2-7',
+        label: 'indication',
+        reason: 'Croup',
+      },
+      {
+        to: 'cpg-12-4',
+        label: 'indication',
+        reason: 'Minor allergy associated with rash',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-4': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-14',
+        label: 'indication',
+        reason:
+          'Cardiac arrest with VF or VT after three shocks. Contraindicated: torsades de pointes is present or has occurred',
+      },
+      {
+        to: 'cpg-3-8',
+        label: 'indication',
+        reason:
+          'Adults with sustained VT in the absence of cardiac arrest. Contraindicated: torsades de pointes is present or has occurred',
+      },
+      {
+        to: 'cpg-3-10',
+        label: 'indication',
+        reason:
+          'Adults with moderate cardiovascular compromise as a result of atrial fibrillation, where the ventricular rate is predominantly greater than 130/minute and metoprolol PO is contraindicated',
+      },
+      {
+        to: 'cpg-3-19',
+        label: 'indication',
+        reason:
+          'Adults with moderate cardiovascular compromise as a result of atrial flutter, where the ventricular rate is predominantly greater than 130/minute',
+      },
+      {
+        to: 'cpg-5-5',
+        label: 'contraindication',
+        reason:
+          'VT secondary to cyclic antidepressant poisoning: it can severely worsen shock without resolving the rhythm',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-40': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-9-3',
+        label: 'indication',
+        reason: 'Neuromuscular blockade for RSI',
+      },
+      {
+        to: 'cpg-9-6',
+        label: 'indication',
+        reason:
+          'Neuromuscular blockade following endotracheal intubation. Contraindicated: tube position has not been confirmed by capnography',
+      },
+      {
+        to: 'cpg-3-14',
+        label: 'indication',
+        reason:
+          'Movement during cardiac arrest that interferes with resuscitation despite ketamine, once intubated. Contraindicated: tube position has not been confirmed by capnography',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-41': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason:
+          'Severe pain from an obvious fractured neck or proximal shaft of femur, not adequately controlled with an opiate, more than 30 minutes from hospital',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-42': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-2-1',
+        label: 'indication',
+        reason: 'Bronchospasm secondary to asthma',
+      },
+      {
+        to: 'cpg-2-2',
+        label: 'indication',
+        reason: 'Bronchospasm secondary to COPD',
+      },
+      {
+        to: 'cpg-4-4',
+        label: 'indication',
+        reason: 'Prominent bronchospasm secondary to airway burns',
+      },
+      {
+        to: 'cpg-5-4',
+        label: 'indication',
+        reason: 'Prominent bronchospasm secondary to smoke inhalation',
+      },
+      {
+        to: 'cpg-4-5',
+        label: 'indication',
+        reason: 'Release syndrome following crush injury',
+      },
+      {
+        to: 'cpg-3-17',
+        label: 'indication',
+        reason: 'Known or suspected hyperkalaemia with ECG changes',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-43': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-4-5',
+        label: 'indication',
+        reason: 'Release syndrome following crush injury in an adult',
+      },
+      {
+        to: 'cpg-3-17',
+        label: 'indication',
+        reason:
+          'Known or suspected hyperkalaemia with severe ECG changes, or cardiac arrest secondary to it',
+      },
+      {
+        to: 'cpg-5-5',
+        label: 'indication',
+        reason: 'Suspected cyclic antidepressant poisoning with QRS prolongation',
+      },
+      {
+        to: 'cpg-4-10',
+        label: 'indication',
+        reason: 'Severe TBI and intubated with clinical signs of raised intracranial pressure',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-44': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-9-3',
+        label: 'indication',
+        reason: 'Neuromuscular blockade for rapid sequence intubation (RSI)',
+      },
+      {
+        to: 'cpg-3-17',
+        label: 'contraindication',
+        reason:
+          'Hyperkalaemia is strongly suspected: suxamethonium will cause a brief rise in potassium',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-45': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-4',
+        label: 'indication',
+        reason: 'STEMI when following the fibrinolytic pathway',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-46': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-1-18',
+        label: 'indication',
+        reason:
+          'Moderate to severe pain, particularly if an opiate and/or ketamine is not going to be administered',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-47': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-8-2',
+        label: 'indication',
+        reason: 'Postpartum haemorrhage',
+      },
+      {
+        to: 'cpg-4-23',
+        label: 'indication',
+        reason:
+          'Clinically significant bleeding or signs of hypovolaemia following trauma. Contraindicated: more than three hours after the time of injury',
+      },
+      {
+        to: 'cpg-12-15',
+        label: 'indication',
+        reason: 'Non-traumatic bleeding and shock is severe',
+      },
+      {
+        to: 'cpg-4-22',
+        label: 'indication',
+        reason: 'Cardiac arrest secondary to trauma',
+      },
+      {
+        to: 'cpg-12-14',
+        label: 'indication',
+        reason: 'Bleeding following tonsillectomy',
+      },
+      {
+        to: 'cpg-4-5',
+        label: 'indication',
+        reason: 'Crush injury',
+      },
+      {
+        to: 'cpg-12-3',
+        label: 'indication',
+        reason: 'Moderate to severe epistaxis, not controlled following one dose of adrenaline IN',
+      },
+      {
+        to: 'cpg-8-1',
+        label: 'indication',
+        reason: 'Antepartum haemorrhage if shock and/or bleeding is severe',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-49': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-6-2',
+        label: 'indication',
+        reason:
+          'Sepsis that appears to be from the soft tissues or a joint, with features indicating antibiotics, more than 30 minutes from hospital',
+      },
+      {
+        to: 'cpg-4-11',
+        label: 'indication',
+        reason: 'Compound fracture',
+      },
+      {
+        to: 'cpg-4-21',
+        label: 'indication',
+        reason: 'Large contaminated wound',
+      },
+      {
+        to: 'cpg-4-18',
+        label: 'indication',
+        reason: 'Following chest decompression',
+      },
+      {
+        to: 'cpg-4-19',
+        label: 'indication',
+        reason: 'Following amputation',
+      },
+      {
+        to: 'cpg-6-4',
+        label: 'indication',
+        reason:
+          'Cellulitis: a single dose if the patient is not being directly referred or transported to a medical facility',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-50': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-6',
+        label: 'indication',
+        reason:
+          'Cardiogenic pulmonary oedema and the patient is not rapidly improving with GTN SL and CPAP',
+      },
+      {
+        to: 'cpg-3-8',
+        label: 'contraindication',
+        reason: 'Ventricular tachycardia',
+      },
+      {
+        to: 'cpg-3-12',
+        label: 'contraindication',
+        reason: 'Heart rate less than 40/minute',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-51': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-5-8',
+        label: 'indication',
+        reason: 'Seizure that continues or recurs after two doses of parenteral midazolam',
+      },
+      {
+        to: 'cpg-4-10',
+        label: 'indication',
+        reason:
+          'Seizure activity associated with severe TBI, even if seizure activity has ceased following midazolam',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-52': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-10',
+        label: 'indication',
+        reason:
+          'Adults with moderate cardiovascular compromise as a result of atrial fibrillation, where the ventricular rate is predominantly greater than 130/minute',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-53': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-16',
+        label: 'indication',
+        reason:
+          'STEMI, in conjunction with the primary PCI pathway, when requested by the accepting clinician',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-6': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-2',
+        label: 'indication',
+        reason: 'Myocardial ischaemia',
+      },
+      {
+        to: 'cpg-3-16',
+        label: 'indication',
+        reason: 'STEMI',
+      },
+      {
+        to: 'cpg-3-4',
+        label: 'indication',
+        reason: 'STEMI',
+      },
+      {
+        to: 'cpg-8-3',
+        label: 'contraindication',
+        reason: 'Third trimester of pregnancy',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-7': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-3-12',
+        label: 'indication',
+        reason: 'Adults with bradycardia, particularly if the rhythm is narrow complex',
+      },
+      {
+        to: 'cpg-5-7',
+        label: 'indication',
+        reason: 'Organophosphate poisoning',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-8': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-4-5',
+        label: 'indication',
+        reason: 'Release syndrome following crush injury in adults',
+      },
+      {
+        to: 'cpg-3-17',
+        label: 'indication',
+        reason:
+          'Suspected hyperkalaemia with severe ECG changes, or cardiac arrest secondary to it',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
+  },
+  'cpg-14-9': {
+    at: 1797925739637,
+    tiles: [
+      {
+        to: 'cpg-6-3',
+        label: 'indication',
+        reason: 'Suspected meningococcal septicaemia',
+      },
+      {
+        to: 'cpg-6-2',
+        label: 'indication',
+        reason:
+          'Sepsis where cefazolin is not indicated, with features indicating antibiotics, more than 30 minutes from hospital',
+      },
+    ],
+    medicines: [],
+    notGiven: [],
   },
   'cpg-2-1': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-2-5',
@@ -2357,7 +3509,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-2-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-2-5',
@@ -2428,7 +3580,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-2-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-7',
@@ -2453,7 +3605,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-2-5': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-6',
@@ -2495,7 +3647,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-2-6': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-2-7',
@@ -2524,7 +3676,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-2-7': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-7-2',
@@ -2563,7 +3715,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-2-8': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-2-3',
@@ -2581,7 +3733,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-2-9': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-16',
@@ -2633,7 +3785,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-3-10': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-7',
@@ -2697,7 +3849,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-3-11': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-27',
@@ -2729,7 +3881,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-3-12': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-7',
@@ -2797,7 +3949,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-3-13': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-6',
@@ -2863,7 +4015,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-3-14': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-15',
@@ -2946,7 +4098,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-3-15': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-9-6',
@@ -3006,7 +4158,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-3-16': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-3',
@@ -3065,7 +4217,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-3-17': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-14',
@@ -3119,7 +4271,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-3-18': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-4',
@@ -3160,7 +4312,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-3-19': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-7',
@@ -3215,7 +4367,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-3-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-3',
@@ -3281,7 +4433,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-3-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-2',
@@ -3318,7 +4470,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-3-4': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-3',
@@ -3389,7 +4541,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-3-5': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-4',
@@ -3436,7 +4588,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-3-6': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-2-5',
@@ -3505,7 +4657,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-3-7': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-8',
@@ -3548,7 +4700,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-3-8': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-7',
@@ -3601,7 +4753,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-3-9': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-7',
@@ -3657,7 +4809,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-4-10': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-9-3',
@@ -3743,7 +4895,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-11': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -3787,7 +4939,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-12': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -3825,7 +4977,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-4-13': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -3867,7 +5019,7 @@ export const relatedReviewed = {
     },
   },
   'cpg-4-14': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -3896,7 +5048,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-15': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-27',
@@ -3937,7 +5089,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-16': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-4-17',
@@ -3979,7 +5131,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-17': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-4-16',
@@ -4005,7 +5157,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-18': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-27',
@@ -4047,7 +5199,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-19': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-4-23',
@@ -4076,7 +5228,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-4-10',
@@ -4119,7 +5271,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-20': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-5',
@@ -4158,7 +5310,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-4-21': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-4-11',
@@ -4191,7 +5343,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-22': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-4-23',
@@ -4224,7 +5376,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-23': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-4-2',
@@ -4275,7 +5427,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-4': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-1-18',
@@ -4364,7 +5516,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-4-5': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-17',
@@ -4412,7 +5564,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-4-9': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-10-2',
@@ -4456,7 +5608,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-5-1': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-5',
@@ -4527,7 +5679,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-5-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-6-2',
@@ -4569,7 +5721,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-5-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-7-3',
@@ -4611,7 +5763,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-5-4': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-2-1',
@@ -4677,7 +5829,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-5-5': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-3-14',
@@ -4773,7 +5925,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-5-6': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-5',
@@ -4846,7 +5998,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-5-7': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-10-3',
@@ -4901,7 +6053,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-5-8': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-3',
@@ -4953,7 +6105,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-6-10': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-7-1',
@@ -4994,7 +6146,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-6-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-12-16',
@@ -5054,7 +6206,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-6-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-7-2',
@@ -5117,7 +6269,7 @@ export const relatedReviewed = {
     ],
   },
   'cpg-6-4': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-6-2',
@@ -5146,7 +6298,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-6-6': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-6-9',
@@ -5177,7 +6329,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-6-7': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-6-2',
@@ -5196,7 +6348,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-6-8': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-2-6',
@@ -5221,7 +6373,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-6-9': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-6-3',
@@ -5240,7 +6392,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-7-1': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-7-2',
@@ -5271,7 +6423,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-7-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-7-1',
@@ -5309,7 +6461,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-7-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-8-6',
@@ -5347,7 +6499,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-8-1': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-8-3',
@@ -5380,7 +6532,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-8-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-8-6',
@@ -5425,7 +6577,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-8-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-8-8',
@@ -5468,7 +6620,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-8-4': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-5-3',
@@ -5506,7 +6658,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-8-5': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-8-1',
@@ -5533,7 +6685,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-8-6': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-7-3',
@@ -5574,7 +6726,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-8-7': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-7-3',
@@ -5605,7 +6757,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-8-8': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-8-3',
@@ -5630,7 +6782,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-9-2': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-9-3',
@@ -5664,7 +6816,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-9-3': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-9-4',
@@ -5730,7 +6882,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-9-4': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-9-3',
@@ -5781,7 +6933,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-9-6': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-9-7',
@@ -5832,7 +6984,7 @@ export const relatedReviewed = {
     notGiven: [],
   },
   'cpg-9-7': {
-    at: 1797924264254,
+    at: 1797925739637,
     tiles: [
       {
         to: 'cpg-9-6',

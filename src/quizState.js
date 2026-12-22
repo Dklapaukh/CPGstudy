@@ -64,7 +64,7 @@ let cachedAccess = null;
  * What the 1.1 table lets each level give: { levels, grantsByMedicine, rsiLevels,
  * lineOverrides } (see cardForLevel in practiceLevels.js).
  */
-function practiceLevelAccess() {
+export function practiceLevelAccess() {
   if (!cachedAccess) {
     const atpGuideline = guidelineById(ATP_GUIDELINE_ID);
     const table = atpGuideline ? readPracticeLevelTable(atpGuideline) : { levels: [], rows: [] };
