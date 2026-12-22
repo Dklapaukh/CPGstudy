@@ -8,6 +8,8 @@ import {
   usedInFor,
   isMedicinePage,
   reversalMedicines,
+  setHintText,
+  setRingLabel,
 } from '../src/relatedLists.js';
 
 const guidelines = [
@@ -66,4 +68,17 @@ test('a reversal line may name one medicine or several', () => {
   assert.deepEqual(reversalMedicines({ medicine: 'cpg-14-33' }), ['cpg-14-33']);
   assert.deepEqual(reversalMedicines({ medicine: ['a', 'b'] }), ['a', 'b']);
   assert.deepEqual(reversalMedicines(undefined), []);
+});
+
+test('the hint and ring label are worded for one tile or several', () => {
+  assert.equal(
+    setHintText(1, '14.33'),
+    'Finish this one to complete the 14.33 set. Tap + to add it to Learn next.',
+  );
+  assert.equal(
+    setHintText(5, '3.8'),
+    'Finish all 5 to complete the 3.8 set. Tap + to add one to Learn next.',
+  );
+  assert.equal(setRingLabel(0, 1), '0 of 1 related guideline done');
+  assert.equal(setRingLabel(1, 5), '1 of 5 related guidelines done');
 });

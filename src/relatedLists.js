@@ -56,6 +56,16 @@ export const usedInFor = (medicineId, reviewed, guidelines) =>
     )
     .map((guideline) => guideline.id);
 
+/** The card's hint under its heading, worded for one tile or several. Plain text: escape it. */
+export const setHintText = (total, number) =>
+  total === 1
+    ? `Finish this one to complete the ${number} set. Tap + to add it to Learn next.`
+    : `Finish all ${total} to complete the ${number} set. Tap + to add one to Learn next.`;
+
+/** The progress ring's spoken label: "0 of 1 related guideline done". */
+export const setRingLabel = (done, total) =>
+  `${done} of ${total} related guideline${total === 1 ? '' : 's'} done`;
+
 /** A reversal line's medicines as a list of ids: drafts may give one id or several. */
 export const reversalMedicines = (reversal) =>
   [].concat(reversal?.medicine || []).filter((id) => typeof id === 'string' && id);

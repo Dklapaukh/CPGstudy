@@ -15,6 +15,8 @@ import {
   isMedicinePage,
   reversalMedicines,
   notGivenTarget,
+  setHintText,
+  setRingLabel,
 } from '../relatedLists.js';
 
 export const RELATED_STATUS_TEXT = {
@@ -169,9 +171,8 @@ function setHeadHtml(guideline, tiles, context) {
   const done = shown.filter((tile) => context.statusOf(tile.to) === STATUS.COMPLETE).length;
   return `<div class="related-panel__title"><h2 id="related-heading">Related guidelines</h2>
       <span class="set-ring" style="--done:${done / shown.length}" role="img"
-        aria-label="${done} of ${shown.length} related guidelines done"><b>${done}/${shown.length}</b></span></div>
-    <p class="related-panel__hint">Finish all ${shown.length} to complete the ${escapeHtml(guideline.n)} set.
-      Tap + to add one to Learn next.</p>`;
+        aria-label="${setRingLabel(done, shown.length)}"><b>${done}/${shown.length}</b></span></div>
+    <p class="related-panel__hint">${escapeHtml(setHintText(shown.length, guideline.n))}</p>`;
 }
 
 /**

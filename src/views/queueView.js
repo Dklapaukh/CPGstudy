@@ -15,7 +15,7 @@ import { rankRelated } from '../related.js';
 import { getQueue } from '../queueState.js';
 import { relatedLinks } from '../../content/related.js';
 import { relatedReviewed } from '../../content/related-reviewed.js';
-import { reviewedListFor, usedInFor } from '../relatedLists.js';
+import { reviewedListFor, usedInFor, setHintText, setRingLabel } from '../relatedLists.js';
 import { reviewedPanelHtml, RELATED_STATUS_TEXT, RELATED_STATUS_CLASS } from './relatedMarkup.js';
 import { takeJustChanged, justChangedClass } from '../motion.js';
 import {
@@ -123,9 +123,8 @@ function relatedPanelHtml(guideline, queue) {
     <div class="related-panel__head"><p class="related-panel__eyebrow">Up next · because you read ${escapeHtml(guideline.n)}</p>${addAll}</div>
     <div class="related-panel__title"><h2 id="related-heading">Related guidelines</h2>
       <span class="set-ring" style="--done:${done / items.length}" role="img"
-        aria-label="${done} of ${items.length} related guidelines done"><b>${done}/${items.length}</b></span></div>
-    <p class="related-panel__hint">Finish all ${items.length} to complete the ${escapeHtml(guideline.n)} set.
-      Tap + to add one to Learn next.</p>
+        aria-label="${setRingLabel(done, items.length)}"><b>${done}/${items.length}</b></span></div>
+    <p class="related-panel__hint">${escapeHtml(setHintText(items.length, guideline.n))}</p>
     <ul class="related-list">${items.map((item, i) => relatedItemHtml(item, queue, i === 0)).join('')}</ul>
     </section>`;
 }
