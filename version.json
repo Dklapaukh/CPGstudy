@@ -147,6 +147,7 @@
     "src/sharedJobsState.js",
     "src/screenTrail.js",
     "src/skillPeople.js",
-    "src/mentoring/kept.js"
+    "src/mentoring/kept.js",
+    "icons/skills/laryngoscopy.png"
   ]
 }

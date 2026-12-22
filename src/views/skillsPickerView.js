@@ -11,11 +11,17 @@ import { skillKey } from '../skillsLog.js';
 import { drugChoices, drugById, doseLevel } from '../skillsLogState.js';
 import { skillsList, skillGroups } from '../../content/skills-log.js';
 
-/** One skill as a card: its name; pressed when chosen (tapping toggles). */
+/** A skill's picture (SK-AX), or '' until it has one; its alt is empty as the name is beside it. */
+const skillPictureHtml = (skill) =>
+  skill.picture
+    ? `<img class="skills-card-picture" src="icons/skills/${skill.id}.png" alt="" width="48" height="48">`
+    : '';
+
+/** One skill as a card: its picture and name; pressed when chosen (tapping toggles). */
 function skillCardHtml(skill, chosen) {
   const pressed = chosen.includes(skill.id);
   return `<li><button class="skills-card-button" type="button" data-action="skills-toggle-skill"
-    data-skill="${skill.id}" aria-pressed="${pressed}"><span>${escapeHtml(
+    data-skill="${skill.id}" aria-pressed="${pressed}">${skillPictureHtml(skill)}<span>${escapeHtml(
       skill.name,
     )}</span></button></li>`;
 }

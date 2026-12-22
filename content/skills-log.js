@@ -8,6 +8,7 @@
  *   level      the lowest practice level in 1.1 that may do it ('all' for every level)
  *   situational  true when its guideline only calls for it in some cases: left out when a verbal
  *              scenario fills in an entry, for the learner to add (SK-AU)
+ *   picture    true when it has a picture, icons/skills/<id>.png (SK-AX)
  * A skill's suggested practice target (SK-Z) is in practiceTargets below, in months.
  * The 1.1 rows come first, then everyday skills every level does (SK-O), then techniques the
  * guidelines describe (SK-AU).
@@ -31,6 +32,7 @@ export const skillsList = [
     guideline: 'cpg-2-3',
     group: 'airway',
     level: 'all',
+    picture: true,
   },
   { id: 'peep', name: 'PEEP', guideline: 'cpg-1-16', group: 'airway', level: 'all' },
   {
@@ -42,7 +44,13 @@ export const skillsList = [
   },
   { id: 'cpap', name: 'CPAP', guideline: 'cpg-2-5', group: 'airway', level: 'Paramedic' },
   { id: 'io', name: 'IO access', guideline: 'cpg-3-14', group: 'circulation', level: 'Paramedic' },
-  { id: 'iv', name: 'IV cannulation', guideline: '', group: 'circulation', level: 'Paramedic' },
+  {
+    id: 'iv',
+    name: 'IV cannulation',
+    guideline: '',
+    group: 'circulation',
+    level: 'Paramedic',
+  },
   {
     id: 'defib',
     name: 'Manual defibrillation',

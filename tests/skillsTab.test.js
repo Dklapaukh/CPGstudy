@@ -5,6 +5,7 @@
  */
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { startFakeBrowser, fakeAccountDatabase } from './fakeSupabaseBrowser.js';
 import {
   SIGNED_IN_BEFORE_KEY,
@@ -13,6 +14,8 @@ import {
   SYNC_DELAY_AFTER_EDIT_MS,
 } from '../src/constants.js';
 import { skillsList } from '../content/skills-log.js';
+
+const published = JSON.parse(readFileSync('version.json', 'utf8'));
 
 const ALEX = {
   email: 'alex@example.test',
@@ -140,7 +143,18 @@ test('skills are chosen on a page of cards by group, then stepped (SK-T)', async
     ],
   );
   assert.equal($$('.skills-group[open]').length, 0, 'the groups start folded (SK-AJ)');
-  assert.equal($$('.skills-cards svg').length, 0, 'the cards have no icons (SK-AU)');
+  assert.equal($$('.skills-cards svg').length, 0, 'the cards have no line icons (SK-AU)');
+  const pictured = skillsList.filter((skill) => skill.picture);
+  assert.deepEqual(
+    $$('.skills-card-picture').map((picture) => picture.getAttribute('src')),
+    pictured.map((skill) => `icons/skills/${skill.id}.png`),
+    'a picture for each skill that has one (SK-AX)',
+  );
+  pictured.forEach((skill) => {
+    const file = `icons/skills/${skill.id}.png`;
+    assert.ok(existsSync(file), `${file} exists`);
+    assert.ok(published.files.includes(file), `${file} is kept for offline use`);
+  });
   assert.equal($('.skills-form__title').textContent, 'Choose skills and techniques');
   assert.match($('[data-skill="valsalva"]').textContent, /Valsalva manoeuvre/);
   await tap($('[data-action="skills-toggle-skill"][data-skill="io"]'));
