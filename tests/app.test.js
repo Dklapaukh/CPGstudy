@@ -298,7 +298,7 @@ test('changing status and notes saves, then shows Saved', async () => {
   assert.match($('#marked-line').textContent, /^Marked done \d{1,2} \w{3} \d{4}$/);
   assert.equal($('.save-hint').hidden, true, 'no "Updated" or "Saved" under an empty note (UR-F)');
   assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
-  assert.ok($('.status-button--complete .mark-box__drawn'), 'Done carries a drawn tick');
+  assert.ok($('.status-button--complete .status-button__tick'), 'Done carries a drawn tick');
   assert.equal(
     $$('.status-button--complete[aria-pressed="true"]').length,
     1,

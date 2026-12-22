@@ -5,10 +5,11 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: To revisit and Done are coloured dots and plain buttons again, as before the tick and arrow boxes (DD-U).
 - 2026-12-22: After an answer in the Guideline quiz or Medicine test a strip shows the guideline's line; pull it up or tap
   it to read the page at that line (DD-N, DD-T, `src/guidelineLine.js`, `src/views/lineSheet.js`).
-- 2026-12-22: Tick and return-arrow boxes replace the coloured dots in the lists, and are on To revisit and Done and on
-  marked answers (DD-S); design decisions from prototype round 2 recorded (DD-O to DD-R).
+- 2026-12-22: Marked quiz answers carry a tick or cross box (DD-S); design decisions from prototype round 2
+  recorded (DD-O to DD-R).
 - 2026-12-22: New activity, Draw up the dose: choose the preparation, then pull a syringe to the adult dose;
   mixed or one medicine, misses come back, best score kept (feature 38, DU-A to DU-H, `docs/draw-up.md`).
 - 2026-12-22: Choosing skills: long names such as Cricothyroidotomy and Needle chest decompression stay inside their

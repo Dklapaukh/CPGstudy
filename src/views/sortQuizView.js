@@ -18,7 +18,7 @@ import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
 import { markOrderStyle } from './quizMarkup.js';
-import { TICK, CROSS } from './statusMark.js';
+import { TICK, CROSS } from './quizMarks.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 
 const app = document.getElementById('app');

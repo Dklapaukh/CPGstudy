@@ -10,7 +10,7 @@ import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate, plural } from '../logic.js';
 import { getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
-import { TICK, CROSS } from './statusMark.js';
+import { TICK, CROSS } from './quizMarks.js';
 import { MIXED_ROUND_SIZE, isRightPreparation, missText, doseText, amountAt } from '../drawUp.js';
 import {
   levelDoses,

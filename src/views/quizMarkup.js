@@ -5,12 +5,12 @@
  * On the editor page an optional `editing` argument makes each text box clickable and puts the
  * editor's box for changing it in place of the open one: { attrs(field, index), formFor(field,
  * index) }, `field` being a question field (questionEdits.js) and `index` its place in a list.
- * Depends on logic.js, practiceLevels.js, templates.js and statusMark.js.
+ * Depends on logic.js, practiceLevels.js, templates.js and quizMarks.js.
  */
 import { escapeHtml } from '../logic.js';
 import { levelsLabel } from '../practiceLevels.js';
 import { blockHtml } from './templates.js';
-import { TICK, CROSS } from './statusMark.js';
+import { TICK, CROSS } from './quizMarks.js';
 import { leadInLines } from '../guidelineQuizPlay.js';
 
 const BLANK = '____';

@@ -88,7 +88,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 | 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; all 179 lists approved as a group 22 Dec 2026 (RL-BO; medicine pages by indication and contraindication, RL-BP), on the preview, waiting for "release" |
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
-| 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (marks, the guideline's line) built on `dev` 22 Dec 2026, waiting for the owner on the preview; Phase 3 next |
+| 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 next |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-H, `docs/draw-up.md`); waiting for the owner on the preview (8.4 item 41) |
 
 ### 8.2 Decisions
@@ -142,10 +142,7 @@ says it is done.
 **New design direction (feature 37)**
 
 38. Done 22 Dec 2026: the owner tried prototype round 2 and answered (DD-O to DD-R).
-43. On the preview, on a phone (Phase 2, DD-S, DD-T): (a) mark a guideline To revisit and another Done:
-    the return arrow and the tick show on the buttons and in the list; (b) Guideline quiz: answer a
-    "Which number is right?" question, pull the yellow strip up, then back down; try a tap and the
-    phone's Back too; (c) the same in a Medicine test, once with a "tick all that apply" question.
+43. Done 23 Dec 2026: the owner tried Phase 2: likes the guideline's line; statuses go back to dots (DD-U).
 
 **Draw up the dose (feature 38)**
 
@@ -464,17 +461,19 @@ file's git history (commit 9099dc1):
   DD-J (how sure you are before the answer), drawn as Country's land.
 - DD-R (Claude, from DD-O): number questions in the Guideline quiz push up Handbook's cards, as Country
   is just for the Medicines quiz. Phase 2 started, as its two quizzes are Activities.
-- DD-S (Claude, from DD-C, built): one set of marks, a box that is empty, holds a return arrow (To
-  revisit) or a tick (Done), replaces the coloured dots in the list and Learn next and is on the
-  To revisit and Done buttons. Quiz answers use the same box with a tick (right) or a cross (wrong);
-  the return arrow only ever means To revisit.
+- DD-S (Claude, from DD-C, built): quiz answers use one box, with a tick (right) or a cross (wrong), and it is
+  the box to tick in the Medicine test. Its use for statuses was rolled back (DD-U).
 - DD-T (Claude, for DD-N, built): the strip shows after every question with choices in the Guideline quiz
   and every Medicine test question, right or wrong. Not after an ordering round, which already
   shows the guideline's order. On "tick all that apply" it leads with a point that was missed, and
   the page marks every right one. No strip when an editor's words are not on the page.
+  The owner, 23 Dec 2026: "I like the guideline line in the quizzes".
+- DD-U (owner, 23 Dec 2026): "roll the complete/ needing review check boxes back to the previous": To
+  revisit and Done are coloured dots in the lists again, and the buttons are as before (MO-C).
 
 **Rejected, and why**
 
+- Tick and return-arrow boxes for To revisit and Done (DD-U, tried on the preview).
 - Kit bag, Strip and The pair (DD-O); moving parts beside regular lists: the page edges, dial, hills,
   zip and strip (DD-P). Instrument: not chosen for any screen so far; its syringe is feature 38.
 
@@ -487,8 +486,8 @@ file's git history (commit 9099dc1):
 **Phases (agreed by the owner 22 Dec 2026, with DD-E)**
 
 1. **Prototype round 2** (the artifact only). Done 22 Dec 2026 (DD-O to DD-R).
-2. **See the line and clear marks** (first app change). Built on `dev` 22 Dec 2026 (DD-S, DD-T), waiting for the
-   owner on the preview (8.4 item 43).
+2. **See the line and clear marks** (first app change). Built on `dev` 22 Dec 2026 and
+   accepted 23 Dec 2026, without the status boxes (DD-S to DD-U).
 3. **Push up to answer** (next): number questions (Handbook's cards), the Medicines quiz push
    (Country's land), "Answer by" and the changed motion rule (DD-H to DD-M, DD-Q, DD-R).
 4. **The looks and CPG colours**, in light and dark: Handbook for Activities, Country for the Medicines
@@ -629,8 +628,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
     by staff. Tables added to Supabase 21 Dec 2026 (8.4 item 31). Waiting for the owner's check on the
     preview (8.4 item 32). Possible later: a QR code for the run code (CS-C), changing a written scenario.
 
-11. New design direction (feature 37, 8.6): Phase 2 (the marks and the guideline's line) built on `dev`
-    22 Dec 2026, waiting for the owner on the preview (8.4 item 43). Phase 3 (push up to answer) next;
+11. New design direction (feature 37, 8.6): Phase 2 (the guideline's line) is on `dev`, accepted by the
+    owner 23 Dec 2026. Phase 3 (push up to answer) next;
     the looks of Skills and Mentoring are chosen before Phase 4 (8.3).
 12. Draw up the dose (feature 38, `docs/draw-up.md`): built on `dev` 22 Dec 2026; waiting for the owner on
     the preview (8.4 items 41 and 42) and "release".

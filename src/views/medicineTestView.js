@@ -10,7 +10,7 @@ import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { quizMedicines, getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
-import { TICK, CROSS, tickBoxHtml } from './statusMark.js';
+import { TICK, CROSS, tickBoxHtml } from './quizMarks.js';
 import { lineSheetHtml } from './lineSheet.js';
 import { TEST_KIND, isRightAnswer, answeredPage } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore, medicineTestOptions } from '../medicineTestState.js';

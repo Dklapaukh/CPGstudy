@@ -16,7 +16,6 @@ import { getQueue } from '../queueState.js';
 import { relatedLinks } from '../../content/related.js';
 import { relatedReviewed } from '../../content/related-reviewed.js';
 import { setHintText, setRingLabel } from '../relatedLists.js';
-import { statusMarkHtml } from './statusMark.js';
 import { reviewedPanelHtml, RELATED_STATUS_TEXT, RELATED_STATUS_CLASS } from './relatedMarkup.js';
 import { takeJustChanged, justChangedClass } from '../motion.js';
 import {
@@ -32,6 +31,16 @@ import { guidelinePickerHtml } from './guidelinePickerView.js';
 const app = document.getElementById('app');
 
 const STATUS_TEXT = RELATED_STATUS_TEXT;
+const STATUS_DOT_CLASS = {
+  [STATUS.INCOMPLETE]: '',
+  [STATUS.REVIEW]: ' status-dot--review',
+  [STATUS.COMPLETE]: ' status-dot--complete',
+};
+
+/** The coloured dot for a status. */
+function statusDotHtml(status) {
+  return `<i class="status-dot${STATUS_DOT_CLASS[status]}"></i>`;
+}
 
 /** A guideline's reviewed list, or null when it keeps the automatic five (RL-AZ). */
 const reviewedList = (guideline) => relatedReviewed[guideline.id] || null;
@@ -147,7 +156,7 @@ function queueItemHtml(item) {
   const tick = item.done ? '<span class="queue-item__tick">✓ Done</span>' : '';
   const arrived = takeJustChanged(`queue-added:${item.id}`) ? ' queue-item--just-added' : '';
   return `<li class="queue-item${arrived}"><a class="queue-item__link" href="#${escapeHtml(item.id)}">
-    ${statusMarkHtml(status)}<span><b>${escapeHtml(guideline.t)}</b>
+    ${statusDotHtml(status)}<span><b>${escapeHtml(guideline.t)}</b>
     <small>CPG EAS ${guideline.n} · ${STATUS_TEXT[status]}</small></span></a>${tick}
     <button class="queue-remove-button" type="button" data-action="remove-from-queue"
       data-id="${escapeHtml(item.id)}"

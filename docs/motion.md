@@ -102,7 +102,6 @@ whole guideline or medicine, never a shortened one (UX-A, in `guideline-quiz.md`
   (200 ms) and Complete draws a tick that stays while it is selected. With no notes yet, Review
   still opens the notes box with the keyboard ("a review implies something needs to be
   recorded"); Complete shows an "Add a note?" button instead, hidden once a note is typed.
-  Since 22 Dec 2026 both buttons carry their mark, faint until pressed and then drawn (DD-S).
 - MO-D (item 11, owner 8 Dec 2026): Add to Learn next reads "✓ Added" with a small bump; the home
   card's "n of 5" bumps once the next time it is shown (the count is not on the guideline page).
 - MO-E (items 12, 13, owner 8 Dec 2026): Show answer turns the Medicines quiz card over (the

@@ -11,8 +11,6 @@
   --colour-green: #0b7a5a;
   --colour-green-soft: #ddf5ea;
   --colour-review: #9a4a00;
-  /* The return arrow of To revisit on the page (the dark theme needs a lighter one). */
-  --colour-revisit-text: #9a4a00;
   --colour-control: #e1e8e5;
   /* Green for text and outlines (the dark theme needs a lighter one). */
   --colour-accent-text: #0b7a5a;
@@ -1247,7 +1245,6 @@ a.quiz-link--bottom {
   --colour-wrong-soft: #3b1f1d;
   --colour-danger-text: #ff8a80; /* 7.5:1 on the dark card */
   --colour-accent-text: #4cc38a;
-  --colour-revisit-text: #f3a35c;
   --family-medicines-soft: #2c2343;
   --family-medicines-text: #c3a5ff;
   --family-guidelines-soft: #1b2a42;
@@ -1485,13 +1482,29 @@ details.section-group > summary .section-count {
   white-space: nowrap;
   border: 0;
 }
-/* The marks (DD-S, views/statusMark.js): an empty box, a return arrow or a tick, drawn in the
-   colour of the text; the words beside it say the same. */
+.status-dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #9aa19d;
+  margin-top: 0.2rem;
+}
+.status-dot--complete {
+  background: var(--colour-green);
+  border-color: var(--colour-green);
+}
+.status-dot--review {
+  background: var(--colour-review);
+  border-color: var(--colour-review);
+}
+/* The boxes of the quizzes (DD-S, views/statusMark.js): one to tick, and a tick or cross on a
+   marked answer, which is the size of the words and takes their colour. */
 .mark-box {
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
-  color: var(--colour-muted);
+  color: var(--colour-accent-text);
   fill: none;
   stroke: currentColor;
   stroke-width: 2.4;
@@ -1502,16 +1515,9 @@ details.section-group > summary .section-count {
   stroke-width: 1.8;
 }
 .mark-box--empty {
+  color: var(--colour-muted);
   opacity: 0.7;
 }
-.mark-box--complete {
-  color: var(--colour-accent-text);
-}
-.mark-box--review {
-  color: var(--colour-revisit-text);
-}
-/* On a button or beside an answer the mark is the size of the words and takes their colour. */
-.mark-box--button,
 .mark-box--tick,
 .mark-box--cross {
   width: 1.35em;
@@ -1636,23 +1642,29 @@ details.section-group > summary .section-count {
   background-size: 100% 100%;
   color: #fff;
 }
-/* The mark on To revisit and Done: its symbol is faint until the button is pressed, then drawn
-   in full after the fill (MO-C). It also says which is chosen without relying on colour. */
-.mark-box--button {
-  margin-right: 0.4em;
-}
-.mark-box__faint {
-  opacity: 0.35;
-}
-.mark-box__drawn {
+/* The tick on Complete: no width until pressed, then it opens and is drawn, after the fill.
+   It also says "done" without relying on colour. */
+.status-button__tick {
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  opacity: 0; /* a round line end would show as a dot before it is drawn */
-  transition: stroke-dashoffset var(--motion-quick) var(--motion-ease) var(--motion-quick);
+  transition:
+    width var(--motion-quick) var(--motion-ease),
+    margin var(--motion-quick) var(--motion-ease),
+    stroke-dashoffset var(--motion-quick) var(--motion-ease) var(--motion-quick);
 }
-.status-button[aria-pressed='true'] .mark-box__drawn {
+.status-button[aria-pressed='true'] .status-button__tick {
+  width: 1.1em;
+  margin-right: 0.3em;
   stroke-dashoffset: 0;
-  opacity: 1;
 }
 /* "Add a note": the notes box stays closed behind it until there is a note (UR-E). */
 .note-prompt {

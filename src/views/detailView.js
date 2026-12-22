@@ -29,7 +29,6 @@ import {
   SCENARIO_LINKS_SHOWN,
 } from '../constants.js';
 import { tabBarHtml } from './tabBar.js';
-import { buttonMarkHtml } from './statusMark.js';
 import { scenarioHref, foldHtml } from './scenarioMarkup.js';
 
 const app = document.getElementById('app');
@@ -42,6 +41,11 @@ const STATUS_BUTTONS = [
   [STATUS.COMPLETE, 'complete', 'Done'],
 ];
 
+// The tick drawn on the Complete button when it is pressed (plan 14 item 10). pathLength lets
+// the CSS draw it with stroke-dashoffset whatever the path's real length.
+const COMPLETE_TICK_SVG = `<svg class="status-button__tick" viewBox="0 0 24 24" aria-hidden="true"
+  focusable="false"><path pathLength="100" d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+
 /** True when the guideline quiz has a play for this guideline (treatment guidelines only). */
 const hasGuidelineQuiz = (guidelineId) =>
   quizzedGuidelines().some((quizzed) => quizzed.id === guidelineId);
@@ -52,7 +56,7 @@ function statusButtonsHtml(currentStatus) {
     ([code, name, text]) => `<button class="status-button status-button--${name}"
       type="button" data-action="set-status" data-status="${code}"
       aria-pressed="${currentStatus === code}"
-      >${buttonMarkHtml(code)}${text}</button>`,
+      >${code === STATUS.COMPLETE ? COMPLETE_TICK_SVG : ''}${text}</button>`,
   ).join('');
   return `<div class="status-buttons status-buttons--bottom" role="group"
     aria-label="Status">${buttons}</div>`;
