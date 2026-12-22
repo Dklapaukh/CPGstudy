@@ -21,6 +21,7 @@ import { liveSets, SCENARIO_SETS_EDIT_ID } from '../scenarioSets.js';
 import { QUIZ_SECTION_NAME, MENTOR_CODE_MESSAGES, MAX_QUEUE_SIZE } from '../constants.js';
 import { debriefGuidelines } from '../debriefLog.js';
 import { askFirst } from '../askFirst.js';
+import { noteScreen, goBackTo } from '../screenTrail.js';
 import { readAllRows, changeRows, callDatabaseFunction, loadProfileName } from '../supabaseData.js';
 import {
   startStaffGoogleSignIn,
@@ -37,6 +38,7 @@ import { progressCards, scenarioLists, scenarioLevel } from './overview.js';
 import { pageHtml, sectionsFor, SUMMARY_SECTION } from './view.js';
 import { stepRowHtml } from './forms.js';
 import { problemHtml } from './markup.js';
+import { readKept, keepSpace } from './kept.js';
 import { newSections, pairRecord, withSectionSeen, readSeen, keepSeen } from './seen.js';
 
 const PAIR_STORAGE_KEY = 'mentoring-pair';
@@ -70,6 +72,7 @@ const state = {
   itemsFor: '', // the key of the pair whose items those are
   cards: null, // the Overview's progress cards once loaded
   scenarios: null, // the Scenarios section's { run, notRun } once loaded
+  progressRows: [], // the rows the progress is worked out from, kept with the space
   tracker: null, // the mentee's tracker once loaded, for the scenario level (MS-U)
   scenarioLevel: '', // the level chip picked in Scenarios, or '' for the mentee's own
   progressMessage: '',
@@ -166,6 +169,9 @@ async function loadAll() {
   state.isLoading = true;
   state.message = '';
   render();
+  // The pair open last time is read together with the links, not after them (MS-AG).
+  const expected = currentPair();
+  const early = expected && { key: expected.key, reading: readSpace(expected) };
   const result = await staffTry(() =>
     readAllRows('rpc/my_mentor_links?select=person,name,relation&order=name'),
   );
@@ -182,21 +188,52 @@ async function loadAll() {
   });
   if (!currentPair()) state.pairKey = rememberedPairKey() || (state.pairs[0] || {}).key || '';
   render();
-  if (currentPair()) await loadSpace();
+  if (currentPair()) await loadSpace(early);
 }
 
-/** Reads the open pair's items and the mentee's progress, then redraws. */
-async function loadSpace() {
+/** Reads a pair's items and the mentee's progress rows together: [items, progress], see staffTry. */
+const readSpace = (pair) => Promise.all([loadItems(pair), readProgress(pair)]);
+
+/**
+ * Shows the open pair's space once read, and keeps it for coming back (MS-AG). `early` is a read
+ * already under way, { key, reading }, used when it is for this pair. What is shown stays until
+ * the new arrives, unless it was another pair's.
+ */
+async function loadSpace(early) {
   const pair = currentPair();
-  state.cards = null;
-  state.scenarios = null;
-  state.tracker = null;
-  state.scenarioLevel = '';
-  state.progressMessage = '';
-  const [items] = await Promise.all([loadItems(pair), loadProgress(pair)]);
+  if (state.itemsFor !== pair.key) {
+    Object.assign(state, { cards: null, scenarios: null, tracker: null, scenarioLevel: '' });
+  }
+  const isEarly = Boolean(early) && early.key === pair.key;
+  const [items, progress] = await (isEarly ? early.reading : readSpace(pair));
+  if (currentPair()?.key !== pair.key) return; // another person was picked meanwhile
+  state.progressMessage = progress.ok ? '' : PROGRESS_FAILED;
+  if (progress.ok) showProgress(pair, progress.reply);
   if (items.ok) Object.assign(state, { items: items.reply, itemsFor: pair.key });
   else showFailure(items);
+  if (items.ok && progress.ok) keepOpenSpace();
   render();
+}
+
+/** Keeps the links and the open pair's space for coming back to the page. */
+const keepOpenSpace = () =>
+  keepSpace(signedInUserId(), {
+    pairs: state.pairs,
+    itemsFor: state.itemsFor,
+    items: state.items,
+    rows: state.progressRows,
+  });
+
+/** Shows the space kept from the last visit in this tab, if there is one for this account. */
+function showKeptSpace() {
+  const kept = isSignedIn() ? readKept(signedInUserId()) : null;
+  if (!kept) return;
+  state.pairs = kept.pairs;
+  state.pairKey = rememberedPairKey() || (state.pairs[0] || {}).key || '';
+  const pair = currentPair();
+  if (!pair || kept.itemsFor !== pair.key) return;
+  Object.assign(state, { items: kept.items, itemsFor: kept.itemsFor });
+  showProgress(pair, kept.rows);
 }
 
 /** The pair's items, oldest first. */
@@ -208,22 +245,25 @@ const loadItems = (pair) =>
     ),
   );
 
-/** The mentee's progress cards: a mentor reads them as the manager page does; a mentee their own. */
-async function loadProgress(pair) {
+/** The mentee's progress rows: a mentor reads them as the manager page does; a mentee their own. */
+function readProgress(pair) {
   const columns = 'select=user_id,id,s,n,t';
   const address = pair.isMentor
     ? `rpc/viewer_entries?${columns}&user_id=eq.${pair.menteeId}`
     : `entries?${columns}`;
-  const result = await staffTry(() => readAllRows(address));
-  if (!result.ok) {
-    state.progressMessage = PROGRESS_FAILED;
-    return;
-  }
+  return staffTry(() => readAllRows(address));
+}
+
+/** Works out the progress cards and scenario lists from the mentee's rows. */
+function showProgress(pair, rows) {
   const person = { id: pair.menteeId, name: '' };
-  const [tracker] = statsFromSupabase([person], result.reply, []).trackers;
-  state.tracker = tracker;
-  state.cards = progressCards(tracker, content());
-  state.scenarios = scenarioLists(tracker, content().scenarios);
+  const [tracker] = statsFromSupabase([person], rows, []).trackers;
+  Object.assign(state, {
+    progressRows: rows,
+    tracker,
+    cards: progressCards(tracker, content()),
+    scenarios: scenarioLists(tracker, content().scenarios),
+  });
 }
 
 /** Runs one change to the database, then reloads the items. Returns true when it worked. */
@@ -240,6 +280,7 @@ async function saveChange(work) {
   const pair = currentPair();
   const items = await loadItems(pair);
   if (items.ok) Object.assign(state, { items: items.reply, itemsFor: pair.key });
+  if (items.ok) keepOpenSpace();
   render();
   return true;
 }
@@ -346,13 +387,21 @@ async function addToLearn(debriefId, who) {
   render();
 }
 
-/** Opens a section and keeps it in the address, so Back and reloading return to it. */
-function openSection(sectionId) {
-  state.section = isKnownSection(currentPair(), sectionId) ? sectionId : 'overview';
+/** Shows the section named in the address. */
+function showSection() {
+  const section = sectionFromAddress();
+  // Before the pairs are read nothing is known: kept, and checked when it is drawn.
+  state.section = !currentPair() || isKnownSection(currentPair(), section) ? section : 'overview';
   Object.assign(state, { editing: '', adding: '', answering: '', problems: {} });
-  history.replaceState(null, '', `#${state.section}`);
+  noteScreen();
   render();
   window.scrollTo(0, 0);
+}
+
+/** Opens a section as a screen of its own, so the phone's Back returns to the one before (NV-R). */
+function openSection(sectionId) {
+  if (sectionId !== sectionFromAddress()) history.pushState(null, '', `#${sectionId}`);
+  showSection();
 }
 
 /**
@@ -437,6 +486,7 @@ const ACTIONS = {
   print: () => window.print(), // the summary (MS-AE): print it, or save it as a PDF
   'staff-google': startStaffGoogleSignIn,
   section: (element) => openSection(element.dataset.section),
+  home: () => goBackTo('mentoring.html'), // "‹ Home", back to the Overview
   add: (element) => {
     if (element.dataset.section) openSection(element.dataset.section);
     Object.assign(state, {
@@ -512,7 +562,7 @@ app.addEventListener('change', (event) => {
   render();
   loadSpace();
 });
-window.addEventListener('hashchange', () => openSection(sectionFromAddress()));
+window.addEventListener('hashchange', showSection);
 // Coming back to the page (from the study app or another app) reads the space again, so the
 // other person's changes show without a Refresh button; not while a form is open (MS-I).
 document.addEventListener('visibilitychange', () => {
@@ -522,10 +572,12 @@ document.addEventListener('visibilitychange', () => {
 });
 
 state.section = sectionFromAddress();
+noteScreen();
 applyTheme();
 listenForPasswordToggles();
 takeGoogleReturn().then((message) => {
   state.message = message;
+  showKeptSpace();
   render();
   if (isSignedIn()) loadAll();
 });

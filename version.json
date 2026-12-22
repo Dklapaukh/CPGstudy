@@ -141,13 +141,12 @@
     "src/mentoring/seen.js",
     "src/mentoring/summary.js",
     "src/mentoring/view.js",
-    "src/learningLog.js",
-    "src/learningLogState.js",
-    "src/learningEvents.js",
-    "src/views/learningLogView.js",
     "src/views/skillsExtrasView.js",
     "src/views/skillsHomeView.js",
     "src/sharedJobs.js",
-    "src/sharedJobsState.js"
+    "src/sharedJobsState.js",
+    "src/screenTrail.js",
+    "src/skillPeople.js",
+    "src/mentoring/kept.js"
   ]
 }

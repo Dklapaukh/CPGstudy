@@ -147,8 +147,7 @@ const tryAgain = (view) =>
 const homeLinkHtml = (sectionId) =>
   sectionId === 'overview'
     ? ''
-    : `<button class="ms-home-link" type="button" data-action="section"
-    data-section="overview">‹ Home</button>`;
+    : `<button class="ms-home-link" type="button" data-action="home">‹ Home</button>`;
 
 /**
  * A small round "+" that adds an item of `kind` in its section; for a debrief, a link to the

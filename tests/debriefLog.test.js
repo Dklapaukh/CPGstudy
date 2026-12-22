@@ -19,6 +19,7 @@ import {
   debriefAddress,
   bodiesDiffer,
 } from '../src/debriefLog.js';
+import { newDoer } from '../src/skillPeople.js';
 import { syncedRecord, skillActivity, logEntriesFrom } from '../src/skillsLog.js';
 import { STORABLE_ENTRY_ID, DEBRIEF_ENTRY_PREFIX } from '../src/constants.js';
 
@@ -33,8 +34,13 @@ const draft = () => ({
   at: AT,
   crew: 'offsider',
   skills: [
-    { id: 'iv', attempts: 2, success: true, complication: 'tissued', level: 'supervised' },
-    { id: 'ecg', attempts: 1, success: true, complication: '', level: '' },
+    {
+      id: 'iv',
+      complication: 'tissued',
+      doers: [{ who: MENTEE, by: 'me', attempts: 2, success: true }],
+      witnesses: [],
+    },
+    { id: 'ecg', complication: '', doers: [newDoer('me')], witnesses: [MENTEE] },
   ],
   meds: [],
   guidelines: [{ id: 'cpg-1', deviated: false, why: '' }],
@@ -44,10 +50,7 @@ const draft = () => ({
 
 /** The debrief row as the mentoring space keeps it. */
 function debriefItem(overrides = {}) {
-  const log = debriefLog(syncedRecord(draft()), {
-    writerSide: 'mentor',
-    doneBy: ['other', 'me'],
-  });
+  const log = debriefLog(syncedRecord(draft()), { writerSide: 'mentor', skills: draft().skills });
   return {
     id: ITEM_ID,
     kind: 'debrief',
@@ -79,8 +82,11 @@ test('the log keeps who was on care and who did each skill, no job titles (SK-AK
   assert.equal(body.log.onCare, 'mentee', 'the writer was the offsider');
   assert.equal('roles' in body.log, false);
   assert.deepEqual(
-    body.log.skills.map((skill) => skill.by),
-    ['mentee', 'mentor'],
+    body.log.skills.map(({ doers, witnesses }) => [doers[0].who, doers[0].by, witnesses]),
+    [
+      ['mentee', 'mentor', []],
+      ['mentor', '', ['mentee']],
+    ],
   );
   assert.deepEqual(body.guidelines, ['cpg-1'], 'the guidelines used');
   assert.deepEqual(body.log.learn, ['cpg-1', 'cpg-5'], 'the guidelines to learn (SK-AL)');
@@ -125,8 +131,9 @@ test('each person’s entry: skills they did as written, the other’s supervise
   assert.equal(mentor.skills[1].level, undefined, 'the 12-lead the mentor did, as written');
   assert.equal(mentor.debrief.confirmed, undefined, 'only a mentee’s entry is confirmed');
   const activity = skillActivity([mentor]);
-  assert.equal(activity.iv.counts.supervised, 1, 'supervising counts apart (SK-X)');
-  assert.equal(activity.ecg.counts.job, 1);
+  assert.equal(activity.iv.lastUsed, 0, 'supervising is not using it (SK-AW)');
+  assert.equal(activity.iv.lastReal, AT, 'but it needs no refresh');
+  assert.equal(activity.ecg.lastUsed, AT);
   assert.equal(entryFromDebrief({ ...item, body: { date: '2026-12-01' } }, MENTEE), null);
 });
 
@@ -135,6 +142,21 @@ test('the roles of a debrief saved before AC-J are not a shared change; anything
   const roleOnly = { ...body, log: { ...body.log, roles: { mentor: 'paramedic', mentee: 'icp' } } };
   assert.equal(bodiesDiffer(body, roleOnly), false);
   assert.equal(bodiesDiffer(body, { ...body, notes: [] }), true);
+});
+
+test('a debrief saved before SK-AW reads the same, and opening it is not a change', () => {
+  const { body } = debriefItem();
+  const older = {
+    ...body,
+    log: {
+      ...body.log,
+      skills: [
+        { id: 'iv', attempts: 2, success: true, complication: 'tissued', by: 'mentee' },
+        { id: 'ecg', attempts: 1, success: true, complication: '', by: 'mentor' },
+      ],
+    },
+  };
+  assert.equal(bodiesDiffer(older, body), false);
 });
 
 test('a debrief is confirmed only when the mentor saved it last (SK-AE, SK-AK)', () => {
@@ -192,8 +214,11 @@ test('the form opens a debrief from its writer’s or the other side; older ones
   const fields = debriefFormFields(debriefItem(), MENTEE);
   assert.equal(fields.crew, 'oncare');
   assert.deepEqual(
-    fields.skills.map((skill) => skill.by),
-    ['me', 'other'],
+    fields.skills.map((skill) => [skill.doers[0].who, skill.doers[0].by]),
+    [
+      ['me', MENTOR],
+      [MENTOR, ''],
+    ],
   );
   assert.equal(fields.at, AT);
   const older = {

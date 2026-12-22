@@ -28,11 +28,11 @@ import {
 import { renderQueueScreen, refreshQueueViews } from './views/queueView.js';
 import { renderActivities } from './views/activitiesView.js';
 import { renderSkills, renderSkillForm } from './views/skillsView.js';
+import { skillsPageOf, isSkillsShowing } from './views/skillsHomeView.js';
 import { startDraft } from './skillsLogState.js';
 import { loadSkillChecksOnce, openDebriefScreen } from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
-import { routeLearning } from './learningEvents.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
@@ -60,9 +60,6 @@ import {
   ACTIVITIES_HASH,
   SKILLS_HASH,
   SKILL_LOG_HASH,
-  LEARNING_HASH,
-  LEARNING_FORM_HASH,
-  LEARNING_DEBRIEF_HASH,
   SKILLS_DEBRIEF_HASH,
   MENTORING_DEMO_HASH,
   TAB,
@@ -71,13 +68,14 @@ import {
   FROM_QUERY,
 } from './constants.js';
 import { askFirst } from './askFirst.js';
+import { noteScreen, openLayer, forgetLayers } from './screenTrail.js';
 
 const app = document.getElementById('app');
 
 /** Removes the # part of the address without adding a history step. */
 function clearHash() {
   try {
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState(history.state, '', location.pathname + location.search);
   } catch {
     // Some browsers refuse this (for example a sandboxed page). The address just keeps its #.
   }
@@ -94,6 +92,15 @@ export function showLogin(message, typedValue) {
   const backLabel = state.trackerKey ? state.label : null;
   renderSignIn(message, typedValue, backLabel);
   if (message) window.scrollTo(0, 0); // the message is at the top; on a phone it can be off screen
+}
+
+// The sign-in and Make an account screens have no address: a layer over the open tracker (the demo).
+export const SIGN_IN_LAYER = 'sign-in';
+
+/** Shows sign-in or Make an account over the open tracker, so Back returns to it. */
+export function showOverTracker(show) {
+  if (state.trackerKey) openLayer(SIGN_IN_LAYER, returnToTracker);
+  show();
 }
 
 /** Goes back from the sign-in screen to the tracker (the demo) that is still open. */
@@ -136,7 +143,6 @@ function clearOpenTracker() {
   state.skillDraft = null;
   state.skillChecks = null;
   state.debriefNames = {};
-  state.learningDraft = null;
   clearSavedSession();
 }
 
@@ -192,7 +198,7 @@ function takeRunFor(address) {
   const [id, mentee] = address.split(RUN_FOR_MARKER);
   if (mentee === undefined) return id;
   state.runFor = { scenarioHash: id, mentee };
-  history.replaceState(null, '', `${location.pathname}${location.search}#${id}`);
+  history.replaceState(history.state, '', `${location.pathname}${location.search}#${id}`);
   return id;
 }
 
@@ -204,7 +210,7 @@ function takeFromMentoring() {
   const params = new URLSearchParams(location.search);
   if (params.get(FROM_QUERY) !== TAB.MENTORING) return;
   state.homeTab = TAB.MENTORING;
-  history.replaceState(null, '', `${location.pathname}${location.hash}`);
+  history.replaceState(history.state, '', `${location.pathname}${location.hash}`);
 }
 
 /** Shows the list or the guideline named in the web address. */
@@ -213,6 +219,7 @@ export function route() {
   applyAutoReview(); // Complete guidelines past the "mark for review after" days
   takeFromMentoring();
   const id = takeRunFor(location.hash.slice(1));
+  noteScreen();
   const index = guidelines.findIndex((guideline) => guideline.id === id);
   const scenario = scenarioFromHash(id);
   keepScenarioReturn(id, scenario);
@@ -228,8 +235,9 @@ export function route() {
     state.homeTab = TAB.ACTIVITIES;
     renderActivities();
     window.scrollTo(0, 0);
-  } else if (id === SKILLS_HASH) {
+  } else if (id === SKILLS_HASH || id.startsWith(`${SKILLS_HASH}/`)) {
     state.homeTab = TAB.SKILLS;
+    state.skillsPage = skillsPageOf(id);
     renderSkills();
     loadSkillChecksOnce(); // which entries a mentor confirmed (SK-AE)
     syncDebriefs(redrawAfterDebriefs); // debriefs written by the other person (SK-AK)
@@ -237,9 +245,6 @@ export function route() {
     window.scrollTo(0, 0);
   } else if (id.startsWith(`${SKILLS_DEBRIEF_HASH}/`)) {
     openDebriefScreen(id); // a debrief opened from the mentoring page (SK-AK)
-    window.scrollTo(0, 0);
-  } else if (id === LEARNING_HASH || id === LEARNING_FORM_HASH || id === LEARNING_DEBRIEF_HASH) {
-    routeLearning(id);
     window.scrollTo(0, 0);
   } else if (id === SKILL_LOG_HASH) {
     // A form opened by its address alone (a reload, a shared link) starts a new entry.
@@ -298,7 +303,6 @@ function loadTracker(key, label, remoteEntries, isAccount) {
   state.skillDraft = null;
   state.skillChecks = null;
   state.debriefNames = {};
-  state.learningDraft = null;
   state.pendingChanges = {};
   state.fullSyncDone = false;
   saveSession();
@@ -336,6 +340,7 @@ function restoreUnsentChanges(userId) {
 export function enterTracker(keepAddress = false) {
   state.accountSetup = null;
   state.screen = SCREEN.TRACKER;
+  forgetLayers(); // the sign-in screen's
   state.syncInProgress = false;
   state.lastSyncFailed = false;
   if (!keepAddress) clearHash();
@@ -349,7 +354,7 @@ export function enterTracker(keepAddress = false) {
 /** After the debriefs are read (SK-AK): the Skills home again if it shows, else the tab bar. */
 export function redrawAfterDebriefs() {
   if (state.screen !== SCREEN.TRACKER) return;
-  if (location.hash === `#${SKILLS_HASH}`) renderSkills();
+  if (isSkillsShowing()) renderSkills();
   else refreshTabBar();
 }
 
@@ -370,19 +375,23 @@ export async function signOut(message) {
   showLogin(keep ? `${message} ${MESSAGES.UNSENT_KEPT}` : message);
 }
 
+// Screens a background sync leaves alone (see refreshScreen).
+const REDRAW_EXEMPT =
+  '.settings-screen, .scenario-screen, .sort-quiz-screen, .skills-form, .skills-skill-page';
+
 /** Redraws after new data arrived, without losing typing, focus or scroll position. */
 export function refreshScreen() {
   if (state.screen !== SCREEN.TRACKER) return;
   const scrollY = window.scrollY;
   applyAutoReview(); // new data may hold a newer setting or an older Complete
-  if (app.querySelector('.settings-screen, .scenario-screen, .sort-quiz-screen, .skills-form')) {
+  if (app.querySelector(REDRAW_EXEMPT)) {
     // Nothing to redraw: it would move the wheel being turned, close a scenario's folds, change
     // a round under the learner or an entry being typed, and nothing saved changes them.
   } else if (state.currentGuideline && app.querySelector('.guideline-body')) {
     refreshDetailFromState();
   } else if (app.querySelector('.activities-screen')) {
     renderActivities(); // the Medicines quiz's count may have changed
-  } else if (app.querySelector('.skills-screen')) {
+  } else if (isSkillsShowing()) {
     renderSkills(); // entries logged on another phone may have arrived
     window.scrollTo(0, scrollY);
   } else if (app.querySelector('.queue-screen')) {

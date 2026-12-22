@@ -265,3 +265,7 @@ UX review Phase 4 (plan 8.6 items 9 to 11), owner, 13 Dec 2026:
   we please replace those with just coloured arrows"): a top-level point's › is a large arrow in
   the section's colour with no circle, like the » of sub-points. Claude: in dark mode the arrows
   are lightened (55 % colour, 45 % white) so dark section colours stay readable.
+
+- SR-H (owner, 22 Dec 2026): "Revisit after Done" was unclear, so it is "Bring back Done
+  guidelines" with "Move a Done guideline back to To revisit after"; Roster is in the Account
+  section; Practice targets are in Study (SK-AW).

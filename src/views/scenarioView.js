@@ -79,9 +79,6 @@ export const scenarioById = (id) =>
 export const scenariosForGuideline = (id) =>
   shownScenarios.filter((scenario) => scenario.guidelines.includes(id));
 
-/** The first scenario that uses a guideline, or undefined (case-mix gaps, SK-AC). */
-export const scenarioForGuideline = (id) => scenariosForGuideline(id)[0];
-
 /** The scenario named by an address like "scenario-long-lie", or undefined. */
 export const scenarioFromHash = (hash) =>
   hash.startsWith(SCENARIO_HASH_PREFIX)
@@ -452,9 +449,7 @@ const logInSkillsHtml = (scenario, logged) =>
           ? '<p class="scenario-logged">✓ Logged in Skills</p>'
           : `<button class="scenario-queue-button" type="button" data-action="skills-from-scenario"
         data-id="${escapeHtml(scenario.id)}">Log it in Skills</button>`
-      }<button
-        class="scenario-queue-button" type="button" data-action="learning-from-scenario"
-        data-id="${escapeHtml(scenario.id)}">Add to learning log</button>`
+      }`
     : '';
 
 /**

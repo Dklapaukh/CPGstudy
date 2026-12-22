@@ -2,6 +2,8 @@
 // someone signed in with nobody linked yet shows a mentor code or takes their mentor's code.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
 import { SUPABASE_SESSION_KEY, MENTOR_CODE_MESSAGES } from '../src/constants.js';
@@ -72,4 +74,21 @@ test('Add my mentor: empty and wrong codes say so; the right one opens the share
   assert.deepEqual(call.body, { mentor_code: 'ABC123' }, 'the code is trimmed');
   assert.equal($('.ms-start'), null, 'Start mentoring has gone');
   assert.match($('.ms-pair').textContent, /Dana/, 'the space with Dana is open');
+});
+
+test('the page asks for every file it needs at once, and no other (MS-AG)', () => {
+  const needed = new Set();
+  const follow = (file) => {
+    if (needed.has(file)) return;
+    needed.add(file);
+    const source = readFileSync(file, 'utf8');
+    for (const [, path] of source.matchAll(/^(?:import|export)[^;]*?from\s+'(\.[^']+)'/gm)) {
+      follow(join(dirname(file), path));
+    }
+  };
+  follow('src/mentoring/main.js');
+  needed.delete('src/mentoring/main.js'); // the page's own script tag
+  const page = readFileSync('mentoring.html', 'utf8');
+  const asked = [...page.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(([, file]) => file);
+  assert.deepEqual(asked, [...needed].sort());
 });

@@ -23,12 +23,11 @@ import {
   draftHasContent,
   saveDraft,
   deleteEntry,
-  repeatLastEntry,
   setTarget,
   markCheckSent,
   logEntries,
   skillName,
-  draftMentoring,
+  setDebriefPeople,
   lastSavedEntry,
 } from './skillsLogState.js';
 import {
@@ -40,6 +39,7 @@ import {
   answerOffer,
 } from './sharedJobsState.js';
 import { identifierReason, levelName, isListOpen } from './skillsLog.js';
+import { ME, PART, newDoer, setPart, dropPerson, namedPerson } from './skillPeople.js';
 import {
   openDebrief,
   saveDebrief,
@@ -58,24 +58,24 @@ import {
   readSkillChecks,
   skillCheckFailure,
 } from './mentorEvents.js';
-import { addToQueue } from './queue.js';
-import { getQueue, saveQueue } from './queueState.js';
 import { askFirst } from './askFirst.js';
 import { renderSkills, renderSkillForm, renderDebriefOpening } from './views/skillsView.js';
 import { drugName } from './views/skillsPickerView.js';
+import { isSkillsShowing } from './views/skillsHomeView.js';
+import { goBackTo, replaceScreen, matchLayer } from './screenTrail.js';
+import { targetsSetText } from './views/skillsExtrasView.js';
 import { scenarioById } from './views/scenarioView.js';
 import { getScenarioRuns } from './scenarioRunState.js';
 import { scenarioHref } from './views/scenarioMarkup.js';
 import { skillsList } from '../content/skills-log.js';
 import {
   ENTRY_TYPE,
+  APP_NAME,
   SKILLS_HASH,
   SKILL_LOG_HASH,
   SKILLS_DELETE_QUESTION,
   CHILD_BAND,
   IDENTIFIER_QUESTION,
-  SUPERVISOR_LEVEL,
-  WITNESSED_LEVEL,
   ENTRY_TYPE_NAMES,
   DEBRIEF_DELETE_QUESTION,
 } from './constants.js';
@@ -89,7 +89,11 @@ function goTo(hash, render) {
   else location.hash = hash;
 }
 
+/** Leaves the form for the Skills screen it was opened from (its home or one of its pages). */
+const leaveForm = () => goBackTo(`#${SKILLS_HASH}`);
+
 // The pickers that are pages of their own (SK-T; medicines and guidelines since 21 Dec 2026).
+const PICKER_LAYER = 'skills-picker';
 const PAGE_PICKERS = ['skill', 'medicine', 'guideline', 'learn', 'person'];
 
 /** A switch's identity across a redraw: its action and data attributes. */
@@ -148,6 +152,15 @@ function slideControls(before) {
   moved.forEach((settle) => settle());
 }
 
+/** Keeps the phone's Back in step with the picker page: it closes the page, back to the form. */
+function matchPickerLayer(draft) {
+  matchLayer(PICKER_LAYER, PAGE_PICKERS.includes(draft.picker), () => {
+    draft.picker = '';
+    renderSkillForm();
+    window.scrollTo(0, draft.formScroll);
+  });
+}
+
 /**
  * Runs a change to the draft, then draws the form again where it was. Closing a picker page
  * (by picking from it) goes back to where the form was.
@@ -160,6 +173,7 @@ const changeDraft = (change) => (element) => {
   const before = controlPositions();
   change(draft, element);
   if (onPage && !draft.picker) scrollY = draft.formScroll;
+  matchPickerLayer(draft);
   renderSkillForm();
   window.scrollTo(0, scrollY);
   slideControls(before);
@@ -210,16 +224,18 @@ function logScenario(button) {
   window.scrollTo(0, 0);
 }
 
+/** Makes sure you are among those who did a skill, as only a Job has other people. */
+function includeMe(item) {
+  if (!item.doers.some((doer) => doer.who === ME)) item.doers.push(newDoer(ME));
+}
+
 /** Switches the entry's type; a Scenario's skills are talked through, with no attempts. */
 function switchType(draft, button) {
   const type = button.dataset.type;
   if (type === draft.type) return;
-  if (draft.debriefing) stopDebriefing(draft); // only a Job has a second person to share with
+  if (draft.debriefing) stopDebriefing(draft); // only a Job has others to share with
   draft.type = type;
-  draft.skills.forEach((item) => {
-    item.attempts = type === ENTRY_TYPE.SCENARIO ? 0 : Math.max(1, item.attempts);
-    item.success = type === ENTRY_TYPE.SCENARIO ? false : item.success || item.attempts > 0;
-  });
+  if (type !== ENTRY_TYPE.JOB) draft.skills.forEach(includeMe);
   if (type === ENTRY_TYPE.SIMULATION) draft.meds = [];
 }
 
@@ -236,6 +252,7 @@ function togglePicker(button) {
   const scrollY = PAGE_PICKERS.includes(name) ? (opening ? 0 : draft.formScroll) : window.scrollY;
   draft.picker = opening ? name : '';
   draft.pickedDrug = '';
+  matchPickerLayer(draft);
   if (name === 'person') {
     Object.assign(draft, { personFound: null, personMessage: '' });
     // The linked people arrive a moment later: drawn again if the search is still open.
@@ -247,7 +264,7 @@ function togglePicker(button) {
   window.scrollTo(0, scrollY);
 }
 
-/** Looks up the whole email typed in the second-person search (owner, 21 Dec 2026). */
+/** Looks up the whole email typed in the search for someone on the job (owner, 21 Dec 2026). */
 async function findEmail() {
   const draft = state.skillDraft;
   if (!draft) return;
@@ -271,7 +288,7 @@ async function shareSignupLink() {
   try {
     if (navigator.share) {
       await navigator.share({
-        title: 'CPG Study',
+        title: APP_NAME,
         text: 'Make an account so we can log jobs together:',
         url,
       });
@@ -289,8 +306,8 @@ async function shareSignupLink() {
 }
 
 /**
- * After saving: answers the offer it came from, and offers the Job to its second person (or takes
- * an offer back); a line under "Saved." says when it could not reach them.
+ * After saving: answers the offer it came from, and offers the Job to the others on it (or takes
+ * offers back); a line under "Saved." says when it could not reach them.
  */
 function afterSaving() {
   const saved = lastSavedEntry();
@@ -299,7 +316,7 @@ function afterSaving() {
   offerSavedJob(saved).then((problem) => {
     if (!problem) return;
     state.skillsMessage = `Saved. ${problem}`;
-    if (location.hash === `#${SKILLS_HASH}`) renderSkills();
+    if (isSkillsShowing()) renderSkills();
   });
 }
 
@@ -309,7 +326,7 @@ function afterSaving() {
  */
 async function toggleDebriefing(button) {
   const draft = state.skillDraft;
-  if (!draft || !draft.partner || draft.debriefBusy) return;
+  if (!draft || !draft.people.length || draft.debriefBusy) return;
   if (draft.debriefing) {
     changeDraft(stopDebriefing)(button);
     return;
@@ -380,10 +397,10 @@ async function saveEntry() {
     // Logged from a scenario's What next: back there, marked logged (SK-AF).
     state.scenarioLoggedId = fromScenario;
     state.skillsMessage = '';
-    location.hash = scenarioHref(scenarioById(fromScenario)).slice(1);
+    goBackTo(scenarioHref(scenarioById(fromScenario)));
     return;
   }
-  goTo(SKILLS_HASH, renderSkills);
+  leaveForm();
   window.scrollTo(0, 0);
 }
 
@@ -407,10 +424,10 @@ async function saveOpenDebrief(draft) {
     state.skillsMessage = missed
       ? `Saved. Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
       : 'Saved.';
-    goTo(SKILLS_HASH, renderSkills);
+    leaveForm();
     return;
   }
-  location.assign(MENTORING_DEBRIEFS);
+  goBackTo(MENTORING_DEBRIEFS);
 }
 
 /** Deletes the open debrief for both people once asked (SK-AK), then goes back. */
@@ -426,8 +443,8 @@ async function removeDebrief(draft) {
   }
   if (from === 'skills') {
     state.skillsMessage = 'Debrief deleted.';
-    goTo(SKILLS_HASH, renderSkills);
-  } else location.assign(MENTORING_DEBRIEFS);
+    leaveForm();
+  } else goBackTo(MENTORING_DEBRIEFS);
 }
 
 /**
@@ -441,11 +458,11 @@ export async function openDebriefScreen(address) {
   const problem = await openDebrief(address);
   if (problem) {
     state.skillsMessage = problem;
-    location.replace(`#${SKILLS_HASH}`);
+    replaceScreen(`#${SKILLS_HASH}`);
     return;
   }
   state.skillDraft.debrief.from = from || 'mentoring';
-  location.replace(`#${SKILL_LOG_HASH}`);
+  replaceScreen(`#${SKILL_LOG_HASH}`);
 }
 
 /** Opens a debrief entry's debrief (from the Skills home or its ask for patient details). */
@@ -457,16 +474,18 @@ function openEntryDebrief(entry) {
 
 /**
  * Who was on care in a debrief (SK-AK): skills done by whoever was on care before follow to
- * whoever is now, keeping any changed by hand.
+ * whoever is now; any changed by hand stay.
  */
 function setDebriefCrew(draft, crew) {
-  const before = draft.crew === 'offsider' ? 'other' : 'me';
-  const after = crew === 'offsider' ? 'other' : 'me';
+  const isUntouched = (item) => {
+    const usual = { ...item };
+    setDebriefPeople(draft, usual);
+    const people = ({ doers, witnesses }) => [doers.map(({ who, by }) => [who, by]), witnesses];
+    return JSON.stringify(people(usual)) === JSON.stringify(people(item));
+  };
+  const following = draft.skills.filter(isUntouched);
   draft.crew = crew;
-  draft.skills.forEach((item) => {
-    if (item.by === before && before !== after)
-      Object.assign(item, { by: after, level: '', howOpen: undefined });
-  });
+  following.forEach((item) => setDebriefPeople(draft, item));
 }
 
 /** Deletes the open entry once the learner says so. */
@@ -478,10 +497,10 @@ async function removeEntry() {
   }
   if (!draft || !draft.entryId) return;
   if (!(await askFirst(SKILLS_DELETE_QUESTION))) return;
-  if (draft.savedPartner && !draft.savedPartner.from) withdrawJob(draft.entryId);
+  withdrawJob(draft.entryId, draft.savedPeople);
   deleteEntry(draft.entryId);
   state.skillsMessage = 'Entry deleted.';
-  goTo(SKILLS_HASH, renderSkills);
+  leaveForm();
 }
 
 /** Takes the text typed in a picker's search as a new skill or medicine, then closes it. */
@@ -491,54 +510,44 @@ const takeTyped = (pickerName, add) => (draft) => {
   draft.picker = '';
 };
 
-/**
- * Runs a change to a Job's crew or Mentoring switch, then brings the skills in line (SK-X): once
- * mentoring, skills you did with no step become done by the other person and "I supervised it";
- * once not, those go back to you.
- */
-function changeMentoring(draft, change) {
-  const before = draftMentoring(draft);
-  change();
-  const after = draftMentoring(draft);
-  if (before === after) return;
-  draft.skills.forEach((item) => {
-    if (after && item.by !== 'other' && !item.level) {
-      Object.assign(item, { by: 'other', level: SUPERVISOR_LEVEL });
-    }
-    if (!after && item.by === 'other' && item.level === SUPERVISOR_LEVEL) {
-      Object.assign(item, { by: 'me', level: '', howOpen: undefined });
-    }
-  });
-}
-
-/** A Job's crew position (SK-E), which shows Supervised (on care) or Mentoring (offsider). */
+/** A Job's crew position (SK-E). */
 function setCrew(draft, button) {
-  const crew = button.dataset.crew;
+  const { crew } = button.dataset;
   if (crew === draft.crew) return;
-  if (draft.debrief) {
-    setDebriefCrew(draft, crew);
-    return;
+  if (draft.debrief) setDebriefCrew(draft, crew);
+  else draft.crew = crew;
+}
+
+/** Adds someone to the Job (SK-AW), then closes the search. */
+function addPerson(draft, person) {
+  if (draft.debriefing) stopDebriefing(draft); // shared with those on it before: turned on again
+  if (!draft.people.some((other) => other.id === person.id)) {
+    draft.people = [...draft.people, person];
   }
-  changeMentoring(draft, () => {
-    draft.crew = crew;
+  draft.picker = '';
+  state.pickerSearch['skills-person'] = '';
+}
+
+/** Takes someone off the Job, and off each skill; with nobody else left the skills are yours. */
+function removePerson(draft, button) {
+  const { person } = button.dataset;
+  if (draft.debriefing) stopDebriefing(draft);
+  draft.people = draft.people.filter((other) => other.id !== person);
+  draft.skills.forEach((item) => {
+    dropPerson(item, person);
+    if (draft.people.length) return;
+    includeMe(item);
+    setPart(item, ME, PART.DID);
   });
 }
 
-/**
- * Who did a skill (owner, 21 Dec 2026): one the other person did counts for you as "I supervised
- * it" when mentoring, else witnessed; one you did starts with no step. A debrief's (SK-AK) has its
- * other side's level set by itself.
- */
-function setDoneBy(draft, button) {
-  const item = draft.skills[Number(button.dataset.index)];
-  const by = button.dataset.by;
-  if (item.by === by) return;
-  let level = '';
-  if (!draft.debrief && by === 'other') {
-    level = draftMentoring(draft) ? SUPERVISOR_LEVEL : WITNESSED_LEVEL;
-  }
-  Object.assign(item, { by, level, howOpen: undefined });
-}
+/** Changes one person's attempts at a skill, from a button naming the skill and the person. */
+const changeDoer = (change) =>
+  changeDraft((draft, button) => {
+    const item = draft.skills[Number(button.dataset.index)];
+    const doer = item.doers.find((candidate) => candidate.who === button.dataset.who);
+    if (doer) change(doer, button);
+  });
 
 /* ---------- Ask your mentor to confirm (SK-AE) ---------- */
 
@@ -615,37 +624,12 @@ export function loadSkillChecksOnce() {
   readSkillChecks().then((checks) => {
     checksLoading = false;
     state.skillChecks = checks;
-    if (location.hash === `#${SKILLS_HASH}`) renderSkills();
+    if (isSkillsShowing()) renderSkills();
   });
 }
 
-/** Adds a guideline never met to Learn next (SK-AC), with a line saying whether it fitted. */
-function learnGap(button) {
-  const queue = getQueue();
-  const newQueue = addToQueue(queue, [button.dataset.guideline]);
-  if (newQueue.length !== queue.length) saveQueue(newQueue);
-  const added = newQueue.some((item) => item.id === button.dataset.guideline);
-  state.skillsMessage = added
-    ? 'Added to Learn next.'
-    : 'Learn next is full (or it’s already there).';
-  window.scrollTo(0, 0);
-}
-
 export const skillsClickActions = {
-  'skills-repeat': () => {
-    if (repeatLastEntry()) goTo(SKILL_LOG_HASH, renderSkillForm);
-  },
-  'skills-level': changeDraft((draft, button) => {
-    const item = draft.skills[Number(button.dataset.index)];
-    item.level = item.level === button.dataset.level ? '' : button.dataset.level;
-    item.howOpen = false; // picking a step folds the list again (SK-AO)
-  }),
-  // A skill's How starts open until a step is picked (SK-AS); its row folds or opens it.
-  'skills-how': changeDraft((draft, button) => {
-    const item = draft.skills[Number(button.dataset.index)];
-    item.howOpen = !isListOpen(item.howOpen, item.level);
-  }),
-  // Outcome works the same way (SK-AS).
+  // Outcome starts open until one is picked; its row folds or opens it (SK-AS).
   'skills-outcome-open': changeDraft((draft) => {
     draft.outcomeOpen = !isListOpen(draft.outcomeOpen, draft.patient.outcome);
   }),
@@ -660,26 +644,15 @@ export const skillsClickActions = {
   'skills-debriefing': toggleDebriefing,
   'skills-check': askMentor,
   'skills-check-send': (button) => sendCheck(button.dataset.mentor),
-  'skills-fold': (button) => {
-    const scrollY = window.scrollY;
-    const fold = button.dataset.fold;
-    state.skillsOpen = { ...state.skillsOpen, [fold]: !state.skillsOpen[fold] };
-    renderSkills();
-    window.scrollTo(0, scrollY);
-  },
   'skills-stats': (button) => {
     const scrollY = window.scrollY;
     state.statsRange = button.dataset.value;
     renderSkills();
     window.scrollTo(0, scrollY);
   },
-  'skills-gaps-more': () => {
-    const scrollY = window.scrollY;
-    state.gapsShown += 1;
-    renderSkills();
-    window.scrollTo(0, scrollY);
-  },
-  'skills-gap-learn': changeTracker(learnGap),
+  'skills-guidelines-filter': changeTracker((button) => {
+    state.guidelinesFilter = button.dataset.filter;
+  }),
   'skills-log-new': openNewEntry,
   'skills-from-scenario': logScenario,
   'skills-edit': (button) => {
@@ -687,7 +660,6 @@ export const skillsClickActions = {
     if (entry && entry.debrief) openEntryDebrief(entry);
     else if (editEntry(button.dataset.entry)) goTo(SKILL_LOG_HASH, renderSkillForm);
   },
-  'skills-done-by': changeDraft(setDoneBy),
   // The Skills home's ask for patient details from a debrief (SK-AK).
   'skills-debrief-skip': changeTracker((button) => {
     skipDebriefPatient(button.dataset.entry);
@@ -698,13 +670,6 @@ export const skillsClickActions = {
   'skills-entries-all': changeTracker(() => {
     state.skillsShowAll = true;
   }),
-  // The Skills home's layouts (SK-AI): the preview's switch, a tab, a section as a page.
-  'skills-page': (button) => {
-    state.skillsPage = button.dataset.page;
-    if (state.skillsPage === 'entries') state.skillsShowAll = true;
-    renderSkills();
-    window.scrollTo(0, 0);
-  },
   'skills-type': changeDraft(switchType),
   'skills-crew': changeDraft(setCrew),
   'skills-setting': changeDraft((draft, button) => {
@@ -713,28 +678,15 @@ export const skillsClickActions = {
   'skills-assessor': changeDraft((draft) => {
     draft.assessor = !draft.assessor;
   }),
-  // On care, "Supervised" (AC-J): shows the doing steps of the skills you did.
-  'skills-supervised': changeDraft((draft) => {
-    draft.supervised = !draft.supervised;
-  }),
-  // As the offsider, "Mentoring" (owner, 21 Dec 2026).
-  'skills-mentoring': changeDraft((draft) =>
-    changeMentoring(draft, () => {
-      draft.mentoring = !draft.mentoring;
-    }),
-  ),
   'skills-picker': togglePicker,
-  // The second person on a Job (owner, 21 Dec 2026).
-  'skills-pick-person': changeDraft((draft, button) => {
-    if (draft.debriefing) stopDebriefing(draft); // shared with one person: turned on again
-    draft.partner = { id: button.dataset.person, name: button.dataset.name };
-    draft.picker = '';
-    state.pickerSearch['skills-person'] = '';
-  }),
-  'skills-remove-person': changeDraft((draft) => {
-    if (draft.debriefing) stopDebriefing(draft);
-    draft.partner = null;
-  }),
+  // The others on a Job (SK-AW).
+  'skills-pick-person': changeDraft((draft, button) =>
+    addPerson(draft, { id: button.dataset.person, name: button.dataset.name }),
+  ),
+  'skills-name-person': changeDraft((draft) =>
+    addPerson(draft, namedPerson(state.pickerSearch['skills-person'] || '')),
+  ),
+  'skills-remove-person': changeDraft(removePerson),
   'skills-find-email': findEmail,
   'skills-invite': shareSignupLink,
   // A job someone logged with this person: check and add it, or not theirs.
@@ -771,12 +723,9 @@ export const skillsClickActions = {
   'skills-remove-skill': changeDraft((draft, button) => {
     draft.skills.splice(Number(button.dataset.index), 1);
   }),
-  'skills-attempts': changeDraft((draft, button) => {
-    stepAttempts(Number(button.dataset.index), Number(button.dataset.step));
-  }),
-  'skills-success': changeDraft((draft, button) => {
-    const item = draft.skills[Number(button.dataset.index)];
-    item.success = !item.success;
+  'skills-attempts': changeDoer((doer, button) => stepAttempts(doer, Number(button.dataset.step))),
+  'skills-success': changeDoer((doer) => {
+    doer.success = !doer.success;
   }),
   'skills-add-medicine': changeDraft((draft, button) => {
     const drug = drugById(doseLevel(), button.dataset.medicine);
@@ -842,18 +791,26 @@ export function skillsInput(target) {
 }
 
 /**
- * A finished change: a practice target on the Skills home (SK-Z), or the form's date.
+ * A finished change: a practice target in Settings (SK-Z), a person's part in a skill (SK-AW), or
+ * the form's date.
  */
 export function skillsChange(target) {
   if (target.dataset.skillsTarget) {
-    const scrollY = window.scrollY;
+    // In Settings: the group stays open where it is, with its row's summary brought up to date.
     setTarget(target.dataset.skillsTarget, Number(target.value));
-    renderSkills();
-    window.scrollTo(0, scrollY);
+    const value = document.querySelector('.skills-targets-group .settings-group__value');
+    if (value) value.textContent = targetsSetText();
     return true;
   }
   const draft = state.skillDraft;
   if (!draft) return false;
+  if (target.dataset.skillsPart) {
+    changeDraft(() => {
+      const item = draft.skills[Number(target.dataset.index)];
+      setPart(item, target.dataset.skillsPart, target.value);
+    })();
+    return true;
+  }
   const changes = {
     'skills-date': () => {
       const time = new Date(target.value).getTime();

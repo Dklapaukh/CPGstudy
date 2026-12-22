@@ -449,7 +449,7 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
   assert.doesNotMatch(card.textContent, /Graduate/, 'no job titles (AC-J)');
   assert.match(
     card.textContent,
-    /IV cannulation · Kim <b> · Did it with direct help · 2 attempts, successful/,
+    /IV cannulation · Kim <b>, supervised by you \(2 attempts, successful\)/,
   );
   assert.match(card.textContent, /12-lead ECG · You/);
   assert.match(card.textContent, /Aspirin · Chest pain · Chewed/);
@@ -595,8 +595,9 @@ test('page: on a phone the Overview is home, with a card per section (MS-X)', as
   assert.equal(new Set(colours).size, colours.length, 'no two cards share one');
   click($('.ms-overview__cards [data-section="goals"] .ms-muted'));
   assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'goals');
-  assert.equal($('.ms-home-link').dataset.section, 'overview');
+  assert.equal(dom.window.location.hash, '#goals', 'a section has its own address');
   click($('.ms-home-link'));
+  await sleep(60);
   assert.equal($('.ms-tab[aria-current="page"]').dataset.section, 'overview');
 });
 

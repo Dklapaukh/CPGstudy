@@ -8,10 +8,20 @@
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { guidelines, guidelineById } from '../guidelines.js';
-import { skillsLogSettings } from '../../content/skills-log.js';
-import { skillActivity, needsAttention, timeAgo, recentIds, isListOpen } from '../skillsLog.js';
+import { skillsList, skillsLogSettings } from '../../content/skills-log.js';
+import {
+  skillActivity,
+  needsAttention,
+  timeAgo,
+  recentIds,
+  isListOpen,
+  skillKey,
+  matchingEntries,
+  wasOffered,
+} from '../skillsLog.js';
+import { ME, PART, partOf, hasAccount } from '../skillPeople.js';
 import { logSettings } from '../skillsLogState.js';
-import { learningCardHtml, checkFooterHtml } from './skillsExtrasView.js';
+import { checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
 import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
 import { waitingJobs, crewPeople } from '../sharedJobsState.js';
@@ -28,7 +38,7 @@ import {
   draftHasContent,
   debriefNotesWritten,
 } from '../skillsLogState.js';
-import { topBarHtml, tabBarHtml } from './tabBar.js';
+import { tabBarHtml, settingsLinkHtml } from './tabBar.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 import { skillsPageHtml, medicinePickerHtml, indicationHtml } from './skillsPickerView.js';
 import {
@@ -47,10 +57,7 @@ import {
   ENTRIES_SHOWN,
   SKILL_LOG_HASH,
   SKILLS_HASH,
-  SKILL_LEVELS,
-  SUPERVISOR_LEVEL,
-  WITNESSED_LEVEL,
-  DOING_LEVELS,
+  SETTINGS_HASH,
   MAX_SKILL_LOG_NOTES,
   MAX_ENTRY_DEBRIEF_NOTE,
 } from '../constants.js';
@@ -66,23 +73,7 @@ const TYPE_ICONS = {
   job: `${ICON_START}<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>`,
   sim: `${ICON_START}<circle cx="12" cy="5" r="2.6"/><path d="M12 8v7M7 11h10M9 21l3-6 3 6"/></svg>`,
   scenario: `${ICON_START}<path d="M4 5h16v11H10l-6 4z"/></svg>`,
-  // Supervised by the learner: a person with a tick, done on a patient (owner, 21 Dec 2026).
-  supervised: `${ICON_START}<circle cx="9" cy="7" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 11.5l2 2 4-4"/></svg>`,
-  // Witnessed: an eye, counted as practice and marked as witnessed (owner, 21 Dec 2026).
-  witnessed: `${ICON_START}<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
 };
-const COUNT_WORDS = {
-  ...Object.fromEntries(
-    Object.entries(ENTRY_TYPE_NAMES).map(([type, names]) => [type, names.count]),
-  ),
-  supervised: 'supervised',
-  witnessed: 'witnessed',
-};
-
-/** Text with its icon for one type's count: "✓ 3" read as "3 done". */
-export const countHtml = (type, count) =>
-  `<span class="skills-count skills-count--${type}">${TYPE_ICONS[type]}${count}<span
-    class="visually-hidden"> ${COUNT_WORDS[type]}</span></span>`;
 
 /** A toggle button: `label`, pressed or not, with its action and data attributes. */
 export const toggleHtml = (label, pressed, action, data = '') =>
@@ -140,74 +131,95 @@ export function filterHtml() {
   ).join('')}</div>`;
 }
 
-/** One skill's row: name (a link to its guideline), the split by type and the last real use. */
-function skillRowHtml(key, record) {
-  const skill = listedSkill(key);
-  const name = escapeHtml(nameOfKey(key, { [key]: record }));
-  const title = skill && skill.guideline ? `<a href="#${skill.guideline}">${name}</a>` : name;
-  const shown = (state.skillsFilter ? [state.skillsFilter] : TYPES).flatMap((type) => [
-    type,
-    // Supervised shows beside done and witnessed beside practised, when there are any.
-    ...(type === ENTRY_TYPE.JOB && record.counts.supervised ? ['supervised'] : []),
-    ...(type === ENTRY_TYPE.SIMULATION && record.counts.witnessed ? ['witnessed'] : []),
-  ]);
-  return `<li class="skills-row"><span class="skills-row__name"><b>${title}</b>
-    <span class="skills-row__counts">${shown.map((type) => countHtml(type, record.counts[type])).join('')}</span></span>
-    <small class="skills-row__last">On a patient<b>${timeAgo(record.lastReal, Date.now())}</b></small></li>`;
+/** When a skill or guideline was last met, as two table cells' words: the date and how long ago. */
+export function whenCellHtml(time) {
+  if (!time)
+    return '<td class="skills-table__never">–<span class="visually-hidden">never</span></td>';
+  const date = new Date(time);
+  const isThisYear = date.getFullYear() === new Date().getFullYear();
+  const words = date.toLocaleDateString(
+    'en-NZ',
+    isThisYear ? DAY_MONTH : { ...DAY_MONTH, year: '2-digit' },
+  );
+  return `<td>${words}<small>${timeAgo(time, Date.now())}</small></td>`;
 }
 
-/** "All skills": every logged skill, most logged first, for the chosen type. */
+/**
+ * "All skills" (SK-AW): every listed skill and technique, and any typed by name, as a table: when
+ * you last used it on a job and last simulated it (a manikin or talked through). Those logged come
+ * first, the latest at the top, then the rest by name.
+ */
 export function allSkillsHtml(activity) {
-  const total = (record) => {
-    const { counts } = record;
-    if (state.skillsFilter === ENTRY_TYPE.JOB) return counts.job + counts.supervised;
-    if (state.skillsFilter === ENTRY_TYPE.SIMULATION) return counts.sim + counts.witnessed;
-    if (state.skillsFilter) return counts[state.skillsFilter];
-    return TYPES.reduce((sum, type) => sum + counts[type], counts.supervised + counts.witnessed);
-  };
-  const rows = Object.entries(activity)
-    .filter(([, record]) => total(record) > 0)
-    .sort((a, b) => total(b[1]) - total(a[1]));
-  const list = rows.length
-    ? rows.map(([key, record]) => skillRowHtml(key, record)).join('')
-    : '<li class="empty-message">Nothing of this type logged yet.</li>';
-  return `<section aria-labelledby="skills-all-title"><h2 class="skills-label"
-    id="skills-all-title">All skills and techniques</h2>${filterHtml()}<ul class="skills-list">${list}</ul></section>`;
+  const NEVER = { lastAny: 0, lastUsed: 0, lastSimulated: 0 };
+  const keys = [...new Set([...Object.keys(activity), ...skillsList.map(skillKey)])];
+  const rows = keys
+    .map((key) => ({ ...(activity[key] || NEVER), key, name: nameOfKey(key, activity) }))
+    .sort((a, b) => b.lastAny - a.lastAny || a.name.localeCompare(b.name))
+    .map(({ key, name, lastUsed, lastSimulated }) => {
+      const guideline = (listedSkill(key) || {}).guideline;
+      const title = guideline
+        ? `<a href="#${escapeHtml(guideline)}">${escapeHtml(name)}</a>`
+        : escapeHtml(name);
+      return `<tr><th scope="row">${title}</th>${whenCellHtml(lastUsed)}${whenCellHtml(lastSimulated)}</tr>`;
+    })
+    .join('');
+  return `<table class="skills-table skills-table--when"><thead><tr><th scope="col">Skill or technique</th><th
+    scope="col">Used</th><th scope="col">Simulated</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="skills-note">Used: you did it on a job. Simulated: on a manikin or talked through.</p>`;
+}
+
+/** The names of the others on an entry: its people, or a debrief's other person. */
+const namesOnEntry = (entry) =>
+  entry.debrief ? [debriefPartnerName(entry)] : entry.people.map((person) => person.name);
+
+/** What an entry is found by (SK-AW): its skills, medicines and people. */
+const searchedNames = (entry) => [
+  ...entry.skills.map(skillName),
+  ...entry.meds.map((medicine) => medicine.medicine),
+  ...namesOnEntry(entry),
+];
+
+/** The search box above the entries. */
+export function entrySearchHtml() {
+  const search = state.pickerSearch['skills-entries'] || '';
+  return `<input class="text-input picker-search" id="skills-entries-search" type="search"
+    autocomplete="off" data-picker="skills-entries" value="${escapeHtml(search)}"
+    aria-label="Search entries by skill or person" placeholder="Search by skill or person">`;
 }
 
 /** One saved entry in the list: date, type and what was logged; tapping opens it. */
 export function entryRowHtml(entry) {
   const date = new Date(entry.at).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
-  const names = entry.skills.map(skillName).concat(entry.meds.map((medicine) => medicine.medicine));
+  const logged = entry.skills
+    .map(skillName)
+    .concat(entry.meds.map((medicine) => medicine.medicine));
   const confirmed =
     (state.skillChecks && state.skillChecks[entry.entryId]) ||
     Boolean(entry.debrief && entry.debrief.confirmed);
   let check = '';
   if (confirmed) check = '<small class="skills-check">Confirmed by your mentor ✓</small>';
   else if (entry.checkSent) check = '<small class="skills-check">Sent to your mentor</small>';
-  const partner = debriefPartnerName(entry);
-  let debrief = entry.debrief
-    ? `<small class="skills-check">Debrief${partner ? ` with ${escapeHtml(partner)}` : ''}</small>`
-    : '';
-  if (!entry.debrief && entry.partner && entry.partner.name) {
-    const word = entry.debriefNotes && !entry.debriefPrivate ? 'Debrief with' : 'With';
-    debrief = `<small class="skills-check">${word} ${escapeHtml(entry.partner.name)}</small>`;
-  }
+  const names = namesOnEntry(entry).filter(Boolean);
+  const isDebrief = entry.debrief || (entry.debriefNotes && !entry.debriefPrivate);
+  let withWhom = entry.debrief ? 'Debrief' : '';
+  if (names.length) withWhom = `${isDebrief ? 'Debrief with' : 'With'} ${names.join(', ')}`;
+  const people = withWhom ? `<small class="skills-check">${escapeHtml(withWhom)}</small>` : '';
   const nothingDone = entry.guidelines.length ? 'Guidelines only' : 'Debrief notes only';
   return `<li><button class="skills-entry" type="button" data-action="skills-edit"
     data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
       TYPE_ICONS[entry.type]
     }</span><span><b>${date} · ${ENTRY_TYPE_NAMES[entry.type].tab}</b><small>${escapeHtml(
-      names.join(', ') || nothingDone,
-    )}</small>${debrief}${check}</span><span aria-hidden="true">›</span></button></li>`;
+      logged.join(', ') || nothingDone,
+    )}</small>${people}${check}</span><span aria-hidden="true">›</span></button></li>`;
 }
 
-/** "Your entries": the newest first, ENTRIES_SHOWN of them until "Show all". */
+/** "Your entries" that match the search and type: newest first, ENTRIES_SHOWN until "Show all". */
 export function entriesHtml(entries) {
-  const ofType = entries.filter(
+  const search = state.pickerSearch['skills-entries'] || '';
+  const ofType = matchingEntries(entries, search, searchedNames).filter(
     (entry) => !state.skillsFilter || entry.type === state.skillsFilter,
   );
-  if (!ofType.length) return '';
+  if (!ofType.length) return '<p class="skills-note">No entries match.</p>';
   const shown = state.skillsShowAll ? ofType : ofType.slice(0, ENTRIES_SHOWN);
   const more =
     shown.length < ofType.length
@@ -222,18 +234,13 @@ export function entriesHtml(entries) {
 /** The first visit: what the tab is for, and the button to start. */
 export const emptyHtml =
   () => `<div class="skills-card skills-empty"><p>Log the skills and techniques you use on jobs,
-    practise on a manikin or talk through in a verbal scenario. The tracker counts each kind apart and
-    tells you when one could do with a refresh.</p></div>`;
+    practise on a manikin or talk through in a verbal scenario. The tracker shows when you last used
+    or simulated each one, and tells you when one could do with a refresh.</p></div>`;
 
 /** The line at the top after a save, and an unfinished entry to go back to. */
 export function noticesHtml() {
-  // After a Simulation or Scenario entry: it can go in the learning log, if wanted (SK-AB).
-  const offer = state.skillsLearningOffer
-    ? ` <button class="skills-small-button" type="button" data-action="learning-from-skills"
-        data-entry="${escapeHtml(state.skillsLearningOffer.entryId)}">Add to learning log</button>`
-    : '';
   const message = state.skillsMessage
-    ? `<p class="skills-message" role="status">${escapeHtml(state.skillsMessage)}${offer}</p>`
+    ? `<p class="skills-message" role="status">${escapeHtml(state.skillsMessage)}</p>`
     : '';
   const draft =
     state.skillDraft && !openedAsDebrief(state.skillDraft)
@@ -250,7 +257,8 @@ function offersHtml() {
   return waitingJobs()
     .map(({ id, fromName, record }) => {
       const date = new Date(record.at).toLocaleDateString('en-NZ', DAY_MONTH);
-      const name = escapeHtml(fromName || (record.partner && record.partner.name) || 'Someone');
+      const writer = record.people.find((person) => person.from);
+      const name = escapeHtml(fromName || (writer && writer.name) || 'Someone');
       const summary = sharedSummary(record, skillName);
       const data = `data-offer="${escapeHtml(id)}"`;
       return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} logged a job
@@ -292,20 +300,14 @@ export function renderDebriefOpening() {
 export function renderSkills() {
   const entries = logEntries();
   const activity = skillActivity(entries);
-  // "Repeat last entry" (SK-AD) once there is one to repeat.
-  const repeat = entries.length
-    ? `<button class="skills-small-button" type="button" data-action="skills-repeat">Repeat last</button>`
-    : '';
   const page = state.skillsPage ? skillsSubpageHtml(entries, activity, noticesHtml()) : '';
   app.innerHTML = page
     ? `${page}${tabBarHtml(TAB.SKILLS)}`
-    : `<header class="home-header">${topBarHtml()}</header>
+    : `<header class="skills-header"><h1>Skill tracker</h1><button class="skills-log-button" type="button"
+      data-action="skills-log-new">+ Log</button>${settingsLinkHtml(`#${SETTINGS_HASH}`)}</header>
     <main class="page-padding skills-screen skills-home">
-    <div class="skills-heading"><h1>Skills and techniques</h1>${repeat}<button class="skills-log-button" type="button"
-      data-action="skills-log-new">+ Log</button></div>
-    ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : `${emptyHtml()}${learningCardHtml()}`}</main>${tabBarHtml(TAB.SKILLS)}`;
+    ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : emptyHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
   state.skillsMessage = '';
-  state.skillsLearningOffer = null;
 }
 
 /* ---------- The entry form (design A, layout SK-AO) ---------- */
@@ -377,13 +379,7 @@ function localDateTime(time) {
   return new Date(time - offset).toISOString().slice(0, 16);
 }
 
-/**
- * The job: when and, for a Job, the crew position (SK-E), then the switch that position opens
- * (owner, 21 Dec 2026): on care, "Supervised" (AC-J), which shows the doing steps of the skills
- * you did; the offsider, "Mentoring", which makes the skills the other person did "I supervised
- * it". Each is remembered from the last Job. A debrief with a mentor or mentee has no such switch,
- * as who mentors whom is known: the mentee's skills always have the steps.
- */
+/** The job: when and, for a Job, your crew position (SK-E) and the others on it (SK-AW). */
 function basicsHtml(draft) {
   const when = `<label class="skills-line"><span class="skills-line__label">When</span><input
     class="skills-line__input" id="skills-date" type="datetime-local" value="${localDateTime(draft.at)}"></label>`;
@@ -398,66 +394,70 @@ function basicsHtml(draft) {
       ),
     ).join('');
     const position = CREW_POSITIONS.findIndex((candidate) => candidate.id === draft.crew);
-    let opened = '';
-    if (!draft.debrief) {
-      opened =
-        draft.crew === 'offsider'
-          ? switchRowHtml('Mentoring', draft.mentoring, 'skills-mentoring')
-          : switchRowHtml('Supervised', draft.supervised, 'skills-supervised');
-    }
     crew = `${stackRowHtml(
       'Your role',
       segmentBarHtml('Your role', segments, CREW_POSITIONS.length, position),
-    )}${opened}${partnerRowHtml(draft)}`;
+    )}${peopleHtml(draft)}`;
   }
   const heading = draft.type === ENTRY_TYPE.JOB ? 'The job' : 'When';
   return sectionHtml('skills-form-job', heading, '', `${when}${crew}`, ' skills-basics-section');
 }
 
-/**
- * The second person on a Job (owner, 21 Dec 2026), for an account: a row opening the search, or
- * their name with ×. A job they logged and offered shows them without ×.
- */
-function partnerRowHtml(draft) {
-  if (!state.isAccount) return '';
-  const partner = draft.partner;
-  if (!partner) {
-    return openRowHtml(
-      'Add the second person',
-      'Optional',
-      'data-action="skills-picker" data-picker="person" data-accent',
-    );
-  }
-  const isSavedDebrief = Boolean(draft.debrief && draft.debrief.item);
-  const remove =
-    partner.from || isSavedDebrief
-      ? ''
-      : `<button class="skills-remove" type="button" data-action="skills-remove-person"
-        aria-label="Take ${escapeHtml(partner.name)} off this job">×</button>`;
-  let note =
-    'When you save, they’re asked to add it to their log, with their skills as you mark them.';
-  if (partner.from) note = 'They logged this job with you.';
+/** What saving does for the others on a Job, in a line, or '' when nobody has an account. */
+function peopleNote(draft) {
   if (draft.debrief) {
-    note =
-      'Saved for both of you: it goes into both skills logs and Mentoring › Debriefs. Each of you adds the patient details on your own phone.';
+    return 'Saved for both of you: it goes into both skills logs and Mentoring › Debriefs. Each of you adds the patient details on your own phone.';
   }
-  return `<div class="skills-line skills-line--stack"><div class="skills-item__top"><span
-    class="skills-line__label">Second person</span><b class="skills-partner">${escapeHtml(
-      partner.name || 'Someone',
-    )}</b>${remove}</div><small class="skills-note">${note}</small></div>`;
+  const writer = draft.people.find((person) => person.from);
+  if (writer) return `${writer.name || 'Someone'} logged this job with you.`;
+  if (!draft.people.some(hasAccount)) return '';
+  return 'When you save, those with an account are asked to add it to their own log.';
 }
 
 /**
- * The second-person search (owner, 21 Dec 2026): your mentors, mentees and team as you type
- * their name; anyone else by their whole email; and a sign-up link for someone without the app.
+ * The others on a Job (SK-AW): each name with ×, then a row to add another. The person who logged
+ * a job and offered it has no ×; a debrief of a pair stays with the pair.
+ */
+function peopleHtml(draft) {
+  const names = draft.people
+    .map((person) => {
+      const name = escapeHtml(person.name || 'Someone');
+      const remove =
+        person.from || openedAsDebrief(draft)
+          ? ''
+          : `<button class="skills-remove" type="button" data-action="skills-remove-person"
+              data-person="${escapeHtml(person.id)}" aria-label="Take ${name} off this job">×</button>`;
+      return `<li class="skills-item__top"><b class="skills-person">${name}</b>${remove}</li>`;
+    })
+    .join('');
+  const note = peopleNote(draft);
+  const list = names
+    ? `<div class="skills-line skills-line--stack"><span class="skills-line__label">Also on this
+        job</span><ul class="skills-people">${names}</ul>${note ? `<small class="skills-note">${note}</small>` : ''}</div>`
+    : '';
+  const add = openedAsDebrief(draft)
+    ? ''
+    : openRowHtml(
+        draft.people.length ? 'Add another person' : 'Add people on this job',
+        draft.people.length ? '' : 'Optional',
+        'data-action="skills-picker" data-picker="person" data-accent',
+      );
+  return `${list}${add}`;
+}
+
+/**
+ * The search for someone on the job (owner, 21 Dec 2026): your mentors, mentees and team as you
+ * type their name; anyone else by their whole email, or by name only (SK-AW); and a sign-up link
+ * for someone without the app. The demo has no account to look people up with: names only.
  */
 function personPickerHtml(draft) {
   const search = (state.pickerSearch['skills-person'] || '').trim();
-  const list = crewPeople();
+  const list = state.isAccount ? crewPeople() : [];
+  const taken = [state.trackerKey, ...draft.people.map((person) => person.id)];
   const rows =
     list === null
       ? '<li class="skills-note">Finding your mentors, mentees and team…</li>'
-      : matchingPeople(list, search, state.trackerKey)
+      : matchingPeople(list, search, taken)
           .map(
             (person) => `<li><button class="picker-row picker-row--plain" type="button"
               data-action="skills-pick-person" data-person="${escapeHtml(person.person)}"
@@ -470,7 +470,9 @@ function personPickerHtml(draft) {
   const found =
     draft.personFound && draft.personFound.text === search ? draft.personFound.value : null;
   let lookup = '';
-  if (found && found.person) {
+  if (found && taken.includes(found.person)) {
+    lookup = '<li class="skills-note" role="status">They’re already on this job.</li>';
+  } else if (found && found.person) {
     lookup = `<li><button class="picker-row picker-row--plain" type="button"
       data-action="skills-pick-person" data-person="${escapeHtml(found.person)}"
       data-name="${escapeHtml(found.name || '')}"><span class="picker-row__title">${escapeHtml(
@@ -478,19 +480,25 @@ function personPickerHtml(draft) {
       )}</span></button></li>`;
   } else if (typeof found === 'string') {
     lookup = `<li class="skills-note" role="status">${escapeHtml(found)}</li>`;
-  } else if (isEmailAddress(search)) {
+  } else if (isEmailAddress(search) && state.isAccount) {
     lookup = `<li><button class="picker-row picker-row--plain" type="button"
       data-action="skills-find-email"><span class="picker-row__title">Find
       ${escapeHtml(search)}</span></button></li>`;
   }
-  const empty =
-    list && !rows && !lookup
-      ? '<li class="skills-note">No one linked matches. Type their whole email to find anyone else.</li>'
+  const byName =
+    search && !search.includes('@')
+      ? `<li><button class="picker-row picker-row--plain" type="button"
+          data-action="skills-name-person"><span class="picker-row__title">Add “${escapeHtml(search)}” by
+          name only</span></button></li>`
       : '';
+  const hint = state.isAccount
+    ? 'Type a name, or their whole email to find anyone with an account.'
+    : 'Type their name to add them.';
+  const empty = list && !rows && !lookup && !byName ? `<li class="skills-note">${hint}</li>` : '';
   return `<input class="text-input picker-search" id="skills-person-search" type="search"
     autocomplete="off" data-picker="skills-person" value="${escapeHtml(search)}"
     aria-label="Name or email" placeholder="Name, or their whole email">
-    <ul class="picker-groups">${lookup}${rows}${empty}</ul>
+    <ul class="picker-groups">${lookup}${rows}${byName}${empty}</ul>
     <div class="skills-card skills-invite"><p><b>Not on the app?</b> Send them the link to make an
     account, then add them here.</p><button class="skills-small-button" type="button"
     data-action="skills-invite">Share the sign-up link</button>${
@@ -500,81 +508,77 @@ function personPickerHtml(draft) {
     }</div>`;
 }
 
+/** The name of a person on the Job as the form shows them: "You", or their name. */
+function nameOnJob(who, draft, you = 'You') {
+  if (who === ME) return you;
+  const person = draft.people.find((candidate) => candidate.id === who);
+  return (person && person.name) || 'Someone';
+}
+
 /**
- * How a skill was done, as a row over a stacked list of the steps (SK-AO): it starts open
- * (SK-AS); picking one folds the list and shows it on the row; tapping it again clears it.
+ * One person's part in a skill as a row (SK-AW): did it, did it supervised by one of the others,
+ * or witnessed it. Someone with no part of their own shows as supervising when they are.
  */
-function howHtml(item, index, draft, levels) {
-  if (!levels.length) return '';
-  const open = isListOpen(item.howOpen, item.level);
-  const chosen = SKILL_LEVELS.find((level) => level.id === item.level);
-  const listId = `skills-how-${index}`;
-  const options = levels
+function partRowHtml(item, index, who, draft) {
+  const everyone = [ME, ...draft.people.map((person) => person.id)];
+  const isSupervising = item.doers.some((doer) => doer.by === who);
+  const part = partOf(item, who);
+  const options = [
+    [PART.NONE, isSupervising ? 'Supervising' : 'Not involved'],
+    [PART.DID, 'Did it'],
+    ...everyone
+      .filter((other) => other !== who)
+      .map((other) => [
+        `${PART.DID}:${other}`,
+        `Did it, supervised by ${nameOnJob(other, draft, 'you')}`,
+      ]),
+    [PART.WITNESSED, 'Witnessed it'],
+  ]
     .map(
-      (level) => `<button class="skills-option" type="button" data-action="skills-level"
-        data-index="${index}" data-level="${level.id}" aria-pressed="${item.level === level.id}"><span
-        class="skills-option__tick" aria-hidden="true"></span>${escapeHtml(level.name)}</button>`,
+      ([value, label]) =>
+        `<option value="${escapeHtml(value)}"${value === part ? ' selected' : ''}>${escapeHtml(label)}</option>`,
     )
     .join('');
-  return `${openRowHtml(
-    'How',
-    chosen ? escapeHtml(chosen.name) : 'Optional',
-    `data-action="skills-how" data-index="${index}" aria-expanded="${open}" aria-controls="${listId}"`,
-  )}<div class="skills-options" id="${listId}" role="group" aria-label="How"${open ? '' : ' hidden'}>${
-    open ? options : ''
-  }</div>`;
+  return `<label class="skills-part"><span>${escapeHtml(nameOnJob(who, draft))}</span><select
+    class="skills-part__select" data-skills-part="${escapeHtml(who)}" data-index="${index}">${options}</select></label>`;
 }
 
-/** The name of the other person on a Job: the debrief's, the second person's, or "Crewmate". */
-const otherNameOf = (draft) => {
-  if (draft.debrief) return draft.debrief.otherName;
-  return draft.partner ? draft.partner.name : 'Crewmate';
-};
+/** One person's attempts at a skill and whether it worked. */
+function attemptsHtml(doer, index, draft) {
+  const data = `data-index="${index}" data-who="${escapeHtml(doer.who)}"`;
+  const whose = draft.people.length ? ` for ${escapeHtml(nameOnJob(doer.who, draft, 'you'))}` : '';
+  return `<div class="skills-item__controls"><span class="skills-stepper"><button type="button"
+      data-action="skills-attempts" ${data} data-step="-1" aria-label="One fewer attempt${whose}">−</button><span>${plural(
+        doer.attempts,
+        'attempt',
+      )}</span><button type="button" data-action="skills-attempts" ${data} data-step="1"
+      aria-label="One more attempt${whose}">+</button></span>${switchRowHtml(
+        'Successful',
+        doer.success,
+        'skills-success',
+        data,
+        ' skills-switch-row--compact',
+      )}</div>`;
+}
 
 /**
- * Who did a Job's skill (owner, 21 Dec 2026; a debrief's since SK-AK): Me or the other person.
- * A skill the other did counts for you as supervised or witnessed.
+ * Who did a skill and how it went (SK-AW): on your own, your attempts alone; with others on the
+ * Job, a row per person, with attempts under each who did it.
  */
-function doneByHtml(item, index, draft) {
-  const other = escapeHtml(otherNameOf(draft));
-  const by = (who, label) =>
-    segmentHtml(label, item.by === who, 'skills-done-by', `data-index="${index}" data-by="${who}"`);
-  return stackRowHtml(
-    'Done by',
-    segmentBarHtml(
-      'Done by',
-      `${by('me', 'Me')}${by('other', other)}`,
-      2,
-      item.by === 'other' ? 1 : 0,
-      `done-by:${item.id || item.name}`,
-    ),
-  );
+function whoHtml(item, index, draft) {
+  const doerOf = (who) => item.doers.find((doer) => doer.who === who);
+  if (draft.type !== ENTRY_TYPE.JOB || !draft.people.length) {
+    return attemptsHtml(doerOf(ME) || item.doers[0], index, draft);
+  }
+  return [ME, ...draft.people.map((person) => person.id)]
+    .map((who) => {
+      const doer = doerOf(who);
+      return `${partRowHtml(item, index, who, draft)}${doer ? attemptsHtml(doer, index, draft) : ''}`;
+    })
+    .join('');
 }
 
-// The steps of a skill someone else did, as How offers them.
-const WATCHING_ORDER = [SUPERVISOR_LEVEL, WITNESSED_LEVEL];
-
-/**
- * The steps a skill can show: a debrief's doing steps, or a Job's: for a skill the other person
- * did, I supervised it or Witnessed; for one you did, the doing steps when on care and
- * supervised (SK-W, AC-J). A step already chosen always shows, so it can be seen and changed.
- */
-function levelsFor(item, draft) {
-  const doing = SKILL_LEVELS.filter((level) => DOING_LEVELS.includes(level.id));
-  if (draft.debrief) {
-    const doerIsMentee = (item.by === 'me') === (draft.debrief.side === 'mentee');
-    if (!item.level && !doerIsMentee) return [];
-    return doing;
-  }
-  if (draft.type !== ENTRY_TYPE.JOB) return [];
-  if (item.by === 'other') {
-    return WATCHING_ORDER.map((id) => SKILL_LEVELS.find((level) => level.id === id));
-  }
-  if (draft.crew !== 'offsider' && draft.supervised) return doing;
-  return SKILL_LEVELS.filter((level) => level.id === item.level);
-}
-
-/** One skill in the draft: attempts and success, or "talked through"; how; a note; remove. */
+/** One skill in the draft: who did it and how it went, or "talked through"; a note; remove. */
 function skillItemHtml(item, index, draft) {
   const name = escapeHtml(skillName(item));
   const remove = `<button class="skills-remove" type="button" data-action="skills-remove-skill"
@@ -584,18 +588,7 @@ function skillItemHtml(item, index, draft) {
       through</small>${remove}</div></li>`;
   }
   return `<li class="skills-item"><div class="skills-item__top"><b>${name}</b>${remove}</div>
-    ${draft.type === ENTRY_TYPE.JOB ? doneByHtml(item, index, draft) : ''}<div class="skills-item__controls"><span
-      class="skills-stepper"><button type="button" data-action="skills-attempts" data-index="${index}"
-      data-step="-1" aria-label="One fewer attempt">−</button><span>${plural(item.attempts, 'attempt')}</span><button
-      type="button" data-action="skills-attempts" data-index="${index}" data-step="1"
-      aria-label="One more attempt">+</button></span>${switchRowHtml(
-        'Successful',
-        item.success,
-        'skills-success',
-        `data-index="${index}"`,
-        ' skills-switch-row--compact',
-      )}</div>
-    ${howHtml(item, index, draft, levelsFor(item, draft))}${fieldHtml(
+    ${whoHtml(item, index, draft)}${fieldHtml(
       'complication',
       item.complication,
       `Note for ${name}`,
@@ -724,7 +717,7 @@ const PICKER_PAGES = {
   medicine: { title: 'Find a medicine' },
   guideline: { title: 'Add a guideline used', action: 'skills-add-guideline' },
   learn: { title: 'Add a guideline to learn', action: 'skills-add-learn' },
-  person: { title: 'The second person' },
+  person: { title: 'Add someone on this job' },
 };
 
 /** The medicine or guideline search as a page of its own (owner, 21 Dec 2026, as Choose skills). */
@@ -949,21 +942,25 @@ const lessonHtml = (draft) =>
     ),
   );
 
+/** The others on a Job by name, as "Kim" or "Kim and Sam". */
+const othersNamed = (draft) =>
+  draft.people.map((person) => person.name || 'someone').join(' and ') || 'nobody';
+
 /**
- * "Share with Kim" (SK-AT), for a Job with a second person: off, the debrief stays in this log.
- * A saved debrief of a pair is always shared, and a job they logged is never offered back.
+ * "Share with Kim" (SK-AT), for a Job with someone who has an account: off, the debrief stays in
+ * this log. A saved debrief of a pair is always shared, and a job offered to you is never offered on.
  */
 function debriefShareHtml(draft) {
-  const { partner, debrief } = draft;
-  if (!partner || partner.from || (debrief && debrief.item)) return '';
-  const name = partner.name || 'the second person';
+  const { people, debrief } = draft;
+  if (!people.some(hasAccount) || wasOffered(people) || (debrief && debrief.item)) return '';
   const note = draft.debriefing
     ? ''
     : '<p class="skills-note skills-panel__note">Kept in your log only.</p>';
   const problem = draft.debriefMessage
     ? `<p class="skills-message skills-message--error skills-panel__note" role="alert">${escapeHtml(draft.debriefMessage)}</p>`
     : '';
-  return `${switchRowHtml(`Share with ${name}`, draft.debriefing, 'skills-debriefing')}${note}${problem}`;
+  const label = `Share with ${othersNamed({ people: people.filter(hasAccount) })}`;
+  return `${switchRowHtml(label, draft.debriefing, 'skills-debriefing')}${note}${problem}`;
 }
 
 /**
@@ -996,11 +993,13 @@ function debriefNotesHtml(draft) {
   const body = draft.debriefOpen
     ? `<div class="skills-fold-body" id="skills-debrief-body">${debriefShareHtml(draft)}${boxes}${structure}</div>`
     : '<div id="skills-debrief-body" hidden></div>';
-  const isShared = draft.debriefing && !(draft.partner && draft.partner.from);
+  const isShared = draft.debriefing && !wasOffered(draft.people);
   return sectionHtml(
     'skills-form-debrief',
     'Debrief',
-    isShared ? `Shared with ${escapeHtml(otherNameOf(draft))}` : 'Optional',
+    isShared
+      ? `Shared with ${escapeHtml(othersNamed({ people: draft.people.filter(hasAccount) }))}`
+      : 'Optional',
     `${row}${body}`,
   );
 }

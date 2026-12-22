@@ -2,7 +2,14 @@
  * Pure logic: takes input and returns a result, touches no page, storage or network.
  * Depends on constants.js only. Tested in tests/logic.test.js.
  */
-import { BLOCK, STATUS, FILTER, SUGGESTION_WEIGHT, MARKED_ENTRY_PREFIX } from './constants.js';
+import {
+  APP_NAME,
+  BLOCK,
+  STATUS,
+  FILTER,
+  SUGGESTION_WEIGHT,
+  MARKED_ENTRY_PREFIX,
+} from './constants.js';
 
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
@@ -257,7 +264,7 @@ export const joinAddress = (parts) => (parts.length === 2 ? parts.join('@') : ''
  */
 export function reportMessage(context, exportedOn) {
   return {
-    subject: `NZCPG study app: ${context.title}`,
+    subject: `${APP_NAME}: ${context.title}`,
     body:
       `${[...context.lines, `Guidelines exported: ${exportedOn}`].join('\n')}\n\n` +
       'What is wrong or what would you like?\n',
@@ -281,9 +288,9 @@ export function passwordResetRequest(email, managerUrl) {
     '8. They can sign in with it straight away; they have been signed out everywhere else.',
   ];
   return {
-    subject: `NZCPG study app: password reset for ${email}`,
+    subject: `${APP_NAME}: password reset for ${email}`,
     body:
-      `Hi, I've forgotten my password for the NZCPG study app. My account email is ${email}.\n\n` +
+      `Hi, I've forgotten my password for the ${APP_NAME}. My account email is ${email}.\n\n` +
       `Thanks!\n\n---\nFor the app's owner, how to reset it:\n${steps.join('\n')}\n`,
   };
 }

@@ -48,6 +48,7 @@ import {
   WEEKDAY_NAMES,
   WEEKLY_SHIFT,
   WEEKLY_SHIFT_TIMES,
+  APP_NAME,
 } from '../constants.js';
 
 const GROUP_LABEL = 'Guideline of the day reminder';
@@ -68,7 +69,6 @@ let drawnHelp = '';
 // The latest Settings redraw, for the permission watcher.
 let redrawSettings = () => {};
 
-const APP_NAME = 'CPG Study';
 // Chrome's site settings icon (two sliders), drawn in the address bar picture.
 const SLIDERS_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
   fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">

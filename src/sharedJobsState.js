@@ -1,21 +1,23 @@
 /*
- * Jobs logged with a second person (feature 30, docs/skills-log.md, owner 21 Dec 2026): finding
+ * Jobs logged with other people (feature 30, docs/skills-log.md, owner 21 Dec 2026): finding
  * the person (your mentors, mentees and team by name, anyone else by their whole email), offering
- * them the job when it is saved, and the jobs others offered you, which you add to your log or
+ * each of them the job when it is saved, and the jobs others offered you, which you add to your log or
  * turn down. Only for accounts; quiet when offline. The database keeps each offer in shared_jobs
  * (supabase/schema.sql), reached only through its functions.
- * Depends on state.js, supabaseData.js, sharedJobs.js, skillsLogState.js and constants.js.
+ * Depends on state.js, supabaseData.js, sharedJobs.js, skillPeople.js, skillsLog.js, skillsLogState.js and constants.js.
  */
 import { state } from './state.js';
 import { callDatabaseFunction, SignedOutError } from './supabaseData.js';
-import { partnerRecord, recordFromShared } from './sharedJobs.js';
+import { copyFor, offerId, recordFromShared } from './sharedJobs.js';
+import { peopleFrom, hasAccount } from './skillPeople.js';
+import { wasOffered } from './skillsLog.js';
 import { startDraft, editableFromRecord } from './skillsLogState.js';
 import { MESSAGES } from './constants.js';
 
 // Reading the offers again on coming back to the Skills home, at most this often.
 const RESYNC_AFTER_MS = 60 * 1000;
 
-/* ---------- Finding the second person ---------- */
+/* ---------- Finding the people on a job ---------- */
 
 let people = { account: '', list: null, loading: false };
 
@@ -57,31 +59,43 @@ export async function findByEmail(address) {
 /* ---------- Offering a saved job ---------- */
 
 /**
- * After saving: offers the Job to its second person, or takes back an offer when the person was
- * taken off (only one not yet answered goes). `saved` is { entryId, record, before } with the
- * second person the entry had when opened. Resolves '' or a line saying it could not be sent.
+ * After saving: offers the Job to everyone on it with an account, and takes back the offers of
+ * those taken off (only ones not yet answered go). `saved` is { entryId, record, before }, with
+ * the people the entry had when opened. Resolves '' or a line naming those it could not reach.
  */
 export async function offerSavedJob({ entryId, record, before }) {
-  if (!state.isAccount) return '';
-  const partner = record.partner;
+  const people = peopleFrom(record.people);
+  if (!state.isAccount || wasOffered(people)) return '';
   const me = state.trackerKey;
-  try {
-    if (partner && !partner.from) {
-      const job = partnerRecord(record, { id: me, name: state.label || '' });
-      await callDatabaseFunction('share_job', { person: partner.id, entry: entryId, job }, me);
-    } else if (before && !before.from && (!partner || partner.from)) {
-      await callDatabaseFunction('unshare_job', { entry: entryId }, me);
-    }
-    return '';
-  } catch {
-    return partner ? `It couldn’t reach ${partner.name || 'them'} yet: save it again later.` : '';
-  }
+  const writer = { id: me, name: state.label || '' };
+  const onJob = people.filter(hasAccount);
+  const missed = await Promise.all(
+    onJob.map(async (person) => {
+      const job = copyFor(record, writer, person);
+      const args = { person: person.id, entry: offerId(entryId, person), job };
+      try {
+        await callDatabaseFunction('share_job', args, me);
+        return '';
+      } catch {
+        return person.name || 'them';
+      }
+    }),
+  );
+  withdrawJob(
+    entryId,
+    before.filter((person) => !onJob.some((kept) => kept.id === person.id)),
+  );
+  const names = missed.filter(Boolean).join(' or ');
+  return names ? `It couldn’t reach ${names} yet: save it again later.` : '';
 }
 
-/** Takes back the offer of a deleted entry, if it was not answered yet. Quiet when offline. */
-export function withdrawJob(entryId) {
-  if (!state.isAccount) return;
-  callDatabaseFunction('unshare_job', { entry: entryId }, state.trackerKey).catch(() => {});
+/** Takes back an entry's offers to `people`, if not answered yet. Quiet when offline. */
+export function withdrawJob(entryId, people) {
+  if (!state.isAccount || wasOffered(people)) return;
+  people.filter(hasAccount).forEach((person) => {
+    const args = { entry: offerId(entryId, person) };
+    callDatabaseFunction('unshare_job', args, state.trackerKey).catch(() => {});
+  });
 }
 
 /* ---------- Jobs others offered you ---------- */
@@ -141,11 +155,7 @@ export function openOffer(id) {
   if (!offer) return false;
   startDraft();
   editableFromRecord(state.skillDraft, offer.record);
-  const partner = offer.record.partner || { id: '', name: offer.fromName };
-  Object.assign(state.skillDraft, {
-    partner: { ...partner, name: partner.name || offer.fromName, from: true },
-    sharedJobId: id,
-  });
+  state.skillDraft.sharedJobId = id;
   return true;
 }
 

@@ -132,7 +132,7 @@ test('asking the owner for a password reset needs a proper email first', () => {
 test('the reset request names the account and gives the owner the steps', () => {
   const managerUrl = 'https://dklapaukh.github.io/CPGstudy/manager.html';
   const { subject, body } = passwordResetRequest('alex@example.com', managerUrl);
-  assert.equal(subject, 'NZCPG study app: password reset for alex@example.com');
+  assert.equal(subject, 'Study and Skills Tracker: password reset for alex@example.com');
   assert.match(body, /My account email is alex@example\.com/);
   assert.match(body, /should come from alex@example\.com/, 'the owner checks who sent it');
   assert.ok(body.includes(managerUrl), 'the manager page is linked');

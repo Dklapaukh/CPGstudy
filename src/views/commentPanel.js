@@ -4,9 +4,10 @@
  * 💬 because a point looks wrong can report it straight away.
  * The panel lives in index.html outside the app container (like the update banner), so a redraw
  * of the guideline never closes it. Listeners are attached here, so this file is self-contained.
- * Depends on report.js.
+ * Depends on report.js and screenTrail.js.
  */
 import { canReport, openReport } from '../report.js';
+import { openLayer, closeLayer } from '../screenTrail.js';
 
 const panel = document.getElementById('comment-panel');
 const pointLabel = document.getElementById('comment-panel-point');
@@ -15,6 +16,7 @@ const reportButton = document.getElementById('comment-panel-report');
 
 // What the open panel is about: { snippet, pointText, onSave, returnFocusTo }, or null.
 let openComment = null;
+const LAYER = 'comment-panel';
 
 /**
  * Opens the panel for one point. Takes the point's snippet and full text, the function to call
@@ -27,11 +29,13 @@ export function openCommentPanel({ snippet, pointText, onSave, returnFocusTo }) 
   reportButton.hidden = !canReport();
   panel.hidden = false;
   commentInput.focus();
+  openLayer(LAYER, closeCommentPanel);
 }
 
 /** Hides the comment panel and returns focus to the button that opened it. */
 function closeCommentPanel() {
   panel.hidden = true;
+  closeLayer(LAYER);
   const returnFocusTo = openComment && openComment.returnFocusTo;
   openComment = null;
   if (returnFocusTo && returnFocusTo.isConnected) returnFocusTo.focus();

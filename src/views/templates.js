@@ -3,7 +3,7 @@
  * Guideline text is trusted content built into the app (see docs/content-updates.md).
  * Colours that come from the content are passed as CSS custom properties, not as styles.
  */
-import { BLOCK, MESSAGES } from '../constants.js';
+import { APP_NAME, BLOCK, MESSAGES } from '../constants.js';
 
 const COMMENT_BUTTON = `<button class="comment-button" type="button" data-action="comment"
   aria-label="Comment on this point" title="Comment on this point">💬</button>`;
@@ -56,7 +56,7 @@ export function aiNoticeHtml() {
 export function coverHtml({ labelHtml = '', buttonHtml = '', subtitleHtml }) {
   return `<div class="cover">
     <div class="top-bar"><b class="tracker-label">${labelHtml}</b>${buttonHtml}</div>
-    <h1>CPG Study</h1>
+    <h1>${APP_NAME}</h1>
     <p>EAS Clinical Practice Guidelines</p>
     <small>${subtitleHtml}</small>
   </div>`;

@@ -235,7 +235,7 @@ test('the report address is only joined from its two parts; the message names th
     { title: 'CPG EAS 3.8 VT', lines: ['Guideline: CPG EAS 3.8 VT'] },
     '24.09.2026',
   );
-  assert.equal(subject, 'NZCPG study app: CPG EAS 3.8 VT');
+  assert.equal(subject, 'Study and Skills Tracker: CPG EAS 3.8 VT');
   assert.equal(
     body,
     'Guideline: CPG EAS 3.8 VT\nGuidelines exported: 24.09.2026\n\nWhat is wrong or what would you like?\n',

@@ -10,6 +10,10 @@ export const IS_PREVIEW =
 const KEY_PREFIX = IS_PREVIEW ? 'preview-' : '';
 export const STORAGE_KEY = `${KEY_PREFIX}eas-cpg-tracker-v2`;
 export const REQUEST_TIMEOUT_MS = 20000;
+// The app's name, on every screen that shows it (tests check the pages and the manifest say the same).
+export const APP_NAME = 'Study and Skills Tracker';
+// The screens visited in this tab, for Back and the "‹" links (screenTrail.js).
+export const SCREEN_TRAIL_KEY = `${KEY_PREFIX}cpg-screen-trail-v1`;
 // Set once someone opens a tracker other than the demo on this phone.
 // Until then the app opens on the demo tracker instead of the sign-in screen.
 export const SIGNED_IN_BEFORE_KEY = `${KEY_PREFIX}eas-cpg-signed-in-v1`;
@@ -400,6 +404,8 @@ export const MENTOR_CODE_MESSAGES = {
 // The study app's screen for the Mentoring tab on the demo, which has no account (MS-AF).
 export const MENTORING_DEMO_HASH = 'mentoring';
 export const MENTORING_SEEN_KEY_PREFIX = `${KEY_PREFIX}cpg-mentoring-seen-v1-`;
+// The mentoring space as last read, for this tab only (mentoring/kept.js).
+export const MENTORING_KEPT_KEY = `${KEY_PREFIX}cpg-mentoring-kept-v1`;
 // The signed-in Supabase session (its tokens).
 export const SUPABASE_SESSION_KEY = `${KEY_PREFIX}cpg-supabase-session-v1`;
 // The secret kept while the person is away at Google (PKCE): only the browser that started a
@@ -629,17 +635,11 @@ export const SKILL_LEVELS = [
   { id: 'supervisor', name: 'I supervised it' },
 ];
 export const SUPERVISOR_LEVEL = 'supervisor';
+export const SUPERVISED_LEVEL = 'supervised';
 export const WITNESSED_LEVEL = 'observed';
-// The levels of a skill someone else did: the learner supervised it, or witnessed it.
-export const WATCHING_LEVELS = [WITNESSED_LEVEL, SUPERVISOR_LEVEL];
-// The steps of a skill the learner did themselves (the doing steps).
-export const DOING_LEVELS = ['help', 'supervised', 'own'];
-// How many entries the Skills home's Recent shows (Focus layout, SK-AI).
-export const FOCUS_RECENT = 3;
-// The job titles (SK-D, removed by AC-J) whose Job entries count as worked under supervision.
-export const LEGACY_SUPERVISED_ROLES = ['graduate', 'supervised'];
-// The learner's own settings for the log, one more synced entry: practice targets (SK-Z) and
-// the learning log's own target (SK-AB). Its note is not an entry, so the tracker skips it.
+// How many jobs the Skills home's Recent activity shows (SK-AW).
+export const RECENT_JOBS = 3;
+// The learner's own settings for the log, one more synced entry: practice targets (SK-Z). Its note is not an entry, so the tracker skips it.
 export const SKILL_LOG_SETTINGS_ID = `${SKILL_LOG_ENTRY_PREFIX}settings`;
 // The practice-target periods a learner can choose, in months (SK-Z).
 export const TARGET_MONTHS = [1, 2, 3, 6, 12];
@@ -651,8 +651,6 @@ export const STATS_RANGES = [
 ];
 // The stats' entries-per-month chart shows this many months.
 export const STATS_MONTHS_SHOWN = 6;
-// Case-mix gaps (SK-AC): how many guidelines never met are offered at a time.
-export const GAPS_SHOWN = 5;
 // Asked before saving text that looks like it identifies someone (SK-AD).
 export const IDENTIFIER_QUESTION = (reason) => ({
   question: 'This may identify someone',
@@ -660,42 +658,6 @@ export const IDENTIFIER_QUESTION = (reason) => ({
   keepLabel: 'Go back and change it',
   goLabel: 'Save anyway',
 });
-
-/* ---------- Learning log (SK-AB, docs/skills-log.md) ---------- */
-
-export const LEARNING_HASH = 'learning-log';
-export const LEARNING_FORM_HASH = 'learning-log-entry';
-// Opened from a debrief in the mentoring space: a new entry titled "Mentoring debrief".
-export const LEARNING_DEBRIEF_HASH = 'learning-log-debrief';
-export const LEARNING_TYPE = 'learning';
-// The domains of Te Kaunihera's CPD record template; each entry picks one.
-export const LEARNING_DOMAINS = [
-  { id: 'professional', name: 'Professional and ethical practice' },
-  { id: 'communication', name: 'Communication and collaboration' },
-  { id: 'evidence', name: 'Evidence-based practice' },
-  { id: 'safety', name: 'Safety and risk management' },
-  { id: 'clinical', name: 'Paramedic clinical practice' },
-];
-// Time is kept in 15-minute steps, as the template asks, up to 40 hours an entry.
-export const LEARNING_STEP_MINUTES = 15;
-export const LEARNING_MAX_MINUTES = 40 * 60;
-// The reflection's three prompts, from the template's guidance.
-export const REFLECTION_PROMPTS = [
-  { id: 'learned', label: 'What did I learn?' },
-  { id: 'change', label: 'How will it change my practice?' },
-  { id: 'further', label: 'What further learning do I need?' },
-];
-export const MAX_LEARNING_TEXT = 1200;
-export const LEARNING_NOTE =
-  'Your own record, laid out like Te Kaunihera’s CPD template. Te Kaunihera decides what counts.';
-export const LEARNING_DELETE_QUESTION = {
-  question: 'Delete this learning log entry?',
-  detail: 'It goes from every phone you use, and this can’t be undone.',
-  keepLabel: 'Keep it',
-  goLabel: 'Delete',
-};
-// The APC year runs 1 April to 31 March (month index 3 is April).
-export const APC_YEAR_START_MONTH = 3;
 
 // Asked before an entry is deleted (UR-M's own box).
 export const SKILLS_DELETE_QUESTION = {

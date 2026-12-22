@@ -1,7 +1,7 @@
 /*
  * The mentoring space's item cards (feature 31, docs/mentoring.md): what each kind of item
  * shows, who added it, and its buttons. Depends on items.js, forms.js, markup.js, logic.js,
- * debriefLog.js, constants.js and content/skills-log.js.
+ * debriefLog.js and content/skills-log.js.
  */
 import {
   KIND,
@@ -16,10 +16,9 @@ import {
 } from './items.js';
 import { itemFormHtml, checkinFormHtml, answerFormHtml } from './forms.js';
 import { button, idData, paragraphs, leaveLink, debriefFormHref } from './markup.js';
-import { escapeHtml } from '../logic.js';
-import { hasLog, isConfirmed, debriefGuidelines } from '../debriefLog.js';
+import { escapeHtml, plural } from '../logic.js';
+import { hasLog, isConfirmed, debriefGuidelines, debriefSkill } from '../debriefLog.js';
 import { skillsList } from '../../content/skills-log.js';
-import { SKILL_LEVELS } from '../constants.js';
 
 const DONE_LABELS = {
   [KIND.DISCUSS]: ['Mark as discussed', 'Discussed ✓'],
@@ -138,19 +137,21 @@ function sideName(side, view, isPrinted) {
   return isPrinted && view.myName ? view.myName : 'You';
 }
 
-/** A logged skill's words: its name, who did it, how, and its attempts. */
+/** A logged skill's words: its name, then each person who did it, their supervisor and attempts. */
 function logSkillHtml(skill, view, isPrinted) {
   const listed = skillsList.find((candidate) => candidate.id === skill.id);
   const name = listed ? listed.name : textOf(skill.name) || textOf(skill.id);
-  const level = SKILL_LEVELS.find((candidate) => candidate.id === skill.level);
-  const attempts = Number(skill.attempts) || 0;
+  const { doers, witnesses, complication } = debriefSkill(skill);
+  const nameOf = (side) => sideName(side, view, isPrinted);
+  // "You supervised" reads as "supervised by you" after someone's name.
+  const inside = (side) => (nameOf(side) === 'You' ? 'you' : nameOf(side));
   const parts = [
-    sideName(skill.by, view, isPrinted),
-    level ? level.name : '',
-    attempts
-      ? `${attempts} attempt${attempts === 1 ? '' : 's'}${skill.success ? ', successful' : ''}`
-      : '',
-    textOf(skill.complication),
+    ...doers.map(
+      ({ who, by, attempts, success }) =>
+        `${nameOf(who)}${by ? `, supervised by ${inside(by)}` : ''} (${plural(attempts, 'attempt')}${success ? ', successful' : ''})`,
+    ),
+    witnesses.length ? `witnessed by ${witnesses.map(inside).join(' and ')}` : '',
+    complication,
   ].filter(Boolean);
   return `<li><b>${escapeHtml(name)}</b> · ${parts.map(escapeHtml).join(' · ')}</li>`;
 }
@@ -186,11 +187,7 @@ const debriefContentHtml = (item, view, isPrinted = false) =>
     item.body.notes || []
   )
     .map((note) => `<h4>${escapeHtml(textOf(note.heading))}</h4>${paragraphs(textOf(note.text))}`)
-    .join('')}${debriefGuidelinesHtml(item, view, isPrinted)}${
-    isPrinted
-      ? ''
-      : '<p><a class="ms-link-button" href="./#learning-log-debrief">Add to my learning log ›</a></p>'
-  }`;
+    .join('')}${debriefGuidelinesHtml(item, view, isPrinted)}`;
 
 /** A to-discuss item: what to talk about, and the answer once recorded (MS-L). */
 function discussContentHtml(item) {

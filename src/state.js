@@ -100,24 +100,17 @@ export const state = {
   skillDraft: null,
   skillsFilter: '',
   skillsShowAll: false,
-  skillsPage: '', // a Skills home section shown as a page (Tiles and Focus layouts, SK-AI)
+  skillsPage: '', // the page of the Skills tab shown, from its address ('' the home)
   skillsMessage: '',
-  // After saving a Simulation or Scenario entry: { entryId } for "Add to learning log?" (SK-AB).
-  skillsLearningOffer: null,
-  // The Skills home's folded sections, open or not, and the stats' range and role (SK-AA).
-  skillsOpen: { targets: false, stats: false, gaps: false },
+  // The stats' range (SK-AA) and the Guidelines page's filter (SK-AW).
   statsRange: '12',
 
-  gapsShown: 0, // how many case-mix gaps were skipped with "Show others" (SK-AC)
+  guidelinesFilter: '',
   // The skills log's mentor checks (SK-AE): { entryId: done } read from the mentoring space,
   // null until read; and the line after asking.
   skillChecks: null,
   debriefNames: {}, // the other person's name by id, for debrief entries (SK-AK)
   debriefFrom: '', // 'skills' when a debrief's form is opened from the Skills tab (SK-AK)
-  // The learning log (SK-AB): the entry in its form, and the APC year shown (0 this one, -1 the
-  // one before).
-  learningDraft: null,
-  learningYearOffset: 0,
   // Feature 7, kept on this phone only (see updateState.js), never sent to the backend.
   updateAvailable: false,
   updateInProgress: false,

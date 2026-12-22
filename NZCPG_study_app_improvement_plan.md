@@ -171,10 +171,16 @@ says it is done.
 
 **Skills log (feature 30)**
 
+37. On the preview, once the pull request "Study and Skills Tracker" is merged into `dev`, signed in on
+    a phone (SK-AW, NV-R, MS-AG, SR-H): (a) open Mentoring, leave, open it again: it shows at once.
+    (b) + Log a Job, add two people, add a skill, set each person's part, Save; find it under All
+    entries by a name. (c) On their phones: "Check and add" shows the job as they saw it. (d) Use the
+    phone's Back from the form, a search page, a quiz and a Mentoring section. (e) If the app is on
+    your Home Screen, remove it and add it again for the new name. Say "release" when happy.
 34. Done 21 Dec 2026: with the owner's yes, Claude added `shared_jobs` and its functions to the live
     Supabase (migration `skills_shared_jobs_and_crew_by_shift`), and put every account in the owner's
     team; nothing the live app uses changed.
-35. On the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone, with a
+35. (Who did a skill has changed since: see 37.) On the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone, with a
     second person on the preview too: (a) + Log: no numbers on titles, clay edges and names,
     switches slide both ways, age, sex and the other bars slide; Outcome and How start open and
     fold once you pick; Find a medicine fills the page. (b) "Add the second person": your shift
@@ -184,8 +190,7 @@ says it is done.
     logs and Mentoring › Debriefs, and is there without accepting. (e) Mentoring › Debriefs, "+ Add
     a debrief": the same form. (f) "Share the sign-up link" opens the phone's share sheet. Say
     "release" when happy, or send notes.
-36. On the preview, on a phone (SK-AU): (a) Skills tab: the title reads "Skills and techniques".
-    (b) + Log › Choose skills and techniques: no icons; search "valsalva"; open Birth and newborn
+36. On the preview, on a phone (SK-AU): (b) + Log › Choose skills and techniques: no icons; search "valsalva"; open Birth and newborn
     and Medical and assessment and check the names read as your crews would say them. (c) Run Birth
     in the bathroom, Finish, save, "Log it in Skills": no dystocia, breech or cord prolapse filled
     in. Say "release" when happy, or what to change.
@@ -457,6 +462,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    on `dev`, waiting for 8.4 items 35 and 36 and "release"
    (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
+   Then the owner's 22 Dec 2026 list (SK-AW, with NV-R, NV-S, MS-AG, SR-H): in a pull request into `dev`.
 
 10. Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`): built on
     `dev` 21 Dec 2026 (CS-A to CS-G): Write your own, run codes and the editor page's Suggested

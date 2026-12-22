@@ -1,56 +1,31 @@
 /*
- * The Skills home's folded sections and the entry form's mentor check (feature 30,
- * docs/skills-log.md): practice targets (SK-Z), your numbers (SK-AA), case-mix gaps (SK-AC),
- * the learning log card (SK-AB) and "Ask your mentor to confirm" (SK-AE). Drawn from the state.
- * Depends on state.js, logic.js, skillsLog.js, skillsLogState.js, learningLog.js,
- * learningLogState.js, guidelines.js, scenarioView.js, scenarioMarkup.js, mentorEvents.js,
- * content/skills-log.js and constants.js.
+ * The Skills pages beside the tracker's own (feature 30, docs/skills-log.md): your numbers (SK-AA)
+ * and the guidelines used or talked through (SK-AW); the practice targets in Settings (SK-Z); and
+ * the entry form's "Ask your mentor to confirm" (SK-AE). Drawn from the state.
+ * Depends on state.js, logic.js, skillsLog.js, skillsLogState.js, guidelines.js, skillsView.js,
+ * settingsGroup.js, mentorEvents.js, content/skills-log.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
-import { guidelines, guidelineById } from '../guidelines.js';
+import { guidelines } from '../guidelines.js';
 import {
+  skillActivity,
   targetStatus,
   entriesInRange,
   entriesPerMonth,
   skillNumbers,
   percentOf,
-  metGuidelines,
-  caseMixGaps,
+  guidelineActivity,
   monthsBetween,
 } from '../skillsLog.js';
-import { logSettings, listedSkill } from '../skillsLogState.js';
-import { apcYearOf, entriesInYear, yearTotals, hoursText } from '../learningLog.js';
-import { learningEntries } from '../learningLogState.js';
-import { scenarioForGuideline } from './scenarioView.js';
-import { scenarioHref } from './scenarioMarkup.js';
+import { logSettings, listedSkill, logEntries } from '../skillsLogState.js';
+import { toggleHtml, whenCellHtml } from './skillsView.js';
+import { settingsGroupHtml } from './settingsGroup.js';
 import { mentorLinks } from '../mentorEvents.js';
 import { skillsList, practiceTargets, DEFAULT_PRACTICE_TARGET } from '../../content/skills-log.js';
-import {
-  TARGET_MONTHS,
-  STATS_RANGES,
-  STATS_MONTHS_SHOWN,
-  GAPS_SHOWN,
-  LEARNING_HASH,
-  LEARNING_NOTE,
-  ENTRY_TYPE,
-} from '../constants.js';
+import { TARGET_MONTHS, STATS_RANGES, STATS_MONTHS_SHOWN, ENTRY_TYPE } from '../constants.js';
 
 const DAY_FORMAT = { day: 'numeric', month: 'short' };
-
-/**
- * A folded section: its heading opens it (like the form's Guidelines, SK-V). Shown as a page of
- * its own (the Tiles and Focus layouts, SK-AI), it is the body alone.
- */
-function foldHtml(id, title, summary, body) {
-  if (state.skillsPage === id) return `<section class="skills-extra">${body()}</section>`;
-  const open = state.skillsOpen[id];
-  return `<section class="skills-section skills-extra"><h2 class="skills-label skills-fold-heading"><button
-    class="skills-fold" type="button" data-action="skills-fold" data-fold="${id}"
-    aria-expanded="${open}" aria-controls="skills-${id}-body">${title}${summary ? ` · ${summary}` : ''}
-    <span class="skills-fold__chevron" aria-hidden="true">›</span></button></h2><div
-    id="skills-${id}-body"${open ? '' : ' hidden'}>${open ? body() : ''}</div></section>`;
-}
 
 /** A skill's name by key, for listed skills and typed ones. */
 const nameOf = (key, name) => (listedSkill(key) || { name: name || key }).name;
@@ -84,17 +59,28 @@ function targetRowHtml(skill, targets, statuses) {
     ${status ? `<small class="skills-note">${dueText(status)}</small>` : ''}</li>`;
 }
 
-/** Practice targets: off until the learner sets one; due ones show under Worth a refresh. */
-export function targetsHtml(activity) {
+/** How many targets are set, for the group's row. */
+export const targetsSetText = () => {
+  const count = Object.keys(logSettings().targets).length;
+  return count ? `${count} set` : 'Off';
+};
+
+/**
+ * Practice targets, a group of Settings › Study (SK-AW): off until the learner sets one; due ones
+ * show under Worth a refresh in the Skills tab.
+ */
+export function targetsGroupHtml() {
   const { targets } = logSettings();
-  const count = Object.keys(targets).length;
-  return foldHtml('targets', 'Practice targets', count ? `${count} set` : 'optional', () => {
-    const statuses = targetStatus(activity, targets, Date.now());
-    return `<p class="skills-note">Choose how often you want to practise a skill or technique (on a job, a manikin or
-      supervising). When one is due it shows under Worth a refresh.</p><ul class="skills-targets">${skillsList
-        .map((skill) => targetRowHtml(skill, targets, statuses))
-        .join('')}</ul>`;
-  });
+  const statuses = targetStatus(skillActivity(logEntries()), targets, Date.now());
+  const rows = skillsList.map((skill) => targetRowHtml(skill, targets, statuses)).join('');
+  return settingsGroupHtml(
+    'Practice targets',
+    `<p class="settings-hint">Choose how often you want to practise a skill or technique (on a job,
+      a manikin or supervising). When one is due it shows in the Skills tab.</p>
+      <ul class="skills-targets">${rows}</ul>`,
+    'skills-targets-group',
+    { icon: 'target', tint: 'purple', value: targetsSetText() },
+  );
 }
 
 /* ---------- Your numbers (SK-AA) ---------- */
@@ -141,80 +127,60 @@ function numbersTableHtml(entries) {
 
 /** Your numbers: a range to look at, entries per month, and each skill's success. */
 export function statsHtml(entries) {
-  return foldHtml('stats', 'Your numbers', '', () => {
-    const range = STATS_RANGES.find((option) => option.id === state.statsRange) || STATS_RANGES[1];
-    const shown = entriesInRange(entries, Date.now(), range.months);
-    return `${statsChipsHtml('Range', STATS_RANGES, 'range', range.id)}
-      <p class="skills-note">${shown.length} ${shown.length === 1 ? 'entry' : 'entries'} in this range.</p>
-      ${monthsHtml(entriesInRange(entries, Date.now(), 0))}${numbersTableHtml(shown)}`;
-  });
+  const range = STATS_RANGES.find((option) => option.id === state.statsRange) || STATS_RANGES[1];
+  const shown = entriesInRange(entries, Date.now(), range.months);
+  return `<section class="skills-extra">${statsChipsHtml('Range', STATS_RANGES, 'range', range.id)}
+    <p class="skills-note">${shown.length} ${shown.length === 1 ? 'entry' : 'entries'} in this range.</p>
+    ${monthsHtml(entriesInRange(entries, Date.now(), 0))}${numbersTableHtml(shown)}</section>`;
 }
 
-/* ---------- Case-mix gaps (SK-AC) ---------- */
+/* ---------- Guidelines used and talked through (SK-AW) ---------- */
 
-/** One guideline never met: its link, a scenario that uses it, and Add to Learn next. */
-function gapRowHtml(id) {
-  const guideline = guidelineById(id);
-  const scenario = scenarioForGuideline(id);
-  const run = scenario
-    ? `<a class="skills-small-button" href="${scenarioHref(scenario)}">Run a verbal scenario</a>`
-    : '';
-  return `<li class="skills-gap"><a href="#${escapeHtml(id)}">${escapeHtml(guideline.n)} ${escapeHtml(
-    guideline.t,
-  )}</a><span class="skills-chips">${run}<button class="skills-small-button" type="button"
-    data-action="skills-gap-learn" data-guideline="${escapeHtml(id)}">Add to Learn next</button></span></li>`;
-}
+// The filter chips: each guideline is used, talked through (or simulated), both, or neither.
+const GUIDELINE_FILTERS = [
+  { id: '', name: 'All', keeps: () => true },
+  { id: 'used', name: 'Used', keeps: (met) => met.used > 0 },
+  { id: 'talked', name: 'Talked through', keeps: (met) => met.talked > 0 },
+  { id: 'neither', name: 'Neither', keeps: (met) => !met.used && !met.talked },
+];
 
 /**
- * Case-mix gaps: the guidelines never met on a job or in a scenario, those with a scenario
- * first, GAPS_SHOWN at a time ("Show others" moves on).
+ * Guidelines (SK-AW): every guideline in a table, as All skills: when it was last used on a job
+ * and last talked through (a verbal scenario or a Simulation), the latest first, then the rest in
+ * the CPG order.
  */
-export function gapsHtml(entries) {
-  const met = metGuidelines(entries);
-  const gaps = caseMixGaps(
-    guidelines.map((guideline) => guideline.id),
-    met,
-  );
-  const withScenario = gaps.filter((id) => scenarioForGuideline(id));
-  const ordered = [...withScenario, ...gaps.filter((id) => !withScenario.includes(id))];
-  return foldHtml('gaps', 'Not met yet', `${gaps.length} guidelines`, () => {
-    if (!ordered.length) return '<p class="skills-note">You’ve met every guideline. Kia pai!</p>';
-    const start = (state.gapsShown * GAPS_SHOWN) % ordered.length;
-    const shown = ordered.slice(start, start + GAPS_SHOWN);
-    const more =
-      ordered.length > GAPS_SHOWN
-        ? '<button class="skills-small-button" type="button" data-action="skills-gaps-more">Show others</button>'
-        : '';
-    return `<p class="skills-note">Guidelines you haven’t met on a job or in a verbal scenario yet (${met.size}
-      met). A verbal scenario is a good way to meet one.</p><ul class="skills-gaps">${shown
-        .map(gapRowHtml)
-        .join('')}</ul>${more}`;
-  });
-}
-
-/** How many guidelines are not met yet (SK-AC), for a summary line. */
-export const gapCount = (entries) =>
-  caseMixGaps(
-    guidelines.map((guideline) => guideline.id),
-    metGuidelines(entries),
-  ).length;
-
-/* ---------- The learning log card (SK-AB) ---------- */
-
-/** The learning log on the Skills home: this APC year's totals and the way in. Optional. */
-export function learningCardHtml() {
-  const year = apcYearOf(Date.now());
-  const totals = yearTotals(entriesInYear(learningEntries(), year));
-  const { learningTarget } = logSettings();
-  const target = learningTarget.hours ? ` of your ${learningTarget.hours} h target` : '';
-  const line = totals.count
-    ? `${hoursText(totals.minutes)}${target} · culture ${hoursText(totals.culture)}`
-    : 'Nothing logged this year';
-  return `<section class="skills-card skills-learning" aria-labelledby="skills-learning-title">
-    <h2 class="skills-label" id="skills-learning-title">Learning log <small>optional</small></h2>
-    <p><b>APC year ${year.label}:</b> ${line}</p><p class="skills-note">${LEARNING_NOTE}</p>
-    <div class="skills-chips"><a class="skills-small-button" href="#${LEARNING_HASH}">Open learning log ›</a>
-    <button class="skills-small-button" type="button" data-action="learning-new">+ Add</button></div></section>`;
+export function guidelinesMetHtml(entries) {
+  const NEVER = { used: 0, talked: 0 };
+  const activity = guidelineActivity(entries);
+  const latest = ({ met }) => Math.max(met.used, met.talked);
+  const all = guidelines.map((guideline) => ({
+    guideline,
+    met: activity.get(guideline.id) || NEVER,
+  }));
+  const chips = GUIDELINE_FILTERS.map(({ id, name, keeps }) =>
+    toggleHtml(
+      `${name} (${all.filter(({ met }) => keeps(met)).length})`,
+      state.guidelinesFilter === id,
+      'skills-guidelines-filter',
+      `data-filter="${id}"`,
+    ),
+  ).join('');
+  const filter = GUIDELINE_FILTERS.find(({ id }) => id === state.guidelinesFilter);
+  const rows = all
+    .filter(({ met }) => filter.keeps(met))
+    .sort((a, b) => latest(b) - latest(a))
+    .map(
+      ({ guideline, met }) =>
+        `<tr><th scope="row"><a href="#${escapeHtml(guideline.id)}">${escapeHtml(
+          guideline.n,
+        )} ${escapeHtml(guideline.t)}</a></th>${whenCellHtml(met.used)}${whenCellHtml(met.talked)}</tr>`,
+    )
+    .join('');
+  const table = rows
+    ? `<table class="skills-table skills-table--when"><thead><tr><th scope="col">Guideline</th><th
+        scope="col">Used</th><th scope="col">Talked through</th></tr></thead><tbody>${rows}</tbody></table>`
+    : '<p class="skills-note">None yet.</p>';
+  return `<div class="skills-chips" role="group" aria-label="Show">${chips}</div>${table}`;
 }
 
 /* ---------- Ask your mentor to confirm (SK-AE) ---------- */

@@ -39,7 +39,6 @@ owner has tried it (MS-J).
     Learn next lists (at most 10 each); saving the debrief on the log form already puts new ones
     in both (AC-H). The mentor confirms a debrief
     the mentee wrote with Confirm (the mentee sees "Waiting" or "Confirmed by your mentor ✓").
-    Each debrief has "Add to my learning log ›" (SK-AB).
   - **Skill checks** (SK-AE, `docs/skills-log.md`): skills-log entries the mentee sent from
     their Skills tab (date, type, role, each skill with how it was done; never the patient),
     open first. Only the mentor sees Confirm; the mentee sees "Waiting" or "Confirmed". No add
@@ -224,3 +223,10 @@ guidelines to the review-queue entry of the person, or of the other person of th
   guideline boxes went (MS-P's searchable boxes replaced by the form's guidelines); "+ Add a
   debrief" and Change are links to the study app; the mentor has Confirm on a debrief the mentee
   wrote.
+- MS-AG (owner, 22 Dec 2026): "Mentoring currently is slow to load". The page is separate from the
+  study app: its 55 files loaded in six rounds, each waiting for the last, with nothing drawn until
+  all were in, and only then were the links read, then the space. Now the header is in the page
+  itself, every file is asked for at once (`modulepreload`, list checked by
+  `tests/mentoringStart.test.js`), the space last open is read together with the links, and it is
+  kept for the tab (`src/mentoring/kept.js`) so coming back shows it at once. Measured at 80 ms a
+  round trip: header 1.0 s to 0.2 s, content 1.3 s to 0.4 s on coming back, 1.0 s the first time.
