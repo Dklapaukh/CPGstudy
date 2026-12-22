@@ -10,21 +10,15 @@ After changing any draft file run `node scripts/build-related-drafts.js`: it reb
 Each top-level key is a guideline id (`cpg-3-9`, with its number and name in a comment) holding:
 
 - `batch`: the batch number.
-- `tiles`: in card order, each with `to` (guideline id), `label` (`used-together`,
+- `tiles` (a medicine page has only these, labelled `indication` or `contraindication`, RL-BP): in card order, each with `to` (guideline id), `label` (`used-together`,
   `can-look-like-this` or `similar`), `reason`, `words` (below), and `closeCall` (why it is close)
   or `clinicalKnowledge: true` when they apply.
 - `medicines`: the medicines row, each `{ page: <medicine guideline id> }` or
   `{ name: <medicine>, noPage: true }` (RL-AH).
 - `notGiven`: "Not given here" lines, each with `medicine` (a medicine page id, or a name with
-  `noPage: true`), `reason`, `words`, optional `closeCall`. On a medicine page these are its
-  "Not given in" lines: `to` (the guideline that says not to give it) in place of `medicine` (RL-BC).
-- `reversal`: the reversal line, with `medicine`, `reason` and `words`. On a guideline (RL-AP)
-  `medicine` is the reversing medicine and `reason` the lead-in the card shows before it ("If
-  opiates cause too much effect"); on a medicine page it is its "Reverses" row, `medicine` a list of
-  the medicine page ids it reverses and `reason` an optional qualifier ("if they cause too much
-  effect").
-- `usedIn`: medicine pages only, the guideline ids whose medicines rows hold this medicine (RL-AR).
-  For the reviewer only: the app builds "Used in" from the reviewed medicines rows.
+  `noPage: true`), `reason`, `words`, optional `closeCall`.
+- `reversal`: the reversal line (RL-AP), with `medicine` (the reversing medicine), `reason` (the lead-in
+  the card shows before it, "If opiates cause too much effect") and `words`.
 - `notes`: close calls and choices outside the tiles, for the reviewer.
 - `leftOut`: candidates left out, each with `to`, `why`, optional `closeCall: true`.
 - `cutFirst`: the tile targets to cut first if the list must be shorter.

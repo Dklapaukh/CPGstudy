@@ -1,23 +1,15 @@
 /*
  * The Related guidelines card for a guideline with a reviewed list (feature 35,
  * docs/related-guidelines.md): tiles grouped under their labels, each with its reason; the
- * medicines row; "Not given here" lines and a reversal line. On a medicine page: the "Used in"
- * row, a few tiles, "Not given in" lines and the "Reverses" row (principle 8). Shared by the
- * study app (queueView.js) and the editor page (editor/relatedView.js), so editors see lists
- * as learners will (ED-G). Each function takes prepared data and returns escaped text.
+ * medicines row; "Not given here" lines and a reversal line. A medicine page has tiles only, under
+ * Indications and Contraindications (principle 8). Shared by the study app (queueView.js) and the
+ * editor page (editor/relatedView.js), so editors see lists as learners will (ED-G). Each function
+ * takes prepared data and returns escaped text.
  * Depends on logic.js, constants.js and relatedLists.js.
  */
 import { escapeHtml } from '../logic.js';
 import { STATUS, DEFAULT_HEADER_COLOUR } from '../constants.js';
-import {
-  RELATED_LABEL_TEXT,
-  groupTiles,
-  isMedicinePage,
-  reversalMedicines,
-  notGivenTarget,
-  setHintText,
-  setRingLabel,
-} from '../relatedLists.js';
+import { RELATED_LABEL_TEXT, groupTiles, setHintText, setRingLabel } from '../relatedLists.js';
 
 export const RELATED_STATUS_TEXT = {
   [STATUS.INCOMPLETE]: 'Incomplete',
@@ -38,7 +30,7 @@ const CLINICAL_KNOWLEDGE_TEXT = 'Clinical knowledge, not the guideline’s words
  * `addButtonHtml(guideline)` (the study app's +, or nothing), `addAllHtml`, and for the editor
  * page `after(key)` (controls drawn under an item), `itemClass(key)` (an extra class) and
  * `linkTo(id)` (the attributes of a link that opens a guideline; in the app `href="#<id>"`).
- * Item keys: `tile|<id>`, `medicines`, `used-in`, `not-given|<index>`, `reversal`.
+ * Item keys: `tile|<id>`, `medicines`, `not-given|<index>`, `reversal`.
  */
 const withDefaults = (context) => ({
   statusOf: () => STATUS.INCOMPLETE,
@@ -68,14 +60,6 @@ export function medicineChipHtml(medicine, context) {
     <small>${NO_PAGE_TEXT}</small></span></li>`;
 }
 
-/** One guideline as a chip of the "Used in" row: its number and title, opening it. */
-function guidelineChipHtml(id, context) {
-  const guideline = context.guidelineById(id);
-  if (!guideline) return '';
-  return `<li><a class="medicine-chip" ${context.linkTo(id)}><b>${escapeHtml(guideline.n)}</b>
-    ${escapeHtml(guideline.t)}</a></li>`;
-}
-
 /** A row of chips under a small heading, with the editor's controls after it. */
 const chipRowHtml = (key, heading, chips, context) =>
   `<div class="related-row ${context.itemClass(key)}"><h3 class="related-row__heading">${heading}</h3>
@@ -102,7 +86,7 @@ function tileHtml(tile, context) {
     ${context.addButtonHtml(guideline)}${context.after(key)}</li>`;
 }
 
-/** The tiles under their labels (Used together, Can look like this, Similar), in card order. */
+/** The tiles under their labels, in card order. */
 const tileGroupsHtml = (tiles, context) =>
   groupTiles(tiles)
     .map(
@@ -111,57 +95,35 @@ const tileGroupsHtml = (tiles, context) =>
     )
     .join('');
 
-/**
- * The "Not given here" lines (a medicine and the guideline's reason, RL-U), or on a medicine page
- * the "Not given in" lines (a guideline and its reason, principle 8).
- */
-function notGivenHtml(lines, onMedicinePage, context) {
+/** The "Not given here" lines: a medicine and the guideline's reason (RL-U). */
+function notGivenHtml(lines, context) {
   if (!lines?.length) return '';
-  const nameOf = (line) => {
-    if (!onMedicinePage) return medicineName({ page: line.medicine, name: line.medicine }, context);
-    const guideline = context.guidelineById(notGivenTarget(line));
-    return guideline ? `${escapeHtml(guideline.n)} ${escapeHtml(guideline.t)}` : '';
-  };
-  const items = lines.map(
-    (line, index) =>
-      `<li class="${context.itemClass(`not-given|${index}`)}"><b>${nameOf(line)}</b>: ${escapeHtml(line.reason)}${context.after(`not-given|${index}`)}</li>`,
-  );
-  return `<div class="related-row"><h3 class="related-row__heading">${onMedicinePage ? 'Not given in' : 'Not given here'}</h3>
+  const items = lines.map((line, index) => {
+    const name = medicineName({ page: line.medicine, name: line.medicine }, context);
+    const key = `not-given|${index}`;
+    return `<li class="${context.itemClass(key)}"><b>${name}</b>: ${escapeHtml(line.reason)}${context.after(key)}</li>`;
+  });
+  return `<div class="related-row"><h3 class="related-row__heading">Not given here</h3>
     <ul class="related-lines">${items.join('')}</ul></div>`;
 }
 
 /**
- * The reversal line: on a guideline, the medicine that reverses one it gives, after its lead-in
- * ("If opiates cause too much effect", RL-AP); on a medicine page, the medicines it reverses (RL-AU).
+ * The reversal line: the medicine that reverses one this guideline gives, after its lead-in ("If
+ * opiates cause too much effect", RL-AP).
  */
-function reversalHtml(reversal, onMedicinePage, context) {
-  const ids = reversalMedicines(reversal);
-  if (!ids.length) return '';
-  const chips = ids.map((page) => medicineChipHtml({ page }, context));
-  const lead = escapeHtml(reversal.reason || '');
-  const heading = onMedicinePage ? `Reverses${lead ? `, ${lead}` : ''}` : lead || 'Reversed by';
-  return chipRowHtml('reversal', heading, chips, context);
+function reversalHtml(reversal, context) {
+  if (!reversal?.medicine) return '';
+  const chips = [medicineChipHtml({ page: reversal.medicine }, context)];
+  return chipRowHtml('reversal', escapeHtml(reversal.reason || 'Reversed by'), chips, context);
 }
 
-/** Everything under the tiles: medicines or Used in row, Not given lines, the reversal line. */
-function rowsHtml(guideline, list, usedIn, context) {
-  const onMedicinePage = isMedicinePage(guideline);
-  const medicines = onMedicinePage
-    ? usedIn.length &&
-      chipRowHtml(
-        'used-in',
-        'Used in',
-        usedIn.map((id) => guidelineChipHtml(id, context)),
-        context,
-      )
-    : list.medicines?.length &&
-      chipRowHtml(
-        'medicines',
-        'Medicines used here',
-        list.medicines.map((medicine) => medicineChipHtml(medicine, context)),
-        context,
-      );
-  return `${medicines || ''}${notGivenHtml(list.notGiven, onMedicinePage, context)}${reversalHtml(list.reversal, onMedicinePage, context)}`;
+/** Everything under the tiles: the medicines row, Not given here lines and the reversal line. */
+function rowsHtml(list, context) {
+  const chips = (list.medicines || []).map((medicine) => medicineChipHtml(medicine, context));
+  const medicines = chips.length
+    ? chipRowHtml('medicines', 'Medicines used here', chips, context)
+    : '';
+  return `${medicines}${notGivenHtml(list.notGiven, context)}${reversalHtml(list.reversal, context)}`;
 }
 
 /** The heading, the ring counting the set's Done tiles and the hint; nothing without tiles. */
@@ -177,13 +139,13 @@ function setHeadHtml(guideline, tiles, context) {
 
 /**
  * The whole card for a reviewed list: the Up next line (with "Add all"), heading and ring, the
- * labelled tiles, then the rows and lines. `usedIn` is a medicine page's Used in row (ids).
+ * labelled tiles, then the rows and lines.
  */
-export function reviewedPanelHtml(guideline, list, usedIn, pageContext) {
+export function reviewedPanelHtml(guideline, list, pageContext) {
   const context = withDefaults(pageContext);
   const tiles = list.tiles || [];
   return `<section class="related-panel related-panel--reviewed" aria-labelledby="related-heading">
     <div class="related-panel__head"><p class="related-panel__eyebrow">Up next · because you read ${escapeHtml(guideline.n)}</p>${context.addAllHtml}</div>
     ${setHeadHtml(guideline, tiles, context)}${tileGroupsHtml(tiles, context)}
-    ${rowsHtml(guideline, list, usedIn, context)}</section>`;
+    ${rowsHtml(list, context)}</section>`;
 }

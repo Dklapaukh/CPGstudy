@@ -1,8 +1,8 @@
 /*
  * The drafting batches of feature 35 (docs/related-guidelines.md, "Batch drafting", RL-AW), in
  * review order, for the editor page's Related lists section. Batch 0 holds the agreed worked
- * examples, which still need a reviewed list in the app. Medicine pages (batches 16 to 20) are
- * grouped as they are drafted, so their guidelines come from the drafts.
+ * examples, which still need a reviewed list in the app. Medicine pages are
+ * batches 16 to 20; 14.1 Medicines, the chapter's introduction, has no list (RL-BP).
  * Each: { batch, name, guidelines: [guideline id, ...] }.
  */
 const ids = (...numbers) => numbers.map((number) => `cpg-${number.replace('.', '-')}`);
@@ -106,4 +106,55 @@ export const relatedBatches = [
   { batch: 18, name: 'medicine pages', guidelines: [] },
   { batch: 19, name: 'medicine pages', guidelines: [] },
   { batch: 20, name: 'medicine pages', guidelines: [] },
+  {
+    batch: 16,
+    name: 'heart medicines',
+    guidelines: ids(
+      '14.2',
+      '14.4',
+      '14.52',
+      '14.7',
+      '14.6',
+      '14.17',
+      '14.50',
+      '14.10',
+      '14.12',
+      '14.45',
+      '14.53',
+      '14.24',
+    ),
+  },
+  {
+    batch: 17,
+    name: 'shock, breathing and allergy medicines',
+    guidelines: ids('14.3', '14.28', '14.42', '14.22', '14.27', '14.20', '14.38', '14.26'),
+  },
+  {
+    batch: 18,
+    name: 'pain, nausea and behaviour medicines',
+    guidelines: ids(
+      '14.13',
+      '14.32',
+      '14.46',
+      '14.29',
+      '14.37',
+      '14.21',
+      '14.23',
+      '14.25',
+      '14.41',
+      '14.11',
+      '14.34',
+      '14.35',
+    ),
+  },
+  {
+    batch: 19,
+    name: 'airway, seizure and metabolic medicines',
+    guidelines: ids('14.31', '14.51', '14.40', '14.44', '14.8', '14.43', '14.15', '14.16'),
+  },
+  {
+    batch: 20,
+    name: 'infection, bleeding and birth medicines',
+    guidelines: ids('14.49', '14.9', '14.47', '14.36'),
+  },
 ];

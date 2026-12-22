@@ -5,7 +5,7 @@
  * progress. Pure logic: touches no page, storage or network.
  * Depends on ../relatedLists.js and ../questionEdits.js. Tested in tests/relatedReview.test.js.
  */
-import { RELATED_LABELS, isMedicinePage } from '../relatedLists.js';
+import { labelsFor, isMedicinePage } from '../relatedLists.js';
 import { seededRandom } from '../questionEdits.js';
 
 export const RELATED_EDIT_KIND = 'related';
@@ -127,7 +127,6 @@ export function listWithReview(draft, review, keepRemoved = false) {
   }
   const [reversal] = shown('reversal');
   if (reversal) list.reversal = reversal;
-  if (draft.usedIn) list.usedIn = draft.usedIn;
   return list;
 }
 
@@ -210,10 +209,13 @@ export function relatedReviewState(saved, draft, problems) {
   return problems(saved.list || {}).length ? 'words changed' : '';
 }
 
-/** A tile the reviewer adds: Used together until they change it, with no reason yet. */
-export const addedTile = (guidelineId) => ({
+/**
+ * A tile the reviewer adds to `guideline`'s list: its first label (Used together, or Indications on
+ * a medicine page) until they change it, with no reason yet.
+ */
+export const addedTile = (guidelineId, guideline) => ({
   to: guidelineId,
-  label: RELATED_LABELS[0],
+  label: labelsFor(guideline)[0],
   reason: '',
 });
 

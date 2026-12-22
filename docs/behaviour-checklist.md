@@ -72,8 +72,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - A guideline with a reviewed list (feature 35, `tests/app.test.js`) shows it in place of the
   automatic five: tiles under Used together, Can look like this and Similar, each with its reason
   (a clinical-knowledge tile marked); medicine chips that open the medicine (no-page ones marked);
-  "Not given here" lines; the reversal line; "Add all" adds the tiles. A medicine page keeps the
-  automatic five until every condition guideline has a reviewed list (RL-AZ).
+  "Not given here" lines; the reversal line; "Add all" adds the tiles. A medicine page has
+  only tiles, under Indications and Contraindications (RL-BP). One tile: "Finish this one…" (RL-BQ).
 - Guideline text: a point's › is a coloured arrow with no circle, level with the point's middle
   (RG-D, RG-G).
 - Settings › General (SR-A): APPEARANCE, STUDY, PEOPLE, ACCOUNT headings; Theme and Text size

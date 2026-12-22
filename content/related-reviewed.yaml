@@ -6,7 +6,7 @@
 # scripts/sync-edits.js from Supabase's edits table every morning; do not edit by hand.
 cpg-1-1:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-3
       label: used-together
@@ -27,7 +27,7 @@ cpg-1-1:
   notGiven: []
 cpg-1-10:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -89,7 +89,7 @@ cpg-1-10:
   notGiven: []
 cpg-1-11:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-10
       label: used-together
@@ -131,7 +131,7 @@ cpg-1-11:
   notGiven: []
 cpg-1-12:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-4-2
       label: used-together
@@ -186,7 +186,7 @@ cpg-1-12:
   notGiven: []
 cpg-1-13:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -260,7 +260,7 @@ cpg-1-13:
           text: in the event of an illness or injury that is immediately life-threatening
 cpg-1-14:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-13
       label: used-together
@@ -328,7 +328,7 @@ cpg-1-14:
           physiological effects associated with rapid opiate withdrawal
 cpg-1-15:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-14
       label: can-look-like-this
@@ -364,7 +364,7 @@ cpg-1-15:
   notGiven: []
 cpg-1-16:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-2-2
       label: used-together
@@ -444,7 +444,7 @@ cpg-1-16:
   notGiven: []
 cpg-1-17:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-26
       label: used-together
@@ -507,7 +507,7 @@ cpg-1-17:
   notGiven: []
 cpg-1-18:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-7-2
       label: used-together
@@ -675,7 +675,7 @@ cpg-1-18:
         text: Excess adverse effects from administration of opiates
 cpg-1-19:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -769,7 +769,7 @@ cpg-1-19:
         text: Excess adverse effects from administration of opiates
 cpg-1-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-7-2
       label: used-together
@@ -820,7 +820,7 @@ cpg-1-2:
   notGiven: []
 cpg-1-20:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-4
       label: used-together
@@ -854,7 +854,7 @@ cpg-1-20:
   notGiven: []
 cpg-1-22:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-7
       label: used-together
@@ -882,7 +882,7 @@ cpg-1-22:
   notGiven: []
 cpg-1-23:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-9
       label: used-together
@@ -918,7 +918,7 @@ cpg-1-23:
   notGiven: []
 cpg-1-24:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-1
       label: used-together
@@ -996,7 +996,7 @@ cpg-1-24:
   notGiven: []
 cpg-1-25:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-10-5
       label: used-together
@@ -1025,7 +1025,7 @@ cpg-1-25:
   notGiven: []
 cpg-1-26:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-17
       label: used-together
@@ -1069,7 +1069,7 @@ cpg-1-26:
   notGiven: []
 cpg-1-27:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-4-15
       label: used-together
@@ -1149,7 +1149,7 @@ cpg-1-27:
           text: Most hallucinations will settle with a combination of explanation and time
 cpg-1-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-1
       label: used-together
@@ -1204,7 +1204,7 @@ cpg-1-3:
   notGiven: []
 cpg-1-4:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-24
       label: used-together
@@ -1285,7 +1285,7 @@ cpg-1-4:
   notGiven: []
 cpg-1-5:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-4
       label: used-together
@@ -1328,7 +1328,7 @@ cpg-1-5:
   notGiven: []
 cpg-1-6:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-4
       label: used-together
@@ -1388,7 +1388,7 @@ cpg-1-6:
   notGiven: []
 cpg-1-7:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-6
       label: used-together
@@ -1455,7 +1455,7 @@ cpg-1-7:
   notGiven: []
 cpg-1-8:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -1502,7 +1502,7 @@ cpg-1-8:
   notGiven: []
 cpg-1-9:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-23
       label: used-together
@@ -1536,7 +1536,7 @@ cpg-1-9:
   notGiven: []
 cpg-10-1:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-10-2
       label: used-together
@@ -1598,7 +1598,7 @@ cpg-10-1:
   notGiven: []
 cpg-10-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-10-1
       label: used-together
@@ -1648,7 +1648,7 @@ cpg-10-2:
   notGiven: []
 cpg-10-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-24
       label: used-together
@@ -1729,7 +1729,7 @@ cpg-10-3:
   notGiven: []
 cpg-10-4:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-10-6
       label: used-together
@@ -1798,7 +1798,7 @@ cpg-10-4:
   notGiven: []
 cpg-10-5:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-25
       label: used-together
@@ -1816,7 +1816,7 @@ cpg-10-5:
   notGiven: []
 cpg-10-6:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-24
       label: used-together
@@ -1862,7 +1862,7 @@ cpg-10-6:
   notGiven: []
 cpg-11-1:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -1945,7 +1945,7 @@ cpg-11-1:
             the circulation)
 cpg-11-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -1991,7 +1991,7 @@ cpg-11-2:
   notGiven: []
 cpg-11-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-8
       label: used-together
@@ -2094,7 +2094,7 @@ cpg-11-3:
   notGiven: []
 cpg-11-4:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-3
       label: used-together
@@ -2167,7 +2167,7 @@ cpg-11-4:
           text: Do not administer IV medicines
 cpg-12-1:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-2
       label: used-together
@@ -2242,7 +2242,7 @@ cpg-12-1:
         text: Excess adverse effects from administration of opiates
 cpg-12-10:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-16
       label: used-together
@@ -2302,7 +2302,7 @@ cpg-12-10:
   notGiven: []
 cpg-12-11:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-17
       label: used-together
@@ -2323,7 +2323,7 @@ cpg-12-11:
   notGiven: []
 cpg-12-12:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -2394,7 +2394,7 @@ cpg-12-12:
   notGiven: []
 cpg-12-13:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-2
       label: used-together
@@ -2455,7 +2455,7 @@ cpg-12-13:
   notGiven: []
 cpg-12-14:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-5
       label: used-together
@@ -2529,7 +2529,7 @@ cpg-12-14:
             antibiotics in the out-of-hospital setting
 cpg-12-15:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-14
       label: can-look-like-this
@@ -2580,7 +2580,7 @@ cpg-12-15:
   notGiven: []
 cpg-12-16:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-3
       label: used-together
@@ -2652,7 +2652,7 @@ cpg-12-16:
   notGiven: []
 cpg-12-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-6-2
       label: used-together
@@ -2694,7 +2694,7 @@ cpg-12-2:
   notGiven: []
 cpg-12-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-15
       label: used-together
@@ -2726,7 +2726,7 @@ cpg-12-3:
   notGiven: []
 cpg-12-4:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-12
       label: can-look-like-this
@@ -2767,7 +2767,7 @@ cpg-12-4:
   notGiven: []
 cpg-12-5:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-13
       label: used-together
@@ -2849,7 +2849,7 @@ cpg-12-5:
   notGiven: []
 cpg-12-6:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-3
       label: can-look-like-this
@@ -2898,7 +2898,7 @@ cpg-12-6:
   notGiven: []
 cpg-12-7:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-6
       label: used-together
@@ -2915,7 +2915,7 @@ cpg-12-7:
   notGiven: []
 cpg-12-8:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-12
       label: can-look-like-this
@@ -2969,7 +2969,7 @@ cpg-12-8:
             rapid fall in BP which may worsen brain ischaemia
 cpg-12-9:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -3079,7 +3079,7 @@ cpg-12-9:
             confusion worse
 cpg-13-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -3169,7 +3169,7 @@ cpg-13-2:
   notGiven: []
 cpg-13-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-13-8
       label: used-together
@@ -3250,7 +3250,7 @@ cpg-13-3:
   notGiven: []
 cpg-13-6:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -3376,7 +3376,7 @@ cpg-13-6:
           text: or has signs of dehydration
 cpg-13-7:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -3429,7 +3429,7 @@ cpg-13-7:
   notGiven: []
 cpg-13-8:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-8
       label: can-look-like-this
@@ -3473,7 +3473,7 @@ cpg-13-8:
   notGiven: []
 cpg-13-9:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-6
       label: used-together
@@ -3515,65 +3515,1452 @@ cpg-13-9:
     - name: 0.9% Sodium Chloride
       noPage: true
   notGiven: []
+cpg-14-10:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-4
+      label: indication
+      reason: STEMI in conjunction with fibrinolytic therapy
+      words:
+        - in: cpg-14-10
+          text: STEMI in conjunction with fibrinolytic therapy
+  medicines: []
+  notGiven: []
+cpg-14-11:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-5-1
+      label: indication
+      reason: Acute behavioural disturbance causing a mild to moderate risk to safety,
+        aged 12 or over, when olanzapine has not been administered or is
+        ineffective
+      words:
+        - in: cpg-14-11
+          text: Patients aged greater than or equal to 12 years with acute behavioural
+            disturbance causing a mild to moderate risk to safety, when
+            olanzapine has not been administered or is ineffective
+    - to: cpg-1-18
+      label: indication
+      reason: Severe pain, usually in conjunction with an opiate, with chronic use of
+        opiates, severe psychological distress, or nausea and/or vomiting
+      words:
+        - in: cpg-14-11
+          text: Severe pain, usually in conjunction with an opiate, associated with one of
+            the following
+        - in: cpg-14-11
+          text: Chronic use of opiates
+        - in: cpg-14-11
+          text: Severe psychological distress
+        - in: cpg-14-11
+          text: Nausea and/or vomiting
+    - to: cpg-1-14
+      label: indication
+      reason: Management of nausea and agitation or pain that does not respond to an
+        opiate during the last days of life
+      words:
+        - in: cpg-14-11
+          text: Management of nausea and agitation or pain that does not respond to an
+            opiate during the last days of life
+    - to: cpg-12-5
+      label: indication
+      reason: Nausea and/or vomiting that persists despite ondansetron, or with motion
+        sickness or cannabinoid hyperemesis syndrome
+      words:
+        - in: cpg-14-11
+          text: That persists despite ondansetron
+        - in: cpg-14-11
+          text: Where motion sickness is a component of the patient’s nausea and/or
+            vomiting
+        - in: cpg-14-11
+          text: The patient has cannabinoid hyperemesis syndrome
+    - to: cpg-13-9
+      label: indication
+      reason: Vertigo
+      words:
+        - in: cpg-14-11
+          text: Vertigo
+    - to: cpg-13-6
+      label: indication
+      reason: Primary headache that is severe
+      words:
+        - in: cpg-14-11
+          text: Primary headache that is severe
+    - to: cpg-8-3
+      label: contraindication
+      reason: Pregnancy (unless indicated for acute behavioural disturbance)
+      words:
+        - in: cpg-14-11
+          text: Pregnancy (unless indicated for acute behavioural disturbance)
+  medicines: []
+  notGiven: []
+cpg-14-12:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-4
+      label: indication
+      reason: STEMI in conjunction with fibrinolytic therapy
+      words:
+        - in: cpg-14-12
+          text: STEMI in conjunction with fibrinolytic therapy
+  medicines: []
+  notGiven: []
+cpg-14-13:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: Moderate to severe pain
+      words:
+        - in: cpg-14-13
+          text: Moderate to severe pain
+    - to: cpg-3-6
+      label: indication
+      reason: Cardiogenic pulmonary oedema with severe anxiety
+      words:
+        - in: cpg-14-13
+          text: Cardiogenic pulmonary oedema with severe anxiety
+    - to: cpg-9-3
+      label: indication
+      reason: Rapid sequence intubation
+      words:
+        - in: cpg-14-13
+          text: Rapid sequence intubation
+    - to: cpg-9-6
+      label: indication
+      reason: Sedation post intubation
+      words:
+        - in: cpg-14-13
+          text: Sedation post intubation
+    - to: cpg-1-14
+      label: indication
+      reason: Control of pain, agitation, or shortness of breath during the last days
+        of life
+      words:
+        - in: cpg-14-13
+          text: Control of pain, agitation, or shortness of breath during the last days of
+            life
+    - to: cpg-12-1
+      label: indication
+      reason: Autonomic dysreflexia, even if the patient cannot feel pain
+      words:
+        - in: cpg-14-13
+          text: Autonomic dysreflexia, even if the patient cannot feel pain
+  medicines: []
+  notGiven: []
+cpg-14-15:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-5-3
+      label: indication
+      reason: Hypoglycaemia when the patient cannot safely swallow glucose/food and IV
+        access cannot be obtained
+      words:
+        - in: cpg-14-15
+          text: Hypoglycaemia when the patient cannot safely swallow glucose/food and IV
+            access cannot be obtained
+  medicines: []
+  notGiven: []
+cpg-14-16:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-5-3
+      label: indication
+      reason: Hypoglycaemia in adults and children provided the patient is conscious
+        enough to be able to swallow safely
+      words:
+        - in: cpg-14-16
+          text: Hypoglycaemia in adults and children provided the patient is conscious
+            enough to be able to swallow safely
+    - to: cpg-7-3
+      label: indication
+      reason: Hypoglycaemia in neonates
+      words:
+        - in: cpg-14-16
+          text: Hypoglycaemia in neonates
+  medicines: []
+  notGiven: []
+cpg-14-17:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-2
+      label: indication
+      reason: Myocardial ischaemia
+      words:
+        - in: cpg-14-17
+          text: Myocardial ischaemia
+    - to: cpg-3-6
+      label: indication
+      reason: Cardiogenic pulmonary oedema
+      words:
+        - in: cpg-14-17
+          text: Cardiogenic pulmonary oedema
+    - to: cpg-12-1
+      label: indication
+      reason: Control of hypertension associated with autonomic dysreflexia
+      words:
+        - in: cpg-14-17
+          text: Control of hypertension associated with autonomic dysreflexia
+    - to: cpg-3-4
+      label: indication
+      reason: STEMI, and control of hypertension (usually in conjunction with
+        labetalol) prior to fibrinolytic treatment
+      words:
+        - in: cpg-14-17
+          text: STEMI
+        - in: cpg-14-17
+          text: Control of hypertension (usually in conjunction with labetalol) prior to
+            fibrinolytic treatment for STEMI
+    - to: cpg-3-5
+      label: indication
+      reason: Control of hypertension (usually in conjunction with labetalol) during
+        inter-hospital transfer for STEMI
+      words:
+        - in: cpg-14-17
+          text: Control of hypertension (usually in conjunction with labetalol) during
+            inter-hospital transfer for STEMI
+    - to: cpg-3-16
+      label: indication
+      reason: STEMI
+      words:
+        - in: cpg-14-17
+          text: STEMI
+    - to: cpg-3-8
+      label: contraindication
+      reason: Ventricular tachycardia
+      words:
+        - in: cpg-14-17
+          text: Ventricular tachycardia
+    - to: cpg-3-12
+      label: contraindication
+      reason: Heart rate less than 40/minute
+      words:
+        - in: cpg-14-17
+          text: Heart rate less than 40/minute
+  medicines: []
+  notGiven: []
+cpg-14-2:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-9
+      label: indication
+      reason: SVT at 150/minute or more, aged 12 or over, not severely compromised,
+        that fails to revert after two Valsalva manoeuvres
+      words:
+        - in: cpg-14-2
+          text: Patients aged greater than or equal to 12 years with SVT and a ventricular
+            rate greater than or equal to 150/minute
+        - in: cpg-14-2
+          text: The patient is not severely compromised
+        - in: cpg-14-2
+          text: The rhythm fails to revert following two Valsalva manoeuvres
+  medicines: []
+  notGiven: []
+cpg-14-20:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-12-8
+      label: indication
+      reason: Adults with angioedema occurring during inter-hospital transfer for
+        stroke clot retrieval
+      words:
+        - in: cpg-14-20
+          text: Adults with angioedema occurring during inter-hospital transfer for stroke
+            clot retrieval
+    - to: cpg-12-16
+      label: indication
+      reason: At risk of adrenal crisis or suspected to have adrenal crisis
+      words:
+        - in: cpg-14-20
+          text: At risk of adrenal crisis or suspected to have adrenal crisis
+    - to: cpg-2-1
+      label: indication
+      reason: Severe or immediately life-threatening asthma
+      words:
+        - in: cpg-14-20
+          text: Severe or immediately life-threatening asthma
+    - to: cpg-2-2
+      label: indication
+      reason: Severe COPD or imminent respiratory arrest from COPD
+      words:
+        - in: cpg-14-20
+          text: Severe COPD or imminent respiratory arrest from COPD
+  medicines: []
+  notGiven: []
+cpg-14-21:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: Mild to moderate pain, usually with paracetamol; moderate to severe
+        pain, usually with other medicines
+      words:
+        - in: cpg-14-21
+          text: Mild to moderate pain, usually in combination with paracetamol
+        - in: cpg-14-21
+          text: Moderate to severe pain, usually in combination with other medicines
+    - to: cpg-8-3
+      label: contraindication
+      reason: Pregnancy
+      words:
+        - in: cpg-14-21
+          text: Pregnancy
+    - to: cpg-6-2
+      label: contraindication
+      reason: 'Sepsis: ibuprofen can worsen renal impairment'
+      words:
+        - in: cpg-14-21
+          text: The presence of sepsis, dehydration, shock or clinically significant
+            bleeding
+        - in: cpg-14-21
+          text: Ibuprofen can worsen renal impairment and increase the risk of bleeding
+    - to: cpg-12-13
+      label: contraindication
+      reason: 'Dehydration: ibuprofen can worsen renal impairment'
+      words:
+        - in: cpg-14-21
+          text: The presence of sepsis, dehydration, shock or clinically significant
+            bleeding
+        - in: cpg-14-21
+          text: Ibuprofen can worsen renal impairment and increase the risk of bleeding
+    - to: cpg-4-23
+      label: contraindication
+      reason: 'Clinically significant bleeding: ibuprofen can increase the risk of
+        bleeding'
+      words:
+        - in: cpg-14-21
+          text: The presence of sepsis, dehydration, shock or clinically significant
+            bleeding
+        - in: cpg-14-21
+          text: Ibuprofen can worsen renal impairment and increase the risk of bleeding
+    - to: cpg-12-15
+      label: contraindication
+      reason: 'Clinically significant bleeding: ibuprofen can increase the risk of
+        bleeding'
+      words:
+        - in: cpg-14-21
+          text: The presence of sepsis, dehydration, shock or clinically significant
+            bleeding
+        - in: cpg-14-21
+          text: Ibuprofen can worsen renal impairment and increase the risk of bleeding
+    - to: cpg-2-1
+      label: contraindication
+      reason: Asthma with known worsening of bronchospasm with NSAIDs
+      words:
+        - in: cpg-14-21
+          text: Known worsening of bronchospasm with NSAIDs
+        - in: cpg-14-21
+          text: Some patients with asthma or COPD have known worsening of bronchospasm
+            with NSAIDs
+    - to: cpg-2-2
+      label: contraindication
+      reason: COPD with known worsening of bronchospasm with NSAIDs
+      words:
+        - in: cpg-14-21
+          text: Known worsening of bronchospasm with NSAIDs
+        - in: cpg-14-21
+          text: Some patients with asthma or COPD have known worsening of bronchospasm
+            with NSAIDs
+  medicines: []
+  notGiven: []
+cpg-14-22:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-2-1
+      label: indication
+      reason: Bronchospasm secondary to asthma
+      words:
+        - in: cpg-14-22
+          text: Bronchospasm secondary to asthma or COPD
+    - to: cpg-2-2
+      label: indication
+      reason: Bronchospasm secondary to COPD
+      words:
+        - in: cpg-14-22
+          text: Bronchospasm secondary to asthma or COPD
+    - to: cpg-4-4
+      label: indication
+      reason: Prominent bronchospasm secondary to airway burns
+      words:
+        - in: cpg-14-22
+          text: Prominent bronchospasm secondary to airway burns, smoke inhalation or
+            chest infection
+    - to: cpg-5-4
+      label: indication
+      reason: Prominent bronchospasm secondary to smoke inhalation
+      words:
+        - in: cpg-14-22
+          text: Prominent bronchospasm secondary to airway burns, smoke inhalation or
+            chest infection
+  medicines: []
+  notGiven: []
+cpg-14-23:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: Severe pain that has not been adequately controlled with an opiate
+      words:
+        - in: cpg-14-23
+          text: Severe pain that has not been adequately controlled with an opiate
+    - to: cpg-1-27
+      label: indication
+      reason: Inducing dissociation
+      words:
+        - in: cpg-14-23
+          text: Inducing dissociation
+    - to: cpg-5-1
+      label: indication
+      reason: Acute behavioural disturbance causing a severe to immediately
+        life-threatening risk to safety
+      words:
+        - in: cpg-14-23
+          text: Acute behavioural disturbance causing a severe to immediately
+            life-threatening risk to safety
+    - to: cpg-9-3
+      label: indication
+      reason: Rapid sequence intubation (RSI)
+      words:
+        - in: cpg-14-23
+          text: Rapid sequence intubation (RSI)
+    - to: cpg-3-14
+      label: indication
+      reason: Significant movement during CPR that is interfering with resuscitation
+      words:
+        - in: cpg-14-23
+          text: Significant movement during CPR that is interfering with resuscitation
+    - to: cpg-2-1
+      label: indication
+      reason: Asthma with severe agitation that is impairing the ability to safely
+        provide treatment or transport
+      words:
+        - in: cpg-14-23
+          text: Asthma with severe agitation that is impairing the ability to safely
+            provide treatment or transport
+  medicines: []
+  notGiven: []
+cpg-14-24:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-4
+      label: indication
+      reason: Control of hypertension prior to fibrinolytic therapy for STEMI
+      words:
+        - in: cpg-14-24
+          text: Control of hypertension prior to fibrinolytic therapy for STEMI
+    - to: cpg-3-5
+      label: indication
+      reason: Control of hypertension during inter-hospital transfer for STEMI
+      words:
+        - in: cpg-14-24
+          text: Control of hypertension during inter-hospital transfer for STEMI
+    - to: cpg-12-8
+      label: indication
+      reason: Control of hypertension during inter-hospital transfer for stroke clot
+        retrieval
+      words:
+        - in: cpg-14-24
+          text: Control of hypertension during inter-hospital transfer for stroke clot
+            retrieval
+    - to: cpg-12-1
+      label: indication
+      reason: Control of hypertension associated with autonomic dysreflexia
+      words:
+        - in: cpg-14-24
+          text: Control of hypertension associated with autonomic dysreflexia
+    - to: cpg-8-4
+      label: indication
+      reason: Control of hypertension associated with eclampsia
+      words:
+        - in: cpg-14-24
+          text: Control of hypertension associated with eclampsia
+    - to: cpg-3-18
+      label: indication
+      reason: Control of hypertension during inter-hospital transfer for acute aortic
+        dissection
+      words:
+        - in: cpg-14-24
+          text: Control of hypertension during inter-hospital transfer for acute aortic
+            dissection
+    - to: cpg-3-12
+      label: contraindication
+      reason: 'Bradycardia: labetalol will further reduce the heart rate'
+      words:
+        - in: cpg-14-24
+          text: Bradycardia. Labetalol will further reduce the heart rate
+  medicines: []
+  notGiven: []
+cpg-14-25:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: Digital ring blocks for analgesia, and significant bone pain associated
+        with intraosseous administration
+      words:
+        - in: cpg-14-25
+          text: Subcutaneous injection for digital ring blocks for analgesia
+        - in: cpg-14-25
+          text: Intraosseous injection for significant bone pain associated with
+            intraosseous administration
+  medicines: []
+  notGiven: []
+cpg-14-26:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-12-4
+      label: indication
+      reason: Minor allergic reactions confined to skin involvement
+      words:
+        - in: cpg-14-26
+          text: Minor allergic reactions confined to skin involvement
+    - to: cpg-12-12
+      label: indication
+      reason: Itch or rash associated with anaphylaxis, provided all systemic signs of
+        anaphylaxis are improving
+      words:
+        - in: cpg-14-26
+          text: Itch or rash associated with anaphylaxis, provided all systemic signs of
+            anaphylaxis are improving
+  medicines: []
+  notGiven: []
+cpg-14-27:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-2-1
+      label: indication
+      reason: Bronchospasm secondary to severe or immediately life-threatening asthma
+      words:
+        - in: cpg-14-27
+          text: Bronchospasm secondary to severe or immediately life-threatening asthma
+    - to: cpg-2-2
+      label: indication
+      reason: Bronchospasm secondary to severe COPD or imminent respiratory arrest
+        from COPD
+      words:
+        - in: cpg-14-27
+          text: Bronchospasm secondary to severe COPD or imminent respiratory arrest from
+            COPD
+    - to: cpg-3-8
+      label: indication
+      reason: Torsades de pointes is present or has occurred
+      words:
+        - in: cpg-14-27
+          text: If torsades de pointes is present or has occurred
+    - to: cpg-3-14
+      label: indication
+      reason: Torsades de pointes is present or has occurred, in cardiac arrest
+      words:
+        - in: cpg-14-27
+          text: If torsades de pointes is present or has occurred
+    - to: cpg-8-4
+      label: indication
+      reason: Suspected eclampsia
+      words:
+        - in: cpg-14-27
+          text: Suspected eclampsia
+  medicines: []
+  notGiven: []
+cpg-14-28:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-6-2
+      label: indication
+      reason: Hypotension in the setting of septic shock
+      words:
+        - in: cpg-14-28
+          text: Hypotension in the setting of septic shock
+    - to: cpg-3-15
+      label: indication
+      reason: Hypotension post cardiac arrest
+      words:
+        - in: cpg-14-28
+          text: Hypotension in the setting of septic shock, post cardiac arrest
+    - to: cpg-3-13
+      label: indication
+      reason: Hypotension in the setting of cardiogenic shock
+      words:
+        - in: cpg-14-28
+          text: cardiogenic shock
+    - to: cpg-12-16
+      label: indication
+      reason: Hypotension in the setting of adrenal crisis
+      words:
+        - in: cpg-14-28
+          text: adrenal crisis
+    - to: cpg-4-10
+      label: indication
+      reason: Hypotension in the setting of severe traumatic brain injury
+      words:
+        - in: cpg-14-28
+          text: severe traumatic brain injury
+    - to: cpg-4-16
+      label: indication
+      reason: Hypotension in the setting of neurogenic shock
+      words:
+        - in: cpg-14-28
+          text: neurogenic shock
+    - to: cpg-9-4
+      label: indication
+      reason: Hypotension in the setting of rapid sequence intubation
+      words:
+        - in: cpg-14-28
+          text: rapid sequence intubation and post intubation
+    - to: cpg-9-6
+      label: indication
+      reason: Hypotension post intubation
+      words:
+        - in: cpg-14-28
+          text: rapid sequence intubation and post intubation
+  medicines: []
+  notGiven: []
+cpg-14-29:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: Acute moderate to severe pain if an opiate can’t be given or will be
+        significantly delayed, or pain will severely worsen during a procedure
+        or extrication
+      words:
+        - in: cpg-14-29
+          text: Acute moderate to severe pain if
+        - in: cpg-14-29
+          text: An opiate cannot be administered because of a contraindication or caution
+        - in: cpg-14-29
+          text: Opiate administration will be significantly delayed
+        - in: cpg-14-29
+          text: There will be severe worsening of pain during a procedure or extrication
+  medicines: []
+  notGiven: []
+cpg-14-3:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-14
+      label: indication
+      reason: Cardiac arrest
+      words:
+        - in: cpg-14-3
+          text: Cardiac arrest
+    - to: cpg-12-12
+      label: indication
+      reason: Anaphylaxis
+      words:
+        - in: cpg-14-3
+          text: Anaphylaxis
+    - to: cpg-2-1
+      label: indication
+      reason: Severe asthma
+      words:
+        - in: cpg-14-3
+          text: Severe asthma
+    - to: cpg-2-2
+      label: indication
+      reason: Imminent respiratory arrest from COPD
+      words:
+        - in: cpg-14-3
+          text: Imminent respiratory arrest from COPD
+    - to: cpg-3-12
+      label: indication
+      reason: Bradycardia with moderate or severe cardiovascular compromise
+      words:
+        - in: cpg-14-3
+          text: Bradycardia with moderate or severe cardiovascular compromise
+    - to: cpg-6-2
+      label: indication
+      reason: Septic shock unresponsive to 0.9% sodium chloride IV and metaraminol IV
+      words:
+        - in: cpg-14-3
+          text: Septic shock, cardiogenic shock, and neurogenic shock, unresponsive to
+            0.9% sodium chloride IV and metaraminol IV
+    - to: cpg-3-13
+      label: indication
+      reason: Cardiogenic shock unresponsive to 0.9% sodium chloride IV and
+        metaraminol IV
+      words:
+        - in: cpg-14-3
+          text: Septic shock, cardiogenic shock, and neurogenic shock, unresponsive to
+            0.9% sodium chloride IV and metaraminol IV
+    - to: cpg-4-16
+      label: indication
+      reason: Neurogenic shock unresponsive to 0.9% sodium chloride IV and metaraminol
+        IV
+      words:
+        - in: cpg-14-3
+          text: Septic shock, cardiogenic shock, and neurogenic shock, unresponsive to
+            0.9% sodium chloride IV and metaraminol IV
+    - to: cpg-2-6
+      label: indication
+      reason: Stridor causing moderate or severe respiratory distress
+      words:
+        - in: cpg-14-3
+          text: Stridor causing moderate or severe respiratory distress
+    - to: cpg-2-7
+      label: indication
+      reason: Stridor causing moderate or severe respiratory distress, here from croup
+      words:
+        - in: cpg-14-3
+          text: Stridor causing moderate or severe respiratory distress
+    - to: cpg-12-3
+      label: indication
+      reason: IN for clinically significant epistaxis
+      words:
+        - in: cpg-14-3
+          text: IN for clinically significant epistaxis
+    - to: cpg-4-23
+      label: indication
+      reason: Topical for clinically significant bleeding from a wound
+      words:
+        - in: cpg-14-3
+          text: Topical for clinically significant bleeding from a wound
+  medicines: []
+  notGiven: []
+cpg-14-31:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-5-8
+      label: indication
+      reason: Generalised seizures that continue for more than five minutes, or
+        seizures are recurrent
+      words:
+        - in: cpg-14-31
+          text: Generalised seizures that continue for more than five minutes, or seizures
+            are recurrent
+    - to: cpg-5-1
+      label: indication
+      reason: Acute behavioural disturbance causing a mild to moderate risk to safety
+        and droperidol is unavailable or ineffective
+      words:
+        - in: cpg-14-31
+          text: Acute behavioural disturbance causing a mild to moderate risk to safety
+            and droperidol is unavailable or ineffective
+    - to: cpg-1-18
+      label: indication
+      reason: Pain associated with severe muscle spasm or severe anxiety if adequate
+        analgesia is not being achieved with an opiate and ketamine is not
+        appropriate
+      words:
+        - in: cpg-14-31
+          text: Pain associated with severe muscle spasm or severe anxiety if adequate
+            analgesia is not being achieved with an opiate and ketamine is not
+            appropriate
+    - to: cpg-4-13
+      label: indication
+      reason: Sedation, for example, for joint relocation
+      words:
+        - in: cpg-14-31
+          text: Sedation, for example, for joint relocation
+    - to: cpg-4-12
+      label: indication
+      reason: Sedation, for example, for joint relocation
+      words:
+        - in: cpg-14-31
+          text: Sedation, for example, for joint relocation
+    - to: cpg-2-2
+      label: indication
+      reason: Severe anxiety associated with COPD
+      words:
+        - in: cpg-14-31
+          text: Severe anxiety associated with COPD
+    - to: cpg-1-14
+      label: indication
+      reason: Control of anxiety or shortness of breath that does not respond to an
+        opiate during the last days of life
+      words:
+        - in: cpg-14-31
+          text: Control of anxiety or shortness of breath that does not respond to an
+            opiate during the last days of life
+  medicines: []
+  notGiven: []
+cpg-14-32:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: Moderate to severe pain
+      words:
+        - in: cpg-14-32
+          text: Moderate to severe pain
+    - to: cpg-3-6
+      label: indication
+      reason: Cardiogenic pulmonary oedema with severe anxiety
+      words:
+        - in: cpg-14-32
+          text: Cardiogenic pulmonary oedema with severe anxiety
+    - to: cpg-1-14
+      label: indication
+      reason: Control of pain, agitation, or shortness of breath during the last days
+        of life
+      words:
+        - in: cpg-14-32
+          text: Control of pain, agitation, or shortness of breath during the last days of
+            life
+    - to: cpg-12-1
+      label: indication
+      reason: Autonomic dysreflexia, even if patient cannot feel pain
+      words:
+        - in: cpg-14-32
+          text: Autonomic dysreflexia, even if patient cannot feel pain
+  medicines: []
+  notGiven: []
 cpg-14-33:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-5
-      label: used-together
-      reason: 'Only if opiates are strongly suspected: altered consciousness after
-        medicine poisoning is usually benzodiazepines, antidepressants,
-        antipsychotics, opiates, sedatives or a mix'
+      label: indication
+      reason: Opiate poisoning is suspected and the patient has a significantly
+        impaired level of consciousness or significantly impaired breathing
       words:
-        - in: cpg-5-5
-          text: Naloxone is not indicated in the treatment of poisoning associated with an
-            altered level of consciousness unless opiate poisoning is strongly
-            suspected
-        - in: cpg-5-5
-          text: An altered level of consciousness following poisoning from medicines is
-            usually caused by benzodiazepines, antidepressants, antipsychotics,
-            opiates, sedatives or a combination of these
+        - in: cpg-14-33
+          text: Opiate poisoning is suspected and the patient has a significantly impaired
+            level of consciousness or significantly impaired breathing
+    - to: cpg-5-6
+      label: indication
+      reason: Opiate poisoning is suspected and the patient has a significantly
+        impaired level of consciousness or significantly impaired breathing
+      words:
         - in: cpg-14-33
           text: Opiate poisoning is suspected and the patient has a significantly impaired
             level of consciousness or significantly impaired breathing
   medicines: []
-  notGiven:
-    - to: cpg-3-14
-      reason: 'for arrest from opiate poisoning: no useful effect once cardiac arrest
-        has occurred, and not after ROSC either (seizures, hypertension,
-        pulmonary oedema or severe agitation)'
+  notGiven: []
+cpg-14-34:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-5-1
+      label: indication
+      reason: Acute behavioural disturbance causing a mild to moderate risk to safety,
+        aged 12 or over, when the patient will take an oral medicine
       words:
-        - in: cpg-14-33
-          text: There is no role for naloxone in the treatment of cardiac arrest
-            associated with opiate poisoning
-        - in: cpg-14-33
-          text: once cardiac arrest has occurred naloxone has no useful effect
-        - in: cpg-14-33
-          text: If ROSC occurs, naloxone should still not be administered because it may
-            be associated with seizures, hypertension, pulmonary oedema or
-            severe agitation
-        - in: cpg-3-14
-          text: There is no role for naloxone because cardiac arrest is secondary to
-            respiratory arrest and once cardiac arrest has occurred naloxone has
-            no useful effect
-  reversal:
-    medicine:
-      - cpg-14-13
-      - cpg-14-32
-    reason: if they cause too much effect
-    words:
-      - in: cpg-14-33
-        text: Excess adverse effects from administration of opiates
-      - in: cpg-14-13
-        text: Fentanyl is an opiate analgesic
-      - in: cpg-14-32
-        text: Morphine is an opiate analgesic
-  usedIn:
-    - cpg-5-5
-    - cpg-5-6
+        - in: cpg-14-34
+          text: Patients aged greater than or equal to 12 years with acute behavioural
+            disturbance causing a mild to moderate risk to safety, when the
+            patient will take an oral medicine
+    - to: cpg-5-5
+      label: contraindication
+      reason: Poisoning with an antipsychotic, for example quetiapine, risperidone or
+        olanzapine
+      words:
+        - in: cpg-14-34
+          text: Poisoning with an antipsychotic, for example quetiapine, risperidone or
+            olanzapine
+  medicines: []
+  notGiven: []
+cpg-14-35:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-12-5
+      label: indication
+      reason: Clinically significant nausea and/or vomiting
+      words:
+        - in: cpg-14-35
+          text: Clinically significant nausea and/or vomiting
+    - to: cpg-5-5
+      label: contraindication
+      reason: Suspected serotonin syndrome
+      words:
+        - in: cpg-14-35
+          text: Suspected serotonin syndrome
+  medicines: []
+  notGiven: []
+cpg-14-36:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-8-6
+      label: indication
+      reason: Following normal birth
+      words:
+        - in: cpg-14-36
+          text: Following normal birth
+    - to: cpg-8-2
+      label: indication
+      reason: Postpartum haemorrhage
+      words:
+        - in: cpg-14-36
+          text: Postpartum haemorrhage
+  medicines: []
+  notGiven: []
+cpg-14-37:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: Mild or moderate pain, and moderate to severe pain in addition to other
+        medicines
+      words:
+        - in: cpg-14-37
+          text: Mild or moderate pain
+        - in: cpg-14-37
+          text: Moderate to severe pain, in addition to other medicines
+  medicines: []
+  notGiven: []
+cpg-14-38:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-2-1
+      label: indication
+      reason: Bronchospasm associated with asthma
+      words:
+        - in: cpg-14-38
+          text: Bronchospasm associated with asthma or COPD
+    - to: cpg-2-2
+      label: indication
+      reason: Bronchospasm associated with COPD
+      words:
+        - in: cpg-14-38
+          text: Bronchospasm associated with asthma or COPD
+    - to: cpg-2-7
+      label: indication
+      reason: Croup
+      words:
+        - in: cpg-14-38
+          text: Croup
+    - to: cpg-12-4
+      label: indication
+      reason: Minor allergy associated with rash
+      words:
+        - in: cpg-14-38
+          text: Minor allergy associated with rash
+  medicines: []
+  notGiven: []
+cpg-14-4:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-14
+      label: indication
+      reason: 'Cardiac arrest with VF or VT after three shocks. Contraindicated:
+        torsades de pointes is present or has occurred'
+      words:
+        - in: cpg-14-4
+          text: Cardiac arrest with VF or VT after three shocks
+        - in: cpg-14-4
+          text: If torsades de pointes is present or has occurred
+    - to: cpg-3-8
+      label: indication
+      reason: 'Adults with sustained VT in the absence of cardiac arrest.
+        Contraindicated: torsades de pointes is present or has occurred'
+      words:
+        - in: cpg-14-4
+          text: Adults with sustained VT in the absence of cardiac arrest
+        - in: cpg-14-4
+          text: If torsades de pointes is present or has occurred
+    - to: cpg-3-10
+      label: indication
+      reason: Adults with moderate cardiovascular compromise as a result of atrial
+        fibrillation, where the ventricular rate is predominantly greater than
+        130/minute and metoprolol PO is contraindicated
+      words:
+        - in: cpg-14-4
+          text: Adults with moderate cardiovascular compromise as a result of atrial
+            fibrillation, where the ventricular rate is predominantly greater
+            than 130/minute and metoprolol PO is contraindicated
+    - to: cpg-3-19
+      label: indication
+      reason: Adults with moderate cardiovascular compromise as a result of atrial
+        flutter, where the ventricular rate is predominantly greater than
+        130/minute
+      words:
+        - in: cpg-14-4
+          text: Adults with moderate cardiovascular compromise as a result of atrial
+            flutter, where the ventricular rate is predominantly greater than
+            130/minute
+    - to: cpg-5-5
+      label: contraindication
+      reason: 'VT secondary to cyclic antidepressant poisoning: it can severely worsen
+        shock without resolving the rhythm'
+      words:
+        - in: cpg-14-4
+          text: VT secondary to cyclic antidepressant poisoning
+        - in: cpg-14-4
+          text: can be associated with severe worsening of shock, without resolution of
+            the rhythm
+  medicines: []
+  notGiven: []
+cpg-14-40:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-9-3
+      label: indication
+      reason: Neuromuscular blockade for RSI
+      words:
+        - in: cpg-14-40
+          text: Neuromuscular blockade for RSI
+    - to: cpg-9-6
+      label: indication
+      reason: 'Neuromuscular blockade following endotracheal intubation.
+        Contraindicated: tube position has not been confirmed by capnography'
+      words:
+        - in: cpg-14-40
+          text: Neuromuscular blockade following endotracheal intubation
+        - in: cpg-14-40
+          text: Endotracheal tube position has not been confirmed by capnography
+    - to: cpg-3-14
+      label: indication
+      reason: 'Movement during cardiac arrest that interferes with resuscitation
+        despite ketamine, once intubated. Contraindicated: tube position has not
+        been confirmed by capnography'
+      words:
+        - in: cpg-14-40
+          text: Patient movement during cardiac arrest that is interferring with
+            resuscitation, despite ketamine administration, provided the patient
+            has been intubated
+        - in: cpg-14-40
+          text: Endotracheal tube position has not been confirmed by capnography
+  medicines: []
+  notGiven: []
+cpg-14-41:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: Severe pain from an obvious fractured neck or proximal shaft of femur,
+        not adequately controlled with an opiate, more than 30 minutes from
+        hospital
+      words:
+        - in: cpg-14-41
+          text: Severe pain associated with clinically obvious fractured neck of femur or
+            fractured proximal shaft of femur, where pain has not been
+            adequately controlled with an opiate and transport time (including
+            extrication time) to hospital is greater than 30 minutes
+  medicines: []
+  notGiven: []
+cpg-14-42:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-2-1
+      label: indication
+      reason: Bronchospasm secondary to asthma
+      words:
+        - in: cpg-14-42
+          text: Bronchospasm secondary to asthma or COPD
+    - to: cpg-2-2
+      label: indication
+      reason: Bronchospasm secondary to COPD
+      words:
+        - in: cpg-14-42
+          text: Bronchospasm secondary to asthma or COPD
+    - to: cpg-4-4
+      label: indication
+      reason: Prominent bronchospasm secondary to airway burns
+      words:
+        - in: cpg-14-42
+          text: Prominent bronchospasm secondary to airway burns, smoke inhalation or
+            chest infection
+    - to: cpg-5-4
+      label: indication
+      reason: Prominent bronchospasm secondary to smoke inhalation
+      words:
+        - in: cpg-14-42
+          text: Prominent bronchospasm secondary to airway burns, smoke inhalation or
+            chest infection
+    - to: cpg-4-5
+      label: indication
+      reason: Release syndrome following crush injury
+      words:
+        - in: cpg-14-42
+          text: Release syndrome following crush injury
+    - to: cpg-3-17
+      label: indication
+      reason: Known or suspected hyperkalaemia with ECG changes
+      words:
+        - in: cpg-14-42
+          text: Known or suspected hyperkalaemia with ECG changes
+  medicines: []
+  notGiven: []
+cpg-14-43:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-4-5
+      label: indication
+      reason: Release syndrome following crush injury in an adult
+      words:
+        - in: cpg-14-43
+          text: Release syndrome following crush injury in an adult
+    - to: cpg-3-17
+      label: indication
+      reason: Known or suspected hyperkalaemia with severe ECG changes, or cardiac
+        arrest secondary to it
+      words:
+        - in: cpg-14-43
+          text: Known or suspected hyperkalaemia with severe ECG changes
+        - in: cpg-14-43
+          text: Cardiac arrest secondary to hyperkalaemia
+    - to: cpg-5-5
+      label: indication
+      reason: Suspected cyclic antidepressant poisoning with QRS prolongation
+      words:
+        - in: cpg-14-43
+          text: Suspected cyclic antidepressant poisoning with QRS prolongation
+    - to: cpg-4-10
+      label: indication
+      reason: Severe TBI and intubated with clinical signs of raised intracranial
+        pressure
+      words:
+        - in: cpg-14-43
+          text: Severe TBI and intubated with clinical signs of raised intracranial
+            pressure
+  medicines: []
+  notGiven: []
+cpg-14-44:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-9-3
+      label: indication
+      reason: Neuromuscular blockade for rapid sequence intubation (RSI)
+      words:
+        - in: cpg-14-44
+          text: Neuromuscular blockade for rapid sequence intubation (RSI)
+    - to: cpg-3-17
+      label: contraindication
+      reason: 'Hyperkalaemia is strongly suspected: suxamethonium will cause a brief
+        rise in potassium'
+      words:
+        - in: cpg-14-44
+          text: Hyperkalaemia is strongly suspected
+        - in: cpg-14-44
+          text: Suxamethonium will cause a brief rise in the potassium concentration
+  medicines: []
+  notGiven: []
+cpg-14-45:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-4
+      label: indication
+      reason: STEMI when following the fibrinolytic pathway
+      words:
+        - in: cpg-14-45
+          text: STEMI when following the fibrinolytic pathway
+  medicines: []
+  notGiven: []
+cpg-14-46:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: Moderate to severe pain, particularly if an opiate and/or ketamine is
+        not going to be administered
+      words:
+        - in: cpg-14-46
+          text: Moderate to severe pain, particularly if an opiate and/or ketamine is not
+            going to be administered
+  medicines: []
+  notGiven: []
+cpg-14-47:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-8-2
+      label: indication
+      reason: Postpartum haemorrhage
+      words:
+        - in: cpg-14-47
+          text: Postpartum haemorrhage
+    - to: cpg-4-23
+      label: indication
+      reason: 'Clinically significant bleeding or signs of hypovolaemia following
+        trauma. Contraindicated: more than three hours after the time of injury'
+      words:
+        - in: cpg-14-47
+          text: Clinically significant bleeding or signs of hypovolaemia following trauma
+        - in: cpg-14-47
+          text: Trauma when tranexamic acid will be administered more than three hours
+            after the time of injury
+    - to: cpg-12-15
+      label: indication
+      reason: Non-traumatic bleeding and shock is severe
+      words:
+        - in: cpg-14-47
+          text: Non-traumatic bleeding and shock is severe
+    - to: cpg-4-22
+      label: indication
+      reason: Cardiac arrest secondary to trauma
+      words:
+        - in: cpg-14-47
+          text: Cardiac arrest secondary to trauma
+    - to: cpg-12-14
+      label: indication
+      reason: Bleeding following tonsillectomy
+      words:
+        - in: cpg-14-47
+          text: Bleeding following tonsillectomy
+    - to: cpg-4-5
+      label: indication
+      reason: Crush injury
+      words:
+        - in: cpg-14-47
+          text: Crush injury
+    - to: cpg-12-3
+      label: indication
+      reason: Moderate to severe epistaxis, not controlled following one dose of
+        adrenaline IN
+      words:
+        - in: cpg-14-47
+          text: Moderate to severe epistaxis, not controlled following one dose of
+            adrenaline IN
+    - to: cpg-8-1
+      label: indication
+      reason: Antepartum haemorrhage if shock and/or bleeding is severe
+      words:
+        - in: cpg-14-47
+          text: Antepartum haemorrhage if shock and/or bleeding is severe
+  medicines: []
+  notGiven: []
+cpg-14-49:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-6-2
+      label: indication
+      reason: Sepsis that appears to be from the soft tissues or a joint, with
+        features indicating antibiotics, more than 30 minutes from hospital
+      words:
+        - in: cpg-14-49
+          text: Sepsis, where the source of infection appears to be the soft tissues or
+            joint
+        - in: cpg-14-49
+          text: Has one or more clinical features indicating antibiotics
+        - in: cpg-14-49
+          text: Time to hospital is greater than 30 minutes
+    - to: cpg-4-11
+      label: indication
+      reason: Compound fracture
+      words:
+        - in: cpg-14-49
+          text: Compound fracture
+    - to: cpg-4-21
+      label: indication
+      reason: Large contaminated wound
+      words:
+        - in: cpg-14-49
+          text: Large contaminated wound
+    - to: cpg-4-18
+      label: indication
+      reason: Following chest decompression
+      words:
+        - in: cpg-14-49
+          text: Following chest decompression
+    - to: cpg-4-19
+      label: indication
+      reason: Following amputation
+      words:
+        - in: cpg-14-49
+          text: Following amputation
+    - to: cpg-6-4
+      label: indication
+      reason: 'Cellulitis: a single dose if the patient is not being directly referred
+        or transported to a medical facility'
+      words:
+        - in: cpg-14-49
+          text: Cellulitis. In this setting a single dose may be administered if the
+            patient is not being directly referred (or transported) to a medical
+            facility
+  medicines: []
+  notGiven: []
+cpg-14-50:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-6
+      label: indication
+      reason: Cardiogenic pulmonary oedema and the patient is not rapidly improving
+        with GTN SL and CPAP
+      words:
+        - in: cpg-14-50
+          text: Cardiogenic pulmonary oedema and the patient is not rapidly improving with
+            GTN SL and CPAP
+    - to: cpg-3-8
+      label: contraindication
+      reason: Ventricular tachycardia
+      words:
+        - in: cpg-14-50
+          text: Ventricular tachycardia
+    - to: cpg-3-12
+      label: contraindication
+      reason: Heart rate less than 40/minute
+      words:
+        - in: cpg-14-50
+          text: Heart rate less than 40/minute
+  medicines: []
+  notGiven: []
+cpg-14-51:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-5-8
+      label: indication
+      reason: Seizure that continues or recurs after two doses of parenteral midazolam
+      words:
+        - in: cpg-14-51
+          text: Seizure that continues or recurs after two doses of parenteral midazolam
+    - to: cpg-4-10
+      label: indication
+      reason: Seizure activity associated with severe TBI, even if seizure activity
+        has ceased following midazolam
+      words:
+        - in: cpg-14-51
+          text: Seizure activity associated with severe TBI, even if seizure activity has
+            ceased following midazolam
+  medicines: []
+  notGiven: []
+cpg-14-52:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-10
+      label: indication
+      reason: Adults with moderate cardiovascular compromise as a result of atrial
+        fibrillation, where the ventricular rate is predominantly greater than
+        130/minute
+      words:
+        - in: cpg-14-52
+          text: Adults with moderate cardiovascular compromise as a result of atrial
+            fibrillation, where the ventricular rate is predominantly greater
+            than 130/minute
+  medicines: []
+  notGiven: []
+cpg-14-53:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-16
+      label: indication
+      reason: STEMI, in conjunction with the primary PCI pathway, when requested by
+        the accepting clinician
+      words:
+        - in: cpg-14-53
+          text: STEMI, in conjunction with the primary PCI pathway, when requested by the
+            accepting clinician
+  medicines: []
+  notGiven: []
+cpg-14-6:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-2
+      label: indication
+      reason: Myocardial ischaemia
+      words:
+        - in: cpg-14-6
+          text: Myocardial ischaemia
+    - to: cpg-3-16
+      label: indication
+      reason: STEMI
+      words:
+        - in: cpg-14-6
+          text: STEMI
+    - to: cpg-3-4
+      label: indication
+      reason: STEMI
+      words:
+        - in: cpg-14-6
+          text: STEMI
+    - to: cpg-8-3
+      label: contraindication
+      reason: Third trimester of pregnancy
+      words:
+        - in: cpg-14-6
+          text: Third trimester of pregnancy
+  medicines: []
+  notGiven: []
+cpg-14-7:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-3-12
+      label: indication
+      reason: Adults with bradycardia, particularly if the rhythm is narrow complex
+      words:
+        - in: cpg-14-7
+          text: Adults with bradycardia, particularly if the rhythm is narrow complex
+    - to: cpg-5-7
+      label: indication
+      reason: Organophosphate poisoning
+      words:
+        - in: cpg-14-7
+          text: Organophosphate poisoning
+  medicines: []
+  notGiven: []
+cpg-14-8:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-4-5
+      label: indication
+      reason: Release syndrome following crush injury in adults
+      words:
+        - in: cpg-14-8
+          text: Release syndrome following crush injury in adults
+    - to: cpg-3-17
+      label: indication
+      reason: Suspected hyperkalaemia with severe ECG changes, or cardiac arrest
+        secondary to it
+      words:
+        - in: cpg-14-8
+          text: Suspected hyperkalaemia with severe ECG changes
+        - in: cpg-14-8
+          text: Cardiac arrest secondary to suspected hyperkalaemia
+  medicines: []
+  notGiven: []
+cpg-14-9:
+  approvedAsGroup: true
+  at: 1797925739637
+  tiles:
+    - to: cpg-6-3
+      label: indication
+      reason: Suspected meningococcal septicaemia
+      words:
+        - in: cpg-14-9
+          text: Suspected meningococcal septicaemia
+    - to: cpg-6-2
+      label: indication
+      reason: Sepsis where cefazolin is not indicated, with features indicating
+        antibiotics, more than 30 minutes from hospital
+      words:
+        - in: cpg-14-9
+          text: Sepsis, where cefazolin is not indicated
+        - in: cpg-14-9
+          text: One or more clinical features indicating antibiotics are present
+        - in: cpg-14-9
+          text: Time to hospital is greater than 30 minutes
+  medicines: []
+  notGiven: []
 cpg-2-1:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-2-5
       label: used-together
@@ -3690,7 +5077,7 @@ cpg-2-1:
   notGiven: []
 cpg-2-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-2-5
       label: used-together
@@ -3764,7 +5151,7 @@ cpg-2-2:
   notGiven: []
 cpg-2-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-7
       label: used-together
@@ -3801,7 +5188,7 @@ cpg-2-3:
             glucagon administration in patients with oesophageal obstruction
 cpg-2-5:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-6
       label: used-together
@@ -3871,7 +5258,7 @@ cpg-2-5:
   notGiven: []
 cpg-2-6:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-2-7
       label: can-look-like-this
@@ -3916,7 +5303,7 @@ cpg-2-6:
   notGiven: []
 cpg-2-7:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-7-2
       label: used-together
@@ -3971,7 +5358,7 @@ cpg-2-7:
   notGiven: []
 cpg-2-8:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-2-3
       label: similar
@@ -3988,7 +5375,7 @@ cpg-2-8:
   notGiven: []
 cpg-2-9:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-16
       label: used-together
@@ -4061,7 +5448,7 @@ cpg-2-9:
             feeding until the patient recovers
 cpg-3-10:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -4151,7 +5538,7 @@ cpg-3-10:
   notGiven: []
 cpg-3-11:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-27
       label: used-together
@@ -4200,7 +5587,7 @@ cpg-3-11:
   notGiven: []
 cpg-3-12:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -4285,7 +5672,7 @@ cpg-3-12:
         text: Excess adverse effects from administration of opiates
 cpg-3-13:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-6
       label: used-together
@@ -4389,7 +5776,7 @@ cpg-3-13:
           text: withhold GTN SL if signs of poor perfusion are present
 cpg-3-14:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-15
       label: used-together
@@ -4511,7 +5898,7 @@ cpg-3-14:
             severe agitation
 cpg-3-15:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-9-6
       label: used-together
@@ -4593,7 +5980,7 @@ cpg-3-15:
             severe agitation
 cpg-3-16:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-3
       label: used-together
@@ -4661,7 +6048,7 @@ cpg-3-16:
         text: Excess adverse effects from administration of opiates
 cpg-3-17:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -4728,7 +6115,7 @@ cpg-3-17:
   notGiven: []
 cpg-3-18:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-4
       label: can-look-like-this
@@ -4779,7 +6166,7 @@ cpg-3-18:
             required to achieve a systolic blood pressure of less than 120 mmHg
 cpg-3-19:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -4856,7 +6243,7 @@ cpg-3-19:
   notGiven: []
 cpg-3-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-3
       label: used-together
@@ -4942,7 +6329,7 @@ cpg-3-2:
         text: Excess adverse effects from administration of opiates
 cpg-3-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-2
       label: used-together
@@ -5002,7 +6389,7 @@ cpg-3-3:
   notGiven: []
 cpg-3-4:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-3
       label: used-together
@@ -5080,7 +6467,7 @@ cpg-3-4:
         text: Excess adverse effects from administration of opiates
 cpg-3-5:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-4
       label: used-together
@@ -5131,7 +6518,7 @@ cpg-3-5:
         text: Excess adverse effects from administration of opiates
 cpg-3-6:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-2-5
       label: used-together
@@ -5226,7 +6613,7 @@ cpg-3-6:
         text: Excess adverse effects from administration of opiates
 cpg-3-7:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-8
       label: used-together
@@ -5297,7 +6684,7 @@ cpg-3-7:
   notGiven: []
 cpg-3-8:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -5376,7 +6763,7 @@ cpg-3-8:
           text: Do not administer GTN, even if the patient has cardiac chest pain
 cpg-3-9:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -5450,7 +6837,7 @@ cpg-3-9:
           text: When atrial fibrillation is very fast
 cpg-4-10:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-9-3
       label: used-together
@@ -5558,7 +6945,7 @@ cpg-4-10:
   notGiven: []
 cpg-4-11:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -5635,7 +7022,7 @@ cpg-4-11:
   notGiven: []
 cpg-4-12:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -5691,7 +7078,7 @@ cpg-4-12:
         text: Excess adverse effects from administration of opiates
 cpg-4-13:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -5745,7 +7132,7 @@ cpg-4-13:
         text: Excess adverse effects from administration of opiates
 cpg-4-14:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -5789,7 +7176,7 @@ cpg-4-14:
   notGiven: []
 cpg-4-15:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-27
       label: used-together
@@ -5858,7 +7245,7 @@ cpg-4-15:
   notGiven: []
 cpg-4-16:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-4-17
       label: used-together
@@ -5914,7 +7301,7 @@ cpg-4-16:
   notGiven: []
 cpg-4-17:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-4-16
       label: used-together
@@ -5946,7 +7333,7 @@ cpg-4-17:
   notGiven: []
 cpg-4-18:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-27
       label: used-together
@@ -6005,7 +7392,7 @@ cpg-4-18:
   notGiven: []
 cpg-4-19:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-4-23
       label: used-together
@@ -6055,7 +7442,7 @@ cpg-4-19:
   notGiven: []
 cpg-4-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-4-10
       label: used-together
@@ -6135,7 +7522,7 @@ cpg-4-2:
   notGiven: []
 cpg-4-20:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-5
       label: used-together
@@ -6185,7 +7572,7 @@ cpg-4-20:
             solutions contain a preservative that may cause harm
 cpg-4-21:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-4-11
       label: used-together
@@ -6235,7 +7622,7 @@ cpg-4-21:
   notGiven: []
 cpg-4-22:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-4-23
       label: used-together
@@ -6281,7 +7668,7 @@ cpg-4-22:
   notGiven: []
 cpg-4-23:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-4-2
       label: used-together
@@ -6348,7 +7735,7 @@ cpg-4-23:
   notGiven: []
 cpg-4-4:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -6496,7 +7883,7 @@ cpg-4-4:
           text: do not administer magnesium or steroids
 cpg-4-5:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-17
       label: used-together
@@ -6552,7 +7939,7 @@ cpg-4-5:
   notGiven: []
 cpg-4-9:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-10-2
       label: used-together
@@ -6624,7 +8011,7 @@ cpg-4-9:
   notGiven: []
 cpg-5-1:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-5
       label: used-together
@@ -6727,7 +8114,7 @@ cpg-5-1:
           text: avoid high dose droperidol as this may worsen serotonin syndrome
 cpg-5-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-6-2
       label: used-together
@@ -6796,7 +8183,7 @@ cpg-5-2:
             rapid falls in glucose risk causing cerebral oedema
 cpg-5-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-7-3
       label: used-together
@@ -6859,7 +8246,7 @@ cpg-5-3:
   notGiven: []
 cpg-5-4:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-2-1
       label: used-together
@@ -6952,7 +8339,7 @@ cpg-5-4:
           text: do not administer magnesium or steroids
 cpg-5-5:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -7144,7 +8531,7 @@ cpg-5-5:
           text: Administer olanzapine provided the patient will take an oral medicine
 cpg-5-6:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-5
       label: used-together
@@ -7255,7 +8642,7 @@ cpg-5-6:
             worsen serotonin syndrome
 cpg-5-7:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-10-3
       label: used-together
@@ -7331,7 +8718,7 @@ cpg-5-7:
   notGiven: []
 cpg-5-8:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-3
       label: used-together
@@ -7399,7 +8786,7 @@ cpg-5-8:
   notGiven: []
 cpg-6-10:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-7-1
       label: used-together
@@ -7466,7 +8853,7 @@ cpg-6-10:
   notGiven: []
 cpg-6-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-12-16
       label: used-together
@@ -7561,7 +8948,7 @@ cpg-6-2:
   notGiven: []
 cpg-6-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-7-2
       label: used-together
@@ -7664,7 +9051,7 @@ cpg-6-3:
             0.9% sodium chloride
 cpg-6-4:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-6-2
       label: used-together
@@ -7712,7 +9099,7 @@ cpg-6-4:
   notGiven: []
 cpg-6-6:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-6-9
       label: used-together
@@ -7766,7 +9153,7 @@ cpg-6-6:
   notGiven: []
 cpg-6-7:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-6-2
       label: used-together
@@ -7796,7 +9183,7 @@ cpg-6-7:
   notGiven: []
 cpg-6-8:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-2-6
       label: used-together
@@ -7844,7 +9231,7 @@ cpg-6-8:
   notGiven: []
 cpg-6-9:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-6-3
       label: used-together
@@ -7872,7 +9259,7 @@ cpg-6-9:
   notGiven: []
 cpg-7-1:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-7-2
       label: used-together
@@ -7928,7 +9315,7 @@ cpg-7-1:
   notGiven: []
 cpg-7-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-7-1
       label: used-together
@@ -7995,7 +9382,7 @@ cpg-7-2:
   notGiven: []
 cpg-7-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-8-6
       label: used-together
@@ -8036,7 +9423,7 @@ cpg-7-3:
   notGiven: []
 cpg-8-1:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-8-3
       label: used-together
@@ -8086,7 +9473,7 @@ cpg-8-1:
   notGiven: []
 cpg-8-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-8-6
       label: used-together
@@ -8147,7 +9534,7 @@ cpg-8-2:
   notGiven: []
 cpg-8-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-8-8
       label: used-together
@@ -8235,7 +9622,7 @@ cpg-8-3:
   notGiven: []
 cpg-8-4:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-5-3
       label: used-together
@@ -8283,7 +9670,7 @@ cpg-8-4:
   notGiven: []
 cpg-8-5:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-8-1
       label: can-look-like-this
@@ -8315,7 +9702,7 @@ cpg-8-5:
   notGiven: []
 cpg-8-6:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-7-3
       label: used-together
@@ -8396,7 +9783,7 @@ cpg-8-6:
   notGiven: []
 cpg-8-7:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-7-3
       label: used-together
@@ -8454,7 +9841,7 @@ cpg-8-7:
   notGiven: []
 cpg-8-8:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-8-3
       label: used-together
@@ -8502,7 +9889,7 @@ cpg-8-8:
   notGiven: []
 cpg-9-2:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-9-3
       label: used-together
@@ -8547,7 +9934,7 @@ cpg-9-2:
   notGiven: []
 cpg-9-3:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-9-4
       label: used-together
@@ -8644,7 +10031,7 @@ cpg-9-3:
   notGiven: []
 cpg-9-4:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-9-3
       label: used-together
@@ -8701,7 +10088,7 @@ cpg-9-4:
   notGiven: []
 cpg-9-6:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-9-7
       label: used-together
@@ -8764,7 +10151,7 @@ cpg-9-6:
   notGiven: []
 cpg-9-7:
   approvedAsGroup: true
-  at: 1797924264254
+  at: 1797925739637
   tiles:
     - to: cpg-9-6
       label: used-together

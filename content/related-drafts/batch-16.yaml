@@ -1,0 +1,290 @@
+# Batch 16: heart medicines (feature 35, principle 8: indications and contraindications only, RL-BP)
+
+cpg-14-2: # 14.2 Adenosine
+  batch: 16
+  tiles:
+    - to: cpg-3-9
+      label: indication
+      reason: 'SVT at 150/minute or more, aged 12 or over, not severely compromised, that fails to revert after two Valsalva manoeuvres'
+      words:
+        - {
+            in: cpg-14-2,
+            text: 'Patients aged greater than or equal to 12 years with SVT and a ventricular rate greater than or equal to 150/minute',
+          }
+        - { in: cpg-14-2, text: 'The patient is not severely compromised' }
+        - { in: cpg-14-2, text: 'The rhythm fails to revert following two Valsalva manoeuvres' }
+  leftOut:
+    - to: cpg-3-12
+      why: 'Sick sinus syndrome and heart block are contraindications because adenosine may cause bradycardia; 3.12 names neither'
+    - to: cpg-3-10
+      why: 'Possibly fast atrial fibrillation in WPW is a caution, not a contraindication'
+    - to: cpg-2-1
+      why: 'Asthma is a caution, not a contraindication'
+
+cpg-14-4: # 14.4 Amiodarone
+  batch: 16
+  tiles:
+    - to: cpg-3-14
+      label: indication
+      reason: 'Cardiac arrest with VF or VT after three shocks. Contraindicated: torsades de pointes is present or has occurred'
+      words:
+        - { in: cpg-14-4, text: 'Cardiac arrest with VF or VT after three shocks' }
+        - { in: cpg-14-4, text: 'If torsades de pointes is present or has occurred' }
+    - to: cpg-3-8
+      label: indication
+      reason: 'Adults with sustained VT in the absence of cardiac arrest. Contraindicated: torsades de pointes is present or has occurred'
+      words:
+        - { in: cpg-14-4, text: 'Adults with sustained VT in the absence of cardiac arrest' }
+        - { in: cpg-14-4, text: 'If torsades de pointes is present or has occurred' }
+    - to: cpg-3-10
+      label: indication
+      reason: 'Adults with moderate cardiovascular compromise as a result of atrial fibrillation, where the ventricular rate is predominantly greater than 130/minute and metoprolol PO is contraindicated'
+      words:
+        - {
+            in: cpg-14-4,
+            text: 'Adults with moderate cardiovascular compromise as a result of atrial fibrillation, where the ventricular rate is predominantly greater than 130/minute and metoprolol PO is contraindicated',
+          }
+    - to: cpg-3-19
+      label: indication
+      reason: 'Adults with moderate cardiovascular compromise as a result of atrial flutter, where the ventricular rate is predominantly greater than 130/minute'
+      words:
+        - {
+            in: cpg-14-4,
+            text: 'Adults with moderate cardiovascular compromise as a result of atrial flutter, where the ventricular rate is predominantly greater than 130/minute',
+          }
+    - to: cpg-5-5
+      label: contraindication
+      reason: 'VT secondary to cyclic antidepressant poisoning: it can severely worsen shock without resolving the rhythm'
+      words:
+        - { in: cpg-14-4, text: 'VT secondary to cyclic antidepressant poisoning' }
+        - {
+            in: cpg-14-4,
+            text: 'can be associated with severe worsening of shock, without resolution of the rhythm',
+          }
+
+cpg-14-52: # 14.52 Metoprolol Tartrate
+  batch: 16
+  tiles:
+    - to: cpg-3-10
+      label: indication
+      reason: 'Adults with moderate cardiovascular compromise as a result of atrial fibrillation, where the ventricular rate is predominantly greater than 130/minute'
+      words:
+        - {
+            in: cpg-14-52,
+            text: 'Adults with moderate cardiovascular compromise as a result of atrial fibrillation, where the ventricular rate is predominantly greater than 130/minute',
+          }
+  notes:
+    - 'Hypotension is a contraindication with no guideline of its own'
+
+cpg-14-7: # 14.7 Atropine
+  batch: 16
+  tiles:
+    - to: cpg-3-12
+      label: indication
+      reason: 'Adults with bradycardia, particularly if the rhythm is narrow complex'
+      words:
+        - {
+            in: cpg-14-7,
+            text: 'Adults with bradycardia, particularly if the rhythm is narrow complex',
+          }
+    - to: cpg-5-7
+      label: indication
+      reason: 'Organophosphate poisoning'
+      words:
+        - { in: cpg-14-7, text: 'Organophosphate poisoning' }
+
+cpg-14-6: # 14.6 Aspirin
+  batch: 16
+  tiles:
+    - to: cpg-3-2
+      label: indication
+      reason: 'Myocardial ischaemia'
+      words:
+        - { in: cpg-14-6, text: 'Myocardial ischaemia' }
+    - to: cpg-3-16
+      label: indication
+      reason: 'STEMI'
+      words:
+        - { in: cpg-14-6, text: 'STEMI' }
+    - to: cpg-3-4
+      label: indication
+      reason: 'STEMI'
+      words:
+        - { in: cpg-14-6, text: 'STEMI' }
+    - to: cpg-8-3
+      label: contraindication
+      reason: 'Third trimester of pregnancy'
+      words:
+        - { in: cpg-14-6, text: 'Third trimester of pregnancy' }
+  leftOut:
+    - to: cpg-3-3
+      why: 'Diagnosing STEMI; the two pathways hold its treatment'
+
+cpg-14-17: # 14.17 GTN (Glyceryl Trinitrate) Spray
+  batch: 16
+  tiles:
+    - to: cpg-3-2
+      label: indication
+      reason: 'Myocardial ischaemia'
+      words:
+        - { in: cpg-14-17, text: 'Myocardial ischaemia' }
+    - to: cpg-3-6
+      label: indication
+      reason: 'Cardiogenic pulmonary oedema'
+      words:
+        - { in: cpg-14-17, text: 'Cardiogenic pulmonary oedema' }
+    - to: cpg-12-1
+      label: indication
+      reason: 'Control of hypertension associated with autonomic dysreflexia'
+      words:
+        - { in: cpg-14-17, text: 'Control of hypertension associated with autonomic dysreflexia' }
+    - to: cpg-3-4
+      label: indication
+      reason: 'STEMI, and control of hypertension (usually in conjunction with labetalol) prior to fibrinolytic treatment'
+      words:
+        - { in: cpg-14-17, text: 'STEMI' }
+        - {
+            in: cpg-14-17,
+            text: 'Control of hypertension (usually in conjunction with labetalol) prior to fibrinolytic treatment for STEMI',
+          }
+    - to: cpg-3-5
+      label: indication
+      reason: 'Control of hypertension (usually in conjunction with labetalol) during inter-hospital transfer for STEMI'
+      words:
+        - {
+            in: cpg-14-17,
+            text: 'Control of hypertension (usually in conjunction with labetalol) during inter-hospital transfer for STEMI',
+          }
+    - to: cpg-3-16
+      label: indication
+      reason: 'STEMI'
+      words:
+        - { in: cpg-14-17, text: 'STEMI' }
+    - to: cpg-3-8
+      label: contraindication
+      reason: 'Ventricular tachycardia'
+      words:
+        - { in: cpg-14-17, text: 'Ventricular tachycardia' }
+    - to: cpg-3-12
+      label: contraindication
+      reason: 'Heart rate less than 40/minute'
+      words:
+        - { in: cpg-14-17, text: 'Heart rate less than 40/minute' }
+  notes:
+    - 'Systolic BP less than 110 mmHg and a heart rate over 150/minute are contraindications with no one guideline of their own'
+
+cpg-14-50: # 14.50 GTN (Glyceryl Trinitrate) IV
+  batch: 16
+  tiles:
+    - to: cpg-3-6
+      label: indication
+      reason: 'Cardiogenic pulmonary oedema and the patient is not rapidly improving with GTN SL and CPAP'
+      words:
+        - {
+            in: cpg-14-50,
+            text: 'Cardiogenic pulmonary oedema and the patient is not rapidly improving with GTN SL and CPAP',
+          }
+    - to: cpg-3-8
+      label: contraindication
+      reason: 'Ventricular tachycardia'
+      words:
+        - { in: cpg-14-50, text: 'Ventricular tachycardia' }
+    - to: cpg-3-12
+      label: contraindication
+      reason: 'Heart rate less than 40/minute'
+      words:
+        - { in: cpg-14-50, text: 'Heart rate less than 40/minute' }
+  notes:
+    - 'As the GTN spray for systolic BP and fast heart rates'
+
+cpg-14-10: # 14.10 Clopidogrel
+  batch: 16
+  tiles:
+    - to: cpg-3-4
+      label: indication
+      reason: 'STEMI in conjunction with fibrinolytic therapy'
+      words:
+        - { in: cpg-14-10, text: 'STEMI in conjunction with fibrinolytic therapy' }
+
+cpg-14-12: # 14.12 Enoxaparin
+  batch: 16
+  tiles:
+    - to: cpg-3-4
+      label: indication
+      reason: 'STEMI in conjunction with fibrinolytic therapy'
+      words:
+        - { in: cpg-14-12, text: 'STEMI in conjunction with fibrinolytic therapy' }
+
+cpg-14-45: # 14.45 Tenecteplase
+  batch: 16
+  tiles:
+    - to: cpg-3-4
+      label: indication
+      reason: 'STEMI when following the fibrinolytic pathway'
+      words:
+        - { in: cpg-14-45, text: 'STEMI when following the fibrinolytic pathway' }
+  leftOut:
+    - to: cpg-3-16
+      why: 'Primary PCI; the indication names the fibrinolytic pathway'
+
+cpg-14-53: # 14.53 Ticagrelor
+  batch: 16
+  tiles:
+    - to: cpg-3-16
+      label: indication
+      reason: 'STEMI, in conjunction with the primary PCI pathway, when requested by the accepting clinician'
+      words:
+        - {
+            in: cpg-14-53,
+            text: 'STEMI, in conjunction with the primary PCI pathway, when requested by the accepting clinician',
+          }
+
+cpg-14-24: # 14.24 Labetalol
+  batch: 16
+  tiles:
+    - to: cpg-3-4
+      label: indication
+      reason: 'Control of hypertension prior to fibrinolytic therapy for STEMI'
+      words:
+        - { in: cpg-14-24, text: 'Control of hypertension prior to fibrinolytic therapy for STEMI' }
+    - to: cpg-3-5
+      label: indication
+      reason: 'Control of hypertension during inter-hospital transfer for STEMI'
+      words:
+        - {
+            in: cpg-14-24,
+            text: 'Control of hypertension during inter-hospital transfer for STEMI',
+          }
+    - to: cpg-12-8
+      label: indication
+      reason: 'Control of hypertension during inter-hospital transfer for stroke clot retrieval'
+      words:
+        - {
+            in: cpg-14-24,
+            text: 'Control of hypertension during inter-hospital transfer for stroke clot retrieval',
+          }
+    - to: cpg-12-1
+      label: indication
+      reason: 'Control of hypertension associated with autonomic dysreflexia'
+      words:
+        - { in: cpg-14-24, text: 'Control of hypertension associated with autonomic dysreflexia' }
+    - to: cpg-8-4
+      label: indication
+      reason: 'Control of hypertension associated with eclampsia'
+      words:
+        - { in: cpg-14-24, text: 'Control of hypertension associated with eclampsia' }
+    - to: cpg-3-18
+      label: indication
+      reason: 'Control of hypertension during inter-hospital transfer for acute aortic dissection'
+      words:
+        - {
+            in: cpg-14-24,
+            text: 'Control of hypertension during inter-hospital transfer for acute aortic dissection',
+          }
+    - to: cpg-3-12
+      label: contraindication
+      reason: 'Bradycardia: labetalol will further reduce the heart rate'
+      words:
+        - { in: cpg-14-24, text: 'Bradycardia. Labetalol will further reduce the heart rate' }
+  notes:
+    - 'Hypotension is a contraindication with no guideline of its own'

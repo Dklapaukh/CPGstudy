@@ -11,7 +11,7 @@
 import { escapeHtml } from '../logic.js';
 import { DEFAULT_HEADER_COLOUR } from '../constants.js';
 import { warningHtml, noteHtml, actionButtonHtml, studyAppHref } from '../staffPage.js';
-import { RELATED_LABELS, RELATED_LABEL_TEXT } from '../relatedLists.js';
+import { labelsFor, RELATED_LABEL_TEXT } from '../relatedLists.js';
 import { CHOICE, RELATED_VERDICTS, MAX_RELATED_NOTE, MAX_REASON } from './relatedReview.js';
 import { reviewedPanelHtml } from '../views/relatedMarkup.js';
 
@@ -87,12 +87,14 @@ function choiceButtonsHtml(entry, view) {
 }
 
 /** The label picker of a tile's Change box. */
-const labelPickerHtml = (label) =>
+const labelPickerHtml = (label, guideline) =>
   `<label class="editor-label" for="related-label">Label</label>
-  <select class="text-input" id="related-label">${RELATED_LABELS.map(
-    (value) =>
-      `<option value="${value}"${value === label ? ' selected' : ''}>${RELATED_LABEL_TEXT[value]}</option>`,
-  ).join('')}</select>`;
+  <select class="text-input" id="related-label">${labelsFor(guideline)
+    .map(
+      (value) =>
+        `<option value="${value}"${value === label ? ' selected' : ''}>${RELATED_LABEL_TEXT[value]}</option>`,
+    )
+    .join('')}</select>`;
 
 /** The Change box of one item: label and reason for a tile, the reason of a line, the medicines. */
 function changeBoxHtml(entry, view) {
@@ -102,7 +104,7 @@ function changeBoxHtml(entry, view) {
       ? `<label class="editor-label" for="related-medicines">Medicines, one per line</label>
         ${noteHtml('A medicine page by its CPG number (14.2) or name; anything else is shown as “no medicine page”.')}
         <textarea class="text-input editor-box" id="related-medicines" rows="5">${escapeHtml(view.medicinesText)}</textarea>`
-      : `${entry.kind === 'tile' ? labelPickerHtml(shown.label) : ''}
+      : `${entry.kind === 'tile' ? labelPickerHtml(shown.label, view.guideline) : ''}
         <label class="editor-label" for="related-reason">${entry.kind === 'reversal' ? 'Lead-in' : 'Reason'}</label>
         <textarea class="text-input editor-box" id="related-reason" rows="3" maxlength="${MAX_REASON}">${escapeHtml(shown.reason || '')}</textarea>`;
   return `<div class="editor-inline">${boxes}${warningHtml(view.boxError)}
@@ -132,7 +134,7 @@ function closeCallTitle(entry, view) {
   if (entry.kind === 'tile') {
     return `${view.numberOf(entry.item.to)} ${view.titleOf(entry.item.to)} · ${RELATED_LABEL_TEXT[entry.item.label] || ''}`;
   }
-  return `Not given: ${view.titleOf(entry.item.to || entry.item.medicine)}`;
+  return `Not given: ${view.titleOf(entry.item.medicine)}`;
 }
 
 /** The close calls, first and marked: why each is close, and its choices. */
@@ -211,7 +213,7 @@ const cardContext = (view) => ({
 
 /**
  * One list's screen. `view` holds the guideline, draft, review, items, the list as shown, its
- * Used in row, the open Change box and the helpers the markup needs (see relatedPage.js).
+ * open Change box and the helpers the markup needs (see relatedPage.js).
  */
 export function relatedScreenHtml(viewer, view, signedInButtons) {
   const { guideline } = view;
@@ -225,7 +227,7 @@ export function relatedScreenHtml(viewer, view, signedInButtons) {
     <p>${badgesHtml(view)}</p>${view.reviewState ? noteHtml(STATE_TEXT[view.reviewState]) : ''}
     ${(view.draft.notes || []).map((note) => noteHtml(`Draft note: ${escapeHtml(note)}`)).join('')}
     ${closeCallsHtml(view)}
-    <div class="editor-preview">${reviewedPanelHtml(guideline, view.shownList, view.usedIn, cardContext(view))}</div>
+    <div class="editor-preview">${reviewedPanelHtml(guideline, view.shownList, cardContext(view))}</div>
     ${leftOutHtml(view)}${addGuidelineHtml(view)}${verdictHtml(view)}</main>`;
 }
 

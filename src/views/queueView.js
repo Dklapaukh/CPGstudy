@@ -15,7 +15,7 @@ import { rankRelated } from '../related.js';
 import { getQueue } from '../queueState.js';
 import { relatedLinks } from '../../content/related.js';
 import { relatedReviewed } from '../../content/related-reviewed.js';
-import { reviewedListFor, usedInFor, setHintText, setRingLabel } from '../relatedLists.js';
+import { setHintText, setRingLabel } from '../relatedLists.js';
 import { reviewedPanelHtml, RELATED_STATUS_TEXT, RELATED_STATUS_CLASS } from './relatedMarkup.js';
 import { takeJustChanged, justChangedClass } from '../motion.js';
 import {
@@ -43,7 +43,7 @@ function statusDotHtml(status) {
 }
 
 /** A guideline's reviewed list, or null when it keeps the automatic five (RL-AZ). */
-const reviewedList = (guideline) => reviewedListFor(guideline, relatedReviewed, guidelines);
+const reviewedList = (guideline) => relatedReviewed[guideline.id] || null;
 
 /** The related guidelines to show for one guideline: [{ id, reason }] (unknown ids dropped). */
 function relatedItems(guidelineId) {
@@ -141,8 +141,7 @@ function addAllHtml(items, queue) {
 
 /** The card for a reviewed list (feature 35), with the study app's + buttons and statuses. */
 function reviewedCardHtml(guideline, list, items, queue) {
-  const usedIn = usedInFor(guideline.id, relatedReviewed, guidelines);
-  return reviewedPanelHtml(guideline, list, usedIn, {
+  return reviewedPanelHtml(guideline, list, {
     guidelineById,
     statusOf: (id) => getStatus(state.entries, id),
     addButtonHtml: (related) => addButtonHtml(related, queue),

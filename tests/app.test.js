@@ -501,7 +501,14 @@ test('a reviewed list replaces the automatic five: labelled tiles, medicines and
     notGiven: [{ medicine: 'cpg-14-23', reason: 'not in this test' }],
     reversal: { medicine: 'cpg-14-33', reason: 'If opiates cause too much effect' },
   };
-  relatedReviewed['cpg-14-2'] = { tiles: [{ to: 'cpg-3-9', label: 'used-together', reason: 'x' }] };
+  relatedReviewed['cpg-14-4'] = {
+    tiles: [
+      { to: 'cpg-5-5', label: 'contraindication', reason: 'Cyclic antidepressants' },
+      { to: 'cpg-3-8', label: 'indication', reason: 'Sustained VT' },
+    ],
+    medicines: [],
+    notGiven: [],
+  };
   dom.window.location.hash = '#cpg-3-9';
   await sleep(30);
   assert.deepEqual(
@@ -524,9 +531,14 @@ test('a reviewed list replaces the automatic five: labelled tiles, medicines and
   click($('[data-action="add-all-to-queue"]'));
   assert.equal($$('.queue-add-button--listed').length, 2, '"Add all" adds the reviewed tiles');
   $$('.queue-add-button--listed').forEach((button) => click(button));
-  dom.window.location.hash = '#cpg-14-2';
+  dom.window.location.hash = '#cpg-14-4';
   await sleep(30);
-  assert.equal($('.related-group'), null, 'a medicine page waits for every condition list (RL-AZ)');
+  assert.deepEqual(
+    $$('.related-group').map((heading) => heading.textContent),
+    ['Indications', 'Contraindications'],
+    'a medicine page groups its tiles under its two lists (RL-BP)',
+  );
+  assert.equal($('.related-panel .related-row'), null, 'and has no rows under them');
   clearReviewed();
   Object.assign(relatedReviewed, savedReviewed);
   dom.window.location.hash = '';

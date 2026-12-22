@@ -86,7 +86,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
-| 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; batches 0 to 15 approved as a group 22 Dec 2026 (RL-BO), on the preview, waiting for "release"; the 45 medicine pages (batches 16 to 20) still to draft |
+| 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; all 179 lists approved as a group 22 Dec 2026 (RL-BO; medicine pages by indication and contraindication, RL-BP), on the preview, waiting for "release" |
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
 | 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Phases agreed 22 Dec 2026 (DD-A to DD-N); Phase 1, the second prototype round, published 22 Dec 2026 and waiting for the owner; the app is unchanged |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Agreed 22 Dec 2026; can be built any time, in its own chat; see 8.6 |
@@ -168,8 +168,8 @@ says it is done.
 
 **Reviewed related guidelines (feature 35)**
 
-30. Done 22 Dec 2026: the owner approved the 135 drafted lists (batches 0 to 15) as a group, without
-    an item-by-item review (RL-BO). They are on the preview and go live with the next "release".
+30. Done 22 Dec 2026: the owner approved all 179 drafted lists (batches 0 to 20) as a group, without
+    an item-by-item review (RL-BO, RL-BP). They are on the preview and go live with the next "release".
     Optional, any time: correct a list in the editor page (Related lists); a review saved there
     replaces the approved draft the morning after (after the release).
 
@@ -565,9 +565,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    the editor page's Related lists section (batches with progress, each draft reviewed item by item,
    saved as `related|<id>` in the `edits` table), the daily sync writing agreed lists to
    `content/related-reviewed.yaml` and `.js`, and the reviewed Related guidelines card for each
-   agreed list. Batches 0 to 15 are drafted and approved as a group (22 Dec 2026, RL-BO), on the
-   preview, waiting for "release". Next: draft the other 45 medicine pages (batches 16 to 20) in
-   `content/related-drafts/` (rebuild `drafts.js` after each), then ask the owner to approve them.
+   agreed list. All 179 lists (batches 0 to 20) are
+   drafted and approved as a group (22 Dec 2026, RL-BO, RL-BP: medicine pages link only their
+   indications and contraindications), on the preview, waiting for "release".
 
 9. Skills log (feature 30, `docs/skills-log.md`): built on `dev` 17 Dec 2026 (form A, tracker C,
    SK-L to SK-V), then the same day the additions from the logbook research (SK-W to SK-AE:

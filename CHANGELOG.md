@@ -7,6 +7,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 - 2026-12-22: Choosing skills: pictures for needle and finger decompression, cricothyroidotomy, ventilation, chest seal,
   stoma care and PICC line, sixteen in all (SK-AX).
+- 2026-12-22: Related guidelines on medicine pages: only what their Indications and Contraindications name, as two
+  groups of tiles; the 44 medicines left are drafted and approved as a group (RL-BP).
 - 2026-12-22: Related guidelines card: a list with one tile reads "Finish this one to complete the <n> set".
 - 2026-12-22: Docs: design prototype round 2 published (six looks), waiting for the owner (plan 8.3, 8.4 item 38, 8.6).
 - 2026-12-22: Related guidelines: the owner approved the 135 drafted lists as a group; every condition guideline and

@@ -3,7 +3,7 @@
  * list's choices while the page is open, answers its buttons, and saves the review to the edits
  * table as `related|<guideline id>`; scripts/sync-edits.js copies agreed lists into the app.
  * main.js calls setUpRelated once, then the exported functions to draw and to handle clicks.
- * Depends on guidelines.js, relatedLists.js, relatedReview.js, relatedView.js, supabaseEdits.js, scripts/relatedCheck.js, content/guidelines.js,
+ * Depends on guidelines.js, relatedReview.js, relatedView.js, supabaseEdits.js, scripts/relatedCheck.js, content/guidelines.js,
  * content/related-drafts/drafts.js, content/related-drafts/batches.js, content/related-drafts/approved.js and content/related-reviewed.js.
  */
 import { guidelines, guidelineById } from '../guidelines.js';
@@ -13,7 +13,6 @@ import { relatedBatches } from '../../content/related-drafts/batches.js';
 import { relatedApproval } from '../../content/related-drafts/approved.js';
 import { relatedReviewed } from '../../content/related-reviewed.js';
 import { guidelineTexts, normaliseText, relatedEntryProblems } from '../../scripts/relatedCheck.js';
-import { usedInFor, isMedicinePage } from '../relatedLists.js';
 import {
   CHOICE,
   RELATED_VERDICTS,
@@ -146,17 +145,6 @@ function reviewNow(guidelineId) {
   return page.review;
 }
 
-/** A medicine page's Used in row: from agreed lists, and the drafts of lists not yet agreed. */
-function usedInNow(guideline) {
-  if (!isMedicinePage(guideline)) return [];
-  const lists = {};
-  guidelines.forEach(({ id }) => {
-    const saved = savedOf(id);
-    lists[id] = isAgreed(saved) ? saved.list : relatedDrafts[id];
-  });
-  return usedInFor(guideline.id, lists, guidelines);
-}
-
 /** The class an item gets in the card: removed or changed by the reviewer. */
 function itemClassOf(review, key) {
   const choice = review.choices[key];
@@ -180,7 +168,6 @@ function screenView(guideline, draft) {
     review,
     items,
     shownList,
-    usedIn: usedInNow(guideline),
     saved,
     verdictName: verdictName(saved),
     isPublished: isPublished(guideline.id, saved),
@@ -285,7 +272,7 @@ function saveChange(key) {
 
 /** Adds a tile for `id` and opens its box for the label and reason. */
 function addTile(id) {
-  page.review.added = [...page.review.added, addedTile(id)];
+  page.review.added = [...page.review.added, addedTile(id, guidelineById(page.guidelineId))];
   page.addText = '';
   page.addError = '';
   choose(`tile|${id}`, CHOICE.CHANGE);
