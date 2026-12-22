@@ -57,7 +57,7 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   Recent group since SK-AN), folded at
   first to their name and count ("Circulation and access · 1 of 3" once one is chosen), open
   while searching or once tapped (SK-AJ). Each listed skill is a card with its
-  name only (no icons since SK-AU), two to a row; tap any
+  name, with a realistic picture once it has one (SK-AX), two to a row; tap any
   number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each:
   who did it when others are on the Job (SK-AW), attempts (− and +) and Successful for each who did, and an "Add note" box (kept as `complication`). A Scenario's
   skills are "talked through", with no attempts.
@@ -541,3 +541,8 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   witnessed", "succinct and tidy". This replaces SK-AQ's Supervised and Mentoring switches and the
   How steps. Claude: one select per person; attempts for each who did it; people without an account
   by name only; Used counts only what you did yourself.
+- SK-AX (owner, 22 Dec 2026): realistic pictures of the equipment on the skill cards, in the way
+  Thermomix shows ingredients, in place of SK-AJ's line icons; "slightly less realistic" than the
+  first trial, and "the cannula we use is self locking without wings". Laryngoscopy
+  first ("perfect"), then IV cannulation, modelled on the owner's
+  photo of theirs (push button, clear barrel; "the entire thing with the needle in"); a skill without a picture shows its name only. The style is in the plan, 8.2.

@@ -150,6 +150,8 @@
     "src/sharedJobs.js",
     "src/sharedJobsState.js",
     "src/screenTrail.js",
-    "src/skillPeople.js"
+    "src/skillPeople.js",
+    "icons/skills/laryngoscopy.png",
+    "icons/skills/iv.png"
   ]
 }

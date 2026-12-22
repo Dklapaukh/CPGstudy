@@ -110,6 +110,14 @@ Decisions across the whole app:
 - AU-C: `attachEventListeners` and `chartSvg` stay over 40 lines; splitting them would make them
   harder to follow.
 
+- **Skill pictures** (SK-AX, the style for every one): a single real piece of equipment, slightly
+  simplified (soft satin metal, clean solid colours, broad detail, rounded edges), not a photo and
+  not a line drawing. Transparent background, seen from about 60 degrees above, soft studio light,
+  faint contact shadow; no text, outline or brand marks. Thin parts are thickened to read at
+  48 px, on light and dark. Equipment as the owner's service uses it (IV cannula: push-button
+  self-locking, no wings), shown whole and in its real proportions, from a photo where there is one. Rendered by `scripts/skill-icons/icons.py`, whose helpers and lighting every new one
+  reuses; saved at 144 px as `icons/skills/<skill id>.png` and listed in `version.json`.
+
 ### 8.3 Open decisions (owner)
 
 None. (AC-E to AC-H answered 20 Dec 2026: decisions in `docs/list-and-settings.md`.)
@@ -470,7 +478,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    (SK-AR: found by name or whole email, a sign-up link, offered their copy to add), and the
    notes on those (SK-AS: one form for jobs and debriefs, a folded Debrief section on every Job
    (SK-AT), shift-colour search, in-line lists that start open, sliding bars): then 35 techniques
-   from the guidelines, the name Skills and techniques and no card icons (SK-AU, 22 Dec):
+   from the guidelines, the name Skills and techniques and no card icons (SK-AU, 22 Dec);
+   then realistic pictures, laryngoscopy and IV cannulation first (SK-AX; style in 8.2):
    on `dev`, waiting for 8.4 items 35 and 36 and "release"
    (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).

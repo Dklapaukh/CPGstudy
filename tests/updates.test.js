@@ -85,6 +85,8 @@ test('version.json matches the content and lists every file the app loads', () =
     'mentoring.html',
     'styles/mentoring.css',
     ...folderFiles('src/mentoring'),
+    // The skill pictures (SK-AX), so they show offline and update with the app.
+    ...readdirSync('icons/skills').map((name) => `icons/skills/${name}`),
   ];
   assert.deepEqual([...published.files].sort(), appFiles.sort());
   assert.deepEqual(safeFileList(published.files), published.files);
