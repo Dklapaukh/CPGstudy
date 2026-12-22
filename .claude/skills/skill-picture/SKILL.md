@@ -15,14 +15,15 @@ device in `devices/<skill id>.py`, `render.py` and `add.py`. Set-up: `pip instal
   of the device, ask for one clear side-on photo of each, all in one message. Take the brand from
   the table below and add new ones to it.
 - Read positions and proportions off the photo in pixels before writing anything.
-- One object for one skill. A hands-on skill with no equipment (relocations, breech, Epley) gets
-  no picture: its card shows the name only.
+- One object for one skill, unless the owner names two (`cric`, `finger`). A hands-on skill with no
+  equipment (relocations, breech, Epley) gets no picture: its card shows the name only.
 
 ## 2. Model it
 
 - Read `studio.py`'s function list and the one device most like the new one, not all of them:
   tubes and balloons `ett`, a body with a grip `io`, straps `haemorrhage` and `cpap`, clear plastic
-  and dials `peep`, bags and masks `bvm`, soft moulded shapes `sga`, metal `laryngoscopy`.
+  and dials `peep`, bags and masks `bvm`, soft moulded shapes `sga`, metal `laryngoscopy`,
+  a hand `finger`, flat sheets `chest-seal`, a boxed machine `ventilation`. `scalpel(...)` is in the studio.
 - `P = photo(scale, cx, cy)` takes the photo's own pixels and turns the object square to the
   camera, so a side-on photo can be copied point by point. For a three-quarter view, build along x
   and set `root.rotation_euler` instead (`peep`, `cpap`).
@@ -49,14 +50,23 @@ device in `devices/<skill id>.py`, `render.py` and `add.py`. Set-up: `pip instal
 
 ## The owner's equipment
 
-| Skill id       | Device                                | Picture    |
-| -------------- | ------------------------------------- | ---------- |
-| `laryngoscopy` | Macintosh blade and handle            | In the app |
-| `iv`           | BD Insyte Autoguard, 18G, no wings    | In the app |
-| `ett`          | Parker Flex-Tip, cuffed               | In the app |
-| `io`           | Arrow EZ-IO driver, yellow needle set | In the app |
-| `haemorrhage`  | C-A-T Gen 7, orange                   | In the app |
-| `bvm`          | Ambu SPUR II                          | In the app |
-| `peep`         | Ambu disposable PEEP valve            | In the app |
-| `cpap`         | O-Two single-use, with manometer      | In the app |
-| `sga`          | i-gel, size 4 (green)                 | In the app |
+| Skill id       | Device                                       | Picture    |
+| -------------- | -------------------------------------------- | ---------- |
+| `laryngoscopy` | Macintosh blade and handle                   | In the app |
+| `iv`           | BD Insyte Autoguard, 18G, no wings           | In the app |
+| `ett`          | Parker Flex-Tip, cuffed                      | In the app |
+| `io`           | Arrow EZ-IO driver, yellow needle set        | In the app |
+| `haemorrhage`  | C-A-T Gen 7, orange                          | In the app |
+| `bvm`          | Ambu SPUR II                                 | In the app |
+| `peep`         | Ambu disposable PEEP valve                   | In the app |
+| `cpap`         | O-Two single-use, with manometer             | In the app |
+| `sga`          | i-gel, size 4 (green)                        | In the app |
+| `needle`       | Long cannula over needle, tan hub, lilac cap | Drafted    |
+| `finger`       | Gloved finger and disposable scalpel         | Drafted    |
+| `cric`         | Disposable scalpel and the cuffed ETT        | Drafted    |
+| `ventilation`  | Weinmann MEDUMAT Standard, in its frame      | Drafted    |
+| `chest-seal`   | HyFin Vent, single                           | Drafted    |
+| `stoma`        | Standard cuffed tracheostomy tube            | Drafted    |
+| `picc`         | Standard double-lumen PICC, purple           | Drafted    |
+
+"Drafted" means modelled and shown to the owner, not yet approved.

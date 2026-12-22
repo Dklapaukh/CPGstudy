@@ -122,6 +122,23 @@ def place(o, loc, towards):
     o.location = loc; o.rotation_mode = 'QUATERNION'
     o.rotation_quaternion = Vector((1,0,0)).rotation_difference(Vector(towards)); return o
 
+def scalpel(at, angle, size):
+    """A disposable scalpel (No. 10 blade, blue handle) lying flat: blade tip at `at`, pointing back
+    along `angle` (degrees), `size` long. Shared by cric and finger."""
+    steel = mat("blade", (.62,.66,.72), .85, .28)
+    blue = mat("handle", (.015,.17,.62), 0, .35, coat=.3)
+    k = size/856; c, s = cos(math.radians(angle)), sin(math.radians(angle)); z0 = at[2]
+    def T(x, y, z=0):                          # pixels on the reference photo, tip at (72,290)
+        u, v = (x-72)*k, (290-y)*k; return at[0]+u*c-v*s, at[1]+u*s+v*c, z0+z*k
+    back = [T(x,y)[:2] for x,y in ((190,287),(130,284),(95,284),(74,289))]
+    belly = [q[:2] for q in spline([T(x,y) for x,y in ((74,291),(88,308),(112,325),(150,335),(205,336),(262,333))], 6)]
+    pillow("blade", back+belly+[T(300,325)[:2]], 12*k, 5*k, steel, z0, False)
+    outline = [T(x,y)[:2] for x, y in ((180,284),(170,294),(188,310),(240,318),(300,327),(385,344),(480,348),(600,348),
+        (740,348),(870,347),(912,336),(930,310),(912,284),(870,272),(740,273),(600,274),(480,276),(385,278),(300,280),(240,282))]
+    pillow("handle", outline, 46*k, 8*k, blue, z0)
+    for i in range(6):                         # slanted finger grips
+        x = 425+38*i; tube("grip", [T(x,290,22), T(x+28,332,22)], 8*k, blue, False)
+
 def photo(scale, cx, cy):
     """Turns a photo's pixel position into model units: P(px, py, z) with (cx, cy) as the middle.
     Also turns the object square to the camera, so it is seen exactly as the photo shows it."""
