@@ -123,9 +123,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the guideline" return to it. With no level ever chosen it first asks for one (levels, then All
   levels), saves it and goes on; Settings › General › Study has the same "ATP you're studying to" (PL-A, PL-B, AC-J). Sign-up (email form and
   the name step after Google) asks the level after the shift and saves it (PL-C).
-- Draw up the dose: a diluted dose asks its preparation first; the syringe moves by dragging, − and +, and
-  arrow keys; Check marks the right place and shows the guideline line; a miss comes back once at the
-  end; the best score is saved per practice level (DU-A to DU-H).
+- Draw up the dose: every dose, diluted or not, asks its preparation first; the syringe is a real size, moves by
+  dragging, − and +, and arrow keys, and one pull fills it to the top on a short screen too; Check marks the right place and shows the guideline line; a miss comes back once at the
+  end; the best score is saved per practice level (DU-A to DU-J).
 - End (Guideline quiz, Medicine test, Draw up the dose, Pick the guideline): with an answer given it asks "End
   now?"; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
 - Verbal scenarios (named so everywhere, SK-AM): in Activities; Level 1 to 5 chips; at most two up next (the benchmark set

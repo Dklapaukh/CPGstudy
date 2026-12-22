@@ -14,14 +14,18 @@
 - **Our own preparations** (`own: true`) are labelled "Our preparation, not from the guideline":
   Fentanyl for RSI (10 mcg/ml), and Ketamine IV for RSI, acute behavioural disturbance, asthma and
   movement during CPR (10 mg/ml).
-- **A dose**: the medicine, indication, route and patient. When it is diluted, first one of three
-  preparations is chosen (marked at once, with its line); then the syringe, from the right one. An
-  undiluted dose goes straight to the syringe with its ampoule shown. A dose diluted after drawing up
-  (Droperidol 10 mg IV) is drawn up from the ampoule.
+- **A dose**: the medicine, indication, route and patient. First one of three preparations is chosen,
+  diluted or not (marked at once, with its line); then the syringe, from the right one, which stays
+  named above it. Where the guideline neither dilutes a dose nor says "undiluted" (Adenosine, Calcium,
+  Levetiracetam, Lignocaine IO, Rocuronium, Tranexamic acid IV) a note says it gives no dilution. A dose
+  diluted after drawing up (Droperidol 10 mg IV) is drawn up from the ampoule.
 - **The syringe** (`src/views/syringe.js`): dragged, or moved by − and +, or by the arrow keys (it is
   a slider to a screen reader: Up and Right are more). It moves mark by mark, without a redraw.
-  Its marks are picked at random from those that have the amount on a mark with room above it
-  (`possibleScales`), so its size does not give the dose away. Only the exact mark is right.
+  It is a real size (1, 3, 5, 10, 20 or 50 ml, named beside it), one of the two smallest that hold the
+  dose, at random, and is marked to the top, so a dose can fill it (`possibleScales`). Enoxaparin SC is
+  always in its 1 ml pre-filled syringe and Tenecteplase in its kit's 10 ml one; a few very small doses
+  fit the marks of a 1 ml syringe only. Only the exact mark is right. On a short screen the plunger moves
+  faster than the finger, so one pull still fills the syringe (`pullPerMark`).
 - **After Check**: right, or how far out ("half the dose", "0.1 mg too much"), the right mark on the
   syringe, and the guideline's lines.
 - **A round**: up to 10 mixed doses, one of each medicine before a second of any, or every dose of
@@ -35,16 +39,20 @@
 - DD-F, DD-G (owner, 22 Dec 2026, plan 8.6): its own activity; marked in the dose with the volume
   beside it.
 - DU-A (owner, 22 Dec 2026, 1A): fixed and weight-based doses, with a patient given; no ranges.
-- DU-B (owner, 2A): the preparation is asked when there is a dilution; undiluted doses go straight to
-  the syringe.
+- DU-B (owner, 2A): the preparation was asked only when there is a dilution; replaced by DU-J.
 - DU-C (owner, 3A): 10 mixed doses, or all the doses of one medicine. An exception to UX-A.
 - DU-D (owner, 4A): misses come back once; first tries score; the best is saved.
 - DU-E (owner's preparations, 22 Dec 2026): "Fentanyl is always drawn up 10mcg/ml but comes 50mcg/
   ml"; "Ketamine is always diluted 10mg/ml"; "Roc is 10mg/ml"; "morphine - 10mg/ ml" (not used: its
   doses are all ranges).
 - DU-F (Claude, from DD-G): where the guideline states a preparation it is used, not DU-E: Fentanyl IN
-  undiluted, Ketamine IM undiluted, Ketamine IV for analgesia 1 mg/ml. For the owner to confirm (plan
-  8.4 item 41).
+  undiluted, Ketamine IM undiluted, Ketamine IV for analgesia 1 mg/ml. Confirmed by the owner, 23 Dec
+  2026: "keep the guideline's preparations".
 - DU-G (owner): "Glucagon is excluded"; "Nebulised medication are excluded"; "Ignore that use of
   droperidol" (the last days of life; Claude: its IM/SC dose is left out too).
 - DU-H (Claude): a wrong preparation counts as a miss even when the dose is right.
+- DU-I (owner, 23 Dec 2026: "make sure syringes can be filled up to their max volume"): real syringe sizes,
+  one of the two smallest that hold the dose, marked to the top. Claude: Enoxaparin SC and Tenecteplase
+  only in the syringe they come with.
+- DU-J (owner, 23 Dec 2026: "Confirm dilution or ask it as a question first"): the preparation is asked for
+  every dose, undiluted ones included. Claude wrote the wrong choices for the undiluted ones.

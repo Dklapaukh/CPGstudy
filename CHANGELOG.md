@@ -5,6 +5,10 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Draw up the dose: real syringe sizes that fill to the top, in one pull on short phones too; the
+  preparation is asked for every dose, diluted or not (DU-I, DU-J).
+- 2026-12-23: Medicines quiz: the Morphine card for acute pain shows its doses; Midazolam gains one, for ICP and
+  CCP (Z24, Z25).
 - 2026-12-23: To revisit and Done are coloured dots and plain buttons again, as before the tick and arrow boxes (DD-U).
 - 2026-12-22: After an answer in the Guideline quiz or Medicine test a strip shows the guideline's line; pull it up or tap
   it to read the page at that line (DD-N, DD-T, `src/guidelineLine.js`, `src/views/lineSheet.js`).

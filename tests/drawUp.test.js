@@ -16,6 +16,7 @@ import { readPracticeLevelTable, medicineGrants, rsiLevels } from '../src/practi
 import { ATP_GUIDELINE_ID, QUIZ_SECTION_NAME, BLOCK } from '../src/constants.js';
 import { seededRandom } from '../src/questionEdits.js';
 import {
+  SYRINGE_SIZES,
   currentDoses,
   dosesForLevel,
   dosePatients,
@@ -197,20 +198,36 @@ test('doses by weight stop at the maximum and round as the guideline says', () =
   assert.equal(dosePatients(byId('ketamine-rsi'))[0].who, 'Adult, 50 kg');
 });
 
-test('every amount is on a mark, with room above it and more than one possible syringe', () => {
+test('every amount is on a mark of the two smallest real syringes that hold it (DU-I)', () => {
+  // The smallest marks that show these amounts do not fit on a bigger syringe.
+  const oneSizeOnly = ['droperidol-nausea-im', 'ketamine-analgesia-im'];
   for (const dose of drawUpDoses) {
+    const prep = preparations[dose.prep];
     for (const { amount } of dosePatients(dose)) {
-      const scales = possibleScales(amount);
-      assert.ok(scales.length >= 2, `${dose.id} ${amount}: ${scales.length}`);
+      const scales = possibleScales(amount, prep);
+      const holding = SYRINGE_SIZES.filter((size) => size * prep.strength > amount - 1e-9);
+      const allowed = prep.syringes || holding.slice(0, 2);
+      const sizes = [...new Set(scales.map((scale) => scale.size))];
+      if (oneSizeOnly.includes(dose.id)) assert.ok(sizes.length >= 1, dose.id);
+      else assert.deepEqual(sizes, allowed, `${dose.id} ${amount}`);
       for (const scale of scales) {
-        const marks = answerMarks({ amount, scale });
-        assert.equal(amountAt(scale, marks), amount, `${dose.id} ${scale.step}`);
-        assert.ok(marks < scale.count);
+        assert.ok(allowed.includes(scale.size), `${dose.id}: ${scale.size} ml`);
+        const full = amountAt(scale, scale.count);
+        assert.ok(Math.abs(full - scale.size * prep.strength) < 1e-6, 'marked to the top');
+        assert.equal(scale.count % scale.labelEvery, 0, 'the top mark has a label');
+        assert.equal(amountAt(scale, answerMarks({ amount, scale })), amount, dose.id);
         const label = String(amountAt(scale, scale.labelEvery));
         assert.ok(label.length <= 5, `${dose.id}: the label ${label} is short`);
       }
     }
   }
+});
+
+test('a 10 ml dose can fill a 10 ml syringe to the top', () => {
+  const scales = possibleScales(100, preparations.rocuronium);
+  assert.deepEqual([...new Set(scales.map((scale) => scale.size))], [10, 20]);
+  const tenMl = scales.find((scale) => scale.size === 10);
+  assert.equal(answerMarks({ amount: 100, scale: tenMl }), tenMl.count);
 });
 
 test('practice levels follow CPG 1.1', () => {
@@ -249,14 +266,14 @@ test('a mixed round takes one dose of each medicine before a second of any', () 
   assert.equal(mixedDoses(small, 10, Math.random).length, small.length, 'no dose twice');
 });
 
-test('a preparation is asked only when there is a dilution', () => {
-  assert.equal(questionOf('atropine-bradycardia').options, null);
-  assert.ok(isRightPreparation(questionOf('atropine-bradycardia'), null));
-  const question = questionOf('midazolam-seizures-iv');
-  assert.equal(new Set(question.options).size, 3);
-  const right = question.options.indexOf(question.prep.shown);
-  assert.ok(isRightPreparation(question, right));
-  assert.ok(!isRightPreparation(question, (right + 1) % 3));
+test('the preparation is asked for every dose, diluted or not (DU-J)', () => {
+  for (const { id } of drawUpDoses) {
+    const question = questionOf(id);
+    assert.equal(new Set(question.options).size, 3, id);
+    const right = question.options.indexOf(question.prep.shown);
+    assert.ok(isRightPreparation(question, right), id);
+    assert.ok(!isRightPreparation(question, (right + 1) % 3), id);
+  }
 });
 
 test('a repeat keeps the patient and the amount', () => {

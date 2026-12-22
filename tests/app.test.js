@@ -1419,19 +1419,23 @@ test('the Medicine test asks tick-all and one-of-four questions and gives a scor
   await sleep(30);
 });
 
-/** Answers the dose on the screen of Draw up the dose: right, or one mark out. */
+/** Picks the right preparation of the dose on the screen, and goes on to the syringe. */
+function prepareDrawUp(question) {
+  assert.equal($('[data-syringe]'), null, 'the preparation is asked first (DU-J)');
+  const option = question.options.indexOf(question.prep.shown);
+  click($(`[data-action="draw-up-prepare"][data-option="${option}"]`));
+  assert.match($('.quiz-counts').textContent, /^Right$/);
+  click($('[data-action="draw-up-syringe"]'));
+}
+
+/** Answers the dose on the screen of Draw up the dose: right, or one mark short. */
 async function drawUpAnswer(right) {
   const { state } = await import('../src/state.js');
   const { answerMarks } = await import('../src/drawUp.js');
   const question = state.drawUp.questions[state.drawUp.index];
-  if (question.options) {
-    const option = question.options.indexOf(question.prep.shown);
-    click($(`[data-action="draw-up-prepare"][data-option="${option}"]`));
-    assert.match($('.quiz-counts').textContent, /^Right$/);
-    click($('[data-action="draw-up-syringe"]'));
-  }
+  prepareDrawUp(question);
   assert.ok($('[data-action="draw-up-check"]').disabled, 'nothing to check on an empty syringe');
-  for (let i = answerMarks(question) + (right ? 0 : 1); i > 0; i--)
+  for (let i = answerMarks(question) + (right ? 0 : -1); i > 0; i--)
     click($('[data-action="draw-up-more"]'));
   click($('[data-action="draw-up-check"]'));
   return question;
@@ -1478,8 +1482,14 @@ test('the syringe moves by dragging, keys and buttons, and End asks first once a
   const { state } = await import('../src/state.js');
   dom.window.location.hash = '#draw-up';
   await sleep(30);
-  $('#draw-up-choice').value = 'cpg-14-7'; // Atropine: undiluted, so straight to the syringe
+  $('#draw-up-choice').value = 'cpg-14-7'; // Atropine: undiluted, and asked all the same
   click($('[data-action="draw-up-medicine"]'));
+  prepareDrawUp(state.drawUp.questions[0]);
+  assert.match($('.draw-up-from').textContent, /undiluted/, 'the preparation stays above');
+  assert.equal(
+    $('.draw-up-size').textContent,
+    `${state.drawUp.questions[0].scale.size} ml syringe`,
+  );
   const syringe = $('[data-syringe]');
   const { step, count } = state.drawUp.questions[0].scale;
   const press = (key) =>
@@ -1501,6 +1511,12 @@ test('the syringe moves by dragging, keys and buttons, and End asks first once a
   assert.equal(state.drawUp.marks, 4, 'pulled four marks down');
   pointer('pointermove', dom.window, 0);
   assert.equal(state.drawUp.marks, 4, 'let go');
+  press('Home');
+  const lowOnScreen = dom.window.innerHeight - 32 - count * 5; // less room than the barrel is long
+  pointer('pointerdown', syringe, lowOnScreen);
+  pointer('pointermove', dom.window, dom.window.innerHeight - 32);
+  pointer('pointerup', dom.window, 0);
+  assert.equal(state.drawUp.marks, count, 'filled before the finger runs off a short screen');
   assert.equal($('[data-syringe]'), syringe, 'the syringe was never redrawn');
   click($('[data-action="draw-up-check"]'));
   assert.equal($('[data-syringe]'), null, 'checked: it no longer moves');

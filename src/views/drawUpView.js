@@ -54,8 +54,8 @@ function startHtml() {
     )
     .join('');
   const mixed = Math.min(levelDoses().length, MIXED_ROUND_SIZE);
-  return `<p class="quiz-help">Pull the plunger to the adult dose. If the medicine is diluted, choose
-      how to prepare it first. A dose you miss comes back once at the end.</p>
+  return `<p class="quiz-help">Pull the plunger to the adult dose. First choose how to prepare
+      the medicine, diluted or not. A dose you miss comes back once at the end.</p>
     ${practiceLevelSelectHtml(getQuizSettings())}
     <button class="quiz-start-button" type="button" data-action="draw-up-mixed">${plural(
       mixed,
@@ -91,11 +91,14 @@ function preparationHtml(question, option, index, picked) {
   return `<button class="choice-button${modifier}" type="button" disabled>${mark}${escapeHtml(option)}</button>`;
 }
 
+/** A note under a dose's or preparation's lines, or ''. */
+const noteHtml = (note) => (note ? `<p class="draw-up-note">${escapeHtml(note)}</p>` : '');
+
 /** The line a preparation or dose comes from, or that it is the owner's own (DU-E). */
-function sourceHtml({ own, page, lines }) {
+function sourceHtml({ own, page, lines, note }) {
   if (own) return `<p class="quiz-source">${OWN_PREPARATION}</p>`;
   const text = lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
-  return `<blockquote class="draw-up-line">${text}<cite>From CPG ${escapeHtml(page)}</cite></blockquote>`;
+  return `<blockquote class="draw-up-line">${text}<cite>From CPG ${escapeHtml(page)}</cite></blockquote>${noteHtml(note)}`;
 }
 
 /** Choosing the preparation (DU-B), and once picked its line and the way on to the syringe. */
@@ -115,7 +118,8 @@ function choosePreparationHtml(question, round) {
 
 /** Beside the syringe while drawing up: the amount, a mark less or more, and Check. */
 function drawingHtml(question, round) {
-  return `<p class="draw-up-reading">${readingHtml(question, round.marks)}</p>
+  return `<p class="draw-up-size">${question.scale.size} ml syringe</p>
+    <p class="draw-up-reading">${readingHtml(question, round.marks)}</p>
     <div class="draw-up-nudge"><button class="quiz-end-button" type="button"
       data-action="draw-up-less" aria-label="One mark less">−</button><button
       class="quiz-end-button" type="button" data-action="draw-up-more"
@@ -145,15 +149,6 @@ function verdictHtml(question, round) {
     ${miss}${wrongPreparation}${returns}${buttonHtml('draw-up-next', isLast(round) ? 'See score' : 'Next')}</div>`;
 }
 
-/** Under a checked syringe: any note, and the lines the dose came from. */
-function afterHtml(question) {
-  const note = question.dose.note
-    ? `<p class="draw-up-note">${escapeHtml(question.dose.note)}</p>`
-    : '';
-  const preparation = question.options ? '' : sourceHtml(question.prep);
-  return `${note}${sourceHtml(question.dose)}${preparation}`;
-}
-
 /** Drawing up the dose, and its answer. */
 function drawHtml(question, round) {
   const beside = round.checked ? verdictHtml(question, round) : drawingHtml(question, round);
@@ -161,7 +156,7 @@ function drawHtml(question, round) {
   return `<p class="draw-up-from">${escapeHtml(question.prep.shown)}${own}</p>
     <div class="draw-up-area">${syringeHtml(question, round.marks, round.checked)}
       <div class="draw-up-beside">${beside}</div></div>
-    ${round.checked ? afterHtml(question) : ''}`;
+    ${round.checked ? sourceHtml(question.dose) : ''}`;
 }
 
 /** The dose being asked. */

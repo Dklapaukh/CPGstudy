@@ -174,11 +174,32 @@ function groupDoseBlocks(group, medicine) {
 }
 
 /**
+ * The blocks under an unindented line that is only the medicine's name ("Morphine" in CPG 1.18),
+ * up to the next heading or unindented line; [] when there is none.
+ */
+function ownSectionBlocks(blocks, names) {
+  const isUnindented = (block) => block[0] === BLOCK.PARAGRAPH && block[2] === 0;
+  const start = blocks.findIndex(
+    (block) => isUnindented(block) && names.includes(blockText(block).toLowerCase()),
+  );
+  if (start < 0) return [];
+  const rest = blocks.slice(start + 1);
+  const end = rest.findIndex((block) => block[0] === BLOCK.HEADING || isUnindented(block));
+  return end < 0 ? rest : rest.slice(0, end);
+}
+
+/**
  * All adult-dose blocks for this medicine in one guideline, in guideline order. Child parts
  * are removed first, so an unindented "For a child aged 5-14 years:" takes its steps with it.
+ * When the guideline has a section of the medicine's own that doses it, only those doses count:
+ * its lines need not name the medicine, and mentions elsewhere are advice (Z24).
  */
 export function guidelineDoseBlocks(guideline, medicine) {
   const adultBlocks = withoutChildDoses(guideline.b);
+  const ownDoses = instructionGroups(ownSectionBlocks(adultBlocks, medicine.names)).filter(
+    (group) => group.some((block) => dosesMedicine(blockText(block), medicine)),
+  );
+  if (ownDoses.length > 0) return ownDoses.flat();
   return instructionGroups(adultBlocks).flatMap((group) => groupDoseBlocks(group, medicine));
 }
 

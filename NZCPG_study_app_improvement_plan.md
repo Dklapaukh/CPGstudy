@@ -89,7 +89,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; all 179 lists approved as a group 22 Dec 2026 (RL-BO; medicine pages by indication and contraindication, RL-BP), on the preview, waiting for "release" |
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
 | 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 next |
-| 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-H, `docs/draw-up.md`); waiting for the owner on the preview (8.4 item 41) |
+| 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-J, `docs/draw-up.md`); owner's notes built 23 Dec, waiting for the owner on the preview (8.4 item 44) |
 
 ### 8.2 Decisions
 
@@ -146,12 +146,14 @@ says it is done.
 
 **Draw up the dose (feature 38)**
 
-41. On the preview, Activities › Draw up the dose: play "10 mixed doses", then Ketamine and Fentanyl as one
-    medicine. (a) Do the marks, the drag and − and + work on your phone? (b) Confirm DU-F: where the
-    guideline gives its own preparation the app uses it (Fentanyl IN undiluted, Ketamine IM undiluted,
-    Ketamine IV for analgesia 1 mg/ml), and yours only where it gives none. Say "release" when happy.
-42. Decide: the Medicines quiz's Morphine card for acute pain misses the doses in CPG 1.18 (1-5 mg IV,
-    5-10 mg IM/SC) and shows only the advice around them. Say "fix the morphine card" to have it fixed.
+41. Done 23 Dec 2026: the owner tried it; notes built (DU-I, DU-J), DU-F confirmed.
+42. Done 23 Dec 2026: Morphine card fixed, Midazolam card added (Z24, Z25).
+44. On the preview: (a) Activities › Draw up the dose › Rocuronium: pull the plunger to the top mark in one
+    go. (b) Play "10 mixed doses" and check the preparation choices, above all where the note says "The
+    guideline gives no dilution for this dose": Adenosine, Calcium, Levetiracetam, Lignocaine IO, Rocuronium,
+    Tranexamic acid IV. Say if you prepare any of them differently. (c) Medicines quiz › Practise one
+    medicine › Morphine, then Midazolam (level ICP or CCP): read the Analgesia for Acute Pain dose cards.
+    Say "release" when happy.
 
 **Mentoring space (feature 31)**
 
@@ -631,7 +633,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 11. New design direction (feature 37, 8.6): Phase 2 (the guideline's line) is on `dev`, accepted by the
     owner 23 Dec 2026. Phase 3 (push up to answer) next;
     the looks of Skills and Mentoring are chosen before Phase 4 (8.3).
-12. Draw up the dose (feature 38, `docs/draw-up.md`): built on `dev` 22 Dec 2026; waiting for the owner on
-    the preview (8.4 items 41 and 42) and "release".
+12. Draw up the dose (feature 38, `docs/draw-up.md`): built on `dev` 22 Dec 2026, the owner's
+    preview notes 23 Dec (DU-I, DU-J, Z24, Z25); waiting for the owner on the preview (8.4 item 44) and "release".
 
 Open owner questions: 8.3 (feature 37).

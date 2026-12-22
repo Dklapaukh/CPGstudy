@@ -95,7 +95,7 @@ export function currentDrawUpQuestion() {
 /** True while the preparation is being chosen, before the syringe. */
 export const isChoosingPreparation = () => {
   const question = currentDrawUpQuestion();
-  return Boolean(question && question.options && !state.drawUp.isPrepared);
+  return Boolean(question && !state.drawUp.isPrepared);
 };
 
 /** Picks a preparation, which marks it at once. */

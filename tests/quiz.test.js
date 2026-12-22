@@ -31,6 +31,7 @@ import {
   QUIZ_REVIEWS_PER_DAY,
 } from '../src/constants.js';
 import {
+  blockText,
   withoutChildDoses,
   dosesMedicine,
   instructionGroups,
@@ -78,7 +79,21 @@ test('a medicine sent to "the individual guideline" gets one card per indication
   const morphine = cards.filter((card) => card.medicineId === 'cpg-14-32').map((c) => c.prompt);
   assert.ok(morphine.includes('Morphine – Cardiogenic Pulmonary Oedema – Dose'));
   const midazolam = cards.filter((card) => card.medicineId === 'cpg-14-31').map((c) => c.prompt);
-  assert.ok(!midazolam.some((prompt) => prompt.includes('Analgesia for Acute Pain')));
+  assert.ok(midazolam.includes('Midazolam – Analgesia for Acute Pain – Dose'));
+});
+
+test("a medicine's own section of a guideline gives its doses, not advice elsewhere (Z24)", () => {
+  const textOf = (medicineId) => {
+    const card = cards.find((each) => each.id === `${medicineId}|dose-cpg-1-18`);
+    return card.answerBlocks.map(blockText).join('\n');
+  };
+  const morphine = textOf('cpg-14-32');
+  assert.match(morphine, /1-5 mg IV for an adult/);
+  assert.match(morphine, /5-10 mg IM\/SC for an adult/);
+  assert.doesNotMatch(morphine, /15-20 mg|ketamine|child/);
+  const midazolam = textOf('cpg-14-31');
+  assert.match(midazolam, /0\.5 - 1 mg IV/);
+  assert.doesNotMatch(midazolam, /fentanyl/);
 });
 
 test('withoutChildDoses drops child-only lines with the lines indented under them', () => {
