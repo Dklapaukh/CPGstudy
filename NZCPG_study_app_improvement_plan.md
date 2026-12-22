@@ -116,8 +116,8 @@ Decisions across the whole app:
   not a line drawing. Transparent background, seen from about 60 degrees above, soft studio light,
   faint contact shadow; no text, outline or brand marks. Thin parts are thickened to read at
   48 px, on light and dark. Equipment as the owner's service uses it (IV cannula: push-button
-  self-locking, no wings), shown whole and in its real proportions, from a photo where there is one. Rendered by `scripts/skill-icons/icons.py`, whose helpers and lighting every new one
-  reuses; saved at 144 px as `icons/skills/<skill id>.png` and listed in `version.json`.
+  self-locking, no wings), shown whole and in its real proportions, from a photo where there is one. Made with the `skill-picture` skill (`.claude/skills/`), which has the steps, the tools in
+  `scripts/skill-icons/` and the list of the owner's equipment.
 
 ### 8.3 Open decisions (owner)
 

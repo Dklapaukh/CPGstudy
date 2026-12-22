@@ -3,3 +3,6 @@ node_modules/
 # Copies of the old Google Sheet: everyone's progress, never committed
 *.csv
 supabase-copy-*.sql
+
+# Python leftovers from scripts/skill-icons
+__pycache__/

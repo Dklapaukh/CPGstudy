@@ -146,8 +146,10 @@ test('skills are chosen on a page of cards by group, then stepped (SK-T)', async
   assert.equal($$('.skills-cards svg').length, 0, 'the cards have no line icons (SK-AU)');
   const pictured = skillsList.filter((skill) => skill.picture);
   assert.deepEqual(
-    $$('.skills-card-picture').map((picture) => picture.getAttribute('src')),
-    pictured.map((skill) => `icons/skills/${skill.id}.png`),
+    $$('.skills-card-picture')
+      .map((picture) => picture.getAttribute('src'))
+      .sort(),
+    pictured.map((skill) => `icons/skills/${skill.id}.png`).sort(),
     'a picture for each skill that has one (SK-AX)',
   );
   pictured.forEach((skill) => {
