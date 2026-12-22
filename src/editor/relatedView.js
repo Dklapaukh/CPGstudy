@@ -19,7 +19,7 @@ export const RELATED_HASH_PREFIX = '#r-';
 export const RELATED_FORM_ID = 'related-review';
 const CHOICE_TEXT = { [CHOICE.KEEP]: 'Keep', [CHOICE.CHANGE]: 'Change', [CHOICE.REMOVE]: 'Remove' };
 const STATE_TEXT = {
-  redrafted: 'Redrafted since your review: review it again.',
+  redrafted: 'Redrafted since you agreed it: review it again.',
   'words changed':
     'A guideline update removed words this list quotes (marked below). Until you save it again, learners see the automatic five for this guideline.',
 };
@@ -195,6 +195,7 @@ function verdictHtml(view) {
 function badgesHtml(view) {
   const badges = [];
   if (view.saved) badges.push(view.verdictName);
+  if (view.isApproved) badges.push('Approved as drafted');
   if (view.saved && !view.isPublished) badges.push('Not in the app yet');
   if (view.reviewState) badges.push('Needs review');
   return badges.map((badge) => `<span class="editor-badge">${escapeHtml(badge)}</span>`).join(' ');

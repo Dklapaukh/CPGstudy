@@ -37,6 +37,15 @@ export const isAgreed = (edit) =>
 /** A short key that changes whenever the draft does, so a redraft is noticed. */
 export const draftKey = (draft) => String(seededRandom(JSON.stringify(draft ?? null))()).slice(2);
 
+/**
+ * The drafts the owner approved as a group (RL-BO) that are unchanged since: { guideline id:
+ * draft }. `approval` is content/related-drafts/approved.js's { at, keys: { id: draftKey } }.
+ */
+export const approvedDrafts = (drafts, approval) =>
+  Object.fromEntries(
+    Object.entries(drafts).filter(([id, draft]) => approval.keys[id] === draftKey(draft)),
+  );
+
 /** A review with nothing chosen yet. */
 export const emptyRelatedReview = () => ({
   choices: {},

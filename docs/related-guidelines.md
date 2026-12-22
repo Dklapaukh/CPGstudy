@@ -13,8 +13,9 @@ Feature 35 replaces the automatic lists with lists drafted by AI and reviewed by
 **State (20 Dec 2026): calibration set agreed (3.8, 3.14, 2.1, 4.4, 5.5, 1.18 and 14.33); batch
 drafting agreed (RL-AW to RL-AZ); the app side built (RL-BA to RL-BM), waiting for the owner on the
 preview.** The editor page reviews drafted lists, the daily sync copies agreed ones into
-`content/related-reviewed.js`, and a guideline's card shows its reviewed list; none is reviewed yet,
-so every card still shows the automatic five. Drafts are in `content/related-drafts/` (one file per
+`content/related-reviewed.js`, and a guideline's card shows its reviewed list. **22 Dec 2026: the
+owner approved batches 0 to 15 (135 lists) as a group (RL-BO)**, so every condition guideline and
+14.33 show their drafted list on `dev`; the other 45 medicine pages keep the automatic five. Drafts are in `content/related-drafts/` (one file per
 batch); see "Batch drafting".
 
 ## What a related list holds
@@ -479,6 +480,13 @@ guideline quiz, the sort quiz and the editor's questions. Medicine pages switch 
 condition guideline (every guideline not numbered 14.x) has a reviewed list; their "Used in" row
 is built from the reviewed medicines rows (RL-BL).
 
+**Approved as a group (RL-BO).** `node scripts/approve-related-drafts.js 0-15` (batches; only when
+the owner says so) records each list's `draftKey` in `content/related-drafts/approved.js`; the sync
+then adds those lists wherever there is no saved review. The record marks them `approvedAsGroup`,
+never as reviewed; the editor page shows "Approved as drafted" and does not count them as reviewed.
+A review saved there replaces the group approval, and a list redrafted later, or with quoted words
+gone, drops out of the app at the next sync and shows under "Needs review".
+
 **The card (RL-BI).** The same card as before (Up next line, Add all, the ring and hint), then the
 tiles under small label headings in card order, each across the card with its number chip, title,
 status, reason and +; a tile resting on clinical knowledge only says so. Under the tiles,
@@ -811,3 +819,8 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
   published list quotes does not fail `npm run check`; the test warns, and the next daily sync takes
   the list out of the app (RL-BH) and shows it under "Needs review". The app agent had made it a
   failure, which would have stopped PDF updates publishing themselves.
+- RL-BO (owner, 22 Dec 2026, "I'm happy to take approve the work and move it into the preview so its
+  ready to go onto main with everything else at the next release"): batches 0 to 15 are approved as
+  drafted, as a group, close calls included, without an item-by-item review. This sets aside RL-BB's
+  no "approve all" for these lists. Claude's part: kept apart from real reviews in the record, tied
+  to each draft as it stood, and open to a review at any time.

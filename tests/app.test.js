@@ -406,7 +406,14 @@ test('editing notes or opening a guideline keeps the marked date; Done again cle
   assert.match($('a[href="#cpg-1-2"] .marked-date').textContent, /5 Jan 2026$/);
 });
 
+// The next three tests draw the automatic five and a made-up list, whatever lists are reviewed.
+const { relatedReviewed } = await import('../content/related-reviewed.js');
+const savedReviewed = { ...relatedReviewed };
+const clearReviewed = () =>
+  Object.keys(relatedReviewed).forEach((id) => delete relatedReviewed[id]);
+
 test('related guidelines can be added to the review queue and are ticked off when marked', async () => {
+  clearReviewed();
   dom.window.location.hash = '#cpg-2-1';
   await sleep(30);
   const relatedCount = $$('.related-item').length;
@@ -480,7 +487,6 @@ test('the related guidelines card: "Up next" line, round number chips and a set 
 });
 
 test('a reviewed list replaces the automatic five: labelled tiles, medicines and lines (feature 35)', async () => {
-  const { relatedReviewed } = await import('../content/related-reviewed.js');
   relatedReviewed['cpg-3-9'] = {
     tiles: [
       { to: 'cpg-3-8', label: 'can-look-like-this', reason: 'Treat it as VT if unsure' },
@@ -521,8 +527,8 @@ test('a reviewed list replaces the automatic five: labelled tiles, medicines and
   dom.window.location.hash = '#cpg-14-2';
   await sleep(30);
   assert.equal($('.related-group'), null, 'a medicine page waits for every condition list (RL-AZ)');
-  delete relatedReviewed['cpg-3-9'];
-  delete relatedReviewed['cpg-14-2'];
+  clearReviewed();
+  Object.assign(relatedReviewed, savedReviewed);
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -561,6 +567,18 @@ test('the Learn next row opens the Learn next screen, where a guideline can be r
   dom.window.location.hash = '';
   await sleep(30);
   assert.equal($('.queue-row__count--just-added'), null, 'the bump plays only once');
+});
+
+test('every reviewed list in the app draws on its guideline, one tile per link (RL-BO)', async () => {
+  for (const [id, list] of Object.entries(relatedReviewed)) {
+    dom.window.location.hash = `#${id}`;
+    await sleep(15);
+    // A medicine page may still be waiting for every condition list (RL-AZ).
+    if (!id.startsWith('cpg-14-')) assert.ok($('.related-group'), `${id} shows its reviewed list`);
+    if ($('.related-group')) assert.equal($$('.related-item').length, list.tiles.length, id);
+  }
+  dom.window.location.hash = '';
+  await sleep(30);
 });
 
 test('the Medicines quiz shows a card, its answer, and saves the rating as a quiz entry', async () => {

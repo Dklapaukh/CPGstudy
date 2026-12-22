@@ -14,6 +14,7 @@
  * Depends on src/questionEdits.js, src/scenarioEdits.js, src/scenarioSets.js,
  * src/scenarioReviews.js, src/scenarioComments.js, src/guidelines.js, src/relatedLists.js,
  * src/editor/relatedReview.js, src/editor/questions.js, scripts/relatedCheck.js, content/scenarios.js,
+ * content/related-drafts/drafts.js, content/related-drafts/approved.js,
  * content/guidelines.js and the yaml package.
  */
 import { writeFileSync } from 'node:fs';
@@ -38,8 +39,12 @@ import {
   RELATED_EDIT_KIND,
   RELATED_VERDICTS,
   guidelineOfRelatedEdit,
+  relatedEditId,
   isAgreed,
+  approvedDrafts,
 } from '../src/editor/relatedReview.js';
+import { relatedDrafts } from '../content/related-drafts/drafts.js';
+import { relatedApproval } from '../content/related-drafts/approved.js';
 import { guidelineTexts, relatedEntryProblems } from './relatedCheck.js';
 import { scenarios } from '../content/scenarios.js';
 import { guidelineData } from '../content/guidelines.js';
@@ -265,18 +270,46 @@ export function cleanRelatedEdits(edits, texts) {
   return result;
 }
 
+/**
+ * Adds to cleanRelatedEdits's `result` the drafts the owner approved as a group (RL-BO), for
+ * guidelines with no saved review: a review saved in the editor page always comes first. `approved`
+ * is { guideline id: draft }, `at` when they were approved. Returns `result`.
+ */
+export function addApprovedDrafts(result, approved, at, texts) {
+  Object.keys(approved)
+    .filter((id) => isGuidelineId(id) && !result.record[id])
+    .sort()
+    .forEach((id) => {
+      const list = cleanList(approved[id], id);
+      const isSound = relatedEntryProblems(id, list, texts).length === 0;
+      result.record[id] = {
+        approvedAsGroup: true,
+        at,
+        ...list,
+        ...(isSound ? {} : { waiting: 'quoted words changed' }),
+      };
+      if (isSound) result.reviewed[id] = relatedForApp(list, at);
+      else result.toReview.push(relatedEditId(id));
+    });
+  return result;
+}
+
 const RELATED_HEADER = `Reviewed related-guideline lists (feature 35, docs/related-guidelines.md), by guideline id:
-every saved review with its verdict and note; "waiting" marks an agreed list a CPG update broke,
+every saved review with its verdict and note, and the drafts the owner approved as a group without
+an item-by-item review ("approvedAsGroup", RL-BO); "waiting" marks an agreed list a CPG update broke,
 left out of the app until it is reviewed again. content/related-reviewed.js holds the agreed lists
 the app loads. Written by\n${WRITTEN_BY}`;
 const RELATED_JS_HEADER = `Reviewed related-guideline lists (feature 35, docs/related-guidelines.md), by guideline id: the
-lists the owner agreed in the editor page, as the Related guidelines card shows them. Written by\n${WRITTEN_BY}`;
+lists the owner agreed in the editor page or approved as a group, as the Related guidelines card shows them. Written by\n${WRITTEN_BY}`;
 
 /** Writes the related lists' record and the app's file; returns the ids that need review. */
-function writeRelated(sheetEdits) {
-  const { record, reviewed, toReview } = cleanRelatedEdits(
-    sheetEdits,
-    guidelineTexts(guidelineData),
+export function writeRelated(sheetEdits) {
+  const texts = guidelineTexts(guidelineData);
+  const { record, reviewed, toReview } = addApprovedDrafts(
+    cleanRelatedEdits(sheetEdits, texts),
+    approvedDrafts(relatedDrafts, relatedApproval),
+    relatedApproval.at,
+    texts,
   );
   const yamlHeader = RELATED_HEADER.replace(/^/gm, '# ');
   writeFileSync(contentPath('related-reviewed.yaml'), `${yamlHeader}\n${stringify(record)}`);

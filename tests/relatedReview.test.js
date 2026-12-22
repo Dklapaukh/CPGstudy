@@ -12,6 +12,7 @@ import {
   cleanEdits,
   cleanScenarioEdits,
   cleanRelatedEdits,
+  addApprovedDrafts,
   relatedForApp,
 } from '../scripts/sync-edits.js';
 import { isStorableEdit } from '../src/editor/supabaseEdits.js';
@@ -33,6 +34,7 @@ import {
   isAgreed,
   addedTile,
   draftKey,
+  approvedDrafts,
 } from '../src/editor/relatedReview.js';
 
 const draft = {
@@ -236,6 +238,23 @@ test('an agreed list whose quoted words a CPG update removed stays out of the ap
   assert.deepEqual(reviewed, {});
   assert.deepEqual(toReview, ['related|cpg-3-9']);
   assert.equal(record['cpg-3-9'].waiting, 'quoted words changed');
+});
+
+test('drafts approved as a group reach the app, unless redrafted or reviewed since (RL-BO)', () => {
+  const approval = { at: 9, keys: { 'cpg-3-9': draftKey(realDraft) } };
+  const approved = approvedDrafts({ 'cpg-3-9': realDraft }, approval);
+  assert.deepEqual(approvedDrafts({ 'cpg-3-9': { ...realDraft, tiles: [] } }, approval), {});
+  const add = (edits) => addApprovedDrafts(cleanRelatedEdits(edits, texts), approved, 9, texts);
+  const { record, reviewed } = add({});
+  assert.equal(record['cpg-3-9'].approvedAsGroup, true);
+  assert.equal(record['cpg-3-9'].verdict, undefined, 'not recorded as a review');
+  assert.equal(reviewed['cpg-3-9'].tiles.length, realDraft.tiles.length);
+  const redraft = { ...savedEdit(keepAll(realDraft)), verdict: 'redraft' };
+  assert.deepEqual(add({ 'related|cpg-3-9': redraft }).reviewed, {}, 'a saved review comes first');
+  const broken = { 'cpg-3-9': { ...realDraft, tiles: [{ ...realDraft.tiles[0], words: [] }] } };
+  const result = addApprovedDrafts(cleanRelatedEdits({}, texts), broken, 9, texts);
+  assert.deepEqual(result.reviewed, {});
+  assert.deepEqual(result.toReview, ['related|cpg-3-9']);
 });
 
 // A PDF update that removes quoted words must not stop the update publishing itself (RL-BN): the

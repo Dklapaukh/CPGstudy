@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-22: Related guidelines: the owner approved the 135 drafted lists as a group; every condition guideline and
+  Naloxone now show theirs (RL-BO).
 - 2026-12-22: Choosing skills: pictures for PEEP, i-gel, CPAP, intubation, BVM, IO access and the tourniquet (SK-AX).
 - 2026-12-22: Working method: `skill-picture` skill and `scripts/skill-icons/` (studio, a file per device, render, add);
   seven more devices modelled from the owner's photos (SK-AX).

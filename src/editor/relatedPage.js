@@ -4,12 +4,13 @@
  * table as `related|<guideline id>`; scripts/sync-edits.js copies agreed lists into the app.
  * main.js calls setUpRelated once, then the exported functions to draw and to handle clicks.
  * Depends on guidelines.js, relatedLists.js, relatedReview.js, relatedView.js, supabaseEdits.js, scripts/relatedCheck.js, content/guidelines.js,
- * content/related-drafts/drafts.js, content/related-drafts/batches.js and content/related-reviewed.js.
+ * content/related-drafts/drafts.js, content/related-drafts/batches.js, content/related-drafts/approved.js and content/related-reviewed.js.
  */
 import { guidelines, guidelineById } from '../guidelines.js';
 import { guidelineData } from '../../content/guidelines.js';
 import { relatedDrafts } from '../../content/related-drafts/drafts.js';
 import { relatedBatches } from '../../content/related-drafts/batches.js';
+import { relatedApproval } from '../../content/related-drafts/approved.js';
 import { relatedReviewed } from '../../content/related-reviewed.js';
 import { guidelineTexts, normaliseText, relatedEntryProblems } from '../../scripts/relatedCheck.js';
 import { usedInFor, isMedicinePage } from '../relatedLists.js';
@@ -24,6 +25,7 @@ import {
   listWithReview,
   relatedEdit,
   relatedReviewState,
+  draftKey,
   addedTile,
   readAddedGuideline,
   readMedicines,
@@ -82,8 +84,18 @@ const verdictName = (edit) =>
 /** True when the app's file already carries this saved list (nothing left to publish). */
 const isPublished = (guidelineId, saved) =>
   !isAgreed(saved) || relatedReviewed[guidelineId]?.at === saved.at;
-const stateOf = (guidelineId) =>
-  relatedReviewState(savedOf(guidelineId), relatedDrafts[guidelineId], problemsOf(guidelineId));
+/** A list the owner approved with the rest, with no review of its own (RL-BO), or null. */
+const approvedOf = (guidelineId) =>
+  !savedOf(guidelineId) && relatedApproval.keys[guidelineId] ? relatedDrafts[guidelineId] : null;
+/** Why a list needs another look, or '' (relatedReviewState), saved or approved as a group. */
+function stateOf(guidelineId) {
+  const draft = relatedDrafts[guidelineId];
+  if (!approvedOf(guidelineId)) {
+    return relatedReviewState(savedOf(guidelineId), draft, problemsOf(guidelineId));
+  }
+  if (relatedApproval.keys[guidelineId] !== draftKey(draft)) return 'redrafted';
+  return problemsOf(guidelineId)(draft).length ? 'words changed' : '';
+}
 const progressNow = () => batchProgress(relatedBatches, relatedDrafts, deps.state.edits);
 
 /** A drafted list's row on the first screen: what was drafted and its review badge. */
@@ -95,7 +107,8 @@ function listRow(id) {
   );
   const summary = `${(draft.tiles || []).length} tiles${close.length ? ` · ${close.length} close calls` : ''}`;
   let badge = saved ? verdictName(saved) : '';
-  if (saved && stateOf(id)) badge = 'Needs review';
+  if (approvedOf(id)) badge = 'Approved as drafted';
+  if (stateOf(id)) badge = 'Needs review';
   return { id, number: numberOf(id), title: titleOf(id), summary, badge };
 }
 
@@ -107,8 +120,8 @@ export function relatedHomeSectionHtml(isOpen) {
 
 /** Saved reviews that need another look, as rows for the first screen's "Needs review". */
 export function relatedReviewRows() {
-  return Object.keys(deps.state.edits)
-    .map(guidelineOfRelatedEdit)
+  const saved = Object.keys(deps.state.edits).map(guidelineOfRelatedEdit);
+  return [...new Set([...saved, ...Object.keys(relatedApproval.keys)])]
     .filter((id) => id && guidelineById(id) && stateOf(id))
     .map((id) => ({
       href: `${RELATED_HASH_PREFIX}${encodeURIComponent(id)}`,
@@ -171,7 +184,8 @@ function screenView(guideline, draft) {
     saved,
     verdictName: verdictName(saved),
     isPublished: isPublished(guideline.id, saved),
-    reviewState: saved ? stateOf(guideline.id) : '',
+    isApproved: Boolean(approvedOf(guideline.id)),
+    reviewState: stateOf(guideline.id),
     batchName: batch ? `Batch ${batch.batch}: ${batch.name}` : '',
     tileIds: items.filter((entry) => entry.kind === 'tile').map((entry) => entry.item.to),
     nextId: nextToReview(progressNow(), deps.state.edits, guideline.id),
