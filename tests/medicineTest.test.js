@@ -52,6 +52,29 @@ test('Adrenaline: indications are tick-all, doses are one of four values', () =>
   }
 });
 
+/** A text's letters and numbers only, as a reader would compare two options (1.2 is not 12). */
+const withoutPunctuation = (text) =>
+  text
+    .toLowerCase()
+    .replace(/(?<=\d)\.(?=\d)/g, 'point')
+    .replace(/[^a-z0-9%]/g, '');
+
+test('a wrong option never matches a right one apart from punctuation (Aspirin: "STEMI." and "STEMI")', () => {
+  const isAspirin = (id) => titleOf(id).startsWith('Aspirin');
+  for (const id of medicineIds) {
+    const rounds = isAspirin(id) ? 60 : 4;
+    const testCards = allCards.filter((card) => card.medicineId === id);
+    const asked = { testCards, allCards, medicineName: titleOf(id), namesById };
+    for (let round = 0; round < rounds; round++) {
+      for (const question of buildMedicineTest(asked, seededRandom(`${id}-${round}`))) {
+        const texts = question.options.map(withoutPunctuation);
+        const place = `${titleOf(id)}, ${question.prompt}`;
+        assert.equal(new Set(texts).size, texts.length, `${place}: two options read the same`);
+      }
+    }
+  }
+});
+
 test('every medicine gets a test; options are short and wrong ones name no medicine', () => {
   for (const id of medicineIds) {
     const testCards = allCards.filter((card) => card.medicineId === id);

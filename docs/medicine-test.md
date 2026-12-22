@@ -84,3 +84,6 @@
   Measured over every medicine: a clearly longest option (1.5 × the next) that is right fell
   from about 14% of tick questions to about 2%; overall the longest option is now right less
   often than by chance (Indications had been 48% against 28%).
+- MT-K (owner, 23 Dec 2026): a wrong option never matches a right one apart from punctuation (Aspirin's
+  "STEMI." had stood beside another medicine's "STEMI"). Options are compared by their words and
+  numbers only (`readsTheSame`); a decimal point still counts, so 1.2 is not 12.

@@ -48,13 +48,24 @@ const DOSE_UNITS = ['mg', 'mcg', 'microgram', 'micrograms', 'g', 'ml', 'units', 
 const isTopLevel = (block) => isTextBlock(block) && block[2] <= TOP_LEVEL;
 const answerLines = (card) => card.answerBlocks.filter(isTextBlock).map(blockText);
 
+// Punctuation is no difference between two options; the point in a number ("1.2") is.
+const PUNCTUATION_PATTERN = /[^a-z0-9.%]+|\.(?!\d)|(?<!\d)\./g;
+/** The words and numbers of a text, for telling whether two options say the same (MT-K). */
+const wordsAndNumbers = (text) => normalisedText(text).replace(PUNCTUATION_PATTERN, ' ').trim();
+
+/** True when two options would read the same: "STEMI." and "STEMI", or nearly the same words. */
+function readsTheSame(text, other) {
+  const [words, otherWords] = [wordsAndNumbers(text), wordsAndNumbers(other)];
+  const joined = (each) => each.replaceAll(' ', '');
+  return joined(words) === joined(otherWords) || isSameFlag(words, otherWords);
+}
+
 /** Up to `count` texts from `candidates`, each unlike every text in `avoid` and each other. */
 function distinctTexts(candidates, avoid, count) {
   const chosen = [];
   for (const text of candidates) {
     if (chosen.length === count) break;
-    const clash = (other) =>
-      normalisedText(other) === normalisedText(text) || isSameFlag(text, other);
+    const clash = (other) => readsTheSame(text, other);
     if (avoid.some(clash) || chosen.some(clash)) continue;
     chosen.push(text);
   }
@@ -129,7 +140,7 @@ function tickQuestion(card, prompt, context, random) {
   const needed = TICK_OPTIONS - right.length;
   const wrong = distinctTexts(
     closestInLength(usable, right, needed, random),
-    answerLines(card),
+    [...answerLines(card), ...own],
     needed,
   );
   if (wrong.length < TICK_OPTIONS - right.length) return null;

@@ -208,7 +208,7 @@ const passes = (guideline) =>
 
 /**
  * While searching, the guidelines whose title or number match (isBestMatch), shown first in their
- * own card; [] when there are none, or when nothing else matches (the sections then say it all).
+ * own part; [] when there are none, or when nothing else matches (the sections then say it all).
  */
 function bestMatches() {
   if (!state.searchText.trim()) return [];
@@ -219,7 +219,7 @@ function bestMatches() {
 
 /**
  * The folding sections with the guidelines that match the filter and search, after a "Best
- * matches" card while searching (owner, 12 Dec 2026).
+ * matches" part while searching (owner, 12 Dec 2026): one full-width list with dividers (DD-V).
  */
 function sectionsHtml(newlyClosed) {
   const isFiltering = state.filter !== FILTER.ALL || state.searchText.trim();
@@ -244,7 +244,8 @@ function sectionsHtml(newlyClosed) {
       ${ringHtml(sectionCounts, section.items.length, 'completion-ring--small', newlyClosed.has(section.name))}</summary>${matching.map(rowHtml).join('')}
       </details>`;
   });
-  return anyMatch ? html : '<p class="empty-message">Nothing matches this filter.</p>';
+  if (!anyMatch) return '<p class="empty-message">Nothing matches this filter.</p>';
+  return `<div class="section-list">${html}</div>`;
 }
 
 /** On the demo tracker: the Make an account button, and a way in for people with an account. */

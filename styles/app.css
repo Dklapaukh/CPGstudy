@@ -1332,7 +1332,22 @@ a.quiz-link--bottom {
   font-size: 1rem;
   font-weight: 600;
 }
-/* Each section is its own card, 8px apart. */
+/* The Guidelines tab: one full-width list with a divider between sections, no cards (DD-V). */
+.section-list {
+  margin: 0 -0.8rem 1rem; /* out to the screen's edges, past .page-padding */
+  border-block: 1px solid var(--colour-line);
+  background: var(--colour-surface);
+}
+.section-list :is(.best-matches, details.section-group) {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.section-list > :is(.best-matches, details.section-group) + details.section-group {
+  border-top: 1px solid var(--colour-line);
+}
+/* On the staff pages and in a scenario each section is its own card, 8px apart. */
 details.section-group {
   margin: 0 0 0.5rem;
   background: var(--colour-surface);

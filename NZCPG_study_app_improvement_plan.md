@@ -127,6 +127,26 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
+Feature 30, the Skill tracker home redesign (owner, 23 Dec 2026: mainly for answering a specific
+question about your own practice, and for showing what you may not realise you've missed, without
+listing the many things almost nobody uses):
+
+2. **"How much of a drug":** (A) count the times given, by indication, from today's entries
+   (Claude's pick); (B) add an optional amount and unit to each medicine logged, so totals can be shown
+   from then on (reverses part of SK-AN).
+3. **What the home leads with:** (A) a search box, "What do you want to know?", over skills,
+   medicines and guidelines, then question rows, then one "Worth a look" card (Claude's pick); (B)
+   question rows only; (C) "Worth a look" first, as Next up is now, with the questions below.
+4. **Rarely used things:** (A) an owner-marked "rare but critical" list is prompted, the rest stay
+   quiet and searchable, and each person can add or mute items (Claude's pick); (B) each person picks
+   what to be prompted on; (C) everything unused is listed.
+5. **What counts as reading a guideline:** (A) record when its page is opened, shown as "last
+   opened", with Done or a quiz as the stronger "reviewed" (Claude's pick); (B) only Done or a
+   quiz. Opening is not recorded today and cannot be filled in later.
+6. **Release or Cloudflare first:** (A) test, move to Cloudflare, check there, then release
+   (Claude's pick: patient details are kept on the phone by web address, so any logged at the old
+   one do not move); (B) test, release at today's address, then move.
+
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
@@ -473,6 +493,11 @@ file's git history (commit 9099dc1):
 - DD-U (owner, 23 Dec 2026): "roll the complete/ needing review check boxes back to the previous": To
   revisit and Done are coloured dots in the lists again, and the buttons are as before (MO-C).
 
+**Phase 3 (23 Dec 2026)**
+
+- DD-V (owner, 23 Dec 2026, "Yes, change it now"): the Guidelines tab's section cards are one full-width
+  list with dividers; the folding and the coloured status dots stay. Its colours wait for Phase 4.
+
 **Rejected, and why**
 
 - Tick and return-arrow boxes for To revisit and Done (DD-U, tried on the preview).
@@ -562,6 +587,11 @@ the Settings restyle (feature 34), the UX review (UR-A to UR-V, record in
 end of old passcode claims (SB-P), with the old tables removed from Supabase.
 
 **Next.**
+
+**Agreed order (owner, 23 Dec 2026).** Keep to it; other activity changes may carry on beside it.
+(1) Redesign the Skill tracker home (8.3 items 2 to 5). (2) A series of tests of everything on `dev`,
+brainstormed with the owner, before any release. (3) Move hosting to Cloudflare and make the repo
+private (8.3 item 6 settles whether the release comes before or after).
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.

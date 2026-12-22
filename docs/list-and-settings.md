@@ -2,7 +2,7 @@
 
 - The Guidelines tab home ([Navigation](navigation.md)): the top bar (title, streak rat,
   Settings cog), then the progress card with its Learn next row, the filters, search and the
-  sections. The account's name is on Settings. In the progress card,
+  sections, one full-width list with dividers whose sections fold (DD-V). The account's name is on Settings. In the progress card,
   a round button opens a random guideline (weights in `SUGGESTION_WEIGHT`; from the one open
   section if exactly one is open).
 - A guideline page has To revisit and Done (no Incomplete; the status codes are still Review and
@@ -29,7 +29,7 @@
   down when it opens (`src/views/settingsGroup.js`). Data: study stats and the streak (see
   [Streak and Data tab](streak-and-stats.md)).
 - Search uses the plain words of each guideline and redraws the list 150 ms after typing stops.
-  While searching, a "Best matches" card comes first: guidelines whose title holds the search, or
+  While searching, a "Best matches" part comes first: guidelines whose title holds the search, or
   whose number starts with it ("4.22" not 14.22); the sections below hold the rest (AC-D).
   A row found by its text (not its title or number) shows the first line holding the search,
   about 90 characters cut at word ends, the words marked (UR-K, `searchSnippet` in `logic.js`);
