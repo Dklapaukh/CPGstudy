@@ -88,6 +88,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 | 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; waiting for the owner on the preview; drafting batches 1 to 20 goes on in `content/related-drafts/` |
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
+| 37   | New design direction: prototypes A Handbook, B Instrument, C Country; moving answers in the tests (8.6) | No direction chosen yet (owner, 22 Dec 2026: more brainstorming); phases proposed, waiting for the owner; the app is unchanged |
 
 ### 8.2 Decisions
 
@@ -120,7 +121,43 @@ Decisions across the whole app:
 
 ### 8.3 Open decisions (owner)
 
-None. (AC-E to AC-H answered 20 Dec 2026: decisions in `docs/list-and-settings.md`.)
+New design direction (feature 37, 8.6), asked 22 Dec 2026. "(R)" is Claude's recommendation.
+
+1. **Getting around.** A (R): the list only; tabs, sections, filters and search stay as today, and
+   movement is used only to answer questions. B: the list first, with the dial or the hills as an
+   optional second view behind a button on Guidelines. C: the list plus Handbook's thumb edge, a
+   strip down the right side for jumping to any of the 180 guidelines.
+2. **Choosing the look.** A (R): one more prototype round, with the same list, search and questions
+   in four looks: Handbook, Instrument, Country, and a pair (Instrument for medicines, Country for
+   guidelines). B: Handbook now, everywhere, with Instrument and Country drawing only inside the
+   moving questions. C: build the pair now, without another round.
+3. **Where the syringe goes.** A (R): its own activity first, "Draw up the dose", about 35 injected
+   doses from 16 medicines; the Medicine test and its best scores do not change, and it can move
+   into the test later. B: inside the Medicine test, in place of the four choices for those doses;
+   scores become harder to get and old bests are not comparable. C: inside the Medicine test for
+   every single-amount dose (about 60), tablets and nebulisers included.
+4. **What the syringe is marked in.** A (R): the dose's own unit only (mg, mcg, units), no volume.
+   B: the dose, with the volume beside it only where the guideline gives one ready-to-use strength
+   and no dilution. C: ml only, so the volume must be worked out from the ampoule; a clinician
+   checks each medicine's strength and dilution first.
+5. **Which questions you push up to answer.** A (R): number questions with four short answers;
+   longer answers, tick-all and ordering stay as they are. B: every question with one right answer,
+   longer ones as full-width rows you push. C: none; tick boxes stay, and sliding along the row
+   you tick says how sure you are.
+6. **What "how sure" does.** A (R): the finish screen lists "certain, but wrong" first, then
+   guesses; nothing new is saved. B: as A, and anything wrong or guessed is asked once more at the
+   end of the round, not counted in the score. C: it is saved and decides when a question comes
+   back on later days; this needs a new schedule for these quizzes and new saved data.
+7. **People who want it simple.** A (R): Settings › Study has "Answer by: Moving or Tapping",
+   starting on Moving; Tapping gives today's plain choices. B: the same setting, starting on
+   Tapping. C: no setting; every moving question also has buttons.
+8. **The motion rule (MO-E: motion kept to a minimum while learning).** A (R): changed to allow
+   movement you make yourself to answer; the app's own movement stays minimal and the rat's games
+   stay on finish screens. B: dropped, so quizzes can be playful throughout. C: kept as it is,
+   with moving answers only in separate activities.
+9. **See the line.** A (R): after an answer, a strip at the bottom shows the guideline's line;
+   pull it up (or tap it) and the page rises, open at that line. B: a "See the line" button that
+   does the same. C: the page rises by itself after a wrong answer; a button after a right one.
 
 ### 8.4 Owner's to-do list
 
@@ -133,6 +170,11 @@ says it is done.
    released them.
 2. Streak days off (feature 24) and the read-only demo (feature 26) on a phone.
 3. Done 9 Dec 2026: the owner signed in with Google on a phone; the live app recorded a 2-day streak.
+
+**New design direction (feature 37)**
+
+38. Answer the nine questions in 8.3 (a reply like "1A 2A 3A" is enough) and say whether the phases in
+    8.6 are agreed. Nothing in the app changes until then.
 
 **Mentoring space (feature 31)**
 
@@ -362,6 +404,64 @@ option once, about 10 s to under 1 s; this file and `CLAUDE.md` trimmed; the own
 gathered in 8.4 (rule 6). Owner on smaller releases: fewer, larger releases preferred so users
 see fewer changes; to be weighed per release.
 
+### 8.6 New design direction (feature 37)
+
+Prototype: the owner's private artifact "CPG study design directions"
+(https://claude.ai/artifact/7TaztxDsayX2G5ZBmSAU1w): `handbook.js` = A, `instrument.js` = B,
+`country.js` = C, `shared.js` = common parts.
+
+- **A Handbook:** today's layout, ruled lines, a thumb edge of 180 page edges.
+- **B Instrument:** a weighted dial home, draw up the dose in a syringe, the rat on the wheel.
+- **C Country:** hills and water; push the land up to answer and say how sure you are.
+
+**The owner's words (22 Dec 2026)**
+
+- My choice: "I'm not sure yet. I think we need to do more brainstorming"
+- Felt good: "I liked that option A was clean, the ticks and the return symbol were clear. I liked
+  the mechanics for all three, B and C were particularly fun but I felt they were too hard to
+  navigate. Visually i liked B and C but felt that it was hard to judge the aesthetics until
+  functionality was improved. I liked the idea of the syringe as a test tool a lot but it would
+  change how the tests work, i do think its worth at least testing. I really liked how B and C had
+  the scroll up to show the line from the guideline"
+- Annoying: "I think navigation is the biggest annoyance in that it feels impractical. I think the
+  movement features adding to the test are good. Some people may prefer a simpler anki set up but
+  having movement dynamics I think adds the fun of gamification without impacting the practical/
+  idea that this is work"
+
+**Decisions**
+
+- DD-A (owner): no direction is chosen yet; more brainstorming first.
+- DD-B (owner, the prototype's shared rule): app colours come from the CPG pages, green #00693C for
+  guidelines and blue #0B70B2 for medicines. Claude: this will replace NV-Q's purple (medicines)
+  and blue (guidelines) when the colours are built; other tabs' colours are not decided.
+- DD-C (owner): liked, so carried forward: A's clean layout, ticks and return symbol; movement as
+  part of the test; the page rising to the guideline's line (B, C); trying the syringe.
+
+**Rejected, and why**
+
+- The owner rejected none of the three outright. B and C were "too hard to navigate".
+- Claude's reading, to be confirmed by 8.3 question 1: the dial (B) and the hills (C) are set aside
+  as the main way to find a guideline. The dial shows one guideline at a time and the hills name one
+  at a time, so neither can be scanned like a list, and C has no tabs.
+- Not rejected: the looks of B and C, which could not be judged fairly on that navigation.
+- The owner did not mention A's thumb edge (question 1C) or the rat on the wheel.
+
+**Phases (proposed 22 Dec 2026, not agreed; written for the recommended answers in 8.3)**
+
+1. **Prototype round 2** (the artifact only): one shared list, tabs and search, the same questions
+   in each look, the syringe, push up, the pull-up line and Tapping. The owner picks the look.
+2. **See the line and clear marks** (first app change): the tick and return symbols, and the
+   pull-up line in the Guideline quiz and Medicine test. Useful whichever look wins.
+3. **Draw up the dose**: the syringe activity, "Answer by" in Settings, the changed motion rule.
+   Stays on the preview until the owner decides whether it is kept, moved into the test or dropped.
+4. **Push up to answer**: four-choice number questions, how sure, and the finish list.
+5. **The chosen look and CPG colours**: Guidelines, guideline pages, Activities, quizzes and finish
+   screens, in light and dark. Skills and Mentoring keep their look until the owner says otherwise.
+
+Every phase: one chat, tried on the preview; every moving answer also works by buttons, keyboard and
+screen reader, and with less motion. `dev` already holds features 30, 35 and 36 waiting for
+"release"; best released before Phase 2, or the first design changes go live with them.
+
 ## 10. Style guide: how all code is written
 
 Goal: a programmer who does not know the project can read any function once and explain it.
@@ -491,4 +591,8 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
     by staff. Tables added to Supabase 21 Dec 2026 (8.4 item 31). Waiting for the owner's check on the
     preview (8.4 item 32). Possible later: a QR code for the run code (CS-C), changing a written scenario.
 
-Open owner questions: none.
+11. New design direction (feature 37, 8.6): the owner's feedback on the three prototypes is recorded
+    and no direction is chosen. Next: the owner answers 8.3 and agrees the phases (8.4 item 38),
+    then Phase 1, a second prototype round. No app change before that.
+
+Open owner questions: 8.3, questions 1 to 9 (feature 37).
