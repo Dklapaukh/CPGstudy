@@ -142,7 +142,7 @@ says it is done.
 **New design direction (feature 37)**
 
 38. Done 22 Dec 2026: the owner tried prototype round 2 and answered (DD-O to DD-R).
-40. On the preview, on a phone (Phase 2, DD-S, DD-T): (a) mark a guideline To revisit and another Done:
+41. On the preview, on a phone (Phase 2, DD-S, DD-T): (a) mark a guideline To revisit and another Done:
     the return arrow and the tick show on the buttons and in the list; (b) Guideline quiz: answer a
     "Which number is right?" question, pull the yellow strip up, then back down; try a tap and the
     phone's Back too; (c) the same in a Medicine test, once with a "tick all that apply" question.
@@ -274,6 +274,10 @@ says it is done.
     medicine", no Recent; the same when you open a debrief. (b) With five or more Jobs logged, open
     Choose skills, then Find a medicine: up to three Favourites are at the top of each. (c) Type in
     the search: Favourites goes, and only matches show. Say "release" when happy.
+40. On the preview, on a phone (SK-AX): + Log a Job, Choose skills and techniques. The seven new
+    pictures show in light and dark: needle chest decompression, finger thoracostomy,
+    cricothyroidotomy, mechanical ventilation, chest seal, tracheostomy and stoma care (Airway),
+    and PICC line (Circulation).
 
 **Guideline of the day (feature 33)**
 
@@ -476,7 +480,7 @@ file's git history (commit 9099dc1):
 
 1. **Prototype round 2** (the artifact only). Done 22 Dec 2026 (DD-O to DD-R).
 2. **See the line and clear marks** (first app change). Built on `dev` 22 Dec 2026 (DD-S, DD-T), waiting for the
-   owner on the preview (8.4 item 40).
+   owner on the preview (8.4 item 41).
 3. **Push up to answer** (next): number questions (Handbook's cards), the Medicines quiz push
    (Country's land), "Answer by" and the changed motion rule (DD-H to DD-M, DD-Q, DD-R).
 4. **The looks and CPG colours**, in light and dark: Handbook for Activities, Country for the Medicines
@@ -606,7 +610,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
    notes on those (SK-AS: one form for jobs and debriefs, a folded Debrief section on every Job
    (SK-AT), shift-colour search, in-line lists that start open, sliding bars): then 35 techniques
    from the guidelines, the name Skills and techniques and no card icons (SK-AU, 22 Dec);
-   then realistic pictures, the first nine (SK-AX; style in 8.2):
+   then realistic pictures, sixteen so far (SK-AX; style in 8.2):
    on `dev`, waiting for 8.4 items 35 and 36 and "release"
    (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
    and suggested targets on the reworked editor page (8.5 item 7).
@@ -620,7 +624,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
     preview (8.4 item 32). Possible later: a QR code for the run code (CS-C), changing a written scenario.
 
 11. New design direction (feature 37, 8.6): Phase 2 (the marks and the guideline's line) built on `dev`
-    22 Dec 2026, waiting for the owner on the preview (8.4 item 40). Phase 3 (push up to answer) next;
+    22 Dec 2026, waiting for the owner on the preview (8.4 item 41). Phase 3 (push up to answer) next;
     the looks of Skills and Mentoring are chosen before Phase 4 (8.3). "Draw up the dose"
     (feature 38) is separate and can be built any time.
 

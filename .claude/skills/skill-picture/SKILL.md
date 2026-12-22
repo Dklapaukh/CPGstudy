@@ -61,12 +61,12 @@ device in `devices/<skill id>.py`, `render.py` and `add.py`. Set-up: `pip instal
 | `peep`         | Ambu disposable PEEP valve                   | In the app |
 | `cpap`         | O-Two single-use, with manometer             | In the app |
 | `sga`          | i-gel, size 4 (green)                        | In the app |
-| `needle`       | Long cannula over needle, tan hub, lilac cap | Drafted    |
-| `finger`       | Gloved finger and disposable scalpel         | Drafted    |
-| `cric`         | Disposable scalpel and the cuffed ETT        | Drafted    |
-| `ventilation`  | Weinmann MEDUMAT Standard, in its frame      | Drafted    |
-| `chest-seal`   | HyFin Vent, single                           | Drafted    |
-| `stoma`        | Standard cuffed tracheostomy tube            | Drafted    |
-| `picc`         | Standard double-lumen PICC, purple           | Drafted    |
+| `needle`       | Long cannula over needle, tan hub, lilac cap | In the app |
+| `finger`       | Gloved finger and disposable scalpel         | In the app |
+| `cric`         | Disposable scalpel and the cuffed ETT        | In the app |
+| `ventilation`  | Weinmann MEDUMAT Standard, in its frame      | In the app |
+| `chest-seal`   | HyFin Vent, single                           | In the app |
+| `stoma`        | Standard cuffed tracheostomy tube            | In the app |
+| `picc`         | Standard double-lumen PICC, purple           | In the app |
 
 "Drafted" means modelled and shown to the owner, not yet approved.

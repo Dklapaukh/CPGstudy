@@ -549,7 +549,8 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   first trial, and "the cannula we use is self locking without wings". Laryngoscopy
   first ("perfect"), then IV cannulation, modelled on the owner's
   photo of theirs (push button, clear barrel; "the entire thing with the needle in"); a skill without a picture shows its name only. The style is in the plan, 8.2. Then seven from the owner's photos
-  ("Great work"): PEEP, i-gel, CPAP, Parker Flex-Tip, EZ-IO, SPUR II and the orange C-A-T.
+  ("Great work"): PEEP, i-gel, CPAP, Parker Flex-Tip, EZ-IO, SPUR II and the orange C-A-T. Then seven
+  more (approved: "all"): needle, finger, cric, ventilation, chest seal, stoma and PICC line.
 - SK-AY (owner, 22 Dec 2026): "remove the recent function for the medicines section in log a job/
   debrief"; "When browsing through skills/ medicines the 3 most used can show up at the top as
   favourites after someone has logged 5 jobs". This replaces SK-AN's recent medicine rows on the
