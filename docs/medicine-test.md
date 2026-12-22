@@ -22,6 +22,10 @@
   (`medicine-test-<medicine id>`); the medicine picker shows "best n%" at the chosen level and
   the end shows the best with its date ("new best" when it is). The editor page does not show
   these questions.
+- After every question, a strip at the foot shows the guideline's line; pulled up or tapped, the
+  page rises open at that line, and Back, Escape, a tap or a pull down returns (DD-N, DD-T in plan
+  8.6; `src/guidelineLine.js` finds the line, `src/views/lineSheet.js` draws it). On a tick
+  question it leads with a missed point and the page marks every right one.
 - A medicine guideline has a "Test this medicine" card below its notes (MT-H), which starts its
   test and leads back to the guideline (`state.medicineTestReturn`, as the guideline quiz's return).
   When the practice level misses some of its cards it first offers a test at each level, with

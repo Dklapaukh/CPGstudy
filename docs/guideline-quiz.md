@@ -29,6 +29,10 @@
   four is a red flag of this guideline (the wrong ones are red flags of other guidelines sharing
   less than 60% of their words with this guideline's flags, so some may also be true here);
   and "If …, which guideline do you move to?". Conditions inside a sentence are not asked.
+- After a question with choices, a strip at the foot shows the guideline's line; pulled up or tapped, the
+  page rises open at that line, and Back, Escape, a tap or a pull down returns (DD-N, DD-T in plan
+  8.6; `src/guidelineLine.js` finds the line, `src/views/lineSheet.js` draws it). Not after an
+  ordering round, which shows the guideline's order.
 - Finishing a play saves its score as the most recent, and as the best if it is. Ending early
   saves nothing. Starting a play shows both; the list row shows the most recent.
 

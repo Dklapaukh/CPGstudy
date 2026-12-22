@@ -88,7 +88,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 34   | Settings › General restyled to option A, "Clinical clean", of the "Settings redesign options" canvas: section headings over cards, icon rows with their values, Theme and Text size buttons, an always-open Account card, light and dark, `docs/list-and-settings.md` | Live 14 Dec 2026 (SR-A to SR-F) |
 | 35   | Reviewed related guidelines: AI-drafted, reviewed lists with labelled links (Used together, Can look like this, Similar), a medicines row, any length, `docs/related-guidelines.md` | Calibration set agreed (RL-A to RL-AV) and batch drafting agreed (RL-AW to RL-AZ, 20 Dec 2026); app side built 20 Dec 2026 (RL-BA to RL-BM): the editor page's Related lists review, the daily sync into `content/related-reviewed.js` and the reviewed card; batches 0 to 15 approved as a group 22 Dec 2026 (RL-BO), on the preview, waiting for "release"; the 45 medicine pages (batches 16 to 20) still to draft |
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
-| 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Phases agreed 22 Dec 2026 (DD-A to DD-N); Phase 1, the second prototype round, published 22 Dec 2026 and waiting for the owner; the app is unchanged |
+| 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (marks, the guideline's line) built on `dev` 22 Dec 2026, waiting for the owner on the preview; Phase 3 next |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Agreed 22 Dec 2026; can be built any time, in its own chat; see 8.6 |
 
 ### 8.2 Decisions
@@ -122,15 +122,10 @@ Decisions across the whole app:
 
 ### 8.3 Open decisions (owner)
 
-Feature 37, after trying prototype round 2 (8.4 item 38):
+Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 
-1. **The look** for everything outside the guidelines: A Handbook, B Instrument, C Country, D The pair,
-   E Kit bag, F Strip, parts of several, or another round.
-2. **The moving part beside a list**: in which of Activities, Choose a medicine, Skills and Mentoring it
-   earns its space, and where the plain list is enough.
-3. **The Medicines quiz push** (DD-J). A: keep it, how sure you are before the answer, then Got it or
-   Missed it sets the rating. B: push up after the answer instead, the height being Hard, Good or
-   Easy. C: no push there; today's Show answer and four ratings.
+1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
+   more work and may each have their own theme. Options to be drawn in a third prototype round.
 
 ### 8.4 Owner's to-do list
 
@@ -146,9 +141,11 @@ says it is done.
 
 **New design direction (feature 37)**
 
-38. Try round 2 of the prototype on your phone (https://claude.ai/artifact/7TaztxDsayX2G5ZBmSAU1w): the
-    arrows at the top change the look and keep the screen; the button beside them has every screen,
-    "Answer by" and round 1. Then answer 8.3.
+38. Done 22 Dec 2026: the owner tried prototype round 2 and answered (DD-O to DD-R).
+40. On the preview, on a phone (Phase 2, DD-S, DD-T): (a) mark a guideline To revisit and another Done:
+    the return arrow and the tick show on the buttons and in the list; (b) Guideline quiz: answer a
+    "Which number is right?" question, pull the yellow strip up, then back down; try a tap and the
+    phone's Back too; (c) the same in a Medicine test, once with a "tick all that apply" question.
 
 **Mentoring space (feature 31)**
 
@@ -440,30 +437,50 @@ file's git history (commit 9099dc1):
 - DD-N (owner, 9A): after an answer a strip shows the guideline's line; pull it up or tap it and the
   page rises, open at that line.
 
+**After prototype round 2 (22 Dec 2026)**
+
+- DD-O (owner): "The original three look good. I liked handbooks layout of activities although the sidebar i
+  think would be better withheld"; asked if that was the choice: "For now I just think handbook looks
+  good for The guidelines and activities. Country I liked just for the medicine quiz. I think we'll
+  need to do more work for the other screens and they may need different themes". So: Handbook,
+  without the page edges, for Guidelines (still as the official app, DD-D) and Activities; Country for
+  the Medicines quiz; Skills, Mentoring and the rest are open (8.3).
+- DD-P (owner): moving parts only inside an activity: "I think its really only helpful within an activity.
+  In any regular screen the moving part is just a little distracting as much as I enjoy the
+  fluidity." Activities, Choose a medicine, Skills and Mentoring are plain lists.
+- DD-Q (owner, on the Medicines quiz push): "Country is the most fun". Claude: so the push stays as in
+  DD-J (how sure you are before the answer), drawn as Country's land.
+- DD-R (Claude, from DD-O): number questions in the Guideline quiz push up Handbook's cards, as Country
+  is just for the Medicines quiz. Phase 2 started, as its two quizzes are Activities.
+- DD-S (Claude, from DD-C, built): one set of marks, a box that is empty, holds a return arrow (To
+  revisit) or a tick (Done), replaces the coloured dots in the list and Learn next and is on the
+  To revisit and Done buttons. Quiz answers use the same box with a tick (right) or a cross (wrong);
+  the return arrow only ever means To revisit.
+- DD-T (Claude, for DD-N, built): the strip shows after every question with choices in the Guideline quiz
+  and every Medicine test question, right or wrong. Not after an ordering round, which already
+  shows the guideline's order. On "tick all that apply" it leads with a point that was missed, and
+  the page marks every right one. No strip when an editor's words are not on the page.
+
 **Rejected, and why**
+
+- Kit bag, Strip and The pair (DD-O); moving parts beside regular lists: the page edges, dial, hills,
+  zip and strip (DD-P). Instrument: not chosen for any screen so far; its syringe is feature 38.
 
 - The dial and the hills as the way to find a guideline (DD-D): "too hard to navigate", and guidelines
   stay like the official app. The ideas themselves are kept for other parts of the app (DD-E).
 - How sure on number questions (DD-I): nothing there would use it.
 - The syringe inside the Medicine test, and a volume where the guideline does not give one (DD-F, DD-G).
 - Handbook or the pair straight away, without another round (DD-A).
-- The looks of B and C are not rejected; round 1 could not judge them fairly.
 
 **Phases (agreed by the owner 22 Dec 2026, with DD-E)**
 
-1. **Prototype round 2** (the artifact only). Published 22 Dec 2026, waiting for the owner (8.4 item
-   38). Six looks: A Handbook, B Instrument, C Country, D the pair (B for medicines, C for the rest),
-   and two new ones, E Kit bag (a zip, webbing straps) and F Strip (chart paper pulled under a
-   needle). The Guidelines tab and pages are the same in all six (DD-D). In Activities, Choose a
-   medicine, Skills and Mentoring a plain list is always on screen and the look's moving part runs
-   through it; tapping and scrolling still work (DD-E). It also has push up, the Medicines quiz push
-   (DD-J), the pull-up line, Draw up the dose with five doses, and "Answer by". The owner picks a
-   look, or parts of several.
-2. **See the line and clear marks** (first app change): the tick and return symbols, and the pull-up
-   line in the Guideline quiz and Medicine test (DD-C, DD-N).
-3. **Push up to answer**: number questions, the Medicines quiz push, "Answer by" and the changed
-   motion rule (DD-H to DD-M).
-4. **The chosen look, CPG colours and moving navigation** outside the guidelines, in light and dark.
+1. **Prototype round 2** (the artifact only). Done 22 Dec 2026 (DD-O to DD-R).
+2. **See the line and clear marks** (first app change). Built on `dev` 22 Dec 2026 (DD-S, DD-T), waiting for the
+   owner on the preview (8.4 item 40).
+3. **Push up to answer** (next): number questions (Handbook's cards), the Medicines quiz push
+   (Country's land), "Answer by" and the changed motion rule (DD-H to DD-M, DD-Q, DD-R).
+4. **The looks and CPG colours**, in light and dark: Handbook for Activities, Country for the Medicines
+   quiz, then the other screens once chosen (8.3). No moving part in regular lists (DD-P).
 
 Every phase: one chat, tried on the preview; every moving part also works by buttons, keyboard and
 screen reader, and with less motion. `dev` already holds features 30, 35 and 36 waiting for
@@ -602,9 +619,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
     by staff. Tables added to Supabase 21 Dec 2026 (8.4 item 31). Waiting for the owner's check on the
     preview (8.4 item 32). Possible later: a QR code for the run code (CS-C), changing a written scenario.
 
-11. New design direction (feature 37, 8.6): answers recorded and phases agreed 22 Dec 2026. Phase 1, the
-    second prototype round, is published and waits for the owner (8.4 item 38, 8.3); no app change
-    before Phase 2. "Draw up the dose"
+11. New design direction (feature 37, 8.6): Phase 2 (the marks and the guideline's line) built on `dev`
+    22 Dec 2026, waiting for the owner on the preview (8.4 item 40). Phase 3 (push up to answer) next;
+    the looks of Skills and Mentoring are chosen before Phase 4 (8.3). "Draw up the dose"
     (feature 38) is separate and can be built any time.
 
 Open owner questions: 8.3 (feature 37).

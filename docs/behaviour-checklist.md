@@ -110,6 +110,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Pick the guideline: Two or Three guidelines; each named once, heading its box (rows for
   three); a piece can be placed by its name, dragged onto a box and taken back; Change guideline starts
   a round with the one picked; Check marks every piece and gives "n of N right".
+- Guideline quiz (questions with choices) and Medicine test: after an answer the yellow strip shows the
+  guideline's line and does not cover Next; pulling it up or tapping it opens the page at the
+  marked line; a pull down, a tap, Escape or Back returns to the same question (DD-N, DD-T).
+- Marks: an empty box, a return arrow (To revisit) or a tick (Done) in the list, in Learn next and on
+  the two buttons (DD-S).
 - Medicine test: a point with conditions shows them as "»" bullets under it (UR-I); wrong answers
   are of similar length (UR-J). The practice level can be changed on its screen; tick questions toggle and
   Check; choice questions mark at once; the end shows the score and the best, and the picker

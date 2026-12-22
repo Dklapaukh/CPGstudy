@@ -10,8 +10,9 @@ import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { quizMedicines, getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
-import { TICK } from './quizMarkup.js';
-import { TEST_KIND, isRightAnswer } from '../medicineTest.js';
+import { TICK, CROSS, tickBoxHtml } from './statusMark.js';
+import { lineSheetHtml } from './lineSheet.js';
+import { TEST_KIND, isRightAnswer, answeredPage } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore, medicineTestOptions } from '../medicineTestState.js';
 import { levelsLabel } from '../practiceLevels.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
@@ -84,9 +85,7 @@ function tickOptionHtml(question, option, index, test) {
   const ticked = test.ticked.includes(index);
   if (!test.checked) {
     return `<button class="choice-button tick-button" type="button" data-action="test-tick"
-      data-option="${index}" aria-pressed="${ticked}"><span class="tick-box" aria-hidden="true">${
-        ticked ? '☑' : '☐'
-      }</span>${optionTextHtml(option)}</button>`;
+      data-option="${index}" aria-pressed="${ticked}">${tickBoxHtml(ticked)}${optionTextHtml(option)}</button>`;
   }
   const isRight = question.rightIndexes.includes(index);
   let mark = '';
@@ -95,7 +94,7 @@ function tickOptionHtml(question, option, index, test) {
     mark = ticked ? `${TICK} ` : 'Missed: ';
     modifier = ticked ? ' choice-button--right' : ' choice-button--right choice-button--missed';
   } else if (ticked) {
-    mark = '✗ Not this one: ';
+    mark = `${CROSS} Not this one: `;
     modifier = ' choice-button--wrong';
   }
   return `<button class="choice-button${modifier}" type="button" disabled>${optionTextHtml(option, mark)}</button>`;
@@ -112,7 +111,7 @@ function choiceOptionHtml(question, option, index, test) {
   let modifier = isPicked ? ' choice-button--wrong' : '';
   if (isAnswer)
     modifier = isPicked ? ' choice-button--right' : ' choice-button--right choice-button--missed';
-  const mark = isAnswer ? `${TICK} ` : isPicked ? '✗ ' : '';
+  const mark = isAnswer ? `${TICK} ` : isPicked ? `${CROSS} ` : '';
   return `<button class="choice-button${modifier}" type="button" disabled>${optionTextHtml(option, mark)}</button>`;
 }
 
@@ -255,7 +254,8 @@ export function renderMedicineTestScreen() {
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const topBar = activityTopBarHtml(ACTIVITY_FAMILY.MEDICINES, isRunning, backLinkHtml());
+  const line = question && test.checked ? lineSheetHtml(answeredPage(question, test.ticked)) : '';
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES} medicine-test-screen${marks}"><h1 class="quiz-title">Medicine test</h1>
-    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${end}</div>${line}${activityTabBarHtml(isRunning)}`;
 }

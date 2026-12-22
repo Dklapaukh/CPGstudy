@@ -27,6 +27,7 @@ import { footerHtml, drawUpdateStatus } from './updateView.js';
 import { lastScore } from '../guidelineQuizState.js';
 import { isDemoTracker } from '../streakState.js';
 import { FILTER, STATUS, MESSAGES, TAB } from '../constants.js';
+import { statusMarkHtml } from './statusMark.js';
 
 const app = document.getElementById('app');
 const OVERALL_RING_NAME = '\u0000overall'; // cannot clash with a section name
@@ -151,12 +152,9 @@ function snippetHtml(snippet) {
   return `<span class="search-snippet">${escapeHtml(before)}<mark>${escapeHtml(match)}</mark>${escapeHtml(after)}</span>`;
 }
 
-/** One guideline row: status dot, title, number and, on the right, score and date. */
+/** One guideline row: status mark, title, number and, on the right, score and date. */
 function rowHtml(guideline) {
   const status = getStatus(state.entries, guideline.id);
-  let dotClass = '';
-  if (status === STATUS.COMPLETE) dotClass = ' status-dot--complete';
-  if (status === STATUS.REVIEW) dotClass = ' status-dot--review';
   const entry = state.entries[guideline.id];
   const notesNote = entry && entry.n ? ' · has notes' : '';
   const updatedTag = state.updatedGuidelineIds.has(guideline.id)
@@ -164,7 +162,7 @@ function rowHtml(guideline) {
     : '';
   const snippet = searchSnippet(guideline, state.searchText);
   const jump = snippet ? ' data-action="jump-to-match"' : '';
-  return `<a class="guideline-row" href="#${guideline.id}"${jump}><i class="status-dot${dotClass}"></i>
+  return `<a class="guideline-row" href="#${guideline.id}"${jump}>${statusMarkHtml(status)}
     <div class="guideline-row__text"><b>${escapeHtml(guideline.t)}${updatedTag}</b><small>CPG EAS ${guideline.n}${notesNote}</small>${snippetHtml(snippet)}</div>${rowMetaHtml(guideline.id, status)}</a>`;
 }
 

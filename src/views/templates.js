@@ -105,14 +105,14 @@ export function blockHtml(block, commentButton = COMMENT_BUTTON) {
 
 /**
  * Markup for a whole guideline body. Each heading becomes a button that folds the blocks under
- * it; only the first heading starts open.
+ * it; only the first heading starts open. `commentButton` is as for blockHtml.
  */
-export function bodyHtml(blocks) {
+export function bodyHtml(blocks, commentButton = COMMENT_BUTTON) {
   let html = '';
   let headingCount = 0;
   blocks.forEach((block) => {
     if (block[0] !== BLOCK.HEADING) {
-      html += blockHtml(block);
+      html += blockHtml(block, commentButton);
       return;
     }
     const isFirst = headingCount === 0;

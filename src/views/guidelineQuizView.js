@@ -22,6 +22,7 @@ import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from '
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { guidelineQuizHasAnswers } from '../endCheck.js';
+import { lineSheetHtml } from './lineSheet.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
@@ -232,8 +233,10 @@ export function renderGuidelineQuizScreen() {
   const end = quiz ? endButtonHtml(quiz) : '';
   const isRunning = Boolean(quiz && !quiz.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
+  // An ordering round shows the guideline's own order instead (DD-T).
+  const line = step && quiz.picked !== null ? lineSheetHtml(step.page) : '';
   const topBar = activityTopBarHtml(ACTIVITY_FAMILY.GUIDELINES, isRunning, backLinkHtml());
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} guideline-quiz-screen${marks}"><h1 class="quiz-title">Guideline quiz</h1>
-    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${end}</div>${line}${activityTabBarHtml(isRunning)}`;
 }

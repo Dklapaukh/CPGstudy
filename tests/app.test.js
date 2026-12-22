@@ -297,7 +297,7 @@ test('changing status and notes saves, then shows Saved', async () => {
   assert.match($('#marked-line').textContent, /^Marked done \d{1,2} \w{3} \d{4}$/);
   assert.equal($('.save-hint').hidden, true, 'no "Updated" or "Saved" under an empty note (UR-F)');
   assert.equal($('.status-button--complete').getAttribute('aria-pressed'), 'true');
-  assert.ok($('.status-button--complete .status-button__tick'), 'Done carries a drawn tick');
+  assert.ok($('.status-button--complete .mark-box__drawn'), 'Done carries a drawn tick');
   assert.equal(
     $$('.status-button--complete[aria-pressed="true"]').length,
     1,
@@ -915,12 +915,40 @@ test('marked answers pop or shake once, and a missed answer is highlighted (MO-F
   assert.ok($('.marks--just-shown .choice-button--wrong'), 'the wrong pick shakes');
   assert.ok($('.choice-button--right.choice-button--missed .mark-tick'), 'the missed one is shown');
   assert.match($('.choice-button--right').textContent, /^✓ /, 'the ✓ is still read out');
+  await checkLineSheet(step.page.lines[0]);
   click($('[data-action="guideline-quiz-end"]'));
   assert.equal($('.marks--just-shown'), null, 'only once: a later drawing is still');
   click($('[data-action="guideline-quiz-end"]'));
   dom.window.location.hash = '';
   await sleep(30);
 });
+
+/** The strip with the guideline's line after an answer: opens over the quiz and goes back (DD-N). */
+async function checkLineSheet(line) {
+  const grip = $('.line-sheet__grip');
+  assert.equal($('.line-sheet__peek b').textContent, line, 'the line shows after the answer');
+  assert.equal($('.line-sheet__page').childElementCount, 0, 'the page is drawn only when opened');
+  click(grip);
+  assert.ok($('.line-sheet--open'));
+  assert.equal(grip.getAttribute('aria-expanded'), 'true');
+  assert.equal(grip.getAttribute('aria-label'), 'Back to the question');
+  const found = $('.line-sheet__line');
+  assert.ok(found, 'the line is marked on the page');
+  assert.equal(found.closest('.heading-section')?.hidden ?? false, false, 'its heading is open');
+  assert.equal($('.line-sheet .comment-button'), null, 'nothing to comment into');
+  assert.ok($('.quiz-screen').inert, 'the quiz behind cannot be reached');
+  dom.window.history.back();
+  await sleep(50);
+  assert.equal($('.line-sheet--open'), null, 'Back returns to the question');
+  assert.ok(!$('.quiz-screen').inert);
+  assert.ok($('.choice-button--wrong'), 'the answer is still there');
+  click(grip);
+  const escape = new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+  grip.dispatchEvent(escape);
+  await sleep(50);
+  assert.equal($('.line-sheet--open'), null, 'Escape does too');
+  assert.ok($('.guideline-quiz-screen'), 'and the quiz goes on');
+}
 
 test('cards moved with the arrows glide to their new place (MO-H)', async () => {
   const { Element } = dom.window;
@@ -1324,6 +1352,7 @@ test('a test answer with conditions under it shows them as bullets, marks too (U
     prompt: 'Indications: tick all that apply',
     options: [grouped, 'B', 'C', 'D', 'E'],
     rightIndexes: [0],
+    page: { numbers: [], anchors: [], lines: ['Point, and'] },
   };
   renderMedicineTestScreen();
   const option = $('[data-action="test-tick"]');
@@ -1356,7 +1385,9 @@ test('the Medicine test asks tick-all and one-of-four questions and gives a scor
     assert.match($('.quiz-counts').textContent, /^(Right|Not quite)$/);
     assert.ok($('.marks--just-shown .quiz-verdict'), 'the marks and verdict arrive once');
     assert.equal($('.quiz-progress').getAttribute('aria-valuenow'), String(i + 1));
+    assert.ok($('.line-sheet__peek b').textContent, 'the guideline line shows (DD-N)');
     click($('[data-action="test-next"]'));
+    assert.equal($('.line-sheet'), null, 'and goes with the question');
   }
   assert.match($('.quiz-finished').textContent, new RegExp(`: \\d+ of ${total} \\(\\d+%\\)$`));
   assert.match($('.quiz-totals').textContent, /^Best: \d+% .* · new best$/, 'the best is saved');

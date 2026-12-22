@@ -135,7 +135,8 @@ function tickQuestion(card, prompt, context, random) {
   if (wrong.length < TICK_OPTIONS - right.length) return null;
   const options = shuffled([...right, ...wrong], random);
   const rightIndexes = options.flatMap((option, index) => (right.includes(option) ? [index] : []));
-  return { kind: TEST_KIND.TICK, prompt, options, rightIndexes };
+  const lines = rightIndexes.map((index) => options[index].split('\n')[0]);
+  return { kind: TEST_KIND.TICK, prompt, options, rightIndexes, lines };
 }
 
 /** A choice question: { kind, prompt, before, after, options, answer } (before/after optional). */
@@ -163,7 +164,7 @@ function numberChoice(card, prompt, pools, random) {
     .filter((line) => line && valuesInText(line).length > 0);
   for (const line of shuffled(lines, random)) {
     const made = numberQuestion(line, blankIndex(line), pools, random);
-    if (made) return choiceQuestion(prompt, made);
+    if (made) return { ...choiceQuestion(prompt, made), lines: [line] };
   }
   return null;
 }
@@ -200,12 +201,27 @@ function sentenceChoice(card, prompt, context, random) {
   const needed = CHOICE_OPTIONS - 1;
   const wrong = distinctTexts(closestInLength(others, [answer], needed, random), [answer], needed);
   if (wrong.length < CHOICE_OPTIONS - 1) return null;
-  return choiceQuestion(prompt, { answer, choices: shuffled([answer, ...wrong], random) });
+  const made = choiceQuestion(prompt, { answer, choices: shuffled([answer, ...wrong], random) });
+  // As the page has it, with the medicine's name.
+  return { ...made, lines: [answerLines(card)[0].split(SENTENCE_END)[0]] };
 }
 
 /** The words above a dose question: the card's question without the medicine name. */
 const dosePrompt = (card, medicineName) =>
   `${card.prompt.replace(`${medicineName} – `, '')}: which is right?`;
+
+/**
+ * Where a card's `lines` are (guidelineLine.js): in the guidelines it names, after its topic's
+ * heading, or for a dose after the first line of the dose.
+ */
+function pageOf(card, lines) {
+  const first = card.answerBlocks.find(isTextBlock);
+  return {
+    numbers: card.source.replace('CPG ', '').split(', '),
+    anchors: [card.isDose ? blockText(first) : card.prompt.split(' – ').at(-1)],
+    lines,
+  };
+}
 
 /** One card as a test question, or null when it cannot be asked. */
 function cardQuestion(card, context, random) {
@@ -242,9 +258,23 @@ export function buildMedicineTest({ testCards, allCards, medicineName, namesById
   return testCards
     .map((card) => {
       const question = cardQuestion(card, context, random);
-      return question && { ...question, source: card.source };
+      if (!question) return null;
+      const { lines, ...asked } = question;
+      return { ...asked, source: card.source, page: pageOf(card, lines) };
     })
     .filter(Boolean);
+}
+
+/**
+ * The question's page (guidelineLine.js) once answered: on a tick question the first right point
+ * that was missed leads, as that is the one to look at.
+ */
+export function answeredPage(question, ticked) {
+  if (question.kind !== TEST_KIND.TICK) return question.page;
+  const isMissed = (index) => !ticked.includes(index);
+  const place = Math.max(0, question.rightIndexes.findIndex(isMissed));
+  const { lines } = question.page;
+  return { ...question.page, lines: [lines[place], ...lines.filter((_, i) => i !== place)] };
 }
 
 /** True when an answer is right: the exact set of right points ticked, or the right choice. */

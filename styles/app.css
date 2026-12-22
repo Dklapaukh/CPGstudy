@@ -11,6 +11,8 @@
   --colour-green: #0b7a5a;
   --colour-green-soft: #ddf5ea;
   --colour-review: #9a4a00;
+  /* The return arrow of To revisit on the page (the dark theme needs a lighter one). */
+  --colour-revisit-text: #9a4a00;
   --colour-control: #e1e8e5;
   /* Green for text and outlines (the dark theme needs a lighter one). */
   --colour-accent-text: #0b7a5a;
@@ -1245,6 +1247,7 @@ a.quiz-link--bottom {
   --colour-wrong-soft: #3b1f1d;
   --colour-danger-text: #ff8a80; /* 7.5:1 on the dark card */
   --colour-accent-text: #4cc38a;
+  --colour-revisit-text: #f3a35c;
   --family-medicines-soft: #2c2343;
   --family-medicines-text: #c3a5ff;
   --family-guidelines-soft: #1b2a42;
@@ -1482,21 +1485,39 @@ details.section-group > summary .section-count {
   white-space: nowrap;
   border: 0;
 }
-.status-dot {
+/* The marks (DD-S, views/statusMark.js): an empty box, a return arrow or a tick, drawn in the
+   colour of the text; the words beside it say the same. */
+.mark-box {
   flex: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid #9aa19d;
-  margin-top: 0.2rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--colour-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.status-dot--complete {
-  background: var(--colour-green);
-  border-color: var(--colour-green);
+.mark-box rect {
+  stroke-width: 1.8;
 }
-.status-dot--review {
-  background: var(--colour-review);
-  border-color: var(--colour-review);
+.mark-box--empty {
+  opacity: 0.7;
+}
+.mark-box--complete {
+  color: var(--colour-accent-text);
+}
+.mark-box--review {
+  color: var(--colour-revisit-text);
+}
+/* On a button or beside an answer the mark is the size of the words and takes their colour. */
+.mark-box--button,
+.mark-box--tick,
+.mark-box--cross {
+  width: 1.35em;
+  height: 1.35em;
+  vertical-align: -0.32em;
+  color: inherit;
 }
 .empty-message {
   color: var(--colour-muted);
@@ -1615,29 +1636,23 @@ details.section-group > summary .section-count {
   background-size: 100% 100%;
   color: #fff;
 }
-/* The tick on Complete: no width until pressed, then it opens and is drawn, after the fill.
-   It also says "done" without relying on colour. */
-.status-button__tick {
-  display: inline-block;
-  width: 0;
-  height: 1.1em;
-  vertical-align: -0.2em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* The mark on To revisit and Done: its symbol is faint until the button is pressed, then drawn
+   in full after the fill (MO-C). It also says which is chosen without relying on colour. */
+.mark-box--button {
+  margin-right: 0.4em;
+}
+.mark-box__faint {
+  opacity: 0.35;
+}
+.mark-box__drawn {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  transition:
-    width var(--motion-quick) var(--motion-ease),
-    margin var(--motion-quick) var(--motion-ease),
-    stroke-dashoffset var(--motion-quick) var(--motion-ease) var(--motion-quick);
+  opacity: 0; /* a round line end would show as a dot before it is drawn */
+  transition: stroke-dashoffset var(--motion-quick) var(--motion-ease) var(--motion-quick);
 }
-.status-button[aria-pressed='true'] .status-button__tick {
-  width: 1.1em;
-  margin-right: 0.3em;
+.status-button[aria-pressed='true'] .mark-box__drawn {
   stroke-dashoffset: 0;
+  opacity: 1;
 }
 /* "Add a note": the notes box stays closed behind it until there is a note (UR-E). */
 .note-prompt {
@@ -3299,6 +3314,121 @@ td.table-cell--coloured {
   border-color: var(--colour-wrong);
   background: var(--colour-wrong-soft);
 }
+/* The guideline's line after an answer (DD-N, views/lineSheet.js): a strip at the foot of the
+   screen that rises into the guideline's page. --line-y follows a finger. */
+:root {
+  --line-strip: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  --line-strip-colour: #fff0a8; /* a highlighter: the text on it is 15:1 */
+  --line-mark-colour: #fff0a8;
+}
+:root[data-theme='dark'] {
+  --line-strip-colour: #574a08; /* 7.5:1 */
+  --line-mark-colour: #574a08;
+}
+.line-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  display: flex;
+  flex-direction: column;
+  max-width: 44rem;
+  margin: 0 auto;
+  background: var(--colour-surface);
+  transform: translateY(calc(100% - var(--line-strip)));
+  transition: transform var(--motion-settle) var(--motion-ease);
+}
+.line-sheet--open {
+  transform: none;
+}
+.line-sheet--dragging {
+  transform: translateY(var(--line-y));
+  transition: none;
+}
+.marks--just-shown ~ .line-sheet {
+  animation: line-sheet-in var(--motion-settle) var(--motion-ease) backwards;
+}
+@keyframes line-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+body:has(.line-sheet) {
+  padding-bottom: var(--line-strip);
+}
+body:has(.line-sheet--open) {
+  overflow: hidden;
+}
+.line-sheet__grip {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 100%;
+  height: var(--line-strip);
+  padding: 1rem 1rem 0;
+  border: 0;
+  border-top: 5px solid var(--header-colour);
+  background: var(--line-strip-colour);
+  color: var(--colour-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: none;
+}
+button.line-sheet__grip:active {
+  transform: none; /* it moves with the finger instead of shrinking */
+}
+.line-sheet__grip::before {
+  content: '';
+  position: absolute;
+  top: 0.4rem;
+  left: calc(50% - 1.4rem);
+  width: 2.8rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.55;
+}
+.line-sheet__peek small {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.line-sheet__peek b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.line-sheet__back {
+  display: none;
+  font-weight: 700;
+}
+.line-sheet--open .line-sheet__grip {
+  height: auto;
+  min-height: calc(3.4rem + env(safe-area-inset-top, 0px));
+  padding: calc(1.1rem + env(safe-area-inset-top, 0px)) 1rem 0.6rem;
+}
+.line-sheet--open .line-sheet__grip::before {
+  top: calc(0.4rem + env(safe-area-inset-top, 0px));
+}
+.line-sheet--open .line-sheet__peek {
+  display: none;
+}
+.line-sheet--open .line-sheet__back {
+  display: block;
+}
+.line-sheet__page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.line-sheet__line {
+  background: var(--line-mark-colour);
+  border-radius: 6px;
+}
 /* Movable cards fill the width (no list numbers) and no text gets selected while dragging. */
 .order-list[data-drop-list] {
   padding-left: 0;
@@ -4524,11 +4654,6 @@ ul.sort-piece__text {
 .tick-button[aria-pressed='true'] {
   border-color: var(--colour-green);
   background: var(--colour-green-soft);
-}
-.tick-box {
-  flex: none;
-  font-size: 1.2rem;
-  line-height: 1.2;
 }
 /* A point's conditions under it, as the guideline's indented "»" bullets (UR-I). */
 .option-text,

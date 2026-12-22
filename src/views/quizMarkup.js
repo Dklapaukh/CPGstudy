@@ -5,17 +5,15 @@
  * On the editor page an optional `editing` argument makes each text box clickable and puts the
  * editor's box for changing it in place of the open one: { attrs(field, index), formFor(field,
  * index) }, `field` being a question field (questionEdits.js) and `index` its place in a list.
- * Depends on logic.js, practiceLevels.js and templates.js.
+ * Depends on logic.js, practiceLevels.js, templates.js and statusMark.js.
  */
 import { escapeHtml } from '../logic.js';
 import { levelsLabel } from '../practiceLevels.js';
 import { blockHtml } from './templates.js';
+import { TICK, CROSS } from './statusMark.js';
 import { leadInLines } from '../guidelineQuizPlay.js';
 
 const BLANK = '____';
-// The ✓ of a right answer, in its own span so it can be drawn once when the answer is marked
-// (MO-F); the text stays "✓", so it is read out and shown with no motion.
-export const TICK = '<span class="mark-tick">✓</span>';
 // Marks after Check appear one after another, at most this many steps apart (MO-F).
 const MAX_MARK_ORDER = 10;
 /** The style attribute giving a marked card its place in the one-after-another order. */
@@ -113,7 +111,7 @@ function markedCardHtml(step, round, cardIndex, placedHere, editing, place = 0) 
   } else if (!placedHere) note = 'This is in the guideline';
   else if (!right) note = 'Out of order';
   return `<li class="order-card order-card--${right ? 'right' : 'wrong'}"${markOrderStyle(place)}${boxAttrs(editing, field, index)}>
-    <span class="order-mark">${right ? `${TICK} Right` : '✗ Wrong'}</span>
+    <span class="order-mark">${right ? `${TICK} Right` : `${CROSS} Wrong`}</span>
     ${cardTextHtml(card)}
     ${note ? `<span class="order-note">${escapeHtml(note)}</span>` : ''}</li>`;
 }
@@ -184,7 +182,7 @@ function choiceButtonHtml(step, choice, index, picked, editing) {
     : index === picked
       ? ' choice-button--wrong'
       : '';
-  const mark = isAnswer ? `${TICK} ` : index === picked ? '✗ ' : '';
+  const mark = isAnswer ? `${TICK} ` : index === picked ? `${CROSS} ` : '';
   const [field, place] = choiceBox(step, choice);
   const form = openForm(editing, field, place);
   if (form) return form;

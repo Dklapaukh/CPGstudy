@@ -15,7 +15,7 @@
  * A step is one of:
  *   { kind: 'order', title, real, cards: [{ text, blocks, isDistractor, source }] }
  *   { kind: 'choice', type: 'number' | 'situation' | 'red-flag' | 'move-to', prompt, answer,
- *     choices, and: context, before, after (number: the text either side of the blank) or
+ *     choices, page (where its line is, see guidelineLine.js), and: context, before, after (number: the text either side of the blank) or
  *     line (situation and move-to: the action or condition asked about) }
  * Depends on constants.js, quizDoses.js, quizCards.js, updates.js, questionEdits.js,
  * guidelineQuizRounds.js and guidelineQuizNumbers.js.
@@ -136,7 +136,8 @@ function orderQuestions(quizzed, context) {
 }
 
 /**
- * The plain lines of the actions, child-only lines and sentences removed, as [{ line, context }].
+ * The plain lines of the actions, child-only lines and sentences removed, as [{ line, context,
+ * situation }].
  * `context` is the action's top line when the number is in a line under it, because "Administer
  * ____ IM for an adult." says nothing about which medicine without it.
  */
@@ -146,7 +147,11 @@ function adultActionLines(quizzed) {
       const top = cardText(action.text);
       return withoutChildDoses(action.blocks)
         .filter((block) => block[0] === BLOCK.BULLET || block[0] === BLOCK.PARAGRAPH)
-        .map((block, i) => ({ line: blockText(block), context: i === 0 ? '' : top }))
+        .map((block, i) => ({
+          line: blockText(block),
+          context: i === 0 ? '' : top,
+          situation: round.title,
+        }))
         .filter(({ line }) => !isForChildAges(line));
     }),
   );
@@ -162,7 +167,7 @@ const WRONG_UNIT = () => 0;
 /** One number question per number in an action line: { line, valueIndex, context, answer, … }. */
 function numberQuestions(quizzed, context) {
   if (!asksNumbers(quizzed)) return [];
-  return adultActionLines(quizzed).flatMap(({ line, context: lineContext }) =>
+  return adultActionLines(quizzed).flatMap(({ line, context: lineContext, situation }) =>
     numberPlaces([line]).flatMap(({ valueIndex }) => {
       const question =
         numberQuestion(line, valueIndex, context.pools, NO_WRONG_UNIT) ||
@@ -175,6 +180,7 @@ function numberQuestions(quizzed, context) {
           line,
           valueIndex,
           context: lineContext,
+          situation,
           before: question.before,
           after: question.after,
           answer: question.answer,
@@ -348,8 +354,23 @@ function choicesOf(question, random) {
   return shuffled([question.answer, ...others.slice(0, CHOICE_COUNT - 1)], random);
 }
 
+/**
+ * Where a question's line is in its guideline (guidelineLine.js): what comes before it, and the
+ * line itself. A situation's line is under its heading, a red flag's under Red flags.
+ */
+function pageOf(kind, question, quizzed) {
+  const anchors = {
+    number: [question.situation, question.context],
+    situation: [question.answer],
+    'red-flag': ['Red flags'],
+    'move-to': [],
+  }[kind];
+  const line = kind === 'red-flag' ? question.answer : question.line;
+  return { numbers: [quizzed.number], anchors: anchors.filter(Boolean), lines: [line] };
+}
+
 /** A number question as a choice step, or null when its line no longer gives a question. */
-function numberStep(question, pools, random) {
+function numberStep(question, quizzed, pools, random) {
   const made = numberQuestion(question.line, question.valueIndex, pools, random);
   if (!made) return null;
   const isEdited = hasChosenWrong(question) || question.answer !== made.answer;
@@ -362,17 +383,18 @@ function numberStep(question, pools, random) {
     after: made.after,
     answer: question.answer,
     choices: isEdited ? choicesOf({ ...question, pool: made.choices }, random) : made.choices,
+    page: pageOf('number', question, quizzed),
   };
 }
 
 /** Up to NUMBER_QUESTIONS_PER_PLAY number questions, each from a different line. */
-function numberSteps(questions, pools, random) {
+function numberSteps(questions, quizzed, pools, random) {
   const steps = [];
   const usedLines = new Set();
   for (const question of shuffled(questions, random)) {
     if (steps.length === NUMBER_QUESTIONS_PER_PLAY) break;
     if (usedLines.has(question.line)) continue;
-    const step = numberStep(question, pools, random);
+    const step = numberStep(question, quizzed, pools, random);
     if (!step) continue;
     usedLines.add(question.line);
     steps.push(step);
@@ -405,6 +427,7 @@ function choiceStep(kind, question, quizzed, random) {
     ...(LINES[kind] ? { line: LINES[kind](question.line) } : {}),
     answer: question.answer,
     choices: choicesOf(question, random),
+    page: pageOf(kind, question, quizzed),
   };
   const enough = NEEDS_FULL_CHOICES.includes(kind) ? CHOICE_COUNT : 2;
   return step.choices.length >= enough ? step : null;
@@ -424,7 +447,7 @@ function choiceSteps(kind, questions, quizzed, random) {
  */
 export function questionStep(question, quizzed, context, random) {
   if (question.kind === 'order') return orderStep(question, quizzed, random);
-  if (question.kind === 'number') return numberStep(question, context.pools, random);
+  if (question.kind === 'number') return numberStep(question, quizzed, context.pools, random);
   return choiceStep(question.kind, question, quizzed, random);
 }
 
@@ -442,7 +465,7 @@ export function buildPlay(quizzed, context, random, edits = {}) {
   const ofKind = (kind) => questions.filter((question) => question.kind === kind);
   return [
     ...ofKind('order').map((question) => orderStep(question, quizzed, random)),
-    ...numberSteps(ofKind('number'), context.pools, random),
+    ...numberSteps(ofKind('number'), quizzed, context.pools, random),
     ...Object.keys(PROMPTS).flatMap((kind) => choiceSteps(kind, ofKind(kind), quizzed, random)),
   ];
 }

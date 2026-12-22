@@ -131,6 +131,12 @@ import {
 } from './endCheck.js';
 import { startCardDrag } from './views/dragCards.js';
 import { startPieceDrag } from './views/sortDrag.js';
+import {
+  toggleLineSheet,
+  closeLineSheet,
+  keepVerdictInView,
+  startLineSheetDrag,
+} from './views/lineSheet.js';
 import { placesOf, glideFrom } from './views/glide.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
@@ -575,6 +581,7 @@ const changeGuidelineQuiz =
     window.scrollTo(0, toTop || !state.guidelineQuiz ? 0 : scrollY);
     // A card moved with the arrows, put aside or dropped glides to its new place (MO-H).
     if (!toTop) glideFrom(places, MOVABLE_CARDS, 'card');
+    if (!toTop) keepVerdictInView();
     showPendingCelebration();
   };
 const cardIndexOf = (button) => Number(button.dataset.card);
@@ -601,6 +608,7 @@ const changeMedicineTest =
     const scrollY = window.scrollY;
     renderMedicineTestScreen();
     window.scrollTo(0, toTop || !state.medicineTest ? 0 : scrollY);
+    if (!toTop) keepVerdictInView();
     showPendingCelebration();
   };
 const optionIndexOf = (button) => Number(button.dataset.option);
@@ -778,6 +786,7 @@ const clickActions = {
   'scenario-run-again': runScenarioAgain,
   comment: addComment,
   'toggle-heading': toggleHeading,
+  'line-sheet-toggle': toggleLineSheet,
   'quiz-start': changeQuiz(startSession),
   'quiz-show-answer': changeQuiz(showQuizAnswer),
   'quiz-rate': changeQuiz((button) => {
@@ -885,8 +894,9 @@ function handleChange(event) {
   if (event.target.id === 'medicine-test-choice') state.medicineTestChoice = event.target.value;
 }
 
-/** Enter or Space on a folding heading. (The sign-in forms send themselves with Enter.) */
+/** Enter or Space on a folding heading; Escape on an open guideline line. */
 function handleKeydown(event) {
+  if (event.key === 'Escape') closeLineSheet();
   const heading = event.target.closest && event.target.closest('[data-action="toggle-heading"]');
   if (heading && (event.key === 'Enter' || event.key === ' ')) {
     event.preventDefault();
@@ -918,6 +928,11 @@ export function attachEventListeners() {
   app.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('[data-sort-drag]')) return;
     startPieceDrag(event, dropDraggedPiece);
+  });
+
+  // Pulling up the guideline's line after an answer (tapping it does the same, DD-N).
+  app.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('.line-sheet__grip')) startLineSheetDrag(event);
   });
 
   // The Supabase sign-in forms (accountEvents.js): sent here instead of reloading the page.
