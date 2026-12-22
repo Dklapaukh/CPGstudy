@@ -44,7 +44,7 @@
   doses are all ranges).
 - DU-F (Claude, from DD-G): where the guideline states a preparation it is used, not DU-E: Fentanyl IN
   undiluted, Ketamine IM undiluted, Ketamine IV for analgesia 1 mg/ml. For the owner to confirm (plan
-  8.4 item 39).
+  8.4 item 41).
 - DU-G (owner): "Glucagon is excluded"; "Nebulised medication are excluded"; "Ignore that use of
   droperidol" (the last days of life; Claude: its IM/SC dose is left out too).
 - DU-H (Claude): a wrong preparation counts as a miss even when the dose is right.
