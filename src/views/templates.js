@@ -74,7 +74,7 @@ function tableHtml(rows) {
   const isWide = rows.some(
     (row) => row.length > COLUMNS_THAT_FIT || row.some((cell) => cell?.span),
   );
-  return isWide ? `<p class="table-hint">${TABLE_HINT}</p>${table}` : table;
+  return isWide ? `<div class="table-hint">${TABLE_HINT}</div>${table}` : table;
 }
 
 /** One table cell, with its header style and colour from the content; `h` is a column heading. */
