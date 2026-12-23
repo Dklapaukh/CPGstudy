@@ -67,8 +67,8 @@ owner has tried it (MS-J).
   tab or the app is come back to, unless a form is open; "Try again" shows if progress fails (MS-Z).
 - **Overview cards (phone):** two to a row; the Scenarios card counts the scenarios run of all
   of them ("2 of 49 run") (MS-Z).
-- **Look:** Navy (MS-W) with a Charcoal header (MS-X): a charcoal band across the top and a
-  charcoal accent, white cards with medium corners, small capital headings; in dark mode no
+- **Look:** Navy (MS-W) with a teal header (MS-AJ): a teal band across the top and a
+  teal accent, white cards with medium corners, small capital headings; in dark mode no
   coloured band. Every section has an icon; guidelines, medicines and scenarios use the study
   app's own icons and activity family colours (NV-Q), and each other section a colour of its
   own (MS-AB): To discuss teal, Timeline steel blue, Goals rose, Debriefs amber, Structure
@@ -249,3 +249,5 @@ guidelines to the review-queue entry of the person, or of the other person of th
   something typed asks "Leave without saving?" (Keep writing / Leave), an untouched one does not.
   Claude: it also asks before a tap inside the space that would lose typing (Cancel does not ask), and
   a save that fails keeps what was typed, with the reason in the form.
+- MS-AJ (owner, 23 Dec 2026): Mentoring is teal, to tell it from the Skill tracker, which stays charcoal (SK-BM). The
+  header and accent are the Teal of the MS-X trial, in place of Charcoal; in dark mode only the accent is teal.

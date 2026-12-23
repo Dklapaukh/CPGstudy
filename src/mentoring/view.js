@@ -3,7 +3,7 @@
  * object, so screen.js redraws the whole page after every change. The header, the section tabs,
  * the Overview, Timeline and Scenarios, and the list sections; forms and item cards are in
  * forms.js and cards.js. Everything typed by a person is escaped.
- * The look is Navy with a Charcoal header (MS-W, MS-X); on a phone the Overview is home (MS-X).
+ * The look is Navy with a teal header (MS-W, MS-AJ); on a phone the Overview is home (MS-X).
  * Depends on items.js, icons.js, forms.js, cards.js, markup.js, logic.js, scenarioLogic.js,
  * address.js and views/tabBar.js.
  */

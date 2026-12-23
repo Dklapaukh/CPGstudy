@@ -1,7 +1,7 @@
 /* Styles for the mentoring space (mentoring.html, feature 31). Loaded after app.css and built
    on its colours, so it follows dark mode, with a slate accent of its own so the space feels
    apart from the study app (MS-J, MS-L), in the Navy look (MS-W) with a
-   Charcoal header (MS-X). Wide screen: a side list. Phone: the Overview is home, with a card per
+   teal header (MS-AJ). Wide screen: a side list. Phone: the Overview is home, with a card per
    section, and each section has "‹ Home" (MS-X); those rules are at the end. */
 :root {
   --ms-accent: #3b5a70;
@@ -654,19 +654,19 @@
   flex: 1;
 }
 
-/* ---------- Navy (MS-W), in Charcoal (MS-X, kept 11 Dec 2026) ---------- */
+/* ---------- Navy (MS-W), in Teal (MS-AJ) ---------- */
 
-/* A deep charcoal band across the top, white cards with medium corners, small capital
+/* A deep teal band across the top, white cards with medium corners, small capital
    headings. In dark mode there is no coloured band (MS-L). */
 .ms-page {
-  --ms-accent: #3a434c;
-  --ms-accent-soft: #e6e9ec;
-  --ms-header-bg: #262d34;
+  --ms-accent: #1a6670;
+  --ms-accent-soft: #dff0f1;
+  --ms-header-bg: #14535a;
   --ms-header-text: #fff;
 }
 :root[data-theme='dark'] .ms-page {
-  --ms-accent: #b8c2cc;
-  --ms-accent-soft: #2a2f35;
+  --ms-accent: #8fcfd5;
+  --ms-accent-soft: #1d3234;
   --ms-accent-text: #12191f;
   --ms-header-bg: var(--colour-surface);
   --ms-header-text: var(--colour-text);
