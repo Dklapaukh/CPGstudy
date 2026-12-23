@@ -290,7 +290,7 @@ export function passwordResetRequest(email, managerUrl) {
   return {
     subject: `${APP_NAME}: password reset for ${email}`,
     body:
-      `Hi, I've forgotten my password for the ${APP_NAME}. My account email is ${email}.\n\n` +
+      `Hi, I've forgotten my password for ${APP_NAME}. My account email is ${email}.\n\n` +
       `Thanks!\n\n---\nFor the app's owner, how to reset it:\n${steps.join('\n')}\n`,
   };
 }

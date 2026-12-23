@@ -145,15 +145,17 @@ says it is done.
 51. A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
 
-52. Buy the app's address (HO-A): dash.cloudflare.com, Sign up, confirm your email; Domain registration › Register
-    domains; choose a general name (not "St John" or "NZCPG") and buy it. Tell Claude the name. Then:
-    (a) Cloudflare › profile icon › API Tokens › Create Token › "Edit Cloudflare Workers" › Continue › Create; copy it.
+52. The address is bought (uptoscratch.org.nz, 24 Dec 2026). Next, in this order:
+    (a) Cloudflare › profile icon › My Profile › API Tokens › Create Token › "Edit Cloudflare Workers" › Use template;
+    Account Resources: your account; Zone Resources: uptoscratch.org.nz › Continue › Create Token; copy it.
     (b) GitHub › CPGstudy › Settings › Secrets and variables › Actions: New repository secret `CLOUDFLARE_API_TOKEN`
-    (paste it); Variables tab, New variable `CLOUDFLARE_ACCOUNT_ID` (Cloudflare › Workers, "Account ID" on the right).
+    (paste it); Variables tab, New variable `CLOUDFLARE_ACCOUNT_ID` (Cloudflare › Workers & Pages, "Account ID" on the right).
     Never paste the token in a chat.
-54. Say yes or no: (a) Claude pushes the publishing change to `main` (the preview then opens offline again); (b) the
-    adrenaline card fix goes to the live app now, not at the release; (c) `supabase/changes/2026-12-23-4-run-once.sql`
-    goes on the live Supabase (a run sent twice counts once).
+    (c) Supabase › cpg-study-app › Authentication › URL Configuration › Redirect URLs › Add URL: add
+    `https://uptoscratch.org.nz/**` and `https://preview.uptoscratch.org.nz/**`. Leave the old ones and the Site URL.
+    (d) console.cloud.google.com › the app's project › Google Auth Platform › Branding: App name `Up to Scratch`, Save.
+    After the release: Site URL to `https://uptoscratch.org.nz/`, then make the repo private (HO-E).
+54. Done 24 Dec 2026: the owner said yes to all three; all are live (8.7).
 55. Dose questions only you can judge (T2): (a) adenosine, calcium chloride, levetiracetam, lignocaine IO, rocuronium and IV
     tranexamic acid are marked right only undiluted, but the guideline is silent (with item 44); (b) ketamine at 10 mg/ml for
     disturbance, asthma, CPR movement and RSI: 14.23 gives that only for dissociation; (c) magnesium for asthma: "dilute to
@@ -675,8 +677,8 @@ everything now".
 - Its database part is on the live Supabase (23 Dec 2026), checked with a test that was undone. The reminder sender (F39)
   is live as version 4 and ran at 21:30. `src/constants.js` has since changed only in words and settings it does not use.
 - Group 6 (F8): on `dev` 23 Dec 2026, tested in a real browser (slow and no signal, half published, broken, going back).
-  The owner: a new version is used the next time the app opens, plus a small bar. The preview shows it only once the
-  publishing change is on `main` (8.4 item 54): until then the preview has no offline copy.
+  The owner: a new version is used the next time the app opens, plus a small bar. The preview shows it since the
+  publishing change went to `main` (24 Dec 2026).
 - Group 7: F22 on `dev` (`scripts/build-site.js`). F7's app side on `dev`: a code typed in the app; it starts when emails and
   "Confirm email" are switched on in Supabase. F14: no old address is kept (owner); Cloudflare publishing is ready in
   `checks.yml` and starts once the account details are saved (`docs/hosting.md`). The owner keeps resetting passwords until
@@ -687,8 +689,8 @@ everything now".
 - T1 passes. T2 done: every dose and answer checked by an agent; one dangerous error (adrenaline 3 mg and 5 mg without "from
   anaphylaxis"; its quiz card is live) and six smaller fixed on `dev`; what is unclear is 8.4 item 55.
 - T3 passes: learner, mentor, manager, editor, stranger and signed out tried on the live database, undone. The last few
-  (a learner reading a mentor's own notes, a manager reaching outside the team, a former mentor) were checked on a copy only,
-  as Supabase's confirmation went unanswered; run them once on the live one, without a delete.
+  (a learner reading a mentor's own notes, a manager reaching outside the team, a former mentor) passed on the live one
+  24 Dec 2026, undone, without a delete.
 - T4 passes: from the live version in place and on a clean phone, with an unsent change; nothing lost. Still to do from the
   real live version on the owner's phone.
 - T6 passes (automated): a job in flight mode, closed, reopened, 7 s signal: saved once, patient details never sent.
@@ -696,7 +698,10 @@ everything now".
 - T11 done by a fresh agent on `dev`: 18 faults, five serious; 16 fixed with tests (`tests/edgeCases.test.js`). Left, small:
   typing in Mentoring is lost if the sign-in itself ends; the second phone of a deleted account gives a misleading message for
   up to an hour. Not tested: real emails, a real iPhone and Android.
-- Next: the owner's answers (8.4 items 52, 54, 55), T5 and T7 to T9 (owner), then Cloudflare, N and the release.
+- 8.4 item 54 done 24 Dec 2026: publishing change and adrenaline card on `main`, `add_scenario_run` on the live Supabase
+  (migration `scenario_run_saved_once`). The app is renamed Up to Scratch on `dev`. The reminder sender needs redeploying at the
+  release (its contact address changed; ask first).
+- Next: the owner's answers (8.4 items 52, 55), T5 and T7 to T9 (owner), then Cloudflare, N and the release.
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
 

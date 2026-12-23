@@ -108,7 +108,7 @@ test('an account with progress shows 14 sections and 180 guidelines with counts'
   await sleep(30);
   assert.equal($('.guideline-of-day'), null, 'done: the ring is back');
   assert.match($('.progress-legend').textContent, /0 of 180 done/);
-  assert.match($('.app-title').textContent, /^Study and Skills Tracker/);
+  assert.match($('.app-title').textContent, /^Up to Scratch/);
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Guidelines');
 });
 

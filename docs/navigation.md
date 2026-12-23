@@ -5,7 +5,7 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
 - A bottom tab bar, Guidelines · Activities · Skills · Mentoring, each with an icon and a label;
   the current tab has a tinted pill and `aria-current`. Skills (`#skills`) is the skills log and
   tracker (feature 30, `docs/skills-log.md`); its entry form hides the tab bar while open.
-- The two tab homes share the top bar: "CPG Study" over "EAS Clinical Practice Guidelines" on
+- The two tab homes share the top bar: "Up to Scratch" over "EAS Clinical Practice Guidelines" on
   the left, the streak rat and Settings on the right.
 - Mentoring (`#mentoring`, its sections `#mentoring/<section>`, `src/mentoring/screen.js`): the
   mentoring space, a page of its own until MS-AH (`docs/mentoring.md`).
@@ -113,7 +113,8 @@ Owner, 22 Dec 2026:
   screen just left; Skills pages and Mentoring sections have their own addresses; Back closes a
   search page, question box, comment panel or celebration first; during a round it is End (asking
   first when there are answers). A web app cannot change the phone's Home button.
-- NV-S: the app is the "Study and Skills Tracker" (`APP_NAME`), "Study + Skills" under its icon.
+- NV-S (replaced by NV-W): the app was the "Study and Skills Tracker".
+- NV-W (owner, 24 Dec 2026): the app is "Up to Scratch" (`APP_NAME`), under its icon too.
 
 Owner, 23 Dec 2026:
 

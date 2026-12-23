@@ -12,7 +12,7 @@ const KEY_PREFIX = IS_PREVIEW ? 'preview-' : '';
 export const STORAGE_KEY = `${KEY_PREFIX}eas-cpg-tracker-v2`;
 export const REQUEST_TIMEOUT_MS = 20000;
 // The app's name, on every screen that shows it (tests check the pages and the manifest say the same).
-export const APP_NAME = 'Study and Skills Tracker';
+export const APP_NAME = 'Up to Scratch';
 // The screens visited in this tab, for Back and the "‹" links (screenTrail.js).
 export const SCREEN_TRAIL_KEY = `${KEY_PREFIX}cpg-screen-trail-v1`;
 // Set once someone opens a tracker other than the demo on this phone.

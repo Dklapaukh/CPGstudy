@@ -4,12 +4,12 @@ A phone-first web app for studying the EAS clinical practice guidelines: the gui
 and notes for each, five quizzes (Medicines quiz, Guideline quiz, Medicine test, Draw up the dose, Pick the
 guideline), mentor-run scenarios, a study streak, and progress saved in Supabase. People make their own account (email or
 Google) in the app; first visits open a demo that keeps nothing.
-Published at <https://dklapaukh.github.io/CPGstudy/>. Study aid only, not for clinical use.
+Published at <https://uptoscratch.org.nz/>. Study aid only, not for clinical use.
 
 A second page, the manager view, shows managers the progress of the people assigned
-to them: <https://dklapaukh.github.io/CPGstudy/manager.html> (see [docs/manager.md](docs/manager.md)). A third, the
+to them: <https://uptoscratch.org.nz/manager.html> (see [docs/manager.md](docs/manager.md)). A third, the
 editor page, lets editors change the quiz questions:
-<https://dklapaukh.github.io/CPGstudy/editor.html> (see [docs/editor.md](docs/editor.md)).
+<https://uptoscratch.org.nz/editor.html> (see [docs/editor.md](docs/editor.md)).
 
 Working rules, open items and next steps are in `NZCPG_study_app_improvement_plan.md`;
 each feature's decisions are at the end of its doc.

@@ -32,11 +32,7 @@ test('a first visit opens the demo tracker with a Make an account button', async
 test('Make an account asks for a name, an optional shift, then opens the new account', async () => {
   click($('.demo-banner [data-action="show-signup"]'));
   assert.ok($('#signup-name'));
-  assert.equal(
-    $('.cover h1').textContent,
-    'Study and Skills Tracker',
-    'named as the app is (UR-N)',
-  );
+  assert.equal($('.cover h1').textContent, 'Up to Scratch', 'named as the app is (UR-N)');
   assert.match($('.address-note summary').textContent, /supabase\.co address\.\s+Why\?/);
   assert.match($('.address-note p').textContent, /sign-in service/, 'Why? opens the rest');
   const toggle = $('#signup-password + .password-field__toggle');

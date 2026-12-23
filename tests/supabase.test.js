@@ -78,7 +78,7 @@ test('a session is renewed in its last minute, and refusals are named', () => {
   assert.equal(authErrorCode(400, { error_code: 'invalid_credentials' }), 'invalid_credentials');
   assert.equal(authErrorCode(429, null), 'over_request_rate_limit');
   assert.equal(authErrorCode(500, null), 'unknown');
-  const address = googleSignInAddress('https://dklapaukh.github.io/CPGstudy/', 'abc');
+  const address = googleSignInAddress('https://uptoscratch.org.nz/', 'abc');
   assert.match(address, /\/auth\/v1\/authorize\?provider=google&redirect_to=https%3A%2F%2F/);
   assert.match(address, /&code_challenge=abc&code_challenge_method=s256$/);
 });
@@ -130,9 +130,9 @@ test('asking the owner for a password reset needs a proper email first', () => {
 });
 
 test('the reset request names the account and gives the owner the steps', () => {
-  const managerUrl = 'https://dklapaukh.github.io/CPGstudy/manager.html';
+  const managerUrl = 'https://uptoscratch.org.nz/manager.html';
   const { subject, body } = passwordResetRequest('alex@example.com', managerUrl);
-  assert.equal(subject, 'Study and Skills Tracker: password reset for alex@example.com');
+  assert.equal(subject, 'Up to Scratch: password reset for alex@example.com');
   assert.match(body, /My account email is alex@example\.com/);
   assert.match(body, /should come from alex@example\.com/, 'the owner checks who sent it');
   assert.ok(body.includes(managerUrl), 'the manager page is linked');

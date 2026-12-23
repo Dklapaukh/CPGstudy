@@ -1,6 +1,6 @@
 # Manager view
 
-A separate page for managers: <https://dklapaukh.github.io/CPGstudy/manager.html>.
+A separate page for managers: <https://uptoscratch.org.nz/manager.html>.
 It uses the same guideline data and Supabase account as the study app and is published the same way.
 
 **What it shows**

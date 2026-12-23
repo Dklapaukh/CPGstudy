@@ -140,8 +140,8 @@ the copy script were removed. The Sheet is kept, unchanged, as a backup until 5 
 ## Google sign-in
 
 Google sign-in only comes back to the app if Supabase > Authentication > URL Configuration has
-Site URL `https://dklapaukh.github.io/CPGstudy/` (or that address under Redirect URLs). The preview
-also needs `https://dklapaukh.github.io/CPGstudy/preview/` under Redirect URLs.
+Site URL `https://uptoscratch.org.nz/` (or that address under Redirect URLs). The preview
+also needs `https://preview.uptoscratch.org.nz/` under Redirect URLs.
 
 **Copying the Sheet** (done at the switch-over; the script, `scripts/sheet-to-supabase.js`, was
 removed with SB-P and is in git history).

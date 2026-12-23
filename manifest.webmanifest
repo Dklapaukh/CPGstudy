@@ -1,6 +1,6 @@
 {
-  "name": "Study and Skills Tracker",
-  "short_name": "Study + Skills",
+  "name": "Up to Scratch",
+  "short_name": "Up to Scratch",
   "description": "Study the EAS Clinical Practice Guidelines and log your skills.",
   "start_url": "./#activities",
   "scope": "./",
