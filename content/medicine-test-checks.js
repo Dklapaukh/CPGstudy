@@ -424,21 +424,17 @@ const contraindications = [
   },
   {
     point: 'Heart rate less than 40/minute.',
-    notFor: [
-      { medicines: [...SLOWS_HEART, ...GTN], why: 'They can make a slow heart rate worse.' },
-    ],
+    notFor: [{ medicines: SLOWS_HEART, why: 'They can make a slow heart rate worse.' }],
   },
   {
     point: 'Heart rate greater than 150/minute.',
-    notFor: [
-      { medicines: ['Adrenaline', 'Atropine', ...GTN], why: 'They speed the heart up further.' },
-    ],
+    notFor: [{ medicines: ['Adrenaline', 'Atropine'], why: 'They speed the heart up further.' }],
   },
   {
     point: 'Ventricular tachycardia.',
     notFor: [
       {
-        medicines: ['Adenosine', 'Adrenaline', 'Atropine', ...GTN],
+        medicines: ['Adenosine', 'Adrenaline', 'Atropine'],
         why: 'They are not for VT, or can make it worse.',
       },
       { medicines: ['Amiodarone'], why: 'Two kinds of VT are contraindications on its page.' },
