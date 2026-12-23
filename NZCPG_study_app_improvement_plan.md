@@ -76,8 +76,12 @@ creating test accounts there and removes them afterwards.
 - R7 No AI in the running app: none found 23 Dec 2026; add a check that keeps it so.
 - R8 Recovery: restore a backup of the database somewhere separate; go back a version without losing data.
 - R9 Easy improvements noticed in R1 to R8, for the owner to choose from.
+- R10 Outside auditor: a fresh agent given only the preview, `privacy.html` and the code, not this plan, the
+  docs' decisions, earlier chats or the findings of R1 to R9. It uses the app as a newcomer, then audits it for
+  privacy, security, clinical safety and quality, with evidence for each finding. It changes nothing. Claude
+  checks each finding, then merges the two lists, marking what only the auditor found and any disagreement.
 
-**Tests (T1 to T6 must pass before Cloudflare; T7 to T10 may leave small faults for later)**
+**Tests (T1 to T6 and T11 must pass before Cloudflare; T7 to T10 may leave small faults for later)**
 
 - T1 `npm run check` passes on `dev` (Claude).
 - T2 Every dose and answer in Draw up the dose, the Medicines quiz and the Medicine test against the guideline
@@ -94,6 +98,11 @@ creating test accounts there and removes them afterwards.
 - T8 A newcomer does three tasks unaided while the owner watches (owner).
 - T9 iPhone and Android: push and syringe gestures, Back, large text, dark mode (owner; 8.4 items 2, 44, 47).
 - T10 Screen reader, contrast, less motion (Claude first, then the owner on a phone).
+- T11 Edge cases, must pass: a second fresh agent tries to break the fixed app on a local copy with a stand-in
+  database: empty, very long and odd text (macrons, emoji), double taps, Back halfway through, a full phone, a
+  wrong clock, midnight and daylight saving, a sign-in that runs out, two tabs, an update arriving mid-quiz, a
+  guideline removed while in someone's list, a linked person deleting their account. Each real fault gets an
+  automated test.
 
 **At the new address (N)**: Google sign-in, sign-up emails, shift reminders, the Home Screen icon, opening offline,
 updates arriving, and only the app's files being public.
