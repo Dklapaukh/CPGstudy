@@ -12,7 +12,7 @@ import { copyFor, offerId, recordFromShared } from './sharedJobs.js';
 import { peopleFrom, hasAccount } from './skillPeople.js';
 import { wasOffered } from './skillsLog.js';
 import { startDraft, editEntry, editableFromRecord } from './skillsLogState.js';
-import { putInOutbox, sendOutbox, isInOutbox } from './sharedOutbox.js';
+import { putInOutbox, sendOutbox, isInOutbox, wasRefused } from './sharedOutbox.js';
 import { MESSAGES, SKILL_LOG_ENTRY_PREFIX } from './constants.js';
 
 // How much of an offer's id its entry's id keeps, under the database's 40 letters.
@@ -91,11 +91,19 @@ export async function offerSavedJob({ entryId, record, before }) {
     before.filter((person) => !onJob.some((kept) => kept.id === person.id)),
   );
   await sendOutbox(me);
-  const names = onJob
-    .filter((person) => isInOutbox(me, offerKey(offerId(entryId, person))))
-    .map((person) => person.name || 'them')
-    .join(' or ');
-  return names ? `It couldn’t reach ${names} yet: it goes to them once there is signal.` : '';
+  const namesOf = (isWanted) =>
+    onJob
+      .filter((person) => isWanted(offerKey(offerId(entryId, person))))
+      .map((person) => person.name || 'them')
+      .join(' or ');
+  const waiting = namesOf((key) => isInOutbox(me, key));
+  const refused = namesOf(wasRefused);
+  return [
+    waiting && `It couldn’t reach ${waiting} yet: it goes to them once there is signal.`,
+    refused && `It couldn’t be shared with ${refused}: their account may have been deleted.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 /** Takes back an entry's offers to `people`, if not answered yet; once there is signal when offline. */

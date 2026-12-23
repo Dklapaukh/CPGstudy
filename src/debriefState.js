@@ -10,6 +10,7 @@ import { state } from './state.js';
 import {
   readAllRows,
   changeRows,
+  addRowOnce,
   changeItemIfSame,
   ItemChangedError,
   callDatabaseFunction,
@@ -26,9 +27,8 @@ import {
   patientOf,
   emptyPatient,
   medicineForForm,
-  linkedGuidelineIds,
-  guidelineFlags,
-  learnGuidelineIds,
+  savedGuidelines,
+  savedLearnIds,
   newLearnIds,
   doseLevel,
   addNewToLearn,
@@ -57,7 +57,6 @@ const LINKS_ADDRESS = 'rpc/my_mentor_links?select=person,name,relation&order=nam
 const ITEM_FIELDS = 'id,kind,mentor_id,mentee_id,body,done,created_by,updated_by,updated_at';
 // Coming back to the Skills home reads the debriefs again, at most this often.
 const RESYNC_AFTER_MS = 60 * 1000;
-const ALREADY_THERE_STATUS = 409; // the database has a row with this id
 const UNNAMED = 'your mentoring partner';
 
 export const DEBRIEF_MESSAGES = {
@@ -81,9 +80,10 @@ const itemAddress = (id) => `mentoring_items?id=eq.${encodeURIComponent(id)}`;
 /**
  * Opens the form for the debrief named in `address` (SK-AK): a new one for the pair, or a saved
  * one as this person sees it, with their patient details from this phone. Resolves '' once the
- * draft is ready, or a message saying why it could not open.
+ * draft is ready, or a message saying why it could not open. `isWanted` tells, once it is read,
+ * whether the person is still waiting for it; if not, nothing they have open is touched (T11).
  */
-export async function openDebrief(address) {
+export async function openDebrief(address, isWanted = () => true) {
   const parts = parseDebriefAddress(address);
   if (!parts) return MESSAGES.GENERIC_ERROR;
   if (!state.isAccount) return DEBRIEF_MESSAGES.NEEDS_ACCOUNT;
@@ -103,6 +103,7 @@ export async function openDebrief(address) {
   } catch (error) {
     return debriefFailure(error);
   }
+  if (!isWanted()) return '';
   const pair = { mentor_id: mentorId, mentee_id: menteeId };
   const side = sideOf(pair, me);
   const other = side === 'mentor' ? menteeId : mentorId;
@@ -212,8 +213,8 @@ export function stopDebriefing(draft) {
 /** The body the draft saves, and whether it differs from the debrief as read. */
 function draftBody(draft) {
   const debrief = draft.debrief;
-  draft.guidelines = linkedGuidelineIds(draft).map((id) => ({ id, ...guidelineFlags(draft, id) }));
-  const learnGuidelines = learnGuidelineIds(draft);
+  const learnGuidelines = savedLearnIds(draft);
+  draft.guidelines = savedGuidelines(draft);
   const record = syncedRecord({ ...draft, skills: countedSkills(draft), learnGuidelines });
   const log = debriefLog(record, { writerSide: debrief.side, skills: draft.skills });
   const body = debriefBody(log, draft.debriefNotes);
@@ -275,7 +276,7 @@ export async function saveDebrief() {
       mentee_id: debrief.menteeId,
       kind: 'debrief',
     };
-    await addOrChangeItem({ ...row, body, done: isMentor }, me);
+    await addRowOnce('mentoring_items', row, { body, done: isMentor }, me);
     item = { ...row, body, done: isMentor, created_by: me, updated_by: me };
   } else if (changed || (isMentor && !debrief.confirmed)) {
     await changeItemIfSame(item, { body, done: isMentor }, me);
@@ -286,19 +287,8 @@ export async function saveDebrief() {
   savePatient(entryId, { ...draft.patient });
   await addToOthersLearn(draft, newLearnIds(draft));
   const missed = addNewToLearn(draft);
-  state.skillDraft = null;
+  if (state.skillDraft === draft) state.skillDraft = null; // another may be open by now (T11)
   return missed;
-}
-
-/** Adds the mentoring item `row`, or changes it when an earlier try did reach the database. */
-async function addOrChangeItem(row, me) {
-  try {
-    await changeRows('mentoring_items', 'POST', row, false, me);
-  } catch (error) {
-    if (error.status !== ALREADY_THERE_STATUS) throw error;
-    const { body, done } = row;
-    await changeRows(itemAddress(row.id), 'PATCH', { body, done }, false, me);
-  }
 }
 
 /** Deletes the open debrief for both people, and this person's entry made from it. */
@@ -310,7 +300,7 @@ export async function deleteDebrief() {
   const entryId = debriefEntryId(item.id);
   writeEntry(entryId, '');
   savePatient(entryId, null);
-  state.skillDraft = null;
+  if (state.skillDraft === draft) state.skillDraft = null;
 }
 
 /* ---------- Keeping the log in step with the debriefs ---------- */

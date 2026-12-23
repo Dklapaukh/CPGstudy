@@ -8,6 +8,7 @@ import {
   resetState,
   saveSession,
   clearSavedSession,
+  savedSessionData,
   markSignedInBefore,
   keepUnsentChanges,
   takeUnsentChanges,
@@ -147,6 +148,9 @@ export async function leaveOpenTracker() {
 
 /** Forgets the open tracker and everything loaded for it. */
 function clearOpenTracker() {
+  // Another window may have signed in to an account since: its unsent work is set aside (T11).
+  const saved = savedSessionData();
+  if (saved && saved.a && saved.c !== state.trackerKey) keepUnsentChanges(saved.c, saved.p);
   resetState();
   forgetMentoring();
   clearSavedSession();

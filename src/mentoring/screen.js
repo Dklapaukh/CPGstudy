@@ -27,6 +27,7 @@ import { syncNow } from '../sync.js';
 import {
   readAllRows,
   changeRows,
+  addRowOnce,
   changeItemIfSame,
   ItemChangedError,
   callDatabaseFunction,
@@ -82,6 +83,9 @@ const LEARN_MESSAGES = {
     `Nothing added to ${whose}: already there, or Learn next is full (${MAX_QUEUE_SIZE}).`,
   FAILED: 'That didn’t work. Check your signal and try again.',
 };
+
+const SPACE_GONE = (name) =>
+  `You and ${name} are no longer linked, so this can’t be saved. Copy anything you want to keep.`;
 
 const app = document.getElementById('app');
 
@@ -373,7 +377,8 @@ async function saveChange(work, form) {
   if (!result.ok) {
     if (form && !result.signedOut) {
       showFormSaving(form, false);
-      showProblemInPlace(form, result.message);
+      const hasGone = await hasSpaceGone(pair);
+      showProblemInPlace(form, hasGone ? SPACE_GONE(pair.other.name) : result.message);
       return false;
     }
     showFailure(result);
@@ -386,14 +391,33 @@ async function saveChange(work, form) {
   return true;
 }
 
+/** Whether the link behind `pair` has ended since it was read, as when the other person leaves. */
+async function hasSpaceGone(pair) {
+  const links = await attempt(readMentorLinks);
+  if (!links.ok) return false; // no signal: nothing more is known
+  return !pairsFromLinks(links.reply, state.account).some(({ key }) => key === pair.key);
+}
+
 const itemAddress = (id) => `mentoring_items?id=eq.${encodeURIComponent(id)}`;
 const findItem = (id) => state.items.find((item) => item.id === id);
 
-/** Adds a new item of `kind` with `body` to the open pair. */
+/**
+ * Adds a new item of `kind` with `body` to the open pair. The form keeps one id for it, so Save
+ * pressed again after a lost reply still makes one item (T11). A pair has one set of debrief
+ * headings, which the database itself sees to.
+ */
 function addItem(kind, body, form) {
   const { mentorId, menteeId } = currentPair();
-  const row = { mentor_id: mentorId, mentee_id: menteeId, kind, body };
-  return saveChange(() => changeRows('mentoring_items', 'POST', row, false, state.account), form);
+  const row = { mentor_id: mentorId, mentee_id: menteeId, kind };
+  if (kind === KIND.DEBRIEF_HEADINGS || !form) {
+    const work = () =>
+      changeRows('mentoring_items', 'POST', { ...row, body }, false, state.account);
+    return saveChange(work, form);
+  }
+  form.dataset.newId = form.dataset.newId || crypto.randomUUID();
+  const { newId: id } = form.dataset;
+  const work = () => addRowOnce('mentoring_items', { id, ...row }, { body }, state.account);
+  return saveChange(work, form);
 }
 
 /** Changes an item's fields (body, done). */
@@ -651,6 +675,9 @@ function dropFormLayer() {
   isLayerOpen = false;
   return closeLayer(FORM_LAYER);
 }
+
+/** Whether opening the app afresh now would lose something typed in the space (updateState.js). */
+export const hasMentoringTyping = () => isMentoringShowing() && hasTyping();
 
 /** Holds a history step from the first thing typed, so the phone's Back asks before it is lost. */
 function holdFormLayer() {

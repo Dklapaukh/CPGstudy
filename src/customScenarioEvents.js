@@ -79,15 +79,23 @@ function saveFailure(error) {
   return error instanceof DatabaseRefusedError ? MESSAGES.GENERIC_ERROR : MESSAGES.NO_SIGNAL;
 }
 
+// The scenario last sent and the id it was sent under: sent again unchanged after a lost reply, it is
+// the same one, already saved (T11).
+let lastSent = { text: '', id: '' };
+
 /**
  * Saves the scenario under a new id (a second id if the first is taken, however unlikely) and
  * resolves to it. Rejects with the last failure.
  */
 async function saveUnderNewId(scenario, suggested) {
+  const text = JSON.stringify([scenario, suggested]);
+  const isSentBefore = lastSent.text === text;
   for (let attempt = 1; ; attempt += 1) {
-    const id = customScenarioId(scenario.title, randomIdSuffix());
+    const isAgain = isSentBefore && attempt === 1;
+    const id = isAgain ? lastSent.id : customScenarioId(scenario.title, randomIdSuffix());
+    lastSent = { text, id };
     try {
-      await saveCustomScenario({ ...scenario, id }, suggested);
+      await saveCustomScenario({ ...scenario, id }, suggested, isAgain);
       return id;
     } catch (error) {
       if (attempt === 2 || !(error instanceof DatabaseRefusedError)) throw error;

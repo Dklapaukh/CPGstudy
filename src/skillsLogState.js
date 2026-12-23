@@ -129,6 +129,8 @@ export function startDraft({
 } = {}) {
   state.skillDraft = {
     entryId: '',
+    // Its id once saved, from the start: one entry even if two windows save the same draft (T11).
+    newId: newEntryId(Date.now(), Math.random),
     type,
     at: Date.now(),
     people: [], // the others on a Job or Simulation, [{ id, name }] (SK-AW, SK-BI)
@@ -198,6 +200,21 @@ export function editableFromRecord(draft, record) {
   });
 }
 
+/** What a draft would save, to tell whether anything in it has changed. */
+const draftText = (draft) => JSON.stringify([draftRecord(draft), draft.patient]);
+
+/** True when the open draft holds work that opening another entry would lose (T11). */
+export function hasUnfinishedDraft() {
+  const draft = state.skillDraft;
+  if (!draft) return false;
+  if (draft.openedText) return draftText(draft) !== draft.openedText;
+  const typed = [draft.notes, draft.lesson, ...Object.values(draft.patient)];
+  return draftHasContent(draft) || typed.some(Boolean);
+}
+
+/** Notes how the draft is as opened, so leaving it unchanged asks nothing. */
+export const noteDraftOpened = (draft) => (draft.openedText = draftText(draft));
+
 /** Opens a saved entry in the form. */
 export function editEntry(entryId) {
   const entry = logEntries().find((candidate) => candidate.entryId === entryId);
@@ -213,21 +230,32 @@ export function editEntry(entryId) {
     checkSent: entry.checkSent || 0,
     openedNote: state.entries[entryId].n, // to tell whether it changed while open (F33)
   });
+  noteDraftOpened(state.skillDraft);
   return true;
 }
 
-/** The guidelines the draft links: from its skills and medicines, then those added by hand. */
-export function linkedGuidelineIds(draft) {
+/** The ids the draft links: from its skills and medicines, then those added by hand. */
+function allLinkedIds(draft) {
   const fromSkills = draft.skills.map((item) => (listedSkill(item.id) || {}).guideline);
   const fromMeds = draft.meds.map((medicine) => medicine.guideline);
-  const ids = [...fromSkills, ...fromMeds, ...draft.extraGuidelines].filter(
-    (id) => id && guidelineById(id),
-  );
-  return [...new Set(ids)];
+  return [...new Set([...fromSkills, ...fromMeds, ...draft.extraGuidelines].filter(Boolean))];
 }
+
+/** The guidelines the draft links that still exist, to show. */
+export const linkedGuidelineIds = (draft) => allLinkedIds(draft).filter((id) => guidelineById(id));
 
 /** A used guideline's flags in the draft: { deviated, why }. */
 export const guidelineFlags = (draft, id) => draft.flags[id] || { deviated: false, why: '' };
+
+/**
+ * What saving keeps: every guideline with its flags, those an update has removed included, so
+ * changing an old entry never takes them out of its record (T11).
+ */
+export const savedGuidelines = (draft) =>
+  allLinkedIds(draft).map((id) => ({ id, ...guidelineFlags(draft, id) }));
+
+/** Every guideline to learn, as saving keeps them. */
+export const savedLearnIds = (draft) => [...new Set(draft.learnGuidelines)];
 
 /** The draft's guidelines to learn that still exist (SK-AL), in the order added. */
 export const learnGuidelineIds = (draft) =>
@@ -449,9 +477,12 @@ export function countedSkills(draft) {
 
 /** The draft as its entry keeps it (syncedRecord). */
 function draftRecord(draft) {
-  const guidelines = linkedGuidelineIds(draft).map((id) => ({ id, ...guidelineFlags(draft, id) }));
-  const learnGuidelines = learnGuidelineIds(draft);
-  return syncedRecord({ ...draft, guidelines, skills: countedSkills(draft), learnGuidelines });
+  return syncedRecord({
+    ...draft,
+    guidelines: savedGuidelines(draft),
+    skills: countedSkills(draft),
+    learnGuidelines: savedLearnIds(draft),
+  });
 }
 
 /** What the open entry holds now when it changed since the form was opened, else null (F33). */
@@ -497,7 +528,7 @@ export function tooLongText(draft, length = JSON.stringify(draftRecord(draft)).l
  */
 export function saveDraft() {
   const draft = state.skillDraft;
-  const entryId = draft.entryId || draft.offeredEntryId || newEntryId(Date.now(), Math.random);
+  const entryId = draft.entryId || draft.offeredEntryId || draft.newId;
   const record = draftRecord(draft);
   writeEntry(entryId, JSON.stringify(record));
   savePatient(entryId, draft.type === ENTRY_TYPE.JOB ? { ...draft.patient } : null);

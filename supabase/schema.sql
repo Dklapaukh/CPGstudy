@@ -468,6 +468,10 @@ begin
   select * into saved from public.entries e where e.user_id = person and e.id = entry_id for update;
   saved_record := private.try_json(saved.n);
   runs := case when jsonb_typeof(saved_record -> 'runs') = 'array' then saved_record -> 'runs' else '[]' end;
+  -- Sent again because the first reply was lost: already saved (T11).
+  if exists (select 1 from jsonb_array_elements(runs) r where r.value -> 'at' = run -> 'at') then
+    return;
+  end if;
   saved_count := greatest(
     coalesce(case when jsonb_typeof(saved_record -> 'count') = 'number' then (saved_record ->> 'count')::int end, 0),
     jsonb_array_length(runs)

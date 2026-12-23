@@ -255,6 +255,8 @@ await fails('ben', 'select add_mentee_run($1, $2, $3)', [ids.ann, 'bad id!', men
 for (const at of [1, 2, 3, 4]) {
   await as('ben', 'select add_mentee_run($1, $2, $3)', [ids.ann, 'netball', menteeRun(at)]);
 }
+// Sent again after a lost reply, a run is still one (T11).
+await as('ben', 'select add_mentee_run($1, $2, $3)', [ids.ann, 'netball', menteeRun(4)]);
 const saved = JSON.parse(
   (await as('ann', `select n from entries where id = 'scenario-run-netball'`))[0].n,
 );

@@ -140,7 +140,7 @@ export const MESSAGES = {
   ACCOUNT_EXISTS: 'There’s already an account with that email. Sign in with it instead.',
   CODE_NEEDED: 'Please type the code from the email: numbers only.',
   CODE_WRONG:
-    'That code didn’t work. Check the newest email, or tap “Send a new code”; a code lasts an hour.',
+    'That code didn’t work. Check the newest email, or tap “Send a new code”; a code lasts an hour. If it worked before, tap “Sign in”.',
   CODE_SENT_AGAIN: 'A new code is on its way. Only the newest one works.',
   EMAIL_NOT_CONFIRMED:
     'This email isn’t confirmed yet. Type the code we sent when you made the account, or send a new one.',
@@ -189,6 +189,9 @@ export const ACCOUNT_MESSAGES = {
   CHANGED: 'Your password has been changed. Your other phones will ask you to sign in again.',
   WRONG_PASSWORD: 'That isn’t your password now. Please check it.',
   SAME_PASSWORD: 'That is the password you already have. Please choose a different one.',
+  // The change was sent and no answer came, so either password may be the right one (T11).
+  MAY_HAVE_CHANGED:
+    'The signal dropped, so your password may or may not have changed. Try the new one first next time you sign in.',
   COLLECTING: 'Collecting your data…',
   DOWNLOADED: 'Saved to your downloads as “My study data”. Keep it somewhere private.',
   NOT_COLLECTED:
@@ -752,6 +755,20 @@ export const ENTRY_CHANGED_QUESTION = (wasDeleted) => ({
   keepLabel: 'Don’t save yet',
   goLabel: 'Save this version',
 });
+// Asked before "Update now" opens the app afresh over a round or something typed (T11).
+export const UPDATE_NOW_QUESTION = {
+  question: 'Update now?',
+  detail: 'You are in the middle of something that isn’t saved. Updating starts it again.',
+  keepLabel: 'Finish first',
+  goLabel: 'Update now',
+};
+// Asked before another entry takes the place of an unfinished one (T11).
+export const UNFINISHED_ENTRY_QUESTION = {
+  question: 'You have an unfinished entry',
+  detail: 'Opening another one now loses what you have written in it.',
+  keepLabel: 'Finish that one first',
+  goLabel: 'Open the other one',
+};
 export const PATIENTS_CLEAR_QUESTION = {
   question: 'Clear all patient details?',
   detail:

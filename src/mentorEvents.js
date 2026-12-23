@@ -12,6 +12,7 @@ import {
   callDatabaseFunction,
   readAllRows,
   changeRows,
+  addRowOnce,
   SignedOutError,
   DatabaseRefusedError,
 } from './supabaseData.js';
@@ -190,17 +191,13 @@ export function mentorLinks() {
 /**
  * Sends a skills-log entry to a mentor to confirm (SK-AE): a skill_check item in the pair's
  * mentoring space holding only what `body` gives (the date, type, role and each skill's name
- * and level; never the patient). Rejects when it fails.
+ * and level; never the patient). `id` is the request's own, so one sent twice is still one.
+ * Rejects when it fails.
  */
-export function sendSkillCheck(mentor, body) {
+export function sendSkillCheck(mentor, body, id) {
   const me = state.trackerKey;
-  return changeRows(
-    'mentoring_items',
-    'POST',
-    { mentor_id: mentor, mentee_id: me, kind: 'skill_check', body },
-    false,
-    me,
-  );
+  const row = { id, mentor_id: mentor, mentee_id: me, kind: 'skill_check' };
+  return addRowOnce('mentoring_items', row, { body }, me);
 }
 
 /**

@@ -180,6 +180,19 @@ export async function sendCodeAgain(email) {
   return status === 200 ? { ok: true } : { ok: false, error: authErrorCode(status, reply) };
 }
 
+/** Gives the account signed in with `accessToken` a password. Throws when no answer comes. */
+export async function setPassword(password, accessToken) {
+  const { status, reply } = await authRequest('user', { password }, accessToken, { method: 'PUT' });
+  return status === 200 ? { ok: true } : { ok: false, error: authErrorCode(status, reply) };
+}
+
+/** After a change whose answer was lost: whether the new password works, or 'unsure' (T11). */
+async function passwordNowWorks(email, password) {
+  const unsure = { ok: false, error: 'unsure' };
+  const signedIn = await signInWithPassword(email, password).catch(() => unsure);
+  return signedIn.ok ? signedIn : unsure;
+}
+
 /**
  * Changes the password of the account signed in with `email`, once `current` is checked by signing
  * in with it. Its other sign-ins end. Returns { ok } or { ok: false, error }. Throws when offline.
@@ -188,10 +201,8 @@ export async function changePassword(email, current, next) {
   const signedIn = await signInWithPassword(email, current);
   if (!signedIn.ok) return signedIn;
   const { accessToken } = signedIn.session;
-  const { status, reply } = await authRequest('user', { password: next }, accessToken, {
-    method: 'PUT',
-  });
-  if (status !== 200) return { ok: false, error: authErrorCode(status, reply) };
+  const changed = await setPassword(next, accessToken).catch(() => passwordNowWorks(email, next));
+  if (!changed.ok) return changed;
   await authRequest('logout?scope=others', {}, accessToken).catch(() => {
     // Offline just now: the other phones stay signed in, and the password is changed all the same.
   });

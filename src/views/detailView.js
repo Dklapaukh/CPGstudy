@@ -337,14 +337,25 @@ export function showNotesArea(isOpen) {
   prompt.hidden = open;
 }
 
+// While a word is being composed (predictive text), the box must not be changed.
+let isComposing = false;
+document.addEventListener('compositionstart', () => (isComposing = true));
+document.addEventListener('compositionend', () => (isComposing = false));
+
 /** Re-reads the open guideline from the state after new data arrived from the server. */
 export function refreshDetailFromState() {
   const entry = state.entries[state.currentGuideline.id] || {};
   showSelectedStatus(entry.s || STATUS.INCOMPLETE);
   const notes = byId('notes-input');
-  // Never overwrite notes the person is typing right now.
-  if (notes && document.activeElement !== notes) {
+  const isWriting = document.activeElement === notes;
+  if (notes && !(isWriting && isComposing) && notes.value !== (entry.n || '')) {
+    // Every letter is saved as it is typed, so what the state has includes them. The box is brought
+    // up to date even with the cursor in it, or the next letter would undo the other phone's (T11).
+    const { selectionStart, selectionEnd } = notes;
     notes.value = entry.n || '';
+    if (isWriting) notes.setSelectionRange(selectionStart, selectionEnd);
+  }
+  if (notes && !isWriting) {
     showNotesArea(false);
     app.querySelector('.save-hint').hidden = !notes.value;
   }

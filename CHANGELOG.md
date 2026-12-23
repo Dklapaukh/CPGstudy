@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Edge cases: an unfinished entry is never lost without asking, a slow debrief never takes over the screen, trying
+  again after a lost reply saves once, one refused share no longer blocks the rest, and nine smaller ones (T11).
 - 2026-12-23: Every dose checked against the guidelines: doses for one situation now say which (adrenaline 3 mg and 5 mg are only
   for arrest from anaphylaxis), and a medicine's second dose is never marked wrong (T2).
 - 2026-12-23: Making an account with an email can ask for a code sent to it, once emails are switched on in Supabase (F7);

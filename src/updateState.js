@@ -99,8 +99,12 @@ function newVersionKept(worker) {
  */
 async function isNewVersionReady(published) {
   if (!BUILD || !published.build) return hasNewerGuidelines(published);
-  if (published.build === BUILD) return false;
   const worker = pageWorker();
+  if (published.build === BUILD) {
+    // Still told, so it forgets a version that has since been taken back (T11).
+    if (worker) newVersionKept(worker);
+    return false;
+  }
   return worker ? newVersionKept(worker) : true;
 }
 
@@ -110,8 +114,9 @@ const hasNewerGuidelines = (published) =>
 /** Checks for a new version, at most once a minute. Called on open and on return to the app. */
 export async function checkForUpdate() {
   const now = Date.now();
-  if (state.updateCheckInProgress || now - state.lastUpdateCheckAt < UPDATE_CHECK_MIN_INTERVAL_MS)
-    return;
+  const sinceLast = now - state.lastUpdateCheckAt; // below 0 when the phone's clock was put back
+  if (sinceLast >= 0 && sinceLast < UPDATE_CHECK_MIN_INTERVAL_MS) return;
+  if (state.updateCheckInProgress) return;
   state.updateCheckInProgress = true;
   const published = await fetchPublishedVersion();
   if (published) {

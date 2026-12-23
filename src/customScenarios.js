@@ -7,7 +7,12 @@
  * Depends on state.js, supabaseData.js, scenarioEdits.js, guidelines.js and constants.js.
  */
 import { state } from './state.js';
-import { readAllRows, changeRows, callDatabaseFunction } from './supabaseData.js';
+import {
+  readAllRows,
+  changeRows,
+  callDatabaseFunction,
+  ALREADY_THERE_STATUS,
+} from './supabaseData.js';
 import { cleanAddedScenario, newScenarioId } from './scenarioEdits.js';
 import { guidelineById } from './guidelines.js';
 import { CUSTOM_SCENARIOS_KEY, SCENARIO_RUN_ENTRY_PREFIX } from './constants.js';
@@ -125,14 +130,14 @@ export async function refreshCustomScenarios(bankIds) {
 }
 
 /** Saves a new scenario of this account (`suggested` for the bank) and keeps it here. */
-export async function saveCustomScenario(scenario, suggested) {
-  await changeRows(
-    'custom_scenarios',
-    'POST',
-    { id: scenario.id, scenario, suggested },
-    false,
-    state.trackerKey,
-  );
+export async function saveCustomScenario(scenario, suggested, isSentBefore = false) {
+  try {
+    const row = { id: scenario.id, scenario, suggested };
+    await changeRows('custom_scenarios', 'POST', row, false, state.trackerKey);
+  } catch (error) {
+    // Sent before and there already: only the reply was lost.
+    if (!isSentBefore || error.status !== ALREADY_THERE_STATUS) throw error;
+  }
   const record = customScenarios();
   keep({ ...record, mine: [{ scenario, suggested, status: 'new' }, ...record.mine] });
 }

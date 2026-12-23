@@ -7,7 +7,7 @@
  * Depends on state.js, supabaseAuth.js, accountForms.js, phoneStorage.js and the view.
  */
 import { state } from './state.js';
-import { confirmEmail, sendCodeAgain } from './supabaseAuth.js';
+import { confirmEmail, sendCodeAgain, setPassword } from './supabaseAuth.js';
 import { emailCodeProblem, authErrorMessage } from './accountForms.js';
 import { keepOnPhone, keptObject } from './phoneStorage.js';
 import { renderEmailCheck } from './views/emailCheckView.js';
@@ -22,6 +22,10 @@ function waitingSignup() {
 /** Forgets the sign-up that was waiting. */
 export const forgetWaitingSignup = () => keepOnPhone(SIGNUP_WAITING_KEY, null);
 
+// The password typed for the account waiting, while the app stays open. Made again with the same email
+// before it is confirmed, an account keeps its first password in Supabase: this one is then set.
+let typedPassword = '';
+
 /** Draws the code screen for `email`; `values` is { message, note, code }. */
 function showCodeScreen(email, values = {}) {
   state.screen = SCREEN.LOGIN;
@@ -32,9 +36,10 @@ function showCodeScreen(email, values = {}) {
 
 /**
  * Asks for the code sent to `email`. `signup` is the new account's { roster, level }, or null
- * when someone who never typed their code signs in.
+ * when someone who never typed their code signs in; `password` is the one just typed for it.
  */
-export function askForCode(email, signup, message) {
+export function askForCode(email, signup, message, password = '') {
+  typedPassword = password;
   keepOnPhone(SIGNUP_WAITING_KEY, JSON.stringify({ email, signup, at: Date.now() }));
   showCodeScreen(email, { message });
 }
@@ -67,6 +72,11 @@ export async function submitEmailCode(openAccount) {
     }
     const waiting = waitingSignup();
     forgetWaitingSignup();
+    if (typedPassword) {
+      // Refused when it is the password it has already, which is as wanted.
+      await setPassword(typedPassword, result.session.accessToken).catch(() => {});
+      typedPassword = '';
+    }
     await openAccount(result.session, waiting && waiting.signup);
   } catch {
     showCodeScreen(email, { message: MESSAGES.NO_SIGNAL, code });

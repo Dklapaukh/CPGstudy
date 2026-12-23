@@ -36,6 +36,7 @@ import {
   mentoringSubmit,
   mentoringInput,
   mentoringChange,
+  hasMentoringTyping,
 } from './mentoring/screen.js';
 import { listenForBackLinks, matchLayer, closeLayer, goBackTo } from './screenTrail.js';
 import { renderSkills } from './views/skillsView.js';
@@ -159,6 +160,7 @@ import { placesOf, glideFrom } from './views/glide.js';
 import { askFirst } from './askFirst.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
+  UPDATE_NOW_QUESTION,
   STATUS,
   MESSAGES,
   MARKED_ENTRY_PREFIX,
@@ -259,6 +261,17 @@ function undoStatus() {
   }
   showSelectedStatus(change.before.status);
   refreshQueueViews();
+}
+
+/** "Update now": asks first when opening the app afresh would lose something (T11). */
+async function updateNow() {
+  const hasRound =
+    guidelineQuizHasAnswers(state.guidelineQuiz) ||
+    medicineTestHasAnswers(state.medicineTest) ||
+    drawUpHasAnswers(state.drawUp) ||
+    sortQuizHasAnswers(state.sortQuiz);
+  if ((hasRound || hasMentoringTyping()) && !(await askFirst(UPDATE_NOW_QUESTION))) return;
+  applyUpdate();
 }
 
 /** "Add a note" was tapped (or Review marked with no note): opens the notes box and moves to it. */
@@ -406,6 +419,12 @@ function saveScenarioDebrief(button) {
   const scenario = scenarioById(button.dataset.id);
   if (!scenario) return;
   const run = readDebrief();
+  // Sent to someone else, a run is known by its time: pressed again after a lost reply, it keeps the
+  // first press's, so the database takes it once (T11).
+  if (isSavingByCode() || byId('scenario-run-for')?.value) {
+    button.dataset.at = button.dataset.at || run.at;
+    run.at = Number(button.dataset.at);
+  }
   if (isSavingByCode()) {
     saveRunByCodeFrom(button, scenario, run, showRunSaved);
     return;
@@ -1153,7 +1172,7 @@ export function attachEventListeners() {
 
   // The update banner sits outside the app container (see views/updateView.js).
   byId('update-banner').addEventListener('click', (event) => {
-    if (event.target.closest('[data-action="apply-update"]')) applyUpdate();
+    if (event.target.closest('[data-action="apply-update"]')) updateNow();
   });
 
   const reportFooter = byId('report-footer');

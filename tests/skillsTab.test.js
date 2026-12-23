@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { startFakeBrowser, fakeAccountDatabase } from './fakeSupabaseBrowser.js';
 import {
+  UNFINISHED_ENTRY_QUESTION,
   SIGNED_IN_BEFORE_KEY,
   SKILL_LOG_ENTRY_PREFIX,
   SKILL_PATIENTS_KEY,
@@ -70,6 +71,12 @@ async function tap(element) {
   assert.ok(element, 'the element to tap is on screen');
   click(element);
   await sleep(20);
+  // These tests leave entries half written; what is asked then is tested in edgeCases.test.js.
+  const question = $('.ask-first__question');
+  if (question && question.textContent === UNFINISHED_ENTRY_QUESTION.question) {
+    click($('.ask-first__go'));
+    await sleep(40);
+  }
 }
 
 /** Types into a box and fires input and change, as a person finishing typing would. */

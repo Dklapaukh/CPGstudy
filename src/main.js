@@ -4,8 +4,14 @@
  * Google sign-in (feature 25) that has just come back.
  * Depends on every other file in src/.
  */
-import { state, restoreSession, hasSignedInBefore, takeOtherWindowsWork } from './state.js';
-import { listenForFullPhone } from './phoneStorage.js';
+import {
+  state,
+  restoreSession,
+  hasSignedInBefore,
+  takeOtherWindowsWork,
+  saveSession,
+} from './state.js';
+import { listenForFullPhone, isPhoneFull, tryKeepingAgain } from './phoneStorage.js';
 import { ignoreSecondTaps } from './doubleTap.js';
 import { drawSaveWarning } from './saveWarning.js';
 import { keepDrafts } from './keptDrafts.js';
@@ -100,6 +106,10 @@ function startApp() {
   window.addEventListener('storage', followOtherWindow);
   setInterval(() => {
     if (document.hidden) return;
+    if (isPhoneFull()) {
+      saveSession();
+      tryKeepingAgain();
+    }
     redrawOnNewDay();
     syncNow();
   }, BACKGROUND_SYNC_INTERVAL_MS);

@@ -6,7 +6,7 @@
  * Depends on phoneStorage.js, supabaseData.js and constants.js.
  */
 import { keepOnPhone, keptObject } from './phoneStorage.js';
-import { callDatabaseFunction, isRefusedForGood } from './supabaseData.js';
+import { callDatabaseFunction, isRefusedForGood, DatabaseRefusedError } from './supabaseData.js';
 import { SHARED_OUTBOX_KEY } from './constants.js';
 
 /** What waits for `account`: { key: { name (the database function), args } }. */
@@ -22,6 +22,7 @@ function keepWaiting(account, waiting) {
 
 /** Puts a call to database function `name` in line to be sent, in place of any under `key`. */
 export function putInOutbox(account, key, name, args) {
+  refusedKeys.delete(key);
   keepWaiting(account, { ...waitingFor(account), [key]: { name, args } });
 }
 
@@ -30,6 +31,13 @@ export const isInOutbox = (account, key) => key in waitingFor(account);
 
 let sending = Promise.resolve(); // one at a time, so an offer and its taking back keep their order
 
+// The database's own rules said no: the other person's account has gone, say (T11).
+const NOT_ALLOWED_STATUS = 403;
+const refusedKeys = new Set(); // what was refused for good since the app opened
+
+/** True when what waited under `key` was refused for good, so it is no longer waiting. */
+export const wasRefused = (key) => refusedKeys.has(key);
+
 /** Sends one waiting call. Returns false when the database can't be reached now. */
 async function sendOne(account, key) {
   const call = waitingFor(account)[key];
@@ -37,8 +45,11 @@ async function sendOne(account, key) {
   try {
     await callDatabaseFunction(call.name, call.args, account);
   } catch (error) {
-    // Refused for good (the other person's account has gone, say): sending it again can't help.
-    if (!isRefusedForGood(error)) return false;
+    const isAnswered = error instanceof DatabaseRefusedError;
+    const isForGood = isRefusedForGood(error) || error.status === NOT_ALLOWED_STATUS;
+    // A database that answered but is busy keeps this one for later and still takes the others.
+    if (!isForGood) return isAnswered;
+    refusedKeys.add(key); // sending it again can't help
     console.warn('A shared job was refused', error);
   }
   const waiting = waitingFor(account);

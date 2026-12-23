@@ -141,6 +141,25 @@ export function changeRows(path, method, body, merge = false, userId) {
   return databaseRequest(path, { method, prefer, body, userId });
 }
 
+export const ALREADY_THERE_STATUS = 409; // the database has a row with this id
+
+/**
+ * Adds `row` ({ id, … }) once, however often it is sent: when an earlier try did reach the database
+ * and only its reply was lost, the row is changed to this version instead (F30, T11).
+ */
+export async function addRowOnce(table, row, changes, userId) {
+  try {
+    await changeRows(table, 'POST', { ...row, ...changes }, false, userId);
+  } catch (error) {
+    if (error.status !== ALREADY_THERE_STATUS) throw error;
+    const address = `${table}?id=eq.${encodeURIComponent(row.id)}&select=id`;
+    const options = { method: 'PATCH', prefer: 'return=representation', body: changes, userId };
+    const changed = await databaseRequest(address, options);
+    // No such row after all: it was refused for another reason, as when the link has ended.
+    if (Array.isArray(changed) && changed.length === 0) throw error;
+  }
+}
+
 /** Thrown when a shared mentoring item was changed or deleted since it was read (F33). */
 export class ItemChangedError extends Error {}
 

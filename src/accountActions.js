@@ -65,8 +65,10 @@ async function submitPasswordChange() {
 }
 
 /** Why the password was not changed; the wrong one now is said plainly. */
-const passwordRefusal = (code) =>
-  code === 'invalid_credentials' ? ACCOUNT_MESSAGES.WRONG_PASSWORD : authErrorMessage(code);
+const passwordRefusal = (code) => {
+  if (code === 'unsure') return ACCOUNT_MESSAGES.MAY_HAVE_CHANGED;
+  return code === 'invalid_credentials' ? ACCOUNT_MESSAGES.WRONG_PASSWORD : authErrorMessage(code);
+};
 
 /** Reads everything the database holds about account `me`. Rejects unless all of it could be read. */
 async function readMyData(me) {

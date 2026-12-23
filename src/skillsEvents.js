@@ -32,6 +32,8 @@ import {
   skillName,
   setDebriefPeople,
   lastSavedEntry,
+  hasUnfinishedDraft,
+  noteDraftOpened,
 } from './skillsLogState.js';
 import {
   loadCrewPeopleOnce,
@@ -82,6 +84,7 @@ import { getScenarioRuns } from './scenarioRunState.js';
 import { scenarioHref } from './views/scenarioMarkup.js';
 import { skillsList } from '../content/skills-log.js';
 import {
+  UNFINISHED_ENTRY_QUESTION,
   ENTRY_TYPE,
   APP_NAME,
   SKILLS_HASH,
@@ -100,6 +103,21 @@ const MENTORING_DEBRIEFS = '#mentoring/debriefs';
 function goTo(hash, render) {
   if (location.hash === `#${hash}`) render();
   else location.hash = hash;
+}
+
+/** True while this draft's form is on the screen: only then may a slow answer redraw or leave it. */
+const isFormOpen = (draft) => state.skillDraft === draft && location.hash === `#${SKILL_LOG_HASH}`;
+
+/**
+ * Opens another entry with `open`, asking first when that would lose an unfinished one (T11);
+ * "Finish that one first" goes to it.
+ */
+async function openInPlaceOfDraft(open) {
+  if (hasUnfinishedDraft() && !(await askFirst(UNFINISHED_ENTRY_QUESTION))) {
+    goTo(SKILL_LOG_HASH, renderSkillForm);
+    return;
+  }
+  open();
 }
 
 /** Leaves the form for the Skills screen it was opened from (its home or one of its pages). */
@@ -214,10 +232,15 @@ const changeTable = (change) => (element) => {
  */
 function openNewEntry(button) {
   const { type, skill } = button.dataset;
-  if (type || skill || !state.skillDraft || state.skillDraft.entryId) {
-    startDraft({ type: type || ENTRY_TYPE.JOB, skillIds: skill ? [skill] : [] });
+  if (!type && !skill && state.skillDraft && !state.skillDraft.entryId) {
+    goTo(SKILL_LOG_HASH, renderSkillForm);
+    return;
   }
-  goTo(SKILL_LOG_HASH, renderSkillForm);
+  openInPlaceOfDraft(() => {
+    startDraft({ type: type || ENTRY_TYPE.JOB, skillIds: skill ? [skill] : [] });
+    noteDraftOpened(state.skillDraft);
+    goTo(SKILL_LOG_HASH, renderSkillForm);
+  });
 }
 
 /**
@@ -228,7 +251,11 @@ function openNewEntry(button) {
  */
 function logScenario(button) {
   const scenario = scenarioById(button.dataset.id);
-  if (!scenario) return;
+  if (scenario) openInPlaceOfDraft(() => startFromScenario(scenario));
+}
+
+/** Starts and opens the Scenario entry for logScenario. */
+function startFromScenario(scenario) {
   const skillIds = skillsList
     .filter((skill) => !skill.situational && scenario.guidelines.includes(skill.guideline))
     .map((skill) => skill.id);
@@ -243,6 +270,7 @@ function logScenario(button) {
   const [run] = getScenarioRuns(scenario.id).runs;
   const struggled = run ? run.struggled : [];
   Object.assign(state.skillDraft, { learnGuidelines: [...struggled], savedLearn: [...struggled] });
+  noteDraftOpened(state.skillDraft);
   goTo(SKILL_LOG_HASH, renderSkillForm);
   window.scrollTo(0, 0);
 }
@@ -477,15 +505,18 @@ async function saveOpenDebrief(draft) {
   const from = draft.debrief.from;
   draft.message = '';
   showWorking('[data-action="skills-save"]', 'Saving…');
+  const { hash } = location;
+  const isStillHere = () => location.hash === hash && !state.skillDraft;
   let missed;
   try {
     missed = await saveDebrief();
   } catch (error) {
     draft.message = debriefFailure(error);
-    renderSkillForm();
+    if (isFormOpen(draft)) renderSkillForm();
     return;
   }
   resyncDebriefsSoon();
+  if (!isStillHere()) return; // they went on to something else while it was being saved (T11)
   if (from === 'skills') {
     state.skillsMessage = savedText(missed);
     leaveForm();
@@ -502,9 +533,10 @@ async function removeDebrief(draft) {
     await deleteDebrief();
   } catch (error) {
     draft.message = debriefFailure(error);
-    renderSkillForm();
+    if (isFormOpen(draft)) renderSkillForm();
     return;
   }
+  if (state.skillDraft || location.hash !== `#${SKILL_LOG_HASH}`) return; // gone on already
   if (from === 'skills') {
     state.skillsMessage = 'Debrief deleted.';
     leaveForm();
@@ -519,13 +551,22 @@ export async function openDebriefScreen(address) {
   const from = state.debriefFrom;
   state.debriefFrom = '';
   renderDebriefOpening();
-  const problem = await openDebrief(address);
+  const { hash } = location;
+  // On a slow signal the person may be somewhere else by the time it is read (T11).
+  const isWanted = () => location.hash === hash;
+  if (hasUnfinishedDraft() && !(await askFirst(UNFINISHED_ENTRY_QUESTION))) {
+    if (isWanted()) replaceScreen(`#${SKILL_LOG_HASH}`);
+    return;
+  }
+  const problem = await openDebrief(address, isWanted);
+  if (!isWanted()) return;
   if (problem) {
     state.skillsMessage = problem;
     replaceScreen(`#${SKILLS_HASH}`);
     return;
   }
   state.skillDraft.debrief.from = from || 'mentoring';
+  noteDraftOpened(state.skillDraft);
   replaceScreen(`#${SKILL_LOG_HASH}`);
 }
 
@@ -623,10 +664,11 @@ async function sendCheck(mentor) {
   Object.assign(draft, { message: '', isSending: true });
   showWorking('[data-action^="skills-check"]', 'Sending…');
   try {
-    await sendSkillCheck(mentor, checkBody(entry, skillName));
+    draft.checkId = draft.checkId || crypto.randomUUID(); // sent again, it is still one (T11)
+    await sendSkillCheck(mentor, checkBody(entry, skillName), draft.checkId);
   } catch (error) {
     Object.assign(draft, { message: skillCheckFailure(error), isSending: false });
-    renderSkillForm();
+    if (isFormOpen(draft)) renderSkillForm();
     return;
   }
   draft.isSending = false;
@@ -634,7 +676,7 @@ async function sendCheck(mentor) {
   markCheckSent(entry.entryId, time);
   const openedNote = state.entries[entry.entryId].n; // changed here, not elsewhere
   Object.assign(draft, { checkSent: time, choosingMentor: false, openedNote });
-  renderSkillForm();
+  if (isFormOpen(draft)) renderSkillForm();
 }
 
 /** "Ask your mentor to confirm": sends it to the one mentor, or lets the learner pick one. */
@@ -713,7 +755,11 @@ export const skillsClickActions = {
   'skills-edit': (button) => {
     const entry = logEntries().find((candidate) => candidate.entryId === button.dataset.entry);
     if (entry && entry.debrief) openEntryDebrief(entry);
-    else if (editEntry(button.dataset.entry)) goTo(SKILL_LOG_HASH, renderSkillForm);
+    else if (entry) {
+      openInPlaceOfDraft(() => {
+        if (editEntry(entry.entryId)) goTo(SKILL_LOG_HASH, renderSkillForm);
+      });
+    }
   },
   // The Skills home's ask for patient details from a debrief (SK-AK).
   'skills-debrief-skip': changeTracker((button) => {
@@ -745,12 +791,13 @@ export const skillsClickActions = {
   'skills-find-email': findEmail,
   'skills-invite': shareSignupLink,
   // A job someone logged with this person: check and add it, or not theirs.
-  'skills-offer-open': (button) => {
-    if (openOffer(button.dataset.offer)) {
+  'skills-offer-open': (button) =>
+    openInPlaceOfDraft(() => {
+      if (!openOffer(button.dataset.offer)) return;
+      noteDraftOpened(state.skillDraft);
       goTo(SKILL_LOG_HASH, renderSkillForm);
       window.scrollTo(0, 0);
-    }
-  },
+    }),
   'skills-offer-decline': changeTracker((button) => {
     answerOffer(button.dataset.offer, 'declined');
   }),

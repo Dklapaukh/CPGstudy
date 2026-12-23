@@ -223,8 +223,9 @@ async function submitEmailSignup() {
     const result = await signUpWithPassword(form.email, form.password, form.name);
     const signup = { ...form.shift, level: form.level };
     if (result.ok) await openSignedInAccount(result.session, signup);
-    else if (result.error === 'no_session') askForCode(form.email, signup);
-    else showSignup({ message: authErrorMessage(result.error), ...refill });
+    else if (result.error === 'no_session') {
+      askForCode(form.email, signup, '', form.password);
+    } else showSignup({ message: authErrorMessage(result.error), ...refill });
   } catch {
     showSignup({ message: MESSAGES.NO_SIGNAL, ...refill });
   }

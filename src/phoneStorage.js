@@ -3,7 +3,7 @@
  * (F31): whoever saves learns whether it was kept, and one warning shows on every screen while
  * anything is not. Depends on nothing.
  */
-const notKept = new Set(); // the storage names whose newest text could not be kept
+const notKept = new Map(); // storage names whose newest text could not be kept, and that text
 let whenChanged = () => {};
 
 /** True while something the app saved could not be kept on this phone. */
@@ -15,10 +15,10 @@ export function listenForFullPhone(listener) {
 }
 
 /** Records whether `name` was kept, telling the listener when that changes the warning. */
-function noteKept(name, isKept) {
+function noteKept(name, text, isKept) {
   const wasFull = isPhoneFull();
   if (isKept) notKept.delete(name);
-  else notKept.add(name);
+  else notKept.set(name, text);
   if (wasFull !== isPhoneFull()) whenChanged();
 }
 
@@ -31,9 +31,13 @@ export function keepOnPhone(name, text) {
   } catch {
     isKept = false; // full, or blocked by the browser: the listener shows the warning
   }
-  noteKept(name, isKept);
+  noteKept(name, text, isKept);
   return isKept;
 }
+
+/** Tries again to keep what a full phone could not, so the warning goes once there is room (T11). */
+export const tryKeepingAgain = () =>
+  [...notKept].forEach(([name, text]) => keepOnPhone(name, text));
 
 /** The JSON object kept under `name`, or {} when there is none or it can't be read. */
 export function keptObject(name) {
