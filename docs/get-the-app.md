@@ -1,0 +1,28 @@
+# Get the app (feature 40, planned)
+
+One button that installs the app from its website, so it feels like downloading an app. Starts straight
+after the release at the new address with the new name and logo (feature 39), and before the app is shared
+widely: an iPhone copies the name, icon and address when the app is added, so earlier installs keep the old ones.
+
+## The proposed flow
+
+- A first visit still lands on the demo.
+- **Android and computers:** Make an account, then a "Get the app" screen with one Install button (the
+  browser's `beforeinstallprompt`), which the person confirms. A browser without it shows its menu steps.
+- **iPhone and iPad:** "Get the app" comes before sign-up, with a picture guide to the current Safari steps:
+  Apple gives websites no install button, and Safari and the installed app do not share a sign-in. The
+  installed app opens on the demo with Make an account.
+- **Inside Facebook, Instagram and similar:** say to open the page in Safari or Chrome.
+- "Not now" always works; the button stays in Settings and hides once the app is installed.
+- Words: "Get the app" or "Install", not "Download".
+
+## Building it
+
+- One install guide only: replace the iPhone prompt in `src/pushSetup.js` and `src/views/reminderView.js`.
+- Add tests, then a short check for the owner on a real iPhone and Android, with Google sign-in from the
+  installed app.
+
+## Decisions
+
+- GA-A (owner, 24 Dec 2026): wants a single-button install from the website, without the app stores.
+- GA-B (Claude, 24 Dec 2026, for the owner to confirm before building): the flow above.

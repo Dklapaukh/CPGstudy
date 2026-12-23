@@ -90,6 +90,8 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
 | 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 (push the land up) on `dev` with the owner's notes built (DD-Z to DD-AB), waiting for the owner on the preview (8.4 item 47) |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-J, `docs/draw-up.md`); owner's notes built 23 Dec, waiting for the owner on the preview (8.4 item 44) |
+| 39   | New name, "Up to Scratch" (study and skills for paramedics), and a new logo; the rest of the look stays (HO-D, HO-E) | Name chosen 24 Dec 2026; logo to be designed in its own chat; both go out with the release |
+| 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Planned 24 Dec 2026; first thing after the release (section 13) |
 
 ### 8.2 Decisions
 
@@ -154,7 +156,7 @@ says it is done.
     (c) Supabase › cpg-study-app › Authentication › URL Configuration › Redirect URLs › Add URL: add
     `https://uptoscratch.org.nz/**` and `https://preview.uptoscratch.org.nz/**`. Leave the old ones and the Site URL.
     (d) console.cloud.google.com › the app's project › Google Auth Platform › Branding: App name `Up to Scratch`, Save.
-    After the release: Site URL to `https://uptoscratch.org.nz/`, then make the repo private (HO-E).
+    After the release: Site URL to `https://uptoscratch.org.nz/`, then make the repo private (HO-F).
 54. Done 24 Dec 2026: the owner said yes to all three; all are live (8.7).
 55. Dose questions only you can judge (T2): (a) adenosine, calcium chloride, levetiracetam, lignocaine IO, rocuronium and IV
     tranexamic acid are marked right only undiluted, but the guideline is silent (with item 44); (b) ketamine at 10 mg/ml for
@@ -877,7 +879,9 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 (1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BM), waiting for the
 owner (8.4 items 46 and 47). (2) The reviews, fixes and tests in 8.7,
 before any release: reviews done, the owner's choices and the fixes' progress are in 8.7; all seven groups of fixes are on `dev` and Claude's tests are done; the owner's are left. (3) Move hosting to Cloudflare and make the repo
-private, and check there. (4) Release (SK-BE).
+private, at `uptoscratch.org.nz` with the new name and logo (feature 39), and check there. (4) Release (SK-BE).
+(5) Straight after the release, before sharing the app widely: "Get the app" (feature 40). Claude raises it
+in the chat that does the release and gives the prompt for it.
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.

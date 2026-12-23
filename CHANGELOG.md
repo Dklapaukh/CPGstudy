@@ -8,6 +8,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 - 2026-12-24: The app is named "Up to Scratch"; publishing is set for uptoscratch.org.nz and preview.uptoscratch.org.nz.
 - 2026-12-24: Live: the adrenaline cardiac arrest card names arrest from anaphylaxis above 3 mg and 5 mg (T2), and a scenario
   run sent twice is saved once in the database. Only the app's files are published, so the preview opens offline (F8).
+- 2026-12-24: Plan: the new name and address (Up to Scratch, uptoscratch.org.nz), its logo (feature 39) and "Get the app"
+  straight after the release (feature 40, `docs/get-the-app.md`).
 - 2026-12-23: Edge cases: an unfinished entry is never lost without asking, a slow debrief never takes over the screen, trying
   again after a lost reply saves once, one refused share no longer blocks the rest, and nine smaller ones (T11).
 - 2026-12-23: Every dose checked against the guidelines: doses for one situation now say which (adrenaline 3 mg and 5 mg are only
