@@ -5,7 +5,7 @@
     <!-- Content Security Policy (feature 27, docs/security.md); the same in every page. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ntivdqtfkczabisjbzeh.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ntivdqtfkczabisjbzeh.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
     <title>Study and Skills Tracker: privacy</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,6 +13,7 @@
   </head>
   <body>
     <main class="page-padding">
+      <p><a href="./">‹ Back to the app</a></p>
       <h1>Privacy</h1>
       <p>
         The Study and Skills Tracker helps people study the New Zealand Clinical Procedures and
@@ -33,8 +34,19 @@
           and verbal scenario results, your study streak, and your shift roster and days off.
         </li>
         <li>
-          <strong>Who can see your progress:</strong> any mentors you add, and the managers of your
-          team.
+          <strong>Who can see your progress:</strong> the mentors you add, any mentor your manager
+          has linked to your team, and the managers of your team. They can see your marks, quiz
+          scores, verbal scenario ratings, Learn next list and when you last used the app, never
+          your notes or your skills log.
+        </li>
+        <li>
+          <strong>What others can add for you:</strong> a mentor can save a verbal scenario run to
+          your progress and add guidelines to your Learn next list; a manager can add guidelines to
+          Learn next and recommend verbal scenarios.
+        </li>
+        <li>
+          <strong>If you are an editor:</strong> your name is published in the app and its public
+          files beside the reviews and comments you make on verbal scenarios.
         </li>
         <li>
           <strong>Your skills log:</strong> the skills, medicines, guidelines and notes in each
@@ -61,8 +73,10 @@
         <li>
           <strong>Shift reminders:</strong> if you turn on the Guideline of the day reminder, the
           app keeps the notification address your browser gives it for each phone, and the day it
-          last sent one. It uses your roster to pick the time. Turning it off stops the reminders on
-          all your phones and removes the address of the phone you turn it off on.
+          last sent one. The message goes through your phone maker’s or browser’s notification
+          service (Apple, Google, Mozilla or Microsoft) and says only that today’s guideline is
+          waiting. It uses your roster to pick the time. Turning it off stops the reminders on all
+          your phones and removes the address of the phone you turn it off on.
         </li>
         <li>
           <strong>Verbal scenarios you write:</strong> kept with your account. Anyone you run one
@@ -93,24 +107,46 @@
       <ul>
         <li>It is kept so your progress is saved and works on all your devices.</li>
         <li>
-          You can see your own data. Mentors you add and your team's managers can see your progress,
-          but not change it. The app's owner can see what is in the database to fix problems.
+          You can see your own data. Mentors and your team's managers can see your progress and add
+          the things listed above, but not change your answers or notes. The app's owner can see
+          what is in the database to fix problems.
         </li>
-        <li>It is never sold, never used for advertising and never shared with anyone else.</li>
+        <li>
+          It is never sold, never used for advertising and never given to anyone except the
+          companies below, which run the app’s services. There is no AI in the app and nothing you
+          enter is sent to one.
+        </li>
       </ul>
 
       <h2>Where it is kept</h2>
       <p>
-        In a database run by Supabase, in Sydney, Australia. A backup from before the move is kept
-        in a Google Sheet until January 2027, then deleted. Your phone also keeps a copy so the app
-        works offline, and is the only place patient details are kept.
+        In a database run by Supabase, in Sydney, Australia. The app’s files come from GitHub Pages,
+        run by GitHub in the United States, which, like any website, sees your internet address when
+        you open the app. If you choose Continue with Google, Google handles that sign-in. The app’s
+        fonts are part of the app, so no other company is told that you opened it. A backup from
+        before the move is kept in a Google Sheet until January 2027, then deleted. Your phone also
+        keeps a copy so the app works offline, and is the only place patient details are kept.
       </p>
 
+      <h2>How long it is kept</h2>
+      <p>
+        Until you delete your account; nothing is deleted just because you have not used the app for
+        a while. Deleting your account removes everything above from the database at once, and the
+        patient details, half-written entries and unsent sharing kept for that account on the phone
+        you delete it from. Another phone keeps its own copy until you clear it there: use Clear
+        patient details in Settings on that phone first, then sign out. What you shared stays with
+        the people you shared it with: a job someone added to their own log is theirs. If you have a
+        mentoring space with someone, each of you can save a copy: you before you delete, and the
+        other person for 30 days afterwards, when their copy is deleted too.
+      </p>
       <h2>Your rights</h2>
       <p>
         Under the New Zealand Privacy Act 2020 you can ask to see what the app holds about you, to
-        correct it, or to delete your account and everything in it. Use the "Report a mistake or
-        request" button in the app to ask, or to raise any privacy question.
+        correct it, or to delete your account and everything in it. In Settings, under Account, you
+        can download your data, change your password and delete your account yourself. For anything
+        else, contact the app’s owner with the "Report a mistake or request" button in the app. If
+        you are not happy with the answer, you can complain to the Office of the Privacy
+        Commissioner (<a href="https://www.privacy.org.nz">privacy.org.nz</a>).
       </p>
     </main>
   </body>

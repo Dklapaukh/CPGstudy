@@ -4,6 +4,8 @@
  * caller. Depends on items.js, debriefLog.js and logic.js.
  */
 import { MAX_TEXT_LENGTH, MAX_TITLE_LENGTH } from './items.js';
+
+const MAX_ADDRESS_LENGTH = 480;
 import { escapeHtml } from '../logic.js';
 import { debriefAddress } from '../debriefLog.js';
 
@@ -48,7 +50,7 @@ export const textArea = (name, value, rows = 3) =>
 /** A one-line box named `name`; `extra` is ready-made attributes (for example a list). */
 export const textBox = (name, value, type = 'text', extra = '') =>
   `<input class="ms-input" name="${name}" type="${type}" value="${escapeHtml(value)}"
-    maxlength="${MAX_TITLE_LENGTH * 4}"${extra}>`;
+    maxlength="${type === 'url' ? MAX_ADDRESS_LENGTH : MAX_TITLE_LENGTH}"${extra}>`;
 
 /** A form's Save (or other) button, greyed while a change is being saved. */
 export const submitHtml = (label, isSaving, extra = '') =>

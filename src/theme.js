@@ -35,11 +35,6 @@ export const APPEARANCE = {
   },
 };
 
-// Downloaded only by a phone that chooses Easy read.
-const EASY_READ_FONT_URL =
-  'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap';
-const EASY_READ_LINK_ID = 'easy-read-font';
-
 // Choices made on this visit, so they hold until a reload where storage is blocked.
 const chosen = {};
 let followsPhone = false;
@@ -79,16 +74,6 @@ function followPhone() {
   phoneDarkQuery()?.addEventListener('change', applyTheme);
 }
 
-/** Adds the Easy read font's stylesheet to the page, once. */
-function loadEasyReadFont() {
-  if (document.getElementById(EASY_READ_LINK_ID)) return;
-  const link = document.createElement('link');
-  link.id = EASY_READ_LINK_ID;
-  link.rel = 'stylesheet';
-  link.href = EASY_READ_FONT_URL;
-  document.head.append(link);
-}
-
 /**
  * The Skills tab's trial look (SK-AP): one named in the address is kept on this phone; "default"
  * (or any other name) clears it. Empty when none is chosen.
@@ -120,5 +105,4 @@ export function applyTheme() {
   if (look) dataset.skillsLook = look;
   else delete dataset.skillsLook;
   followPhone();
-  if (font === 'easy') loadEasyReadFont();
 }

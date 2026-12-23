@@ -11,6 +11,7 @@ import {
   SCENARIO_LOADS,
   SCENARIO_HASH_PREFIX,
   RUN_FOR_MARKER,
+  APP_NAME,
 } from '../constants.js';
 import { chartSvg, CHART_KIND } from './chart.js';
 
@@ -25,12 +26,12 @@ const numberCells = (values) =>
   values.map((value) => `<td class="stats-table__number">${value}</td>`).join('');
 
 /** The green banner at the top of every screen: a Study app link, then any other buttons. */
-export function coverHtml(subtitle, buttonsHtml = '', pageName = 'Manager view') {
+export function coverHtml(subtitle, buttonsHtml = '', pageName = 'Manager page') {
   return `<header class="cover manager-cover">
     <div class="top-bar"><b class="tracker-label">${escapeHtml(pageName)}</b>
       <div class="top-bar__buttons">${STUDY_APP_LINK_HTML}${buttonsHtml}</div></div>
-    <h1>Emergency Ambulance Service</h1>
-    <p>Clinical Practice Guidelines</p>
+    <h1>${APP_NAME}</h1>
+    <p>EAS Clinical Practice Guidelines</p>
     <small>${escapeHtml(subtitle)}</small>
   </header>`;
 }

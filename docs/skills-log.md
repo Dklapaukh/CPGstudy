@@ -622,3 +622,5 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   the app". Claude: the capsule and open book of Activities and Mentoring, on those two headers only.
 - SK-BM (owner, 23 Dec 2026): the header stays charcoal and Mentoring turns teal (MS-AJ), so the two tabs are told apart
   (tried the other way round first, on the preview).
+- F26, F27 (Claude's list, agreed by the owner 23 Dec 2026): the form's "Guidelines to learn" is now called
+  "Add to Learn next" on screen, as the list it fills; the demo says an entry goes when the app closes.

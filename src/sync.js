@@ -68,13 +68,16 @@ function requeueOverLongNotes() {
 
 /** Updates every save indicator on the screen. */
 export function updateSyncStatus() {
-  const text = syncStatusText({
-    lastSyncFailed: state.lastSyncFailed,
-    isOnline: navigator.onLine,
-    pendingCount: pendingCount(),
-    unsendableCount: pendingCount() - sendableIds().length - refusedIds().length,
-    refusedCount: refusedIds().length,
-  });
+  // The demo keeps nothing, so it never says "Saved" (F27).
+  const text = !state.isAccount
+    ? MESSAGES.DEMO_NOT_KEPT
+    : syncStatusText({
+        lastSyncFailed: state.lastSyncFailed,
+        isOnline: navigator.onLine,
+        pendingCount: pendingCount(),
+        unsendableCount: pendingCount() - sendableIds().length - refusedIds().length,
+        refusedCount: refusedIds().length,
+      });
   document.querySelectorAll('.sync-status').forEach((element) => {
     element.textContent = text;
   });

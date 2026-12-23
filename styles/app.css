@@ -77,6 +77,46 @@ html {
 :root[data-text-size='large'] {
   font-size: 115%;
 }
+/*
+ * Fonts, kept in the app so no other company sees who opens it (F9). A phone downloads only those
+ * it uses: "latin-ext" holds macrons. Licence: fonts/LICENSE.txt.
+ */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* Font (Settings > Appearance). */
 :root {
   --font-phone: system-ui, -apple-system, Roboto, 'Helvetica Neue', 'Segoe UI', sans-serif;
@@ -4648,6 +4688,24 @@ button.line-sheet__grip:active {
 }
 
 /* Demo tracker banner and Make an account (self sign-up) */
+.box-full-note {
+  margin: 0.3rem 0 0;
+  color: var(--colour-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.study-only,
+.privacy-link {
+  margin: 1.2rem 0 0;
+  color: var(--colour-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.privacy-link a {
+  display: inline-block;
+  padding: 0.8rem 0;
+  color: inherit;
+}
 .demo-banner {
   background: var(--colour-green-soft);
   border-radius: 8px;
@@ -4966,6 +5024,9 @@ ul.sort-piece__text {
 .syringe__marks path {
   stroke: var(--colour-text);
   stroke-width: 1.5;
+}
+.syringe__marks--fine path {
+  stroke-width: 0.7;
 }
 .syringe__marks text {
   fill: var(--colour-text);

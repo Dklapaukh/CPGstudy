@@ -17,6 +17,7 @@
  * scenarioLogic.js, scenarioRunState.js, customScenarios.js, runCodes.js, scenarioMarkup.js,
  * customScenarioView.js and templates.js.
  */
+import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { guidelineById } from '../guidelines.js';
@@ -201,7 +202,7 @@ export function renderScenarioList() {
     <div class="scenario-level-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
       aria-valuenow="${percent}" aria-label="${escapeHtml(levelName(level))} progress"><span
       style="width: ${percent}%"></span></div>
-    ${recommendedHtml()}${upNext}${doneFold}${progressHtml()}${yourOwnHtml()}${runCodeCardHtml()}</div>
+    ${recommendedHtml()}${upNext}${doneFold}${progressHtml()}${yourOwnHtml()}${runCodeCardHtml()}${studyOnlyHtml()}</div>
     ${activityTabBarHtml(false)}`;
 }
 
@@ -531,7 +532,7 @@ export function renderScenario(scenario) {
     ${debriefsHtml(scenario)}${finish}
     <p class="scenario-queue-message" id="scenario-queue-message" role="status">${
       logged ? 'Saved to your skills log.' : ''
-    }</p></div>`;
+    }</p>${studyOnlyHtml()}</div>`;
   if (draft) fillFinishForm(draft);
   if (logged) document.getElementById('scenario-what-next').scrollIntoView?.({ block: 'center' });
 }

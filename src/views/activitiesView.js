@@ -5,6 +5,7 @@
  * Drawn from the state. Depends on quizState.js, todayStudy.js, guidelines.js, logic.js,
  * guidelineOfDayCard.js, templates.js and tabBar.js.
  */
+import { demoBannerHtml } from './demoBanner.js';
 import { currentStudyPlan } from '../quizState.js';
 import { todayStudy, TODAY_STUDY } from '../todayStudy.js';
 import { guidelineById } from '../guidelines.js';
@@ -154,7 +155,7 @@ function todayStudyHtml() {
 /** Draws the Activities home with its tab bar. */
 export function renderActivities() {
   const rows = quizRows().map(activityRowHtml).join('');
-  app.innerHTML = `<header class="home-header">${topBarHtml()}</header>
+  app.innerHTML = `${demoBannerHtml()}<header class="home-header">${topBarHtml()}</header>
     <div class="page-padding activities-screen"><h1 class="visually-hidden">Activities</h1>
     ${guidelineOfDayHtml() || todayStudyHtml()}
     <div class="activity-list">${rows}${jobsHtml()}</div>

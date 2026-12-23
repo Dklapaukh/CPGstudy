@@ -42,7 +42,7 @@ import {
   answerOffer,
 } from './sharedJobsState.js';
 import { checkBody } from './skillChecks.js';
-import { identifierReason, isListOpen } from './skillsLog.js';
+import { identifierReason, isListOpen, entryDateProblem } from './skillsLog.js';
 import {
   ME,
   PART,
@@ -397,11 +397,15 @@ function showWorking(selector, text) {
   });
 }
 
+/** "Saved.", or on the demo that it is not (F27). */
+const savedLine = () =>
+  state.isAccount ? 'Saved.' : 'Added to the demo. It’s gone when you close the app.';
+
 /** The line after a save: it says "Saved." only when this phone kept it (F31). */
 function savedText(missed) {
   const saved = isPhoneFull()
     ? 'Not kept on this phone: its storage is full. Keep the app open until the entry has been sent, and free up some space. Patient details may be lost.'
-    : 'Saved.';
+    : savedLine();
   return missed
     ? `${saved} Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
     : saved;
@@ -429,6 +433,11 @@ async function checkAndSave(draft) {
       draft.type === ENTRY_TYPE.JOB
         ? 'Add a skill, a medicine, a guideline or a debrief first.'
         : 'Add a skill, a medicine or a guideline first.';
+    renderSkillForm();
+    return;
+  }
+  draft.message = entryDateProblem(draft.at);
+  if (draft.message) {
     renderSkillForm();
     return;
   }
@@ -860,7 +869,7 @@ export function skillsChange(target) {
   const changes = {
     'skills-date': () => {
       const time = new Date(target.value).getTime();
-      if (!Number.isNaN(time)) draft.at = time;
+      draft.at = time; // NaN when emptied: Save asks for it
     },
   };
   const change = changes[target.id];

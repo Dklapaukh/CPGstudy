@@ -14,24 +14,22 @@ import { cardForLevel } from './practiceLevels.js';
 
 export const MIXED_ROUND_SIZE = 10;
 
-// The syringes on the shelf, in ml (DU-I).
-export const SYRINGE_SIZES = [1, 3, 5, 10, 20, 50];
+// The syringes on the shelf by size in ml, with the marks real ones have (DU-I, F25): `every` ml a
+// line, and how many lines apart the labels can be, the best first. A 10 ml syringe comes in two kinds.
+const REAL_MARKS = {
+  1: [{ every: 0.01, labels: [10, 20] }],
+  3: [{ every: 0.1, labels: [5, 10] }],
+  5: [{ every: 0.2, labels: [5] }],
+  10: [
+    { every: 0.2, labels: [5, 10] },
+    { every: 0.5, labels: [2, 4] },
+  ],
+  20: [{ every: 1, labels: [5] }],
+  50: [{ every: 1, labels: [10] }],
+};
+export const SYRINGE_SIZES = Object.keys(REAL_MARKS).map(Number);
 const SIZES_PER_DOSE = 2;
 
-// The steps between marks: these digits at any power of ten, each with how many marks apart the
-// labels can be, the best first.
-const STEP_SHAPES = [
-  { digits: 1, labels: [5, 2] },
-  { digits: 1.25, labels: [4, 5] },
-  { digits: 2, labels: [5, 2] },
-  { digits: 2.5, labels: [4, 2] },
-  { digits: 5, labels: [2, 5] },
-];
-// Only for a syringe that none of the usual steps fit (Droperidol 0.625 mg/ml).
-const SPARE_SHAPES = [{ digits: 6.25, labels: [2] }];
-const STEP_POWERS = [-3, -2, -1, 0, 1, 2];
-// More marks than this in a barrel are too tight for a thumb; fewer say too much.
-const MARKS = { MIN: 10, MAX: 25 };
 // The answer is at least this many marks along.
 const MIN_ANSWER_MARKS = 2;
 const MAX_LABEL_LENGTH = 5;
@@ -110,38 +108,38 @@ export function dosePatients(dose) {
 
 /* ---------- The syringe's marks ---------- */
 
-/** The marks one step apart that fill a syringe exactly, with the amount on one, or null. */
-function scaleFor(amount, size, full, step, labels) {
-  const count = exact(full / step);
+/** True when every label `labelEvery` marks apart is short enough to print beside the barrel. */
+function areLabelsShort(step, count, labelEvery) {
+  for (let mark = labelEvery; mark <= count; mark += labelEvery) {
+    if (String(exact(mark * step)).length > MAX_LABEL_LENGTH) return false;
+  }
+  return true;
+}
+
+/** One kind of real syringe marked in the dose, with the amount on a mark, or null. */
+function scaleFor(amount, size, strength, { every, labels }) {
+  const step = exact(every * strength);
+  const count = Math.round(size / every);
   const answer = exact(amount / step);
-  if (!Number.isInteger(count) || !Number.isInteger(answer)) return null;
-  if (count < MARKS.MIN || count > MARKS.MAX || answer < MIN_ANSWER_MARKS) return null;
-  const isShort = (every) => String(exact(every * step)).length <= MAX_LABEL_LENGTH;
-  const labelEvery = labels.find((every) => count % every === 0 && isShort(every));
+  if (!Number.isInteger(answer) || answer < MIN_ANSWER_MARKS) return null;
+  const labelEvery = labels.find((apart) => areLabelsShort(step, count, apart));
   return labelEvery ? { size, step, count, labelEvery } : null;
 }
 
-/** Every set of marks these step shapes give a syringe that holds `full` units. */
-const scalesWith = (shapes, amount, size, full) =>
-  shapes
-    .flatMap(({ digits, labels }) =>
-      STEP_POWERS.map((power) => scaleFor(amount, size, full, exact(digits * 10 ** power), labels)),
-    )
-    .filter(Boolean);
-
 /**
- * Every set of marks for an amount: on the two smallest real syringes that hold it (or the ones
- * its preparation comes in), marked to the top, with the amount on a mark. It may fill one.
+ * Every set of marks for an amount: on the two smallest syringes that hold it with it on a mark (or
+ * the one its preparation comes in), marked to the top as real ones are. It may fill one.
  */
 export function possibleScales(amount, prep) {
-  const sizes = (prep.syringes || SYRINGE_SIZES)
-    .filter((size) => exact(size * prep.strength) >= amount)
-    .slice(0, SIZES_PER_DOSE);
-  return sizes.flatMap((size) => {
-    const full = exact(size * prep.strength);
-    const usual = scalesWith(STEP_SHAPES, amount, size, full);
-    return usual.length > 0 ? usual : scalesWith(SPARE_SHAPES, amount, size, full);
-  });
+  const { strength } = prep;
+  return (prep.syringes || SYRINGE_SIZES)
+    .filter((size) => exact(size * strength) >= amount)
+    .map((size) =>
+      REAL_MARKS[size].map((marks) => scaleFor(amount, size, strength, marks)).filter(Boolean),
+    )
+    .filter((scales) => scales.length > 0)
+    .slice(0, SIZES_PER_DOSE)
+    .flat();
 }
 
 /** The amount at a mark. */

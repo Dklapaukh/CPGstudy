@@ -18,7 +18,8 @@ import {
 } from '../pushAnswer.js';
 import { landDrawingHtml, moveDrawing, DRAWING_WIDTH } from './pushDrawings.js';
 
-const TIP = 'Say it in your head, then push the land up as far as you’re sure.';
+const TIP =
+  'Say the answer in your head, then drag the mountain up: the higher, the surer you are.';
 // A press that moves less than this (pixels) is a tap.
 const DRAG_START_PX = 6;
 

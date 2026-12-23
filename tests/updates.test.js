@@ -83,6 +83,11 @@ test('version.json matches the content and lists every file the app loads', () =
     'src/manager/stats.js',
     'src/manager/supabaseStats.js',
     'mentoring.html',
+    'privacy.html',
+    // The fonts the study app uses (F9); the manager page's own are not needed offline.
+    ...readdirSync('fonts')
+      .filter((name) => /^(plus-jakarta|atkinson)/.test(name))
+      .map((name) => `fonts/${name}`),
     'styles/mentoring.css',
     ...folderFiles('src/mentoring'),
     // The skill pictures (SK-AX), so they show offline and update with the app.

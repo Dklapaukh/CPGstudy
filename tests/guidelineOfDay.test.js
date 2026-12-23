@@ -30,6 +30,11 @@ test('the day turns over at 06:00 New Zealand time, summer and winter', () => {
   assert.equal(guidelineOfDayNumber(Date.parse('2026-12-12T17:00:00Z')), dayOf('2026-12-13'));
   // 1 Jul 2027 is winter time (UTC+12): 06:00 NZ is 18:00 UTC on 30 Jun.
   assert.equal(guidelineOfDayNumber(Date.parse('2027-06-30T17:59:00Z')), dayOf('2027-06-30'));
+  // The mornings the clocks change (F39): still 06:00 by the clock on the wall.
+  assert.equal(guidelineOfDayNumber(Date.parse('2027-04-03T17:59:00Z')), dayOf('2027-04-03'));
+  assert.equal(guidelineOfDayNumber(Date.parse('2027-04-03T18:00:00Z')), dayOf('2027-04-04'));
+  assert.equal(guidelineOfDayNumber(Date.parse('2027-09-25T16:59:00Z')), dayOf('2027-09-25'));
+  assert.equal(guidelineOfDayNumber(Date.parse('2027-09-25T17:00:00Z')), dayOf('2027-09-26'));
   assert.equal(guidelineOfDayNumber(Date.parse('2027-06-30T18:00:00Z')), dayOf('2027-07-01'));
 });
 

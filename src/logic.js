@@ -201,6 +201,24 @@ export function isBestMatch(guideline, searchText) {
 }
 
 /**
+ * Best matches in the order a person expects (F27): a title that starts with the search, then one
+ * with it at the start of a word, then the rest ("rsi" inside "Cardioversion" comes last).
+ */
+export function orderBestMatches(best, searchText) {
+  const wanted = searchText.replace(/\s+/g, ' ').trim().toLowerCase();
+  const rankOf = ({ t }) => {
+    const title = t.toLowerCase();
+    if (title.startsWith(wanted)) return 0;
+    return title
+      .split(/[\s(/-]+/)
+      .some((word, at, words) => words.slice(at).join(' ').startsWith(wanted))
+      ? 1
+      : 2;
+  };
+  return [...best].sort((first, second) => rankOf(first) - rankOf(second));
+}
+
+/**
  * The `since` time for a sync: the newest entry's `t` less `marginMs`, never below 0 (0 asks
  * the backend for every entry, as for a phone with none).
  */

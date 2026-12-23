@@ -9,6 +9,7 @@ import { SUPABASE_SESSION_KEY, STORAGE_KEY, MENTOR_CODE_MESSAGES } from '../src/
 const ME = 'user-new';
 const FAR_FUTURE = 4000000000000;
 const requests = [];
+let loseReply = false; // the next code is used, but its reply never reaches the phone
 let links = []; // the account's mentor links, as the fake database keeps them
 
 /** The fake Supabase: no links until the right mentor code is added. */
@@ -18,8 +19,9 @@ function fakeSupabase(path, options) {
   if (path.startsWith('rest/v1/rpc/my_mentor_links')) return reply(200, links);
   if (path === 'rest/v1/rpc/new_mentor_code') return reply(200, 'K7Q2MX');
   if (path === 'rest/v1/rpc/add_mentor') {
-    if (body.mentor_code !== 'ABC123') return reply(200, null);
+    if (body.mentor_code !== 'ABC123' || links.length) return reply(200, null); // works once
     links = [{ person: 'user-mentor', name: 'Dana', relation: 'mentor' }];
+    if (loseReply) throw new TypeError('Failed to fetch');
     return reply(200, 'Dana');
   }
   return reply(200, []);
@@ -67,6 +69,13 @@ test('Add my mentor: empty and wrong codes say so; the right one opens the share
   submit($('#add-mentor-form'));
   await sleep(30);
   assert.equal($('.ms-problem').textContent, MENTOR_CODE_MESSAGES.CODE_NOT_FOUND);
+  // The code works but its reply is lost; sent again it is used up, yet the space opens (F39).
+  loseReply = true;
+  $('#mentor-code').value = ' ABC123 ';
+  submit($('#add-mentor-form'));
+  await sleep(30);
+  assert.ok($('#add-mentor-form'), 'still waiting to be tried again');
+  loseReply = false;
   $('#mentor-code').value = ' ABC123 ';
   submit($('#add-mentor-form'));
   await sleep(60);

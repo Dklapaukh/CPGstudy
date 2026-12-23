@@ -158,6 +158,8 @@ export const MESSAGES = {
   AI_NOTICE:
     'This app was made with AI and may contain mistakes. Use it for study only. For clinical ' +
     'work, always use the official NZCPG app.',
+  STUDY_ONLY: 'Study only. For clinical work, use the official NZCPG app.',
+  DEMO_NOT_KEPT: 'Demo: not kept',
   FEEDBACK_LINK: 'Report a mistake or request',
   MARKED_PREFIX: { [STATUS.REVIEW]: 'Marked to revisit', [STATUS.COMPLETE]: 'Marked done' },
   // What the Undo bar says after a status change on a guideline (UR-D).

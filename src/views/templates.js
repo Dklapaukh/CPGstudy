@@ -54,6 +54,13 @@ export function aiNoticeHtml() {
   return `<p class="ai-notice" role="note">${INFO_ICON}<span>${MESSAGES.AI_NOTICE}</span></p>`;
 }
 
+/** The one line saying an activity is for study only (F17), at the foot of its screen. */
+export const studyOnlyHtml = () => `<p class="study-only" role="note">${MESSAGES.STUDY_ONLY}</p>`;
+
+/** The link to the privacy page, on sign-in, Make an account and Settings (F9). */
+export const privacyLinkHtml = () =>
+  `<p class="privacy-link"><a href="privacy.html">Privacy: what the app keeps and who sees it</a></p>`;
+
 /**
  * The green banner at the top of the sign-in and sign-up screens, named as on the home top bar
  * and the installed app (NV-H, UR-N).

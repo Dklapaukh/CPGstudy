@@ -5,6 +5,10 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Fonts are kept in the app, not fetched from Google; the privacy page is corrected and linked from sign-in,
+  Make an account and Settings; a test keeps AI services out of the app (F9, F21).
+- 2026-12-23: Clearer names and words, a study-only line on every activity, the demo notice on every tab, syringes with
+  real markings, and small date, text-limit and mentor-code fixes (F17, F25, F26, F27, F39).
 - 2026-12-23: Sharing: jobs and answers sent offline wait on the phone and arrive once; a bad part of a shared job is left
   out; double taps are ignored; changing a confirmed entry takes the confirmation off (F5, F19, F30, F35).
 - 2026-12-23: Live database, after a locked safety copy: the owner finds everyone, only a mentor confirms, the Skill

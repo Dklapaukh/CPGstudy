@@ -67,6 +67,18 @@ export function cleanDebriefNotes(notes) {
     .slice(0, MAX_ENTRY_DEBRIEF_NOTES);
 }
 
+const EARLIEST_ENTRY_YEAR = 1980;
+const DATE_LEEWAY_MS = 60 * 60 * 1000; // a clock a little behind the one the entry was started on
+
+/** Why an entry's date can't be right (missing, ahead or decades back), or '' when it can (F39). */
+export function entryDateProblem(at, now = Date.now()) {
+  if (!Number.isFinite(at)) return 'Please choose the date and time.';
+  if (at > now + DATE_LEEWAY_MS) return 'That date hasn’t happened yet. Please check it.';
+  return new Date(at).getFullYear() < EARLIEST_ENTRY_YEAR
+    ? 'That date is too long ago. Please check the year.'
+    : '';
+}
+
 /**
  * What a Job, Scenario or Simulation entry keeps in the database (SK-K): never the patient.
  * `draft` is the form's state (see skillsLogState.js); returns a plain object.

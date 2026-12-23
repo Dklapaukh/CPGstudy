@@ -6,6 +6,7 @@
  * Depends on state.js, logic.js, quizState.js, quizView.js, medicineTest.js,
  * medicineTestState.js, endCheck.js and constants.js.
  */
+import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { quizMedicines, getQuizSettings } from '../quizState.js';
@@ -261,5 +262,5 @@ export function renderMedicineTestScreen() {
   const line = question && test.checked ? lineSheetHtml(answeredPage(question, test.ticked)) : '';
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES} medicine-test-screen${marks}"><h1 class="quiz-title">Medicine test</h1>
-    <span class="sync-status"></span>${body}${end}</div>${line}${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${end}${studyOnlyHtml()}</div>${line}${activityTabBarHtml(isRunning)}`;
 }

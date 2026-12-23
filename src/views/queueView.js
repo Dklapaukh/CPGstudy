@@ -238,7 +238,7 @@ export function renderQueueScreen(keepPicker = false) {
     queuePanelHtml(queue) ||
     `<p class="empty-message queue-empty">Nothing in Learn next yet. Add up to ${MAX_QUEUE_SIZE}
     guidelines to study next: here, with + under Related guidelines on any guideline page, or
-    from a verbal scenario's Finish or a Skills entry's Guidelines to learn.</p>`;
+    from a verbal scenario's Finish or a Skills entry.</p>`;
   const action = pickerOpen ? queuePickerHtml(queue) : addGuidelineButtonHtml(queue);
   app.innerHTML = `<a class="back-link" href="#">‹ All guidelines</a>
     <div class="page-padding queue-screen"><h1 class="quiz-title">Learn next</h1>

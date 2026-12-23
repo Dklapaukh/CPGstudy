@@ -6,6 +6,7 @@
  * ratDrawings.js, countUp.js, tabBar.js, progressBar.js, pushPad.js, pushAnswer.js, answerBy.js and
  * motion.js.
  */
+import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import {
@@ -164,8 +165,8 @@ function masteryListHtml(mastery) {
 // How a card is answered, by the "Answer by" setting.
 const HOW_TO_TAPPING = `Read the question, answer it in your head, then tap how sure you are. The
   answer shows; rate how hard it was. Cards you find easy come back less often.`;
-const HOW_TO_MOVING = `Read the question, answer it in your head, then push the land up as far as you’re
-  sure. The answer shows; say if you got it. The surer you were, the later the card comes back.`;
+const HOW_TO_MOVING = `Read the question, answer it in your head, then drag the mountain up:
+  the higher, the surer you are. The answer shows; say if you got it. The surer you were, the later the card comes back.`;
 
 /**
  * The Medicines quiz start screen: what is waiting, the start button, settings
@@ -376,7 +377,7 @@ export function renderQuizScreen() {
   const topBar = activityTopBarHtml(family, card ? 'quiz-end' : '', activitiesBackLinkHtml(family));
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES}"><h1 class="quiz-title">Medicines quiz</h1>
-    <span class="sync-status"></span>${body()}${end}</div>${activityTabBarHtml(Boolean(card))}`;
+    <span class="sync-status"></span>${body()}${end}${studyOnlyHtml()}</div>${activityTabBarHtml(Boolean(card))}`;
   window.scrollTo(0, 0);
   startCountUps(app);
 }

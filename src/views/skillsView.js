@@ -29,7 +29,8 @@ import {
   debriefNotesWritten,
 } from '../skillsLogState.js';
 import { tabBarHtml, settingsLinkHtml } from './tabBar.js';
-import { quizIconHtml } from './templates.js';
+import { quizIconHtml, studyOnlyHtml } from './templates.js';
+import { demoBannerHtml } from './demoBanner.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 import { skillsPageHtml, medicinePickerHtml, indicationHtml } from './skillsPickerView.js';
 import {
@@ -288,10 +289,10 @@ export function renderSkills() {
   const page = state.skillsPage ? skillsSubpageHtml(entries, activity, noticesHtml()) : '';
   app.innerHTML = page
     ? `${page}${tabBarHtml(TAB.SKILLS)}`
-    : `<header class="skills-header"><h1>Skill tracker</h1><button class="skills-log-button" type="button"
+    : `${demoBannerHtml()}<header class="skills-header"><h1>Skill tracker</h1><button class="skills-log-button" type="button"
       data-action="skills-log-new">+ Log</button>${settingsLinkHtml(`#${SETTINGS_HASH}`)}</header>
     <main class="page-padding skills-screen skills-home">
-    ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : emptyHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
+    ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : emptyHtml()}${studyOnlyHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
   shownMessage = state.skillsMessage;
 }
 
@@ -362,6 +363,7 @@ function typeSwitchHtml(draft) {
 
 /** The date and time (filled in, editable, SK-C) as a local datetime value. */
 function localDateTime(time) {
+  if (!Number.isFinite(time)) return ''; // emptied: Save asks for it (F39)
   const date = new Date(time);
   const offset = date.getTimezoneOffset() * 60000;
   return new Date(time - offset).toISOString().slice(0, 16);
@@ -679,7 +681,7 @@ function learnItemHtml(id, usedIds) {
   const used = usedIds.includes(id) ? '<small class="skills-note">Used</small>' : '';
   return `<li class="skills-item"><div class="skills-item__top">${guidelineLinkHtml(id)}${used}<button
     class="skills-remove" type="button" data-action="skills-learn-toggle" data-guideline="${escapeHtml(id)}"
-    aria-label="Take it off Guidelines to learn">×</button></div></li>`;
+    aria-label="Take it off this Learn next list">×</button></div></li>`;
 }
 
 /** A folded list's row: its name and count, opening `bodyId` (SK-V). */
@@ -699,7 +701,7 @@ const sectionPickerHtml = (draft, picker, action, label) =>
 const PICKER_PAGES = {
   medicine: { title: 'Find a medicine' },
   guideline: { title: 'Add a guideline used', action: 'skills-add-guideline' },
-  learn: { title: 'Add a guideline to learn', action: 'skills-add-learn' },
+  learn: { title: 'Add to Learn next', action: 'skills-add-learn' },
   person: { title: 'Add someone' },
 };
 
@@ -754,7 +756,7 @@ function guidelinesSectionHtml(draft) {
       )}</div>`
     : '<div id="skills-guidelines-body" hidden></div>';
   const learnRow = foldRowHtml(
-    'Guidelines to learn',
+    'Add to Learn next',
     learnIds.length,
     draft.learnOpen,
     'skills-learn-open',
@@ -769,7 +771,7 @@ function guidelinesSectionHtml(draft) {
           draft,
           'learn',
           'skills-add-learn',
-          'Add a guideline to learn',
+          'Add a guideline',
         )}</div>`
     : '<div id="skills-learn-body" hidden></div>';
   return sectionHtml(

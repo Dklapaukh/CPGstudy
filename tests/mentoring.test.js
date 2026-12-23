@@ -506,7 +506,7 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
   assert.equal(change.getAttribute('href'), `#skills-debrief/item-debrief/${ME}:${MENTEE}`);
   assert.match(change.textContent, /add my patient details/, 'the mentor didn’t write it');
   assert.ok($(`.ms-guidelines a[href="#${first.id}"]`), 'the guideline opens in the study app');
-  assert.match(card.textContent, /Guidelines used.*Guidelines to learn/s, 'both lists (SK-AL)');
+  assert.match(card.textContent, /Guidelines used.*Learn next/s, 'both lists (SK-AL)');
 
   click(card.querySelector('[data-action="confirm-debrief"]'));
   await sleep(30);

@@ -7,6 +7,7 @@
  * Depends on state.js, logic.js, guidelines.js, sortQuiz.js, sortQuizState.js,
  * guidelinePickerView.js and constants.js.
  */
+import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml } from '../logic.js';
 import { guidelineById } from '../guidelines.js';
@@ -190,5 +191,5 @@ export function renderSortQuizScreen() {
   );
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} sort-quiz-screen${marks}"><h1 class="quiz-title">Pick the guideline</h1>
-    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${end}${studyOnlyHtml()}</div>${activityTabBarHtml(isRunning)}`;
 }

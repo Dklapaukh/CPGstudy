@@ -2,6 +2,11 @@
   "guidelinesExportedOn": "22.12.2026",
   "files": [
     "index.html",
+    "privacy.html",
+    "fonts/plus-jakarta-sans-latin-wght-normal.woff2",
+    "fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2",
+    "fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2",
+    "fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2",
     "styles/app.css",
     "content/guidelines.js",
     "content/practice-level-overrides.js",
@@ -108,6 +113,7 @@
     "src/supabaseAuth.js",
     "src/supabaseData.js",
     "src/sync.js",
+    "src/textLimit.js",
     "src/theme.js",
     "src/todayStudy.js",
     "src/updateState.js",
@@ -195,6 +201,7 @@
     "icons/skills/ventilation.png",
     "icons/skills/chest-seal.png",
     "icons/skills/stoma.png",
-    "icons/skills/picc.png"
+    "icons/skills/picc.png",
+    "src/views/demoBanner.js"
   ]
 }

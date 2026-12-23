@@ -68,7 +68,7 @@ test('Guideline quiz questions are plain buttons, whatever Answer by says (DD-AA
 
 test('the Medicines quiz: the push says how sure, then Missed it or Got it by that (DD-J)', async () => {
   await open('#quiz');
-  assert.match($('.quiz-help').textContent, /push the land up/);
+  assert.match($('.quiz-help').textContent, /drag the mountain up/);
   click($('[data-action="quiz-start"]'));
   assert.equal($('.quiz-answer'), null);
   assert.equal($('[data-action="quiz-show-answer"]'), null);

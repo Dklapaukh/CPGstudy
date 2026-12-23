@@ -1,6 +1,6 @@
 /* The sign-in screen. Draws markup only; clicks are handled in events.js and accountEvents.js. */
 import { escapeHtml } from '../logic.js';
-import { coverHtml, aiNoticeHtml } from './templates.js';
+import { coverHtml, aiNoticeHtml, privacyLinkHtml } from './templates.js';
 import { googleButtonMarkup, googleAddressNoteMarkup } from '../googleLogo.js';
 import { passwordFieldMarkup } from '../passwordField.js';
 
@@ -60,5 +60,5 @@ export function renderSignIn(message, emailValue, backLabel) {
       to the app’s owner: press Send, and they’ll send you a new password.</p>
     ${switchScreenHtml('New here?', 'show-signup', 'Make an account')}
     ${demoLink}
-    ${aiNoticeHtml()}</div>`;
+    ${aiNoticeHtml()}${privacyLinkHtml()}</div>`;
 }

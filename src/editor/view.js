@@ -30,7 +30,7 @@ import {
 } from '../views/quizMarkup.js';
 import { boxText } from './questions.js';
 
-const PAGE_NAME = 'Editor';
+const PAGE_NAME = 'Editor page';
 const POOL_EXAMPLES = 3;
 
 const KIND_LABELS = {

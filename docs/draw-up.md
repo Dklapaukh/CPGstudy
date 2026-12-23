@@ -22,10 +22,12 @@
 - **The syringe** (`src/views/syringe.js`): dragged, or moved by − and +, or by the arrow keys (it is
   a slider to a screen reader: Up and Right are more). It moves mark by mark, without a redraw.
   It is a real size (1, 3, 5, 10, 20 or 50 ml, named beside it), one of the two smallest that hold the
-  dose, at random, and is marked to the top, so a dose can fill it (`possibleScales`). Enoxaparin SC is
-  always in its 1 ml pre-filled syringe and Tenecteplase in its kit's 10 ml one; a few very small doses
-  fit the marks of a 1 ml syringe only. Only the exact mark is right. On a short screen the plunger moves
-  faster than the finger, so one pull still fills the syringe (`pullPerMark`).
+  dose with it on a mark, at random, and is marked to the top, so a dose can fill it (`possibleScales`).
+  The marks are where real syringes have them (`REAL_MARKS`, F25): every 0.01 ml on a 1 ml, 0.1 on a
+  3 ml, 0.2 on a 5 ml, 0.2 or 0.5 on a 10 ml, and 1 ml on a 20 or 50 ml. Enoxaparin SC is always in its
+  1 ml pre-filled syringe and Tenecteplase in its kit's 10 ml one. Only the exact mark is right. On a
+  short screen the plunger moves faster than the finger, so one pull still fills the syringe, and on a
+  1 ml syringe slower, so a finger can stop on one of its 100 marks (`pullPerMark`).
 - **After Check**: right, or how far out ("half the dose", "0.1 mg too much"), the right mark on the
   syringe, and the guideline's lines.
 - **A round**: up to 10 mixed doses, one of each medicine before a second of any, or every dose of
@@ -56,3 +58,5 @@
   only in the syringe they come with.
 - DU-J (owner, 23 Dec 2026: "Confirm dilution or ask it as a question first"): the preparation is asked for
   every dose, undiluted ones included. Claude wrote the wrong choices for the undiluted ones.
+- DU-K (Claude, 23 Dec 2026, from F25): marks only where real syringes have them, still labelled in the dose
+  (DD-G). The random step sizes went with it.

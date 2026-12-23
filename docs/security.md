@@ -95,7 +95,7 @@ with the same `<meta http-equiv="Content-Security-Policy">`. It tells the browse
   handlers, no `eval`. If text ever slipped past `escapeHtml`, a script hidden in it still would
   not run, so it could not take over a signed-in session.
 - **Requests only to the app and Supabase** (`connect-src`), so nothing can send data elsewhere.
-- Styles from the app and Google Fonts, fonts from Google Fonts, pictures from the app or
+- Styles and fonts from the app only (F9: the fonts are in `fonts/`), pictures from the app or
   `data:` (the page icons); no plugins (`object-src 'none'`); `<base>` and form posts only to
   the app. Signing in with Google is a page change, which the policy does not limit.
 
@@ -106,7 +106,7 @@ other sites showing the app in a frame) only works as a header and is not set.
 
 `tests/security.test.js` checks every page has the policy before anything it loads, that it is
 the same everywhere, and that no page or `src/` file uses inline scripts, `on…=` handlers,
-`javascript:` links or `eval`. A new outside address (another font or service) must be added to
+`javascript:` links or `eval`. A new outside address (another service) must be added to
 the policy in every page, or the browser blocks it.
 
 ## Accepted risks

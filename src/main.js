@@ -24,6 +24,8 @@ import {
 } from './navigation.js';
 import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
+import { guidelineOfDayNumber } from './guidelineOfDay.js';
+import { warnWhenBoxIsFull } from './textLimit.js';
 import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
 import { loadMentorsOnce } from './mentorEvents.js';
@@ -41,6 +43,16 @@ import {
   MESSAGES,
 } from './constants.js';
 
+let shownDay = guidelineOfDayNumber(Date.now());
+
+/** Draws the screen afresh when a new day has begun since it was drawn, as overnight (F39). */
+function redrawOnNewDay() {
+  const day = guidelineOfDayNumber(Date.now());
+  if (day === shownDay) return;
+  shownDay = day;
+  refreshScreen();
+}
+
 /** Starts the app: appearance, sync, listeners, then the first screen. */
 function startApp() {
   // The preview copy says so in the tab title and a small label, so it is never taken for the live app.
@@ -57,10 +69,12 @@ function startApp() {
   ignoreSecondTaps(document); // first, so nothing else hears them
   attachEventListeners();
   listenForPasswordToggles();
+  warnWhenBoxIsFull(document);
 
   document.addEventListener('visibilitychange', () => {
     keepDrafts(); // the phone may close a hidden app without warning
     if (document.hidden) return;
+    redrawOnNewDay();
     syncNow();
     checkForUpdate();
     if (state.screen === SCREEN.TRACKER) {
@@ -82,7 +96,9 @@ function startApp() {
   window.addEventListener('offline', updateSyncStatus);
   window.addEventListener('storage', followOtherWindow);
   setInterval(() => {
-    if (!document.hidden) syncNow();
+    if (document.hidden) return;
+    redrawOnNewDay();
+    syncNow();
   }, BACKGROUND_SYNC_INTERVAL_MS);
 
   recordLoadedContent();

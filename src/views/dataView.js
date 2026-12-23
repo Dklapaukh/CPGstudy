@@ -109,7 +109,7 @@ function medicineTiles() {
   const lockedIn = schedules.filter((schedule) => schedule.interval >= LOCKED_IN_DAYS).length;
   return [
     tileHtml(learnt, 'Cards learnt'),
-    tileHtml(lockedIn, `Locked in (next review ${LOCKED_IN_DAYS}+ days away)`),
+    tileHtml(lockedIn, `Mastered (next review ${LOCKED_IN_DAYS}+ days away)`),
   ];
 }
 

@@ -202,26 +202,30 @@ test('doses by weight stop at the maximum and round as the guideline says', () =
   assert.equal(dosePatients(byId('ketamine-rsi'))[0].who, 'Adult, 50 kg');
 });
 
-test('every amount is on a mark of the two smallest real syringes that hold it (DU-I)', () => {
-  // The smallest marks that show these amounts do not fit on a bigger syringe.
-  const oneSizeOnly = ['droperidol-nausea-im', 'ketamine-analgesia-im'];
+test('every amount is on a mark that real syringes have, of the smallest that show it (DU-I, F25)', () => {
+  const realMarks = { 1: [0.01], 3: [0.1], 5: [0.2], 10: [0.2, 0.5], 20: [1], 50: [1] }; // ml
   for (const dose of drawUpDoses) {
     const prep = preparations[dose.prep];
     for (const { amount } of dosePatients(dose)) {
       const scales = possibleScales(amount, prep);
-      const holding = SYRINGE_SIZES.filter((size) => size * prep.strength > amount - 1e-9);
-      const allowed = prep.syringes || holding.slice(0, 2);
-      const sizes = [...new Set(scales.map((scale) => scale.size))];
-      if (oneSizeOnly.includes(dose.id)) assert.ok(sizes.length >= 1, dose.id);
-      else assert.deepEqual(sizes, allowed, `${dose.id} ${amount}`);
+      const allowed = prep.syringes || SYRINGE_SIZES;
+      const sizes = new Set(scales.map((scale) => scale.size));
+      assert.ok(sizes.size >= 1 && sizes.size <= 2, `${dose.id} ${amount}: one or two sizes`);
       for (const scale of scales) {
         assert.ok(allowed.includes(scale.size), `${dose.id}: ${scale.size} ml`);
+        const everyMl = scale.step / prep.strength;
+        assert.ok(
+          realMarks[scale.size].some((real) => Math.abs(real - everyMl) < 1e-6),
+          `${dose.id}: a ${scale.size} ml syringe is not marked every ${everyMl} ml`,
+        );
         const full = amountAt(scale, scale.count);
         assert.ok(Math.abs(full - scale.size * prep.strength) < 1e-6, 'marked to the top');
         assert.equal(scale.count % scale.labelEvery, 0, 'the top mark has a label');
         assert.equal(amountAt(scale, answerMarks({ amount, scale })), amount, dose.id);
-        const label = String(amountAt(scale, scale.labelEvery));
-        assert.ok(label.length <= 5, `${dose.id}: the label ${label} is short`);
+        for (let mark = 0; mark <= scale.count; mark += scale.labelEvery) {
+          const label = String(amountAt(scale, mark));
+          assert.ok(label.length <= 5, `${dose.id}: the label ${label} is short`);
+        }
       }
     }
   }

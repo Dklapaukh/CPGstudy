@@ -18,6 +18,9 @@ const SHORT_MARK = 12;
 const LABEL_GAP = 6;
 const TEXT_DROP = 4.5; // from a line's middle to its text's baseline
 const PAGE_KEY_MARKS = 5;
+const FINE_MARKS = 40; // with more marks than this the lines are thinner
+const MIDDLE_MARK = 5; // on a finely marked syringe, a longer line every so many
+const MIDDLE_LENGTH = 19;
 // A pull fills the syringe before the finger reaches this close to the bottom of the screen, but
 // marks are never closer than a finger can tell apart: with less room, a second pull goes on.
 const SCREEN_EDGE = 32;
@@ -28,17 +31,20 @@ const yOf = (marks, scale) => BARREL.TOP + (marks / scale.count) * BARREL.LENGTH
 /** The marks down the barrel: longer ones, with the amount beside them, at every label. */
 function marksHtml(scale) {
   const marks = [];
+  const isFine = scale.count > FINE_MARKS;
   for (let mark = 0; mark <= scale.count; mark++) {
     const y = yOf(mark, scale);
     const isLabelled = mark % scale.labelEvery === 0;
-    const start = isLabelled ? BARREL.LEFT : MARK_END - SHORT_MARK;
+    const isMiddle = isFine && mark % MIDDLE_MARK === 0;
+    const length = isMiddle ? MIDDLE_LENGTH : SHORT_MARK;
+    const start = isLabelled ? BARREL.LEFT : MARK_END - length;
     marks.push(`<path d="M${start} ${y}H${MARK_END}"/>`);
     if (isLabelled)
       marks.push(
         `<text x="${BARREL.LEFT - LABEL_GAP}" y="${y + TEXT_DROP}">${amountAt(scale, mark)}</text>`,
       );
   }
-  return `<g class="syringe__marks">${marks.join('')}</g>`;
+  return `<g class="syringe__marks${isFine ? ' syringe__marks--fine' : ''}">${marks.join('')}</g>`;
 }
 
 /** The needle and hub above the barrel. */
@@ -111,14 +117,15 @@ export function showMarks(question, marks) {
 }
 
 /**
- * How far a finger at `fingerY` moves for one mark: as far as the marks are apart, or less when
- * the rest of the pull would run off the bottom of a short screen.
+ * How far a finger at `fingerY` moves for one mark: as far as the marks are apart, less when the
+ * rest of the pull would run off the bottom of a short screen, and never less than a finger can
+ * tell apart (the marks of a 1 ml syringe are closer than that).
  */
 function pullPerMark(fingerY, startMarks, scale, markHeight) {
   const marksLeft = scale.count - startMarks;
-  if (marksLeft <= 0) return markHeight;
+  if (marksLeft <= 0) return Math.max(MIN_MARK_HEIGHT, markHeight);
   const roomPerMark = (window.innerHeight - SCREEN_EDGE - fingerY) / marksLeft;
-  return Math.min(markHeight, Math.max(MIN_MARK_HEIGHT, roomPerMark));
+  return Math.max(MIN_MARK_HEIGHT, Math.min(markHeight, roomPerMark));
 }
 
 /**

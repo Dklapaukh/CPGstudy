@@ -3,7 +3,7 @@
  * off), the practice level (PL-C), an email and a password. Markup only; see events.js and accountEvents.js.
  */
 import { escapeHtml } from '../logic.js';
-import { coverHtml, aiNoticeHtml } from './templates.js';
+import { coverHtml, aiNoticeHtml, privacyLinkHtml } from './templates.js';
 import { googleButtonHtml, orEmailHtml, switchScreenHtml } from './loginView.js';
 import { NO_ROSTER_CHOICE, CUSTOM_LATER_CHOICE, SKIPPED_ROSTER_CHOICE } from '../daysOffState.js';
 import { ROSTER_PATTERN, FOUR_FOUR_SHIFTS, THREE_THREE_DAY_NAMES } from '../constants.js';
@@ -44,7 +44,7 @@ export function practiceLevelSignupHtml(chosen) {
   const option = (value, text) =>
     `<option value="${escapeHtml(value)}"${value === chosen ? ' selected' : ''}>${escapeHtml(text)}</option>`;
   const levels = practiceLevels().map((level) => option(level, level));
-  return `<label class="signup-field" for="signup-level">ATP you’re studying to</label>
+  return `<label class="signup-field" for="signup-level">ATP (Authority to Practise) you’re studying to</label>
     <select class="text-input" id="signup-level">${option('', 'Choose an ATP')}
     ${levels.join('')}${option(ALL_LEVELS_CHOICE, 'All levels')}</select>
     <p class="settings-hint">This sets the medicines and doses you study and test, and those the
@@ -85,5 +85,5 @@ export function renderSignup({ message, nameValue, shiftValue, levelValue, email
   const back = '<a class="back-link" href="#" data-action="signup-back">‹ Back</a>';
   app.innerHTML = `${back}${coverHtml({ subtitleHtml: 'Make an account' })}
     <div class="page-padding">${warning}
-    ${emailSignupHtml({ nameValue, shiftValue, levelValue, emailValue })}${aiNoticeHtml()}</div>`;
+    ${emailSignupHtml({ nameValue, shiftValue, levelValue, emailValue })}${aiNoticeHtml()}${privacyLinkHtml()}</div>`;
 }

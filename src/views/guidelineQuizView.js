@@ -7,6 +7,7 @@
  * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js,
  * endQuestion.js, guidelinePickerView.js and constants.js.
  */
+import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import {
@@ -246,5 +247,5 @@ export function renderGuidelineQuizScreen() {
   );
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} guideline-quiz-screen${marks}"><h1 class="quiz-title">Guideline quiz</h1>
-    <span class="sync-status"></span>${body}${end}</div>${line}${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${end}${studyOnlyHtml()}</div>${line}${activityTabBarHtml(isRunning)}`;
 }

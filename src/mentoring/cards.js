@@ -109,12 +109,11 @@ function debriefGuidelinesHtml(item, view, isPrinted = false) {
   if (isPrinted) {
     return (
       printedGuidelinesHtml('Guidelines used', usedFound) +
-      printedGuidelinesHtml('Guidelines to learn', learnFound)
+      printedGuidelinesHtml('Learn next', learnFound)
     );
   }
   const links =
-    guidelineLinksHtml('Guidelines used', usedFound) +
-    guidelineLinksHtml('Guidelines to learn', learnFound);
+    guidelineLinksHtml('Guidelines used', usedFound) + guidelineLinksHtml('Learn next', learnFound);
   if (!learnFound.length) return links;
   const other = escapeHtml(view.pair.other.name);
   const add = (who, label) =>

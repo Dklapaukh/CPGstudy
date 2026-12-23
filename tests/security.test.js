@@ -51,6 +51,42 @@ test('the policy: scripts only from the app, requests only to the app and Supaba
   assert.deepEqual(policy['form-action'], ["'self'"]);
 });
 
+test('nothing is fetched from Google or any other company: the fonts are in the app (F9)', () => {
+  const policy = policyOf(readFileSync('index.html', 'utf8'));
+  assert.deepEqual(policy['font-src'], ["'self'"]);
+  assert.deepEqual(policy['style-src'], ["'self'", "'unsafe-inline'"]);
+  for (const name of readdirSync('styles')) {
+    const css = readFileSync(join('styles', name), 'utf8');
+    assert.doesNotMatch(css, /url\(['"]?https?:|@import/, `${name} loads nothing from outside`);
+    for (const [, file] of css.matchAll(/url\('\.\.\/(fonts\/[^']+)'\)/g)) {
+      assert.ok(readFileSync(file).length > 1000, `${file} is in the app`);
+    }
+  }
+});
+
+// Names that show a page or script talking to an AI service or loading an AI library (R7, F21).
+const AI_NAMES =
+  /openai|anthropic\.com|claude\.ai|generativelanguage|gemini|huggingface|mistral\.ai|cohere\.|deepseek|openrouter|replicate\.com|langchain|tensorflow|onnxruntime|webllm|transformers\.js|\/v1\/(chat|completions|messages|embeddings)|api\.groq|perplexity/i;
+
+test('no AI in the running app: no AI address, model or library anywhere in it (F21)', () => {
+  const functions = sourceFiles('supabase/functions');
+  const reminder = 'supabase/functions/guideline-reminder/index.ts';
+  const running = [
+    ...PAGES.map((name) => ({ name, text: readFileSync(name, 'utf8') })),
+    { name: 'sw.js', text: readFileSync('sw.js', 'utf8') },
+    { name: reminder, text: readFileSync(reminder, 'utf8') },
+    ...sourceFiles('src'),
+    ...functions,
+  ];
+  assert.ok(running.length > 100, 'the app’s files are found');
+  for (const { name, text } of running) {
+    assert.doesNotMatch(text, AI_NAMES, `${name}: names an AI service or library`);
+  }
+  const { dependencies = {} } = JSON.parse(readFileSync('package.json', 'utf8'));
+  assert.deepEqual(dependencies, {}, 'the app loads no library at all');
+  assert.match('fetch("https://api.openai.com/v1/chat/completions")', AI_NAMES, 'the check works');
+});
+
 test('no page or source file needs what the policy blocks', () => {
   const pages = PAGES.map((name) => ({ name, text: readFileSync(name, 'utf8') }));
   const files = [...pages, ...sourceFiles('src')];

@@ -332,6 +332,36 @@ export const showMentorCode = (redraw) =>
     now.code = await callDatabaseFunction('new_mentor_code', {}, state.trackerKey);
   });
 
+// The code last sent whose reply never came, with who the mentors were before it: { code, before }.
+let unanswered = null;
+
+/**
+ * Sends a mentor's code. Returns their name, or null when it is not recognised. Codes work once, so
+ * when the reply was lost and the same code is sent again, the links are read to see whether the
+ * first try worked (F39). Rejects when offline or refused.
+ */
+export async function sendMentorCode(code) {
+  const mentorsNow = () => (mentorLinks() || []).map((link) => link.person);
+  if (unanswered?.code !== code) unanswered = { code, before: mentorsNow() };
+  const { before } = unanswered;
+  const isSecondTry = unanswered.wasLost;
+  let name;
+  try {
+    name = await callDatabaseFunction('add_mentor', { mentor_code: code }, state.trackerKey);
+  } catch (error) {
+    unanswered.wasLost = !(error instanceof DatabaseRefusedError);
+    throw error;
+  }
+  if (name !== null) {
+    unanswered = null;
+    return name || UNNAMED;
+  }
+  if (!isSecondTry) return null;
+  await readMentorLinks();
+  const added = mentorLinks().find((link) => !before.includes(link.person));
+  return added ? added.name : null;
+}
+
 /** The Add a mentor form. */
 export function addMentor(redraw) {
   const code = document.getElementById('mentor-code').value.trim();
@@ -341,9 +371,9 @@ export function addMentor(redraw) {
     return Promise.resolve();
   }
   return change(redraw, async (now) => {
-    const name = await callDatabaseFunction('add_mentor', { mentor_code: code }, state.trackerKey);
+    const name = await sendMentorCode(code);
     if (name === null) now.message = MENTOR_MESSAGES.CODE_NOT_FOUND;
-    else now.added = name || UNNAMED;
+    else now.added = name;
   });
 }
 

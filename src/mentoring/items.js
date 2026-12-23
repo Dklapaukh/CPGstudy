@@ -41,6 +41,7 @@ export const FORM_PROBLEMS = {
   TEXT_NEEDED: 'Please type something first.',
   TITLE_NEEDED: 'Please give it a title.',
   TOO_LONG: `That’s too long: please keep it under ${MAX_TEXT_LENGTH} characters.`,
+  TITLE_TOO_LONG: `That’s too long: please keep each title or row under ${MAX_TITLE_LENGTH} characters.`,
   ADDRESS: 'Web addresses start with https:// (or leave it empty).',
   DATE: 'Please pick a date.',
   NO_HEADINGS: 'Please keep at least one heading.',
@@ -71,6 +72,12 @@ function textProblem(text, needed = FORM_PROBLEMS.TEXT_NEEDED) {
   return text.length > MAX_TEXT_LENGTH ? FORM_PROBLEMS.TOO_LONG : '';
 }
 
+/** The problem with a title, or '': it is needed, and never cut short unseen (F39). */
+function titleProblem(title) {
+  if (!title) return FORM_PROBLEMS.TITLE_NEEDED;
+  return title.length > MAX_TITLE_LENGTH ? FORM_PROBLEMS.TITLE_TOO_LONG : '';
+}
+
 /** A body for a to-discuss item or a mentor note: { body } or { problem }. */
 const textBody = (fields) => {
   const text = clean(fields.text);
@@ -92,11 +99,11 @@ function sessionBody(fields) {
  */
 function goalBody(fields) {
   const type = fields.type === GOAL_TYPE.SMART ? GOAL_TYPE.SMART : GOAL_TYPE.BROAD;
-  const title = clean(fields.title).slice(0, MAX_TITLE_LENGTH);
+  const title = clean(fields.title);
   const due = clean(fields.due);
   const texts = type === GOAL_TYPE.SMART ? SMART_PARTS.map((part) => part.name) : ['detail'];
   const parts = Object.fromEntries(texts.map((name) => [name, clean(fields[name])]));
-  if (!title) return { problem: FORM_PROBLEMS.TITLE_NEEDED };
+  if (titleProblem(title)) return { problem: titleProblem(title) };
   if (Object.values(parts).join('').length > MAX_TEXT_LENGTH) {
     return { problem: FORM_PROBLEMS.TOO_LONG };
   }
@@ -111,10 +118,10 @@ export const guidelineLabel = (guideline) => `${guideline.number} ${guideline.ti
 
 /** A resource: a title, an optional web address and an optional note. */
 function resourceBody(fields) {
-  const title = clean(fields.title).slice(0, MAX_TITLE_LENGTH);
+  const title = clean(fields.title);
   const url = clean(fields.url);
   const text = clean(fields.text);
-  if (!title) return { problem: FORM_PROBLEMS.TITLE_NEEDED };
+  if (titleProblem(title)) return { problem: titleProblem(title) };
   if (url && !isWebAddress(url)) return { problem: FORM_PROBLEMS.ADDRESS };
   if (text.length > MAX_TEXT_LENGTH) return { problem: FORM_PROBLEMS.TOO_LONG };
   return { body: { title, url, text } };
@@ -142,13 +149,13 @@ export function structureSteps(body) {
  * Empty rows are dropped; a sub-step with no step above it becomes a step.
  */
 function structureBody(fields) {
-  const title = clean(fields.title).slice(0, MAX_TITLE_LENGTH);
+  const title = clean(fields.title);
   const steps = (Array.isArray(fields.steps) ? fields.steps : [])
-    .map((step) => ({ text: clean(step.text).slice(0, MAX_TITLE_LENGTH * 2), sub: !!step.sub }))
+    .map((step) => ({ text: clean(step.text), sub: !!step.sub }))
     .filter((step) => step.text)
     .slice(0, MAX_STEPS)
     .map((step, index) => ({ ...step, sub: index > 0 && step.sub }));
-  if (!title) return { problem: FORM_PROBLEMS.TITLE_NEEDED };
+  if (titleProblem(title)) return { problem: titleProblem(title) };
   if (!steps.length) return { problem: FORM_PROBLEMS.NO_STEPS };
   if (steps.reduce((total, step) => total + step.text.length, 0) > MAX_TEXT_LENGTH) {
     return { problem: FORM_PROBLEMS.TOO_LONG };
@@ -166,9 +173,12 @@ export function withAnswer(discussBody, answer) {
 /** The pair's debrief headings: blank ones dropped, at most MAX_HEADINGS. */
 function headingsBody(fields) {
   const headings = (Array.isArray(fields.headings) ? fields.headings : [])
-    .map((heading) => clean(heading).slice(0, MAX_TITLE_LENGTH))
+    .map(clean)
     .filter(Boolean)
     .slice(0, MAX_HEADINGS);
+  if (headings.some((heading) => heading.length > MAX_TITLE_LENGTH)) {
+    return { problem: FORM_PROBLEMS.TITLE_TOO_LONG };
+  }
   return headings.length ? { body: { headings } } : { problem: FORM_PROBLEMS.NO_HEADINGS };
 }
 

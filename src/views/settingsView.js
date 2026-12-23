@@ -18,7 +18,7 @@ import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
 import { ANSWER_BY_CHOICES, getAnswerBy, saveAnswerBy } from '../answerBy.js';
 import { escapeHtml, initialsOf, plural } from '../logic.js';
 import { patientCount } from '../skillsLogState.js';
-import { aiNoticeHtml } from './templates.js';
+import { aiNoticeHtml, privacyLinkHtml } from './templates.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
 import { reminderHtml, attachReminder } from './reminderView.js';
@@ -210,7 +210,7 @@ function answerByRowHtml() {
   return `<div><div class="settings-row"><span id="answer-by-label">Answer by</span>
     <div class="settings-choices" role="group" aria-labelledby="answer-by-label"
       aria-describedby="answer-by-hint">${buttons.join('')}</div></div>
-    <p class="settings-hint" id="answer-by-hint">For the Medicines quiz. Moving: push the land up to say how
+    <p class="settings-hint" id="answer-by-hint">For the Medicines quiz. Moving: drag the mountain up to say how
       sure you are, then Missed it or Got it. Tapping: tap how sure you are, then Again, Hard, Good or
       Easy.</p></div>`;
 }
@@ -247,7 +247,7 @@ function generalHtml(days) {
   return `${appearanceHtml()}
     ${settingsSectionHtml('study', 'Study', settingsCardHtml(study))}
     ${settingsSectionHtml('people', 'People', settingsCardHtml(people, 'settings-people'))}
-    ${trackerGroupHtml()}${aiNoticeHtml()}`;
+    ${trackerGroupHtml()}${aiNoticeHtml()}${privacyLinkHtml()}`;
 }
 
 /**

@@ -204,7 +204,7 @@ test('the guidelines start folded with their count, and open (SK-V)', async () =
 
 test('guidelines to learn: a used one with Add to learn, or any one on its own (SK-AL)', async () => {
   const fold = $('[data-action="skills-learn-open"]');
-  assert.match(fold.textContent, /Guidelines to learn\D*0/);
+  assert.match(fold.textContent, /Add to Learn next\D*0/);
   await tap($('[data-action="skills-learn-toggle"][data-guideline="cpg-3-14"]'));
   await tap($('[data-action="skills-learn-open"]'));
   assert.match($('#skills-learn-body').textContent, /Cardiac Arrest\s*Used/);
@@ -216,7 +216,7 @@ test('guidelines to learn: a used one with Add to learn, or any one on its own (
   assert.ok($('.skills-picker-page'), 'Add a guideline to learn opens a page, as Choose skills');
   assert.equal($('.skills-log-form'), null);
   await tap($('[data-action="skills-add-learn"][data-guideline="cpg-1-9"]'));
-  assert.match($('[data-action="skills-learn-open"]').textContent, /Guidelines to learn\D*2/);
+  assert.match($('[data-action="skills-learn-open"]').textContent, /Add to Learn next\D*2/);
   assert.match(
     $('[data-action="skills-guidelines-open"]').textContent,
     /Guidelines used\D*1/,
@@ -394,7 +394,7 @@ test('a finished scenario offers a prefilled Scenario entry, talked through (SK-
   assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Verbal scenario');
   assert.match(
     $('[data-action="skills-learn-open"]').textContent,
-    /Guidelines to learn\D*1/,
+    /Add to Learn next\D*1/,
     'what the learner struggled with is to learn (SK-AL)',
   );
   assert.match($('.skills-from-scenario').textContent, /talked through/);

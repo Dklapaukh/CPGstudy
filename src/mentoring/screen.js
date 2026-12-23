@@ -38,6 +38,7 @@ import {
   latestMentorLinks,
   noteSpaceRead,
   failureMessage,
+  sendMentorCode,
 } from '../mentorEvents.js';
 import { statsFromSupabase, UNNAMED } from '../manager/supabaseStats.js';
 import { KIND, itemBody, withCheckin, withAnswer, MAX_HEADINGS, MAX_STEPS } from './items.js';
@@ -691,9 +692,7 @@ async function addMentor() {
   }
   state.isSaving = true;
   render();
-  const result = await attempt(() =>
-    callDatabaseFunction('add_mentor', { mentor_code: code }, state.account),
-  );
+  const result = await attempt(() => sendMentorCode(code));
   state.isSaving = false;
   if (!result.ok) showFailure(result);
   else if (result.reply === null) state.start.problem = MENTOR_CODE_MESSAGES.CODE_NOT_FOUND;

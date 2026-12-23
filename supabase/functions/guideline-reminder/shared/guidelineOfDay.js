@@ -16,7 +16,6 @@ import {
 } from './constants.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const HOUR_MS = 60 * 60 * 1000;
 // Mixes the run number into a seed, so each run gets a different shuffle (any large odd number).
 const RUN_SEED_STEP = 2654435761;
 const ANOTHER_SEED_STEP = 40503;
@@ -34,14 +33,23 @@ const dateFormat = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
+  hour: '2-digit',
+  hourCycle: 'h23',
 });
 
 /**
  * The guideline-of-the-day day number of a moment (milliseconds): its New Zealand calendar day,
- * counting the hours before 06:00 as the day before (GD-18).
+ * counting the hours before 06:00 as the day before (GD-18). Read from the clock on the wall, so it
+ * is right on the mornings the clocks change too (F39).
  */
-export const guidelineOfDayNumber = (milliseconds) =>
-  dayOfDate(dateFormat.format(new Date(milliseconds - GUIDELINE_OF_DAY_START_HOUR * HOUR_MS)));
+export function guidelineOfDayNumber(milliseconds) {
+  const parts = {};
+  for (const { type, value } of dateFormat.formatToParts(new Date(milliseconds))) {
+    parts[type] = value;
+  }
+  const today = dayOfDate(`${parts.year}-${parts.month}-${parts.day}`);
+  return Number(parts.hour) < GUIDELINE_OF_DAY_START_HOUR ? today - 1 : today;
+}
 
 /** A random number generator (mulberry32) giving the same numbers from the same seed. */
 export function seededRandom(seed) {

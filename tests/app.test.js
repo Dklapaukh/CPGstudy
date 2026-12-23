@@ -1508,7 +1508,7 @@ test('the syringe moves by dragging, keys and buttons, and End asks first once a
   const pointer = (type, target, clientY) =>
     target.dispatchEvent(new dom.window.MouseEvent(type, { clientY, bubbles: true }));
   pointer('pointerdown', syringe, 100);
-  pointer('pointermove', dom.window, 100 + (180 / count) * 4);
+  pointer('pointermove', dom.window, 100 + Math.max(4, 180 / count) * 4);
   pointer('pointerup', dom.window, 0);
   assert.equal(state.drawUp.marks, 4, 'pulled four marks down');
   pointer('pointermove', dom.window, 0);
@@ -1678,10 +1678,8 @@ test('the Settings screen changes the appearance and sets the review days with t
   setAppearance('textSize', 'large');
   assert.equal(page.textSize, 'large');
   assert.equal(chosen('textSize'), 'large');
-  assert.equal($('#easy-read-font'), null, 'the Easy read font is not downloaded until chosen');
   setAppearance('font', 'easy');
   assert.equal(page.font, 'easy');
-  assert.ok($('#easy-read-font'));
   // The wheel is closed until its button is tapped, so scrolling the page cannot turn it.
   assert.equal($('#review-days-wheel'), null);
   assert.equal($('#review-days-button').textContent.trim(), 'Off');
@@ -2026,7 +2024,7 @@ test('the demo has the Mentoring tab, which says mentoring needs an account (MS-
   dom.window.location.hash = '#mentoring';
   await sleep(30);
   assert.match($('.mentoring-demo-screen').textContent, /needs an account/);
-  assert.ok($('.mentoring-demo-screen [data-action="show-signup"]'), 'Make an account is offered');
+  assert.ok($('.demo-banner [data-action="show-signup"]'), 'Make an account is offered');
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Mentoring');
   [state.label, state.isAccount] = [realLabel, wasAccount];
   saveSession();
