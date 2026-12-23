@@ -40,8 +40,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: node scripts/build-site.js site
-      - run: npx --yes wrangler@4 deploy --env "${{ github.ref_name == 'dev' && 'preview' || '' }}"
+      # `main` has no build script until the release that brings it: nothing to publish there yet.
+      - if: hashFiles('scripts/build-site.js') != ''
+        run: node scripts/build-site.js site
+      - if: hashFiles('scripts/build-site.js') != ''
+        run: npx --yes wrangler@4 deploy --env "${{ github.ref_name == 'dev' && 'preview' || '' }}"
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
