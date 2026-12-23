@@ -98,7 +98,7 @@ test('the drawn page has the same points as the content, in the same order', () 
   const plain = (text) => text.normalize('NFKC').replace(/\s+/g, '').replace(/[›»]/g, '');
   for (const guideline of guidelines) {
     document.body.innerHTML = bodyHtml(guideline.b, '');
-    const points = [...document.querySelectorAll('.heading-bar, .bullet-row, .key-row, p, td')];
+    const points = [...document.querySelectorAll('.heading-bar, .bullet-row, .key-row, p, th, td')];
     assert.deepEqual(
       points.map((point) => plain(point.textContent)),
       pageTexts(guideline.b).map(plain),

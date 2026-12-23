@@ -285,7 +285,7 @@ export function showSearchMatch(searchText) {
     (element) => holds(element) && ![...element.children].some(holds),
   );
   if (!wanted || !found) return;
-  const point = found.closest('.bullet-row, .key-row, p, td, h2, h3') || found;
+  const point = found.closest('.bullet-row, .key-row, p, td, th, h2, h3') || found;
   const section = point.closest('.heading-section');
   if (section && section.hidden) toggleHeading(section.previousElementSibling); // its fold opens
   point.classList.add('search-hit-line', 'search-hit'); // the first class makes it fade

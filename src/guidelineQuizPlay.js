@@ -18,7 +18,7 @@
  *     choices, page (where its line is, see guidelineLine.js), and: context, before, after (number: the text either side of the blank) or
  *     line (situation and move-to: the action or condition asked about) }
  * Depends on constants.js, quizDoses.js, quizCards.js, updates.js, questionEdits.js,
- * guidelineQuizRounds.js and guidelineQuizNumbers.js.
+ * guidelineQuizRounds.js, guidelineOwnLines.js and guidelineQuizNumbers.js.
  */
 import { BLOCK, QUIZ_SECTION_NAME } from './constants.js';
 import { plainText, withoutChildDoses, blockText, isChildOnly } from './quizDoses.js';
@@ -30,6 +30,7 @@ import {
   pickDistractors,
   shuffled,
 } from './guidelineQuizRounds.js';
+import { ownLines, isOwnLine } from './guidelineOwnLines.js';
 import { numberPlaces, numberQuestion, valuePools } from './guidelineQuizNumbers.js';
 import { CHILD_ONLY_GUIDELINE_TITLES, tableNames } from './quizCards.js';
 import { fingerprintText } from './updates.js';
@@ -119,6 +120,8 @@ export function leadInLines(card) {
 
 /** One ordering question per round: { title, steps, actions, pool }. */
 function orderQuestions(quizzed, context) {
+  const lines = ownLines(quizzed.guideline);
+  const isOwn = ({ text }) => isOwnLine(cardText(text), lines, context.medicineNames);
   return quizzed.rounds.map((round, index) => ({
     id: questionId(quizzed, 'order', `${round.title || 'round'} ${index}`),
     kind: 'order',
@@ -131,7 +134,7 @@ function orderQuestions(quizzed, context) {
       context.quizzed,
       context.medicineNames,
       context.relatedIds(quizzed.id),
-    ),
+    ).filter((candidate) => !isOwn(candidate)),
   }));
 }
 
@@ -246,7 +249,10 @@ function redFlagQuestions(quizzed, context) {
     .filter((list) => list.id !== quizzed.id)
     .flatMap((list) => list.flags)
     .filter((flag) => !own.some((ownFlag) => isSameFlag(ownFlag, flag)));
-  const pool = [...new Set(othersFlags)];
+  const lines = ownLines(quizzed.guideline);
+  const pool = [...new Set(othersFlags)].filter(
+    (flag) => !isOwnLine(flag, lines, context.medicineNames),
+  );
   return own.map((flag) => ({
     id: questionId(quizzed, 'red-flag', flag),
     kind: 'red-flag',

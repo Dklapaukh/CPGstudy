@@ -8,6 +8,9 @@
   5 points, 1 to 3 of them the medicine's own top-level points (random), the rest other
   medicines' points for the same topic that are unlike any of its own (60% word rule, as red
   flags) and name no medicine. Right only if exactly the right points are ticked.
+- A borrowed point is used only when it is on the list checked by hand and is neither true nor
+  arguable for the medicine (`content/medicine-test-checks.js`, MT-L). A new or reworded point is
+  never borrowed until it is on the list; `npm test` names such points.
 - Each dose card, Usual onset and Usual duration: one of its lines (not one greyed for another
   level) with its first dose (else first number) blanked; one right and three wrong values,
   made as the guideline quiz's number questions (Decision Z14).
@@ -87,3 +90,10 @@
 - MT-K (owner, 23 Dec 2026): a wrong option never matches a right one apart from punctuation (Aspirin's
   "STEMI." had stood beside another medicine's "STEMI"). Options are compared by their words and
   numbers only (`readsTheSame`); a decimal point still counts, so 1.2 is not 12.
+- MT-L (F1, owner, 23 Dec 2026: "straight to the live app once tested, after I read the quiz
+  list"): wrong answers that are true for the medicine are ruled out by a list checked by hand
+  ("Age less than one year" was marked wrong for Tramadol, which is not given under 12). Claude's
+  rules for the list: left out when it is on the medicine's page in any words, is a wider or
+  narrower form of something there, is on the page under another heading, or is true in practice.
+  Mechanism sentences follow the same list. Each borrowed point is also counted once, so the same
+  few no longer fill every test.

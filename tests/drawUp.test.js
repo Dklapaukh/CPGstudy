@@ -141,11 +141,15 @@ test('a volume the guideline gives itself is the volume worked out', () => {
   }
 });
 
-/** The rows of a guideline's dose table as lists of numbers after the first cell. */
-const tableNumbers = (number) =>
+/** The rows of a guideline's first table without its column headings. */
+const doseRows = (number) =>
   pageOf(number)
     .b.find((block) => block[0] === BLOCK.TABLE)[1]
-    .map((row) => row.slice(1).map((cell) => parseFloat(cell.t)));
+    .filter((row) => !row.some((cell) => cell?.h));
+
+/** The rows of a guideline's dose table as lists of numbers after the first cell. */
+const tableNumbers = (number) =>
+  doseRows(number).map((row) => row.slice(1).map((cell) => parseFloat(cell.t)));
 
 test('the age and weight tables match the guideline: doses and volumes (14.12, 14.45)', () => {
   for (const [number, name] of [
@@ -172,7 +176,6 @@ test('the age and weight tables match the guideline: doses and volumes (14.12, 1
 });
 
 test('RSI doses worked out by weight match the 9.3 table', () => {
-  const rsiTable = pageOf('9.3').b.find((block) => block[0] === BLOCK.TABLE)[1];
   const rows = {
     'Fentanyl (2 mcg/kg)': 'fentanyl-rsi',
     'Ketamine (1 mg/kg)': 'ketamine-rsi-shock',
@@ -180,7 +183,7 @@ test('RSI doses worked out by weight match the 9.3 table', () => {
     Rocuronium: 'rocuronium-rsi',
     Suxamethonium: 'suxamethonium-rsi',
   };
-  for (const row of rsiTable) {
+  for (const row of doseRows('9.3')) {
     const id = rows[blockText([BLOCK.BULLET, row[0].t, 1])];
     const amounts = dosePatients(byId(id)).map(({ amount }) => amount);
     assert.deepEqual(

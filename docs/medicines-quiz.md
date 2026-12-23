@@ -115,3 +115,6 @@
   has a "Change daily amounts (2 new medicines, 30 reviews)" link that opens Settings at Study.
 - UR-C (owner, 13 Dec 2026, UX review item 2, "Plain summary"): the early-end summary above;
   celebration stays for a finished session (GM-B).
+- Z26 (F15, 23 Dec 2026): a dose card says what the dose is for. Suxamethonium's 3 mg/kg is "RSI
+  when cardiac output is very low", and no card is called "Other dose". Only the words shown
+  changed: a card's hidden name holds its study schedule.

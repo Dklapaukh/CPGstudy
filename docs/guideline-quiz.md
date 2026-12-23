@@ -13,7 +13,8 @@
   heading. Any other heading, or a short unindented "If …" / "When …" line, starts a new
   situation; each situation with 2 or more actions is a round. Two distractors are added:
   actions of other guidelines naming a medicine the round names, then actions of related
-  guidelines, never worded the same as this guideline. Cards are moved by dragging the grip
+  guidelines, never a step this guideline
+  gives anywhere in its text (GQ-A). Cards are moved by dragging the grip
   (`src/views/dragCards.js`) or with the arrows, and to "Not in this guideline" and back.
   Marking: one mark per card in the longest run in the right order, one per distractor put
   aside. Child-only sentences are removed from card text. A card that is only a lead-in (ends in a
@@ -29,7 +30,7 @@
   (DD-AA in plan 8.6, which rolled back pushing up cards).
 - Course-changing questions (up to 2 of each): which situation an action belongs to; which of
   four is a red flag of this guideline (the wrong ones are red flags of other guidelines sharing
-  less than 60% of their words with this guideline's flags, so some may also be true here);
+  less than 60% of their words with this guideline's flags, and never said anywhere in this guideline);
   and "If …, which guideline do you move to?". Conditions inside a sentence are not asked.
 - After a question with choices, a strip at the foot shows the guideline's line; pulled up or tapped, the
   page rises open at that line, and Back, Escape, a tap or a pull down returns (DD-N, DD-T in plan
@@ -96,3 +97,7 @@ Possible later for Pick the guideline: a best score; changing its second or thir
 - AC-C (owner, 12 Dec 2026, "Show lines under it"): 164 cards in 60 guidelines ended in a colon,
   and some said nothing on their own ("For pain:"). The card shows the lead-in and, in smaller
   text, up to 3 lines under it, then "…" if there are more. Same for cards from other guidelines.
+- GQ-A (F2, 23 Dec 2026): a card from another guideline is left out when any line of this one says
+  it (`src/guidelineOwnLines.js`): 65% of its telling words in one line, read with the lines it is
+  indented under, and the same medicines. "Administer midazolam IV" had been marked "Not in this
+  guideline" in Seizures. Red flags offered as wrong follow the same rule.

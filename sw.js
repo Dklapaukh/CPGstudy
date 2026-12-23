@@ -14,6 +14,9 @@ const CACHE_NAME = `${CACHE_PREFIX}v1`;
 const NETWORK_WAIT_MS = 4000;
 // Always from the network: the update check must see the published version (feature 7).
 const NEVER_KEPT = ['version.json'];
+// "Update now" (src/updateState.js) sends this header: such a file must come from the internet,
+// however slow, because an old kept copy would finish the update on the old version (F38).
+const INTERNET_ONLY_HEADER = 'X-Internet-Only';
 // Files kept on install besides version.json's list (which already has index.html).
 const EXTRA_FILES = [
   './',
@@ -64,6 +67,22 @@ async function keptCopy(request) {
   if (copy || request.mode !== 'navigate') return copy;
   return cache.match(new URL('./', self.registration.scope).href);
 }
+
+/**
+ * The file from the internet with no time limit, answered once its copy is kept, so the reload
+ * that follows finds the new version. With no signal it fails, and the app says so.
+ */
+async function internetOnly(request) {
+  const response = await fetch(request);
+  await keepCopy(request, response.clone());
+  return response;
+}
+
+/** How a request is answered: from the internet alone, or network first with the kept copy. */
+const answerFor = (event) =>
+  event.request.headers.get(INTERNET_ONLY_HEADER)
+    ? internetOnly(event.request)
+    : networkFirst(event);
 
 /** Network first with a 4 s limit; the kept copy when the network fails or is too slow. */
 async function networkFirst(event) {
@@ -123,7 +142,7 @@ self.addEventListener('activate', (event) =>
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   if (!handlesAddress(event.request.url, self.registration.scope)) return;
-  event.respondWith(networkFirst(event));
+  event.respondWith(answerFor(event));
 });
 
 /* ---------- Guideline of the day reminder ---------- */
@@ -165,4 +184,4 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(openApp());
 });
 
-self.cpgWorker = { handlesAddress, filesToKeep, networkFirst, NETWORK_WAIT_MS };
+self.cpgWorker = { handlesAddress, filesToKeep, networkFirst, answerFor, NETWORK_WAIT_MS };

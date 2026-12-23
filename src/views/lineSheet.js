@@ -16,7 +16,7 @@ import { DEFAULT_HEADER_COLOUR } from '../constants.js';
 const LAYER = 'guideline-line';
 const OPEN_CLASS = 'line-sheet--open';
 const DRAGGING_CLASS = 'line-sheet--dragging';
-const POINT_SELECTOR = '.heading-bar, .bullet-row, .key-row, p, td';
+const POINT_SELECTOR = '.heading-bar, .bullet-row, .key-row, p, th, td';
 // A press that moves less than this is a tap.
 const DRAG_START_PX = 6;
 // Faster than this (pixels a millisecond) a flick decides, however far it went.

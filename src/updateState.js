@@ -108,10 +108,18 @@ export async function applyUpdate() {
   drawUpdateStatus();
 }
 
-/** Fetches each file past the browser's copy. Returns the responses, or a failure for each. */
+// Tells the service worker (sw.js, INTERNET_ONLY_HEADER) not to answer with its kept copy.
+const INTERNET_ONLY = { 'X-Internet-Only': '1' };
+
+/**
+ * Fetches each file past the browser's copy and the kept one (F38). Returns the responses, or
+ * a failure for each.
+ */
 async function downloadFiles(files) {
   try {
-    return await Promise.all(files.map((path) => fetch(path, { cache: 'reload' })));
+    return await Promise.all(
+      files.map((path) => fetch(path, { cache: 'reload', headers: INTERNET_ONLY })),
+    );
   } catch {
     // A network error on any file: reported to the person by applyUpdate.
     return [{ ok: false }];

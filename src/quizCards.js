@@ -46,7 +46,18 @@ const DOSE_WORD = 'Dose';
 const TOP_LEVEL = 1;
 // A dose label is the text before the first colon, if the colon comes this early.
 const MAX_DOSE_LABEL_LENGTH = 70;
+// The label shown may be longer: the key keeps the shorter limit, so a card's schedule is kept.
+const MAX_SHOWN_LABEL_LENGTH = 110;
 const MAX_KEY_SLUG_LENGTH = 24;
+// Doses whose line has no label but does say what it is for: the start of the line and the name
+// shown, so an exception is never called just "Dose" (F15).
+const NAMED_DOSE_LINES = [
+  { start: 'For significant movement during CPR', name: 'Significant movement during CPR' },
+  {
+    start: 'The onset of adequate neuromuscular blockade may be delayed if cardiac output',
+    name: 'RSI when cardiac output is very low',
+  },
+];
 // Dose bullets that only point elsewhere ("See the 'RSI' guideline") are not cards themselves.
 const POINTER_PATTERN = /^(see|refer to)\b/i;
 // "See the individual guideline": the doses are spread over the guidelines for each indication.
@@ -110,13 +121,23 @@ export function splitDoseGroups(blocks) {
   return groups;
 }
 
-/** The label of a dose group: the text before an early colon, or '' when there is none. */
-function doseLabel(group) {
+/**
+ * The label of a dose group: the text before a colon within `maxLength`, or '' when there is
+ * none. The default length is the one card keys are made with.
+ */
+function doseLabel(group, maxLength = MAX_DOSE_LABEL_LENGTH) {
   const first = group[0];
   if (first[0] !== BLOCK.BULLET) return '';
   const text = plainText(first[1]);
   const colon = text.indexOf(':');
-  return colon > 0 && colon <= MAX_DOSE_LABEL_LENGTH ? text.slice(0, colon).trim() : '';
+  return colon > 0 && colon <= maxLength ? text.slice(0, colon).trim() : '';
+}
+
+/** The name of a dose as shown on its card, or '' when its line does not say what it is for. */
+function shownDoseLabel(group) {
+  const text = plainText(group[0][1]);
+  const named = NAMED_DOSE_LINES.find(({ start }) => text.startsWith(start));
+  return named ? named.name : doseLabel(group, MAX_SHOWN_LABEL_LENGTH);
 }
 
 /** The text of a group's first line after its label, for example "see the ‘RSI’ guideline." */
@@ -168,20 +189,22 @@ function ownDoseGroups(medicine) {
 }
 
 /**
- * The dosage cards of one medicine's own guideline, one per labelled dose. Unlabelled doses are
+ * The dosage cards of one medicine's own guideline, one per labelled dose. The key comes from
+ * the short label and never changes; the words shown may say more (F15). Unlabelled doses are
  * "Dose" when no dose has a label, otherwise "Other dose" (numbered when there are several).
  */
 function ownDoseCards(medicine, doseGroups) {
-  const labels = doseGroups.map(doseLabel);
+  const labels = doseGroups.map((group) => doseLabel(group));
   const keys = uniqueKeys(labels.map((label, i) => `dose-${slug(label) || i + 1}`));
-  const unlabelledCount = labels.filter((label) => !label).length;
-  const hasLabels = unlabelledCount < labels.length;
+  const shown = doseGroups.map(shownDoseLabel);
+  const unlabelledCount = shown.filter((label) => !label).length;
+  const hasLabels = unlabelledCount < shown.length;
   let unlabelledSeen = 0;
   return doseGroups.map((group, i) => {
-    let detail = labels[i] ? `${labels[i]} – ${DOSE_WORD}` : DOSE_WORD;
-    if (!labels[i] && hasLabels) detail = `Other ${DOSE_WORD.toLowerCase()}`;
-    if (!labels[i]) unlabelledSeen++;
-    if (!labels[i] && unlabelledCount > 1) detail += `, ${unlabelledSeen} of ${unlabelledCount}`;
+    let detail = shown[i] ? `${shown[i]} – ${DOSE_WORD}` : DOSE_WORD;
+    if (!shown[i] && hasLabels) detail = `Other ${DOSE_WORD.toLowerCase()}`;
+    if (!shown[i]) unlabelledSeen++;
+    if (!shown[i] && unlabelledCount > 1) detail += `, ${unlabelledSeen} of ${unlabelledCount}`;
     return {
       key: keys[i],
       prompt: `${medicine.t} – ${detail}`,
@@ -242,19 +265,19 @@ function indicationDoseCards(medicine, guidelines, medicineNames) {
 }
 
 /**
- * The RSI dose tables for adults: [{ title, weightsBlock, rows }]. The title is the heading
- * above the table; the weights line is the paragraph just above it, when there is one.
+ * The RSI dose tables for adults: [{ title, headings, rows }]. The title is the heading above
+ * the table; `headings` are its heading rows, which give the weights (scripts/tableHeadings.js).
  * The paediatric table is left out (paediatric doses are not tested).
  */
 function rsiTables(guideline) {
   const tables = [];
   let title = '';
-  guideline.b.forEach((block, i) => {
+  guideline.b.forEach((block) => {
     if (block[0] === BLOCK.HEADING) title = plainText(block[1]);
     if (block[0] !== BLOCK.TABLE || PAEDIATRIC_TABLE_PATTERN.test(title)) return;
-    const previous = guideline.b[i - 1];
-    const weightsBlock = previous && previous[0] === BLOCK.PARAGRAPH ? previous : null;
-    tables.push({ title, weightsBlock, rows: block[1] });
+    const isHeadingRow = (row) => row.some((cell) => cell?.h);
+    const headings = block[1].filter(isHeadingRow);
+    tables.push({ title, headings, rows: block[1].filter((row) => !isHeadingRow(row)) });
   });
   return tables;
 }
@@ -272,11 +295,10 @@ function rsiDoseCards(medicine, rsiGuideline) {
     table.rows.forEach((row) => {
       if (!rowNamesMedicine(row, names)) return;
       const rowName = plainText(row[0].t);
-      const weights = table.weightsBlock ? [table.weightsBlock] : [];
       cards.push({
         key: `rsi-${tableIndex + 1}-${slug(rowName)}`,
         prompt: `${medicine.t} – RSI (${table.title}): ${rowName} – ${DOSE_WORD}`,
-        answerBlocks: [...weights, [BLOCK.TABLE, [row]]],
+        answerBlocks: [[BLOCK.TABLE, [...table.headings, row]]],
         source: `CPG ${rsiGuideline.n}`,
         isRsi: true,
       });
