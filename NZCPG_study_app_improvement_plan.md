@@ -145,6 +145,12 @@ says it is done.
 51. A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
 
+52. When Claude next runs the "Delete my account" database change, answer Supabase's confirmation in the chat within two
+    minutes (F23, 8.7).
+53. On the preview, signed in, on a phone (group 5): (a) Settings › Account › Download my data: the page opens and reads
+    well; (b) Change password, if you use one; (c) Activities › Draw up the dose: the syringe marks look like yours, and a
+    1 ml syringe can still be set; (d) the Medicines quiz in dark mode: marks and bars are easy to see.
+
 **Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
 
 1. Done 8 Dec 2026: the owner tried UX Phases 2 to 6 on the preview, found nothing to fix, and
@@ -650,9 +656,11 @@ everything now".
   deleting an account deletes the mentoring space for both, "but both need the opportunity to export the record before
   it's deleted" (a copy for the other person for 30 days); the download is a readable page with no patient details; the
   privacy page names "the app's owner", no name. F18: the official guideline heading colours stay (some are below 4.5:1).
-- Its database part, `supabase/changes/2026-12-23-3-delete-my-account.sql`, is tested on a copy and waits for the owner's
-  yes, as it grew from one function to a table and a nightly clear-out. So does sending the 06:00 clock-change fix (F39)
-  to the reminder sender in Supabase.
+- Its database part, `supabase/changes/2026-12-23-3-delete-my-account.sql`, is tested on a copy. The owner said yes
+  (23 Dec 2026), but Supabase's own confirmation went unanswered, so it is NOT on the live Supabase yet (checked): run it
+  with `apply_migration` while the owner is there to press yes. Until then "Delete my account" says it couldn't.
+- Also agreed and not done: put the reminder sender on `dev` onto Supabase (F39). Compared with the live version 3: only
+  `guidelineOfDay.js` changes how it works; keep `verify_jwt` false.
 - Next: group 6 (F8).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
