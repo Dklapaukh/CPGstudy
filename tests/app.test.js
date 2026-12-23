@@ -601,12 +601,12 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   // Default: two new medicines a day, Adenosine (8 cards) and Adrenaline (22 cards).
   dom.window.location.hash = '#activities';
   await sleep(30);
-  assert.equal($('.activity-row small').textContent, '30 cards to study today');
+  assert.equal($('.activity-row small').textContent, '31 cards to study today');
   dom.window.location.hash = '#quiz';
   await sleep(30);
   assert.equal($('.back-link').getAttribute('href'), '#activities', 'Back returns to Activities');
   assert.ok($('.tab-bar'), 'the tab bar shows before the session starts');
-  assert.match($('.quiz-counts').textContent, /0 cards due · 2 new medicines \(30 cards\) today/);
+  assert.match($('.quiz-counts').textContent, /0 cards due · 2 new medicines \(31 cards\) today/);
   click($('[data-action="quiz-start"]'));
   assert.match($('.quiz-prompt').textContent, /^Adenosine – Indications$/);
   assert.equal($('.quiz-answer'), null, 'the answer is hidden until asked for');
@@ -623,7 +623,7 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   assert.ok($('.rating-buttons--just-shown'), 'the rating buttons fade in once');
   assert.equal($$('.rating-button').length, 4);
   click($('[data-rating="good"]'));
-  assert.match($('.quiz-left').textContent, /^29 cards left$/);
+  assert.match($('.quiz-left').textContent, /^30 cards left$/);
   assert.ok($('.quiz-card--just-arrived'), 'the next card only fades in');
   assert.equal($('.quiz-card--just-turned'), null);
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
@@ -636,10 +636,10 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   assert.equal($('.quiz-finish__rat'), null, 'no cheer when ended early');
   assert.equal($('.quiz-finish--just-shown'), null);
   assert.match($('.quiz-finish__total').textContent, /^1 card$/);
-  assert.match($('.quiz-finish').textContent, /Left for later:\s+29 cards/);
+  assert.match($('.quiz-finish').textContent, /Left for later:\s+30 cards/);
   click($('[data-action="quiz-finish-done"]'));
   // Adenosine was started today, so its 7 other cards stay without using a place.
-  assert.match($('.quiz-counts').textContent, /1 new medicine \(29 cards\) today/);
+  assert.match($('.quiz-counts').textContent, /1 new medicine \(30 cards\) today/);
   // The daily amounts are in Settings › Study now (UR-B); the quiz links there.
   assert.equal($('#quiz-new-medicines'), null, 'no per-day dropdowns on the start screen');
   assert.match(
@@ -656,7 +656,7 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   assert.equal($('#settings-reviews').value, '30', 'review limit defaults to 30');
   dom.window.location.hash = '#quiz';
   await sleep(30);
-  assert.match($('.quiz-counts').textContent, /2 new medicines \(38 cards\) today/);
+  assert.match($('.quiz-counts').textContent, /2 new medicines \(39 cards\) today/);
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -707,22 +707,22 @@ test('Practise one medicine goes through its cards without changing the schedule
   const counts = $('.quiz-counts').textContent;
   const select = $('#quiz-practice-medicine');
   const adrenaline = [...select.options].find((option) => /^Adrenaline \(/.test(option.text));
-  assert.match(adrenaline.text, /^Adrenaline \(22 cards\)$/);
+  assert.match(adrenaline.text, /^Adrenaline \(23 cards\)$/);
   select.value = adrenaline.value;
   select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   click($('[data-action="quiz-practise"]'));
-  assert.match($('.quiz-left').textContent, /^Practice · 22 cards left$/);
+  assert.match($('.quiz-left').textContent, /^Practice · 23 cards left$/);
   assert.match($('.quiz-prompt').textContent, /^Adrenaline – Indications$/);
   click($('[data-action="quiz-sure"]'));
   assert.equal($$('.rating-button').length, 2);
   const barDone = () => $('.quiz-progress').getAttribute('aria-valuenow');
-  assert.equal($('.quiz-progress').getAttribute('aria-valuemax'), '22', 'a progress bar (item 15)');
+  assert.equal($('.quiz-progress').getAttribute('aria-valuemax'), '23', 'a progress bar (item 15)');
   click($('[data-action="quiz-practice-answer"][data-rating="again"]'));
-  assert.match($('.quiz-left').textContent, /22 cards left/, 'Again keeps the card');
+  assert.match($('.quiz-left').textContent, /23 cards left/, 'Again keeps the card');
   assert.equal(barDone(), '0', 'an Again card is not done yet');
   click($('[data-action="quiz-sure"]'));
   click($('[data-action="quiz-practice-answer"][data-rating="good"]'));
-  assert.match($('.quiz-left').textContent, /21 cards left/);
+  assert.match($('.quiz-left').textContent, /22 cards left/);
   assert.equal(barDone(), '1');
   assert.match($('.quiz-end-button').textContent, /End practice/);
   click($('[data-action="quiz-end"]'));
@@ -758,7 +758,7 @@ test('Practice level limits the quiz to the medicines of one ATP and is saved', 
   );
   assert.ok(!emtNames.some((name) => /^(Adenosine|Fentanyl) /.test(name)), 'others hidden');
   // Feature 11: only the doses an EMT may give; lines for higher levels are greyed with a label.
-  assert.ok(emtNames.includes('Adrenaline (13 cards)'), 'the 9 IV-only dose cards are dropped');
+  assert.ok(emtNames.includes('Adrenaline (13 cards)'), 'the 10 IV-only dose cards are dropped');
   const practice = $('#quiz-practice-medicine');
   practice.value = [...practice.options].find((o) => /^Adrenaline /.test(o.text)).value;
   practice.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
@@ -770,7 +770,7 @@ test('Practice level limits the quiz to the medicines of one ATP and is saved', 
   click($('[data-action="quiz-sure"]'));
   assert.equal($('.other-level-label').textContent, 'ICP and CCP');
   assert.equal($$('.other-level-label').length, 1, 'one label for the run of greyed lines');
-  assert.equal($$('.other-level-line').length, 6, 'the IV lines');
+  assert.equal($$('.other-level-line').length, 7, 'the IV lines and their situation');
   assert.equal($$('.quiz-answer .bullet-row').length, 8, 'no line is removed');
   click($('[data-action="quiz-end"]'));
   click($('[data-action="quiz-finish-done"]'));
@@ -1273,12 +1273,12 @@ test('Test this medicine offers each level’s test when the level misses cards 
   assert.equal(dom.window.location.hash, '#cpg-14-3', 'not started yet');
   assert.ok(!$('#test-offer').hidden);
   assert.equal($('[data-action="test-this-medicine"]').getAttribute('aria-expanded'), 'true');
-  assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 22 Adrenaline cards/);
+  assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 23 Adrenaline cards/);
   const labels = () => $$('.test-option').map((button) => button.textContent.trim());
   assert.deepEqual(labels(), [
     'EMT (your ATP): 13 cards',
     'Paramedic: 14 cards',
-    'ICP and CCP: 22 cards',
+    'ICP and CCP: 23 cards',
   ]);
   assert.ok($('.test-option[data-level="EMT"]').classList.contains('quiz-start-button'), 'main');
   click($('.test-option[data-level="EMT"]'));
@@ -1336,7 +1336,7 @@ test('Test this medicine asks for the practice level once, then Settings keeps i
   assert.equal(getQuizSettings().practiceLevel, 'EMT');
   assert.ok(getQuizSettings().practiceLevelChosen);
   assert.ok(!$('#test-offer').hidden);
-  assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 22/);
+  assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 23/);
   // Settings › General shows the same level, and a change there is saved without asking again.
   dom.window.location.hash = '#settings';
   await sleep(30);

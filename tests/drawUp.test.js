@@ -198,7 +198,7 @@ test('RSI doses worked out by weight match the 9.3 table', () => {
 test('doses by weight stop at the maximum and round as the guideline says', () => {
   const amounts = (id) => dosePatients(byId(id)).map(({ amount }) => amount);
   assert.deepEqual(amounts('ketamine-analgesia-iv'), [10, 12, 14, 16, 18, 20]);
-  assert.deepEqual(amounts('ketamine-disturbance-im'), [300, 300, 300, 400, 400, 400]);
+  assert.deepEqual(amounts('ketamine-disturbance-im'), [300, 300, 400, 400, 400]);
   assert.equal(dosePatients(byId('ketamine-rsi'))[0].who, 'Adult, 50 kg');
 });
 
@@ -306,4 +306,34 @@ test('a miss is described in words', () => {
   assert.equal(missText(question, 12), '0.1 mg too much');
   assert.equal(doseText(0.5, question), '0.5 mg (0.5 ml)');
   assert.equal(doseText(20, questionOf('ropivacaine-block')), '20 ml');
+});
+
+// Titles that say where a line is, not when its dose is given.
+const PLACE_TITLES = [
+  'Dosage',
+  'Subsequent actions',
+  'RSI procedure',
+  'Additional information',
+  'Choice and dosing of medicines',
+];
+
+test('a dose only for one situation says which, as its guideline does (T2, 23 Dec 2026)', () => {
+  // The guideline's title above a line: a heading or an unindented line of a few words.
+  const titleAbove = (page, line) => {
+    let title = '';
+    for (const block of pageOf(page).b) {
+      const text = blockText(block);
+      const isTitle = block[0] === BLOCK.HEADING || (block[0] === BLOCK.PARAGRAPH && !block[2]);
+      if (isTitle && !text.includes(line)) title = text.length > 90 ? '' : text;
+      if (text.includes(line)) return title;
+    }
+    return '';
+  };
+  drawUpDoses.forEach((dose) => {
+    const titles = dose.lines.map((line) => titleAbove(dose.page, line));
+    const situations = titles.filter((title) => title && !PLACE_TITLES.includes(title));
+    assert.deepEqual([...new Set(situations)], dose.situation ? [dose.situation] : [], dose.id);
+  });
+  assert.match(byId('adrenaline-pea-second').indication, /anaphylaxis/);
+  assert.match(byId('adrenaline-pea-third').indication, /anaphylaxis/);
 });

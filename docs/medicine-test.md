@@ -97,3 +97,5 @@
   narrower form of something there, is on the page under another heading, or is true in practice.
   Mechanism sentences follow the same list. Each borrowed point is also counted once, so the same
   few no longer fill every test.
+- T2 (Claude, 23 Dec 2026): a dose question shows its situation above the line, and no other dose on the same card is
+  offered as wrong (adenosine's 12 mg against 6 mg).

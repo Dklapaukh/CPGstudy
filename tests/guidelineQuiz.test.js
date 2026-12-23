@@ -329,3 +329,13 @@ test('a distractor that is a lead-in keeps the lines under it', () => {
   const leadIn = pool.find((candidate) => candidate.text.endsWith(':'));
   assert.ok(leadIn && leadIn.blocks.length > 1, 'candidates carry their blocks');
 });
+
+test('a number question names its situation: clopidogrel’s dose depends on age (T2)', () => {
+  const quizzed = quizzedByNumber('3.4');
+  const steps = Array.from({ length: 80 }, (_, seed) =>
+    buildPlay(quizzed, context, seededRandom(seed)),
+  ).flat();
+  const doses = steps.filter((step) => /clopidogrel/.test(step.after || ''));
+  assert.ok(doses.length > 0);
+  doses.forEach((step) => assert.match(step.context, /75 years/));
+});

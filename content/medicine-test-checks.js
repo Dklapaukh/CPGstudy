@@ -118,7 +118,8 @@ const ASTHMA_AND_COPD = [
   'Salbutamol',
   'Ketamine',
 ];
-const HYPERKALAEMIA = [CALCIUM, 'Salbutamol', BICARBONATE];
+// Adrenaline: 3.17 gives an infusion when severe ECG changes come with bradycardia.
+const HYPERKALAEMIA = [CALCIUM, 'Salbutamol', BICARBONATE, 'Adrenaline'];
 const HEART_ATTACK = [
   ...FIBRINOLYSIS,
   'Aspirin',

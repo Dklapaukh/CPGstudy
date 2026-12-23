@@ -101,3 +101,4 @@ Possible later for Pick the guideline: a best score; changing its second or thir
   it (`src/guidelineOwnLines.js`): 65% of its telling words in one line, read with the lines it is
   indented under, and the same medicines. "Administer midazolam IV" had been marked "Not in this
   guideline" in Seizures. Red flags offered as wrong follow the same rule.
+- T2 (Claude, 23 Dec 2026): a number question names its situation, as clopidogrel's dose depends on age.

@@ -266,10 +266,14 @@ test('real cards: an EMT studies only the adrenaline doses an EMT may give', () 
   const asthma = cardFor('EMT', 'Adrenaline – Exacerbation of Asthma – Dose');
   const levelsOfLines = asthma.otherLevelLines.map((levels) => levels && levels.join(' '));
   const icpOnly = 'ICP CCP';
-  assert.deepEqual(levelsOfLines, [null, null, ...Array(6).fill(icpOnly), null]);
+  assert.deepEqual(levelsOfLines, [
+    ...[null, null, null], // its situation, then the IM lines
+    ...Array(7).fill(icpOnly),
+    ...[null, null],
+  ]);
   const anaphylaxis = cardFor('EMT', 'Adrenaline – Anaphylaxis – Dose');
   assert.match(greyedTexts(anaphylaxis)[0], /^Administer adrenaline IV if/, 'line override');
-  assert.equal(promptsFor('ICP', 'Adrenaline').length, 15, 'every card for an ICP');
+  assert.equal(promptsFor('ICP', 'Adrenaline').length, 16, 'every card for an ICP');
 });
 
 test('real cards: Paramedic limits for Adrenaline, Amiodarone, Ketamine and Midazolam', () => {
@@ -288,7 +292,11 @@ test('real cards: Paramedic limits for Adrenaline, Amiodarone, Ketamine and Mida
   for (const level of ['ICP', 'CCP'])
     assert.ok(promptsFor(level, 'Midazolam').includes('Analgesia for Acute Pain'), level);
   const disturbance = cardFor('Paramedic', 'Midazolam – Acute Behavioural Disturbance – Dose');
-  assert.equal(greyedTexts(disturbance).length, 3, 'the IV lines: IV is not for this indication');
+  assert.equal(
+    greyedTexts(disturbance).length,
+    4,
+    'the IV lines and their situation: IV is not for this indication',
+  );
   assert.ok(greyedTexts(disturbance).every((text) => !/\bIM\b/.test(text)));
 });
 

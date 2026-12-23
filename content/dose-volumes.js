@@ -16,6 +16,8 @@
  *   patients  [[who, amount], …], from a table or a line per weight; or
  *   perKg, max, roundTo, weights   worked out for one of the weights in kg
  *   isRsi     only the levels that may do an RSI; alsoMedicineId: a second medicine in the syringe
+ *   situation the guideline's own title above the lines, when they are only for that situation: the
+ *             indication must say so too (checked by hand)
  *   note      said after the answer; routeText: shown in place of the route
  */
 
@@ -412,7 +414,8 @@ export const drawUpDoses = [
     },
     {
       id: 'adrenaline-asthma-im',
-      indication: 'Asthma that is not improving',
+      indication: 'Severe asthma that is not improving',
+      situation: 'Severe asthma',
       route: 'IM',
       amount: 0.5,
       page: '2.1',
@@ -430,7 +433,8 @@ export const drawUpDoses = [
     },
     {
       id: 'adrenaline-pea-second',
-      indication: 'Cardiac arrest in PEA, not responding: second dose',
+      indication: 'Cardiac arrest from anaphylaxis, in PEA and not responding: second dose',
+      situation: 'Cardiac arrest secondary to anaphylaxis',
       route: 'IV',
       amount: 3,
       page: '3.14',
@@ -439,7 +443,8 @@ export const drawUpDoses = [
     },
     {
       id: 'adrenaline-pea-third',
-      indication: 'Cardiac arrest in PEA, not responding: third dose',
+      indication: 'Cardiac arrest from anaphylaxis, in PEA and not responding: third dose',
+      situation: 'Cardiac arrest secondary to anaphylaxis',
       route: 'IV',
       amount: 5,
       page: '3.14',
@@ -448,7 +453,8 @@ export const drawUpDoses = [
     },
     {
       id: 'adrenaline-epistaxis',
-      indication: 'Epistaxis, for one nostril',
+      indication: 'Moderate or severe epistaxis, for one nostril',
+      situation: 'Moderate or severe bleeding',
       route: 'IN',
       amount: 0.2,
       page: '12.3',
@@ -756,7 +762,7 @@ export const drawUpDoses = [
       perKg: 5,
       max: 400,
       roundTo: 100,
-      weights: [55, 60, 65, 75, 80, 95],
+      weights: [55, 60, 75, 80, 95],
       lines: ['5 mg/kg IM, rounded to the nearest 100 mg (up to a maximum of 400 mg).'],
       prep: 'ketamineIm',
     },
@@ -903,6 +909,7 @@ export const drawUpDoses = [
     {
       id: 'midazolam-eclampsia-iv',
       indication: 'Eclampsia, seizures',
+      situation: 'If the patient is actively seizing',
       route: 'IV',
       amount: 5,
       page: '8.4',
@@ -912,6 +919,7 @@ export const drawUpDoses = [
     {
       id: 'midazolam-eclampsia-im',
       indication: 'Eclampsia, seizures, no IV access',
+      situation: 'If the patient is actively seizing',
       route: 'IM',
       amount: 10,
       page: '8.4',
@@ -920,7 +928,8 @@ export const drawUpDoses = [
     },
     {
       id: 'midazolam-disturbance-im',
-      indication: 'Acute behavioural disturbance',
+      indication: 'Acute behavioural disturbance, mild to moderate risk to safety',
+      situation: 'Mild to moderate risk to safety',
       route: 'IM',
       amount: 10,
       page: '5.1',
@@ -929,7 +938,8 @@ export const drawUpDoses = [
     },
     {
       id: 'midazolam-copd',
-      indication: 'COPD with severe anxiety',
+      indication: 'Severe COPD with severe anxiety',
+      situation: 'Severe COPD',
       route: 'IV',
       amount: 0.5,
       page: '2.2',

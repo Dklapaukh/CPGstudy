@@ -60,3 +60,5 @@
   every dose, undiluted ones included. Claude wrote the wrong choices for the undiluted ones.
 - DU-K (Claude, 23 Dec 2026, from F25): marks only where real syringes have them, still labelled in the dose
   (DD-G). The random step sizes went with it.
+- T2 (Claude, 23 Dec 2026): a dose for one situation names it (`situation` in `content/dose-volumes.js`, held to the
+  guideline by a test). The 65 kg patient went from ketamine IM for disturbance: 14.23 rounds the weight up first.

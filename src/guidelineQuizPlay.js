@@ -384,7 +384,8 @@ function numberStep(question, quizzed, pools, random) {
     kind: 'choice',
     type: 'number',
     prompt: 'Which number is right?',
-    context: question.context,
+    // The situation too: a dose that is right in one is wrong in another (T2, 23 Dec 2026).
+    context: [question.situation, question.context].filter(Boolean).join(' › '),
     before: made.before,
     after: made.after,
     answer: question.answer,

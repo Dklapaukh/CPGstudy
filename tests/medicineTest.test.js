@@ -277,3 +277,26 @@ test('a point nobody has checked is never borrowed; the new ones are named', (t)
   // Not a failure: a guideline update must still publish. The point is simply not borrowed.
   waiting.forEach((point) => t.diagnostic(`Not checked yet, so never a wrong answer: ${point}`));
 });
+
+test('a dose question shows its situation and never marks the card’s other doses wrong', () => {
+  const askedOf = (medicine, cardId, line) => {
+    const testCards = allCards.filter((card) => card.id === cardId);
+    const namesById = Object.fromEntries(
+      flattenGuidelines(guidelineData).map((guideline) => [guideline.id, tableNames(guideline.t)]),
+    );
+    return Array.from({ length: 60 }, (_, seed) =>
+      buildMedicineTest(
+        { testCards, allCards, medicineName: medicine, namesById },
+        seededRandom(seed),
+      ),
+    )
+      .flat()
+      .filter((question) => question.page.lines.some((each) => each.includes(line)));
+  };
+  const escalations = askedOf('Adrenaline', 'cpg-14-3|dose-cpg-3-14', 'second dose to 3 mg');
+  assert.ok(escalations.length > 0);
+  escalations.forEach(({ context }) => assert.match(context, /secondary to anaphylaxis › .*PEA/));
+  const first = askedOf('Adenosine', 'cpg-14-2|dose-1', '6 mg');
+  assert.ok(first.length > 0);
+  first.forEach(({ options }) => assert.ok(!options.includes('12 mg'), '12 mg is the second dose'));
+});

@@ -171,15 +171,34 @@ function blankIndex(line) {
   return dose >= 0 ? dose : 0;
 }
 
+/**
+ * What a card's line is said under: the situation's title and the lines it is indented under, or
+ * '' for a line that stands alone. "Escalate the second dose" is wrong without its situation.
+ */
+function lineContext(blocks, index) {
+  const above = [];
+  let level = blocks[index][2];
+  for (const block of blocks.slice(0, index).reverse()) {
+    if (!isTextBlock(block) || block[2] >= level) continue;
+    level = block[2];
+    above.unshift(blockText(block));
+  }
+  return above.join(' › ');
+}
+
 /** One line of the card (not one only other practice levels may give) with a number blanked. */
 function numberChoice(card, prompt, pools, random) {
   const levelled = card.otherLevelLines || [];
   const lines = card.answerBlocks
-    .map((block, index) => (isTextBlock(block) && !levelled[index] ? blockText(block) : ''))
-    .filter((line) => line && valuesInText(line).length > 0);
-  for (const line of shuffled(lines, random)) {
-    const made = numberQuestion(line, blankIndex(line), pools, random);
-    if (made) return { ...choiceQuestion(prompt, made), lines: [line] };
+    .map((block, index) => ({ line: isTextBlock(block) ? blockText(block) : '', index }))
+    .filter(({ line, index }) => !levelled[index] && valuesInText(line).length > 0);
+  // Another dose on the same card (a second dose, a reduced one) is never offered as wrong.
+  const cardValues = answerLines(card).flatMap(valuesInText);
+  const alsoRight = cardValues.map(({ value }) => value);
+  for (const { line, index } of shuffled(lines, random)) {
+    const made = numberQuestion(line, blankIndex(line), pools, random, alsoRight);
+    const context = lineContext(card.answerBlocks, index);
+    if (made) return { ...choiceQuestion(prompt, made), context, lines: [line] };
   }
   return null;
 }

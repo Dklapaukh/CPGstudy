@@ -121,3 +121,6 @@
   Claude: `content/retired-medicines.js` lists it. It has no cards, tests, doses to draw up or turn as Guideline of
   the day, the Skill tracker does not offer it, and Rocuronium's card leaves out the line naming it. Its guideline
   page, and CPG 9.3's mentions, stay as in the PDF; jobs already logged keep it.
+- T2 (Claude, 23 Dec 2026, from the dose check before the release): a dose card from another guideline shows that
+  guideline's own title above its lines ("Cardiac arrest secondary to anaphylaxis"), as the dose is wrong without
+  it. The same lines under different titles are separate cards. Fentanyl post intubation is ICP and CCP only.

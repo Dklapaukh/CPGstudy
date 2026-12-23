@@ -316,3 +316,15 @@ test('clampSetting and intervalText', () => {
   assert.equal(intervalText(1), '1 day');
   assert.equal(intervalText(4), '4 days');
 });
+
+test('a dose card keeps the situation its guideline gives the dose for (T2, 23 Dec 2026)', () => {
+  const cards = buildQuizCards(guidelineData.sections, QUIZ_SECTION_NAME);
+  const lines = (id) => cards.find((card) => card.id === id).answerBlocks.map(blockText);
+  const arrest = lines('cpg-14-3|dose-cpg-3-14');
+  const escalation = arrest.findIndex((line) => line.includes('second dose to 3 mg'));
+  const title = arrest.indexOf('Cardiac arrest secondary to anaphylaxis');
+  assert.ok(title >= 0 && title < escalation, 'the higher doses are under anaphylaxis');
+  assert.ok(arrest.findIndex((line) => line.startsWith('1 mg IV')) < title, '1 mg is not');
+  assert.equal(lines('cpg-14-3|dose-cpg-2-2')[0], 'Imminent respiratory arrest');
+  assert.equal(lines('cpg-14-31|dose-cpg-8-4')[0], 'If the patient is actively seizing');
+});
