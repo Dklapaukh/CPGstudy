@@ -139,7 +139,9 @@ Skills log (feature 30):
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
 says it is done.
 
-49. Say whether Claude may look at the live Supabase, read only (its plan, sign-in settings, Security Advisor).
+49. Answer Claude's five questions from the second round (8.7): (a) names found for mentors, mentees and your manager
+    only (F6)? (b) a safety copy before the database changes? (c) F1, F2, F15, F38 and F3 straight to the live app? (d) the
+    F28 tidy-up now or after the release? (e) may Claude look at the live Supabase, read only?
 
 **Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
 
@@ -662,6 +664,62 @@ the owner's yes.
 Sound: other people's entries, roles, notes and passwords could not be reached on a copy of the database; patient
 details are never sent; going back to the live version and forward again lost nothing; a backup and restore rehearsed on
 made-up data came back the same; 675 tests pass; no known package problems; no wrong dose, unit or route found in Draw up the dose.
+
+**Second round (23 Dec 2026): an independent reviewer of the code and plan, and an independent edge-case tester**
+
+Each serious point checked by Claude. R = the reviewer, E = the edge-case tester. All are Claude's "Fix now" unless
+said. Most edge cases in T11 were run on the app as it was; T11 still runs again on the fixed app.
+
+| F | New finding | Who | Suggested fix | Size |
+| - | ----------- | --- | ------------- | ---- |
+| 29 | After one person signs out, some of their things stay for the next person on that phone | E | Reload the page at sign-out; a test with two people | S |
+| 30 | Double taps: two debriefs or confirm requests are saved, an answer is skipped, a mark is undone, two items go | E | One id per form, "Saving…", ignore taps just after a screen changes | M |
+| 31 | A full phone: Skills says "Saved." when the job was not kept; sign-in can be lost | E | One warning wherever the app saves; say "kept" only when it was | M |
+| 32 | A job with a lot in it passes 5,000 characters, never uploads, and the person is not told | E | Check the length at Save and say what to shorten | S |
+| 33 | Two phones, or a mentor and a learner, wipe each other's changes (Learn next, streak days, the same job or goal). Live | E | Merge lists and days; warn when a job or goal changed since it was opened | M to L |
+| 34 | If a guideline update renumbers pages, notes and Done marks land on the wrong guideline | E | Hold any update where a number's title changes; move people's marks with it | M |
+| 35 | Shared jobs: added twice, still offered after being deleted, a failed share never sent, names missing until a restart | both | Keep unsent answers and shares on the phone; the copy's id made from the offer | M |
+| 36 | A phone with a fast clock keeps old text and overwrites newer text. Live | E | Use the server's time for saved items | M |
+| 37 | One item the database refuses stops everything else uploading. Live | both | After a refusal send one by one and name the one that failed | S |
+| 38 | "Update now" can finish on the old copy when the signal is slow. Live | R | Accept only files from the internet | S |
+| 39 | Small: guideline of the day an hour out on clock-change mornings and stale overnight; odd job dates accepted; long mentoring text cut silently; a mentor code's lost reply | E | One small fix each | S |
+
+**Corrections to the fixes for F1 to F28**
+
+- F1: a hand-checked list of points that clash, read by the owner; word matching misses "under one" within "under 12".
+- F3: the RSI dose cards read the weights from the line above the table, so the cards change in the same step.
+- F5: also check every part of a shared job and skip a bad one, so it cannot stop the Skills tab opening.
+- F6: every account is in the owner's team, so "your own team" would show everyone. Names: mentors, mentees and your
+  manager; a manager finds their team (to confirm with the owner).
+- F8: needs a build number that changes with every publish, a whole new set fetched before switching, and "different"
+  rather than "newer", so going back works too. Size M to L. For the new address only.
+- F10: clear details only when their entry is there and emptied, never because it is missing (unsent jobs would lose
+  theirs); on a phone, by a button or when people delete their own account.
+- F11: every half-written form (job, scenario finish, Write your own), kept by account, also after a forced sign-out.
+- F13: waiting changes already sent must not come back; one shared "save an entry" function first (14 copies today).
+- F14: keep the old app working with a banner that sends waiting work, then links across; not a replacement page.
+- F15: change the words shown, never a card's hidden name, or its study schedule is lost.
+- F16: "any number" means anywhere in the guideline. Editors' changes also publish unread: tell the owner of each.
+- F19: changing a confirmed entry cancels the confirmation.
+- F20: keep "last active" on the manager page right without those rows.
+- F22: `version.json` is not the full list of files to publish.
+- F24: check limits in the app first; generous ones in the database.
+- F26: names now, without feature 37 Phase 4.
+
+**Order of the fixes**
+
+1. Wrong teaching: F1, F2, F15, F38, then F3. 2. F16, F34, before the next guideline PDF. 3. Saved data together:
+F29, the shared save function, F13, F37, F36, F33, F11, F31, F32, F10, F12. 4. Sharing and the database together: F5,
+F6, F19, F20, F35, F30, F24. 5. Screens: F9, F17, F18, F21, F23, F25, F26, F27, F39. 6. F8. 7. The move: F7, F14, F22.
+
+**Added to the tests and the release**
+
+- T4 also: from today's live version, with its kept copy, on a real phone. T6 also: slow signal (5 to 10 s).
+- Does the live database match `supabase/schema.sql`? (Needs the owner's yes, read only.)
+- N also: return addresses for sign-in, password reset, the daily PDF and editors' jobs, the preview's address, old
+  reminders switched off, a rehearsed way back.
+- **Going back after a bad release:** put the last good version back at Cloudflare and pause the daily jobs first. Do
+  not undo it on `main`: `sync-dev` would carry the undo into `dev` and take the new work out.
 
 ## 10. Style guide: how all code is written
 

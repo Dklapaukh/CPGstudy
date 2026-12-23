@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Plan: an independent review of the code and plan and an edge-case test added F29 to F39, corrected the
+  suggested fixes and set their order (8.7). No app change.
 - 2026-12-23: Plan: reviews R1 to R10 done, 28 findings listed in 8.7 for the owner to choose from; 8.7 moved out of the
   features table. No app change.
 - 2026-12-23: Plan: the agreed reviews and tests before the Cloudflare move, with an outside auditor and an edge-case
