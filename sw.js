@@ -125,7 +125,10 @@ async function keepWholeSet({ build, hashes }, fromBuild) {
       await keepFile(set, file, hash, fromBuild);
     }
   };
-  await Promise.all(Array.from({ length: FILES_AT_ONCE }, fetchInTurn));
+  // Every fetch under way is let finish, so its file is kept, before a failed one ends the try.
+  const tries = await Promise.allSettled(Array.from({ length: FILES_AT_ONCE }, fetchInTurn));
+  const failed = tries.find(({ status }) => status === 'rejected');
+  if (failed) throw failed.reason;
 }
 
 /** Brings this phone up to the published build; true when that build is here to open. */

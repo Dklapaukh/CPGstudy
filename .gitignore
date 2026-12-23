@@ -9,3 +9,4 @@ __pycache__/
 
 # The published folder, made by scripts/build-site.js
 site/
+.wrangler/
