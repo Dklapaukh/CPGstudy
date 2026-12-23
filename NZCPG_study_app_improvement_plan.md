@@ -145,8 +145,25 @@ says it is done.
 51. A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
 
-52. When Claude next runs the "Delete my account" database change, answer Supabase's confirmation in the chat within two
-    minutes (F23, 8.7).
+52. Buy the app's address (HO-A): dash.cloudflare.com, Sign up, confirm your email; Domain registration › Register
+    domains; choose a general name (not "St John" or "NZCPG") and buy it. Tell Claude the name. Then:
+    (a) Cloudflare › profile icon › API Tokens › Create Token › "Edit Cloudflare Workers" › Continue › Create; copy it.
+    (b) GitHub › CPGstudy › Settings › Secrets and variables › Actions: New repository secret `CLOUDFLARE_API_TOKEN`
+    (paste it); Variables tab, New variable `CLOUDFLARE_ACCOUNT_ID` (Cloudflare › Workers, "Account ID" on the right).
+    Never paste the token in a chat.
+54. Say yes or no: (a) Claude pushes the publishing change to `main` (the preview then opens offline again); (b) the
+    adrenaline card fix goes to the live app now, not at the release; (c) `supabase/changes/2026-12-23-4-run-once.sql`
+    goes on the live Supabase (a run sent twice counts once).
+55. Dose questions only you can judge (T2): (a) adenosine, calcium chloride, levetiracetam, lignocaine IO, rocuronium and IV
+    tranexamic acid are marked right only undiluted, but the guideline is silent (with item 44); (b) ketamine at 10 mg/ml for
+    disturbance, asthma, CPR movement and RSI: 14.23 gives that only for dissociation; (c) magnesium for asthma: "dilute to
+    10 ml (if required)", and the app marks undiluted wrong; (d) fentanyl for RSI: say on the question that 9.3 gives it only for
+    brain injury, suspected intracranial pathology or systolic over 150? (e) atropine for organophosphate poisoning: 5.7 gives
+    1.2 mg every five minutes, but the card shows only 14.7's 0.6 mg; (f) scenario Remutaka motorbike tells Paramedics to
+    consult about ketamine, which 1.1 already gives them for analgesia.
+56. Before the move, tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
+    down any patient details you logged on the preview, as they stay on the old address.
+
 53. On the preview, signed in, on a phone (group 5): (a) Settings › Account › Download my data: the page opens and reads
     well; (b) Change password, if you use one; (c) Activities › Draw up the dose: the syringe marks look like yours, and a
     1 ml syringe can still be set; (d) the Medicines quiz in dark mode: marks and bars are easy to see.
@@ -650,18 +667,36 @@ everything now".
 - Group 4 (F5, F6, F19, F20, F35, F30, F24): on `dev` 23 Dec 2026, each with a test. The database part is on
   the live Supabase (23 Dec 2026, the owner's yes): first the locked safety copy, schema `safety_2026_12_23`, checked
   the same row for row, then the rules (`supabase/changes/`), checked with a save that was undone. F5: "Share with" was already escaped where it is drawn; the line "… logged this job with you" was not.
-- Still to check for F36: whether the browser lets the app read the time on the live Supabase's replies (the `Date`
-  header). If not, the time comes only from each new sign-in pass, about hourly, which still works. Check in T3 or T4.
+- F36 checked 23 Dec 2026: the browser gives the app the live Supabase's `Date` header.
 - Group 5 (F9, F17, F18, F21, F23, F25, F26, F27, F39): on `dev` 23 Dec 2026, each with a test. The owner's answers:
   deleting an account deletes the mentoring space for both, "but both need the opportunity to export the record before
   it's deleted" (a copy for the other person for 30 days); the download is a readable page with no patient details; the
   privacy page names "the app's owner", no name. F18: the official guideline heading colours stay (some are below 4.5:1).
-- Its database part, `supabase/changes/2026-12-23-3-delete-my-account.sql`, is tested on a copy. The owner said yes
-  (23 Dec 2026), but Supabase's own confirmation went unanswered, so it is NOT on the live Supabase yet (checked): run it
-  with `apply_migration` while the owner is there to press yes. Until then "Delete my account" says it couldn't.
-- Also agreed and not done: put the reminder sender on `dev` onto Supabase (F39). Compared with the live version 3: only
-  `guidelineOfDay.js` changes how it works; keep `verify_jwt` false.
-- Next: group 6 (F8).
+- Its database part is on the live Supabase (23 Dec 2026), checked with a test that was undone. The reminder sender (F39)
+  is live as version 4 and ran at 21:30. `src/constants.js` has since changed only in words and settings it does not use.
+- Group 6 (F8): on `dev` 23 Dec 2026, tested in a real browser (slow and no signal, half published, broken, going back).
+  The owner: a new version is used the next time the app opens, plus a small bar. The preview shows it only once the
+  publishing change is on `main` (8.4 item 54): until then the preview has no offline copy.
+- Group 7: F22 on `dev` (`scripts/build-site.js`). F7's app side on `dev`: a code typed in the app; it starts when emails and
+  "Confirm email" are switched on in Supabase. F14: no old address is kept (owner); Cloudflare publishing is ready in
+  `checks.yml` and starts once the account details are saved (`docs/hosting.md`). The owner keeps resetting passwords until
+  after the release.
+
+**Progress of the tests (23 Dec 2026)**
+
+- T1 passes. T2 done: every dose and answer checked by an agent; one dangerous error (adrenaline 3 mg and 5 mg without "from
+  anaphylaxis"; its quiz card is live) and six smaller fixed on `dev`; what is unclear is 8.4 item 55.
+- T3 passes: learner, mentor, manager, editor, stranger and signed out tried on the live database, undone. The last few
+  (a learner reading a mentor's own notes, a manager reaching outside the team, a former mentor) were checked on a copy only,
+  as Supabase's confirmation went unanswered; run them once on the live one, without a delete.
+- T4 passes: from the live version in place and on a clean phone, with an unsent change; nothing lost. Still to do from the
+  real live version on the owner's phone.
+- T6 passes (automated): a job in flight mode, closed, reopened, 7 s signal: saved once, patient details never sent.
+- T10 passes (automated): only the official guideline heading colours are below 4.5:1 (agreed). The owner's phone check is left.
+- T11 done by a fresh agent on `dev`: 18 faults, five serious; 16 fixed with tests (`tests/edgeCases.test.js`). Left, small:
+  typing in Mentoring is lost if the sign-in itself ends; the second phone of a deleted account gives a misleading message for
+  up to an hour. Not tested: real emails, a real iPhone and Android.
+- Next: the owner's answers (8.4 items 52, 54, 55), T5 and T7 to T9 (owner), then Cloudflare, N and the release.
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
 
@@ -836,7 +871,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 **Agreed order (owner, 23 Dec 2026).** Keep to it; new features are paused until the release.
 (1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BM), waiting for the
 owner (8.4 items 46 and 47). (2) The reviews, fixes and tests in 8.7,
-before any release: reviews done, the owner's choices and the fixes' progress are in 8.7; groups 1 to 5 are done, group 6 comes next. (3) Move hosting to Cloudflare and make the repo
+before any release: reviews done, the owner's choices and the fixes' progress are in 8.7; all seven groups of fixes are on `dev` and Claude's tests are done; the owner's are left. (3) Move hosting to Cloudflare and make the repo
 private, and check there. (4) Release (SK-BE).
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
