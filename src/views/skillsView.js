@@ -28,6 +28,7 @@ import {
   debriefNotesWritten,
 } from '../skillsLogState.js';
 import { tabBarHtml, settingsLinkHtml } from './tabBar.js';
+import { quizIconHtml } from './templates.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 import { skillsPageHtml, medicinePickerHtml, indicationHtml } from './skillsPickerView.js';
 import {
@@ -340,6 +341,9 @@ const sectionHtml = (id, label, note, body, extraClass = '') =>
     id="${id}"><span>${label}</span>${note ? `<small>${note}</small>` : ''}</h2><div
     class="skills-panel">${body}</div></section>`;
 
+/** A section's name after the icon the app uses for it elsewhere (Activities, Mentoring; SK-BL). */
+const iconLabelHtml = (icon, label) => `${quizIconHtml(icon, 'skills-label__icon')}${label}`;
+
 /** Job, Simulation or Scenario, as a three-way switch. */
 function typeSwitchHtml(draft) {
   const button = (type) => `<button class="skills-type" type="button" data-action="skills-type"
@@ -632,7 +636,7 @@ function medicinesSectionHtml(draft) {
   );
   return sectionHtml(
     'skills-form-meds',
-    'Medicines',
+    iconLabelHtml('capsule', 'Medicines'),
     '',
     `${items ? `<ul class="skills-items">${items}</ul>` : ''}${find}`,
   );
@@ -760,7 +764,7 @@ function guidelinesSectionHtml(draft) {
     : '<div id="skills-learn-body" hidden></div>';
   return sectionHtml(
     'skills-form-guidelines',
-    'Guidelines',
+    iconLabelHtml('book', 'Guidelines'),
     '',
     `${usedRow}${usedBody}${learnRow}${learnBody}`,
   );

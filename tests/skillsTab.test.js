@@ -115,6 +115,8 @@ test('the form starts on a Job with the patient box and the no-patient-details n
   assert.equal($('#skills-role'), null, 'no job titles (AC-J)');
   assert.equal($('[data-action="skills-supervised"]'), null, 'said for each skill (SK-AW)');
   assert.match($('[data-picker="person"]').textContent, /Add people on this job/);
+  const withIcons = $$('.skills-label__icon').map((icon) => icon.closest('h2').textContent.trim());
+  assert.deepEqual(withIcons, ['Medicines', 'Guidelines'], 'hidden from readers (SK-BL)');
 });
 
 test('a Job puts the patient first, each patient field on one row (SK-AF)', async () => {

@@ -81,7 +81,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 27   | Security checklist for staff details and documents, `docs/security.md` | Supabase items, MFA, protected `main` and secret scanning done 8 Dec 2026; escaping review, Content Security Policy and `npm-audit` check live 11 Dec 2026 (SEC-D to SEC-G); documents bucket with the first document feature (SEC-F) |
 | 28   | UX and microinteractions, six phases, `docs/motion.md`           | All six phases released 8 Dec 2026                        |
 | 29   | Navigation sections: bottom tabs Guidelines · Activities · Skills · Mentoring, `docs/navigation.md` | Built on `dev` 8 Dec 2026 (NV-A to NV-O) |
-| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-BK; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
+| 30   | Skills log and tracker (the Skills tab): jobs, scenarios and manikin practice; supervision levels, mentor skill checks, practice targets, numbers, guidelines not met, optional learning log; mentoring debriefs written on the log form into both logs; guidelines used and guidelines to learn; who did each skill, jobs offered to the second person with an optional debrief, `docs/skills-log.md` | Built on `dev` 17–21 Dec 2026 (SK-A to SK-BL; `skill_check` kind and `shared_jobs` on the live Supabase); Focus home layout chosen; waits for "release" |
 | 31   | Mentoring space (the Mentoring tab), `docs/mentoring.md`         | Live 11 Dec 2026 (MS-A to MS-AF); a screen of the app instead of its own page (MS-AH, MS-AI) built 22 Dec 2026, in a pull request into `dev` |
 | 32   | Whole-app check fixes: shared links on a first visit, report names every screen, lead-in quiz cards, search Best matches (AC-A to AC-D) | Live 12 Dec 2026 |
 | 33   | Guideline of the day: the same random guideline for everyone each day; its headings, then the whole guideline quiz (the streak counts only a finished quiz); optional web push 2 hours (or a chosen time) into a shift, and on chosen days off, with an iPhone Home Screen prompt; team totals later, `docs/guideline-of-the-day.md` | Live 14 Dec 2026 (GD-A to GD-E, GD-24); reminder running since 14 Dec; chosen shift time and Turn on spinner (GD-42 to GD-45) live 14 Dec (the deployed sender already uses the chosen time); GD-F later |
@@ -615,7 +615,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 **Next.**
 
 **Agreed order (owner, 23 Dec 2026).** Keep to it; other activity changes may carry on beside it.
-(1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BK), waiting for the
+(1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BL), waiting for the
 owner (8.4 items 46 and 47). (2) A series of tests of everything on `dev`,
 brainstormed with the owner, before any release. (3) Move hosting to Cloudflare and make the repo
 private, and check there. (4) Release (SK-BE).

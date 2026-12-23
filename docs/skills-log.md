@@ -616,3 +616,5 @@ sections folded, with a count; a search, Learn next and the current choice's sec
 - SK-BK (owner, 23 Dec 2026): "contrast the sections a bit more clearly with colour, structure or whatever else you think
   is best". Claude: each section is a block with its name on a solid slate band (`.skills-block`), Next up's in clay, on a
   slightly darker page; the form's sections are the same, keeping their clay edge (SK-AS).
+- SK-BL (owner, 23 Dec 2026): "add small icons to the medicines and guidelines headers that match other sections of
+  the app". Claude: the capsule and open book of Activities and Mentoring, on those two headers only.

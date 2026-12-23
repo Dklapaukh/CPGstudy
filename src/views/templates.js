@@ -38,9 +38,12 @@ const QUIZ_ICON_PATHS = {
     '<rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
 };
 
-/** One Quiz choice icon by name (a key of QUIZ_ICON_PATHS), hidden from screen readers. */
-export const quizIconHtml = (name) =>
-  `<svg class="quiz-button__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+/**
+ * One Quiz choice icon by name (a key of QUIZ_ICON_PATHS), hidden from screen readers, in the
+ * class given (the green tile by default).
+ */
+export const quizIconHtml = (name, className = 'quiz-button__icon') =>
+  `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" fill="none"
   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${QUIZ_ICON_PATHS[name]}</svg>`;
 
 /**

@@ -7013,6 +7013,12 @@ body:has(.skills-screen) {
 .skills-screen .skills-label small {
   color: inherit;
 }
+.skills-label__icon {
+  width: 1.35em;
+  height: 1.35em;
+  margin-right: 0.5em;
+  vertical-align: -0.3em;
+}
 .skills-screen .skills-next {
   border-color: var(--skills-chosen);
 }
