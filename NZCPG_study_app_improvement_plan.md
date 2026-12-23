@@ -140,10 +140,7 @@ Everything the owner does by hand, in one place (rule 6). Claude removes an item
 says it is done.
 
 49. Done 23 Dec 2026: the five questions from the second round answered (8.7).
-50. Read "Medicine test: wrong answers to check" (https://claude.ai/artifact/HDoU4Qd4aDZzi436H1NXBL, made from
-    `content/medicine-test-checks.js`) and tell Claude any line that is wrong. Then say "publish the wrong-teaching
-    fixes": Claude merges the branch `update-guard` (F1, F2, F3, F15, F38, F16, F34) into `main`, or
-    `wrong-teaching` alone if you want F16 and F34 to wait for the release.
+50. Done 23 Dec 2026: the owner approved the Medicine test list and publishing groups 1 and 2 of the fixes (8.7).
 
 **Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
 
@@ -638,8 +635,7 @@ everything now".
 
 **Progress of the fixes**
 
-- Group 1 (F1, F2, F3, F15, F38) and group 2 (F16, F34): built and tested 23 Dec 2026, on `dev` and on two branches cut
-  from `main` (`wrong-teaching`; `update-guard` holds both groups). Waiting for 8.4 item 50.
+- Group 1 (F1, F2, F3, F15, F38) and group 2 (F16, F34): live 23 Dec 2026, with the owner's yes.
 - Next: group 3 (saved data): F29, the shared save function, F13, F37, F36, F33, F11, F31, F32, F10, F12.
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.

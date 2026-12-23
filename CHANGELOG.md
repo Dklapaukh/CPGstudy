@@ -6,9 +6,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 ## Unreleased
 
 - 2026-12-23: A guideline update waits for the owner when a dose, number, title or the numbering changed, and marks stay
-  with a renumbered guideline; the owner is emailed the editors' changes (F16, F34). Not yet on `main`.
+  with a renumbered guideline; the owner is emailed the editors' changes (F16, F34). Live 23 Dec 2026.
 - 2026-12-23: Wrong teaching fixed: Medicine test answers checked by hand, no step of its own as a wrong card, table
-  headings back, clear dose names, "Update now" always gets the new files (F1, F2, F3, F15, F38). Not yet on `main`.
+  headings back, clear dose names, "Update now" always gets the new files (F1, F2, F3, F15, F38). Live 23 Dec 2026.
 - 2026-12-23: Plan: an independent review of the code and plan and an edge-case test added F29 to F39, corrected the
   suggested fixes and set their order (8.7). No app change.
 - 2026-12-23: Plan: reviews R1 to R10 done, 28 findings listed in 8.7 for the owner to choose from; 8.7 moved out of the
