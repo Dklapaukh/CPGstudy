@@ -170,6 +170,24 @@ export const MESSAGES = {
   },
 };
 
+// Settings > Account (F23, accountActions.js): the word typed to delete an account, and what is said.
+export const DELETE_WORD = 'DELETE';
+export const ACCOUNT_MESSAGES = {
+  CHANGING: 'Changing your password…',
+  CHANGED: 'Your password has been changed. Your other phones will ask you to sign in again.',
+  WRONG_PASSWORD: 'That isn’t your password now. Please check it.',
+  SAME_PASSWORD: 'That is the password you already have. Please choose a different one.',
+  COLLECTING: 'Collecting your data…',
+  DOWNLOADED: 'Saved to your downloads as “My study data”. Keep it somewhere private.',
+  NOT_COLLECTED:
+    'Couldn’t collect all of your data, so nothing was saved. Check your signal and try again.',
+  TYPE_WORD: `Type ${DELETE_WORD} in the box first.`,
+  DELETING: 'Deleting your account…',
+  NOT_DELETED:
+    'Your account wasn’t deleted. The owner’s account can’t be deleted here; for any other, please report this.',
+  DELETED: 'Your account and everything in it has been deleted.',
+};
+
 // Medicines quiz (flashcards with spaced repetition). Progress is stored through the backend as
 // one extra entry per medicine (QUIZ_ENTRY_PREFIX + guideline id), so a note stays far below the
 // backend's 5000-character limit and two phones only overwrite each other for the same medicine.

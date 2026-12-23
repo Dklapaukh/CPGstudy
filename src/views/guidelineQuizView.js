@@ -138,7 +138,7 @@ function choiceStepHtml(step) {
   const verdict =
     picked === null
       ? ''
-      : `<div class="quiz-verdict"><p class="quiz-counts" id="${VERDICT_ID}">${step.choices[picked] === step.answer ? 'Right' : `Wrong: the answer is ${escapeHtml(step.answer)}`}</p>
+      : `<div class="quiz-verdict" role="status"><p class="quiz-counts" id="${VERDICT_ID}">${step.choices[picked] === step.answer ? 'Right' : `Wrong: the answer is ${escapeHtml(step.answer)}`}</p>
         ${nextButtonHtml(VERDICT_ID)}</div>`;
   return choiceQuestionHtml(step, picked) + verdict;
 }
@@ -170,7 +170,7 @@ function finishedHtml() {
       <button class="quiz-end-button" type="button" data-action="guideline-quiz-again">Play again</button>`
     : `<button class="quiz-start-button" type="button" data-action="guideline-quiz-again">Play again</button>`;
   return `${scoreRingHtml(percent)}
-    <p class="quiz-finished">Finished: ${quiz.score} of ${quiz.total} (${percent}%)</p>${best}
+    <p class="quiz-finished" role="status">Finished: ${quiz.score} of ${quiz.total} (${percent}%)</p>${best}
     ${actions}`;
 }
 

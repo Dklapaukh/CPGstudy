@@ -45,6 +45,7 @@ import { todayNumber } from './streakState.js';
 import { renderAccountDetails } from './views/accountSetupView.js';
 import { redrawMentors } from './views/settingsView.js';
 import { isMentoringAddress } from './mentoring/address.js';
+import { accountSettingsClicks, accountSettingsForms } from './accountActions.js';
 import { showMentorCode, addMentor, removeMentorLink } from './mentorEvents.js';
 import {
   SCREEN,
@@ -287,6 +288,7 @@ export function startWithSupabase() {
 }
 
 export const accountClickActions = {
+  ...accountSettingsClicks,
   'mentor-show-code': () => showMentorCode(redrawMentors),
   'mentor-remove': (element) => removeMentorLink(element, redrawMentors),
   'google-sign-in': startGoogleSignIn,
@@ -297,6 +299,7 @@ export const accountClickActions = {
 
 // Forms are sent with their button or the Enter key, so password managers fill them in.
 export const accountFormActions = {
+  ...accountSettingsForms,
   'email-sign-in-form': submitEmailSignIn,
   'email-signup-form': submitEmailSignup,
   'account-details-form': submitAccountDetails,

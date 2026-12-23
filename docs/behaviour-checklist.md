@@ -247,3 +247,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   page, question box or comment panel first, and is End during a round, wherever it was started from, as is
   "‹ Back" at the top (NV-T, `tests/roundBack.test.js`): End's question is scrolled into view, Keep going returns to
   the same place, and a round opened from a guideline ends back on it.
+- Focus and reading out (F18, `src/keepFocus.js`, `tests/keepFocus.test.js`): after a redraw the focus is on the
+  same control, else on the result, the next question or the title; new results and messages are read out.
+- Settings › Account (F23, `tests/myAccount.test.js`): Change password needs the one now; Download my data gives one
+  page with everything or none; Delete my account names who shares the mentoring, needs DELETE typed, and clears
+  this phone of that account only. The partner can save the record on Mentoring for 30 days.
+- Small fixes (F9, F17, F21, F25 to F27, F39: `tests/smallFixes.test.js`, `tests/security.test.js`, `tests/drawUp.test.js`).

@@ -640,4 +640,69 @@ await as(
   `insert into entries (id, n, t) select 'x-' || i, '', 1 from generate_series(1, 50) i`,
 );
 
+// Deleting your own account (F23): everything of yours goes, and each mentoring partner keeps a copy
+// for 30 days that nobody else can read.
+for (const [who, name] of [
+  ['tui', 'Tui'],
+  ['kea', 'Kea'],
+  ['weka', 'Weka'],
+]) {
+  const made = await db.query(
+    `insert into auth.users (id, raw_user_meta_data, email) values (gen_random_uuid(), $1, $2) returning id`,
+    [JSON.stringify({ name }), `${who}@example.org`],
+  );
+  ids[who] = made.rows[0].id;
+}
+await db.query('insert into mentor_links (mentor_id, mentee_id) values ($1, $2), ($3, $1)', [
+  ids.tui,
+  ids.kea,
+  ids.weka,
+]);
+const item = `insert into mentoring_items (mentor_id, mentee_id, kind, body) values ($1, $2, $3, $4)`;
+await as('tui', item, [ids.tui, ids.kea, 'goal', { title: 'Cannulate' }]);
+await as('tui', item, [ids.tui, ids.kea, 'mentor_note', { text: 'Tui’s own note' }]);
+await as('weka', item, [ids.weka, ids.tui, 'mentor_note', { text: 'Weka’s own note' }]);
+await as('tui', `insert into entries (id, n, t) values ('skill-log-1', 'mine', 1)`);
+await as('tui', 'select share_job($1, $2, $3)', [ids.kea, 'skill-log-1', job('shared')]);
+await fails(null, 'select delete_my_account()');
+await fails('ed', 'select delete_my_account()'); // the owner
+await fails('kea', `select private.keep_farewell_copies($1)`, [ids.tui]);
+assert.equal((await as('tui', 'select delete_my_account() d'))[0].d, true);
+for (const [table, column] of [
+  ['auth.users', 'id'],
+  ['profiles', 'id'],
+  ['entries', 'user_id'],
+  ['history', 'user_id'],
+  ['mentor_links', 'mentor_id'],
+  ['mentor_links', 'mentee_id'],
+  ['mentoring_items', 'mentor_id'],
+  ['shared_jobs', 'from_id'],
+  ['farewell_copies', 'person'],
+]) {
+  const left = await db.query(`select 1 from ${table} where ${column} = $1`, [ids.tui]);
+  assert.equal(left.rows.length, 0, `nothing of theirs left in ${table}`);
+}
+const farewells = (who) => as(who, 'select other_name, was_mentor, items from farewell_copies');
+const [forKea] = await farewells('kea');
+assert.deepEqual([forKea.other_name, forKea.was_mentor], ['Tui', true]);
+assert.deepEqual(
+  forKea.items.map(({ kind }) => kind),
+  ['goal'],
+  'never the mentor’s own notes',
+);
+const [forWeka] = await farewells('weka');
+assert.equal(forWeka.items[0].body.text, 'Weka’s own note', 'the notes Weka wrote are theirs');
+assert.equal((await farewells('ann')).length, 0, 'nobody else’s');
+await fails(
+  'kea',
+  `insert into farewell_copies (person, was_mentor, items) values ($1, true, '[]')`,
+  [ids.kea],
+);
+await as('kea', 'delete from farewell_copies');
+assert.equal((await farewells('kea')).length, 0, 'deleted early');
+assert.equal((await farewells('weka')).length, 1, 'only their own');
+await db.query(`update farewell_copies set delete_after = now() - interval '1 minute'`);
+assert.equal((await farewells('weka')).length, 0, 'gone after 30 days');
+await as('ed', 'select delete_account($1)', [ids.weka]);
+
 console.log('schema checks passed');

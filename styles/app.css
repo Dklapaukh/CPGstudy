@@ -16,7 +16,7 @@
   --colour-accent-text: #0b7a5a;
   /* Ring arcs are graphics, not text, so they can be brighter (3:1 is enough). */
   --colour-ring-complete: #17a673;
-  --colour-ring-review: #f59e0b;
+  --colour-ring-review: #c27803;
   /* Cards and pills: no border, a soft shadow. The dark theme swaps the shadow for a line. */
   --pill-border: transparent;
   --shadow-card: 0 1px 3px rgba(13, 40, 30, 0.06), 0 6px 16px rgba(13, 40, 30, 0.05);
@@ -31,6 +31,9 @@
   --colour-danger-text: #b3261e;
   /* Right answers stay the app's green inside every activity family's screens (NV-Q). Set on
      the root, so a family's own green below does not change them. */
+  /* The green (or a family's colour) as a line, bar or mark: at least 3:1 on the card, which the
+     filled green is not in the dark (F18). Never under white text. */
+  --colour-green-line: var(--colour-green);
   --colour-right: var(--colour-green);
   --colour-right-soft: var(--colour-green-soft);
   /* Activity families (NV-Q): medicines purple, guidelines blue, scenarios orange. The strong
@@ -324,7 +327,7 @@ a.switch-button {
 }
 .completion-ring__tick {
   fill: none;
-  stroke: var(--colour-green);
+  stroke: var(--colour-green-line);
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1219,7 +1222,7 @@ a.quiz-link--bottom {
   margin: 0.4rem 0 0.8rem;
 }
 .wheel__list:focus-visible {
-  outline: 2px solid var(--colour-green);
+  outline: 2px solid var(--colour-green-line);
   outline-offset: 2px;
 }
 .wheel {
@@ -1279,6 +1282,9 @@ a.quiz-link--bottom {
   --colour-green-soft: #16332a;
   --colour-review: #c86a12;
   --colour-control: #262b29;
+  --colour-green-line: #4cc38a;
+  --colour-right: #4cc38a;
+  --colour-wrong: #ff8a80; /* 7.5:1 on the dark card; never under white text */
   --colour-wrong-soft: #3b1f1d;
   --colour-danger-text: #ff8a80; /* 7.5:1 on the dark card */
   --colour-accent-text: #4cc38a;
@@ -1303,7 +1309,7 @@ a.quiz-link--bottom {
   color: #fff;
 }
 :root[data-theme='dark'] .settings-button {
-  color: var(--colour-green);
+  color: var(--colour-green-line);
 }
 :root[data-theme='dark'] .guideline-body {
   background: var(--colour-surface);
@@ -2109,7 +2115,7 @@ td.table-cell--coloured {
   color: var(--colour-muted);
 }
 .queue-item__tick {
-  color: var(--colour-green);
+  color: var(--colour-green-line);
   font-weight: 500;
 }
 .queue-remove-button {
@@ -2215,7 +2221,7 @@ td.table-cell--coloured {
   --related-gold: #ffd34d;
   margin-top: 1.6rem;
   padding: 1.1rem 1rem 1rem;
-  border: 4px solid var(--colour-green);
+  border: 4px solid var(--colour-green-line);
   border-radius: 22px;
   background: var(--colour-surface);
   box-shadow: var(--shadow-card);
@@ -2468,7 +2474,7 @@ td.table-cell--coloured {
   gap: 0.35rem;
   min-height: 44px;
   padding: 0 0.85rem;
-  border: 1.5px solid var(--colour-green);
+  border: 1.5px solid var(--colour-green-line);
   border-radius: 999px;
   color: var(--colour-accent-text);
   font-size: 0.88rem;
@@ -2611,6 +2617,10 @@ td.table-cell--coloured {
   font-size: 0.85rem;
   font-weight: 500;
 }
+/* The Skill tracker's page is darker than the others: 5.2:1 there. */
+:root:not([data-theme='dark']) :has(.skills-screen) .feedback-link {
+  color: #0a6a4e;
+}
 
 /* Medicines quiz screen (#quiz) */
 .quiz-title {
@@ -2720,7 +2730,7 @@ td.table-cell--coloured {
 }
 @keyframes mark-pulse {
   from {
-    box-shadow: 0 0 0 0 var(--colour-green);
+    box-shadow: 0 0 0 0 var(--colour-green-line);
   }
   to {
     box-shadow: 0 0 0 8px transparent;
@@ -2875,7 +2885,7 @@ td.table-cell--coloured {
 .mastery-row__fill {
   display: block;
   height: 100%;
-  background: var(--colour-green);
+  background: var(--colour-green-line);
   transform: scaleX(var(--progress));
   transform-origin: left;
 }
@@ -2954,7 +2964,7 @@ td.table-cell--coloured {
 .quiz-progress__fill {
   display: block;
   height: 100%;
-  background: var(--colour-green);
+  background: var(--colour-green-line);
   transform: scaleX(var(--progress));
   transform-origin: left;
   animation: progress-fill var(--motion-settle) var(--motion-ease);
@@ -3128,7 +3138,7 @@ td.table-cell--coloured {
 .order-situation {
   margin: -0.4rem 0 0.8rem;
   padding: 0.5rem 0.7rem;
-  border-left: 4px solid var(--colour-green);
+  border-left: 4px solid var(--colour-green-line);
   background: var(--colour-green-soft);
   font-weight: 500;
 }
@@ -3265,7 +3275,7 @@ td.table-cell--coloured {
 }
 .order-list--target {
   border-radius: 12px;
-  outline: 2px solid var(--colour-green);
+  outline: 2px solid var(--colour-green-line);
   outline-offset: 4px;
 }
 @keyframes card-lift {
@@ -3276,7 +3286,7 @@ td.table-cell--coloured {
 }
 .order-gap {
   margin-bottom: 0.5rem;
-  border: 2px dashed var(--colour-green);
+  border: 2px dashed var(--colour-green-line);
   border-radius: 12px;
   list-style: none;
 }
@@ -3337,7 +3347,10 @@ td.table-cell--coloured {
   height: 9rem;
   margin: 1.2rem auto 0.6rem;
   border-radius: 50%;
-  background: conic-gradient(var(--colour-green) calc(var(--score) * 1%), var(--colour-control) 0);
+  background: conic-gradient(
+    var(--colour-green-line) calc(var(--score) * 1%),
+    var(--colour-control) 0
+  );
   counter-reset: score var(--score);
   animation:
     score-count 1.2s ease-out,
@@ -4688,6 +4701,20 @@ button.line-sheet__grip:active {
 }
 
 /* Demo tracker banner and Make an account (self sign-up) */
+/* Focused only so a screen reader carries on from there (F18): they cannot be pressed. */
+:is(
+    h1,
+    .quiz-verdict,
+    .quiz-finish__heading,
+    .quiz-finished,
+    .quiz-prompt,
+    .sort-piece
+  )[tabindex='-1']:focus:not(:focus-visible) {
+  outline: none;
+}
+.account-message:empty {
+  display: none;
+}
 .box-full-note {
   margin: 0.3rem 0 0;
   color: var(--colour-text);
@@ -4908,7 +4935,7 @@ ul.sort-piece__text {
   align-items: flex-start;
 }
 .tick-button[aria-pressed='true'] {
-  border-color: var(--colour-green);
+  border-color: var(--colour-green-line);
   background: var(--colour-green-soft);
 }
 /* A point's conditions under it, as the guideline's indented "»" bullets (UR-I). */
@@ -5011,7 +5038,7 @@ ul.sort-piece__text {
   stroke-width: 1.5;
 }
 .syringe__liquid {
-  fill: var(--family-medicines);
+  fill: var(--colour-green-line);
   opacity: 0.3;
 }
 .syringe__bung {
@@ -5154,7 +5181,7 @@ ul.sort-piece__text {
 .scenario-level {
   display: inline-block;
   padding: 0.15rem 0.7rem;
-  border: 1.5px solid var(--colour-green);
+  border: 1.5px solid var(--colour-green-line);
   border-radius: 999px;
   color: var(--colour-accent-text);
   font-size: 0.85rem;
@@ -5237,7 +5264,7 @@ ul.sort-piece__text {
   width: 100%;
   min-height: 46px;
   margin-top: 0.3rem;
-  border: 1.5px solid var(--colour-green);
+  border: 1.5px solid var(--colour-green-line);
   border-radius: 999px;
   background: var(--colour-surface);
   color: var(--colour-accent-text);
@@ -5539,16 +5566,19 @@ ul.sort-piece__text {
    top bar and screen, and "Quiz this guideline". Right answers keep --colour-right. */
 .family--medicines {
   --colour-green: var(--family-medicines);
+  --colour-green-line: var(--family-medicines-text);
   --colour-green-soft: var(--family-medicines-soft);
   --colour-accent-text: var(--family-medicines-text);
 }
 .family--guidelines {
   --colour-green: var(--family-guidelines);
+  --colour-green-line: var(--family-guidelines-text);
   --colour-green-soft: var(--family-guidelines-soft);
   --colour-accent-text: var(--family-guidelines-text);
 }
 .family--scenarios {
   --colour-green: var(--family-scenarios);
+  --colour-green-line: var(--family-scenarios-text);
   --colour-green-soft: var(--family-scenarios-soft);
   --colour-accent-text: var(--family-scenarios-text);
 }
@@ -5659,7 +5689,7 @@ div.today-study {
 .address-bar__icon {
   display: inline-flex;
   padding: 0.25rem;
-  border: 2px solid var(--colour-green);
+  border: 2px solid var(--colour-green-line);
   border-radius: 50%;
   color: var(--colour-text);
 }
@@ -6238,7 +6268,7 @@ section > .skills-small-button,
   font: inherit;
 }
 .skills-card-button[aria-pressed='true'] {
-  border-color: var(--colour-green);
+  border-color: var(--colour-green-line);
   background: var(--colour-green-soft);
   color: var(--colour-accent-text);
 }
@@ -6321,7 +6351,7 @@ section > .skills-small-button,
   height: calc(var(--share) * 4.5rem);
   min-height: 2px;
   border-radius: 4px 4px 0 0;
-  background: var(--colour-green);
+  background: var(--colour-green-line);
 }
 .skills-bars small {
   color: var(--colour-muted);
@@ -6403,7 +6433,7 @@ section > .skills-small-button,
   gap: 0.6rem;
 }
 .skills-screen .skills-practice__range .skills-small-button {
-  border-color: var(--colour-green);
+  border-color: var(--colour-green-line);
   color: var(--colour-accent-text);
 }
 /* An item's page: each fact's name, then its value. */
@@ -7015,7 +7045,7 @@ button.skills-line {
   margin-top: 0.7rem;
 }
 .scenario-form-buttons .switch-button {
-  border-color: var(--colour-green);
+  border-color: var(--colour-green-line);
   color: var(--colour-green);
 }
 .scenario-form-patient {

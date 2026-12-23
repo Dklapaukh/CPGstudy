@@ -204,7 +204,7 @@ function finishedHtml(round) {
     : '';
   return `<div class="score-ring" role="img" aria-label="Score ${percent}%"
       style="--score-target:${percent}"></div>
-    <p class="quiz-finished">${escapeHtml(round.title)}: ${round.score} of ${round.total} right first
+    <p class="quiz-finished" role="status">${escapeHtml(round.title)}: ${round.score} of ${round.total} right first
       time (${percent}%)</p>${best}${missedHtml(round)}
     ${buttonHtml('draw-up-again', 'Another round')}
     ${buttonHtml('draw-up-end', 'Choose another', 'quiz-end-button')}`;

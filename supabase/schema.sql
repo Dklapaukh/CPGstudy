@@ -196,6 +196,19 @@ create table if not exists public.shared_jobs (
 );
 create index if not exists shared_jobs_to on public.shared_jobs (to_id);
 
+-- What a mentoring space held when one of its two people deleted their account (F23, owner 23 Dec
+-- 2026: "both need the opportunity to export the record before it's deleted"): kept 30 days for the
+-- other person to save, then deleted. items is [{ kind, body, done, created_at }].
+create table if not exists public.farewell_copies (
+  id uuid primary key default gen_random_uuid(),
+  person uuid not null references public.profiles (id) on delete cascade,
+  other_name text not null default '',
+  was_mentor boolean not null,
+  items jsonb not null,
+  delete_after timestamptz not null default now() + interval '30 days'
+);
+create index if not exists farewell_copies_person on public.farewell_copies (person);
+
 /* ---------- Who may see whom ---------- */
 
 -- True when the signed-in person has this role.
@@ -963,6 +976,24 @@ begin
 end;
 $$;
 
+-- Copies each mentoring space of someone about to go to its other person. A mentor's own notes go
+-- only to that mentor. A space with nothing in it is not copied.
+create or replace function private.keep_farewell_copies(leaver uuid) returns void
+language sql security definer set search_path = '' as $$
+  delete from public.farewell_copies where delete_after < now();
+  insert into public.farewell_copies (person, other_name, was_mentor, items)
+  select
+    case when i.mentor_id = leaver then i.mentee_id else i.mentor_id end,
+    (select p.name from public.profiles p where p.id = leaver),
+    i.mentor_id = leaver,
+    jsonb_agg(jsonb_build_object('kind', i.kind, 'body', i.body, 'done', i.done,
+      'created_at', i.created_at) order by i.created_at)
+  from public.mentoring_items i
+  where leaver in (i.mentor_id, i.mentee_id)
+    and not (i.kind = 'mentor_note' and i.mentor_id = leaver)
+  group by i.mentor_id, i.mentee_id;
+$$;
+
 -- The owner deletes someone's account for good (MV-S): their sign-in and, through the tables'
 -- cascades, their profile, study, history, roles, teams, mentor links and mentoring spaces.
 -- Never the owner's own account. Returns false when there was no such account.
@@ -975,7 +1006,25 @@ begin
   if person = auth.uid() then
     raise exception 'The owner cannot delete their own account';
   end if;
+  perform private.keep_farewell_copies(person);
   delete from auth.users u where u.id = person;
+  return found;
+end;
+$$;
+
+-- Anyone deletes their own account for good (F23), the same way; never the owner's, without whom
+-- nobody could give roles or reset a password.
+create or replace function public.delete_my_account() returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  if private.has_role('owner') then
+    raise exception 'The owner cannot delete their own account';
+  end if;
+  perform private.keep_farewell_copies(auth.uid());
+  delete from auth.users u where u.id = auth.uid();
   return found;
 end;
 $$;
@@ -1105,6 +1154,7 @@ alter table public.mentoring_items enable row level security;
 alter table public.push_subscriptions enable row level security;
 alter table public.custom_scenarios enable row level security;
 alter table public.shared_jobs enable row level security;
+alter table public.farewell_copies enable row level security;
 
 -- Profiles: read your own and those you may see; change only your own name.
 drop policy if exists "read profiles you may see" on public.profiles;
@@ -1180,6 +1230,14 @@ drop policy if exists "read your shared jobs" on public.shared_jobs;
 create policy "read your shared jobs" on public.shared_jobs
   for select to authenticated using (from_id = auth.uid() or to_id = auth.uid());
 
+-- Farewell copies: only your own, to read and to delete early; only the functions make them.
+drop policy if exists "read your farewell copies" on public.farewell_copies;
+create policy "read your farewell copies" on public.farewell_copies
+  for select to authenticated using (person = auth.uid() and delete_after > now());
+drop policy if exists "delete your farewell copies" on public.farewell_copies;
+create policy "delete your farewell copies" on public.farewell_copies
+  for delete to authenticated using (person = auth.uid());
+
 -- Push subscriptions: only your own phones, to add, read and remove.
 drop policy if exists "your own push subscriptions" on public.push_subscriptions;
 create policy "your own push subscriptions" on public.push_subscriptions
@@ -1191,9 +1249,10 @@ revoke all on public.mentor_codes, public.run_codes from anon, authenticated;
 -- Nothing is open to visitors who are not signed in, except reading edits.
 revoke all on public.profiles, public.entries, public.history, public.roles,
   public.team_members, public.mentor_links, public.mentoring_items, public.custom_scenarios,
-  public.shared_jobs
+  public.shared_jobs, public.farewell_copies
   from anon;
 revoke insert, update, delete on public.shared_jobs from authenticated;
+revoke insert, update on public.farewell_copies from authenticated;
 -- Custom scenarios change only through their rules and set_custom_scenario_status.
 revoke update on public.custom_scenarios from authenticated;
 
@@ -1208,7 +1267,7 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
-  public.delete_account(uuid), public.crew_people(), public.crew_person_by_email(text),
+  public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_person_by_email(text),
   public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
   public.answer_shared_job(uuid, text)
   from public, anon;
@@ -1222,7 +1281,7 @@ grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
-  public.delete_account(uuid), public.crew_people(), public.crew_person_by_email(text),
+  public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_person_by_email(text),
   public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
   public.answer_shared_job(uuid, text)
   to authenticated;

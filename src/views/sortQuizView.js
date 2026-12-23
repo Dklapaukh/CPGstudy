@@ -133,7 +133,7 @@ function actionsHtml(quiz, group) {
           )}</a>`,
       )
       .join('');
-    return `<p class="quiz-finished">${quiz.score} of ${quiz.items.length} right</p>
+    return `<p class="quiz-finished" role="status">${quiz.score} of ${quiz.items.length} right</p>
       <button class="quiz-start-button" type="button" data-action="sort-start"
         data-count="${quiz.ids.length}">Another round</button>
       <button class="quiz-end-button" type="button"

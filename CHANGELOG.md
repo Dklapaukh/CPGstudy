@@ -5,6 +5,10 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Settings has Change password, Download my data and Delete my account; a mentoring partner can save the shared
+  record for 30 days after the other person leaves (F23).
+- 2026-12-23: Keyboard and screen reader: the focus stays put after each change and results are read out; stronger lines
+  and marks in the dark (F18).
 - 2026-12-23: Fonts are kept in the app, not fetched from Google; the privacy page is corrected and linked from sign-in,
   Make an account and Settings; a test keeps AI services out of the app (F9, F21).
 - 2026-12-23: Clearer names and words, a study-only line on every activity, the demo notice on every tab, syringes with

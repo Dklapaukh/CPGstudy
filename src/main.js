@@ -19,12 +19,14 @@ import {
   signOut,
   refreshScreen,
   redrawAfterDebriefs,
+  redrawMentoringNews,
   openPhoneData,
   takeSignInMessage,
 } from './navigation.js';
 import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
 import { guidelineOfDayNumber } from './guidelineOfDay.js';
+import { keepFocus } from './keepFocus.js';
 import { warnWhenBoxIsFull } from './textLimit.js';
 import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
@@ -32,7 +34,7 @@ import { loadMentorsOnce } from './mentorEvents.js';
 import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
 import { syncDebriefs, debriefsNeedingPatient } from './debriefState.js';
 import { syncSharedJobs, waitingJobs } from './sharedJobsState.js';
-import { refreshTabBar, setSkillsNews } from './views/tabBar.js';
+import { setSkillsNews } from './views/tabBar.js';
 import {
   SCREEN,
   BACKGROUND_SYNC_INTERVAL_MS,
@@ -70,6 +72,7 @@ function startApp() {
   attachEventListeners();
   listenForPasswordToggles();
   warnWhenBoxIsFull(document);
+  keepFocus(document.getElementById('app'), document.getElementById('announcer'));
 
   document.addEventListener('visibilitychange', () => {
     keepDrafts(); // the phone may close a hidden app without warning
@@ -143,7 +146,7 @@ function openFirstScreen() {
     syncNow();
     // Read the mentor links on every opening, not only at sign-in, so the Mentoring tab's dot
     // shows after a reload (feature 31).
-    loadMentorsOnce(refreshTabBar);
+    loadMentorsOnce(redrawMentoringNews);
     syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log (SK-AK)
     syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
     readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)

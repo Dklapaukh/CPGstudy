@@ -34,6 +34,7 @@ export function startFakeBrowser({ url, storage = {}, answer, page = 'index.html
     location: dom.window.location,
     history: dom.window.history,
     Event: dom.window.Event,
+    MutationObserver: dom.window.MutationObserver,
     setInterval: (fn, ms) => realSetInterval(fn, ms).unref(),
     fetch: async (address, options = {}) => {
       const answered = other && other(String(address), options);

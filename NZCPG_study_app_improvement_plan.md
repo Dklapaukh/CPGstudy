@@ -646,8 +646,14 @@ everything now".
   the same row for row, then the rules (`supabase/changes/`), checked with a save that was undone. F5: "Share with" was already escaped where it is drawn; the line "… logged this job with you" was not.
 - Still to check for F36: whether the browser lets the app read the time on the live Supabase's replies (the `Date`
   header). If not, the time comes only from each new sign-in pass, about hourly, which still works. Check in T3 or T4.
-- Next: group 5 (screens): F9, F17, F18, F21, F23, F25, F26, F27, F39. "Delete my account" (F23) also clears that
-  account's patient details and half-written forms from the phone (F10, F11).
+- Group 5 (F9, F17, F18, F21, F23, F25, F26, F27, F39): on `dev` 23 Dec 2026, each with a test. The owner's answers:
+  deleting an account deletes the mentoring space for both, "but both need the opportunity to export the record before
+  it's deleted" (a copy for the other person for 30 days); the download is a readable page with no patient details; the
+  privacy page names "the app's owner", no name. F18: the official guideline heading colours stay (some are below 4.5:1).
+- Its database part, `supabase/changes/2026-12-23-3-delete-my-account.sql`, is tested on a copy and waits for the owner's
+  yes, as it grew from one function to a table and a nightly clear-out. So does sending the 06:00 clock-change fix (F39)
+  to the reminder sender in Supabase.
+- Next: group 6 (F8).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
 
@@ -822,7 +828,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 **Agreed order (owner, 23 Dec 2026).** Keep to it; new features are paused until the release.
 (1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BM), waiting for the
 owner (8.4 items 46 and 47). (2) The reviews, fixes and tests in 8.7,
-before any release: reviews done, the owner's choices and the fixes' progress are in 8.7; groups 1 to 4 are done, group 5 comes next. (3) Move hosting to Cloudflare and make the repo
+before any release: reviews done, the owner's choices and the fixes' progress are in 8.7; groups 1 to 5 are done, group 6 comes next. (3) Move hosting to Cloudflare and make the repo
 private, and check there. (4) Release (SK-BE).
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s

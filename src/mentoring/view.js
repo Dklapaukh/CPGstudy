@@ -7,6 +7,7 @@
  * Depends on items.js, icons.js, forms.js, cards.js, markup.js, logic.js, scenarioLogic.js,
  * address.js and views/tabBar.js.
  */
+import { farewellsHtml } from '../farewells.js';
 import { KIND, itemsOfKind, openCount, readableDate, timelineEvents } from './items.js';
 import { itemFormHtml, headingsFormHtml } from './forms.js';
 import { itemCardHtml } from './cards.js';
@@ -475,7 +476,7 @@ export function pageHtml(view) {
   const message = view.message
     ? `<div class="warning-message" role="alert">${escapeHtml(view.message)}</div>`
     : '';
-  return `<div class="ms-page">${headerHtml(view)}${message}${bodyHtml(view)}${tabBarHtml(
+  return `<div class="ms-page">${headerHtml(view)}${message}${farewellsHtml()}${bodyHtml(view)}${tabBarHtml(
     TAB.MENTORING,
   )}</div>`;
 }

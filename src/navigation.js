@@ -16,7 +16,7 @@ import { guidelines } from './guidelines.js';
 import { mergeRemote } from './entryMerge.js';
 import { serverNow } from './clock.js';
 import { pendingCount, syncNow } from './sync.js';
-import { signOutOfSupabase, savedAuthSession } from './supabaseAuth.js';
+import { signOutOfSupabase, savedAuthSession, forgetAuthSession } from './supabaseAuth.js';
 import { renderSignIn } from './views/loginView.js';
 import { renderSignup } from './views/signupView.js';
 import { isDemoTracker, isDemoLabel } from './streakState.js';
@@ -33,7 +33,7 @@ import { renderSkills, renderSkillForm, dropShownMessage } from './views/skillsV
 import { skillsPageOf, isSkillsShowing } from './views/skillsHomeView.js';
 import { startDraft, forgetEmptiedPatients } from './skillsLogState.js';
 import { keepDrafts, restoreDrafts } from './keptDrafts.js';
-import { askToKeepStorage } from './phoneStorage.js';
+import { askToKeepStorage, keepOnPhone, keptObject } from './phoneStorage.js';
 import { loadSkillChecksOnce, openDebriefScreen } from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
@@ -79,6 +79,12 @@ import {
   DEMO_TRACKER_LABEL,
   RUN_FOR_MARKER,
   SIGN_IN_MESSAGE_KEY,
+  SKILL_PATIENTS_KEY,
+  DRAFTS_KEY,
+  SHARED_OUTBOX_KEY,
+  UNSENT_BY_ACCOUNT_KEY,
+  CUSTOM_SCENARIOS_KEY,
+  MENTORING_SEEN_KEY_PREFIX,
 } from './constants.js';
 import { askFirst } from './askFirst.js';
 import { noteScreen, openLayer, forgetLayers } from './screenTrail.js';
@@ -356,10 +362,17 @@ export function enterTracker(keepAddress = false) {
   if (!keepAddress) clearHash();
   route();
   syncNow();
-  loadMentorsOnce(refreshTabBar); // the Mentoring tab's dot, when the other person changed something
+  loadMentorsOnce(redrawMentoringNews); // the Mentoring tab's dot, when the other person changed something
   syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log, and the Skills tab's dot (SK-AK)
   syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person, and the dot
   readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
+}
+
+/** Once the mentor links and any farewell copies are read (F23): the tab's dot, and Mentoring if open. */
+export function redrawMentoringNews() {
+  if (state.screen !== SCREEN.TRACKER) return;
+  if (isMentoringShowing()) refreshMentoring();
+  refreshTabBar();
 }
 
 /** After the debriefs are read (SK-AK): the Skills home again if it shows, else the tab bar. */
@@ -393,6 +406,36 @@ export async function signOut(message) {
   clearOpenTracker();
   clearHash();
   openAfresh(message ? `${message} ${unsentText}`.trim() : '');
+}
+
+// What this phone keeps by account, forgotten when the account is deleted (F23): patient details,
+// half-written forms, unsent sharing, edits set aside and the scenarios they wrote or ran.
+const KEPT_BY_ACCOUNT = [
+  SKILL_PATIENTS_KEY,
+  DRAFTS_KEY,
+  SHARED_OUTBOX_KEY,
+  UNSENT_BY_ACCOUNT_KEY,
+  CUSTOM_SCENARIOS_KEY,
+];
+
+/** Forgets everything this phone keeps for `account`, leaving any other person's alone. */
+function forgetAccountOnPhone(account) {
+  KEPT_BY_ACCOUNT.forEach((name) => {
+    const all = keptObject(name);
+    delete all[account];
+    keepOnPhone(name, Object.keys(all).length ? JSON.stringify(all) : null);
+  });
+  keepOnPhone(`${MENTORING_SEEN_KEY_PREFIX}${account}`, null);
+}
+
+/** Leaves an account that has just been deleted (F23): nothing of it stays on this phone. */
+export function leaveDeletedAccount(message) {
+  const account = state.trackerKey;
+  clearOpenTracker(); // first, so nothing half-written is kept again
+  forgetAuthSession();
+  forgetAccountOnPhone(account);
+  clearHash();
+  openAfresh(message);
 }
 
 /**

@@ -891,7 +891,7 @@
   margin-left: 0.4rem;
   padding: 0.05rem 0.4rem;
   border-radius: 999px;
-  background: var(--colour-wrong);
+  background: #b3261e; /* under white text, in both themes */
   color: #fff;
   font-size: 0.7rem;
   font-weight: 800;
@@ -993,4 +993,9 @@
 }
 .ms-skills li {
   margin-bottom: 0.25rem;
+}
+
+/* What is left of a space whose other person deleted their account (F23). */
+.ms-farewell {
+  margin: 0.8rem;
 }

@@ -251,3 +251,5 @@ guidelines to the review-queue entry of the person, or of the other person of th
   a save that fails keeps what was typed, with the reason in the form.
 - MS-AJ (owner, 23 Dec 2026): Mentoring is teal, to tell it from the Skill tracker, which stays charcoal (SK-BM). The
   header and accent are the Teal of the MS-X trial, in place of Charcoal; in dark mode only the accent is teal.
+- MS-AK (F23, 23 Dec 2026): when the other person's account is deleted, a copy of the space shows at the
+  top of Mentoring for 30 days to save or delete, with a dot on the tab (`src/farewells.js`).

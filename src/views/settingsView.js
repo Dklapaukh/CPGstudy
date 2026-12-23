@@ -9,7 +9,7 @@
  * shows the study stats (dataView.js); the roster group is in daysOffView.js.
  * The listeners are attached here, so this file is self-contained. Depends on state.js,
  * settingsState.js, theme.js, answerBy.js, logic.js, dataView.js, daysOffView.js, reminderView.js,
- * mentorEvents.js,
+ * mentorEvents.js, accountGroupView.js, supabaseAuth.js,
  * staffLinks.js and constants.js.
  */
 import { state } from '../state.js';
@@ -23,7 +23,9 @@ import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
 import { reminderHtml, attachReminder } from './reminderView.js';
 import { targetsGroupHtml } from './skillsExtrasView.js';
-import { mentorsGroupHtml, loadMentorsOnce } from '../mentorEvents.js';
+import { mentorsGroupHtml, loadMentorsOnce, mentorLinks, menteeLinks } from '../mentorEvents.js';
+import { hasPassword } from '../supabaseAuth.js';
+import { accountGroupsHtml, deleteMentoringText } from './accountGroupView.js';
 import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
@@ -98,9 +100,20 @@ function trackerGroupHtml() {
   return settingsSectionHtml(
     'account',
     state.isAccount ? 'Account' : 'Tracker',
-    nameCardHtml(kind) + settingsCardHtml(daysOffHtml() + patientsGroupHtml() + actions),
+    nameCardHtml(kind) +
+      settingsCardHtml(daysOffHtml() + patientsGroupHtml() + accountHtml() + actions),
   );
 }
+
+/** The names of the account's mentors and mentees; none until they are read. */
+const partnerNames = () =>
+  [...(mentorLinks() || []), ...(menteeLinks() || [])].map(({ name }) => name);
+
+/** Change password, Download my data and Delete my account (F23), for an account. */
+const accountHtml = () =>
+  state.isAccount
+    ? accountGroupsHtml({ hasPassword: hasPassword(), partners: partnerNames() })
+    : '';
 
 // The group's title, by which it is found again to redraw it.
 const PATIENTS_GROUP = 'Patient details';
@@ -287,6 +300,9 @@ function redrawStaffLinks() {
 export function redrawMentors() {
   const group = app.querySelector('[aria-label="Mentors"]');
   if (group) group.outerHTML = mentorsGroupHtml();
+  // Deleting the account must name them (F23), and they are read after Settings shows.
+  const line = app.querySelector('#delete-account-mentoring');
+  if (line) line.textContent = deleteMentoringText(partnerNames());
 }
 
 /** Tilts and fades the wheel's items away from the middle, like a drum turning. */

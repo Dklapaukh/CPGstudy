@@ -126,7 +126,7 @@ function verdictHtml(question, test) {
   const answer = question.kind === TEST_KIND.TICK ? test.ticked : test.picked;
   const right = isRightAnswer(question, answer);
   const last = test.index === test.questions.length - 1;
-  return `<div class="quiz-verdict"><p class="quiz-counts">${right ? 'Right' : 'Not quite'}</p>
+  return `<div class="quiz-verdict" role="status"><p class="quiz-counts">${right ? 'Right' : 'Not quite'}</p>
     <p class="quiz-source">From ${escapeHtml(question.source)}</p>
     <button class="quiz-start-button" type="button" data-action="test-next">${
       last ? 'See score' : 'Next'
@@ -161,7 +161,7 @@ function finishedHtml(test) {
   const percent = Math.round((test.score / test.questions.length) * PERCENT);
   return `<div class="score-ring" role="img" aria-label="Score ${percent}%"
       style="--score-target:${percent}"></div>
-    <p class="quiz-finished">${escapeHtml(testTitle(test))}: ${test.score} of ${
+    <p class="quiz-finished" role="status">${escapeHtml(testTitle(test))}: ${test.score} of ${
       test.questions.length
     } (${percent}%)</p>${bestLineHtml(test)}
     ${finishedActionsHtml()}`;

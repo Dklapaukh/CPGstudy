@@ -33,6 +33,7 @@ import {
   SignedOutError,
   AccountChangedError,
 } from '../supabaseData.js';
+import { saveFarewell, deleteFarewell } from '../farewells.js';
 import {
   readMentorLinks,
   latestMentorLinks,
@@ -703,7 +704,16 @@ async function addMentor() {
   render();
 }
 
+/** Deletes a farewell copy early (F23), or says why it could not. */
+async function removeFarewell(id) {
+  const result = await attempt(() => deleteFarewell(id));
+  if (!result.ok) showFailure(result);
+  render();
+}
+
 const ACTIONS = {
+  'farewell-save': (element) => saveFarewell(element.dataset.id),
+  'farewell-delete': (element) => removeFarewell(element.dataset.id),
   refresh: () => readAll(), // the "Try again" after progress could not be loaded, and Start mentoring's
   'show-code': showCode, // Start mentoring (MS-AF)
   print: () => window.print(), // the summary (MS-AE): print it, or save it as a PDF

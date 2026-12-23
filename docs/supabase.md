@@ -295,3 +295,10 @@ by-hand check, the first edits-sync and archiving the Apps Script deployment.)
 - SB-Q (owner, 10–11 Dec 2026): Microsoft work sign-in was added to the preview, then removed
   before release: Azure's sign-up for a personal account would not finish on a phone. Google and
   email stay (SB-G, SB-H). Redo from git (commit 2c1e390) if wanted later.
+- SB-Q2 (owner, 23 Dec 2026, F23): Settings > Account has Change password (the one now is checked first),
+  Download my data (one readable page, no patient details) and Delete my account (type DELETE). "Both need
+  the opportunity to export the record before it's deleted": when someone deletes their account, or the
+  owner deletes it, each mentoring partner gets a copy of the shared space (`farewell_copies`), shown on
+  Mentoring for 30 days to save, then deleted. The owner's account cannot be deleted from the app.
+  Code: `src/accountActions.js`, `src/myData.js`, `src/farewells.js`; rules:
+  `supabase/changes/2026-12-23-3-delete-my-account.sql`.

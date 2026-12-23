@@ -162,6 +162,31 @@ export async function signUpWithPassword(email, password, name) {
   return sessionResult(await authRequest('signup', { email, password, data: { name } }));
 }
 
+/**
+ * Changes the password of the account signed in with `email`, once `current` is checked by signing
+ * in with it. Its other sign-ins end. Returns { ok } or { ok: false, error }. Throws when offline.
+ */
+export async function changePassword(email, current, next) {
+  const signedIn = await signInWithPassword(email, current);
+  if (!signedIn.ok) return signedIn;
+  const { accessToken } = signedIn.session;
+  const { status, reply } = await authRequest('user', { password: next }, accessToken, {
+    method: 'PUT',
+  });
+  if (status !== 200) return { ok: false, error: authErrorCode(status, reply) };
+  await authRequest('logout?scope=others', {}, accessToken).catch(() => {
+    // Offline just now: the other phones stay signed in, and the password is changed all the same.
+  });
+  return { ok: true };
+}
+
+/** False for someone who only signs in with Google, and so has no password here. */
+export function hasPassword() {
+  const claims = tokenClaims(savedAuthSession()?.accessToken);
+  const providers = claims?.app_metadata?.providers;
+  return !Array.isArray(providers) || providers.includes('email');
+}
+
 /** The address that starts Google sign-in and comes back to `returnAddress` afterwards. */
 export function googleSignInAddress(returnAddress, challenge) {
   const query = new URLSearchParams({

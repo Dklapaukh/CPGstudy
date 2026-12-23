@@ -18,6 +18,7 @@ import {
 import { escapeHtml } from './logic.js';
 import { MESSAGES, MENTOR_CODE_MESSAGES, MENTORING_HASH } from './constants.js';
 import { askFirst } from './askFirst.js';
+import { readFarewells, hasFarewells } from './farewells.js';
 import { todayDate } from './mentoring/items.js';
 import { newSections, pairRecord, pairKeyOf, readSeen, keepSeen } from './mentoring/seen.js';
 
@@ -105,6 +106,7 @@ async function loadLinks(redraw) {
     now.message = failureMessage(error);
   }
   redraw();
+  readFarewells(redraw);
   if (now.links.length) loadNews(redraw);
 }
 
@@ -148,6 +150,7 @@ export const noteSpaceRead = (pairKey, items) => current().spaces.set(pairKey, i
  */
 export function hasMentoringNews() {
   if (!state.isAccount) return false;
+  if (hasFarewells()) return true;
   const me = state.trackerKey;
   const seen = readSeen(me);
   return [...current().spaces].some(
