@@ -5,6 +5,10 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Saved data is safe with two phones, two windows, a wrong clock, a full phone or an item the database refuses;
+  nothing is left for the next person after a sign-out (F29, F13, F37, F36, F33, F31).
+- 2026-12-23: Half-written forms survive a reload; an entry too long says what to shorten; patient details go with an entry
+  deleted elsewhere, and Settings can clear them all; the phone is asked to protect them (F11, F32, F10, F12).
 - 2026-12-23: Suxamethonium is no longer used: gone from every activity and from the Skill tracker's medicines; its
   guideline page stays as in the PDF (Z27).
 - 2026-12-23: A guideline update waits for the owner when a dose, number, title or the numbering changed, and marks stay

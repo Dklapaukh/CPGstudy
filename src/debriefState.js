@@ -10,6 +10,8 @@ import { state } from './state.js';
 import {
   readAllRows,
   changeRows,
+  changeItemIfSame,
+  ItemChangedError,
   callDatabaseFunction,
   SignedOutError,
   DatabaseRefusedError,
@@ -31,6 +33,7 @@ import {
   doseLevel,
   addNewToLearn,
   countedSkills,
+  tooLongText,
 } from './skillsLogState.js';
 import {
   debriefEntryId,
@@ -51,7 +54,7 @@ import { debriefHeadings, DEBRIEF_TEMPLATE } from './mentoring/items.js';
 import { ENTRY_TYPE, MESSAGES } from './constants.js';
 
 const LINKS_ADDRESS = 'rpc/my_mentor_links?select=person,name,relation&order=name';
-const ITEM_FIELDS = 'id,kind,mentor_id,mentee_id,body,done,created_by,updated_by';
+const ITEM_FIELDS = 'id,kind,mentor_id,mentee_id,body,done,created_by,updated_by,updated_at';
 // Coming back to the Skills home reads the debriefs again, at most this often.
 const RESYNC_AFTER_MS = 60 * 1000;
 const UNNAMED = 'your mentoring partner';
@@ -59,11 +62,14 @@ const UNNAMED = 'your mentoring partner';
 export const DEBRIEF_MESSAGES = {
   NOT_LINKED: 'That mentoring link has gone, so the debrief can’t be opened.',
   GONE: 'That debrief has been deleted.',
+  CHANGED:
+    'This debrief was changed or deleted since you opened it. Copy anything you want to keep, then open it again from Mentoring.',
   NEEDS_ACCOUNT: 'Debriefs need an account: sign in first.',
 };
 
 /** Why reading or saving a debrief failed, in words. */
 export function debriefFailure(error) {
+  if (error instanceof ItemChangedError) return DEBRIEF_MESSAGES.CHANGED;
   if (error instanceof SignedOutError) return MESSAGES.SIGN_IN_AGAIN;
   return error instanceof DatabaseRefusedError ? MESSAGES.GENERIC_ERROR : MESSAGES.NO_SIGNAL;
 }
@@ -214,6 +220,18 @@ function draftBody(draft) {
   return { body, changed };
 }
 
+/** Why the open debrief is too long to save, or '' when it fits both people's logs (F32). */
+export function debriefTooLong(draft) {
+  const { mentorId, menteeId, itemId } = draft.debrief;
+  const { body } = draftBody(draft);
+  const id = itemId || crypto.randomUUID();
+  const item = { id, mentor_id: mentorId, mentee_id: menteeId, body, done: true };
+  const lengths = [mentorId, menteeId].map(
+    (person) => JSON.stringify(entryFromDebrief(item, person)).length,
+  );
+  return tooLongText(draft, Math.max(...lengths));
+}
+
 /**
  * Puts a debrief's new guidelines to learn in the other person's Learn next too (AC-H), through
  * the database function the mentoring card's buttons use; their app picks it up at its next sync.
@@ -253,7 +271,7 @@ export async function saveDebrief() {
     await changeRows('mentoring_items', 'POST', { ...row, body, done: isMentor }, false, me);
     item = { ...row, body, done: isMentor, created_by: me, updated_by: me };
   } else if (changed || (isMentor && !debrief.confirmed)) {
-    await changeRows(itemAddress(item.id), 'PATCH', { body, done: isMentor }, false, me);
+    await changeItemIfSame(item, { body, done: isMentor }, me);
     item = { ...item, body, done: isMentor, updated_by: me };
   }
   const entryId = debriefEntryId(item.id);

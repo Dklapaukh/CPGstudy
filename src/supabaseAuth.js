@@ -2,9 +2,11 @@
  * Sign-in through Supabase Auth (feature 25, docs/supabase.md): Google, or email and password.
  * Keeps the signed-in session (its tokens) on this phone and renews it before it runs out.
  * Talks to Supabase's sign-in service with plain fetch, so the app loads no extra library.
- * Depends on constants.js and fetchWithTimeout.js.
+ * Depends on constants.js, clock.js, phoneStorage.js and fetchWithTimeout.js.
  */
 import { fetchWithTimeout } from './fetchWithTimeout.js';
+import { serverNow, noteServerTime } from './clock.js';
+import { keepOnPhone, keptObject } from './phoneStorage.js';
 import {
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY,
@@ -97,44 +99,40 @@ export function authErrorCode(status, reply) {
 
 /* ---------- The session kept on this phone ---------- */
 
+// The session when the phone is too full to keep it (F31): it then lasts until the app is closed.
+let unkeptSession = null;
+
 /** The saved session, or null. */
 export function savedAuthSession() {
-  try {
-    const session = JSON.parse(localStorage.getItem(SUPABASE_SESSION_KEY));
-    return session && session.accessToken && session.userId ? session : null;
-  } catch {
-    return null; // blocked or corrupt storage: the person signs in again
-  }
+  const session = unkeptSession || keptObject(SUPABASE_SESSION_KEY);
+  return session.accessToken && session.userId ? session : null;
 }
 
-/** Keeps the session on this phone. */
+/** Keeps the session on this phone, making room by dropping the one it replaces when full. */
 export function saveAuthSession(session) {
-  try {
-    localStorage.setItem(SUPABASE_SESSION_KEY, JSON.stringify(session));
-  } catch {
-    // Blocked storage: the session lasts until the app is closed, then they sign in again.
-  }
+  const text = JSON.stringify(session);
+  const keep = () => keepOnPhone(SUPABASE_SESSION_KEY, text);
+  const isKept = keep() || (keepOnPhone(SUPABASE_SESSION_KEY, null) && keep());
+  unkeptSession = isKept ? null : session;
 }
 
 /** Forgets the session on this phone. */
 export function forgetAuthSession() {
-  try {
-    localStorage.removeItem(SUPABASE_SESSION_KEY);
-  } catch {
-    // Blocked storage: nothing was saved to forget.
-  }
+  unkeptSession = null;
+  keepOnPhone(SUPABASE_SESSION_KEY, null);
 }
 
 /* ---------- Requests to Supabase Auth ---------- */
 
 /** POSTs to Supabase Auth: { status, reply }. Throws when offline. */
-async function authRequest(path, body, accessToken) {
+async function authRequest(path, body, accessToken, options = {}) {
   const headers = { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   const response = await fetchWithTimeout(`${SUPABASE_URL}/auth/v1/${path}`, {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
+    ...options,
   });
   const reply = await response.json().catch(() => null);
   return { status: response.status, reply };
@@ -146,6 +144,7 @@ function sessionResult({ status, reply }) {
   // A 200 without tokens means Supabase wants the email confirmed first ("Confirm email" on).
   if (!session)
     return { ok: false, error: status === 200 ? 'no_session' : authErrorCode(status, reply) };
+  noteServerTime(tokenClaims(session.accessToken).iat * 1000); // made this moment
   saveAuthSession(session);
   return { ok: true, session };
 }
@@ -257,7 +256,7 @@ async function renewSession(session) {
 export async function currentAccessToken() {
   const session = savedAuthSession();
   if (!session) return null;
-  if (!needsRenewal(session, Date.now())) return session.accessToken;
+  if (!needsRenewal(session, serverNow())) return session.accessToken;
   renewal = renewal || renewSession(session).finally(() => (renewal = null));
   const renewed = await renewal;
   if (!renewed) forgetAuthSession();
@@ -277,7 +276,8 @@ export function signOutOfSupabase() {
   const session = savedAuthSession();
   forgetAuthSession();
   if (!session) return;
-  authRequest('logout', {}, session.accessToken).catch(() => {
+  // `keepalive` lets it finish although the page is opened afresh straight after (F29).
+  authRequest('logout', {}, session.accessToken, { keepalive: true }).catch(() => {
     // Offline: the session simply runs out on its own within the hour.
   });
 }

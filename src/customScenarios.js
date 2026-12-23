@@ -70,7 +70,7 @@ function keep(record) {
   try {
     localStorage.setItem(CUSTOM_SCENARIOS_KEY, JSON.stringify(all));
   } catch {
-    state.storageBlocked = true; // they last until the page is closed, and are read again
+    // A full phone: they are read again from the database when they are next wanted.
   }
 }
 

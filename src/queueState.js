@@ -2,13 +2,12 @@
  * Reading and saving the review queue in the state. The queue is stored as one extra entry
  * (QUEUE_ENTRY_ID) so it is saved, uploaded and merged by the same code as the guidelines,
  * works offline, and belongs to the signed-in account.
- * Depends on state.js, sync.js, logic.js and queue.js.
+ * Depends on state.js, entryStore.js and queue.js.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
-import { nextTimestamp } from './logic.js';
+import { state } from './state.js';
+import { saveEntry } from './entryStore.js';
 import { parseQueue, serialiseQueue, markQueueItemDone } from './queue.js';
-import { QUEUE_ENTRY_ID, STATUS } from './constants.js';
+import { QUEUE_ENTRY_ID } from './constants.js';
 
 /** The current queue. */
 export function getQueue() {
@@ -18,17 +17,7 @@ export function getQueue() {
 
 /** Saves a new queue on the phone and queues it for upload. */
 export function saveQueue(queue) {
-  const previous = state.entries[QUEUE_ENTRY_ID];
-  const timestamp = nextTimestamp(previous ? previous.t : 0, Date.now());
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: serialiseQueue(queue),
-    t: timestamp,
-  };
-  state.entries[QUEUE_ENTRY_ID] = entry;
-  state.pendingChanges[QUEUE_ENTRY_ID] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(QUEUE_ENTRY_ID, serialiseQueue(queue));
 }
 
 /** Ticks off a guideline that was just marked Complete or Review, if it is in the queue. */

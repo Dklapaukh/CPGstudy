@@ -2,13 +2,13 @@
  * The skills log in the app (feature 30, docs/skills-log.md): its entries in the state, the entry
  * form's draft, saving and deleting, and the patient details kept on this phone only (SK-K).
  * An entry is one extra entry (SKILL_LOG_ENTRY_PREFIX + id, note = JSON), saved and synced by the
- * same code as the guidelines. Depends on state.js, sync.js, logic.js, skillsLog.js, quizState.js,
+ * same code as the guidelines. Depends on state.js, entryStore.js, skillsLog.js, quizState.js,
  * queue.js, queueState.js, guidelines.js, guidelineQuizState.js, markedState.js, practiceTable.js,
  * debriefLog.js, mentoring/items.js, content/skills-log.js and constants.js.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
-import { nextTimestamp } from './logic.js';
+import { state } from './state.js';
+import { saveEntry } from './entryStore.js';
+import { keepOnPhone, keptObject } from './phoneStorage.js';
 import { cardsAtLevel, getQuizSettings } from './quizState.js';
 import { addToQueue } from './queue.js';
 import { getQueue, saveQueue } from './queueState.js';
@@ -33,14 +33,17 @@ import {
 import { ME, PART, newDoer, setPart, yourView, peopleForForm } from './skillPeople.js';
 import {
   ENTRY_TYPE,
-  STATUS,
   SKILL_PATIENTS_KEY,
   MAX_SKILL_ATTEMPTS,
+  MAX_ENTRY_NOTE_LENGTH,
   SKILL_LOG_SETTINGS_ID,
   ALL_PRACTICE_LEVELS,
 } from './constants.js';
 import { noteBoxes } from './debriefLog.js';
 import { DEBRIEF_TEMPLATE } from './mentoring/items.js';
+
+// How many of the longest texts are named when an entry is too long.
+const LONGEST_PARTS_NAMED = 3;
 
 /** Every skills-log entry of the open tracker, newest first. */
 export const logEntries = () => logEntriesFrom(state.entries);
@@ -58,13 +61,7 @@ export const skillName = (item) =>
 const demoPatients = {};
 
 /** This phone's patient details for every account: { trackerKey: { entryId: patient } }. */
-function storedPatients() {
-  try {
-    return JSON.parse(localStorage.getItem(SKILL_PATIENTS_KEY) || '{}') || {};
-  } catch {
-    return {}; // unreadable storage: no patient details, which only means none are shown
-  }
-}
+const storedPatients = () => keptObject(SKILL_PATIENTS_KEY);
 
 /** The open tracker's patient details by entry id. */
 function trackerPatients() {
@@ -72,24 +69,37 @@ function trackerPatients() {
   return storedPatients()[state.trackerKey] || {};
 }
 
-/** Saves (or with null, forgets) one entry's patient details on this phone. */
+/** Saves (or with null, forgets) one entry's patient details on this phone. Returns whether they were kept. */
 export function savePatient(entryId, patient) {
   if (!state.isAccount) {
     if (patient) demoPatients[entryId] = patient;
     else delete demoPatients[entryId];
-    return;
+    return true;
   }
   const all = storedPatients();
   const mine = { ...(all[state.trackerKey] || {}) };
   if (patient) mine[entryId] = patient;
   else delete mine[entryId];
   all[state.trackerKey] = mine;
-  try {
-    localStorage.setItem(SKILL_PATIENTS_KEY, JSON.stringify(all));
-  } catch {
-    state.storageBlocked = true; // the patient details then last until the page is closed
-  }
+  return keepOnPhone(SKILL_PATIENTS_KEY, JSON.stringify(all));
 }
+
+/**
+ * Forgets the patient details of entries deleted on another phone (F10): those that are here and
+ * emptied, never those that are missing, which may only be waiting to be sent or read.
+ */
+export function forgetEmptiedPatients() {
+  Object.keys(trackerPatients())
+    .filter((entryId) => state.entries[entryId]?.n === '')
+    .forEach((entryId) => savePatient(entryId, null));
+}
+
+/** How many entries have patient details on this phone. */
+export const patientCount = () => Object.keys(trackerPatients()).length;
+
+/** Forgets every patient detail this account has on this phone (Settings, F10). */
+export const clearPatients = () =>
+  Object.keys(trackerPatients()).forEach((entryId) => savePatient(entryId, null));
 
 /** An entry's patient details on this phone, or null. */
 export const patientOf = (entryId) => trackerPatients()[entryId] || null;
@@ -201,6 +211,7 @@ export function editEntry(entryId) {
     patient: { ...emptyPatient(), ...(patientOf(entryId) || {}) },
     scenarioId: entry.scenarioId || '',
     checkSent: entry.checkSent || 0,
+    openedNote: state.entries[entryId].n, // to tell whether it changed while open (F33)
   });
   return true;
 }
@@ -420,16 +431,7 @@ export function addNewToLearn(draft) {
 
 /** Writes one entry's note (empty for a deleted entry) and queues its upload. */
 export function writeEntry(entryId, note) {
-  const previous = state.entries[entryId];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: note,
-    t: nextTimestamp(previous ? previous.t : 0, Date.now()),
-  };
-  state.entries[entryId] = entry;
-  state.pendingChanges[entryId] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(entryId, note);
 }
 
 /**
@@ -445,6 +447,49 @@ export function countedSkills(draft) {
   }));
 }
 
+/** The draft as its entry keeps it (syncedRecord). */
+function draftRecord(draft) {
+  const guidelines = linkedGuidelineIds(draft).map((id) => ({ id, ...guidelineFlags(draft, id) }));
+  const learnGuidelines = learnGuidelineIds(draft);
+  return syncedRecord({ ...draft, guidelines, skills: countedSkills(draft), learnGuidelines });
+}
+
+/** What the open entry holds now when it changed since the form was opened, else null (F33). */
+export function changedSinceOpened(draft) {
+  if (!draft.entryId || draft.openedNote === undefined) return null;
+  const { n } = state.entries[draft.entryId] || { n: '' };
+  return n === draft.openedNote ? null : { wasDeleted: n === '' };
+}
+
+/** The draft's typed texts with the name of each box, longest first. */
+const typedParts = (draft) =>
+  [
+    ['Additional notes', draft.notes],
+    ['Lesson for the team', draft.lesson],
+    ...draft.debriefNotes.map(({ heading, text }) => [heading || 'the debrief', text]),
+    ...draft.skills.map((item) => [`the note on ${skillName(item)}`, item.complication]),
+    ...draft.meds.map(({ medicine, note }) => [`the note on ${medicine}`, note]),
+    ...Object.values(draft.flags).map(({ why }) => ['why a guideline was left', why]),
+  ]
+    .filter(([, text]) => text)
+    .sort(([, one], [, other]) => other.length - one.length);
+
+/**
+ * Why an entry of `length` characters can't be saved, naming what to shorten, or '' when it fits
+ * (F32): the database takes MAX_ENTRY_NOTE_LENGTH, and would never take a longer one.
+ */
+export function tooLongText(draft, length = JSON.stringify(draftRecord(draft)).length) {
+  const over = length - MAX_ENTRY_NOTE_LENGTH;
+  if (over <= 0) return '';
+  const names = typedParts(draft)
+    .slice(0, LONGEST_PARTS_NAMED)
+    .map(([name]) => name);
+  const advice = names.length
+    ? `Shorten the longest parts: ${names.join('; ')}.`
+    : 'Take some skills or medicines out and log them as a second entry.';
+  return `This is about ${over} characters too long to save. ${advice}`;
+}
+
 /**
  * Saves the draft as an entry: the synced part to the database, a Job's patient details to this
  * phone, and the new guidelines to learn to Learn next (SK-I, SK-AL). Returns the number of
@@ -452,14 +497,8 @@ export function countedSkills(draft) {
  */
 export function saveDraft() {
   const draft = state.skillDraft;
-  const guidelineIds = linkedGuidelineIds(draft);
-  draft.guidelines = guidelineIds.map((id) => ({ id, ...guidelineFlags(draft, id) }));
   const entryId = draft.entryId || newEntryId(Date.now(), Math.random);
-  const record = syncedRecord({
-    ...draft,
-    skills: countedSkills(draft),
-    learnGuidelines: learnGuidelineIds(draft),
-  });
+  const record = draftRecord(draft);
   writeEntry(entryId, JSON.stringify(record));
   savePatient(entryId, draft.type === ENTRY_TYPE.JOB ? { ...draft.patient } : null);
   const missed = addNewToLearn(draft);

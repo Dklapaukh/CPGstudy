@@ -1,13 +1,11 @@
 /*
  * Best scores kept per practice level, for the Medicine test and Draw up the dose: one extra entry
  * each (note = JSON { levels: { level: { best, at } } }), uploaded and merged like any other entry.
- * Depends on state.js, sync.js, logic.js, medicineTest.js and constants.js.
+ * Depends on state.js, entryStore.js and medicineTest.js.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
-import { nextTimestamp } from './logic.js';
+import { state } from './state.js';
+import { saveEntry } from './entryStore.js';
 import { bestScoreKey, parseBestScores, withTestScore } from './medicineTest.js';
-import { STATUS } from './constants.js';
 
 /** Every saved best score of an entry, by level key (see parseBestScores). */
 function savedScores(entryId) {
@@ -24,15 +22,6 @@ export function saveBestScore(entryId, levelKey, percent) {
   const now = Date.now();
   const { scores, isBest } = withTestScore(savedScores(entryId), levelKey, percent, now);
   if (!isBest) return false;
-  const previous = state.entries[entryId];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: JSON.stringify({ levels: scores }),
-    t: nextTimestamp(previous ? previous.t : 0, now),
-  };
-  state.entries[entryId] = entry;
-  state.pendingChanges[entryId] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(entryId, JSON.stringify({ levels: scores }));
   return true;
 }

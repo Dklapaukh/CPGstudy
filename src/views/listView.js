@@ -267,11 +267,8 @@ export function renderList() {
     if (ringArcs(sectionCounts, section.items.length).isClosed) closedNow.add(section.name);
   });
   const newlyClosed = takeNewlyClosedRings(closedNow);
-  const warning = state.storageBlocked
-    ? `<div class="warning-message">${MESSAGES.STORAGE_BLOCKED}</div>`
-    : '';
   app.innerHTML = `${demoBannerHtml()}${homeHeaderHtml(counts, newlyClosed.has(OVERALL_RING_NAME))}
-    <div class="page-padding">${warning}${sectionsHtml(newlyClosed)}${footerHtml()}</div>
+    <div class="page-padding">${sectionsHtml(newlyClosed)}${footerHtml()}</div>
     ${tabBarHtml(TAB.GUIDELINES)}`;
   app.querySelectorAll('details.section-group').forEach((details) => {
     if (state.openSections[details.dataset.section]) details.open = true;

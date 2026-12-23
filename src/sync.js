@@ -2,18 +2,21 @@
  * Keeps the phone and the backend in step: queued edits are sent, the newest data comes back.
  * An account (feature 25) syncs with the Supabase database. Edits to the demo tracker are never
  * sent: they last until the app is closed.
- * Depends on state.js, supabaseData.js, logic.js. Screen actions are
+ * Depends on state.js, supabaseData.js, entryMerge.js, clock.js, saveWarning.js, logic.js. Screen actions are
  * supplied by main.js through setSyncHandlers so this file never imports a screen.
  */
-import { state, saveSession, isDemoLabel } from './state.js';
+import { state, saveSession } from './state.js';
 import {
   loadEntries,
-  saveEntries,
+  uploadEntries,
   isStorableChange,
   SignedOutError,
   AccountChangedError,
 } from './supabaseData.js';
-import { mergeRemoteEntries, syncSinceTime, syncStatusText } from './logic.js';
+import { mergeRemote } from './entryMerge.js';
+import { clockDifference, serverNow } from './clock.js';
+import { drawSaveWarning, refusedIds } from './saveWarning.js';
+import { syncSinceTime, syncStatusText } from './logic.js';
 import {
   SCREEN,
   MESSAGES,
@@ -22,11 +25,15 @@ import {
   SYNC_DELAY_AFTER_FAILURE_MS,
   SYNC_SINCE_MARGIN_MS,
   MAX_ENTRY_NOTE_LENGTH,
+  FULL_SYNC_AT_WAITING,
+  CLOCK_AHEAD_ALLOWED_MS,
+  STORABLE_ENTRY_ID,
+  SKILL_LOG_ENTRY_PREFIX,
 } from './constants.js';
 
-const handlers = { refreshScreen: () => {}, signOut: () => {} };
+const handlers = { refreshScreen: () => {}, signOut: () => {}, jobReplaced: () => {} };
 
-/** Sets the screen functions sync calls back (redraw, sign out); avoids an import loop. */
+/** Sets the screen functions sync calls back (redraw, sign out, say a job was replaced); avoids an import loop. */
 export function setSyncHandlers(newHandlers) {
   Object.assign(handlers, newHandlers);
 }
@@ -38,11 +45,15 @@ export function pendingCount() {
 
 /**
  * The waiting changes that can be uploaded. The database refuses an over-long note, so for an
- * account it stays queued on the phone until it is shortened.
+ * account it stays queued on the phone until it is shortened; so does one it refused (F37), until
+ * it is changed.
  */
 function sendableIds() {
+  const refused = refusedIds();
   return Object.keys(state.pendingChanges).filter(
-    (id) => !state.isAccount || isStorableChange({ id, ...state.pendingChanges[id] }),
+    (id) =>
+      !state.isAccount ||
+      (!refused.includes(id) && isStorableChange({ id, ...state.pendingChanges[id] })),
   );
 }
 
@@ -61,11 +72,13 @@ export function updateSyncStatus() {
     lastSyncFailed: state.lastSyncFailed,
     isOnline: navigator.onLine,
     pendingCount: pendingCount(),
-    unsendableCount: pendingCount() - sendableIds().length,
+    unsendableCount: pendingCount() - sendableIds().length - refusedIds().length,
+    refusedCount: refusedIds().length,
   });
   document.querySelectorAll('.sync-status').forEach((element) => {
     element.textContent = text;
   });
+  drawSaveWarning();
 }
 
 /** Runs a sync after a short pause, replacing any sync already waiting. */
@@ -74,56 +87,80 @@ export function scheduleSync(delayMs = SYNC_DELAY_AFTER_EDIT_MS) {
   state.syncTimer = setTimeout(syncNow, delayMs);
 }
 
-/** The waiting changes as a request list, with the timestamps sent for each. */
-function takePendingChanges() {
-  const sentTimestamps = {};
-  const changes = sendableIds().map((id) => {
-    const { s, n, t } = state.pendingChanges[id];
-    sentTimestamps[id] = t;
-    return { id, s, n, t };
-  });
-  return { changes, sentTimestamps };
-}
-
-// An edit made while the request was in flight has a newer t, so it stays queued.
-function forgetSentChanges(sentTimestamps) {
-  Object.keys(sentTimestamps).forEach((id) => {
+// An edit made while the request was in flight has a newer t, so it stays queued, now made from
+// what was just sent.
+function forgetSentChanges(changes) {
+  changes.forEach(({ id, s, n, t }) => {
     const pending = state.pendingChanges[id];
-    if (pending && pending.t === sentTimestamps[id]) delete state.pendingChanges[id];
-  });
-}
-
-// A newer edit from another device replaces one still waiting here.
-function forgetOutdatedChanges() {
-  Object.entries(state.pendingChanges).forEach(([id, change]) => {
-    if (state.entries[id] && state.entries[id].t > change.t) delete state.pendingChanges[id];
+    if (!pending) return;
+    if (pending.t === t) delete state.pendingChanges[id];
+    else pending.base = { s, n };
   });
 }
 
 /**
- * Sends the changes and returns the entries edited after `since`. Throws when offline or signed
- * out.
+ * Puts right items stamped by a clock that was wrong (F36), now the server's time is known.
+ * Waiting edits move by the same difference and never into the future. An item already sent but
+ * dated well ahead would keep out newer text, so its date is dropped and the database's version is
+ * taken. Returns true when any was dropped.
  */
-async function exchangeWithDatabase(changes, since) {
-  // The demo is kept on this phone only and needs no database.
-  if (!state.isAccount) return {};
-  const userId = state.trackerKey;
-  if (changes.length) await saveEntries(changes, userId);
-  return loadEntries(since, userId);
+function correctTimes(clockBefore) {
+  const shift = clockDifference() - clockBefore;
+  const now = serverNow();
+  Object.entries(state.pendingChanges).forEach(([id, change]) => {
+    change.t = Math.min(change.t + shift, now);
+    if (state.entries[id]) state.entries[id] = { ...state.entries[id], t: change.t };
+  });
+  const wrong = Object.entries(state.entries).filter(
+    ([id, entry]) => !state.pendingChanges[id] && entry.t > now + CLOCK_AHEAD_ALLOWED_MS,
+  );
+  wrong.forEach(([id, entry]) => (state.entries[id] = { ...entry, t: 0 }));
+  return wrong.length > 0;
 }
 
-/** Merges the entries that came back into the tracker and schedules any edits still waiting. */
-function acceptReply(remoteEntries, sentTimestamps) {
-  forgetSentChanges(sentTimestamps);
-  state.fullSyncDone = true;
-  state.lastSyncFailed = false;
-  const merged = mergeRemoteEntries(state.entries, remoteEntries);
+/** Brings the entries that came back into the tracker, together with the edits still waiting. */
+function takeRemote(remoteEntries) {
+  const merged = mergeRemote(state.entries, state.pendingChanges, remoteEntries, serverNow());
   state.entries = merged.entries;
-  forgetOutdatedChanges();
-  saveSession();
-  updateSyncStatus();
+  state.pendingChanges = merged.pending;
+  if (merged.replaced.some((id) => id.startsWith(SKILL_LOG_ENTRY_PREFIX))) handlers.jobReplaced();
   if (merged.changed) handlers.refreshScreen();
-  if (sendableIds().length) scheduleSync(SYNC_DELAY_MORE_PENDING_MS);
+}
+
+/**
+ * Reads what changed since the last sync. The entries with edits waiting are always read, so an
+ * edit is joined with what another phone sent rather than sent over it (F33). A phone with very
+ * many waiting reads everything, as the address would be too long.
+ */
+function readChanges(owner) {
+  const waiting = Object.keys(state.pendingChanges).filter((id) => STORABLE_ENTRY_ID.test(id));
+  const sent = Object.entries(state.entries).filter(([id]) => !state.pendingChanges[id]);
+  const readAll = !state.fullSyncDone || waiting.length > FULL_SYNC_AT_WAITING;
+  const since = readAll ? 0 : syncSinceTime(Object.fromEntries(sent), SYNC_SINCE_MARGIN_MS);
+  return loadEntries(since, owner, waiting);
+}
+
+/** One exchange with the database for account `owner`: reads, joins, then sends what waits. */
+async function exchangeWithDatabase(owner) {
+  const isStillOpen = () => state.trackerKey === owner;
+  requeueOverLongNotes();
+  const clockBefore = clockDifference();
+  const readEverything = !state.fullSyncDone;
+  const remoteEntries = await readChanges(owner);
+  if (!isStillOpen()) return; // another tracker was opened while this one synced
+  // Dates dropped after reading only what is new: the next sync reads everything.
+  state.fullSyncDone = !correctTimes(clockBefore) || readEverything;
+  takeRemote(remoteEntries);
+  saveSession();
+  const changes = sendableIds().map((id) => ({ id, ...state.pendingChanges[id] }));
+  if (!changes.length) return;
+  const refused = await uploadEntries(changes, owner);
+  if (!isStillOpen()) return;
+  forgetSentChanges(changes.filter(({ id }) => !refused.includes(id)));
+  refused.forEach((id) => {
+    state.refusedChanges[id] = changes.find((change) => change.id === id).t;
+  });
+  saveSession();
 }
 
 /** Signs out when the sign-in is gone or changed; otherwise marks the sync to be tried again. */
@@ -145,19 +182,18 @@ export async function syncNow() {
   }
   state.syncInProgress = true;
   // The demo is shared by every visitor, so its edits stay on this screen only (owner, 29 Nov).
-  if (isDemoLabel(state.label) && !state.isAccount) state.pendingChanges = {};
-  if (state.isAccount) requeueOverLongNotes();
-  const { changes, sentTimestamps } = takePendingChanges();
+  if (!state.isAccount) state.pendingChanges = {};
   const owner = state.trackerKey;
   try {
-    // The first sync each visit fetches everything; later ones only what is newer (see constants).
-    const since = state.fullSyncDone ? syncSinceTime(state.entries, SYNC_SINCE_MARGIN_MS) : 0;
-    const remoteEntries = await exchangeWithDatabase(changes, since);
+    if (state.isAccount) await exchangeWithDatabase(owner);
+    if (state.trackerKey !== owner) return;
     state.syncInProgress = false;
-    if (state.trackerKey !== owner) return; // another tracker was opened while this one synced
-    acceptReply(remoteEntries, sentTimestamps);
+    state.lastSyncFailed = false;
+    updateSyncStatus();
+    if (sendableIds().length) scheduleSync(SYNC_DELAY_MORE_PENDING_MS);
   } catch (error) {
+    if (state.trackerKey !== owner) return;
     state.syncInProgress = false;
-    if (state.trackerKey === owner) handleSyncFailure(error);
+    handleSyncFailure(error);
   }
 }

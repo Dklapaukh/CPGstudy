@@ -40,7 +40,9 @@ checks and debriefs in `tests/mentoring.test.js`.
   stay on this phone only (`SKILL_PATIENTS_KEY`, by account) and are lost with
   it. The demo keeps them in memory only.
 - Deleting an entry empties its note (so the deletion reaches the learner's other phones) and
-  forgets its patient details.
+  forgets its patient details, on each phone (F10). Settings › Account › Patient details clears them all.
+- A half-written entry, Finish form or Write your own is kept on the phone by account until saved
+  (`src/keptDrafts.js`, F11). An entry over 5000 characters is not saved: the form names what to shorten (F32).
 
 ## The form (design A, SK-Q3)
 

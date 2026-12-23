@@ -4,11 +4,13 @@
  * Drawn from the state. Depends on state.js, guidelines.js, logic.js, comments.js, templates.js.
  */
 import { scenarioById, scenariosForGuideline } from './scenarioView.js';
-import { state, saveSession } from '../state.js';
+import { state } from '../state.js';
+import { saveEntry } from '../entryStore.js';
+import { isPhoneFull } from '../phoneStorage.js';
 import { guidelines } from '../guidelines.js';
-import { getStatus, escapeHtml, formatUpdatedDate, nextTimestamp, markedTime } from '../logic.js';
+import { getStatus, escapeHtml, formatUpdatedDate, markedTime } from '../logic.js';
 import { notesHaveComment } from '../comments.js';
-import { scheduleSync, updateSyncStatus } from '../sync.js';
+import { updateSyncStatus } from '../sync.js';
 import { bodyHtml, aiNoticeHtml, quizIconHtml } from './templates.js';
 import { reviewPanelsHtml, refreshQueueViews } from './queueView.js';
 import { quizzedGuidelines } from '../guidelineQuizState.js';
@@ -300,12 +302,8 @@ export function showSearchMatch(searchText) {
  */
 export function recordEdit(status, notes) {
   const id = state.currentGuideline.id;
-  const previous = state.entries[id];
-  const timestamp = nextTimestamp(previous ? previous.t : 0, Date.now());
-  state.entries[id] = { s: status, n: notes, t: timestamp };
-  state.pendingChanges[id] = { s: status, n: notes, t: timestamp };
-  saveSession();
-  byId('updated-date').textContent = state.storageBlocked
+  const timestamp = saveEntry(id, notes, status).t;
+  byId('updated-date').textContent = isPhoneFull()
     ? MESSAGES.SAVE_FAILED
     : `Updated ${formatUpdatedDate(timestamp)}`;
   // "Saved" shows only once something on this guideline was changed, not on every visit, and
@@ -313,7 +311,6 @@ export function recordEdit(status, notes) {
   app.querySelector('.save-hint .sync-status').hidden = false;
   app.querySelector('.save-hint').hidden = !notes;
   updateSyncStatus();
-  scheduleSync();
 }
 
 /** Shows which status button is selected and when the guideline was last marked. */

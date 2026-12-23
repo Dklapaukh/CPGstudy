@@ -16,7 +16,8 @@ import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
 import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
 import { ANSWER_BY_CHOICES, getAnswerBy, saveAnswerBy } from '../answerBy.js';
-import { escapeHtml, initialsOf } from '../logic.js';
+import { escapeHtml, initialsOf, plural } from '../logic.js';
+import { patientCount } from '../skillsLogState.js';
 import { aiNoticeHtml } from './templates.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
@@ -97,8 +98,35 @@ function trackerGroupHtml() {
   return settingsSectionHtml(
     'account',
     state.isAccount ? 'Account' : 'Tracker',
-    nameCardHtml(kind) + settingsCardHtml(daysOffHtml() + actions),
+    nameCardHtml(kind) + settingsCardHtml(daysOffHtml() + patientsGroupHtml() + actions),
   );
+}
+
+// The group's title, by which it is found again to redraw it.
+const PATIENTS_GROUP = 'Patient details';
+
+/** "Patient details": how many jobs have them on this phone, and a button to clear them (F10). */
+function patientsGroupHtml() {
+  if (!state.isAccount) return '';
+  const count = patientCount();
+  const button = `<button class="settings-action settings-action--danger" type="button"
+    data-action="patients-clear">Clear patient details from this phone</button>`;
+  return settingsGroupHtml(
+    PATIENTS_GROUP,
+    `<p class="settings-hint" role="status">${
+      count
+        ? `This phone holds the patient details of ${plural(count, 'job')}. They are never sent anywhere, and they stay here after you sign out.`
+        : 'This phone holds no patient details.'
+    }</p>${count ? button : ''}`,
+    '',
+    { icon: 'shield', tint: 'blue', value: count ? String(count) : 'None' },
+  );
+}
+
+/** Redraws the Patient details group once they are cleared. */
+export function redrawPatients() {
+  const group = app.querySelector(`[aria-label="${PATIENTS_GROUP}"]`);
+  if (group) group.outerHTML = patientsGroupHtml();
 }
 
 /** The two tabs at the top: General (the settings) and Data (the stats). */

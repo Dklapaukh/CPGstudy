@@ -41,7 +41,8 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   tracker opens. Settings > Account has Sign out. (The old passcode step that came next was
   removed when old passcode claims ended, SB-P.)
 - **Syncing:** `src/sync.js` saves and loads an account's entries through the database
-  (`src/supabaseData.js`; entries in pages of 1000); the demo is kept on the phone only. The screens, the extra entries and the merge rules stay the same. The
+  (`src/supabaseData.js`; entries in pages of 1000); the demo is kept on the phone only. Each sync reads what changed, joins it with the edits waiting here, then
+  sends them. Every feature saves through `src/entryStore.js`. The
   sign-in pass is renewed in its last minute (`src/supabaseAuth.js`); if it can no longer be
   renewed, the app asks the person to sign in again. The app talks to Supabase with plain
   `fetch`, so it loads no extra library.
@@ -69,6 +70,14 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
 - Nothing unsent is dropped without asking: notes over 5000 characters stay queued with a
   warning, and a forced sign-out sets changes aside on the phone until the same account signs in.
   The app syncs only with the account its tracker belongs to.
+- **Saved data rules (F10 to F37, 23 Dec 2026; `tests/savedData.test.js`):**
+  - Two phones or windows: lists, days, scores, runs and settings changed in both are joined by
+    `src/entryMerge.js` (a waiting edit keeps the version it was made from, `base`). A job, debrief or
+    mentoring item is not joined: the app asks, or says so, before a newer version is replaced.
+  - A wrong clock: edits are stamped by the server's time (`src/clock.js`).
+  - An item the database refuses is left waiting and named in the warning at the top
+    (`src/saveWarning.js`); the rest upload. The same warning shows when the phone is full.
+  - Signing out clears the whole state and opens the page afresh, so nothing is left for the next person.
 - Google's account chooser says "continue to ntivdqtfkczabisjbzeh.supabase.co", which looks
   odd, so a note under every Google button says to expect it: one short line, with "Why?"
   opening the explanation (UR-N, `googleAddressNoteMarkup` in `src/googleLogo.js`). Showing the app's name instead

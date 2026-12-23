@@ -27,6 +27,8 @@ import { syncNow } from '../sync.js';
 import {
   readAllRows,
   changeRows,
+  changeItemIfSame,
+  ItemChangedError,
   callDatabaseFunction,
   SignedOutError,
   AccountChangedError,
@@ -55,6 +57,11 @@ const DELETE_CHECK = {
   goLabel: 'Delete',
 };
 const PROGRESS_FAILED = 'Progress could not be loaded.';
+const ITEM_CHANGED =
+  'This was changed since you opened it. Save again to put yours in its place, or Cancel to see it.';
+const ITEM_GONE = 'This was deleted since you opened it. Copy your text to add it as a new one.';
+// Forms that add to an item rather than change what it says.
+const FOLLOW_UPS = ['checkin', 'answer'];
 // Asked before typing in a form is lost (MS-AI).
 const LEAVE_CHECK = {
   question: 'Leave without saving?',
@@ -77,7 +84,7 @@ const LEARN_MESSAGES = {
 const app = document.getElementById('app');
 
 // No form open.
-const NO_FORMS = { editing: '', adding: '', answering: '', problems: {} };
+const NO_FORMS = { editing: '', editingFrom: '', adding: '', answering: '', problems: {} };
 
 /** An empty space for `account`, as before anything is read. */
 const emptySpace = (account = '') => ({
@@ -99,6 +106,7 @@ const emptySpace = (account = '') => ({
   learnMessages: {}, // what adding a debrief's guidelines to a list did, by debrief id
   problems: {}, // what is wrong with a form, by item id or kind
   editing: '', // the id of the item whose form is open
+  editingFrom: '', // when that item was last changed as its form shows it (updated_at)
   adding: '', // the kind whose add form is open
   isSaving: false,
   start: { code: '', problem: '' }, // Start mentoring, with nobody linked (MS-AF)
@@ -390,6 +398,34 @@ function addItem(kind, body, form) {
 const changeItem = (id, fields, form) =>
   saveChange(() => changeRows(itemAddress(id), 'PATCH', fields, false, state.account), form);
 
+/**
+ * Saves an item's form, unless the other person changed the item since it was read (F33). The items
+ * are then read again: a check-in or an answer is added to the newest version, and an edit says
+ * so in the form, where a second Save replaces it. Returns true when saved.
+ */
+async function saveItemForm(item, kind, fields, form) {
+  const isFollowUp = FOLLOW_UPS.includes(kind);
+  const opened = { ...item, updated_at: (!isFollowUp && state.editingFrom) || item.updated_at };
+  let isChanged = false;
+  const work = (version, changes) => () =>
+    changeItemIfSame(version, changes, state.account).catch((error) => {
+      if (!(error instanceof ItemChangedError)) throw error;
+      isChanged = true;
+    });
+  const saved = await saveChange(work(opened, fields), form);
+  if (!saved || !isChanged) return saved;
+  const newest = findItem(item.id);
+  state.editingFrom = newest ? newest.updated_at : '';
+  if (newest && isFollowUp) {
+    const again = { ...fields, body: builtBody(kind, formFields(form), newest).body };
+    isChanged = false;
+    if ((await saveChange(work(newest, again), form)) && !isChanged) return true;
+  }
+  showFormSaving(form, false);
+  showProblemInPlace(form, newest ? ITEM_CHANGED : ITEM_GONE);
+  return false;
+}
+
 /** The typed fields of a form, with numbered headings and structure rows gathered into lists. */
 function formFields(form) {
   const fields = {};
@@ -417,7 +453,7 @@ async function submitItemForm(form) {
   const { form: kind, id } = form.dataset;
   const fields = formFields(form);
   const existing = id ? findItem(id) : null;
-  const isFollowUp = kind === 'checkin' || kind === 'answer';
+  const isFollowUp = FOLLOW_UPS.includes(kind);
   const problemKey = isFollowUp ? `${kind}-${id}` : id || kind;
   const built = builtBody(kind, fields, existing);
   state.problems = { [problemKey]: built.problem || '' };
@@ -428,7 +464,7 @@ async function submitItemForm(form) {
   // An answer ticks the item off (MS-L).
   const changes = kind === 'answer' ? { body: built.body, done: true } : { body: built.body };
   const saved = existing
-    ? await changeItem(id, changes, form)
+    ? await saveItemForm(existing, kind, changes, form)
     : await addItem(kind, built.body, form);
   if (!saved || !form.isConnected) return; // not saved, or already left
   Object.assign(state, NO_FORMS);
@@ -711,7 +747,9 @@ const ACTIONS = {
     render();
   },
   edit: (element) => {
-    Object.assign(state, { editing: element.dataset.id, adding: '', problems: {} });
+    const { id } = element.dataset;
+    const editingFrom = findItem(id)?.updated_at || '';
+    Object.assign(state, { editing: id, editingFrom, adding: '', problems: {} });
     render();
   },
   'cancel-edit': () => {

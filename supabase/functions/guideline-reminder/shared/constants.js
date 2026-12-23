@@ -17,6 +17,9 @@ export const SCREEN_TRAIL_KEY = `${KEY_PREFIX}cpg-screen-trail-v1`;
 // Set once someone opens a tracker other than the demo on this phone.
 // Until then the app opens on the demo tracker instead of the sign-in screen.
 export const SIGNED_IN_BEFORE_KEY = `${KEY_PREFIX}eas-cpg-signed-in-v1`;
+// How far this phone's clock is from the server's (src/clock.js); below this it is not a wrong clock.
+export const CLOCK_DIFFERENCE_KEY = `${KEY_PREFIX}cpg-clock-difference-v1`;
+export const CLOCK_DIFFERENCE_IGNORED_MS = 5000;
 export const SYNC_DELAY_AFTER_EDIT_MS = 900;
 export const SYNC_DELAY_MORE_PENDING_MS = 500;
 export const SYNC_DELAY_AFTER_FAILURE_MS = 10000;
@@ -25,6 +28,10 @@ export const BACKGROUND_SYNC_INTERVAL_MS = 30000;
 // times come from each phone's clock, so another phone a little behind is still picked up. The
 // first sync after the app opens asks for everything, catching a clock further behind.
 export const SYNC_SINCE_MARGIN_MS = 60 * 60 * 1000;
+// With more edits than this waiting, a sync reads every entry rather than naming each.
+export const FULL_SYNC_AT_WAITING = 50;
+// The database cuts a time further ahead than this back (supabase/schema.sql, entries_newest_wins).
+export const CLOCK_AHEAD_ALLOWED_MS = 5 * 60 * 1000;
 // The list is redrawn this long after typing in the search box stops (review item R8).
 export const SEARCH_PAUSE_MS = 150;
 export const COMMENT_CONFIRMATION_MS = 1500;
@@ -45,6 +52,9 @@ export const SUGGESTION_WEIGHT = {
   [STATUS.REVIEW]: 3,
   [STATUS.COMPLETE]: 1,
 };
+
+// A guideline's own entry is saved under its id, which starts like this.
+export const GUIDELINE_ID_PREFIX = 'cpg-';
 
 // The review queue is saved as one extra entry in the tracker's data, so it needs no backend
 // change: its note holds the queue as JSON and its status is always Incomplete.
@@ -105,8 +115,11 @@ export const MESSAGES = {
     keepLabel: 'Stay',
     goLabel: 'Switch anyway',
   },
-  STORAGE_BLOCKED:
-    'This browser is blocking saved data, so changes can’t be kept on this phone while offline.',
+  // The warning at the top of every screen while something is not safely saved (saveWarning.js).
+  PHONE_FULL:
+    'This phone couldn’t keep your latest changes: its storage is full or blocked. Free up some space, and keep the app open until your changes are saved online.',
+  ENTRY_REFUSED: (name) =>
+    `Not saved online: ${name}. It’s kept on this phone. Open it, change or shorten it, and save it again.`,
   NAME_NEEDED: 'Please type your name first.',
   SHIFT_NEEDED: 'Please choose your shift (or "Not on a shift roster").',
   LEVEL_NEEDED: 'Please choose the ATP you’re studying to (or "All levels").',
@@ -126,6 +139,8 @@ export const MESSAGES = {
   GOOGLE_NOT_FINISHED: 'Google sign-in didn’t finish. Please try again.',
   SIGN_IN_AGAIN: 'Please sign in again.',
   ACCOUNT_CHANGED: 'Another account signed in on this browser. Please sign in again.',
+  JOB_REPLACED: 'An entry was changed on two phones. The newest version was kept: please check it.',
+  UNSENT_LOST: 'This phone’s storage is full, so changes that hadn’t uploaded were lost.',
   UNSENT_KEPT: 'Your unsent changes are kept on this phone until you sign in to the same account.',
   PROGRESS_NOT_LOADED:
     'You’re signed in, but your progress couldn’t load. Check your signal and try again.',
@@ -425,6 +440,8 @@ export const PKCE_VERIFIER_BYTES = 32;
 // Where an old passcode was set aside at the switch-over; kept only to clear it (SB-P).
 export const RETIRED_OLD_PASSCODE_KEY = `${KEY_PREFIX}cpg-old-passcode-v1`;
 // Unsent changes of accounts signed out without being asked: { account id: { entry id: entry } }.
+// Why someone was signed out, kept for the page opened afresh after it (navigation.js).
+export const SIGN_IN_MESSAGE_KEY = `${KEY_PREFIX}cpg-sign-in-message-v1`;
 export const UNSENT_BY_ACCOUNT_KEY = `${KEY_PREFIX}cpg-unsent-by-account-v1`;
 // Sign-in service replies that mean a renewal token is no longer good. Anything else (busy,
 // server error, a Wi-Fi sign-in page) is temporary.
@@ -565,6 +582,9 @@ export const DEBRIEF_ENTRY_PREFIX = `${SKILL_LOG_ENTRY_PREFIX}d`;
 export const SKILLS_DEBRIEF_HASH = 'skills-debrief';
 // A Job's patient details stay on this phone only (SK-K), by account, never in the database.
 export const SKILL_PATIENTS_KEY = `${KEY_PREFIX}cpg-skill-patients-v1`;
+// Half-written forms, by account, on this phone only (F11, keptDrafts.js).
+export const DRAFTS_KEY = `${KEY_PREFIX}cpg-half-written-v1`;
+export const KEEP_DRAFTS_AFTER_MS = 400;
 export const ENTRY_TYPE = { JOB: 'job', SCENARIO: 'scenario', SIMULATION: 'sim' };
 // The tracker's word and filter for each type (SK-J).
 export const ENTRY_TYPE_NAMES = {
@@ -675,6 +695,23 @@ export const IDENTIFIER_QUESTION = (reason) => ({
   keepLabel: 'Go back and change it',
   goLabel: 'Save anyway',
 });
+
+// Asked before saving an entry that changed elsewhere since its form was opened (F33).
+export const ENTRY_CHANGED_QUESTION = (wasDeleted) => ({
+  question: wasDeleted ? 'This entry was deleted' : 'This entry has changed',
+  detail: wasDeleted
+    ? 'It was deleted on another phone since you opened it here. Saving brings it back.'
+    : 'It was changed on another phone since you opened it here. Saving replaces that version with this one.',
+  keepLabel: 'Don’t save yet',
+  goLabel: 'Save this version',
+});
+export const PATIENTS_CLEAR_QUESTION = {
+  question: 'Clear all patient details?',
+  detail:
+    'The patient details of every job go from this phone. The entries themselves stay. This can’t be undone.',
+  keepLabel: 'Keep them',
+  goLabel: 'Clear them',
+};
 
 // Asked before an entry is deleted (UR-M's own box).
 export const SKILLS_DELETE_QUESTION = {

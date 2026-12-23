@@ -4,15 +4,15 @@
  * settings are another (QUIZ_SETTINGS_ENTRY_ID), so they are saved, uploaded and merged by the same
  * code as the guidelines, work offline and follow the tracker to another phone.
  * The study session itself (state.quiz) is kept in memory only.
- * Depends on state.js, sync.js, guidelines.js, logic.js, quizCards.js, quizSchedule.js,
+ * Depends on state.js, entryStore.js, guidelines.js, logic.js, quizCards.js, quizSchedule.js,
  * quizProgress.js, practiceLevels.js, questionEdits.js, content/practice-level-overrides.js and
  * content/card-edits.js.
  */
-import { state, saveSession } from './state.js';
+import { state } from './state.js';
 import { recordQuizFinished } from './streakState.js';
-import { scheduleSync } from './sync.js';
+import { saveEntry } from './entryStore.js';
 import { sections, guidelines, guidelineById } from './guidelines.js';
-import { nextTimestamp, noteObject } from './logic.js';
+import { noteObject } from './logic.js';
 import { buildQuizCards } from './quizCards.js';
 import { applyCardEdits } from './questionEdits.js';
 import { cardEdits } from '../content/card-edits.js';
@@ -37,7 +37,6 @@ import {
 } from './quizSchedule.js';
 import { medicineMastery, masteryGained, nextStudy } from './quizProgress.js';
 import {
-  STATUS,
   QUIZ_ENTRY_PREFIX,
   QUIZ_SETTINGS_ENTRY_ID,
   QUIZ_SECTION_NAME,
@@ -111,16 +110,7 @@ const medicineEntryId = (medicineId) => QUIZ_ENTRY_PREFIX + medicineId;
 
 /** Saves one extra entry (status always Incomplete) on the phone and queues it for upload. */
 function saveNoteEntry(entryId, note) {
-  const previous = state.entries[entryId];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: note,
-    t: nextTimestamp(previous ? previous.t : 0, Date.now()),
-  };
-  state.entries[entryId] = entry;
-  state.pendingChanges[entryId] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(entryId, note);
 }
 
 /** Schedules of one medicine's cards, by card key. */

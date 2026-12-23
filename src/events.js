@@ -5,6 +5,8 @@
 import { showPendingCelebration, demoStreakTap } from './views/streakView.js';
 import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
 import { state } from './state.js';
+import { keepDraftsSoon } from './keptDrafts.js';
+import { clearPatients } from './skillsLogState.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
 import { skillsClickActions, skillsInput, skillsChange } from './skillsEvents.js';
 import {
@@ -85,7 +87,7 @@ import {
   answerPracticeCard,
 } from './quizState.js';
 import { renderQuizScreen } from './views/quizView.js';
-import { openStudySettings } from './views/settingsView.js';
+import { openStudySettings, redrawPatients } from './views/settingsView.js';
 import { TODAY_STUDY } from './todayStudy.js';
 import {
   keepTodayGuideline,
@@ -154,11 +156,13 @@ import {
   startLineSheetDrag,
 } from './views/lineSheet.js';
 import { placesOf, glideFrom } from './views/glide.js';
+import { askFirst } from './askFirst.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
   STATUS,
   MESSAGES,
   MARKED_ENTRY_PREFIX,
+  PATIENTS_CLEAR_QUESTION,
   COMMENT_CONFIRMATION_MS,
   SEARCH_PAUSE_MS,
   GUIDELINE_QUIZ_HASH,
@@ -308,6 +312,7 @@ function setScenarioLevel(level) {
 
 /** Opens or closes the Finish form of the scenario on screen. */
 function showScenarioDebrief(scenarioId) {
+  if (!scenarioId) state.scenarioDraft = null; // saved, or cancelled
   state.scenarioDebriefId = scenarioId;
   const scenario = scenarioById(state.scenarioReturn);
   if (scenario) renderScenario(scenario);
@@ -334,6 +339,13 @@ function readDebrief() {
     level: byId('scenario-debrief-level').value,
     ...texts,
   };
+}
+
+/** Keeps what is typed in the open Finish form in the state, so a redraw or reload loses nothing (F11). */
+function noteFinishForm() {
+  if (!state.scenarioDebriefId || !byId('scenario-debrief-level')) return;
+  const mentee = byId('scenario-run-for')?.value || '';
+  state.scenarioDraft = { ...readDebrief(), scenarioId: state.scenarioDebriefId, mentee };
 }
 
 /**
@@ -907,6 +919,11 @@ const clickActions = {
   'queue-picker-close': () => openQueuePicker(false),
   'queue-pick': pickForQueue,
   'scenario-level': (button) => setScenarioLevel(button.dataset.value),
+  'patients-clear': async () => {
+    if (!(await askFirst(PATIENTS_CLEAR_QUESTION))) return;
+    clearPatients();
+    redrawPatients();
+  },
   'scenario-finish': () => showScenarioDebrief(state.scenarioReturn),
   'scenario-finish-cancel': () => showScenarioDebrief(null),
   'scenario-finish-save': saveScenarioDebrief,
@@ -1109,6 +1126,9 @@ export function attachEventListeners() {
 
   app.addEventListener('input', handleInput);
   app.addEventListener('change', handleChange);
+  // Whatever a tap or letter changed in a half-written form is kept on the phone (F11).
+  ['input', 'change'].forEach((type) => app.addEventListener(type, noteFinishForm));
+  ['input', 'change', 'click'].forEach((type) => app.addEventListener(type, keepDraftsSoon));
   app.addEventListener('keydown', handleKeydown);
 
   // The toggle event does not bubble, so it is caught on the way down (capture).

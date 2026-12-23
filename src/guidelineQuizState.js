@@ -5,20 +5,19 @@
  * the latest score, 15 Nov 2026) as one extra entry (GUIDELINE_QUIZ_ENTRY_PREFIX + guideline id,
  * note = JSON { best, at, last, lastAt }), so it is saved, uploaded and merged by the same code
  * as the guidelines and needs no backend change.
- * Depends on state.js, sync.js, guidelineOfDayState.js, guidelines.js, logic.js, content/related.js,
+ * Depends on state.js, entryStore.js, guidelineOfDayState.js, guidelines.js, logic.js, content/related.js,
  * content/card-edits.js and the three guidelineQuiz files.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
+import { state } from './state.js';
+import { saveEntry } from './entryStore.js';
 import { recordQuizFinished } from './streakState.js';
 import { recordGuidelineOfDayDone } from './guidelineOfDayState.js';
 import { sections } from './guidelines.js';
-import { nextTimestamp } from './logic.js';
 import { relatedLinks } from '../content/related.js';
 import { cardEdits } from '../content/card-edits.js';
 import { quizGuidelines, markRound } from './guidelineQuizRounds.js';
 import { buildPlay, playTotal, playContext } from './guidelineQuizPlay.js';
-import { STATUS, GUIDELINE_QUIZ_ENTRY_PREFIX } from './constants.js';
+import { GUIDELINE_QUIZ_ENTRY_PREFIX } from './constants.js';
 
 const PERCENT = 100;
 let cachedQuizzed = null;
@@ -82,21 +81,15 @@ function saveScore(guidelineId, percent) {
   const saved = savedScores(guidelineId);
   const isBest = !saved || percent >= saved.best;
   const id = entryId(guidelineId);
-  const previous = state.entries[id];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: JSON.stringify({
+  saveEntry(
+    id,
+    JSON.stringify({
       best: isBest ? percent : saved.best,
       at: isBest ? now : saved.at,
       last: percent,
       lastAt: now,
     }),
-    t: nextTimestamp(previous ? previous.t : 0, now),
-  };
-  state.entries[id] = entry;
-  state.pendingChanges[id] = { ...entry };
-  saveSession();
-  scheduleSync();
+  );
 }
 
 /* ---------- The session ---------- */

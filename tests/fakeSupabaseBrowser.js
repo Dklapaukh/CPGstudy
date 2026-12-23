@@ -7,7 +7,8 @@ import { fakeToken } from './fakeToken.js';
 import { SUPABASE_URL } from '../src/constants.js';
 
 /** A fetch reply with this status and JSON body (null for none). */
-export const reply = (status, body) => ({
+export const reply = (status, body, serverTime) => ({
+  headers: new Headers(serverTime ? { date: new Date(serverTime).toUTCString() } : {}),
   status,
   ok: status < 300,
   json: async () => body,
@@ -110,11 +111,15 @@ export function fakeAccountDatabase(startingAccounts) {
   /** One page of the signed-in account's entries, edited after the address's `t=gt.` value. */
   function entriesPage(path, userId) {
     const query = new URLSearchParams(path.split('?')[1]);
-    const after = Number(String(query.get('t') || 'gt.0').slice(3));
+    // Either t=gt.<time>, or or=(t.gt.<time>,id.in.("a","b")) with ids wanted whatever their time.
+    const [, orAfter, orIds] =
+      (query.get('or') || '').match(/^\(t\.gt\.(\d+),id\.in\.\((.*)\)\)$/) || [];
+    const after = Number(orAfter || String(query.get('t') || 'gt.0').slice(3));
+    const wanted = (orIds || '').split(',').map((id) => id.replace(/"/g, ''));
     const offset = Number(query.get('offset') || 0);
     const limit = Number(query.get('limit') || 1000);
     const list = Object.entries(rowsOf(userId))
-      .filter(([, entry]) => entry.t > after)
+      .filter(([id, entry]) => entry.t > after || wanted.includes(id))
       .sort(([first], [second]) => (first < second ? -1 : 1))
       .map(([id, entry]) => ({ id, ...entry }));
     return list.slice(offset, offset + limit);

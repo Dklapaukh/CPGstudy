@@ -209,24 +209,6 @@ export function syncSinceTime(entries, marginMs) {
   return newest ? Math.max(0, newest - marginMs) : 0;
 }
 
-/**
- * Merges entries from the server into the local ones. The entry with the newest `t` wins.
- * Returns { entries, changed }; `changed` is true only when status or note differ,
- * so the screen is redrawn only when something visible changed.
- */
-export function mergeRemoteEntries(localEntries, remoteEntries) {
-  const entries = { ...localEntries };
-  let changed = false;
-  Object.keys(remoteEntries).forEach((id) => {
-    const remote = remoteEntries[id];
-    const local = entries[id];
-    if (local && (remote.t || 0) <= (local.t || 0)) return;
-    if (!local || local.s !== remote.s || local.n !== remote.n) changed = true;
-    entries[id] = { s: remote.s || STATUS.INCOMPLETE, n: remote.n || '', t: remote.t || 0 };
-  });
-  return { entries, changed };
-}
-
 /** Time to stamp on an edit. Always later than the previous edit, so two fast edits keep order. */
 export function nextTimestamp(previousTimestamp, now) {
   return previousTimestamp >= now ? previousTimestamp + 1 : now;
@@ -303,8 +285,15 @@ export function feedbackMailto(address, subject, body) {
 }
 
 /** Text of the small save indicator. */
-export function syncStatusText({ lastSyncFailed, isOnline, pendingCount, unsendableCount = 0 }) {
+export function syncStatusText({
+  lastSyncFailed,
+  isOnline,
+  pendingCount,
+  unsendableCount = 0,
+  refusedCount = 0,
+}) {
   if (unsendableCount > 0) return 'Note too long to save online';
+  if (refusedCount > 0) return 'Not saved online';
   if (lastSyncFailed || !isOnline) return 'Waiting for signal';
   return pendingCount > 0 ? 'Saving…' : 'Saved';
 }

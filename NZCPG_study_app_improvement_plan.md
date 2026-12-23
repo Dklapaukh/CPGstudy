@@ -636,7 +636,9 @@ everything now".
 **Progress of the fixes**
 
 - Group 1 (F1, F2, F3, F15, F38) and group 2 (F16, F34): live 23 Dec 2026, with the owner's yes.
-- Next: group 3 (saved data): F29, the shared save function, F13, F37, F36, F33, F11, F31, F32, F10, F12.
+- Group 3 (F29, the shared save function, F13, F37, F36, F33, F11, F31, F32, F10, F12): on `dev` 23 Dec 2026, each with a
+  test (`tests/savedData.test.js`, `tests/entryMerge.test.js`).
+- Next: group 4 (sharing and the database), after a locked safety copy.
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
 

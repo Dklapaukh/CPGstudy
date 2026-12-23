@@ -289,6 +289,8 @@ const SPACE_READ = 'rest/v1/mentoring_items?select=*'; // the space itself, not 
 const stored = []; // the pair's mentoring_items rows, as the fake database keeps them
 const requests = [];
 let nextId = 1;
+// As the database stamps a row; never the same twice.
+const stampedNow = () => `${new Date().toISOString().slice(0, -1)}${nextId++}Z`;
 
 /** The fake Supabase: the mentor's links, the mentee's numbers and the pair's items. */
 function fakeSupabase(path, options) {
@@ -308,7 +310,8 @@ function fakeSupabase(path, options) {
   const id = query.get('id');
   const kind = query.get('kind');
   const rows = kind ? stored.filter((row) => kind.includes(row.kind)) : stored;
-  const found = id && stored.find((row) => `eq.${row.id}` === id);
+  const isAsRead = (row) => [null, `eq.${row.updated_at}`].includes(query.get('updated_at'));
+  const found = id && stored.find((row) => `eq.${row.id}` === id && isAsRead(row));
   if (method === 'POST') {
     stored.push({
       ...body,
@@ -317,9 +320,13 @@ function fakeSupabase(path, options) {
       created_by: ME,
       created_at: new Date().toISOString(),
       updated_by: ME,
+      updated_at: stampedNow(),
     });
-  } else if (method === 'PATCH') Object.assign(found, body, { updated_by: ME });
-  else if (method === 'DELETE') stored.splice(stored.indexOf(found), 1);
+  } else if (method === 'PATCH') {
+    if (!found) return reply(200, []); // changed since it was read (F33)
+    Object.assign(found, body, { updated_by: ME, updated_at: stampedNow() });
+    return reply(200, [{ id: found.id }]);
+  } else if (method === 'DELETE') stored.splice(stored.indexOf(found), 1);
   else return reply(200, method === 'GET' && path.includes('offset=0') ? rows : []);
   return reply(201, null);
 }
@@ -409,6 +416,40 @@ test('page: a goal is added, checked in on, achieved and deleted', async () => {
   await sleep(30);
   assert.equal(stored.length, 0);
   assert.match($('.ms-list').textContent, /No goals yet/);
+});
+
+test('page: a goal the mentee changed meanwhile is not replaced unseen (F33)', async () => {
+  const goal = {
+    id: 'shared-goal',
+    kind: 'goal',
+    body: { title: 'Cannulation', checkins: [] },
+    done: false,
+    created_by: ME,
+    updated_by: ME,
+    updated_at: '2026-12-01T00:00:00Z',
+    created_at: new Date().toISOString(),
+  };
+  stored.push(goal);
+  dom.window.location.hash = '#guidelines';
+  await sleep(20);
+  dom.window.location.hash = '#mentoring/goals';
+  await sleep(40);
+  click($('[data-action="edit"][data-id="shared-goal"]'));
+  Object.assign(goal, {
+    body: { title: 'By the mentee', checkins: [] },
+    updated_at: '2026-12-02T00:00:00Z',
+  });
+  const form = $('form[data-form="goal"]');
+  form.querySelector('[name="title"]').value = 'By the mentor';
+  submit(form);
+  await sleep(40);
+  assert.equal(goal.body.title, 'By the mentee');
+  assert.match($('.ms-problem').textContent, /changed since you opened it/);
+  assert.equal(form.querySelector('[name="title"]').value, 'By the mentor', 'what was typed stays');
+  submit(form);
+  await sleep(40);
+  assert.equal(goal.body.title, 'By the mentor', 'a second Save replaces it');
+  stored.splice(stored.indexOf(goal), 1);
 });
 
 test('page: a debrief is written on the skills log form; the mentor confirms the mentee’s (SK-AK)', async () => {

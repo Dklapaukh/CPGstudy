@@ -2,9 +2,10 @@
  * The signed-in person's data in the Supabase database (feature 25, docs/supabase.md): loading
  * and saving entries, their name, and the functions the database offers (for example
  * add_mentor). Row level security lets each person reach only their own rows.
- * Depends on constants.js, fetchWithTimeout.js and supabaseAuth.js.
+ * Depends on constants.js, clock.js, fetchWithTimeout.js and supabaseAuth.js.
  */
 import { fetchWithTimeout } from './fetchWithTimeout.js';
+import { noteServerTime } from './clock.js';
 import { currentAccessToken, renewNow, tokenClaims } from './supabaseAuth.js';
 import {
   SUPABASE_URL,
@@ -20,8 +21,17 @@ export class SignedOutError extends Error {}
 /** Thrown when the sign-in on this browser now belongs to a different account. */
 export class AccountChangedError extends SignedOutError {}
 
-/** Thrown when the database answered but refused (a rule or a function said no). */
-export class DatabaseRefusedError extends Error {}
+/** Thrown when the database answered but refused (a rule or a function said no), with its status. */
+export class DatabaseRefusedError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// Replies that mean something in the request itself will never be accepted, however often it is
+// sent (bad text, a broken rule, too long), unlike a busy server or a sign-in problem.
+const REFUSED_FOR_GOOD_STATUSES = [400, 409, 413, 422];
 
 /* ---------- Pure helpers ---------- */
 
@@ -40,10 +50,15 @@ export function entriesFromRows(rows) {
   return entries;
 }
 
-/** The address that asks for one page of entries edited after `since` (0 = all). */
-export function entriesPageAddress(since, offset) {
+/**
+ * The address that asks for one page of entries edited after `since` (0 = all), with those named
+ * in `ids` whenever they were edited.
+ */
+export function entriesPageAddress(since, offset, ids = []) {
   const query = new URLSearchParams({ select: 'id,s,n,t', order: 'id' });
-  if (since > 0) query.set('t', `gt.${since}`);
+  const quotedIds = ids.map((id) => `"${id}"`).join(',');
+  if (since > 0 && ids.length) query.set('or', `(t.gt.${since},id.in.(${quotedIds}))`);
+  else if (since > 0) query.set('t', `gt.${since}`);
   query.set('limit', String(ENTRIES_PAGE_SIZE));
   query.set('offset', String(offset));
   return `entries?${query}`;
@@ -90,8 +105,12 @@ async function databaseRequest(path, options = {}) {
     response = await databaseFetch(path, options, renewedToken);
   }
   if (!response.ok) {
-    throw new DatabaseRefusedError(`The database refused the request (${response.status})`);
+    throw new DatabaseRefusedError(
+      `The database refused the request (${response.status})`,
+      response.status,
+    );
   }
+  noteServerTime(Date.parse(response.headers?.get('date')));
   const text = await response.text();
   return text ? JSON.parse(text) : null;
 }
@@ -122,29 +141,62 @@ export function changeRows(path, method, body, merge = false, userId) {
   return databaseRequest(path, { method, prefer, body, userId });
 }
 
-/** Account `userId`'s entries edited after `since` (0 = all), page by page. */
-export async function loadEntries(since, userId) {
+/** Thrown when a shared mentoring item was changed or deleted since it was read (F33). */
+export class ItemChangedError extends Error {}
+
+/**
+ * Changes a mentoring item's `fields` only if it is still as it was read, so nobody's newer text
+ * is replaced unseen. `item` is the row as read, with its updated_at.
+ */
+export async function changeItemIfSame(item, fields, userId) {
+  const isSame = item.updated_at ? `&updated_at=eq.${encodeURIComponent(item.updated_at)}` : '';
+  const changed = await databaseRequest(
+    `mentoring_items?id=eq.${encodeURIComponent(item.id)}${isSame}&select=id`,
+    { method: 'PATCH', prefer: 'return=representation', body: fields, userId },
+  );
+  if (Array.isArray(changed) && changed.length === 0) throw new ItemChangedError();
+}
+
+/** Account `userId`'s entries edited after `since` (0 = all) and those in `ids`, page by page. */
+export async function loadEntries(since, userId, ids = []) {
   const rows = [];
   for (let offset = 0; ; offset += ENTRIES_PAGE_SIZE) {
-    const page = await databaseRequest(entriesPageAddress(since, offset), { userId });
+    const page = await databaseRequest(entriesPageAddress(since, offset, ids), { userId });
     rows.push(...page);
     if (page.length < ENTRIES_PAGE_SIZE) return entriesFromRows(rows);
   }
 }
 
-/**
- * Saves changes [{ id, s, n, t }] in one request. The database keeps the newest edit of each
- * entry, so an older change never overwrites a newer one. Changes it would refuse are skipped.
- */
-export async function saveEntries(changes, userId) {
-  const storable = changes.filter(isStorableChange);
-  if (storable.length === 0) return;
-  await databaseRequest('entries?on_conflict=user_id,id', {
+/** Sends entries [{ id, s, n, t }] in one request; the database keeps the newest edit of each. */
+const sendEntries = (changes, userId) =>
+  databaseRequest('entries?on_conflict=user_id,id', {
     method: 'POST',
     prefer: 'resolution=merge-duplicates,return=minimal',
     userId,
-    body: storable.map(({ id, s, n, t }) => ({ id, s, n, t })),
+    body: changes.map(({ id, s, n, t }) => ({ id, s, n, t })),
   });
+
+const isRefusedForGood = (error) =>
+  error instanceof DatabaseRefusedError && REFUSED_FOR_GOOD_STATUSES.includes(error.status);
+
+/**
+ * Saves changes [{ id, s, n, t }]. One request is refused whole when the database will not take
+ * one of them, so they are then sent one by one (F37). Resolves to the ids it would not take;
+ * those it could never store (isStorableChange) are skipped.
+ */
+export async function uploadEntries(changes, userId) {
+  const storable = changes.filter(isStorableChange);
+  if (storable.length === 0) return [];
+  try {
+    await sendEntries(storable, userId);
+    return [];
+  } catch (error) {
+    if (!isRefusedForGood(error)) throw error;
+    if (storable.length === 1) return [storable[0].id];
+  }
+  const refused = [];
+  for (const change of storable) refused.push(...(await uploadEntries([change], userId)));
+  return refused;
 }
 
 /** The name on account `userId`'s profile ('' when not set). */

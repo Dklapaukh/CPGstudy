@@ -5,12 +5,12 @@
  * entry, so two phones on one tracker agree. It is done once the guideline is marked Review or
  * Complete or its whole guideline quiz is finished (GD-34); only the quiz counts for the streak,
  * through the quiz's own call. Until then it takes the place of Today's study (GD-35).
- * Depends on state.js, sync.js, logic.js, guidelines.js, guidelineOfDay.js,
+ * Depends on state.js, entryStore.js, logic.js, guidelines.js, guidelineOfDay.js,
  * guidelineQuizState.js, content/guideline-of-day.js and constants.js.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
-import { nextTimestamp, markedTime } from './logic.js';
+import { state } from './state.js';
+import { saveEntry } from './entryStore.js';
+import { markedTime } from './logic.js';
 import { guidelineById } from './guidelines.js';
 import {
   guidelineOfDayNumber,
@@ -24,7 +24,7 @@ import {
 } from './guidelineOfDay.js';
 import { lastScore } from './guidelineQuizState.js';
 import { guidelineOfDayIds } from '../content/guideline-of-day.js';
-import { STATUS, GUIDELINE_OF_DAY_ENTRY_ID } from './constants.js';
+import { GUIDELINE_OF_DAY_ENTRY_ID } from './constants.js';
 
 // Only known guidelines are picked, so a stale id in the list never shows an empty card.
 const pickList = () => guidelineOfDayIds.filter((id) => guidelineById(id));
@@ -63,16 +63,10 @@ export const guidelineOfDayDoneOn = (day) => doneOnDay(savedDays(), day);
 /** Saves today's record, uploaded and merged like any other entry. */
 function saveToday(record) {
   const day = guidelineOfDayNumber(Date.now());
-  const previous = state.entries[GUIDELINE_OF_DAY_ENTRY_ID];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: JSON.stringify({ days: withDayRecord(savedDays(), day, record) }),
-    t: nextTimestamp(previous ? previous.t : 0, Date.now()),
-  };
-  state.entries[GUIDELINE_OF_DAY_ENTRY_ID] = entry;
-  state.pendingChanges[GUIDELINE_OF_DAY_ENTRY_ID] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(
+    GUIDELINE_OF_DAY_ENTRY_ID,
+    JSON.stringify({ days: withDayRecord(savedDays(), day, record) }),
+  );
 }
 
 /** "Do it anyway": keeps today's guideline for the day. */

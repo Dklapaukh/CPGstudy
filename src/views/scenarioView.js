@@ -482,9 +482,37 @@ function whatNextHtml(scenario, logged) {
     </section>`;
 }
 
+/** "Save this run to" again as it was chosen in a half-written Finish form. */
+function keepRunFor({ scenarioId, mentee }) {
+  state.runForCode = mentee === RUN_FOR_CODE;
+  const scenarioHash = `${SCENARIO_HASH_PREFIX}${scenarioId}`;
+  state.runFor = mentee && !state.runForCode ? { scenarioHash, mentee } : null;
+}
+
+/** Puts back what was typed in this scenario's Finish form, when it is open (state.scenarioDraft). */
+function fillFinishForm(draft) {
+  const byId = (id) => document.getElementById(id);
+  byId('scenario-debrief-level').value = draft.level;
+  DEBRIEF_TEXTS.forEach(([key]) => {
+    byId(`scenario-debrief-${key}`).value = draft[key] || '';
+  });
+  app.querySelectorAll('input[name="struggled"]').forEach((box) => {
+    box.checked = draft.struggled.includes(box.value);
+  });
+  draft.ratings.forEach((rating, index) => {
+    const pill = app.querySelector(`input[name="rating-${index}"][value="${rating}"]`);
+    if (pill) pill.checked = true;
+  });
+}
+
 /** Draws one scenario. Guidelines opened from it link back here. */
 export function renderScenario(scenario) {
   state.scenarioReturn = scenario.id;
+  const draft =
+    state.scenarioDraft?.scenarioId === scenario.id && state.scenarioDebriefId === scenario.id
+      ? state.scenarioDraft
+      : null;
+  if (draft) keepRunFor(draft); // who the half-written run was to be saved to
   const logged = state.scenarioLoggedId === scenario.id;
   const justSaved = state.scenarioSavedId === scenario.id || logged;
   state.scenarioSavedId = null; // shown once, straight after the save
@@ -504,5 +532,6 @@ export function renderScenario(scenario) {
     <p class="scenario-queue-message" id="scenario-queue-message" role="status">${
       logged ? 'Saved to your skills log.' : ''
     }</p></div>`;
+  if (draft) fillFinishForm(draft);
   if (logged) document.getElementById('scenario-what-next').scrollIntoView?.({ block: 'center' });
 }

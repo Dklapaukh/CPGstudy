@@ -5,6 +5,7 @@
  */
 import {
   state,
+  resetState,
   saveSession,
   clearSavedSession,
   markSignedInBefore,
@@ -12,7 +13,8 @@ import {
   takeUnsentChanges,
 } from './state.js';
 import { guidelines } from './guidelines.js';
-import { mergeRemoteEntries } from './logic.js';
+import { mergeRemote } from './entryMerge.js';
+import { serverNow } from './clock.js';
 import { pendingCount, syncNow } from './sync.js';
 import { signOutOfSupabase, savedAuthSession } from './supabaseAuth.js';
 import { renderSignIn } from './views/loginView.js';
@@ -27,9 +29,11 @@ import {
 } from './views/detailView.js';
 import { renderQueueScreen, refreshQueueViews } from './views/queueView.js';
 import { renderActivities } from './views/activitiesView.js';
-import { renderSkills, renderSkillForm } from './views/skillsView.js';
+import { renderSkills, renderSkillForm, dropShownMessage } from './views/skillsView.js';
 import { skillsPageOf, isSkillsShowing } from './views/skillsHomeView.js';
-import { startDraft } from './skillsLogState.js';
+import { startDraft, forgetEmptiedPatients } from './skillsLogState.js';
+import { keepDrafts, restoreDrafts } from './keptDrafts.js';
+import { askToKeepStorage } from './phoneStorage.js';
 import { loadSkillChecksOnce, openDebriefScreen } from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
@@ -74,6 +78,7 @@ import {
   TAB,
   DEMO_TRACKER_LABEL,
   RUN_FOR_MARKER,
+  SIGN_IN_MESSAGE_KEY,
 } from './constants.js';
 import { askFirst } from './askFirst.js';
 import { noteScreen, openLayer, forgetLayers } from './screenTrail.js';
@@ -136,23 +141,7 @@ export async function leaveOpenTracker() {
 
 /** Forgets the open tracker and everything loaded for it. */
 function clearOpenTracker() {
-  clearTimeout(state.syncTimer);
-  state.trackerKey = '';
-  state.isAccount = false;
-  state.accountSetup = null;
-  state.label = '';
-  state.entries = {};
-  state.pendingChanges = {};
-  state.currentGuideline = null;
-  state.quiz = null;
-  state.guidelineQuiz = null;
-  state.sortQuiz = null;
-  state.medicineTest = null;
-  state.drawUp = null;
-  state.skillDraft = null;
-  state.skillChecks = null;
-  state.debriefNames = {};
-  state.runFor = null;
+  resetState();
   forgetMentoring();
   clearSavedSession();
 }
@@ -221,6 +210,8 @@ const isTabHome = (id) =>
 /** Shows the list or the guideline named in the web address. */
 export function route() {
   if (state.screen !== SCREEN.TRACKER) return;
+  keepDrafts(); // a form just saved or cancelled is forgotten
+  dropShownMessage();
   applyAutoReview(); // Complete guidelines past the "mark for review after" days
   const id = takeRunFor(location.hash.slice(1));
   noteScreen();
@@ -304,21 +295,12 @@ export function route() {
 
 /** Loads a tracker (or a Supabase account) into the state and saves it, without showing it. */
 function loadTracker(key, label, remoteEntries, isAccount) {
+  resetState();
   state.trackerKey = key;
   state.isAccount = isAccount;
   state.label = label || '';
   if (!isDemoLabel(state.label) || isAccount) markSignedInBefore();
-  state.entries = mergeRemoteEntries({}, remoteEntries || {}).entries;
-  state.quiz = null;
-  state.guidelineQuiz = null;
-  state.sortQuiz = null;
-  state.medicineTest = null;
-  state.drawUp = null;
-  state.skillDraft = null;
-  state.skillChecks = null;
-  state.debriefNames = {};
-  state.pendingChanges = {};
-  state.fullSyncDone = false;
+  state.entries = mergeRemote({}, {}, remoteEntries || {}, 0).entries;
   saveSession();
 }
 
@@ -335,15 +317,29 @@ function beginDemoSession(keepAddress) {
 export function loadAccount(userId, name, entries) {
   loadTracker(userId, name, entries, true);
   restoreUnsentChanges(userId);
+  openPhoneData();
 }
 
-/** Queues again what was set aside for this account, unless the database has something newer. */
+/**
+ * What this phone keeps for the open account, looked at when its tracker opens: half-written forms
+ * come back (F11), patient details of deleted entries go (F10), and the phone is asked to
+ * protect it all (F12).
+ */
+export function openPhoneData() {
+  if (!state.isAccount) return;
+  restoreDrafts();
+  forgetEmptiedPatients();
+  askToKeepStorage();
+}
+
+/** Queues again what was set aside for this account, joined with what the database has now. */
 function restoreUnsentChanges(userId) {
-  Object.entries(takeUnsentChanges(userId)).forEach(([id, change]) => {
-    if (state.entries[id] && state.entries[id].t >= change.t) return;
-    state.entries[id] = change;
-    state.pendingChanges[id] = { ...change };
-  });
+  const waiting = takeUnsentChanges(userId);
+  const own = Object.fromEntries(
+    Object.entries(waiting).map(([id, { s, n, t }]) => [id, { s, n, t }]),
+  );
+  const merged = mergeRemote(own, waiting, state.entries, serverNow());
+  Object.assign(state, { entries: merged.entries, pendingChanges: merged.pending });
   saveSession();
 }
 
@@ -373,6 +369,12 @@ export function redrawAfterDebriefs() {
   else refreshTabBar();
 }
 
+/** Sets the open account's unsent edits aside; a full phone first drops the saved tracker they are in. */
+function setUnsentAside() {
+  const keep = () => keepUnsentChanges(state.trackerKey, state.pendingChanges);
+  return keep() || (clearSavedSession() && keep());
+}
+
 /**
  * Leaves the tracker. A chosen sign-out asks first (UR-M) when edits are still waiting to upload.
  * A forced one (`message` says why) cannot ask, so an account's edits are set aside instead.
@@ -380,14 +382,42 @@ export function redrawAfterDebriefs() {
 export async function signOut(message) {
   const unsent = pendingCount() > 0 && !isDemoTracker();
   if (!message && unsent && !(await askFirst(MESSAGES.UNSENT_CHANGES))) return;
-  const keep = Boolean(message) && unsent && state.isAccount;
-  if (keep) keepUnsentChanges(state.trackerKey, state.pendingChanges);
+  let unsentText = '';
+  if (message && unsent && state.isAccount) {
+    unsentText = setUnsentAside() ? MESSAGES.UNSENT_KEPT : MESSAGES.UNSENT_LOST;
+  }
+  keepDrafts(); // half-written forms wait for the same account (F11)
   // Only this tracker's own sign-in is ended: another account's belongs to another page.
   const session = savedAuthSession();
   if (state.isAccount && session && session.userId === state.trackerKey) signOutOfSupabase();
   clearOpenTracker();
   clearHash();
-  showLogin(keep ? `${message} ${MESSAGES.UNSENT_KEPT}` : message);
+  openAfresh(message ? `${message} ${unsentText}`.trim() : '');
+}
+
+/**
+ * Shows the sign-in screen on a page opened afresh, so nothing one person did is left in memory
+ * for the next on the same phone (F29). `message` is kept for the new page to show.
+ */
+function openAfresh(message) {
+  showLogin(message); // seen while the page opens, and enough by itself if it can't
+  try {
+    if (message) sessionStorage.setItem(SIGN_IN_MESSAGE_KEY, message);
+  } catch {
+    return; // storage blocked: the message would be lost, and the state is cleared already
+  }
+  location.reload();
+}
+
+/** The message kept for the sign-in screen by a sign-out, forgotten as it is read. */
+export function takeSignInMessage() {
+  try {
+    const message = sessionStorage.getItem(SIGN_IN_MESSAGE_KEY) || '';
+    sessionStorage.removeItem(SIGN_IN_MESSAGE_KEY);
+    return message;
+  } catch {
+    return ''; // storage blocked: none was kept
+  }
 }
 
 // Screens a background sync leaves alone (see refreshScreen).
@@ -398,6 +428,7 @@ const REDRAW_EXEMPT =
 export function refreshScreen() {
   if (state.screen !== SCREEN.TRACKER) return;
   const scrollY = window.scrollY;
+  forgetEmptiedPatients(); // an entry deleted on another phone (F10)
   applyAutoReview(); // new data may hold a newer setting or an older Complete
   if (app.querySelector(REDRAW_EXEMPT)) {
     // Nothing to redraw: it would move the wheel being turned, close a scenario's folds, change

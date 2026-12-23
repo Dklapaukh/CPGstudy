@@ -4,7 +4,10 @@
  * Google sign-in (feature 25) that has just come back.
  * Depends on every other file in src/.
  */
-import { state, restoreSession, hasSignedInBefore } from './state.js';
+import { state, restoreSession, hasSignedInBefore, takeOtherWindowsWork } from './state.js';
+import { listenForFullPhone } from './phoneStorage.js';
+import { drawSaveWarning } from './saveWarning.js';
+import { keepDrafts } from './keptDrafts.js';
 import { setSyncHandlers, syncNow, updateSyncStatus } from './sync.js';
 import { attachEventListeners } from './events.js';
 import {
@@ -15,6 +18,8 @@ import {
   signOut,
   refreshScreen,
   redrawAfterDebriefs,
+  openPhoneData,
+  takeSignInMessage,
 } from './navigation.js';
 import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
@@ -31,6 +36,8 @@ import {
   IS_PREVIEW,
   SERVICE_WORKER_FILE,
   SIGNUP_QUERY,
+  STORAGE_KEY,
+  MESSAGES,
 } from './constants.js';
 
 /** Starts the app: appearance, sync, listeners, then the first screen. */
@@ -41,7 +48,8 @@ function startApp() {
     document.documentElement.classList.add('is-preview');
   }
   applyTheme();
-  setSyncHandlers({ refreshScreen, signOut });
+  setSyncHandlers({ refreshScreen, signOut, jobReplaced });
+  listenForFullPhone(drawSaveWarning);
   // The Skills tab's dot: a debrief waiting for this person's patient details (SK-AK), or a job
   // someone logged with them waiting to be added (owner, 21 Dec 2026).
   setSkillsNews(() => debriefsNeedingPatient().length > 0 || waitingJobs().length > 0);
@@ -49,6 +57,7 @@ function startApp() {
   listenForPasswordToggles();
 
   document.addEventListener('visibilitychange', () => {
+    keepDrafts(); // the phone may close a hidden app without warning
     if (document.hidden) return;
     syncNow();
     checkForUpdate();
@@ -58,6 +67,7 @@ function startApp() {
       rereadMentoring(); // the other person's changes, while the space is showing (MS-Z)
     }
   });
+  window.addEventListener('pagehide', keepDrafts);
   window.addEventListener('pageshow', () => {
     syncNow();
     checkForUpdate();
@@ -67,6 +77,7 @@ function startApp() {
     syncNow();
   });
   window.addEventListener('offline', updateSyncStatus);
+  window.addEventListener('storage', followOtherWindow);
   setInterval(() => {
     if (!document.hidden) syncNow();
   }, BACKGROUND_SYNC_INTERVAL_MS);
@@ -75,6 +86,21 @@ function startApp() {
   openFirstScreen();
   checkForUpdate();
   registerServiceWorker();
+}
+
+/**
+ * Another window of the app saved the tracker (F13): its edits join this window's at once. When
+ * it signed out instead, a sync finds that out and this window signs out too.
+ */
+function followOtherWindow(event) {
+  if (event.key !== STORAGE_KEY || state.screen !== SCREEN.TRACKER || !state.isAccount) return;
+  if (event.newValue === null) syncNow();
+  else if (takeOtherWindowsWork()) refreshScreen();
+}
+
+/** A job changed on two phones cannot be joined: the Skills home says the newest was kept (F33). */
+function jobReplaced() {
+  state.skillsMessage = MESSAGES.JOB_REPLACED;
 }
 
 /**
@@ -93,6 +119,7 @@ function openFirstScreen() {
   if (startWithSupabase()) return;
   restoreSession();
   if (state.screen === SCREEN.TRACKER) {
+    openPhoneData();
     route();
     syncNow();
     // Read the mentor links on every opening, not only at sign-in, so the Mentoring tab's dot
@@ -104,7 +131,7 @@ function openFirstScreen() {
   } else if (new URLSearchParams(location.search).has(SIGNUP_QUERY)) {
     showSignup(); // a crewmate's sign-up link (owner, 21 Dec 2026)
   } else if (hasSignedInBefore()) {
-    showLogin();
+    showLogin(takeSignInMessage());
   } else {
     openDemo(true); // first visit: the demo tracker, with its Make an account button, on any linked screen
   }

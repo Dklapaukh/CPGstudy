@@ -6,14 +6,13 @@
  * other entry and needs no backend change (its id has no prefix the backend reads).
  * The pure functions take the days and return numbers, so they are tested without the page.
  * Days off (daysOffState.js) are stepped over: they neither add to a streak nor break it.
- * Depends on state.js, sync.js, logic.js, quizSchedule.js, daysOffState.js and constants.js.
+ * Depends on state.js, entryStore.js, quizSchedule.js, daysOffState.js and constants.js.
  */
-import { state, saveSession, isDemoLabel } from './state.js';
-import { scheduleSync } from './sync.js';
-import { nextTimestamp } from './logic.js';
+import { state, isDemoLabel } from './state.js';
+import { saveEntry } from './entryStore.js';
 import { dayNumber } from './quizSchedule.js';
 import { isDayOff } from './daysOffState.js';
-import { STATUS, STREAK_ENTRY_ID, STREAK_DAYS_KEPT } from './constants.js';
+import { STREAK_ENTRY_ID, STREAK_DAYS_KEPT } from './constants.js';
 
 /* ---------- Pure ---------- */
 
@@ -125,16 +124,7 @@ let celebrationPending = false;
 
 /** Saves `days` as the streak entry, uploaded and merged like any other entry. */
 function saveStreakDays(days) {
-  const previous = state.entries[STREAK_ENTRY_ID];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: JSON.stringify({ days }),
-    t: nextTimestamp(previous ? previous.t : 0, Date.now()),
-  };
-  state.entries[STREAK_ENTRY_ID] = entry;
-  state.pendingChanges[STREAK_ENTRY_ID] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(STREAK_ENTRY_ID, JSON.stringify({ days }));
 }
 
 /** Records today as a quiz day. The first quiz of the day queues the celebration. */

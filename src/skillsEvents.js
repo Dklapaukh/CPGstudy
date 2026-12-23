@@ -8,6 +8,7 @@
  */
 import { state } from './state.js';
 import { plural } from './logic.js';
+import { isPhoneFull } from './phoneStorage.js';
 import {
   startDraft,
   editEntry,
@@ -22,6 +23,8 @@ import {
   toggleLearn,
   draftHasContent,
   saveDraft,
+  tooLongText,
+  changedSinceOpened,
   deleteEntry,
   setTarget,
   markCheckSent,
@@ -55,6 +58,7 @@ import {
   startDebriefing,
   stopDebriefing,
   debriefFailure,
+  debriefTooLong,
   skipDebriefPatient,
   resyncDebriefsSoon,
 } from './debriefState.js';
@@ -84,6 +88,7 @@ import {
   SKILLS_DELETE_QUESTION,
   CHILD_BAND,
   IDENTIFIER_QUESTION,
+  ENTRY_CHANGED_QUESTION,
   ENTRY_TYPE_NAMES,
   DEBRIEF_DELETE_QUESTION,
 } from './constants.js';
@@ -333,7 +338,7 @@ function afterSaving() {
   if (saved.sharedJobId) answerOffer(saved.sharedJobId, 'added');
   offerSavedJob(saved).then((problem) => {
     if (!problem) return;
-    state.skillsMessage = `Saved. ${problem}`;
+    state.skillsMessage = `${savedText(0)} ${problem}`;
     if (isSkillsShowing()) renderSkills();
   });
 }
@@ -384,6 +389,16 @@ const typedTexts = (draft) => [
   ...(draft.type === ENTRY_TYPE.JOB ? draft.debriefNotes.map((note) => note.text) : []),
 ];
 
+/** The line after a save: it says "Saved." only when this phone kept it (F31). */
+function savedText(missed) {
+  const saved = isPhoneFull()
+    ? 'Not kept on this phone: its storage is full. Keep the app open until the entry has been sent, and free up some space. Patient details may be lost.'
+    : 'Saved.';
+  return missed
+    ? `${saved} Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
+    : saved;
+}
+
 /**
  * Saves the entry and goes back to the tracker with a line saying so; text that looks like it
  * may identify someone is asked about first (SK-AD).
@@ -401,6 +416,13 @@ async function saveEntry() {
   }
   const reason = typedTexts(draft).map(identifierReason).find(Boolean);
   if (reason && !(await askFirst(IDENTIFIER_QUESTION(reason)))) return;
+  draft.message = draft.debrief ? debriefTooLong(draft) : tooLongText(draft);
+  if (draft.message) {
+    renderSkillForm();
+    return;
+  }
+  const change = changedSinceOpened(draft);
+  if (change && !(await askFirst(ENTRY_CHANGED_QUESTION(change.wasDeleted)))) return;
   if (draft.debrief) {
     await saveOpenDebrief(draft);
     return;
@@ -408,9 +430,7 @@ async function saveEntry() {
   const fromScenario = !draft.entryId && draft.scenarioId;
   const missed = saveDraft();
   afterSaving();
-  state.skillsMessage = missed
-    ? `Saved. Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
-    : 'Saved.';
+  state.skillsMessage = savedText(missed);
   if (fromScenario) {
     // Logged from a scenario's What next: back there, marked logged (SK-AF).
     state.scenarioLoggedId = fromScenario;
@@ -439,9 +459,7 @@ async function saveOpenDebrief(draft) {
   }
   resyncDebriefsSoon();
   if (from === 'skills') {
-    state.skillsMessage = missed
-      ? `Saved. Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
-      : 'Saved.';
+    state.skillsMessage = savedText(missed);
     leaveForm();
     return;
   }
@@ -603,7 +621,8 @@ async function sendCheck(mentor) {
   }
   const time = Date.now();
   markCheckSent(entry.entryId, time);
-  Object.assign(draft, { checkSent: time, choosingMentor: false });
+  const openedNote = state.entries[entry.entryId].n; // changed here, not elsewhere
+  Object.assign(draft, { checkSent: time, choosingMentor: false, openedNote });
   renderSkillForm();
 }
 

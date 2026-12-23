@@ -4,11 +4,10 @@
  * is saved, uploaded and merged by the same code as the guidelines and needs no backend change.
  * The learner presses Finish on their own phone (decision 18 Nov 2026), so the run lands in
  * their tracker. Saving a run counts the streak day, like finishing a quiz.
- * Depends on state.js, sync.js, logic.js, scenarioLogic.js, streakState.js and constants.js.
+ * Depends on state.js, entryStore.js, scenarioLogic.js, streakState.js and constants.js.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
-import { nextTimestamp } from './logic.js';
+import { state } from './state.js';
+import { saveEntry } from './entryStore.js';
 import {
   parseScenarioRuns,
   withScenarioRun,
@@ -16,7 +15,7 @@ import {
   waitingRecommendations,
 } from './scenarioLogic.js';
 import { recordQuizFinished } from './streakState.js';
-import { SCENARIO_RUN_ENTRY_PREFIX, RECOMMENDED_ENTRY_ID, STATUS } from './constants.js';
+import { SCENARIO_RUN_ENTRY_PREFIX, RECOMMENDED_ENTRY_ID } from './constants.js';
 
 /** The scenario's record: { count, runs } (see parseScenarioRuns). */
 export function getScenarioRuns(scenarioId) {
@@ -50,16 +49,7 @@ export function lastLearnerLevel() {
  */
 export function saveScenarioRun(scenarioId, run) {
   const entryId = SCENARIO_RUN_ENTRY_PREFIX + scenarioId;
-  const previous = state.entries[entryId];
   const record = withScenarioRun(getScenarioRuns(scenarioId), run);
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: JSON.stringify(record),
-    t: nextTimestamp(previous ? previous.t : 0, Date.now()),
-  };
-  state.entries[entryId] = entry;
-  state.pendingChanges[entryId] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(entryId, JSON.stringify(record));
   recordQuizFinished();
 }

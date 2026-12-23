@@ -272,6 +272,14 @@ export function renderDebriefOpening() {
     the debrief…</p></main>`;
 }
 
+let shownMessage = ''; // the line after a save, once it has been on screen
+
+/** Forgets the line after a save when another screen opens; a redraw in place keeps it. */
+export function dropShownMessage() {
+  if (state.skillsMessage === shownMessage) state.skillsMessage = '';
+  shownMessage = '';
+}
+
 /** Draws the Skills tab home (SK-AI, skillsHomeView.js). */
 export function renderSkills() {
   const entries = logEntries();
@@ -283,7 +291,7 @@ export function renderSkills() {
       data-action="skills-log-new">+ Log</button>${settingsLinkHtml(`#${SETTINGS_HASH}`)}</header>
     <main class="page-padding skills-screen skills-home">
     ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : emptyHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
-  state.skillsMessage = '';
+  shownMessage = state.skillsMessage;
 }
 
 /* ---------- The entry form (design A, layout SK-AO) ---------- */
@@ -871,7 +879,8 @@ function patientHtml(draft) {
       'Working impression',
     )}</div>
     ${patientBarHtml('Status on scene', statusItems, 'statusScene', patient.statusScene)}
-    ${outcomeHtml(draft)}`,
+    ${outcomeHtml(draft)}
+    <p class="skills-panel__note">Kept nowhere else: gone if the phone is lost or the app’s data is cleared.</p>`,
     ' skills-patient',
   );
 }

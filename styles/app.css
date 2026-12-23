@@ -2476,6 +2476,18 @@ td.table-cell--coloured {
 .update-banner[hidden] {
   display: none;
 }
+.save-warning {
+  position: sticky;
+  top: 0;
+  z-index: 11;
+  padding: 0.75rem 1rem;
+  background: var(--colour-text);
+  color: var(--colour-background);
+  font-size: 1rem;
+}
+.save-warning[hidden] {
+  display: none;
+}
 .update-banner__text {
   flex: 1 1 12rem;
   margin: 0;

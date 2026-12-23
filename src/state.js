@@ -1,6 +1,6 @@
 /*
  * The one state object and saving it on the phone.
- * Screens are drawn from this state. Depends on constants.js.
+ * Screens are drawn from this state. Depends on phoneStorage.js, entryMerge.js and constants.js.
  * Saved format {c, l, s, p} is unchanged so people stay signed in after the refactor; a = 1 marks
  * a Supabase account (feature 25).
  * The demo tracker's marks are never saved on the phone (nor uploaded, see sync.js).
@@ -14,6 +14,8 @@ import {
   DEMO_TRACKER_LABEL,
   UNSENT_BY_ACCOUNT_KEY,
 } from './constants.js';
+import { keepOnPhone, keptObject } from './phoneStorage.js';
+import { mergeWindow } from './entryMerge.js';
 
 export const state = {
   screen: SCREEN.LOGIN,
@@ -24,12 +26,14 @@ export const state = {
   // The sign-in steps shown after a first Supabase sign-in (see accountEvents.js). Memory only.
   accountSetup: null,
   entries: {}, // guideline id -> { s, n, t }, the merged view of this tracker
-  pendingChanges: {}, // guideline id -> { s, n, t }, edits not yet uploaded
+  // Edits not yet uploaded: guideline id -> { s, n, t, base }, base being what the database held
+  // before them (entryStore.js).
+  pendingChanges: {},
+  refusedChanges: {}, // waiting edits the database would not take: id -> the refused edit's t (F37)
   syncInProgress: false,
   // True once a sync this visit fetched every entry; later syncs send `since`. Memory only.
   fullSyncDone: false,
   lastSyncFailed: false,
-  storageBlocked: false,
   syncTimer: 0,
   searchTimer: 0,
   filter: FILTER.ALL,
@@ -81,6 +85,9 @@ export const state = {
   scenarioSavedId: null, // the scenario whose run was just saved: its screen offers what next
   scenarioSavedForSelf: false, // that run is this learner's own, so it can be logged in Skills
   scenarioLoggedId: null, // the scenario just logged in Skills: back on its What next (SK-AF)
+  // What is typed in the open Finish form ({ scenarioId, struggled, ratings, level, plus, … }), or
+  // null; kept on the phone until the run is saved (keptDrafts.js).
+  scenarioDraft: null,
   // A scenario opened from a mentee's page in the manager view: { scenarioHash, mentee } (their
   // account id), so its Finish starts on saving to them (MV-M). Memory only.
   runFor: null,
@@ -134,25 +141,70 @@ export const state = {
 /** True when `label` is the demonstration tracker's label (any case, spaces ignored). */
 export const isDemoLabel = (label) => (label || '').trim().toLowerCase() === DEMO_TRACKER_LABEL;
 
+// What belongs to the phone and not to the person, so it stays when one signs out.
+const PHONE_FIELDS = [
+  'screen',
+  'updateAvailable',
+  'updateInProgress',
+  'updateFailed',
+  'updateCheckInProgress',
+  'lastUpdateCheckAt',
+  'updatedGuidelineIds',
+];
+const startingState = structuredClone(state);
+
+/** Puts everything about the open tracker back as when the app starts, half-typed forms included. */
+export function resetState() {
+  clearTimeout(state.syncTimer);
+  clearTimeout(state.searchTimer);
+  const fresh = structuredClone(startingState);
+  PHONE_FIELDS.forEach((field) => delete fresh[field]);
+  Object.assign(state, fresh);
+}
+
+// The saved tracker as this window last wrote or read it: any other text is another window's.
+let lastSavedText = '';
+
+/**
+ * Takes in what another window saved since (F13): the same account's edits join this window's;
+ * another account's unsent edits are set aside for it, as this window is about to save over them.
+ * Returns true when this window's entries changed.
+ */
+export function takeOtherWindowsWork() {
+  const saved = savedSessionData();
+  if (!saved || JSON.stringify(saved) === lastSavedText || !state.trackerKey) return false;
+  if (saved.c !== state.trackerKey) {
+    if (saved.a) keepUnsentChanges(saved.c, saved.p);
+    return false;
+  }
+  const merged = mergeWindow(state.entries, state.pendingChanges, {
+    entries: saved.s || {},
+    pending: saved.p || {},
+  });
+  const changed = JSON.stringify(merged.entries) !== JSON.stringify(state.entries);
+  state.entries = merged.entries;
+  state.pendingChanges = merged.pending;
+  return changed;
+}
+
 /**
  * Saves the signed-in tracker on this phone so it works offline. For the demo only its key
- * is kept: anything marked in it lasts until the app is closed (owner, 29 Nov 2026).
+ * is kept: anything marked in it lasts until the app is closed (owner, 29 Nov 2026). Returns
+ * whether it was kept (false on a full phone).
  */
 export function saveSession() {
   const isDemo = isDemoLabel(state.label);
-  try {
-    const saved = {
-      c: state.trackerKey,
-      l: state.label,
-      s: isDemo ? {} : state.entries,
-      p: isDemo ? {} : state.pendingChanges,
-      ...(state.isAccount ? { a: 1 } : {}),
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    state.storageBlocked = false;
-  } catch {
-    state.storageBlocked = true;
-  }
+  if (state.isAccount) takeOtherWindowsWork();
+  const text = JSON.stringify({
+    c: state.trackerKey,
+    l: state.label,
+    s: isDemo ? {} : state.entries,
+    p: isDemo ? {} : state.pendingChanges,
+    ...(state.isAccount ? { a: 1 } : {}),
+  });
+  const isKept = keepOnPhone(STORAGE_KEY, text);
+  if (isKept) lastSavedText = text;
+  return isKept;
 }
 
 /** The saved tracker { c, l, s, p, a }, or null. */
@@ -167,60 +219,38 @@ export function savedSessionData() {
 
 /** Restores a saved tracker, if any, into the state. */
 export function restoreSession() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && saved.c) {
-      state.trackerKey = saved.c;
-      state.isAccount = saved.a === 1;
-      state.label = saved.l || '';
-      state.entries = saved.s || {};
-      state.pendingChanges = saved.p || {};
-      state.screen = SCREEN.TRACKER;
-    }
-  } catch {
-    // Blocked or corrupt storage: starting at the sign-in screen is the safe fallback.
-  }
+  const saved = savedSessionData();
+  if (!saved) return;
+  state.trackerKey = saved.c;
+  state.isAccount = saved.a === 1;
+  state.label = saved.l || '';
+  state.entries = saved.s || {};
+  state.pendingChanges = saved.p || {};
+  state.screen = SCREEN.TRACKER;
+  lastSavedText = JSON.stringify(saved);
 }
 
 /** Forgets the saved tracker. */
-export function clearSavedSession() {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Blocked storage: there is nothing saved to remove.
-  }
-}
+export const clearSavedSession = () => keepOnPhone(STORAGE_KEY, null);
 
-/** The set-aside unsent changes of every account on this phone. */
-function unsentByAccount() {
-  try {
-    return JSON.parse(localStorage.getItem(UNSENT_BY_ACCOUNT_KEY)) || {};
-  } catch {
-    return {}; // blocked or corrupt storage: nothing was kept
-  }
-}
+/** Writes the set-aside changes of every account, or forgets them when no account has any. */
+const storeUnsentByAccount = (kept) =>
+  keepOnPhone(UNSENT_BY_ACCOUNT_KEY, Object.keys(kept).length === 0 ? null : JSON.stringify(kept));
 
-/** Writes the set-aside changes, removing the item when no account has any. */
-function storeUnsentByAccount(kept) {
-  try {
-    if (Object.keys(kept).length === 0) localStorage.removeItem(UNSENT_BY_ACCOUNT_KEY);
-    else localStorage.setItem(UNSENT_BY_ACCOUNT_KEY, JSON.stringify(kept));
-  } catch {
-    // Blocked storage: the saved tracker could not be kept either.
-  }
-}
-
-/** Sets an account's unsent changes aside, for a sign-out the person did not choose. */
+/**
+ * Sets an account's unsent changes aside, for a sign-out the person did not choose. Returns
+ * whether they were kept.
+ */
 export function keepUnsentChanges(userId, changes) {
-  if (!userId || !changes || Object.keys(changes).length === 0) return;
-  const kept = unsentByAccount();
+  if (!userId || !changes || Object.keys(changes).length === 0) return true;
+  const kept = keptObject(UNSENT_BY_ACCOUNT_KEY);
   kept[userId] = { ...kept[userId], ...changes };
-  storeUnsentByAccount(kept);
+  return storeUnsentByAccount(kept);
 }
 
 /** Returns an account's set-aside changes ({} when none) and forgets them. */
 export function takeUnsentChanges(userId) {
-  const kept = unsentByAccount();
+  const kept = keptObject(UNSENT_BY_ACCOUNT_KEY);
   const changes = kept[userId] || {};
   delete kept[userId];
   storeUnsentByAccount(kept);

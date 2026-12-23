@@ -8,9 +8,9 @@
  * chosen days, replaces the marked date.
  * Depends on state.js, sync.js and logic.js.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
-import { nextTimestamp, markedTime, getStatus } from './logic.js';
+import { state } from './state.js';
+import { saveEntry } from './entryStore.js';
+import { markedTime, getStatus } from './logic.js';
 import { MARKED_ENTRY_PREFIX, DONE_ENTRY_PREFIX, STATUS } from './constants.js';
 
 /** Records that the guideline was marked just now (`markedAt`, in milliseconds). */
@@ -37,14 +37,5 @@ export function keepDoneTime(guidelineId) {
 
 /** Saves a time as an entry's note. */
 function saveTime(entryId, time) {
-  const previous = state.entries[entryId];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: String(time),
-    t: nextTimestamp(previous ? previous.t : 0, Date.now()),
-  };
-  state.entries[entryId] = entry;
-  state.pendingChanges[entryId] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(entryId, String(time));
 }
