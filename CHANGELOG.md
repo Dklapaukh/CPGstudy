@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Making an account with an email can ask for a code sent to it, once emails are switched on in Supabase (F7);
+  Cloudflare publishing is ready and starts when the account details are saved.
 - 2026-12-23: The app opens at once from the copy on the phone; a new version is fetched whole in the background and used
   the next time it opens, or from a small bar. Only the app's own files are published (F8, F22).
 - 2026-12-23: Settings has Change password, Download my data and Delete my account; a mentoring partner can save the shared

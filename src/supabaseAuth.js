@@ -155,11 +155,29 @@ export async function signInWithPassword(email, password) {
 }
 
 /**
- * Makes an email and password account; "Confirm email" is off (SB-H), so it is signed in at once.
- * The name goes with it, and the database copies it into the account's profile.
+ * Makes an email and password account. The name goes with it, and the database copies it into the
+ * account's profile. With "Confirm email" on in Supabase (F7) the error is 'no_session' and a code
+ * is on its way to the email; with it off, the person is signed in at once.
  */
 export async function signUpWithPassword(email, password, name) {
-  return sessionResult(await authRequest('signup', { email, password, data: { name } }));
+  const result = await authRequest('signup', { email, password, data: { name } });
+  // An email that already has an account is answered like a new one, but with no way of signing in.
+  const identities = result.reply && result.reply.identities;
+  if (Array.isArray(identities) && identities.length === 0) {
+    return { ok: false, error: 'user_already_exists' };
+  }
+  return sessionResult(result);
+}
+
+/** Confirms a new account's email with the code sent to it, and signs in. Throws when offline. */
+export async function confirmEmail(email, code) {
+  return sessionResult(await authRequest('verify', { type: 'signup', email, token: code }));
+}
+
+/** Sends a new account's code again: { ok } or { ok: false, error }. Throws when offline. */
+export async function sendCodeAgain(email) {
+  const { status, reply } = await authRequest('resend', { type: 'signup', email });
+  return status === 200 ? { ok: true } : { ok: false, error: authErrorCode(status, reply) };
 }
 
 /**

@@ -3,10 +3,11 @@
  * Entry fields (kept short because they are stored on phones and in the database): s = status
  * code, n = note text, t = time of last edit in milliseconds.
  */
-// The preview copy (published from the `dev` branch under /preview/) shares the live app's web
-// address, so it saves on the phone under its own names and never touches the live app's data.
+// The preview copy (published from the `dev` branch at its own address, or under /preview/) saves on
+// the phone under its own names, so it never touches the live app's data.
 export const IS_PREVIEW =
-  typeof location !== 'undefined' && location.pathname.includes('/preview/');
+  typeof location !== 'undefined' &&
+  (location.pathname.includes('/preview/') || /(?:^|-)preview\./.test(location.hostname));
 const KEY_PREFIX = IS_PREVIEW ? 'preview-' : '';
 export const STORAGE_KEY = `${KEY_PREFIX}eas-cpg-tracker-v2`;
 export const REQUEST_TIMEOUT_MS = 20000;
@@ -137,6 +138,14 @@ export const MESSAGES = {
     'That didn’t work. Please try again; if it happens again, tell the app’s owner this code',
   SIGN_IN_REFUSED: 'That email and password don’t match an account. Please check them.',
   ACCOUNT_EXISTS: 'There’s already an account with that email. Sign in with it instead.',
+  CODE_NEEDED: 'Please type the code from the email: numbers only.',
+  CODE_WRONG:
+    'That code didn’t work. Check the newest email, or tap “Send a new code”; a code lasts an hour.',
+  CODE_SENT_AGAIN: 'A new code is on its way. Only the newest one works.',
+  EMAIL_NOT_CONFIRMED:
+    'This email isn’t confirmed yet. Type the code we sent when you made the account, or send a new one.',
+  EMAIL_NOT_CONFIRMED_STAFF:
+    'This email isn’t confirmed yet. Sign in on the study app first and type the code sent to it.',
   TOO_MANY_TRIES: 'Too many tries. Please wait a few minutes and try again.',
   GOOGLE_NOT_FINISHED: 'Google sign-in didn’t finish. Please try again.',
   SIGN_IN_AGAIN: 'Please sign in again.',
@@ -463,6 +472,9 @@ export const PKCE_VERIFIER_BYTES = 32;
 // Where an old passcode was set aside at the switch-over; kept only to clear it (SB-P).
 export const RETIRED_OLD_PASSCODE_KEY = `${KEY_PREFIX}cpg-old-passcode-v1`;
 // Unsent changes of accounts signed out without being asked: { account id: { entry id: entry } }.
+// A new account waiting for its emailed code (F7, emailCheck.js), kept for a day.
+export const SIGNUP_WAITING_KEY = `${KEY_PREFIX}cpg-signup-waiting-v1`;
+export const SIGNUP_WAITING_MS = 24 * 60 * 60 * 1000;
 // Why someone was signed out, kept for the page opened afresh after it (navigation.js).
 export const SIGN_IN_MESSAGE_KEY = `${KEY_PREFIX}cpg-sign-in-message-v1`;
 export const UNSENT_BY_ACCOUNT_KEY = `${KEY_PREFIX}cpg-unsent-by-account-v1`;

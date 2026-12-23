@@ -20,7 +20,7 @@ export const PAGES = [
   'editor.html',
 ];
 // Published because the browser or a licence asks for them, though no page names them.
-const ALSO_PUBLISHED = ['sw.js', 'fonts/LICENSE.txt'];
+const ALSO_PUBLISHED = ['sw.js', '_headers', 'fonts/LICENSE.txt'];
 const BUILD_FILE = 'src/build.js';
 const VERSION_FILE = 'version.json';
 // Kept on the phone besides version.json's own list, so the app opens offline from its icon.

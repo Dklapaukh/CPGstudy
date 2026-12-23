@@ -88,9 +88,10 @@ function userIdOfRequest(options) {
  * sign-up, sign-in (a wrong email or password is refused), sign-out, each account's entries (saved with
  * the newest edit of an entry winning, read page by page after `t`) and its profile name.
  * `rowsOf(userId)` is the live { id: { s, n, t } } of an account's saved entries; `requests` is
- * every request seen, as { path, method, body, headers }.
+ * every request seen, as { path, method, body, headers }. With `emailCode`, "Confirm email" is on: a
+ * new account signs in only after that code.
  */
-export function fakeAccountDatabase(startingAccounts) {
+export function fakeAccountDatabase(startingAccounts, { emailCode } = {}) {
   const accounts = [...startingAccounts];
   const rows = {};
   const names = Object.fromEntries(accounts.map((account) => [account.userId, account.name]));
@@ -134,19 +135,32 @@ export function fakeAccountDatabase(startingAccounts) {
       const account = accounts.find(
         (candidate) => candidate.email === body.email && candidate.password === body.password,
       );
+      if (account && account.isWaiting) return reply(400, { error_code: 'email_not_confirmed' });
       return account
         ? reply(200, tokensOf(account))
         : reply(400, { error_code: 'invalid_credentials' });
     }
+    if (path === 'auth/v1/resend') return reply(200, {});
+    if (path === 'auth/v1/verify') {
+      const account = accounts.find((candidate) => candidate.email === body.email);
+      if (!account || body.token !== emailCode) return reply(403, { error_code: 'otp_expired' });
+      account.isWaiting = false;
+      return reply(200, tokensOf(account));
+    }
     if (path === 'auth/v1/signup') {
+      if (emailCode && accounts.some(({ email }) => email === body.email)) {
+        return reply(200, { id: 'made-up', identities: [] });
+      }
       const account = {
         email: body.email,
         password: body.password,
         userId: `user-${accounts.length + 1}`,
         name: (body.data || {}).name || '',
+        isWaiting: Boolean(emailCode),
       };
       accounts.push(account);
       names[account.userId] = account.name;
+      if (emailCode) return reply(200, { id: account.userId, identities: [{}] });
       return reply(200, { ...tokensOf(account), user: { id: account.userId } });
     }
     if (path === 'auth/v1/logout') return reply(204, null);

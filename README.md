@@ -18,6 +18,7 @@ each feature's decisions are at the end of its doc.
 
 How each part works, one file each in `docs/`:
 
+- [Hosting](docs/hosting.md) : how the app is published, and going back
 - [List, marking and settings](docs/list-and-settings.md) : related guidelines, Guidelines to learn, reporting a mistake
 - [Medicines quiz](docs/medicines-quiz.md)
 - [Guideline quiz](docs/guideline-quiz.md): includes Pick the guideline

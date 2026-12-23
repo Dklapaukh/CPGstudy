@@ -6,3 +6,6 @@ supabase-copy-*.sql
 
 # Python leftovers from scripts/skill-icons
 __pycache__/
+
+# The published folder, made by scripts/build-site.js
+site/

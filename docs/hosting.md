@@ -1,0 +1,22 @@
+# Hosting
+
+- The app is a folder of plain files. `scripts/build-site.js` makes it: only the files the app
+  uses, with a build number (`docs/content-updates.md`).
+- `checks.yml` publishes it to Cloudflare once its checks pass: `main` is the live app (`study-app`)
+  and `dev` the preview (`study-app-preview`), each at its own address with its own saved data on the
+  phone. `wrangler.jsonc` names the two; `_headers` holds the security headers.
+- GitHub needs two things saved (Settings › Secrets and variables › Actions): the variable
+  `CLOUDFLARE_ACCOUNT_ID` and the secret `CLOUDFLARE_API_TOKEN`. Without the first, nothing goes to
+  Cloudflare.
+- GitHub Pages publishes too for as long as the repository is public, and stops by itself after.
+- **Going back after a bad release:** Cloudflare › Workers › study-app › Deployments, choose the last
+  good one, Roll back; phones follow, as they take any different build. Pause `edits-sync` and
+  `pdf-check` on GitHub's Actions tab first. Do not undo it on `main`: `sync-dev` would carry the undo
+  into `dev`.
+
+## Decisions
+
+- HO-A (owner, 23 Dec 2026): the app gets an address of its own, bought from Cloudflare.
+- HO-B (owner, 23 Dec 2026: "We dont need that there's only one person currently using the app
+  regularly and j can tell her"): the old address is not kept up and has no moving banner.
+- HO-C (Claude, 23 Dec 2026): search engines are asked to leave the app out (`noindex`).

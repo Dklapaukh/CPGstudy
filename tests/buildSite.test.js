@@ -16,6 +16,7 @@ test('only what the app uses is published', () => {
   );
   // The editor page checks its lists with two of the scripts.
   assert.deepEqual(outside, [
+    '_headers',
     'manifest.webmanifest',
     'scripts/lookupText.js',
     'scripts/relatedCheck.js',

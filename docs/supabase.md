@@ -58,8 +58,8 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   Remove the link. A manager's team page has a Mentors section to make one team member the
   mentor of another, or remove that.
 - **Sign-in** (SB-H): "Sign in with Google" (no password; Google checks the email), or email and
-  password for anyone without a Google account. No emails are sent ("Confirm email" off), so
-  Supabase needs no email service. A forgotten password is reset by the owner: under the sign-in
+  password for anyone without a Google account. Once "Confirm email" is on (F7), a new account types
+  a code emailed to it (`src/emailCheck.js`); with it off, it opens at once. A forgotten password is reset by the owner: under the sign-in
   form, "Forgotten your password? Ask the owner to reset it" (after typing their email) opens the
   person's own email app with a message to the owner naming their account, followed by the
   owner's steps (SB-N). The manager page's "Reset a password" (only for the `owner` role) makes
@@ -302,3 +302,7 @@ by-hand check, the first edits-sync and archiving the Apps Script deployment.)
   Mentoring for 30 days to save, then deleted. The owner's account cannot be deleted from the app.
   Code: `src/accountActions.js`, `src/myData.js`, `src/farewells.js`; rules:
   `supabase/changes/2026-12-23-3-delete-my-account.sql`.
+- F7 (owner, 23 Dec 2026: new accounts confirm their email; the owner still resets passwords until
+  after the release). Claude: a code typed in the app, not a link, as a link opens the phone's browser
+  instead of the Home Screen app and some email systems use links up. The answers given at sign-up,
+  never the password, are kept on the phone for a day while the code is looked up.

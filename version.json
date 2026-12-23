@@ -52,6 +52,8 @@
     "src/daysOffState.js",
     "src/drawUp.js",
     "src/drawUpState.js",
+    "src/emailCheck.js",
+    "src/views/emailCheckView.js",
     "src/endCheck.js",
     "src/events.js",
     "src/fetchWithTimeout.js",

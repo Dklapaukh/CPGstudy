@@ -21,11 +21,38 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run check:schema
+  # Cloudflare (docs/hosting.md): `main` is the live app, `dev` the preview, each at its own address.
+  # Runs once the account's number is saved in the repository's settings.
+  publish-cloudflare:
+    needs: check
+    if: >-
+      vars.CLOUDFLARE_ACCOUNT_ID != '' && github.event_name != 'pull_request' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    runs-on: ubuntu-24.04
+    # One publish of each at a time; a newer one waits rather than cancelling one under way.
+    concurrency:
+      group: cloudflare-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/build-site.js site
+      - run: npx --yes wrangler@4 deploy --env "${{ github.ref_name == 'dev' && 'preview' || '' }}"
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  # GitHub Pages, until the repository is private (Pages needs a public one on the free plan).
   # A passing push to `dev` (or a run started by sync-dev) republishes the site from `main`,
   # which picks up the new `dev`.
   publish-preview:
     needs: check
-    if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+    if: >-
+      github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' &&
+      !github.event.repository.private
     runs-on: ubuntu-24.04
     permissions:
       actions: write
@@ -35,7 +62,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
   publish:
     needs: check
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      !github.event.repository.private
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -52,7 +81,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
-          path: site
+          path: main-copy
       # The preview: the newest `dev`, if the branch exists.
       - id: dev
         run: |
@@ -63,9 +92,22 @@ jobs:
         uses: actions/checkout@v5
         with:
           ref: dev
-          path: site/preview
-      # .git and .github are never served.
-      - run: rm -rf site/.git site/.github site/preview/.git site/preview/.github
+          path: dev-copy
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Only the app's files, with a build number (scripts/build-site.js, F8 and F22). A branch from
+      # before that script is copied whole, without .git and .github.
+      - run: |
+          publish() {
+            if [ -f "$1/scripts/build-site.js" ]; then
+              (cd "$1" && node scripts/build-site.js "$GITHUB_WORKSPACE/$2")
+            else
+              mkdir -p "$2" && cp -r "$1/." "$2" && rm -rf "$2/.git" "$2/.github"
+            fi
+          }
+          publish main-copy site
+          if [ -d dev-copy ]; then publish dev-copy site/preview; fi
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
