@@ -52,62 +52,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 ### 8.1 Features
 
 | #    | Feature                                                       | State                                    |
-| ---- | ------------------------------------------------------------- | -------------------------------------### 8.7 Checks before the Cloudflare move (agreed with the owner, 23 Dec 2026)
-
-New features are paused until the release, feature 37 Phase 4 included. Order: reviews (R), the owner
-chooses what to fix, fixes, tests (T), Cloudflare, tests at the new address (N), release. A review changes
-nothing by itself: its findings go to the owner in one list, each "Fix now", "Later" or "Leave".
-Use test accounts and made-up jobs only: the preview uses the live Supabase. Claude asks before
-creating test accounts there and removes them afterwards.
-
-**Reviews (Claude, unless named)**
-
-- R1 Wording and design: every label, message and button listed, every screen pictured in light and dark;
-  different names for one thing, and anything that does not match its section.
-- R2 Intuitive: taps for each common task, dead ends, empty screens and error messages.
-- R3 Privacy: `privacy.html` against the code and database. Known: fonts load from Google, which so sees
-  each user's internet address, and the page does not say so; keep the fonts in the app. Deleting an account
-  removes everything the page promises.
-- R4 Technical standards: security (OWASP), accessibility (WCAG 2.2 AA), speed on weak signal (8.5 item 1),
-  offline. Known: the app never asks the phone to protect its saved data (`navigator.storage.persist`).
-- R5 Readable code: a fresh reviewer follows features from the code and docs alone, against section 10;
-  long files (`src/events.js`, `src/views/skillsView.js`, `src/editor/main.js`).
-- R6 Processes: unused code, repeated tests, overlapping docs, the length of this plan, GitHub Actions use.
-- R7 No AI in the running app: none found 23 Dec 2026; add a check that keeps it so.
-- R8 Recovery: restore a backup of the database somewhere separate; go back a version without losing data.
-- R9 Easy improvements noticed in R1 to R8, for the owner to choose from.
-- R10 Outside auditor: a fresh agent given only the preview, `privacy.html` and the code, not this plan, the
-  docs' decisions, earlier chats or the findings of R1 to R9. It uses the app as a newcomer, then audits it for
-  privacy, security, clinical safety and quality, with evidence for each finding. It changes nothing. Claude
-  checks each finding, then merges the two lists, marking what only the auditor found and any disagreement.
-
-**Tests (T1 to T6 and T11 must pass before Cloudflare; T7 to T10 may leave small faults for later)**
-
-- T1 `npm run check` passes on `dev` (Claude).
-- T2 Every dose and answer in Draw up the dose, the Medicines quiz and the Medicine test against the guideline
-  text (Claude); anything unclear and the undiluted preparations, 8.4 item 44 (owner). A changed dose
-  updates or flags every quiz and scenario that uses it (Claude).
-- T3 Who sees what: learner, mentor, manager, editor and stranger each try what they should not see; patient
-  details never leave the phone (Claude).
-- T4 A copy of an account from the live version opens on `dev` with nothing lost (Claude).
-- T5 Two people, two phones: jobs, debriefs, run codes; also declining, editing after sharing, deleting and
-  both editing at once (owner and a second person; 8.4 items 29, 32, 35, 37, 38).
-- T6 A job logged in flight mode, the app closed, reopened and reconnected: nothing lost or doubled (Claude
-  automated, owner on a phone).
-- T7 A few days of made-up jobs on shift: under two minutes, one-handed (owner; 8.4 items 36, 39, 40, 46).
-- T8 A newcomer does three tasks unaided while the owner watches (owner).
-- T9 iPhone and Android: push and syringe gestures, Back, large text, dark mode (owner; 8.4 items 2, 44, 47).
-- T10 Screen reader, contrast, less motion (Claude first, then the owner on a phone).
-- T11 Edge cases, must pass: a second fresh agent tries to break the fixed app on a local copy with a stand-in
-  database: empty, very long and odd text (macrons, emoji), double taps, Back halfway through, a full phone, a
-  wrong clock, midnight and daylight saving, a sign-in that runs out, two tabs, an update arriving mid-quiz, a
-  guideline removed while in someone's list, a linked person deleting their account. Each real fault gets an
-  automated test.
-
-**At the new address (N)**: Google sign-in, sign-up emails, shift reminders, the Home Screen icon, opening offline,
-updates arriving, and only the app's files being public.
-
---- |
+| ---- | ------------------------------------------------------------- | ---------------------------------------- |
 | 1, 2 | Last-reviewed date and overdue flag, as first planned         | Scrapped 11 Nov; replaced (list-and-settings) |
 | 3    | Completion rings, overall and per section                     | Built                                    |
 | 4    | Random guideline button                                       | Built                                    |
@@ -193,6 +138,9 @@ Skills log (feature 30):
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
 says it is done.
+
+49. Choose Fix now, Later or Leave for F1 to F28 (8.7), and say whether Claude may look at the live Supabase (read only).
+    Do not delete the Google Sheet (item 13) until F4 is settled.
 
 **Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
 
@@ -607,6 +555,103 @@ screen reader, and with less motion. `dev` already holds features 30, 35 and 36 
 
 **Feature 38, Draw up the dose**: built 22 Dec 2026, `docs/draw-up.md`.
 
+### 8.7 Checks before the Cloudflare move (agreed with the owner, 23 Dec 2026)
+
+New features are paused until the release, feature 37 Phase 4 included. Order: reviews (R), the owner
+chooses what to fix, fixes, tests (T), Cloudflare, tests at the new address (N), release. A review changes
+nothing by itself: its findings go to the owner in one list, each "Fix now", "Later" or "Leave".
+Use test accounts and made-up jobs only: the preview uses the live Supabase. Claude asks before
+creating test accounts there and removes them afterwards.
+
+**Reviews (Claude, unless named)**
+
+- R1 Wording and design: every label, message and button listed, every screen pictured in light and dark;
+  different names for one thing, and anything that does not match its section.
+- R2 Intuitive: taps for each common task, dead ends, empty screens and error messages.
+- R3 Privacy: `privacy.html` against the code and database. Known: fonts load from Google, which so sees
+  each user's internet address, and the page does not say so; keep the fonts in the app. Deleting an account
+  removes everything the page promises.
+- R4 Technical standards: security (OWASP), accessibility (WCAG 2.2 AA), speed on weak signal (8.5 item 1),
+  offline. Known: the app never asks the phone to protect its saved data (`navigator.storage.persist`).
+- R5 Readable code: a fresh reviewer follows features from the code and docs alone, against section 10;
+  long files (`src/events.js`, `src/views/skillsView.js`, `src/editor/main.js`).
+- R6 Processes: unused code, repeated tests, overlapping docs, the length of this plan, GitHub Actions use.
+- R7 No AI in the running app: none found 23 Dec 2026; add a check that keeps it so.
+- R8 Recovery: restore a backup of the database somewhere separate; go back a version without losing data.
+- R9 Easy improvements noticed in R1 to R8, for the owner to choose from.
+- R10 Outside auditor: a fresh agent given only the preview, `privacy.html` and the code, not this plan, the
+  docs' decisions, earlier chats or the findings of R1 to R9. It uses the app as a newcomer, then audits it for
+  privacy, security, clinical safety and quality, with evidence for each finding. It changes nothing. Claude
+  checks each finding, then merges the two lists, marking what only the auditor found and any disagreement.
+
+**Tests (T1 to T6 and T11 must pass before Cloudflare; T7 to T10 may leave small faults for later)**
+
+- T1 `npm run check` passes on `dev` (Claude).
+- T2 Every dose and answer in Draw up the dose, the Medicines quiz and the Medicine test against the guideline
+  text (Claude); anything unclear and the undiluted preparations, 8.4 item 44 (owner). A changed dose
+  updates or flags every quiz and scenario that uses it (Claude).
+- T3 Who sees what: learner, mentor, manager, editor and stranger each try what they should not see; patient
+  details never leave the phone (Claude).
+- T4 A copy of an account from the live version opens on `dev` with nothing lost (Claude).
+- T5 Two people, two phones: jobs, debriefs, run codes; also declining, editing after sharing, deleting and
+  both editing at once (owner and a second person; 8.4 items 29, 32, 35, 37, 38).
+- T6 A job logged in flight mode, the app closed, reopened and reconnected: nothing lost or doubled (Claude
+  automated, owner on a phone).
+- T7 A few days of made-up jobs on shift: under two minutes, one-handed (owner; 8.4 items 36, 39, 40, 46).
+- T8 A newcomer does three tasks unaided while the owner watches (owner).
+- T9 iPhone and Android: push and syringe gestures, Back, large text, dark mode (owner; 8.4 items 2, 44, 47).
+- T10 Screen reader, contrast, less motion (Claude first, then the owner on a phone).
+- T11 Edge cases, must pass: a second fresh agent tries to break the fixed app on a local copy with a stand-in
+  database: empty, very long and odd text (macrons, emoji), double taps, Back halfway through, a full phone, a
+  wrong clock, midnight and daylight saving, a sign-in that runs out, two tabs, an update arriving mid-quiz, a
+  guideline removed while in someone's list, a linked person deleting their account. Each real fault gets an
+  automated test.
+
+**At the new address (N)**: Google sign-in, sign-up emails, shift reminders, the Home Screen icon, opening offline,
+updates arriving, and only the app's files being public.
+
+**Findings (reviews R1 to R10 done 23 Dec 2026; waiting for the owner's Fix now, Later or Leave)**
+
+Most important first. Who: C = Claude, A = the outside auditor (each checked by Claude), both. "Live" = already on the
+live app. Size: S, M, L. This file is public, so security items are named without detail until fixed. Not done: anything
+on the live Supabase (its plan, backups, sign-in settings, Security Advisor) and restoring a real backup; both need
+the owner's yes.
+
+| F | Finding | Who | Suggested fix | Size | Claude's pick |
+| - | ------- | --- | ------------- | ---- | ------------- |
+| 1 | Medicine test marks true points wrong (Tramadol, "Age less than one year": every test). Live | A | Rule out wrong options that are true for the medicine; the owner reads the list; a test | M | Fix now |
+| 2 | Guideline quiz puts a guideline's own steps under "Not in this guideline" (Seizures, midazolam IV: 1 in 4 plays; 12 guidelines word for word, up to 43 loosely). Live | A | Compare with every line of the guideline; a test | S to M | Fix now |
+| 3 | Dose tables lost their column headings (9.3 RSI, 14.12, 14.45, 3.4); the RSI table is cut off with no hint to scroll. Live | A | Real heading rows from the converter; fail the check without them | M | Fix now |
+| 4 | No backup of the database that we know of; the Sheet (deleted from 5 Jan) is older than Supabase | both | Options in the chat of 23 Dec: Pro plan, or a weekly private copy; then a real restore | S to M | Fix now |
+| 5 | A security fault in the shared-job form (`dev` only) | A | A small code fix, with a test | S | Fix now |
+| 6 | Staff names: who can find whom is too open | both | Mentors, mentees and teams the owner set; others by whole email | S | Fix now |
+| 7 | Email addresses are not checked (SEC-B, accepted 6 Dec, before jobs were shared by email) | both | Confirm email, with the Cloudflare move | M | Fix now, at the move |
+| 8 | Poor signal: 24 s blank although the phone has a copy (flight mode 0.3 s); just after a release, old and new files can mix and the app stays blank. Live | both | Open the kept copy first, fetch the new version whole, then switch | M | Fix now |
+| 9 | Privacy page: no link to it anywhere; leaves out Google Fonts, assigned mentors, what mentors and managers can add, published editors' names, reminder services, hosting, who to contact, how long data is kept | both | Link from sign-up, sign-in and Settings; correct it; fonts kept in the app | S to M | Fix now |
+| 10 | Patient details stay hidden on a phone when their entry is deleted on another phone (the box says "every phone"), or the account is deleted | C | Remove details with no entry; clear them with the account | S | Fix now |
+| 11 | A half-written job is lost when the phone reloads the app | C | Keep the draft on the phone until saved | S | Fix now |
+| 12 | The app never asks the phone to protect saved data; Safari can clear it after 7 days unused | both | `navigator.storage.persist()`; say so on the page and the form | S | Fix now |
+| 13 | Two open windows: unsent work from one is lost | A | Merge waiting changes when saving | M | Fix now |
+| 14 | The move: patient details, unsent work, sign-ins, reminders and Home Screen icons do not follow to a new address, and GitHub Pages stops when the repo goes private on the Free plan | C | Keep the old address up with a "moved" page first; check Actions minutes and branch protection on a private repo | M | Fix now, at the move |
+| 15 | Dose cards with misleading names: Suxamethonium – Dose is the 3 mg/kg exception; "Other dose" names no indication. Live | A | Name each by its indication | S | Fix now |
+| 16 | PDF updates (D2) and editors' changes publish with nobody reading them | A | Hold a PDF update when a dose or number changes | S | Fix now |
+| 17 | No "study only" notice on quizzes, Draw up the dose, scenarios or Skills | both | One line on each | S | Fix now |
+| 18 | Keyboard and screen reader: focus is lost and results are not read out; dark-mode reds, blues and greens too faint | both | Keep focus, announce, stronger colours (guideline headings stay official) | M | Fix now |
+| 19 | "Confirmed by your mentor" on a skill check is not fully protected | both | The same rule as debriefs | S | Fix now |
+| 20 | Managers' and mentors' data includes each skills entry's id and time (not its content) | both | Leave those rows out | S | Fix now |
+| 21 | No AI in the app (R7) | C | A check that fails if an AI address or library appears | S | Fix now |
+| 22 | The whole repo is published with the app | both | Publish only the app's files | S | Fix now, at the move |
+| 23 | No Change password, Download my data or Delete my account | A | Add them in Settings | M | Later |
+| 24 | No limits on offers, entries or reminder addresses | A | Limits in the database | M | Later |
+| 25 | Syringe marks no real syringe has (3 ml marked every 0.25 ml) | A | Real markings, checked in T2 | M | Later |
+| 26 | Different names for one thing: Learn next / Guidelines to learn; Done / complete; mastered / Locked in; the staff pages' titles; grey main buttons look off | C | One name each, with feature 37 Phase 4 | S | Later |
+| 27 | Newcomers: "push the land" unclear, demo notice only on Guidelines, demo says "Saved", search order, "ATP" | A | Small wording fixes | S | Later |
+| 28 | Code and processes: 2 unused functions, an old trial look, 43 long-function warnings, files over 1,000 lines, 28 "Done" items here, retired docs | C | A tidy-up chat after the release | M | Later |
+
+Sound: other people's entries, roles, notes and passwords could not be reached on a copy of the database; patient
+details are never sent; going back to the live version and forward again lost nothing; a backup and restore rehearsed on
+made-up data came back the same; 675 tests pass; no known package problems; no wrong dose, unit or route found in Draw up the dose.
+
 ## 10. Style guide: how all code is written
 
 Goal: a programmer who does not know the project can read any function once and explain it.
@@ -672,7 +717,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 **Agreed order (owner, 23 Dec 2026).** Keep to it; new features are paused until the release.
 (1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BM), waiting for the
 owner (8.4 items 46 and 47). (2) The reviews, fixes and tests in 8.7,
-before any release. (3) Move hosting to Cloudflare and make the repo
+before any release: reviews done 23 Dec 2026, now waiting for the owner's choices on findings F1 to F28 (8.7). (3) Move hosting to Cloudflare and make the repo
 private, and check there. (4) Release (SK-BE).
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
