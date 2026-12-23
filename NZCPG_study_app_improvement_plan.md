@@ -142,6 +142,9 @@ says it is done.
 49. Done 23 Dec 2026: the five questions from the second round answered (8.7).
 50. Done 23 Dec 2026: the owner approved the Medicine test list and publishing groups 1 and 2 of the fixes (8.7).
 
+51. A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
+    `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
+
 **Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
 
 1. Done 8 Dec 2026: the owner tried UX Phases 2 to 6 on the preview, found nothing to fix, and
@@ -638,10 +641,13 @@ everything now".
 - Group 1 (F1, F2, F3, F15, F38) and group 2 (F16, F34): live 23 Dec 2026, with the owner's yes.
 - Group 3 (F29, the shared save function, F13, F37, F36, F33, F11, F31, F32, F10, F12): on `dev` 23 Dec 2026, each with a
   test (`tests/savedData.test.js`, `tests/entryMerge.test.js`).
-- Group 4 (F5, F6, F19, F20, F35, F30, F24): on `dev` 23 Dec 2026, each with a test. The database part is in
-  `supabase/schema.sql` and passes `npm run check:schema`; it goes on the live database once the owner says yes, after a
-  locked safety copy. F5: "Share with" was already escaped where it is drawn; the line "… logged this job with you" was not.
-- Next: group 5 (screens).
+- Group 4 (F5, F6, F19, F20, F35, F30, F24): on `dev` 23 Dec 2026, each with a test. The database part is on
+  the live Supabase (23 Dec 2026, the owner's yes): first the locked safety copy, schema `safety_2026_12_23`, checked
+  the same row for row, then the rules (`supabase/changes/`), checked with a save that was undone. F5: "Share with" was already escaped where it is drawn; the line "… logged this job with you" was not.
+- Still to check for F36: whether the browser lets the app read the time on the live Supabase's replies (the `Date`
+  header). If not, the time comes only from each new sign-in pass, about hourly, which still works. Check in T3 or T4.
+- Next: group 5 (screens): F9, F17, F18, F21, F23, F25, F26, F27, F39. "Delete my account" (F23) also clears that
+  account's patient details and half-written forms from the phone (F10, F11).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
 
@@ -816,7 +822,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 **Agreed order (owner, 23 Dec 2026).** Keep to it; new features are paused until the release.
 (1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BM), waiting for the
 owner (8.4 items 46 and 47). (2) The reviews, fixes and tests in 8.7,
-before any release: reviews done, the owner's choices and the fixes' progress are in 8.7; group 3 of the fixes comes next. (3) Move hosting to Cloudflare and make the repo
+before any release: reviews done, the owner's choices and the fixes' progress are in 8.7; groups 1 to 4 are done, group 5 comes next. (3) Move hosting to Cloudflare and make the repo
 private, and check there. (4) Release (SK-BE).
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s

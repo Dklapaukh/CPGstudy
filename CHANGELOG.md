@@ -7,7 +7,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 - 2026-12-23: Sharing: jobs and answers sent offline wait on the phone and arrive once; a bad part of a shared job is left
   out; double taps are ignored; changing a confirmed entry takes the confirmation off (F5, F19, F30, F35).
-- 2026-12-23: Database file (not yet on the live database): the owner finds everyone, only a mentor confirms, the Skill
+- 2026-12-23: Live database, after a locked safety copy: the owner finds everyone, only a mentor confirms, the Skill
   tracker is out of others' numbers, and limits (F6, F19, F20, F24).
 - 2026-12-23: Saved data is safe with two phones, two windows, a wrong clock, a full phone or an item the database refuses;
   nothing is left for the next person after a sign-out (F29, F13, F37, F36, F33, F31).
