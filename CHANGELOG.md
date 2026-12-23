@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Suxamethonium is no longer used: gone from every activity and from the Skill tracker's medicines; its
+  guideline page stays as in the PDF (Z27).
 - 2026-12-23: A guideline update waits for the owner when a dose, number, title or the numbering changed, and marks stay
   with a renumbered guideline; the owner is emailed the editors' changes (F16, F34). Live 23 Dec 2026.
 - 2026-12-23: Wrong teaching fixed: Medicine test answers checked by hand, no step of its own as a wrong card, table

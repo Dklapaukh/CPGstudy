@@ -341,16 +341,6 @@ export const preparations = {
       '0.75% ropivacaine drawn up, then diluted to four times its volume',
     ],
   },
-  suxamethonium: {
-    page: '14.44',
-    lines: [
-      'Ampoule containing 100 mg in 2 ml.',
-      'Administer undiluted for an adult or a large child.',
-    ],
-    shown: 'Ampoules of 100 mg in 2 ml, undiluted',
-    strength: 50,
-    wrong: ['100 mg (2 ml) diluted to 10 ml: 10 mg/ml', '100 mg (2 ml) diluted to 20 ml: 5 mg/ml'],
-  },
   tenecteplase: {
     page: '14.45',
     lines: [
@@ -1011,7 +1001,8 @@ export const drawUpDoses = [
       roundTo: 50,
       weights: [50, 60, 70, 80, 90, 100],
       lines: [
-        '2 mg/kg of rocuronium or suxamethonium (to a maximum of 200 mg) is an appropriate dose for all patients.',
+        '2 mg/kg of rocuronium',
+        '(to a maximum of 200 mg) is an appropriate dose for all patients.',
         'The dose should usually be rounded to the nearest 50 mg in adults.',
       ],
       prep: 'rocuronium',
@@ -1032,24 +1023,6 @@ export const drawUpDoses = [
         '30 ml of 0.375% (15 ml of 0.75% diluted to 30 ml) ropivacaine for an adult weighing 60 kg or less.',
       ],
       prep: 'ropivacaine',
-    },
-  ]),
-  ...dosesOf('14.44', 'mg', [
-    {
-      id: 'suxamethonium-rsi',
-      indication: 'RSI, to the nearest 50 mg',
-      route: 'IV',
-      page: '9.3',
-      isRsi: true,
-      perKg: 2,
-      max: 200,
-      roundTo: 50,
-      weights: [50, 60, 70, 80, 90, 100],
-      lines: [
-        '2 mg/kg of rocuronium or suxamethonium (to a maximum of 200 mg) is an appropriate dose for all patients.',
-        'The dose should usually be rounded to the nearest 50 mg in adults.',
-      ],
-      prep: 'suxamethonium',
     },
   ]),
   ...dosesOf('14.45', 'mg', [

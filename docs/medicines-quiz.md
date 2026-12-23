@@ -115,6 +115,9 @@
   has a "Change daily amounts (2 new medicines, 30 reviews)" link that opens Settings at Study.
 - UR-C (owner, 13 Dec 2026, UX review item 2, "Plain summary"): the early-end summary above;
   celebration stays for a finished session (GM-B).
-- Z26 (F15, 23 Dec 2026): a dose card says what the dose is for. Suxamethonium's 3 mg/kg is "RSI
-  when cardiac output is very low", and no card is called "Other dose". Only the words shown
-  changed: a card's hidden name holds its study schedule.
+- Z26 (F15, 23 Dec 2026): a dose card says what the dose is for, and no card is called "Other dose".
+  Only the words shown changed: a card's hidden name holds its study schedule.
+- Z27 (owner, 23 Dec 2026): "remove suxamethonium from any activities and the skill tracker. Its not used anymore".
+  Claude: `content/retired-medicines.js` lists it. It has no cards, tests, doses to draw up or turn as Guideline of
+  the day, the Skill tracker does not offer it, and Rocuronium's card leaves out the line naming it. Its guideline
+  page, and CPG 9.3's mentions, stay as in the PDF; jobs already logged keep it.

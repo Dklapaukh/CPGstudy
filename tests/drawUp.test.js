@@ -181,10 +181,11 @@ test('RSI doses worked out by weight match the 9.3 table', () => {
     'Ketamine (1 mg/kg)': 'ketamine-rsi-shock',
     'Ketamine (2 mg/kg)': 'ketamine-rsi',
     Rocuronium: 'rocuronium-rsi',
-    Suxamethonium: 'suxamethonium-rsi',
   };
   for (const row of doseRows('9.3')) {
-    const id = rows[blockText([BLOCK.BULLET, row[0].t, 1])];
+    const name = blockText([BLOCK.BULLET, row[0].t, 1]);
+    if (name === 'Suxamethonium') continue; // retired (content/retired-medicines.js)
+    const id = rows[name];
     const amounts = dosePatients(byId(id)).map(({ amount }) => amount);
     assert.deepEqual(
       amounts,

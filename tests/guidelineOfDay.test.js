@@ -15,6 +15,7 @@ import {
   GUIDELINE_OF_DAY_STATE,
 } from '../src/guidelineOfDay.js';
 import { guidelineOfDayIds } from '../content/guideline-of-day.js';
+import { retiredMedicineIds } from '../content/retired-medicines.js';
 import { guidelines } from '../src/guidelines.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -54,9 +55,10 @@ test('the pick is the same every time for a day and empty without a list', () =>
   assert.equal(guidelineForDay([], FIRST), null);
 });
 
-test('the list holds every guideline once, the medicines included (GD-22, GD-37)', () => {
+test('the list holds every guideline once, all but the retired medicines (GD-22, GD-37, Z27)', () => {
   assert.equal(new Set(guidelineOfDayIds).size, guidelineOfDayIds.length);
-  assert.deepEqual([...guidelineOfDayIds].sort(), guidelines.map((g) => g.id).sort());
+  const expected = guidelines.map((g) => g.id).filter((id) => !retiredMedicineIds.includes(id));
+  assert.deepEqual([...guidelineOfDayIds].sort(), expected.sort());
 });
 
 test('reviewed lately means within the last 14 days', () => {

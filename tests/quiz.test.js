@@ -45,7 +45,7 @@ const cards = buildQuizCards(guidelineData.sections, QUIZ_SECTION_NAME);
 
 test('every medicine gets cards with unique ids, and the introduction guideline gets none', () => {
   const medicines = new Set(cards.map((card) => card.medicineId));
-  assert.equal(medicines.size, 45);
+  assert.equal(medicines.size, 44);
   assert.ok(!medicines.has('cpg-14-1'));
   assert.equal(new Set(cards.map((card) => card.id)).size, cards.length);
   assert.ok(cards.every((card) => card.answerBlocks.length > 0 && card.prompt && card.source));
@@ -71,10 +71,6 @@ test('a dose card says what the dose is for, and keeps its hidden name (F15)', (
   );
   const promptOf = (id) => cards.find((card) => card.id === id)?.prompt;
   // The hidden name holds the card's study schedule, so it stays although the words changed.
-  assert.equal(
-    promptOf('cpg-14-44|dose-1'),
-    'Suxamethonium – RSI when cardiac output is very low – Dose',
-  );
   assert.equal(promptOf('cpg-14-23|dose-5'), 'Ketamine – Significant movement during CPR – Dose');
   assert.match(promptOf('cpg-14-42|dose-2'), /release syndrome .* hyperkalaemia – Dose$/);
   assert.match(promptOf('cpg-14-43|dose-2'), /raised intracranial pressure – Dose$/);

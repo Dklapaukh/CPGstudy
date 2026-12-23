@@ -64,7 +64,7 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - **Medicines** (Job and Scenario): those chosen, then "Find a medicine" (no recent ones since
   SK-AY), which opens a page of its own (as Choose skills, SK-AQ) that searches the drugs
   the ATP being studied to may give (the dose cards of its 1.1 column, every column's for All;
-  AC-J) by name only, then lists the chosen drug's indications from its own guideline's
+  AC-J; no retired medicine, Z27) by name only, then lists the chosen drug's indications from its own guideline's
   Indications heading (SK-AG), with "Another indication, outside the guidelines" and, for a name
   typed that matches nothing, a medicine outside the guidelines (SK-U). Each indication is matched
   to the dose cards sharing most of its words at any level (`indicationChoices` in

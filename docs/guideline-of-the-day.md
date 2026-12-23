@@ -15,7 +15,7 @@ guideline is pretty high").
 
 - **The pick (`src/guidelineOfDay.js`, pure, tested).** The day turns over at 06:00 New Zealand
   time, so a whole night shift sees one guideline (GD-18). The list (`content/guideline-of-day.js`,
-  every guideline, the medicines included, GD-22, GD-37) is worked through in runs: each run is a shuffle of the
+  every guideline, the medicines included but not a retired one, GD-22, GD-37, Z27) is worked through in runs: each run is a shuffle of the
   whole list, so no guideline comes up again until every one has had its turn; then a new
   shuffle starts the next run, never with the guideline the last run ended on (GD-24). The
   shuffle comes from the run's number (from 13 Dec 2026), so every phone has the same guideline.

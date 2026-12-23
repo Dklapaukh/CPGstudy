@@ -15,6 +15,7 @@
     "content/card-edits.js",
     "content/dose-volumes.js",
     "content/guideline-of-day.js",
+    "content/retired-medicines.js",
     "content/skills-log.js",
     "content/medicine-test-checks.js",
     "src/accountEvents.js",

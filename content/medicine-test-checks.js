@@ -31,7 +31,6 @@ const OPIATES = ['Fentanyl', 'Morphine'];
 const STEROIDS = ['Hydrocortisone', PREDNISONE];
 const NSAIDS = ['Aspirin', 'Ibuprofen'];
 const ANTIBIOTICS = ['Cefazolin', 'Ceftriaxone'];
-const PARALYSING = ['Rocuronium', 'Suxamethonium'];
 const SEDATING = [...OPIATES, 'Midazolam', 'Ketamine', 'Droperidol', 'Olanzapine'];
 const PAIN = [
   ...OPIATES,
@@ -80,7 +79,7 @@ const INJECTED = [
   'Naloxone',
   'Ondansetron',
   'Oxytocin',
-  ...PARALYSING,
+  'Rocuronium',
   BICARBONATE,
   'Tenecteplase',
   TRANEXAMIC,
@@ -129,7 +128,7 @@ const HEART_ATTACK = [
   METOPROLOL,
   ...OPIATES,
 ];
-const INTUBATION = ['Fentanyl', 'Ketamine', ...PARALYSING, 'Metaraminol', 'Midazolam', 'Morphine'];
+const INTUBATION = ['Fentanyl', 'Ketamine', 'Rocuronium', 'Metaraminol', 'Midazolam', 'Morphine'];
 
 /* ---------- Reasons used more than once: each is one "not offered for" entry ---------- */
 
@@ -254,7 +253,7 @@ const extraBeats = {
 };
 const slowHeart = [
   {
-    medicines: [...SLOWS_HEART, 'Fentanyl', 'Suxamethonium', 'Atropine'],
+    medicines: [...SLOWS_HEART, 'Fentanyl', 'Atropine'],
     why: 'A slow heart rate is on their page (Atropine: if given slowly).',
   },
   {
@@ -288,14 +287,14 @@ const poorBreathing = [
     medicines: [...SEDATING, 'Methoxyflurane', 'Tramadol'],
     why: 'They sedate, which can slow or stop breathing.',
   },
-  { medicines: [...PARALYSING, MAGNESIUM], why: 'They weaken or stop the breathing muscles.' },
+  { medicines: ['Rocuronium', MAGNESIUM], why: 'They weaken or stop the breathing muscles.' },
 ];
 const stings = [
   { medicines: INJECTED, why: 'They are injected, and many sting or irritate the vein.' },
 ];
 const itch = [
   { medicines: [...OPIATES, 'Tramadol'], why: 'Itch is a known effect of opiates.' },
-  { medicines: PARALYSING, why: 'They can release histamine.' },
+  { medicines: ['Rocuronium'], why: 'It can release histamine.' },
 ];
 const blurred = [
   {
@@ -330,7 +329,6 @@ const painfulInjury = {
   why: 'It is a painful or bleeding injury, so they may be given.',
 };
 const intubation = [{ medicines: INTUBATION, why: 'They are used around intubation.' }];
-const paralysis = [{ medicines: PARALYSING, why: 'Both are neuromuscular blockers.' }];
 const lastDays = [
   {
     medicines: [...OPIATES, 'Midazolam', 'Droperidol'],
@@ -445,7 +443,7 @@ const contraindications = [
   { point: 'Age less than one year.', notFor: underOne },
   {
     point: 'Personal or family history of malignant hyperthermia.',
-    notFor: [{ medicines: ['Suxamethonium', 'Methoxyflurane'], why: 'It is on both pages.' }],
+    notFor: [{ medicines: ['Methoxyflurane'], why: 'It is on its page.' }],
   },
   { point: 'Known renal impairment.', notFor: failingKidneys },
   { point: 'Aged less than 12 years (analgesia only).', notFor: underTwelve },
@@ -590,7 +588,6 @@ const cautions = [
     point: 'Taking an anticoagulant.',
     notFor: [raisesBleeding, { medicines: LOCAL_ANAESTHETICS, why: 'It is on both pages.' }],
   },
-  { point: 'Predicted difficult intubation.', notFor: intubation },
   {
     point: 'More than ten minutes of CPR.',
     notFor: [fibrinolysisChecklist, raisesBleeding],
@@ -783,7 +780,6 @@ const adverse = [
           'Droperidol',
           MAGNESIUM,
           'Ondansetron',
-          'Suxamethonium',
           BICARBONATE,
           ...LOCAL_ANAESTHETICS,
         ],
@@ -888,7 +884,7 @@ const adverse = [
   { point: 'Hypotension. Particularly if administered rapidly.', notFor: lowPressure },
   {
     point: 'Muscle weakness. This is usually only seen with doses exceeding 20 mmol.',
-    notFor: [{ medicines: PARALYSING, why: 'They cause muscle weakness by design.' }],
+    notFor: [{ medicines: ['Rocuronium'], why: 'It causes muscle weakness by design.' }],
   },
   {
     point:
@@ -1264,7 +1260,7 @@ const indications = [
     notFor: [{ medicines: ['Adrenaline', 'Hydrocortisone'], why: 'They are used for it too.' }],
   },
   { point: 'Minor allergy associated with rash.', notFor: mildAllergy },
-  { point: 'Neuromuscular blockade for RSI.', notFor: paralysis },
+  { point: 'Neuromuscular blockade for RSI.' },
   { point: 'Release syndrome following crush injury.', notFor: crush },
   { point: 'Known or suspected hyperkalaemia with ECG changes.', notFor: hyperkalaemia },
   { point: 'Release syndrome following crush injury in an adult.', notFor: crush },
@@ -1281,7 +1277,6 @@ const indications = [
       { medicines: ['Levetiracetam', TRANEXAMIC], why: 'They are used in severe TBI.' },
     ],
   },
-  { point: 'Neuromuscular blockade for rapid sequence intubation (RSI).', notFor: paralysis },
   { point: 'STEMI when following the fibrinolytic pathway.', notFor: heartAttack },
   {
     point:
@@ -1406,7 +1401,7 @@ const mechanism = [
       'It inhibits the production of prostaglandins resulting in a reduction in pain and fever.',
     notFor: [{ medicines: NSAIDS, why: 'They act on prostaglandins too.' }],
   },
-  { point: 'It is a neuromuscular blocker.', notFor: paralysis },
+  { point: 'It is a neuromuscular blocker.' },
   { point: 'It is a fibrinolytic that accelerates the breakdown of blood clots.' },
   { point: 'It is an analgesic.', notFor: [...relievesPain, ...localAnaesthetic] },
   { point: 'It is the active ingredient in it chloride.', never: ODD },
