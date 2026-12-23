@@ -4,7 +4,8 @@
 # no AI), rebuilds content/related.js, sets the date in version.json, runs `npm run check` and
 # opens a pull request with all of it and a report. The pull request merges itself when
 # `npm run check` passes and nothing is flagged (Decision D2, scripts/pdf-merge-decision.js: no
-# guideline under "Check formatting", no new or removed guideline, no change in the output of
+# guideline under "Check formatting", no new, removed, renumbered or renamed guideline, no
+# changed dose or number anywhere (F16, F34), no change in the output of
 # scripts/practice-level-review.js); then `checks` is started on `main`, which publishes it.
 # Otherwise it waits for you to merge, as before.
 # When nothing has changed it confirms that the converter still rebuilds the recorded content.

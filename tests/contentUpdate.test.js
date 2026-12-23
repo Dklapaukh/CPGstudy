@@ -10,6 +10,7 @@ import {
   mergeReport,
   updateHolds,
 } from '../scripts/contentUpdate.js';
+import { haveNumbersChanged } from '../scripts/changedNumbers.js';
 import { documentInfo, guidelineData } from '../content/guidelines.js';
 
 /** A rebuilt guideline with one paragraph. */
@@ -104,6 +105,8 @@ function quietReport(lists = {}) {
     added: [],
     removed: [],
     checkFormatting: [],
+    numbersChanged: [],
+    retitled: [],
     ...lists,
   };
 }
@@ -144,4 +147,72 @@ test('updateHolds: a practice level review that could not run holds the update',
     levelsAfter: null,
   });
   assert.deepEqual(holds, ['`scripts/practice-level-review.js` could not run.']);
+});
+
+/* ---------- Changed numbers (F16) and renumbered guidelines (F34) ---------- */
+
+const versionHistory = (text) => ['p', `Version history ${text}`, 0];
+
+test('haveNumbersChanged: any dose, unit, medicine of a dose or number word, but not the dates', () => {
+  const before = { b: [['b', 'Administer 5 mg of midazolam IV, repeated once.', 1, '#00693C']] };
+  const changed = (text) => haveNumbersChanged(before, { b: [['b', text, 1, '#00693C']] });
+  assert.equal(changed('Administer 5 mg of midazolam IV, repeated once.'), false);
+  assert.equal(changed('Give 5 mg of midazolam IV, repeated once.'), false, 'only the wording');
+  assert.equal(changed('Administer 3 mg of midazolam IV, repeated once.'), true);
+  assert.equal(changed('Administer 5 mcg of midazolam IV, repeated once.'), true);
+  assert.equal(changed('Administer 5 mg of ketamine IV, repeated once.'), true);
+  assert.equal(changed('Administer 5 mg of midazolam IV, repeated twice.'), true);
+  const withHistory = (text) => ({ b: [...before.b, versionHistory(text)] });
+  assert.equal(
+    haveNumbersChanged(withHistory('22 May 2026 1.0'), withHistory('3 June 2027 1.1')),
+    false,
+  );
+});
+
+test('a guideline with a changed number is reported, and holds the update (F16)', () => {
+  const data = { sections: [{ name: 'General', items: [published('1.1', 'Give 5 mg.')] }] };
+  const { report } = mergeRebuilt(data, [rebuilt('1.1', 'Give 10 mg.')], null);
+  assert.deepEqual(report.numbersChanged, ['1.1']);
+  const holds = updateHolds({
+    report: quietReport({ numbersChanged: report.numbersChanged }),
+    checkPassed: true,
+    levelsBefore: levels,
+    levelsAfter: levels,
+  });
+  assert.deepEqual(holds, ['A dose or another number changed: 1.1.']);
+});
+
+test('when a guideline takes another number, its id and so everyone’s marks go with it (F34)', () => {
+  // A new guideline 1.1 pushes the old 1.1 to 1.2 and the old 1.2 to 1.3.
+  const titled = (number, title) => ({ ...rebuilt(number, title), t: title });
+  const items = [
+    { id: 'cpg-1-1', ...titled('1.1', 'Asthma') },
+    { id: 'cpg-1-2', ...titled('1.2', 'Croup') },
+  ];
+  const pdf = [titled('1.1', 'Anaphylaxis'), titled('1.2', 'Asthma'), titled('1.3', 'Croup')];
+  const merged = mergeRebuilt({ sections: [{ name: 'General', items }] }, pdf, null);
+  assert.deepEqual(
+    merged.guidelineData.sections[0].items.map(({ id, n, t }) => [id, n, t]),
+    [
+      ['cpg-1-1-2', '1.1', 'Anaphylaxis'], // a new id: cpg-1-1 is Asthma's
+      ['cpg-1-1', '1.2', 'Asthma'],
+      ['cpg-1-2', '1.3', 'Croup'],
+    ],
+  );
+  assert.deepEqual(merged.report.added, ['1.1']);
+  assert.deepEqual(merged.report.removed, []);
+  assert.deepEqual(merged.report.retitled, ['1.2 Asthma (was 1.1)', '1.3 Croup (was 1.2)']);
+  const renamed = mergeRebuilt(
+    { sections: [{ name: 'General', items: [items[0]] }] },
+    [titled('1.1', 'Acute Asthma')],
+    null,
+  );
+  assert.deepEqual(renamed.report.retitled, ['1.1 Acute Asthma (was “Asthma”)']);
+  const holds = updateHolds({
+    report: quietReport({ retitled: renamed.report.retitled }),
+    checkPassed: true,
+    levelsBefore: levels,
+    levelsAfter: levels,
+  });
+  assert.deepEqual(holds, ['Renumbered or renamed: 1.1 Acute Asthma (was “Asthma”).']);
 });

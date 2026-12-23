@@ -8,10 +8,11 @@
  * whether the published text differs from it ("notExact").
  * Table headings are put back after the fingerprint is taken (scripts/tableHeadings.js).
  * Used by scripts/build-guidelines.js and tests/contentUpdate.test.js. Depends on node:crypto
- * and scripts/tableHeadings.js.
+ * scripts/tableHeadings.js and scripts/changedNumbers.js.
  */
 import { createHash } from 'node:crypto';
 import { withTableHeadings } from './tableHeadings.js';
+import { haveNumbersChanged } from './changedNumbers.js';
 
 /** Fingerprint of a rebuilt guideline: a SHA-256 of its JSON, shortened to 16 hex characters. */
 export function guidelineFingerprint(guideline) {
@@ -43,6 +44,34 @@ export function itemsByNumber(guidelineData) {
   );
 }
 
+/**
+ * The published item each rebuilt guideline continues, by its new number (F34). Normally the one
+ * with the same number; when the numbers have moved, the one with the same title, so its id, and
+ * with it everyone's marks and notes, goes with the guideline and not with the number.
+ */
+function continuedItems(rebuiltList, publishedItems) {
+  const byTitle = new Map([...publishedItems.values()].map((item) => [item.t, item]));
+  const continued = new Map();
+  const taken = new Set();
+  const take = (rebuilt, item) => {
+    if (!item || taken.has(item) || continued.has(rebuilt.n)) return;
+    continued.set(rebuilt.n, item);
+    taken.add(item);
+  };
+  // Titles first: a number may now belong to another guideline.
+  rebuiltList.forEach((rebuilt) => take(rebuilt, byTitle.get(rebuilt.t)));
+  rebuiltList.forEach((rebuilt) => take(rebuilt, publishedItems.get(rebuilt.n)));
+  return continued;
+}
+
+/** An id for a new guideline that no other guideline has or had: a moved one keeps its old id. */
+function unusedId(number, usedIds) {
+  const id = guidelineId(number);
+  let unused = id;
+  for (let copy = 2; usedIds.has(unused); copy++) unused = `${id}-${copy}`;
+  return unused;
+}
+
 /** Section name of every published guideline number. */
 function sectionsByNumber(guidelineData) {
   const sectionOf = new Map();
@@ -54,24 +83,25 @@ function sectionsByNumber(guidelineData) {
 
 /**
  * Decides what one rebuilt guideline becomes. Takes the rebuilt guideline, its fingerprint, the
- * published item with its number (undefined for a new guideline) and the stored record as
- * { fingerprints, notExact (a Set) }. Returns { item, outcome, notExact, checkFormatting }:
+ * published item it continues (undefined for a new guideline), the stored record as
+ * { fingerprints, notExact (a Set) } and the ids in use. Returns { item, outcome, notExact, checkFormatting }:
  * outcome is 'unchanged', 'changed' or 'added', notExact says the kept published text differs
  * from the rebuilt version, and checkFormatting says the rebuilt layout is not proven exact.
  */
-function mergeOne(rebuilt, fingerprint, published, stored) {
-  if (published && stored.fingerprints[rebuilt.n] === fingerprint) {
+function mergeOne(rebuilt, fingerprint, published, stored, usedIds) {
+  const isSameNumber = published?.n === rebuilt.n;
+  if (isSameNumber && stored.fingerprints[rebuilt.n] === fingerprint) {
     // Unchanged in the PDF: keep the published text, even where the converter's version differs.
     const notExact = !isExactRebuild(published, rebuilt);
     return { item: published, outcome: 'unchanged', notExact, checkFormatting: false };
   }
   if (published) {
     // Changed in the PDF: take the rebuilt version. The id stays, so progress is kept.
-    const unproven = stored.notExact.has(rebuilt.n) || !stored.fingerprints[rebuilt.n];
+    const unproven = stored.notExact.has(published.n) || !stored.fingerprints[published.n];
     const item = itemFrom(published.id, rebuilt);
     return { item, outcome: 'changed', notExact: false, checkFormatting: unproven };
   }
-  const item = itemFrom(guidelineId(rebuilt.n), rebuilt);
+  const item = itemFrom(unusedId(rebuilt.n, usedIds), rebuilt);
   return { item, outcome: 'added', notExact: false, checkFormatting: true };
 }
 
@@ -87,13 +117,23 @@ function sectionsOf(guidelineData, placed) {
     .filter((section) => section.items.length > 0);
 }
 
+/** What changed in a guideline's number or title, for the report, or '' when neither did. */
+function nameChangeText(rebuilt, published) {
+  if (!published) return '';
+  if (published.n !== rebuilt.n) return `${rebuilt.n} ${rebuilt.t} (was ${published.n})`;
+  if (published.t !== rebuilt.t) return `${rebuilt.n} ${rebuilt.t} (was “${published.t}”)`;
+  return '';
+}
+
 /**
  * Merges rebuilt guidelines into the published content.
  * Takes the published guidelineData, the rebuilt guidelines in PDF order and the stored rebuild
  * record ({ fingerprints, notExact }, or null on the first run).
  * Returns { guidelineData, record, report } where report lists the guideline numbers that are
  * unchanged, changed, added, removed and "checkFormatting" (changed or new guidelines whose
- * rebuilt version replaces text the converter could not, or cannot be shown to, rebuild exactly).
+ * rebuilt version replaces text the converter could not, or cannot be shown to, rebuild exactly),
+ * numbersChanged (a dose or number differs, F16) and retitled (the number had another title, F34:
+ * "3.4 A (was 3.3)" when the guideline moved, "3.4 A (was “B”)" when only its title changed).
  */
 export function mergeRebuilt(guidelineData, rebuiltList, storedRecord) {
   const publishedItems = itemsByNumber(guidelineData);
@@ -102,7 +142,17 @@ export function mergeRebuilt(guidelineData, rebuiltList, storedRecord) {
     fingerprints: storedRecord ? storedRecord.fingerprints : {},
     notExact: new Set(storedRecord ? storedRecord.notExact : []),
   };
-  const report = { unchanged: [], changed: [], added: [], removed: [], checkFormatting: [] };
+  const report = {
+    unchanged: [],
+    changed: [],
+    added: [],
+    removed: [],
+    checkFormatting: [],
+    numbersChanged: [],
+    retitled: [],
+  };
+  const continued = continuedItems(rebuiltList, publishedItems);
+  const usedIds = new Set([...publishedItems.values()].map((item) => item.id));
   const fingerprints = {};
   const notExact = [];
   const placed = []; // { sectionName, item } in PDF order
@@ -113,17 +163,26 @@ export function mergeRebuilt(guidelineData, rebuiltList, storedRecord) {
   for (const rebuilt of rebuiltList) {
     const fingerprint = guidelineFingerprint(rebuilt);
     fingerprints[rebuilt.n] = fingerprint;
-    const merged = mergeOne(rebuilt, fingerprint, publishedItems.get(rebuilt.n), stored);
+    const published = continued.get(rebuilt.n);
+    const merged = mergeOne(rebuilt, fingerprint, published, stored, usedIds);
+    usedIds.add(merged.item.id);
     report[merged.outcome].push(rebuilt.n);
     if (merged.notExact) notExact.push(rebuilt.n);
     if (merged.checkFormatting) report.checkFormatting.push(rebuilt.n);
+    if (published && haveNumbersChanged(published, merged.item)) {
+      report.numbersChanged.push(rebuilt.n);
+    }
+    const nameChange = nameChangeText(rebuilt, published);
+    if (nameChange) report.retitled.push(nameChange);
     const sectionName = sectionOf.get(rebuilt.n) || previousSection;
     previousSection = sectionName;
     placed.push({ sectionName, item: merged.item });
   }
 
-  const rebuiltNumbers = new Set(rebuiltList.map((rebuilt) => rebuilt.n));
-  report.removed = [...publishedItems.keys()].filter((number) => !rebuiltNumbers.has(number));
+  const kept = new Set(continued.values());
+  report.removed = [...publishedItems.values()]
+    .filter((item) => !kept.has(item))
+    .map((item) => item.n);
   const sections = sectionsOf(guidelineData, placed);
   return { guidelineData: { sections }, record: { fingerprints, notExact }, report };
 }
@@ -185,6 +244,12 @@ export function mergeReport(report, titleOf) {
     'The converter rebuilt these; its layout is not proven exact for them, or they are new.',
     numberList(report.checkFormatting, titleOf),
     '',
+    '#### A dose or another number changed (read these against the PDF)',
+    numberList(report.numbersChanged, titleOf),
+    '',
+    '#### Renumbered or renamed (marks and notes stay with the guideline of the same title)',
+    report.retitled.length ? report.retitled.map((line) => `- ${line}`).join('\n') : 'None.',
+    '',
     '#### Changed (rebuilt from the PDF)',
     numberList(report.changed, titleOf),
     '',
@@ -214,6 +279,12 @@ export function updateHolds({ report, checkPassed, levelsBefore, levelsAfter }) 
   }
   // Owner, 8 Dec 2026: a removal also waits, in case it is a converter mistake.
   if (report.removed.length) holds.push(`Removed from the PDF: ${report.removed.join(', ')}.`);
+  // Owner, 23 Dec 2026 (F16): someone reads every changed dose or number before it is published.
+  if (report.numbersChanged.length) {
+    holds.push(`A dose or another number changed: ${report.numbersChanged.join(', ')}.`);
+  }
+  // F34: marks and notes must be on the right guideline.
+  if (report.retitled.length) holds.push(`Renumbered or renamed: ${report.retitled.join('; ')}.`);
   if (levelsBefore === null || levelsAfter === null) {
     holds.push('`scripts/practice-level-review.js` could not run.');
   } else if (levelsBefore !== levelsAfter) {

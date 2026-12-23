@@ -59,8 +59,8 @@
   as they are until the PDF changes them. A changed guideline takes the converter's version and
   keeps its id, so progress is kept; it is listed under "Check formatting" if it is new or one
   of the 5. New guidelines go into the section of the guideline before them in the PDF.
-  Removed ones are dropped: their progress stays in the database but is not shown, and a renumbered
-  guideline counts as one removed and one new.
+  Removed ones are dropped: their progress stays in the database but is not shown. A guideline
+  that takes another number keeps its id (found by its title), so marks and notes go with it.
 - After changing the converter, re-record the baseline from the PDF the content came from:
   `node scripts/build-guidelines.js path/to/EAS.pdf --baseline`. Otherwise every guideline looks
   changed on the next update.
@@ -98,3 +98,8 @@
   wide table says it can be swiped and keeps its first column in sight.
 - F38 (23 Dec 2026): "Update now" accepts files only from the internet, however slow, and keeps
   them before it reloads (`X-Internet-Only` in `sw.js`), so it cannot finish on the old copy.
+- F16 (owner, 23 Dec 2026: "a guideline update waits for the owner when any dose or number changed;
+  the rest publish themselves"): `scripts/changedNumbers.js` compares every number with the words
+  after it, anywhere but the version history. Editors' changes still publish themselves; each one
+  learners will see is posted on a GitHub issue, which emails the owner.
+- F34 (23 Dec 2026): an update that renumbers or renames a guideline waits for the owner.
