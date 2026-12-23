@@ -158,13 +158,22 @@ says it is done.
     (d) console.cloud.google.com › the app's project › Google Auth Platform › Branding: App name `Up to Scratch`, Save.
     After the release: Site URL to `https://uptoscratch.org.nz/`, then make the repo private (HO-F).
 54. Done 24 Dec 2026: the owner said yes to all three; all are live (8.7).
-55. Dose questions only you can judge (T2): (a) adenosine, calcium chloride, levetiracetam, lignocaine IO, rocuronium and IV
-    tranexamic acid are marked right only undiluted, but the guideline is silent (with item 44); (b) ketamine at 10 mg/ml for
-    disturbance, asthma, CPR movement and RSI: 14.23 gives that only for dissociation; (c) magnesium for asthma: "dilute to
-    10 ml (if required)", and the app marks undiluted wrong; (d) fentanyl for RSI: say on the question that 9.3 gives it only for
-    brain injury, suspected intracranial pathology or systolic over 150? (e) atropine for organophosphate poisoning: 5.7 gives
-    1.2 mg every five minutes, but the card shows only 14.7's 0.6 mg; (f) scenario Remutaka motorbike tells Paramedics to
-    consult about ketamine, which 1.1 already gives them for analgesia.
+55. Dose questions only you can judge (T2), asked in the chat of 24 Dec 2026; answer like "1A 2A 3A 4A 5A 6A":
+    1. Adenosine, calcium chloride, levetiracetam, lignocaine IO, rocuronium, IV tranexamic acid (guideline silent on dilution;
+    with item 44): A keep, only undiluted is right, with the note; B do not ask the preparation, say the ampoule strength and
+    ask only the amount; C undiluted for all but the ones the owner names.
+    2. Ketamine 10 mg/ml for disturbance, asthma, CPR movement, RSI (14.23 gives it only for dissociation): A keep, labelled
+    our own; B do not ask the preparation, say "drawn up at 10 mg/ml"; C take these doses out.
+    3. Magnesium for asthma ("dilute to a total of 10 ml ... (if required)"): A both right, with the guideline's line;
+    B keep, only diluted is right; C do not ask the preparation.
+    4. Fentanyl for RSI (9.3: only brain injury, suspected intracranial pathology or systolic over 150; withhold in shock):
+    A name one of these in the question and show the rule after; B only show the rule after; C leave it.
+    5. Atropine for organophosphate poisoning (5.7: 1.2 mg every five minutes): A add it to the quiz card and to Draw up the
+    dose; B the quiz card only; C leave it.
+    6. Remutaka motorbike, "Discuss when to consult about ketamine for the femur, and its risks." (1.1 lets Paramedics give it
+    for analgesia): A "Discuss when ketamine is right for the femur pain after an opiate, its dose and its risks.";
+    B "Discuss when to seek clinical advice about ketamine for the femur, and its risks, although you may give it for pain.";
+    C leave it.
 56. Before the move, tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
     down any patient details you logged on the preview, as they stay on the old address.
 
