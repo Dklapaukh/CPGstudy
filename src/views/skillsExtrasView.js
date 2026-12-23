@@ -16,7 +16,8 @@ import {
   percentOf,
   monthsBetween,
 } from '../skillsLog.js';
-import { logSettings, listedSkill, logEntries } from '../skillsLogState.js';
+import { isCheckConfirmed } from '../skillChecks.js';
+import { logSettings, listedSkill, logEntries, skillName } from '../skillsLogState.js';
 import { segmentHtml, segmentBarHtml } from './skillsView.js';
 import { settingsGroupHtml } from './settingsGroup.js';
 import { mentorLinks } from '../mentorEvents.js';
@@ -138,8 +139,9 @@ export function statsHtml(entries) {
 export function checkFooterHtml(draft) {
   if (!draft.entryId || draft.type === ENTRY_TYPE.SCENARIO || !draft.skills.length) return '';
   if (!state.isAccount) return '';
-  const confirmed = state.skillChecks && state.skillChecks[draft.entryId];
-  if (confirmed) return '<p class="skills-check">Confirmed by your mentor ✓</p>';
+  const entry = logEntries().find((candidate) => candidate.entryId === draft.entryId);
+  if (entry && isCheckConfirmed(state.skillChecks, entry, skillName))
+    return '<p class="skills-check">Confirmed by your mentor ✓</p>';
   const sent = draft.checkSent
     ? `<p class="skills-check">Sent to your mentor on ${new Date(
         draft.checkSent,

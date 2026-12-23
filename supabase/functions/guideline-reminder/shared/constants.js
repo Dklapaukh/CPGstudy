@@ -582,6 +582,18 @@ export const DEBRIEF_ENTRY_PREFIX = `${SKILL_LOG_ENTRY_PREFIX}d`;
 export const SKILLS_DEBRIEF_HASH = 'skills-debrief';
 // A Job's patient details stay on this phone only (SK-K), by account, never in the database.
 export const SKILL_PATIENTS_KEY = `${KEY_PREFIX}cpg-skill-patients-v1`;
+// Offers and answers about shared jobs not sent yet, by account (F35, sharedOutbox.js).
+export const SHARED_OUTBOX_KEY = `${KEY_PREFIX}cpg-shared-outbox-v1`;
+// A second tap this soon and this near (in px) is a double tap (F30, doubleTap.js), except on the
+// buttons people do tap quickly.
+export const SECOND_TAP_MS = 350;
+export const SECOND_TAP_DISTANCE = 30;
+export const REPEATED_TAP_ACTIONS = [
+  'skills-attempts',
+  'draw-up-less',
+  'draw-up-more',
+  'streak-demo-tap', // the demo's rat, which has a double tap of its own
+];
 // Half-written forms, by account, on this phone only (F11, keptDrafts.js).
 export const DRAFTS_KEY = `${KEY_PREFIX}cpg-half-written-v1`;
 export const KEEP_DRAFTS_AFTER_MS = 400;

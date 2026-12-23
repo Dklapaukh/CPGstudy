@@ -569,8 +569,8 @@ $$;
 
 -- The people the second-person search lists by name (SK-AS): your mentors and mentees, your
 -- manager or the people you manage, and everyone on your own shift colour (a team by colour that
--- keeps itself up to date). Until a team has a manager of its own the owner is it: the owner and
--- anyone in nobody's team find each other. Anyone else only by their whole email (below).
+-- keeps itself up to date). The owner is everyone's manager here: they find everyone, and everyone
+-- finds them (F6, owner 23 Dec 2026). Anyone else only by their whole email (below).
 create or replace function public.crew_people()
 returns table (person uuid, name text)
 language sql stable security definer set search_path = '' as $$
@@ -584,11 +584,7 @@ language sql stable security definer set search_path = '' as $$
          or (tm.member_id = auth.uid() and tm.manager_id = p.id))
     or private.shift_of(p.id) = private.shift_of(auth.uid())
     or exists (select 1 from public.roles r
-      where r.role = 'owner' and (
-        (r.user_id = auth.uid()
-          and not exists (select 1 from public.team_members tm where tm.member_id = p.id))
-        or (r.user_id = p.id
-          and not exists (select 1 from public.team_members tm where tm.member_id = auth.uid())))))
+      where r.role = 'owner' and r.user_id in (auth.uid(), p.id)))
   order by lower(p.name);
 $$;
 
@@ -742,10 +738,14 @@ $$;
 /* ---------- The shared mentoring space (feature 31) ---------- */
 
 -- Who wrote and last changed an item, and when, come from the database, not the app. An item
--- cannot be moved to another pair or kind.
+-- cannot be moved to another pair or kind. Only the mentor confirms a skill check or a debrief
+-- (F19): the mentee's own save never does, and a change of theirs takes the confirmation off.
 create or replace function private.mentoring_item_stamps() returns trigger
 language plpgsql set search_path = '' as $$
 begin
+  if new.kind in ('skill_check', 'debrief') and auth.uid() is distinct from new.mentor_id then
+    new.done := tg_op = 'UPDATE' and old.done and new.done and new.body = old.body;
+  end if;
   if tg_op = 'INSERT' then
     new.created_by := auth.uid();
     new.created_at := now();
@@ -1015,8 +1015,80 @@ language sql stable security definer set search_path = '' as $$
     e.t
   from public.entries e
   join public.profiles p on p.id = e.user_id
-  where e.user_id <> auth.uid() and private.can_view(e.user_id);
+  where e.user_id <> auth.uid() and private.can_view(e.user_id) and e.id not like 'skill-log-%'
+  union all
+  -- Nothing of the Skill tracker but when it was last used, so "Last active" stays right (F20).
+  select e.user_id, max(p.name), 'last-active', 'i', '', max(e.t)
+  from public.entries e
+  join public.profiles p on p.id = e.user_id
+  where e.user_id <> auth.uid() and private.can_view(e.user_id) and e.id like 'skill-log-%'
+  group by e.user_id;
 $$;
+
+/* ---------- Limits (F24) ---------- */
+
+-- Far above any real use, so one account cannot fill the database. Counted once per save, for the
+-- rows just added: { table, whose rows, how many }. Phones with a reminder are not refused: the
+-- oldest beyond ten is forgotten, as it is a browser no longer used.
+create or replace function private.limit_rows() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  owner_column text := tg_argv[0];
+  most int := tg_argv[1]::int;
+  is_over boolean;
+begin
+  execute format(
+    'select exists (select 1 from (select distinct %1$I as who from added) a
+      where (select count(*) from %2$I.%3$I t where t.%1$I = a.who) > %4$s)',
+    owner_column, tg_table_schema, tg_table_name, most) into is_over;
+  if is_over then
+    raise exception 'Too many saved in %', tg_table_name using errcode = '54000';
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists limit_entries on public.entries;
+create trigger limit_entries after insert on public.entries referencing new table as added
+  for each statement execute function private.limit_rows('user_id', '20000');
+drop trigger if exists limit_shared_jobs on public.shared_jobs;
+create trigger limit_shared_jobs after insert on public.shared_jobs referencing new table as added
+  for each statement execute function private.limit_rows('from_id', '10000');
+drop trigger if exists limit_custom_scenarios on public.custom_scenarios;
+create trigger limit_custom_scenarios after insert on public.custom_scenarios
+  referencing new table as added
+  for each statement execute function private.limit_rows('author_id', '500');
+drop trigger if exists limit_mentoring_items on public.mentoring_items;
+create trigger limit_mentoring_items after insert on public.mentoring_items
+  referencing new table as added
+  for each statement execute function private.limit_rows('mentor_id', '20000');
+
+create or replace function private.keep_newest_phones() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.push_subscriptions s where s.user_id = new.user_id and s.endpoint in (
+    select o.endpoint from public.push_subscriptions o where o.user_id = new.user_id
+    order by (o.endpoint = new.endpoint) desc, o.created_at desc offset 10);
+  return null;
+end;
+$$;
+drop trigger if exists keep_newest_phones on public.push_subscriptions;
+create trigger keep_newest_phones after insert on public.push_subscriptions
+  for each row execute function private.keep_newest_phones();
+
+-- Offers one person may have waiting for another: more than this is not real use.
+create or replace function private.limit_waiting_offers() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if (select count(*) from public.shared_jobs j where j.from_id = new.from_id
+      and j.to_id = new.to_id and j.status = 'waiting') > 100 then
+    raise exception 'Too many jobs waiting for this person' using errcode = '54000';
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists limit_waiting_offers on public.shared_jobs;
+create trigger limit_waiting_offers after insert on public.shared_jobs
+  for each row execute function private.limit_waiting_offers();
 
 /* ---------- Row level security: who may read and change what ---------- */
 

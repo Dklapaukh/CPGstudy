@@ -563,19 +563,81 @@ for (const [who, note] of [
 for (const who of ['green1', 'brown', 'custom', 'cleared', 'ed']) {
   crew[who] = (await as(who, 'select name from crew_people()')).map((row) => row.name);
 }
-assert.deepEqual(crew.green1, ['Eve', 'green2'], 'your colour, and the owner while in no team');
+assert.deepEqual(crew.green1, ['Eve', 'green2'], 'your colour, and the owner');
 assert.deepEqual(crew.brown, ['Eve'], 'nobody of another colour');
 assert.deepEqual(crew.custom, ['Eve'], 'no colour matches nobody');
 assert.deepEqual(crew.cleared, ['Eve'], 'an emptied note is no error');
-assert.ok(crew.ed.includes('custom') && crew.ed.includes('brown'), 'the owner: anyone in no team');
+assert.ok(crew.ed.includes('custom') && crew.ed.includes('brown'), 'the owner finds everyone');
 await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.green1]);
 await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.brown]);
 assert.deepEqual(
   (await as('green1', 'select name from crew_people()')).map((row) => row.name),
-  ['green2', 'Mia'],
-  'their own manager instead of the owner, and not the manager’s people of another colour',
+  ['Eve', 'green2', 'Mia'],
+  'their own manager and the owner, and not the manager’s people of another colour (F6)',
 );
 await fails(null, 'select * from crew_people()');
 await fails('ann', 'select private.shift_of($1)', [ids.green1]);
+assert.ok(
+  (await as('ed', 'select name from crew_people()')).some((row) => row.name === 'green1'),
+  'the owner finds those in a team too (F6)',
+);
+
+// Only the mentor confirms (F19): green1 mentors green2
+await db.query('insert into mentor_links (mentor_id, mentee_id) values ($1, $2)', [
+  ids.green1,
+  ids.green2,
+]);
+const addCheck = (kind) =>
+  as(
+    'green2',
+    `insert into mentoring_items (mentor_id, mentee_id, kind, body, done)
+     values ($1, $2, $3, '{"a":1}', true) returning id, done`,
+    [ids.green1, ids.green2, kind],
+  );
+for (const kind of ['skill_check', 'debrief']) {
+  const [item] = await addCheck(kind);
+  assert.equal(item.done, false, 'a mentee cannot add one confirmed');
+  const save = async (who, fields) =>
+    (
+      await as(who, `update mentoring_items set ${fields} where id = $1 returning done`, [item.id])
+    )[0].done;
+  assert.equal(await save('green2', 'done = true'), false, 'nor confirm it later');
+  assert.equal(await save('green1', 'done = true'), true, 'the mentor can');
+  assert.equal(await save('green2', 'done = true'), true, 'saved again unchanged, it stays');
+  assert.equal(await save('green2', `body = '{"a":2}'`), false, 'changed, it is not confirmed');
+}
+
+// The Skill tracker is not in others' numbers, but for when it was last used (F20)
+await as(
+  'green2',
+  `insert into entries (id, n, t) values ('skill-log-a', 'x', 5), ('skill-log-b', 'y', 9)`,
+);
+const tracked = await as('green1', `select id, n, t from viewer_entries() where user_id = $1`, [
+  ids.green2,
+]);
+assert.ok(!tracked.some((row) => row.id.startsWith('skill-log-')));
+assert.deepEqual(
+  tracked.filter((row) => row.id === 'last-active').map((row) => [row.n, Number(row.t)]),
+  [['', 9]],
+);
+
+// Limits (F24): the oldest phones go, and too many of anything is refused
+await as(
+  'brown',
+  `insert into push_subscriptions (endpoint, p256dh, auth, created_at)
+   select 'https://push.test/' || i, 'p', 'a', now() - i * interval '1 day'
+   from generate_series(1, 12) i`,
+);
+const phones = await as('brown', 'select endpoint from push_subscriptions');
+assert.equal(phones.length, 10);
+assert.ok(!phones.some((row) => row.endpoint.endsWith('/12')), 'the oldest is gone');
+await fails(
+  'brown',
+  `insert into entries (id, n, t) select 'x-' || i, '', 1 from generate_series(1, 20001) i`,
+);
+await as(
+  'brown',
+  `insert into entries (id, n, t) select 'x-' || i, '', 1 from generate_series(1, 50) i`,
+);
 
 console.log('schema checks passed');

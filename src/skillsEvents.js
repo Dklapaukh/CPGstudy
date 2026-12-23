@@ -41,7 +41,8 @@ import {
   openOffer,
   answerOffer,
 } from './sharedJobsState.js';
-import { identifierReason, levelName, isListOpen } from './skillsLog.js';
+import { checkBody } from './skillChecks.js';
+import { identifierReason, isListOpen } from './skillsLog.js';
 import {
   ME,
   PART,
@@ -89,7 +90,6 @@ import {
   CHILD_BAND,
   IDENTIFIER_QUESTION,
   ENTRY_CHANGED_QUESTION,
-  ENTRY_TYPE_NAMES,
   DEBRIEF_DELETE_QUESTION,
 } from './constants.js';
 
@@ -389,6 +389,14 @@ const typedTexts = (draft) => [
   ...(draft.type === ENTRY_TYPE.JOB ? draft.debriefNotes.map((note) => note.text) : []),
 ];
 
+/** Greys the buttons matching `selector` and says what is happening, until the form is drawn again. */
+function showWorking(selector, text) {
+  document.querySelectorAll(selector).forEach((button) => {
+    button.disabled = true;
+    button.textContent = text;
+  });
+}
+
 /** The line after a save: it says "Saved." only when this phone kept it (F31). */
 function savedText(missed) {
   const saved = isPhoneFull()
@@ -405,7 +413,17 @@ function savedText(missed) {
  */
 async function saveEntry() {
   const draft = state.skillDraft;
-  if (!draft) return;
+  if (!draft || draft.isSaving) return; // saved once, however often it is tapped (F30)
+  draft.isSaving = true;
+  try {
+    await checkAndSave(draft);
+  } finally {
+    draft.isSaving = false;
+  }
+}
+
+/** The checks before saving, then the save itself; stops with a message on the form when it can't. */
+async function checkAndSave(draft) {
   if (!draftHasContent(draft)) {
     draft.message =
       draft.type === ENTRY_TYPE.JOB
@@ -449,6 +467,7 @@ async function saveEntry() {
 async function saveOpenDebrief(draft) {
   const from = draft.debrief.from;
   draft.message = '';
+  showWorking('[data-action="skills-save"]', 'Saving…');
   let missed;
   try {
     missed = await saveDebrief();
@@ -587,38 +606,21 @@ const changeDoer = (change) =>
 
 /* ---------- Ask your mentor to confirm (SK-AE) ---------- */
 
-/** What a skill check shares: the date, type and each skill; never the patient. */
-function checkBody(entry) {
-  const date = new Date(entry.at);
-  const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
-    date.getDate(),
-  ).padStart(2, '0')}`;
-  return {
-    entryId: entry.entryId,
-    date: day,
-    type: ENTRY_TYPE_NAMES[entry.type].tab,
-    skills: entry.skills.map((item) => ({
-      name: skillName(item),
-      level: levelName(item.level),
-      attempts: item.attempts,
-      success: Boolean(item.success),
-    })),
-  };
-}
-
 /** Sends the open entry to `mentor`, then says so on the form. */
 async function sendCheck(mentor) {
   const draft = state.skillDraft;
   const entry = logEntries().find((candidate) => candidate.entryId === draft.entryId);
-  if (!entry) return;
-  draft.message = '';
+  if (!entry || draft.isSending) return; // one request, however often it is tapped (F30)
+  Object.assign(draft, { message: '', isSending: true });
+  showWorking('[data-action^="skills-check"]', 'Sending…');
   try {
-    await sendSkillCheck(mentor, checkBody(entry));
+    await sendSkillCheck(mentor, checkBody(entry, skillName));
   } catch (error) {
-    draft.message = skillCheckFailure(error);
+    Object.assign(draft, { message: skillCheckFailure(error), isSending: false });
     renderSkillForm();
     return;
   }
+  draft.isSending = false;
   const time = Date.now();
   markCheckSent(entry.entryId, time);
   const openedNote = state.entries[entry.entryId].n; // changed here, not elsewhere

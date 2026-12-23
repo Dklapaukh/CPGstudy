@@ -60,6 +60,7 @@ const items = [
     updated_by: DANA,
   },
 ];
+let isReplyLost = false; // the item is saved, but the phone never hears so
 const itemRequests = [];
 const shareRequests = []; // share_job calls: none for a debrief with a mentor
 const learnRequests = []; // add_to_learn calls (AC-H)
@@ -86,6 +87,7 @@ function answer(path, options) {
   itemRequests.push({ path, method, body });
   const id = new URLSearchParams(path.split('?')[1]).get('id');
   const found = id && items.find((item) => `eq.${item.id}` === id);
+  if (method === 'POST' && items.some((item) => item.id === body.id)) return reply(409, {});
   if (method === 'POST') items.push({ ...body, created_by: KIM.userId, updated_by: KIM.userId });
   else if (method === 'PATCH') Object.assign(found, body, { updated_by: KIM.userId });
   else if (method === 'DELETE') items.splice(items.indexOf(found), 1);
@@ -94,6 +96,7 @@ function answer(path, options) {
     const offset = Number(new URLSearchParams(path.split('?')[1]).get('offset') || 0);
     return reply(200, offset ? [] : items.filter((item) => kind.includes(item.kind)));
   }
+  if (method === 'POST' && isReplyLost) throw new TypeError('Failed to fetch');
   return reply(201, null);
 }
 
@@ -350,4 +353,22 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   assert.deepEqual(shareRequests, [], 'straight into both logs, not offered as well');
   assert.match($('.skills-message').textContent, /Saved/, 'back on the Skills home');
   assert.match($('.skills-entry').textContent, /Debrief with Dana/);
+});
+
+test('one debrief is saved for two taps, or when the first reply is lost (F30)', async () => {
+  const before = items.length;
+  const { openDebrief, saveDebrief } = await import('../src/debriefState.js');
+  assert.equal(await openDebrief(`skills-debrief/new/${DANA}:${KIM.userId}`), '');
+  location.hash = 'skills-log';
+  await sleep(40);
+  typeInto($('[data-skills-text="debrief-note"]'), 'Good teamwork');
+  isReplyLost = true;
+  await assert.rejects(saveDebrief());
+  isReplyLost = false;
+  const save = $('[data-action="skills-save"]');
+  click(save);
+  assert.equal(save.textContent, 'Saving…');
+  click(save);
+  await sleep(80);
+  assert.equal(items.length, before + 1);
 });

@@ -24,6 +24,8 @@ import {
   FAVOURITES_AFTER_JOBS,
 } from './constants.js';
 
+// The first half of an emoji cut in two, which the database refuses.
+const HALF_A_LETTER = /[\ud800-\udbff]$/;
 const TYPES = Object.values(ENTRY_TYPE);
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_DAYS = 7;
@@ -35,7 +37,10 @@ const PROMPT_SEPARATOR = ' – ';
 const MAX_LEARN_IDS = 30;
 
 /** Free text cut to the most an entry keeps. */
-export const shortText = (text) => String(text || '').slice(0, MAX_SKILL_LOG_TEXT);
+export const shortText = (text) =>
+  String(text || '')
+    .slice(0, MAX_SKILL_LOG_TEXT)
+    .replace(HALF_A_LETTER, '');
 
 /** A new entry's id: the prefix, the time and four random letters, under the 40-character limit. */
 export function newEntryId(now, random) {
@@ -135,6 +140,13 @@ const syncedMedicine = (medicine) => ({
   ...(medicine.note ? { note: shortText(medicine.note) } : {}),
 });
 
+// An entry may hold what someone else's app wrote (a shared job, a debrief), so each part is
+// checked and a bad one left out: it must never stop the Skills tab opening (F5).
+const partsOf = (list) =>
+  (Array.isArray(list) ? list : []).filter((part) => part && typeof part === 'object');
+const isSkill = (skill) =>
+  Boolean(skill) && [skill.id, skill.name].some((text) => typeof text === 'string' && text.trim());
+
 /** An entry's note read back, or null when it is empty (deleted) or not a skills-log entry. */
 export function parseRecord(note) {
   if (!note) return null;
@@ -142,9 +154,11 @@ export function parseRecord(note) {
     const record = JSON.parse(note);
     if (!record || !TYPES.includes(record.type) || !Array.isArray(record.skills)) return null;
     return {
-      meds: [],
-      guidelines: [],
       ...record,
+      at: Number.isFinite(record.at) ? record.at : 0,
+      skills: record.skills.filter(isSkill),
+      meds: partsOf(record.meds).filter((medicine) => typeof medicine.medicine === 'string'),
+      guidelines: partsOf(record.guidelines).filter(({ id }) => typeof id === 'string'),
       learn: learnIds(record.learn),
       people: peopleFrom(record.people, record.partner),
     };

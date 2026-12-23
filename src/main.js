@@ -6,6 +6,7 @@
  */
 import { state, restoreSession, hasSignedInBefore, takeOtherWindowsWork } from './state.js';
 import { listenForFullPhone } from './phoneStorage.js';
+import { ignoreSecondTaps } from './doubleTap.js';
 import { drawSaveWarning } from './saveWarning.js';
 import { keepDrafts } from './keptDrafts.js';
 import { setSyncHandlers, syncNow, updateSyncStatus } from './sync.js';
@@ -53,6 +54,7 @@ function startApp() {
   // The Skills tab's dot: a debrief waiting for this person's patient details (SK-AK), or a job
   // someone logged with them waiting to be added (owner, 21 Dec 2026).
   setSkillsNews(() => debriefsNeedingPatient().length > 0 || waitingJobs().length > 0);
+  ignoreSecondTaps(document); // first, so nothing else hears them
   attachEventListeners();
   listenForPasswordToggles();
 
@@ -75,6 +77,7 @@ function startApp() {
   window.addEventListener('online', () => {
     state.lastSyncFailed = false;
     syncNow();
+    if (state.screen === SCREEN.TRACKER) syncSharedJobs(redrawAfterDebriefs); // offers that waited (F35)
   });
   window.addEventListener('offline', updateSyncStatus);
   window.addEventListener('storage', followOtherWindow);

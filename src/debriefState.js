@@ -57,6 +57,7 @@ const LINKS_ADDRESS = 'rpc/my_mentor_links?select=person,name,relation&order=nam
 const ITEM_FIELDS = 'id,kind,mentor_id,mentee_id,body,done,created_by,updated_by,updated_at';
 // Coming back to the Skills home reads the debriefs again, at most this often.
 const RESYNC_AFTER_MS = 60 * 1000;
+const ALREADY_THERE_STATUS = 409; // the database has a row with this id
 const UNNAMED = 'your mentoring partner';
 
 export const DEBRIEF_MESSAGES = {
@@ -266,9 +267,15 @@ export async function saveDebrief() {
   const { body, changed } = draftBody(draft);
   let item = debrief.item;
   if (!item) {
-    const id = crypto.randomUUID();
-    const row = { id, mentor_id: debrief.mentorId, mentee_id: debrief.menteeId, kind: 'debrief' };
-    await changeRows('mentoring_items', 'POST', { ...row, body, done: isMentor }, false, me);
+    // One id for as long as the form is open: sent again after a lost reply, it is still one (F30).
+    debrief.newId = debrief.newId || crypto.randomUUID();
+    const row = {
+      id: debrief.newId,
+      mentor_id: debrief.mentorId,
+      mentee_id: debrief.menteeId,
+      kind: 'debrief',
+    };
+    await addOrChangeItem({ ...row, body, done: isMentor }, me);
     item = { ...row, body, done: isMentor, created_by: me, updated_by: me };
   } else if (changed || (isMentor && !debrief.confirmed)) {
     await changeItemIfSame(item, { body, done: isMentor }, me);
@@ -281,6 +288,17 @@ export async function saveDebrief() {
   const missed = addNewToLearn(draft);
   state.skillDraft = null;
   return missed;
+}
+
+/** Adds the mentoring item `row`, or changes it when an earlier try did reach the database. */
+async function addOrChangeItem(row, me) {
+  try {
+    await changeRows('mentoring_items', 'POST', row, false, me);
+  } catch (error) {
+    if (error.status !== ALREADY_THERE_STATUS) throw error;
+    const { body, done } = row;
+    await changeRows(itemAddress(row.id), 'PATCH', { body, done }, false, me);
+  }
 }
 
 /** Deletes the open debrief for both people, and this person's entry made from it. */

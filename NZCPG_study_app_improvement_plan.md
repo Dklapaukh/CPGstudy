@@ -638,7 +638,10 @@ everything now".
 - Group 1 (F1, F2, F3, F15, F38) and group 2 (F16, F34): live 23 Dec 2026, with the owner's yes.
 - Group 3 (F29, the shared save function, F13, F37, F36, F33, F11, F31, F32, F10, F12): on `dev` 23 Dec 2026, each with a
   test (`tests/savedData.test.js`, `tests/entryMerge.test.js`).
-- Next: group 4 (sharing and the database), after a locked safety copy.
+- Group 4 (F5, F6, F19, F20, F35, F30, F24): on `dev` 23 Dec 2026, each with a test. The database part is in
+  `supabase/schema.sql` and passes `npm run check:schema`; it goes on the live database once the owner says yes, after a
+  locked safety copy. F5: "Share with" was already escaped where it is drawn; the line "… logged this job with you" was not.
+- Next: group 5 (screens).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
 

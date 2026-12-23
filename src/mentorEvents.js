@@ -5,6 +5,7 @@
  * Only for Supabase accounts. Holds its own small state, kept per account while the app is open.
  * Depends on state.js, supabaseData.js, logic.js, views/settingsGroup.js and constants.js.
  */
+import { confirmedChecks } from './skillChecks.js';
 import { settingsGroupHtml } from './views/settingsGroup.js';
 import { state } from './state.js';
 import {
@@ -200,21 +201,17 @@ export function sendSkillCheck(mentor, body) {
 }
 
 /**
- * The account's skill checks, { entryId: confirmed }, newest answer winning (SK-AE). Resolves
+ * What the account's mentors confirmed, { entryId: what was confirmed } (SK-AE, F19). Resolves
  * {} when they can't be read: the entries then show only "Sent".
  */
 export async function readSkillChecks() {
   const me = state.trackerKey;
   try {
     const rows = await readAllRows(
-      `mentoring_items?select=body,done,updated_at&kind=eq.skill_check&mentee_id=eq.${encodeURIComponent(me)}&order=updated_at`,
+      `mentoring_items?select=body,done,mentor_id,updated_by,updated_at&kind=eq.skill_check&mentee_id=eq.${encodeURIComponent(me)}&order=updated_at`,
       me,
     );
-    return Object.fromEntries(
-      rows
-        .filter((row) => row.body && typeof row.body.entryId === 'string')
-        .map((row) => [row.body.entryId, Boolean(row.done)]),
-    );
+    return confirmedChecks(rows);
   } catch {
     return {};
   }

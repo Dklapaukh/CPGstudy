@@ -176,7 +176,8 @@ const sendEntries = (changes, userId) =>
     body: changes.map(({ id, s, n, t }) => ({ id, s, n, t })),
   });
 
-const isRefusedForGood = (error) =>
+/** True for a refusal that sending the same thing again can't change. */
+export const isRefusedForGood = (error) =>
   error instanceof DatabaseRefusedError && REFUSED_FOR_GOOD_STATUSES.includes(error.status);
 
 /**

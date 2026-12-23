@@ -8,6 +8,7 @@
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { guidelines, guidelineById } from '../guidelines.js';
+import { isCheckConfirmed } from '../skillChecks.js';
 import { skillActivity, timeAgo, isListOpen, matchingEntries, wasOffered } from '../skillsLog.js';
 import { ME, PART, partOf, hasAccount, canHavePeople } from '../skillPeople.js';
 import { checkFooterHtml } from './skillsExtrasView.js';
@@ -170,7 +171,7 @@ export function entryRowHtml(entry) {
     .map(skillName)
     .concat(entry.meds.map((medicine) => medicine.medicine));
   const confirmed =
-    (state.skillChecks && state.skillChecks[entry.entryId]) ||
+    isCheckConfirmed(state.skillChecks, entry, skillName) ||
     Boolean(entry.debrief && entry.debrief.confirmed);
   let check = '';
   if (confirmed) check = '<small class="skills-check">Confirmed by your mentor ✓</small>';
@@ -411,7 +412,8 @@ function peopleNote(draft) {
     return 'Saved for both of you: it goes into both skills logs and Mentoring › Debriefs. Each of you adds the patient details on your own phone.';
   }
   const writer = draft.people.find((person) => person.from);
-  if (writer) return `${writer.name || 'Someone'} logged this ${nounOf(draft)} with you.`;
+  if (writer)
+    return `${escapeHtml(writer.name || 'Someone')} logged this ${nounOf(draft)} with you.`;
   if (!draft.people.some(hasAccount)) return '';
   return 'When you save, those with an account are asked to add it to their own log.';
 }

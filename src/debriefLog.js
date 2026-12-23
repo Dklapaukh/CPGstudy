@@ -192,7 +192,7 @@ export function entryFromDebrief(item, me) {
     type: ENTRY_TYPE.JOB,
     at: timeOf(item),
     crew: log.onCare === side ? 'oncare' : 'offsider',
-    skills: log.skills.map((skill) => entrySkill(debriefSkill(skill), side)),
+    skills: log.skills.filter(Boolean).map((skill) => entrySkill(debriefSkill(skill), side)),
     meds: Array.isArray(log.meds) ? log.meds : [],
     guidelines: Array.isArray(log.guidelines) ? log.guidelines : [],
     debrief: {

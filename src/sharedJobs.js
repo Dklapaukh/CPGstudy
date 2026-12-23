@@ -15,10 +15,18 @@ import {
   peopleFrom,
   canHavePeople,
 } from './skillPeople.js';
-import { ENTRY_TYPE, SIMULATION_SETTINGS, MAX_SKILL_LOG_NOTES } from './constants.js';
+import {
+  ENTRY_TYPE,
+  SIMULATION_SETTINGS,
+  MAX_SKILL_LOG_NOTES,
+  SKILL_LOG_VERSION,
+} from './constants.js';
 
 // Joins an entry's id and a person's part, to offer one entry to several people (SK-AW).
 const OFFER_JOIN = '~';
+// A skill's, medicine's or guideline's id, and the most of each one job can have.
+const ID = /^[A-Za-z0-9_.-]{1,60}$/;
+const MAX_SHARED_PARTS = 40;
 const HASH_START = 5381;
 const HASH_STEP = 33;
 // An email address as typed in the second-person search: something@something.something.
@@ -96,7 +104,7 @@ export function copyFor(record, writer, reader) {
 
 /** A skill from someone else's copy, checked: its name and note cut to fit, its people known. */
 function cleanSkill(skill, people) {
-  const known = typeof skill.id === 'string' && skill.id;
+  const known = typeof skill.id === 'string' && ID.test(skill.id);
   const { doers, witnesses } = skill;
   return skillFor(
     {
@@ -109,6 +117,23 @@ function cleanSkill(skill, people) {
   );
 }
 
+/** A medicine from someone else's copy, checked: only its own fields, as text cut to fit. */
+const cleanMedicine = (medicine) => ({
+  card: shortText(medicine.card),
+  medicineId: ID.test(medicine.medicineId) ? medicine.medicineId : '',
+  medicine: shortText(medicine.medicine),
+  indication: shortText(medicine.indication),
+  ...(ID.test(medicine.guideline) ? { guideline: medicine.guideline } : {}),
+  ...(medicine.note ? { note: shortText(medicine.note) } : {}),
+});
+
+/** A guideline used, from someone else's copy, checked. */
+const cleanGuideline = ({ id, deviated, why }) => ({
+  id,
+  deviated: deviated === true,
+  why: shortText(why),
+});
+
 /**
  * A shared job's body read back as a Job or Simulation record to open in the form, or null when it is not one.
  * It was written by someone else's app, so every part is checked.
@@ -120,18 +145,22 @@ export function recordFromShared(body) {
     String(value || '')
       .trim()
       .slice(0, MAX_SKILL_LOG_NOTES);
+  if (!record.at) return null;
   const { people, skills } = peopleForForm(record);
   return {
-    v: record.v,
+    v: SKILL_LOG_VERSION,
     type: record.type,
     at: record.at,
     crew: record.crew === 'offsider' ? 'offsider' : 'oncare',
     setting: SIMULATION_SETTINGS.some(({ id }) => id === record.setting) ? record.setting : '',
     people: peopleFrom(people),
-    skills: skills.map((skill) => cleanSkill(skill, people)),
-    meds: Array.isArray(record.meds) ? record.meds : [],
-    guidelines: Array.isArray(record.guidelines) ? record.guidelines : [],
-    learn: record.learn,
+    skills: skills.slice(0, MAX_SHARED_PARTS).map((skill) => cleanSkill(skill, people)),
+    meds: record.meds.slice(0, MAX_SHARED_PARTS).map(cleanMedicine),
+    guidelines: record.guidelines
+      .slice(0, MAX_SHARED_PARTS)
+      .filter(({ id }) => ID.test(id))
+      .map(cleanGuideline),
+    learn: record.learn.filter((id) => ID.test(id)),
     notes: text(record.notes),
     lesson: text(record.lesson),
     debriefNotes: cleanDebriefNotes(record.debriefNotes),

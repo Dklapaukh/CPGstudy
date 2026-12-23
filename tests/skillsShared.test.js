@@ -42,6 +42,7 @@ const offers = [
     },
   },
 ];
+let isSharingDown = false; // the shared-job functions out of reach, as with no signal
 const calls = []; // every database function called: [name, arguments]
 
 /** The fake Supabase: Alex's account, the people to find and the shared-job functions. */
@@ -51,6 +52,7 @@ function answer(path, options) {
     : '';
   if (!name) return accounts.answer(path, options);
   const args = options.body ? JSON.parse(options.body) : {};
+  if (isSharingDown && /shared_job|share_job/.test(name)) throw new TypeError('Failed to fetch');
   calls.push([name, args]);
   if (name === 'crew_people') return reply(200, [{ person: 'user-kim', name: 'Kim' }]);
   if (name === 'crew_person_by_email') {
@@ -237,4 +239,84 @@ test('a debrief of your own, with nobody else on it, is enough to save a Job (SK
     'open, as it has notes',
   );
   assert.equal($$('[data-skills-text="debrief-note"]').length, 3);
+});
+
+/** An offer from someone whose name holds markup, as a changed app could send. */
+const hostileOffer = (id) => ({
+  id,
+  from_name: '<img src=x class=bad>',
+  body: {
+    v: 1,
+    type: 'job',
+    at: Date.now(),
+    crew: 'oncare',
+    skills: [null, { id: 'iv', attempts: 1, success: true }],
+    meds: [{ medicine: '<img src=x class=bad>' }],
+    guidelines: 'none',
+    people: [{ id: 'user-x', name: '<img src=x class=bad>', from: true }],
+  },
+});
+
+/** Reads the offers again, as coming back to the app a minute later does. */
+async function readOffersAgain() {
+  const { syncSharedJobs } = await import('../src/sharedJobsState.js');
+  const realNow = Date.now;
+  Date.now = () => realNow() + 120000;
+  await syncSharedJobs(() => {});
+  Date.now = realNow;
+  location.hash = 'settings';
+  await sleep(40);
+  location.hash = 'skills';
+  await sleep(60);
+}
+
+test('names and texts from another person are never read as markup, and a bad part is left out (F5)', async () => {
+  offers.push(hostileOffer('offer-bad'));
+  await readOffersAgain();
+  assert.match($('.skills-debrief-ask').textContent, /<img src=x class=bad> logged a/);
+  await tap(withText('.skills-debrief-ask button', 'Check and add'), 60);
+  assert.equal($('.bad'), null, 'the form shows the name as text');
+  assert.match(
+    $('.skills-people').parentElement.textContent,
+    /class=bad> logged this job with you/,
+  );
+  await tap($('[data-action="skills-debrief-open"]'));
+  assert.equal($('.bad'), null);
+  const { state } = await import('../src/state.js');
+  // The same name on a job of your own, where the debrief can be shared with them.
+  state.skillDraft.people = [{ id: 'user-x', name: '<img src=x class=bad>' }];
+  await tap($('[data-action="skills-debrief-open"]'));
+  await tap($('[data-action="skills-debrief-open"]'));
+  assert.match($('[data-action="skills-debriefing"]').textContent, /Share with <img/);
+  assert.equal($('.bad'), null);
+});
+
+test('no signal: an answer and an offer wait on the phone, and are sent once each (F35)', async () => {
+  const { state } = await import('../src/state.js');
+  state.skillDraft = null;
+  await readOffersAgain();
+  isSharingDown = true;
+  const answered = callsOf('answer_shared_job').length;
+  await tap(withText('.skills-debrief-ask button', 'Check and add'), 60);
+  await tap($('[data-action="skills-save"]'), 80);
+  const { offerSavedJob, waitingJobs } = await import('../src/sharedJobsState.js');
+  const { lastSavedEntry } = await import('../src/skillsLogState.js');
+  const { entryId } = lastSavedEntry();
+  assert.match(entryId, /^skill-log-oofferbad$/, 'its id comes from the offer');
+  assert.deepEqual(waitingJobs(), [], 'not offered again meanwhile');
+  const record = { v: 1, type: 'job', at: 5, skills: [], meds: [], guidelines: [] };
+  const people = [{ id: 'user-kim', name: 'Kim' }];
+  const problem = await offerSavedJob({
+    entryId: 'skill-log-own',
+    record: { ...record, people },
+    before: [],
+  });
+  assert.match(problem, /couldn’t reach Kim yet: it goes to them once there is signal/);
+  const offered = callsOf('share_job').length;
+  isSharingDown = false;
+  await readOffersAgain();
+  await readOffersAgain();
+  assert.equal(callsOf('answer_shared_job').length, answered + 1);
+  assert.equal(callsOf('share_job').length, offered + 1);
+  assert.equal(callsOf('share_job').at(-1).person, 'user-kim');
 });

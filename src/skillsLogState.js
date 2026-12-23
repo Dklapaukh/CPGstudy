@@ -497,7 +497,7 @@ export function tooLongText(draft, length = JSON.stringify(draftRecord(draft)).l
  */
 export function saveDraft() {
   const draft = state.skillDraft;
-  const entryId = draft.entryId || newEntryId(Date.now(), Math.random);
+  const entryId = draft.entryId || draft.offeredEntryId || newEntryId(Date.now(), Math.random);
   const record = draftRecord(draft);
   writeEntry(entryId, JSON.stringify(record));
   savePatient(entryId, draft.type === ENTRY_TYPE.JOB ? { ...draft.patient } : null);

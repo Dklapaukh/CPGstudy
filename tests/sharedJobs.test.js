@@ -110,8 +110,42 @@ test('a copy coming back is checked before it opens in the form', () => {
     null,
     'only a Job or Simulation',
   );
-  assert.equal(recordFromShared({ type: 'sim', skills: [], setting: 'the moon' }).setting, '');
+  assert.equal(
+    recordFromShared({ type: 'sim', at: 5, skills: [], setting: 'the moon' }).setting,
+    '',
+  );
+  assert.equal(recordFromShared({ type: 'job', skills: [] }), null, 'a job has a time');
   assert.equal(recordFromShared(null), null);
+});
+
+test('a bad part of a shared job is left out, and the rest still opens (F5)', () => {
+  const record = recordFromShared({
+    v: 1,
+    type: 'job',
+    at: 5,
+    skills: [
+      null,
+      'iv',
+      {},
+      { name: 7 },
+      { id: 'iv', doers: 'all' },
+      { id: '<b>', name: 'Splint' },
+    ],
+    meds: [null, { medicine: 9 }, { medicine: 'Adrenaline', medicineId: '"><img>', card: {} }],
+    guidelines: [null, { id: 4 }, { id: 'cpg-3-14', why: 'x'.repeat(900), extra: 1 }],
+    learn: ['cpg-1-9', '"><img>'],
+  });
+  assert.deepEqual(
+    record.skills.map((skill) => skill.id || skill.name),
+    ['iv', 'Splint'],
+  );
+  assert.deepEqual(
+    record.meds.map(({ medicine, medicineId }) => [medicine, medicineId]),
+    [['Adrenaline', '']],
+  );
+  assert.deepEqual(record.guidelines, [{ id: 'cpg-3-14', deviated: false, why: 'x'.repeat(200) }]);
+  assert.deepEqual(record.learn, ['cpg-1-9']);
+  assert.equal(recordFromShared({ type: 'job', at: 5, skills: 'none' }), null);
 });
 
 test('the second-person search: linked names as typed, an email looked up whole', () => {
