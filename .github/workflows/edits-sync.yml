@@ -5,7 +5,8 @@
 # content/scenario-set-edits files (benchmark sets), content/scenario-reviews.yaml (editors' grades
 # of scenarios) and the two content/related-reviewed files (reviewed related lists, feature 35). When they changed, it runs `npm run check`
 # and pushes them straight to main, then starts `checks`, which publishes them a few minutes later. Edits were
-# already checked by an editor on the editor page, so no pull request is opened.
+# already checked by an editor on the editor page, so no pull request is opened. The owner is told
+# of each change learners will see (F16): a comment on one GitHub issue, which GitHub emails.
 # Run it now from the Actions tab: "edits-sync", Run workflow.
 name: edits-sync
 on:
@@ -16,6 +17,7 @@ on:
 permissions:
   contents: write
   actions: write # to start the checks workflow, which publishes
+  issues: write # to tell the owner what the editors changed
 jobs:
   sync-edits:
     runs-on: ubuntu-24.04
@@ -39,6 +41,9 @@ jobs:
             exit 0
           fi
           npm run check
+          # Reviews are left out: learners do not see them.
+          git diff --unified=0 -- content/card-edits.yaml content/scenario-edits.yaml \
+            content/scenario-set-edits.yaml > "$RUNNER_TEMP/changes.diff"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content/card-edits.yaml content/card-edits.js content/scenario-edits.yaml \
@@ -47,5 +52,28 @@ jobs:
           git commit -m "Quiz question and scenario edits and reviews from the editor page"
           git push origin HEAD:main
           gh workflow run checks.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # Already published by now, so a failure here must not look like a failed publish.
+      - name: Tell the owner what changed
+        continue-on-error: true
+        run: |
+          if [ ! -s "$RUNNER_TEMP/changes.diff" ]; then exit 0; fi
+          title="Editors’ changes published in the app"
+          {
+            echo "Published this morning from the editor page. Lines with + are new, with - are gone."
+            echo
+            echo '```diff'
+            grep -E '^[+-]|^@@' "$RUNNER_TEMP/changes.diff" | head -c 50000
+            echo '```'
+          } > "$RUNNER_TEMP/message.md"
+          number=$(gh issue list --state open --search "in:title \"$title\"" \
+            --json number --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            gh issue create --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" \
+              --body-file "$RUNNER_TEMP/message.md"
+          else
+            gh issue comment "$number" --body-file "$RUNNER_TEMP/message.md"
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
