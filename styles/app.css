@@ -5684,8 +5684,9 @@ div.today-study {
   gap: 1rem;
   padding-bottom: 1.5rem;
 }
-/* The tab's own header, as Mentoring's: a charcoal band with the title, + Log and Settings, so it
-   reads as a tool beside the study app (SK-AW). Dark mode has no band, as Mentoring (MS-L). */
+/* The tab's own header, laid out as Mentoring's: a band with the title, + Log and Settings, so it
+   reads as a tool beside the study app (SK-AW). Teal, to tell it from Mentoring's charcoal (SK-BM).
+   Dark mode has no band, as Mentoring (MS-L). */
 .skills-header {
   position: sticky;
   top: 0;
@@ -5694,7 +5695,7 @@ div.today-study {
   align-items: center;
   gap: 0.6rem;
   padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1rem 0.6rem;
-  background: #262d34;
+  background: #14535a;
   color: #fff;
 }
 .skills-header h1 {
@@ -5703,10 +5704,10 @@ div.today-study {
   font-size: 1.2rem;
   font-weight: 800;
 }
-/* White on the charcoal band; in dark mode, with no band, as elsewhere. */
+/* White on the teal band; in dark mode, with no band, as elsewhere. */
 .skills-header .skills-log-button {
   background: #fff;
-  color: #262d34;
+  color: #14535a;
 }
 .skills-header .settings-button,
 :root[data-theme='dark'] .skills-header .settings-button {

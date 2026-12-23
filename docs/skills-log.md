@@ -115,7 +115,7 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 ## The tracker (design C, SK-J)
 
 The Skills home, `#skills` (SK-AI, `src/views/skillsHomeView.js`), has a header of its own like
-Mentoring's: "Skill tracker", + Log and Settings, no streak (SK-AW). Below it **Next up** (the skill
+Mentoring's: "Skill tracker", + Log and Settings, no streak (SK-AW), in teal (SK-BM). Below it **Next up** (the skill
 most worth practising, "N more due ›"), **Recent activity** (the last three jobs), **Your log** (below) and a short menu.
 Each menu row opens a page with its own address, so Back returns here:
 
@@ -618,3 +618,5 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   slightly darker page; the form's sections are the same, keeping their clay edge (SK-AS).
 - SK-BL (owner, 23 Dec 2026): "add small icons to the medicines and guidelines headers that match other sections of
   the app". Claude: the capsule and open book of Activities and Mentoring, on those two headers only.
+- SK-BM (owner, 23 Dec 2026): the header is teal (`#14535a`, from Mentoring's colour trial, MS-X), so the tab is told
+  from Mentoring, which stays charcoal. Dark mode still has no band.
