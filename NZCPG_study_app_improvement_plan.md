@@ -139,9 +139,11 @@ Skills log (feature 30):
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
 says it is done.
 
-49. Answer Claude's five questions from the second round (8.7): (a) names found for mentors, mentees and your manager
-    only (F6)? (b) a safety copy before the database changes? (c) F1, F2, F15, F38 and F3 straight to the live app? (d) the
-    F28 tidy-up now or after the release? (e) may Claude look at the live Supabase, read only?
+49. Done 23 Dec 2026: the five questions from the second round answered (8.7).
+50. Read the Medicine test list (link in the chat of 23 Dec 2026; the same list is
+    `content/medicine-test-checks.js`) and tell Claude any line that is wrong. Then say "publish the wrong-teaching
+    fixes": Claude merges the branch `update-guard` (F1, F2, F3, F15, F38, F16, F34) into `main`, or
+    `wrong-teaching` alone if you want F16 and F34 to wait for the release.
 
 **Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
 
@@ -622,6 +624,24 @@ everything now".
 - F16: a guideline update waits for the owner when any dose or number changed; the rest publish themselves.
 - Before the fixes: an independent review of the code and this plan, and an independent edge-case test of the app as
   it is now. T11 still runs on the fixed app.
+
+**The owner's answers to the second round (23 Dec 2026)**
+
+- F6 names: "their team which is equivalent to their shift. I as the owner can access everyone as if I was their manager
+  email". So: mentors, mentees, your manager or team, and your shift colour, as `crew_people` does; the owner finds
+  everyone and everyone finds the owner; anyone else by their whole email.
+- Safety copy: a locked copy inside Supabase before any database change, deleted a month after the release.
+- F1, F2, F15, F38, F3: straight to the live app once tested, after the owner reads the quiz list.
+- F28: only the shared save code now; the rest after the release.
+- Claude may look at the live Supabase, read only. Claude asks before changing it or making test accounts.
+- F4 stays: no Supabase Pro until usage grows.
+
+**Progress of the fixes**
+
+- Group 1 (F1, F2, F3, F15, F38) and group 2 (F16, F34): built and tested 23 Dec 2026, on `dev` and on two branches cut
+  from `main` (`wrong-teaching`; `update-guard` holds both groups). Waiting for 8.4 item 50.
+- F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
+  bronchiolitis and status tables.
 
 **Findings (reviews R1 to R10, done 23 Dec 2026)**
 

@@ -7,6 +7,7 @@
  * and constants.js.
  */
 import { state } from '../state.js';
+import { guidelines } from '../guidelines.js';
 import { escapeHtml, formatUpdatedDate, plural } from '../logic.js';
 import { getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
@@ -173,6 +174,9 @@ function questionHtml(question, round) {
 
 /* ---------- The end ---------- */
 
+/** The id of the guideline with a number: it keeps its id when its number changes (F34). */
+const pageId = (number) => guidelines.find((guideline) => guideline.n === number)?.id || '';
+
 /** The doses missed on the first try, each with its answer and a link to its guideline. */
 function missedHtml(round) {
   if (round.missed.length === 0) return '';
@@ -182,7 +186,7 @@ function missedHtml(round) {
       return `<li><b>${escapeHtml(name)}</b>, ${escapeHtml(
         `${dose.indication}, ${dose.routeText || dose.route}, ${who}`,
       )}: ${escapeHtml(doseText(question.amount, question))}.
-        <a href="#cpg-${escapeHtml(dose.page.replace('.', '-'))}">CPG ${escapeHtml(dose.page)}</a></li>`;
+        <a href="#${escapeHtml(pageId(dose.page))}">CPG ${escapeHtml(dose.page)}</a></li>`;
     })
     .join('');
   return `<h2 class="order-heading">To look at again</h2><ul class="draw-up-missed">${rows}</ul>`;
