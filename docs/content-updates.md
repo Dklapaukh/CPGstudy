@@ -2,11 +2,15 @@
 
 ## Publishing new guidelines
 
-- The app reads `version.json` on open and on return to the foreground (at most once a minute).
-  If `guidelinesExportedOn` is later than the export date in `content/guidelines.js` it shows
-  "A new version of the guidelines is available. Update now."
-- "Update now" downloads every file in the `files` list again, then reloads. If any download
-  fails it shows a message and does not reload. Nothing reloads by itself. Unsent edits are kept.
+- `scripts/build-site.js` makes the published folder: only the files the app uses, a build number
+  worked out from them (in `src/build.js` and `version.json`) and each file's fingerprint.
+- The phone keeps the app as one whole set of files (`sw.js`) and always opens from it at once, with
+  or without signal. On open and on return (at most once a minute) it reads `version.json`. A
+  different build is fetched whole in the background, each file checked against its fingerprint, and
+  used the next time the app opens. If the app is open, a bar says "A new version of the app is
+  ready" (or "New guidelines are ready") with "Update now". Unsent edits are kept.
+- "Different", not "newer": publishing an earlier build again takes phones back to it.
+- `manager.html` and `editor.html` always come from the internet.
 - After the update each phone compares the old and new text and tags changed guidelines
   "Updated" until they are opened on that phone.
 - Commit `content/guidelines.js`, the rebuilt `content/related.js` and `version.json` with the
@@ -103,3 +107,6 @@
   after it, anywhere but the version history. Editors' changes still publish themselves; each one
   learners will see is posted on a GitHub issue, which emails the owner.
 - F34 (23 Dec 2026): an update that renumbers or renames a guideline waits for the owner.
+- F8 (owner, 23 Dec 2026: "Next time it opens, plus a small bar"): replaces UR-A's network first, U
+  (nothing changes until "Update now"), T (the bar is for guidelines only) and F38.
+- F22 (23 Dec 2026): only the app's files are published, found by following what each page uses.

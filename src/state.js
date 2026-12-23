@@ -128,6 +128,7 @@ export const state = {
   debriefFrom: '', // 'skills' when a debrief's form is opened from the Skills tab (SK-AK)
   // Feature 7, kept on this phone only (see updateState.js), never sent to the backend.
   updateAvailable: false,
+  updateHasGuidelines: false, // the new version has newer guidelines, so the banner says so
   updateInProgress: false,
   updateFailed: false,
   updateCheckInProgress: false,
@@ -145,6 +146,7 @@ export const isDemoLabel = (label) => (label || '').trim().toLowerCase() === DEM
 const PHONE_FIELDS = [
   'screen',
   'updateAvailable',
+  'updateHasGuidelines',
   'updateInProgress',
   'updateFailed',
   'updateCheckInProgress',

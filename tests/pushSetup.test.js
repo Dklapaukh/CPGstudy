@@ -76,7 +76,7 @@ test('the web app manifest, icons and service worker are in place', () => {
   assert.match(worker, /addEventListener\('push'/);
   assert.match(
     worker,
-    /NEVER_KEPT = \['version.json'\]/,
+    /if \(path === VERSION_FILE\) return false/,
     'the update check always asks the network',
   );
 });

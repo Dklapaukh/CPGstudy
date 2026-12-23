@@ -44,6 +44,7 @@
     "src/answerBy.js",
     "src/askFirst.js",
     "src/bestScores.js",
+    "src/build.js",
     "src/comments.js",
     "src/constants.js",
     "src/customScenarioEvents.js",

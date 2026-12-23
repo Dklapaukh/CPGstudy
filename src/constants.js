@@ -92,6 +92,8 @@ export const VERSION_FILE_URL = 'version.json';
 export const UPDATE_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-update-v1`; // separate from STORAGE_KEY on purpose
 // Opening the app fires both start-up and "pageshow", so checks closer together are skipped.
 export const UPDATE_CHECK_MIN_INTERVAL_MS = 60000;
+// Fetching a new version on a weak signal can take minutes; after this the next check asks again.
+export const UPDATE_FETCH_LIMIT_MS = 5 * 60 * 1000;
 
 export const SCREEN = { LOGIN: 'login', TRACKER: 'tracker' };
 
@@ -147,7 +149,8 @@ export const MESSAGES = {
   DEMO_BANNER:
     'You’re trying the demo. Anything you mark is kept only until you close the app. Make your own account to keep your progress.',
   SAVE_FAILED: 'Could not save on this browser',
-  UPDATE_AVAILABLE: 'A new version of the guidelines is available.',
+  UPDATE_AVAILABLE: 'A new version of the app is ready.',
+  GUIDELINES_AVAILABLE: 'New guidelines are ready.',
   UPDATE_BUTTON: 'Update now',
   UPDATE_DOWNLOADING: 'Downloading the update…',
   UPDATE_FAILED: 'Couldn’t download the update. Check your signal and try again.',

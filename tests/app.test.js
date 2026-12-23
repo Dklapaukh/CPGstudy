@@ -2085,7 +2085,7 @@ test('newer guidelines show the banner; Update now downloads every file, then re
   published.guidelinesExportedOn = '01.01.2099';
   await checkAgain();
   assert.equal($('#update-banner').hidden, false);
-  assert.match($('#update-banner').textContent, /A new version of the guidelines is available/);
+  assert.match($('#update-banner').textContent, /New guidelines are ready/);
   fileDownloadsWork = false;
   click($('[data-action="apply-update"]'));
   await sleep(30);
