@@ -6,9 +6,12 @@
  * text untouched. Only guidelines that changed in the PDF take the converter's version.
  * content/pdf-rebuild.json records, for each guideline, a fingerprint of its rebuilt version and
  * whether the published text differs from it ("notExact").
- * Used by scripts/build-guidelines.js and tests/contentUpdate.test.js. Depends on node:crypto.
+ * Table headings are put back after the fingerprint is taken (scripts/tableHeadings.js).
+ * Used by scripts/build-guidelines.js and tests/contentUpdate.test.js. Depends on node:crypto
+ * and scripts/tableHeadings.js.
  */
 import { createHash } from 'node:crypto';
+import { withTableHeadings } from './tableHeadings.js';
 
 /** Fingerprint of a rebuilt guideline: a SHA-256 of its JSON, shortened to 16 hex characters. */
 export function guidelineFingerprint(guideline) {
@@ -23,12 +26,14 @@ export function guidelineId(number) {
 /** True when a published guideline item has exactly the rebuilt content. */
 export function isExactRebuild(item, rebuilt) {
   const published = { n: item.n, t: item.t, hc: item.hc, b: item.b };
-  return JSON.stringify(published) === JSON.stringify(rebuilt);
+  return (
+    JSON.stringify(published) === JSON.stringify({ ...rebuilt, b: withTableHeadings(rebuilt.b) })
+  );
 }
 
 /** The published item for a rebuilt guideline: id first, then the rebuilt fields. */
 function itemFrom(id, rebuilt) {
-  return { id, n: rebuilt.n, t: rebuilt.t, hc: rebuilt.hc, b: rebuilt.b };
+  return { id, n: rebuilt.n, t: rebuilt.t, hc: rebuilt.hc, b: withTableHeadings(rebuilt.b) };
 }
 
 /** Published guideline items by number. */

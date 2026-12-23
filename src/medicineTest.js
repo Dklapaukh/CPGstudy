@@ -16,6 +16,7 @@ import { blockText, isTextBlock, namesMedicine } from './quizDoses.js';
 import { normalisedText, shuffled } from './guidelineQuizRounds.js';
 import { valuesInText, valuePools, numberQuestion } from './guidelineQuizNumbers.js';
 import { isSameFlag } from './guidelineQuizPlay.js';
+import { isWrongFor } from './medicineTestChecks.js';
 
 export const TEST_KIND = { TICK: 'tick', CHOICE: 'choice' };
 // How each non-dose topic (a card key) is asked, and the words above its question.
@@ -125,7 +126,10 @@ function tickQuestion(card, prompt, context, random) {
   const rightCount = 1 + Math.floor(random() * Math.min(MAX_TICK_RIGHT, own.length));
   const right = own.slice(0, rightCount);
   const others = context.sameTopic(card).flatMap(shortPoints);
-  const usable = others.filter((line) => !namesMedicine(line, context.medicineNames));
+  // Each point once: forty copies of "Known severe allergy." would fill the closest in length.
+  const usable = [...new Set(others)]
+    .filter((line) => !namesMedicine(line, context.medicineNames))
+    .filter((line) => isWrongFor(card.key, line, context.medicineName));
   const needed = TICK_OPTIONS - right.length;
   const wrong = distinctTexts(
     closestInLength(usable, right, needed, random),
@@ -192,11 +196,11 @@ function sentenceChoice(card, prompt, context, random) {
   const answer = firstSentence(card, context.namesById);
   const tooLong = !answer || answer.length > MAX_OPTION_LENGTH;
   if (tooLong || namesMedicine(answer, context.medicineNames)) return null;
-  const others = context
-    .sameTopic(card)
-    .map((other) => firstSentence(other, context.namesById))
+  const sentences = context.sameTopic(card).map((other) => firstSentence(other, context.namesById));
+  const others = [...new Set(sentences)]
     .filter((line) => line && line.length <= MAX_OPTION_LENGTH)
-    .filter((line) => !namesMedicine(line, context.medicineNames));
+    .filter((line) => !namesMedicine(line, context.medicineNames))
+    .filter((line) => isWrongFor(card.key, line, context.medicineName));
   const needed = CHOICE_OPTIONS - 1;
   const wrong = distinctTexts(closestInLength(others, [answer], needed, random), [answer], needed);
   if (wrong.length < CHOICE_OPTIONS - 1) return null;

@@ -1,7 +1,12 @@
 // Tests for the content checker (scripts/contentCheck.js, review item R13).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contentProblems, isValidBlock } from '../scripts/contentCheck.js';
+import {
+  contentProblems,
+  doseTablesWithoutHeadings,
+  isValidBlock,
+} from '../scripts/contentCheck.js';
+import { withTableHeadings } from '../scripts/tableHeadings.js';
 import { guidelineData } from '../content/guidelines.js';
 
 const GREEN = '#00693C';
@@ -53,4 +58,66 @@ test('problems name the guideline and the block', () => {
   ]);
   data.sections[0].items[0].id = 'Bad Id';
   assert.deepEqual(contentProblems(data), ['1.1: id, block 2']);
+});
+
+/* ---------- Column headings of dose tables (F3) ---------- */
+
+const tableOf = (number, place = 0) =>
+  guidelineData.sections
+    .flatMap((section) => section.items)
+    .find((item) => item.n === number)
+    .b.filter((block) => block[0] === 'tbl')[place][1];
+const textOf = (cell) => (cell ? cell.t.replace(/<[^>]*>/g, '').replace('&lt;', '<') : '');
+const numberIn = (cell) => Number(/\d+(\.\d+)?/.exec(textOf(cell))[0]);
+
+test('every table of doses has column headings', () => {
+  assert.deepEqual(doseTablesWithoutHeadings(guidelineData), []);
+  const row = ['50 kg', '30 mg'].map((t) => ({ t, bg: null, w: false }));
+  assert.deepEqual(doseTablesWithoutHeadings(guidelineWith([['tbl', [row]]])), ['1.1']);
+});
+
+test('the RSI headings are over the right doses: weight times dose per kg', () => {
+  for (const place of [0, 1]) {
+    const [weights, fentanyl, ketamineOne, ketamineTwo] = tableOf('9.3', place);
+    for (let column = 1; column < weights.length; column++) {
+      const weight = numberIn(weights[column]);
+      assert.equal(numberIn(fentanyl[column]), 2 * weight);
+      assert.equal(numberIn(ketamineOne[column]), weight);
+      assert.equal(numberIn(ketamineTwo[column]), 2 * weight);
+    }
+  }
+});
+
+test('the STEMI tables agree: 14.12 and 14.45 against 3.4, for both age groups', () => {
+  const [, enoxaparinHeadings, ...enoxaparin] = tableOf('14.12');
+  const [, , ...tenecteplase] = tableOf('14.45');
+  assert.deepEqual(enoxaparinHeadings.map(textOf), [
+    'Weight',
+    'Enoxaparin (dose SC)',
+    'Enoxaparin (volume SC)',
+    'Enoxaparin (dose SC)',
+    'Enoxaparin (volume SC)',
+  ]);
+  [0, 1].forEach((ageGroup) => {
+    const [headings, ...rows] = tableOf('3.4', ageGroup); // under 75, then 75 and over
+    assert.deepEqual(headings.map(textOf), ['', 'Tenecteplase IV', 'Enoxaparin SC']);
+    const first = 1 + 2 * ageGroup;
+    const together = (row) => `${textOf(row[first])} (${textOf(row[first + 1])})`;
+    rows.forEach((row, i) => {
+      assert.equal(textOf(row[1]), together(tenecteplase[i]));
+      assert.equal(textOf(row[2]), together(enoxaparin[i]));
+    });
+  });
+});
+
+test('loose heading lines go into the table below them, and only a known one', () => {
+  const cell = (t) => ({ t, bg: null, w: false });
+  const table = ['tbl', [[cell('Fentanyl'), ...[20, 40, 60, 80].map((n) => cell(`${n} mcg`))]]];
+  const known = withTableHeadings([['p', '<b>10 kg 20 kg 30 kg 40 kg</b>', 3], table]);
+  assert.equal(known.length, 1);
+  assert.deepEqual(known[0][1][0].map(textOf), ['', '10 kg', '20 kg', '30 kg', '40 kg']);
+  assert.ok(isValidBlock(known[0]));
+  assert.deepEqual(withTableHeadings(known), known, 'a second run changes nothing');
+  const unknown = [['p', 'Some other line', 3], table];
+  assert.deepEqual(withTableHeadings(unknown), unknown);
 });

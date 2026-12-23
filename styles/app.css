@@ -1833,6 +1833,34 @@ td {
   padding: 0.35rem 0.5rem;
   vertical-align: top;
 }
+/* A column heading put back by scripts/tableHeadings.js. */
+.table-wrap th[scope] {
+  border: 1px solid #b2b2b2;
+  padding: 0.35rem 0.5rem;
+  vertical-align: bottom;
+  text-align: left;
+  background: var(--colour-control);
+}
+/* A wide table: the names on the left stay in sight while it is swiped sideways (F3). */
+.table-hint {
+  margin: 0.7rem 0 -0.4rem;
+  font-size: 0.8rem;
+  color: var(--colour-muted);
+}
+.table-hint + .table-wrap tr > :first-child {
+  position: sticky;
+  left: 0;
+  background-color: var(--block-colour, var(--colour-surface));
+  box-shadow: 1px 0 0 #b2b2b2;
+}
+.table-hint + .table-wrap tr > th:first-child {
+  background-color: var(--colour-control);
+}
+@media (min-width: 700px) {
+  .table-hint {
+    display: none;
+  }
+}
 td.table-header-cell {
   color: #fff;
 }

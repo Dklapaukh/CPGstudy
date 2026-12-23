@@ -92,3 +92,9 @@
   the app loads from the internet as before, so U and "Update now" are unchanged; `version.json`
   is never kept. The live worker leaves `/preview/` to the preview's own. Replaces "no service
   worker".
+- F3 (23 Dec 2026): column headings the converter reads as loose lines are put back into their
+  tables by `scripts/tableHeadings.js` (RSI, STEMI, ventilator, croup, bronchiolitis and status
+  tables). `npm run check` fails when a table of doses has none: add its lines to that file. A
+  wide table says it can be swiped and keeps its first column in sight.
+- F38 (23 Dec 2026): "Update now" accepts files only from the internet, however slow, and keeps
+  them before it reloads (`X-Internet-Only` in `sw.js`), so it cannot finish on the old copy.

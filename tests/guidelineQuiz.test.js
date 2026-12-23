@@ -23,6 +23,7 @@ import {
 } from '../src/guidelineQuizNumbers.js';
 import {
   buildPlay,
+  guidelineQuestions,
   playContext,
   playTotal,
   redFlags,
@@ -34,6 +35,7 @@ import {
   LEAD_IN_LINES,
   DISTRACTORS_PER_ROUND,
 } from '../src/guidelineQuizPlay.js';
+import { ownLines, isOwnLine } from '../src/guidelineOwnLines.js';
 import { tableNames } from '../src/quizCards.js';
 import { blockText } from '../src/quizDoses.js';
 
@@ -254,6 +256,34 @@ test('every play of every guideline is well formed', () => {
     }
     assert.ok(playTotal(steps) > 0);
   }
+});
+
+test('a guideline’s own step is never offered as "Not in this guideline" (F2)', () => {
+  for (const candidate of quizzed) {
+    const lines = candidate.guideline.b.map((block) => normalisedText(blockText(block)));
+    for (const question of guidelineQuestions(candidate, context)) {
+      if (question.kind !== 'order') continue;
+      const own = question.pool.filter((card) => {
+        const text = normalisedText(cardText(card.text)).replace(/[.:]$/, '');
+        return lines.some((line) => line.includes(text));
+      });
+      assert.deepEqual(
+        own.map((card) => card.text),
+        [],
+        candidate.number,
+      );
+      assert.ok(question.pool.length >= DISTRACTORS_PER_ROUND, candidate.number);
+    }
+  }
+});
+
+test('ownLines: a line is read with the lines above it, and must name the same medicine (F2)', () => {
+  const seizures = ownLines(byNumber('5.8'));
+  const isOwn = (text) => isOwnLine(text, seizures, medicineNames);
+  assert.ok(isOwn('Administer midazolam IV:'));
+  assert.ok(isOwn('Administer 5 mg of midazolam IV to an adult.'));
+  assert.ok(!isOwn('Administer ketamine IV:'));
+  assert.ok(!isOwn('Apply a tourniquet.'));
 });
 
 test('Paediatrics, Croup and Bronchiolitis get no number questions', () => {

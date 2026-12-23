@@ -62,6 +62,32 @@ test('doses are split into one card each, with adult RSI table doses and no paed
   assert.equal(amiodarone.prompt, 'Amiodarone – Cardiac arrest – Dose');
 });
 
+test('a dose card says what the dose is for, and keeps its hidden name (F15)', () => {
+  const ownDoses = cards.filter((card) => card.isDose);
+  assert.deepEqual(
+    ownDoses.filter((card) => /Other dose/.test(card.prompt)).map((card) => card.id),
+    [],
+  );
+  const promptOf = (id) => cards.find((card) => card.id === id)?.prompt;
+  // The hidden name holds the card's study schedule, so it stays although the words changed.
+  assert.equal(
+    promptOf('cpg-14-44|dose-1'),
+    'Suxamethonium – RSI when cardiac output is very low – Dose',
+  );
+  assert.equal(promptOf('cpg-14-23|dose-5'), 'Ketamine – Significant movement during CPR – Dose');
+  assert.match(promptOf('cpg-14-42|dose-2'), /release syndrome .* hyperkalaemia – Dose$/);
+  assert.match(promptOf('cpg-14-43|dose-2'), /raised intracranial pressure – Dose$/);
+  assert.equal(promptOf('cpg-14-2|dose-1'), 'Adenosine – Dose', 'a single dose needs no name');
+});
+
+test('an RSI dose card shows the weights above its doses (F3)', () => {
+  const card = cards.find((each) => each.id === 'cpg-14-13|rsi-1-fentanyl-2-mcg-kg');
+  const [[, [weights, doses]]] = card.answerBlocks;
+  assert.equal(weights[1].t, '<b>50 kg</b>');
+  assert.equal(doses[1].t, '100 mcg');
+  assert.equal(weights.length, doses.length);
+});
+
 test('a medicine sent to "the individual guideline" gets one card per indication', () => {
   const adrenaline = cards.filter((card) => card.medicineId === 'cpg-14-3');
   const prompts = adrenaline.map((card) => card.prompt);

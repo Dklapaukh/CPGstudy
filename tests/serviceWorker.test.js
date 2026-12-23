@@ -76,3 +76,40 @@ test('with no signal the kept copy answers; a page falls back to the start page'
     'kept start page',
   );
 });
+
+/** A request sent by "Update now" (src/updateState.js), which must come from the internet. */
+function updateEvent(url) {
+  const event = fetchEvent(url);
+  event.request.headers = new Headers({ 'X-Internet-Only': '1' });
+  return event;
+}
+
+test('"Update now" waits for the internet on a slow signal and keeps the new file (F38)', async () => {
+  const fresh = { ok: true, type: 'basic', clone: () => fresh, body: 'new' };
+  let arrive;
+  const { worker, kept } = loadWorker(() => new Promise((resolve) => (arrive = resolve)));
+  kept.set(`${SCOPE}src/main.js`, 'old');
+  const answer = worker.answerFor(updateEvent(`${SCOPE}src/main.js`));
+  // Longer than the limit after which other requests get the kept copy.
+  const slower = new Promise((resolve) =>
+    setTimeout(resolve, worker.NETWORK_WAIT_MS + 200, 'none'),
+  );
+  assert.equal(await Promise.race([answer, slower]), 'none', 'the old copy is not offered');
+  arrive(fresh);
+  assert.equal(await answer, fresh);
+  assert.equal(kept.get(`${SCOPE}src/main.js`), fresh, 'kept before the page reloads');
+});
+
+test('"Update now" fails with no signal instead of using the kept copy (F38)', async () => {
+  const { worker, kept } = loadWorker(async () => {
+    throw new TypeError('offline');
+  });
+  kept.set(`${SCOPE}src/main.js`, 'old');
+  await assert.rejects(worker.answerFor(updateEvent(`${SCOPE}src/main.js`)));
+});
+
+test('"Update now" sends the header the worker looks for', () => {
+  const header = "'X-Internet-Only'";
+  assert.ok(readFileSync('sw.js', 'utf8').includes(header));
+  assert.ok(readFileSync('src/updateState.js', 'utf8').includes(header));
+});

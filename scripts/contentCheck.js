@@ -16,7 +16,9 @@
  *             ['k', label, text, colour]     key (a letter in a coloured square, then text)
  *             ['box', [blocks], colour]      coloured box of p, b and k blocks
  *             ['tbl', rows]                  table; a row is a list of cells, each null or
- *                                            { t: text, bg: colour or null, w: true or false }
+ *                                            { t: text, bg: colour or null, w: true or false },
+ *                                            and for a column heading h: true and, when it is
+ *                                            over several columns, span: how many
  */
 
 const ALLOWED_MARKUP = /<b>|<\/b>|<br>|&lt;|&amp;/g;
@@ -32,7 +34,11 @@ const isColour = (value) => typeof value === 'string' && COLOUR.test(value);
 const isLevel = (value) => Number.isInteger(value) && value >= 0 && value <= MAX_INDENT_LEVEL;
 const isCell = (cell) =>
   cell === null ||
-  (isText(cell.t) && (cell.bg === null || isColour(cell.bg)) && typeof cell.w === 'boolean');
+  (isText(cell.t) &&
+    (cell.bg === null || isColour(cell.bg)) &&
+    typeof cell.w === 'boolean' &&
+    [undefined, true].includes(cell.h) &&
+    (cell.span === undefined || (Number.isInteger(cell.span) && cell.span > 1)));
 const isTableRows = (rows) =>
   Array.isArray(rows) && rows.every((row) => Array.isArray(row) && row.every(isCell));
 
@@ -92,4 +98,25 @@ export function contentProblems(guidelineData) {
     });
   });
   return problems;
+}
+
+// A cell that gives a dose or a volume: "100 mcg", "0.6 ml", "30 mg (6 ml)".
+const DOSE_CELL = /\d\s*(mg|mcg|g|ml|mmol|units)\b/i;
+const isBold = (text) => /^<b>.*<\/b>$/.test(text);
+const isHeadingCell = (cell) => cell === null || cell.h || cell.w || !cell.t || isBold(cell.t);
+
+/**
+ * The guidelines with a table of doses that has no column headings (F3), so nobody can tell which
+ * weight or age a dose is for. A table straight after another carries on from it (a page break in
+ * the PDF). Returns guideline numbers; an empty list means every dose table can be read.
+ */
+export function doseTablesWithoutHeadings(guidelineData) {
+  const items = guidelineData.sections.flatMap((section) => section.items);
+  const hasUnheadedTable = (item) =>
+    item.b.some((block, index) => {
+      if (block[0] !== 'tbl' || item.b[index - 1]?.[0] === 'tbl') return false;
+      const givesDoses = block[1].flat().some((cell) => cell && DOSE_CELL.test(cell.t));
+      return givesDoses && !block[1][0].every(isHeadingCell);
+    });
+  return items.filter(hasUnheadedTable).map((item) => item.n);
 }

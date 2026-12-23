@@ -20,6 +20,8 @@ import {
 import { namesMedicine } from '../src/quizDoses.js';
 import { QUIZ_SECTION_NAME } from '../src/constants.js';
 import { seededRandom } from '../src/questionEdits.js';
+import { isChecked, isWrongFor } from '../src/medicineTestChecks.js';
+import { medicineTestChecks } from '../content/medicine-test-checks.js';
 
 const allCards = buildQuizCards(guidelineData.sections, QUIZ_SECTION_NAME);
 const guidelines = flattenGuidelines(guidelineData);
@@ -190,4 +192,65 @@ test('length gives the right answer away rarely: wrong answers are of similar le
   }
   // Before UR-J about 14% of tick questions had one clearly longest option that was right.
   assert.ok(longestRight / questions < 0.06, `${longestRight} of ${questions}`);
+});
+
+/* ---------- Wrong answers checked by hand (F1, MT-L) ---------- */
+
+/** Every wrong option the test of one medicine gives over many plays, by topic question. */
+function wrongOptionsOf(titleStart, promptStart) {
+  const wrong = new Set();
+  const random = seededRandom(`wrong options ${titleStart} ${promptStart}`);
+  for (let play = 0; play < 200; play++) {
+    const question = testOf(titleStart, random).find((each) => each.prompt.startsWith(promptStart));
+    if (question.kind === TEST_KIND.CHOICE) {
+      question.options.filter((option) => option !== question.answer).forEach((o) => wrong.add(o));
+    } else {
+      question.options.forEach((option, index) => {
+        if (!question.rightIndexes.includes(index)) wrong.add(option);
+      });
+    }
+  }
+  return [...wrong];
+}
+
+test('a point that is true of the medicine is never a wrong answer (F1)', () => {
+  // Tramadol is not given under 12, so "under one year" is true of it.
+  const tramadol = wrongOptionsOf('Tramadol', 'Contraindications');
+  assert.ok(tramadol.length >= 9, `${tramadol.length} wrong answers to choose from`);
+  assert.deepEqual(
+    tramadol.filter((option) => /age|pregnan|serotonin/i.test(option)),
+    [],
+  );
+  // The fibrinolytic therapy checklist is one of Clopidogrel's cautions.
+  assert.deepEqual(
+    wrongOptionsOf('Clopidogrel', 'Cautions').filter((option) => /TIA|stroke|CPR/.test(option)),
+    [],
+  );
+  assert.deepEqual(
+    wrongOptionsOf('Clopidogrel', 'Mechanism').filter((option) => /antiplatelet/.test(option)),
+    [],
+  );
+});
+
+test('every medicine on the checked list is a medicine guideline', () => {
+  const titles = new Set(medicineIds.map(titleOf));
+  const named = Object.values(medicineTestChecks)
+    .flat()
+    .flatMap((entry) => (entry.notFor || []).flatMap(({ medicines }) => medicines));
+  assert.deepEqual(
+    [...new Set(named)].filter((name) => !titles.has(name)),
+    [],
+  );
+});
+
+test('a point nobody has checked is never borrowed; the new ones are named', (t) => {
+  assert.equal(isWrongFor('cautions', 'A new caution nobody has read.', 'Tramadol'), false);
+  const topics = ['indications', 'contraindications', 'cautions', 'adverse'];
+  const waiting = topics.flatMap((topic) =>
+    tickOptionPool(allCards.filter((card) => card.key === topic))
+      .filter((point) => !namesMedicine(point, allNames) && !isChecked(topic, point))
+      .map((point) => `${topic}: ${point}`),
+  );
+  // Not a failure: a guideline update must still publish. The point is simply not borrowed.
+  waiting.forEach((point) => t.diagnostic(`Not checked yet, so never a wrong answer: ${point}`));
 });

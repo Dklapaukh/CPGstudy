@@ -62,15 +62,28 @@ export function coverHtml({ labelHtml = '', buttonHtml = '', subtitleHtml }) {
   </div>`;
 }
 
-/** A guideline table. */
+// A table with more columns than this, or with headings over several columns, is cut off on a
+// phone, so it says that it scrolls (F3).
+const COLUMNS_THAT_FIT = 5;
+const TABLE_HINT = 'Swipe the table sideways to see every column.';
+
+/** A guideline table. A wide one says so, as a phone shows no sign of the columns past its edge. */
 function tableHtml(rows) {
   const rowsHtml = rows.map((row) => `<tr>${row.map(cellHtml).join('')}</tr>`).join('');
-  return `<div class="table-wrap"><table>${rowsHtml}</table></div>`;
+  const table = `<div class="table-wrap"><table>${rowsHtml}</table></div>`;
+  const isWide = rows.some(
+    (row) => row.length > COLUMNS_THAT_FIT || row.some((cell) => cell?.span),
+  );
+  return isWide ? `<p class="table-hint">${TABLE_HINT}</p>${table}` : table;
 }
 
-/** One table cell, with its header style and colour from the content. */
+/** One table cell, with its header style and colour from the content; `h` is a column heading. */
 function cellHtml(cell) {
   if (!cell) return '<td></td>';
+  if (cell.h && cell.t) {
+    const span = cell.span ? ` colspan="${cell.span}" scope="colgroup"` : ' scope="col"';
+    return `<th${span}>${cell.t}</th>`;
+  }
   const classes = [cell.w ? 'table-header-cell' : '', cell.bg ? 'table-cell--coloured' : ''];
   const style = cell.bg ? ` style="--block-colour:${cell.bg}"` : '';
   return `<td class="${classes.join(' ').trim()}"${style}>${cell.t}</td>`;
