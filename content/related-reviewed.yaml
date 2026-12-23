@@ -6,7 +6,7 @@
 # scripts/sync-edits.js from Supabase's edits table every morning; do not edit by hand.
 cpg-1-1:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-3
       label: used-together
@@ -27,7 +27,7 @@ cpg-1-1:
   notGiven: []
 cpg-1-10:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -89,7 +89,7 @@ cpg-1-10:
   notGiven: []
 cpg-1-11:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-10
       label: used-together
@@ -131,7 +131,7 @@ cpg-1-11:
   notGiven: []
 cpg-1-12:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-2
       label: used-together
@@ -151,17 +151,18 @@ cpg-1-12:
           text: it will save more than 30 minutes compared with road transport
     - to: cpg-12-6
       label: used-together
-      reason: "Stroke's own helicopter criteria: PASTA positive, reaching a stroke
-        hospital within eight hours, and saving over 30 minutes"
+      reason: "Stroke's own helicopter criteria: PASTA positive, clearly reaching a
+        stroke hospital within four hours of onset, and saving over 30 minutes"
       words:
         - in: cpg-12-6
-          text: Is PASTA positive, and
+          text: 'Transport by helicopter may be indicated if the patient is:'
         - in: cpg-12-6
-          text: Will reach a designated stroke hospital within eight hours of the last
-            known well time
+          text: PASTA positive, and
         - in: cpg-12-6
-          text: Helicopter transport will save more than 30 minutes compared with road
-            transport
+          text: It will save more than 30 minutes compared to road transport
+        - in: cpg-12-6
+          text: The patient will clearly arrive in a stroke hospital within four hours
+            from onset.
     - to: cpg-1-11
       label: used-together
       reason: 'Number: too many patients for road resources; at a major incident, 1.11
@@ -186,7 +187,7 @@ cpg-1-12:
   notGiven: []
 cpg-1-13:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -260,7 +261,7 @@ cpg-1-13:
           text: in the event of an illness or injury that is immediately life-threatening
 cpg-1-14:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-13
       label: used-together
@@ -328,7 +329,7 @@ cpg-1-14:
           physiological effects associated with rapid opiate withdrawal
 cpg-1-15:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-14
       label: can-look-like-this
@@ -364,7 +365,7 @@ cpg-1-15:
   notGiven: []
 cpg-1-16:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-2
       label: used-together
@@ -444,7 +445,7 @@ cpg-1-16:
   notGiven: []
 cpg-1-17:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-26
       label: used-together
@@ -507,7 +508,7 @@ cpg-1-17:
   notGiven: []
 cpg-1-18:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-7-2
       label: used-together
@@ -675,7 +676,7 @@ cpg-1-18:
         text: Excess adverse effects from administration of opiates
 cpg-1-19:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -769,7 +770,7 @@ cpg-1-19:
         text: Excess adverse effects from administration of opiates
 cpg-1-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-7-2
       label: used-together
@@ -820,7 +821,7 @@ cpg-1-2:
   notGiven: []
 cpg-1-20:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-4
       label: used-together
@@ -854,7 +855,7 @@ cpg-1-20:
   notGiven: []
 cpg-1-22:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-7
       label: used-together
@@ -882,7 +883,7 @@ cpg-1-22:
   notGiven: []
 cpg-1-23:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-9
       label: used-together
@@ -918,7 +919,7 @@ cpg-1-23:
   notGiven: []
 cpg-1-24:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-1
       label: used-together
@@ -996,7 +997,7 @@ cpg-1-24:
   notGiven: []
 cpg-1-25:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-10-5
       label: used-together
@@ -1025,7 +1026,7 @@ cpg-1-25:
   notGiven: []
 cpg-1-26:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-17
       label: used-together
@@ -1069,7 +1070,7 @@ cpg-1-26:
   notGiven: []
 cpg-1-27:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-15
       label: used-together
@@ -1149,7 +1150,7 @@ cpg-1-27:
           text: Most hallucinations will settle with a combination of explanation and time
 cpg-1-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-1
       label: used-together
@@ -1204,7 +1205,7 @@ cpg-1-3:
   notGiven: []
 cpg-1-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-24
       label: used-together
@@ -1285,7 +1286,7 @@ cpg-1-4:
   notGiven: []
 cpg-1-5:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-4
       label: used-together
@@ -1328,7 +1329,7 @@ cpg-1-5:
   notGiven: []
 cpg-1-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-4
       label: used-together
@@ -1388,7 +1389,7 @@ cpg-1-6:
   notGiven: []
 cpg-1-7:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-6
       label: used-together
@@ -1455,7 +1456,7 @@ cpg-1-7:
   notGiven: []
 cpg-1-8:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -1502,7 +1503,7 @@ cpg-1-8:
   notGiven: []
 cpg-1-9:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-23
       label: used-together
@@ -1536,7 +1537,7 @@ cpg-1-9:
   notGiven: []
 cpg-10-1:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-10-2
       label: used-together
@@ -1598,7 +1599,7 @@ cpg-10-1:
   notGiven: []
 cpg-10-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-10-1
       label: used-together
@@ -1648,7 +1649,7 @@ cpg-10-2:
   notGiven: []
 cpg-10-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-24
       label: used-together
@@ -1729,7 +1730,7 @@ cpg-10-3:
   notGiven: []
 cpg-10-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-10-6
       label: used-together
@@ -1798,7 +1799,7 @@ cpg-10-4:
   notGiven: []
 cpg-10-5:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-25
       label: used-together
@@ -1816,7 +1817,7 @@ cpg-10-5:
   notGiven: []
 cpg-10-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-24
       label: used-together
@@ -1862,7 +1863,7 @@ cpg-10-6:
   notGiven: []
 cpg-11-1:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -1945,7 +1946,7 @@ cpg-11-1:
             the circulation)
 cpg-11-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -1991,7 +1992,7 @@ cpg-11-2:
   notGiven: []
 cpg-11-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-8
       label: used-together
@@ -2094,7 +2095,7 @@ cpg-11-3:
   notGiven: []
 cpg-11-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-3
       label: used-together
@@ -2167,7 +2168,7 @@ cpg-11-4:
           text: Do not administer IV medicines
 cpg-12-1:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-2
       label: used-together
@@ -2242,7 +2243,7 @@ cpg-12-1:
         text: Excess adverse effects from administration of opiates
 cpg-12-10:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-16
       label: used-together
@@ -2302,7 +2303,7 @@ cpg-12-10:
   notGiven: []
 cpg-12-11:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-17
       label: used-together
@@ -2323,7 +2324,7 @@ cpg-12-11:
   notGiven: []
 cpg-12-12:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -2394,7 +2395,7 @@ cpg-12-12:
   notGiven: []
 cpg-12-13:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-2
       label: used-together
@@ -2455,7 +2456,7 @@ cpg-12-13:
   notGiven: []
 cpg-12-14:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-5
       label: used-together
@@ -2529,7 +2530,7 @@ cpg-12-14:
             antibiotics in the out-of-hospital setting
 cpg-12-15:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-14
       label: can-look-like-this
@@ -2580,7 +2581,7 @@ cpg-12-15:
   notGiven: []
 cpg-12-16:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-3
       label: used-together
@@ -2652,7 +2653,7 @@ cpg-12-16:
   notGiven: []
 cpg-12-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-6-2
       label: used-together
@@ -2694,7 +2695,7 @@ cpg-12-2:
   notGiven: []
 cpg-12-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-15
       label: used-together
@@ -2726,7 +2727,7 @@ cpg-12-3:
   notGiven: []
 cpg-12-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-12
       label: can-look-like-this
@@ -2767,7 +2768,7 @@ cpg-12-4:
   notGiven: []
 cpg-12-5:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-13
       label: used-together
@@ -2849,7 +2850,7 @@ cpg-12-5:
   notGiven: []
 cpg-12-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-3
       label: can-look-like-this
@@ -2898,7 +2899,7 @@ cpg-12-6:
   notGiven: []
 cpg-12-7:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-6
       label: used-together
@@ -2915,7 +2916,7 @@ cpg-12-7:
   notGiven: []
 cpg-12-8:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-12
       label: can-look-like-this
@@ -2969,7 +2970,7 @@ cpg-12-8:
             rapid fall in BP which may worsen brain ischaemia
 cpg-12-9:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -3079,7 +3080,7 @@ cpg-12-9:
             confusion worse
 cpg-13-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -3169,7 +3170,7 @@ cpg-13-2:
   notGiven: []
 cpg-13-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-13-8
       label: used-together
@@ -3250,7 +3251,7 @@ cpg-13-3:
   notGiven: []
 cpg-13-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -3376,7 +3377,7 @@ cpg-13-6:
           text: or has signs of dehydration
 cpg-13-7:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -3429,7 +3430,7 @@ cpg-13-7:
   notGiven: []
 cpg-13-8:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-8
       label: can-look-like-this
@@ -3473,7 +3474,7 @@ cpg-13-8:
   notGiven: []
 cpg-13-9:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-6
       label: used-together
@@ -3517,7 +3518,7 @@ cpg-13-9:
   notGiven: []
 cpg-14-10:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-4
       label: indication
@@ -3529,7 +3530,7 @@ cpg-14-10:
   notGiven: []
 cpg-14-11:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-1
       label: indication
@@ -3597,7 +3598,7 @@ cpg-14-11:
   notGiven: []
 cpg-14-12:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-4
       label: indication
@@ -3609,7 +3610,7 @@ cpg-14-12:
   notGiven: []
 cpg-14-13:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: indication
@@ -3653,7 +3654,7 @@ cpg-14-13:
   notGiven: []
 cpg-14-15:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-3
       label: indication
@@ -3667,7 +3668,7 @@ cpg-14-15:
   notGiven: []
 cpg-14-16:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-3
       label: indication
@@ -3687,7 +3688,7 @@ cpg-14-16:
   notGiven: []
 cpg-14-17:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-2
       label: indication
@@ -3747,7 +3748,7 @@ cpg-14-17:
   notGiven: []
 cpg-14-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-9
       label: indication
@@ -3765,7 +3766,7 @@ cpg-14-2:
   notGiven: []
 cpg-14-20:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-8
       label: indication
@@ -3797,7 +3798,7 @@ cpg-14-20:
   notGiven: []
 cpg-14-21:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: indication
@@ -3874,7 +3875,7 @@ cpg-14-21:
   notGiven: []
 cpg-14-22:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-1
       label: indication
@@ -3906,7 +3907,7 @@ cpg-14-22:
   notGiven: []
 cpg-14-23:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: indication
@@ -3952,7 +3953,7 @@ cpg-14-23:
   notGiven: []
 cpg-14-24:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-4
       label: indication
@@ -4004,7 +4005,7 @@ cpg-14-24:
   notGiven: []
 cpg-14-25:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: indication
@@ -4020,7 +4021,7 @@ cpg-14-25:
   notGiven: []
 cpg-14-26:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-4
       label: indication
@@ -4040,7 +4041,7 @@ cpg-14-26:
   notGiven: []
 cpg-14-27:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-1
       label: indication
@@ -4078,7 +4079,7 @@ cpg-14-27:
   notGiven: []
 cpg-14-28:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-6-2
       label: indication
@@ -4132,7 +4133,7 @@ cpg-14-28:
   notGiven: []
 cpg-14-29:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: indication
@@ -4152,7 +4153,7 @@ cpg-14-29:
   notGiven: []
 cpg-14-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-14
       label: indication
@@ -4235,7 +4236,7 @@ cpg-14-3:
   notGiven: []
 cpg-14-31:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-8
       label: indication
@@ -4293,7 +4294,7 @@ cpg-14-31:
   notGiven: []
 cpg-14-32:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: indication
@@ -4325,7 +4326,7 @@ cpg-14-32:
   notGiven: []
 cpg-14-33:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-5
       label: indication
@@ -4347,7 +4348,7 @@ cpg-14-33:
   notGiven: []
 cpg-14-34:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-1
       label: indication
@@ -4370,7 +4371,7 @@ cpg-14-34:
   notGiven: []
 cpg-14-35:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-5
       label: indication
@@ -4388,7 +4389,7 @@ cpg-14-35:
   notGiven: []
 cpg-14-36:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-8-6
       label: indication
@@ -4406,7 +4407,7 @@ cpg-14-36:
   notGiven: []
 cpg-14-37:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: indication
@@ -4421,7 +4422,7 @@ cpg-14-37:
   notGiven: []
 cpg-14-38:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-1
       label: indication
@@ -4451,7 +4452,7 @@ cpg-14-38:
   notGiven: []
 cpg-14-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-14
       label: indication
@@ -4505,7 +4506,7 @@ cpg-14-4:
   notGiven: []
 cpg-14-40:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-9-3
       label: indication
@@ -4538,7 +4539,7 @@ cpg-14-40:
   notGiven: []
 cpg-14-41:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: indication
@@ -4555,7 +4556,7 @@ cpg-14-41:
   notGiven: []
 cpg-14-42:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-1
       label: indication
@@ -4599,7 +4600,7 @@ cpg-14-42:
   notGiven: []
 cpg-14-43:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-5
       label: indication
@@ -4634,7 +4635,7 @@ cpg-14-43:
   notGiven: []
 cpg-14-44:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-9-3
       label: indication
@@ -4655,7 +4656,7 @@ cpg-14-44:
   notGiven: []
 cpg-14-45:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-4
       label: indication
@@ -4667,7 +4668,7 @@ cpg-14-45:
   notGiven: []
 cpg-14-46:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: indication
@@ -4681,7 +4682,7 @@ cpg-14-46:
   notGiven: []
 cpg-14-47:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-8-2
       label: indication
@@ -4741,7 +4742,7 @@ cpg-14-47:
   notGiven: []
 cpg-14-49:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-6-2
       label: indication
@@ -4792,7 +4793,7 @@ cpg-14-49:
   notGiven: []
 cpg-14-50:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-6
       label: indication
@@ -4818,7 +4819,7 @@ cpg-14-50:
   notGiven: []
 cpg-14-51:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-8
       label: indication
@@ -4838,7 +4839,7 @@ cpg-14-51:
   notGiven: []
 cpg-14-52:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-10
       label: indication
@@ -4854,7 +4855,7 @@ cpg-14-52:
   notGiven: []
 cpg-14-53:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-16
       label: indication
@@ -4868,7 +4869,7 @@ cpg-14-53:
   notGiven: []
 cpg-14-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-2
       label: indication
@@ -4898,7 +4899,7 @@ cpg-14-6:
   notGiven: []
 cpg-14-7:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-12
       label: indication
@@ -4916,7 +4917,7 @@ cpg-14-7:
   notGiven: []
 cpg-14-8:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-5
       label: indication
@@ -4937,7 +4938,7 @@ cpg-14-8:
   notGiven: []
 cpg-14-9:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-6-3
       label: indication
@@ -4960,7 +4961,7 @@ cpg-14-9:
   notGiven: []
 cpg-2-1:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-5
       label: used-together
@@ -5077,7 +5078,7 @@ cpg-2-1:
   notGiven: []
 cpg-2-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-5
       label: used-together
@@ -5151,7 +5152,7 @@ cpg-2-2:
   notGiven: []
 cpg-2-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-7
       label: used-together
@@ -5188,7 +5189,7 @@ cpg-2-3:
             glucagon administration in patients with oesophageal obstruction
 cpg-2-5:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-6
       label: used-together
@@ -5258,7 +5259,7 @@ cpg-2-5:
   notGiven: []
 cpg-2-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-7
       label: can-look-like-this
@@ -5303,7 +5304,7 @@ cpg-2-6:
   notGiven: []
 cpg-2-7:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-7-2
       label: used-together
@@ -5358,7 +5359,7 @@ cpg-2-7:
   notGiven: []
 cpg-2-8:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-3
       label: similar
@@ -5375,7 +5376,7 @@ cpg-2-8:
   notGiven: []
 cpg-2-9:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-16
       label: used-together
@@ -5448,7 +5449,7 @@ cpg-2-9:
             feeding until the patient recovers
 cpg-3-10:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -5538,7 +5539,7 @@ cpg-3-10:
   notGiven: []
 cpg-3-11:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-27
       label: used-together
@@ -5587,7 +5588,7 @@ cpg-3-11:
   notGiven: []
 cpg-3-12:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -5672,7 +5673,7 @@ cpg-3-12:
         text: Excess adverse effects from administration of opiates
 cpg-3-13:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-6
       label: used-together
@@ -5776,7 +5777,7 @@ cpg-3-13:
           text: withhold GTN SL if signs of poor perfusion are present
 cpg-3-14:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-15
       label: used-together
@@ -5898,7 +5899,7 @@ cpg-3-14:
             severe agitation
 cpg-3-15:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-9-6
       label: used-together
@@ -5980,7 +5981,7 @@ cpg-3-15:
             severe agitation
 cpg-3-16:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-3
       label: used-together
@@ -6048,7 +6049,7 @@ cpg-3-16:
         text: Excess adverse effects from administration of opiates
 cpg-3-17:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -6115,7 +6116,7 @@ cpg-3-17:
   notGiven: []
 cpg-3-18:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-4
       label: can-look-like-this
@@ -6166,7 +6167,7 @@ cpg-3-18:
             required to achieve a systolic blood pressure of less than 120 mmHg
 cpg-3-19:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -6243,7 +6244,7 @@ cpg-3-19:
   notGiven: []
 cpg-3-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-3
       label: used-together
@@ -6329,7 +6330,7 @@ cpg-3-2:
         text: Excess adverse effects from administration of opiates
 cpg-3-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-2
       label: used-together
@@ -6389,7 +6390,7 @@ cpg-3-3:
   notGiven: []
 cpg-3-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-3
       label: used-together
@@ -6467,7 +6468,7 @@ cpg-3-4:
         text: Excess adverse effects from administration of opiates
 cpg-3-5:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-4
       label: used-together
@@ -6518,7 +6519,7 @@ cpg-3-5:
         text: Excess adverse effects from administration of opiates
 cpg-3-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-5
       label: used-together
@@ -6613,7 +6614,7 @@ cpg-3-6:
         text: Excess adverse effects from administration of opiates
 cpg-3-7:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-8
       label: used-together
@@ -6684,7 +6685,7 @@ cpg-3-7:
   notGiven: []
 cpg-3-8:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -6763,7 +6764,7 @@ cpg-3-8:
           text: Do not administer GTN, even if the patient has cardiac chest pain
 cpg-3-9:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-7
       label: used-together
@@ -6837,7 +6838,7 @@ cpg-3-9:
           text: When atrial fibrillation is very fast
 cpg-4-10:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-9-3
       label: used-together
@@ -6945,7 +6946,7 @@ cpg-4-10:
   notGiven: []
 cpg-4-11:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -7022,7 +7023,7 @@ cpg-4-11:
   notGiven: []
 cpg-4-12:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -7078,7 +7079,7 @@ cpg-4-12:
         text: Excess adverse effects from administration of opiates
 cpg-4-13:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -7132,7 +7133,7 @@ cpg-4-13:
         text: Excess adverse effects from administration of opiates
 cpg-4-14:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -7176,7 +7177,7 @@ cpg-4-14:
   notGiven: []
 cpg-4-15:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-27
       label: used-together
@@ -7245,7 +7246,7 @@ cpg-4-15:
   notGiven: []
 cpg-4-16:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-17
       label: used-together
@@ -7301,7 +7302,7 @@ cpg-4-16:
   notGiven: []
 cpg-4-17:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-16
       label: used-together
@@ -7333,7 +7334,7 @@ cpg-4-17:
   notGiven: []
 cpg-4-18:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-27
       label: used-together
@@ -7392,7 +7393,7 @@ cpg-4-18:
   notGiven: []
 cpg-4-19:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-23
       label: used-together
@@ -7442,7 +7443,7 @@ cpg-4-19:
   notGiven: []
 cpg-4-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-10
       label: used-together
@@ -7522,7 +7523,7 @@ cpg-4-2:
   notGiven: []
 cpg-4-20:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-5
       label: used-together
@@ -7572,7 +7573,7 @@ cpg-4-20:
             solutions contain a preservative that may cause harm
 cpg-4-21:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-11
       label: used-together
@@ -7622,7 +7623,7 @@ cpg-4-21:
   notGiven: []
 cpg-4-22:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-23
       label: used-together
@@ -7668,7 +7669,7 @@ cpg-4-22:
   notGiven: []
 cpg-4-23:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-4-2
       label: used-together
@@ -7735,7 +7736,7 @@ cpg-4-23:
   notGiven: []
 cpg-4-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-1-18
       label: used-together
@@ -7883,7 +7884,7 @@ cpg-4-4:
           text: do not administer magnesium or steroids
 cpg-4-5:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-17
       label: used-together
@@ -7939,7 +7940,7 @@ cpg-4-5:
   notGiven: []
 cpg-4-9:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-10-2
       label: used-together
@@ -8011,7 +8012,7 @@ cpg-4-9:
   notGiven: []
 cpg-5-1:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-5
       label: used-together
@@ -8114,7 +8115,7 @@ cpg-5-1:
           text: avoid high dose droperidol as this may worsen serotonin syndrome
 cpg-5-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-6-2
       label: used-together
@@ -8183,7 +8184,7 @@ cpg-5-2:
             rapid falls in glucose risk causing cerebral oedema
 cpg-5-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-7-3
       label: used-together
@@ -8246,7 +8247,7 @@ cpg-5-3:
   notGiven: []
 cpg-5-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-1
       label: used-together
@@ -8339,7 +8340,7 @@ cpg-5-4:
           text: do not administer magnesium or steroids
 cpg-5-5:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-3-14
       label: used-together
@@ -8531,7 +8532,7 @@ cpg-5-5:
           text: Administer olanzapine provided the patient will take an oral medicine
 cpg-5-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-5
       label: used-together
@@ -8642,7 +8643,7 @@ cpg-5-6:
             worsen serotonin syndrome
 cpg-5-7:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-10-3
       label: used-together
@@ -8718,7 +8719,7 @@ cpg-5-7:
   notGiven: []
 cpg-5-8:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-3
       label: used-together
@@ -8786,7 +8787,7 @@ cpg-5-8:
   notGiven: []
 cpg-6-10:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-7-1
       label: used-together
@@ -8853,7 +8854,7 @@ cpg-6-10:
   notGiven: []
 cpg-6-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-12-16
       label: used-together
@@ -8948,7 +8949,7 @@ cpg-6-2:
   notGiven: []
 cpg-6-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-7-2
       label: used-together
@@ -9051,7 +9052,7 @@ cpg-6-3:
             0.9% sodium chloride
 cpg-6-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-6-2
       label: used-together
@@ -9099,7 +9100,7 @@ cpg-6-4:
   notGiven: []
 cpg-6-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-6-9
       label: used-together
@@ -9153,7 +9154,7 @@ cpg-6-6:
   notGiven: []
 cpg-6-7:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-6-2
       label: used-together
@@ -9183,7 +9184,7 @@ cpg-6-7:
   notGiven: []
 cpg-6-8:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-2-6
       label: used-together
@@ -9231,7 +9232,7 @@ cpg-6-8:
   notGiven: []
 cpg-6-9:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-6-3
       label: used-together
@@ -9259,7 +9260,7 @@ cpg-6-9:
   notGiven: []
 cpg-7-1:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-7-2
       label: used-together
@@ -9315,7 +9316,7 @@ cpg-7-1:
   notGiven: []
 cpg-7-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-7-1
       label: used-together
@@ -9382,7 +9383,7 @@ cpg-7-2:
   notGiven: []
 cpg-7-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-8-6
       label: used-together
@@ -9423,7 +9424,7 @@ cpg-7-3:
   notGiven: []
 cpg-8-1:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-8-3
       label: used-together
@@ -9473,7 +9474,7 @@ cpg-8-1:
   notGiven: []
 cpg-8-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-8-6
       label: used-together
@@ -9534,7 +9535,7 @@ cpg-8-2:
   notGiven: []
 cpg-8-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-8-8
       label: used-together
@@ -9622,7 +9623,7 @@ cpg-8-3:
   notGiven: []
 cpg-8-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-5-3
       label: used-together
@@ -9670,7 +9671,7 @@ cpg-8-4:
   notGiven: []
 cpg-8-5:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-8-1
       label: can-look-like-this
@@ -9702,7 +9703,7 @@ cpg-8-5:
   notGiven: []
 cpg-8-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-7-3
       label: used-together
@@ -9783,7 +9784,7 @@ cpg-8-6:
   notGiven: []
 cpg-8-7:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-7-3
       label: used-together
@@ -9841,7 +9842,7 @@ cpg-8-7:
   notGiven: []
 cpg-8-8:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-8-3
       label: used-together
@@ -9889,7 +9890,7 @@ cpg-8-8:
   notGiven: []
 cpg-9-2:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-9-3
       label: used-together
@@ -9934,7 +9935,7 @@ cpg-9-2:
   notGiven: []
 cpg-9-3:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-9-4
       label: used-together
@@ -10031,7 +10032,7 @@ cpg-9-3:
   notGiven: []
 cpg-9-4:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-9-3
       label: used-together
@@ -10088,7 +10089,7 @@ cpg-9-4:
   notGiven: []
 cpg-9-6:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-9-7
       label: used-together
@@ -10151,7 +10152,7 @@ cpg-9-6:
   notGiven: []
 cpg-9-7:
   approvedAsGroup: true
-  at: 1797925739637
+  at: 1797984577986
   tiles:
     - to: cpg-9-6
       label: used-together

@@ -6,7 +6,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 ## Unreleased
 
 - 2026-12-23: Guidelines from the PDF exported 22.12.2026 (1.7, 1.11, 4.11, 12.6, 14.32): Morphine's dose cards come
-  from its own page; 1.12's related stroke tile redrafted (waiting for approval, plan 8.4 item 48).
+  from its own page; 1.12's related stroke tile redrafted and approved (RL-BR).
 - 2026-12-23: Log a Simulation: add who supervised or took part, with who did, supervised or witnessed each skill; they
   are offered their copy as on a Job (SK-BI).
 - 2026-12-23: Skill tracker: each section is a block with a coloured name band, square corners throughout, sliding bars;

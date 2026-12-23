@@ -786,3 +786,6 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
   2.7 Croup sits beside 2.6 for stridor, because 2.6 sends croup there; 14.1 keeps the automatic five.
 - RL-BQ (owner, 22 Dec 2026): a card with one tile reads "Finish this one to complete the <n> set. Tap +
   to add it to Learn next."
+- RL-BR (owner, 23 Dec 2026, "Yes"): 1.12's list approved again after its 12.6 tile was redrafted, because the
+  PDF exported 22.12.2026 dropped 12.6's eight-hour helicopter criteria. The other lists are unchanged; all
+  share one approval date, so theirs moved to 23 Dec too.

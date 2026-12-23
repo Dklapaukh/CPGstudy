@@ -356,9 +356,7 @@ says it is done.
 8. Ask editors to review the 9 Claude-drafted scenarios listed in `docs/scenarios.md`.
 9. Email filter on the subject "NZCPG study app:" for the report address.
 10. Done 23 Dec 2026: the PDF exported 22.12.2026 has the whole Morphine 14.32 page.
-48. Related guidelines for 1.12 Requesting a Helicopter: its stroke tile was redrafted on 23 Dec 2026 because 12.6 lost
-    its eight-hour helicopter criteria. Until you approve it, the list drops out of the app at the next sync. Tell Claude
-    "approve 1.12", or review it on the editor page under "Needs review".
+48. Done 23 Dec 2026: the owner approved the redrafted 1.12 related list (RL-BR).
 11. When the first real PDF update arrives before the next release (D2 starts working once
     `pdf-check.yml` reaches `main`): read the "Check formatting" list in the pull request and run
     `node scripts/practice-level-review.js` on its branch before merging. After the release, a
