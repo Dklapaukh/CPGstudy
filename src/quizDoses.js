@@ -176,10 +176,56 @@ function groupDoseBlocks(group, medicine) {
 /**
  * All adult-dose blocks for this medicine in one guideline, in guideline order. Child parts
  * are removed first, so an unindented "For a child aged 5-14 years:" takes its steps with it.
+ * The guideline's title for the situation is kept above its doses.
  */
 export function guidelineDoseBlocks(guideline, medicine) {
   const adultBlocks = withoutChildDoses(guideline.b);
-  return instructionGroups(adultBlocks).flatMap((group) => groupDoseBlocks(group, medicine));
+  const groups = instructionGroups(adultBlocks)
+    .map((group) => groupDoseBlocks(group, medicine))
+    .filter((group) => group.length > 0);
+  return withSituations(groups, adultBlocks, medicine.names);
+}
+
+// A situation's title is a few words; anything longer above a group is a paragraph of advice.
+const MAX_SITUATION_LENGTH = 90;
+
+/** The situation a line names, as a line to show, or null when it is advice or nothing. */
+function situationBlock(block) {
+  const text = block ? blockText(block) : '';
+  if (!text || text.length > MAX_SITUATION_LENGTH || text.endsWith('.')) return null;
+  return [BLOCK.PARAGRAPH, block[1], 0];
+}
+
+/**
+ * The guideline's own title above each instruction group, by the group's first line: "Cardiac
+ * arrest secondary to anaphylaxis". A dose means something else without it (T2, 23 Dec 2026).
+ */
+function situationsByGroup(blocks) {
+  const situations = new Map();
+  let situation = null;
+  for (const block of blocks) {
+    const isTitle = block[0] === BLOCK.HEADING || (block[0] === BLOCK.PARAGRAPH && block[2] === 0);
+    if (isTitle) situation = situationBlock(block) || situation;
+    // A new heading ends the situation before it, even when it is not one itself.
+    if (block[0] === BLOCK.HEADING && !situationBlock(block)) situation = null;
+    else if (block[0] === BLOCK.BULLET && block[2] === TOP_LEVEL) situations.set(block, situation);
+  }
+  return situations;
+}
+
+/** The groups' lines in order, each new situation's title above the first of its groups. */
+function withSituations(groups, blocks, names) {
+  const situations = situationsByGroup(blocks);
+  let shown = null;
+  return groups.flatMap((group) => {
+    const situation = situations.get(group[0]);
+    const isNew = situation && situation !== shown;
+    shown = situation || shown;
+    // The medicine's own name as a title says nothing new.
+    return isNew && !names.includes(blockText(situation).toLowerCase())
+      ? [situation, ...group]
+      : group;
+  });
 }
 
 /** The blocks with their colours removed, so the same text in two sections compares equal. */
