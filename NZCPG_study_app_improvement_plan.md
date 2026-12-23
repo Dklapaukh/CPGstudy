@@ -139,8 +139,7 @@ Skills log (feature 30):
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
 says it is done.
 
-49. Choose Fix now, Later or Leave for F1 to F28 (8.7), and say whether Claude may look at the live Supabase (read only).
-    Do not delete the Google Sheet (item 13) until F4 is settled.
+49. Say whether Claude may look at the live Supabase, read only (its plan, sign-in settings, Security Advisor).
 
 **Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
 
@@ -610,7 +609,19 @@ creating test accounts there and removes them afterwards.
 **At the new address (N)**: Google sign-in, sign-up emails, shift reminders, the Home Screen icon, opening offline,
 updates arriving, and only the app's files being public.
 
-**Findings (reviews R1 to R10 done 23 Dec 2026; waiting for the owner's Fix now, Later or Leave)**
+**The owner's choices (23 Dec 2026)**: "I'm happy to take all your recommendations except for option 4 where we'll
+continue as we are until the usage grows at which point the investment in supabase pro is justified"; "id like to fix
+everything now".
+
+- All of F1 to F28 are fixed before the release, those marked Later below included, except F4.
+- F4: no change now; Supabase Pro (daily backups) when usage grows.
+- F6: names are found only for mentors, mentees and your own team; anyone else by their whole email.
+- F7: new accounts confirm their email, set up with the Cloudflare move.
+- F16: a guideline update waits for the owner when any dose or number changed; the rest publish themselves.
+- Before the fixes: an independent review of the code and this plan, and an independent edge-case test of the app as
+  it is now. T11 still runs on the fixed app.
+
+**Findings (reviews R1 to R10, done 23 Dec 2026)**
 
 Most important first. Who: C = Claude, A = the outside auditor (each checked by Claude), both. "Live" = already on the
 live app. Size: S, M, L. This file is public, so security items are named without detail until fixed. Not done: anything
@@ -717,7 +728,7 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 **Agreed order (owner, 23 Dec 2026).** Keep to it; new features are paused until the release.
 (1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BM), waiting for the
 owner (8.4 items 46 and 47). (2) The reviews, fixes and tests in 8.7,
-before any release: reviews done 23 Dec 2026, now waiting for the owner's choices on findings F1 to F28 (8.7). (3) Move hosting to Cloudflare and make the repo
+before any release: reviews done 23 Dec 2026, the owner's choices are in 8.7; fixes F1 to F28 (not F4) come next. (3) Move hosting to Cloudflare and make the repo
 private, and check there. (4) Release (SK-BE).
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
