@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-23: Plan: the agreed reviews and tests before the Cloudflare move (8.7); new features paused until the release.
 - 2026-12-23: Skills log form: the Medicines and Guidelines headers carry the capsule and open book used for them
   elsewhere in the app (SK-BL).
 - 2026-12-23: Mentoring is teal, to tell it from the Skill tracker, whose header stays charcoal (MS-AJ, SK-BM).

@@ -52,7 +52,53 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 ### 8.1 Features
 
 | #    | Feature                                                       | State                                    |
-| ---- | ------------------------------------------------------------- | ---------------------------------------- |
+| ---- | ------------------------------------------------------------- | -------------------------------------### 8.7 Checks before the Cloudflare move (agreed with the owner, 23 Dec 2026)
+
+New features are paused until the release, feature 37 Phase 4 included. Order: reviews (R), the owner
+chooses what to fix, fixes, tests (T), Cloudflare, tests at the new address (N), release. A review changes
+nothing by itself: its findings go to the owner in one list, each "Fix now", "Later" or "Leave".
+Use test accounts and made-up jobs only: the preview uses the live Supabase. Claude asks before
+creating test accounts there and removes them afterwards.
+
+**Reviews (Claude, unless named)**
+
+- R1 Wording and design: every label, message and button listed, every screen pictured in light and dark;
+  different names for one thing, and anything that does not match its section.
+- R2 Intuitive: taps for each common task, dead ends, empty screens and error messages.
+- R3 Privacy: `privacy.html` against the code and database. Known: fonts load from Google, which so sees
+  each user's internet address, and the page does not say so; keep the fonts in the app. Deleting an account
+  removes everything the page promises.
+- R4 Technical standards: security (OWASP), accessibility (WCAG 2.2 AA), speed on weak signal (8.5 item 1),
+  offline. Known: the app never asks the phone to protect its saved data (`navigator.storage.persist`).
+- R5 Readable code: a fresh reviewer follows features from the code and docs alone, against section 10;
+  long files (`src/events.js`, `src/views/skillsView.js`, `src/editor/main.js`).
+- R6 Processes: unused code, repeated tests, overlapping docs, the length of this plan, GitHub Actions use.
+- R7 No AI in the running app: none found 23 Dec 2026; add a check that keeps it so.
+- R8 Recovery: restore a backup of the database somewhere separate; go back a version without losing data.
+- R9 Easy improvements noticed in R1 to R8, for the owner to choose from.
+
+**Tests (T1 to T6 must pass before Cloudflare; T7 to T10 may leave small faults for later)**
+
+- T1 `npm run check` passes on `dev` (Claude).
+- T2 Every dose and answer in Draw up the dose, the Medicines quiz and the Medicine test against the guideline
+  text (Claude); anything unclear and the undiluted preparations, 8.4 item 44 (owner). A changed dose
+  updates or flags every quiz and scenario that uses it (Claude).
+- T3 Who sees what: learner, mentor, manager, editor and stranger each try what they should not see; patient
+  details never leave the phone (Claude).
+- T4 A copy of an account from the live version opens on `dev` with nothing lost (Claude).
+- T5 Two people, two phones: jobs, debriefs, run codes; also declining, editing after sharing, deleting and
+  both editing at once (owner and a second person; 8.4 items 29, 32, 35, 37, 38).
+- T6 A job logged in flight mode, the app closed, reopened and reconnected: nothing lost or doubled (Claude
+  automated, owner on a phone).
+- T7 A few days of made-up jobs on shift: under two minutes, one-handed (owner; 8.4 items 36, 39, 40, 46).
+- T8 A newcomer does three tasks unaided while the owner watches (owner).
+- T9 iPhone and Android: push and syringe gestures, Back, large text, dark mode (owner; 8.4 items 2, 44, 47).
+- T10 Screen reader, contrast, less motion (Claude first, then the owner on a phone).
+
+**At the new address (N)**: Google sign-in, sign-up emails, shift reminders, the Home Screen icon, opening offline,
+updates arriving, and only the app's files being public.
+
+--- |
 | 1, 2 | Last-reviewed date and overdue flag, as first planned         | Scrapped 11 Nov; replaced (list-and-settings) |
 | 3    | Completion rings, overall and per section                     | Built                                    |
 | 4    | Random guideline button                                       | Built                                    |
@@ -614,10 +660,10 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 
 **Next.**
 
-**Agreed order (owner, 23 Dec 2026).** Keep to it; other activity changes may carry on beside it.
+**Agreed order (owner, 23 Dec 2026).** Keep to it; new features are paused until the release.
 (1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BM), waiting for the
-owner (8.4 items 46 and 47). (2) A series of tests of everything on `dev`,
-brainstormed with the owner, before any release. (3) Move hosting to Cloudflare and make the repo
+owner (8.4 items 46 and 47). (2) The reviews, fixes and tests in 8.7,
+before any release. (3) Move hosting to Cloudflare and make the repo
 private, and check there. (4) Release (SK-BE).
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
