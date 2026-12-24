@@ -198,7 +198,7 @@ says it is done.
 64. **Due now: the database change** (the owner said yes, 25 Dec 2026; the approval box in the Claude app timed out, so nothing has
     changed). Say "ready for the database" in a chat, stay on the screen, and approve each box. There are two changes,
     `supabase/changes/2026-12-25-1-linked-jobs.sql` and `-2-notices.sql`, tested on a copy, then a new sender. The app side of shared
-    jobs, kept debriefs (SK-BW, SK-BX) and notifications (feature 41) waits on the branch `linked-jobs`, never on `dev` before the
+    jobs, kept debriefs (SK-BX, SK-BY) and notifications (feature 41) waits on the branch `linked-jobs`, never on `dev` before the
     change: the preview uses the live database, and jobs added there would be lost. Claude: apply both, deploy `job-notices` (verify_jwt off),
     merge the branch into `dev`, then try one notification.
 65. On the preview, on your phone, with made-up jobs: Skills › + Log. (a) The form is clay with "New entry" and Close at the top; scroll
@@ -1001,7 +1001,7 @@ left, T5 included, after the release with a small group (8.4 item 62). Next, in 
     preview notes 23 Dec (DU-I, DU-J, Z24, Z25); waiting for the owner on the preview (8.4 item 44) and "release".
 
 13. The log form's own look and "Entry saved" (SK-BV): on `dev` 25 Dec 2026, waiting for the owner on the preview (8.4 item 65).
-    Shared jobs that stay linked, debriefs kept when a link goes (SK-BW, SK-BX) and job notifications (feature 41): built and
+    Shared jobs that stay linked, debriefs kept when a link goes (SK-BX, SK-BY) and job notifications (feature 41): built and
     tested on the branch `linked-jobs`, waiting for the database change (8.4 item 64).
 
 Open owner questions: 8.3 (features 37 and 30).
