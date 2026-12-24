@@ -165,8 +165,8 @@ says it is done.
     Then tell Claude "emails ready": Claude adds Resend to the privacy page and tests a sign-up with you on the preview, with
     "Confirm email" on for those few minutes only. It goes on for good after the release, before the app is shared widely.
 54. Done 24 Dec 2026: the owner said yes to all three; all are live (8.7).
-59. On the new preview, https://preview.uptoscratch.org.nz, on your phone, signed in: (a) open it, wait a minute, flight mode on,
-    close it and open it again: it opens. (b) Settings › Guideline of the day reminder: turn it on there and check one arrives.
+59. On the new preview, https://preview.uptoscratch.org.nz, on your phone, signed in: (a) Done 24 Dec 2026: it opens in
+    flight mode. (b) Still to do: Settings › Guideline of the day reminder: turn it on there and check one arrives.
     No phone set up now has ever been sent one, and the only one has reminders off (24 Dec 2026). One turned on in the old app: turn
     it off there first, or it goes on coming from the old address.
 55. Done 24 Dec 2026: "1A, 2A, 3A, 4 exclude fentanyl for RSI from the drawing up activity, 5 A, 6 B is correct", with "here
@@ -898,8 +898,8 @@ private, at `uptoscratch.org.nz` with the new name and logo (feature 39), and ch
 
 **Changed (owner, 24 Dec 2026):** "Get the app" (feature 40), a redesign of the demo and sign-in so they lead people to
 install, comes before (4), the release. Email confirmation (item 58) comes after the release, then Microsoft sign-in is
-tried again (SB-Q). Claude suggests, for the owner to confirm: tell only the regular user at the release, and share widely
-once "Confirm email" (SEC-B) and database backups are sorted.
+tried again (SB-Q). The release is a quiet one: tell only the regular user, and share widely once "Confirm email" (SEC-B)
+and database backups are sorted (owner, 24 Dec 2026, GA-D). The design of feature 40 is with the owner for an OK.
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.

@@ -3,7 +3,7 @@
 One button that installs the app from its website, so it feels like downloading an app. Built before
 the release (GA-C), at the new address with the new name and logo (feature 39): an iPhone copies the name, icon and address when the app is added, so earlier installs keep the old ones.
 
-## The proposed flow
+## The flow
 
 - A first visit still lands on the demo.
 - **Android and computers:** Make an account, then a "Get the app" screen with one Install button (the
@@ -24,6 +24,9 @@ the release (GA-C), at the new address with the new name and logo (feature 39): 
 ## Decisions
 
 - GA-A (owner, 24 Dec 2026): wants a single-button install from the website, without the app stores.
-- GA-B (Claude, 24 Dec 2026, for the owner to confirm before building): the flow above.
+- GA-B (Claude, confirmed by the owner 24 Dec 2026): the flow above.
 - GA-C (owner, 24 Dec 2026): built before the release, not after: "redesign the demo/ sign in so that it pushes
   people to download the app as an app then we can release". Installing the preview works on a Galaxy S22.
+- GA-D (owner, 24 Dec 2026): a quiet release first; shared widely only after email confirmation and backups.
+- GA-E (owner, 24 Dec 2026): no iPhone to test on yet, so the iPhone guide and Google sign-in from the installed
+  iPhone app are unchecked until someone with one tries them.

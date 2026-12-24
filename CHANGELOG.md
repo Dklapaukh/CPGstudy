@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-24: Plan: the "Get the app" flow is confirmed (GA-B), the release is a quiet one (GA-D), and opening offline works.
 - 2026-12-24: Plan: "Get the app" (feature 40) now comes before the release, email confirmation after it (GA-C).
 - 2026-12-24: The preview is at preview.uptoscratch.org.nz, checked there; Cloudflare no longer adds its visitor-counting script to
   the pages (HO-G). Google's sign-in page names Up to Scratch (8.4 item 52).
