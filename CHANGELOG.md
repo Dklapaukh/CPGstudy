@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-24: The reminder sender in Supabase gives the new address as its contact (version 5; 8.4 item 63). No app change.
+
 ## Release 2026-12-24 (Up to Scratch, Skill tracker, mentoring in the app, Get the app, the 8.7 fixes)
 
 - 2026-12-24: Released, at the new address uptoscratch.org.nz; the owner's last checks are done afterwards with a small group (8.7).

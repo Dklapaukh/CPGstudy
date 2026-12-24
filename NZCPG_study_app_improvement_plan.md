@@ -190,7 +190,8 @@ says it is done.
 62. The checks left (T5, T7 to T9: items 2, 29, 32, 35 to 40, 44, 46, 47, 53, 57, 59) are done after the release with a small group
     (owner, 24 Dec 2026), on the live app at https://uptoscratch.org.nz where an item says "the preview". Use made-up jobs.
     Start with sharing between two people (item 35), the only part no two real phones have tried. Send Claude the notes.
-63. Say yes to Claude updating the reminder sender in Supabase: only its contact address and some unused wording change.
+63. Done 24 Dec 2026: the reminder sender in Supabase is updated (version 5), with the new contact address. Its `constants.js`
+    there holds only the 22 settings the sender uses, with the repo's values, so it no longer matches the repo file for file.
 
 **Checks from before the release of 24 Dec 2026 (now done as item 62 says)**
 
@@ -723,7 +724,7 @@ everything now".
 - N on the preview (24 Dec 2026): only the app's files are public (15 private ones refused), all 216 files match their
   fingerprints, security headers on, sign-in may return there. Left: 8.4 item 59 (owner).
 - Released 24 Dec 2026; the owner does T5 and T7 to T9 afterwards with a small group (8.4 item 62). Next steps: section 13.
-- Left from the release: the reminder sender (ask first), check the new address, Site URL,
+- Left from the release: check the new address, Site URL,
   then the repo private (GitHub's free plan then drops the protection on `main`).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
@@ -908,7 +909,7 @@ tried again (SB-Q). The release is a quiet one: tell only the regular user, and 
 and database backups are sorted (owner, 24 Dec 2026, GA-D). Feature 40 is on `dev`, checked by the owner on a computer,
 Android and an iPhone (24 Dec 2026, GA-J). **Released 24 Dec 2026**: the owner chose to do the checks
 left, T5 included, after the release with a small group (8.4 item 62). Next, in order: check https://uptoscratch.org.nz, items 56 and
-52 (c) (repo private last), 63, then 58 before sharing widely.
+52 (c) (repo private last), then 58 before sharing widely.
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.
