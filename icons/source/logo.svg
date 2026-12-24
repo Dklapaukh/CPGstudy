@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+<rect width="100" height="100" rx="22.5" fill="#0b7a5a"/>
+<defs>
+<linearGradient id="lens" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fff36b"/>
+<stop offset="0.35" stop-color="#ffb31a"/>
+<stop offset="0.7" stop-color="#ff5a1f"/>
+<stop offset="1" stop-color="#d0175a"/>
+</linearGradient>
+</defs>
+<circle cx="27" cy="26" r="13" fill="#26211f"/>
+<circle cx="73" cy="26" r="13" fill="#26211f"/>
+<circle cx="27" cy="26" r="6.5" fill="#c98f8a"/>
+<circle cx="73" cy="26" r="6.5" fill="#c98f8a"/>
+<path d="M45.5 76H54.5V85.5A1.5 1.5 0 0 1 53 87H47A1.5 1.5 0 0 1 45.5 85.5Z" fill="#fffaf0"/>
+<path d="M50 79V87" stroke="#0b7a5a" stroke-width="1.6"/>
+<path d="M50 18C67 18 78 32 76 47C74 60 63 80 50 80C37 80 26 60 24 47C22 32 33 18 50 18Z" fill="#26211f"/>
+<path d="M34 70L19 67M35.5 75L22 79M66 70L81 67M64.5 75L78 79" stroke="#d8d2cc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M17 36H83C85 50 77 60 65 60C57 60 55 54 50 53C45 54 43 60 35 60C23 60 15 50 17 36Z" fill="url(#lens)" stroke="#8fe8d3" stroke-width="4" stroke-linejoin="round"/>
+<path d="M30 43L36 53M38 43L41 48M66 43L70 50" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<ellipse cx="50" cy="70.5" rx="5.5" ry="4.2" fill="#e88d9c"/>
+</svg>

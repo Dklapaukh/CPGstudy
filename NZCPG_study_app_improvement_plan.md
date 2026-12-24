@@ -90,7 +90,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 36   | Custom verbal scenarios and run codes: Write your own on the editors' form (made-up tick, Suggest it for the bank), Your own list; anyone runs a scenario for anyone with the learner's 30-minute code; editors add suggestions to the bank with their levels, `docs/custom-scenarios.md` | Built on `dev` 21 Dec 2026 (CS-A to CS-G); tables in Supabase 21 Dec 2026; waiting for the owner on the preview |
 | 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 (push the land up) on `dev` with the owner's notes built (DD-Z to DD-AB), waiting for the owner on the preview (8.4 item 47) |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-J, `docs/draw-up.md`); owner's notes built 23 Dec, waiting for the owner on the preview (8.4 item 44) |
-| 39   | New name, "Up to Scratch" (study and skills for paramedics), and a new logo; the rest of the look stays (HO-D, HO-E) | Name chosen 24 Dec 2026; logo to be designed in its own chat; both go out with the release |
+| 39   | New name, "Up to Scratch" (study and skills for paramedics), and a new logo; the rest of the look stays (HO-D, HO-E), `docs/logo.md` | Both on `dev` 24 Dec 2026: the logo is the rat in sunnies, front on, in the streak rat's colours, and is not used inside the app (LG-A to LG-D); both go out with the release (8.4 item 57) |
 | 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Planned 24 Dec 2026; first thing after the release (section 13) |
 
 ### 8.2 Decisions
@@ -176,6 +176,11 @@ says it is done.
     C leave it.
 56. Before the move, tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
     down any patient details you logged on the preview, as they stay on the old address.
+
+57. The new logo (`docs/logo.md`), before the release: (a) open the preview in a computer's browser: its tab shows the rat in
+    sunnies. (b) If you can, add the preview to the Home Screen of a phone that has never had it: the rat in sunnies, with
+    "Up to Scratch" in full under it. Never remove an old icon to do this (the warning in item 37). (c) Search the trade mark
+    register at iponz.govt.nz for "Up to Scratch" and for a rat in sunglasses; tell Claude about anything close.
 
 53. On the preview, signed in, on a phone (group 5): (a) Settings › Account › Download my data: the page opens and reads
     well; (b) Change password, if you use one; (c) Activities › Draw up the dose: the syringe marks look like yours, and a

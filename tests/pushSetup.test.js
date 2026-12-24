@@ -64,6 +64,33 @@ test('the public key is a 65-byte uncompressed P-256 point', () => {
   assert.equal(bytes[0], 4);
 });
 
+/** A PNG's width, height and whether it can be see-through, from its header. */
+function pngHeader(file) {
+  const bytes = readFileSync(file);
+  return {
+    size: [bytes.readUInt32BE(16), bytes.readUInt32BE(20)],
+    seeThrough: [4, 6].includes(bytes[25]),
+  };
+}
+
+test('the logo is in place at every size (feature 39)', () => {
+  const { icons } = JSON.parse(readFileSync('manifest.webmanifest', 'utf8'));
+  icons.forEach(({ src, sizes }) => assert.equal(pngHeader(src).size.join('x'), sizes));
+  const maskable = icons.find(({ purpose }) => purpose === 'maskable');
+  assert.equal(maskable.src, 'icons/icon-maskable-512.png', 'its own drawing, clear of the crop');
+  assert.equal(pngHeader(maskable.src).seeThrough, false);
+  assert.deepEqual(pngHeader('icons/apple-touch-icon.png'), {
+    size: [180, 180],
+    seeThrough: false,
+  });
+  // Android shows only the badge's outline: a solid square would be a white block.
+  assert.match(readFileSync('sw.js', 'utf8'), /badge: 'icons\/badge-96\.png'/);
+  assert.deepEqual(pngHeader('icons/badge-96.png'), { size: [96, 96], seeThrough: true });
+  for (const page of ['index.html', 'manager.html', 'editor.html', 'privacy.html']) {
+    assert.match(readFileSync(page, 'utf8'), /<link rel="icon" href="icons\/favicon\.svg"/, page);
+  }
+});
+
 test('the web app manifest, icons and service worker are in place', () => {
   const manifest = JSON.parse(readFileSync('manifest.webmanifest', 'utf8'));
   assert.equal(manifest.display, 'standalone');

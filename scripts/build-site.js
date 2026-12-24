@@ -28,6 +28,8 @@ const HOME_SCREEN_FILES = [
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/apple-touch-icon.png',
+  'icons/badge-96.png',
+  'icons/favicon.svg',
 ];
 // How each kind of file names another file.
 const REFERENCES = {

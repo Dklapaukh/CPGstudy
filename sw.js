@@ -253,7 +253,7 @@ self.addEventListener('push', (event) => {
       body,
       tag: REMINDER_TAG,
       icon: 'icons/icon-192.png',
-      badge: 'icons/icon-192.png',
+      badge: 'icons/badge-96.png',
     }),
   );
 });

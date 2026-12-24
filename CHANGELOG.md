@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-24: New logo, the rat in sunnies: iPhone, Android and browser tab icons on every page, and a one-colour symbol for
+  Android reminders. It is not used inside the app (feature 39, `docs/logo.md`).
 - 2026-12-24: The app is named "Up to Scratch"; publishing is set for uptoscratch.org.nz and preview.uptoscratch.org.nz.
 - 2026-12-24: Live: the adrenaline cardiac arrest card names arrest from anaphylaxis above 3 mg and 5 mg (T2), and a scenario
   run sent twice is saved once in the database. Only the app's files are published, so the preview opens offline (F8).

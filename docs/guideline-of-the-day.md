@@ -80,7 +80,7 @@ guideline is pretty high").
     the saved roster and times (`nextReminder`, `nextReminderWords` in `src/reminderRules.js`;
     GD-44).
 - **Web push (`manifest.webmanifest`, `icons/`, `sw.js`, `src/pushSetup.js`).** A web app
-  manifest with a green book icon; the service worker (since UR-A also the offline copy,
+  manifest with the logo (`docs/logo.md`), and a one-colour badge for Android; the service worker (since UR-A also the offline copy,
   `docs/content-updates.md`, registered on every visit) shows the notification ("Guideline of the day: Today's guideline is waiting. Tap
   to open it.") and opens Activities on a tap: no caching, so "Update now" works as before. The
   push carries no message (GD-31).

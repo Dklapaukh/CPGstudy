@@ -24,4 +24,4 @@
   going private switches GitHub Pages off, and with it the live app at the old address.
 - HO-C (Claude, 23 Dec 2026): search engines are asked to leave the app out (`noindex`).
 - HO-D (owner, 24 Dec 2026): the address is `uptoscratch.org.nz`, bought 24 Dec.
-- HO-E (owner, 24 Dec 2026): the app becomes "Up to Scratch", with a new logo; the rest of its look stays.
+- HO-E (owner, 24 Dec 2026): the app becomes "Up to Scratch", with a new logo (`docs/logo.md`); the rest of its look stays.
