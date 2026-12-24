@@ -91,7 +91,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 (push the land up) on `dev` with the owner's notes built (DD-Z to DD-AB), waiting for the owner on the preview (8.4 item 47) |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-J, `docs/draw-up.md`); owner's notes built 23 Dec, waiting for the owner on the preview (8.4 item 44) |
 | 39   | New name, "Up to Scratch" (study and skills for paramedics), and a new logo; the rest of the look stays (HO-D, HO-E), `docs/logo.md` | Both on `dev` 24 Dec 2026: the logo is the rat in sunnies, front on, in the streak rat's colours, and is not used inside the app (LG-A to LG-D); both go out with the release (8.4 item 57) |
-| 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Planned 24 Dec 2026; first thing after the release (section 13) |
+| 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Planned 24 Dec 2026; next, before the release (section 13) |
 
 ### 8.2 Decisions
 
@@ -150,7 +150,7 @@ says it is done.
 52. The address (uptoscratch.org.nz, 24 Dec 2026). Done: the token, the account number and the return addresses for sign-in; the
     preview is at https://preview.uptoscratch.org.nz since 24 Dec. Left:
     (a) Done 24 Dec 2026: the name on Google's Branding page.
-    (b) On the new preview, signed out: Continue with Google, and check you come back signed in, still at the new address.
+    (b) Done 24 Dec 2026: Google sign-in works on the new preview, and it installs as an app on the owner's Galaxy S22.
     (c) After the release: Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
     home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
     `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
@@ -163,7 +163,7 @@ says it is done.
     key; Save. (d) Same page, Templates › Confirm signup: subject `Your Up to Scratch code`; body
     `<p>Your code is <b>{{ .Token }}</b>. Type it in the app to finish making your account.</p>`; Save.
     Then tell Claude "emails ready": Claude adds Resend to the privacy page and tests a sign-up with you on the preview, with
-    "Confirm email" on for those few minutes only. It goes on for good at the release.
+    "Confirm email" on for those few minutes only. It goes on for good after the release, before the app is shared widely.
 54. Done 24 Dec 2026: the owner said yes to all three; all are live (8.7).
 59. On the new preview, https://preview.uptoscratch.org.nz, on your phone, signed in: (a) open it, wait a minute, flight mode on,
     close it and open it again: it opens. (b) Settings › Guideline of the day reminder: turn it on there and check one arrives.
@@ -717,8 +717,8 @@ everything now".
 - N on the preview (24 Dec 2026): only the app's files are public (15 private ones refused), all 216 files match their
   fingerprints, security headers on, sign-in may return there. Left: 8.4 item 59 (owner).
 - Next: 8.4 items 52, 58 and 59 (owner); T5 and T7 to T9 (owner); the release.
-- At the release, in this order: the reminder sender (ask first), `dev` into `main`, check the new address, "Confirm email" on, Site
-  URL, then the repo private (GitHub's free plan then drops the protection on `main`).
+- At the release, in this order: the reminder sender (ask first), `dev` into `main`, check the new address, Site URL,
+  then the repo private (GitHub's free plan then drops the protection on `main`).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
 
@@ -895,8 +895,11 @@ end of old passcode claims (SB-P), with the old tables removed from Supabase.
 owner (8.4 items 46 and 47). (2) The reviews, fixes and tests in 8.7,
 before any release: reviews done, the owner's choices and the fixes' progress are in 8.7; all seven groups of fixes are on `dev` and Claude's tests are done; the owner's are left. (3) Move hosting to Cloudflare and make the repo
 private, at `uptoscratch.org.nz` with the new name and logo (feature 39), and check there. (4) Release (SK-BE).
-(5) Straight after the release, before sharing the app widely: "Get the app" (feature 40). Claude raises it
-in the chat that does the release and gives the prompt for it.
+
+**Changed (owner, 24 Dec 2026):** "Get the app" (feature 40), a redesign of the demo and sign-in so they lead people to
+install, comes before (4), the release. Email confirmation (item 58) comes after the release, then Microsoft sign-in is
+tried again (SB-Q). Claude suggests, for the owner to confirm: tell only the regular user at the release, and share widely
+once "Confirm email" (SEC-B) and database backups are sorted.
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.

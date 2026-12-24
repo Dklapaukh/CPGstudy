@@ -1,8 +1,7 @@
 # Get the app (feature 40, planned)
 
-One button that installs the app from its website, so it feels like downloading an app. Starts straight
-after the release at the new address with the new name and logo (feature 39), and before the app is shared
-widely: an iPhone copies the name, icon and address when the app is added, so earlier installs keep the old ones.
+One button that installs the app from its website, so it feels like downloading an app. Built before
+the release (GA-C), at the new address with the new name and logo (feature 39): an iPhone copies the name, icon and address when the app is added, so earlier installs keep the old ones.
 
 ## The proposed flow
 
@@ -26,3 +25,5 @@ widely: an iPhone copies the name, icon and address when the app is added, so ea
 
 - GA-A (owner, 24 Dec 2026): wants a single-button install from the website, without the app stores.
 - GA-B (Claude, 24 Dec 2026, for the owner to confirm before building): the flow above.
+- GA-C (owner, 24 Dec 2026): built before the release, not after: "redesign the demo/ sign in so that it pushes
+  people to download the app as an app then we can release". Installing the preview works on a Galaxy S22.
