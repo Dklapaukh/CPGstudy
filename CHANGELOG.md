@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The checks take about 100 seconds, not 4 minutes: finished tests no longer wait on long timers, and two files run at
+  once. Small changes have a shorter way of working (`CLAUDE.md`). Straight to `main`; the app is unchanged.
 - 2026-12-25: The log form is about a fifth shorter, with smaller headings and less space; a note, debrief or quote box now slides up
   above the keyboard when its button is tapped (SK-CC).
 - 2026-12-25: The log form is one white sheet: no boxes, dashed buttons two across to add things, Close on the left, green for what is

@@ -6,6 +6,8 @@ import { JSDOM } from 'jsdom';
 import { fakeToken } from './fakeToken.js';
 import { SUPABASE_URL, INSTALL_RECORD_KEY } from '../src/constants.js';
 
+const LONG_WAIT_MS = 10000;
+
 /** A fetch reply with this status and JSON body (null for none). */
 export const reply = (status, body, serverTime) => ({
   headers: new Headers(serverTime ? { date: new Date(serverTime).toUTCString() } : {}),
@@ -40,6 +42,7 @@ export function startFakeBrowser({
   );
   Object.entries(storage).forEach(([key, value]) => dom.window.localStorage.setItem(key, value));
   const realSetInterval = globalThis.setInterval;
+  const realSetTimeout = globalThis.setTimeout;
   const globals = {
     window: dom.window,
     document: dom.window.document,
@@ -50,6 +53,11 @@ export function startFakeBrowser({
     Event: dom.window.Event,
     MutationObserver: dom.window.MutationObserver,
     setInterval: (fn, ms) => realSetInterval(fn, ms).unref(),
+    // The app's long waits must not keep a finished test file open.
+    setTimeout: (fn, ms, ...rest) => {
+      const timer = realSetTimeout(fn, ms, ...rest);
+      return ms >= LONG_WAIT_MS ? timer.unref() : timer;
+    },
     fetch: async (address, options = {}) => {
       const answered = other && other(String(address), options);
       if (answered !== undefined) return answered;
