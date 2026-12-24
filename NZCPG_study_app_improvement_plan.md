@@ -204,7 +204,8 @@ says it is done.
 65. On the preview, on your phone, with made-up jobs: Skills › + Log. (a) The form slides up as one white sheet, with green on what is chosen (SK-CB); Close slides it
     down. (b) Add a skill, a medicine and a note with the dashed buttons, and time a job. Scroll down: it reads "New entry · Job".
     (c) The line beside Save says what is not saved yet. (d) Save: "Entry saved" shows what you saved; try "Change this entry", then Done.
-    (e) The same after a verbal scenario and a debrief. (f) Dark mode.
+    (e) The same after a verbal scenario and a debrief. (f) Dark mode. (g) New, SK-CC: the form is tighter; tap + Debrief, + Quote, + Note
+    and + Team lesson in turn: each time the box slides up above the keyboard.
 66. Done 25 Dec 2026: the preview check "looks good" (who a run is for, jobs after a removed link, the demo's account ask).
 67. On the preview, on your phone: Skills › log a job, add a skill, under Notes tap + Quote, add two (nothing asks who
     said them), Save. Then Skills › Memorable quotes: both are listed, and tapping one opens the job (SK-BW, SK-BZ).

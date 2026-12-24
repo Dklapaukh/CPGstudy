@@ -7567,15 +7567,15 @@ body:has(.log-saved) {
   display: flex;
   align-items: center;
   gap: 1rem;
-  min-height: 56px;
-  padding: calc(0.45rem + env(safe-area-inset-top, 0px)) 0.8rem 0.45rem;
+  min-height: 48px;
+  padding: calc(0.1rem + env(safe-area-inset-top, 0px)) 0.8rem 0.1rem;
   border-bottom: 1px solid transparent;
 }
 .log-header .skills-form__title {
   min-width: 0;
   margin: 0;
   color: var(--colour-text);
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -7623,7 +7623,7 @@ body:has(.log-saved) {
   }
 }
 .skills-screen.log-header__types {
-  padding: 0.6rem 0.8rem 0;
+  padding: 0.3rem 0.8rem 0;
 }
 /* The sheet slides up over the screen it is opened from, and down off it (views/sheetSlide.js). The
    screen under it stays still, and taps are never held up. */
@@ -7702,16 +7702,26 @@ body:has(.log-saved) {
 .skills-skill-page .picker-row--chosen {
   background: var(--log-chosen-soft);
 }
-/* A section: a large heading, then its rows on the sheet itself. */
+/* Tighter (SK-CC): a bar's parts look smaller, but each can still be tapped over the bar's full height. */
+.skills-screen:is(.skills-log-form, .log-header__types) [data-bar] > button {
+  min-height: 40px;
+  font-size: 0.85rem;
+}
+.skills-screen:is(.skills-log-form, .log-header__types) [data-bar] > button::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
+/* A section: a clear heading, then its rows on the sheet itself. */
 .skills-log-form .skills-section {
-  margin-top: 2.5rem;
+  margin-top: 1.5rem;
   border: 0;
   background: none;
   box-shadow: none;
   overflow: visible;
 }
 .skills-log-form .skills-basics-section {
-  margin-top: 1.75rem;
+  margin-top: 1rem;
 }
 .skills-screen:is(.skills-log-form, .skills-skill-page) .skills-label {
   padding: 0;
@@ -7721,64 +7731,70 @@ body:has(.log-saved) {
   text-transform: none;
 }
 .skills-screen.skills-log-form .skills-label {
-  margin-bottom: 0.75rem;
-  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
 .skills-screen.skills-skill-page .skills-label {
   margin-bottom: 0.5rem;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
 .skills-skill-page .skills-form__title {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
 }
 .skills-screen.skills-log-form .skills-label small {
   color: var(--colour-muted);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
 }
 .skills-log-form .skills-panel {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
   background: none;
   container-type: inline-size;
 }
 .skills-log-form .skills-fold-body {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 .skills-log-form .skills-line {
+  min-height: 44px;
   padding: 0;
+  font-size: 0.95rem;
+}
+.skills-log-form .skills-line--stack {
+  gap: 0.25rem;
 }
 .skills-log-form .skills-panel__note {
   padding: 0;
   color: var(--colour-muted);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
 }
 /* What has been added, under its kind's name. */
 .log-subheading {
   margin: 0;
   color: var(--colour-muted);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
 }
 .log-note .log-subheading {
   color: var(--colour-text);
-  font-size: 1.06rem;
+  font-size: 1rem;
 }
 .log-added + .log-added,
 .log-note + .log-note,
 .log-added + .log-add-grid,
 .log-note + .log-add-grid {
-  margin-top: 0.75rem;
+  margin-top: 0.4rem;
 }
 .log-added > .skills-note {
   margin: 0.25rem 0 0;
 }
 .skills-log-form .skills-item {
-  padding: 0.5rem 0 0.75rem;
+  gap: 0.4rem;
+  padding: 0.35rem 0 0.5rem;
   border-bottom: 0;
 }
 /* The form's rows of a label and one box: the box takes the rest of the row. */
@@ -7788,6 +7804,7 @@ body:has(.log-saved) {
   min-width: 0;
 }
 .skills-log-form .skills-item__top b {
+  font-size: 1rem;
   font-weight: 700;
 }
 .log-fold {
@@ -7809,10 +7826,10 @@ body:has(.log-saved) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
+  min-height: 36px;
 }
 .log-note__top .skills-remove {
-  margin: 0 -0.5rem 0 0;
+  margin: -4px -0.5rem -4px 0;
 }
 /* A note with words in it can't be put away, so its × goes as soon as something is typed. */
 .log-note:has(textarea:not(:placeholder-shown)) .log-note__close {
@@ -7827,16 +7844,17 @@ body:has(.log-saved) {
 .log-add-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 .log-add {
   width: 100%;
-  min-height: 52px;
-  padding: 0.5rem 0.75rem;
+  min-height: 44px;
+  padding: 0.3rem 0.75rem;
   border: 1.5px dashed var(--log-edge);
   background: transparent;
   color: var(--log-accent-text);
   font: inherit;
+  font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
   transition: transform var(--motion-press) var(--motion-ease);
@@ -7857,8 +7875,8 @@ body:has(.log-saved) {
   justify-content: space-between;
   gap: 0.5rem;
   min-width: 0;
-  min-height: 48px;
-  padding: 0.4rem 0.75rem;
+  min-height: 44px;
+  padding: 0.3rem 0.75rem;
   border: 1px solid var(--log-edge);
   background: var(--log-sheet);
   color: var(--colour-text);
@@ -7888,7 +7906,7 @@ body:has(.log-saved) {
   }
   .skills-line--bar .skills-segment {
     padding-inline: 0;
-    font-size: 0.825rem;
+    font-size: 0.8rem;
     white-space: nowrap;
   }
   .skills-line--bar .skills-segments {
@@ -7902,6 +7920,20 @@ body:has(.log-saved) {
 }
 .skills-log-form .skills-field {
   margin: 0;
+  padding-block: 0.4rem;
+  scroll-margin-block: 6rem 5rem; /* clear of the header, with the box's name, and of the save bar */
+}
+/* An iPhone zooms the whole page in on a box with text under 16px, so there it is 16px. */
+@supports (-webkit-touch-callout: none) {
+  .skills-log-form .skills-field {
+    font-size: 1rem;
+  }
+}
+.skills-log-form .skills-footer {
+  margin: 0.75rem 0 0.5rem;
+}
+.skills-log-form .skills-notice {
+  font-size: 0.8rem;
 }
 .log-subheading .skills-label__icon {
   color: var(--colour-accent-text);
@@ -7938,6 +7970,7 @@ body:has(.log-saved) {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  padding-block: 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
   border-top-color: var(--log-line);
   background: var(--colour-surface);
   backdrop-filter: none;
@@ -7946,13 +7979,15 @@ body:has(.log-saved) {
   flex: 1;
   margin: 0;
   color: var(--colour-text);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   line-height: 1.3;
 }
 .skills-save-status + .skills-save {
   flex: none;
   width: auto;
-  padding-inline: 1.5rem;
+  min-height: 44px;
+  padding-inline: 1.25rem;
+  font-size: 0.95rem;
 }
 .skills-screen .skills-save[aria-disabled='true'] {
   border: 1px solid var(--log-edge);

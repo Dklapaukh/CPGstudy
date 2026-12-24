@@ -6,6 +6,7 @@
  * views/skillsView.js, views/skillsPickerView.js, views/scenarioView.js, scenarioRunState.js,
  * content/skills-log.js and constants.js.
  */
+import { typeIn } from './aboveKeyboard.js';
 import { state } from './state.js';
 import { isPhoneFull } from './phoneStorage.js';
 import {
@@ -840,7 +841,7 @@ export const skillsClickActions = {
       if (field === 'quotes' && !(draft.quotes || []).length) draft.quotes = [newQuote()];
     })(button);
     const box = document.querySelector(`#skills-${field}-body textarea`);
-    if (box) box.focus({ preventScroll: true });
+    if (box) typeIn(box);
   },
   // × puts an empty note away and brings its button back; one with words stays.
   'skills-note-close': changeDraft((draft, button) => {
@@ -853,7 +854,7 @@ export const skillsClickActions = {
       if (quotes.length < MAX_ENTRY_QUOTES) draft.quotes = [...quotes, newQuote()];
     })(button);
     const boxes = document.querySelectorAll('[data-skills-text="quote"]');
-    if (boxes.length) boxes[boxes.length - 1].focus();
+    if (boxes.length) typeIn(boxes[boxes.length - 1]);
   },
   'skills-quote-remove': changeDraft((draft, button) => {
     draft.quotes.splice(Number(button.dataset.index), 1);

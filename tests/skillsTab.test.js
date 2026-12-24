@@ -331,8 +331,16 @@ test('the patient details: complaint, status, outcome, then status at hospital (
 
 test('saving uploads the skills and medicines but keeps the patient on the phone (SK-K)', async () => {
   assert.equal($('[data-skills-text="notes"]'), null, 'a button until tapped (SK-CB)');
+  const { focus } = dom.window.HTMLElement.prototype;
+  const focusOptions = [];
+  dom.window.HTMLElement.prototype.focus = function (options) {
+    focusOptions.push(options);
+    focus.call(this, options);
+  };
   await tap($('[data-action="skills-note-open"][data-field="notes"]'));
+  dom.window.HTMLElement.prototype.focus = focus;
   assert.equal(dom.window.document.activeElement.dataset.skillsText, 'notes', 'ready to type in');
+  assert.deepEqual(focusOptions, [undefined], 'the phone may slide it above the keyboard (SK-CC)');
   assert.equal($('[data-action="skills-note-open"][data-field="notes"]'), null, 'its button goes');
   await tap($('[data-action="skills-note-close"][data-field="notes"]'));
   assert.equal($('[data-skills-text="notes"]'), null, 'an empty one can be put away');

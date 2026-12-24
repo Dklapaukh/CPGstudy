@@ -23,6 +23,7 @@
     "content/retired-medicines.js",
     "content/skills-log.js",
     "content/medicine-test-checks.js",
+    "src/aboveKeyboard.js",
     "src/accountActions.js",
     "src/accountEvents.js",
     "src/downloadPage.js",

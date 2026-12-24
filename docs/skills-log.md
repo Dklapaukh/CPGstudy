@@ -689,3 +689,9 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   chosen, slate for the rest, so a medicine's arrow and guideline links are slate here (SK-AQ's colour stays elsewhere); Add people and
   Outcome lost their menu rows too; guidelines linked by a skill stay folded to a line (SK-V); an empty note can be put away with ×; "Entry saved" keeps its
   look, and saving goes straight to it with no slide.
+- SK-CC (owner, 25 Dec 2026, after the preview: "looks good"): "make everything a bit smaller/ tighter and the debrief, memorable notes
+  etc need to slide up when selected so the text box is above the keyboard like the other free text sections are". The form is about a
+  fifth shorter: smaller headings and text, less space, lower buttons and save bar, and "Verbal scenario" on one line. This replaces SK-CB's
+  larger headings and white space. The notes' buttons had told the phone not to move to the box; now it may, and `src/aboveKeyboard.js`
+  moves it once more if the keyboard still covers it. Claude: everything can still be tapped over 44 px, and the words in a typing box
+  are not smaller (on an iPhone 16 px, or it zooms in); the search pages have smaller headings only, and "Entry saved" is as it was.

@@ -970,8 +970,8 @@ function scenarioNoteHtml(draft) {
 }
 
 /** A free-text box filling its row, for a whole section's notes. */
-const boxHtml = (field, text, labelId, placeholder) =>
-  `<div class="skills-line skills-line--field"><textarea class="skills-field skills-notes" rows="3"
+const boxHtml = (field, text, labelId, placeholder, rows = 2) =>
+  `<div class="skills-line skills-line--field"><textarea class="skills-field skills-notes" rows="${rows}"
     maxlength="${MAX_SKILL_LOG_NOTES}" data-skills-text="${field}" aria-labelledby="${labelId}"
     placeholder="${placeholder}">${escapeHtml(text || '')}</textarea></div>`;
 
@@ -998,6 +998,7 @@ const lessonHtml = (draft) =>
       draft.lesson,
       'skills-form-lesson',
       'Lessons are worth sharing with your clinical leaders. You need to share this yourself: the app doesn’t send it to them.',
+      3, // the lines its hint takes
     ),
   );
 
