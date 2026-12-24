@@ -181,6 +181,7 @@ export function renderScenarioList() {
     app.innerHTML = '<p class="empty-message">No verbal scenarios yet.</p>';
     return;
   }
+  addMenteesOnceRead(null);
   const order = levelOrder(shownScenarios, level, shownSets[level]);
   const done = order.filter(isDone);
   const next = nextScenarios(order, isDone);
@@ -196,7 +197,7 @@ export function renderScenarioList() {
     <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}"><h1 class="quiz-title">Verbal scenarios</h1>
     <p class="scenario-intro">Jobs talked through: openings for a mentor to run. Pick your level, run the two up next,
     and finish each one to unlock the next.</p>
-    ${levelChipsHtml(level)}
+    ${runForCardHtml()}${levelChipsHtml(level)}
     <p class="scenario-level-progress">${escapeHtml(levelName(level))}: <b>${done.length} of ${order.length}</b>
     done</p>
     <div class="scenario-level-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
@@ -304,12 +305,14 @@ function learnerLevelHtml() {
     <select id="scenario-debrief-level">${options}</select></label>`;
 }
 
-/** The choice "Save this run to" starts on: someone's code, a mentee, or '' (Me). */
+/**
+ * The choice "Save this run to" starts on: someone's code, a mentee, or '' (Me). One made on the
+ * Scenarios screen (`scenario` null) holds for whichever scenario is run next (CS-H).
+ */
 function runForPicked(scenario) {
   if (state.runForCode) return RUN_FOR_CODE;
-  return state.runFor?.scenarioHash === `${SCENARIO_HASH_PREFIX}${scenario.id}`
-    ? state.runFor.mentee
-    : '';
+  const hashes = [SCENARIOS_HASH, scenario && `${SCENARIO_HASH_PREFIX}${scenario.id}`];
+  return hashes.includes(state.runFor?.scenarioHash) ? state.runFor.mentee : '';
 }
 
 /** The box for someone else's run code, with whose it is once a whole code is typed (CS-B). */
@@ -325,7 +328,7 @@ const runCodeBoxHtml =
 /**
  * "Save this run to": Me, one of the account's mentees (MV-M) or someone else by their run code
  * (CS-B); '' for a phone with no account. Starts on the mentee whose page in the manager view
- * opened this scenario.
+ * opened this scenario, or on the choice made on the Scenarios screen, where `scenario` is null.
  */
 export function runForHtml(scenario) {
   if (!state.isAccount) return '<span id="scenario-run-for-field"></span>';
@@ -341,10 +344,20 @@ export function runForHtml(scenario) {
         `<option value="${escapeHtml(person)}"${person === picked ? ' selected' : ''}>${escapeHtml(name)}</option>`,
     )
     .join('');
-  return `<div id="scenario-run-for-field"><label class="quiz-setting scenario-theme-setting">Save
-    this run to <select id="scenario-run-for">${options}</select></label>
+  const label = scenario ? 'Save this run to' : 'Save runs to';
+  return `<div id="scenario-run-for-field"><label class="quiz-setting scenario-theme-setting">${label}
+    <select id="scenario-run-for">${options}</select></label>
     ${picked === RUN_FOR_CODE ? runCodeBoxHtml() : ''}</div>`;
 }
+
+/** At the top of the Scenarios screen, for an account: who the next runs are for (CS-H). */
+const runForCardHtml = () =>
+  state.isAccount
+    ? `<section class="scenario-card scenario-run-for-card">
+      <h2 class="scenario-group-title">Running one for someone else?</h2>
+      <p class="scenario-intro">Choose who here first, then pick a scenario. It stays chosen while
+        you are in Verbal scenarios.</p>${runForHtml(null)}</section>`
+    : '';
 
 /**
  * Custom scenarios (CS-A), for an account: Write your own, then "Your own (n)", folded, with
@@ -372,13 +385,11 @@ function runCodeCardHtml() {
   const body = mine
     ? `<p class="scenario-run-code-shown" aria-label="Your code: ${escapeHtml(mine.code.split('').join(' '))}">${escapeHtml(mine.code)}</p>
       <p class="scenario-intro">Lasts until ${escapeHtml(untilText(mine.until))}. Whoever runs it picks
-      Save this run to › Someone else and types it. The run comes to this phone at its next sync.</p>`
+      Someone else at the top of Verbal scenarios and types it. The run comes to this phone at its next sync.</p>`
     : `<p class="scenario-intro">Anyone can run a verbal scenario with you, not just a mentor. Show
       them your code so they can save the run to you.</p>`;
   return `<section class="scenario-card scenario-run-code-card">
-    <h2 class="scenario-group-title">Running one with someone?</h2>${body}
-    <p class="scenario-intro"><b>If you’re the one running it:</b> start the scenario, tap Finish,
-      set Save this run to › Someone else, and type their code there.</p>
+    <h2 class="scenario-group-title">Someone running one with you?</h2>${body}
     <button class="scenario-queue-button" type="button" data-action="run-code-show">${mine ? 'New code' : 'Show my code'}</button>
     <p class="scenario-queue-message" id="run-code-message" role="status"></p></section>`;
 }
@@ -508,6 +519,14 @@ function fillFinishForm(draft) {
   });
 }
 
+/** Reads the account's mentees for "Save this run to"; puts the choice in once they arrive. */
+function addMenteesOnceRead(scenario) {
+  loadMentorsOnce(() => {
+    const field = document.getElementById('scenario-run-for-field');
+    if (field) field.outerHTML = runForHtml(scenario);
+  });
+}
+
 /** Draws one scenario. Guidelines opened from it link back here. */
 export function renderScenario(scenario) {
   state.scenarioReturn = scenario.id;
@@ -524,11 +543,7 @@ export function renderScenario(scenario) {
           Finish scenario</button>`;
   if (state.scenarioDebriefId === scenario.id) finish = debriefFormHtml(scenario);
   else if (justSaved) finish = whatNextHtml(scenario, logged);
-  // Reads the account's mentees for "Save this run to"; puts the choice in once they arrive.
-  loadMentorsOnce(() => {
-    const field = document.getElementById('scenario-run-for-field');
-    if (field) field.outerHTML = runForHtml(scenario);
-  });
+  addMenteesOnceRead(scenario);
   app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Verbal scenarios</a>
     <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">${customScenarioCardHtml(scenario)}${scenarioBodyHtml(scenario)}
     ${debriefsHtml(scenario)}${finish}

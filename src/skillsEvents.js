@@ -45,6 +45,7 @@ import {
   answerOffer,
   keepDeclined,
 } from './sharedJobsState.js';
+import { offerAccount } from './getTheApp.js';
 import { fillInCrew, keepCrew } from './crewToday.js';
 import { checkBody } from './skillChecks.js';
 import { identifierReason, isListOpen, entryDateProblem } from './skillsLog.js';
@@ -97,6 +98,7 @@ import {
   IDENTIFIER_QUESTION,
   ENTRY_CHANGED_QUESTION,
   DEBRIEF_DELETE_QUESTION,
+  MESSAGES,
 } from './constants.js';
 
 // Where a debrief's form leads once saved or left: Mentoring's Debriefs (SK-AK).
@@ -432,15 +434,11 @@ function showWorking(selector, text) {
   });
 }
 
-/** "Saved.", or on the demo that it is not (F27). */
-const savedLine = () =>
-  state.isAccount ? 'Saved.' : 'Added to the demo. It’s gone when you close the app.';
-
 /** The line after a save: it says "Saved." only when this phone kept it (F31). */
 function savedText(missed) {
   const saved = isPhoneFull()
     ? 'Not kept on this phone: its storage is full. Keep the app open until the entry has been sent, and free up some space. Patient details may be lost.'
-    : savedLine();
+    : 'Saved.';
   return missed
     ? `${saved} Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
     : saved;
@@ -469,6 +467,10 @@ async function checkAndSave(draft) {
         ? 'Add a skill, a medicine, a guideline or a debrief first.'
         : 'Add a skill, a medicine or a guideline first.';
     renderSkillForm();
+    return;
+  }
+  if (!state.isAccount) {
+    await offerAccount(MESSAGES.LOG_NEEDS_ACCOUNT);
     return;
   }
   draft.message = entryDateProblem(draft.at);

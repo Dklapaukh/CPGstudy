@@ -45,6 +45,7 @@ import {
   debriefBody,
   bodiesDiffer,
   entryFromDebrief,
+  debriefEntryNote,
   debriefEntryWrites,
   entriesNeedingPatient,
   debriefFormFields,
@@ -231,7 +232,7 @@ export function debriefTooLong(draft) {
   const id = itemId || crypto.randomUUID();
   const item = { id, mentor_id: mentorId, mentee_id: menteeId, body, done: true };
   const lengths = [mentorId, menteeId].map(
-    (person) => JSON.stringify(entryFromDebrief(item, person)).length,
+    (person) => JSON.stringify(entryFromDebrief(item, person, draft.debrief.otherName)).length,
   );
   return tooLongText(draft, Math.max(...lengths));
 }
@@ -285,7 +286,7 @@ export async function saveDebrief() {
     item = { ...item, body, done: isMentor, updated_by: me };
   }
   const entryId = debriefEntryId(item.id);
-  writeEntry(entryId, JSON.stringify(entryFromDebrief(item, me)));
+  writeEntry(entryId, debriefEntryNote(item, me, debrief.otherName));
   savePatient(entryId, { ...draft.patient });
   await addToOthersLearn(draft, newLearnIds(draft));
   const missed = addNewToLearn(draft);
@@ -314,11 +315,12 @@ let lastSync = { account: '', at: 0 };
  * Reads every debrief of this person's pairs and brings their skills log in line (SK-AK): new
  * and changed debriefs, the other person's included, become entries; deleted ones go. Also keeps
  * the other people's names for the entries ("Debrief with Kim"). Calls `redraw` when anything
- * changed. Quiet when it fails: the log is then as last time. At most every 15 s per account.
+ * changed. Quiet when it fails: the log is then as last time. At most every 15 s per account,
+ * unless `isNow`.
  */
-export async function syncDebriefs(redraw) {
+export async function syncDebriefs(redraw, isNow = false) {
   const me = state.trackerKey;
-  const recent = lastSync.account === me && Date.now() - lastSync.at < RESYNC_AFTER_MS;
+  const recent = !isNow && lastSync.account === me && Date.now() - lastSync.at < RESYNC_AFTER_MS;
   if (!state.isAccount || syncing || recent) return;
   syncing = true;
   let links;
@@ -348,6 +350,7 @@ export async function syncDebriefs(redraw) {
     entries: state.entries,
     me,
     pairKeys,
+    names,
   });
   writes.forEach(({ entryId, note }) => writeEntry(entryId, note));
   // Drawn again only when something shows differently, so a "Saved." line is not lost.

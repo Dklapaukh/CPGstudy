@@ -156,6 +156,10 @@ export const MESSAGES = {
   PROGRESS_NOT_LOADED:
     'You’re signed in, but your progress couldn’t load. Check your signal and try again.',
   DEMO_BANNER: 'You’re in the demo: nothing you mark is kept.',
+  // What needs an account (GA-L), asked when it is tapped on the demo.
+  ACCOUNT_OFFER: 'It’s free, and everything you do is kept.',
+  LOG_NEEDS_ACCOUNT: 'Saving an entry needs an account. Make one?',
+  LEARN_NEXT_NEEDS_ACCOUNT: 'Learn next needs an account. Make one?',
   SAVE_FAILED: 'Could not save on this browser',
   UPDATE_AVAILABLE: 'A new version of the app is ready.',
   GUIDELINES_AVAILABLE: 'New guidelines are ready.',
@@ -703,7 +707,8 @@ export const MAX_SKILL_LOG_NOTES = 1000;
 // Each debrief note kept in the entries themselves (no mentor link, SK-AS): shorter, so three of
 // them, the notes and the lesson stay inside an entry's 5000 characters.
 export const MAX_ENTRY_DEBRIEF_NOTE = 500;
-export const MAX_ENTRY_DEBRIEF_NOTES = 5;
+// As many as a pair may have headings (MAX_HEADINGS), so a mentoring debrief keeps them all (SK-BU).
+export const MAX_ENTRY_DEBRIEF_NOTES = 8;
 // Choosing skills or medicines shows this many favourites once this many jobs are logged (SK-AY).
 export const FAVOURITES_SHOWN = 3;
 export const FAVOURITES_AFTER_JOBS = 5;

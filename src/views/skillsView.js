@@ -181,7 +181,7 @@ export function entryRowHtml(entry) {
     .concat(entry.meds.map((medicine) => medicine.medicine));
   const confirmed =
     isCheckConfirmed(state.skillChecks, entry, skillName) ||
-    Boolean(entry.debrief && entry.debrief.confirmed);
+    Boolean((entry.debrief && entry.debrief.confirmed) || entry.confirmed);
   let check = '';
   if (confirmed) check = '<small class="skills-check">Confirmed by your mentor ✓</small>';
   else if (entry.checkSent) check = '<small class="skills-check">Sent to your mentor</small>';
@@ -1068,6 +1068,9 @@ const formMessageHtml = (draft) =>
     ? `<p class="skills-message skills-message--error" role="alert">${escapeHtml(draft.message)}</p>`
     : '';
 
+// Said before anything is typed on the demo, where saving asks for an account (GA-L).
+const DEMO_NOTE = '<p class="skills-note">Have a look round: saving an entry needs an account.</p>';
+
 const NOTICE = '<p class="skills-notice">No names, NHI, addresses or dates of birth.</p>';
 
 /**
@@ -1114,7 +1117,7 @@ export function renderSkillForm() {
       : `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>`;
   app.innerHTML = `${back}
     <main class="page-padding skills-screen skills-form skills-log-form">
-    <h1 class="skills-form__title">${title}</h1>
+    <h1 class="skills-form__title">${title}</h1>${state.isAccount ? '' : DEMO_NOTE}
     ${isDebrief ? '' : typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
     ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
     ${simulationHtml(draft)}${debriefNotesHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${footerHtml(draft)}</main>`;

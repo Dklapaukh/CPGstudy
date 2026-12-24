@@ -160,8 +160,12 @@ export async function leaveOpenTracker() {
   return true;
 }
 
+// The entry half written on the demo when it was left, for the account opened next (GA-L).
+let typedOnDemo = null;
+
 /** Forgets the open tracker and everything loaded for it. */
 function clearOpenTracker() {
+  typedOnDemo = isDemoTracker() ? state.skillDraft : null;
   // Another window may have signed in to an account since: its unsent work is set aside (T11).
   const saved = savedSessionData();
   if (saved && saved.a && saved.c !== state.trackerKey) keepUnsentChanges(saved.c, saved.p);
@@ -221,12 +225,12 @@ function keepScenarioReturn(id, scenario) {
 function takeRunFor(address) {
   const [id, mentee] = address.split(RUN_FOR_MARKER);
   if (mentee === undefined) return id;
-  state.runFor = { scenarioHash: id, mentee };
+  Object.assign(state, { runFor: { scenarioHash: id, mentee }, runForCode: false });
   history.replaceState(history.state, '', `${location.pathname}${location.search}#${id}`);
   return id;
 }
 
-// The tab homes: opening one ends a run meant for a mentee, so the same scenario opened later from
+// The tab homes: opening one ends a run meant for someone else, so the same scenario opened later from
 // Activities is not saved to them by surprise.
 const isTabHome = (id) =>
   !id || id === ACTIVITIES_HASH || id === SKILLS_HASH || isMentoringAddress(id);
@@ -242,7 +246,7 @@ export function route() {
   const index = guidelines.findIndex((guideline) => guideline.id === id);
   const scenario = scenarioFromHash(id);
   keepScenarioReturn(id, scenario);
-  if (isTabHome(id)) state.runFor = null;
+  if (isTabHome(id)) Object.assign(state, { runFor: null, runForCode: false });
   if (index < 0 && id && app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
   if (index >= 0) {
     // Remember where the list was scrolled to, so Back returns to the same place.
@@ -342,6 +346,9 @@ export function loadAccount(userId, name, entries) {
   loadTracker(userId, name, entries, true);
   restoreUnsentChanges(userId);
   openPhoneData();
+  // An entry typed on the demo waits on the Skills home to be finished and saved (GA-L).
+  if (typedOnDemo && !state.skillDraft) state.skillDraft = typedOnDemo;
+  typedOnDemo = null;
 }
 
 /**

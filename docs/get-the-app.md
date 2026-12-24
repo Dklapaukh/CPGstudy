@@ -19,6 +19,10 @@ name, icon and address when the app is added, so installs made before feature 39
   now" was ever tapped.
 - **A crewmate's sign-up link** (`?signup`) opens the guide first on an iPhone or iPad (or "Open this page
   in Safari" inside another app), then Make an account after "Not now"; elsewhere Make an account at once.
+- **What the demo asks an account for (GA-L):** saving a skills-log entry, Learn next and Mentoring. Tapping one asks "… needs an
+  account. Make one?" (`offerAccount` in `src/getTheApp.js`). Reading, quizzes and scenarios stay open. An entry typed on the demo is
+  waiting on the Skills home after signing in with a password on the same phone; one typed in an iPhone's browser, or before
+  signing in with Google, is lost.
 - **"Not now"** is never followed by another ask on that phone: the banner and sign-in then offer Make an
   account. The card at the top of Settings › General stays until the app is installed. A browser learns
   that from the install, or on Android from the app being opened; an iPhone's Safari cannot tell, so
@@ -74,3 +78,6 @@ Tests: `tests/getTheApp*.test.js`; `tests/phones.js` holds what each browser say
 - GA-K (owner, 24 Dec 2026, "can the guideline titles be aligned to the border of the cards above them"): on the
   Guidelines tab, a section's guidelines start at the cards' edge, like the section's name. Claude: the status dot
   sits on that edge and the title follows it.
+- GA-L (owner, 25 Dec 2026, option A): "reading, quizzes and scenarios stay open; saving a log entry, mentoring and Learn next ask
+  them to make an account" (rejected: everything open until it closes). Claude: the log form can still be filled in, and says at
+  the top that saving needs an account.

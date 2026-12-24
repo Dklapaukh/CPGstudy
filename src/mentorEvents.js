@@ -19,6 +19,7 @@ import {
 import { escapeHtml } from './logic.js';
 import { MESSAGES, MENTOR_CODE_MESSAGES, MENTORING_HASH } from './constants.js';
 import { askFirst } from './askFirst.js';
+import { syncDebriefs } from './debriefState.js';
 import { readFarewells, hasFarewells } from './farewells.js';
 import { todayDate } from './mentoring/items.js';
 import { newSections, pairRecord, pairKeyOf, readSeen, keepSeen } from './mentoring/seen.js';
@@ -31,7 +32,7 @@ export const MENTOR_MESSAGES = {
     question: `Remove ${name}?`,
     detail:
       'This also deletes your shared mentoring space (goals, Timeline, debriefs and notes) for ' +
-      'both of you. To keep a record, tap Keep, then use “Save a summary” in Mentoring ' +
+      'both of you. The jobs you logged together stay in your Skills. To keep a record, tap Keep, then use “Save a summary” in Mentoring ' +
       'first.',
     keepLabel: 'Keep',
     goLabel: 'Remove',
@@ -386,13 +387,15 @@ export async function removeMentorLink(element, redraw) {
   if (!(await askFirst(MENTOR_MESSAGES.REMOVE_CHECK(name || UNNAMED)))) return undefined;
   const me = state.trackerKey;
   const [mentor, mentee] = relation === 'mentor' ? [person, me] : [me, person];
-  return change(redraw, () =>
-    changeRows(
+  return change(redraw, async () => {
+    await syncDebriefs(redraw, true); // the newest of each debrief is in this log first (SK-BU)
+    await changeRows(
       `mentor_links?mentor_id=eq.${encodeURIComponent(mentor)}&mentee_id=eq.${encodeURIComponent(mentee)}`,
       'DELETE',
       undefined,
       false,
       me,
-    ),
-  );
+    );
+    await syncDebriefs(redraw, true); // and they become Jobs of their own
+  });
 }

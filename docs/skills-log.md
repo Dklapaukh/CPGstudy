@@ -237,10 +237,11 @@ There is one form (SK-AS): a debrief is the Job form with its **Debrief** sectio
 - **Each person's entry:** each app keeps an entry `skill-log-d` + the debrief's id, made from the
   debrief as that person sees it: their crew position, skills they did as written, skills the
   other did as "I supervised it" (a mentor, done since SK-AQ) or "Witnessed" (a mentee, practice)
-  (SK-X, SK-Y); the notes as "Heading: text". The app reads all the pair's debriefs when it opens,
+  (SK-X, SK-Y); who did what, and the notes under
+  their headings (SK-BU). The app reads all the pair's debriefs when it opens,
   on coming back to it and on the Skills home (at most once a minute) and brings the entries in
   line; a debrief deleted from a pair still linked takes its entries with it, while removing the
-  link keeps them. A debrief saved before AC-J may hold each side's role: it is no longer shown
+  link turns them into plain Jobs, whole (SK-BU). A debrief saved before AC-J may hold each side's role: it is no longer shown
   or compared. In the Skills tab these entries say
   "Debrief with Kim" and open the debrief.
 - **Patient details** stay on each phone (SK-K): the writer's go into their own entry; the other
@@ -624,7 +625,7 @@ sections folded, with a count; a search, Learn next and the current choice's sec
 - SK-BM (owner, 23 Dec 2026): the header stays charcoal and Mentoring turns teal (MS-AJ), so the two tabs are told apart
   (tried the other way round first, on the preview).
 - F26, F27 (Claude's list, agreed by the owner 23 Dec 2026): the form's "Guidelines to learn" is now called
-  "Add to Learn next" on screen, as the list it fills; the demo says an entry goes when the app closes.
+  "Add to Learn next" on screen, as the list it fills; the demo said an entry goes when the app closes (saving there now asks for an account, GA-L).
 - SK-BN (owner's phone tests, 25 Dec 2026: "the other person should automatically be marked supervising"): naming a supervisor
   makes them just that, not also "Did it", so two people never supervise each other. Someone who had a go of their own under
   a third person keeps it; both can still be set to "Did it" by hand afterwards.
@@ -641,4 +642,8 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   late in one shift does not carry into the next; saving with nobody on it ends the filling in.
 - SK-BT (same): a job offered to someone marked as supervising names those skills to check, and "Ask your mentor to confirm" is
   not shown on an entry where you did none of the skills.
+- SK-BU (owner, 25 Dec 2026): "When a mentoring relationship is deleted all debriefs go but the jobs should stay in full on
+  skills". Each person's entry now holds the whole job (who did and supervised what, the notes under their headings, the
+  other's name); when the link goes it becomes a Job of their own, opens as one and is never offered to the other again. Claude:
+  the notes stay in it, as "in full". A phone that never opened the app between the debrief and the removal still misses it.
 - Same tests, kept as they are: deleting a Job deletes it only for whoever deletes it; a debrief goes for both.

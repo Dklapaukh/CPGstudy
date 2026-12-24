@@ -168,10 +168,10 @@ test('a debrief’s notes go in the copy, checked and cut to fit as they come ba
   const debriefNotes = [{ heading: 'What happened', text: 'A fall' }];
   const copy = copyFor({ ...record, debriefNotes, people: [KIM] }, DANA, KIM);
   assert.deepEqual(recordFromShared(copy).debriefNotes, debriefNotes);
-  const odd = [null, 'text', { heading: 'No text' }, { heading: 'Long', text: 'x'.repeat(900) }];
+  const odd = [null, 'text', { heading: 'No text' }, { heading: 'Long', text: 'x'.repeat(1900) }];
   const cleaned = recordFromShared({ ...copy, debriefNotes: odd }).debriefNotes;
   assert.deepEqual(
     cleaned.map((note) => [note.heading, note.text.length]),
-    [['Long', 500]],
+    [['Long', 1000]],
   );
 });

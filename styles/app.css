@@ -6130,6 +6130,10 @@ div.today-study {
   cursor: pointer;
   transition: transform var(--motion-press) var(--motion-ease);
 }
+/* Nothing to lose (an offer): the other choice is plain, not red. */
+.ask-first__go--plain {
+  color: var(--colour-text);
+}
 .ask-first__go:active {
   transform: scale(var(--press-scale));
 }

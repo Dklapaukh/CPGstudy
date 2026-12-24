@@ -9,17 +9,30 @@ import { openLayer, closeLayer } from './screenTrail.js';
 
 const DIALOG_CLASS = 'ask-first';
 
-/** The box's markup: the question, any detail line, then the safe and the other button. */
-export function askFirstHtml({ question, detail = '', keepLabel, goLabel }) {
+/**
+ * The box's markup: the question, any detail line, then the safe and the other button. With
+ * `isOffer` nothing can be lost, so the other choice is the filled button and the safe one plain.
+ */
+export function askFirstHtml({ question, detail = '', keepLabel, goLabel, isOffer = false }) {
   const detailHtml = detail ? `<p class="ask-first__detail">${escapeHtml(detail)}</p>` : '';
+  const [main, other] = isOffer
+    ? [
+        { value: 'go', label: goLabel },
+        { value: 'keep', label: keepLabel },
+      ]
+    : [
+        { value: 'keep', label: keepLabel },
+        { value: 'go', label: goLabel },
+      ];
+  const otherClass = isOffer ? 'ask-first__go ask-first__go--plain' : 'ask-first__go';
   return `<form method="dialog" class="ask-first__form">
     <h2 class="ask-first__question" id="ask-first-question">${escapeHtml(question)}</h2>
     ${detailHtml}
     <div class="ask-first__buttons">
-      <button class="button ask-first__keep" type="submit" value="keep" autofocus>${escapeHtml(
-        keepLabel,
+      <button class="button ask-first__keep" type="submit" value="${main.value}" autofocus>${escapeHtml(
+        main.label,
       )}</button>
-      <button class="ask-first__go" type="submit" value="go">${escapeHtml(goLabel)}</button>
+      <button class="${otherClass}" type="submit" value="${other.value}">${escapeHtml(other.label)}</button>
     </div></form>`;
 }
 

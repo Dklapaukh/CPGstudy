@@ -136,19 +136,15 @@ Skills log (feature 30):
    - Option A (recommended): remove the switch; older entries keep it in their data, unshown.
    - Option B: keep it as it is.
 
-From the owner's phone tests of 25 Dec 2026 (asked in that chat, waiting for answers):
+From the owner's phone tests of 25 Dec 2026, answered the same day (option A for each):
 
-3. **A job already shared.** Adding a skill to it afterwards does not reach the other person, and only a mentor's
-   confirmation is recorded. Option A (recommended): stay linked: a change offers the other person "Dana changed this job: update
-   yours?", and a supervisor adding the job counts as confirming what they supervised. Option B: separate copies, as now.
-4. **Notifications on the phone** for a job shared, a debrief to confirm or "Not mine" (needs a change to the sender and a new
-   table). Option A (recommended): one notification for each, on phones where notifications are on, with a switch in Settings.
-   Option B: only the dot and the card in the app.
-5. **The log form looks too like the Skills home**, so saving feels unfinished. Option A (recommended): the form gets its own
-   colour and header, and saving shows a short "Entry saved" screen with what was logged and Done. Option B: only the "Entry
-   saved" screen. Option C: only the new look. Drawn for the owner before it is built.
-6. **The demo** lets people do everything until it closes. Option A (recommended): reading, quizzes and scenarios stay open; saving
-   a log entry, mentoring and Learn next ask them to make an account. Option B: as now.
+3. **A job already shared stays linked: agreed, not built.** A change offers the other person "Dana changed this job: update
+   yours?", and a supervisor adding the job counts as confirming what they supervised. Changes `shared_jobs` and its functions,
+   which the live app uses, so it waits for the owner's yes to the database change (8.4 item 64).
+4. **Notifications on the phone: agreed, not built.** One for each job shared, debrief to confirm or "Not mine", on phones where
+   notifications are on, with a switch in Settings. Needs a new table and a new sender in Supabase (8.4 item 64).
+5. **The log form gets its own colour and header, and an "Entry saved" screen: agreed.** Drawn for the owner 25 Dec 2026;
+   built once they have approved the drawing (8.4 item 65).
 
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
@@ -207,8 +203,17 @@ says it is done.
     (owner, 24 Dec 2026), on the live app at https://uptoscratch.org.nz where an item says "the preview". Use made-up jobs.
     Send Claude the notes.
     Tested 25 Dec 2026: sharing on two phones, debriefs, Draw up the dose, both quizzes, medicine cards, Mentoring, Settings, demo; the
-    faults found are fixed on `dev` (SK-BN to SK-BT, GD-46, NV-U, DD-AC, MS-AL). Left: verbal scenarios and run codes (32, 36 (c)),
-    a reminder arriving (59), logging over a few shifts and a newcomer (36, T7, T8), items 56 and 57, and the fixes on the preview.
+    faults found are fixed on `dev` (SK-BN to SK-BT, GD-46, NV-U, DD-AC, MS-AL). Left:
+    a reminder arriving (59, one due 8 am 25 Dec), logging over a few shifts and a newcomer (36, T7, T8), items 56 and 57.
+    Done 25 Dec 2026: verbal scenarios and run codes ("works"), and the first fixes on the preview ("looks good").
+64. **Yes or no from the owner:** may Claude change the live database for shared jobs that stay linked and for phone notifications
+    (8.3 items 3 and 4)? Also for a debrief to reach the other person's Skills when the link is removed before they opened the
+    app (SK-BU). Claude keeps the released app working, tests in a throwaway copy first and lists the exact changes in the chat.
+65. Look at the drawing of the new log form (link in the chat of 25 Dec 2026) and say "build it" or what to change.
+66. On the preview, on your phone: (a) Verbal scenarios: "Running one for someone else?" is at the top; choose Someone else, type
+    their code, run one: Finish already has their name. (b) With a made-up mentoring link that has a debrief: Settings › Mentors ›
+    Remove; the job is still in Skills, opens, and has who did what and the notes. (c) Signed out, in the demo: + on a related
+    guideline, and saving a log entry, each ask you to make an account.
 63. Done 24 Dec 2026: the reminder sender in Supabase is updated (version 5), with the new contact address. Its `constants.js`
     there holds only the 22 settings the sender uses, with the repo's values, so it no longer matches the repo file for file.
 

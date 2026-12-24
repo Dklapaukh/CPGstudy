@@ -235,6 +235,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   or mentee it is saved as their debrief, with anyone else it travels with the offered job; not
   shared, it stays in the writer's log. The search lists your shift colour. Database rules: `npm run check:schema`. By hand on a phone: the screens
   look right.
+- **The demo and accounts (GA-L, `tests/demoAccountAsk.test.js`):** Learn next and saving a log entry ask for an account; an
+  entry typed first waits for the new account. **A removed mentoring link (SK-BU, `tests/skillsDebrief.test.js`):** its debriefs go,
+  the jobs stay whole and open as Jobs. **Who a run is for (CS-H, `tests/accountSignIn.test.js`)** can be chosen first.
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an
   account, Verbal scenarios has + Write your own: the editors' form; saving needs "It's made up"
   ticked and every box, saves to `custom_scenarios` (Suggest it for the bank as ticked) and opens

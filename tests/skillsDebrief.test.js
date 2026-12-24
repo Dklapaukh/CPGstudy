@@ -74,6 +74,12 @@ function answer(path, options) {
   if (path.startsWith('rest/v1/rpc/my_mentor_links')) {
     return reply(200, links);
   }
+  if (path.startsWith('rest/v1/mentor_links') && method === 'DELETE') {
+    // The database deletes the pair's space with the link.
+    links.splice(0, links.length, ...links.filter(({ person }) => person !== DANA));
+    items.splice(0, items.length, ...items.filter((item) => item.mentor_id !== DANA));
+    return reply(204, null);
+  }
   if (path.startsWith('rest/v1/rpc/crew_people')) {
     return reply(200, [{ person: DANA, name: 'Dana' }]);
   }
@@ -371,4 +377,46 @@ test('one debrief is saved for two taps, or when the first reply is lost (F30)',
   click(save);
   await sleep(80);
   assert.equal(items.length, before + 1);
+});
+
+test('removing the mentor deletes the debriefs, but the jobs stay whole in Skills (SK-BU)', async () => {
+  const { removeMentorLink } = await import('../src/mentorEvents.js');
+  const jobs = Object.keys(state.entries).filter((id) => id.startsWith('skill-log-d')).length;
+  const button = dom.window.document.createElement('button');
+  Object.assign(button.dataset, { person: DANA, relation: 'mentor', name: 'Dana' });
+  const removing = removeMentorLink(button, () => {});
+  await sleep(20);
+  assert.match($('dialog.ask-first').textContent, /jobs you logged together stay in your Skills/);
+  click(withText('.ask-first__form button', 'Remove'));
+  await removing;
+  assert.equal(
+    links.some(({ person }) => person === DANA),
+    false,
+    'the link has gone',
+  );
+  location.hash = 'skills';
+  await sleep(60);
+  const old = $(`[data-entry="${debriefEntryId(OLD_ID)}"]`);
+  assert.match(old.textContent, /IV cannulation.*Debrief with Dana.*Confirmed by your mentor/s);
+  assert.equal(
+    Object.entries(state.entries).filter(([id, { n }]) => id.startsWith('skill-log-d') && n).length,
+    jobs - 1,
+    'every job is still there but the one deleted before',
+  );
+  await tap(old, 60);
+  assert.equal($('.skills-form__title').textContent, 'Edit entry');
+  assert.deepEqual(parts(), [
+    'Did it, supervised by Dana',
+    'Supervising',
+    'Witnessed it',
+    'Did it',
+  ]);
+  assert.equal($('[data-skills-text="debrief-note"]').value, 'Chest pain, STEMI');
+  assert.deepEqual(
+    pressed('[data-action="skills-patient"][data-field="ageBand"]'),
+    ['65+'],
+    'the patient details are still on this phone',
+  );
+  await tap($('[data-action="skills-save"]'), 60);
+  assert.deepEqual(shareRequests, [], 'never offered to Dana again');
 });

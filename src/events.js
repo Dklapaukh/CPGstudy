@@ -158,7 +158,7 @@ import {
 } from './views/lineSheet.js';
 import { placesOf, glideFrom } from './views/glide.js';
 import { askFirst } from './askFirst.js';
-import { getTheAppClicks } from './getTheApp.js';
+import { getTheAppClicks, offerAccount } from './getTheApp.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
   UPDATE_NOW_QUESTION,
@@ -178,6 +178,7 @@ import {
   DEBRIEF_TEXTS,
   DEBRIEF_COMPETENCIES,
   RATED_ON,
+  SCENARIOS_HASH,
 } from './constants.js';
 
 const app = document.getElementById('app');
@@ -294,6 +295,10 @@ function changeQueue(newQueue) {
  * bumps the next time it is drawn (plan 14 item 11, docs/motion.md).
  */
 function addGuidelinesToQueue(guidelineIds) {
+  if (!state.isAccount) {
+    offerAccount(MESSAGES.LEARN_NEXT_NEEDS_ACCOUNT);
+    return;
+  }
   const before = getQueue();
   const after = addToQueue(before, guidelineIds);
   after
@@ -393,7 +398,8 @@ async function saveRunForMenteeFrom(button, scenario, run, mentee) {
     message.textContent = `${menteeRunFailure(error)} The run is not saved yet.`;
     return;
   }
-  state.runFor = null;
+  // One chosen on the Scenarios screen stays for the next run (CS-H).
+  if (state.runFor?.scenarioHash !== SCENARIOS_HASH) state.runFor = null;
   state.scenarioSavedForSelf = false; // the run is the mentee's, so not logged in these Skills
   const score = scoreOf(run.ratings);
   // The run goes on the pair's Timeline too (MS-AD); the run itself is saved either way.
@@ -441,13 +447,16 @@ function saveScenarioDebrief(button) {
   if (run.level) state.scenarioLevel = run.level; // the Scenarios screen follows the learner (SC-X)
   const score = scoreOf(run.ratings);
   const before = getQueue();
-  const after = addToQueue(before, struggled);
+  // The demo has no Learn next (GA-L); the run itself is saved as before.
+  const after = state.isAccount ? addToQueue(before, struggled) : before;
   const added = after.length - before.length;
   if (added) {
     markJustChanged('queue-count');
     changeQueue(after);
   }
-  const notAdded = struggled.filter((id) => !after.some((item) => item.id === id));
+  const notAdded = state.isAccount
+    ? struggled.filter((id) => !after.some((item) => item.id === id))
+    : [];
   showRunSaved(
     scenario.id,
     'Run saved.' +
@@ -455,6 +464,9 @@ function saveScenarioDebrief(button) {
       (added ? ` Added ${plural(added, 'guideline')} to Learn next.` : '') +
       (notAdded.length
         ? ` ${plural(notAdded.length, 'guideline')} didn't fit (the list holds ${MAX_QUEUE_SIZE}).`
+        : '') +
+      (struggled.length && !state.isAccount
+        ? ' With an account, the guidelines you ticked go to Learn next.'
         : ''),
     true,
   );

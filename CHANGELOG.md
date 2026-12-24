@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The demo asks for an account to save a log entry or use Learn next; reading, quizzes and scenarios stay open (GA-L).
+- 2026-12-25: Removing a mentor or mentee deletes their debriefs, but the jobs stay whole in Skills and open as usual (SK-BU).
+  Verbal scenarios starts with who you are running it for: you, a mentee or someone else's code (CS-H).
 - 2026-12-25: The reminder tells you when this phone isn't set up for it, and turning it off is for one phone (GD-46). Back never
   ends a quiz once "End now?" shows (NV-U); Quiz settings are on the Medicines quiz's own screen (DD-AC).
 - 2026-12-25: Skills log, from the owner's phone tests: today's crewmate is filled in, supervisors are marked by themselves, any

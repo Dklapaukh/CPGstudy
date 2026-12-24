@@ -14,7 +14,6 @@ import {
   AVERAGE_MONTH_MS,
   MAX_SKILL_LOG_TEXT,
   MAX_SKILL_LOG_NOTES,
-  MAX_ENTRY_DEBRIEF_NOTE,
   MAX_ENTRY_DEBRIEF_NOTES,
   SUPERVISOR_LEVEL,
   WITNESSED_LEVEL,
@@ -61,7 +60,7 @@ export function cleanDebriefNotes(notes) {
       heading: shortText(String(note.heading || '').trim()),
       text: String(note.text || '')
         .trim()
-        .slice(0, MAX_ENTRY_DEBRIEF_NOTE),
+        .slice(0, MAX_SKILL_LOG_NOTES),
     }))
     .filter((note) => note.heading && note.text)
     .slice(0, MAX_ENTRY_DEBRIEF_NOTES);
