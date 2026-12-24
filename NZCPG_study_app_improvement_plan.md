@@ -92,6 +92,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-J, `docs/draw-up.md`); owner's notes built 23 Dec, waiting for the owner on the preview (8.4 item 44) |
 | 39   | New name, "Up to Scratch" (study and skills for paramedics), and a new logo; the rest of the look stays (HO-D, HO-E), `docs/logo.md` | Both on `dev` 24 Dec 2026: the logo is the rat in sunnies, front on, in the streak rat's colours, and is not used inside the app (LG-A to LG-D); both go out with the release (8.4 item 57) |
 | 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Built on `dev` and checked by the owner 24 Dec 2026 (GA-A to GA-K), waiting for "release" |
+| 41   | Notifications on the phone about shared jobs and debriefs, `docs/notifications.md` on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
 
 ### 8.2 Decisions
 
@@ -136,16 +137,6 @@ Skills log (feature 30):
    - Option A (recommended): remove the switch; older entries keep it in their data, unshown.
    - Option B: keep it as it is.
 
-From the owner's phone tests of 25 Dec 2026, answered the same day (option A for each):
-
-3. **A job already shared stays linked: agreed, not built.** A change offers the other person "Dana changed this job: update
-   yours?", and a supervisor adding the job counts as confirming what they supervised. Changes `shared_jobs` and its functions,
-   which the live app uses, so it waits for the owner's yes to the database change (8.4 item 64).
-4. **Notifications on the phone: agreed, not built.** One for each job shared, debrief to confirm or "Not mine", on phones where
-   notifications are on, with a switch in Settings. Needs a new table and a new sender in Supabase (8.4 item 64).
-5. **The log form gets its own colour and header, and an "Entry saved" screen: agreed.** Drawn for the owner 25 Dec 2026;
-   built once they have approved the drawing (8.4 item 65).
-
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
@@ -178,9 +169,7 @@ says it is done.
     "Confirm email" on for those few minutes only. It goes on for good after the release, before the app is shared widely.
 54. Done 24 Dec 2026: the owner said yes to all three; all are live (8.7).
 59. On the new preview, https://preview.uptoscratch.org.nz, on your phone, signed in: (a) Done 24 Dec 2026: it opens in
-    flight mode. (b) Still to do: Settings › Guideline of the day reminder: turn it on there and check one arrives.
-    No phone set up now has ever been sent one, and the only one has reminders off (24 Dec 2026). One turned on in the old app: turn
-    it off there first, or it goes on coming from the old address.
+    flight mode. (b) Done 25 Dec 2026: the 8 am reminder arrived.
 55. Done 24 Dec 2026: "1A, 2A, 3A, 4 exclude fentanyl for RSI from the drawing up activity, 5 A, 6 B is correct", with "here
     the consult is for dissociation to traction the femur", which the scenario line now says. On `dev` (DU-L to DU-N, Z28).
 56. **Due now, before the repo goes private** (that switches the old address off): tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
@@ -204,16 +193,18 @@ says it is done.
     Send Claude the notes.
     Tested 25 Dec 2026: sharing on two phones, debriefs, Draw up the dose, both quizzes, medicine cards, Mentoring, Settings, demo; the
     faults found are fixed on `dev` (SK-BN to SK-BT, GD-46, NV-U, DD-AC, MS-AL). Left:
-    a reminder arriving (59, one due 8 am 25 Dec), logging over a few shifts and a newcomer (36, T7, T8), items 56 and 57.
+    logging over a few shifts and a newcomer (36, T7, T8), items 56 and 57.
     Done 25 Dec 2026: verbal scenarios and run codes ("works"), and the first fixes on the preview ("looks good").
-64. **Yes or no from the owner:** may Claude change the live database for shared jobs that stay linked and for phone notifications
-    (8.3 items 3 and 4)? Also for a debrief to reach the other person's Skills when the link is removed before they opened the
-    app (SK-BU). Claude keeps the released app working, tests in a throwaway copy first and lists the exact changes in the chat.
-65. Look at the drawing of the new log form (https://claude.ai/artifact/9MWYU9s93s812UTs4F5UyL) and say "build it" or what to change.
-66. On the preview, on your phone: (a) Verbal scenarios: "Running one for someone else?" is at the top; choose Someone else, type
-    their code, run one: Finish already has their name. (b) With a made-up mentoring link that has a debrief: Settings › Mentors ›
-    Remove; the job is still in Skills, opens, and has who did what and the notes. (c) Signed out, in the demo: + on a related
-    guideline, and saving a log entry, each ask you to make an account.
+64. **Due now: the database change** (the owner said yes, 25 Dec 2026; the approval box in the Claude app timed out, so nothing has
+    changed). Say "ready for the database" in a chat, stay on the screen, and approve each box. There are two changes,
+    `supabase/changes/2026-12-25-1-linked-jobs.sql` and `-2-notices.sql`, tested on a copy, then a new sender. The app side of shared
+    jobs, kept debriefs (SK-BW, SK-BX) and notifications (feature 41) waits on the branch `linked-jobs`, never on `dev` before the
+    change: the preview uses the live database, and jobs added there would be lost. Claude: apply both, deploy `job-notices` (verify_jwt off),
+    merge the branch into `dev`, then try one notification.
+65. On the preview, on your phone, with made-up jobs: Skills › + Log. (a) The form is clay with "New entry" and Close at the top; scroll
+    down: it reads "New entry · Job". (b) The line above Save says what is not saved yet. (c) Save: "Entry saved" shows what you saved;
+    try "Change this entry", then Done. (d) The same after a verbal scenario and a debrief. (e) Dark mode.
+66. Done 25 Dec 2026: the preview check "looks good" (who a run is for, jobs after a removed link, the demo's account ask).
 63. Done 24 Dec 2026: the reminder sender in Supabase is updated (version 5), with the new contact address. Its `constants.js`
     there holds only the 22 settings the sender uses, with the repo's values, so it no longer matches the repo file for file.
 
@@ -1008,5 +999,9 @@ left, T5 included, after the release with a small group (8.4 item 62). Next, in 
     the looks of Skills and Mentoring are chosen before Phase 4 (8.3).
 12. Draw up the dose (feature 38, `docs/draw-up.md`): built on `dev` 22 Dec 2026, the owner's
     preview notes 23 Dec (DU-I, DU-J, Z24, Z25); waiting for the owner on the preview (8.4 item 44) and "release".
+
+13. The log form's own look and "Entry saved" (SK-BV): on `dev` 25 Dec 2026, waiting for the owner on the preview (8.4 item 65).
+    Shared jobs that stay linked, debriefs kept when a link goes (SK-BW, SK-BX) and job notifications (feature 41): built and
+    tested on the branch `linked-jobs`, waiting for the database change (8.4 item 64).
 
 Open owner questions: 8.3 (features 37 and 30).
