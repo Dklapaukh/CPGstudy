@@ -8,7 +8,7 @@
   at the first release that has `scripts/build-site.js`. `wrangler.jsonc` names the two; `_headers` holds the security headers.
 - GitHub needs two things saved (Settings › Secrets and variables › Actions): the variable
   `CLOUDFLARE_ACCOUNT_ID` and the secret `CLOUDFLARE_API_TOKEN`. Without the first, nothing goes to
-  Cloudflare.
+  Cloudflare. Both were saved 24 Dec 2026, and the preview is at its new address since.
 - GitHub Pages publishes too for as long as the repository is public, and stops by itself after.
 - **Going back after a bad release:** Cloudflare › Workers › study-app › Deployments, choose the last
   good one, Roll back; phones follow, as they take any different build. Pause `edits-sync` and
@@ -23,5 +23,7 @@
 - HO-F (Claude, 24 Dec 2026): the repository goes private straight after the release, not before:
   going private switches GitHub Pages off, and with it the live app at the old address. Confirmed by the owner, 24 Dec 2026.
 - HO-C (Claude, 23 Dec 2026): search engines are asked to leave the app out (`noindex`).
+- HO-G (Claude, 24 Dec 2026): Cloudflare adds a visitor-counting script (Web Analytics) to every page by itself. The app's
+  rules blocked it; `no-transform` in `_headers` stops it being added.
 - HO-D (owner, 24 Dec 2026): the address is `uptoscratch.org.nz`, bought 24 Dec.
 - HO-E (owner, 24 Dec 2026): the app becomes "Up to Scratch", with a new logo (`docs/logo.md`); the rest of its look stays.

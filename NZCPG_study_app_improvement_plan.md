@@ -147,19 +147,12 @@ says it is done.
 51. A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
 
-52. The address is bought (uptoscratch.org.nz, 24 Dec 2026). Nothing is at it until (a) and (b) are done. In this order:
-    (a) Cloudflare changed its screens, so there is no "Use template" button. Open
-    https://dash.cloudflare.com/?to=/:account/api-tokens › Create Token. Name: `GitHub publishing`. Under Permission
-    policies open the "Custom" list and choose "Edit Cloudflare Workers". Limit it to your account and, where it asks for
-    zones, to uptoscratch.org.nz. Create it and copy it: it shows once. If the screen differs, send Claude a picture.
-    (b) GitHub › CPGstudy › Settings › Secrets and variables › Actions: New repository secret `CLOUDFLARE_API_TOKEN`
-    (paste it); Variables tab, New variable `CLOUDFLARE_ACCOUNT_ID` (the 32 letters and numbers just after
-    `dash.cloudflare.com/` in the address bar). Never paste the token in a chat. Then tell Claude "token saved".
-    (c) Supabase › cpg-study-app › Authentication › URL Configuration › Redirect URLs › Add URL: add
-    `https://uptoscratch.org.nz/**` and `https://preview.uptoscratch.org.nz/**`. Leave the old ones and the Site URL.
-    (d) console.cloud.google.com › the app's project › Google Auth Platform › Branding: App name `Up to Scratch`, Save.
-    After the release: Site URL to `https://uptoscratch.org.nz/`, then make the repo private straight away (HO-F).
-58. Sign-up emails (F7), after 52 (a) and (b); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
+52. The address (uptoscratch.org.nz, 24 Dec 2026). Done: the token, the account number and the return addresses for sign-in; the
+    preview is at https://preview.uptoscratch.org.nz since 24 Dec. Left:
+    (a) console.cloud.google.com › the app's project › Google Auth Platform › Branding: App name `Up to Scratch`, Save.
+    (b) On the new preview, signed out: Continue with Google, and check you come back signed in, still at the new address.
+    (c) After the release: Site URL to `https://uptoscratch.org.nz/`, then make the repo private straight away (HO-F).
+58. Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until the release:** the live app has no screen for the code, so new people could not get in.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
     for "Verified". (b) API Keys › Create API key: name `Supabase`, "Sending access", that domain; copy it. Never paste it in a
@@ -170,6 +163,8 @@ says it is done.
     Then tell Claude "emails ready": Claude adds Resend to the privacy page and tests a sign-up with you on the preview, with
     "Confirm email" on for those few minutes only. It goes on for good at the release.
 54. Done 24 Dec 2026: the owner said yes to all three; all are live (8.7).
+59. On the new preview, https://preview.uptoscratch.org.nz, on your phone, signed in: (a) open it, wait a minute, flight mode on,
+    close it and open it again: it opens. (b) Settings › Guideline of the day reminder: turn it on there and check one arrives.
 55. Done 24 Dec 2026: "1A, 2A, 3A, 4 exclude fentanyl for RSI from the drawing up activity, 5 A, 6 B is correct", with "here
     the consult is for dissociation to traction the femur", which the scenario line now says. On `dev` (DU-L to DU-N, Z28).
 56. Before the move, tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
@@ -184,7 +179,7 @@ says it is done.
     well; (b) Change password, if you use one; (c) Activities › Draw up the dose: the syringe marks look like yours, and a
     1 ml syringe can still be set; (d) the Medicines quiz in dark mode: marks and bars are easy to see.
 
-**Before the next release (try on the preview, https://dklapaukh.github.io/CPGstudy/preview/)**
+**Before the next release (try on the preview, https://preview.uptoscratch.org.nz)**
 
 1. Done 8 Dec 2026: the owner tried UX Phases 2 to 6 on the preview, found nothing to fix, and
    released them.
@@ -244,7 +239,7 @@ says it is done.
 31. Done 21 Dec 2026: with the owner's yes, Claude added `run_codes` and `custom_scenarios`
     and their functions to the live Supabase (migration
     `feature36_run_codes_and_custom_scenarios`); nothing the live app uses changed.
-32. Then on the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, with a second
+32. Then on the preview (https://preview.uptoscratch.org.nz), signed in, with a second
     person (or a second account in another browser): Activities › Verbal scenarios. (a) **+ Write
     your own**: fill in the form, tick "It's made up", keep "Suggest it for the bank" ticked,
     Save and run it, then Finish and save a run. (b) On the other phone, **Show my code**; on
@@ -270,12 +265,12 @@ says it is done.
     signed in, on a phone: (a) open the app, wait a couple of seconds, tap Mentoring: it shows at once.
     (b) Open two or three sections and use the phone's Back. (c) To discuss, "+", type a word, tap
     another tab: it asks "Leave without saving?"; Keep writing keeps it. (d) Open an old
-    link, https://dklapaukh.github.io/CPGstudy/preview/mentoring.html#goals: Goals opens in the app.
+    link, https://preview.uptoscratch.org.nz/mentoring.html#goals: Goals opens in the app.
     (e) If you mentor someone, ask them to open theirs too. Say "release" when happy.
 34. Done 21 Dec 2026: with the owner's yes, Claude added `shared_jobs` and its functions to the live
     Supabase (migration `skills_shared_jobs_and_crew_by_shift`), and put every account in the owner's
     team; nothing the live app uses changed.
-35. (Who did a skill has changed since: see 37.) On the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone, with a
+35. (Who did a skill has changed since: see 37.) On the preview (https://preview.uptoscratch.org.nz), signed in, on a phone, with a
     second person on the preview too: (a) + Log: no numbers on titles, clay edges and names,
     switches slide both ways, age, sex and the other bars slide; Outcome and How start open and
     fold once you pick; Find a medicine fills the page. (b) "Add the second person": your shift
@@ -289,7 +284,7 @@ says it is done.
     and Medical and assessment and check the names read as your crews would say them. (c) Run Birth
     in the bathroom, Finish, save, "Log it in Skills": no dystocia, breech or cord prolapse filled
     in. Say "release" when happy, or what to change.
-29. On the preview (https://dklapaukh.github.io/CPGstudy/preview/), signed in, on a phone, the
+29. On the preview (https://preview.uptoscratch.org.nz), signed in, on a phone, the
     changes from your preview notes (SK-AF to SK-AN, AC-J):
     - Activities shows "Verbal scenarios"; the Skills form's switch reads Job · Simulation ·
       Verbal scenario (SK-AM).
@@ -715,7 +710,9 @@ everything now".
 - 8.4 item 54 done 24 Dec 2026: publishing change and adrenaline card on `main`, `add_scenario_run` on the live Supabase
   (migration `scenario_run_saved_once`). The app is renamed Up to Scratch on `dev`. The reminder sender needs redeploying at the
   release (its contact address changed; ask first).
-- Next: 8.4 item 52 (owner), then the preview at its new address and N (Claude); 8.4 item 58; T5 and T7 to T9 (owner); the release.
+- N on the preview (24 Dec 2026): only the app's files are public (15 private ones refused), all 216 files match their
+  fingerprints, security headers on, sign-in may return there. Left: 8.4 item 59 (owner).
+- Next: 8.4 items 52, 58 and 59 (owner); T5 and T7 to T9 (owner); the release.
 - At the release, in this order: the reminder sender (ask first), `dev` into `main`, check the new address, "Confirm email" on, Site
   URL, then the repo private (GitHub's free plan then drops the protection on `main`).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,

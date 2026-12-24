@@ -29,6 +29,15 @@ test('only what the app uses is published', () => {
   );
 });
 
+test('Cloudflare is told not to add its visitor-counting script to any page (HO-G)', () => {
+  const rules = readFileSync('_headers', 'utf8');
+  const pages = filesToPublish().filter((file) => file.endsWith('.html'));
+  for (const page of pages) {
+    const address = `/${page.replace(/^index\.html$|\.html$/, '')}`; // Cloudflare drops ".html"
+    assert.match(rules, new RegExp(`^${address}\\n  Cache-Control: .*no-transform$`, 'm'), page);
+  }
+});
+
 test('no script or style of the app is left out', () => {
   const files = filesToPublish();
   const inFolder = (folder) =>
