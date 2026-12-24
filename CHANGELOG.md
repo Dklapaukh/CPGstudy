@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-24: On the Guidelines tab, the guidelines in an open section line up with the cards above them (GA-K); the owner's checks
+  of "Get the app" on a computer, Android and an iPhone 18 are recorded (GA-J).
 - 2026-12-24: "Get the app": one Install button on Android and computers, a picture guide on iPhone and iPad, new demo banner,
   sign-in and Make an account screens, and a card in Settings until it is installed (feature 40, `docs/get-the-app.md`).
 - 2026-12-24: Plan: the "Get the app" flow is confirmed (GA-B), the release is a quiet one (GA-D), and opening offline works.

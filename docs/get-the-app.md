@@ -41,8 +41,8 @@ only the first is read. Chrome reports the system's version. An unknown version 
 | Chrome, iOS 26 and 27  | Share beside the address, View More, Add to Home Screen, Add                |
 | Chrome, iOS 18         | Share beside the address, Add to Home Screen, Add                           |
 
-Checked 24 Dec 2026 against Apple's iPhone and iPad user guides (iOS 27) and written guides for the rest,
-**not on a real iPhone or iPad**. Safari can also be set to other layouts, so "Your Safari looks
+Checked 24 Dec 2026 against Apple's iPhone and iPad user guides (iOS 27) and written guides for the rest, and by the
+owner on an up to date iPhone 18 (GA-J). **Not tried on a real iPad or on older iPhone software.** Safari can also be set to other layouts, so "Your Safari looks
 different?" covers those. When a new Safari moves the buttons, change `guideFor` in
 `src/installGuide.js` and `GUIDE_STEPS` in `src/views/getTheAppView.js`.
 
@@ -59,8 +59,6 @@ Tests: `tests/getTheApp*.test.js`; `tests/phones.js` holds what each browser say
 - GA-C (owner, 24 Dec 2026): built before the release, not after: "redesign the demo/ sign in so that it pushes
   people to download the app as an app then we can release". Installing the preview works on a Galaxy S22.
 - GA-D (owner, 24 Dec 2026): a quiet release first; shared widely only after email confirmation and backups.
-- GA-E (owner, 24 Dec 2026): no iPhone to test on yet, so the iPhone guide and Google sign-in from the installed
-  iPhone app are unchecked until someone with one tries them.
 - GA-F (owner, 24 Dec 2026, the "Get the app design" canvas with no changes): banner A; the rat icon on these
   screens (an exception to LG-C); after "Not now", "never ask again".
 - GA-G (owner, 24 Dec 2026): the Install screen once after signing in; the guide first for a crewmate's
@@ -71,3 +69,8 @@ Tests: `tests/getTheApp*.test.js`; `tests/phones.js` holds what each browser say
   account. Other iPhone browsers (Firefox, Edge) are sent to Safari. "Your Safari looks different?" also
   says how to bring back hidden buttons, as Safari hides them while the guide is scrolled.
 - GA-I (Claude): a sign-up link now also works on a phone that has only opened the demo, which it used to ignore.
+- GA-J (owner, 24 Dec 2026): the computer install and the look on the owner's phone "worked well"; the iPhone test "worked
+  perfectly on an up to date iPhone 18". Replaces GA-E (no iPhone to test on).
+- GA-K (owner, 24 Dec 2026, "can the guideline titles be aligned to the border of the cards above them"): on the
+  Guidelines tab, a section's guidelines start at the cards' edge, like the section's name. Claude: the status dot
+  sits on that edge and the title follows it.

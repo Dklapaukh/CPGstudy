@@ -1457,10 +1457,6 @@ details.section-group > summary .section-count {
   min-height: 56px;
   background: var(--colour-surface);
 }
-/* The guidelines sit a little in from their section's name. */
-.section-list .guideline-row {
-  padding-left: 1.6rem;
-}
 .guideline-row:first-of-type {
   border-top: 0;
 }

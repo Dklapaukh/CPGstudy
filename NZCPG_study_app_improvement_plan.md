@@ -91,7 +91,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 (push the land up) on `dev` with the owner's notes built (DD-Z to DD-AB), waiting for the owner on the preview (8.4 item 47) |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-J, `docs/draw-up.md`); owner's notes built 23 Dec, waiting for the owner on the preview (8.4 item 44) |
 | 39   | New name, "Up to Scratch" (study and skills for paramedics), and a new logo; the rest of the look stays (HO-D, HO-E), `docs/logo.md` | Both on `dev` 24 Dec 2026: the logo is the rat in sunnies, front on, in the streak rat's colours, and is not used inside the app (LG-A to LG-D); both go out with the release (8.4 item 57) |
-| 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Built on `dev` 24 Dec 2026 (GA-A to GA-I), waiting for the owner on the preview (8.4 items 60 and 61) |
+| 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Built on `dev` and checked by the owner 24 Dec 2026 (GA-A to GA-K), waiting for "release" |
 
 ### 8.2 Decisions
 
@@ -174,16 +174,9 @@ says it is done.
 56. Before the move, tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
     down any patient details you logged on the preview, as they stay on the old address.
 
-60. Get the app (feature 40), on https://preview.uptoscratch.org.nz. (a) On a computer, in Chrome or Edge: sign out
-    in Settings if you are signed in, then sign in. "Get the app" shows once: click
-    Install, then Install again. It opens in a window of its own; in the browser, Settings no longer has the Install card.
-    (If it shows menu steps, wait half a minute on the page: the button takes their place.) (b) On your phone, in Chrome:
-    the demo's green banner, sign-in and Make an account look right, in light and dark. Leave the installed preview where
-    it is (the warning in item 37). Say "release" when happy, or what to change.
-61. When you can borrow an iPhone, or have a trusted person with one (an iPad too if possible): send them
-    https://preview.uptoscratch.org.nz/?signup and ask: (a) do the pictures match what they see at each step; which
-    iPhone and iOS version; (b) does the new icon open "You've got the app. Now make your account"; (c) does Continue with
-    Google work from there. The release can go ahead without this, but iPhone users are then the first to test it.
+60. Done 24 Dec 2026: "Get the app" on a computer and the owner's phone "worked well"; the guidelines now line up with the
+    cards above them (GA-K).
+61. Done 24 Dec 2026: "worked perfectly on an up to date iPhone 18". Not tried: an iPad, or an iPhone on older software.
 
 57. The new logo (`docs/logo.md`), before the release: (a) open the preview in a computer's browser: its tab shows the rat in
     sunnies. (b) If you can, add the preview to the Home Screen of a phone that has never had it: the rat in sunnies, with
@@ -274,10 +267,7 @@ says it is done.
     delete patient details for good.** The patient details of your logged Jobs are stored only on that
     phone, so nobody can get them back. If you have logged any, leave the icon as it is: only its name
     is old. Say "release" when happy.
-38. Mentoring in the app (MS-AH, MS-AI). First merge the pull request "Mentoring opens inside the
-    app" into `dev`: open it on GitHub, check it says "All checks have passed", press "Merge pull
-    request", then "Confirm merge"; the preview updates a few minutes later. Then on the preview,
-    signed in, on a phone: (a) open the app, wait a couple of seconds, tap Mentoring: it shows at once.
+38. Mentoring in the app (MS-AH, MS-AI), already merged into `dev`. On the preview, signed in, on a phone: (a) open the app, wait a couple of seconds, tap Mentoring: it shows at once.
     (b) Open two or three sections and use the phone's Back. (c) To discuss, "+", type a word, tap
     another tab: it asks "Leave without saving?"; Keep writing keeps it. (d) Open an old
     link, https://preview.uptoscratch.org.nz/mentoring.html#goals: Goals opens in the app.
@@ -727,7 +717,7 @@ everything now".
   release (its contact address changed; ask first).
 - N on the preview (24 Dec 2026): only the app's files are public (15 private ones refused), all 216 files match their
   fingerprints, security headers on, sign-in may return there. Left: 8.4 item 59 (owner).
-- Next: 8.4 items 52, 58 and 59 (owner); T5 and T7 to T9 (owner); the release.
+- Next: 8.4 items 56, 57 and 59 (owner); T5 and T7 to T9 (owner); the release. Items 52 (c) and 58 come after it.
 - At the release, in this order: the reminder sender (ask first), `dev` into `main`, check the new address, Site URL,
   then the repo private (GitHub's free plan then drops the protection on `main`).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
@@ -910,8 +900,8 @@ private, at `uptoscratch.org.nz` with the new name and logo (feature 39), and ch
 **Changed (owner, 24 Dec 2026):** "Get the app" (feature 40), a redesign of the demo and sign-in so they lead people to
 install, comes before (4), the release. Email confirmation (item 58) comes after the release, then Microsoft sign-in is
 tried again (SB-Q). The release is a quiet one: tell only the regular user, and share widely once "Confirm email" (SEC-B)
-and database backups are sorted (owner, 24 Dec 2026, GA-D). Feature 40 is built on `dev`, waiting for the owner on the
-preview (8.4 items 60 and 61); then the release.
+and database backups are sorted (owner, 24 Dec 2026, GA-D). Feature 40 is on `dev`, checked by the owner on a computer,
+Android and an iPhone (24 Dec 2026, GA-J). Next: the owner's checks left in 8.4 (T5 must pass, 8.7), then "release".
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.
@@ -925,7 +915,7 @@ preview (8.4 items 60 and 61); then the release.
    2026. Left: the privacy items (owner) and the documents
    bucket with the first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.
 5. Mentoring space: live 11 Dec 2026. Now a screen of the app that opens at once (MS-AH, MS-AI, 22 Dec
-   2026), in a pull request into `dev`: the owner merges it, then checks it (8.4 item 38). Possible later: reminders for goal dates. The manager
+   2026), merged into `dev`, waiting for the owner on the preview (8.4 item 38). Possible later: reminders for goal dates. The manager
    page changes (MV-N to MV-S, `docs/manager.md`) were released 11 Dec 2026 (late evening).
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
