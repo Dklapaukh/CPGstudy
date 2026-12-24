@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+## Release 2026-12-24 (Up to Scratch, Skill tracker, mentoring in the app, Get the app, the 8.7 fixes)
+
+- 2026-12-24: Released, at the new address uptoscratch.org.nz; the owner's last checks are done afterwards with a small group (8.7).
 - 2026-12-24: On the Guidelines tab, the guidelines in an open section line up with the cards above them (GA-K); the owner's checks
   of "Get the app" on a computer, Android and an iPhone 18 are recorded (GA-J).
 - 2026-12-24: "Get the app": one Install button on Android and computers, a picture guide on iPhone and iPad, new demo banner,

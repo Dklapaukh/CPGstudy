@@ -171,7 +171,7 @@ says it is done.
     it off there first, or it goes on coming from the old address.
 55. Done 24 Dec 2026: "1A, 2A, 3A, 4 exclude fentanyl for RSI from the drawing up activity, 5 A, 6 B is correct", with "here
     the consult is for dissociation to traction the femur", which the scenario line now says. On `dev` (DU-L to DU-N, Z28).
-56. Before the move, tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
+56. **Due now, before the repo goes private** (that switches the old address off): tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
     down any patient details you logged on the preview, as they stay on the old address.
 
 60. Done 24 Dec 2026: "Get the app" on a computer and the owner's phone "worked well"; the guidelines now line up with the
@@ -187,7 +187,12 @@ says it is done.
     well; (b) Change password, if you use one; (c) Activities › Draw up the dose: the syringe marks look like yours, and a
     1 ml syringe can still be set; (d) the Medicines quiz in dark mode: marks and bars are easy to see.
 
-**Before the next release (try on the preview, https://preview.uptoscratch.org.nz)**
+62. The checks left (T5, T7 to T9: items 2, 29, 32, 35 to 40, 44, 46, 47, 53, 57, 59) are done after the release with a small group
+    (owner, 24 Dec 2026), on the live app at https://uptoscratch.org.nz where an item says "the preview". Use made-up jobs.
+    Start with sharing between two people (item 35), the only part no two real phones have tried. Send Claude the notes.
+63. Say yes to Claude updating the reminder sender in Supabase: only its contact address and some unused wording change.
+
+**Checks from before the release of 24 Dec 2026 (now done as item 62 says)**
 
 1. Done 8 Dec 2026: the owner tried UX Phases 2 to 6 on the preview, found nothing to fix, and
    released them.
@@ -717,8 +722,8 @@ everything now".
   release (its contact address changed; ask first).
 - N on the preview (24 Dec 2026): only the app's files are public (15 private ones refused), all 216 files match their
   fingerprints, security headers on, sign-in may return there. Left: 8.4 item 59 (owner).
-- Next: 8.4 items 56, 57 and 59 (owner); T5 and T7 to T9 (owner); the release. Items 52 (c) and 58 come after it.
-- At the release, in this order: the reminder sender (ask first), `dev` into `main`, check the new address, Site URL,
+- Released 24 Dec 2026; the owner does T5 and T7 to T9 afterwards with a small group (8.4 item 62). Next steps: section 13.
+- Left from the release: the reminder sender (ask first), check the new address, Site URL,
   then the repo private (GitHub's free plan then drops the protection on `main`).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
@@ -901,7 +906,9 @@ private, at `uptoscratch.org.nz` with the new name and logo (feature 39), and ch
 install, comes before (4), the release. Email confirmation (item 58) comes after the release, then Microsoft sign-in is
 tried again (SB-Q). The release is a quiet one: tell only the regular user, and share widely once "Confirm email" (SEC-B)
 and database backups are sorted (owner, 24 Dec 2026, GA-D). Feature 40 is on `dev`, checked by the owner on a computer,
-Android and an iPhone (24 Dec 2026, GA-J). Next: the owner's checks left in 8.4 (T5 must pass, 8.7), then "release".
+Android and an iPhone (24 Dec 2026, GA-J). **Released 24 Dec 2026**: the owner chose to do the checks
+left, T5 included, after the release with a small group (8.4 item 62). Next, in order: check https://uptoscratch.org.nz, items 56 and
+52 (c) (repo private last), 63, then 58 before sharing widely.
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.
