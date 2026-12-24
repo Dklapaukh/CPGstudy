@@ -158,7 +158,7 @@ export function startDraft({
     debriefing: false, // the debrief is shared with the others on the Job (SK-AS)
     debriefNotes: noteBoxes([], DEBRIEF_TEMPLATE), // its note boxes, [{ heading, text }]
     formScroll: 0, // where the form was when the skills page opened
-    offerId: '', // the shared job it was added from (SK-BW)
+    offerId: '', // the shared job it was added from (SK-BX)
     checkSent: 0, // when the learner asked their mentor to confirm it (SK-AE)
     message: '',
   };
@@ -602,7 +602,7 @@ let lastSaved = null;
 /**
  * The entry saveDraft saved last: { entryId, record, before (its people when opened),
  * sharedJobId (when it was a job someone else logged with this person), isNew, isCrewOfThree,
- * updatedTo (the other person's version it was brought in line with, SK-BW), offeredRecord (as it was offered) },
+ * updatedTo (the other person's version it was brought in line with, SK-BX), offeredRecord (as it was offered) },
  * or null.
  */
 export const lastSavedEntry = () => lastSaved;

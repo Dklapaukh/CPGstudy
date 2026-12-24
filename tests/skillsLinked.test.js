@@ -1,8 +1,8 @@
 /*
- * Behaviour check of jobs that stay linked once added (SK-BW, docs/skills-log.md) in a simulated
+ * Behaviour check of jobs that stay linked once added (SK-BX, docs/skills-log.md) in a simulated
  * browser with a fake Supabase: the other person's change is offered, taken or left; a change here
  * is said to go to them; a supervisor who added the job has confirmed it; and a debrief whose
- * mentoring link went before this phone read it still arrives in Skills (SK-BX).
+ * mentoring link went before this phone read it still arrives in Skills (SK-BY).
  */
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -194,7 +194,7 @@ test('a change can be left; a change here is offered to them', async () => {
   await tap($('[data-action="skills-saved-done"]'));
 });
 
-test('a debrief from a mentoring link that went first still arrives in Skills (SK-BX)', async () => {
+test('a debrief from a mentoring link that went first still arrives in Skills (SK-BY)', async () => {
   const row = withText('.skills-entry', 'Moa');
   assert.ok(row, 'the job is in Skills');
   assert.match(row.textContent, /12-lead ECG/);

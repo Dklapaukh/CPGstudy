@@ -147,7 +147,7 @@ export function checkFooterHtml(draft) {
   const entry = logEntries().find((candidate) => candidate.entryId === draft.entryId);
   if (entry && isCheckConfirmed(state.skillChecks, entry, skillName))
     return '<p class="skills-check">Confirmed by your mentor ✓</p>';
-  // Adding the job is a supervisor confirming what they supervised (SK-BW).
+  // Adding the job is a supervisor confirming what they supervised (SK-BX).
   const supervisors = entry ? confirmedBySupervisors(entry) : [];
   const confirmed = supervisors
     .map(

@@ -32,5 +32,5 @@ Tests: `tests/notices.test.js`, `tests/jobNotices.test.js`, `npm run check:schem
 
 - NT-A (owner, 25 Dec 2026, option A): one for each job shared, debrief to confirm or "Not mine", on phones where
   notifications are on, with a switch in Settings.
-- NT-B (Claude): the name only, no skills or medicines. None for a change to a linked job (SK-BW) or "Ask your
+- NT-B (Claude): the name only, no skills or medicines. None for a change to a linked job (SK-BX) or "Ask your
   mentor to confirm": both show a dot in the app, and neither was asked for.

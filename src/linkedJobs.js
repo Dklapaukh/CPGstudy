@@ -1,5 +1,5 @@
 /*
- * Jobs that stay linked once the other person has added theirs (feature 30, SK-BW,
+ * Jobs that stay linked once the other person has added theirs (feature 30, SK-BX,
  * docs/skills-log.md): whether two people's entries still say the same, what differs in words, and
  * which skills a supervisor's own entry confirms. Only the facts of the job are compared: when,
  * where, who, each skill's people and results, and the medicines. Notes, guidelines, what to learn

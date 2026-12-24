@@ -117,7 +117,7 @@ export function syncedRecord(draft) {
   }
   if (draft.scenarioId) record.scenarioId = draft.scenarioId;
   if (draft.checkSent) record.checkSent = draft.checkSent;
-  // The shared job it was added from, so a change can be offered to its writer (SK-BW).
+  // The shared job it was added from, so a change can be offered to its writer (SK-BX).
   if (draft.offerId) record.offerId = draft.offerId;
   const notes = String(draft.notes || '')
     .trim()

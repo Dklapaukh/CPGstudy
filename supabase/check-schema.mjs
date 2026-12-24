@@ -541,10 +541,10 @@ offered = await as('ben', 'select body, status, from_version from shared_jobs');
 assert.deepEqual(
   [offered[0].status, offered[0].body.notes, offered[0].from_version],
   ['added', 'third', 1],
-  'still added, with the change to offer (SK-BW)',
+  'still added, with the change to offer (SK-BX)',
 );
 
-// A job once added stays linked (SK-BW): each side's version, and what each has dealt with.
+// A job once added stays linked (SK-BX): each side's version, and what each has dealt with.
 const linksOf = (who) => as(who, 'select * from linked_jobs()');
 let [bens] = await linksOf('ben');
 assert.deepEqual(
@@ -760,7 +760,7 @@ await db.query(`update farewell_copies set delete_after = now() - interval '1 mi
 assert.equal((await farewells('weka')).length, 0, 'gone after 30 days');
 await as('ed', 'select delete_account($1)', [ids.weka]);
 
-// Debriefs of a link removed are kept for each of its people until their app has them (SK-BX).
+// Debriefs of a link removed are kept for each of its people until their app has them (SK-BY).
 const kept = (who) => as(who, 'select item_id, item, other_name from kept_debriefs');
 for (const [who, name] of [
   ['moa', 'Moa'],

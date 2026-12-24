@@ -364,7 +364,7 @@ export async function syncDebriefs(redraw, isNow = false) {
   if (writes.length || namesChanged) redraw();
 }
 
-/** The debriefs the database kept for `me` from mentoring links since removed (SK-BX); [] offline. */
+/** The debriefs the database kept for `me` from mentoring links since removed (SK-BY); [] offline. */
 const readKeptDebriefs = (me) =>
   readAllRows('kept_debriefs?select=item_id,item,other_name&order=item_id', me).catch(() => []);
 

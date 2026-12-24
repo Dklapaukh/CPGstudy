@@ -3,7 +3,7 @@
  * the person (your mentors, mentees and team by name, anyone else by their whole email), offering
  * each of them the job when it is saved, and the jobs others offered you, which you add to your log or
  * turn down. Once added, a job stays linked: a change is offered to the other person, and a
- * supervisor's own entry confirms what they supervised (SK-BW, linkedJobs.js). Only for accounts; quiet when offline. The database keeps each offer in shared_jobs
+ * supervisor's own entry confirms what they supervised (SK-BX, linkedJobs.js). Only for accounts; quiet when offline. The database keeps each offer in shared_jobs
  * (supabase/schema.sql), reached only through its functions.
  * Depends on state.js, supabaseData.js, sharedJobs.js, sharedOutbox.js, skillPeople.js, skillsLog.js, skillsLogState.js and constants.js.
  */
@@ -259,7 +259,7 @@ export function declineOffer(id) {
   return sendOutbox(state.trackerKey);
 }
 
-/* ---------- Jobs that stay linked (SK-BW) ---------- */
+/* ---------- Jobs that stay linked (SK-BX) ---------- */
 
 // The jobs shared with someone who has added theirs: { id: { ...row, theirs (their version) } }.
 let links = { account: '', rows: {}, since: '' };

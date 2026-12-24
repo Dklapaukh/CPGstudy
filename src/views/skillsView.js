@@ -264,7 +264,7 @@ function supervisedLine(skills) {
     : '';
 }
 
-/** Jobs you share that the other person has changed since (SK-BW): take their change, or not. */
+/** Jobs you share that the other person has changed since (SK-BX): take their change, or not. */
 function linkedChangesHtml() {
   return linkedChanges()
     .map(({ id, name, entry, words }) => {
@@ -979,7 +979,7 @@ function patientHtml(draft) {
   );
 }
 
-/** Above the form when it holds someone's change to a job you share (SK-BW): what, and what to do. */
+/** Above the form when it holds someone's change to a job you share (SK-BX): what, and what to do. */
 const updateNoteHtml = ({ updatedTo }) =>
   updatedTo
     ? `<p class="skills-from-scenario">${escapeHtml(updatedTo.name)}’s change is filled in. ${escapeHtml(

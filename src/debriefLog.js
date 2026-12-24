@@ -251,7 +251,7 @@ function jobOnItsOwn(record) {
 }
 
 /**
- * The Job of its own that `me` keeps from a debrief whose link has gone (SK-BX), or '' for one with
+ * The Job of its own that `me` keeps from a debrief whose link has gone (SK-BY), or '' for one with
  * no log. `keptDebrief` is a kept_debriefs row, { item, other_name }.
  */
 function jobFromKept({ item, other_name: otherName }, me) {
@@ -264,7 +264,7 @@ function jobFromKept({ item, other_name: otherName }, me) {
  * `items` are every debrief `me` can read; `entries` their tracker's entries; `pairKeys` the
  * pairs still linked (a debrief gone from a linked pair was deleted, so its entry goes too; one
  * from a link since removed stays, as a plain Job: SK-BU). `names` are the others' names by id.
- * `kept` are the debriefs the database kept from links since removed (SK-BX): the newest of each,
+ * `kept` are the debriefs the database kept from links since removed (SK-BY): the newest of each,
  * and any this log never had; one deleted here stays deleted.
  */
 export function debriefEntryWrites({ items, entries, me, pairKeys, names = {}, kept = [] }) {

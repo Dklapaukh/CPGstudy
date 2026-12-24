@@ -143,7 +143,7 @@ test('a job someone logged with you waits for you to check and add it', async ()
   assert.deepEqual(
     [kept.job, kept.is_change],
     ['offer-1', false],
-    'added, nothing changed (SK-BW)',
+    'added, nothing changed (SK-BX)',
   );
   assert.equal(kept.copy.skills[0].level, 'supervisor', 'as Dana would keep it');
   assert.deepEqual(callsOf('share_job'), [], 'never offered back to Dana');

@@ -199,7 +199,7 @@ create table if not exists public.shared_jobs (
   check (from_id <> to_id)
 );
 create index if not exists shared_jobs_to on public.shared_jobs (to_id);
--- Once added, the job stays linked (SK-BW, 25 Dec 2026): body is the writer's version, as the other
+-- Once added, the job stays linked (SK-BX, 25 Dec 2026): body is the writer's version, as the other
 -- person keeps it, and to_body the other person's, as the writer keeps it. Each side's version
 -- number goes up when it changes; *_seen is the newest of the other's that this side has dealt with.
 alter table public.shared_jobs
@@ -209,7 +209,7 @@ alter table public.shared_jobs
   add column if not exists from_seen int not null default 0,
   add column if not exists to_seen int not null default 0;
 
--- The debriefs of a mentor link just removed (SK-BX, 25 Dec 2026), for each of its two people, so one
+-- The debriefs of a mentor link just removed (SK-BY, 25 Dec 2026), for each of its two people, so one
 -- whose phone had not read them yet still gets the job in their Skills. Their app deletes each
 -- once it has it; any left go after a year.
 create table if not exists public.kept_debriefs (
@@ -662,7 +662,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Offers your entry's Job to `person`, or brings the offer in line when it is saved again: a
--- waiting offer takes the new copy, one already added too, as a new version to offer them (SK-BW);
+-- waiting offer takes the new copy, one already added too, as a new version to offer them (SK-BX);
 -- a new person gets a new offer; one they said was not theirs stays as it was.
 create or replace function public.share_job(person uuid, entry text, job jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -718,7 +718,7 @@ begin
 end;
 $$;
 
--- Keeps your version of a job someone offered you (SK-BW): when you add it, and whenever you change
+-- Keeps your version of a job someone offered you (SK-BX): when you add it, and whenever you change
 -- it after. `copy` is it as the writer would keep it, so theirs can be compared with it; `is_change`
 -- says it differs from what the writer has, so it is offered to them as a new version.
 create or replace function public.keep_shared_job(job uuid, copy jsonb, is_change boolean)
@@ -731,7 +731,7 @@ language sql security definer set search_path = '' as $$
 $$;
 
 -- The jobs you share with someone who has added theirs, either way round, changed since `since`:
--- the other person's version as you would keep it (null from an app before SK-BW), its number and
+-- the other person's version as you would keep it (null from an app before SK-BX), its number and
 -- the newest you have dealt with. entry_id is your entry's for a job you wrote, else ''.
 create or replace function public.linked_jobs(since timestamptz default '-infinity')
 returns table (id uuid, entry_id text, other_id uuid, other_name text, their_body jsonb,
@@ -880,7 +880,7 @@ drop trigger if exists mentoring_item_stamps on public.mentoring_items;
 create trigger mentoring_item_stamps before insert or update on public.mentoring_items
   for each row execute function private.mentoring_item_stamps();
 
--- Keeps the debriefs of a link about to go for both its people (SK-BX), with the other's name. One
+-- Keeps the debriefs of a link about to go for both its people (SK-BY), with the other's name. One
 -- whose account is being deleted has no profile by now, so gets none; keep_farewell_copies has
 -- already kept them, with that person's name, for the other.
 create or replace function private.keep_debriefs(mentor uuid, mentee uuid) returns void

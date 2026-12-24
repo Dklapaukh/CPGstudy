@@ -890,7 +890,7 @@ export const skillsClickActions = {
   'skills-offer-decline': changeTracker((button) => {
     declineOffer(button.dataset.offer);
   }),
-  // Someone changed a job you share (SK-BW): check and take their change, or leave yours.
+  // Someone changed a job you share (SK-BX): check and take their change, or leave yours.
   'skills-linked-open': (button) =>
     openInPlaceOfDraft(() => {
       if (!openLinkedChange(button.dataset.job)) return;

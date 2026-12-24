@@ -1,5 +1,5 @@
 /*
- * Jobs that stay linked once added (src/linkedJobs.js, SK-BW, docs/skills-log.md): what differs
+ * Jobs that stay linked once added (src/linkedJobs.js, SK-BX, docs/skills-log.md): what differs
  * between two people's entries, taking the other's change, and what a supervisor confirms.
  */
 import { test } from 'node:test';

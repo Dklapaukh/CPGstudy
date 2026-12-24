@@ -238,7 +238,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - **The demo and accounts (GA-L, `tests/demoAccountAsk.test.js`):** Learn next and saving a log entry ask for an account; an
   entry typed first waits for the new account. **A removed mentoring link (SK-BU, `tests/skillsDebrief.test.js`):** its debriefs go,
   the jobs stay whole and open as Jobs. **Who a run is for (CS-H, `tests/accountSignIn.test.js`)** can be chosen first.
-- **Linked jobs (SK-BW, SK-BX, `tests/skillsLinked.test.js`):** the other person's change is offered, checked in the form, and taken or left;
+- **Linked jobs (SK-BX, SK-BY, `tests/skillsLinked.test.js`):** the other person's change is offered, checked in the form, and taken or left;
   a change here is offered to them; a supervisor who added the job has confirmed it; a debrief from a link since removed arrives.
 - **Job notifications (feature 41, `tests/notices.test.js`):** their own switch in Settings; each of the two switches leaves the other on;
   signing out takes the phone off. By hand: one arrives, and a tap opens Skills.
