@@ -13,11 +13,18 @@
     into `dev`) or a change to the publishing set-up itself.
   - A database change the live app would notice (changing tables it uses) is not tested on the
     live Supabase from the preview: raise it with the owner first. New tables are fine.
-  - Build each feature or behaviour change with the `new-feature` skill, and each UX plan phase
+  - **Small changes** (wording, colour, spacing, moving or removing something on a screen) skip the
+    `new-feature` skill, even when the owner's prompt lists more to read: grep for the code and for
+    its decision in the feature's `docs/` file, and read only those parts; make the change; update
+    the tests it breaks; take one screenshot; `npm run check` once; one changelog line; push. Change
+    other notes only where they are now wrong. Do several small changes as one push. Anything that
+    touches saved data, patient details, medicines, doses, guideline content, sharing or the
+    database is not small.
+  - Build every other feature or behaviour change with the `new-feature` skill, and each UX plan phase
     with `ux-phase` (`.claude/skills/`): all design questions are asked at the start, in one
     message. The motion rules and the record of the finished UX plan are in `docs/motion.md`.
 - While building, run only the tests being worked on (`node --test tests/<name>.test.js`); the
-  full `npm run check` (about 30 s) once per push.
+  full `npm run check` (about 100 s) once per push. If it takes far longer, find out why.
 - Before each push: `npm run check` must pass (formatting, lint, tests), and add an entry of at
   most two lines at the top of `CHANGELOG.md` (on `dev`, under the "Unreleased" heading).
 - Read only the top of `CHANGELOG.md` (the newest entries); older history is in git.

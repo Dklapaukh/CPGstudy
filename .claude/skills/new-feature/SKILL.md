@@ -1,6 +1,6 @@
 ---
 name: new-feature
-description: Build a new feature or a change to one in the CPGstudy repo, from the owner's request to the hand-off. Use for any feature, improvement or behaviour change that is not a UX plan phase (that is ux-phase) or a content-only edit.
+description: Build a new feature or a change to one in the CPGstudy repo, from the owner's request to the hand-off. Use for any feature, improvement or behaviour change that is not a UX plan phase (that is ux-phase), a content-only edit or a small change (CLAUDE.md).
 ---
 
 # Build a feature

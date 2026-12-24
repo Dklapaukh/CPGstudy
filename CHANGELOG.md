@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The checks take about 100 seconds, not 4 minutes: finished tests no longer wait on long timers, and two files run at
+  once. Small changes have a shorter way of working (`CLAUDE.md`). Straight to `main`; the app is unchanged.
+
 ## Release 2026-12-24 (Up to Scratch, Skill tracker, mentoring in the app, Get the app, the 8.7 fixes)
 
 - 2026-12-24: Released, at the new address uptoscratch.org.nz; the owner's last checks are done afterwards with a small group (8.7).
