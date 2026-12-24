@@ -11,6 +11,7 @@ import {
   UNFINISHED_ENTRY_QUESTION,
   SIGNED_IN_BEFORE_KEY,
   SKILL_LOG_ENTRY_PREFIX,
+  CREW_TODAY_KEY,
   SKILL_PATIENTS_KEY,
   SYNC_DELAY_AFTER_EDIT_MS,
 } from '../src/constants.js';
@@ -207,6 +208,14 @@ test('the guidelines start folded with their count, and open (SK-V)', async () =
   assert.equal($('.skills-guideline-link'), null, 'folded');
   await tap(fold);
   assert.ok(withText('.skills-guideline-link', 'Cardiac Arrest'), 'IO links to 3.14');
+  // Any can be taken off, and put back by hand (SK-BO).
+  await tap($('[data-action="skills-remove-guideline"]'));
+  assert.equal($('.skills-guideline-link'), null);
+  assert.match($('[data-action="skills-guidelines-open"]').textContent, /Guidelines used\D*0/);
+  const { savedGuidelines } = await import('../src/skillsLogState.js');
+  assert.deepEqual(savedGuidelines(state.skillDraft), []);
+  await tap($('[data-action="skills-picker"][data-picker="guideline"]'));
+  await tap($('[data-action="skills-add-guideline"][data-guideline="cpg-3-14"]'));
 });
 
 test('guidelines to learn: a used one with Add to learn, or any one on its own (SK-AL)', async () => {
@@ -637,6 +646,17 @@ test('the medicines follow the ATP being studied to, set in Settings (AC-J)', as
   await tap($('[data-action="skills-pick-drug"]'));
   await tap(withText('[data-action="skills-add-medicine"]', 'Anaphylaxis'));
   assert.match($('.skills-item--medicine').textContent, /Adrenaline›for Anaphylaxis/);
+  // Above the level, folded under it: given under supervision (SK-BP).
+  await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
+  assert.equal($('#skills-medicine-search').value, '', 'the last search is not remembered');
+  const others = $('[data-picker-group="skills-medicine:other-levels"]');
+  assert.equal(others.open, false);
+  const rocuronium = [...others.querySelectorAll('[data-action="skills-pick-drug"]')].find((row) =>
+    /Rocuronium|Ketamine/.test(row.textContent),
+  );
+  await tap(rocuronium);
+  await tap($('[data-action="skills-add-medicine"]'));
+  assert.equal($$('.skills-item--medicine').length, 2, 'logged like any other');
   location.hash = 'settings';
   await sleep(30);
   choose($('#settings-practice-level'), '');
@@ -710,6 +730,7 @@ test('five jobs in, the three most used lead Choose skills and Find a medicine (
 
 test('a Simulation can say who supervised each skill (SK-BI)', async () => {
   state.skillDraft = null; // left open by the test before
+  dom.window.localStorage.removeItem(CREW_TODAY_KEY);
   await open('skills');
   await tap($('[data-action="skills-log-new"]'));
   await tap($('.skills-type[data-type="sim"]'));
@@ -718,9 +739,9 @@ test('a Simulation can say who supervised each skill (SK-BI)', async () => {
   await tap($('[data-action="skills-toggle-skill"]'));
   await back();
   await tap($('[data-picker="person"]'));
-  state.pickerSearch['skills-person'] = 'Kim';
-  await tap($('[data-picker="person"]'));
-  await tap($('[data-picker="person"]'));
+  $('#skills-person-search').value = 'Kim';
+  $('#skills-person-search').dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
   await tap($('[data-action="skills-name-person"]'));
   const mine = $('[data-skills-part="me"]');
   mine.value = 'did:name:kim';

@@ -61,6 +61,10 @@ test('a section is new when the other person changed it since it was opened (MS-
   assert.equal(withSectionSeen(opened, items, 'overview'), opened, 'the Overview changes nothing');
   assert.equal(pairRecord(opened, []), opened, 'a kept record is used as it is');
   assert.ok(!('mentor_note' in SECTION_OF_KIND), 'My notes are never new');
+  const debrief = { ...row('debrief', 'them', '2026-12-11T05:00:00+00:00'), done: true };
+  const isNew = (writer) => newSections([{ ...debrief, created_by: writer }], 'me', opened).size;
+  assert.equal(isNew('me'), 0, 'your own debrief, confirmed by them, is not (MS-AL)');
+  assert.equal(isNew('them'), 1);
 });
 
 /* ---------- Items ---------- */

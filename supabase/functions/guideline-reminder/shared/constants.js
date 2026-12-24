@@ -620,6 +620,10 @@ export const DEBRIEF_ENTRY_PREFIX = `${SKILL_LOG_ENTRY_PREFIX}d`;
 export const SKILLS_DEBRIEF_HASH = 'skills-debrief';
 // A Job's patient details stay on this phone only (SK-K), by account, never in the database.
 export const SKILL_PATIENTS_KEY = `${KEY_PREFIX}cpg-skill-patients-v1`;
+// Jobs whose other person said they were not there, left as they are all the same (SK-BR), by account.
+export const DECLINED_KEPT_KEY = `${KEY_PREFIX}cpg-declined-kept-v1`;
+// Who this person is working with today, filled in on new entries (SK-BS), by account.
+export const CREW_TODAY_KEY = `${KEY_PREFIX}cpg-crew-today-v1`;
 // Offers and answers about shared jobs not sent yet, by account (F35, sharedOutbox.js).
 export const SHARED_OUTBOX_KEY = `${KEY_PREFIX}cpg-shared-outbox-v1`;
 // A second tap this soon and this near (in px) is a double tap (F30, doubleTap.js), except on the

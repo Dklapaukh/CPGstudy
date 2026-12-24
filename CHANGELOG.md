@@ -5,6 +5,10 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The reminder tells you when this phone isn't set up for it, and turning it off is for one phone (GD-46). Back never
+  ends a quiz once "End now?" shows (NV-U); Quiz settings are on the Medicines quiz's own screen (DD-AC).
+- 2026-12-25: Skills log, from the owner's phone tests: today's crewmate is filled in, supervisors are marked by themselves, any
+  guideline used can go, all medicines can be logged, "Not mine" tells the writer, one ask per debrief (SK-BN to SK-BT, MS-AL).
 - 2026-12-24: The reminder sender in Supabase gives the new address as its contact (version 5; 8.4 item 63). No app change.
 
 ## Release 2026-12-24 (Up to Scratch, Skill tracker, mentoring in the app, Get the app, the 8.7 fixes)

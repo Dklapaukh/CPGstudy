@@ -35,7 +35,7 @@ import { skillsPageOf, isSkillsShowing } from './views/skillsHomeView.js';
 import { startDraft, forgetEmptiedPatients } from './skillsLogState.js';
 import { keepDrafts, restoreDrafts } from './keptDrafts.js';
 import { askToKeepStorage, keepOnPhone, keptObject } from './phoneStorage.js';
-import { loadSkillChecksOnce, openDebriefScreen } from './skillsEvents.js';
+import { syncSkillChecks, openDebriefScreen } from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
 import { renderQuizScreen } from './views/quizView.js';
@@ -84,6 +84,8 @@ import {
   SKILL_PATIENTS_KEY,
   DRAFTS_KEY,
   SHARED_OUTBOX_KEY,
+  DECLINED_KEPT_KEY,
+  CREW_TODAY_KEY,
   UNSENT_BY_ACCOUNT_KEY,
   CUSTOM_SCENARIOS_KEY,
   MENTORING_SEEN_KEY_PREFIX,
@@ -259,7 +261,7 @@ export function route() {
     state.skillsPage = skillsPageOf(id);
     state.skillsShowAll = false;
     renderSkills();
-    loadSkillChecksOnce(); // which entries a mentor confirmed (SK-AE)
+    syncSkillChecks(); // which entries a mentor confirmed (SK-AE)
     syncDebriefs(redrawAfterDebriefs); // debriefs written by the other person (SK-AK)
     syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
     // Back from an item or a page returns to the same place on the home.
@@ -430,6 +432,8 @@ const KEPT_BY_ACCOUNT = [
   SKILL_PATIENTS_KEY,
   DRAFTS_KEY,
   SHARED_OUTBOX_KEY,
+  DECLINED_KEPT_KEY,
+  CREW_TODAY_KEY,
   UNSENT_BY_ACCOUNT_KEY,
   CUSTOM_SCENARIOS_KEY,
 ];

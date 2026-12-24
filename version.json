@@ -47,6 +47,7 @@
     "src/build.js",
     "src/comments.js",
     "src/constants.js",
+    "src/crewToday.js",
     "src/customScenarioEvents.js",
     "src/customScenarios.js",
     "src/daysOffState.js",

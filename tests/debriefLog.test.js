@@ -206,6 +206,12 @@ test('the second person is asked for patient details until added or skipped (SK-
     needing.map((entry) => entry.entryId),
     ['a'],
   );
+  // The mentor has confirmed it in Mentoring: not asked a second time in Skills (SK-BQ).
+  const written = (confirmed) => [
+    { entryId: 'x', debrief: { writer: MENTEE, mentor: MENTOR, mentee: MENTEE, confirmed } },
+  ];
+  assert.equal(entriesNeedingPatient(written(true), MENTOR, () => null).length, 0);
+  assert.equal(entriesNeedingPatient(written(false), MENTOR, () => null).length, 1);
 });
 
 test('the form opens a debrief from its writer’s or the other side; older ones too', () => {

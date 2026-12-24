@@ -8,7 +8,15 @@ import { state } from '../state.js';
 import { guidelineById } from '../guidelines.js';
 import { escapeHtml } from '../logic.js';
 import { skillKey, favouriteIds } from '../skillsLog.js';
-import { drugChoices, drugById, doseLevel, listedSkill, logEntries } from '../skillsLogState.js';
+import {
+  drugChoices,
+  drugById,
+  loggableDrug,
+  otherLevelDrugs,
+  doseLevel,
+  listedSkill,
+  logEntries,
+} from '../skillsLogState.js';
 import { skillsList, skillGroups } from '../../content/skills-log.js';
 
 /** A skill's picture (SK-AX), or '' until it has one; its alt is empty as the name is beside it. */
@@ -164,14 +172,29 @@ function favouriteDrugsHtml() {
     class="skills-label">All medicines</h2>`;
 }
 
-/** Step 1: the drugs that match the search. */
-function drugListHtml(drugs, search) {
+// The fold of the medicines above the level being studied to, kept open or shut like a group.
+const OTHER_DRUGS_KEY = 'skills-medicine:other-levels';
+
+/** The medicines other levels give, folded under the level's own; open while searching (SK-BP). */
+function otherDrugsHtml(drugs, search) {
+  if (!drugs.length) return '';
+  const open = search || state.openPickerGroups[OTHER_DRUGS_KEY] ? ' open' : '';
+  return `<details class="picker-group" data-picker-group="${OTHER_DRUGS_KEY}"${open}><summary
+    class="picker-group__name">Other medicines, given under supervision<span
+    class="picker-group__count">${drugs.length}</span></summary><ul class="picker-groups">${drugs
+      .map(drugRowHtml)
+      .join('')}</ul></details>`;
+}
+
+/** Step 1: the drugs that match the search, then those of `others` (above the level) that do. */
+function drugListHtml(drugs, others, search) {
   const rows = drugs.map(drugRowHtml).join('');
   const typed = search
     ? `<li><button class="picker-row picker-row--plain" type="button" data-action="skills-add-other-medicine">Add
         “${escapeHtml(search)}”: a medicine outside the guidelines</button></li>`
     : '';
-  return `<ul class="picker-groups">${rows}${typed}</ul>`;
+  return `<ul class="picker-groups">${rows}</ul>${otherDrugsHtml(others, search)}<ul
+    class="picker-groups">${typed}</ul>`;
 }
 
 /** Step 2: one drug's indications from its guideline, then one outside the guidelines (SK-AG). */
@@ -197,21 +220,21 @@ function indicationListHtml(drug) {
  * `draft.pickedDrug` holds the drug chosen in step 1.
  */
 export function medicinePickerHtml(draft) {
-  const picked = drugById(doseLevel(), draft.pickedDrug);
+  const picked = loggableDrug(draft.pickedDrug);
   if (picked) return `<div class="skills-picker">${indicationListHtml(picked)}</div>`;
   const search = (state.pickerSearch['skills-medicine'] || '').trim();
-  const matches = drugChoices(doseLevel()).filter((drug) =>
-    drug.medicine.toLowerCase().includes(search.toLowerCase()),
-  );
+  const isMatch = (drug) => drug.medicine.toLowerCase().includes(search.toLowerCase());
+  const matches = drugChoices(doseLevel()).filter(isMatch);
+  const others = otherLevelDrugs().filter(isMatch);
   return `<div class="skills-picker"><input class="text-input picker-search" id="skills-medicine-search"
     type="search" autocomplete="off" data-picker="skills-medicine" value="${escapeHtml(search)}"
     aria-label="Search medicines" placeholder="Search medicines">${
       search ? '' : favouriteDrugsHtml()
-    }${drugListHtml(matches, search)}</div>`;
+    }${drugListHtml(matches, others, search)}</div>`;
 }
 
-/** The name of a drug the level may give, by its guideline id ('' if none). */
-export function drugName(level, medicineId) {
-  const drug = drugById(level, medicineId);
+/** The name of a drug by its guideline id ('' if none). */
+export function drugName(medicineId) {
+  const drug = loggableDrug(medicineId);
   return drug ? drug.medicine : '';
 }

@@ -211,3 +211,7 @@ guideline is pretty high").
   chose "Spinner + words"): while turning on or off, the button is greyed, can't be tapped, and
   shows a turning ring with "Turning on…" or "Turning off…". With less motion the ring stands
   still and the words carry it.
+- GD-46 (owner's phone tests, 25 Dec 2026: the reminder never came): the setting follows the account but each phone has its own
+  subscription, so the new app said "on" without being set up; the two phones that were had gone and were removed at 06:30.
+  Now Settings says "Not on this phone" and offers Turn on; the app sends its subscription again when it opens; and
+  Turn off is for this phone, the account's setting going off with its last phone.

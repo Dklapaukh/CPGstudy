@@ -15,8 +15,9 @@ import {
   addSkill,
   stepAttempts,
   addMedicine,
-  drugById,
-  doseLevel,
+  loggableDrug,
+  addUsedGuideline,
+  removeUsedGuideline,
   addOtherMedicine,
   typeMedicineNote,
   guidelineFlags,
@@ -42,7 +43,9 @@ import {
   withdrawJob,
   openOffer,
   answerOffer,
+  keepDeclined,
 } from './sharedJobsState.js';
+import { fillInCrew, keepCrew } from './crewToday.js';
 import { checkBody } from './skillChecks.js';
 import { identifierReason, isListOpen, entryDateProblem } from './skillsLog.js';
 import {
@@ -238,6 +241,7 @@ function openNewEntry(button) {
   }
   openInPlaceOfDraft(() => {
     startDraft({ type: type || ENTRY_TYPE.JOB, skillIds: skill ? [skill] : [] });
+    fillInCrew(state.skillDraft);
     noteDraftOpened(state.skillDraft);
     goTo(SKILL_LOG_HASH, renderSkillForm);
   });
@@ -303,6 +307,8 @@ function togglePicker(button) {
   const scrollY = PAGE_PICKERS.includes(name) ? (opening ? 0 : draft.formScroll) : window.scrollY;
   draft.picker = opening ? name : '';
   draft.pickedDrug = '';
+  // What was searched for on another entry is not wanted here.
+  if (opening) state.pickerSearch[`skills-${name}`] = '';
   matchPickerLayer(draft);
   if (name === 'person') {
     Object.assign(draft, { personFound: null, personMessage: '' });
@@ -364,6 +370,7 @@ function afterSaving() {
   const saved = lastSavedEntry();
   if (!saved) return;
   if (saved.sharedJobId) answerOffer(saved.sharedJobId, 'added');
+  else if (saved.isNew) keepCrew(saved);
   offerSavedJob(saved).then((problem) => {
     if (!problem) return;
     state.skillsMessage = `${savedText(0)} ${problem}`;
@@ -705,16 +712,26 @@ function askMentor() {
   renderSkillForm();
 }
 
+// Coming back to the Skills home reads the mentors' confirmations again, at most this often.
+const CHECKS_AFTER_MS = 15 * 1000;
 let checksLoading = false;
+let checksReadAt = 0;
 
-/** Reads which entries the learner's mentors confirmed, once per account, then redraws. */
-export function loadSkillChecksOnce() {
-  if (!state.isAccount || state.skillChecks !== null || checksLoading) return;
+/** Reads which entries the learner's mentors confirmed, then redraws when that changed. */
+export function syncSkillChecks() {
+  const isRecent = state.skillChecks !== null && Date.now() - checksReadAt < CHECKS_AFTER_MS;
+  if (!state.isAccount || isRecent || checksLoading) return;
   checksLoading = true;
+  const me = state.trackerKey;
   readSkillChecks().then((checks) => {
     checksLoading = false;
-    state.skillChecks = checks;
-    if (isSkillsShowing()) renderSkills();
+    if (state.trackerKey !== me) return;
+    checksReadAt = Date.now();
+    // Unreadable (no signal): what was read before still stands.
+    const next = checks || state.skillChecks || {};
+    const changed = JSON.stringify(next) !== JSON.stringify(state.skillChecks);
+    state.skillChecks = next;
+    if (changed && isSkillsShowing()) renderSkills();
   });
 }
 
@@ -801,6 +818,13 @@ export const skillsClickActions = {
   'skills-offer-decline': changeTracker((button) => {
     answerOffer(button.dataset.offer, 'declined');
   }),
+  // Someone said they were not on a job of yours: leave them on it all the same (SK-BR).
+  'skills-declined-keep': changeTracker((button) => {
+    keepDeclined(button.dataset.offer);
+  }),
+  'skills-crew-three': changeDraft((draft) => {
+    draft.isCrewOfThree = !draft.isCrewOfThree;
+  }),
   'skills-toggle-skill': changeDraft(toggleSkill),
   'skills-guidelines-open': changeDraft((draft) => {
     draft.guidelinesOpen = !draft.guidelinesOpen;
@@ -810,7 +834,7 @@ export const skillsClickActions = {
     state.pickerSearch['skills-medicine'] = '';
   }),
   'skills-add-other-indication': changeDraft((draft, button) => {
-    addOtherMedicine(drugName(doseLevel(), button.dataset.medicine));
+    addOtherMedicine(drugName(button.dataset.medicine));
     Object.assign(draft, { picker: '', pickedDrug: '' });
   }),
   'skills-add-skill': changeDraft((draft, button) => {
@@ -830,7 +854,7 @@ export const skillsClickActions = {
     doer.success = !doer.success;
   }),
   'skills-add-medicine': changeDraft((draft, button) => {
-    const drug = drugById(doseLevel(), button.dataset.medicine);
+    const drug = loggableDrug(button.dataset.medicine);
     const choice = drug && drug.indications[Number(button.dataset.indication)];
     if (choice) addMedicine(drug.medicineId, choice.indication);
     Object.assign(draft, { picker: '', pickedDrug: '' });
@@ -841,13 +865,11 @@ export const skillsClickActions = {
     draft.meds.splice(Number(button.dataset.index), 1);
   }),
   'skills-add-guideline': changeDraft((draft, button) => {
-    if (!draft.extraGuidelines.includes(button.dataset.guideline)) {
-      draft.extraGuidelines.push(button.dataset.guideline);
-    }
+    addUsedGuideline(draft, button.dataset.guideline);
     draft.picker = '';
   }),
   'skills-remove-guideline': changeDraft((draft, button) => {
-    draft.extraGuidelines = draft.extraGuidelines.filter((id) => id !== button.dataset.guideline);
+    removeUsedGuideline(draft, button.dataset.guideline);
   }),
   // Guidelines to learn (SK-AL): "Add to learn" on a used one, × on the list, and its search.
   'skills-learn-toggle': changeDraft((draft, button) =>

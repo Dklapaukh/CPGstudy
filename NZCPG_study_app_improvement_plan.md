@@ -136,6 +136,22 @@ Skills log (feature 30):
    - Option A (recommended): remove the switch; older entries keep it in their data, unshown.
    - Option B: keep it as it is.
 
+From the owner's phone tests of 25 Dec 2026 (asked in that chat, waiting for answers):
+
+3. **A job already shared.** Adding a skill to it afterwards does not reach the other person, and only a mentor's
+   confirmation is recorded. Option A (recommended): stay linked: a change offers the other person "Dana changed this job: update
+   yours?", and a supervisor adding the job counts as confirming what they supervised. Option B: separate copies, as now.
+4. **Notifications on the phone** for a job shared, a debrief to confirm or "Not mine" (needs a change to the sender and a new
+   table). Option A (recommended): one notification for each, on phones where notifications are on, with a switch in Settings.
+   Option B: only the dot and the card in the app.
+5. **The log form looks too like the Skills home**, so saving feels unfinished. Option A (recommended): the form gets its own
+   colour and header, and saving shows a short "Entry saved" screen with what was logged and Done. Option B: only the "Entry
+   saved" screen. Option C: only the new look. Drawn for the owner before it is built.
+6. **The demo** lets people do everything until it closes. Option A (recommended): reading, quizzes and scenarios stay open; saving
+   a log entry, mentoring and Learn next ask them to make an account. Option B: as now.
+
+Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
+
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
@@ -189,7 +205,10 @@ says it is done.
 
 62. The checks left (T5, T7 to T9: items 2, 29, 32, 35 to 40, 44, 46, 47, 53, 57, 59) are done after the release with a small group
     (owner, 24 Dec 2026), on the live app at https://uptoscratch.org.nz where an item says "the preview". Use made-up jobs.
-    Start with sharing between two people (item 35), the only part no two real phones have tried. Send Claude the notes.
+    Send Claude the notes.
+    Tested 25 Dec 2026: sharing on two phones, debriefs, Draw up the dose, both quizzes, medicine cards, Mentoring, Settings, demo; the
+    faults found are fixed on `dev` (SK-BN to SK-BT, GD-46, NV-U, DD-AC, MS-AL). Left: verbal scenarios and run codes (32, 36 (c)),
+    a reminder arriving (59), logging over a few shifts and a newcomer (36, T7, T8), items 56 and 57, and the fixes on the preview.
 63. Done 24 Dec 2026: the reminder sender in Supabase is updated (version 5), with the new contact address. Its `constants.js`
     there holds only the 22 settings the sender uses, with the repo's values, so it no longer matches the repo file for file.
 

@@ -15,7 +15,7 @@
 import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
 import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
-import { ANSWER_BY_CHOICES, getAnswerBy, saveAnswerBy } from '../answerBy.js';
+import { saveAnswerBy } from '../answerBy.js';
 import { escapeHtml, initialsOf, plural } from '../logic.js';
 import { patientCount } from '../skillsLogState.js';
 import { aiNoticeHtml, privacyLinkHtml } from './templates.js';
@@ -32,7 +32,7 @@ import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
 import { getQuizSettings, saveQuizSetting } from '../quizState.js';
-import { practiceLevelOptionsHtml, dailyAmountRowsHtml } from './quizView.js';
+import { practiceLevelOptionsHtml, dailyAmountRowsHtml, answerByRowHtml } from './quizView.js';
 import {
   settingsGroupHtml,
   settingsSectionHtml,
@@ -215,30 +215,6 @@ function practiceLevelRowHtml() {
     )}</select></label>`;
 }
 
-/** "Answer by: Moving or Tapping" (DD-K), kept on this phone, with what each does. */
-function answerByRowHtml() {
-  const current = getAnswerBy();
-  const buttons = Object.entries(ANSWER_BY_CHOICES).map(
-    ([value, text]) => `<button class="settings-choice" type="button" data-answer-by="${value}"
-      aria-pressed="${value === current}">${text}</button>`,
-  );
-  return `<div><div class="settings-row"><span id="answer-by-label">Answer by</span>
-    <div class="settings-choices" role="group" aria-labelledby="answer-by-label"
-      aria-describedby="answer-by-hint">${buttons.join('')}</div></div>
-    <p class="settings-hint" id="answer-by-hint">For the Medicines quiz. Moving: drag the mountain up to say how
-      sure you are, then Missed it or Got it. Tapping: tap how sure you are, then Again, Hard, Good or
-      Easy.</p></div>`;
-}
-
-// Set by "Change daily amounts" on the Medicines quiz: the next Settings visit opens at Study.
-let scrollToStudy = false;
-
-/** Opens Settings › General at the Study section (the Medicines quiz's daily amounts, UR-B). */
-export function openStudySettings() {
-  scrollToStudy = true;
-  window.location.hash = SETTINGS_HASH;
-}
-
 /** Theme, text size and font, always in view under a plain heading (MV-N). */
 function appearanceHtml() {
   const rows = Object.entries(APPEARANCE).map(appearanceRowHtml).join('');
@@ -284,8 +260,6 @@ export function renderSettingsScreen(showData = false, keepWheel = false) {
     ${tabsHtml(showData)}
     ${showData ? dataHtml() : generalHtml(days)}</div>${tabBarHtml(state.homeTab)}`;
   window.scrollTo(0, 0);
-  if (scrollToStudy && !showData) app.querySelector('#settings-study')?.scrollIntoView?.();
-  scrollToStudy = false;
   if (!showData) attachListeners(days);
   if (!showData) loadMentorsOnce(redrawMentors);
   if (!showData) loadStaffRolesOnce(redrawStaffLinks);

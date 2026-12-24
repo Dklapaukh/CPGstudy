@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
 import {
   SIGNED_IN_BEFORE_KEY,
+  CREW_TODAY_KEY,
   SKILL_LOG_ENTRY_PREFIX,
   SYNC_DELAY_AFTER_EDIT_MS,
 } from '../src/constants.js';
@@ -42,6 +43,7 @@ const offers = [
     },
   },
 ];
+const declinedOffers = []; // the ids of Alex's own offers that were turned down
 let isSharingDown = false; // the shared-job functions out of reach, as with no signal
 const calls = []; // every database function called: [name, arguments]
 
@@ -50,6 +52,12 @@ function answer(path, options) {
   const name = path.startsWith('rest/v1/rpc/')
     ? path.slice('rest/v1/rpc/'.length).split('?')[0]
     : '';
+  if (path.startsWith('rest/v1/shared_jobs')) {
+    return reply(
+      200,
+      declinedOffers.map((entry) => ({ entry_id: entry })),
+    );
+  }
   if (!name) return accounts.answer(path, options);
   const args = options.body ? JSON.parse(options.body) : {};
   if (isSharingDown && /shared_job|share_job/.test(name)) throw new TypeError('Failed to fetch');
@@ -176,6 +184,50 @@ test('people are found by name or whole email, and saving offers each their own 
   assert.equal(saved.length, 1, 'Alex’s own entry names Sam');
 });
 
+test('the first person on a job is filled in for the rest of the shift (SK-BS)', async () => {
+  await tap($('[data-action="skills-log-new"]'));
+  assert.match($('.skills-people').textContent, /Sam/);
+  assert.doesNotMatch($('.skills-people').textContent, /Kim/, 'extra people are not');
+  assert.match($('.skills-basics-section').textContent, /Filled in from your last job/);
+  assert.equal($('[data-action="skills-crew-three"]'), null, 'only once there are three of you');
+  await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
+  await tap(withText('[data-action="skills-pick-person"]', 'Kim'));
+  await tap($('[data-action="skills-crew-three"]'));
+  await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
+  await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-log-new"]'));
+  assert.match($('.skills-people').textContent, /Sam[\s\S]*Kim/, 'three of us today: both');
+  dom.window.localStorage.removeItem(CREW_TODAY_KEY);
+  (await import('../src/state.js')).state.skillDraft = null;
+  location.hash = 'skills';
+  await sleep(40);
+});
+
+test('someone who says a job wasn’t theirs is named until it is looked at (SK-BR)', async () => {
+  const offer = callsOf('share_job').findLast((call) => call.person === 'user-kim');
+  declinedOffers.push(offer.entry);
+  await readOffersAgain();
+  const notice = $('.skills-debrief-ask');
+  assert.match(notice.textContent, /Kim said they\s+weren’t on your job/);
+  await tap(withText('.skills-debrief-ask button', 'Open the job'));
+  assert.match($('.skills-people').textContent, /Kim/, 'their name can be taken off here');
+  location.hash = 'skills';
+  await sleep(40);
+  await tap(withText('.skills-debrief-ask button', 'Leave as it is'));
+  assert.equal($('.skills-debrief-ask'), null);
+  // Out of the way of the tests after this one.
+  declinedOffers.length = 0;
+  await tap(withText('.skills-entry', 'BVM') || $('.skills-entry'));
+  dom.window.confirm = () => true;
+  const { state } = await import('../src/state.js');
+  const { deleteEntry } = await import('../src/skillsLogState.js');
+  deleteEntry(state.skillDraft.entryId);
+  location.hash = 'skills';
+  await sleep(40);
+});
+
 test('taking the person off takes the offer back; someone not on the app gets the sign-up link', async () => {
   await tap(withText('.skills-entry', 'With Sam, Kim'));
   await tap($('[data-action="skills-remove-person"][data-person="user-sam"]'));
@@ -221,6 +273,7 @@ test('a debrief with someone who isn’t a mentor or mentee travels with the job
 
 test('a debrief of your own, with nobody else on it, is enough to save a Job (SK-AT)', async () => {
   location.hash = 'skills';
+  dom.window.localStorage.removeItem(CREW_TODAY_KEY);
   await new Promise((done) => setTimeout(done, 40));
   await tap($('[data-action="skills-log-new"]'));
   await tap($('[data-action="skills-debrief-open"]'));
@@ -257,11 +310,14 @@ const hostileOffer = (id) => ({
   },
 });
 
+let minutesOn = 0; // each reading is later than the last
 /** Reads the offers again, as coming back to the app a minute later does. */
 async function readOffersAgain() {
   const { syncSharedJobs } = await import('../src/sharedJobsState.js');
   const realNow = Date.now;
-  Date.now = () => realNow() + 120000;
+  minutesOn += 2;
+  const later = minutesOn * 60 * 1000;
+  Date.now = () => realNow() + later;
   await syncSharedJobs(() => {});
   Date.now = realNow;
   location.hash = 'settings';

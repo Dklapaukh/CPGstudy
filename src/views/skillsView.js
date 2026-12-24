@@ -10,11 +10,19 @@ import { escapeHtml, plural } from '../logic.js';
 import { guidelines, guidelineById } from '../guidelines.js';
 import { isCheckConfirmed } from '../skillChecks.js';
 import { skillActivity, timeAgo, isListOpen, matchingEntries, wasOffered } from '../skillsLog.js';
-import { ME, PART, partOf, hasAccount, canHavePeople } from '../skillPeople.js';
+import {
+  ME,
+  PART,
+  partOf,
+  hasAccount,
+  canHavePeople,
+  supervisedByYou,
+  peopleForForm,
+} from '../skillPeople.js';
 import { checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
 import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
-import { waitingJobs, crewPeople } from '../sharedJobsState.js';
+import { waitingJobs, declinedJobs, crewPeople } from '../sharedJobsState.js';
 import { matchingPeople, isEmailAddress, sharedSummary } from '../sharedJobs.js';
 import {
   logSettings,
@@ -224,7 +232,34 @@ export function noticesHtml() {
     state.skillDraft && !openedAsDebrief(state.skillDraft)
       ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the entry you started ›</a>`
       : '';
-  return message + draft + offersHtml() + debriefAsksHtml();
+  return message + draft + offersHtml() + declinedHtml() + debriefAsksHtml();
+}
+
+/**
+ * What the reader of a job someone else logged is said to have supervised, in a line, so it is
+ * checked before it goes into their log (SK-BT); '' for nothing. `skills` have their doers.
+ */
+function supervisedLine(skills) {
+  const names = supervisedByYou(skills).map(skillName).join(', ');
+  return names ? `You’re down as supervising: ${escapeHtml(names)}. Check that’s right.` : '';
+}
+
+/** Jobs of yours that someone on them said were not theirs (SK-BR): check who was there. */
+function declinedHtml() {
+  return declinedJobs()
+    .map(({ offer, entry, person }) => {
+      const date = new Date(entry.at).toLocaleDateString('en-NZ', DAY_MONTH);
+      const name = escapeHtml(person.name || 'Someone');
+      const summary = escapeHtml(sharedSummary(entry, skillName));
+      return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} said they
+        weren’t on your ${nounOf(entry)} on ${date}.</b>${summary ? ` ${summary}.` : ''} If you
+        picked the wrong person, open it and take them off with ×.</p><div
+        class="skills-chips"><button class="skills-small-button" type="button"
+        data-action="skills-edit" data-entry="${escapeHtml(entry.entryId)}">Open the ${nounOf(entry)}
+        ›</button><button class="skills-small-button" type="button" data-action="skills-declined-keep"
+        data-offer="${escapeHtml(offer)}">Leave as it is</button></div></div>`;
+    })
+    .join('');
 }
 
 /**
@@ -240,7 +275,8 @@ function offersHtml() {
       const summary = sharedSummary(record, skillName);
       const data = `data-offer="${escapeHtml(id)}"`;
       return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} logged a
-        ${nounOf(record)} with you (${date}).</b>${summary ? ` ${escapeHtml(summary)}.` : ''} Add it to your log?</p><div
+        ${nounOf(record)} with you (${date}).</b>${summary ? ` ${escapeHtml(summary)}.` : ''} ${supervisedLine(peopleForForm(record).skills)}
+        Add it to your log?</p><div
         class="skills-chips"><button class="skills-small-button" type="button"
         data-action="skills-offer-open" ${data}>Check and add ›</button><button
         class="skills-small-button" type="button" data-action="skills-offer-decline" ${data}>Not
@@ -259,11 +295,16 @@ function debriefAsksHtml() {
       const date = new Date(entry.at).toLocaleDateString('en-NZ', DAY_MONTH);
       const name = escapeHtml(debriefPartnerName(entry) || 'Your mentoring partner');
       const data = `data-entry="${escapeHtml(entry.entryId)}"`;
+      // Their mentor confirms and adds patient details in one go, here or in Mentoring (SK-BQ).
+      const isMentor = entry.debrief.mentor === state.trackerKey && !entry.debrief.confirmed;
+      const ask = isMentor
+        ? 'It’s in your skills log. Saving it confirms the skills, and you can add your own patient details.'
+        : 'It’s in your skills log. The patient details stay on each phone: add yours?';
+      const open = isMentor ? 'Check and confirm ›' : 'Add patient details ›';
       return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} logged a debrief
-        with you (${date}).</b> It’s in your skills log. The patient details stay on each phone: add
-        yours?</p><div class="skills-chips"><button class="skills-small-button" type="button"
-        data-action="skills-edit" ${data}>Add patient details ›</button><button
-        class="skills-small-button" type="button" data-action="skills-debrief-skip" ${data}>Not needed</button></div></div>`;
+        with you (${date}).</b> ${ask}</p><div class="skills-chips"><button class="skills-small-button" type="button"
+        data-action="skills-edit" ${data}>${open}</button><button
+        class="skills-small-button" type="button" data-action="skills-debrief-skip" ${data}>${isMentor ? 'Later, in Mentoring' : 'Not needed'}</button></div></div>`;
     })
     .join('');
 }
@@ -415,9 +456,14 @@ function peopleNote(draft) {
   }
   const writer = draft.people.find((person) => person.from);
   if (writer)
-    return `${escapeHtml(writer.name || 'Someone')} logged this ${nounOf(draft)} with you.`;
-  if (!draft.people.some(hasAccount)) return '';
-  return 'When you save, those with an account are asked to add it to their own log.';
+    return `${escapeHtml(writer.name || 'Someone')} logged this ${nounOf(draft)} with you.${
+      draft.sharedJobId ? ` ${supervisedLine(draft.skills)}` : ''
+    }`;
+  const filledIn = draft.isCrewFilledIn
+    ? 'Filled in from your last job this shift: take anyone off who wasn’t there. '
+    : '';
+  if (!draft.people.some(hasAccount)) return filledIn;
+  return `${filledIn}When you save, those with an account are asked to add it to their own log.`;
 }
 
 // A Simulation names what the others are for: a skill there is often watched and signed off.
@@ -454,8 +500,18 @@ function peopleHtml(draft) {
         draft.people.length ? '' : 'Optional',
         'data-action="skills-picker" data-picker="person" data-accent',
       );
-  return `${list}${add}`;
+  return `${list}${crewOfThreeHtml(draft)}${add}`;
 }
+
+/** "Three of us today" (SK-BS), on a new entry with two others: both are filled in next time. */
+const crewOfThreeHtml = (draft) =>
+  state.isAccount &&
+  draft.people.length === 2 &&
+  !draft.entryId &&
+  !draft.sharedJobId &&
+  !draft.debrief
+    ? switchRowHtml('Three of us today', draft.isCrewOfThree, 'skills-crew-three')
+    : '';
 
 /**
  * The search for someone on the job (owner, 21 Dec 2026): your mentors, mentees and team as you
@@ -504,13 +560,13 @@ function personPickerHtml(draft) {
           name only</span></button></li>`
       : '';
   const hint = state.isAccount
-    ? 'Type a name, or their whole email to find anyone with an account.'
+    ? 'Type a name, or their whole email to find anyone with an account. No account? Type any name and add it by name only.'
     : 'Type their name to add them.';
-  const empty = list && !rows && !lookup && !byName ? `<li class="skills-note">${hint}</li>` : '';
   return `<input class="text-input picker-search" id="skills-person-search" type="search"
     autocomplete="off" data-picker="skills-person" value="${escapeHtml(search)}"
     aria-label="Name or email" placeholder="Name, or their whole email">
-    <ul class="picker-groups">${lookup}${rows}${byName}${empty}</ul>
+    ${search ? '' : `<p class="skills-note">${hint}</p>`}
+    <ul class="picker-groups">${lookup}${rows}${byName}</ul>
     <div class="skills-card skills-invite"><p><b>Not on the app?</b> Send them the link to make an
     account, then add them here.</p><button class="skills-small-button" type="button"
     data-action="skills-invite">Share the sign-up link</button>${
@@ -662,10 +718,8 @@ function guidelineItemHtml(id, draft) {
   const flags = guidelineFlags(draft, id);
   const data = `data-guideline="${escapeHtml(id)}"`;
   const guideline = guidelineById(id);
-  const remove = draft.extraGuidelines.includes(id)
-    ? `<button class="skills-remove" type="button" data-action="skills-remove-guideline" ${data}
-        aria-label="Remove this guideline">×</button>`
-    : '';
+  const remove = `<button class="skills-remove" type="button" data-action="skills-remove-guideline"
+    ${data} aria-label="Remove this guideline">×</button>`;
   return `<li class="skills-item"><div class="skills-item__top">${guidelineLinkHtml(id)}${remove}</div>
     ${switchRowHtml(
       'Add to learn',

@@ -640,23 +640,20 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   click($('[data-action="quiz-finish-done"]'));
   // Adenosine was started today, so its 7 other cards stay without using a place.
   assert.match($('.quiz-counts').textContent, /1 new medicine \(30 cards\) today/);
-  // The daily amounts are in Settings › Study now (UR-B); the quiz links there.
-  assert.equal($('#quiz-new-medicines'), null, 'no per-day dropdowns on the start screen');
-  assert.match(
-    $('.quiz-daily-link').textContent,
-    /Change daily\s+amounts \(2 new medicines, 30 reviews\)/,
-  );
-  click($('[data-action="quiz-daily-amounts"]'));
-  await sleep(30);
-  assert.equal(dom.window.location.hash, '#settings');
-  const select = $('#settings-new-medicines');
-  assert.ok(select.closest('#settings-study'), 'in the Study section');
+  // The quiz's own settings are folded on its start screen, as well as in Settings (DD-AC).
+  const settings = $('.quiz-settings');
+  assert.equal(settings.open, false);
+  click(settings.querySelector('[data-answer-by="tapping"]'));
+  assert.equal($('[data-answer-by="tapping"]').getAttribute('aria-pressed'), 'true');
+  click($('[data-answer-by="moving"]'));
+  const select = $('.quiz-settings #settings-new-medicines');
   select.value = '3';
   select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-  assert.equal($('#settings-reviews').value, '30', 'review limit defaults to 30');
-  dom.window.location.hash = '#quiz';
-  await sleep(30);
+  assert.equal($('.quiz-settings #settings-reviews').value, '30', 'review limit defaults to 30');
   assert.match($('.quiz-counts').textContent, /2 new medicines \(39 cards\) today/);
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  assert.equal($('#settings-new-medicines').value, '3', 'the same setting in Settings');
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -888,7 +885,7 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
   const note = JSON.parse(stored['quiz-order-cpg-3-8'].n);
   assert.equal(note.best, 100);
   assert.equal(note.last, 100, 'the most recent score is saved too');
-  click($('[data-action="guideline-quiz-end"]'));
+  click($('[data-action="guideline-quiz-end"]:not(.back-link)'));
   assert.match($('.picker-row--chosen').textContent, /best 100%$/);
   click($('.picker-row--chosen'));
   assert.match(
@@ -896,7 +893,7 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
     /^Best: 100% \(.+\) · Most recent: 100% \(.+\)$/,
     'starting a play shows the best and the most recent score',
   );
-  click($('[data-action="guideline-quiz-end"]'));
+  click($('[data-action="guideline-quiz-end"]:not(.back-link)'));
   dom.window.location.hash = '';
   await sleep(30);
   assert.equal($('.streak-button--active').textContent.trim(), '1', 'the top bar shows the streak');
@@ -932,9 +929,9 @@ test('marked answers pop or shake once, and a missed answer is highlighted (MO-F
   assert.ok($('.choice-button--right.choice-button--missed .mark-tick'), 'the missed one is shown');
   assert.match($('.choice-button--right').textContent, /^✓ /, 'the ✓ is still read out');
   await checkLineSheet(step.page.lines[0]);
-  click($('[data-action="guideline-quiz-end"]'));
+  click($('[data-action="guideline-quiz-end"]:not(.back-link)'));
   assert.equal($('.marks--just-shown'), null, 'only once: a later drawing is still');
-  click($('[data-action="guideline-quiz-end"]'));
+  click($('[data-action="guideline-quiz-end"]:not(.back-link)'));
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -995,8 +992,8 @@ test('cards moved with the arrows glide to their new place (MO-H)', async () => 
     Element.prototype.getBoundingClientRect = realRect;
     delete Element.prototype.animate;
   }
-  click($('[data-action="guideline-quiz-end"]'));
-  click($('[data-action="guideline-quiz-end"]'));
+  click($('[data-action="guideline-quiz-end"]:not(.back-link)'));
+  click($('[data-action="guideline-quiz-end"]:not(.back-link)'));
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -1015,7 +1012,7 @@ test('a lead-in card in the Guideline quiz ("For pain:") lists the lines under i
   const lines = [...pain.querySelectorAll('.order-card-lines li')].map((li) => li.textContent);
   assert.equal(lines.length, 2);
   assert.match(lines[0], /^Administer an opiate/);
-  click($('[data-action="guideline-quiz-end"]'));
+  click($('[data-action="guideline-quiz-end"]:not(.back-link)'));
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -1240,7 +1237,7 @@ test('Test this medicine opens its Medicine test and returns to the guideline (M
     else click($('[data-action="test-pick"]'));
     if (i === 0) {
       // Once answered, End asks first and then goes back to the guideline.
-      click($('[data-action="test-end"]'));
+      click($('[data-action="test-end"]:not(.back-link)'));
       assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-14-3');
       click($('[data-action="test-keep"]'));
     }
@@ -1377,7 +1374,7 @@ test('a test answer with conditions under it shows them as bullets, marks too (U
   click($('[data-action="test-check"]'));
   const missed = $('.choice-button--missed .option-text');
   assert.match(missed.firstChild.textContent, /^Missed: Point, and$/, 'the mark is on the point');
-  click($('[data-action="test-end"]'));
+  click($('[data-action="test-end"]:not(.back-link)'));
   if ($('[data-action="end-confirm"]')) click($('[data-action="end-confirm"]'));
   state.medicineTest = null;
   dom.window.location.hash = '';
@@ -1406,7 +1403,7 @@ test('the Medicine test asks tick-all and one-of-four questions and gives a scor
   }
   assert.match($('.quiz-finished').textContent, new RegExp(`: \\d+ of ${total} \\(\\d+%\\)$`));
   assert.match($('.quiz-totals').textContent, /^Best: \d+% .* · new best$/, 'the best is saved');
-  click($('[data-action="test-end"]'));
+  click($('[data-action="test-end"]:not(.back-link)'));
   assert.ok($('#medicine-test-choice'));
   assert.match($('#medicine-test-choice').selectedOptions[0].textContent, / · best \d+%$/);
   const level = $('#quiz-practice-level');
@@ -1471,7 +1468,7 @@ test('Draw up the dose: a missed dose comes back once, the score counts first tr
   assert.match($('.quiz-totals').textContent, /new best$/);
   assert.equal($$('.draw-up-missed li').length, 1);
   assert.ok(state.entries['draw-up-cpg-14-31'], 'saved for the medicine');
-  click($('[data-action="draw-up-end"]'));
+  click($('[data-action="draw-up-end"]:not(.back-link)'));
   assert.match(
     $('#draw-up-choice').selectedOptions[0].textContent,
     /^Midazolam \(\d+\) · best \d+%$/,
@@ -1522,9 +1519,9 @@ test('the syringe moves by dragging, keys and buttons, and End asks first once a
   assert.equal($('[data-syringe]'), syringe, 'the syringe was never redrawn');
   click($('[data-action="draw-up-check"]'));
   assert.equal($('[data-syringe]'), null, 'checked: it no longer moves');
-  click($('[data-action="draw-up-end"]'));
+  click($('[data-action="draw-up-end"]:not(.back-link)'));
   assert.match($('.end-question').textContent, /This round\s+won't be saved/);
-  click($('[data-action="draw-up-end"]'));
+  click($('[data-action="draw-up-end"]:not(.back-link)'));
   assert.equal(state.drawUp, null);
   const level = $('#quiz-practice-level');
   level.value = 'EMT';
@@ -1566,19 +1563,19 @@ test('Pick the guideline puts each piece in a box, takes one back and marks the 
 test('End asks before throwing away a round with answers; Keep going carries on (NV-M)', async () => {
   dom.window.location.hash = '#pick-guideline';
   await sleep(30);
-  click($('[data-action="sort-end"]')); // the round marked in the test before ends without asking
+  click($('[data-action="sort-end"]:not(.back-link)')); // the round marked in the test before ends without asking
   assert.equal($('.end-question'), null);
   click($('[data-action="sort-start"][data-count="2"]'));
   click($('[data-action="sort-place"][data-side="0"]'));
-  click($('[data-action="sort-end"]'));
+  click($('[data-action="sort-end"]:not(.back-link)'));
   assert.match($('.end-question__text').textContent, /End now\? This round\s+won't be saved\./);
   click($('[data-action="sort-keep"]'));
   assert.equal($('.end-question'), null, 'Keep going drops the question');
   assert.equal($$('.sort-piece--placed').length, 1, 'and the round is as it was');
-  click($('[data-action="sort-end"]'));
+  click($('[data-action="sort-end"]:not(.back-link)'));
   click($('[data-action="sort-place"][data-side="1"]'));
   assert.equal($('.end-question'), null, 'an answer drops the question too');
-  click($('[data-action="sort-end"]'));
+  click($('[data-action="sort-end"]:not(.back-link)'));
   click($('.end-question [data-action="sort-end"]'));
   assert.ok($('[data-action="sort-start"]'), 'End in the question ends the round');
   dom.window.location.hash = '';
@@ -1896,6 +1893,34 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   assert.equal(reminder().on, false);
   assert.equal(database.pushSubscriptions[endpoint], undefined, 'this phone is removed');
   assert.doesNotMatch(group().textContent, /Next reminder/, 'none while off');
+  // On for the account from another phone, but this one was never set up (GD-46).
+  const { saveReminderSettings, checkThisPhone, savedReminderSettings } =
+    await import('../src/reminderState.js');
+  saveReminderSettings({ ...savedReminderSettings(), on: true });
+  dom.window.location.hash = '';
+  await sleep(30);
+  dom.window.location.hash = '#settings';
+  await sleep(60);
+  assert.match($('#reminder-switch').textContent, /Turn on/);
+  assert.match(group().textContent, /On for your account, but not on this phone yet/);
+  assert.match(group().textContent, /Not on this phone/);
+  click($('#reminder-switch'));
+  await sleep(150);
+  assert.match($('#reminder-switch').textContent, /Turn off/);
+  // Lost by the database: opening the app sends it again.
+  delete database.pushSubscriptions[endpoint];
+  await checkThisPhone(() => {});
+  assert.ok(database.pushSubscriptions[endpoint], 'sent again');
+  // With another phone still set up, turning it off here leaves that one on.
+  database.pushSubscriptions['https://push.example.test/phone-2'] = {
+    ...database.pushSubscriptions[endpoint],
+  };
+  click($('#reminder-switch'));
+  await sleep(150);
+  assert.equal(reminder().on, true, 'still on for the other phone');
+  assert.match($('#reminder-switch').textContent, /Turn on/, 'off here');
+  delete database.pushSubscriptions['https://push.example.test/phone-2'];
+  saveReminderSettings({ ...savedReminderSettings(), on: false });
   choose('#roster-pattern', '');
   delete dom.window.PushManager;
   dom.window.location.hash = '';
@@ -2060,7 +2085,7 @@ test('the report button shows on every screen and describes what is on it', asyn
   click($('[data-action="test-start"]'));
   assert.match(reportContext().title, /^Medicine test, \w+/, 'a running test names the medicine');
   assert.match(reportContext().lines.join('\n'), /question 1 of \d+\nQuestion: /);
-  click($('[data-action="test-end"]'));
+  click($('[data-action="test-end"]:not(.back-link)'));
   dom.window.location.hash = '';
   await sleep(30);
 });

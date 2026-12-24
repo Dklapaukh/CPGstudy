@@ -243,11 +243,16 @@ export function debriefEntryWrites({ items, entries, me, pairKeys }) {
 
 /**
  * The debrief entries the other person wrote whose patient details `me` has not added on this
- * phone (nor skipped), newest first: the Skills home asks for them (SK-AK).
+ * phone (nor skipped), newest first: the Skills home asks for them (SK-AK). A mentor who has
+ * confirmed one in Mentoring has dealt with it, so is not asked twice (SK-BQ).
  */
 export const entriesNeedingPatient = (logEntries, me, patientOf) =>
   logEntries.filter(
-    (entry) => entry.debrief && entry.debrief.writer !== me && !patientOf(entry.entryId),
+    ({ entryId, debrief }) =>
+      debrief &&
+      debrief.writer !== me &&
+      !(debrief.mentor === me && debrief.confirmed) &&
+      !patientOf(entryId),
   );
 
 /**

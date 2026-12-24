@@ -90,7 +90,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Medicines quiz: "Next:" milestones and the "Each medicine" fold; a run that reaches its last
   card ends on the finish screen (the rat hops once, numbers count up, once only), Done returns.
   End session with cards answered shows "Session ended" (no rat, "Left for later"); with none it
-  goes straight back. "Change daily amounts" opens Settings › Study, where the amounts are (UR-B, UR-C).
+  goes straight back. "Quiz settings" unfolds Answer by and the daily amounts (DD-AC).
 - Guideline page: To revisit and Done after the notes only, nothing under the title (UR-U, UR-V); tapping the selected one
   clears it; every change shows "Undo" for 5 s, which restores the status and marked date (UR-D).
 - Offline (UR-A): the worker answers only its own files, never `version.json` or the preview's;
@@ -257,3 +257,5 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   page with everything or none; Delete my account names who shares the mentoring, needs DELETE typed, and clears
   this phone of that account only. The partner can save the record on Mentoring for 30 days.
 - Small fixes (F9, F17, F21, F25 to F27, F39: `tests/smallFixes.test.js`, `tests/security.test.js`, `tests/drawUp.test.js`).
+- The owner's phone tests of 25 Dec 2026 (GD-46, SK-BN to SK-BT, NV-U, DD-AC, MS-AL): `tests/crewToday.test.js`,
+  `tests/skillsShared.test.js`, `tests/skillsTab.test.js`, `tests/skillPeople.test.js`, `tests/roundBack.test.js`, `tests/app.test.js`.

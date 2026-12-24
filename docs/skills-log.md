@@ -256,7 +256,8 @@ There is one form (SK-AS): a debrief is the Job form with its **Debrief** sectio
 
 ## Practice targets (SK-Z)
 
-A group in Settings › Study since SK-AW. Off until the learner sets one: every listed skill with Off
+A group in Settings › Study since SK-AW, on screen "Skills to keep up" since 25 Dec 2026 (the owner: "practice targets"
+reads as if it were about the activities). Off until the learner sets one: every listed skill with Off
 or every 1, 2, 3, 6 or 12 months, the suggestion marked (`practiceTargets` in
 `content/skills-log.js`). Practice is anything but talking it through. A target due (or never
 practised) comes first under Worth a refresh. Kept in the learner's settings entry
@@ -624,3 +625,20 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   (tried the other way round first, on the preview).
 - F26, F27 (Claude's list, agreed by the owner 23 Dec 2026): the form's "Guidelines to learn" is now called
   "Add to Learn next" on screen, as the list it fills; the demo says an entry goes when the app closes.
+- SK-BN (owner's phone tests, 25 Dec 2026: "the other person should automatically be marked supervising"): naming a supervisor
+  makes them just that, not also "Did it", so two people never supervise each other. Someone who had a go of their own under
+  a third person keeps it; both can still be set to "Did it" by hand afterwards.
+- SK-BO (same: "we need a way to remove guidelines used"): every guideline used has ×, those linked from a skill or medicine
+  too; one taken off stays off when the entry is opened again.
+- SK-BP (same): under the medicines of the level being studied to, "Other medicines, given under supervision" is folded, open
+  while searching. A picker's search starts empty each time it is opened.
+- SK-BQ (same: "one is fine for both"): a mentor asked to confirm a debrief sees "Check and confirm ›" in Skills; confirming in
+  either Skills or Mentoring clears both. Offers, debriefs and confirmations are read again after 15 seconds, not a minute.
+- SK-BR (same: "it should notify them they made a mistake"): when someone answers "Not mine", the writer's Skills home says
+  so, with a dot, until they take them off or choose "Leave as it is" (`declinedJobs`; no database change).
+- SK-BS (same): the first person on a new Job or Simulation is filled in on the next ones for 12 hours (`src/crewToday.js`, this
+  phone only). "Three of us today" shows once two others are on it, and then fills in both. Claude: 12 hours, so a first job
+  late in one shift does not carry into the next; saving with nobody on it ends the filling in.
+- SK-BT (same): a job offered to someone marked as supervising names those skills to check, and "Ask your mentor to confirm" is
+  not shown on an entry where you did none of the skills.
+- Same tests, kept as they are: deleting a Job deletes it only for whoever deletes it; a debrief goes for both.

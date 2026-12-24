@@ -16,6 +16,7 @@ import {
   percentOf,
   monthsBetween,
 } from '../skillsLog.js';
+import { ME } from '../skillPeople.js';
 import { isCheckConfirmed } from '../skillChecks.js';
 import { logSettings, listedSkill, logEntries, skillName } from '../skillsLogState.js';
 import { segmentHtml, segmentBarHtml } from './skillsView.js';
@@ -54,7 +55,7 @@ function targetRowHtml(skill, targets, statuses) {
     .join('');
   const status = statuses.find((candidate) => candidate.key === skill.id);
   return `<li class="skills-target"><label><b>${escapeHtml(skill.name)}</b><select class="text-input"
-    data-skills-target="${skill.id}" aria-label="Practice target for ${escapeHtml(skill.name)}">${options}</select></label>
+    data-skills-target="${skill.id}" aria-label="How often to practise ${escapeHtml(skill.name)}">${options}</select></label>
     ${status ? `<small class="skills-note">${dueText(status)}</small>` : ''}</li>`;
 }
 
@@ -73,9 +74,10 @@ export function targetsGroupHtml() {
   const statuses = targetStatus(skillActivity(logEntries()), targets, Date.now());
   const rows = skillsList.map((skill) => targetRowHtml(skill, targets, statuses)).join('');
   return settingsGroupHtml(
-    'Practice targets',
-    `<p class="settings-hint">Choose how often you want to practise a skill or technique (on a job,
-      a manikin or supervising). When one is due it shows in the Skills tab.</p>
+    'Skills to keep up',
+    `<p class="settings-hint">For hands-on skills, such as IO or a 12-lead ECG, not the quizzes and
+      activities. Choose how often you want to use or practise each one (on a job, a manikin or
+      supervising). When one is due it shows first in the Skills tab.</p>
       <ul class="skills-targets">${rows}</ul>`,
     'skills-targets-group',
     { icon: 'target', tint: 'purple', value: targetsSetText() },
@@ -139,6 +141,8 @@ export function statsHtml(entries) {
 export function checkFooterHtml(draft) {
   if (!draft.entryId || draft.type === ENTRY_TYPE.SCENARIO || !draft.skills.length) return '';
   if (!state.isAccount) return '';
+  // Nothing to confirm when you did none of it, as when you were the one supervising (SK-BT).
+  if (!draft.skills.some((item) => item.doers.some((doer) => doer.who === ME))) return '';
   const entry = logEntries().find((candidate) => candidate.entryId === draft.entryId);
   if (entry && isCheckConfirmed(state.skillChecks, entry, skillName))
     return '<p class="skills-check">Confirmed by your mentor ✓</p>';

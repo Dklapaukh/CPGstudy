@@ -81,8 +81,9 @@ export function partOf(item, who) {
 }
 
 /**
- * Sets what `who` did for a skill, keeping their attempts when they still did it. A supervisor is
- * not a witness as well: the later choice stands.
+ * Sets what `who` did for a skill, keeping their attempts when they still did it. Whoever is
+ * named as supervisor becomes just that, not a doer or a witness as well (SK-BN), unless a third
+ * person supervised their own go at it. The later choice stands, so two never supervise each other.
  */
 export function setPart(item, who, part) {
   const before = item.doers.find((doer) => doer.who === who);
@@ -98,6 +99,7 @@ export function setPart(item, who, part) {
   }
   const by = part.slice(PART.DID.length + 1);
   item.witnesses = item.witnesses.filter((witness) => witness !== by);
+  item.doers = item.doers.filter((doer) => doer.who !== by || (doer.by && doer.by !== who));
   if (before) before.by = by;
   else item.doers.push(newDoer(who, by));
 }
@@ -136,6 +138,10 @@ export function renamePeople({ doers, witnesses }, rename) {
     witnesses: witnesses.map(rename).filter(Boolean),
   };
 }
+
+/** The skills, of those with doers, that you supervised someone doing. */
+export const supervisedByYou = (skills) =>
+  skills.filter((skill) => skill.doers.some((doer) => doer.by === ME));
 
 /* ---------- Saved entries ---------- */
 

@@ -253,3 +253,5 @@ guidelines to the review-queue entry of the person, or of the other person of th
   header and accent are the Teal of the MS-X trial, in place of Charcoal; in dark mode only the accent is teal.
 - MS-AK (F23, 23 Dec 2026): when the other person's account is deleted, a copy of the space shows at the
   top of Mentoring for 30 days to save or delete, with a dot on the tab (`src/farewells.js`).
+- MS-AL (owner's phone tests, 25 Dec 2026): a debrief you wrote is not "New" once the other person confirms it. A change they
+  make to its text while confirming is not marked either: the database can't tell the two apart.

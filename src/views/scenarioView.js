@@ -377,6 +377,8 @@ function runCodeCardHtml() {
       them your code so they can save the run to you.</p>`;
   return `<section class="scenario-card scenario-run-code-card">
     <h2 class="scenario-group-title">Running one with someone?</h2>${body}
+    <p class="scenario-intro"><b>If you’re the one running it:</b> start the scenario, tap Finish,
+      set Save this run to › Someone else, and type their code there.</p>
     <button class="scenario-queue-button" type="button" data-action="run-code-show">${mine ? 'New code' : 'Show my code'}</button>
     <p class="scenario-queue-message" id="run-code-message" role="status"></p></section>`;
 }

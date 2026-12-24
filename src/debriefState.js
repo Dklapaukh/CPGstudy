@@ -21,6 +21,7 @@ import { syncedRecord } from './skillsLog.js';
 import { hasAccount } from './skillPeople.js';
 import {
   startDraft,
+  noteRemovedGuidelines,
   logEntries,
   writeEntry,
   savePatient,
@@ -56,7 +57,7 @@ import { ENTRY_TYPE, MESSAGES } from './constants.js';
 const LINKS_ADDRESS = 'rpc/my_mentor_links?select=person,name,relation&order=name';
 const ITEM_FIELDS = 'id,kind,mentor_id,mentee_id,body,done,created_by,updated_by,updated_at';
 // Coming back to the Skills home reads the debriefs again, at most this often.
-const RESYNC_AFTER_MS = 60 * 1000;
+const RESYNC_AFTER_MS = 15 * 1000;
 const UNNAMED = 'your mentoring partner';
 
 export const DEBRIEF_MESSAGES = {
@@ -154,6 +155,7 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
     notes: fields.extraNotes,
     patient: { ...emptyPatient(), ...(patientOf(debriefEntryId(item.id)) || {}) },
   });
+  noteRemovedGuidelines(draft);
 }
 
 /**
@@ -312,7 +314,7 @@ let lastSync = { account: '', at: 0 };
  * Reads every debrief of this person's pairs and brings their skills log in line (SK-AK): new
  * and changed debriefs, the other person's included, become entries; deleted ones go. Also keeps
  * the other people's names for the entries ("Debrief with Kim"). Calls `redraw` when anything
- * changed. Quiet when it fails: the log is then as last time. At most once a minute per account.
+ * changed. Quiet when it fails: the log is then as last time. At most every 15 s per account.
  */
 export async function syncDebriefs(redraw) {
   const me = state.trackerKey;

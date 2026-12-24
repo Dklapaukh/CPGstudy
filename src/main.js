@@ -38,8 +38,11 @@ import { startWithSupabase } from './accountEvents.js';
 import { loadMentorsOnce } from './mentorEvents.js';
 import { startGetTheApp, openSignupLink } from './getTheApp.js';
 import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
+import { syncSkillChecks } from './skillsEvents.js';
+import { checkThisPhone } from './reminderState.js';
 import { syncDebriefs, debriefsNeedingPatient } from './debriefState.js';
-import { syncSharedJobs, waitingJobs } from './sharedJobsState.js';
+import { syncSharedJobs, waitingJobs, declinedJobs } from './sharedJobsState.js';
+import { isSkillsShowing } from './views/skillsHomeView.js';
 import { setSkillsNews } from './views/tabBar.js';
 import {
   SCREEN,
@@ -73,7 +76,9 @@ function startApp() {
   listenForFullPhone(drawSaveWarning);
   // The Skills tab's dot: a debrief waiting for this person's patient details (SK-AK), or a job
   // someone logged with them waiting to be added (owner, 21 Dec 2026).
-  setSkillsNews(() => debriefsNeedingPatient().length > 0 || waitingJobs().length > 0);
+  setSkillsNews(() =>
+    [debriefsNeedingPatient, waitingJobs, declinedJobs].some((asks) => asks().length > 0),
+  );
   ignoreSecondTaps(document); // first, so nothing else hears them
   attachEventListeners();
   startGetTheApp();
@@ -90,6 +95,7 @@ function startApp() {
     if (state.screen === SCREEN.TRACKER) {
       syncDebriefs(redrawAfterDebriefs); // SK-AK
       syncSharedJobs(redrawAfterDebriefs); // jobs logged with this person
+      if (isSkillsShowing()) syncSkillChecks(); // what a mentor confirmed meanwhile
       rereadMentoring(); // the other person's changes, while the space is showing (MS-Z)
     }
   });
@@ -166,6 +172,7 @@ function openFirstScreen() {
     loadMentorsOnce(redrawMentoringNews);
     syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log (SK-AK)
     syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
+    checkThisPhone(() => {}); // the reminder still reaches this phone (GD-46)
     readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
   } else if (hasSignedInBefore()) {
     showLogin(takeSignInMessage());

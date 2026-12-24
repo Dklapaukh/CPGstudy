@@ -202,7 +202,7 @@ export function sendSkillCheck(mentor, body, id) {
 
 /**
  * What the account's mentors confirmed, { entryId: what was confirmed } (SK-AE, F19). Resolves
- * {} when they can't be read: the entries then show only "Sent".
+ * null when they can't be read: what was read before then stands.
  */
 export async function readSkillChecks() {
   const me = state.trackerKey;
@@ -213,7 +213,7 @@ export async function readSkillChecks() {
     );
     return confirmedChecks(rows);
   } catch {
-    return {};
+    return null;
   }
 }
 
