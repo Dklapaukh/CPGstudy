@@ -7,16 +7,13 @@
  */
 import { state } from './state.js';
 import { keepOnPhone, keptObject } from './phoneStorage.js';
-import { draftHasContent } from './skillsLogState.js';
+import { draftHasContent, hasOtherText } from './skillsLogState.js';
 import { DRAFTS_KEY, KEEP_DRAFTS_AFTER_MS } from './constants.js';
 
 /** The open account's half-written forms, only those with something in them. */
 function openDrafts() {
   const { skillDraft, scenarioDraft, customDraft, customMadeUp, customSuggest } = state;
-  const isWorthKeeping =
-    skillDraft &&
-    (draftHasContent(skillDraft) ||
-      [skillDraft.notes, skillDraft.lesson, ...Object.values(skillDraft.patient)].some(Boolean));
+  const isWorthKeeping = skillDraft && (draftHasContent(skillDraft) || hasOtherText(skillDraft));
   return {
     ...(isWorthKeeping ? { skill: skillDraft } : {}),
     ...(scenarioDraft ? { scenario: scenarioDraft } : {}),

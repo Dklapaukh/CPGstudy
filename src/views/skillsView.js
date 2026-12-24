@@ -22,6 +22,7 @@ import {
 import { checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
 import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
+import { quotesSectionHtml } from './skillsQuotesView.js';
 import { waitingJobs, declinedJobs, crewPeople } from '../sharedJobsState.js';
 import { matchingPeople, isEmailAddress, sharedSummary } from '../sharedJobs.js';
 import {
@@ -374,7 +375,7 @@ const switchRowHtml = (label, on, action, data = '', extraClass = '') =>
     aria-hidden="true"></span></button>`;
 
 /** A row that opens something: its label, a value on the right and a chevron. */
-const openRowHtml = (label, value, attributes) =>
+export const openRowHtml = (label, value, attributes) =>
   `<button class="skills-line skills-line--button" type="button" ${attributes}><span
     class="skills-line__label">${label}</span>${value ? `<span class="skills-line__value">${value}</span>` : ''}<span
     class="skills-chevron" aria-hidden="true">›</span></button>`;
@@ -388,7 +389,7 @@ const fieldHtml = (field, text, spoken, data = '', placeholder = 'Add note') =>
     ${data} value="${escapeHtml(text || '')}" aria-label="${spoken}" placeholder="${placeholder}">`;
 
 /** A section: its heading (with an optional note on the right) over a panel of rows. */
-const sectionHtml = (id, label, note, body, extraClass = '') =>
+export const sectionHtml = (id, label, note, body, extraClass = '') =>
   `<section class="skills-section${extraClass}" aria-labelledby="${id}"><h2 class="skills-label"
     id="${id}"><span>${label}</span>${note ? `<small>${note}</small>` : ''}</h2><div
     class="skills-panel">${body}</div></section>`;
@@ -1152,5 +1153,5 @@ export function renderSkillForm() {
     <main class="page-padding skills-screen skills-form skills-log-form">
     ${state.isAccount ? '' : DEMO_NOTE}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
     ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
-    ${simulationHtml(draft)}${debriefNotesHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${footerHtml(draft)}</main>`;
+    ${simulationHtml(draft)}${debriefNotesHtml(draft)}${quotesSectionHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${footerHtml(draft)}</main>`;
 }

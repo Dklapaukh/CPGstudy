@@ -14,6 +14,8 @@ import {
   AVERAGE_MONTH_MS,
   MAX_SKILL_LOG_TEXT,
   MAX_SKILL_LOG_NOTES,
+  MAX_ENTRY_QUOTES,
+  QUOTE_SPEAKERS,
   MAX_ENTRY_DEBRIEF_NOTES,
   SUPERVISOR_LEVEL,
   WITNESSED_LEVEL,
@@ -65,6 +67,24 @@ export function cleanDebriefNotes(notes) {
     .filter((note) => note.heading && note.text)
     .slice(0, MAX_ENTRY_DEBRIEF_NOTES);
 }
+
+/** Memorable quotes as an entry keeps them (SK-BW): those written, [{ text, by }], cut to fit. */
+export function cleanQuotes(quotes) {
+  return (Array.isArray(quotes) ? quotes : [])
+    .filter((quote) => quote && typeof quote === 'object')
+    .map(({ text, by }) => ({
+      text: shortText(String(text || '').trim()),
+      ...(QUOTE_SPEAKERS.some(({ id }) => id === by) ? { by } : {}),
+    }))
+    .filter((quote) => quote.text)
+    .slice(0, MAX_ENTRY_QUOTES);
+}
+
+/** A quote to show: its words in one pair of quote marks, even if typed with some, and its speaker. */
+export const quoteInWords = ({ text, by }) => ({
+  words: `“${text.replace(/^["“”]+|["“”]+$/g, '')}”`,
+  speaker: (QUOTE_SPEAKERS.find(({ id }) => id === by) || { name: '' }).name,
+});
 
 const EARLIEST_ENTRY_YEAR = 1980;
 const DATE_LEEWAY_MS = 60 * 60 * 1000; // a clock a little behind the one the entry was started on
@@ -125,6 +145,8 @@ export function syncedRecord(draft) {
     .trim()
     .slice(0, MAX_SKILL_LOG_NOTES);
   if (lesson) record.lesson = lesson;
+  const quotes = cleanQuotes(draft.quotes);
+  if (quotes.length) record.quotes = quotes;
   // A Job's debrief (SK-AS, SK-AT), kept in the entry itself; with a second person it goes with
   // the job they are offered only when shared.
   const debriefNotes = draft.type === ENTRY_TYPE.JOB ? cleanDebriefNotes(draft.debriefNotes) : [];

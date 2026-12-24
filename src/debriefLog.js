@@ -8,7 +8,7 @@
  * Each skill keeps who did it, their supervisor and who witnessed it by side of the pair (SK-AW).
  * Depends on skillsLog.js, skillPeople.js and constants.js.
  */
-import { parseRecord, shortText, learnIds } from './skillsLog.js';
+import { parseRecord, shortText, learnIds, cleanQuotes } from './skillsLog.js';
 import {
   ME,
   PART,
@@ -93,6 +93,8 @@ export function debriefLog(record, { writerSide, skills }) {
     ...(learn.length ? { learn } : {}),
     // The lesson for the team (owner, 21 Dec 2026), only when written.
     ...(record.lesson ? { lesson: record.lesson } : {}),
+    // Memorable quotes (SK-BW), only when written.
+    ...(record.quotes ? { quotes: record.quotes } : {}),
     // Additional notes beside the debrief's own headings (SK-AS), only when written.
     ...(record.notes ? { notes: record.notes } : {}),
   };
@@ -229,6 +231,8 @@ export function entryFromDebrief(item, me, otherName = '', mostNoteLetters = MAX
   if (extra) record.notes = extra;
   const lesson = String(log.lesson || '').slice(0, MAX_SKILL_LOG_NOTES);
   if (lesson) record.lesson = lesson;
+  const quotes = cleanQuotes(log.quotes);
+  if (quotes.length) record.quotes = quotes;
   return record;
 }
 
@@ -311,7 +315,7 @@ export function debriefGuidelines(item) {
 /**
  * The form's fields for a saved debrief, as `me` sees it: { at, crew, skills (each with its
  * doers and witnesses, `me` as "me" and the other person by id), meds, guidelines (used, with their flags), learn (ids), notes (under the
- * headings), lesson, extraNotes (Additional notes) }. An older
+ * headings), lesson, quotes, extraNotes (Additional notes) }. An older
  * debrief (notes only) gives its date, its guidelines to review as guidelines to learn, and its
  * notes.
  */
@@ -332,6 +336,7 @@ export function debriefFormFields(item, me) {
     learn: debriefGuidelines(item).learn,
     notes: Array.isArray(item.body.notes) ? item.body.notes : [],
     lesson: String(log.lesson || ''),
+    quotes: cleanQuotes(log.quotes),
     extraNotes: String(log.notes || ''),
   };
 }
