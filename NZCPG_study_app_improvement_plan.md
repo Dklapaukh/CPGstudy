@@ -149,9 +149,11 @@ says it is done.
 
 52. The address (uptoscratch.org.nz, 24 Dec 2026). Done: the token, the account number and the return addresses for sign-in; the
     preview is at https://preview.uptoscratch.org.nz since 24 Dec. Left:
-    (a) console.cloud.google.com › the app's project › Google Auth Platform › Branding: App name `Up to Scratch`, Save.
+    (a) Done 24 Dec 2026: the name on Google's Branding page.
     (b) On the new preview, signed out: Continue with Google, and check you come back signed in, still at the new address.
-    (c) After the release: Site URL to `https://uptoscratch.org.nz/`, then make the repo private straight away (HO-F).
+    (c) After the release: Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
+    home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
+    `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
 58. Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until the release:** the live app has no screen for the code, so new people could not get in.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
@@ -165,6 +167,8 @@ says it is done.
 54. Done 24 Dec 2026: the owner said yes to all three; all are live (8.7).
 59. On the new preview, https://preview.uptoscratch.org.nz, on your phone, signed in: (a) open it, wait a minute, flight mode on,
     close it and open it again: it opens. (b) Settings › Guideline of the day reminder: turn it on there and check one arrives.
+    No phone set up now has ever been sent one, and the only one has reminders off (24 Dec 2026). One turned on in the old app: turn
+    it off there first, or it goes on coming from the old address.
 55. Done 24 Dec 2026: "1A, 2A, 3A, 4 exclude fentanyl for RSI from the drawing up activity, 5 A, 6 B is correct", with "here
     the consult is for dissociation to traction the femur", which the scenario line now says. On `dev` (DU-L to DU-N, Z28).
 56. Before the move, tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
