@@ -156,7 +156,9 @@ export function startDraft({
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
     guidelinesOpen: false, // Guidelines used starts folded (SK-V)
     learnOpen: false, // and so does Guidelines to learn (SK-AL)
-    outcomeOpen: undefined, // Outcome's list: open until one is picked, or as last tapped (SK-AS)
+    outcomeOpen: false, // Outcome's list starts folded (SK-CA)
+    notesOpen: undefined, // Additional notes and the lesson: as last tapped, else open once written
+    lessonOpen: undefined,
     debriefOpen: false, // the Debrief section starts folded (SK-AT)
     debriefing: false, // the debrief is shared with the others on the Job (SK-AS)
     debriefNotes: noteBoxes([], DEBRIEF_TEMPLATE), // its note boxes, [{ heading, text }]

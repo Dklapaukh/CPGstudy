@@ -312,9 +312,11 @@ test('a mentor saving a mentee’s debrief confirms it, with nothing else change
   assert.equal(items.find((item) => item.id === 'sam-debrief').updated_by, KIM.userId);
 });
 
-/** The headings of the form's sections, in order. */
+/** The headings of the form's sections and of the rows in them, in order. */
 const sections = () =>
-  $$('.skills-log-form .skills-section .skills-label > span').map((label) => label.textContent);
+  $$('.skills-log-form :is(.skills-label > span, h3 .skills-line__label)').map(
+    (label) => label.textContent,
+  );
 
 test('one form: + Log with a mentor and the debrief shared is the same as Mentoring’s (SK-AS)', async () => {
   location.hash = `skills-debrief/new/${DANA}:${KIM.userId}`;
@@ -325,7 +327,7 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   await sleep(60);
   state.skillDraft = null;
   await tap($('[data-action="skills-log-new"]'));
-  assert.ok(sections().includes('Debrief'), 'on every Job');
+  assert.ok(sections().includes('Debrief notes'), 'on every Job');
   assert.equal($('[data-action="skills-debrief-open"]').getAttribute('aria-expanded'), 'false');
   assert.equal($('[data-skills-text="debrief-note"]'), null, 'folded at first');
   await tap($('[data-action="skills-debrief-open"]'));
@@ -345,6 +347,7 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   assert.match(basics, /Also\s+on this job\s*Dana/);
   assert.match($('.skills-basics-section').textContent, /Saved for both of you/);
   typeInto($('[data-skills-text="debrief-note"]'), 'Fall at home');
+  await tap($('[data-action="skills-note-open"][data-field="notes"]'));
   typeInto($('[data-skills-text="notes"]'), 'Good handover');
   await tap($('[data-action="skills-quotes-open"]'));
   typeInto($('[data-skills-text="quote"]'), 'I bounced');

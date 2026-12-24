@@ -593,8 +593,5 @@ export function indicationChoices(indications, roleCards, allCards) {
     .filter((choice) => choice.cards.length);
 }
 
-/**
- * Whether an in-line list on the form (a skill's How, Outcome) is open (SK-AS): as last tapped,
- * else open until something is chosen.
- */
-export const isListOpen = (tapped, chosen) => (tapped === undefined ? !chosen : tapped);
+/** Whether a folded text part of the form ('notes' or 'lesson') is open: as last tapped, else when it has text (SK-CA). */
+export const isNoteOpen = (draft, field) => draft[`${field}Open`] ?? Boolean(draft[field]);

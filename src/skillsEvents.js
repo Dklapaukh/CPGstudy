@@ -47,7 +47,7 @@ import {
 import { offerAccount } from './getTheApp.js';
 import { fillInCrew, keepCrew } from './crewToday.js';
 import { checkBody } from './skillChecks.js';
-import { identifierReason, isListOpen, entryDateProblem } from './skillsLog.js';
+import { identifierReason, isNoteOpen, entryDateProblem } from './skillsLog.js';
 import {
   ME,
   PART,
@@ -143,10 +143,14 @@ const PAGE_PICKERS = ['skill', 'medicine', 'guideline', 'learn', 'person'];
 /** A switch's identity across a redraw: its action and data attributes. */
 const switchKey = (element) => JSON.stringify({ ...element.dataset });
 
-/** Where every switch on the form and every bar on the tab is now: { switches: Map, bars: Map } by their keys. */
+/**
+ * How the form's moving parts are now: { switches: Map, bars: Map } by their keys, and `folds`, the ids of
+ * the parts that are open.
+ */
 function controlPositions() {
   const all = (selector) => [...document.querySelectorAll(selector)];
   return {
+    folds: new Set(all('.skills-fold-body, .skills-options:not([hidden])').map(({ id }) => id)),
     switches: new Map(
       all('.skills-log-form [role="switch"]').map((element) => [
         switchKey(element),
@@ -196,6 +200,13 @@ function slideControls(before) {
   moved.forEach((settle) => settle());
 }
 
+/** Fades in a part of the form that has just been opened, and only that one (SK-CA). */
+function revealOpened(before) {
+  document
+    .querySelectorAll('.skills-log-form :is(.skills-fold-body, .skills-options:not([hidden]))')
+    .forEach((part) => part.classList.toggle('skills-just-opened', !before.folds.has(part.id)));
+}
+
 /** Keeps the phone's Back in step with the picker page: it closes the page, back to the form. */
 function matchPickerLayer(draft) {
   matchLayer(PICKER_LAYER, PAGE_PICKERS.includes(draft.picker), () => {
@@ -221,6 +232,7 @@ const changeDraft = (change) => (element) => {
   renderSkillForm();
   window.scrollTo(0, scrollY);
   slideControls(before);
+  if (!onPage) revealOpened(before);
 };
 
 /** Runs a change to the tracker's view, then draws it again. */
@@ -810,9 +822,9 @@ export function syncSkillChecks() {
 }
 
 export const skillsClickActions = {
-  // Outcome starts open until one is picked; its row folds or opens it (SK-AS).
+  // Outcome's row opens and folds its list; picking one folds it (SK-AS, SK-CA).
   'skills-outcome-open': changeDraft((draft) => {
-    draft.outcomeOpen = !isListOpen(draft.outcomeOpen, draft.patient.outcome);
+    draft.outcomeOpen = !draft.outcomeOpen;
   }),
   'skills-outcome': changeDraft((draft, button) => {
     const { value } = button.dataset;
@@ -823,6 +835,15 @@ export const skillsClickActions = {
     draft.debriefOpen = !draft.debriefOpen;
   }),
   'skills-debriefing': toggleDebriefing,
+  // Additional notes and Lesson for the team (SK-CA): opening one goes straight to its box.
+  'skills-note-open': (button) => {
+    const { field } = button.dataset;
+    changeDraft((draft) => {
+      draft[`${field}Open`] = !isNoteOpen(draft, field);
+    })(button);
+    const box = document.querySelector(`[data-skills-text="${field}"]`);
+    if (box) box.focus({ preventScroll: true });
+  },
   // Memorable quotes (SK-BW): opening the section with none in it starts the first.
   'skills-quotes-open': changeDraft((draft) => {
     draft.quotesOpen = !draft.quotesOpen;

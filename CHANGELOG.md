@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The log form is plain and high contrast with the Skills slate as its only colour, and shorter: four sections, optional
+  notes folded behind a plus, Save beside what is not saved yet (SK-CA).
 - 2026-12-25: Memorable quotes no longer asks who said it, and opens with a plus instead of an arrow; quote marks typed inside a
   quote are kept (SK-BZ).
 - 2026-12-25: The log form has a Memorable quotes section (up to five), shared with the job like notes;

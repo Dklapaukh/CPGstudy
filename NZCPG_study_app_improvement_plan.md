@@ -201,11 +201,11 @@ says it is done.
     jobs, kept debriefs (SK-BX, SK-BY) and notifications (feature 41) waits on the branch `linked-jobs`, never on `dev` before the
     change: the preview uses the live database, and jobs added there would be lost. Claude: apply both, deploy `job-notices` (verify_jwt off),
     merge the branch into `dev`, then try one notification.
-65. On the preview, on your phone, with made-up jobs: Skills › + Log. (a) The form is clay with "New entry" and Close at the top; scroll
-    down: it reads "New entry · Job". (b) The line above Save says what is not saved yet. (c) Save: "Entry saved" shows what you saved;
+65. On the preview, on your phone, with made-up jobs: Skills › + Log. (a) The form is white with dark text, slate only on what is chosen (SK-CA), and quick to fill in: time a job. Scroll
+    down: it reads "New entry · Job". (b) The line beside Save says what is not saved yet. (c) Save: "Entry saved" shows what you saved;
     try "Change this entry", then Done. (d) The same after a verbal scenario and a debrief. (e) Dark mode.
 66. Done 25 Dec 2026: the preview check "looks good" (who a run is for, jobs after a removed link, the demo's account ask).
-67. On the preview, on your phone: Skills › log a job, add a skill, tap the plus on Memorable quotes, add two (nothing asks who
+67. On the preview, on your phone: Skills › log a job, add a skill, under Notes tap the plus on Memorable quotes, add two (nothing asks who
     said them), Save. Then Skills › Memorable quotes: both are listed, and tapping one opens the job (SK-BW, SK-BZ).
 63. Done 24 Dec 2026: the reminder sender in Supabase is updated (version 5), with the new contact address. Its `constants.js`
     there holds only the 22 settings the sender uses, with the repo's values, so it no longer matches the repo file for file.
@@ -1002,7 +1002,7 @@ left, T5 included, after the release with a small group (8.4 item 62). Next, in 
 12. Draw up the dose (feature 38, `docs/draw-up.md`): built on `dev` 22 Dec 2026, the owner's
     preview notes 23 Dec (DU-I, DU-J, Z24, Z25); waiting for the owner on the preview (8.4 item 44) and "release".
 
-13. The log form's own look and "Entry saved" (SK-BV): on `dev` 25 Dec 2026, waiting for the owner on the preview (8.4 item 65).
+13. The log form's own look (SK-BV, now plain: SK-CA) and "Entry saved": on `dev` 25 Dec 2026, waiting for the owner on the preview (8.4 item 65).
     Shared jobs that stay linked, debriefs kept when a link goes (SK-BX, SK-BY) and job notifications (feature 41): built and
     tested on the branch `linked-jobs`, waiting for the database change (8.4 item 64).
 

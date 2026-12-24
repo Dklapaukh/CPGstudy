@@ -47,10 +47,13 @@ checks and debriefs in `tests/mentoring.test.js`.
 ## The form (design A, SK-Q3)
 
 Everything on one screen, `#skills-log`; the tab bar is hidden while it is open (an unfinished
-entry is kept, and the Skills home offers "Finish the entry you started"). It is clay all through, its
-search pages too, so it never looks like the slate tracker (SK-BV): a header with "New entry" and Close
-that stays at the top, over the type switch; once that has scrolled away the title reads "New entry · Job".
-Each section is its name in clay over a white panel. The bar at the foot says what is not saved yet
+entry is kept, and the Skills home offers "Finish the entry you started"). It is plain and high contrast (SK-CA): white panels on
+a near-white page, dark text, an edge of at least 3:1 round everything that can be filled in, and the tab's slate only on what is
+chosen, what can be tapped and the rule under the header. The header has "Skills log", "New entry" and Close
+and stays at the top, over the type switch; once that has scrolled away the title reads "New entry · Job".
+Four sections: The job, Patient, **What you did** (skills, medicines, guidelines) and **Notes** (debrief, quotes, additional notes,
+lesson), the last two one panel of rows each. "+ Add" opens a search page, a plus opens a box to type in (ready to type for notes and
+the lesson), a chevron opens a list. The bar at the foot, one row, says what is not saved yet beside Save
 ("Not saved yet: 2 skills, 1 medicine"; on a saved entry "No changes yet" or "Your changes are not saved yet").
 
 Saving shows **"Entry saved"** in the form's place (`#skills-saved`, `src/views/skillsSavedView.js`): a tick, what
@@ -104,7 +107,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Patient** ("Optional, stays on this phone"; Job, optional; first on the form, SK-AF): each choice is
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
   7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
-  or working impression (one outlined box, "Working impression", SK-AQ), status at scene 0 to 4, outcome (SK-M; an in-line list like How, SK-AS), status at hospital only after
+  or working impression (one outlined box, "Working impression", SK-AQ), status at scene 0 to 4, outcome (SK-M; an in-line list, SK-AS, folded until tapped, SK-CA), status at hospital only after
   "Transported to ED" or "to another facility" (SK-F). (Clinical desk called was removed, SK-AJ;
   one already saved on a phone is ignored.)
 - **Debrief** (every Job, optional, SK-AT): folded to one row, "Debrief notes", until opened (open
@@ -114,7 +117,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
   minus once open (SK-BZ; open when it already has some): up to five boxes of 200 characters. They sync, are checked for identifying text, and go with a shared job or
   debrief like the notes. Like notes, they are not enough to log by themselves. The Skills home's
   "Memorable quotes" row opens every quote, newest first; tapping one opens its entry.
-- **Additional notes** (every type, optional, SK-AJ): a free-text box, synced with the entry and
+- **Additional notes** (every type, optional, SK-AJ; folded with a plus, as the lesson is, SK-CA): a free-text box, synced with the entry and
   checked for identifying text on saving (SK-AD); it comes back when the entry is edited.
 - **Lesson for the team?** (every type and debriefs, optional, SK-AQ): a free-text box whose own grey text says lessons are worth sharing with your clinical leaders and that you share them yourself (SK-AS), kept and synced like the notes (a debrief's log
   and both people's entries keep it; a second person's copy too) and checked the same way. It
@@ -122,7 +125,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - Every typed note is the same outlined box ("Add note" for a skill, a medicine or a guideline);
   rows that open a list (How, Outcome) have no box and a chevron, so the two are not confused.
   Switches slide when tapped, both ways, and the raised part of every bar (type, role, age, sex, status, done by) slides to the new choice, fading in when nothing was chosen (the form is drawn afresh, so each control that changed is drawn as it was, then moved, `slideControls` in `src/skillsEvents.js`).
-- Section titles have no numbers; each panel has a thin clay edge (`--skills-edge`; SK-AS, SK-BV).
+- Section titles have no numbers (SK-AS). The form's colours are the `--log-…` tokens in `styles/app.css`.
 - The footer: "No names, NHI, addresses or dates of birth." (R12 reversed for this form only),
   Save entry, and Delete entry for a saved one (asked first).
 
@@ -670,3 +673,9 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   This replaces SK-BW's "Who said it", on the form, the quotes page and the debrief card; a speaker already saved is not shown,
   and goes when the entry is next saved. Claude: the plus is on Memorable quotes only, and is a minus while open. Also fixed:
   a quote with quote marks inside it lost the last one when shown, and a box holding only quote marks was saved as a quote.
+- SK-CA (owner, 25 Dec 2026, after the preview): "the form has too much clay and it's distracting. There's also not enough contrast
+  to make the form easy to fill in … minimal colour to make it clear what section it belongs to and otherwise focus on being easy/ fast to
+  fill in with smooth operations and intuitive and integrated design". Replaces SK-BV's clay on the form, its search pages and "Entry
+  saved" (the header, the save line and that screen stay), and the clay of SK-AS. Claude: the colour is the Skills tab's slate; short bars sit beside
+  their labels; What you did and Notes are one panel each; Outcome starts folded; the plus of SK-BZ is on every optional note; a part
+  fades in as it opens. The order (job, patient, then what you did; SK-AF) is unchanged.

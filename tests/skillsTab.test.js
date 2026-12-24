@@ -123,8 +123,10 @@ test('the form starts on a Job with the patient box and the no-patient-details n
   assert.equal($('#skills-role'), null, 'no job titles (AC-J)');
   assert.equal($('[data-action="skills-supervised"]'), null, 'said for each skill (SK-AW)');
   assert.match($('[data-picker="person"]').textContent, /Add people on this job/);
-  const withIcons = $$('.skills-label__icon').map((icon) => icon.closest('h2').textContent.trim());
-  assert.deepEqual(withIcons, ['Medicines', 'Guidelines'], 'hidden from readers (SK-BL)');
+  const withIcons = $$('.skills-label__icon').map((icon) =>
+    icon.closest('.skills-line__label').textContent.trim(),
+  );
+  assert.deepEqual(withIcons, ['Medicines', 'Guidelines used'], 'hidden from readers (SK-BL)');
 });
 
 test('a Job puts the patient first, each patient field on one row (SK-AF)', async () => {
@@ -142,7 +144,7 @@ test('a Job puts the patient first, each patient field on one row (SK-AF)', asyn
 });
 
 test('saving with nothing chosen asks for a skill, medicine or guideline first', async () => {
-  assert.match($('.skills-save-status').textContent, /Not saved yet\. Add a skill/);
+  assert.match($('.skills-save-status').textContent, /To save, add a skill/);
   await tap($('[data-action="skills-save"]'));
   assert.match($('.skills-message--error').textContent, /Add a skill/);
 });
@@ -296,7 +298,9 @@ test('the patient details: complaint, status, outcome, then status at hospital (
   await tap($('[data-action="skills-patient"][data-field="statusScene"][data-value="2"]'));
   assert.equal($('[data-field="statusHospital"]'), null, 'not asked before the outcome');
   assert.equal($('#skills-outcomes select'), null, 'no pop-up list');
-  assert.equal($$('[data-action="skills-outcome"]').length, 6, 'Outcome starts open (SK-AS)');
+  assert.equal($('[data-action="skills-outcome"]'), null, 'Outcome starts folded (SK-CA)');
+  await tap($('[data-action="skills-outcome-open"]'));
+  assert.equal($$('[data-action="skills-outcome"]').length, 6);
   await tap($('[data-action="skills-outcome"][data-value="ed"]'));
   assert.equal($('[data-action="skills-outcome"]'), null, 'picking one folds it');
   assert.match($('[data-action="skills-outcome-open"]').textContent, /Transported to ED/);
@@ -309,7 +313,12 @@ test('the patient details: complaint, status, outcome, then status at hospital (
 });
 
 test('saving uploads the skills and medicines but keeps the patient on the phone (SK-K)', async () => {
+  assert.equal($('[data-skills-text="notes"]'), null, 'folded until its plus is tapped (SK-CA)');
+  await tap($('[data-action="skills-note-open"][data-field="notes"]'));
+  assert.equal(dom.window.document.activeElement.dataset.skillsText, 'notes', 'ready to type in');
   typeInto($('[data-skills-text="notes"]'), 'Crew swap halfway');
+  await tap($('[data-action="skills-note-open"][data-field="lesson"]'));
+  assert.equal($('[data-skills-text="notes"]').value, 'Crew swap halfway', 'stays open');
   assert.match($('#skills-form-lesson').textContent, /Lesson for the team\?/);
   assert.match(
     $('[data-skills-text="lesson"]').placeholder,
@@ -319,9 +328,9 @@ test('saving uploads the skills and medicines but keeps the patient on the phone
   typeInto($('[data-skills-text="lesson"]'), 'Pre-draw the adrenaline');
   // Memorable quotes (SK-BW): folded, opened with a plus, a first box on opening (SK-BZ).
   assert.equal($('[data-skills-text="quote"]'), null, 'folded at first');
-  assert.match($('[data-action="skills-quotes-open"]').textContent, /Quotes\s*\+/, 'a plus');
+  assert.match($('[data-action="skills-quotes-open"]').textContent, /quotes\s*\+/, 'a plus');
   await tap($('[data-action="skills-quotes-open"]'));
-  assert.match($('[data-action="skills-quotes-open"]').textContent, /Quotes\s*−/, 'folds again');
+  assert.match($('[data-action="skills-quotes-open"]').textContent, /quotes\s*−/, 'folds again');
   typeInto($('[data-skills-text="quote"]'), 'The bee started it');
   await tap($('[data-action="skills-quote-add"]'));
   const quoteBoxes = $$('[data-skills-text="quote"]');
