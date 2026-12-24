@@ -1,11 +1,11 @@
 /*
- * Memorable quotes (feature 30, SK-BW, docs/skills-log.md): the log form's folded section, a box
- * per quote, and the Skills tab's page of every quote, newest first.
+ * Memorable quotes (feature 30, SK-BW, docs/skills-log.md): the log form's section, a box per
+ * quote, and the Skills tab's page of every quote, newest first.
  * Depends on state.js (through its callers), logic.js, skillsLog.js, skillsView.js and constants.js.
  */
 import { escapeHtml, plural } from '../logic.js';
 import { cleanQuotes, quoteInWords } from '../skillsLog.js';
-import { plusFoldHtml } from './skillsView.js';
+import { addButtonHtml, noteHtml } from './skillsView.js';
 import { ENTRY_TYPE_NAMES, MAX_ENTRY_QUOTES, MAX_SKILL_LOG_TEXT } from '../constants.js';
 
 /** One quote's box: its words, and × to take it off. */
@@ -19,24 +19,19 @@ function quoteBoxHtml({ text }, index) {
     placeholder="What was said">${escapeHtml(text)}</textarea></div>`;
 }
 
-/** The form's row, folded until its plus is tapped (SK-BZ). */
+/** The form's quotes, once + Quote is tapped (SK-CB): a box each, then a button for one more. */
 export function quotesSectionHtml(draft) {
   const quotes = draft.quotes || []; // a draft kept on the phone from before has none
-  const written = cleanQuotes(quotes).length;
   const add =
     quotes.length < MAX_ENTRY_QUOTES
-      ? `<button class="skills-line skills-line--button" type="button" data-action="skills-quote-add"
-          data-accent><span class="skills-line__label">Add a quote</span></button>`
+      ? addButtonHtml('Add another quote', 'data-action="skills-quote-add"')
       : '';
-  return plusFoldHtml({
-    id: 'skills-form-quotes',
-    label: 'Memorable quotes',
-    value: written ? `${written} written` : '',
-    isOpen: Boolean(draft.quotesOpen),
-    attributes: 'data-action="skills-quotes-open"',
-    bodyId: 'skills-quotes-body',
-    body: `${quotes.map(quoteBoxHtml).join('')}${add}`,
-  });
+  return noteHtml(
+    draft,
+    'quotes',
+    'Memorable quotes',
+    `${quotes.map(quoteBoxHtml).join('')}${add}`,
+  );
 }
 
 /** Every quote with its entry, newest entry first: [{ quote, entry }]. */

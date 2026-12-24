@@ -33,6 +33,8 @@ import {
   logSettingsNote,
   cleanQuotes,
   quoteInWords,
+  isNoteOpen,
+  canCloseNote,
 } from '../src/skillsLog.js';
 import {
   SKILL_LOG_ENTRY_PREFIX,
@@ -499,4 +501,16 @@ test('a drug with one usual dose offers it for every indication; RSI is left out
   const pain = fentanylChoices.find((choice) => choice.indication === 'Moderate to severe pain');
   assert.ok(pain.cards.length > 1, 'pain offers each route');
   assert.ok(pain.cards.every((card) => /analgesia/.test(cardIndicationLabel(card))));
+});
+
+test('a note is open once opened or written in, and only an empty one can be put away (SK-CB)', () => {
+  const draft = { debriefNotes: [{ heading: 'What happened', text: '' }], quotes: [], notes: '' };
+  ['debrief', 'quotes', 'notes', 'lesson'].forEach((field) => {
+    assert.equal(isNoteOpen(draft, field), false, field);
+    assert.equal(isNoteOpen({ ...draft, [`${field}Open`]: true }, field), true, field);
+  });
+  assert.equal(isNoteOpen({ ...draft, notes: 'Long carry', notesOpen: false }, 'notes'), true);
+  assert.equal(canCloseNote({ ...draft, notes: 'Long carry' }, 'notes'), false);
+  assert.equal(canCloseNote({ ...draft, quotes: [{ text: 'Ouch' }] }, 'quotes'), false);
+  assert.equal(canCloseNote({ ...draft, debriefing: true }, 'debrief'), false, 'shared');
 });

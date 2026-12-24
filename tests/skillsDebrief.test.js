@@ -314,9 +314,7 @@ test('a mentor saving a mentee’s debrief confirms it, with nothing else change
 
 /** The headings of the form's sections and of the rows in them, in order. */
 const sections = () =>
-  $$('.skills-log-form :is(.skills-label > span, h3 .skills-line__label)').map(
-    (label) => label.textContent,
-  );
+  $$('.skills-log-form :is(.skills-label > span, .log-note h3)').map((label) => label.textContent);
 
 test('one form: + Log with a mentor and the debrief shared is the same as Mentoring’s (SK-AS)', async () => {
   location.hash = `skills-debrief/new/${DANA}:${KIM.userId}`;
@@ -327,10 +325,8 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   await sleep(60);
   state.skillDraft = null;
   await tap($('[data-action="skills-log-new"]'));
-  assert.ok(sections().includes('Debrief notes'), 'on every Job');
-  assert.equal($('[data-action="skills-debrief-open"]').getAttribute('aria-expanded'), 'false');
-  assert.equal($('[data-skills-text="debrief-note"]'), null, 'folded at first');
-  await tap($('[data-action="skills-debrief-open"]'));
+  assert.equal($('[data-skills-text="debrief-note"]'), null, 'a button at first, on every Job');
+  await tap($('[data-action="skills-note-open"][data-field="debrief"]'));
   assert.equal($$('[data-skills-text="debrief-note"]').length, 3);
   assert.equal($('[data-action="skills-debriefing"]'), null, 'nobody to share it with yet');
   await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
@@ -349,7 +345,7 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   typeInto($('[data-skills-text="debrief-note"]'), 'Fall at home');
   await tap($('[data-action="skills-note-open"][data-field="notes"]'));
   typeInto($('[data-skills-text="notes"]'), 'Good handover');
-  await tap($('[data-action="skills-quotes-open"]'));
+  await tap($('[data-action="skills-note-open"][data-field="quotes"]'));
   typeInto($('[data-skills-text="quote"]'), 'I bounced');
   // Not shared, then shared again: a plain Job between, and what was typed stays.
   await tap($('[data-action="skills-debriefing"]'), 60);

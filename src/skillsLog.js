@@ -593,5 +593,18 @@ export function indicationChoices(indications, roleCards, allCards) {
     .filter((choice) => choice.cards.length);
 }
 
-/** Whether a folded text part of the form ('notes' or 'lesson') is open: as last tapped, else when it has text (SK-CA). */
-export const isNoteOpen = (draft, field) => draft[`${field}Open`] ?? Boolean(draft[field]);
+/** Whether each of the form's notes ('debrief', 'quotes', 'notes', 'lesson') has words in it. */
+const HAS_WORDS = {
+  debrief: (draft) => draft.debriefNotes.some((note) => note.text.trim()),
+  quotes: (draft) => cleanQuotes(draft.quotes).length > 0,
+  notes: (draft) => Boolean((draft.notes || '').trim()),
+  lesson: (draft) => Boolean((draft.lesson || '').trim()),
+};
+
+/** True when a note may be put away again: nothing is written, and a debrief is not shared (SK-CB). */
+export const canCloseNote = (draft, field) =>
+  !HAS_WORDS[field](draft) && !(field === 'debrief' && (draft.debriefing || draft.debrief));
+
+/** Whether a note's boxes show in place of its button: once opened, or when it may not be put away. */
+export const isNoteOpen = (draft, field) =>
+  Boolean(draft[`${field}Open`]) || !canCloseNote(draft, field);

@@ -47,7 +47,7 @@ import {
 import { offerAccount } from './getTheApp.js';
 import { fillInCrew, keepCrew } from './crewToday.js';
 import { checkBody } from './skillChecks.js';
-import { identifierReason, isNoteOpen, entryDateProblem } from './skillsLog.js';
+import { identifierReason, canCloseNote, entryDateProblem } from './skillsLog.js';
 import {
   ME,
   PART,
@@ -831,23 +831,21 @@ export const skillsClickActions = {
     draft.patient.outcome = draft.patient.outcome === value ? '' : value;
     draft.outcomeOpen = false;
   }),
-  'skills-debrief-open': changeDraft((draft) => {
-    draft.debriefOpen = !draft.debriefOpen;
-  }),
   'skills-debriefing': toggleDebriefing,
-  // Additional notes and Lesson for the team (SK-CA): opening one goes straight to its box.
+  // A note's button (SK-CB): its boxes take the button's place, ready to type in.
   'skills-note-open': (button) => {
     const { field } = button.dataset;
     changeDraft((draft) => {
-      draft[`${field}Open`] = !isNoteOpen(draft, field);
+      draft[`${field}Open`] = true;
+      if (field === 'quotes' && !(draft.quotes || []).length) draft.quotes = [newQuote()];
     })(button);
-    const box = document.querySelector(`[data-skills-text="${field}"]`);
+    const box = document.querySelector(`#skills-${field}-body textarea`);
     if (box) box.focus({ preventScroll: true });
   },
-  // Memorable quotes (SK-BW): opening the section with none in it starts the first.
-  'skills-quotes-open': changeDraft((draft) => {
-    draft.quotesOpen = !draft.quotesOpen;
-    if (draft.quotesOpen && !(draft.quotes || []).length) draft.quotes = [newQuote()];
+  // × puts an empty note away and brings its button back; one with words stays.
+  'skills-note-close': changeDraft((draft, button) => {
+    const { field } = button.dataset;
+    if (canCloseNote(draft, field)) draft[`${field}Open`] = false;
   }),
   'skills-quote-add': (button) => {
     changeDraft((draft) => {
@@ -859,6 +857,7 @@ export const skillsClickActions = {
   },
   'skills-quote-remove': changeDraft((draft, button) => {
     draft.quotes.splice(Number(button.dataset.index), 1);
+    if (!draft.quotes.length) draft.quotesOpen = false;
   }),
   'skills-check': askMentor,
   'skills-check-send': (button) => sendCheck(button.dataset.mentor),
@@ -986,9 +985,6 @@ export const skillsClickActions = {
   'skills-learn-toggle': changeDraft((draft, button) =>
     toggleLearn(draft, button.dataset.guideline),
   ),
-  'skills-learn-open': changeDraft((draft) => {
-    draft.learnOpen = !draft.learnOpen;
-  }),
   'skills-add-learn': changeDraft((draft, button) => {
     if (!draft.learnGuidelines.includes(button.dataset.guideline)) {
       toggleLearn(draft, button.dataset.guideline);
@@ -1002,12 +998,21 @@ export const skillsClickActions = {
   'skills-delete': removeEntry,
 };
 
+// The note each text box belongs to: once typed in, it stays open even if emptied again.
+const NOTE_OF_BOX = {
+  notes: 'notes',
+  lesson: 'lesson',
+  quote: 'quotes',
+  'debrief-note': 'debrief',
+};
+
 /** Records typing in the form's text boxes, without drawing it again. */
 export function skillsInput(target) {
   const draft = state.skillDraft;
   const field = target.dataset.skillsText;
   if (!draft || !field) return false;
   const index = Number(target.dataset.index);
+  if (NOTE_OF_BOX[field]) draft[`${NOTE_OF_BOX[field]}Open`] = true;
   if (field === 'complaint') draft.patient.complaint = target.value;
   if (field === 'notes') draft.notes = target.value;
   if (field === 'lesson') draft.lesson = target.value;

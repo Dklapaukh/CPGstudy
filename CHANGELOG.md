@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The log form is one white sheet: no boxes, dashed buttons two across to add things, Close on the left, green for what is
+  chosen, and it slides up and down (SK-CB).
 - 2026-12-25: The log form is plain and high contrast with the Skills slate as its only colour, and shorter: four sections, optional
   notes folded behind a plus, Save beside what is not saved yet (SK-CA).
 - 2026-12-25: Memorable quotes no longer asks who said it, and opens with a plus instead of an arrow; quote marks typed inside a

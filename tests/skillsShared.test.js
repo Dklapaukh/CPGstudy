@@ -251,7 +251,7 @@ test('a debrief with someone who isn’t a mentor or mentee travels with the job
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
-  await tap($('[data-action="skills-debrief-open"]'));
+  await tap($('[data-action="skills-note-open"][data-field="debrief"]'));
   await tap($('[data-action="skills-debriefing"]'), 60);
   assert.equal($$('[data-skills-text="debrief-note"]').length, 3, 'the usual three headings');
   assert.ok($('[data-action="skills-crew"]'), 'still the Job form');
@@ -283,7 +283,7 @@ test('a debrief of your own, with nobody else on it, is enough to save a Job (SK
   dom.window.localStorage.removeItem(CREW_TODAY_KEY);
   await new Promise((done) => setTimeout(done, 40));
   await tap($('[data-action="skills-log-new"]'));
-  await tap($('[data-action="skills-debrief-open"]'));
+  await tap($('[data-action="skills-note-open"][data-field="debrief"]'));
   assert.equal($('.skills-save').getAttribute('aria-disabled'), 'true');
   const box = $('[data-skills-text="debrief-note"]');
   box.value = 'Slow handover';
@@ -344,13 +344,13 @@ test('names and texts from another person are never read as markup, and a bad pa
     $('.skills-people').parentElement.textContent,
     /class=bad> logged this job with you/,
   );
-  await tap($('[data-action="skills-debrief-open"]'));
+  await tap($('[data-action="skills-note-open"][data-field="debrief"]'));
   assert.equal($('.bad'), null);
   const { state } = await import('../src/state.js');
   // The same name on a job of your own, where the debrief can be shared with them.
   state.skillDraft.people = [{ id: 'user-x', name: '<img src=x class=bad>' }];
-  await tap($('[data-action="skills-debrief-open"]'));
-  await tap($('[data-action="skills-debrief-open"]'));
+  await tap($('[data-action="skills-note-close"][data-field="debrief"]'));
+  await tap($('[data-action="skills-note-open"][data-field="debrief"]'));
   assert.match($('[data-action="skills-debriefing"]').textContent, /Share with <img/);
   assert.equal($('.bad'), null);
 });

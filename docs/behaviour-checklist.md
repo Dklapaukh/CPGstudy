@@ -230,7 +230,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   (skills mirrored, never the patient); taking them off takes the offer back; an offer shows on
   the Skills home with a dot, opens in the form to check, and is added on saving or turned down,
   never offered back. One form (SK-AS, `tests/skillsDebrief.test.js`, `tests/skillsShared.test.js`):
-  every entry has Memorable quotes, folded at first and opened with a plus, listed together on their own page (SK-BW);
+  every entry has Memorable quotes, opened with + Quote (SK-CB), listed together on their own page (SK-BW);
+  the log form is one white sheet that slides up and down, with a button to add each thing (SK-CB, `tests/sheetSlide.test.js`);
   every Job has a Debrief section, folded at first, which can be saved alone (SK-AT); its "Share
   with" switch, off at first, gives the same form as Mentoring's "+ Add a debrief"; with a mentor
   or mentee it is saved as their debrief, with anyone else it travels with the offered job; not

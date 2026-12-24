@@ -44,6 +44,7 @@ import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
 import { renderDrawUpScreen } from './views/drawUpView.js';
 import { renderSettingsScreen } from './views/settingsView.js';
+import { sheetMove, drawWithSlide } from './views/sheetSlide.js';
 import { refreshTabBar } from './views/tabBar.js';
 import { loadMentorsOnce } from './mentorEvents.js';
 import {
@@ -236,9 +237,22 @@ function takeRunFor(address) {
 const isTabHome = (id) =>
   !id || id === ACTIVITIES_HASH || id === SKILLS_HASH || isMentoringAddress(id);
 
-/** Shows the list or the guideline named in the web address. */
+let shownAddress = null; // the address last drawn, to tell when the log form opens or closes
+
+/** Shows the screen named in the web address; the log form slides up over it, and down (SK-CB). */
 export function route() {
   if (state.screen !== SCREEN.TRACKER) return;
+  const address = location.hash.slice(1);
+  const move = sheetMove(shownAddress, address);
+  shownAddress = address;
+  drawWithSlide(move, () => {
+    drawScreen();
+    if (move === 'up') window.scrollTo(0, 0); // it opens at its top, however far down + Log was
+  });
+}
+
+/** Draws the list, or the guideline or screen named in the web address. */
+function drawScreen() {
   keepDrafts(); // a form just saved or cancelled is forgotten
   dropShownMessage();
   applyAutoReview(); // Complete guidelines past the "mark for review after" days

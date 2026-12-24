@@ -151,15 +151,14 @@ export function startDraft({
     notes: '', // Additional notes, synced with the entry (SK-AJ)
     lesson: '', // "Lesson for the team?", synced with the entry (owner, 21 Dec 2026)
     quotes: [], // Memorable quotes, [{ text }], synced with the entry (SK-BW)
-    quotesOpen: false, // their section starts folded
+    quotesOpen: false, // a button until opened, as are the other notes (SK-CB)
     picker: '', // the open picker: 'skill' (its own page), 'medicine' or 'guideline'
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
     guidelinesOpen: false, // Guidelines used starts folded (SK-V)
-    learnOpen: false, // and so does Guidelines to learn (SK-AL)
     outcomeOpen: false, // Outcome's list starts folded (SK-CA)
-    notesOpen: undefined, // Additional notes and the lesson: as last tapped, else open once written
-    lessonOpen: undefined,
-    debriefOpen: false, // the Debrief section starts folded (SK-AT)
+    notesOpen: false,
+    lessonOpen: false,
+    debriefOpen: false,
     debriefing: false, // the debrief is shared with the others on the Job (SK-AS)
     debriefNotes: noteBoxes([], DEBRIEF_TEMPLATE), // its note boxes, [{ heading, text }]
     formScroll: 0, // where the form was when the skills page opened
@@ -231,6 +230,7 @@ export function removeUsedGuideline(draft, id) {
 export function addUsedGuideline(draft, id) {
   draft.removedGuidelines = draft.removedGuidelines.filter((other) => other !== id);
   if (!draft.extraGuidelines.includes(id)) draft.extraGuidelines.push(id);
+  draft.guidelinesOpen = true; // what was just added shows (SK-CB)
 }
 
 /** What a draft would save, to tell whether anything in it has changed. */

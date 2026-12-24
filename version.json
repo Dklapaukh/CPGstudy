@@ -198,6 +198,7 @@
     "src/manager/supabaseStats.js",
     "src/views/skillsExtrasView.js",
     "src/views/practiceTableView.js",
+    "src/views/sheetSlide.js",
     "src/views/skillsHomeView.js",
     "src/sharedJobs.js",
     "src/sharedJobsState.js",
