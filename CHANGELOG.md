@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The log form is a tenth shorter again, with slightly wider side margins, and a Simulation no longer asks "Assessor or
+  mentor"; older entries keep their answer, unshown (SK-CD).
 - 2026-12-25: The log form is about a fifth shorter, with smaller headings and less space; a note, debrief or quote box now slides up
   above the keyboard when its button is tapped (SK-CC).
 - 2026-12-25: The log form is one white sheet: no boxes, dashed buttons two across to add things, Close on the left, green for what is

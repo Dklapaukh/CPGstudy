@@ -54,7 +54,6 @@ const draftWith = (changes) => ({
   supervised: false,
   crew: 'oncare',
   setting: '',
-  assessor: false,
   skills: [],
   meds: [],
   guidelines: [],
@@ -111,6 +110,14 @@ test('a Job keeps its skills and medicines but never the patient (SK-K, AC-J)', 
   );
   assert.equal(record.patient, undefined);
   assert.doesNotMatch(JSON.stringify(record), /Chest pain|40-64/);
+});
+
+test('"Assessor or mentor" is no longer kept, but an older entry never loses its answer (SK-CD)', () => {
+  const simulation = (changes) =>
+    syncedRecord(draftWith({ type: ENTRY_TYPE.SIMULATION, setting: 'course', ...changes }));
+  assert.equal('assessor' in simulation({}), false);
+  assert.equal(simulation({ assessor: true }).assessor, true);
+  assert.equal(simulation({ assessor: false }).assessor, false);
 });
 
 test('a Simulation keeps its setting and no medicines; a Scenario no crew', () => {

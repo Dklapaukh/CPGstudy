@@ -28,7 +28,7 @@ checks and debriefs in `tests/mentoring.test.js`.
   row-level security: only the learner reads or writes their entries; managers see `history`,
   which an entry never writes to). No new table or database change.
 - What syncs: the type, date and time, crew position, the other people on a Job (`people`: id and
-  name, `from` on whoever offered it; SK-AW), setting and assessor (Simulation), each skill (its
+  name, `from` on whoever offered it; SK-AW), setting (Simulation; older entries may hold `assessor` too, SK-CD), each skill (its
   note as `complication`; `by`, `level`, `attempts` and `success` as they count for you; and with
   others on the Job `doers`, [who, supervisor or -1, attempts, success], and `witnesses`, as places
   in [you, ...people]), each medicine (name, indication and an optional note, SK-AN; older entries'
@@ -105,8 +105,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
   Learn next (nothing is added otherwise, SK-I; a full Learn next is said after saving). After a
   verbal scenario, "Log it in Skills" starts with the run's struggled guidelines here (Finish
   already put them in Learn next).
-- **Where** (Simulation, optional): Station training, Course or CPD day, and Assessor or mentor (a yes or no kept
-  with the entry that nothing else reads; plan 8.3).
+- **Where** (Simulation, optional): Station training, Course or CPD day.
 - **Patient** ("Optional, stays on this phone"; Job, optional; first on the form, SK-AF): each choice is
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
   7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
@@ -493,7 +492,7 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   a dropdown). Claude, from A: sections are a small heading over a panel of rows; the job (When,
   Your role, Working under supervision) comes first, then the patient (no dashed outline, the
   heading says it stays on this phone); on/off choices (Working under supervision, Successful,
-  Deviated?, Learn this too, Assessor or mentor) are whole-row switches (`role="switch"`); Your
+  Deviated?, Learn this too) are whole-row switches (`role="switch"`); Your
   role, Who was on care, Done by, the patient fields and a Simulation's setting are bars; the
   How steps, recent medicines and Which mentor are stacked lists; Guidelines used and to learn
   are two folded rows in one Guidelines panel; Outcome is a row with the phone's own list; Save
@@ -695,3 +694,8 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   larger headings and white space. The notes' buttons had told the phone not to move to the box; now it may, and `src/aboveKeyboard.js`
   moves it once more if the keyboard still covers it. Claude: everything can still be tapped over 44 px, and the words in a typing box
   are not smaller (on an iPhone 16 px, or it zooms in); the search pages have smaller headings only, and "Entry saved" is as it was.
+- SK-CD (owner, 25 Dec 2026, after the preview): "the line spacing can still be reduced and maybe increase the margins slightly, it just
+  looks slightly bulky". The form is about a tenth shorter again: rows and buttons look 40 px high, with less space between
+  them and above headings, and the side margins are a little wider (on its search pages too). Also "remove the switch; older entries keep it in
+  their data, unshown": a Simulation no longer asks "Assessor or mentor" (rejected: keep it as it is). Claude: buttons can still be tapped over
+  44 px, but typing boxes only over their own 40; "Setting" went from above its bar, as "Where" already says it.

@@ -138,7 +138,6 @@ export function startDraft({
     savedPeople: [], // those the entry had when opened, to take back offers of any taken off
     crew: 'oncare',
     setting: '',
-    assessor: false,
     skills: skillIds.map((id) => newSkillItem({ id })),
     meds: [],
     extraGuidelines: [...guidelineIds],
@@ -190,7 +189,7 @@ export function editableFromRecord(draft, record) {
     at: record.at,
     crew: record.crew || 'oncare',
     setting: record.setting || '',
-    assessor: Boolean(record.assessor),
+    assessor: record.assessor, // no longer asked: an older entry keeps its answer, unshown (SK-CD)
     people,
     skills,
     meds: record.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),

@@ -7568,7 +7568,7 @@ body:has(.log-saved) {
   align-items: center;
   gap: 1rem;
   min-height: 48px;
-  padding: calc(0.1rem + env(safe-area-inset-top, 0px)) 0.8rem 0.1rem;
+  padding: calc(0.1rem + env(safe-area-inset-top, 0px)) var(--log-margin) 0.1rem;
   border-bottom: 1px solid transparent;
 }
 .log-header .skills-form__title {
@@ -7623,7 +7623,21 @@ body:has(.log-saved) {
   }
 }
 .skills-screen.log-header__types {
-  padding: 0.3rem 0.8rem 0;
+  padding: 0.2rem var(--log-margin) 0;
+}
+/* The form's side margins, a little wider than the app's (SK-CD). */
+:root {
+  --log-margin: 1.15rem;
+}
+.skills-screen:is(.skills-log-form, .skills-skill-page) {
+  padding-inline: var(--log-margin);
+}
+#app:has(.skills-skill-page) .back-link {
+  padding-left: var(--log-margin);
+}
+.skills-log-form .skills-save-bar {
+  margin-inline: calc(-1 * var(--log-margin));
+  padding-inline: var(--log-margin);
 }
 /* The sheet slides up over the screen it is opened from, and down off it (views/sheetSlide.js). The
    screen under it stays still, and taps are never held up. */
@@ -7702,26 +7716,34 @@ body:has(.log-saved) {
 .skills-skill-page .picker-row--chosen {
   background: var(--log-chosen-soft);
 }
-/* Tighter (SK-CC): a bar's parts look smaller, but each can still be tapped over the bar's full height. */
+/* Tighter (SK-CC, SK-CD): bars and buttons look 40px high, but each can still be tapped over 44px. */
 .skills-screen:is(.skills-log-form, .log-header__types) [data-bar] > button {
-  min-height: 40px;
+  min-height: 34px;
   font-size: 0.85rem;
 }
 .skills-screen:is(.skills-log-form, .log-header__types) [data-bar] > button::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
+:is(.log-add, .log-select, .log-fold) {
+  position: relative;
+}
+:is(.log-add, .log-select, .log-fold)::after {
   content: '';
   position: absolute;
   inset: -3px 0;
 }
 /* A section: a clear heading, then its rows on the sheet itself. */
 .skills-log-form .skills-section {
-  margin-top: 1.5rem;
+  margin-top: 1.1rem;
   border: 0;
   background: none;
   box-shadow: none;
   overflow: visible;
 }
 .skills-log-form .skills-basics-section {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
 }
 .skills-screen:is(.skills-log-form, .skills-skill-page) .skills-label {
   padding: 0;
@@ -7731,7 +7753,7 @@ body:has(.log-saved) {
   text-transform: none;
 }
 .skills-screen.skills-log-form .skills-label {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
   font-size: 1.2rem;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -7750,17 +7772,17 @@ body:has(.log-saved) {
 .skills-log-form .skills-panel {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.375rem;
   background: none;
   container-type: inline-size;
 }
 .skills-log-form .skills-fold-body {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.375rem;
 }
 .skills-log-form .skills-line {
-  min-height: 44px;
+  min-height: 40px;
   padding: 0;
   font-size: 0.95rem;
 }
@@ -7787,14 +7809,14 @@ body:has(.log-saved) {
 .log-note + .log-note,
 .log-added + .log-add-grid,
 .log-note + .log-add-grid {
-  margin-top: 0.4rem;
+  margin-top: 0.15rem;
 }
 .log-added > .skills-note {
   margin: 0.25rem 0 0;
 }
 .skills-log-form .skills-item {
-  gap: 0.4rem;
-  padding: 0.35rem 0 0.5rem;
+  gap: 0.3rem;
+  padding: 0.15rem 0 0.25rem;
   border-bottom: 0;
 }
 /* The form's rows of a label and one box: the box takes the rest of the row. */
@@ -7811,7 +7833,7 @@ body:has(.log-saved) {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 44px;
+  min-height: 38px;
   padding: 0;
   border: 0;
   background: none;
@@ -7844,12 +7866,12 @@ body:has(.log-saved) {
 .log-add-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  gap: 0.375rem;
 }
 .log-add {
   width: 100%;
-  min-height: 44px;
-  padding: 0.3rem 0.75rem;
+  min-height: 40px;
+  padding: 0.2rem 0.75rem;
   border: 1.5px dashed var(--log-edge);
   background: transparent;
   color: var(--log-accent-text);
@@ -7875,8 +7897,8 @@ body:has(.log-saved) {
   justify-content: space-between;
   gap: 0.5rem;
   min-width: 0;
-  min-height: 44px;
-  padding: 0.3rem 0.75rem;
+  min-height: 40px;
+  padding: 0.2rem 0.75rem;
   border: 1px solid var(--log-edge);
   background: var(--log-sheet);
   color: var(--colour-text);
@@ -7919,8 +7941,9 @@ body:has(.log-saved) {
   border: 1px solid var(--log-edge);
 }
 .skills-log-form .skills-field {
+  min-height: 40px;
   margin: 0;
-  padding-block: 0.4rem;
+  padding-block: 0.3rem;
   scroll-margin-block: 6rem 5rem; /* clear of the header, with the box's name, and of the save bar */
 }
 /* An iPhone zooms the whole page in on a box with text under 16px, so there it is 16px. */
@@ -7930,7 +7953,7 @@ body:has(.log-saved) {
   }
 }
 .skills-log-form .skills-footer {
-  margin: 0.75rem 0 0.5rem;
+  margin: 0.5rem 0;
 }
 .skills-log-form .skills-notice {
   font-size: 0.8rem;

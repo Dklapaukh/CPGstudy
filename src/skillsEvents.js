@@ -904,9 +904,6 @@ export const skillsClickActions = {
   'skills-setting': changeDraft((draft, button) => {
     draft.setting = draft.setting === button.dataset.setting ? '' : button.dataset.setting;
   }),
-  'skills-assessor': changeDraft((draft) => {
-    draft.assessor = !draft.assessor;
-  }),
   'skills-picker': togglePicker,
   // The others on a Job (SK-AW).
   'skills-pick-person': changeDraft((draft, button) =>

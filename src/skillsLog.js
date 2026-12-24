@@ -129,7 +129,9 @@ export function syncedRecord(draft) {
   if (draft.type !== ENTRY_TYPE.SIMULATION) record.meds = draft.meds.map(syncedMedicine);
   if (draft.type === ENTRY_TYPE.JOB) record.crew = draft.crew;
   if (draft.type === ENTRY_TYPE.SIMULATION) {
-    Object.assign(record, { setting: draft.setting, assessor: draft.assessor });
+    record.setting = draft.setting;
+    // Asked until SK-CD: only an entry from before then has it, and keeps it.
+    if (draft.assessor !== undefined) record.assessor = draft.assessor;
   }
   if (draft.scenarioId) record.scenarioId = draft.scenarioId;
   if (draft.checkSent) record.checkSent = draft.checkSent;

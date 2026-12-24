@@ -130,13 +130,6 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Skills log (feature 30):
-
-2. **"Assessor or mentor" on a Simulation.** It only keeps a yes or no with the entry: nothing reads it, nobody
-   is told and no skill is confirmed. Now that the supervisor can be named (SK-BI) it says nothing more.
-   - Option A (recommended): remove the switch; older entries keep it in their data, unshown.
-   - Option B: keep it as it is.
-
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
@@ -195,16 +188,19 @@ says it is done.
     faults found are fixed on `dev` (SK-BN to SK-BT, GD-46, NV-U, DD-AC, MS-AL). Left:
     logging over a few shifts and a newcomer (36, T7, T8), items 56 and 57.
     Done 25 Dec 2026: verbal scenarios and run codes ("works"), and the first fixes on the preview ("looks good").
-64. **Due now: the database change** (the owner said yes, 25 Dec 2026; the approval box in the Claude app timed out, so nothing has
-    changed). Say "ready for the database" in a chat, stay on the screen, and approve each box. There are two changes,
-    `supabase/changes/2026-12-25-1-linked-jobs.sql` and `-2-notices.sql`, tested on a copy, then a new sender. The app side of shared
-    jobs, kept debriefs (SK-BX, SK-BY) and notifications (feature 41) waits on the branch `linked-jobs`, never on `dev` before the
-    change: the preview uses the live database, and jobs added there would be lost. Claude: apply both, deploy `job-notices` (verify_jwt off),
-    merge the branch into `dev`, then try one notification.
+64. **Due now: the database change** (the owner said yes, twice, 25 Dec 2026). Claude tried both times, but Supabase's approval box
+    was not shown in the Claude phone app and cancelled itself, so nothing has changed. The way round it, by hand:
+    (a) supabase.com › cpg-study-app › SQL Editor › New query: paste the whole of `2026-12-25-1-linked-jobs.sql` and press Run. (b) New query again: the same with
+    `2026-12-25-2-notices.sql`. Each may warn of a "destructive" operation: it only replaces its own rules, and deletes no data. (c) Tell
+    Claude "both are run". The files are in `supabase/changes/` on the branch `linked-jobs`, tested on a copy. The app side of shared
+    jobs, kept debriefs (SK-BX, SK-BY) and notifications (feature 41) waits on that branch, never on `dev` before the
+    change: the preview uses the live database, and jobs added there would be lost. Claude then: check both, deploy `job-notices` (verify_jwt off),
+    merge the branch into `dev` (keep SK-CA to SK-CD's log form), then try one notification.
 65. On the preview, on your phone, with made-up jobs: Skills › + Log. (a) The form slides up as one white sheet, with green on what is chosen (SK-CB); Close slides it
     down. (b) Add a skill, a medicine and a note with the dashed buttons, and time a job. Scroll down: it reads "New entry · Job".
     (c) The line beside Save says what is not saved yet. (d) Save: "Entry saved" shows what you saved; try "Change this entry", then Done.
-    (e) The same after a verbal scenario and a debrief. (f) Dark mode. (g) New, SK-CC: the form is tighter; tap + Debrief, + Quote, + Note
+    (e) The same after a verbal scenario and a debrief. (f) Dark mode. (g) New, SK-CD: the rows are closer, the side margins wider, and a
+    Simulation has no "Assessor or mentor". (h) SK-CC: tap + Debrief, + Quote, + Note
     and + Team lesson in turn: each time the box slides up above the keyboard.
 66. Done 25 Dec 2026: the preview check "looks good" (who a run is for, jobs after a removed link, the demo's account ask).
 67. On the preview, on your phone: Skills › log a job, add a skill, under Notes tap + Quote, add two (nothing asks who
@@ -229,8 +225,7 @@ says it is done.
     (b) Guideline quiz: "Which number is right?" is plain buttons. After one answer press "‹ Back" at the top
     left, Keep going, then the phone's own Back: both ask "End now?". (c) Skills: the blocks, the Most
     used / Least used toggle. (d) Skills › + Log › Simulation › Add who supervised or took part: add
-    someone, set "Did it, supervised by …", and save. (e) Say whether to remove "Assessor or mentor" (8.3).
-    Then say "Phase 3 is good", or what to change.
+    someone, set "Did it, supervised by …", and save. Then say "Phase 3 is good", or what to change.
 
 **Draw up the dose (feature 38)**
 
@@ -1008,4 +1003,4 @@ left, T5 included, after the release with a small group (8.4 item 62). Next, in 
     Shared jobs that stay linked, debriefs kept when a link goes (SK-BX, SK-BY) and job notifications (feature 41): built and
     tested on the branch `linked-jobs`, waiting for the database change (8.4 item 64).
 
-Open owner questions: 8.3 (features 37 and 30).
+Open owner questions: 8.3 (feature 37).

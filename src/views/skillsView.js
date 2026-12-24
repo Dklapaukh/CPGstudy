@@ -855,7 +855,7 @@ function doneHtml(draft) {
   );
 }
 
-/** A Simulation's optional setting and assessor (SK-A). */
+/** A Simulation's optional setting (SK-A), its bar straight under the heading (SK-CD). */
 function simulationHtml(draft) {
   if (draft.type !== ENTRY_TYPE.SIMULATION) return '';
   const settings = SIMULATION_SETTINGS.map((setting) =>
@@ -870,15 +870,12 @@ function simulationHtml(draft) {
     'skills-form-where',
     'Where',
     'Optional',
-    `${stackRowHtml(
+    segmentBarHtml(
       'Setting',
-      segmentBarHtml(
-        'Setting',
-        settings,
-        SIMULATION_SETTINGS.length,
-        SIMULATION_SETTINGS.findIndex((setting) => setting.id === draft.setting),
-      ),
-    )}${switchRowHtml('Assessor or mentor', draft.assessor, 'skills-assessor')}`,
+      settings,
+      SIMULATION_SETTINGS.length,
+      SIMULATION_SETTINGS.findIndex((setting) => setting.id === draft.setting),
+    ),
   );
 }
 
