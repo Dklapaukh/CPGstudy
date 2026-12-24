@@ -205,6 +205,8 @@ says it is done.
     down: it reads "New entry · Job". (b) The line above Save says what is not saved yet. (c) Save: "Entry saved" shows what you saved;
     try "Change this entry", then Done. (d) The same after a verbal scenario and a debrief. (e) Dark mode.
 66. Done 25 Dec 2026: the preview check "looks good" (who a run is for, jobs after a removed link, the demo's account ask).
+67. On the preview, on your phone: Skills › log a job, add a skill, open Memorable quotes, add two with who said them, Save. Then
+    Skills › Memorable quotes: both are listed, and tapping one opens the job (SK-BW).
 63. Done 24 Dec 2026: the reminder sender in Supabase is updated (version 5), with the new contact address. Its `constants.js`
     there holds only the 22 settings the sender uses, with the repo's values, so it no longer matches the repo file for file.
 

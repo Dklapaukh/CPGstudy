@@ -35,7 +35,7 @@ checks and debriefs in `tests/mentoring.test.js`.
   doses stay in their data, unshown), each guideline used (`why` holds its note; `deviated` stays
   in older entries, unshown), the guidelines to learn (`learn`, ids, left out when none, SK-AL),
   the Additional notes (SK-AJ, up to 1000 characters, left out when empty) and the lesson for the
-  team (`lesson`, the same).
+  team (`lesson`, the same), and memorable quotes (`quotes`, [{ text, by }], SK-BW).
 - A Job's patient details (age band, sex, complaint, status at scene and at hospital, outcome)
   stay on this phone only (`SKILL_PATIENTS_KEY`, by account) and are lost with
   it. The demo keeps them in memory only.
@@ -110,6 +110,11 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Debrief** (every Job, optional, SK-AT): folded to one row, "Debrief notes", until opened (open
   when it already has notes): the usual three headings' boxes, and "Share with Kim" when there is a
   second person (Mentoring debriefs below). It may be all that is logged.
+- **Memorable quotes** (every type, optional, SK-BW): folded to one row until opened (open when it
+  already has some): up to five boxes of 200 characters, each with who said it (Patient, Family,
+  Crew, Other; optional). They sync, are checked for identifying text, and go with a shared job or
+  debrief like the notes. Like notes, they are not enough to log by themselves. The Skills home's
+  "Memorable quotes" row opens every quote, newest first; tapping one opens its entry.
 - **Additional notes** (every type, optional, SK-AJ): a free-text box, synced with the entry and
   checked for identifying text on saving (SK-AD); it comes back when the entry is edited.
 - **Lesson for the team?** (every type and debriefs, optional, SK-AQ): a free-text box whose own grey text says lessons are worth sharing with your clinical leaders and that you share them yourself (SK-AS), kept and synced like the notes (a debrief's log
@@ -212,7 +217,7 @@ details; saving adds it. "Not mine" turns it down. An added copy is never offere
 `tests/skillsLinked.test.js`). Either person's change to the facts of the job (when, who was there, who did what and
 how it went, medicines, a simulation's setting) is offered to the other: "Dana changed the job on 24 Dec. Changed: IV
 cannulation. Update yours?" with "Check and update ›", which opens their own entry with the change filled in, or
-"Leave mine as it is". Notes, guidelines, the lesson, what to learn and the crew position are each person's own: never
+"Leave mine as it is". Notes, quotes, guidelines, the lesson, what to learn and the crew position are each person's own: never
 offered, and never sent back to the writer. Taking the person off, or either deleting their entry, ends it.
 
 **A supervisor adding the job confirms what they supervised**: "Confirmed by Dana ✓" on the learner's entry, for as long
@@ -677,3 +682,6 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   removed before their phone read it. The database keeps it for them (`kept_debriefs`), a year at most, and forgets it once
   their app has it. Ends the gap SK-BU named.
 - Same tests, kept as they are: deleting a Job deletes it only for whoever deletes it; a debrief goes for both.
+- SK-BW (owner, 25 Dec 2026): "add a 'memorable quotes' section to the log a job form". Chosen from options: kept in the
+  account with the identifying-text check; shared with the job; folded, one box per quote with "Who said it"; read back in
+  the job and on a quotes page. Claude: on every entry type, and a quote alone does not make an entry, as with notes.

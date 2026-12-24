@@ -317,11 +317,23 @@ test('saving uploads the skills and medicines but keeps the patient on the phone
     'said in the box itself (SK-AS)',
   );
   typeInto($('[data-skills-text="lesson"]'), 'Pre-draw the adrenaline');
+  // Memorable quotes (SK-BW): folded, a first box on opening, who said it tapped on and off.
+  assert.equal($('[data-skills-text="quote"]'), null, 'folded at first');
+  await tap($('[data-action="skills-quotes-open"]'));
+  typeInto($('[data-skills-text="quote"]'), 'The bee started it');
+  await tap($('[data-action="skills-quote-by"][data-by="crew"]'));
+  await tap($('[data-action="skills-quote-by"][data-by="patient"]'));
+  await tap($('[data-action="skills-quote-add"]'));
+  const quoteBoxes = $$('[data-skills-text="quote"]');
+  assert.equal(quoteBoxes.length, 2);
+  assert.equal(quoteBoxes[0].value, 'The bee started it', 'kept when another is added');
+  assert.equal(dom.window.document.activeElement, quoteBoxes[1], 'ready to type');
   await tap($('[data-action="skills-save"]'));
   const savedScreen = $('.log-saved').textContent;
   assert.match(savedScreen, /Entry saved\s*Job, .*It’s in your Skills\./, 'said in full (SK-BV)');
   assert.match(savedScreen, /IO accessYou did it \(2 attempts/);
   assert.match(savedScreen, /Anaphylaxis/);
+  assert.match(savedScreen, /1 memorable quote/, 'the empty box is left out');
   assert.match(savedScreen, /2 for Learn next/);
   assert.ok($('[data-action="skills-check"]'), 'a mentor can be asked straight away');
   await tap($('[data-action="skills-saved-change"]'));
@@ -346,6 +358,7 @@ test('saving uploads the skills and medicines but keeps the patient on the phone
   assert.equal(record.meds[0].dose, undefined, 'no dose (SK-AN)');
   assert.equal(record.notes, 'Crew swap halfway', 'Additional notes sync (SK-AJ)');
   assert.equal(record.lesson, 'Pre-draw the adrenaline', 'the lesson for the team syncs');
+  assert.deepEqual(record.quotes, [{ text: 'The bee started it', by: 'patient' }]);
   assert.doesNotMatch(stored[id].n, /Bee sting|statusScene|child/);
   const onPhone = JSON.parse(localStorage.getItem(SKILL_PATIENTS_KEY));
   assert.equal(onPhone[ALEX.userId][id].complaint, 'Bee sting');
@@ -356,6 +369,19 @@ test('saving uploads the skills and medicines but keeps the patient on the phone
   );
   const queue = stored['review-queue'] && stored['review-queue'].n;
   assert.ok(queue.includes('cpg-3-14') && queue.includes('cpg-1-9'), 'both go to Learn next');
+});
+
+test('the Memorable quotes page lists every quote and opens its entry (SK-BW)', async () => {
+  const row = $('.skills-menu-row[href="#skills/quotes"]');
+  assert.match(row.textContent, /Memorable quotes\s*1 quote/);
+  location.hash = 'skills/quotes';
+  await sleep(40);
+  assert.match($('.skills-list').textContent, /“The bee started it”Patient · .* · Job/);
+  await tap($('.skills-list .skills-entry'));
+  await sleep(40);
+  assert.equal($('[data-skills-text="quote"]').value, 'The bee started it', 'open, as it has one');
+  location.hash = 'skills';
+  await sleep(40);
 });
 
 test('the Skills home: next up, recent entries and the menu, no totals (SK-AI, SK-AJ)', async () => {

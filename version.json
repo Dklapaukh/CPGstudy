@@ -173,6 +173,7 @@
     "src/views/settingsView.js",
     "src/views/signupView.js",
     "src/views/skillsPickerView.js",
+    "src/views/skillsQuotesView.js",
     "src/views/skillsSavedView.js",
     "src/views/skillsView.js",
     "src/views/sortDrag.js",

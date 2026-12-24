@@ -45,6 +45,7 @@ const kims = (changes) => ({
   guidelines: [{ id: 'cpg-3-14', deviated: false, why: 'private why' }],
   learn: ['cpg-1-9'],
   notes: 'private notes',
+  quotes: [{ text: 'private quote', by: 'crew' }],
   lesson: 'private lesson',
   ...changes,
 });

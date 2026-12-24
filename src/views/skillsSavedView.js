@@ -75,6 +75,7 @@ function noteRows(entry) {
     (entry.debriefNotes || []).length ? 'debrief notes' : '',
     entry.notes ? 'additional notes' : '',
     entry.lesson ? 'a lesson for the team' : '',
+    (entry.quotes || []).length ? plural(entry.quotes.length, 'memorable quote') : '',
   ].filter(Boolean);
   const text = parts.join(', ');
   return text ? [text[0].toUpperCase() + text.slice(1)] : [];

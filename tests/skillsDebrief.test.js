@@ -346,6 +346,8 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   assert.match($('.skills-basics-section').textContent, /Saved for both of you/);
   typeInto($('[data-skills-text="debrief-note"]'), 'Fall at home');
   typeInto($('[data-skills-text="notes"]'), 'Good handover');
+  await tap($('[data-action="skills-quotes-open"]'));
+  typeInto($('[data-skills-text="quote"]'), 'I bounced');
   // Not shared, then shared again: a plain Job between, and what was typed stays.
   await tap($('[data-action="skills-debriefing"]'), 60);
   assert.match($('.skills-basics-section').textContent, /asked to add it/, 'a plain Job again');
@@ -364,6 +366,7 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   assert.equal(posted.mentor_id, DANA);
   assert.deepEqual(posted.body.notes, [{ heading: 'What happened', text: 'Fall at home' }]);
   assert.equal(posted.body.log.notes, 'Good handover', 'Additional notes are kept beside it');
+  assert.deepEqual(posted.body.log.quotes, [{ text: 'I bounced' }], 'and quotes (SK-BW)');
   assert.deepEqual(shareRequests, [], 'straight into both logs, not offered as well');
   assert.ok($('.skills-home'), 'back on the Skills home');
   assert.match($('.skills-entry').textContent, /Debrief with Dana/);

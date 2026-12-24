@@ -31,6 +31,8 @@ import {
   matchingEntries,
   parseLogSettings,
   logSettingsNote,
+  cleanQuotes,
+  quoteInWords,
 } from '../src/skillsLog.js';
 import {
   SKILL_LOG_ENTRY_PREFIX,
@@ -134,6 +136,25 @@ test('Additional notes sync trimmed and cut, and are left out when empty (SK-AJ)
   assert.equal(syncedRecord(draftWith({ notes: 'x'.repeat(1500) })).notes.length, 1000);
   assert.equal('notes' in syncedRecord(draftWith({ notes: '   ' })), false);
   assert.equal('notes' in syncedRecord(draftWith({})), false);
+});
+
+test('Memorable quotes keep their words and a known speaker, at most five (SK-BW)', () => {
+  const quotes = [
+    { text: '  I only came for the biscuits ', by: 'patient' },
+    { text: ' ', by: 'crew' },
+    { text: 'x'.repeat(300), by: 'the Queen' },
+    null,
+  ];
+  const kept = syncedRecord(draftWith({ quotes })).quotes;
+  assert.deepEqual(kept[0], { text: 'I only came for the biscuits', by: 'patient' });
+  assert.deepEqual(kept[1], { text: 'x'.repeat(200) });
+  assert.equal(kept.length, 2, 'an empty one is left out');
+  assert.equal(cleanQuotes(Array(9).fill({ text: 'Hi' })).length, 5);
+  assert.equal('quotes' in syncedRecord(draftWith({ quotes: [{ text: '', by: '' }] })), false);
+  assert.deepEqual(quoteInWords({ text: '"Hello"', by: 'crew' }), {
+    words: '“Hello”',
+    speaker: 'Crew',
+  });
 });
 
 test('free text is cut, and a skill not on the list is kept by name', () => {

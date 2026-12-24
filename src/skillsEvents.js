@@ -109,6 +109,7 @@ import {
   ENTRY_CHANGED_QUESTION,
   DEBRIEF_DELETE_QUESTION,
   MESSAGES,
+  MAX_ENTRY_QUOTES,
 } from './constants.js';
 
 // Where a debrief's form leads once saved or left: Mentoring's Debriefs (SK-AK).
@@ -480,6 +481,9 @@ function toggleSkill(draft, button) {
   else addSkill({ id: button.dataset.skill });
 }
 
+/** A quote's empty box (SK-BW). */
+const newQuote = () => ({ text: '', by: '' });
+
 /** Sets a patient field from a chip; tapping the chosen one again clears it. */
 function setPatientField(draft, button) {
   const { field, value } = button.dataset;
@@ -492,6 +496,7 @@ const typedTexts = (draft) => [
   draft.patient.complaint,
   draft.notes,
   draft.lesson,
+  ...(draft.quotes || []).map((quote) => quote.text),
   ...draft.skills.map((item) => `${item.complication || ''} ${item.id ? '' : item.name}`),
   ...draft.meds.map((medicine) => (medicine.card ? '' : medicine.medicine)),
   ...Object.values(draft.flags).map((flags) => flags.why || ''),
@@ -821,6 +826,26 @@ export const skillsClickActions = {
     draft.debriefOpen = !draft.debriefOpen;
   }),
   'skills-debriefing': toggleDebriefing,
+  // Memorable quotes (SK-BW): opening the section with none in it starts the first.
+  'skills-quotes-open': changeDraft((draft) => {
+    draft.quotesOpen = !draft.quotesOpen;
+    if (draft.quotesOpen && !(draft.quotes || []).length) draft.quotes = [newQuote()];
+  }),
+  'skills-quote-add': (button) => {
+    changeDraft((draft) => {
+      const quotes = draft.quotes || [];
+      if (quotes.length < MAX_ENTRY_QUOTES) draft.quotes = [...quotes, newQuote()];
+    })(button);
+    const boxes = document.querySelectorAll('[data-skills-text="quote"]');
+    if (boxes.length) boxes[boxes.length - 1].focus();
+  },
+  'skills-quote-by': changeDraft((draft, button) => {
+    const quote = draft.quotes[Number(button.dataset.index)];
+    quote.by = quote.by === button.dataset.by ? '' : button.dataset.by;
+  }),
+  'skills-quote-remove': changeDraft((draft, button) => {
+    draft.quotes.splice(Number(button.dataset.index), 1);
+  }),
   'skills-check': askMentor,
   'skills-check-send': (button) => sendCheck(button.dataset.mentor),
   'skills-stats': changeTable((button) => {
@@ -982,6 +1007,7 @@ export function skillsInput(target) {
   if (field === 'complaint') draft.patient.complaint = target.value;
   if (field === 'notes') draft.notes = target.value;
   if (field === 'lesson') draft.lesson = target.value;
+  if (field === 'quote') draft.quotes[index].text = target.value;
   if (field === 'debrief-note') draft.debriefNotes[index].text = target.value;
   if (field === 'complication') draft.skills[index].complication = target.value;
   if (field === 'medicine-note') typeMedicineNote(index, target.value);
