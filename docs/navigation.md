@@ -2,31 +2,36 @@
 
 The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
 
-- A bottom tab bar, Guidelines · Activities, each with an icon and a label; the current tab has
-  a tinted pill and `aria-current`. Skills joins it with the skills tracker (feature 30).
-- The two tab homes share the top bar: "CPG Study" over "EAS Clinical Practice Guidelines" on
+- A bottom tab bar, Guidelines · Activities · Skills · Mentoring, each with an icon and a label;
+  the current tab has a tinted pill and `aria-current`. Skills (`#skills`) is the skills log and
+  tracker (feature 30, `docs/skills-log.md`); its entry form hides the tab bar while open.
+- The two tab homes share the top bar: "Up to Scratch" over "EAS Clinical Practice Guidelines" on
   the left, the streak rat and Settings on the right.
-- Guidelines (`#`, `src/views/listView.js`): the progress card (rings, random guideline, a To
-  learn row with "n of 5"), filters, search and the sections.
+- Mentoring (`#mentoring`, its sections `#mentoring/<section>`, `src/mentoring/screen.js`): the
+  mentoring space, a page of its own until MS-AH (`docs/mentoring.md`).
+- Guidelines (`#`, `src/views/listView.js`): the progress card (rings, random guideline, a Learn
+  next row with "n of 10"), filters, search and the sections.
 - Activities (`#activities`, `src/views/activitiesView.js`): one row per quiz with a short line
   under its name (the Medicines quiz's says how many cards are waiting today), in the order
-  Medicines quiz, Guideline quiz, Pick the guideline, Medicine test, Scenarios.
+  Medicines quiz, Medicine test, Draw up the dose, Guideline quiz, Pick the guideline, Verbal scenarios, under the
+  Guideline of the day card (`docs/guideline-of-the-day.md`) while it is not done.
 - "Today's study" (`src/todayStudy.js`) is a green button above them that names its pick and
   starts it: the Medicines quiz (a session starts at once) while cards wait today; then a
   guideline quiz for each Learn next guideline not ticked off and not played today; then a
-  random guideline not played today, the same one all day until it is played. Scenarios are
+  random guideline not played today, the same one all day until it is played. Verbal scenarios are
   left out (they need a mentor). If every guideline was played today it reads "Today's study
   done ✓". Anonymised jobs and "Add a job you went to"
   follow once both addresses in `src/constants.js` are real (`addressesAreReal`).
 - The tab bar shows on both homes, guideline pages (Guidelines), Settings (the tab it was opened
   from, which its Back link returns to) and each activity's start or finish screen
   (Activities). It is hidden while a Medicines quiz session, guideline quiz play, Medicine test,
-  Pick the guideline round or a scenario is running.
+  Pick the guideline round or a verbal scenario is running.
 - Back from an activity goes to Activities; from a guideline quiz opened by "Quiz this
   guideline" it goes back to the guideline (as before).
 - Ending a round (`src/endCheck.js`, `src/views/endQuestion.js`): once a Guideline quiz,
   Medicine test or Pick the guideline round has an answer, End turns into "End now? This quiz /
-  test / round won't be saved." with Keep going and End; any other tap drops the question. The
+  test / round won't be saved." with Keep going and End; any other tap drops the question. "‹ Back" at the
+  top left and the phone's Back do just what End does (NV-T, `pressEnd` and `ROUNDS` in `src/events.js`). The
   Medicines quiz never asks (each rating is already saved), nor does a finished round.
 - A link to a screen (a guideline, an activity) opened on a first visit opens that screen in the
   demo, not the list (AC-A, `tests/firstVisitLink.test.js`).
@@ -51,7 +56,7 @@ Owner, 8 Dec 2026:
   hidden while `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
   placeholders.
 - NV-D: the Skills tab is hidden until the skills tracker (feature 30) is built, after the
-  Phase 2 consistency and clarity work.
+  Phase 2 consistency and clarity work. Built 17 Dec 2026 (on `dev`).
 - NV-E: the manager and editor pages stay separate pages.
 - NV-F: the streak rat stays in the top bar and the progress rings on Guidelines (to be
   confirmed with a mockup).
@@ -100,3 +105,21 @@ Owner, 10 Dec 2026:
   answers stay green; the tab bar and guideline pages keep their own colours. Replaces NV-B's order.
 - AC-A (Claude, 12 Dec 2026, from a whole-app check): a shared link opened on a new phone keeps
   its screen; the demo used to clear the address and show the list.
+
+Owner, 22 Dec 2026:
+
+- NV-R: the phone's Back takes the person "back to the previous screen", everywhere
+  (`src/screenTrail.js`). A "‹" link goes back rather than adding a step, so Back never returns to a
+  screen just left; Skills pages and Mentoring sections have their own addresses; Back closes a
+  search page, question box, comment panel or celebration first; during a round it is End (asking
+  first when there are answers). A web app cannot change the phone's Home button.
+- NV-S (replaced by NV-W): the app was the "Study and Skills Tracker".
+- NV-W (owner, 24 Dec 2026): the app is "Up to Scratch" (`APP_NAME`), under its icon too.
+
+Owner, 23 Dec 2026:
+
+- NV-T: "In the activities can we bring back a back button at the top left corner but make it use the same
+  conditions as the end activity button. The native back button should work the same". Replaces UR-T's empty
+  bar. Claude: it reads "‹ Back"; End's question is brought into view, as End sits at the foot of the
+  screen; a round opened from a guideline or Today's study now asks too on the phone's Back, which used to
+  leave at once; Back on the Medicines quiz's finish screen leaves it.

@@ -1,26 +1,33 @@
 /*
  * The Settings screen (#settings), in the "Clinical clean" look (SR-A, settingsGroup.js).
- * General, in this order: appearance; the practice level (ATP, PL-A, shared with the Medicines
+ * General, in this order: Get the app, until it is installed (feature 40); appearance; the practice level (ATP, PL-A, shared with the Medicines
  * quiz and Medicine test); how many days after
  * Complete a guideline is marked for review (a button showing the days, which opens a wheel
- * like the iPhone's, so scrolling the page never turns it); streak days off; the Guideline of the
- * day reminder (reminderView.js); mentors; links to
- * the staff pages for those with a role; the account or tracker last. Its Data tab (#stats)
- * shows the study stats (dataView.js); the streak days off group is in daysOffView.js.
+ * like the iPhone's, so scrolling the page never turns it); practice targets
+ * (skillsExtrasView.js); the Guideline of the day reminder (reminderView.js); mentors; links to
+ * the staff pages for those with a role; the account or tracker, with the roster, last. Its Data tab (#stats)
+ * shows the study stats (dataView.js); the roster group is in daysOffView.js.
  * The listeners are attached here, so this file is self-contained. Depends on state.js,
- * settingsState.js, theme.js, logic.js, dataView.js, daysOffView.js, reminderView.js,
- * mentorEvents.js,
+ * settingsState.js, theme.js, answerBy.js, logic.js, dataView.js, daysOffView.js, reminderView.js,
+ * mentorEvents.js, accountGroupView.js, supabaseAuth.js,
  * staffLinks.js and constants.js.
  */
 import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
 import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
-import { escapeHtml, initialsOf } from '../logic.js';
-import { aiNoticeHtml } from './templates.js';
+import { ANSWER_BY_CHOICES, getAnswerBy, saveAnswerBy } from '../answerBy.js';
+import { escapeHtml, initialsOf, plural } from '../logic.js';
+import { patientCount } from '../skillsLogState.js';
+import { aiNoticeHtml, privacyLinkHtml } from './templates.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
+import { settingsInstallHtml } from './getTheAppView.js';
+import { isAppInstalled, thisDevice } from '../installState.js';
 import { reminderHtml, attachReminder } from './reminderView.js';
-import { mentorsGroupHtml, loadMentorsOnce } from '../mentorEvents.js';
+import { targetsGroupHtml } from './skillsExtrasView.js';
+import { mentorsGroupHtml, loadMentorsOnce, mentorLinks, menteeLinks } from '../mentorEvents.js';
+import { hasPassword } from '../supabaseAuth.js';
+import { accountGroupsHtml, deleteMentoringText } from './accountGroupView.js';
 import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
@@ -52,8 +59,8 @@ const dayText = (days) => (days === 0 ? 'Off' : `${days} ${days === 1 ? 'day' : 
 /** The sentence under the wheel saying what the chosen days do. */
 function summaryText(days) {
   return days === 0
-    ? 'Complete guidelines stay Complete.'
-    : `Complete guidelines go back to Needs review ${dayText(days)} after they were marked.`;
+    ? 'Off: guidelines you mark Done stay Done.'
+    : `${dayText(days)} after you mark a guideline Done, it moves back to To revisit, so you know to read it again.`;
 }
 
 /** The scrolling wheel of day choices. */
@@ -82,7 +89,8 @@ function nameCardHtml(kind) {
 
 /**
  * Account, always open (SR-A): the name card, then its actions as rows. A Supabase account signs
- * out; any other tracker (the demo) can be switched.
+ * out; any other tracker (the demo) can be switched. The roster is here too, as it is about the
+ * person (SR-H).
  */
 function trackerGroupHtml() {
   const actions = state.isAccount
@@ -94,8 +102,46 @@ function trackerGroupHtml() {
   return settingsSectionHtml(
     'account',
     state.isAccount ? 'Account' : 'Tracker',
-    nameCardHtml(kind) + settingsCardHtml(actions),
+    nameCardHtml(kind) +
+      settingsCardHtml(daysOffHtml() + patientsGroupHtml() + accountHtml() + actions),
   );
+}
+
+/** The names of the account's mentors and mentees; none until they are read. */
+const partnerNames = () =>
+  [...(mentorLinks() || []), ...(menteeLinks() || [])].map(({ name }) => name);
+
+/** Change password, Download my data and Delete my account (F23), for an account. */
+const accountHtml = () =>
+  state.isAccount
+    ? accountGroupsHtml({ hasPassword: hasPassword(), partners: partnerNames() })
+    : '';
+
+// The group's title, by which it is found again to redraw it.
+const PATIENTS_GROUP = 'Patient details';
+
+/** "Patient details": how many jobs have them on this phone, and a button to clear them (F10). */
+function patientsGroupHtml() {
+  if (!state.isAccount) return '';
+  const count = patientCount();
+  const button = `<button class="settings-action settings-action--danger" type="button"
+    data-action="patients-clear">Clear patient details from this phone</button>`;
+  return settingsGroupHtml(
+    PATIENTS_GROUP,
+    `<p class="settings-hint" role="status">${
+      count
+        ? `This phone holds the patient details of ${plural(count, 'job')}. They are never sent anywhere, and they stay here after you sign out.`
+        : 'This phone holds no patient details.'
+    }</p>${count ? button : ''}`,
+    '',
+    { icon: 'shield', tint: 'blue', value: count ? String(count) : 'None' },
+  );
+}
+
+/** Redraws the Patient details group once they are cleared. */
+export function redrawPatients() {
+  const group = app.querySelector(`[aria-label="${PATIENTS_GROUP}"]`);
+  if (group) group.outerHTML = patientsGroupHtml();
 }
 
 /** The two tabs at the top: General (the settings) and Data (the stats). */
@@ -116,9 +162,9 @@ function reviewDaysHtml(days) {
         id="review-days-done">Done</button>`
     : '';
   return settingsGroupHtml(
-    'Revisit after Done',
-    `<div class="settings-row"><span id="review-days-label">Mark to revisit this long after
-      Done</span>
+    'Bring back Done guidelines',
+    `<div class="settings-row"><span id="review-days-label">Move a Done guideline back to To
+      revisit after</span>
       <button class="settings-switch-button" type="button" id="review-days-button"
         aria-expanded="${wheelOpen}" aria-controls="review-days-summary">${dayText(days)}</button>
       </div>${wheel}
@@ -163,10 +209,25 @@ function appearanceRowHtml([name, { label, choices }]) {
  * dropdowns, first in Study. Not data-setting, so a change here only saves (attachListeners).
  */
 function practiceLevelRowHtml() {
-  return `<label class="settings-row"><span>Practice level (ATP)</span>
+  return `<label class="settings-row"><span>ATP you’re studying to</span>
     <select class="settings-select settings-select--plain" id="settings-practice-level">${practiceLevelOptionsHtml(
       getQuizSettings().practiceLevel,
     )}</select></label>`;
+}
+
+/** "Answer by: Moving or Tapping" (DD-K), kept on this phone, with what each does. */
+function answerByRowHtml() {
+  const current = getAnswerBy();
+  const buttons = Object.entries(ANSWER_BY_CHOICES).map(
+    ([value, text]) => `<button class="settings-choice" type="button" data-answer-by="${value}"
+      aria-pressed="${value === current}">${text}</button>`,
+  );
+  return `<div><div class="settings-row"><span id="answer-by-label">Answer by</span>
+    <div class="settings-choices" role="group" aria-labelledby="answer-by-label"
+      aria-describedby="answer-by-hint">${buttons.join('')}</div></div>
+    <p class="settings-hint" id="answer-by-hint">For the Medicines quiz. Moving: drag the mountain up to say how
+      sure you are, then Missed it or Got it. Tapping: tap how sure you are, then Again, Hard, Good or
+      Easy.</p></div>`;
 }
 
 // Set by "Change daily amounts" on the Medicines quiz: the next Settings visit opens at Study.
@@ -185,22 +246,24 @@ function appearanceHtml() {
 }
 
 /**
- * The General tab, in this order: Appearance; Study (practice level, the Medicines quiz's daily
- * amounts, review after, roster, the reminder);
- * People (mentors, staff pages); then the account or tracker, and the AI notice (UR-R).
+ * The General tab, in this order: Appearance; Study (practice level, answer by, the Medicines quiz's
+ * daily amounts, bringing back Done guidelines, practice targets, the reminder);
+ * People (mentors, staff pages); then the account or tracker with the roster, and the AI notice (UR-R).
  */
 function generalHtml(days) {
   const study =
     practiceLevelRowHtml() +
+    answerByRowHtml() +
     dailyAmountRowsHtml(getQuizSettings()) +
     reviewDaysHtml(days) +
-    daysOffHtml() +
+    targetsGroupHtml() +
     reminderHtml();
   const people = mentorsGroupHtml() + staffLinksHtml();
-  return `${appearanceHtml()}
+  const install = isAppInstalled() ? '' : settingsInstallHtml(thisDevice());
+  return `${install}${appearanceHtml()}
     ${settingsSectionHtml('study', 'Study', settingsCardHtml(study))}
     ${settingsSectionHtml('people', 'People', settingsCardHtml(people, 'settings-people'))}
-    ${trackerGroupHtml()}${aiNoticeHtml()}`;
+    ${trackerGroupHtml()}${aiNoticeHtml()}${privacyLinkHtml()}`;
 }
 
 /**
@@ -240,6 +303,9 @@ function redrawStaffLinks() {
 export function redrawMentors() {
   const group = app.querySelector('[aria-label="Mentors"]');
   if (group) group.outerHTML = mentorsGroupHtml();
+  // Deleting the account must name them (F23), and they are read after Settings shows.
+  const line = app.querySelector('#delete-account-mentoring');
+  if (line) line.textContent = deleteMentoringText(partnerNames());
 }
 
 /** Tilts and fades the wheel's items away from the middle, like a drum turning. */
@@ -339,12 +405,23 @@ function toggleWheel() {
   else app.querySelector('#review-days-button').focus({ preventScroll: true });
 }
 
-/** Saves an appearance button's choice and moves the pressed state to it. */
-function chooseAppearance(button) {
-  setAppearance(button.dataset.appearance, button.dataset.value);
+/** Moves the pressed state of a row of buttons to the one chosen. */
+function showPressed(button) {
   for (const other of button.parentElement.children) {
     other.setAttribute('aria-pressed', String(other === button));
   }
+}
+
+/** Saves an appearance button's choice and shows it pressed. */
+function chooseAppearance(button) {
+  setAppearance(button.dataset.appearance, button.dataset.value);
+  showPressed(button);
+}
+
+/** Saves the "Answer by" choice and shows it pressed. */
+function chooseAnswerBy(button) {
+  saveAnswerBy(button.dataset.answerBy);
+  showPressed(button);
 }
 
 /** Connects the appearance buttons and dropdown, the practice level and the wheel. */
@@ -357,6 +434,9 @@ function attachListeners(startDays) {
     } else {
       control.addEventListener('click', () => chooseAppearance(control));
     }
+  }
+  for (const button of app.querySelectorAll('[data-answer-by]')) {
+    button.addEventListener('click', () => chooseAnswerBy(button));
   }
   const level = app.querySelector('#settings-practice-level');
   level.addEventListener('change', () => saveQuizSetting('practiceLevel', level.value));

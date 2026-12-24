@@ -4,22 +4,62 @@
  * Google sign-in (feature 25) that has just come back.
  * Depends on every other file in src/.
  */
-import { state, restoreSession, hasSignedInBefore } from './state.js';
+import {
+  state,
+  restoreSession,
+  hasSignedInBefore,
+  takeOtherWindowsWork,
+  saveSession,
+} from './state.js';
+import { listenForFullPhone, isPhoneFull, tryKeepingAgain } from './phoneStorage.js';
+import { ignoreSecondTaps } from './doubleTap.js';
+import { drawSaveWarning } from './saveWarning.js';
+import { keepDrafts } from './keptDrafts.js';
 import { setSyncHandlers, syncNow, updateSyncStatus } from './sync.js';
 import { attachEventListeners } from './events.js';
-import { route, showLogin, openDemo, signOut, refreshScreen } from './navigation.js';
+import {
+  route,
+  showLogin,
+  openDemo,
+  signOut,
+  refreshScreen,
+  redrawAfterDebriefs,
+  redrawMentoringNews,
+  openPhoneData,
+  takeSignInMessage,
+} from './navigation.js';
 import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
+import { guidelineOfDayNumber } from './guidelineOfDay.js';
+import { keepFocus } from './keepFocus.js';
+import { warnWhenBoxIsFull } from './textLimit.js';
 import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
 import { loadMentorsOnce } from './mentorEvents.js';
-import { refreshTabBar } from './views/tabBar.js';
+import { startGetTheApp, openSignupLink } from './getTheApp.js';
+import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
+import { syncDebriefs, debriefsNeedingPatient } from './debriefState.js';
+import { syncSharedJobs, waitingJobs } from './sharedJobsState.js';
+import { setSkillsNews } from './views/tabBar.js';
 import {
   SCREEN,
   BACKGROUND_SYNC_INTERVAL_MS,
   IS_PREVIEW,
   SERVICE_WORKER_FILE,
+  SIGNUP_QUERY,
+  STORAGE_KEY,
+  MESSAGES,
 } from './constants.js';
+
+let shownDay = guidelineOfDayNumber(Date.now());
+
+/** Draws the screen afresh when a new day has begun since it was drawn, as overnight (F39). */
+function redrawOnNewDay() {
+  const day = guidelineOfDayNumber(Date.now());
+  if (day === shownDay) return;
+  shownDay = day;
+  refreshScreen();
+}
 
 /** Starts the app: appearance, sync, listeners, then the first screen. */
 function startApp() {
@@ -29,15 +69,31 @@ function startApp() {
     document.documentElement.classList.add('is-preview');
   }
   applyTheme();
-  setSyncHandlers({ refreshScreen, signOut });
+  setSyncHandlers({ refreshScreen, signOut, jobReplaced });
+  listenForFullPhone(drawSaveWarning);
+  // The Skills tab's dot: a debrief waiting for this person's patient details (SK-AK), or a job
+  // someone logged with them waiting to be added (owner, 21 Dec 2026).
+  setSkillsNews(() => debriefsNeedingPatient().length > 0 || waitingJobs().length > 0);
+  ignoreSecondTaps(document); // first, so nothing else hears them
   attachEventListeners();
+  startGetTheApp();
   listenForPasswordToggles();
+  warnWhenBoxIsFull(document);
+  keepFocus(document.getElementById('app'), document.getElementById('announcer'));
 
   document.addEventListener('visibilitychange', () => {
+    keepDrafts(); // the phone may close a hidden app without warning
     if (document.hidden) return;
+    redrawOnNewDay();
     syncNow();
     checkForUpdate();
+    if (state.screen === SCREEN.TRACKER) {
+      syncDebriefs(redrawAfterDebriefs); // SK-AK
+      syncSharedJobs(redrawAfterDebriefs); // jobs logged with this person
+      rereadMentoring(); // the other person's changes, while the space is showing (MS-Z)
+    }
   });
+  window.addEventListener('pagehide', keepDrafts);
   window.addEventListener('pageshow', () => {
     syncNow();
     checkForUpdate();
@@ -45,16 +101,39 @@ function startApp() {
   window.addEventListener('online', () => {
     state.lastSyncFailed = false;
     syncNow();
+    if (state.screen === SCREEN.TRACKER) syncSharedJobs(redrawAfterDebriefs); // offers that waited (F35)
   });
   window.addEventListener('offline', updateSyncStatus);
+  window.addEventListener('storage', followOtherWindow);
   setInterval(() => {
-    if (!document.hidden) syncNow();
+    if (document.hidden) return;
+    if (isPhoneFull()) {
+      saveSession();
+      tryKeepingAgain();
+    }
+    redrawOnNewDay();
+    syncNow();
   }, BACKGROUND_SYNC_INTERVAL_MS);
 
   recordLoadedContent();
   openFirstScreen();
   checkForUpdate();
   registerServiceWorker();
+}
+
+/**
+ * Another window of the app saved the tracker (F13): its edits join this window's at once. When
+ * it signed out instead, a sync finds that out and this window signs out too.
+ */
+function followOtherWindow(event) {
+  if (event.key !== STORAGE_KEY || state.screen !== SCREEN.TRACKER || !state.isAccount) return;
+  if (event.newValue === null) syncNow();
+  else if (takeOtherWindowsWork()) refreshScreen();
+}
+
+/** A job changed on two phones cannot be joined: the Skills home says the newest was kept (F33). */
+function jobReplaced() {
+  state.skillsMessage = MESSAGES.JOB_REPLACED;
 }
 
 /**
@@ -72,16 +151,26 @@ function registerServiceWorker() {
 function openFirstScreen() {
   if (startWithSupabase()) return;
   restoreSession();
+  // A crewmate's sign-up link (owner, 21 Dec 2026), also on a phone that has only seen the demo.
+  if (!state.isAccount && new URLSearchParams(location.search).has(SIGNUP_QUERY)) {
+    if (state.screen === SCREEN.TRACKER) route();
+    openSignupLink();
+    return;
+  }
   if (state.screen === SCREEN.TRACKER) {
+    openPhoneData();
     route();
     syncNow();
     // Read the mentor links on every opening, not only at sign-in, so the Mentoring tab's dot
-    // shows after a reload or on coming back from the mentoring page (feature 31).
-    loadMentorsOnce(refreshTabBar);
+    // shows after a reload (feature 31).
+    loadMentorsOnce(redrawMentoringNews);
+    syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log (SK-AK)
+    syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
+    readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
   } else if (hasSignedInBefore()) {
-    showLogin();
+    showLogin(takeSignInMessage());
   } else {
-    openDemo(true); // first visit: the demo tracker, with its Make an account button, on any linked screen
+    openDemo(true); // first visit: the demo tracker, with its Get the app button, on any linked screen
   }
 }
 

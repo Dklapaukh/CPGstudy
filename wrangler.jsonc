@@ -1,0 +1,16 @@
+{
+  // Hosting on Cloudflare (docs/hosting.md): the folder made by scripts/build-site.js, as it is.
+  // `preview` is the copy from the `dev` branch, at its own address with its own saved data.
+  "name": "study-app",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site", "not_found_handling": "none" },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "uptoscratch.org.nz", "custom_domain": true }],
+  "env": {
+    "preview": {
+      "name": "study-app-preview",
+      "routes": [{ "pattern": "preview.uptoscratch.org.nz", "custom_domain": true }],
+    },
+  },
+}

@@ -1,20 +1,23 @@
 /*
- * Moves between screens: sign in, sign out, the two tab homes (Guidelines and Activities), the
- * guideline pages and the activities.
+ * Moves between screens: sign in, sign out, the tab homes (Guidelines, Activities, Skills and
+ * Mentoring), the guideline pages and the activities.
  * Depends on state.js, sync.js, guidelines.js and the screen files in views/.
  */
 import {
   state,
+  resetState,
   saveSession,
   clearSavedSession,
+  savedSessionData,
   markSignedInBefore,
   keepUnsentChanges,
   takeUnsentChanges,
 } from './state.js';
 import { guidelines } from './guidelines.js';
-import { mergeRemoteEntries } from './logic.js';
+import { mergeRemote } from './entryMerge.js';
+import { serverNow } from './clock.js';
 import { pendingCount, syncNow } from './sync.js';
-import { signOutOfSupabase, savedAuthSession } from './supabaseAuth.js';
+import { signOutOfSupabase, savedAuthSession, forgetAuthSession } from './supabaseAuth.js';
 import { renderSignIn } from './views/loginView.js';
 import { renderSignup } from './views/signupView.js';
 import { isDemoTracker, isDemoLabel } from './streakState.js';
@@ -27,15 +30,33 @@ import {
 } from './views/detailView.js';
 import { renderQueueScreen, refreshQueueViews } from './views/queueView.js';
 import { renderActivities } from './views/activitiesView.js';
+import { renderSkills, renderSkillForm, dropShownMessage } from './views/skillsView.js';
+import { skillsPageOf, isSkillsShowing } from './views/skillsHomeView.js';
+import { startDraft, forgetEmptiedPatients } from './skillsLogState.js';
+import { keepDrafts, restoreDrafts } from './keptDrafts.js';
+import { askToKeepStorage, keepOnPhone, keptObject } from './phoneStorage.js';
+import { loadSkillChecksOnce, openDebriefScreen } from './skillsEvents.js';
+import { syncDebriefs } from './debriefState.js';
+import { syncSharedJobs } from './sharedJobsState.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
+import { renderDrawUpScreen } from './views/drawUpView.js';
 import { renderSettingsScreen } from './views/settingsView.js';
 import { refreshTabBar } from './views/tabBar.js';
-import { loadMentorsOnce, mentoringTabHref } from './mentorEvents.js';
+import { loadMentorsOnce } from './mentorEvents.js';
+import {
+  openMentoring,
+  forgetMentoring,
+  readMentoringAhead,
+  isMentoringShowing,
+  refreshMentoring,
+} from './mentoring/screen.js';
+import { isMentoringAddress } from './mentoring/address.js';
 import { renderMentoringDemo } from './views/mentoringDemoView.js';
 import { renderScenarioList, renderScenario, scenarioFromHash } from './views/scenarioView.js';
+import { openWriteScenario, refreshCustomScenariosOnList } from './customScenarioEvents.js';
 import { applyAutoReview } from './settingsState.js';
 import { markGuidelineSeen } from './updateState.js';
 import {
@@ -46,24 +67,40 @@ import {
   GUIDELINE_QUIZ_HASH,
   SORT_QUIZ_HASH,
   MEDICINE_TEST_HASH,
+  DRAW_UP_HASH,
   SETTINGS_HASH,
   STATS_HASH,
   SCENARIOS_HASH,
+  WRITE_SCENARIO_HASH,
   ACTIVITIES_HASH,
-  MENTORING_DEMO_HASH,
+  SKILLS_HASH,
+  SKILL_LOG_HASH,
+  SKILLS_DEBRIEF_HASH,
   TAB,
   DEMO_TRACKER_LABEL,
   RUN_FOR_MARKER,
-  FROM_QUERY,
+  SIGN_IN_MESSAGE_KEY,
+  SIGNUP_QUERY,
+  SKILL_PATIENTS_KEY,
+  DRAFTS_KEY,
+  SHARED_OUTBOX_KEY,
+  UNSENT_BY_ACCOUNT_KEY,
+  CUSTOM_SCENARIOS_KEY,
+  MENTORING_SEEN_KEY_PREFIX,
 } from './constants.js';
 import { askFirst } from './askFirst.js';
+import { noteScreen, openLayer, forgetLayers } from './screenTrail.js';
 
 const app = document.getElementById('app');
 
-/** Removes the # part of the address without adding a history step. */
+/**
+ * Removes the # part of the address, and a sign-up link's ?signup now it has been followed, without
+ * adding a history step.
+ */
 function clearHash() {
+  const isLink = new URLSearchParams(location.search).has(SIGNUP_QUERY);
   try {
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState(history.state, '', location.pathname + (isLink ? '' : location.search));
   } catch {
     // Some browsers refuse this (for example a sandboxed page). The address just keeps its #.
   }
@@ -82,6 +119,15 @@ export function showLogin(message, typedValue) {
   if (message) window.scrollTo(0, 0); // the message is at the top; on a phone it can be off screen
 }
 
+// The sign-in and Make an account screens have no address: a layer over the open tracker (the demo).
+export const SIGN_IN_LAYER = 'sign-in';
+
+/** Shows sign-in, Make an account or Get the app over the open tracker; Back calls `goBack`. */
+export function showOverTracker(show, goBack = returnToTracker) {
+  if (state.trackerKey) openLayer(SIGN_IN_LAYER, goBack);
+  show();
+}
+
 /** Goes back from the sign-in screen to the tracker (the demo) that is still open. */
 export function returnToTracker() {
   if (!state.trackerKey) return;
@@ -89,6 +135,13 @@ export function returnToTracker() {
   clearHash();
   route();
   syncNow(); // edits made before switching were paused while the sign-in screen showed
+}
+
+/** Goes back from the Get the app screen to the screen it was opened from (Settings). */
+export function returnToScreen() {
+  state.screen = SCREEN.TRACKER;
+  route();
+  syncNow();
 }
 
 /**
@@ -107,18 +160,11 @@ export async function leaveOpenTracker() {
 
 /** Forgets the open tracker and everything loaded for it. */
 function clearOpenTracker() {
-  clearTimeout(state.syncTimer);
-  state.trackerKey = '';
-  state.isAccount = false;
-  state.accountSetup = null;
-  state.label = '';
-  state.entries = {};
-  state.pendingChanges = {};
-  state.currentGuideline = null;
-  state.quiz = null;
-  state.guidelineQuiz = null;
-  state.sortQuiz = null;
-  state.medicineTest = null;
+  // Another window may have signed in to an account since: its unsent work is set aside (T11).
+  const saved = savedSessionData();
+  if (saved && saved.a && saved.c !== state.trackerKey) keepUnsentChanges(saved.c, saved.p);
+  resetState();
+  forgetMentoring();
   clearSavedSession();
 }
 
@@ -174,30 +220,27 @@ function takeRunFor(address) {
   const [id, mentee] = address.split(RUN_FOR_MARKER);
   if (mentee === undefined) return id;
   state.runFor = { scenarioHash: id, mentee };
-  history.replaceState(null, '', `${location.pathname}${location.search}#${id}`);
+  history.replaceState(history.state, '', `${location.pathname}${location.search}#${id}`);
   return id;
 }
 
-/**
- * Settings opened from the mentoring page (?from=mentoring#settings) leads back to it: Mentoring
- * becomes the tab home, and the address is tidied so later visits lead home as usual.
- */
-function takeFromMentoring() {
-  const params = new URLSearchParams(location.search);
-  if (params.get(FROM_QUERY) !== TAB.MENTORING) return;
-  state.homeTab = TAB.MENTORING;
-  history.replaceState(null, '', `${location.pathname}${location.hash}`);
-}
+// The tab homes: opening one ends a run meant for a mentee, so the same scenario opened later from
+// Activities is not saved to them by surprise.
+const isTabHome = (id) =>
+  !id || id === ACTIVITIES_HASH || id === SKILLS_HASH || isMentoringAddress(id);
 
 /** Shows the list or the guideline named in the web address. */
 export function route() {
   if (state.screen !== SCREEN.TRACKER) return;
+  keepDrafts(); // a form just saved or cancelled is forgotten
+  dropShownMessage();
   applyAutoReview(); // Complete guidelines past the "mark for review after" days
-  takeFromMentoring();
   const id = takeRunFor(location.hash.slice(1));
+  noteScreen();
   const index = guidelines.findIndex((guideline) => guideline.id === id);
   const scenario = scenarioFromHash(id);
   keepScenarioReturn(id, scenario);
+  if (isTabHome(id)) state.runFor = null;
   if (index < 0 && id && app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
   if (index >= 0) {
     // Remember where the list was scrolled to, so Back returns to the same place.
@@ -210,6 +253,25 @@ export function route() {
     state.homeTab = TAB.ACTIVITIES;
     renderActivities();
     window.scrollTo(0, 0);
+  } else if (id === SKILLS_HASH || id.startsWith(`${SKILLS_HASH}/`)) {
+    state.homeTab = TAB.SKILLS;
+    if (app.querySelector('.skills-home')) state.skillsHomeScroll = window.scrollY;
+    state.skillsPage = skillsPageOf(id);
+    state.skillsShowAll = false;
+    renderSkills();
+    loadSkillChecksOnce(); // which entries a mentor confirmed (SK-AE)
+    syncDebriefs(redrawAfterDebriefs); // debriefs written by the other person (SK-AK)
+    syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
+    // Back from an item or a page returns to the same place on the home.
+    window.scrollTo(0, state.skillsPage ? 0 : state.skillsHomeScroll);
+    if (!state.skillsPage) state.skillsHomeScroll = 0;
+  } else if (id.startsWith(`${SKILLS_DEBRIEF_HASH}/`)) {
+    openDebriefScreen(id); // a debrief opened from Mentoring (SK-AK)
+    window.scrollTo(0, 0);
+  } else if (id === SKILL_LOG_HASH) {
+    // A form opened by its address alone (a reload, a shared link) starts a new entry.
+    if (!state.skillDraft) startDraft();
+    renderSkillForm();
   } else if (id === QUEUE_HASH) {
     renderQueueScreen();
   } else if (id === QUIZ_HASH) {
@@ -222,14 +284,24 @@ export function route() {
   } else if (id === MEDICINE_TEST_HASH) {
     renderMedicineTestScreen();
     window.scrollTo(0, 0);
+  } else if (id === DRAW_UP_HASH) {
+    renderDrawUpScreen();
+    window.scrollTo(0, 0);
+  } else if (id === WRITE_SCENARIO_HASH) {
+    openWriteScenario(); // Write your own (CS-A)
+    window.scrollTo(0, 0);
   } else if (id === SCENARIOS_HASH || scenario) {
     if (scenario) renderScenario(scenario);
-    else renderScenarioList();
+    else {
+      renderScenarioList();
+      refreshCustomScenariosOnList(); // custom scenarios written or run elsewhere (CS-A)
+    }
     window.scrollTo(0, 0);
-  } else if (id === MENTORING_DEMO_HASH) {
-    // The demo's Mentoring tab (MS-AF); an account has the mentoring space instead.
-    if (state.isAccount) location.replace(mentoringTabHref());
-    else renderMentoringDemo();
+  } else if (isMentoringAddress(id)) {
+    if (state.isAccount) {
+      state.homeTab = TAB.MENTORING;
+      openMentoring(id);
+    } else renderMentoringDemo(); // mentoring needs an account (MS-AF)
     window.scrollTo(0, 0);
   } else if (id === SORT_QUIZ_HASH) {
     renderSortQuizScreen();
@@ -245,17 +317,12 @@ export function route() {
 
 /** Loads a tracker (or a Supabase account) into the state and saves it, without showing it. */
 function loadTracker(key, label, remoteEntries, isAccount) {
+  resetState();
   state.trackerKey = key;
   state.isAccount = isAccount;
   state.label = label || '';
   if (!isDemoLabel(state.label) || isAccount) markSignedInBefore();
-  state.entries = mergeRemoteEntries({}, remoteEntries || {}).entries;
-  state.quiz = null;
-  state.guidelineQuiz = null;
-  state.sortQuiz = null;
-  state.medicineTest = null;
-  state.pendingChanges = {};
-  state.fullSyncDone = false;
+  state.entries = mergeRemote({}, {}, remoteEntries || {}, 0).entries;
   saveSession();
 }
 
@@ -272,15 +339,29 @@ function beginDemoSession(keepAddress) {
 export function loadAccount(userId, name, entries) {
   loadTracker(userId, name, entries, true);
   restoreUnsentChanges(userId);
+  openPhoneData();
 }
 
-/** Queues again what was set aside for this account, unless the database has something newer. */
+/**
+ * What this phone keeps for the open account, looked at when its tracker opens: half-written forms
+ * come back (F11), patient details of deleted entries go (F10), and the phone is asked to
+ * protect it all (F12).
+ */
+export function openPhoneData() {
+  if (!state.isAccount) return;
+  restoreDrafts();
+  forgetEmptiedPatients();
+  askToKeepStorage();
+}
+
+/** Queues again what was set aside for this account, joined with what the database has now. */
 function restoreUnsentChanges(userId) {
-  Object.entries(takeUnsentChanges(userId)).forEach(([id, change]) => {
-    if (state.entries[id] && state.entries[id].t >= change.t) return;
-    state.entries[id] = change;
-    state.pendingChanges[id] = { ...change };
-  });
+  const waiting = takeUnsentChanges(userId);
+  const own = Object.fromEntries(
+    Object.entries(waiting).map(([id, { s, n, t }]) => [id, { s, n, t }]),
+  );
+  const merged = mergeRemote(own, waiting, state.entries, serverNow());
+  Object.assign(state, { entries: merged.entries, pendingChanges: merged.pending });
   saveSession();
 }
 
@@ -291,12 +372,36 @@ function restoreUnsentChanges(userId) {
 export function enterTracker(keepAddress = false) {
   state.accountSetup = null;
   state.screen = SCREEN.TRACKER;
+  forgetLayers(); // the sign-in screen's
   state.syncInProgress = false;
   state.lastSyncFailed = false;
   if (!keepAddress) clearHash();
   route();
   syncNow();
-  loadMentorsOnce(refreshTabBar); // the Mentoring tab's dot, when the other person changed something
+  loadMentorsOnce(redrawMentoringNews); // the Mentoring tab's dot, when the other person changed something
+  syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log, and the Skills tab's dot (SK-AK)
+  syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person, and the dot
+  readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
+}
+
+/** Once the mentor links and any farewell copies are read (F23): the tab's dot, and Mentoring if open. */
+export function redrawMentoringNews() {
+  if (state.screen !== SCREEN.TRACKER) return;
+  if (isMentoringShowing()) refreshMentoring();
+  refreshTabBar();
+}
+
+/** After the debriefs are read (SK-AK): the Skills home again if it shows, else the tab bar. */
+export function redrawAfterDebriefs() {
+  if (state.screen !== SCREEN.TRACKER) return;
+  if (isSkillsShowing()) renderSkills();
+  else refreshTabBar();
+}
+
+/** Sets the open account's unsent edits aside; a full phone first drops the saved tracker they are in. */
+function setUnsentAside() {
+  const keep = () => keepUnsentChanges(state.trackerKey, state.pendingChanges);
+  return keep() || (clearSavedSession() && keep());
 }
 
 /**
@@ -306,34 +411,104 @@ export function enterTracker(keepAddress = false) {
 export async function signOut(message) {
   const unsent = pendingCount() > 0 && !isDemoTracker();
   if (!message && unsent && !(await askFirst(MESSAGES.UNSENT_CHANGES))) return;
-  const keep = Boolean(message) && unsent && state.isAccount;
-  if (keep) keepUnsentChanges(state.trackerKey, state.pendingChanges);
+  let unsentText = '';
+  if (message && unsent && state.isAccount) {
+    unsentText = setUnsentAside() ? MESSAGES.UNSENT_KEPT : MESSAGES.UNSENT_LOST;
+  }
+  keepDrafts(); // half-written forms wait for the same account (F11)
   // Only this tracker's own sign-in is ended: another account's belongs to another page.
   const session = savedAuthSession();
   if (state.isAccount && session && session.userId === state.trackerKey) signOutOfSupabase();
   clearOpenTracker();
   clearHash();
-  showLogin(keep ? `${message} ${MESSAGES.UNSENT_KEPT}` : message);
+  openAfresh(message ? `${message} ${unsentText}`.trim() : '');
 }
+
+// What this phone keeps by account, forgotten when the account is deleted (F23): patient details,
+// half-written forms, unsent sharing, edits set aside and the scenarios they wrote or ran.
+const KEPT_BY_ACCOUNT = [
+  SKILL_PATIENTS_KEY,
+  DRAFTS_KEY,
+  SHARED_OUTBOX_KEY,
+  UNSENT_BY_ACCOUNT_KEY,
+  CUSTOM_SCENARIOS_KEY,
+];
+
+/** Forgets everything this phone keeps for `account`, leaving any other person's alone. */
+function forgetAccountOnPhone(account) {
+  KEPT_BY_ACCOUNT.forEach((name) => {
+    const all = keptObject(name);
+    delete all[account];
+    keepOnPhone(name, Object.keys(all).length ? JSON.stringify(all) : null);
+  });
+  keepOnPhone(`${MENTORING_SEEN_KEY_PREFIX}${account}`, null);
+}
+
+/** Leaves an account that has just been deleted (F23): nothing of it stays on this phone. */
+export function leaveDeletedAccount(message) {
+  const account = state.trackerKey;
+  clearOpenTracker(); // first, so nothing half-written is kept again
+  forgetAuthSession();
+  forgetAccountOnPhone(account);
+  clearHash();
+  openAfresh(message);
+}
+
+/**
+ * Shows the sign-in screen on a page opened afresh, so nothing one person did is left in memory
+ * for the next on the same phone (F29). `message` is kept for the new page to show.
+ */
+function openAfresh(message) {
+  showLogin(message); // seen while the page opens, and enough by itself if it can't
+  try {
+    if (message) sessionStorage.setItem(SIGN_IN_MESSAGE_KEY, message);
+  } catch {
+    return; // storage blocked: the message would be lost, and the state is cleared already
+  }
+  location.reload();
+}
+
+/** The message kept for the sign-in screen by a sign-out, forgotten as it is read. */
+export function takeSignInMessage() {
+  try {
+    const message = sessionStorage.getItem(SIGN_IN_MESSAGE_KEY) || '';
+    sessionStorage.removeItem(SIGN_IN_MESSAGE_KEY);
+    return message;
+  } catch {
+    return ''; // storage blocked: none was kept
+  }
+}
+
+// Screens a background sync leaves alone (see refreshScreen).
+const REDRAW_EXEMPT =
+  '.settings-screen, .scenario-screen, .sort-quiz-screen, .skills-form, .skills-skill-page';
 
 /** Redraws after new data arrived, without losing typing, focus or scroll position. */
 export function refreshScreen() {
   if (state.screen !== SCREEN.TRACKER) return;
   const scrollY = window.scrollY;
+  forgetEmptiedPatients(); // an entry deleted on another phone (F10)
   applyAutoReview(); // new data may hold a newer setting or an older Complete
-  if (app.querySelector('.settings-screen, .scenario-screen, .sort-quiz-screen')) {
-    // Nothing to redraw: it would move the wheel being turned, close a scenario's folds, or
-    // change a round under the learner, and nothing saved changes a scenario or a round.
+  if (app.querySelector(REDRAW_EXEMPT)) {
+    // Nothing to redraw: it would move the wheel being turned, close a scenario's folds, change
+    // a round under the learner or an entry being typed, and nothing saved changes them.
+  } else if (isMentoringShowing()) {
+    refreshMentoring();
   } else if (state.currentGuideline && app.querySelector('.guideline-body')) {
     refreshDetailFromState();
   } else if (app.querySelector('.activities-screen')) {
     renderActivities(); // the Medicines quiz's count may have changed
+  } else if (isSkillsShowing()) {
+    renderSkills(); // entries logged on another phone may have arrived
+    window.scrollTo(0, scrollY);
   } else if (app.querySelector('.queue-screen')) {
     refreshQueueViews();
   } else if (app.querySelector('.medicine-test-screen')) {
     // Only the picker is redrawn (a new practice level may have arrived): a test is never
     // interrupted.
     if (!state.medicineTest) renderMedicineTestScreen();
+  } else if (app.querySelector('.draw-up-screen')) {
+    if (!state.drawUp) renderDrawUpScreen(); // only the start screen, as the Medicine test
   } else if (app.querySelector('.guideline-quiz-screen')) {
     // Only the picker is redrawn (best scores may have arrived): a play is never interrupted.
     if (!state.guidelineQuiz) renderGuidelineQuizScreen();

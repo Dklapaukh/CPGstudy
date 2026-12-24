@@ -6,12 +6,14 @@
  * Depends on state.js, logic.js, quizState.js, quizView.js, medicineTest.js,
  * medicineTestState.js, endCheck.js and constants.js.
  */
+import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { quizMedicines, getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
-import { TICK } from './quizMarkup.js';
-import { TEST_KIND, isRightAnswer } from '../medicineTest.js';
+import { TICK, CROSS, tickBoxHtml } from './quizMarks.js';
+import { lineSheetHtml } from './lineSheet.js';
+import { TEST_KIND, isRightAnswer, answeredPage } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore, medicineTestOptions } from '../medicineTestState.js';
 import { levelsLabel } from '../practiceLevels.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
@@ -84,9 +86,7 @@ function tickOptionHtml(question, option, index, test) {
   const ticked = test.ticked.includes(index);
   if (!test.checked) {
     return `<button class="choice-button tick-button" type="button" data-action="test-tick"
-      data-option="${index}" aria-pressed="${ticked}"><span class="tick-box" aria-hidden="true">${
-        ticked ? '☑' : '☐'
-      }</span>${optionTextHtml(option)}</button>`;
+      data-option="${index}" aria-pressed="${ticked}">${tickBoxHtml(ticked)}${optionTextHtml(option)}</button>`;
   }
   const isRight = question.rightIndexes.includes(index);
   let mark = '';
@@ -95,7 +95,7 @@ function tickOptionHtml(question, option, index, test) {
     mark = ticked ? `${TICK} ` : 'Missed: ';
     modifier = ticked ? ' choice-button--right' : ' choice-button--right choice-button--missed';
   } else if (ticked) {
-    mark = '✗ Not this one: ';
+    mark = `${CROSS} Not this one: `;
     modifier = ' choice-button--wrong';
   }
   return `<button class="choice-button${modifier}" type="button" disabled>${optionTextHtml(option, mark)}</button>`;
@@ -112,7 +112,7 @@ function choiceOptionHtml(question, option, index, test) {
   let modifier = isPicked ? ' choice-button--wrong' : '';
   if (isAnswer)
     modifier = isPicked ? ' choice-button--right' : ' choice-button--right choice-button--missed';
-  const mark = isAnswer ? `${TICK} ` : isPicked ? '✗ ' : '';
+  const mark = isAnswer ? `${TICK} ` : isPicked ? `${CROSS} ` : '';
   return `<button class="choice-button${modifier}" type="button" disabled>${optionTextHtml(option, mark)}</button>`;
 }
 
@@ -126,7 +126,7 @@ function verdictHtml(question, test) {
   const answer = question.kind === TEST_KIND.TICK ? test.ticked : test.picked;
   const right = isRightAnswer(question, answer);
   const last = test.index === test.questions.length - 1;
-  return `<div class="quiz-verdict"><p class="quiz-counts">${right ? 'Right' : 'Not quite'}</p>
+  return `<div class="quiz-verdict" role="status"><p class="quiz-counts">${right ? 'Right' : 'Not quite'}</p>
     <p class="quiz-source">From ${escapeHtml(question.source)}</p>
     <button class="quiz-start-button" type="button" data-action="test-next">${
       last ? 'See score' : 'Next'
@@ -161,7 +161,7 @@ function finishedHtml(test) {
   const percent = Math.round((test.score / test.questions.length) * PERCENT);
   return `<div class="score-ring" role="img" aria-label="Score ${percent}%"
       style="--score-target:${percent}"></div>
-    <p class="quiz-finished">${escapeHtml(testTitle(test))}: ${test.score} of ${
+    <p class="quiz-finished" role="status">${escapeHtml(testTitle(test))}: ${test.score} of ${
       test.questions.length
     } (${percent}%)</p>${bestLineHtml(test)}
     ${finishedActionsHtml()}`;
@@ -185,7 +185,7 @@ export function testOptionButtonsHtml(options, action, mainLevel) {
   return options
     .map((option) => {
       const levels = option.levels.length ? levelsLabel(option.levels) : 'All levels';
-      const own = option.isOwn ? ' (your level)' : '';
+      const own = option.isOwn ? ' (your ATP)' : '';
       const cssClass = option.level === mainLevel ? 'quiz-start-button' : 'quiz-end-button';
       return `<button class="${cssClass} test-option" type="button" data-action="${action}"
         data-level="${escapeHtml(option.level)}">${escapeHtml(levels)}${own}: ${option.count} cards</button>`;
@@ -195,7 +195,7 @@ export function testOptionButtonsHtml(options, action, mainLevel) {
 
 /** The link back to the guideline a test was opened from (MT-H), with its button text. */
 const guidelineLinkHtml = (place, cssClass, text) =>
-  `<a class="${cssClass} quiz-link-button" href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
+  `<a class="${cssClass} quiz-link-button" data-goes-back href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
 
 /**
  * What next at the end of a test. Opened from a medicine guideline, going back to it is the
@@ -254,8 +254,13 @@ export function renderMedicineTestScreen() {
   const end = endButtonHtml(test);
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
-  const topBar = activityTopBarHtml(ACTIVITY_FAMILY.MEDICINES, isRunning, backLinkHtml());
+  const topBar = activityTopBarHtml(
+    ACTIVITY_FAMILY.MEDICINES,
+    isRunning ? 'test-end' : '',
+    backLinkHtml(),
+  );
+  const line = question && test.checked ? lineSheetHtml(answeredPage(question, test.ticked)) : '';
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES} medicine-test-screen${marks}"><h1 class="quiz-title">Medicine test</h1>
-    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${end}${studyOnlyHtml()}</div>${line}${activityTabBarHtml(isRunning)}`;
 }

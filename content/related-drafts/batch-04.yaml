@@ -1,0 +1,680 @@
+# Batch 4, major trauma: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-04.yaml
+
+cpg-4-22: # 4.22 Cardiac Arrest Secondary to Trauma
+  batch: 4
+  tiles:
+    - to: cpg-4-23
+      label: used-together
+      reason: "Bleeding control and the pelvic splint are done as in 4.23, but arrest gets 2–3 litres, not 4.23's 500 ml boluses kept to a minimum"
+      words:
+        - { in: cpg-4-22, text: 'Control external bleeding' }
+        - { in: cpg-4-22, text: 'Splint the pelvis if pelvic injury is possible' }
+        - { in: cpg-4-22, text: '2-3 litres for an adult' }
+        - { in: cpg-4-23, text: 'Repeat as required, minimising the total volume' }
+    - to: cpg-4-18
+      label: used-together
+      reason: '4.22 decompresses both sides if chest injury is possible; 4.18 holds the site (5th space, anterior axillary line), cefazolin and reopening'
+      words:
+        - {
+            in: cpg-4-22,
+            text: 'Perform bilateral finger thoracostomies if chest injury is possible',
+          }
+        - {
+            in: cpg-4-18,
+            text: 'finger thoracostomy in the 5 th intercostal space in the anterior axillary line',
+          }
+        - {
+            in: cpg-4-18,
+            text: 'Reopen the thoracostomy wounds if signs of tension pneumothorax recur',
+          }
+    - to: cpg-3-14
+      label: can-look-like-this
+      reason: 'A primary arrest just before the trauma is treated as in 3.14: compressions at once, not held back while reversible causes are treated'
+      words:
+        - { in: cpg-4-22, text: 'If this is suspected treat as a primary cardiac arrest' }
+        - { in: cpg-4-22, text: 'Do not initially perform chest compressions' }
+        - {
+            in: cpg-3-14,
+            text: 'Perform continuous chest compressions while the defibrillator is being attached and charged',
+          }
+  medicines:
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-47 }
+  notes:
+    - "Blood is not a chip: 4.22 arranges it only where a protocol exists, and ambulance personnel do not carry it (close call, RL-AH covers medicines 'we have')"
+    - 'Oxygen is not a chip: 4.22 ventilates via an ETT or SGA but never names oxygen'
+    - '3.14 lists 4.22 as its own contrast; here the direction is the same pair seen from trauma (principle 4)'
+  leftOut:
+    - to: cpg-4-2
+      why: "4.22 states its own destination, usually the closest major trauma hospital; 4.2's table is needed only to find it (principle 3)"
+      closeCall: true
+    - to: cpg-4-5
+      why: "4.5 warns of arrest soon after extrication, but 4.22 never names crush; the link belongs on 4.5's list"
+      closeCall: true
+    - to: cpg-7-2
+      why: "Only a child's TXA (RL-AI); 4.22 states its own child fluid volume"
+    - to: cpg-4-11
+      why: '4.22 states the task (align significantly displaced long bones); 4.11 adds nothing for arrest (principle 3)'
+    - to: cpg-1-15
+      why: 'Needed only once resuscitation stops (principle 2)'
+    - to: cpg-9-3
+      why: 'No RSI in arrest; 4.22 names its own airway (ETT or SGA)'
+  cutFirst: [cpg-3-14, cpg-4-18]
+
+cpg-4-2: # 4.2 Major Trauma Triage and Transport
+  batch: 4
+  tiles:
+    - to: cpg-4-10
+      label: used-together
+      reason: "A motor score ≤ 5 is major trauma; 4.10 treats those who can't obey commands, with fluid and metaraminol below 120 systolic"
+      words:
+        - { in: cpg-4-2, text: 'A motor score less than or equal to five' }
+        - { in: cpg-4-10, text: 'patients who cannot obey commands' }
+        - { in: cpg-4-10, text: 'less than 120 mmHg in an adult' }
+    - to: cpg-4-16
+      label: used-together
+      reason: '4.2 sends spinal cord injury there: straight to an SCI centre (Middlemore or Christchurch for adults), also a major trauma hospital'
+      words:
+        - { in: cpg-4-2, text: "Refer to the 'spinal cord injury' guideline" }
+        - {
+            in: cpg-4-16,
+            text: 'Transport the patient direct to a spinal cord impairment (SCI) centre whenever this is feasible and safe',
+          }
+        - { in: cpg-4-16, text: 'as the SCI centres are also major trauma hospitals' }
+    - to: cpg-4-4
+      label: used-together
+      reason: '4.2 sends burns there: a regional burn centre above 10% TBSA (5% in a child), but Hutt is not a major trauma hospital'
+      words:
+        - { in: cpg-4-2, text: "Refer to the 'burns' guideline" }
+        - {
+            in: cpg-4-4,
+            text: 'Transport the patient to a regional burn centre if the burn size is greater than 10% of TBSA in an adult',
+          }
+        - { in: cpg-4-4, text: 'Hutt Hospital is not a major trauma hospital' }
+    - to: cpg-4-19
+      label: used-together
+      reason: 'Amputation above the wrist or ankle is major trauma here; 4.19 sends an isolated amputation to a plastic surgical hospital within four hours'
+      words:
+        - {
+            in: cpg-4-2,
+            text: 'amputation or severe limb injury must occur proximal to the wrist or the ankle',
+          }
+        - {
+            in: cpg-4-19,
+            text: 'Patients with isolated amputated limbs, extremities or digits should be transported directly to a hospital with acute plastic surgical facilities',
+          }
+        - { in: cpg-4-19, text: 'within four hours of injury' }
+      closeCall: "The two destinations can differ for an isolated amputation above the wrist or ankle (4.19's list includes Hutt, not a major trauma hospital); the tile puts them side by side rather than settling it"
+    - to: cpg-8-3
+      label: used-together
+      reason: '4.2 counts pregnancy as a risk factor; 8.3: after 20 weeks, any abdominal or pelvic injury goes to an ED, even if minor, not a birthing unit'
+      words:
+        - { in: cpg-4-2, text: 'Additional patient risk factors of concern, such as pregnancy' }
+        - { in: cpg-8-3, text: 'even if the trauma is minor and the patient is asymptomatic' }
+        - {
+            in: cpg-8-3,
+            text: 'The patient must be transported to an ED and not an obstetric or birthing unit',
+          }
+    - to: cpg-4-23
+      label: used-together
+      reason: 'If IV fluid is indicated, the patient has shock (4.2); 4.23 gives it for signs of hypovolaemia, and blood may come via staging'
+      words:
+        - { in: cpg-4-2, text: 'If IV fluid is clinically indicated, the patient has shock' }
+        - { in: cpg-4-23, text: 'if the patient has signs of hypovolaemia' }
+        - {
+            in: cpg-4-23,
+            text: 'Blood may be available via staging at a small hospital/medical facility en route to the most appropriate hospital',
+          }
+  medicines: []
+  notes:
+    - '4.2 gives no medicines: it is a hub of destinations, so its tiles are the guidelines whose destination differs from or adds to its own'
+    - "4.2's helicopter criteria are its own (principle 3)"
+  leftOut:
+    - to: cpg-1-12
+      why: '4.2 holds its own helicopter criteria'
+    - to: cpg-4-9
+      why: "4.2's 'even if they are obeying commands' is linked from 4.9's list, where it changes the destination"
+    - to: cpg-4-5
+      why: '4.2 never names crush; 4.5 states its own destination'
+    - to: cpg-4-18
+      why: 'With 4.22: each states its own major trauma destination; 4.2 never names them'
+    - to: cpg-4-22
+      why: 'As 4.18'
+    - to: cpg-12-9
+      why: 'Elderly is named only as a risk factor; 12.9 adds only a lowered threshold for transport'
+    - to: cpg-9-3
+      why: "'RSI is indicated for severe TBI' is a criterion; the 4.10 tile carries it"
+    - to: cpg-4-17
+      why: 'Hanging: each holds its own rule (no major trauma hospital; collar not routinely required)'
+  cutFirst: [cpg-4-23, cpg-8-3]
+
+cpg-4-5: # 4.5 Crush Injury
+  batch: 4
+  tiles:
+    - to: cpg-3-17
+      label: used-together
+      reason: '4.5 repeats bicarbonate and calcium if signs of hyperkalaemia recur but never lists them; 3.17 does, and a rapid rise may go straight to VT or VF'
+      words:
+        - { in: cpg-4-5, text: 'if signs of hyperkalaemia persist or recur' }
+        - {
+            in: cpg-3-17,
+            text: 'If the potassium concentration rises very quickly the above ECG features may not occur and instead the patient may develop VT and/or VF',
+          }
+        - {
+            in: cpg-3-17,
+            text: "Move to the 'crush injury' guideline if the patient has crush injury",
+          }
+      closeCall: '3.17 sends crush here, so a link back needs part of the answer to be only in 3.17 (principle 3): the signs of hyperkalaemia are'
+    - to: cpg-1-18
+      label: used-together
+      reason: '4.5 gives no pain medicine; 1.18 allows methoxyflurane for severe pain during extrication, and calls ketamine particularly useful after trauma'
+      words:
+        - {
+            in: cpg-1-18,
+            text: 'There will be severe worsening of pain during a procedure or extrication',
+          }
+        - {
+            in: cpg-1-18,
+            text: 'Ketamine is particularly useful in the context of severe pain associated with traumatic injuries or burns',
+          }
+      closeCall: "A gap link as 4.4's (RL-AE); 1.18 does not name crush"
+    - to: cpg-4-22
+      label: used-together
+      reason: '4.5 warns of arrest soon after extrication; 4.22 holds trauma arrest care, and rarely starts it in a patient still trapped'
+      words:
+        - {
+            in: cpg-4-5,
+            text: 'they may have a cardiac arrest in association with release syndrome soon after extrication',
+          }
+        - { in: cpg-4-22, text: 'unless the patient can be extricated in the next 1-2 minutes' }
+      closeCall: "No guideline holds arrest from release syndrome: 3.17's arrest doses exclude crush, and 4.22's reversible causes do not name hyperkalaemia (see notes)"
+    - to: cpg-4-23
+      label: similar
+      reason: 'Same tourniquet, saline and 2 g TXA, but 4.5 pre-loads two litres even without hypovolaemia; 4.23 gives 500 ml boluses, minimising the total'
+      words:
+        - { in: cpg-4-5, text: 'even if the patient does not appear to be hypovolaemic' }
+        - { in: cpg-4-5, text: 'Administer 2 g of tranexamic acid IV' }
+        - { in: cpg-4-23, text: 'Repeat as required, minimising the total volume' }
+      closeCall: "Similar (same treatments used differently) or Used together (4.5: 'Always look for other traumatic injuries'); the tourniquet's purpose also differs (4.5: to contain toxic products, useful only before release)"
+  medicines:
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-42 }
+    - { page: cpg-14-43 }
+    - { page: cpg-14-8 }
+    - { page: cpg-14-47 }
+  notes:
+    - 'Oxygen is not a chip: 4.5 never gives it. The tourniquet is a device, not a medicine'
+    - 'For a child 4.5 says seek clinical advice, so 7.2 is not linked'
+    - "Possible report to the CPG authors (like RL-AL): arrest from release syndrome is held by no guideline. 4.5 only repeats bicarbonate and calcium 'if signs of hyperkalaemia persist or recur'; 3.17's cardiac arrest doses sit in a guideline that sends crush to 4.5; 4.22 names tension pneumothorax, hypovolaemia and airway obstruction as the reversible causes"
+  leftOut:
+    - to: cpg-4-2
+      why: '4.5 states its own destination; 4.2 never names crush'
+    - to: cpg-11-4
+      why: 'Named only as an example of a problem that may coexist (principle 1)'
+    - to: cpg-4-19
+      why: "4.5's amputation is surgical and rarely required; 4.19 is for traumatic amputation (title-like mention, principle 1)"
+    - to: cpg-1-11
+      why: 'Named only to set apart amputation decisions'
+    - to: cpg-7-2
+      why: 'Children: seek clinical advice; no child dose is given'
+  cutFirst: [cpg-4-22, cpg-1-18]
+
+cpg-4-23: # 4.23 Bleeding following Trauma
+  batch: 4
+  tiles:
+    - to: cpg-4-2
+      label: used-together
+      reason: '4.23 may get blood via staging at a small hospital; 4.2 allows staging only when all four of its conditions apply'
+      words:
+        - {
+            in: cpg-4-23,
+            text: 'Blood may be available via staging at a small hospital/medical facility',
+          }
+        - {
+            in: cpg-4-2,
+            text: 'This is termed staging and should only occur when all the following apply',
+          }
+    - to: cpg-4-22
+      label: used-together
+      reason: "If the patient arrests, 4.22 holds back compressions and gives 2–3 litres, not 4.23's minimised boluses"
+      words:
+        - { in: cpg-4-22, text: 'Do not initially perform chest compressions' }
+        - { in: cpg-4-22, text: '2-3 litres for an adult' }
+    - to: cpg-4-10
+      label: used-together
+      reason: 'With severe TBI the target differs: metaraminol below 120 systolic, not 80, though 4.10 may tolerate lower if shock is very severe'
+      words:
+        - { in: cpg-4-23, text: 'the systolic BP is less than 80 mmHg systolic' }
+        - { in: cpg-4-10, text: 'if the systolic blood pressure is less than 120 mmHg in an adult' }
+        - {
+            in: cpg-4-10,
+            text: 'if shock is very severe a treatment plan that tolerates a blood pressure below normal may be appropriate',
+          }
+      closeCall: 'Used together (4.10 names hypovolaemic shock with severe TBI and holds the rule) or Similar (same fluid and metaraminol, different targets)'
+    - to: cpg-4-18
+      label: can-look-like-this
+      reason: "Sealing with other devices risks tension; progressively worsening shock with distended neck veins needs 4.18's decompression first"
+      words:
+        - {
+            in: cpg-4-23,
+            text: 'Do not seal the wound with other devices (such as a defibrillator pad) as this risks the development of tension pneumothorax',
+          }
+        - { in: cpg-4-18, text: 'Progressively worsening shock' }
+        - { in: cpg-4-18, text: 'Distended jugular veins' }
+    - to: cpg-12-15
+      label: similar
+      reason: 'Same 500 ml boluses and metaraminol below 80 systolic, but 12.15 gives 1 g TXA only if shock is severe; 4.23 gives 2 g with the first fluid'
+      words:
+        - { in: cpg-12-15, text: '1 g IV for an adult' }
+        - { in: cpg-12-15, text: 'If shock is severe' }
+        - { in: cpg-4-23, text: '2 g IV for an adult' }
+        - {
+            in: cpg-4-23,
+            text: 'it should usually be administered with the first dose of 0.9% sodium chloride',
+          }
+  medicines:
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-47 }
+    - { page: cpg-14-28 }
+    - { page: cpg-14-3 }
+  notes:
+    - "Adrenaline is 4.23's topical 1:10,000 dressing for non-severe bleeding; 'not useful in the setting of severe external bleeding' withholds it only in some situations, so it stays a chip with no line (principle 7)"
+    - "Blood is not a chip (as 4.22: called for only under a protocol, not carried); haemostatic dressings are dressings. Metaraminol is adults only, in 4.23's own words"
+  leftOut:
+    - to: cpg-4-16
+      why: 'The same 120 target as 4.10, which is the commoner pairing; 4.16 links 4.23 on its own list'
+    - to: cpg-4-4
+      why: '4.4 links 4.23 on its own list; 4.23 never names burns'
+    - to: cpg-4-19
+      why: '4.23 holds the tourniquet itself'
+    - to: cpg-4-21
+      why: '4.21 sends severe bleeding here'
+    - to: cpg-4-11
+      why: '4.23 names splinting only; 4.11 is about the fracture, not the bleeding (principle 3)'
+      closeCall: true
+    - to: cpg-7-2
+      why: "Only a child's TXA (RL-AI)"
+    - to: cpg-11-4
+      why: '4.23 holds its own active warming rule'
+    - to: cpg-1-18
+      why: '4.23 gives no analgesia, but the pain belongs to injuries 4.23 does not treat (principle 3)'
+      closeCall: true
+    - to: cpg-12-13
+      why: 'A different fluid loss that 4.23 never names (principle 4)'
+  cutFirst: [cpg-12-15, cpg-4-2]
+
+cpg-4-9: # 4.9 Concussion and Minor Head Injury
+  batch: 4
+  tiles:
+    - to: cpg-10-2
+      label: used-together
+      reason: '4.9 checks mental status beside the GCS; 10.2 says it is often abnormal with a normal GCS, and holds the check (BATOMI, three-word recall)'
+      words:
+        - { in: cpg-4-9, text: "Assess the patient's mental status" }
+        - { in: cpg-10-2, text: 'many patients with abnormal mental status will have a normal GCS' }
+        - { in: cpg-10-2, text: 'The BATOMI mnemonic provides a useful structure' }
+    - to: cpg-4-2
+      label: used-together
+      reason: '4.9 sends red flags to an ED; 4.2 considers a major trauma hospital for a falling GCS or severe agitation, even if obeying commands'
+      words:
+        - {
+            in: cpg-4-9,
+            text: 'The patient should be given a clear recommendation to be transported to an ED',
+          }
+        - {
+            in: cpg-4-2,
+            text: 'Consider transporting patients with a falling GCS or severe agitation to a major trauma hospital, even if they are obeying commands',
+          }
+    - to: cpg-13-3
+      label: used-together
+      reason: 'Older patients are more likely to fall after a minor brain injury (4.9); 13.3 adds the falls risk assessment and referral when not transported'
+      words:
+        - { in: cpg-4-9, text: 'are at increased risk of falling following a minor brain injury' }
+        - {
+            in: cpg-13-3,
+            text: 'perform a falls risk assessment if the patient is aged greater than or equal to 65 years',
+          }
+    - to: cpg-4-17
+      label: used-together
+      reason: '4.9 never mentions the neck; 4.17 clears it only with a normal level of alertness and no distracting pain'
+      words:
+        - { in: cpg-4-17, text: 'A normal level of alertness' }
+        - { in: cpg-4-17, text: 'No pain or other factors that might distract the patient' }
+      clinicalKnowledge: true
+      closeCall: "A gap link (RL-AE) resting on clinical knowledge, that a blow to the head can injure the neck; 4.17's risk factors name falls 'particularly if headfirst', not head strikes"
+    - to: cpg-4-10
+      label: can-look-like-this
+      reason: "Obeys commands: 4.9's flags; can't obey commands: 4.10, which presumes severe TBI even when intoxicated, where 4.9 only lowers the threshold"
+      words:
+        - { in: cpg-4-9, text: 'patients who can obey commands' }
+        - { in: cpg-4-10, text: 'should be presumed to have severe TBI until proven otherwise' }
+        - {
+            in: cpg-4-9,
+            text: 'The threshold for recommending transport to an ED must be lowered if the patient has alcohol and/or drug intoxication',
+          }
+    - to: cpg-13-6
+      label: can-look-like-this
+      reason: 'Headache after a head strike is concussion: 13.6 excludes it, and lists worsening headache after head trauma as a red flag'
+      words:
+        - { in: cpg-4-9, text: 'symptoms of concussion such as headache and nausea' }
+        - {
+            in: cpg-13-6,
+            text: 'Do not use this guideline if the headache is thought to be secondary to another underlying cause such as meningitis or concussion',
+          }
+        - { in: cpg-13-6, text: 'Worsening headache following recent trauma to the head' }
+  medicines: []
+  notes:
+    - '4.9 gives no medicines'
+  leftOut:
+    - to: cpg-12-9
+      why: '4.9 holds its own section on the elderly and subdural bleeding (principle 3)'
+    - to: cpg-5-8
+      why: 'A seizure is only a red flag here, sending the patient to an ED'
+    - to: cpg-13-8
+      why: '4.9 names no syncope (principle 4)'
+    - to: cpg-1-6
+      why: '4.9 holds its own referral and worsening advice'
+    - to: cpg-7-1
+      why: '4.9 holds its own note on children'
+    - to: cpg-4-16
+      why: '4.9 does not name cord injury or neuropraxia'
+  cutFirst: [cpg-4-17, cpg-13-3]
+
+cpg-4-10: # 4.10 Severe Traumatic Brain Injury
+  batch: 4
+  tiles:
+    - to: cpg-9-3
+      label: used-together
+      reason: "4.10 intubates using RSI if indicated; 9.3's indication is a GCS ≤ 10, with fentanyl before ketamine in TBI unless shocked"
+      words:
+        - { in: cpg-4-10, text: 'Intubate using RSI if indicated' }
+        - {
+            in: cpg-9-3,
+            text: 'RSI is indicated for a patient with a GCS less than or equal to 10',
+          }
+        - {
+            in: cpg-9-3,
+            text: 'Withhold fentanyl if the above clinical indications are not present, or there are signs of shock',
+          }
+    - to: cpg-5-8
+      label: used-together
+      reason: 'Midazolam dose from 5.8, but levetiracetam at once, even if the seizure stops, not after two midazolam doses as in 5.8'
+      words:
+        - { in: cpg-4-10, text: "Administer midazolam using dosing from the 'seizures' guideline" }
+        - {
+            in: cpg-4-10,
+            text: 'Administer levetiracetam, even if seizure activity has ceased with midazolam',
+          }
+        - {
+            in: cpg-5-8,
+            text: 'Administer levetiracetam IV if the seizure continues or recurs after two parenteral doses of midazolam',
+          }
+    - to: cpg-7-2
+      label: used-together
+      reason: "4.10 sends a child's metaraminol, levetiracetam and cefazolin there; 7.2 also holds normal systolic BP by age, the fluid trigger, and the infant GCS"
+      words:
+        - { in: cpg-4-10, text: 'See the paediatric drug dose tables for a child' }
+        - {
+            in: cpg-4-10,
+            text: 'less than the normal predicted systolic blood pressure in a child',
+          }
+        - { in: cpg-7-2, text: 'Blood pressure (systolic)' }
+        - { in: cpg-7-2, text: 'Infant Glasgow Coma Scale' }
+    - to: cpg-4-17
+      label: used-together
+      reason: "4.10 never mentions the neck: 4.17 can't clear it without a normal level of alertness, and a firm collar may raise intracranial pressure"
+      words:
+        - { in: cpg-4-17, text: 'A normal level of alertness' }
+        - { in: cpg-4-17, text: 'raise intracranial pressure' }
+      closeCall: 'A gap link (RL-AE): 4.10 needs neck care it never mentions'
+    - to: cpg-5-3
+      label: can-look-like-this
+      reason: 'Hypoglycaemia can mimic severe TBI, so 4.10 measures glucose; 5.3 gives 10% glucose IV, or glucagon IM without IV access'
+      words:
+        - { in: cpg-4-10, text: 'Hypoglycaemia can mimic severe TBI' }
+        - { in: cpg-5-3, text: '100 ml of 10% glucose IV for an adult' }
+        - { in: cpg-5-3, text: 'Administer glucagon if unable to gain IV access' }
+    - to: cpg-4-9
+      label: can-look-like-this
+      reason: "Can't obey commands: 4.10, even if intoxication seems the cause; obeys commands: 4.9's red and orange flags"
+      words:
+        - {
+            in: cpg-4-10,
+            text: 'even if it is highly suspected that alcohol or drug intoxication is the cause',
+          }
+        - { in: cpg-4-9, text: 'patients who can obey commands' }
+    - to: cpg-5-1
+      label: can-look-like-this
+      reason: "5.1 names TBI as a cause of agitation; 4.10 sedates only if care is otherwise unsafe, preferring ketamine to 5.1's olanzapine and droperidol"
+      words:
+        - { in: cpg-5-1, text: 'Traumatic brain injury' }
+        - { in: cpg-4-10, text: 'Sedation increases the risk of secondary brain injury' }
+        - { in: cpg-4-10, text: 'If sedation is required, the preferred medicine is ketamine' }
+      closeCall: '4.10 holds its own sedation rule (principle 3); kept as a contrast of sedation used differently, as 5.1 lists TBI among its causes'
+    - to: cpg-4-16
+      label: similar
+      reason: 'Same saline and metaraminol below 120 systolic; 4.16 protects cord perfusion as 4.10 does cerebral, and adds adrenaline if bradycardic'
+      words:
+        - {
+            in: cpg-4-16,
+            text: 'in the same way that cerebral blood flow is dependent on cerebral perfusion pressure following TBI',
+          }
+        - { in: cpg-4-16, text: 'the patient is hypotensive and bradycardic' }
+  medicines:
+    - { name: Oxygen, noPage: true }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-28 }
+    - { page: cpg-14-31 }
+    - { page: cpg-14-51 }
+    - { page: cpg-14-43 }
+    - { name: Hypertonic sodium chloride, noPage: true }
+    - { page: cpg-14-49 }
+    - { page: cpg-14-23 }
+  notes:
+    - "Hypertonic sodium chloride is given 'as per service guidelines' and has no medicine page"
+    - "Ketamine is a chip as 4.10's preferred sedative; the RSI medicines are left to the 9.3 tile, as in 4.4"
+    - 'Glucose and glucagon treat the mimic, not TBI, so they are left to the 5.3 tile (RL-AK)'
+  leftOut:
+    - to: cpg-4-2
+      why: '4.10 repeats its neurosurgical criteria and hospitals (principle 3)'
+    - to: cpg-9-7
+      why: "4.10 sends ventilation to an 'intubation and ventilation' section and holds its own 30-35 mmHg target; 9.7 adds PEEP 5 and perfusion over ETCO₂ targets in chest and brain injury, a CCP reference"
+      closeCall: true
+    - to: cpg-4-23
+      why: '4.10 holds the rule for hypovolaemic shock with severe TBI (principle 3)'
+      closeCall: true
+    - to: cpg-7-1
+      why: "Its TBI section adds the child's large head and the motor score; the 7.2 tile carries the infant GCS"
+    - to: cpg-1-12
+      why: '4.10 holds its own helicopter criteria'
+    - to: cpg-5-6
+      why: "Names TBI as a differential: the link belongs on 5.6's list"
+  cutFirst: [cpg-5-1, cpg-4-16]
+
+cpg-4-16: # 4.16 Spinal Cord Injury
+  batch: 4
+  tiles:
+    - to: cpg-4-17
+      label: used-together
+      reason: "4.16 says immobilise; 4.17 places a firm collar for cord signs, and after neuropraxia 4.16 won't clear the neck even if symptoms resolved"
+      words:
+        - { in: cpg-4-16, text: 'Ensure the patient is appropriately immobilised' }
+        - { in: cpg-4-17, text: 'Signs or symptoms of spinal cord injury' }
+        - {
+            in: cpg-4-16,
+            text: "The patient's cervical spine should not be cleared clinically, even though the patient may not have any symptoms",
+          }
+    - to: cpg-7-2
+      label: used-together
+      reason: "4.16 sends a child's metaraminol and adrenaline boluses there; 7.2 also holds normal systolic BP by age, the fluid trigger"
+      words:
+        - { in: cpg-4-16, text: 'see the paediatric drug dose tables' }
+        - {
+            in: cpg-4-16,
+            text: 'less than the normal predicted systolic blood pressure in a child',
+          }
+        - { in: cpg-7-2, text: 'Blood pressure (systolic)' }
+    - to: cpg-4-23
+      label: can-look-like-this
+      reason: 'Neurogenic shock may lack tachycardia; if hypovolaemic shock is possible, go to the closest major trauma hospital, and 4.23 targets 80–90 systolic'
+      words:
+        - { in: cpg-4-16, text: 'resulting in an absence of tachycardia despite shock' }
+        - {
+            in: cpg-4-16,
+            text: 'if the patient is deteriorating and it is possible that hypovolaemic shock is present',
+          }
+        - { in: cpg-4-23, text: 'maintain a systolic BP of 80-90 mmHg' }
+    - to: cpg-4-10
+      label: similar
+      reason: 'Same saline and metaraminol below 120 systolic, for the same reason (cord perfusion, like cerebral); only 4.16 adds adrenaline'
+      words:
+        - {
+            in: cpg-4-16,
+            text: 'in the same way that cerebral blood flow is dependent on cerebral perfusion pressure following TBI',
+          }
+        - { in: cpg-4-10, text: 'less than 120 mmHg in an adult' }
+  medicines:
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-28 }
+    - { page: cpg-14-3 }
+  notes:
+    - "Oxygen is not a chip: 4.16 names it only in a transport criterion ('adequate oxygenation with supplemental oxygen'), never as a treatment (close call, principle 7)"
+  leftOut:
+    - to: cpg-4-2
+      why: '4.2 sends spinal cord injury here; 4.16 holds its SCI-centre destination'
+    - to: cpg-12-1
+      why: '12.1 is for chronic spinal cord impairment; 4.16 never names autonomic dysreflexia (principle 4)'
+    - to: cpg-3-12
+      why: '4.16 holds its own adrenaline for hypotension with bradycardia'
+    - to: cpg-1-12
+      why: '4.16 holds its own helicopter criteria'
+    - to: cpg-1-18
+      why: 'Gives no analgesia, but the pain belongs to injuries 4.16 does not treat (principle 3)'
+      closeCall: true
+  cutFirst: [cpg-4-10, cpg-7-2]
+
+cpg-4-17: # 4.17 Cervical Spine Immobilisation
+  batch: 4
+  tiles:
+    - to: cpg-4-16
+      label: used-together
+      reason: "Cord signs mean a firm collar and an SCI centre; after neuropraxia, 4.16 won't clear the neck even if symptoms resolved"
+      words:
+        - { in: cpg-4-17, text: 'Signs or symptoms of spinal cord injury' }
+        - {
+            in: cpg-4-16,
+            text: 'Transport the patient direct to a spinal cord impairment (SCI) centre',
+          }
+        - {
+            in: cpg-4-16,
+            text: "The patient's cervical spine should not be cleared clinically, even though the patient may not have any symptoms",
+          }
+    - to: cpg-12-5
+      label: used-together
+      reason: '4.17 names no antiemetic; 12.5 gives ondansetron, but droperidol for motion sickness, and none for vomiting with altered consciousness'
+      words:
+        - { in: cpg-4-17, text: 'Consider administering an antiemetic if' }
+        - { in: cpg-12-5, text: 'droperidol is the preferred antiemetic in this setting' }
+        - {
+            in: cpg-12-5,
+            text: 'Antiemetics should not usually be administered for vomiting associated with an altered level of consciousness',
+          }
+  medicines:
+    - { page: cpg-14-35 }
+    - { page: cpg-14-11 }
+  notes:
+    - "Close call: 4.17 gives 'an antiemetic' without naming one; the chips come from 12.5, whose additional information repeats 4.17's prophylaxis criteria. The other option was an empty row, leaving them to the 12.5 tile"
+    - 'Collars, lanyards and head blocks are devices, not medicines'
+    - 'A short list: 4.17 holds most of its own answers (principle 1)'
+  leftOut:
+    - to: cpg-4-10
+      why: '4.17 holds the warning that a firm collar may raise intracranial pressure; 4.10 never mentions collars (principle 3)'
+      closeCall: true
+    - to: cpg-4-9
+      why: "Linked from 4.9's list as a gap link"
+    - to: cpg-11-1
+      why: 'Diving into shallow water is named as a risk factor; 11.1 raises the cervical spine on its own list'
+    - to: cpg-3-14
+      why: '3.14 holds its own rule: immobilisation not routinely required in arrest'
+    - to: cpg-12-10
+      why: '4.17 holds its own rule for severe obesity'
+    - to: cpg-12-9
+      why: 'The elderly or frail are named only as a risk factor'
+    - to: cpg-4-2
+      why: 'Hanging: each holds its own rule'
+  cutFirst: [cpg-12-5]
+
+cpg-4-18: # 4.18 Tension Pneumothorax
+  batch: 4
+  tiles:
+    - to: cpg-1-27
+      label: used-together
+      reason: '4.18 considers a dissociative dose of ketamine before finger thoracostomy; 1.27 gives 1 mg/kg (max 150 mg) with its preparation checklist'
+      words:
+        - {
+            in: cpg-4-18,
+            text: 'Consider administering a dissociative dose of ketamine prior to the procedure',
+          }
+        - { in: cpg-1-27, text: '1 mg/kg IV up to a maximum of 150 mg' }
+    - to: cpg-4-22
+      label: used-together
+      reason: 'In arrest after trauma, 4.22 decompresses both sides whenever chest injury is possible, before compressions'
+      words:
+        - { in: cpg-4-18, text: 'If the patient is ventilated or is peri-arrest/in cardiac arrest' }
+        - {
+            in: cpg-4-22,
+            text: 'Perform bilateral finger thoracostomies if chest injury is possible',
+          }
+        - { in: cpg-4-22, text: 'Do not initially perform chest compressions' }
+    - to: cpg-4-23
+      label: can-look-like-this
+      reason: 'Both cause worsening shock after trauma, often together; neck veins may not distend with severe bleeding, which 4.23 treats with tourniquets and TXA'
+      words:
+        - { in: cpg-4-18, text: 'most patients have coexisting bleeding' }
+        - {
+            in: cpg-4-18,
+            text: 'distended jugular veins may not be present if the patient has both tension pneumothorax and severe hypovolaemic shock',
+          }
+        - { in: cpg-4-23, text: 'Administer tranexamic acid IV' }
+      closeCall: "Can look like this (the shock differential) or Used together (coexisting bleeding; 4.23's chest seals)"
+    - to: cpg-2-1
+      label: can-look-like-this
+      reason: 'In ventilated asthma, shock is usually dynamic hyperinflation and neck veins are already distended; 2.1 decompresses only on very convincing signs'
+      words:
+        - { in: cpg-4-18, text: 'for example COPD, asthma or autoimmune lung disease' }
+        - {
+            in: cpg-2-1,
+            text: 'the cause is usually dynamic hyperinflation rather than tension pneumothorax',
+          }
+        - {
+            in: cpg-2-1,
+            text: 'The jugular veins are already distended because of raised intrathoracic pressure',
+          }
+      closeCall: '2.1 sends tension here, so a link back needs part of the answer to be only in 2.1 (principle 3): how to tell tension from dynamic hyperinflation is'
+  medicines:
+    - { page: cpg-14-23 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-49 }
+  notes:
+    - "Oxygen comes only from 1.27's checklist, a sequence left to the 1.27 tile (RL-AK)"
+  leftOut:
+    - to: cpg-9-7
+      why: "9.7's DOPES sends suspected tension here; 4.18 names positive pressure ventilation itself"
+      closeCall: true
+    - to: cpg-3-14
+      why: '3.14 prefers finger thoracostomy in arrest and sends trauma arrest to 4.22, which is linked'
+    - to: cpg-3-13
+      why: "Names tension pneumothorax as a look-alike: the link belongs on 3.13's list"
+    - to: cpg-2-5
+      why: "Says to use NIV with caution if pneumothorax is suspected: the link belongs on 2.5's list"
+    - to: cpg-12-10
+      why: "Its harder landmarks echo 4.18's own 'particularly if the chest wall is thick'"
+    - to: cpg-7-2
+      why: "Only a child's cefazolin (RL-AI)"
+    - to: cpg-2-2
+      why: 'COPD is named as a cause, but 2.2 never mentions pneumothorax'
+    - to: cpg-4-2
+      why: '4.18 states its own major trauma destination'
+  cutFirst: [cpg-2-1, cpg-1-27]

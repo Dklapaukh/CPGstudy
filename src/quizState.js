@@ -4,15 +4,15 @@
  * settings are another (QUIZ_SETTINGS_ENTRY_ID), so they are saved, uploaded and merged by the same
  * code as the guidelines, work offline and follow the tracker to another phone.
  * The study session itself (state.quiz) is kept in memory only.
- * Depends on state.js, sync.js, guidelines.js, logic.js, quizCards.js, quizSchedule.js,
+ * Depends on state.js, entryStore.js, guidelines.js, logic.js, quizCards.js, quizSchedule.js,
  * quizProgress.js, practiceLevels.js, questionEdits.js, content/practice-level-overrides.js and
  * content/card-edits.js.
  */
-import { state, saveSession } from './state.js';
+import { state } from './state.js';
 import { recordQuizFinished } from './streakState.js';
-import { scheduleSync } from './sync.js';
+import { saveEntry } from './entryStore.js';
 import { sections, guidelines, guidelineById } from './guidelines.js';
-import { nextTimestamp, noteObject } from './logic.js';
+import { noteObject } from './logic.js';
 import { buildQuizCards } from './quizCards.js';
 import { applyCardEdits } from './questionEdits.js';
 import { cardEdits } from '../content/card-edits.js';
@@ -37,7 +37,6 @@ import {
 } from './quizSchedule.js';
 import { medicineMastery, masteryGained, nextStudy } from './quizProgress.js';
 import {
-  STATUS,
   QUIZ_ENTRY_PREFIX,
   QUIZ_SETTINGS_ENTRY_ID,
   QUIZ_SECTION_NAME,
@@ -64,7 +63,7 @@ let cachedAccess = null;
  * What the 1.1 table lets each level give: { levels, grantsByMedicine, rsiLevels,
  * lineOverrides } (see cardForLevel in practiceLevels.js).
  */
-function practiceLevelAccess() {
+export function practiceLevelAccess() {
   if (!cachedAccess) {
     const atpGuideline = guidelineById(ATP_GUIDELINE_ID);
     const table = atpGuideline ? readPracticeLevelTable(atpGuideline) : { levels: [], rows: [] };
@@ -111,16 +110,7 @@ const medicineEntryId = (medicineId) => QUIZ_ENTRY_PREFIX + medicineId;
 
 /** Saves one extra entry (status always Incomplete) on the phone and queues it for upload. */
 function saveNoteEntry(entryId, note) {
-  const previous = state.entries[entryId];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: note,
-    t: nextTimestamp(previous ? previous.t : 0, Date.now()),
-  };
-  state.entries[entryId] = entry;
-  state.pendingChanges[entryId] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(entryId, note);
 }
 
 /** Schedules of one medicine's cards, by card key. */
@@ -206,10 +196,24 @@ export function startSession() {
     queue,
     size: queue.length,
     revealed: false,
+    sureness: 0,
     answered: 0,
     ratings: {},
     masteryAtStart: currentMastery(),
   };
+}
+
+/** The next card starts unanswered: its answer hidden, and how sure you are not said yet. */
+function turnFaceDown() {
+  state.quiz.revealed = false;
+  state.quiz.sureness = 0;
+}
+
+/** Shows the current card's answer, after how sure you said you were (a level of pushAnswer.js). */
+export function revealAnswer(sureness) {
+  if (!state.quiz || state.quiz.revealed) return;
+  state.quiz.revealed = true;
+  state.quiz.sureness = sureness;
 }
 
 /** Counts one answer of the running session under its rating, for the finish screen. */
@@ -268,6 +272,7 @@ export function startPractice(medicineId) {
     queue,
     size: queue.length,
     revealed: false,
+    sureness: 0,
     answered: 0,
     ratings: {},
     practiceMedicineId: medicineId,
@@ -278,7 +283,7 @@ export function startPractice(medicineId) {
 export function answerPracticeCard(rating) {
   if (!state.quiz || !state.quiz.practiceMedicineId || state.quiz.queue.length === 0) return;
   state.quiz.queue = advanceSession(state.quiz.queue, rating, QUIZ_AGAIN_GAP);
-  state.quiz.revealed = false;
+  turnFaceDown();
   tallyRating(rating);
   if (state.quiz.queue.length === 0) recordQuizFinished();
 }
@@ -291,16 +296,16 @@ export function endSession() {
 /**
  * "End session" or "End practice" (UR-C): with cards answered, the session stops on a plain
  * summary (the finish screen without the cheer) and remembers how many cards were left; with
- * none answered it simply ends.
+ * none answered, or already on its finish screen (the phone's Back), it simply ends.
  */
 export function endSessionEarly() {
-  if (!state.quiz || state.quiz.answered === 0) {
+  if (!state.quiz || state.quiz.answered === 0 || state.quiz.queue.length === 0) {
     endSession();
     return;
   }
   state.quiz.cardsLeft = state.quiz.queue.length;
   state.quiz.queue = [];
-  state.quiz.revealed = false;
+  turnFaceDown();
 }
 
 /**
@@ -329,7 +334,7 @@ export function rateCurrentCard(rating) {
   schedules[card.key] = nextSchedule(schedules[card.key] || null, rating, today());
   saveNoteEntry(medicineEntryId(card.medicineId), serialiseSchedules(schedules));
   state.quiz.queue = advanceSession(state.quiz.queue, rating, QUIZ_AGAIN_GAP);
-  state.quiz.revealed = false;
+  turnFaceDown();
   tallyRating(rating);
   if (state.quiz.queue.length === 0) recordQuizFinished();
 }

@@ -3,12 +3,11 @@
  * reminder on and off. The settings are one extra entry (REMINDER_ENTRY_ID, note = JSON
  * { on, daysOff, offTime }), synced like any other; each phone that turned it on has a row in
  * the push_subscriptions table, which the reminder Edge Function sends to.
- * Depends on state.js, sync.js, logic.js, pushSetup.js, supabaseData.js, reminderRules.js and
+ * Depends on state.js, entryStore.js, pushSetup.js, supabaseData.js, reminderRules.js and
  * constants.js.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
-import { nextTimestamp } from './logic.js';
+import { state } from './state.js';
+import { saveEntry } from './entryStore.js';
 import {
   subscribeThisBrowser,
   unsubscribeThisBrowser,
@@ -16,7 +15,7 @@ import {
 } from './pushSetup.js';
 import { changeRows } from './supabaseData.js';
 import { parseReminderSettings } from './reminderRules.js';
-import { STATUS, REMINDER_ENTRY_ID } from './constants.js';
+import { REMINDER_ENTRY_ID } from './constants.js';
 
 // What the person is told when turning the reminder on does not work.
 export const REMINDER_MESSAGES = {
@@ -36,16 +35,7 @@ export const savedReminderSettings = () => {
 
 /** Saves the reminder settings as the entry, uploaded and merged like any other entry. */
 export function saveReminderSettings(settings) {
-  const previous = state.entries[REMINDER_ENTRY_ID];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: JSON.stringify(settings),
-    t: nextTimestamp(previous ? previous.t : 0, Date.now()),
-  };
-  state.entries[REMINDER_ENTRY_ID] = entry;
-  state.pendingChanges[REMINDER_ENTRY_ID] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(REMINDER_ENTRY_ID, JSON.stringify(settings));
 }
 
 /** Saves this phone's push subscription ({ endpoint, keys }) for the signed-in account. */

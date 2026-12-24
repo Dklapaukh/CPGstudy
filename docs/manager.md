@@ -1,6 +1,6 @@
 # Manager view
 
-A separate page for managers: <https://dklapaukh.github.io/CPGstudy/manager.html>.
+A separate page for managers: <https://uptoscratch.org.nz/manager.html>.
 It uses the same guideline data and Supabase account as the study app and is published the same way.
 
 **What it shows**
@@ -49,6 +49,13 @@ It uses the same guideline data and Supabase account as the study app and is pub
   the owner sees everyone (MV-P). On a phone each person is a card (MV-Q). A new account
   is in nobody's team until the owner adds a row (`docs/supabase.md`, "Giving someone a role").
 
+**Teams by shift colour** (SK-AS, 21 Dec 2026): the Skills log's second-person search lists everyone
+on your own 4 on, 4 off colour by itself (`crew_people`, from Study days off), with no rows to keep.
+Rows in `team_members` only say who manages whom. The owner manages everyone until managers are
+added: every account so far has a row under the owner, and a new account in nobody's team counts
+as the owner's in that search. To hand a team over, tick "In the team of" the new manager on each
+person's page.
+
 **Mentors and the owner's sections.** The **Mentors** section sits under the team table: pick
 a Mentor and a Mentee and press "Make them their mentor"; each link has Remove. A manager
 picks from and sees the links within their team; the owner picks any two accounts and sees
@@ -93,7 +100,8 @@ Claude's choices, 16 Nov 2026 (say if any should change):
 - MV-F: Medicines left out of guideline counts; "learnt" = interval ≥ 1 day, "due" = today or
   earlier.
 - MV-G: manager passcode in sessionStorage only; Assignments labels match ignoring capitals.
-- MV-H: `src/manager/` is not in `version.json`, so phones don't download it.
+- MV-H: `src/manager/` is not in `version.json`, so phones don't download it, but for `stats.js` and
+  `supabaseStats.js`, which Mentoring uses (MS-AH).
 - MV-I: "stats" sends every History row and the page does the sums; revisit with C5.
 - SC-G (19 Nov 2026): scenario trends are first rated run against latest rated run, plus a
   weekly average and the most-struggled guidelines; debrief texts never sent; each run adds a

@@ -1,12 +1,19 @@
 /*
- * The app's top bar (title, streak rat, Settings) on the two tab homes, and the bottom tab bar
- * (Guidelines · Activities · Mentoring, for everyone since MS-AF, feature 31) on the screens that
- * show it (docs/navigation.md, NV-A, NV-J).
+ * The app's top bar (title, streak rat, Settings) on the tab homes, and the bottom tab bar
+ * (Guidelines · Activities · Skills · Mentoring; Skills since feature 30, Mentoring for everyone
+ * since MS-AF) on the screens that show it (docs/navigation.md, NV-A, NV-J).
  * Depends on constants.js, streakView.js and mentorEvents.js.
  */
 import { streakButtonHtml } from './streakView.js';
-import { hasMentoringNews, mentoringTabHref } from '../mentorEvents.js';
-import { TAB, ACTIVITIES_HASH, SETTINGS_HASH } from '../constants.js';
+import { hasMentoringNews } from '../mentorEvents.js';
+import {
+  APP_NAME,
+  TAB,
+  ACTIVITIES_HASH,
+  SKILLS_HASH,
+  MENTORING_HASH,
+  SETTINGS_HASH,
+} from '../constants.js';
 
 // A standard cog for the Settings button at the right of the top bar.
 const COG_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
@@ -16,7 +23,8 @@ const COG_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke
 const ICON_START = `<svg class="tab-bar__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none"
   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`;
 
-// Each tab: its address, label and icon (an open book; a lightning bolt for things to do).
+// Each tab: its address, label and icon (an open book; a lightning bolt for things to do; a
+// rising line for the skills tracker, feature 30; two people for Mentoring, MS-AF).
 const TABS = [
   {
     tab: TAB.GUIDELINES,
@@ -30,18 +38,21 @@ const TABS = [
     label: 'Activities',
     icon: `${ICON_START}<path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
   },
+  {
+    tab: TAB.SKILLS,
+    href: `#${SKILLS_HASH}`,
+    label: 'Skills',
+    icon: `${ICON_START}<path d="M4 18l5-6 4 3 7-9"/></svg>`,
+  },
+  {
+    tab: TAB.MENTORING,
+    href: `#${MENTORING_HASH}`,
+    label: 'Mentoring',
+    icon: `${ICON_START}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg>`,
+  },
 ];
 
-// The Mentoring tab opens the mentoring space, a page of its own (docs/mentoring.md); on the demo
-// it leads to a screen saying mentoring needs an account (mentoringTabHref, MS-AF).
-const MENTORING_TAB = {
-  tab: TAB.MENTORING,
-  href: 'mentoring.html',
-  label: 'Mentoring',
-  icon: `${ICON_START}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg>`,
-};
-
-const tabOf = (tab) => [...TABS, MENTORING_TAB].find((entry) => entry.tab === tab);
+const tabOf = (tab) => TABS.find((entry) => entry.tab === tab);
 
 /** The address of a tab's home, for Back links that return to it. */
 export const tabHomeHref = (tab) => tabOf(tab).href;
@@ -56,48 +67,46 @@ export const settingsLinkHtml = (href) =>
 /** The top bar of a tab home: the title on the left, the streak rat and Settings on the right. */
 export function topBarHtml() {
   return `<div class="top-bar app-top-bar">
-    <p class="app-title">CPG Study<small>EAS Clinical Practice Guidelines</small></p>
+    <p class="app-title">${APP_NAME}<small>EAS Clinical Practice Guidelines</small></p>
     <div class="top-bar__buttons">${streakButtonHtml()}
     ${settingsLinkHtml(`#${SETTINGS_HASH}`)}
     </div></div>`;
 }
 
-// The dot on the Mentoring tab when the other person has changed something (MS-AC).
+// The dot on the Mentoring tab when the other person has changed something (MS-AC), and on the
+// Skills tab when a debrief the other person wrote waits for this person's patient details (SK-AK).
+// Whether the Skills tab has news; main.js sets it (setSkillsNews), so this file does not depend
+// on the skills log.
+let skillsNews = () => false;
+
+/** Sets the check for the Skills tab's dot (SK-AK): a function returning true or false. */
+export function setSkillsNews(check) {
+  skillsNews = check;
+}
+
 const NEWS_DOT = '<span class="tab-bar__dot" aria-hidden="true"></span>';
 const NEWS_WORDS = '<span class="visually-hidden"> (new)</span>';
 
-/**
- * The tab links, `activeTab` marked as the current page; `hrefOf` gives each tab's address;
- * `newsTab` (if any) carries a dot.
- */
-function tabLinksHtml(tabs, activeTab, hrefOf, newsTab = '') {
-  return tabs
-    .map(({ tab, href, label, icon }) => {
-      const current = tab === activeTab ? ' aria-current="page"' : '';
-      const hasNews = tab === newsTab;
-      return `<a class="tab-bar__tab" href="${hrefOf(href)}"${current}><span class="tab-bar__pill">${icon}${
-        hasNews ? NEWS_DOT : ''
-      }</span>${label}${hasNews ? NEWS_WORDS : ''}</a>`;
-    })
-    .join('');
+/** The tab links, `activeTab` marked as the current page; the tabs in `newsTabs` carry a dot. */
+function tabLinksHtml(activeTab, newsTabs) {
+  return TABS.map(({ tab, href, label, icon }) => {
+    const current = tab === activeTab ? ' aria-current="page"' : '';
+    const hasNews = newsTabs.includes(tab);
+    return `<a class="tab-bar__tab" href="${href}"${current}><span class="tab-bar__pill">${icon}${
+      hasNews ? NEWS_DOT : ''
+    }</span>${label}${hasNews ? NEWS_WORDS : ''}</a>`;
+  }).join('');
 }
 
 /** The bottom tab bar, with `activeTab` marked as the current page. */
 export function tabBarHtml(activeTab) {
-  const newsTab = hasMentoringNews() && activeTab !== TAB.MENTORING ? TAB.MENTORING : '';
-  const hrefOf = (href) => (href === MENTORING_TAB.href ? mentoringTabHref() : href);
-  const links = tabLinksHtml([...TABS, MENTORING_TAB], activeTab, hrefOf, newsTab);
-  return `<nav class="tab-bar" aria-label="Sections of the app" data-tab="${activeTab}">${links}</nav>`;
-}
-
-/**
- * The same tab bar on the mentoring page (mentoring.html), Mentoring current; the other tabs
- * lead back into the study app.
- */
-export function mentoringPageTabBarHtml() {
-  const hrefOf = (href) => (href === MENTORING_TAB.href ? href : `./${href === '#' ? '' : href}`);
-  const links = tabLinksHtml([...TABS, MENTORING_TAB], MENTORING_TAB.tab, hrefOf);
-  return `<nav class="tab-bar" aria-label="Sections of the app">${links}</nav>`;
+  const newsTabs = [hasMentoringNews() && TAB.MENTORING, skillsNews() && TAB.SKILLS].filter(
+    (tab) => tab && tab !== activeTab,
+  );
+  return `<nav class="tab-bar" aria-label="Sections of the app" data-tab="${activeTab}">${tabLinksHtml(
+    activeTab,
+    newsTabs,
+  )}</nav>`;
 }
 
 /** Draws the tab bar on screen again, as it was, once the mentoring news is read (its dot). */
@@ -115,11 +124,13 @@ export const activitiesBackLinkHtml = (family) =>
 
 /**
  * The coloured bar at the top of an activity: its back link (`linkHtml`), or while a round, test
- * or session is running the bar alone, so End is the one way out (UR-T, like NV-J's tab bar).
+ * or session is running a Back button that does what End does (`endAction`, '' when none is
+ * running), so it asks first in the same way (NV-T).
  */
-export const activityTopBarHtml = (family, isRunning, linkHtml) =>
-  isRunning
-    ? `<div class="back-link back-link--running family--${family}" aria-hidden="true">&nbsp;</div>`
+export const activityTopBarHtml = (family, endAction, linkHtml) =>
+  endAction
+    ? `<button class="back-link back-link--button back-link--running family--${family}" type="button"
+        data-action="${endAction}">‹ Back</button>`
     : linkHtml;
 
 /**

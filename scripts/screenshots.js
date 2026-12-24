@@ -3,12 +3,13 @@
  * labelled Before/After pictures side by side for the owner's OK.
  * Depends on playwright-core and an installed Chrome (or CHROME_PATH); serves the files itself.
  *
- *   node scripts/screenshots.js shoot <outDir> [--root <dir>] [--full] [name=hash[!click][@scroll]...]
+ *   node scripts/screenshots.js shoot <outDir> [--root <dir>] [--full] [--query <q>] [name=hash[!click][@scroll]...]
  *   node scripts/screenshots.js compare <beforeDir> <afterDir> <outDir> [before:after...]
  *
  * `shoot` opens each named shot on the demo tracker (first visit) and saves <name>-light.png and
  * <name>-dark.png. `!selector` is clicked once before the picture (for example a menu button);
  * `@selector` is scrolled to the middle of the screen (for example the status buttons).
+ * `--query` opens the app with that query string, such as skills-look=slate.
  * `compare` pairs files of the same name (or the given before:after names) into one picture.
  */
 import { createServer } from 'node:http';
@@ -58,14 +59,19 @@ const launchChrome = () =>
 
 /** Turns "name=hash!click@scroll" into { name, hash, click, scroll } (both selectors optional). */
 function parseShot(text) {
-  const [name, rest = ''] = text.split('=');
-  const [beforeScroll, scroll] = rest.split('@');
-  const [hash, click] = beforeScroll.split('!');
+  // Split at the first of each mark only, so a selector may hold "=" (an attribute value).
+  const at = (whole, mark) => {
+    const index = whole.indexOf(mark);
+    return index < 0 ? [whole, undefined] : [whole.slice(0, index), whole.slice(index + 1)];
+  };
+  const [name, rest = ''] = at(text, '=');
+  const [beforeScroll, scroll] = at(rest, '@');
+  const [hash, click] = at(beforeScroll, '!');
   return { name, hash, click, scroll };
 }
 
 /** Takes one shot in one theme on a fresh phone (so every shot starts on the first visit). */
-async function takeShot(browser, origin, shot, theme, outDir, fullPage) {
+async function takeShot(browser, origin, shot, theme, outDir, fullPage, query = '') {
   const context = await browser.newContext({ viewport: PHONE, deviceScaleFactor: PIXEL_RATIO });
   // Only the local server is reached: fonts and Supabase stay offline, the same for both sides.
   await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
@@ -74,7 +80,7 @@ async function takeShot(browser, origin, shot, theme, outDir, fullPage) {
     [THEME_STORAGE_KEY, theme],
   );
   const page = await context.newPage();
-  await page.goto(`${origin}/index.html`);
+  await page.goto(`${origin}/index.html${query ? `?${query}` : ''}`);
   await page.waitForSelector('#app > *');
   if (shot.hash) await page.evaluate((hash) => (location.hash = hash), shot.hash);
   if (shot.click) await page.click(shot.click);
@@ -95,13 +101,16 @@ async function shoot(args) {
   const root = resolve(rootIndex >= 0 ? args.splice(rootIndex, 2)[1] : '.');
   const fullIndex = args.indexOf('--full');
   const fullPage = fullIndex >= 0 && Boolean(args.splice(fullIndex, 1));
+  const queryIndex = args.indexOf('--query');
+  const query = queryIndex >= 0 ? args.splice(queryIndex, 2)[1] : '';
   const shots = (args.length ? args : DEFAULT_SHOTS).map(parseShot);
   await mkdir(outDir, { recursive: true });
   const { server, origin } = await serveFolder(root);
   const browser = await launchChrome();
   try {
     for (const shot of shots) {
-      for (const theme of THEMES) await takeShot(browser, origin, shot, theme, outDir, fullPage);
+      for (const theme of THEMES)
+        await takeShot(browser, origin, shot, theme, outDir, fullPage, query);
     }
   } finally {
     await browser.close();

@@ -183,10 +183,11 @@ export function wrongValues(value, unit, pools, avoid, count, random) {
 
 /**
  * One number question for the value at `valueIndex` in a line, or null if no wrong choices can
- * be made. Returns { before, after, answer, choices } where before and after are the text either
+ * be made. `alsoAvoid` is values never to offer as wrong, besides the line's own.
+ * Returns { before, after, answer, choices } where before and after are the text either
  * side of the blank, answer is the right choice ("300 mg") and choices are all four, shuffled.
  */
-export function numberQuestion(line, valueIndex, pools, random) {
+export function numberQuestion(line, valueIndex, pools, random, alsoAvoid = []) {
   const values = valuesInText(line);
   const target = values[valueIndex];
   if (!target) return null;
@@ -194,7 +195,7 @@ export function numberQuestion(line, valueIndex, pools, random) {
   if (PRODUCT_NAME_AFTER_PATTERN.test(line.slice(target.end))) return null;
   const written = (number, unitText) => `${number}${space}${unitText}`;
   const answer = written(value, unit);
-  const avoid = values.map((other) => other.value);
+  const avoid = [...values.map((other) => other.value), ...alsoAvoid];
   const wrongUnits = WRONG_UNITS[unit] || [];
   const offerWrongUnit = wrongUnits.length > 0 && random() < WRONG_UNIT_CHANCE;
   const wrongNumberCount = CHOICE_COUNT - 1 - (offerWrongUnit ? 1 : 0);

@@ -2,11 +2,12 @@
 
 - The Guidelines tab home ([Navigation](navigation.md)): the top bar (title, streak rat,
   Settings cog), then the progress card with its Learn next row, the filters, search and the
-  sections. The account's name is on Settings. In the progress card,
+  sections, one full-width list with dividers whose sections fold (DD-V). The account's name is on Settings. In the progress card,
   a round button opens a random guideline (weights in `SUGGESTION_WEIGHT`; from the one open
   section if exactly one is open).
 - A guideline page has To revisit and Done (no Incomplete; the status codes are still Review and
-  Complete) after the guideline only, and "Quiz this guideline" below the notes when it has a
+  Complete) after the guideline only, "Verbal scenarios with this guideline" below the quiz card
+  when any use it (AC-F), and "Quiz this guideline" below the notes when it has a
   guideline quiz; nothing under the title (UR-U, UR-V). Marking sets the marked date
   shown on its list row; tapping the selected one clears it. Every change shows "Marked done",
   "Marked to revisit" or "Mark cleared" with Undo for 5 s, which puts back the status, its date
@@ -17,7 +18,8 @@
 - Settings has two tabs, General and Data, as a segmented control. General is in the "Clinical
   clean" look (SR-A): small uppercase headings over white cards of rows, in this order.
   APPEARANCE (this phone only, `src/theme.js`): Theme as three buttons (Light, Dark, Match my
-  phone; Match my phone until one is chosen, UR-Q), Text size as three "A"s (Small, Default, Large), Font as a dropdown. STUDY: Review
+  phone; Match my phone until one is chosen, UR-Q), Text size as three "A"s (Small, Default, Large), Font as a dropdown. STUDY: Answer by
+  (Moving or Tapping, this phone only, `src/answerBy.js`, DD-K), Review
   after Complete (a button showing the days, 0 = off, up to 180, shared with the tracker, that
   opens the wheel with Done, so scrolling the page never turns it), Roster, and the Guideline of
   the day reminder. PEOPLE: Mentors; Staff pages (Manager page for a manager or the owner, Editor
@@ -28,7 +30,7 @@
   down when it opens (`src/views/settingsGroup.js`). Data: study stats and the streak (see
   [Streak and Data tab](streak-and-stats.md)).
 - Search uses the plain words of each guideline and redraws the list 150 ms after typing stops.
-  While searching, a "Best matches" card comes first: guidelines whose title holds the search, or
+  While searching, a "Best matches" part comes first: guidelines whose title holds the search, or
   whose number starts with it ("4.22" not 14.22); the sections below hold the rest (AC-D).
   A row found by its text (not its title or number) shows the first line holding the search,
   about 90 characters cut at word ends, the words marked (UR-K, `searchSnippet` in `logic.js`);
@@ -149,6 +151,33 @@ Most important first. All four phases built 13 to 14 Dec 2026 and released 14 De
   activities said "Guideline list".
 - AC-D (owner, 12 Dec 2026, "Title matches first"): while searching, a "Best matches" group at
   the top lists guidelines whose title or number matches, then the sections as now for the rest.
+- AC-I (Claude, 18 Dec 2026, from a second whole-app check): the Mentoring page called Learn
+  next "Guidelines to learn" and said it holds 5; it now says Learn next and its real limit (10,
+  NV-L, MV-S). The empty Learn next screen names every way in (a verbal scenario's Finish and a
+  Skills entry's Guidelines to learn too). Links drawn as small buttons on the Skills pages look
+  like buttons (no underline). The check's open questions, AC-E to AC-H, were answered on 20 Dec
+  2026 (below).
+- AC-E (owner, 20 Dec 2026, "I'll explain and you decide"): "we have ATP and roles as slightly
+  different things. A grad will become an EMT during their grad year. A supervised paramedic is
+  the role immediately after the Grad year. They will do a paramedic assessment at some point. On
+  completion of the assessment they take on the role and ATP of a paramedic. ICP and CCP are the
+  same." Claude: the Skills role and Settings › Practice level (ATP) stay apart (saving a role
+  never changes Settings, since a role does not say the ATP); Graduate and Supervised Paramedic
+  now work in the EMT column of 1.1 for medicines and doses (was Paramedic, SK-P), ECP stays in
+  Paramedic; before any entry, the role starts from the ATP: EMT → Graduate, Paramedic, ICP and
+  CCP → the same role (`ROLE_FOR_PRACTICE_LEVEL`). Entries already saved keep their doses.
+  Replaced the same day by AC-J (`docs/skills-log.md`): no job titles; Settings asks "ATP you're
+  studying to" (was "Practice level (ATP)"), on sign-up, account set-up, the Medicines quiz and
+  the Medicine test too, and it sets the Skills log's medicines and doses.
+- AC-F (owner, 20 Dec 2026, "A"): below "Quiz this guideline", "Verbal scenarios with this
+  guideline": one card per verbal scenario that uses it, opening it (Claude: three shown, the
+  rest folded under "n more", `SCENARIO_LINKS_SHOWN`). Rejected: leave it to Skills › Not met yet.
+- AC-G (owner, 20 Dec 2026, "A"): the streak stays for study: finished quizzes and verbal
+  scenario runs, not Skills entries. Rejected: a saved Skills entry counts for the day.
+- AC-H (owner, 20 Dec 2026, "C"): saving a debrief puts its new guidelines to learn in both
+  people's Learn next: the writer's on the phone, the other's through `add_to_learn` (Claude: a
+  failure there is quiet, the card's buttons still work). Rejected: the writer's only; the
+  mentee's only.
 - UR-D (owner, 13 Dec 2026, UX review item 3, "'To revisit' / 'Done' + top"): the buttons above.
   Claude, to match: the list filters, ring legend, Learn next and Settings say "To revisit" and
   "Done" too ("Revisit after Done"); a Guideline of the day counted by a mark stays counted
@@ -237,3 +266,7 @@ UX review Phase 4 (plan 8.6 items 9 to 11), owner, 13 Dec 2026:
   we please replace those with just coloured arrows"): a top-level point's › is a large arrow in
   the section's colour with no circle, like the » of sub-points. Claude: in dark mode the arrows
   are lightened (55 % colour, 45 % white) so dark section colours stay readable.
+
+- SR-H (owner, 22 Dec 2026): "Revisit after Done" was unclear, so it is "Bring back Done
+  guidelines" with "Move a Done guideline back to To revisit after"; Roster is in the Account
+  section; Practice targets are in Study (SK-AW).

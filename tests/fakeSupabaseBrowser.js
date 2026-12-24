@@ -4,10 +4,11 @@
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { fakeToken } from './fakeToken.js';
-import { SUPABASE_URL } from '../src/constants.js';
+import { SUPABASE_URL, INSTALL_RECORD_KEY } from '../src/constants.js';
 
 /** A fetch reply with this status and JSON body (null for none). */
-export const reply = (status, body) => ({
+export const reply = (status, body, serverTime) => ({
+  headers: new Headers(serverTime ? { date: new Date(serverTime).toUTCString() } : {}),
   status,
   ok: status < 300,
   json: async () => body,
@@ -18,11 +19,25 @@ export const reply = (status, body) => ({
  * Makes the page and its globals. `page` is the HTML file ('index.html', 'manager.html' or
  * 'editor.html'); `storage` is put in localStorage before the app starts; `other(address,
  * options)` may answer any request that is not to Supabase (it returns undefined to pass).
+ * The Get the app screen counts as shown already, unless `installRecord` says otherwise (feature
+ * 40); `phone` is { userAgent, maxTouchPoints, standalone } for a phone rather than a computer.
  */
-export function startFakeBrowser({ url, storage = {}, answer, page = 'index.html', other }) {
+export function startFakeBrowser({
+  url,
+  storage = {},
+  answer,
+  page = 'index.html',
+  other,
+  installRecord = { shown: true },
+  phone = {},
+}) {
   const html = readFileSync(page, 'utf8').replace(/<script[^>]*><\/script>/, '');
   const dom = new JSDOM(html, { url, pretendToBeVisual: true });
   dom.window.scrollTo = () => {};
+  dom.window.localStorage.setItem(INSTALL_RECORD_KEY, JSON.stringify(installRecord));
+  Object.entries(phone).forEach(([name, value]) =>
+    Object.defineProperty(dom.window.navigator, name, { value, configurable: true }),
+  );
   Object.entries(storage).forEach(([key, value]) => dom.window.localStorage.setItem(key, value));
   const realSetInterval = globalThis.setInterval;
   const globals = {
@@ -33,6 +48,7 @@ export function startFakeBrowser({ url, storage = {}, answer, page = 'index.html
     location: dom.window.location,
     history: dom.window.history,
     Event: dom.window.Event,
+    MutationObserver: dom.window.MutationObserver,
     setInterval: (fn, ms) => realSetInterval(fn, ms).unref(),
     fetch: async (address, options = {}) => {
       const answered = other && other(String(address), options);
@@ -86,9 +102,10 @@ function userIdOfRequest(options) {
  * sign-up, sign-in (a wrong email or password is refused), sign-out, each account's entries (saved with
  * the newest edit of an entry winning, read page by page after `t`) and its profile name.
  * `rowsOf(userId)` is the live { id: { s, n, t } } of an account's saved entries; `requests` is
- * every request seen, as { path, method, body, headers }.
+ * every request seen, as { path, method, body, headers }. With `emailCode`, "Confirm email" is on: a
+ * new account signs in only after that code.
  */
-export function fakeAccountDatabase(startingAccounts) {
+export function fakeAccountDatabase(startingAccounts, { emailCode } = {}) {
   const accounts = [...startingAccounts];
   const rows = {};
   const names = Object.fromEntries(accounts.map((account) => [account.userId, account.name]));
@@ -110,11 +127,15 @@ export function fakeAccountDatabase(startingAccounts) {
   /** One page of the signed-in account's entries, edited after the address's `t=gt.` value. */
   function entriesPage(path, userId) {
     const query = new URLSearchParams(path.split('?')[1]);
-    const after = Number(String(query.get('t') || 'gt.0').slice(3));
+    // Either t=gt.<time>, or or=(t.gt.<time>,id.in.("a","b")) with ids wanted whatever their time.
+    const [, orAfter, orIds] =
+      (query.get('or') || '').match(/^\(t\.gt\.(\d+),id\.in\.\((.*)\)\)$/) || [];
+    const after = Number(orAfter || String(query.get('t') || 'gt.0').slice(3));
+    const wanted = (orIds || '').split(',').map((id) => id.replace(/"/g, ''));
     const offset = Number(query.get('offset') || 0);
     const limit = Number(query.get('limit') || 1000);
     const list = Object.entries(rowsOf(userId))
-      .filter(([, entry]) => entry.t > after)
+      .filter(([id, entry]) => entry.t > after || wanted.includes(id))
       .sort(([first], [second]) => (first < second ? -1 : 1))
       .map(([id, entry]) => ({ id, ...entry }));
     return list.slice(offset, offset + limit);
@@ -128,19 +149,32 @@ export function fakeAccountDatabase(startingAccounts) {
       const account = accounts.find(
         (candidate) => candidate.email === body.email && candidate.password === body.password,
       );
+      if (account && account.isWaiting) return reply(400, { error_code: 'email_not_confirmed' });
       return account
         ? reply(200, tokensOf(account))
         : reply(400, { error_code: 'invalid_credentials' });
     }
+    if (path === 'auth/v1/resend') return reply(200, {});
+    if (path === 'auth/v1/verify') {
+      const account = accounts.find((candidate) => candidate.email === body.email);
+      if (!account || body.token !== emailCode) return reply(403, { error_code: 'otp_expired' });
+      account.isWaiting = false;
+      return reply(200, tokensOf(account));
+    }
     if (path === 'auth/v1/signup') {
+      if (emailCode && accounts.some(({ email }) => email === body.email)) {
+        return reply(200, { id: 'made-up', identities: [] });
+      }
       const account = {
         email: body.email,
         password: body.password,
         userId: `user-${accounts.length + 1}`,
         name: (body.data || {}).name || '',
+        isWaiting: Boolean(emailCode),
       };
       accounts.push(account);
       names[account.userId] = account.name;
+      if (emailCode) return reply(200, { id: account.userId, identities: [{}] });
       return reply(200, { ...tokensOf(account), user: { id: account.userId } });
     }
     if (path === 'auth/v1/logout') return reply(204, null);

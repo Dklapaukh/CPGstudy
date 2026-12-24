@@ -13,6 +13,10 @@ export const guidelineQuizHasAnswers = (quiz) =>
 export const medicineTestHasAnswers = (test) =>
   Boolean(test && !test.finished && (test.index > 0 || test.checked));
 
+/** True when a "Draw up the dose" round has an answer (a preparation or a dose) and is not finished. */
+export const drawUpHasAnswers = (round) =>
+  Boolean(round && !round.finished && (round.index > 0 || round.picked !== null || round.checked));
+
 /** True when a "Pick the guideline" round has a placed piece and has not been checked. */
 export const sortQuizHasAnswers = (quiz) =>
   Boolean(quiz && !quiz.checked && quiz.placed.some((side) => side !== null));

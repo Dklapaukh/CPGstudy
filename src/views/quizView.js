@@ -3,8 +3,10 @@
  * Drawn from the state: the overview when no session is running, the current card while one is,
  * and the finish screen once it has run to its last card.
  * Depends on state.js, logic.js, quizState.js, quizSchedule.js, quizProgress.js, quizMarkup.js,
- * ratDrawings.js, countUp.js, tabBar.js, progressBar.js and motion.js.
+ * ratDrawings.js, countUp.js, tabBar.js, progressBar.js, pushPad.js, pushAnswer.js, answerBy.js and
+ * motion.js.
  */
+import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import {
@@ -26,6 +28,9 @@ import { nearestMilestones, totalMastered } from '../quizProgress.js';
 import { ratSvg } from './ratDrawings.js';
 import { startCountUps } from './countUp.js';
 import { cardPromptHtml, turnedCardHtml } from './quizMarkup.js';
+import { landPadHtml, pushedLandHtml, surenessButtonsHtml, saidHtml } from './pushPad.js';
+import { surenessOf } from '../pushAnswer.js';
+import { answersByMoving } from '../answerBy.js';
 import {
   RATING,
   ALL_PRACTICE_LEVELS,
@@ -76,7 +81,7 @@ export const dailyAmountRowsHtml = (settings) =>
  * tracker. Also on the Medicine test screen, which follows the same level.
  */
 export function practiceLevelSelectHtml(settings) {
-  return `<label class="quiz-setting">Practice level (ATP)
+  return `<label class="quiz-setting">ATP you’re studying to
     <select id="quiz-practice-level" data-setting="practiceLevel">${practiceLevelOptionsHtml(
       settings.practiceLevel,
     )}</select></label>`;
@@ -157,6 +162,12 @@ function masteryListHtml(mastery) {
     <ul class="mastery-list">${rows}</ul></details>`;
 }
 
+// How a card is answered, by the "Answer by" setting.
+const HOW_TO_TAPPING = `Read the question, answer it in your head, then tap how sure you are. The
+  answer shows; rate how hard it was. Cards you find easy come back less often.`;
+const HOW_TO_MOVING = `Read the question, answer it in your head, then drag the mountain up:
+  the higher, the surer you are. The answer shows; say if you got it. The surer you were, the later the card comes back.`;
+
 /**
  * The Medicines quiz start screen: what is waiting, the start button, settings
  * and the practice picker.
@@ -181,8 +192,7 @@ function overviewHtml() {
     ${masteryListHtml(mastery)}
     <button class="quiz-daily-link" type="button" data-action="quiz-daily-amounts">Change daily
       amounts (${plural(settings.newMedicinesPerDay, 'new medicine')}, ${plural(settings.reviewsPerDay, 'review')})</button>
-    <p class="quiz-help">Read the question, answer it in your head, then tap Show answer and rate
-      how hard it was. Cards you find easy come back less often. Each new medicine brings all of
+    <p class="quiz-help">${answersByMoving() ? HOW_TO_MOVING : HOW_TO_TAPPING} Each new medicine brings all of
       its cards; review cards are cards you have studied before that are due again.</p>
     ${practicePickerHtml()}`;
 }
@@ -216,6 +226,43 @@ function ratingButtonsHtml(card) {
   }).join('');
 }
 
+/** Missed it or Got it, after saying how sure you were: Got it is rated by that (DD-J). */
+function gotItButtonsHtml(card, sureness, practising) {
+  const { label, rating } = surenessOf(sureness);
+  const gotRating = practising ? RATING.GOOD : rating;
+  const preview = practising ? null : previewRatings(card, [RATING.AGAIN, gotRating]);
+  const button = (name, given, hint) => {
+    const when = preview ? intervalText(preview[given].interval) : '';
+    return `<button class="rating-button rating-button--${given}" type="button"
+      data-action="${practising ? 'quiz-practice-answer' : 'quiz-rate'}" data-rating="${given}"
+      aria-label="${name}: ${hint}${when ? `, next ${when}` : ''}"><span>${name}</span>${
+        when ? `<span class="rating-interval">${when}</span>` : ''
+      }</button>`;
+  };
+  return (
+    button('Missed it', RATING.AGAIN, 'ask again in a few cards') +
+    button('Got it', gotRating, `you said ${label.toLowerCase()}`)
+  );
+}
+
+/** How sure you are, asked by buttons before the answer shows, as the push does (DD-Z). */
+const surenessQuestionHtml = () => `<div class="sure-question" role="group"
+    aria-labelledby="sure-question-text"><p class="sure-question__text" id="sure-question-text">How sure are
+    you?</p><div class="sure-question__buttons">${surenessButtonsHtml('sure-button')}</div></div>`;
+
+/**
+ * What is under a turned card, after how sure you said you were: by moving, the land as pushed with
+ * Missed it and Got it; by tapping, the usual ratings (DD-Z).
+ */
+function answeredHtml(card, practising, arrival) {
+  const { sureness } = state.quiz;
+  const isMoving = answersByMoving();
+  const ratings = practising ? practiceButtonsHtml() : ratingButtonsHtml(card);
+  return `${isMoving ? pushedLandHtml(sureness) : saidHtml(sureness)}<div class="rating-buttons${
+    isMoving || practising ? ' rating-buttons--practice' : ''
+  }${arrival}">${isMoving ? gotItButtonsHtml(card, sureness, practising) : ratings}</div>`;
+}
+
 /** One quiz card: the prompt, then the answer and buttons once turned over. */
 function cardHtml(card) {
   const practising = Boolean(state.quiz.practiceMedicineId);
@@ -229,15 +276,13 @@ function cardHtml(card) {
   // in, so you can tell something changed; nothing moves.
   const next = justChangedClass('quiz-card-next', 'quiz-card--just-arrived');
   if (!state.quiz.revealed) {
-    return `${leftLine}<div class="quiz-card${next}">${cardPromptHtml(card)}</div>
-      <button class="quiz-show-button" type="button" data-action="quiz-show-answer">Show answer</button>`;
+    const answering = answersByMoving() ? landPadHtml() : surenessQuestionHtml();
+    return `${leftLine}<div class="quiz-card${next}" tabindex="-1">${cardPromptHtml(card)}</div>${answering}`;
   }
   const turned = justChangedClass('quiz-card-turned', 'quiz-card--just-turned');
   const buttonsArrive = turned ? ' rating-buttons--just-shown' : '';
-  return `${leftLine}<div class="quiz-card${turned}${next}">${turnedCardHtml(card)}</div>
-    <div class="rating-buttons${practising ? ' rating-buttons--practice' : ''}${buttonsArrive}">${
-      practising ? practiceButtonsHtml() : ratingButtonsHtml(card)
-    }</div>`;
+  return `${leftLine}<div class="quiz-card${turned}${next}" tabindex="-1">${turnedCardHtml(card)}</div>
+    ${answeredHtml(card, practising, buttonsArrive)}`;
 }
 
 /** A number that counts up from 0 when the finish screen first shows (countUp.js). */
@@ -329,10 +374,10 @@ export function renderQuizScreen() {
       }</button>`
     : '';
   const family = ACTIVITY_FAMILY.MEDICINES;
-  const topBar = activityTopBarHtml(family, Boolean(card), activitiesBackLinkHtml(family));
+  const topBar = activityTopBarHtml(family, card ? 'quiz-end' : '', activitiesBackLinkHtml(family));
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES}"><h1 class="quiz-title">Medicines quiz</h1>
-    <span class="sync-status"></span>${body()}${end}</div>${activityTabBarHtml(Boolean(card))}`;
+    <span class="sync-status"></span>${body()}${end}${studyOnlyHtml()}</div>${activityTabBarHtml(Boolean(card))}`;
   window.scrollTo(0, 0);
   startCountUps(app);
 }

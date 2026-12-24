@@ -24,7 +24,7 @@ import {
 export const REMINDER_TTL_SECONDS = 3 * 60 * 60;
 const JWT_LIFETIME_SECONDS = 12 * 60 * 60;
 // Who sends the pushes, as push services ask (a page about the app).
-export const PUSH_CONTACT = 'https://dklapaukh.github.io/CPGstudy/';
+export const PUSH_CONTACT = 'https://uptoscratch.org.nz/';
 // Push service replies meaning the phone's subscription has ended.
 const GONE_STATUSES = [404, 410];
 

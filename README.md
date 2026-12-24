@@ -1,15 +1,15 @@
 # NZCPG study app
 
 A phone-first web app for studying the EAS clinical practice guidelines: the guidelines, a status
-and notes for each, four quizzes (Medicines quiz, Guideline quiz, Medicine test, Pick the
+and notes for each, five quizzes (Medicines quiz, Guideline quiz, Medicine test, Draw up the dose, Pick the
 guideline), mentor-run scenarios, a study streak, and progress saved in Supabase. People make their own account (email or
 Google) in the app; first visits open a demo that keeps nothing.
-Published at <https://dklapaukh.github.io/CPGstudy/>. Study aid only, not for clinical use.
+Published at <https://uptoscratch.org.nz/>. Study aid only, not for clinical use.
 
 A second page, the manager view, shows managers the progress of the people assigned
-to them: <https://dklapaukh.github.io/CPGstudy/manager.html> (see [docs/manager.md](docs/manager.md)). A third, the
+to them: <https://uptoscratch.org.nz/manager.html> (see [docs/manager.md](docs/manager.md)). A third, the
 editor page, lets editors change the quiz questions:
-<https://dklapaukh.github.io/CPGstudy/editor.html> (see [docs/editor.md](docs/editor.md)).
+<https://uptoscratch.org.nz/editor.html> (see [docs/editor.md](docs/editor.md)).
 
 Working rules, open items and next steps are in `NZCPG_study_app_improvement_plan.md`;
 each feature's decisions are at the end of its doc.
@@ -18,18 +18,24 @@ each feature's decisions are at the end of its doc.
 
 How each part works, one file each in `docs/`:
 
+- [Hosting](docs/hosting.md) : how the app is published, and going back
+- [Logo](docs/logo.md): the icon files, what each is for and the decisions
+- [Get the app](docs/get-the-app.md): installing it from the website, and the iPhone and iPad guide
 - [List, marking and settings](docs/list-and-settings.md) : related guidelines, Guidelines to learn, reporting a mistake
 - [Medicines quiz](docs/medicines-quiz.md)
 - [Guideline quiz](docs/guideline-quiz.md): includes Pick the guideline
 - [Medicine test](docs/medicine-test.md)
+- [Draw up the dose](docs/draw-up.md)
 - [Scenarios](docs/scenarios.md): includes the debrief and reviewing scenarios
-- [Navigation](docs/navigation.md): the tab bar (Guidelines · Activities), each tab's home, phone screenshots
+- [Custom verbal scenarios and run codes](docs/custom-scenarios.md): Write your own, running one for anyone by their code, editors adding them to the bank
+- [Navigation](docs/navigation.md): the tab bar (Guidelines · Activities · Skills · Mentoring), each tab's home, phone screenshots
 - [Motion and feedback](docs/motion.md): shared timings, reduced motion, press feedback, animating across redraws
 - [Anonymised jobs](docs/anonymised-jobs.md): kept outside the app; links in Activities open work pages
 - [Scenario design and variations](docs/scenario-variations.md): levels, openings and variation cards; a design, not built
 - [Streak and Data tab](docs/streak-and-stats.md)
 - [Reviewed related guidelines](docs/related-guidelines.md): AI-drafted related lists, reviewed by people
 - [Guideline of the day](docs/guideline-of-the-day.md): the daily guideline card and shift reminders
+- [Skills log](docs/skills-log.md): jobs, scenarios and manikin practice on the Skills tab: the entry form and the tracker
 - [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
 - [Manager view](docs/manager.md)
 - [Mentoring space](docs/mentoring.md)
@@ -56,6 +62,8 @@ How each part works, one file each in `docs/`:
 | `src/guidelineQuizState.js`                                               | Guideline quiz: the play in memory and saved scores.                                              |
 | `src/sortQuiz.js`, `src/sortQuizState.js`                                 | Pick the guideline: pieces of 2 or 3 related guidelines, pure logic; the round in memory.         |
 | `src/medicineTest.js`, `src/medicineTestState.js`                         | Medicine test: one medicine's cards as tick-all and one-of-four questions; best scores.           |
+| `src/drawUp.js`, `src/drawUpState.js`, `content/dose-volumes.js`          | Draw up the dose: pure logic; the round; the doses and preparations, by hand.                     |
+| `src/bestScores.js`                                                       | Best scores per practice level, for the Medicine test and Draw up the dose.                       |
 | `src/practiceLevels.js`, `content/practice-level-overrides.js`            | Medicines quiz ATP filter: reads the 1.1 table (pure); hand-set rows for unmatched medicines.     |
 | `src/streakState.js`                                                      | Study streak: the days with a finished Quiz-tab activity, saved as one extra entry.               |
 | `src/daysOffState.js`, `src/views/daysOffView.js`                         | Streak days off: the roster and days marked off (pure logic and saving); the Settings group.      |
@@ -63,7 +71,7 @@ How each part works, one file each in `docs/`:
 | `src/updates.js`, `src/updateState.js`, `version.json`                    | Update prompt: pure logic, checking and downloading, the published date and file list.            |
 | `src/views/`                                                              | One file per screen or screen part.                                                               |
 | `manager.html`, `styles/manager.css`, `src/manager/`                      | The manager view: `main.js` (sign in, drawing), `stats.js` (pure sums), `view.js`, `chart.js`.    |
-| `mentoring.html`, `styles/mentoring.css`, `src/mentoring/`                | The mentoring space: `main.js` (sign in, state), `items.js` and `overview.js` (pure), `view.js`.  |
+| `mentoring.html`, `styles/mentoring.css`, `src/mentoring/`                | The Mentoring tab: `screen.js` (state), `items.js`, `overview.js` (pure); the page redirects.     |
 | `editor.html`, `styles/editor.css`, `src/editor/`                         | The editor page: `main.js` (sign in, saving), `questions.js` (every question), `view.js`.         |
 | `src/staffPage.js`                                                        | What the manager and editor pages share: markup helpers, refusal messages, warnings.              |
 | `src/questionEdits.js`                                                    | Editors' changes to quiz questions, pure logic: applying them, finding ones to review.            |
@@ -107,19 +115,20 @@ the phone and in Supabase's `entries` table, one row per entry. The newest `t` w
 differ. Everything beyond a guideline's status and notes is stored as an extra entry on the same
 path, so new features need no backend change. Do not edit these rows by hand.
 
-| Entry id                      | Holds (in its note)                                   | Rows per tracker |
-| ----------------------------- | ----------------------------------------------------- | ---------------- |
-| `<guideline id>`              | Status and the notes text                             | up to 180        |
-| `marked-<guideline id>`       | When the guideline was last marked Review or Complete | up to 180        |
-| `review-queue`                | The Learn next list, as JSON                          | 1                |
-| `app-settings`                | "Mark for review after N days", as JSON               | 1                |
-| `quiz-<medicine id>`          | That medicine's card schedules, as JSON               | up to 45         |
-| `quiz-settings`               | Daily limits and practice level (ATP), as JSON        | 1                |
-| `quiz-order-<guideline id>`   | Guideline quiz best and most recent score, as JSON    | up to 85         |
-| `medicine-test-<medicine id>` | Medicine test best score per practice level, as JSON  | up to 45         |
-| `scenario-run-<scenario id>`  | Run count and the last 3 runs with debriefs, as JSON  | one per scenario |
-| `study-streak`                | The study days (last 750), as JSON                    | 1                |
-| `study-days-off`              | Streak roster and days marked off, as JSON            | 1                |
+| Entry id                                 | Holds (in its note)                                     | Rows per tracker |
+| ---------------------------------------- | ------------------------------------------------------- | ---------------- |
+| `<guideline id>`                         | Status and the notes text                               | up to 180        |
+| `marked-<guideline id>`                  | When the guideline was last marked Review or Complete   | up to 180        |
+| `review-queue`                           | The Learn next list, as JSON                            | 1                |
+| `app-settings`                           | "Mark for review after N days", as JSON                 | 1                |
+| `quiz-<medicine id>`                     | That medicine's card schedules, as JSON                 | up to 45         |
+| `quiz-settings`                          | Daily limits and practice level (ATP), as JSON          | 1                |
+| `quiz-order-<guideline id>`              | Guideline quiz best and most recent score, as JSON      | up to 85         |
+| `medicine-test-<medicine id>`            | Medicine test best score per practice level, as JSON    | up to 45         |
+| `draw-up-mixed`, `draw-up-<medicine id>` | Draw up the dose best score per practice level, as JSON | up to 26         |
+| `scenario-run-<scenario id>`             | Run count and the last 3 runs with debriefs, as JSON    | one per scenario |
+| `study-streak`                           | The study days (last 750), as JSON                      | 1                |
+| `study-days-off`                         | Streak roster and days marked off, as JSON              | 1                |
 
 The database refuses a note over 5000 characters. A whole entry is replaced on save, so two phones
 changing the same entry before syncing keep only the newer one.

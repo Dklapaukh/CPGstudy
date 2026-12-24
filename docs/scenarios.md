@@ -1,6 +1,7 @@
-# Scenarios
+# Verbal scenarios
 
-Quiz > Scenarios (`#scenarios`) offers hand-written openings for a mentor to run
+Activities > Verbal scenarios (`#scenarios`; called Scenarios until 18 Dec 2026, SK-AM in
+`docs/skills-log.md`: verbal, to tell them apart from manikin simulations in the Skills log) offers hand-written openings for a mentor to run
 (`content/scenarios.js`, plus any added on the editor page), each in the Wellington region.
 Each scenario has two tags (decision 19 Nov 2026, SC-E), which replaced the old levels 1 to 5:
 

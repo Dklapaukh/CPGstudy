@@ -15,9 +15,12 @@
 --   team_members    which people each manager sees (set by the owner, the same ways)
 --   mentor_links    which mentees each mentor sees (made by the app, SB-E)
 --   mentor_codes    one-time codes a mentor shows a mentee (made and used by the app)
+--   run_codes       a learner's code for saving a scenario run to them (CS-B)
 --   mentoring_items the shared mentoring space of each mentor link (feature 31, MS-A)
 --   edits           the editors' changes to questions and scenarios (the Edits tab)
+--   custom_scenarios verbal scenarios staff write and run themselves (CS-A)
 --   push_subscriptions each phone that turned on the Guideline of the day reminder (feature 33)
+--   shared_jobs     a skills-log Job offered to the second person on it, to add to their log
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -100,6 +103,13 @@ create table if not exists public.mentor_codes (
   expires_at timestamptz not null
 );
 
+-- Run codes (CS-B): a learner's code, so anyone can save a scenario run to them for 30 minutes.
+create table if not exists public.run_codes (
+  code text primary key,
+  learner_id uuid not null unique references public.profiles (id) on delete cascade,
+  expires_at timestamptz not null
+);
+
 -- The shared mentoring space of one mentor link (feature 31, docs/mentoring.md): to-discuss
 -- items, sessions, goals, debriefs, resources, the pair's debrief headings and the mentor's own
 -- notes. Removing the link removes its space. body holds the item's fields as JSON (MS-B).
@@ -121,7 +131,7 @@ create table if not exists public.mentoring_items (
 alter table public.mentoring_items drop constraint if exists mentoring_items_kind_check;
 alter table public.mentoring_items add constraint mentoring_items_kind_check check (kind in
   ('discuss', 'session', 'goal', 'debrief', 'resource', 'mentor_note', 'debrief_headings',
-   'structure'));
+   'structure', 'skill_check'));
 create index if not exists mentoring_items_pair on public.mentoring_items (mentor_id, mentee_id);
 -- One set of debrief headings per pair.
 create unique index if not exists mentoring_items_one_heading_set
@@ -133,6 +143,21 @@ create table if not exists public.edits (
   editor_id uuid default auth.uid() references public.profiles (id) on delete set null,
   updated_at timestamptz not null default now()
 );
+
+-- Verbal scenarios staff write and run themselves (CS-A, docs/custom-scenarios.md): the whole
+-- scenario as the editor page's New scenario form makes it, under an id that is never a bank
+-- scenario's. suggested: offered to the editors for the bank; status: what the editors did
+-- (added to the bank under the same id, or not for the bank).
+create table if not exists public.custom_scenarios (
+  id text primary key check (id ~ '^[a-z0-9-]{1,27}$'),
+  author_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  scenario jsonb not null
+    check (jsonb_typeof(scenario) = 'object' and char_length(scenario::text) <= 20000),
+  suggested boolean not null default true,
+  status text not null default 'new' check (status in ('new', 'added', 'declined')),
+  created_at timestamptz not null default now()
+);
+create index if not exists custom_scenarios_author on public.custom_scenarios (author_id);
 
 -- The Sheet's data copied for "bring progress from an old passcode" (SB-B), and its wrong-guess
 -- log: taken away when old passcode claims ended (SB-P, 14 Dec 2026).
@@ -152,6 +177,37 @@ create table if not exists public.push_subscriptions (
   created_at timestamptz not null default now()
 );
 create index if not exists push_subscriptions_user on public.push_subscriptions (user_id);
+
+-- Shared jobs (feature 30, docs/skills-log.md, 21 Dec 2026): a Job in the skills log logged with
+-- a second person, offered to them as their own copy (body, never the patient). Nothing is in
+-- their log until they add it (added) or say it isn't theirs (declined). One per writer's entry;
+-- only the functions below change it.
+create table if not exists public.shared_jobs (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid not null references public.profiles (id) on delete cascade,
+  to_id uuid not null references public.profiles (id) on delete cascade,
+  entry_id text not null check (char_length(entry_id) <= 40),
+  body jsonb not null default '{}' check (length(body::text) <= 20000),
+  status text not null default 'waiting' check (status in ('waiting', 'added', 'declined')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (from_id, entry_id),
+  check (from_id <> to_id)
+);
+create index if not exists shared_jobs_to on public.shared_jobs (to_id);
+
+-- What a mentoring space held when one of its two people deleted their account (F23, owner 23 Dec
+-- 2026: "both need the opportunity to export the record before it's deleted"): kept 30 days for the
+-- other person to save, then deleted. items is [{ kind, body, done, created_at }].
+create table if not exists public.farewell_copies (
+  id uuid primary key default gen_random_uuid(),
+  person uuid not null references public.profiles (id) on delete cascade,
+  other_name text not null default '',
+  was_mentor boolean not null,
+  items jsonb not null,
+  delete_after timestamptz not null default now() + interval '30 days'
+);
+create index if not exists farewell_copies_person on public.farewell_copies (person);
 
 /* ---------- Who may see whom ---------- */
 
@@ -388,12 +444,11 @@ begin
 end;
 $$;
 
--- A mentor saves a scenario run they ran for their mentee (MV-M): the run is added to the
--- mentee's own record of that scenario, as the app would save it on the mentee's phone, so the
--- history trigger logs it and the mentee's app picks it up at its next sync. Only a mentor
--- linked to that mentee may. Keeps the newest 3 runs and stays under the entry's 5000
--- characters, as the app does (withScenarioRun).
-create or replace function public.add_mentee_run(mentee uuid, scenario text, run jsonb)
+-- Adds one scenario run to a person's own record of that scenario, as the app would save it on
+-- their phone, so the history trigger logs it and their app picks it up at its next sync.
+-- Keeps the newest 3 runs and stays under the entry's 5000 characters, as the app does
+-- (withScenarioRun). Called by add_mentee_run and add_run_by_code, which check who may.
+create or replace function private.add_scenario_run(person uuid, scenario text, run jsonb)
 returns void
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -405,19 +460,18 @@ declare
   next_note text;
   kept int;
 begin
-  if auth.uid() is null or not exists (
-    select 1 from public.mentor_links ml where ml.mentor_id = auth.uid() and ml.mentee_id = mentee
-  ) then
-    raise exception 'Only their mentor can save a run for this person';
-  end if;
   if scenario !~ '^[A-Za-z0-9_-]{1,27}$' or jsonb_typeof(run) <> 'object'
     or jsonb_typeof(run -> 'at') <> 'number' or jsonb_typeof(run -> 'struggled') <> 'array'
     or char_length(run::text) > 4000 then
     raise exception 'Not a scenario run';
   end if;
-  select * into saved from public.entries e where e.user_id = mentee and e.id = entry_id for update;
+  select * into saved from public.entries e where e.user_id = person and e.id = entry_id for update;
   saved_record := private.try_json(saved.n);
   runs := case when jsonb_typeof(saved_record -> 'runs') = 'array' then saved_record -> 'runs' else '[]' end;
+  -- Sent again because the first reply was lost: already saved (T11).
+  if exists (select 1 from jsonb_array_elements(runs) r where r.value -> 'at' = run -> 'at') then
+    return;
+  end if;
   saved_count := greatest(
     coalesce(case when jsonb_typeof(saved_record -> 'count') = 'number' then (saved_record ->> 'count')::int end, 0),
     jsonb_array_length(runs)
@@ -434,9 +488,212 @@ begin
     kept := kept - 1;
   end loop;
   insert into public.entries (user_id, id, s, n, t)
-  values (mentee, entry_id, 'i', next_note,
+  values (person, entry_id, 'i', next_note,
     greatest(coalesce(saved.t, 0) + 1, (extract(epoch from clock_timestamp()) * 1000)::bigint))
   on conflict (user_id, id) do update set s = excluded.s, n = excluded.n, t = excluded.t;
+end;
+$$;
+
+-- A mentor saves a scenario run they ran for their mentee (MV-M) to the mentee's own record.
+-- Only a mentor linked to that mentee may.
+create or replace function public.add_mentee_run(mentee uuid, scenario text, run jsonb)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.mentor_links ml where ml.mentor_id = auth.uid() and ml.mentee_id = mentee
+  ) then
+    raise exception 'Only their mentor can save a run for this person';
+  end if;
+  perform private.add_scenario_run(mentee, scenario, run);
+end;
+$$;
+
+-- Run codes (CS-B, docs/custom-scenarios.md): anyone can run a scenario for anyone else, not
+-- only a mentor for a mentee. The learner shows a code that lasts 30 minutes; the person running
+-- it types it to save the run to the learner's record. A new code replaces the old one.
+create or replace function public.new_run_code() returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  letters constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  made text := '';
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  for i in 1..6 loop
+    made := made || substr(letters, 1 + floor(random() * length(letters))::int, 1);
+  end loop;
+  insert into public.run_codes (code, learner_id, expires_at)
+  values (made, auth.uid(), now() + interval '30 minutes')
+  on conflict (learner_id) do update set code = excluded.code, expires_at = excluded.expires_at;
+  return made;
+end;
+$$;
+
+-- The learner a run code belongs to, or null for a wrong or expired code.
+create or replace function private.run_code_learner(run_code text) returns uuid
+language sql stable security definer set search_path = '' as $$
+  select c.learner_id from public.run_codes c
+  where c.code = upper(trim(run_code)) and c.expires_at > now();
+$$;
+
+-- The name of the learner a run code belongs to, so the person running the scenario sees who
+-- the run goes to; null for a wrong or expired code.
+create or replace function public.run_code_name(run_code text) returns text
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  return (select coalesce(nullif(p.name, ''), 'Someone') from public.profiles p
+    where p.id = private.run_code_learner(run_code));
+end;
+$$;
+
+-- Saves a run to the learner whose code this is, for as long as the code lasts (several runs
+-- may be saved with one code). Returns the learner's name, or null for a wrong or expired code.
+create or replace function public.add_run_by_code(run_code text, scenario text, run jsonb)
+returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  learner uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  learner := private.run_code_learner(run_code);
+  if learner is null then
+    return null;
+  end if;
+  perform private.add_scenario_run(learner, scenario, run);
+  return (select coalesce(nullif(p.name, ''), 'Someone') from public.profiles p where p.id = learner);
+end;
+$$;
+
+-- Custom scenarios by id (CS-A), for whoever has a run of one saved to them (by a run code or a
+-- mentor): the scenario itself, so it can be shown and run again. Only signed-in people, and
+-- only by id, so nobody can list everyone's scenarios.
+/* ---------- Shared jobs (skills log) ---------- */
+
+-- The shift colour (4 on, 4 off) someone set in Study days off, or null. Read from the text, so
+-- a note that is empty or not JSON never raises an error; only that roster has a "shift".
+create or replace function private.shift_of(owner_of uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select substring(e.n from '"shift" *: *"([a-z]+)"') from public.entries e
+  where e.user_id = owner_of and e.id = 'study-days-off';
+$$;
+
+-- The people the second-person search lists by name (SK-AS): your mentors and mentees, your
+-- manager or the people you manage, and everyone on your own shift colour (a team by colour that
+-- keeps itself up to date). The owner is everyone's manager here: they find everyone, and everyone
+-- finds them (F6, owner 23 Dec 2026). Anyone else only by their whole email (below).
+create or replace function public.crew_people()
+returns table (person uuid, name text)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.name from public.profiles p
+  where auth.uid() is not null and p.id <> auth.uid() and (
+    exists (select 1 from public.mentor_links ml
+      where (ml.mentor_id = auth.uid() and ml.mentee_id = p.id)
+         or (ml.mentee_id = auth.uid() and ml.mentor_id = p.id))
+    or exists (select 1 from public.team_members tm
+      where (tm.manager_id = auth.uid() and tm.member_id = p.id)
+         or (tm.member_id = auth.uid() and tm.manager_id = p.id))
+    or private.shift_of(p.id) = private.shift_of(auth.uid())
+    or exists (select 1 from public.roles r
+      where r.role = 'owner' and r.user_id in (auth.uid(), p.id)))
+  order by lower(p.name);
+$$;
+
+-- The account with exactly this email (any letter case), other than your own: its id and name.
+create or replace function public.crew_person_by_email(address text)
+returns table (person uuid, name text)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.name from auth.users u join public.profiles p on p.id = u.id
+  where auth.uid() is not null and u.id <> auth.uid()
+    and lower(u.email) = lower(trim(address))
+  limit 1;
+$$;
+
+-- Offers your entry's Job to `person`, or brings the offer in line when it is saved again: a
+-- waiting offer takes the new copy; a new person gets a new offer; one already answered stays.
+create or replace function public.share_job(person uuid, entry text, job jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or person is null or person = auth.uid()
+    or not exists (select 1 from public.profiles p where p.id = person) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  insert into public.shared_jobs as s (from_id, to_id, entry_id, body)
+  values (auth.uid(), person, entry, job)
+  on conflict (from_id, entry_id) do update set
+    body = case when s.status = 'waiting' or s.to_id <> excluded.to_id
+      then excluded.body else s.body end,
+    status = case when s.to_id <> excluded.to_id then 'waiting' else s.status end,
+    to_id = excluded.to_id,
+    updated_at = now();
+end;
+$$;
+
+-- Takes back your offer of an entry's Job, unless the other person has already answered it.
+create or replace function public.unshare_job(entry text) returns void
+language sql security definer set search_path = '' as $$
+  delete from public.shared_jobs
+  where from_id = auth.uid() and entry_id = entry and status = 'waiting';
+$$;
+
+-- The jobs others offered you that you have not answered, with the writer's name.
+create or replace function public.shared_jobs_for_me()
+returns table (id uuid, from_name text, body jsonb, updated_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select j.id, p.name, j.body, j.updated_at from public.shared_jobs j
+  join public.profiles p on p.id = j.from_id
+  where j.to_id = auth.uid() and j.status = 'waiting'
+  order by j.created_at;
+$$;
+
+-- Answers an offer made to you: 'added' (it is in your log now) or 'declined' (not yours).
+create or replace function public.answer_shared_job(job uuid, answer text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if answer not in ('added', 'declined') then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  update public.shared_jobs set status = answer, updated_at = now()
+  where id = job and to_id = auth.uid();
+end;
+$$;
+
+create or replace function public.custom_scenarios_by_id(wanted text[])
+returns table (id text, scenario jsonb)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  if coalesce(array_length(wanted, 1), 0) > 100 then
+    raise exception 'Ask for at most 100 scenarios';
+  end if;
+  return query select c.id, c.scenario from public.custom_scenarios c where c.id = any (wanted);
+end;
+$$;
+
+-- An editor marks a suggested custom scenario as added to the bank or not for the bank (CS-D).
+create or replace function public.set_custom_scenario_status(scenario_id text, new_status text)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.has_role('editor') then
+    raise exception 'Only editors decide on suggested scenarios';
+  end if;
+  if new_status not in ('new', 'added', 'declined') then
+    raise exception 'Not a status';
+  end if;
+  update public.custom_scenarios c set status = new_status
+  where c.id = scenario_id and c.suggested;
+  if not found then
+    raise exception 'No suggested scenario with that id';
+  end if;
 end;
 $$;
 
@@ -498,10 +755,14 @@ $$;
 /* ---------- The shared mentoring space (feature 31) ---------- */
 
 -- Who wrote and last changed an item, and when, come from the database, not the app. An item
--- cannot be moved to another pair or kind.
+-- cannot be moved to another pair or kind. Only the mentor confirms a skill check or a debrief
+-- (F19): the mentee's own save never does, and a change of theirs takes the confirmation off.
 create or replace function private.mentoring_item_stamps() returns trigger
 language plpgsql set search_path = '' as $$
 begin
+  if new.kind in ('skill_check', 'debrief') and auth.uid() is distinct from new.mentor_id then
+    new.done := tg_op = 'UPDATE' and old.done and new.done and new.body = old.body;
+  end if;
   if tg_op = 'INSERT' then
     new.created_by := auth.uid();
     new.created_at := now();
@@ -719,6 +980,24 @@ begin
 end;
 $$;
 
+-- Copies each mentoring space of someone about to go to its other person. A mentor's own notes go
+-- only to that mentor. A space with nothing in it is not copied.
+create or replace function private.keep_farewell_copies(leaver uuid) returns void
+language sql security definer set search_path = '' as $$
+  delete from public.farewell_copies where delete_after < now();
+  insert into public.farewell_copies (person, other_name, was_mentor, items)
+  select
+    case when i.mentor_id = leaver then i.mentee_id else i.mentor_id end,
+    (select p.name from public.profiles p where p.id = leaver),
+    i.mentor_id = leaver,
+    jsonb_agg(jsonb_build_object('kind', i.kind, 'body', i.body, 'done', i.done,
+      'created_at', i.created_at) order by i.created_at)
+  from public.mentoring_items i
+  where leaver in (i.mentor_id, i.mentee_id)
+    and not (i.kind = 'mentor_note' and i.mentor_id = leaver)
+  group by i.mentor_id, i.mentee_id;
+$$;
+
 -- The owner deletes someone's account for good (MV-S): their sign-in and, through the tables'
 -- cascades, their profile, study, history, roles, teams, mentor links and mentoring spaces.
 -- Never the owner's own account. Returns false when there was no such account.
@@ -731,7 +1010,25 @@ begin
   if person = auth.uid() then
     raise exception 'The owner cannot delete their own account';
   end if;
+  perform private.keep_farewell_copies(person);
   delete from auth.users u where u.id = person;
+  return found;
+end;
+$$;
+
+-- Anyone deletes their own account for good (F23), the same way; never the owner's, without whom
+-- nobody could give roles or reset a password.
+create or replace function public.delete_my_account() returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  if private.has_role('owner') then
+    raise exception 'The owner cannot delete their own account';
+  end if;
+  perform private.keep_farewell_copies(auth.uid());
+  delete from auth.users u where u.id = auth.uid();
   return found;
 end;
 $$;
@@ -771,8 +1068,80 @@ language sql stable security definer set search_path = '' as $$
     e.t
   from public.entries e
   join public.profiles p on p.id = e.user_id
-  where e.user_id <> auth.uid() and private.can_view(e.user_id);
+  where e.user_id <> auth.uid() and private.can_view(e.user_id) and e.id not like 'skill-log-%'
+  union all
+  -- Nothing of the Skill tracker but when it was last used, so "Last active" stays right (F20).
+  select e.user_id, max(p.name), 'last-active', 'i', '', max(e.t)
+  from public.entries e
+  join public.profiles p on p.id = e.user_id
+  where e.user_id <> auth.uid() and private.can_view(e.user_id) and e.id like 'skill-log-%'
+  group by e.user_id;
 $$;
+
+/* ---------- Limits (F24) ---------- */
+
+-- Far above any real use, so one account cannot fill the database. Counted once per save, for the
+-- rows just added: { table, whose rows, how many }. Phones with a reminder are not refused: the
+-- oldest beyond ten is forgotten, as it is a browser no longer used.
+create or replace function private.limit_rows() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  owner_column text := tg_argv[0];
+  most int := tg_argv[1]::int;
+  is_over boolean;
+begin
+  execute format(
+    'select exists (select 1 from (select distinct %1$I as who from added) a
+      where (select count(*) from %2$I.%3$I t where t.%1$I = a.who) > %4$s)',
+    owner_column, tg_table_schema, tg_table_name, most) into is_over;
+  if is_over then
+    raise exception 'Too many saved in %', tg_table_name using errcode = '54000';
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists limit_entries on public.entries;
+create trigger limit_entries after insert on public.entries referencing new table as added
+  for each statement execute function private.limit_rows('user_id', '20000');
+drop trigger if exists limit_shared_jobs on public.shared_jobs;
+create trigger limit_shared_jobs after insert on public.shared_jobs referencing new table as added
+  for each statement execute function private.limit_rows('from_id', '10000');
+drop trigger if exists limit_custom_scenarios on public.custom_scenarios;
+create trigger limit_custom_scenarios after insert on public.custom_scenarios
+  referencing new table as added
+  for each statement execute function private.limit_rows('author_id', '500');
+drop trigger if exists limit_mentoring_items on public.mentoring_items;
+create trigger limit_mentoring_items after insert on public.mentoring_items
+  referencing new table as added
+  for each statement execute function private.limit_rows('mentor_id', '20000');
+
+create or replace function private.keep_newest_phones() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.push_subscriptions s where s.user_id = new.user_id and s.endpoint in (
+    select o.endpoint from public.push_subscriptions o where o.user_id = new.user_id
+    order by (o.endpoint = new.endpoint) desc, o.created_at desc offset 10);
+  return null;
+end;
+$$;
+drop trigger if exists keep_newest_phones on public.push_subscriptions;
+create trigger keep_newest_phones after insert on public.push_subscriptions
+  for each row execute function private.keep_newest_phones();
+
+-- Offers one person may have waiting for another: more than this is not real use.
+create or replace function private.limit_waiting_offers() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if (select count(*) from public.shared_jobs j where j.from_id = new.from_id
+      and j.to_id = new.to_id and j.status = 'waiting') > 100 then
+    raise exception 'Too many jobs waiting for this person' using errcode = '54000';
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists limit_waiting_offers on public.shared_jobs;
+create trigger limit_waiting_offers after insert on public.shared_jobs
+  for each row execute function private.limit_waiting_offers();
 
 /* ---------- Row level security: who may read and change what ---------- */
 
@@ -783,9 +1152,13 @@ alter table public.roles enable row level security;
 alter table public.team_members enable row level security;
 alter table public.mentor_links enable row level security;
 alter table public.mentor_codes enable row level security;
+alter table public.run_codes enable row level security;
 alter table public.edits enable row level security;
 alter table public.mentoring_items enable row level security;
 alter table public.push_subscriptions enable row level security;
+alter table public.custom_scenarios enable row level security;
+alter table public.shared_jobs enable row level security;
+alter table public.farewell_copies enable row level security;
 
 -- Profiles: read your own and those you may see; change only your own name.
 drop policy if exists "read profiles you may see" on public.profiles;
@@ -842,20 +1215,55 @@ drop policy if exists "editors change edits" on public.edits;
 create policy "editors change edits" on public.edits
   for all to authenticated using (private.has_role('editor')) with check (private.has_role('editor'));
 
+-- Custom scenarios (CS-A): each person writes, reads and deletes their own (not once added to
+-- the bank); editors read those suggested for the bank. Changes after that go through
+-- set_custom_scenario_status.
+drop policy if exists "write your own scenarios" on public.custom_scenarios;
+create policy "write your own scenarios" on public.custom_scenarios
+  for insert to authenticated with check (author_id = auth.uid() and status = 'new');
+drop policy if exists "read your own scenarios, editors the suggested" on public.custom_scenarios;
+create policy "read your own scenarios, editors the suggested" on public.custom_scenarios
+  for select to authenticated
+  using (author_id = auth.uid() or (suggested and private.has_role('editor')));
+drop policy if exists "delete your own scenarios" on public.custom_scenarios;
+create policy "delete your own scenarios" on public.custom_scenarios
+  for delete to authenticated using (author_id = auth.uid() and status <> 'added');
+
+-- Shared jobs: the writer and the other person read theirs; only the functions change them.
+drop policy if exists "read your shared jobs" on public.shared_jobs;
+create policy "read your shared jobs" on public.shared_jobs
+  for select to authenticated using (from_id = auth.uid() or to_id = auth.uid());
+
+-- Farewell copies: only your own, to read and to delete early; only the functions make them.
+drop policy if exists "read your farewell copies" on public.farewell_copies;
+create policy "read your farewell copies" on public.farewell_copies
+  for select to authenticated using (person = auth.uid() and delete_after > now());
+drop policy if exists "delete your farewell copies" on public.farewell_copies;
+create policy "delete your farewell copies" on public.farewell_copies
+  for delete to authenticated using (person = auth.uid());
+
 -- Push subscriptions: only your own phones, to add, read and remove.
 drop policy if exists "your own push subscriptions" on public.push_subscriptions;
 create policy "your own push subscriptions" on public.push_subscriptions
   for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- mentor_codes has no rules, so nobody can read or change it directly; only the functions above
--- use it.
-revoke all on public.mentor_codes from anon, authenticated;
+-- mentor_codes and run_codes have no rules, so nobody can read or change them directly; only the
+-- functions above use them.
+revoke all on public.mentor_codes, public.run_codes from anon, authenticated;
 -- Nothing is open to visitors who are not signed in, except reading edits.
 revoke all on public.profiles, public.entries, public.history, public.roles,
-  public.team_members, public.mentor_links, public.mentoring_items from anon;
+  public.team_members, public.mentor_links, public.mentoring_items, public.custom_scenarios,
+  public.shared_jobs, public.farewell_copies
+  from anon;
+revoke insert, update, delete on public.shared_jobs from authenticated;
+revoke insert, update on public.farewell_copies from authenticated;
+-- Custom scenarios change only through their rules and set_custom_scenario_status.
+revoke update on public.custom_scenarios from authenticated;
 
 -- Functions: only signed-in people may call the ones the app uses; each checks who is asking.
 revoke execute on function public.new_mentor_code(), public.add_mentor(text),
+  public.custom_scenarios_by_id(text[]), public.set_custom_scenario_status(text, text),
+  public.new_run_code(), public.run_code_name(text), public.add_run_by_code(text, text, jsonb),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
   public.viewer_entries(),
@@ -863,9 +1271,13 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
-  public.delete_account(uuid)
+  public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_person_by_email(text),
+  public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
+  public.answer_shared_job(uuid, text)
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
+  public.custom_scenarios_by_id(text[]), public.set_custom_scenario_status(text, text),
+  public.new_run_code(), public.run_code_name(text), public.add_run_by_code(text, text, jsonb),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
   public.viewer_entries(),
@@ -873,7 +1285,9 @@ grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
-  public.delete_account(uuid)
+  public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_person_by_email(text),
+  public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
+  public.answer_shared_job(uuid, text)
   to authenticated;
 -- The helpers: the rules need has_role and can_view; nobody calls the rest directly.
 revoke execute on all functions in schema private from public, anon, authenticated;

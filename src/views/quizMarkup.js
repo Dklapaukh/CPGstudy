@@ -5,17 +5,15 @@
  * On the editor page an optional `editing` argument makes each text box clickable and puts the
  * editor's box for changing it in place of the open one: { attrs(field, index), formFor(field,
  * index) }, `field` being a question field (questionEdits.js) and `index` its place in a list.
- * Depends on logic.js, practiceLevels.js and templates.js.
+ * Depends on logic.js, practiceLevels.js, templates.js and quizMarks.js.
  */
 import { escapeHtml } from '../logic.js';
 import { levelsLabel } from '../practiceLevels.js';
 import { blockHtml } from './templates.js';
+import { TICK, CROSS } from './quizMarks.js';
 import { leadInLines } from '../guidelineQuizPlay.js';
 
 const BLANK = '____';
-// The ✓ of a right answer, in its own span so it can be drawn once when the answer is marked
-// (MO-F); the text stays "✓", so it is read out and shown with no motion.
-export const TICK = '<span class="mark-tick">✓</span>';
 // Marks after Check appear one after another, at most this many steps apart (MO-F).
 const MAX_MARK_ORDER = 10;
 /** The style attribute giving a marked card its place in the one-after-another order. */
@@ -113,7 +111,7 @@ function markedCardHtml(step, round, cardIndex, placedHere, editing, place = 0) 
   } else if (!placedHere) note = 'This is in the guideline';
   else if (!right) note = 'Out of order';
   return `<li class="order-card order-card--${right ? 'right' : 'wrong'}"${markOrderStyle(place)}${boxAttrs(editing, field, index)}>
-    <span class="order-mark">${right ? `${TICK} Right` : '✗ Wrong'}</span>
+    <span class="order-mark">${right ? `${TICK} Right` : `${CROSS} Wrong`}</span>
     ${cardTextHtml(card)}
     ${note ? `<span class="order-note">${escapeHtml(note)}</span>` : ''}</li>`;
 }
@@ -134,7 +132,7 @@ export function markedRoundHtml(step, round, editing) {
     indexes
       .map((index, place) => markedCardHtml(step, round, index, placedHere, editing, first + place))
       .join('');
-  return `<p class="quiz-counts">${round.marked.score} of ${round.marked.total} right</p>
+  return `<p class="quiz-counts" role="status">${round.marked.score} of ${round.marked.total} right</p>
     <h3 class="order-heading">Your order</h3>
     <ol class="order-list">${cards(round.placed, true)}</ol>
     <h3 class="order-heading">Not in this guideline</h3>
@@ -184,7 +182,7 @@ function choiceButtonHtml(step, choice, index, picked, editing) {
     : index === picked
       ? ' choice-button--wrong'
       : '';
-  const mark = isAnswer ? `${TICK} ` : index === picked ? '✗ ' : '';
+  const mark = isAnswer ? `${TICK} ` : index === picked ? `${CROSS} ` : '';
   const [field, place] = choiceBox(step, choice);
   const form = openForm(editing, field, place);
   if (form) return form;
@@ -192,11 +190,15 @@ function choiceButtonHtml(step, choice, index, picked, editing) {
   return `<button class="choice-button${modifier}" type="button"${clickable}>${mark}${escapeHtml(choice)}</button>`;
 }
 
+/** What a choice question asks: its prompt and its line. */
+export const questionHeadHtml = (step, editing) =>
+  `<h2 class="quiz-prompt">${escapeHtml(step.prompt)}</h2>${questionLineHtml(step, editing)}`;
+
 /** A choice question: its prompt, its line and the choices; `picked` is the choice index or null. */
 export function choiceQuestionHtml(step, picked, editing) {
   const buttons = step.choices
     .map((choice, index) => choiceButtonHtml(step, choice, index, picked, editing))
     .join('');
-  return `<h2 class="quiz-prompt">${escapeHtml(step.prompt)}</h2>${questionLineHtml(step, editing)}
+  return `${questionHeadHtml(step, editing)}
     <div class="choice-buttons">${buttons}</div>`;
 }

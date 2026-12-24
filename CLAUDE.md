@@ -2,7 +2,7 @@
 
 - **Work on `dev`; `main` is the live app.** Push every change to the `dev` branch yourself,
   without asking. Once its checks pass it is published as the preview at
-  https://dklapaukh.github.io/CPGstudy/preview/ (its own saved data on the phone, a "Preview" label; it uses the live Supabase). Users see
+  https://preview.uptoscratch.org.nz (its own saved data on the phone, a "Preview" label; it uses the live Supabase). Users see
   nothing until the owner says "release": then merge `dev` into `main` (which goes live once
   `checks.yml` passes) and turn the changelog's "Unreleased" heading into "Release <date>".
   - Each session starts on an up-to-date `dev` (content edits and PDF updates go to `main`): the

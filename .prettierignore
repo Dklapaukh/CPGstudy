@@ -2,4 +2,6 @@ node_modules
 package-lock.json
 content/guidelines.js
 content/related.js
+content/related-drafts/drafts.js
 NZCPG_study_app_improvement_plan.md
+site

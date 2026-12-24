@@ -255,6 +255,8 @@ await fails('ben', 'select add_mentee_run($1, $2, $3)', [ids.ann, 'bad id!', men
 for (const at of [1, 2, 3, 4]) {
   await as('ben', 'select add_mentee_run($1, $2, $3)', [ids.ann, 'netball', menteeRun(at)]);
 }
+// Sent again after a lost reply, a run is still one (T11).
+await as('ben', 'select add_mentee_run($1, $2, $3)', [ids.ann, 'netball', menteeRun(4)]);
 const saved = JSON.parse(
   (await as('ann', `select n from entries where id = 'scenario-run-netball'`))[0].n,
 );
@@ -279,6 +281,95 @@ for (const at of [5, 6, 7]) {
 const big = (await as('ann', `select n from entries where id = 'scenario-run-netball'`))[0].n;
 assert.ok(big.length <= 4500, 'old runs dropped to stay under the limit');
 assert.equal(JSON.parse(big).runs.length, 2);
+
+// Run codes (CS-B): anyone can save a run to someone who showed them their code.
+const runCode = (await as('ann', 'select new_run_code() c'))[0].c;
+assert.match(runCode, /^[A-HJKMNP-Z2-9]{6}$/);
+assert.equal((await as('ed', 'select run_code_name($1) n', [runCode.toLowerCase()]))[0].n, 'Ann');
+assert.equal((await as('ed', 'select run_code_name($1) n', ['ZZZZZZ']))[0].n, null, 'wrong code');
+await fails(null, 'select run_code_name($1)', [runCode]);
+await fails(null, 'select add_run_by_code($1, $2, $3)', [runCode, 'codes', menteeRun(1)]);
+await fails('ed', 'select add_run_by_code($1, $2, $3)', [runCode, 'bad id!', menteeRun(1)]);
+assert.equal(
+  (await as('ed', 'select add_run_by_code($1, $2, $3) n', ['ZZZZZZ', 'codes', menteeRun(1)]))[0].n,
+  null,
+  'nothing saved with a wrong code',
+);
+for (const at of [1, 2]) {
+  const named = await as('ed', 'select add_run_by_code($1, $2, $3) n', [
+    runCode,
+    'codes',
+    menteeRun(at),
+  ]);
+  assert.equal(named[0].n, 'Ann', 'one code saves several runs');
+}
+const byCode = JSON.parse(
+  (await as('ann', `select n from entries where id = 'scenario-run-codes'`))[0].n,
+);
+assert.equal(byCode.count, 2);
+await fails('ed', 'select * from run_codes');
+const newer = (await as('ann', 'select new_run_code() c'))[0].c;
+assert.equal(
+  (await db.query('select count(*)::int c from run_codes')).rows[0].c,
+  1,
+  'one code each',
+);
+if (newer !== runCode) {
+  assert.equal(
+    (await as('ed', 'select run_code_name($1) n', [runCode]))[0].n,
+    null,
+    'old code ends',
+  );
+}
+await db.query(`update run_codes set expires_at = now() - interval '1 minute'`);
+assert.equal((await as('ed', 'select run_code_name($1) n', [newer]))[0].n, null, 'expired code');
+
+// Custom scenarios (CS-A): each person's own; editors see the suggested ones and decide.
+const custom = (id, suggested = true) => [id, JSON.stringify({ id, title: id }), suggested];
+const addCustom = 'insert into custom_scenarios (id, scenario, suggested) values ($1, $2, $3)';
+await as('ann', addCustom, custom('fall-at-home-ab12'));
+await as('ann', addCustom, custom('my-own-cd34', false));
+await fails('ann', addCustom, custom('Bad Id!'));
+await fails(null, addCustom, custom('anon-ef56'));
+await fails('ben', 'insert into custom_scenarios (id, scenario, author_id) values ($1, $2, $3)', [
+  'not-mine-gh78',
+  '{}',
+  ids.ann,
+]);
+await fails(
+  'ann',
+  `insert into custom_scenarios (id, scenario, status) values ('x-ij90', '{}', 'added')`,
+);
+assert.equal((await as('ann', 'select id from custom_scenarios')).length, 2, 'own scenarios');
+assert.equal((await as('ben', 'select id from custom_scenarios')).length, 0, 'not others’');
+assert.deepEqual(
+  (await as('ed', 'select id from custom_scenarios')).map((row) => row.id),
+  ['fall-at-home-ab12'],
+  'editors see the suggested ones only',
+);
+const byId = await as('ben', 'select * from custom_scenarios_by_id($1)', [['my-own-cd34', 'nope']]);
+assert.deepEqual(
+  byId.map((row) => row.id),
+  ['my-own-cd34'],
+  'anyone signed in, by id',
+);
+await fails(null, 'select * from custom_scenarios_by_id($1)', [['my-own-cd34']]);
+await as('ann', `update custom_scenarios set status = 'added'`).catch(() => {});
+assert.equal(
+  (await db.query(`select count(*)::int c from custom_scenarios where status = 'added'`)).rows[0].c,
+  0,
+  'authors cannot mark their own as added',
+);
+await fails('ann', 'select set_custom_scenario_status($1, $2)', ['fall-at-home-ab12', 'added']);
+await fails('ed', 'select set_custom_scenario_status($1, $2)', ['my-own-cd34', 'added']);
+await fails('ed', 'select set_custom_scenario_status($1, $2)', ['fall-at-home-ab12', 'gone']);
+await as('ed', 'select set_custom_scenario_status($1, $2)', ['fall-at-home-ab12', 'added']);
+await as('ann', 'delete from custom_scenarios');
+assert.deepEqual(
+  (await db.query('select id from custom_scenarios')).rows.map((row) => row.id),
+  ['fall-at-home-ab12'],
+  'own deleted, except one added to the bank',
+);
 
 // A run with competencies left blank (null ratings) saves, and is scored on those rated.
 await as('ann', 'insert into entries (id, s, n, t) values ($1, $2, $3, $4)', [
@@ -408,5 +499,212 @@ await fails('ann', pushRow, ['http://not-secure.example.org/ann']);
 assert.equal((await as(null, 'select * from push_subscriptions')).length, 0, 'none signed out');
 await as('ben', `delete from push_subscriptions`);
 assert.equal((await as('ann', 'select * from push_subscriptions')).length, 1, 'Ben removes none');
+
+// Shared jobs (skills log): offered to the second person, who adds it or turns it down.
+const job = (note) => JSON.stringify({ type: 'job', skills: [], notes: note });
+assert.deepEqual(
+  (await as('ann', 'select name from crew_person_by_email($1)', ['BEN@example.org '])).map(
+    (row) => row.name,
+  ),
+  ['Ben'],
+  'found by the whole email, any case',
+);
+assert.equal((await as('ann', 'select * from crew_person_by_email($1)', ['ben@'])).length, 0);
+assert.equal(
+  (await as('ann', 'select * from crew_person_by_email($1)', ['ann@example.org'])).length,
+  0,
+  'never yourself',
+);
+await fails(null, 'select * from crew_person_by_email($1)', ['ben@example.org']);
+await fails('ann', 'select share_job($1, $2, $3)', [ids.ann, 'skill-log-x', job('self')]);
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-x', job('first')]);
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-x', job('second')]);
+let offered = await as('ben', 'select * from shared_jobs_for_me()');
+assert.equal(offered.length, 1, 'one offer per entry');
+assert.equal(offered[0].from_name, 'Ann');
+assert.equal(offered[0].body.notes, 'second', 'a waiting offer takes the new copy');
+assert.equal((await as('ed', 'select * from shared_jobs')).length, 0, 'not Eve’s');
+await fails('ann', `update shared_jobs set status = 'added'`);
+await fails('ben', 'select answer_shared_job($1, $2)', [offered[0].id, 'maybe']);
+await as('ed', 'select answer_shared_job($1, $2)', [offered[0].id, 'added']);
+assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 1, 'only Ben answers');
+await as('ben', 'select answer_shared_job($1, $2)', [offered[0].id, 'added']);
+assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 0);
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-x', job('third')]);
+await as('ann', 'select unshare_job($1)', ['skill-log-x']);
+offered = await as('ben', 'select body, status from shared_jobs');
+assert.deepEqual(
+  [offered[0].status, offered[0].body.notes],
+  ['added', 'second'],
+  'kept once added',
+);
+await as('ann', 'select share_job($1, $2, $3)', [ids.ed, 'skill-log-x', job('to Eve')]);
+assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 1, 'a new person');
+await as('ann', 'select unshare_job($1)', ['skill-log-x']);
+assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 0, 'taken back');
+
+// The second-person search (SK-AS): your shift colour, and the owner with anyone in no team.
+const crew = {};
+for (const [who, note] of [
+  ['green1', { roster: { pattern: '4:4', shift: 'green' }, extraDays: [] }],
+  ['green2', { extraDays: [], roster: { pattern: '4:4', shift: 'green', partTimeOff: 2 } }],
+  ['brown', { roster: { pattern: '4:4', shift: 'brown' } }],
+  ['custom', { roster: { pattern: 'custom', anchor: 1, days: '0101001' } }],
+  ['cleared', null],
+]) {
+  ids[who] = (
+    await db.query(
+      `insert into auth.users (id, raw_user_meta_data) values (gen_random_uuid(), $1) returning id`,
+      [JSON.stringify({ name: who })],
+    )
+  ).rows[0].id;
+  await as(who, `insert into entries (id, n) values ('study-days-off', $1)`, [
+    note ? JSON.stringify(note) : '',
+  ]);
+}
+for (const who of ['green1', 'brown', 'custom', 'cleared', 'ed']) {
+  crew[who] = (await as(who, 'select name from crew_people()')).map((row) => row.name);
+}
+assert.deepEqual(crew.green1, ['Eve', 'green2'], 'your colour, and the owner');
+assert.deepEqual(crew.brown, ['Eve'], 'nobody of another colour');
+assert.deepEqual(crew.custom, ['Eve'], 'no colour matches nobody');
+assert.deepEqual(crew.cleared, ['Eve'], 'an emptied note is no error');
+assert.ok(crew.ed.includes('custom') && crew.ed.includes('brown'), 'the owner finds everyone');
+await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.green1]);
+await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.brown]);
+assert.deepEqual(
+  (await as('green1', 'select name from crew_people()')).map((row) => row.name),
+  ['Eve', 'green2', 'Mia'],
+  'their own manager and the owner, and not the manager’s people of another colour (F6)',
+);
+await fails(null, 'select * from crew_people()');
+await fails('ann', 'select private.shift_of($1)', [ids.green1]);
+assert.ok(
+  (await as('ed', 'select name from crew_people()')).some((row) => row.name === 'green1'),
+  'the owner finds those in a team too (F6)',
+);
+
+// Only the mentor confirms (F19): green1 mentors green2
+await db.query('insert into mentor_links (mentor_id, mentee_id) values ($1, $2)', [
+  ids.green1,
+  ids.green2,
+]);
+const addCheck = (kind) =>
+  as(
+    'green2',
+    `insert into mentoring_items (mentor_id, mentee_id, kind, body, done)
+     values ($1, $2, $3, '{"a":1}', true) returning id, done`,
+    [ids.green1, ids.green2, kind],
+  );
+for (const kind of ['skill_check', 'debrief']) {
+  const [item] = await addCheck(kind);
+  assert.equal(item.done, false, 'a mentee cannot add one confirmed');
+  const save = async (who, fields) =>
+    (
+      await as(who, `update mentoring_items set ${fields} where id = $1 returning done`, [item.id])
+    )[0].done;
+  assert.equal(await save('green2', 'done = true'), false, 'nor confirm it later');
+  assert.equal(await save('green1', 'done = true'), true, 'the mentor can');
+  assert.equal(await save('green2', 'done = true'), true, 'saved again unchanged, it stays');
+  assert.equal(await save('green2', `body = '{"a":2}'`), false, 'changed, it is not confirmed');
+}
+
+// The Skill tracker is not in others' numbers, but for when it was last used (F20)
+await as(
+  'green2',
+  `insert into entries (id, n, t) values ('skill-log-a', 'x', 5), ('skill-log-b', 'y', 9)`,
+);
+const tracked = await as('green1', `select id, n, t from viewer_entries() where user_id = $1`, [
+  ids.green2,
+]);
+assert.ok(!tracked.some((row) => row.id.startsWith('skill-log-')));
+assert.deepEqual(
+  tracked.filter((row) => row.id === 'last-active').map((row) => [row.n, Number(row.t)]),
+  [['', 9]],
+);
+
+// Limits (F24): the oldest phones go, and too many of anything is refused
+await as(
+  'brown',
+  `insert into push_subscriptions (endpoint, p256dh, auth, created_at)
+   select 'https://push.test/' || i, 'p', 'a', now() - i * interval '1 day'
+   from generate_series(1, 12) i`,
+);
+const phones = await as('brown', 'select endpoint from push_subscriptions');
+assert.equal(phones.length, 10);
+assert.ok(!phones.some((row) => row.endpoint.endsWith('/12')), 'the oldest is gone');
+await fails(
+  'brown',
+  `insert into entries (id, n, t) select 'x-' || i, '', 1 from generate_series(1, 20001) i`,
+);
+await as(
+  'brown',
+  `insert into entries (id, n, t) select 'x-' || i, '', 1 from generate_series(1, 50) i`,
+);
+
+// Deleting your own account (F23): everything of yours goes, and each mentoring partner keeps a copy
+// for 30 days that nobody else can read.
+for (const [who, name] of [
+  ['tui', 'Tui'],
+  ['kea', 'Kea'],
+  ['weka', 'Weka'],
+]) {
+  const made = await db.query(
+    `insert into auth.users (id, raw_user_meta_data, email) values (gen_random_uuid(), $1, $2) returning id`,
+    [JSON.stringify({ name }), `${who}@example.org`],
+  );
+  ids[who] = made.rows[0].id;
+}
+await db.query('insert into mentor_links (mentor_id, mentee_id) values ($1, $2), ($3, $1)', [
+  ids.tui,
+  ids.kea,
+  ids.weka,
+]);
+const item = `insert into mentoring_items (mentor_id, mentee_id, kind, body) values ($1, $2, $3, $4)`;
+await as('tui', item, [ids.tui, ids.kea, 'goal', { title: 'Cannulate' }]);
+await as('tui', item, [ids.tui, ids.kea, 'mentor_note', { text: 'Tui’s own note' }]);
+await as('weka', item, [ids.weka, ids.tui, 'mentor_note', { text: 'Weka’s own note' }]);
+await as('tui', `insert into entries (id, n, t) values ('skill-log-1', 'mine', 1)`);
+await as('tui', 'select share_job($1, $2, $3)', [ids.kea, 'skill-log-1', job('shared')]);
+await fails(null, 'select delete_my_account()');
+await fails('ed', 'select delete_my_account()'); // the owner
+await fails('kea', `select private.keep_farewell_copies($1)`, [ids.tui]);
+assert.equal((await as('tui', 'select delete_my_account() d'))[0].d, true);
+for (const [table, column] of [
+  ['auth.users', 'id'],
+  ['profiles', 'id'],
+  ['entries', 'user_id'],
+  ['history', 'user_id'],
+  ['mentor_links', 'mentor_id'],
+  ['mentor_links', 'mentee_id'],
+  ['mentoring_items', 'mentor_id'],
+  ['shared_jobs', 'from_id'],
+  ['farewell_copies', 'person'],
+]) {
+  const left = await db.query(`select 1 from ${table} where ${column} = $1`, [ids.tui]);
+  assert.equal(left.rows.length, 0, `nothing of theirs left in ${table}`);
+}
+const farewells = (who) => as(who, 'select other_name, was_mentor, items from farewell_copies');
+const [forKea] = await farewells('kea');
+assert.deepEqual([forKea.other_name, forKea.was_mentor], ['Tui', true]);
+assert.deepEqual(
+  forKea.items.map(({ kind }) => kind),
+  ['goal'],
+  'never the mentor’s own notes',
+);
+const [forWeka] = await farewells('weka');
+assert.equal(forWeka.items[0].body.text, 'Weka’s own note', 'the notes Weka wrote are theirs');
+assert.equal((await farewells('ann')).length, 0, 'nobody else’s');
+await fails(
+  'kea',
+  `insert into farewell_copies (person, was_mentor, items) values ($1, true, '[]')`,
+  [ids.kea],
+);
+await as('kea', 'delete from farewell_copies');
+assert.equal((await farewells('kea')).length, 0, 'deleted early');
+assert.equal((await farewells('weka')).length, 1, 'only their own');
+await db.query(`update farewell_copies set delete_after = now() - interval '1 minute'`);
+assert.equal((await farewells('weka')).length, 0, 'gone after 30 days');
+await as('ed', 'select delete_account($1)', [ids.weka]);
 
 console.log('schema checks passed');

@@ -25,6 +25,10 @@
   (`medicine-test-<medicine id>`); the medicine picker shows "best n%" at the chosen level and
   the end shows the best with its date ("new best" when it is). The editor page does not show
   these questions.
+- After every question, a strip at the foot shows the guideline's line; pulled up or tapped, the
+  page rises open at that line, and Back, Escape, a tap or a pull down returns (DD-N, DD-T in plan
+  8.6; `src/guidelineLine.js` finds the line, `src/views/lineSheet.js` draws it). On a tick
+  question it leads with a missed point and the page marks every right one.
 - A medicine guideline has a "Test this medicine" card below its notes (MT-H), which starts its
   test and leads back to the guideline (`state.medicineTestReturn`, as the guideline quiz's return).
   When the practice level misses some of its cards it first offers a test at each level, with
@@ -57,9 +61,9 @@
   an abridged quiz or the full one"; "We don't need the 'every card as multiple choice' text";
   Claude for the details): "Test this medicine" shows on every medicine guideline. When the
   level has all the cards, or every level is chosen, it starts the test at once. When the level
-  misses some, tapping it opens a panel below it: "Your practice level (EMT) has 13 of the 22
+  misses some, tapping it opens a panel below it: "The ATP you're studying to (EMT) has 13 of the 22
   Adrenaline cards." with "Short test: your level's 13 cards" (main) and "Full test: all 22
-  cards"; with none, "Your practice level (EMT) has no Adenosine cards." and only the full test
+  cards"; with none, "The ATP you're studying to (EMT) has no Adenosine cards." and only the full test
   (main). A full test is named "Adrenaline, all levels" on its screen, Test again repeats it,
   and its best score is kept under all levels. The short and full test buttons became one
   button per level in MT-J.
@@ -83,6 +87,9 @@
   Measured over every medicine: a clearly longest option (1.5 × the next) that is right fell
   from about 14% of tick questions to about 2%; overall the longest option is now right less
   often than by chance (Indications had been 48% against 28%).
+- MT-K (owner, 23 Dec 2026): a wrong option never matches a right one apart from punctuation (Aspirin's
+  "STEMI." had stood beside another medicine's "STEMI"). Options are compared by their words and
+  numbers only (`readsTheSame`); a decimal point still counts, so 1.2 is not 12.
 - MT-L (F1, owner, 23 Dec 2026: "straight to the live app once tested, after I read the quiz
   list"): wrong answers that are true for the medicine are ruled out by a list checked by hand
   ("Age less than one year" was marked wrong for Tramadol, which is not given under 12). Claude's
@@ -90,3 +97,5 @@
   narrower form of something there, is on the page under another heading, or is true in practice.
   Mechanism sentences follow the same list. Each borrowed point is also counted once, so the same
   few no longer fill every test.
+- T2 (Claude, 23 Dec 2026): a dose question shows its situation above the line, and no other dose on the same card is
+  offered as wrong (adenosine's 12 mg against 6 mg).

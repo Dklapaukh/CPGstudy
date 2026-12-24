@@ -5,6 +5,234 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+## Release 2026-12-24 (Up to Scratch, Skill tracker, mentoring in the app, Get the app, the 8.7 fixes)
+
+- 2026-12-24: Released, at the new address uptoscratch.org.nz; the owner's last checks are done afterwards with a small group (8.7).
+- 2026-12-24: On the Guidelines tab, the guidelines in an open section line up with the cards above them (GA-K); the owner's checks
+  of "Get the app" on a computer, Android and an iPhone 18 are recorded (GA-J).
+- 2026-12-24: "Get the app": one Install button on Android and computers, a picture guide on iPhone and iPad, new demo banner,
+  sign-in and Make an account screens, and a card in Settings until it is installed (feature 40, `docs/get-the-app.md`).
+- 2026-12-24: Plan: the "Get the app" flow is confirmed (GA-B), the release is a quiet one (GA-D), and opening offline works.
+- 2026-12-24: Plan: "Get the app" (feature 40) now comes before the release, email confirmation after it (GA-C).
+- 2026-12-24: The preview is at preview.uptoscratch.org.nz, checked there; Cloudflare no longer adds its visitor-counting script to
+  the pages (HO-G). Google's sign-in page names Up to Scratch (8.4 item 52).
+- 2026-12-24: The owner's dose answers: magnesium for asthma is right diluted or not, no fentanyl for RSI in Draw up the dose, atropine
+  1.2 mg for organophosphate poisoning there and in the Medicines quiz, and a clearer Remutaka ketamine card (T2).
+- 2026-12-24: New logo, the rat in sunnies: iPhone, Android and browser tab icons on every page, and a one-colour symbol for
+  Android reminders. It is not used inside the app (feature 39, `docs/logo.md`).
+- 2026-12-24: The app is named "Up to Scratch"; publishing is set for uptoscratch.org.nz and preview.uptoscratch.org.nz.
+- 2026-12-24: Live: the adrenaline cardiac arrest card names arrest from anaphylaxis above 3 mg and 5 mg (T2), and a scenario
+  run sent twice is saved once in the database. Only the app's files are published, so the preview opens offline (F8).
+- 2026-12-24: Plan: the new name and address (Up to Scratch, uptoscratch.org.nz), its logo (feature 39) and "Get the app"
+  straight after the release (feature 40, `docs/get-the-app.md`).
+- 2026-12-23: Edge cases: an unfinished entry is never lost without asking, a slow debrief never takes over the screen, trying
+  again after a lost reply saves once, one refused share no longer blocks the rest, and nine smaller ones (T11).
+- 2026-12-23: Every dose checked against the guidelines: doses for one situation now say which (adrenaline 3 mg and 5 mg are only
+  for arrest from anaphylaxis), and a medicine's second dose is never marked wrong (T2).
+- 2026-12-23: Making an account with an email can ask for a code sent to it, once emails are switched on in Supabase (F7);
+  Cloudflare publishing is ready and starts when the account details are saved.
+- 2026-12-23: The app opens at once from the copy on the phone; a new version is fetched whole in the background and used
+  the next time it opens, or from a small bar. Only the app's own files are published (F8, F22).
+- 2026-12-23: Settings has Change password, Download my data and Delete my account; a mentoring partner can save the shared
+  record for 30 days after the other person leaves (F23).
+- 2026-12-23: Keyboard and screen reader: the focus stays put after each change and results are read out; stronger lines
+  and marks in the dark (F18).
+- 2026-12-23: Fonts are kept in the app, not fetched from Google; the privacy page is corrected and linked from sign-in,
+  Make an account and Settings; a test keeps AI services out of the app (F9, F21).
+- 2026-12-23: Clearer names and words, a study-only line on every activity, the demo notice on every tab, syringes with
+  real markings, and small date, text-limit and mentor-code fixes (F17, F25, F26, F27, F39).
+- 2026-12-23: Sharing: jobs and answers sent offline wait on the phone and arrive once; a bad part of a shared job is left
+  out; double taps are ignored; changing a confirmed entry takes the confirmation off (F5, F19, F30, F35).
+- 2026-12-23: Live database, after a locked safety copy: the owner finds everyone, only a mentor confirms, the Skill
+  tracker is out of others' numbers, and limits (F6, F19, F20, F24).
+- 2026-12-23: Saved data is safe with two phones, two windows, a wrong clock, a full phone or an item the database refuses;
+  nothing is left for the next person after a sign-out (F29, F13, F37, F36, F33, F31).
+- 2026-12-23: Half-written forms survive a reload; an entry too long says what to shorten; patient details go with an entry
+  deleted elsewhere, and Settings can clear them all; the phone is asked to protect them (F11, F32, F10, F12).
+- 2026-12-23: Suxamethonium is no longer used: gone from every activity and from the Skill tracker's medicines; its
+  guideline page stays as in the PDF (Z27).
+- 2026-12-23: A guideline update waits for the owner when a dose, number, title or the numbering changed, and marks stay
+  with a renumbered guideline; the owner is emailed the editors' changes (F16, F34). Live 23 Dec 2026.
+- 2026-12-23: Wrong teaching fixed: Medicine test answers checked by hand, no step of its own as a wrong card, table
+  headings back, clear dose names, "Update now" always gets the new files (F1, F2, F3, F15, F38). Live 23 Dec 2026.
+- 2026-12-23: Plan: an independent review of the code and plan and an edge-case test added F29 to F39, corrected the
+  suggested fixes and set their order (8.7). No app change.
+- 2026-12-23: Plan: reviews R1 to R10 done, 28 findings listed in 8.7 for the owner to choose from; 8.7 moved out of the
+  features table. No app change.
+- 2026-12-23: Plan: the agreed reviews and tests before the Cloudflare move, with an outside auditor and an edge-case
+  tester (8.7); new features paused until the release.
+- 2026-12-23: Skills log form: the Medicines and Guidelines headers carry the capsule and open book used for them
+  elsewhere in the app (SK-BL).
+- 2026-12-23: Mentoring is teal, to tell it from the Skill tracker, whose header stays charcoal (MS-AJ, SK-BM).
+- 2026-12-23: Guidelines from the PDF exported 22.12.2026 (1.7, 1.11, 4.11, 12.6, 14.32): Morphine's dose cards come
+  from its own page; 1.12's related stroke tile redrafted and approved (RL-BR).
+- 2026-12-23: Log a Simulation: add who supervised or took part, with who did, supervised or witnessed each skill; they
+  are offered their copy as on a Job (SK-BI).
+- 2026-12-23: Skill tracker: each section is a block with a coloured name band, square corners throughout, sliding bars;
+  Most used / Least used is a two-way toggle and Longest ago is gone (SK-BJ, SK-BK).
+- 2026-12-23: Back during a round: "‹ Back" at the top left and the phone's Back both do what End does, also when it was
+  opened from a guideline or Today's study (NV-T). The Settings cog has no pill; guideline rows sit in a little.
+- 2026-12-23: Medicines quiz: Moving is push only; Tapping asks how sure first, then Again, Hard, Good or Easy (DD-Z).
+  Guideline quiz number questions are plain buttons again (DD-AA).
+- 2026-12-23: Privacy page matches the app: patient details stay on the phone, who sees the skills log and
+  mentoring space, and what shift reminders keep.
+- 2026-12-23: Skill tracker home: "Your log", a searchable table of medicines, skills and guidelines with a page each,
+  replaces All skills and Guidelines (SK-BF); a Done date outlasts To revisit (SK-BG); review intervals, off (SK-BH).
+- 2026-12-23: Push up to answer: cards for number questions, the land for how sure you are in the Medicines quiz;
+  Settings › Study › Answer by, Moving or Tapping (feature 37 Phase 3, DD-H to DD-M, DD-W to DD-Y).
+- 2026-12-23: Draw up the dose: real syringe sizes that fill to the top, in one pull on short phones too; the
+  preparation is asked for every dose, diluted or not (DU-I, DU-J).
+- 2026-12-23: Medicines quiz: the Morphine card for acute pain shows its doses; Midazolam gains one, for ICP and
+  CCP (Z24, Z25).
+- 2026-12-23: Plan: the agreed order (Skill tracker home, tests, Cloudflare, release) and the home's decisions so far
+  (SK-BA to SK-BE); its layout is open (8.3).
+- 2026-12-23: Medicine test: a wrong option never matches a right one apart from punctuation (MT-K). Guidelines tab:
+  the sections are one full-width list with dividers; folding and status dots as before (DD-V).
+- 2026-12-23: To revisit and Done are coloured dots and plain buttons again, as before the tick and arrow boxes (DD-U).
+- 2026-12-22: After an answer in the Guideline quiz or Medicine test a strip shows the guideline's line; pull it up or tap
+  it to read the page at that line (DD-N, DD-T, `src/guidelineLine.js`, `src/views/lineSheet.js`).
+- 2026-12-22: Marked quiz answers carry a tick or cross box (DD-S); design decisions from prototype round 2
+  recorded (DD-O to DD-R).
+- 2026-12-22: New activity, Draw up the dose: choose the preparation, then pull a syringe to the adult dose;
+  mixed or one medicine, misses come back, best score kept (feature 38, DU-A to DU-H, `docs/draw-up.md`).
+- 2026-12-22: Choosing skills: long names such as Cricothyroidotomy and Needle chest decompression stay inside their
+  cards, breaking with a hyphen only where they must (SK-AZ).
+- 2026-12-22: Choosing skills: pictures for needle and finger decompression, cricothyroidotomy, ventilation, chest seal,
+  stoma care and PICC line, sixteen in all (SK-AX).
+- 2026-12-22: Related guidelines on medicine pages: only what their Indications and Contraindications name, as two
+  groups of tiles; the 44 medicines left are drafted and approved as a group (RL-BP).
+- 2026-12-22: Related guidelines card: a list with one tile reads "Finish this one to complete the <n> set".
+- 2026-12-22: Docs: design prototype round 2 published (six looks), waiting for the owner (plan 8.3, 8.4 item 38, 8.6).
+- 2026-12-22: Related guidelines: the owner approved the 135 drafted lists as a group; every condition guideline and
+  Naloxone now show theirs (RL-BO).
+- 2026-12-22: Skills log: no recent medicines on the job form; after five jobs, the three most used skills and medicines
+  lead their pages as Favourites (SK-AY).
+- 2026-12-22: Choosing skills: pictures for PEEP, i-gel, CPAP, intubation, BVM, IO access and the tourniquet (SK-AX).
+- 2026-12-22: Working method: `skill-picture` skill and `scripts/skill-icons/` (studio, a file per device, render, add);
+  seven more devices modelled from the owner's photos (SK-AX).
+- 2026-12-22: Docs: design direction answers and agreed phases (DD-A to DD-N, plan 8.6); "Draw up the dose" is its own
+  feature 38; no app change.
+- 2026-12-22: Docs: feedback on the three design prototypes, open questions and proposed phases (plan 8.3, 8.6,
+  feature 37); no app change.
+- 2026-12-22: Choosing skills: realistic pictures on the Laryngoscopy and IV cannulation cards, the first of a set (SK-AX).
+- 2026-12-22: Jobs take several people; each skill says who did it, their one supervisor and who witnessed it, and each
+  person with an account is offered their own copy (SK-AW).
+- 2026-12-22: Skill tracker: own header, used/simulated table of every skill, entry search, Guidelines page, last three
+  jobs; Repeat last, the streak and the learning log gone (saved entries kept) (SK-AW).
+- 2026-12-22: Mentoring is a screen of the app and opens at once, read ahead after the first screen; old links redirect;
+  leaving a half-typed form asks first, and the report link shows (MS-AH, MS-AI).
+- 2026-12-22: Back returns to the previous screen everywhere (NV-R).
+- 2026-12-22: Renamed the Study and Skills Tracker (NV-S); Settings: "Bring back Done guidelines", Roster in Account,
+  Practice targets in Study (SR-H).
+- 2026-12-22: Skills is titled "Skills and techniques" (tab unchanged), with 35 techniques added from the guidelines and no
+  card icons; a scenario's entry leaves out those only sometimes needed (SK-AU).
+- 2026-12-21: Every Job has a folded, optional Debrief section, with "Share with" for a second person (SK-AT); fixed the
+  Outcome row's overlapping text, the gap under "All medicines" and the off-centre plus on Mentoring's Debriefs card.
+- 2026-12-21: Skills log: one form for jobs and debriefs, with "Add a debrief" for any second person; the search lists
+  your shift colour; `shared_jobs` added to the live Supabase, everyone in the owner's team (SK-AS, 8.4 item 34 done).
+- 2026-12-21: Skills log form: Outcome in line, it and How start open; switches and bars slide; medicines fill the
+  page; clay edges and chosen names; no section numbers; the lesson's text in its box (SK-AS).
+- 2026-12-21: Docs: skills log SK-AQ and SK-AR, behaviour checklist, plan 8.4 items 34 and 35.
+- 2026-12-21: Skills log: add the second person on a Job (linked people by name, anyone by whole email, sign-up link);
+  they're offered their copy and add it or not (`shared_jobs`, not yet on the live Supabase).
+- 2026-12-21: Skills log Job: who did each skill; on care opens Supervised, offsider opens Mentoring; a skill you
+  supervised counts as done, one witnessed as practice marked witnessed.
+- 2026-12-21: Skills log form: one outlined box for every typed note ("Add note"), indications under the name with
+  the guidelines' arrow, medicine and guideline searches as pages, smoother switches, "Lesson for the team?".
+- 2026-12-21: Skills tab's one look: Clinical slate's colours and type with the Academic logbook's shapes;
+  the other trial looks' styles removed (SK-AP).
+- 2026-12-21: Skills log form in layout A: bars, switches and stacked lists, no chip rows (SK-AO); four trial
+  looks for the Skills tab on the preview via `?skills-look=` (SK-AP).
+- 2026-12-21: Feature 36: `run_codes` and `custom_scenarios` added to the live Supabase (plan 8.4 item 31 done).
+- 2026-12-21: Feature 36 docs: `docs/custom-scenarios.md` (CS-A to CS-G), privacy page, plan 8.4 items 31 and 32.
+- 2026-12-21: Feature 36: editor page "Suggested by staff": each suggested scenario opens filled in; tick its levels and
+  Add to the bank (saved as `scenario|<id>` under the same id) or Not for the bank (CS-D).
+- 2026-12-21: Feature 36: Verbal scenarios › Write your own: the editors' full form, an "It's made up" tick and Suggest it
+  for the bank; it opens to run and is listed under Your own (CS-A; `custom_scenarios` table).
+- 2026-12-20: Feature 35: batch 0 (the seven agreed worked examples in the draft format) drafted.
+- 2026-12-20: Feature 35: batch 15 (chapter 1 general and operational) drafted.
+- 2026-12-20: Feature 35: batch 14 (end of life and assessment; 7.2 medicines row emptied as for 14.33) drafted.
+- 2026-12-20: Feature 35: batch 13 (other presentations and patient groups) drafted.
+- 2026-12-20: Feature 36: anyone can run a verbal scenario for anyone: the learner shows a 30-minute code (Verbal
+  scenarios › Show my code), the runner picks Save this run to › Someone else and types it (CS-B; `run_codes` table).
+- 2026-12-20: Feature 35: batch 12 (mental health and consent) drafted.
+- 2026-12-20: Feature 35: batch 11 (environment, bleeding and fluid loss) drafted.
+- 2026-12-20: Feature 35: batch 10 (birth and pregnancy) drafted.
+- 2026-12-20: Skills log (SK-AN): no Recent group on Choose skills; a medicine is its name and indication
+  with an optional note, no dose, repeat, authorisation or effect.
+- 2026-12-20: Feature 35: batch 9 (neurology) drafted.
+- 2026-12-20: Feature 35: the drafts module is built only from committed draft files.
+- 2026-12-20: Feature 35: a PDF update that removes words a reviewed list quotes only warns; the daily sync drops the list (RL-BN).
+- 2026-12-20: Feature 35: editor page Related lists: batches with progress, each draft reviewed item by item (Keep, Change,
+  Remove), saved as `related|<id>`; the daily sync writes agreed lists to `content/related-reviewed.*`.
+- 2026-12-20: Feature 35: a guideline with a reviewed list (`content/related-reviewed.js`, empty for now) shows it in its
+  Related guidelines card: labelled tiles with reasons, medicine chips, Not given and reversal lines.
+- 2026-12-20: Feature 35: batch 8 (infection) drafted.
+- 2026-12-20: Feature 35: batch 6 (limbs, wounds and pain) drafted.
+- 2026-12-20: Feature 35: batch 7 (airway, oxygen and dissociation) drafted.
+- 2026-12-20: Feature 35: batch 5 (poisoning, metabolic and behaviour) drafted.
+- 2026-12-20: Feature 35: batch 2 (chest pain and shock) drafted.
+- 2026-12-20: Feature 35: batches 3 (breathing and allergy) and 4 (major trauma) drafted.
+- 2026-12-20: Feature 35: batch 1 (dysrhythmias) drafted: 3.7, 3.9, 3.10, 3.19, 3.11, 3.12, 3.15, 3.17.
+- 2026-12-20: Feature 35: drafts split into one file per batch (`content/related-drafts/`), with
+  `scripts/check-related-drafts.js` to check one file while drafting.
+- 2026-12-20: Feature 35: batch drafting agreed (RL-AW to RL-AZ); first draft 3.9 in `content/related-drafts.yaml`,
+  with a test that every quoted reason is still in its guideline (`scripts/relatedCheck.js`).
+- 2026-12-20: Feature 35 docs: 14.33 Naloxone worked example completes the calibration set; principle 8 for medicine pages
+  (Used in, few tiles, Not given in, Reverses; RL-AR to RL-AV).
+- 2026-12-20: Docs for AC-J (skills-log.md, list-and-settings.md, medicine-test.md); plan 8.4 item 29 updated.
+- 2026-12-20: No more job titles (AC-J): Settings asks the ATP you're studying to, which sets the Skills log's medicines
+  and doses too; a Job has "Working under supervision" for the supervision steps.
+- 2026-12-20: Feature 35 docs: 1.18 Analgesia for Acute Pain worked example (seven tiles); limits on lines for chips, a
+  reversal line (naloxone) and medicine-use contrasts (RL-AM to RL-AQ).
+- 2026-12-20: Docs for AC-E to AC-H (list-and-settings.md, skills-log.md); plan 8.3 empty; 8.4 item 29 gains the checks.
+- 2026-12-20: Owner's answers to the app check: a guideline page lists its verbal scenarios (AC-F); a debrief's guidelines
+  to learn go to both people's Learn next (AC-H); Graduate and Supervised use the EMT column, first role from ATP (AC-E).
+- 2026-12-20: Feature 35 docs: 5.5 Poisoning from Medicines worked example (eight tiles); contraindications written
+  elsewhere get a "Not given here" line (RL-AI to RL-AL).
+- 2026-12-18: Docs for SK-AL, SK-AM and the app check (AC-I); four open questions from the check in plan 8.3
+  (AC-E to AC-H); plan 8.4 item 29 gains the new preview checks.
+- 2026-12-18: App check: Mentoring says Learn next (and its limit of 10); a verbal scenario's struggled guidelines
+  prefill the Skills entry's Guidelines to learn; small wording and link-button fixes.
+- 2026-12-18: Scenarios are now "Verbal scenarios" everywhere they are named (study app, Skills type, mentoring,
+  manager and editor pages), to tell them apart from manikin simulations; links unchanged.
+- 2026-12-18: Skills log: Guidelines used and Guidelines to learn (SK-AL), any guideline to learn alone or a used one
+  too; kept with the entry and the debrief; Mentoring's buttons add them to Learn next.
+- 2026-12-18: Debriefs on the Skills log form (SK-AK): saved for both, each into their own skills log, done by
+  either; the other is asked for patient details; a mentor's save or Confirm confirms.
+- 2026-12-18: Skills (SK-AI, SK-AJ): Focus is the only home layout, no totals; skill groups start folded, an icon
+  per skill; no clinical desk; synced Additional notes on every entry.
+- 2026-12-17: Feature 30 docs: SK-AF to SK-AI, plan 8.4 item 29 rewritten for the preview check.
+- 2026-12-17: Skills home: three layouts to try on the preview (SK-AI): Tabs, Tiles and Focus, switched at the
+  top of the Skills tab.
+- 2026-12-17: Guideline lists fold by section (SK-AH; a search opens them); a learning log entry takes one or more
+  domains.
+- 2026-12-17: Skills medicines (SK-AG): drug names only, then the indications from the drug's own guideline; the
+  doses of each route to tap.
+- 2026-12-17: Skills form (SK-AF): the patient first, each patient field on one row, recent skills first on the
+  skills page (off the form); logging a scenario goes back to its What next.
+- 2026-12-17: Skills log additions (SK-W to SK-AE): how a skill was done, mentor skill checks, practice targets,
+  your numbers, guidelines not met yet, Repeat last, an identifying-text check and an optional learning log.
+- 2026-12-17: Skills log: Offsider means mentoring; skills chosen on a page of cards with icons; medicines
+  searched drug first, then the indication; the Guidelines section starts folded (SK-E, SK-T to SK-V).
+- 2026-12-17: Feature 30 documented (`docs/skills-log.md`, SK-L to SK-S); plan 8.5 item 7: rework the
+  editor page to edit the skills list and nudge periods.
+- 2026-12-17: Feature 30 built: the Skills tab, a one-screen entry form (Job, Simulation, Scenario) with
+  CPG doses filled in, and a needs-attention-first tracker; scenarios offer "Log it in Skills".
+- 2026-12-17: Feature 30: SK-Q1 answered, option C (SK-K): Job entries sync skills, medicines and
+  guidelines; patient details stay on the phone. No app change yet.
+- 2026-12-17: Feature 30 planned: skills log for jobs, scenarios and manikin practice (SK-A to
+  SK-J, `docs/skills-log.md`); SK-Q1 open. No app change yet.
+- 2026-12-15: Feature 35: the medicines row lists every medicine given, including oxygen and 0.9% sodium
+  chloride, marked "no medicine page" where there is none (RL-AH). No app change yet.
+- 2026-12-15: Feature 35: 4.4 Burns list agreed (eight tiles, "Not given here" magnesium and steroids);
+  principles cut from fourteen to seven (RL-AB to RL-AG). No app change yet.
+- 2026-12-15: Feature 35: 2.1 Asthma list agreed (eight tiles); "Not given here" line replaces "Don't give"
+  chips; principle 12 boundary and principle 14, with evidence (RL-U to RL-AA). No app change yet.
+- 2026-12-15: Feature 35: 3.14 list revised (Hypothermia and Paediatric doses added); rarity, reference
+  tables, medicines row and either-guideline reasons settled, with evidence (RL-P to RL-T).
+- 2026-12-14: Feature 35: 3.14 Cardiac Arrest related list agreed (six tiles) as the second worked
+  example, with principles 8 to 13 (RL-I to RL-O); no app change yet.
 - 2026-12-14: Feature 35 planned (reviewed related guidelines, RL-A to RL-H); no app change yet.
 - 2026-12-14: Plan 8.4 item 20: no reminder sender redeploy needed; the deployed Edge Function
   already sends at the chosen shift time (GD-42, GD-43).

@@ -49,13 +49,24 @@ const DOSE_UNITS = ['mg', 'mcg', 'microgram', 'micrograms', 'g', 'ml', 'units', 
 const isTopLevel = (block) => isTextBlock(block) && block[2] <= TOP_LEVEL;
 const answerLines = (card) => card.answerBlocks.filter(isTextBlock).map(blockText);
 
+// Punctuation is no difference between two options; the point in a number ("1.2") is.
+const PUNCTUATION_PATTERN = /[^a-z0-9.%]+|\.(?!\d)|(?<!\d)\./g;
+/** The words and numbers of a text, for telling whether two options say the same (MT-K). */
+const wordsAndNumbers = (text) => normalisedText(text).replace(PUNCTUATION_PATTERN, ' ').trim();
+
+/** True when two options would read the same: "STEMI." and "STEMI", or nearly the same words. */
+function readsTheSame(text, other) {
+  const [words, otherWords] = [wordsAndNumbers(text), wordsAndNumbers(other)];
+  const joined = (each) => each.replaceAll(' ', '');
+  return joined(words) === joined(otherWords) || isSameFlag(words, otherWords);
+}
+
 /** Up to `count` texts from `candidates`, each unlike every text in `avoid` and each other. */
 function distinctTexts(candidates, avoid, count) {
   const chosen = [];
   for (const text of candidates) {
     if (chosen.length === count) break;
-    const clash = (other) =>
-      normalisedText(other) === normalisedText(text) || isSameFlag(text, other);
+    const clash = (other) => readsTheSame(text, other);
     if (avoid.some(clash) || chosen.some(clash)) continue;
     chosen.push(text);
   }
@@ -133,13 +144,14 @@ function tickQuestion(card, prompt, context, random) {
   const needed = TICK_OPTIONS - right.length;
   const wrong = distinctTexts(
     closestInLength(usable, right, needed, random),
-    answerLines(card),
+    [...answerLines(card), ...own],
     needed,
   );
   if (wrong.length < TICK_OPTIONS - right.length) return null;
   const options = shuffled([...right, ...wrong], random);
   const rightIndexes = options.flatMap((option, index) => (right.includes(option) ? [index] : []));
-  return { kind: TEST_KIND.TICK, prompt, options, rightIndexes };
+  const lines = rightIndexes.map((index) => options[index].split('\n')[0]);
+  return { kind: TEST_KIND.TICK, prompt, options, rightIndexes, lines };
 }
 
 /** A choice question: { kind, prompt, before, after, options, answer } (before/after optional). */
@@ -159,15 +171,34 @@ function blankIndex(line) {
   return dose >= 0 ? dose : 0;
 }
 
+/**
+ * What a card's line is said under: the situation's title and the lines it is indented under, or
+ * '' for a line that stands alone. "Escalate the second dose" is wrong without its situation.
+ */
+function lineContext(blocks, index) {
+  const above = [];
+  let level = blocks[index][2];
+  for (const block of blocks.slice(0, index).reverse()) {
+    if (!isTextBlock(block) || block[2] >= level) continue;
+    level = block[2];
+    above.unshift(blockText(block));
+  }
+  return above.join(' › ');
+}
+
 /** One line of the card (not one only other practice levels may give) with a number blanked. */
 function numberChoice(card, prompt, pools, random) {
   const levelled = card.otherLevelLines || [];
   const lines = card.answerBlocks
-    .map((block, index) => (isTextBlock(block) && !levelled[index] ? blockText(block) : ''))
-    .filter((line) => line && valuesInText(line).length > 0);
-  for (const line of shuffled(lines, random)) {
-    const made = numberQuestion(line, blankIndex(line), pools, random);
-    if (made) return choiceQuestion(prompt, made);
+    .map((block, index) => ({ line: isTextBlock(block) ? blockText(block) : '', index }))
+    .filter(({ line, index }) => !levelled[index] && valuesInText(line).length > 0);
+  // Another dose on the same card (a second dose, a reduced one) is never offered as wrong.
+  const cardValues = answerLines(card).flatMap(valuesInText);
+  const alsoRight = cardValues.map(({ value }) => value);
+  for (const { line, index } of shuffled(lines, random)) {
+    const made = numberQuestion(line, blankIndex(line), pools, random, alsoRight);
+    const context = lineContext(card.answerBlocks, index);
+    if (made) return { ...choiceQuestion(prompt, made), context, lines: [line] };
   }
   return null;
 }
@@ -204,12 +235,27 @@ function sentenceChoice(card, prompt, context, random) {
   const needed = CHOICE_OPTIONS - 1;
   const wrong = distinctTexts(closestInLength(others, [answer], needed, random), [answer], needed);
   if (wrong.length < CHOICE_OPTIONS - 1) return null;
-  return choiceQuestion(prompt, { answer, choices: shuffled([answer, ...wrong], random) });
+  const made = choiceQuestion(prompt, { answer, choices: shuffled([answer, ...wrong], random) });
+  // As the page has it, with the medicine's name.
+  return { ...made, lines: [answerLines(card)[0].split(SENTENCE_END)[0]] };
 }
 
 /** The words above a dose question: the card's question without the medicine name. */
 const dosePrompt = (card, medicineName) =>
   `${card.prompt.replace(`${medicineName} – `, '')}: which is right?`;
+
+/**
+ * Where a card's `lines` are (guidelineLine.js): in the guidelines it names, after its topic's
+ * heading, or for a dose after the first line of the dose.
+ */
+function pageOf(card, lines) {
+  const first = card.answerBlocks.find(isTextBlock);
+  return {
+    numbers: card.source.replace('CPG ', '').split(', '),
+    anchors: [card.isDose ? blockText(first) : card.prompt.split(' – ').at(-1)],
+    lines,
+  };
+}
 
 /** One card as a test question, or null when it cannot be asked. */
 function cardQuestion(card, context, random) {
@@ -246,9 +292,23 @@ export function buildMedicineTest({ testCards, allCards, medicineName, namesById
   return testCards
     .map((card) => {
       const question = cardQuestion(card, context, random);
-      return question && { ...question, source: card.source };
+      if (!question) return null;
+      const { lines, ...asked } = question;
+      return { ...asked, source: card.source, page: pageOf(card, lines) };
     })
     .filter(Boolean);
+}
+
+/**
+ * The question's page (guidelineLine.js) once answered: on a tick question the first right point
+ * that was missed leads, as that is the one to look at.
+ */
+export function answeredPage(question, ticked) {
+  if (question.kind !== TEST_KIND.TICK) return question.page;
+  const isMissed = (index) => !ticked.includes(index);
+  const place = Math.max(0, question.rightIndexes.findIndex(isMissed));
+  const { lines } = question.page;
+  return { ...question.page, lines: [lines[place], ...lines.filter((_, i) => i !== place)] };
 }
 
 /** True when an answer is right: the exact set of right points ticked, or the right choice. */

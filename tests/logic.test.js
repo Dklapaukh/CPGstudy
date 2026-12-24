@@ -14,7 +14,6 @@ import {
   isBestMatch,
   searchSnippet,
   guidelineSearchText,
-  mergeRemoteEntries,
   syncSinceTime,
   nextTimestamp,
   syncStatusText,
@@ -109,35 +108,6 @@ test('guidelineSearchText holds the words of every block and none of the markup 
     guidelineSearchText(guideline),
     'dose give adrenaline if spo2 < 94% i identify yourself boxed & safe cell one',
   );
-});
-
-test('mergeRemoteEntries: newest time wins and ties keep the local entry', () => {
-  const local = { a: { s: 'c', n: 'mine', t: 10 } };
-  const older = mergeRemoteEntries(local, { a: { s: 'i', n: 'theirs', t: 5 } });
-  assert.deepEqual(older.entries.a, local.a);
-  assert.equal(older.changed, false);
-  const tie = mergeRemoteEntries(local, { a: { s: 'i', n: 'theirs', t: 10 } });
-  assert.deepEqual(tie.entries.a, local.a);
-  const newer = mergeRemoteEntries(local, {
-    a: { s: 'v', n: 'theirs', t: 11 },
-  });
-  assert.deepEqual(newer.entries.a, { s: 'v', n: 'theirs', t: 11 });
-  assert.equal(newer.changed, true);
-});
-
-test('mergeRemoteEntries: new entries are added with defaults and do not change the input', () => {
-  const local = {};
-  const merged = mergeRemoteEntries(local, { z: { t: 3 } });
-  assert.deepEqual(merged.entries.z, { s: 'i', n: '', t: 3 });
-  assert.equal(merged.changed, true);
-  assert.deepEqual(local, {});
-});
-
-test('mergeRemoteEntries: a newer time with the same content is not a visible change', () => {
-  const local = { a: { s: 'c', n: 'x', t: 1 } };
-  const merged = mergeRemoteEntries(local, { a: { s: 'c', n: 'x', t: 2 } });
-  assert.equal(merged.changed, false);
-  assert.equal(merged.entries.a.t, 2);
 });
 
 test('nextTimestamp always moves forward', () => {
@@ -235,7 +205,7 @@ test('the report address is only joined from its two parts; the message names th
     { title: 'CPG EAS 3.8 VT', lines: ['Guideline: CPG EAS 3.8 VT'] },
     '24.09.2026',
   );
-  assert.equal(subject, 'NZCPG study app: CPG EAS 3.8 VT');
+  assert.equal(subject, 'Up to Scratch: CPG EAS 3.8 VT');
   assert.equal(
     body,
     'Guideline: CPG EAS 3.8 VT\nGuidelines exported: 24.09.2026\n\nWhat is wrong or what would you like?\n',

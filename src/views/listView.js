@@ -1,5 +1,5 @@
 /*
- * The Guidelines tab home: a header (top bar, completion ring, random button, To learn row,
+ * The Guidelines tab home: a header (top bar, completion ring, random button, Learn next row,
  * filters and search) above the sections, then the tab bar. Until today's Guideline of the day
  * is done, its card takes the place of the ring and random button (feature 33, GD-38).
  * Drawn entirely from the state. Depends on state.js, guidelines.js, logic.js, templates.js,
@@ -12,6 +12,7 @@ import {
   getStatus,
   guidelineMatches,
   isBestMatch,
+  orderBestMatches,
   searchSnippet,
   escapeHtml,
   ringArcs,
@@ -25,7 +26,7 @@ import { queueRowHtml } from './queueView.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
 import { footerHtml, drawUpdateStatus } from './updateView.js';
 import { lastScore } from '../guidelineQuizState.js';
-import { isDemoTracker } from '../streakState.js';
+import { demoBannerHtml } from './demoBanner.js';
 import { FILTER, STATUS, MESSAGES, TAB } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -93,7 +94,7 @@ function progressHtml(counts, total, justClosed) {
 }
 
 /**
- * The header: the top bar (title, streak, Settings), the progress card with the To learn row,
+ * The header: the top bar (title, streak, Settings), the progress card with the Learn next row,
  * then the filter pills and search (NV-A, NV-H, NV-I). Switch tracker lives on Settings.
  */
 function homeHeaderHtml(counts, justClosed) {
@@ -208,18 +209,18 @@ const passes = (guideline) =>
 
 /**
  * While searching, the guidelines whose title or number match (isBestMatch), shown first in their
- * own card; [] when there are none, or when nothing else matches (the sections then say it all).
+ * own part; [] when there are none, or when nothing else matches (the sections then say it all).
  */
 function bestMatches() {
   if (!state.searchText.trim()) return [];
   const matching = guidelines.filter(passes);
   const best = matching.filter((guideline) => isBestMatch(guideline, state.searchText));
-  return best.length < matching.length ? best : [];
+  return best.length < matching.length ? orderBestMatches(best, state.searchText) : [];
 }
 
 /**
  * The folding sections with the guidelines that match the filter and search, after a "Best
- * matches" card while searching (owner, 12 Dec 2026).
+ * matches" part while searching (owner, 12 Dec 2026): one full-width list with dividers (DD-V).
  */
 function sectionsHtml(newlyClosed) {
   const isFiltering = state.filter !== FILTER.ALL || state.searchText.trim();
@@ -244,16 +245,8 @@ function sectionsHtml(newlyClosed) {
       ${ringHtml(sectionCounts, section.items.length, 'completion-ring--small', newlyClosed.has(section.name))}</summary>${matching.map(rowHtml).join('')}
       </details>`;
   });
-  return anyMatch ? html : '<p class="empty-message">Nothing matches this filter.</p>';
-}
-
-/** On the demo tracker: the Make an account button, and a way in for people with an account. */
-function demoBannerHtml() {
-  if (!isDemoTracker()) return '';
-  return `<div class="demo-banner"><p>${MESSAGES.DEMO_BANNER}</p>
-    <button class="button" data-action="show-signup">Make an account</button>
-    <button class="demo-banner__sign-in" type="button" data-action="switch-tracker">
-      I already have an account</button></div>`;
+  if (!anyMatch) return '<p class="empty-message">Nothing matches this filter.</p>';
+  return `<div class="section-list">${html}</div>`;
 }
 
 /** Draws the list screen: rings, sections and footer, celebrating any ring just closed. */
@@ -266,11 +259,8 @@ export function renderList() {
     if (ringArcs(sectionCounts, section.items.length).isClosed) closedNow.add(section.name);
   });
   const newlyClosed = takeNewlyClosedRings(closedNow);
-  const warning = state.storageBlocked
-    ? `<div class="warning-message">${MESSAGES.STORAGE_BLOCKED}</div>`
-    : '';
   app.innerHTML = `${demoBannerHtml()}${homeHeaderHtml(counts, newlyClosed.has(OVERALL_RING_NAME))}
-    <div class="page-padding">${warning}${sectionsHtml(newlyClosed)}${footerHtml()}</div>
+    <div class="page-padding">${sectionsHtml(newlyClosed)}${footerHtml()}</div>
     ${tabBarHtml(TAB.GUIDELINES)}`;
   app.querySelectorAll('details.section-group').forEach((details) => {
     if (state.openSections[details.dataset.section]) details.open = true;

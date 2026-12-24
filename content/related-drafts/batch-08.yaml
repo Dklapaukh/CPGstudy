@@ -1,0 +1,605 @@
+# Batch 8, infection: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-08.yaml
+
+cpg-6-2: # 6.2 Bacterial Sepsis
+  batch: 8
+  tiles:
+    - to: cpg-12-16
+      label: used-together
+      reason: "6.2 never says it: after over a month of steroids, an infection at status three or worse needs 12.16's hydrocortisone; 6.2 counts oral steroids only as a feature of concern"
+      words:
+        - {
+            in: cpg-6-2,
+            text: 'Impaired immune system (illness or drugs, including oral steroids)',
+          }
+        - {
+            in: cpg-12-16,
+            text: 'taking a steroid (for example prednisone or dexamethasone) for more than one month',
+          }
+        - { in: cpg-12-16, text: 'An illness such as infection' }
+        - {
+            in: cpg-12-16,
+            text: 'They should be administered hydrocortisone for any illness or injury where their status is three or worse',
+          }
+      closeCall: '6.2 never names adrenal insufficiency; drafted as a gap link (principle 3, RL-AE) because 12.16 names infection as the stress and 6.2 names the steroids. 12.16 already links 6.2 the other way'
+    - to: cpg-1-14
+      label: used-together
+      reason: 'In the last days of life antibiotics are not routinely given, as they can prolong dying; 1.14 calls treating sepsis or hypotension usually inappropriate'
+      words:
+        - {
+            in: cpg-6-2,
+            text: 'Antibiotics should not routinely be administered to patients who are receiving care during the last days of life, as they can prolong the dying process',
+          }
+        - {
+            in: cpg-1-14,
+            text: 'It is usually inappropriate to commence treatment for sepsis or hypotension',
+          }
+    - to: cpg-7-2
+      label: used-together
+      reason: "6.2 sends you there for a child's metaraminol boluses and the 'not cardiac arrest' 1:1,000,000 adrenaline boluses"
+      words:
+        - { in: cpg-6-2, text: 'see the paediatric drug dose tables' }
+        - { in: cpg-7-2, text: 'Metaraminol IV 0.1 mg/ml' }
+        - { in: cpg-7-2, text: 'Adrenaline IV (not cardiac arrest)' }
+    - to: cpg-6-3
+      label: can-look-like-this
+      reason: "6.2 sends suspected meningococcal septicaemia there: ceftriaxone without 6.2's age and 30-minute limits, IM if no IV, and backup must be requested"
+      words:
+        - {
+            in: cpg-6-2,
+            text: "See the 'meningococcal septicaemia' guideline if this is suspected",
+          }
+        - { in: cpg-6-2, text: 'Time to hospital is greater than 30 minutes' }
+        - { in: cpg-14-9, text: 'Suspected meningococcal septicaemia' }
+        - {
+            in: cpg-6-3,
+            text: 'Administer the dose IM if IV access cannot be immediately obtained',
+          }
+        - { in: cpg-6-3, text: 'Backup must be requested from an ICP/CCP' }
+    - to: cpg-3-10
+      label: can-look-like-this
+      reason: 'New AF is common in elderly sepsis; 3.10 then gives no rate control, as metoprolol or amiodarone may drop cardiac output, until sepsis is treated in hospital'
+      words:
+        - {
+            in: cpg-6-2,
+            text: 'New onset of tachydysrhythmia (particularly atrial fibrillation) is common in the elderly with sepsis',
+          }
+        - {
+            in: cpg-3-10,
+            text: 'If this is considered possible, do not administer medicines for rate control',
+          }
+        - {
+            in: cpg-3-10,
+            text: 'it is crucial that the underlying condition is treated in hospital before administering metoprolol or amiodarone',
+          }
+      closeCall: '6.2 names AF as a sign of sepsis rather than a differential; drafted because 3.10 says septic shock "must be ruled out" and its rate control would harm here (principle 4). Metoprolol and amiodarone get no "Not given here" line: 6.2 gives neither and 3.10 does not send AF here (RL-AJ), so the tile carries it'
+    - to: cpg-3-13
+      label: similar
+      reason: 'Same metaraminol, then adrenaline if unresponsive or bradycardic, but sepsis gets 1-2 litres; cardiogenic shock only 500 ml, repeated once'
+      words:
+        - { in: cpg-6-2, text: '1-2 litres for an adult' }
+        - { in: cpg-3-13, text: 'Administer 500 ml IV. This may be repeated once, if required' }
+        - {
+            in: cpg-6-2,
+            text: 'Consider administering adrenaline IV if the blood pressure is unresponsive to metaraminol, or the patient is hypotensive and bradycardic',
+          }
+      closeCall: '6.2 never names cardiogenic shock; kept as Similar for the shared vasopressor process (principle 5) and the fluid contrast, as 3.13 keeps 6.2'
+  medicines:
+    - { page: cpg-14-49 }
+    - { page: cpg-14-9 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-28 }
+    - { page: cpg-14-3 }
+  notes:
+    - 'Oxygen is not a chip: 6.2 never gives it. "New need for oxygen via reservoir mask" is a feature in its table, not an instruction (as 5.5)'
+    - 'Cefazolin and ceftriaxone are "not routinely" given in the last days of life: withheld only in some situations, so they stay chips with no line, and the 1.14 tile carries it (principle 7, RL-AO)'
+    - "Hydrocortisone is not a chip: 6.2 never sends patients to 12.16, so the 12.16 tile carries it (RL-AK). Ketamine appears only in 6.2's version history"
+  leftOut:
+    - to: cpg-6-4
+      why: "Sends suspected sepsis here; the same 1 g cefazolin, but 6.4 gives it only to a patient not referred on. The contrast belongs on 6.4's list (principle 3)"
+      closeCall: true
+    - to: cpg-12-9
+      why: "Its beta-blocker that may stop a tachycardia matters against 6.2's heart rate above 130, but 6.2 holds its own elderly signs (a fall in temperature, new AF, a fall in blood pressure without hypotension, residential care) (principle 3)"
+      closeCall: true
+    - to: cpg-5-3
+      why: 'Names severe sepsis as a cause, particularly in young children, but 6.2 never mentions glucose; 6.3 holds the glucose check for meningococcal septicaemia'
+      closeCall: true
+    - to: cpg-6-10
+      why: "Sends presumed sepsis here; the link belongs on 6.10's list (principle 3)"
+    - to: cpg-6-7
+      why: 'As 6.10'
+    - to: cpg-6-8
+      why: 'As 6.10'
+    - to: cpg-6-6
+      why: "Uses 6.2's susceptibility factors to lower its threshold; the link belongs on 6.6's list"
+    - to: cpg-1-13
+      why: "6.2's advance care plan point is carried by the 1.14 tile, whose first step is to follow the plan"
+    - to: cpg-11-4
+      why: "Names sepsis as a cause to rule out; the link belongs on 11.4's list"
+    - to: cpg-12-2
+      why: "Checks for sepsis before flushing a catheter; the link belongs on 12.2's list"
+    - to: cpg-12-13
+      why: "Hypovolaemia triggers 6.2's fluids, but 6.2 holds its own volumes"
+    - to: cpg-1-12
+      why: '6.2 holds its own helicopter criteria'
+    - to: cpg-1-16
+      why: '6.2 gives no oxygen'
+  cutFirst: [cpg-3-13, cpg-3-10]
+
+cpg-6-3: # 6.3 Meningococcal Septicaemia
+  batch: 8
+  tiles:
+    - to: cpg-7-2
+      label: used-together
+      reason: "6.3 sends you there for a child's ceftriaxone, IV at 200 mg/ml or IM at 400 mg/ml split into two syringes, and the metaraminol and adrenaline boluses"
+      words:
+        - { in: cpg-6-3, text: 'See the paediatric drug dose tables for a child' }
+        - { in: cpg-7-2, text: 'Ceftriaxone IV 200 mg/ml' }
+        - { in: cpg-7-2, text: 'Ceftriaxone IM 400 mg/ml' }
+        - { in: cpg-7-2, text: 'Draw up 2.5 ml in each of two syringes' }
+        - { in: cpg-7-2, text: 'Metaraminol IV 0.1 mg/ml' }
+    - to: cpg-5-3
+      label: used-together
+      reason: "Hypoglycaemia is common here and 6.3 says treat accordingly: 5.3's glucose, though glucagon may fail in sepsis (14.15)"
+      words:
+        - {
+            in: cpg-6-3,
+            text: 'Hypoglycaemia is common in patients with meningococcal septicaemia',
+          }
+        - { in: cpg-6-3, text: 'Measure the blood glucose concentration and treat accordingly' }
+        - { in: cpg-5-3, text: '100 ml of 10% glucose IV for an adult' }
+        - { in: cpg-14-15, text: 'Has sepsis' }
+    - to: cpg-6-9
+      label: used-together
+      reason: "6.3's first step is droplet PPE; 6.9's table lists meningococcal disease as droplet, with an N95 mask for aerosol procedures"
+      words:
+        - { in: cpg-6-3, text: 'Don droplet level PPE' }
+        - { in: cpg-6-9, text: 'Meningococcal disease | Droplet' }
+        - { in: cpg-6-9, text: 'Aerosol procedures' }
+    - to: cpg-1-3
+      label: used-together
+      reason: "Antibiotics for meningococcal septicaemia are one of 1.3's few life-saving treatments that may be given outside one's authorised medicines, if clinical advice can't be reached"
+      words:
+        - { in: cpg-1-3, text: 'Antibiotic administration for meningococcal septicaemia' }
+        - {
+            in: cpg-1-3,
+            text: 'provided they have made all reasonable attempts to obtain clinical advice',
+          }
+        - {
+            in: cpg-6-3,
+            text: 'antibiotics should be administered out-of-hospital whenever possible',
+          }
+      closeCall: '6.3 never mentions it; kept as rare, high-stakes care (principle 2): ceftriaxone is authorised for Paramedics, ICPs and CCPs only (14.9), so this is what lets an EMT give it. A chapter 1 guideline judged on its own (principle 1); 1.3 also names chest decompression, so it may belong on 4.18 too'
+    - to: cpg-6-6
+      label: can-look-like-this
+      reason: 'Early meningococcal septicaemia looks like flu: no antibiotics without clear signs such as petechiae, so re-examine the skin every 10-15 minutes'
+      words:
+        - {
+            in: cpg-6-3,
+            text: 'Patients with early meningococcal septicaemia commonly have non-specific influenza-like symptoms',
+          }
+        - {
+            in: cpg-6-3,
+            text: "the patient's skin should be re-examined every 10-15 minutes looking for new petechiae",
+          }
+        - { in: cpg-6-6, text: 'Include an assessment for signs of meningococcal septicaemia' }
+    - to: cpg-6-2
+      label: can-look-like-this
+      reason: "Meningitis is a different disease: antibiotics only on 6.2's criteria (12 or over, over 30 minutes away); endotoxin shock after antibiotics is rare in other sepsis"
+      words:
+        - {
+            in: cpg-6-3,
+            text: 'Meningitis is inflammation of the meninges of the brain and is a completely different disease to meningococcal septicaemia',
+          }
+        - {
+            in: cpg-6-3,
+            text: "administration of antibiotics IV should only occur if they meet criteria as outlined in the 'bacterial sepsis' guideline",
+          }
+        - { in: cpg-6-2, text: 'Time to hospital is greater than 30 minutes' }
+        - {
+            in: cpg-6-3,
+            text: 'It is rare for significant amounts of endotoxin to be released from other bacteria',
+          }
+  medicines:
+    - { page: cpg-14-9 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-28 }
+    - { page: cpg-14-3 }
+  notGiven:
+    - medicine: cpg-14-25
+      reason: "to dissolve IM ceftriaxone: in suspected meningococcal septicaemia the reduction in pain is not significant, so ceftriaxone is dissolved in 0.9% sodium chloride (14.9's words)"
+      words:
+        - {
+            in: cpg-14-9,
+            text: 'In the setting of suspected meningococcal septicaemia this reduction in pain is not significant and ceftriaxone should be dissolved using 0.9% sodium chloride',
+          }
+      closeCall: "Lignocaine would be a diluent, not a treatment, and the words are on a chip's page for this condition (RL-AJ); the other option is a note only"
+  notes:
+    - "Glucose is left to the 5.3 tile, as for 5.8 and 12.16 (close call: hypoglycaemia is common here in 6.3's own words, so glucose could be a chip). Glucagon gets no line: 14.15 says it may be ineffective in sepsis, not that it is withheld"
+    - 'Ceftriaxone is "not indicated unless there are clear clinical signs": withheld only in some situations, so it stays a chip and the 6.6 tile carries it (principle 7)'
+    - '0.9% sodium chloride, metaraminol and adrenaline are also what 6.3 prepares for the endotoxin worsening of shock after antibiotics'
+    - "6.3 gives no oxygen. Its advice to personnel after close contact is carried by 6.9's 6.3 tile"
+  leftOut:
+    - to: cpg-6-10
+      why: "Makes petechiae or purpura a red flag and names meningococcal septicaemia, but 6.3 names no fever, and 6.6 is its named look-alike; the link belongs on 6.10's list"
+      closeCall: true
+    - to: cpg-13-6
+      why: "Holds meningitis as a headache mimic; 6.3 sends meningitis to 6.2's criteria, which the 6.2 tile carries"
+    - to: cpg-2-7
+      why: "Names petechiae as a reason to think again; the link belongs on 2.7's list"
+    - to: cpg-3-13
+      why: 'Shares the vasopressors, but 6.2 is the closer sepsis guideline (principle 5)'
+    - to: cpg-1-12
+      why: '6.3 holds its own helicopter criteria'
+  cutFirst: [cpg-1-3, cpg-6-9]
+
+cpg-6-4: # 6.4 Cellulitis
+  batch: 8
+  tiles:
+    - to: cpg-6-2
+      label: used-together
+      reason: '6.4 sends suspected sepsis there: the same 1 g cefazolin for a soft tissue source, but only if over 30 minutes from hospital; 6.4 gives it only when not referred on'
+      words:
+        - {
+            in: cpg-6-4,
+            text: "If the patient has suspected bacterial sepsis, move to the 'bacterial sepsis' guideline",
+          }
+        - {
+            in: cpg-6-2,
+            text: '1 g cefazolin IV if the source of sepsis appears to be the soft tissues or a joint',
+          }
+        - { in: cpg-6-2, text: 'Time to hospital is greater than 30 minutes' }
+        - {
+            in: cpg-6-4,
+            text: 'Administer 1 g cefazolin IV if the patient is not being directly referred to a medical facility or to an ECP',
+          }
+    - to: cpg-12-12
+      label: used-together
+      reason: '6.4 waits 20 minutes after cefazolin for severe allergy; medications are a common cause of anaphylaxis, and 12.12 treats it with early adrenaline'
+      words:
+        - {
+            in: cpg-6-4,
+            text: 'Wait a minimum of 20 minutes before leaving, to ensure there are no signs or symptoms of severe allergy',
+          }
+        - { in: cpg-12-12, text: 'food (particularly eggs, peanuts and shellfish) or medications' }
+        - {
+            in: cpg-12-12,
+            text: 'The most important priority is the early administration of adrenaline',
+          }
+    - to: cpg-4-21
+      label: can-look-like-this
+      reason: '4.21 sends a wound infection without systemic signs, even after a bite, to primary care; once cellulitis is associated with a bite wound, 6.4 makes it an ED red flag'
+      words:
+        - { in: cpg-4-21, text: 'Signs of infection without systemic involvement' }
+        - { in: cpg-4-21, text: 'Secondary to a bite' }
+        - { in: cpg-6-4, text: 'Associated with a bite wound' }
+      closeCall: '6.4 names a bite wound but not 4.21; drafted because both guidelines take an infected bite and send it to different places (principle 4). Reading 4.21''s "signs of infection" as cellulitis is clinical knowledge'
+  medicines:
+    - { page: cpg-14-49 }
+  notes:
+    - 'Paracetamol and ibuprofen are self-care advice ("Take paracetamol and/or ibuprofen for analgesia"), not given by personnel, so they are not chips (as 2.7''s paracetamol). Ibuprofen''s sepsis contraindication (14.21) gets no line: 6.4 sends suspected sepsis to 6.2'
+    - '6.4 gives no fluid: its IV line is for cefazolin and is removed before leaving'
+  leftOut:
+    - to: cpg-1-18
+      why: '6.4 gives no analgesia, but severe pain is a red flag for deeper infection and a reason to refer, not a treatment 6.4 needs; 1.18 names no infection (principle 3)'
+      closeCall: true
+    - to: cpg-6-7
+      why: 'The same age limit and flag-and-referral process, but it adds little beyond the 6.2 tile (principle 5)'
+      closeCall: true
+    - to: cpg-6-10
+      why: "Its single-joint and single-muscle flags (septic arthritis, fasciitis) repeat 6.4's own red flags"
+    - to: cpg-12-4
+      why: "Names spreading inflammation; the link belongs on 12.4's list"
+    - to: cpg-7-2
+      why: 'Under 12s: seek clinical advice; 6.4 sends no dose there'
+  cutFirst: [cpg-4-21, cpg-12-12]
+
+cpg-6-6: # 6.6 Viral Respiratory Illness
+  batch: 8
+  tiles:
+    - to: cpg-6-9
+      label: used-together
+      reason: "6.6 says don appropriate PPE; 6.9 makes viral respiratory illness airborne level, with the vehicle's doors open for ten minutes afterwards"
+      words:
+        - { in: cpg-6-6, text: 'Don appropriate PPE' }
+        - { in: cpg-6-9, text: 'Viral respiratory illness | Airborne' }
+        - {
+            in: cpg-6-9,
+            text: 'Open all vehicle doors for ten minutes with nobody in the vehicle, if the infectious disease was airborne',
+          }
+    - to: cpg-3-2
+      label: used-together
+      reason: "Chest pain not clearly from breathing or coughing, cardiac in nature, or ischaemic on the 12 lead is treated as possible ischaemia: 3.2's aspirin and GTN"
+      words:
+        - {
+            in: cpg-6-6,
+            text: 'The patient should be treated as possibly having myocardial ischaemia or myocarditis if',
+          }
+        - {
+            in: cpg-6-6,
+            text: 'The pain is not clearly associated with the respiratory cycle or coughing',
+          }
+        - { in: cpg-3-2, text: 'Administer 300 mg of aspirin PO' }
+    - to: cpg-6-3
+      label: can-look-like-this
+      reason: "Very early meningococcal septicaemia can look like influenza; petechiae or purpura change it to 6.3's ceftriaxone and fluids"
+      words:
+        - {
+            in: cpg-6-6,
+            text: 'which in the very early phase may be indistinguishable from viral respiratory illnesses, particularly influenza',
+          }
+        - {
+            in: cpg-6-3,
+            text: 'Antibiotics are not indicated unless there are clear clinical signs of meningococcal septicaemia such as petechiae or purpura',
+          }
+    - to: cpg-6-2
+      label: can-look-like-this
+      reason: 'Mottled skin or new altered mental status are red flags here; in 6.2 they indicate antibiotics if 12 or over and over 30 minutes from hospital'
+      words:
+        - { in: cpg-6-6, text: 'Mottled or ashen appearance' }
+        - { in: cpg-6-2, text: 'Objective evidence of new onset of an altered mental status' }
+        - { in: cpg-6-2, text: 'Time to hospital is greater than 30 minutes' }
+      closeCall: "6.6 names no bacterial sepsis as a differential, but its red flags are 6.2's features indicating antibiotics and it uses 6.2's susceptibility factors; the treatment that changes is only in 6.2 (principle 4)"
+  medicines: []
+  notes:
+    - '6.6 gives no medicine: paracetamol and ibuprofen are advice, the medical mask is PPE, and "SpO₂ < 94% on air" is a red flag, not oxygen. Possible ischaemia enters 3.2''s sequence (aspirin, GTN, opiate), left to that tile (RL-AK)'
+  leftOut:
+    - to: cpg-6-10
+      why: "Sends fever with a suspected source to the relevant guideline; its flags for five and over overlap 6.6's, which holds its own"
+    - to: cpg-6-8
+      why: "Sore throat is one of 6.6's symptoms; the rheumatic fever contrast belongs on 6.8's list"
+    - to: cpg-13-6
+      why: 'Severe headache is a red flag here and 13.6 excludes a temperature with influenza symptoms from its own red flag, but 6.6 sends severe headache to ED either way (principle 4)'
+      closeCall: true
+    - to: cpg-2-2
+      why: 'COPD is an orange flag, but 6.6 never names wheeze or an exacerbation (principle 4)'
+    - to: cpg-2-1
+      why: 'As 2.2'
+    - to: cpg-2-9
+      why: 'RSV in children under two; 6.6 starts at five'
+    - to: cpg-8-3
+      why: 'Pregnancy is an orange flag only'
+  cutFirst: [cpg-6-2, cpg-3-2]
+
+cpg-6-7: # 6.7 Urinary Tract Infection
+  batch: 8
+  tiles:
+    - to: cpg-6-2
+      label: used-together
+      reason: '6.7 sends suspected sepsis there; a urinary source gets 2 g ceftriaxone, not cefazolin, if 12 or over and over 30 minutes from hospital'
+      words:
+        - {
+            in: cpg-6-7,
+            text: "If the patient has suspected bacterial sepsis, move to the 'bacterial sepsis' guideline",
+          }
+        - { in: cpg-6-2, text: '2 g ceftriaxone IV for all other sources of sepsis' }
+        - { in: cpg-6-2, text: 'Time to hospital is greater than 30 minutes' }
+    - to: cpg-13-2
+      label: can-look-like-this
+      reason: 'Flank or loin pain suggests pyelonephritis to 6.7; 13.2 also names a leaking AAA, with pain radiating to the back and signs of shock'
+      words:
+        - { in: cpg-6-7, text: 'Flank/loin pain indicates that pyelonephritis is possible' }
+        - { in: cpg-13-2, text: 'pyelonephritis, or a leaking abdominal aortic aneurysm' }
+        - {
+            in: cpg-13-2,
+            text: 'A leaking abdominal aortic aneurysm usually presents with abdominal pain that radiates to the back and signs of shock',
+          }
+      closeCall: '6.7 names no AAA; drafted because missing a leak is the high-stakes error and 13.2 names it beside pyelonephritis (principle 4, RL-AF). Both already send flank pain to ED'
+  medicines: []
+  notes:
+    - '6.7 gives no medicine: paracetamol and ibuprofen are self-care advice, and antibiotics are left to primary care'
+    - 'Two tiles only: 6.7 is a referral guideline whose flags hold most of its care (principle 1, fewer strong links)'
+  leftOut:
+    - to: cpg-12-2
+      why: "Sediment in a catheter bag does not mean a UTI, and 12.2 won't flush with significant sepsis, but 6.7 names no catheter; the link belongs on 12.2's list"
+      closeCall: true
+    - to: cpg-12-9
+      why: "6.7 itself says UTIs commonly cause altered mental status in the elderly; 12.9's search for a treatable cause adds nothing (principle 3)"
+      closeCall: true
+    - to: cpg-1-18
+      why: '6.7 gives no analgesia; severe pain is a reason to refer (principle 3)'
+      closeCall: true
+    - to: cpg-13-7
+      why: 'Also names pyelonephritis and a leaking AAA for flank pain; 13.2 is the closer, holding lower abdominal pain'
+    - to: cpg-6-10
+      why: "Its flank or back pain flag repeats 6.7's own red flag"
+    - to: cpg-6-4
+      why: 'The same age limit and flag-and-referral process, but it adds little (principle 5)'
+    - to: cpg-8-3
+      why: 'Pregnancy is an orange flag only'
+    - to: cpg-7-2
+      why: 'Under 12s: seek clinical advice; 6.7 gives no medicine'
+  cutFirst: [cpg-13-2]
+
+cpg-6-8: # 6.8 Sore Throat
+  batch: 8
+  tiles:
+    - to: cpg-2-6
+      label: used-together
+      reason: '6.8 names epiglottitis, tracheitis and abscess but treats none; 2.6 holds their stridor care: 5 mg nebulised adrenaline for moderate or severe distress'
+      words:
+        - {
+            in: cpg-6-8,
+            text: 'Epiglottitis is an emergency because the risk of airway occlusion is relatively high',
+          }
+        - { in: cpg-2-6, text: 'Epiglottitis/supraglottitis. Patients usually' }
+        - {
+            in: cpg-2-6,
+            text: 'Administer 5 mg of nebulised adrenaline if stridor is causing moderate or severe respiratory distress',
+          }
+      closeCall: '6.8 never sends airway compromise to 2.6; drafted as a gap link (principle 3, RL-AE). 2.6 left 6.8 out the other way'
+    - to: cpg-6-2
+      label: used-together
+      reason: '6.8 sends suspected sepsis there: 2 g ceftriaxone, but only from age 12; a very unwell younger child needs clinical advice'
+      words:
+        - {
+            in: cpg-6-8,
+            text: "If the patient has suspected bacterial sepsis, move to the 'bacterial sepsis' guideline",
+          }
+        - { in: cpg-6-2, text: '2 g ceftriaxone IV for all other sources of sepsis' }
+        - {
+            in: cpg-6-2,
+            text: 'Seek clinical advice regarding antibiotic administration if the patient is aged less than 12 years and is very unwell',
+          }
+    - to: cpg-6-6
+      label: can-look-like-this
+      reason: 'A viral sore throat fits 6.6 too, but 6.8 still sends under-15s, and Māori and Pacific people aged 16-45, to primary care: strep throat may cause rheumatic fever'
+      words:
+        - { in: cpg-6-8, text: 'Sore throats are commonly viral in origin' }
+        - { in: cpg-6-6, text: 'cough, sore throat and chest discomfort' }
+        - { in: cpg-6-8, text: 'Māori or Pacific People, or' }
+        - {
+            in: cpg-6-8,
+            text: 'the immune response to untreated throat infections due to Group A Streptococcus may cause rheumatic fever',
+          }
+      closeCall: 'Neither sends to the other; drafted because only 6.8 holds the rheumatic fever flags (principle 4). Could be Similar'
+  medicines: []
+  notes:
+    - "6.8 gives no medicine. 2.6's nebulised adrenaline is not a chip: 6.8 does not send patients there (RL-AK), so the 2.6 tile carries it (close call)"
+  leftOut:
+    - to: cpg-2-7
+      why: "Croup is a different, viral illness; 6.8's tracheitis is in 2.6's differential, which the 2.6 tile carries"
+    - to: cpg-2-3
+      why: 'Named only as a cause of pharyngeal abscess (trauma from a foreign body)'
+    - to: cpg-12-14
+      why: 'Bleeding after tonsillectomy, not infection; 6.8 never names it'
+    - to: cpg-6-10
+      why: '6.8 holds its own temperature flags'
+    - to: cpg-9-3
+      why: "Airway occlusion from epiglottitis is backup care; 2.6's Backup section says when (RL-AA)"
+  cutFirst: [cpg-6-6, cpg-6-2]
+
+cpg-6-10: # 6.10 Fever
+  batch: 8
+  tiles:
+    - to: cpg-7-1
+      label: used-together
+      reason: '6.10 assesses children with the paediatric assessment triangle; 7.1 holds it: two abnormal segments mean seriously ill, likely status two'
+      words:
+        - {
+            in: cpg-6-10,
+            text: 'Assess paediatric patients using the paediatric assessment triangle',
+          }
+        - {
+            in: cpg-7-1,
+            text: 'If two segments of the PAT are abnormal, the child is seriously ill or injured and is likely to be status two',
+          }
+    - to: cpg-6-2
+      label: used-together
+      reason: '6.10 sends presumed sepsis there; 6.2: fever is not diagnostic, and a fall in temperature is a very important sign in the elderly'
+      words:
+        - {
+            in: cpg-6-10,
+            text: "If the patient has presumed bacterial sepsis, refer to the 'bacterial sepsis' guideline",
+          }
+        - { in: cpg-6-2, text: 'the presence or absence of fever is not a diagnostic sign' }
+        - {
+            in: cpg-6-2,
+            text: 'A fall in temperature is a very important sign that is often associated with sepsis in the elderly',
+          }
+    - to: cpg-11-3
+      label: used-together
+      reason: '6.10 names environmental stress as a cause; 11.3 calls hyperthermia distinct from fever, and cools any fever above 40°C'
+      words:
+        - {
+            in: cpg-6-10,
+            text: 'environmental stress, pulmonary embolism, and inflammatory conditions may all cause fever in the absence of clinical infection',
+          }
+        - { in: cpg-11-3, text: 'Hyperthermia is distinct from fever' }
+        - {
+            in: cpg-11-3,
+            text: 'utilise the cooling principles within this guideline if their temperature is greater than 40°C',
+          }
+      closeCall: '6.10 never mentions cooling; Used together for the cooling above 40°C (a gap link, principle 3), though it is also a contrast and could be Can look like this'
+    - to: cpg-1-20
+      label: used-together
+      reason: 'Concern about neglect or non-accidental injury is a red flag; 1.20 says report it, to Oranga Tamariki for a child, even if the patient is transported'
+      words:
+        - { in: cpg-6-10, text: 'Concern regarding neglect or non-accidental injury' }
+        - { in: cpg-1-20, text: 'Oranga Tamariki if the patient is aged less than 18 years' }
+        - { in: cpg-1-20, text: 'even if the patient is transported to a medical facility' }
+      closeCall: 'A gap link (principle 3, RL-AE): 6.10 names the concern but not what to do. 1.20 was left out of 4.4 and 5.5 because they name no safeguarding concern; 6.10 does'
+    - to: cpg-6-3
+      label: can-look-like-this
+      reason: "Petechiae or purpura are a red flag and commonly mean meningococcal septicaemia: then 6.3's ceftriaxone out of hospital, a child's dose from the tables"
+      words:
+        - {
+            in: cpg-6-10,
+            text: 'Petechiae or purpura commonly occur with meningococcal septicaemia',
+          }
+        - {
+            in: cpg-6-3,
+            text: 'antibiotics should be administered out-of-hospital whenever possible',
+          }
+        - { in: cpg-6-3, text: 'See the paediatric drug dose tables for a child' }
+  medicines:
+    - { page: cpg-14-37 }
+  notes:
+    - 'Paracetamol is given only above 39°C with discomfort and "should generally not be administered" if the patient is comfortable: withheld only in some situations, so it stays a chip with no line (principle 7)'
+    - 'Ibuprofen is advice for those not transported ("Administer paracetamol and/or ibuprofen if indicated"), not given by personnel, so it is not a chip; oral fluids are encouraged, not given'
+    - '6.10 sends fever with a suspected source to "the relevant guideline" in one generic sentence; its own red flags name the sources that matter, so 6.4, 6.6, 6.7 and 6.8 are left out'
+  leftOut:
+    - to: cpg-7-2
+      why: "Holds only a child's paracetamol, as 7.2 from 5.5 (RL-AI)"
+      closeCall: true
+    - to: cpg-5-8
+      why: '6.10 never names febrile seizures; 5.8 links 6.10 the other way'
+      closeCall: true
+    - to: cpg-6-6
+      why: 'Named only through "the relevant guideline"; 6.6 holds its own fever flags (see notes)'
+      closeCall: true
+    - to: cpg-6-7
+      why: "As 6.6; 6.10's flank or back pain flag names pyelonephritis itself"
+    - to: cpg-6-4
+      why: "As 6.6; 6.10's single-muscle flag names fasciitis itself"
+    - to: cpg-6-8
+      why: 'As 6.6'
+    - to: cpg-13-2
+      why: 'Fever with abdominal tenderness is already a 6.10 red flag needing surgical review'
+    - to: cpg-13-6
+      why: "Neck stiffness and headache are 6.10's own red flags for meningitis"
+    - to: cpg-1-6
+      why: '6.10 holds its own rule for parents who want ambulance transport (principle 3)'
+    - to: cpg-2-9
+      why: '6.10 names neither under-five respiratory illness (principle 4)'
+    - to: cpg-2-7
+      why: 'As 2.9'
+  cutFirst: [cpg-1-20, cpg-11-3]
+
+cpg-6-9: # 6.9 Infectious Disease Precautions
+  batch: 8
+  tiles:
+    - to: cpg-6-3
+      label: used-together
+      reason: 'Meningococcal disease is droplet level here; only 6.3 says what counts as close contact (mouth to mouth, a cough into an unmasked face) and to notify public health'
+      words:
+        - { in: cpg-6-9, text: 'Meningococcal disease | Droplet' }
+        - {
+            in: cpg-6-3,
+            text: 'mouth to mouth ventilation or the patient coughing or sneezing directly into the face of personnel not wearing a mask',
+          }
+        - { in: cpg-6-3, text: 'Should notify public health' }
+    - to: cpg-6-6
+      label: used-together
+      reason: 'Viral respiratory illness is airborne level here; 6.6 also has the patient wear a medical mask if feasible'
+      words:
+        - { in: cpg-6-9, text: 'Viral respiratory illness | Airborne' }
+        - { in: cpg-6-6, text: 'Have the patient wear a medical mask if this is feasible' }
+  medicines: []
+  notes:
+    - '6.9 is a reference table and gives no medicine. Its tiles are the guidelines that name a PPE level and hold something 6.9 does not'
+    - 'The ticks in the PPE levels table do not come through in the guideline text, so reasons quote only the levels and "Aerosol procedures"'
+  leftOut:
+    - to: cpg-2-9
+      why: "Also says to don airborne level PPE (RSV, a viral respiratory illness in 6.6's words), but holds nothing more on precautions (principle 3)"
+      closeCall: true
+    - to: cpg-5-7
+      why: 'Its PPE is for chemical contamination, a different hazard'
+    - to: cpg-12-13
+      why: 'Names gastroenteritis only as a cause of fluid loss (principle 1)'
+    - to: cpg-1-8
+      why: 'Names wearing appropriate PPE as general preparation'
+    - to: cpg-12-2
+      why: 'Its clean technique is for flushing a catheter, not infection precautions'
+  cutFirst: [cpg-6-6]

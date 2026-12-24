@@ -15,7 +15,7 @@ guideline is pretty high").
 
 - **The pick (`src/guidelineOfDay.js`, pure, tested).** The day turns over at 06:00 New Zealand
   time, so a whole night shift sees one guideline (GD-18). The list (`content/guideline-of-day.js`,
-  every guideline, the medicines included, GD-22, GD-37) is worked through in runs: each run is a shuffle of the
+  every guideline, the medicines included but not a retired one, GD-22, GD-37, Z27) is worked through in runs: each run is a shuffle of the
   whole list, so no guideline comes up again until every one has had its turn; then a new
   shuffle starts the next run, never with the guideline the last run ended on (GD-24). The
   shuffle comes from the run's number (from 13 Dec 2026), so every phone has the same guideline.
@@ -80,13 +80,12 @@ guideline is pretty high").
     the saved roster and times (`nextReminder`, `nextReminderWords` in `src/reminderRules.js`;
     GD-44).
 - **Web push (`manifest.webmanifest`, `icons/`, `sw.js`, `src/pushSetup.js`).** A web app
-  manifest with a green book icon; the service worker (since UR-A also the offline copy,
+  manifest with the logo (`docs/logo.md`), and a one-colour badge for Android; the service worker (since UR-A also the offline copy,
   `docs/content-updates.md`, registered on every visit) shows the notification ("Guideline of the day: Today's guideline is waiting. Tap
   to open it.") and opens Activities on a tap: no caching, so "Update now" works as before. The
   push carries no message (GD-31).
 - **iPhone and iPad.** Outside the Home Screen app the group says reminders work in the app opened
-  from the Home Screen, with a box: Share, Add to Home Screen, open the app from its icon and turn
-  the reminder on there; Close hides it for 30 days (GD-32).
+  from the Home Screen, with a button to the Get the app guide (`docs/get-the-app.md`).
 - **The sender (`supabase/functions/guideline-reminder/`).** An Edge Function run every 15 minutes
   by `pg_cron` (`supabase/reminder-schedule.sql`). It reads every phone in `push_subscriptions`,
   each account's three entries, and sends an empty VAPID-signed push when a reminder is due by
@@ -173,7 +172,7 @@ guideline is pretty high").
 - GD-31 (Claude): the push is empty and the service worker shows a fixed text, so nothing needs
   encrypting and no guideline name leaves the database.
 - GD-32 (Claude): on an iPhone outside the Home Screen app the "Turn on" button is replaced by the
-  how-to, since Safari has no web push there.
+  how-to, since Safari has no web push there. The how-to is now the Get the app guide (GA-G).
 - GD-33 (owner, 13 Dec 2026, replaced by GD-37): medicines left out of the list.
 - GD-34 (owner, 13 Dec 2026): tapping the card opens the guideline; it is done when marked
   Review or Complete or its whole quiz is finished. Replaces GD-9's "Start the quiz" button,

@@ -54,6 +54,29 @@ test('Adrenaline: indications are tick-all, doses are one of four values', () =>
   }
 });
 
+/** A text's letters and numbers only, as a reader would compare two options (1.2 is not 12). */
+const withoutPunctuation = (text) =>
+  text
+    .toLowerCase()
+    .replace(/(?<=\d)\.(?=\d)/g, 'point')
+    .replace(/[^a-z0-9%]/g, '');
+
+test('a wrong option never matches a right one apart from punctuation (Aspirin: "STEMI." and "STEMI")', () => {
+  const isAspirin = (id) => titleOf(id).startsWith('Aspirin');
+  for (const id of medicineIds) {
+    const rounds = isAspirin(id) ? 60 : 4;
+    const testCards = allCards.filter((card) => card.medicineId === id);
+    const asked = { testCards, allCards, medicineName: titleOf(id), namesById };
+    for (let round = 0; round < rounds; round++) {
+      for (const question of buildMedicineTest(asked, seededRandom(`${id}-${round}`))) {
+        const texts = question.options.map(withoutPunctuation);
+        const place = `${titleOf(id)}, ${question.prompt}`;
+        assert.equal(new Set(texts).size, texts.length, `${place}: two options read the same`);
+      }
+    }
+  }
+});
+
 test('every medicine gets a test; options are short and wrong ones name no medicine', () => {
   for (const id of medicineIds) {
     const testCards = allCards.filter((card) => card.medicineId === id);
@@ -253,4 +276,27 @@ test('a point nobody has checked is never borrowed; the new ones are named', (t)
   );
   // Not a failure: a guideline update must still publish. The point is simply not borrowed.
   waiting.forEach((point) => t.diagnostic(`Not checked yet, so never a wrong answer: ${point}`));
+});
+
+test('a dose question shows its situation and never marks the card’s other doses wrong', () => {
+  const askedOf = (medicine, cardId, line) => {
+    const testCards = allCards.filter((card) => card.id === cardId);
+    const namesById = Object.fromEntries(
+      flattenGuidelines(guidelineData).map((guideline) => [guideline.id, tableNames(guideline.t)]),
+    );
+    return Array.from({ length: 60 }, (_, seed) =>
+      buildMedicineTest(
+        { testCards, allCards, medicineName: medicine, namesById },
+        seededRandom(seed),
+      ),
+    )
+      .flat()
+      .filter((question) => question.page.lines.some((each) => each.includes(line)));
+  };
+  const escalations = askedOf('Adrenaline', 'cpg-14-3|dose-cpg-3-14', 'second dose to 3 mg');
+  assert.ok(escalations.length > 0);
+  escalations.forEach(({ context }) => assert.match(context, /secondary to anaphylaxis › .*PEA/));
+  const first = askedOf('Adenosine', 'cpg-14-2|dose-1', '6 mg');
+  assert.ok(first.length > 0);
+  first.forEach(({ options }) => assert.ok(!options.includes('12 mg'), '12 mg is the second dose'));
 });

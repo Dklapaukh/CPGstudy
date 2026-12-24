@@ -1,0 +1,1067 @@
+/*
+ * The Skills tab (feature 30, docs/skills-log.md): the tracker home, needs attention first
+ * (design C, SK-Q3), and the entry form, everything on one screen (design A). Drawn from the
+ * state: the log entries and state.skillDraft. Depends on state.js, logic.js, skillsLog.js,
+ * skillsLogState.js, tabBar.js, guidelinePickerView.js, guidelines.js, content/skills-log.js
+ * and constants.js.
+ */
+import { state } from '../state.js';
+import { escapeHtml, plural } from '../logic.js';
+import { guidelines, guidelineById } from '../guidelines.js';
+import { isCheckConfirmed } from '../skillChecks.js';
+import { skillActivity, timeAgo, isListOpen, matchingEntries, wasOffered } from '../skillsLog.js';
+import { ME, PART, partOf, hasAccount, canHavePeople } from '../skillPeople.js';
+import { checkFooterHtml } from './skillsExtrasView.js';
+import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
+import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
+import { waitingJobs, crewPeople } from '../sharedJobsState.js';
+import { matchingPeople, isEmailAddress, sharedSummary } from '../sharedJobs.js';
+import {
+  logSettings,
+  dueNow,
+  logEntries,
+  listedSkill,
+  skillName,
+  linkedGuidelineIds,
+  guidelineFlags,
+  learnGuidelineIds,
+  draftHasContent,
+  debriefNotesWritten,
+} from '../skillsLogState.js';
+import { tabBarHtml, settingsLinkHtml } from './tabBar.js';
+import { quizIconHtml, studyOnlyHtml } from './templates.js';
+import { demoBannerHtml } from './demoBanner.js';
+import { guidelinePickerHtml } from './guidelinePickerView.js';
+import { skillsPageHtml, medicinePickerHtml, indicationHtml } from './skillsPickerView.js';
+import {
+  TAB,
+  ENTRY_TYPE,
+  ENTRY_TYPE_NAMES,
+  CREW_POSITIONS,
+  AGE_BANDS,
+  CHILD_AGE_BANDS,
+  CHILD_BAND,
+  SEXES,
+  STATUS_CODES,
+  OUTCOMES,
+  SIMULATION_SETTINGS,
+  ENTRIES_SHOWN,
+  SKILL_LOG_HASH,
+  SKILLS_HASH,
+  SETTINGS_HASH,
+  MAX_SKILL_LOG_NOTES,
+  MAX_ENTRY_DEBRIEF_NOTE,
+} from '../constants.js';
+
+const app = document.getElementById('app');
+const TYPES = [ENTRY_TYPE.JOB, ENTRY_TYPE.SIMULATION, ENTRY_TYPE.SCENARIO];
+const DAY_MONTH = { day: 'numeric', month: 'short' };
+
+// One icon per entry type, so a count is never told apart by colour alone (SK-J, rule 16).
+const ICON_START = `<svg class="skills-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`;
+const TYPE_ICONS = {
+  job: `${ICON_START}<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>`,
+  sim: `${ICON_START}<circle cx="12" cy="5" r="2.6"/><path d="M12 8v7M7 11h10M9 21l3-6 3 6"/></svg>`,
+  scenario: `${ICON_START}<path d="M4 5h16v11H10l-6 4z"/></svg>`,
+};
+
+/** A guideline as a link: its number and title. */
+function guidelineLinkHtml(id) {
+  const guideline = guidelineById(id);
+  if (!guideline) return '';
+  return `<a class="skills-guideline-link" href="#${escapeHtml(id)}">${escapeHtml(
+    guideline.n,
+  )} ${escapeHtml(guideline.t)}</a>`;
+}
+
+/* ---------- The tracker (design C) ---------- */
+
+/** The name of a skill in the tracker by its key. */
+export const nameOfKey = (key, activity) =>
+  key.startsWith('free:') ? activity[key].name : (listedSkill(key) || { name: key }).name;
+
+/** One nudge row: the skill, how long, and "Log practice" (SK-J, SK-N). */
+export function nudgeRowHtml(nudge, activity) {
+  if (nudge.kind === 'review') return reviewRowHtml(nudge);
+  const months = plural(nudge.months, 'month');
+  let line = `Nothing logged for ${months}`;
+  if (nudge.kind === 'real') {
+    line = nudge.never ? 'Logged, but not yet on a patient' : `Not on a patient for ${months}`;
+  }
+  if (nudge.kind === 'target') {
+    const isOwn = Boolean(logSettings().targets[nudge.key]);
+    const every = `${isOwn ? 'Your target: every' : 'Every'} ${plural(nudge.target, 'month')}`;
+    line = nudge.never ? `${every} · not practised yet` : `${every} · last ${months} ago`;
+  }
+  const skillData = nudge.key.startsWith('free:') ? '' : `data-skill="${escapeHtml(nudge.key)}"`;
+  return `<li class="skills-nudge"><span><b>${escapeHtml(nameOfKey(nudge.key, activity))}</b>
+    <small>${line}</small></span><button class="skills-small-button" type="button"
+    data-action="skills-log-new" data-type="${ENTRY_TYPE.SIMULATION}" ${skillData}>Log practice</button></li>`;
+}
+
+/** A guideline past its review interval (SK-BH): when it was last reviewed, and its page. */
+function reviewRowHtml({ key, months, target, never }) {
+  const guideline = guidelineById(key);
+  const last = never ? 'Not reviewed yet' : `Last reviewed ${plural(months, 'month')} ago`;
+  return `<li class="skills-nudge"><span><b>${escapeHtml(guideline.n)} ${escapeHtml(guideline.t)}</b>
+    <small>${last} · every ${plural(target, 'month')}</small></span><a class="skills-small-button"
+    href="#${escapeHtml(key)}">Open</a></li>`;
+}
+
+/** "Worth a refresh": the nudges, longest first, or nothing when there are none. */
+export function nudgesHtml(activity) {
+  const nudges = dueNow(activity);
+  if (!nudges.length) return '';
+  return `<section class="skills-block" aria-labelledby="skills-refresh-title"><h2 class="skills-label"
+    id="skills-refresh-title">Worth a refresh</h2><ul class="skills-nudges">${nudges
+      .map((nudge) => nudgeRowHtml(nudge, activity))
+      .join('')}</ul></section>`;
+}
+
+/** The filter: every type, or one at a time (SK-J), as a sliding bar. */
+export function filterHtml() {
+  const types = ['', ...TYPES];
+  const segments = types.map((type) =>
+    segmentHtml(
+      type ? ENTRY_TYPE_NAMES[type].filter : 'All',
+      state.skillsFilter === type,
+      'skills-filter',
+      `data-type="${type}"`,
+    ),
+  );
+  return segmentBarHtml('Show', segments.join(''), types.length, types.indexOf(state.skillsFilter));
+}
+
+/** When a skill or guideline was last met, as two table cells' words: the date and how long ago. */
+export function whenCellHtml(time) {
+  if (!time)
+    return '<td class="skills-table__never">–<span class="visually-hidden">never</span></td>';
+  const date = new Date(time);
+  const isThisYear = date.getFullYear() === new Date().getFullYear();
+  const words = date.toLocaleDateString(
+    'en-NZ',
+    isThisYear ? DAY_MONTH : { ...DAY_MONTH, year: '2-digit' },
+  );
+  return `<td>${words}<small>${timeAgo(time, Date.now())}</small></td>`;
+}
+
+/** The names of the others on an entry: its people, or a debrief's other person. */
+const namesOnEntry = (entry) =>
+  entry.debrief ? [debriefPartnerName(entry)] : entry.people.map((person) => person.name);
+
+/** What an entry is found by (SK-AW): its skills, medicines and people. */
+const searchedNames = (entry) => [
+  ...entry.skills.map(skillName),
+  ...entry.meds.map((medicine) => medicine.medicine),
+  ...namesOnEntry(entry),
+];
+
+/** The search box above the entries. */
+export function entrySearchHtml() {
+  const search = state.pickerSearch['skills-entries'] || '';
+  return `<input class="text-input picker-search" id="skills-entries-search" type="search"
+    autocomplete="off" data-picker="skills-entries" value="${escapeHtml(search)}"
+    aria-label="Search entries by skill or person" placeholder="Search by skill or person">`;
+}
+
+/** One saved entry in the list: date, type and what was logged; tapping opens it. */
+export function entryRowHtml(entry) {
+  const date = new Date(entry.at).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
+  const logged = entry.skills
+    .map(skillName)
+    .concat(entry.meds.map((medicine) => medicine.medicine));
+  const confirmed =
+    isCheckConfirmed(state.skillChecks, entry, skillName) ||
+    Boolean(entry.debrief && entry.debrief.confirmed);
+  let check = '';
+  if (confirmed) check = '<small class="skills-check">Confirmed by your mentor ✓</small>';
+  else if (entry.checkSent) check = '<small class="skills-check">Sent to your mentor</small>';
+  const names = namesOnEntry(entry).filter(Boolean);
+  const isDebrief = entry.debrief || (entry.debriefNotes && !entry.debriefPrivate);
+  let withWhom = entry.debrief ? 'Debrief' : '';
+  if (names.length) withWhom = `${isDebrief ? 'Debrief with' : 'With'} ${names.join(', ')}`;
+  const people = withWhom ? `<small class="skills-check">${escapeHtml(withWhom)}</small>` : '';
+  const nothingDone = entry.guidelines.length ? 'Guidelines only' : 'Debrief notes only';
+  return `<li><button class="skills-entry" type="button" data-action="skills-edit"
+    data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
+      TYPE_ICONS[entry.type]
+    }</span><span><b>${date} · ${ENTRY_TYPE_NAMES[entry.type].tab}</b><small>${escapeHtml(
+      logged.join(', ') || nothingDone,
+    )}</small>${people}${check}</span><span aria-hidden="true">›</span></button></li>`;
+}
+
+/** "Your entries" that match the search and type: newest first, ENTRIES_SHOWN until "Show all". */
+export function entriesHtml(entries) {
+  const search = state.pickerSearch['skills-entries'] || '';
+  const ofType = matchingEntries(entries, search, searchedNames).filter(
+    (entry) => !state.skillsFilter || entry.type === state.skillsFilter,
+  );
+  if (!ofType.length) return '<p class="skills-note">No entries match.</p>';
+  const shown = state.skillsShowAll ? ofType : ofType.slice(0, ENTRIES_SHOWN);
+  const more =
+    shown.length < ofType.length
+      ? `<button class="skills-small-button" type="button" data-action="skills-entries-all">Show all ${ofType.length}</button>`
+      : '';
+  return `<section class="skills-block" aria-labelledby="skills-entries-title"><h2 class="skills-label"
+    id="skills-entries-title">Your entries</h2><ul class="skills-list">${shown
+      .map(entryRowHtml)
+      .join('')}</ul>${more}</section>`;
+}
+
+/** The first visit: what the tab is for, and the button to start. */
+export const emptyHtml =
+  () => `<div class="skills-card skills-empty"><p>Log the skills and techniques you use on jobs,
+    practise on a manikin or talk through in a verbal scenario. The tracker shows when you last used
+    or simulated each one, and tells you when one could do with a refresh.</p></div>`;
+
+/** The line at the top after a save, and an unfinished entry to go back to. */
+export function noticesHtml() {
+  const message = state.skillsMessage
+    ? `<p class="skills-message" role="status">${escapeHtml(state.skillsMessage)}</p>`
+    : '';
+  const draft =
+    state.skillDraft && !openedAsDebrief(state.skillDraft)
+      ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the entry you started ›</a>`
+      : '';
+  return message + draft + offersHtml() + debriefAsksHtml();
+}
+
+/**
+ * Jobs someone logged with this person (owner, 21 Dec 2026: "Kim accepts first"): nothing is in
+ * their log until they add it, which opens it in the form to check and add the patient details.
+ */
+function offersHtml() {
+  return waitingJobs()
+    .map(({ id, fromName, record }) => {
+      const date = new Date(record.at).toLocaleDateString('en-NZ', DAY_MONTH);
+      const writer = record.people.find((person) => person.from);
+      const name = escapeHtml(fromName || (writer && writer.name) || 'Someone');
+      const summary = sharedSummary(record, skillName);
+      const data = `data-offer="${escapeHtml(id)}"`;
+      return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} logged a
+        ${nounOf(record)} with you (${date}).</b>${summary ? ` ${escapeHtml(summary)}.` : ''} Add it to your log?</p><div
+        class="skills-chips"><button class="skills-small-button" type="button"
+        data-action="skills-offer-open" ${data}>Check and add ›</button><button
+        class="skills-small-button" type="button" data-action="skills-offer-decline" ${data}>Not
+        mine</button></div></div>`;
+    })
+    .join('');
+}
+
+/**
+ * The ask for patient details (SK-AK): a debrief the other person wrote is in this person's log,
+ * but its patient details stay on each phone, so they add their own (or say not needed).
+ */
+function debriefAsksHtml() {
+  return debriefsNeedingPatient()
+    .map((entry) => {
+      const date = new Date(entry.at).toLocaleDateString('en-NZ', DAY_MONTH);
+      const name = escapeHtml(debriefPartnerName(entry) || 'Your mentoring partner');
+      const data = `data-entry="${escapeHtml(entry.entryId)}"`;
+      return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} logged a debrief
+        with you (${date}).</b> It’s in your skills log. The patient details stay on each phone: add
+        yours?</p><div class="skills-chips"><button class="skills-small-button" type="button"
+        data-action="skills-edit" ${data}>Add patient details ›</button><button
+        class="skills-small-button" type="button" data-action="skills-debrief-skip" ${data}>Not needed</button></div></div>`;
+    })
+    .join('');
+}
+
+/** Shown while a debrief opened from Mentoring is read (SK-AK). */
+export function renderDebriefOpening() {
+  app.innerHTML = `<main class="page-padding skills-screen"><p class="skills-note" role="status">Opening
+    the debrief…</p></main>`;
+}
+
+let shownMessage = ''; // the line after a save, once it has been on screen
+
+/** Forgets the line after a save when another screen opens; a redraw in place keeps it. */
+export function dropShownMessage() {
+  if (state.skillsMessage === shownMessage) state.skillsMessage = '';
+  shownMessage = '';
+}
+
+/** Draws the Skills tab home (SK-AI, skillsHomeView.js). */
+export function renderSkills() {
+  const entries = logEntries();
+  const activity = skillActivity(entries);
+  const page = state.skillsPage ? skillsSubpageHtml(entries, activity, noticesHtml()) : '';
+  app.innerHTML = page
+    ? `${page}${tabBarHtml(TAB.SKILLS)}`
+    : `${demoBannerHtml()}<header class="skills-header"><h1>Skill tracker</h1><button class="skills-log-button" type="button"
+      data-action="skills-log-new">+ Log</button>${settingsLinkHtml(`#${SETTINGS_HASH}`)}</header>
+    <main class="page-padding skills-screen skills-home">
+    ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : emptyHtml()}${studyOnlyHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
+  shownMessage = state.skillsMessage;
+}
+
+/* ---------- The entry form (design A, layout SK-AO) ---------- */
+/*
+ * Every choice is a full-width segmented bar, an equal grid or a stacked list, never a wrapping
+ * row of chips (SK-AO). Sections are a small heading over a panel of rows; on/off choices are
+ * switch rows; Save is pinned to the foot of the screen.
+ */
+
+/** One segment of a bar: `text` shown, pressed or not, with its action and data attributes. */
+export const segmentHtml = (text, pressed, action, data, spoken = '') =>
+  `<button class="skills-segment" type="button" data-action="${action}" ${data}
+    aria-pressed="${pressed ? 'true' : 'false'}"${spoken}>${text}</button>`;
+
+/**
+ * What a bar needs to raise its chosen part and slide it (skillsEvents.js, slideControls): its
+ * key across redraws, how many parts, and which is `chosen` (its index, -1 for none).
+ */
+const barHtml = (key, count, chosen) =>
+  `data-bar="${escapeHtml(key)}" data-empty="${chosen < 0}" style="--segments: ${count}; --chosen: ${Math.max(0, chosen)}"`;
+
+/** Segments as one bar of equal parts, named `label` for screen readers. */
+export const segmentBarHtml = (label, segments, count, chosen, key = label) =>
+  `<div class="skills-segments" ${barHtml(key, count, chosen)} role="group"
+    aria-label="${label}">${segments}</div>`;
+
+/** A row with its label above a bar (or other control). */
+const stackRowHtml = (label, control) =>
+  `<div class="skills-line skills-line--stack"><span class="skills-line__label">${label}</span>${control}</div>`;
+
+/** An on/off choice as a whole-row switch: tapping anywhere on the row flips it. */
+const switchRowHtml = (label, on, action, data = '', extraClass = '') =>
+  `<button class="skills-line skills-switch-row${extraClass}" type="button" role="switch"
+    data-action="${action}" ${data} aria-checked="${on ? 'true' : 'false'}"><span
+    class="skills-line__label">${escapeHtml(label)}</span><span class="skills-switch"
+    aria-hidden="true"></span></button>`;
+
+/** A row that opens something: its label, a value on the right and a chevron. */
+const openRowHtml = (label, value, attributes) =>
+  `<button class="skills-line skills-line--button" type="button" ${attributes}><span
+    class="skills-line__label">${label}</span>${value ? `<span class="skills-line__value">${value}</span>` : ''}<span
+    class="skills-chevron" aria-hidden="true">›</span></button>`;
+
+/**
+ * A one-line free-text box (owner, 21 Dec 2026): every typed note on the form looks the same,
+ * outlined, so it is never mistaken for a row that opens a list. `field` is its data-skills-text.
+ */
+const fieldHtml = (field, text, spoken, data = '', placeholder = 'Add note') =>
+  `<input class="text-input skills-field" type="text" maxlength="200" data-skills-text="${field}"
+    ${data} value="${escapeHtml(text || '')}" aria-label="${spoken}" placeholder="${placeholder}">`;
+
+/** A section: its heading (with an optional note on the right) over a panel of rows. */
+const sectionHtml = (id, label, note, body, extraClass = '') =>
+  `<section class="skills-section${extraClass}" aria-labelledby="${id}"><h2 class="skills-label"
+    id="${id}"><span>${label}</span>${note ? `<small>${note}</small>` : ''}</h2><div
+    class="skills-panel">${body}</div></section>`;
+
+/** A section's name after the icon the app uses for it elsewhere (Activities, Mentoring; SK-BL). */
+const iconLabelHtml = (icon, label) => `${quizIconHtml(icon, 'skills-label__icon')}${label}`;
+
+/** Job, Simulation or Scenario, as a three-way switch. */
+function typeSwitchHtml(draft) {
+  const button = (type) => `<button class="skills-type" type="button" data-action="skills-type"
+    data-type="${type}" aria-pressed="${draft.type === type}">${ENTRY_TYPE_NAMES[type].tab}</button>`;
+  return `<div class="skills-types" ${barHtml('type', TYPES.length, TYPES.indexOf(draft.type))} role="group" aria-label="Entry type">${TYPES.map(button).join('')}</div>`;
+}
+
+/** The date and time (filled in, editable, SK-C) as a local datetime value. */
+function localDateTime(time) {
+  if (!Number.isFinite(time)) return ''; // emptied: Save asks for it (F39)
+  const date = new Date(time);
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(time - offset).toISOString().slice(0, 16);
+}
+
+const BASICS_HEADINGS = {
+  [ENTRY_TYPE.JOB]: 'The job',
+  [ENTRY_TYPE.SIMULATION]: 'The simulation',
+  [ENTRY_TYPE.SCENARIO]: 'When',
+};
+/** An entry as a noun, for the lines about the others on it: "job" or "simulation". */
+const nounOf = ({ type }) => (type === ENTRY_TYPE.SIMULATION ? 'simulation' : 'job');
+
+/** The job: when, for a Job your crew position (SK-E), and the others there (SK-AW, SK-BI). */
+function basicsHtml(draft) {
+  const when = `<label class="skills-line"><span class="skills-line__label">When</span><input
+    class="skills-line__input" id="skills-date" type="datetime-local" value="${localDateTime(draft.at)}"></label>`;
+  let crew = '';
+  if (draft.type === ENTRY_TYPE.JOB) {
+    const segments = CREW_POSITIONS.map((position) =>
+      segmentHtml(
+        escapeHtml(position.name),
+        draft.crew === position.id,
+        'skills-crew',
+        `data-crew="${position.id}"`,
+      ),
+    ).join('');
+    const position = CREW_POSITIONS.findIndex((candidate) => candidate.id === draft.crew);
+    crew = `${stackRowHtml(
+      'Your role',
+      segmentBarHtml('Your role', segments, CREW_POSITIONS.length, position),
+    )}`;
+  }
+  const people = canHavePeople(draft.type) ? peopleHtml(draft) : '';
+  const heading = BASICS_HEADINGS[draft.type];
+  return sectionHtml(
+    'skills-form-job',
+    heading,
+    '',
+    `${when}${crew}${people}`,
+    ' skills-basics-section',
+  );
+}
+
+/** What saving does for the others on a Job, in a line, or '' when nobody has an account. */
+function peopleNote(draft) {
+  if (draft.debrief) {
+    return 'Saved for both of you: it goes into both skills logs and Mentoring › Debriefs. Each of you adds the patient details on your own phone.';
+  }
+  const writer = draft.people.find((person) => person.from);
+  if (writer)
+    return `${escapeHtml(writer.name || 'Someone')} logged this ${nounOf(draft)} with you.`;
+  if (!draft.people.some(hasAccount)) return '';
+  return 'When you save, those with an account are asked to add it to their own log.';
+}
+
+// A Simulation names what the others are for: a skill there is often watched and signed off.
+const ADD_PEOPLE = {
+  [ENTRY_TYPE.JOB]: 'Add people on this job',
+  [ENTRY_TYPE.SIMULATION]: 'Add who supervised or took part',
+};
+
+/**
+ * The others on a Job or in a Simulation (SK-AW, SK-BI): each name with ×, then a row to add another. The person who logged
+ * a job and offered it has no ×; a debrief of a pair stays with the pair.
+ */
+function peopleHtml(draft) {
+  const names = draft.people
+    .map((person) => {
+      const name = escapeHtml(person.name || 'Someone');
+      const remove =
+        person.from || openedAsDebrief(draft)
+          ? ''
+          : `<button class="skills-remove" type="button" data-action="skills-remove-person"
+              data-person="${escapeHtml(person.id)}" aria-label="Take ${name} off this ${nounOf(draft)}">×</button>`;
+      return `<li class="skills-item__top"><b class="skills-person">${name}</b>${remove}</li>`;
+    })
+    .join('');
+  const note = peopleNote(draft);
+  const list = names
+    ? `<div class="skills-line skills-line--stack"><span class="skills-line__label">Also
+        ${draft.type === ENTRY_TYPE.SIMULATION ? 'in this simulation' : 'on this job'}</span><ul class="skills-people">${names}</ul>${note ? `<small class="skills-note">${note}</small>` : ''}</div>`
+    : '';
+  const add = openedAsDebrief(draft)
+    ? ''
+    : openRowHtml(
+        draft.people.length ? 'Add another person' : ADD_PEOPLE[draft.type],
+        draft.people.length ? '' : 'Optional',
+        'data-action="skills-picker" data-picker="person" data-accent',
+      );
+  return `${list}${add}`;
+}
+
+/**
+ * The search for someone on the job (owner, 21 Dec 2026): your mentors, mentees and team as you
+ * type their name; anyone else by their whole email, or by name only (SK-AW); and a sign-up link
+ * for someone without the app. The demo has no account to look people up with: names only.
+ */
+function personPickerHtml(draft) {
+  const search = (state.pickerSearch['skills-person'] || '').trim();
+  const list = state.isAccount ? crewPeople() : [];
+  const taken = [state.trackerKey, ...draft.people.map((person) => person.id)];
+  const rows =
+    list === null
+      ? '<li class="skills-note">Finding your mentors, mentees and team…</li>'
+      : matchingPeople(list, search, taken)
+          .map(
+            (person) => `<li><button class="picker-row picker-row--plain" type="button"
+              data-action="skills-pick-person" data-person="${escapeHtml(person.person)}"
+              data-name="${escapeHtml(person.name || '')}"><span class="picker-row__title">${escapeHtml(
+                person.name || 'No name yet',
+              )}</span></button></li>`,
+          )
+          .join('');
+  // The last email looked up, while it is still the text in the search box.
+  const found =
+    draft.personFound && draft.personFound.text === search ? draft.personFound.value : null;
+  let lookup = '';
+  if (found && taken.includes(found.person)) {
+    lookup = `<li class="skills-note" role="status">They’re already on this ${nounOf(draft)}.</li>`;
+  } else if (found && found.person) {
+    lookup = `<li><button class="picker-row picker-row--plain" type="button"
+      data-action="skills-pick-person" data-person="${escapeHtml(found.person)}"
+      data-name="${escapeHtml(found.name || '')}"><span class="picker-row__title">${escapeHtml(
+        found.name || search,
+      )}</span></button></li>`;
+  } else if (typeof found === 'string') {
+    lookup = `<li class="skills-note" role="status">${escapeHtml(found)}</li>`;
+  } else if (isEmailAddress(search) && state.isAccount) {
+    lookup = `<li><button class="picker-row picker-row--plain" type="button"
+      data-action="skills-find-email"><span class="picker-row__title">Find
+      ${escapeHtml(search)}</span></button></li>`;
+  }
+  const byName =
+    search && !search.includes('@')
+      ? `<li><button class="picker-row picker-row--plain" type="button"
+          data-action="skills-name-person"><span class="picker-row__title">Add “${escapeHtml(search)}” by
+          name only</span></button></li>`
+      : '';
+  const hint = state.isAccount
+    ? 'Type a name, or their whole email to find anyone with an account.'
+    : 'Type their name to add them.';
+  const empty = list && !rows && !lookup && !byName ? `<li class="skills-note">${hint}</li>` : '';
+  return `<input class="text-input picker-search" id="skills-person-search" type="search"
+    autocomplete="off" data-picker="skills-person" value="${escapeHtml(search)}"
+    aria-label="Name or email" placeholder="Name, or their whole email">
+    <ul class="picker-groups">${lookup}${rows}${byName}${empty}</ul>
+    <div class="skills-card skills-invite"><p><b>Not on the app?</b> Send them the link to make an
+    account, then add them here.</p><button class="skills-small-button" type="button"
+    data-action="skills-invite">Share the sign-up link</button>${
+      draft.personMessage
+        ? `<p class="skills-note" role="status">${escapeHtml(draft.personMessage)}</p>`
+        : ''
+    }</div>`;
+}
+
+/** The name of a person on the Job as the form shows them: "You", or their name. */
+function nameOnJob(who, draft, you = 'You') {
+  if (who === ME) return you;
+  const person = draft.people.find((candidate) => candidate.id === who);
+  return (person && person.name) || 'Someone';
+}
+
+/**
+ * One person's part in a skill as a row (SK-AW): did it, did it supervised by one of the others,
+ * or witnessed it. Someone with no part of their own shows as supervising when they are.
+ */
+function partRowHtml(item, index, who, draft) {
+  const everyone = [ME, ...draft.people.map((person) => person.id)];
+  const isSupervising = item.doers.some((doer) => doer.by === who);
+  const part = partOf(item, who);
+  const options = [
+    [PART.NONE, isSupervising ? 'Supervising' : 'Not involved'],
+    [PART.DID, 'Did it'],
+    ...everyone
+      .filter((other) => other !== who)
+      .map((other) => [
+        `${PART.DID}:${other}`,
+        `Did it, supervised by ${nameOnJob(other, draft, 'you')}`,
+      ]),
+    [PART.WITNESSED, 'Witnessed it'],
+  ]
+    .map(
+      ([value, label]) =>
+        `<option value="${escapeHtml(value)}"${value === part ? ' selected' : ''}>${escapeHtml(label)}</option>`,
+    )
+    .join('');
+  return `<label class="skills-part"><span>${escapeHtml(nameOnJob(who, draft))}</span><select
+    class="skills-part__select" data-skills-part="${escapeHtml(who)}" data-index="${index}">${options}</select></label>`;
+}
+
+/** One person's attempts at a skill and whether it worked. */
+function attemptsHtml(doer, index, draft) {
+  const data = `data-index="${index}" data-who="${escapeHtml(doer.who)}"`;
+  const whose = draft.people.length ? ` for ${escapeHtml(nameOnJob(doer.who, draft, 'you'))}` : '';
+  return `<div class="skills-item__controls"><span class="skills-stepper"><button type="button"
+      data-action="skills-attempts" ${data} data-step="-1" aria-label="One fewer attempt${whose}">−</button><span>${plural(
+        doer.attempts,
+        'attempt',
+      )}</span><button type="button" data-action="skills-attempts" ${data} data-step="1"
+      aria-label="One more attempt${whose}">+</button></span>${switchRowHtml(
+        'Successful',
+        doer.success,
+        'skills-success',
+        data,
+        ' skills-switch-row--compact',
+      )}</div>`;
+}
+
+/**
+ * Who did a skill and how it went (SK-AW): on your own, your attempts alone; with others
+ * there, a row per person, with attempts under each who did it.
+ */
+function whoHtml(item, index, draft) {
+  const doerOf = (who) => item.doers.find((doer) => doer.who === who);
+  if (!canHavePeople(draft.type) || !draft.people.length) {
+    return attemptsHtml(doerOf(ME) || item.doers[0], index, draft);
+  }
+  return [ME, ...draft.people.map((person) => person.id)]
+    .map((who) => {
+      const doer = doerOf(who);
+      return `${partRowHtml(item, index, who, draft)}${doer ? attemptsHtml(doer, index, draft) : ''}`;
+    })
+    .join('');
+}
+
+/** One skill in the draft: who did it and how it went, or "talked through"; a note; remove. */
+function skillItemHtml(item, index, draft) {
+  const name = escapeHtml(skillName(item));
+  const remove = `<button class="skills-remove" type="button" data-action="skills-remove-skill"
+    data-index="${index}" aria-label="Remove ${name}">×</button>`;
+  if (draft.type === ENTRY_TYPE.SCENARIO) {
+    return `<li class="skills-item"><div class="skills-item__top"><b>${name}</b><small>Talked
+      through</small>${remove}</div></li>`;
+  }
+  return `<li class="skills-item"><div class="skills-item__top"><b>${name}</b>${remove}</div>
+    ${whoHtml(item, index, draft)}${fieldHtml(
+      'complication',
+      item.complication,
+      `Note for ${name}`,
+      `data-index="${index}"`,
+    )}</li>`;
+}
+
+/** The Skills section: those chosen, then "Choose skills" (the card page, SK-T). */
+function skillsSectionHtml(draft) {
+  const items = draft.skills.map((item, index) => skillItemHtml(item, index, draft)).join('');
+  const count = draft.skills.length ? `${draft.skills.length} chosen` : '';
+  const choose = openRowHtml(
+    'Choose skills and techniques',
+    '',
+    'data-action="skills-picker" data-picker="skill" data-accent',
+  );
+  return sectionHtml(
+    'skills-form-skills',
+    'Skills and techniques',
+    count,
+    `${items ? `<ul class="skills-items">${items}</ul>` : ''}${choose}`,
+  );
+}
+
+/** One medicine in the draft: its name, its indication under it, an optional note, and remove. */
+function medicineItemHtml(medicine, index) {
+  const name = escapeHtml(medicine.medicine);
+  return `<li class="skills-item skills-item--medicine"><div class="skills-item__top"><span
+    class="skills-item__name"><b>${name}</b>${indicationHtml(
+      medicine.indication || 'Outside the guidelines',
+      medicine.guideline,
+    )}</span><button class="skills-remove" type="button" data-action="skills-remove-medicine"
+    data-index="${index}" aria-label="Remove ${name}">×</button></div>
+    ${fieldHtml('medicine-note', medicine.note, `Note for ${name}`, `data-index="${index}"`)}</li>`;
+}
+
+/** The Medicines section (not for a Simulation): those chosen, then Find a medicine. */
+function medicinesSectionHtml(draft) {
+  if (draft.type === ENTRY_TYPE.SIMULATION) return '';
+  const items = draft.meds.map((medicine, index) => medicineItemHtml(medicine, index)).join('');
+  const find = openRowHtml(
+    'Find a medicine',
+    '',
+    'data-action="skills-picker" data-picker="medicine" data-accent',
+  );
+  return sectionHtml(
+    'skills-form-meds',
+    iconLabelHtml('capsule', 'Medicines'),
+    '',
+    `${items ? `<ul class="skills-items">${items}</ul>` : ''}${find}`,
+  );
+}
+
+/**
+ * One guideline used: its link, "Add to learn" (SK-I, SK-AL) and a note (in place of "Deviated?",
+ * kept as the guideline's `why`).
+ */
+function guidelineItemHtml(id, draft) {
+  const flags = guidelineFlags(draft, id);
+  const data = `data-guideline="${escapeHtml(id)}"`;
+  const guideline = guidelineById(id);
+  const remove = draft.extraGuidelines.includes(id)
+    ? `<button class="skills-remove" type="button" data-action="skills-remove-guideline" ${data}
+        aria-label="Remove this guideline">×</button>`
+    : '';
+  return `<li class="skills-item"><div class="skills-item__top">${guidelineLinkHtml(id)}${remove}</div>
+    ${switchRowHtml(
+      'Add to learn',
+      draft.learnGuidelines.includes(id),
+      'skills-learn-toggle',
+      data,
+      ' skills-switch-row--compact',
+    )}${fieldHtml('why', flags.why, `Note for ${escapeHtml(guideline ? guideline.n : id)}`, data)}</li>`;
+}
+
+/** One guideline to learn (SK-AL): its link, "Used" when it is also used, and remove. */
+function learnItemHtml(id, usedIds) {
+  const used = usedIds.includes(id) ? '<small class="skills-note">Used</small>' : '';
+  return `<li class="skills-item"><div class="skills-item__top">${guidelineLinkHtml(id)}${used}<button
+    class="skills-remove" type="button" data-action="skills-learn-toggle" data-guideline="${escapeHtml(id)}"
+    aria-label="Take it off this Learn next list">×</button></div></li>`;
+}
+
+/** A folded list's row: its name and count, opening `bodyId` (SK-V). */
+const foldRowHtml = (label, count, isOpen, action, bodyId) =>
+  `<h3 class="skills-fold-heading">${openRowHtml(
+    label,
+    String(count),
+    `data-action="${action}" aria-expanded="${isOpen}" aria-controls="${bodyId}"`,
+  )}</h3>`;
+
+/** A row opening the guideline search for one of the lists, a page of its own like Choose skills. */
+const sectionPickerHtml = (draft, picker, action, label) =>
+  openRowHtml(label, '', `data-action="skills-picker" data-picker="${picker}" data-accent`);
+
+// The pages a picker opens (as Choose skills, SK-T): their titles and, for guidelines, the action
+// a row takes and the search's name.
+const PICKER_PAGES = {
+  medicine: { title: 'Find a medicine' },
+  guideline: { title: 'Add a guideline used', action: 'skills-add-guideline' },
+  learn: { title: 'Add to Learn next', action: 'skills-add-learn' },
+  person: { title: 'Add someone' },
+};
+
+/** The medicine or guideline search as a page of its own (owner, 21 Dec 2026, as Choose skills). */
+function pickerPageHtml(draft) {
+  const page = PICKER_PAGES[draft.picker];
+  let body;
+  if (draft.picker === 'medicine') body = medicinePickerHtml(draft);
+  else if (draft.picker === 'person') body = personPickerHtml(draft);
+  else {
+    body = guidelinePickerHtml({
+      name: `skills-${draft.picker}`,
+      guidelines: guidelines.map((g) => ({
+        id: g.id,
+        number: g.n,
+        title: g.t,
+        section: g.sec,
+      })),
+      action: page.action,
+      label: page.title,
+    });
+  }
+  return `<button class="back-link back-link--button" type="button" data-action="skills-picker"
+    data-picker="${draft.picker}">‹ Back to the entry</button><main class="page-padding skills-screen
+    skills-skill-page skills-picker-page"><h1 class="skills-form__title">${page.title}</h1>${body}</main>`;
+}
+
+/**
+ * Guidelines used (linked from the skills and medicines, and any added by hand) and Guidelines to
+ * learn (SK-AL: any guideline, used or not; on saving, the new ones go into Learn next). Both start
+ * folded to one row with the count, so the form stays short (SK-V); the row opens it.
+ */
+function guidelinesSectionHtml(draft) {
+  const usedIds = linkedGuidelineIds(draft);
+  const learnIds = learnGuidelineIds(draft);
+  const usedRow = foldRowHtml(
+    'Guidelines used',
+    usedIds.length,
+    draft.guidelinesOpen,
+    'skills-guidelines-open',
+    'skills-guidelines-body',
+  );
+  const usedItems = usedIds.length
+    ? usedIds.map((id) => guidelineItemHtml(id, draft)).join('')
+    : '<li class="skills-item skills-note">Linked from your skills and medicines, or add one.</li>';
+  const usedBody = draft.guidelinesOpen
+    ? `<div class="skills-fold-body" id="skills-guidelines-body"><ul class="skills-items">${usedItems}</ul>${sectionPickerHtml(
+        draft,
+        'guideline',
+        'skills-add-guideline',
+        'Add a guideline used',
+      )}</div>`
+    : '<div id="skills-guidelines-body" hidden></div>';
+  const learnRow = foldRowHtml(
+    'Add to Learn next',
+    learnIds.length,
+    draft.learnOpen,
+    'skills-learn-open',
+    'skills-learn-body',
+  );
+  const learnItems = learnIds.length
+    ? learnIds.map((id) => learnItemHtml(id, usedIds)).join('')
+    : '<li class="skills-item skills-note">Any guideline to read up on, used or not.</li>';
+  const learnBody = draft.learnOpen
+    ? `<div class="skills-fold-body" id="skills-learn-body"><ul class="skills-items">${learnItems}</ul><p
+        class="skills-note skills-panel__note">They go into Learn next when you save.</p>${sectionPickerHtml(
+          draft,
+          'learn',
+          'skills-add-learn',
+          'Add a guideline',
+        )}</div>`
+    : '<div id="skills-learn-body" hidden></div>';
+  return sectionHtml(
+    'skills-form-guidelines',
+    iconLabelHtml('book', 'Guidelines'),
+    '',
+    `${usedRow}${usedBody}${learnRow}${learnBody}`,
+  );
+}
+
+/** A Simulation's optional setting and assessor (SK-A). */
+function simulationHtml(draft) {
+  if (draft.type !== ENTRY_TYPE.SIMULATION) return '';
+  const settings = SIMULATION_SETTINGS.map((setting) =>
+    segmentHtml(
+      escapeHtml(setting.name),
+      draft.setting === setting.id,
+      'skills-setting',
+      `data-setting="${setting.id}"`,
+    ),
+  ).join('');
+  return sectionHtml(
+    'skills-form-where',
+    'Where',
+    'Optional',
+    `${stackRowHtml(
+      'Setting',
+      segmentBarHtml(
+        'Setting',
+        settings,
+        SIMULATION_SETTINGS.length,
+        SIMULATION_SETTINGS.findIndex((setting) => setting.id === draft.setting),
+      ),
+    )}${switchRowHtml('Assessor or mentor', draft.assessor, 'skills-assessor')}`,
+  );
+}
+
+/**
+ * One patient field as a full-width bar under its label (SK-AF, SK-AO). An item's `short` is shown
+ * when the full name would not fit; the full name is still read out.
+ */
+function patientBarHtml(label, items, field, value) {
+  const segments = items
+    .map((item) => {
+      const name = escapeHtml(item.name);
+      const text = item.short ? `<span aria-hidden="true">${escapeHtml(item.short)}</span>` : name;
+      const spoken = item.short ? ` aria-label="${name}"` : '';
+      return segmentHtml(
+        text,
+        value === item.id,
+        'skills-patient',
+        `data-field="${field}" data-value="${item.id}"`,
+        spoken,
+      );
+    })
+    .join('');
+  const chosen = items.findIndex((item) => item.id === value);
+  return stackRowHtml(label, segmentBarHtml(label, segments, items.length, chosen));
+}
+
+/** The status codes 0 to 4 (SK-F). */
+const statusItems = STATUS_CODES.map((code) => ({ id: code, name: code }));
+
+/**
+ * The outcome (SK-M) as an in-line list like How (SK-AS): open until one is picked, then folded to
+ * its row; then status at hospital after a transport (SK-F).
+ */
+function outcomeHtml(draft) {
+  const patient = draft.patient;
+  const outcome = OUTCOMES.find((candidate) => candidate.id === patient.outcome);
+  const open = isListOpen(draft.outcomeOpen, patient.outcome);
+  const options = OUTCOMES.map(
+    (item) => `<button class="skills-option" type="button" data-action="skills-outcome"
+      data-value="${item.id}" aria-pressed="${item.id === patient.outcome}"><span
+      class="skills-option__tick" aria-hidden="true"></span>${escapeHtml(item.name)}</button>`,
+  ).join('');
+  const atHospital =
+    outcome && outcome.toHospital
+      ? patientBarHtml('Status at hospital', statusItems, 'statusHospital', patient.statusHospital)
+      : '';
+  return `${openRowHtml(
+    'Outcome',
+    outcome ? escapeHtml(outcome.name) : 'Optional',
+    `data-action="skills-outcome-open" aria-expanded="${open}" aria-controls="skills-outcomes"`,
+  )}<div class="skills-options" id="skills-outcomes" role="group" aria-label="Outcome"${
+    open ? '' : ' hidden'
+  }>${open ? options : ''}</div>${atHospital}`;
+}
+
+/** A Job's patient: age band, sex, complaint, status, outcome; on this phone only (SK-K). */
+function patientHtml(draft) {
+  if (draft.type !== ENTRY_TYPE.JOB) return '';
+  const patient = draft.patient;
+  const childBands =
+    patient.ageBand === CHILD_BAND
+      ? patientBarHtml('Years', CHILD_AGE_BANDS, 'childBand', patient.childBand)
+      : '';
+  return sectionHtml(
+    'skills-form-patient',
+    'Patient · stays on this phone',
+    'Optional',
+    `${patientBarHtml('Age', AGE_BANDS, 'ageBand', patient.ageBand)}${childBands}
+    ${patientBarHtml('Sex', SEXES, 'sex', patient.sex)}
+    <div class="skills-line skills-line--field">${fieldHtml(
+      'complaint',
+      patient.complaint,
+      'Chief complaint or working impression',
+      '',
+      'Working impression',
+    )}</div>
+    ${patientBarHtml('Status on scene', statusItems, 'statusScene', patient.statusScene)}
+    ${outcomeHtml(draft)}
+    <p class="skills-panel__note">Kept nowhere else: gone if the phone is lost or the app’s data is cleared.</p>`,
+    ' skills-patient',
+  );
+}
+
+/** The scenario this entry was made from (SK-B), above the form. */
+function scenarioNoteHtml(draft) {
+  if (draft.type !== ENTRY_TYPE.SCENARIO || !draft.scenarioId || draft.entryId) return '';
+  return `<p class="skills-from-scenario">From the verbal scenario you just finished: its guidelines are
+    linked and the skills it covers are marked talked through. Remove any you didn’t cover.</p>`;
+}
+
+/** A free-text box filling its row, for a whole section's notes. */
+const boxHtml = (field, text, labelId, placeholder) =>
+  `<div class="skills-line skills-line--field"><textarea class="skills-field skills-notes" rows="3"
+    maxlength="${MAX_SKILL_LOG_NOTES}" data-skills-text="${field}" aria-labelledby="${labelId}"
+    placeholder="${placeholder}">${escapeHtml(text || '')}</textarea></div>`;
+
+/** Additional notes, free text, synced with the entry (SK-AJ). */
+const notesHtml = (draft) =>
+  sectionHtml(
+    'skills-form-notes',
+    'Additional notes',
+    'Optional',
+    boxHtml('notes', draft.notes, 'skills-form-notes', 'Anything else worth remembering'),
+  );
+
+/**
+ * "Lesson for the team?" (owner, 21 Dec 2026): free text kept with the entry. The box itself says
+ * that lessons are worth sharing and that the learner does it: the app sends it nowhere (SK-AS).
+ */
+const lessonHtml = (draft) =>
+  sectionHtml(
+    'skills-form-lesson',
+    'Lesson for the team?',
+    'Optional',
+    boxHtml(
+      'lesson',
+      draft.lesson,
+      'skills-form-lesson',
+      'Lessons are worth sharing with your clinical leaders. You need to share this yourself: the app doesn’t send it to them.',
+    ),
+  );
+
+/** The others on a Job by name, as "Kim" or "Kim and Sam". */
+const othersNamed = (draft) =>
+  draft.people.map((person) => person.name || 'someone').join(' and ') || 'nobody';
+
+/**
+ * "Share with Kim" (SK-AT), for a Job with someone who has an account: off, the debrief stays in
+ * this log. A saved debrief of a pair is always shared, and a job offered to you is never offered on.
+ */
+function debriefShareHtml(draft) {
+  const { people, debrief } = draft;
+  if (!people.some(hasAccount) || wasOffered(people) || (debrief && debrief.item)) return '';
+  const note = draft.debriefing
+    ? ''
+    : '<p class="skills-note skills-panel__note">Kept in your log only.</p>';
+  const problem = draft.debriefMessage
+    ? `<p class="skills-message skills-message--error skills-panel__note" role="alert">${escapeHtml(draft.debriefMessage)}</p>`
+    : '';
+  const label = `Share with ${othersNamed({ people: people.filter(hasAccount) })}`;
+  return `${switchRowHtml(label, draft.debriefing, 'skills-debriefing')}${note}${problem}`;
+}
+
+/**
+ * A Job's optional debrief (SK-AS, SK-AT), folded to one row until opened: a box under each
+ * heading, the pair's own when shared with a mentor or mentee (MS-E), else the usual three.
+ */
+function debriefNotesHtml(draft) {
+  if (draft.type !== ENTRY_TYPE.JOB) return '';
+  const limit = draft.debrief ? MAX_SKILL_LOG_NOTES : MAX_ENTRY_DEBRIEF_NOTE;
+  const structure = draft.debrief
+    ? `<p class="skills-note skills-panel__note">Your debrief structure: change the headings in
+        Mentoring › Debriefs.</p>`
+    : '';
+  const boxes = draft.debriefNotes
+    .map(
+      (
+        note,
+        index,
+      ) => `<label class="skills-line skills-line--stack">${escapeHtml(note.heading)}<textarea
+        class="skills-field skills-notes" rows="2" maxlength="${limit}"
+        data-skills-text="debrief-note" data-index="${index}">${escapeHtml(note.text)}</textarea></label>`,
+    )
+    .join('');
+  const written = debriefNotesWritten(draft);
+  const row = `<h3 class="skills-fold-heading">${openRowHtml(
+    'Debrief notes',
+    written ? `${written} written` : '',
+    `data-action="skills-debrief-open" aria-expanded="${draft.debriefOpen}" aria-controls="skills-debrief-body"`,
+  )}</h3>`;
+  const body = draft.debriefOpen
+    ? `<div class="skills-fold-body" id="skills-debrief-body">${debriefShareHtml(draft)}${boxes}${structure}</div>`
+    : '<div id="skills-debrief-body" hidden></div>';
+  const isShared = draft.debriefing && !wasOffered(draft.people);
+  return sectionHtml(
+    'skills-form-debrief',
+    'Debrief',
+    isShared
+      ? `Shared with ${escapeHtml(othersNamed({ people: draft.people.filter(hasAccount) }))}`
+      : 'Optional',
+    `${row}${body}`,
+  );
+}
+
+/** Where a debrief stands with the mentor (SK-AK): confirmed, or what saving does. */
+function debriefCheckHtml(draft) {
+  if (!draft.debrief) return '';
+  const { side, confirmed, otherName, item } = draft.debrief;
+  if (side === 'mentor') {
+    return confirmed ? '' : '<p class="skills-check">Saving confirms the skills in it.</p>';
+  }
+  if (confirmed) return `<p class="skills-check">Confirmed by ${escapeHtml(otherName)} ✓</p>`;
+  return item
+    ? `<p class="skills-check">Waiting for ${escapeHtml(otherName)} to confirm it in Mentoring.</p>`
+    : '';
+}
+
+/** Save, pinned to the foot of the screen while the form scrolls (SK-AO). */
+const saveBarHtml = (draft, label) =>
+  `<div class="skills-save-bar"><button class="skills-save" type="button" data-action="skills-save"
+    ${draftHasContent(draft) ? '' : 'aria-disabled="true"'}>${label}</button></div>`;
+
+/** An error from saving, read out at once. */
+const formMessageHtml = (draft) =>
+  draft.message
+    ? `<p class="skills-message skills-message--error" role="alert">${escapeHtml(draft.message)}</p>`
+    : '';
+
+const NOTICE = '<p class="skills-notice">No names, NHI, addresses or dates of birth.</p>';
+
+/**
+ * True when the form was opened as a debrief (Mentoring's "+ Add a debrief", or a saved one),
+ * rather than a Job whose debrief is shared: it is titled so and leads back there.
+ */
+const openedAsDebrief = (draft) =>
+  Boolean(draft.debrief && (draft.debrief.item || draft.debrief.from === 'mentoring'));
+
+/** The footer: the notice (SK-K, R12 reversed here only), Save, and Delete for a saved entry. */
+function footerHtml(draft) {
+  const noun = openedAsDebrief(draft) ? 'debrief' : 'entry';
+  const isSaved = draft.entryId || (draft.debrief && draft.debrief.item);
+  const remove = isSaved
+    ? `<button class="skills-delete" type="button" data-action="skills-delete">Delete ${noun}</button>`
+    : '';
+  const after = `${checkFooterHtml(draft)}${remove}`;
+  return `<div class="skills-footer">${NOTICE}${formMessageHtml(draft)}${debriefCheckHtml(draft)}</div>${saveBarHtml(
+    draft,
+    `Save ${noun}`,
+  )}${after ? `<div class="skills-footer skills-footer--after">${after}</div>` : ''}`;
+}
+
+/**
+ * Draws the entry form for state.skillDraft. There is one form: a mentoring debrief is this Job
+ * form with its debrief section open and shared, so a change here shows in both (SK-AS).
+ */
+export function renderSkillForm() {
+  const draft = state.skillDraft;
+  if (draft.picker === 'skill') {
+    app.innerHTML = skillsPageHtml(draft);
+    return;
+  }
+  if (PICKER_PAGES[draft.picker]) {
+    app.innerHTML = pickerPageHtml(draft);
+    return;
+  }
+  const isDebrief = openedAsDebrief(draft);
+  let title = draft.entryId ? 'Edit entry' : 'Log an entry';
+  if (isDebrief) title = `Debrief with ${escapeHtml(draft.debrief.otherName)}`;
+  const back =
+    isDebrief && draft.debrief.from === 'mentoring'
+      ? '<a class="back-link" href="#mentoring/debriefs">‹ Mentoring</a>'
+      : `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>`;
+  app.innerHTML = `${back}
+    <main class="page-padding skills-screen skills-form skills-log-form">
+    <h1 class="skills-form__title">${title}</h1>
+    ${isDebrief ? '' : typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
+    ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
+    ${simulationHtml(draft)}${debriefNotesHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${footerHtml(draft)}</main>`;
+}

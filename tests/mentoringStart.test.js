@@ -1,14 +1,15 @@
-// Tests for Start mentoring (feature 31, MS-AF, docs/mentoring.md): the mentoring page for
+// Tests for Start mentoring (feature 31, MS-AF, docs/mentoring.md): the Mentoring tab for
 // someone signed in with nobody linked yet shows a mentor code or takes their mentor's code.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
-import { SUPABASE_SESSION_KEY, MENTOR_CODE_MESSAGES } from '../src/constants.js';
+import { SUPABASE_SESSION_KEY, STORAGE_KEY, MENTOR_CODE_MESSAGES } from '../src/constants.js';
 
 const ME = 'user-new';
 const FAR_FUTURE = 4000000000000;
 const requests = [];
+let loseReply = false; // the next code is used, but its reply never reaches the phone
 let links = []; // the account's mentor links, as the fake database keeps them
 
 /** The fake Supabase: no links until the right mentor code is added. */
@@ -18,8 +19,9 @@ function fakeSupabase(path, options) {
   if (path.startsWith('rest/v1/rpc/my_mentor_links')) return reply(200, links);
   if (path === 'rest/v1/rpc/new_mentor_code') return reply(200, 'K7Q2MX');
   if (path === 'rest/v1/rpc/add_mentor') {
-    if (body.mentor_code !== 'ABC123') return reply(200, null);
+    if (body.mentor_code !== 'ABC123' || links.length) return reply(200, null); // works once
     links = [{ person: 'user-mentor', name: 'Dana', relation: 'mentor' }];
+    if (loseReply) throw new TypeError('Failed to fetch');
     return reply(200, 'Dana');
   }
   return reply(200, []);
@@ -34,15 +36,17 @@ before(() => {
   const accessToken = fakeToken({ sub: ME, exp: FAR_FUTURE / 1000 });
   const session = { accessToken, refreshToken: 'r', userId: ME, expiresAt: FAR_FUTURE };
   ({ $, click, submit } = startFakeBrowser({
-    url: 'https://example.test/mentoring.html',
-    page: 'mentoring.html',
-    storage: { [SUPABASE_SESSION_KEY]: JSON.stringify(session) },
+    url: 'https://example.test/#mentoring',
+    storage: {
+      [SUPABASE_SESSION_KEY]: JSON.stringify(session),
+      [STORAGE_KEY]: JSON.stringify({ c: ME, l: 'New', a: 1, s: {}, p: {} }),
+    },
     answer: fakeSupabase,
   }));
 });
 
 test('nobody linked: Start mentoring, with the tab bar', async () => {
-  await import('../src/mentoring/main.js');
+  await import('../src/main.js');
   await sleep(40);
   assert.match($('.ms-start h2').textContent, /Start mentoring/);
   assert.ok($('[data-action="show-code"]'), 'a mentor can show their code');
@@ -65,6 +69,13 @@ test('Add my mentor: empty and wrong codes say so; the right one opens the share
   submit($('#add-mentor-form'));
   await sleep(30);
   assert.equal($('.ms-problem').textContent, MENTOR_CODE_MESSAGES.CODE_NOT_FOUND);
+  // The code works but its reply is lost; sent again it is used up, yet the space opens (F39).
+  loseReply = true;
+  $('#mentor-code').value = ' ABC123 ';
+  submit($('#add-mentor-form'));
+  await sleep(30);
+  assert.ok($('#add-mentor-form'), 'still waiting to be tried again');
+  loseReply = false;
   $('#mentor-code').value = ' ABC123 ';
   submit($('#add-mentor-form'));
   await sleep(60);

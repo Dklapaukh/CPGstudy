@@ -1,0 +1,687 @@
+# Batch 15, chapter 1 general and operational: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-15.yaml
+
+cpg-1-1: # 1.1 Authority to Practise and Practice Levels
+  batch: 15
+  tiles:
+    - to: cpg-1-3
+      label: used-together
+      reason: "1.1's list is the limit; only 1.3 says when you may go beyond it, such as a Paramedic giving ketamine for dissociation, not 1.1's 'analgesia only'"
+      words:
+        - {
+            in: cpg-1-1,
+            text: 'Each practice level has an associated list of authorised medicines and interventions',
+          }
+        - { in: cpg-1-1, text: 'Ketamine IM, IV and PO (analgesia only)' }
+        - { in: cpg-1-3, text: 'a Paramedic is administering ketamine for dissociation' }
+        - { in: cpg-1-3, text: 'When instructed to do so as a result of seeking clinical advice' }
+      closeCall: "1.3 sends you to 1.1, so principle 3 would leave the link on 1.3's list only; drafted as a gap link (RL-AE) because the exceptions to 1.1's list are only in 1.3"
+  medicines: []
+  notes:
+    - '1.1 authorises medicines by practice level but gives none (no indication or dose), so the medicines row is empty (close call: the other option is every medicine in its table, about 60 chips, which would repeat the table)'
+    - 'Each medicine page has its own "Authorised practice levels", including First Responders, whom 1.1 does not list (14.16 Glucose Gel: ATP is not required); a medicine page is not a tile, so this is left to the pages'
+    - 'One tile: 1.1 is a general guideline (principle 1) and a reference table; the only guideline it cannot be studied without is 1.3'
+  leftOut:
+    - to: cpg-1-2
+      why: "General (principle 1); its standing orders and ECPs' additional CPGs overlap 1.1's ATP paragraphs, but 1.1 never sends you there"
+      closeCall: true
+    - to: cpg-1-12
+      why: 'Its Skill criterion requests the skills needed and leaves dispatch to choose who brings them; 1.1 holds no backup rules'
+    - to: cpg-1-27
+      why: "1.1 limits Paramedics' ketamine to analgesia, but 1.27 states no practice levels (14.23 does); the 1.3 tile carries the example"
+  cutFirst: []
+
+cpg-1-2: # 1.2 General Principles
+  batch: 15
+  tiles:
+    - to: cpg-7-2
+      label: used-together
+      reason: "1.2's doses are for adults and children rounded to 50 kg or more; for 40 kg or less, 7.2's tables by weight rounded up"
+      words:
+        - {
+            in: cpg-1-2,
+            text: 'all medicine doses and fluid volumes in these CPGs are for adults, and children whose weight has been rounded to 50 kg or more',
+          }
+        - {
+            in: cpg-7-2,
+            text: "They are based on rounding the child's weight up to 5, 10, 20, 30 or 40 kg",
+          }
+    - to: cpg-8-6
+      label: used-together
+      reason: "1.2 sends a newborn's restraint there: never in an adult's arms, but 8.6 allows skin to skin on the mother's chest under the stretcher belts"
+      words:
+        - {
+            in: cpg-1-2,
+            text: "See the 'normal birth' guideline for additional guidance on the restraint of a newborn baby",
+          }
+        - { in: cpg-1-2, text: 'Children must not be transported in the arms of an adult' }
+        - { in: cpg-8-6, text: "The baby may be transported on the mother's chest, skin to skin" }
+        - { in: cpg-8-6, text: 'with all stretcher seat belts over the blanket' }
+    - to: cpg-1-3
+      label: used-together
+      reason: "1.2's ISBAR call may ask permission; 1.3 says when treatment beyond your practice level's list needs it"
+      words:
+        - { in: cpg-1-2, text: 'I am calling for permission to administer adrenaline IM' }
+        - { in: cpg-1-3, text: 'When instructed to do so as a result of seeking clinical advice' }
+      closeCall: "1.2 never names 1.3; drafted as a gap link (RL-AE) because 1.2's own example is a call for permission, which only 1.3 explains"
+    - to: cpg-1-9
+      label: similar
+      reason: 'Another structured report: ISBAR to seek advice from someone not at the scene; IMIST AMBO to hand over in person, in 30-60 seconds'
+      words:
+        - { in: cpg-1-2, text: 'When seeking clinical advice, use ISBAR' }
+        - {
+            in: cpg-1-9,
+            text: 'Use the IMIST AMBO acronym when handing over a patient to another healthcare provider',
+          }
+        - { in: cpg-1-9, text: 'Aim to deliver the handover in 30-60 seconds' }
+      closeCall: "Similar needs a shared process (principle 5): both are structured verbal reports to another clinician, easily mixed up. 1.23's radio notification and 1.12's RAS are the same kind; one is kept"
+  medicines: []
+  notes:
+    - '1.2 gives no medicine. Its tiles are the two guidelines it sends you to (7.2, 8.6), the guideline that explains its call for permission (1.3) and one structured-report comparison (1.9)'
+  leftOut:
+    - to: cpg-1-1
+      why: 'General (principle 1); 1.2 names ATP only in who gives clinical advice'
+    - to: cpg-1-7
+      why: "General (principle 1); 1.2's documentation rule (record the advice and who gave it) is its own"
+    - to: cpg-1-23
+      why: 'Another structured call (radio notification); 1.9 is the closer Similar (principle 1)'
+      closeCall: true
+    - to: cpg-1-12
+      why: 'As 1.23 (RAS radio request to the Air Desk)'
+    - to: cpg-3-14
+      why: 'CPR en route is the clearest "vital treatment" without restraint, but 3.14 holds its own rule (unrestrained personnel are at risk; rarely transport with CPR), principle 3'
+      closeCall: true
+    - to: cpg-12-10
+      why: '1.2 names morbid obesity as when a stretcher restraint may fail; 12.10 repeats "restrain as per normal" and modified driving, which 1.2 holds (principle 3)'
+    - to: cpg-2-7
+      why: "Applies 1.2's rule (an approved restraint, not a parent's arms) to croup; the link belongs on 2.7's list"
+    - to: cpg-1-6
+      why: 'Sends you to seek clinical advice, which 1.2 holds; 1.2 never mentions it (principle 3)'
+    - to: cpg-4-2
+      why: 'Repeats the Auckland under-15 Starship rule for trauma; 1.2 holds the general rule'
+  cutFirst: [cpg-1-9, cpg-8-6]
+
+cpg-1-3: # 1.3 Providing Treatment that Differs from that Authorised in these CPGs
+  batch: 15
+  tiles:
+    - to: cpg-1-1
+      label: used-together
+      reason: "1.3 sends you there for each level's list; its example, a Paramedic giving ketamine for dissociation, is outside 1.1's 'analgesia only'"
+      words:
+        - {
+            in: cpg-1-3,
+            text: 'authorised list associated with their practice level, as per CPG EAS 1.1',
+          }
+        - { in: cpg-1-3, text: 'a Paramedic is administering ketamine for dissociation' }
+        - { in: cpg-1-1, text: 'Ketamine IM, IV and PO (analgesia only)' }
+    - to: cpg-1-2
+      label: used-together
+      reason: "1.3's permission comes from seeking clinical advice; 1.2 says whom to call, with ISBAR, and to record who advised"
+      words:
+        - { in: cpg-1-3, text: 'When instructed to do so as a result of seeking clinical advice' }
+        - { in: cpg-1-2, text: 'When seeking clinical advice, use ISBAR' }
+        - {
+            in: cpg-1-2,
+            text: 'The advice and the name of the person providing it must be recorded',
+          }
+      closeCall: "1.2 is a general guideline (principle 1) and 1.3 does not name it, but every exception in 1.3 that starts with clinical advice relies on 1.2's section; drafted as sent for something specific"
+    - to: cpg-1-8
+      label: used-together
+      reason: '1.3 lets you follow instructions from doctors or nurses on scene; 1.8 lets them use your kit only if they follow good practice, and records their name'
+      words:
+        - {
+            in: cpg-1-3,
+            text: 'an EMT is administering adrenaline following the instructions of a PRIME responder on scene',
+          }
+        - { in: cpg-1-8, text: 'including allowing access to medicines and/or equipment' }
+        - { in: cpg-1-8, text: 'Appear to be following good clinical practice' }
+        - {
+            in: cpg-1-8,
+            text: 'The name of other healthcare personnel treating the patient must be recorded on the PRF',
+          }
+    - to: cpg-1-14
+      label: used-together
+      reason: "1.3's example: anyone gives pre-supplied last-days medicines if indicated, with clear written instructions; 1.14 follows the care plan"
+      words:
+        - { in: cpg-1-3, text: 'for example a patient with a last days of life care plan' }
+        - { in: cpg-1-3, text: 'There are clear written instructions' }
+        - {
+            in: cpg-1-14,
+            text: "Locate and follow the patient's advance care plan if this is available",
+          }
+      closeCall: "1.14 never mentions pre-supplied medicines; the link rests on 1.3's own example and 1.14's care plan"
+  medicines: []
+  notes:
+    - "1.3's medicines (insulin, midazolam, ketamine, adrenaline, antibiotics) are examples of treatment outside a list, not medicines it gives, so the row is empty"
+  leftOut:
+    - to: cpg-1-5
+      why: "1.5 also says a student's involvement must be explained and may be declined; 1.3 holds the same rule for supervision (principle 3)"
+      closeCall: true
+    - to: cpg-1-13
+      why: 'Its "must comply ... provided that they are clear" is about declining treatment; 1.3''s care-plan rule is about giving it, and 1.14 is the case 1.3 names'
+      closeCall: true
+    - to: cpg-6-3
+      why: "Named only as an example of immediately life-saving treatment (antibiotics); 6.3's care is unchanged (principle 1)"
+    - to: cpg-4-18
+      why: 'As 6.3 (chest decompression)'
+    - to: cpg-1-7
+      why: 'General (principle 1); 1.3 holds its own audit rule'
+    - to: cpg-1-4
+      why: '"If they have capacity" only, for a student''s consent'
+  cutFirst: [cpg-1-14, cpg-1-8]
+
+cpg-1-6: # 1.6 Treatment and Referral Decisions
+  batch: 15
+  tiles:
+    - to: cpg-1-4
+      label: used-together
+      reason: '1.6 sends you there: explain, then after 2-3 minutes ask them to explain back; without all four abilities there is no capacity'
+      words:
+        - { in: cpg-1-6, text: "Fully assess the patient's capacity to provide informed consent" }
+        - {
+            in: cpg-1-4,
+            text: 'After 2-3 minutes, ask them to explain back to you their clinical condition',
+          }
+        - {
+            in: cpg-1-4,
+            text: 'The patient does not have capacity if they clearly do not meet all of the above criteria',
+          }
+    - to: cpg-1-24
+      label: used-together
+      reason: '1.6 sends you there to insist; 1.24 holds who may consent for the patient (parent, active EPOA, welfare guardian) and the TENR tool for resistance'
+      words:
+        - {
+            in: cpg-1-6,
+            text: 'Insist on treatment and/or transport if it is clearly in the best interest of a patient who does not have capacity',
+          }
+        - {
+            in: cpg-1-24,
+            text: 'Holds an active enduring power of attorney (EPOA) for personal care and welfare',
+          }
+        - { in: cpg-1-24, text: 'Assess and manage the risks using the TENR tool' }
+    - to: cpg-1-26
+      label: used-together
+      reason: 'The non-transport checklist considers the EWS; at 5 or more, or a red or blue vital sign, 1.26 requires the rationale documented'
+      words:
+        - {
+            in: cpg-1-6,
+            text: 'The EWS has been considered if EWS greater than or equal to five, or there is a vital sign in the red or blue zone',
+          }
+        - {
+            in: cpg-1-26,
+            text: 'clear documentation on the clinical rationale is required if non-transport remains the outcome',
+          }
+    - to: cpg-1-17
+      label: used-together
+      reason: 'Before non-transport, 1.17 adds: vital signs if more than minor injury, a temperature in any non-trauma condition, and over 40°C means transport'
+      words:
+        - { in: cpg-1-6, text: 'There are no unexplained abnormal vital signs' }
+        - {
+            in: cpg-1-17,
+            text: 'a set of vital signs must be recorded before making a recommendation that transport to a medical facility is not required',
+          }
+        - {
+            in: cpg-1-17,
+            text: 'A temperature must be recorded if the patient has a clinical condition that does not involve trauma',
+          }
+        - { in: cpg-1-17, text: 'A temperature greater than 40°C is potentially life-threatening' }
+      closeCall: "1.6 never names 1.17; drafted as a gap link (RL-AE) because 1.17's non-transport rules are not in 1.6's checklist"
+  medicines: []
+  notes:
+    - "1.6 gives no medicine. Its tiles are the two guidelines it sends you to (1.4, 1.24), the EWS its checklist names, and 1.17's non-transport rules"
+    - '1.6''s DEWS (aged residential care) is a different scale from 1.26''s EWS (DEWS 1-9 "may have a serious condition", EWS 1-5); the reviewer may want that difference in the 1.26 reason instead of the documentation rule'
+  leftOut:
+    - to: cpg-1-5
+      why: '1.6 states the informed-consent duty itself; 1.5 adds a translator and documenting a declined consent (principle 3)'
+      closeCall: true
+    - to: cpg-1-7
+      why: 'General (principle 1); 1.6 states its own "fully document"'
+    - to: cpg-1-2
+      why: 'General (principle 1); "seek clinical advice" is a passing send'
+    - to: cpg-1-22
+      why: 'Fit to sit follows a decision to take the patient to ED, but neither guideline names the other'
+      closeCall: true
+    - to: cpg-1-12
+      why: "1.6's mode of transport is ambulance or alternative transport; helicopter criteria are 1.12's own"
+    - to: cpg-1-13
+      why: 'Named only as information to consider with the DEWS'
+    - to: cpg-1-20
+      why: '1.6 names social factors only; the notification duty is in 1.4 and 1.24'
+    - to: cpg-1-14
+      why: 'Has its own non-transport plan in the last days of life'
+  cutFirst: [cpg-1-17, cpg-1-24]
+
+cpg-1-7: # 1.7 Documentation
+  batch: 15
+  tiles:
+    - to: cpg-1-6
+      label: used-together
+      reason: "Documentation matters most when a patient is not transported; 1.6's non-transport checklist is what it must show was done"
+      words:
+        - {
+            in: cpg-1-7,
+            text: 'Comprehensive documentation is particularly important when a patient is not transported',
+          }
+        - { in: cpg-1-6, text: 'Appropriate documentation is completed' }
+    - to: cpg-1-4
+      label: used-together
+      reason: 'When a patient declines, 1.4 says document their capacity: the four abilities, with example wording'
+      words:
+        - { in: cpg-1-4, text: "Document the patient's ability to demonstrate they can" }
+        - {
+            in: cpg-1-4,
+            text: 'When asked to describe their understanding, the patient was able to describe the information we had provided',
+          }
+        - {
+            in: cpg-1-7,
+            text: 'A third party should be able to read the documentation and understand what happened and why',
+          }
+    - to: cpg-1-5
+      label: used-together
+      reason: 'Consent need not be routinely documented, but a patient declining information or consent must be'
+      words:
+        - {
+            in: cpg-1-5,
+            text: 'Personnel are not required to routinely document that informed consent was obtained',
+          }
+        - {
+            in: cpg-1-5,
+            text: 'personnel must document when a patient declines to accept information or to give consent',
+          }
+    - to: cpg-1-17
+      label: used-together
+      reason: '1.7 sends you there for the set: respiratory rate, heart rate, BP, capillary refill, SpO₂, GCS and temperature; if any is not recorded, why'
+      words:
+        - { in: cpg-1-7, text: "At least one set of 'vital signs'" }
+        - {
+            in: cpg-1-17,
+            text: 'A set of vital signs should include as a minimum: respiratory rate, heart rate, blood pressure, capillary refill time, SpO₂, GCS and temperature',
+          }
+        - {
+            in: cpg-1-17,
+            text: 'When vital signs are not recorded (or are unable to be recorded), the reason for this must be documented on the PRF',
+          }
+    - to: cpg-1-26
+      label: used-together
+      reason: "1.7's 'if applicable': 1.26 records an EWS for status two or three, preferably in the PRF's vital signs section"
+      words:
+        - { in: cpg-1-7, text: 'including an early warning score (if applicable)' }
+        - {
+            in: cpg-1-26,
+            text: 'An EWS should be recorded for patients who are status two or status three, and are having vital signs recorded',
+          }
+        - { in: cpg-1-26, text: 'Record the EWS on the PRF, preferably in the vital signs section' }
+  medicines: []
+  notes:
+    - '1.7 is a general guideline that other guidelines lean on; its tiles are the guidelines holding documentation rules it lacks (gap links, RL-AE), led by non-transport and declined care, where a third party is most likely to read the PRF'
+  leftOut:
+    - to: cpg-1-3
+      why: "Its audit rule (the PRF goes for audit when treatment is not described in the CPGs) belongs to 1.3's situations and is stated there"
+      closeCall: true
+    - to: cpg-1-2
+      why: 'Recording clinical advice and who gave it: a one-line rule held where the advice is sought'
+      closeCall: true
+    - to: cpg-1-8
+      why: "As 1.2: recording other healthcare personnel's names, and declined poor practice"
+    - to: cpg-1-22
+      why: 'ED reads the ACS instead of a handover, so the documentation stands alone; but 1.7 holds that rule (a third party understands what happened), and 1.22 links 1.7 on its own list'
+      closeCall: true
+    - to: cpg-1-9
+      why: 'Handover is spoken; "complete the PRF" is a passing step'
+    - to: cpg-1-24
+      why: 'Overlaps 1.4; 1.4 holds the documentation of capacity'
+  cutFirst: [cpg-1-26, cpg-1-5]
+
+cpg-1-8: # 1.8 Human Factors and Teamwork
+  batch: 15
+  tiles:
+    - to: cpg-3-14
+      label: used-together
+      reason: "3.14's arrest checklist is 1.8's team check in use: team leader identified, roles allocated, defibrillator screen visible to the leader"
+      words:
+        - { in: cpg-1-8, text: 'A team leader is identified' }
+        - { in: cpg-3-14, text: 'Establish a team leader and utilise the cardiac arrest checklist' }
+        - { in: cpg-3-14, text: 'Defibrillator screen visible to the team leader' }
+      closeCall: "1.8 never names 3.14; drafted because the commonest team resuscitation applies 1.8 by checklist (principle 1's test)"
+    - to: cpg-9-4
+      label: used-together
+      reason: "1.8's PACE example is an RSI; 9.4 assigns its roles and ends the team briefing with 'any concerns before proceeding?'"
+      words:
+        - { in: cpg-1-8, text: 'Below is an example of PACE used during an RSI' }
+        - { in: cpg-9-4, text: 'Roles assigned' }
+        - { in: cpg-9-4, text: 'Any concerns before proceeding?' }
+    - to: cpg-1-25
+      label: used-together
+      reason: "After a critical case, 1.25's hot debrief reflects on 1.8's teamwork: communication, leadership, use of time and resources"
+      words:
+        - {
+            in: cpg-1-25,
+            text: 'Hot debriefs should reflect on team performance, covering technical skills, decision-making, communication, leadership, and use of time and resources',
+          }
+    - to: cpg-1-3
+      label: used-together
+      reason: '1.8 lets healthcare personnel on scene use your kit if they follow good practice; 1.3 says when you may follow their instructions'
+      words:
+        - { in: cpg-1-8, text: 'including allowing access to medicines and/or equipment' }
+        - {
+            in: cpg-1-3,
+            text: "When instructed to do so by a registered medical or nursing practitioner involved in the patient's care",
+          }
+  medicines: []
+  notes:
+    - '1.8 gives no medicine. Its tiles are where its principles are applied by checklist (3.14, 9.4), reviewed afterwards (1.25), and the rule for other clinicians at the scene (1.3)'
+  leftOut:
+    - to: cpg-7-3
+      why: 'Also clarifies the team leader (a lead maternity carer usually leads), echoing 1.8''s "not necessarily the highest practice level"; the arrest and RSI checklists are stronger links'
+      closeCall: true
+    - to: cpg-1-11
+      why: "Command roles at a major incident (Operations Manager, Triage Officer) share 1.8's tasking, but its process is triage, not teamwork (principle 5)"
+      closeCall: true
+    - to: cpg-10-5
+      why: "1.8's self check (controlled breathing) prepares for a scene; 10.5 supports wellness after it (principle 5)"
+      closeCall: true
+    - to: cpg-9-3
+      why: "PACE's example is an RSI, but 9.4 holds the team part"
+    - to: cpg-1-9
+      why: 'Names the team leader only as who to tell first'
+    - to: cpg-1-2
+      why: 'General (principle 1); "seek clinical advice" is a passing send'
+    - to: cpg-1-7
+      why: "General (principle 1); 1.8's PRF rules (names, declined poor practice) are its own"
+  cutFirst: [cpg-1-3, cpg-9-4]
+
+cpg-1-9: # 1.9 Handover
+  batch: 15
+  tiles:
+    - to: cpg-1-23
+      label: used-together
+      reason: 'The radio call comes first, about 30 seconds of what ED needs to prepare; detailed history waits for this handover'
+      words:
+        - { in: cpg-1-23, text: 'It should usually take approximately 30 seconds' }
+        - {
+            in: cpg-1-23,
+            text: 'A description of additional detailed relevant history should wait for the verbal handover in hospital',
+          }
+    - to: cpg-1-26
+      label: used-together
+      reason: "1.9's T is treatment and trends; 1.26 puts the EWS and its trend in every handover"
+      words:
+        - { in: cpg-1-9, text: 'Treatment provided and trends' }
+        - {
+            in: cpg-1-26,
+            text: 'The EWS, and the trend of any changes, should be included in the handover to other healthcare personnel',
+          }
+    - to: cpg-1-22
+      label: similar
+      reason: "Fit to sit hands over without speaking: ED reads your ACS from the advice sheet's handover code, so no clinical handover"
+      words:
+        - {
+            in: cpg-1-22,
+            text: "ED staff can access the patient's ACS and a clinical handover is not required",
+          }
+      closeCall: 'Similar needs a shared process (principle 5): both pass the patient to ED, one by voice, one by documentation; could be Used together'
+  medicines: []
+  leftOut:
+    - to: cpg-1-2
+      why: "ISBAR is another structured report, but 1.2 is general (principle 1); the pair is on 1.2's list"
+      closeCall: true
+    - to: cpg-1-7
+      why: 'General (principle 1); "complete the PRF" is a passing step'
+    - to: cpg-1-8
+      why: 'Names the team leader only'
+    - to: cpg-12-6
+      why: 'Also hands over on the ambulance stretcher; 1.9 holds the rule (principle 3)'
+    - to: cpg-1-17
+      why: 'Its "vital signs just prior to, or on arrival, at ED" feeds the trend; the 1.26 tile carries trends'
+  cutFirst: [cpg-1-22]
+
+cpg-1-11: # 1.11 Initial Management of a Major Incident
+  batch: 15
+  tiles:
+    - to: cpg-1-10
+      label: used-together
+      reason: "Primary triage uses status codes; 1.10's examples say which injuries are status one, two, three or four"
+      words:
+        - { in: cpg-1-11, text: 'Perform primary (or initial) triage using status codes' }
+        - {
+            in: cpg-1-10,
+            text: 'Allocated to a patient after considering the nature of the illness or injuries',
+          }
+        - {
+            in: cpg-1-10,
+            text: 'Two or more fractures (including closed fractures) involving the shaft of the femur, the tibia or the humerus',
+          }
+    - to: cpg-1-12
+      label: used-together
+      reason: "1.12's Number criterion: tell the dispatcher how many need transport, and they arrange the resources, perhaps helicopters"
+      words:
+        - {
+            in: cpg-1-12,
+            text: 'the number of patients at the scene exceeds the capacity of road resources',
+          }
+        - {
+            in: cpg-1-12,
+            text: 'Personnel should inform the dispatcher of the number of patients requiring transport',
+          }
+        - {
+            in: cpg-1-11,
+            text: 'Establish clear communication with the dispatcher through one single point',
+          }
+      closeCall: "1.11 never names helicopters; drafted as a gap link (RL-AE) because 1.12's Number criterion is about a scene like this"
+    - to: cpg-5-4
+      label: used-together
+      reason: "1.11's HAZMAT rule is stay clear and call FENZ; 5.4's hydrogen sulphide: don't enter, wait for breathing apparatus, no rescue attempt"
+      words:
+        - { in: cpg-1-11, text: 'Stay clear of the area, upwind if possible' }
+        - { in: cpg-5-4, text: 'wait for FENZ or HAZMAT personnel with breathing apparatus' }
+        - { in: cpg-5-4, text: 'do not break windows or attempt rescue' }
+      closeCall: "HAZMAT is 1.11's additional information and hydrogen sulphide one rare cause, but both say do not approach, and rare, high-stakes care is kept (principle 2)"
+  medicines: []
+  notes:
+    - '1.11 gives no medicine; its tiles are the triage scale it uses (1.10), how extra transport is requested (1.12) and the one guideline that applies its HAZMAT rule (5.4)'
+  leftOut:
+    - to: cpg-4-23
+      why: 'Primary triage compresses life-threatening bleeding; 4.23 adds the tourniquet, but 1.11 limits triage to compression and other people do it (principle 3)'
+      closeCall: true
+    - to: cpg-4-2
+      why: "Destinations come from the transport coordinator, not from 4.2's criteria"
+      closeCall: true
+    - to: cpg-1-8
+      why: "Team leadership in one crew; 1.11's command structure is its own (principle 5)"
+    - to: cpg-3-14
+      why: '1.11 holds its own rule: CPR not usually performed'
+    - to: cpg-1-25
+      why: 'A debrief comes after the incident (principle 2)'
+    - to: cpg-1-15
+      why: 'Status zero is dead; verification comes after the action (principle 2)'
+    - to: cpg-1-23
+      why: 'The transport coordinator assigns destinations; 1.11 does not name radio notification'
+  cutFirst: [cpg-5-4]
+
+cpg-1-12: # 1.12 Requesting a Helicopter
+  batch: 15
+  tiles:
+    - to: cpg-4-2
+      label: used-together
+      reason: "1.12 sends you to each guideline's time saving; trauma's: over 15 minutes if immediately life-threatening, over 30 if not"
+      words:
+        - {
+            in: cpg-1-12,
+            text: 'Guidance on the required time saving for specific clinical conditions is described within the additional information section of relevant guidelines',
+          }
+        - {
+            in: cpg-4-2,
+            text: 'Transport by helicopter may be indicated if the patient has an immediately life-threatening problem',
+          }
+        - { in: cpg-4-2, text: 'it will save more than 15 minutes compared with road transport' }
+        - { in: cpg-4-2, text: 'it will save more than 30 minutes compared with road transport' }
+    - to: cpg-12-6
+      label: used-together
+      reason: "Stroke's own helicopter criteria: PASTA positive, clearly reaching a stroke hospital within four hours of onset, and saving over 30 minutes"
+      words:
+        - { in: cpg-12-6, text: 'Transport by helicopter may be indicated if the patient is:' }
+        - { in: cpg-12-6, text: 'PASTA positive, and' }
+        - { in: cpg-12-6, text: 'It will save more than 30 minutes compared to road transport' }
+        - {
+            in: cpg-12-6,
+            text: 'The patient will clearly arrive in a stroke hospital within four hours from onset.',
+          }
+    - to: cpg-1-11
+      label: used-together
+      reason: 'Number: too many patients for road resources; at a major incident, 1.11 sends all dispatch contact through one point'
+      words:
+        - {
+            in: cpg-1-12,
+            text: 'the number of patients at the scene exceeds the capacity of road resources',
+          }
+        - {
+            in: cpg-1-11,
+            text: 'Establish clear communication with the dispatcher through one single point',
+          }
+    - to: cpg-12-10
+      label: used-together
+      reason: 'A specific requirement for the request: 12.10 says air transport may be unsafe if morbidly obese, to discuss with the Air Desk'
+      words:
+        - { in: cpg-1-12, text: 'Specific requirements' }
+        - {
+            in: cpg-12-10,
+            text: 'it may be unsafe for them to be transported by air and whenever feasible this should be discussed with Air Desk personnel when making the request',
+          }
+      closeCall: '1.12 never mentions weight; a gap link (RL-AE) resting on one line of 12.10'
+  medicines: []
+  notes:
+    - 'About 35 guidelines have a "Response and/or transport by helicopter" section; 4.2 and 12.6 are kept as the commonest and clearest thresholds (15 or 30 minutes, with usual road times of 75, 90 or 100 minutes). The rest are left to their own lists (principle 1)'
+  leftOut:
+    - to: cpg-3-16
+      why: 'Also 15 minutes and usually 75 minutes of road, as trauma; 4.2 and 12.6 already show both thresholds'
+      closeCall: true
+    - to: cpg-3-14
+      why: '"It is uncommon for a helicopter to locate a patient within a timeframe that provides meaningful clinical benefit" is a useful contrast, but 1.12 names no arrest'
+      closeCall: true
+    - to: cpg-1-23
+      why: 'Another structured radio call; 1.12 holds what its own must include (principle 5)'
+      closeCall: true
+    - to: cpg-9-3
+      why: 'RSI is named only as an example of a specific requirement'
+    - to: cpg-1-1
+      why: 'General (principle 1); the Skill criterion asks for skills and leaves dispatch to choose who brings them'
+  cutFirst: [cpg-12-10, cpg-1-11]
+
+cpg-1-22: # 1.22 Fit to Sit
+  batch: 15
+  tiles:
+    - to: cpg-1-7
+      label: used-together
+      reason: 'With no handover, ED learns only what you wrote; 1.7: a third party should understand what happened and why'
+      words:
+        - {
+            in: cpg-1-22,
+            text: 'enables hospital personnel to access the paperwork we have written about your condition',
+          }
+        - {
+            in: cpg-1-7,
+            text: 'A third party should be able to read the documentation and understand what happened and why',
+          }
+      closeCall: '1.7 is general (principle 1) and 1.22 never names it, but fit to sit makes the PRF the only handover, so drafted as a gap link (RL-AE)'
+    - to: cpg-1-9
+      label: similar
+      reason: "Both hand the patient to ED: 1.9 by IMIST AMBO in person, 1.22 by the ACS advice sheet's handover code instead"
+      words:
+        - {
+            in: cpg-1-9,
+            text: 'Use the IMIST AMBO acronym when handing over a patient to another healthcare provider',
+          }
+        - {
+            in: cpg-1-22,
+            text: "ED staff can access the patient's ACS and a clinical handover is not required",
+          }
+      closeCall: 'Similar needs a shared process (principle 5): both pass the patient to ED, one by voice, one by documentation; could be Used together'
+  medicines: []
+  notes:
+    - "1.22's text holds no criteria for who is fit to sit, only its purpose and the script for explaining it, so its list is short. If the CPG's criteria (perhaps a flowchart not in the text) name vital signs or the EWS, 1.17 or 1.26 may belong"
+  leftOut:
+    - to: cpg-1-6
+      why: '1.6 decides whether and where to refer; fit to sit follows a decision to take the patient to ED, and neither names the other'
+      closeCall: true
+    - to: cpg-1-10
+      why: '1.22''s "low acuity" is not defined by status code'
+    - to: cpg-1-26
+      why: '1.22 holds no criteria to link to an EWS'
+  cutFirst: [cpg-1-7]
+
+cpg-1-23: # 1.23 Radio Notification to Hospital
+  batch: 15
+  tiles:
+    - to: cpg-1-9
+      label: used-together
+      reason: 'The radio call is a 30-second summary so ED can prepare; detailed history waits for the 1.9 handover in hospital'
+      words:
+        - {
+            in: cpg-1-23,
+            text: 'A description of additional detailed relevant history should wait for the verbal handover in hospital',
+          }
+        - { in: cpg-1-9, text: 'Aim to deliver the handover in 30-60 seconds' }
+    - to: cpg-1-10
+      label: used-together
+      reason: 'The call opens with the status code; 1.10 says what makes a patient status one, two, three or four'
+      words:
+        - { in: cpg-1-23, text: 'Patient is a status' }
+        - {
+            in: cpg-1-10,
+            text: "A numerical estimate of the severity of a patient's clinical condition",
+          }
+    - to: cpg-1-17
+      label: used-together
+      reason: 'Only abnormal vital signs are read out, the GCS with its motor score, which 1.17 calls the most important component'
+      words:
+        - { in: cpg-1-23, text: 'Only abnormal vital signs should be described' }
+        - { in: cpg-1-23, text: 'describe the total GCS and the motor score' }
+        - { in: cpg-1-17, text: 'the motor score is the most important component of the GCS' }
+  medicines: []
+  leftOut:
+    - to: cpg-1-12
+      why: 'Another structured radio call (RAS to the Air Desk); the list stays on what this call contains (principle 5)'
+      closeCall: true
+    - to: cpg-1-26
+      why: 'The call gives abnormal vital signs, not the EWS'
+    - to: cpg-4-23
+      why: 'Notifies early and activates a critical haemorrhage pathway: it applies 1.23, so the link belongs on its list (principle 3)'
+    - to: cpg-12-6
+      why: 'Requires notification before arrival; it sends you here (principle 3)'
+    - to: cpg-1-2
+      why: 'General (principle 1); ISBAR is for clinical advice, and 1.23 says a detailed conversation goes by phone'
+  cutFirst: [cpg-1-17]
+
+cpg-1-25: # 1.25 Hot Debrief (STOPP 10)
+  batch: 15
+  tiles:
+    - to: cpg-10-5
+      label: used-together
+      reason: "1.25's psychological welfare step discusses support options; 10.5's MANERS follows up afterwards and at each shift's end"
+      words:
+        - {
+            in: cpg-1-25,
+            text: 'Options of additional support, such as employee counselling services, peer support, or managerial support, should be discussed',
+          }
+        - {
+            in: cpg-10-5,
+            text: 'Arrange a follow-up phone call or visit to check on how they are doing',
+          }
+        - { in: cpg-10-5, text: 'Pause briefly at the end of each shift' }
+    - to: cpg-1-8
+      label: used-together
+      reason: 'The debrief reflects on team performance, which 1.8 sets out: leadership, closed-loop communication, use of resources'
+      words:
+        - { in: cpg-1-25, text: 'Hot debriefs should reflect on team performance' }
+        - { in: cpg-1-8, text: 'Human factors, also known as crew resource management' }
+        - { in: cpg-1-8, text: 'Utilise closed loop communication' }
+  medicines: []
+  notes:
+    - '1.25 gives no medicine. 10.5 links 1.25 on its own list (batch 12) with the same pairing'
+  leftOut:
+    - to: cpg-1-11
+      why: 'A major incident is a critical case, but 1.11 does not mention debriefing'
+    - to: cpg-10-1
+      why: "About patients' mental health, not personnel's"
+  cutFirst: [cpg-1-8]

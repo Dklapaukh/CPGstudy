@@ -5,8 +5,41 @@
 import { showPendingCelebration, demoStreakTap } from './views/streakView.js';
 import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
 import { state } from './state.js';
+import { keepDraftsSoon } from './keptDrafts.js';
+import { clearPatients } from './skillsLogState.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
-import { showLogin, showSignup, returnToTracker, route, refreshScreen } from './navigation.js';
+import { skillsClickActions, skillsInput, skillsChange } from './skillsEvents.js';
+import {
+  runCodeClickActions,
+  runCodeInput,
+  runCodeChange,
+  isSavingByCode,
+  saveRunByCodeFrom,
+} from './runCodeEvents.js';
+import {
+  customScenarioClickActions,
+  customScenarioInput,
+  customScenarioChange,
+} from './customScenarioEvents.js';
+import { renderSkillForm } from './views/skillsView.js';
+import {
+  showLogin,
+  showSignup,
+  showOverTracker,
+  SIGN_IN_LAYER,
+  returnToTracker,
+  route,
+  refreshScreen,
+} from './navigation.js';
+import {
+  mentoringClick,
+  mentoringSubmit,
+  mentoringInput,
+  mentoringChange,
+  hasMentoringTyping,
+} from './mentoring/screen.js';
+import { listenForBackLinks, matchLayer, closeLayer, goBackTo } from './screenTrail.js';
+import { renderSkills } from './views/skillsView.js';
 import { renderList } from './views/listView.js';
 import {
   recordEdit,
@@ -29,7 +62,7 @@ import {
   showQueuePicker,
 } from './views/queueView.js';
 import { getQueue, saveQueue, tickOffQueuedGuideline } from './queueState.js';
-import { saveMarkedTime } from './markedState.js';
+import { saveMarkedTime, saveDoneTime, doneTime, keepDoneTime } from './markedState.js';
 import { addToQueue, removeFromQueue } from './queue.js';
 import { markJustChanged } from './motion.js';
 import { makeSnippet, appendComment } from './comments.js';
@@ -46,6 +79,7 @@ import { scoreOf, runForSaving } from './scenarioLogic.js';
 import { applyUpdate } from './updateState.js';
 import {
   startSession,
+  revealAnswer,
   endSession,
   rateCurrentCard,
   saveQuizSetting,
@@ -54,7 +88,7 @@ import {
   answerPracticeCard,
 } from './quizState.js';
 import { renderQuizScreen } from './views/quizView.js';
-import { openStudySettings } from './views/settingsView.js';
+import { openStudySettings, redrawPatients } from './views/settingsView.js';
 import { TODAY_STUDY } from './todayStudy.js';
 import {
   keepTodayGuideline,
@@ -76,6 +110,20 @@ import {
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
+import { renderDrawUpScreen } from './views/drawUpView.js';
+import { showMarks, startPlungerDrag, marksForKey } from './views/syringe.js';
+import { startPush } from './views/pushPad.js';
+import { answersByMoving } from './answerBy.js';
+import {
+  startDrawUp,
+  currentDrawUpQuestion,
+  pickPreparation,
+  goToSyringe,
+  setMarks,
+  checkDrawUp,
+  nextDrawUp,
+  endDrawUp,
+} from './drawUpState.js';
 import {
   startMedicineTest,
   toggleTick,
@@ -97,21 +145,35 @@ import {
   dropEndQuestions,
   guidelineQuizHasAnswers,
   medicineTestHasAnswers,
+  drawUpHasAnswers,
   sortQuizHasAnswers,
 } from './endCheck.js';
 import { startCardDrag } from './views/dragCards.js';
 import { startPieceDrag } from './views/sortDrag.js';
+import {
+  toggleLineSheet,
+  closeLineSheet,
+  keepVerdictInView,
+  startLineSheetDrag,
+} from './views/lineSheet.js';
 import { placesOf, glideFrom } from './views/glide.js';
+import { askFirst } from './askFirst.js';
+import { getTheAppClicks } from './getTheApp.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
+  UPDATE_NOW_QUESTION,
   STATUS,
   MESSAGES,
   MARKED_ENTRY_PREFIX,
+  PATIENTS_CLEAR_QUESTION,
   COMMENT_CONFIRMATION_MS,
   SEARCH_PAUSE_MS,
   GUIDELINE_QUIZ_HASH,
   MEDICINE_TEST_HASH,
+  DRAW_UP_MIXED,
   QUIZ_HASH,
+  DRAW_UP_HASH,
+  SORT_QUIZ_HASH,
   MAX_QUEUE_SIZE,
   DEBRIEF_TEXTS,
   DEBRIEF_COMPETENCIES,
@@ -125,8 +187,14 @@ const byId = (id) => document.getElementById(id);
 
 /** Back from Make an account: to the tracker behind it, or else the sign-in screen. */
 function leaveSignup() {
-  if (state.trackerKey) returnToTracker();
+  if (state.trackerKey) leaveSignIn();
   else showLogin();
+}
+
+/** The sign-in screen's own Back: to the tracker behind it. */
+function leaveSignIn() {
+  closeLayer(SIGN_IN_LAYER);
+  returnToTracker();
 }
 
 /* ---------- Guideline list and guideline page ---------- */
@@ -157,6 +225,7 @@ function statusSnapshot(id) {
   return {
     status: getStatus(state.entries, id),
     markedAt: marked ? Number(marked.n) || 0 : 0,
+    doneAt: doneTime(id),
     queue: getQueue(),
   };
 }
@@ -164,6 +233,8 @@ function statusSnapshot(id) {
 /** Saves `status` for the open guideline; marking also dates it and ticks it off Learn next. */
 function applyStatus(status) {
   const id = state.currentGuideline.id;
+  if (status === STATUS.COMPLETE) saveDoneTime(id, Date.now());
+  else keepDoneTime(id);
   recordEdit(status, byId('notes-input').value);
   if (status !== STATUS.INCOMPLETE) {
     saveMarkedTime(id, Date.now());
@@ -185,11 +256,23 @@ function undoStatus() {
   if (!change || !state.currentGuideline || state.currentGuideline.id !== change.id) return;
   recordEdit(change.before.status, byId('notes-input').value);
   saveMarkedTime(change.id, change.before.markedAt);
+  saveDoneTime(change.id, change.before.doneAt);
   if (JSON.stringify(getQueue()) !== JSON.stringify(change.before.queue)) {
     saveQueue(change.before.queue);
   }
   showSelectedStatus(change.before.status);
   refreshQueueViews();
+}
+
+/** "Update now": asks first when opening the app afresh would lose something (T11). */
+async function updateNow() {
+  const hasRound =
+    guidelineQuizHasAnswers(state.guidelineQuiz) ||
+    medicineTestHasAnswers(state.medicineTest) ||
+    drawUpHasAnswers(state.drawUp) ||
+    sortQuizHasAnswers(state.sortQuiz);
+  if ((hasRound || hasMentoringTyping()) && !(await askFirst(UPDATE_NOW_QUESTION))) return;
+  applyUpdate();
 }
 
 /** "Add a note" was tapped (or Review marked with no note): opens the notes box and moves to it. */
@@ -221,9 +304,15 @@ function addGuidelinesToQueue(guidelineIds) {
 }
 
 const addGuidelineToQueue = (button) => addGuidelinesToQueue([button.dataset.id]);
+/** Opens or closes the Learn next screen's picker; Back closes it too. */
+function openQueuePicker(isOpen) {
+  showQueuePicker(isOpen);
+  matchLayer('queue-picker', isOpen, () => showQueuePicker(false));
+}
+
 /** A guideline was tapped in the Learn next screen's picker: closes it and adds the guideline (UR-H). */
 const pickForQueue = (button) => {
-  showQueuePicker(false);
+  openQueuePicker(false);
   addGuidelinesToQueue([button.dataset.guideline]);
 };
 const addAllRelatedToQueue = () => addGuidelinesToQueue(shownRelatedIds());
@@ -237,6 +326,7 @@ function setScenarioLevel(level) {
 
 /** Opens or closes the Finish form of the scenario on screen. */
 function showScenarioDebrief(scenarioId) {
+  if (!scenarioId) state.scenarioDraft = null; // saved, or cancelled
   state.scenarioDebriefId = scenarioId;
   const scenario = scenarioById(state.scenarioReturn);
   if (scenario) renderScenario(scenario);
@@ -263,6 +353,13 @@ function readDebrief() {
     level: byId('scenario-debrief-level').value,
     ...texts,
   };
+}
+
+/** Keeps what is typed in the open Finish form in the state, so a redraw or reload loses nothing (F11). */
+function noteFinishForm() {
+  if (!state.scenarioDebriefId || !byId('scenario-debrief-level')) return;
+  const mentee = byId('scenario-run-for')?.value || '';
+  state.scenarioDraft = { ...readDebrief(), scenarioId: state.scenarioDebriefId, mentee };
 }
 
 /**
@@ -297,6 +394,7 @@ async function saveRunForMenteeFrom(button, scenario, run, mentee) {
     return;
   }
   state.runFor = null;
+  state.scenarioSavedForSelf = false; // the run is the mentee's, so not logged in these Skills
   const score = scoreOf(run.ratings);
   // The run goes on the pair's Timeline too (MS-AD); the run itself is saved either way.
   const onTimeline = await addRunToTimeline(mentee, runTimelineText(scenario.title, score)).then(
@@ -315,12 +413,23 @@ async function saveRunForMenteeFrom(button, scenario, run, mentee) {
 /**
  * Saves the run with its debrief (ratings and notes), adds the ticked guidelines to Guidelines
  * to learn, says the score and how many guidelines fitted, and plays any streak power-up. A run
- * saved to a mentee goes to them instead (saveRunForMenteeFrom).
+ * saved to a mentee goes to them instead (saveRunForMenteeFrom), as does one saved to someone
+ * else by their run code (saveRunByCodeFrom, CS-B).
  */
 function saveScenarioDebrief(button) {
   const scenario = scenarioById(button.dataset.id);
   if (!scenario) return;
   const run = readDebrief();
+  // Sent to someone else, a run is known by its time: pressed again after a lost reply, it keeps the
+  // first press's, so the database takes it once (T11).
+  if (isSavingByCode() || byId('scenario-run-for')?.value) {
+    button.dataset.at = button.dataset.at || run.at;
+    run.at = Number(button.dataset.at);
+  }
+  if (isSavingByCode()) {
+    saveRunByCodeFrom(button, scenario, run, showRunSaved);
+    return;
+  }
   const mentee = byId('scenario-run-for')?.value;
   if (mentee) {
     saveRunForMenteeFrom(button, scenario, run, mentee);
@@ -328,6 +437,7 @@ function saveScenarioDebrief(button) {
   }
   const { struggled } = run;
   saveScenarioRun(scenario.id, run);
+  state.scenarioSavedForSelf = true; // its What next offers a Skills entry (SK-B)
   if (run.level) state.scenarioLevel = run.level; // the Scenarios screen follows the learner (SC-X)
   const score = scoreOf(run.ratings);
   const before = getQueue();
@@ -426,6 +536,13 @@ const PICKER_SCREENS = {
   'guideline-quiz': () => renderGuidelineQuizScreen(),
   'sort-first': () => renderSortQuizScreen(),
   'queue-add': () => renderQueueScreen(true),
+  'skills-skill': renderSkillForm,
+  'skills-medicine': renderSkillForm,
+  'skills-guideline': renderSkillForm,
+  'skills-learn': renderSkillForm,
+  'skills-person': renderSkillForm,
+  'skills-entries': renderSkills,
+  'skills-practice': renderSkills,
 };
 
 /** Records a guideline picker's search text and redraws its screen once typing has paused. */
@@ -440,18 +557,115 @@ function changePickerSearch(input) {
   );
 }
 
+/* ---------- Back during a round (NV-R, NV-T) ---------- */
+
+/** True while a round is on, and not already on its way back to the guideline that opened it. */
+const isRoundOn = (round) => Boolean(round && !round.isLeaving);
+
+// Each round's layer: its screen, whether one is on, and End as its button does it.
+const ROUNDS = {
+  quiz: { hash: QUIZ_HASH, isOn: () => isRoundOn(state.quiz), end: 'quiz-end' },
+  'guideline-quiz': {
+    hash: GUIDELINE_QUIZ_HASH,
+    isOn: () => isRoundOn(state.guidelineQuiz),
+    end: 'guideline-quiz-end',
+  },
+  'sort-quiz': { hash: SORT_QUIZ_HASH, isOn: () => isRoundOn(state.sortQuiz), end: 'sort-end' },
+  'medicine-test': {
+    hash: MEDICINE_TEST_HASH,
+    isOn: () => isRoundOn(state.medicineTest),
+    end: 'test-end',
+  },
+  'draw-up': { hash: DRAW_UP_HASH, isOn: () => isRoundOn(state.drawUp), end: 'draw-up-end' },
+};
+
+/**
+ * Runs a change to a round, then keeps Back in step: a round started on its own start screen is a
+ * layer over it, and Back there is End (asking first when there are answers, NV-M).
+ */
+function withRoundLayer(name, change) {
+  const round = ROUNDS[name];
+  const wasOn = round.isOn();
+  change();
+  if (wasOn && !round.isOn()) closeLayer(name);
+  else if (!wasOn && round.isOn()) openRoundLayer(name);
+}
+
+/** The layer of the round now on; still on after End asked, it takes its place again. */
+function openRoundLayer(name) {
+  // The step under the layer keeps its scroll to itself, or Back would undo pressEnd's.
+  history.scrollRestoration = 'manual';
+  matchLayer(name, true, () => {
+    pressEnd(ROUNDS[name].end);
+    if (ROUNDS[name].isOn()) openRoundLayer(name);
+  });
+  history.scrollRestoration = 'auto';
+}
+
+/**
+ * A round started from another screen (Today's study, "Quiz this guideline", "Test this medicine")
+ * has its layer too, once its screen shows, so Back there is End as well.
+ */
+function holdShownRound() {
+  if (history.state?.layer) return; // on a step of a layer now gone: screenTrail.js steps past it
+  const shown = Object.keys(ROUNDS).find((name) => location.hash === `#${ROUNDS[name].hash}`);
+  if (shown && ROUNDS[shown].isOn()) openRoundLayer(shown);
+}
+
+let scrollBeforeEnd = 0; // where the screen was when End was asked for
+
+/** End, by its button, the Back at the top or the phone's Back: its question is brought into view. */
+function pressEnd(action) {
+  const { scrollY } = window;
+  clickActions[action]();
+  const question = app.querySelector('.end-question');
+  if (!question) return;
+  scrollBeforeEnd = scrollY;
+  question.scrollIntoView?.({ block: 'nearest' });
+}
+
+/** Ends a round: back to the guideline that opened it (`place`, or null), else its start screen. */
+const endOrReturn = (round, place, end) => () => {
+  if (!place) return end();
+  round.isLeaving = true; // it stays drawn until the guideline shows, which ends it (route)
+  return goBackTo(`#${place.guidelineId}`);
+};
+
+/** Closes the "Change guideline" picker of Pick the guideline: Back's way out of it. */
+function closeSortPicker() {
+  state.sortPicking = false;
+  renderSortQuizScreen();
+}
+
 /* ---------- Medicines quiz ---------- */
 
 /** Runs a change to the quiz session, then redraws the quiz screen. */
 const changeQuiz = (change) => (element) => {
-  change(element);
+  withRoundLayer('quiz', () => change(element));
   renderQuizScreen();
   showPendingCelebration();
 };
-/** Turns the Medicines quiz card over to show its answer. */
-const showQuizAnswer = () => {
+/**
+ * Runs `answer`, which redraws the screen and so removes the button used. When answers are by moving
+ * the focus then goes to what a keyboard or screen reader needs next (`selector`: the answer, the
+ * next card), which is read out. Its outline shows only for someone using the keyboard.
+ */
+function answerThenFocus(answer, selector) {
+  const isByKeyboard = Boolean(document.querySelector(':focus-visible'));
+  answer();
+  if (!answersByMoving()) return;
+  app.querySelector(selector)?.focus({ preventScroll: true, focusVisible: isByKeyboard });
+}
+
+/** A Medicines quiz action that ends on a card, which then has the focus. */
+const changeQuizCard = (change) => (element) => {
+  answerThenFocus(() => changeQuiz(change)(element), '.quiz-card');
+};
+
+/** How sure you are, pushed or tapped, turns the card over (DD-J, DD-Z). */
+const sayHowSure = (level) => {
   if (!state.quiz) return;
-  state.quiz.revealed = true;
+  revealAnswer(level);
   markJustChanged('quiz-card-turned');
 };
 
@@ -478,12 +692,13 @@ const SORT_PIECES = '[data-sort-item]';
 const changeGuidelineQuiz =
   (change, toTop = false) =>
   (element, places = placesOf(MOVABLE_CARDS, 'card')) => {
-    change(element);
+    withRoundLayer('guideline-quiz', () => change(element));
     const scrollY = window.scrollY;
     renderGuidelineQuizScreen();
     window.scrollTo(0, toTop || !state.guidelineQuiz ? 0 : scrollY);
     // A card moved with the arrows, put aside or dropped glides to its new place (MO-H).
     if (!toTop) glideFrom(places, MOVABLE_CARDS, 'card');
+    if (!toTop) keepVerdictInView();
     showPendingCelebration();
   };
 const cardIndexOf = (button) => Number(button.dataset.card);
@@ -492,7 +707,8 @@ const cardIndexOf = (button) => Number(button.dataset.card);
 const changeSortQuiz =
   (change, toTop = false) =>
   (element, places = placesOf(SORT_PIECES, 'sortItem')) => {
-    change(element);
+    withRoundLayer('sort-quiz', () => change(element));
+    matchLayer('sort-picker', state.sortPicking, closeSortPicker);
     const scrollY = window.scrollY;
     renderSortQuizScreen();
     window.scrollTo(0, toTop || !state.sortQuiz ? 0 : scrollY);
@@ -505,10 +721,11 @@ const changeSortQuiz =
 const changeMedicineTest =
   (change, toTop = false) =>
   (element) => {
-    change(element);
+    withRoundLayer('medicine-test', () => change(element));
     const scrollY = window.scrollY;
     renderMedicineTestScreen();
     window.scrollTo(0, toTop || !state.medicineTest ? 0 : scrollY);
+    if (!toTop) keepVerdictInView();
     showPendingCelebration();
   };
 const optionIndexOf = (button) => Number(button.dataset.option);
@@ -519,6 +736,41 @@ function startChosenMedicineTest() {
   if (!select) return;
   state.medicineTestChoice = select.value;
   startMedicineTest(select.value);
+}
+
+/** A "Draw up the dose" action: changes the round, redraws, then plays any streak power-up. */
+const changeDrawUp =
+  (change, toTop = false) =>
+  (element) => {
+    withRoundLayer('draw-up', () => change(element));
+    const scrollY = window.scrollY;
+    renderDrawUpScreen();
+    window.scrollTo(0, toTop || !state.drawUp ? 0 : scrollY);
+    showPendingCelebration();
+  };
+
+/** Pulls the plunger to a mark. Only the syringe is changed, so a drag or a focus is not lost. */
+function pullPlungerTo(marks) {
+  const question = currentDrawUpQuestion();
+  if (question) showMarks(question, setMarks(marks));
+}
+
+/** Starts the doses of the medicine chosen in the dropdown. */
+function startChosenDrawUp() {
+  const select = byId('draw-up-choice');
+  if (!select) return;
+  state.drawUpChoice = select.value;
+  startDrawUp(select.value);
+}
+
+/** A key on the syringe moves the plunger, as on any slider. */
+function moveSyringeByKey(event) {
+  const question = event.target.closest('[data-syringe]') && currentDrawUpQuestion();
+  if (!question) return;
+  const marks = marksForKey(event.key, state.drawUp.marks, question.scale);
+  if (marks === null) return;
+  event.preventDefault();
+  pullPlungerTo(marks);
 }
 
 /** Starts the guideline tapped in the picker, and remembers it as the choice. */
@@ -627,11 +879,15 @@ function toggleDemoStreak() {
 
 // End asks first on a round with answers; pressing End again ends it. Any other action (an
 // answer, Keep going) drops the question, so it never lingers on the screen.
-const END_ACTIONS = new Set(['guideline-quiz-end', 'sort-end', 'test-end']);
+const END_ACTIONS = new Set(['guideline-quiz-end', 'sort-end', 'test-end', 'draw-up-end']);
 const dropOpenEndQuestions = () =>
-  dropEndQuestions([state.guidelineQuiz, state.sortQuiz, state.medicineTest]);
-// Keep going: the click handler has already dropped the question; the wrapper redraws.
-const keepGoing = () => {};
+  dropEndQuestions([state.guidelineQuiz, state.sortQuiz, state.medicineTest, state.drawUp]);
+// Keep going: the click handler has already dropped the question; the wrapper redraws, then the
+// screen goes back to where it was when End was asked for.
+const keepGoing = (change) => (element) => {
+  change(() => {})(element);
+  window.scrollTo(0, scrollBeforeEnd);
+};
 
 /** A guideline quiz card dropped by dragging: an answer, so any End question goes. */
 const dropDraggedCard = (cardIndex, listName, position, places) =>
@@ -639,6 +895,9 @@ const dropDraggedCard = (cardIndex, listName, position, places) =>
     dropOpenEndQuestions();
     moveCardTo(cardIndex, listName, position);
   })(null, places);
+
+/** The land let go past a line: how sure you are of the card (DD-J). */
+const answerByPush = (level) => changeQuizCard(() => sayHowSure(level))();
 
 /** A "Pick the guideline" piece dropped on a guideline's box: an answer, as dropDraggedCard. */
 const dropDraggedPiece = (side, places) =>
@@ -651,11 +910,15 @@ const dropDraggedPiece = (side, places) =>
 
 const clickActions = {
   ...accountClickActions,
-  'switch-tracker': () => showLogin(),
-  'show-signup': () => showSignup(),
+  ...getTheAppClicks,
+  ...skillsClickActions,
+  ...runCodeClickActions,
+  ...customScenarioClickActions,
+  'switch-tracker': () => showOverTracker(showLogin),
+  'show-signup': () => showOverTracker(showSignup),
   'signup-back': leaveSignup,
   'streak-demo-tap': () => demoStreakTap(toggleDemoStreak),
-  'back-to-tracker': returnToTracker,
+  'back-to-tracker': leaveSignIn,
   // A search result found by its text: the link opens the guideline, at the line (UR-L).
   'jump-to-match': (row) => {
     state.searchJump = { id: row.getAttribute('href').slice(1), text: state.searchText };
@@ -671,21 +934,27 @@ const clickActions = {
   'add-all-to-queue': addAllRelatedToQueue,
   'remove-from-queue': removeGuidelineFromQueue,
   'queue-picker-open': () => {
-    showQueuePicker(true);
+    openQueuePicker(true);
     app.querySelector('.queue-picker')?.scrollIntoView?.();
   },
-  'queue-picker-close': () => showQueuePicker(false),
+  'queue-picker-close': () => openQueuePicker(false),
   'queue-pick': pickForQueue,
   'scenario-level': (button) => setScenarioLevel(button.dataset.value),
+  'patients-clear': async () => {
+    if (!(await askFirst(PATIENTS_CLEAR_QUESTION))) return;
+    clearPatients();
+    redrawPatients();
+  },
   'scenario-finish': () => showScenarioDebrief(state.scenarioReturn),
   'scenario-finish-cancel': () => showScenarioDebrief(null),
   'scenario-finish-save': saveScenarioDebrief,
   'scenario-run-again': runScenarioAgain,
   comment: addComment,
   'toggle-heading': toggleHeading,
+  'line-sheet-toggle': toggleLineSheet,
   'quiz-start': changeQuiz(startSession),
-  'quiz-show-answer': changeQuiz(showQuizAnswer),
-  'quiz-rate': changeQuiz((button) => {
+  'quiz-sure': changeQuizCard((button) => sayHowSure(Number(button.dataset.level))),
+  'quiz-rate': changeQuizCard((button) => {
     markJustChanged('quiz-card-next');
     rateCurrentCard(button.dataset.rating);
   }),
@@ -696,7 +965,7 @@ const clickActions = {
     const select = byId('quiz-practice-medicine');
     if (select) startPractice(select.value);
   }),
-  'quiz-practice-answer': changeQuiz((button) => {
+  'quiz-practice-answer': changeQuizCard((button) => {
     markJustChanged('quiz-card-next');
     answerPracticeCard(button.dataset.rating);
   }),
@@ -723,9 +992,13 @@ const clickActions = {
     true,
   ),
   'guideline-quiz-end': changeGuidelineQuiz(() =>
-    askOrEnd(state.guidelineQuiz, guidelineQuizHasAnswers, endGuidelineQuiz),
+    askOrEnd(
+      state.guidelineQuiz,
+      guidelineQuizHasAnswers,
+      endOrReturn(state.guidelineQuiz, state.guidelineQuizReturn, endGuidelineQuiz),
+    ),
   ),
-  'guideline-quiz-keep': changeGuidelineQuiz(keepGoing),
+  'guideline-quiz-keep': keepGoing(changeGuidelineQuiz),
   'sort-start': changeSortQuiz(
     (button) => startSortQuiz(Number(button.dataset.count), button.dataset.first),
     true,
@@ -734,7 +1007,7 @@ const clickActions = {
   'sort-take-back': changeSortQuiz((button) => takeItemBack(Number(button.dataset.item))),
   'sort-check': changeSortQuiz(marking(checkSortQuiz)),
   'sort-end': changeSortQuiz(() => askOrEnd(state.sortQuiz, sortQuizHasAnswers, endSortQuiz)),
-  'sort-keep': changeSortQuiz(keepGoing),
+  'sort-keep': keepGoing(changeSortQuiz),
   'sort-change-open': changeSortQuiz(() => (state.sortPicking = true), true),
   'sort-change-cancel': changeSortQuiz(() => (state.sortPicking = false), true),
   'sort-pick-first': changeSortQuiz((button) => {
@@ -753,13 +1026,32 @@ const clickActions = {
     startMedicineTest(medicineId, Math.random, chosen);
   }, true),
   'test-end': changeMedicineTest(() =>
-    askOrEnd(state.medicineTest, medicineTestHasAnswers, endMedicineTest),
+    askOrEnd(
+      state.medicineTest,
+      medicineTestHasAnswers,
+      endOrReturn(state.medicineTest, state.medicineTestReturn, endMedicineTest),
+    ),
   ),
-  'test-keep': changeMedicineTest(keepGoing),
+  'test-keep': keepGoing(changeMedicineTest),
+  'draw-up-mixed': changeDrawUp(() => startDrawUp(DRAW_UP_MIXED), true),
+  'draw-up-medicine': changeDrawUp(startChosenDrawUp, true),
+  'draw-up-prepare': changeDrawUp(marking((button) => pickPreparation(optionIndexOf(button)))),
+  'draw-up-syringe': changeDrawUp(goToSyringe, true),
+  'draw-up-less': () => pullPlungerTo(state.drawUp.marks - 1),
+  'draw-up-more': () => pullPlungerTo(state.drawUp.marks + 1),
+  'draw-up-check': changeDrawUp(marking(() => checkDrawUp())),
+  'draw-up-next': changeDrawUp(nextDrawUp, true),
+  'draw-up-again': changeDrawUp(() => startDrawUp(state.drawUp.kind), true),
+  'draw-up-end': changeDrawUp(() => askOrEnd(state.drawUp, drawUpHasAnswers, endDrawUp)),
+  'draw-up-keep': keepGoing(changeDrawUp),
 };
 
 /** Typing in the search box or in the notes. */
 function handleInput(event) {
+  const { target } = event;
+  if (mentoringInput()) return;
+  if (skillsInput(target) || runCodeInput(target)) return;
+  if (customScenarioInput(target)) return;
   if (event.target.id === 'search-input') changeSearchText(event.target);
   if (event.target.dataset.picker) changePickerSearch(event.target);
   if (event.target.id === 'notes-input') {
@@ -771,36 +1063,49 @@ function handleInput(event) {
 
 /** A quiz setting or a picker changed. */
 function handleChange(event) {
+  const { target } = event;
+  if (mentoringChange(event)) return;
+  if (skillsChange(target) || runCodeChange(target)) return;
+  if (customScenarioChange(target)) return;
   if (event.target.dataset.setting) {
     saveQuizSetting(event.target.dataset.setting, event.target.value);
-    // The practice level is also on the Medicine test screen: redraw whichever is open.
+    // The practice level is also on two other medicines screens: redraw whichever is open.
     if (event.target.closest('.medicine-test-screen')) renderMedicineTestScreen();
+    else if (event.target.closest('.draw-up-screen')) renderDrawUpScreen();
     else renderQuizScreen();
   }
   // Remembered so a redraw (for example after a sync) keeps the medicine chosen.
   if (event.target.id === 'quiz-practice-medicine') state.practiceChoice = event.target.value;
   if (event.target.id === 'medicine-test-choice') state.medicineTestChoice = event.target.value;
+  if (event.target.id === 'draw-up-choice') state.drawUpChoice = event.target.value;
 }
 
-/** Enter or Space on a folding heading. (The sign-in forms send themselves with Enter.) */
+/** Enter or Space on a folding heading, a key on the syringe, or Escape on an open guideline line. */
 function handleKeydown(event) {
+  if (event.key === 'Escape') closeLineSheet();
   const heading = event.target.closest && event.target.closest('[data-action="toggle-heading"]');
   if (heading && (event.key === 'Enter' || event.key === ' ')) {
     event.preventDefault();
     toggleHeading(heading);
   }
+  if (event.target.closest) moveSyringeByKey(event);
 }
 
 /** Attaches every listener for the app container. Called once at start-up. */
 export function attachEventListeners() {
   app.addEventListener('click', (event) => {
+    if (mentoringClick(event)) return; // the mentoring space has actions of its own
     const element = event.target.closest('[data-action]');
     // A tap on a guideline point (not a link in it) shows its 💬 button (item 23, CM-A).
     const point =
       !element && !event.target.closest('a') && event.target.closest(COMMENT_POINT_SELECTOR);
     if (point) toggleCommentPoint(point);
     if (!element || !clickActions[element.dataset.action]) return;
-    if (!END_ACTIONS.has(element.dataset.action)) dropOpenEndQuestions();
+    if (END_ACTIONS.has(element.dataset.action)) {
+      pressEnd(element.dataset.action);
+      return;
+    }
+    dropOpenEndQuestions();
     clickActions[element.dataset.action](element);
   });
 
@@ -816,15 +1121,35 @@ export function attachEventListeners() {
     startPieceDrag(event, dropDraggedPiece);
   });
 
+  // Pulling up the guideline's line after an answer (tapping it does the same, DD-N).
+  app.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('.line-sheet__grip')) startLineSheetDrag(event);
+  });
+
+  // Pulling the syringe's plunger (the − and + buttons and the arrow keys do the same).
+  app.addEventListener('pointerdown', (event) => {
+    const question = event.target.closest('[data-syringe]') && currentDrawUpQuestion();
+    if (question) startPlungerDrag(event, state.drawUp.marks, question.scale, pullPlungerTo);
+  });
+
+  // Pushing the land up to say how sure you are (DD-J).
+  app.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('[data-push]')) startPush(event, answerByPush);
+  });
+
   // The Supabase sign-in forms (accountEvents.js): sent here instead of reloading the page.
   app.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (mentoringSubmit(event)) return;
     const send = accountFormActions[event.target.id];
     if (send) send();
   });
 
   app.addEventListener('input', handleInput);
   app.addEventListener('change', handleChange);
+  // Whatever a tap or letter changed in a half-written form is kept on the phone (F11).
+  ['input', 'change'].forEach((type) => app.addEventListener(type, noteFinishForm));
+  ['input', 'change', 'click'].forEach((type) => app.addEventListener(type, keepDraftsSoon));
   app.addEventListener('keydown', handleKeydown);
 
   // The toggle event does not bubble, so it is caught on the way down (capture).
@@ -834,15 +1159,22 @@ export function attachEventListeners() {
       if (event.target.matches('details.section-group')) {
         state.openSections[event.target.dataset.section] = event.target.open;
       }
+      if (event.target.matches('details.picker-group')) {
+        state.openPickerGroups[event.target.dataset.pickerGroup] = event.target.open;
+      }
     },
     true,
   );
 
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', () => {
+    route();
+    holdShownRound();
+  });
+  listenForBackLinks(app);
 
   // The update banner sits outside the app container (see views/updateView.js).
   byId('update-banner').addEventListener('click', (event) => {
-    if (event.target.closest('[data-action="apply-update"]')) applyUpdate();
+    if (event.target.closest('[data-action="apply-update"]')) updateNow();
   });
 
   const reportFooter = byId('report-footer');

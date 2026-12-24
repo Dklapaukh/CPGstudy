@@ -1,0 +1,371 @@
+# Batch 18: pain, nausea and behaviour medicines (feature 35, principle 8: indications and contraindications only, RL-BP)
+
+cpg-14-13: # 14.13 Fentanyl
+  batch: 18
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: 'Moderate to severe pain'
+      words:
+        - { in: cpg-14-13, text: 'Moderate to severe pain' }
+    - to: cpg-3-6
+      label: indication
+      reason: 'Cardiogenic pulmonary oedema with severe anxiety'
+      words:
+        - { in: cpg-14-13, text: 'Cardiogenic pulmonary oedema with severe anxiety' }
+    - to: cpg-9-3
+      label: indication
+      reason: 'Rapid sequence intubation'
+      words:
+        - { in: cpg-14-13, text: 'Rapid sequence intubation' }
+    - to: cpg-9-6
+      label: indication
+      reason: 'Sedation post intubation'
+      words:
+        - { in: cpg-14-13, text: 'Sedation post intubation' }
+    - to: cpg-1-14
+      label: indication
+      reason: 'Control of pain, agitation, or shortness of breath during the last days of life'
+      words:
+        - {
+            in: cpg-14-13,
+            text: 'Control of pain, agitation, or shortness of breath during the last days of life',
+          }
+    - to: cpg-12-1
+      label: indication
+      reason: 'Autonomic dysreflexia, even if the patient cannot feel pain'
+      words:
+        - { in: cpg-14-13, text: 'Autonomic dysreflexia, even if the patient cannot feel pain' }
+  leftOut:
+    - to: cpg-4-12
+      why: 'Pain is covered by 1.18 (as for 4.13, 13.7, 1.19 and the chest pain guidelines)'
+
+cpg-14-32: # 14.32 Morphine
+  batch: 18
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: 'Moderate to severe pain'
+      words:
+        - { in: cpg-14-32, text: 'Moderate to severe pain' }
+    - to: cpg-3-6
+      label: indication
+      reason: 'Cardiogenic pulmonary oedema with severe anxiety'
+      words:
+        - { in: cpg-14-32, text: 'Cardiogenic pulmonary oedema with severe anxiety' }
+    - to: cpg-1-14
+      label: indication
+      reason: 'Control of pain, agitation, or shortness of breath during the last days of life'
+      words:
+        - {
+            in: cpg-14-32,
+            text: 'Control of pain, agitation, or shortness of breath during the last days of life',
+          }
+    - to: cpg-12-1
+      label: indication
+      reason: 'Autonomic dysreflexia, even if patient cannot feel pain'
+      words:
+        - { in: cpg-14-32, text: 'Autonomic dysreflexia, even if patient cannot feel pain' }
+  notes:
+    - 'Renal failure is a contraindication with no guideline of its own'
+
+cpg-14-46: # 14.46 Tramadol
+  batch: 18
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: 'Moderate to severe pain, particularly if an opiate and/or ketamine is not going to be administered'
+      words:
+        - {
+            in: cpg-14-46,
+            text: 'Moderate to severe pain, particularly if an opiate and/or ketamine is not going to be administered',
+          }
+
+cpg-14-29: # 14.29 Methoxyflurane
+  batch: 18
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: 'Acute moderate to severe pain if an opiate can’t be given or will be significantly delayed, or pain will severely worsen during a procedure or extrication'
+      words:
+        - { in: cpg-14-29, text: 'Acute moderate to severe pain if' }
+        - {
+            in: cpg-14-29,
+            text: 'An opiate cannot be administered because of a contraindication or caution',
+          }
+        - { in: cpg-14-29, text: 'Opiate administration will be significantly delayed' }
+        - {
+            in: cpg-14-29,
+            text: 'There will be severe worsening of pain during a procedure or extrication',
+          }
+  notes:
+    - 'Malignant hyperthermia, renal impairment and recent doses are contraindications with no guideline of their own'
+
+cpg-14-37: # 14.37 Paracetamol
+  batch: 18
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: 'Mild or moderate pain, and moderate to severe pain in addition to other medicines'
+      words:
+        - { in: cpg-14-37, text: 'Mild or moderate pain' }
+        - { in: cpg-14-37, text: 'Moderate to severe pain, in addition to other medicines' }
+  leftOut:
+    - to: cpg-6-10
+      why: 'Fever is not in the indications'
+
+cpg-14-21: # 14.21 Ibuprofen
+  batch: 18
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: 'Mild to moderate pain, usually with paracetamol; moderate to severe pain, usually with other medicines'
+      words:
+        - { in: cpg-14-21, text: 'Mild to moderate pain, usually in combination with paracetamol' }
+        - {
+            in: cpg-14-21,
+            text: 'Moderate to severe pain, usually in combination with other medicines',
+          }
+    - to: cpg-8-3
+      label: contraindication
+      reason: 'Pregnancy'
+      words:
+        - { in: cpg-14-21, text: 'Pregnancy' }
+    - to: cpg-6-2
+      label: contraindication
+      reason: 'Sepsis: ibuprofen can worsen renal impairment'
+      words:
+        - {
+            in: cpg-14-21,
+            text: 'The presence of sepsis, dehydration, shock or clinically significant bleeding',
+          }
+        - {
+            in: cpg-14-21,
+            text: 'Ibuprofen can worsen renal impairment and increase the risk of bleeding',
+          }
+    - to: cpg-12-13
+      label: contraindication
+      reason: 'Dehydration: ibuprofen can worsen renal impairment'
+      words:
+        - {
+            in: cpg-14-21,
+            text: 'The presence of sepsis, dehydration, shock or clinically significant bleeding',
+          }
+        - {
+            in: cpg-14-21,
+            text: 'Ibuprofen can worsen renal impairment and increase the risk of bleeding',
+          }
+    - to: cpg-4-23
+      label: contraindication
+      reason: 'Clinically significant bleeding: ibuprofen can increase the risk of bleeding'
+      words:
+        - {
+            in: cpg-14-21,
+            text: 'The presence of sepsis, dehydration, shock or clinically significant bleeding',
+          }
+        - {
+            in: cpg-14-21,
+            text: 'Ibuprofen can worsen renal impairment and increase the risk of bleeding',
+          }
+    - to: cpg-12-15
+      label: contraindication
+      reason: 'Clinically significant bleeding: ibuprofen can increase the risk of bleeding'
+      words:
+        - {
+            in: cpg-14-21,
+            text: 'The presence of sepsis, dehydration, shock or clinically significant bleeding',
+          }
+        - {
+            in: cpg-14-21,
+            text: 'Ibuprofen can worsen renal impairment and increase the risk of bleeding',
+          }
+    - to: cpg-2-1
+      label: contraindication
+      reason: 'Asthma with known worsening of bronchospasm with NSAIDs'
+      words:
+        - { in: cpg-14-21, text: 'Known worsening of bronchospasm with NSAIDs' }
+        - {
+            in: cpg-14-21,
+            text: 'Some patients with asthma or COPD have known worsening of bronchospasm with NSAIDs',
+          }
+    - to: cpg-2-2
+      label: contraindication
+      reason: 'COPD with known worsening of bronchospasm with NSAIDs'
+      words:
+        - { in: cpg-14-21, text: 'Known worsening of bronchospasm with NSAIDs' }
+        - {
+            in: cpg-14-21,
+            text: 'Some patients with asthma or COPD have known worsening of bronchospasm with NSAIDs',
+          }
+
+cpg-14-23: # 14.23 Ketamine
+  batch: 18
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: 'Severe pain that has not been adequately controlled with an opiate'
+      words:
+        - {
+            in: cpg-14-23,
+            text: 'Severe pain that has not been adequately controlled with an opiate',
+          }
+    - to: cpg-1-27
+      label: indication
+      reason: 'Inducing dissociation'
+      words:
+        - { in: cpg-14-23, text: 'Inducing dissociation' }
+    - to: cpg-5-1
+      label: indication
+      reason: 'Acute behavioural disturbance causing a severe to immediately life-threatening risk to safety'
+      words:
+        - {
+            in: cpg-14-23,
+            text: 'Acute behavioural disturbance causing a severe to immediately life-threatening risk to safety',
+          }
+    - to: cpg-9-3
+      label: indication
+      reason: 'Rapid sequence intubation (RSI)'
+      words:
+        - { in: cpg-14-23, text: 'Rapid sequence intubation (RSI)' }
+    - to: cpg-3-14
+      label: indication
+      reason: 'Significant movement during CPR that is interfering with resuscitation'
+      words:
+        - {
+            in: cpg-14-23,
+            text: 'Significant movement during CPR that is interfering with resuscitation',
+          }
+    - to: cpg-2-1
+      label: indication
+      reason: 'Asthma with severe agitation that is impairing the ability to safely provide treatment or transport'
+      words:
+        - {
+            in: cpg-14-23,
+            text: 'Asthma with severe agitation that is impairing the ability to safely provide treatment or transport',
+          }
+
+cpg-14-25: # 14.25 Lignocaine 1%
+  batch: 18
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: 'Digital ring blocks for analgesia, and significant bone pain associated with intraosseous administration'
+      words:
+        - { in: cpg-14-25, text: 'Subcutaneous injection for digital ring blocks for analgesia' }
+        - {
+            in: cpg-14-25,
+            text: 'Intraosseous injection for significant bone pain associated with intraosseous administration',
+          }
+  notes:
+    - 'No guideline covers lignocaine before IV cannulation'
+  leftOut:
+    - to: cpg-4-14
+      why: 'Uses the ring block; 1.18 holds how it is done'
+
+cpg-14-41: # 14.41 Ropivacaine 0.75%
+  batch: 18
+  tiles:
+    - to: cpg-1-18
+      label: indication
+      reason: 'Severe pain from an obvious fractured neck or proximal shaft of femur, not adequately controlled with an opiate, more than 30 minutes from hospital'
+      words:
+        - {
+            in: cpg-14-41,
+            text: 'Severe pain associated with clinically obvious fractured neck of femur or fractured proximal shaft of femur, where pain has not been adequately controlled with an opiate and transport time (including extrication time) to hospital is greater than 30 minutes',
+          }
+  leftOut:
+    - to: cpg-4-11
+      why: 'Limb injuries; 1.18 holds the fascia iliaca block'
+
+cpg-14-11: # 14.11 Droperidol
+  batch: 18
+  tiles:
+    - to: cpg-5-1
+      label: indication
+      reason: 'Acute behavioural disturbance causing a mild to moderate risk to safety, aged 12 or over, when olanzapine has not been administered or is ineffective'
+      words:
+        - {
+            in: cpg-14-11,
+            text: 'Patients aged greater than or equal to 12 years with acute behavioural disturbance causing a mild to moderate risk to safety, when olanzapine has not been administered or is ineffective',
+          }
+    - to: cpg-1-18
+      label: indication
+      reason: 'Severe pain, usually in conjunction with an opiate, with chronic use of opiates, severe psychological distress, or nausea and/or vomiting'
+      words:
+        - {
+            in: cpg-14-11,
+            text: 'Severe pain, usually in conjunction with an opiate, associated with one of the following',
+          }
+        - { in: cpg-14-11, text: 'Chronic use of opiates' }
+        - { in: cpg-14-11, text: 'Severe psychological distress' }
+        - { in: cpg-14-11, text: 'Nausea and/or vomiting' }
+    - to: cpg-1-14
+      label: indication
+      reason: 'Management of nausea and agitation or pain that does not respond to an opiate during the last days of life'
+      words:
+        - {
+            in: cpg-14-11,
+            text: 'Management of nausea and agitation or pain that does not respond to an opiate during the last days of life',
+          }
+    - to: cpg-12-5
+      label: indication
+      reason: 'Nausea and/or vomiting that persists despite ondansetron, or with motion sickness or cannabinoid hyperemesis syndrome'
+      words:
+        - { in: cpg-14-11, text: 'That persists despite ondansetron' }
+        - {
+            in: cpg-14-11,
+            text: 'Where motion sickness is a component of the patient’s nausea and/or vomiting',
+          }
+        - { in: cpg-14-11, text: 'The patient has cannabinoid hyperemesis syndrome' }
+    - to: cpg-13-9
+      label: indication
+      reason: 'Vertigo'
+      words:
+        - { in: cpg-14-11, text: 'Vertigo' }
+    - to: cpg-13-6
+      label: indication
+      reason: 'Primary headache that is severe'
+      words:
+        - { in: cpg-14-11, text: 'Primary headache that is severe' }
+    - to: cpg-8-3
+      label: contraindication
+      reason: 'Pregnancy (unless indicated for acute behavioural disturbance)'
+      words:
+        - { in: cpg-14-11, text: 'Pregnancy (unless indicated for acute behavioural disturbance)' }
+  leftOut:
+    - to: cpg-7-1
+      why: 'Aged less than 12 years is a contraindication; 7.1 holds nothing about it'
+
+cpg-14-34: # 14.34 Olanzapine
+  batch: 18
+  tiles:
+    - to: cpg-5-1
+      label: indication
+      reason: 'Acute behavioural disturbance causing a mild to moderate risk to safety, aged 12 or over, when the patient will take an oral medicine'
+      words:
+        - {
+            in: cpg-14-34,
+            text: 'Patients aged greater than or equal to 12 years with acute behavioural disturbance causing a mild to moderate risk to safety, when the patient will take an oral medicine',
+          }
+    - to: cpg-5-5
+      label: contraindication
+      reason: 'Poisoning with an antipsychotic, for example quetiapine, risperidone or olanzapine'
+      words:
+        - {
+            in: cpg-14-34,
+            text: 'Poisoning with an antipsychotic, for example quetiapine, risperidone or olanzapine',
+          }
+
+cpg-14-35: # 14.35 Ondansetron
+  batch: 18
+  tiles:
+    - to: cpg-12-5
+      label: indication
+      reason: 'Clinically significant nausea and/or vomiting'
+      words:
+        - { in: cpg-14-35, text: 'Clinically significant nausea and/or vomiting' }
+    - to: cpg-5-5
+      label: contraindication
+      reason: 'Suspected serotonin syndrome'
+      words:
+        - { in: cpg-14-35, text: 'Suspected serotonin syndrome' }

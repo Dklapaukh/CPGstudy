@@ -1,7 +1,7 @@
 /* Styles for the mentoring space (mentoring.html, feature 31). Loaded after app.css and built
    on its colours, so it follows dark mode, with a slate accent of its own so the space feels
    apart from the study app (MS-J, MS-L), in the Navy look (MS-W) with a
-   Charcoal header (MS-X). Wide screen: a side list. Phone: the Overview is home, with a card per
+   teal header (MS-AJ). Wide screen: a side list. Phone: the Overview is home, with a card per
    section, and each section has "‹ Home" (MS-X); those rules are at the end. */
 :root {
   --ms-accent: #3b5a70;
@@ -54,9 +54,6 @@
 /* The study app's Settings cog, in the header's own colours (light band or dark mode). */
 .ms-header .settings-button,
 :root[data-theme='dark'] .ms-header .settings-button {
-  border-color: color-mix(in srgb, currentColor 35%, transparent);
-  background: transparent;
-  box-shadow: none;
   color: var(--ms-header-text);
 }
 .ms-pair {
@@ -462,9 +459,15 @@
   display: block;
 }
 
-/* The round add buttons of the Overview (MS-S) */
+/* The round add buttons of the Overview (MS-S): a button, or a link for a debrief, so the plus is
+   centred the same way in both. */
 .ms-plus {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  text-decoration: none;
   width: 44px;
   height: 44px;
   border: 0;
@@ -651,19 +654,19 @@
   flex: 1;
 }
 
-/* ---------- Navy (MS-W), in Charcoal (MS-X, kept 11 Dec 2026) ---------- */
+/* ---------- Navy (MS-W), in Teal (MS-AJ) ---------- */
 
-/* A deep charcoal band across the top, white cards with medium corners, small capital
+/* A deep teal band across the top, white cards with medium corners, small capital
    headings. In dark mode there is no coloured band (MS-L). */
 .ms-page {
-  --ms-accent: #3a434c;
-  --ms-accent-soft: #e6e9ec;
-  --ms-header-bg: #262d34;
+  --ms-accent: #1a6670;
+  --ms-accent-soft: #dff0f1;
+  --ms-header-bg: #14535a;
   --ms-header-text: #fff;
 }
 :root[data-theme='dark'] .ms-page {
-  --ms-accent: #b8c2cc;
-  --ms-accent-soft: #2a2f35;
+  --ms-accent: #8fcfd5;
+  --ms-accent-soft: #1d3234;
   --ms-accent-text: #12191f;
   --ms-header-bg: var(--colour-surface);
   --ms-header-text: var(--colour-text);
@@ -834,6 +837,11 @@
   --colour-green-soft: #dcf1f7;
   --colour-accent-text: #0b6f8c;
 }
+.ms-tone--checks {
+  --colour-green: #1f6f78;
+  --colour-green-soft: #e2f1f2;
+  --colour-accent-text: #1f6f78;
+}
 .ms-tone--notes {
   --colour-green: #4a5260;
   --colour-green-soft: #e9ebef;
@@ -863,6 +871,10 @@
   --colour-green-soft: #14303a;
   --colour-accent-text: #6ccbe6;
 }
+:root[data-theme='dark'] .ms-tone--checks {
+  --colour-green-soft: #1d3436;
+  --colour-accent-text: #8fd0d6;
+}
 :root[data-theme='dark'] .ms-tone--notes {
   --colour-green-soft: #2a2f35;
   --colour-accent-text: #c0c6cf;
@@ -879,7 +891,7 @@
   margin-left: 0.4rem;
   padding: 0.05rem 0.4rem;
   border-radius: 999px;
-  background: var(--colour-wrong);
+  background: #b3261e; /* under white text, in both themes */
   color: #fff;
   font-size: 0.7rem;
   font-weight: 800;
@@ -972,4 +984,18 @@
     color: #000 !important;
     background: none !important;
   }
+}
+
+/* A skill check's skills (SK-AE). */
+.ms-skills {
+  margin: 0.4rem 0;
+  padding-left: 1.2rem;
+}
+.ms-skills li {
+  margin-bottom: 0.25rem;
+}
+
+/* What is left of a space whose other person deleted their account (F23). */
+.ms-farewell {
+  margin: 0.8rem;
 }

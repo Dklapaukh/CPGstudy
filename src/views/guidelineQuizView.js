@@ -7,6 +7,7 @@
  * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js,
  * endQuestion.js, guidelinePickerView.js and constants.js.
  */
+import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import {
@@ -22,13 +23,16 @@ import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from '
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { guidelineQuizHasAnswers } from '../endCheck.js';
+import { lineSheetHtml } from './lineSheet.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 
 const app = document.getElementById('app');
-const NEXT_BUTTON = `<button class="quiz-start-button" type="button"
-  data-action="guideline-quiz-next">Next</button>`;
+const VERDICT_ID = 'guideline-quiz-verdict';
+/** The Next button; `describedBy` names the words read out with it when it takes the focus. */
+const nextButtonHtml = (describedBy = '') => `<button class="quiz-start-button" type="button"
+  data-action="guideline-quiz-next"${describedBy ? ` aria-describedby="${describedBy}"` : ''}>Next</button>`;
 
 /** The guideline picker (item 22, PG-J): tapping a guideline starts its quiz. */
 function pickerListHtml() {
@@ -120,7 +124,9 @@ function orderingHtml(step) {
 /** An ordering round: the cards to order, or the marked result and Next. */
 function orderStepHtml(step) {
   const quiz = state.guidelineQuiz;
-  const body = quiz.marked ? `${markedRoundHtml(step, quiz)}${NEXT_BUTTON}` : orderingHtml(step);
+  const body = quiz.marked
+    ? `${markedRoundHtml(step, quiz)}${nextButtonHtml()}`
+    : orderingHtml(step);
   return `${orderHeadHtml(step)}${body}`;
 }
 
@@ -132,9 +138,9 @@ function choiceStepHtml(step) {
   const verdict =
     picked === null
       ? ''
-      : `<div class="quiz-verdict"><p class="quiz-counts">${step.choices[picked] === step.answer ? 'Right' : `Wrong: the answer is ${escapeHtml(step.answer)}`}</p>
-        ${NEXT_BUTTON}</div>`;
-  return `${choiceQuestionHtml(step, picked)}${verdict}`;
+      : `<div class="quiz-verdict" role="status"><p class="quiz-counts" id="${VERDICT_ID}">${step.choices[picked] === step.answer ? 'Right' : `Wrong: the answer is ${escapeHtml(step.answer)}`}</p>
+        ${nextButtonHtml(VERDICT_ID)}</div>`;
+  return choiceQuestionHtml(step, picked) + verdict;
 }
 
 /* ---------- Result and screen ---------- */
@@ -159,12 +165,12 @@ function finishedHtml() {
   const place = state.guidelineQuizReturn;
   // Opened from a guideline: going back to it is the main button, Play again the second.
   const actions = place
-    ? `<a class="quiz-start-button quiz-link-button" href="#${escapeHtml(place.guidelineId)}"
+    ? `<a class="quiz-start-button quiz-link-button" data-goes-back href="#${escapeHtml(place.guidelineId)}"
         >Back to the guideline</a>
       <button class="quiz-end-button" type="button" data-action="guideline-quiz-again">Play again</button>`
     : `<button class="quiz-start-button" type="button" data-action="guideline-quiz-again">Play again</button>`;
   return `${scoreRingHtml(percent)}
-    <p class="quiz-finished">Finished: ${quiz.score} of ${quiz.total} (${percent}%)</p>${best}
+    <p class="quiz-finished" role="status">Finished: ${quiz.score} of ${quiz.total} (${percent}%)</p>${best}
     ${actions}`;
 }
 
@@ -178,7 +184,7 @@ function endButtonHtml(quiz) {
   if (place && quiz.finished) return ''; // the finished screen has its own Back button
   const endText = quiz.finished ? 'Choose another guideline' : 'End quiz';
   const endLink = (text) =>
-    `<a class="quiz-end-button quiz-link-button" href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
+    `<a class="quiz-end-button quiz-link-button" data-goes-back href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
   const endButton = (text) =>
     `<button class="quiz-end-button" type="button" data-action="guideline-quiz-end">${text}</button>`;
   if (quiz.endAsked) {
@@ -232,8 +238,14 @@ export function renderGuidelineQuizScreen() {
   const end = quiz ? endButtonHtml(quiz) : '';
   const isRunning = Boolean(quiz && !quiz.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
-  const topBar = activityTopBarHtml(ACTIVITY_FAMILY.GUIDELINES, isRunning, backLinkHtml());
+  // An ordering round shows the guideline's own order instead (DD-T).
+  const line = step && quiz.picked !== null ? lineSheetHtml(step.page) : '';
+  const topBar = activityTopBarHtml(
+    ACTIVITY_FAMILY.GUIDELINES,
+    isRunning ? 'guideline-quiz-end' : '',
+    backLinkHtml(),
+  );
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} guideline-quiz-screen${marks}"><h1 class="quiz-title">Guideline quiz</h1>
-    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${end}${studyOnlyHtml()}</div>${line}${activityTabBarHtml(isRunning)}`;
 }

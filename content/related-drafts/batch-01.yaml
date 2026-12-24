@@ -1,0 +1,742 @@
+# Batch 1, dysrhythmias: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-01.yaml
+
+cpg-3-9: # 3.9 Supraventricular Tachycardia
+  batch: 1
+  tiles:
+    - to: cpg-3-7
+      label: used-together
+      reason: "3.7's grade decides: Valsalva then adenosine, or, if severely compromised, no adenosine and cardioversion"
+      words:
+        - { in: cpg-3-9, text: "Determine the level of 'cardiovascular compromise'" }
+        - { in: cpg-3-9, text: 'Do not administer adenosine' }
+    - to: cpg-3-11
+      label: used-together
+      reason: 'Severe compromise: synchronised, maximum joules, up to three shocks; 3.11 rechecks sync and dissociation before each repeat'
+      words:
+        - { in: cpg-3-9, text: 'Cardiovert up to a total of three times' }
+        - { in: cpg-3-11, text: 'confirm the defibrillator is still in synchronised mode' }
+    - to: cpg-1-27
+      label: used-together
+      reason: "Ketamine dissociation, with 1.27's preparation checklist, before cardioversion unless the patient is unconscious"
+      words:
+        - { in: cpg-3-9, text: "See the 'preparation for dissociation' checklist" }
+        - {
+            in: cpg-3-9,
+            text: 'Dissociation is required prior to cardioversion unless the patient is unconscious',
+          }
+    - to: cpg-3-10
+      label: can-look-like-this
+      reason: 'Very fast AF can look regular, but its monitor rate varies; 3.10 withholds rate control unless moderately compromised'
+      words:
+        - { in: cpg-3-9, text: 'heart rate recorded by the monitor will usually vary' }
+        - { in: cpg-3-10, text: 'Do not administer medicines for rate control' }
+    - to: cpg-3-19
+      label: can-look-like-this
+      reason: '2:1 flutter at 150/min can look like SVT; if unsure, treat it as flutter, which Valsalva will not revert'
+      words:
+        - { in: cpg-3-9, text: 'treat the rhythm as atrial flutter and not SVT' }
+        - { in: cpg-3-19, text: 'Atrial flutter will not revert with vagal simulation' }
+    - to: cpg-3-8
+      label: can-look-like-this
+      reason: '3.9 never says it: SVT with abnormal conduction can mimic VT, and 3.8 treats it as VT if uncertain'
+      words:
+        - {
+            in: cpg-3-8,
+            text: 'with abnormal conduction (for example bundle branch block) can mimic VT',
+          }
+        - { in: cpg-3-8, text: 'Treat the rhythm as VT if you are uncertain' }
+      closeCall: 'Principle 4 asks for a differential 3.9 names, and 3.9 never names VT; drafted as a gap link (principle 3, RL-AE) because the deciding rule is only in 3.8'
+  medicines:
+    - { page: cpg-14-2 }
+    - { page: cpg-14-23 }
+  notGiven:
+    - medicine: cpg-14-2
+      reason: "in WPW syndrome if the rhythm is possibly fast atrial fibrillation: the risk of precipitating VF; if uncertain, treat the rhythm as atrial fibrillation and not SVT (14.2's words)"
+      words:
+        - {
+            in: cpg-14-2,
+            text: 'adenosine should be withheld because of the risk of precipitating VF',
+          }
+        - {
+            in: cpg-14-2,
+            text: 'If uncertain, treat the rhythm as atrial fibrillation and not SVT',
+          }
+        - { in: cpg-3-9, text: 'When atrial fibrillation is very fast' }
+      closeCall: "A chip's own page contradicting 3.9 for a situation 3.9 names (RL-AO): 3.9 names the fast-AF look-alike but not WPW"
+  notes:
+    - '0.9% sodium chloride: 14.2 flushes each adenosine dose with 20 ml, but 3.9 never gives it; left to the Adenosine chip (close call, RL-AH)'
+    - "Oxygen comes only from 1.27's checklist, a sequence left to the 1.27 tile (RL-AK)"
+  leftOut:
+    - to: cpg-6-2
+      why: 'With 12.13 and 3.13, named as the sinus tachycardia to exclude, but 3.9 holds the rule that tells them apart: well before, then sudden palpitations (principle 3)'
+      closeCall: true
+    - to: cpg-12-13
+      why: 'As 6.2'
+      closeCall: true
+    - to: cpg-3-13
+      why: 'As 6.2'
+      closeCall: true
+    - to: cpg-3-14
+      why: 'Adenosine is withheld because the arrest risk is very high, but 3.9 never sends arrest on (principle 2)'
+    - to: cpg-3-2
+      why: 'A referral condition only'
+    - to: cpg-1-26
+      why: "Names SVT; the link belongs on 1.26's list"
+    - to: cpg-1-12
+      why: '3.9 holds its own helicopter criteria'
+    - to: cpg-7-2
+      why: 'Under 12s: seek clinical advice; 3.9 sends no dose there'
+    - to: cpg-2-1
+      why: "With 2.2: adenosine's bronchospasm caution stays on 14.2 (RL-AO)"
+    - to: cpg-2-2
+      why: 'As 2.1'
+    - to: cpg-3-12
+      why: "Adenosine's pause is a common effect on 14.2, not treated"
+  cutFirst: [cpg-3-8, cpg-3-11]
+
+cpg-3-7: # 3.7 Cardiovascular Compromise Associated with Dysrhythmia
+  batch: 1
+  tiles:
+    - to: cpg-3-8
+      label: used-together
+      reason: 'VT splits between mild and moderate: amiodarone if not or mildly compromised; ketamine and cardioversion if moderately or severely'
+      words:
+        - {
+            in: cpg-3-7,
+            text: 'The treatment and the urgency of treatment provided to a patient with a dysrhythmia is determined by the level of their cardiovascular compromise',
+          }
+        - { in: cpg-3-8, text: 'If the patient is not compromised or is mildly compromised' }
+        - {
+            in: cpg-3-8,
+            text: 'If the patient is moderately compromised or is severely compromised',
+          }
+      closeCall: '3.8 sends you here, and principle 3 gives no link back to a guideline that only sends you here; drafted because 3.7 holds no treatment at all, so what each grade decides lives only in the rhythm guidelines (as 3.9, 3.10, 3.19 and 3.12)'
+    - to: cpg-3-9
+      label: used-together
+      reason: 'SVT splits at severe: Valsalva then adenosine below it; when severely compromised, no adenosine, and cardioversion'
+      words:
+        - { in: cpg-3-9, text: 'If the patient is not severely compromised' }
+        - {
+            in: cpg-3-9,
+            text: 'Do not administer adenosine as the risk of precipitating cardiac arrest is very high',
+          }
+    - to: cpg-3-10
+      label: used-together
+      reason: 'AF needs moderate compromise and a rate above 130/min for rate control; severe compromise is very rare, so reconsider the diagnosis'
+      words:
+        - { in: cpg-3-10, text: 'If the ventricular rate is predominantly greater than 130/minute' }
+        - {
+            in: cpg-3-10,
+            text: 'it is very rare for atrial fibrillation to cause severe cardiovascular compromise',
+          }
+    - to: cpg-3-19
+      label: used-together
+      reason: 'As AF, but amiodarone is the only rate control; severe compromise is uncommon unless the rate is above 150/min'
+      words:
+        - {
+            in: cpg-3-19,
+            text: 'Administer 300 mg amiodarone IV over 30 minutes if the ventricular rate is predominantly greater than 130/minute',
+          }
+        - {
+            in: cpg-3-19,
+            text: 'It is uncommon for atrial flutter to cause severe compromise unless the ventricular rate is greater than 150/minute',
+          }
+    - to: cpg-3-12
+      label: used-together
+      reason: 'Bradycardia is treated only below 40/min with moderate or severe compromise, the same grades that call ICP/CCP backup'
+      words:
+        - {
+            in: cpg-3-12,
+            text: 'Initiate treatment if the heart rate is less than 40/minute and there is moderate or severe cardiovascular compromise',
+          }
+        - {
+            in: cpg-3-12,
+            text: 'Backup from an ICP/CCP should be requested if the patient has moderate to severe cardiovascular compromise',
+          }
+    - to: cpg-1-10
+      label: used-together
+      reason: '3.7 checks each grade against the status code; 1.10 lists dysrhythmia at status one, two and three to match'
+      words:
+        - {
+            in: cpg-3-7,
+            text: "If the patient 'looks status one' the patient is usually severely compromised",
+          }
+        - { in: cpg-1-10, text: 'Dysrhythmia causing severe cardiovascular compromise' }
+      closeCall: 'A chapter 1 guideline judged on its own (principle 1); kept because 3.7 sends you to the status code at every grade, a ready cross-check. Could be Similar instead'
+  medicines: []
+  notes:
+    - '3.7 gives no medicine, so it has no medicines row and no lines'
+    - '3.7 is an assessment hub: every tile is a rhythm guideline that sends you here, kept because what each grade decides is only there (principle 3, as 1.18 is a hub of medicines). The reasons name where each rhythm draws its line, the contrast a learner most needs'
+  leftOut:
+    - to: cpg-3-11
+      why: 'Holds no grade; each rhythm tile leads to it'
+    - to: cpg-3-2
+      why: '3.7 uses ischaemic symptoms only as a measure of compromise; 3.10 and 3.19 send ischaemia there (principle 3)'
+    - to: cpg-3-6
+      why: 'As 3.2'
+    - to: cpg-1-17
+      why: 'Explains why a prolonged capillary refill time means reduced cardiac output, the sign that separates moderate from mild, but it is general vital-signs guidance (principle 1)'
+      closeCall: true
+    - to: cpg-1-26
+      why: 'Another severity score, but a different process; 1.26 itself says the EWS may be high in SVT without a threat to life (principle 5)'
+    - to: cpg-3-13
+      why: "Sends a primary dysrhythmia to the rhythm guidelines; the link belongs on 3.13's list"
+    - to: cpg-4-4
+      why: 'Mentions ECG monitoring after electrical injury only in passing (principle 4)'
+  cutFirst: [cpg-3-19, cpg-1-10]
+
+cpg-3-10: # 3.10 Atrial Fibrillation
+  batch: 1
+  tiles:
+    - to: cpg-3-7
+      label: used-together
+      reason: 'Rate control only if moderately compromised above 130/min; severe compromise is very rare in AF, so reconsider the diagnosis'
+      words:
+        - { in: cpg-3-10, text: "Determine the level of 'cardiovascular compromise'" }
+        - {
+            in: cpg-3-10,
+            text: 'Reconsider the diagnosis because it is very rare for atrial fibrillation to cause severe cardiovascular compromise',
+          }
+    - to: cpg-3-2
+      label: used-together
+      reason: 'Treated alongside when ischaemia is present: aspirin and 0.4 mg GTN, and 3.2 calls ICP/CCP backup for any tachydysrhythmia'
+      words:
+        - { in: cpg-3-10, text: "Treat in conjunction with the 'myocardial ischaemia'" }
+        - { in: cpg-3-2, text: 'Administer 0.4 mg of GTN SL' }
+        - { in: cpg-3-2, text: 'Tachydysrhythmia, or' }
+    - to: cpg-3-6
+      label: used-together
+      reason: "Fast AF's other common compromise, treated alongside: 0.8 mg GTN and CPAP"
+      words:
+        - {
+            in: cpg-3-10,
+            text: 'a fast ventricular rate causing symptomatic myocardial ischaemia or cardiogenic pulmonary oedema',
+          }
+        - { in: cpg-3-6, text: 'Administer 0.8 mg of GTN SL' }
+    - to: cpg-3-11
+      label: used-together
+      reason: 'Severe and above 130/min, unless known chronic AF, where cardioversion is likely to fail; 3.11 rechecks sync before each repeat'
+      words:
+        - {
+            in: cpg-3-10,
+            text: 'Cardioversion is likely to be ineffective if the patient has chronic AF',
+          }
+        - { in: cpg-3-11, text: 'confirm the defibrillator is still in synchronised mode' }
+    - to: cpg-1-27
+      label: used-together
+      reason: "Ketamine dissociation, with 1.27's preparation checklist, before cardioversion unless the patient is unconscious"
+      words:
+        - { in: cpg-3-10, text: "Administer a 'dissociative dose' of ketamine unless unconscious" }
+        - { in: cpg-1-27, text: 'Preparation for dissociation checklist' }
+    - to: cpg-6-2
+      label: can-look-like-this
+      reason: 'New AF is common in elderly sepsis (6.2); then no rate control, which can drop the blood pressure, until sepsis is treated in hospital'
+      words:
+        - {
+            in: cpg-6-2,
+            text: 'New onset of tachydysrhythmia (particularly atrial fibrillation) is common in the elderly with sepsis',
+          }
+        - {
+            in: cpg-3-10,
+            text: 'it is crucial that the underlying condition is treated in hospital before administering metoprolol or amiodarone',
+          }
+      closeCall: '3.10 names sepsis, fever and dehydration; 6.2 drafted as the most likely alternative because 3.10 says septic shock "must be ruled out" and 6.2 names AF (principle 4, RL-AF)'
+    - to: cpg-3-19
+      label: can-look-like-this
+      reason: 'Flutter with varying conduction looks irregular like AF; with signs of both, use 3.10; flutter alone gets amiodarone, not metoprolol'
+      words:
+        - {
+            in: cpg-3-10,
+            text: 'Use this guideline if the patient has signs of both AF and atrial flutter on their ECG',
+          }
+        - {
+            in: cpg-3-19,
+            text: 'Administer 300 mg amiodarone IV over 30 minutes if the ventricular rate is predominantly greater than 130/minute',
+          }
+    - to: cpg-3-9
+      label: can-look-like-this
+      reason: "Very fast AF can look regular, but its monitor rate varies by 10-20; SVT's adenosine risks VF in fast AF with WPW (14.2)"
+      words:
+        - {
+            in: cpg-3-10,
+            text: 'the heart rate recorded by the monitor will usually vary by 10-20 beats per minute',
+          }
+        - {
+            in: cpg-14-2,
+            text: 'adenosine should be withheld because of the risk of precipitating VF',
+          }
+  medicines:
+    - { page: cpg-14-52 }
+    - { page: cpg-14-4 }
+    - { page: cpg-14-23 }
+  notes:
+    - 'Metoprolol and amiodarone are withheld when AF comes with a non-cardiac condition, so they stay chips with no line; the 6.2 tile carries it (principle 7, RL-AO)'
+    - 'Metaraminol is not a chip: 3.10 names it only as advice that may be given in known chronic AF. Metoprolol and amiodarone when mildly compromised are advice too, but both are given when moderately compromised'
+    - "Aspirin and GTN come from 3.2 and 3.6, which treat a co-existing condition, not AF; left to their tiles (RL-AK). Oxygen comes only from 1.27's checklist"
+  leftOut:
+    - to: cpg-12-13
+      why: '3.10 names dehydration too, but 6.2 is the one that names AF, and septic shock is what 3.10 says must be ruled out'
+      closeCall: true
+    - to: cpg-6-10
+      why: 'Fever is named as a cause, but 6.2 carries the rule'
+    - to: cpg-3-12
+      why: 'Bradycardia after rate control is a caution on the metoprolol and amiodarone pages (RL-AO)'
+    - to: cpg-2-1
+      why: "With 2.2: metoprolol's bronchospasm caution stays on 14.52 (RL-AO)"
+    - to: cpg-2-2
+      why: 'As 2.1'
+    - to: cpg-7-2
+      why: 'Children: seek clinical advice; 3.10 sends no dose there'
+    - to: cpg-1-12
+      why: '3.10 holds its own helicopter criteria'
+  cutFirst: [cpg-1-27, cpg-3-11]
+
+cpg-3-19: # 3.19 Atrial Flutter
+  batch: 1
+  tiles:
+    - to: cpg-3-7
+      label: used-together
+      reason: 'Rate control only if moderately compromised above 130/min; above 130/min and severely compromised, cardiovert'
+      words:
+        - { in: cpg-3-19, text: "Determine the level of 'cardiovascular compromise'" }
+        - {
+            in: cpg-3-19,
+            text: 'Do not administer medicines for rate control if the ventricular rate is predominantly less than 130/minute',
+          }
+    - to: cpg-3-2
+      label: used-together
+      reason: 'Treated alongside when ischaemia is present: aspirin and 0.4 mg GTN, and 3.2 calls ICP/CCP backup for any tachydysrhythmia'
+      words:
+        - { in: cpg-3-19, text: "Treat in conjunction with the 'myocardial ischaemia'" }
+        - { in: cpg-3-2, text: 'Administer 0.4 mg of GTN SL' }
+        - { in: cpg-3-2, text: 'Tachydysrhythmia, or' }
+    - to: cpg-3-6
+      label: used-together
+      reason: "Fast flutter's other common compromise, treated alongside: 0.8 mg GTN and CPAP"
+      words:
+        - {
+            in: cpg-3-19,
+            text: 'a fast ventricular rate causing symptomatic myocardial ischaemia or cardiogenic pulmonary oedema',
+          }
+        - { in: cpg-3-6, text: 'Administer 0.8 mg of GTN SL' }
+    - to: cpg-3-11
+      label: used-together
+      reason: 'Severe and above 130/min: synchronised, maximum joules, up to three shocks; 3.11 rechecks sync before each repeat'
+      words:
+        - {
+            in: cpg-3-19,
+            text: 'Cardiovert up to a total of three times if the rhythm fails to revert',
+          }
+        - { in: cpg-3-11, text: 'confirm the defibrillator is still in synchronised mode' }
+    - to: cpg-1-27
+      label: used-together
+      reason: "Ketamine dissociation, with 1.27's preparation checklist, before cardioversion unless the patient is unconscious"
+      words:
+        - { in: cpg-3-19, text: "Administer a 'dissociative dose' of ketamine unless unconscious" }
+        - { in: cpg-1-27, text: 'Preparation for dissociation checklist' }
+    - to: cpg-3-10
+      label: can-look-like-this
+      reason: 'Varying conduction can look like AF; with signs of both, 3.10 applies: metoprolol first, and no cardioversion in chronic AF'
+      words:
+        - {
+            in: cpg-3-19,
+            text: "Use the 'atrial fibrillation' guideline if the patient has signs of both",
+          }
+        - { in: cpg-3-10, text: 'Administer 25 mg metoprolol PO once' }
+        - { in: cpg-3-10, text: 'the patient is not known to have chronic AF' }
+    - to: cpg-3-9
+      label: can-look-like-this
+      reason: 'SVT at 150/min can look like 2:1 flutter; Valsalva reverts SVT but only slows flutter; if unsure, 3.9 treats it as flutter'
+      words:
+        - { in: cpg-3-19, text: 'Atrial flutter will not revert with vagal simulation' }
+        - {
+            in: cpg-3-9,
+            text: 'If there is uncertainty, treat the rhythm as atrial flutter and not SVT',
+          }
+  medicines:
+    - { page: cpg-14-4 }
+    - { page: cpg-14-23 }
+  notes:
+    - 'Metoprolol is not a chip: 3.19 names it only as advice that may be given when mildly compromised with a long transport'
+    - "Aspirin and GTN are left to the 3.2 and 3.6 tiles (RL-AK); oxygen comes only from 1.27's checklist"
+  leftOut:
+    - to: cpg-6-2
+      why: '3.10 names sepsis as a cause of AF; 3.19 names no non-cardiac cause (principle 4)'
+    - to: cpg-7-2
+      why: 'Children: seek clinical advice; 3.19 sends no dose there'
+    - to: cpg-1-12
+      why: '3.19 holds its own helicopter criteria'
+  cutFirst: [cpg-1-27, cpg-3-11]
+
+cpg-3-11: # 3.11 Cardioversion Action List
+  batch: 1
+  tiles:
+    - to: cpg-1-27
+      label: used-together
+      reason: "'Ensure the patient is dissociated': 1.27's ketamine 1 mg/kg IV (max 150 mg), with oxygen and monitoring, before the shock"
+      words:
+        - { in: cpg-3-11, text: 'Ensure the patient is dissociated if indicated' }
+        - { in: cpg-1-27, text: '1 mg/kg IV up to a maximum of 150 mg' }
+        - { in: cpg-1-27, text: 'Oxygen being administered' }
+    - to: cpg-3-8
+      label: used-together
+      reason: 'When to cardiovert: VT from moderate compromise, and torsades; SVT, AF and flutter only when severely compromised'
+      words:
+        - {
+            in: cpg-3-8,
+            text: 'If the patient is moderately compromised or is severely compromised',
+          }
+        - { in: cpg-3-8, text: 'If torsades de pointes is present or has occurred' }
+        - { in: cpg-3-9, text: 'If the patient is severely compromised' }
+      closeCall: '3.8, 3.9, 3.10 and 3.19 all send you here and 3.11 holds no indication; one tile, VT, chosen as the rhythm cardioverted at the lowest grade, with the others named in the reason. The alternative is all four'
+    - to: cpg-3-14
+      label: can-look-like-this
+      reason: 'Same pads and maximum joules: synchronised with a pulse here; in arrest, single shocks with compressions straight after'
+      words:
+        - { in: cpg-3-11, text: 'Select synchronised mode' }
+        - {
+            in: cpg-3-14,
+            text: 'Defibrillate immediately if the cardiac rhythm is VF or VT using a single shock and immediately recommence chest compressions',
+          }
+      clinicalKnowledge: true
+      closeCall: '3.11 names no differential; mixing synchronised and unsynchronised shocks is clinical knowledge (principle 4, RL-AF)'
+    - to: cpg-3-12
+      label: similar
+      reason: "Same anterior/posterior pads and detection symbols on most QRS, but 3.12's pacing runs in demand mode at 70/min"
+      words:
+        - { in: cpg-3-11, text: 'Confirm there are detection symbols with most QRS complexes' }
+        - {
+            in: cpg-3-12,
+            text: 'Confirm pacing is in demand mode and that there are detection symbols with most QRS complexes',
+          }
+  medicines: []
+  notes:
+    - "3.11 names no medicine: dissociation is 1.27's general sequence, so ketamine is left to the 1.27 tile (RL-AK)"
+  leftOut:
+    - to: cpg-3-9
+      why: 'Sends you here only when severely compromised; named in the 3.8 tile, and its own list carries 3.11'
+      closeCall: true
+    - to: cpg-3-10
+      why: 'As 3.9'
+      closeCall: true
+    - to: cpg-3-19
+      why: 'As 3.9'
+      closeCall: true
+    - to: cpg-3-7
+      why: 'The grades decide when, but through each rhythm guideline'
+  cutFirst: [cpg-3-12, cpg-3-14]
+
+cpg-3-12: # 3.12 Bradycardia
+  batch: 1
+  tiles:
+    - to: cpg-3-7
+      label: used-together
+      reason: "Treated only below 40/min with moderate or severe compromise: 3.7's prolonged capillary refill, hypotension or altered consciousness"
+      words:
+        - {
+            in: cpg-3-12,
+            text: 'Initiate treatment if the heart rate is less than 40/minute and there is moderate or severe cardiovascular compromise',
+          }
+        - { in: cpg-3-7, text: 'Normal blood pressure with a prolonged capillary refill time' }
+    - to: cpg-3-17
+      label: used-together
+      reason: '3.12 sends hyperkalaemia there: calcium chloride and bicarbonate first, then adrenaline, which works better than pacing'
+      words:
+        - {
+            in: cpg-3-12,
+            text: 'Refer to the relevant guideline if the bradycardia is suspected to be secondary to another clinical condition (for example, hyperkalaemia)',
+          }
+        - {
+            in: cpg-3-17,
+            text: 'the heart rate is usually more likely to respond to an adrenaline infusion than to pacing',
+          }
+    - to: cpg-3-2
+      label: used-together
+      reason: 'Ischaemia is the commonest cause, inferior most of all; 3.2 adds a V4R ECG and ICP/CCP backup for any bradydysrhythmia'
+      words:
+        - {
+            in: cpg-3-12,
+            text: 'Inferior myocardial ischaemia is much more likely to involve these nodes',
+          }
+        - {
+            in: cpg-3-2,
+            text: 'Acquire an additional 12 lead ECG using a V4R lead position if an inferior STEMI is suspected',
+          }
+        - { in: cpg-3-2, text: 'Bradydysrhythmia, or' }
+    - to: cpg-1-18
+      label: used-together
+      reason: 'Pacing: 3.12 gives an opiate then ketamine, without doses; 1.18 prefers fentanyl with shock and gives ketamine after enough opiate'
+      words:
+        - { in: cpg-3-12, text: 'Administer an opiate IV and add ketamine IV if required' }
+        - { in: cpg-1-18, text: 'Fentanyl is usually preferred if the patient' }
+        - {
+            in: cpg-1-18,
+            text: 'Prior to the administration of ketamine for analgesia (as opposed to dissociation), a sufficient dose of an opiate should be administered',
+          }
+      closeCall: "3.12 does not say whether its ketamine is for analgesia or dissociation; drafted as 1.18's analgesia because the opiate comes first, and as a gap link because 3.12 gives no doses (principle 3, RL-AE)"
+    - to: cpg-3-11
+      label: similar
+      reason: 'Same anterior/posterior pads and detection symbols on most QRS, but cardioversion is synchronised at maximum joules'
+      words:
+        - {
+            in: cpg-3-12,
+            text: 'Confirm pacing is in demand mode and that there are detection symbols with most QRS complexes',
+          }
+        - { in: cpg-3-11, text: 'Select maximum joules and charge the defibrillator' }
+  medicines:
+    - { page: cpg-14-7 }
+    - { page: cpg-14-3 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-32 }
+    - { page: cpg-14-23 }
+  notGiven:
+    - medicine: cpg-14-15
+      reason: 'for bradycardia from beta-blocker poisoning: it rarely gives a sustained heart rate rise on top of high-dose adrenaline and needs much higher doses than ambulances carry'
+      words:
+        - {
+            in: cpg-3-12,
+            text: 'Glucagon has no role in the out-of-hospital treatment of poisoning from beta-blockers',
+          }
+        - { in: cpg-3-12, text: 'requires much higher doses than carried by ambulance personnel' }
+  reversal:
+    medicine: cpg-14-33
+    reason: "If opiates cause too much effect: Naloxone (14.33's indication; 3.12 never mentions it, RL-AP)"
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - "Fentanyl and Morphine are chips because 3.12 says 'an opiate IV' without naming one; close call, they are the two IV opiates in 1.18 (principle 7)"
+    - '0.9% sodium chloride is a chip as the bag the 1:1,000,000 adrenaline is given in; close call (RL-AH)'
+    - 'Atropine is "consider", particularly for narrow complex bradycardia; it is a chip with no line'
+  leftOut:
+    - to: cpg-5-5
+      why: '3.12 holds beta-blocker poisoning itself (high-dose adrenaline, seek advice, no glucagon); the owner cut the link the other way (RL-AI)'
+    - to: cpg-5-7
+      why: 'Organophosphate bradycardia gets 1.2 mg atropine every five minutes until atropinised, a good contrast with 0.6 mg, but 3.12 does not name it (principle 4)'
+      closeCall: true
+    - to: cpg-11-4
+      why: 'Hypothermic bradycardia may not respond to pacing, but 3.12 does not name hypothermia (principle 4)'
+      closeCall: true
+    - to: cpg-3-14
+      why: "'Exclude bradycardia which can look like asystole' is a passing warning, the worked example's own case (principle 4)"
+    - to: cpg-3-13
+      why: "Sends a primary dysrhythmia here; its adrenaline for 'hypotensive and bradycardic' is for shock. The link belongs on 3.13's list"
+    - to: cpg-3-15
+      why: 'Holds its own adrenaline for a patient hypotensive and bradycardic after ROSC'
+    - to: cpg-7-1
+      why: '3.12 is for adults and states the rule for children: treat hypoxia or hypovolaemia first'
+    - to: cpg-13-8
+      why: 'Fainting with a brief bradycardia is not named by 3.12 (principle 4)'
+    - to: cpg-1-12
+      why: '3.12 holds its own helicopter criteria'
+  cutFirst: [cpg-3-11, cpg-1-18]
+
+cpg-3-15: # 3.15 Treatment following ROSC
+  batch: 1
+  tiles:
+    - to: cpg-9-6
+      label: used-together
+      reason: '3.15 sends a ventilated patient there: fentanyl-ketamine sedation and rocuronium, once ROSC is sustained, at lower doses if unstable'
+      words:
+        - { in: cpg-3-15, text: "using the 'post intubation' guideline" }
+        - { in: cpg-9-6, text: 'this guideline should only be used if sustained ROSC occurs' }
+        - {
+            in: cpg-9-6,
+            text: 'Use doses at the lower end of the described ranges if the patient is small, frail, or cardiovascularly unstable',
+          }
+    - to: cpg-3-3
+      label: used-together
+      reason: 'ST elevation for 20-30 minutes after ROSC is not STEMI unless diagnosed before; repeat the ECG at 10 minutes before choosing PCI'
+      words:
+        - {
+            in: cpg-3-15,
+            text: 'Transport to a hospital with PCI facilities if the patient has STEMI',
+          }
+        - {
+            in: cpg-3-3,
+            text: 'ST elevation post cardiac arrest should not be immediately treated as STEMI',
+          }
+        - {
+            in: cpg-3-3,
+            text: 'Consider delaying or repeating the 12 lead ECG 10 minutes following ROSC',
+          }
+    - to: cpg-9-3
+      label: used-together
+      reason: "'Backup for RSI if indicated': 9.3 says ROSC after a prolonged arrest usually shifts RSI out of hospital"
+      words:
+        - { in: cpg-3-15, text: 'Backup for RSI called for if indicated' }
+        - {
+            in: cpg-9-3,
+            text: 'for example ROSC following prolonged cardiac arrest, the balance of risk usually shifts toward RSI occurring out of hospital',
+          }
+    - to: cpg-3-14
+      label: used-together
+      reason: "The patient is 'quite unstable' early and may re-arrest; 3.14 also says to rule out hypoglycaemia after ROSC"
+      words:
+        - { in: cpg-3-15, text: "the patient's physiological state is often quite unstable" }
+        - { in: cpg-3-14, text: 'Hypoglycaemia should be ruled out following ROSC' }
+    - to: cpg-7-2
+      label: used-together
+      reason: "3.15 sends a child's metaraminol and adrenaline boluses there: use the 'not cardiac arrest' adrenaline row, not the arrest dose"
+      words:
+        - {
+            in: cpg-3-15,
+            text: 'Administer a bolus of metaraminol IV (see the paediatric drug dose tables)',
+          }
+        - { in: cpg-7-2, text: 'Adrenaline IV (not cardiac arrest)' }
+    - to: cpg-11-4
+      label: used-together
+      reason: '3.15 warms only after hypothermic arrest; 11.4 holds how, and gives IV fluid only in clear severe hypovolaemic shock'
+      words:
+        - {
+            in: cpg-3-15,
+            text: 'There is no role for active warming unless the patient has had a cardiac arrest secondary to hypothermia',
+          }
+        - {
+            in: cpg-11-4,
+            text: 'avoid IV fluid administration unless signs of severe hypovolaemic shock are clearly present',
+          }
+      closeCall: "Rare, but only 11.4 holds the warming, and its fluid rule changes 3.15's 500 ml (principle 2); 3.15 names hypothermia only in passing"
+  medicines:
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-28 }
+    - { page: cpg-14-3 }
+  notGiven:
+    - medicine: cpg-14-33
+      reason: "after ROSC from opiate arrest: it may be associated with seizures, hypertension, pulmonary oedema or severe agitation (3.14's words, also 14.33; RL-AJ)"
+      words:
+        - {
+            in: cpg-3-14,
+            text: 'If ROSC occurs, naloxone should still not be administered because it may be associated with seizures, hypertension, pulmonary oedema or severe agitation',
+          }
+  notes:
+    - "Sedation and rocuronium are 9.6's general sequence for any intubated patient, left to its tile (RL-AK)"
+    - '3.15 never names oxygen, so it is not a chip; ventilation is to an ETCO2 target'
+    - '3.3 is a gap link: 3.15 says to treat STEMI by the appropriate guideline but never warns about post-arrest ST elevation (principle 3, RL-AE)'
+  leftOut:
+    - to: cpg-3-17
+      why: "Hyperkalaemic arrest reaches 3.17 from 3.14, and 3.17 holds its own ROSC care ('as per severe ECG changes')"
+      closeCall: true
+    - to: cpg-11-3
+      why: "3.15's 'no active cooling unless hyperthermia' is the rule that matters; 11.3 holds no post-arrest care and 3.14 has no hyperthermic arrest"
+      closeCall: true
+    - to: cpg-3-13
+      why: 'Similar (500 ml, metaraminol, then adrenaline to a systolic of 100), but 3.15 holds its own sequence (principle 5)'
+      closeCall: true
+    - to: cpg-3-16
+      why: 'With 3.4: 3.3 decides whether it is STEMI; the pathways hold tenecteplase during arrest, not after ROSC'
+    - to: cpg-3-4
+      why: 'As 3.16'
+    - to: cpg-9-7
+      why: '9.6 sends you there; 3.15 states its own ETCO2 target'
+    - to: cpg-5-3
+      why: "The checklist's glucose; the 3.14 tile names the rule"
+    - to: cpg-1-16
+      why: 'PEEP after ROSC is "not an immediate priority"'
+    - to: cpg-3-12
+      why: '3.15 holds its own adrenaline for a patient hypotensive and bradycardic'
+    - to: cpg-1-23
+      why: 'Names post cardiac arrest only as an example'
+    - to: cpg-1-12
+      why: '3.15 holds its own helicopter criteria'
+  cutFirst: [cpg-11-4, cpg-9-3]
+
+cpg-3-17: # 3.17 Hyperkalaemia
+  batch: 1
+  tiles:
+    - to: cpg-3-14
+      label: used-together
+      reason: "In arrest, calcium and bicarbonate as boluses 'in addition to usual resuscitation'; 3.14 holds that and sends hyperkalaemic arrest here"
+      words:
+        - {
+            in: cpg-3-17,
+            text: 'Provide the following treatments in addition to usual resuscitation',
+          }
+        - { in: cpg-3-14, text: 'Cardiac arrest secondary to hyperkalaemia' }
+    - to: cpg-12-11
+      label: used-together
+      reason: "Most are on dialysis: 12.11 keeps IV access off a fistula arm unless life-threatening, and clears a dialysis line's anticoagulant"
+      words:
+        - {
+            in: cpg-3-17,
+            text: 'The most common cause is end stage renal failure, particularly if the patient is on dialysis',
+          }
+        - { in: cpg-12-11, text: 'Do not gain IV access in the same limb as a fistula' }
+        - {
+            in: cpg-12-11,
+            text: '5 ml of blood should be withdrawn and discarded to remove the anticoagulant before using the line',
+          }
+      closeCall: '3.17 never mentions it: a gap link (principle 3, RL-AE), because nearly every IV medicine here goes into a dialysis patient'
+    - to: cpg-4-5
+      label: can-look-like-this
+      reason: 'Same three medicines, reordered: 4.5 preloads 2 L, gives salbutamol before release, then bicarbonate before calcium'
+      words:
+        - {
+            in: cpg-3-17,
+            text: "Move to the 'crush injury' guideline if the patient has crush injury",
+          }
+        - {
+            in: cpg-4-5,
+            text: 'Administer continuous nebulised salbutamol approximately ten minutes prior to release of the weight',
+          }
+        - {
+            in: cpg-4-5,
+            text: 'Administer 100 ml of 8.4% sodium bicarbonate IV over one minute, and',
+          }
+      closeCall: '3.17 sends crush there, so Used together fits too; Can look like this chosen because the learning point is the same medicines in another order and timing (principle 4, RL-AN)'
+    - to: cpg-3-12
+      label: can-look-like-this
+      reason: 'Bradycardia here gets calcium and bicarbonate, then adrenaline, which beats pacing; 3.12 starts with atropine and ends in pacing'
+      words:
+        - {
+            in: cpg-3-17,
+            text: 'the heart rate is usually more likely to respond to an adrenaline infusion than to pacing',
+          }
+        - { in: cpg-3-12, text: 'Consider administering 0.6 mg of atropine IV' }
+    - to: cpg-6-2
+      label: can-look-like-this
+      reason: 'Poor perfusion without bradycardia is from sepsis or hypovolaemia, not potassium; 6.2 gives 1-2 litres and metaraminol'
+      words:
+        - {
+            in: cpg-3-17,
+            text: 'this is likely to be due to hypovolaemia and/or sepsis, rather than hyperkalaemia',
+          }
+        - {
+            in: cpg-6-2,
+            text: 'Administer metaraminol IV if the systolic blood pressure is less than 100 mmHg',
+          }
+      closeCall: '3.17 names hypovolaemia as well; sepsis drafted as the alternative that 3.17 also names as a cause (metabolic acidosis), and 3.17 already gives its own 500 ml for hypovolaemia (principle 4, RL-AF)'
+  medicines:
+    - { page: cpg-14-42 }
+    - { page: cpg-14-8 }
+    - { page: cpg-14-43 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-3 }
+  notes:
+    - 'No medicines are given without ECG changes, so they are withheld only in some situations and stay chips with no line (principle 7)'
+    - '0.9% sodium chloride is both the flush that stops calcium and bicarbonate precipitating and 500 ml for hypovolaemia'
+  leftOut:
+    - to: cpg-3-8
+      why: '3.17 says a fast rise may cause VT or VF, but gives no different treatment for them (principle 4)'
+      closeCall: true
+    - to: cpg-12-13
+      why: 'Named with sepsis, but 3.17 gives its own 500 ml for hypovolaemia (see the 6.2 tile)'
+      closeCall: true
+    - to: cpg-3-3
+      why: "Lists hyperkalaemia among causes of ST elevation; 3.17 never names STEMI, so the link belongs on 3.3's list"
+      closeCall: true
+    - to: cpg-12-16
+      why: "Sends suspected hyperkalaemia here; the link belongs on 12.16's list"
+    - to: cpg-11-3
+      why: "Names hyperkalaemia as a complication; the link belongs on 11.3's list"
+    - to: cpg-5-2
+      why: 'Very severe DKA is named as a cause, but 5.2 holds no potassium care'
+    - to: cpg-5-5
+      why: 'Named only as an example of what caused the immobility'
+    - to: cpg-7-2
+      why: 'Under 12s: seek clinical advice; 3.17 sends no dose there'
+    - to: cpg-1-12
+      why: '3.17 holds its own helicopter criteria'
+  cutFirst: [cpg-6-2, cpg-12-11]

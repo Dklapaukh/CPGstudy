@@ -30,6 +30,8 @@ export const practiceLevelLineOverrides = {
   // An eclamptic seizure is a seizure, so 1.1's Paramedic midazolam rows (IM and IV, seizures
   // only) cover it; the title lacks the word "seizures" (owner, 14 Dec 2026, plan 8.3 Option A).
   'cpg-14-31|dose-cpg-8-4': [{ lineStart: '', levels: ['Paramedic', 'ICP', 'CCP'] }],
+  // Fentanyl for a patient who is intubated, which 1.1 gives only these levels (T2, 23 Dec 2026).
+  'cpg-14-13|dose-iv-for-sedation-post-int': [{ lineStart: '', levels: ['ICP', 'CCP'] }],
   // About adding an IV dose to an IM dose, so not for a level with IM only.
   'cpg-14-35|dose-1': [
     { lineStart: 'One IV dose may be administered', levels: ['Paramedic', 'ICP', 'CCP'] },

@@ -1,10 +1,11 @@
 /*
  * The app's own "are you sure?" box (UR-M), in place of the phone's plain confirm: a dialog in
  * the middle of the screen with the question, a filled safe button and the other choice in red
- * text. Shared by the study app, the mentoring page and the staff pages (all load app.css).
- * Depends on logic.js (escapeHtml).
+ * text. Shared by the study app and the staff pages (all load app.css).
+ * Depends on logic.js (escapeHtml) and screenTrail.js.
  */
 import { escapeHtml } from './logic.js';
+import { openLayer, closeLayer } from './screenTrail.js';
 
 const DIALOG_CLASS = 'ask-first';
 
@@ -40,8 +41,9 @@ export function askFirst(texts) {
   dialog.innerHTML = askFirstHtml(texts);
   document.body.append(dialog);
   return new Promise((resolve) => {
-    const finish = (answer) => {
+    const finish = async (answer) => {
       dialog.remove();
+      await closeLayer(DIALOG_CLASS); // its history step goes before what the answer does next
       resolve(answer);
     };
     dialog.addEventListener('click', (event) => {
@@ -53,8 +55,9 @@ export function askFirst(texts) {
     });
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
-      finish(false); // Escape or the phone's back gesture keeps things as they are
+      finish(false); // Escape keeps things as they are
     });
     openDialog(dialog);
+    openLayer(DIALOG_CLASS, () => finish(false)); // the phone's Back keeps things as they are
   });
 }

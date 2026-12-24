@@ -3,12 +3,14 @@
  * then the status buttons and notes, then the review queue and related guidelines.
  * Drawn from the state. Depends on state.js, guidelines.js, logic.js, comments.js, templates.js.
  */
-import { scenarioById } from './scenarioView.js';
-import { state, saveSession } from '../state.js';
+import { scenarioById, scenariosForGuideline } from './scenarioView.js';
+import { state } from '../state.js';
+import { saveEntry } from '../entryStore.js';
+import { isPhoneFull } from '../phoneStorage.js';
 import { guidelines } from '../guidelines.js';
-import { getStatus, escapeHtml, formatUpdatedDate, nextTimestamp, markedTime } from '../logic.js';
+import { getStatus, escapeHtml, formatUpdatedDate, markedTime } from '../logic.js';
 import { notesHaveComment } from '../comments.js';
-import { scheduleSync, updateSyncStatus } from '../sync.js';
+import { updateSyncStatus } from '../sync.js';
 import { bodyHtml, aiNoticeHtml, quizIconHtml } from './templates.js';
 import { reviewPanelsHtml, refreshQueueViews } from './queueView.js';
 import { quizzedGuidelines } from '../guidelineQuizState.js';
@@ -26,8 +28,10 @@ import {
   TAB,
   ACTIVITY_FAMILY,
   ALL_PRACTICE_LEVELS,
+  SCENARIO_LINKS_SHOWN,
 } from '../constants.js';
 import { tabBarHtml } from './tabBar.js';
+import { scenarioHref, foldHtml } from './scenarioMarkup.js';
 
 const app = document.getElementById('app');
 const byId = (id) => document.getElementById(id);
@@ -100,6 +104,29 @@ function quizLinkHtml(guidelineId) {
     <span class="quiz-link__arrow" aria-hidden="true">›</span></button>`;
 }
 
+/** One verbal scenario as a card in the scenarios' colour, opening it (AC-F). */
+const scenarioLinkHtml = (scenario) =>
+  `<a class="quiz-link quiz-link--bottom family--${ACTIVITY_FAMILY.SCENARIOS}"
+    href="${scenarioHref(scenario)}">${quizIconHtml('pulse')}<span class="activity-row__text"><b>${escapeHtml(
+      scenario.title,
+    )}</b><small>Verbal scenario</small></span>
+    <span class="quiz-link__arrow" aria-hidden="true">›</span></a>`;
+
+/**
+ * The verbal scenarios that use this guideline (AC-F), below "Quiz this guideline": the first
+ * SCENARIO_LINKS_SHOWN as cards, any others folded under "n more". Nothing when none uses it.
+ */
+function scenarioLinksHtml(guidelineId) {
+  const found = scenariosForGuideline(guidelineId);
+  if (!found.length) return '';
+  const shown = found.slice(0, SCENARIO_LINKS_SHOWN).map(scenarioLinkHtml).join('');
+  const rest = found.slice(SCENARIO_LINKS_SHOWN);
+  const more = rest.length
+    ? foldHtml(`${rest.length} more`, rest.map(scenarioLinkHtml).join(''), false)
+    : '';
+  return `<h2 class="scenario-links__title">Verbal scenarios with this guideline</h2>${shown}${more}`;
+}
+
 /**
  * When the chosen practice level misses some of a medicine's cards, what the "Test this
  * medicine" card opens instead of the test (MT-I, MT-J): how many the level has, then one
@@ -110,8 +137,8 @@ function testOfferHtml(guideline, offer) {
   const name = escapeHtml(guideline.t);
   const line =
     offer.own === 0
-      ? `Your practice level (${level}) has no ${name} cards.`
-      : `Your practice level (${level}) has ${offer.own} of the ${offer.all} ${name} cards.`;
+      ? `The ATP you’re studying to (${level}) has no ${name} cards.`
+      : `The ATP you’re studying to (${level}) has ${offer.own} of the ${offer.all} ${name} cards.`;
   const own = offer.options.find((option) => option.isOwn) || offer.options[0];
   return `<div class="test-offer family--${ACTIVITY_FAMILY.MEDICINES}" id="test-offer" hidden>
     <p>${line} Choose a level to test:</p>
@@ -134,8 +161,8 @@ function levelAskHtml() {
     )
     .join('');
   return `<div class="test-offer family--${ACTIVITY_FAMILY.MEDICINES}" id="test-offer" hidden>
-    <p>What is your practice level (ATP)? It is kept for the Medicines quiz and tests, and you can
-    change it in Settings.</p>${buttons}</div>`;
+    <p>What ATP are you studying to? It is kept for the Medicines quiz, the tests and the Skills
+    log, and you can change it in Settings.</p>${buttons}</div>`;
 }
 
 /**
@@ -186,7 +213,7 @@ function neighbourLinkHtml(guideline, isNext) {
 function backLinkHtml(guidelineId) {
   const scenario = state.scenarioReturn && scenarioById(state.scenarioReturn);
   if (scenario && scenario.guidelines.includes(guidelineId)) {
-    return `<a class="back-link" href="#${SCENARIO_HASH_PREFIX}${escapeHtml(scenario.id)}">‹ Back to scenario: ${escapeHtml(scenario.title)}</a>`;
+    return `<a class="back-link" href="#${SCENARIO_HASH_PREFIX}${escapeHtml(scenario.id)}">‹ Back to verbal scenario: ${escapeHtml(scenario.title)}</a>`;
   }
   return '<a class="back-link" href="#">‹ All guidelines</a>';
 }
@@ -211,7 +238,7 @@ function progressSectionHtml(guideline, status) {
           placeholder="Notes for this guideline (what you covered, what to revisit)"
           >${escapeHtml(notes)}</textarea>
         <div class="save-hint"${notes ? '' : ' hidden'}><span id="updated-date">${updated}</span><span class="sync-status" hidden></span></div></div>
-      ${quizLinkHtml(guideline.id)}${testLinkHtml(guideline)}</section>`;
+      ${quizLinkHtml(guideline.id)}${testLinkHtml(guideline)}${scenarioLinksHtml(guideline.id)}</section>`;
 }
 
 /** Draws the guideline at `index` in the guideline list. */
@@ -275,12 +302,8 @@ export function showSearchMatch(searchText) {
  */
 export function recordEdit(status, notes) {
   const id = state.currentGuideline.id;
-  const previous = state.entries[id];
-  const timestamp = nextTimestamp(previous ? previous.t : 0, Date.now());
-  state.entries[id] = { s: status, n: notes, t: timestamp };
-  state.pendingChanges[id] = { s: status, n: notes, t: timestamp };
-  saveSession();
-  byId('updated-date').textContent = state.storageBlocked
+  const timestamp = saveEntry(id, notes, status).t;
+  byId('updated-date').textContent = isPhoneFull()
     ? MESSAGES.SAVE_FAILED
     : `Updated ${formatUpdatedDate(timestamp)}`;
   // "Saved" shows only once something on this guideline was changed, not on every visit, and
@@ -288,7 +311,6 @@ export function recordEdit(status, notes) {
   app.querySelector('.save-hint .sync-status').hidden = false;
   app.querySelector('.save-hint').hidden = !notes;
   updateSyncStatus();
-  scheduleSync();
 }
 
 /** Shows which status button is selected and when the guideline was last marked. */
@@ -315,14 +337,25 @@ export function showNotesArea(isOpen) {
   prompt.hidden = open;
 }
 
+// While a word is being composed (predictive text), the box must not be changed.
+let isComposing = false;
+document.addEventListener('compositionstart', () => (isComposing = true));
+document.addEventListener('compositionend', () => (isComposing = false));
+
 /** Re-reads the open guideline from the state after new data arrived from the server. */
 export function refreshDetailFromState() {
   const entry = state.entries[state.currentGuideline.id] || {};
   showSelectedStatus(entry.s || STATUS.INCOMPLETE);
   const notes = byId('notes-input');
-  // Never overwrite notes the person is typing right now.
-  if (notes && document.activeElement !== notes) {
+  const isWriting = document.activeElement === notes;
+  if (notes && !(isWriting && isComposing) && notes.value !== (entry.n || '')) {
+    // Every letter is saved as it is typed, so what the state has includes them. The box is brought
+    // up to date even with the cursor in it, or the next letter would undo the other phone's (T11).
+    const { selectionStart, selectionEnd } = notes;
     notes.value = entry.n || '';
+    if (isWriting) notes.setSelectionRange(selectionStart, selectionEnd);
+  }
+  if (notes && !isWriting) {
     showNotesArea(false);
     app.querySelector('.save-hint').hidden = !notes.value;
   }

@@ -16,7 +16,7 @@
   --colour-accent-text: #0b7a5a;
   /* Ring arcs are graphics, not text, so they can be brighter (3:1 is enough). */
   --colour-ring-complete: #17a673;
-  --colour-ring-review: #f59e0b;
+  --colour-ring-review: #c27803;
   /* Cards and pills: no border, a soft shadow. The dark theme swaps the shadow for a line. */
   --pill-border: transparent;
   --shadow-card: 0 1px 3px rgba(13, 40, 30, 0.06), 0 6px 16px rgba(13, 40, 30, 0.05);
@@ -31,6 +31,9 @@
   --colour-danger-text: #b3261e;
   /* Right answers stay the app's green inside every activity family's screens (NV-Q). Set on
      the root, so a family's own green below does not change them. */
+  /* The green (or a family's colour) as a line, bar or mark: at least 3:1 on the card, which the
+     filled green is not in the dark (F18). Never under white text. */
+  --colour-green-line: var(--colour-green);
   --colour-right: var(--colour-green);
   --colour-right-soft: var(--colour-green-soft);
   /* Activity families (NV-Q): medicines purple, guidelines blue, scenarios orange. The strong
@@ -77,6 +80,46 @@ html {
 :root[data-text-size='large'] {
   font-size: 115%;
 }
+/*
+ * Fonts, kept in the app so no other company sees who opens it (F9). A phone downloads only those
+ * it uses: "latin-ext" holds macrons. Licence: fonts/LICENSE.txt.
+ */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* Font (Settings > Appearance). */
 :root {
   --font-phone: system-ui, -apple-system, Roboto, 'Helvetica Neue', 'Segoe UI', sans-serif;
@@ -111,7 +154,8 @@ button,
 .streak-button,
 .tab-bar__tab,
 .quiz-link-button,
-.rating-pill {
+.rating-pill,
+a.medicine-chip {
   transition: transform var(--motion-press) var(--motion-ease);
 }
 button:not(:disabled):active,
@@ -122,7 +166,8 @@ button:not(:disabled):active,
 .streak-button:active,
 .tab-bar__tab:active,
 .quiz-link-button:active,
-.rating-pill:active {
+.rating-pill:active,
+a.medicine-chip:active {
   transform: scale(var(--press-scale));
 }
 /* Shared everyday movements: a small grow-and-settle, and arriving from just above. */
@@ -156,6 +201,17 @@ h1 {
   max-width: 44rem;
   margin: 0 auto;
   padding: 0 0 4rem;
+}
+/* The mentoring space sets its own width and foot (mentoring.css), for its wide-screen side list. */
+.app-container:has(.ms-page) {
+  max-width: none;
+  padding: 0;
+}
+/* Its printed summary (MS-AE) is the summary alone. */
+@media print {
+  body:has(.ms-page) :is(.report-footer, .update-banner) {
+    display: none;
+  }
 }
 .page-padding {
   padding: 0 0.8rem;
@@ -271,7 +327,7 @@ a.switch-button {
 }
 .completion-ring__tick {
   fill: none;
-  stroke: var(--colour-green);
+  stroke: var(--colour-green-line);
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -433,7 +489,7 @@ select.text-input {
   align-items: center;
   gap: 0.4rem;
 }
-/* Settings: a round cog button to the right of Switch tracker, matching its pill border. */
+/* Settings: the cog alone on the background, with room around it to tap. */
 .settings-button {
   flex: none;
   display: inline-flex;
@@ -441,16 +497,13 @@ select.text-input {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--header-border);
   border-radius: 50%;
-  background: var(--header-control);
-  box-shadow: var(--shadow-card);
   color: var(--header-text);
   text-decoration: none;
 }
 .settings-button svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 /* Home top bar: the title on the left, the streak and Settings buttons on the right. */
 .home-header .top-bar {
@@ -676,6 +729,18 @@ body:has(.tab-bar) {
   background: var(--colour-surface);
   box-shadow: var(--shadow-card);
   color: var(--colour-text);
+}
+/* The verbal scenarios that use a guideline, below its quiz card (AC-F). */
+.scenario-links__title {
+  margin: 1.2rem 0 0;
+  font-size: 1.1rem;
+}
+.scenario-links__title ~ .scenario-fold {
+  margin-top: 0.6rem;
+}
+a.quiz-link--bottom {
+  color: inherit;
+  text-decoration: none;
 }
 .quiz-link--bottom .quiz-link__arrow {
   margin-left: auto;
@@ -1157,7 +1222,7 @@ body:has(.tab-bar) {
   margin: 0.4rem 0 0.8rem;
 }
 .wheel__list:focus-visible {
-  outline: 2px solid var(--colour-green);
+  outline: 2px solid var(--colour-green-line);
   outline-offset: 2px;
 }
 .wheel {
@@ -1217,6 +1282,9 @@ body:has(.tab-bar) {
   --colour-green-soft: #16332a;
   --colour-review: #c86a12;
   --colour-control: #262b29;
+  --colour-green-line: #4cc38a;
+  --colour-right: #4cc38a;
+  --colour-wrong: #ff8a80; /* 7.5:1 on the dark card; never under white text */
   --colour-wrong-soft: #3b1f1d;
   --colour-danger-text: #ff8a80; /* 7.5:1 on the dark card */
   --colour-accent-text: #4cc38a;
@@ -1241,7 +1309,7 @@ body:has(.tab-bar) {
   color: #fff;
 }
 :root[data-theme='dark'] .settings-button {
-  color: var(--colour-green);
+  color: var(--colour-green-line);
 }
 :root[data-theme='dark'] .guideline-body {
   background: var(--colour-surface);
@@ -1307,7 +1375,22 @@ body:has(.tab-bar) {
   font-size: 1rem;
   font-weight: 600;
 }
-/* Each section is its own card, 8px apart. */
+/* The Guidelines tab: one full-width list with a divider between sections, no cards (DD-V). */
+.section-list {
+  margin: 0 -0.8rem 1rem; /* out to the screen's edges, past .page-padding */
+  border-block: 1px solid var(--colour-line);
+  background: var(--colour-surface);
+}
+.section-list :is(.best-matches, details.section-group) {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.section-list > :is(.best-matches, details.section-group) + details.section-group {
+  border-top: 1px solid var(--colour-line);
+}
+/* On the staff pages and in a scenario each section is its own card, 8px apart. */
 details.section-group {
   margin: 0 0 0.5rem;
   background: var(--colour-surface);
@@ -1472,6 +1555,33 @@ details.section-group > summary .section-count {
 .status-dot--review {
   background: var(--colour-review);
   border-color: var(--colour-review);
+}
+/* The boxes of the quizzes (DD-S, views/statusMark.js): one to tick, and a tick or cross on a
+   marked answer, which is the size of the words and takes their colour. */
+.mark-box {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--colour-accent-text);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mark-box rect {
+  stroke-width: 1.8;
+}
+.mark-box--empty {
+  color: var(--colour-muted);
+  opacity: 0.7;
+}
+.mark-box--tick,
+.mark-box--cross {
+  width: 1.35em;
+  height: 1.35em;
+  vertical-align: -0.32em;
+  color: inherit;
 }
 .empty-message {
   color: var(--colour-muted);
@@ -2001,7 +2111,7 @@ td.table-cell--coloured {
   color: var(--colour-muted);
 }
 .queue-item__tick {
-  color: var(--colour-green);
+  color: var(--colour-green-line);
   font-weight: 500;
 }
 .queue-remove-button {
@@ -2107,7 +2217,7 @@ td.table-cell--coloured {
   --related-gold: #ffd34d;
   margin-top: 1.6rem;
   padding: 1.1rem 1rem 1rem;
-  border: 4px solid var(--colour-green);
+  border: 4px solid var(--colour-green-line);
   border-radius: 22px;
   background: var(--colour-surface);
   box-shadow: var(--shadow-card);
@@ -2283,6 +2393,107 @@ td.table-cell--coloured {
   font-weight: 600;
   cursor: pointer;
 }
+/*
+ * A reviewed list (feature 35): tiles under their labels, each across the card with its reason,
+ * then the medicines row as small chips and the "Not given here" and reversal lines.
+ */
+.related-group {
+  margin: 1rem 0 0.5rem;
+  color: var(--colour-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.related-panel__hint + .related-group {
+  margin-top: 0.2rem;
+}
+/* One tile per row: the number chip on the left, the title, status and reason beside it. */
+.related-list--reviewed {
+  grid-template-columns: 1fr;
+}
+.related-list--reviewed .related-item__link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  column-gap: 0.75rem;
+  padding-right: 2.8rem;
+}
+.related-list--reviewed .related-chip {
+  grid-row: span 4;
+  width: 2.7rem;
+  height: 2.7rem;
+  font-size: 0.8rem;
+}
+.related-list--reviewed .related-item__link b {
+  margin-top: 0.1rem;
+}
+.related-list--reviewed .related-item .queue-add-button {
+  top: 0.6rem;
+}
+.related-item__why {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.related-item__known {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--colour-muted);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+.related-item--done .related-item__known {
+  color: #fff;
+}
+.related-row {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--colour-line);
+}
+.related-row__heading {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+.medicine-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.medicine-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1.5px solid var(--colour-green-line);
+  border-radius: 999px;
+  color: var(--colour-accent-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.medicine-chip--no-page {
+  border-style: dashed;
+  border-color: var(--colour-line);
+  color: var(--colour-text);
+  font-weight: 500;
+}
+.medicine-chip small {
+  color: var(--colour-muted);
+  font-size: 0.72rem;
+}
+.related-lines {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.related-lines li + li {
+  margin-top: 0.4rem;
+}
 /* The ✓ right after adding, and the home card's count the next time it shows (plan 14
    item 11; the redraw pattern in docs/motion.md). */
 
@@ -2305,6 +2516,18 @@ td.table-cell--coloured {
   font-size: 1rem;
 }
 .update-banner[hidden] {
+  display: none;
+}
+.save-warning {
+  position: sticky;
+  top: 0;
+  z-index: 11;
+  padding: 0.75rem 1rem;
+  background: var(--colour-text);
+  color: var(--colour-background);
+  font-size: 1rem;
+}
+.save-warning[hidden] {
   display: none;
 }
 .update-banner__text {
@@ -2389,6 +2612,10 @@ td.table-cell--coloured {
   color: var(--colour-green);
   font-size: 0.85rem;
   font-weight: 500;
+}
+/* The Skill tracker's page is darker than the others: 5.2:1 there. */
+:root:not([data-theme='dark']) :has(.skills-screen) .feedback-link {
+  color: #0a6a4e;
 }
 
 /* Medicines quiz screen (#quiz) */
@@ -2499,7 +2726,7 @@ td.table-cell--coloured {
 }
 @keyframes mark-pulse {
   from {
-    box-shadow: 0 0 0 0 var(--colour-green);
+    box-shadow: 0 0 0 0 var(--colour-green-line);
   }
   to {
     box-shadow: 0 0 0 8px transparent;
@@ -2525,12 +2752,42 @@ td.table-cell--coloured {
   list-style: none;
 }
 .picker-group__name {
-  margin: 0.9rem 0 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 0.2rem;
+  border-bottom: 1px solid var(--colour-line);
+  color: var(--colour-text);
+  font-size: 0.95rem;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+.picker-group__name::-webkit-details-marker {
+  display: none;
+}
+/* The section's count, then a chevron that turns when the group opens (SK-AH). */
+.picker-group__count {
+  margin-left: auto;
   color: var(--colour-muted);
   font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+}
+.picker-group__name::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.3rem 0 0.1rem;
+  border-right: 2px solid var(--colour-muted);
+  border-top: 2px solid var(--colour-muted);
+  transform: rotate(45deg);
+}
+.picker-group[open] > .picker-group__name::after {
+  transform: rotate(135deg);
+}
+.picker-group[open] > .picker-group__name {
+  color: var(--colour-accent-text);
 }
 .picker-row {
   display: grid;
@@ -2547,6 +2804,10 @@ td.table-cell--coloured {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+/* A row with no guideline number (the skills log's medicines): the text takes the width. */
+.picker-row--plain {
+  grid-template-columns: minmax(0, 1fr);
 }
 .picker-row__number {
   color: var(--colour-accent-text);
@@ -2620,7 +2881,7 @@ td.table-cell--coloured {
 .mastery-row__fill {
   display: block;
   height: 100%;
-  background: var(--colour-green);
+  background: var(--colour-green-line);
   transform: scaleX(var(--progress));
   transform-origin: left;
 }
@@ -2699,7 +2960,7 @@ td.table-cell--coloured {
 .quiz-progress__fill {
   display: block;
   height: 100%;
-  background: var(--colour-green);
+  background: var(--colour-green-line);
   transform: scaleX(var(--progress));
   transform-origin: left;
   animation: progress-fill var(--motion-settle) var(--motion-ease);
@@ -2715,17 +2976,6 @@ td.table-cell--coloured {
   line-height: 1.35;
 }
 .quiz-start-button,
-.quiz-show-button {
-  width: 100%;
-  min-height: 48px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--colour-green);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-}
 .quiz-end-button {
   width: 100%;
   margin-top: 1.5rem;
@@ -2739,6 +2989,7 @@ td.table-cell--coloured {
 }
 /* "End now?" in place of a round's End button (NV-M): Keep going is the filled, safe choice. */
 .end-question {
+  scroll-margin: 1rem 0 calc(var(--line-strip, 0px) + 1rem); /* clear of the guideline's line */
   margin-top: 1.5rem;
   padding: 0.75rem;
   border: 1px solid var(--colour-line);
@@ -2883,7 +3134,7 @@ td.table-cell--coloured {
 .order-situation {
   margin: -0.4rem 0 0.8rem;
   padding: 0.5rem 0.7rem;
-  border-left: 4px solid var(--colour-green);
+  border-left: 4px solid var(--colour-green-line);
   background: var(--colour-green-soft);
   font-weight: 500;
 }
@@ -3020,7 +3271,7 @@ td.table-cell--coloured {
 }
 .order-list--target {
   border-radius: 12px;
-  outline: 2px solid var(--colour-green);
+  outline: 2px solid var(--colour-green-line);
   outline-offset: 4px;
 }
 @keyframes card-lift {
@@ -3031,7 +3282,7 @@ td.table-cell--coloured {
 }
 .order-gap {
   margin-bottom: 0.5rem;
-  border: 2px dashed var(--colour-green);
+  border: 2px dashed var(--colour-green-line);
   border-radius: 12px;
   list-style: none;
 }
@@ -3092,7 +3343,10 @@ td.table-cell--coloured {
   height: 9rem;
   margin: 1.2rem auto 0.6rem;
   border-radius: 50%;
-  background: conic-gradient(var(--colour-green) calc(var(--score) * 1%), var(--colour-control) 0);
+  background: conic-gradient(
+    var(--colour-green-line) calc(var(--score) * 1%),
+    var(--colour-control) 0
+  );
   counter-reset: score var(--score);
   animation:
     score-count 1.2s ease-out,
@@ -3166,6 +3420,261 @@ td.table-cell--coloured {
 .choice-button--wrong {
   border-color: var(--colour-wrong);
   background: var(--colour-wrong-soft);
+}
+/* The guideline's line after an answer (DD-N, views/lineSheet.js): a strip at the foot of the
+   screen that rises into the guideline's page. --line-y follows a finger. */
+:root {
+  --line-strip: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  --line-strip-colour: #fff0a8; /* a highlighter: the text on it is 15:1 */
+  --line-mark-colour: #fff0a8;
+}
+:root[data-theme='dark'] {
+  --line-strip-colour: #574a08; /* 7.5:1 */
+  --line-mark-colour: #574a08;
+}
+.line-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  display: flex;
+  flex-direction: column;
+  max-width: 44rem;
+  margin: 0 auto;
+  background: var(--colour-surface);
+  transform: translateY(calc(100% - var(--line-strip)));
+  transition: transform var(--motion-settle) var(--motion-ease);
+}
+.line-sheet--open {
+  transform: none;
+}
+.line-sheet--dragging {
+  transform: translateY(var(--line-y));
+  transition: none;
+}
+.marks--just-shown ~ .line-sheet {
+  animation: line-sheet-in var(--motion-settle) var(--motion-ease) backwards;
+}
+@keyframes line-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+body:has(.line-sheet) {
+  padding-bottom: var(--line-strip);
+}
+body:has(.line-sheet--open) {
+  overflow: hidden;
+}
+.line-sheet__grip {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 100%;
+  height: var(--line-strip);
+  padding: 1rem 1rem 0;
+  border: 0;
+  border-top: 5px solid var(--header-colour);
+  background: var(--line-strip-colour);
+  color: var(--colour-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: none;
+}
+button.line-sheet__grip:active {
+  transform: none; /* it moves with the finger instead of shrinking */
+}
+.line-sheet__grip::before {
+  content: '';
+  position: absolute;
+  top: 0.4rem;
+  left: calc(50% - 1.4rem);
+  width: 2.8rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.55;
+}
+.line-sheet__peek small {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.line-sheet__peek b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.line-sheet__back {
+  display: none;
+  font-weight: 700;
+}
+.line-sheet--open .line-sheet__grip {
+  height: auto;
+  min-height: calc(3.4rem + env(safe-area-inset-top, 0px));
+  padding: calc(1.1rem + env(safe-area-inset-top, 0px)) 1rem 0.6rem;
+}
+.line-sheet--open .line-sheet__grip::before {
+  top: calc(0.4rem + env(safe-area-inset-top, 0px));
+}
+.line-sheet--open .line-sheet__peek {
+  display: none;
+}
+.line-sheet--open .line-sheet__back {
+  display: block;
+}
+.line-sheet__page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.line-sheet__line {
+  background: var(--line-mark-colour);
+  border-radius: 6px;
+}
+/* Push the land up to say how sure you are (DD-J, DD-Q; views/pushPad.js). A finger on it pushes, so
+   it does not scroll the page. */
+.push-pad {
+  --push-ink: #101513;
+  --push-sky: #f6e0a0;
+  --push-ground: #14442e;
+  --push-hills-far: #a9c4c4;
+  --push-hills-near: #bfa557;
+  max-width: 28rem;
+  margin: 0.8rem auto 0;
+  border: 1px solid var(--colour-line);
+  border-radius: 14px;
+  background: var(--push-ground);
+  color: #fff;
+  overflow: hidden;
+}
+:root[data-theme='dark'] .push-pad {
+  --push-ink: #eef3f0;
+  --push-sky: #0b1a24;
+  --push-hills-far: #254045;
+  --push-hills-near: #3d3823;
+}
+.push-pad[data-push] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.push-drawing {
+  display: block;
+  width: 100%;
+  background: var(--push-ground);
+}
+.push-hill {
+  fill: var(--colour-green); /* the activity family's colour */
+}
+.push-ground {
+  fill: var(--push-ground);
+}
+.push-sky {
+  fill: var(--push-sky);
+}
+.push-hills--far {
+  fill: var(--push-hills-far);
+}
+.push-hills--near {
+  fill: var(--push-hills-near);
+}
+.push-hill__shade {
+  fill: rgba(0, 0, 0, 0.2);
+}
+/* The lines to push past: dashed, and solid once passed. */
+.push-line {
+  fill: var(--push-ink);
+  stroke: var(--push-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+.push-line text {
+  stroke: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+.push-line--passed {
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.push-line--passed text {
+  font-weight: 800;
+}
+/* The keyboard's and screen reader's buttons: a tap can't reach them (DD-Z), and they show only while
+   the keyboard is on one. */
+.push-buttons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.push-buttons:not(:has(:focus-visible)) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.push-button {
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.push-button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -4px;
+}
+.push-tip {
+  min-height: 3em;
+  margin: 0.6rem auto;
+  color: var(--colour-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.push-said {
+  margin: 0.8rem 0 0;
+  text-align: center;
+}
+.push-pad .push-said {
+  margin: 0;
+  padding: 0.1rem 0.8rem 0.6rem;
+}
+/* How sure you are, asked by buttons (Answer by Tapping, DD-Z). */
+.sure-question {
+  margin-top: 1rem;
+}
+.sure-question__text {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+  text-align: center;
+}
+.sure-question__buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.sure-button {
+  min-height: 56px;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--colour-green);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.quiz-card:focus {
+  outline: none; /* focused only so its words are read out; it cannot be pressed */
 }
 /* Movable cards fill the width (no list numbers) and no text gets selected while dragging. */
 .order-list[data-drop-list] {
@@ -3247,7 +3756,7 @@ td.table-cell--coloured {
 
 /* ---------- Study streak (feature 14) ---------- */
 
-/* The top-bar rat and day count: a pill as tall as the Settings cog, so the bar keeps its height. */
+/* The top-bar rat and day count: a pill. */
 .streak-button {
   flex: none;
   display: inline-flex;
@@ -4188,28 +4697,453 @@ td.table-cell--coloured {
 }
 
 /* Demo tracker banner and Make an account (self sign-up) */
+/* Focused only so a screen reader carries on from there (F18): they cannot be pressed. */
+:is(
+    h1,
+    .quiz-verdict,
+    .quiz-finish__heading,
+    .quiz-finished,
+    .quiz-prompt,
+    .sort-piece
+  )[tabindex='-1']:focus:not(:focus-visible) {
+  outline: none;
+}
+.account-message:empty {
+  display: none;
+}
+.box-full-note {
+  margin: 0.3rem 0 0;
+  color: var(--colour-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.study-only,
+.privacy-link {
+  margin: 1.2rem 0 0;
+  color: var(--colour-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.privacy-link a {
+  display: inline-block;
+  padding: 0.8rem 0;
+  color: inherit;
+}
+/* The demo's banner (feature 40): green in both themes, its button white with green words
+   (5.32:1). Under it, that nothing is kept. */
 .demo-banner {
-  background: var(--colour-green-soft);
-  border-radius: 8px;
-  padding: 0.8rem;
-  margin: 0.8rem;
+  margin: 0.75rem 0.75rem 0;
+  padding: 1.1rem 1rem 0.5rem;
+  border-radius: var(--radius-card);
+  background: var(--colour-green);
+  color: #fff;
+}
+.demo-banner h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
 }
 .demo-banner p {
-  margin: 0 0 0.6rem;
+  margin: 0.15rem 0 0;
+}
+.demo-banner .install-steps {
+  margin: 0 0 0.5rem;
+}
+.demo-banner__offer {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
 }
 .demo-banner .button {
-  margin-bottom: 0.3rem;
+  margin: 0.9rem 0 0;
+  background: #fff;
+  color: #0b7a5a;
+  font-weight: 700;
 }
 .demo-banner__sign-in {
   display: block;
   width: 100%;
   background: none;
   border: 0;
-  color: var(--colour-text);
+  color: inherit;
+  font-weight: 600;
   text-decoration: underline;
   padding: 0.5rem;
   min-height: 44px;
   cursor: pointer;
+}
+.demo-notice {
+  margin: 0.75rem;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Get the app (feature 40, docs/get-the-app.md). */
+.app-icon {
+  display: block;
+  flex: none;
+  border-radius: 22%;
+}
+/* The green top of these screens, sign-in and Make an account: a screen title, not the app's name. */
+.cover--title {
+  padding: 0.5rem 0.8rem 1.25rem;
+}
+.cover--title:first-child {
+  padding-top: 1.4rem; /* no Back link above it */
+}
+.cover--title h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.cover--title p {
+  margin: 0.25rem 0 0;
+}
+.install-back {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.cover--title .install-steps {
+  margin: 0.25rem 0 0.5rem;
+}
+.install-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.install-steps i {
+  width: 28px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 35%);
+}
+.install-steps .is-on {
+  background: #fff;
+}
+.install-card,
+.install-step {
+  border: 1px solid var(--pill-border);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+}
+.install-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.install-step {
+  padding: 0.9rem;
+}
+.install-step__words {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0;
+  font-weight: 600;
+}
+.install-step__number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--colour-green);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.install-step__words + * {
+  margin-top: 0.65rem;
+}
+.install-step .button {
+  margin-bottom: 0;
+}
+.install-open-it {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 0.75rem;
+  padding: 0.9rem;
+}
+.install-open-it p,
+.new-here p,
+.settings-install__about p {
+  margin: 0;
+}
+.get-the-app small,
+.new-here small,
+.settings-install small {
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.install-help,
+.forgotten-password {
+  margin: 0 0 0.4rem;
+}
+.install-help {
+  padding: 0 0.9rem;
+}
+.install-help summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.install-help p {
+  margin: 0 0 0.8rem;
+  font-size: 0.875rem;
+}
+.install-not-now {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.8rem;
+  color: var(--colour-accent-text);
+  font-weight: 600;
+}
+.install-about {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0.8rem 0 1.4rem;
+  text-align: center;
+}
+.install-about b {
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.install-about p {
+  margin: 0.2rem 0 0;
+  color: var(--colour-muted);
+}
+.install-about--done {
+  margin-top: 1.4rem;
+}
+.install-reasons {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1.4rem;
+  padding: 1rem;
+  list-style: none;
+}
+.install-reasons li {
+  display: flex;
+  gap: 0.6rem;
+}
+.install-reasons svg {
+  flex: none;
+  color: var(--colour-accent-text);
+}
+.install-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.install-note {
+  margin: 0 0 0.4rem;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.install-address {
+  margin: 0.65rem 0;
+  padding: 0.8rem;
+  border-radius: 12px;
+  background: var(--colour-control);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.install-copied {
+  margin: 0.4rem 0 0;
+}
+.install-copied:empty {
+  display: none;
+}
+/* The guide's pictures of Safari and Chrome, in the phone's own font. The ring round the button to
+   tap is at least 3:1 on the picture: 4.1:1 in the light, 7:1 in the dark. */
+.install-picture {
+  --picture-back: #e4e7ea;
+  --picture-part: #fff;
+  --picture-text: #1c1c1e;
+  --picture-faint: #6b6b70;
+  --picture-ring: #c2410c;
+  padding: 0.8rem;
+  border-radius: 12px;
+  background: var(--picture-back);
+  color: var(--picture-text);
+  font-family: var(--font-phone);
+  font-size: 14px;
+  font-weight: 400;
+}
+:root[data-theme='dark'] .install-picture {
+  --picture-back: #2c2c2e;
+  --picture-part: #48484a;
+  --picture-text: #fff;
+  --picture-faint: #c7c7cc;
+  --picture-ring: #ff9f5a;
+}
+.install-ring {
+  outline: 3px solid var(--picture-ring);
+  outline-offset: 2px;
+}
+.install-picture__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 48px;
+  padding: 0 8px;
+  border-radius: 24px;
+  background: var(--picture-part);
+}
+.install-picture__address {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.install-picture__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.install-picture--toolbar {
+  display: flex;
+  justify-content: space-between;
+}
+.install-picture__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  background: var(--picture-part);
+}
+.install-picture__row + .install-picture__row {
+  margin-top: 4px;
+}
+.install-picture__row--faint {
+  color: var(--picture-faint);
+}
+.install-picture__row--switch {
+  justify-content: space-between;
+}
+.install-picture__switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: #2f9e4f;
+}
+.install-picture__switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+}
+.install-picture--rounds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  justify-items: center;
+  font-size: 12px;
+}
+.install-picture__round {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--picture-part);
+}
+.install-picture__labelled {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.install-picture__top {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+.install-picture__add {
+  padding: 7px 18px;
+  border-radius: 18px;
+  background: #0a63d6;
+  color: #fff;
+  font-weight: 600;
+}
+/* On sign-in: the way in for someone new, and the folded password help. */
+.new-here {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0.9rem;
+}
+.new-here .button {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+}
+.forgotten-password summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--colour-accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.forgotten-password p {
+  margin: 0;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+/* Settings, until the app is installed. */
+.settings-card.settings-install {
+  margin: 1rem 0;
+  padding: 1rem;
+}
+.settings-install > * {
+  padding-right: 0;
+}
+.settings-install > .button {
+  margin: 0.9rem 0 0;
+  border: 0;
+  padding-right: 1rem;
+}
+.settings-install__about {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
 }
 
 /*
@@ -4390,13 +5324,8 @@ ul.sort-piece__text {
   align-items: flex-start;
 }
 .tick-button[aria-pressed='true'] {
-  border-color: var(--colour-green);
+  border-color: var(--colour-green-line);
   background: var(--colour-green-soft);
-}
-.tick-box {
-  flex: none;
-  font-size: 1.2rem;
-  line-height: 1.2;
 }
 /* A point's conditions under it, as the guideline's indented "»" bullets (UR-I). */
 .option-text,
@@ -4421,6 +5350,172 @@ ul.sort-piece__text {
 .medicine-test-screen .quiz-start-button,
 .medicine-test-screen select {
   margin-top: 0.8rem;
+}
+
+/* Draw up the dose (feature 38): the syringe on the left, its reading and buttons beside it. */
+.draw-up-screen .quiz-start-button,
+.draw-up-screen .quiz-end-button,
+.draw-up-screen select {
+  margin-top: 0.8rem;
+}
+.draw-up-screen .quiz-prompt {
+  margin-bottom: 0.1rem;
+}
+.draw-up-asked {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+}
+.draw-up-asked span {
+  display: block;
+  color: var(--colour-muted);
+  font-weight: 500;
+}
+.draw-up-step {
+  margin: 0.4rem 0;
+}
+.draw-up-from {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: var(--family-medicines-soft);
+  color: var(--colour-text);
+}
+.draw-up-from small {
+  display: block;
+  color: var(--colour-muted);
+}
+.draw-up-area {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-top: 0.6rem;
+}
+.draw-up-beside {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1.2rem;
+}
+.syringe {
+  flex: none;
+  width: 150px;
+  height: 440px;
+  border-radius: 12px;
+  cursor: grab;
+  touch-action: none; /* a pull on the syringe moves the plunger instead of scrolling the page */
+  user-select: none;
+}
+.syringe:active {
+  cursor: grabbing;
+}
+/* Checked, it is a picture again: the page scrolls from it. */
+.syringe--checked {
+  cursor: default;
+  touch-action: auto;
+}
+.syringe__needle {
+  stroke: var(--colour-muted);
+  stroke-width: 2.5;
+}
+.syringe__hub,
+.syringe__rod {
+  fill: var(--colour-control);
+  stroke: var(--colour-muted);
+}
+.syringe__glass {
+  fill: var(--colour-surface);
+  stroke: var(--colour-muted);
+  stroke-width: 1.5;
+}
+.syringe__liquid {
+  fill: var(--colour-green-line);
+  opacity: 0.3;
+}
+.syringe__bung {
+  fill: var(--colour-text);
+}
+.syringe__thumb,
+.syringe__flange {
+  fill: var(--colour-muted);
+}
+.syringe__marks path {
+  stroke: var(--colour-text);
+  stroke-width: 1.5;
+}
+.syringe__marks--fine path {
+  stroke-width: 0.7;
+}
+.syringe__marks text {
+  fill: var(--colour-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: end;
+}
+.syringe__answer path {
+  stroke: var(--colour-right);
+  stroke-width: 3.5;
+}
+.syringe__answer text {
+  fill: var(--colour-right);
+  font-size: 15px;
+  font-weight: 800;
+}
+.draw-up-size {
+  margin: 0;
+  color: var(--colour-muted);
+}
+.draw-up-reading {
+  margin: 0;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.draw-up-reading b {
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+.draw-up-reading__volume {
+  display: block;
+  color: var(--colour-muted);
+}
+.draw-up-nudge {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.draw-up-nudge .quiz-end-button {
+  font-size: 1.4rem;
+}
+.draw-up-answer {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.draw-up-beside p {
+  margin-block: 0 0.5rem;
+}
+.draw-up-line {
+  margin: 0.8rem 0 0;
+  padding: 0.1rem 0 0.1rem 0.8rem;
+  border-left: 3px solid var(--colour-right);
+}
+.draw-up-line p {
+  margin: 0 0 0.3rem;
+}
+.draw-up-line cite {
+  color: var(--colour-muted);
+  font-size: 0.9rem;
+  font-style: normal;
+}
+.draw-up-note {
+  margin: 0.8rem 0 0;
+}
+.draw-up-missed {
+  margin: 0 0 0.6rem;
+  padding-left: 1.2rem;
+}
+.draw-up-missed li {
+  margin-bottom: 0.5rem;
+}
+.draw-up-missed a {
+  color: var(--family-medicines-text);
 }
 
 /* Scenarios (Quiz > Scenarios). Cards match the guideline list's section cards. */
@@ -4475,7 +5570,7 @@ ul.sort-piece__text {
 .scenario-level {
   display: inline-block;
   padding: 0.15rem 0.7rem;
-  border: 1.5px solid var(--colour-green);
+  border: 1.5px solid var(--colour-green-line);
   border-radius: 999px;
   color: var(--colour-accent-text);
   font-size: 0.85rem;
@@ -4558,12 +5653,21 @@ ul.sort-piece__text {
   width: 100%;
   min-height: 46px;
   margin-top: 0.3rem;
-  border: 1.5px solid var(--colour-green);
+  border: 1.5px solid var(--colour-green-line);
   border-radius: 999px;
   background: var(--colour-surface);
   color: var(--colour-accent-text);
   font-weight: 600;
   cursor: pointer;
+}
+/* "Logged in Skills" on What next, once the run is in the skills log (SK-AF). */
+.scenario-logged {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 14px;
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+  font-weight: 700;
 }
 .scenario-queue-message {
   min-height: 1.5em;
@@ -4803,7 +5907,7 @@ ul.sort-piece__text {
   background: none;
   padding: 0.6rem 0.2rem;
   min-height: 44px;
-  color: var(--colour-green);
+  color: var(--colour-accent-text);
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
@@ -4851,16 +5955,19 @@ ul.sort-piece__text {
    top bar and screen, and "Quiz this guideline". Right answers keep --colour-right. */
 .family--medicines {
   --colour-green: var(--family-medicines);
+  --colour-green-line: var(--family-medicines-text);
   --colour-green-soft: var(--family-medicines-soft);
   --colour-accent-text: var(--family-medicines-text);
 }
 .family--guidelines {
   --colour-green: var(--family-guidelines);
+  --colour-green-line: var(--family-guidelines-text);
   --colour-green-soft: var(--family-guidelines-soft);
   --colour-accent-text: var(--family-guidelines-text);
 }
 .family--scenarios {
   --colour-green: var(--family-scenarios);
+  --colour-green-line: var(--family-scenarios-text);
   --colour-green-soft: var(--family-scenarios-soft);
   --colour-accent-text: var(--family-scenarios-text);
 }
@@ -4903,22 +6010,22 @@ div.today-study {
   font: inherit;
   font-weight: 600;
 }
-/* Guideline of the day reminder (feature 33): the shift times it uses, and on an iPhone how to
-   add the app to the Home Screen. */
+/* Guideline of the day reminder (feature 33): the shift times it uses, and how to allow blocked
+   notifications. */
 .reminder-shifts {
   margin: 0 0 0.6rem;
   padding-left: 1.2rem;
   font-size: 0.9rem;
 }
-.install-prompt {
+.permission-steps {
   margin: 0.4rem 0 0.8rem;
   padding: 0.8rem;
   border: 1px solid var(--colour-line);
   border-radius: 14px;
   background: var(--colour-green-soft);
 }
-.install-prompt p,
-.install-prompt ol {
+.permission-steps p,
+.permission-steps ol {
   margin: 0 0 0.5rem;
 }
 
@@ -4971,7 +6078,7 @@ div.today-study {
 .address-bar__icon {
   display: inline-flex;
   padding: 0.25rem;
-  border: 2px solid var(--colour-green);
+  border: 2px solid var(--colour-green-line);
   border-radius: 50%;
   color: var(--colour-text);
 }
@@ -5082,7 +6189,1417 @@ div.today-study {
   cursor: pointer;
 }
 
-/* The top bar of a running quiz keeps its colour and height without its link (UR-T). */
+/* Back while a round is running does what End does (NV-T); as tall as the link it stands in for. */
 .back-link--running {
+  min-height: 44px;
   user-select: none;
+}
+
+/* ---------- Skills tab (feature 30, docs/skills-log.md) ---------- */
+/* Each entry type has an icon and a colour: done (green), practised (blue), talked through
+   (orange), so the difference never rests on colour alone (SK-J). */
+.skills-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+}
+/* The tab's own header, laid out as Mentoring's: a band with the title, + Log and Settings, so it
+   reads as a tool beside the study app (SK-AW). Charcoal; Mentoring's is teal (SK-BM).
+   Dark mode has no band, as Mentoring (MS-L). */
+.skills-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1rem 0.6rem;
+  background: #262d34;
+  color: #fff;
+}
+.skills-header h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+/* White on the charcoal band; in dark mode, with no band, as elsewhere. */
+.skills-header .skills-log-button {
+  background: #fff;
+  color: #262d34;
+}
+.skills-header .settings-button,
+:root[data-theme='dark'] .skills-header .settings-button {
+  color: inherit;
+}
+:root[data-theme='dark'] .skills-header {
+  background: var(--colour-surface);
+  color: var(--colour-text);
+}
+.skills-home {
+  padding-top: 1rem;
+}
+.skills-form__title {
+  margin: 0.8rem 0 0;
+  font-size: 1.3rem;
+}
+.skills-log-button,
+.skills-save {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--colour-green);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.skills-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}
+.skills-count--job {
+  color: var(--colour-accent-text);
+}
+.skills-count--sim {
+  color: var(--family-guidelines-text);
+}
+.skills-count--scenario {
+  color: var(--family-scenarios-text);
+}
+.skills-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--colour-muted);
+}
+.skills-label small {
+  margin-left: 0.4rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.skills-nudges,
+.skills-list,
+.skills-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.skills-nudges {
+  background: var(--family-scenarios-soft);
+}
+.skills-nudge {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--family-scenarios) 25%, transparent);
+}
+.skills-nudge:last-child {
+  border-bottom: 0;
+}
+.skills-nudge > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+.skills-nudge small {
+  color: var(--family-scenarios-text);
+}
+.skills-small-button {
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border-radius: 12px;
+  border: 1.5px solid currentColor;
+  background: var(--colour-surface);
+  color: var(--family-scenarios-text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* A link drawn as a small button (Open learning log, Run a verbal scenario) looks like one. */
+a.skills-small-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+section > .skills-small-button,
+.skills-box > .skills-small-button {
+  margin-top: 0.5rem;
+  color: var(--colour-accent-text);
+}
+.skills-list {
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--pill-border);
+}
+.skills-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--colour-line);
+}
+.skills-list > li:last-child .skills-entry {
+  border-bottom: 0;
+}
+.skills-entry {
+  width: 100%;
+  min-height: 52px;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.skills-entry > span:nth-child(2) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.skills-entry small {
+  color: var(--colour-muted);
+}
+.skills-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.skills-card,
+.skills-section {
+  padding: 0.9rem;
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--pill-border);
+}
+.skills-empty p {
+  margin: 0;
+  line-height: 1.5;
+}
+.skills-message {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+  font-weight: 600;
+}
+.skills-message--error {
+  background: var(--colour-wrong-soft);
+  color: var(--colour-danger-text);
+}
+.skills-continue {
+  color: var(--colour-accent-text);
+  font-weight: 700;
+}
+/* A debrief (SK-AK): the label before "On care" and "Done by" chips, and the Skills home's ask. */
+.skills-debrief-ask {
+  margin-bottom: 0.75rem;
+}
+.skills-debrief-ask p {
+  margin: 0 0 0.6rem;
+}
+.skills-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--colour-control);
+}
+.skills-type {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.skills-type[aria-pressed='true'] {
+  background: var(--colour-surface);
+  box-shadow: 0 1px 3px rgba(13, 40, 30, 0.15);
+}
+.skills-from-scenario {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  background: var(--family-scenarios-soft);
+  color: var(--family-scenarios-text);
+  line-height: 1.4;
+}
+.skills-basics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.skills-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--colour-muted);
+}
+.skills-field .text-input {
+  margin-bottom: 0.5rem;
+  color: var(--colour-text);
+  font-weight: 400;
+}
+.skills-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow: visible;
+}
+.skills-item {
+  padding: 0.7rem 0.8rem;
+  border-radius: 14px;
+  background: var(--colour-background);
+}
+.skills-item__top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.skills-item__top b,
+.skills-item__top a {
+  flex: 1;
+}
+.skills-item__top small {
+  color: var(--colour-muted);
+}
+.skills-item__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.skills-remove {
+  width: 44px;
+  height: 44px;
+  margin: -0.5rem -0.5rem -0.5rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--colour-muted);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.skills-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.skills-stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--colour-line);
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.skills-note {
+  margin: 0 0 0.4rem;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.skills-guideline-link {
+  color: var(--family-guidelines-text);
+  font-weight: 700;
+}
+.skills-picker {
+  margin-bottom: 0.5rem;
+}
+/* A patient field on one row: its label, then a switch of equal segments (SK-AF). */
+.skills-segments {
+  display: grid;
+  grid-template-columns: repeat(var(--segments), minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--colour-control);
+}
+.skills-segment {
+  min-height: 44px;
+  padding: 0 0.15rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.skills-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.skills-notice {
+  margin: 0;
+  text-align: center;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.skills-save {
+  min-height: 52px;
+  font-size: 1rem;
+}
+.skills-save[aria-disabled='true'] {
+  opacity: 0.6;
+}
+.skills-delete {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--colour-danger-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* Dark mode: the chosen entry type is tinted green, not told apart by a near-equal grey. */
+:root[data-theme='dark'] .skills-type[aria-pressed='true'] {
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+}
+/* The skills page (SK-T): cards with their group's icon, two to a row, a Done bar at the foot. */
+.back-link--button {
+  width: 100%;
+  border: 0;
+  padding-bottom: 0.9rem;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.skills-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skills-card-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  min-height: 56px;
+  padding: 0.75rem;
+  border-radius: var(--radius-card);
+  border: 1.5px solid var(--pill-border);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--colour-text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+/* Long names break at their soft hyphens (SK-AZ); anywhere only if that is still too wide. */
+.skills-card-button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.skills-long-word {
+  display: inline-block;
+  max-width: 100%;
+}
+.skills-card-button:has(.skills-card-picture) {
+  gap: 0.4rem;
+  padding-inline: 0.5rem;
+}
+/* A skill's picture beside its name (SK-AX). */
+.skills-card-picture {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+/* A folded group on the skills page (SK-AJ): its cards below the name once opened. */
+.skills-favourites {
+  margin-bottom: 1rem;
+}
+.skills-group > .skills-cards {
+  margin: 0.6rem 0 0.4rem;
+}
+.skills-notes {
+  display: block;
+  width: 100%;
+  margin: 0;
+  min-height: 5.5rem;
+  resize: vertical;
+  font: inherit;
+}
+.skills-card-button[aria-pressed='true'] {
+  border-color: var(--colour-green-line);
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+}
+.skills-card-button[aria-pressed='true'] > span::before {
+  content: '✓ ';
+}
+.skills-done-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 0.75rem 0 1rem;
+  background: var(--colour-background);
+}
+.skills-done-bar .skills-save {
+  width: 100%;
+}
+.skills-picker-drug {
+  margin: 1rem 0 0.4rem;
+}
+/* The Guidelines section's heading opens and folds it (SK-V). */
+.skills-fold-heading {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skills-fold__chevron {
+    transition: none;
+  }
+}
+
+/* ---------- Skills log additions (SK-W to SK-AE) ---------- */
+.skills-heading button {
+  white-space: nowrap;
+}
+.skills-check {
+  display: block;
+  margin: 0.2rem 0 0;
+  color: var(--colour-accent-text);
+  font-weight: 600;
+}
+.skills-targets,
+.skills-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.skills-target {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--colour-line);
+}
+.skills-target label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.skills-target select {
+  width: auto;
+  max-width: 55%;
+}
+.skills-subheading {
+  margin: 0.8rem 0 0.4rem;
+  font-size: 0.9rem;
+}
+.skills-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: 7rem;
+}
+.skills-bars li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  font-size: 0.8rem;
+}
+.skills-bar {
+  width: 100%;
+  height: calc(var(--share) * 4.5rem);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--colour-green-line);
+}
+.skills-bars small {
+  color: var(--colour-muted);
+}
+.skills-table {
+  width: 100%;
+  margin-top: 0.8rem;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.skills-table th,
+.skills-table td {
+  padding: 0.45rem 0.3rem;
+  border: 0 solid var(--colour-line);
+  border-bottom-width: 1px;
+  text-align: right;
+}
+.skills-table th[scope='row'],
+.skills-table thead th:first-child {
+  text-align: left;
+}
+/* When each skill or guideline was last met (SK-AW): its name, then two narrow columns. */
+.skills-table--when {
+  table-layout: fixed;
+  font-size: 0.9rem;
+}
+.skills-table--when thead th {
+  position: sticky;
+  top: 0;
+  background: var(--colour-surface);
+  font-size: 0.8rem;
+}
+.skills-table--when :is(th, td):not(:first-child) {
+  width: 5.6rem;
+}
+.skills-table--when th[scope='row'] {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.skills-table--when th[scope='row'] a {
+  display: block;
+  padding: 0.3rem 0;
+  color: inherit;
+}
+.skills-table--when :is(th, td) {
+  border-width: 0 0 1px;
+}
+.skills-table--when th[scope='row'] a {
+  text-decoration: none;
+}
+.skills-table--when small {
+  display: block;
+  color: var(--colour-muted);
+  font-size: 0.75rem;
+}
+/* The tracker's table (SK-BF): the item, its jobs, then two dates. */
+.skills-table--practice :is(th, td):not(:first-child) {
+  width: 5.3rem;
+}
+.skills-table--practice :is(th, td) {
+  vertical-align: top;
+}
+.skills-table--practice td {
+  padding-top: 0.75rem;
+}
+.skills-table--practice small {
+  white-space: nowrap;
+}
+.skills-table--practice :is(th, td):nth-child(2) {
+  width: 2.6rem;
+}
+.skills-practice .skills-segments {
+  margin-top: 0.6rem;
+}
+.skills-practice__range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.skills-screen .skills-practice__range .skills-small-button {
+  border-color: var(--colour-green-line);
+  color: var(--colour-accent-text);
+}
+/* An item's page: each fact's name, then its value. */
+.skills-facts {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.skills-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--colour-line);
+}
+.skills-facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.skills-table__never {
+  color: var(--colour-muted);
+}
+/* The others on a Job, and each person's part in a skill (SK-AW): a name, then a select. */
+.skills-people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skills-people .skills-item__top {
+  min-height: 44px;
+}
+.skills-part {
+  display: grid;
+  grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+}
+.skills-part > span {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skills-part__select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 10px;
+  background: var(--colour-surface);
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  appearance: auto; /* the phone's own arrow, so it reads as a choice */
+}
+
+/* ---------- The log form, layout A (SK-AO) ---------- */
+/* Every choice is a full-width bar, an equal grid or a stacked list; nothing wraps. Sections are
+   a small heading over a panel of rows split by hairlines; on/off choices are switch rows. */
+.skills-log-form {
+  gap: 0;
+  padding-bottom: 0;
+}
+.skills-log-form .skills-form__title {
+  margin: 0.8rem 0 1rem;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+}
+.skills-log-form > .skills-note,
+.skills-log-form > .skills-from-scenario {
+  margin-top: 0.75rem;
+}
+.skills-types {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 12px;
+}
+.skills-type {
+  border-radius: 10px;
+  line-height: 1.15;
+}
+.skills-log-form .skills-section {
+  margin-top: 1.1rem;
+  padding: 0;
+  overflow: clip;
+}
+.skills-log-form .skills-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.skills-log-form .skills-label small {
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+/* A section's rows sit on one panel, split by hairlines. */
+.skills-panel {
+  background: var(--colour-surface);
+}
+.skills-panel > * + *,
+.skills-fold-body > * + * {
+  border-top: 1px solid var(--colour-line);
+}
+.skills-panel__note {
+  margin: 0;
+  padding: 0.6rem 1rem;
+}
+/* One row: a label on the left and its value or control on the right. */
+.skills-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+}
+button.skills-line {
+  cursor: pointer;
+}
+.skills-line__label {
+  flex: 1;
+  min-width: 0;
+}
+/* On the form a row's label keeps its width and a long value (an Outcome) wraps beside it. */
+.skills-log-form .skills-line--button .skills-line__label {
+  flex: 1 0 auto;
+}
+.skills-log-form .skills-line--button .skills-line__value {
+  padding: 0.5rem 0;
+  text-align: right;
+  white-space: normal;
+}
+.skills-line__value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--colour-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A row whose control sits under its label: a bar, or a box of text. */
+.skills-line--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+.skills-line--stack .skills-line__label {
+  flex: none;
+}
+.skills-line__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--colour-muted);
+  font: inherit;
+  text-align: right;
+}
+.skills-line__input::placeholder {
+  color: var(--colour-muted);
+  opacity: 0.7;
+}
+.skills-line__input:focus-visible {
+  outline: none;
+}
+/* The focus ring is drawn inside the row, so the panel's edge never cuts it off. */
+.skills-line:has(.skills-line__input:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--colour-accent-text);
+}
+.skills-chevron {
+  flex: none;
+  color: var(--colour-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  transition: transform var(--motion-quick) var(--motion-ease);
+}
+.skills-line[aria-expanded='true'] .skills-chevron {
+  transform: rotate(90deg);
+}
+.skills-line[data-accent] {
+  color: var(--colour-accent-text);
+  font-weight: 700;
+}
+.skills-line[data-accent] .skills-line__label::before {
+  content: '+ ';
+}
+.skills-line[data-accent][aria-pressed='true'] .skills-line__label::before {
+  content: '';
+}
+.skills-fold-heading {
+  margin: 0;
+  font: inherit;
+}
+/* A bar of equal segments, the chosen one raised (form A). */
+.skills-segments {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 12px;
+}
+.skills-segment {
+  padding: 0.2rem 0.15rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.15;
+  white-space: normal;
+}
+/* The raised part is one piece behind the segments that slides to the chosen one (SK-AS); with
+   nothing chosen it fades out. Equal columns, so its place is worked out from --chosen. */
+.skills-screen [data-bar] {
+  position: relative;
+}
+.skills-screen [data-bar]::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px - (var(--segments) - 1) * 2px) / var(--segments));
+  border-radius: 3px;
+  background: var(--colour-surface);
+  box-shadow: 0 1px 3px rgba(13, 40, 30, 0.16);
+  transform: translateX(calc(var(--chosen) * (100% + 2px)));
+  transition:
+    transform var(--motion-settle) var(--motion-ease),
+    opacity var(--motion-settle) var(--motion-ease);
+}
+.skills-screen [data-bar][data-empty='true']::before {
+  opacity: 0;
+}
+.skills-screen .skills-bar--was::before {
+  transition: none;
+}
+:root[data-theme='dark'] .skills-screen [data-bar]::before {
+  background: var(--colour-green-soft);
+  box-shadow: inset 0 0 0 1.5px var(--colour-accent-text);
+}
+.skills-screen [data-bar] > button,
+:root[data-theme='dark'] .skills-screen [data-bar] > button {
+  position: relative;
+  background: transparent;
+  box-shadow: none;
+}
+.skills-screen [data-bar] > button[aria-pressed='true'] {
+  color: var(--colour-accent-text);
+}
+/* A switch: the track fills with the accent when on; the knob slides across. */
+.skills-switch {
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  border-radius: 16px;
+  background: var(--colour-control);
+  box-shadow: inset 0 0 0 1px var(--colour-line);
+  transition:
+    background-color var(--motion-settle) var(--motion-ease),
+    box-shadow var(--motion-settle) var(--motion-ease);
+}
+.skills-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform var(--motion-settle) var(--motion-ease);
+}
+.skills-switch-row[aria-checked='true'] .skills-switch {
+  background: var(--colour-green);
+  box-shadow: none;
+}
+.skills-switch-row[aria-checked='true'] .skills-switch::after {
+  transform: translateX(20px);
+}
+/* Just after a redraw a changed switch is first drawn as it was, then slides (skillsEvents.js).
+   These come after the rules above, which weigh the same, or turning on would jump. */
+.skills-switch-row--was .skills-switch,
+.skills-switch-row--was .skills-switch::after {
+  transition: none;
+}
+.skills-switch-row--was[aria-checked='true'] .skills-switch {
+  background: var(--colour-control);
+  box-shadow: inset 0 0 0 1px var(--colour-line);
+}
+.skills-switch-row--was[aria-checked='true'] .skills-switch::after {
+  transform: none;
+}
+.skills-switch-row--was[aria-checked='false'] .skills-switch {
+  background: var(--colour-green);
+  box-shadow: none;
+}
+.skills-switch-row--was[aria-checked='false'] .skills-switch::after {
+  transform: translateX(20px);
+}
+.skills-switch-row--compact {
+  min-height: 44px;
+  padding: 0;
+}
+/* A stacked list of choices: each a full-width row, the chosen one ticked. */
+.skills-options {
+  display: flex;
+  flex-direction: column;
+  background: var(--colour-background);
+}
+.skills-options[hidden] {
+  display: none;
+}
+.skills-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--colour-line);
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.skills-option:last-child {
+  border-bottom: 0;
+}
+.skills-option__tick {
+  flex: none;
+  width: 1.1rem;
+  color: var(--colour-accent-text);
+  font-weight: 700;
+}
+.skills-option[aria-pressed='true'] {
+  color: var(--colour-accent-text);
+  font-weight: 700;
+}
+.skills-option[aria-pressed='true'] .skills-option__tick::before {
+  content: '✓';
+}
+.skills-options--boxed {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--colour-line);
+}
+/* Chosen skills, medicines and guidelines: one block each inside the panel. */
+.skills-log-form .skills-items {
+  gap: 0;
+  border-radius: 0;
+}
+.skills-log-form .skills-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem 1rem;
+  border-radius: 0;
+  border-bottom: 1px solid var(--colour-line);
+  background: transparent;
+}
+.skills-log-form .skills-item:last-child {
+  border-bottom: 0;
+}
+.skills-log-form .skills-item.skills-note {
+  margin: 0;
+  padding-bottom: 0.75rem;
+}
+.skills-log-form .skills-item__top {
+  margin: 0;
+}
+.skills-log-form .skills-item__top b {
+  font-size: 1.05rem;
+}
+.skills-item__name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.skills-item__name b {
+  font-weight: 600;
+}
+.skills-log-form .skills-item .skills-line {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Attempts and Successful side by side, two equal halves. */
+.skills-log-form .skills-item__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  margin: 0;
+}
+.skills-log-form .skills-stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--colour-line);
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.skills-log-form .skills-stepper button {
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--colour-accent-text);
+}
+.skills-log-form .skills-item .skills-line--button,
+.skills-log-form .skills-item .skills-options {
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  background: var(--colour-background);
+}
+.skills-log-form .skills-item .skills-options {
+  padding: 0;
+  margin-top: -0.4rem;
+  border: 1px solid var(--colour-line);
+}
+.skills-log-form .skills-item .skills-line--button[aria-expanded='true'] {
+  border-radius: 10px 10px 0 0;
+}
+/* A typed note: always an outlined box filling its row, so it never looks like a row that opens
+   a list (owner, 21 Dec 2026). Rows that open a list (How, Outcome) have no box. */
+.skills-log-form .skills-field {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--pill-border);
+  border-radius: 4px;
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  font: inherit;
+}
+.skills-log-form .skills-field::placeholder {
+  color: var(--colour-muted);
+}
+.skills-log-form .skills-field:focus-visible {
+  outline: 2px solid var(--colour-accent-text);
+  outline-offset: -1px;
+}
+.skills-log-form textarea.skills-field {
+  resize: vertical;
+}
+.skills-line--field {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+/* How opens a list: a plain row between hairlines, with its chevron. */
+.skills-log-form .skills-item .skills-line--button {
+  padding: 0;
+  border-top: 1px solid var(--colour-line);
+  border-bottom: 1px solid var(--colour-line);
+  background: transparent;
+}
+.skills-log-form .skills-item .skills-line--button .skills-line__label {
+  color: var(--colour-muted);
+}
+.skills-log-form .skills-item .skills-line--button .skills-line__value {
+  color: var(--colour-text);
+}
+.skills-log-form .skills-item .skills-options {
+  margin-top: -0.6rem;
+  border: 0;
+  border-bottom: 1px solid var(--colour-line);
+}
+/* A medicine's indication, as the guidelines show a point: the arrow in its guideline's colour. */
+.skills-indication {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  margin-top: 0.2rem;
+  color: var(--colour-text);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.skills-indication .bullet-marker {
+  align-self: flex-start;
+  width: 0.8rem;
+  transform: translateY(-0.12rem);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.picker-row .skills-indication {
+  margin: 0;
+  color: var(--colour-text);
+  font-size: 1rem;
+}
+.skills-log-form .skills-panel .skills-picker,
+.skills-log-form .skills-panel .picker {
+  margin: 0;
+}
+/* The footer: the notice, then Save pinned to the foot of the screen while the form scrolls. */
+.skills-log-form .skills-footer {
+  margin: 1.25rem 0 0.75rem;
+  gap: 0.5rem;
+}
+.skills-log-form .skills-footer--after {
+  margin: 0.5rem 0 1.5rem;
+}
+.skills-save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 -0.8rem;
+  padding: 0.75rem 0.8rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--colour-line);
+  background: color-mix(in srgb, var(--colour-background) 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+.skills-save-bar .skills-save {
+  width: 100%;
+}
+
+/* ---------- The Skills home, Focus layout (SK-AI) ---------- */
+.skills-menu-row small {
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+/* The short menu: one row per section, like a settings list. */
+.skills-menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--pill-border);
+  overflow: hidden;
+}
+.skills-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.6rem 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--colour-line);
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.skills-menu > li:last-child .skills-menu-row {
+  border-bottom: 0;
+}
+.skills-menu-row > span:first-child {
+  display: flex;
+  flex-direction: column;
+}
+/* Run codes (CS-B): the learner's code in large, spaced letters, easy to read across a room. */
+.scenario-run-code-shown {
+  margin: 0.4rem 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+/* The runner's box for that code: capitals, spaced, as it is shown. */
+.scenario-run-code {
+  max-width: 12rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+/*
+ * The verbal scenario form (views/scenarioDraftForm.js), shared by the editor page's New
+ * scenario and the study app's Write your own (CS-A).
+ */
+.scenario-form-note {
+  color: var(--colour-muted);
+  font-size: 0.8rem;
+  margin: 0.4rem 0 0.9rem;
+}
+.scenario-form-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0.7rem 0 0.2rem;
+}
+.scenario-form-box {
+  font: inherit;
+  resize: vertical;
+  width: 100%;
+}
+.scenario-form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.scenario-form-buttons .switch-button {
+  border-color: var(--colour-green-line);
+  color: var(--colour-green);
+}
+.scenario-form-patient {
+  border: 1px solid var(--colour-line);
+  border-radius: 12px;
+  margin: 1rem 0 0;
+  padding: 0.2rem 0.8rem 0.8rem;
+}
+.scenario-form-patient legend {
+  font-weight: 600;
+  padding: 0 0.3rem;
+}
+/* The eight vitals, four to a row on a phone and all in one row on a wide screen. */
+.scenario-form-vitals {
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+}
+.scenario-form-vital {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.scenario-form-vital .text-input {
+  margin-top: 0.2rem;
+  width: 100%;
+}
+
+/* ---------- The Skills tab's look (SK-AP) ---------- */
+/* Clinical slate's colours and type with the Academic logbook's shapes (tight corners), chosen by the owner on 21 Dec 2026. It re-sets the colour tokens inside the Skills
+   screens only, so the tab bar and the other tabs keep theirs. White text on the slate stays
+   above 4.5:1. */
+body:has(.skills-screen) {
+  background: var(--skills-page);
+}
+#app:has(.skills-screen) .back-link {
+  background: var(--skills-header);
+}
+:root {
+  --skills-page: #e6ebf0;
+  --skills-band: #2c4a6b;
+  --skills-band-text: #fff;
+  --skills-next-band: #8a4b22;
+  --skills-rule: #b4c1ce;
+  --skills-header: #2c4a6b;
+  /* Clay, the slate's complement (SK-AS): the sections' edge, and the names of what was chosen. */
+  --skills-edge: #dcc0a8;
+  --skills-chosen: #8a4b22;
+}
+:root[data-theme='dark'] {
+  --skills-page: #111418;
+  --skills-band: #23384f;
+  --skills-band-text: #e6eef7;
+  --skills-next-band: #6b3d20;
+  --skills-rule: #3b4856;
+  --skills-header: #23384f;
+  --skills-edge: #6a5141;
+  --skills-chosen: #e2b593;
+}
+.skills-screen {
+  background: var(--skills-page);
+  --colour-background: #e6ebf0;
+  --colour-green: #2c4a6b;
+  --colour-green-soft: #e3eaf2;
+  --colour-accent-text: #2c4a6b;
+  --colour-line: #dde3e9;
+  --colour-control: #d5dde5;
+  --pill-border: #d3dbe3;
+  --shadow-card: none;
+  --radius-card: 4px;
+}
+:root[data-theme='dark'] .skills-screen {
+  --colour-background: #111418;
+  --colour-surface: #1a1f25;
+  --colour-green: #3a6591;
+  --colour-green-soft: #1c2734;
+  --colour-accent-text: #9ec3ea;
+  --colour-line: #2f3741;
+  --colour-control: #232a32;
+  --pill-border: #2f3741;
+}
+/* Each section is a block: a coloured band with its name over a white panel (SK-BK). What to do next
+   has the clay band; the rest are slate. */
+.skills-block {
+  border: 1px solid var(--skills-rule);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+  overflow: clip;
+}
+.skills-screen .skills-label {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  background: var(--skills-band);
+  color: var(--skills-band-text);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+.skills-screen .skills-label small {
+  color: inherit;
+}
+.skills-label__icon {
+  width: 1.35em;
+  height: 1.35em;
+  margin-right: 0.5em;
+  vertical-align: -0.3em;
+}
+.skills-screen .skills-next {
+  border-color: var(--skills-chosen);
+}
+.skills-screen .skills-next .skills-label {
+  background: var(--skills-next-band);
+}
+/* A block's own list fills it, without a second edge; anything else has room around it. */
+.skills-block :is(.skills-list, .skills-menu, .skills-nudges) {
+  border: 0;
+  border-radius: 0;
+}
+.skills-block > :is(.skills-note, .skills-small-button) {
+  margin: 0.7rem 0.9rem;
+}
+.skills-box {
+  padding: 0.9rem;
+}
+.skills-segments + .skills-note {
+  margin-top: 0.7rem;
+}
+.skills-box > :last-child {
+  margin-bottom: 0;
+}
+.skills-block > .skills-facts {
+  padding: 0 0.9rem;
+}
+.skills-facts > div:last-child {
+  border-bottom: 0;
+}
+.skills-screen h1 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+/* The form's sections have a clay edge, and a chosen skill's or medicine's name is clay (SK-AS). */
+.skills-log-form .skills-section {
+  border-color: var(--skills-edge);
+}
+.skills-log-form .skills-item .skills-item__top b {
+  color: var(--skills-chosen);
+}
+/* A search box straight on the page is a white field, so it stands out from it. */
+.skills-screen .picker-search {
+  border: 1px solid var(--skills-rule);
+  background: var(--colour-surface);
+}
+/* Square corners on every control of the tab, its header included (SK-BJ). */
+.skills-header .skills-log-button,
+.skills-screen :is(button, select, textarea, input, .skills-small-button, .skills-message),
+.skills-screen :is(.skills-types, .skills-segments, .skills-stepper, .picker-group),
+.skills-log-form .skills-item .skills-options {
+  border-radius: 4px;
+}
+.skills-screen :is(.skills-segment, .skills-type) {
+  border-radius: 3px;
+}
+/* Rows that fill their block have no corners of their own. */
+.skills-screen :is(.skills-entry, .skills-line, .skills-option) {
+  border-radius: 0;
+}
+.skills-screen .skills-switch,
+.skills-screen .skills-switch::after {
+  border-radius: 4px;
 }

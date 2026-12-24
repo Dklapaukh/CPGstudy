@@ -3,7 +3,7 @@
  * Guideline text is trusted content built into the app (see docs/content-updates.md).
  * Colours that come from the content are passed as CSS custom properties, not as styles.
  */
-import { BLOCK, MESSAGES } from '../constants.js';
+import { APP_NAME, BLOCK, MESSAGES } from '../constants.js';
 
 const COMMENT_BUTTON = `<button class="comment-button" type="button" data-action="comment"
   aria-label="Comment on this point" title="Comment on this point">💬</button>`;
@@ -26,6 +26,8 @@ const QUIZ_ICON_PATHS = {
     '<rect x="8" y="2" width="8" height="4" rx="1"/>' +
     '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>' +
     '<path d="m9 14 2 2 4-4"/>',
+  // A syringe: Draw up the dose.
+  syringe: '<path d="m18 2 4 4M20 4l-4 4M12.5 5.5l6 6M14 7 5 16v3h3l9-9M5 19l-3 3M9 12l2.5 2.5"/>',
   // A heartbeat line: Scenarios.
   pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   // A folder: Anonymised jobs.
@@ -36,9 +38,12 @@ const QUIZ_ICON_PATHS = {
     '<rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
 };
 
-/** One Quiz choice icon by name (capsule, book, clipboard, pulse, folder or grid), hidden from screen readers. */
-export const quizIconHtml = (name) =>
-  `<svg class="quiz-button__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+/**
+ * One Quiz choice icon by name (a key of QUIZ_ICON_PATHS), hidden from screen readers, in the
+ * class given (the green tile by default).
+ */
+export const quizIconHtml = (name, className = 'quiz-button__icon') =>
+  `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" fill="none"
   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${QUIZ_ICON_PATHS[name]}</svg>`;
 
 /**
@@ -49,6 +54,13 @@ export function aiNoticeHtml() {
   return `<p class="ai-notice" role="note">${INFO_ICON}<span>${MESSAGES.AI_NOTICE}</span></p>`;
 }
 
+/** The one line saying an activity is for study only (F17), at the foot of its screen. */
+export const studyOnlyHtml = () => `<p class="study-only" role="note">${MESSAGES.STUDY_ONLY}</p>`;
+
+/** The link to the privacy page, on sign-in, Make an account and Settings (F9). */
+export const privacyLinkHtml = () =>
+  `<p class="privacy-link"><a href="privacy.html">Privacy: what the app keeps and who sees it</a></p>`;
+
 /**
  * The green banner at the top of the sign-in and sign-up screens, named as on the home top bar
  * and the installed app (NV-H, UR-N).
@@ -56,7 +68,7 @@ export function aiNoticeHtml() {
 export function coverHtml({ labelHtml = '', buttonHtml = '', subtitleHtml }) {
   return `<div class="cover">
     <div class="top-bar"><b class="tracker-label">${labelHtml}</b>${buttonHtml}</div>
-    <h1>CPG Study</h1>
+    <h1>${APP_NAME}</h1>
     <p>EAS Clinical Practice Guidelines</p>
     <small>${subtitleHtml}</small>
   </div>`;
@@ -118,14 +130,14 @@ export function blockHtml(block, commentButton = COMMENT_BUTTON) {
 
 /**
  * Markup for a whole guideline body. Each heading becomes a button that folds the blocks under
- * it; only the first heading starts open.
+ * it; only the first heading starts open. `commentButton` is as for blockHtml.
  */
-export function bodyHtml(blocks) {
+export function bodyHtml(blocks, commentButton = COMMENT_BUTTON) {
   let html = '';
   let headingCount = 0;
   blocks.forEach((block) => {
     if (block[0] !== BLOCK.HEADING) {
-      html += blockHtml(block);
+      html += blockHtml(block, commentButton);
       return;
     }
     const isFirst = headingCount === 0;

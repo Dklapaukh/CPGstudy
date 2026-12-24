@@ -17,7 +17,10 @@ function bannerHtml() {
   const failed = state.updateFailed
     ? `<p class="update-banner__error">${MESSAGES.UPDATE_FAILED}</p>`
     : '';
-  return `<p class="update-banner__text">${MESSAGES.UPDATE_AVAILABLE}</p>
+  const news = state.updateHasGuidelines
+    ? MESSAGES.GUIDELINES_AVAILABLE
+    : MESSAGES.UPDATE_AVAILABLE;
+  return `<p class="update-banner__text">${news}</p>
     <button class="update-banner__button" type="button" data-action="apply-update">
       ${MESSAGES.UPDATE_BUTTON}</button>${failed}`;
 }

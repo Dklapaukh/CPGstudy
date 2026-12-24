@@ -10,9 +10,11 @@
  * Comment button for in-line comments, saved under the editor's name (scenarioComments.js).
  * A Benchmark sets section lists each learner level's set (SC-L, scenarioSets.js); a set is
  * changed as a list of scenario ids, saved under its own edit id beside the scenario edits.
+ * A Related lists section opens each drafted related-guideline list for review (#r-<id>,
+ * feature 35, relatedPage.js), saved as `related|<guideline id>`.
  * One state object, one way to draw: every change calls render().
  * Depends on staffPage.js, theme.js, questionEdits.js, scenarioEdits.js, scenarioSets.js,
- * scenarioReviews.js, scenarioComments.js, guidelines.js,
+ * scenarioReviews.js, scenarioComments.js, relatedReview.js, guidelines.js,
  * content/card-edits.js, content/scenarios.js, content/scenario-edits.js, content/scenario-sets.js
  * and the other files of
  * this folder.
@@ -52,13 +54,12 @@ import {
   readScenarioBox,
   scenarioEditDeleted,
   emptyScenarioDraft,
-  emptyPatient,
-  emptyLaterVitals,
   readNewScenario,
   addedScenarioEditWith,
   withScenarioValue,
   tidyLevels,
 } from '../scenarioEdits.js';
+import { changedDraft } from '../scenarioDraft.js';
 import {
   REVIEW_CRITERIA,
   reviewEditId,
@@ -85,6 +86,23 @@ import {
   setWarnings,
 } from '../scenarioSets.js';
 import { scenarioSets } from '../../content/scenario-sets.js';
+import { guidelineOfRelatedEdit } from './relatedReview.js';
+import {
+  setUpRelated,
+  relatedHomeSectionHtml,
+  relatedReviewRows,
+  renderRelated,
+  leaveRelated,
+  relatedClick,
+  relatedInput,
+} from './relatedPage.js';
+import {
+  setUpSuggested,
+  suggestedHomeSectionHtml,
+  renderSuggested,
+  suggestedClick,
+  suggestedInput,
+} from './suggestedPage.js';
 import { REVIEW_FORM_ID, reviewProgressHtml } from './reviewView.js';
 import { guidelines, guidelineById } from '../guidelines.js';
 import { cardEdits } from '../../content/card-edits.js';
@@ -145,6 +163,10 @@ const state = {
   commentError: '', // why the comment couldn't be saved
   openSet: { level: '', text: '', error: '' }, // the benchmark set being changed (SC-L)
 };
+
+setUpRelated({ state, request, render });
+// The ids in use, read when needed (takenScenarioIds is defined further down).
+setUpSuggested({ state, request, render, takenScenarioIds: () => takenScenarioIds() });
 
 /* ---------- Talking to the database ---------- */
 
@@ -213,14 +235,15 @@ const publishedFileOf = (id) => (isScenarioEdit(id) ? scenarioEdits : cardEdits)
 // True when the daily copy already carries this edit unchanged (nothing left to publish).
 const isPublished = (id) =>
   JSON.stringify(publishedFileOf(id)[id]) === JSON.stringify(state.edits[id]);
-/** The ids of the quiz question edits: not scenario edits, the sets, reviews or comments. */
+/** The ids of the quiz question edits: not scenario edits, the sets, reviews, comments or lists. */
 const questionEditIds = () =>
   Object.keys(state.edits).filter(
     (id) =>
       !isScenarioEdit(id) &&
       id !== SCENARIO_SETS_EDIT_ID &&
       !isReviewEditId(id) &&
-      !isCommentEditId(id),
+      !isCommentEditId(id) &&
+      !guidelineOfRelatedEdit(id),
   );
 
 /** One question as the screens show it: built, as learners see it, its edit and its state. */
@@ -250,7 +273,7 @@ function reviewItems() {
       const guideline = byId[item.id]?.guideline;
       return { ...item, where: guideline ? guideline.title : item.guidelineId };
     });
-  return [...questions, ...scenarioReviewItems()];
+  return [...questions, ...scenarioReviewItems(), ...relatedReviewRows()];
 }
 
 /* ---------- Scenarios ---------- */
@@ -617,18 +640,16 @@ function saveNewScenario(scenario) {
   return request({ action: 'edit-save', id, edit: { kind: 'scenario', added: scenario } });
 }
 
-/** Adds later vitals to a patient of the form, or removes a set; other boxes keep their text. */
-function changeDraftLaterVitals(index, change) {
-  changeDraftPatients((patients) =>
-    patients.map((patient, each) =>
-      each === index ? { ...patient, laterVitals: change(patient.laterVitals || []) } : patient,
-    ),
+/** A form button (Add a patient, Remove these vitals…): changes the draft and redraws. */
+function changeDraft(action, button) {
+  const changed = changedDraft(
+    state.draft,
+    action,
+    Number(button.dataset.index),
+    Number(button.dataset.set),
   );
-}
-
-/** Adds a patient to the form, or removes one; the other boxes keep what was typed. */
-function changeDraftPatients(change) {
-  state.draft = { ...state.draft, patients: change(state.draft.patients) };
+  if (!changed) return;
+  state.draft = changed;
   state.draftError = null;
   render();
 }
@@ -717,7 +738,11 @@ function renderGuideline(viewer) {
   return true;
 }
 
-/** Draws the first screen: edits to review, scenarios, benchmark sets and the guideline list. */
+/** Draws a related list's review if the address names one (#r-<id>); true when it drew. */
+const renderRelatedScreen = (viewer) => renderRelated(app, viewer, SIGNED_IN_BUTTONS);
+const renderSuggestedScreen = (viewer) => renderSuggested(app, viewer, SIGNED_IN_BUTTONS);
+
+/** Draws the first screen: edits to review, scenarios, benchmark sets, related lists and the guideline list. */
 function renderHome(viewer) {
   const scenarioSection = scenarioSectionHtml(
     scenarioRows(),
@@ -728,12 +753,20 @@ function renderHome(viewer) {
     state.openSet,
     Boolean(state.openSections['Benchmark sets']),
   );
-  const sections = reviewProgress() + scenarioSection + setsSection;
+  const relatedSection = relatedHomeSectionHtml(Boolean(state.openSections['Related lists']));
+  const suggested = suggestedHomeSectionHtml(Boolean(state.openSections['Suggested by staff']));
+  const sections = reviewProgress() + scenarioSection + suggested + setsSection + relatedSection;
   app.innerHTML = homeHtml(viewer, reviewItems(), guidelineRows(), state, sections);
 }
 
 // The screens an address can ask for, tried in this order; the first that matches draws.
-const ADDRESS_SCREENS = [renderNewScenario, renderScenario, renderGuideline];
+const ADDRESS_SCREENS = [
+  renderNewScenario,
+  renderScenario,
+  renderSuggestedScreen,
+  renderRelatedScreen,
+  renderGuideline,
+];
 
 /** Draws the screen the state and the address call for. */
 function render() {
@@ -832,7 +865,6 @@ const ACTIONS = {
     render();
   },
   'scenario-delete-yes': deleteScenario,
-  'draft-add-patient': () => changeDraftPatients((patients) => [...patients, emptyPatient()]),
   'draft-save': saveDraft,
   'box-save': (id) => saveEdit(id, editFromBox()),
   save: (id) => saveEdit(id, editFromForm(questionBank().byId[id].question)),
@@ -848,23 +880,15 @@ app.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const { action, path } = button.dataset;
+  if (relatedClick(action, button) || suggestedClick(action, button)) return;
   if (action === 'edit-box') openBox(button);
   else if (action === 'comment-open') openComment(button.dataset.part);
   else if (action === 'scenario-keep') {
     changeScenarioEdit((view) => keepScenarioPath(view.written, view.edit, path));
   } else if (action === 'scenario-drop')
     changeScenarioEdit((view) => dropScenarioPath(view.edit, path));
-  else if (action === 'draft-remove-patient') {
-    const index = Number(button.dataset.index);
-    changeDraftPatients((patients) => patients.filter((patient, each) => each !== index));
-  } else if (action === 'draft-add-vitals') {
-    changeDraftLaterVitals(Number(button.dataset.index), (sets) => [...sets, emptyLaterVitals()]);
-  } else if (action === 'draft-remove-vitals') {
-    const set = Number(button.dataset.set);
-    changeDraftLaterVitals(Number(button.dataset.index), (sets) =>
-      sets.filter((each, index) => index !== set),
-    );
-  } else if (ACTIONS[action]) ACTIONS[action](button.dataset.id);
+  else if (action.startsWith('draft-') && action !== 'draft-save') changeDraft(action, button);
+  else if (ACTIONS[action]) ACTIONS[action](button.dataset.id);
 });
 // Keys: Enter signs in or opens a focused box; in a box, Escape cancels and Ctrl+Enter saves.
 app.addEventListener('keydown', (event) => {
@@ -892,6 +916,8 @@ app.addEventListener('keydown', (event) => {
 // Only the list is redrawn while typing, so the search box keeps its place. The new scenario
 // form is not redrawn at all: each box's text is kept in the draft as it is typed.
 app.addEventListener('input', (event) => {
+  // The related list's verdict and note are kept as they are typed, without a redraw.
+  if (relatedInput(event.target)) return;
   // The comment box is not redrawn while typing; what it holds is kept for any redraw.
   if (event.target.id === 'comment-text') {
     state.commentText = event.target.value;
@@ -906,6 +932,7 @@ app.addEventListener('input', (event) => {
     state.reviewForm = { scenarioId: currentScenarioId(), form: reviewFormOnPage() };
     return;
   }
+  if (suggestedInput(event.target)) return; // a suggested scenario's form (CS-D)
   const { draft } = event.target.dataset;
   if (draft) {
     state.draft = withScenarioValue(state.draft, draft, event.target.value);
@@ -929,6 +956,7 @@ app.addEventListener(
   true,
 );
 window.addEventListener('hashchange', () => {
+  leaveRelated();
   state.isDeleting = false;
   state.openSet = closedSet();
   state.reviewForm = null;

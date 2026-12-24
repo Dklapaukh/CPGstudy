@@ -17,7 +17,7 @@ export function renderAccountDetails({ message, nameValue, shiftValue, levelValu
   app.innerHTML = `${coverHtml({ subtitleHtml: 'Welcome' })}
     <div class="page-padding">${warningHtml(message)}
     <p class="subtitle">You’re signed in. Check your name, which your mentor and manager see,
-      and choose your shift and practice level.</p>
+      and choose your shift and the ATP you’re studying to.</p>
     <form class="sign-in-form" id="account-details-form" novalidate>
       <label class="signup-field" for="account-name">Your name</label>
       <input class="text-input" id="account-name" type="text" autocomplete="name" maxlength="60"

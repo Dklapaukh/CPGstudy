@@ -8,10 +8,12 @@
   Dose": one per labelled dose in its own Dosage section (unlabelled steps stay together) and
   one per row of the CPG 9.3 adult RSI table that names it.
 - A medicine whose Dosage section is missing or says "See the individual guideline"
-  (Adrenaline, Midazolam, Morphine) gets one card per guideline that gives it an adult dose
+  (Adrenaline, Midazolam) gets one card per guideline that gives it an adult dose
   (`src/quizDoses.js`); guidelines with identical instructions share a card. A labelled pointer
   to a named guideline ("IV for sedation post intubation: see the ‘post intubation’ guideline")
-  gets that guideline's doses. A dose belongs to the nearest medicine named in its line.
+  gets that guideline's doses. A dose belongs to the nearest medicine named in its line. Where
+  a guideline has a section headed with just the medicine's name (Midazolam in CPG 1.18), the
+  card is that section's doses only.
 - Paediatric doses are never tested. The Paediatrics section, Croup and Bronchiolitis
   (`CHILD_ONLY_GUIDELINE_TITLES`) are not searched, and lines or sentences that name a child and
   not an adult are removed with the lines indented under them.
@@ -19,6 +21,13 @@
   the top of `src/quizSchedule.js`). New medicines per day: 1 to 10, default 2; each brings all
   of its cards. Review cards per day: 10 to 200, default 30; a card rated Again today always
   comes back.
+- **How sure you are comes first** (DD-J, DD-Z, `SURENESS` in `src/pushAnswer.js`): A guess, Fairly sure or
+  Certain, and then the answer shows. "Answer by" (Settings › Study) says how:
+  - Moving: the land under the card is pushed up as far as you are sure (`src/views/pushPad.js`). A tap does
+    nothing. Then "Missed it" is Again, and "Got it" is Hard, Good or Easy by how sure you said.
+  - Tapping: three buttons, then the usual Again, Hard, Good and Easy. What you said is shown and does not
+    change the dates.
+    Nothing new is saved. Practice asks the same way, saving nothing (DD-W).
 - The overview shows "X of Y mastered": cards whose interval is 21 days or more
   (`QUIZ_MASTERED_INTERVAL_DAYS`), out of the cards of the chosen practice level.
 - Under the total, "Next:" names the nearest milestones: the medicine on its way (some cards
@@ -72,7 +81,8 @@
 - Z6: 10 to 200 reviews a day, default 30. Z7: 1 to 10 new medicines a day, default 2.
 - Z8 to Z10: Adrenaline, Midazolam, Morphine get one adult-dose card per guideline that doses
   them; guidelines with identical instructions share a card.
-- Z11: Morphine 14.32 is cut short in St John's PDF; wait for St John to fix it.
+- Z11: closed 23 Dec 2026: the PDF exported 22.12.2026 has the whole Morphine 14.32 page, so its dose cards
+  come from its own Dosage section (this replaces Morphine's part of Z8 to Z10 and Z24).
 - Z17 (owner, 16 Nov 2026): the quiz can be limited to one practice level from the CPG 1.1 table.
 - Z18 (owner): higher-level lines are greyed under a label, so the learner sees what backup gives.
 - Z19 (owner): the bracketed limits in CPG 1.1 apply ("cardiac arrest only" and so on).
@@ -82,6 +92,10 @@
   `content/practice-level-overrides.js`.
 - Z23 (owner, 14 Dec 2026, plan 8.3 Option A): "an eclamptic seizure is a seizure": Paramedics
   get "Midazolam – Eclampsia – Dose" (CPG 8.4), by one line override.
+- Z24 (owner, 23 Dec 2026): the Morphine card for acute pain shows "the doses only" (1-5 mg IV, 5-10 mg
+  IM/SC), without the advice about 15-20 mg of morphine before other medicines.
+- Z25 (owner, 23 Dec 2026): Midazolam gets a card for acute pain (0.5-1 mg IV); "remember that its ICP/ CCP
+  only", which the limits of CPG 1.1 already give.
 - GM-A (owner, 18 Nov 2026): mastered = interval of at least 21 days.
 - PL-A (owner, 13 Dec 2026): the practice level is also in Settings; the quiz and test dropdowns
   stay.
@@ -101,6 +115,14 @@
   has a "Change daily amounts (2 new medicines, 30 reviews)" link that opens Settings at Study.
 - UR-C (owner, 13 Dec 2026, UX review item 2, "Plain summary"): the early-end summary above;
   celebration stays for a finished session (GM-B).
-- Z26 (F15, 23 Dec 2026): a dose card says what the dose is for. Suxamethonium's 3 mg/kg is "RSI
-  when cardiac output is very low", and no card is called "Other dose". Only the words shown
-  changed: a card's hidden name holds its study schedule.
+- Z26 (F15, 23 Dec 2026): a dose card says what the dose is for, and no card is called "Other dose".
+  Only the words shown changed: a card's hidden name holds its study schedule.
+- Z27 (owner, 23 Dec 2026): "remove suxamethonium from any activities and the skill tracker. Its not used anymore".
+  Claude: `content/retired-medicines.js` lists it. It has no cards, tests, doses to draw up or turn as Guideline of
+  the day, the Skill tracker does not offer it, and Rocuronium's card leaves out the line naming it. Its guideline
+  page, and CPG 9.3's mentions, stay as in the PDF; jobs already logged keep it.
+- Z28 (owner, 24 Dec 2026, 5A): atropine gets a card for organophosphate poisoning from CPG 5.7, as its own page gives no
+  amount (`ADDED_DOSES` in `src/quizCards.js`); its other card is now named "Bradycardia".
+- T2 (Claude, 23 Dec 2026, from the dose check before the release): a dose card from another guideline shows that
+  guideline's own title above its lines ("Cardiac arrest secondary to anaphylaxis"), as the dose is wrong without
+  it. The same lines under different titles are separate cards. Fentanyl post intubation is ICP and CCP only.

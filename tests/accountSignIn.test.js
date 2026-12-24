@@ -7,6 +7,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
+import { scenarios } from '../content/scenarios.js';
 import {
   SUPABASE_SESSION_KEY,
   DAYS_OFF_ENTRY_ID,
@@ -17,6 +18,13 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const requests = [];
 const savedRows = [];
 let menteeRunWorks = false;
+const customRows = [];
+// A scenario Kim wrote and ran with this person (CS-A): a bank scenario under another id.
+const KIMS_SCENARIO = {
+  ...scenarios.find((scenario) => scenario.id === 'netball-ankle'),
+  id: 'kims-own-ab12',
+  title: 'Kim’s own',
+};
 
 const token = fakeToken({ sub: 'user-1', exp: 4000000000, user_metadata: { name: 'Alex' } });
 const tokens = { access_token: token, refresh_token: 'r1', expires_in: 3600 };
@@ -59,6 +67,35 @@ function fakeSupabase(path, options) {
         : [],
     );
   }
+  // Custom scenarios (CS-A): saved, read back and deleted; Kim's is read by id.
+  if (path === 'rest/v1/custom_scenarios' && options.method === 'POST') {
+    customRows.unshift({ ...body, status: 'new' });
+    return reply(201, null);
+  }
+  if (path.startsWith('rest/v1/custom_scenarios?select')) return reply(200, customRows);
+  if (path.startsWith('rest/v1/custom_scenarios?id=eq.') && options.method === 'DELETE') {
+    const id = decodeURIComponent(path.split('id=eq.')[1]);
+    customRows.splice(
+      customRows.findIndex((row) => row.id === id),
+      1,
+    );
+    return reply(204, null);
+  }
+  if (path === 'rest/v1/rpc/custom_scenarios_by_id') {
+    return reply(
+      200,
+      body.wanted.includes(KIMS_SCENARIO.id)
+        ? [{ id: KIMS_SCENARIO.id, scenario: KIMS_SCENARIO }]
+        : [],
+    );
+  }
+  // Run codes (CS-B): ANNE42 is Kim's.
+  if (path === 'rest/v1/rpc/new_run_code') return reply(200, 'HJK234');
+  if (path === 'rest/v1/rpc/run_code_name')
+    return reply(200, body.run_code === 'ANNE42' ? 'Kim' : null);
+  if (path === 'rest/v1/rpc/add_run_by_code') {
+    return reply(200, body.run_code === 'ANNE42' ? 'Kim' : null);
+  }
   if (path === 'rest/v1/rpc/add_mentee_run') {
     return menteeRunWorks ? reply(204, null) : reply(400, { message: 'refused' });
   }
@@ -90,14 +127,18 @@ test('a first visit opens the demo without any backend', async () => {
 });
 
 test('Make an account asks name, shift, email and password, then opens the account', async () => {
-  click($('.demo-banner [data-action="show-signup"]'));
+  click($('.demo-banner [data-action="get-the-app"]'));
   assert.ok($('[data-action="google-sign-in"]'), 'Google is offered');
   assert.equal($('#signup-shift').value, '', 'the shift starts as Skip for now (UR-O)');
   $('#signup-name').value = 'Alex';
   $('#signup-email').value = 'alex@example.com';
   $('#signup-password').value = 'long-password';
   submit($('#email-signup-form'));
-  assert.match($('.warning-message').textContent, /practice level/, 'the shift may be skipped');
+  assert.match(
+    $('.warning-message').textContent,
+    /ATP you’re studying to/,
+    'the shift may be skipped',
+  );
   assert.equal($('#signup-email').value, 'alex@example.com', 'the email is kept');
   $('#signup-password').value = 'long-password';
   $('#signup-shift').value = '4:4:red';
@@ -121,14 +162,18 @@ test('the new account uploads the shift with the sign-in token', async () => {
   const tabs = [...document.querySelectorAll('.tab-bar a')].map((tab) =>
     tab.textContent.replace(' (new)', ''),
   );
-  assert.deepEqual(tabs, ['Guidelines', 'Activities', 'Mentoring'], 'a mentor has Mentoring');
-  assert.ok($('.tab-bar a[href="mentoring.html"]'));
+  assert.deepEqual(
+    tabs,
+    ['Guidelines', 'Activities', 'Skills', 'Mentoring'],
+    'a mentor has Mentoring',
+  );
+  assert.ok($('.tab-bar a[href="#mentoring"]'));
   await sleep(30);
   const read = requests.find((request) =>
-    request.path.startsWith('rest/v1/mentoring_items?select'),
+    request.path.startsWith('rest/v1/mentoring_items?select=mentor_id'),
   );
   assert.match(read.path, /updated_by=neq\.user-1/, 'only what the other person changed');
-  const mentoring = $('.tab-bar a[href="mentoring.html"]');
+  const mentoring = $('.tab-bar a[href="#mentoring"]');
   assert.ok(mentoring.querySelector('.tab-bar__dot'), 'the Mentoring tab has a dot');
   assert.match(mentoring.textContent, /\(new\)/, 'and says so in words');
 });
@@ -143,7 +188,7 @@ test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', as
   assert.equal($('#scenario-run-for').value, 'mentee-1');
   assert.deepEqual(
     [...document.querySelectorAll('#scenario-run-for option')].map((option) => option.textContent),
-    ['Me', 'Sam'],
+    ['Me', 'Sam', 'Someone else'],
   );
   $('input[name="rating-0"][value="3"]').checked = true;
   const savesBefore = savedRows.length;
@@ -170,7 +215,7 @@ test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', as
   assert.match(timeline.body.body.date, /^\d{4}-\d{2}-\d{2}$/);
   assert.match($('#scenario-queue-message').textContent, /Added to your Timeline together/);
   assert.ok(
-    !$('#scenario-what-next a[href="mentoring.html#scenarios"]'),
+    !$('#scenario-what-next a[href="#mentoring/scenarios"]'),
     'no Back to Mentoring when the run was opened from the manager page',
   );
   await sleep(1100); // past the sync delay
@@ -181,29 +226,171 @@ test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', as
 });
 
 test('a run opened from the mentoring space leads back to it (MS-AD)', async () => {
-  history.replaceState(null, '', '?from=mentoring');
+  location.hash = 'mentoring/scenarios';
+  await sleep(40);
   location.hash = 'scenario-netball-ankle/for/mentee-1';
   await sleep(40);
   click($('[data-action="scenario-finish"]'));
   $('input[name="rating-0"][value="3"]').checked = true;
   click($('[data-action="scenario-finish-save"]'));
   await sleep(30);
-  const back = $('#scenario-what-next a[href="mentoring.html#scenarios"]');
+  const back = $('#scenario-what-next a[href="#mentoring/scenarios"]');
   assert.ok(back, 'Back to Mentoring is offered');
   assert.equal(back.textContent.trim(), '‹ Back to Mentoring');
   location.hash = 'activities'; // later visits lead home as usual
   await sleep(20);
 });
 
-test('Settings opened from the mentoring page leads back to it (owner, 11 Dec 2026)', async () => {
-  history.replaceState(null, '', '?from=mentoring');
+test('the learner shows their run code on the Scenarios screen (CS-B)', async () => {
+  location.hash = 'scenarios';
+  await sleep(30);
+  assert.match(
+    $('.scenario-run-code-card').textContent,
+    /Anyone can run a verbal scenario with you/,
+  );
+  click($('[data-action="run-code-show"]'));
+  await sleep(30);
+  assert.equal($('.scenario-run-code-shown').textContent, 'HJK234');
+  assert.match($('.scenario-run-code-card').textContent, /Lasts until/);
+  assert.equal($('[data-action="run-code-show"]').textContent, 'New code');
+});
+
+test('anyone saves a run to someone else by their code (CS-B)', async () => {
+  location.hash = 'scenario-netball-ankle';
+  await sleep(30);
+  click($('[data-action="scenario-finish"]'));
+  assert.ok(!$('#scenario-run-code'), 'no code box until Someone else is picked');
+  const choice = $('#scenario-run-for');
+  choice.value = 'code';
+  choice.dispatchEvent(new Event('change', { bubbles: true }));
+  const box = $('#scenario-run-code');
+  assert.ok(box, 'the code box appears');
+  box.value = 'zzzzzz';
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  await sleep(30);
+  assert.match($('#scenario-run-code-name').textContent, /No one has that code/);
+  $('input[name="rating-0"][value="3"]').checked = true;
+  click($('[data-action="scenario-finish-save"]'));
+  await sleep(30);
+  assert.match($('#scenario-queue-message').textContent, /No one has that code.*not saved yet/);
+  assert.ok($('#scenario-run-code'), 'the form stays to try again');
+  $('#scenario-run-code').value = 'anne 42';
+  $('#scenario-run-code').dispatchEvent(new Event('input', { bubbles: true }));
+  await sleep(30);
+  assert.equal($('#scenario-run-code-name').textContent, 'Saving to Kim.');
+  const savesBefore = savedRows.length;
+  click($('[data-action="scenario-finish-save"]'));
+  await sleep(30);
+  const call = requests.findLast((request) => request.path === 'rest/v1/rpc/add_run_by_code');
+  assert.equal(call.body.run_code, 'ANNE42');
+  assert.equal(call.body.scenario, 'netball-ankle');
+  assert.deepEqual(call.body.run.ratings.slice(0, 1), [3]);
+  assert.match($('#scenario-queue-message').textContent, /Run saved to Kim\. Score 100%/);
+  assert.ok($('#scenario-what-next'));
+  assert.ok(!$('[data-action="skills-from-scenario"]'), 'not offered for these Skills');
+  await sleep(1100); // past the sync delay
+  assert.ok(
+    !savedRows.slice(savesBefore).some((row) => row.id.startsWith('scenario-run-')),
+    'nothing is saved to the runner’s own progress',
+  );
+});
+
+test('Write your own: the full form, the made-up tick, then it opens to run (CS-A)', async () => {
+  location.hash = 'scenarios';
+  await sleep(30);
+  click($('a[href="#write-scenario"]'));
+  location.hash = 'write-scenario';
+  await sleep(30);
+  assert.ok($('#custom-suggest').checked, 'suggested for the bank unless unticked');
+  const type = (path, value) => {
+    const box = $(`[data-draft="${path}"]`);
+    box.value = value;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  type('title', 'Fall at the marae');
+  type('suburb', 'Ōtaki');
+  click($('[data-action="draft-add-patient"]'));
+  assert.equal($('[data-draft="title"]').value, 'Fall at the marae', 'typing survives a redraw');
+  click($('[data-action="draft-remove-patient"][data-index="1"]'));
+  click($('[data-action="custom-scenario-save"]'));
+  await sleep(20);
+  assert.match($('.warning-message').textContent, /It’s made up/, 'the made-up tick comes first');
+  const madeUp = $('#custom-made-up');
+  madeUp.checked = true;
+  madeUp.dispatchEvent(new Event('change', { bubbles: true }));
+  click($('[data-action="custom-scenario-save"]'));
+  await sleep(20);
+  assert.match($('.warning-message').textContent, /Story: This can’t be empty/);
+  type('story', 'A kuia slipped on wet steps.');
+  type('intention', 'Falls in the elderly.');
+  type('outcomes', 'Checks for a head injury\nAsks why she fell');
+  type('guidelines', '1.17, 12.9');
+  ['history', 'medications', 'allergies', 'social'].forEach((field) =>
+    type(`patients.0.${field}`, 'Nil'),
+  );
+  ['gcs', 'rr', 'spo2', 'hr', 'bp', 'temp', 'bgl', 'pain'].forEach((key) =>
+    type(`patients.0.vitals.${key}`, '–'),
+  );
+  click($('[data-action="custom-scenario-save"]'));
+  await sleep(40);
+  const saved = requests.findLast((request) => request.path === 'rest/v1/custom_scenarios');
+  assert.equal(saved.method, 'POST');
+  assert.match(saved.body.id, /^fall-at-the-marae-[a-z0-9]{4}$/);
+  assert.equal(saved.body.suggested, true);
+  assert.equal(saved.body.scenario.title, 'Fall at the marae');
+  assert.deepEqual(saved.body.scenario.guidelines, ['cpg-1-17', 'cpg-12-9']);
+  assert.equal(location.hash, `#scenario-${saved.body.id}`, 'it opens to run');
+  assert.match(
+    $('.scenario-custom-card').textContent,
+    /Your own scenario\. Suggested for the bank/,
+  );
+  assert.ok($('[data-action="scenario-finish"]'), 'run like any other');
+  location.hash = 'scenarios';
+  await sleep(40);
+  assert.match($('.scenario-fold').parentNode.textContent, /Your own \(1\)/);
+});
+
+test('a custom scenario someone ran with you is read by its id (CS-A)', async () => {
+  const { state } = await import('../src/state.js');
+  state.entries['scenario-run-kims-own-ab12'] = { s: 'i', n: '{"count":1,"runs":[]}', t: 1 };
+  location.hash = 'activities';
+  await sleep(20);
+  location.hash = 'scenarios';
+  await sleep(40);
+  const asked = requests.findLast(
+    (request) => request.path === 'rest/v1/rpc/custom_scenarios_by_id',
+  );
+  assert.deepEqual(asked.body.wanted, ['kims-own-ab12']);
+  assert.ok($('a[href="#scenario-kims-own-ab12"]'), 'listed under Your own');
+  location.hash = 'scenario-kims-own-ab12';
+  await sleep(30);
+  assert.match($('.scenario-custom-card').textContent, /someone wrote and ran with you/);
+  assert.ok(!$('[data-action="custom-scenario-delete"]'), 'only its writer deletes it');
+});
+
+test('the writer deletes their own scenario after asking (CS-A)', async () => {
+  const id = customRows[0].id;
+  location.hash = `scenario-${id}`;
+  await sleep(30);
+  click($('[data-action="custom-scenario-delete"]'));
+  await sleep(10);
+  click($('.ask-first__go'));
+  await sleep(40);
+  const removed = requests.findLast((request) => request.method === 'DELETE');
+  assert.equal(removed.path, `rest/v1/custom_scenarios?id=eq.${id}`);
+  assert.equal(location.hash, '#scenarios');
+  assert.ok(!$(`a[href="#scenario-${id}"]`), 'gone from Your own');
+});
+
+test('Settings opened from Mentoring leads back to it (owner, 11 Dec 2026)', async () => {
+  location.hash = 'mentoring';
+  await sleep(40);
   location.hash = 'settings';
   await sleep(20);
   const back = $('.back-link');
   assert.equal(back.textContent, '‹ Mentoring');
-  assert.equal(back.getAttribute('href'), 'mentoring.html');
+  assert.equal(back.getAttribute('href'), '#mentoring');
   assert.equal($('.tab-bar a[aria-current="page"]').textContent, 'Mentoring');
-  assert.equal(location.search, '', 'the address is tidied, so later visits lead home as usual');
   location.hash = 'activities';
   await sleep(20);
   location.hash = 'settings';

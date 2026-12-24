@@ -1,0 +1,606 @@
+# Batch 3, breathing and allergy: drafted related-guideline lists waiting for the owner's review (feature 35).
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-03.yaml
+
+cpg-2-2: # 2.2 Exacerbation of Chronic Obstructive Pulmonary Disease (COPD)
+  batch: 3
+  tiles:
+    - to: cpg-2-5
+      label: used-together
+      reason: '2.2 sends you there if not improving: BiPAP is the mode for COPD (CPAP only without it), never with inadequate ventilatory drive'
+      words:
+        - { in: cpg-2-2, text: 'Consider application of NIV if the patient is not improving' }
+        - { in: cpg-2-5, text: 'Asthma or COPD (and BiPAP is not available)' }
+        - { in: cpg-2-5, text: 'Ineffective breathing or inadequate ventilatory drive' }
+    - to: cpg-2-1
+      label: can-look-like-this
+      reason: 'Asthma is symptom free between attacks; 2.1 drives the same nebulisers with oxygen and gives IM adrenaline once severe, 2.2 none before imminent arrest'
+      words:
+        - { in: cpg-2-2, text: 'Are symptom free between exacerbations' }
+        - { in: cpg-2-1, text: 'using oxygen as the driving gas' }
+        - {
+            in: cpg-2-2,
+            text: 'Adrenaline administration is reserved for imminent respiratory arrest',
+          }
+    - to: cpg-3-6
+      label: can-look-like-this
+      reason: 'Supine before onset, hypertensive and clammy, crackles and wheeze loudest in the lower zones; 3.6 treats it with GTN and CPAP instead'
+      words:
+        - { in: cpg-2-2, text: 'Have crackles and wheeze which is loudest in the lower zones' }
+        - { in: cpg-3-6, text: 'Administer 0.8 mg of GTN SL' }
+    - to: cpg-12-12
+      label: can-look-like-this
+      reason: 'Rapid onset over minutes, shock and a rash; 12.12 gives IM adrenaline first, which 2.2 reserves because COPD patients are at very high risk from it'
+      words:
+        - { in: cpg-2-2, text: 'Rapid onset over minutes' }
+        - {
+            in: cpg-12-12,
+            text: 'The most important priority is the early administration of adrenaline',
+          }
+        - {
+            in: cpg-2-2,
+            text: 'Patients with COPD are at very high risk of the adverse effects of adrenaline',
+          }
+    - to: cpg-1-14
+      label: similar
+      reason: 'Same midazolam, but 1.14 gives 1-2 mg for shortness of breath in the last days of life; 2.2 gives 0.5 mg for anxiety, never for distress'
+      words:
+        - { in: cpg-1-14, text: 'Administer midazolam 1-2 mg IV or 2.5-5 mg IM/SC' }
+        - {
+            in: cpg-2-2,
+            text: 'midazolam has a role in treating anxiety but not in treating respiratory distress',
+          }
+      closeCall: 'Not a differential 2.2 names, and 2.2 never mentions end of life; drafted as Similar, as 1.14 is from 1.18 (RL-AM), because the same medicine is used for the very thing 2.2 says it is not for, in patients who may be near the end of life'
+  medicines:
+    - { page: cpg-14-42 }
+    - { page: cpg-14-22 }
+    - { page: cpg-14-38 }
+    - { page: cpg-14-27 }
+    - { page: cpg-14-31 }
+    - { page: cpg-14-20 }
+    - { page: cpg-14-3 }
+    - { name: Oxygen, noPage: true }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { name: Budesonide and Formoterol, noPage: true }
+  notes:
+    - 'Midazolam stays a chip with no line although 2.2 says "Do not administer midazolam" in imminent respiratory arrest: it is withheld only in one situation (principle 7, as amiodarone in 3.14)'
+    - 'Adrenaline is a chip although reserved for imminent respiratory arrest; the reason it is reserved is carried by the 12.12 tile'
+    - "0.9% sodium chloride is the 1 litre bag for 2.2's 1:1,000,000 adrenaline; Budesonide and Formoterol is the patient's own SMART/AIR inhaler, as in 2.1 (RL-AH)"
+    - 'Oxygen is given only below 88%, titrated to 88-92%: 2.2 holds the whole rule, so 1.16 is left out'
+  leftOut:
+    - to: cpg-1-16
+      why: "2.2 repeats 1.16's hypercarbia section word for word, air-driven nebulisers included (principle 3)"
+    - to: cpg-2-6
+      why: 'Vocal cord dysfunction (stridor rather than wheeze) is a differential 2.2 names, but 2.6 does not cover it, as from 2.1 (principle 4)'
+    - to: cpg-6-6
+      why: 'COPD is one of its orange flags; 2.2 holds its own chest infection referral (seen within 12 hours)'
+    - to: cpg-9-3
+      why: '2.2 never mentions RSI; its Backup section says when to call (RL-AA)'
+    - to: cpg-9-7
+      why: 'Its obstructive-lung settings are a CCP reference 2.2 does not send you to, as from 2.1 (principle 2)'
+    - to: cpg-3-14
+      why: "2.2 never sends arrest on, and 3.14's asthma section is not about COPD"
+    - to: cpg-12-10
+      why: 'Shares the hypercarbia risk, but 2.2 holds the oxygen rule and the respiratory depression warning is on the midazolam page'
+    - to: cpg-12-9
+      why: 'Names COPD only as an example of a chronic disorder masking an acute one'
+    - to: cpg-1-12
+      why: '2.2 holds its own helicopter criteria'
+  cutFirst: [cpg-1-14, cpg-12-12]
+
+cpg-2-3: # 2.3 Foreign Body Airway Obstruction
+  batch: 3
+  tiles:
+    - to: cpg-5-7
+      label: used-together
+      reason: '2.3 sends a swallowed foreign body there: a battery, magnets or a sharp object go to ED, and a "coin" may be a button battery'
+      words:
+        - { in: cpg-2-3, text: 'If the patient has ingested a foreign body' }
+        - {
+            in: cpg-5-7,
+            text: 'such as a battery, a magnet (especially if there is more than one) or a sharp object such as a pin',
+          }
+        - { in: cpg-5-7, text: 'Button batteries can be mistaken for coins' }
+    - to: cpg-2-6
+      label: can-look-like-this
+      reason: '2.6 tells them apart: choking just before the stridor; stridor from infection or swelling gets 5 mg nebulised adrenaline, not back blows'
+      words:
+        - { in: cpg-2-6, text: 'Have a history of choking preceding the onset of stridor' }
+        - {
+            in: cpg-2-6,
+            text: 'Administer 5 mg of nebulised adrenaline if stridor is causing moderate or severe respiratory distress',
+          }
+        - { in: cpg-2-3, text: 'Perform up to five back blows' }
+      closeCall: "2.3 names no differential (principle 4): FBAO is in 2.6's differential list, not the other way round; drafted as a gap link (principle 3, RL-AE, as 3.8 from 3.9) because the rule that tells them apart is only in 2.6"
+  medicines: []
+  notGiven:
+    - medicine: cpg-14-15
+      reason: "for oesophageal obstruction: although it may reduce oesophageal contraction, there is no role for it (2.3's words)"
+      words:
+        - {
+            in: cpg-2-3,
+            text: 'Although glucagon may reduce oesophageal contraction, there is no role for glucagon administration in patients with oesophageal obstruction',
+          }
+  notes:
+    - '2.3 gives no medicine: it names no oxygen (only bag-mask ventilation), and the sips of fluid for oesophageal obstruction are not a medicine, so the row is empty'
+  leftOut:
+    - to: cpg-3-14
+      why: "CPR is a step in 2.3's own sequence, used to dislodge the obstruction; 3.14 never mentions choking (principle 3)"
+    - to: cpg-9-2
+      why: 'Laryngoscopy, Magill forceps, intubation and cricothyroidotomy are all in 2.3, and its Backup section says when to call (RL-AA)'
+    - to: cpg-9-3
+      why: 'As 9.2'
+    - to: cpg-2-9
+      why: "Names an inhaled foreign body as its own differential; the link belongs on 2.9's list"
+    - to: cpg-2-8
+      why: "2.3's mouth-based steps cannot ventilate a laryngectomy, but neither guideline mentions the other; linked from 2.8 as Similar instead"
+      closeCall: true
+    - to: cpg-1-13
+      why: 'Names treatment for choking only as an example of resuscitation a DNR order may still allow'
+    - to: cpg-7-1
+      why: 'General; 2.3 names young children only as the commonest patients'
+
+cpg-2-5: # 2.5 Non-Invasive Ventilation (NIV)
+  batch: 3
+  tiles:
+    - to: cpg-3-6
+      label: used-together
+      reason: "CPAP's first indication: 3.6 adds GTN, PEEP at 10 cmH₂O if CPAP backup is delayed, and no GTN for oedema after asphyxiation"
+      words:
+        - { in: cpg-2-5, text: 'Cardiogenic pulmonary oedema' }
+        - { in: cpg-3-6, text: 'If backup for CPAP is unavailable or delayed, apply PEEP' }
+        - { in: cpg-3-6, text: 'Apply PEEP at 10 cmH₂O' }
+        - {
+            in: cpg-3-6,
+            text: 'Do not administer GTN but it is appropriate to administer CPAP or PEEP',
+          }
+    - to: cpg-2-2
+      label: used-together
+      reason: 'BiPAP is the mode for COPD; NIV is contraindicated with inadequate ventilatory drive, when 2.2 assists with a bag instead'
+      words:
+        - {
+            in: cpg-2-5,
+            text: 'BiPAP is indicated if the patient has moderate to severe respiratory distress with the following conditions',
+          }
+        - { in: cpg-2-5, text: 'Ineffective breathing or inadequate ventilatory drive' }
+        - {
+            in: cpg-2-2,
+            text: 'Consider assisting the patient’s ventilation early using a manual ventilation bag and mask',
+          }
+    - to: cpg-2-1
+      label: used-together
+      reason: 'BiPAP for asthma, but 2.1 warns that NIV patients are the most at risk of dynamic hyperinflation and of tension pneumothorax'
+      words:
+        - {
+            in: cpg-2-1,
+            text: 'those most at risk of life-threatening dynamic hyperinflation are those receiving positive pressure ventilation or NIV',
+          }
+        - {
+            in: cpg-2-1,
+            text: 'Tension pneumothorax due to asthma is very rare unless the patient is receiving positive pressure ventilation or NIV',
+          }
+    - to: cpg-11-1
+      label: used-together
+      reason: 'CPAP for pulmonary oedema after drowning, but 11.1 warns the patient may be hypovolaemic, which 2.5 says lets NIV lower cardiac output'
+      words:
+        - { in: cpg-2-5, text: 'Pulmonary oedema due to drowning' }
+        - {
+            in: cpg-11-1,
+            text: 'The patient may be hypovolaemic (the pulmonary oedema fluid has come from the circulation)',
+          }
+        - {
+            in: cpg-2-5,
+            text: 'A clinical condition reducing right ventricular filling, such as hypovolaemia or dehydration',
+          }
+    - to: cpg-1-16
+      label: similar
+      reason: "PEEP by bag has CPAP's effects and the same caution in shock; 1.16 sets it at 5 cmH₂O, and never during adult or child CPR"
+      words:
+        - { in: cpg-2-5, text: 'The physiological effects of CPAP are similar to those of PEEP' }
+        - {
+            in: cpg-1-16,
+            text: 'PEEP reduces cardiac output and should be used with caution in patients showing signs of shock',
+          }
+        - { in: cpg-1-16, text: 'Do not attach PEEP during cardiac arrest' }
+  medicines:
+    - { name: Oxygen, noPage: true }
+  notes:
+    - 'Oxygen is the one medicine: "Titrate FiO₂ as required to maintain target SpO₂"'
+    - '2.5 says medicines "must not be administered specifically to facilitate NIV without seeking clinical advice". It names no medicine, so it is not a "Not given here" line; the reviewer may prefer one (close call)'
+    - "The 11.1 tile is rare care (principle 2). 3.6's tile also carries negative pressure pulmonary oedema (CPAP, no GTN, and hypovolaemia too), so if 11.1 is cut the contrast with cardiogenic oedema still stands"
+  leftOut:
+    - to: cpg-9-3
+      why: '2.5 says to prepare for RSI in asthma, but 9.3 never mentions NIV or asthma, and preparing is CCP care whose backup 2.1 and 2.2 already call (principle 3, RL-AA)'
+      closeCall: true
+    - to: cpg-4-18
+      why: "2.5's pneumothorax caution is carried by the 2.1 tile (principle 3)"
+    - to: cpg-2-6
+      why: 'Upper airway obstruction is a passing contraindication; 2.6 never mentions NIV (principle 4)'
+    - to: cpg-2-9
+      why: '2.5 is for adults (seek clinical advice for a child); 2.9 assists by bag with PEEP instead'
+    - to: cpg-12-10
+      why: 'Asks only that a home CPAP or BiPAP machine travels with the patient'
+    - to: cpg-1-1
+      why: 'General; CPAP is in its practice-level table only'
+  cutFirst: [cpg-11-1, cpg-1-16]
+
+cpg-2-6: # 2.6 Stridor
+  batch: 3
+  tiles:
+    - to: cpg-2-7
+      label: can-look-like-this
+      reason: '2.6 sends croup there: six months to two years, barking cough over days, systemically well; same 5 mg nebulised adrenaline, plus prednisolone'
+      words:
+        - { in: cpg-2-6, text: 'Are aged six months to two years' }
+        - { in: cpg-2-6, text: 'Have a barking cough that is worse at night' }
+        - { in: cpg-2-6, text: 'Have a fever but appear systemically well' }
+        - { in: cpg-2-7, text: 'Administer prednisolone syrup PO if the patient can swallow' }
+    - to: cpg-12-12
+      label: can-look-like-this
+      reason: '2.6 sends anaphylaxis there: rapid onset, shock, a rash, usually bronchospasm rather than stridor; IM adrenaline first, which angioedema never gets'
+      words:
+        - { in: cpg-2-6, text: 'Bronchospasm rather than stridor' }
+        - {
+            in: cpg-12-12,
+            text: 'The most important priority is the early administration of adrenaline',
+          }
+        - {
+            in: cpg-2-6,
+            text: 'Angioedema may respond to nebulised adrenaline but do not administer adrenaline IM or IV',
+          }
+    - to: cpg-2-3
+      label: can-look-like-this
+      reason: 'Choking just before the stridor points to a foreign body: 2.3 clears it with back blows and chest thrusts if ventilation is inadequate'
+      words:
+        - { in: cpg-2-6, text: 'Have a history of choking preceding the onset of stridor' }
+        - { in: cpg-2-3, text: 'If the patient is conscious and ventilation is inadequate' }
+        - { in: cpg-2-3, text: 'Perform up to five back blows' }
+  medicines:
+    - { page: cpg-14-3 }
+  notes:
+    - 'Adrenaline IM or IV for angioedema ("do not administer adrenaline IM or IV") is carried by the 12.12 tile, not a "Not given here" line: adrenaline is a chip here, and a withheld situation is carried by a tile (principle 7). Close call: 2.6 never gives adrenaline IM or IV at all, so a line ("Not given here: Adrenaline IM or IV, for angioedema: it does not improve with parenteral adrenaline and the risks outweigh any benefit") was the other option'
+    - '2.6 gives no oxygen and no steroid; the nebulised adrenaline dose is the same for children and adults, so there is no 7.2 tile'
+  leftOut:
+    - to: cpg-6-8
+      why: 'Holds epiglottitis (now more common in adults) and pharyngeal abscess, but only refers; 2.6 holds the treatment of epiglottitis and tracheitis (principle 3)'
+      closeCall: true
+    - to: cpg-12-8
+      why: 'Angioedema after fibrinolysis, with hydrocortisone and no IM adrenaline, but it is inter-hospital transfer care that 12.8 holds whole, and 2.6 never mentions it'
+      closeCall: true
+    - to: cpg-4-4
+      why: "Sends stridor here; the link belongs on 4.4's list (principle 3)"
+    - to: cpg-2-1
+      why: '"Stridor must be distinguished from wheeze" is a passing note; 2.6 never names vocal cord dysfunction (principle 4)'
+    - to: cpg-2-2
+      why: 'As 2.1'
+    - to: cpg-6-2
+      why: 'Tracheitis looks "systemically very unwell", but 2.6 never sends it to sepsis care'
+    - to: cpg-9-3
+      why: "2.6's Backup section says when to call (RL-AA)"
+    - to: cpg-7-1
+      why: 'General; 2.6 holds its own advice to keep children calm'
+  cutFirst: [cpg-2-3]
+
+cpg-2-7: # 2.7 Croup
+  batch: 3
+  tiles:
+    - to: cpg-7-2
+      label: used-together
+      reason: "2.7 sends you there for prednisolone syrup (5 mg/ml), the one croup dose that changes with the child's weight"
+      words:
+        - { in: cpg-2-7, text: 'See the paediatric drug dose tables for dosages' }
+        - { in: cpg-7-2, text: 'Prednisolone PO' }
+      closeCall: 'The owner cut 7.2 from 5.5 and 14.33 where it held only one child dose (RL-AI, RL-AT); kept here because prednisolone is given to every croup patient and every croup patient is a child'
+    - to: cpg-2-6
+      label: can-look-like-this
+      reason: 'Drooling, a worsening sore throat or looking very unwell suggest epiglottitis or tracheitis: same adrenaline, but no steroid, and always transported'
+      words:
+        - { in: cpg-2-7, text: 'Difficulty swallowing or drooling' }
+        - { in: cpg-2-6, text: 'Have difficulty swallowing and may drool' }
+        - { in: cpg-2-6, text: 'Have a fever and appear systemically very unwell' }
+        - {
+            in: cpg-2-6,
+            text: 'All patients with stridor must be given a clear recommendation to be transported to an ED by ambulance',
+          }
+    - to: cpg-6-3
+      label: can-look-like-this
+      reason: 'Petechiae or mottled skin are not croup; 6.3 makes petechiae a clear sign of meningococcal septicaemia: ceftriaxone and fluids'
+      words:
+        - { in: cpg-2-7, text: 'Petechiae or mottled skin' }
+        - {
+            in: cpg-6-3,
+            text: 'Antibiotics are not indicated unless there are clear clinical signs of meningococcal septicaemia such as petechiae or purpura',
+          }
+      clinicalKnowledge: true
+      closeCall: '2.7 lists petechiae among reasons to consider another diagnosis but names none; meningococcal septicaemia is its most likely alternative (RL-AF), and 6.6 says early meningococcal septicaemia can look like a viral respiratory illness'
+    - to: cpg-2-9
+      label: similar
+      reason: 'Same age group, severity table and worsening advice, but bronchiolitis wheezes, with no bronchodilators or steroids under 12 months'
+      words:
+        - { in: cpg-2-7, text: 'Croup severity table' }
+        - { in: cpg-2-9, text: 'Determining the severity of bronchiolitis table' }
+        - {
+            in: cpg-2-9,
+            text: 'There is no role for bronchodilators, steroids or antibiotics in patients aged less than 12 months',
+          }
+  medicines:
+    - { page: cpg-14-3 }
+    - { page: cpg-14-38 }
+  notes:
+    - 'Paracetamol is in the worsening advice for parents to give ("using package instructions"), not given by personnel, so it is not a chip'
+    - '2.7 gives no oxygen, even for a dusky or cyanosed child in its severity table'
+  leftOut:
+    - to: cpg-6-8
+      why: "A worsening sore throat over days and trismus point to 6.8's pharyngeal abscess, but 6.8 only refers, and the 2.6 tile carries the sinister causes of stridor"
+      closeCall: true
+    - to: cpg-6-10
+      why: '2.7 holds its own fever threshold (above 40°C) and paracetamol advice'
+    - to: cpg-12-12
+      why: "Anaphylactic stridor is reached through 2.6's differential; 2.7 never names it"
+    - to: cpg-2-3
+      why: 'As 12.12'
+    - to: cpg-6-6
+      why: 'For patients aged five years and over'
+    - to: cpg-7-1
+      why: 'General; 2.7 holds its own advice to keep the child calm'
+  cutFirst: [cpg-2-9, cpg-6-3]
+
+cpg-2-8: # 2.8 Patients with Tracheostomy or Previous Laryngectomy
+  batch: 3
+  tiles:
+    - to: cpg-2-3
+      label: similar
+      reason: "Same stepwise clearing of a blocked airway, but 2.3's mask and oral tube cannot ventilate a laryngectomy: 2.8 uses the stoma"
+      words:
+        - {
+            in: cpg-2-8,
+            text: 'these patients cannot be oxygenated, ventilated or intubated via the mouth',
+          }
+        - {
+            in: cpg-2-3,
+            text: 'Commence CPR and try to ventilate using a manual ventilation bag and mask',
+          }
+      closeCall: 'Neither guideline mentions the other; drafted because both escalate step by step to ventilating another way, and the difference is the error a laryngectomy invites (principle 5). Without it 2.8 has no tiles'
+  medicines:
+    - { name: Oxygen, noPage: true }
+  notes:
+    - '2.8 is self-contained: the only guideline that mentions a tracheostomy or laryngectomy is 2.8 itself, so most candidates add nothing (principle 3)'
+  leftOut:
+    - to: cpg-9-2
+      why: '2.8 holds stoma intubation (a size 6 ETT) and its Backup section says when to call (RL-AA)'
+    - to: cpg-9-3
+      why: 'As 9.2'
+    - to: cpg-3-14
+      why: '2.8 names arrest only as a sign of occlusion; 3.14 never mentions a stoma'
+    - to: cpg-12-2
+      why: 'Also a blocked device that carers know well, but the process (flush and replace a catheter) is unrelated (principle 5)'
+    - to: cpg-1-16
+      why: '2.8 holds the route for oxygen, via the stoma and the mouth'
+    - to: cpg-2-6
+      why: 'Noisy breathing is a passing sign of occlusion'
+  cutFirst: [cpg-2-3]
+
+cpg-2-9: # 2.9 Bronchiolitis
+  batch: 3
+  tiles:
+    - to: cpg-1-16
+      label: used-together
+      reason: "2.9 assists ventilation by bag with PEEP; 1.16 sets PEEP at 5 cmH₂O and warns an exhausted small child may not open the bag's valves"
+      words:
+        - {
+            in: cpg-2-9,
+            text: 'consider assisting ventilation with a manual ventilation bag and mask with PEEP',
+          }
+        - { in: cpg-1-16, text: 'Apply PEEP at 5 cmH₂O for all other conditions' }
+        - {
+            in: cpg-1-16,
+            text: 'may not generate sufficient pressure to open the valves within the manual ventilation bag',
+          }
+    - to: cpg-2-1
+      label: can-look-like-this
+      reason: 'From two years wheeze is treated as asthma in 2.1, with steroids and IM adrenaline; 2.9 only trials salbutamol, and only over 12 months'
+      words:
+        - { in: cpg-2-9, text: 'In general, asthma is not diagnosed in very young children' }
+        - {
+            in: cpg-2-1,
+            text: 'This guideline is for patients aged greater than or equal to two years',
+          }
+        - {
+            in: cpg-2-9,
+            text: 'a trial of salbutamol may be administered, but benefit should be assessed before repeat doses are provided',
+          }
+    - to: cpg-2-3
+      label: can-look-like-this
+      reason: "A choking or gagging episode or focal chest signs suggest an inhaled foreign body: always to ED, and 2.3's back blows if ventilation fails"
+      words:
+        - {
+            in: cpg-2-9,
+            text: 'Inhaled foreign body will often have a history of a choking/gagging episode and/or focal findings in the chest',
+          }
+        - {
+            in: cpg-2-9,
+            text: 'Patients with concern for an inhaled foreign body should be transported to an ED for further assessment',
+          }
+        - { in: cpg-2-3, text: 'Perform up to five back blows' }
+    - to: cpg-2-7
+      label: similar
+      reason: 'Same age group, severity table and worsening advice, but croup is stridor and a barking cough, treated with nebulised adrenaline and prednisolone'
+      words:
+        - { in: cpg-2-9, text: 'Determining the severity of bronchiolitis table' }
+        - { in: cpg-2-7, text: 'Croup severity table' }
+        - { in: cpg-2-7, text: 'Administer 5 mg of nebulised adrenaline' }
+  medicines:
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-37 }
+    - { name: Oxygen, noPage: true }
+    - { page: cpg-14-42 }
+  notGiven:
+    - medicine: cpg-14-38
+      reason: "no role under 12 months unless another condition such as asthma is suspected, and 2.9 gives none over 12 months: care focuses on supporting oxygenation and feeding (2.9's words)"
+      words:
+        - {
+            in: cpg-2-9,
+            text: 'There is no role for bronchodilators, steroids or antibiotics in patients aged less than 12 months',
+          }
+        - {
+            in: cpg-2-9,
+            text: 'The management of bronchiolitis is focused on supporting oxygenation and feeding until the patient recovers',
+          }
+  notes:
+    - '0.9% sodium chloride is the nasal drops (2-3 drops each nostril), not IV fluid'
+    - 'Salbutamol stays a chip although withheld under 12 months: it is given, as a trial, over 12 months (principle 7)'
+    - 'The steroid line names prednisone and prednisolone, the steroid a learner coming from 2.1 or 2.7 would reach for; hydrocortisone and antibiotics are covered by the same words but given no line of their own'
+  leftOut:
+    - to: cpg-7-2
+      why: "2.9 gives paracetamol with no dose and does not send you there; only paracetamol, as with 5.5's naloxone (RL-AI)"
+      closeCall: true
+    - to: cpg-6-9
+      why: '"Don airborne level PPE" is defined there (an N95 mask), but it is a general rule for every airborne infection, not bronchiolitis care'
+      closeCall: true
+    - to: cpg-1-26
+      why: "The EWS zone is one row of ten in 2.9's severity table; 1.26 does not mention bronchiolitis"
+      closeCall: true
+    - to: cpg-6-10
+      why: '2.9 holds its own paracetamol threshold (above 39°C) and its own fever red flag'
+    - to: cpg-2-5
+      why: '2.5 is for adults (seek clinical advice for a child); 2.9 assists by bag with PEEP, carried by the 1.16 tile'
+    - to: cpg-9-7
+      why: 'Names bronchiolitis among obstructive conditions, but is a CCP reference 2.9 does not send you to (principle 2)'
+    - to: cpg-7-1
+      why: 'General; 2.9 has its own severity table'
+    - to: cpg-6-6
+      why: 'For patients aged five years and over'
+  cutFirst: [cpg-2-7, cpg-2-3]
+
+cpg-12-12: # 12.12 Anaphylaxis
+  batch: 3
+  tiles:
+    - to: cpg-3-14
+      label: used-together
+      reason: "12.12 sends arrest there; 3.14's anaphylaxis section escalates adrenaline to 3 then 5 mg in PEA and gives 2-3 litres of fluid"
+      words:
+        - {
+            in: cpg-12-12,
+            text: "IV adrenaline has a high priority. See the 'cardiac arrest' guideline",
+          }
+        - {
+            in: cpg-3-14,
+            text: 'For an adult escalate the second dose to 3 mg, the third dose to 5 mg',
+          }
+        - { in: cpg-3-14, text: 'For an adult administer 2-3 litres of 0.9% sodium chloride IV' }
+    - to: cpg-7-2
+      label: used-together
+      reason: '12.12 sends you there for a child''s IM adrenaline and IV boluses: the "not cardiac arrest" row, not the arrest dose'
+      words:
+        - { in: cpg-12-12, text: 'See the paediatric drug dose tables for the IM dose for a child' }
+        - { in: cpg-7-2, text: 'Adrenaline IM' }
+        - { in: cpg-7-2, text: 'Adrenaline IV (not cardiac arrest)' }
+    - to: cpg-12-4
+      label: can-look-like-this
+      reason: "Skin features alone, or a sting with only local swelling, aren't anaphylaxis: 12.4 gives loratadine and prednisone, and may not transport"
+      words:
+        - { in: cpg-12-12, text: 'Skin features alone are insufficient' }
+        - {
+            in: cpg-12-12,
+            text: 'Patients with stings and only localised swelling, redness or pain do not have anaphylaxis',
+          }
+        - {
+            in: cpg-12-4,
+            text: 'A patient may be administered loratadine, prednisone or prednisolone and be given a clear recommendation that immediate referral to a medical facility is not required',
+          }
+    - to: cpg-2-1
+      label: can-look-like-this
+      reason: 'Sudden unexplained bronchospasm may be anaphylaxis; 2.1 gives the same 0.5 mg IM adrenaline only once severe asthma fails nebulisers'
+      words:
+        - {
+            in: cpg-12-12,
+            text: 'Consider the possibility of anaphylaxis in all patients with sudden onset of unexplained bronchospasm',
+          }
+        - {
+            in: cpg-2-1,
+            text: 'Adrenaline IM is reserved for severe asthma that is not improving with nebulised bronchodilators',
+          }
+    - to: cpg-2-6
+      label: can-look-like-this
+      reason: 'Isolated mouth or face swelling over 30-60 minutes, with no shock or bronchospasm, is angioedema: nebulised adrenaline only, never IM or IV'
+      words:
+        - {
+            in: cpg-12-12,
+            text: 'Isolated oedema, particularly of the mouth and/or face in the absence of systemic signs of anaphylaxis is usually caused by angioedema',
+          }
+        - { in: cpg-2-6, text: 'Onset over 30-60 minutes' }
+        - {
+            in: cpg-2-6,
+            text: 'Angioedema may respond to nebulised adrenaline but do not administer adrenaline IM or IV',
+          }
+      closeCall: '12.12 holds the angioedema rule itself (principle 3 would leave 2.6 out), but adrenaline is a chip here, so the withheld IM and IV routes are carried by a tile (principle 7); 2.6 adds the 30-60 minute onset and its stridor differential'
+  medicines:
+    - { page: cpg-14-3 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { page: cpg-14-26 }
+  notes:
+    - '12.12 gives no oxygen and no steroid; "additional treatments to manage specific symptoms" names only nebulised adrenaline and loratadine'
+    - "3.14's arrest medicines are left to its tile (RL-AK)"
+    - "Loratadine's page says to usually withhold it in pregnancy for minor reactions; 12.12 names no pregnancy, so it stays on the page (RL-AO)"
+  leftOut:
+    - to: cpg-2-2
+      why: 'Names anaphylaxis as a differential, but 12.12 names neither; the unexplained-bronchospasm contrast is carried by the 2.1 tile'
+    - to: cpg-12-8
+      why: "12.12 notes angioedema after fibrinolysis, but 12.8's treatment is inter-hospital transfer care; the 2.6 tile carries angioedema"
+      closeCall: true
+    - to: cpg-1-17
+      why: "Names anaphylaxis as a time-critical example; the link belongs on 1.17's list"
+    - to: cpg-1-13
+      why: 'Names anaphylaxis only as an example of resuscitation a DNR order may still allow'
+    - to: cpg-13-8
+      why: 'Fainting is one cardiovascular sign; 12.12 never names syncope as a differential (principle 4)'
+    - to: cpg-1-12
+      why: '12.12 holds its own helicopter criteria'
+    - to: cpg-9-3
+      why: "12.12's Backup section says when to call (RL-AA)"
+  cutFirst: [cpg-2-6, cpg-2-1]
+
+cpg-12-4: # 12.4 Minor Allergy
+  batch: 3
+  tiles:
+    - to: cpg-12-12
+      label: can-look-like-this
+      reason: 'Any systemic sign makes it anaphylaxis: IM adrenaline first, and loratadine only once the systemic signs are improving'
+      words:
+        - { in: cpg-12-4, text: 'There are no signs of systemic involvement' }
+        - {
+            in: cpg-12-12,
+            text: 'To have anaphylaxis patients must have signs of systemic involvement',
+          }
+        - { in: cpg-12-12, text: 'and systemic signs of anaphylaxis are improving' }
+    - to: cpg-2-6
+      label: can-look-like-this
+      reason: "Intraoral swelling ends 12.4's non-transport; swelling isolated to the face, tongue or mouth is angioedema: nebulised adrenaline in 2.6"
+      words:
+        - { in: cpg-12-4, text: 'There is no intraoral swelling of concern' }
+        - { in: cpg-2-6, text: 'Oedema that is isolated to the face, tongue or mouth' }
+        - { in: cpg-2-6, text: 'Angioedema may respond to nebulised adrenaline' }
+      clinicalKnowledge: true
+      closeCall: '12.4 names intraoral swelling as a reason to refer but not angioedema; drafted as its most likely alternative besides anaphylaxis (RL-AF)'
+    - to: cpg-6-4
+      label: can-look-like-this
+      reason: "Spreading inflammation ends 12.4's non-transport; after a bite it may be cellulitis, a 6.4 red flag for ED"
+      words:
+        - { in: cpg-12-4, text: 'There are no signs of spreading inflammation' }
+        - { in: cpg-6-4, text: 'Associated with a bite wound' }
+      clinicalKnowledge: true
+      closeCall: '12.4 names spreading inflammation but not cellulitis (RL-AF); weaker than the other two, since cellulitis takes longer to develop than an allergic reaction'
+  medicines:
+    - { page: cpg-14-26 }
+    - { page: cpg-14-38 }
+  notes:
+    - 'Pregnancy (close call, RL-AJ against RL-AO): both pages withhold their medicine in pregnancy for exactly this condition. 14.26: "loratadine should usually be withheld"; 14.38: a steroid "should be withheld if the clinical problem is minor, for example rash or itch". Drafted with no line, because 12.4 names no pregnancy (RL-AO); the other option is a line for each'
+  leftOut:
+    - to: cpg-7-2
+      why: "Holds a child's prednisone or prednisolone dose only (12.4 gives the child's loratadine itself), as 7.2 from 5.5 (RL-AI)"
+      closeCall: true
+    - to: cpg-4-21
+      why: 'Wound care after a bite, a different problem from an allergic skin reaction'
+    - to: cpg-8-3
+      why: 'Says only to treat a non-pregnancy condition by its own guideline; the pregnancy point is on the medicine pages (see notes)'
+  cutFirst: [cpg-6-4, cpg-2-6]

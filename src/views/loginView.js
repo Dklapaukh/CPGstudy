@@ -1,8 +1,11 @@
 /* The sign-in screen. Draws markup only; clicks are handled in events.js and accountEvents.js. */
 import { escapeHtml } from '../logic.js';
-import { coverHtml, aiNoticeHtml } from './templates.js';
+import { aiNoticeHtml, privacyLinkHtml } from './templates.js';
 import { googleButtonMarkup, googleAddressNoteMarkup } from '../googleLogo.js';
 import { passwordFieldMarkup } from '../passwordField.js';
+import { titleCoverHtml } from './getTheAppView.js';
+import { isAppInstalled, installRecord } from '../installState.js';
+import { APP_NAME } from '../constants.js';
 
 const app = document.getElementById('app');
 
@@ -30,6 +33,24 @@ export const switchScreenHtml = (question, action, label) =>
   `<p class="sign-in-switch">${question} <button class="link-button" type="button"
     data-action="${action}">${label}</button></p>`;
 
+/** The way in for someone new: the app first, unless it is here already or was turned down. */
+function newHereHtml() {
+  const isAccountOnly = isAppInstalled() || installRecord().notNow;
+  const [text, action, label] = isAccountOnly
+    ? ['Make an account to keep your progress.', 'show-signup', 'Make an account']
+    : ['Make an account and get the app.', 'get-the-app', 'Get the app'];
+  return `<div class="install-card new-here"><p><b>New here?</b><br><small>${text}</small></p>
+    <button class="button" type="button" data-action="${action}">${label}</button></div>`;
+}
+
+/** "Forgotten your password?", which opens to how the owner resets it (SB-N). */
+const forgottenPasswordHtml = () => `<details class="forgotten-password">
+    <summary>Forgotten your password?</summary>
+    <p>Type your email above first, then <button class="link-button" type="button"
+      data-action="ask-password-reset">ask the owner to reset it</button>. It opens your email app
+      with a message to the app’s owner: press Send, and they’ll send you a new password.</p>
+    </details>`;
+
 /**
  * Draws the sign-in screen (feature 25): Google, or email and password. `emailValue`
  * refills the email box after a message; `backLabel` is the label of the tracker still open
@@ -42,9 +63,12 @@ export function renderSignIn(message, emailValue, backLabel) {
     backLabel === null || backLabel === undefined
       ? switchScreenHtml('Just looking?', 'open-demo', 'Try the demo')
       : '';
-  app.innerHTML = `${backLinkHtml(backLabel)}${coverHtml({ subtitleHtml: 'Study tracker · sign in' })}
+  app.innerHTML = `${titleCoverHtml({
+    backHtml: backLinkHtml(backLabel),
+    title: 'Sign in',
+    text: `${APP_NAME} · EAS Clinical Practice Guidelines`,
+  })}
     <div class="page-padding">${warning}
-    <h2 class="sign-in-heading">Sign in</h2>
     ${googleButtonHtml()}
     ${orEmailHtml('or with your email')}
     <form class="sign-in-form" id="email-sign-in-form" novalidate>
@@ -55,10 +79,8 @@ export function renderSignIn(message, emailValue, backLabel) {
       ${passwordFieldMarkup('sign-in-password', 'current-password')}
       <button class="button" id="email-sign-in-button" type="submit">Sign in</button>
     </form>
-    ${switchScreenHtml('Forgotten your password?', 'ask-password-reset', 'Ask the owner to reset it')}
-    <p class="settings-hint">Type your email above first. It opens your email app with a message
-      to the app’s owner: press Send, and they’ll send you a new password.</p>
-    ${switchScreenHtml('New here?', 'show-signup', 'Make an account')}
+    ${forgottenPasswordHtml()}
+    ${newHereHtml()}
     ${demoLink}
-    ${aiNoticeHtml()}</div>`;
+    ${aiNoticeHtml()}${privacyLinkHtml()}</div>`;
 }

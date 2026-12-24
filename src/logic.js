@@ -2,7 +2,14 @@
  * Pure logic: takes input and returns a result, touches no page, storage or network.
  * Depends on constants.js only. Tested in tests/logic.test.js.
  */
-import { BLOCK, STATUS, FILTER, SUGGESTION_WEIGHT, MARKED_ENTRY_PREFIX } from './constants.js';
+import {
+  APP_NAME,
+  BLOCK,
+  STATUS,
+  FILTER,
+  SUGGESTION_WEIGHT,
+  MARKED_ENTRY_PREFIX,
+} from './constants.js';
 
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
@@ -194,30 +201,30 @@ export function isBestMatch(guideline, searchText) {
 }
 
 /**
+ * Best matches in the order a person expects (F27): a title that starts with the search, then one
+ * with it at the start of a word, then the rest ("rsi" inside "Cardioversion" comes last).
+ */
+export function orderBestMatches(best, searchText) {
+  const wanted = searchText.replace(/\s+/g, ' ').trim().toLowerCase();
+  const rankOf = ({ t }) => {
+    const title = t.toLowerCase();
+    if (title.startsWith(wanted)) return 0;
+    return title
+      .split(/[\s(/-]+/)
+      .some((word, at, words) => words.slice(at).join(' ').startsWith(wanted))
+      ? 1
+      : 2;
+  };
+  return [...best].sort((first, second) => rankOf(first) - rankOf(second));
+}
+
+/**
  * The `since` time for a sync: the newest entry's `t` less `marginMs`, never below 0 (0 asks
  * the backend for every entry, as for a phone with none).
  */
 export function syncSinceTime(entries, marginMs) {
   const newest = Object.values(entries).reduce((max, entry) => Math.max(max, entry.t || 0), 0);
   return newest ? Math.max(0, newest - marginMs) : 0;
-}
-
-/**
- * Merges entries from the server into the local ones. The entry with the newest `t` wins.
- * Returns { entries, changed }; `changed` is true only when status or note differ,
- * so the screen is redrawn only when something visible changed.
- */
-export function mergeRemoteEntries(localEntries, remoteEntries) {
-  const entries = { ...localEntries };
-  let changed = false;
-  Object.keys(remoteEntries).forEach((id) => {
-    const remote = remoteEntries[id];
-    const local = entries[id];
-    if (local && (remote.t || 0) <= (local.t || 0)) return;
-    if (!local || local.s !== remote.s || local.n !== remote.n) changed = true;
-    entries[id] = { s: remote.s || STATUS.INCOMPLETE, n: remote.n || '', t: remote.t || 0 };
-  });
-  return { entries, changed };
 }
 
 /** Time to stamp on an edit. Always later than the previous edit, so two fast edits keep order. */
@@ -257,7 +264,7 @@ export const joinAddress = (parts) => (parts.length === 2 ? parts.join('@') : ''
  */
 export function reportMessage(context, exportedOn) {
   return {
-    subject: `NZCPG study app: ${context.title}`,
+    subject: `${APP_NAME}: ${context.title}`,
     body:
       `${[...context.lines, `Guidelines exported: ${exportedOn}`].join('\n')}\n\n` +
       'What is wrong or what would you like?\n',
@@ -281,9 +288,9 @@ export function passwordResetRequest(email, managerUrl) {
     '8. They can sign in with it straight away; they have been signed out everywhere else.',
   ];
   return {
-    subject: `NZCPG study app: password reset for ${email}`,
+    subject: `${APP_NAME}: password reset for ${email}`,
     body:
-      `Hi, I've forgotten my password for the NZCPG study app. My account email is ${email}.\n\n` +
+      `Hi, I've forgotten my password for ${APP_NAME}. My account email is ${email}.\n\n` +
       `Thanks!\n\n---\nFor the app's owner, how to reset it:\n${steps.join('\n')}\n`,
   };
 }
@@ -296,8 +303,15 @@ export function feedbackMailto(address, subject, body) {
 }
 
 /** Text of the small save indicator. */
-export function syncStatusText({ lastSyncFailed, isOnline, pendingCount, unsendableCount = 0 }) {
+export function syncStatusText({
+  lastSyncFailed,
+  isOnline,
+  pendingCount,
+  unsendableCount = 0,
+  refusedCount = 0,
+}) {
   if (unsendableCount > 0) return 'Note too long to save online';
+  if (refusedCount > 0) return 'Not saved online';
   if (lastSyncFailed || !isOnline) return 'Waiting for signal';
   return pendingCount > 0 ? 'Saving…' : 'Saved';
 }

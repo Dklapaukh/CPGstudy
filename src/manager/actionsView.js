@@ -67,10 +67,10 @@ function recommendHtml(waiting, scenarioOptions, maxWaiting) {
         `<option value="${escapeHtml(scenario.id)}">${escapeHtml(scenario.title)}</option>`,
     )
     .join('');
-  return `<h3 class="people-subtitle">Recommended scenarios (${waiting.length} of ${maxWaiting})</h3>
+  return `<h3 class="people-subtitle">Recommended verbal scenarios (${waiting.length} of ${maxWaiting})</h3>
     ${listHtml(items, 'None waiting. Each one leaves this list once they run it.')}
     <div class="study-form">
-      <label class="signup-field" for="recommend-scenario">Recommend a scenario</label>
+      <label class="signup-field" for="recommend-scenario">Recommend a verbal scenario</label>
       <select class="text-input" id="recommend-scenario"><option value="">Choose</option>${options}</select>
       <button class="button" type="button" data-action="recommend">Recommend</button>
     </div>`;
@@ -85,7 +85,7 @@ export function studyCardHtml(study) {
   return `<section class="manager-section study-card" aria-label="Set their study">
     <h2 class="section-title">Set their study</h2>
     <p class="subtitle">They see these in the study app at their next sync: guidelines in Learn
-      next, scenarios at the top of Scenarios.</p>
+      next, verbal scenarios at the top of Verbal scenarios.</p>
     ${warningHtml(study.message)}
     ${learnNextHtml(study.toLearn, study.guidelineLabels, study.maxLearn)}
     ${recommendHtml(study.waiting, study.scenarioOptions, study.maxWaiting)}</section>`;

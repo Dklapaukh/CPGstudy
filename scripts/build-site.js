@@ -1,0 +1,102 @@
+/*
+ * Makes the folder that is published (F8, F22): only the files the app uses, never the whole
+ * repository, with a build number and each file's fingerprint in version.json so that phones fetch
+ * a new version whole (sw.js). The same files always give the same build number.
+ *
+ *   node scripts/build-site.js <output folder>
+ *
+ * Which files: version.json's list (what a phone keeps), and everything the pages lead to: their
+ * scripts and what those import, styles, fonts and icons. Depends on node: modules only.
+ */
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, posix } from 'node:path';
+
+export const PAGES = [
+  'index.html',
+  'mentoring.html',
+  'privacy.html',
+  'manager.html',
+  'editor.html',
+];
+// Published because the browser or a licence asks for them, though no page names them.
+const ALSO_PUBLISHED = ['sw.js', '_headers', 'fonts/LICENSE.txt'];
+const BUILD_FILE = 'src/build.js';
+const VERSION_FILE = 'version.json';
+// Kept on the phone besides version.json's own list, so the app opens offline from its icon.
+const HOME_SCREEN_FILES = [
+  'manifest.webmanifest',
+  'icons/icon-192.png',
+  'icons/apple-touch-icon.png',
+  'icons/badge-96.png',
+  'icons/favicon.svg',
+];
+// How each kind of file names another file.
+const REFERENCES = {
+  html: /(?:src|href)="([^"]+)"/g,
+  js: /(?:^|\n)\s*(?:import|export)\b[^;'"]*?(?:from\s*)?'(\.{1,2}\/[^']+)'/g,
+  css: /url\(\s*['"]?([^'")]+)['"]?\s*\)/g,
+  webmanifest: /"src":\s*"([^"]+)"/g,
+};
+
+/** The files one file names, as paths from the app's folder. Addresses and anchors are left out. */
+function filesNamedIn(file) {
+  const pattern = REFERENCES[file.split('.').pop()];
+  if (!pattern) return [];
+  const text = readFileSync(file, 'utf8');
+  return [...text.matchAll(pattern)]
+    .map(([, name]) => name.split(/[?#]/)[0])
+    .filter((name) => name && !name.endsWith('/') && !/^[a-z]+:/i.test(name))
+    .map((name) => posix.join(posix.dirname(file), name));
+}
+
+/** Every file to publish but version.json, in order. Throws when a file named is not there. */
+export function filesToPublish() {
+  const kept = JSON.parse(readFileSync(VERSION_FILE, 'utf8')).files;
+  const waiting = [...PAGES, ...ALSO_PUBLISHED, ...HOME_SCREEN_FILES, ...kept];
+  const found = new Set();
+  while (waiting.length > 0) {
+    const file = waiting.pop();
+    if (found.has(file)) continue;
+    if (!existsSync(file)) throw new Error(`Not in the repository: ${file}`);
+    found.add(file);
+    waiting.push(...filesNamedIn(file));
+  }
+  return [...found].sort();
+}
+
+/** A file's fingerprint: its SHA-256 in hex, as sw.js works it out on the phone. */
+const fingerprint = (contents) => createHash('sha256').update(contents).digest('hex');
+
+/** Copies the files into `folder` with the build number written in; returns the number. */
+export function buildSite(folder) {
+  if (existsSync(folder) && readdirSync(folder).length > 0) {
+    throw new Error(`${folder} is not empty`);
+  }
+  const files = filesToPublish();
+  const contents = files.map((file) => `${file} ${fingerprint(readFileSync(file))}`).join('\n');
+  const version = JSON.parse(readFileSync(VERSION_FILE, 'utf8'));
+  const build = fingerprint(contents + JSON.stringify(version)).slice(0, 12);
+  files.forEach((file) => {
+    mkdirSync(dirname(join(folder, file)), { recursive: true });
+    cpSync(file, join(folder, file));
+  });
+  const buildText = readFileSync(BUILD_FILE, 'utf8').replace(
+    "BUILD = ''",
+    () => `BUILD = '${build}'`,
+  );
+  writeFileSync(join(folder, BUILD_FILE), buildText);
+  const kept = [...new Set([...version.files, ...HOME_SCREEN_FILES])];
+  const hashes = Object.fromEntries(
+    kept.map((file) => [file, fingerprint(readFileSync(join(folder, file)))]),
+  );
+  const published = { ...version, build, files: kept, hashes };
+  writeFileSync(join(folder, VERSION_FILE), `${JSON.stringify(published, null, 1)}\n`);
+  return build;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const folder = process.argv[2];
+  if (!folder) throw new Error('Usage: node scripts/build-site.js <output folder>');
+  console.log(`Build ${buildSite(folder)} in ${folder}`);
+}

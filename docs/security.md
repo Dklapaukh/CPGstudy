@@ -95,7 +95,7 @@ with the same `<meta http-equiv="Content-Security-Policy">`. It tells the browse
   handlers, no `eval`. If text ever slipped past `escapeHtml`, a script hidden in it still would
   not run, so it could not take over a signed-in session.
 - **Requests only to the app and Supabase** (`connect-src`), so nothing can send data elsewhere.
-- Styles from the app and Google Fonts, fonts from Google Fonts, pictures from the app or
+- Styles and fonts from the app only (F9: the fonts are in `fonts/`), pictures from the app or
   `data:` (the page icons); no plugins (`object-src 'none'`); `<base>` and form posts only to
   the app. Signing in with Google is a page change, which the policy does not limit.
 
@@ -106,7 +106,7 @@ other sites showing the app in a frame) only works as a header and is not set.
 
 `tests/security.test.js` checks every page has the policy before anything it loads, that it is
 the same everywhere, and that no page or `src/` file uses inline scripts, `on…=` handlers,
-`javascript:` links or `eval`. A new outside address (another font or service) must be added to
+`javascript:` links or `eval`. A new outside address (another service) must be added to
 the policy in every page, or the browser blocks it.
 
 ## Accepted risks
@@ -114,7 +114,7 @@ the policy in every page, or the browser blocks it.
 - **Account pre-takeover** (review, 6 Dec 2026, SEC-B). With "Confirm email" off, someone can
   make an email and password account under another person's address. If that person later signs
   in with Google, Supabase joins the two accounts and the first password still works, so the
-  stranger can read and change their progress. Accepted while the app is free; revisit (turn on
+  stranger can read and change their progress. Ends when "Confirm email" is on (F7, ready on `dev`). Until then: revisit (turn on
   "Confirm email" with an email service, or Google only) if it starts to earn. To see accounts
   with more than one way in, run in Supabase > SQL Editor:
   `select u.email, array_agg(i.provider) from auth.users u join auth.identities i on i.user_id = u.id group by u.id having count(*) > 1;`

@@ -3,13 +3,18 @@
  * off), the practice level (PL-C), an email and a password. Markup only; see events.js and accountEvents.js.
  */
 import { escapeHtml } from '../logic.js';
-import { coverHtml, aiNoticeHtml } from './templates.js';
+import { aiNoticeHtml, privacyLinkHtml } from './templates.js';
 import { googleButtonHtml, orEmailHtml, switchScreenHtml } from './loginView.js';
 import { NO_ROSTER_CHOICE, CUSTOM_LATER_CHOICE, SKIPPED_ROSTER_CHOICE } from '../daysOffState.js';
 import { ROSTER_PATTERN, FOUR_FOUR_SHIFTS, THREE_THREE_DAY_NAMES } from '../constants.js';
 import { ALL_LEVELS_CHOICE } from '../accountForms.js';
 import { practiceLevels } from '../quizState.js';
 import { passwordFieldMarkup } from '../passwordField.js';
+import { titleCoverHtml, stepsHtml } from './getTheAppView.js';
+import { isOfferDue, hasInstallButton, thisDevice } from '../installState.js';
+import { openedFromHomeScreen } from '../pushSetup.js';
+import { comesBeforeAccount } from '../installGuide.js';
+import { state } from '../state.js';
 
 const app = document.getElementById('app');
 
@@ -44,11 +49,11 @@ export function practiceLevelSignupHtml(chosen) {
   const option = (value, text) =>
     `<option value="${escapeHtml(value)}"${value === chosen ? ' selected' : ''}>${escapeHtml(text)}</option>`;
   const levels = practiceLevels().map((level) => option(level, level));
-  return `<label class="signup-field" for="signup-level">Your practice level (ATP)</label>
-    <select class="text-input" id="signup-level">${option('', 'Choose your level')}
+  return `<label class="signup-field" for="signup-level">ATP (Authority to Practise) you’re studying to</label>
+    <select class="text-input" id="signup-level">${option('', 'Choose an ATP')}
     ${levels.join('')}${option(ALL_LEVELS_CHOICE, 'All levels')}</select>
-    <p class="settings-hint">This sets which medicines and doses you are tested on. You can
-      change it later in Settings.</p>`;
+    <p class="settings-hint">This sets the medicines and doses you study and test, and those the
+      Skills log offers. You can change it later in Settings.</p>`;
 }
 
 /**
@@ -56,8 +61,7 @@ export function practiceLevelSignupHtml(chosen) {
  * the boxes after a message (never the password).
  */
 function emailSignupHtml({ nameValue, shiftValue, levelValue, emailValue }) {
-  return `<h2 class="sign-in-heading">Make an account</h2>
-    ${googleButtonHtml()}
+  return `${googleButtonHtml()}
     ${orEmailHtml('or make one with your email')}
     <form class="sign-in-form" id="email-signup-form" novalidate>
       <label class="signup-field" for="signup-name">Your name</label>
@@ -76,14 +80,28 @@ function emailSignupHtml({ nameValue, shiftValue, levelValue, emailValue }) {
     ${switchScreenHtml('Already have an account?', 'signup-back', 'Sign in')}`;
 }
 
+/** The green top, with which half of getting the app this is (feature 40), if it is one. */
+function signupCoverHtml() {
+  // Named only when the demo is what Back leads to; else it is the sign-in screen.
+  const backHtml = `<a class="back-link" href="#" data-action="signup-back">‹ Back${
+    state.trackerKey ? ' to demo' : ''
+  }</a>`;
+  const cover = { backHtml, title: 'Make an account', text: 'Then your progress is kept.' };
+  if (openedFromHomeScreen() && thisDevice().isApple) cover.steps = stepsHtml(2);
+  else if (isOfferDue() && !comesBeforeAccount(thisDevice())) {
+    cover.steps = stepsHtml(1);
+    cover.text = `Next, install the app.${hasInstallButton() ? ' It takes one tap.' : ''}`;
+  }
+  return titleCoverHtml(cover);
+}
+
 /**
  * Draws the Make an account screen; `nameValue`, `shiftValue`, `levelValue` and `emailValue`
  * refill the form after a message.
  */
 export function renderSignup({ message, nameValue, shiftValue, levelValue, emailValue }) {
   const warning = message ? `<div class="warning-message">${escapeHtml(message)}</div>` : '';
-  const back = '<a class="back-link" href="#" data-action="signup-back">‹ Back</a>';
-  app.innerHTML = `${back}${coverHtml({ subtitleHtml: 'Make an account' })}
+  app.innerHTML = `${signupCoverHtml()}
     <div class="page-padding">${warning}
-    ${emailSignupHtml({ nameValue, shiftValue, levelValue, emailValue })}${aiNoticeHtml()}</div>`;
+    ${emailSignupHtml({ nameValue, shiftValue, levelValue, emailValue })}${aiNoticeHtml()}${privacyLinkHtml()}</div>`;
 }

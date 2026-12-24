@@ -17,7 +17,6 @@ import {
   showSignup,
   leaveOpenTracker,
   loadAccount,
-  enterTracker,
   signOut,
   openDemo,
 } from './navigation.js';
@@ -44,8 +43,24 @@ import { rosterFromChoice, saveRoster } from './daysOffState.js';
 import { todayNumber } from './streakState.js';
 import { renderAccountDetails } from './views/accountSetupView.js';
 import { redrawMentors } from './views/settingsView.js';
+import { isMentoringAddress } from './mentoring/address.js';
+import { accountSettingsClicks, accountSettingsForms } from './accountActions.js';
+import {
+  askForCode,
+  resumeWaitingSignup,
+  forgetWaitingSignup,
+  submitEmailCode,
+  sendNewCode,
+} from './emailCheck.js';
+import { enterAfterSignIn } from './getTheApp.js';
 import { showMentorCode, addMentor, removeMentorLink } from './mentorEvents.js';
-import { SCREEN, MESSAGES, RETIRED_OLD_PASSCODE_KEY, FEEDBACK_ADDRESS_PARTS } from './constants.js';
+import {
+  SCREEN,
+  MESSAGES,
+  RETIRED_OLD_PASSCODE_KEY,
+  FEEDBACK_ADDRESS_PARTS,
+  AFTER_SIGN_IN_KEY,
+} from './constants.js';
 
 const byId = (id) => document.getElementById(id);
 const valueOf = (id) => byId(id).value.trim();
@@ -104,18 +119,42 @@ async function openSignedInAccount(session, signup) {
   if (!(await leaveOpenTracker())) return;
   loadAccount(session.userId, name || session.name, entries);
   if (Object.keys(entries).length > 0) {
-    enterTracker();
+    // An old Mentoring link keeps its address (MS-AH).
+    enterAfterSignIn({ keepAddress: isMentoringAddress(location.hash.slice(1)) });
   } else if (signup) {
     saveRoster(signup.roster);
     saveQuizSetting('practiceLevel', signup.level);
-    enterTracker();
+    enterAfterSignIn({ isNewAccount: true });
   } else {
     showAccountDetailsStep();
   }
 }
 
+/** Keeps a Mentoring address while the person is away at Google, which drops it (MS-AH). */
+function keepWantedScreen() {
+  try {
+    if (isMentoringAddress(location.hash.slice(1))) {
+      sessionStorage.setItem(AFTER_SIGN_IN_KEY, location.hash);
+    }
+  } catch {
+    // Blocked storage: the app opens on Guidelines, as after any sign-in.
+  }
+}
+
+/** Puts back the address kept before going to Google, if there is one. */
+function takeWantedScreen() {
+  try {
+    const wanted = sessionStorage.getItem(AFTER_SIGN_IN_KEY);
+    sessionStorage.removeItem(AFTER_SIGN_IN_KEY);
+    if (wanted) history.replaceState(history.state, '', wanted);
+  } catch {
+    // Blocked storage: nothing was kept.
+  }
+}
+
 /** The Google button: off to Google, which comes back to this page signed in. */
 function startGoogleSignIn() {
+  keepWantedScreen();
   return goToGoogleSignIn(location.origin + location.pathname);
 }
 
@@ -132,7 +171,9 @@ async function submitEmailSignIn() {
   try {
     const result = await signInWithPassword(email, password);
     if (result.ok) await openSignedInAccount(result.session, null);
-    else showLogin(authErrorMessage(result.error), email);
+    else if (result.error === 'email_not_confirmed') {
+      askForCode(email, null, MESSAGES.EMAIL_NOT_CONFIRMED);
+    } else showLogin(authErrorMessage(result.error), email);
   } catch {
     showLogin(MESSAGES.NO_SIGNAL, email);
   }
@@ -181,8 +222,11 @@ async function submitEmailSignup() {
   showBusy('email-signup-button', 'Making your account…');
   try {
     const result = await signUpWithPassword(form.email, form.password, form.name);
-    if (result.ok) await openSignedInAccount(result.session, { ...form.shift, level: form.level });
-    else showSignup({ message: authErrorMessage(result.error), ...refill });
+    const signup = { ...form.shift, level: form.level };
+    if (result.ok) await openSignedInAccount(result.session, signup);
+    else if (result.error === 'no_session') {
+      askForCode(form.email, signup, '', form.password);
+    } else showSignup({ message: authErrorMessage(result.error), ...refill });
   } catch {
     showSignup({ message: MESSAGES.NO_SIGNAL, ...refill });
   }
@@ -230,7 +274,7 @@ async function submitAccountDetails() {
   saveSession();
   saveRoster(shift.roster);
   saveQuizSetting('practiceLevel', level);
-  enterTracker();
+  enterAfterSignIn({ isNewAccount: true });
 }
 
 /* ---------- Start-up and the action lists events.js uses ---------- */
@@ -244,30 +288,45 @@ async function openGoogleReturn(fromGoogle) {
 
 /**
  * At start-up with Supabase sign-in: finishes a Google sign-in that has just come back, and
- * clears what passcode sign-in left on this phone. Returns true when it chose the screen.
+ * clears what passcode sign-in left on this phone, or goes back to a new account waiting for its
+ * emailed code (F7). Returns true when it chose the screen.
  */
 export function startWithSupabase() {
   const fromGoogle = takeSignInReturn();
   clearOldSavedTracker();
-  if (!fromGoogle) return false;
+  if (!fromGoogle) return !savedAuthSession() && resumeWaitingSignup();
+  forgetWaitingSignup(); // signed in with Google instead
+  takeWantedScreen();
   showLogin(); // shown for the moment it takes to load the account
   openGoogleReturn(fromGoogle);
   return true;
 }
 
 export const accountClickActions = {
+  ...accountSettingsClicks,
   'mentor-show-code': () => showMentorCode(redrawMentors),
   'mentor-remove': (element) => removeMentorLink(element, redrawMentors),
   'google-sign-in': startGoogleSignIn,
   'open-demo': () => openDemo(),
   'ask-password-reset': askPasswordReset,
   'account-sign-out': () => signOut(),
+  'send-new-code': sendNewCode,
+  'signup-start-again': () => {
+    forgetWaitingSignup();
+    showSignup();
+  },
+  'code-to-sign-in': () => {
+    forgetWaitingSignup();
+    showLogin('', state.accountSetup.email);
+  },
 };
 
 // Forms are sent with their button or the Enter key, so password managers fill them in.
 export const accountFormActions = {
+  ...accountSettingsForms,
   'email-sign-in-form': submitEmailSignIn,
   'email-signup-form': submitEmailSignup,
+  'email-code-form': () => submitEmailCode(openSignedInAccount),
   'account-details-form': submitAccountDetails,
   'add-mentor-form': () => addMentor(redrawMentors),
 };

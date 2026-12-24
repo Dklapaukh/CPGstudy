@@ -1,15 +1,21 @@
 /*
- * Feature 7: checks whether newer guidelines are published, downloads them when asked, and keeps
- * track of which guidelines changed. Everything here is kept on this phone only, in its own
+ * Feature 7 and F8: checks whether a new version of the app is published, has the service worker
+ * (sw.js) fetch it whole, opens it when asked, and keeps track of which guidelines changed. Everything here is kept on this phone only, in its own
  * storage key, so the saved tracker format {c, l, s, p} and the backend are unchanged.
- * Depends on state.js, guidelines.js, updates.js, views/updateView.js and content/guidelines.js.
+ * Depends on build.js, state.js, guidelines.js, updates.js, views/updateView.js and content/guidelines.js.
  */
 import { state, saveSession } from './state.js';
 import { guidelines } from './guidelines.js';
 import { isNewerExport, nextUpdateRecord, safeFileList } from './updates.js';
 import { drawUpdateStatus } from './views/updateView.js';
 import { documentInfo } from '../content/guidelines.js';
-import { VERSION_FILE_URL, UPDATE_STORAGE_KEY, UPDATE_CHECK_MIN_INTERVAL_MS } from './constants.js';
+import { BUILD } from './build.js';
+import {
+  VERSION_FILE_URL,
+  UPDATE_STORAGE_KEY,
+  UPDATE_CHECK_MIN_INTERVAL_MS,
+  UPDATE_FETCH_LIMIT_MS,
+} from './constants.js';
 
 let storedRecord = null;
 
@@ -66,28 +72,68 @@ async function fetchPublishedVersion() {
   }
 }
 
-/** Checks for newer guidelines, at most once a minute. Called on open and on return to the app. */
+/** The service worker answering this page, or null (blocked, or the first visit). */
+const pageWorker = () => (navigator.serviceWorker && navigator.serviceWorker.controller) || null;
+
+/**
+ * Asks the service worker to fetch the published version whole (F8, sw.js). Resolves true once it
+ * is on this phone; false when it could not be fetched or no answer came, until the next check.
+ */
+function newVersionKept(worker) {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const giveUp = setTimeout(resolve, UPDATE_FETCH_LIMIT_MS, false);
+    channel.port1.onmessage = ({ data }) => {
+      clearTimeout(giveUp);
+      channel.port1.close();
+      resolve(Boolean(data));
+    };
+    worker.postMessage('check-for-update', [channel.port2]);
+  });
+}
+
+/**
+ * True when a different version of the app is published and can be opened: whole on this phone,
+ * or, without a service worker, from the internet. A copy served without a build number (straight
+ * from the repository) goes by the guidelines' date.
+ */
+async function isNewVersionReady(published) {
+  if (!BUILD || !published.build) return hasNewerGuidelines(published);
+  const worker = pageWorker();
+  if (published.build === BUILD) {
+    // Still told, so it forgets a version that has since been taken back (T11).
+    if (worker) newVersionKept(worker);
+    return false;
+  }
+  return worker ? newVersionKept(worker) : true;
+}
+
+const hasNewerGuidelines = (published) =>
+  isNewerExport(documentInfo.exportedOn, published.guidelinesExportedOn);
+
+/** Checks for a new version, at most once a minute. Called on open and on return to the app. */
 export async function checkForUpdate() {
   const now = Date.now();
-  if (state.updateCheckInProgress || now - state.lastUpdateCheckAt < UPDATE_CHECK_MIN_INTERVAL_MS)
-    return;
+  const sinceLast = now - state.lastUpdateCheckAt; // below 0 when the phone's clock was put back
+  if (sinceLast >= 0 && sinceLast < UPDATE_CHECK_MIN_INTERVAL_MS) return;
+  if (state.updateCheckInProgress) return;
   state.updateCheckInProgress = true;
   const published = await fetchPublishedVersion();
-  state.updateCheckInProgress = false;
   if (published) {
-    state.updateAvailable = isNewerExport(documentInfo.exportedOn, published.guidelinesExportedOn);
     state.lastUpdateCheckAt = now;
     if (storedRecord) storedRecord.lastCheckedAt = now;
     writeStoredRecord();
+    state.updateHasGuidelines = hasNewerGuidelines(published);
+    state.updateAvailable = await isNewVersionReady(published);
   }
+  state.updateCheckInProgress = false;
   drawUpdateStatus();
 }
 
 /**
- * Downloads every file again, then reloads. GitHub Pages lets browsers keep files for a few
- * minutes, and a plain reload could use those old copies; fetching with cache "reload" replaces
- * them first. If any file fails (for example no signal) the page is not reloaded, because there
- * is no offline copy and a failed reload would leave a blank page.
+ * "Update now": opens the page again, which starts the new version the service worker has ready.
+ * Without a service worker, every file is downloaded first, past the browser's own copies; if any
+ * fails (for example no signal) the page is not reloaded, as that would leave a blank page.
  */
 export async function applyUpdate() {
   if (state.updateInProgress) return;
@@ -95,11 +141,13 @@ export async function applyUpdate() {
   state.updateInProgress = true;
   state.updateFailed = false;
   drawUpdateStatus();
+  if (pageWorker() && BUILD) {
+    location.reload();
+    return;
+  }
   const published = await fetchPublishedVersion();
   const files = safeFileList(published && published.files);
-  const allDownloaded =
-    files.length > 0 && (await downloadFiles(files)).every((response) => response.ok);
-  if (allDownloaded) {
+  if (files.length > 0 && (await downloadFiles(files))) {
     location.reload();
     return;
   }
@@ -108,20 +156,12 @@ export async function applyUpdate() {
   drawUpdateStatus();
 }
 
-// Tells the service worker (sw.js, INTERNET_ONLY_HEADER) not to answer with its kept copy.
-const INTERNET_ONLY = { 'X-Internet-Only': '1' };
-
-/**
- * Fetches each file past the browser's copy and the kept one (F38). Returns the responses, or
- * a failure for each.
- */
+/** Fetches each file past the browser's copy. True when all of them came. */
 async function downloadFiles(files) {
   try {
-    return await Promise.all(
-      files.map((path) => fetch(path, { cache: 'reload', headers: INTERNET_ONLY })),
-    );
+    const responses = await Promise.all(files.map((path) => fetch(path, { cache: 'reload' })));
+    return responses.every((response) => response.ok);
   } catch {
-    // A network error on any file: reported to the person by applyUpdate.
-    return [{ ok: false }];
+    return false; // a network error on any file: applyUpdate tells the person
   }
 }

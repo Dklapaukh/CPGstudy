@@ -1,7 +1,7 @@
 /*
  * What's new in the mentoring space (feature 31, MS-AC): which sections the other person has
  * added to or changed since this person last opened them. Remembered on each phone or computer
- * (owner, 11 Dec 2026), so no database change. Used by the mentoring page ("New" on its section
+ * (owner, 11 Dec 2026), so no database change. Used by the mentoring space ("New" on its section
  * cards, rows and side list) and the study app (a dot on the Mentoring tab).
  * A pair's record is { since, sections: { [sectionId]: time } }: the times are the database's
  * updated_at (ISO strings, which sort in time order), so a phone's clock never matters.
@@ -19,6 +19,7 @@ export const SECTION_OF_KIND = {
   debrief_headings: 'debriefs',
   structure: 'structure',
   resource: 'resources',
+  skill_check: 'checks',
 };
 
 /** The newest updated_at among `items`, or '' for none. */

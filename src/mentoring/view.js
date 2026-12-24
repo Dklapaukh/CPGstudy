@@ -1,38 +1,33 @@
 /*
- * Drawing the mentoring space (feature 31, docs/mentoring.md): the page as markup from one view
- * object, so main.js redraws the whole page after every change. The header, the section tabs,
+ * Drawing the mentoring space (feature 31, docs/mentoring.md): the screen as markup from one view
+ * object, so screen.js redraws the whole page after every change. The header, the section tabs,
  * the Overview, Timeline and Scenarios, and the list sections; forms and item cards are in
  * forms.js and cards.js. Everything typed by a person is escaped.
- * The look is Navy with a Charcoal header (MS-W, MS-X); on a phone the Overview is home (MS-X).
+ * The look is Navy with a teal header (MS-W, MS-AJ); on a phone the Overview is home (MS-X).
  * Depends on items.js, icons.js, forms.js, cards.js, markup.js, logic.js, scenarioLogic.js,
- * staffSupabase.js and views/tabBar.js.
+ * address.js and views/tabBar.js.
  */
+import { farewellsHtml } from '../farewells.js';
 import { KIND, itemsOfKind, openCount, readableDate, timelineEvents } from './items.js';
-import { itemFormHtml, headingsFormHtml, guidelineOptionsHtml } from './forms.js';
+import { itemFormHtml, headingsFormHtml } from './forms.js';
 import { itemCardHtml } from './cards.js';
 import { summaryHtml } from './summary.js';
-import { button, idData, field, problemHtml } from './markup.js';
+import { button, idData, field, problemHtml, leaveLink, debriefFormHref } from './markup.js';
 import { iconHtml, colourClassOf } from './icons.js';
 import { escapeHtml } from '../logic.js';
-import { staffSignInHtml } from '../staffSupabase.js';
-import { mentoringPageTabBarHtml, settingsLinkHtml } from '../views/tabBar.js';
+import { tabBarHtml, settingsLinkHtml } from '../views/tabBar.js';
 import { scenariosRunText } from './overview.js';
 import { levelName } from '../scenarioLogic.js';
-import {
-  SCENARIO_HASH_PREFIX,
-  RUN_FOR_MARKER,
-  SETTINGS_HASH,
-  TAB,
-  FROM_QUERY,
-} from '../constants.js';
+import { SCENARIO_HASH_PREFIX, RUN_FOR_MARKER, SETTINGS_HASH, TAB } from '../constants.js';
 
-export const SECTIONS = [
+const SECTIONS = [
   { id: 'overview', name: 'Overview' },
   { id: 'discuss', name: 'To discuss', kind: KIND.DISCUSS },
   { id: 'timeline', name: 'Timeline', kind: KIND.SESSION },
   { id: 'goals', name: 'Goals', kind: KIND.GOAL },
   { id: 'debriefs', name: 'Debriefs', kind: KIND.DEBRIEF },
-  { id: 'scenarios', name: 'Scenarios' },
+  { id: 'checks', name: 'Skill checks', kind: KIND.SKILL_CHECK },
+  { id: 'scenarios', name: 'Verbal scenarios' },
   { id: 'structure', name: 'Structure', kind: KIND.STRUCTURE },
   { id: 'resources', name: 'Resources', kind: KIND.RESOURCE },
   { id: 'notes', name: 'My notes', kind: KIND.MENTOR_NOTE, mentorOnly: true },
@@ -47,11 +42,20 @@ const ADD_LABELS = {
   [KIND.MENTOR_NOTE]: 'Add a note',
 };
 const INTROS = {
+  [KIND.DEBRIEF]:
+    'Written on the Skills log form, so it goes into both your skills logs: say who did each ' +
+    'skill. Patient details stay on each phone; the other person is asked to add theirs.',
+  [KIND.SKILL_CHECK]:
+    'Skills the mentee logged in their Skills tab and asked you to confirm: what they did and how ' +
+    '(no patient details). Confirming is your word that it matches what you saw.',
   [KIND.STRUCTURE]:
     'The assessment and clinical reasoning processes you use together, step by step: for ' +
     'example your primary survey, or how you talk through a differential.',
 };
 const EMPTY_TEXT = {
+  [KIND.SKILL_CHECK]:
+    'Nothing to confirm yet. The mentee sends an entry from their Skills tab: open it, then ' +
+    '“Ask your mentor to confirm”.',
   [KIND.DISCUSS]: 'Nothing to discuss yet. Either of you can add things here.',
   [KIND.GOAL]: 'No goals yet. Set one together.',
   [KIND.DEBRIEF]: 'No debriefs yet. Add a few notes together after a job.',
@@ -70,18 +74,21 @@ export const sectionsFor = (isMentor) =>
 const sectionLink = (sectionId, label) =>
   button('section', label, ` data-section="${sectionId}"`, 'ms-link-button');
 
+/** A section's name for the report email, "Goals"; '' for the Overview or an unknown one. */
+export const sectionName = (sectionId) =>
+  sectionId === SUMMARY_SECTION
+    ? 'Summary'
+    : SECTIONS.slice(1).find((section) => section.id === sectionId)?.name || '';
+
 /**
- * The page's top bar: the title, the person picker and the study app's Settings button, as on
- * the study app's tab homes (signing out is in Settings; the space is read again on return).
+ * The top bar: the title, the person picker and the Settings button, as on the app's other tab
+ * homes (signing out is in Settings; the space is read again on return).
  */
 function headerHtml(view) {
-  const buttons = view.signedIn
-    ? settingsLinkHtml(`./?${FROM_QUERY}=${TAB.MENTORING}#${SETTINGS_HASH}`)
-    : '';
   return `<header class="ms-header">
     <div class="ms-header__row">
       <h1 class="ms-title">Mentoring</h1>
-      <div class="ms-header__buttons">${buttons}</div>
+      <div class="ms-header__buttons">${settingsLinkHtml(`#${SETTINGS_HASH}`)}</div>
     </div>
     ${view.pair ? pairPickerHtml(view.pairs, view.pair) : ''}
   </header>`;
@@ -107,6 +114,7 @@ function navHtml(view) {
   const counts = {
     [KIND.DISCUSS]: openCount(view.items, KIND.DISCUSS),
     [KIND.GOAL]: openCount(view.items, KIND.GOAL),
+    [KIND.SKILL_CHECK]: openCount(view.items, KIND.SKILL_CHECK),
   };
   const tabs = sectionsFor(view.pair.isMentor)
     .map((section) => {
@@ -136,12 +144,16 @@ const tryAgain = (view) =>
 const homeLinkHtml = (sectionId) =>
   sectionId === 'overview'
     ? ''
-    : `<button class="ms-home-link" type="button" data-action="section"
-    data-section="overview">‹ Home</button>`;
+    : `<button class="ms-home-link" type="button" data-action="home">‹ Home</button>`;
 
-/** A small round "+" button that adds an item of `kind` in its section. */
-const plusButton = (kind, sectionId, label) =>
-  `<button class="ms-plus" type="button" data-action="add" data-kind="${kind}"
+/**
+ * A small round "+" that adds an item of `kind` in its section; for a debrief, a link to the
+ * skills log form (`href`, SK-AK).
+ */
+const plusButton = (kind, sectionId, label, href = '') =>
+  href
+    ? leaveLink(href, '+', 'ms-plus', ` aria-label="${label}" title="${label}"`)
+    : `<button class="ms-plus" type="button" data-action="add" data-kind="${kind}"
     data-section="${sectionId}" aria-label="${label}" title="${label}">+</button>`;
 
 /** A count in words: "1 entry", "3 entries", or the text for none. */
@@ -150,7 +162,8 @@ const countText = (count, one, many, none) =>
 
 /**
  * A section's one-line summary for the Overview rows and the home cards (MS-S, MS-X):
- * { sectionId, name, value, kind, isNew }, with kind where the section's "+" adds.
+ * { sectionId, name, value, kind, href, isNew }, with kind where the section's "+" adds (and
+ * href where it leads to the skills log form, SK-AK).
  */
 function summaryOf(sectionId, view) {
   const section = SECTIONS.find((option) => option.id === sectionId);
@@ -167,6 +180,10 @@ function summaryOf(sectionId, view) {
     goals: () =>
       `${goals.length} open${nextDue ? ` · next by ${readableDate(nextDue.body.due)}` : ''}`,
     debriefs: () => (latestDebrief ? `Last ${readableDate(latestDebrief.body.date)}` : 'None yet'),
+    checks: () =>
+      open(KIND.SKILL_CHECK).length
+        ? `${open(KIND.SKILL_CHECK).length} to confirm`
+        : 'None waiting',
     scenarios: () => scenariosRunText(view.scenarios),
     structure: () => countText(all(KIND.STRUCTURE).length, 'structure', 'structures', 'None yet'),
     resources: () => countText(all(KIND.RESOURCE).length, 'resource', 'resources', 'None yet'),
@@ -179,6 +196,7 @@ function summaryOf(sectionId, view) {
     name: section.name,
     value: typeof value === 'function' ? value() : value,
     kind: addable ? section.kind : '',
+    href: section.kind === KIND.DEBRIEF ? debriefFormHref(view.pair) : '',
     isNew: isNew(view, sectionId),
   };
 }
@@ -189,6 +207,7 @@ const sectionCardHtml = ({
   name,
   value,
   kind,
+  href,
   isNew: shown,
 }) => `<div class="ms-section-card ${colourClassOf(
   sectionId,
@@ -196,7 +215,7 @@ const sectionCardHtml = ({
     <button class="ms-section-card__name" type="button" data-action="section"
       data-section="${sectionId}">${name}${newHtml(shown)}</button>
     <span class="ms-muted">${value}</span>
-    ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind]) : ''}</div>`;
+    ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind], href) : ''}</div>`;
 
 /** The scenario level in a line: "Level 2: 3 of 14 done", or '' before it loads. */
 const levelLine = (level) =>
@@ -217,6 +236,7 @@ const overviewRowHtml = ({
   name,
   value,
   kind,
+  href,
   isNew: shown,
 }) => `<li class="ms-list-row ${colourClassOf(
   sectionId,
@@ -224,7 +244,7 @@ const overviewRowHtml = ({
     <button class="ms-list-row__name" type="button" data-action="section"
       data-section="${sectionId}">${name}${newHtml(shown)}</button>
     <span class="ms-muted">${value}</span>
-    ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind]) : ''}<span class="ms-list-row__arrow" aria-hidden="true">›</span></li>`;
+    ${kind ? plusButton(kind, sectionId, ADD_LABELS[kind], href) : ''}<span class="ms-list-row__arrow" aria-hidden="true">›</span></li>`;
 
 /** One study row: guidelines or medicines complete, with the study app's icon and a bar. */
 const studyRowHtml = (card, area) => `<li class="ms-list-row ms-list-row--stat family--${area}">
@@ -274,12 +294,9 @@ const levelBarHtml = (level) => {
     aria-label="${escapeHtml(levelName(level.level))}: ${percent}%"></progress>`;
 };
 
-/**
- * The address that opens a scenario in the study app; a mentor runs it for the mentee (MV-M).
- * ?from=mentoring makes the study app offer "‹ Back to Mentoring" after the run (MS-AD).
- */
+/** The address that opens a scenario; a mentor runs it for the mentee (MV-M). */
 const scenarioHref = (scenarioId, pair) =>
-  `./?${FROM_QUERY}=${TAB.MENTORING}#${SCENARIO_HASH_PREFIX}${encodeURIComponent(scenarioId)}${
+  `#${SCENARIO_HASH_PREFIX}${encodeURIComponent(scenarioId)}${
     pair.isMentor ? `${RUN_FOR_MARKER}${encodeURIComponent(pair.other.id)}` : ''
   }`;
 
@@ -322,7 +339,7 @@ function recommendedHtml(level, pair) {
  */
 function scenariosHtml(view) {
   if (!view.scenarios) {
-    return `<section class="ms-section"><h2>Scenarios</h2>
+    return `<section class="ms-section"><h2>Verbal scenarios</h2>
       <p class="ms-muted">${view.progressMessage || 'Loading…'}${tryAgain(view)}</p></section>`;
   }
   const { run, notRun } = view.scenarios;
@@ -334,7 +351,7 @@ function scenariosHtml(view) {
     ? `${levelChipsHtml(view.level)}<p>${levelLine(view.level)}</p>${levelBarHtml(view.level)}
       ${recommendedHtml(view.level, view.pair)}`
     : '';
-  return `<section class="ms-section"><h2>Scenarios</h2>${level}
+  return `<section class="ms-section"><h2>Verbal scenarios</h2>${level}
     <details class="ms-more ms-card"><summary>${whoRan} ${run.length} of ${run.length + notRun.length}</summary>
       ${run.length ? `<ul class="ms-rows">${rows(run)}</ul>` : '<p class="ms-muted">None yet.</p>'}</details>
     <details class="ms-more ms-card"><summary>Not run yet (${notRun.length})</summary>
@@ -343,6 +360,13 @@ function scenariosHtml(view) {
 
 /** The add button of a list section, or its form while adding. */
 function addFormHtml(kind, view) {
+  if (kind === KIND.DEBRIEF) {
+    return leaveLink(
+      debriefFormHref(view.pair),
+      `+ ${ADD_LABELS[kind]}`,
+      'ms-button ms-button--main',
+    );
+  }
   if (view.adding !== kind) {
     return button(
       'add',
@@ -388,7 +412,7 @@ function listSectionHtml(section, view) {
   return `<section class="ms-section">
     <div class="ms-section__head"><h2>${section.name}</h2></div>${intro}
     ${section.kind === KIND.DEBRIEF ? headingsFormHtml(view) : ''}
-    ${addFormHtml(section.kind, view)}<div class="ms-list">${list}</div></section>`;
+    ${ADD_LABELS[section.kind] ? addFormHtml(section.kind, view) : ''}<div class="ms-list">${list}</div></section>`;
 }
 
 /** The open section's markup. */
@@ -406,7 +430,7 @@ function spaceHtml(view) {
   const sections = sectionsFor(view.pair.isMentor);
   const section = sections.find((option) => option.id === view.section) || sections[0];
   return `<div class="ms-layout">${navHtml(view)}<main class="ms-main">
-    ${homeLinkHtml(section.id)}${sectionHtml(section, view)}</main></div>${guidelineOptionsHtml(view.guidelines)}`;
+    ${homeLinkHtml(section.id)}${sectionHtml(section, view)}</main></div>`;
 }
 
 /**
@@ -436,18 +460,23 @@ function startHtml(start, isSaving) {
       Settings, Mentors.</p></main>`;
 }
 
-/** The whole page from the view object (see main.js). */
+/** Nothing read yet and no signal: the message says why, and this reads again (MS-AH). */
+const notReadHtml = () =>
+  `<main class="ms-main ms-empty">${button('refresh', 'Try again', '', 'ms-button ms-button--main')}</main>`;
+
+/** What the screen holds under its header: the space, or what stands in for it. */
+function bodyHtml(view) {
+  if (view.pair) return spaceHtml(view);
+  if (view.isLoading) return '<p class="ms-muted ms-main">Loading…</p>';
+  return view.linksRead ? startHtml(view.start, view.isSaving) : notReadHtml();
+}
+
+/** The whole screen from the view object (see screen.js). */
 export function pageHtml(view) {
   const message = view.message
     ? `<div class="warning-message" role="alert">${escapeHtml(view.message)}</div>`
     : '';
-  let body;
-  if (!view.signedIn) {
-    body = `<main class="ms-main ms-sign-in">${staffSignInHtml(view.message, view.isLoading, view.emailValue)}</main>`;
-    return headerHtml(view) + body;
-  }
-  if (view.isLoading && !view.pairs.length) body = '<p class="ms-muted ms-main">Loading…</p>';
-  else if (!view.pair) body = startHtml(view.start, view.isSaving);
-  else body = spaceHtml(view);
-  return headerHtml(view) + message + body + mentoringPageTabBarHtml();
+  return `<div class="ms-page">${headerHtml(view)}${message}${farewellsHtml()}${bodyHtml(view)}${tabBarHtml(
+    TAB.MENTORING,
+  )}</div>`;
 }

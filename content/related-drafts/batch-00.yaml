@@ -1,0 +1,985 @@
+# Batch 0, the agreed worked examples (RL-BD): the seven lists agreed one by one with the owner
+# (docs/related-guidelines.md, worked examples), copied into the draft format with the words each
+# item rests on. They reach the app only once saved in the editor page like any other list.
+# The format is described in content/related-drafts/README.md; check this file with
+# node scripts/check-related-drafts.js content/related-drafts/batch-00.yaml
+
+cpg-3-8: # 3.8 Ventricular Tachycardia
+  batch: 0
+  tiles:
+    - to: cpg-3-7
+      label: used-together
+      reason: 'Its compromise grade decides between amiodarone and cardioversion'
+      words:
+        - { in: cpg-3-8, text: "Determine the level of 'cardiovascular compromise'" }
+        - { in: cpg-3-8, text: 'If the patient is not compromised or is mildly compromised' }
+        - {
+            in: cpg-3-8,
+            text: 'If the patient is moderately compromised or is severely compromised',
+          }
+        - {
+            in: cpg-3-7,
+            text: 'The treatment and the urgency of treatment provided to a patient with a dysrhythmia is determined by the level of their cardiovascular compromise',
+          }
+    - to: cpg-3-11
+      label: used-together
+      reason: 'The steps you follow when VT is moderately or severely compromised'
+      words:
+        - {
+            in: cpg-3-8,
+            text: "Cardiovert ( 'action list' ) using maximum joules in synchronised mode",
+          }
+        - { in: cpg-3-11, text: 'Select synchronised mode' }
+    - to: cpg-1-27
+      label: used-together
+      reason: 'Ketamine dissociation comes before cardioversion unless the patient is unconscious'
+      words:
+        - {
+            in: cpg-3-8,
+            text: 'Dissociation is required prior to cardioversion unless the patient is unconscious',
+          }
+        - { in: cpg-3-8, text: "See the 'preparation for dissociation' checklist" }
+        - { in: cpg-1-27, text: 'for example limb alignment or cardioversion' }
+    - to: cpg-5-5
+      label: used-together
+      reason: 'VT from cyclic antidepressants is treated there, and amiodarone is withheld'
+      words:
+        - {
+            in: cpg-3-8,
+            text: "If VT is secondary to cyclic antidepressant poisoning, treat as per the 'poisoning from medicines' guideline",
+          }
+        - { in: cpg-3-8, text: 'Amiodarone should not be administered in this setting' }
+        - {
+            in: cpg-5-5,
+            text: 'If cyclic antidepressant poisoning is suspected and the patient has QRS prolongation',
+          }
+    - to: cpg-3-14
+      label: used-together
+      reason: 'If the patient loses their pulse, VT is treated as a shockable rhythm there'
+      words:
+        - { in: cpg-3-8, text: 'provided the patient is not in cardiac arrest' }
+        - { in: cpg-3-14, text: 'Defibrillate immediately if the cardiac rhythm is VF or VT' }
+    - to: cpg-3-9
+      label: can-look-like-this
+      reason: 'SVT with abnormal conduction can mimic VT; if unsure, treat it as VT'
+      words:
+        - {
+            in: cpg-3-8,
+            text: 'Supraventricular tachycardia (SVT) with abnormal conduction (for example bundle branch block) can mimic VT',
+          }
+        - { in: cpg-3-8, text: 'Treat the rhythm as VT if you are uncertain' }
+  medicines:
+    - { page: cpg-14-4 }
+    - { page: cpg-14-23 }
+    - { page: cpg-14-27 }
+  notGiven:
+    - medicine: cpg-14-17
+      reason: 'even if the patient has cardiac chest pain'
+      words:
+        - { in: cpg-3-8, text: 'Do not administer GTN, even if the patient has cardiac chest pain' }
+  notes:
+    - 'Agreed with the owner on 14 Dec 2026 (worked example; RL-U for the GTN line). Copied as agreed, not redrafted'
+    - 'The GTN line names 14.17 GTN Spray, the form given for cardiac chest pain; 3.8 says only "GTN", and the line covers 14.50 GTN IV too'
+    - 'Ketamine is the dissociative dose 3.8 gives before cardioversion; magnesium is for torsades de pointes, when amiodarone is withheld'
+    - 'The worked example gives no cut order, so none is set'
+  leftOut:
+    - to: cpg-3-10
+      why: 'Similar, but weaker than the six above'
+    - to: cpg-3-19
+      why: 'As 3.10 (the worked example names "Atrial Fibrillation and Atrial Flutter" together)'
+    - to: cpg-1-12
+      why: 'About logistics rather than clinical decisions'
+
+cpg-3-14: # 3.14 Cardiac Arrest
+  batch: 0
+  tiles:
+    - to: cpg-3-15
+      label: used-together
+      reason: 'Care continues there once ROSC occurs, including sedation after rocuronium'
+      words:
+        - {
+            in: cpg-3-14,
+            text: 'If rocuronium is administered, neuromuscular blockade will continue if sustained ROSC is achieved and the patient will then require an adequate level of sedation',
+          }
+        - { in: cpg-3-15, text: 'administer sedation and neuromuscular blockade if required' }
+    - to: cpg-3-17
+      label: used-together
+      reason: '3.14 sends hyperkalaemic arrest there for calcium chloride and sodium bicarbonate'
+      words:
+        - { in: cpg-3-14, text: "See the 'hyperkalaemia' guideline" }
+        - {
+            in: cpg-3-17,
+            text: 'Administer 6.8 mmol (1g) of calcium chloride IV, as a bolus via a running line',
+          }
+        - {
+            in: cpg-3-17,
+            text: 'Administer 100 ml of 8.4% sodium bicarbonate IV, as a bolus via a running line',
+          }
+    - to: cpg-11-1
+      label: used-together
+      reason: 'Only 11.1 covers ventilating through fluid, why an LMA may fail and when to stop'
+      words:
+        - { in: cpg-3-14, text: "See the 'drowning' guideline for additional information" }
+        - { in: cpg-11-1, text: 'Do not interrupt ventilation to remove or suction fluid' }
+        - {
+            in: cpg-11-1,
+            text: 'Adequate ventilation may not be achieved via an LMA because of the high pressures required to achieve ventilation if the lungs contain liquid',
+          }
+        - {
+            in: cpg-11-1,
+            text: 'it is appropriate to cease resuscitation attempts earlier than this if the rhythm has been asystole for more than ten minutes',
+          }
+    - to: cpg-11-4
+      label: used-together
+      reason: '3.14 sends hypothermic arrest there: no IV medicines, at most three shocks, asystole means stop'
+      words:
+        - { in: cpg-3-14, text: "See the 'hypothermia' guideline" }
+        - { in: cpg-11-4, text: 'Do not administer IV medicines' }
+        - {
+            in: cpg-11-4,
+            text: 'providing a maximum of three shocks if the rhythm continues to be VF or VT',
+          }
+        - { in: cpg-11-4, text: 'If the initial rhythm is asystole: stop treatment and stop CPR' }
+    - to: cpg-1-13
+      label: used-together
+      reason: "A clear advance directive is one of 3.14's reasons not to start resuscitation"
+      words:
+        - {
+            in: cpg-3-14,
+            text: 'A clear advance directive not to receive resuscitation for cardiac arrest',
+          }
+        - {
+            in: cpg-1-13,
+            text: 'a patient may not want resuscitation in the event of cardiac arrest',
+          }
+    - to: cpg-7-2
+      label: used-together
+      reason: "3.14 sends you there for a child's joules and arrest doses, first in each weight band's table"
+      words:
+        - {
+            in: cpg-3-14,
+            text: 'See the paediatric drug dose tables for joule settings for a child',
+          }
+        - { in: cpg-3-14, text: 'See the paediatric drug dose tables for a child' }
+        - {
+            in: cpg-7-2,
+            text: 'For children, the doses of drugs, defibrillation energy and fluid volumes are based on weight',
+          }
+    - to: cpg-3-8
+      label: can-look-like-this
+      reason: 'Same rhythm: pulseless VT is shocked here; VT with a pulse is graded there first'
+      words:
+        - { in: cpg-3-14, text: 'Defibrillate immediately if the cardiac rhythm is VF or VT' }
+        - { in: cpg-3-8, text: 'provided the patient is not in cardiac arrest' }
+        - { in: cpg-3-8, text: "Determine the level of 'cardiovascular compromise'" }
+    - to: cpg-4-22
+      label: can-look-like-this
+      reason: '3.14 is non-traumatic only; after trauma, compressions wait while reversible causes are treated'
+      words:
+        - {
+            in: cpg-3-14,
+            text: 'This guideline is for adults and children in non-traumatic cardiac arrest',
+          }
+        - { in: cpg-4-22, text: 'Do not initially perform chest compressions' }
+        - { in: cpg-4-22, text: 'focusing on the most likely reversible causes' }
+  medicines:
+    - { page: cpg-14-3 }
+    - { page: cpg-14-4 }
+    - { page: cpg-14-27 }
+    - { page: cpg-14-43 }
+    - { page: cpg-14-23 }
+    - { page: cpg-14-40 }
+    - { name: Oxygen, noPage: true }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+  notGiven:
+    - medicine: cpg-14-33
+      reason: 'no useful effect once cardiac arrest has occurred, and not after ROSC either (seizures, hypertension, pulmonary oedema or severe agitation)'
+      words:
+        - { in: cpg-3-14, text: 'once cardiac arrest has occurred naloxone has no useful effect' }
+        - {
+            in: cpg-3-14,
+            text: 'If ROSC occurs, naloxone should still not be administered because it may be associated with seizures, hypertension, pulmonary oedema or severe agitation',
+          }
+  notes:
+    - 'Agreed with the owner on 14 Dec 2026 and revised on 15 Dec 2026 (worked example; RL-I, RL-P, RL-Q, RL-U, RL-AH). Copied as agreed, not redrafted'
+    - '3.8 holds no arrest treatment (it is for patients not in cardiac arrest); it stays for the contrast (principle 4), which is the direction principle at work'
+    - 'Oxygen is a chip from the cardiac arrest checklist ("Oxygen flow and supply adequate"); 0.9% sodium chloride is given in PEA, anaphylaxis and cyclic antidepressant arrest and flushes every dose'
+    - 'The worked example gives no cut order, so none is set'
+  leftOut:
+    - to: cpg-4-18
+      why: 'Covered by 4.22 (principle 3)'
+    - to: cpg-1-15
+      why: 'Reference once stopped (principle 2)'
+    - to: cpg-3-12
+      why: 'Principle 4: "exclude bradycardia which can look like asystole" is a passing diagnostic warning'
+    - to: cpg-7-3
+      why: 'A very different process (principle 5)'
+    - to: cpg-12-12
+      why: '3.14 holds its arrest care (principle 3)'
+    - to: cpg-2-1
+      why: 'As 12.12'
+    - to: cpg-5-5
+      why: 'As 12.12'
+    - to: cpg-5-6
+      why: 'As 12.12'
+    - to: cpg-8-3
+      why: 'As 12.12'
+    - to: cpg-3-16
+      why: 'They send arrest to 3.14, but 3.14 never mentions them: the link belongs on their lists'
+    - to: cpg-3-4
+      why: 'As 3.16'
+    - to: cpg-1-24
+      why: '3.14 already states the rule it sends you there for'
+    - to: cpg-3-13
+      why: 'Clinical knowledge only'
+
+cpg-2-1: # 2.1 Exacerbation of Asthma
+  batch: 0
+  tiles:
+    - to: cpg-2-5
+      label: used-together
+      reason: '2.1 sends you there if not improving; 2.5 makes BiPAP the mode for asthma and says prepare for RSI'
+      words:
+        - {
+            in: cpg-2-1,
+            text: "Consider application of NIV if the patient is not improving. See the 'NIV' guideline",
+          }
+        - {
+            in: cpg-2-5,
+            text: 'BiPAP is indicated if the patient has moderate to severe respiratory distress with the following conditions',
+          }
+        - { in: cpg-2-5, text: 'prepare for the possibility that RSI may be required' }
+    - to: cpg-7-2
+      label: used-together
+      reason: '2.1 sends you there for a child''s prednisone, IM adrenaline, magnesium, hydrocortisone and "not cardiac arrest" IV adrenaline'
+      words:
+        - { in: cpg-2-1, text: 'See the paediatric drug dose tables for a child' }
+        - {
+            in: cpg-2-1,
+            text: 'Administer IV boluses (see the paediatric drug dose tables) every 1-2 minutes as required',
+          }
+        - { in: cpg-7-2, text: 'Adrenaline IV (not cardiac arrest)' }
+    - to: cpg-3-14
+      label: used-together
+      reason: "If the patient arrests, 3.14's asthma section: ventilate at only 6/minute, and IV adrenaline is a high priority"
+      words:
+        - {
+            in: cpg-3-14,
+            text: 'Focus on using a ventilation rate of only 6/minute to avoid dynamic hyperinflation',
+          }
+        - { in: cpg-3-14, text: 'IV adrenaline has a high priority' }
+    - to: cpg-4-18
+      label: used-together
+      reason: '2.1 sends you there for finger thoracostomy, done only on very convincing signs in a ventilated patient'
+      words:
+        - {
+            in: cpg-2-1,
+            text: 'Chest decompression should only be undertaken if there are very convincing clinical signs of a tension pneumothorax and the preferred technique is finger thoracostomy, provided the patient is ventilated',
+          }
+        - { in: cpg-2-1, text: "see 'tension pneumothorax' guideline" }
+        - { in: cpg-4-18, text: 'If the patient is ventilated or is peri-arrest/in cardiac arrest' }
+    - to: cpg-2-2
+      label: can-look-like-this
+      reason: 'Same nebulisers, but 2.2 drives them with air and titrates SpO₂ to 88–92%'
+      words:
+        - {
+            in: cpg-2-1,
+            text: 'Administer 5 mg of nebulised salbutamol in combination with 0.5 mg of nebulised ipratropium using oxygen as the driving gas',
+          }
+        - {
+            in: cpg-2-2,
+            text: 'Administer 5 mg of nebulised salbutamol in combination with 0.5 mg of nebulised ipratropium using air as the driving gas',
+          }
+        - { in: cpg-2-2, text: 'Titrate the oxygen flow to maintain an SpO₂ of 88-92%' }
+    - to: cpg-3-6
+      label: can-look-like-this
+      reason: 'Wheeze after lying supine, worst in the lower zones; 3.6 treats it with GTN and CPAP instead'
+      words:
+        - { in: cpg-2-1, text: 'Have been supine, for example in bed, prior to onset of symptoms' }
+        - { in: cpg-2-1, text: 'Have crackles and wheeze which is loudest in the lower zones' }
+        - { in: cpg-3-6, text: 'Administer 0.8 mg of GTN SL' }
+        - {
+            in: cpg-3-6,
+            text: 'Apply CPAP if the patient has moderate to severe respiratory distress',
+          }
+    - to: cpg-12-12
+      label: can-look-like-this
+      reason: 'Same IM adrenaline: first-line in 12.12; in 2.1 only for severe asthma not improving with nebulisers'
+      words:
+        - {
+            in: cpg-2-1,
+            text: 'Adrenaline IM is reserved for severe asthma that is not improving with nebulised bronchodilators',
+          }
+        - { in: cpg-2-1, text: 'Rapid onset over minutes' }
+        - {
+            in: cpg-12-12,
+            text: 'Administer adrenaline if the patient is showing systemic signs of anaphylaxis',
+          }
+    - to: cpg-2-9
+      label: can-look-like-this
+      reason: '2.9 takes children under two, with no bronchodilators or steroids under 12 months; 2.1 starts at two'
+      words:
+        - {
+            in: cpg-2-1,
+            text: 'This guideline is for patients aged greater than or equal to two years',
+          }
+        - { in: cpg-2-9, text: 'This guideline is for patients aged 2-23 months' }
+        - {
+            in: cpg-2-9,
+            text: 'There is no role for bronchodilators, steroids or antibiotics in patients aged less than 12 months',
+          }
+  medicines:
+    - { page: cpg-14-42 }
+    - { page: cpg-14-22 }
+    - { page: cpg-14-38 }
+    - { page: cpg-14-3 }
+    - { page: cpg-14-27 }
+    - { page: cpg-14-20 }
+    - { page: cpg-14-23 }
+    - { name: Oxygen, noPage: true }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+    - { name: Budesonide and Formoterol, noPage: true }
+  notes:
+    - 'Agreed with the owner on 15 Dec 2026 (worked example; RL-X, RL-AH). Copied as agreed, not redrafted'
+    - 'Budesonide and Formoterol is the patient''s own inhaler, preferred when they have one (2.1: "If the patient has their own inhaler this should be used in preference to one from the ambulance"). Oxygen is the nebulisers'' driving gas; 0.9% sodium chloride carries the IV adrenaline'
+    - 'Nothing is "Not given here": steroids are withheld only for most under-fives, so they stay (principle 7)'
+    - '3.14 is linked from here although 3.14 does not link back to 2.1: asthmatic arrest care lives in 3.14 (principle 3, the direction principle at work)'
+    - "The four contrasts come from 2.1's own differential list and each reason names the difference (principle 4); eight tiles is accepted because the grouping is the point (principle 1)"
+    - 'Also left out: pneumonia, a differential 2.1 names but no guideline holds (principle 4)'
+  leftOut:
+    - to: cpg-9-3
+      why: '2.1 says only that agitated patients are likely to need RSI and backup is requested early; 9.3 never mentions asthma (principle 3)'
+    - to: cpg-9-7
+      why: "2.1 holds the rule that matters, 6 breaths/minute, and 9.7's obstructive-lung settings are a CCP reference 2.1 does not send you to (principle 2)"
+      closeCall: true
+    - to: cpg-2-6
+      why: 'Does not cover vocal cord dysfunction (principle 4)'
+    - to: cpg-4-4
+      why: 'Sends bronchospasm to 2.1, whose "Other causes of bronchospasm" holds the rule: the link belongs on its list'
+    - to: cpg-5-4
+      why: 'As 4.4'
+    - to: cpg-1-12
+      why: '2.1 holds its own asthma criteria (principles 1 and 3)'
+    - to: cpg-1-6
+      why: 'As 1.12'
+    - to: cpg-1-16
+      why: 'Its general target applies everywhere; the oxygen-driven nebuliser point is carried by the COPD contrast'
+    - to: cpg-7-1
+      why: '2.1 has its own Children section'
+    - to: cpg-6-10
+      why: 'Title mention only (principle 1)'
+  cutFirst: [cpg-4-18, cpg-2-9]
+
+cpg-4-4: # 4.4 Burns
+  batch: 0
+  tiles:
+    - to: cpg-1-18
+      label: used-together
+      reason: '4.4 gives no pain medicine; 1.18 calls ketamine particularly useful for burns, given after enough opiate'
+      words:
+        - {
+            in: cpg-1-18,
+            text: 'Ketamine is particularly useful in the context of severe pain associated with traumatic injuries or burns',
+          }
+        - {
+            in: cpg-1-18,
+            text: 'Prior to the administration of ketamine for analgesia (as opposed to dissociation), a sufficient dose of an opiate should be administered',
+          }
+        - { in: cpg-4-4, text: 'Dressing burns is not a priority but may make burns less painful' }
+    - to: cpg-5-4
+      label: used-together
+      reason: '4.4 sends CO from smoke there: reservoir mask at 10 L/min, and SpO₂ is unreliable'
+      words:
+        - {
+            in: cpg-4-4,
+            text: 'Administer oxygen if the patient has suspected carbon monoxide poisoning as a result of clinically significant smoke inhalation',
+          }
+        - { in: cpg-4-4, text: "See the 'poisoning from gases' guideline for more information" }
+        - { in: cpg-5-4, text: 'Administer oxygen via a reservoir mask at 10 litres/minute if' }
+        - { in: cpg-5-4, text: 'Measurement of SpO₂ is unreliable if the patient has CO poisoning' }
+    - to: cpg-2-1
+      label: used-together
+      reason: '4.4 sends prominent bronchospasm there; 2.1''s "Other causes of bronchospasm" also usually withholds adrenaline'
+      words:
+        - {
+            in: cpg-4-4,
+            text: "Administer nebulised bronchodilators (using the 'exacerbation of asthma' guideline) if bronchospasm is prominent",
+          }
+        - {
+            in: cpg-2-1,
+            text: 'Bronchodilators do not have a significant role in the treatment of bronchospasm resulting from smoke inhalation',
+          }
+        - {
+            in: cpg-2-1,
+            text: 'usually withholding adrenaline and steroids unless the underlying condition is suspected to be complicated by asthma',
+          }
+    - to: cpg-2-6
+      label: used-together
+      reason: '4.4 sends stridor, a sign of airway burns, there: 5 mg nebulised adrenaline, the same dose for a child'
+      words:
+        - {
+            in: cpg-4-4,
+            text: "Administer nebulised adrenaline (using the 'stridor' guideline) if stridor is present",
+          }
+        - { in: cpg-4-4, text: 'The signs of airway burns include' }
+        - {
+            in: cpg-2-6,
+            text: 'Administer 5 mg of nebulised adrenaline if stridor is causing moderate or severe respiratory distress',
+          }
+        - {
+            in: cpg-2-6,
+            text: 'The dose of nebulised adrenaline is the same for children and adults',
+          }
+    - to: cpg-9-3
+      label: used-together
+      reason: "4.4 considers RSI without 9.3's GCS ≤ 10: airway compromise, or face/head burns with a long transport"
+      words:
+        - {
+            in: cpg-4-4,
+            text: 'Consider RSI if there are immediate concerns for airway compromise, or if the burn extensively involves the face/head and transport time will be prolonged',
+          }
+        - {
+            in: cpg-9-3,
+            text: 'RSI is indicated for a patient with a GCS less than or equal to 10',
+          }
+    - to: cpg-4-20
+      label: used-together
+      reason: 'Same 30-minute irrigation; only 4.20 adds removing contact lenses and a buffer such as diphoterine'
+      words:
+        - { in: cpg-4-4, text: 'Irrigate chemical burns to the eye for at least 30 minutes' }
+        - { in: cpg-4-20, text: 'Contact lenses should be removed whenever feasible' }
+        - {
+            in: cpg-4-20,
+            text: 'If a specific buffering agent is available (such as diphoterine), this should be used',
+          }
+    - to: cpg-4-2
+      label: used-together
+      reason: "4.4's destination turns on major trauma (Hutt is a burn centre, not a major trauma hospital); 4.2 holds it"
+      words:
+        - { in: cpg-4-4, text: 'Note that Hutt Hospital is not a major trauma hospital' }
+        - { in: cpg-4-4, text: 'the patient must be transported to a major trauma hospital' }
+        - {
+            in: cpg-4-2,
+            text: 'This guideline is for determining which patients meet criteria for major trauma in the out-of-hospital setting',
+          }
+    - to: cpg-4-23
+      label: can-look-like-this
+      reason: "Early shock isn't from the burn (4.4); bleeding gets 500 ml, a low total and tranexamic acid (4.23)"
+      words:
+        - {
+            in: cpg-4-4,
+            text: 'Shock as a result of fluid loss following burns takes several hours to develop',
+          }
+        - { in: cpg-4-4, text: 'If a patient with burns has shock, look for an alternative cause' }
+        - { in: cpg-4-23, text: '500 ml IV for an adult' }
+        - { in: cpg-4-23, text: 'Repeat as required, minimising the total volume' }
+        - { in: cpg-4-23, text: 'Administer tranexamic acid IV' }
+      clinicalKnowledge: true
+  medicines:
+    - { page: cpg-14-42 }
+    - { page: cpg-14-22 }
+    - { page: cpg-14-3 }
+    - { name: Oxygen, noPage: true }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+  notGiven:
+    - medicine: cpg-14-27
+      reason: "bronchospasm after inhalational injury is not usually responsive even to the nebulisers (4.4's own words)"
+      words:
+        - {
+            in: cpg-4-4,
+            text: 'Bronchospasm following inhalational injury is not usually responsive to bronchodilators',
+          }
+        - { in: cpg-4-4, text: 'do not administer magnesium or steroids' }
+    - medicine: cpg-14-38
+      reason: "bronchospasm after inhalational injury is not usually responsive even to the nebulisers (4.4's own words)"
+      words:
+        - {
+            in: cpg-4-4,
+            text: 'Bronchospasm following inhalational injury is not usually responsive to bronchodilators',
+          }
+        - { in: cpg-4-4, text: 'do not administer magnesium or steroids' }
+    - medicine: cpg-14-20
+      reason: "bronchospasm after inhalational injury is not usually responsive even to the nebulisers (4.4's own words)"
+      words:
+        - {
+            in: cpg-4-4,
+            text: 'Bronchospasm following inhalational injury is not usually responsive to bronchodilators',
+          }
+        - { in: cpg-4-4, text: 'do not administer magnesium or steroids' }
+  notes:
+    - 'Agreed with the owner on 15 Dec 2026 (worked example; RL-AB, RL-AD, RL-AE, RL-AF, RL-AH). Copied as agreed, not redrafted'
+    - 'The worked example writes one "Not given here" line for Magnesium Sulphate, Prednisone and Prednisolone, and Hydrocortisone; the format takes one medicine per line, so it is three lines with the same reason (4.4 says "steroids", which covers both steroid pages)'
+    - '4.23''s tile is marked clinical knowledge: 4.4 says shock from burns "takes several hours to develop" and to look for an alternative cause, but does not name bleeding (principle 4, RL-AF)'
+    - 'Oxygen and sodium chloride are marked no medicine page; the bronchodilators come through 2.1, whose own medicine pages list airway burns and smoke inhalation; adrenaline is nebulised through 2.6'
+    - '4.4 names no RSI medicines, so they are left to 9.3; burn gels are a dressing, not a medicine'
+    - '1.18 is linked although 4.4 never mentions it: nearly every burns patient needs pain relief and 4.4 has none (principle 3, RL-AE)'
+    - "9.3 is CCP care, but 4.4's own Backup section says when to call for it, so the list need not supply that (RL-AA)"
+    - '2.1 and 4.4 differ on what is withheld (2.1: adrenaline and steroids, unless complicated by asthma; 4.4: magnesium and steroids, without exception). Each list quotes its own guideline; the owner judged the difference not critical enough to report (RL-AG)'
+  leftOut:
+    - to: cpg-1-16
+      why: "Repeats 4.4's rule, oxygen only for suspected CO, and also sends you to 5.4 (principle 3)"
+    - to: cpg-5-7
+      why: 'Only 5.7 says house-fire smoke can carry cyanide, but antidote kits are kept only where cyanide is used, so nothing changes at a house fire (principle 2), and the rest of 5.7 is unrelated'
+      closeCall: true
+    - to: cpg-9-2
+      why: 'Covered by 9.3 (principle 3); may be the better tile below CCP once lists adjust to practice level'
+    - to: cpg-11-4
+      why: '4.4 holds "cool the burn but keep the patient warm" (principle 3)'
+    - to: cpg-1-12
+      why: '4.4 holds its own criteria'
+    - to: cpg-7-2
+      why: '4.4 states its own child fluid dose and does not send you there'
+    - to: cpg-3-7
+      why: 'ECG monitoring after electrical injury is a passing note (principle 4)'
+    - to: cpg-1-20
+      why: 'Names burning only as an example of abuse; 4.4 says nothing on safeguarding (principles 1 and 6)'
+  cutFirst: [cpg-4-20, cpg-4-2]
+
+cpg-5-5: # 5.5 Poisoning from Medicines
+  batch: 0
+  tiles:
+    - to: cpg-3-14
+      label: used-together
+      reason: 'Arrest from opiates or cyclic antidepressants is treated there: no naloxone, even after ROSC; bicarbonate, no amiodarone'
+      words:
+        - { in: cpg-3-14, text: 'Cardiac arrest secondary to opiate poisoning' }
+        - { in: cpg-3-14, text: 'If ROSC occurs, naloxone should still not be administered' }
+        - { in: cpg-3-14, text: 'Cardiac arrest secondary to cyclic antidepressant poisoning' }
+        - { in: cpg-3-14, text: 'Administer 8.4% sodium bicarbonate IV' }
+        - {
+            in: cpg-3-14,
+            text: 'Do not administer amiodarone because it can be associated with severe worsening of shock without resolution of the rhythm',
+          }
+    - to: cpg-5-1
+      label: used-together
+      reason: '5.5 sends agitation there, but in serotonin syndrome: low-dose midazolam, and avoid high-dose droperidol'
+      words:
+        - {
+            in: cpg-5-5,
+            text: "Treating agitation if it is impairing the ability to safely provide treatment and/or transport. See the 'acute behavioural disturbance' guideline for more information",
+          }
+        - {
+            in: cpg-5-5,
+            text: 'Treat agitation using low dose midazolam and avoid high dose droperidol as this may worsen serotonin syndrome',
+          }
+        - {
+            in: cpg-5-1,
+            text: 'Acute alcohol and drug intoxication, including drug overdose and serotonin syndrome',
+          }
+    - to: cpg-5-3
+      label: used-together
+      reason: '5.5 never mentions it: 5.3 makes overdose of insulin or oral hypoglycaemics a red flag, and a cause in under-fives'
+      words:
+        - { in: cpg-5-3, text: 'Overdose (including accidental) of insulin or oral hypoglycaemics' }
+        - {
+            in: cpg-5-3,
+            text: 'Hypoglycaemia in children aged less than five years is most commonly due to',
+          }
+        - { in: cpg-5-3, text: 'Poisoning with oral hypoglycaemic medicines' }
+    - to: cpg-11-3
+      label: used-together
+      reason: '5.5 cools serotonin syndrome above 39°C; 11.3, which names poisoning, holds how to cool'
+      words:
+        - {
+            in: cpg-5-5,
+            text: 'Commence cooling and administer 0.9% sodium chloride IV if the temperature is greater than 39°C',
+          }
+        - {
+            in: cpg-11-3,
+            text: 'If the patient is febrile due to another cause (for example sepsis or poisoning), see the appropriate guideline and utilise the cooling principles within this guideline',
+          }
+    - to: cpg-10-3
+      label: used-together
+      reason: "5.5 sends you there; 10.3 judges a poisoning's threat to life (dose, timing, Toxinz), and a life-threatening attempt can't be declined"
+      words:
+        - {
+            in: cpg-5-5,
+            text: "See the 'attempted suicide' and 'non-suicidal self-harm' guidelines for more information",
+          }
+        - { in: cpg-10-3, text: 'Determining the threat to life from poisoning' }
+        - { in: cpg-10-3, text: 'The estimated quantity and formulation taken' }
+        - { in: cpg-10-3, text: 'The estimated time since ingestion' }
+        - { in: cpg-10-3, text: 'Information from the Toxinz website' }
+        - { in: cpg-10-3, text: 'The patient cannot decline this, even if they have capacity' }
+    - to: cpg-1-4
+      label: used-together
+      reason: "5.5 sends a declining suicide attempt there: intoxication alone doesn't remove capacity, and suicidal intent isn't counted"
+      words:
+        - {
+            in: cpg-5-5,
+            text: "See the 'patient capacity' guideline for more information if the poisoning is a suicide attempt and the patient declines the recommendation",
+          }
+        - {
+            in: cpg-1-4,
+            text: 'Being intoxicated may impair memory and/or understanding, but by itself does not prevent the patient from having capacity',
+          }
+        - { in: cpg-1-4, text: 'Suicidal intent is not taken into account when assessing capacity' }
+    - to: cpg-3-8
+      label: can-look-like-this
+      reason: 'Same broad QRS: 3.8 gives VT amiodarone, but forbids it from cyclic antidepressants and sends it here for bicarbonate'
+      words:
+        - {
+            in: cpg-5-5,
+            text: 'If cyclic antidepressant poisoning is suspected and the patient has QRS prolongation',
+          }
+        - {
+            in: cpg-3-8,
+            text: 'The rhythm is broad complex if the QRS duration is greater than 0.12 seconds',
+          }
+        - { in: cpg-3-8, text: 'Administer 300 mg of amiodarone IV over approximately 30 minutes' }
+        - {
+            in: cpg-3-8,
+            text: "If VT is secondary to cyclic antidepressant poisoning, treat as per the 'poisoning from medicines' guideline",
+          }
+        - { in: cpg-3-8, text: 'Amiodarone should not be administered in this setting' }
+    - to: cpg-5-6
+      label: similar
+      reason: 'Same naloxone, fluids and backup, but 5.6 rarely transports; 5.5 sends paracetamol, iron and colchicine even when well'
+      words:
+        - {
+            in: cpg-5-6,
+            text: 'Naloxone is not indicated in the treatment of poisoning associated with an altered level of consciousness unless opiate poisoning is strongly suspected',
+          }
+        - {
+            in: cpg-5-6,
+            text: 'Administer 0.9% sodium chloride IV if the patient has signs of hypovolaemia or poor perfusion',
+          }
+        - {
+            in: cpg-5-6,
+            text: 'most patients should usually receive a recommendation that transport to an ED is not required',
+          }
+        - {
+            in: cpg-5-5,
+            text: 'A patient with suspected paracetamol poisoning requires transport to an ED for serum paracetamol measurement, even if asymptomatic',
+          }
+        - {
+            in: cpg-5-5,
+            text: 'must be transported to an ED if iron poisoning is suspected even if they do not have significant symptoms',
+          }
+        - {
+            in: cpg-5-5,
+            text: 'Patients with possible colchicine poisoning must be transported to an ED without delay (even if asymptomatic)',
+          }
+  medicines:
+    - { page: cpg-14-33 }
+    - { page: cpg-14-43 }
+    - { page: cpg-14-3 }
+    - { page: cpg-14-31 }
+    - { name: 0.9% Sodium Chloride, noPage: true }
+  notGiven:
+    - medicine: cpg-14-15
+      reason: 'no role in beta-blocker or calcium channel blocker poisoning; it rarely gives a sustained heart rate rise on top of high-dose adrenaline and needs much higher doses than ambulances carry'
+      words:
+        - {
+            in: cpg-5-5,
+            text: 'Glucagon has no role in the out-of-hospital treatment of poisoning from beta-blockers and/or calcium channel blockers because it rarely provides a sustained heart rate rise in addition to high dose adrenaline and requires much higher doses than carried by ambulance personnel',
+          }
+    - medicine: cpg-14-35
+      reason: 'for nausea or vomiting in serotonin syndrome: it may worsen serotonin syndrome'
+      words:
+        - {
+            in: cpg-5-5,
+            text: 'Nausea and/or vomiting must not be treated with ondansetron as this may worsen serotonin syndrome',
+          }
+    - medicine: cpg-14-11
+      reason: 'high-dose, in serotonin syndrome: it may worsen it'
+      words:
+        - { in: cpg-5-5, text: 'avoid high dose droperidol as this may worsen serotonin syndrome' }
+    - medicine: cpg-14-4
+      reason: "for VT from cyclic antidepressants: it can severely worsen shock without resolving the rhythm (3.8's words; also 3.14 and its own page)"
+      words:
+        - {
+            in: cpg-3-8,
+            text: 'VT secondary to poisoning is most commonly associated with cyclic antidepressant overdose. Amiodarone should not be administered in this setting because it can be associated with severe worsening of shock without resolution of the rhythm',
+          }
+        - {
+            in: cpg-3-14,
+            text: 'Do not administer amiodarone because it can be associated with severe worsening of shock without resolution of the rhythm',
+          }
+        - {
+            in: cpg-14-4,
+            text: 'VT secondary to cyclic antidepressant poisoning. In this setting amiodarone administration can be associated with severe worsening of shock, without resolution of the rhythm',
+          }
+    - medicine: cpg-14-34
+      reason: 'after poisoning with an antipsychotic such as quetiapine, risperidone or olanzapine (a contraindication on its own page, 14.34, which gives no reason)'
+      words:
+        - {
+            in: cpg-14-34,
+            text: 'Poisoning with an antipsychotic, for example quetiapine, risperidone or olanzapine',
+          }
+        - {
+            in: cpg-5-5,
+            text: 'Examples of atypical antipsychotics include quetiapine, risperidone and olanzapine',
+          }
+        - {
+            in: cpg-5-1,
+            text: 'Administer olanzapine provided the patient will take an oral medicine',
+          }
+  notes:
+    - 'Agreed with the owner on 20 Dec 2026 (worked example; RL-AI, RL-AJ, RL-AK, RL-AL). Copied as agreed, not redrafted'
+    - 'Naloxone stays a chip although it is given only when opiate poisoning is strongly suspected (principle 7)'
+    - 'Adrenaline is an infusion for beta-blocker or calcium channel blocker poisoning, preferred over metaraminol ("an adrenaline infusion is preferred over metaraminol"); metaraminol is less preferred, not forbidden, so it gets no line'
+    - "Midazolam is 5.5's low dose for agitation in serotonin syndrome. Oxygen is not a chip: 5.5 never gives it. 5.1's other sedatives are left to its tile (RL-AK)"
+    - 'The amiodarone and olanzapine lines are contraindications written elsewhere (RL-AJ): amiodarone in 3.8, which sends this VT here (also 3.14 and its own page); olanzapine on its own page, 14.34, which gives no reason. 5.5 sends agitation to 5.1, where olanzapine comes first, and lists agitation as a sign of this poisoning'
+    - '5.5 is a hub: by its own words treatment "is rarely medicine specific" and is supportive, so most of its care lives elsewhere. 5.3 is linked although 5.5 never mentions it (principle 3, RL-AE)'
+    - '3.14 is linked although 3.14 does not link back (it holds the arrest care, principle 3). 3.8 sends 5.5 its VT; it stays here as a contrast, not as a link back'
+    - '11.3 applies its cooling to poisoning above 40°C, while 5.5 cools serotonin syndrome above 39°C: kept under Later in the doc as a possible report to the CPG authors, not reported now (RL-AL); so is the olanzapine gap'
+  leftOut:
+    - to: cpg-3-12
+      why: "Owner's cut: it holds the adrenaline infusion and when to seek advice, but 5.5 states the preference that matters (RL-AI)"
+    - to: cpg-7-2
+      why: "Owner's cut: only a child's naloxone (RL-AI)"
+    - to: cpg-10-4
+      why: 'Sends poisoning back to 10.3 (principle 3)'
+    - to: cpg-1-24
+      why: '10.3 states the rule and sends you there'
+    - to: cpg-5-8
+      why: "5.5 names seizures in three poisonings, but 5.8's care does not change and a seizure is not left untreated, unlike burns pain (principle 3)"
+      closeCall: true
+    - to: cpg-5-7
+      why: 'Same layout, different poisons; 5.6 is the closer Similar (principle 5)'
+    - to: cpg-5-4
+      why: 'As 5.7'
+    - to: cpg-3-17
+      why: 'Broad QRS and bicarbonate too, but 5.5 names no confusion (principle 4)'
+    - to: cpg-12-5
+      why: 'The ondansetron line carries its one rule'
+    - to: cpg-9-3
+      why: "5.5's Backup says when (RL-AA)"
+    - to: cpg-4-10
+      why: "A differential 5.6 names, not 5.5: it belongs on 5.6's list"
+    - to: cpg-1-20
+      why: 'As for 4.4'
+    - to: cpg-1-16
+      why: '5.5 gives none'
+    - to: cpg-1-17
+      why: 'Its glucose check is covered by 5.3'
+  cutFirst: [cpg-1-4, cpg-11-3]
+
+cpg-1-18: # 1.18 Analgesia for Acute Pain
+  batch: 0
+  tiles:
+    - to: cpg-7-2
+      label: used-together
+      reason: "1.18 sends you there for a child's paracetamol, ibuprofen, opiate, ketamine and lignocaine; ketamine is 1 mg/ml for analgesia, 10 mg/ml for dissociation"
+      words:
+        - { in: cpg-1-18, text: 'See the paediatric drug dose tables for a child' }
+        - {
+            in: cpg-1-18,
+            text: 'See the paediatric drug dose tables for the maximum dose for a child',
+          }
+        - { in: cpg-7-2, text: 'Ketamine IV for analgesia 1 mg/ml' }
+        - { in: cpg-7-2, text: 'Ketamine IV for dissociation 10 mg/ml' }
+    - to: cpg-12-9
+      label: used-together
+      reason: '1.18 halves doses if frail; 12.9 says the elderly are less likely to get pain relief, and to avoid tramadol in dementia'
+      words:
+        - { in: cpg-1-18, text: 'Halve the dose if the patient is frail or has signs of shock' }
+        - {
+            in: cpg-12-9,
+            text: 'There is some evidence that the elderly are less likely to receive pain relief than younger patients',
+          }
+        - {
+            in: cpg-12-9,
+            text: 'avoid tramadol because drugs with anticholinergic activity may make confusion worse',
+          }
+    - to: cpg-1-27
+      label: can-look-like-this
+      reason: 'Same ketamine: 0.2 mg/kg (max 20 mg) after enough opiate here; 1 mg/kg (max 150 mg) with oxygen and full monitoring there'
+      words:
+        - { in: cpg-1-18, text: '0.2 mg/kg IV for an adult, up to a maximum of 20 mg' }
+        - {
+            in: cpg-1-18,
+            text: 'Prior to the administration of ketamine for analgesia (as opposed to dissociation), a sufficient dose of an opiate should be administered',
+          }
+        - { in: cpg-1-27, text: '1 mg/kg IV up to a maximum of 150 mg' }
+        - { in: cpg-1-27, text: 'Oxygen being administered' }
+        - { in: cpg-1-27, text: 'One person monitoring airway, breathing and vital signs' }
+    - to: cpg-13-6
+      label: can-look-like-this
+      reason: '1.18 sends headache there: no opiate or methoxyflurane for primary headache; droperidol 1.25 mg if severe'
+      words:
+        - { in: cpg-1-18, text: "or the relevant additional guideline (for example 'headache'" }
+        - { in: cpg-13-6, text: 'Do not administer an opiate or methoxyflurane' }
+        - { in: cpg-13-6, text: 'Administer droperidol 1.25 mg IV/IM if headache is severe' }
+    - to: cpg-1-19
+      label: can-look-like-this
+      reason: "1.18 sends it there: the patient's own analgesia first, early droperidol, parenteral opiates avoided, no methoxyflurane"
+      words:
+        - { in: cpg-1-18, text: "See the 'acute exacerbation of chronic pain' guideline" }
+        - {
+            in: cpg-1-19,
+            text: "Utilise the patient's own prescribed oral analgesia, in preference to administration of medicines from ambulance personnel",
+          }
+        - { in: cpg-1-19, text: 'Consider early use of droperidol' }
+        - {
+            in: cpg-1-19,
+            text: 'Avoid the administration of parenteral opiates, ketamine, and/or midazolam, if feasible',
+          }
+        - { in: cpg-1-19, text: 'Do not administer methoxyflurane' }
+    - to: cpg-13-7
+      label: can-look-like-this
+      reason: 'Oral analgesia from 1.18, but IV analgesia withheld unless pain is very severe and transport to ED is planned'
+      words:
+        - { in: cpg-13-7, text: "Administer oral analgesia as per the 'analgesia' guideline" }
+        - {
+            in: cpg-13-7,
+            text: 'Withold IV analgesia unless pain is very severe and transport to ED is planned',
+          }
+    - to: cpg-1-14
+      label: similar
+      reason: 'Same opiate then droperidol for pain, but SC preferred, no maximum, droperidol 1.25 mg IV or 2.5 mg IM/SC, repeated'
+      words:
+        - { in: cpg-1-18, text: "the 'care during the last days of life' guideline" }
+        - { in: cpg-1-14, text: 'Administer an opiate IV/IM/SC. Repeat as required' }
+        - {
+            in: cpg-1-14,
+            text: 'Administer droperidol 1.25 mg IV or 2.5 mg IM/SC for pain that does not respond to an opiate and administer additional doses as required',
+          }
+        - {
+            in: cpg-1-14,
+            text: 'Administration of medicines via the SC route is usually effective and is the preferred option',
+          }
+        - { in: cpg-1-14, text: 'There is no total maximum dose' }
+  medicines:
+    - { page: cpg-14-37 }
+    - { page: cpg-14-21 }
+    - { page: cpg-14-46 }
+    - { page: cpg-14-29 }
+    - { page: cpg-14-13 }
+    - { page: cpg-14-32 }
+    - { page: cpg-14-23 }
+    - { page: cpg-14-25 }
+    - { page: cpg-14-41 }
+    - { page: cpg-14-31 }
+    - { page: cpg-14-11 }
+  notGiven:
+    - medicine: cpg-14-13
+      reason: 'for primary headache: opiates "should not be administered for primary headache" unless it has a secondary cause such as a bleed (13.6''s words)'
+      words:
+        - {
+            in: cpg-13-6,
+            text: 'Opiates should not be administered for primary headache but may be administered if the headache has a secondary cause such as presumed subarachnoid haemorrhage or intracerebral haemorrhage',
+          }
+    - medicine: cpg-14-32
+      reason: 'for primary headache: opiates "should not be administered for primary headache" unless it has a secondary cause such as a bleed (13.6''s words)'
+      words:
+        - {
+            in: cpg-13-6,
+            text: 'Opiates should not be administered for primary headache but may be administered if the headache has a secondary cause such as presumed subarachnoid haemorrhage or intracerebral haemorrhage',
+          }
+    - medicine: cpg-14-29
+      reason: "for primary headache: it has no role (13.6's words)"
+      words:
+        - {
+            in: cpg-13-6,
+            text: 'Methoxyflurane does not have a role in treating primary headache syndromes',
+          }
+    - medicine: cpg-14-29
+      reason: 'for an acute exacerbation of chronic pain: such pain is "physiologically very different", and standard analgesic medicines are often not the most effective treatment (1.19''s words)'
+      words:
+        - { in: cpg-1-19, text: 'Do not administer methoxyflurane' }
+        - {
+            in: cpg-1-19,
+            text: 'Acute exacerbations of chronic pain are physiologically very different to other forms of acute pain and administration of standard analgesic medicines is often not the most effective treatment',
+          }
+    - medicine: cpg-14-21
+      reason: 'with signs of shock, sepsis, dehydration or clinically significant bleeding: it can worsen renal impairment and increase the risk of bleeding (its own page, 14.21), although 1.18 calls it particularly useful for soft tissue and musculoskeletal pain'
+      words:
+        - {
+            in: cpg-14-21,
+            text: 'The presence of sepsis, dehydration, shock or clinically significant bleeding. Ibuprofen can worsen renal impairment and increase the risk of bleeding',
+          }
+        - {
+            in: cpg-1-18,
+            text: 'Ibuprofen is particularly useful in the context of soft tissue, musculoskeletal or female genitourinary pain',
+          }
+  reversal:
+    medicine: cpg-14-33
+    reason: 'If opiates cause too much effect'
+    words:
+      - { in: cpg-14-33, text: 'Excess adverse effects from administration of opiates' }
+  notes:
+    - 'Agreed with the owner on 20 Dec 2026 (worked example; RL-AM, RL-AN, RL-AO, RL-AP). Copied as agreed, not redrafted'
+    - 'The worked example writes the headache line as one line, "Opiates and methoxyflurane, for primary headache"; the format takes one medicine per line, so it is three lines (Fentanyl and Morphine, the opiates 1.18 gives, and Methoxyflurane) with the reason split between them'
+    - "All chips have medicine pages; 1.18 gives no oxygen or fluid (the intraosseous fluid it waits a minute for is given for another reason). The Ropivacaine chip opens 14.41 Ropivacaine 0.75%, whose page dilutes it to 1.18's 0.375%"
+    - 'Tramadol ("do not routinely" with an opiate or ketamine) and methoxyflurane (reserved) are withheld only in some situations, so they stay chips with no line (principle 7)'
+    - 'Reversal line: if opiates cause too much effect, Naloxone (14.33''s indication, "excess adverse effects from administration of opiates"; 1.18 never mentions it; RL-AP)'
+    - '1.18 is a hub of medicines, so its tiles are mostly the presentations it sends elsewhere and the contrasts with its own medicines used differently'
+    - '13.7''s "withhold IV analgesia unless" is carried by its tile, not a line: IV analgesia is withheld only in some situations (principle 7, RL-AO). The other patient-group contraindications on the chips'' pages (pregnancy, renal impairment, malignant hyperthermia, under-12s, groin surgery, local infection) stay there: 1.18 names none of them, and a dozen lines would repeat what the chips open (RL-AO)'
+    - 'The 1.19 and 14.29 methoxyflurane mismatch ("Do not administer" in 1.19, only a caution on 14.29) is kept under Later in the doc as a possible report, not reported now (RL-AQ)'
+    - 'Also left out: the trauma guidelines (1.18 names trauma only as where ketamine helps, as for 4.4)'
+  leftOut:
+    - to: cpg-4-4
+      why: '1.18 names burns and trauma only as where ketamine helps; 4.4 links 1.18 on its own list (principle 3)'
+    - to: cpg-4-12
+      why: 'With 4.13 to 4.15 Dislocations: they send their ring block and low-dose midazolam here'
+    - to: cpg-4-13
+      why: 'As 4.12'
+    - to: cpg-4-14
+      why: 'As 4.12'
+    - to: cpg-4-15
+      why: 'As 4.12'
+    - to: cpg-13-2
+      why: "Gives no analgesia: a gap link for 13.2's own list, as 4.4 has"
+    - to: cpg-3-2
+      why: 'With 3.4, 3.5, 3.16, 3.6, 3.12, 9.6 and 12.1: opiates for other uses that 1.18 does not name (principle 4)'
+    - to: cpg-3-4
+      why: 'As 3.2'
+    - to: cpg-3-5
+      why: 'As 3.2'
+    - to: cpg-3-16
+      why: 'As 3.2'
+    - to: cpg-3-6
+      why: 'As 3.2'
+    - to: cpg-3-12
+      why: 'As 3.2'
+    - to: cpg-9-6
+      why: 'As 3.2'
+    - to: cpg-12-1
+      why: 'As 3.2'
+    - to: cpg-5-1
+      why: 'The same three medicines at other doses, but 1.18 names no confusion; 1.27 sends agitation there'
+    - to: cpg-5-5
+      why: 'Poisoning, not over-treatment; the naloxone line carries the reversal'
+    - to: cpg-12-5
+      why: '1.18 holds its own droperidol for nausea; 12.5 names no opiates'
+    - to: cpg-4-11
+      why: "1.18 holds the fascia iliaca block; 4.11's dissociation backup is carried by 1.27"
+    - to: cpg-12-10
+      why: 'Its respiratory depression warning is a caution on the fentanyl and midazolam pages'
+    - to: cpg-1-12
+      why: '1.18 holds its own criteria'
+    - to: cpg-1-6
+      why: 'As 1.12'
+    - to: cpg-1-1
+      why: 'General'
+    - to: cpg-1-4
+      why: 'Analgesia only as an example'
+  cutFirst: [cpg-1-14, cpg-12-9]
+
+cpg-14-33: # 14.33 Naloxone
+  batch: 0
+  tiles:
+    - to: cpg-5-5
+      label: indication
+      reason: 'Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing'
+      words:
+        - {
+            in: cpg-14-33,
+            text: 'Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing',
+          }
+    - to: cpg-5-6
+      label: indication
+      reason: 'Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing'
+      words:
+        - {
+            in: cpg-14-33,
+            text: 'Opiate poisoning is suspected and the patient has a significantly impaired level of consciousness or significantly impaired breathing',
+          }
+  notes:
+    - 'Redrafted 22 Dec 2026 to the indication and contraindication rule (RL-BP), replacing the worked example agreed on 20 Dec 2026'
+    - '"Excess adverse effects from administration of opiates" has no guideline that covers it: 1.18 gives opiates but never naloxone (RL-AU)'
+  leftOut:
+    - to: cpg-3-14
+      why: 'Naloxone has no role in cardiac arrest, but that is in its Additional information, not its contraindications'

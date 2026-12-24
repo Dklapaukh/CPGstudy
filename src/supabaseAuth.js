@@ -2,9 +2,11 @@
  * Sign-in through Supabase Auth (feature 25, docs/supabase.md): Google, or email and password.
  * Keeps the signed-in session (its tokens) on this phone and renews it before it runs out.
  * Talks to Supabase's sign-in service with plain fetch, so the app loads no extra library.
- * Depends on constants.js and fetchWithTimeout.js.
+ * Depends on constants.js, clock.js, phoneStorage.js and fetchWithTimeout.js.
  */
 import { fetchWithTimeout } from './fetchWithTimeout.js';
+import { serverNow, noteServerTime } from './clock.js';
+import { keepOnPhone, keptObject } from './phoneStorage.js';
 import {
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY,
@@ -97,44 +99,40 @@ export function authErrorCode(status, reply) {
 
 /* ---------- The session kept on this phone ---------- */
 
+// The session when the phone is too full to keep it (F31): it then lasts until the app is closed.
+let unkeptSession = null;
+
 /** The saved session, or null. */
 export function savedAuthSession() {
-  try {
-    const session = JSON.parse(localStorage.getItem(SUPABASE_SESSION_KEY));
-    return session && session.accessToken && session.userId ? session : null;
-  } catch {
-    return null; // blocked or corrupt storage: the person signs in again
-  }
+  const session = unkeptSession || keptObject(SUPABASE_SESSION_KEY);
+  return session.accessToken && session.userId ? session : null;
 }
 
-/** Keeps the session on this phone. */
+/** Keeps the session on this phone, making room by dropping the one it replaces when full. */
 export function saveAuthSession(session) {
-  try {
-    localStorage.setItem(SUPABASE_SESSION_KEY, JSON.stringify(session));
-  } catch {
-    // Blocked storage: the session lasts until the app is closed, then they sign in again.
-  }
+  const text = JSON.stringify(session);
+  const keep = () => keepOnPhone(SUPABASE_SESSION_KEY, text);
+  const isKept = keep() || (keepOnPhone(SUPABASE_SESSION_KEY, null) && keep());
+  unkeptSession = isKept ? null : session;
 }
 
 /** Forgets the session on this phone. */
 export function forgetAuthSession() {
-  try {
-    localStorage.removeItem(SUPABASE_SESSION_KEY);
-  } catch {
-    // Blocked storage: nothing was saved to forget.
-  }
+  unkeptSession = null;
+  keepOnPhone(SUPABASE_SESSION_KEY, null);
 }
 
 /* ---------- Requests to Supabase Auth ---------- */
 
 /** POSTs to Supabase Auth: { status, reply }. Throws when offline. */
-async function authRequest(path, body, accessToken) {
+async function authRequest(path, body, accessToken, options = {}) {
   const headers = { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   const response = await fetchWithTimeout(`${SUPABASE_URL}/auth/v1/${path}`, {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
+    ...options,
   });
   const reply = await response.json().catch(() => null);
   return { status: response.status, reply };
@@ -146,6 +144,7 @@ function sessionResult({ status, reply }) {
   // A 200 without tokens means Supabase wants the email confirmed first ("Confirm email" on).
   if (!session)
     return { ok: false, error: status === 200 ? 'no_session' : authErrorCode(status, reply) };
+  noteServerTime(tokenClaims(session.accessToken).iat * 1000); // made this moment
   saveAuthSession(session);
   return { ok: true, session };
 }
@@ -156,11 +155,65 @@ export async function signInWithPassword(email, password) {
 }
 
 /**
- * Makes an email and password account; "Confirm email" is off (SB-H), so it is signed in at once.
- * The name goes with it, and the database copies it into the account's profile.
+ * Makes an email and password account. The name goes with it, and the database copies it into the
+ * account's profile. With "Confirm email" on in Supabase (F7) the error is 'no_session' and a code
+ * is on its way to the email; with it off, the person is signed in at once.
  */
 export async function signUpWithPassword(email, password, name) {
-  return sessionResult(await authRequest('signup', { email, password, data: { name } }));
+  const result = await authRequest('signup', { email, password, data: { name } });
+  // An email that already has an account is answered like a new one, but with no way of signing in.
+  const identities = result.reply && result.reply.identities;
+  if (Array.isArray(identities) && identities.length === 0) {
+    return { ok: false, error: 'user_already_exists' };
+  }
+  return sessionResult(result);
+}
+
+/** Confirms a new account's email with the code sent to it, and signs in. Throws when offline. */
+export async function confirmEmail(email, code) {
+  return sessionResult(await authRequest('verify', { type: 'signup', email, token: code }));
+}
+
+/** Sends a new account's code again: { ok } or { ok: false, error }. Throws when offline. */
+export async function sendCodeAgain(email) {
+  const { status, reply } = await authRequest('resend', { type: 'signup', email });
+  return status === 200 ? { ok: true } : { ok: false, error: authErrorCode(status, reply) };
+}
+
+/** Gives the account signed in with `accessToken` a password. Throws when no answer comes. */
+export async function setPassword(password, accessToken) {
+  const { status, reply } = await authRequest('user', { password }, accessToken, { method: 'PUT' });
+  return status === 200 ? { ok: true } : { ok: false, error: authErrorCode(status, reply) };
+}
+
+/** After a change whose answer was lost: whether the new password works, or 'unsure' (T11). */
+async function passwordNowWorks(email, password) {
+  const unsure = { ok: false, error: 'unsure' };
+  const signedIn = await signInWithPassword(email, password).catch(() => unsure);
+  return signedIn.ok ? signedIn : unsure;
+}
+
+/**
+ * Changes the password of the account signed in with `email`, once `current` is checked by signing
+ * in with it. Its other sign-ins end. Returns { ok } or { ok: false, error }. Throws when offline.
+ */
+export async function changePassword(email, current, next) {
+  const signedIn = await signInWithPassword(email, current);
+  if (!signedIn.ok) return signedIn;
+  const { accessToken } = signedIn.session;
+  const changed = await setPassword(next, accessToken).catch(() => passwordNowWorks(email, next));
+  if (!changed.ok) return changed;
+  await authRequest('logout?scope=others', {}, accessToken).catch(() => {
+    // Offline just now: the other phones stay signed in, and the password is changed all the same.
+  });
+  return { ok: true };
+}
+
+/** False for someone who only signs in with Google, and so has no password here. */
+export function hasPassword() {
+  const claims = tokenClaims(savedAuthSession()?.accessToken);
+  const providers = claims?.app_metadata?.providers;
+  return !Array.isArray(providers) || providers.includes('email');
 }
 
 /** The address that starts Google sign-in and comes back to `returnAddress` afterwards. */
@@ -206,7 +259,7 @@ export function takeSignInReturn() {
   const query = new URLSearchParams(location.search);
   ['code', 'error', 'error_code', 'error_description'].forEach((name) => query.delete(name));
   const rest = query.toString();
-  history.replaceState(null, '', location.pathname + (rest ? `?${rest}` : ''));
+  history.replaceState(history.state, '', location.pathname + (rest ? `?${rest}` : ''));
   return result;
 }
 
@@ -257,7 +310,7 @@ async function renewSession(session) {
 export async function currentAccessToken() {
   const session = savedAuthSession();
   if (!session) return null;
-  if (!needsRenewal(session, Date.now())) return session.accessToken;
+  if (!needsRenewal(session, serverNow())) return session.accessToken;
   renewal = renewal || renewSession(session).finally(() => (renewal = null));
   const renewed = await renewal;
   if (!renewed) forgetAuthSession();
@@ -277,7 +330,8 @@ export function signOutOfSupabase() {
   const session = savedAuthSession();
   forgetAuthSession();
   if (!session) return;
-  authRequest('logout', {}, session.accessToken).catch(() => {
+  // `keepalive` lets it finish although the page is opened afresh straight after (F29).
+  authRequest('logout', {}, session.accessToken, { keepalive: true }).catch(() => {
     // Offline: the session simply runs out on its own within the hour.
   });
 }

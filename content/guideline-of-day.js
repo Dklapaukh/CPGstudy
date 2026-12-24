@@ -1,6 +1,6 @@
 /*
  * Guideline of the day (feature 33, docs/guideline-of-the-day.md): the guidelines the daily pick
- * comes from: every guideline, the medicines included (GD-22, GD-37). The owner leaves one out
+ * comes from: every guideline, the medicines included (GD-22, GD-37), except retired-medicines.js. The owner leaves one out
  * by deleting or commenting out its line (8.4 item 19). Each line is a guideline id, then its number and title.
  * Content, not code (style rule 8). Depends on nothing.
  */
@@ -194,7 +194,6 @@ export const guidelineOfDayIds = [
   'cpg-14-41', // 14.41 Ropivacaine 0.75%
   'cpg-14-42', // 14.42 Salbutamol
   'cpg-14-43', // 14.43 Sodium Bicarbonate 8.4%
-  'cpg-14-44', // 14.44 Suxamethonium
   'cpg-14-45', // 14.45 Tenecteplase
   'cpg-14-53', // 14.53 Ticagrelor
   'cpg-14-46', // 14.46 Tramadol

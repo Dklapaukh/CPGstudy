@@ -2,7 +2,7 @@
  * Builds the medicines quiz flashcards from the guideline content. Pure: takes the guideline
  * sections and returns cards, touching nothing else. Cards are rebuilt on every start, so a
  * content update changes the cards without any separate data file.
- * Depends on constants.js and quizDoses.js.
+ * Depends on constants.js, quizDoses.js and content/retired-medicines.js.
  *
  * A card is { id, medicineId, key, prompt, answerBlocks, source, isDose, isRsi }:
  *   id           medicineId + '|' + key, unique, stable across content updates where possible
@@ -17,6 +17,7 @@
  * tables are not used.
  */
 import { BLOCK } from './constants.js';
+import { retiredMedicineIds } from '../content/retired-medicines.js';
 import {
   plainText,
   withoutChildDoses,
@@ -25,6 +26,7 @@ import {
   adultDosesByIndication,
   blockText,
   hasDose,
+  isTextBlock,
 } from './quizDoses.js';
 
 export { plainText };
@@ -52,12 +54,21 @@ const MAX_KEY_SLUG_LENGTH = 24;
 // Doses whose line has no label but does say what it is for: the start of the line and the name
 // shown, so an exception is never called just "Dose" (F15).
 const NAMED_DOSE_LINES = [
+  {
+    start: '0.6 mg for an adult. Repeat as required without a maximum dose, if the bradycardia',
+    name: 'Bradycardia',
+  },
   { start: 'For significant movement during CPR', name: 'Significant movement during CPR' },
   {
     start: 'The onset of adequate neuromuscular blockade may be delayed if cardiac output',
     name: 'RSI when cardiac output is very low',
   },
 ];
+// Doses a medicine's own page leaves out, by medicine id: the guideline that gives them and what
+// they are for (Z28, the owner's choice).
+const ADDED_DOSES = {
+  'cpg-14-7': [{ guidelineId: 'cpg-5-7', name: 'Organophosphate poisoning' }],
+};
 // Dose bullets that only point elsewhere ("See the 'RSI' guideline") are not cards themselves.
 const POINTER_PATTERN = /^(see|refer to)\b/i;
 // "See the individual guideline": the doses are spread over the guidelines for each indication.
@@ -264,6 +275,21 @@ function indicationDoseCards(medicine, guidelines, medicineNames) {
   }));
 }
 
+/** The cards of ADDED_DOSES for one medicine; none when its guideline no longer gives the dose. */
+function addedDoseCards(medicine, guidelines, medicineNames) {
+  return (ADDED_DOSES[medicine.id] || []).flatMap(({ guidelineId, name }) => {
+    const guideline = guidelines.find((each) => each.id === guidelineId);
+    const answerBlocks = guideline ? guidelineDoseBlocks(guideline, medicineNames) : [];
+    if (answerBlocks.length === 0) return [];
+    return {
+      key: `dose-${slug(name)}`,
+      prompt: `${medicine.t} – ${name} – ${DOSE_WORD}`,
+      answerBlocks,
+      source: `CPG ${guideline.n}`,
+    };
+  });
+}
+
 /**
  * The RSI dose tables for adults: [{ title, headings, rows }]. The title is the heading above
  * the table; `headings` are its heading rows, which give the weights (scripts/tableHeadings.js).
@@ -324,13 +350,19 @@ function doseCards(medicine, context) {
     cards.push(...indicationDoseCards(medicine, context.searchable, medicineNames));
   }
   cards.push(...namedGuidelineCards(medicine, pointers, context.named, medicineNames));
+  cards.push(...addedDoseCards(medicine, context.named, medicineNames));
   cards.push(...rsiDoseCards(medicine, context.rsi));
   return cards;
 }
 
-/** The card for one non-dosage topic, or null when the guideline has nothing under it. */
-function topicCard(medicine, topic) {
-  const answerBlocks = blocksUnderHeading(medicine.b, topic.heading);
+/**
+ * The card for one non-dosage topic, or null when the guideline has nothing under it. Lines that
+ * name a retired medicine are left out.
+ */
+function topicCard(medicine, topic, retiredNames) {
+  const answerBlocks = blocksUnderHeading(medicine.b, topic.heading).filter(
+    (block) => !(isTextBlock(block) && namesMedicine(blockText(block), retiredNames)),
+  );
   if (answerBlocks.length === 0) return null;
   return {
     key: topic.key,
@@ -350,7 +382,7 @@ function medicineCards(medicine, context) {
       const dosage = doseCards(medicine, context);
       cards.push(...dosage.map((card) => ({ isRsi: false, ...card, isDose: true })));
     } else {
-      const card = topicCard(medicine, topic);
+      const card = topicCard(medicine, topic, context.retiredNames);
       if (card) cards.push(card);
     }
   }
@@ -367,7 +399,7 @@ function medicineCards(medicine, context) {
  * All quiz cards, in the order they are introduced (guideline order, then topic order).
  * `sections` is the guideline data's sections; `sectionName` is the medicines section. A
  * guideline in that section counts as a medicine only if it has an Indications heading (the
- * introduction guideline does not).
+ * introduction guideline does not). Retired medicines get no cards.
  */
 export function buildQuizCards(sections, sectionName) {
   const section = sections.find((candidate) => candidate.name === sectionName);
@@ -386,6 +418,12 @@ export function buildQuizCards(sections, sectionName) {
   const medicines = section.items.filter(
     (item) => blocksUnderHeading(item.b, QUIZ_TOPICS[0].heading).length > 0,
   );
-  context.allNames = medicines.flatMap((medicine) => tableNames(medicine.t));
-  return medicines.flatMap((medicine) => medicineCards(medicine, context));
+  const isRetired = (medicine) => retiredMedicineIds.includes(medicine.id);
+  const namesOf = (list) => list.flatMap((medicine) => tableNames(medicine.t));
+  // Retired ones still count here, so their doses are never taken for another medicine's.
+  context.allNames = namesOf(medicines);
+  context.retiredNames = namesOf(medicines.filter(isRetired));
+  return medicines
+    .filter((medicine) => !isRetired(medicine))
+    .flatMap((medicine) => medicineCards(medicine, context));
 }

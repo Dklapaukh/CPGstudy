@@ -1,0 +1,749 @@
+/*
+ * Behaviour check of the Skills tab (feature 30, docs/skills-log.md) in a simulated browser
+ * (jsdom) with a fake Supabase: the tab, the entry form (design A), saving to the database
+ * without the patient (SK-K), and the tracker (design C).
+ */
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { startFakeBrowser, fakeAccountDatabase } from './fakeSupabaseBrowser.js';
+import {
+  UNFINISHED_ENTRY_QUESTION,
+  SIGNED_IN_BEFORE_KEY,
+  SKILL_LOG_ENTRY_PREFIX,
+  SKILL_PATIENTS_KEY,
+  SYNC_DELAY_AFTER_EDIT_MS,
+} from '../src/constants.js';
+import { skillsList, reviewIntervals } from '../content/skills-log.js';
+import { state } from '../src/state.js';
+
+const published = JSON.parse(readFileSync('version.json', 'utf8'));
+
+const ALEX = {
+  email: 'alex@example.test',
+  password: 'river-stone-path',
+  userId: 'user-alex',
+  name: 'Alex',
+};
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const database = fakeAccountDatabase([ALEX]);
+const stored = database.rowsOf(ALEX.userId);
+stored.seed = { s: 'i', n: '', t: 1 };
+let $;
+let click;
+let dom;
+const $$ = (selector) => [...dom.window.document.querySelectorAll(selector)];
+
+/** The first element matching `selector` whose text includes `text`. */
+const withText = (selector, text) =>
+  $$(selector).find((element) => element.textContent.includes(text));
+
+/** Goes to an address, as a link would. */
+async function open(address) {
+  location.hash = address;
+  await sleep(30);
+}
+
+/** The phone's Back button. */
+async function back() {
+  dom.window.history.back();
+  await sleep(40);
+}
+
+/** Types in the entries' search box and waits for the list. */
+async function searchEntries(text) {
+  const box = $('#skills-entries-search');
+  box.value = text;
+  box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
+}
+
+/** Types in the tracker's table search and waits for the rows. */
+async function searchTable(text) {
+  const box = $('#skills-practice-search');
+  box.value = text;
+  box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
+}
+
+/** Clicks an element, then lets the app redraw. */
+async function tap(element) {
+  assert.ok(element, 'the element to tap is on screen');
+  click(element);
+  await sleep(20);
+  // These tests leave entries half written; what is asked then is tested in edgeCases.test.js.
+  const question = $('.ask-first__question');
+  if (question && question.textContent === UNFINISHED_ENTRY_QUESTION.question) {
+    click($('.ask-first__go'));
+    await sleep(40);
+  }
+}
+
+/** Types into a box and fires input and change, as a person finishing typing would. */
+function typeInto(element, value) {
+  element.value = value;
+  element.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  element.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+}
+
+before(async () => {
+  let submit;
+  ({ dom, $, click, submit } = startFakeBrowser({
+    url: 'https://example.test/',
+    storage: { [SIGNED_IN_BEFORE_KEY]: '1' },
+    answer: database.answer,
+  }));
+  await import('../src/main.js');
+  $('#sign-in-email').value = ALEX.email;
+  $('#sign-in-password').value = ALEX.password;
+  submit($('#email-sign-in-form'));
+  await sleep(80);
+});
+
+test('the tab bar has Skills, which opens an empty tracker with + Log (NV-A, NV-D)', async () => {
+  const tabs = $$('.tab-bar__tab').map((tab) => tab.textContent.trim());
+  assert.deepEqual(tabs, ['Guidelines', 'Activities', 'Skills', 'Mentoring']);
+  location.hash = 'skills';
+  await sleep(30);
+  assert.ok($('.skills-screen'));
+  assert.equal($('.tab-bar__tab[aria-current="page"]').textContent.trim(), 'Skills');
+  assert.match($('.skills-empty').textContent, /manikin/);
+});
+
+test('the form starts on a Job with the patient box and the no-patient-details notice', async () => {
+  await tap($('[data-action="skills-log-new"]'));
+  const crew = $$('[data-action="skills-crew"]').map((chip) => chip.textContent.trim());
+  assert.deepEqual(crew, ['On care', 'Offsider']);
+  assert.equal($('[data-action="skills-mentor"]'), null);
+  assert.ok($('.skills-form'));
+  assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Job');
+  assert.match($('.skills-patient').textContent, /stays on this phone/);
+  assert.match($('.skills-notice').textContent, /No names, NHI/);
+  assert.equal($('#skills-role'), null, 'no job titles (AC-J)');
+  assert.equal($('[data-action="skills-supervised"]'), null, 'said for each skill (SK-AW)');
+  assert.match($('[data-picker="person"]').textContent, /Add people on this job/);
+  const withIcons = $$('.skills-label__icon').map((icon) => icon.closest('h2').textContent.trim());
+  assert.deepEqual(withIcons, ['Medicines', 'Guidelines'], 'hidden from readers (SK-BL)');
+});
+
+test('a Job puts the patient first, each patient field on one row (SK-AF)', async () => {
+  const sections = $$('.skills-form > section, .skills-form > .skills-section');
+  assert.equal(sections[0].id, '', 'the job (when, role) comes first');
+  assert.ok(sections[0].querySelector('#skills-date'));
+  assert.ok(sections[1].classList.contains('skills-patient'), 'then the patient (SK-AF, SK-AO)');
+  const ages = $$('[data-field="ageBand"]');
+  assert.equal(ages.length, 5);
+  assert.ok(
+    ages.every((age) => age.closest('.skills-segments')),
+    'one switch, one row',
+  );
+  assert.equal($('[data-field="childBand"]'), null, 'child years only after Child');
+});
+
+test('saving with nothing chosen asks for a skill, medicine or guideline first', async () => {
+  await tap($('[data-action="skills-save"]'));
+  assert.match($('.skills-message--error').textContent, /Add a skill/);
+});
+
+test('skills are chosen on a page of cards by group, then stepped (SK-T)', async () => {
+  await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+  assert.ok($('.skills-skill-page'), 'the skills page replaces the form');
+  assert.deepEqual(
+    $$('.skills-group > summary').map((name) => name.firstChild.textContent),
+    [
+      'Airway and breathing',
+      'Circulation and access',
+      'Cardiac',
+      'Trauma',
+      'Pain and sedation',
+      'Birth and newborn',
+      'Medical and assessment',
+    ],
+  );
+  assert.equal($$('.skills-group[open]').length, 0, 'the groups start folded (SK-AJ)');
+  assert.equal($$('.skills-cards svg').length, 0, 'the cards have no line icons (SK-AU)');
+  const pictured = skillsList.filter((skill) => skill.picture);
+  assert.deepEqual(
+    $$('.skills-card-picture')
+      .map((picture) => picture.getAttribute('src'))
+      .sort(),
+    pictured.map((skill) => `icons/skills/${skill.id}.png`).sort(),
+    'a picture for each skill that has one (SK-AX)',
+  );
+  pictured.forEach((skill) => {
+    const file = `icons/skills/${skill.id}.png`;
+    assert.ok(existsSync(file), `${file} exists`);
+    assert.ok(published.files.includes(file), `${file} is kept for offline use`);
+  });
+  const cardName = (id) => $(`[data-skill="${id}"] > span`).textContent;
+  assert.equal(cardName('cric'), 'Crico\u00adthyroid\u00adotomy', 'long words can break (SK-AZ)');
+  skillsList.forEach((skill) =>
+    assert.equal(cardName(skill.id).replaceAll('\u00ad', ''), skill.name, 'the name is unchanged'),
+  );
+  assert.equal($('.skills-form__title').textContent, 'Choose skills and techniques');
+  assert.match($('[data-skill="valsalva"]').textContent, /Valsalva manoeuvre/);
+  await tap($('[data-action="skills-toggle-skill"][data-skill="io"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
+  assert.equal($('[data-skill="io"]').getAttribute('aria-pressed'), 'true');
+  assert.equal($('[data-skill="bvm"]').getAttribute('aria-pressed'), 'false', 'tapped again: out');
+  assert.match($('.skills-done-bar').textContent, /1 chosen/);
+  assert.match(
+    withText('.skills-group > summary', 'Circulation').textContent,
+    /1 of 4/,
+    'a folded group says how many are chosen',
+  );
+  await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  assert.ok($('.skills-form'), 'Done goes back to the form');
+  assert.match($('.skills-items').textContent, /IO access/);
+  await tap($('[data-action="skills-attempts"][data-step="1"]'));
+  assert.match($('.skills-stepper').textContent, /2 attempts/);
+});
+
+test('the guidelines start folded with their count, and open (SK-V)', async () => {
+  const fold = $('[data-action="skills-guidelines-open"]');
+  assert.equal(fold.getAttribute('aria-expanded'), 'false');
+  assert.match(fold.textContent, /Guidelines used\D*1/);
+  assert.equal($('.skills-guideline-link'), null, 'folded');
+  await tap(fold);
+  assert.ok(withText('.skills-guideline-link', 'Cardiac Arrest'), 'IO links to 3.14');
+});
+
+test('guidelines to learn: a used one with Add to learn, or any one on its own (SK-AL)', async () => {
+  const fold = $('[data-action="skills-learn-open"]');
+  assert.match(fold.textContent, /Add to Learn next\D*0/);
+  await tap($('[data-action="skills-learn-toggle"][data-guideline="cpg-3-14"]'));
+  await tap($('[data-action="skills-learn-open"]'));
+  assert.match($('#skills-learn-body').textContent, /Cardiac Arrest\s*Used/);
+  const usedItem = withText('#skills-guidelines-body .skills-item', 'Cardiac Arrest');
+  assert.match(usedItem.textContent, /Add to learn/, 'worded as the Guidelines section is');
+  assert.doesNotMatch(usedItem.textContent, /Deviated/, 'a note in place of Deviated?');
+  assert.equal(usedItem.querySelector('[data-skills-text="why"]').placeholder, 'Add note');
+  await tap($('[data-action="skills-picker"][data-picker="learn"]'));
+  assert.ok($('.skills-picker-page'), 'Add a guideline to learn opens a page, as Choose skills');
+  assert.equal($('.skills-log-form'), null);
+  await tap($('[data-action="skills-add-learn"][data-guideline="cpg-1-9"]'));
+  assert.match($('[data-action="skills-learn-open"]').textContent, /Add to Learn next\D*2/);
+  assert.match(
+    $('[data-action="skills-guidelines-open"]').textContent,
+    /Guidelines used\D*1/,
+    'to learn only',
+  );
+});
+
+test('a medicine is its name and indication, with an optional note and no dose (SK-AN)', async () => {
+  await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
+  assert.match($('.skills-picker-page h1').textContent, /Find a medicine/, 'a page of its own');
+  const searchBox = $('#skills-medicine-search');
+  searchBox.value = 'adren';
+  searchBox.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
+  const drugs = $$('.skills-picker .picker-row__title').map((title) => title.textContent);
+  assert.deepEqual(drugs, ['Adrenaline'], 'drug first: one row per medicine (SK-U)');
+  assert.equal($('.skills-picker .picker-row__detail'), null, 'names only (SK-AG)');
+  await tap($('[data-action="skills-pick-drug"]'));
+  assert.match($('.skills-picker-drug').textContent, /Adrenaline: pick the indication/);
+  await tap(withText('[data-action="skills-add-medicine"]', 'Anaphylaxis'));
+  const item = $('.skills-item--medicine');
+  assert.match(
+    item.textContent,
+    /Adrenaline›for Anaphylaxis/,
+    'the indication under the name, with the arrow',
+  );
+  assert.equal($('[data-skills-text="dose"]'), null, 'no dose (SK-AN)');
+  assert.doesNotMatch(item.textContent, /Repeated|Authorisation|Improved|deviation/);
+  await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
+  const search = $('#skills-medicine-search');
+  search.value = 'aspirin';
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
+  await tap($('[data-action="skills-pick-drug"]'));
+  assert.deepEqual(
+    $$('.skills-picker .skills-indication > span').map((title) =>
+      title.textContent.replace('for ', ''),
+    ),
+    ['Myocardial ischaemia', 'STEMI'],
+    'indications from the drug’s own guideline (SK-AG)',
+  );
+  await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
+  typeInto($('[data-skills-text="medicine-note"]'), 'Second dose at 5 min');
+  await sleep(20);
+  await tap($('[data-action="skills-patient"][data-field="ageBand"][data-value="child"]'));
+  await tap($('[data-action="skills-patient"][data-field="childBand"][data-value="1"]'));
+  assert.equal(
+    $('[data-skills-text="medicine-note"]').value,
+    'Second dose at 5 min',
+    'the note survives a redraw',
+  );
+});
+
+test('the patient details: complaint, status, outcome, then status at hospital (SK-F)', async () => {
+  assert.doesNotMatch($('.skills-patient').textContent, /Clinical desk/, 'removed (SK-AJ)');
+  const complaint = $('[data-skills-text="complaint"]');
+  assert.equal(complaint.placeholder, 'Working impression');
+  assert.ok(complaint.classList.contains('skills-field'), 'one outlined text box');
+  typeInto(complaint, 'Bee sting');
+  await tap($('[data-action="skills-patient"][data-field="statusScene"][data-value="2"]'));
+  assert.equal($('[data-field="statusHospital"]'), null, 'not asked before the outcome');
+  assert.equal($('#skills-outcomes select'), null, 'no pop-up list');
+  assert.equal($$('[data-action="skills-outcome"]').length, 6, 'Outcome starts open (SK-AS)');
+  await tap($('[data-action="skills-outcome"][data-value="ed"]'));
+  assert.equal($('[data-action="skills-outcome"]'), null, 'picking one folds it');
+  assert.match($('[data-action="skills-outcome-open"]').textContent, /Transported to ED/);
+  await tap($('[data-action="skills-patient"][data-field="statusHospital"][data-value="3"]'));
+  assert.equal(
+    $('[data-field="statusHospital"][aria-pressed="true"]').dataset.value,
+    '3',
+    'status at hospital chosen',
+  );
+});
+
+test('saving uploads the skills and medicines but keeps the patient on the phone (SK-K)', async () => {
+  typeInto($('[data-skills-text="notes"]'), 'Crew swap halfway');
+  assert.match($('#skills-form-lesson').textContent, /Lesson for the team\?/);
+  assert.match(
+    $('[data-skills-text="lesson"]').placeholder,
+    /worth sharing with your clinical leaders.*share this yourself/,
+    'said in the box itself (SK-AS)',
+  );
+  typeInto($('[data-skills-text="lesson"]'), 'Pre-draw the adrenaline');
+  await tap($('[data-action="skills-save"]'));
+  assert.ok($('.skills-screen'));
+  assert.match($('.skills-message').textContent, /Saved/);
+  await sleep(SYNC_DELAY_AFTER_EDIT_MS + 150);
+  const [id] = Object.keys(stored).filter((key) => key.startsWith(SKILL_LOG_ENTRY_PREFIX));
+  assert.ok(id, 'the entry reached the database');
+  const record = JSON.parse(stored[id].n);
+  assert.equal(record.type, 'job');
+  assert.equal(record.skills[0].id, 'io');
+  assert.equal(record.skills[0].attempts, 2);
+  assert.equal(record.meds[0].indication, 'Anaphylaxis');
+  assert.equal(record.meds[0].note, 'Second dose at 5 min', 'a medicine’s note syncs (SK-AN)');
+  assert.equal(record.meds[0].dose, undefined, 'no dose (SK-AN)');
+  assert.equal(record.notes, 'Crew swap halfway', 'Additional notes sync (SK-AJ)');
+  assert.equal(record.lesson, 'Pre-draw the adrenaline', 'the lesson for the team syncs');
+  assert.doesNotMatch(stored[id].n, /Bee sting|statusScene|child/);
+  const onPhone = JSON.parse(localStorage.getItem(SKILL_PATIENTS_KEY));
+  assert.equal(onPhone[ALEX.userId][id].complaint, 'Bee sting');
+  assert.deepEqual(record.learn, ['cpg-3-14', 'cpg-1-9'], 'guidelines to learn kept (SK-AL)');
+  assert.ok(
+    !record.guidelines.some(({ id }) => id === 'cpg-1-9'),
+    'a guideline to learn only is not used',
+  );
+  const queue = stored['review-queue'] && stored['review-queue'].n;
+  assert.ok(queue.includes('cpg-3-14') && queue.includes('cpg-1-9'), 'both go to Learn next');
+});
+
+test('the Skills home: next up, recent entries and the menu, no totals (SK-AI, SK-AJ)', async () => {
+  assert.equal($('.skills-tile'), null, 'no done, practised and talked through totals (SK-AJ)');
+  assert.equal($('.skills-layouts'), null, 'no layout switch: Focus only');
+  assert.ok($('.skills-next'), 'next up first');
+  assert.equal($$('#skills-recent-title + .skills-list .skills-entry').length, 1);
+  assert.equal($('.skills-header h1').textContent, 'Skill tracker', 'its own header (SK-AW)');
+  assert.equal($('.streak-button'), null, 'no streak, as Mentoring');
+  assert.ok($('.skills-header .settings-button'));
+  assert.equal(withText('button', 'Repeat last'), undefined);
+  assert.equal(withText('.skills-menu-row', 'Learning log'), undefined);
+  assert.equal(withText('.skills-menu-row', 'Practice targets'), undefined, 'in Settings');
+  await tap(withText('.skills-segment', 'Skills'));
+  assert.equal($$('.skills-table--when tbody tr').length, 1, 'only what is logged at first');
+  await tap(withText('button', 'Show all'));
+  const rows = $$('.skills-table--when tbody tr');
+  assert.equal(rows.length, skillsList.length, 'every skill, logged or not');
+  assert.match(rows[0].textContent, /IO access1.*today.*–/s, 'one job: used, not simulated');
+  assert.equal($('.skills-table--when svg'), null, 'no icons');
+  await tap(withText('button', 'Show fewer'));
+  await open('skills/skill/io');
+  assert.equal($('.skills-form__title').textContent, 'IO access');
+  assert.match($('.skills-facts').textContent, /last 12 months1.*all time1.*today/s);
+  assert.equal($$('.skills-entry').length, 1, 'the job behind it');
+  await back();
+  assert.ok($('.skills-home'), 'back on the Skills home');
+  await open('skills/entries');
+  assert.equal($('.skills-form__title').textContent, 'All entries');
+  assert.equal($$('.skills-entry').length, 1);
+  await searchEntries('io access');
+  assert.equal($$('.skills-entry').length, 1, 'found by its skill');
+  await searchEntries('nobody');
+  assert.equal($$('.skills-entry').length, 0);
+  assert.match($('.skills-subpage').textContent, /No entries match/);
+  await searchEntries('');
+  await back();
+});
+
+test('an entry opens for editing with its patient details, and can be deleted', async () => {
+  await tap($('.skills-entry'));
+  assert.match($('.skills-form__title').textContent, /Edit entry/);
+  assert.equal($('[data-skills-text="complaint"]').value, 'Bee sting');
+  assert.equal($('[data-skills-text="notes"]').value, 'Crew swap halfway');
+  const deleting = tap($('[data-action="skills-delete"]'));
+  await sleep(20);
+  click(withText('.ask-first__form button', 'Delete'));
+  await deleting;
+  await sleep(40);
+  assert.ok($('.skills-empty'), 'back to the empty tracker');
+  await sleep(SYNC_DELAY_AFTER_EDIT_MS + 150);
+  const [id] = Object.keys(stored).filter((key) => key.startsWith(SKILL_LOG_ENTRY_PREFIX));
+  assert.equal(stored[id].n, '', 'the deletion reached the database');
+  assert.deepEqual(JSON.parse(localStorage.getItem(SKILL_PATIENTS_KEY))[ALEX.userId], {});
+});
+
+test('a finished scenario offers a prefilled Scenario entry, talked through (SK-B)', async () => {
+  location.hash = 'scenario-netball-ankle';
+  await sleep(30);
+  await tap($('[data-action="scenario-finish"]'));
+  $('input[name="struggled"][value="cpg-1-17"]').checked = true;
+  await tap($('[data-action="scenario-finish-save"]'));
+  const celebration = $('.streak-celebration__button');
+  if (celebration) await tap(celebration);
+  await tap($('#scenario-what-next [data-action="skills-from-scenario"]'));
+  assert.ok($('.skills-form'));
+  assert.equal($('.skills-type[aria-pressed="true"]').textContent.trim(), 'Verbal scenario');
+  assert.match(
+    $('[data-action="skills-learn-open"]').textContent,
+    /Add to Learn next\D*1/,
+    'what the learner struggled with is to learn (SK-AL)',
+  );
+  assert.match($('.skills-from-scenario').textContent, /talked through/);
+  assert.match($('.skills-items').textContent, /Splinting\s*Talked\s+through/);
+  await tap($('[data-action="skills-guidelines-open"]'));
+  const linked = $$('.skills-guideline-link').map((link) => link.getAttribute('href'));
+  assert.deepEqual(linked, ['#cpg-4-11', '#cpg-1-17', '#cpg-1-9']);
+  assert.equal($('.skills-patient'), null, 'no patient for a scenario');
+  await tap($('[data-action="skills-save"]'));
+  await sleep(30);
+  assert.ok($('#scenario-what-next'), 'back on the scenario’s What next (SK-AF)');
+  assert.match($('.scenario-logged').textContent, /Logged in Skills/);
+  assert.equal($('[data-action="skills-from-scenario"]'), null, 'logged once');
+  assert.match($('#scenario-queue-message').textContent, /skills log/);
+  await open('skills');
+  await searchTable('splinting');
+  assert.match(
+    withText('.skills-table--when tr', 'Splinting').textContent,
+    /0–.*today/s,
+    'talked through counts as simulated (SK-AW)',
+  );
+  await searchTable('');
+  await open('skills');
+  assert.match($('#skills-recent-title').parentElement.textContent, /No jobs logged/, 'jobs only');
+});
+
+/* ---------- Levels, targets, stats, gaps (SK-W to SK-AE) ---------- */
+
+/** Sets a select or box and fires change, as a person choosing would. */
+function choose(element, value) {
+  element.value = value;
+  element.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+}
+
+/** Adds someone to the job by name only. */
+async function addByName(name) {
+  await tap($('[data-action="skills-picker"][data-picker="person"]'));
+  const box = $('#skills-person-search');
+  box.value = name;
+  box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
+  await tap($('[data-action="skills-name-person"]'));
+}
+
+/** The select of a person's part in the skill at `index`. */
+const part = (index, who) => $(`[data-skills-part="${who}"][data-index="${index}"]`);
+
+test('several people on a job: who did each skill, their one supervisor, witnesses (SK-AW)', async () => {
+  await tap($('[data-action="skills-log-new"]'));
+  await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
+  await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  assert.equal($('[data-skills-part]'), null, 'on your own there is nothing to ask');
+  await addByName('Sam');
+  await addByName('Priya');
+  assert.match($('.skills-people').textContent, /Sam[\s\S]*Priya/);
+  assert.deepEqual(
+    [...part(0, 'me').options].map((option) => option.textContent),
+    [
+      'Not involved',
+      'Did it',
+      'Did it, supervised by Sam',
+      'Did it, supervised by Priya',
+      'Witnessed it',
+    ],
+  );
+  choose(part(0, 'me'), 'did:name:sam');
+  choose(part(0, 'name:priya'), 'did:me');
+  await sleep(20);
+  assert.match(part(0, 'name:sam').selectedOptions[0].textContent, /Supervising/);
+  assert.equal($$('.skills-stepper').length, 2, 'attempts for each who did it');
+  await tap($('[data-action="skills-attempts"][data-who="name:priya"][data-step="1"]'));
+  await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
+  await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  assert.equal(
+    part(1, 'me').value,
+    'did:name:sam',
+    'a new skill starts with the last one’s people',
+  );
+  choose(part(1, 'me'), 'witnessed');
+  await tap($('[data-action="skills-save"]'));
+  await sleep(SYNC_DELAY_AFTER_EDIT_MS + 150);
+  const saved = Object.entries(stored)
+    .filter(([key, row]) => key.startsWith(SKILL_LOG_ENTRY_PREFIX) && row.n.includes('Priya'))
+    .map(([, row]) => JSON.parse(row.n))[0];
+  assert.deepEqual(saved.skills[0].doers, [
+    [0, 1, 1, 1],
+    [2, 0, 2, 1],
+  ]);
+  assert.equal(saved.skills[0].level, 'supervised', 'yours, supervised');
+  assert.equal(saved.skills[1].level, 'observed', 'witnessed');
+  assert.match($('.skills-entry').textContent, /With Sam, Priya/);
+  await open('skills/entries');
+  await searchEntries('priya iv');
+  assert.equal($$('.skills-entry').length, 1, 'found by a person and a skill together');
+  await searchEntries('');
+  await open('skills');
+  await searchTable('bvm');
+  const bvm = withText('.skills-table--when tr', 'BVM');
+  assert.doesNotMatch(bvm.textContent, /today/, 'witnessing is not using it');
+  await searchTable('');
+  await open('skills');
+});
+
+test('taking someone off a job takes them off its skills', async () => {
+  await tap($('.skills-entry'));
+  assert.equal(part(0, 'me').value, 'did:name:sam', 'read back as saved');
+  await tap($('[data-action="skills-remove-person"][data-person="name:sam"]'));
+  assert.equal(part(0, 'me').value, 'did', 'no supervisor any more');
+  await tap($('[data-action="skills-remove-person"]'));
+  assert.equal($('[data-skills-part]'), null);
+  assert.equal($$('.skills-stepper').length, 2, 'both skills are yours, once each');
+  await back();
+  assert.ok($('.skills-home'), 'Back leaves the form');
+});
+
+test('Back closes a search page, then the form (NV-R)', async () => {
+  await tap($('[data-action="skills-log-new"]'));
+  await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+  assert.ok($('.skills-skill-page'));
+  await back();
+  assert.ok($('.skills-log-form'), 'back on the form');
+  await tap($('.back-link'));
+  await sleep(40);
+  assert.ok($('.skills-home'), '‹ Skills goes back too');
+});
+
+test('text that may identify someone is asked about before saving (SK-AD)', async () => {
+  await tap($('[data-action="skills-log-new"]'));
+  await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+  await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
+  await tap($('.skills-done-bar [data-action="skills-picker"]'));
+  typeInto($('[data-skills-text="complication"]'), 'Mrs Smith bled');
+  const saving = tap($('[data-action="skills-save"]'));
+  await sleep(20);
+  assert.match($('.ask-first__form').textContent, /may identify someone/);
+  click(withText('.ask-first__form button', 'Go back'));
+  await saving;
+  assert.ok($('.skills-form'), 'still on the form to change it');
+  location.hash = 'skills';
+  await sleep(30);
+});
+
+test('practice targets are set in Settings and show when due (SK-Z, SK-AW)', async () => {
+  await open('settings');
+  const group = $('.skills-targets-group');
+  assert.ok(group.closest('#settings-study'));
+  const select = $('[data-skills-target="ett"]');
+  assert.equal(select.value, '0', 'off until chosen');
+  assert.match(select.textContent, /Every 3 months \(suggested\)/);
+  choose(select, '3');
+  await sleep(20);
+  assert.match(group.querySelector('.settings-group__value').textContent, /1 set/);
+  assert.ok(group.isConnected, 'the list stays where it was');
+  await open('skills/refresh');
+  const nudge =
+    withText('.skills-nudge', 'Endotracheal intubation') || withText('.skills-nudge', 'ntubation');
+  assert.match(nudge.textContent, /Your target: every 3 months · not practised yet/);
+});
+
+test('your numbers, and the guidelines in the table with when each was reviewed (SK-AA, SK-BF)', async () => {
+  await open('skills/stats');
+  assert.equal($('.skills-form__title').textContent, 'Your numbers');
+  assert.match(withText('.skills-table tr', 'IV cannulation').textContent, /1\s*100%\s*100%/);
+  assert.equal($$('.skills-bars li').length, 6);
+  await open('skills');
+  assert.equal(withText('.skills-menu-row', 'Guidelines'), undefined, 'in the table instead');
+  await tap(withText('.skills-segment', 'Guidelines'));
+  assert.match(withText('button', 'Show all').textContent, /Show all 180/);
+  const [first] = $$('.skills-table--when tbody tr');
+  assert.match(first.textContent, /today.*–/s, 'used, not reviewed');
+  const id = first.querySelector('a').getAttribute('href').split('/').pop();
+  const now = String(Date.now());
+  state.entries[id] = { s: 'v', n: '', t: 5 };
+  state.entries[`marked-${id}`] = { s: 'i', n: now, t: 5 };
+  await tap(withText('.skills-segment', 'Most used'));
+  assert.match(
+    $('.skills-table--when tbody tr').textContent,
+    /–/,
+    'To revisit is not a review (SK-BD)',
+  );
+  state.entries[`done-${id}`] = { s: 'i', n: now, t: 5 };
+  await tap(withText('.skills-segment', 'Most used'));
+  assert.doesNotMatch($('.skills-table--when tbody tr').textContent, /–/, 'Done is');
+  [id, `marked-${id}`, `done-${id}`].forEach((key) => delete state.entries[key]);
+});
+
+test('the table searches every kind, and a medicine’s page says what it was given for', async () => {
+  await searchTable('zzzz');
+  assert.match($('.skills-practice').textContent, /Nothing by that name/);
+  await searchTable('');
+  const given = [{ medicineId: 'cpg-4-11', medicine: 'Fentanyl', indication: 'Pain', card: '' }];
+  const seeded = { v: 1, type: 'job', at: Date.now(), skills: [], guidelines: [], meds: given };
+  const seedId = `${SKILL_LOG_ENTRY_PREFIX}seeded`;
+  state.entries[seedId] = { s: 'i', n: JSON.stringify(seeded), t: 5 };
+  await tap(withText('.skills-segment', 'Medicines'));
+  const [first] = $$('.skills-table--when tbody tr');
+  assert.match(first.textContent, /[1-9]/);
+  await open(first.querySelector('a').getAttribute('href').slice(1));
+  assert.match($('.skills-subpage').textContent, /Given for.*Pain.*1 job/s);
+  delete state.entries[seedId];
+  await back();
+  await tap(withText('.skills-practice__range button', 'All time'));
+  assert.match($('.skills-practice__range').textContent, /Jobs of all time/);
+  await tap(withText('.skills-practice__range button', 'Last 12 months'));
+});
+
+test('review intervals show nothing until switched on, then a due guideline (SK-BH)', async () => {
+  reviewIntervals.guidelines = { 'cpg-1-1': 6 };
+  await open('skills/refresh');
+  assert.equal(withText('.skills-nudge', '1.1 '), undefined);
+  reviewIntervals.isOn = true;
+  await open('skills');
+  assert.match($('.skills-next').textContent, /Not reviewed yet · every 6 months/);
+  Object.assign(reviewIntervals, { isOn: false, guidelines: {} });
+  await open('skills/refresh');
+  await open('skills');
+});
+
+test('the medicines follow the ATP being studied to, set in Settings (AC-J)', async () => {
+  location.hash = 'settings';
+  await sleep(30);
+  choose($('#settings-practice-level'), 'EMT');
+  location.hash = 'skills';
+  await sleep(30);
+  await tap($('[data-action="skills-log-new"]'));
+  await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
+  const search = $('#skills-medicine-search');
+  search.value = 'adren';
+  search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  await sleep(400);
+  await tap($('[data-action="skills-pick-drug"]'));
+  await tap(withText('[data-action="skills-add-medicine"]', 'Anaphylaxis'));
+  assert.match($('.skills-item--medicine').textContent, /Adrenaline›for Anaphylaxis/);
+  location.hash = 'settings';
+  await sleep(30);
+  choose($('#settings-practice-level'), '');
+  location.hash = 'skills';
+  await sleep(30);
+});
+
+test('a scenario leaves out techniques its guidelines only sometimes need (SK-AU)', async () => {
+  location.hash = 'scenario-birth-in-the-bathroom';
+  await sleep(30);
+  await tap($('[data-action="scenario-finish"]'));
+  await tap($('[data-action="scenario-finish-save"]'));
+  const celebration = $('.streak-celebration__button');
+  if (celebration) await tap(celebration);
+  await tap($('#scenario-what-next [data-action="skills-from-scenario"]'));
+  const names = $('.skills-items').textContent;
+  assert.match(names, /Assisting a birth/);
+  assert.match(names, /Newborn resuscitation/);
+  assert.doesNotMatch(names, /dystocia|Breech|prolapse/, 'the learner adds one if it came up');
+});
+
+/** Puts `count` Jobs, each with one skill and one medicine, in the tracker. */
+function addJobs(count, skill, medicineId, medicine) {
+  for (let index = 0; index < count; index += 1) {
+    const record = {
+      type: 'job',
+      at: Date.now() - index,
+      skills: [{ id: skill, attempts: 1, success: true }],
+      meds: [{ card: '', medicineId, medicine, indication: 'Anaphylaxis' }],
+    };
+    const id = `${SKILL_LOG_ENTRY_PREFIX}favourite-${skill}-${index}`;
+    state.entries[id] = { s: '', n: JSON.stringify(record), t: 1 };
+  }
+}
+
+test('five jobs in, the three most used lead Choose skills and Find a medicine (SK-AY)', async () => {
+  const entriesBefore = state.entries;
+  state.entries = {};
+  const names = (selector) =>
+    $$(selector).map((item) => item.textContent.replaceAll('\u00ad', '').trim());
+  const favourites = '.skills-favourites button';
+  try {
+    addJobs(4, 'io', 'cpg-14-3', 'Adrenaline');
+    location.hash = 'skills';
+    await sleep(30);
+    await tap($('[data-action="skills-log-new"]'));
+    assert.doesNotMatch($('#skills-form-meds').parentElement.textContent, /Recent|Adrenaline/);
+    await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+    assert.equal($('.skills-favourites'), null, 'none after four jobs');
+
+    addJobs(1, 'iv', 'cpg-14-2', 'Adenosine');
+    await tap($('.skills-done-bar [data-action="skills-picker"]'));
+    await tap($('[data-action="skills-picker"][data-picker="skill"]'));
+    const nameOf = (id) => skillsList.find((skill) => skill.id === id).name;
+    assert.deepEqual(names(favourites), [nameOf('io'), nameOf('iv')]);
+    await tap($(favourites));
+    assert.equal($(favourites).getAttribute('aria-pressed'), 'true', 'a tap chooses it');
+    await tap($('.skills-done-bar [data-action="skills-picker"]'));
+
+    await tap($('[data-action="skills-picker"][data-picker="medicine"]'));
+    assert.deepEqual(names(favourites), ['Adrenaline', 'Adenosine']);
+    const search = $('#skills-medicine-search');
+    search.value = 'adren';
+    search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    await sleep(400);
+    assert.equal($('.skills-favourites'), null, 'a search shows only its matches');
+  } finally {
+    state.entries = entriesBefore;
+  }
+});
+
+test('a Simulation can say who supervised each skill (SK-BI)', async () => {
+  state.skillDraft = null; // left open by the test before
+  await open('skills');
+  await tap($('[data-action="skills-log-new"]'));
+  await tap($('.skills-type[data-type="sim"]'));
+  assert.match($('[data-picker="person"]').textContent, /Add who supervised or took part/);
+  await tap($('[data-picker="skill"]'));
+  await tap($('[data-action="skills-toggle-skill"]'));
+  await back();
+  await tap($('[data-picker="person"]'));
+  state.pickerSearch['skills-person'] = 'Kim';
+  await tap($('[data-picker="person"]'));
+  await tap($('[data-picker="person"]'));
+  await tap($('[data-action="skills-name-person"]'));
+  const mine = $('[data-skills-part="me"]');
+  mine.value = 'did:name:kim';
+  mine.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  await sleep(30);
+  assert.equal(withText('option[selected]', 'Supervising').textContent, 'Supervising');
+  await tap($('[data-action="skills-save"]'));
+  const [saved] = Object.entries(state.entries)
+    .filter(([id]) => id.startsWith(SKILL_LOG_ENTRY_PREFIX))
+    .map(([, entry]) => (entry.n ? JSON.parse(entry.n) : {}))
+    .filter((record) => record.type === 'sim' && record.people);
+  assert.deepEqual(saved.people, [{ id: 'name:kim', name: 'Kim' }]);
+  assert.equal(saved.skills[0].level, 'supervised');
+  assert.deepEqual(saved.skills[0].doers, [[0, 1, 1, 1]]);
+});
+
+test('the table’s order is a two-way sliding bar, Most used or Least used (SK-BJ)', async () => {
+  await open('skills');
+  const bar = () => $('[data-bar="Order"]');
+  assert.equal(bar().children.length, 2);
+  assert.equal(bar().style.getPropertyValue('--chosen'), '0');
+  await tap(withText('.skills-segment', 'Least used'));
+  assert.equal(bar().style.getPropertyValue('--chosen'), '1', 'the raised part slides across');
+  assert.equal(state.practiceSort, 'least');
+  await tap(withText('.skills-segment', 'Most used'));
+});

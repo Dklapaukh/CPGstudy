@@ -11,9 +11,13 @@
  * A guideline opened from here gets a "Back to scenario" link (state.scenarioReturn).
  * Scenarios come from content/scenarios.js with the editors' changes, new scenarios and deletions (content/scenario-edits.js). A level's order
  * starts with its benchmark set (SC-L, content/scenario-sets.js with content/scenario-set-edits.js).
+ * Custom scenarios (CS-A, customScenarios.js) open here too, after the bank's, and are listed
+ * under Your own; run codes (CS-B) let anyone save a run to someone else.
  * Depends on state.js, logic.js, guidelines.js, constants.js, scenarioEdits.js, scenarioSets.js,
- * scenarioLogic.js, scenarioRunState.js, scenarioMarkup.js and templates.js.
+ * scenarioLogic.js, scenarioRunState.js, customScenarios.js, runCodes.js, scenarioMarkup.js,
+ * customScenarioView.js and templates.js.
  */
+import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { guidelineById } from '../guidelines.js';
@@ -33,10 +37,14 @@ import {
 } from '../scenarioLogic.js';
 import { getScenarioRuns, lastLearnerLevel, recommendedScenarioIds } from '../scenarioRunState.js';
 import { menteeLinks, loadMentorsOnce } from '../mentorEvents.js';
+import { RUN_FOR_CODE, RUN_CODE_MINUTES } from '../runCodes.js';
+import { customScenarios, customScenarioById } from '../customScenarios.js';
+import { customScenarioCardHtml } from './customScenarioView.js';
 import {
   SCENARIOS_HASH,
   ACTIVITIES_HASH,
   SCENARIO_HASH_PREFIX,
+  WRITE_SCENARIO_HASH,
   SCENARIO_LEVELS,
   DEBRIEF_RATINGS,
   DEBRIEF_COMPETENCIES,
@@ -58,8 +66,19 @@ const shownSets = liveSets(
   shownScenarios.map((scenario) => scenario.id),
 );
 
-/** The scenario with this id, or undefined. */
-export const scenarioById = (id) => shownScenarios.find((scenario) => scenario.id === id);
+/** The ids of the bank's scenarios (not the custom ones), for reading custom scenarios (CS-A). */
+export const bankScenarioIds = () => shownScenarios.map((scenario) => scenario.id);
+
+/**
+ * The scenario with this id, or undefined: the bank's first, then a custom one written here or
+ * run with this person (CS-A). A custom scenario the editors added to the bank is the bank's.
+ */
+export const scenarioById = (id) =>
+  shownScenarios.find((scenario) => scenario.id === id) || customScenarioById(id);
+
+/** The scenarios that use a guideline, in list order (AC-F). */
+export const scenariosForGuideline = (id) =>
+  shownScenarios.filter((scenario) => scenario.guidelines.includes(id));
 
 /** The scenario named by an address like "scenario-long-lie", or undefined. */
 export const scenarioFromHash = (hash) =>
@@ -122,7 +141,7 @@ function progressHtml() {
       )
       .join('');
   if (!progress.complexity.some((row) => row.run)) return '';
-  const body = `<p class="scenario-intro">Scenarios run on this tracker, and the average of each
+  const body = `<p class="scenario-intro">Verbal scenarios run on this tracker, and the average of each
     one's latest score (older runs were rated on the scenario's outcomes).</p>
     <table class="scenario-progress"><thead><tr><th scope="col">Presentation</th><th scope="col">Run</th>
     <th scope="col">Average</th></tr></thead><tbody>${rows(progress.complexity)}</tbody>
@@ -159,7 +178,7 @@ function recommendedHtml() {
 export function renderScenarioList() {
   const level = chosenLevel();
   if (!level) {
-    app.innerHTML = '<p class="empty-message">No scenarios yet.</p>';
+    app.innerHTML = '<p class="empty-message">No verbal scenarios yet.</p>';
     return;
   }
   const order = levelOrder(shownScenarios, level, shownSets[level]);
@@ -174,8 +193,8 @@ export function renderScenarioList() {
     ? foldHtml(`Done (${done.length})`, done.map(rowHtml).join(''), false)
     : '';
   app.innerHTML = `${activitiesBackLinkHtml(ACTIVITY_FAMILY.SCENARIOS)}
-    <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}"><h1 class="quiz-title">Scenarios</h1>
-    <p class="scenario-intro">Openings for a mentor to run. Pick your level, run the two up next,
+    <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}"><h1 class="quiz-title">Verbal scenarios</h1>
+    <p class="scenario-intro">Jobs talked through: openings for a mentor to run. Pick your level, run the two up next,
     and finish each one to unlock the next.</p>
     ${levelChipsHtml(level)}
     <p class="scenario-level-progress">${escapeHtml(levelName(level))}: <b>${done.length} of ${order.length}</b>
@@ -183,7 +202,8 @@ export function renderScenarioList() {
     <div class="scenario-level-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
       aria-valuenow="${percent}" aria-label="${escapeHtml(levelName(level))} progress"><span
       style="width: ${percent}%"></span></div>
-    ${recommendedHtml()}${upNext}${doneFold}${progressHtml()}</div>${activityTabBarHtml(false)}`;
+    ${recommendedHtml()}${upNext}${doneFold}${progressHtml()}${yourOwnHtml()}${runCodeCardHtml()}${studyOnlyHtml()}</div>
+    ${activityTabBarHtml(false)}`;
 }
 
 /**
@@ -284,27 +304,81 @@ function learnerLevelHtml() {
     <select id="scenario-debrief-level">${options}</select></label>`;
 }
 
+/** The choice "Save this run to" starts on: someone's code, a mentee, or '' (Me). */
+function runForPicked(scenario) {
+  if (state.runForCode) return RUN_FOR_CODE;
+  return state.runFor?.scenarioHash === `${SCENARIO_HASH_PREFIX}${scenario.id}`
+    ? state.runFor.mentee
+    : '';
+}
+
+/** The box for someone else's run code, with whose it is once a whole code is typed (CS-B). */
+const runCodeBoxHtml =
+  () => `<label class="scenario-label" for="scenario-run-code">Their code</label>
+  <input class="text-input scenario-run-code" id="scenario-run-code" type="text"
+    autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8"
+    value="${escapeHtml(state.runCodeTyped)}">
+  <p class="scenario-intro" id="scenario-run-code-name" role="status">${escapeHtml(state.runCodeName)}</p>
+  <p class="scenario-intro">They get it on their phone: Verbal scenarios › Show my code. It lasts
+  ${RUN_CODE_MINUTES} minutes.</p>`;
+
 /**
- * "Save this run to": Me or one of the account's mentees (MV-M); '' for an account with none.
- * Starts on the mentee whose page in the manager view opened this scenario.
+ * "Save this run to": Me, one of the account's mentees (MV-M) or someone else by their run code
+ * (CS-B); '' for a phone with no account. Starts on the mentee whose page in the manager view
+ * opened this scenario.
  */
 export function runForHtml(scenario) {
-  const mentees = menteeLinks();
-  if (!state.isAccount || !mentees || !mentees.length) {
-    return '<span id="scenario-run-for-field"></span>'; // filled in once the mentees are read
-  }
-  const picked =
-    state.runFor?.scenarioHash === `${SCENARIO_HASH_PREFIX}${scenario.id}`
-      ? state.runFor.mentee
-      : '';
-  const options = [{ person: '', name: 'Me' }, ...mentees]
+  if (!state.isAccount) return '<span id="scenario-run-for-field"></span>';
+  const picked = runForPicked(scenario);
+  const choices = [
+    { person: '', name: 'Me' },
+    ...(menteeLinks() || []), // redrawn once the mentees are read
+    { person: RUN_FOR_CODE, name: 'Someone else' },
+  ];
+  const options = choices
     .map(
       ({ person, name }) =>
         `<option value="${escapeHtml(person)}"${person === picked ? ' selected' : ''}>${escapeHtml(name)}</option>`,
     )
     .join('');
-  return `<label class="quiz-setting scenario-theme-setting" id="scenario-run-for-field">Save this
-    run to <select id="scenario-run-for">${options}</select></label>`;
+  return `<div id="scenario-run-for-field"><label class="quiz-setting scenario-theme-setting">Save
+    this run to <select id="scenario-run-for">${options}</select></label>
+    ${picked === RUN_FOR_CODE ? runCodeBoxHtml() : ''}</div>`;
+}
+
+/**
+ * Custom scenarios (CS-A), for an account: Write your own, then "Your own (n)", folded, with
+ * those written here and those someone wrote and ran with this person.
+ */
+function yourOwnHtml() {
+  if (!state.isAccount) return '';
+  const { mine, shared } = customScenarios();
+  const rows = [...mine.map((each) => each.scenario), ...shared].map(rowHtml).join('');
+  return `<a class="scenario-queue-button scenario-next-link" href="#${WRITE_SCENARIO_HASH}">+ Write your own</a>
+    ${rows ? foldHtml(`Your own (${mine.length + shared.length})`, rows, false) : ''}`;
+}
+
+/** The time a run code lasts until, such as "10:45 pm". */
+const untilText = (until) =>
+  new Date(until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+/**
+ * The learner's side of a run code (CS-B), for an account: Show my code, then the code in large
+ * letters until it runs out, so anyone running a scenario with them can save it to them.
+ */
+function runCodeCardHtml() {
+  if (!state.isAccount) return '';
+  const mine = state.myRunCode && state.myRunCode.until > Date.now() ? state.myRunCode : null;
+  const body = mine
+    ? `<p class="scenario-run-code-shown" aria-label="Your code: ${escapeHtml(mine.code.split('').join(' '))}">${escapeHtml(mine.code)}</p>
+      <p class="scenario-intro">Lasts until ${escapeHtml(untilText(mine.until))}. Whoever runs it picks
+      Save this run to › Someone else and types it. The run comes to this phone at its next sync.</p>`
+    : `<p class="scenario-intro">Anyone can run a verbal scenario with you, not just a mentor. Show
+      them your code so they can save the run to you.</p>`;
+  return `<section class="scenario-card scenario-run-code-card">
+    <h2 class="scenario-group-title">Running one with someone?</h2>${body}
+    <button class="scenario-queue-button" type="button" data-action="run-code-show">${mine ? 'New code' : 'Show my code'}</button>
+    <p class="scenario-queue-message" id="run-code-message" role="status"></p></section>`;
 }
 
 /** What the scenario emphasises (its intended outcomes), as a list; '' when it has none. */
@@ -366,51 +440,99 @@ function nextScenario() {
 }
 
 /**
+ * "Log it in Skills" after the learner's own run: a prefilled Scenario entry (SK-B); once saved,
+ * the learner is back here and it says so (SK-AF).
+ */
+const logInSkillsHtml = (scenario, logged) =>
+  state.scenarioSavedForSelf
+    ? `${
+        logged
+          ? '<p class="scenario-logged">✓ Logged in Skills</p>'
+          : `<button class="scenario-queue-button" type="button" data-action="skills-from-scenario"
+        data-id="${escapeHtml(scenario.id)}">Log it in Skills</button>`
+      }`
+    : '';
+
+/**
  * Shown in place of Finish once a run is saved: where to go next. Back to Mentoring (when the run
  * was opened from there), the next scenario up at the
  * learner's level (or a note that the level is done), this one again, the Scenarios list, or
- * the Activities home.
+ * the Activities home; after the learner's own run, a Skills entry (SK-B).
  */
-function whatNextHtml() {
+function whatNextHtml(scenario, logged) {
   const next = nextScenario();
   // A run started from the mentoring space leads back to its Scenarios section (MS-AD).
   const backToMentoring =
     state.homeTab === TAB.MENTORING
       ? `<a class="scenario-queue-button scenario-queue-button--main scenario-next-link"
-          href="mentoring.html#scenarios">‹ Back to Mentoring</a>`
+          href="#mentoring/scenarios">‹ Back to Mentoring</a>`
       : '';
   const nextLink = next
     ? `<a class="scenario-queue-button scenario-queue-button--main scenario-next-link"
         href="${scenarioHref(next)}">Next scenario: ${escapeHtml(next.title)}</a>`
     : `<p class="scenario-intro">Every ${escapeHtml(levelName(chosenLevel()))} scenario is done.
-        The Scenarios list suggests the next level.</p>`;
+        The Verbal scenarios list suggests the next level.</p>`;
   return `<section class="scenario-card scenario-what-next" id="scenario-what-next" tabindex="-1"
     aria-labelledby="scenario-what-next-title">
     <h2 class="scenario-group-title" id="scenario-what-next-title">What next?</h2>
-    ${backToMentoring}${nextLink}
+    ${backToMentoring}${nextLink}${logInSkillsHtml(scenario, logged)}
     <button class="scenario-queue-button" type="button" data-action="scenario-run-again">
       Run it again</button>
-    <a class="scenario-queue-button scenario-next-link" href="#${SCENARIOS_HASH}">All scenarios</a>
+    <a class="scenario-queue-button scenario-next-link" href="#${SCENARIOS_HASH}">All verbal scenarios</a>
     <a class="scenario-queue-button scenario-next-link" href="#${ACTIVITIES_HASH}">Activities home</a>
     </section>`;
+}
+
+/** "Save this run to" again as it was chosen in a half-written Finish form. */
+function keepRunFor({ scenarioId, mentee }) {
+  state.runForCode = mentee === RUN_FOR_CODE;
+  const scenarioHash = `${SCENARIO_HASH_PREFIX}${scenarioId}`;
+  state.runFor = mentee && !state.runForCode ? { scenarioHash, mentee } : null;
+}
+
+/** Puts back what was typed in this scenario's Finish form, when it is open (state.scenarioDraft). */
+function fillFinishForm(draft) {
+  const byId = (id) => document.getElementById(id);
+  byId('scenario-debrief-level').value = draft.level;
+  DEBRIEF_TEXTS.forEach(([key]) => {
+    byId(`scenario-debrief-${key}`).value = draft[key] || '';
+  });
+  app.querySelectorAll('input[name="struggled"]').forEach((box) => {
+    box.checked = draft.struggled.includes(box.value);
+  });
+  draft.ratings.forEach((rating, index) => {
+    const pill = app.querySelector(`input[name="rating-${index}"][value="${rating}"]`);
+    if (pill) pill.checked = true;
+  });
 }
 
 /** Draws one scenario. Guidelines opened from it link back here. */
 export function renderScenario(scenario) {
   state.scenarioReturn = scenario.id;
-  const justSaved = state.scenarioSavedId === scenario.id;
+  const draft =
+    state.scenarioDraft?.scenarioId === scenario.id && state.scenarioDebriefId === scenario.id
+      ? state.scenarioDraft
+      : null;
+  if (draft) keepRunFor(draft); // who the half-written run was to be saved to
+  const logged = state.scenarioLoggedId === scenario.id;
+  const justSaved = state.scenarioSavedId === scenario.id || logged;
   state.scenarioSavedId = null; // shown once, straight after the save
+  state.scenarioLoggedId = null;
   let finish = `<button class="scenario-queue-button" type="button" data-action="scenario-finish">
           Finish scenario</button>`;
   if (state.scenarioDebriefId === scenario.id) finish = debriefFormHtml(scenario);
-  else if (justSaved) finish = whatNextHtml();
+  else if (justSaved) finish = whatNextHtml(scenario, logged);
   // Reads the account's mentees for "Save this run to"; puts the choice in once they arrive.
   loadMentorsOnce(() => {
     const field = document.getElementById('scenario-run-for-field');
     if (field) field.outerHTML = runForHtml(scenario);
   });
-  app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Scenarios</a>
-    <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">${scenarioBodyHtml(scenario)}
+  app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Verbal scenarios</a>
+    <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">${customScenarioCardHtml(scenario)}${scenarioBodyHtml(scenario)}
     ${debriefsHtml(scenario)}${finish}
-    <p class="scenario-queue-message" id="scenario-queue-message" role="status"></p></div>`;
+    <p class="scenario-queue-message" id="scenario-queue-message" role="status">${
+      logged ? 'Saved to your skills log.' : ''
+    }</p>${studyOnlyHtml()}</div>`;
+  if (draft) fillFinishForm(draft);
+  if (logged) document.getElementById('scenario-what-next').scrollIntoView?.({ block: 'center' });
 }

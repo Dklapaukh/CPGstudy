@@ -6,10 +6,14 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 
 - Sign in with an email and password; a wrong password (or an email with no account) shows the
   message and keeps the email.
-- A first visit opens the demo with Make an account; signing up offers the shift (optional, UR-O)
+- A first visit opens the demo with Get the app; signing up offers the shift (optional, UR-O)
   and opens the new account (`tests/signup.test.js`). The sign-in screen offers "Try the demo".
-  The banner reads "CPG Study"; the Google note is one line with "Why?" (UR-N); Show / Hide
+  The green top names the screen; the Google note is one line with "Why?" (UR-N); Show / Hide
   shows and hides the password (UR-P).
+- Get the app (`tests/getTheApp*.test.js`, `docs/get-the-app.md`): on Android the account, then one Install
+  button, "Installing…" and "Installed"; on an iPhone the picture guide first, also from a sign-up link;
+  shown once after signing in, never after "Not now", never in the installed app; the Settings card goes once
+  installed. By hand: a real install on Android and a computer, and every step on an iPhone and an iPad.
 - List shows 14 sections and 180 guidelines with correct counts; sections stay as left (by hand).
 - Filters (All, Incomplete, Needs review, Complete) and search; a search lists title and number
   matches first under "Best matches" (AC-D). A row found by its text shows the matching line
@@ -33,11 +37,17 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   no whole email address.
 - Every page carries the same Content Security Policy and nothing the app does is blocked by it
   (`tests/security.test.js`; by hand: no "Content Security Policy" errors in the browser console).
+- Mentoring in the app (`tests/mentoringInApp.test.js`, MS-AH, MS-AI): the last-open space is read
+  after the first screen, quietly offline, so the tab opens at once; Back and "‹ Home" lead back; it
+  reads only while showing and a sync does not redraw it; typing is never lost to a tab, Back or
+  another person without asking, nor to a failed save; old `mentoring.html` links open their
+  section, signed out too (`tests/mentoringSignIn.test.js`); the report link names the section only;
+  signing out forgets the space.
 - Mentoring space (`tests/mentoring.test.js`): a mentor sees the mentee's sections and progress
   cards; a goal is added, checked in on, achieved and deleted (after the box asks); a debrief uses the template
   headings and warns about patient details; on a phone, the Overview's cards reach every section
   and "‹ Home" leads back (MS-X); a form with a problem keeps what was typed (MS-Y); the header has the Settings cog only, and
-  coming back to the page reads the space again unless a form is open (MS-Z); Settings opened
+  coming back to the app reads the space again unless a form is open (MS-Z); Settings opened
   from it leads back with "‹ Mentoring" (MS-AA, `tests/accountSignIn.test.js`); each section card
   has its own colour (MS-AB); what the other person changed shows "New" until its section is
   opened, with a dot on the study app's Mentoring tab (MS-AC); a run saved to a mentee adds a
@@ -63,6 +73,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Related guidelines (at most 5) show under a guideline as tiles with round number chips, an "Up
   next" line and a Done ring that counts (RG-A to RG-C); the + icons (✓ once listed, filling like Done; tapping it removes it, RG-F), "Add all", ticking off and emptying work; the progress card has a "Learn next · n of 10" row.
   The Learn next screen has its title and tab bar, and "Add a guideline" adds from a picker (UR-H).
+- A guideline with a reviewed list (feature 35, `tests/app.test.js`) shows it in place of the
+  automatic five: tiles under Used together, Can look like this and Similar, each with its reason
+  (a clinical-knowledge tile marked); medicine chips that open the medicine (no-page ones marked);
+  "Not given here" lines; the reversal line; "Add all" adds the tiles. A medicine page has
+  only tiles, under Indications and Contraindications (RL-BP). One tile: "Finish this one…" (RL-BQ).
 - Guideline text: a point's › is a coloured arrow with no circle, level with the point's middle
   (RG-D, RG-G).
 - Settings › General (SR-A): APPEARANCE, STUDY, PEOPLE, ACCOUNT headings; Theme and Text size
@@ -86,7 +101,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - A later date in `version.json` shows the banner; "Update now" downloads every file and
   reloads (a failed download shows a message and does not reload); a changed guideline is
   tagged "Updated" until opened; the list footer shows the export date, last check and notice.
-- Medicines quiz: Start shows a card; Show answer reveals it; a rating saves the quiz entry; the
+- Medicines quiz: Start shows a card; saying how sure you are reveals the answer; a rating saves the quiz entry; the
   new-medicines setting (Settings › Study) changes the count; Practice level EMT hides Adenosine and Fentanyl from
   the practice list and shows Adrenaline's asthma dose with its IV lines greyed under "ICP and
   CCP". The overview shows "X of Y mastered". Layout on a phone (by hand).
@@ -99,6 +114,14 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Pick the guideline: Two or Three guidelines; each named once, heading its box (rows for
   three); a piece can be placed by its name, dragged onto a box and taken back; Change guideline starts
   a round with the one picked; Check marks every piece and gives "n of N right".
+- Answer by (`tests/pushAnswer.test.js`, `tests/pushAnswerApp.test.js`), in the Medicines quiz and its practice: on
+  Moving, only a push past a line says how sure you are (a tap or a short push does nothing), the answer shows, then
+  Missed it or Got it; on Tapping, three buttons ask it, then the usual four ratings. Guideline quiz questions are plain
+  buttons on both. By hand: the page does not scroll under the push; less motion; VoiceOver or TalkBack.
+- Guideline quiz (questions with choices) and Medicine test: after an answer the yellow strip shows the
+  guideline's line and does not cover Next; pulling it up or tapping it opens the page at the
+  marked line; a pull down, a tap, Escape or Back returns to the same question (DD-N, DD-T).
+- Marked answers in the quizzes carry a tick or cross box; statuses are coloured dots (DD-S, DD-U).
 - Medicine test: a point with conditions shows them as "»" bullets under it (UR-I); wrong answers
   are of similar length (UR-J). The practice level can be changed on its screen; tick questions toggle and
   Check; choice questions mark at once; the end shows the score and the best, and the picker
@@ -106,13 +129,16 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   test, or at a level missing some of its cards first offers a button per level with its card
   count (own level main), offered again under "Test again" at the end; Back, End and "Back to
   the guideline" return to it. With no level ever chosen it first asks for one (levels, then All
-  levels), saves it and goes on; Settings › General › Study has the same Practice level (PL-A, PL-B). Sign-up (email form and
+  levels), saves it and goes on; Settings › General › Study has the same "ATP you're studying to" (PL-A, PL-B, AC-J). Sign-up (email form and
   the name step after Google) asks the level after the shift and saves it (PL-C).
-- End (Guideline quiz, Medicine test, Pick the guideline): with an answer given it asks "End
+- Draw up the dose: every dose, diluted or not, asks its preparation first; the syringe is a real size, moves by
+  dragging, − and +, and arrow keys, and one pull fills it to the top on a short screen too; Check marks the right place and shows the guideline line; a miss comes back once at the
+  end; the best score is saved per practice level (DU-A to DU-J).
+- End (Guideline quiz, Medicine test, Draw up the dose, Pick the guideline): with an answer given it asks "End
   now?"; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
-- Scenarios: in Activities; Level 1 to 5 chips; at most two up next (the benchmark set
+- Verbal scenarios (named so everywhere, SK-AM): in Activities; Level 1 to 5 chips; at most two up next (the benchmark set
   first), done ones folded; levels show as numbers to learners; a scenario shows its vitals, tags and guidelines; a guideline opened from it has
-  "Back to scenario", forgotten once another guideline is opened; Finish shows the PEARLS guide,
+  "Back to verbal scenario", forgotten once another guideline is opened; Finish shows the PEARLS guide,
   the learner's level (starting on the last run's), what the scenario emphasises and one
   rating row per competency (six); Save the run gives the score, adds ticked guidelines to
   Learn next and shows the debrief; the list shows the run, its score and the progress
@@ -125,7 +151,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   each tap); each day says On or Off; the line under it says where today falls (`tests/app.test.js`).
 - Editor page (`tests/editor.test.js`): sign in, tap a text to edit it, Edit all, leave out,
   undo; scenarios edited in place, new and deleted; a benchmark set changed and reset; no job sections; Needs
-  review after a guidelines change.
+  review after a guidelines change. Related lists (`tests/relatedEditor.test.js`): batches with
+  "n of N reviewed"; a list drawn as the learner card with close calls first and quoted words;
+  saving refused without a verdict and a choice on every item; Keep, Change (label and reason),
+  Remove, Add as a tile and + Add a guideline (checked); saved as `related|<id>`; a redrafted list
+  under Needs review. Daily copy and fidelity check: `tests/relatedReview.test.js`.
 - Anonymised jobs (`tests/app.test.js`): hidden in Activities while the addresses are
   placeholders; `#jobs` is gone. Once the real addresses are in `src/constants.js`, by hand:
   the row and the Add a job link appear and open the SharePoint page and work form in a new tab.
@@ -151,3 +181,79 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   steps when blocked, and turning on by itself once allowed). By hand on a phone, after
   plan 8.4 item 20: Add to Home Screen on an iPhone, a reminder arrives at the chosen time into a shift and
   a tap opens Activities; none once the card is done.
+- Skills tab (feature 30, `tests/skillsTab.test.js`, `tests/skillsLog.test.js`): the tab bar reads
+  Guidelines · Activities · Skills · Mentoring; an empty tracker, + Log opens a Job with the patient
+  box and "No names, NHI…" and the crew is On care or Offsider; Save with nothing asks
+  for something first; skills chosen on the card page by group (tap again to take out, Done)
+  and stepped; the Guidelines section starts folded with its count; a medicine searched drug
+  first, then its indication, is its name and indication with an optional note that syncs, no
+  dose (SK-AN); status at hospital only after a transport; Save uploads the entry
+  without the patient (kept on the phone) and ticks Learn next; Your log lists medicines, skills and guidelines with jobs and dates, searched, sorted and each with a page (`tests/practiceTable.test.js`); entries searched by skill or person; an entry reopens with its patient and deletes everywhere; a finished scenario offers
+  "Log it in Skills", prefilled and talked through. Additions (SK-W to SK-AE): a Job
+  takes several people, each skill saying who did it, their one supervisor and witnesses (SK-AW,
+  `tests/skillPeople.test.js`); a skill
+  you supervised counts as done, one witnessed as practice, text that may identify someone is asked about; practice targets
+  are opt-in and show under Worth a refresh; Your numbers and Not met yet open. Layout A (SK-AO): the job then the
+  patient, Supervised or Mentoring a switch that slides, How and Outcome in-line lists that start open and fold
+  on a pick (SK-AS). The mentoring page
+  (`tests/mentoring.test.js`) has Skill checks, confirmed by the mentor only. Preview notes (SK-AF
+  to SK-AI): a Job shows the patient first, each field a one-row switch; the skills page has no
+  Recent group (SK-AN) and the form no recent skills or medicines; from five jobs the three most used
+  lead each page as Favourites (SK-AY); the medicine search shows names only and Aspirin's
+  indications are its own; a logged scenario goes back to What next, marked logged; the
+  guideline lists start folded and a search opens them (`tests/app.test.js`); a learning entry
+  takes two domains (`tests/learningLog.test.js`). SK-AI and SK-AJ: the home is Focus only (Next
+  up, Recent, the menu; no totals, no switch) and each menu row opens a page that shows the saved
+  or Learn next line; the skill groups start folded, show how many are chosen and the cards
+  have no line icons (SK-AU), and sixteen have a realistic picture: laryngoscopy, PEEP, SGA, CPAP, IO, IV, intubation, BVM, haemorrhage control, needle chest decompression, finger thoracostomy, cricothyroidotomy, mechanical ventilation, chest seal, tracheostomy and stoma care, and PICC line (SK-AX); a scenario's entry leaves out situational techniques (SK-AU); no clinical desk; Additional notes sync, are checked for identifying text and
+  come back on edit (`tests/skillsLog.test.js` too). Debriefs (SK-AK, `tests/skillsDebrief.test.js`,
+  `tests/debriefLog.test.js`, `tests/mentoring.test.js`): a debrief the mentor wrote is in the
+  mentee's log (theirs as written, the mentor's as observed), confirmed, with an ask for patient
+  details and a dot on the Skills tab; adding them changes nothing shared; a new debrief from
+  Mentoring has On care and Done by, the pair's headings, and is posted once, waiting for the
+  mentor; deleting it asks and takes it from both; a mentor's save confirms; the mentoring card
+  shows the log, Add and Change lead to the form and the mentor confirms. Guidelines used and
+  Guidelines to learn (SK-AL): both fold with a count; "Add to learn" and an "Add note" box on a used one, or any one
+  to learn only from its search; saving keeps both lists and puts those to learn in Learn next; a
+  verbal scenario's struggled guidelines start the list; a debrief keeps both and its Mentoring card
+  shows both, its buttons adding those to learn to either Learn next; saving a debrief puts new
+  ones in both people's Learn next (AC-H, `tests/skillsDebrief.test.js`). No Role field; the
+  medicines and doses follow Settings › ATP you're studying to; "Working under supervision"
+  shows the steps and a Graduate or Supervised entry from before counts as on (AC-J,
+  `tests/skillsLog.test.js`, `tests/skillsTab.test.js`). A guideline page lists the verbal scenarios that use it, three
+  then "n more" (AC-F, `tests/app.test.js`). Form changes (SK-AQ): every typed note is one
+  outlined "Add note" box; the complaint is one box, "Working impression"; a medicine's indication
+  sits under its name with the guidelines' arrow; Find a medicine and both guideline searches open
+  as pages; "Lesson for the team?" syncs. A second person on a Job (SK-AR,
+  `tests/skillsShared.test.js`, `tests/sharedJobs.test.js`): found by name among linked people or
+  by whole email, with a sign-up link for someone not on the app; saving offers them their copy
+  (skills mirrored, never the patient); taking them off takes the offer back; an offer shows on
+  the Skills home with a dot, opens in the form to check, and is added on saving or turned down,
+  never offered back. One form (SK-AS, `tests/skillsDebrief.test.js`, `tests/skillsShared.test.js`):
+  every Job has a Debrief section, folded at first, which can be saved alone (SK-AT); its "Share
+  with" switch, off at first, gives the same form as Mentoring's "+ Add a debrief"; with a mentor
+  or mentee it is saved as their debrief, with anyone else it travels with the offered job; not
+  shared, it stays in the writer's log. The search lists your shift colour. Database rules: `npm run check:schema`. By hand on a phone: the screens
+  look right.
+- **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an
+  account, Verbal scenarios has + Write your own: the editors' form; saving needs "It's made up"
+  ticked and every box, saves to `custom_scenarios` (Suggest it for the bank as ticked) and opens
+  the scenario to run, with its "Your own scenario" card; Your own (n) lists it and a scenario
+  someone ran with you (read by id); its writer deletes it after asking. Show my code shows a
+  6-letter code; Finish › Save this run to › Someone else shows the code box, names whose code it
+  is, refuses a wrong one and saves to them with nothing on this phone (`tests/accountSignIn.test.js`,
+  `tests/runCodes.test.js`, `tests/customScenarios.test.js`). Editor page: Suggested by staff
+  lists those waiting; one opens filled in, needs a level, and Add to the bank saves
+  `scenario|<same id>` with its levels and marks it added; Not for the bank asks, then marks it
+  declined (`tests/editor.test.js`). Database rules: `npm run check:schema`. By hand on a phone:
+  the screens look right.
+- Back (NV-R): from every screen the phone's Back returns to the one before; it closes a search
+  page, question box or comment panel first, and is End during a round, wherever it was started from, as is
+  "‹ Back" at the top (NV-T, `tests/roundBack.test.js`): End's question is scrolled into view, Keep going returns to
+  the same place, and a round opened from a guideline ends back on it.
+- Focus and reading out (F18, `src/keepFocus.js`, `tests/keepFocus.test.js`): after a redraw the focus is on the
+  same control, else on the result, the next question or the title; new results and messages are read out.
+- Settings › Account (F23, `tests/myAccount.test.js`): Change password needs the one now; Download my data gives one
+  page with everything or none; Delete my account names who shares the mentoring, needs DELETE typed, and clears
+  this phone of that account only. The partner can save the record on Mentoring for 30 days.
+- Small fixes (F9, F17, F21, F25 to F27, F39: `tests/smallFixes.test.js`, `tests/security.test.js`, `tests/drawUp.test.js`).

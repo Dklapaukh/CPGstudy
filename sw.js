@@ -1,31 +1,26 @@
 /*
  * The service worker. Two jobs:
- * 1. Offline (UX review item 1, UR-A): every same-origin file is fetched from the network first,
- *    so with signal the app loads exactly as before and "Update now" (feature 7) still works; a
- *    copy of each answer is kept. With no signal, or no answer within 4 s, the kept copy is used.
- *    On install the files listed in version.json (the app and content/guidelines.js) are kept
- *    straight away, so the app opens offline after its first visit.
+ * 1. Opening fast and offline (UX review item 1, UR-A; F8). The phone keeps the app as a whole set
+ *    of files, one set for each published build. The app always opens at once from the newest whole
+ *    set, never waiting for the signal and never mixing two builds. A different build is fetched in
+ *    the background, checked file by file against the fingerprints in version.json, and used the
+ *    next time a page opens, or when the person taps "Update now". "Different", not "newer", so
+ *    going back to an earlier build reaches phones too.
  * 2. The Guideline of the day reminder (feature 33, GD-C): shows it and opens the app on a tap.
- * Depends on nothing; registered by src/main.js on every visit (and src/pushSetup.js).
- * Pure helpers are exported for tests through `self.cpgWorker` (tests/serviceWorker.test.js).
+ * Pages outside the set (manager.html, editor.html) always come from the internet.
+ * Depends on version.json as scripts/build-site.js publishes it; without a build number there (the
+ * files served straight from the repository) nothing is kept and everything comes from the internet.
+ * Registered by src/main.js on every visit (and src/pushSetup.js).
+ * Tests: tests/serviceWorker.test.js, through `self.cpgWorker`.
  */
-const CACHE_PREFIX = 'cpg-app-';
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
-const NETWORK_WAIT_MS = 4000;
-// Always from the network: the update check must see the published version (feature 7).
-const NEVER_KEPT = ['version.json'];
-// "Update now" (src/updateState.js) sends this header: such a file must come from the internet,
-// however slow, because an old kept copy would finish the update on the old version (F38).
-const INTERNET_ONLY_HEADER = 'X-Internet-Only';
-// Files kept on install besides version.json's list (which already has index.html).
-const EXTRA_FILES = [
-  './',
-  'manifest.webmanifest',
-  'icons/icon-192.png',
-  'icons/apple-touch-icon.png',
-];
+const VERSION_FILE = 'version.json';
+const START_PAGE = 'index.html';
+// Files fetched at once: enough to be quick, few enough for a weak signal.
+const FILES_AT_ONCE = 6;
 // The preview lives under the live app's folder with its own worker: the live one leaves it alone.
 const PREVIEW_FOLDER = 'preview/';
+// What a page asks this worker (src/updateState.js): is the published build here, ready to open?
+const CHECK_MESSAGE = 'check-for-update';
 
 const REMINDER_TITLE = 'Guideline of the day';
 const REMINDER_BODY = 'Today’s guideline is waiting. Tap to open it.';
@@ -33,116 +28,210 @@ const REMINDER_BODY = 'Today’s guideline is waiting. Tap to open it.';
 const REMINDER_TAG = 'guideline-of-day';
 const OPEN_ADDRESS = './#activities';
 
-/* ---------- Offline ---------- */
+/* ---------- The sets of files on this phone ---------- */
 
-/** True when this worker should answer `url` (an address string) for the app at `scope`. */
-function handlesAddress(url, scope) {
-  if (!url.startsWith(scope)) return false; // other sites (Supabase, fonts) and other apps
-  const path = url.slice(scope.length).split(/[?#]/)[0];
-  if (NEVER_KEPT.includes(path)) return false;
-  return scope.endsWith(PREVIEW_FOLDER) || !path.startsWith(PREVIEW_FOLDER);
+const scope = () => self.registration.scope;
+// Names carry the scope, as the live app and the preview may share one web address.
+const setPrefix = () => `cpg-set ${scope()} `;
+const setName = (build) => setPrefix() + build;
+const notesName = () => `cpg-notes ${scope()}`;
+const addressOf = (file) => new URL(file, scope()).href;
+
+/** A note this worker keeps for itself: 'current' (the build in use) or 'ready' (the next). */
+async function readNote(name) {
+  const note = await caches.match(addressOf(`note-${name}`), { cacheName: notesName() });
+  return note ? note.text() : '';
 }
 
-/** The addresses to keep on install: version.json's file list plus the extras, made absolute. */
-function filesToKeep(fileList, scope) {
-  const files = Array.isArray(fileList) ? fileList : [];
-  return [...new Set([...EXTRA_FILES, ...files])].map((file) => new URL(file, scope).href);
+async function writeNote(name, text) {
+  const notes = await caches.open(notesName());
+  if (text) await notes.put(addressOf(`note-${name}`), new Response(text));
+  else await notes.delete(addressOf(`note-${name}`));
 }
 
-/** Keeps a copy of a good answer; a full phone or a blocked cache is not an error. */
-async function keepCopy(request, response) {
-  if (!response || !response.ok || response.type === 'opaque') return;
-  try {
-    const cache = await caches.open(CACHE_NAME);
-    await cache.put(request, response);
-  } catch {
-    // nothing kept: the network still answered
+/** The kept copy of `file` in a build's set, or undefined. */
+const keptFile = (build, file) => caches.match(addressOf(file), { cacheName: setName(build) });
+
+/** The build whose whole set is in use, or '' (none yet, or the phone cleared its files). */
+async function currentBuild() {
+  const build = await readNote('current');
+  return build && (await caches.has(setName(build))) ? build : '';
+}
+
+/** Removes this app's sets other than the ones named. */
+async function removeOtherSets(builds) {
+  const wanted = builds.map(setName);
+  const names = await caches.keys();
+  const others = names.filter((name) => name.startsWith(setPrefix()) && !wanted.includes(name));
+  await Promise.all(others.map((name) => caches.delete(name)));
+}
+
+/** Starts using the set that is ready, if there is one. Only when a page opens. */
+async function useReadySet() {
+  const ready = await readNote('ready');
+  if (!ready) return;
+  if (await caches.has(setName(ready))) {
+    await writeNote('current', ready);
+    await removeOtherSets([ready]);
   }
+  await writeNote('ready', '');
 }
 
-/** The kept copy for a request: a page opened offline falls back to the app's start page. */
-async function keptCopy(request) {
-  const cache = await caches.open(CACHE_NAME);
-  const copy = await cache.match(request, { ignoreSearch: true });
-  if (copy || request.mode !== 'navigate') return copy;
-  return cache.match(new URL('./', self.registration.scope).href);
+/* ---------- Fetching a new build whole ---------- */
+
+/** The published version.json with a build number and fingerprints, or null. */
+async function publishedVersion() {
+  const answer = await fetch(addressOf(VERSION_FILE), { cache: 'no-store' });
+  if (!answer.ok) return null;
+  const version = await answer.json();
+  return version.build && version.hashes ? version : null;
+}
+
+/** The SHA-256 of some bytes in hex, as scripts/build-site.js writes it. */
+async function fingerprint(bytes) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return [...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 /**
- * The file from the internet with no time limit, answered once its copy is kept, so the reload
- * that follows finds the new version. With no signal it fails, and the app says so.
+ * Puts one file of a build into its set: from the set in use when it has not changed, otherwise
+ * from the internet. Throws when it is not the file the build was published with, as happens for
+ * a moment while a new build is being published.
  */
-async function internetOnly(request) {
-  const response = await fetch(request);
-  await keepCopy(request, response.clone());
-  return response;
-}
-
-/** How a request is answered: from the internet alone, or network first with the kept copy. */
-const answerFor = (event) =>
-  event.request.headers.get(INTERNET_ONLY_HEADER)
-    ? internetOnly(event.request)
-    : networkFirst(event);
-
-/** Network first with a 4 s limit; the kept copy when the network fails or is too slow. */
-async function networkFirst(event) {
-  const { request } = event;
-  const fromNetwork = fetch(request).then((response) => {
-    event.waitUntil(keepCopy(request, response.clone()));
-    return response;
-  });
-  fromNetwork.catch(() => {}); // a failure is handled below; this stops an unhandled rejection
-  let timer;
-  // Resolves with undefined after the limit, so winning the race means "no answer in time".
-  const tooSlow = new Promise((resolve) => (timer = setTimeout(resolve, NETWORK_WAIT_MS)));
-  try {
-    const answer = await Promise.race([fromNetwork, tooSlow]);
-    if (answer) return answer;
-  } catch {
-    // no signal: use the kept copy
-  } finally {
-    clearTimeout(timer);
+async function keepFile(set, file, hash, fromBuild) {
+  if (await set.match(addressOf(file))) return; // here since an earlier try that was cut off
+  const before = fromBuild && (await keptFile(fromBuild, file));
+  const answers = [() => before, () => fetch(addressOf(file), { cache: 'no-cache' })];
+  for (const answer of answers) {
+    const response = await answer();
+    if (!response || !response.ok) continue;
+    const bytes = await response.arrayBuffer();
+    if ((await fingerprint(bytes)) !== hash) continue;
+    const type = response.headers.get('Content-Type') || '';
+    // A fresh response: one that was redirected may not answer for a page.
+    await set.put(addressOf(file), new Response(bytes, { headers: { 'Content-Type': type } }));
+    return;
   }
-  const copy = await keptCopy(request);
-  return copy || fromNetwork; // nothing kept yet: keep waiting for the network
+  throw new Error(`Not kept: ${file}`);
 }
 
-/** Keeps every file of the app, so it opens offline after its first visit. */
-async function keepAppFiles() {
-  const scope = self.registration.scope;
-  let fileList = [];
-  try {
-    const answer = await fetch(new URL('version.json', scope).href, { cache: 'no-store' });
-    fileList = (await answer.json()).files;
-  } catch {
-    // version.json not reachable: the files are kept one by one as they load instead
+/** Fetches every file of a build. A try that is cut off keeps what it got for the next one. */
+async function keepWholeSet({ build, hashes }, fromBuild) {
+  const set = await caches.open(setName(build));
+  const waiting = Object.entries(hashes);
+  const fetchInTurn = async () => {
+    while (waiting.length > 0) {
+      const [file, hash] = waiting.shift();
+      await keepFile(set, file, hash, fromBuild);
+    }
+  };
+  // Every fetch under way is let finish, so its file is kept, before a failed one ends the try.
+  const tries = await Promise.allSettled(Array.from({ length: FILES_AT_ONCE }, fetchInTurn));
+  const failed = tries.find(({ status }) => status === 'rejected');
+  if (failed) throw failed.reason;
+}
+
+/** Brings this phone up to the published build; true when that build is here to open. */
+async function fetchPublishedBuild() {
+  const published = await publishedVersion();
+  if (!published) return false;
+  const { build } = published;
+  const current = await currentBuild();
+  if (build === current) {
+    await writeNote('ready', ''); // gone back to the build in use: forget the other
+    return true;
   }
-  const cache = await caches.open(CACHE_NAME);
-  // One missing file must not stop the rest (or the worker) from installing.
-  await Promise.allSettled(filesToKeep(fileList, scope).map((address) => cache.add(address)));
+  if ((await readNote('ready')) !== build) {
+    await writeNote('ready', '');
+    await removeOtherSets([current, build]);
+    await keepWholeSet(published, current);
+    await writeNote(current ? 'ready' : 'current', build);
+  }
+  return true;
 }
 
-/** Removes copies kept under an older cache name. */
-async function removeOldCopies() {
-  const names = await caches.keys();
-  await Promise.all(
-    names
-      .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
-      .map((name) => caches.delete(name)),
-  );
+let fetching = null; // one at a time, shared by everything that asks
+
+/** As fetchPublishedBuild, but false when it cannot be done now: the next check tries again. */
+function refresh() {
+  fetching =
+    fetching ||
+    fetchPublishedBuild()
+      .catch(() => false) // no signal, a full phone, or a build half published
+      .finally(() => (fetching = null));
+  return fetching;
+}
+
+/* ---------- Answering the app ---------- */
+
+/** True when this worker should answer `url` (an address string) for the app at `appScope`. */
+function handlesAddress(url, appScope) {
+  if (!url.startsWith(appScope)) return false; // other sites (Supabase) and other apps
+  const path = fileOfAddress(url, appScope);
+  if (path === VERSION_FILE) return false; // the update check must see the published one
+  return appScope.endsWith(PREVIEW_FOLDER) || !path.startsWith(PREVIEW_FOLDER);
+}
+
+/** The app's file an address stands for: '' is the start page. */
+const fileOfAddress = (url, appScope) => url.slice(appScope.length).split(/[?#]/)[0] || START_PAGE;
+
+/** The kept copy of a page, with or without ".html", or undefined. */
+async function keptPage(build, file) {
+  if (!build) return undefined;
+  return (await keptFile(build, file)) || keptFile(build, `${file}.html`);
+}
+
+/** Opens a page: from the newest whole set, or the internet when the page is not in it. */
+async function answerPage({ request }) {
+  await useReadySet();
+  const build = await currentBuild();
+  const copy = await keptPage(build, fileOfAddress(request.url, scope()));
+  if (copy) return copy;
+  try {
+    return await fetch(request);
+  } catch (error) {
+    const startPage = await keptPage(build, START_PAGE);
+    if (startPage) return startPage;
+    throw error;
+  }
+}
+
+/** True when a file is asked for by a page of the set, not the manager's or the editors'. */
+async function isForKeptPage(clientId, build) {
+  const page = clientId && (await self.clients.get(clientId));
+  if (!page) return true;
+  return Boolean(await keptPage(build, fileOfAddress(page.url, scope())));
+}
+
+/** Answers with a file from the set in use, or from the internet. */
+async function answerFile({ request, clientId }) {
+  const build = await currentBuild();
+  const isKept = build && (await isForKeptPage(clientId, build));
+  const copy = isKept && (await keptFile(build, fileOfAddress(request.url, scope())));
+  return copy || fetch(request);
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(keepAppFiles().then(() => self.skipWaiting()));
+  event.waitUntil(refresh().then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', (event) =>
-  event.waitUntil(removeOldCopies().then(() => self.clients.claim())),
-);
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (!handlesAddress(event.request.url, self.registration.scope)) return;
-  event.respondWith(answerFor(event));
+  if (!handlesAddress(event.request.url, scope())) return;
+  if (event.request.mode !== 'navigate') {
+    event.respondWith(answerFile(event));
+    return;
+  }
+  const answer = answerPage(event);
+  event.respondWith(answer);
+  // Checked here too, not only by the page, so a build too broken to start is still replaced.
+  event.waitUntil(answer.catch(() => {}).then(refresh));
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data !== CHECK_MESSAGE) return;
+  event.waitUntil(refresh().then((isHere) => event.ports[0].postMessage(isHere)));
 });
 
 /* ---------- Guideline of the day reminder ---------- */
@@ -164,7 +253,7 @@ self.addEventListener('push', (event) => {
       body,
       tag: REMINDER_TAG,
       icon: 'icons/icon-192.png',
-      badge: 'icons/icon-192.png',
+      badge: 'icons/badge-96.png',
     }),
   );
 });
@@ -184,4 +273,4 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(openApp());
 });
 
-self.cpgWorker = { handlesAddress, filesToKeep, networkFirst, answerFor, NETWORK_WAIT_MS };
+self.cpgWorker = { handlesAddress, answerPage, answerFile, refresh };

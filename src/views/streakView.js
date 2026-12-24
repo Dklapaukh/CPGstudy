@@ -3,11 +3,14 @@
  * still to do, powered up once it is done) and the full-screen celebration, where the hype rat
  * jumps and cheers when the first quiz of the day lights the streak. On the demo tracker a double
  * tap on the rat switches today's streak off and on again (owner, 17 Nov 2026).
- * Depends on streakState.js, constants.js and ratDrawings.js.
+ * Depends on streakState.js, constants.js, ratDrawings.js and screenTrail.js.
  */
 import { todayStreak, takeCelebration, isDemoTracker } from '../streakState.js';
 import { DOUBLE_TAP_MS, STATS_HASH } from '../constants.js';
 import { ratSvg, hypeRatSvg } from './ratDrawings.js';
+import { openLayer, closeLayer } from '../screenTrail.js';
+
+const LAYER = 'celebration';
 
 /** The top-bar button: the rat and the day count. It opens the Data tab of Settings. */
 export function streakButtonHtml() {
@@ -88,7 +91,12 @@ export function showPendingCelebration() {
     <p class="streak-celebration__text">${count === 1 ? 'day streak. Powered up.' : 'day streak. Still powered up.'}</p>
     <button class="streak-celebration__button" type="button">Continue</button>`;
   const button = overlay.querySelector('button');
-  button.addEventListener('click', () => overlay.remove());
+  const close = () => {
+    overlay.remove();
+    closeLayer(LAYER);
+  };
+  button.addEventListener('click', close);
   document.body.append(overlay);
+  openLayer(LAYER, close);
   button.focus();
 }

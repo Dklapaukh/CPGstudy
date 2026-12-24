@@ -2,7 +2,12 @@
  * Checks for the Supabase sign-in forms (feature 25) and the messages for Supabase's refusals.
  * Pure functions, tested without a browser. Depends on constants.js.
  */
-import { MESSAGES, MIN_PASSWORD_LENGTH, ALL_PRACTICE_LEVELS } from './constants.js';
+import {
+  MESSAGES,
+  ACCOUNT_MESSAGES,
+  MIN_PASSWORD_LENGTH,
+  ALL_PRACTICE_LEVELS,
+} from './constants.js';
 
 // The sign-up practice level choice that means every level (PL-C); '' is "Choose your level".
 export const ALL_LEVELS_CHOICE = 'all';
@@ -48,14 +53,27 @@ export function signupFormProblem({ name, shift, level, email, password }) {
   return '';
 }
 
+/** What is wrong with the code typed from a new account's email (F7), or '' when it can be sent. */
+export const emailCodeProblem = (code) => (/^\d{6,10}$/.test(code) ? '' : MESSAGES.CODE_NEEDED);
+
+/** What is wrong with a Change password form, or '' when it can be sent. */
+export function newPasswordProblem(current, next) {
+  if (!current) return MESSAGES.PASSWORD_NEEDED;
+  if (next.length < MIN_PASSWORD_LENGTH) return MESSAGES.PASSWORD_TOO_SHORT;
+  return next === current ? ACCOUNT_MESSAGES.SAME_PASSWORD : '';
+}
+
 // Supabase Auth's error codes (its documentation, "Error codes") and what the person is told.
 const AUTH_ERROR_MESSAGES = {
   invalid_credentials: MESSAGES.SIGN_IN_REFUSED,
   user_already_exists: MESSAGES.ACCOUNT_EXISTS,
   email_exists: MESSAGES.ACCOUNT_EXISTS,
   weak_password: MESSAGES.PASSWORD_WEAK,
+  same_password: ACCOUNT_MESSAGES.SAME_PASSWORD,
   email_address_invalid: MESSAGES.EMAIL_INVALID,
   validation_failed: MESSAGES.EMAIL_INVALID,
+  email_not_confirmed: MESSAGES.EMAIL_NOT_CONFIRMED_STAFF, // the app asks for the code instead
+  otp_expired: MESSAGES.CODE_WRONG,
   over_request_rate_limit: MESSAGES.TOO_MANY_TRIES,
 };
 

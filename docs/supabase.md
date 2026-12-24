@@ -41,7 +41,8 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   tracker opens. Settings > Account has Sign out. (The old passcode step that came next was
   removed when old passcode claims ended, SB-P.)
 - **Syncing:** `src/sync.js` saves and loads an account's entries through the database
-  (`src/supabaseData.js`; entries in pages of 1000); the demo is kept on the phone only. The screens, the extra entries and the merge rules stay the same. The
+  (`src/supabaseData.js`; entries in pages of 1000); the demo is kept on the phone only. Each sync reads what changed, joins it with the edits waiting here, then
+  sends them. Every feature saves through `src/entryStore.js`. The
   sign-in pass is renewed in its last minute (`src/supabaseAuth.js`); if it can no longer be
   renewed, the app asks the person to sign in again. The app talks to Supabase with plain
   `fetch`, so it loads no extra library.
@@ -57,8 +58,8 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   Remove the link. A manager's team page has a Mentors section to make one team member the
   mentor of another, or remove that.
 - **Sign-in** (SB-H): "Sign in with Google" (no password; Google checks the email), or email and
-  password for anyone without a Google account. No emails are sent ("Confirm email" off), so
-  Supabase needs no email service. A forgotten password is reset by the owner: under the sign-in
+  password for anyone without a Google account. Once "Confirm email" is on (F7), a new account types
+  a code emailed to it (`src/emailCheck.js`); with it off, it opens at once. A forgotten password is reset by the owner: under the sign-in
   form, "Forgotten your password? Ask the owner to reset it" (after typing their email) opens the
   person's own email app with a message to the owner naming their account, followed by the
   owner's steps (SB-N). The manager page's "Reset a password" (only for the `owner` role) makes
@@ -69,6 +70,14 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
 - Nothing unsent is dropped without asking: notes over 5000 characters stay queued with a
   warning, and a forced sign-out sets changes aside on the phone until the same account signs in.
   The app syncs only with the account its tracker belongs to.
+- **Saved data rules (F10 to F37, 23 Dec 2026; `tests/savedData.test.js`):**
+  - Two phones or windows: lists, days, scores, runs and settings changed in both are joined by
+    `src/entryMerge.js` (a waiting edit keeps the version it was made from, `base`). A job, debrief or
+    mentoring item is not joined: the app asks, or says so, before a newer version is replaced.
+  - A wrong clock: edits are stamped by the server's time (`src/clock.js`).
+  - An item the database refuses is left waiting and named in the warning at the top
+    (`src/saveWarning.js`); the rest upload. The same warning shows when the phone is full.
+  - Signing out clears the whole state and opens the page afresh, so nothing is left for the next person.
 - Google's account chooser says "continue to ntivdqtfkczabisjbzeh.supabase.co", which looks
   odd, so a note under every Google button says to expect it: one short line, with "Why?"
   opening the explanation (UR-N, `googleAddressNoteMarkup` in `src/googleLogo.js`). Showing the app's name instead
@@ -83,16 +92,17 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
 
 Every table has row level security on, so each rule below is enforced by the database itself.
 
-| Table             | Holds                                                 | Who can read                              | Who can change                                      |
-| ----------------- | ----------------------------------------------------- | ----------------------------------------- | --------------------------------------------------- |
-| `profiles`        | each account's name                                   | yourself, your managers and mentors       | your own name                                       |
-| `entries`         | everything the app saves (as the Data tab)            | yourself only                             | yourself only                                       |
-| `history`         | status changes, quiz scores, scenario runs            | yourself, your managers and mentors       | the database only                                   |
-| `roles`           | who is a manager, editor or the owner                 | your own row                              | the owner (manager page or Table Editor)            |
-| `team_members`    | which people each manager sees                        | the rows about you                        | the owner (manager page or Table Editor)            |
-| `mentor_links`    | which mentees each mentor sees                        | the rows about you                        | made by a code or a manager; either side can remove |
-| `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`) | the two people (mentor notes: the mentor) | the two people; removed with the link               |
-| `edits`           | editors' question and scenario changes                | anyone                                    | editors                                             |
+| Table             | Holds                                                                | Who can read                              | Who can change                                                       |
+| ----------------- | -------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------- |
+| `profiles`        | each account's name                                                  | yourself, your managers and mentors       | your own name                                                        |
+| `entries`         | everything the app saves (as the Data tab)                           | yourself only                             | yourself only                                                        |
+| `history`         | status changes, quiz scores, scenario runs                           | yourself, your managers and mentors       | the database only                                                    |
+| `roles`           | who is a manager, editor or the owner                                | your own row                              | the owner (manager page or Table Editor)                             |
+| `team_members`    | which people each manager sees                                       | the rows about you                        | the owner (manager page or Table Editor)                             |
+| `shared_jobs`     | a skills-log Job offered to its second person (`docs/skills-log.md`) | your own offers, both ways                | only its functions (`share_job`, `unshare_job`, `answer_shared_job`) |
+| `mentor_links`    | which mentees each mentor sees                                       | the rows about you                        | made by a code or a manager; either side can remove                  |
+| `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`)                | the two people (mentor notes: the mentor) | the two people; removed with the link                                |
+| `edits`           | editors' question and scenario changes                               | anyone                                    | editors                                                              |
 
 The app can call only these functions, each checking who is asking: `viewer_entries`,
 `new_mentor_code`, `add_mentor`, `assign_mentor`, `unassign_mentor`, `my_mentor_links`,
@@ -130,8 +140,8 @@ the copy script were removed. The Sheet is kept, unchanged, as a backup until 5 
 ## Google sign-in
 
 Google sign-in only comes back to the app if Supabase > Authentication > URL Configuration has
-Site URL `https://dklapaukh.github.io/CPGstudy/` (or that address under Redirect URLs). The preview
-also needs `https://dklapaukh.github.io/CPGstudy/preview/` under Redirect URLs.
+Site URL `https://uptoscratch.org.nz/` (or that address under Redirect URLs). The preview
+also needs `https://preview.uptoscratch.org.nz/` under Redirect URLs.
 
 **Copying the Sheet** (done at the switch-over; the script, `scripts/sheet-to-supabase.js`, was
 removed with SB-P and is in git history).
@@ -285,3 +295,14 @@ by-hand check, the first edits-sync and archiving the Apps Script deployment.)
 - SB-Q (owner, 10–11 Dec 2026): Microsoft work sign-in was added to the preview, then removed
   before release: Azure's sign-up for a personal account would not finish on a phone. Google and
   email stay (SB-G, SB-H). Redo from git (commit 2c1e390) if wanted later.
+- SB-Q2 (owner, 23 Dec 2026, F23): Settings > Account has Change password (the one now is checked first),
+  Download my data (one readable page, no patient details) and Delete my account (type DELETE). "Both need
+  the opportunity to export the record before it's deleted": when someone deletes their account, or the
+  owner deletes it, each mentoring partner gets a copy of the shared space (`farewell_copies`), shown on
+  Mentoring for 30 days to save, then deleted. The owner's account cannot be deleted from the app.
+  Code: `src/accountActions.js`, `src/myData.js`, `src/farewells.js`; rules:
+  `supabase/changes/2026-12-23-3-delete-my-account.sql`.
+- F7 (owner, 23 Dec 2026: new accounts confirm their email; the owner still resets passwords until
+  after the release). Claude: a code typed in the app, not a link, as a link opens the phone's browser
+  instead of the Home Screen app and some email systems use links up. The answers given at sign-up,
+  never the password, are kept on the phone for a day while the code is looked up.

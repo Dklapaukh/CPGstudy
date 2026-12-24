@@ -14,6 +14,7 @@ import {
   ANONYMISED_JOBS_URL,
   ADD_JOB_FORM_URL,
   SIGNED_IN_BEFORE_KEY,
+  ANSWER_BY_STORAGE_KEY,
 } from '../src/constants.js';
 
 // Sam has one saved entry so that signing in opens the list at once (an account with no
@@ -61,7 +62,8 @@ before(() => {
   // Signed in before, so the first screen is the sign-in screen rather than the demo.
   ({ dom, $, click, submit } = startFakeBrowser({
     url: 'https://example.test/',
-    storage: { [SIGNED_IN_BEFORE_KEY]: '1' },
+    // Answers by tapping; answering by moving is in pushAnswerApp.test.js.
+    storage: { [SIGNED_IN_BEFORE_KEY]: '1', [ANSWER_BY_STORAGE_KEY]: 'tapping' },
     answer: database.answer,
     other: otherRequests,
   }));
@@ -93,7 +95,7 @@ test('an email with no account is not recognised and the sign-in screen stays', 
 
 test('an account with progress shows 14 sections and 180 guidelines with counts', async () => {
   await signIn(SAM);
-  assert.equal($$('details.section-group').length, 14);
+  assert.equal($$('.section-list > details.section-group').length, 14, 'one list (DD-V)');
   assert.equal($$('.guideline-row').length, 180);
   // Guideline of the day in place of the ring and Random guideline until it is done (GD-38).
   assert.ok($('.home-card .guideline-of-day'));
@@ -106,7 +108,7 @@ test('an account with progress shows 14 sections and 180 guidelines with counts'
   await sleep(30);
   assert.equal($('.guideline-of-day'), null, 'done: the ring is back');
   assert.match($('.progress-legend').textContent, /0 of 180 done/);
-  assert.match($('.app-title').textContent, /^CPG Study/);
+  assert.match($('.app-title').textContent, /^Up to Scratch/);
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Guidelines');
 });
 
@@ -118,14 +120,15 @@ test('the Activities tab lists each quiz on its own, and the jobs links stay hid
   assert.deepEqual(names, [
     'Medicines quiz',
     'Medicine test',
+    'Draw up the dose',
     'Guideline quiz',
     'Pick the guideline',
-    'Scenarios',
+    'Verbal scenarios',
   ]);
   const families = $$('.activity-row').map((row) => row.className.match(/family--(\w+)/)[1]);
   assert.deepEqual(
     families,
-    ['medicines', 'medicines', 'guidelines', 'guidelines', 'scenarios'],
+    ['medicines', 'medicines', 'medicines', 'guidelines', 'guidelines', 'scenarios'],
     'each row in its family colour, grouped (NV-Q)',
   );
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Activities');
@@ -407,7 +410,14 @@ test('editing notes or opening a guideline keeps the marked date; Done again cle
   assert.match($('a[href="#cpg-1-2"] .marked-date').textContent, /5 Jan 2026$/);
 });
 
+// The next three tests draw the automatic five and a made-up list, whatever lists are reviewed.
+const { relatedReviewed } = await import('../content/related-reviewed.js');
+const savedReviewed = { ...relatedReviewed };
+const clearReviewed = () =>
+  Object.keys(relatedReviewed).forEach((id) => delete relatedReviewed[id]);
+
 test('related guidelines can be added to the review queue and are ticked off when marked', async () => {
+  clearReviewed();
   dom.window.location.hash = '#cpg-2-1';
   await sleep(30);
   const relatedCount = $$('.related-item').length;
@@ -480,6 +490,65 @@ test('the related guidelines card: "Up next" line, round number chips and a set 
   await sleep(30);
 });
 
+test('a reviewed list replaces the automatic five: labelled tiles, medicines and lines (feature 35)', async () => {
+  relatedReviewed['cpg-3-9'] = {
+    tiles: [
+      { to: 'cpg-3-8', label: 'can-look-like-this', reason: 'Treat it as VT if unsure' },
+      {
+        to: 'cpg-3-7',
+        label: 'used-together',
+        reason: 'Its grade decides',
+        clinicalKnowledge: true,
+      },
+    ],
+    medicines: [{ page: 'cpg-14-2' }, { name: 'Oxygen', noPage: true }],
+    notGiven: [{ medicine: 'cpg-14-23', reason: 'not in this test' }],
+    reversal: { medicine: 'cpg-14-33', reason: 'If opiates cause too much effect' },
+  };
+  relatedReviewed['cpg-14-4'] = {
+    tiles: [
+      { to: 'cpg-5-5', label: 'contraindication', reason: 'Cyclic antidepressants' },
+      { to: 'cpg-3-8', label: 'indication', reason: 'Sustained VT' },
+    ],
+    medicines: [],
+    notGiven: [],
+  };
+  dom.window.location.hash = '#cpg-3-9';
+  await sleep(30);
+  assert.deepEqual(
+    $$('.related-group').map((heading) => heading.textContent),
+    ['Used together', 'Can look like this'],
+    'tiles grouped under their labels, Used together first',
+  );
+  assert.deepEqual(
+    $$('.related-item a').map((link) => link.getAttribute('href')),
+    ['#cpg-3-7', '#cpg-3-8'],
+  );
+  assert.equal($('.related-item__why').textContent, 'Its grade decides', 'each tile says why');
+  assert.ok($('.related-item__known'), 'a clinical-knowledge link is marked so');
+  assert.equal($('.set-ring').getAttribute('aria-label'), '0 of 2 related guidelines done');
+  assert.ok($('.related-item .queue-add-button'), 'each tile keeps its + for Learn next');
+  assert.equal($('.medicine-chips a[href="#cpg-14-2"]').textContent, 'Adenosine');
+  assert.match($('.medicine-chip--no-page').textContent, /Oxygen\s+no medicine page/);
+  assert.match($('.related-lines').textContent, /Ketamine: not in this test/);
+  assert.match($('.related-panel').textContent, /If opiates cause too much effect\s+Naloxone/);
+  click($('[data-action="add-all-to-queue"]'));
+  assert.equal($$('.queue-add-button--listed').length, 2, '"Add all" adds the reviewed tiles');
+  $$('.queue-add-button--listed').forEach((button) => click(button));
+  dom.window.location.hash = '#cpg-14-4';
+  await sleep(30);
+  assert.deepEqual(
+    $$('.related-group').map((heading) => heading.textContent),
+    ['Indications', 'Contraindications'],
+    'a medicine page groups its tiles under its two lists (RL-BP)',
+  );
+  assert.equal($('.related-panel .related-row'), null, 'and has no rows under them');
+  clearReviewed();
+  Object.assign(relatedReviewed, savedReviewed);
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Learn next row opens the Learn next screen, where a guideline can be removed', async () => {
   dom.window.location.hash = '';
   await sleep(30);
@@ -516,6 +585,18 @@ test('the Learn next row opens the Learn next screen, where a guideline can be r
   assert.equal($('.queue-row__count--just-added'), null, 'the bump plays only once');
 });
 
+test('every reviewed list in the app draws on its guideline, one tile per link (RL-BO)', async () => {
+  for (const [id, list] of Object.entries(relatedReviewed)) {
+    dom.window.location.hash = `#${id}`;
+    await sleep(15);
+    // A medicine page may still be waiting for every condition list (RL-AZ).
+    if (!id.startsWith('cpg-14-')) assert.ok($('.related-group'), `${id} shows its reviewed list`);
+    if ($('.related-group')) assert.equal($$('.related-item').length, list.tiles.length, id);
+  }
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('the Medicines quiz shows a card, its answer, and saves the rating as a quiz entry', async () => {
   // Default: two new medicines a day, Adenosine (8 cards) and Adrenaline (22 cards).
   dom.window.location.hash = '#activities';
@@ -535,7 +616,7 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
     null,
     'no motion at the start',
   );
-  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-sure"]'));
   assert.ok($('.quiz-answer').textContent.trim().length > 0);
   assert.equal($('.quiz-answer .comment-button'), null, 'answers have no comment buttons');
   assert.ok($('.quiz-card--just-turned .quiz-answer'), 'the answer fades in (MO-E)');
@@ -547,7 +628,7 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   assert.equal($('.quiz-card--just-turned'), null);
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 200);
   assert.ok(stored['quiz-cpg-14-2'], 'the rating is uploaded as the medicine quiz entry');
-  assert.equal($('a.back-link'), null, 'End session is the one way out (UR-T)');
+  assert.equal($('.back-link').dataset.action, 'quiz-end', 'Back is End session (NV-T)');
   click($('[data-action="quiz-end"]'));
   assert.equal($('a.back-link').getAttribute('href'), '#activities', 'the link is back after it');
   // Ended early (UR-C): a plain summary, no rat cheer, with what is left for later.
@@ -632,14 +713,14 @@ test('Practise one medicine goes through its cards without changing the schedule
   click($('[data-action="quiz-practise"]'));
   assert.match($('.quiz-left').textContent, /^Practice · 23 cards left$/);
   assert.match($('.quiz-prompt').textContent, /^Adrenaline – Indications$/);
-  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-sure"]'));
   assert.equal($$('.rating-button').length, 2);
   const barDone = () => $('.quiz-progress').getAttribute('aria-valuenow');
   assert.equal($('.quiz-progress').getAttribute('aria-valuemax'), '23', 'a progress bar (item 15)');
   click($('[data-action="quiz-practice-answer"][data-rating="again"]'));
   assert.match($('.quiz-left').textContent, /23 cards left/, 'Again keeps the card');
   assert.equal(barDone(), '0', 'an Again card is not done yet');
-  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-sure"]'));
   click($('[data-action="quiz-practice-answer"][data-rating="good"]'));
   assert.match($('.quiz-left').textContent, /22 cards left/);
   assert.equal(barDone(), '1');
@@ -683,10 +764,10 @@ test('Practice level limits the quiz to the medicines of one ATP and is saved', 
   practice.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   click($('[data-action="quiz-practise"]'));
   while (!/Asthma/.test($('.quiz-prompt').textContent)) {
-    click($('[data-action="quiz-show-answer"]'));
+    click($('[data-action="quiz-sure"]'));
     click($('[data-action="quiz-practice-answer"][data-rating="good"]'));
   }
-  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-sure"]'));
   assert.equal($('.other-level-label').textContent, 'ICP and CCP');
   assert.equal($$('.other-level-label').length, 1, 'one label for the run of greyed lines');
   assert.equal($$('.other-level-line').length, 7, 'the IV lines and their situation');
@@ -731,10 +812,19 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
   // The picker (item 22, PG-J): typing a number narrows the list, a tap starts the quiz.
   const search = $('#guideline-quiz-search');
   assert.ok($$('.picker-group__name').length > 3, 'grouped by section');
+  const openNames = $$('details.picker-group[open] > summary').map((name) => name.textContent);
+  assert.ok(
+    openNames.every((name) => name.startsWith('Learn next')),
+    'the sections start folded (SK-AH)',
+  );
   search.focus();
   search.value = 'cpg 3.8';
   search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   await sleep(SEARCH_PAUSE_MS + 50);
+  assert.ok(
+    $$('details.picker-group').every((group) => group.open),
+    'a search opens the matches',
+  );
   assert.equal(dom.window.document.activeElement, $('#guideline-quiz-search'), 'typing goes on');
   const rows = $$('.picker-row');
   assert.ok(
@@ -841,12 +931,40 @@ test('marked answers pop or shake once, and a missed answer is highlighted (MO-F
   assert.ok($('.marks--just-shown .choice-button--wrong'), 'the wrong pick shakes');
   assert.ok($('.choice-button--right.choice-button--missed .mark-tick'), 'the missed one is shown');
   assert.match($('.choice-button--right').textContent, /^✓ /, 'the ✓ is still read out');
+  await checkLineSheet(step.page.lines[0]);
   click($('[data-action="guideline-quiz-end"]'));
   assert.equal($('.marks--just-shown'), null, 'only once: a later drawing is still');
   click($('[data-action="guideline-quiz-end"]'));
   dom.window.location.hash = '';
   await sleep(30);
 });
+
+/** The strip with the guideline's line after an answer: opens over the quiz and goes back (DD-N). */
+async function checkLineSheet(line) {
+  const grip = $('.line-sheet__grip');
+  assert.equal($('.line-sheet__peek b').textContent, line, 'the line shows after the answer');
+  assert.equal($('.line-sheet__page').childElementCount, 0, 'the page is drawn only when opened');
+  click(grip);
+  assert.ok($('.line-sheet--open'));
+  assert.equal(grip.getAttribute('aria-expanded'), 'true');
+  assert.equal(grip.getAttribute('aria-label'), 'Back to the question');
+  const found = $('.line-sheet__line');
+  assert.ok(found, 'the line is marked on the page');
+  assert.equal(found.closest('.heading-section')?.hidden ?? false, false, 'its heading is open');
+  assert.equal($('.line-sheet .comment-button'), null, 'nothing to comment into');
+  assert.ok($('.quiz-screen').inert, 'the quiz behind cannot be reached');
+  dom.window.history.back();
+  await sleep(50);
+  assert.equal($('.line-sheet--open'), null, 'Back returns to the question');
+  assert.ok(!$('.quiz-screen').inert);
+  assert.ok($('.choice-button--wrong'), 'the answer is still there');
+  click(grip);
+  const escape = new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+  grip.dispatchEvent(escape);
+  await sleep(50);
+  assert.equal($('.line-sheet--open'), null, 'Escape does too');
+  assert.ok($('.guideline-quiz-screen'), 'and the quiz goes on');
+}
 
 test('cards moved with the arrows glide to their new place (MO-H)', async () => {
   const { Element } = dom.window;
@@ -915,10 +1033,10 @@ test('Medicines quiz: milestones, each medicine, and a finish screen with the ra
   select.value = smallest.value;
   select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   click($('[data-action="quiz-practise"]'));
-  click($('[data-action="quiz-show-answer"]'));
+  click($('[data-action="quiz-sure"]'));
   click($('[data-action="quiz-practice-answer"][data-rating="again"]'));
-  while ($('[data-action="quiz-show-answer"]')) {
-    click($('[data-action="quiz-show-answer"]'));
+  while ($('[data-action="quiz-sure"]')) {
+    click($('[data-action="quiz-sure"]'));
     click($('[data-action="quiz-practice-answer"][data-rating="good"]'));
   }
   if ($('.streak-celebration')) click($('.streak-celebration__button'));
@@ -966,8 +1084,7 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   assert.equal(dom.window.location.hash, '#guideline-quiz');
   assert.ok($('.back-link.family--guidelines'), 'the quiz keeps the guidelines colour (NV-Q)');
   assert.match($('.quiz-left').textContent, /^Ventricular Tachycardia · step 1/);
-  assert.equal($('a.back-link'), null, 'while running End is the one way out (UR-T)');
-  assert.ok($('.back-link--running'), 'the coloured bar stays');
+  assert.equal($('.back-link').dataset.action, 'guideline-quiz-end', 'Back is End (NV-T)');
   assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-3-8', 'End goes back');
   while (!state.guidelineQuiz.finished) {
     const step = state.guidelineQuiz.steps[state.guidelineQuiz.index];
@@ -1115,7 +1232,7 @@ test('Test this medicine opens its Medicine test and returns to the guideline (M
   await sleep(30);
   assert.equal(dom.window.location.hash, '#medicine-test');
   assert.match($('.quiz-left').textContent, /^Adrenaline · question 1 of/);
-  assert.equal($('a.back-link'), null, 'while running End is the one way out (UR-T)');
+  assert.equal($('.back-link').dataset.action, 'test-end', 'Back is End (NV-T)');
   assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-14-3', 'End goes back');
   const total = state.medicineTest.questions.length;
   for (let i = 0; i < total; i++) {
@@ -1159,7 +1276,7 @@ test('Test this medicine offers each level’s test when the level misses cards 
   assert.match($('#test-offer p').textContent, /\(EMT\) has 13 of the 23 Adrenaline cards/);
   const labels = () => $$('.test-option').map((button) => button.textContent.trim());
   assert.deepEqual(labels(), [
-    'EMT (your level): 13 cards',
+    'EMT (your ATP): 13 cards',
     'Paramedic: 14 cards',
     'ICP and CCP: 23 cards',
   ]);
@@ -1210,7 +1327,7 @@ test('Test this medicine asks for the practice level once, then Settings keeps i
   assert.ok($('#test-offer').hidden);
   click($('[data-action="test-this-medicine"]'));
   assert.equal(dom.window.location.hash, '#cpg-14-3', 'asks first');
-  assert.match($('#test-offer p').textContent, /What is your practice level/);
+  assert.match($('#test-offer p').textContent, /What ATP are you studying to/);
   const levels = $$('[data-action="test-this-medicine-set-level"]').map((b) => b.textContent);
   assert.equal(levels.at(-1), 'All levels');
   assert.ok(levels.includes('EMT'));
@@ -1250,6 +1367,7 @@ test('a test answer with conditions under it shows them as bullets, marks too (U
     prompt: 'Indications: tick all that apply',
     options: [grouped, 'B', 'C', 'D', 'E'],
     rightIndexes: [0],
+    page: { numbers: [], anchors: [], lines: ['Point, and'] },
   };
   renderMedicineTestScreen();
   const option = $('[data-action="test-tick"]');
@@ -1282,7 +1400,9 @@ test('the Medicine test asks tick-all and one-of-four questions and gives a scor
     assert.match($('.quiz-counts').textContent, /^(Right|Not quite)$/);
     assert.ok($('.marks--just-shown .quiz-verdict'), 'the marks and verdict arrive once');
     assert.equal($('.quiz-progress').getAttribute('aria-valuenow'), String(i + 1));
+    assert.ok($('.line-sheet__peek b').textContent, 'the guideline line shows (DD-N)');
     click($('[data-action="test-next"]'));
+    assert.equal($('.line-sheet'), null, 'and goes with the question');
   }
   assert.match($('.quiz-finished').textContent, new RegExp(`: \\d+ of ${total} \\(\\d+%\\)$`));
   assert.match($('.quiz-totals').textContent, /^Best: \d+% .* · new best$/, 'the best is saved');
@@ -1295,6 +1415,122 @@ test('the Medicine test asks tick-all and one-of-four questions and gives a scor
   level.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   assert.ok($('.medicine-test-screen'), 'the test screen is redrawn, not the Medicines quiz');
   assert.equal($('#quiz-practice-level').value, level.value);
+  $('#quiz-practice-level').value = '';
+  $('#quiz-practice-level').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+/** Picks the right preparation of the dose on the screen, and goes on to the syringe. */
+function prepareDrawUp(question) {
+  assert.equal($('[data-syringe]'), null, 'the preparation is asked first (DU-J)');
+  const option = question.options.indexOf(question.prep.shown);
+  click($(`[data-action="draw-up-prepare"][data-option="${option}"]`));
+  assert.match($('.quiz-counts').textContent, /^Right$/);
+  click($('[data-action="draw-up-syringe"]'));
+}
+
+/** Answers the dose on the screen of Draw up the dose: right, or one mark short. */
+async function drawUpAnswer(right) {
+  const { state } = await import('../src/state.js');
+  const { answerMarks } = await import('../src/drawUp.js');
+  const question = state.drawUp.questions[state.drawUp.index];
+  prepareDrawUp(question);
+  assert.ok($('[data-action="draw-up-check"]').disabled, 'nothing to check on an empty syringe');
+  for (let i = answerMarks(question) + (right ? 0 : -1); i > 0; i--)
+    click($('[data-action="draw-up-more"]'));
+  click($('[data-action="draw-up-check"]'));
+  return question;
+}
+
+test('Draw up the dose: a missed dose comes back once, the score counts first tries (DU-D)', async () => {
+  const { state } = await import('../src/state.js');
+  dom.window.location.hash = '#draw-up';
+  await sleep(30);
+  assert.match($('[data-action="draw-up-mixed"]').textContent, /^10 mixed doses$/);
+  $('#draw-up-choice').value = 'cpg-14-31';
+  click($('[data-action="draw-up-medicine"]'));
+  assert.equal($('.tab-bar'), null, 'the tab bar is hidden while a round runs');
+  const total = state.drawUp.total;
+  for (let i = 0; i < total; i++) {
+    const question = await drawUpAnswer(i > 0);
+    assert.match($('.quiz-counts').textContent, i > 0 ? /Right/ : /Not quite/);
+    assert.ok($('.draw-up-answer').textContent.startsWith(`${question.amount} `));
+    assert.match($('.draw-up-line').textContent, /From CPG/, 'the guideline line shows');
+    assert.ok($('.syringe__answer'), 'the right mark shows on the syringe');
+    if (i === 0) assert.match($('.draw-up-beside').textContent, /comes back at the end/);
+    click($('[data-action="draw-up-next"]'));
+  }
+  assert.match($('.quiz-left').textContent, /one you missed, 1 of 1/);
+  await drawUpAnswer(true);
+  click($('[data-action="draw-up-next"]'));
+  assert.match(
+    $('.quiz-finished').textContent.replace(/\s+/g, ' '),
+    new RegExp(`${total - 1} of ${total} right`),
+  );
+  assert.match($('.quiz-totals').textContent, /new best$/);
+  assert.equal($$('.draw-up-missed li').length, 1);
+  assert.ok(state.entries['draw-up-cpg-14-31'], 'saved for the medicine');
+  click($('[data-action="draw-up-end"]'));
+  assert.match(
+    $('#draw-up-choice').selectedOptions[0].textContent,
+    /^Midazolam \(\d+\) · best \d+%$/,
+  );
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
+test('the syringe moves by dragging, keys and buttons, and End asks first once answered', async () => {
+  const { state } = await import('../src/state.js');
+  dom.window.location.hash = '#draw-up';
+  await sleep(30);
+  $('#draw-up-choice').value = 'cpg-14-7'; // Atropine: undiluted, and asked all the same
+  click($('[data-action="draw-up-medicine"]'));
+  prepareDrawUp(state.drawUp.questions[0]);
+  assert.match($('.draw-up-from').textContent, /undiluted/, 'the preparation stays above');
+  assert.equal(
+    $('.draw-up-size').textContent,
+    `${state.drawUp.questions[0].scale.size} ml syringe`,
+  );
+  const syringe = $('[data-syringe]');
+  const { step, count } = state.drawUp.questions[0].scale;
+  const press = (key) =>
+    syringe.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true }));
+  press('ArrowUp');
+  assert.equal(Number(syringe.getAttribute('aria-valuenow')), step);
+  assert.equal($('.draw-up-reading b').textContent, String(step), 'the reading follows');
+  press('End');
+  assert.equal(state.drawUp.marks, count);
+  press('ArrowUp');
+  assert.equal(state.drawUp.marks, count, 'no further than the barrel');
+  press('Home');
+  assert.equal(state.drawUp.marks, 0);
+  const pointer = (type, target, clientY) =>
+    target.dispatchEvent(new dom.window.MouseEvent(type, { clientY, bubbles: true }));
+  pointer('pointerdown', syringe, 100);
+  pointer('pointermove', dom.window, 100 + Math.max(4, 180 / count) * 4);
+  pointer('pointerup', dom.window, 0);
+  assert.equal(state.drawUp.marks, 4, 'pulled four marks down');
+  pointer('pointermove', dom.window, 0);
+  assert.equal(state.drawUp.marks, 4, 'let go');
+  press('Home');
+  const lowOnScreen = dom.window.innerHeight - 32 - count * 5; // less room than the barrel is long
+  pointer('pointerdown', syringe, lowOnScreen);
+  pointer('pointermove', dom.window, dom.window.innerHeight - 32);
+  pointer('pointerup', dom.window, 0);
+  assert.equal(state.drawUp.marks, count, 'filled before the finger runs off a short screen');
+  assert.equal($('[data-syringe]'), syringe, 'the syringe was never redrawn');
+  click($('[data-action="draw-up-check"]'));
+  assert.equal($('[data-syringe]'), null, 'checked: it no longer moves');
+  click($('[data-action="draw-up-end"]'));
+  assert.match($('.end-question').textContent, /This round\s+won't be saved/);
+  click($('[data-action="draw-up-end"]'));
+  assert.equal(state.drawUp, null);
+  const level = $('#quiz-practice-level');
+  level.value = 'EMT';
+  level.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.ok($('.draw-up-screen'), 'the start screen is redrawn for the level');
+  assert.match($('[data-action="draw-up-mixed"]').textContent, /^4 mixed doses/);
   $('#quiz-practice-level').value = '';
   $('#quiz-practice-level').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   dom.window.location.hash = '';
@@ -1402,7 +1638,7 @@ test('the Settings screen changes the appearance and sets the review days with t
   assert.equal(group('Appearance'), null);
   group('Roster').open = true;
   await sleep(10);
-  group('Revisit after Done').open = true;
+  group('Bring back Done guidelines').open = true;
   await sleep(10);
   assert.equal(group('Roster').open, false, 'only one group open at a time');
   const page = dom.window.document.documentElement.dataset;
@@ -1427,8 +1663,9 @@ test('the Settings screen changes the appearance and sets the review days with t
     ['Appearance', 'Study', 'People', 'Account'],
     'the sections, in order',
   );
+  assert.ok(group('Roster').closest('#settings-account'), 'the roster is under Account (SR-H)');
   assert.equal(
-    $('[aria-label="Revisit after Done"] .settings-group__value').textContent,
+    $('[aria-label="Bring back Done guidelines"] .settings-group__value').textContent,
     'Off',
     'a row shows its value',
   );
@@ -1441,16 +1678,18 @@ test('the Settings screen changes the appearance and sets the review days with t
   setAppearance('textSize', 'large');
   assert.equal(page.textSize, 'large');
   assert.equal(chosen('textSize'), 'large');
-  assert.equal($('#easy-read-font'), null, 'the Easy read font is not downloaded until chosen');
   setAppearance('font', 'easy');
   assert.equal(page.font, 'easy');
-  assert.ok($('#easy-read-font'));
   // The wheel is closed until its button is tapped, so scrolling the page cannot turn it.
   assert.equal($('#review-days-wheel'), null);
   assert.equal($('#review-days-button').textContent.trim(), 'Off');
   click($('#review-days-button'));
   assert.equal($('#review-days-button').getAttribute('aria-expanded'), 'true');
-  assert.equal(group('Revisit after Done').open, true, 'a redraw keeps the open group open');
+  assert.equal(
+    group('Bring back Done guidelines').open,
+    true,
+    'a redraw keeps the open group open',
+  );
   const wheel = $('#review-days-wheel');
   assert.equal(wheel.getAttribute('aria-valuenow'), '0');
   const press = (key) =>
@@ -1776,18 +2015,22 @@ test('the demo has the Mentoring tab, which says mentoring needs an account (MS-
   [state.label, state.isAccount] = [' Demo ', false];
   renderList();
   const tabs = $$('.tab-bar a').map((tab) => tab.textContent.trim());
-  assert.deepEqual(tabs, ['Guidelines', 'Activities', 'Mentoring'], 'everyone has Mentoring');
+  assert.deepEqual(
+    tabs,
+    ['Guidelines', 'Activities', 'Skills', 'Mentoring'],
+    'everyone has Skills and Mentoring',
+  );
   click($('.tab-bar a[href="#mentoring"]'));
   dom.window.location.hash = '#mentoring';
   await sleep(30);
   assert.match($('.mentoring-demo-screen').textContent, /needs an account/);
-  assert.ok($('.mentoring-demo-screen [data-action="show-signup"]'), 'Make an account is offered');
+  assert.ok($('.demo-banner [data-action="get-the-app"]'), 'Get the app is offered');
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Mentoring');
   [state.label, state.isAccount] = [realLabel, wasAccount];
   saveSession();
   dom.window.location.hash = '';
   await sleep(30);
-  assert.ok($('.tab-bar a[href="mentoring.html"]'), 'an account’s tab opens the mentoring space');
+  assert.ok($('.tab-bar a[href="#mentoring"]'), 'an account’s tab opens the mentoring space');
 });
 
 test('the report button shows on every screen and describes what is on it', async () => {
@@ -1803,8 +2046,9 @@ test('the report button shows on every screen and describes what is on it', asyn
     activities: 'Activities',
     'pick-guideline': 'Pick the guideline',
     'medicine-test': 'Medicine test',
+    'draw-up': 'Draw up the dose',
     stats: 'Settings, Data',
-    'scenario-netball-ankle': 'Scenario: Netball ankle',
+    'scenario-netball-ankle': 'Verbal scenario: Netball ankle',
   };
   for (const [hash, screen] of Object.entries(named)) {
     dom.window.location.hash = `#${hash}`;
@@ -1841,7 +2085,7 @@ test('newer guidelines show the banner; Update now downloads every file, then re
   published.guidelinesExportedOn = '01.01.2099';
   await checkAgain();
   assert.equal($('#update-banner').hidden, false);
-  assert.match($('#update-banner').textContent, /A new version of the guidelines is available/);
+  assert.match($('#update-banner').textContent, /New guidelines are ready/);
   fileDownloadsWork = false;
   click($('[data-action="apply-update"]'));
   await sleep(30);
@@ -2043,7 +2287,7 @@ test('Scenarios open from Activities; a guideline opened from one links back to 
   click($('[data-action="scenario-finish-cancel"]'));
   dom.window.location.hash = '#cpg-13-3';
   await sleep(30);
-  assert.equal($('.back-link').textContent, '‹ Back to scenario: Long lie');
+  assert.equal($('.back-link').textContent, '‹ Back to verbal scenario: Long lie');
   assert.equal($('.back-link').getAttribute('href'), '#scenario-long-lie');
   dom.window.location.hash = '#cpg-1-2'; // not one of the scenario's guidelines
   await sleep(30);
@@ -2051,6 +2295,14 @@ test('Scenarios open from Activities; a guideline opened from one links back to 
   dom.window.location.hash = '#cpg-13-3';
   await sleep(30);
   assert.equal($('.back-link').textContent, '‹ All guidelines', 'the link back is forgotten');
+  assert.ok(
+    $$('.quiz-link.family--scenarios').some(
+      (link) =>
+        link.getAttribute('href') === '#scenario-long-lie' && link.textContent.includes('Long lie'),
+    ),
+    'a guideline page lists the verbal scenarios that use it (AC-F)',
+  );
+  assert.equal($('.scenario-links__title').textContent, 'Verbal scenarios with this guideline');
   dom.window.location.hash = '#scenario-transmission-gully-crash';
   await sleep(30);
   assert.equal($$('.scenario-patient').length, 3, 'each patient of a multi-patient scenario');

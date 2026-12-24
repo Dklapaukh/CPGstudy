@@ -7,6 +7,7 @@
  * Depends on state.js, logic.js, guidelines.js, sortQuiz.js, sortQuizState.js,
  * guidelinePickerView.js and constants.js.
  */
+import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml } from '../logic.js';
 import { guidelineById } from '../guidelines.js';
@@ -17,7 +18,8 @@ import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
-import { TICK, markOrderStyle } from './quizMarkup.js';
+import { markOrderStyle } from './quizMarkup.js';
+import { TICK, CROSS } from './quizMarks.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 
 const app = document.getElementById('app');
@@ -82,7 +84,7 @@ function boxPieceHtml(quiz, item, index, group) {
   const isRight = quiz.placed[index] === item.side;
   const verdict = isRight
     ? `<span class="sort-verdict">${TICK} Right</span>`
-    : `<span class="sort-verdict">✗ From CPG ${escapeHtml(group[item.side].n)}</span>`;
+    : `<span class="sort-verdict">${CROSS} From CPG ${escapeHtml(group[item.side].n)}</span>`;
   return `<li class="sort-piece sort-piece--${isRight ? 'right' : 'wrong'}"${markOrderStyle(index)}>${verdict}${pieceTextHtml(
     item,
   )}</li>`;
@@ -131,7 +133,7 @@ function actionsHtml(quiz, group) {
           )}</a>`,
       )
       .join('');
-    return `<p class="quiz-finished">${quiz.score} of ${quiz.items.length} right</p>
+    return `<p class="quiz-finished" role="status">${quiz.score} of ${quiz.items.length} right</p>
       <button class="quiz-start-button" type="button" data-action="sort-start"
         data-count="${quiz.ids.length}">Another round</button>
       <button class="quiz-end-button" type="button"
@@ -180,8 +182,14 @@ export function renderSortQuizScreen() {
   const isRunning = Boolean(quiz && !quiz.checked);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const family = ACTIVITY_FAMILY.GUIDELINES;
-  const topBar = activityTopBarHtml(family, isRunning, activitiesBackLinkHtml(family));
+  // Back closes the guideline picker first, as the phone's Back does.
+  const endAction = state.sortPicking ? 'sort-change-cancel' : 'sort-end';
+  const topBar = activityTopBarHtml(
+    family,
+    isRunning ? endAction : '',
+    activitiesBackLinkHtml(family),
+  );
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} sort-quiz-screen${marks}"><h1 class="quiz-title">Pick the guideline</h1>
-    <span class="sync-status"></span>${body}${end}</div>${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${end}${studyOnlyHtml()}</div>${activityTabBarHtml(isRunning)}`;
 }

@@ -6,14 +6,13 @@
  * on one still counts. Saved as one extra entry (DAYS_OFF_ENTRY_ID, note = JSON
  * { roster, extraDays }), uploaded and merged like any other entry, so it needs no backend change.
  * Day numbers are local days, as dayNumber in quizSchedule.js counts them.
- * The pure rules are in roster.js. Depends on state.js, sync.js, logic.js, roster.js and
+ * The pure rules are in roster.js. Depends on state.js, entryStore.js, roster.js and
  * constants.js.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
-import { nextTimestamp } from './logic.js';
+import { state } from './state.js';
+import { saveEntry } from './entryStore.js';
 import { parseDaysOff, cleanRoster, dayOffChecker } from './roster.js';
-import { STATUS, DAYS_OFF_ENTRY_ID, DAYS_OFF_MARKED_KEPT, STREAK_DAYS_KEPT } from './constants.js';
+import { DAYS_OFF_ENTRY_ID, DAYS_OFF_MARKED_KEPT, STREAK_DAYS_KEPT } from './constants.js';
 
 // The pure rules live in roster.js; screens and tests still find them here.
 export {
@@ -50,16 +49,7 @@ export const isDayOff = (day) => dayOffChecker(savedDaysOff())(day);
 
 /** Saves the days off as the entry, uploaded and merged like any other entry. */
 function saveDaysOff(daysOff) {
-  const previous = state.entries[DAYS_OFF_ENTRY_ID];
-  const entry = {
-    s: STATUS.INCOMPLETE,
-    n: JSON.stringify(daysOff),
-    t: nextTimestamp(previous ? previous.t : 0, Date.now()),
-  };
-  state.entries[DAYS_OFF_ENTRY_ID] = entry;
-  state.pendingChanges[DAYS_OFF_ENTRY_ID] = { ...entry };
-  saveSession();
-  scheduleSync();
+  saveEntry(DAYS_OFF_ENTRY_ID, JSON.stringify(daysOff));
 }
 
 /** Saves the roster (null for none), keeping the days marked off. */

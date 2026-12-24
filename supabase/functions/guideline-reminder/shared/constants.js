@@ -3,16 +3,24 @@
  * Entry fields (kept short because they are stored on phones and in the database): s = status
  * code, n = note text, t = time of last edit in milliseconds.
  */
-// The preview copy (published from the `dev` branch under /preview/) shares the live app's web
-// address, so it saves on the phone under its own names and never touches the live app's data.
+// The preview copy (published from the `dev` branch at its own address, or under /preview/) saves on
+// the phone under its own names, so it never touches the live app's data.
 export const IS_PREVIEW =
-  typeof location !== 'undefined' && location.pathname.includes('/preview/');
+  typeof location !== 'undefined' &&
+  (location.pathname.includes('/preview/') || /(?:^|-)preview\./.test(location.hostname));
 const KEY_PREFIX = IS_PREVIEW ? 'preview-' : '';
 export const STORAGE_KEY = `${KEY_PREFIX}eas-cpg-tracker-v2`;
 export const REQUEST_TIMEOUT_MS = 20000;
+// The app's name, on every screen that shows it (tests check the pages and the manifest say the same).
+export const APP_NAME = 'Up to Scratch';
+// The screens visited in this tab, for Back and the "‹" links (screenTrail.js).
+export const SCREEN_TRAIL_KEY = `${KEY_PREFIX}cpg-screen-trail-v1`;
 // Set once someone opens a tracker other than the demo on this phone.
 // Until then the app opens on the demo tracker instead of the sign-in screen.
 export const SIGNED_IN_BEFORE_KEY = `${KEY_PREFIX}eas-cpg-signed-in-v1`;
+// How far this phone's clock is from the server's (src/clock.js); below this it is not a wrong clock.
+export const CLOCK_DIFFERENCE_KEY = `${KEY_PREFIX}cpg-clock-difference-v1`;
+export const CLOCK_DIFFERENCE_IGNORED_MS = 5000;
 export const SYNC_DELAY_AFTER_EDIT_MS = 900;
 export const SYNC_DELAY_MORE_PENDING_MS = 500;
 export const SYNC_DELAY_AFTER_FAILURE_MS = 10000;
@@ -21,6 +29,10 @@ export const BACKGROUND_SYNC_INTERVAL_MS = 30000;
 // times come from each phone's clock, so another phone a little behind is still picked up. The
 // first sync after the app opens asks for everything, catching a clock further behind.
 export const SYNC_SINCE_MARGIN_MS = 60 * 60 * 1000;
+// With more edits than this waiting, a sync reads every entry rather than naming each.
+export const FULL_SYNC_AT_WAITING = 50;
+// The database cuts a time further ahead than this back (supabase/schema.sql, entries_newest_wins).
+export const CLOCK_AHEAD_ALLOWED_MS = 5 * 60 * 1000;
 // The list is redrawn this long after typing in the search box stops (review item R8).
 export const SEARCH_PAUSE_MS = 150;
 export const COMMENT_CONFIRMATION_MS = 1500;
@@ -42,6 +54,9 @@ export const SUGGESTION_WEIGHT = {
   [STATUS.COMPLETE]: 1,
 };
 
+// A guideline's own entry is saved under its id, which starts like this.
+export const GUIDELINE_ID_PREFIX = 'cpg-';
+
 // The review queue is saved as one extra entry in the tracker's data, so it needs no backend
 // change: its note holds the queue as JSON and its status is always Incomplete.
 export const QUEUE_ENTRY_ID = 'review-queue';
@@ -50,6 +65,9 @@ export const MAX_QUEUE_SIZE = 10; // raised from 5 with the manager page's To le
 // (MARKED_ENTRY_PREFIX + guideline id, note = time in milliseconds), so it needs no backend change
 // and editing the notes never moves it. Opening a guideline changes nothing.
 export const MARKED_ENTRY_PREFIX = 'marked-';
+// When a guideline was last marked Done, kept the same way, as To revisit takes the marked entry's
+// place (SK-BG).
+export const DONE_ENTRY_PREFIX = 'done-';
 
 // Where "Report a mistake or request" emails go, as [name, domain]. The repository and the site
 // are public, so the address is never written whole: it is joined with "@" only when the report
@@ -75,6 +93,8 @@ export const VERSION_FILE_URL = 'version.json';
 export const UPDATE_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-update-v1`; // separate from STORAGE_KEY on purpose
 // Opening the app fires both start-up and "pageshow", so checks closer together are skipped.
 export const UPDATE_CHECK_MIN_INTERVAL_MS = 60000;
+// Fetching a new version on a weak signal can take minutes; after this the next check asks again.
+export const UPDATE_FETCH_LIMIT_MS = 5 * 60 * 1000;
 
 export const SCREEN = { LOGIN: 'login', TRACKER: 'tracker' };
 
@@ -98,11 +118,14 @@ export const MESSAGES = {
     keepLabel: 'Stay',
     goLabel: 'Switch anyway',
   },
-  STORAGE_BLOCKED:
-    'This browser is blocking saved data, so changes can’t be kept on this phone while offline.',
+  // The warning at the top of every screen while something is not safely saved (saveWarning.js).
+  PHONE_FULL:
+    'This phone couldn’t keep your latest changes: its storage is full or blocked. Free up some space, and keep the app open until your changes are saved online.',
+  ENTRY_REFUSED: (name) =>
+    `Not saved online: ${name}. It’s kept on this phone. Open it, change or shorten it, and save it again.`,
   NAME_NEEDED: 'Please type your name first.',
   SHIFT_NEEDED: 'Please choose your shift (or "Not on a shift roster").',
-  LEVEL_NEEDED: 'Please choose your practice level (or "All levels").',
+  LEVEL_NEEDED: 'Please choose the ATP you’re studying to (or "All levels").',
   EMAIL_NEEDED: 'Please type your email address.',
   RESET_EMAIL_NEEDED:
     'Type the email you sign in with above, then tap “Ask the owner to reset it” again.',
@@ -115,17 +138,27 @@ export const MESSAGES = {
     'That didn’t work. Please try again; if it happens again, tell the app’s owner this code',
   SIGN_IN_REFUSED: 'That email and password don’t match an account. Please check them.',
   ACCOUNT_EXISTS: 'There’s already an account with that email. Sign in with it instead.',
+  CODE_NEEDED: 'Please type the code from the email: numbers only.',
+  CODE_WRONG:
+    'That code didn’t work. Check the newest email, or tap “Send a new code”; a code lasts an hour. If it worked before, tap “Sign in”.',
+  CODE_SENT_AGAIN: 'A new code is on its way. Only the newest one works.',
+  EMAIL_NOT_CONFIRMED:
+    'This email isn’t confirmed yet. Type the code we sent when you made the account, or send a new one.',
+  EMAIL_NOT_CONFIRMED_STAFF:
+    'This email isn’t confirmed yet. Sign in on the study app first and type the code sent to it.',
   TOO_MANY_TRIES: 'Too many tries. Please wait a few minutes and try again.',
   GOOGLE_NOT_FINISHED: 'Google sign-in didn’t finish. Please try again.',
   SIGN_IN_AGAIN: 'Please sign in again.',
   ACCOUNT_CHANGED: 'Another account signed in on this browser. Please sign in again.',
+  JOB_REPLACED: 'An entry was changed on two phones. The newest version was kept: please check it.',
+  UNSENT_LOST: 'This phone’s storage is full, so changes that hadn’t uploaded were lost.',
   UNSENT_KEPT: 'Your unsent changes are kept on this phone until you sign in to the same account.',
   PROGRESS_NOT_LOADED:
     'You’re signed in, but your progress couldn’t load. Check your signal and try again.',
-  DEMO_BANNER:
-    'You’re trying the demo. Anything you mark is kept only until you close the app. Make your own account to keep your progress.',
+  DEMO_BANNER: 'You’re in the demo: nothing you mark is kept.',
   SAVE_FAILED: 'Could not save on this browser',
-  UPDATE_AVAILABLE: 'A new version of the guidelines is available.',
+  UPDATE_AVAILABLE: 'A new version of the app is ready.',
+  GUIDELINES_AVAILABLE: 'New guidelines are ready.',
   UPDATE_BUTTON: 'Update now',
   UPDATE_DOWNLOADING: 'Downloading the update…',
   UPDATE_FAILED: 'Couldn’t download the update. Check your signal and try again.',
@@ -136,6 +169,8 @@ export const MESSAGES = {
   AI_NOTICE:
     'This app was made with AI and may contain mistakes. Use it for study only. For clinical ' +
     'work, always use the official NZCPG app.',
+  STUDY_ONLY: 'Study only. For clinical work, use the official NZCPG app.',
+  DEMO_NOT_KEPT: 'Demo: not kept',
   FEEDBACK_LINK: 'Report a mistake or request',
   MARKED_PREFIX: { [STATUS.REVIEW]: 'Marked to revisit', [STATUS.COMPLETE]: 'Marked done' },
   // What the Undo bar says after a status change on a guideline (UR-D).
@@ -144,6 +179,27 @@ export const MESSAGES = {
     [STATUS.REVIEW]: 'Marked to revisit',
     [STATUS.COMPLETE]: 'Marked done',
   },
+};
+
+// Settings > Account (F23, accountActions.js): the word typed to delete an account, and what is said.
+export const DELETE_WORD = 'DELETE';
+export const ACCOUNT_MESSAGES = {
+  CHANGING: 'Changing your password…',
+  CHANGED: 'Your password has been changed. Your other phones will ask you to sign in again.',
+  WRONG_PASSWORD: 'That isn’t your password now. Please check it.',
+  SAME_PASSWORD: 'That is the password you already have. Please choose a different one.',
+  // The change was sent and no answer came, so either password may be the right one (T11).
+  MAY_HAVE_CHANGED:
+    'The signal dropped, so your password may or may not have changed. Try the new one first next time you sign in.',
+  COLLECTING: 'Collecting your data…',
+  DOWNLOADED: 'Saved to your downloads as “My study data”. Keep it somewhere private.',
+  NOT_COLLECTED:
+    'Couldn’t collect all of your data, so nothing was saved. Check your signal and try again.',
+  TYPE_WORD: `Type ${DELETE_WORD} in the box first.`,
+  DELETING: 'Deleting your account…',
+  NOT_DELETED:
+    'Your account wasn’t deleted. The owner’s account can’t be deleted here; for any other, please report this.',
+  DELETED: 'Your account and everything in it has been deleted.',
 };
 
 // Medicines quiz (flashcards with spaced repetition). Progress is stored through the backend as
@@ -182,22 +238,32 @@ export const SORT_QUIZ_HASH = 'pick-guideline';
 // medicine id), so it needs no backend change; the prefix is not one the backend reads.
 export const MEDICINE_TEST_HASH = 'medicine-test';
 export const MEDICINE_TEST_ENTRY_PREFIX = 'medicine-test-';
+// Draw up the dose (feature 38). The best score per practice level is saved as one extra entry for
+// each medicine (DRAW_UP_ENTRY_PREFIX + medicine id) and one for the mixed rounds.
+export const DRAW_UP_HASH = 'draw-up';
+export const DRAW_UP_ENTRY_PREFIX = 'draw-up-';
+export const DRAW_UP_MIXED = 'mixed';
 // Scenarios (Quiz > Scenarios): openings for mentors to run, from content/scenarios.js with the
 // editors' changes (content/scenario-edits.js). The list is #scenarios and one scenario is
 // #scenario-<id>. Finishing one saves its run and debrief (decision 18 Nov 2026, C3) as one extra
 // entry (SCENARIO_RUN_ENTRY_PREFIX + scenario id, note = JSON), so it needs no backend change.
 export const SCENARIOS_HASH = 'scenarios';
-// The bottom tab bar (docs/navigation.md). The Skills tab stays out until the skills tracker
-// is built (NV-D). Each tab has its own home; ACTIVITIES_HASH is the Activities home.
+// The bottom tab bar (docs/navigation.md): Guidelines · Activities · Skills · Mentoring. Each tab
+// has its own home; ACTIVITIES_HASH is the Activities home, SKILLS_HASH the Skills home.
 // The activity families (NV-Q): each has its own colour on Activities and in its screens.
 export const ACTIVITY_FAMILY = {
   MEDICINES: 'medicines',
   GUIDELINES: 'guidelines',
   SCENARIOS: 'scenarios',
 };
-export const TAB = { GUIDELINES: 'guidelines', ACTIVITIES: 'activities', MENTORING: 'mentoring' };
-// The mentoring page opens Settings with ?from=mentoring, so Settings leads back to it.
-export const FROM_QUERY = 'from';
+export const TAB = {
+  GUIDELINES: 'guidelines',
+  ACTIVITIES: 'activities',
+  SKILLS: 'skills',
+  MENTORING: 'mentoring',
+};
+// A sign-up link shared from the Skills log's second-person search opens Make an account (?signup).
+export const SIGNUP_QUERY = 'signup';
 export const ACTIVITIES_HASH = 'activities';
 export const SCENARIO_RUN_ENTRY_PREFIX = 'scenario-run-';
 // Scenarios a manager recommends (MV-S): written by recommend_scenario, shown until run.
@@ -261,6 +327,13 @@ export const DEBRIEF_TEXTS = [
   ['takeaway', 'Learner’s take-away', 'In the learner’s words: one thing they will do next time'],
 ];
 export const SCENARIO_HASH_PREFIX = 'scenario-';
+// Write your own verbal scenario (CS-A); not under scenario-, so no scenario id can clash with it.
+export const WRITE_SCENARIO_HASH = 'write-scenario';
+// Custom verbal scenarios (CS-A) kept on this phone by account, so they open without signal:
+// the ones written here and those someone ran with this person.
+export const CUSTOM_SCENARIOS_KEY = `${KEY_PREFIX}cpg-custom-scenarios-v1`;
+// Verbal scenarios shown as cards on a guideline page before the rest fold (AC-F).
+export const SCENARIO_LINKS_SHOWN = 3;
 // A scenario opened for a mentee, from their page in the manager view: #scenario-<id>/for/<their
 // account id>. Finish then starts on saving the run to them (MV-M).
 export const RUN_FOR_MARKER = '/for/';
@@ -349,8 +422,16 @@ export const SCENARIO_EDITING_ENABLED = true;
 export const SETTINGS_HASH = 'settings';
 export const STATS_HASH = 'stats'; // the Data tab of Settings
 export const THEME_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-theme-v1`;
+// The Skills tab's trial looks (SK-AP): ?skills-look=<name> still sets data-skills-look, but no
+// style reads it since the owner's pick (21 Dec 2026); kept for a later trial.
+export const SKILLS_LOOK_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-skills-look-v1`;
+export const SKILLS_LOOKS = ['slate', 'field', 'academic', 'ink'];
+export const SKILLS_LOOK_QUERY = 'skills-look';
 export const TEXT_SIZE_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-text-size-v1`;
 export const FONT_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-font-v1`;
+// "Answer by" (DD-K): push up to answer, or tap. Belongs to this phone, like the appearance.
+export const ANSWER_BY_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-answer-by-v1`;
+export const ANSWER_BY = { MOVING: 'moving', TAPPING: 'tapping' };
 export const APP_SETTINGS_ENTRY_ID = 'app-settings';
 export const REVIEW_AFTER_DAYS = { MIN: 0, MAX: 180, DEFAULT: 0 };
 
@@ -372,14 +453,17 @@ export const GOOGLE_ADDRESS_NOTE = {
 };
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_DnldSXVGFGB1x1GckdMTyw_kMg36wTE';
 // What this person has seen of each mentoring space, by pair, on this browser (MS-AC).
-// Adding a mentor by code, in Settings and on the mentoring page's Start mentoring (MS-AF).
+// Adding a mentor by code, in Settings and in Mentoring's Start mentoring (MS-AF).
 export const MENTOR_CODE_MESSAGES = {
   CODE_NEEDED: 'Please type your mentor’s code.',
   CODE_NOT_FOUND:
     'That code wasn’t recognised. Codes work once and last a day: ask your mentor for a new one.',
 };
-// The study app's screen for the Mentoring tab on the demo, which has no account (MS-AF).
-export const MENTORING_DEMO_HASH = 'mentoring';
+// The Mentoring tab: the mentoring space, a section at #mentoring/<section> (MS-AH), or on the demo,
+// which has no account, a screen that says so (MS-AF).
+export const MENTORING_HASH = 'mentoring';
+// The Mentoring address to open after a Google sign-in, kept for this tab only while away at Google.
+export const AFTER_SIGN_IN_KEY = `${KEY_PREFIX}cpg-after-sign-in-v1`;
 export const MENTORING_SEEN_KEY_PREFIX = `${KEY_PREFIX}cpg-mentoring-seen-v1-`;
 // The signed-in Supabase session (its tokens).
 export const SUPABASE_SESSION_KEY = `${KEY_PREFIX}cpg-supabase-session-v1`;
@@ -390,6 +474,11 @@ export const PKCE_VERIFIER_BYTES = 32;
 // Where an old passcode was set aside at the switch-over; kept only to clear it (SB-P).
 export const RETIRED_OLD_PASSCODE_KEY = `${KEY_PREFIX}cpg-old-passcode-v1`;
 // Unsent changes of accounts signed out without being asked: { account id: { entry id: entry } }.
+// A new account waiting for its emailed code (F7, emailCheck.js), kept for a day.
+export const SIGNUP_WAITING_KEY = `${KEY_PREFIX}cpg-signup-waiting-v1`;
+export const SIGNUP_WAITING_MS = 24 * 60 * 60 * 1000;
+// Why someone was signed out, kept for the page opened afresh after it (navigation.js).
+export const SIGN_IN_MESSAGE_KEY = `${KEY_PREFIX}cpg-sign-in-message-v1`;
 export const UNSENT_BY_ACCOUNT_KEY = `${KEY_PREFIX}cpg-unsent-by-account-v1`;
 // Sign-in service replies that mean a renewal token is no longer good. Anything else (busy,
 // server error, a Wi-Fi sign-in page) is temporary.
@@ -474,9 +563,10 @@ export const SERVICE_WORKER_FILE = 'sw.js';
 
 // How long the Undo bar stays after a guideline's status changes (UR-D), in milliseconds.
 export const UNDO_SHOW_MS = 5000;
-// The iPhone "Add to Home Screen" prompt: once closed it stays away this long (GD-C).
-export const INSTALL_PROMPT_CLOSED_KEY = `${KEY_PREFIX}cpg-install-prompt-closed-v1`;
-export const INSTALL_PROMPT_QUIET_DAYS = 30;
+// Get the app (feature 40): what this phone has answered, and how long the Install button waits for
+// a browser that never says the app is installed.
+export const INSTALL_RECORD_KEY = `${KEY_PREFIX}cpg-install-v1`;
+export const INSTALL_WAIT_MS = 15000;
 // Shift times for the reminder (owner, 12 Dec 2026, GD-10, GD-14 to GD-16), never typed by
 // users. 4 on, 4 off and 3 on, 3 off by day of the cycle; days of the week early or late.
 export const FOUR_FOUR_SHIFT_TIMES = [
@@ -511,3 +601,193 @@ export const REMINDER_LATE_LIMIT_MINUTES = 180;
 export const REMINDER_ENTRY_ID = 'guideline-of-day-reminder';
 // Days-off reminders come at one time the user chooses, on the hour (GD-23).
 export const DAYS_OFF_REMINDER_TIME = { DEFAULT: '10:00', FIRST_HOUR: 7, LAST_HOUR: 21 };
+
+/* ---------- Skills log (feature 30, docs/skills-log.md) ---------- */
+
+// The Skills tab home (the tracker) and the entry form.
+export const SKILLS_HASH = 'skills';
+export const SKILL_LOG_HASH = 'skills-log';
+// Each entry is one extra entry (prefix + its own id, note = JSON), so it syncs, stays private to
+// the learner (the entries table's row-level security) and needs no backend change (SK-K). A
+// deleted entry keeps its id with an empty note, so the deletion reaches the learner's other phones.
+export const SKILL_LOG_ENTRY_PREFIX = 'skill-log-';
+export const SKILL_LOG_VERSION = 1;
+// A mentoring debrief's entry in each person's skills log (feature 30, SK-AK): this prefix and the
+// debrief's id, so it stays under the 40-character limit and is told apart from the learner's own.
+export const DEBRIEF_ENTRY_PREFIX = `${SKILL_LOG_ENTRY_PREFIX}d`;
+// The debrief form, opened from Mentoring's Debriefs: #skills-debrief/<new or the
+// debrief's id>/<mentor id>:<mentee id> (SK-AK).
+export const SKILLS_DEBRIEF_HASH = 'skills-debrief';
+// A Job's patient details stay on this phone only (SK-K), by account, never in the database.
+export const SKILL_PATIENTS_KEY = `${KEY_PREFIX}cpg-skill-patients-v1`;
+// Offers and answers about shared jobs not sent yet, by account (F35, sharedOutbox.js).
+export const SHARED_OUTBOX_KEY = `${KEY_PREFIX}cpg-shared-outbox-v1`;
+// A second tap this soon and this near (in px) is a double tap (F30, doubleTap.js), except on the
+// buttons people do tap quickly.
+export const SECOND_TAP_MS = 350;
+export const SECOND_TAP_DISTANCE = 30;
+export const REPEATED_TAP_ACTIONS = [
+  'skills-attempts',
+  'draw-up-less',
+  'draw-up-more',
+  'streak-demo-tap', // the demo's rat, which has a double tap of its own
+];
+// Half-written forms, by account, on this phone only (F11, keptDrafts.js).
+export const DRAFTS_KEY = `${KEY_PREFIX}cpg-half-written-v1`;
+export const KEEP_DRAFTS_AFTER_MS = 400;
+export const ENTRY_TYPE = { JOB: 'job', SCENARIO: 'scenario', SIMULATION: 'sim' };
+// The tracker's word and filter for each type (SK-J).
+export const ENTRY_TYPE_NAMES = {
+  job: { tab: 'Job', count: 'done', filter: 'Done' },
+  scenario: { tab: 'Verbal scenario', count: 'talked through', filter: 'Talked through' },
+  sim: { tab: 'Simulation', count: 'practised', filter: 'Practised' },
+};
+// On a Job (SK-E, amended 17 Dec 2026): on care, or the offsider, who is not in charge but
+// mentoring the one on care.
+export const CREW_POSITIONS = [
+  { id: 'oncare', name: 'On care' },
+  { id: 'offsider', name: 'Offsider' },
+];
+// Patient age bands (SK-L): a child picks a 7.2 table band (its heading in guideline 7.2, kept as
+// `table`); 14-15 years has no column. Adults are 16 and over (1.2); older adults 65 and over (1.20).
+export const CHILD_BAND = 'child';
+export const CHILD_AGE_BANDS = [
+  { id: 'under-1', name: 'Under 1', short: '<1', table: '5 kg / less than one year' },
+  { id: '1', name: '1 year', short: '1', table: '10 kg / 1 year' },
+  { id: '2-5', name: '2–5', table: '20 kg / 2-5 years' },
+  { id: '6-10', name: '6–10', table: '30 kg / 6-10 years' },
+  { id: '11-13', name: '11–13', table: '40 kg / 11-13 years' },
+  { id: '14-15', name: '14–15', table: '' },
+];
+export const AGE_BANDS = [
+  { id: CHILD_BAND, name: 'Child' },
+  { id: '16-24', name: '16–24' },
+  { id: '25-39', name: '25–39' },
+  { id: '40-64', name: '40–64' },
+  { id: '65-plus', name: '65+' },
+];
+export const SEXES = [
+  { id: 'm', name: 'Male' },
+  { id: 'f', name: 'Female' },
+];
+export const STATUS_CODES = ['0', '1', '2', '3', '4'];
+// Outcomes (SK-M), from 1.6 Treatment and Referral Decisions, 1.24 and 1.15. Status at hospital
+// is asked only after a transport to a facility by ambulance (SK-F).
+export const OUTCOMES = [
+  { id: 'ed', name: 'Transported to ED', toHospital: true },
+  {
+    id: 'facility',
+    name: 'Transported to another facility (primary care, PCI, birthing unit)',
+    toHospital: true,
+  },
+  { id: 'alternative', name: 'Alternative transport', toHospital: false },
+  { id: 'community', name: 'Not transported, managed in the community', toHospital: false },
+  { id: 'declined', name: 'Declined treatment or transport', toHospital: false },
+  { id: 'died', name: 'Died or resuscitation stopped', toHospital: false },
+];
+export const SIMULATION_SETTINGS = [
+  { id: 'station', name: 'Station training' },
+  { id: 'course', name: 'Course' },
+  { id: 'cpd', name: 'CPD day' },
+];
+// Most attempts one skill can be logged with in an entry.
+export const MAX_SKILL_ATTEMPTS = 20;
+// Free text in an entry (a complication, why a guideline was left, a medicine typed by hand).
+export const MAX_SKILL_LOG_TEXT = 200;
+// An entry's Additional notes (SK-AJ): longer than other free text, well inside the note limit.
+export const MAX_SKILL_LOG_NOTES = 1000;
+// Each debrief note kept in the entries themselves (no mentor link, SK-AS): shorter, so three of
+// them, the notes and the lesson stay inside an entry's 5000 characters.
+export const MAX_ENTRY_DEBRIEF_NOTE = 500;
+export const MAX_ENTRY_DEBRIEF_NOTES = 5;
+// Choosing skills or medicines shows this many favourites once this many jobs are logged (SK-AY).
+export const FAVOURITES_SHOWN = 3;
+export const FAVOURITES_AFTER_JOBS = 5;
+// The Skills home lists this many entries before "Show all".
+export const ENTRIES_SHOWN = 10;
+export const AVERAGE_MONTH_MS = 30.44 * 24 * 60 * 60 * 1000;
+// How a skill was done (SK-W): learner-rated. Since 21 Dec 2026 (owner) a skill supervised counts
+// as done on a patient; one witnessed (stored as 'observed') counts as practice, marked witnessed.
+export const SKILL_LEVELS = [
+  { id: 'observed', name: 'Witnessed' },
+  { id: 'help', name: 'Did it with direct help' },
+  { id: 'supervised', name: 'Did it, supervised' },
+  { id: 'own', name: 'Did it on my own' },
+  { id: 'supervisor', name: 'I supervised it' },
+];
+export const SUPERVISOR_LEVEL = 'supervisor';
+export const SUPERVISED_LEVEL = 'supervised';
+export const WITNESSED_LEVEL = 'observed';
+// How many jobs the Skills home's Recent activity shows (SK-AW).
+export const RECENT_JOBS = 3;
+// The Skill tracker's table (SK-BF): what it lists, its sorts, how far back jobs are counted, and how
+// many logged rows show before "Show all".
+export const PRACTICE_KIND = { MEDICINE: 'medicine', SKILL: 'skill', GUIDELINE: 'guideline' };
+export const PRACTICE_SORT = { MOST: 'most', LEAST: 'least' };
+export const PRACTICE_MONTHS = 12;
+export const PRACTICE_ROWS_SHOWN = 10;
+// The learner's own settings for the log, one more synced entry: practice targets (SK-Z). Its note is not an entry, so the tracker skips it.
+export const SKILL_LOG_SETTINGS_ID = `${SKILL_LOG_ENTRY_PREFIX}settings`;
+// The practice-target periods a learner can choose, in months (SK-Z).
+export const TARGET_MONTHS = [1, 2, 3, 6, 12];
+// The stats' date ranges (SK-AA): months back, 0 for everything.
+export const STATS_RANGES = [
+  { id: '3', name: '3 months', months: 3 },
+  { id: '12', name: '12 months', months: 12 },
+  { id: 'all', name: 'All', months: 0 },
+];
+// The stats' entries-per-month chart shows this many months.
+export const STATS_MONTHS_SHOWN = 6;
+// Asked before saving text that looks like it identifies someone (SK-AD).
+export const IDENTIFIER_QUESTION = (reason) => ({
+  question: 'This may identify someone',
+  detail: `${reason} Entries keep no names, NHI, addresses or dates of birth.`,
+  keepLabel: 'Go back and change it',
+  goLabel: 'Save anyway',
+});
+
+// Asked before saving an entry that changed elsewhere since its form was opened (F33).
+export const ENTRY_CHANGED_QUESTION = (wasDeleted) => ({
+  question: wasDeleted ? 'This entry was deleted' : 'This entry has changed',
+  detail: wasDeleted
+    ? 'It was deleted on another phone since you opened it here. Saving brings it back.'
+    : 'It was changed on another phone since you opened it here. Saving replaces that version with this one.',
+  keepLabel: 'Don’t save yet',
+  goLabel: 'Save this version',
+});
+// Asked before "Update now" opens the app afresh over a round or something typed (T11).
+export const UPDATE_NOW_QUESTION = {
+  question: 'Update now?',
+  detail: 'You are in the middle of something that isn’t saved. Updating starts it again.',
+  keepLabel: 'Finish first',
+  goLabel: 'Update now',
+};
+// Asked before another entry takes the place of an unfinished one (T11).
+export const UNFINISHED_ENTRY_QUESTION = {
+  question: 'You have an unfinished entry',
+  detail: 'Opening another one now loses what you have written in it.',
+  keepLabel: 'Finish that one first',
+  goLabel: 'Open the other one',
+};
+export const PATIENTS_CLEAR_QUESTION = {
+  question: 'Clear all patient details?',
+  detail:
+    'The patient details of every job go from this phone. The entries themselves stay. This can’t be undone.',
+  keepLabel: 'Keep them',
+  goLabel: 'Clear them',
+};
+
+// Asked before an entry is deleted (UR-M's own box).
+export const SKILLS_DELETE_QUESTION = {
+  question: 'Delete this entry?',
+  detail: 'It goes from every phone you use, and this can’t be undone.',
+  keepLabel: 'Keep it',
+  goLabel: 'Delete',
+};
+// Asked before a debrief is deleted (SK-AK): it goes from both people's mentoring space and logs.
+export const DEBRIEF_DELETE_QUESTION = (name) => ({
+  question: 'Delete this debrief?',
+  detail: `It goes for both of you: from your mentoring space, your skills log and ${name}’s. This can’t be undone.`,
+  keepLabel: 'Keep it',
+  goLabel: 'Delete',
+});

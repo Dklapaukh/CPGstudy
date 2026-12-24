@@ -1,7 +1,7 @@
 # Editor page
 
 A page for editors to change the quiz questions:
-<https://dklapaukh.github.io/CPGstudy/editor.html>. Questions are still built from the
+<https://uptoscratch.org.nz/editor.html>. Questions are still built from the
 guidelines by the same code as the app; an edit replaces only what an editor changed. Each
 question is shown as learners see it once they answer it right, drawn by the quiz screens' own
 markup (`src/views/quizMarkup.js`): a card turned over, a round marked, or the choices with the
@@ -63,6 +63,18 @@ instead). The daily copy keeps a new scenario only when it is whole (the same ru
 text from the repo too, delete it from `content/scenarios.js` by hand; its edit then does
 nothing.
 
+**Related lists (feature 35).** A Related lists section on the first screen lists the drafting
+batches in order, each with its progress ("Batch 1: dysrhythmias, 3 of 8 reviewed"), and opens
+each drafted related-guideline list (`#r-<guideline id>`) for review: close calls first, then the
+list drawn as the learner card will show it (ED-G) with each tile's and line's quoted words, and
+Keep, Change or Remove on every one; "Left out by the draft" with "Add as a tile"; "+ Add a
+guideline"; a verdict and "Anything unsafe or wrong?". A list is saved only when every item has a
+choice (or as Needs redrafting with a note), under `related|<guideline id>` in the same `edits`
+table, holding the final list, the verdict, the note and the draft it was made from. Agreed lists
+reach the app the next morning; a list redrafted since, or whose quoted words a guidelines update
+removed, is listed under "Needs review". How it works and its decisions: [Reviewed related
+guidelines](related-guidelines.md), "Reviewing" and "Into the app".
+
 **Jobs.** The editor page has no jobs: they are sent and checked outside the app. See
 [Anonymised jobs](anonymised-jobs.md).
 
@@ -70,7 +82,8 @@ nothing.
 question; the page marks it "Not in the app yet"). Every morning `edits-sync.yml` runs
 `scripts/sync-edits.js`, which copies the table into `content/card-edits.yaml` (the readable
 record) and `content/card-edits.js` (what the app loads), and the scenario edits into
-`content/scenario-edits.yaml` and `content/scenario-edits.js`, runs `npm run check` and pushes to
+`content/scenario-edits.yaml` and `content/scenario-edits.js`, the related lists into
+`content/related-reviewed.yaml` and `content/related-reviewed.js`, runs `npm run check` and pushes to
 `main`. Phones get them on their next reload. To publish sooner, run "edits-sync" from the
 Actions tab. The bot's commits have no `CHANGELOG.md` entry; the git history records them.
 

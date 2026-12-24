@@ -26,10 +26,16 @@
   number with a wrong unit (`WRONG_UNITS`). Never a value from the same line. Not asked for
   Paediatrics, Croup, Bronchiolitis, child-only lines, lines for ages under 15 or the 0.9% of
   "0.9% sodium chloride". Constants are at the top of `src/guidelineQuizNumbers.js`.
+- Every question with choices is plain buttons: one tap answers, whatever Settings › Study › Answer by says
+  (DD-AA in plan 8.6, which rolled back pushing up cards).
 - Course-changing questions (up to 2 of each): which situation an action belongs to; which of
   four is a red flag of this guideline (the wrong ones are red flags of other guidelines sharing
   less than 60% of their words with this guideline's flags, and never said anywhere in this guideline);
   and "If …, which guideline do you move to?". Conditions inside a sentence are not asked.
+- After a question with choices, a strip at the foot shows the guideline's line; pulled up or tapped, the
+  page rises open at that line, and Back, Escape, a tap or a pull down returns (DD-N, DD-T in plan
+  8.6; `src/guidelineLine.js` finds the line, `src/views/lineSheet.js` draws it). Not after an
+  ordering round, which shows the guideline's order.
 - Finishing a play saves its score as the most recent, and as the best if it is. Ending early
   saves nothing. Starting a play shows both; the list row shows the most recent.
 
@@ -95,3 +101,4 @@ Possible later for Pick the guideline: a best score; changing its second or thir
   it (`src/guidelineOwnLines.js`): 65% of its telling words in one line, read with the lines it is
   indented under, and the same medicines. "Administer midazolam IV" had been marked "Not in this
   guideline" in Seizures. Red flags offered as wrong follow the same rule.
+- T2 (Claude, 23 Dec 2026): a number question names its situation, as clopidogrel's dose depends on age.

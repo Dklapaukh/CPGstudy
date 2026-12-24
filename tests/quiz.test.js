@@ -45,7 +45,7 @@ const cards = buildQuizCards(guidelineData.sections, QUIZ_SECTION_NAME);
 
 test('every medicine gets cards with unique ids, and the introduction guideline gets none', () => {
   const medicines = new Set(cards.map((card) => card.medicineId));
-  assert.equal(medicines.size, 45);
+  assert.equal(medicines.size, 44);
   assert.ok(!medicines.has('cpg-14-1'));
   assert.equal(new Set(cards.map((card) => card.id)).size, cards.length);
   assert.ok(cards.every((card) => card.answerBlocks.length > 0 && card.prompt && card.source));
@@ -63,6 +63,20 @@ test('doses are split into one card each, with adult RSI table doses and no paed
   assert.equal(amiodarone.prompt, 'Amiodarone – Cardiac arrest – Dose');
 });
 
+test('atropine has a card for each of its doses, the second from CPG 5.7 (Z28)', () => {
+  const doses = cards.filter((card) => card.medicineId === 'cpg-14-7' && card.isDose);
+  assert.deepEqual(
+    doses.map(({ prompt, source }) => [prompt, source]),
+    [
+      ['Atropine – Bradycardia – Dose', 'CPG 14.7'],
+      ['Atropine – Organophosphate poisoning – Dose', 'CPG 5.7'],
+    ],
+  );
+  assert.equal(doses[0].key, 'dose-1', 'its study schedule is kept');
+  assert.match(JSON.stringify(doses[1].answerBlocks), /1\.2 mg atropine IV/);
+  assert.doesNotMatch(JSON.stringify(doses[1].answerBlocks), /child/);
+});
+
 test('a dose card says what the dose is for, and keeps its hidden name (F15)', () => {
   const ownDoses = cards.filter((card) => card.isDose);
   assert.deepEqual(
@@ -71,10 +85,6 @@ test('a dose card says what the dose is for, and keeps its hidden name (F15)', (
   );
   const promptOf = (id) => cards.find((card) => card.id === id)?.prompt;
   // The hidden name holds the card's study schedule, so it stays although the words changed.
-  assert.equal(
-    promptOf('cpg-14-44|dose-1'),
-    'Suxamethonium – RSI when cardiac output is very low – Dose',
-  );
   assert.equal(promptOf('cpg-14-23|dose-5'), 'Ketamine – Significant movement during CPR – Dose');
   assert.match(promptOf('cpg-14-42|dose-2'), /release syndrome .* hyperkalaemia – Dose$/);
   assert.match(promptOf('cpg-14-43|dose-2'), /raised intracranial pressure – Dose$/);
@@ -107,7 +117,23 @@ test('a medicine sent to "the individual guideline" gets one card per indication
   assert.ok(morphine.includes('Morphine – IV for analgesia – Dose'));
   assert.ok(morphine.includes('Morphine – IV for autonomic dysreflexia – Dose'));
   const midazolam = cards.filter((card) => card.medicineId === 'cpg-14-31').map((c) => c.prompt);
-  assert.ok(!midazolam.some((prompt) => prompt.includes('Analgesia for Acute Pain')));
+  assert.ok(midazolam.includes('Midazolam – Analgesia for Acute Pain – Dose'));
+});
+
+test("a medicine's own section of a guideline gives its doses, not advice elsewhere (Z24)", () => {
+  const textOf = (cardId) => {
+    const card = cards.find((each) => each.id === cardId);
+    return card.answerBlocks.map(blockText).join('\n');
+  };
+  // Morphine's doses come from its own Dosage section, not from CPG 1.18.
+  assert.ok(!cards.some((card) => card.id === 'cpg-14-32|dose-cpg-1-18'));
+  const morphine = textOf('cpg-14-32|dose-iv-for-analgesia');
+  assert.match(morphine, /1-5 mg every five minutes for an adult/);
+  assert.doesNotMatch(morphine, /15-20 mg|ketamine|child/);
+  assert.match(textOf('cpg-14-32|dose-im-and-sc-for-analgesia'), /5-10 mg IM\/SC/);
+  const midazolam = textOf('cpg-14-31|dose-cpg-1-18');
+  assert.match(midazolam, /0\.5 - 1 mg IV/);
+  assert.doesNotMatch(midazolam, /fentanyl/);
 });
 
 test('withoutChildDoses drops child-only lines with the lines indented under them', () => {

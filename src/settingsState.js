@@ -1,12 +1,14 @@
 /*
  * Settings: "mark guidelines for review N days after they were marked Complete" (saved with the
  * tracker as APP_SETTINGS_ENTRY_ID, so it is uploaded and merged like any other entry). Dark mode
- * is in theme.js. Depends on state.js, sync.js, logic.js and guidelines.js.
+ * is in theme.js. Depends on state.js, entryStore.js, logic.js, guidelines.js and
+ * markedState.js.
  */
-import { state, saveSession } from './state.js';
-import { scheduleSync } from './sync.js';
-import { getStatus, markedTime, nextTimestamp, noteObject } from './logic.js';
+import { state } from './state.js';
+import { saveEntry, saveEntries } from './entryStore.js';
+import { getStatus, markedTime, noteObject } from './logic.js';
 import { guidelines } from './guidelines.js';
+import { keepDoneTime } from './markedState.js';
 import {
   APP_SETTINGS_ENTRY_ID,
   MARKED_ENTRY_PREFIX,
@@ -31,20 +33,10 @@ const storedSettings = () => noteObject(state.entries[APP_SETTINGS_ENTRY_ID]);
 /** Days after Complete before a guideline goes back to Needs review; 0 means never. */
 export const getReviewAfterDays = () => clampDays(storedSettings().reviewAfterDays);
 
-/** Saves one entry locally and queues it to be uploaded. */
-function saveEntry(id, status, note, now) {
-  const previous = state.entries[id];
-  const entry = { s: status, n: note, t: nextTimestamp(previous ? previous.t : 0, now) };
-  state.entries[id] = entry;
-  state.pendingChanges[id] = { ...entry };
-}
-
 /** Saves the review-after days setting and applies it straight away. */
 export function saveReviewAfterDays(value) {
   const settings = { ...storedSettings(), reviewAfterDays: clampDays(value) };
-  saveEntry(APP_SETTINGS_ENTRY_ID, STATUS.INCOMPLETE, JSON.stringify(settings), Date.now());
-  saveSession();
-  scheduleSync();
+  saveEntry(APP_SETTINGS_ENTRY_ID, JSON.stringify(settings));
   applyAutoReview();
 }
 
@@ -69,13 +61,14 @@ export function dueForReviewIds(allGuidelines, entries, days, now) {
  */
 export function applyAutoReview(now = Date.now()) {
   const ids = dueForReviewIds(guidelines, state.entries, getReviewAfterDays(), now);
-  ids.forEach((id) => {
-    saveEntry(id, STATUS.REVIEW, state.entries[id].n || '', now);
-    saveEntry(MARKED_ENTRY_PREFIX + id, STATUS.INCOMPLETE, String(now), now);
-  });
+  ids.forEach(keepDoneTime); // the Done dates outlast To revisit (SK-BG)
   if (ids.length) {
-    saveSession();
-    scheduleSync();
+    saveEntries(
+      ids.flatMap((id) => [
+        { id, note: state.entries[id].n || '', status: STATUS.REVIEW },
+        { id: MARKED_ENTRY_PREFIX + id, note: String(now) },
+      ]),
+    );
   }
   return ids.length;
 }

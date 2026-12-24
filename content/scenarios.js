@@ -1688,7 +1688,7 @@ export const scenarios = [
       {
         lever: 'escalation',
         levels: ['paramedic'],
-        text: 'Discuss when to consult about ketamine for the femur, and its risks.',
+        text: 'Discuss when to seek clinical advice about ketamine to dissociate him for traction of the femur, and its risks, although you may give it for pain.',
       },
       {
         lever: 'complexity',
