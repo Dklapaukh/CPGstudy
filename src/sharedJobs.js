@@ -5,7 +5,7 @@
  * { id, from_name, body, updated_at }: its body is the other person's record, ready to save.
  * Depends on skillsLog.js, skillPeople.js and constants.js.
  */
-import { parseRecord, shortText, learnIds, cleanDebriefNotes } from './skillsLog.js';
+import { parseRecord, shortText, learnIds, cleanDebriefNotes, cleanQuotes } from './skillsLog.js';
 import {
   ME,
   peopleForForm,
@@ -101,6 +101,7 @@ export function copyFor(record, writer, reader) {
   if (learn.length) copy.learn = learn;
   if (record.notes) copy.notes = record.notes;
   if (record.lesson) copy.lesson = record.lesson;
+  if (record.quotes) copy.quotes = record.quotes;
   // A debrief (SK-AS), unless the writer kept it to themselves (SK-AT).
   if (record.debriefNotes && !record.debriefPrivate) copy.debriefNotes = record.debriefNotes;
   return copy;
@@ -167,6 +168,7 @@ export function recordFromShared(body) {
     learn: record.learn.filter((id) => ID.test(id)),
     notes: text(record.notes),
     lesson: text(record.lesson),
+    quotes: cleanQuotes(record.quotes),
     debriefNotes: cleanDebriefNotes(record.debriefNotes),
   };
 }

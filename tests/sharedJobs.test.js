@@ -163,6 +163,14 @@ test('the second-person search: linked names as typed, an email looked up whole'
   assert.equal(isEmailAddress('kim@'), false);
 });
 
+test('memorable quotes go in the copy, checked as they come back (SK-BW)', () => {
+  const quotes = [{ text: 'Is that my foot?', by: 'patient' }];
+  const record = { v: 1, type: 'job', at: 1, crew: 'oncare', skills: [], guidelines: [], quotes };
+  const copy = copyFor({ ...record, people: [KIM] }, DANA, KIM);
+  assert.deepEqual(recordFromShared(copy).quotes, quotes);
+  assert.deepEqual(recordFromShared({ ...copy, quotes: 'odd' }).quotes, []);
+});
+
 test('a debrief’s notes go in the copy, checked and cut to fit as they come back (SK-AS)', () => {
   const record = { v: 1, type: 'job', at: 1, crew: 'oncare', skills: [], guidelines: [] };
   const debriefNotes = [{ heading: 'What happened', text: 'A fall' }];

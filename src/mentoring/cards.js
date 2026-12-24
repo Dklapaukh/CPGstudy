@@ -3,6 +3,7 @@
  * shows, who added it, and its buttons. Depends on items.js, forms.js, markup.js, logic.js,
  * debriefLog.js and content/skills-log.js.
  */
+import { cleanQuotes, quoteInWords } from '../skillsLog.js';
 import {
   KIND,
   GOAL_TYPE,
@@ -169,12 +170,21 @@ function debriefLogHtml(item, view, isPrinted) {
       return `<li><b>${escapeHtml(textOf(medicine.medicine))}</b>${parts.length ? ` · ${parts.map(escapeHtml).join(' · ')}` : ''}</li>`;
     })
     .join('');
+  const quotes = cleanQuotes(log.quotes)
+    .map(quoteInWords)
+    .map(
+      ({ words, speaker }) =>
+        `<li>${escapeHtml([words, speaker].filter(Boolean).join(' · '))}</li>`,
+    )
+    .join('');
   // Additional notes and the lesson for the team, when written (SK-AS).
   const text = (heading, value) =>
     textOf(value) ? `<h4>${heading}</h4>${paragraphs(textOf(value))}` : '';
   return `<p class="ms-muted">On care: ${escapeHtml(sideName(log.onCare, view, isPrinted))}</p>${skills ? `<h4>Skills and techniques</h4><ul class="ms-skills">${skills}</ul>` : ''}${
     meds ? `<h4>Medicines</h4><ul class="ms-skills">${meds}</ul>` : ''
-  }${text('Additional notes', log.notes)}${text('Lesson for the team', log.lesson)}`;
+  }${text('Additional notes', log.notes)}${text('Lesson for the team', log.lesson)}${
+    quotes ? `<h4>Memorable quotes</h4><ul class="ms-skills">${quotes}</ul>` : ''
+  }`;
 }
 
 /**

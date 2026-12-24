@@ -26,6 +26,7 @@ import {
   medicineIndications,
   indicationChoices,
   shortText,
+  cleanQuotes,
   parseLogSettings,
   logSettingsNote,
   needsAttention,
@@ -149,6 +150,8 @@ export function startDraft({
     scenarioId,
     notes: '', // Additional notes, synced with the entry (SK-AJ)
     lesson: '', // "Lesson for the team?", synced with the entry (owner, 21 Dec 2026)
+    quotes: [], // Memorable quotes, [{ text, by }], synced with the entry (SK-BW)
+    quotesOpen: false, // their section starts folded
     picker: '', // the open picker: 'skill' (its own page), 'medicine' or 'guideline'
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
     guidelinesOpen: false, // Guidelines used starts folded (SK-V)
@@ -195,6 +198,8 @@ export function editableFromRecord(draft, record) {
     learnGuidelines: [...record.learn],
     notes: record.notes || '',
     lesson: record.lesson || '',
+    quotes: cleanQuotes(record.quotes),
+    quotesOpen: cleanQuotes(record.quotes).length > 0,
     debriefOpen: debriefNotes.length > 0,
     debriefing: debriefNotes.length > 0 && people.length > 0 && !record.debriefPrivate,
     debriefNotes: noteBoxes(debriefNotes, DEBRIEF_TEMPLATE),
@@ -229,13 +234,17 @@ export function addUsedGuideline(draft, id) {
 /** What a draft would save, to tell whether anything in it has changed. */
 const draftText = (draft) => JSON.stringify([draftRecord(draft), draft.patient]);
 
+/** True when something is typed that is not enough to log by itself: notes, quotes, the patient. */
+export const hasOtherText = (draft) =>
+  [draft.notes, draft.lesson, ...Object.values(draft.patient)].some(Boolean) ||
+  cleanQuotes(draft.quotes).length > 0;
+
 /** True when the open draft holds work that opening another entry would lose (T11). */
 export function hasUnfinishedDraft() {
   const draft = state.skillDraft;
   if (!draft) return false;
   if (draft.openedText) return draftText(draft) !== draft.openedText;
-  const typed = [draft.notes, draft.lesson, ...Object.values(draft.patient)];
-  return draftHasContent(draft) || typed.some(Boolean);
+  return draftHasContent(draft) || hasOtherText(draft);
 }
 
 /** Notes how the draft is as opened, so leaving it unchanged asks nothing. */
@@ -545,6 +554,7 @@ const typedParts = (draft) =>
   [
     ['Additional notes', draft.notes],
     ['Lesson for the team', draft.lesson],
+    ...cleanQuotes(draft.quotes).map(({ text }) => ['Memorable quotes', text]),
     ...draft.debriefNotes.map(({ heading, text }) => [heading || 'the debrief', text]),
     ...draft.skills.map((item) => [`the note on ${skillName(item)}`, item.complication]),
     ...draft.meds.map(({ medicine, note }) => [`the note on ${medicine}`, note]),

@@ -3,7 +3,7 @@
  * (like Duolingo): the skill most worth practising next, the last three jobs, the table of what
  * was used (SK-BF, practiceTableView.js), then a short menu of rows that each open a page. Drawn from the state and the log entries.
  * Depends on state.js, logic.js, skillsLogState.js, skillsView.js, skillsExtrasView.js,
- * practiceTableView.js and constants.js.
+ * skillsQuotesView.js, practiceTableView.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml } from '../logic.js';
@@ -16,6 +16,7 @@ import {
   entrySearchHtml,
   entryRowHtml,
 } from './skillsView.js';
+import { quotesPageHtml, quotesSummary } from './skillsQuotesView.js';
 import { statsHtml } from './skillsExtrasView.js';
 import { practiceTableHtml, itemOf, itemPageHtml } from './practiceTableView.js';
 import { RECENT_JOBS, ENTRY_TYPE, SKILLS_HASH } from '../constants.js';
@@ -29,6 +30,7 @@ const PAGES = {
     title: 'All entries',
     body: (entries) => `${entrySearchHtml()}${filterHtml()}${entriesHtml(entries)}`,
   },
+  quotes: { title: 'Memorable quotes', body: (entries) => quotesPageHtml(entries) },
   stats: { title: 'Your numbers', body: (entries) => statsHtml(entries) },
 };
 
@@ -89,6 +91,7 @@ function recentHtml(entries) {
 function menuHtml(entries) {
   const rows = [
     ['entries', 'All entries', entriesText(entries.length)],
+    ['quotes', 'Memorable quotes', quotesSummary(entries)],
     ['stats', 'Your numbers', 'Success and entries per month'],
   ]
     .map(

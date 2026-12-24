@@ -6982,6 +6982,23 @@ button.skills-line {
 .skills-line--stack .skills-line__label {
   flex: none;
 }
+/* Memorable quotes (SK-BW): a quote's name and its ×; on their page the words come first. */
+.skills-quote__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.skills-quote__words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.skills-entry > .skills-quote__words + span {
+  flex: none;
+}
 .skills-line__input {
   flex: 1;
   min-width: 0;
