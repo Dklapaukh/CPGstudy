@@ -1,6 +1,6 @@
 /*
  * The Settings screen (#settings), in the "Clinical clean" look (SR-A, settingsGroup.js).
- * General, in this order: appearance; the practice level (ATP, PL-A, shared with the Medicines
+ * General, in this order: Get the app, until it is installed (feature 40); appearance; the practice level (ATP, PL-A, shared with the Medicines
  * quiz and Medicine test); how many days after
  * Complete a guideline is marked for review (a button showing the days, which opens a wheel
  * like the iPhone's, so scrolling the page never turns it); practice targets
@@ -21,6 +21,8 @@ import { patientCount } from '../skillsLogState.js';
 import { aiNoticeHtml, privacyLinkHtml } from './templates.js';
 import { dataHtml } from './dataView.js';
 import { daysOffHtml, attachDaysOff } from './daysOffView.js';
+import { settingsInstallHtml } from './getTheAppView.js';
+import { isAppInstalled, thisDevice } from '../installState.js';
 import { reminderHtml, attachReminder } from './reminderView.js';
 import { targetsGroupHtml } from './skillsExtrasView.js';
 import { mentorsGroupHtml, loadMentorsOnce, mentorLinks, menteeLinks } from '../mentorEvents.js';
@@ -257,7 +259,8 @@ function generalHtml(days) {
     targetsGroupHtml() +
     reminderHtml();
   const people = mentorsGroupHtml() + staffLinksHtml();
-  return `${appearanceHtml()}
+  const install = isAppInstalled() ? '' : settingsInstallHtml(thisDevice());
+  return `${install}${appearanceHtml()}
     ${settingsSectionHtml('study', 'Study', settingsCardHtml(study))}
     ${settingsSectionHtml('people', 'People', settingsCardHtml(people, 'settings-people'))}
     ${trackerGroupHtml()}${aiNoticeHtml()}${privacyLinkHtml()}`;

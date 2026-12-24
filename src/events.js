@@ -158,6 +158,7 @@ import {
 } from './views/lineSheet.js';
 import { placesOf, glideFrom } from './views/glide.js';
 import { askFirst } from './askFirst.js';
+import { getTheAppClicks } from './getTheApp.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
   UPDATE_NOW_QUESTION,
@@ -909,6 +910,7 @@ const dropDraggedPiece = (side, places) =>
 
 const clickActions = {
   ...accountClickActions,
+  ...getTheAppClicks,
   ...skillsClickActions,
   ...runCodeClickActions,
   ...customScenarioClickActions,

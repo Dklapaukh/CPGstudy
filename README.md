@@ -20,7 +20,7 @@ How each part works, one file each in `docs/`:
 
 - [Hosting](docs/hosting.md) : how the app is published, and going back
 - [Logo](docs/logo.md): the icon files, what each is for and the decisions
-- [Get the app](docs/get-the-app.md): installing it from the website; planned, not built
+- [Get the app](docs/get-the-app.md): installing it from the website, and the iPhone and iPad guide
 - [List, marking and settings](docs/list-and-settings.md) : related guidelines, Guidelines to learn, reporting a mistake
 - [Medicines quiz](docs/medicines-quiz.md)
 - [Guideline quiz](docs/guideline-quiz.md): includes Pick the guideline

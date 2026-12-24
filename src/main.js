@@ -20,7 +20,6 @@ import { attachEventListeners } from './events.js';
 import {
   route,
   showLogin,
-  showSignup,
   openDemo,
   signOut,
   refreshScreen,
@@ -37,6 +36,7 @@ import { warnWhenBoxIsFull } from './textLimit.js';
 import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
 import { loadMentorsOnce } from './mentorEvents.js';
+import { startGetTheApp, openSignupLink } from './getTheApp.js';
 import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
 import { syncDebriefs, debriefsNeedingPatient } from './debriefState.js';
 import { syncSharedJobs, waitingJobs } from './sharedJobsState.js';
@@ -76,6 +76,7 @@ function startApp() {
   setSkillsNews(() => debriefsNeedingPatient().length > 0 || waitingJobs().length > 0);
   ignoreSecondTaps(document); // first, so nothing else hears them
   attachEventListeners();
+  startGetTheApp();
   listenForPasswordToggles();
   warnWhenBoxIsFull(document);
   keepFocus(document.getElementById('app'), document.getElementById('announcer'));
@@ -150,6 +151,12 @@ function registerServiceWorker() {
 function openFirstScreen() {
   if (startWithSupabase()) return;
   restoreSession();
+  // A crewmate's sign-up link (owner, 21 Dec 2026), also on a phone that has only seen the demo.
+  if (!state.isAccount && new URLSearchParams(location.search).has(SIGNUP_QUERY)) {
+    if (state.screen === SCREEN.TRACKER) route();
+    openSignupLink();
+    return;
+  }
   if (state.screen === SCREEN.TRACKER) {
     openPhoneData();
     route();
@@ -160,12 +167,10 @@ function openFirstScreen() {
     syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log (SK-AK)
     syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
     readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
-  } else if (new URLSearchParams(location.search).has(SIGNUP_QUERY)) {
-    showSignup(); // a crewmate's sign-up link (owner, 21 Dec 2026)
   } else if (hasSignedInBefore()) {
     showLogin(takeSignInMessage());
   } else {
-    openDemo(true); // first visit: the demo tracker, with its Make an account button, on any linked screen
+    openDemo(true); // first visit: the demo tracker, with its Get the app button, on any linked screen
   }
 }
 

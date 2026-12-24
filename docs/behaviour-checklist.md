@@ -6,10 +6,14 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 
 - Sign in with an email and password; a wrong password (or an email with no account) shows the
   message and keeps the email.
-- A first visit opens the demo with Make an account; signing up offers the shift (optional, UR-O)
+- A first visit opens the demo with Get the app; signing up offers the shift (optional, UR-O)
   and opens the new account (`tests/signup.test.js`). The sign-in screen offers "Try the demo".
-  The banner reads "CPG Study"; the Google note is one line with "Why?" (UR-N); Show / Hide
+  The green top names the screen; the Google note is one line with "Why?" (UR-N); Show / Hide
   shows and hides the password (UR-P).
+- Get the app (`tests/getTheApp*.test.js`, `docs/get-the-app.md`): on Android the account, then one Install
+  button, "Installing…" and "Installed"; on an iPhone the picture guide first, also from a sign-up link;
+  shown once after signing in, never after "Not now", never in the installed app; the Settings card goes once
+  installed. By hand: a real install on Android and a computer, and every step on an iPhone and an iPad.
 - List shows 14 sections and 180 guidelines with correct counts; sections stay as left (by hand).
 - Filters (All, Incomplete, Needs review, Complete) and search; a search lists title and number
   matches first under "Best matches" (AC-D). A row found by its text shows the matching line

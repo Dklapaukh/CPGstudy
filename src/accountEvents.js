@@ -17,7 +17,6 @@ import {
   showSignup,
   leaveOpenTracker,
   loadAccount,
-  enterTracker,
   signOut,
   openDemo,
 } from './navigation.js';
@@ -53,6 +52,7 @@ import {
   submitEmailCode,
   sendNewCode,
 } from './emailCheck.js';
+import { enterAfterSignIn } from './getTheApp.js';
 import { showMentorCode, addMentor, removeMentorLink } from './mentorEvents.js';
 import {
   SCREEN,
@@ -119,11 +119,12 @@ async function openSignedInAccount(session, signup) {
   if (!(await leaveOpenTracker())) return;
   loadAccount(session.userId, name || session.name, entries);
   if (Object.keys(entries).length > 0) {
-    enterTracker(isMentoringAddress(location.hash.slice(1))); // an old Mentoring link (MS-AH)
+    // An old Mentoring link keeps its address (MS-AH).
+    enterAfterSignIn({ keepAddress: isMentoringAddress(location.hash.slice(1)) });
   } else if (signup) {
     saveRoster(signup.roster);
     saveQuizSetting('practiceLevel', signup.level);
-    enterTracker();
+    enterAfterSignIn({ isNewAccount: true });
   } else {
     showAccountDetailsStep();
   }
@@ -273,7 +274,7 @@ async function submitAccountDetails() {
   saveSession();
   saveRoster(shift.roster);
   saveQuizSetting('practiceLevel', level);
-  enterTracker();
+  enterAfterSignIn({ isNewAccount: true });
 }
 
 /* ---------- Start-up and the action lists events.js uses ---------- */

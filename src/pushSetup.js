@@ -1,34 +1,18 @@
 /*
  * Web push for the Guideline of the day reminder (feature 33, GD-C): whether this browser can
- * get reminders, the iPhone "Add to Home Screen" prompt (Safari only allows web push for an app
- * opened from the Home Screen, iOS 16.4 or later), and turning this browser's push on and off.
+ * get reminders (Safari only allows web push for an app opened from the Home Screen, iOS 16.4 or
+ * later; getting it there is feature 40, getTheApp.js), and turning this browser's push on and off.
  * The service worker (sw.js) is registered only when the reminder is turned on.
  * The pure functions take what they need and are tested without a browser.
  * Depends on constants.js.
  */
-import {
-  PUSH_PUBLIC_KEY,
-  SERVICE_WORKER_FILE,
-  INSTALL_PROMPT_CLOSED_KEY,
-  INSTALL_PROMPT_QUIET_DAYS,
-} from './constants.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { PUSH_PUBLIC_KEY, SERVICE_WORKER_FILE } from './constants.js';
 
 /* ---------- Pure ---------- */
 
 /** True on an iPhone, iPod or iPad (iPads say "Macintosh" but have a touch screen). */
 export const isAppleMobile = (userAgent, maxTouchPoints) =>
   /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
-
-/**
- * True when the "Add to Home Screen" prompt should show: an Apple phone or tablet, not opened
- * from the Home Screen, and not closed in the last 30 days (`closedAt` milliseconds, 0 never).
- */
-export function installPromptNeeded({ isApple, isHomeScreenApp, closedAt, now }) {
-  if (!isApple || isHomeScreenApp) return false;
-  return !(closedAt > 0 && now - closedAt < INSTALL_PROMPT_QUIET_DAYS * DAY_MS);
-}
 
 /** The base64url public key as the bytes push subscriptions expect. */
 export function keyBytes(base64Url) {
@@ -91,33 +75,6 @@ export const pushSupported = () =>
 export const openedFromHomeScreen = () =>
   Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
   navigator.standalone === true;
-
-/** When the install prompt was last closed on this phone, in milliseconds (0 never). */
-function promptClosedAt() {
-  try {
-    return Number(localStorage.getItem(INSTALL_PROMPT_CLOSED_KEY)) || 0;
-  } catch {
-    return 0; // storage blocked (private browsing): the prompt simply shows again
-  }
-}
-
-/** True when this phone should see the "Add to Home Screen" prompt (see installPromptNeeded). */
-export const showInstallPrompt = () =>
-  installPromptNeeded({
-    isApple: isAppleMobile(navigator.userAgent, navigator.maxTouchPoints || 0),
-    isHomeScreenApp: openedFromHomeScreen(),
-    closedAt: promptClosedAt(),
-    now: Date.now(),
-  });
-
-/** Remembers that the prompt was closed, so it stays away for 30 days. */
-export function closeInstallPrompt() {
-  try {
-    localStorage.setItem(INSTALL_PROMPT_CLOSED_KEY, String(Date.now()));
-  } catch {
-    // storage blocked: the prompt shows again next time, which does no harm
-  }
-}
 
 /**
  * Asks to show notifications and subscribes this browser to push. Returns the subscription as

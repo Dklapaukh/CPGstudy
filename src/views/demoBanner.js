@@ -1,16 +1,36 @@
 /*
- * The notice on the demo tracker, at the top of every tab (F27): nothing is kept, with the Make an
- * account button and a way in for people with an account.
- * Depends on streakState.js and constants.js.
+ * The banner on the demo tracker, at the top of every tab (F27, feature 40): "Get the app", or Make
+ * an account in the installed app and after "Not now"; a way in for people with an account; and that
+ * nothing is kept.
+ * Depends on streakState.js, installState.js, getTheAppView.js and constants.js.
  */
 import { isDemoTracker } from '../streakState.js';
+import { isAppInstalled, installRecord, thisDevice } from '../installState.js';
+import { openedFromHomeScreen } from '../pushSetup.js';
+import { appIconHtml, stepsHtml } from './getTheAppView.js';
 import { MESSAGES } from '../constants.js';
 
-/** The demo notice, or '' when an account is open. */
+/** The banner's words and main button. */
+function offerHtml() {
+  if (!isAppInstalled() && !installRecord().notNow) {
+    return `<div class="demo-banner__offer">${appIconHtml(60, true)}<div>
+        <h2>Get the app, free</h2>
+        <p>Keep your progress and study with no signal.</p></div></div>
+      <button class="button" type="button" data-action="get-the-app">Get the app</button>`;
+  }
+  const isNewApp = openedFromHomeScreen();
+  // On an iPhone this is the second half of the guide that began in Safari.
+  const steps = isNewApp && thisDevice().isApple ? stepsHtml(2) : '';
+  const title = isNewApp ? 'You’ve got the app. Now make your account' : 'Make your account, free';
+  return `${steps}<h2>${title}</h2><p>Then your progress is kept.</p>
+    <button class="button" type="button" data-action="show-signup">Make an account</button>`;
+}
+
+/** The demo banner, or '' when an account is open. */
 export function demoBannerHtml() {
   if (!isDemoTracker()) return '';
-  return `<div class="demo-banner"><p>${MESSAGES.DEMO_BANNER}</p>
-    <button class="button" data-action="show-signup">Make an account</button>
+  return `<div class="demo-banner">${offerHtml()}
     <button class="demo-banner__sign-in" type="button" data-action="switch-tracker">
-      I already have an account</button></div>`;
+      I already have an account</button></div>
+    <p class="demo-notice">${MESSAGES.DEMO_BANNER}</p>`;
 }

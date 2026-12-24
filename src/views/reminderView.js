@@ -2,7 +2,7 @@
  * The "Guideline of the day reminder" group of Settings > General, under Roster (feature 33,
  * GD-D): "Remind me during my shift", only once a roster with set shift times is chosen (GD-11);
  * the shift times it uses; "Also on days off" with the days and time (GD-23); and on an iPhone
- * outside the Home Screen app, how to add it there (GD-C). Before the phone asks for
+ * outside the Home Screen app, a button to the Get the app guide (feature 40). Before the phone asks for
  * notifications it says to tap Allow (GD-39); when they are blocked it shows where to allow them
  * for this phone (GD-40), and turns the reminder on by itself once they are (GD-41). While it turns
  * on or off the button shows a spinner and says so (GD-45); while on, the next reminder is shown
@@ -34,8 +34,6 @@ import {
   pushSupported,
   isAppleMobile,
   openedFromHomeScreen,
-  showInstallPrompt,
-  closeInstallPrompt,
   thisPermissionHelp,
   watchPermission,
 } from '../pushSetup.js';
@@ -103,7 +101,7 @@ const BLOCKED_STEPS = {
 function blockedStepsHtml(help) {
   if (!BLOCKED_STEPS[help]) return '';
   waitingForPermission = true;
-  return `<div class="install-prompt permission-steps" role="note">
+  return `<div class="permission-steps" role="note">
     <p><b>Allow notifications</b></p>${BLOCKED_STEPS[help]()}</div>`;
 }
 
@@ -224,15 +222,6 @@ function reminderSwitchHtml(roster, settings) {
     A night shift's reminder comes by 23:30 at the latest.</p>`;
 }
 
-/** How to add the app to the Home Screen on an iPhone, with Close (GD-C). */
-const installPromptHtml = () => `<div class="install-prompt" role="note">
-    <p><b>Add the app to your Home Screen</b></p>
-    <ol><li>Tap Share <span aria-hidden="true">(the square with an arrow)</span>.</li>
-    <li>Tap Add to Home Screen.</li>
-    <li>Open the app from its new icon and turn the reminder on there.</li></ol>
-    <button class="settings-switch-button" type="button" id="install-prompt-close">Close</button>
-    </div>`;
-
 /** The group's body for this roster and this phone. */
 function reminderBodyHtml() {
   const { roster } = savedDaysOff();
@@ -245,9 +234,10 @@ function reminderBodyHtml() {
   }
   const isApple = isAppleMobile(navigator.userAgent, navigator.maxTouchPoints || 0);
   if (isApple && !openedFromHomeScreen()) {
-    const prompt = showInstallPrompt() ? installPromptHtml() : '';
     return `${intro}<p class="settings-hint">On an iPhone or iPad, reminders work in the app opened
-      from your Home Screen.</p>${prompt}`;
+      from your Home Screen.</p>
+      <button class="settings-switch-button" type="button" data-action="get-the-app">Get the
+        app</button>`;
   }
   if (!pushSupported()) {
     return `${intro}<p class="settings-hint">This browser can't show reminders.</p>`;
@@ -327,9 +317,6 @@ export function attachReminder(app, redraw) {
       redraw();
     } else if (event.target.closest('#reminder-switch')) {
       switchReminder(redraw);
-    } else if (event.target.closest('#install-prompt-close')) {
-      closeInstallPrompt();
-      redraw();
     }
   });
   group.addEventListener('change', (event) => {

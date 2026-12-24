@@ -2024,7 +2024,7 @@ test('the demo has the Mentoring tab, which says mentoring needs an account (MS-
   dom.window.location.hash = '#mentoring';
   await sleep(30);
   assert.match($('.mentoring-demo-screen').textContent, /needs an account/);
-  assert.ok($('.demo-banner [data-action="show-signup"]'), 'Make an account is offered');
+  assert.ok($('.demo-banner [data-action="get-the-app"]'), 'Get the app is offered');
   assert.equal($('.tab-bar [aria-current="page"]').textContent, 'Mentoring');
   [state.label, state.isAccount] = [realLabel, wasAccount];
   saveSession();

@@ -127,7 +127,7 @@ test('a first visit opens the demo without any backend', async () => {
 });
 
 test('Make an account asks name, shift, email and password, then opens the account', async () => {
-  click($('.demo-banner [data-action="show-signup"]'));
+  click($('.demo-banner [data-action="get-the-app"]'));
   assert.ok($('[data-action="google-sign-in"]'), 'Google is offered');
   assert.equal($('#signup-shift').value, '', 'the shift starts as Skip for now (UR-O)');
   $('#signup-name').value = 'Alex';

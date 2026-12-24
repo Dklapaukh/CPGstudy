@@ -155,8 +155,7 @@ export const MESSAGES = {
   UNSENT_KEPT: 'Your unsent changes are kept on this phone until you sign in to the same account.',
   PROGRESS_NOT_LOADED:
     'You’re signed in, but your progress couldn’t load. Check your signal and try again.',
-  DEMO_BANNER:
-    'You’re trying the demo. Anything you mark is kept only until you close the app. Make your own account to keep your progress.',
+  DEMO_BANNER: 'You’re in the demo: nothing you mark is kept.',
   SAVE_FAILED: 'Could not save on this browser',
   UPDATE_AVAILABLE: 'A new version of the app is ready.',
   GUIDELINES_AVAILABLE: 'New guidelines are ready.',
@@ -564,9 +563,10 @@ export const SERVICE_WORKER_FILE = 'sw.js';
 
 // How long the Undo bar stays after a guideline's status changes (UR-D), in milliseconds.
 export const UNDO_SHOW_MS = 5000;
-// The iPhone "Add to Home Screen" prompt: once closed it stays away this long (GD-C).
-export const INSTALL_PROMPT_CLOSED_KEY = `${KEY_PREFIX}cpg-install-prompt-closed-v1`;
-export const INSTALL_PROMPT_QUIET_DAYS = 30;
+// Get the app (feature 40): what this phone has answered, and how long the Install button waits for
+// a browser that never says the app is installed.
+export const INSTALL_RECORD_KEY = `${KEY_PREFIX}cpg-install-v1`;
+export const INSTALL_WAIT_MS = 15000;
 // Shift times for the reminder (owner, 12 Dec 2026, GD-10, GD-14 to GD-16), never typed by
 // users. 4 on, 4 off and 3 on, 3 off by day of the cycle; days of the week early or late.
 export const FOUR_FOUR_SHIFT_TIMES = [

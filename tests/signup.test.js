@@ -1,5 +1,5 @@
 /*
- * A first visit opens the demo tracker, whose Make an account button makes a new account and
+ * A first visit opens the demo tracker, whose Get the app button makes a new account and
  * opens it. Runs the whole app in a simulated browser (jsdom) with a fake Supabase.
  */
 import { test, before } from 'node:test';
@@ -20,19 +20,19 @@ before(() => {
   }));
 });
 
-test('a first visit opens the demo tracker with a Make an account button', async () => {
+test('a first visit opens the demo tracker with a Get the app button', async () => {
   await import('../src/main.js');
   await sleep(50);
   assert.equal(database.requests.length, 0, 'the demo needs no backend');
   assert.ok($('.guideline-row'), 'the guideline list of the demo is showing');
-  assert.ok($('.demo-banner [data-action="show-signup"]'));
+  assert.ok($('.demo-banner [data-action="get-the-app"]'));
   assert.equal(localStorage.getItem(SIGNED_IN_BEFORE_KEY), null);
 });
 
 test('Make an account asks for a name, an optional shift, then opens the new account', async () => {
-  click($('.demo-banner [data-action="show-signup"]'));
+  click($('.demo-banner [data-action="get-the-app"]'));
   assert.ok($('#signup-name'));
-  assert.equal($('.cover h1').textContent, 'Up to Scratch', 'named as the app is (UR-N)');
+  assert.equal($('.cover h1').textContent, 'Make an account');
   assert.match($('.address-note summary').textContent, /supabase\.co address\.\s+Why\?/);
   assert.match($('.address-note p').textContent, /sign-in service/, 'Why? opens the rest');
   const toggle = $('#signup-password + .password-field__toggle');

@@ -11,6 +11,7 @@ import { startFakeBrowser, fakeAccountDatabase } from './fakeSupabaseBrowser.js'
 import { guidelineOfDayNumber } from '../src/guidelineOfDay.js';
 import {
   SIGNED_IN_BEFORE_KEY,
+  INSTALL_RECORD_KEY,
   SYNC_DELAY_AFTER_EDIT_MS,
   STORAGE_KEY,
   SCREEN,
@@ -84,7 +85,10 @@ async function usePhone(name) {
   clearTimeout(state.syncTimer);
   phones[phoneInUse] = { ...dom.window.localStorage };
   dom.window.localStorage.clear();
-  const saved = phones[name] || { [SIGNED_IN_BEFORE_KEY]: '1' };
+  const saved = phones[name] || {
+    [SIGNED_IN_BEFORE_KEY]: '1',
+    [INSTALL_RECORD_KEY]: '{"shown":true}', // Get the app has had its one showing
+  };
   Object.entries(saved).forEach(([key, value]) => dom.window.localStorage.setItem(key, value));
   Object.keys(state).forEach((key) => delete state[key]);
   Object.assign(state, structuredClone(freshState));

@@ -25,5 +25,6 @@ Owner, 24 Dec 2026, from the "Up to Scratch logo" design canvas:
 - LG-B: the rat in sunnies, front on, in the exact colours of the streak rat ("B2"), over a pencil that is a
   syringe, a tally, a heart trace, a glove, a kit bag, and rats with a book or a syringe.
 - LG-C: "we don't need the logo in the app so we don't have two rats": the top bar has the name only.
+  The one exception is the Get the app screens, which show the icon to look for (GA-F).
 - LG-D (Claude): the sunnies stay plain, with no brand's name or shape; the rat is never red (Red Rat is a New
   Zealand clothing brand).

@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { fakeToken } from './fakeToken.js';
-import { SUPABASE_URL } from '../src/constants.js';
+import { SUPABASE_URL, INSTALL_RECORD_KEY } from '../src/constants.js';
 
 /** A fetch reply with this status and JSON body (null for none). */
 export const reply = (status, body, serverTime) => ({
@@ -19,11 +19,25 @@ export const reply = (status, body, serverTime) => ({
  * Makes the page and its globals. `page` is the HTML file ('index.html', 'manager.html' or
  * 'editor.html'); `storage` is put in localStorage before the app starts; `other(address,
  * options)` may answer any request that is not to Supabase (it returns undefined to pass).
+ * The Get the app screen counts as shown already, unless `installRecord` says otherwise (feature
+ * 40); `phone` is { userAgent, maxTouchPoints, standalone } for a phone rather than a computer.
  */
-export function startFakeBrowser({ url, storage = {}, answer, page = 'index.html', other }) {
+export function startFakeBrowser({
+  url,
+  storage = {},
+  answer,
+  page = 'index.html',
+  other,
+  installRecord = { shown: true },
+  phone = {},
+}) {
   const html = readFileSync(page, 'utf8').replace(/<script[^>]*><\/script>/, '');
   const dom = new JSDOM(html, { url, pretendToBeVisual: true });
   dom.window.scrollTo = () => {};
+  dom.window.localStorage.setItem(INSTALL_RECORD_KEY, JSON.stringify(installRecord));
+  Object.entries(phone).forEach(([name, value]) =>
+    Object.defineProperty(dom.window.navigator, name, { value, configurable: true }),
+  );
   Object.entries(storage).forEach(([key, value]) => dom.window.localStorage.setItem(key, value));
   const realSetInterval = globalThis.setInterval;
   const globals = {

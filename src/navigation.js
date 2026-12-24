@@ -80,6 +80,7 @@ import {
   DEMO_TRACKER_LABEL,
   RUN_FOR_MARKER,
   SIGN_IN_MESSAGE_KEY,
+  SIGNUP_QUERY,
   SKILL_PATIENTS_KEY,
   DRAFTS_KEY,
   SHARED_OUTBOX_KEY,
@@ -92,10 +93,14 @@ import { noteScreen, openLayer, forgetLayers } from './screenTrail.js';
 
 const app = document.getElementById('app');
 
-/** Removes the # part of the address without adding a history step. */
+/**
+ * Removes the # part of the address, and a sign-up link's ?signup now it has been followed, without
+ * adding a history step.
+ */
 function clearHash() {
+  const isLink = new URLSearchParams(location.search).has(SIGNUP_QUERY);
   try {
-    history.replaceState(history.state, '', location.pathname + location.search);
+    history.replaceState(history.state, '', location.pathname + (isLink ? '' : location.search));
   } catch {
     // Some browsers refuse this (for example a sandboxed page). The address just keeps its #.
   }
@@ -117,9 +122,9 @@ export function showLogin(message, typedValue) {
 // The sign-in and Make an account screens have no address: a layer over the open tracker (the demo).
 export const SIGN_IN_LAYER = 'sign-in';
 
-/** Shows sign-in or Make an account over the open tracker, so Back returns to it. */
-export function showOverTracker(show) {
-  if (state.trackerKey) openLayer(SIGN_IN_LAYER, returnToTracker);
+/** Shows sign-in, Make an account or Get the app over the open tracker; Back calls `goBack`. */
+export function showOverTracker(show, goBack = returnToTracker) {
+  if (state.trackerKey) openLayer(SIGN_IN_LAYER, goBack);
   show();
 }
 
@@ -130,6 +135,13 @@ export function returnToTracker() {
   clearHash();
   route();
   syncNow(); // edits made before switching were paused while the sign-in screen showed
+}
+
+/** Goes back from the Get the app screen to the screen it was opened from (Settings). */
+export function returnToScreen() {
+  state.screen = SCREEN.TRACKER;
+  route();
+  syncNow();
 }
 
 /**

@@ -91,7 +91,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 37   | New design direction (8.6): prototypes, then one look for everything outside the guidelines, with moving navigation and answers | Look chosen for Guidelines, Activities and the Medicines quiz 22 Dec 2026 (DD-O to DD-R); Phase 2 (the guideline's line) on `dev`, accepted 23 Dec 2026 (DD-T, DD-U); Phase 3 (push the land up) on `dev` with the owner's notes built (DD-Z to DD-AB), waiting for the owner on the preview (8.4 item 47) |
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-J, `docs/draw-up.md`); owner's notes built 23 Dec, waiting for the owner on the preview (8.4 item 44) |
 | 39   | New name, "Up to Scratch" (study and skills for paramedics), and a new logo; the rest of the look stays (HO-D, HO-E), `docs/logo.md` | Both on `dev` 24 Dec 2026: the logo is the rat in sunnies, front on, in the streak rat's colours, and is not used inside the app (LG-A to LG-D); both go out with the release (8.4 item 57) |
-| 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Planned 24 Dec 2026; next, before the release (section 13) |
+| 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Built on `dev` 24 Dec 2026 (GA-A to GA-I), waiting for the owner on the preview (8.4 items 60 and 61) |
 
 ### 8.2 Decisions
 
@@ -173,6 +173,17 @@ says it is done.
     the consult is for dissociation to traction the femur", which the scenario line now says. On `dev` (DU-L to DU-N, Z28).
 56. Before the move, tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
     down any patient details you logged on the preview, as they stay on the old address.
+
+60. Get the app (feature 40), on https://preview.uptoscratch.org.nz. (a) On a computer, in Chrome or Edge: sign out
+    in Settings if you are signed in, then sign in. "Get the app" shows once: click
+    Install, then Install again. It opens in a window of its own; in the browser, Settings no longer has the Install card.
+    (If it shows menu steps, wait half a minute on the page: the button takes their place.) (b) On your phone, in Chrome:
+    the demo's green banner, sign-in and Make an account look right, in light and dark. Leave the installed preview where
+    it is (the warning in item 37). Say "release" when happy, or what to change.
+61. When you can borrow an iPhone, or have a trusted person with one (an iPad too if possible): send them
+    https://preview.uptoscratch.org.nz/?signup and ask: (a) do the pictures match what they see at each step; which
+    iPhone and iOS version; (b) does the new icon open "You've got the app. Now make your account"; (c) does Continue with
+    Google work from there. The release can go ahead without this, but iPhone users are then the first to test it.
 
 57. The new logo (`docs/logo.md`), before the release: (a) open the preview in a computer's browser: its tab shows the rat in
     sunnies. (b) If you can, add the preview to the Home Screen of a phone that has never had it: the rat in sunnies, with
@@ -899,7 +910,8 @@ private, at `uptoscratch.org.nz` with the new name and logo (feature 39), and ch
 **Changed (owner, 24 Dec 2026):** "Get the app" (feature 40), a redesign of the demo and sign-in so they lead people to
 install, comes before (4), the release. Email confirmation (item 58) comes after the release, then Microsoft sign-in is
 tried again (SB-Q). The release is a quiet one: tell only the regular user, and share widely once "Confirm email" (SEC-B)
-and database backups are sorted (owner, 24 Dec 2026, GA-D). The design of feature 40 is with the owner for an OK.
+and database backups are sorted (owner, 24 Dec 2026, GA-D). Feature 40 is built on `dev`, waiting for the owner on the
+preview (8.4 items 60 and 61); then the release.
 
 1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
    recorded at the release.

@@ -36,8 +36,8 @@ before(async () => {
 test('F27: the demo notice is on every tab, and the demo never says "Saved"', async () => {
   for (const hash of ['', '#activities', '#skills', '#mentoring']) {
     await open(hash);
-    assert.match($('.demo-banner').textContent, /trying the demo/, `on ${hash || 'Guidelines'}`);
-    assert.equal(doc.querySelectorAll('[data-action="show-signup"]').length, 1, 'offered once');
+    assert.match($('.demo-notice').textContent, /in the demo/, `on ${hash || 'Guidelines'}`);
+    assert.equal(doc.querySelectorAll('[data-action="get-the-app"]').length, 1, 'offered once');
   }
   const { updateSyncStatus } = await import('../src/sync.js');
   await open('#medicine-test');
