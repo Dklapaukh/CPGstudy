@@ -35,7 +35,7 @@ import { skillsPageOf, isSkillsShowing } from './views/skillsHomeView.js';
 import { startDraft, forgetEmptiedPatients } from './skillsLogState.js';
 import { keepDrafts, restoreDrafts } from './keptDrafts.js';
 import { askToKeepStorage, keepOnPhone, keptObject } from './phoneStorage.js';
-import { syncSkillChecks, openDebriefScreen } from './skillsEvents.js';
+import { syncSkillChecks, openDebriefScreen, openEntrySaved } from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
 import { renderQuizScreen } from './views/quizView.js';
@@ -75,6 +75,7 @@ import {
   ACTIVITIES_HASH,
   SKILLS_HASH,
   SKILL_LOG_HASH,
+  SKILL_SAVED_HASH,
   SKILLS_DEBRIEF_HASH,
   TAB,
   DEMO_TRACKER_LABEL,
@@ -278,6 +279,8 @@ export function route() {
     // A form opened by its address alone (a reload, a shared link) starts a new entry.
     if (!state.skillDraft) startDraft();
     renderSkillForm();
+  } else if (id === SKILL_SAVED_HASH) {
+    openEntrySaved(); // "Entry saved", in the form's place (SK-BV)
   } else if (id === QUEUE_HASH) {
     renderQueueScreen();
   } else if (id === QUIZ_HASH) {

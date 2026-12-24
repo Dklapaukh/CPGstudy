@@ -14,6 +14,7 @@ import {
   packPeople,
   peopleFrom,
   peopleForForm,
+  partsInWords,
 } from '../src/skillPeople.js';
 
 const KIM = { id: 'user-kim', name: 'Kim' };
@@ -122,4 +123,19 @@ test('someone without an account is kept by name only', () => {
   assert.equal(hasAccount(priya), false);
   assert.equal(hasAccount(KIM), true);
   assert.equal(peopleFrom([priya, priya, KIM]).length, 2, 'each person once');
+});
+
+test('who did a skill in words, for "Entry saved" (SK-BV)', () => {
+  const nameOf = (id) => ({ dana: 'Dana', sam: 'Sam' })[id];
+  const item = {
+    doers: [
+      { who: ME, by: 'dana', attempts: 1, success: true },
+      { who: 'sam', by: ME, attempts: 2, success: false },
+    ],
+    witnesses: ['dana'],
+  };
+  assert.equal(
+    partsInWords(item, nameOf),
+    'You did it, supervised by Dana. Sam did it, supervised by you (2 attempts, not successful). Dana witnessed it',
+  );
 });

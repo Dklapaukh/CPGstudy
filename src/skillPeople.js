@@ -143,6 +143,29 @@ export function renamePeople({ doers, witnesses }, rename) {
 export const supervisedByYou = (skills) =>
   skills.filter((skill) => skill.doers.some((doer) => doer.by === ME));
 
+/** " (2 attempts, not successful)" for anything but one good attempt, else ''. */
+function resultInWords({ attempts, success }) {
+  const parts = [attempts > 1 ? `${attempts} attempts` : '', success ? '' : 'not successful'];
+  const said = parts.filter(Boolean).join(', ');
+  return said ? ` (${said})` : '';
+}
+
+/**
+ * Who did a skill in words, for the "Entry saved" screen (SK-BV): "You did it, supervised by Dana".
+ * `nameOf` gives a person's name by id; you are "You", or "you" inside a sentence.
+ */
+export function partsInWords({ doers, witnesses }, nameOf) {
+  const starts = (who) => (who === ME ? 'You' : nameOf(who));
+  const inside = (who) => (who === ME ? 'you' : nameOf(who));
+  return [
+    ...doers.map((doer) => {
+      const by = doer.by ? `, supervised by ${inside(doer.by)}` : '';
+      return `${starts(doer.who)} did it${by}${resultInWords(doer)}`;
+    }),
+    ...witnesses.map((who) => `${starts(who)} witnessed it`),
+  ].join('. ');
+}
+
 /* ---------- Saved entries ---------- */
 
 /** A skill's people as an entry keeps them: places in [you, ...people]. */

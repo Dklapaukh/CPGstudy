@@ -260,8 +260,8 @@ async function addToOthersLearn(draft, ids) {
  * Saves the debrief (SK-AK): to the pair's mentoring space when anything shared changed (or to
  * confirm it, for a mentor), then to this person's log, with their patient details on this phone;
  * its new guidelines to learn go into both people's Learn next (SK-AL, AC-H). A mentor's save
- * confirms it; a mentee's change waits for the mentor again. Resolves the number of guidelines
- * this person's Learn next had no room for; rejects when the database could not be reached.
+ * confirms it; a mentee's change waits for the mentor again. Resolves
+ * { entryId, missed } (how many guidelines Learn next had no room for); rejects when the database could not be reached.
  */
 export async function saveDebrief() {
   const draft = state.skillDraft;
@@ -291,7 +291,7 @@ export async function saveDebrief() {
   await addToOthersLearn(draft, newLearnIds(draft));
   const missed = addNewToLearn(draft);
   if (state.skillDraft === draft) state.skillDraft = null; // another may be open by now (T11)
-  return missed;
+  return { entryId, missed };
 }
 
 /** Deletes the open debrief for both people, and this person's entry made from it. */

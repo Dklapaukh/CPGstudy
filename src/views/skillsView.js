@@ -35,6 +35,7 @@ import {
   learnGuidelineIds,
   draftHasContent,
   debriefNotesWritten,
+  hasUnfinishedDraft,
 } from '../skillsLogState.js';
 import { tabBarHtml, settingsLinkHtml } from './tabBar.js';
 import { quizIconHtml, studyOnlyHtml } from './templates.js';
@@ -705,7 +706,7 @@ function medicinesSectionHtml(draft) {
   return sectionHtml(
     'skills-form-meds',
     iconLabelHtml('capsule', 'Medicines'),
-    '',
+    draft.meds.length ? `${draft.meds.length} chosen` : '',
     `${items ? `<ul class="skills-items">${items}</ul>` : ''}${find}`,
   );
 }
@@ -925,8 +926,8 @@ function patientHtml(draft) {
       : '';
   return sectionHtml(
     'skills-form-patient',
-    'Patient · stays on this phone',
-    'Optional',
+    'Patient',
+    'Optional, stays on this phone',
     `${patientBarHtml('Age', AGE_BANDS, 'ageBand', patient.ageBand)}${childBands}
     ${patientBarHtml('Sex', SEXES, 'sex', patient.sex)}
     <div class="skills-line skills-line--field">${fieldHtml(
@@ -1057,9 +1058,28 @@ function debriefCheckHtml(draft) {
     : '';
 }
 
-/** Save, pinned to the foot of the screen while the form scrolls (SK-AO). */
+/** What the entry holds, for the line above Save: "2 skills, 1 medicine", or its lesser parts. */
+function heldText(draft) {
+  const count = (list, one) => (list.length ? plural(list.length, one) : '');
+  const main = [count(draft.skills, 'skill'), count(draft.meds, 'medicine')].filter(Boolean);
+  if (main.length) return main.join(', ');
+  const used = count(linkedGuidelineIds(draft), 'guideline');
+  if (used) return used;
+  return learnGuidelineIds(draft).length ? 'guidelines to learn' : 'debrief notes';
+}
+
+/** The line above Save (SK-BV): whether anything is still to be saved, and what. */
+export function saveStatusText(draft) {
+  const isSaved = draft.entryId || (draft.debrief && draft.debrief.item);
+  if (isSaved) return hasUnfinishedDraft() ? 'Your changes are not saved yet' : 'No changes yet';
+  if (draftHasContent(draft)) return `Not saved yet: ${heldText(draft)}`;
+  const isJob = draft.type === ENTRY_TYPE.JOB;
+  return `Not saved yet. Add a skill, ${isJob ? 'medicine, guideline or debrief' : 'medicine or guideline'} first.`;
+}
+
+/** Save, pinned to the foot of the screen while the form scrolls (SK-AO), under what is not saved. */
 const saveBarHtml = (draft, label) =>
-  `<div class="skills-save-bar"><button class="skills-save" type="button" data-action="skills-save"
+  `<div class="skills-save-bar"><p class="skills-save-status">${escapeHtml(saveStatusText(draft))}</p><button class="skills-save" type="button" data-action="skills-save"
     ${draftHasContent(draft) ? '' : 'aria-disabled="true"'}>${label}</button></div>`;
 
 /** An error from saving, read out at once. */
@@ -1095,6 +1115,26 @@ function footerHtml(draft) {
 }
 
 /**
+ * The form's own clay header (SK-BV): its title and Close, which stay at the top, over the type
+ * switch, which scrolls away; the title then says the type instead (styles/app.css).
+ */
+function formHeaderHtml(draft) {
+  const isDebrief = openedAsDebrief(draft);
+  const title = isDebrief
+    ? `Debrief with ${escapeHtml(draft.debrief.otherName)}`
+    : `${draft.entryId ? 'Edit entry' : 'New entry'}<span class="log-header__type"> · ${
+        ENTRY_TYPE_NAMES[draft.type].tab
+      }</span>`;
+  const closesTo =
+    isDebrief && draft.debrief.from === 'mentoring' ? '#mentoring/debriefs' : `#${SKILLS_HASH}`;
+  const types = isDebrief
+    ? ''
+    : `<div class="skills-screen log-header__types">${typeSwitchHtml(draft)}</div>`;
+  return `<header class="log-header"><h1 class="skills-form__title">${title}</h1><a
+    class="log-header__close" href="${closesTo}" data-goes-back>Close</a></header>${types}`;
+}
+
+/**
  * Draws the entry form for state.skillDraft. There is one form: a mentoring debrief is this Job
  * form with its debrief section open and shared, so a change here shows in both (SK-AS).
  */
@@ -1108,17 +1148,9 @@ export function renderSkillForm() {
     app.innerHTML = pickerPageHtml(draft);
     return;
   }
-  const isDebrief = openedAsDebrief(draft);
-  let title = draft.entryId ? 'Edit entry' : 'Log an entry';
-  if (isDebrief) title = `Debrief with ${escapeHtml(draft.debrief.otherName)}`;
-  const back =
-    isDebrief && draft.debrief.from === 'mentoring'
-      ? '<a class="back-link" href="#mentoring/debriefs">‹ Mentoring</a>'
-      : `<a class="back-link" href="#${SKILLS_HASH}">‹ Skills</a>`;
-  app.innerHTML = `${back}
+  app.innerHTML = `${formHeaderHtml(draft)}
     <main class="page-padding skills-screen skills-form skills-log-form">
-    <h1 class="skills-form__title">${title}</h1>${state.isAccount ? '' : DEMO_NOTE}
-    ${isDebrief ? '' : typeSwitchHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
+    ${state.isAccount ? '' : DEMO_NOTE}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
     ${skillsSectionHtml(draft)}${medicinesSectionHtml(draft)}${guidelinesSectionHtml(draft)}
     ${simulationHtml(draft)}${debriefNotesHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${footerHtml(draft)}</main>`;
 }

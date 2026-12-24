@@ -182,12 +182,13 @@ test('the mentee adds their patient details on the phone; nothing shared changes
   await tap($('[data-action="skills-patient"][data-field="ageBand"][data-value="65-plus"]'));
   const writesBefore = itemRequests.filter((request) => request.method !== 'GET').length;
   await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   assert.equal(
     itemRequests.filter((request) => request.method !== 'GET').length,
     writesBefore,
     'only the patient changed, so the debrief stays confirmed',
   );
-  assert.match($('.skills-message').textContent, /Saved/);
+  assert.ok($('.skills-home'), 'Done goes back to Skills');
   assert.equal($('.skills-debrief-ask'), null, 'asked no more');
   const onPhone = JSON.parse(localStorage.getItem(SKILL_PATIENTS_KEY))[KIM.userId];
   assert.equal(onPhone[debriefEntryId(OLD_ID)].ageBand, '65-plus');
@@ -217,6 +218,7 @@ test('a new debrief from Mentoring: done by either, saved once for both, waits f
   await tap($('[data-action="skills-guidelines-open"]'));
   await tap($('[data-action="skills-learn-toggle"][data-guideline="cpg-3-14"]'));
   await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   assert.deepEqual(
     learnRequests,
     [{ person: DANA, guideline_ids: ['cpg-3-14'] }],
@@ -304,6 +306,7 @@ test('a mentor saving a mentee’s debrief confirms it, with nothing else change
   assert.deepEqual(pressed('[data-action="skills-crew"]'), ['Offsider'], 'Sam was on care');
   assert.match($('.skills-check').textContent, /Saving confirms/);
   await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   const patched = itemRequests.findLast((request) => request.method === 'PATCH');
   assert.equal(patched.body.done, true);
   assert.equal(items.find((item) => item.id === 'sam-debrief').updated_by, KIM.userId);
@@ -351,13 +354,18 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   await tap($('[data-action="skills-debriefing"]'), 60);
   assert.equal($('[data-skills-text="debrief-note"]').value, 'Fall at home');
   await tap($('[data-action="skills-save"]'), 80);
+  assert.match(
+    $('.log-saved').textContent,
+    /It’s in Dana’s Skills and in Mentoring › Debriefs too/,
+  );
+  await tap($('[data-action="skills-saved-done"]'), 60);
   const posted = itemRequests.findLast((request) => request.method === 'POST').body;
   assert.equal(posted.kind, 'debrief');
   assert.equal(posted.mentor_id, DANA);
   assert.deepEqual(posted.body.notes, [{ heading: 'What happened', text: 'Fall at home' }]);
   assert.equal(posted.body.log.notes, 'Good handover', 'Additional notes are kept beside it');
   assert.deepEqual(shareRequests, [], 'straight into both logs, not offered as well');
-  assert.match($('.skills-message').textContent, /Saved/, 'back on the Skills home');
+  assert.ok($('.skills-home'), 'back on the Skills home');
   assert.match($('.skills-entry').textContent, /Debrief with Dana/);
 });
 
@@ -404,7 +412,7 @@ test('removing the mentor deletes the debriefs, but the jobs stay whole in Skill
     'every job is still there but the one deleted before',
   );
   await tap(old, 60);
-  assert.equal($('.skills-form__title').textContent, 'Edit entry');
+  assert.equal($('.skills-form__title').textContent, 'Edit entry · Job');
   assert.deepEqual(parts(), [
     'Did it, supervised by Dana',
     'Supervising',
@@ -418,5 +426,6 @@ test('removing the mentor deletes the debriefs, but the jobs stay whole in Skill
     'the patient details are still on this phone',
   );
   await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   assert.deepEqual(shareRequests, [], 'never offered to Dana again');
 });

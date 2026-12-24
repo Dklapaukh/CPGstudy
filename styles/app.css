@@ -6891,11 +6891,6 @@ section > .skills-small-button,
   gap: 0;
   padding-bottom: 0;
 }
-.skills-log-form .skills-form__title {
-  margin: 0.8rem 0 1rem;
-  font-size: 1.6rem;
-  letter-spacing: -0.01em;
-}
 .skills-log-form > .skills-note,
 .skills-log-form > .skills-from-scenario {
   margin-top: 0.75rem;
@@ -7486,6 +7481,12 @@ body:has(.skills-screen) {
   /* Clay, the slate's complement (SK-AS): the sections' edge, and the names of what was chosen. */
   --skills-edge: #dcc0a8;
   --skills-chosen: #8a4b22;
+  /* The log form (SK-BV): its page, its header, the track behind a bar's parts, and Save waiting. */
+  --log-page: #f7f2ed;
+  --log-header: #8a4b22;
+  --log-header-track: #6b3817;
+  --log-waiting: #e3d3c5;
+  --log-waiting-text: #5a3a22;
 }
 :root[data-theme='dark'] {
   --skills-page: #111418;
@@ -7496,6 +7497,11 @@ body:has(.skills-screen) {
   --skills-header: #23384f;
   --skills-edge: #6a5141;
   --skills-chosen: #e2b593;
+  --log-page: #15110e;
+  --log-header: #6b3d20;
+  --log-header-track: #4a2913;
+  --log-waiting: #3d3027;
+  --log-waiting-text: #e2cdbb;
 }
 .skills-screen {
   background: var(--skills-page);
@@ -7577,13 +7583,279 @@ body:has(.skills-screen) {
   font-weight: 650;
   letter-spacing: -0.01em;
 }
-/* The form's sections have a clay edge, and a chosen skill's or medicine's name is clay (SK-AS). */
+
+/* ---------- The log form, its search pages and "Entry saved" (SK-BV) ---------- */
+/* Clay all through, so writing an entry never looks like the slate tracker behind it. The colour
+   tokens are set again, as the tracker does (SK-AP); white on the clay is 6.9:1. */
+.skills-screen:is(.skills-log-form, .skills-skill-page, .log-header__types, .log-saved) {
+  background: var(--log-page);
+  --colour-background: var(--log-page);
+  --colour-green: var(--log-header);
+  --colour-green-soft: #f3e6da;
+  --colour-accent-text: var(--skills-chosen);
+  --colour-line: #efe2d6;
+  --colour-control: #efe2d6;
+  --pill-border: var(--skills-edge);
+  --skills-band: var(--log-header);
+  --skills-rule: #b9a595;
+}
+:root[data-theme='dark']
+  .skills-screen:is(.skills-log-form, .skills-skill-page, .log-header__types, .log-saved) {
+  --colour-background: var(--log-page);
+  --colour-surface: #211a15;
+  --colour-green: var(--log-header);
+  --colour-green-soft: #3a291d;
+  --colour-accent-text: var(--skills-chosen);
+  --colour-line: #3d3027;
+  --colour-control: #3d3027;
+  --pill-border: var(--skills-edge);
+  --skills-rule: #6a5141;
+}
+body:has(.skills-log-form, .skills-skill-page, .log-saved) {
+  background: var(--log-page);
+}
+#app:has(.skills-skill-page) .back-link {
+  background: var(--log-header);
+}
+.log-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: calc(0.4rem + env(safe-area-inset-top, 0px)) 1rem 0.4rem;
+  background: var(--log-header);
+  color: #fff;
+}
+.log-header .skills-form__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.log-header__close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.log-header__close:focus-visible {
+  outline: 2px solid #fff;
+}
+/* The title says the type once the switch under it has scrolled away. A browser that can't tie an
+   animation to the scroll keeps the plain title. */
+.log-header__type {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .log-header__type {
+    display: inline;
+    opacity: 0;
+    animation: log-type-shown linear both;
+    animation-timeline: scroll(root);
+    animation-range: 30px 70px;
+  }
+  .log-header .skills-form__title {
+    animation: log-title-smaller linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 70px;
+  }
+}
+@keyframes log-type-shown {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes log-title-smaller {
+  to {
+    font-size: 1.15rem;
+  }
+}
+.skills-screen.log-header__types {
+  padding: 0.25rem 1rem 1.1rem;
+  background: var(--log-header);
+}
+.log-header__types .skills-types {
+  padding: 3px;
+  background: var(--log-header-track);
+}
+.log-header__types .skills-type {
+  color: #fff;
+  font-size: 0.95rem;
+}
+.log-header__types .skills-type[aria-pressed='true'],
+:root[data-theme='dark'] .log-header__types .skills-type[aria-pressed='true'] {
+  color: #8a4b22;
+}
+.skills-screen.log-header__types [data-bar]::before,
+:root[data-theme='dark'] .skills-screen.log-header__types [data-bar]::before {
+  background: #fff;
+}
+/* A section: its name in clay over a white panel, with no band. */
 .skills-log-form .skills-section {
-  border-color: var(--skills-edge);
+  margin-top: 1.35rem;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
 }
-.skills-log-form .skills-item .skills-item__top b {
+.skills-screen.skills-log-form .skills-label {
+  padding: 0 0 0.5rem;
+  background: none;
   color: var(--skills-chosen);
+  font-size: 1.06rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
+.skills-screen.skills-log-form .skills-label small {
+  color: var(--colour-muted);
+  font-size: 0.875rem;
+}
+.skills-log-form .skills-panel {
+  border: 1px solid var(--skills-edge);
+  border-radius: 4px;
+  overflow: clip;
+}
+/* The save bar: white, with what is not saved yet over the button. */
+.skills-screen .skills-save-bar {
+  border-top-color: var(--skills-edge);
+  background: var(--colour-surface);
+  backdrop-filter: none;
+}
+.skills-save-status {
+  margin: 0 0 0.5rem;
+  color: var(--colour-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.skills-screen .skills-save[aria-disabled='true'] {
+  background: var(--log-waiting);
+  color: var(--log-waiting-text);
+  opacity: 1;
+}
+/* "Entry saved": a whole screen of its own, so a save is never in doubt. */
+.skills-screen.log-saved {
+  gap: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+}
+.log-saved__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  padding: calc(3.5rem + env(safe-area-inset-top, 0px)) 1.5rem 2.25rem;
+  background: var(--log-header);
+  color: #fff;
+  text-align: center;
+}
+.log-saved__header h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+.log-saved__header p {
+  margin: 0;
+  font-size: 1.06rem;
+}
+.log-saved__tick {
+  width: 88px;
+  height: 88px;
+}
+.log-saved__tick circle {
+  fill: #fff;
+}
+.log-saved__tick path {
+  fill: none;
+  stroke: #8a4b22;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  animation: log-tick-drawn var(--motion-settle) var(--motion-ease) both;
+}
+@keyframes log-tick-drawn {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
+.log-saved__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.5rem 1rem;
+}
+.log-saved__body p {
+  margin: 0;
+  line-height: 1.4;
+}
+.log-saved__summary {
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--skills-edge);
+  border-radius: 4px;
+  background: var(--colour-surface);
+}
+.log-saved__summary:empty {
+  display: none;
+}
+.log-saved__group {
+  padding: 0.85rem 0;
+}
+.log-saved__group + .log-saved__group {
+  border-top: 1px solid var(--colour-line);
+}
+.log-saved__group h2 {
+  margin: 0 0 0.35rem;
+  color: var(--skills-chosen);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.log-saved__group ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.log-saved__group small {
+  display: block;
+  color: var(--colour-muted);
+  font-size: 1rem;
+}
+.log-saved .skills-small-button {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  border: 1px solid var(--skills-chosen);
+  background: var(--colour-surface);
+  color: var(--skills-chosen);
+  font-size: 1rem;
+}
+.log-saved__change {
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: var(--skills-chosen);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.log-saved .skills-save-bar {
+  margin: 0;
+}
+
 /* A search box straight on the page is a white field, so it stands out from it. */
 .skills-screen .picker-search {
   border: 1px solid var(--skills-rule);

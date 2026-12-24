@@ -86,5 +86,5 @@ test('saving an entry asks too; what was typed waits for the account', async () 
   await open('skills-log');
   assert.match($('.skills-log-form').textContent, /IV cannulation/);
   await tap('[data-action="skills-save"]');
-  assert.match($('.skills-message').textContent, /Saved/);
+  assert.match($('.log-saved h1').textContent, /Entry saved/);
 });

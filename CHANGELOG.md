@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The log form has its own clay colour and header, says what is not saved yet, and ends on an "Entry saved" screen (SK-BV).
 - 2026-12-25: The demo asks for an account to save a log entry or use Learn next; reading, quizzes and scenarios stay open (GA-L).
 - 2026-12-25: Removing a mentor or mentee deletes their debriefs, but the jobs stay whole in Skills and open as usual (SK-BU).
   Verbal scenarios starts with who you are running it for: you, a mentee or someone else's code (CS-H).

@@ -35,6 +35,10 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** True when the search text is a whole email address, so it can be looked up exactly. */
 export const isEmailAddress = (text) => EMAIL.test(String(text).trim());
 
+/** Names as a sentence has them: "Kim", "Kim and Sam", "Kim, Sam and Jo". */
+export const namesInWords = (names) =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+
 /** A short code for a person's id, so an offer's id stays under the database's 40 letters. */
 const codeOf = (id) =>
   [...id]

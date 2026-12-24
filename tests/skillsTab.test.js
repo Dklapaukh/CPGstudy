@@ -142,6 +142,7 @@ test('a Job puts the patient first, each patient field on one row (SK-AF)', asyn
 });
 
 test('saving with nothing chosen asks for a skill, medicine or guideline first', async () => {
+  assert.match($('.skills-save-status').textContent, /Not saved yet\. Add a skill/);
   await tap($('[data-action="skills-save"]'));
   assert.match($('.skills-message--error').textContent, /Add a skill/);
 });
@@ -317,8 +318,22 @@ test('saving uploads the skills and medicines but keeps the patient on the phone
   );
   typeInto($('[data-skills-text="lesson"]'), 'Pre-draw the adrenaline');
   await tap($('[data-action="skills-save"]'));
-  assert.ok($('.skills-screen'));
-  assert.match($('.skills-message').textContent, /Saved/);
+  const savedScreen = $('.log-saved').textContent;
+  assert.match(savedScreen, /Entry saved\s*Job, .*It’s in your Skills\./, 'said in full (SK-BV)');
+  assert.match(savedScreen, /IO accessYou did it \(2 attempts/);
+  assert.match(savedScreen, /Anaphylaxis/);
+  assert.match(savedScreen, /2 for Learn next/);
+  assert.ok($('[data-action="skills-check"]'), 'a mentor can be asked straight away');
+  await tap($('[data-action="skills-saved-change"]'));
+  assert.match($('.log-header h1').textContent, /Edit entry · Job/);
+  assert.equal($('.skills-save-status').textContent, 'No changes yet');
+  const lesson = $('[data-skills-text="lesson"]');
+  typeInto(lesson, 'Pre-draw');
+  assert.equal($('.skills-save-status').textContent, 'Your changes are not saved yet');
+  typeInto(lesson, 'Pre-draw the adrenaline');
+  await tap($('[data-action="skills-save"]'));
+  await tap($('[data-action="skills-saved-done"]'), 60);
+  assert.ok($('.skills-home'), 'Done goes to the Skills home, not back to the form');
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 150);
   const [id] = Object.keys(stored).filter((key) => key.startsWith(SKILL_LOG_ENTRY_PREFIX));
   assert.ok(id, 'the entry reached the database');
@@ -420,7 +435,8 @@ test('a finished scenario offers a prefilled Scenario entry, talked through (SK-
   assert.deepEqual(linked, ['#cpg-4-11', '#cpg-1-17', '#cpg-1-9']);
   assert.equal($('.skills-patient'), null, 'no patient for a scenario');
   await tap($('[data-action="skills-save"]'));
-  await sleep(30);
+  assert.match($('.log-saved').textContent, /SplintingTalked through/);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   assert.ok($('#scenario-what-next'), 'back on the scenario’s What next (SK-AF)');
   assert.match($('.scenario-logged').textContent, /Logged in Skills/);
   assert.equal($('[data-action="skills-from-scenario"]'), null, 'logged once');
@@ -493,6 +509,7 @@ test('several people on a job: who did each skill, their one supervisor, witness
   );
   choose(part(1, 'me'), 'witnessed');
   await tap($('[data-action="skills-save"]'));
+  await tap($('[data-action="skills-saved-done"]'), 60);
   await sleep(SYNC_DELAY_AFTER_EDIT_MS + 150);
   const saved = Object.entries(stored)
     .filter(([key, row]) => key.startsWith(SKILL_LOG_ENTRY_PREFIX) && row.n.includes('Priya'))
@@ -534,9 +551,9 @@ test('Back closes a search page, then the form (NV-R)', async () => {
   assert.ok($('.skills-skill-page'));
   await back();
   assert.ok($('.skills-log-form'), 'back on the form');
-  await tap($('.back-link'));
+  await tap($('.log-header__close'));
   await sleep(40);
-  assert.ok($('.skills-home'), '‹ Skills goes back too');
+  assert.ok($('.skills-home'), 'Close goes back too');
 });
 
 test('text that may identify someone is asked about before saving (SK-AD)', async () => {
@@ -749,6 +766,7 @@ test('a Simulation can say who supervised each skill (SK-BI)', async () => {
   await sleep(30);
   assert.equal(withText('option[selected]', 'Supervising').textContent, 'Supervising');
   await tap($('[data-action="skills-save"]'));
+  await tap($('[data-action="skills-saved-done"]'), 60);
   const [saved] = Object.entries(state.entries)
     .filter(([id]) => id.startsWith(SKILL_LOG_ENTRY_PREFIX))
     .map(([, entry]) => (entry.n ? JSON.parse(entry.n) : {}))

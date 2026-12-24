@@ -47,7 +47,15 @@ checks and debriefs in `tests/mentoring.test.js`.
 ## The form (design A, SK-Q3)
 
 Everything on one screen, `#skills-log`; the tab bar is hidden while it is open (an unfinished
-entry is kept, and the Skills home offers "Finish the entry you started").
+entry is kept, and the Skills home offers "Finish the entry you started"). It is clay all through, its
+search pages too, so it never looks like the slate tracker (SK-BV): a header with "New entry" and Close
+that stays at the top, over the type switch; once that has scrolled away the title reads "New entry · Job".
+Each section is its name in clay over a white panel. The bar at the foot says what is not saved yet
+("Not saved yet: 2 skills, 1 medicine"; on a saved entry "No changes yet" or "Your changes are not saved yet").
+
+Saving shows **"Entry saved"** in the form's place (`#skills-saved`, `src/views/skillsSavedView.js`): a tick, what
+was saved and who did each skill, who will be asked to add it, "Ask your mentor to confirm", "Change this entry" and Done.
+Done goes where the form was opened from: Skills, Mentoring › Debriefs or the scenario's What next.
 
 - A Job · Simulation · Verbal scenario switch; the form shows only the fields the type needs
   (SK-A; "Verbal scenario" since SK-AM).
@@ -93,7 +101,7 @@ entry is kept, and the Skills home offers "Finish the entry you started").
   already put them in Learn next).
 - **Where** (Simulation, optional): Station training, Course or CPD day, and Assessor or mentor (a yes or no kept
   with the entry that nothing else reads; plan 8.3).
-- **Patient · stays on this phone** (Job, optional; first on the form, SK-AF): each choice is
+- **Patient** ("Optional, stays on this phone"; Job, optional; first on the form, SK-AF): each choice is
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
   7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
   or working impression (one outlined box, "Working impression", SK-AQ), status at scene 0 to 4, outcome (SK-M; an in-line list like How, SK-AS), status at hospital only after
@@ -110,7 +118,7 @@ entry is kept, and the Skills home offers "Finish the entry you started").
 - Every typed note is the same outlined box ("Add note" for a skill, a medicine or a guideline);
   rows that open a list (How, Outcome) have no box and a chevron, so the two are not confused.
   Switches slide when tapped, both ways, and the raised part of every bar (type, role, age, sex, status, done by) slides to the new choice, fading in when nothing was chosen (the form is drawn afresh, so each control that changed is drawn as it was, then moved, `slideControls` in `src/skillsEvents.js`).
-- Section titles have no numbers; each section has a thin clay edge, and a chosen skill's or medicine's name is clay, the slate's complement (`--skills-edge`, `--skills-chosen`; SK-AS).
+- Section titles have no numbers; each panel has a thin clay edge (`--skills-edge`; SK-AS, SK-BV).
 - The footer: "No names, NHI, addresses or dates of birth." (R12 reversed for this form only),
   Save entry, and Delete entry for a saved one (asked first).
 
@@ -646,4 +654,8 @@ sections folded, with a count; a search, Learn next and the current choice's sec
   skills". Each person's entry now holds the whole job (who did and supervised what, the notes under their headings, the
   other's name); when the link goes it becomes a Job of their own, opens as one and is never offered to the other again. Claude:
   the notes stay in it, as "in full". A phone that never opened the app between the debrief and the removal still misses it.
+- SK-BV (owner, 25 Dec 2026, "build it" to the drawing): the log form's own colour and header, and an "Entry saved" screen.
+  Claude: the drawing leaves out the small icons on Medicines and Guidelines, which the owner asked for (SK-BL), so they
+  stay; so does "No names, NHI, addresses or dates of birth." above Save. Debriefs and scenarios show "Entry saved" too, as
+  the form is the same one.
 - Same tests, kept as they are: deleting a Job deletes it only for whoever deletes it; a debrief goes for both.

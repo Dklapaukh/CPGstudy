@@ -113,6 +113,7 @@ export const state = {
   skillsShowAll: false,
   skillsPage: '', // the page of the Skills tab shown, from its address ('' the home)
   skillsMessage: '',
+  savedEntry: null, // what the "Entry saved" screen shows (SK-BV, skillsEvents.js, showSaved)
   statsRange: '12', // the stats' range (SK-AA)
   // The Skill tracker's table (SK-BF): its kind and sort, whether jobs of all time are counted and
   // every row shown, and where the home was scrolled to when an item was opened from it.

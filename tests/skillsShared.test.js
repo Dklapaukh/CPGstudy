@@ -137,6 +137,7 @@ test('a job someone logged with you waits for you to check and add it', async ()
   );
   assert.equal($('[data-skills-part="me"]').value, 'did:user-dana', 'Dana supervised Alex');
   await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   assert.deepEqual(callsOf('answer_shared_job'), [{ job: 'offer-1', answer: 'added' }]);
   assert.deepEqual(callsOf('share_job'), [], 'never offered back to Dana');
   assert.match($('.skills-entry').textContent, /With Dana/);
@@ -164,6 +165,8 @@ test('people are found by name or whole email, and saving offers each their own 
   mine.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   await sleep(20);
   await tap($('[data-action="skills-save"]'), 60);
+  assert.match($('.log-saved').textContent, /Sam and Kim will be asked to add this to their log/);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   const shared = Object.fromEntries(callsOf('share_job').map((call) => [call.person, call]));
   assert.deepEqual(Object.keys(shared).sort(), ['user-kim', 'user-sam']);
   assert.notEqual(shared['user-kim'].entry, shared['user-sam'].entry, 'one offer each');
@@ -197,6 +200,7 @@ test('the first person on a job is filled in for the rest of the shift (SK-BS)',
   await tap($('[data-action="skills-toggle-skill"][data-skill="bvm"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
   await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   await tap($('[data-action="skills-log-new"]'));
   assert.match($('.skills-people').textContent, /Sam[\s\S]*Kim/, 'three of us today: both');
   dom.window.localStorage.removeItem(CREW_TODAY_KEY);
@@ -232,6 +236,7 @@ test('taking the person off takes the offer back; someone not on the app gets th
   await tap(withText('.skills-entry', 'With Sam, Kim'));
   await tap($('[data-action="skills-remove-person"][data-person="user-sam"]'));
   await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   const samsOffer = callsOf('share_job').find((call) => call.person === 'user-sam').entry;
   assert.deepEqual(callsOf('unshare_job'), [{ entry: samsOffer }], 'only Sam’s goes');
   await tap($('[data-action="skills-log-new"]'));
@@ -254,6 +259,7 @@ test('a debrief with someone who isn’t a mentor or mentee travels with the job
   box.value = 'Long carry out';
   box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   const shared = callsOf('share_job').at(-1);
   assert.equal(shared.person, 'user-kim');
   const notes = [{ heading: 'What happened', text: 'Long carry out' }];
@@ -263,6 +269,7 @@ test('a debrief with someone who isn’t a mentor or mentee travels with the job
   assert.equal($('[data-skills-text="debrief-note"]').value, 'Long carry out');
   await tap($('[data-action="skills-debriefing"]'), 60);
   await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   const resent = callsOf('share_job').at(-1).job;
   assert.equal(resent.debriefNotes, undefined, 'not shared: gone from their copy');
   assert.equal(resent.debriefPrivate, undefined);
@@ -284,6 +291,7 @@ test('a debrief of your own, with nobody else on it, is enough to save a Job (SK
   assert.equal($('.skills-save').getAttribute('aria-disabled'), null);
   const offers = callsOf('share_job').length;
   await tap($('[data-action="skills-save"]'), 60);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   assert.equal(callsOf('share_job').length, offers, 'offered to nobody');
   await tap(withText('.skills-entry', 'Debrief notes only'));
   assert.equal(
@@ -355,6 +363,7 @@ test('no signal: an answer and an offer wait on the phone, and are sent once eac
   const answered = callsOf('answer_shared_job').length;
   await tap(withText('.skills-debrief-ask button', 'Check and add'), 60);
   await tap($('[data-action="skills-save"]'), 80);
+  await tap($('[data-action="skills-saved-done"]'), 60);
   const { offerSavedJob, waitingJobs } = await import('../src/sharedJobsState.js');
   const { lastSavedEntry } = await import('../src/skillsLogState.js');
   const { entryId } = lastSavedEntry();
