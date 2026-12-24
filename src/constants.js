@@ -630,6 +630,8 @@ export const SKILL_PATIENTS_KEY = `${KEY_PREFIX}cpg-skill-patients-v1`;
 export const DECLINED_KEPT_KEY = `${KEY_PREFIX}cpg-declined-kept-v1`;
 // Who this person is working with today, filled in on new entries (SK-BS), by account.
 export const CREW_TODAY_KEY = `${KEY_PREFIX}cpg-crew-today-v1`;
+// What this phone's push subscription is used for, by account (src/pushUses.js).
+export const PUSH_USES_KEY = `${KEY_PREFIX}cpg-push-uses-v1`;
 // Offers and answers about shared jobs not sent yet, by account (F35, sharedOutbox.js).
 export const SHARED_OUTBOX_KEY = `${KEY_PREFIX}cpg-shared-outbox-v1`;
 // A second tap this soon and this near (in px) is a double tap (F30, doubleTap.js), except on the

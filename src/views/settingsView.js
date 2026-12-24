@@ -24,6 +24,7 @@ import { daysOffHtml, attachDaysOff } from './daysOffView.js';
 import { settingsInstallHtml } from './getTheAppView.js';
 import { isAppInstalled, thisDevice } from '../installState.js';
 import { reminderHtml, attachReminder } from './reminderView.js';
+import { noticesHtml, attachNotices } from './noticeView.js';
 import { targetsGroupHtml } from './skillsExtrasView.js';
 import { mentorsGroupHtml, loadMentorsOnce, mentorLinks, menteeLinks } from '../mentorEvents.js';
 import { hasPassword } from '../supabaseAuth.js';
@@ -224,7 +225,7 @@ function appearanceHtml() {
 /**
  * The General tab, in this order: Appearance; Study (practice level, answer by, the Medicines quiz's
  * daily amounts, bringing back Done guidelines, practice targets, the reminder);
- * People (mentors, staff pages); then the account or tracker with the roster, and the AI notice (UR-R).
+ * People (mentors, job and debrief notifications, staff pages); then the account or tracker with the roster, and the AI notice (UR-R).
  */
 function generalHtml(days) {
   const study =
@@ -234,7 +235,7 @@ function generalHtml(days) {
     reviewDaysHtml(days) +
     targetsGroupHtml() +
     reminderHtml();
-  const people = mentorsGroupHtml() + staffLinksHtml();
+  const people = mentorsGroupHtml() + noticesHtml() + staffLinksHtml();
   const install = isAppInstalled() ? '' : settingsInstallHtml(thisDevice());
   return `${install}${appearanceHtml()}
     ${settingsSectionHtml('study', 'Study', settingsCardHtml(study))}
@@ -426,6 +427,7 @@ function attachListeners(startDays) {
   }
   attachDaysOff(app, redrawKeepingPlace);
   attachReminder(app, redrawKeepingPlace);
+  attachNotices(app, redrawKeepingPlace);
 }
 
 /** Draws the General tab again where the learner was on it (after a days-off change). */

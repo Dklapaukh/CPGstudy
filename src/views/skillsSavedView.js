@@ -81,10 +81,11 @@ function noteRows(entry) {
 }
 
 /** The lines under the summary: who hears of it, and anything that did not go as planned. */
-function linesHtml({ asked, missed, problem, debriefWith }) {
+function linesHtml({ asked, toldOfChange, missed, problem, debriefWith }) {
   const lines = [
     debriefWith ? `It’s in ${debriefWith}’s Skills and in Mentoring › Debriefs too.` : '',
     asked.length ? `${namesInWords(asked)} will be asked to add this to their log.` : '',
+    toldOfChange.length ? `${namesInWords(toldOfChange)} will be offered your change.` : '',
     missed ? `Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.` : '',
     problem,
   ].filter(Boolean);

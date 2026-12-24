@@ -1,0 +1,36 @@
+# Notifications about jobs and debriefs (feature 41)
+
+A notification on the phone when someone logs a job or simulation with you, a mentee's debrief waits
+for you to confirm, or someone says a job you logged wasn't theirs. It says who, never what the job was,
+as a locked phone may show it. Tapping it opens Skills, where the same thing is asked with a dot.
+
+## On the phone
+
+- **On by themselves** on a phone that already allows the app's notifications; elsewhere, or to turn them
+  off, Settings › General › People › Job and debrief notifications (`src/views/noticeView.js`). The switch is for that phone only.
+- A browser has one push subscription, shared with the guideline reminder. `src/pushUses.js` keeps what
+  each account uses it for on this phone, so turning one off never ends the other.
+- `src/noticeState.js` registers the phone as the app opens. Signing out takes it off.
+- The service worker shows a push with words as it is, and opens Skills; one without is the reminder.
+
+## In Supabase
+
+- `notice_phones`: the phones, one row each, changed only by `set_notice_phone` (a phone someone else used
+  before changes hands). It is apart from `push_subscriptions` because a phone there may run an app
+  from before this feature.
+- Triggers on `shared_jobs` (a new offer, "Not mine") and `mentoring_items` (a mentee's debrief, new or changed
+  after it was confirmed) put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
+  stops the save.
+- **The sender** is the Edge Function `job-notices` (`supabase/functions/job-notices/`; deployed with
+  verify_jwt off, it checks the secret key itself). `take_notices` gives it each notification once. The words are
+  encrypted for the one phone (RFC 8291), so Apple, Google and the rest can't read them. It tries a
+  failing push service twice, and forgets phones that have gone. Uses the reminder's `VAPID_PRIVATE_KEY`.
+
+Tests: `tests/notices.test.js`, `tests/jobNotices.test.js`, `npm run check:schema`.
+
+## Decisions
+
+- NT-A (owner, 25 Dec 2026, option A): one for each job shared, debrief to confirm or "Not mine", on phones where
+  notifications are on, with a switch in Settings.
+- NT-B (Claude): the name only, no skills or medicines. None for a change to a linked job (SK-BW) or "Ask your
+  mentor to confirm": both show a dot in the app, and neither was asked for.

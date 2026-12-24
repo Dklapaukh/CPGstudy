@@ -38,10 +38,13 @@ import {
 import {
   loadCrewPeopleOnce,
   findByEmail,
-  offerSavedJob,
+  shareSavedJob,
   withdrawJob,
   openOffer,
-  answerOffer,
+  declineOffer,
+  openLinkedChange,
+  leaveLinkedChange,
+  toldOfChange,
   keepDeclined,
 } from './sharedJobsState.js';
 import { offerAccount } from './getTheApp.js';
@@ -372,15 +375,14 @@ async function shareSignupLink() {
 }
 
 /**
- * After saving: answers the offer it came from, and offers the Job to the others on it (or takes
- * offers back); a line under "Saved." says when it could not reach them.
+ * After saving: adds the offer it came from, and offers the Job, or the change, to the others on it
+ * (or takes offers back); a line under "Saved." says when it could not reach them.
  */
 function afterSaving() {
   const saved = lastSavedEntry();
   if (!saved) return;
-  if (saved.sharedJobId) answerOffer(saved.sharedJobId, 'added');
-  else if (saved.isNew) keepCrew(saved);
-  offerSavedJob(saved).then((problem) => {
+  if (!saved.sharedJobId && saved.isNew) keepCrew(saved);
+  shareSavedJob(saved).then((problem) => {
     if (!problem) return;
     if (isSavedShowing(saved.entryId)) {
       state.savedEntry.problem = problem;
@@ -410,6 +412,7 @@ function showSaved(entryId, details) {
     backTo: `#${SKILLS_HASH}`,
     missed: 0,
     asked: [],
+    toldOfChange: entry ? toldOfChange(entry) : [],
     debriefWith: '',
     problem: '',
     message: '',
@@ -885,7 +888,17 @@ export const skillsClickActions = {
       window.scrollTo(0, 0);
     }),
   'skills-offer-decline': changeTracker((button) => {
-    answerOffer(button.dataset.offer, 'declined');
+    declineOffer(button.dataset.offer);
+  }),
+  // Someone changed a job you share (SK-BW): check and take their change, or leave yours.
+  'skills-linked-open': (button) =>
+    openInPlaceOfDraft(() => {
+      if (!openLinkedChange(button.dataset.job)) return;
+      goTo(SKILL_LOG_HASH, renderSkillForm);
+      window.scrollTo(0, 0);
+    }),
+  'skills-linked-leave': changeTracker((button) => {
+    leaveLinkedChange(button.dataset.job);
   }),
   // Someone said they were not on a job of yours: leave them on it all the same (SK-BR).
   'skills-declined-keep': changeTracker((button) => {

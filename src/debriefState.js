@@ -325,10 +325,12 @@ export async function syncDebriefs(redraw, isNow = false) {
   syncing = true;
   let links;
   let items;
+  let kept;
   try {
-    [links, items] = await Promise.all([
+    [links, items, kept] = await Promise.all([
       readAllRows(LINKS_ADDRESS, me),
       readAllRows(`mentoring_items?select=${ITEM_FIELDS}&kind=eq.debrief`, me),
+      readKeptDebriefs(me),
     ]);
   } catch {
     syncing = false;
@@ -345,7 +347,10 @@ export async function syncDebriefs(redraw, isNow = false) {
       link.relation === 'mentee' ? pairKeyOf(me, link.person) : pairKeyOf(link.person, me),
     ),
   );
+  const isHere = (row) => Boolean(state.entries[debriefEntryId(row.item_id)]);
+  const pickedUp = kept.filter(isHere);
   const writes = debriefEntryWrites({
+    kept,
     items,
     entries: state.entries,
     me,
@@ -353,9 +358,25 @@ export async function syncDebriefs(redraw, isNow = false) {
     names,
   });
   writes.forEach(({ entryId, note }) => writeEntry(entryId, note));
+  // One this log had before this look is safely in it, so the database need keep it no longer.
+  pickedUp.forEach((row) => forgetKeptDebrief(row.item_id, me));
   // Drawn again only when something shows differently, so a "Saved." line is not lost.
   if (writes.length || namesChanged) redraw();
 }
+
+/** The debriefs the database kept for `me` from mentoring links since removed (SK-BX); [] offline. */
+const readKeptDebriefs = (me) =>
+  readAllRows('kept_debriefs?select=item_id,item,other_name&order=item_id', me).catch(() => []);
+
+/** Has the database forget a kept debrief that is in this log now; tried again next time if it fails. */
+const forgetKeptDebrief = (itemId, me) =>
+  changeRows(
+    `kept_debriefs?item_id=eq.${encodeURIComponent(itemId)}`,
+    'DELETE',
+    undefined,
+    false,
+    me,
+  ).catch(() => {});
 
 /** Forgets when the debriefs were last read, so the next look reads them again (after a save). */
 export function resyncDebriefsSoon() {

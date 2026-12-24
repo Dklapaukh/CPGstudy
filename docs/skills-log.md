@@ -205,11 +205,22 @@ deleting the entry, takes theirs back (`unshare_job`). When one can't be sent, "
 
 **They accept first** (owner): offers show on their Skills home ("Dana logged a job with you (20
 Dec). 12-lead ECG. Add it to your log?") with a dot on the Skills tab, read with the debriefs (at
-most once a minute). "Check and add ›" opens it in the form to check and add their own patient
+most every 15 seconds). "Check and add ›" opens it in the form to check and add their own patient
 details; saving adds it. "Not mine" turns it down. An added copy is never offered on.
 
+**A job once added stays linked** (SK-BW; `src/linkedJobs.js` pure, `tests/linkedJobs.test.js`,
+`tests/skillsLinked.test.js`). Either person's change to the facts of the job (when, who was there, who did what and
+how it went, medicines, a simulation's setting) is offered to the other: "Dana changed the job on 24 Dec. Changed: IV
+cannulation. Update yours?" with "Check and update ›", which opens their own entry with the change filled in, or
+"Leave mine as it is". Notes, guidelines, the lesson, what to learn and the crew position are each person's own: never
+offered, and never sent back to the writer. Taking the person off, or either deleting their entry, ends it.
+
+**A supervisor adding the job confirms what they supervised**: "Confirmed by Dana ✓" on the learner's entry, for as long
+as both entries say the same of that skill. Supervisors who logged the job themselves count the same way.
+
 The database (`supabase/schema.sql`): `shared_jobs`, one row per offer, read by both people, changed
-only by its functions. No change was needed for several people.
+only by its functions: `body` the writer's version, `to_body` the other person's (`keep_shared_job`), a version
+number for each, and the newest each has dealt with (`see_linked_job`). `linked_jobs` reads them.
 
 ## Mentor skill checks (SK-AE)
 
@@ -653,9 +664,16 @@ sections folded, with a count; a search, Learn next and the current choice's sec
 - SK-BU (owner, 25 Dec 2026): "When a mentoring relationship is deleted all debriefs go but the jobs should stay in full on
   skills". Each person's entry now holds the whole job (who did and supervised what, the notes under their headings, the
   other's name); when the link goes it becomes a Job of their own, opens as one and is never offered to the other again. Claude:
-  the notes stay in it, as "in full". A phone that never opened the app between the debrief and the removal still misses it.
+  the notes stay in it, as "in full". (A phone that had not read it by then missed it until SK-BX.)
 - SK-BV (owner, 25 Dec 2026, "build it" to the drawing): the log form's own colour and header, and an "Entry saved" screen.
   Claude: the drawing leaves out the small icons on Medicines and Guidelines, which the owner asked for (SK-BL), so they
   stay; so does "No names, NHI, addresses or dates of birth." above Save. Debriefs and scenarios show "Entry saved" too, as
   the form is the same one.
+- SK-BW (owner, 25 Dec 2026, option A): a shared job stays linked; a change offers the other person "update yours?", and a
+  supervisor adding the job counts as confirming what they supervised (replaces SK-BI's "does not mark the learner's entry as
+  confirmed"). Claude: either way round; only the facts of the job; it opens in the form to check, as an offer does; a confirmation
+  lapses when the learner changes that skill, until the supervisor takes the change.
+- SK-BX (owner, 25 Dec 2026, yes to the database change): a debrief reaches the other person's Skills even when the link was
+  removed before their phone read it. The database keeps it for them (`kept_debriefs`), a year at most, and forgets it once
+  their app has it. Ends the gap SK-BU named.
 - Same tests, kept as they are: deleting a Job deletes it only for whoever deletes it; a debrief goes for both.

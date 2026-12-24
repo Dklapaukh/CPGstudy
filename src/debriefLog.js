@@ -251,12 +251,23 @@ function jobOnItsOwn(record) {
 }
 
 /**
+ * The Job of its own that `me` keeps from a debrief whose link has gone (SK-BX), or '' for one with
+ * no log. `keptDebrief` is a kept_debriefs row, { item, other_name }.
+ */
+function jobFromKept({ item, other_name: otherName }, me) {
+  const note = debriefEntryNote(item, me, otherName);
+  return note ? jobOnItsOwn(JSON.parse(note)) : '';
+}
+
+/**
  * The changes that bring `me`'s skills log in line with the debriefs (SK-AK): [{ entryId, note }].
  * `items` are every debrief `me` can read; `entries` their tracker's entries; `pairKeys` the
  * pairs still linked (a debrief gone from a linked pair was deleted, so its entry goes too; one
  * from a link since removed stays, as a plain Job: SK-BU). `names` are the others' names by id.
+ * `kept` are the debriefs the database kept from links since removed (SK-BX): the newest of each,
+ * and any this log never had; one deleted here stays deleted.
  */
-export function debriefEntryWrites({ items, entries, me, pairKeys, names = {} }) {
+export function debriefEntryWrites({ items, entries, me, pairKeys, names = {}, kept = [] }) {
   const writes = [];
   const current = new Set();
   for (const item of items.filter(hasLog)) {
@@ -270,13 +281,19 @@ export function debriefEntryWrites({ items, entries, me, pairKeys, names = {} })
     );
     if (note && note !== kept) writes.push({ entryId, note });
   }
+  const keptNotes = Object.fromEntries(
+    kept.map((row) => [debriefEntryId(row.item_id), jobFromKept(row, me)]),
+  );
+  for (const [entryId, note] of Object.entries(keptNotes)) {
+    if (note && !entries[entryId]) writes.push({ entryId, note });
+  }
   for (const [entryId, entry] of Object.entries(entries)) {
     if (!entryId.startsWith(DEBRIEF_ENTRY_PREFIX) || current.has(entryId)) continue;
     const record = parseRecord(entry.n);
     if (!record || !record.debrief) continue;
     const { mentor, mentee } = record.debrief;
     const isLinked = pairKeys.has(pairKeyOf(mentor, mentee));
-    writes.push({ entryId, note: isLinked ? '' : jobOnItsOwn(record) });
+    writes.push({ entryId, note: keptNotes[entryId] || (isLinked ? '' : jobOnItsOwn(record)) });
   }
   return writes;
 }

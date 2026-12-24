@@ -22,6 +22,11 @@ await db.exec(`
   grant execute on function auth.uid() to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant all on sequences to anon, authenticated;
+  create schema vault; create view vault.decrypted_secrets as
+    select 'reminder_secret_key' as name, 'the-key' as decrypted_secret;
+  create schema net; create table net.calls (url text, headers jsonb);
+  create function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds int)
+    returns bigint language sql as $$ insert into net.calls values (url, headers); select 1::bigint $$;
 `);
 const schema = readFileSync(process.argv[2], 'utf8');
 await db.exec(schema);
@@ -532,14 +537,62 @@ await as('ben', 'select answer_shared_job($1, $2)', [offered[0].id, 'added']);
 assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 0);
 await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-x', job('third')]);
 await as('ann', 'select unshare_job($1)', ['skill-log-x']);
-offered = await as('ben', 'select body, status from shared_jobs');
+offered = await as('ben', 'select body, status, from_version from shared_jobs');
 assert.deepEqual(
-  [offered[0].status, offered[0].body.notes],
-  ['added', 'second'],
-  'kept once added',
+  [offered[0].status, offered[0].body.notes, offered[0].from_version],
+  ['added', 'third', 1],
+  'still added, with the change to offer (SK-BW)',
+);
+
+// A job once added stays linked (SK-BW): each side's version, and what each has dealt with.
+const linksOf = (who) => as(who, 'select * from linked_jobs()');
+let [bens] = await linksOf('ben');
+assert.deepEqual(
+  [bens.entry_id, bens.other_name, bens.their_body.notes, bens.their_version, bens.seen],
+  ['', 'Ann', 'third', 1, 0],
+);
+let [anns] = await linksOf('ann');
+assert.deepEqual([anns.entry_id, anns.other_name], ['skill-log-x', 'Ben']);
+assert.equal(anns.their_body, null, 'added by the app from before: nothing to compare');
+assert.equal((await linksOf('ed')).length, 0, 'nobody else’s');
+await fails(null, 'select * from linked_jobs()');
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-x', job('third')]);
+[bens] = await linksOf('ben');
+assert.equal(bens.their_version, 1, 'saved again unchanged: no new version');
+await as('ben', 'select see_linked_job($1, 99)', [bens.id]);
+await as('ed', 'select see_linked_job($1, 99)', [bens.id]);
+await as('ed', 'select keep_shared_job($1, $2, true)', [bens.id, job('Eve’s')]);
+await as('ann', 'select keep_shared_job($1, $2, true)', [bens.id, job('Ann as Ben')]);
+[bens] = await linksOf('ben');
+assert.equal(bens.seen, 1, 'dealt with, never ahead of what there is');
+[anns] = await linksOf('ann');
+assert.deepEqual(
+  [anns.their_body, anns.their_version, anns.seen],
+  [null, 0, 0],
+  'only Ben says what Ben kept',
+);
+await as('ben', 'select keep_shared_job($1, $2, false)', [bens.id, job('same facts')]);
+[anns] = await linksOf('ann');
+assert.deepEqual(
+  [anns.their_body.notes, anns.their_version],
+  ['same facts', 0],
+  'nothing to offer',
+);
+await as('ben', 'select keep_shared_job($1, $2, true)', [bens.id, job('mine')]);
+await as('ben', 'select keep_shared_job($1, $2, true)', [bens.id, job('mine')]);
+[anns] = await linksOf('ann');
+assert.deepEqual([anns.their_body.notes, anns.their_version, anns.seen], ['mine', 1, 0]);
+await fails('ben', `update shared_jobs set body = '{}'`);
+assert.equal(
+  (await as('ann', `select * from linked_jobs(now() + interval '1 minute')`)).length,
+  0,
+  'only those changed since',
 );
 await as('ann', 'select share_job($1, $2, $3)', [ids.ed, 'skill-log-x', job('to Eve')]);
 assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 1, 'a new person');
+assert.equal((await linksOf('ann')).length, 0, 'not linked until they add it');
+const [fresh] = (await db.query(`select * from shared_jobs where entry_id = 'skill-log-x'`)).rows;
+assert.deepEqual([fresh.to_body, fresh.to_version, fresh.from_version], [null, 0, 0]);
 await as('ann', 'select unshare_job($1)', ['skill-log-x']);
 assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 0, 'taken back');
 
@@ -706,5 +759,102 @@ assert.equal((await farewells('weka')).length, 1, 'only their own');
 await db.query(`update farewell_copies set delete_after = now() - interval '1 minute'`);
 assert.equal((await farewells('weka')).length, 0, 'gone after 30 days');
 await as('ed', 'select delete_account($1)', [ids.weka]);
+
+// Debriefs of a link removed are kept for each of its people until their app has them (SK-BX).
+const kept = (who) => as(who, 'select item_id, item, other_name from kept_debriefs');
+for (const [who, name] of [
+  ['moa', 'Moa'],
+  ['huia', 'Huia'],
+]) {
+  const made = await db.query(
+    `insert into auth.users (id, raw_user_meta_data, email) values (gen_random_uuid(), $1, $2) returning id`,
+    [JSON.stringify({ name }), `${who}@example.org`],
+  );
+  ids[who] = made.rows[0].id;
+}
+const link = () =>
+  db.query('insert into mentor_links (mentor_id, mentee_id) values ($1, $2)', [ids.moa, ids.huia]);
+await link();
+const callsBefore = (await db.query('select * from net.calls')).rows.length;
+await as('huia', item, [ids.moa, ids.huia, 'debrief', { date: '2026-12-25' }]);
+await as('huia', item, [ids.moa, ids.huia, 'goal', { title: 'Airway' }]);
+assert.equal(
+  (await db.query('select * from net.calls')).rows.length,
+  callsBefore,
+  'no phone: none sent',
+);
+await as('huia', 'delete from mentor_links');
+for (const [who, other] of [
+  ['moa', 'Huia'],
+  ['huia', 'Moa'],
+]) {
+  const mine = await kept(who);
+  assert.equal(mine.length, 1, 'the debrief only');
+  assert.equal(mine[0].other_name, other);
+  assert.equal(mine[0].item.body.date, '2026-12-25');
+}
+assert.equal((await kept('ann')).length, 0);
+await fails('huia', `insert into kept_debriefs (person, item_id, item) values ($1, $1, '{}')`, [
+  ids.huia,
+]);
+await as('huia', 'delete from kept_debriefs');
+assert.equal((await kept('moa')).length, 1, 'only their own');
+
+// Notifications (feature 41): only to people with a phone set up, and only the sender reads them.
+const setPhone = (who, address) => as(who, `select set_notice_phone($1, 'p', 'a')`, [address]);
+const waiting = async () =>
+  (await db.query('select kind, from_name, endpoint from take_notices()')).rows;
+await fails(null, `select set_notice_phone('https://push.test/x', 'p', 'a')`);
+await setPhone('huia', 'https://push.test/moa');
+await setPhone('moa', 'https://push.test/moa'); // the same phone, now Moa's
+assert.equal((await as('huia', 'select * from notice_phones')).length, 0, 'it changes hands');
+await setPhone('huia', 'https://push.test/huia');
+await fails('huia', 'select * from take_notices()');
+await fails('huia', 'select * from push_notices');
+await fails('huia', `update notice_phones set user_id = $1`, [ids.moa]);
+await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-n', job('one')]);
+await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-n', job('two')]);
+assert.deepEqual(
+  await waiting(),
+  [{ kind: 'job', from_name: 'Huia', endpoint: 'https://push.test/moa' }],
+  'one per job, however often it is saved',
+);
+assert.deepEqual(await waiting(), [], 'taken once');
+const [called] = (await db.query('select * from net.calls')).rows.slice(-1);
+assert.match(called.url, /functions\/v1\/job-notices$/);
+assert.equal(called.headers.apikey, 'the-key');
+const [moasOffer] = await as('moa', 'select * from shared_jobs_for_me()');
+await as('moa', 'select answer_shared_job($1, $2)', [moasOffer.id, 'declined']);
+await as('moa', 'select answer_shared_job($1, $2)', [moasOffer.id, 'declined']);
+assert.deepEqual(await waiting(), [
+  { kind: 'declined', from_name: 'Moa', endpoint: 'https://push.test/huia' },
+]);
+await link();
+await as('huia', item, [ids.moa, ids.huia, 'debrief', { date: 'a' }]);
+await as('moa', `update mentoring_items set done = true where kind = 'debrief'`);
+await as('huia', `update mentoring_items set body = '{"date":"b"}' where kind = 'debrief'`);
+await as(
+  'moa',
+  `insert into mentoring_items (mentor_id, mentee_id, kind, done) values ($1, $2, 'debrief', true)`,
+  [ids.moa, ids.huia],
+);
+assert.deepEqual(
+  (await waiting()).map(({ kind, endpoint }) => [kind, endpoint]),
+  [
+    ['debrief', 'https://push.test/moa'],
+    ['debrief', 'https://push.test/moa'],
+  ],
+  'to confirm, and to confirm again; none for what the mentor wrote',
+);
+// The sender out of reach never stops a save.
+await db.exec('drop function net.http_post');
+await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-m', job('three')]);
+assert.equal((await waiting()).length, 1);
+// Deleting an account with a link: the other person still gets the debriefs, with the name.
+await as('moa', 'delete from kept_debriefs');
+await as('huia', 'select delete_my_account()');
+const left = await kept('moa');
+assert.equal(left.length, 2);
+assert.equal(left[0].other_name, 'Huia');
 
 console.log('schema checks passed');

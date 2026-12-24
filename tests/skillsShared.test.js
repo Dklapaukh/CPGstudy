@@ -70,7 +70,8 @@ function answer(path, options) {
     );
   }
   if (name === 'shared_jobs_for_me') return reply(200, offers);
-  if (name === 'answer_shared_job') {
+  if (name === 'linked_jobs') return reply(200, []);
+  if (name === 'answer_shared_job' || name === 'keep_shared_job') {
     offers.splice(
       offers.findIndex((offer) => offer.id === args.job),
       1,
@@ -138,7 +139,13 @@ test('a job someone logged with you waits for you to check and add it', async ()
   assert.equal($('[data-skills-part="me"]').value, 'did:user-dana', 'Dana supervised Alex');
   await tap($('[data-action="skills-save"]'), 60);
   await tap($('[data-action="skills-saved-done"]'), 60);
-  assert.deepEqual(callsOf('answer_shared_job'), [{ job: 'offer-1', answer: 'added' }]);
+  const [kept] = callsOf('keep_shared_job');
+  assert.deepEqual(
+    [kept.job, kept.is_change],
+    ['offer-1', false],
+    'added, nothing changed (SK-BW)',
+  );
+  assert.equal(kept.copy.skills[0].level, 'supervisor', 'as Dana would keep it');
   assert.deepEqual(callsOf('share_job'), [], 'never offered back to Dana');
   assert.match($('.skills-entry').textContent, /With Dana/);
   assert.equal($('.skills-debrief-ask'), null);
@@ -360,7 +367,7 @@ test('no signal: an answer and an offer wait on the phone, and are sent once eac
   state.skillDraft = null;
   await readOffersAgain();
   isSharingDown = true;
-  const answered = callsOf('answer_shared_job').length;
+  const answered = callsOf('keep_shared_job').length;
   await tap(withText('.skills-debrief-ask button', 'Check and add'), 60);
   await tap($('[data-action="skills-save"]'), 80);
   await tap($('[data-action="skills-saved-done"]'), 60);
@@ -381,7 +388,7 @@ test('no signal: an answer and an offer wait on the phone, and are sent once eac
   isSharingDown = false;
   await readOffersAgain();
   await readOffersAgain();
-  assert.equal(callsOf('answer_shared_job').length, answered + 1);
+  assert.equal(callsOf('keep_shared_job').length, answered + 1);
   assert.equal(callsOf('share_job').length, offered + 1);
   assert.equal(callsOf('share_job').at(-1).person, 'user-kim');
 });

@@ -20,7 +20,11 @@
 --   edits           the editors' changes to questions and scenarios (the Edits tab)
 --   custom_scenarios verbal scenarios staff write and run themselves (CS-A)
 --   push_subscriptions each phone that turned on the Guideline of the day reminder (feature 33)
---   shared_jobs     a skills-log Job offered to the second person on it, to add to their log
+--   shared_jobs     a skills-log Job offered to the second person on it, to add to their log, and
+--                   once added, each one's version, so a change can be offered to the other
+--   kept_debriefs   debriefs of a mentor link just removed, until each person's app has them
+--   notice_phones   each phone that gets a notification about jobs and debriefs
+--   push_notices    notifications waiting to be sent (for a moment only)
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -195,6 +199,48 @@ create table if not exists public.shared_jobs (
   check (from_id <> to_id)
 );
 create index if not exists shared_jobs_to on public.shared_jobs (to_id);
+-- Once added, the job stays linked (SK-BW, 25 Dec 2026): body is the writer's version, as the other
+-- person keeps it, and to_body the other person's, as the writer keeps it. Each side's version
+-- number goes up when it changes; *_seen is the newest of the other's that this side has dealt with.
+alter table public.shared_jobs
+  add column if not exists to_body jsonb check (length(to_body::text) <= 20000),
+  add column if not exists from_version int not null default 0,
+  add column if not exists to_version int not null default 0,
+  add column if not exists from_seen int not null default 0,
+  add column if not exists to_seen int not null default 0;
+
+-- The debriefs of a mentor link just removed (SK-BX, 25 Dec 2026), for each of its two people, so one
+-- whose phone had not read them yet still gets the job in their Skills. Their app deletes each
+-- once it has it; any left go after a year.
+create table if not exists public.kept_debriefs (
+  person uuid not null references public.profiles (id) on delete cascade,
+  item_id uuid not null,
+  item jsonb not null,
+  other_name text not null default '',
+  delete_after timestamptz not null default now() + interval '1 year',
+  primary key (person, item_id)
+);
+
+-- Notifications about jobs and debriefs (feature 41, 25 Dec 2026). notice_phones: each phone that
+-- gets them, as the browser gave it; apart from push_subscriptions, whose phones may run an app
+-- that shows every push as the guideline reminder. push_notices: those waiting for the job-notices
+-- Edge Function, which takes them within seconds; the names only, nothing of the job.
+create table if not exists public.notice_phones (
+  endpoint text primary key check (endpoint ~ '^https://' and char_length(endpoint) <= 1000),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  p256dh text not null check (char_length(p256dh) <= 200),
+  auth text not null check (char_length(auth) <= 100),
+  created_at timestamptz not null default now()
+);
+create index if not exists notice_phones_user on public.notice_phones (user_id);
+create table if not exists public.push_notices (
+  id bigint generated always as identity primary key,
+  to_id uuid not null references public.profiles (id) on delete cascade,
+  kind text not null check (kind in ('job', 'simulation', 'declined', 'debrief')),
+  from_name text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists push_notices_to on public.push_notices (to_id);
 
 -- What a mentoring space held when one of its two people deleted their account (F23, owner 23 Dec
 -- 2026: "both need the opportunity to export the record before it's deleted"): kept 30 days for the
@@ -616,7 +662,8 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Offers your entry's Job to `person`, or brings the offer in line when it is saved again: a
--- waiting offer takes the new copy; a new person gets a new offer; one already answered stays.
+-- waiting offer takes the new copy, one already added too, as a new version to offer them (SK-BW);
+-- a new person gets a new offer; one they said was not theirs stays as it was.
 create or replace function public.share_job(person uuid, entry text, job jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -627,8 +674,15 @@ begin
   insert into public.shared_jobs as s (from_id, to_id, entry_id, body)
   values (auth.uid(), person, entry, job)
   on conflict (from_id, entry_id) do update set
-    body = case when s.status = 'waiting' or s.to_id <> excluded.to_id
+    body = case when s.status <> 'declined' or s.to_id <> excluded.to_id
       then excluded.body else s.body end,
+    from_version = case when s.to_id <> excluded.to_id then 0
+      when s.status = 'added' and s.body <> excluded.body then s.from_version + 1
+      else s.from_version end,
+    to_version = case when s.to_id <> excluded.to_id then 0 else s.to_version end,
+    from_seen = case when s.to_id <> excluded.to_id then 0 else s.from_seen end,
+    to_seen = case when s.to_id <> excluded.to_id then 0 else s.to_seen end,
+    to_body = case when s.to_id <> excluded.to_id then null else s.to_body end,
     status = case when s.to_id <> excluded.to_id then 'waiting' else s.status end,
     to_id = excluded.to_id,
     updated_at = now();
@@ -662,6 +716,50 @@ begin
   update public.shared_jobs set status = answer, updated_at = now()
   where id = job and to_id = auth.uid();
 end;
+$$;
+
+-- Keeps your version of a job someone offered you (SK-BW): when you add it, and whenever you change
+-- it after. `copy` is it as the writer would keep it, so theirs can be compared with it; `is_change`
+-- says it differs from what the writer has, so it is offered to them as a new version.
+create or replace function public.keep_shared_job(job uuid, copy jsonb, is_change boolean)
+returns void
+language sql security definer set search_path = '' as $$
+  update public.shared_jobs s set status = 'added', to_body = copy,
+    to_version = s.to_version + case when is_change and s.to_body is distinct from copy then 1 else 0 end,
+    updated_at = now()
+  where s.id = job and s.to_id = auth.uid();
+$$;
+
+-- The jobs you share with someone who has added theirs, either way round, changed since `since`:
+-- the other person's version as you would keep it (null from an app before SK-BW), its number and
+-- the newest you have dealt with. entry_id is your entry's for a job you wrote, else ''.
+create or replace function public.linked_jobs(since timestamptz default '-infinity')
+returns table (id uuid, entry_id text, other_id uuid, other_name text, their_body jsonb,
+  their_version int, seen int, updated_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select j.id, case when mine then j.entry_id else '' end, p.id, p.name,
+    case when mine then j.to_body else j.body end,
+    case when mine then j.to_version else j.from_version end,
+    case when mine then j.from_seen else j.to_seen end,
+    j.updated_at
+  from public.shared_jobs j
+  cross join lateral (select j.from_id = auth.uid() as mine) side
+  join public.profiles p on p.id = case when mine then j.to_id else j.from_id end
+  where auth.uid() in (j.from_id, j.to_id) and j.status = 'added' and j.updated_at >= since
+  order by j.updated_at desc
+  limit 300;
+$$;
+
+-- You have dealt with the other person's version `version` of a job: yours is up to date with it, or stays as it is.
+create or replace function public.see_linked_job(job uuid, version int) returns void
+language sql security definer set search_path = '' as $$
+  update public.shared_jobs s set
+    from_seen = case when s.from_id = auth.uid()
+      then greatest(s.from_seen, least(version, s.to_version)) else s.from_seen end,
+    to_seen = case when s.to_id = auth.uid()
+      then greatest(s.to_seen, least(version, s.from_version)) else s.to_seen end,
+    updated_at = now()
+  where s.id = job and auth.uid() in (s.from_id, s.to_id);
 $$;
 
 create or replace function public.custom_scenarios_by_id(wanted text[])
@@ -781,6 +879,33 @@ $$;
 drop trigger if exists mentoring_item_stamps on public.mentoring_items;
 create trigger mentoring_item_stamps before insert or update on public.mentoring_items
   for each row execute function private.mentoring_item_stamps();
+
+-- Keeps the debriefs of a link about to go for both its people (SK-BX), with the other's name. One
+-- whose account is being deleted has no profile by now, so gets none; keep_farewell_copies has
+-- already kept them, with that person's name, for the other.
+create or replace function private.keep_debriefs(mentor uuid, mentee uuid) returns void
+language sql security definer set search_path = '' as $$
+  delete from public.kept_debriefs where delete_after < now();
+  insert into public.kept_debriefs (person, item_id, item, other_name)
+  select p.id, i.id, to_jsonb(i),
+    coalesce((select o.name from public.profiles o
+      where o.id = case when p.id = i.mentor_id then i.mentee_id else i.mentor_id end), '')
+  from public.mentoring_items i
+  join public.profiles p on p.id in (i.mentor_id, i.mentee_id)
+  where i.mentor_id = mentor and i.mentee_id = mentee and i.kind = 'debrief'
+  on conflict do nothing;
+$$;
+
+create or replace function private.keep_debriefs_of_link() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.keep_debriefs(old.mentor_id, old.mentee_id);
+  return old;
+end;
+$$;
+drop trigger if exists keep_debriefs_of_link on public.mentor_links;
+create trigger keep_debriefs_of_link before delete on public.mentor_links
+  for each row execute function private.keep_debriefs_of_link();
 
 -- True when the signed-in person may set someone's study for them from the manager page
 -- (MV-S): the owner, for anyone, or a manager, for someone in their team.
@@ -984,6 +1109,8 @@ $$;
 -- only to that mentor. A space with nothing in it is not copied.
 create or replace function private.keep_farewell_copies(leaver uuid) returns void
 language sql security definer set search_path = '' as $$
+  select private.keep_debriefs(l.mentor_id, l.mentee_id) from public.mentor_links l
+  where leaver in (l.mentor_id, l.mentee_id);
   delete from public.farewell_copies where delete_after < now();
   insert into public.farewell_copies (person, other_name, was_mentor, items)
   select
@@ -1078,6 +1205,101 @@ language sql stable security definer set search_path = '' as $$
   group by e.user_id;
 $$;
 
+/* ---------- Notifications about jobs and debriefs (feature 41) ---------- */
+
+-- This phone gets notifications for whoever is signed in on it now. A phone someone else used
+-- before changes hands: only it knows its own address. The oldest beyond ten is forgotten.
+create or replace function public.set_notice_phone(address text, p256dh_key text, auth_key text)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  insert into public.notice_phones as n (endpoint, user_id, p256dh, auth)
+  values (address, auth.uid(), p256dh_key, auth_key)
+  on conflict (endpoint) do update set
+    user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth;
+  delete from public.notice_phones n where n.user_id = auth.uid() and n.endpoint in (
+    select o.endpoint from public.notice_phones o where o.user_id = auth.uid()
+    order by (o.endpoint = address) desc, o.created_at desc offset 10);
+end;
+$$;
+
+-- Calls the job-notices Edge Function, as the reminder's schedule calls its own (the same key in
+-- Vault). Never stops the save that led to it: at worst the notification waits for the next one.
+create or replace function private.wake_notice_sender() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform net.http_post(
+    url := 'https://ntivdqtfkczabisjbzeh.supabase.co/functions/v1/job-notices',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'apikey',
+      (select decrypted_secret from vault.decrypted_secrets where name = 'reminder_secret_key')),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 20000
+  );
+exception when others then
+  raise warning 'The notification could not be sent on: %', sqlerrm;
+end;
+$$;
+
+-- Puts a notification in line for `person`, about something `who` did, if a phone of theirs gets them.
+create or replace function private.add_notice(person uuid, notice text, who uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.push_notices (to_id, kind, from_name)
+  select person, notice, coalesce((select p.name from public.profiles p where p.id = who), '')
+  where exists (select 1 from public.notice_phones n where n.user_id = person);
+  if found then
+    perform private.wake_notice_sender();
+  end if;
+end;
+$$;
+
+-- A job offered to someone tells them; "Not mine" tells its writer.
+create or replace function private.notice_of_shared_job() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.status = 'waiting' and (tg_op = 'INSERT' or new.to_id <> old.to_id) then
+    perform private.add_notice(new.to_id,
+      case when new.body ->> 'type' = 'sim' then 'simulation' else 'job' end, new.from_id);
+  elsif tg_op = 'UPDATE' and new.status = 'declined' and old.status <> 'declined' then
+    perform private.add_notice(new.from_id, 'declined', new.to_id);
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists notice_of_shared_job on public.shared_jobs;
+create trigger notice_of_shared_job after insert or update on public.shared_jobs
+  for each row execute function private.notice_of_shared_job();
+
+-- A debrief a mentee wrote, or changed after it was confirmed, tells the mentor to confirm it.
+create or replace function private.notice_of_debrief() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.kind = 'debrief' and not new.done and new.updated_by = new.mentee_id
+    and (tg_op = 'INSERT' or old.done) then
+    perform private.add_notice(new.mentor_id, 'debrief', new.mentee_id);
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists notice_of_debrief on public.mentoring_items;
+create trigger notice_of_debrief after insert or update on public.mentoring_items
+  for each row execute function private.notice_of_debrief();
+
+-- For the job-notices Edge Function only (its secret key): takes what waits, once, with each phone
+-- to send it to. Anything over a day old is dropped.
+create or replace function public.take_notices()
+returns table (kind text, from_name text, endpoint text, p256dh text, auth text)
+language sql security definer set search_path = '' as $$
+  with taken as (delete from public.push_notices n returning n.*)
+  select t.kind, t.from_name, p.endpoint, p.p256dh, p.auth
+  from taken t join public.notice_phones p on p.user_id = t.to_id
+  where t.created_at > now() - interval '1 day'
+  order by t.id;
+$$;
+
 /* ---------- Limits (F24) ---------- */
 
 -- Far above any real use, so one account cannot fill the database. Counted once per save, for the
@@ -1159,6 +1381,9 @@ alter table public.push_subscriptions enable row level security;
 alter table public.custom_scenarios enable row level security;
 alter table public.shared_jobs enable row level security;
 alter table public.farewell_copies enable row level security;
+alter table public.kept_debriefs enable row level security;
+alter table public.notice_phones enable row level security;
+alter table public.push_notices enable row level security;
 
 -- Profiles: read your own and those you may see; change only your own name.
 drop policy if exists "read profiles you may see" on public.profiles;
@@ -1242,6 +1467,22 @@ drop policy if exists "delete your farewell copies" on public.farewell_copies;
 create policy "delete your farewell copies" on public.farewell_copies
   for delete to authenticated using (person = auth.uid());
 
+-- Kept debriefs: only your own, to read, and to delete once your app has them.
+drop policy if exists "read your kept debriefs" on public.kept_debriefs;
+create policy "read your kept debriefs" on public.kept_debriefs
+  for select to authenticated using (person = auth.uid());
+drop policy if exists "delete your kept debriefs" on public.kept_debriefs;
+create policy "delete your kept debriefs" on public.kept_debriefs
+  for delete to authenticated using (person = auth.uid());
+
+-- Phones that get notifications: read and remove your own; added only by set_notice_phone.
+drop policy if exists "read your notice phones" on public.notice_phones;
+create policy "read your notice phones" on public.notice_phones
+  for select to authenticated using (user_id = auth.uid());
+drop policy if exists "remove your notice phones" on public.notice_phones;
+create policy "remove your notice phones" on public.notice_phones
+  for delete to authenticated using (user_id = auth.uid());
+
 -- Push subscriptions: only your own phones, to add, read and remove.
 drop policy if exists "your own push subscriptions" on public.push_subscriptions;
 create policy "your own push subscriptions" on public.push_subscriptions
@@ -1250,13 +1491,16 @@ create policy "your own push subscriptions" on public.push_subscriptions
 -- mentor_codes and run_codes have no rules, so nobody can read or change them directly; only the
 -- functions above use them.
 revoke all on public.mentor_codes, public.run_codes from anon, authenticated;
+-- Nor push_notices, which only the Edge Function takes from.
+revoke all on public.push_notices from anon, authenticated;
 -- Nothing is open to visitors who are not signed in, except reading edits.
 revoke all on public.profiles, public.entries, public.history, public.roles,
   public.team_members, public.mentor_links, public.mentoring_items, public.custom_scenarios,
-  public.shared_jobs, public.farewell_copies
+  public.shared_jobs, public.farewell_copies, public.kept_debriefs, public.notice_phones
   from anon;
 revoke insert, update, delete on public.shared_jobs from authenticated;
-revoke insert, update on public.farewell_copies from authenticated;
+revoke insert, update on public.farewell_copies, public.kept_debriefs, public.notice_phones
+  from authenticated;
 -- Custom scenarios change only through their rules and set_custom_scenario_status.
 revoke update on public.custom_scenarios from authenticated;
 
@@ -1273,7 +1517,9 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
   public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_person_by_email(text),
   public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
-  public.answer_shared_job(uuid, text)
+  public.answer_shared_job(uuid, text), public.keep_shared_job(uuid, jsonb, boolean),
+  public.linked_jobs(timestamptz), public.see_linked_job(uuid, int),
+  public.set_notice_phone(text, text, text)
   from public, anon;
 grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.custom_scenarios_by_id(text[]), public.set_custom_scenario_status(text, text),
@@ -1287,8 +1533,11 @@ grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
   public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_person_by_email(text),
   public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
-  public.answer_shared_job(uuid, text)
+  public.answer_shared_job(uuid, text), public.keep_shared_job(uuid, jsonb, boolean),
+  public.linked_jobs(timestamptz), public.see_linked_job(uuid, int),
+  public.set_notice_phone(text, text, text)
   to authenticated;
+revoke execute on function public.take_notices() from public, anon, authenticated;
 -- The helpers: the rules need has_role and can_view; nobody calls the rest directly.
 revoke execute on all functions in schema private from public, anon, authenticated;
 grant execute on function private.has_role(text), private.can_view(uuid) to authenticated;
