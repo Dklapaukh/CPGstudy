@@ -35,7 +35,7 @@ checks and debriefs in `tests/mentoring.test.js`.
   doses stay in their data, unshown), each guideline used (`why` holds its note; `deviated` stays
   in older entries, unshown), the guidelines to learn (`learn`, ids, left out when none, SK-AL),
   the Additional notes (SK-AJ, up to 1000 characters, left out when empty) and the lesson for the
-  team (`lesson`, the same), and memorable quotes (`quotes`, [{ text, by }], SK-BW).
+  team (`lesson`, the same), and memorable quotes (`quotes`, [{ text }], SK-BW).
 - A Job's patient details (age band, sex, complaint, status at scene and at hospital, outcome)
   stay on this phone only (`SKILL_PATIENTS_KEY`, by account) and are lost with
   it. The demo keeps them in memory only.
@@ -110,9 +110,8 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Debrief** (every Job, optional, SK-AT): folded to one row, "Debrief notes", until opened (open
   when it already has notes): the usual three headings' boxes, and "Share with Kim" when there is a
   second person (Mentoring debriefs below). It may be all that is logged.
-- **Memorable quotes** (every type, optional, SK-BW): folded to one row until opened (open when it
-  already has some): up to five boxes of 200 characters, each with who said it (Patient, Family,
-  Crew, Other; optional). They sync, are checked for identifying text, and go with a shared job or
+- **Memorable quotes** (every type, optional, SK-BW): folded to one row until opened with its plus, a
+  minus once open (SK-BZ; open when it already has some): up to five boxes of 200 characters. They sync, are checked for identifying text, and go with a shared job or
   debrief like the notes. Like notes, they are not enough to log by themselves. The Skills home's
   "Memorable quotes" row opens every quote, newest first; tapping one opens its entry.
 - **Additional notes** (every type, optional, SK-AJ): a free-text box, synced with the entry and
@@ -667,3 +666,7 @@ sections folded, with a count; a search, Learn next and the current choice's sec
 - SK-BW (owner, 25 Dec 2026): "add a 'memorable quotes' section to the log a job form". Chosen from options: kept in the
   account with the identifying-text check; shared with the job; folded, one box per quote with "Who said it"; read back in
   the job and on a quotes page. Claude: on every entry type, and a quote alone does not make an entry, as with notes.
+- SK-BZ (owner, 25 Dec 2026, after the preview): "remove who said it. Instead of the down arrow to expand just have a plus".
+  This replaces SK-BW's "Who said it", on the form, the quotes page and the debrief card; a speaker already saved is not shown,
+  and goes when the entry is next saved. Claude: the plus is on Memorable quotes only, and is a minus while open. Also fixed:
+  a quote with quote marks inside it lost the last one when shown, and a box holding only quote marks was saved as a quote.

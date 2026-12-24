@@ -138,23 +138,22 @@ test('Additional notes sync trimmed and cut, and are left out when empty (SK-AJ)
   assert.equal('notes' in syncedRecord(draftWith({})), false);
 });
 
-test('Memorable quotes keep their words and a known speaker, at most five (SK-BW)', () => {
+test('Memorable quotes keep only their words, at most five (SK-BW, SK-BZ)', () => {
   const quotes = [
     { text: '  I only came for the biscuits ', by: 'patient' },
-    { text: ' ', by: 'crew' },
-    { text: 'x'.repeat(300), by: 'the Queen' },
+    { text: ' ' },
+    { text: '""' },
+    { text: 'x'.repeat(300) },
     null,
   ];
   const kept = syncedRecord(draftWith({ quotes })).quotes;
-  assert.deepEqual(kept[0], { text: 'I only came for the biscuits', by: 'patient' });
+  assert.deepEqual(kept[0], { text: 'I only came for the biscuits' }, 'who said it is not kept');
   assert.deepEqual(kept[1], { text: 'x'.repeat(200) });
   assert.equal(kept.length, 2, 'an empty one is left out');
   assert.equal(cleanQuotes(Array(9).fill({ text: 'Hi' })).length, 5);
-  assert.equal('quotes' in syncedRecord(draftWith({ quotes: [{ text: '', by: '' }] })), false);
-  assert.deepEqual(quoteInWords({ text: '"Hello"', by: 'crew' }), {
-    words: '“Hello”',
-    speaker: 'Crew',
-  });
+  assert.equal('quotes' in syncedRecord(draftWith({ quotes: [{ text: '' }] })), false);
+  assert.equal(quoteInWords({ text: '"Hello"' }), '“Hello”');
+  assert.equal(quoteInWords({ text: 'He said "go"' }), '“He said "go"”', 'marks inside stay');
 });
 
 test('free text is cut, and a skill not on the list is kept by name', () => {

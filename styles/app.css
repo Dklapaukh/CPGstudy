@@ -7028,6 +7028,13 @@ button.skills-line {
   line-height: 1;
   transition: transform var(--motion-quick) var(--motion-ease);
 }
+/* Memorable quotes opens with a plus, and folds with a minus (SK-BZ). */
+.skills-plus {
+  flex: none;
+  color: var(--colour-accent-text);
+  font-size: 1.6rem;
+  line-height: 1;
+}
 .skills-line[aria-expanded='true'] .skills-chevron {
   transform: rotate(90deg);
 }

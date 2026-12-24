@@ -15,7 +15,6 @@ import {
   MAX_SKILL_LOG_TEXT,
   MAX_SKILL_LOG_NOTES,
   MAX_ENTRY_QUOTES,
-  QUOTE_SPEAKERS,
   MAX_ENTRY_DEBRIEF_NOTES,
   SUPERVISOR_LEVEL,
   WITNESSED_LEVEL,
@@ -68,23 +67,20 @@ export function cleanDebriefNotes(notes) {
     .slice(0, MAX_ENTRY_DEBRIEF_NOTES);
 }
 
-/** Memorable quotes as an entry keeps them (SK-BW): those written, [{ text, by }], cut to fit. */
+// A quote typed inside its own quote marks: the words between them.
+const IN_QUOTE_MARKS = /^["“”]([^"“”]*)["“”]$/;
+
+/** Memorable quotes as an entry keeps them (SK-BW): those with words, [{ text }], cut to fit. */
 export function cleanQuotes(quotes) {
   return (Array.isArray(quotes) ? quotes : [])
     .filter((quote) => quote && typeof quote === 'object')
-    .map(({ text, by }) => ({
-      text: shortText(String(text || '').trim()),
-      ...(QUOTE_SPEAKERS.some(({ id }) => id === by) ? { by } : {}),
-    }))
-    .filter((quote) => quote.text)
+    .map(({ text }) => ({ text: shortText(String(text || '').trim()) }))
+    .filter((quote) => /[^"“”\s]/.test(quote.text))
     .slice(0, MAX_ENTRY_QUOTES);
 }
 
-/** A quote to show: its words in one pair of quote marks, even if typed with some, and its speaker. */
-export const quoteInWords = ({ text, by }) => ({
-  words: `“${text.replace(/^["“”]+|["“”]+$/g, '')}”`,
-  speaker: (QUOTE_SPEAKERS.find(({ id }) => id === by) || { name: '' }).name,
-});
+/** A quote to show: its words in one pair of quote marks, even if typed inside some. */
+export const quoteInWords = ({ text }) => `“${text.replace(IN_QUOTE_MARKS, '$1')}”`;
 
 const EARLIEST_ENTRY_YEAR = 1980;
 const DATE_LEEWAY_MS = 60 * 60 * 1000; // a clock a little behind the one the entry was started on

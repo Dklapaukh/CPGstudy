@@ -711,14 +711,8 @@ export const MAX_SKILL_LOG_NOTES = 1000;
 export const MAX_ENTRY_DEBRIEF_NOTE = 500;
 // As many as a pair may have headings (MAX_HEADINGS), so a mentoring debrief keeps them all (SK-BU).
 export const MAX_ENTRY_DEBRIEF_NOTES = 8;
-// Memorable quotes in an entry (SK-BW), each up to MAX_SKILL_LOG_TEXT, and who may have said one.
+// Memorable quotes in an entry (SK-BW), each up to MAX_SKILL_LOG_TEXT.
 export const MAX_ENTRY_QUOTES = 5;
-export const QUOTE_SPEAKERS = [
-  { id: 'patient', name: 'Patient' },
-  { id: 'family', name: 'Family' },
-  { id: 'crew', name: 'Crew' },
-  { id: 'other', name: 'Other' },
-];
 // Choosing skills or medicines shows this many favourites once this many jobs are logged (SK-AY).
 export const FAVOURITES_SHOWN = 3;
 export const FAVOURITES_AFTER_JOBS = 5;

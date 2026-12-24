@@ -164,7 +164,7 @@ test('the second-person search: linked names as typed, an email looked up whole'
 });
 
 test('memorable quotes go in the copy, checked as they come back (SK-BW)', () => {
-  const quotes = [{ text: 'Is that my foot?', by: 'patient' }];
+  const quotes = [{ text: 'Is that my foot?' }];
   const record = { v: 1, type: 'job', at: 1, crew: 'oncare', skills: [], guidelines: [], quotes };
   const copy = copyFor({ ...record, people: [KIM] }, DANA, KIM);
   assert.deepEqual(recordFromShared(copy).quotes, quotes);

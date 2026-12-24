@@ -479,7 +479,7 @@ function toggleSkill(draft, button) {
 }
 
 /** A quote's empty box (SK-BW). */
-const newQuote = () => ({ text: '', by: '' });
+const newQuote = () => ({ text: '' });
 
 /** Sets a patient field from a chip; tapping the chosen one again clears it. */
 function setPatientField(draft, button) {
@@ -836,10 +836,6 @@ export const skillsClickActions = {
     const boxes = document.querySelectorAll('[data-skills-text="quote"]');
     if (boxes.length) boxes[boxes.length - 1].focus();
   },
-  'skills-quote-by': changeDraft((draft, button) => {
-    const quote = draft.quotes[Number(button.dataset.index)];
-    quote.by = quote.by === button.dataset.by ? '' : button.dataset.by;
-  }),
   'skills-quote-remove': changeDraft((draft, button) => {
     draft.quotes.splice(Number(button.dataset.index), 1);
   }),

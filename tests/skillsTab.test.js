@@ -317,12 +317,12 @@ test('saving uploads the skills and medicines but keeps the patient on the phone
     'said in the box itself (SK-AS)',
   );
   typeInto($('[data-skills-text="lesson"]'), 'Pre-draw the adrenaline');
-  // Memorable quotes (SK-BW): folded, a first box on opening, who said it tapped on and off.
+  // Memorable quotes (SK-BW): folded, opened with a plus, a first box on opening (SK-BZ).
   assert.equal($('[data-skills-text="quote"]'), null, 'folded at first');
+  assert.match($('[data-action="skills-quotes-open"]').textContent, /Quotes\s*\+/, 'a plus');
   await tap($('[data-action="skills-quotes-open"]'));
+  assert.match($('[data-action="skills-quotes-open"]').textContent, /Quotes\s*−/, 'folds again');
   typeInto($('[data-skills-text="quote"]'), 'The bee started it');
-  await tap($('[data-action="skills-quote-by"][data-by="crew"]'));
-  await tap($('[data-action="skills-quote-by"][data-by="patient"]'));
   await tap($('[data-action="skills-quote-add"]'));
   const quoteBoxes = $$('[data-skills-text="quote"]');
   assert.equal(quoteBoxes.length, 2);
@@ -358,7 +358,7 @@ test('saving uploads the skills and medicines but keeps the patient on the phone
   assert.equal(record.meds[0].dose, undefined, 'no dose (SK-AN)');
   assert.equal(record.notes, 'Crew swap halfway', 'Additional notes sync (SK-AJ)');
   assert.equal(record.lesson, 'Pre-draw the adrenaline', 'the lesson for the team syncs');
-  assert.deepEqual(record.quotes, [{ text: 'The bee started it', by: 'patient' }]);
+  assert.deepEqual(record.quotes, [{ text: 'The bee started it' }]);
   assert.doesNotMatch(stored[id].n, /Bee sting|statusScene|child/);
   const onPhone = JSON.parse(localStorage.getItem(SKILL_PATIENTS_KEY));
   assert.equal(onPhone[ALEX.userId][id].complaint, 'Bee sting');
@@ -376,7 +376,7 @@ test('the Memorable quotes page lists every quote and opens its entry (SK-BW)', 
   assert.match(row.textContent, /Memorable quotes\s*1 quote/);
   location.hash = 'skills/quotes';
   await sleep(40);
-  assert.match($('.skills-list').textContent, /“The bee started it”Patient · .* · Job/);
+  assert.match($('.skills-list').textContent, /“The bee started it”\d.* · Job/);
   await tap($('.skills-list .skills-entry'));
   await sleep(40);
   assert.equal($('[data-skills-text="quote"]').value, 'The bee started it', 'open, as it has one');

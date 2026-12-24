@@ -5,7 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
-- 2026-12-25: The log form has a Memorable quotes section (up to five, with who said each), shared with the job like notes;
+- 2026-12-25: Memorable quotes no longer asks who said it, and opens with a plus instead of an arrow; quote marks typed inside a
+  quote are kept (SK-BZ).
+- 2026-12-25: The log form has a Memorable quotes section (up to five), shared with the job like notes;
   the Skills tab has a page of them all (SK-BW).
 - 2026-12-25: The log form has its own clay colour and header, says what is not saved yet, and ends on an "Entry saved" screen (SK-BV).
 - 2026-12-25: The demo asks for an account to save a log entry or use Learn next; reading, quizzes and scenarios stay open (GA-L).

@@ -374,11 +374,12 @@ const switchRowHtml = (label, on, action, data = '', extraClass = '') =>
     class="skills-line__label">${escapeHtml(label)}</span><span class="skills-switch"
     aria-hidden="true"></span></button>`;
 
-/** A row that opens something: its label, a value on the right and a chevron. */
-export const openRowHtml = (label, value, attributes) =>
+const CHEVRON = '<span class="skills-chevron" aria-hidden="true">›</span>';
+
+/** A row that opens something: its label, a value on the right and a mark (a chevron). */
+export const openRowHtml = (label, value, attributes, markHtml = CHEVRON) =>
   `<button class="skills-line skills-line--button" type="button" ${attributes}><span
-    class="skills-line__label">${label}</span>${value ? `<span class="skills-line__value">${value}</span>` : ''}<span
-    class="skills-chevron" aria-hidden="true">›</span></button>`;
+    class="skills-line__label">${label}</span>${value ? `<span class="skills-line__value">${value}</span>` : ''}${markHtml}</button>`;
 
 /**
  * A one-line free-text box (owner, 21 Dec 2026): every typed note on the form looks the same,

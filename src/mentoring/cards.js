@@ -172,10 +172,7 @@ function debriefLogHtml(item, view, isPrinted) {
     .join('');
   const quotes = cleanQuotes(log.quotes)
     .map(quoteInWords)
-    .map(
-      ({ words, speaker }) =>
-        `<li>${escapeHtml([words, speaker].filter(Boolean).join(' · '))}</li>`,
-    )
+    .map((words) => `<li>${escapeHtml(words)}</li>`)
     .join('');
   // Additional notes and the lesson for the team, when written (SK-AS).
   const text = (heading, value) =>

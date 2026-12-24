@@ -150,7 +150,7 @@ export function startDraft({
     scenarioId,
     notes: '', // Additional notes, synced with the entry (SK-AJ)
     lesson: '', // "Lesson for the team?", synced with the entry (owner, 21 Dec 2026)
-    quotes: [], // Memorable quotes, [{ text, by }], synced with the entry (SK-BW)
+    quotes: [], // Memorable quotes, [{ text }], synced with the entry (SK-BW)
     quotesOpen: false, // their section starts folded
     picker: '', // the open picker: 'skill' (its own page), 'medicine' or 'guideline'
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
