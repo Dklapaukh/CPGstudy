@@ -24,6 +24,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 - 2026-12-25: Skills log, from the owner's phone tests: today's crewmate is filled in, supervisors are marked by themselves, any
   guideline used can go, all medicines can be logged, "Not mine" tells the writer, one ask per debrief (SK-BN to SK-BT, MS-AL).
 - 2026-12-24: The reminder sender in Supabase gives the new address as its contact (version 5; 8.4 item 63). No app change.
+- 2026-12-25: The checks take about 100 seconds, not 4 minutes: finished tests no longer wait on long timers, and two files run at
+  once. Small changes have a shorter way of working (`CLAUDE.md`). Straight to `main`; the app is unchanged.
 
 ## Release 2026-12-24 (Up to Scratch, Skill tracker, mentoring in the app, Get the app, the 8.7 fixes)
 
