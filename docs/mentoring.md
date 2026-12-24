@@ -229,7 +229,7 @@ guidelines to the review-queue entry of the person, or of the other person of th
   the tab going missing after a reload or on coming back from the mentoring page, found on the
   preview the same day, as the tab no longer waits on the links being read.
 - SK-AK (owner, 18 Dec 2026): debriefs are written on the Skills log form and go into both
-  skills logs (decision in full in `docs/skills-log.md`). The page's own debrief form and its
+  skills logs (decision in full in `docs/skills-log-decisions.md`). The page's own debrief form and its
   guideline boxes went (MS-P's searchable boxes replaced by the form's guidelines); "+ Add a
   debrief" and Change are links to the study app; the mentor has Confirm on a debrief the mentee
   wrote.

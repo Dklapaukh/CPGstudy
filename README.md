@@ -35,7 +35,7 @@ How each part works, one file each in `docs/`:
 - [Streak and Data tab](docs/streak-and-stats.md)
 - [Reviewed related guidelines](docs/related-guidelines.md): AI-drafted related lists, reviewed by people
 - [Guideline of the day](docs/guideline-of-the-day.md): the daily guideline card and shift reminders
-- [Skills log](docs/skills-log.md): jobs, scenarios and manikin practice on the Skills tab: the entry form and the tracker
+- [Skills log](docs/skills-log.md): jobs, scenarios and manikin practice on the Skills tab: the entry form and the tracker; its [decisions](docs/skills-log-decisions.md) are in their own file
 - [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
 - [Manager view](docs/manager.md)
 - [Mentoring space](docs/mentoring.md)
@@ -101,7 +101,7 @@ How each part works, one file each in `docs/`:
 
 - Run locally: `npx serve .` (ES modules do not load from a file opened directly).
 - Check: `npm ci` once, then `npm run check` (formatting, lint, tests). GitHub runs it on
-  every push. `npm run audit` reports style-guide gaps (plan section 10); errors fail it.
+  every push, except notes-only ones (.md files). `npm run audit` reports style-guide gaps (plan section 10); errors fail it.
 - Publish: work goes to the `dev` branch, published once its checks pass as the preview at
   `/CPGstudy/preview/` (own saved data on the phone, a "Preview" label). `main` is the live app,
   merged from `dev` when the owner releases (`checks.yml`; rules in `CLAUDE.md`).

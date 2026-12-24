@@ -12,7 +12,7 @@ motion rules are in `docs/motion.md`, "The UX plan".
 
 ## 1. Set up (quietly, no narration)
 
-1. `git checkout dev && git merge origin/main`, then `npm ci` if `node_modules` is missing.
+1. `node scripts/session-start.js`, unless a "Session start:" line has already appeared (CLAUDE.md).
 2. Read the phase's items where the plan lists them (section 8) and section 13's Now and Next.
    Read only the `docs/` files the items touch, and `docs/motion.md` always (motion rules).
 3. Find the code for each item (grep, not whole files) and check each finding still holds

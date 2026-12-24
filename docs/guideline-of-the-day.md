@@ -1,7 +1,7 @@
 # Guideline of the day (feature 33)
 
 **State: live 14 Dec 2026 (GD-A to GD-E).** The
-reminder needs the owner's Supabase steps first (plan 8.4 item 20). GD-F (team totals) is later.
+reminder runs from Supabase since the same day. GD-F (team totals) is later.
 Codes: GD-.
 
 ## Purpose
@@ -91,7 +91,8 @@ guideline is pretty high").
   each account's three entries, and sends an empty VAPID-signed push when a reminder is due by
   the same rules as the app (`shared/` holds copies of `src/constants.js`, `roster.js`,
   `reminderRules.js` and `guidelineOfDay.js`; run `node scripts/copy-edge-shared.js` after
-  changing them, a test checks). A reminder up to 3 hours late is still sent; phones the push
+  changing them, a test checks). The live sender's `constants.js` (version 5, 24 Dec 2026) holds only
+  the 22 settings it uses, with the repo's values, so it does not match the repo file for file. A reminder up to 3 hours late is still sent; phones the push
   service no longer knows are removed. It accepts only calls carrying the project's secret key;
   the VAPID private key is the `VAPID_PRIVATE_KEY` secret, the public key is in
   `src/constants.js` (`PUSH_PUBLIC_KEY`).

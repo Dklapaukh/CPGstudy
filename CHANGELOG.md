@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: Way of working only: a shorter plan, the skills log's decisions in their own file, set-up run by hand after cloning,
+  and notes-only pushes skip the tests and publishing (`CLAUDE.md`). The app is unchanged.
 - 2026-12-25: The log form is a tenth shorter again, with slightly wider side margins, and a Simulation no longer asks "Assessor or
   mentor"; older entries keep their answer, unshown (SK-CD).
 - 2026-12-25: The checks take about 100 seconds, not 4 minutes: finished tests no longer wait on long timers, and two files run at
