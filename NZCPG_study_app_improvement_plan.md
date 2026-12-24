@@ -209,7 +209,7 @@ says it is done.
 64. **Yes or no from the owner:** may Claude change the live database for shared jobs that stay linked and for phone notifications
     (8.3 items 3 and 4)? Also for a debrief to reach the other person's Skills when the link is removed before they opened the
     app (SK-BU). Claude keeps the released app working, tests in a throwaway copy first and lists the exact changes in the chat.
-65. Look at the drawing of the new log form (link in the chat of 25 Dec 2026) and say "build it" or what to change.
+65. Look at the drawing of the new log form (https://claude.ai/artifact/9MWYU9s93s812UTs4F5UyL) and say "build it" or what to change.
 66. On the preview, on your phone: (a) Verbal scenarios: "Running one for someone else?" is at the top; choose Someone else, type
     their code, run one: Finish already has their name. (b) With a made-up mentoring link that has a debrief: Settings › Mentors ›
     Remove; the job is still in Skills, opens, and has who did what and the notes. (c) Signed out, in the demo: + on a related
