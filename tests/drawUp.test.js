@@ -28,6 +28,7 @@ import {
   mixedDoses,
   answerMarks,
   isRightPreparation,
+  preparationUsed,
   missText,
   doseText,
 } from '../src/drawUp.js';
@@ -64,8 +65,11 @@ test('a dose whose guideline line has changed is left out', () => {
       : guideline,
   );
   const ids = currentDoses(drawUpDoses, preparations, edited).map((dose) => dose.id);
-  assert.ok(!ids.includes('atropine-bradycardia'));
-  assert.equal(ids.length, drawUpDoses.length - 1);
+  const atropine = ['atropine-bradycardia', 'atropine-organophosphate']; // one ampoule line
+  assert.deepEqual(
+    drawUpDoses.map((dose) => dose.id).filter((id) => !ids.includes(id)),
+    atropine,
+  );
 });
 
 test('ids are unique, every preparation is used and each dose is for its own medicine', () => {
@@ -177,7 +181,6 @@ test('the age and weight tables match the guideline: doses and volumes (14.12, 1
 
 test('RSI doses worked out by weight match the 9.3 table', () => {
   const rows = {
-    'Fentanyl (2 mcg/kg)': 'fentanyl-rsi',
     'Ketamine (1 mg/kg)': 'ketamine-rsi-shock',
     'Ketamine (2 mg/kg)': 'ketamine-rsi',
     Rocuronium: 'rocuronium-rsi',
@@ -185,6 +188,7 @@ test('RSI doses worked out by weight match the 9.3 table', () => {
   for (const row of doseRows('9.3')) {
     const name = blockText([BLOCK.BULLET, row[0].t, 1]);
     if (name === 'Suxamethonium') continue; // retired (content/retired-medicines.js)
+    if (name.startsWith('Fentanyl')) continue; // not in this activity (DU-M)
     const id = rows[name];
     const amounts = dosePatients(byId(id)).map(({ amount }) => amount);
     assert.deepEqual(
@@ -254,8 +258,8 @@ test('practice levels follow CPG 1.1', () => {
     'ketamine-dissociation-iv',
     'ketamine-disturbance-im',
     'fentanyl-ketamine-sedation',
-    'fentanyl-rsi',
     'atropine-bradycardia',
+    'atropine-organophosphate',
     'rocuronium-post-intubation',
   ])
     assert.ok(!paramedic.includes(id), id);
@@ -278,10 +282,30 @@ test('the preparation is asked for every dose, diluted or not (DU-J)', () => {
   for (const { id } of drawUpDoses) {
     const question = questionOf(id);
     assert.equal(new Set(question.options).size, 3, id);
-    const right = question.options.indexOf(question.prep.shown);
-    assert.ok(isRightPreparation(question, right), id);
-    assert.ok(!isRightPreparation(question, (right + 1) % 3), id);
+    const { shown, alsoRight, wrong } = question.prep;
+    question.options.forEach((option, index) => {
+      const expected = option === shown || option === alsoRight;
+      assert.equal(isRightPreparation(question, index), expected, `${id}: ${option}`);
+      assert.equal(wrong.includes(option), !expected, `${id}: ${option}`);
+    });
   }
+});
+
+test('magnesium for asthma is right diluted or given as it is, and the syringe says which (DU-L)', () => {
+  const question = questionOf('magnesium-asthma');
+  const { shown, alsoRight, wrong, lines } = question.prep;
+  const indexOf = (option) => question.options.indexOf(option);
+  assert.match(lines[0], /\(if required\)$/);
+  assert.ok(isRightPreparation(question, indexOf(shown)));
+  assert.ok(isRightPreparation(question, indexOf(alsoRight)));
+  assert.equal(preparationUsed(question, indexOf(alsoRight)), alsoRight);
+  assert.equal(preparationUsed(question, indexOf(wrong[0])), shown);
+});
+
+test('fentanyl for RSI is not asked, atropine for organophosphate poisoning is (DU-M, DU-N)', () => {
+  assert.equal(byId('fentanyl-rsi'), undefined);
+  const atropine = byId('atropine-organophosphate');
+  assert.equal(volumeOf(atropine.amount, preparations[atropine.prep]), 2);
 });
 
 test('a repeat keeps the patient and the amount', () => {

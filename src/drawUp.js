@@ -167,6 +167,9 @@ function pickScale(amount, prep, random) {
   );
 }
 
+/** The preparations that are right: one, or two where the guideline allows either (DU-L). */
+const rightPreparations = (prep) => [prep.shown, prep.alsoRight].filter(Boolean);
+
 /** One question for a dose: a patient, a syringe and the preparations to choose from, at random. */
 export function drawUpQuestion(dose, preparations, random) {
   const prep = preparations[dose.prep];
@@ -177,7 +180,7 @@ export function drawUpQuestion(dose, preparations, random) {
     who,
     amount,
     scale: pickScale(amount, prep, random),
-    options: shuffled([prep.shown, ...prep.wrong], random),
+    options: shuffled([...rightPreparations(prep), ...prep.wrong], random),
     isRepeat: false,
   };
 }
@@ -211,9 +214,13 @@ export function mixedDoses(doses, size, random) {
 /** The mark the right amount is on. */
 export const answerMarks = (question) => Math.round(question.amount / question.scale.step);
 
-/** True when the preparation picked (an option index) is the right one. */
+/** True when the preparation picked (an option index) is a right one. */
 export const isRightPreparation = (question, picked) =>
-  question.options[picked] === question.prep.shown;
+  rightPreparations(question.prep).includes(question.options[picked]);
+
+/** The preparation the syringe is filled from: the one picked when it is right. */
+export const preparationUsed = (question, picked) =>
+  isRightPreparation(question, picked) ? question.options[picked] : question.prep.shown;
 
 // How far out a miss is, in words, when it is one of the well-known slips.
 const SLIPS = [

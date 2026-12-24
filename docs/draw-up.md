@@ -12,11 +12,11 @@
   strength and lines in `content/dose-volumes.js`. The tests also check the amounts against their
   lines, the strengths against the ampoules, and the weight tables of CPG 9.3, 14.12 and 14.45.
 - **Our own preparations** (`own: true`) are labelled "Our preparation, not from the guideline":
-  Fentanyl for RSI (10 mcg/ml), and Ketamine IV for RSI, acute behavioural disturbance, asthma and
+  Ketamine IV for RSI, acute behavioural disturbance, asthma and
   movement during CPR (10 mg/ml).
 - **A dose**: the medicine, indication, route and patient. First one of three preparations is chosen,
   diluted or not (marked at once, with its line); then the syringe, from the right one, which stays
-  named above it. Where the guideline neither dilutes a dose nor says "undiluted" (Adenosine, Calcium,
+  named above it. Magnesium for asthma is right diluted or not ("if required"). Where the guideline neither dilutes a dose nor says "undiluted" (Adenosine, Calcium,
   Levetiracetam, Lignocaine IO, Rocuronium, Tranexamic acid IV) a note says it gives no dilution. A dose
   diluted after drawing up (Droperidol 10 mg IV) is drawn up from the ampoule.
 - **The syringe** (`src/views/syringe.js`): dragged, or moved by − and +, or by the arrow keys (it is
@@ -45,7 +45,7 @@
 - DU-C (owner, 3A): 10 mixed doses, or all the doses of one medicine. An exception to UX-A.
 - DU-D (owner, 4A): misses come back once; first tries score; the best is saved.
 - DU-E (owner's preparations, 22 Dec 2026): "Fentanyl is always drawn up 10mcg/ml but comes 50mcg/
-  ml"; "Ketamine is always diluted 10mg/ml"; "Roc is 10mg/ml"; "morphine - 10mg/ ml" (not used: its
+  ml" (its one use, RSI, went with DU-M); "Ketamine is always diluted 10mg/ml"; "Roc is 10mg/ml"; "morphine - 10mg/ ml" (not used: its
   doses are all ranges).
 - DU-F (Claude, from DD-G): where the guideline states a preparation it is used, not DU-E: Fentanyl IN
   undiluted, Ketamine IM undiluted, Ketamine IV for analgesia 1 mg/ml. Confirmed by the owner, 23 Dec
@@ -60,5 +60,10 @@
   every dose, undiluted ones included. Claude wrote the wrong choices for the undiluted ones.
 - DU-K (Claude, 23 Dec 2026, from F25): marks only where real syringes have them, still labelled in the dose
   (DD-G). The random step sizes went with it.
+- DU-L (owner, 24 Dec 2026, 1A 2A 3A): the doses the guideline gives no dilution for stay, only undiluted right, with
+  the note; ketamine at 10 mg/ml outside dissociation stays, labelled our own; magnesium for asthma is right diluted or not.
+- DU-M (owner, 24 Dec 2026: "exclude fentanyl for RSI from the drawing up activity"): it is only for some RSIs (9.3).
+  The Medicines quiz still has its row of the 9.3 table.
+- DU-N (owner, 24 Dec 2026, 5A): atropine 1.2 mg for organophosphate poisoning (5.7) is asked too.
 - T2 (Claude, 23 Dec 2026): a dose for one situation names it (`situation` in `content/dose-volumes.js`, held to the
   guideline by a test). The 65 kg patient went from ketamine IM for disturbance: 14.23 rounds the weight up first.

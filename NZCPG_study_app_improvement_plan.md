@@ -147,33 +147,31 @@ says it is done.
 51. A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
 
-52. The address is bought (uptoscratch.org.nz, 24 Dec 2026). Next, in this order:
-    (a) Cloudflare › profile icon › My Profile › API Tokens › Create Token › "Edit Cloudflare Workers" › Use template;
-    Account Resources: your account; Zone Resources: uptoscratch.org.nz › Continue › Create Token; copy it.
+52. The address is bought (uptoscratch.org.nz, 24 Dec 2026). Nothing is at it until (a) and (b) are done. In this order:
+    (a) Cloudflare changed its screens, so there is no "Use template" button. Open
+    https://dash.cloudflare.com/?to=/:account/api-tokens › Create Token. Name: `GitHub publishing`. Under Permission
+    policies open the "Custom" list and choose "Edit Cloudflare Workers". Limit it to your account and, where it asks for
+    zones, to uptoscratch.org.nz. Create it and copy it: it shows once. If the screen differs, send Claude a picture.
     (b) GitHub › CPGstudy › Settings › Secrets and variables › Actions: New repository secret `CLOUDFLARE_API_TOKEN`
-    (paste it); Variables tab, New variable `CLOUDFLARE_ACCOUNT_ID` (Cloudflare › Workers & Pages, "Account ID" on the right).
-    Never paste the token in a chat.
+    (paste it); Variables tab, New variable `CLOUDFLARE_ACCOUNT_ID` (the 32 letters and numbers just after
+    `dash.cloudflare.com/` in the address bar). Never paste the token in a chat. Then tell Claude "token saved".
     (c) Supabase › cpg-study-app › Authentication › URL Configuration › Redirect URLs › Add URL: add
     `https://uptoscratch.org.nz/**` and `https://preview.uptoscratch.org.nz/**`. Leave the old ones and the Site URL.
     (d) console.cloud.google.com › the app's project › Google Auth Platform › Branding: App name `Up to Scratch`, Save.
-    After the release: Site URL to `https://uptoscratch.org.nz/`, then make the repo private (HO-F).
+    After the release: Site URL to `https://uptoscratch.org.nz/`, then make the repo private straight away (HO-F).
+58. Sign-up emails (F7), after 52 (a) and (b); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
+    email" off until the release:** the live app has no screen for the code, so new people could not get in.
+    (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
+    for "Verified". (b) API Keys › Create API key: name `Supabase`, "Sending access", that domain; copy it. Never paste it in a
+    chat. (c) Supabase › cpg-study-app › Authentication › Emails › SMTP Settings: turn on custom SMTP; sender
+    `no-reply@uptoscratch.org.nz`, name `Up to Scratch`; host `smtp.resend.com`, port `465`, username `resend`, password the
+    key; Save. (d) Same page, Templates › Confirm signup: subject `Your Up to Scratch code`; body
+    `<p>Your code is <b>{{ .Token }}</b>. Type it in the app to finish making your account.</p>`; Save.
+    Then tell Claude "emails ready": Claude adds Resend to the privacy page and tests a sign-up with you on the preview, with
+    "Confirm email" on for those few minutes only. It goes on for good at the release.
 54. Done 24 Dec 2026: the owner said yes to all three; all are live (8.7).
-55. Dose questions only you can judge (T2), asked in the chat of 24 Dec 2026; answer like "1A 2A 3A 4A 5A 6A":
-    1. Adenosine, calcium chloride, levetiracetam, lignocaine IO, rocuronium, IV tranexamic acid (guideline silent on dilution;
-    with item 44): A keep, only undiluted is right, with the note; B do not ask the preparation, say the ampoule strength and
-    ask only the amount; C undiluted for all but the ones the owner names.
-    2. Ketamine 10 mg/ml for disturbance, asthma, CPR movement, RSI (14.23 gives it only for dissociation): A keep, labelled
-    our own; B do not ask the preparation, say "drawn up at 10 mg/ml"; C take these doses out.
-    3. Magnesium for asthma ("dilute to a total of 10 ml ... (if required)"): A both right, with the guideline's line;
-    B keep, only diluted is right; C do not ask the preparation.
-    4. Fentanyl for RSI (9.3: only brain injury, suspected intracranial pathology or systolic over 150; withhold in shock):
-    A name one of these in the question and show the rule after; B only show the rule after; C leave it.
-    5. Atropine for organophosphate poisoning (5.7: 1.2 mg every five minutes): A add it to the quiz card and to Draw up the
-    dose; B the quiz card only; C leave it.
-    6. Remutaka motorbike, "Discuss when to consult about ketamine for the femur, and its risks." (1.1 lets Paramedics give it
-    for analgesia): A "Discuss when ketamine is right for the femur pain after an opiate, its dose and its risks.";
-    B "Discuss when to seek clinical advice about ketamine for the femur, and its risks, although you may give it for pain.";
-    C leave it.
+55. Done 24 Dec 2026: "1A, 2A, 3A, 4 exclude fentanyl for RSI from the drawing up activity, 5 A, 6 B is correct", with "here
+    the consult is for dissociation to traction the femur", which the scenario line now says. On `dev` (DU-L to DU-N, Z28).
 56. Before the move, tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
     down any patient details you logged on the preview, as they stay on the old address.
 
@@ -703,7 +701,7 @@ everything now".
 **Progress of the tests (23 Dec 2026)**
 
 - T1 passes. T2 done: every dose and answer checked by an agent; one dangerous error (adrenaline 3 mg and 5 mg without "from
-  anaphylaxis"; its quiz card is live) and six smaller fixed on `dev`; what is unclear is 8.4 item 55.
+  anaphylaxis"; its quiz card is live) and six smaller fixed on `dev`; what was unclear is answered and built (8.4 item 55).
 - T3 passes: learner, mentor, manager, editor, stranger and signed out tried on the live database, undone. The last few
   (a learner reading a mentor's own notes, a manager reaching outside the team, a former mentor) passed on the live one
   24 Dec 2026, undone, without a delete.
@@ -717,7 +715,9 @@ everything now".
 - 8.4 item 54 done 24 Dec 2026: publishing change and adrenaline card on `main`, `add_scenario_run` on the live Supabase
   (migration `scenario_run_saved_once`). The app is renamed Up to Scratch on `dev`. The reminder sender needs redeploying at the
   release (its contact address changed; ask first).
-- Next: the owner's answers (8.4 items 52, 55), T5 and T7 to T9 (owner), then Cloudflare, N and the release.
+- Next: 8.4 item 52 (owner), then the preview at its new address and N (Claude); 8.4 item 58; T5 and T7 to T9 (owner); the release.
+- At the release, in this order: the reminder sender (ask first), `dev` into `main`, check the new address, "Confirm email" on, Site
+  URL, then the repo private (GitHub's free plan then drops the protection on `main`).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
 

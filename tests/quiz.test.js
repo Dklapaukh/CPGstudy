@@ -63,6 +63,20 @@ test('doses are split into one card each, with adult RSI table doses and no paed
   assert.equal(amiodarone.prompt, 'Amiodarone – Cardiac arrest – Dose');
 });
 
+test('atropine has a card for each of its doses, the second from CPG 5.7 (Z28)', () => {
+  const doses = cards.filter((card) => card.medicineId === 'cpg-14-7' && card.isDose);
+  assert.deepEqual(
+    doses.map(({ prompt, source }) => [prompt, source]),
+    [
+      ['Atropine – Bradycardia – Dose', 'CPG 14.7'],
+      ['Atropine – Organophosphate poisoning – Dose', 'CPG 5.7'],
+    ],
+  );
+  assert.equal(doses[0].key, 'dose-1', 'its study schedule is kept');
+  assert.match(JSON.stringify(doses[1].answerBlocks), /1\.2 mg atropine IV/);
+  assert.doesNotMatch(JSON.stringify(doses[1].answerBlocks), /child/);
+});
+
 test('a dose card says what the dose is for, and keeps its hidden name (F15)', () => {
   const ownDoses = cards.filter((card) => card.isDose);
   assert.deepEqual(

@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-24: The owner's dose answers: magnesium for asthma is right diluted or not, no fentanyl for RSI in Draw up the dose, atropine
+  1.2 mg for organophosphate poisoning there and in the Medicines quiz, and a clearer Remutaka ketamine card (T2).
 - 2026-12-24: New logo, the rat in sunnies: iPhone, Android and browser tab icons on every page, and a one-colour symbol for
   Android reminders. It is not used inside the app (feature 39, `docs/logo.md`).
 - 2026-12-24: The app is named "Up to Scratch"; publishing is set for uptoscratch.org.nz and preview.uptoscratch.org.nz.

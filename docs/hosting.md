@@ -21,7 +21,7 @@
 - HO-B (owner, 23 Dec 2026: "We dont need that there's only one person currently using the app
   regularly and j can tell her"): the old address is not kept up and has no moving banner.
 - HO-F (Claude, 24 Dec 2026): the repository goes private straight after the release, not before:
-  going private switches GitHub Pages off, and with it the live app at the old address.
+  going private switches GitHub Pages off, and with it the live app at the old address. Confirmed by the owner, 24 Dec 2026.
 - HO-C (Claude, 23 Dec 2026): search engines are asked to leave the app out (`noindex`).
 - HO-D (owner, 24 Dec 2026): the address is `uptoscratch.org.nz`, bought 24 Dec.
 - HO-E (owner, 24 Dec 2026): the app becomes "Up to Scratch", with a new logo (`docs/logo.md`); the rest of its look stays.

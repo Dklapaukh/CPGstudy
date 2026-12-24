@@ -13,7 +13,14 @@ import { escapeHtml, formatUpdatedDate, plural } from '../logic.js';
 import { getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
 import { TICK, CROSS } from './quizMarks.js';
-import { MIXED_ROUND_SIZE, isRightPreparation, missText, doseText, amountAt } from '../drawUp.js';
+import {
+  MIXED_ROUND_SIZE,
+  isRightPreparation,
+  preparationUsed,
+  missText,
+  doseText,
+  amountAt,
+} from '../drawUp.js';
 import {
   levelDoses,
   drawUpMedicines,
@@ -155,7 +162,7 @@ function verdictHtml(question, round) {
 function drawHtml(question, round) {
   const beside = round.checked ? verdictHtml(question, round) : drawingHtml(question, round);
   const own = question.prep.own ? ` <small>${OWN_PREPARATION}</small>` : '';
-  return `<p class="draw-up-from">${escapeHtml(question.prep.shown)}${own}</p>
+  return `<p class="draw-up-from">${escapeHtml(preparationUsed(question, round.picked))}${own}</p>
     <div class="draw-up-area">${syringeHtml(question, round.marks, round.checked)}
       <div class="draw-up-beside">${beside}</div></div>
     ${round.checked ? sourceHtml(question.dose) : ''}`;

@@ -5,10 +5,11 @@
  * a dose whose lines are no longer in the guideline is left out of the app (drawUp.js), and
  * tests/drawUp.test.js fails, so a guideline update is always looked at. No other dependencies.
  *
- * A preparation: { page, lines, shown, strength (units of the dose per ml), wrong, own, note,
- * syringes }.
+ * A preparation: { page, lines, shown, alsoRight, strength (units of the dose per ml), wrong, own,
+ * note, syringes }.
  *   shown   what is drawn up from, in words
- *   wrong   two wrong preparations: the learner chooses first, diluted or not (DU-J)
+ *   alsoRight   another preparation the guideline allows, drawn up the same way (DU-L)
+ *   wrong   the wrong preparations, three choices in all: the learner chooses first (DU-J)
  *   note    said with its lines once chosen
  *   syringes   the sizes in ml it can only be in (pre-filled); none: any of SYRINGE_SIZES
  * A dose: { id, medicineId, indication, route, page, lines, prep, unit, who, … } and either
@@ -168,12 +169,6 @@ export const preparations = {
       '100 mcg (2 ml) in a 100 ml bag: 1 mcg/ml',
     ],
   },
-  fentanylTen: {
-    own: true,
-    shown: '100 mcg (2 ml) diluted to 10 ml: 10 mcg/ml',
-    strength: 10,
-    wrong: ['Undiluted: 50 mcg/ml', '100 mcg (2 ml) in a 100 ml bag: 1 mcg/ml'],
-  },
   fentanylKetamine: {
     page: '9.6',
     lines: [
@@ -280,13 +275,14 @@ export const preparations = {
   },
   magnesiumDiluted: {
     page: '14.27',
-    lines: ['Draw up the dose and dilute to a total of 10 ml using 0.9% sodium chloride'],
-    shown: 'The dose drawn up from 10 mmol in 5 ml ampoules, then diluted to 10 ml',
-    strength: 2,
-    wrong: [
-      'The dose drawn up from 10 mmol in 5 ml ampoules and given as it is',
-      'The dose drawn up from 10 mmol in 5 ml ampoules, then diluted to 50 ml',
+    lines: [
+      'Draw up the dose and dilute to a total of 10 ml using 0.9% sodium chloride (if required)',
     ],
+    shown: 'The dose drawn up from 10 mmol in 5 ml ampoules, then diluted to 10 ml',
+    alsoRight: 'The dose drawn up from 10 mmol in 5 ml ampoules and given as it is',
+    strength: 2,
+    wrong: ['The dose drawn up from 10 mmol in 5 ml ampoules, then diluted to 50 ml'],
+    note: 'Diluted to 10 ml or given as it is: both are right, as the guideline says “if required”.',
   },
   midazolamIm: {
     page: '14.31',
@@ -500,6 +496,18 @@ export const drawUpDoses = [
       lines: ['0.6 mg for an adult.'],
       prep: 'atropine',
     },
+    {
+      id: 'atropine-organophosphate',
+      indication: 'Organophosphate poisoning',
+      situation: 'Organophosphate poisoning',
+      route: 'IV',
+      amount: 1.2,
+      page: '5.7',
+      lines: [
+        'Administer 1.2 mg atropine IV. Repeat every five minutes until there are signs of adequate atropinisation.',
+      ],
+      prep: 'atropine',
+    },
   ]),
   ...dosesOf('14.8', 'g', [
     {
@@ -659,18 +667,6 @@ export const drawUpDoses = [
       lines: ['Halve the dose if the patient is frail or has signs of shock.'],
       prep: 'fentanyl',
       note: 'Half goes in each nostril. The first syringe takes an extra 0.1 ml to fill the atomiser.',
-    },
-    {
-      id: 'fentanyl-rsi',
-      indication: 'RSI',
-      route: 'IV',
-      page: '9.3',
-      isRsi: true,
-      perKg: 2,
-      max: 200,
-      weights: [50, 60, 70, 80, 90, 110],
-      lines: ['Administer 2 mcg/kg of fentanyl IV (up to a maximum of 200 mcg)'],
-      prep: 'fentanylTen',
     },
     {
       id: 'fentanyl-ketamine-sedation',

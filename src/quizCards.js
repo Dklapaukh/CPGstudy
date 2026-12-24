@@ -54,12 +54,21 @@ const MAX_KEY_SLUG_LENGTH = 24;
 // Doses whose line has no label but does say what it is for: the start of the line and the name
 // shown, so an exception is never called just "Dose" (F15).
 const NAMED_DOSE_LINES = [
+  {
+    start: '0.6 mg for an adult. Repeat as required without a maximum dose, if the bradycardia',
+    name: 'Bradycardia',
+  },
   { start: 'For significant movement during CPR', name: 'Significant movement during CPR' },
   {
     start: 'The onset of adequate neuromuscular blockade may be delayed if cardiac output',
     name: 'RSI when cardiac output is very low',
   },
 ];
+// Doses a medicine's own page leaves out, by medicine id: the guideline that gives them and what
+// they are for (Z28, the owner's choice).
+const ADDED_DOSES = {
+  'cpg-14-7': [{ guidelineId: 'cpg-5-7', name: 'Organophosphate poisoning' }],
+};
 // Dose bullets that only point elsewhere ("See the 'RSI' guideline") are not cards themselves.
 const POINTER_PATTERN = /^(see|refer to)\b/i;
 // "See the individual guideline": the doses are spread over the guidelines for each indication.
@@ -266,6 +275,21 @@ function indicationDoseCards(medicine, guidelines, medicineNames) {
   }));
 }
 
+/** The cards of ADDED_DOSES for one medicine; none when its guideline no longer gives the dose. */
+function addedDoseCards(medicine, guidelines, medicineNames) {
+  return (ADDED_DOSES[medicine.id] || []).flatMap(({ guidelineId, name }) => {
+    const guideline = guidelines.find((each) => each.id === guidelineId);
+    const answerBlocks = guideline ? guidelineDoseBlocks(guideline, medicineNames) : [];
+    if (answerBlocks.length === 0) return [];
+    return {
+      key: `dose-${slug(name)}`,
+      prompt: `${medicine.t} – ${name} – ${DOSE_WORD}`,
+      answerBlocks,
+      source: `CPG ${guideline.n}`,
+    };
+  });
+}
+
 /**
  * The RSI dose tables for adults: [{ title, headings, rows }]. The title is the heading above
  * the table; `headings` are its heading rows, which give the weights (scripts/tableHeadings.js).
@@ -326,6 +350,7 @@ function doseCards(medicine, context) {
     cards.push(...indicationDoseCards(medicine, context.searchable, medicineNames));
   }
   cards.push(...namedGuidelineCards(medicine, pointers, context.named, medicineNames));
+  cards.push(...addedDoseCards(medicine, context.named, medicineNames));
   cards.push(...rsiDoseCards(medicine, context.rsi));
   return cards;
 }

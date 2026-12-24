@@ -121,6 +121,8 @@
   Claude: `content/retired-medicines.js` lists it. It has no cards, tests, doses to draw up or turn as Guideline of
   the day, the Skill tracker does not offer it, and Rocuronium's card leaves out the line naming it. Its guideline
   page, and CPG 9.3's mentions, stay as in the PDF; jobs already logged keep it.
+- Z28 (owner, 24 Dec 2026, 5A): atropine gets a card for organophosphate poisoning from CPG 5.7, as its own page gives no
+  amount (`ADDED_DOSES` in `src/quizCards.js`); its other card is now named "Bradycardia".
 - T2 (Claude, 23 Dec 2026, from the dose check before the release): a dose card from another guideline shows that
   guideline's own title above its lines ("Cardiac arrest secondary to anaphylaxis"), as the dose is wrong without
   it. The same lines under different titles are separate cards. Fentanyl post intubation is ICP and CCP only.
