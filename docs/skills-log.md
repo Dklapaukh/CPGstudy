@@ -2,8 +2,7 @@
 
 The Skills tab, headed "Skill tracker" (feature 30, NV-D in `docs/navigation.md`): a quick personal log of skills done,
 medicines given and guidelines used, on real jobs, in scenarios and on manikins, feeding back into
-study. **Built on `dev` 17 Dec 2026, with the additions SK-W to SK-AE the same day; waiting for
-the owner on the preview.** It is a study and currency tool, not patient documentation: every
+study. Live since 24 Dec 2026. It is a study and currency tool, not patient documentation: every
 entry is quick, and anything that only documentation needs is left out. The additions came from
 a look at other logbooks (SnapMedic, the College of Paramedicine and ParaFolio CPD trackers,
 CFR Skills Logbook, procedure logbooks with supervisor sign-off, entrustment scales, and
@@ -303,9 +302,8 @@ sections folded, with a count; a search, Learn next and the current choice's sec
 
 - The skills list, nudge periods and suggested targets on the reworked editor page (8.5 item 7);
   practice targets possibly set by a manager later (SK-Z).
-- Possible later: a phone notification (push) when the other person logs a debrief, in place of
-  the in-app ask (needs a sender in Supabase, as the reminder has).
-- Possible later: a push notification when someone logs a job with you (as for debriefs).
+- Phone notifications when someone logs a job or a debrief with you (feature 41): built on the branch
+  `linked-jobs`, waiting for the database change (plan 8.4 item 64).
 - Possible later: a push reminder when a practice target falls due (needs the reminder sender
   changed); certificate photos (would need storage, SEC-F).
 

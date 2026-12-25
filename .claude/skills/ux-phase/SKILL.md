@@ -43,7 +43,7 @@ motion rules are in `docs/motion.md`, "The UX plan".
 - Decisions (prefix as in `docs/motion.md`, or the feature's own doc) with the owner's words.
 - Plan: mark items done where they are listed (section 8), update section 13's Now and Next
   ("Phase N done on `dev`, waiting for the owner on the preview; Phase N+1 next"), add the phase
-  to the owner's to-do list (plan 8.4, "Before the next release"), and update
+  to the owner's to-do list (plan 8.4), and update
   `docs/behaviour-checklist.md`. When the last phase is live, move the plan's items out of
   section 8 into a record in the feature's doc, as `docs/motion.md` does for the first.
 - Check the `checks` run on `dev` passed (`gh run list --repo Dklapaukh/CPGstudy --branch dev`).

@@ -1,45 +1,26 @@
-# Moving to Supabase (switched over 5 Dec 2026)
+# Supabase: sign-in and the database
 
-The owner chose Supabase as the new backend (plan 8.3 item 3, Option C; 29 Nov 2026). The
-database, the sign-in screens, syncing, the copy script, the manager, editor and mentor parts
-and the owner's password reset are built, and since 5 Dec 2026 everyone signs in through Supabase
-(SB-I). This page says how it works, in plain words, and the steps.
+Everyone has signed in through Supabase since 5 Dec 2026 (SB-I). It replaced an Apps Script program and a
+Google Sheet (`docs/backend.md`); how the move was done, step by step, is in this file's git history (before
+25 Dec 2026).
 
-## How it works now and after
-
-**Before (until 5 Dec 2026):** the app (files on GitHub Pages) → a small Apps Script program that
-checked the passcode → the Google Sheet, which held every tracker's data. Anyone with a passcode
-could read and change that tracker. It was retired on 6 Dec 2026 (SB-O); the Sheet is kept as a
-backup.
-
-**Now:** the app stays on GitHub Pages and looks the same. Supabase replaces both the Apps
-Script and the Sheet:
-
-- **Auth** (sign-in) works out who someone is. It can hand sign-in to Microsoft, so people use
-  their normal work login (and its MFA), or it can sign people in by email.
-- **Database:** tables, like the Sheet's tabs, but faster and stricter (Postgres).
-- **Row level security (RLS):** rules kept inside the database, such as "you can only read and
-  change your own progress" and "a mentor can read their mentees' progress". They replace the
-  passcode check. The app's key is public on purpose; RLS is what keeps data private.
+- **Auth** (sign-in) works out who someone is: Google, or email and password.
+- **Database:** tables (Postgres), with **row level security (RLS):** rules kept inside the database, such as
+  "you can only read and change your own progress". The app's key is public on purpose; RLS is what keeps data
+  private.
 
 When someone signs in, Supabase gives the app a signed pass (a token). The app sends it with
 every request and the database checks its rules against it.
 
-Terms: the **backend** is everything behind the app (here Supabase). **Microsoft Entra ID**
-(once called Azure AD) is Microsoft's sign-in service; letting people use their work login is
-**single sign-on (SSO)**. An **app registration** tells Microsoft the app exists.
+## In the app
 
-## What changes in the app
-
-- The passcode screen becomes a sign-in screen (`src/views/loginView.js`, `renderSignIn`):
+- The sign-in screen (`src/views/loginView.js`, `renderSignIn`):
   "Continue with Google" (with Google's "G"), or email and password; "Make an account" asks name, shift (optional, "Skip for now" first, UR-O), practice level
   (PL-C), email and a password of at least 8 characters (or Google). Password boxes have Show /
-  Hide (UR-P). The banner reads "CPG Study" over "EAS Clinical Practice Guidelines" (UR-N). The demo stays for visitors who are not signed
-  in, kept on the phone only.
+  Hide (UR-P). The demo stays for visitors who are not signed in, kept on the phone only.
 - **First sign-in** (`src/accountEvents.js`): after Google, a Welcome step asks the name
   (Google's to start; it is the name mentors and managers see), the shift (optional) and the practice level, then the
-  tracker opens. Settings > Account has Sign out. (The old passcode step that came next was
-  removed when old passcode claims ended, SB-P.)
+  tracker opens. Settings > Account has Sign out.
 - **Syncing:** `src/sync.js` saves and loads an account's entries through the database
   (`src/supabaseData.js`; entries in pages of 1000); the demo is kept on the phone only. Each sync reads what changed, joins it with the edits waiting here, then
   sends them. Every feature saves through `src/entryStore.js`. The
@@ -47,8 +28,7 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   renewed, the app asks the person to sign in again. The app talks to Supabase with plain
   `fetch`, so it loads no extra library.
 - The manager and editor pages sign in the same way (`src/staffSupabase.js`; someone signed in
-  to the app is already signed in there); who is a manager or editor is the `roles` table
-  instead of a Sheet tab. The manager page builds its numbers from the database
+  to the app is already signed in there); who is a manager or editor is the `roles` table. The manager page builds its numbers from the database
   (`src/manager/supabaseStats.js`); the editor page reads
   and saves the `edits` table (`src/editor/supabaseEdits.js`).
 - **Mentors** (SB-C, SB-E, SB-H): a mentor can see where each mentee is up to, read only, using
@@ -64,7 +44,7 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   person's own email app with a message to the owner naming their account, followed by the
   owner's steps (SB-N). The manager page's "Reset a password" (only for the `owner` role) makes
   a new 12-character password to send them, marks their email as confirmed and signs them out
-  everywhere. Emailed codes can come later if a web address is bought.
+  everywhere.
 - Google sign-in uses PKCE: Google sends back a one-time code that only the browser which
   started the sign-in can exchange. A sign-in started in one browser cannot finish in another.
 - Nothing unsent is dropped without asking: notes over 5000 characters stay queued with a
@@ -86,7 +66,6 @@ Terms: the **backend** is everything behind the app (here Supabase). **Microsoft
   often rejects Supabase apps). Kept as a note for now (SB-K).
 - When Supabase turns a sign-in or sign-up down, the message is scrolled into view and names
   its reason; one with no message of its own shows Supabase's code, for the owner.
-- **Days off:** the roster becomes each person's own (today it is shared by a tracker).
 
 ## The database (`supabase/schema.sql`)
 
@@ -129,29 +108,11 @@ timings, scenario ratings without the debrief words). Saving works as before: th
 an entry wins, and a phone clock more than 5 minutes fast is cut back. History rows are made by
 the database when an entry is saved.
 
-## Carrying the history across (SB-B)
-
-At the switch-over (5 Dec 2026) every tracker's data and History rows were copied from the Sheet
-into Supabase by a script, and a new account was asked "Do you have an old passcode?" to bring
-that tracker's progress into it. Claims ended on 14 Dec 2026, once everyone had moved over or
-stopped (SB-P): the step, the Settings button, `claim_old_passcode`, the `legacy_*` tables and
-the copy script were removed. The Sheet is kept, unchanged, as a backup until 5 Jan 2027.
-
 ## Google sign-in
 
 Google sign-in only comes back to the app if Supabase > Authentication > URL Configuration has
 Site URL `https://uptoscratch.org.nz/` (or that address under Redirect URLs). The preview
 also needs `https://preview.uptoscratch.org.nz/` under Redirect URLs.
-
-**Copying the Sheet** (done at the switch-over; the script, `scripts/sheet-to-supabase.js`, was
-removed with SB-P and is in git history).
-
-**The editors' edits:** download the Edits tab too, into the same folder, for the copy just
-before the switch-over. With `Edits.csv` there, the first file also replaces the `edits` table
-with the Sheet's edits. Until the switch-over the daily edits copy (`scripts/sync-edits.js`)
-reads the Sheet; after it, Supabase, and it stops rather than publish an empty set if the Edits
-tab was never copied. Edits made on the editor page while trying Supabase are not published
-and are replaced by that copy.
 
 ## Staying awake and costs
 
@@ -161,77 +122,12 @@ Actions) will also read the database once a day. If people come to rely on it, t
 (US$25 a month in Nov 2026) is never paused and adds daily backups.
 
 Sign-in by email needs an email-sending service: Supabase's built-in one is for testing only (a
-couple of emails an hour, to the project's own team). Microsoft or Google sign-in sends no email.
+couple of emails an hour, to the project's own team). Google sign-in sends no email.
 
-## Checking whether work IT must approve Microsoft sign-in
+## Still to do
 
-Many organisations stop staff approving apps themselves. The quickest check is to ask IT:
-
-> "I'd like staff to sign in to a study app (CPG study app) with their work Microsoft account.
-> It asks only for sign-in, name and email (openid, profile, email). Can staff consent to it
-> themselves, or does it need admin consent? If it needs admin consent, could you grant it?"
-
-The other way is to try it: once the app registration exists (step 2 below), open the sign-in
-with a work account. Seeing "Permissions requested" with Accept means staff can consent; "Need
-admin approval" means IT must approve. Either way nothing breaks: personal accounts can be the
-fallback.
-
-## Progress
-
-- 4 Dec 2026: the owner turned on MFA for GitHub and Google, and created the Supabase project
-  `cpg-study-app` (Sydney; address and publishable key in `src/constants.js`).
-- 5 Dec 2026: Microsoft sign-in dropped (SB-G); the test page for it was removed. Sign-in will be
-  Google, plus email and password (SB-H). The owner set up Google sign-in, email and password
-  (Confirm email off) and ran `supabase/schema.sql`.
-- 5 Dec 2026: Claude built the sign-in screens, the first-sign-in steps, syncing through the
-  database, the old passcode step and the copy script, behind the trial link (SB-I); tested with
-  a fake Supabase only. Next: the owner tries it on a phone, then copies the Sheet.
-- 5 Dec 2026 (evening): the owner's Google sign-in worked on the phone. Making an email account
-  with a work email "reset the page" and the account could not sign in: Supabase's refusal was
-  drawn at the top of the form, off screen (now fixed; the reason shows). The cause is still to
-  find (Confirm email is off, checked). Claude ran the copy script on the three tabs (7 trackers,
-  67 entries, 36 history rows) and built the manager, editor and mentor parts and the password
-  reset (all behind the trial link; `supabase/schema.sql` must be run again for them).
-
-- 5 Dec 2026 (night): the final copy (Trackers, Data, History and Edits: 7 trackers, 67 entries,
-  36 history rows, 64 edits) was run in the SQL Editor; Google's "G" added to the Google
-  buttons; `SUPABASE_SIGN_IN_FOR_EVERYONE` set to `true`, so everyone signs in through Supabase.
-- 5 Dec 2026 (night): Security Advisor checked. Only the expected notes, plus "Leaked Password
-  Protection Disabled", which needs the Pro plan (SB-M). `supabase/schema.sql` needed no change.
-  SB-L confirmed until 5 Jan 2027. All automatic tests pass; the checks below are by hand.
-- 6 Dec 2026: the owner's by-hand checks all passed, and the first edits-sync reading Supabase
-  had a green tick. "Forgotten your password?" became a link that emails the owner (SB-N).
-
-## Steps
-
-**Owner, before NZ:** ask IT the question above.
-
-**Owner, back in NZ (about 1 hour, Claude gives each click):**
-
-0. **Lock the doors first (about 15 minutes):** turn on MFA for GitHub and Google, and protect
-   `main` on GitHub. What MFA is and every click are in `docs/security.md`, "Turning on MFA".
-1. Create a free Supabase account and a project (region: Sydney, the nearest), and turn on MFA
-   for the Supabase account straight away (`docs/security.md`). Send Claude the project URL and
-   the publishable (anon) key; these are safe to share. Never share the `service_role` key or
-   the database password.
-2. For Microsoft sign-in: create a free Azure account (it asks for MFA as you set it up), register
-   the app in Microsoft Entra ID, make a client secret and paste the client ID and secret into
-   Supabase (Authentication > Providers > Azure). Limit sign-in to the work organisation's tenant.
-3. Paste the database set-up file Claude writes (`supabase/schema.sql`) into Supabase's SQL
-   Editor and press Run.
-4. Download the Sheet's tabs as CSV files for the copy script.
-
-**Claude:** all built and switched over (5 Dec 2026); Security Advisor checked; the passcode
-code and the Apps Script backend removed (SB-O, 7 Dec 2026); old passcode claims ended
-(SB-P, 14 Dec 2026).
-
-**Owner, next:**
-
-1. Keep the Sheet (and its copy "CPG backup 5 Dec 2026 (do not edit)") as a backup until at
-   least 5 Jan 2027.
-
-(Done: 6 Dec 2026, the minimum password length, the Sheet's backup copy, the roles, every
-by-hand check, the first edits-sync and archiving the Apps Script deployment.)
+- "Confirm email" and an email service (F7): plan 8.4 item 58.
+- From 5 Jan 2027: delete the Google Sheet and its copy, kept as a backup until then (plan 8.4 item 13).
 
 ## Decisions
 
@@ -247,7 +143,7 @@ by-hand check, the first edits-sync and archiving the Apps Script deployment.)
   as soon as the app registration exists; if it says "Need admin approval", switch to email only
   (SB-D).
 - SB-G (owner, 5 Dec 2026): skip Microsoft sign-in; everyone signs in with a personal email
-  (SB-D Option D). The Azure steps above are no longer needed.
+  (SB-D Option D).
 - SB-H (owner, 5 Dec 2026): sign-in is Google, plus email and password with no emails sent.
   Because email addresses are not checked, mentors are linked by a one-time code, not by email.
 - SB-I (Claude, 5 Dec 2026, for the owner to confirm): Supabase sign-in stays off for everyone

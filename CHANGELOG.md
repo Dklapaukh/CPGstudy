@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: Notes only: the plan is shorter, with the design and release-check records in `docs/design-direction.md` and
+  `docs/release-checks.md`; the owner's list is regrouped, the README list grouped, and out-of-date docs corrected.
 - 2026-12-25: Notes only: a UX principles checklist (`docs/ux-principles.md`) and features 42 to 46 added to the plan. The app is
   unchanged.
 

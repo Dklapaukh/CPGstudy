@@ -1,7 +1,7 @@
 # Draw up the dose
 
 - Activities, "Draw up the dose" (`#draw-up`, feature 38): pull a syringe's plunger to an adult
-  dose. The syringe is marked in the dose, with the volume beside it (DD-G, plan 8.6).
+  dose. The syringe is marked in the dose, with the volume beside it (DD-G, `docs/design-direction.md`).
 - **The doses** are in `content/dose-volumes.js`, written by hand: each names its page and the
   guideline lines it and its preparation come from. Only doses with one right amount: fixed ones, and
   ones by weight (and age), asked for a given patient. Ranges, infusion rates, nebulised medicines,
@@ -38,7 +38,7 @@
 
 ## Decisions
 
-- DD-F, DD-G (owner, 22 Dec 2026, plan 8.6): its own activity; marked in the dose with the volume
+- DD-F, DD-G (owner, 22 Dec 2026, `docs/design-direction.md`): its own activity; marked in the dose with the volume
   beside it.
 - DU-A (owner, 22 Dec 2026, 1A): fixed and weight-based doses, with a patient given; no ranges.
 - DU-B (owner, 2A): the preparation was asked only when there is a dilution; replaced by DU-J.

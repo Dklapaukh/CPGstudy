@@ -11,39 +11,59 @@ to them: <https://uptoscratch.org.nz/manager.html> (see [docs/manager.md](docs/m
 editor page, lets editors change the quiz questions:
 <https://uptoscratch.org.nz/editor.html> (see [docs/editor.md](docs/editor.md)).
 
-Working rules, open items and next steps are in `NZCPG_study_app_improvement_plan.md`;
+Working rules, open items and next steps are in `NZCPG_study_app_improvement_plan.md` (section 13 first);
 each feature's decisions are at the end of its doc.
 
 ## Feature docs
 
-How each part works, one file each in `docs/`:
+How each part works, one file each in `docs/`.
 
-- [Hosting](docs/hosting.md) : how the app is published, and going back
-- [Logo](docs/logo.md): the icon files, what each is for and the decisions
+**The app**
+
+- [Navigation](docs/navigation.md): the tab bar (Guidelines · Activities · Skills · Mentoring), each tab's home, phone screenshots
+- [List, marking and settings](docs/list-and-settings.md): related guidelines, Learn next, reporting a mistake
+- [Reviewed related guidelines](docs/related-guidelines.md): AI-drafted related lists, reviewed by people
+- [Guideline of the day](docs/guideline-of-the-day.md): the daily guideline card and shift reminders
+- [Streak and Data tab](docs/streak-and-stats.md)
+- [Skills log](docs/skills-log.md): jobs, scenarios and manikin practice on the Skills tab; its [decisions](docs/skills-log-decisions.md) are in their own file
+- [Mentoring space](docs/mentoring.md)
 - [Get the app](docs/get-the-app.md): installing it from the website, and the iPhone and iPad guide
-- [List, marking and settings](docs/list-and-settings.md) : related guidelines, Guidelines to learn, reporting a mistake
+
+**Activities**
+
 - [Medicines quiz](docs/medicines-quiz.md)
 - [Guideline quiz](docs/guideline-quiz.md): includes Pick the guideline
 - [Medicine test](docs/medicine-test.md)
 - [Draw up the dose](docs/draw-up.md)
-- [Scenarios](docs/scenarios.md): includes the debrief and reviewing scenarios
-- [Custom verbal scenarios and run codes](docs/custom-scenarios.md): Write your own, running one for anyone by their code, editors adding them to the bank
-- [Navigation](docs/navigation.md): the tab bar (Guidelines · Activities · Skills · Mentoring), each tab's home, phone screenshots
-- [Motion and feedback](docs/motion.md): shared timings, reduced motion, press feedback, animating across redraws
-- [UX principles](docs/ux-principles.md): the checklist for every new feature or screen change
+- [Verbal scenarios](docs/scenarios.md): includes the debrief and reviewing scenarios
+- [Scenario design and variations](docs/scenario-variations.md): why scenarios are built as they are: levels, openings, variation cards, benchmark sets
+- [Custom verbal scenarios and run codes](docs/custom-scenarios.md): Write your own, running one for anyone by their code
 - [Anonymised jobs](docs/anonymised-jobs.md): kept outside the app; links in Activities open work pages
-- [Scenario design and variations](docs/scenario-variations.md): levels, openings and variation cards; a design, not built
-- [Streak and Data tab](docs/streak-and-stats.md)
-- [Reviewed related guidelines](docs/related-guidelines.md): AI-drafted related lists, reviewed by people
-- [Guideline of the day](docs/guideline-of-the-day.md): the daily guideline card and shift reminders
-- [Skills log](docs/skills-log.md): jobs, scenarios and manikin practice on the Skills tab: the entry form and the tracker; its [decisions](docs/skills-log-decisions.md) are in their own file
-- [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
+
+**Staff pages**
+
 - [Manager view](docs/manager.md)
-- [Mentoring space](docs/mentoring.md)
 - [Editor page](docs/editor.md)
+
+**Look and feel**
+
+- [UX principles](docs/ux-principles.md): the checklist for every new feature or screen change
+- [Motion and feedback](docs/motion.md): shared timings, reduced motion, press feedback, animating across redraws
+- [New design direction](docs/design-direction.md): the owner's choices for the app's look (DD-)
+- [Logo](docs/logo.md): the icon files, what each is for and the decisions
+
+**Running it**
+
+- [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
+- [Hosting](docs/hosting.md): how the app is published, and going back
+- [Supabase](docs/supabase.md): sign-in and the database
+- [Security](docs/security.md): the checklist, the Content Security Policy and accepted risks
+- [Behaviour checklist](docs/behaviour-checklist.md): what must still work after any change
+
+**Records**
+
+- [Checks before the release of 24 Dec 2026](docs/release-checks.md): the reviews, tests and findings (R, T, F)
 - [Retired backend](docs/backend.md): the Apps Script backend (retired 6 Dec 2026) and the demo's decisions
-- [Supabase](docs/supabase.md): the backend with real sign-in; how it works and the steps
-- [Behaviour checklist](docs/behaviour-checklist.md)
 
 ## Structure
 
@@ -104,10 +124,10 @@ How each part works, one file each in `docs/`:
 - Check: `npm ci` once, then `npm run check` (formatting, lint, tests). GitHub runs it on
   every push, except notes-only ones (.md files). `npm run audit` reports style-guide gaps (plan section 10); errors fail it.
 - Publish: work goes to the `dev` branch, published once its checks pass as the preview at
-  `/CPGstudy/preview/` (own saved data on the phone, a "Preview" label). `main` is the live app,
-  merged from `dev` when the owner releases (`checks.yml`; rules in `CLAUDE.md`).
-- App code changes show no banner. Phones pick them up on a reload once GitHub Pages' cache
-  (about 10 minutes) has expired.
+  <https://preview.uptoscratch.org.nz/> (own saved data on the phone, a "Preview" label). `main` is the live
+  app, merged from `dev` when the owner releases ([docs/hosting.md](docs/hosting.md); rules in `CLAUDE.md`).
+- Phones open the copy they have, fetch a new version in the background and use it the next time the app
+  opens, or from a small bar ([docs/content-updates.md](docs/content-updates.md)).
 
 ## How data is saved
 

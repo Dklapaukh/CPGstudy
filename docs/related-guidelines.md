@@ -1,17 +1,16 @@
 # Reviewed related guidelines (feature 35)
 
 The Related guidelines card under each guideline is meant to strengthen understanding and
-retention. Today its five links are built automatically by `scripts/build-related.js` from title
+retention. Its five links used to be built automatically by `scripts/build-related.js` from title
 mentions, shared medicines and numbering (`docs/list-and-settings.md`). An audit on 14 Dec 2026
 found that general guidelines crowd the lists (1.1 Authority to Practise is in 43 of them),
 16 guidelines are never recommended (among them Naloxone, Ketamine and Hydrocortisone), 162 of the
 900 shown links are weak fillers (numbering, section, shared medicines), and Cardiac Arrest misses
 Ventricular Tachycardia because it writes "VT", not the title.
 
-Feature 35 replaces the automatic lists with lists drafted by AI and reviewed by people.
+Feature 35 replaced the automatic lists with lists drafted by AI and reviewed by people.
 
-**State (22 Dec 2026): every list is drafted, approved as a group (RL-BO, RL-BP) and on the preview,
-waiting for "release".** Batches 0 to 15 are the 135 lists for every condition guideline and 14.33;
+**State: every list is drafted, approved as a group (RL-BO, RL-BP) and live since 24 Dec 2026.** Batches 0 to 15 are the 135 lists for every condition guideline and 14.33;
 batches 16 to 20 are the other 44 medicine pages. 14.1 Medicines, the chapter's introduction, has no
 list and keeps the automatic five. Drafts are in `content/related-drafts/` (one file per batch; see
 "Batch drafting"); the editor page can still review any of them.

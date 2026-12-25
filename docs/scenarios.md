@@ -59,7 +59,7 @@ with the learner:
   2026 rated each intended outcome instead; a run's `rated` field says which (none means
   outcomes), and their debriefs still show those ratings;
 - **Add to Learn next:** tick the guidelines they struggled with (they go to Learn next,
-  which holds 5);
+  which holds 10);
 - three optional notes, each up to 400 characters (`MAX_DEBRIEF_NOTE`): Went well, To work on,
   and the learner's take-away.
 
@@ -162,7 +162,7 @@ page; tap-editing a new scenario's treatment and later vitals.
   Order of work: review the scenarios first, then rewrite marked ones and build the generator;
   no learner-facing changes until the review is complete.
 - SC-L (owner, 24 Nov 2026; after the rewrites): a benchmark set to place a learner at a level,
-  and per-level "move on" series. Not designed yet.
+  and per-level "move on" series. Built 26 Nov 2026 (`docs/scenario-variations.md`).
 - SC-W (owner, 3 Dec 2026): a simpler list. Two tags only, complexity and single or multiple
   patients: Delegation was just more complexity, so its 7 scenarios are Single patient and an
   older saved `delegation` reads as single. One Level dropdown replaces Suits and Benchmark set:

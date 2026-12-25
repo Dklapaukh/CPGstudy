@@ -14,7 +14,7 @@ reports a problem, fix that first (CLAUDE.md).
 1. Read plan section 13 ("Next" and open questions) and, if the feature exists, its `docs/` file.
    A new feature's number is the next one in plan 8.1.
 2. Find the code it touches with grep, not whole files. Check the request does not clash with a
-   Decisions list; if it does, that clash is a question for the owner.
+   Decisions list; if it does, that clash is a question for the owner. Go down `docs/ux-principles.md` too.
 3. Note anything that changes tables the live app uses: that waits for the owner (CLAUDE.md).
 
 ## 2. Ask once, then build
@@ -48,6 +48,7 @@ reports a problem, fix that first (CLAUDE.md).
 - Plan: the feature in 8.1, open questions out of 8.3, owner steps in 8.4, section 13 updated
   ("on `dev`, waiting for the owner on the preview"); `docs/behaviour-checklist.md` gains the
   new behaviour. Replace stale text rather than adding to it.
+- Go down `docs/ux-principles.md` again on the preview: fix a "no", or record it as a decision.
 - Check the `checks` run on `dev` passed (`gh run list --repo Dklapaukh/CPGstudy --branch dev`).
 - Reply briefly: what changed, what to try on the preview, the 8.4 items that are new or due
   with exact steps, and a ready-to-paste prompt for the next chat if there is a next step on another

@@ -1,8 +1,8 @@
 # Related-guideline drafts
 
 Feature 35 (`docs/related-guidelines.md`). One YAML file per drafting batch (`batch-01.yaml` to
-`batch-20.yaml`, in the order of the "Batch drafting" table), written by Claude and waiting for the
-owner's review in the editor page (RL-AY). `tests/relatedDrafts.test.js` checks every file; to
+`batch-20.yaml`, in the order of the "Batch drafting" table), written by Claude and approved as
+a group (RL-BO); the editor page can still review any of them (RL-AY). `tests/relatedDrafts.test.js` checks every file; to
 check one while drafting: `node scripts/check-related-drafts.js content/related-drafts/batch-NN.yaml`.
 After changing any draft file run `node scripts/build-related-drafts.js`: it rebuilds
 `content/related-drafts/drafts.js`, which the editor page reads, and the test fails while it is out of date.
