@@ -1900,12 +1900,11 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   click($('#reminder-switch'));
   await sleep(10);
   const busyButton = $('#reminder-switch');
-  assert.equal(busyButton.disabled, true, 'cannot be tapped while turning on (GD-45)');
   assert.equal(busyButton.getAttribute('aria-busy'), 'true');
-  assert.match(busyButton.textContent, /Turning on…/, 'says what is happening (GD-45)');
-  assert.ok(busyButton.querySelector('.button-spinner'), 'with a spinner (GD-45)');
+  assert.equal(busyButton.getAttribute('aria-checked'), 'true', 'it moves at once (SR-M)');
+  assert.match(busyButton.textContent, /On$/, 'and says On');
   click(busyButton);
-  await sleep(150);
+  await sleep(350);
   assert.equal(reminder().on, true, 'a second tap while busy does not turn it off');
   assert.equal(database.pushSubscriptions[endpoint].user_id, SAM.userId, 'this phone is saved');
   assert.equal($('#reminder-switch').disabled, false);
@@ -1939,8 +1938,8 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   assert.match($('.reminder-shifts').textContent, /Wednesday: 16:30 to 00:30, reminder 18:30/);
   click($('#reminder-switch'));
   await sleep(10);
-  assert.match($('#reminder-switch').textContent, /Turning off…/, 'busy while turning off (GD-45)');
-  await sleep(150);
+  assert.equal($('#reminder-switch').getAttribute('aria-checked'), 'false', 'off at once (SR-M)');
+  await sleep(350);
   assert.equal(reminder().on, false);
   assert.equal(database.pushSubscriptions[endpoint], undefined, 'this phone is removed');
   assert.doesNotMatch(group().textContent, /Next reminder/, 'none while off');
@@ -1955,7 +1954,7 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   assert.equal($('#reminder-switch').getAttribute('aria-checked'), 'false');
   assert.match(group().textContent, /on for your account, but not on this phone yet/);
   click($('#reminder-switch'));
-  await sleep(150);
+  await sleep(350);
   assert.equal($('#reminder-switch').getAttribute('aria-checked'), 'true');
   // Lost by the database: opening the app sends it again.
   delete database.pushSubscriptions[endpoint];
@@ -1966,7 +1965,7 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
     ...database.pushSubscriptions[endpoint],
   };
   click($('#reminder-switch'));
-  await sleep(150);
+  await sleep(350);
   assert.equal(reminder().on, true, 'still on for the other phone');
   assert.equal($('#reminder-switch').getAttribute('aria-checked'), 'false', 'off here');
   delete database.pushSubscriptions['https://push.example.test/phone-2'];
@@ -2012,7 +2011,7 @@ test('Settings: the reminder says to tap Allow, shows where to allow blocked not
     'GD-39',
   );
   click($('#reminder-switch'));
-  await sleep(50);
+  await sleep(600);
   assert.match(
     group().textContent,
     /weren’t allowed\. Tap the switch again/,
@@ -2020,7 +2019,7 @@ test('Settings: the reminder says to tap Allow, shows where to allow blocked not
   );
   answer = 'denied';
   click($('#reminder-switch'));
-  await sleep(50);
+  await sleep(600);
   assert.match(group().textContent, /Notifications are blocked for this app/);
   assert.ok($('.permission-steps .address-bar'), 'the address bar picture');
   assert.match(
@@ -2031,12 +2030,12 @@ test('Settings: the reminder says to tap Allow, shows where to allow blocked not
   answer = 'granted'; // allowed in the phone's settings
   permission.value = answer;
   dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'));
-  await sleep(50);
+  await sleep(600);
   assert.equal(reminder().on, true, 'turned on by itself once allowed (GD-41)');
   assert.equal(database.pushSubscriptions[endpoint].user_id, SAM.userId);
   assert.equal($('.permission-steps'), null);
   click($('#reminder-switch'));
-  await sleep(50);
+  await sleep(600);
   assert.equal(reminder().on, false);
   choose('#roster-pattern', '');
   delete dom.window.PushManager;

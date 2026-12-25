@@ -51,3 +51,11 @@ export async function stopUsingPush(use, isOtherOn) {
   const subscription = await thisBrowserSubscription();
   return subscription ? subscription.endpoint : '';
 }
+
+let lastChange = Promise.resolve();
+
+/** Does `work` once every change asked for before it is done, as they share one subscription. */
+export function inTurn(work) {
+  lastChange = lastChange.then(work, work);
+  return lastChange;
+}

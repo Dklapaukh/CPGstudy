@@ -3,8 +3,8 @@
  * GD-D; notifyView.js): its switch, only once a roster with set shift times is chosen (GD-11);
  * the shift times it uses; "Also on days off" with the days and time (GD-23). Before the phone asks for
  * notifications it says to tap Allow (GD-39); when they are blocked it shows where to allow them
- * for this phone (GD-40), and turns the reminder on by itself once they are (GD-41). While it turns
- * on or off the button shows a spinner and says so (GD-45); while on, the next reminder is shown
+ * for this phone (GD-40), and turns the reminder on by itself once they are (GD-41). Its
+ * switch moves at once and saves behind that (SR-M); while on, the next reminder is shown
  * (GD-44). Its listeners are attached here; `redraw` (from settingsView.js) draws Settings again
  * after a change.
  * Depends on daysOffState.js, guidelineOfDayState.js, reminderRules.js,
@@ -32,7 +32,8 @@ import {
   checkThisPhone,
 } from '../reminderState.js';
 import { thisPermissionHelp, watchPermission } from '../pushSetup.js';
-import { settingsSwitchHtml, settingsSectionHtml, settingsCardHtml } from './settingsGroup.js';
+import { settingsSectionHtml, settingsCardHtml } from './settingsGroup.js';
+import { settingsSwitchHtml, changeSwitch } from './settingsSwitch.js';
 import {
   ROSTER_PATTERN,
   ROSTER_DAYS_ON,
@@ -48,8 +49,8 @@ const LABEL = 'Guideline of the day reminder';
 // The message from the last try at turning the reminder on, shown until the next try.
 let lastMessage = '';
 let busy = false;
-// What the button is busy doing, 'on' or 'off', for its words while busy (GD-45).
-let busyTurning = 'on';
+// Where the switch was moved to, shown while busy (SR-M).
+let movedTo = false;
 // True from turning the reminder on until the next tap or change in the group: the next reminder
 // line then starts "Reminder on." (GD-44).
 let justTurnedOn = false;
@@ -216,8 +217,8 @@ export function reminderSwitchHtml() {
     id: 'reminder-switch',
     label: LABEL,
     hint: problem || 'During each shift, until today’s is done',
-    isOn: isReminderShownOn(),
-    busyText: busy ? `Turning ${busyTurning}…` : '',
+    isOn: busy ? movedTo : isReminderShownOn(),
+    isBusy: busy,
     isDisabled: Boolean(problem),
   });
 }
@@ -248,20 +249,21 @@ export function reminderDetailsHtml() {
   );
 }
 
-/** Turns the reminder on or off, then redraws with the outcome. */
+/** Turns the reminder on or off, its switch moving at once, then redraws with the outcome. */
 async function switchReminder(redraw) {
-  const isOn = isReminderOnHere();
+  movedTo = !isReminderOnHere();
   busy = true;
-  busyTurning = isOn ? 'off' : 'on';
   justTurnedOn = false;
-  lastMessage = '';
-  redraw();
-  lastMessage = isOn ? '' : await turnReminderOn();
-  if (isOn) await turnReminderOff();
-  justTurnedOn = !isOn && lastMessage === '';
-  waitingForPermission = !isOn && lastMessage !== '' && thisPermissionHelp() !== 'allowed';
+  lastMessage = await changeSwitch({
+    id: 'reminder-switch',
+    isOn: movedTo,
+    work: async () => (movedTo ? turnReminderOn() : (await turnReminderOff()) || ''),
+    isOnNow: isReminderOnHere,
+  });
+  justTurnedOn = movedTo && lastMessage === '';
+  waitingForPermission = movedTo && lastMessage !== '' && thisPermissionHelp() !== 'allowed';
   busy = false;
-  redraw();
+  if (document.querySelector('.settings-notify')) redraw();
 }
 
 /** Switches the reminder on or off for one day off of the roster. */

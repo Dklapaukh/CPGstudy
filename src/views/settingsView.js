@@ -50,7 +50,6 @@ const SAVE_DELAY_MS = 150; // wait for the wheel to stop before saving
 // Whether the review-days wheel is open, and its live state while it is (see attachWheel).
 let wheelOpen = false;
 let openDrum = null;
-let waitingFocus = ''; // the id of the control to focus again after a redraw
 let shownPage = ''; // the screen behind a row now showing (SETTINGS_PAGE), '' for the main one
 
 const dayText = (days) => (days === 0 ? 'Off' : `${days} ${days === 1 ? 'day' : 'days'}`);
@@ -208,7 +207,6 @@ const pageHtml = (page) =>
 export function renderSettingsScreen(page = '', isRedraw = false) {
   if (!isRedraw) {
     wheelOpen = false;
-    waitingFocus = '';
     forgetOpenSettingsGroup();
   }
   if (openDrum) saveNow(openDrum); // a turn not yet saved is kept
@@ -357,11 +355,8 @@ function attachListeners() {
 /** Draws the screen again where the learner was on it, with the same control in focus. */
 function redrawKeepingPlace() {
   const scrolled = window.scrollY;
-  waitingFocus = document.activeElement?.id || waitingFocus;
+  const focused = document.activeElement?.id;
   renderSettingsScreen(shownPage, true);
   window.scrollTo(0, scrolled);
-  const control = waitingFocus && document.getElementById(waitingFocus);
-  if (!control || control.disabled) return; // a switch being changed gets it back once it is done
-  control.focus({ preventScroll: true });
-  waitingFocus = '';
+  if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
 }

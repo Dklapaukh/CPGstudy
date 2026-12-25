@@ -73,8 +73,7 @@ guideline is pretty high").
     weekday off, and "Days off at" 07:00 to 21:00 on the hour, default 10:00 (GD-23). A part-time
     day not worked gets no reminder (GD-30). Days marked off by hand get none.
   - No reminder once today's guideline is done; at most one a day per phone.
-  - While it is turning on or off (a few seconds on a phone), the switch is greyed and
-    can't be tapped, with a turning ring and "Turning on…" or "Turning off…" (GD-45). Once on,
+  - The switch moves at once and saves behind that (SR-M, `docs/list-and-settings.md`). Once on,
     the line under the switches reads "Reminder on. Next one: Thu 17 Dec at 07:30." (or today, tomorrow),
     then "Next reminder: …" after the next tap or change, worked out each time from
     the saved roster and times (`nextReminder`, `nextReminderWords` in `src/reminderRules.js`;
@@ -209,9 +208,7 @@ guideline is pretty high").
   the answer: the plain "Next reminder" line keeps it from going stale).
 - GD-45 (owner, 14 Dec 2026, "some sort of loading animation when hitting turn on as currently
   it looks like nothing has happened and pushing it again turns the notifications off", then
-  chose "Spinner + words"): while turning on or off, the button is greyed, can't be tapped, and
-  shows a turning ring with "Turning on…" or "Turning off…". With less motion the ring stands
-  still and the words carry it.
+  chose "Spinner + words"): replaced by SR-M (`list-and-settings.md`): the switch moving at once shows the tap.
 - GD-46 (owner's phone tests, 25 Dec 2026: the reminder never came): the setting follows the account but each phone has its own
   subscription, so the new app said "on" without being set up; the two phones that were had gone and were removed at 06:30.
   Now Settings says "Not on this phone" and offers Turn on; the app sends its subscription again when it opens; and

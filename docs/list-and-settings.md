@@ -280,6 +280,10 @@ UX review Phase 4 (items 9 to 11), owner, 13 Dec 2026:
   rows; C, the four rows as tiles. Replaces MV-L and SR-B to SR-E for the main screen. Answer by and the daily amounts are only on the
   Medicines quiz's start screen (replaces UR-B's "Both places"); Skills to keep up and Clear patient details from this phone (owner, "A")
   are on the Skill tracker. Claude: "Bring back Done" is a row of its own, as nothing else was left in Study.
+- SR-M (owner, 26 Dec 2026, from the preview): the "Turning on…" words are "so fast the brief text looks strange. My android phone makes
+  the toggle move slowly or pulse". Now, as phones do (switches act at once; Apple shows progress only after "a moment or two"): the
+  switch slides over 250 ms as it is tapped and saves behind that (`src/views/settingsSwitch.js`). Claude: the knob pulses only when saving
+  takes over half a second; it slides back, with a message, if that fails; others can be moved meanwhile and are saved in turn.
 - TL-A (owner, 26 Dec 2026): "at 100 character to go a countdown of characters left starts". Claude: not in boxes of 100 characters
   or fewer, where it would show from the first letter; the count is not read out by screen readers at every letter, only "full" is.
   The boxes for writing a scenario have no `maxlength` (they are checked as a whole), so they have no countdown.

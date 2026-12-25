@@ -2,11 +2,11 @@
  * The switches for notifications about shared jobs, debriefs and "Not mine" answers on Settings'
  * Notifications and roster screen (features 41 and 49, NT-D; notifyView.js), each for this phone only.
  * Their listener is attached here; `redraw` draws the screen again.
- * Depends on noticeState.js, pushUses.js and settingsGroup.js.
+ * Depends on noticeState.js, pushUses.js and settingsSwitch.js.
  */
 import { checkNoticePhone, noticeKindsOn, switchNoticeKind } from '../noticeState.js';
 import { areNoticesOn, NOTICE_KIND } from '../pushUses.js';
-import { settingsSwitchHtml } from './settingsGroup.js';
+import { settingsSwitchHtml, changeSwitch } from './settingsSwitch.js';
 
 const SWITCHES = [
   {
@@ -26,9 +26,9 @@ const SWITCHES = [
   },
 ];
 let lastMessage = '';
-let changing = null; // the switch being changed: { kind, isOn }
+const moved = new Map(); // the switches being changed: kind to where each was moved
 
-/** The three switches. All wait while one changes, as they are saved together. */
+/** The three switches; one being changed stays where it was moved. */
 export function noticeSwitchesHtml() {
   const on = noticeKindsOn();
   return SWITCHES.map(({ kind, label, hint }) =>
@@ -36,9 +36,8 @@ export function noticeSwitchesHtml() {
       id: `notice-${kind}`,
       label,
       hint,
-      isOn: on.includes(kind),
-      busyText: changing?.kind === kind ? `Turning ${changing.isOn ? 'on' : 'off'}…` : '',
-      isDisabled: Boolean(changing),
+      isOn: moved.has(kind) ? moved.get(kind) : on.includes(kind),
+      isBusy: moved.has(kind),
     }),
   ).join('');
 }
@@ -50,16 +49,20 @@ export const noticeStatusText = () => lastMessage;
 export function attachNotices(app, redraw) {
   const screen = app.querySelector('.settings-notify');
   if (!screen) return;
-  if (!changing && !areNoticesOn()) checkNoticePhone(() => screen.isConnected && redraw());
+  if (!moved.size && !areNoticesOn()) checkNoticePhone(() => screen.isConnected && redraw());
   screen.addEventListener('click', async (event) => {
     const button = event.target.closest('[id^="notice-"][role="switch"]');
-    if (!button || changing) return;
-    const kind = button.id.replace('notice-', '');
-    changing = { kind, isOn: !noticeKindsOn().includes(kind) };
-    lastMessage = '';
-    redraw();
-    lastMessage = await switchNoticeKind(kind, changing.isOn);
-    changing = null;
-    if (document.querySelector('.settings-notify')) redraw();
+    const kind = button?.id.replace('notice-', '');
+    if (!button || moved.has(kind)) return;
+    const isOn = button.getAttribute('aria-checked') !== 'true';
+    moved.set(kind, isOn);
+    lastMessage = await changeSwitch({
+      id: button.id,
+      isOn,
+      work: () => switchNoticeKind(kind, isOn),
+      isOnNow: () => noticeKindsOn().includes(kind),
+    });
+    moved.delete(kind);
+    if (!moved.size && document.querySelector('.settings-notify')) redraw();
   });
 }

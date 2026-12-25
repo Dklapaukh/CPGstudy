@@ -1055,11 +1055,10 @@ a.quiz-link--bottom {
   font-weight: 400;
 }
 .settings-switch__state {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
+  min-width: 1.7rem; /* the same for On and Off, so nothing moves */
   color: var(--colour-muted);
   font-size: 0.85rem;
+  text-align: right;
 }
 .settings-switch__track {
   position: relative;
@@ -1068,7 +1067,7 @@ a.quiz-link--bottom {
   height: 30px;
   border-radius: 999px;
   background: var(--colour-muted);
-  transition: background var(--motion-press) var(--motion-ease);
+  transition: background var(--motion-settle) var(--motion-ease);
 }
 .settings-switch__track::after {
   content: '';
@@ -1078,7 +1077,7 @@ a.quiz-link--bottom {
   height: 24px;
   border-radius: 50%;
   background: var(--colour-surface);
-  transition: transform var(--motion-press) var(--motion-ease);
+  transition: transform var(--motion-settle) var(--motion-ease);
 }
 .settings-switch[aria-checked='true'] .settings-switch__track {
   background: var(--colour-green);
@@ -1086,6 +1085,15 @@ a.quiz-link--bottom {
 .settings-switch[aria-checked='true'] .settings-switch__track::after {
   background: #fff;
   transform: translateX(20px);
+}
+/* Still saving after half a second: the knob pulses until it is done (SR-M). */
+.settings-switch[aria-busy='true'] .settings-switch__track::after {
+  animation: switch-waiting 0.6s ease-in-out 0.5s infinite alternate;
+}
+@keyframes switch-waiting {
+  to {
+    scale: 0.7;
+  }
 }
 .settings-switch:disabled .settings-switch__track {
   opacity: 0.5;
@@ -1273,8 +1281,7 @@ a.quiz-link--bottom {
   font-weight: 600;
   cursor: pointer;
 }
-/* While the reminder turns on or off (GD-45): greyed, with a turning ring before the words. With
-   less motion the ring stands still and the words say what is happening. */
+/* A turning ring before the words of a button at work. With less motion it stands still. */
 .button-spinner {
   width: 0.95em;
   height: 0.95em;

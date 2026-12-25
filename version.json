@@ -178,6 +178,7 @@
     "src/views/scenarioView.js",
     "src/views/settingsGroup.js",
     "src/views/settingsRows.js",
+    "src/views/settingsSwitch.js",
     "src/views/settingsView.js",
     "src/views/signupView.js",
     "src/views/skillsPickerView.js",

@@ -26,6 +26,7 @@ stored['guideline-of-day-reminder'] = { s: 'i', n: JSON.stringify({ on: true }),
 let subscribed = null; // the browser's one subscription
 let noticePhone = null; // the database's row for it
 let wants = null; // and the kinds it wants
+let isDown = false; // the database can't be reached
 const subscription = {
   endpoint: ENDPOINT,
   toJSON: () => ({ endpoint: ENDPOINT, keys: { p256dh: 'p', auth: 'a' } }),
@@ -41,6 +42,7 @@ const registration = {
 /** The fake Supabase: Alex's account and this phone's row for notifications. */
 function answer(path, options) {
   if (path.startsWith('rest/v1/rpc/set_notice_phone')) {
+    if (isDown) throw new TypeError('Failed to fetch');
     ({ address: noticePhone, kinds: wants } = JSON.parse(options.body));
     return reply(204, null);
   }
@@ -56,7 +58,7 @@ let click;
 let dom;
 const press = async (selector) => {
   click($(selector));
-  await sleep(60);
+  await sleep(320); // the switch slides, then the screen is drawn again
 };
 const isOn = (id) => $(id).getAttribute('aria-checked') === 'true';
 const reminderPhone = () => accounts.pushSubscriptions[ENDPOINT];
@@ -118,6 +120,25 @@ test('each kind has its own switch, and the main screen counts what is on (NT-D)
   await press('#notice-declined');
   assert.deepEqual(wants, ['jobs']);
   assert.equal(noticePhone, ENDPOINT, 'jobs still come');
+});
+
+test('a switch moves at once, others can be moved meanwhile, and it goes back if saving fails (SR-M)', async () => {
+  click($('#notice-debriefs'));
+  click($('#notice-declined'));
+  assert.equal(isOn('#notice-debriefs'), true, 'before anything is saved');
+  assert.equal(isOn('#notice-declined'), true);
+  await sleep(400);
+  assert.deepEqual(wants, ['jobs', 'debriefs', 'declined'], 'both are saved, in turn');
+  isDown = true;
+  click($('#notice-declined'));
+  assert.equal(isOn('#notice-declined'), false);
+  await sleep(700);
+  assert.equal(isOn('#notice-declined'), true, 'back where it was');
+  assert.match($('.settings-notify [role="status"]').textContent, /couldn’t be changed/);
+  isDown = false;
+  await press('#notice-declined');
+  await press('#notice-debriefs');
+  assert.deepEqual(wants, ['jobs']);
 });
 
 test('the reminder and the notifications leave each other on', async () => {
