@@ -416,3 +416,10 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   ends it, as does opening the entry any other way; kept on the phone that received it.
 - SK-CI (owner, 26 Dec 2026): "general demographics as we record don't count as patient details". So what a Job records about its
   patient in general terms is not treated as identifying when judging privacy. Nothing in the app changed; it still stays on the phone (SK-K).
+- SK-CJ (feature 50, owner, 26 Dec 2026, "look 1" of three pictures): Working impression looks like a text box; skills, medicines, guidelines and
+  Learn next are sections of their own, a wide pale band between all sections; Guidelines used starts open (replaces SK-V) and every section folds; the
+  form can be pulled down. Leaving: an empty entry is dropped; Close or Back on one with something in it asks; pulling it down keeps a draft. A
+  saved entry has its own words, so "Delete" never means the entry; "add the option for save entry as is. We might need a different word
+  to save". Claude: only one button says save ("Save entry as it is", "Keep as a draft"); an entry filled in by the app (a verbal scenario's, Log
+  practice's) counts as having something in it, but today's crew alone does not; pulling works anywhere on the form at its top; a debrief's draft
+  is offered on the Skills home too. "What you did" (SK-CF) went as a heading. Rejected: a tinted panel for each kind; a card for each thing added.

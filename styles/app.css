@@ -7775,6 +7775,7 @@ body:has(.skills-screen) {
   --log-button: #e6ecf2;
   --log-switch-off: #87938e; /* 3:1 on the sheet */
   --log-save-off: #e3e7ea;
+  --log-band: #eff2f1; /* between the sections */
 }
 :root[data-theme='dark'] {
   --skills-page: #111418;
@@ -7798,6 +7799,7 @@ body:has(.skills-screen) {
   --log-button: #26384a;
   --log-switch-off: #6b7783;
   --log-save-off: #2b333b;
+  --log-band: #0e1216;
 }
 .skills-screen {
   background: var(--skills-page);
@@ -7839,12 +7841,6 @@ body:has(.skills-screen) {
 }
 .skills-screen .skills-label small {
   color: inherit;
-}
-.skills-label__icon {
-  width: 1.35em;
-  height: 1.35em;
-  margin-right: 0.5em;
-  vertical-align: -0.3em;
 }
 .skills-screen .skills-next {
   border-color: var(--skills-next-edge);
@@ -7928,8 +7924,47 @@ body:has(.log-saved) {
   align-items: center;
   gap: 0.5rem;
   min-height: 48px;
-  padding: calc(0.1rem + env(safe-area-inset-top, 0px)) var(--log-margin) 0.1rem;
+  padding: calc(1rem + env(safe-area-inset-top, 0px)) var(--log-margin) 0.1rem;
   border-bottom: 1px solid transparent;
+  touch-action: none; /* pulling it moves the form, never the page (views/sheetDrag.js) */
+}
+/* The handle: the form can be pulled down. */
+.log-header::before {
+  content: '';
+  position: absolute;
+  top: calc(7px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  width: 38px;
+  height: 5px;
+  margin-left: -19px;
+  border-radius: 3px;
+  background: var(--log-edge);
+  opacity: 0.55;
+}
+/* While it is pulled, the form is a sheet over a copy of the screen it was opened over. */
+.sheet-dragged {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  border-radius: 16px 16px 0 0;
+  background: var(--log-sheet);
+  /* What has scrolled up past the header stays out of sight. */
+  clip-path: inset(var(--sheet-top, 0) 0 0 0 round 16px 16px 0 0);
+}
+.sheet-under {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--colour-background);
+}
+.sheet-under::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  opacity: var(--sheet-dim, 0);
 }
 .log-header .skills-form__title {
   min-width: 0;
@@ -7949,9 +7984,13 @@ body:has(.log-saved) {
   min-width: 44px;
   align-items: center;
   min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--log-accent-text);
+  font: inherit;
   font-weight: 600;
-  text-decoration: none;
+  cursor: pointer;
 }
 .log-header__close:focus-visible {
   outline: 2px solid var(--log-accent-text);
@@ -8100,16 +8139,20 @@ body:has(.log-saved) {
 .skills-skill-page .picker-row--chosen {
   background: var(--log-chosen-soft);
 }
-/* A section: a clear heading, then its rows on the sheet itself. */
+/* A section: a clear heading, then its rows on the sheet itself. A wide pale band, edge to edge,
+   parts it from the one above (SK-CJ). */
 .skills-log-form .skills-section {
-  margin-top: 1.4rem;
+  margin: 0 calc(-1 * var(--log-margin));
+  padding: 0.4rem var(--log-margin) 0.7rem;
   border: 0;
+  border-top: 9px solid var(--log-band);
+  border-radius: 0;
   background: none;
   box-shadow: none;
   overflow: visible;
 }
 .skills-log-form .skills-basics-section {
-  margin-top: 0.75rem;
+  border-top: 0;
 }
 .skills-screen:is(.skills-log-form, .skills-skill-page) .skills-label {
   padding: 0;
@@ -8119,7 +8162,7 @@ body:has(.log-saved) {
   text-transform: none;
 }
 .skills-screen.skills-log-form .skills-label {
-  margin-bottom: 0.2rem;
+  margin: 0;
   font-size: 1.25rem;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -8131,11 +8174,10 @@ body:has(.log-saved) {
 .skills-skill-page .skills-form__title {
   font-size: 1.25rem;
 }
-.skills-screen.skills-log-form .skills-label small {
-  color: var(--colour-muted);
-  font-size: 0.8rem;
+.skills-log-form .skills-panel[hidden] {
+  display: none;
 }
-.skills-log-form .skills-panel {
+.skills-log-form .skills-panel:not([hidden]) {
   display: flex;
   flex-direction: column;
   background: none;
@@ -8208,11 +8250,9 @@ body:has(.log-saved) {
 .log-when:has(:focus-visible) .log-when__pill {
   outline: 2px solid var(--log-accent-text);
 }
-/* What you did: a row for each kind, its name and a plus, with what has been added under it (SK-CF). */
-.log-kind + .log-kind {
-  border-top: 1px solid var(--log-line);
-}
-.log-kind__top {
+/* A section's heading row (SK-CJ): its name, which folds it, how many it holds, and at the right a
+   note or a plus. */
+.log-heading {
   position: relative;
   display: flex;
   align-items: center;
@@ -8220,20 +8260,23 @@ body:has(.log-saved) {
   gap: 0.75rem;
   min-height: 46px;
 }
-.log-kind__name {
-  margin: 0;
+.log-heading__note {
+  color: var(--colour-muted);
+  font-size: 0.8rem;
+  text-align: right;
+}
+.skills-screen.skills-log-form .log-fold__count {
+  color: var(--colour-muted);
   font-size: 0.95rem;
-  font-weight: 400;
+  font-weight: 600;
 }
-.log-kind:has(.skills-items, .log-fold) .log-kind__name {
-  font-weight: 700;
-}
-.log-kind__add {
+.log-plus {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0 0 3px; /* the plus sits low in its line */
   border: 0;
   background: var(--log-button);
@@ -8244,23 +8287,19 @@ body:has(.log-saved) {
   line-height: 1;
   cursor: pointer;
 }
-/* The whole row adds, but for the part that folds the guidelines. */
-.log-kind__add::after {
+/* Tapped over 46px; with nothing added yet, the whole row adds. */
+.log-plus::after {
   content: '';
   position: absolute;
+  inset: -7px;
+}
+.log-kind:not(:has(.log-fold)) .log-plus {
+  position: static;
+}
+.log-kind:not(:has(.log-fold)) .log-plus::after {
   inset: 0;
 }
-.log-kind .log-fold {
-  position: relative;
-  z-index: 1;
-}
-.log-kind > :is(.skills-items, .skills-fold-body, #skills-learn-body) {
-  padding-left: 1rem;
-}
-.log-kind .skills-items > .skills-item:first-child {
-  border-top: 1px solid var(--log-line);
-}
-#skills-learn-body > .skills-note {
+#skills-form-learn-body > .skills-note {
   margin: 0 0 0.4rem;
 }
 /* A note's name, once it is open. */
@@ -8315,9 +8354,25 @@ body:has(.log-saved) {
   background: none;
   color: inherit;
   font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
   cursor: pointer;
 }
-:is(.log-fold, .log-select)[aria-expanded='true'] .skills-chevron {
+/* Its arrow is drawn: pointing right when folded, down when open. */
+.log-fold .skills-chevron {
+  width: 9px;
+  height: 9px;
+  margin: 0 0 0 1px;
+  border: solid var(--colour-muted);
+  border-width: 2px 2px 0 0;
+  font-size: 0;
+  transform: rotate(45deg);
+}
+.skills-log-form .log-fold[aria-expanded='true'] .skills-chevron {
+  margin-top: -5px;
+  transform: rotate(135deg);
+}
+.log-select[aria-expanded='true'] .skills-chevron {
   transform: rotate(90deg);
 }
 .log-note__top {
@@ -8332,6 +8387,13 @@ body:has(.log-saved) {
 /* A note with words in it can't be put away, so its × goes as soon as something is typed. */
 .log-note:has(textarea:not(:placeholder-shown)) .log-note__close {
   visibility: hidden;
+}
+/* A guideline's link is tapped over its whole row's height. */
+.skills-log-form .skills-guideline-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-height: 44px;
 }
 /* Slate is the only colour beside the green of what is chosen. */
 .skills-log-form .skills-guideline-link,
@@ -8360,7 +8422,8 @@ body:has(.log-saved) {
   transform: scale(var(--press-scale));
 }
 .log-add:focus-visible,
-.log-kind__add:focus-visible,
+.log-plus:focus-visible,
+.log-fold:focus-visible,
 .log-select:focus-visible {
   outline: 2px solid var(--log-accent-text);
   outline-offset: 2px;
@@ -8443,6 +8506,13 @@ body:has(.log-saved) {
 .skills-log-form .skills-panel > .skills-line--field {
   padding-block: 0;
 }
+/* Working impression: a box to look at, under its name. */
+.skills-screen.skills-log-form .log-impression .skills-field {
+  min-height: 46px;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  background: var(--log-fill);
+}
 /* Each person's part in a skill, and the attempts: pale fills, as the switches. */
 .skills-log-form .skills-part__select {
   padding-right: 2rem;
@@ -8469,9 +8539,6 @@ body:has(.log-saved) {
 }
 .skills-log-form .skills-notice {
   font-size: 0.8rem;
-}
-.log-kind__name .skills-label__icon {
-  color: var(--colour-accent-text);
 }
 /* The track of a switch that is off, dark enough to be seen on white; and its round shape. */
 .skills-log-form .skills-switch-row {
@@ -8681,7 +8748,7 @@ body:has(.log-saved) {
   border-radius: 4px;
 }
 /* The log form's controls are rounded (SK-CE). */
-.skills-screen.skills-log-form .log-kind__add {
+.skills-screen.skills-log-form .log-plus {
   border-radius: 50%;
 }
 .skills-screen:is(.skills-log-form, .skills-skill-page)

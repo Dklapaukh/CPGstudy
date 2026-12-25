@@ -106,6 +106,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Live |
 | 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | Live |
 | 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | On `dev` |
+| 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | On `dev` |
 
 ### 8.2 Decisions
 
@@ -155,12 +156,16 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
+Skills log: **locking entries** (owner, 26 Dec 2026): "I think we'll need to lock entries after 24 hours and have a prompt somewhere to
+say that". To settle before building: 24 hours from when; what can still be done to a locked entry (patient details on the phone, a
+mentor's confirmation, a linked job's change, deleting); and whether entries already saved lock too.
+
 Later, no answer needed yet: a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 74.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 75.
 
 **Due now**
 
@@ -232,6 +237,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **To try on the preview**
 
+- **74.** The log form (feature 50), signed in on the preview. Tap + Log, then Close: it goes without asking. Tap + Log, add a skill, then
+    try Close, the phone's Back, and pulling the form down from its top. Fold a section and open it again. Open a saved entry, change it, and
+    tap Close.
 - **68.** The compact Settings (feature 49), signed in on the preview. Open each row and come back. In Notifications and roster turn one
     kind off, then have your second account share a job and write a debrief: only the kinds left on should arrive.
 
@@ -328,17 +336,8 @@ Done and released; the record (reviews R, tests T, findings F) is `docs/release-
 
 ### 8.8 Settings, log form and small changes (owner, 26 Dec 2026)
 
-Three steps, in this order, each its own push. Step 1, the small changes, and step 2, the compact Settings (feature 49, SR-L), are
-on `dev` (26 Dec 2026). Step 3 is not built and starts a new chat.
-
-**Step 3: the log form (feature 50).** Pictures first for the look.
-
-- Working impression looks like a text box.
-- Added skills, medicines and guidelines are more clearly separate sections.
-- Guidelines used starts open (replaces SK-V); the other sections can be folded too.
-- The form slides down with a finger as well as with Close: only from its top or header, so it never fights scrolling.
-- Leaving: an empty entry is dropped without asking. Close or Back on one with something in it asks: Save as draft, Delete, or Keep writing.
-  Sliding down saves the draft without asking. Drafts are kept on the phone as now (`src/keptDrafts.js`).
+The small changes, the compact Settings (feature 49, SR-L) and the log form (feature 50, SK-CJ) are on `dev` (26 Dec 2026), waiting for
+the owner on the preview.
 
 ## 10. Style guide: how all code is written
 
@@ -397,7 +396,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 
 **Next, in order.**
 
-- 8.8: the log form (feature 50), in a new chat. The small changes and the compact Settings (feature 49) wait on `dev` for the owner.
+- 8.8: the small changes, the compact Settings (feature 49) and the log form (feature 50) wait on `dev` for the owner. Locking entries (8.3) is next.
   **Their release first runs `supabase/changes/2026-12-26-2-notice-kinds.sql` on the live database**, with the owner's yes; it is on the
   test one. The live app before the release works with it.
 - 8.4 item 52: the repo private (planned 27 Dec 2026).

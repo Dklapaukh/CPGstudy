@@ -153,7 +153,7 @@ export function startDraft({
     quotesOpen: false, // a button until opened, as are the other notes (SK-CB)
     picker: '', // the open picker: 'skill' (its own page), 'medicine' or 'guideline'
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
-    guidelinesOpen: false, // Guidelines used starts folded (SK-V)
+    folded: {}, // the sections folded away, by name: all start open (SK-CJ, which replaced SK-V)
     outcomeOpen: false, // Outcome's list starts folded (SK-CA)
     notesOpen: false,
     lessonOpen: false,
@@ -230,7 +230,6 @@ export function removeUsedGuideline(draft, id) {
 export function addUsedGuideline(draft, id) {
   draft.removedGuidelines = draft.removedGuidelines.filter((other) => other !== id);
   if (!draft.extraGuidelines.includes(id)) draft.extraGuidelines.push(id);
-  draft.guidelinesOpen = true; // what was just added shows (SK-CB)
 }
 
 /** What a draft would save, to tell whether anything in it has changed. */
@@ -248,6 +247,20 @@ export function hasUnfinishedDraft() {
   if (draft.openedText) return draftText(draft) !== draft.openedText;
   return draftHasContent(draft) || hasOtherText(draft);
 }
+
+/**
+ * True when leaving the form asks what to do with its entry (SK-CJ). A new one asks once anything
+ * is in it, filled in by the app or not, but not for its type, time or today's crew alone. A saved
+ * one, or a job someone else logged, asks only once it is changed: until then nothing would be lost.
+ */
+export function isAskedOnLeaving(draft) {
+  const isTheirs = draft.entryId || draft.offerId || (draft.debrief && draft.debrief.item);
+  if (isTheirs) return draftText(draft) !== (draft.shownText || draft.openedText);
+  return draftHasContent(draft) || hasOtherText(draft) || Boolean(draft.isPeopleChanged);
+}
+
+/** Notes how an entry with someone's change filled in was first shown: Close then only puts it off. */
+export const noteDraftShown = (draft) => (draft.shownText = draftText(draft));
 
 /** Notes how the draft is as opened, so leaving it unchanged asks nothing. */
 export const noteDraftOpened = (draft) => (draft.openedText = draftText(draft));

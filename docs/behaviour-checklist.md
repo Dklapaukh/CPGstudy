@@ -236,7 +236,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the Skills home with a dot, opens in the form to check, and is added on saving or turned down,
   never offered back. One form (SK-AS, `tests/skillsDebrief.test.js`, `tests/skillsShared.test.js`):
   every entry has Memorable quotes, opened with + Memorable quote (SK-CF), listed together on their own page (SK-BW);
-  the log form is one white sheet that slides up and down, with a button to add each thing (SK-CB, `tests/sheetSlide.test.js`), in rows with no outlines (SK-CE), what was done under a row for each kind (SK-CF);
+  the log form is one white sheet that slides up and down, with a button to add each thing (SK-CB, `tests/sheetSlide.test.js`), with no outlines (SK-CE), a section for each kind of thing done, all open and all folding (SK-CJ);
+  an empty entry is dropped, Close and Back ask about one with something in it, and pulling the form down keeps a draft (SK-CJ, `tests/leaveForm.test.js`);
   a note's box slides up above the keyboard when its button is tapped (SK-CC, `tests/aboveKeyboard.test.js`);
   every Job has a Debrief section, folded at first, which can be saved alone (SK-AT); its "Share
   with" switch, off at first, gives the same form as Mentoring's "+ Add a debrief"; with a mentor
