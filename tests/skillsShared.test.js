@@ -164,6 +164,14 @@ test('people are found by name or whole email, and saving offers each their own 
   mine.value = 'did:user-sam';
   mine.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   await sleep(20);
+  const choices = (who) =>
+    [...$(`[data-skills-part="${who}"]`).options].map((option) => option.value);
+  assert.ok(
+    !choices('user-sam').includes('did:me'),
+    'Sam supervises you, so not the reverse (SK-CG)',
+  );
+  assert.ok(choices('user-sam').includes('did:user-kim'), 'Sam’s own go can still be supervised');
+  assert.ok(choices('user-kim').includes('did:me'), 'and you can still supervise Kim');
   await tap($('[data-action="skills-save"]'), 60);
   assert.match($('.log-saved').textContent, /Sam and Kim will be asked to add this to their log/);
   await tap($('[data-action="skills-saved-done"]'), 60);

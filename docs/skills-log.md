@@ -198,8 +198,8 @@ only"; and "Share the sign-up link" (`?signup`). Each shows on the form with ×.
 
 Each skill then has a row per person, a select: **Not involved · Did it · Did it, supervised by …
 · Witnessed it**. Several people can do a skill; each has one supervisor at most, their own attempts
-and Successful. Whoever supervises shows as "Supervising", and is never a witness too. A new skill
-starts with the last one's people. On your own there is nothing to ask.
+and Successful. Whoever supervises shows as "Supervising", is never a witness too, and is not offered
+"supervised by" the person they supervise (SK-CG). A new skill starts with the last one's people. On your own there is nothing to ask.
 
 **Counting:** a skill you did counts as used; one you supervised needs no refresh "on a patient";
 one you witnessed counts as practice for the nudges only; one you had no part in is not counted.

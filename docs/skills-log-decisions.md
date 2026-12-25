@@ -401,3 +401,6 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   skills etc so it's tidier", and "change quote to memorable quote". What you did is a row for each kind with a plus, and what has been added sits under
   its own row; this replaces its buttons two across (SK-CB, SK-CE). Claude: the rows use the names the lists had (Skills and techniques, Medicines, Guidelines used,
   Learn next); tapping anywhere on a row adds, but "Guidelines used · 2" folds as before (SK-V); the Notes buttons stay two across.
+- SK-CG (owner, 25 Dec 2026): "Selecting did it supervised by can be selected by both people". Whoever is supervising someone for a
+  skill is no longer offered "Did it, supervised by" that same person; before, choosing it silently undid the first choice (SK-BN). To
+  swap round, the other person's row is changed first. "Did it" and being supervised by a third person stay.

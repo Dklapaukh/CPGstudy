@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: On a job, two people can no longer each be chosen as supervised by the other for the same skill (SK-CG).
 - 2026-12-25: Notes only: the UX checklist names the matching online standards and has four targets; feature 47 (automatic tests of
   them) added to the plan; notes-only changes may go straight to `main`.
 - 2026-12-25: An unfinished Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round is kept on the phone for 7
