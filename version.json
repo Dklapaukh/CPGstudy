@@ -215,6 +215,7 @@
     "src/views/sheetDrag.js",
     "src/views/skillsHomeView.js",
     "src/sharedJobs.js",
+    "src/shiftColourState.js",
     "src/linkedJobs.js",
     "src/sharedJobsState.js",
     "src/screenAwake.js",

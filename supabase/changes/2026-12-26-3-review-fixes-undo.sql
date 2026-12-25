@@ -168,6 +168,7 @@ $$;
 drop function if exists private.note_shift(),
   public.shifts_to_confirm(),
   public.confirm_shift(uuid, text, boolean),
+  public.confirm_on_my_shift(text),
   private.only_fields(jsonb, text[]),
   private.only_fields_of_each(jsonb, text[]),
   private.job_facts(jsonb),

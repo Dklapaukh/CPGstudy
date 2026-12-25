@@ -5,7 +5,7 @@
  * (feature 33, GD-16, GD-17), and days marked off by hand, with a
  * Remove button for each run of them. Their listeners are attached here; `redraw` (from
  * settingsView.js) draws Settings again after a change.
- * Depends on daysOffState.js, streakState.js, settingsGroup.js and constants.js.
+ * Depends on daysOffState.js, shiftColourState.js, streakState.js, state.js, logic.js, settingsGroup.js and constants.js.
  */
 import { settingsGroupHtml } from './settingsGroup.js';
 import {
@@ -24,6 +24,15 @@ import {
   dayRanges,
 } from '../daysOffState.js';
 import { todayNumber } from '../streakState.js';
+import { state } from '../state.js';
+import { escapeHtml } from '../logic.js';
+import {
+  SHIFT_CONFIRMED,
+  shiftStatus,
+  readShiftStatus,
+  colleagueForm,
+  confirmColleague,
+} from '../shiftColourState.js';
 import {
   ROSTER_PATTERN,
   FOUR_FOUR_SHIFTS,
@@ -70,9 +79,35 @@ function shiftRowHtml(roster) {
   const shifts = FOUR_FOUR_SHIFTS.map((known) => option(known.id, known.name, known.id === shift));
   return `<label class="settings-row"><span>Shift</span>
     <select class="settings-select" id="roster-shift">${option('', 'Choose', !shift)}
-    ${shifts.join('')}</select></label>
-    <p class="settings-hint">Your manager or the app’s owner confirms your colour. After that, others
-    confirmed on it can find you by name to log a job with you, and you them.</p>`;
+    ${shifts.join('')}</select></label>${shift ? shiftConfirmedHtml(shift) : ''}`;
+}
+
+/**
+ * Whether the shift colour is confirmed (SK-CL) and, once it is, the form that confirms a colleague on the
+ * same one by their whole email (SK-CN). The demo has nobody to find.
+ */
+function shiftConfirmedHtml(shift) {
+  if (!state.isAccount) return '';
+  const status = shiftStatus(shift);
+  const finding = 'others confirmed on it can find you by name to log a job with you, and you them';
+  if (status === 'declined') {
+    return `<p class="settings-hint">The app’s owner or your manager said this isn’t your shift. Tell them
+      if it is.</p>`;
+  }
+  if (status !== SHIFT_CONFIRMED) {
+    return `<p class="settings-hint">Not confirmed yet. The app’s owner is asked, or someone confirmed on
+      this shift can confirm you with your email. After that, ${finding}.</p>`;
+  }
+  const { typed, message } = colleagueForm();
+  return `<p class="settings-hint">Your shift is confirmed: ${finding}.</p>
+    <form class="sign-in-form" id="shift-colleague-form" novalidate>
+      <label class="signup-field" for="shift-colleague">Confirm someone on your shift: their whole
+        email</label>
+      <input class="text-input" id="shift-colleague" type="email" autocomplete="off"
+        autocapitalize="off" spellcheck="false" value="${escapeHtml(typed)}">
+      <button class="settings-switch-button" type="submit">Confirm them</button>
+    </form>
+    <p class="settings-hint" id="shift-colleague-message" role="status">${escapeHtml(message)}</p>`;
 }
 
 /** The "today is day" drop-down for 3 on, 3 off (1 to 6). */
@@ -375,6 +410,12 @@ function markChosenDays(group) {
 /** Connects the rows' drop-downs and buttons; `redraw` draws Settings again after a change. */
 export function attachDaysOff(app, redraw) {
   const group = app.querySelector('.settings-notify');
+  const redrawIfShowing = () => group.isConnected && redraw();
+  readShiftStatus(redrawIfShowing);
+  group.addEventListener('submit', (event) => {
+    if (event.target.id !== 'shift-colleague-form') return;
+    confirmColleague(group.querySelector('#shift-colleague').value).then(redrawIfShowing);
+  });
   group.addEventListener('change', (event) => {
     if (!event.target.matches('.days-off-group select')) return;
     changeRoster(event.target);

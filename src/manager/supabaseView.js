@@ -81,13 +81,13 @@ export function mentorsSectionHtml(team, links, message, isOwner = false) {
 const shiftName = (id) => FOUR_FOUR_SHIFTS.find((shift) => shift.id === id)?.name || id;
 
 /** One person's shift colour: its buttons say it is right, or not; once answered, the other answer. */
-function shiftRowHtml({ person, name, email, shift, status }) {
+function shiftRowHtml({ person, name, email, shift, status, confirmed_by: by }) {
   const button = (isRight, label) =>
     `<button class="switch-button" type="button" data-action="confirm-shift" data-right="${isRight}"
       data-person="${escapeHtml(person)}" data-colour="${escapeHtml(shift)}">${label}</button>`;
   const answers = {
     waiting: button(true, 'Confirm') + button(false, 'Not right'),
-    confirmed: `Confirmed ${button(false, 'Take back')}`,
+    confirmed: `Confirmed${by ? ` by ${escapeHtml(by)}` : ''} ${button(false, 'Take back')}`,
     declined: `Not right ${button(true, 'Confirm')}`,
   };
   return `<li class="mentor-link shift-colour"><b>${escapeHtml(name || email || 'No name yet')}</b>
@@ -105,7 +105,8 @@ export function shiftsSectionHtml(rows, message) {
     : '<p class="subtitle">Nobody has chosen a shift colour yet.</p>';
   return `<section class="manager-section" aria-label="Shift colours"><h2 class="section-title">Shift colours</h2>
     <p class="subtitle">People confirmed on the same colour can find each other by name to log a job
-      together. Confirm only someone you know is on that shift.</p>
+      together. Confirm only someone you know is on that shift. Anyone confirmed can also confirm a
+      colleague on the same colour, by typing their email.</p>
     ${warningHtml(message)}${list}</section>`;
 }
 

@@ -771,6 +771,31 @@ assert.ok(!(await crewOf('green2')).includes('green1'));
 assert.equal((await as('green2', 'select * from found_people')).length, 0, 'they cannot tell');
 await fails('green2', `insert into found_people values ($1, $2)`, [ids.green2, ids.green1]);
 await as('green1', `delete from found_people`);
+// Someone confirmed on a colour confirms a colleague who chose it too, by their whole email (SK-CN).
+const vouch = async (who, address) =>
+  (await as(who, 'select confirm_on_my_shift($1) as said', [address]))[0].said;
+const statusOf = async (who) => (await as(who, 'select status from shift_colours'))[0]?.status;
+await db.query(`update auth.users set email = 'green1@example.org' where id = $1`, [ids.green1]);
+await db.query(`update auth.users set email = 'brown@example.org' where id = $1`, [ids.brown]);
+await fails('green2', `select confirm_on_my_shift('green1@example.org')`); // not confirmed themselves
+await fails('green2', `select confirm_on_my_shift('green2@example.org')`); // nor for themselves
+await fails('custom', `select confirm_on_my_shift('green2@example.org')`); // no colour at all
+await fails(null, `select confirm_on_my_shift('green2@example.org')`);
+assert.equal(await vouch('green1', 'brown@example.org'), 'not-yet', 'another colour');
+assert.equal(await statusOf('brown'), 'waiting');
+assert.equal(await vouch('green1', 'nobody@example.org'), 'no-account');
+assert.equal(await vouch('green1', 'green2'), 'no-account', 'the whole email only');
+assert.equal(await vouch('green1', ' GREEN2@example.org '), 'confirmed');
+assert.equal(await statusOf('green2'), 'confirmed');
+assert.ok((await crewOf('green2')).includes('green1'));
+const said = (await as('ed', 'select * from shifts_to_confirm()')).find((r) => r.name === 'green2');
+assert.equal(said.confirmed_by, 'green1', 'the owner sees who confirmed them');
+await confirm('ed', 'green2', 'green', false);
+assert.equal(await vouch('green1', 'green2@example.org'), 'not-yet', 'the owner’s no stands');
+assert.equal(await statusOf('green2'), 'declined');
+await setShift('green2', 'brown');
+await setShift('green2', 'green');
+assert.equal(await statusOf('green2'), 'waiting', 'choosing afresh asks the owner again');
 await confirm('ed', 'green2', 'green');
 await fails('ann', 'select private.shift_of($1)', [ids.green1]);
 assert.ok(

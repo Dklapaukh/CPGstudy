@@ -50,7 +50,7 @@ It uses the same guideline data and Supabase account as the study app and is pub
   is in nobody's team until the owner adds a row (`docs/supabase.md`, "Giving someone a role").
 
 **Shift colours** (SK-CL, 26 Dec 2026): a section of its own (`#shifts`, where its notification opens) lists each person's 4 on, 4 off colour
-with Confirm and Not right, those waiting first; Take back undoes a Confirm (`shifts_to_confirm`, `confirm_shift`). A manager sees their
+with Confirm and Not right, those waiting first, and who confirmed the rest (a colleague can, SK-CN); Take back undoes a Confirm (`shifts_to_confirm`, `confirm_shift`). A manager sees their
 team's, the owner everyone's with email addresses. People confirmed on one colour find each other in the Skills log's search (`crew_people`).
 Rows in `team_members` only say who manages whom. The owner manages everyone until managers are
 added: every account so far has a row under the owner, and a new account in nobody's team counts

@@ -355,11 +355,11 @@ The owner's decisions (26 Dec 2026):
 - **The nine unreviewed scenarios:** "I have looked at them and they are fine. No label." Closes 8.4 item 8.
 - **Doses:** accuracy needs no review; "doses come from the guidelines".
 - **Finding people by shift colour:** the owner or a manager confirms someone's colour first (they get a notification); otherwise
-  people are found by their whole email. Finding someone once keeps them in your list, whatever their shift (SK-CL).
+  people are found by their whole email. Anyone confirmed on a colour can also confirm a colleague on it, by their email (SK-CN). Finding someone once keeps them in your list, whatever their shift (SK-CL).
 
 Still open, each for a later chat unless it says otherwise:
 
-- Confirm emails before inviting more people: 8.4 item 58.
+- Confirm emails before inviting more people: 8.4 item 58. Until then someone could sign up with a colleague's email and be confirmed onto their shift.
 - The guideline reminder's sender has no time limit or list of known push services either; it sends no words.
 - No fault reporting: an error on someone's phone reaches nobody unless they say so.
 - No automatic code security scan: only `npm audit` (packages) and GitHub's secret scanning run.

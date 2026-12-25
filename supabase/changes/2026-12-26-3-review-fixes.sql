@@ -1,4 +1,4 @@
--- The fixes from the independent reviews (plan 8.9, SK-CL, SK-CM, NT-E, NT-F), cut from supabase/schema.sql,
+-- The fixes from the independent reviews (plan 8.9, SK-CL to SK-CN, NT-E, NT-F), cut from supabase/schema.sql,
 -- which holds the same. Run after 2026-12-26-2-notice-kinds.sql. Adds three tables, four triggers and their
 -- functions, and changes nine functions; deletes no data by itself, but a shared job loses what is not a fact of it the
 -- next time its row is saved. The app from before it goes on working.
@@ -17,13 +17,14 @@ create table if not exists private.notice_sends (
 create index if not exists notice_sends_sender on private.notice_sends (sender, sent_at);
 
 -- The shift colour (4 on, 4 off) each person chose, kept in step with their roster by the trigger
--- below. It lists them for others on it only once the owner or their manager says it is right
--- (SK-CL, 26 Dec 2026).
+-- below. It lists them for others on it only once the owner, their manager or a colleague confirmed on it
+-- says it is right (SK-CL, SK-CN, 26 Dec 2026).
 create table if not exists public.shift_colours (
   person uuid primary key references public.profiles (id) on delete cascade,
   shift text not null check (shift in ('green', 'red', 'brown', 'blue')),
   status text not null default 'waiting' check (status in ('waiting', 'confirmed', 'declined')),
-  asked_at timestamptz not null default now()
+  asked_at timestamptz not null default now(),
+  confirmed_by uuid references public.profiles (id) on delete set null
 );
 create index if not exists shift_colours_shift on public.shift_colours (shift);
 -- The people each person has found by their whole email: they stay in that person's list (SK-CL).
@@ -49,7 +50,7 @@ begin
   end if;
   insert into public.shift_colours as c (person, shift) values (who, colour)
   on conflict (person) do update
-    set shift = excluded.shift, status = 'waiting', asked_at = now()
+    set shift = excluded.shift, status = 'waiting', asked_at = now(), confirmed_by = null
     where c.shift <> excluded.shift;
   if found then
     perform private.add_notice(staff.id, 'shift', who) from (
@@ -74,7 +75,7 @@ create trigger note_shift_gone after delete on public.entries
 -- The shift colours for the signed-in owner (everyone's) or manager (their team's) to confirm, the
 -- waiting ones first; never their own. Only the owner sees email addresses.
 create or replace function public.shifts_to_confirm()
-returns table (person uuid, name text, email text, shift text, status text)
+returns table (person uuid, name text, email text, shift text, status text, confirmed_by text)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not (private.has_role('owner') or private.has_role('manager')) then
@@ -82,7 +83,7 @@ begin
   end if;
   return query
     select c.person, p.name, case when private.has_role('owner') then u.email::text end,
-      c.shift, c.status
+      c.shift, c.status, coalesce((select v.name from public.profiles v where v.id = c.confirmed_by), '')
     from public.shift_colours c
     join public.profiles p on p.id = c.person
     join auth.users u on u.id = c.person
@@ -102,9 +103,39 @@ begin
     raise exception 'not allowed' using errcode = '42501';
   end if;
   update public.shift_colours c
-  set status = case when is_right then 'confirmed' else 'declined' end
+  set status = case when is_right then 'confirmed' else 'declined' end,
+    confirmed_by = case when is_right then auth.uid() end
   where c.person = confirm_shift.person and c.shift = colour;
   return found;
+end;
+$$;
+
+-- Someone confirmed on a shift colour confirms a colleague who chose the same one, by the whole email of
+-- their account (SK-CN). Says 'confirmed', 'no-account', or 'not-yet' when they chose another colour or
+-- none, or the owner or their manager said no, which stands.
+create or replace function public.confirm_on_my_shift(address text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  colour text;
+  colleague uuid;
+begin
+  select c.shift into colour from public.shift_colours c
+  where c.person = auth.uid() and c.status = 'confirmed';
+  if colour is null then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  select u.id into colleague from auth.users u
+  where lower(u.email) = lower(trim(address)) and u.id <> auth.uid();
+  if colleague is null then
+    return 'no-account';
+  end if;
+  update public.shift_colours c set status = 'confirmed', confirmed_by = auth.uid()
+  where c.person = colleague and c.shift = colour and c.status = 'waiting';
+  if found or exists (select 1 from public.shift_colours c
+    where c.person = colleague and c.shift = colour and c.status = 'confirmed') then
+    return 'confirmed';
+  end if;
+  return 'not-yet';
 end;
 $$;
 
@@ -409,9 +440,11 @@ revoke all on public.shift_colours, public.found_people from anon;
 revoke all on private.notice_sends from public, anon, authenticated;
 revoke insert, update, delete on public.shift_colours from authenticated;
 revoke insert, update on public.found_people from authenticated;
-revoke execute on function public.shifts_to_confirm(), public.confirm_shift(uuid, text, boolean)
+revoke execute on function public.shifts_to_confirm(), public.confirm_shift(uuid, text, boolean),
+  public.confirm_on_my_shift(text)
   from public, anon;
-grant execute on function public.shifts_to_confirm(), public.confirm_shift(uuid, text, boolean)
+grant execute on function public.shifts_to_confirm(), public.confirm_shift(uuid, text, boolean),
+  public.confirm_on_my_shift(text)
   to authenticated;
 revoke execute on all functions in schema private from public, anon, authenticated;
 grant execute on function private.has_role(text), private.can_view(uuid) to authenticated;

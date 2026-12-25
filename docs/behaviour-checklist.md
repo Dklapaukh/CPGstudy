@@ -253,7 +253,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - **Linked jobs (SK-BX, SK-BY, `tests/skillsLinked.test.js`):** the other person's change is offered, checked in the form, and taken or left;
   a change here is offered to them; a supervisor who added the job has confirmed it; a debrief from a link since removed arrives, and says so
   with a dot until Open or OK (SK-CH, `tests/skillsDebrief.test.js`). Once added, notes, quotes and debrief are never sent (SK-CM).
-- **Shift colours (SK-CL, `tests/manager.test.js`):** the manager page's Shift colours has Confirm, Not right and Take back.
+- **Shift colours (SK-CL, `tests/manager.test.js`):** the manager page's Shift colours has Confirm, Not right and Take back. In Settings someone confirmed can confirm a
+  colleague by their whole email (SK-CN, `tests/shiftColour.test.js`).
 - **Job notifications (feature 41, `tests/notices.test.js`):** a switch for each kind in Settings (NT-D); the reminder and they leave each other on;
   signing out takes the phone off and ends the browser's own, with no signal too (NT-E, `tests/signOutPush.test.js`). By hand: one arrives, and a tap opens Skills; a mentor's new debrief tells the mentee (NT-C).
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an

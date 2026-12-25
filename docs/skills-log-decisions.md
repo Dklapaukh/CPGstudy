@@ -432,3 +432,7 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   chosen before this wait to be confirmed, with no notification each.
 - SK-CM (owner, 26 Dec 2026): once a shared job is added, "send only the facts", enforced in the database too; "Not mine" empties it. The first
   offer still carries the notes, quotes and debrief, to add or not (SK-AW, SK-AS).
+- SK-CN (owner, 26 Dec 2026): "anyone can confirm someone to their own team but they have to do it by confirming their email. I get a notification
+  when someone selects a shift and can approve it". Adds to SK-CL. Claude: "their own team" is their shift colour, and only someone already
+  confirmed on it can, or two strangers could confirm each other; the person must have chosen that colour themselves; managers can still confirm
+  their team too. Until emails are checked at sign-up (F7), an account may hold an email that isn't its owner's, so the email proves little.

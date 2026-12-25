@@ -346,8 +346,22 @@ const tables = {
   'rest/v1/history': historyRows,
   'rest/v1/team_members': [{ member_id: SAM_ID }, { member_id: ALEX_ID }],
   'rest/v1/rpc/shifts_to_confirm': [
-    { person: SAM_ID, name: 'Sam <2026>', email: null, shift: 'green', status: 'waiting' },
-    { person: ALEX_ID, name: 'Alex', email: null, shift: 'brown', status: 'confirmed' },
+    {
+      person: SAM_ID,
+      name: 'Sam <2026>',
+      email: null,
+      shift: 'green',
+      status: 'waiting',
+      confirmed_by: '',
+    },
+    {
+      person: ALEX_ID,
+      name: 'Alex',
+      email: null,
+      shift: 'brown',
+      status: 'confirmed',
+      confirmed_by: 'Kim <b>',
+    },
   ],
 };
 
@@ -512,7 +526,11 @@ test('page: a manager confirms a shift colour, or says it is not right (SK-CL)',
   await sleep(20);
   const rows = [...doc.querySelectorAll('.shift-colour')];
   assert.match(rows[0].textContent, /Sam <2026>\s*Green/, 'the name as typed, never as markup');
-  assert.match(rows[1].textContent, /Alex\s*Brown.*Confirmed/s);
+  assert.match(
+    rows[1].textContent,
+    /Alex\s*Brown.*Confirmed by Kim <b>/s,
+    'who confirmed them (SK-CN)',
+  );
   assert.equal(rows[1].querySelectorAll('button').length, 1, 'only to take it back');
   const answered = () =>
     requests.findLast((request) => request.path.startsWith('rest/v1/rpc/confirm_shift')).body;

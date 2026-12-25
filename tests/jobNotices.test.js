@@ -74,7 +74,9 @@ test('only the phone it is for can read a message', async () => {
 test('a run sends each notification, removes phones that have gone, and tries a failure again', async () => {
   const signing = createECDH('prime256v1');
   const publicKey = signing.generateKeys().toString('base64url');
-  const privateKey = signing.getPrivateKey().toString('base64url').padStart(43, 'A');
+  const privateKey = Buffer.concat([Buffer.alloc(32), signing.getPrivateKey()])
+    .subarray(-32)
+    .toString('base64url'); // always 32 bytes, as a short one is refused
   const phones = ['ok', 'gone', 'busy'].map((name) =>
     fakePhone(`https://fcm.googleapis.com/${name}`),
   );
