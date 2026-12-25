@@ -104,6 +104,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 45   | An activity's settings are on its start screen; a round keeps its ATP (the cog in every activity was built, then removed) | `list-and-settings` (SR-J, SR-K) | Live |
 | 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-AA), `motion` (MO-M) | Live |
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Live |
+| 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | On `dev` 26 Dec 2026, waiting for the owner on the preview |
 
 ### 8.2 Decisions
 
@@ -374,7 +375,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   live app.
 - **Released 26 Dec 2026:** features 42 to 47 (8.1), accepted by the owner on a Samsung S22.
 - **On `dev`, not released:** the preview's test database; shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
-  SK-BY) and job notifications (feature 41). Their database change is on the test database, not the live one (8.5 item 8).
+  SK-BY), job notifications (feature 41), and the countdown in text boxes (feature 48). Their database change is on the test database, not the live one (8.5 item 8).
 
 **Next, in order.**
 

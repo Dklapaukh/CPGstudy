@@ -1,7 +1,7 @@
 // Tests for the comment button logic (src/comments.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeSnippet, appendComment, notesHaveComment } from '../src/comments.js';
+import { makeSnippet, appendComment, commentRoom, notesHaveComment } from '../src/comments.js';
 
 test('makeSnippet collapses spaces and cuts at 70 characters', () => {
   assert.equal(makeSnippet('  Give   oxygen \n now '), 'Give oxygen now');
@@ -13,6 +13,13 @@ test('makeSnippet collapses spaces and cuts at 70 characters', () => {
 test('appendComment starts a line, or continues after existing notes', () => {
   assert.equal(appendComment('', 'Point', 'Check'), '• Point — Check');
   assert.equal(appendComment('Notes  \n', 'Point', 'Check'), 'Notes\n• Point — Check');
+});
+
+test('commentRoom: a comment that fills it takes the notes exactly to the limit', () => {
+  const notes = 'x'.repeat(4900);
+  const room = commentRoom(notes, 'Point', 5000);
+  assert.equal(appendComment(notes, 'Point', 'c'.repeat(room)).length, 5000);
+  assert.equal(commentRoom('x'.repeat(4999), 'Point', 5000), 0, 'never below none');
 });
 
 test('notesHaveComment finds a comment on the same point only', () => {

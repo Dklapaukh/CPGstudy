@@ -3850,6 +3850,9 @@ button.line-sheet__grip:active {
   font: inherit;
   resize: vertical;
 }
+.comment-panel__input[hidden] {
+  display: none;
+}
 .comment-panel__buttons {
   position: sticky; /* in sight when the card has to scroll */
   bottom: 0;
@@ -4841,8 +4844,13 @@ button.line-sheet__grip:active {
 .account-message:empty {
   display: none;
 }
-.box-full-note {
-  margin: 0.3rem 0 0;
+/* A row laid out side by side puts the line on a row of its own, under the box. */
+.skills-line--field:has(> .box-limit-note) {
+  flex-wrap: wrap;
+}
+.box-limit-note {
+  width: 100%;
+  margin: 0.3rem 0;
   color: var(--colour-text);
   font-size: 0.85rem;
   font-weight: 600;

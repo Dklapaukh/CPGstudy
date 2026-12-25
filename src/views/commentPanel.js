@@ -14,8 +14,10 @@ import { liftAboveKeyboard } from '../aboveKeyboard.js';
 const panel = document.getElementById('comment-panel');
 const pointLabel = document.getElementById('comment-panel-point');
 const commentInput = document.getElementById('comment-panel-input');
+const fullNote = document.getElementById('comment-panel-full');
 const card = panel.querySelector('.comment-panel__card');
 const buttons = panel.querySelector('.comment-panel__buttons');
+const saveButton = panel.querySelector('[data-action="save-comment"]');
 const reportButton = document.getElementById('comment-panel-report');
 
 // What the open panel is about: { snippet, pointText, onSave, returnFocusTo }, or null.
@@ -31,16 +33,22 @@ function showInput() {
 
 /**
  * Opens the panel for one point. Takes the point's snippet and full text, the function to call
- * with the typed comment when Save is pressed, and the element to focus again on closing.
+ * with the typed comment when Save is pressed, the element to focus again on closing, and how many
+ * characters the notes still have room for (`room`): past that they would never be saved.
  */
-export function openCommentPanel({ snippet, pointText, onSave, returnFocusTo }) {
+export function openCommentPanel({ snippet, pointText, onSave, returnFocusTo, room }) {
   openComment = { snippet, pointText, onSave, returnFocusTo };
   pointLabel.textContent = snippet;
   commentInput.value = '';
+  commentInput.maxLength = room;
+  commentInput.hidden = room === 0;
+  fullNote.hidden = room > 0;
+  saveButton.hidden = room === 0;
+  commentInput.dispatchEvent(new Event('input', { bubbles: true })); // draws the count afresh
   reportButton.hidden = !canReport();
   panel.hidden = false;
   stopLifting = liftAboveKeyboard(panel, showInput);
-  commentInput.focus();
+  (room > 0 ? commentInput : buttons.querySelector('button')).focus();
   openLayer(LAYER, closeCommentPanel);
 }
 

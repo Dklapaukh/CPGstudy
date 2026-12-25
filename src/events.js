@@ -79,7 +79,7 @@ import { getQueue, saveQueue, tickOffQueuedGuideline } from './queueState.js';
 import { saveMarkedTime, saveDoneTime, doneTime, keepDoneTime } from './markedState.js';
 import { addToQueue, removeFromQueue } from './queue.js';
 import { markJustChanged } from './motion.js';
-import { makeSnippet, appendComment } from './comments.js';
+import { makeSnippet, appendComment, commentRoom } from './comments.js';
 import { getStatus, plural } from './logic.js';
 import { scenarioById, renderScenario, renderScenarioList } from './views/scenarioView.js';
 import { saveScenarioRun } from './scenarioRunState.js';
@@ -192,6 +192,7 @@ import {
   DEBRIEF_COMPETENCIES,
   RATED_ON,
   SCENARIOS_HASH,
+  MAX_ENTRY_NOTE_LENGTH,
 } from './constants.js';
 
 const app = document.getElementById('app');
@@ -500,11 +501,14 @@ const removeGuidelineFromQueue = (button) =>
  * the notes; the panel also offers "Report a mistake in this point".
  */
 function addComment(button) {
-  if (!byId('notes-input')) return;
+  const notes = byId('notes-input');
+  if (!notes) return;
   const pointText = button.parentNode.querySelector('span');
   const text = pointText ? pointText.textContent.replace(/\s+/g, ' ').trim() : '';
+  const snippet = makeSnippet(text, commentPointTexts());
   openCommentPanel({
-    snippet: makeSnippet(text, commentPointTexts()),
+    snippet,
+    room: commentRoom(notes.value, snippet, MAX_ENTRY_NOTE_LENGTH),
     pointText: text,
     onSave: (comment) => saveComment(button, comment),
     returnFocusTo: button,
