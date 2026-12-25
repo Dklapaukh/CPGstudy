@@ -5,7 +5,7 @@ description: Make, change or add the realistic equipment pictures on the skill c
 
 # Make a skill picture
 
-The style is in plan section 8.2, "Skill pictures"; the decision is SK-AX in `docs/skills-log.md`.
+The style is in plan section 8.2, "Skill pictures"; the decision is SK-AX in `docs/skills-log-decisions.md`.
 Tools are in `scripts/skill-icons/`: `studio.py` (shapes, materials, lights, camera), one file per
 device in `devices/<skill id>.py`, `render.py` and `add.py`. Set-up: `pip install bpy pillow`.
 
