@@ -423,3 +423,6 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   to save". Claude: only one button says save ("Save entry as it is", "Keep as a draft"); an entry filled in by the app (a verbal scenario's, Log
   practice's) counts as having something in it, but today's crew alone does not; pulling works anywhere on the form at its top; a debrief's draft
   is offered on the Skills home too. "What you did" (SK-CF) went as a heading. Rejected: a tinted panel for each kind; a card for each thing added.
+- SK-CK (owner, 26 Dec 2026, after SK-CJ on the preview: "otherwise everything works"): "the working impression inside the text box"; the "add note
+  sections on medicines, skills etc boxes the same way"; "individual skills, medicines etc cards so they're easier to tell apart". Each skill,
+  medicine and guideline is an outlined card in its section (adds to SK-CJ's look, and brings back outlines for these only, SK-CE).

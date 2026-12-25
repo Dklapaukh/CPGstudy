@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-26: Log form: each skill, medicine and guideline added is a card, and Add note and Working impression are filled boxes with
+  their name inside (SK-CK).
 - 2026-12-26: The log form has a section for each kind of thing done, all folding, and can be pulled down (feature 50, SK-CJ). Close or
   Back on an unfinished entry asks: save it as it is, keep a draft, keep writing or delete; an empty one just goes.
 - 2026-12-26: The notification switches slide as they are tapped and save behind that; the knob pulses only when saving is slow, and goes

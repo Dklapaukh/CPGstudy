@@ -1026,13 +1026,13 @@ function patientHtml(draft) {
     'Patient',
     `${patientBarHtml('Age', AGE_BANDS, 'ageBand', patient.ageBand)}${childBands}
     ${patientBarHtml('Sex', SEXES, 'sex', patient.sex)}
-    <label class="skills-line skills-line--stack log-impression"><span>Working impression</span>${fieldHtml(
+    <div class="skills-line">${fieldHtml(
       'complaint',
       patient.complaint,
       'Chief complaint or working impression',
       '',
-      '',
-    )}</label>
+      'Working impression',
+    )}</div>
     ${patientBarHtml('Status on scene', statusItems, 'statusScene', patient.statusScene)}
     ${outcomeHtml(draft)}
     <p class="skills-panel__note">Kept nowhere else: gone if the phone is lost or the app’s data is cleared.</p>`,

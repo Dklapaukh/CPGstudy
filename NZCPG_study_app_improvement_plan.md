@@ -239,9 +239,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **To try on the preview**
 
-- **76.** The log form (feature 50), signed in on the preview. Tap + Log, then Close: it goes without asking. Tap + Log, add a skill, then
-    try Close, the phone's Back, and pulling the form down from its top. Fold a section and open it again. Open a saved entry, change it, and
-    tap Close.
 - **68.** The compact Settings (feature 49), signed in on the preview. Open each row and come back. In Notifications and roster turn one
     kind off, then have your second account share a job and write a debrief: only the kinds left on should arrive.
 
@@ -337,8 +334,8 @@ Done and released; the record (reviews R, tests T, findings F) is `docs/release-
 
 ### 8.8 Settings, log form and small changes (owner, 26 Dec 2026)
 
-The small changes, the compact Settings (feature 49, SR-L) and the log form (feature 50, SK-CJ) are on `dev` (26 Dec 2026), waiting for
-the owner on the preview.
+The small changes, the compact Settings (feature 49, SR-L) and the log form (feature 50, SK-CJ, SK-CK) are on `dev` (26 Dec 2026). The owner
+tried the log form on the preview: "everything works"; the cards and filled boxes (SK-CK) came after.
 
 ### 8.9 Independent reviews (26 Dec 2026)
 

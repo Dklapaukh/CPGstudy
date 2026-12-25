@@ -316,7 +316,7 @@ test('a medicine is its name and indication, with an optional note and no dose (
 test('the patient details: complaint, status, outcome, then status at hospital (SK-F)', async () => {
   assert.doesNotMatch($('.skills-patient').textContent, /Clinical desk/, 'removed (SK-AJ)');
   const complaint = $('[data-skills-text="complaint"]');
-  assert.match(complaint.closest('label').textContent, /Working impression/, 'its name above it');
+  assert.equal(complaint.placeholder, 'Working impression', 'named inside its box');
   typeInto(complaint, 'Bee sting');
   await tap($('[data-action="skills-patient"][data-field="statusScene"][data-value="2"]'));
   assert.equal($('[data-field="statusHospital"]'), null, 'not asked before the outcome');

@@ -54,7 +54,7 @@ errors and Delete. At the top are a handle, Close on the left and "New entry" ce
 title reads "New entry · Job". The form slides up from the bottom as it opens and down as it closes (`src/views/sheetSlide.js`, `docs/motion.md`).
 Its sections (SK-CJ), a wide pale band between each: The job, Patient, Skills and techniques, Medicines, Guidelines used, Learn next, Where (Simulation) and
 **Notes** (debrief, quotes, additional notes, lesson). All start open; a section's name folds it (`folded` in the draft). The four kinds of thing done show how many
-they hold and have a plus, which opens their search page and unfolds them; with nothing added yet, tapping anywhere on the row adds.
+they hold, show each as an outlined card (SK-CK) and have a plus, which opens their search page and unfolds them; with nothing added yet, tapping anywhere on the row adds.
 Notes holds what has been added, then soft filled buttons, two across: Debrief, Memorable quote, Note and Team lesson each put their box above the buttons, ready to type in, and go once it is open. An empty note has an × that
 brings its button back; one with words in it stays. The bar at the foot, one row, says what is not saved yet beside Save
 ("Not saved yet: 2 skills, 1 medicine"; on a saved entry "No changes yet" or "Your changes are not saved yet").
@@ -116,7 +116,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Patient** ("Optional, stays on this phone"; Job, optional; first on the form, SK-AF): each choice is
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
   7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
-  or working impression (a filled box under its name, "Working impression", SK-CJ), status at scene 0 to 4, outcome (SK-M; an in-line list, SK-AS, under a row with its value that opens it, SK-CE), status at hospital only after
+  or working impression (a filled box, "Working impression" inside it until something is typed, SK-CK), status at scene 0 to 4, outcome (SK-M; an in-line list, SK-AS, under a row with its value that opens it, SK-CE), status at hospital only after
   "Transported to ED" or "to another facility" (SK-F). (Clinical desk called was removed, SK-AJ;
   one already saved on a phone is ignored.)
 - **Debrief** (every Job, optional, SK-AT): + Debrief opens it (open
@@ -131,7 +131,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Lesson for the team?** (every type and debriefs, optional, SK-AQ): a free-text box whose own grey text says lessons are worth sharing with your clinical leaders and that you share them yourself (SK-AS), kept and synced like the notes (a debrief's log
   and both people's entries keep it; a second person's copy too) and checked the same way. It
   goes nowhere else: the learner shares it.
-- Every typed note is the same outlined box ("Add note" for a skill, a medicine or a guideline);
+- Every typed note is the same filled box (SK-CK) ("Add note" for a skill, a medicine or a guideline);
   the box that opens a list (Outcome) has a chevron, so the two are not confused.
   Switches slide when tapped, both ways, and the raised part of every bar (type, role, age, sex, status, done by) slides to the new choice, fading in when nothing was chosen (the form is drawn afresh, so each control that changed is drawn as it was, then moved, `slideControls` in `src/skillsEvents.js`).
 - Section titles have no numbers (SK-AS). The form's colours are the `--log-…` tokens in `styles/app.css`.
