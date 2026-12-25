@@ -3,6 +3,11 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-25: Notes only: a UX principles checklist (`docs/ux-principles.md`) and features 42 to 46 added to the plan. The app is
+  unchanged.
+
 ## Release 2026-12-25 (the log form's new look, Memorable quotes, fixes from the phone tests)
 
 - 2026-12-25: On the log form, What you did is a row for each kind (skills, medicines, guidelines, Learn next) with what you added

@@ -44,6 +44,8 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
    the feature's Decisions list, removing the question here.
 9. **A new look is chosen from pictures.** Before building one, show the owner 2 or 3 pictures of it and
    build only the one they pick. Small changes (`CLAUDE.md`) need no pictures.
+   Every feature or screen change is checked against the
+   [UX principles checklist](docs/ux-principles.md), before building and on the preview.
 
 ### Code
 
@@ -99,6 +101,11 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 39   | New name, "Up to Scratch" (study and skills for paramedics), and a new logo; the rest of the look stays (HO-D, HO-E), `docs/logo.md` | Both on `dev` 24 Dec 2026: the logo is the rat in sunnies, front on, in the streak rat's colours, and is not used inside the app (LG-A to LG-D); both go out with the release (8.4 item 57) |
 | 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Built on `dev` and checked by the owner 24 Dec 2026 (GA-A to GA-K), waiting for "release" |
 | 41   | Notifications on the phone about shared jobs and debriefs, `docs/notifications.md` on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
+| 42   | Resume an unfinished round: Guideline quiz, Medicine test, Pick the guideline and Draw up the dose, now in memory only (`src/state.js`); `src/keptDrafts.js` is the pattern | Started 25 Dec 2026: design questions asked (8.3) |
+| 43   | Every text box clear of the keyboard: `typeIn` (`src/aboveKeyboard.js`), now used only by the skills log | Not started |
+| 44   | The screen stays awake during a verbal scenario                 | Not started |
+| 45   | The same settings cog in every activity, sharing its values with Settings | Not started; 2 or 3 pictures for the owner first |
+| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way | Not started; the differences are listed for the owner before anything changes |
 
 ### 8.2 Decisions
 
@@ -135,6 +142,15 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
+
+Feature 42, before it is built (Claude's pick first):
+
+2. **End or Back part way through a round:** (a) End asks "Keep it for later?", with Keep for later, End and Keep going; (b) as
+   now, End throws the round away, and only a closed app is resumed.
+3. **Where a waiting round shows:** (a) on its activity's own row ("Carry on: question 6 of 14") and at the top of its start
+   screen; (b) the same, and a card at the top of Activities (pictures first); (c) its start screen only.
+4. **Starting another round of that activity:** (a) ask first, naming the one that would go; (b) replace it without asking.
+5. **How long it waits:** (a) 7 days; (b) until midnight; (c) until it is finished or ended.
 
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
@@ -848,6 +864,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
 - The test database (8.5 item 8), then the `linked-jobs` branch.
+- Features 42 to 46 (8.1), one chat each: 42 first, waiting for the owner's answers (8.3).
 
 **Later, or waiting** (numbers kept).
 
@@ -873,4 +890,4 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
 12. Draw up the dose: the owner's check (8.4 item 44).
 
-Open owner questions: 8.3 (feature 37) and 8.5 item 8 (the test database).
+Open owner questions: 8.3 (features 37 and 42) and 8.5 item 8 (the test database).

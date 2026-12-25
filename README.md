@@ -30,6 +30,7 @@ How each part works, one file each in `docs/`:
 - [Custom verbal scenarios and run codes](docs/custom-scenarios.md): Write your own, running one for anyone by their code, editors adding them to the bank
 - [Navigation](docs/navigation.md): the tab bar (Guidelines · Activities · Skills · Mentoring), each tab's home, phone screenshots
 - [Motion and feedback](docs/motion.md): shared timings, reduced motion, press feedback, animating across redraws
+- [UX principles](docs/ux-principles.md): the checklist for every new feature or screen change
 - [Anonymised jobs](docs/anonymised-jobs.md): kept outside the app; links in Activities open work pages
 - [Scenario design and variations](docs/scenario-variations.md): levels, openings and variation cards; a design, not built
 - [Streak and Data tab](docs/streak-and-stats.md)
