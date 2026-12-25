@@ -49,6 +49,7 @@ How each part works, one file each in `docs/`.
 **Look and feel**
 
 - [UX principles](docs/ux-principles.md): the checklist for every new feature or screen change
+- [How the activities differ](docs/activity-differences.md): the check of 25 Dec 2026, waiting for the owner
 - [Motion and feedback](docs/motion.md): shared timings, reduced motion, press feedback, animating across redraws
 - [New design direction](docs/design-direction.md): the owner's choices for the app's look (DD-)
 - [Logo](docs/logo.md): the icon files, what each is for and the decisions

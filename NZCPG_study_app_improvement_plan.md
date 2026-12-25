@@ -99,10 +99,10 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 40   | Get the app | `get-the-app` | Live |
 | 41   | Notifications about shared jobs and debriefs | `notifications`, on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
 | 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Built on `dev`, accepted by the owner 25 Dec 2026, waiting for "release" |
-| 43   | Every text box clear of the keyboard: `typeIn` (`src/aboveKeyboard.js`), now used only by the skills log | | Not started |
+| 43   | Every text box clear of the keyboard: `typeIn` (`src/aboveKeyboard.js`), now used only by the skills log | | Ready to build, no questions: one listener for tapped boxes, and the comment panel lifted above the keyboard |
 | 44   | The screen stays awake during a verbal scenario | | Not started |
-| 45   | The same settings cog in every activity, sharing its values with Settings | | Not started; 2 or 3 pictures for the owner first |
-| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | | Not started; the differences are listed for the owner before anything changes |
+| 45   | The same settings cog in every activity, sharing its values with Settings | | Three pictures shown 25 Dec 2026, waiting for the owner (8.3) |
+| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences` | Checked 25 Dec 2026, waiting for the owner (8.3) |
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | | Not started |
 
 ### 8.2 Decisions
@@ -156,6 +156,17 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 Where a UX checklist target clashes with a decision (nothing changes until the owner answers; Claude's pick first):
 
 2. **Typing boxes in the log form can be 40 px high**, not 44 (SK-CD). (a) Leave them as an exception; (b) make them 44 px.
+
+Features 44 to 47 (asked 25 Dec 2026 with pictures of the cog; Claude's pick first). Feature 43 has no question and is ready to build:
+
+3. **Feature 45, what the cog opens:** (1) a sheet from the bottom; (2) a small panel under the cog; (3) the full Settings screen.
+4. **Feature 44, how long the screen stays awake:** (a) while a scenario or its debrief is open, until 30 minutes without a touch;
+   (b) as long as it is open; (c) only after tapping "Keep screen on".
+5. **Feature 46, Next and End** (items 1 to 4 of `docs/activity-differences.md`): (a) one bar fixed at the foot, pictures first; (b) only
+   colour Next and move End away from it; (c) leave them.
+6. **Feature 46, Back on a finish screen** (item 7): (a) both go to Activities; (b) both go to the start screen.
+7. **Feature 46, the small fixes** (items 5, 6, 9, 11): (a) all of them; (b) the owner names which.
+8. **Feature 47:** (a) build it last, once 43 to 46 are done; (b) leave it for now.
 
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
@@ -419,4 +430,4 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
 
-Open owner questions: 8.3 (feature 37, and one on the UX targets).
+Open owner questions: 8.3 (feature 37, one on the UX targets, and features 44 to 47).
