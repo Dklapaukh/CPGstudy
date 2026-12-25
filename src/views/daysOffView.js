@@ -32,6 +32,8 @@ import {
   readShiftStatus,
   colleagueForm,
   confirmColleague,
+  forgetShiftStatus,
+  keepTyped,
 } from '../shiftColourState.js';
 import {
   ROSTER_PATTERN,
@@ -337,6 +339,7 @@ function changeRoster(select) {
     chosenPattern = value;
     customDraft = null;
     if (!value) saveRoster(null);
+    forgetShiftStatus();
     return;
   }
   if (!value) return;
@@ -344,6 +347,7 @@ function changeRoster(select) {
   if (select.id === 'roster-shift') {
     const pattern = ROSTER_PATTERN.FOUR_FOUR;
     saveRoster({ pattern, shift: value, ...keptPartTime(pattern) });
+    forgetShiftStatus();
   } else {
     const roster = threeThreeRoster(todayNumber(), Number(value));
     saveRoster({ ...roster, ...keptPartTime(roster.pattern) });
@@ -412,6 +416,9 @@ export function attachDaysOff(app, redraw) {
   const group = app.querySelector('.settings-notify');
   const redrawIfShowing = () => group.isConnected && redraw();
   readShiftStatus(redrawIfShowing);
+  group.addEventListener('input', (event) => {
+    if (event.target.id === 'shift-colleague') keepTyped(event.target.value);
+  });
   group.addEventListener('submit', (event) => {
     if (event.target.id !== 'shift-colleague-form') return;
     confirmColleague(group.querySelector('#shift-colleague').value).then(redrawIfShowing);

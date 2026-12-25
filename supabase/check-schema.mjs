@@ -785,17 +785,48 @@ assert.equal(await vouch('green1', 'brown@example.org'), 'not-yet', 'another col
 assert.equal(await statusOf('brown'), 'waiting');
 assert.equal(await vouch('green1', 'nobody@example.org'), 'no-account');
 assert.equal(await vouch('green1', 'green2'), 'no-account', 'the whole email only');
+assert.equal(await vouch('green1', 'green2@example.org'), 'not-yet', 'the no from before lasts');
+await confirm('ed', 'green2', 'green'); // a yes ends it
+await setShift('green2', 'brown');
+await setShift('green2', 'green');
 assert.equal(await vouch('green1', ' GREEN2@example.org '), 'confirmed');
 assert.equal(await statusOf('green2'), 'confirmed');
 assert.ok((await crewOf('green2')).includes('green1'));
 const said = (await as('ed', 'select * from shifts_to_confirm()')).find((r) => r.name === 'green2');
-assert.equal(said.confirmed_by, 'green1', 'the owner sees who confirmed them');
+assert.equal(
+  said.confirmed_by,
+  'green1 (green1@example.org)',
+  'the owner sees who confirmed them, by email too, as anyone can change their name',
+);
 await confirm('ed', 'green2', 'green', false);
 assert.equal(await vouch('green1', 'green2@example.org'), 'not-yet', 'the owner’s no stands');
 assert.equal(await statusOf('green2'), 'declined');
+for (const goAway of [
+  () => setShift('green2', 'brown'),
+  () => setShift('green2', null),
+  () => as('green2', `delete from entries where id = 'study-days-off'`),
+]) {
+  await goAway();
+  if (!(await as('green2', `select 1 from entries where id = 'study-days-off'`)).length) {
+    await as('green2', `insert into entries (id, n) values ('study-days-off', '')`);
+  }
+  await setShift('green2', 'green');
+  assert.equal(await statusOf('green2'), 'declined', 'the no is still there on coming back');
+  assert.equal(await vouch('green1', 'green2@example.org'), 'not-yet');
+}
+await fails('green2', 'delete from private.shift_refusals');
+await confirm('ed', 'green2', 'green');
 await setShift('green2', 'brown');
 await setShift('green2', 'green');
-assert.equal(await statusOf('green2'), 'waiting', 'choosing afresh asks the owner again');
+assert.equal(await statusOf('green2'), 'waiting', 'a yes ends the no');
+// Whoever someone confirmed waits again when they turn out not to be on that shift themselves.
+await setShift('brown', 'green');
+await vouch('green1', 'green2@example.org');
+await vouch('green2', 'brown@example.org');
+await confirm('ed', 'green1', 'green', false);
+assert.deepEqual([await statusOf('green2'), await statusOf('brown')], ['waiting', 'waiting']);
+await confirm('ed', 'green1', 'green');
+await setShift('brown', 'brown');
 await confirm('ed', 'green2', 'green');
 await fails('ann', 'select private.shift_of($1)', [ids.green1]);
 assert.ok(
@@ -1067,6 +1098,15 @@ await db.exec(`update private.notice_sends set sent_at = now() - interval '61 mi
 await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-later', job('later')]);
 assert.equal((await waiting()).length, 1, 'and theirs again after an hour');
 await fails('huia', 'select * from private.notice_sends');
+// Shift colours have an allowance of their own, so other notifications never use it up.
+for (let i = 0; i < 35; i += 1) {
+  await as('green1', 'select share_job($1, $2, $3)', [ids.moa, `skill-log-u${i}`, job('many')]);
+}
+await waiting();
+await setShift('green1', 'red');
+assert.ok((await waiting()).some(({ kind }) => kind === 'shift'));
+for (let i = 0; i < 20; i += 1) await setShift('green1', i % 2 ? 'red' : 'blue');
+assert.ok((await waiting()).length <= 10);
 await db.exec(`update private.notice_sends set sent_at = now() - interval '61 minutes'`);
 await waiting();
 assert.equal((await db.query('select * from private.notice_sends')).rows.length, 0, 'not kept on');

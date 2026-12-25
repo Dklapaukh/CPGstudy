@@ -25,6 +25,7 @@ function answer(path, options) {
   if (path.startsWith('rest/v1/shift_colours')) return reply(200, [mine]);
   if (path === 'rest/v1/rpc/confirm_on_my_shift') {
     if (said === 'offline') throw new TypeError('Failed to fetch');
+    if (said === 'broken') return reply(500, { message: 'no' });
     asked.push(JSON.parse(options.body).address);
     return reply(200, said);
   }
@@ -85,6 +86,33 @@ test('once confirmed, you confirm a colleague by their whole email, and are told
   assert.match(await confirmColleague('kim@example.nz'), /haven’t chosen Green/);
   said = 'offline';
   assert.match(await confirmColleague('kim@example.nz'), /signal|connection|internet/i);
+});
+
+test('what is typed stays while the rest is redrawn; the last answer goes by the next visit', async () => {
+  said = 'broken';
+  assert.match(await confirmColleague('kim@example.nz'), /went wrong/, 'not the signal’s fault');
+  said = 'confirmed';
+  const box = $('#shift-colleague');
+  box.value = 'half@typed';
+  box.dispatchEvent(new window.Event('input', { bubbles: true }));
+  const partTime = $('#roster-part-time');
+  partTime.value = '1';
+  partTime.dispatchEvent(new window.Event('change', { bubbles: true }));
+  await sleep(40);
+  assert.equal($('#shift-colleague').value, 'half@typed');
+  await openRoster();
+  assert.equal($('#shift-colleague-message').textContent, '');
+});
+
+test('changing colour and back does not go on saying confirmed', async () => {
+  await openRoster();
+  for (const colour of ['red', 'green']) {
+    const shift = $('#roster-shift');
+    shift.value = colour;
+    shift.dispatchEvent(new window.Event('change', { bubbles: true }));
+    await sleep(30);
+  }
+  assert.match($('.settings-notify').textContent, /Not confirmed yet/);
 });
 
 test('a colour just changed is not shown as confirmed', async () => {

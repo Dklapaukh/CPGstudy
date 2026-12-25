@@ -162,7 +162,7 @@ Later, no answer needed yet: a better layout for Download my data.
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 77.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 78.
 
 **Due now**
 
@@ -239,6 +239,12 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **To try on the preview**
 
+- **77.** The fixes from the reviews (8.9), with made-up jobs. Test is the owner there and Test1 a colleague; make a third account for (d).
+    (a) Test1 shares a job with a note; Test adds it; Test1 changes the note and adds a quote. Test's Download my data has neither. (b) Test1
+    shares another and Test taps Not mine: its note is not in Test's download. (c) Test1 chooses Green in Settings: Test is notified, and
+    the tap opens Shift colours to Confirm. (d) The third account chooses Green; Test1 confirms it by email; Test sees who did, taps Take
+    back, and Test1 can't confirm it again. (e) Test signs out in flight mode, then Test1 shares a job: no notification comes. Signed in
+    again, the next one does.
 - **68.** The compact Settings (feature 49), signed in on the preview. Open each row and come back. In Notifications and roster turn one
     kind off, then have your second account share a job and write a debrief: only the kinds left on should arrive.
 

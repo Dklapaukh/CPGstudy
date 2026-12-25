@@ -27,7 +27,7 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
   from before this feature.
 - Triggers on `shared_jobs` (a new offer, "Not mine") and `mentoring_items` (a mentee's debrief, new or changed
   after it was confirmed; a mentor's new one) put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
-  stops the save. At most 30 an hour come from one person (NT-F, `private.notice_sends`); past that the app still shows a dot.
+  stops the save. At most 30 an hour come from one person, and 10 about their shift colour, counted apart (NT-F, `private.notice_sends`); past that the app still shows a dot.
 - `reset_password` forgets the account's phones, for these and the reminder, and a sign-in that has been ended can't register one. Changing
   your own password forgets the other phones (`forgetOtherPhones`).
 - **The sender** is the Edge Function `job-notices` (`supabase/functions/job-notices/`; deployed with

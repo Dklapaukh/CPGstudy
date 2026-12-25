@@ -241,7 +241,8 @@ empties the row, both versions; saving the job again leaves it empty.
 **A shift colour counts once confirmed** (SK-CL): `shift_colours` follows the roster saved in Settings (`note_shift`); a new colour waits,
 and the owner (for anyone) or the person's own manager confirms it on the manager page, Shift colours (`docs/manager.md`). So can anyone
 confirmed on the same colour, in Settings › Notifications and roster, by the person's whole email (SK-CN, `src/shiftColourState.js`,
-`confirm_on_my_shift`); the owner sees who did, and a No from the owner or a manager stands until another colour is chosen. Both people must be
+`confirm_on_my_shift`); the owner sees who did. A No from the owner or a manager lasts, through any change of colour, until one of them
+confirms it (`private.shift_refusals`); whoever that person had confirmed waits again. Both people must be
 confirmed on it. `found_people` holds who each person has found by email: in their list from then on, not the other way round.
 
 The database (`supabase/schema.sql`): `shared_jobs`, one row per offer, read by both people, changed

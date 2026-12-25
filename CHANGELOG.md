@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-26: Shift colours: a "Not right" lasts whatever colour is chosen next, whoever that person confirmed waits again, and the
+  owner sees who confirmed someone by email too (SK-CN).
 - 2026-12-26: Sharing: once a job is added only its facts are sent, "Not mine" empties it, and a shift colour lists people only once the
   owner, a manager or a colleague confirmed on it confirms it; someone found by email stays in your list (SK-CL to SK-CN, plan 8.9). Needs database changes.
 - 2026-12-26: Notifications end on the phone at every sign-out and at a password reset; at most 30 an hour from one person; the sender gives

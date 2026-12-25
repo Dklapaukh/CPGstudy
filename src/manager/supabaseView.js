@@ -106,7 +106,8 @@ export function shiftsSectionHtml(rows, message) {
   return `<section class="manager-section" aria-label="Shift colours"><h2 class="section-title">Shift colours</h2>
     <p class="subtitle">People confirmed on the same colour can find each other by name to log a job
       together. Confirm only someone you know is on that shift. Anyone confirmed can also confirm a
-      colleague on the same colour, by typing their email.</p>
+      colleague on the same colour, by typing their email: you see who did. After Not right, only you or their
+      manager can confirm that person, and anyone they had confirmed waits again.</p>
     ${warningHtml(message)}${list}</section>`;
 }
 

@@ -257,6 +257,8 @@ create table if not exists private.notice_sends (
   sender uuid not null references public.profiles (id) on delete cascade,
   sent_at timestamptz not null default now()
 );
+-- Those about a shift colour are counted apart (SK-CN).
+alter table private.notice_sends add column if not exists is_shift boolean not null default false;
 create index if not exists notice_sends_sender on private.notice_sends (sender, sent_at);
 
 -- The shift colour (4 on, 4 off) each person chose, kept in step with their roster by the trigger
@@ -269,7 +271,16 @@ create table if not exists public.shift_colours (
   asked_at timestamptz not null default now(),
   confirmed_by uuid references public.profiles (id) on delete set null
 );
+alter table public.shift_colours add column if not exists
+  confirmed_by uuid references public.profiles (id) on delete set null;
 create index if not exists shift_colours_shift on public.shift_colours (shift);
+-- The colours the owner or a manager said are not someone's. Kept apart from shift_colours, so choosing another
+-- and coming back does not lose the no, which only they can end (SK-CN).
+create table if not exists private.shift_refusals (
+  person uuid not null references public.profiles (id) on delete cascade,
+  shift text not null,
+  primary key (person, shift)
+);
 -- The people each person has found by their whole email: they stay in that person's list (SK-CL).
 create table if not exists public.found_people (
   finder uuid not null references public.profiles (id) on delete cascade,
@@ -668,22 +679,27 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Keeps shift_colours in step with someone's saved roster. A new colour waits to be confirmed, and
--- the owner and their own managers are told; saving the same one again changes nothing.
+-- the owner and their own managers are told; saving the same one again changes nothing, and one already
+-- said not to be theirs stays so.
 create or replace function private.note_shift() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
   who uuid := case when tg_op = 'DELETE' then old.user_id else new.user_id end;
   colour text := private.shift_of(who);
+  is_refused boolean;
 begin
   if colour is null or colour not in ('green', 'red', 'brown', 'blue') then
     delete from public.shift_colours c where c.person = who;
     return null;
   end if;
-  insert into public.shift_colours as c (person, shift) values (who, colour)
+  is_refused := exists (select 1 from private.shift_refusals r
+    where r.person = who and r.shift = colour);
+  insert into public.shift_colours as c (person, shift, status)
+  values (who, colour, case when is_refused then 'declined' else 'waiting' end)
   on conflict (person) do update
-    set shift = excluded.shift, status = 'waiting', asked_at = now(), confirmed_by = null
+    set shift = excluded.shift, status = excluded.status, asked_at = now(), confirmed_by = null
     where c.shift <> excluded.shift;
-  if found then
+  if found and not is_refused then
     perform private.add_notice(staff.id, 'shift', who) from (
       select r.user_id as id from public.roles r where r.role = 'owner'
       union
@@ -709,7 +725,8 @@ where e.id = 'study-days-off' and private.shift_of(e.user_id) in ('green', 'red'
 on conflict do nothing;
 
 -- The shift colours for the signed-in owner (everyone's) or manager (their team's) to confirm, the
--- waiting ones first; never their own. Only the owner sees email addresses.
+-- waiting ones first, with who confirmed the rest; never their own. Only the owner sees email addresses.
+drop function if exists public.shifts_to_confirm(); -- it may be here with fewer columns
 create or replace function public.shifts_to_confirm()
 returns table (person uuid, name text, email text, shift text, status text, confirmed_by text)
 language plpgsql stable security definer set search_path = '' as $$
@@ -719,7 +736,10 @@ begin
   end if;
   return query
     select c.person, p.name, case when private.has_role('owner') then u.email::text end,
-      c.shift, c.status, coalesce((select v.name from public.profiles v where v.id = c.confirmed_by), '')
+      c.shift, c.status, coalesce((
+        select case when v.id = auth.uid() then 'you' else coalesce(nullif(trim(v.name), ''), 'someone')
+          || case when private.has_role('owner') then ' (' || vu.email || ')' else '' end end
+        from public.profiles v join auth.users vu on vu.id = v.id where v.id = c.confirmed_by), '')
     from public.shift_colours c
     join public.profiles p on p.id = c.person
     join auth.users u on u.id = c.person
@@ -729,7 +749,8 @@ end;
 $$;
 
 -- The owner, or someone's own manager, says whether their shift colour is right. `colour` is the one
--- they were shown: false when the person has chosen another since.
+-- they were shown: false when the person has chosen another since. A no lasts, and whoever that person
+-- had confirmed on the colour, and they in turn, wait to be confirmed again (SK-CN).
 create or replace function public.confirm_shift(person uuid, colour text, is_right boolean)
 returns boolean
 language plpgsql security definer set search_path = '' as $$
@@ -742,7 +763,25 @@ begin
   set status = case when is_right then 'confirmed' else 'declined' end,
     confirmed_by = case when is_right then auth.uid() end
   where c.person = confirm_shift.person and c.shift = colour;
-  return found;
+  if not found then
+    return false;
+  end if;
+  if is_right then
+    delete from private.shift_refusals r
+    where r.person = confirm_shift.person and r.shift = colour;
+    return true;
+  end if;
+  insert into private.shift_refusals values (confirm_shift.person, colour) on conflict do nothing;
+  with recursive theirs as (
+    select c.person from public.shift_colours c
+    where c.confirmed_by = confirm_shift.person and c.shift = colour and c.status = 'confirmed'
+    union
+    select c.person from public.shift_colours c join theirs t on c.confirmed_by = t.person
+    where c.shift = colour and c.status = 'confirmed'
+  )
+  update public.shift_colours c set status = 'waiting', confirmed_by = null
+  where c.person in (select t.person from theirs t) and c.person <> confirm_shift.person;
+  return true;
 end;
 $$;
 
@@ -1506,13 +1545,15 @@ language sql immutable set search_path = '' as $$
 $$;
 
 -- Puts a notification in line for `person`, about something `who` did, if a phone of theirs wants it.
--- At most 30 an hour come from one person (NT-F); past that the app still shows a dot.
+-- At most 30 an hour come from one person (NT-F), and 10 about their shift colour, counted apart so
+-- neither uses up the other; past that the app still shows it.
 create or replace function private.add_notice(person uuid, notice text, who uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   perform pg_advisory_xact_lock(hashtextextended('notice ' || who, 0)); -- two at once count each other
   delete from private.notice_sends n where n.sender = who and n.sent_at < now() - interval '1 hour';
-  if (select count(*) from private.notice_sends n where n.sender = who) >= 30 then
+  if (select count(*) from private.notice_sends n where n.sender = who
+      and n.is_shift = (notice = 'shift')) >= (case when notice = 'shift' then 10 else 30 end) then
     return;
   end if;
   insert into public.push_notices (to_id, kind, from_name)
@@ -1520,7 +1561,7 @@ begin
   where exists (select 1 from public.notice_phones n
     where n.user_id = person and coalesce(private.notice_switch(notice) = any (n.wants), true));
   if found then
-    insert into private.notice_sends (sender) values (who);
+    insert into private.notice_sends (sender, is_shift) values (who, notice = 'shift');
     perform private.wake_notice_sender();
   end if;
 end;
@@ -1670,6 +1711,7 @@ alter table public.push_notices enable row level security;
 alter table public.shift_colours enable row level security;
 alter table public.found_people enable row level security;
 alter table private.notice_sends enable row level security;
+alter table private.shift_refusals enable row level security;
 
 -- Profiles: read your own and those you may see; change only your own name.
 drop policy if exists "read profiles you may see" on public.profiles;
@@ -1797,7 +1839,7 @@ revoke all on public.profiles, public.entries, public.history, public.roles,
   public.shared_jobs, public.farewell_copies, public.kept_debriefs, public.notice_phones,
   public.shift_colours, public.found_people
   from anon;
-revoke all on private.notice_sends from public, anon, authenticated;
+revoke all on private.notice_sends, private.shift_refusals from public, anon, authenticated;
 revoke insert, update, delete on public.shared_jobs, public.shift_colours from authenticated;
 revoke insert, update on public.farewell_copies, public.kept_debriefs, public.notice_phones,
   public.found_people

@@ -175,7 +175,7 @@ drop function if exists private.note_shift(),
   private.trim_shared_job(),
   private.is_sign_in_open(),
   private.refuse_ended_sign_in();
-drop table if exists public.shift_colours, public.found_people, private.notice_sends;
+drop table if exists public.shift_colours, public.found_people, private.notice_sends, private.shift_refusals;
 delete from public.push_notices where kind = 'shift';
 alter table public.push_notices drop constraint if exists push_notices_kind_check;
 alter table public.push_notices add constraint push_notices_kind_check

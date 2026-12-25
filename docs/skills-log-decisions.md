@@ -436,3 +436,4 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   when someone selects a shift and can approve it". Adds to SK-CL. Claude: "their own team" is their shift colour, and only someone already
   confirmed on it can, or two strangers could confirm each other; the person must have chosen that colour themselves; managers can still confirm
   their team too. Until emails are checked at sign-up (F7), an account may hold an email that isn't its owner's, so the email proves little.
+  From the second review: a No lasts through any change of colour, and saying No to someone sends those they confirmed back to waiting.
