@@ -114,6 +114,19 @@ Google sign-in only comes back to the app if Supabase > Authentication > URL Con
 Site URL `https://uptoscratch.org.nz/` (or that address under Redirect URLs). The preview
 also needs `https://preview.uptoscratch.org.nz/` under Redirect URLs.
 
+## The test database
+
+The preview uses a Supabase project of its own, shown there as `CPG-study-test` (`xmgxouyqcojacdvagxdl`, Singapore; made
+25 Dec 2026), so database changes are tried away from the live data. `scripts/build-site.js --preview` writes its
+address and publishable key into the published preview, the pages' security lines too; the repository itself always
+names the live one, and `tests/buildSite.test.js` checks that the live app never names the test one.
+
+- Email and password only: Google is not set up there. Accounts are made up; no real person's data goes in.
+- Its `edits` table is its own, so editors' changes made on the preview reach nobody.
+- A changed SQL file that names the live address (`private.wake_notice_sender`) is run there with the test project's.
+- It has no schedule for the guideline reminder.
+- It sleeps after a quiet week: Supabase › the project › Restore.
+
 ## Staying awake and costs
 
 A Free project is paused after a week with too little database use; a paused project keeps its

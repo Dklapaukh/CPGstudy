@@ -3,14 +3,18 @@
  * repository, with a build number and each file's fingerprint in version.json so that phones fetch
  * a new version whole (sw.js). The same files always give the same build number.
  *
- *   node scripts/build-site.js <output folder>
+ *   node scripts/build-site.js <output folder> [--preview]
+ *
+ * The preview (--preview, or a folder named "preview", as GitHub Pages' copy is) uses the test
+ * database instead of the live one (docs/supabase.md, "The test database").
  *
  * Which files: version.json's list (what a phone keeps), and everything the pages lead to: their
  * scripts and what those import, styles, fonts and icons. Depends on node: modules only.
  */
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, posix } from 'node:path';
+import { basename, dirname, join, posix } from 'node:path';
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../src/constants.js';
 
 export const PAGES = [
   'index.html',
@@ -31,6 +35,13 @@ const HOME_SCREEN_FILES = [
   'icons/badge-96.png',
   'icons/favicon.svg',
 ];
+// The preview's own Supabase project, cpg-study-test. Both are public by design, as the live ones are.
+export const TEST_DATABASE = {
+  url: 'https://xmgxouyqcojacdvagxdl.supabase.co',
+  publishableKey: 'sb_publishable_h9zaS6Nq4wynTVADzecj1w_KHBipb-X',
+};
+// The files that name the live database: the app's settings, and each page's security line.
+const DATABASE_FILES = ['src/constants.js', ...PAGES];
 // How each kind of file names another file.
 const REFERENCES = {
   html: /(?:src|href)="([^"]+)"/g,
@@ -68,19 +79,34 @@ export function filesToPublish() {
 /** A file's fingerprint: its SHA-256 in hex, as sw.js works it out on the phone. */
 const fingerprint = (contents) => createHash('sha256').update(contents).digest('hex');
 
+/** Points the copy in `folder` at the test database. Throws if a file does not name the live one. */
+function useTestDatabase(folder) {
+  DATABASE_FILES.forEach((file) => {
+    const text = readFileSync(join(folder, file), 'utf8');
+    if (!text.includes(SUPABASE_URL)) throw new Error(`${file} does not name the database`);
+    const changed = text
+      .replaceAll(SUPABASE_URL, TEST_DATABASE.url)
+      .replaceAll(SUPABASE_PUBLISHABLE_KEY, TEST_DATABASE.publishableKey);
+    writeFileSync(join(folder, file), changed);
+  });
+}
+
 /** Copies the files into `folder` with the build number written in; returns the number. */
-export function buildSite(folder) {
+export function buildSite(folder, { isPreview = basename(folder) === 'preview' } = {}) {
   if (existsSync(folder) && readdirSync(folder).length > 0) {
     throw new Error(`${folder} is not empty`);
   }
   const files = filesToPublish();
   const contents = files.map((file) => `${file} ${fingerprint(readFileSync(file))}`).join('\n');
   const version = JSON.parse(readFileSync(VERSION_FILE, 'utf8'));
-  const build = fingerprint(contents + JSON.stringify(version)).slice(0, 12);
+  const build = fingerprint(
+    contents + JSON.stringify(version) + (isPreview ? JSON.stringify(TEST_DATABASE) : ''),
+  ).slice(0, 12);
   files.forEach((file) => {
     mkdirSync(dirname(join(folder, file)), { recursive: true });
     cpSync(file, join(folder, file));
   });
+  if (isPreview) useTestDatabase(folder);
   const buildText = readFileSync(BUILD_FILE, 'utf8').replace(
     "BUILD = ''",
     () => `BUILD = '${build}'`,
@@ -96,7 +122,10 @@ export function buildSite(folder) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const folder = process.argv[2];
-  if (!folder) throw new Error('Usage: node scripts/build-site.js <output folder>');
-  console.log(`Build ${buildSite(folder)} in ${folder}`);
+  const [folder, option] = process.argv.slice(2);
+  if (!folder || (option && option !== '--preview')) {
+    throw new Error('Usage: node scripts/build-site.js <output folder> [--preview]');
+  }
+  const build = option ? buildSite(folder, { isPreview: true }) : buildSite(folder);
+  console.log(`Build ${build} in ${folder}`);
 }

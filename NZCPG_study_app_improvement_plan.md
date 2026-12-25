@@ -173,13 +173,11 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     (c) Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
     home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
     `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
-- **64.** **Due now: make the test database** (owner, 25 Dec 2026: the `linked-jobs` database change is tried there first, not on the
-    live one). By hand, as Supabase's approval box did not show in the Claude phone app. (a) supabase.com › New project, in the
-    organisation CPGstudy: name `cpg-study-test`, a generated password (keep it, never paste it in a chat), region Sydney; Create. (b) In
-    `cpg-study-test`, not `cpg-study-app`: SQL Editor › New query, paste the whole of the file `test-database.sql` that Claude sent
-    in the chat, Run. (c) Authentication › Sign In / Providers › Email: turn "Confirm email" off, Save. (d) Authentication › URL Configuration:
-    Site URL `https://preview.uptoscratch.org.nz/`, Save. (e) Tell Claude "the test database is ready". What follows is in 8.5 item 8.
-    Do not run the two `linked-jobs` files on `cpg-study-app` until Claude says the test has passed.
+- **64.** **Due now: finish the test database** (the project and its tables are made). In Supabase, in `CPG-study-test`, not
+    `cpg-study-app`: (a) Authentication › Sign In / Providers › Email: "Confirm email" off, Save. (b) Authentication › URL Configuration:
+    Site URL `https://preview.uptoscratch.org.nz/`, Save. (c) Copy down any patient details logged on the preview, as signing out
+    there deletes them from the phone, then tell Claude "switch the preview". (d) Then make new accounts on the preview, by email and password.
+    (e) For notifications, its two keys, with Claude (8.5 item 8 (d)). Do not run the two `linked-jobs` files on `cpg-study-app` until Claude says the test has passed.
 - **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
@@ -310,16 +308,15 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
    rework (layout, what else moves there, saving through `edits` like the quiz edits) in its own
    chat with the `new-feature` skill.
 
-8. **A test database for the preview** (owner said yes to the plan, 25 Dec 2026; nothing made yet). A second free Supabase
-   project, `cpg-study-test`, so database changes are tried away from the live data. In order:
-   (a) the owner makes it (8.4 item 64). `test-database.sql` is `supabase/schema.sql` from `dev`, after lines that turn on `pg_cron` and
-   `pg_net` and let the app reach new tables, as on the live one (new projects may have that off);
-   (b) Claude checks it, then builds on `dev`: the published preview uses its address and key, in the pages' security line
-   too, set by `scripts/build-site.js`, with a test that the live app never does;
+8. **A test database for the preview** (owner said yes to the plan, 25 Dec 2026). A second free Supabase
+   project, `CPG-study-test`, so database changes are tried away from the live data. In order:
+   (a) done 26 Dec 2026: the project, with `supabase/schema.sql` as on `dev`, compared with it piece by piece;
+   (b) built 26 Dec 2026 on the branch `test-database`: the published preview uses it (`docs/supabase.md`). It goes to `dev` once the
+   owner has copied down any patient details from the preview (8.4 item 64);
    (c) the owner makes new accounts on the preview, by email and password (no Google there); editors' changes do not show there;
-   (d) the two files in `supabase/changes/` on the branch `linked-jobs` are run on the test database: `2026-12-25-1-linked-jobs.sql`, then
-   `2026-12-25-2-notices.sql` with its web address changed to the test project's (as written it calls the live one). Claude deploys
-   `job-notices` there (verify_jwt off), with its keys;
+   (d) done 26 Dec 2026: both files in `supabase/changes/` on the branch `linked-jobs` are run there (the second with the test
+   project's address) and tried with made-up people, and `job-notices` is deployed. Left: its two keys, the `VAPID_PRIVATE_KEY` secret and
+   `reminder_secret_key` in Vault, without which only the notifications don't arrive;
    (e) Claude merges the branch into `dev`, never before (d): jobs added on the preview would be lost. Expect conflicts in `CHANGELOG.md`,
    `README.md`, `docs/skills-log.md` and `src/views/skillsView.js`; keep SK-CA to SK-CF's log form, and put its new decisions in
    `docs/skills-log-decisions.md`. The owner tries shared jobs, kept debriefs and one notification on the preview;
@@ -404,7 +401,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **On `dev`, waiting for "release":** unfinished rounds (feature 42), accepted by the owner 25 Dec 2026; features 43 to 46, waiting for
   the owner's checks on the preview (8.4 items 69 to 72); feature 47, the automatic tests.
 - **On the branch `linked-jobs`:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
-  SK-BY) and job notifications (feature 41), built and tested. Its database change is tried on the test database first (8.5 item 8).
+  SK-BY) and job notifications (feature 41), built and tested. Its database change is on the test database, not the live one (8.5 item 8).
 
 **Next, in order.**
 
@@ -412,8 +409,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - Sign-up emails (8.4 item 58), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
-- The test database: the owner makes it (8.4 item 64), then the `linked-jobs` change is tried there, and only then run on
-  the live one (8.5 item 8).
+- The test database: the owner's part (8.4 item 64), then the preview switches to it, `linked-jobs` is tried there, and only
+  then is its change run on the live one (8.5 item 8).
 - The owner's checks of features 43 to 46 (8.4 items 69 to 72), then "release".
 
 **Later, or waiting** (numbers kept).

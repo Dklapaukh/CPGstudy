@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-26: The preview uses a test database of its own, so database changes are tried away from the live data; a test checks that
+  the live app never uses it (`docs/supabase.md`).
 - 2026-12-25: The checks test accessibility, tap areas, layout shift and tap speed in a real Chrome (feature 47). Faults found and fixed: blue links
   too dark in dark mode, two small tap areas, button names for voice control, a slow start to Pick the guideline.
 - 2026-12-25: The five quizzes, tests and rounds work alike: Next, Check and the ratings stay in one bar at the foot, End is away from

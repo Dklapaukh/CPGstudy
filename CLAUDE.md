@@ -2,7 +2,7 @@
 
 - **Work on `dev`; `main` is the live app.** Push every change to the `dev` branch yourself,
   without asking. Once its checks pass it is published as the preview at
-  https://preview.uptoscratch.org.nz (its own saved data on the phone, a "Preview" label; it uses the live Supabase). Users see
+  https://preview.uptoscratch.org.nz (its own saved data on the phone, a "Preview" label, and the test database, `docs/supabase.md`). Users see
   nothing until the owner says "release": then merge `dev` into `main` (which goes live once
   `checks.yml` passes) and turn the changelog's "Unreleased" heading into "Release <date>".
   - Each session starts on an up-to-date `dev` (content edits and PDF updates go to `main`).
@@ -13,8 +13,8 @@
     `main`, so then read this file again if `git diff origin/main dev -- CLAUDE.md` shows changes.
   - Straight to `main` only for an urgent fix for something broken for users (then merge `main`
     into `dev`) or a change to the publishing set-up itself.
-  - A database change the live app would notice (changing tables it uses) is not tested on the
-    live Supabase from the preview: raise it with the owner first. New tables are fine.
+  - A database change goes on the test database (`cpg-study-test`) first and is tried on the preview. On the
+    live one (`cpg-study-app`) it is run only with the owner's yes, at the start of the release that needs it.
   - **Small changes** (wording, colour, spacing, moving or removing something on a screen) skip the
     `new-feature` skill, even when the owner's prompt lists more to read: grep for the code and for
     its decision in the feature's `docs/` file, and read only those parts; make the change; update

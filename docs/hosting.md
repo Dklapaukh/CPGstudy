@@ -4,7 +4,7 @@
   uses, with a build number (`docs/content-updates.md`).
 - `checks.yml` publishes it to Cloudflare once its checks pass: `main` is the live app (`study-app`)
   and `dev` the preview (`study-app-preview`), at https://uptoscratch.org.nz
-  and https://preview.uptoscratch.org.nz, each with its own saved data on the phone. `wrangler.jsonc` names the two; `_headers` holds the security headers.
+  and https://preview.uptoscratch.org.nz, each with its own saved data on the phone and its own database (`docs/supabase.md`, "The test database"). `wrangler.jsonc` names the two; `_headers` holds the security headers.
 - GitHub needs two things saved (Settings › Secrets and variables › Actions): the variable
   `CLOUDFLARE_ACCOUNT_ID` and the secret `CLOUDFLARE_API_TOKEN`. Without the first, nothing goes to
   Cloudflare. Both were saved 24 Dec 2026.

@@ -44,7 +44,8 @@ jobs:
           node-version: 22
       # `main` has no build script until the release that brings it: nothing to publish there yet.
       - if: hashFiles('scripts/build-site.js') != ''
-        run: node scripts/build-site.js site
+        # The preview uses the test database, the live app never does (docs/supabase.md).
+        run: node scripts/build-site.js site ${{ github.ref_name == 'dev' && '--preview' || '' }}
       - if: hashFiles('scripts/build-site.js') != ''
         run: npx --yes wrangler@4 deploy --env "${{ github.ref_name == 'dev' && 'preview' || '' }}"
         env:
