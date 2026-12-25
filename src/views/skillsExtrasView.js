@@ -3,7 +3,7 @@
  * the practice targets in Settings (SK-Z); and
  * the entry form's "Ask your mentor to confirm" (SK-AE). Drawn from the state.
  * Depends on state.js, logic.js, skillsLog.js, skillsLogState.js,
- * skillsView.js, settingsGroup.js, mentorEvents.js, content/skills-log.js and constants.js.
+ * skillsView.js, settingsGroup.js, mentorEvents.js, sharedJobsState.js, content/skills-log.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
@@ -22,6 +22,7 @@ import { logSettings, listedSkill, logEntries, skillName } from '../skillsLogSta
 import { segmentHtml, segmentBarHtml } from './skillsView.js';
 import { settingsGroupHtml } from './settingsGroup.js';
 import { mentorLinks } from '../mentorEvents.js';
+import { confirmedBySupervisors } from '../sharedJobsState.js';
 import { skillsList, practiceTargets, DEFAULT_PRACTICE_TARGET } from '../../content/skills-log.js';
 import { TARGET_MONTHS, STATS_RANGES, STATS_MONTHS_SHOWN, ENTRY_TYPE } from '../constants.js';
 
@@ -146,6 +147,17 @@ export function checkFooterHtml(draft) {
   const entry = logEntries().find((candidate) => candidate.entryId === draft.entryId);
   if (entry && isCheckConfirmed(state.skillChecks, entry, skillName))
     return '<p class="skills-check">Confirmed by your mentor ✓</p>';
+  // Adding the job is a supervisor confirming what they supervised (SK-BX).
+  const supervisors = entry ? confirmedBySupervisors(entry) : [];
+  const confirmed = supervisors
+    .map(
+      ({ name, skills }) =>
+        `<p class="skills-check">${escapeHtml(skills.join(', '))}: confirmed by ${escapeHtml(name)} ✓</p>`,
+    )
+    .join('');
+  const mine = draft.skills.filter((item) => item.doers.some((doer) => doer.who === ME));
+  const confirmedCount = supervisors.reduce((count, { skills }) => count + skills.length, 0);
+  if (confirmedCount >= mine.length) return confirmed;
   const sent = draft.checkSent
     ? `<p class="skills-check">Sent to your mentor on ${new Date(
         draft.checkSent,
@@ -162,5 +174,5 @@ export function checkFooterHtml(draft) {
           .join('')}</div>`
       : '';
   const label = draft.checkSent ? 'Ask again' : 'Ask your mentor to confirm';
-  return `${sent}<button class="skills-small-button" type="button" data-action="skills-check">${label}</button>${choose}`;
+  return `${confirmed}${sent}<button class="skills-small-button" type="button" data-action="skills-check">${label}</button>${choose}`;
 }

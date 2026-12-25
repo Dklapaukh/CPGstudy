@@ -2,16 +2,34 @@
  * Jobs logged with other people (feature 30, docs/skills-log.md, owner 21 Dec 2026): finding
  * the person (your mentors, mentees and team by name, anyone else by their whole email), offering
  * each of them the job when it is saved, and the jobs others offered you, which you add to your log or
- * turn down. Only for accounts; quiet when offline. The database keeps each offer in shared_jobs
+ * turn down. Once added, a job stays linked: a change is offered to the other person, and a
+ * supervisor's own entry confirms what they supervised (SK-BX, linkedJobs.js). Only for accounts; quiet when offline. The database keeps each offer in shared_jobs
  * (supabase/schema.sql), reached only through its functions.
  * Depends on state.js, supabaseData.js, sharedJobs.js, sharedOutbox.js, skillPeople.js, skillsLog.js, skillsLogState.js and constants.js.
  */
 import { state } from './state.js';
 import { callDatabaseFunction, readAllRows, SignedOutError } from './supabaseData.js';
 import { copyFor, offerId, recordFromShared } from './sharedJobs.js';
+import {
+  isSameJob,
+  differences,
+  differencesInWords,
+  factsForWriter,
+  withTheirFacts,
+  confirmedSkills,
+  supervisedBy,
+} from './linkedJobs.js';
 import { peopleFrom, hasAccount } from './skillPeople.js';
 import { wasOffered } from './skillsLog.js';
-import { startDraft, editEntry, editableFromRecord, logEntries } from './skillsLogState.js';
+import {
+  startDraft,
+  editEntry,
+  editableFromRecord,
+  logEntries,
+  skillName,
+  medicineForForm,
+  doseLevel,
+} from './skillsLogState.js';
 import { putInOutbox, sendOutbox, isInOutbox, wasRefused } from './sharedOutbox.js';
 import { keepOnPhone, keptObject } from './phoneStorage.js';
 import { MESSAGES, SKILL_LOG_ENTRY_PREFIX, DECLINED_KEPT_KEY } from './constants.js';
@@ -138,6 +156,7 @@ export async function syncSharedJobs(redraw) {
   offers = { ...offers, reading: true };
   let rows;
   const readingDeclined = readDeclined(me);
+  const readingLinks = sending.then(() => readLinks(me));
   try {
     await sending;
     rows = await callDatabaseFunction('shared_jobs_for_me', {}, me);
@@ -145,7 +164,7 @@ export async function syncSharedJobs(redraw) {
     offers = { ...offers, reading: false };
     return;
   }
-  const isDeclinedNew = await readingDeclined;
+  const [isDeclinedNew, isLinksNew] = await Promise.all([readingDeclined, readingLinks]);
   if (state.trackerKey !== me) return;
   const list = (Array.isArray(rows) ? rows : [])
     .map((row) => ({
@@ -156,7 +175,7 @@ export async function syncSharedJobs(redraw) {
     .filter((offer) => offer.record && !isInOutbox(me, answerKey(offer.id)));
   const changed = JSON.stringify(list) !== JSON.stringify(waitingJobs());
   offers = { account: me, list, at: Date.now(), reading: false };
-  if (changed || isDeclinedNew) redraw();
+  if (changed || isDeclinedNew || isLinksNew) redraw();
 }
 
 /* ---------- Your jobs someone said were not theirs (SK-BR) ---------- */
@@ -228,13 +247,190 @@ export function openOffer(id) {
     editableFromRecord(state.skillDraft, offer.record);
     state.skillDraft.offeredEntryId = entryId;
   }
-  state.skillDraft.sharedJobId = id;
+  Object.assign(state.skillDraft, { sharedJobId: id, offerId: id, offeredRecord: offer.record });
   return true;
 }
 
-/** Answers an offer: 'added' once saved to this person's log, or 'declined'. */
-export function answerOffer(id, answer) {
+/** "Not mine": says so to whoever offered it. */
+export function declineOffer(id) {
   forget(id);
-  putInOutbox(state.trackerKey, answerKey(id), 'answer_shared_job', { job: id, answer });
+  const args = { job: id, answer: 'declined' };
+  putInOutbox(state.trackerKey, answerKey(id), 'answer_shared_job', args);
   return sendOutbox(state.trackerKey);
 }
+
+/* ---------- Jobs that stay linked (SK-BX) ---------- */
+
+// The jobs shared with someone who has added theirs: { id: { ...row, theirs (their version) } }.
+let links = { account: '', rows: {}, since: '' };
+
+/** Reads the linked jobs changed since the last look; resolves whether anything was new. */
+async function readLinks(me) {
+  const known = links.account === me ? links : { account: me, rows: {}, since: '' };
+  let changed;
+  try {
+    changed = await callDatabaseFunction(
+      'linked_jobs',
+      known.since ? { since: known.since } : {},
+      me,
+    );
+  } catch {
+    return false; // no signal: read at the next chance
+  }
+  if (!Array.isArray(changed) || state.trackerKey !== me) return false;
+  const isNew = changed.some(
+    (row) => !known.rows[row.id] || known.rows[row.id].updated_at !== row.updated_at,
+  );
+  const rows = { ...known.rows };
+  changed.forEach((row) => {
+    rows[row.id] = { ...row, theirs: recordFromShared(row.their_body) };
+  });
+  // Newest first, so the next look asks only for what is later.
+  links = { account: me, rows, since: changed.length ? changed[0].updated_at : known.since };
+  if (isNew) settleSameJobs(me);
+  return isNew;
+}
+
+const seeKey = (id) => `see:${id}`;
+
+/** Notes that the other person's `version` of a linked job has been dealt with. */
+function seeLink(id, version) {
+  if (links.rows[id]) links.rows[id] = { ...links.rows[id], seen: version };
+  putInOutbox(state.trackerKey, seeKey(id), 'see_linked_job', { job: id, version });
+}
+
+/** True when a link is about this entry, with the other person still on it. */
+function isLinkOf(row, entry) {
+  const person = (entry.people || []).find(({ id }) => id === row.other_id);
+  if (!person) return false;
+  if (row.entry_id) return !person.from && offerId(entry.entryId, person) === row.entry_id;
+  return (
+    Boolean(person.from) && (entry.offerId === row.id || entry.entryId === offeredEntryId(row.id))
+  );
+}
+
+/** The account's links whose other person's version is known. */
+const readableLinks = () =>
+  links.account === state.trackerKey ? Object.values(links.rows).filter((row) => row.theirs) : [];
+
+/** Those with a version not dealt with yet, each with its entry: [{ row, entry }]. */
+function unseenLinks() {
+  const rows = readableLinks().filter((row) => row.their_version > row.seen);
+  if (!rows.length) return [];
+  const entries = logEntries();
+  return rows
+    .map((row) => ({ row, entry: entries.find((entry) => isLinkOf(row, entry)) }))
+    .filter(({ entry }) => entry);
+}
+
+/** A newer version that says what mine does (they took my change) needs no question. */
+function settleSameJobs(me) {
+  const settled = unseenLinks().filter(({ row, entry }) => isSameJob(entry, row.theirs));
+  settled.forEach(({ row }) => seeLink(row.id, row.their_version));
+  if (settled.length) sendOutbox(me);
+}
+
+/** The other person's version of a linked job against mine, in words. */
+const changeInWords = ({ row, entry }) =>
+  differencesInWords(differences(entry, row.theirs, skillName));
+
+/** The changes not dealt with yet: [{ row, entry }]. */
+const openChanges = () => unseenLinks().filter(({ row, entry }) => !isSameJob(entry, row.theirs));
+
+/**
+ * The jobs the other person has since changed, to offer: [{ id, name, entry, words }], words
+ * being what differs from this person's own.
+ */
+export const linkedChanges = () =>
+  openChanges().map((change) => ({
+    id: change.row.id,
+    name: change.row.other_name || 'Someone',
+    entry: change.entry,
+    words: changeInWords(change),
+  }));
+
+/** Opens this person's entry with the other's change filled in, to check and save. False when gone. */
+export function openLinkedChange(id) {
+  const found = openChanges().find(({ row }) => row.id === id);
+  if (!found || !editEntry(found.entry.entryId)) return false;
+  const { row } = found;
+  const draft = state.skillDraft;
+  const facts = withTheirFacts(draft, row.theirs);
+  Object.assign(draft, facts, {
+    meds: facts.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),
+    updatedTo: {
+      id,
+      version: row.their_version,
+      name: row.other_name || 'Someone',
+      words: changeInWords(found),
+    },
+  });
+  return true;
+}
+
+/** "Leave mine as it is": this version is not offered again; a later change is. */
+export function leaveLinkedChange(id) {
+  const row = links.rows[id];
+  if (!row) return;
+  seeLink(id, row.their_version);
+  sendOutbox(state.trackerKey);
+}
+
+/**
+ * After saving an entry that came from someone's offer: keeps this person's version with the shared
+ * job, which adds it the first time, so its writer can be offered any change.
+ */
+function keepWithOffer({ entryId, record, sharedJobId, offeredRecord }) {
+  const me = state.trackerKey;
+  const writer = peopleFrom(record.people).find((person) => person.from);
+  const known = Object.values(links.account === me ? links.rows : {}).find(
+    (row) => !row.entry_id && offeredEntryId(row.id) === entryId,
+  );
+  const id = sharedJobId || record.offerId || (known && known.id);
+  if (sharedJobId) forget(sharedJobId);
+  if (!id || !writer) return;
+  const theirs = offeredRecord || (links.rows[id] && links.rows[id].theirs);
+  putInOutbox(me, answerKey(id), 'keep_shared_job', {
+    job: id,
+    copy: factsForWriter(record, { id: me, name: state.label || '' }, writer),
+    is_change: !theirs || !isSameJob(record, theirs),
+  });
+}
+
+/**
+ * Everything the others on a job just saved (lastSavedEntry) should know: its offers, this
+ * person's version of one offered to them, and that they are up to date with a change they took.
+ * Resolves '' or a line naming those not reached yet (offerSavedJob).
+ */
+export async function shareSavedJob(saved) {
+  if (!state.isAccount) return '';
+  const { updatedTo } = saved;
+  if (updatedTo) seeLink(updatedTo.id, updatedTo.version);
+  if (!wasOffered(peopleFrom(saved.record.people))) return offerSavedJob(saved);
+  keepWithOffer(saved);
+  await sendOutbox(state.trackerKey);
+  return '';
+}
+
+/** Who will be offered the change in an entry just saved: those whose own version now differs. */
+export const toldOfChange = (entry) =>
+  readableLinks()
+    .filter((row) => isLinkOf(row, entry) && !isSameJob(entry, row.theirs))
+    .map((row) => row.other_name || 'They');
+
+/**
+ * What the supervisors on an entry have confirmed by adding the job themselves:
+ * [{ name, skills (names), isAll (everything they supervised) }].
+ */
+export const confirmedBySupervisors = (entry) =>
+  readableLinks()
+    .filter((row) => isLinkOf(row, entry))
+    .map((row) => {
+      const confirmed = confirmedSkills(entry, row.theirs, row.other_id);
+      return {
+        name: row.other_name || 'Your supervisor',
+        skills: confirmed.map(skillName),
+        isAll: confirmed.length === supervisedBy(entry, row.other_id).length,
+      };
+    })
+    .filter(({ skills }) => skills.length);

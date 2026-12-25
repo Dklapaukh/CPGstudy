@@ -26,7 +26,15 @@ const REMINDER_TITLE = 'Guideline of the day';
 const REMINDER_BODY = 'Today’s guideline is waiting. Tap to open it.';
 // One reminder at a time: a new one replaces any still showing.
 const REMINDER_TAG = 'guideline-of-day';
-const OPEN_ADDRESS = './#activities';
+const REMINDER_ADDRESS = './#activities';
+const REMINDER = {
+  title: REMINDER_TITLE,
+  body: REMINDER_BODY,
+  tag: REMINDER_TAG,
+  address: REMINDER_ADDRESS,
+};
+// Jobs and debriefs (feature 41): their asks are all on the Skills home.
+const NOTICE_ADDRESS = './#skills';
 
 /* ---------- The sets of files on this phone ---------- */
 
@@ -237,30 +245,33 @@ self.addEventListener('message', (event) => {
 /* ---------- Guideline of the day reminder ---------- */
 
 /** The reminder's text: the push's own { title, body } when it has one, otherwise the default. */
-function reminderText(event) {
+function pushWords(event) {
   try {
     const sent = event.data ? event.data.json() : {};
-    return { title: sent.title || REMINDER_TITLE, body: sent.body || REMINDER_BODY };
+    // Each about a job shows on its own; a push with no words is the guideline reminder.
+    if (sent.title) return { title: sent.title, body: sent.body || '', address: NOTICE_ADDRESS };
+    return REMINDER;
   } catch {
-    return { title: REMINDER_TITLE, body: REMINDER_BODY }; // a push with plain text: the default
+    return REMINDER; // a push with plain text: the default
   }
 }
 
 self.addEventListener('push', (event) => {
-  const { title, body } = reminderText(event);
+  const { title, body, tag, address } = pushWords(event);
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      tag: REMINDER_TAG,
+      ...(tag ? { tag } : {}),
+      data: { address },
       icon: 'icons/icon-192.png',
       badge: 'icons/badge-96.png',
     }),
   );
 });
 
-/** Focuses an open copy of the app on Activities, or opens one. */
-async function openApp() {
-  const address = new URL(OPEN_ADDRESS, self.registration.scope).href;
+/** Focuses an open copy of the app on `page` (its address in the app), or opens one. */
+async function openApp(page) {
+  const address = new URL(page, self.registration.scope).href;
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   const open = windows.find((client) => client.url.startsWith(self.registration.scope));
   if (!open) return self.clients.openWindow(address);
@@ -270,7 +281,8 @@ async function openApp() {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(openApp());
+  const { address } = event.notification.data || {};
+  event.waitUntil(openApp(address || REMINDER_ADDRESS));
 });
 
 self.cpgWorker = { handlesAddress, answerPage, answerFile, refresh };

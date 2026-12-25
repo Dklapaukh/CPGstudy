@@ -212,11 +212,22 @@ deleting the entry, takes theirs back (`unshare_job`). When one can't be sent, "
 
 **They accept first** (owner): offers show on their Skills home ("Dana logged a job with you (20
 Dec). 12-lead ECG. Add it to your log?") with a dot on the Skills tab, read with the debriefs (at
-most once a minute). "Check and add ›" opens it in the form to check and add their own patient
+most every 15 seconds). "Check and add ›" opens it in the form to check and add their own patient
 details; saving adds it. "Not mine" turns it down. An added copy is never offered on.
 
+**A job once added stays linked** (SK-BX; `src/linkedJobs.js` pure, `tests/linkedJobs.test.js`,
+`tests/skillsLinked.test.js`). Either person's change to the facts of the job (when, who was there, who did what and
+how it went, medicines, a simulation's setting) is offered to the other: "Dana changed the job on 24 Dec. Changed: IV
+cannulation. Update yours?" with "Check and update ›", which opens their own entry with the change filled in, or
+"Leave mine as it is". Notes, quotes, guidelines, the lesson, what to learn and the crew position are each person's own: never
+offered, and never sent back to the writer. Taking the person off, or either deleting their entry, ends it.
+
+**A supervisor adding the job confirms what they supervised**: "Confirmed by Dana ✓" on the learner's entry, for as long
+as both entries say the same of that skill. Supervisors who logged the job themselves count the same way.
+
 The database (`supabase/schema.sql`): `shared_jobs`, one row per offer, read by both people, changed
-only by its functions. No change was needed for several people.
+only by its functions: `body` the writer's version, `to_body` the other person's (`keep_shared_job`), a version
+number for each, and the newest each has dealt with (`see_linked_job`). `linked_jobs` reads them.
 
 ## Mentor skill checks (SK-AE)
 
@@ -302,8 +313,8 @@ sections folded, with a count; a search, Learn next and the current choice's sec
 
 - The skills list, nudge periods and suggested targets on the reworked editor page (8.5 item 7);
   practice targets possibly set by a manager later (SK-Z).
-- Phone notifications when someone logs a job or a debrief with you (feature 41): built on the branch
-  `linked-jobs`, waiting for the database change (plan 8.4 item 64).
+- Phone notifications when someone logs a job or a debrief with you (feature 41): built, being tried on the preview
+  (plan 8.4 item 64).
 - Possible later: a push reminder when a practice target falls due (needs the reminder sender
   changed); certificate photos (would need storage, SEC-F).
 

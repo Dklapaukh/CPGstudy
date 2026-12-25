@@ -97,7 +97,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 38   | Draw up the dose | `draw-up` | Live |
 | 39   | New name, "Up to Scratch", and logo | `logo` | Live |
 | 40   | Get the app | `get-the-app` | Live |
-| 41   | Notifications about shared jobs and debriefs | `notifications`, on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
+| 41   | Notifications about shared jobs and debriefs | `notifications` | On `dev` 26 Dec 2026, being tried on the preview (8.4 item 64) |
 | 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Live |
 | 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | Live |
 | 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Live |
@@ -168,9 +168,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     (c) Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
     home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
     `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
-- **64.** The test database is made and the preview uses it (26 Dec 2026). Left: (a) sign in on the preview with an account made there, by
-    email and password (one made before the switch is in the live database, so make it again). (b) Once shared jobs are on the preview, its two
-    notification keys, with Claude (8.5 item 8 (d)). Do not run the two `linked-jobs` files on `cpg-study-app` until Claude says the test has passed.
+- **64.** Shared jobs, kept debriefs and notifications are on the preview, with your two test accounts (26 Dec 2026). Left: (a) the two notification
+    keys on `CPG-study-test` (8.5 item 8 (d)); (b) try a shared job, a kept debrief and one notification, and tell Claude how each went.
+    Do not run the two files in `supabase/changes/` on `cpg-study-app` until Claude says the test has passed.
 - **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
@@ -290,15 +290,13 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
    project, `CPG-study-test`, so database changes are tried away from the live data. In order:
    (a) done 26 Dec 2026: the project, with `supabase/schema.sql` as on `dev`, compared with it piece by piece;
    (b) done 26 Dec 2026: the published preview uses it (`docs/supabase.md`);
-   (c) the owner makes new accounts on the preview, by email and password (no Google there); editors' changes do not show there;
-   (d) done 26 Dec 2026: both files in `supabase/changes/` on the branch `linked-jobs` are run there (the second with the test
+   (c) done 26 Dec 2026: the owner's two accounts, by email and password (no Google there); editors' changes do not show there;
+   (d) done 26 Dec 2026: both files in `supabase/changes/` are run there (the second with the test
    project's address) and tried with made-up people, and `job-notices` is deployed. Left: its two keys, the `VAPID_PRIVATE_KEY` secret and
    `reminder_secret_key` in Vault, without which only the notifications don't arrive;
-   (e) next, now that features 42 to 47 are released (owner, 26 Dec 2026: those went first), Claude merges the branch into `dev`, never before (d): jobs added on the preview would be lost. Expect conflicts in `CHANGELOG.md`,
-   `README.md`, `docs/skills-log.md` and `src/views/skillsView.js`; keep SK-CA to SK-CF's log form, and put its new decisions in
-   `docs/skills-log-decisions.md`. The owner tries shared jobs, kept debriefs and one notification on the preview;
+   (e) done 26 Dec 2026: the branch `linked-jobs` is merged into `dev`. Left: the owner tries shared jobs, kept debriefs and one notification on the preview;
    (f) with the owner's yes, both files are run unchanged on the live database and `job-notices` is deployed there, then the release.
-   Between (e) and (f), nothing goes from `dev` to `main`.
+   Until (f), nothing goes from `dev` to `main`.
    From then on every release starts by running its database changes on the live one, with the owner's yes. The test database
    sleeps after a quiet week and has to be woken.
 
@@ -374,9 +372,9 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 25 Dec 2026:** the log form's new look and "Entry saved" (SK-BV, SK-CA to SK-CF), Memorable quotes (SK-BW, SK-BZ),
   the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
   live app.
-- **Released 26 Dec 2026:** features 42 to 47 (8.1), accepted by the owner on a Samsung S22. On `dev` since: only the preview's test database.
-- **On the branch `linked-jobs`:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
-  SK-BY) and job notifications (feature 41), built and tested. Its database change is on the test database, not the live one (8.5 item 8).
+- **Released 26 Dec 2026:** features 42 to 47 (8.1), accepted by the owner on a Samsung S22.
+- **On `dev`, not released:** the preview's test database; shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
+  SK-BY) and job notifications (feature 41). Their database change is on the test database, not the live one (8.5 item 8).
 
 **Next, in order.**
 
@@ -384,8 +382,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - Sign-up emails (8.4 item 58), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
-- `linked-jobs` onto the preview, tried on the test database, and only then its change run on the live one
-  (8.5 item 8).
+- The owner tries shared jobs, kept debriefs and a notification on the preview (8.4 item 64); only then their database change is run on the live one
+  (8.5 item 8 (f)).
 
 **Later, or waiting** (numbers kept).
 

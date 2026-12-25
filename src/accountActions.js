@@ -73,7 +73,7 @@ const passwordRefusal = (code) => {
 /** Reads everything the database holds about account `me`. Rejects unless all of it could be read. */
 async function readMyData(me) {
   const read = (address) => readAllRows(address, me);
-  const [name, saved, links, items, scenarios, sharedJobs, history, roles, phones] =
+  const [name, saved, links, items, scenarios, sharedJobs, history, roles, phones, noticePhones] =
     await Promise.all([
       loadProfileName(me),
       loadEntries(0, me),
@@ -82,10 +82,11 @@ async function readMyData(me) {
       read(
         `custom_scenarios?select=scenario,suggested,status,created_at&author_id=eq.${me}&order=id`,
       ),
-      read('shared_jobs?select=body,status,created_at,updated_at&order=created_at'),
+      read('shared_jobs?select=body,to_body,status,created_at,updated_at&order=created_at'),
       read(`history?select=entry_id,value,at&user_id=eq.${me}&order=at.desc,row_id`),
       read('roles?select=role&order=role'),
       read('push_subscriptions?select=created_at&order=created_at'),
+      read('notice_phones?select=created_at&order=created_at'),
     ]);
   const spaces = links.map((link) => ({
     name: link.name || 'Someone',
@@ -103,6 +104,7 @@ async function readMyData(me) {
     history,
     roles: roles.map(({ role }) => role),
     phones,
+    noticePhones,
   };
 }
 

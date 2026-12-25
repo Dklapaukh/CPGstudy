@@ -83,32 +83,37 @@ const addressBarHtml = () => `<div class="address-bar" aria-hidden="true">
 // On for the account but not set up on this phone, as after moving to the new app (GD-46).
 const ON_ELSEWHERE = 'On for your account, but not on this phone yet. Tap Turn on to get it here.';
 
-const COME_BACK = '<li>Come back here: the reminder turns on by itself.</li>';
+const COME_BACK = 'Come back here: the reminder turns on by itself.';
 
-// Where to allow notifications, for each kind of blocked phone (GD-40).
+// Where to allow notifications, for each kind of blocked phone (GD-40); `last` is the last step.
 const BLOCKED_STEPS = {
-  'android-browser': () => `${addressBarHtml()}<ol>
+  'android-browser': (last) => `${addressBarHtml()}<ol>
     <li>Tap the icon to the left of the web address (circled above).</li>
-    <li>Tap Permissions (or Site settings), then Notifications, and choose Allow.</li>${COME_BACK}</ol>
+    <li>Tap Permissions (or Site settings), then Notifications, and choose Allow.</li>${last}</ol>
     <p class="settings-hint">Still blocked? In your phone's Settings, go to Apps, Chrome,
     Notifications and turn them on.</p>`,
-  'android-app': () => `<ol>
+  'android-app': (last) => `<ol>
     <li>On your Home Screen, hold the ${APP_NAME} icon and tap App info (the ⓘ).</li>
-    <li>Tap Notifications and turn them on.</li>${COME_BACK}</ol>`,
-  'apple-app': () => `<ol>
+    <li>Tap Notifications and turn them on.</li>${last}</ol>`,
+  'apple-app': (last) => `<ol>
     <li>Open your iPhone's Settings and tap Notifications.</li>
-    <li>Tap ${APP_NAME} and turn on Allow Notifications.</li>${COME_BACK}</ol>`,
-  browser: () => `${addressBarHtml()}<ol>
+    <li>Tap ${APP_NAME} and turn on Allow Notifications.</li>${last}</ol>`,
+  browser: (last) => `${addressBarHtml()}<ol>
     <li>Click the icon to the left of the web address (circled above).</li>
-    <li>Find Notifications and choose Allow.</li>${COME_BACK}</ol>`,
+    <li>Find Notifications and choose Allow.</li>${last}</ol>`,
 };
 
-/** How to allow notifications when they are blocked, or '' when they are not. */
+/** How to allow notifications when they are blocked, ending with `lastStep`, or '' when they are not. */
+export const allowStepsHtml = (help, lastStep) =>
+  BLOCKED_STEPS[help]
+    ? `<div class="permission-steps" role="note">
+    <p><b>Allow notifications</b></p>${BLOCKED_STEPS[help](`<li>${lastStep}</li>`)}</div>`
+    : '';
+
+/** The steps for the reminder, which turns itself on once they are done. */
 function blockedStepsHtml(help) {
-  if (!BLOCKED_STEPS[help]) return '';
-  waitingForPermission = true;
-  return `<div class="permission-steps" role="note">
-    <p><b>Allow notifications</b></p>${BLOCKED_STEPS[help]()}</div>`;
+  if (BLOCKED_STEPS[help]) waitingForPermission = true;
+  return allowStepsHtml(help, COME_BACK);
 }
 
 /** One shift line: "Day 1: 06:00 to 18:00, reminder 08:00". */

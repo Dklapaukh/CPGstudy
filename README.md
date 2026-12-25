@@ -28,6 +28,7 @@ How each part works, one file each in `docs/`.
 - [Skills log](docs/skills-log.md): jobs, scenarios and manikin practice on the Skills tab; its [decisions](docs/skills-log-decisions.md) are in their own file
 - [Mentoring space](docs/mentoring.md)
 - [Get the app](docs/get-the-app.md): installing it from the website, and the iPhone and iPad guide
+- [Notifications](docs/notifications.md): the phone's notifications about shared jobs and debriefs
 
 **Activities**
 

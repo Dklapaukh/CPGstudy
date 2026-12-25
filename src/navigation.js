@@ -39,6 +39,7 @@ import { askToKeepStorage, keepOnPhone, keptObject } from './phoneStorage.js';
 import { syncSkillChecks, openDebriefScreen, openEntrySaved } from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
+import { checkNoticePhone, leaveNoticePhone } from './noticeState.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
@@ -90,6 +91,7 @@ import {
   SHARED_OUTBOX_KEY,
   DECLINED_KEPT_KEY,
   CREW_TODAY_KEY,
+  PUSH_USES_KEY,
   UNSENT_BY_ACCOUNT_KEY,
   CUSTOM_SCENARIOS_KEY,
   MENTORING_SEEN_KEY_PREFIX,
@@ -411,6 +413,7 @@ export function enterTracker(keepAddress = false) {
   loadMentorsOnce(redrawMentoringNews); // the Mentoring tab's dot, when the other person changed something
   syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log, and the Skills tab's dot (SK-AK)
   syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person, and the dot
+  checkNoticePhone(); // notifications about jobs and debriefs (feature 41)
   readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
 }
 
@@ -449,7 +452,10 @@ export async function signOut(message) {
   keepRounds(); // and unfinished rounds (feature 42)
   // Only this tracker's own sign-in is ended: another account's belongs to another page.
   const session = savedAuthSession();
-  if (state.isAccount && session && session.userId === state.trackerKey) signOutOfSupabase();
+  if (state.isAccount && session && session.userId === state.trackerKey) {
+    await leaveNoticePhone(); // while still signed in (feature 41)
+    signOutOfSupabase();
+  }
   clearOpenTracker();
   clearHash();
   openAfresh(message ? `${message} ${unsentText}`.trim() : '');
@@ -464,6 +470,7 @@ const KEPT_BY_ACCOUNT = [
   SHARED_OUTBOX_KEY,
   DECLINED_KEPT_KEY,
   CREW_TODAY_KEY,
+  PUSH_USES_KEY,
   UNSENT_BY_ACCOUNT_KEY,
   CUSTOM_SCENARIOS_KEY,
 ];

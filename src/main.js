@@ -43,8 +43,9 @@ import { startGetTheApp, openSignupLink } from './getTheApp.js';
 import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
 import { syncSkillChecks } from './skillsEvents.js';
 import { checkThisPhone } from './reminderState.js';
+import { checkNoticePhone } from './noticeState.js';
 import { syncDebriefs, debriefsNeedingPatient } from './debriefState.js';
-import { syncSharedJobs, waitingJobs, declinedJobs } from './sharedJobsState.js';
+import { syncSharedJobs, waitingJobs, linkedChanges, declinedJobs } from './sharedJobsState.js';
 import { isSkillsShowing } from './views/skillsHomeView.js';
 import { setSkillsNews } from './views/tabBar.js';
 import {
@@ -80,7 +81,9 @@ function startApp() {
   // The Skills tab's dot: a debrief waiting for this person's patient details (SK-AK), or a job
   // someone logged with them waiting to be added (owner, 21 Dec 2026).
   setSkillsNews(() =>
-    [debriefsNeedingPatient, waitingJobs, declinedJobs].some((asks) => asks().length > 0),
+    [debriefsNeedingPatient, waitingJobs, linkedChanges, declinedJobs].some(
+      (asks) => asks().length > 0,
+    ),
   );
   ignoreSecondTaps(document); // first, so nothing else hears them
   attachEventListeners();
@@ -181,6 +184,7 @@ function openFirstScreen() {
     syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log (SK-AK)
     syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
     checkThisPhone(() => {}); // the reminder still reaches this phone (GD-46)
+    checkNoticePhone(); // and so do notifications about jobs and debriefs (feature 41)
     readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
   } else if (hasSignedInBefore()) {
     showLogin(takeSignInMessage());

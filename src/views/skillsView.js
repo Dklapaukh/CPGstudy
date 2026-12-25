@@ -30,8 +30,14 @@ import { checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
 import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
 import { quotesSectionHtml } from './skillsQuotesView.js';
-import { waitingJobs, declinedJobs, crewPeople } from '../sharedJobsState.js';
-import { matchingPeople, isEmailAddress, sharedSummary } from '../sharedJobs.js';
+import {
+  waitingJobs,
+  declinedJobs,
+  linkedChanges,
+  confirmedBySupervisors,
+  crewPeople,
+} from '../sharedJobsState.js';
+import { matchingPeople, isEmailAddress, sharedSummary, namesInWords } from '../sharedJobs.js';
 import {
   logSettings,
   dueNow,
@@ -191,8 +197,12 @@ export function entryRowHtml(entry) {
     isCheckConfirmed(state.skillChecks, entry, skillName) ||
     Boolean((entry.debrief && entry.debrief.confirmed) || entry.confirmed);
   let check = '';
+  const supervisors = confirmedBySupervisors(entry).filter(({ isAll }) => isAll);
   if (confirmed) check = '<small class="skills-check">Confirmed by your mentor ✓</small>';
-  else if (entry.checkSent) check = '<small class="skills-check">Sent to your mentor</small>';
+  else if (supervisors.length) {
+    const by = namesInWords(supervisors.map(({ name }) => name));
+    check = `<small class="skills-check">Confirmed by ${escapeHtml(by)} ✓</small>`;
+  } else if (entry.checkSent) check = '<small class="skills-check">Sent to your mentor</small>';
   const names = namesOnEntry(entry).filter(Boolean);
   const isDebrief = entry.debrief || (entry.debriefNotes && !entry.debriefPrivate);
   let withWhom = entry.debrief ? 'Debrief' : '';
@@ -240,7 +250,14 @@ export function noticesHtml() {
     state.skillDraft && !openedAsDebrief(state.skillDraft)
       ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the entry you started ›</a>`
       : '';
-  return message + draft + offersHtml() + declinedHtml() + debriefAsksHtml();
+  return [
+    message,
+    draft,
+    offersHtml(),
+    linkedChangesHtml(),
+    declinedHtml(),
+    debriefAsksHtml(),
+  ].join('');
 }
 
 /**
@@ -249,7 +266,25 @@ export function noticesHtml() {
  */
 function supervisedLine(skills) {
   const names = supervisedByYou(skills).map(skillName).join(', ');
-  return names ? `You’re down as supervising: ${escapeHtml(names)}. Check that’s right.` : '';
+  return names
+    ? `You’re down as supervising: ${escapeHtml(names)}. Check that’s right: adding it confirms it.`
+    : '';
+}
+
+/** Jobs you share that the other person has changed since (SK-BX): take their change, or not. */
+function linkedChangesHtml() {
+  return linkedChanges()
+    .map(({ id, name, entry, words }) => {
+      const date = new Date(entry.at).toLocaleDateString('en-NZ', DAY_MONTH);
+      const data = `data-job="${escapeHtml(id)}"`;
+      return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${escapeHtml(name)}
+        changed the ${nounOf(entry)} on ${date}.</b> ${escapeHtml(words)} Update yours?</p><div
+        class="skills-chips"><button class="skills-small-button" type="button"
+        data-action="skills-linked-open" ${data}>Check and update ›</button><button
+        class="skills-small-button" type="button" data-action="skills-linked-leave" ${data}>Leave mine
+        as it is</button></div></div>`;
+    })
+    .join('');
 }
 
 /** Jobs of yours that someone on them said were not theirs (SK-BR): check who was there. */
@@ -983,6 +1018,14 @@ function patientHtml(draft) {
   );
 }
 
+/** Above the form when it holds someone's change to a job you share (SK-BX): what, and what to do. */
+const updateNoteHtml = ({ updatedTo }) =>
+  updatedTo
+    ? `<p class="skills-from-scenario">${escapeHtml(updatedTo.name)}’s change is filled in. ${escapeHtml(
+        updatedTo.words,
+      )} Your own notes are as you left them. Save to update yours, or Close to decide later.</p>`
+    : '';
+
 /** The scenario this entry was made from (SK-B), above the form. */
 function scenarioNoteHtml(draft) {
   if (draft.type !== ENTRY_TYPE.SCENARIO || !draft.scenarioId || draft.entryId) return '';
@@ -1198,6 +1241,6 @@ export function renderSkillForm() {
   }
   app.innerHTML = `${formHeaderHtml(draft)}
     <main class="page-padding skills-screen skills-form skills-log-form">
-    ${state.isAccount ? '' : DEMO_NOTE}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
+    ${state.isAccount ? '' : DEMO_NOTE}${updateNoteHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
     ${doneHtml(draft)}${simulationHtml(draft)}${writtenHtml(draft)}${footerHtml(draft)}</main>`;
 }

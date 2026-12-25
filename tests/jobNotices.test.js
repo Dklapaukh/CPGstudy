@@ -1,0 +1,131 @@
+/*
+ * The job-notices Edge Function's logic (supabase/functions/job-notices, feature 41): the words of
+ * each notification, that only the phone it is for can read it, one whole run, and what the
+ * service worker shows and opens.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createDecipheriv, createECDH, hkdfSync, randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { noticeWords, sendNotices } from '../supabase/functions/job-notices/notices.js';
+import {
+  encryptFor,
+  PUSH_PUBLIC_KEY as SENDERS_KEY,
+} from '../supabase/functions/job-notices/webPush.js';
+import { PUSH_PUBLIC_KEY } from '../src/constants.js';
+
+const NOW = Date.parse('2026-12-25T00:00:00Z');
+
+/** A phone's push keys, and `read`, which opens a message as its browser would (RFC 8291). */
+function fakePhone(endpoint) {
+  const pair = createECDH('prime256v1');
+  const publicKey = pair.generateKeys();
+  const auth = randomBytes(16);
+  const read = (body) => {
+    const bytes = Buffer.from(body);
+    const salt = bytes.subarray(0, 16);
+    const senderKey = bytes.subarray(21, 21 + bytes[20]);
+    const sealed = bytes.subarray(21 + bytes[20]);
+    const info = Buffer.concat([Buffer.from('WebPush: info\0'), publicKey, senderKey]);
+    const derive = (secret, itsSalt, itsInfo, length) =>
+      Buffer.from(hkdfSync('sha256', secret, itsSalt, itsInfo, length));
+    const secret = derive(pair.computeSecret(senderKey), auth, info, 32);
+    const key = derive(secret, salt, 'Content-Encoding: aes128gcm\0', 16);
+    const nonce = derive(secret, salt, 'Content-Encoding: nonce\0', 12);
+    const opener = createDecipheriv('aes-128-gcm', key, nonce);
+    opener.setAuthTag(sealed.subarray(-16));
+    const record = Buffer.concat([opener.update(sealed.subarray(0, -16)), opener.final()]);
+    assert.equal(record.at(-1), 2, 'the last record');
+    return record.subarray(0, -1).toString();
+  };
+  const row = {
+    endpoint,
+    p256dh: publicKey.toString('base64url'),
+    auth: auth.toString('base64url'),
+  };
+  return { row, read };
+}
+
+test('each kind says who, and nothing of the job', () => {
+  assert.equal(noticeWords({ kind: 'job', from_name: 'Dana' }).title, 'Dana logged a job with you');
+  assert.match(noticeWords({ kind: 'declined', from_name: 'Dana' }).title, /wasn’t theirs/);
+  assert.match(noticeWords({ kind: 'debrief', from_name: '' }).title, /^Someone logged a debrief/);
+  assert.equal(noticeWords({ kind: 'from-later' }), null);
+});
+
+test('only the phone it is for can read a message', async () => {
+  const phone = fakePhone('https://push.test/a');
+  const body = await encryptFor(phone.row, 'Dana logged a job – kia ora');
+  assert.equal(phone.read(body), 'Dana logged a job – kia ora');
+  assert.throws(() => fakePhone('x').read(body));
+  assert.doesNotMatch(Buffer.from(body).toString('latin1'), /Dana/);
+});
+
+test('a run sends each notification, removes phones that have gone, and tries a failure again', async () => {
+  const signing = createECDH('prime256v1');
+  const publicKey = signing.generateKeys().toString('base64url');
+  const privateKey = signing.getPrivateKey().toString('base64url').padStart(43, 'A');
+  const phones = ['ok', 'gone', 'busy'].map((name) => fakePhone(`https://push.test/${name}`));
+  const notices = phones.map(({ row }) => ({ kind: 'job', from_name: 'Dana', ...row }));
+  const asked = [];
+  const fetchFn = async (url, options) => {
+    asked.push([options.method, url, options]);
+    if (url.endsWith('/rpc/take_notices')) return new Response(JSON.stringify(notices));
+    if (url.includes('/rest/v1/')) return new Response(null, { status: 204 });
+    return new Response(null, { status: { ok: 201, gone: 410, busy: 503 }[url.split('/').pop()] });
+  };
+  const counts = await sendNotices({
+    supabaseUrl: 'https://db.test',
+    secretKey: 'secret',
+    privateKey,
+    publicKey,
+    now: NOW,
+    fetchFn,
+  });
+  assert.deepEqual(counts, { sent: 1, removed: 1, failed: 1 });
+  const [, , sent] = asked.find(([, url]) => url === 'https://push.test/ok');
+  assert.equal(JSON.parse(phones[0].read(sent.body)).title, 'Dana logged a job with you');
+  assert.equal(sent.headers['Content-Encoding'], 'aes128gcm');
+  assert.match(sent.headers.Authorization, /^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=/);
+  assert.equal(sent.headers.apikey, undefined, 'the secret key never goes to a push service');
+  assert.equal(asked.filter(([, url]) => url === 'https://push.test/busy').length, 2);
+  assert.ok(
+    asked.some(([method, url]) => method === 'DELETE' && url.includes('push.test%2Fgone')),
+    'the phone that has gone is forgotten',
+  );
+});
+
+test('the sender signs with the app’s own key', () => assert.equal(SENDERS_KEY, PUSH_PUBLIC_KEY));
+
+test('the phone shows it, and a tap opens Skills; the reminder still opens Activities', async () => {
+  const heard = {};
+  const shown = [];
+  const opened = [];
+  const self = {
+    addEventListener: (name, listener) => (heard[name] = listener),
+    registration: {
+      scope: 'https://app.test/',
+      showNotification: async (title, options) => shown.push({ title, ...options }),
+    },
+    clients: { matchAll: async () => [], openWindow: async (url) => opened.push(url) },
+  };
+  vm.runInNewContext(readFileSync('sw.js', 'utf8'), { self, URL, Response, console });
+  const waits = [];
+  const push = (data) =>
+    heard.push({ data: data && { json: () => data }, waitUntil: (work) => waits.push(work) });
+  push({ title: 'Dana logged a job with you', body: 'Tap to check it.' });
+  push(null);
+  await Promise.all(waits);
+  assert.equal(shown[0].title, 'Dana logged a job with you');
+  assert.equal(shown[0].tag, undefined, 'one for each job, never replacing another');
+  assert.equal(shown[1].title, 'Guideline of the day');
+  for (const { data } of shown) {
+    heard.notificationclick({
+      notification: { close() {}, data },
+      waitUntil: (work) => waits.push(work),
+    });
+  }
+  await Promise.all(waits);
+  assert.deepEqual(opened, ['https://app.test/#skills', 'https://app.test/#activities']);
+});

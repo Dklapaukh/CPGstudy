@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-26: A shared job stays linked: a change is offered to the other person, and a supervisor adding it confirms it (SK-BX). A debrief
+  still arrives after its mentoring link is removed (SK-BY). Notifications on the phone about shared jobs and debriefs (feature 41).
 - 2026-12-26: The preview uses a test database of its own, so database changes are tried away from the live data; a test checks that
   the live app never uses it (`docs/supabase.md`).
 

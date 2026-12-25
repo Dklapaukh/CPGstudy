@@ -354,7 +354,7 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-BU (owner, 25 Dec 2026): "When a mentoring relationship is deleted all debriefs go but the jobs should stay in full on
   skills". Each person's entry now holds the whole job (who did and supervised what, the notes under their headings, the
   other's name); when the link goes it becomes a Job of their own, opens as one and is never offered to the other again. Claude:
-  the notes stay in it, as "in full". A phone that never opened the app between the debrief and the removal still misses it.
+  the notes stay in it, as "in full". (A phone that had not read it by then missed it until SK-BY.)
 - SK-BV (owner, 25 Dec 2026, "build it" to the drawing): the log form's own colour and header, and an "Entry saved" screen.
   Claude: the drawing leaves out the small icons on Medicines and Guidelines, which the owner asked for (SK-BL), so they
   stay; so does "No names, NHI, addresses or dates of birth." above Save. Debriefs and scenarios show "Entry saved" too, as
@@ -404,3 +404,10 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-CG (owner, 25 Dec 2026): "Selecting did it supervised by can be selected by both people". Whoever is supervising someone for a
   skill is no longer offered "Did it, supervised by" that same person; before, choosing it silently undid the first choice (SK-BN). To
   swap round, the other person's row is changed first. "Did it" and being supervised by a third person stay.
+- SK-BX (owner, 25 Dec 2026, option A): a shared job stays linked; a change offers the other person "update yours?", and a
+  supervisor adding the job counts as confirming what they supervised (replaces SK-BI's "does not mark the learner's entry as
+  confirmed"). Claude: either way round; only the facts of the job; it opens in the form to check, as an offer does; a confirmation
+  lapses when the learner changes that skill, until the supervisor takes the change.
+- SK-BY (owner, 25 Dec 2026, yes to the database change): a debrief reaches the other person's Skills even when the link was
+  removed before their phone read it. The database keeps it for them (`kept_debriefs`), a year at most, and forgets it once
+  their app has it. Ends the gap SK-BU named.

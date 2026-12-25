@@ -1,0 +1,43 @@
+/*
+ * What this phone's one push subscription is used for (features 33 and 41): the Guideline of the
+ * day reminder, the notifications about jobs and debriefs, or both. A browser has a single
+ * subscription, so turning one use off must not end the other's. Kept on this phone by account:
+ * { reminder, notices }, each true, false, or missing when never said.
+ * Depends on state.js, phoneStorage.js, pushSetup.js and constants.js.
+ */
+import { state } from './state.js';
+import { keepOnPhone, keptObject } from './phoneStorage.js';
+import { thisBrowserSubscription, unsubscribeThisBrowser } from './pushSetup.js';
+import { PUSH_USES_KEY } from './constants.js';
+
+export const PUSH_USE = { REMINDER: 'reminder', NOTICES: 'notices' };
+
+/** What was last said on this phone about `use`: true, false, or undefined. */
+export const pushUse = (use) => (keptObject(PUSH_USES_KEY)[state.trackerKey] || {})[use];
+
+/** Notes on this phone whether `use` is on. */
+export function setPushUse(use, isOn) {
+  const all = keptObject(PUSH_USES_KEY);
+  all[state.trackerKey] = { ...all[state.trackerKey], [use]: isOn };
+  keepOnPhone(PUSH_USES_KEY, JSON.stringify(all));
+}
+
+let noticesOn = { account: '', isOn: false };
+
+/** True when this phone gets the notifications about jobs and debriefs, as far as is known. */
+export const areNoticesOn = () => noticesOn.account === state.trackerKey && noticesOn.isOn;
+
+export const noteNoticesOn = (isOn) => {
+  noticesOn = { account: state.trackerKey, isOn };
+};
+
+/**
+ * Turns `use` off here, ending the phone's subscription too unless `isOtherOn`, the other use still
+ * needing it. Returns the subscription's endpoint, '' when there is none.
+ */
+export async function stopUsingPush(use, isOtherOn) {
+  setPushUse(use, false);
+  if (!isOtherOn) return unsubscribeThisBrowser();
+  const subscription = await thisBrowserSubscription();
+  return subscription ? subscription.endpoint : '';
+}

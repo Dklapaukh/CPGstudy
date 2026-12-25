@@ -4,17 +4,17 @@
  * { on, daysOff, offTime }), synced like any other; each phone that turned it on has a row in
  * the push_subscriptions table, which the reminder Edge Function sends to. The settings follow the
  * account but a subscription belongs to one phone, so "on" here needs both (GD-46).
- * Depends on state.js, entryStore.js, pushSetup.js, supabaseData.js, reminderRules.js and
+ * Depends on state.js, entryStore.js, pushSetup.js, pushUses.js, supabaseData.js, reminderRules.js and
  * constants.js.
  */
 import { state } from './state.js';
 import { saveEntry } from './entryStore.js';
 import {
   subscribeThisBrowser,
-  unsubscribeThisBrowser,
   notificationPermission,
   thisBrowserSubscription,
 } from './pushSetup.js';
+import { PUSH_USE, pushUse, setPushUse, stopUsingPush, areNoticesOn } from './pushUses.js';
 import { changeRows, readAllRows } from './supabaseData.js';
 import { parseReminderSettings } from './reminderRules.js';
 import { REMINDER_ENTRY_ID } from './constants.js';
@@ -73,8 +73,9 @@ export async function checkThisPhone(redraw) {
   const before = isPhoneSubscribed;
   try {
     const subscription = await thisBrowserSubscription();
-    isPhoneSubscribed = Boolean(subscription);
-    if (subscription) await savePushSubscription(subscription);
+    // One used only for notifications about jobs (feature 41) is not one for the reminder.
+    isPhoneSubscribed = Boolean(subscription) && pushUse(PUSH_USE.REMINDER) !== false;
+    if (isPhoneSubscribed) await savePushSubscription(subscription);
   } catch (error) {
     console.warn('Checking the push subscription failed', error); // looked at again next time
   }
@@ -105,6 +106,7 @@ export async function turnReminderOn() {
     return REMINDER_MESSAGES.NOT_SAVED;
   }
   isPhoneSubscribed = true;
+  setPushUse(PUSH_USE.REMINDER, true);
   saveReminderSettings({ ...savedReminderSettings(), on: true });
   return '';
 }
@@ -125,7 +127,8 @@ async function hasOtherPhones() {
 export async function turnReminderOff() {
   let isLastPhone = true;
   try {
-    const endpoint = await unsubscribeThisBrowser();
+    // Jobs and debriefs (feature 41) may still need the phone's subscription.
+    const endpoint = await stopUsingPush(PUSH_USE.REMINDER, areNoticesOn());
     if (endpoint) {
       const path = `push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`;
       await changeRows(path, 'DELETE', undefined, false, state.trackerKey);

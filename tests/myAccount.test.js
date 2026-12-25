@@ -199,6 +199,7 @@ test('the data page names fields, dates and guidelines in words, and escapes wha
     history: [],
     roles: [],
     phones: [],
+    noticePhones: [],
   };
   assert.match(myDataHtml(none, String), /Nothing saved/, 'an empty account still makes a page');
 });
