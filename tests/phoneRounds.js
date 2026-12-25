@@ -5,7 +5,6 @@
 const action = (name) => `[data-action="${name}"]`;
 const ready = (name) => `${action(name)}:enabled`;
 
-export const COG = '.activity-cog, .settings-button';
 export const ROUND_BAR = '.round-bar';
 export const PUSH_PAD = '[data-push]';
 const MAX_STEPS = 200; // far more than any round has: a round that never ends fails

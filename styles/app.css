@@ -3111,7 +3111,7 @@ html:has(.round-bar) {
   font-weight: 700;
 }
 /* Greyed until it can be used, in words that can still be read. */
-.round-bar :is(.round-bar__main, .rating-button):disabled {
+.round-bar__main:disabled {
   background: var(--colour-control);
   color: var(--colour-muted);
   cursor: default;
@@ -6383,7 +6383,7 @@ div.today-study {
   user-select: none;
 }
 
-/* An activity's top bar: its Back and, at the right, the cog of its settings (SR-I). The same height
+/* An activity's top bar: its Back. The same height
    before, during and after a round, so nothing below it moves. */
 .activity-bar {
   display: flex;
@@ -6398,109 +6398,6 @@ div.today-study {
   min-height: 48px;
   padding: 0.4rem 0.8rem;
 }
-.activity-cog {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.activity-cog svg {
-  width: 24px;
-  height: 24px;
-}
-.activity-cog:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: -4px;
-  border-radius: 12px;
-}
-/* The settings sheet (SR-I, views/activitySheet.js): a modal dialog at the foot of the screen. It
-   slides up, and down again without holding anything up; a browser that cannot simply shows it. */
-.activity-sheet {
-  width: 100%;
-  max-width: 32rem;
-  max-height: 85vh;
-  max-height: 85dvh;
-  margin: auto auto 0;
-  padding: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 0;
-  border-top: 1px solid var(--colour-line); /* its edge, on the dark theme */
-  border-radius: 20px 20px 0 0;
-  background: var(--colour-background);
-  color: var(--colour-text);
-  transform: translateY(100%);
-  transition:
-    transform var(--motion-settle) var(--motion-ease),
-    overlay var(--motion-settle) allow-discrete,
-    display var(--motion-settle) allow-discrete;
-}
-.activity-sheet[open] {
-  transform: none;
-}
-.activity-sheet:not([open]) {
-  pointer-events: none;
-}
-.activity-sheet::backdrop {
-  background: rgb(0 0 0 / 45%);
-  opacity: 0;
-  transition:
-    opacity var(--motion-settle) var(--motion-ease),
-    overlay var(--motion-settle) allow-discrete,
-    display var(--motion-settle) allow-discrete;
-}
-.activity-sheet[open]::backdrop {
-  opacity: 1;
-}
-@starting-style {
-  .activity-sheet[open] {
-    transform: translateY(100%);
-  }
-  .activity-sheet[open]::backdrop {
-    opacity: 0;
-  }
-}
-body:has(.activity-sheet[open]) {
-  overflow: hidden;
-}
-.activity-sheet__page {
-  padding: 1rem 1rem 0;
-}
-.activity-sheet__title {
-  margin: 0;
-  font-size: 1.2rem;
-  outline: none; /* where reading starts, not a control */
-}
-.activity-sheet .settings-section {
-  margin: 0.9rem 0;
-}
-.activity-sheet .activity-sheet__setting > .settings-row + .settings-row {
-  border-top: 1px solid var(--colour-line);
-}
-/* When a change takes effect, under its setting. */
-.activity-sheet__when {
-  margin-top: 0.1rem;
-  color: var(--colour-text);
-}
-.activity-sheet__foot {
-  position: sticky; /* in reach however far the sheet has scrolled */
-  bottom: 0;
-  margin: 0 -1rem;
-  padding: 0.6rem 1rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
-  background: var(--colour-background);
-}
-.activity-sheet__done {
-  width: 100%;
-  min-height: 48px;
-  margin: 0;
-}
-
 /* ---------- Skills tab (feature 30, docs/skills-log.md) ---------- */
 /* Each entry type has an icon and a colour: done (green), practised (blue), talked through
    (orange), so the difference never rests on colour alone (SK-J). */

@@ -8,7 +8,6 @@ import {
   ACTIVITIES,
   ANSWER_BY_MOVING,
   ANSWER_BY_TAPPING,
-  COG,
   PUSH_PAD,
   QUIZ_SETTINGS,
   playToTheEnd,
@@ -20,7 +19,6 @@ const ADD_SKILL = '[data-action="skills-picker"][data-picker="skill"]';
 const FIRST_SKILL = '[data-action="skills-toggle-skill"]';
 const BACK_TO_ENTRY = '.back-link--button[data-action="skills-picker"]';
 const CLOSED_NOTE = '[data-action="skills-note-open"]';
-const SHEET_DONE = '[data-sheet-done]';
 
 // Each main screen: its name, address and something that is on it once it is drawn.
 const SCREENS = [
@@ -52,10 +50,6 @@ async function walkActivity(page, activity, look) {
   await look(`${name}: start`);
   await press(page, start);
   await look(`${name}: question`);
-  await press(page, COG);
-  await page.waitForSelector(SHEET_DONE);
-  await look(`${name}: settings sheet`);
-  await press(page, SHEET_DONE);
 
   const seen = new Set();
   const lookOnce = async (selector) => {

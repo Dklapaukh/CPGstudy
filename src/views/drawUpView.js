@@ -39,7 +39,6 @@ import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
 import { drawUpPlaceText } from '../roundKinds.js';
 import { drawUpHasAnswers } from '../endCheck.js';
-import { ACTIVITY } from '../activitySettings.js';
 import { ACTIVITY_FAMILY, DRAW_UP_MIXED } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -264,7 +263,7 @@ export function renderDrawUpScreen() {
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const family = ACTIVITY_FAMILY.MEDICINES;
   const topBar = activityTopBarHtml(
-    ACTIVITY.DRAW_UP,
+    'Draw up the dose',
     family,
     activitiesBackLinkHtml(family),
     round ? 'draw-up-end' : '',

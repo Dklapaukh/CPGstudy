@@ -96,10 +96,20 @@ async function tapFaults(page) {
 const LATE_SHIFT_MS = 600;
 const PRESSES_WAITED_FOR = 2;
 
-/** Checks the bar at one step: at the height it had at first, and no End where a button was. */
+/**
+ * Checks the bar at one step: at the height it had at first, and no End where a button is at any step.
+ * The Medicines quiz by moving has no buttons before the answer (NV-AA), so then they are compared with
+ * the first step that has some.
+ */
 function checkBar(places, first, step) {
   assert.deepEqual([places.bar.top, places.bar.bottom], [first.bar.top, first.bar.bottom], step);
-  assert.deepEqual(places.buttonTops, first.buttonTops, `${step}: the main button moved`);
+  if (!first.buttonTops.length) {
+    Object.assign(first, { buttonTops: places.buttonTops, row: places.row });
+  }
+  if (places.buttonTops.length) {
+    assert.deepEqual(places.buttonTops, first.buttonTops, `${step}: the main button moved`);
+  }
+  assert.ok(!overlap(first.end, first.row), `${step}: End was where the main button is`);
   assert.ok(!overlap(places.end, first.row), `${step}: End is where the main button was`);
 }
 

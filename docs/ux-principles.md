@@ -51,7 +51,7 @@ Number 14, "A clear next step and a good ending", was skipped by the owner; the 
 `npm run check` tests these on the demo in a real Chrome (`tests/inChrome.test.js`, feature 47). GitHub's computer has Chrome; on another
 without it they are skipped, with a message.
 
-- Every main screen and each activity (start, question, answered, settings sheet, End's question, finish), at 390 px: the WCAG 2.2 A and AA
+- Every main screen and each activity (start, question, answered, End's question, finish), at 390 px: the WCAG 2.2 A and AA
   rules that axe-core can judge, light and dark; and tap areas of at least 44 px, light only.
 - The same screens at 320 px with Large text: nothing scrolls sideways or is cut off at the edge (WCAG 1.4.10).
 - A whole round of each activity, the Medicines quiz by tapping and by moving: CLS of 0.1 or less, as Core Web Vitals counts it (without
@@ -69,8 +69,8 @@ A standard that clashes with a decision is put to the owner (plan 8.3), never ch
 
 - Typing boxes in the log form stay 40 px high, an exception to the 44 px target (SK-CD; owner, 25 Dec 2026, "6a"). Claude: since SK-CE
   the ones tested are 44 px or more, so the tests need no exception for them.
-- Vibration is rare: only where the owner has agreed to it, never everywhere (MO-M, `docs/motion.md`). So far that is one place: a
-  light tick as a finger passes a line in the Medicines quiz's push.
+- Vibration is rare: only where the owner has agreed to it, never everywhere (MO-M, `docs/motion.md`). So far that is two places: a
+  light tick as a finger passes a line in the Medicines quiz's push, and as a piece is placed in Pick the guideline.
 - No lists of recent items (SK-AN, SK-AY, `docs/skills-log-decisions.md`).
 - The app moves as little as possible during a quiz; movement you make yourself to answer is allowed
   (MO-E, DD-M, `docs/motion.md`).

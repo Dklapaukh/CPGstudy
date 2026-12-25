@@ -20,7 +20,6 @@ import {
 import { orderHeadHtml, markedRoundHtml, choiceQuestionHtml, cardTextHtml } from './quizMarkup.js';
 import { CARD_LIST } from '../guidelineQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
-import { ACTIVITY } from '../activitySettings.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { roundBarHtml, mainButtonHtml, endHtml, answerSentence } from './roundBar.js';
@@ -259,7 +258,7 @@ export function renderGuidelineQuizScreen() {
   // An ordering round shows the guideline's own order instead (DD-T).
   const line = step && quiz.picked !== null ? lineSheetHtml(step.page) : '';
   const topBar = activityTopBarHtml(
-    ACTIVITY.GUIDELINE_QUIZ,
+    'Guideline quiz',
     ACTIVITY_FAMILY.GUIDELINES,
     backLinkHtml(),
     isRunning || (quiz && !state.guidelineQuizReturn) ? 'guideline-quiz-end' : '',

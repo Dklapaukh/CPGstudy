@@ -99,10 +99,10 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 40   | Get the app | `get-the-app` | Live |
 | 41   | Notifications about shared jobs and debriefs | `notifications`, on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
 | 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Built on `dev`, accepted by the owner 25 Dec 2026, waiting for "release" |
-| 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | Built on `dev`, waiting for the owner on the preview |
-| 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Built on `dev`, waiting for the owner on the preview |
-| 45   | The same settings cog in every activity, sharing its values with Settings | `list-and-settings` (SR-I) | Built on `dev`, waiting for the owner on the preview |
-| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-Z), `motion` (MO-M) | Built on `dev`, waiting for the owner on the preview |
+| 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | On `dev`, accepted by the owner 26 Dec 2026 |
+| 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | On `dev`, accepted by the owner 26 Dec 2026 |
+| 45   | An activity's settings are on its start screen; a round keeps its ATP (the cog in every activity was built, then removed) | `list-and-settings` (SR-J, SR-K) | On `dev`, waiting for the owner on the preview (8.4 item 73) |
+| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-AA), `motion` (MO-M) | On `dev`, accepted by the owner 26 Dec 2026 but for its fixes and the tick (8.4 item 73) |
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Built on `dev` (owner, 25 Dec 2026, "7a"); nothing for the owner to check |
 
 ### 8.2 Decisions
@@ -153,17 +153,12 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-More vibration (MO-M; Android only, asked 25 Dec 2026; Claude's pick is (b)):
-
-9. **Where else may the phone tick?** (a) Nowhere else; (b) Draw up the dose: one tick as the plunger passes each numbered line, the same
-   meaning as in the Medicines quiz; (c) that, and one tick when a card or piece is picked up to drag. Never for right or wrong answers.
-
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 73.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 74.
 
 **Due now**
 
@@ -207,21 +202,10 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     and + Team lesson in turn: each time the box slides up above the keyboard.
 - **67.** On the live app, on your phone: Skills › log a job, add a skill, under Notes tap + Memorable quote, add two (nothing asks who
     said them), Save. Then Skills › Memorable quotes: both are listed, and tapping one opens the job (SK-BW, SK-BZ).
-- **69.** On the preview, on your phone (feature 43, MO-L): (a) open a guideline, tap Add a note, then the box: it stays above the
-    keyboard. (b) Tap a point, then its 💬: the whole comment panel, with Save, is above the keyboard. (c) Mentoring: any form's box.
-    (d) Skills › + Log a Job, + Team lesson at the very end: is the box fully in sight? Say which phone it was.
-- **70.** On the preview, on your phone (feature 44, SC-Z): (a) Activities › Verbal scenarios, open one, and put the phone down for
-    longer than it usually takes to go dark (not in Low Power Mode): the screen stays on. (b) The same with Finish scenario open. (c) Go
-    back to Activities and put it down again: it goes dark as usual. Say which phone it was.
-- **71.** On the preview, on your phone (feature 45, SR-I): (a) start a Medicines quiz and, on a card, tap the cog at the top right.
-    Change the text size, theme and ATP, then Done: the card is as it was. (b) The same in a Medicine test with a point or two ticked:
-    the ticks are still there. (c) Open the cog again and use the phone's Back: only the sheet closes. (d) End, then start again: it is
-    at the new ATP. Say which phone it was.
-- **72.** On the preview, on your phone (feature 46, NV-X to NV-Z, MO-M): (a) play a Guideline quiz, a Medicine test, Draw up the dose
-    and the Medicines quiz: the main button stays in one place at the foot, and End is above it. (b) After an answer, pull the yellow
-    line up and push it down again. (c) Press End part way: the question shows in the bar; Keep going carries on. (d) Pick the
-    guideline with three: the names stay still, and after Check the score is at the top. (e) On a finish screen, the link at the top
-    goes to the start screen. (f) On an Android, push the land up slowly: one light tick at each line. Say which phone it was.
+- **73.** On the preview, on your Samsung S22 (SR-K, NV-AA, MO-M): (a) phone settings › Sounds and vibration: Sound or Vibrate, not Mute; System
+    vibration: Touch interactions on; Vibration intensity: System up; Do Not Disturb and power saving off. (b) Medicines quiz: push the
+    mountain up slowly: a light tick at each line. (c) Pick the guideline: a tick as each piece is placed. (d) No cog in any activity, and
+    Missed it and Got it show only after the answer. If there is still no tick, say if you open the app in Chrome or Samsung Internet.
 - **36.** On the live app, on a phone (SK-AU): (b) + Log › Choose skills and techniques: no icons; search "valsalva"; open Birth and newborn
     and Medical and assessment and check the names read as your crews would say them. (c) Run Birth
     in the bathroom, Finish, save, "Log it in Skills": no dystocia, breech or cord prolapse filled
@@ -393,7 +377,7 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (25 Dec 2026).** Features 1 to 40 are live at https://uptoscratch.org.nz since the release of
+**Now (26 Dec 2026).** Features 1 to 40 are live at https://uptoscratch.org.nz since the release of
 24 Dec 2026 (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
@@ -401,8 +385,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 25 Dec 2026:** the log form's new look and "Entry saved" (SK-BV, SK-CA to SK-CF), Memorable quotes (SK-BW, SK-BZ),
   the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
   live app.
-- **On `dev`, waiting for "release":** unfinished rounds (feature 42), accepted by the owner 25 Dec 2026; features 43 to 46, waiting for
-  the owner's checks on the preview (8.4 items 69 to 72); feature 47, the automatic tests.
+- **On `dev`, waiting for "release":** unfinished rounds (feature 42), accepted by the owner 25 Dec 2026; features 43 to 46, accepted 26 Dec
+  2026 but for the fixes from those checks (8.4 item 73); feature 47, the automatic tests.
 - **On the branch `linked-jobs`:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
   SK-BY) and job notifications (feature 41), built and tested. Its database change is tried on the test database first (8.5 item 8).
 
@@ -414,7 +398,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   sign-in again (SB-Q).
 - The test database: the owner makes it (8.4 item 64), then the `linked-jobs` change is tried there, and only then run on
   the live one (8.5 item 8).
-- The owner's checks of features 43 to 46 (8.4 items 69 to 72), then "release".
+- The owner's check of the fixes to features 45 and 46 (8.4 item 73), then "release".
 
 **Later, or waiting** (numbers kept).
 
@@ -439,4 +423,4 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
 
-Open owner questions: 8.3 (feature 37, and more vibration).
+Open owner questions: 8.3 (feature 37).
