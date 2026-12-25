@@ -97,7 +97,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 38   | Draw up the dose | `draw-up` | Live |
 | 39   | New name, "Up to Scratch", and logo | `logo` | Live |
 | 40   | Get the app | `get-the-app` | Live |
-| 41   | Notifications about shared jobs and debriefs | `notifications` | On `dev` 26 Dec 2026, being tried on the preview (8.4 item 64) |
+| 41   | Notifications about shared jobs and debriefs | `notifications` | On `dev`, tried and accepted on the preview 26 Dec 2026; waiting for the release |
 | 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Live |
 | 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | Live |
 | 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Live |
@@ -169,10 +169,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     (c) Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
     home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
     `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
-- **64.** Shared jobs, kept debriefs and notifications are on the preview, with your two test accounts (26 Dec 2026). A notification
-    arrived (26 Dec 2026). Left: try the three changes of 26 Dec 2026 (the message about a debrief from a removed link, a mentor's
-    debrief notifying the mentee, the two Mentoring cards) and tell Claude how each went.
-    Do not run the three files in `supabase/changes/` dated 25 and 26 December on `cpg-study-app` until Claude says the test has passed.
+- **64.** Shared jobs, kept debriefs, notifications and the two Mentoring cards all worked on the preview (26 Dec 2026). Left: say
+    "release", which is also your yes to the changes on `cpg-study-app` listed in 8.5 item 8 (f). Claude does them; you run nothing.
 - **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
@@ -296,8 +294,14 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
    (d) done 26 Dec 2026: the three files in `supabase/changes/` dated 25 and 26 December are run there (the second with the test
    project's address) and tried with made-up people, and `job-notices` is deployed. Its two keys are in: a `VAPID_PRIVATE_KEY`
    of its own and `reminder_secret_key`. `take_notices` was corrected there and in the second file (a delete without a "where");
-   (e) done 26 Dec 2026: the branch `linked-jobs` is merged into `dev`. Left: the owner tries the rest of 8.4 item 64 on the preview;
-   (f) with the owner's yes, the three files are run unchanged, in order, on the live database and `job-notices` is deployed there, then the release.
+   (e) done 26 Dec 2026: the branch `linked-jobs` is merged into `dev`, and the owner's tests on the preview all passed;
+   (f) left, when the owner says "release", in order, stopping at the first fault: 1. the three files, unchanged, on the live database,
+   then compared with `supabase/schema.sql`; 2. `job-notices` deployed there as in the repo (live address and public key, verify_jwt
+   off); 3. its `VAPID_PRIVATE_KEY` checked to be the other half of the live public key, with a temporary version of the sender that
+   answers only yes or no: no notification has yet been seen to arrive from the live keys; 4. `dev` merged into `main`.
+   Looked at read only, 26 Dec 2026: the live database is ready. The functions the files replace match `main`'s schema, new tables get the
+   same permissions as on the test one, and `pg_net`, `pg_cron` and `reminder_secret_key` are there. Fourteen older functions differ from
+   the schema only in their line endings.
    Until (f), nothing goes from `dev` to `main`.
    From then on every release starts by running its database changes on the live one, with the owner's yes. The test database
    sleeps after a quiet week and has to be woken.
@@ -384,8 +388,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - Sign-up emails (8.4 item 58), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
-- The owner tries the changes of 26 Dec 2026 on the preview (8.4 item 64); only then their database change is run on the live one
-  (8.5 item 8 (f)).
+- The release of what is on `dev`: tested by the owner on the preview, waiting for "release" (8.4 item 64, 8.5 item 8 (f)).
 
 **Later, or waiting** (numbers kept).
 
