@@ -89,6 +89,10 @@ Back), in `--motion-settle`. `src/views/sheetSlide.js` decides when and uses the
 reduced-motion rule does not reach, so it checks `prefers-reduced-motion` itself; with less motion, or on an older browser, the screen just changes. It does not hold up taps.
 Its search pages, a guideline read from it and "Entry saved" do not slide.
 
+A finger can pull it down too (SK-CJ, `src/views/sheetDrag.js`): from its header, or from anywhere while the page is at its top. It follows the finger over a
+dimmed copy of the screen it was opened over; let go past 130 px or with a flick it goes, otherwise it springs back. Only a first move that is mostly
+down is taken, so scrolling is never held up. With less motion asked for it still follows the finger, then goes or returns at once.
+
 ## Clear of the keyboard (MO-L)
 
 `src/aboveKeyboard.js`. One listener on the page (`keepBoxesAboveKeyboard`) covers every box to write in, one line or several, tapped or

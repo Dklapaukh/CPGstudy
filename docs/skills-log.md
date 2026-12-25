@@ -50,13 +50,21 @@ Everything on one screen, `#skills-log`; the tab bar is hidden while it is open 
 entry is kept, and the Skills home offers "Finish the entry you started"). It is one white sheet (SK-CB; near-black in dark mode) laid out like a phone's own settings (SK-CE): no boxes
 or outlines, bold headings, and rows about 46 px high, label left and control right, parted by hairlines. Bars, the date and time, the stepper and longer text boxes have pale fills. Slate
 marks what can be tapped and the green of the Make an account form what is chosen (bars, switches, skill cards, the outcome) and Save once there is something to save; there is no other colour but red for
-errors and Delete. The header is Close on the left and "New entry" centred, and stays at the top, over the type switch; once that has scrolled away the
+errors and Delete. At the top are a handle, Close on the left and "New entry" centred, which stay there, over the type switch; once that has scrolled away the
 title reads "New entry · Job". The form slides up from the bottom as it opens and down as it closes (`src/views/sheetSlide.js`, `docs/motion.md`).
-Four sections: The job, Patient, **What you did** (skills, medicines, guidelines, Learn next) and **Notes** (debrief, quotes, additional notes,
-lesson). What you did is a row for each kind, Skills and techniques, Medicines, Guidelines used and Learn next, with what has been added under its own row; tapping a row (its plus) opens its search page (SK-CF).
+Its sections (SK-CJ), a wide pale band between each: The job, Patient, Skills and techniques, Medicines, Guidelines used, Learn next, Where (Simulation) and
+**Notes** (debrief, quotes, additional notes, lesson). All start open; a section's name folds it (`folded` in the draft). The four kinds of thing done show how many
+they hold, show each as an outlined card (SK-CK) and have a plus, which opens their search page and unfolds them; with nothing added yet, tapping anywhere on the row adds.
 Notes holds what has been added, then soft filled buttons, two across: Debrief, Memorable quote, Note and Team lesson each put their box above the buttons, ready to type in, and go once it is open. An empty note has an × that
 brings its button back; one with words in it stays. The bar at the foot, one row, says what is not saved yet beside Save
 ("Not saved yet: 2 skills, 1 medicine"; on a saved entry "No changes yet" or "Your changes are not saved yet").
+
+**Leaving it** (SK-CJ, `src/leaveForm.js`). A new entry with nothing in it (its type, time and today's crew don't count) is dropped without asking, as is a saved
+or offered one that was not changed. Close or the phone's Back on any other asks: "Save entry as it is" (left out when there is not enough to save), "Keep as a
+draft", "Keep writing" or "Delete"; on a saved entry "Save my changes", "Keep my changes as a draft", "Keep writing" or "Undo my changes", which leaves the saved
+entry as it was. Pulled down with a finger (`src/views/sheetDrag.js`), from its header at any time or from anywhere while it is at its top, it keeps a draft
+unasked. A draft is one at a time, on the phone (`src/keptDrafts.js`), and the Skills home offers "Finish the entry you started". After Back the app steps
+forward to the form again, still drawn, and asks there. A guideline opened from the form keeps the entry, unasked.
 
 Saving shows **"Entry saved"** in the form's place (`#skills-saved`, `src/views/skillsSavedView.js`): a tick, what
 was saved and who did each skill, who will be asked to add it, "Ask your mentor to confirm", "Change this entry" and Done.
@@ -93,12 +101,12 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Favourites** (SK-AY): once five Jobs are logged, the three skills and the three medicines on
   the most Jobs lead Choose skills and Find a medicine (`favouriteIds` in `src/skillsLog.js`; a tie
   goes to the latest). Each stays in its usual place too; a search hides them.
-- **Guidelines used**: once there are some, folded to its row, whose name, "Guidelines used · 2", opens it (SK-V); adding one by hand opens it too (SK-CB).
+- **Guidelines used**: open, with their count, as every section is (SK-CJ).
   Linked from the skills and medicines, plus any added by hand (the row's plus, a page of
   its own, SK-AQ); each is a link to its page with "Add to learn", which also lists it under
   Guidelines to learn (SK-AL), and an "Add note" box (in place of "Deviated?", SK-AQ).
 - **Guidelines to learn** (SK-AL): listed under "Learn next" once there are some. Any guideline,
-  used or not: the Learn next row (a page of its own) searches them all, so one can be to
+  used or not: the Learn next plus (a page of its own) searches them all, so one can be to
   learn only; a used
   one says "Used"; × takes it off. Saving puts the new ones (not those the entry already had) in
   Learn next (nothing is added otherwise, SK-I; a full Learn next is said after saving). After a
@@ -108,7 +116,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Patient** ("Optional, stays on this phone"; Job, optional; first on the form, SK-AF): each choice is
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
   7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
-  or working impression (one text row, "Working impression", SK-AQ), status at scene 0 to 4, outcome (SK-M; an in-line list, SK-AS, under a row with its value that opens it, SK-CE), status at hospital only after
+  or working impression (a filled box, "Working impression" inside it until something is typed, SK-CK), status at scene 0 to 4, outcome (SK-M; an in-line list, SK-AS, under a row with its value that opens it, SK-CE), status at hospital only after
   "Transported to ED" or "to another facility" (SK-F). (Clinical desk called was removed, SK-AJ;
   one already saved on a phone is ignored.)
 - **Debrief** (every Job, optional, SK-AT): + Debrief opens it (open
@@ -123,7 +131,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Lesson for the team?** (every type and debriefs, optional, SK-AQ): a free-text box whose own grey text says lessons are worth sharing with your clinical leaders and that you share them yourself (SK-AS), kept and synced like the notes (a debrief's log
   and both people's entries keep it; a second person's copy too) and checked the same way. It
   goes nowhere else: the learner shares it.
-- Every typed note is the same outlined box ("Add note" for a skill, a medicine or a guideline);
+- Every typed note is the same filled box (SK-CK) ("Add note" for a skill, a medicine or a guideline);
   the box that opens a list (Outcome) has a chevron, so the two are not confused.
   Switches slide when tapped, both ways, and the raised part of every bar (type, role, age, sex, status, done by) slides to the new choice, fading in when nothing was chosen (the form is drawn afresh, so each control that changed is drawn as it was, then moved, `slideControls` in `src/skillsEvents.js`).
 - Section titles have no numbers (SK-AS). The form's colours are the `--log-…` tokens in `styles/app.css`.

@@ -221,7 +221,6 @@ test('a new debrief from Mentoring: done by either, saved once for both, waits f
   const box = $('[data-skills-text="debrief-note"]');
   box.value = 'Arrest at the gym';
   box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-  await tap($('[data-action="skills-guidelines-open"]'));
   await tap($('[data-action="skills-learn-toggle"][data-guideline="cpg-3-14"]'));
   await tap($('[data-action="skills-save"]'), 60);
   await tap($('[data-action="skills-saved-done"]'), 60);
@@ -320,7 +319,9 @@ test('a mentor saving a mentee’s debrief confirms it, with nothing else change
 
 /** The headings of the form's sections and of the rows in them, in order. */
 const sections = () =>
-  $$('.skills-log-form :is(.skills-label > span, .log-note h3)').map((label) => label.textContent);
+  $$('.skills-log-form :is(.skills-label > span, .log-fold > span:first-child, .log-note h3)').map(
+    (label) => label.textContent,
+  );
 
 test('one form: + Log with a mentor and the debrief shared is the same as Mentoring’s (SK-AS)', async () => {
   location.hash = `skills-debrief/new/${DANA}:${KIM.userId}`;

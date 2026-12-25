@@ -807,6 +807,34 @@ export const unfinishedRoundQuestion = ({ title, placeText }) => ({
   goLabel: 'Start new',
 });
 // Asked before another entry takes the place of an unfinished one (T11).
+export const LEAVE_CHOICE = { SAVE: 'save', DRAFT: 'draft', STAY: 'stay', DROP: 'drop' };
+/**
+ * Asked by Close or Back on a log entry with something in it (SK-CJ). Only one choice says "save",
+ * so it can't be mixed up with the draft; it is left out while there is not enough to save.
+ */
+export const LEAVE_ENTRY_QUESTION = ({ isSaved, isDebrief, canSave, isKept }) => {
+  const noun = isDebrief ? 'debrief' : 'entry';
+  const save = {
+    value: LEAVE_CHOICE.SAVE,
+    label: isSaved ? 'Save my changes' : `Save ${noun} as it is`,
+  };
+  const detail = isSaved
+    ? `A draft keeps your changes on this phone to finish later. The saved ${noun} stays as it was until you save.`
+    : 'A draft stays on this phone, to finish later from the Skills tab.';
+  return {
+    question: isSaved ? `You’ve changed this ${noun}` : `This ${noun} isn’t saved yet`,
+    detail: isKept ? detail : '', // the demo keeps nothing on the phone
+    choices: [
+      ...(canSave ? [save] : []),
+      {
+        value: LEAVE_CHOICE.DRAFT,
+        label: isSaved ? 'Keep my changes as a draft' : 'Keep as a draft',
+      },
+      { value: LEAVE_CHOICE.STAY, label: 'Keep writing' },
+      { value: LEAVE_CHOICE.DROP, label: isSaved ? 'Undo my changes' : 'Delete', isLoss: true },
+    ],
+  };
+};
 export const UNFINISHED_ENTRY_QUESTION = {
   question: 'You have an unfinished entry',
   detail: 'Opening another one now loses what you have written in it.',

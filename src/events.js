@@ -17,6 +17,8 @@ import { ROUND_KINDS } from './roundKinds.js';
 import { clearPatients } from './skillsLogState.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
 import { skillsClickActions, skillsInput, skillsChange } from './skillsEvents.js';
+import { closeForm, formPulledDown } from './leaveForm.js';
+import { startSheetDrag } from './views/sheetDrag.js';
 import {
   runCodeClickActions,
   runCodeInput,
@@ -1023,6 +1025,7 @@ const clickActions = {
   ...accountClickActions,
   ...getTheAppClicks,
   ...skillsClickActions,
+  'skills-close': closeForm,
   ...runCodeClickActions,
   ...customScenarioClickActions,
   'switch-tracker': () => showOverTracker(showLogin),
@@ -1251,6 +1254,11 @@ export function attachEventListeners() {
   // Pulling up the guideline's line after an answer (tapping it does the same, DD-N).
   app.addEventListener('pointerdown', (event) => {
     if (event.target.closest('.line-sheet__grip')) startLineSheetDrag(event);
+  });
+
+  // Pulling the log form down off the screen (Close does the same, but asks; SK-CJ).
+  app.addEventListener('touchstart', (event) => startSheetDrag(event, formPulledDown), {
+    passive: true,
   });
 
   // Pulling the syringe's plunger (the − and + buttons and the arrow keys do the same).

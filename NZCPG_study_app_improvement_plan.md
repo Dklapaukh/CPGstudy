@@ -106,6 +106,8 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Live |
 | 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | Live |
 | 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | On `dev` |
+| 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | On `dev` |
+| 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | plan 8.10 | Not built |
 
 ### 8.2 Decisions
 
@@ -160,7 +162,7 @@ Later, no answer needed yet: a better layout for Download my data.
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 76.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 77.
 
 **Due now**
 
@@ -332,17 +334,8 @@ Done and released; the record (reviews R, tests T, findings F) is `docs/release-
 
 ### 8.8 Settings, log form and small changes (owner, 26 Dec 2026)
 
-Three steps, in this order, each its own push. Step 1, the small changes, and step 2, the compact Settings (feature 49, SR-L), are
-on `dev` (26 Dec 2026). Step 3 is not built and starts a new chat.
-
-**Step 3: the log form (feature 50).** Pictures first for the look.
-
-- Working impression looks like a text box.
-- Added skills, medicines and guidelines are more clearly separate sections.
-- Guidelines used starts open (replaces SK-V); the other sections can be folded too.
-- The form slides down with a finger as well as with Close: only from its top or header, so it never fights scrolling.
-- Leaving: an empty entry is dropped without asking. Close or Back on one with something in it asks: Save as draft, Delete, or Keep writing.
-  Sliding down saves the draft without asking. Drafts are kept on the phone as now (`src/keptDrafts.js`).
+The small changes, the compact Settings (feature 49, SR-L) and the log form (feature 50, SK-CJ, SK-CK) are on `dev` (26 Dec 2026). The owner
+tried the log form on the preview: "everything works"; the cards and filled boxes (SK-CK) came after.
 
 ### 8.9 Independent reviews (26 Dec 2026)
 
@@ -372,6 +365,21 @@ Still open, each for a later chat unless it says otherwise:
 - No automatic code security scan: only `npm audit` (packages) and GitHub's secret scanning run.
 - The release and live database rules are only written in `CLAUDE.md`; nothing stops a push to `main` or a change to the live database.
 - The employer's agreement on patient details (8.4 item 74) and a data leak plan (item 75) are not done.
+
+### 8.10 Locking entries after 24 hours (feature 51; owner, 26 Dec 2026)
+
+Not built. Starts once the 8.9 fixes are on `dev`, as both change shared jobs. "I think we'll need to lock entries after 24 hours and
+have a prompt somewhere to say that." The owner's choices:
+
+- The 24 hours start when the entry is **first saved** (not at the job's date and time).
+- A locked entry can only be read or **deleted**. So patient details, a mentor's confirmation and a linked job's change can't be
+  added to it after that (the owner was told this).
+- **Entries already saved lock too**, 24 hours after the update reaches people.
+- Suggested prompt: on "Entry saved" and the open entry, "You can change this until 10:20 am tomorrow"; then "Locked: entries can't be
+  changed after 24 hours".
+
+To work out while building: an entry does not record when it was first saved; asks that can no longer be met (confirm, add patient
+details, "update yours?") must stop showing; a draft of changes still open when the entry locks; whether the database enforces it too.
 
 ## 10. Style guide: how all code is written
 
@@ -431,7 +439,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 **Next, in order.**
 
 - 8.9: the fixes from the independent reviews, then the private copy and practice restore, before the next release.
-- 8.8: the log form (feature 50), in a new chat. The small changes and the compact Settings (feature 49) wait on `dev` for the owner.
+- 8.8: the small changes, the compact Settings (feature 49) and the log form (feature 50) wait on `dev` for the owner. Locking entries (8.10)
+  follows the 8.9 fixes, in a new chat.
   **Their release first runs `supabase/changes/2026-12-26-2-notice-kinds.sql` on the live database**, with the owner's yes; it is on the
   test one. The live app before the release works with it. Then `2026-12-26-3-review-fixes.sql` (undo beside it), the `job-notices` sender, and
   `2026-12-26-4-clear-leftover-job-text.sql`, all before the app: the new manager page needs them.

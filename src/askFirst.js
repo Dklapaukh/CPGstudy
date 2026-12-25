@@ -42,17 +42,27 @@ function openDialog(dialog) {
   else dialog.setAttribute('open', ''); // older browsers and jsdom: shown, not modal
 }
 
-/**
- * Asks before something that loses work or cannot be undone. Resolves true when the person picks
- * the other choice (`goLabel`), false for the safe one, and null (also a no) when the box is put
- * away without choosing: Escape, Back or a tap outside it.
- */
-export function askFirst(texts) {
+/** The box's markup with more than two ways on: one button for each of `choices`, in order. */
+export const askChoiceHtml = ({ question, detail = '', choices }) =>
+  `<form method="dialog" class="ask-first__form">
+    <h2 class="ask-first__question" id="ask-first-question">${escapeHtml(question)}</h2>
+    ${detail ? `<p class="ask-first__detail">${escapeHtml(detail)}</p>` : ''}
+    <div class="ask-first__buttons">${choices.map(choiceHtml).join('')}</div></form>`;
+
+/** One choice: the first is the filled button, one that loses something red, the rest plain. */
+function choiceHtml({ value, label, isLoss = false }, index) {
+  const plain = isLoss ? 'ask-first__go' : 'ask-first__go ask-first__go--plain';
+  return `<button class="${index ? plain : 'button ask-first__keep'}" type="submit"
+    value="${value}"${index ? '' : ' autofocus'}>${escapeHtml(label)}</button>`;
+}
+
+/** Shows the box and resolves the value of the button picked, or null when it is put away. */
+function showBox(html) {
   document.querySelector(`.${DIALOG_CLASS}`)?.remove(); // never two at once
   const dialog = document.createElement('dialog');
   dialog.className = DIALOG_CLASS;
   dialog.setAttribute('aria-labelledby', 'ask-first-question');
-  dialog.innerHTML = askFirstHtml(texts);
+  dialog.innerHTML = html;
   document.body.append(dialog);
   return new Promise((resolve) => {
     const finish = async (answer) => {
@@ -64,7 +74,7 @@ export function askFirst(texts) {
       const button = event.target.closest('button[value]');
       if (button) {
         event.preventDefault(); // answered here, so it also works where dialog forms do not
-        finish(button.value === 'go');
+        finish(button.value);
       } else if (event.target === dialog) finish(null); // the dimmed area around the box
     });
     dialog.addEventListener('cancel', (event) => {
@@ -75,3 +85,16 @@ export function askFirst(texts) {
     openLayer(DIALOG_CLASS, () => finish(null)); // the phone's Back keeps things as they are
   });
 }
+
+/**
+ * Asks before something that loses work or cannot be undone. Resolves true when the person picks
+ * the other choice (`goLabel`), false for the safe one, and null (also a no) when the box is put
+ * away without choosing: Escape, Back or a tap outside it.
+ */
+export async function askFirst(texts) {
+  const answer = await showBox(askFirstHtml(texts));
+  return answer === null ? null : answer === 'go';
+}
+
+/** Asks with more than two ways on ({ question, detail, choices }): the value picked, or null. */
+export const askChoice = (texts) => showBox(askChoiceHtml(texts));

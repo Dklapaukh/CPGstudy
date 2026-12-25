@@ -4,7 +4,7 @@
  *   - The trail: the screens visited in this tab, one per history step. A "‹" link goes back along it instead of adding a new step.
  *   - Layers: something opened over a screen without an address of its own (a search page, a quiz
  *     round, a question box). Each takes one history step, so Back closes it first.
- * Depends on constants.js. Used by navigation.js, the event files, askFirst.js and mentoring/screen.js.
+ * Depends on constants.js. Used by navigation.js, the event files, leaveForm.js, askFirst.js and mentoring/screen.js.
  */
 import { SCREEN_TRAIL_KEY } from './constants.js';
 
@@ -68,6 +68,15 @@ function travel(steps) {
     history.go(steps);
   });
 }
+
+/** Which step of the trail this is, or null for a screen just opened, not yet recorded. */
+export function placeInTrail() {
+  const place = history.state && history.state.place;
+  return Number.isInteger(place) ? place : null;
+}
+
+/** Goes `steps` forward again, after a Back that is to be asked about first. */
+export const stepForward = (steps) => travel(steps);
 
 /** Changes the address in place, with no new history step, and draws its screen. */
 export function replaceScreen(hash) {
