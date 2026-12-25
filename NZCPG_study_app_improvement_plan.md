@@ -107,6 +107,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | Live |
 | 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | On `dev` |
 | 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | On `dev` |
+| 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | plan 8.10 | Not built |
 
 ### 8.2 Decisions
 
@@ -156,16 +157,12 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Skills log: **locking entries** (owner, 26 Dec 2026): "I think we'll need to lock entries after 24 hours and have a prompt somewhere to
-say that". To settle before building: 24 hours from when; what can still be done to a locked entry (patient details on the phone, a
-mentor's confirmation, a linked job's change, deleting); and whether entries already saved lock too.
-
 Later, no answer needed yet: a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 75.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 77.
 
 **Due now**
 
@@ -183,7 +180,12 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     key; Save. (d) Same page, Templates › Confirm signup: subject `Your Up to Scratch code`; body
     `<p>Your code is <b>{{ .Token }}</b>. Type it in the app to finish making your account.</p>`; Save.
     Then tell Claude "emails ready": Claude adds Resend to the privacy page and tests a sign-up with you with "Confirm email"
-    on. If the code arrives it stays on for good; if not, it goes off again. Do this before the app is shared widely.
+    on. If the code arrives it stays on for good; if not, it goes off again. **Do this before inviting anyone else** (8.9).
+
+- **74.** The employer's agreement on patient details (8.9): ask your manager or privacy officer, in writing, whether staff may
+    log jobs in the app (no names or NHI numbers; age band, sex and complaint stay on the phone). Tell Claude what they say.
+- **75.** A data leak plan (8.9): who you tell, how and how fast if data gets out. Say "write the data leak plan" in a new chat and
+    Claude drafts one page for you to check.
 
 **Your checks on the live app**
 
@@ -237,7 +239,7 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **To try on the preview**
 
-- **74.** The log form (feature 50), signed in on the preview. Tap + Log, then Close: it goes without asking. Tap + Log, add a skill, then
+- **76.** The log form (feature 50), signed in on the preview. Tap + Log, then Close: it goes without asking. Tap + Log, add a skill, then
     try Close, the phone's Back, and pulling the form down from its top. Fold a section and open it again. Open a saved entry, change it, and
     tap Close.
 - **68.** The compact Settings (feature 49), signed in on the preview. Open each row and come back. In Notifications and roster turn one
@@ -259,7 +261,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **7.** Give the two Anonymised jobs addresses (AJ-L): the SharePoint page and the Add a job work
    form. Until then `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
    placeholders, so the jobs button and link stay hidden.
-- **8.** Ask editors to review the 9 Claude-drafted scenarios listed in `docs/scenarios.md`.
 - **9.** Email filter for the report address: the subject is now "Up to Scratch:" (it was "NZCPG study app:").
 - **11.** A PDF update that waits for you: its pull request lists why. Check those points and its "Check formatting"
     list, then merge it, or ask Claude to check it.
@@ -329,7 +330,7 @@ Done and released; the record (reviews R, tests T, findings F) is `docs/release-
 
 - The owner's tests with a small group (T5, T7 to T9): 8.4 item 62.
 - Emails are not checked until sign-up emails are on (F7): 8.4 item 58.
-- No database backups until usage justifies Supabase Pro (F4, the owner's choice).
+- Database backups (F4): 8.9.
 - The rest of the code tidy-up (F28): 8.5 item 4.
 - Two small faults (T11): typing in Mentoring is lost if the sign-in itself ends; the second phone of a deleted account
   gives a misleading message for up to an hour.
@@ -338,6 +339,49 @@ Done and released; the record (reviews R, tests T, findings F) is `docs/release-
 
 The small changes, the compact Settings (feature 49, SR-L) and the log form (feature 50, SK-CJ) are on `dev` (26 Dec 2026), waiting for
 the owner on the preview.
+
+### 8.9 Independent reviews (26 Dec 2026)
+
+Found in the live app; the fixes are being built on `dev`, each with a test that failed first:
+
+1. A shared job's later notes, quotes and debrief were still sent after the other person added it, and were in their data download.
+2. "Not mine" kept the job's content.
+3. `crew_people` listed anyone by a shift colour they chose themselves.
+4. A phone could go on getting notifications after signing out with no signal or by force, and after a password reset.
+5. No limit on notifications from one person.
+6. The notification sender had no time limit and sent to any address.
+
+The owner's decisions (26 Dec 2026):
+
+- **Backups (F4):** a private copy and a practice restore before the next release, then a free private copy each week. No Supabase Pro
+  for now. Never in GitHub or a chat.
+- **The nine unreviewed scenarios:** "I have looked at them and they are fine. No label." Closes 8.4 item 8.
+- **Doses:** accuracy needs no review; "doses come from the guidelines".
+- **Finding people by shift colour:** the owner or a manager confirms someone's colour first (they get a notification); otherwise
+  people are found by their whole email. Finding someone once keeps them in your list, whatever their shift (SK-CI).
+
+Still open, each for a later chat unless it says otherwise:
+
+- Confirm emails before inviting more people: 8.4 item 58.
+- No fault reporting: an error on someone's phone reaches nobody unless they say so.
+- No automatic code security scan: only `npm audit` (packages) and GitHub's secret scanning run.
+- The release and live database rules are only written in `CLAUDE.md`; nothing stops a push to `main` or a change to the live database.
+- The employer's agreement on patient details (8.4 item 74) and a data leak plan (item 75) are not done.
+
+### 8.10 Locking entries after 24 hours (feature 51; owner, 26 Dec 2026)
+
+Not built. Starts once the 8.9 fixes are on `dev`, as both change shared jobs. "I think we'll need to lock entries after 24 hours and
+have a prompt somewhere to say that." The owner's choices:
+
+- The 24 hours start when the entry is **first saved** (not at the job's date and time).
+- A locked entry can only be read or **deleted**. So patient details, a mentor's confirmation and a linked job's change can't be
+  added to it after that (the owner was told this).
+- **Entries already saved lock too**, 24 hours after the update reaches people.
+- Suggested prompt: on "Entry saved" and the open entry, "You can change this until 10:20 am tomorrow"; then "Locked: entries can't be
+  changed after 24 hours".
+
+To work out while building: an entry does not record when it was first saved; asks that can no longer be met (confirm, add patient
+details, "update yours?") must stop showing; a draft of changes still open when the entry locks; whether the database enforces it too.
 
 ## 10. Style guide: how all code is written
 
@@ -396,7 +440,9 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 
 **Next, in order.**
 
-- 8.8: the small changes, the compact Settings (feature 49) and the log form (feature 50) wait on `dev` for the owner. Locking entries (8.3) is next.
+- 8.9: the fixes from the independent reviews, then the private copy and practice restore, before the next release.
+- 8.8: the small changes, the compact Settings (feature 49) and the log form (feature 50) wait on `dev` for the owner. Locking entries (8.10)
+  follows the 8.9 fixes, in a new chat.
   **Their release first runs `supabase/changes/2026-12-26-2-notice-kinds.sql` on the live database**, with the owner's yes; it is on the
   test one. The live app before the release works with it.
 - 8.4 item 52: the repo private (planned 27 Dec 2026).
@@ -408,7 +454,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 
 1. About 5 Jan 2027: the owner reruns the study baseline query (8.4 item 6); compare with the 0s of
    8 Dec 2026.
-2. Editors review the 9 new Complex scenarios (`docs/scenarios.md`). Ideas not yet written: anaphylaxis needing IV
+2. Scenarios. Ideas not yet written: anaphylaxis needing IV
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
    an RSI decision. Open: whether a new ICP scenario replaces a crash in the ICP benchmark set.
