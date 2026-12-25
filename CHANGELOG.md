@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-26: Notifications reach phones that signed up under an earlier key: the app signs them up again as it opens. The sender logs why
+  a push was refused, and when its two keys are not a pair (feature 41).
 - 2026-12-26: Notifications about jobs and debriefs are sent: Supabase refused the step that collects them (`take_notices`). Found on
   the preview; a test now checks for it.
 - 2026-12-26: A box counts down its last 100 characters, and a comment on a guideline point stops at the room left in the notes, which

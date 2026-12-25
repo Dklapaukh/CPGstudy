@@ -4,7 +4,7 @@
  * phones. A phone the push service no longer knows is removed. Everything from outside is passed
  * in, so it is tested in Node (tests/jobNotices.test.js). Depends on webPush.js.
  */
-import { sendWebPush, PUSH_PUBLIC_KEY } from './webPush.js';
+import { sendWebPush, isKeyPair, PUSH_PUBLIC_KEY } from './webPush.js';
 
 // Push service replies meaning the phone's subscription has ended.
 const GONE_STATUSES = [404, 410];
@@ -80,6 +80,9 @@ export async function sendNotices({
       });
       counts.removed += 1;
     } else counts.failed += 1; // the app still shows it, with a dot on Skills
+  }
+  if (counts.failed > 0 && !(await isKeyPair({ privateKey, publicKey }))) {
+    console.error('VAPID_PRIVATE_KEY is not the other half of the public key');
   }
   return counts;
 }

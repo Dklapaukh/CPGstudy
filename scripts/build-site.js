@@ -41,7 +41,7 @@ export const TEST_DATABASE = {
   url: 'https://xmgxouyqcojacdvagxdl.supabase.co',
   publishableKey: 'sb_publishable_h9zaS6Nq4wynTVADzecj1w_KHBipb-X',
   pushPublicKey:
-    'BHZAoPtv2_e6YsFVoA7hf6E0epFdOjIyNeNXG9XqPrR6_Ld9ulKtLprBc_Uux8zSZO1iaBGe6v9pSV_W7rFgrfY',
+    'BLOeR-q4YZMMoAhvwXTIOhmaFsEGhzExO13Bi1SQ00jo2iBbCK8kyw9jrbZale5GqXRc7mOBdbhm4dr0VpVU7KQ',
 };
 // The files that name the live database: the app's settings, and each page's security line.
 const DATABASE_FILES = ['src/constants.js', ...PAGES];

@@ -10,7 +10,7 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
   off, Settings › General › People › Job and debrief notifications (`src/views/noticeView.js`). The switch is for that phone only.
 - A browser has one push subscription, shared with the guideline reminder. `src/pushUses.js` keeps what
   each account uses it for on this phone, so turning one off never ends the other.
-- `src/noticeState.js` registers the phone as the app opens. Signing out takes it off.
+- `src/noticeState.js` registers the phone as the app opens, signing it up again if the app's public key has changed since (`workingSubscription`). Signing out takes it off.
 - The service worker shows a push with words as it is, and opens Skills; one without is the reminder.
 
 ## In Supabase
@@ -22,7 +22,7 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
   after it was confirmed) put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
   stops the save.
 - **The sender** is the Edge Function `job-notices` (`supabase/functions/job-notices/`; deployed with
-  verify_jwt off, it checks the secret key itself). `take_notices` gives it each notification once. The words are
+  verify_jwt off, it checks the secret key itself). `take_notices` gives it each notification once. It logs why a push service refused one, and when its two keys are not a pair. The words are
   encrypted for the one phone (RFC 8291), so Apple, Google and the rest can't read them. It tries a
   failing push service twice, and forgets phones that have gone. Uses the reminder's `VAPID_PRIVATE_KEY`; the preview has its own pair (`docs/supabase.md`).
 

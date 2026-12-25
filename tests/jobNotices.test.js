@@ -11,6 +11,7 @@ import vm from 'node:vm';
 import { noticeWords, sendNotices } from '../supabase/functions/job-notices/notices.js';
 import {
   encryptFor,
+  isKeyPair,
   PUSH_PUBLIC_KEY as SENDERS_KEY,
 } from '../supabase/functions/job-notices/webPush.js';
 import { PUSH_PUBLIC_KEY } from '../src/constants.js';
@@ -94,6 +95,18 @@ test('a run sends each notification, removes phones that have gone, and tries a 
     asked.some(([method, url]) => method === 'DELETE' && url.includes('push.test%2Fgone')),
     'the phone that has gone is forgotten',
   );
+});
+
+test('a private key that is not the public key’s other half is noticed', async () => {
+  const [one, two] = [0, 1].map(() => {
+    const pair = createECDH('prime256v1');
+    const publicKey = pair.generateKeys().toString('base64url');
+    const bytes = Buffer.concat([Buffer.alloc(32), pair.getPrivateKey()]).subarray(-32);
+    return { publicKey, privateKey: bytes.toString('base64url') };
+  });
+  assert.equal(await isKeyPair(one), true);
+  assert.equal(await isKeyPair({ ...one, publicKey: two.publicKey }), false);
+  assert.equal(await isKeyPair({ ...one, privateKey: 'not a key' }), false);
 });
 
 test('the sender signs with the app’s own key', () => assert.equal(SENDERS_KEY, PUSH_PUBLIC_KEY));

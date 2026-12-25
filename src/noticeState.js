@@ -9,6 +9,7 @@ import { state } from './state.js';
 import {
   subscribeThisBrowser,
   thisBrowserSubscription,
+  workingSubscription,
   notificationPermission,
 } from './pushSetup.js';
 import {
@@ -56,7 +57,7 @@ export async function checkNoticePhone(redraw = () => {}) {
   if (!state.isAccount || pushUse(PUSH_USE.NOTICES) === false) return;
   const me = state.trackerKey;
   try {
-    const subscription = await thisBrowserSubscription();
+    const subscription = await workingSubscription();
     if (!subscription || state.trackerKey !== me) return;
     await saveNoticePhone(subscription);
     if (state.trackerKey !== me || areNoticesOn()) return;

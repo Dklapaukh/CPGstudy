@@ -15,6 +15,7 @@ const JWT_LIFETIME_SECONDS = 12 * 60 * 60;
 const CURVE = 'P-256';
 const SALT_BYTES = 16;
 const RECORD_SIZE = 4096;
+const REASON_LETTERS = 300; // of a push service's reply, for the log
 const LAST_RECORD = 2; // the byte that ends the only record
 
 const utf8 = (text) => new TextEncoder().encode(text);
@@ -106,7 +107,26 @@ export async function vapidToken(audience, { privateKey, publicKey, now }) {
   return `${unsigned}.${toBase64Url(signature)}`;
 }
 
-/** Sends `text` to a phone { endpoint, p256dh, auth }; returns the push service's status. */
+/** True when the private and public keys are two halves of one pair. */
+export async function isKeyPair({ privateKey, publicKey }) {
+  const way = { name: 'ECDSA', hash: 'SHA-256' };
+  const curve = { name: 'ECDSA', namedCurve: CURVE };
+  try {
+    const signature = await crypto.subtle.sign(
+      way,
+      await signingKey(privateKey, publicKey),
+      utf8('x'),
+    );
+    const open = await crypto.subtle.importKey('raw', fromBase64Url(publicKey), curve, false, [
+      'verify',
+    ]);
+    return await crypto.subtle.verify(way, open, signature, utf8('x'));
+  } catch {
+    return false; // not a key at all, or refused as a pair
+  }
+}
+
+/** Sends `text` to a phone { endpoint, p256dh, auth }; returns the push service's status, logging why it refused. */
 export async function sendWebPush(phone, text, { privateKey, publicKey, now, fetchFn }) {
   const token = await vapidToken(new URL(phone.endpoint).origin, { privateKey, publicKey, now });
   const reply = await fetchFn(phone.endpoint, {
@@ -120,5 +140,9 @@ export async function sendWebPush(phone, text, { privateKey, publicKey, now, fet
     },
     body: await encryptFor(phone, text),
   });
+  if (!reply.ok) {
+    const reason = (await reply.text()).slice(0, REASON_LETTERS);
+    console.error(`${new URL(phone.endpoint).host} replied ${reply.status}: ${reason}`);
+  }
   return reply.status;
 }

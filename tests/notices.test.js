@@ -7,7 +7,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
-import { SIGNED_IN_BEFORE_KEY } from '../src/constants.js';
+import { PUSH_PUBLIC_KEY, SIGNED_IN_BEFORE_KEY } from '../src/constants.js';
 
 const ALEX = {
   email: 'alex@example.test',
@@ -119,6 +119,37 @@ test('each switch leaves the other on', async () => {
   assert.equal(noticePhone, ENDPOINT);
   await press('#notice-switch');
   assert.equal(subscribed, null, 'neither left: the subscription ends');
+});
+
+test('a phone signed up under an earlier key is signed up again, once, as the app opens', async () => {
+  const { keyBytes } = await import('../src/pushSetup.js');
+  const { checkNoticePhone } = await import('../src/noticeState.js');
+  const { checkThisPhone } = await import('../src/reminderState.js');
+  await press('#notice-switch');
+  let ended = 0;
+  const madeWith = (key, endpoint) => ({
+    ...subscription,
+    endpoint,
+    toJSON: () => ({ ...subscription.toJSON(), endpoint }),
+    options: { applicationServerKey: key.buffer },
+    unsubscribe: async () => {
+      ended += 1;
+      subscribed = null;
+    },
+  });
+  const { subscribe } = registration.pushManager;
+  registration.pushManager.subscribe = async ({ applicationServerKey }) =>
+    (subscribed = madeWith(applicationServerKey, `${ENDPOINT}-new`));
+  subscribed = madeWith(new Uint8Array(65), ENDPOINT);
+  await Promise.all([checkNoticePhone(), checkThisPhone(() => {}), checkNoticePhone()]);
+  assert.equal(noticePhone, `${ENDPOINT}-new`);
+  assert.deepEqual(
+    new Uint8Array(subscribed.options.applicationServerKey),
+    keyBytes(PUSH_PUBLIC_KEY),
+  );
+  await checkNoticePhone();
+  assert.equal(ended, 1, 'left alone once it is right');
+  registration.pushManager.subscribe = subscribe;
 });
 
 test('where the reminder is on, these are on by themselves; signing out takes the phone off', async () => {

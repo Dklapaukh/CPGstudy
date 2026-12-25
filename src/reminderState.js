@@ -9,11 +9,7 @@
  */
 import { state } from './state.js';
 import { saveEntry } from './entryStore.js';
-import {
-  subscribeThisBrowser,
-  notificationPermission,
-  thisBrowserSubscription,
-} from './pushSetup.js';
+import { subscribeThisBrowser, notificationPermission, workingSubscription } from './pushSetup.js';
 import { PUSH_USE, pushUse, setPushUse, stopUsingPush, areNoticesOn } from './pushUses.js';
 import { changeRows, readAllRows } from './supabaseData.js';
 import { parseReminderSettings } from './reminderRules.js';
@@ -72,7 +68,7 @@ export async function checkThisPhone(redraw) {
   if (!state.isAccount || !savedReminderSettings().on) return;
   const before = isPhoneSubscribed;
   try {
-    const subscription = await thisBrowserSubscription();
+    const subscription = await workingSubscription();
     // One used only for notifications about jobs (feature 41) is not one for the reminder.
     isPhoneSubscribed = Boolean(subscription) && pushUse(PUSH_USE.REMINDER) !== false;
     if (isPhoneSubscribed) await savePushSubscription(subscription);

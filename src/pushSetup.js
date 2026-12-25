@@ -21,6 +21,16 @@ export function keyBytes(base64Url) {
   return Uint8Array.from(atob(padded), (character) => character.charCodeAt(0));
 }
 
+/**
+ * True when a subscription was made with another public key than the app's own: push services then
+ * refuse what the app's sender sends to it.
+ */
+export function usesOtherKey(subscription, ownKey = PUSH_PUBLIC_KEY) {
+  const used = subscription.options && subscription.options.applicationServerKey;
+  if (!used) return false; // the browser does not say
+  return keyBytes(ownKey).join() !== new Uint8Array(used).join();
+}
+
 /** True on an Android phone or tablet. */
 export const isAndroid = (userAgent) => /Android/.test(userAgent);
 
@@ -86,11 +96,35 @@ export async function subscribeThisBrowser() {
   if (permission !== 'granted') return null;
   const registration = await navigator.serviceWorker.register(SERVICE_WORKER_FILE);
   await navigator.serviceWorker.ready;
+  const before = await registration.pushManager.getSubscription();
+  // A browser refuses a second key while it holds a subscription made with the first.
+  if (before && usesOtherKey(before)) await before.unsubscribe();
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: keyBytes(PUSH_PUBLIC_KEY),
   });
   return subscription.toJSON();
+}
+
+let renewing = null; // the new subscription being made, shared by everything that asks for it
+
+/**
+ * This browser's push subscription as { endpoint, keys }, or null when it has none, as
+ * thisBrowserSubscription gives it, but made anew first when the app's key has changed since.
+ * The database forgets the old one when its push service says it has gone.
+ */
+export async function workingSubscription() {
+  if (renewing) return renewing;
+  if (!pushSupported()) return null;
+  const registration = await navigator.serviceWorker.getRegistration();
+  const subscription = registration && (await registration.pushManager.getSubscription());
+  if (renewing) return renewing; // begun while this was looking
+  if (!subscription) return null;
+  if (!usesOtherKey(subscription) || notificationPermission() !== 'granted') {
+    return subscription.toJSON();
+  }
+  renewing = subscribeThisBrowser().finally(() => (renewing = null));
+  return renewing;
 }
 
 /** This browser's push subscription as { endpoint, keys }, or null when it has none now. */
