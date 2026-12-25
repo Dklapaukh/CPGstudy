@@ -8,7 +8,7 @@ import {
   differences,
   differencesInWords,
   isSameJob,
-  factsForWriter,
+  factsFor,
   withTheirFacts,
   confirmedSkills,
 } from '../src/linkedJobs.js';
@@ -51,7 +51,7 @@ const kims = (changes) => ({
 });
 /** Dana's entry after adding Kim's offer, and that version as Kim would keep it. */
 const danas = (record = kims()) => recordFromShared(copyFor(record, KIM, DANA));
-const danasForKim = (record) => recordFromShared(factsForWriter(record, DANA, KIM));
+const danasForKim = (record) => recordFromShared(factsFor(record, DANA, KIM));
 
 test('an offer added as it is says the same both ways round', () => {
   assert.ok(isSameJob(kims(), danasForKim(danas())));
@@ -69,7 +69,7 @@ test('notes, guidelines and the lesson are each person’s own: never sent back,
   };
   own.skills[0].complication = 'Dana’s own note';
   own.meds[0].note = 'hers';
-  const sent = factsForWriter(own, DANA, KIM);
+  const sent = factsFor(own, DANA, KIM);
   assert.doesNotMatch(JSON.stringify(sent), /private|Dana’s|hers|cpg-/);
   assert.ok(isSameJob(kims(), recordFromShared(sent)));
 });

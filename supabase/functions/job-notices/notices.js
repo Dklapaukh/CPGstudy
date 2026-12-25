@@ -24,14 +24,19 @@ const WORDS = {
   debrief: (name) => [`${name} logged a debrief with you`, 'Tap to check and confirm it.'],
   // Written by the mentor, so nothing to confirm (NT-C).
   mentor_debrief: (name) => [`${name} logged a debrief with you`, 'Tap to see it in your log.'],
+  // To the owner and managers (SK-CJ).
+  shift: (name) => [`${name} chose a shift colour`, 'Tap to say whether it is right.', 'manager'],
 };
 
-/** What a phone shows for a notification: { title, body }, or null for a kind not known here. */
+/**
+ * What a phone shows for a notification: { title, body }, with the `page` a tap opens when it is not
+ * Skills, or null for a kind not known here.
+ */
 export function noticeWords({ kind, from_name: name }) {
   const words = WORDS[kind];
   if (!words) return null;
-  const [title, body] = words(name || 'Someone');
-  return { title, body };
+  const [title, body, page] = words(name || 'Someone');
+  return { title, body, ...(page ? { page } : {}) };
 }
 
 /** Sends to one phone, once more if the push service fails; returns its last status, 0 for none. */
@@ -55,6 +60,7 @@ export async function sendNotices({
   publicKey = PUSH_PUBLIC_KEY,
   now,
   fetchFn,
+  limitMs,
 }) {
   const request = async (path, options) => {
     const reply = await fetchFn(`${supabaseUrl}/rest/v1/${path}`, {
@@ -74,6 +80,7 @@ export async function sendNotices({
       publicKey,
       now,
       fetchFn,
+      limitMs,
     });
     if (status >= 200 && status < 300) counts.sent += 1;
     else if (GONE_STATUSES.includes(status)) {

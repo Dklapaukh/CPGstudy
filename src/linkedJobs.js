@@ -87,11 +87,12 @@ export const differencesInWords = ({ added, takenOff, changed }) =>
     .join(' ');
 
 /**
- * Your version of a job `writer` offered you, as they would keep it, to compare with theirs: its
- * facts only. Your notes, guidelines and what you want to learn never go to them.
+ * Your version of a linked job as `other` keeps it, to compare with theirs: its facts only. Your
+ * notes, quotes, debrief, guidelines and what you want to learn never go to them (SK-CK). The database
+ * keeps to the same (private.job_facts in supabase/schema.sql).
  */
-export function factsForWriter(record, me, writer) {
-  const { v, type, at, setting, people, skills, meds } = copyFor(record, me, writer);
+export function factsFor(record, me, other) {
+  const { v, type, at, setting, people, skills, meds } = copyFor(record, me, other);
   return {
     v,
     type,

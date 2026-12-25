@@ -416,3 +416,9 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   ends it, as does opening the entry any other way; kept on the phone that received it.
 - SK-CI (owner, 26 Dec 2026): "general demographics as we record don't count as patient details". So what a Job records about its
   patient in general terms is not treated as identifying when judging privacy. Nothing in the app changed; it still stays on the phone (SK-K).
+- SK-CJ (owner, 26 Dec 2026): "I or a manager will have to confirm someone's shift colour (we get a notification), otherwise users are found by
+  inputting someone's full email. Finding someone once adds them to the list you see regardless of shift." Changes SK-AS's list by a colour
+  people chose themselves. Claude: a manager confirms only their own team's, the owner anyone's; choosing another colour asks afresh; colours
+  chosen before this wait to be confirmed, with no notification each.
+- SK-CK (owner, 26 Dec 2026): once a shared job is added, "send only the facts", enforced in the database too; "Not mine" empties it. The first
+  offer still carries the notes, quotes and debrief, to add or not (SK-AW, SK-AS).

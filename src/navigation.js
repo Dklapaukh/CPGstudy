@@ -40,6 +40,8 @@ import { syncSkillChecks, openDebriefScreen, openEntrySaved } from './skillsEven
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
 import { checkNoticePhone, leaveNoticePhone } from './noticeState.js';
+import { checkThisPhone } from './reminderState.js';
+import { endPushAtSignOut } from './pushSetup.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
@@ -414,6 +416,7 @@ export function enterTracker(keepAddress = false) {
   loadMentorsOnce(redrawMentoringNews); // the Mentoring tab's dot, when the other person changed something
   syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log, and the Skills tab's dot (SK-AK)
   syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person, and the dot
+  checkThisPhone(() => {}); // the reminder, ended here by a sign-out (NT-E)
   checkNoticePhone(); // notifications about jobs and debriefs (feature 41)
   readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
 }
@@ -499,7 +502,8 @@ export function leaveDeletedAccount(message) {
 
 /**
  * Shows the sign-in screen on a page opened afresh, so nothing one person did is left in memory
- * for the next on the same phone (F29). `message` is kept for the new page to show.
+ * for the next on the same phone (F29), once the phone's notifications have ended (NT-E). `message` is
+ * kept for the new page to show.
  */
 function openAfresh(message) {
   showLogin(message); // seen while the page opens, and enough by itself if it can't
@@ -508,7 +512,7 @@ function openAfresh(message) {
   } catch {
     return; // storage blocked: the message would be lost, and the state is cleared already
   }
-  location.reload();
+  endPushAtSignOut().then(() => location.reload());
 }
 
 /** The message kept for the sign-in screen by a sign-out, forgotten as it is read. */

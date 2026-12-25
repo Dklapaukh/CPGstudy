@@ -14,7 +14,7 @@ import {
   isSameJob,
   differences,
   differencesInWords,
-  factsForWriter,
+  factsFor,
   withTheirFacts,
   confirmedSkills,
   supervisedBy,
@@ -65,18 +65,29 @@ export function loadCrewPeopleOnce(done) {
     .finally(done);
 }
 
+/** Adds someone found by email to the list already read, as the database does for the next time (SK-CJ). */
+function keepInList(found, me) {
+  if (people.account !== me || !people.list) return;
+  if (people.list.some(({ person }) => person === found.person)) return;
+  const name = (person) => String(person.name || '').toLowerCase();
+  people.list = [...people.list, found].sort((a, b) => name(a).localeCompare(name(b)));
+}
+
 /**
  * Looks up the account with exactly this email (owner, 21 Dec 2026: anyone else only by their
- * whole email). Resolves { person, name }, null when there is none, or a message when it failed.
+ * whole email); once found, they stay in the list (SK-CJ). Resolves { person, name }, null when there is none, or a message when it failed.
  */
 export async function findByEmail(address) {
+  const me = state.trackerKey;
   try {
     const rows = await callDatabaseFunction(
       'crew_person_by_email',
       { address: address.trim() },
-      state.trackerKey,
+      me,
     );
-    return Array.isArray(rows) && rows.length ? rows[0] : null;
+    const found = Array.isArray(rows) && rows.length ? rows[0] : null;
+    if (found) keepInList(found, me);
+    return found;
   } catch (error) {
     return error instanceof SignedOutError ? MESSAGES.SIGN_IN_AGAIN : MESSAGES.NO_SIGNAL;
   }
@@ -102,7 +113,9 @@ export async function offerSavedJob({ entryId, record, before }) {
   const onJob = people.filter(hasAccount);
   onJob.forEach((person) => {
     const entry = offerId(entryId, person);
-    const args = { person: person.id, entry, job: copyFor(record, writer, person) };
+    // Someone who has added it gets only its facts; the database makes sure (SK-CK).
+    const job = (hasAdded(entry, person) ? factsFor : copyFor)(record, writer, person);
+    const args = { person: person.id, entry, job };
     putInOutbox(me, offerKey(entry), 'share_job', args);
   });
   withdrawJob(
@@ -309,6 +322,11 @@ function isLinkOf(row, entry) {
   );
 }
 
+/** True when `person` has added the job offered to them under the id `entry`, as far as is known. */
+const hasAdded = (entry, person) =>
+  links.account === state.trackerKey &&
+  Object.values(links.rows).some((row) => row.entry_id === entry && row.other_id === person.id);
+
 /** The account's links whose other person's version is known. */
 const readableLinks = () =>
   links.account === state.trackerKey ? Object.values(links.rows).filter((row) => row.theirs) : [];
@@ -392,7 +410,7 @@ function keepWithOffer({ entryId, record, sharedJobId, offeredRecord }) {
   const theirs = offeredRecord || (links.rows[id] && links.rows[id].theirs);
   putInOutbox(me, answerKey(id), 'keep_shared_job', {
     job: id,
-    copy: factsForWriter(record, { id: me, name: state.label || '' }, writer),
+    copy: factsFor(record, { id: me, name: state.label || '' }, writer),
     is_change: !theirs || !isSameJob(record, theirs),
   });
 }

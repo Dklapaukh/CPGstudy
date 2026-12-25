@@ -7,7 +7,7 @@
 import { staffSignInHtml } from '../staffSupabase.js';
 import { warningHtml } from '../staffPage.js';
 import { escapeHtml } from '../logic.js';
-import { MESSAGES } from '../constants.js';
+import { MESSAGES, FOUR_FOUR_SHIFTS } from '../constants.js';
 import { coverHtml } from './view.js';
 
 /** The sign-in screen. */
@@ -76,6 +76,37 @@ export function mentorsSectionHtml(team, links, message, isOwner = false) {
     <p class="subtitle">A mentor and their mentee share a space in the Mentoring tab, where the
       mentor sees the mentee’s progress.</p>
     ${warningHtml(message)}${list}${form}</section>`;
+}
+
+const shiftName = (id) => FOUR_FOUR_SHIFTS.find((shift) => shift.id === id)?.name || id;
+
+/** One person's shift colour: its buttons say it is right, or not; once answered, the other answer. */
+function shiftRowHtml({ person, name, email, shift, status }) {
+  const button = (isRight, label) =>
+    `<button class="switch-button" type="button" data-action="confirm-shift" data-right="${isRight}"
+      data-person="${escapeHtml(person)}" data-colour="${escapeHtml(shift)}">${label}</button>`;
+  const answers = {
+    waiting: button(true, 'Confirm') + button(false, 'Not right'),
+    confirmed: `Confirmed ${button(false, 'Take back')}`,
+    declined: `Not right ${button(true, 'Confirm')}`,
+  };
+  return `<li class="mentor-link shift-colour"><b>${escapeHtml(name || email || 'No name yet')}</b>
+    ${escapeHtml(shiftName(shift))} ${answers[status] || ''}
+    ${email ? `<br><small class="people-email">${escapeHtml(email)}</small>` : ''}</li>`;
+}
+
+/**
+ * The Shift colours section (SK-CJ): each person's 4 on, 4 off colour for the owner or their manager to
+ * confirm. `rows` are shifts_to_confirm()'s; `message` the last result.
+ */
+export function shiftsSectionHtml(rows, message) {
+  const list = rows.length
+    ? `<ul class="mentor-links">${rows.map(shiftRowHtml).join('')}</ul>`
+    : '<p class="subtitle">Nobody has chosen a shift colour yet.</p>';
+  return `<section class="manager-section" aria-label="Shift colours"><h2 class="section-title">Shift colours</h2>
+    <p class="subtitle">People confirmed on the same colour can find each other by name to log a job
+      together. Confirm only someone you know is on that shift.</p>
+    ${warningHtml(message)}${list}</section>`;
 }
 
 /**

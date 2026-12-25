@@ -506,7 +506,34 @@ await as('ben', `delete from push_subscriptions`);
 assert.equal((await as('ann', 'select * from push_subscriptions')).length, 1, 'Ben removes none');
 
 // Shared jobs (skills log): offered to the second person, who adds it or turns it down.
-const job = (note) => JSON.stringify({ type: 'job', skills: [], notes: note });
+// `fact` is a medicine, which both people's logs share; the rest is the writer's own text.
+const job = (fact, text = fact) =>
+  JSON.stringify({
+    v: 1,
+    type: 'job',
+    at: 5,
+    crew: 'oncare',
+    people: [{ id: 'p', name: 'Pat', secret: text }],
+    skills: [{ id: 'iv', doers: [[0, -1, 1, 1]], complication: text }],
+    meds: [{ medicine: fact, indication: 'Pain', note: text }],
+    guidelines: [{ id: 'g', why: text }],
+    learn: ['g'],
+    notes: text,
+    lesson: text,
+    quotes: [{ text }],
+    debriefNotes: { plus: text },
+  });
+// What a job once added may hold: its facts, and nothing anyone wrote.
+const factsOnly = (fact) => ({
+  v: 1,
+  type: 'job',
+  at: 5,
+  people: [{ id: 'p', name: 'Pat' }],
+  skills: [{ id: 'iv', doers: [[0, -1, 1, 1]], complication: '' }],
+  meds: [{ medicine: fact, indication: 'Pain' }],
+  guidelines: [],
+});
+const factOf = (body) => body.meds[0].medicine;
 assert.deepEqual(
   (await as('ann', 'select name from crew_person_by_email($1)', ['BEN@example.org '])).map(
     (row) => row.name,
@@ -535,12 +562,21 @@ await as('ed', 'select answer_shared_job($1, $2)', [offered[0].id, 'added']);
 assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 1, 'only Ben answers');
 await as('ben', 'select answer_shared_job($1, $2)', [offered[0].id, 'added']);
 assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 0);
-await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-x', job('third')]);
+const [justAdded] = await as('ben', 'select body, from_version from shared_jobs');
+assert.deepEqual(justAdded.body, factsOnly('second'), 'once added, only the facts stay (SK-CK)');
+await as('ann', 'select share_job($1, $2, $3)', [
+  ids.ben,
+  'skill-log-x',
+  job('second', 'written later'),
+]);
+const [noted] = await as('ben', 'select body, from_version from shared_jobs');
+assert.deepEqual(noted, justAdded, 'notes, quotes and a debrief written later never reach Ben');
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-x', job('third', 'later')]);
 await as('ann', 'select unshare_job($1)', ['skill-log-x']);
 offered = await as('ben', 'select body, status, from_version from shared_jobs');
 assert.deepEqual(
-  [offered[0].status, offered[0].body.notes, offered[0].from_version],
-  ['added', 'third', 1],
+  [offered[0].status, offered[0].body, offered[0].from_version],
+  ['added', factsOnly('third'), 1],
   'still added, with the change to offer (SK-BX)',
 );
 
@@ -548,7 +584,7 @@ assert.deepEqual(
 const linksOf = (who) => as(who, 'select * from linked_jobs()');
 let [bens] = await linksOf('ben');
 assert.deepEqual(
-  [bens.entry_id, bens.other_name, bens.their_body.notes, bens.their_version, bens.seen],
+  [bens.entry_id, bens.other_name, factOf(bens.their_body), bens.their_version, bens.seen],
   ['', 'Ann', 'third', 1, 0],
 );
 let [anns] = await linksOf('ann');
@@ -574,14 +610,14 @@ assert.deepEqual(
 await as('ben', 'select keep_shared_job($1, $2, false)', [bens.id, job('same facts')]);
 [anns] = await linksOf('ann');
 assert.deepEqual(
-  [anns.their_body.notes, anns.their_version],
-  ['same facts', 0],
+  [anns.their_body, anns.their_version],
+  [factsOnly('same facts'), 0],
   'nothing to offer',
 );
 await as('ben', 'select keep_shared_job($1, $2, true)', [bens.id, job('mine')]);
 await as('ben', 'select keep_shared_job($1, $2, true)', [bens.id, job('mine')]);
 [anns] = await linksOf('ann');
-assert.deepEqual([anns.their_body.notes, anns.their_version, anns.seen], ['mine', 1, 0]);
+assert.deepEqual([factOf(anns.their_body), anns.their_version, anns.seen], ['mine', 1, 0]);
 await fails('ben', `update shared_jobs set body = '{}'`);
 assert.equal(
   (await as('ann', `select * from linked_jobs(now() + interval '1 minute')`)).length,
@@ -589,14 +625,39 @@ assert.equal(
   'only those changed since',
 );
 await as('ann', 'select share_job($1, $2, $3)', [ids.ed, 'skill-log-x', job('to Eve')]);
-assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 1, 'a new person');
+const evesOffer = await as('ed', 'select * from shared_jobs_for_me()');
+assert.equal(evesOffer.length, 1, 'a new person');
+assert.equal(evesOffer[0].body.notes, 'to Eve', 'who is offered the notes too, to add or not');
 assert.equal((await linksOf('ann')).length, 0, 'not linked until they add it');
 const [fresh] = (await db.query(`select * from shared_jobs where entry_id = 'skill-log-x'`)).rows;
 assert.deepEqual([fresh.to_body, fresh.to_version, fresh.from_version], [null, 0, 0]);
 await as('ann', 'select unshare_job($1)', ['skill-log-x']);
 assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 0, 'taken back');
 
-// The second-person search (SK-AS): your shift colour, and the owner with anyone in no team.
+// "Not mine" empties the job, whether it was waiting or added, and saving it again fills nothing in.
+const rowOf = async (entry) =>
+  (await db.query('select * from shared_jobs where entry_id = $1', [entry])).rows[0];
+for (const [entry, isAdded] of [
+  ['skill-log-no', false],
+  ['skill-log-no2', true],
+]) {
+  await as('ann', 'select share_job($1, $2, $3)', [ids.ben, entry, job('private')]);
+  const { id } = await rowOf(entry);
+  if (isAdded) await as('ben', 'select keep_shared_job($1, $2, false)', [id, job('private')]);
+  await as('ben', 'select answer_shared_job($1, $2)', [id, 'declined']);
+  await as('ann', 'select share_job($1, $2, $3)', [ids.ben, entry, job('private again')]);
+  const row = await rowOf(entry);
+  assert.deepEqual([row.status, row.body, row.to_body], ['declined', {}, null]);
+}
+// Added on one phone after "Not mine" on another: linked again, empty until the writer changes it.
+await as('ben', 'select keep_shared_job($1, $2, false)', [
+  (await rowOf('skill-log-no')).id,
+  job('private'),
+]);
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-no', job('back')]);
+assert.deepEqual((await rowOf('skill-log-no')).body, factsOnly('back'));
+
+// The second-person search (SK-AS, SK-CJ): a shift colour counts once confirmed, for both people.
 const crew = {};
 for (const [who, note] of [
   ['green1', { roster: { pattern: '4:4', shift: 'green' }, extraDays: [] }],
@@ -615,9 +676,34 @@ for (const [who, note] of [
     note ? JSON.stringify(note) : '',
   ]);
 }
-for (const who of ['green1', 'brown', 'custom', 'cleared', 'ed']) {
-  crew[who] = (await as(who, 'select name from crew_people()')).map((row) => row.name);
-}
+const crewOf = async (who) =>
+  (await as(who, 'select name from crew_people()')).map((row) => row.name);
+const confirm = (who, person, colour, isRight = true) =>
+  as(who, 'select confirm_shift($1, $2, $3) as done', [ids[person], colour, isRight]);
+const shiftsFor = (who) => as(who, 'select name, email, shift, status from shifts_to_confirm()');
+assert.deepEqual(await crewOf('green1'), ['Eve'], 'a colour you chose yourself finds nobody');
+assert.deepEqual(
+  (await shiftsFor('ed')).map(({ name, shift, status }) => [name, shift, status]),
+  [
+    ['brown', 'brown', 'waiting'],
+    ['green1', 'green', 'waiting'],
+    ['green2', 'green', 'waiting'],
+  ],
+  'the owner is asked about everyone with a colour',
+);
+await fails('green1', 'select * from shifts_to_confirm()');
+await fails('mgr', 'select confirm_shift($1, $2, true)', [ids.green1, 'green']); // not in Mia's team
+await fails('green1', 'select confirm_shift($1, $2, true)', [ids.green1, 'green']);
+await fails(null, 'select confirm_shift($1, $2, true)', [ids.green1, 'green']);
+await fails('green1', `insert into shift_colours values ($1, 'green', 'confirmed')`, [ids.green1]);
+await fails('green1', `update shift_colours set status = 'confirmed'`);
+assert.equal((await as('green1', 'select * from shift_colours')).length, 1, 'only your own');
+await confirm('ed', 'green1', 'green');
+assert.deepEqual(await crewOf('green1'), ['Eve'], 'green2 is not confirmed yet');
+assert.deepEqual(await crewOf('green2'), ['Eve'], 'nor finds green1');
+assert.equal((await confirm('ed', 'green2', 'red'))[0].done, false, 'not the colour they have now');
+await confirm('ed', 'green2', 'green');
+for (const who of ['green1', 'brown', 'custom', 'cleared', 'ed']) crew[who] = await crewOf(who);
 assert.deepEqual(crew.green1, ['Eve', 'green2'], 'your colour, and the owner');
 assert.deepEqual(crew.brown, ['Eve'], 'nobody of another colour');
 assert.deepEqual(crew.custom, ['Eve'], 'no colour matches nobody');
@@ -625,12 +711,48 @@ assert.deepEqual(crew.cleared, ['Eve'], 'an emptied note is no error');
 assert.ok(crew.ed.includes('custom') && crew.ed.includes('brown'), 'the owner finds everyone');
 await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.green1]);
 await as('ed', 'select set_team_member($1, $2, true)', [ids.mgr, ids.brown]);
+// A manager confirms their own team's, and sees no email addresses.
+assert.deepEqual(
+  (await shiftsFor('mgr')).filter(({ name }) => ['brown', 'green1', 'green2'].includes(name)),
+  [
+    { name: 'brown', email: null, shift: 'brown', status: 'waiting' },
+    { name: 'green1', email: null, shift: 'green', status: 'confirmed' },
+  ],
+);
 assert.deepEqual(
   (await as('green1', 'select name from crew_people()')).map((row) => row.name),
   ['Eve', 'green2', 'Mia'],
   'their own manager and the owner, and not the manager’s people of another colour (F6)',
 );
 await fails(null, 'select * from crew_people()');
+// Choosing another colour needs confirming afresh; saving the same one again does not.
+const setShift = (who, shift, extraDays = []) =>
+  as(who, `update entries set n = $1, t = t + 1 where id = 'study-days-off'`, [
+    JSON.stringify({ roster: shift ? { pattern: '4:4', shift } : null, extraDays }),
+  ]);
+await setShift('green2', 'green', [7]);
+assert.ok((await crewOf('green1')).includes('green2'), 'a day off marked changes nothing');
+await setShift('green2', 'brown');
+assert.ok(!(await crewOf('green1')).includes('green2'));
+await setShift('green2', 'green');
+assert.ok(!(await crewOf('green1')).includes('green2'), 'going back needs confirming too');
+await confirm('ed', 'green2', 'green', false);
+assert.ok(!(await crewOf('green1')).includes('green2'), 'said not to be right');
+await setShift('green2', null);
+assert.equal((await as('green2', 'select * from shift_colours')).length, 0);
+await setShift('green2', 'purple');
+assert.equal((await as('green2', 'select * from shift_colours')).length, 0, 'no such shift');
+await setShift('green2', 'green');
+// Finding someone once by their whole email keeps them in your list, not you in theirs.
+await db.query(`update auth.users set email = 'green2@example.org' where id = $1`, [ids.green2]);
+await as('green1', `select * from crew_person_by_email('green2@example.org')`);
+await as('green1', `select * from crew_person_by_email('green2@example.org')`);
+assert.ok((await crewOf('green1')).includes('green2'));
+assert.ok(!(await crewOf('green2')).includes('green1'));
+assert.equal((await as('green2', 'select * from found_people')).length, 0, 'they cannot tell');
+await fails('green2', `insert into found_people values ($1, $2)`, [ids.green2, ids.green1]);
+await as('green1', `delete from found_people`);
+await confirm('ed', 'green2', 'green');
 await fails('ann', 'select private.shift_of($1)', [ids.green1]);
 assert.ok(
   (await as('ed', 'select name from crew_people()')).some((row) => row.name === 'green1'),
@@ -872,6 +994,55 @@ assert.deepEqual((await as('moa', 'select wants from notice_phones'))[0].wants, 
   'debriefs',
   'declined',
 ]);
+// A shift colour chosen tells the owner and their own manager, once, and nobody else (SK-CJ).
+await waiting();
+await setPhone('ed', 'https://push.test/ed');
+await setKinds('mgr', 'https://push.test/mgr', ['declined']); // whichever kinds are on
+await setPhone('green1', 'https://push.test/green1');
+await setShift('brown', 'blue');
+await setShift('brown', 'blue', [9]);
+assert.deepEqual(
+  (await waiting()).map((notice) => [notice.kind, notice.from_name, notice.endpoint]).sort(),
+  [
+    ['shift', 'brown', 'https://push.test/ed'],
+    ['shift', 'brown', 'https://push.test/mgr'],
+  ],
+);
+// At most 30 an hour from one person; the job is still shared, and others' still come.
+await as('moa', `delete from notice_phones`);
+await setPhone('moa', 'https://push.test/moa');
+await db.exec('delete from private.notice_sends');
+for (let i = 0; i < 35; i += 1) {
+  await as('huia', 'select share_job($1, $2, $3)', [ids.moa, `skill-log-many${i}`, job('many')]);
+}
+assert.equal((await waiting()).length, 30);
+assert.ok((await as('moa', 'select * from shared_jobs_for_me()')).length >= 35);
+await as('green1', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-g', job('green')]);
+assert.equal((await waiting()).length, 1, 'another person’s still comes');
+await db.exec(`update private.notice_sends set sent_at = now() - interval '61 minutes'`);
+await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-later', job('later')]);
+assert.equal((await waiting()).length, 1, 'and theirs again after an hour');
+await fails('huia', 'select * from private.notice_sends');
+// A password reset forgets the account's phones, and a sign-in it ended cannot put one back.
+await as('huia', pushRow, ['https://push.example.org/huia']);
+await db.query(`update auth.users set email = 'huia@example.org' where id = $1`, [ids.huia]);
+await as('ed', `select reset_password('huia@example.org', 'new-password')`);
+assert.equal((await as('huia', 'select * from notice_phones')).length, 0);
+assert.equal((await as('huia', 'select * from push_subscriptions')).length, 0);
+assert.equal((await as('moa', 'select * from notice_phones')).length, 1, 'nobody else’s');
+const claims = (session) =>
+  db.query(`select set_config('request.jwt.claims', $1, false)`, [
+    session ? JSON.stringify({ session_id: session }) : '',
+  ]);
+const [open] = (
+  await db.query('insert into auth.sessions (user_id) values ($1) returning id', [ids.huia])
+).rows;
+await claims(ids.moa); // no such session
+await fails('huia', `select set_notice_phone('https://push.test/huia', 'p', 'a')`);
+await claims(open.id);
+await setPhone('huia', 'https://push.test/huia');
+await claims('');
+await db.exec('delete from private.notice_sends');
 // The sender out of reach never stops a save.
 await db.exec('drop function net.http_post');
 await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-m', job('three')]);

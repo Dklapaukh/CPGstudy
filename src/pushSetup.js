@@ -4,9 +4,10 @@
  * later; getting it there is feature 40, getTheApp.js), and turning this browser's push on and off.
  * The service worker (sw.js) is registered only when the reminder is turned on.
  * The pure functions take what they need and are tested without a browser.
- * Depends on constants.js.
+ * Depends on phoneStorage.js and constants.js.
  */
-import { PUSH_PUBLIC_KEY, SERVICE_WORKER_FILE } from './constants.js';
+import { keepOnPhone, keptObject } from './phoneStorage.js';
+import { PUSH_PUBLIC_KEY, PUSH_ENDED_KEY, SERVICE_WORKER_FILE } from './constants.js';
 
 /* ---------- Pure ---------- */
 
@@ -103,26 +104,50 @@ export async function subscribeThisBrowser() {
     userVisibleOnly: true,
     applicationServerKey: keyBytes(PUSH_PUBLIC_KEY),
   });
+  if (wasEndedAtSignOut()) keepOnPhone(PUSH_ENDED_KEY, null);
   return subscription.toJSON();
+}
+
+/** True when a sign-out ended this browser's subscription and none has been made since. */
+const wasEndedAtSignOut = () => keptObject(PUSH_ENDED_KEY).ended === true;
+
+// How long signing out waits for the browser to end its subscription.
+const END_WAIT_MS = 1500;
+let ending = Promise.resolve(); // the last sign-out's ending of the subscription
+
+/**
+ * Ends this browser's push subscription as the account on it signs out (NT-E): the browser itself
+ * then shows nothing more, signal or not. It is made again at the next sign-in (workingSubscription).
+ * Never rejects, and keeps nobody waiting: what isn't done in time is done as the app next opens.
+ */
+export function endPushAtSignOut() {
+  ending = ending
+    .then(() => renewing)
+    .catch(() => {}) // not renewed: the one there is ended all the same
+    .then(unsubscribeThisBrowser)
+    .then((endpoint) => endpoint && keepOnPhone(PUSH_ENDED_KEY, JSON.stringify({ ended: true })))
+    .catch((error) => console.warn('Ending notifications failed', error)); // tried again as the app opens
+  return Promise.race([ending, new Promise((done) => setTimeout(done, END_WAIT_MS))]);
 }
 
 let renewing = null; // the new subscription being made, shared by everything that asks for it
 
 /**
  * This browser's push subscription as { endpoint, keys }, or null when it has none, as
- * thisBrowserSubscription gives it, but made anew first when the app's key has changed since.
+ * thisBrowserSubscription gives it, but made anew first when the app's key has changed since, or
+ * when a sign-out ended it.
  * The database forgets the old one when its push service says it has gone.
  */
 export async function workingSubscription() {
+  await ending;
   if (renewing) return renewing;
   if (!pushSupported()) return null;
   const registration = await navigator.serviceWorker.getRegistration();
   const subscription = registration && (await registration.pushManager.getSubscription());
   if (renewing) return renewing; // begun while this was looking
-  if (!subscription) return null;
-  if (!usesOtherKey(subscription) || notificationPermission() !== 'granted') {
-    return subscription.toJSON();
-  }
+  const isAllowed = notificationPermission() === 'granted';
+  if (!subscription && !(isAllowed && wasEndedAtSignOut())) return null;
+  if (subscription && (!isAllowed || !usesOtherKey(subscription))) return subscription.toJSON();
   renewing = subscribeThisBrowser().finally(() => (renewing = null));
   return renewing;
 }

@@ -1,0 +1,397 @@
+-- The fixes from the independent reviews (plan 8.9, SK-CJ, SK-CK, NT-E, NT-F), cut from supabase/schema.sql,
+-- which holds the same. Run after 2026-12-26-2-notice-kinds.sql. Adds three tables, two triggers and their
+-- functions, and changes nine functions; deletes no data by itself, but a shared job loses what is not a fact of it the
+-- next time its row is saved. The app from before it goes on working.
+-- To take it back: 2026-12-26-3-review-fixes-undo.sql.
+begin;
+
+-- 'shift' came with the confirming of shift colours (SK-CJ).
+alter table public.push_notices drop constraint if exists push_notices_kind_check;
+alter table public.push_notices add constraint push_notices_kind_check
+  check (kind in ('job', 'simulation', 'declined', 'debrief', 'mentor_debrief', 'shift'));
+-- When each person's doings last put a notification in line, for the hourly limit (NT-F).
+create table if not exists private.notice_sends (
+  sender uuid not null references public.profiles (id) on delete cascade,
+  sent_at timestamptz not null default now()
+);
+create index if not exists notice_sends_sender on private.notice_sends (sender, sent_at);
+
+-- The shift colour (4 on, 4 off) each person chose, kept in step with their roster by the trigger
+-- below. It lists them for others on it only once the owner or their manager says it is right
+-- (SK-CJ, 26 Dec 2026).
+create table if not exists public.shift_colours (
+  person uuid primary key references public.profiles (id) on delete cascade,
+  shift text not null check (shift in ('green', 'red', 'brown', 'blue')),
+  status text not null default 'waiting' check (status in ('waiting', 'confirmed', 'declined')),
+  asked_at timestamptz not null default now()
+);
+create index if not exists shift_colours_shift on public.shift_colours (shift);
+-- The people each person has found by their whole email: they stay in that person's list (SK-CJ).
+create table if not exists public.found_people (
+  finder uuid not null references public.profiles (id) on delete cascade,
+  person uuid not null references public.profiles (id) on delete cascade,
+  found_at timestamptz not null default now(),
+  primary key (finder, person)
+);
+create index if not exists found_people_person on public.found_people (person);
+
+-- Keeps shift_colours in step with someone's saved roster. A new colour waits to be confirmed, and
+-- the owner and their own managers are told; saving the same one again changes nothing.
+create or replace function private.note_shift() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  who uuid := case when tg_op = 'DELETE' then old.user_id else new.user_id end;
+  colour text := private.shift_of(who);
+begin
+  if colour is null or colour not in ('green', 'red', 'brown', 'blue') then
+    delete from public.shift_colours c where c.person = who;
+    return null;
+  end if;
+  insert into public.shift_colours as c (person, shift) values (who, colour)
+  on conflict (person) do update
+    set shift = excluded.shift, status = 'waiting', asked_at = now()
+    where c.shift <> excluded.shift;
+  if found then
+    perform private.add_notice(staff.id, 'shift', who) from (
+      select r.user_id as id from public.roles r where r.role = 'owner'
+      union
+      select tm.manager_id from public.team_members tm
+      join public.roles r on r.user_id = tm.manager_id and r.role = 'manager'
+      where tm.member_id = who
+    ) staff where staff.id <> who;
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists note_shift on public.entries;
+drop trigger if exists note_shift_gone on public.entries;
+create trigger note_shift after insert or update on public.entries
+  for each row when (new.id = 'study-days-off') execute function private.note_shift();
+create trigger note_shift_gone after delete on public.entries
+  for each row when (old.id = 'study-days-off') execute function private.note_shift();
+
+
+-- The shift colours for the signed-in owner (everyone's) or manager (their team's) to confirm, the
+-- waiting ones first; never their own. Only the owner sees email addresses.
+create or replace function public.shifts_to_confirm()
+returns table (person uuid, name text, email text, shift text, status text)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not (private.has_role('owner') or private.has_role('manager')) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  return query
+    select c.person, p.name, case when private.has_role('owner') then u.email::text end,
+      c.shift, c.status
+    from public.shift_colours c
+    join public.profiles p on p.id = c.person
+    join auth.users u on u.id = c.person
+    where c.person <> auth.uid() and private.manages(c.person)
+    order by c.status <> 'waiting', lower(p.name);
+end;
+$$;
+
+-- The owner, or someone's own manager, says whether their shift colour is right. `colour` is the one
+-- they were shown: false when the person has chosen another since.
+create or replace function public.confirm_shift(person uuid, colour text, is_right boolean)
+returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or confirm_shift.person = auth.uid()
+    or not private.manages(confirm_shift.person) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  update public.shift_colours c
+  set status = case when is_right then 'confirmed' else 'declined' end
+  where c.person = confirm_shift.person and c.shift = colour;
+  return found;
+end;
+$$;
+
+-- The people the second-person search lists by name (SK-AS): your mentors and mentees, your
+-- manager or the people you manage, everyone on your own shift colour once both of you are confirmed on
+-- it, and anyone you have found by email before (SK-CJ). The owner is everyone's manager here: they
+-- find everyone, and everyone finds them (F6, owner 23 Dec 2026). Anyone else only by their whole email (below).
+create or replace function public.crew_people()
+returns table (person uuid, name text)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.name from public.profiles p
+  where auth.uid() is not null and p.id <> auth.uid() and (
+    exists (select 1 from public.mentor_links ml
+      where (ml.mentor_id = auth.uid() and ml.mentee_id = p.id)
+         or (ml.mentee_id = auth.uid() and ml.mentor_id = p.id))
+    or exists (select 1 from public.team_members tm
+      where (tm.manager_id = auth.uid() and tm.member_id = p.id)
+         or (tm.member_id = auth.uid() and tm.manager_id = p.id))
+    or exists (select 1 from public.shift_colours mine
+      join public.shift_colours theirs on theirs.shift = mine.shift
+      where mine.person = auth.uid() and mine.status = 'confirmed'
+        and theirs.person = p.id and theirs.status = 'confirmed')
+    or exists (select 1 from public.found_people f
+      where f.finder = auth.uid() and f.person = p.id)
+    or exists (select 1 from public.roles r
+      where r.role = 'owner' and r.user_id in (auth.uid(), p.id)))
+  order by lower(p.name);
+$$;
+
+-- The account with exactly this email (any letter case), other than your own: its id and name. Whoever
+-- is found stays in the finder's list from then on (SK-CJ).
+create or replace function public.crew_person_by_email(address text)
+returns table (person uuid, name text)
+language sql volatile security definer set search_path = '' as $$
+  with one as (
+    select p.id, p.name from auth.users u join public.profiles p on p.id = u.id
+    where auth.uid() is not null and u.id <> auth.uid()
+      and lower(u.email) = lower(trim(address))
+    limit 1
+  ), kept as (
+    insert into public.found_people (finder, person) select auth.uid(), one.id from one
+    on conflict do nothing
+  )
+  select one.id, one.name from one;
+$$;
+
+-- An object with only the fields named, for a part of a shared job.
+create or replace function private.only_fields(item jsonb, fields text[]) returns jsonb
+language sql immutable set search_path = '' as $$
+  select coalesce(jsonb_object_agg(f.key, f.value), '{}') from jsonb_each(
+    case when jsonb_typeof(item) = 'object' then item else '{}' end) f
+  where f.key = any (fields);
+$$;
+
+-- Each part of a shared job's list with only the fields named, in the same order.
+create or replace function private.only_fields_of_each(list jsonb, fields text[]) returns jsonb
+language sql immutable set search_path = '' as $$
+  select coalesce(jsonb_agg(private.only_fields(part.value, fields) order by part.place), '[]')
+  from jsonb_array_elements(case when jsonb_typeof(list) = 'array' then list else '[]' end)
+    with ordinality part (value, place);
+$$;
+
+-- The facts of a shared job, as factsFor in src/linkedJobs.js gives them: when, where, who was there,
+-- who did what and how it went, and the medicines. Never notes, quotes, a debrief, the lesson,
+-- guidelines or what to learn, which are each person's own (SK-CK).
+create or replace function private.job_facts(job jsonb) returns jsonb
+language sql immutable set search_path = '' as $$
+  select case when job is null then null else
+    private.only_fields(job, '{v,type,at,setting}')
+    || jsonb_build_object(
+      'people', private.only_fields_of_each(job -> 'people', '{id,name,from,first}'),
+      'skills', (select coalesce(jsonb_agg(skill.value || '{"complication": ""}' order by skill.place), '[]')
+        from jsonb_array_elements(private.only_fields_of_each(job -> 'skills',
+          '{id,name,level,by,attempts,success,doers,witnesses}')) with ordinality skill (value, place)),
+      'meds', private.only_fields_of_each(job -> 'meds',
+        '{card,medicineId,medicine,indication,guideline}'),
+      'guidelines', '[]'::jsonb)
+    -- An app from before several people could be on a job names the other person here.
+    || case when jsonb_typeof(job -> 'partner') = 'object' then jsonb_build_object('partner',
+      private.only_fields(job -> 'partner', '{id,name,from,first}')) else '{}' end
+  end;
+$$;
+
+-- However a shared job is saved: once added it holds only its facts, both ways, and one that is not
+-- theirs holds nothing (SK-CK).
+create or replace function private.trim_shared_job() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.status = 'added' then
+    new.body := case when new.body = '{}' then new.body else private.job_facts(new.body) end;
+    new.to_body := private.job_facts(new.to_body);
+  elsif new.status = 'declined' then
+    new.body := '{}';
+    new.to_body := null;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists trim_shared_job on public.shared_jobs;
+create trigger trim_shared_job before insert or update on public.shared_jobs
+  for each row execute function private.trim_shared_job();
+
+
+-- Offers your entry's Job to `person`, or brings the offer in line when it is saved again: a
+-- waiting offer takes the new copy; one already added takes its facts only (trim_shared_job), as a new
+-- version to offer them when those changed (SK-BX); a new person gets a new offer; one they said was
+-- not theirs stays empty.
+create or replace function public.share_job(person uuid, entry text, job jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or person is null or person = auth.uid()
+    or not exists (select 1 from public.profiles p where p.id = person) then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  insert into public.shared_jobs as s (from_id, to_id, entry_id, body)
+  values (auth.uid(), person, entry, job)
+  on conflict (from_id, entry_id) do update set
+    body = case when s.status <> 'declined' or s.to_id <> excluded.to_id
+      then excluded.body else s.body end,
+    from_version = case when s.to_id <> excluded.to_id then 0
+      when s.status = 'added' and private.job_facts(s.body) <> private.job_facts(excluded.body)
+        then s.from_version + 1
+      else s.from_version end,
+    to_version = case when s.to_id <> excluded.to_id then 0 else s.to_version end,
+    from_seen = case when s.to_id <> excluded.to_id then 0 else s.from_seen end,
+    to_seen = case when s.to_id <> excluded.to_id then 0 else s.to_seen end,
+    to_body = case when s.to_id <> excluded.to_id then null else s.to_body end,
+    status = case when s.to_id <> excluded.to_id then 'waiting' else s.status end,
+    to_id = excluded.to_id,
+    updated_at = now();
+end;
+$$;
+
+-- Keeps your version of a job someone offered you (SK-BX): when you add it, and whenever you change
+-- it after. `copy` is it as the writer would keep it, so theirs can be compared with it; `is_change`
+-- says it differs from what the writer has, so it is offered to them as a new version.
+create or replace function public.keep_shared_job(job uuid, copy jsonb, is_change boolean)
+returns void
+language sql security definer set search_path = '' as $$
+  update public.shared_jobs s set status = 'added', to_body = copy,
+    to_version = s.to_version + case when is_change
+      and private.job_facts(s.to_body) is distinct from private.job_facts(copy) then 1 else 0 end,
+    updated_at = now()
+  where s.id = job and s.to_id = auth.uid();
+$$;
+
+-- No emails are sent, so a forgotten password is reset by the owner (role 'owner' in roles) on
+-- the manager page. Sets the new password, marks the email as confirmed (so an account made
+-- while "Confirm email" was on can sign in), signs the account out everywhere and forgets its phones, so
+-- none goes on getting its notifications (NT-E): each comes back when it signs in. Returns false
+-- when no account has that email.
+create or replace function public.reset_password(account_email text, new_password text)
+returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  found_id uuid;
+begin
+  if not private.has_role('owner') then
+    raise exception 'Only the owner can reset passwords';
+  end if;
+  if char_length(coalesce(new_password, '')) < 8 then
+    raise exception 'The new password must be at least 8 characters';
+  end if;
+  update auth.users u
+  set encrypted_password = extensions.crypt(new_password, extensions.gen_salt('bf')),
+    email_confirmed_at = coalesce(u.email_confirmed_at, now()),
+    updated_at = now()
+  where lower(u.email) = lower(trim(account_email))
+  returning u.id into found_id;
+  if found_id is null then
+    return false;
+  end if;
+  delete from auth.sessions s where s.user_id = found_id;
+  delete from public.notice_phones n where n.user_id = found_id;
+  delete from public.push_subscriptions s where s.user_id = found_id;
+  return true;
+end;
+$$;
+
+-- False when the sign-in making this request has been ended (signed out, or a password reset): its token
+-- goes on working for up to an hour, which must not register a phone again.
+create or replace function private.is_sign_in_open() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select claim.id is null or exists (select 1 from auth.sessions s where s.id::text = claim.id)
+  from (select nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'session_id' as id) claim;
+$$;
+
+create or replace function public.set_notice_phone(
+  address text, p256dh_key text, auth_key text, kinds text[] default null)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not private.is_sign_in_open() then
+    raise exception 'Not signed in';
+  end if;
+  insert into public.notice_phones as n (endpoint, user_id, p256dh, auth, wants)
+  values (address, auth.uid(), p256dh_key, auth_key, coalesce(kinds, '{jobs,debriefs,declined}'))
+  on conflict (endpoint) do update set
+    user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth,
+    wants = case when kinds is null and n.user_id = excluded.user_id then n.wants
+      else excluded.wants end;
+  delete from public.notice_phones n where n.user_id = auth.uid() and n.endpoint in (
+    select o.endpoint from public.notice_phones o where o.user_id = auth.uid()
+    order by (o.endpoint = address) desc, o.created_at desc offset 10);
+end;
+$$;
+
+-- The switch in Settings a kind of notification belongs to (NT-D). One about a shift colour, which only
+-- the owner and managers get, has none: it comes to any phone with some kind on.
+create or replace function private.notice_switch(notice text) returns text
+language sql immutable set search_path = '' as $$
+  select case when notice in ('job', 'simulation') then 'jobs'
+    when notice in ('debrief', 'mentor_debrief') then 'debriefs'
+    when notice = 'shift' then null else notice end;
+$$;
+
+-- Puts a notification in line for `person`, about something `who` did, if a phone of theirs wants it.
+-- At most 30 an hour come from one person (NT-F); past that the app still shows a dot.
+create or replace function private.add_notice(person uuid, notice text, who uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended('notice ' || who, 0)); -- two at once count each other
+  delete from private.notice_sends n where n.sender = who and n.sent_at < now() - interval '1 hour';
+  if (select count(*) from private.notice_sends n where n.sender = who) >= 30 then
+    return;
+  end if;
+  insert into public.push_notices (to_id, kind, from_name)
+  select person, notice, coalesce((select p.name from public.profiles p where p.id = who), '')
+  where exists (select 1 from public.notice_phones n
+    where n.user_id = person and coalesce(private.notice_switch(notice) = any (n.wants), true));
+  if found then
+    insert into private.notice_sends (sender) values (who);
+    perform private.wake_notice_sender();
+  end if;
+end;
+$$;
+
+-- For the job-notices Edge Function only (its secret key): takes what waits, once, with each phone
+-- to send it to. Anything over a day old is dropped.
+create or replace function public.take_notices()
+returns table (kind text, from_name text, endpoint text, p256dh text, auth text)
+language sql security definer set search_path = '' as $$
+  -- Supabase refuses a delete without a "where" from the API, so this one names every row.
+  with taken as (delete from public.push_notices n where n.id is not null returning n.*)
+  select t.kind, t.from_name, p.endpoint, p.p256dh, p.auth
+  from taken t join public.notice_phones p
+    on p.user_id = t.to_id and coalesce(private.notice_switch(t.kind) = any (p.wants), true)
+  where t.created_at > now() - interval '1 day'
+  order by t.id;
+$$;
+
+-- Everyone who had a colour before this waits too, without a notification for each.
+insert into public.shift_colours (person, shift)
+select e.user_id, private.shift_of(e.user_id) from public.entries e
+where e.id = 'study-days-off' and private.shift_of(e.user_id) in ('green', 'red', 'brown', 'blue')
+on conflict do nothing;
+
+drop trigger if exists limit_found_people on public.found_people;
+create trigger limit_found_people after insert on public.found_people
+  referencing new table as added
+  for each statement execute function private.limit_rows('finder', '1000');
+
+alter table public.shift_colours enable row level security;
+alter table public.found_people enable row level security;
+alter table private.notice_sends enable row level security;
+
+-- Shift colours and the people found by email: read your own, and take someone off your list; only the
+-- functions change them otherwise.
+drop policy if exists "read your shift colour" on public.shift_colours;
+create policy "read your shift colour" on public.shift_colours
+  for select to authenticated using (person = auth.uid());
+drop policy if exists "read who you found" on public.found_people;
+create policy "read who you found" on public.found_people
+  for select to authenticated using (finder = auth.uid());
+drop policy if exists "forget who you found" on public.found_people;
+create policy "forget who you found" on public.found_people
+  for delete to authenticated using (finder = auth.uid());
+
+revoke all on public.shift_colours, public.found_people from anon;
+revoke all on private.notice_sends from public, anon, authenticated;
+revoke insert, update, delete on public.shift_colours from authenticated;
+revoke insert, update on public.found_people from authenticated;
+revoke execute on function public.shifts_to_confirm(), public.confirm_shift(uuid, text, boolean)
+  from public, anon;
+grant execute on function public.shifts_to_confirm(), public.confirm_shift(uuid, text, boolean)
+  to authenticated;
+revoke execute on all functions in schema private from public, anon, authenticated;
+grant execute on function private.has_role(text), private.can_view(uuid) to authenticated;
+
+commit;

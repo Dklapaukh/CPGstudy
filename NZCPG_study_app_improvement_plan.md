@@ -346,7 +346,7 @@ on `dev` (26 Dec 2026). Step 3 is not built and starts a new chat.
 
 ### 8.9 Independent reviews (26 Dec 2026)
 
-Found in the live app; the fixes are being built on `dev`, each with a test that failed first:
+Found in the live app; the fixes are built (SK-CJ, SK-CK, NT-E, NT-F, SEC-H), each with a test that failed first, and wait for the owner:
 
 1. A shared job's later notes, quotes and debrief were still sent after the other person added it, and were in their data download.
 2. "Not mine" kept the job's content.
@@ -362,11 +362,12 @@ The owner's decisions (26 Dec 2026):
 - **The nine unreviewed scenarios:** "I have looked at them and they are fine. No label." Closes 8.4 item 8.
 - **Doses:** accuracy needs no review; "doses come from the guidelines".
 - **Finding people by shift colour:** the owner or a manager confirms someone's colour first (they get a notification); otherwise
-  people are found by their whole email. Finding someone once keeps them in your list, whatever their shift (SK-CI).
+  people are found by their whole email. Finding someone once keeps them in your list, whatever their shift (SK-CJ).
 
 Still open, each for a later chat unless it says otherwise:
 
 - Confirm emails before inviting more people: 8.4 item 58.
+- The guideline reminder's sender has no time limit or list of known push services either; it sends no words.
 - No fault reporting: an error on someone's phone reaches nobody unless they say so.
 - No automatic code security scan: only `npm audit` (packages) and GitHub's secret scanning run.
 - The release and live database rules are only written in `CLAUDE.md`; nothing stops a push to `main` or a change to the live database.
@@ -432,7 +433,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - 8.9: the fixes from the independent reviews, then the private copy and practice restore, before the next release.
 - 8.8: the log form (feature 50), in a new chat. The small changes and the compact Settings (feature 49) wait on `dev` for the owner.
   **Their release first runs `supabase/changes/2026-12-26-2-notice-kinds.sql` on the live database**, with the owner's yes; it is on the
-  test one. The live app before the release works with it.
+  test one. The live app before the release works with it. Then `2026-12-26-3-review-fixes.sql` (undo beside it), the `job-notices` sender, and
+  `2026-12-26-4-clear-leftover-job-text.sql`, all before the app: the new manager page needs them.
 - 8.4 item 52: the repo private (planned 27 Dec 2026).
 - Sign-up emails (8.4 item 58; planned 27 Dec 2026), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft

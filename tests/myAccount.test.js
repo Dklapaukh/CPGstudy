@@ -77,6 +77,16 @@ function answer(path, options) {
     return reply(200, farewells);
   }
   if (path.startsWith('rest/v1/push_subscriptions')) return reply(200, []);
+  if (path.startsWith('rest/v1/shift_colours')) {
+    return reply(200, [{ shift: 'green', status: 'confirmed' }]);
+  }
+  if (path.startsWith('rest/v1/found_people')) return reply(200, [{ person: 'user-tama' }]);
+  if (path === 'rest/v1/rpc/crew_people') {
+    return reply(200, [
+      { person: 'user-tama', name: 'Tama' },
+      { person: 'user-kim', name: 'Kim' },
+    ]);
+  }
   if (path.startsWith('rest/v1/history')) {
     return isHistoryDown
       ? reply(503, null)
@@ -181,6 +191,8 @@ test('Download my data: one page with everything, or none at all', async () => {
     'Adrenaline',
     'Cannulate first time',
     'With Dana (your mentor)',
+    '<b>Shift colour:</b> green, confirmed',
+    '<b>People you found by email:</b> Tama',
     'Patient details are not in this file',
   ]) {
     assert.ok(page.includes(text), `the page has ${text}`);

@@ -70,7 +70,9 @@ function shiftRowHtml(roster) {
   const shifts = FOUR_FOUR_SHIFTS.map((known) => option(known.id, known.name, known.id === shift));
   return `<label class="settings-row"><span>Shift</span>
     <select class="settings-select" id="roster-shift">${option('', 'Choose', !shift)}
-    ${shifts.join('')}</select></label>`;
+    ${shifts.join('')}</select></label>
+    <p class="settings-hint">Your manager or the app’s owner confirms your colour. After that, others
+    confirmed on it can find you by name to log a job with you, and you them.</p>`;
 }
 
 /** The "today is day" drop-down for 3 on, 3 off (1 to 6). */

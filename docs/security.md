@@ -101,3 +101,6 @@ the policy in every page, or the browser blocks it.
   mentoring items, comments, reviews, emails, editors' edits); guideline text comes from the
   repo and is checked by `isValidBlock`. Screens that show typed text keep an escaping test
   (`tests/mentoring.test.js`, `tests/manager.test.js`, `tests/editor.test.js`).
+- SEC-H (owner, 26 Dec 2026): job notifications go only to known push services (`isPushService` in
+  `supabase/functions/job-notices/webPush.js`: Google, Mozilla, Apple, Microsoft); a phone at any other address is
+  forgotten. A browser with another service needs its host added there. The guideline reminder's sender has no such list yet (plan 8.9).

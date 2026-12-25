@@ -22,7 +22,7 @@ import {
   wantedKinds,
   setWantedKinds,
 } from './pushUses.js';
-import { isReminderOnHere } from './reminderState.js';
+import { isReminderOnHere, forgetReminderPhone } from './reminderState.js';
 import { callDatabaseFunction, changeRows } from './supabaseData.js';
 
 export const NOTICE_MESSAGES = {
@@ -119,11 +119,20 @@ export async function switchNoticeKind(kind, isOn) {
   return '';
 }
 
-/** Signing out: this phone no longer gets the account's notifications. Waits a moment at most. */
+/**
+ * Signing out: the database forgets this phone, for these and the reminder. Waits a moment at most. With
+ * no signal it can't, but the phone ends its own notifications all the same (endPushAtSignOut), and the
+ * sender drops an address that has ended.
+ */
 export async function leaveNoticePhone() {
-  if (!areNoticesOn()) return;
+  const forgetPhone = (subscription) =>
+    subscription &&
+    Promise.all([
+      forgetNoticePhone(subscription.endpoint),
+      forgetReminderPhone(subscription.endpoint),
+    ]);
   const leaving = thisBrowserSubscription()
-    .then((subscription) => subscription && forgetNoticePhone(subscription.endpoint))
-    .catch(() => {}); // no signal: the next person to sign in here takes the phone over
+    .then(forgetPhone)
+    .catch(() => {}); // no signal
   await Promise.race([leaving, new Promise((done) => setTimeout(done, LEAVE_WAIT_MS))]);
 }

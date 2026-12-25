@@ -159,6 +159,12 @@ test('people are found by name or whole email, and saving offers each their own 
   await search('#skills-person-search', 'sam@example.nz');
   assert.equal($('[data-action="skills-pick-person"]'), null, 'no linked Sam');
   await tap($('[data-action="skills-find-email"]'), 60);
+  const { crewPeople } = await import('../src/sharedJobsState.js');
+  assert.deepEqual(
+    crewPeople().map(({ name }) => name),
+    ['Kim', 'Sam'],
+    'found once, in the list from then on (SK-CJ)',
+  );
   await tap(withText('[data-action="skills-pick-person"]', 'Sam'));
   assert.ok($('.skills-log-form'), 'back on the form');
   assert.match($('.skills-people').textContent, /Sam/);

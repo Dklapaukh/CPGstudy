@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
 import { SIGNED_IN_BEFORE_KEY } from '../src/constants.js';
 import { copyFor } from '../src/sharedJobs.js';
-import { factsForWriter } from '../src/linkedJobs.js';
+import { factsFor } from '../src/linkedJobs.js';
 
 const ALEX = {
   email: 'alex@example.test',
@@ -46,7 +46,7 @@ const job = (attempts = 1) => ({
 });
 stored['skill-log-a1'] = { s: 'i', n: JSON.stringify(job()), t: 1 };
 /** Alex's job as Dana keeps it, sent back for Alex to compare. */
-const danasVersion = (record) => factsForWriter(copyFor(record, ME, DANA), DANA, ME);
+const danasVersion = (record) => factsFor(copyFor(record, ME, DANA), DANA, ME);
 const link = {
   id: 'link-1',
   entry_id: 'skill-log-a1',
@@ -198,6 +198,26 @@ test('a change can be left; a change here is offered to them', async () => {
   await tap($('[data-action="skills-save"]'));
   assert.match($('.log-saved').textContent, /Dana will be offered your change/);
   await tap($('[data-action="skills-saved-done"]'));
+});
+
+test('a job once added sends only its facts from then on, never what I write (SK-CK)', async () => {
+  const { offerSavedJob } = await import('../src/sharedJobsState.js');
+  const mine = {
+    ...job(),
+    notes: 'private note',
+    lesson: 'private lesson',
+    quotes: [{ text: 'private quote' }],
+    debriefNotes: { plus: 'private debrief' },
+    guidelines: [{ id: 'cpg-3-14', deviated: false, why: 'private why' }],
+    learn: ['cpg-1-9'],
+  };
+  const sam = { id: 'user-sam', name: 'Sam' };
+  const people = [...mine.people, sam];
+  await offerSavedJob({ entryId: 'skill-log-a1', record: { ...mine, people }, before: [] });
+  const sent = Object.fromEntries(callsOf('share_job').map((call) => [call.person, call.job]));
+  assert.doesNotMatch(JSON.stringify(sent[DANA.id]), /private|my note|cpg-/, 'Dana has added it');
+  assert.equal(sent[DANA.id].skills[0].id, 'iv');
+  assert.match(JSON.stringify(sent[sam.id]), /private note/, 'Sam has yet to be asked');
 });
 
 test('a debrief from a mentoring link that went first still arrives in Skills (SK-BY)', async () => {

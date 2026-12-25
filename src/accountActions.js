@@ -73,21 +73,37 @@ const passwordRefusal = (code) => {
 /** Reads everything the database holds about account `me`. Rejects unless all of it could be read. */
 async function readMyData(me) {
   const read = (address) => readAllRows(address, me);
-  const [name, saved, links, items, scenarios, sharedJobs, history, roles, phones, noticePhones] =
-    await Promise.all([
-      loadProfileName(me),
-      loadEntries(0, me),
-      readMentorLinks(),
-      read('mentoring_items?select=*&order=created_at'),
-      read(
-        `custom_scenarios?select=scenario,suggested,status,created_at&author_id=eq.${me}&order=id`,
-      ),
-      read('shared_jobs?select=body,to_body,status,created_at,updated_at&order=created_at'),
-      read(`history?select=entry_id,value,at&user_id=eq.${me}&order=at.desc,row_id`),
-      read('roles?select=role&order=role'),
-      read('push_subscriptions?select=created_at&order=created_at'),
-      read('notice_phones?select=created_at&order=created_at'),
-    ]);
+  const [
+    name,
+    saved,
+    links,
+    items,
+    scenarios,
+    sharedJobs,
+    history,
+    roles,
+    phones,
+    noticePhones,
+    shifts,
+    found,
+    crew,
+  ] = await Promise.all([
+    loadProfileName(me),
+    loadEntries(0, me),
+    readMentorLinks(),
+    read('mentoring_items?select=*&order=created_at'),
+    read(
+      `custom_scenarios?select=scenario,suggested,status,created_at&author_id=eq.${me}&order=id`,
+    ),
+    read('shared_jobs?select=body,to_body,status,created_at,updated_at&order=created_at'),
+    read(`history?select=entry_id,value,at&user_id=eq.${me}&order=at.desc,row_id`),
+    read('roles?select=role&order=role'),
+    read('push_subscriptions?select=created_at&order=created_at'),
+    read('notice_phones?select=created_at&order=created_at'),
+    read('shift_colours?select=shift,status&order=person'),
+    read(`found_people?select=person&finder=eq.${me}&order=person`),
+    callDatabaseFunction('crew_people', {}, me), // the names of those found
+  ]);
   const spaces = links.map((link) => ({
     name: link.name || 'Someone',
     isMentor: link.relation === 'mentee',
@@ -105,6 +121,10 @@ async function readMyData(me) {
     roles: roles.map(({ role }) => role),
     phones,
     noticePhones,
+    shift: shifts.map(({ shift, status }) => `${shift}, ${status}`).join(),
+    foundPeople: found.map(
+      ({ person }) => crew.find((known) => known.person === person)?.name || 'Someone',
+    ),
   };
 }
 

@@ -38,6 +38,7 @@ import { keepBoxesAboveKeyboard } from './aboveKeyboard.js';
 import { keepScreenAwake } from './screenAwake.js';
 import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
+import { endPushIfSignedOut } from './supabaseAuth.js';
 import { loadMentorsOnce } from './mentorEvents.js';
 import { startGetTheApp, openSignupLink } from './getTheApp.js';
 import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
@@ -132,6 +133,7 @@ function startApp() {
   }, BACKGROUND_SYNC_INTERVAL_MS);
 
   recordLoadedContent();
+  endPushIfSignedOut(); // any left by a sign-out that was cut off (NT-E)
   openFirstScreen();
   checkForUpdate();
   registerServiceWorker();

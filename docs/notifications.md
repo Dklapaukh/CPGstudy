@@ -11,8 +11,14 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
   (yours to confirm, or your mentor's), and "Not mine" answers. With the last one off, the phone's row goes.
 - A browser has one push subscription, shared with the guideline reminder. `src/pushUses.js` keeps what
   each account uses it for on this phone, so turning one off never ends the other.
-- `src/noticeState.js` registers the phone as the app opens, signing it up again if the app's public key has changed since (`workingSubscription`). Signing out takes it off.
-- The service worker shows a push with words as it is, and opens Skills; one without is the reminder.
+- `src/noticeState.js` registers the phone as the app opens, signing it up again if the app's public key has changed since (`workingSubscription`). Signing out takes it off (below).
+- The service worker shows a push with words as it is, and opens Skills (the manager page for a shift colour); one without is the reminder.
+- **Every sign-out ends the browser's own subscription** (NT-E, `endPushAtSignOut` in `src/pushSetup.js`), so nothing shows whatever the
+  signal: chosen or forced, from the app or a staff page, or someone else signing in, as all go through `forgetAuthSession` or
+  `saveAuthSession`; and as the app opens with nobody signed in. The next sign-in sets it up again. That stops the reminder on a
+  signed-out phone too.
+
+- **A shift colour to confirm** (SK-CJ) goes to the owner and the person's managers, on any phone with some kind on; it has no switch.
 
 ## In Supabase
 
@@ -21,13 +27,14 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
   from before this feature.
 - Triggers on `shared_jobs` (a new offer, "Not mine") and `mentoring_items` (a mentee's debrief, new or changed
   after it was confirmed; a mentor's new one) put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
-  stops the save.
+  stops the save. At most 30 an hour come from one person (NT-F, `private.notice_sends`); past that the app still shows a dot.
+- `reset_password` forgets the account's phones, for these and the reminder, and `set_notice_phone` refuses a sign-in that has been ended.
 - **The sender** is the Edge Function `job-notices` (`supabase/functions/job-notices/`; deployed with
   verify_jwt off, it checks the secret key itself). `take_notices` gives it each notification once. It logs why a push service refused one, and when its two keys are not a pair. The words are
   encrypted for the one phone (RFC 8291), so Apple, Google and the rest can't read them. It tries a
-  failing push service twice, and forgets phones that have gone. Uses the reminder's `VAPID_PRIVATE_KEY`; the preview has its own pair (`docs/supabase.md`).
+  failing push service twice, for 5 seconds at most each, and forgets phones that have gone. It sends only to known push services (SEC-H). Uses the reminder's `VAPID_PRIVATE_KEY`; the preview has its own pair (`docs/supabase.md`).
 
-Tests: `tests/notices.test.js`, `tests/jobNotices.test.js`, `npm run check:schema`.
+Tests: `tests/notices.test.js`, `tests/signOutPush.test.js`, `tests/jobNotices.test.js`, `npm run check:schema`.
 
 ## Decisions
 
@@ -39,3 +46,7 @@ Tests: `tests/notices.test.js`, `tests/jobNotices.test.js`, `npm run check:schem
   one, not when the mentor confirms or changes one.
 - NT-D (owner, 26 Dec 2026, plan 8.8): "Notifications split by type, a switch each". Claude: kept with each phone in the database, so
   what is off is never sent (`supabase/changes/2026-12-26-2-notice-kinds.sql`); a phone starts with all three.
+- NT-E (owner, 26 Dec 2026): "End the phone's own notifications at every sign-out, and remove registered phones on a password reset." Claude:
+  the browser's subscription itself ends, which needs no signal, and comes back at the next sign-in.
+- NT-F (owner, 26 Dec 2026): "an hourly limit on notifications per sender" and "a 5-second limit". Claude: 30 an hour, enough for a shift's
+  jobs with three others written up at once.

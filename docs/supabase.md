@@ -82,13 +82,15 @@ Every table has row level security on, so each rule below is enforced by the dat
 | `kept_debriefs`   | debriefs of a mentor link just removed, until each person's app has them | your own                                  | the database; you delete yours                                                                            |
 | `notice_phones`   | phones that get notifications about jobs (`docs/notifications.md`)       | your own                                  | `set_notice_phone`; you remove yours                                                                      |
 | `push_notices`    | notifications waiting a moment to be sent                                | nobody                                    | the database and its sender                                                                               |
+| `shift_colours`   | each person's shift colour, and whether it is confirmed (SK-CJ)          | your own                                  | the database from their roster; `confirm_shift`                                                           |
+| `found_people`    | who each person has found by email (SK-CJ)                               | your own                                  | `crew_person_by_email`; you remove yours                                                                  |
 | `mentor_links`    | which mentees each mentor sees                                           | the rows about you                        | made by a code or a manager; either side can remove                                                       |
 | `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`)                    | the two people (mentor notes: the mentor) | the two people; removed with the link                                                                     |
 | `edits`           | editors' question and scenario changes                                   | anyone                                    | editors                                                                                                   |
 
 The app can call only these functions, each checking who is asking: `viewer_entries`,
 `new_mentor_code`, `add_mentor`, `assign_mentor`, `unassign_mentor`, `my_mentor_links`,
-`team_mentor_links`, `add_mentee_run`, `add_to_learn`, and for the `owner` role only `reset_password`,
+`team_mentor_links`, `add_mentee_run`, `add_to_learn`, `shifts_to_confirm` and `confirm_shift` (a manager for their team, the owner for anyone), and for the `owner` role only `reset_password`,
 `owner_people`, `set_role`, `set_team_member`, `all_mentor_links` and `delete_account`
 (`assign_mentor` and `unassign_mentor` also let the owner link any two people, MV-N);
 `recommend_scenario` and `add_to_learn` also serve a person's manager or the owner (MV-S). The

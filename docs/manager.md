@@ -49,8 +49,9 @@ It uses the same guideline data and Supabase account as the study app and is pub
   the owner sees everyone (MV-P). On a phone each person is a card (MV-Q). A new account
   is in nobody's team until the owner adds a row (`docs/supabase.md`, "Giving someone a role").
 
-**Teams by shift colour** (SK-AS, 21 Dec 2026): the Skills log's second-person search lists everyone
-on your own 4 on, 4 off colour by itself (`crew_people`, from Study days off), with no rows to keep.
+**Shift colours** (SK-CJ, 26 Dec 2026): a section of its own (`#shifts`, where its notification opens) lists each person's 4 on, 4 off colour
+with Confirm and Not right, those waiting first; Take back undoes a Confirm (`shifts_to_confirm`, `confirm_shift`). A manager sees their
+team's, the owner everyone's with email addresses. People confirmed on one colour find each other in the Skills log's search (`crew_people`).
 Rows in `team_members` only say who manages whom. The owner manages everyone until managers are
 added: every account so far has a row under the owner, and a new account in nobody's team counts
 as the owner's in that search. To hand a team over, tick "In the team of" the new manager on each

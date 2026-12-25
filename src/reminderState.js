@@ -60,6 +60,16 @@ const savePushSubscription = (subscription) =>
     state.trackerKey,
   );
 
+/** Has the database forget a phone's subscription for the reminder. */
+export const forgetReminderPhone = (endpoint) =>
+  changeRows(
+    `push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`,
+    'DELETE',
+    undefined,
+    false,
+    state.trackerKey,
+  );
+
 /**
  * Looks at whether this phone can really be sent the reminder, and sends its subscription again in
  * case the database lost it (GD-46). Calls `redraw` when the answer changed.
@@ -125,10 +135,7 @@ export async function turnReminderOff() {
   try {
     // Jobs and debriefs (feature 41) may still need the phone's subscription.
     const endpoint = await stopUsingPush(PUSH_USE.REMINDER, areNoticesOn());
-    if (endpoint) {
-      const path = `push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`;
-      await changeRows(path, 'DELETE', undefined, false, state.trackerKey);
-    }
+    if (endpoint) await forgetReminderPhone(endpoint);
     isLastPhone = !(await hasOtherPhones());
   } catch (error) {
     // Off for the account then, so the sender skips it; a stale row does no harm.
