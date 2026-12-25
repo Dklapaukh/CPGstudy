@@ -14,6 +14,7 @@ import { guidelineById } from '../guidelines.js';
 import { SORT_GROUP_SIZES } from '../sortQuiz.js';
 import { nextUnplacedIndex, sortStartGuidelines } from '../sortQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
+import { ACTIVITY } from '../activitySettings.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { carryOnHtml } from './carryOnView.js';
 import { endQuestionHtml } from './endQuestion.js';
@@ -186,9 +187,10 @@ export function renderSortQuizScreen() {
   // Back closes the guideline picker first, as the phone's Back does.
   const endAction = state.sortPicking ? 'sort-change-cancel' : 'sort-end';
   const topBar = activityTopBarHtml(
+    ACTIVITY.PICK_GUIDELINE,
     family,
-    isRunning ? endAction : '',
     activitiesBackLinkHtml(family),
+    isRunning ? endAction : '',
   );
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} sort-quiz-screen${marks}"><h1 class="quiz-title">Pick the guideline</h1>

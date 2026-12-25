@@ -49,9 +49,9 @@ function namesById() {
 
 const entryId = (medicineId) => MEDICINE_TEST_ENTRY_PREFIX + medicineId;
 
-/** The best score of a medicine at the chosen practice level: { best, at }, or null. */
-export const bestTestScore = (medicineId) =>
-  savedBestScore(entryId(medicineId), getQuizSettings().practiceLevel);
+/** The best score of a medicine at `level` (by default the chosen one): { best, at }, or null. */
+export const bestTestScore = (medicineId, level = getQuizSettings().practiceLevel) =>
+  savedBestScore(entryId(medicineId), level);
 
 /* ---------- The test ---------- */
 
@@ -79,12 +79,13 @@ export function medicineTestOptions(medicineId) {
 /**
  * Starts the test of one medicine, at the chosen practice level or at the level given (a
  * practice level, or ALL_PRACTICE_LEVELS for every card, MT-I, MT-J). state.medicineTest
- * becomes { medicineId, name, level, levelKey, questions, index, ticked (option indexes),
+ * becomes { medicineId, name, level, isOwnLevel (it was the chosen one), levelKey, questions, index, ticked (option indexes),
  * picked (option index or null), checked, score, finished, isNewBest }.
  */
 export function startMedicineTest(medicineId, random = Math.random, level = undefined) {
   const guideline = guidelineById(medicineId);
-  const chosen = level === undefined ? getQuizSettings().practiceLevel : level;
+  const ownLevel = getQuizSettings().practiceLevel;
+  const chosen = level === undefined ? ownLevel : level;
   const testCards = ofMedicine(
     level === undefined ? studyCards() : cardsAtLevel(level),
     medicineId,
@@ -99,6 +100,7 @@ export function startMedicineTest(medicineId, random = Math.random, level = unde
     medicineId,
     name: guideline.t,
     level: chosen,
+    isOwnLevel: chosen === ownLevel,
     levelKey: bestScoreKey(chosen),
     questions,
     index: 0,
@@ -160,6 +162,16 @@ export function nextTestQuestion() {
     recordQuizFinished();
     recordGuidelineOfDayDone(test.medicineId, percent); // a medicine of the day is done (GD-37)
   }
+}
+
+/**
+ * The test again: at the level chosen now, which may have changed since (SR-J), or at the same
+ * other level when that one was picked for it (MT-J). `level` is a level button's, or undefined.
+ */
+export function repeatMedicineTest(level) {
+  const { medicineId, isOwnLevel, level: lastLevel } = state.medicineTest;
+  const sameLevel = isOwnLevel ? undefined : lastLevel;
+  startMedicineTest(medicineId, Math.random, level === undefined ? sameLevel : level);
 }
 
 /** Leaves the test. */

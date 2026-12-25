@@ -41,6 +41,19 @@
   starts with the first 70 characters of the point, or more when another point of the guideline
   starts the same way (`src/comments.js`).
 
+## The settings sheet in every activity (SR-I, SR-J)
+
+- A cog at the right of an activity's top bar, before, during and after a round (`activityTopBarHtml` in `src/views/tabBar.js`), slides
+  a sheet up from the foot of the screen (`src/views/activitySheet.js`, a `dialog` outside `#app`). Not on Activities home.
+- It holds Text size, Theme and Font, then under the activity's name the study settings it uses (`src/activitySettings.js`). Medicines
+  quiz: ATP, Answer by, daily amounts. Medicine test and Draw up the dose: ATP. Guideline quiz, Pick the guideline and Verbal
+  scenarios: none. The rows and what they save are shared with Settings (`src/views/settingsRows.js`).
+- Done, a tap outside, Escape and the phone's Back close it (a layer, `src/screenTrail.js`); the focus returns to the cog.
+- Theme, size and font never redraw the screen, so typing in a Finish form stays. A study setting redraws only a start or finish
+  screen, and a Medicines quiz card not yet turned over when Answer by changes.
+- A round keeps the ATP it began with to the end of its finish screen: `state.quiz.level`, `state.medicineTest.level` and `isOwnLevel`,
+  `state.drawUp.levelKey`, kept rounds too. "Test again", "Another round" and "Due next" follow the ATP now.
+
 ## Related guidelines and Learn next
 
 - `content/related.js` is built, not edited. To change a link, add a pair to `add` or `remove`
@@ -262,3 +275,8 @@ UX review Phase 4 (items 9 to 11), owner, 13 Dec 2026:
 - SR-I (feature 45, owner, 25 Dec 2026, "1a", from three pictures): the cog in every activity opens "a sheet from the bottom with text
   size, theme, font and only the study settings that activity uses; a change of ATP applies from the next round". Rejected: a small
   panel under the cog; the full Settings screen.
+- SR-J (Claude, 25 Dec 2026, choices SR-I left open): Done is at the foot of the sheet, in reach of a thumb. The cog is on Write your own
+  too. While a round runs a line says "Applies from your next session" (test, round) under ATP and the daily amounts, and "Applies
+  from the next card" under Answer by once a card is turned over, which keeps its ratings. A round's title and best stay at its own
+  ATP; the buttons for the next round use the ATP now, and "Another round" goes when that ATP has none of its doses. A test at another
+  level shows that level's best (it showed the chosen ATP's). The top bar is 48 px high before, during and after a round.

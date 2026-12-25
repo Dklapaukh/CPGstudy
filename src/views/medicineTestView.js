@@ -17,6 +17,7 @@ import { TEST_KIND, isRightAnswer, answeredPage } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore, medicineTestOptions } from '../medicineTestState.js';
 import { levelsLabel } from '../practiceLevels.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
+import { ACTIVITY } from '../activitySettings.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { carryOnHtml } from './carryOnView.js';
@@ -151,7 +152,7 @@ function questionHtml(question, test) {
 
 /** The best score line at the end of a test, marking a new best. */
 function bestLineHtml(test) {
-  const saved = bestTestScore(test.medicineId);
+  const saved = bestTestScore(test.medicineId, test.level);
   if (!saved) return '';
   const isNew = test.isNewBest ? ' · new best' : '';
   return `<p class="quiz-totals">Best: ${saved.best}% (${formatUpdatedDate(saved.at)})${isNew}</p>`;
@@ -169,13 +170,11 @@ function finishedHtml(test) {
 }
 
 /**
- * The medicine's name, with the level tested when it is not the chosen one (MT-I, MT-J):
- * "Adrenaline, ICP" or "Adrenaline, all levels".
+ * The medicine's name, with the level tested when it was not the chosen one as the test began
+ * (MT-I, MT-J): "Adrenaline, ICP" or "Adrenaline, all levels".
  */
 const testTitle = (test) =>
-  test.level === getQuizSettings().practiceLevel
-    ? test.name
-    : `${test.name}, ${test.level || 'all levels'}`;
+  test.isOwnLevel ? test.name : `${test.name}, ${test.level || 'all levels'}`;
 
 /**
  * One button per test a medicine offers (MT-J), each with its levels and card count, e.g.
@@ -207,12 +206,13 @@ function finishedActionsHtml() {
   const test = state.medicineTest;
   const offer = medicineTestOptions(test.medicineId);
   if (offer) {
-    // The level was chosen at the start, so it is offered again (MT-J).
+    // The level was chosen at the start, so it is offered again (MT-J); one's own is the one now.
+    const mainLevel = test.isOwnLevel ? getQuizSettings().practiceLevel : test.level;
     const back = place
       ? guidelineLinkHtml(place, 'quiz-start-button', 'Back to the guideline')
       : '';
     return `${back}<p class="test-again-label">Test again</p>
-      ${testOptionButtonsHtml(offer.options, 'test-again', place ? null : test.level)}`;
+      ${testOptionButtonsHtml(offer.options, 'test-again', place ? null : mainLevel)}`;
   }
   if (!place) {
     return '<button class="quiz-start-button" type="button" data-action="test-again">Test again</button>';
@@ -256,9 +256,10 @@ export function renderMedicineTestScreen() {
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const topBar = activityTopBarHtml(
+    ACTIVITY.MEDICINE_TEST,
     ACTIVITY_FAMILY.MEDICINES,
-    isRunning ? 'test-end' : '',
     backLinkHtml(),
+    isRunning ? 'test-end' : '',
   );
   const line = question && test.checked ? lineSheetHtml(answeredPage(question, test.ticked)) : '';
   app.innerHTML = `${topBar}

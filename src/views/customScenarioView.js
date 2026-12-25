@@ -11,6 +11,7 @@ import { escapeHtml } from '../logic.js';
 import { SCENARIOS_HASH, ACTIVITY_FAMILY } from '../constants.js';
 import { myCustomScenario, customScenarioById } from '../customScenarios.js';
 import { draftFieldsHtml, draftErrorText } from './scenarioDraftForm.js';
+import { scenarioTopBarHtml } from './tabBar.js';
 
 const app = document.getElementById('app');
 
@@ -38,7 +39,7 @@ export function renderWriteScenario() {
   const warning = errorText
     ? `<div class="warning-message" role="alert">${escapeHtml(errorText)}</div>`
     : '';
-  app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Verbal scenarios</a>
+  app.innerHTML = `${scenarioTopBarHtml()}
     <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">
     <h1 class="quiz-title">Write your own</h1>
     <p class="scenario-intro">Write a verbal scenario to run now, on the form the editors use. Every

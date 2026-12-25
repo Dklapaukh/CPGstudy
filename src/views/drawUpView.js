@@ -25,6 +25,7 @@ import {
   levelDoses,
   drawUpMedicines,
   bestDrawUpScore,
+  dosesOfKind,
   currentDrawUpQuestion,
   isChoosingPreparation,
   isRightAmount,
@@ -37,6 +38,7 @@ import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
 import { drawUpPlaceText } from '../roundKinds.js';
 import { drawUpHasAnswers } from '../endCheck.js';
+import { ACTIVITY } from '../activitySettings.js';
 import { ACTIVITY_FAMILY, DRAW_UP_MIXED } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -202,17 +204,19 @@ function missedHtml(round) {
 /** The score of the first tries as a ring, the best, what was missed and another round (DU-D). */
 function finishedHtml(round) {
   const percent = Math.round((round.score / round.total) * PERCENT);
-  const saved = bestDrawUpScore(round.kind);
+  const saved = bestDrawUpScore(round.kind, round.levelKey);
   const best = saved
     ? `<p class="quiz-totals">Best: ${saved.best}% (${formatUpdatedDate(saved.at)})${
         round.isNewBest ? ' · new best' : ''
       }</p>`
     : '';
+  // The ATP may have changed since (SR-J) to one that gives none of this medicine's doses.
+  const again = dosesOfKind(round.kind).length ? buttonHtml('draw-up-again', 'Another round') : '';
   return `<div class="score-ring" role="img" aria-label="Score ${percent}%"
       style="--score-target:${percent}"></div>
     <p class="quiz-finished" role="status">${escapeHtml(round.title)}: ${round.score} of ${round.total} right first
       time (${percent}%)</p>${best}${missedHtml(round)}
-    ${buttonHtml('draw-up-again', 'Another round')}
+    ${again}
     ${buttonHtml('draw-up-end', 'Choose another', 'quiz-end-button')}`;
 }
 
@@ -234,7 +238,13 @@ export function renderDrawUpScreen() {
     );
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const family = ACTIVITY_FAMILY.MEDICINES;
-  app.innerHTML = `${activityTopBarHtml(family, isRunning ? 'draw-up-end' : '', activitiesBackLinkHtml(family))}
+  const topBar = activityTopBarHtml(
+    ACTIVITY.DRAW_UP,
+    family,
+    activitiesBackLinkHtml(family),
+    isRunning ? 'draw-up-end' : '',
+  );
+  app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${family} draw-up-screen${marks}"><h1 class="quiz-title">Draw up the dose</h1>
     <span class="sync-status"></span>${body}${end}${studyOnlyHtml()}</div>${activityTabBarHtml(isRunning)}`;
 }

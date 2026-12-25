@@ -55,7 +55,7 @@ import {
   TAB,
 } from '../constants.js';
 import { scenarioBodyHtml, scenarioRowHtml, scenarioHref, foldHtml } from './scenarioMarkup.js';
-import { activitiesBackLinkHtml, activityTabBarHtml } from './tabBar.js';
+import { scenarioTopBarHtml, activityTabBarHtml } from './tabBar.js';
 
 const app = document.getElementById('app');
 const shownScenarios = liveScenarios(scenarios, scenarioEdits);
@@ -193,7 +193,7 @@ export function renderScenarioList() {
   const doneFold = done.length
     ? foldHtml(`Done (${done.length})`, done.map(rowHtml).join(''), false)
     : '';
-  app.innerHTML = `${activitiesBackLinkHtml(ACTIVITY_FAMILY.SCENARIOS)}
+  app.innerHTML = `${scenarioTopBarHtml(true)}
     <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}"><h1 class="quiz-title">Verbal scenarios</h1>
     <p class="scenario-intro">Jobs talked through: openings for a mentor to run. Pick your level, run the two up next,
     and finish each one to unlock the next.</p>
@@ -544,7 +544,7 @@ export function renderScenario(scenario) {
   if (state.scenarioDebriefId === scenario.id) finish = debriefFormHtml(scenario);
   else if (justSaved) finish = whatNextHtml(scenario, logged);
   addMenteesOnceRead(scenario);
-  app.innerHTML = `<a class="back-link family--${ACTIVITY_FAMILY.SCENARIOS}" href="#${SCENARIOS_HASH}">‹ Verbal scenarios</a>
+  app.innerHTML = `${scenarioTopBarHtml()}
     <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}">${customScenarioCardHtml(scenario)}${scenarioBodyHtml(scenario)}
     ${debriefsHtml(scenario)}${finish}
     <p class="scenario-queue-message" id="scenario-queue-message" role="status">${

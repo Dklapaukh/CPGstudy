@@ -145,6 +145,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   table.
 - The screen stays awake while a scenario or its Finish form is open, until 30 minutes without a touch, and sleeps as usual everywhere
   else (SC-Z, `tests/screenAwake.test.js`). By hand on a phone: an iPhone and an Android.
+- The cog in every activity (SR-I, SR-J, `tests/activitySheet.test.js`) opens a sheet with text size, theme, font and that activity's
+  study settings; Done, a tap outside, Escape and Back close it. No answer, tick, drawn dose or typing is lost; a new ATP applies from
+  the next round, and Answer by from the next card once one is turned over. By hand on a phone: an iPhone and an Android.
 - Streak: the first finished activity of the day (any quiz, or a scenario run) shows the
   celebration and lights the rat; later ones do not; Settings > Data shows the streak, study
   days and stats (`tests/streak.test.js` for the sums).

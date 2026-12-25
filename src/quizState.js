@@ -81,27 +81,27 @@ export function practiceLevelAccess() {
 /** The practice levels a learner can choose, in table order, e.g. ['EMT', 'Paramedic', …]. */
 export const practiceLevels = () => practiceLevelAccess().levels;
 
-/** The cards one practice level studies, or every card for ALL_PRACTICE_LEVELS (MT-J). */
-export const cardsAtLevel = (level) =>
-  level === ALL_PRACTICE_LEVELS
-    ? quizCards()
-    : cardsForLevel(quizCards(), level, practiceLevelAccess());
+// The cards of each practice level asked for, so they are not filtered again on each draw.
+const cachedLevels = new Map();
 
-// The cards of the last practice level asked for, so they are not filtered again on each draw.
-let cachedStudy = { level: null, cards: [] };
+/** The cards one practice level studies, or every card for ALL_PRACTICE_LEVELS (MT-J). */
+export function cardsAtLevel(level) {
+  if (level === ALL_PRACTICE_LEVELS) return quizCards();
+  if (!cachedLevels.has(level)) {
+    cachedLevels.set(level, cardsForLevel(quizCards(), level, practiceLevelAccess()));
+  }
+  return cachedLevels.get(level);
+}
 
 /**
  * The cards the chosen practice level studies (all cards when none is chosen): only medicines
  * the level may give, and only dose cards with a line it may give (feature 11).
  */
-export function studyCards() {
-  const level = getQuizSettings().practiceLevel;
-  if (level === ALL_PRACTICE_LEVELS) return quizCards();
-  if (cachedStudy.level !== level) {
-    cachedStudy = { level, cards: cardsForLevel(quizCards(), level, practiceLevelAccess()) };
-  }
-  return cachedStudy.cards;
-}
+export const studyCards = () => cardsAtLevel(getQuizSettings().practiceLevel);
+
+/** The cards of the session under way: at the level it began with, whatever is chosen since (SR-J). */
+const sessionCards = () =>
+  cardsAtLevel(state.quiz.level === undefined ? getQuizSettings().practiceLevel : state.quiz.level);
 
 /** Today as a local day number. */
 export const today = () => dayNumber(Date.now(), new Date().getTimezoneOffset());
@@ -180,19 +180,20 @@ export function saveQuizSetting(name, value) {
 export const currentStudyPlan = () =>
   studyPlan(studyCards(), allSchedules(), today(), getQuizSettings());
 
-/** Mastery per medicine at the chosen practice level (see medicineMastery in quizProgress.js). */
-export const currentMastery = () =>
-  medicineMastery(studyCards(), allSchedules(), QUIZ_MASTERED_INTERVAL_DAYS);
+/** Mastery per medicine of `cards`, by default the chosen practice level's (quizProgress.js). */
+export const currentMastery = (cards = studyCards()) =>
+  medicineMastery(cards, allSchedules(), QUIZ_MASTERED_INTERVAL_DAYS);
 
 /**
  * Starts a study session: due cards first, then today's new medicines' cards.
- * size: the session's cards, for the progress bar (done = size minus cards left); ratings: the
- * answers by rating and masteryAtStart: mastery per medicine, both for the finish screen.
+ * level: the practice level it keeps to its end; size: the session's cards, for the progress bar
+ * (done = size minus cards left); ratings: the answers by rating and masteryAtStart: mastery per medicine, both for the finish screen.
  */
 export function startSession() {
   const plan = currentStudyPlan();
   const queue = [...plan.dueIds, ...plan.newIds];
   state.quiz = {
+    level: getQuizSettings().practiceLevel,
     queue,
     size: queue.length,
     revealed: false,
@@ -209,10 +210,14 @@ function turnFaceDown() {
   state.quiz.sureness = 0;
 }
 
-/** Shows the current card's answer, after how sure you said you were (a level of pushAnswer.js). */
-export function revealAnswer(sureness) {
+/**
+ * Shows the current card's answer, after how sure you said you were (a level of pushAnswer.js).
+ * `isByMoving` is kept for the card: a new "Answer by" does not change one already answered (SR-J).
+ */
+export function revealAnswer(sureness, isByMoving) {
   if (!state.quiz || state.quiz.revealed) return;
   state.quiz.revealed = true;
+  state.quiz.isByMoving = isByMoving;
   state.quiz.sureness = sureness;
 }
 
@@ -228,10 +233,11 @@ export const sessionFinished = () =>
 
 /**
  * What the finish screen of a study session shows: { cards, ratings, newlyMastered,
- * completedIds, next } (next from nextStudy; masteryGained gives the rest).
+ * completedIds, next } (masteryGained, at the session's level). `next`, from nextStudy, is about the
+ * sessions to come, so it follows the settings as they are now.
  */
 export function finishedSession() {
-  const gained = masteryGained(state.quiz.masteryAtStart || [], currentMastery());
+  const gained = masteryGained(state.quiz.masteryAtStart || [], currentMastery(sessionCards()));
   const next = nextStudy(studyCards(), allSchedules(), today(), getQuizSettings());
   return { cards: state.quiz.size, ratings: state.quiz.ratings, ...gained, next };
 }
@@ -269,6 +275,7 @@ export function startPractice(medicineId) {
     .map((card) => card.id);
   if (queue.length === 0) return;
   state.quiz = {
+    level: getQuizSettings().practiceLevel,
     queue,
     size: queue.length,
     revealed: false,
@@ -309,14 +316,13 @@ export function endSessionEarly() {
 }
 
 /**
- * The card at the front of the session as the chosen practice level sees it, or null when the
- * session is over. A card that left the level mid-session (the level was changed on another
- * phone) is still shown, whole.
+ * The card at the front of the session as the level it began with sees it, or null when the
+ * session is over.
  */
 export function currentCard() {
   if (!state.quiz || state.quiz.queue.length === 0) return null;
   const isCurrent = (card) => card.id === state.quiz.queue[0];
-  return studyCards().find(isCurrent) || quizCards().find(isCurrent) || null;
+  return sessionCards().find(isCurrent) || quizCards().find(isCurrent) || null;
 }
 
 /** The schedule the current card would get with each rating, by rating. */

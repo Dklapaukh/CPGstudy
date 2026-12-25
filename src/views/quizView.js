@@ -31,6 +31,7 @@ import { cardPromptHtml, turnedCardHtml } from './quizMarkup.js';
 import { landPadHtml, pushedLandHtml, surenessButtonsHtml, saidHtml } from './pushPad.js';
 import { surenessOf } from '../pushAnswer.js';
 import { answersByMoving, getAnswerBy, ANSWER_BY_CHOICES } from '../answerBy.js';
+import { ACTIVITY } from '../activitySettings.js';
 import {
   RATING,
   ALL_PRACTICE_LEVELS,
@@ -74,21 +75,26 @@ function dailyAmountRowHtml({ name, id, label }, settings, attribute) {
       ${attribute}="${name}">${options}</select></label>`;
 }
 
-/** The Medicines quiz's daily amounts as Settings rows (UR-B). */
-export const dailyAmountRowsHtml = (settings, attribute = 'data-quiz-setting') =>
-  DAILY_AMOUNTS.map((amount) => dailyAmountRowHtml(amount, settings, attribute)).join('');
+/** The Medicines quiz's daily amounts as Settings rows (UR-B); `idPrefix` tells a second copy apart. */
+export const dailyAmountRowsHtml = (settings, attribute = 'data-quiz-setting', idPrefix = '') =>
+  DAILY_AMOUNTS.map((amount) =>
+    dailyAmountRowHtml({ ...amount, id: idPrefix + amount.id }, settings, attribute),
+  ).join('');
 
-/** "Answer by: Moving or Tapping" (DD-K) as a Settings row; `action` is its buttons' data-action. */
-export function answerByRowHtml(action = '') {
+/**
+ * "Answer by: Moving or Tapping" (DD-K) as a Settings row; `action` is its buttons' data-action and
+ * `idPrefix` tells a second copy on the page apart.
+ */
+export function answerByRowHtml(action = '', idPrefix = '') {
   const current = getAnswerBy();
   const buttons = Object.entries(ANSWER_BY_CHOICES).map(
     ([value, text]) => `<button class="settings-choice" type="button" data-answer-by="${value}"
       ${action ? `data-action="${action}"` : ''} aria-pressed="${value === current}">${text}</button>`,
   );
-  return `<div><div class="settings-row"><span id="answer-by-label">Answer by</span>
-    <div class="settings-choices" role="group" aria-labelledby="answer-by-label"
-      aria-describedby="answer-by-hint">${buttons.join('')}</div></div>
-    <p class="settings-hint" id="answer-by-hint">For the Medicines quiz. Moving: drag the mountain up to say how
+  return `<div><div class="settings-row"><span id="${idPrefix}answer-by-label">Answer by</span>
+    <div class="settings-choices" role="group" aria-labelledby="${idPrefix}answer-by-label"
+      aria-describedby="${idPrefix}answer-by-hint">${buttons.join('')}</div></div>
+    <p class="settings-hint" id="${idPrefix}answer-by-hint">For the Medicines quiz. Moving: drag the mountain up to say how
       sure you are, then Missed it or Got it. Tapping: tap how sure you are, then Again, Hard, Good or
       Easy.</p></div>`;
 }
@@ -284,8 +290,7 @@ const surenessQuestionHtml = () => `<div class="sure-question" role="group"
  * Missed it and Got it; by tapping, the usual ratings (DD-Z).
  */
 function answeredHtml(card, practising, arrival) {
-  const { sureness } = state.quiz;
-  const isMoving = answersByMoving();
+  const { sureness, isByMoving: isMoving } = state.quiz; // as this card was answered (SR-J)
   const ratings = practising ? practiceButtonsHtml() : ratingButtonsHtml(card);
   return `${isMoving ? pushedLandHtml(sureness) : saidHtml(sureness)}<div class="rating-buttons${
     isMoving || practising ? ' rating-buttons--practice' : ''
@@ -403,7 +408,12 @@ export function renderQuizScreen() {
       }</button>`
     : '';
   const family = ACTIVITY_FAMILY.MEDICINES;
-  const topBar = activityTopBarHtml(family, card ? 'quiz-end' : '', activitiesBackLinkHtml(family));
+  const topBar = activityTopBarHtml(
+    ACTIVITY.MEDICINES_QUIZ,
+    family,
+    activitiesBackLinkHtml(family),
+    card ? 'quiz-end' : '',
+  );
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES}"><h1 class="quiz-title">Medicines quiz</h1>
     <span class="sync-status"></span>${body()}${end}${studyOnlyHtml()}</div>${activityTabBarHtml(Boolean(card))}`;

@@ -126,7 +126,8 @@ Owner, 23 Dec 2026:
   leave at once; Back on the Medicines quiz's finish screen leaves it.
 - NV-U (owner's phone tests, 25 Dec 2026: "you should have to hit end quiz"): once "End now?" shows, pressing Back again, at the top or the
   phone's, leaves it asking; only its End ends the round. Replaces "pressing again ends it" for Back in all four rounds that ask.
-  Owner, 25 Dec 2026, from `docs/activity-differences.md` (feature 46):
+
+Owner, 25 Dec 2026, from `docs/activity-differences.md` (feature 46):
 
 - NV-X (items 1 to 4, "3a"): Next and End sit in one bar fixed at the foot of every activity. From three pictures, "1b", two rows: the top
   line says where you are, then "Right" or "Not quite" once answered, with End as a small word on the right; the main button, or the Medicines

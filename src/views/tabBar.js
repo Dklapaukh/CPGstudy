@@ -2,10 +2,11 @@
  * The app's top bar (title, streak rat, Settings) on the tab homes, and the bottom tab bar
  * (Guidelines · Activities · Skills · Mentoring; Skills since feature 30, Mentoring for everyone
  * since MS-AF) on the screens that show it (docs/navigation.md, NV-A, NV-J).
- * Depends on constants.js, streakView.js and mentorEvents.js.
+ * Depends on constants.js, activitySettings.js, streakView.js and mentorEvents.js.
  */
 import { streakButtonHtml } from './streakView.js';
 import { hasMentoringNews } from '../mentorEvents.js';
+import { ACTIVITY } from '../activitySettings.js';
 import {
   APP_NAME,
   TAB,
@@ -13,6 +14,8 @@ import {
   SKILLS_HASH,
   MENTORING_HASH,
   SETTINGS_HASH,
+  SCENARIOS_HASH,
+  ACTIVITY_FAMILY,
 } from '../constants.js';
 
 // A standard cog for the Settings button at the right of the top bar.
@@ -125,13 +128,26 @@ export const activitiesBackLinkHtml = (family) =>
 /**
  * The coloured bar at the top of an activity: its back link (`linkHtml`), or while a round, test
  * or session is running a Back button that does what End does (`endAction`, '' when none is
- * running), so it asks first in the same way (NV-T).
+ * running), so it asks first in the same way (NV-T). At its right the cog opens the settings of
+ * `activity`, one of ACTIVITY (SR-I, activitySheet.js).
  */
-export const activityTopBarHtml = (family, endAction, linkHtml) =>
-  endAction
+export function activityTopBarHtml(activity, family, linkHtml, endAction = '') {
+  const back = endAction
     ? `<button class="back-link back-link--button back-link--running family--${family}" type="button"
         data-action="${endAction}">‹ Back</button>`
     : linkHtml;
+  return `<div class="activity-bar family--${family}">${back}<button class="activity-cog"
+    type="button" data-activity-settings="${activity}" aria-haspopup="dialog"
+    aria-label="Settings for this activity" title="Settings for this activity">${COG_ICON}</button></div>`;
+}
+
+/** The top bar of the Verbal scenarios screens: the list's leads to Activities, the others' to it. */
+export function scenarioTopBarHtml(isList = false) {
+  const family = ACTIVITY_FAMILY.SCENARIOS;
+  const listLink = `<a class="back-link family--${family}" href="#${SCENARIOS_HASH}">‹ Verbal scenarios</a>`;
+  const link = isList ? activitiesBackLinkHtml(family) : listLink;
+  return activityTopBarHtml(ACTIVITY.SCENARIOS, family, link);
+}
 
 /**
  * The tab bar under an activity's screen, or nothing while a round, test or scenario is

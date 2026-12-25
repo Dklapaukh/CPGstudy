@@ -8,14 +8,13 @@
  * the staff pages for those with a role; the account or tracker, with the roster, last. Its Data tab (#stats)
  * shows the study stats (dataView.js); the roster group is in daysOffView.js.
  * The listeners are attached here, so this file is self-contained. Depends on state.js,
- * settingsState.js, theme.js, answerBy.js, logic.js, dataView.js, daysOffView.js, reminderView.js,
+ * settingsState.js, theme.js, settingsRows.js, logic.js, dataView.js, daysOffView.js, reminderView.js,
  * mentorEvents.js, accountGroupView.js, supabaseAuth.js,
  * staffLinks.js and constants.js.
  */
 import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
-import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
-import { saveAnswerBy } from '../answerBy.js';
+import { APPEARANCE } from '../theme.js';
 import { escapeHtml, initialsOf, plural } from '../logic.js';
 import { patientCount } from '../skillsLogState.js';
 import { aiNoticeHtml, privacyLinkHtml } from './templates.js';
@@ -31,8 +30,9 @@ import { accountGroupsHtml, deleteMentoringText } from './accountGroupView.js';
 import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
 import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
-import { getQuizSettings, saveQuizSetting } from '../quizState.js';
-import { practiceLevelOptionsHtml, dailyAmountRowsHtml, answerByRowHtml } from './quizView.js';
+import { getQuizSettings } from '../quizState.js';
+import { dailyAmountRowsHtml, answerByRowHtml } from './quizView.js';
+import { appearanceRowHtml, practiceLevelRowHtml, connectSettingsRows } from './settingsRows.js';
 import {
   settingsGroupHtml,
   settingsSectionHtml,
@@ -48,11 +48,6 @@ const SAVE_DELAY_MS = 150; // wait for the wheel to stop before saving
 // Whether the review-days wheel is open, and its live state while it is (see attachWheel).
 let wheelOpen = false;
 let openDrum = null;
-
-// Text size buttons, smallest first, each an "A" drawn at its size and named for screen readers.
-const TEXT_SIZE_ORDER = ['small', 'default', 'large'];
-// Appearance settings shown as a row of buttons; any other (Font) is a dropdown.
-const BUTTON_SETTINGS = ['theme', 'textSize'];
 
 const dayText = (days) => (days === 0 ? 'Off' : `${days} ${days === 1 ? 'day' : 'days'}`);
 
@@ -174,50 +169,11 @@ function reviewDaysHtml(days) {
   );
 }
 
-/** One appearance choice as a button: pressed when chosen; Text size draws an "A" at its size. */
-function appearanceButtonHtml(name, value, text, isChosen) {
-  const isTextSize = name === 'textSize';
-  const content = isTextSize ? 'A' : text;
-  const spokenName = isTextSize ? ` aria-label="${text}"` : '';
-  return `<button class="settings-choice${isTextSize ? ` settings-choice--size-${value}` : ''}"
-    type="button" data-appearance="${name}" data-value="${value}"${spokenName}
-    aria-pressed="${isChosen}">${content}</button>`;
-}
-
-/** One appearance setting: Theme and Text size as rows of buttons, Font as a dropdown. */
-function appearanceRowHtml([name, { label, choices }]) {
-  const current = getAppearance(name);
-  const labelId = `appearance-${name}-label`;
-  if (BUTTON_SETTINGS.includes(name)) {
-    const values = name === 'textSize' ? TEXT_SIZE_ORDER : Object.keys(choices);
-    const buttons = values.map((value) =>
-      appearanceButtonHtml(name, value, choices[value], value === current),
-    );
-    return `<div class="settings-row settings-row--${name}"><span id="${labelId}">${label}</span>
-      <div class="settings-choices" role="group" aria-labelledby="${labelId}">${buttons.join('')}</div></div>`;
-  }
-  const options = Object.entries(choices).map(
-    ([value, text]) =>
-      `<option value="${value}"${value === current ? ' selected' : ''}>${text}</option>`,
-  );
-  return `<label class="settings-row"><span>${label}</span>
-    <select class="settings-select settings-select--plain" data-appearance="${name}">${options.join('')}</select></label>`;
-}
-
-/**
- * The practice level (PL-A): the same setting as the Medicines quiz's and Medicine test's
- * dropdowns, first in Study. Not data-setting, so a change here only saves (attachListeners).
- */
-function practiceLevelRowHtml() {
-  return `<label class="settings-row"><span>ATP you’re studying to</span>
-    <select class="settings-select settings-select--plain" id="settings-practice-level">${practiceLevelOptionsHtml(
-      getQuizSettings().practiceLevel,
-    )}</select></label>`;
-}
-
 /** Theme, text size and font, always in view under a plain heading (MV-N). */
 function appearanceHtml() {
-  const rows = Object.entries(APPEARANCE).map(appearanceRowHtml).join('');
+  const rows = Object.keys(APPEARANCE)
+    .map((name) => appearanceRowHtml(name))
+    .join('');
   return settingsSectionHtml('appearance', 'Appearance', settingsCardHtml(rows));
 }
 
@@ -379,46 +335,9 @@ function toggleWheel() {
   else app.querySelector('#review-days-button').focus({ preventScroll: true });
 }
 
-/** Moves the pressed state of a row of buttons to the one chosen. */
-function showPressed(button) {
-  for (const other of button.parentElement.children) {
-    other.setAttribute('aria-pressed', String(other === button));
-  }
-}
-
-/** Saves an appearance button's choice and shows it pressed. */
-function chooseAppearance(button) {
-  setAppearance(button.dataset.appearance, button.dataset.value);
-  showPressed(button);
-}
-
-/** Saves the "Answer by" choice and shows it pressed. */
-function chooseAnswerBy(button) {
-  saveAnswerBy(button.dataset.answerBy);
-  showPressed(button);
-}
-
-/** Connects the appearance buttons and dropdown, the practice level and the wheel. */
+/** Connects the appearance and study rows and the wheel. */
 function attachListeners(startDays) {
-  for (const control of app.querySelectorAll('[data-appearance]')) {
-    if (control.tagName === 'SELECT') {
-      control.addEventListener('change', () =>
-        setAppearance(control.dataset.appearance, control.value),
-      );
-    } else {
-      control.addEventListener('click', () => chooseAppearance(control));
-    }
-  }
-  for (const button of app.querySelectorAll('[data-answer-by]')) {
-    button.addEventListener('click', () => chooseAnswerBy(button));
-  }
-  const level = app.querySelector('#settings-practice-level');
-  level.addEventListener('change', () => saveQuizSetting('practiceLevel', level.value));
-  for (const amount of app.querySelectorAll('[data-quiz-setting]')) {
-    amount.addEventListener('change', () =>
-      saveQuizSetting(amount.dataset.quizSetting, amount.value),
-    );
-  }
+  connectSettingsRows(app);
   app.querySelector('#review-days-button').addEventListener('click', toggleWheel);
   if (wheelOpen) {
     openDrum = attachWheel(startDays);

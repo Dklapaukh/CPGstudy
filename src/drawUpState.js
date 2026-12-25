@@ -49,9 +49,16 @@ export function drawUpMedicines() {
     .sort((one, other) => one.name.localeCompare(other.name));
 }
 
-/** The best score of the mixed rounds (DRAW_UP_MIXED) or a medicine at the chosen level, or null. */
-export const bestDrawUpScore = (kind) =>
-  savedBestScore(DRAW_UP_ENTRY_PREFIX + kind, getQuizSettings().practiceLevel);
+/**
+ * The best score of the mixed rounds (DRAW_UP_MIXED) or a medicine, or null: at the chosen level,
+ * or at a round's own `levelKey`.
+ */
+export const bestDrawUpScore = (kind, levelKey = getQuizSettings().practiceLevel) =>
+  savedBestScore(DRAW_UP_ENTRY_PREFIX + kind, levelKey);
+
+/** The doses a round of `kind` can ask at the chosen level; none when that has changed since. */
+export const dosesOfKind = (kind) =>
+  kind === DRAW_UP_MIXED ? levelDoses() : levelDoses().filter((dose) => dose.medicineId === kind);
 
 /** The parts of the round that start again for every question. */
 const freshQuestion = () => ({ picked: null, isPrepared: false, marks: 0, checked: false });
@@ -65,8 +72,8 @@ const freshQuestion = () => ({ picked: null, isPrepared: false, marks: 0, checke
 export function startDrawUp(kind, random = Math.random) {
   const isMixed = kind === DRAW_UP_MIXED;
   const doses = isMixed
-    ? mixedDoses(levelDoses(), MIXED_ROUND_SIZE, random)
-    : levelDoses().filter((dose) => dose.medicineId === kind);
+    ? mixedDoses(dosesOfKind(kind), MIXED_ROUND_SIZE, random)
+    : dosesOfKind(kind);
   if (doses.length === 0) return;
   const questions = doses.map((dose) => drawUpQuestion(dose, preparations, random));
   state.drawUp = {
