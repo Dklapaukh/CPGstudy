@@ -163,14 +163,16 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **52.** The address (uptoscratch.org.nz, 24 Dec 2026). Supabase's Site URL is done (26 Dec 2026). **Due now**, in order: (a) Google's
-    Branding page (https://console.cloud.google.com/auth/branding): under Authorised domains add `uptoscratch.org.nz`, keeping the Supabase
-    one; if they are filled in, Application home page `https://uptoscratch.org.nz/` and Privacy policy link
-    `https://uptoscratch.org.nz/privacy.html`; Save. (b) Then make the repo private (HO-F): GitHub › CPGstudy › Settings › General ›
-    Danger Zone › Change repository visibility › Change to private. The regular user has opened the old app, and nothing is left to copy
-    from it (owner, 26 Dec 2026).
-- **64.** Job and debrief notifications on the live app, on your phone: Settings › General › People › Job and debrief notifications ›
-    turn on. When someone next logs a job with you, or writes a debrief, check the notification arrives. Tell Claude either way.
+- **52.** The address (uptoscratch.org.nz, 24 Dec 2026). Supabase's Site URL and Google's Branding page are done (26 Dec 2026).
+    **Left:** (a) on the Branding page, take the old GitHub address out of Authorised domains and any link boxes; keep
+    `uptoscratch.org.nz` and the Supabase one. (b) Make the repo private (HO-F; the owner plans 27 Dec 2026): GitHub › CPGstudy ›
+    Settings › General › Danger Zone › Change repository visibility › Change to private. The regular user has opened the old
+    app, and nothing is left to copy from it (owner, 26 Dec 2026).
+- **64.** Job and debrief notifications on the live app. None arrived in the first try (26 Dec 2026). Found: the test jobs were
+    saved, but no request to sign a phone up had reached the live database, so there was nobody to send to; the sender and its keys
+    are fine. The preview's switch does not count for the live app. **Due now**, in the live app, on the phone that should
+    be notified: Settings › General › People › Job and debrief notifications › Turn on › Allow, until the button says "Turn off". Then have the other
+    account log a job with you. Tell Claude what the button and any message under it say.
 - **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
@@ -380,8 +382,9 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 
 **Next, in order.**
 
-- 8.4 item 52: Google's Branding page, then the repo private.
-- Sign-up emails (8.4 item 58), before sharing widely. The release was a quiet one: only the regular user
+- 8.4 item 64: a notification from the live app.
+- 8.4 item 52: the repo private (planned 27 Dec 2026).
+- Sign-up emails (8.4 item 58; planned 27 Dec 2026), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
 
