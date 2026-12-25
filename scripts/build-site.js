@@ -14,7 +14,7 @@
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, posix } from 'node:path';
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../src/constants.js';
+import { PUSH_PUBLIC_KEY, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../src/constants.js';
 
 export const PAGES = [
   'index.html',
@@ -35,10 +35,13 @@ const HOME_SCREEN_FILES = [
   'icons/badge-96.png',
   'icons/favicon.svg',
 ];
-// The preview's own Supabase project, cpg-study-test. Both are public by design, as the live ones are.
+// The preview's own Supabase project, cpg-study-test, and the public half of its own notification
+// keys. All are public by design, as the live ones are.
 export const TEST_DATABASE = {
   url: 'https://xmgxouyqcojacdvagxdl.supabase.co',
   publishableKey: 'sb_publishable_h9zaS6Nq4wynTVADzecj1w_KHBipb-X',
+  pushPublicKey:
+    'BHZAoPtv2_e6YsFVoA7hf6E0epFdOjIyNeNXG9XqPrR6_Ld9ulKtLprBc_Uux8zSZO1iaBGe6v9pSV_W7rFgrfY',
 };
 // The files that name the live database: the app's settings, and each page's security line.
 const DATABASE_FILES = ['src/constants.js', ...PAGES];
@@ -86,7 +89,8 @@ function useTestDatabase(folder) {
     if (!text.includes(SUPABASE_URL)) throw new Error(`${file} does not name the database`);
     const changed = text
       .replaceAll(SUPABASE_URL, TEST_DATABASE.url)
-      .replaceAll(SUPABASE_PUBLISHABLE_KEY, TEST_DATABASE.publishableKey);
+      .replaceAll(SUPABASE_PUBLISHABLE_KEY, TEST_DATABASE.publishableKey)
+      .replaceAll(PUSH_PUBLIC_KEY, TEST_DATABASE.pushPublicKey);
     writeFileSync(join(folder, file), changed);
   });
 }

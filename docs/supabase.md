@@ -127,6 +127,8 @@ names the live one, and `tests/buildSite.test.js` checks that the live app never
 - Email and password only: Google is not set up there. Accounts are made up; no real person's data goes in.
 - Its `edits` table is its own, so editors' changes made on the preview reach nobody.
 - A changed SQL file that names the live address (`private.wake_notice_sender`) is run there with the test project's.
+- Its notifications have a key pair of their own: `VAPID_PRIVATE_KEY` there, the public half in `TEST_DATABASE`. `job-notices` is
+  deployed there with that public half in `webPush.js` in place of the live one.
 - It has no schedule for the guideline reminder.
 - It sleeps after a quiet week: Supabase › the project › Restore.
 

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PAGES, TEST_DATABASE, buildSite, filesToPublish } from '../scripts/build-site.js';
 import { BUILD } from '../src/build.js';
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../src/constants.js';
+import { PUSH_PUBLIC_KEY, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../src/constants.js';
 
 test('only what the app uses is published', () => {
   const files = filesToPublish();
@@ -95,8 +95,12 @@ const filesWith = (text, words) =>
     .filter((file) => words.some((word) => text[file].includes(word)))
     .sort();
 
-const LIVE = [new URL(SUPABASE_URL).host, SUPABASE_PUBLISHABLE_KEY];
-const TEST = [new URL(TEST_DATABASE.url).host, TEST_DATABASE.publishableKey];
+const LIVE = [new URL(SUPABASE_URL).host, SUPABASE_PUBLISHABLE_KEY, PUSH_PUBLIC_KEY];
+const TEST = [
+  new URL(TEST_DATABASE.url).host,
+  TEST_DATABASE.publishableKey,
+  TEST_DATABASE.pushPublicKey,
+];
 
 test('the live app never uses the test database', () => {
   const { text } = builtText('site');
@@ -110,6 +114,7 @@ test('the preview uses only the test database, in its pages’ security lines to
     assert.deepEqual(filesWith(text, LIVE), []);
     assert.deepEqual(filesWith(text, TEST), [...PAGES, 'src/constants.js'].sort());
     assert.ok(text['src/constants.js'].includes(`'${TEST_DATABASE.publishableKey}'`));
+    assert.ok(text['src/constants.js'].includes(`'${TEST_DATABASE.pushPublicKey}'`));
     PAGES.forEach((page) =>
       assert.ok(text[page].includes(`connect-src 'self' ${TEST_DATABASE.url};`)),
     );

@@ -24,7 +24,7 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
 - **The sender** is the Edge Function `job-notices` (`supabase/functions/job-notices/`; deployed with
   verify_jwt off, it checks the secret key itself). `take_notices` gives it each notification once. The words are
   encrypted for the one phone (RFC 8291), so Apple, Google and the rest can't read them. It tries a
-  failing push service twice, and forgets phones that have gone. Uses the reminder's `VAPID_PRIVATE_KEY`.
+  failing push service twice, and forgets phones that have gone. Uses the reminder's `VAPID_PRIVATE_KEY`; the preview has its own pair (`docs/supabase.md`).
 
 Tests: `tests/notices.test.js`, `tests/jobNotices.test.js`, `npm run check:schema`.
 
