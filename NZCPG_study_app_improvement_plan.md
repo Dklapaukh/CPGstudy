@@ -173,11 +173,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     (c) Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
     home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
     `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
-- **64.** **Due now: finish the test database** (the project and its tables are made). In Supabase, in `CPG-study-test`, not
-    `cpg-study-app`: (a) Authentication › Sign In / Providers › Email: "Confirm email" off, Save. (b) Authentication › URL Configuration:
-    Site URL `https://preview.uptoscratch.org.nz/`, Save. (c) Copy down any patient details logged on the preview, as signing out
-    there deletes them from the phone, then tell Claude "switch the preview". (d) Then make new accounts on the preview, by email and password.
-    (e) For notifications, its two keys, with Claude (8.5 item 8 (d)). Do not run the two `linked-jobs` files on `cpg-study-app` until Claude says the test has passed.
+- **64.** The test database is made and the preview uses it (26 Dec 2026). Left: (a) sign in on the preview with an account made there, by
+    email and password (one made before the switch is in the live database, so make it again). (b) Once shared jobs are on the preview, its two
+    notification keys, with Claude (8.5 item 8 (d)). Do not run the two `linked-jobs` files on `cpg-study-app` until Claude says the test has passed.
 - **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
@@ -311,13 +309,12 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 8. **A test database for the preview** (owner said yes to the plan, 25 Dec 2026). A second free Supabase
    project, `CPG-study-test`, so database changes are tried away from the live data. In order:
    (a) done 26 Dec 2026: the project, with `supabase/schema.sql` as on `dev`, compared with it piece by piece;
-   (b) built 26 Dec 2026 on the branch `test-database`: the published preview uses it (`docs/supabase.md`). It goes to `dev` once the
-   owner has copied down any patient details from the preview (8.4 item 64);
+   (b) done 26 Dec 2026: the published preview uses it (`docs/supabase.md`);
    (c) the owner makes new accounts on the preview, by email and password (no Google there); editors' changes do not show there;
    (d) done 26 Dec 2026: both files in `supabase/changes/` on the branch `linked-jobs` are run there (the second with the test
    project's address) and tried with made-up people, and `job-notices` is deployed. Left: its two keys, the `VAPID_PRIVATE_KEY` secret and
    `reminder_secret_key` in Vault, without which only the notifications don't arrive;
-   (e) Claude merges the branch into `dev`, never before (d): jobs added on the preview would be lost. Expect conflicts in `CHANGELOG.md`,
+   (e) after the release of features 42 to 47 (owner, 26 Dec 2026: the finished features go first), Claude merges the branch into `dev`, never before (d): jobs added on the preview would be lost. Expect conflicts in `CHANGELOG.md`,
    `README.md`, `docs/skills-log.md` and `src/views/skillsView.js`; keep SK-CA to SK-CF's log form, and put its new decisions in
    `docs/skills-log-decisions.md`. The owner tries shared jobs, kept debriefs and one notification on the preview;
    (f) with the owner's yes, both files are run unchanged on the live database and `job-notices` is deployed there, then the release.
@@ -409,9 +406,9 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - Sign-up emails (8.4 item 58), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
-- The test database: the owner's part (8.4 item 64), then the preview switches to it, `linked-jobs` is tried there, and only
-  then is its change run on the live one (8.5 item 8).
 - The owner's checks of features 43 to 46 (8.4 items 69 to 72), then "release".
+- After that release: `linked-jobs` onto the preview, tried on the test database, and only then its change run on the live one
+  (8.5 item 8).
 
 **Later, or waiting** (numbers kept).
 
