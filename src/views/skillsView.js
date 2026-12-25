@@ -662,17 +662,22 @@ function nameOnJob(who, draft, you = 'You') {
 
 /**
  * One person's part in a skill as a row (SK-AW): did it, did it supervised by one of the others,
- * or witnessed it. Someone with no part of their own shows as supervising when they are.
+ * or witnessed it. Someone with no part of their own shows as supervising when they are, and is
+ * not offered as supervised by the person they supervise (SK-CG).
  */
 function partRowHtml(item, index, who, draft) {
   const everyone = [ME, ...draft.people.map((person) => person.id)];
   const isSupervising = item.doers.some((doer) => doer.by === who);
   const part = partOf(item, who);
+  // An older entry may hold both ways round: what is chosen there still shows.
+  const canSupervise = (other) =>
+    other !== who &&
+    (partOf(item, other) !== `${PART.DID}:${who}` || part === `${PART.DID}:${other}`);
   const options = [
     [PART.NONE, isSupervising ? 'Supervising' : 'Not involved'],
     [PART.DID, 'Did it'],
     ...everyone
-      .filter((other) => other !== who)
+      .filter(canSupervise)
       .map((other) => [
         `${PART.DID}:${other}`,
         `Did it, supervised by ${nameOnJob(other, draft, 'you')}`,
