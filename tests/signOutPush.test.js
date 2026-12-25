@@ -109,12 +109,14 @@ beforeEach(async () => {
 test('signing out with no signal ends them on the phone itself', async () => {
   isDown = true;
   await app.signOut('Signed out.');
+  await sleep(30);
   assert.equal(subscribed, null);
 });
 
 test('a forced sign-out, with the sign-in already gone, ends them', async () => {
   app.forgetAuthSession(); // as when Supabase refuses to renew it
   await app.signOut('Please sign in again.');
+  await sleep(30);
   assert.equal(subscribed, null);
 });
 
