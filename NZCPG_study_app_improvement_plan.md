@@ -154,12 +154,6 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Feature 49 (8.8), before it is built:
-
-2. **Where "Clear patient details from this phone" goes** once its row leaves Settings. The app does keep them (age band, sex, complaint,
-   status, outcome), on the phone only, and they stay after signing out. (a) At the foot of the Skill tracker, shown only when the phone holds some
-   (Claude's pick). (b) Nowhere: they go only when their job or the account is deleted; the privacy page then changes to match.
-
 Later, no answer needed yet: a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
@@ -328,13 +322,7 @@ Done and released; the record (reviews R, tests T, findings F) is `docs/release-
 
 ### 8.8 Settings, log form and small changes (owner, 26 Dec 2026)
 
-Planned, not built. Three steps, in this order, each its own push; steps 2 and 3 each start a new chat.
-
-**Step 1: small changes** (the small-changes rule in `CLAUDE.md`)
-
-- Guidelines home: the section headers' text lines up with the text in the cards above.
-- Guidelines home: the rat and its day count lose their pill and sit on the background like the Settings cog (still a 44 px tap area).
-- Mentoring: the "I'm a mentor" and "I'm a learner" cards get subtly different colours, in light and dark.
+Three steps, in this order, each its own push. Step 1, the small changes, is on `dev` (26 Dec 2026). Steps 2 and 3 are not built; step 3 starts a new chat.
 
 **Step 2: a more compact Settings (feature 49).** Pictures first (rule 9), signed in, light and dark. Now 18 settings, about 2.4 phone screens.
 
@@ -345,7 +333,8 @@ Planned, not built. Three steps, in this order, each its own push; steps 2 and 3
 - Notifications split by type, a switch each: Guideline of the day reminder; Jobs shared with you; Debriefs; "Not mine" answers.
   The last three share one switch now (`docs/notifications.md`), so the sender must know each phone's choices: a database change, on the test database first.
 - Roster beside Notifications (the reminder uses it).
-- Patient details leaves Settings (the owner: it is not a setting). First answer 8.3 item 2; `privacy.html` names the button.
+- Patient details leaves Settings (the owner: it is not a setting). "Clear patient details from this phone" goes to the foot of the Skill
+  tracker, shown only when the phone holds some (owner, 26 Dec 2026, "A"); `privacy.html` names the button.
 - Skills to keep up moves to the Skill tracker.
 - Delete my account apart from Sign out, and the red one. "Match my phone" becomes "Auto", so Theme fits one line.
 
@@ -411,11 +400,11 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 26 Dec 2026:** features 42 to 47 (8.1), accepted by the owner on a Samsung S22.
 - **Released 26 Dec 2026, second release:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX, SK-BY, SK-CH), job
   and debrief notifications (feature 41), Start mentoring's two cards (MS-AM), the countdown in text boxes (feature 48), and the
-  preview's test database (8.5 item 8). Nothing is waiting on `dev`.
+  preview's test database (8.5 item 8).
 
 **Next, in order.**
 
-- 8.8: the small changes, then the compact Settings (feature 49), then the log form (feature 50).
+- 8.8: the compact Settings (feature 49), then the log form (feature 50). The small changes wait on `dev` for the owner.
 - 8.4 item 52: the repo private (planned 27 Dec 2026).
 - Sign-up emails (8.4 item 58; planned 27 Dec 2026), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
@@ -444,4 +433,4 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
 
-Open owner questions: 8.3 (features 37 and 49).
+Open owner questions: 8.3 (feature 37).
