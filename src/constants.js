@@ -425,6 +425,21 @@ export const SCENARIO_EDITING_ENABLED = true;
 // one extra entry (APP_SETTINGS_ENTRY_ID, note = JSON), so it needs no backend change. 0 is off.
 export const SETTINGS_HASH = 'settings';
 export const STATS_HASH = 'stats'; // the Data tab of Settings
+// The screens behind Settings' rows (#settings/people), and what each is called.
+export const SETTINGS_PAGE = {
+  DONE: 'done',
+  NOTIFICATIONS: 'notifications',
+  PEOPLE: 'people',
+  PRIVACY: 'privacy',
+  ACCOUNT: 'account',
+};
+export const SETTINGS_PAGE_TITLES = {
+  [SETTINGS_PAGE.DONE]: 'Bring back Done guidelines',
+  [SETTINGS_PAGE.NOTIFICATIONS]: 'Notifications and roster',
+  [SETTINGS_PAGE.PEOPLE]: 'People',
+  [SETTINGS_PAGE.PRIVACY]: 'Privacy and data',
+  [SETTINGS_PAGE.ACCOUNT]: 'Your account',
+};
 export const THEME_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-theme-v1`;
 // The Skills tab's trial looks (SK-AP): ?skills-look=<name> still sets data-skills-look, but no
 // style reads it since the owner's pick (21 Dec 2026); kept for a later trial.

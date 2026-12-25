@@ -130,7 +130,7 @@ before(async () => {
   type('sign-in-password', SAM.password);
   submit($('#email-sign-in-form'));
   await sleep(80);
-  dom.window.location.hash = '#settings';
+  dom.window.location.hash = '#settings/account';
   await sleep(50);
 });
 
@@ -161,6 +161,8 @@ test('Change password needs the one now, then changes it and ends the other sign
 });
 
 test('Download my data: one page with everything, or none at all', async () => {
+  dom.window.location.hash = '#settings/privacy';
+  await sleep(50);
   isHistoryDown = true;
   click($('[data-action="account-download"]'));
   await sleep(60);
@@ -205,6 +207,8 @@ test('the data page names fields, dates and guidelines in words, and escapes wha
 });
 
 test('Delete my account names who shares the mentoring, and needs the word typed', async () => {
+  dom.window.location.hash = '#settings/account';
+  await sleep(50);
   assert.match($('#delete-account-form').parentElement.textContent, /you share with Dana/);
   const { redrawMentors } = await import('../src/views/settingsView.js');
   $('#delete-account-mentoring').textContent = ''; // drawn before the links were read
@@ -250,7 +254,7 @@ test('a partner who has gone leaves a record to save, on Mentoring, with a dot o
 });
 
 test('deleting the account clears what this phone keeps for it, and leaves the other person’s', async () => {
-  dom.window.location.hash = '#settings';
+  dom.window.location.hash = '#settings/account';
   await sleep(50);
   type('delete-account-word', 'DELETE');
   submit($('#delete-account-form'));

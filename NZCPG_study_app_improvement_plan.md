@@ -105,6 +105,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-AA), `motion` (MO-M) | Live |
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Live |
 | 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | Live |
+| 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | On `dev` |
 
 ### 8.2 Decisions
 
@@ -229,6 +230,11 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **51.** A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
 
+**To try on the preview**
+
+- **68.** The compact Settings (feature 49), signed in on the preview. Open each row and come back. In Notifications and roster turn one
+    kind off, then have your second account share a job and write a debrief: only the kinds left on should arrive.
+
 **Optional**
 
 - **19.** Optional, any time: leave guidelines out of Guideline of the day (GD-20, GD-22). Every one
@@ -236,7 +242,7 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick "Leave out" for each one to drop,
     then tell Claude "the guideline list is done"; Claude reads the ticks.
 - **20.** Optional: on your next shift, check the reminder arrives at the time chosen in Settings >
-    Guideline of the day reminder > Shift reminder.
+    Notifications and roster > Shift reminder.
 - **30.** Optional, any time: correct a related list in the editor page (Related lists); a review saved there
     replaces the approved draft the morning after.
 
@@ -322,21 +328,8 @@ Done and released; the record (reviews R, tests T, findings F) is `docs/release-
 
 ### 8.8 Settings, log form and small changes (owner, 26 Dec 2026)
 
-Three steps, in this order, each its own push. Step 1, the small changes, is on `dev` (26 Dec 2026). Steps 2 and 3 are not built; step 3 starts a new chat.
-
-**Step 2: a more compact Settings (feature 49).** Pictures first (rule 9), signed in, light and dark. Now 18 settings, about 2.4 phone screens.
-
-- Layout, "Half and half" (Claude's pick; the owner liked the ideas, so confirm it with the pictures): ATP, Theme and Text size stay on the main page.
-  Study, Notifications and roster, People, and Privacy and data are rows showing their values where useful, each opening its own screen.
-  Name and Sign out at the foot; password and Delete my account behind the name; Font with Text size.
-- Answer by, New medicines per day and Review cards per day leave Settings; they stay on the Medicines quiz's start screen.
-- Notifications split by type, a switch each: Guideline of the day reminder; Jobs shared with you; Debriefs; "Not mine" answers.
-  The last three share one switch now (`docs/notifications.md`), so the sender must know each phone's choices: a database change, on the test database first.
-- Roster beside Notifications (the reminder uses it).
-- Patient details leaves Settings (the owner: it is not a setting). "Clear patient details from this phone" goes to the foot of the Skill
-  tracker, shown only when the phone holds some (owner, 26 Dec 2026, "A"); `privacy.html` names the button.
-- Skills to keep up moves to the Skill tracker.
-- Delete my account apart from Sign out, and the red one. "Match my phone" becomes "Auto", so Theme fits one line.
+Three steps, in this order, each its own push. Step 1, the small changes, and step 2, the compact Settings (feature 49, SR-L), are
+on `dev` (26 Dec 2026). Step 3 is not built and starts a new chat.
 
 **Step 3: the log form (feature 50).** Pictures first for the look.
 
@@ -404,7 +397,9 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 
 **Next, in order.**
 
-- 8.8: the compact Settings (feature 49), then the log form (feature 50). The small changes wait on `dev` for the owner.
+- 8.8: the log form (feature 50), in a new chat. The small changes and the compact Settings (feature 49) wait on `dev` for the owner.
+  **Their release first runs `supabase/changes/2026-12-26-2-notice-kinds.sql` on the live database**, with the owner's yes; it is on the
+  test one. The live app before the release works with it.
 - 8.4 item 52: the repo private (planned 27 Dec 2026).
 - Sign-up emails (8.4 item 58; planned 27 Dec 2026), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft

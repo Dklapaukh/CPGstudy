@@ -39,8 +39,8 @@ Quiz screens are for focus. Two rules (MO-E as changed by DD-M, owner, 23 Dec 20
   mark, where a card went, the pushed land settling). Fun and celebration, and the rat's games, come
   after a period of focus (the finish screens, the streak), never during it.
 
-Everything that can be moved also works by buttons, the keyboard and a screen reader, and Settings ›
-Study › Answer by turns the push off (DD-K).
+Everything that can be moved also works by buttons, the keyboard and a screen reader, and the
+Medicines quiz's Answer by turns the push off (DD-K).
 
 ## Quiz feel (Phase 4)
 

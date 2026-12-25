@@ -28,7 +28,7 @@ import {
 } from '../skillPeople.js';
 import { checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient, lateDebriefs } from '../debriefState.js';
-import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
+import { skillsHomeHtml, skillsFootHtml, skillsSubpageHtml } from './skillsHomeView.js';
 import { quotesSectionHtml } from './skillsQuotesView.js';
 import {
   waitingJobs,
@@ -393,7 +393,7 @@ export function renderSkills() {
     : `${demoBannerHtml()}<header class="skills-header"><h1>Skill tracker</h1><button class="skills-log-button" type="button"
       data-action="skills-log-new">+ Log</button>${settingsLinkHtml(`#${SETTINGS_HASH}`)}</header>
     <main class="page-padding skills-screen skills-home">
-    ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : emptyHtml()}${studyOnlyHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
+    ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : emptyHtml()}${skillsFootHtml(entries)}${studyOnlyHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
   shownMessage = state.skillsMessage;
 }
 

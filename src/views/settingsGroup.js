@@ -1,13 +1,14 @@
 /*
- * Settings > General in the "Clinical clean" look (SR-A): small uppercase section headings
- * (Appearance, Study, People, Account), each over a white card of rows. A row with more inside
- * is an accordion (MV-L): a coloured icon, its title and its current value, and a chevron that
+ * The pieces of Settings in the "Clinical clean" look (SR-A): white cards of rows, with small
+ * uppercase headings on the screens behind the rows; a row that opens a screen (SR-L); a switch.
+ * A row with more inside is an accordion (MV-L): a coloured icon, its title and its current value, and a chevron that
  * turns when it opens. Opening one closes the others, so the screen stays short. Which group is
  * open is kept here, so a redraw in place (a days-off change, the review-days wheel, a mentor
  * change) keeps it open; a fresh visit to Settings starts with all closed
- * (forgetOpenSettingsGroup). Depends on logic.js.
+ * (forgetOpenSettingsGroup). Depends on logic.js and constants.js.
  */
 import { escapeHtml } from '../logic.js';
+import { SETTINGS_HASH } from '../constants.js';
 
 // The name shared by the groups' <details>, which browsers use to keep only one open.
 const GROUP_NAME = 'settings-group';
@@ -62,6 +63,29 @@ export function settingsSectionHtml(id, title, cardsHtml) {
   return `<section class="settings-section" id="settings-${id}" aria-labelledby="settings-${id}-title">
     <h2 class="settings-section__title" id="settings-${id}-title">${escapeHtml(title)}</h2>
     ${cardsHtml}</section>`;
+}
+
+/** A row of the main screen that opens the screen at `page`, with its value in grey (SR-L). */
+export const settingsLinkRowHtml = ({ page, title, icon, tint, value = '' }) =>
+  `<a class="settings-nav" href="#${SETTINGS_HASH}/${page}">${iconHtml(icon, tint)}<span
+    class="settings-nav__name">${escapeHtml(title)}</span><span class="settings-group__value"
+    data-settings-value="${page}">${escapeHtml(value)}</span></a>`;
+
+/**
+ * A switch over its whole row, saying On or Off as well as by its colour. `busyText` stands in for
+ * that, with a turning ring, while it changes (GD-45).
+ */
+export function settingsSwitchHtml({ id, label, hint, isOn, busyText = '', isDisabled = false }) {
+  const words = isOn ? 'On' : 'Off';
+  const busy = busyText
+    ? `<span class="button-spinner" aria-hidden="true"></span>${busyText}`
+    : words;
+  return `<button class="settings-switch" type="button" role="switch" id="${id}" aria-checked="${isOn}"
+    aria-labelledby="${id}-name" aria-describedby="${id}-hint"${busyText ? ' aria-busy="true"' : ''}
+    ${busyText || isDisabled ? 'disabled' : ''}><span class="settings-switch__text"><span
+    id="${id}-name">${label}</span><small id="${id}-hint">${hint}</small></span><span
+    class="settings-switch__state">${busy}</span><span class="settings-switch__track"
+    aria-hidden="true"></span></button>`;
 }
 
 /** A white card of rows, for settingsSectionHtml. */

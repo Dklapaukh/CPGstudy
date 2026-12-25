@@ -12,7 +12,7 @@ Code: `src/skillsLog.js` (pure logic, `tests/skillsLog.test.js`), `src/skillsLog
 draft, saving, the patient details on the phone), `src/skillsEvents.js` (taps and typing),
 `src/views/skillsView.js` (both screens), `content/skills-log.js` (the editable skills list, nudge periods and suggested practice
 targets), `src/views/skillsHomeView.js` (the home and its pages), `src/views/skillsExtrasView.js`
-(numbers, guidelines, the targets in Settings, the mentor check) and `src/skillPeople.js` (who did,
+(numbers, guidelines, the skills to keep up, the mentor check) and `src/skillPeople.js` (who did,
 supervised and witnessed each skill, `tests/skillPeople.test.js`). Mentoring
 debriefs (SK-AK): `src/debriefLog.js` (pure, `tests/debriefLog.test.js`) and `src/debriefState.js`.
 Jobs with other people (SK-AR, SK-AW): `src/sharedJobs.js` (pure, `tests/sharedJobs.test.js`) and
@@ -39,7 +39,8 @@ checks and debriefs in `tests/mentoring.test.js`.
   stay on this phone only (`SKILL_PATIENTS_KEY`, by account) and are lost with
   it. The demo keeps them in memory only.
 - Deleting an entry empties its note (so the deletion reaches the learner's other phones) and
-  forgets its patient details, on each phone (F10). Settings › Account › Patient details clears them all.
+  forgets its patient details, on each phone (F10). While the phone holds some, a button at the
+  foot of the Skills home clears them all (SR-L).
 - A half-written entry, Finish form or Write your own is kept on the phone by account until saved
   (`src/keptDrafts.js`, F11). An entry over 5000 characters is not saved: the form names what to shorten (F32).
 
@@ -283,7 +284,7 @@ There is one form (SK-AS): a debrief is the Job form with its **Debrief** sectio
 
 ## Practice targets (SK-Z)
 
-A group in Settings › Study since SK-AW, on screen "Skills to keep up" since 25 Dec 2026 (the owner: "practice targets"
+A page of the Skill tracker (`#skills/targets`, SR-L; in Settings before), on screen "Skills to keep up" since 25 Dec 2026 (the owner: "practice targets"
 reads as if it were about the activities). Off until the learner sets one: every listed skill with Off
 or every 1, 2, 3, 6 or 12 months, the suggestion marked (`practiceTargets` in
 `content/skills-log.js`). Practice is anything but talking it through. A target due (or never

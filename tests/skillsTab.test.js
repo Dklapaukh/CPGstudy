@@ -441,7 +441,6 @@ test('the Skills home: next up, recent entries and the menu, no totals (SK-AI, S
   assert.ok($('.skills-header .settings-button'));
   assert.equal(withText('button', 'Repeat last'), undefined);
   assert.equal(withText('.skills-menu-row', 'Learning log'), undefined);
-  assert.equal(withText('.skills-menu-row', 'Practice targets'), undefined, 'in Settings');
   await tap(withText('.skills-segment', 'Skills'));
   assert.equal($$('.skills-table--when tbody tr').length, 1, 'only what is logged at first');
   await tap(withText('button', 'Show all'));
@@ -647,17 +646,15 @@ test('text that may identify someone is asked about before saving (SK-AD)', asyn
   await sleep(30);
 });
 
-test('practice targets are set in Settings and show when due (SK-Z, SK-AW)', async () => {
-  await open('settings');
-  const group = $('.skills-targets-group');
-  assert.ok(group.closest('#settings-study'));
+test('skills to keep up are set on their page of the tracker and show when due (SK-Z, SK-AW, SR-L)', async () => {
+  await open('skills/targets');
   const select = $('[data-skills-target="ett"]');
   assert.equal(select.value, '0', 'off until chosen');
   assert.match(select.textContent, /Every 3 months \(suggested\)/);
   choose(select, '3');
   await sleep(20);
-  assert.match(group.querySelector('.settings-group__value').textContent, /1 set/);
-  assert.ok(group.isConnected, 'the list stays where it was');
+  await open('skills');
+  assert.match(withText('.skills-menu-row', 'Skills to keep up').textContent, /1 set/);
   await open('skills/refresh');
   const nudge =
     withText('.skills-nudge', 'Endotracheal intubation') || withText('.skills-nudge', 'ntubation');

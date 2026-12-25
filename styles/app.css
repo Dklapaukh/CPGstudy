@@ -981,31 +981,143 @@ a.quiz-link--bottom {
   background: var(--family-medicines-soft);
   color: var(--family-medicines-text);
 }
-/* Appearance (MV-N): Theme as three buttons under its name, Text size as three "A"s, Font as a
-   plain dropdown that shows its choice in grey. The chosen button is outlined and tinted green,
-   and says so to screen readers with aria-pressed. */
-.settings-card > .settings-row--theme {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.5rem;
-  padding: 0.75rem 0.9rem 0.75rem 0;
+/* A row that opens a screen of its own (SR-L): icon, name, value in grey and a chevron. */
+.settings-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  color: inherit;
+  text-decoration: none;
 }
-.settings-row--theme > span {
+.settings-nav__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.settings-nav::after {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 10px;
+  background: var(--select-chevron) center / contain no-repeat;
+  transform: rotate(-90deg);
+}
+.settings-nav:focus-visible,
+.settings-switch:focus-visible {
+  outline: 3px solid var(--colour-text);
+  outline-offset: -3px;
+}
+/* What a card holds when it is not rows. */
+.settings-body {
+  padding-block: 0.6rem 0.8rem;
+}
+.settings-body a {
+  color: var(--colour-accent-text);
+}
+.settings-tabs + .settings-card {
+  margin-top: 0.8rem;
+}
+/* A switch over its whole row, with On or Off in words beside it (rule 16). */
+.settings-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 60px;
+  padding: 0.5rem 0.9rem 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--colour-text);
+  font: inherit;
   text-align: left;
+  cursor: pointer;
+}
+.settings-switch + .settings-switch {
+  border-top: 1px solid var(--colour-line);
+}
+.settings-switch:disabled {
+  color: var(--colour-muted);
+  cursor: default;
+}
+.settings-switch__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.settings-switch__text small {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--colour-muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+.settings-switch__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.settings-switch__track {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--colour-muted);
+  transition: background var(--motion-press) var(--motion-ease);
+}
+.settings-switch__track::after {
+  content: '';
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--colour-surface);
+  transition: transform var(--motion-press) var(--motion-ease);
+}
+.settings-switch[aria-checked='true'] .settings-switch__track {
+  background: var(--colour-green);
+}
+.settings-switch[aria-checked='true'] .settings-switch__track::after {
+  background: #fff;
+  transform: translateX(20px);
+}
+.settings-switch:disabled .settings-switch__track {
+  opacity: 0.5;
+}
+/* Theme as three buttons and Text as three "A"s and a font, each on one line; they drop under
+   their name where it is too narrow. The chosen button is outlined and tinted green, and says so
+   to screen readers with aria-pressed. */
+.settings-row--choices {
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  padding-block: 0.25rem;
+}
+.settings-row--choices > :last-child {
+  margin-left: auto;
+}
+.settings-text-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+}
+.settings-text-choices .settings-select {
+  max-width: none;
 }
 .settings-choices {
   display: flex;
   gap: 0.3rem;
 }
-.settings-row--theme .settings-choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
-}
 .settings-choice {
   min-width: 44px;
   min-height: 44px;
-  padding: 0 0.4rem;
+  padding: 0 0.7rem;
   border: 1px solid var(--colour-line);
   border-radius: 10px;
   background: var(--colour-surface);
@@ -1047,18 +1159,37 @@ a.quiz-link--bottom {
   color: var(--colour-muted);
   text-align: right;
 }
-/* Account: the name card, then its actions as rows of coloured text. */
+/* The foot of the main screen: the name, then Sign out on the same line where it fits. */
+.settings-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6rem;
+  padding: 0.3rem 0.9rem 0.3rem 1rem;
+}
+.settings-foot > * {
+  border-top: 0;
+}
+.settings-foot > .settings-switch-button {
+  margin: 0.3rem 0 0.3rem auto;
+}
 .settings-account {
   display: flex;
+  flex: 1 1 10rem;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.85rem 1rem;
-}
-.settings-account > * {
+  min-height: 56px;
   padding-right: 0;
 }
-.settings-account > * + * {
-  border-top: 0;
+.settings-account .settings-account__text {
+  flex: 1;
+}
+/* Delete my account: apart from the password, and the one red thing (SR-L). */
+.settings-apart > * + * {
+  margin-top: 2.5rem;
+}
+.settings-group--danger .settings-group__name {
+  color: var(--colour-danger-text);
 }
 .settings-account__initials {
   display: grid;
@@ -1144,13 +1275,6 @@ a.quiz-link--bottom {
 }
 /* While the reminder turns on or off (GD-45): greyed, with a turning ring before the words. With
    less motion the ring stands still and the words say what is happening. */
-.settings-switch-button--busy {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  opacity: 0.7;
-  cursor: progress;
-}
 .button-spinner {
   width: 0.95em;
   height: 0.95em;
@@ -6104,9 +6228,6 @@ ul.sort-piece__text {
 }
 
 /* Settings groups with a small heading (Mentors, Staff pages, Account), and their links. */
-.settings-group__title {
-  margin-top: 0.8rem;
-}
 .settings-link {
   color: var(--colour-text);
   text-decoration: none;
@@ -6610,7 +6731,11 @@ section > .skills-small-button,
   background: var(--colour-wrong-soft);
   color: var(--colour-danger-text);
 }
+/* 44 px to tap (rule 16). */
 .skills-continue {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--colour-accent-text);
   font-weight: 700;
 }
@@ -6919,8 +7044,25 @@ section > .skills-small-button,
   justify-content: space-between;
   gap: 0.6rem;
 }
+/* Clearing the patient details, at the very foot of the Skills home. */
+.skills-patients__clear {
+  min-height: 44px;
+  padding: 0 0.9rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--colour-danger-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.skills-target b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .skills-target select {
   width: auto;
+  min-width: 0;
   max-width: 55%;
 }
 .skills-subheading {

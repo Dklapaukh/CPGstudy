@@ -1,9 +1,9 @@
 /*
- * The "Roster" group of Settings > General (feature 24): the roster (4 on, 4 off by
+ * The Roster and Other days off rows of Settings, Notifications and roster (feature 24): the roster (4 on, 4 off by
  * shift colour; 3 on, 3 off by today's day of the cycle; a custom cycle of days ticked on or off,
  * saved with Save roster; or days of the week off), the part-time day or each weekday's shift
  * (feature 33, GD-16, GD-17), and days marked off by hand, with a
- * Remove button for each run of them. Its listeners are attached here; `redraw` (from
+ * Remove button for each run of them. Their listeners are attached here; `redraw` (from
  * settingsView.js) draws Settings again after a change.
  * Depends on daysOffState.js, streakState.js, settingsGroup.js and constants.js.
  */
@@ -222,19 +222,28 @@ function markFormHtml(today) {
     </div><p class="settings-hint" id="days-off-message" role="status"></p>`;
 }
 
-/** The whole "Roster" group. */
+/** The saved roster's name in short, or "None". */
+export const rosterShortName = () => ROSTER_SHORT_NAMES[savedDaysOff().roster?.pattern] || 'None';
+
+/** The Roster row, and the row for other days off, each opening in place. */
 export function daysOffHtml() {
   const today = todayNumber();
   const { roster, extraDays } = savedDaysOff();
-  return settingsGroupHtml(
-    'Roster',
-    `<p class="settings-hint">A day off neither adds to your streak nor breaks it. A quiz on a
-    day off still counts.</p>
-    ${rosterHtml(roster, today)}
-    <p class="settings-row settings-row--stacked">Other days off: leave, swaps or sick days</p>
-    ${markFormHtml(today)}${markedListHtml(extraDays, today)}`,
-    'days-off-group',
-    { icon: 'calendar', tint: 'orange', value: ROSTER_SHORT_NAMES[roster?.pattern] || 'None' },
+  const marked = markedListHtml(extraDays, today);
+  return (
+    settingsGroupHtml(
+      'Roster',
+      `${rosterHtml(roster, today)}<p class="settings-hint">A day off neither adds to your streak nor
+      breaks it. A quiz on a day off still counts.</p>`,
+      'days-off-group',
+      { icon: 'calendar', tint: 'orange', value: rosterShortName() },
+    ) +
+    settingsGroupHtml(
+      'Other days off',
+      `<p class="settings-hint">Leave, swaps or sick days.</p>${markFormHtml(today)}${marked}`,
+      'days-off-group',
+      { icon: 'calendar', tint: 'orange', value: marked ? 'Marked' : 'None' },
+    )
   );
 }
 
@@ -361,11 +370,11 @@ function markChosenDays(group) {
   return true;
 }
 
-/** Connects the group's drop-downs and buttons; `redraw` draws Settings again after a change. */
+/** Connects the rows' drop-downs and buttons; `redraw` draws Settings again after a change. */
 export function attachDaysOff(app, redraw) {
-  const group = app.querySelector('.days-off-group');
+  const group = app.querySelector('.settings-notify');
   group.addEventListener('change', (event) => {
-    if (!event.target.matches('select')) return;
+    if (!event.target.matches('.days-off-group select')) return;
     changeRoster(event.target);
     redraw();
   });

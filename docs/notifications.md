@@ -6,8 +6,9 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
 
 ## On the phone
 
-- **On by themselves** on a phone that already allows the app's notifications; elsewhere, or to turn them
-  off, Settings › General › People › Job and debrief notifications (`src/views/noticeView.js`). The switch is for that phone only.
+- **On by themselves**, all three kinds, on a phone that already allows the app's notifications. Settings › Notifications and roster
+  (`src/views/noticeView.js`) has a switch each, for that phone only (NT-D): Jobs shared with you (jobs and simulations), Debriefs
+  (yours to confirm, or your mentor's), and "Not mine" answers. With the last one off, the phone's row goes.
 - A browser has one push subscription, shared with the guideline reminder. `src/pushUses.js` keeps what
   each account uses it for on this phone, so turning one off never ends the other.
 - `src/noticeState.js` registers the phone as the app opens, signing it up again if the app's public key has changed since (`workingSubscription`). Signing out takes it off.
@@ -16,7 +17,7 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
 ## In Supabase
 
 - `notice_phones`: the phones, one row each, changed only by `set_notice_phone` (a phone someone else used
-  before changes hands). It is apart from `push_subscriptions` because a phone there may run an app
+  before changes hands). `wants` holds the kinds it gets; an app from before NT-D sends none, which leaves them as they are. It is apart from `push_subscriptions` because a phone there may run an app
   from before this feature.
 - Triggers on `shared_jobs` (a new offer, "Not mine") and `mentoring_items` (a mentee's debrief, new or changed
   after it was confirmed; a mentor's new one) put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
@@ -36,3 +37,5 @@ Tests: `tests/notices.test.js`, `tests/jobNotices.test.js`, `npm run check:schem
   mentor to confirm": both show a dot in the app, and neither was asked for.
 - NT-C (owner, 26 Dec 2026, option A): a debrief a mentor writes tells the mentee too ("Tap to see it in your log."). Claude: only a new
   one, not when the mentor confirms or changes one.
+- NT-D (owner, 26 Dec 2026, plan 8.8): "Notifications split by type, a switch each". Claude: kept with each phone in the database, so
+  what is off is never sent (`supabase/changes/2026-12-26-2-notice-kinds.sql`); a phone starts with all three.

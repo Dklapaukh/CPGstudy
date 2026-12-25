@@ -1,17 +1,15 @@
 /*
- * The "Guideline of the day reminder" group of Settings > General, under Roster (feature 33,
- * GD-D): "Remind me during my shift", only once a roster with set shift times is chosen (GD-11);
- * the shift times it uses; "Also on days off" with the days and time (GD-23); and on an iPhone
- * outside the Home Screen app, a button to the Get the app guide (feature 40). Before the phone asks for
+ * The Guideline of the day reminder on Settings' Notifications and roster screen (feature 33,
+ * GD-D; notifyView.js): its switch, only once a roster with set shift times is chosen (GD-11);
+ * the shift times it uses; "Also on days off" with the days and time (GD-23). Before the phone asks for
  * notifications it says to tap Allow (GD-39); when they are blocked it shows where to allow them
  * for this phone (GD-40), and turns the reminder on by itself once they are (GD-41). While it turns
  * on or off the button shows a spinner and says so (GD-45); while on, the next reminder is shown
  * (GD-44). Its listeners are attached here; `redraw` (from settingsView.js) draws Settings again
  * after a change.
- * Depends on state.js, daysOffState.js, guidelineOfDayState.js, reminderRules.js,
+ * Depends on daysOffState.js, guidelineOfDayState.js, reminderRules.js,
  * reminderState.js, pushSetup.js, settingsGroup.js and constants.js.
  */
-import { state } from '../state.js';
 import { savedDaysOff } from '../daysOffState.js';
 import { guidelineOfDayDoneOn } from '../guidelineOfDayState.js';
 import {
@@ -33,14 +31,8 @@ import {
   isReminderOnElsewhere,
   checkThisPhone,
 } from '../reminderState.js';
-import {
-  pushSupported,
-  isAppleMobile,
-  openedFromHomeScreen,
-  thisPermissionHelp,
-  watchPermission,
-} from '../pushSetup.js';
-import { settingsGroupHtml } from './settingsGroup.js';
+import { thisPermissionHelp, watchPermission } from '../pushSetup.js';
+import { settingsSwitchHtml, settingsSectionHtml, settingsCardHtml } from './settingsGroup.js';
 import {
   ROSTER_PATTERN,
   ROSTER_DAYS_ON,
@@ -52,7 +44,7 @@ import {
   APP_NAME,
 } from '../constants.js';
 
-const GROUP_LABEL = 'Guideline of the day reminder';
+const LABEL = 'Guideline of the day reminder';
 // The message from the last try at turning the reminder on, shown until the next try.
 let lastMessage = '';
 let busy = false;
@@ -61,7 +53,7 @@ let busyTurning = 'on';
 // True from turning the reminder on until the next tap or change in the group: the next reminder
 // line then starts "Reminder on." (GD-44).
 let justTurnedOn = false;
-// True once blocked steps were shown or the phone's question was closed: allowing notifications
+// True once the phone refused the reminder or its question was closed: allowing notifications
 // then turns the reminder on by itself (GD-41).
 let waitingForPermission = false;
 let watching = false;
@@ -81,9 +73,11 @@ const addressBarHtml = () => `<div class="address-bar" aria-hidden="true">
     <span class="address-bar__url">${location.host}</span></div>`;
 
 // On for the account but not set up on this phone, as after moving to the new app (GD-46).
-const ON_ELSEWHERE = 'On for your account, but not on this phone yet. Tap Turn on to get it here.';
+const ON_ELSEWHERE =
+  'The reminder is on for your account, but not on this phone yet. Turn it on to get it here.';
 
 const COME_BACK = 'Come back here: the reminder turns on by itself.';
+const TURN_ON_AFTER = 'Come back here and turn on what you want.';
 
 // Where to allow notifications, for each kind of blocked phone (GD-40); `last` is the last step.
 const BLOCKED_STEPS = {
@@ -104,16 +98,24 @@ const BLOCKED_STEPS = {
 };
 
 /** How to allow notifications when they are blocked, ending with `lastStep`, or '' when they are not. */
-export const allowStepsHtml = (help, lastStep) =>
+const allowStepsHtml = (help, lastStep) =>
   BLOCKED_STEPS[help]
     ? `<div class="permission-steps" role="note">
     <p><b>Allow notifications</b></p>${BLOCKED_STEPS[help](`<li>${lastStep}</li>`)}</div>`
     : '';
 
-/** The steps for the reminder, which turns itself on once they are done. */
-function blockedStepsHtml(help) {
-  if (BLOCKED_STEPS[help]) waitingForPermission = true;
-  return allowStepsHtml(help, COME_BACK);
+/**
+ * How to allow notifications while this phone has not: before it asks, that it will (GD-39); once
+ * blocked, the steps. Only a reminder already asked for turns itself on afterwards.
+ */
+export function permissionHelpHtml() {
+  const help = thisPermissionHelp();
+  drawnHelp = help;
+  if (help === 'ask' && !lastMessage) {
+    return `<p class="settings-hint">When you turn one on, your phone may ask to show notifications:
+      tap Allow.</p>`;
+  }
+  return allowStepsHtml(help, waitingForPermission ? COME_BACK : TURN_ON_AFTER);
 }
 
 /** One shift line: "Day 1: 06:00 to 18:00, reminder 08:00". */
@@ -197,78 +199,53 @@ function nextReminderLine(roster, settings) {
   return justTurnedOn ? `Reminder on. Next one: ${words}.` : `Next reminder: ${words}.`;
 }
 
-/** The on/off button: while busy, disabled with a spinner and what it is doing (GD-45). */
-function switchButtonHtml(isOn) {
-  if (busy) {
-    const words = busyTurning === 'on' ? 'Turning on…' : 'Turning off…';
-    return `<button class="settings-switch-button settings-switch-button--busy" type="button"
-      id="reminder-switch" aria-pressed="${isOn}" aria-busy="true" disabled>
-      <span class="button-spinner" aria-hidden="true"></span>${words}</button>`;
-  }
-  return `<button class="settings-switch-button" type="button" id="reminder-switch"
-    aria-pressed="${isOn}">${isOn ? 'Turn off' : 'Turn on'}</button>`;
+/** Why the roster can't have a reminder, or '' when it can (GD-11). */
+function rosterProblem(roster) {
+  if (!roster) return 'Set your roster below to turn it on.';
+  if (rosterHasShiftTimes(roster)) return '';
+  return 'Needs a 4 on, 4 off, 3 on, 3 off or days of the week roster, which have set shift times.';
 }
 
-/** The on/off row, with the shift times and days off once it is on. */
-function reminderSwitchHtml(roster, settings) {
-  const isOn = isReminderOnHere();
-  let text = lastMessage || (isOn && !busy ? nextReminderLine(roster, settings) : '');
-  if (!text && !busy && isReminderOnElsewhere()) text = ON_ELSEWHERE;
-  const message = `<p class="settings-hint" role="status">${text}</p>`;
-  const button = `<div class="settings-row"><span>Remind me during my shift</span>
-    ${switchButtonHtml(isOn)}</div>`;
-  if (!isOn) {
-    const help = thisPermissionHelp();
-    drawnHelp = help;
-    const ask =
-      help === 'ask' && !lastMessage
-        ? `<p class="settings-hint">When you tap Turn on, your phone asks to show notifications:
-          tap Allow.</p>`
-        : '';
-    return `${button}${message}${ask}${blockedStepsHtml(help)}`;
-  }
-  return `${button}${message}${afterStartHtml(settings)}${shiftTimesHtml(
-    roster,
-    settings.afterStart,
-  )}${daysOffRemindersHtml(roster, settings)}
-    <p class="settings-hint">No reminder on days you mark off, or once today's guideline is done.
-    A night shift's reminder comes by 23:30 at the latest.</p>`;
-}
+/** Whether the reminder is on for this phone, with a roster it can follow. */
+export const isReminderShownOn = () => !rosterProblem(savedDaysOff().roster) && isReminderOnHere();
 
-/** The group's body for this roster and this phone. */
-function reminderBodyHtml() {
-  const { roster } = savedDaysOff();
-  const intro = `<p class="settings-hint">A reminder during each shift to do the guideline of the
-    day: 2 hours in, or the time you choose.</p>`;
-  if (!roster) return `${intro}<p class="settings-hint">Set your roster above to turn it on.</p>`;
-  if (!rosterHasShiftTimes(roster)) {
-    return `${intro}<p class="settings-hint">Reminders need a 4 on, 4 off, 3 on, 3 off or days of
-      the week roster, which have set shift times.</p>`;
-  }
-  const isApple = isAppleMobile(navigator.userAgent, navigator.maxTouchPoints || 0);
-  if (isApple && !openedFromHomeScreen()) {
-    return `${intro}<p class="settings-hint">On an iPhone or iPad, reminders work in the app opened
-      from your Home Screen.</p>
-      <button class="settings-switch-button" type="button" data-action="get-the-app">Get the
-        app</button>`;
-  }
-  if (!pushSupported()) {
-    return `${intro}<p class="settings-hint">This browser can't show reminders.</p>`;
-  }
-  return intro + reminderSwitchHtml(roster, savedReminderSettings());
-}
-
-/** The whole group, for signed-in accounts only (reminders are sent to an account). */
-export function reminderHtml() {
-  if (!state.isAccount) return '';
-  const { roster } = savedDaysOff();
-  const isOn = Boolean(roster) && isReminderOnHere();
-  const offValue = roster && isReminderOnElsewhere() ? 'Not on this phone' : 'Off';
-  return settingsGroupHtml(GROUP_LABEL, reminderBodyHtml(), 'reminder-group', {
-    icon: 'bell',
-    tint: 'blue',
-    value: isOn ? 'On' : offValue,
+/** The reminder's switch; it can't be turned on until the roster allows it. */
+export function reminderSwitchHtml() {
+  const problem = rosterProblem(savedDaysOff().roster);
+  return settingsSwitchHtml({
+    id: 'reminder-switch',
+    label: LABEL,
+    hint: problem || 'During each shift, until today’s is done',
+    isOn: isReminderShownOn(),
+    busyText: busy ? `Turning ${busyTurning}…` : '',
+    isDisabled: Boolean(problem),
   });
+}
+
+/** How the last change went, the next reminder, or that it is on for another phone (GD-46). */
+export function reminderStatusText() {
+  const { roster } = savedDaysOff();
+  if (busy || rosterProblem(roster)) return '';
+  if (lastMessage) return lastMessage;
+  if (isReminderOnHere()) return nextReminderLine(roster, savedReminderSettings());
+  return isReminderOnElsewhere() ? ON_ELSEWHERE : '';
+}
+
+/** "Reminder": when it comes, the shifts it follows and the days off, only while it is on. */
+export function reminderDetailsHtml() {
+  if (!isReminderShownOn()) return '';
+  const { roster } = savedDaysOff();
+  const settings = savedReminderSettings();
+  return settingsSectionHtml(
+    'reminder',
+    'Reminder',
+    settingsCardHtml(`<div class="settings-body">${afterStartHtml(settings)}${shiftTimesHtml(
+      roster,
+      settings.afterStart,
+    )}${daysOffRemindersHtml(roster, settings)}
+    <p class="settings-hint">No reminder on days you mark off. A night shift's reminder comes by 23:30 at
+      the latest.</p></div>`),
+  );
 }
 
 /** Turns the reminder on or off, then redraws with the outcome. */
@@ -301,7 +278,7 @@ function toggleDayOff(key) {
  * reminder on (GD-41); otherwise redraws so the steps match. Only while the group is showing.
  */
 function permissionChanged() {
-  if (!document.querySelector('.reminder-group #reminder-switch') || busy) return;
+  if (!document.querySelector('#reminder-switch') || busy) return;
   if (isReminderOnHere()) return;
   if (waitingForPermission && thisPermissionHelp() === 'allowed') {
     waitingForPermission = false;
@@ -313,17 +290,17 @@ function permissionChanged() {
   redrawSettings();
 }
 
-/** Connects the group's buttons and time; `redraw` draws Settings again after a change. */
+/** Connects the reminder's switch, days and times, wherever they are on the screen; `redraw` draws Settings again after a change. */
 export function attachReminder(app, redraw) {
-  const group = app.querySelector('.reminder-group');
-  if (!group) return;
+  const screen = app.querySelector('.settings-notify');
+  if (!screen) return;
   redrawSettings = redraw;
   if (!watching) {
     watching = true;
     watchPermission(permissionChanged);
   }
-  if (!busy) checkThisPhone(() => group.isConnected && redrawSettings());
-  group.addEventListener('click', (event) => {
+  if (!busy) checkThisPhone(() => screen.isConnected && redrawSettings());
+  screen.addEventListener('click', (event) => {
     if (busy) return;
     const dayOff = event.target.closest('[data-reminder-day-off]');
     if (dayOff) {
@@ -334,7 +311,7 @@ export function attachReminder(app, redraw) {
       switchReminder(redraw);
     }
   });
-  group.addEventListener('change', (event) => {
+  screen.addEventListener('change', (event) => {
     justTurnedOn = false;
     if (event.target.id === 'reminder-off-time') {
       saveReminderSettings({ ...savedReminderSettings(), offTime: event.target.value });

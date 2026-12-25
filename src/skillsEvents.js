@@ -93,7 +93,6 @@ import { renderEntrySaved, savedEntryShown } from './views/skillsSavedView.js';
 import { drugName } from './views/skillsPickerView.js';
 import { isSkillsShowing } from './views/skillsHomeView.js';
 import { goBackTo, replaceScreen, matchLayer } from './screenTrail.js';
-import { targetsSetText } from './views/skillsExtrasView.js';
 import { scenarioById } from './views/scenarioView.js';
 import { getScenarioRuns } from './scenarioRunState.js';
 import { scenarioHref } from './views/scenarioMarkup.js';
@@ -791,7 +790,7 @@ function askMentor() {
     return;
   }
   if (!mentors.length) {
-    draft.message = 'Add a mentor first: Settings › Mentors.';
+    draft.message = 'Add a mentor first: Settings › People.';
     redrawAsked(draft);
     return;
   }
@@ -1057,15 +1056,12 @@ function refreshSaveBar(draft) {
 }
 
 /**
- * A finished change: a practice target in Settings (SK-Z), a person's part in a skill (SK-AW), or
+ * A finished change: a skill to keep up (SK-Z), a person's part in a skill (SK-AW), or
  * the form's date.
  */
 export function skillsChange(target) {
   if (target.dataset.skillsTarget) {
-    // In Settings: the group stays open where it is, with its row's summary brought up to date.
     setTarget(target.dataset.skillsTarget, Number(target.value));
-    const value = document.querySelector('.skills-targets-group .settings-group__value');
-    if (value) value.textContent = targetsSetText();
     return true;
   }
   const draft = state.skillDraft;

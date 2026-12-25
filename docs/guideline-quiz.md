@@ -26,7 +26,7 @@
   number with a wrong unit (`WRONG_UNITS`). Never a value from the same line. Not asked for
   Paediatrics, Croup, Bronchiolitis, child-only lines, lines for ages under 15 or the 0.9% of
   "0.9% sodium chloride". Constants are at the top of `src/guidelineQuizNumbers.js`.
-- Every question with choices is plain buttons: one tap answers, whatever Settings › Study › Answer by says
+- Every question with choices is plain buttons: one tap answers, whatever the Medicines quiz's Answer by says
   (DD-AA in `docs/design-direction.md`, which rolled back pushing up cards).
 - Course-changing questions (up to 2 of each): which situation an action belongs to; which of
   four is a red flag of this guideline (the wrong ones are red flags of other guidelines sharing

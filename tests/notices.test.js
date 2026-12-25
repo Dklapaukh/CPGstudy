@@ -1,7 +1,7 @@
 /*
  * Behaviour check of the notifications about jobs and debriefs on a phone (feature 41,
  * docs/notifications.md) in a simulated browser with a fake Supabase and push: on by themselves
- * where the reminder already is, their own switch in Settings, each switch leaving the other
+ * where the reminder already is, a switch for each kind in Settings (NT-D), each switch leaving the other
  * alone, and signing out taking the phone off.
  */
 import { test, before } from 'node:test';
@@ -25,6 +25,7 @@ stored['guideline-of-day-reminder'] = { s: 'i', n: JSON.stringify({ on: true }),
 
 let subscribed = null; // the browser's one subscription
 let noticePhone = null; // the database's row for it
+let wants = null; // and the kinds it wants
 const subscription = {
   endpoint: ENDPOINT,
   toJSON: () => ({ endpoint: ENDPOINT, keys: { p256dh: 'p', auth: 'a' } }),
@@ -40,7 +41,7 @@ const registration = {
 /** The fake Supabase: Alex's account and this phone's row for notifications. */
 function answer(path, options) {
   if (path.startsWith('rest/v1/rpc/set_notice_phone')) {
-    noticePhone = JSON.parse(options.body).address;
+    ({ address: noticePhone, kinds: wants } = JSON.parse(options.body));
     return reply(204, null);
   }
   if (path.startsWith('rest/v1/notice_phones') && options.method === 'DELETE') {
@@ -57,6 +58,7 @@ const press = async (selector) => {
   click($(selector));
   await sleep(60);
 };
+const isOn = (id) => $(id).getAttribute('aria-checked') === 'true';
 const reminderPhone = () => accounts.pushSubscriptions[ENDPOINT];
 
 before(async () => {
@@ -82,17 +84,19 @@ before(async () => {
   $('#sign-in-password').value = ALEX.password;
   submit($('#email-sign-in-form'));
   await sleep(150);
-  location.hash = 'settings';
+  location.hash = 'settings/notifications';
   await sleep(60);
 });
 
 test('a phone with no notifications gets these from their own switch, not the reminder', async () => {
   assert.equal(noticePhone, null);
-  assert.match($('.notices-group').textContent, /never what the\s+job was/);
-  assert.match($('#notice-switch').textContent, /Turn on/);
-  await press('#notice-switch');
+  assert.match($('.settings-notify').textContent, /never what the\s+job was/);
+  assert.equal(isOn('#notice-jobs'), false);
+  await press('#notice-jobs');
   assert.equal(noticePhone, ENDPOINT);
-  assert.match($('#notice-switch').textContent, /Turn off/);
+  assert.deepEqual(wants, ['jobs'], 'only the one turned on');
+  assert.equal(isOn('#notice-jobs'), true);
+  assert.equal(isOn('#notice-debriefs'), false);
   const { checkThisPhone } = await import('../src/reminderState.js');
   await checkThisPhone(() => {});
   assert.equal(
@@ -100,24 +104,37 @@ test('a phone with no notifications gets these from their own switch, not the re
     undefined,
     'the reminder, on for another phone, does not come here',
   );
-  assert.match($('#reminder-switch').textContent, /Turn on/);
+  assert.equal(isOn('#reminder-switch'), false);
 });
 
-test('each switch leaves the other on', async () => {
+test('each kind has its own switch, and the main screen counts what is on (NT-D)', async () => {
+  await press('#notice-declined');
+  assert.deepEqual(wants, ['jobs', 'declined']);
+  location.hash = 'settings';
+  await sleep(60);
+  assert.equal($('[data-settings-value="notifications"]').textContent, '2 on');
+  location.hash = 'settings/notifications';
+  await sleep(60);
+  await press('#notice-declined');
+  assert.deepEqual(wants, ['jobs']);
+  assert.equal(noticePhone, ENDPOINT, 'jobs still come');
+});
+
+test('the reminder and the notifications leave each other on', async () => {
   await press('#reminder-switch');
   assert.ok(reminderPhone());
-  await press('#notice-switch');
+  await press('#notice-jobs');
   assert.equal(noticePhone, null);
   assert.ok(subscribed, 'the reminder still needs it');
   assert.ok(reminderPhone());
   const { checkNoticePhone } = await import('../src/noticeState.js');
   await checkNoticePhone();
   assert.equal(noticePhone, null, 'off until turned on again');
-  await press('#notice-switch');
+  await press('#notice-jobs');
   await press('#reminder-switch');
   assert.equal(reminderPhone(), undefined);
   assert.equal(noticePhone, ENDPOINT);
-  await press('#notice-switch');
+  await press('#notice-jobs');
   assert.equal(subscribed, null, 'neither left: the subscription ends');
 });
 
@@ -125,7 +142,7 @@ test('a phone signed up under an earlier key is signed up again, once, as the ap
   const { keyBytes } = await import('../src/pushSetup.js');
   const { checkNoticePhone } = await import('../src/noticeState.js');
   const { checkThisPhone } = await import('../src/reminderState.js');
-  await press('#notice-switch');
+  await press('#notice-jobs');
   let ended = 0;
   const madeWith = (key, endpoint) => ({
     ...subscription,
@@ -160,6 +177,7 @@ test('where the reminder is on, these are on by themselves; signing out takes th
   const { checkNoticePhone } = await import('../src/noticeState.js');
   await checkNoticePhone();
   assert.equal(noticePhone, ENDPOINT);
+  assert.deepEqual(wants, ['jobs', 'debriefs', 'declined'], 'all, until one is turned off');
   const { signOut } = await import('../src/navigation.js');
   await signOut('Signed out.'); // with a message, unsent changes are set aside and not asked about
   assert.equal(noticePhone, null, 'nothing about Alex on a phone Alex has left');

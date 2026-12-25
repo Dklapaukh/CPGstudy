@@ -475,7 +475,7 @@ function startHtml(start, isSaving) {
       mentor sees the learner’s progress (never their notes).</p>
     ${startCardHtml(MENTOR, 'I’m a mentor', 'Get a code to give your learner', mentorCodeHtml(start), start.side === MENTOR)}
     ${startCardHtml(LEARNER, 'I’m a learner', 'Type the code your mentor gives you', learnerCodeHtml(start, isSaving), start.side === LEARNER)}
-    <p class="ms-muted">You can also do this in Settings, Mentors.</p></main>`;
+    <p class="ms-muted">You can also do this in Settings, People.</p></main>`;
 }
 
 /** Nothing read yet and no signal: the message says why, and this reads again (MS-AH). */

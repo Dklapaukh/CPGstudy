@@ -15,20 +15,19 @@
   notes yet, the notes box stays closed behind an "Add a note" link (UR-E); To revisit opens it
   with the keyboard, Done leaves it closed (MO-C, `docs/motion.md`). "Updated <date>" and
   "Saved" show only under a note (UR-F).
-- Settings has two tabs, General and Data, as a segmented control. General is in the "Clinical
-  clean" look (SR-A): small uppercase headings over white cards of rows, in this order.
-  APPEARANCE (this phone only, `src/theme.js`): Theme as three buttons (Light, Dark, Match my
-  phone; Match my phone until one is chosen, UR-Q), Text size as three "A"s (Small, Default, Large), Font as a dropdown. STUDY: Answer by
-  (Moving or Tapping, this phone only, `src/answerBy.js`, DD-K), Review
-  after Complete (a button showing the days, 0 = off, up to 180, shared with the tracker, that
-  opens the wheel with Done, so scrolling the page never turns it), Roster, and the Guideline of
-  the day reminder. PEOPLE: Mentors; Staff pages (Manager page for a manager or the owner, Editor
-  page for an editor, read from the account's roles). ACCOUNT, always open: a card with the
-  name's initials and the name, then "Sign out" (red);
-  the demo shows TRACKER with Switch tracker. Each STUDY and PEOPLE row has a coloured icon, its
-  value in grey (the days, the roster, On or Off, the number of mentors) and a chevron that turns
-  down when it opens (`src/views/settingsGroup.js`). Data: study stats and the streak (see
-  [Streak and Data tab](streak-and-stats.md)).
+- Settings (feature 49, SR-L) has two tabs, General and Data, as a segmented control. General is one phone screen, in the
+  "Clinical clean" look (SR-A), in this order: ATP you're studying to; Theme (Light, Dark, Auto; Auto follows the phone until one is
+  chosen, UR-Q); Text, its size as three "A"s with the font beside it (theme, size and font are this phone's only, `src/theme.js`);
+  four rows, each with its value in grey, that open screens of their own (`SETTINGS_PAGE`); then the name with Sign out, and the AI
+  notice. The demo has no People and no account, and Switch tracker instead of Sign out. "Get the app" comes first until it is installed.
+  - **Bring back Done** (`#settings/done`): the days (0 = off, up to 180, shared with the tracker) as a button that opens the wheel
+    with Done, so scrolling the page never turns it.
+  - **Notifications and roster** (`#settings/notifications`, `src/views/notifyView.js`): a switch each for the Guideline of the day
+    reminder and the three kinds in `docs/notifications.md`, the reminder's times while it is on, then Roster and Other days off.
+  - **People** (`#settings/people`): Mentors, and Staff pages for a manager, the owner or an editor, read from the account's roles.
+  - **Privacy and data** (`#settings/privacy`): Download my data and the privacy page.
+  - **The name** (`#settings/account`): Change password, and Delete my account apart from it, the only red thing in Settings.
+  - Data (`#stats`): study stats and the streak ([Streak and Data tab](streak-and-stats.md)).
 - Search uses the plain words of each guideline and redraws the list 150 ms after typing stops.
   While searching, a "Best matches" part comes first: guidelines whose title holds the search, or
   whose number starts with it ("4.22" not 14.22); the sections below hold the rest (AC-D).
@@ -276,6 +275,11 @@ UX review Phase 4 (items 9 to 11), owner, 13 Dec 2026:
 - SR-K (owner, 26 Dec 2026, from the preview): "we don't need the settings cog on every activity, the principle is having the settings
   for that activity at the activity home screen". Asked where it stays: "No cog in any activity". Rejected: on start screens only; on
   the start screens of the three with study settings.
+- SR-L (feature 49, owner, 26 Dec 2026, picture "B" of three): "Half and half": what is changed often stays on the main screen, the rest
+  behind four rows, all on one phone screen. Rejected: A, small headings, a line each for Text size and Font, and explanations under the
+  rows; C, the four rows as tiles. Replaces MV-L and SR-B to SR-E for the main screen. Answer by and the daily amounts are only on the
+  Medicines quiz's start screen (replaces UR-B's "Both places"); Skills to keep up and Clear patient details from this phone (owner, "A")
+  are on the Skill tracker. Claude: "Bring back Done" is a row of its own, as nothing else was left in Study.
 - TL-A (owner, 26 Dec 2026): "at 100 character to go a countdown of characters left starts". Claude: not in boxes of 100 characters
   or fewer, where it would show from the first letter; the count is not read out by screen readers at every letter, only "full" is.
   The boxes for writing a scenario have no `maxlength` (they are checked as a whole), so they have no countdown.

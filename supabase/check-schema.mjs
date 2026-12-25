@@ -849,6 +849,29 @@ assert.deepEqual(
 );
 await as('moa', `update mentoring_items set body = '{"date":"c"}' where kind = 'debrief'`);
 assert.deepEqual(await waiting(), [], 'none for a mentor’s change or confirming');
+// Each phone gets only the kinds it wants (NT-D); an app that names none leaves them as they were.
+const setKinds = (who, address, kinds) =>
+  as(who, `select set_notice_phone($1, 'p', 'a', $2)`, [address, kinds]);
+await setKinds('moa', 'https://push.test/moa', ['debriefs']);
+await setPhone('moa', 'https://push.test/moa');
+await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-k', job('kinds')]);
+assert.deepEqual(await waiting(), [], 'jobs are off on their only phone');
+await setPhone('moa', 'https://push.test/moa-2');
+await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-l', job('kinds')]);
+assert.deepEqual(
+  (await waiting()).map(({ endpoint }) => endpoint),
+  ['https://push.test/moa-2'],
+  'only the phone that wants jobs',
+);
+await as('moa', `delete from notice_phones where endpoint = 'https://push.test/moa-2'`);
+await fails('moa', `select set_notice_phone('https://push.test/moa', 'p', 'a', '{other}')`);
+await setKinds('huia', 'https://push.test/moa', ['declined']);
+await setPhone('moa', 'https://push.test/moa'); // changing hands starts from all of them
+assert.deepEqual((await as('moa', 'select wants from notice_phones'))[0].wants, [
+  'jobs',
+  'debriefs',
+  'declined',
+]);
 // The sender out of reach never stops a save.
 await db.exec('drop function net.http_post');
 await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-m', job('three')]);

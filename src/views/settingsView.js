@@ -1,43 +1,44 @@
 /*
- * The Settings screen (#settings), in the "Clinical clean" look (SR-A, settingsGroup.js).
- * General, in this order: Get the app, until it is installed (feature 40); appearance; the practice level (ATP, PL-A, shared with the Medicines
- * quiz and Medicine test); how many days after
- * Complete a guideline is marked for review (a button showing the days, which opens a wheel
- * like the iPhone's, so scrolling the page never turns it); practice targets
- * (skillsExtrasView.js); the Guideline of the day reminder (reminderView.js); mentors; links to
- * the staff pages for those with a role; the account or tracker, with the roster, last. Its Data tab (#stats)
- * shows the study stats (dataView.js); the roster group is in daysOffView.js.
+ * The Settings screen (#settings, feature 49, SR-L): what is changed often on the main screen, and a
+ * row for each of the others, which open as screens of their own (#settings/people). Here too are
+ * its Data tab (#stats, dataView.js) and Bring back Done guidelines: a button showing the days,
+ * which opens a wheel like the iPhone's, so scrolling the page never turns it.
  * The listeners are attached here, so this file is self-contained. Depends on state.js,
- * settingsState.js, theme.js, settingsRows.js, logic.js, dataView.js, daysOffView.js, reminderView.js,
- * mentorEvents.js, accountGroupView.js, supabaseAuth.js,
- * staffLinks.js and constants.js.
+ * settingsState.js, settingsRows.js, settingsGroup.js, notifyView.js, accountGroupView.js,
+ * mentorEvents.js, staffLinks.js, supabaseAuth.js and constants.js.
  */
 import { state } from '../state.js';
 import { getReviewAfterDays, saveReviewAfterDays } from '../settingsState.js';
-import { APPEARANCE } from '../theme.js';
-import { escapeHtml, initialsOf, plural } from '../logic.js';
-import { patientCount } from '../skillsLogState.js';
+import { escapeHtml, initialsOf } from '../logic.js';
+import { checkThisPhone } from '../reminderState.js';
+import { checkNoticePhone } from '../noticeState.js';
 import { aiNoticeHtml, privacyLinkHtml } from './templates.js';
 import { dataHtml } from './dataView.js';
-import { daysOffHtml, attachDaysOff } from './daysOffView.js';
 import { settingsInstallHtml } from './getTheAppView.js';
 import { isAppInstalled, thisDevice } from '../installState.js';
-import { reminderHtml, attachReminder } from './reminderView.js';
-import { noticesHtml, attachNotices } from './noticeView.js';
-import { targetsGroupHtml } from './skillsExtrasView.js';
-import { mentorsGroupHtml, loadMentorsOnce, mentorLinks, menteeLinks } from '../mentorEvents.js';
-import { hasPassword } from '../supabaseAuth.js';
-import { accountGroupsHtml, deleteMentoringText } from './accountGroupView.js';
-import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
-import { REVIEW_AFTER_DAYS, SETTINGS_HASH, STATS_HASH } from '../constants.js';
-import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
-import { getQuizSettings } from '../quizState.js';
-import { dailyAmountRowsHtml, answerByRowHtml } from './quizView.js';
-import { appearanceRowHtml, practiceLevelRowHtml, connectSettingsRows } from './settingsRows.js';
+import { notifyHtml, notifyValue, attachNotify } from './notifyView.js';
 import {
-  settingsGroupHtml,
-  settingsSectionHtml,
+  mentorsGroupHtml,
+  mentorsValue,
+  loadMentorsOnce,
+  mentorLinks,
+  menteeLinks,
+} from '../mentorEvents.js';
+import { hasPassword } from '../supabaseAuth.js';
+import { accountHtml, downloadHtml, deleteMentoringText } from './accountGroupView.js';
+import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
+import {
+  REVIEW_AFTER_DAYS,
+  SETTINGS_HASH,
+  SETTINGS_PAGE,
+  SETTINGS_PAGE_TITLES,
+  STATS_HASH,
+} from '../constants.js';
+import { tabBarHtml, tabHomeHref, tabLabel } from './tabBar.js';
+import { appearanceRowsHtml, practiceLevelRowHtml, connectSettingsRows } from './settingsRows.js';
+import {
   settingsCardHtml,
+  settingsLinkRowHtml,
   forgetOpenSettingsGroup,
   trackSettingsGroups,
 } from './settingsGroup.js';
@@ -49,6 +50,8 @@ const SAVE_DELAY_MS = 150; // wait for the wheel to stop before saving
 // Whether the review-days wheel is open, and its live state while it is (see attachWheel).
 let wheelOpen = false;
 let openDrum = null;
+let waitingFocus = ''; // the id of the control to focus again after a redraw
+let shownPage = ''; // the screen behind a row now showing (SETTINGS_PAGE), '' for the main one
 
 const dayText = (days) => (days === 0 ? 'Off' : `${days} ${days === 1 ? 'day' : 'days'}`);
 
@@ -73,72 +76,30 @@ function wheelHtml(days) {
       aria-valuetext="${dayText(days)}">${items.join('')}</ol></div>`;
 }
 
-/** The name card at the top of Account: initials, the name and what kind of tracker it is. */
-function nameCardHtml(kind) {
-  return settingsCardHtml(
-    `<span class="settings-account__initials" aria-hidden="true">${escapeHtml(initialsOf(state.label))}</span>
-    <span class="settings-account__text"><span class="settings-account__name">${escapeHtml(state.label)}</span>
-    <span class="settings-account__kind">${kind}</span></span>`,
-    'settings-account',
-  );
-}
-
 /**
- * Account, always open (SR-A): the name card, then its actions as rows. A Supabase account signs
- * out; any other tracker (the demo) can be switched. The roster is here too, as it is about the
- * person (SR-H).
+ * The foot of the main screen: the name, which opens the account's own screen, with Sign out beside
+ * it. Any other tracker (the demo) has no account to open, and can be switched.
  */
-function trackerGroupHtml() {
-  const actions = state.isAccount
-    ? `<button class="settings-action settings-action--danger" type="button"
-        data-action="account-sign-out">Sign out</button>`
-    : `<button class="settings-action" type="button" data-action="switch-tracker">Switch
-      tracker</button>`;
-  const kind = state.isAccount ? 'Signed in' : 'Tracker on this phone';
-  return settingsSectionHtml(
-    'account',
-    state.isAccount ? 'Account' : 'Tracker',
-    nameCardHtml(kind) +
-      settingsCardHtml(daysOffHtml() + patientsGroupHtml() + accountHtml() + actions),
+function nameRowHtml() {
+  const kind = state.isAccount ? 'Your account' : 'Tracker on this phone';
+  const who = `<span class="settings-account__initials" aria-hidden="true">${escapeHtml(initialsOf(state.label))}</span>
+    <span class="settings-account__text"><span class="settings-account__name">${escapeHtml(state.label)}</span>
+    <span class="settings-account__kind">${kind}</span></span>`;
+  const [action, words] = state.isAccount
+    ? ['account-sign-out', 'Sign out']
+    : ['switch-tracker', 'Switch tracker'];
+  const name = state.isAccount
+    ? `<a class="settings-account settings-nav" href="#${SETTINGS_HASH}/${SETTINGS_PAGE.ACCOUNT}">${who}</a>`
+    : `<div class="settings-account">${who}</div>`;
+  return settingsCardHtml(
+    `${name}<button class="settings-switch-button" type="button" data-action="${action}">${words}</button>`,
+    'settings-foot',
   );
 }
 
 /** The names of the account's mentors and mentees; none until they are read. */
 const partnerNames = () =>
   [...(mentorLinks() || []), ...(menteeLinks() || [])].map(({ name }) => name);
-
-/** Change password, Download my data and Delete my account (F23), for an account. */
-const accountHtml = () =>
-  state.isAccount
-    ? accountGroupsHtml({ hasPassword: hasPassword(), partners: partnerNames() })
-    : '';
-
-// The group's title, by which it is found again to redraw it.
-const PATIENTS_GROUP = 'Patient details';
-
-/** "Patient details": how many jobs have them on this phone, and a button to clear them (F10). */
-function patientsGroupHtml() {
-  if (!state.isAccount) return '';
-  const count = patientCount();
-  const button = `<button class="settings-action settings-action--danger" type="button"
-    data-action="patients-clear">Clear patient details from this phone</button>`;
-  return settingsGroupHtml(
-    PATIENTS_GROUP,
-    `<p class="settings-hint" role="status">${
-      count
-        ? `This phone holds the patient details of ${plural(count, 'job')}. They are never sent anywhere, and they stay here after you sign out.`
-        : 'This phone holds no patient details.'
-    }</p>${count ? button : ''}`,
-    '',
-    { icon: 'shield', tint: 'blue', value: count ? String(count) : 'None' },
-  );
-}
-
-/** Redraws the Patient details group once they are cleared. */
-export function redrawPatients() {
-  const group = app.querySelector(`[aria-label="${PATIENTS_GROUP}"]`);
-  if (group) group.outerHTML = patientsGroupHtml();
-}
 
 /** The two tabs at the top: General (the settings) and Data (the stats). */
 function tabsHtml(showData) {
@@ -148,92 +109,133 @@ function tabsHtml(showData) {
     ${tab(SETTINGS_HASH, 'General', !showData)}${tab(STATS_HASH, 'Data', showData)}</nav>`;
 }
 
-/**
- * The review-after group: a button showing the days; tapped, it opens the wheel with Done
- * below. Closed by default so scrolling down the page cannot turn the wheel by accident.
- */
-function reviewDaysHtml(days) {
+/** The days button; tapped, it opens the wheel with Done below, so scrolling never turns it. */
+function reviewDaysHtml() {
+  const days = getReviewAfterDays();
   const wheel = wheelOpen
     ? `${wheelHtml(days)}<button class="settings-switch-button settings-done" type="button"
         id="review-days-done">Done</button>`
     : '';
-  return settingsGroupHtml(
-    'Bring back Done guidelines',
-    `<div class="settings-row"><span id="review-days-label">Move a Done guideline back to To
+  return settingsCardHtml(`<div class="settings-body">
+      <div class="settings-row"><span id="review-days-label">Move a Done guideline back to To
       revisit after</span>
       <button class="settings-switch-button" type="button" id="review-days-button"
         aria-expanded="${wheelOpen}" aria-controls="review-days-summary">${dayText(days)}</button>
       </div>${wheel}
-      <p class="settings-hint" id="review-days-summary">${summaryText(days)}</p>`,
-    '',
-    { icon: 'review', tint: 'green', value: dayText(days) },
-  );
+      <p class="settings-hint" id="review-days-summary">${summaryText(days)}</p></div>`);
 }
 
-/** Theme, text size and font, always in view under a plain heading (MV-N). */
-function appearanceHtml() {
-  const rows = Object.keys(APPEARANCE)
-    .map((name) => appearanceRowHtml(name))
+/** The main screen's rows, each with its value and the screen it opens (SR-L). */
+function linkRowsHtml() {
+  const { DONE, NOTIFICATIONS, PEOPLE, PRIVACY } = SETTINGS_PAGE;
+  const rows = [
+    { page: DONE, title: 'Bring back Done', icon: 'review', tint: 'green' },
+    { page: NOTIFICATIONS, icon: 'bell', tint: 'blue' },
+    { page: PEOPLE, icon: 'people', tint: 'purple', needsAccount: true },
+    { page: PRIVACY, icon: 'shield', tint: 'orange' },
+  ];
+  return rows
+    .filter(({ needsAccount }) => state.isAccount || !needsAccount)
+    .map((row) =>
+      settingsLinkRowHtml({
+        title: SETTINGS_PAGE_TITLES[row.page],
+        ...row,
+        value: rowValue(row.page),
+      }),
+    )
     .join('');
-  return settingsSectionHtml('appearance', 'Appearance', settingsCardHtml(rows));
+}
+
+/** What a row of the main screen shows in grey. */
+function rowValue(page) {
+  if (page === SETTINGS_PAGE.DONE) return dayText(getReviewAfterDays());
+  if (page === SETTINGS_PAGE.NOTIFICATIONS) return notifyValue();
+  return page === SETTINGS_PAGE.PEOPLE ? mentorsValue() : '';
+}
+
+/** Brings the rows' values up to date once what they show has been read. */
+function refreshRowValues() {
+  app.querySelectorAll('[data-settings-value]').forEach((value) => {
+    value.textContent = rowValue(value.dataset.settingsValue);
+  });
 }
 
 /**
- * The General tab, in this order: Appearance; Study (practice level, answer by, the Medicines quiz's
- * daily amounts, bringing back Done guidelines, practice targets, the reminder);
- * People (mentors, job and debrief notifications, staff pages); then the account or tracker with the roster, and the AI notice (UR-R).
+ * The main screen, "Half and half" (SR-L): the ATP, theme and text, then a row for each other
+ * screen, the name with Sign out, and the AI notice (UR-R).
  */
-function generalHtml(days) {
-  const study =
-    practiceLevelRowHtml() +
-    answerByRowHtml() +
-    dailyAmountRowsHtml(getQuizSettings()) +
-    reviewDaysHtml(days) +
-    targetsGroupHtml() +
-    reminderHtml();
-  const people = mentorsGroupHtml() + noticesHtml() + staffLinksHtml();
+function mainHtml() {
   const install = isAppInstalled() ? '' : settingsInstallHtml(thisDevice());
-  return `${install}${appearanceHtml()}
-    ${settingsSectionHtml('study', 'Study', settingsCardHtml(study))}
-    ${settingsSectionHtml('people', 'People', settingsCardHtml(people, 'settings-people'))}
-    ${trackerGroupHtml()}${aiNoticeHtml()}${privacyLinkHtml()}`;
+  return `${install}${settingsCardHtml(practiceLevelRowHtml() + appearanceRowsHtml())}
+    ${settingsCardHtml(linkRowsHtml())}${nameRowHtml()}${aiNoticeHtml()}`;
 }
 
+/** Download my data, for an account, and the privacy page. */
+const privacyHtml = () =>
+  (state.isAccount ? settingsCardHtml(downloadHtml()) : '') + privacyLinkHtml();
+
+// Each screen behind a row (SETTINGS_PAGE): what is under its title.
+const PAGE_BODIES = {
+  [SETTINGS_PAGE.DONE]: reviewDaysHtml,
+  [SETTINGS_PAGE.NOTIFICATIONS]: notifyHtml,
+  [SETTINGS_PAGE.PEOPLE]: () => mentorsGroupHtml() + staffLinksHtml(),
+  [SETTINGS_PAGE.PRIVACY]: privacyHtml,
+  [SETTINGS_PAGE.ACCOUNT]: () =>
+    accountHtml({ hasPassword: hasPassword(), partners: partnerNames() }),
+};
+const ACCOUNT_PAGES = [SETTINGS_PAGE.PEOPLE, SETTINGS_PAGE.ACCOUNT];
+
+/** The page to draw: '' (the main screen) for one not known, or for an account when there is none. */
+const pageToShow = (page) =>
+  PAGE_BODIES[page] && (state.isAccount || !ACCOUNT_PAGES.includes(page)) ? page : '';
+
+/** The main screen or its Data tab, with the way back to the tab Settings was opened from. */
+const homeHtml = (showData) =>
+  `<a class="back-link" href="${tabHomeHref(state.homeTab)}">‹ ${tabLabel(state.homeTab)}</a>
+    <div class="page-padding settings-screen"><h1 class="quiz-title">Settings</h1>
+    <span class="sync-status"></span>${tabsHtml(showData)}${showData ? dataHtml() : mainHtml()}</div>`;
+
+/** One of the screens behind the rows, with the way back to Settings. */
+const pageHtml = (page) =>
+  `<a class="back-link" href="#${SETTINGS_HASH}">‹ Settings</a>
+    <div class="page-padding settings-screen"><h1 class="quiz-title">${SETTINGS_PAGE_TITLES[page]}</h1>
+    ${PAGE_BODIES[page]()}</div>`;
+
 /**
- * Draws the Settings screen; `showData` opens the Data tab (stats). A visit starts with the
- * review-days wheel closed; `keepWheel` keeps it as it was, for a redraw in place.
+ * Draws Settings: its main screen, the Data tab (STATS_HASH) or a screen behind a row
+ * (SETTINGS_PAGE). A visit starts with the wheel and every group closed; `isRedraw` keeps them.
  */
-export function renderSettingsScreen(showData = false, keepWheel = false) {
-  if (!keepWheel) {
+export function renderSettingsScreen(page = '', isRedraw = false) {
+  if (!isRedraw) {
     wheelOpen = false;
-    forgetOpenSettingsGroup(); // a fresh visit starts with every group closed
+    waitingFocus = '';
+    forgetOpenSettingsGroup();
   }
   if (openDrum) saveNow(openDrum); // a turn not yet saved is kept
   openDrum = null;
-  const days = getReviewAfterDays();
-  app.innerHTML = `<a class="back-link" href="${tabHomeHref(state.homeTab)}">‹ ${tabLabel(state.homeTab)}</a>
-    <div class="page-padding settings-screen"><h1 class="quiz-title">Settings</h1>
-    <span class="sync-status"></span>
-    ${tabsHtml(showData)}
-    ${showData ? dataHtml() : generalHtml(days)}</div>${tabBarHtml(state.homeTab)}`;
+  const showData = page === STATS_HASH;
+  shownPage = showData ? '' : pageToShow(page);
+  app.innerHTML = `${shownPage ? pageHtml(shownPage) : homeHtml(showData)}${tabBarHtml(state.homeTab)}`;
   window.scrollTo(0, 0);
-  if (!showData) attachListeners(days);
-  if (!showData) loadMentorsOnce(redrawMentors);
-  if (!showData) loadStaffRolesOnce(redrawStaffLinks);
+  if (showData) return;
+  attachListeners();
+  loadMentorsOnce(redrawMentors);
+  loadStaffRolesOnce(redrawStaffLinks);
 }
 
-/** Adds the Staff pages group once the account's roles are read, if General is still showing. */
+/** Adds the Staff pages part once the account's roles are read, if People is still showing. */
 function redrawStaffLinks() {
-  const mentors = app.querySelector('[aria-label="Mentors"]');
-  if (mentors && !app.querySelector('[aria-label="Staff pages"]')) {
+  const mentors = app.querySelector('#settings-mentors');
+  if (mentors && !app.querySelector('#settings-staff')) {
     mentors.insertAdjacentHTML('afterend', staffLinksHtml());
   }
 }
 
-/** Redraws the Mentors group after a mentor change, if Settings > General is still showing. */
+/** Shows a mentor change wherever Settings names the mentors, if it is still showing. */
 export function redrawMentors() {
-  const group = app.querySelector('[aria-label="Mentors"]');
+  const group = app.querySelector('#settings-mentors');
   if (group) group.outerHTML = mentorsGroupHtml();
+  refreshRowValues();
   // Deleting the account must name them (F23), and they are read after Settings shows.
   const line = app.querySelector('#delete-account-mentoring');
   if (line) line.textContent = deleteMentoringText(partnerNames());
@@ -336,22 +338,30 @@ function toggleWheel() {
   else app.querySelector('#review-days-button').focus({ preventScroll: true });
 }
 
-/** Connects the appearance and study rows and the wheel. */
-function attachListeners(startDays) {
-  connectSettingsRows(app);
-  app.querySelector('#review-days-button').addEventListener('click', toggleWheel);
-  if (wheelOpen) {
-    openDrum = attachWheel(startDays);
+/** Connects what the screen showing holds. */
+function attachListeners() {
+  if (shownPage === SETTINGS_PAGE.DONE) {
+    app.querySelector('#review-days-button').addEventListener('click', toggleWheel);
+    if (!wheelOpen) return;
+    openDrum = attachWheel(getReviewAfterDays());
     app.querySelector('#review-days-done').addEventListener('click', toggleWheel);
+  } else if (shownPage === SETTINGS_PAGE.NOTIFICATIONS) {
+    attachNotify(app, redrawKeepingPlace);
+  } else if (!shownPage) {
+    connectSettingsRows(app);
+    checkThisPhone(refreshRowValues); // whether the reminder and
+    checkNoticePhone(refreshRowValues); // the notifications are on here
   }
-  attachDaysOff(app, redrawKeepingPlace);
-  attachReminder(app, redrawKeepingPlace);
-  attachNotices(app, redrawKeepingPlace);
 }
 
-/** Draws the General tab again where the learner was on it (after a days-off change). */
+/** Draws the screen again where the learner was on it, with the same control in focus. */
 function redrawKeepingPlace() {
   const scrolled = window.scrollY;
-  renderSettingsScreen(false, true);
+  waitingFocus = document.activeElement?.id || waitingFocus;
+  renderSettingsScreen(shownPage, true);
   window.scrollTo(0, scrolled);
+  const control = waitingFocus && document.getElementById(waitingFocus);
+  if (!control || control.disabled) return; // a switch being changed gets it back once it is done
+  control.focus({ preventScroll: true });
+  waitingFocus = '';
 }

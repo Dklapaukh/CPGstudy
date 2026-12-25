@@ -19,7 +19,7 @@ import { REMINDER_ENTRY_ID } from './constants.js';
 export const REMINDER_MESSAGES = {
   // The phone's question was closed without an answer (GD-40).
   DISMISSED:
-    'Notifications weren’t allowed. Tap Turn on again and choose Allow. No pop-up? Tap the bell in the address bar.',
+    'Notifications weren’t allowed. Tap the switch again and choose Allow. No pop-up? Tap the bell in the address bar.',
   // Blocked: the steps to allow them show below this (GD-40).
   BLOCKED: 'Notifications are blocked for this app. Follow the steps below to allow them.',
   NOT_SAVED: 'The reminder couldn’t be turned on just now. Please try again later.',

@@ -1,9 +1,9 @@
 /*
  * The Skills pages beside the tracker's own (feature 30, docs/skills-log.md): your numbers (SK-AA);
- * the practice targets in Settings (SK-Z); and
+ * the skills to keep up (SK-Z); and
  * the entry form's "Ask your mentor to confirm" (SK-AE). Drawn from the state.
  * Depends on state.js, logic.js, skillsLog.js, skillsLogState.js,
- * skillsView.js, settingsGroup.js, mentorEvents.js, sharedJobsState.js, content/skills-log.js and constants.js.
+ * skillsView.js, mentorEvents.js, sharedJobsState.js, content/skills-log.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
@@ -20,7 +20,6 @@ import { ME } from '../skillPeople.js';
 import { isCheckConfirmed } from '../skillChecks.js';
 import { logSettings, listedSkill, logEntries, skillName } from '../skillsLogState.js';
 import { segmentHtml, segmentBarHtml } from './skillsView.js';
-import { settingsGroupHtml } from './settingsGroup.js';
 import { mentorLinks } from '../mentorEvents.js';
 import { confirmedBySupervisors } from '../sharedJobsState.js';
 import { skillsList, practiceTargets, DEFAULT_PRACTICE_TARGET } from '../../content/skills-log.js';
@@ -60,29 +59,21 @@ function targetRowHtml(skill, targets, statuses) {
     ${status ? `<small class="skills-note">${dueText(status)}</small>` : ''}</li>`;
 }
 
-/** How many targets are set, for the group's row. */
+/** How many targets are set, for the menu's row. */
 export const targetsSetText = () => {
   const count = Object.keys(logSettings().targets).length;
   return count ? `${count} set` : 'Off';
 };
 
-/**
- * Practice targets, a group of Settings › Study (SK-AW): off until the learner sets one; due ones
- * show under Worth a refresh in the Skills tab.
- */
-export function targetsGroupHtml() {
+/** Skills to keep up, a page of the Skill tracker (SK-AW, SR-L): off until the learner sets one. */
+export function targetsPageHtml() {
   const { targets } = logSettings();
   const statuses = targetStatus(skillActivity(logEntries()), targets, Date.now());
   const rows = skillsList.map((skill) => targetRowHtml(skill, targets, statuses)).join('');
-  return settingsGroupHtml(
-    'Skills to keep up',
-    `<p class="settings-hint">For hands-on skills, such as IO or a 12-lead ECG, not the quizzes and
+  return `<p class="skills-note">For hands-on skills, such as IO or a 12-lead ECG, not the quizzes and
       activities. Choose how often you want to use or practise each one (on a job, a manikin or
       supervising). When one is due it shows first in the Skills tab.</p>
-      <ul class="skills-targets">${rows}</ul>`,
-    'skills-targets-group',
-    { icon: 'target', tint: 'purple', value: targetsSetText() },
-  );
+      <ul class="skills-targets">${rows}</ul>`;
 }
 
 /* ---------- Your numbers (SK-AA) ---------- */

@@ -102,7 +102,6 @@ import {
   answerPracticeCard,
 } from './quizState.js';
 import { renderQuizScreen } from './views/quizView.js';
-import { redrawPatients } from './views/settingsView.js';
 import { TODAY_STUDY } from './todayStudy.js';
 import {
   keepTodayGuideline,
@@ -1055,7 +1054,7 @@ const clickActions = {
   'patients-clear': async () => {
     if (!(await askFirst(PATIENTS_CLEAR_QUESTION))) return;
     clearPatients();
-    redrawPatients();
+    refreshScreen();
   },
   'scenario-finish': () => showScenarioDebrief(state.scenarioReturn),
   'scenario-finish-cancel': cancelFinishForm,

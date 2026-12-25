@@ -54,17 +54,14 @@ const RATING_BUTTONS = [
   { rating: RATING.EASY, label: 'Easy', hint: 'I remembered it easily' },
 ];
 
-// The daily-limit dropdowns, in Settings › Study (UR-B): setting name, element id and label.
+// The daily-limit dropdowns, on the quiz's start screen (UR-B): setting name, element id and label.
 const DAILY_AMOUNTS = [
   { name: 'newMedicinesPerDay', id: 'settings-new-medicines', label: 'New medicines per day' },
   { name: 'reviewsPerDay', id: 'settings-reviews', label: 'Review cards per day' },
 ];
 
-/**
- * One daily-limit dropdown as a Settings row, with the saved value selected. `attribute` names the
- * setting for whoever saves it: settingsView.js, or on the quiz screen events.js.
- */
-function dailyAmountRowHtml({ name, id, label }, settings, attribute) {
+/** One daily-limit dropdown, with the saved value selected; events.js saves it. */
+function dailyAmountRowHtml({ name, id, label }, settings) {
   const limits = QUIZ_SETTINGS[name];
   let options = '';
   for (let value = limits.MIN; value <= limits.MAX; value += limits.STEP) {
@@ -73,19 +70,15 @@ function dailyAmountRowHtml({ name, id, label }, settings, attribute) {
   }
   return `<label class="settings-row"><span>${label}</span>
     <select class="settings-select settings-select--plain" id="${id}"
-      ${attribute}="${name}">${options}</select></label>`;
+      data-setting="${name}">${options}</select></label>`;
 }
 
-/** The Medicines quiz's daily amounts as Settings rows (UR-B). */
-export const dailyAmountRowsHtml = (settings, attribute = 'data-quiz-setting') =>
-  DAILY_AMOUNTS.map((amount) => dailyAmountRowHtml(amount, settings, attribute)).join('');
-
-/** "Answer by: Moving or Tapping" (DD-K) as a Settings row; `action` is its buttons' data-action. */
-export function answerByRowHtml(action = '') {
+/** "Answer by: Moving or Tapping" (DD-K). */
+function answerByRowHtml() {
   const current = getAnswerBy();
   const buttons = Object.entries(ANSWER_BY_CHOICES).map(
     ([value, text]) => `<button class="settings-choice" type="button" data-answer-by="${value}"
-      ${action ? `data-action="${action}"` : ''} aria-pressed="${value === current}">${text}</button>`,
+      data-action="quiz-answer-by" aria-pressed="${value === current}">${text}</button>`,
   );
   return `<div><div class="settings-row"><span id="answer-by-label">Answer by</span>
     <div class="settings-choices" role="group" aria-labelledby="answer-by-label"
@@ -97,14 +90,11 @@ export function answerByRowHtml(action = '') {
 
 const QUIZ_SETTINGS_KEY = 'quiz-settings';
 
-/** The quiz's settings on its own start screen, folded; the same ones as in Settings (DD-AC). */
+/** The quiz's settings, folded on its start screen, their only place (DD-AC, SR-L). */
 function quizSettingsHtml(settings) {
   const open = state.openPickerGroups[QUIZ_SETTINGS_KEY] ? ' open' : '';
   return `<details class="picker-group quiz-settings" data-picker-group="${QUIZ_SETTINGS_KEY}"${open}><summary
-    class="picker-group__name">Quiz settings</summary>${answerByRowHtml('quiz-answer-by')}${dailyAmountRowsHtml(
-      settings,
-      'data-setting',
-    )}</details>`;
+    class="picker-group__name">Quiz settings</summary>${answerByRowHtml()}${DAILY_AMOUNTS.map((amount) => dailyAmountRowHtml(amount, settings)).join('')}</details>`;
 }
 
 /**

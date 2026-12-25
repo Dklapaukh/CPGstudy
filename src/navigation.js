@@ -304,8 +304,8 @@ function drawScreen() {
     renderQueueScreen();
   } else if (id === QUIZ_HASH) {
     renderQuizScreen();
-  } else if (id === SETTINGS_HASH || id === STATS_HASH) {
-    renderSettingsScreen(id === STATS_HASH);
+  } else if (id === SETTINGS_HASH || id === STATS_HASH || id.startsWith(`${SETTINGS_HASH}/`)) {
+    renderSettingsScreen(id === STATS_HASH ? STATS_HASH : id.slice(SETTINGS_HASH.length + 1));
   } else if (id === GUIDELINE_QUIZ_HASH) {
     renderGuidelineQuizScreen();
     window.scrollTo(0, 0);
@@ -524,7 +524,7 @@ export function takeSignInMessage() {
 
 // Screens a background sync leaves alone (see refreshScreen).
 const REDRAW_EXEMPT =
-  '.settings-screen, .scenario-screen, .sort-quiz-screen, .skills-form, .skills-skill-page';
+  '.settings-screen, .scenario-screen, .sort-quiz-screen, .skills-form, .skills-skill-page, .skills-targets';
 
 /** Redraws after new data arrived, without losing typing, focus or scroll position. */
 export function refreshScreen() {

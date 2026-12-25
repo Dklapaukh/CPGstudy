@@ -1,6 +1,6 @@
 /*
  * Notifications about shared jobs and debriefs on this phone (feature 41, docs/notifications.md):
- * whether they are on here, and turning them on and off. They are on by themselves on a phone that
+ * which kinds are on here, a switch each (NT-D), and turning them on and off. They are on by themselves on a phone that
  * already allows the app's notifications, until turned off in Settings. Each phone that gets them has a
  * row in notice_phones, which the job-notices Edge Function sends to.
  * Depends on state.js, pushSetup.js, pushUses.js, reminderState.js, supabaseData.js and constants.js.
@@ -19,24 +19,26 @@ import {
   stopUsingPush,
   areNoticesOn,
   noteNoticesOn,
+  wantedKinds,
+  setWantedKinds,
 } from './pushUses.js';
 import { isReminderOnHere } from './reminderState.js';
 import { callDatabaseFunction, changeRows } from './supabaseData.js';
 
 export const NOTICE_MESSAGES = {
   DISMISSED:
-    'Notifications weren’t allowed. Tap Turn on again and choose Allow. No pop-up? Tap the bell in the address bar.',
+    'Notifications weren’t allowed. Tap the switch again and choose Allow. No pop-up? Tap the bell in the address bar.',
   BLOCKED: 'Notifications are blocked for this app. Follow the steps below to allow them.',
-  NOT_SAVED: 'They couldn’t be turned on just now. Please try again later.',
+  NOT_SAVED: 'That couldn’t be changed just now. Please try again later.',
 };
 // How long signing out waits for the database to forget this phone.
 const LEAVE_WAIT_MS = 1500;
 
-/** Has the database send this account's notifications to this phone. */
-const saveNoticePhone = ({ endpoint, keys }) =>
+/** Has the database send this account's notifications of these kinds to this phone. */
+const saveNoticePhone = ({ endpoint, keys }, kinds = wantedKinds()) =>
   callDatabaseFunction(
     'set_notice_phone',
-    { address: endpoint, p256dh_key: keys.p256dh, auth_key: keys.auth },
+    { address: endpoint, p256dh_key: keys.p256dh, auth_key: keys.auth, kinds },
     state.trackerKey,
   );
 
@@ -68,8 +70,11 @@ export async function checkNoticePhone(redraw = () => {}) {
   }
 }
 
-/** Turns them on for this phone. Returns '' when it worked, otherwise the message to show. */
-export async function turnNoticesOn() {
+/** The kinds of notification on for this phone, as far as is known. */
+export const noticeKindsOn = () => (areNoticesOn() ? wantedKinds() : []);
+
+/** Turns on these kinds for this phone. Returns '' when it worked, otherwise the message to show. */
+async function turnNoticesOn(kinds) {
   try {
     const hadOne = await thisBrowserSubscription();
     const subscription = await subscribeThisBrowser();
@@ -80,18 +85,19 @@ export async function turnNoticesOn() {
     }
     // This phone's first use of push: the reminder, on elsewhere perhaps, was not asked for here.
     if (!hadOne) setPushUse(PUSH_USE.REMINDER, false);
-    await saveNoticePhone(subscription);
+    await saveNoticePhone(subscription, kinds);
   } catch (error) {
     console.warn('Turning notifications on failed', error);
     return NOTICE_MESSAGES.NOT_SAVED;
   }
   setPushUse(PUSH_USE.NOTICES, true);
+  setWantedKinds(kinds);
   noteNoticesOn(true);
   return '';
 }
 
-/** Turns them off for this phone; the guideline reminder, if on, stays. */
-export async function turnNoticesOff() {
+/** Turns them all off for this phone; the guideline reminder, if on, stays. */
+async function turnNoticesOff() {
   noteNoticesOn(false);
   try {
     const endpoint = await stopUsingPush(PUSH_USE.NOTICES, isReminderOnHere());
@@ -99,6 +105,18 @@ export async function turnNoticesOff() {
   } catch (error) {
     console.warn('Turning notifications off failed', error);
   }
+}
+
+/**
+ * Turns one kind (NOTICE_KIND) on or off for this phone, leaving the others as they are. Returns ''
+ * when it worked, otherwise the message to show.
+ */
+export async function switchNoticeKind(kind, isOn) {
+  const kinds = noticeKindsOn().filter((other) => other !== kind);
+  if (isOn) kinds.push(kind);
+  if (kinds.length) return turnNoticesOn(kinds);
+  await turnNoticesOff();
+  return '';
 }
 
 /** Signing out: this phone no longer gets the account's notifications. Waits a moment at most. */

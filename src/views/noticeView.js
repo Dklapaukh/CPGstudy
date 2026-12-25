@@ -1,86 +1,65 @@
 /*
- * The "Jobs and debriefs" group of Settings › General › People (feature 41): turning this phone's
- * notifications about shared jobs and debriefs on and off, with the same help as the guideline
- * reminder when the phone blocks them. Its listener is attached here; `redraw` draws Settings again.
- * Depends on state.js, noticeState.js, pushUses.js, pushSetup.js, reminderView.js and settingsGroup.js.
+ * The switches for notifications about shared jobs, debriefs and "Not mine" answers on Settings'
+ * Notifications and roster screen (features 41 and 49, NT-D; notifyView.js), each for this phone only.
+ * Their listener is attached here; `redraw` draws the screen again.
+ * Depends on noticeState.js, pushUses.js and settingsGroup.js.
  */
-import { state } from '../state.js';
-import { checkNoticePhone, turnNoticesOn, turnNoticesOff } from '../noticeState.js';
-import { areNoticesOn } from '../pushUses.js';
-import {
-  pushSupported,
-  isAppleMobile,
-  openedFromHomeScreen,
-  thisPermissionHelp,
-} from '../pushSetup.js';
-import { allowStepsHtml } from './reminderView.js';
-import { settingsGroupHtml } from './settingsGroup.js';
+import { checkNoticePhone, noticeKindsOn, switchNoticeKind } from '../noticeState.js';
+import { areNoticesOn, NOTICE_KIND } from '../pushUses.js';
+import { settingsSwitchHtml } from './settingsGroup.js';
 
-const GROUP_LABEL = 'Job and debrief notifications';
-const INTRO = `<p class="settings-hint">On this phone, when someone logs a job or a debrief with
-  you, or says a job wasn’t theirs. It says who, never what the
-  job was.</p>`;
+const SWITCHES = [
+  {
+    kind: NOTICE_KIND.JOBS,
+    label: 'Jobs shared with you',
+    hint: 'Or a simulation logged with you',
+  },
+  {
+    kind: NOTICE_KIND.DEBRIEFS,
+    label: 'Debriefs',
+    hint: 'From your mentor or mentee',
+  },
+  {
+    kind: NOTICE_KIND.DECLINED,
+    label: '“Not mine” answers',
+    hint: 'About jobs you logged with someone',
+  },
+];
 let lastMessage = '';
-let busy = '';
+let changing = null; // the switch being changed: { kind, isOn }
 
-/** The on/off row, with what went wrong or how to allow notifications. */
-function switchHtml() {
-  const isOn = areNoticesOn();
-  const words = busy || (isOn ? 'Turn off' : 'Turn on');
-  const button = `<div class="settings-row"><span>Notify me on this phone</span><button
-    class="settings-switch-button" type="button" id="notice-switch" aria-pressed="${isOn}"
-    ${busy ? 'aria-busy="true" disabled' : ''}>${words}</button></div>`;
-  const help = isOn ? '' : thisPermissionHelp();
-  const ask =
-    help === 'ask' && !lastMessage
-      ? '<p class="settings-hint">When you tap Turn on, your phone may ask to show notifications: tap Allow.</p>'
-      : '';
-  return `${button}<p class="settings-hint" role="status">${lastMessage}</p>${ask}${allowStepsHtml(
-    help,
-    'Come back here and tap Turn on.',
-  )}`;
+/** The three switches. All wait while one changes, as they are saved together. */
+export function noticeSwitchesHtml() {
+  const on = noticeKindsOn();
+  return SWITCHES.map(({ kind, label, hint }) =>
+    settingsSwitchHtml({
+      id: `notice-${kind}`,
+      label,
+      hint,
+      isOn: on.includes(kind),
+      busyText: changing?.kind === kind ? `Turning ${changing.isOn ? 'on' : 'off'}…` : '',
+      isDisabled: Boolean(changing),
+    }),
+  ).join('');
 }
 
-/** The group's body for this phone. */
-function bodyHtml() {
-  if (
-    isAppleMobile(navigator.userAgent, navigator.maxTouchPoints || 0) &&
-    !openedFromHomeScreen()
-  ) {
-    return `${INTRO}<p class="settings-hint">On an iPhone or iPad, notifications work in the app opened
-      from your Home Screen.</p><button class="settings-switch-button" type="button"
-      data-action="get-the-app">Get the app</button>`;
-  }
-  if (!pushSupported()) {
-    return `${INTRO}<p class="settings-hint">This browser can’t show notifications.</p>`;
-  }
-  return INTRO + switchHtml();
-}
+/** What went wrong with the last change, or ''. */
+export const noticeStatusText = () => lastMessage;
 
-/** The whole group, for signed-in accounts only. */
-export const noticesHtml = () =>
-  state.isAccount
-    ? settingsGroupHtml(GROUP_LABEL, bodyHtml(), 'notices-group', {
-        icon: 'bell',
-        tint: 'orange',
-        value: areNoticesOn() ? 'On' : 'Off',
-      })
-    : '';
-
-/** Connects the group's button; `redraw` draws Settings again after a change. */
+/** Connects the switches; `redraw` draws the screen again after a change. */
 export function attachNotices(app, redraw) {
-  const group = app.querySelector('.notices-group');
-  if (!group) return;
-  if (!busy && !areNoticesOn()) checkNoticePhone(() => group.isConnected && redraw());
-  group.addEventListener('click', async (event) => {
-    if (busy || !event.target.closest('#notice-switch')) return;
-    const isOn = areNoticesOn();
-    busy = isOn ? 'Turning off…' : 'Turning on…';
+  const screen = app.querySelector('.settings-notify');
+  if (!screen) return;
+  if (!changing && !areNoticesOn()) checkNoticePhone(() => screen.isConnected && redraw());
+  screen.addEventListener('click', async (event) => {
+    const button = event.target.closest('[id^="notice-"][role="switch"]');
+    if (!button || changing) return;
+    const kind = button.id.replace('notice-', '');
+    changing = { kind, isOn: !noticeKindsOn().includes(kind) };
     lastMessage = '';
     redraw();
-    if (isOn) await turnNoticesOff();
-    else lastMessage = await turnNoticesOn();
-    busy = '';
-    if (document.querySelector('.notices-group')) redraw();
+    lastMessage = await switchNoticeKind(kind, changing.isOn);
+    changing = null;
+    if (document.querySelector('.settings-notify')) redraw();
   });
 }
