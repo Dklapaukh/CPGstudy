@@ -14,6 +14,7 @@ import {
   packPeople,
   peopleFrom,
   peopleForForm,
+  partsInWords,
 } from '../src/skillPeople.js';
 
 const KIM = { id: 'user-kim', name: 'Kim' };
@@ -35,6 +36,17 @@ test('several people can do a skill, each with one supervisor of their own', () 
   setPart(item, ME, `${PART.DID}:${KIM.id}`);
   assert.equal(partOf(item, ME), `did:${KIM.id}`, 'choosing another supervisor replaces the first');
   assert.equal(partOf(item, SAM.id), PART.NONE);
+});
+
+test('naming a supervisor makes them just that, and never both ways round (SK-BN)', () => {
+  const item = skillOf([newDoer(ME)]);
+  setPart(item, KIM.id, `${PART.DID}:${ME}`);
+  assert.equal(partOf(item, ME), PART.NONE, 'you supervised, so you are no longer “Did it”');
+  assert.deepEqual(yourView(item).level, 'supervisor');
+  setPart(item, ME, `${PART.DID}:${KIM.id}`);
+  assert.deepEqual(item.doers, [newDoer(ME, KIM.id)], 'the other way round replaces it');
+  setPart(item, KIM.id, PART.DID);
+  assert.equal(item.doers.length, 2, 'both can still have done it, chosen by hand');
 });
 
 test('witnessing and doing replace each other; attempts stay while they still did it', () => {
@@ -111,4 +123,19 @@ test('someone without an account is kept by name only', () => {
   assert.equal(hasAccount(priya), false);
   assert.equal(hasAccount(KIM), true);
   assert.equal(peopleFrom([priya, priya, KIM]).length, 2, 'each person once');
+});
+
+test('who did a skill in words, for "Entry saved" (SK-BV)', () => {
+  const nameOf = (id) => ({ dana: 'Dana', sam: 'Sam' })[id];
+  const item = {
+    doers: [
+      { who: ME, by: 'dana', attempts: 1, success: true },
+      { who: 'sam', by: ME, attempts: 2, success: false },
+    ],
+    witnesses: ['dana'],
+  };
+  assert.equal(
+    partsInWords(item, nameOf),
+    'You did it, supervised by Dana. Sam did it, supervised by you (2 attempts, not successful). Dana witnessed it',
+  );
 });

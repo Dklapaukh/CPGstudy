@@ -7,19 +7,20 @@
  * Depends on state.js, supabaseData.js, sharedJobs.js, sharedOutbox.js, skillPeople.js, skillsLog.js, skillsLogState.js and constants.js.
  */
 import { state } from './state.js';
-import { callDatabaseFunction, SignedOutError } from './supabaseData.js';
+import { callDatabaseFunction, readAllRows, SignedOutError } from './supabaseData.js';
 import { copyFor, offerId, recordFromShared } from './sharedJobs.js';
 import { peopleFrom, hasAccount } from './skillPeople.js';
 import { wasOffered } from './skillsLog.js';
-import { startDraft, editEntry, editableFromRecord } from './skillsLogState.js';
+import { startDraft, editEntry, editableFromRecord, logEntries } from './skillsLogState.js';
 import { putInOutbox, sendOutbox, isInOutbox, wasRefused } from './sharedOutbox.js';
-import { MESSAGES, SKILL_LOG_ENTRY_PREFIX } from './constants.js';
+import { keepOnPhone, keptObject } from './phoneStorage.js';
+import { MESSAGES, SKILL_LOG_ENTRY_PREFIX, DECLINED_KEPT_KEY } from './constants.js';
 
 // How much of an offer's id its entry's id keeps, under the database's 40 letters.
 const OFFER_ID_LETTERS = 24;
 
 // Reading the offers again on coming back to the Skills home, at most this often.
-const RESYNC_AFTER_MS = 60 * 1000;
+const RESYNC_AFTER_MS = 15 * 1000;
 
 /* ---------- Finding the people on a job ---------- */
 
@@ -125,7 +126,7 @@ let offers = { account: '', list: [], at: 0, reading: false };
 export const waitingJobs = () => (offers.account === state.trackerKey ? offers.list : []);
 
 /**
- * Reads the jobs others offered this person, at most once a minute, then calls `redraw` when the
+ * Reads the jobs others offered this person, at most every 15 s, then calls `redraw` when the
  * list changed. Quiet when it fails.
  */
 export async function syncSharedJobs(redraw) {
@@ -136,6 +137,7 @@ export async function syncSharedJobs(redraw) {
   if (offers.reading || recent) return;
   offers = { ...offers, reading: true };
   let rows;
+  const readingDeclined = readDeclined(me);
   try {
     await sending;
     rows = await callDatabaseFunction('shared_jobs_for_me', {}, me);
@@ -143,6 +145,7 @@ export async function syncSharedJobs(redraw) {
     offers = { ...offers, reading: false };
     return;
   }
+  const isDeclinedNew = await readingDeclined;
   if (state.trackerKey !== me) return;
   const list = (Array.isArray(rows) ? rows : [])
     .map((row) => ({
@@ -153,7 +156,51 @@ export async function syncSharedJobs(redraw) {
     .filter((offer) => offer.record && !isInOutbox(me, answerKey(offer.id)));
   const changed = JSON.stringify(list) !== JSON.stringify(waitingJobs());
   offers = { account: me, list, at: Date.now(), reading: false };
-  if (changed) redraw();
+  if (changed || isDeclinedNew) redraw();
+}
+
+/* ---------- Your jobs someone said were not theirs (SK-BR) ---------- */
+
+let declined = { account: '', ids: [] }; // the offer ids turned down
+
+/** Reads which of this person's offers were turned down; resolves whether that changed. */
+async function readDeclined(me) {
+  try {
+    const rows = await readAllRows(
+      `shared_jobs?select=entry_id&from_id=eq.${encodeURIComponent(me)}&status=eq.declined&order=created_at`,
+      me,
+    );
+    const ids = rows.map((row) => row.entry_id);
+    const before = declined.account === me ? declined.ids : [];
+    declined = { account: me, ids };
+    return JSON.stringify(ids) !== JSON.stringify(before);
+  } catch {
+    return false; // no signal: read at the next chance
+  }
+}
+
+/**
+ * The entries still naming someone who said they were not there: [{ offer, entry, person }], but
+ * for those this person chose to leave as they are. Taking them off the entry clears it.
+ */
+export function declinedJobs() {
+  if (declined.account !== state.trackerKey || !declined.ids.length) return [];
+  const kept = keptObject(DECLINED_KEPT_KEY)[state.trackerKey] || {};
+  return logEntries().flatMap((entry) =>
+    wasOffered(entry.people || [])
+      ? []
+      : (entry.people || [])
+          .filter(hasAccount)
+          .map((person) => ({ offer: offerId(entry.entryId, person), entry, person }))
+          .filter(({ offer }) => declined.ids.includes(offer) && !kept[offer]),
+  );
+}
+
+/** Leaves the person on the job: this phone does not say so again. */
+export function keepDeclined(offer) {
+  const all = keptObject(DECLINED_KEPT_KEY);
+  all[state.trackerKey] = { ...all[state.trackerKey], [offer]: true };
+  keepOnPhone(DECLINED_KEPT_KEY, JSON.stringify(all));
 }
 
 /** Forgets one offer here, once answered. */

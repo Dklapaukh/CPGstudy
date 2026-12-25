@@ -21,6 +21,7 @@ import { syncedRecord } from './skillsLog.js';
 import { hasAccount } from './skillPeople.js';
 import {
   startDraft,
+  noteRemovedGuidelines,
   logEntries,
   writeEntry,
   savePatient,
@@ -44,6 +45,7 @@ import {
   debriefBody,
   bodiesDiffer,
   entryFromDebrief,
+  debriefEntryNote,
   debriefEntryWrites,
   entriesNeedingPatient,
   debriefFormFields,
@@ -56,7 +58,7 @@ import { ENTRY_TYPE, MESSAGES } from './constants.js';
 const LINKS_ADDRESS = 'rpc/my_mentor_links?select=person,name,relation&order=name';
 const ITEM_FIELDS = 'id,kind,mentor_id,mentee_id,body,done,created_by,updated_by,updated_at';
 // Coming back to the Skills home reads the debriefs again, at most this often.
-const RESYNC_AFTER_MS = 60 * 1000;
+const RESYNC_AFTER_MS = 15 * 1000;
 const UNNAMED = 'your mentoring partner';
 
 export const DEBRIEF_MESSAGES = {
@@ -151,9 +153,12 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
     learnGuidelines: [...fields.learn],
     savedLearn: [...fields.learn],
     lesson: fields.lesson,
+    quotes: fields.quotes,
+    quotesOpen: fields.quotes.length > 0,
     notes: fields.extraNotes,
     patient: { ...emptyPatient(), ...(patientOf(debriefEntryId(item.id)) || {}) },
   });
+  noteRemovedGuidelines(draft);
 }
 
 /**
@@ -229,7 +234,7 @@ export function debriefTooLong(draft) {
   const id = itemId || crypto.randomUUID();
   const item = { id, mentor_id: mentorId, mentee_id: menteeId, body, done: true };
   const lengths = [mentorId, menteeId].map(
-    (person) => JSON.stringify(entryFromDebrief(item, person)).length,
+    (person) => JSON.stringify(entryFromDebrief(item, person, draft.debrief.otherName)).length,
   );
   return tooLongText(draft, Math.max(...lengths));
 }
@@ -257,8 +262,8 @@ async function addToOthersLearn(draft, ids) {
  * Saves the debrief (SK-AK): to the pair's mentoring space when anything shared changed (or to
  * confirm it, for a mentor), then to this person's log, with their patient details on this phone;
  * its new guidelines to learn go into both people's Learn next (SK-AL, AC-H). A mentor's save
- * confirms it; a mentee's change waits for the mentor again. Resolves the number of guidelines
- * this person's Learn next had no room for; rejects when the database could not be reached.
+ * confirms it; a mentee's change waits for the mentor again. Resolves
+ * { entryId, missed } (how many guidelines Learn next had no room for); rejects when the database could not be reached.
  */
 export async function saveDebrief() {
   const draft = state.skillDraft;
@@ -283,12 +288,12 @@ export async function saveDebrief() {
     item = { ...item, body, done: isMentor, updated_by: me };
   }
   const entryId = debriefEntryId(item.id);
-  writeEntry(entryId, JSON.stringify(entryFromDebrief(item, me)));
+  writeEntry(entryId, debriefEntryNote(item, me, debrief.otherName));
   savePatient(entryId, { ...draft.patient });
   await addToOthersLearn(draft, newLearnIds(draft));
   const missed = addNewToLearn(draft);
   if (state.skillDraft === draft) state.skillDraft = null; // another may be open by now (T11)
-  return missed;
+  return { entryId, missed };
 }
 
 /** Deletes the open debrief for both people, and this person's entry made from it. */
@@ -312,11 +317,12 @@ let lastSync = { account: '', at: 0 };
  * Reads every debrief of this person's pairs and brings their skills log in line (SK-AK): new
  * and changed debriefs, the other person's included, become entries; deleted ones go. Also keeps
  * the other people's names for the entries ("Debrief with Kim"). Calls `redraw` when anything
- * changed. Quiet when it fails: the log is then as last time. At most once a minute per account.
+ * changed. Quiet when it fails: the log is then as last time. At most every 15 s per account,
+ * unless `isNow`.
  */
-export async function syncDebriefs(redraw) {
+export async function syncDebriefs(redraw, isNow = false) {
   const me = state.trackerKey;
-  const recent = lastSync.account === me && Date.now() - lastSync.at < RESYNC_AFTER_MS;
+  const recent = !isNow && lastSync.account === me && Date.now() - lastSync.at < RESYNC_AFTER_MS;
   if (!state.isAccount || syncing || recent) return;
   syncing = true;
   let links;
@@ -346,6 +352,7 @@ export async function syncDebriefs(redraw) {
     entries: state.entries,
     me,
     pairKeys,
+    names,
   });
   writes.forEach(({ entryId, note }) => writeEntry(entryId, note));
   // Drawn again only when something shows differently, so a "Saved." line is not lost.

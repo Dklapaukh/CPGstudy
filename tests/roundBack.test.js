@@ -70,7 +70,11 @@ for (const [name, back] of [
     assert.ok(state.guidelineQuiz, 'Keep going keeps the round');
     await back();
     await back();
-    assert.equal(dom.window.location.hash, '#cpg-3-8', 'asked and pressed again: it ends');
+    assert.ok($('.end-question'), 'Back again leaves it asking (NV-U)');
+    assert.equal(dom.window.location.hash, '#guideline-quiz');
+    click($('.end-question [data-goes-back]'));
+    await sleep(60);
+    assert.equal(dom.window.location.hash, '#cpg-3-8', 'only End ends it');
     assert.ok($('.guideline-body'));
     assert.equal(state.guidelineQuiz, null);
     await phoneBack();
@@ -86,6 +90,9 @@ for (const [name, back] of [
     await back();
     assert.ok($('.end-question'));
     await back();
+    assert.ok($('.end-question'), 'Back again leaves it asking (NV-U)');
+    click($('.end-question [data-action="guideline-quiz-end"]'));
+    await sleep(60);
     assert.equal(state.guidelineQuiz, null);
     assert.ok($('[data-action="guideline-quiz-random"]'), 'its start screen');
     await phoneBack();

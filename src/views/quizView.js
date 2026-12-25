@@ -30,7 +30,7 @@ import { startCountUps } from './countUp.js';
 import { cardPromptHtml, turnedCardHtml } from './quizMarkup.js';
 import { landPadHtml, pushedLandHtml, surenessButtonsHtml, saidHtml } from './pushPad.js';
 import { surenessOf } from '../pushAnswer.js';
-import { answersByMoving } from '../answerBy.js';
+import { answersByMoving, getAnswerBy, ANSWER_BY_CHOICES } from '../answerBy.js';
 import {
   RATING,
   ALL_PRACTICE_LEVELS,
@@ -58,8 +58,11 @@ const DAILY_AMOUNTS = [
   { name: 'reviewsPerDay', id: 'settings-reviews', label: 'Review cards per day' },
 ];
 
-/** One daily-limit dropdown as a Settings row, with the saved value selected. */
-function dailyAmountRowHtml({ name, id, label }, settings) {
+/**
+ * One daily-limit dropdown as a Settings row, with the saved value selected. `attribute` names the
+ * setting for whoever saves it: settingsView.js, or on the quiz screen events.js.
+ */
+function dailyAmountRowHtml({ name, id, label }, settings, attribute) {
   const limits = QUIZ_SETTINGS[name];
   let options = '';
   for (let value = limits.MIN; value <= limits.MAX; value += limits.STEP) {
@@ -68,12 +71,39 @@ function dailyAmountRowHtml({ name, id, label }, settings) {
   }
   return `<label class="settings-row"><span>${label}</span>
     <select class="settings-select settings-select--plain" id="${id}"
-      data-quiz-setting="${name}">${options}</select></label>`;
+      ${attribute}="${name}">${options}</select></label>`;
 }
 
-/** The Medicines quiz's daily amounts as Settings rows (UR-B); saved by settingsView. */
-export const dailyAmountRowsHtml = (settings) =>
-  DAILY_AMOUNTS.map((amount) => dailyAmountRowHtml(amount, settings)).join('');
+/** The Medicines quiz's daily amounts as Settings rows (UR-B). */
+export const dailyAmountRowsHtml = (settings, attribute = 'data-quiz-setting') =>
+  DAILY_AMOUNTS.map((amount) => dailyAmountRowHtml(amount, settings, attribute)).join('');
+
+/** "Answer by: Moving or Tapping" (DD-K) as a Settings row; `action` is its buttons' data-action. */
+export function answerByRowHtml(action = '') {
+  const current = getAnswerBy();
+  const buttons = Object.entries(ANSWER_BY_CHOICES).map(
+    ([value, text]) => `<button class="settings-choice" type="button" data-answer-by="${value}"
+      ${action ? `data-action="${action}"` : ''} aria-pressed="${value === current}">${text}</button>`,
+  );
+  return `<div><div class="settings-row"><span id="answer-by-label">Answer by</span>
+    <div class="settings-choices" role="group" aria-labelledby="answer-by-label"
+      aria-describedby="answer-by-hint">${buttons.join('')}</div></div>
+    <p class="settings-hint" id="answer-by-hint">For the Medicines quiz. Moving: drag the mountain up to say how
+      sure you are, then Missed it or Got it. Tapping: tap how sure you are, then Again, Hard, Good or
+      Easy.</p></div>`;
+}
+
+const QUIZ_SETTINGS_KEY = 'quiz-settings';
+
+/** The quiz's settings on its own start screen, folded; the same ones as in Settings (DD-AC). */
+function quizSettingsHtml(settings) {
+  const open = state.openPickerGroups[QUIZ_SETTINGS_KEY] ? ' open' : '';
+  return `<details class="picker-group quiz-settings" data-picker-group="${QUIZ_SETTINGS_KEY}"${open}><summary
+    class="picker-group__name">Quiz settings</summary>${answerByRowHtml('quiz-answer-by')}${dailyAmountRowsHtml(
+      settings,
+      'data-setting',
+    )}</details>`;
+}
 
 /**
  * The "Practice level" dropdown: all medicines, or only the medicines and doses the chosen ATP
@@ -190,8 +220,7 @@ function overviewHtml() {
     <p class="quiz-totals">${learnt} of ${cards.length} cards started · a card is mastered once
       it comes back ${QUIZ_MASTERED_INTERVAL_DAYS} or more days later</p>
     ${masteryListHtml(mastery)}
-    <button class="quiz-daily-link" type="button" data-action="quiz-daily-amounts">Change daily
-      amounts (${plural(settings.newMedicinesPerDay, 'new medicine')}, ${plural(settings.reviewsPerDay, 'review')})</button>
+    ${quizSettingsHtml(settings)}
     <p class="quiz-help">${answersByMoving() ? HOW_TO_MOVING : HOW_TO_TAPPING} Each new medicine brings all of
       its cards; review cards are cards you have studied before that are due again.</p>
     ${practicePickerHtml()}`;

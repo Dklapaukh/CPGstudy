@@ -32,12 +32,16 @@ export const pairRecord = (record, items) =>
     ? record
     : { since: newestTime(items), sections: {} };
 
-/** The ids of the sections with an item the other person (not `me`) changed since `record`. */
+/**
+ * The ids of the sections with an item the other person (not `me`) changed since `record`. Your
+ * own debrief is not new when they confirm it: it says so itself (MS-AL).
+ */
 export function newSections(items, me, record) {
   const found = new Set();
   for (const item of items) {
     const section = SECTION_OF_KIND[item.kind];
     if (!section || !item.updated_by || item.updated_by === me) continue;
+    if (item.kind === 'debrief' && item.done && item.created_by === me) continue;
     if (item.updated_at > (record.sections[section] || record.since)) found.add(section);
   }
   return found;

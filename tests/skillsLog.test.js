@@ -31,6 +31,10 @@ import {
   matchingEntries,
   parseLogSettings,
   logSettingsNote,
+  cleanQuotes,
+  quoteInWords,
+  isNoteOpen,
+  canCloseNote,
 } from '../src/skillsLog.js';
 import {
   SKILL_LOG_ENTRY_PREFIX,
@@ -50,7 +54,6 @@ const draftWith = (changes) => ({
   supervised: false,
   crew: 'oncare',
   setting: '',
-  assessor: false,
   skills: [],
   meds: [],
   guidelines: [],
@@ -109,6 +112,14 @@ test('a Job keeps its skills and medicines but never the patient (SK-K, AC-J)', 
   assert.doesNotMatch(JSON.stringify(record), /Chest pain|40-64/);
 });
 
+test('"Assessor or mentor" is no longer kept, but an older entry never loses its answer (SK-CD)', () => {
+  const simulation = (changes) =>
+    syncedRecord(draftWith({ type: ENTRY_TYPE.SIMULATION, setting: 'course', ...changes }));
+  assert.equal('assessor' in simulation({}), false);
+  assert.equal(simulation({ assessor: true }).assessor, true);
+  assert.equal(simulation({ assessor: false }).assessor, false);
+});
+
 test('a Simulation keeps its setting and no medicines; a Scenario no crew', () => {
   const sim = syncedRecord(draftWith({ type: ENTRY_TYPE.SIMULATION, setting: 'course' }));
   assert.equal(sim.setting, 'course');
@@ -134,6 +145,24 @@ test('Additional notes sync trimmed and cut, and are left out when empty (SK-AJ)
   assert.equal(syncedRecord(draftWith({ notes: 'x'.repeat(1500) })).notes.length, 1000);
   assert.equal('notes' in syncedRecord(draftWith({ notes: '   ' })), false);
   assert.equal('notes' in syncedRecord(draftWith({})), false);
+});
+
+test('Memorable quotes keep only their words, at most five (SK-BW, SK-BZ)', () => {
+  const quotes = [
+    { text: '  I only came for the biscuits ', by: 'patient' },
+    { text: ' ' },
+    { text: '""' },
+    { text: 'x'.repeat(300) },
+    null,
+  ];
+  const kept = syncedRecord(draftWith({ quotes })).quotes;
+  assert.deepEqual(kept[0], { text: 'I only came for the biscuits' }, 'who said it is not kept');
+  assert.deepEqual(kept[1], { text: 'x'.repeat(200) });
+  assert.equal(kept.length, 2, 'an empty one is left out');
+  assert.equal(cleanQuotes(Array(9).fill({ text: 'Hi' })).length, 5);
+  assert.equal('quotes' in syncedRecord(draftWith({ quotes: [{ text: '' }] })), false);
+  assert.equal(quoteInWords({ text: '"Hello"' }), '“Hello”');
+  assert.equal(quoteInWords({ text: 'He said "go"' }), '“He said "go"”', 'marks inside stay');
 });
 
 test('free text is cut, and a skill not on the list is kept by name', () => {
@@ -479,4 +508,16 @@ test('a drug with one usual dose offers it for every indication; RSI is left out
   const pain = fentanylChoices.find((choice) => choice.indication === 'Moderate to severe pain');
   assert.ok(pain.cards.length > 1, 'pain offers each route');
   assert.ok(pain.cards.every((card) => /analgesia/.test(cardIndicationLabel(card))));
+});
+
+test('a note is open once opened or written in, and only an empty one can be put away (SK-CB)', () => {
+  const draft = { debriefNotes: [{ heading: 'What happened', text: '' }], quotes: [], notes: '' };
+  ['debrief', 'quotes', 'notes', 'lesson'].forEach((field) => {
+    assert.equal(isNoteOpen(draft, field), false, field);
+    assert.equal(isNoteOpen({ ...draft, [`${field}Open`]: true }, field), true, field);
+  });
+  assert.equal(isNoteOpen({ ...draft, notes: 'Long carry', notesOpen: false }, 'notes'), true);
+  assert.equal(canCloseNote({ ...draft, notes: 'Long carry' }, 'notes'), false);
+  assert.equal(canCloseNote({ ...draft, quotes: [{ text: 'Ouch' }] }, 'quotes'), false);
+  assert.equal(canCloseNote({ ...draft, debriefing: true }, 'debrief'), false, 'shared');
 });

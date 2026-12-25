@@ -1,8 +1,9 @@
 /*
  * The study app's handling of run codes (CS-B, docs/custom-scenarios.md): Show my code on the
  * Scenarios screen, and on the Finish form "Save this run to › Someone else", the
- * code box with whose code it is, and saving the run to that person.
- * Depends on state.js, runCodes.js, scenarioLogic.js and views/scenarioView.js.
+ * code box with whose code it is, and saving the run to that person. The same choice is at the top
+ * of the Scenarios screen (CS-H).
+ * Depends on state.js, runCodes.js, scenarioLogic.js, constants.js and views/scenarioView.js.
  */
 import { state } from './state.js';
 import {
@@ -14,6 +15,7 @@ import {
   runCodeFailure,
 } from './runCodes.js';
 import { scoreOf, runForSaving } from './scenarioLogic.js';
+import { SCENARIOS_HASH, SCENARIO_HASH_PREFIX } from './constants.js';
 import { renderScenarioList, runForHtml, scenarioById } from './views/scenarioView.js';
 
 const byId = (id) => document.getElementById(id);
@@ -36,17 +38,26 @@ async function showMyRunCode(button) {
 
 export const runCodeClickActions = { 'run-code-show': showMyRunCode };
 
-/** Redraws "Save this run to" for the scenario whose Finish form is open. */
+/** The scenario whose Finish form is open, or null on the Scenarios screen (CS-H). */
+const scenarioBeingFinished = () =>
+  location.hash === `#${SCENARIOS_HASH}` ? null : scenarioById(state.scenarioDebriefId) || null;
+
+/** Redraws "Save this run to", in a Finish form or on the Scenarios screen. */
 function redrawRunFor() {
-  const scenario = scenarioById(state.scenarioDebriefId);
   const field = byId('scenario-run-for-field');
-  if (scenario && field) field.outerHTML = runForHtml(scenario);
+  if (field) field.outerHTML = runForHtml(scenarioBeingFinished());
 }
 
-/** "Save this run to" changed: show or hide the code box. True when it was that choice. */
+/**
+ * "Save this run to" changed: keep who it is, and show or hide the code box. Chosen on the
+ * Scenarios screen it is for whichever scenario is run next. True when it was that choice.
+ */
 export function runCodeChange(target) {
   if (target.id !== 'scenario-run-for') return false;
   const isCode = target.value === RUN_FOR_CODE;
+  const scenario = scenarioBeingFinished();
+  const scenarioHash = scenario ? `${SCENARIO_HASH_PREFIX}${scenario.id}` : SCENARIOS_HASH;
+  state.runFor = target.value && !isCode ? { scenarioHash, mentee: target.value } : null;
   if (isCode !== state.runForCode) {
     state.runForCode = isCode;
     redrawRunFor();

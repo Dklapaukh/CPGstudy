@@ -8,14 +8,24 @@
  * Each skill keeps who did it, their supervisor and who witnessed it by side of the pair (SK-AW).
  * Depends on skillsLog.js, skillPeople.js and constants.js.
  */
-import { parseRecord, shortText, learnIds } from './skillsLog.js';
-import { ME, PART, newDoer, setPart, yourView, renamePeople } from './skillPeople.js';
+import { parseRecord, shortText, learnIds, cleanQuotes } from './skillsLog.js';
+import {
+  ME,
+  PART,
+  newDoer,
+  setPart,
+  yourView,
+  renamePeople,
+  packPeople,
+  personOf,
+} from './skillPeople.js';
 import {
   DEBRIEF_ENTRY_PREFIX,
   SKILL_LOG_VERSION,
   ENTRY_TYPE,
   MAX_SKILL_LOG_NOTES,
   MAX_SKILL_ATTEMPTS,
+  MAX_ENTRY_NOTE_LENGTH,
   SKILLS_DEBRIEF_HASH,
 } from './constants.js';
 
@@ -53,15 +63,6 @@ export const hasLog = (item) =>
  */
 export const isConfirmed = (item) => Boolean(item.done) && item.updated_by === item.mentor_id;
 
-/** A debrief's notes as one text for the entry's Additional notes: "Heading: text" per line. */
-export function debriefNotesText(notes) {
-  return (Array.isArray(notes) ? notes : [])
-    .filter((note) => note && String(note.text || '').trim())
-    .map((note) => `${String(note.heading || '').trim()}: ${String(note.text).trim()}`)
-    .join('\n')
-    .slice(0, MAX_SKILL_LOG_NOTES);
-}
-
 /** A time as yyyy-mm-dd in the phone's own time zone, the debrief's date. */
 export function dateOfTime(time) {
   const date = new Date(time);
@@ -92,6 +93,8 @@ export function debriefLog(record, { writerSide, skills }) {
     ...(learn.length ? { learn } : {}),
     // The lesson for the team (owner, 21 Dec 2026), only when written.
     ...(record.lesson ? { lesson: record.lesson } : {}),
+    // Memorable quotes (SK-BW), only when written.
+    ...(record.quotes ? { quotes: record.quotes } : {}),
     // Additional notes beside the debrief's own headings (SK-AS), only when written.
     ...(record.notes ? { notes: record.notes } : {}),
   };
@@ -164,35 +167,53 @@ function timeOf(item) {
   return ISO_DATE.test(date) ? new Date(`${date}T12:00`).getTime() : 0;
 }
 
-/** A debrief's skill as it counts in the log of the person on `side`; the note is the doer's own. */
-function entrySkill({ doers, witnesses, ...skill }, side) {
-  const toMe = (who) => (who === side ? ME : who);
-  const { by, level, ...view } = yourView(renamePeople({ doers, witnesses }, toMe));
+/**
+ * A debrief's skill as it counts in the log of the person on `side`, with who did, supervised and
+ * witnessed it kept as on any Job, `other` being the other person (SK-BU).
+ */
+function entrySkill({ doers, witnesses, ...skill }, side, other) {
+  const people = renamePeople({ doers, witnesses }, (who) => (who === side ? ME : other.id));
+  const { by, level, ...view } = yourView(people);
   return {
     ...skill,
     ...view,
-    complication: by === ME ? skill.complication : '',
     ...(level ? { level } : {}),
     ...(by === ME ? {} : { by }),
+    ...packPeople(people, [other]),
   };
 }
+
+/** A debrief's written notes as an entry keeps them, each cut to `most` letters. */
+const entryNotes = (notes, most) =>
+  (Array.isArray(notes) ? notes : [])
+    .filter((note) => note && String(note.text || '').trim())
+    .map((note) => ({
+      heading: shortText(String(note.heading || '').trim()),
+      text: String(note.text).trim().slice(0, most),
+    }))
+    .filter((note) => note.heading);
 
 /**
  * The skills-log record `me` keeps from a debrief (SK-AK), or null when it has no log or `me`
  * is not one of the pair. Each skill counts by what `me` did for it: did, supervised or witnessed
- * it. A mentee's entry says whether the mentor confirmed it.
+ * it. A mentee's entry says whether the mentor confirmed it. It holds the whole job, so it can
+ * stand by itself once the mentoring link has gone (SK-BU): `otherName` is the other person's
+ * name, `mostNoteLetters` cuts each debrief note.
  */
-export function entryFromDebrief(item, me) {
+export function entryFromDebrief(item, me, otherName = '', mostNoteLetters = MAX_SKILL_LOG_NOTES) {
   const side = sideOf(item, me);
   if (!side || !hasLog(item)) return null;
   const log = item.body.log;
-  const notes = debriefNotesText(item.body.notes);
+  const otherId = side === SIDE.MENTOR ? item.mentee_id : item.mentor_id;
+  const other = personOf({ id: otherId, name: otherName, from: true }); // never offered to them
+  const notes = entryNotes(item.body.notes, mostNoteLetters);
   const record = {
     v: SKILL_LOG_VERSION,
     type: ENTRY_TYPE.JOB,
     at: timeOf(item),
     crew: log.onCare === side ? 'oncare' : 'offsider',
-    skills: log.skills.filter(Boolean).map((skill) => entrySkill(debriefSkill(skill), side)),
+    people: [other],
+    skills: log.skills.filter(Boolean).map((skill) => entrySkill(debriefSkill(skill), side, other)),
     meds: Array.isArray(log.meds) ? log.meds : [],
     guidelines: Array.isArray(log.guidelines) ? log.guidelines : [],
     debrief: {
@@ -206,48 +227,76 @@ export function entryFromDebrief(item, me) {
   const learn = learnIds(log.learn);
   if (learn.length) record.learn = learn;
   const extra = String(log.notes || '').slice(0, MAX_SKILL_LOG_NOTES);
-  if (notes || extra) record.notes = [notes, extra].filter(Boolean).join('\n');
+  if (notes.length) record.debriefNotes = notes;
+  if (extra) record.notes = extra;
   const lesson = String(log.lesson || '').slice(0, MAX_SKILL_LOG_NOTES);
   if (lesson) record.lesson = lesson;
+  const quotes = cleanQuotes(log.quotes);
+  if (quotes.length) record.quotes = quotes;
   return record;
+}
+
+// Each debrief note is cut to these lengths in turn until an older, very long debrief fits an entry.
+const NOTE_LENGTHS = [MAX_SKILL_LOG_NOTES, 500, 250, 100];
+
+/** The entry `me` keeps from a debrief, as text that fits the database, or '' when there is none. */
+export function debriefEntryNote(item, me, otherName) {
+  if (!entryFromDebrief(item, me)) return '';
+  const texts = NOTE_LENGTHS.map((most) =>
+    JSON.stringify(entryFromDebrief(item, me, otherName, most)),
+  );
+  return texts.find((text) => text.length <= MAX_ENTRY_NOTE_LENGTH) || texts.at(-1);
+}
+
+/** A debrief entry whose mentoring link has gone, as a Job of its own with all it held (SK-BU). */
+function jobOnItsOwn(record) {
+  const { debrief, ...job } = record;
+  return JSON.stringify({ ...job, ...(debrief.confirmed ? { confirmed: true } : {}) });
 }
 
 /**
  * The changes that bring `me`'s skills log in line with the debriefs (SK-AK): [{ entryId, note }].
  * `items` are every debrief `me` can read; `entries` their tracker's entries; `pairKeys` the
  * pairs still linked (a debrief gone from a linked pair was deleted, so its entry goes too; one
- * from a link since removed is kept, as the space went with the link).
+ * from a link since removed stays, as a plain Job: SK-BU). `names` are the others' names by id.
  */
-export function debriefEntryWrites({ items, entries, me, pairKeys }) {
+export function debriefEntryWrites({ items, entries, me, pairKeys, names = {} }) {
   const writes = [];
   const current = new Set();
   for (const item of items.filter(hasLog)) {
     const entryId = debriefEntryId(item.id);
     current.add(entryId);
     const kept = entries[entryId] ? entries[entryId].n : '';
-    const record = entryFromDebrief(item, me);
-    if (!record) continue;
-    const note = JSON.stringify(record);
-    if (note !== kept) writes.push({ entryId, note });
+    const note = debriefEntryNote(
+      item,
+      me,
+      names[me === item.mentor_id ? item.mentee_id : item.mentor_id],
+    );
+    if (note && note !== kept) writes.push({ entryId, note });
   }
   for (const [entryId, entry] of Object.entries(entries)) {
     if (!entryId.startsWith(DEBRIEF_ENTRY_PREFIX) || current.has(entryId)) continue;
     const record = parseRecord(entry.n);
-    const debrief = record && record.debrief;
-    if (debrief && pairKeys.has(pairKeyOf(debrief.mentor, debrief.mentee))) {
-      writes.push({ entryId, note: '' });
-    }
+    if (!record || !record.debrief) continue;
+    const { mentor, mentee } = record.debrief;
+    const isLinked = pairKeys.has(pairKeyOf(mentor, mentee));
+    writes.push({ entryId, note: isLinked ? '' : jobOnItsOwn(record) });
   }
   return writes;
 }
 
 /**
  * The debrief entries the other person wrote whose patient details `me` has not added on this
- * phone (nor skipped), newest first: the Skills home asks for them (SK-AK).
+ * phone (nor skipped), newest first: the Skills home asks for them (SK-AK). A mentor who has
+ * confirmed one in Mentoring has dealt with it, so is not asked twice (SK-BQ).
  */
 export const entriesNeedingPatient = (logEntries, me, patientOf) =>
   logEntries.filter(
-    (entry) => entry.debrief && entry.debrief.writer !== me && !patientOf(entry.entryId),
+    ({ entryId, debrief }) =>
+      debrief &&
+      debrief.writer !== me &&
+      !(debrief.mentor === me && debrief.confirmed) &&
+      !patientOf(entryId),
   );
 
 /**
@@ -266,7 +315,7 @@ export function debriefGuidelines(item) {
 /**
  * The form's fields for a saved debrief, as `me` sees it: { at, crew, skills (each with its
  * doers and witnesses, `me` as "me" and the other person by id), meds, guidelines (used, with their flags), learn (ids), notes (under the
- * headings), lesson, extraNotes (Additional notes) }. An older
+ * headings), lesson, quotes, extraNotes (Additional notes) }. An older
  * debrief (notes only) gives its date, its guidelines to review as guidelines to learn, and its
  * notes.
  */
@@ -287,6 +336,7 @@ export function debriefFormFields(item, me) {
     learn: debriefGuidelines(item).learn,
     notes: Array.isArray(item.body.notes) ? item.body.notes : [],
     lesson: String(log.lesson || ''),
+    quotes: cleanQuotes(log.quotes),
     extraNotes: String(log.notes || ''),
   };
 }

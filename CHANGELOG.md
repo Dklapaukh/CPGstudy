@@ -3,10 +3,37 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-25 (the log form's new look, Memorable quotes, fixes from the phone tests)
 
+- 2026-12-25: On the log form, What you did is a row for each kind (skills, medicines, guidelines, Learn next) with what you added
+  under it, and + Quote reads + Memorable quote (SK-CF).
+- 2026-12-25: The log form and its search pages have an Apple-style look: divided rows with no outlines, soft buttons, date and time as
+  pills, and a green Save. The questions, wording, order and saving are unchanged (SK-CE).
+- 2026-12-25: Way of working only: a shorter plan, the skills log's decisions in their own file, set-up run by hand after cloning,
+  and notes-only pushes skip the tests and publishing (`CLAUDE.md`). The app is unchanged.
+- 2026-12-25: The log form is a tenth shorter again, with slightly wider side margins, and a Simulation no longer asks "Assessor or
+  mentor"; older entries keep their answer, unshown (SK-CD).
 - 2026-12-25: The checks take about 100 seconds, not 4 minutes: finished tests no longer wait on long timers, and two files run at
   once. Small changes have a shorter way of working (`CLAUDE.md`). Straight to `main`; the app is unchanged.
+- 2026-12-25: The log form is about a fifth shorter, with smaller headings and less space; a note, debrief or quote box now slides up
+  above the keyboard when its button is tapped (SK-CC).
+- 2026-12-25: The log form is one white sheet: no boxes, dashed buttons two across to add things, Close on the left, green for what is
+  chosen, and it slides up and down (SK-CB).
+- 2026-12-25: The log form is plain and high contrast with the Skills slate as its only colour, and shorter: four sections, optional
+  notes folded behind a plus, Save beside what is not saved yet (SK-CA).
+- 2026-12-25: Memorable quotes no longer asks who said it, and opens with a plus instead of an arrow; quote marks typed inside a
+  quote are kept (SK-BZ).
+- 2026-12-25: The log form has a Memorable quotes section (up to five), shared with the job like notes;
+  the Skills tab has a page of them all (SK-BW).
+- 2026-12-25: The log form has its own clay colour and header, says what is not saved yet, and ends on an "Entry saved" screen (SK-BV).
+- 2026-12-25: The demo asks for an account to save a log entry or use Learn next; reading, quizzes and scenarios stay open (GA-L).
+- 2026-12-25: Removing a mentor or mentee deletes their debriefs, but the jobs stay whole in Skills and open as usual (SK-BU).
+  Verbal scenarios starts with who you are running it for: you, a mentee or someone else's code (CS-H).
+- 2026-12-25: The reminder tells you when this phone isn't set up for it, and turning it off is for one phone (GD-46). Back never
+  ends a quiz once "End now?" shows (NV-U); Quiz settings are on the Medicines quiz's own screen (DD-AC).
+- 2026-12-25: Skills log, from the owner's phone tests: today's crewmate is filled in, supervisors are marked by themselves, any
+  guideline used can go, all medicines can be logged, "Not mine" tells the writer, one ask per debrief (SK-BN to SK-BT, MS-AL).
+- 2026-12-24: The reminder sender in Supabase gives the new address as its contact (version 5; 8.4 item 63). No app change.
 
 ## Release 2026-12-24 (Up to Scratch, Skill tracker, mentoring in the app, Get the app, the 8.7 fixes)
 

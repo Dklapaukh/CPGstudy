@@ -79,6 +79,13 @@ Every `select` has the look of the app's fields (soft border, rounded corners, a
 `--select-chevron`, dark mode) and still opens the phone's own picker. A select that is a
 `.text-input` keeps that field's fill.
 
+## The log form slides (SK-CB)
+
+The Skills log form slides up from the bottom over the screen it is opened from, and down when it is closed (Close, the phone's
+Back), in `--motion-settle`. `src/views/sheetSlide.js` decides when and uses the browser's View Transitions, which the CSS
+reduced-motion rule does not reach, so it checks `prefers-reduced-motion` itself; with less motion, or on an older browser, the screen just changes. It does not hold up taps.
+Its search pages, a guideline read from it and "Entry saved" do not slide.
+
 ## Animating across a redraw
 
 Screens are redrawn from the state (style guide rule 7), so an animation is never started on the

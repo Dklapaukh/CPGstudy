@@ -6,7 +6,7 @@ import {
   debriefEntryId,
   sideOf,
   isConfirmed,
-  debriefNotesText,
+  debriefEntryNote,
   debriefLog,
   debriefBody,
   entryFromDebrief,
@@ -21,7 +21,11 @@ import {
 } from '../src/debriefLog.js';
 import { newDoer } from '../src/skillPeople.js';
 import { syncedRecord, skillActivity, logEntriesFrom } from '../src/skillsLog.js';
-import { STORABLE_ENTRY_ID, DEBRIEF_ENTRY_PREFIX } from '../src/constants.js';
+import {
+  STORABLE_ENTRY_ID,
+  DEBRIEF_ENTRY_PREFIX,
+  MAX_ENTRY_NOTE_LENGTH,
+} from '../src/constants.js';
 
 const MENTOR = 'user-mentor';
 const MENTEE = 'user-mentee';
@@ -100,7 +104,6 @@ test('the log keeps who was on care and who did each skill, no job titles (SK-AK
     'both entries',
   );
   assert.deepEqual(body.notes, [{ heading: 'What happened', text: 'Chest pain' }]);
-  assert.equal(debriefNotesText(body.notes), 'What happened: Chest pain');
 });
 
 test('each person’s entry: skills they did as written, the other’s supervised or observed', () => {
@@ -114,9 +117,10 @@ test('each person’s entry: skills they did as written, the other’s supervise
     success: true,
     complication: 'tissued',
     level: 'supervised',
+    doers: [[0, 1, 2, 1]],
   });
   assert.equal(mentee.skills[1].level, 'observed', 'the mentor did the 12-lead: watched');
-  assert.equal(mentee.notes, 'What happened: Chest pain');
+  assert.deepEqual(mentee.debriefNotes, [{ heading: 'What happened', text: 'Chest pain' }]);
   assert.deepEqual(mentee.debrief, {
     id: ITEM_ID,
     mentor: MENTOR,
@@ -127,7 +131,7 @@ test('each person’s entry: skills they did as written, the other’s supervise
   const mentor = entryFromDebrief(item, MENTOR);
   assert.equal(mentor.crew, 'offsider');
   assert.equal(mentor.skills[0].level, 'supervisor', 'the mentee’s IV: I supervised it');
-  assert.equal(mentor.skills[0].complication, '');
+  assert.equal(mentor.skills[0].complication, 'tissued', 'the whole job is kept (SK-BU)');
   assert.equal(mentor.skills[1].level, undefined, 'the 12-lead the mentor did, as written');
   assert.equal(mentor.debrief.confirmed, undefined, 'only a mentee’s entry is confirmed');
   const activity = skillActivity([mentor]);
@@ -184,13 +188,26 @@ test('the logs follow the debriefs: added, changed, deleted, kept when the link 
   const [write] = debriefEntryWrites({ ...args, items: [changed] });
   assert.equal(JSON.parse(write.note).debrief.confirmed, undefined);
   assert.deepEqual(debriefEntryWrites({ ...args, items: [] }), [{ entryId, note: '' }]);
-  assert.deepEqual(
-    debriefEntryWrites({ ...args, items: [], pairKeys: new Set() }),
-    [],
-    'a removed link deletes the space, not the learner’s log',
-  );
+  // A removed link deletes the space; the job stays, whole, as one of the learner's own (SK-BU).
+  const [onItsOwn] = debriefEntryWrites({ ...args, items: [], pairKeys: new Set() });
+  const { debrief, ...before } = JSON.parse(first[0].note);
+  assert.deepEqual(JSON.parse(onItsOwn.note), { ...before, confirmed: debrief.confirmed });
+  const kept = { [entryId]: { s: 'i', n: onItsOwn.note, t: 2 } };
+  assert.deepEqual(debriefEntryWrites({ ...args, entries: kept, items: [] }), [], 'once only');
   const own = { 'skill-log-mjabc': { s: 'i', n: '{"type":"job","skills":[]}', t: 1 } };
   assert.deepEqual(debriefEntryWrites({ ...args, entries: own, items: [] }), []);
+});
+
+test('a very long debrief is cut to fit an entry, never left unsaved (SK-BU)', () => {
+  const item = debriefItem();
+  item.body.notes = Array.from({ length: 8 }, (_, index) => ({
+    heading: `Heading ${index}`,
+    text: 'word '.repeat(190),
+  }));
+  const note = debriefEntryNote(item, MENTEE, 'Dana');
+  assert.ok(note.length <= MAX_ENTRY_NOTE_LENGTH, String(note.length));
+  assert.equal(JSON.parse(note).debriefNotes.length, 8);
+  assert.equal(JSON.parse(note).people[0].name, 'Dana');
 });
 
 test('the second person is asked for patient details until added or skipped (SK-AK)', () => {
@@ -206,6 +223,12 @@ test('the second person is asked for patient details until added or skipped (SK-
     needing.map((entry) => entry.entryId),
     ['a'],
   );
+  // The mentor has confirmed it in Mentoring: not asked a second time in Skills (SK-BQ).
+  const written = (confirmed) => [
+    { entryId: 'x', debrief: { writer: MENTEE, mentor: MENTOR, mentee: MENTEE, confirmed } },
+  ];
+  assert.equal(entriesNeedingPatient(written(true), MENTOR, () => null).length, 0);
+  assert.equal(entriesNeedingPatient(written(false), MENTOR, () => null).length, 1);
 });
 
 test('the form opens a debrief from its writer’s or the other side; older ones too', () => {

@@ -220,7 +220,7 @@ test('F31: a full phone says so on every screen and never says a job was kept', 
   click($('[data-action="skills-save"]'));
   await sleep(300);
   assert.match(warning(), /storage is full/);
-  assert.match($('.skills-message').textContent, /Not kept on this phone/);
+  assert.match($('.log-saved h1').textContent, /Not kept on this phone/);
   isFull = false;
   store.saveEntry('cpg-1-3', 'x', 'c');
   skills.savePatient('skill-log-x', null);

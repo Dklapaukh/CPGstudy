@@ -211,6 +211,13 @@ export function fakeAccountDatabase(startingAccounts, { emailCode } = {}) {
       delete pushSubscriptions[decodeURIComponent(path.split('endpoint=eq.')[1])];
       return reply(204, null);
     }
+    if (!body) {
+      const own = Object.entries(pushSubscriptions).filter(([, row]) => row.user_id === userId);
+      return reply(
+        200,
+        own.map(([endpoint]) => ({ endpoint })),
+      );
+    }
     pushSubscriptions[body.endpoint] = { user_id: userId, p256dh: body.p256dh, auth: body.auth };
     return reply(201, null);
   }

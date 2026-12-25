@@ -123,3 +123,5 @@ Owner, 23 Dec 2026:
   bar. Claude: it reads "‹ Back"; End's question is brought into view, as End sits at the foot of the
   screen; a round opened from a guideline or Today's study now asks too on the phone's Back, which used to
   leave at once; Back on the Medicines quiz's finish screen leaves it.
+- NV-U (owner's phone tests, 25 Dec 2026: "you should have to hit end quiz"): once "End now?" shows, pressing Back again, at the top or the
+  phone's, leaves it asking; only its End ends the round. Replaces "pressing again ends it" for Back in all four rounds that ask.

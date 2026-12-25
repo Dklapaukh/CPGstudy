@@ -81,8 +81,9 @@ export function partOf(item, who) {
 }
 
 /**
- * Sets what `who` did for a skill, keeping their attempts when they still did it. A supervisor is
- * not a witness as well: the later choice stands.
+ * Sets what `who` did for a skill, keeping their attempts when they still did it. Whoever is
+ * named as supervisor becomes just that, not a doer or a witness as well (SK-BN), unless a third
+ * person supervised their own go at it. The later choice stands, so two never supervise each other.
  */
 export function setPart(item, who, part) {
   const before = item.doers.find((doer) => doer.who === who);
@@ -98,6 +99,7 @@ export function setPart(item, who, part) {
   }
   const by = part.slice(PART.DID.length + 1);
   item.witnesses = item.witnesses.filter((witness) => witness !== by);
+  item.doers = item.doers.filter((doer) => doer.who !== by || (doer.by && doer.by !== who));
   if (before) before.by = by;
   else item.doers.push(newDoer(who, by));
 }
@@ -135,6 +137,33 @@ export function renamePeople({ doers, witnesses }, rename) {
       .filter((doer) => doer.who),
     witnesses: witnesses.map(rename).filter(Boolean),
   };
+}
+
+/** The skills, of those with doers, that you supervised someone doing. */
+export const supervisedByYou = (skills) =>
+  skills.filter((skill) => skill.doers.some((doer) => doer.by === ME));
+
+/** " (2 attempts, not successful)" for anything but one good attempt, else ''. */
+function resultInWords({ attempts, success }) {
+  const parts = [attempts > 1 ? `${attempts} attempts` : '', success ? '' : 'not successful'];
+  const said = parts.filter(Boolean).join(', ');
+  return said ? ` (${said})` : '';
+}
+
+/**
+ * Who did a skill in words, for the "Entry saved" screen (SK-BV): "You did it, supervised by Dana".
+ * `nameOf` gives a person's name by id; you are "You", or "you" inside a sentence.
+ */
+export function partsInWords({ doers, witnesses }, nameOf) {
+  const starts = (who) => (who === ME ? 'You' : nameOf(who));
+  const inside = (who) => (who === ME ? 'you' : nameOf(who));
+  return [
+    ...doers.map((doer) => {
+      const by = doer.by ? `, supervised by ${inside(doer.by)}` : '';
+      return `${starts(doer.who)} did it${by}${resultInWords(doer)}`;
+    }),
+    ...witnesses.map((who) => `${starts(who)} witnessed it`),
+  ].join('. ');
 }
 
 /* ---------- Saved entries ---------- */

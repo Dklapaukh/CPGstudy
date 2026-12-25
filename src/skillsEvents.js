@@ -6,8 +6,8 @@
  * views/skillsView.js, views/skillsPickerView.js, views/scenarioView.js, scenarioRunState.js,
  * content/skills-log.js and constants.js.
  */
+import { typeIn } from './aboveKeyboard.js';
 import { state } from './state.js';
-import { plural } from './logic.js';
 import { isPhoneFull } from './phoneStorage.js';
 import {
   startDraft,
@@ -15,8 +15,9 @@ import {
   addSkill,
   stepAttempts,
   addMedicine,
-  drugById,
-  doseLevel,
+  loggableDrug,
+  addUsedGuideline,
+  removeUsedGuideline,
   addOtherMedicine,
   typeMedicineNote,
   guidelineFlags,
@@ -42,9 +43,12 @@ import {
   withdrawJob,
   openOffer,
   answerOffer,
+  keepDeclined,
 } from './sharedJobsState.js';
+import { offerAccount } from './getTheApp.js';
+import { fillInCrew, keepCrew } from './crewToday.js';
 import { checkBody } from './skillChecks.js';
-import { identifierReason, isListOpen, entryDateProblem } from './skillsLog.js';
+import { identifierReason, canCloseNote, entryDateProblem } from './skillsLog.js';
 import {
   ME,
   PART,
@@ -53,6 +57,7 @@ import {
   dropPerson,
   namedPerson,
   canHavePeople,
+  hasAccount,
 } from './skillPeople.js';
 import {
   openDebrief,
@@ -74,7 +79,13 @@ import {
   skillCheckFailure,
 } from './mentorEvents.js';
 import { askFirst } from './askFirst.js';
-import { renderSkills, renderSkillForm, renderDebriefOpening } from './views/skillsView.js';
+import {
+  renderSkills,
+  renderSkillForm,
+  renderDebriefOpening,
+  saveStatusText,
+} from './views/skillsView.js';
+import { renderEntrySaved, savedEntryShown } from './views/skillsSavedView.js';
 import { drugName } from './views/skillsPickerView.js';
 import { isSkillsShowing } from './views/skillsHomeView.js';
 import { goBackTo, replaceScreen, matchLayer } from './screenTrail.js';
@@ -89,11 +100,14 @@ import {
   APP_NAME,
   SKILLS_HASH,
   SKILL_LOG_HASH,
+  SKILL_SAVED_HASH,
   SKILLS_DELETE_QUESTION,
   CHILD_BAND,
   IDENTIFIER_QUESTION,
   ENTRY_CHANGED_QUESTION,
   DEBRIEF_DELETE_QUESTION,
+  MESSAGES,
+  MAX_ENTRY_QUOTES,
 } from './constants.js';
 
 // Where a debrief's form leads once saved or left: Mentoring's Debriefs (SK-AK).
@@ -130,10 +144,14 @@ const PAGE_PICKERS = ['skill', 'medicine', 'guideline', 'learn', 'person'];
 /** A switch's identity across a redraw: its action and data attributes. */
 const switchKey = (element) => JSON.stringify({ ...element.dataset });
 
-/** Where every switch on the form and every bar on the tab is now: { switches: Map, bars: Map } by their keys. */
+/**
+ * How the form's moving parts are now: { switches: Map, bars: Map } by their keys, and `folds`, the ids of
+ * the parts that are open.
+ */
 function controlPositions() {
   const all = (selector) => [...document.querySelectorAll(selector)];
   return {
+    folds: new Set(all('.skills-fold-body, .skills-options:not([hidden])').map(({ id }) => id)),
     switches: new Map(
       all('.skills-log-form [role="switch"]').map((element) => [
         switchKey(element),
@@ -183,6 +201,13 @@ function slideControls(before) {
   moved.forEach((settle) => settle());
 }
 
+/** Fades in a part of the form that has just been opened, and only that one (SK-CA). */
+function revealOpened(before) {
+  document
+    .querySelectorAll('.skills-log-form :is(.skills-fold-body, .skills-options:not([hidden]))')
+    .forEach((part) => part.classList.toggle('skills-just-opened', !before.folds.has(part.id)));
+}
+
 /** Keeps the phone's Back in step with the picker page: it closes the page, back to the form. */
 function matchPickerLayer(draft) {
   matchLayer(PICKER_LAYER, PAGE_PICKERS.includes(draft.picker), () => {
@@ -208,6 +233,7 @@ const changeDraft = (change) => (element) => {
   renderSkillForm();
   window.scrollTo(0, scrollY);
   slideControls(before);
+  if (!onPage) revealOpened(before);
 };
 
 /** Runs a change to the tracker's view, then draws it again. */
@@ -238,6 +264,7 @@ function openNewEntry(button) {
   }
   openInPlaceOfDraft(() => {
     startDraft({ type: type || ENTRY_TYPE.JOB, skillIds: skill ? [skill] : [] });
+    fillInCrew(state.skillDraft);
     noteDraftOpened(state.skillDraft);
     goTo(SKILL_LOG_HASH, renderSkillForm);
   });
@@ -303,6 +330,8 @@ function togglePicker(button) {
   const scrollY = PAGE_PICKERS.includes(name) ? (opening ? 0 : draft.formScroll) : window.scrollY;
   draft.picker = opening ? name : '';
   draft.pickedDrug = '';
+  // What was searched for on another entry is not wanted here.
+  if (opening) state.pickerSearch[`skills-${name}`] = '';
   matchPickerLayer(draft);
   if (name === 'person') {
     Object.assign(draft, { personFound: null, personMessage: '' });
@@ -364,11 +393,74 @@ function afterSaving() {
   const saved = lastSavedEntry();
   if (!saved) return;
   if (saved.sharedJobId) answerOffer(saved.sharedJobId, 'added');
+  else if (saved.isNew) keepCrew(saved);
   offerSavedJob(saved).then((problem) => {
     if (!problem) return;
-    state.skillsMessage = `${savedText(0)} ${problem}`;
+    if (isSavedShowing(saved.entryId)) {
+      state.savedEntry.problem = problem;
+      renderEntrySaved();
+      return;
+    }
+    state.skillsMessage = `Saved. ${problem}`;
     if (isSkillsShowing()) renderSkills();
   });
+}
+
+/* ---------- "Entry saved" (SK-BV) ---------- */
+
+/** True while the "Entry saved" screen of this entry is showing. */
+const isSavedShowing = (entryId) =>
+  location.hash === `#${SKILL_SAVED_HASH}` && state.savedEntry?.entryId === entryId;
+
+/**
+ * Shows "Entry saved" in the form's place. `details` add to the plain case: `backTo` (where Done
+ * goes), `missed` (guidelines Learn next had no room for), `asked` (names offered the job) and
+ * `debriefWith` (whose log a debrief is in too).
+ */
+function showSaved(entryId, details) {
+  const entry = logEntries().find((candidate) => candidate.entryId === entryId);
+  state.savedEntry = {
+    entryId,
+    backTo: `#${SKILLS_HASH}`,
+    missed: 0,
+    asked: [],
+    debriefWith: '',
+    problem: '',
+    message: '',
+    isKept: !isPhoneFull(),
+    checkSent: (entry && entry.checkSent) || 0,
+    ...details,
+  };
+  replaceScreen(`#${SKILL_SAVED_HASH}`);
+  window.scrollTo(0, 0);
+}
+
+/** The names of the people a job just saved is offered to: those with an account and new to it. */
+function newlyAsked({ record, before, sharedJobId }) {
+  const people = record.people || [];
+  if (!state.isAccount || sharedJobId || people.some((person) => person.from)) return [];
+  const isNew = (person) => !before.some((other) => other.id === person.id);
+  return people
+    .filter((person) => hasAccount(person) && isNew(person))
+    .map((person) => person.name || 'They');
+}
+
+/** Opens the "Entry saved" screen from its address; with nothing just saved, the Skills home. */
+export function openEntrySaved() {
+  if (savedEntryShown()) renderEntrySaved();
+  else replaceScreen(`#${SKILLS_HASH}`);
+}
+
+/** "Change this entry": the form again, in this screen's place. */
+function changeSavedEntry() {
+  const entry = savedEntryShown();
+  if (!entry) return;
+  if (entry.debrief) {
+    const { id, mentor, mentee } = entry.debrief;
+    state.debriefFrom = state.savedEntry.debriefFrom;
+    replaceScreen(`#${debriefAddress(id, mentor, mentee)}`);
+  } else if (editEntry(entry.entryId)) replaceScreen(`#${SKILL_LOG_HASH}`);
+  window.scrollTo(0, 0);
 }
 
 /**
@@ -399,6 +491,9 @@ function toggleSkill(draft, button) {
   else addSkill({ id: button.dataset.skill });
 }
 
+/** A quote's empty box (SK-BW). */
+const newQuote = () => ({ text: '' });
+
 /** Sets a patient field from a chip; tapping the chosen one again clears it. */
 function setPatientField(draft, button) {
   const { field, value } = button.dataset;
@@ -411,6 +506,7 @@ const typedTexts = (draft) => [
   draft.patient.complaint,
   draft.notes,
   draft.lesson,
+  ...(draft.quotes || []).map((quote) => quote.text),
   ...draft.skills.map((item) => `${item.complication || ''} ${item.id ? '' : item.name}`),
   ...draft.meds.map((medicine) => (medicine.card ? '' : medicine.medicine)),
   ...Object.values(draft.flags).map((flags) => flags.why || ''),
@@ -425,22 +521,8 @@ function showWorking(selector, text) {
   });
 }
 
-/** "Saved.", or on the demo that it is not (F27). */
-const savedLine = () =>
-  state.isAccount ? 'Saved.' : 'Added to the demo. It’s gone when you close the app.';
-
-/** The line after a save: it says "Saved." only when this phone kept it (F31). */
-function savedText(missed) {
-  const saved = isPhoneFull()
-    ? 'Not kept on this phone: its storage is full. Keep the app open until the entry has been sent, and free up some space. Patient details may be lost.'
-    : savedLine();
-  return missed
-    ? `${saved} Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`
-    : saved;
-}
-
 /**
- * Saves the entry and goes back to the tracker with a line saying so; text that looks like it
+ * Saves the entry and shows "Entry saved" (SK-BV); text that looks like it
  * may identify someone is asked about first (SK-AD).
  */
 async function saveEntry() {
@@ -464,6 +546,10 @@ async function checkAndSave(draft) {
     renderSkillForm();
     return;
   }
+  if (!state.isAccount) {
+    await offerAccount(MESSAGES.LOG_NEEDS_ACCOUNT);
+    return;
+  }
   draft.message = entryDateProblem(draft.at);
   if (draft.message) {
     renderSkillForm();
@@ -484,22 +570,20 @@ async function checkAndSave(draft) {
   }
   const fromScenario = !draft.entryId && draft.scenarioId;
   const missed = saveDraft();
+  const saved = lastSavedEntry();
   afterSaving();
-  state.skillsMessage = savedText(missed);
+  const details = { missed, asked: newlyAsked(saved) };
   if (fromScenario) {
-    // Logged from a scenario's What next: back there, marked logged (SK-AF).
+    // Logged from a scenario's What next: Done goes back there, marked logged (SK-AF).
     state.scenarioLoggedId = fromScenario;
-    state.skillsMessage = '';
-    goBackTo(scenarioHref(scenarioById(fromScenario)));
-    return;
+    details.backTo = scenarioHref(scenarioById(fromScenario));
   }
-  leaveForm();
-  window.scrollTo(0, 0);
+  showSaved(saved.entryId, details);
 }
 
 /**
- * Saves the open debrief (SK-AK) for both people, then goes back where it was opened from: the
- * Mentoring's Debriefs, or the Skills home. Says why on the form when it could not be saved.
+ * Saves the open debrief (SK-AK) for both people, then shows "Entry saved", whose Done goes where
+ * it was opened from: Mentoring's Debriefs, or the Skills home. Says why on the form when it could not be saved.
  */
 async function saveOpenDebrief(draft) {
   const from = draft.debrief.from;
@@ -507,9 +591,9 @@ async function saveOpenDebrief(draft) {
   showWorking('[data-action="skills-save"]', 'Saving…');
   const { hash } = location;
   const isStillHere = () => location.hash === hash && !state.skillDraft;
-  let missed;
+  let saved;
   try {
-    missed = await saveDebrief();
+    saved = await saveDebrief();
   } catch (error) {
     draft.message = debriefFailure(error);
     if (isFormOpen(draft)) renderSkillForm();
@@ -517,12 +601,12 @@ async function saveOpenDebrief(draft) {
   }
   resyncDebriefsSoon();
   if (!isStillHere()) return; // they went on to something else while it was being saved (T11)
-  if (from === 'skills') {
-    state.skillsMessage = savedText(missed);
-    leaveForm();
-    return;
-  }
-  goBackTo(MENTORING_DEBRIEFS);
+  showSaved(saved.entryId, {
+    missed: saved.missed,
+    debriefWith: draft.debrief.otherName,
+    debriefFrom: from,
+    ...(from === 'skills' ? {} : { backTo: MENTORING_DEBRIEFS }),
+  });
 }
 
 /** Deletes the open debrief for both people once asked (SK-AK), then goes back. */
@@ -656,9 +740,19 @@ const changeDoer = (change) =>
 
 /* ---------- Ask your mentor to confirm (SK-AE) ---------- */
 
-/** Sends the open entry to `mentor`, then says so on the form. */
+/** What the ask is about: the open form's entry, or the one on "Entry saved" (SK-BV). */
+const askedFrom = () =>
+  location.hash === `#${SKILL_SAVED_HASH}` ? state.savedEntry : state.skillDraft;
+
+/** Draws the form or "Entry saved" again, whichever the ask came from, if it still shows. */
+function redrawAsked(asked) {
+  if (asked === state.savedEntry && isSavedShowing(asked.entryId)) renderEntrySaved();
+  else if (isFormOpen(asked)) renderSkillForm();
+}
+
+/** Sends the open entry to `mentor`, then says so where it was asked. */
 async function sendCheck(mentor) {
-  const draft = state.skillDraft;
+  const draft = askedFrom();
   const entry = logEntries().find((candidate) => candidate.entryId === draft.entryId);
   if (!entry || draft.isSending) return; // one request, however often it is tapped (F30)
   Object.assign(draft, { message: '', isSending: true });
@@ -668,7 +762,7 @@ async function sendCheck(mentor) {
     await sendSkillCheck(mentor, checkBody(entry, skillName), draft.checkId);
   } catch (error) {
     Object.assign(draft, { message: skillCheckFailure(error), isSending: false });
-    if (isFormOpen(draft)) renderSkillForm();
+    redrawAsked(draft);
     return;
   }
   draft.isSending = false;
@@ -676,25 +770,25 @@ async function sendCheck(mentor) {
   markCheckSent(entry.entryId, time);
   const openedNote = state.entries[entry.entryId].n; // changed here, not elsewhere
   Object.assign(draft, { checkSent: time, choosingMentor: false, openedNote });
-  if (isFormOpen(draft)) renderSkillForm();
+  redrawAsked(draft);
 }
 
 /** "Ask your mentor to confirm": sends it to the one mentor, or lets the learner pick one. */
 function askMentor() {
-  const draft = state.skillDraft;
+  const draft = askedFrom();
   if (!draft || !draft.entryId) return;
   const mentors = mentorLinks();
   if (mentors === null) {
     draft.message = 'Finding your mentor…';
     loadMentorsOnce(() => {
-      if (state.skillDraft === draft && mentorLinks() !== null) askMentor();
+      if (askedFrom() === draft && mentorLinks() !== null) askMentor();
     });
-    renderSkillForm();
+    redrawAsked(draft);
     return;
   }
   if (!mentors.length) {
     draft.message = 'Add a mentor first: Settings › Mentors.';
-    renderSkillForm();
+    redrawAsked(draft);
     return;
   }
   if (mentors.length === 1) {
@@ -702,36 +796,70 @@ function askMentor() {
     return;
   }
   Object.assign(draft, { choosingMentor: true, message: '' });
-  renderSkillForm();
+  redrawAsked(draft);
 }
 
+// Coming back to the Skills home reads the mentors' confirmations again, at most this often.
+const CHECKS_AFTER_MS = 15 * 1000;
 let checksLoading = false;
+let checksReadAt = 0;
 
-/** Reads which entries the learner's mentors confirmed, once per account, then redraws. */
-export function loadSkillChecksOnce() {
-  if (!state.isAccount || state.skillChecks !== null || checksLoading) return;
+/** Reads which entries the learner's mentors confirmed, then redraws when that changed. */
+export function syncSkillChecks() {
+  const isRecent = state.skillChecks !== null && Date.now() - checksReadAt < CHECKS_AFTER_MS;
+  if (!state.isAccount || isRecent || checksLoading) return;
   checksLoading = true;
+  const me = state.trackerKey;
   readSkillChecks().then((checks) => {
     checksLoading = false;
-    state.skillChecks = checks;
-    if (isSkillsShowing()) renderSkills();
+    if (state.trackerKey !== me) return;
+    checksReadAt = Date.now();
+    // Unreadable (no signal): what was read before still stands.
+    const next = checks || state.skillChecks || {};
+    const changed = JSON.stringify(next) !== JSON.stringify(state.skillChecks);
+    state.skillChecks = next;
+    if (changed && isSkillsShowing()) renderSkills();
   });
 }
 
 export const skillsClickActions = {
-  // Outcome starts open until one is picked; its row folds or opens it (SK-AS).
+  // Outcome's row opens and folds its list; picking one folds it (SK-AS, SK-CA).
   'skills-outcome-open': changeDraft((draft) => {
-    draft.outcomeOpen = !isListOpen(draft.outcomeOpen, draft.patient.outcome);
+    draft.outcomeOpen = !draft.outcomeOpen;
   }),
   'skills-outcome': changeDraft((draft, button) => {
     const { value } = button.dataset;
     draft.patient.outcome = draft.patient.outcome === value ? '' : value;
     draft.outcomeOpen = false;
   }),
-  'skills-debrief-open': changeDraft((draft) => {
-    draft.debriefOpen = !draft.debriefOpen;
-  }),
   'skills-debriefing': toggleDebriefing,
+  // A note's button (SK-CB): its boxes take the button's place, ready to type in.
+  'skills-note-open': (button) => {
+    const { field } = button.dataset;
+    changeDraft((draft) => {
+      draft[`${field}Open`] = true;
+      if (field === 'quotes' && !(draft.quotes || []).length) draft.quotes = [newQuote()];
+    })(button);
+    const box = document.querySelector(`#skills-${field}-body textarea`);
+    if (box) typeIn(box);
+  },
+  // × puts an empty note away and brings its button back; one with words stays.
+  'skills-note-close': changeDraft((draft, button) => {
+    const { field } = button.dataset;
+    if (canCloseNote(draft, field)) draft[`${field}Open`] = false;
+  }),
+  'skills-quote-add': (button) => {
+    changeDraft((draft) => {
+      const quotes = draft.quotes || [];
+      if (quotes.length < MAX_ENTRY_QUOTES) draft.quotes = [...quotes, newQuote()];
+    })(button);
+    const boxes = document.querySelectorAll('[data-skills-text="quote"]');
+    if (boxes.length) typeIn(boxes[boxes.length - 1]);
+  },
+  'skills-quote-remove': changeDraft((draft, button) => {
+    draft.quotes.splice(Number(button.dataset.index), 1);
+    if (!draft.quotes.length) draft.quotesOpen = false;
+  }),
   'skills-check': askMentor,
   'skills-check-send': (button) => sendCheck(button.dataset.mentor),
   'skills-stats': changeTable((button) => {
@@ -776,9 +904,6 @@ export const skillsClickActions = {
   'skills-setting': changeDraft((draft, button) => {
     draft.setting = draft.setting === button.dataset.setting ? '' : button.dataset.setting;
   }),
-  'skills-assessor': changeDraft((draft) => {
-    draft.assessor = !draft.assessor;
-  }),
   'skills-picker': togglePicker,
   // The others on a Job (SK-AW).
   'skills-pick-person': changeDraft((draft, button) =>
@@ -801,6 +926,13 @@ export const skillsClickActions = {
   'skills-offer-decline': changeTracker((button) => {
     answerOffer(button.dataset.offer, 'declined');
   }),
+  // Someone said they were not on a job of yours: leave them on it all the same (SK-BR).
+  'skills-declined-keep': changeTracker((button) => {
+    keepDeclined(button.dataset.offer);
+  }),
+  'skills-crew-three': changeDraft((draft) => {
+    draft.isCrewOfThree = !draft.isCrewOfThree;
+  }),
   'skills-toggle-skill': changeDraft(toggleSkill),
   'skills-guidelines-open': changeDraft((draft) => {
     draft.guidelinesOpen = !draft.guidelinesOpen;
@@ -810,7 +942,7 @@ export const skillsClickActions = {
     state.pickerSearch['skills-medicine'] = '';
   }),
   'skills-add-other-indication': changeDraft((draft, button) => {
-    addOtherMedicine(drugName(doseLevel(), button.dataset.medicine));
+    addOtherMedicine(drugName(button.dataset.medicine));
     Object.assign(draft, { picker: '', pickedDrug: '' });
   }),
   'skills-add-skill': changeDraft((draft, button) => {
@@ -830,7 +962,7 @@ export const skillsClickActions = {
     doer.success = !doer.success;
   }),
   'skills-add-medicine': changeDraft((draft, button) => {
-    const drug = drugById(doseLevel(), button.dataset.medicine);
+    const drug = loggableDrug(button.dataset.medicine);
     const choice = drug && drug.indications[Number(button.dataset.indication)];
     if (choice) addMedicine(drug.medicineId, choice.indication);
     Object.assign(draft, { picker: '', pickedDrug: '' });
@@ -841,21 +973,16 @@ export const skillsClickActions = {
     draft.meds.splice(Number(button.dataset.index), 1);
   }),
   'skills-add-guideline': changeDraft((draft, button) => {
-    if (!draft.extraGuidelines.includes(button.dataset.guideline)) {
-      draft.extraGuidelines.push(button.dataset.guideline);
-    }
+    addUsedGuideline(draft, button.dataset.guideline);
     draft.picker = '';
   }),
   'skills-remove-guideline': changeDraft((draft, button) => {
-    draft.extraGuidelines = draft.extraGuidelines.filter((id) => id !== button.dataset.guideline);
+    removeUsedGuideline(draft, button.dataset.guideline);
   }),
   // Guidelines to learn (SK-AL): "Add to learn" on a used one, × on the list, and its search.
   'skills-learn-toggle': changeDraft((draft, button) =>
     toggleLearn(draft, button.dataset.guideline),
   ),
-  'skills-learn-open': changeDraft((draft) => {
-    draft.learnOpen = !draft.learnOpen;
-  }),
   'skills-add-learn': changeDraft((draft, button) => {
     if (!draft.learnGuidelines.includes(button.dataset.guideline)) {
       toggleLearn(draft, button.dataset.guideline);
@@ -864,7 +991,17 @@ export const skillsClickActions = {
   }),
   'skills-patient': changeDraft(setPatientField),
   'skills-save': saveEntry,
+  'skills-saved-done': () => goBackTo(state.savedEntry.backTo),
+  'skills-saved-change': changeSavedEntry,
   'skills-delete': removeEntry,
+};
+
+// The note each text box belongs to: once typed in, it stays open even if emptied again.
+const NOTE_OF_BOX = {
+  notes: 'notes',
+  lesson: 'lesson',
+  quote: 'quotes',
+  'debrief-note': 'debrief',
 };
 
 /** Records typing in the form's text boxes, without drawing it again. */
@@ -873,23 +1010,30 @@ export function skillsInput(target) {
   const field = target.dataset.skillsText;
   if (!draft || !field) return false;
   const index = Number(target.dataset.index);
+  if (NOTE_OF_BOX[field]) draft[`${NOTE_OF_BOX[field]}Open`] = true;
   if (field === 'complaint') draft.patient.complaint = target.value;
   if (field === 'notes') draft.notes = target.value;
   if (field === 'lesson') draft.lesson = target.value;
-  if (field === 'debrief-note') {
-    draft.debriefNotes[index].text = target.value;
-    // A debrief may be all there is to save, and typing doesn't draw the form again.
-    const save = document.querySelector('.skills-save');
-    if (draftHasContent(draft)) save.removeAttribute('aria-disabled');
-    else save.setAttribute('aria-disabled', 'true');
-  }
+  if (field === 'quote') draft.quotes[index].text = target.value;
+  if (field === 'debrief-note') draft.debriefNotes[index].text = target.value;
   if (field === 'complication') draft.skills[index].complication = target.value;
   if (field === 'medicine-note') typeMedicineNote(index, target.value);
   if (field === 'why') {
     const id = target.dataset.guideline;
     draft.flags[id] = { ...guidelineFlags(draft, id), why: target.value };
   }
+  refreshSaveBar(draft);
   return true;
+}
+
+/** Brings the save bar up to date after typing, which doesn't draw the form again. */
+function refreshSaveBar(draft) {
+  const save = document.querySelector('.skills-save');
+  const status = document.querySelector('.skills-save-status');
+  if (!save || !status) return;
+  status.textContent = saveStatusText(draft);
+  if (draftHasContent(draft)) save.removeAttribute('aria-disabled');
+  else save.setAttribute('aria-disabled', 'true');
 }
 
 /**

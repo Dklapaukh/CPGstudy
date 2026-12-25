@@ -1,7 +1,7 @@
 # NZCPG study app – working rules, open items and next steps
 
 What the app does and how to run it is in `README.md`; how each feature works, and the decisions
-behind it, is in its file in `docs/` (a "Decisions" list at the end); what changed and when is in
+behind it, is in its file in `docs/` (a "Decisions" list at the end, or its own file for the skills log); what changed and when is in
 `CHANGELOG.md`. This file holds only rules, open questions, open tasks and next steps. Older
 content is in the git history of this file.
 
@@ -25,25 +25,31 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
    questions and next steps. Replace stale text rather than adding to it.
 3. **Verify by running checks**, not by reading code back: `npm run check` and the behaviour
    checklist in `docs/behaviour-checklist.md`.
-4. **One feature per chat.** When a chat has grown long, a feature finishes or the topic changes,
-   Claude says so and gives a ready-to-paste prompt for a new chat.
+4. **One feature per chat.** When a feature finishes, the topic changes or a chat has grown long,
+   Claude suggests a new chat and gives a ready-to-paste prompt for it; not for small tweaks to the
+   same thing. The prompt names only the sections and files that step needs, never whole files.
 5. **Before ending a chat** update section 8 (open items) and 13 (where things stand), and the
-   feature doc's Decisions list if a decision was made.
+   feature's Decisions list if a decision was made.
 6. **Show the owner their to-do list.** The owner rarely opens the repo, so anything they must
    do goes in 8.4, and the end of each chat lists in the chat the 8.4 items that are new or now
    due, with the exact steps.
 
+7. **One chat changes the app at a time.** A second chat may plan, answer questions or change notes. If
+   `dev` has moved on from another chat's work part way through, stop and tell the owner.
+
 ### Questions
 
-7. Open questions live in 8.3. Claude asks all the ones relevant to the next step in one
+8. Open questions live in 8.3. Claude asks all the ones relevant to the next step in one
    message, with the **full text of every option**, and records each answer as a decision in
-   the feature doc, removing the question here.
+   the feature's Decisions list, removing the question here.
+9. **A new look is chosen from pictures.** Before building one, show the owner 2 or 3 pictures of it and
+   build only the one they pick. Small changes (`CLAUDE.md`) need no pictures.
 
 ### Code
 
-8. All new and changed code follows the style guide (section 10). `npm run audit` measures it;
-   run it before and after a tidy-up.
-9. A tidy-up never changes behaviour; behaviour changes are made separately.
+10. All new and changed code follows the style guide (section 10). `npm run audit` measures it;
+    run it before and after a tidy-up.
+11. A tidy-up never changes behaviour; behaviour changes are made separately.
 
 ---
 
@@ -92,14 +98,15 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 38   | "Draw up the dose": a syringe activity of its own, separate from feature 37 (DD-F, DD-G) | Built on `dev` 22 Dec 2026 (DU-A to DU-J, `docs/draw-up.md`); owner's notes built 23 Dec, waiting for the owner on the preview (8.4 item 44) |
 | 39   | New name, "Up to Scratch" (study and skills for paramedics), and a new logo; the rest of the look stays (HO-D, HO-E), `docs/logo.md` | Both on `dev` 24 Dec 2026: the logo is the rat in sunnies, front on, in the streak rat's colours, and is not used inside the app (LG-A to LG-D); both go out with the release (8.4 item 57) |
 | 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Built on `dev` and checked by the owner 24 Dec 2026 (GA-A to GA-K), waiting for "release" |
+| 41   | Notifications on the phone about shared jobs and debriefs, `docs/notifications.md` on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
 
 ### 8.2 Decisions
 
-Each feature's decisions are listed at the end of its doc, under the codes used in code
+Each feature's decisions are listed at the end of its doc (the skills log's in a file of their own), under the codes used in code
 comments: list and queue (L to S, R4, R8) in `list-and-settings.md`; PDF and updates (D, I, T to
 V, Y, R13) in `content-updates.md`; medicines quiz (E, Z1 to Z22, GM-A) in `medicines-quiz.md`;
 guideline quiz (Z12 to Z16, PG-) in `guideline-quiz.md`; MT- in `medicine-test.md`; DU- in `draw-up.md`; MV-, SC-G in
-`manager.md`; ED-, SC-D in `editor.md`; ST- in `streak-and-stats.md`; SB- in `supabase.md`; SEC- in `security.md`; SC- in `scenarios.md`;
+`manager.md`; ED-, SC-D in `editor.md`; SK- and AC-J in `skills-log-decisions.md`; ST- in `streak-and-stats.md`; SB- in `supabase.md`; SEC- in `security.md`; SC- in `scenarios.md`;
 SC-K, SC-N to SC-U in `scenario-variations.md`; NV- in `navigation.md`; AJ- in `anonymised-jobs.md`; CS- in `custom-scenarios.md`; C2, C4, C5 in `backend.md`.
 
 Decisions across the whole app:
@@ -129,29 +136,18 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Skills log (feature 30):
-
-2. **"Assessor or mentor" on a Simulation.** It only keeps a yes or no with the entry: nothing reads it, nobody
-   is told and no skill is confirmed. Now that the supervisor can be named (SK-BI) it says nothing more.
-   - Option A (recommended): remove the switch; older entries keep it in their data, unshown.
-   - Option B: keep it as it is.
+Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done.
-
-49. Done 23 Dec 2026: the five questions from the second round answered (8.7).
-50. Done 23 Dec 2026: the owner approved the Medicine test list and publishing groups 1 and 2 of the fixes (8.7).
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 68.
 
 51. A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
 
-52. The address (uptoscratch.org.nz, 24 Dec 2026). Done: the token, the account number and the return addresses for sign-in; the
-    preview is at https://preview.uptoscratch.org.nz since 24 Dec. Left:
-    (a) Done 24 Dec 2026: the name on Google's Branding page.
-    (b) Done 24 Dec 2026: Google sign-in works on the new preview, and it installs as an app on the owner's Galaxy S22.
-    (c) After the release: Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
+52. The address (uptoscratch.org.nz, 24 Dec 2026). **Due now**, after item 56:
+    (c) Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
     home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
     `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
 58. Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
@@ -164,19 +160,8 @@ says it is done.
     `<p>Your code is <b>{{ .Token }}</b>. Type it in the app to finish making your account.</p>`; Save.
     Then tell Claude "emails ready": Claude adds Resend to the privacy page and tests a sign-up with you on the preview, with
     "Confirm email" on for those few minutes only. It goes on for good after the release, before the app is shared widely.
-54. Done 24 Dec 2026: the owner said yes to all three; all are live (8.7).
-59. On the new preview, https://preview.uptoscratch.org.nz, on your phone, signed in: (a) Done 24 Dec 2026: it opens in
-    flight mode. (b) Still to do: Settings › Guideline of the day reminder: turn it on there and check one arrives.
-    No phone set up now has ever been sent one, and the only one has reminders off (24 Dec 2026). One turned on in the old app: turn
-    it off there first, or it goes on coming from the old address.
-55. Done 24 Dec 2026: "1A, 2A, 3A, 4 exclude fentanyl for RSI from the drawing up activity, 5 A, 6 B is correct", with "here
-    the consult is for dissociation to traction the femur", which the scenario line now says. On `dev` (DU-L to DU-N, Z28).
 56. **Due now, before the repo goes private** (that switches the old address off): tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
     down any patient details you logged on the preview, as they stay on the old address.
-
-60. Done 24 Dec 2026: "Get the app" on a computer and the owner's phone "worked well"; the guidelines now line up with the
-    cards above them (GA-K).
-61. Done 24 Dec 2026: "worked perfectly on an up to date iPhone 18". Not tried: an iPad, or an iPhone on older software.
 
 57. The new logo (`docs/logo.md`), before the release: (a) open the preview in a computer's browser: its tab shows the rat in
     sunnies. (b) If you can, add the preview to the Home Screen of a phone that has never had it: the rat in sunnies, with
@@ -187,72 +172,57 @@ says it is done.
     well; (b) Change password, if you use one; (c) Activities › Draw up the dose: the syringe marks look like yours, and a
     1 ml syringe can still be set; (d) the Medicines quiz in dark mode: marks and bars are easy to see.
 
-62. The checks left (T5, T7 to T9: items 2, 29, 32, 35 to 40, 44, 46, 47, 53, 57, 59) are done after the release with a small group
+62. The checks left (T5, T7 to T9: items 2, 29, 32, 35 to 40, 44, 46, 47, 53, 57) are done after the release with a small group
     (owner, 24 Dec 2026), on the live app at https://uptoscratch.org.nz where an item says "the preview". Use made-up jobs.
-    Start with sharing between two people (item 35), the only part no two real phones have tried. Send Claude the notes.
-63. Say yes to Claude updating the reminder sender in Supabase: only its contact address and some unused wording change.
+    Send Claude the notes.
+    Tested 25 Dec 2026: sharing on two phones, debriefs, Draw up the dose, both quizzes, medicine cards, Mentoring, Settings, demo; the
+    faults found are fixed on `dev` (SK-BN to SK-BT, GD-46, NV-U, DD-AC, MS-AL). Left:
+    logging over a few shifts and a newcomer (36, T7, T8), items 56 and 57.
+64. **Due now: the database change** (the owner said yes, twice, 25 Dec 2026). Claude tried both times, but Supabase's approval box
+    was not shown in the Claude phone app and cancelled itself, so nothing has changed. The way round it, by hand:
+    (a) supabase.com › cpg-study-app › SQL Editor › New query: paste the whole of `2026-12-25-1-linked-jobs.sql` and press Run. (b) New query again: the same with
+    `2026-12-25-2-notices.sql`. Each may warn of a "destructive" operation: it only replaces its own rules, and deletes no data. (c) Tell
+    Claude "both are run". The files are in `supabase/changes/` on the branch `linked-jobs`, tested on a copy. The app side of shared
+    jobs, kept debriefs (SK-BX, SK-BY) and notifications (feature 41) waits on that branch, never on `dev` before the
+    change: the preview uses the live database, and jobs added there would be lost. Claude then: check both, deploy `job-notices` (verify_jwt off),
+    merge the branch into `dev` (keep SK-CA to SK-CF's log form; its new decisions go in `docs/skills-log-decisions.md`), then try one notification.
+65. On the live app, on your phone, with made-up jobs (delete them after): Skills › + Log. (a) The form slides up as one white sheet, with green on what is chosen (SK-CB); Close slides it
+    down. (b) Add a skill, a medicine (the rows under What you did) and a note, and time a job. Scroll down: it reads "New entry · Job".
+    (c) The line beside Save says what is not saved yet. (d) Save: "Entry saved" shows what you saved; try "Change this entry", then Done.
+    (e) The same after a verbal scenario and a debrief. (f) Dark mode. (g) New, SK-CD: the rows are closer, the side margins wider, and a
+    Simulation has no "Assessor or mentor". (h) SK-CC: tap + Debrief, + Memorable quote, + Note
+    and + Team lesson in turn: each time the box slides up above the keyboard.
+67. On the live app, on your phone: Skills › log a job, add a skill, under Notes tap + Memorable quote, add two (nothing asks who
+    said them), Save. Then Skills › Memorable quotes: both are listed, and tapping one opens the job (SK-BW, SK-BZ).
+**Checks from before the release of 24 Dec 2026 (done as item 62 says)**
 
-**Checks from before the release of 24 Dec 2026 (now done as item 62 says)**
-
-1. Done 8 Dec 2026: the owner tried UX Phases 2 to 6 on the preview, found nothing to fix, and
-   released them.
 2. Streak days off (feature 24) and the read-only demo (feature 26) on a phone.
-3. Done 9 Dec 2026: the owner signed in with Google on a phone; the live app recorded a 2-day streak.
-
 **New design direction (feature 37)**
 
-38. Done 22 Dec 2026: the owner tried prototype round 2 and answered (DD-O to DD-R).
-43. Done 23 Dec 2026: the owner tried Phase 2: likes the guideline's line; statuses go back to dots (DD-U).
-45. Done 23 Dec 2026: the owner tried Phase 3; notes built (DD-Z to DD-AB, NV-T, SK-BI to SK-BK).
 47. On the preview, on a phone: (a) Medicines quiz › Start, on Moving: tapping the land does nothing; push it.
     Then Settings › Study › Answer by › Tapping: say how sure you are, then Again, Hard, Good or Easy.
     (b) Guideline quiz: "Which number is right?" is plain buttons. After one answer press "‹ Back" at the top
     left, Keep going, then the phone's own Back: both ask "End now?". (c) Skills: the blocks, the Most
     used / Least used toggle. (d) Skills › + Log › Simulation › Add who supervised or took part: add
-    someone, set "Did it, supervised by …", and save. (e) Say whether to remove "Assessor or mentor" (8.3).
-    Then say "Phase 3 is good", or what to change.
+    someone, set "Did it, supervised by …", and save. Then say "Phase 3 is good", or what to change.
 
 **Draw up the dose (feature 38)**
 
-41. Done 23 Dec 2026: the owner tried it; notes built (DU-I, DU-J), DU-F confirmed.
-42. Done 23 Dec 2026: Morphine card fixed, Midazolam card added (Z24, Z25).
 44. On the preview: (a) Activities › Draw up the dose › Rocuronium: pull the plunger to the top mark in one
     go. (b) Play "10 mixed doses" and check the preparation choices, above all where the note says "The
     guideline gives no dilution for this dose": Adenosine, Calcium, Levetiracetam, Lignocaine IO, Rocuronium,
     Tranexamic acid IV. Say if you prepare any of them differently. (c) Medicines quiz › Practise one
     medicine › Morphine, then Midazolam (level ICP or CCP): read Morphine's IV and IM/SC dose cards (now from its own
     page) and Midazolam's Analgesia for Acute Pain card.
-    The release waits for the agreed tests (section 13).
-
-**Mentoring space (feature 31)**
-
-12. Done 11 Dec 2026: Claude added the `mentoring_items` table to the live Supabase through the
-    owner's connector; the Security Advisor shows nothing new.
-14. Done 11 Dec 2026: the `structure` kind and `add_to_learn` are on the live Supabase.
-13. Done 11 Dec 2026: the owner tried it on the preview; the notes are built (MS-S to MS-V).
-15. Done 11 Dec 2026: the owner checked the Charcoal header, the Overview home and structure
-    rows on the preview; the notes are built (MS-Z).
-16. Done 11 Dec 2026: the owner checked MS-AC to MS-AF on the preview and released the
-    mentoring space.
-18. Done 11 Dec 2026: the owner checked the manager page (MV-O to MV-S) on the preview and
-    released it, with MV-N (item 17).
-17a. Done 11 Dec 2026: Claude added `all_mentor_links` and the owner's right to link anyone
-    (`assign_mentor`, `unassign_mentor`) to the live Supabase through the owner's connector.
-17. Done 11 Dec 2026: the owner checked MV-N on the preview; released with item 18.
 
 **Reviewed related guidelines (feature 35)**
 
-30. Done 22 Dec 2026: the owner approved all 179 drafted lists (batches 0 to 20) as a group, without
-    an item-by-item review (RL-BO, RL-BP). They are on the preview and go live with the next "release".
-    Optional, any time: correct a list in the editor page (Related lists); a review saved there
-    replaces the approved draft the morning after (after the release).
+30. Optional, any time: correct a related list in the editor page (Related lists); a review saved there
+    replaces the approved draft the morning after.
 
 **Custom verbal scenarios and run codes (feature 36)**
 
-31. Done 21 Dec 2026: with the owner's yes, Claude added `run_codes` and `custom_scenarios`
-    and their functions to the live Supabase (migration
-    `feature36_run_codes_and_custom_scenarios`); nothing the live app uses changed.
-32. Then on the preview (https://preview.uptoscratch.org.nz), signed in, with a second
+32. On the preview (https://preview.uptoscratch.org.nz), signed in, with a second
     person (or a second account in another browser): Activities › Verbal scenarios. (a) **+ Write
     your own**: fill in the form, tick "It's made up", keep "Suggest it for the bank" ticked,
     Save and run it, then Finish and save a run. (b) On the other phone, **Show my code**; on
@@ -264,7 +234,6 @@ says it is done.
 **Skills log (feature 30)**
 
 37. On the preview, signed in on a phone (SK-AW, NV-R, SR-H; pull request #11, merged 22 Dec 2026):
-    (a) replaced by 38.
     (b) + Log a Job, add two people, add a skill, set each person's part, Save; find it under All
     entries by a name. (c) On their phones: "Check and add" shows the job as they saw it. (d) Use the
     phone's Back from the form, a search page, a quiz and a Mentoring section. (e) The icon on your Home
@@ -277,9 +246,6 @@ says it is done.
     another tab: it asks "Leave without saving?"; Keep writing keeps it. (d) Open an old
     link, https://preview.uptoscratch.org.nz/mentoring.html#goals: Goals opens in the app.
     (e) If you mentor someone, ask them to open theirs too. Say "release" when happy.
-34. Done 21 Dec 2026: with the owner's yes, Claude added `shared_jobs` and its functions to the live
-    Supabase (migration `skills_shared_jobs_and_crew_by_shift`), and put every account in the owner's
-    team; nothing the live app uses changed.
 35. (Who did a skill has changed since: see 37.) On the preview (https://preview.uptoscratch.org.nz), signed in, on a phone, with a
     second person on the preview too: (a) + Log: no numbers on titles, clay edges and names,
     switches slide both ways, age, sex and the other bars slide; Outcome and How start open and
@@ -348,8 +314,7 @@ says it is done.
     medicine", no Recent; the same when you open a debrief. (b) With five or more Jobs logged, open
     Choose skills, then Find a medicine: up to three Favourites are at the top of each. (c) Type in
     the search: Favourites goes, and only matches show. Say "release" when happy.
-40. Pictures checked 22 Dec 2026: all sixteen approved. Left to check on the preview, on a phone
-    (SK-AZ): + Log a Job, Choose skills and techniques, Airway and breathing. Cricothyroidotomy and
+40. On the preview, on a phone (SK-AZ): + Log a Job, Choose skills and techniques, Airway and breathing. Cricothyroidotomy and
     Needle chest decompression now stay inside their cards. Say "names fit" to close this item.
 
 46. On the preview, signed in, on a phone (SK-BF): Skills, below Recent activity, "Your log". (a) Switch
@@ -364,26 +329,10 @@ says it is done.
     is in until then. Open the Claude Sheet "Guideline of the day: pick the guidelines"
     (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick "Leave out" for each one to drop,
     then tell Claude "the guideline list is done"; Claude reads the ticks.
-20. Done 14 Dec 2026: the reminder is set up in Supabase and GD-42 to GD-45 were released the
-    same evening. The `guideline-reminder` Edge Function (version 2) already sent at the chosen
-    time; it was redeployed anyway (version 3, owner's yes) so it matches the repo file for file,
-    and its 22:00 run succeeded. Optional: on your next shift, check it arrives at the
-    time chosen in Settings > Guideline of the day reminder > Shift reminder.
+20. Optional: on your next shift, check the reminder arrives at the time chosen in Settings >
+    Guideline of the day reminder > Shift reminder.
 
-**Released 14 Dec 2026 (evening)**
-
-27. Done 14 Dec 2026: the owner said "release"; the chosen reminder time and Turn on spinner
-    (GD-42 to GD-45) and the end of old passcode claims (SB-P) went live.
-28. Done 14 Dec 2026: with the owner's yes, Claude removed `claim_old_passcode` and the
-    `legacy_*` and `claim_attempts` tables from the live Supabase (migration
-    `sb_p_end_old_passcode_claims`); everyone's entries and history are untouched.
-
-**Released 14 Dec 2026**
-
-21. Done 14 Dec 2026: the owner checked the guideline page and Related guidelines card (old item
-    26) on the preview and released everything on `dev`: Guideline of the day (feature 33),
-    the Settings restyle (feature 34), UX review Phases 1 to 4 (old items 21 to 25, UR-A to
-    UR-V), Z23 and RG-A to RG-H.
+**Supabase checks**
 
 4. The 7 Dec schema is in: run
    `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
@@ -391,8 +340,6 @@ says it is done.
    Run (safe to repeat). Then give roles and teams in People and roles, not the Table Editor.
 5. No unpublished scenario id is over 27 characters (nothing back is right):
    `select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
-6a. Done 10 Dec 2026: Claude added `add_mentee_run` to the live Supabase through the owner's
-   connector (MV-M).
 6. Study baseline (how often learners study, UX Phase 5's measure): run 8 Dec 2026 before the
    release, all five numbers 0 (no streak days in Supabase yet, so any later number is growth).
    Run it again about 5 Jan 2027 and paste the row to Claude to compare:
@@ -405,8 +352,6 @@ says it is done.
    placeholders, so the jobs button and link stay hidden.
 8. Ask editors to review the 9 Claude-drafted scenarios listed in `docs/scenarios.md`.
 9. Email filter on the subject "NZCPG study app:" for the report address.
-10. Done 23 Dec 2026: the PDF exported 22.12.2026 has the whole Morphine 14.32 page.
-48. Done 23 Dec 2026: the owner approved the redrafted 1.12 related list (RL-BR).
 11. When the first real PDF update arrives before the next release (D2 starts working once
     `pdf-check.yml` reaches `main`): read the "Check formatting" list in the pull request and run
     `node scripts/practice-level-review.js` on its branch before merging. After the release, a
@@ -452,6 +397,14 @@ says it is done.
    log's skills list and nudge periods (SK-N, SK-O, now in `content/skills-log.js`). Plan the
    rework (layout, what else moves there, saving through `edits` like the quiz edits) in its own
    chat with the `new-feature` skill.
+
+8. **A test database for the preview** (owner chose this 25 Dec 2026; nothing made yet, waiting for the
+   owner's yes to the plan). A second free Supabase project, so database changes are tried away from
+   the live data. Steps: (a) make the project in Sydney and load `supabase/schema.sql`; (b) the
+   published preview uses its address, set by `scripts/build-site.js`, with a test that the live app never
+   does; (c) the owner makes new accounts on the preview; (d) try the `linked-jobs` change there
+   first (8.4 item 64). From then on a release starts by running its database changes on the live
+   one, with the owner's yes. It sleeps after a quiet week and has to be woken.
 
 Done in the same review: the slowest test (`no tick option is a point cut off…`) checks every
 option once, about 10 s to under 1 s; this file and `CLAUDE.md` trimmed; the owner's to-do list
@@ -706,7 +659,7 @@ everything now".
 **Progress of the tests (23 Dec 2026)**
 
 - T1 passes. T2 done: every dose and answer checked by an agent; one dangerous error (adrenaline 3 mg and 5 mg without "from
-  anaphylaxis"; its quiz card is live) and six smaller fixed on `dev`; what was unclear is answered and built (8.4 item 55).
+  anaphylaxis"; its quiz card is live) and six smaller fixed on `dev`; what was unclear is answered and built (DU-L to DU-N, Z28).
 - T3 passes: learner, mentor, manager, editor, stranger and signed out tried on the live database, undone. The last few
   (a learner reading a mentor's own notes, a manager reaching outside the team, a former mentor) passed on the live one
   24 Dec 2026, undone, without a delete.
@@ -717,13 +670,13 @@ everything now".
 - T11 done by a fresh agent on `dev`: 18 faults, five serious; 16 fixed with tests (`tests/edgeCases.test.js`). Left, small:
   typing in Mentoring is lost if the sign-in itself ends; the second phone of a deleted account gives a misleading message for
   up to an hour. Not tested: real emails, a real iPhone and Android.
-- 8.4 item 54 done 24 Dec 2026: publishing change and adrenaline card on `main`, `add_scenario_run` on the live Supabase
+- Done 24 Dec 2026, with the owner's yes: publishing change and adrenaline card on `main`, `add_scenario_run` on the live Supabase
   (migration `scenario_run_saved_once`). The app is renamed Up to Scratch on `dev`. The reminder sender needs redeploying at the
   release (its contact address changed; ask first).
 - N on the preview (24 Dec 2026): only the app's files are public (15 private ones refused), all 216 files match their
-  fingerprints, security headers on, sign-in may return there. Left: 8.4 item 59 (owner).
+  fingerprints, security headers on, sign-in may return there. The owner's part is done.
 - Released 24 Dec 2026; the owner does T5 and T7 to T9 afterwards with a small group (8.4 item 62). Next steps: section 13.
-- Left from the release: the reminder sender (ask first), check the new address, Site URL,
+- Left from the release: check the new address, Site URL,
   then the repo private (GitHub's free plan then drops the protection on `main`).
 - F3 also covers the ventilator table (9.7), whose three lung types had lost their headings, and the croup,
   bronchiolitis and status tables.
@@ -877,111 +830,47 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (14 Dec 2026).** Features 1 to 26 are live on `main`; everyone signs in through Supabase
-(feature 25, `docs/supabase.md`). Released 8 Dec 2026 after the owner's review on the preview:
-UX Phases 2 to 6 (navigation NV-A to NV-O, motion MO-A to MO-K, GM-B, GM-C, PG-J, CM-A;
-`docs/navigation.md`, `docs/motion.md`) and the 8.5 review changes, so the UX plan (feature 28)
-is live. Study baseline recorded: all 0 (8.4 item 6). Anonymised jobs (23) wait for the two
-addresses. Released 11 Dec 2026 after the owner's checks on the preview: the mentoring space
-(feature 31, `docs/mentoring.md`, MS-A to MS-AF), with Continue with Microsoft taken off again
-(SB-Q). Released 11 Dec 2026 (evening): custom rosters (feature 24, ST-M to ST-O: a custom
-cycle or days of the week, the Settings group renamed "Roster") and the Content Security Policy
-with the `npm-audit` check (feature 27, SEC-D, SEC-E). Released 12 Dec 2026: the
-whole-app check fixes (feature 32, AC-A to AC-D). Released 14 Dec 2026 after the owner's
-check on the preview: Guideline of the day (feature 33; the reminder waits for 8.4 item 20),
-the Settings restyle (feature 34), the UX review (UR-A to UR-V, record in
-`docs/list-and-settings.md`), Z23 and the Related guidelines card (RG-A to RG-H). Released
-14 Dec 2026 (evening): the chosen reminder time and Turn on spinner (GD-42 to GD-45) and the
-end of old passcode claims (SB-P), with the old tables removed from Supabase.
+**Now (25 Dec 2026).** Features 1 to 40 are live at https://uptoscratch.org.nz since the release of
+24 Dec 2026, except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
+feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
+(8.4 item 62).
 
-**Next.**
+- **Released 25 Dec 2026:** the log form's new look and "Entry saved" (SK-BV, SK-CA to SK-CF), Memorable quotes (SK-BW, SK-BZ),
+  the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
+  live app. Nothing else waits on `dev`.
+- **On the branch `linked-jobs`:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
+  SK-BY) and job notifications (feature 41), built and tested, waiting for the database change (8.4 item 64).
 
-**Agreed order (owner, 23 Dec 2026).** Keep to it; new features are paused until the release.
-(1) Redesign the Skill tracker home: built on `dev` 23 Dec 2026 (SK-BA to SK-BM), waiting for the
-owner (8.4 items 46 and 47). (2) The reviews, fixes and tests in 8.7,
-before any release: reviews done, the owner's choices and the fixes' progress are in 8.7; all seven groups of fixes are on `dev` and Claude's tests are done; the owner's are left. (3) Move hosting to Cloudflare and make the repo
-private, at `uptoscratch.org.nz` with the new name and logo (feature 39), and check there. (4) Release (SK-BE).
+**Next, in order.**
 
-**Changed (owner, 24 Dec 2026):** "Get the app" (feature 40), a redesign of the demo and sign-in so they lead people to
-install, comes before (4), the release. Email confirmation (item 58) comes after the release, then Microsoft sign-in is
-tried again (SB-Q). The release is a quiet one: tell only the regular user, and share widely once "Confirm email" (SEC-B)
-and database backups are sorted (owner, 24 Dec 2026, GA-D). Feature 40 is on `dev`, checked by the owner on a computer,
-Android and an iPhone (24 Dec 2026, GA-J). **Released 24 Dec 2026**: the owner chose to do the checks
-left, T5 included, after the release with a small group (8.4 item 62). Next, in order: check https://uptoscratch.org.nz, items 56 and
-52 (c) (repo private last), 63, then 58 before sharing widely.
+- Check https://uptoscratch.org.nz, then 8.4 items 56 and 52 (c), the repo private last.
+- Sign-up emails (8.4 item 58), before sharing widely. The release was a quiet one: only the regular user
+  is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
+  sign-in again (SB-Q).
+- The test database (8.5 item 8), then the `linked-jobs` branch.
 
-1. About 5 Jan 2027: owner reruns the study baseline query (8.4 item 6); compare with the 0s
-   recorded at the release.
+**Later, or waiting** (numbers kept).
+
+1. About 5 Jan 2027: the owner reruns the study baseline query (8.4 item 6); compare with the 0s of
+   8 Dec 2026.
 2. Editors review the 9 new Complex scenarios (`docs/scenarios.md`). Ideas not yet written: anaphylaxis needing IV
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
    an RSI decision. Open: whether a new ICP scenario replaces a crash in the ICP benchmark set.
-3. 5 Jan 2027: delete the Google Sheet and its backup copy (8.4 item 13). Old passcode claims
-   already ended (SB-P, released 14 Dec 2026, tables removed).
-4. Security checklist (feature 27): Content Security Policy and `npm-audit` check live 11 Dec
-   2026. Left: the privacy items (owner) and the documents
-   bucket with the first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.
-5. Mentoring space: live 11 Dec 2026. Now a screen of the app that opens at once (MS-AH, MS-AI, 22 Dec
-   2026), merged into `dev`, waiting for the owner on the preview (8.4 item 38). Possible later: reminders for goal dates. The manager
-   page changes (MV-N to MV-S, `docs/manager.md`) were released 11 Dec 2026 (late evening).
+3. From 5 Jan 2027: delete the Google Sheet and its backup copy (8.4 item 13).
+4. Security checklist (feature 27). Left: the privacy items (owner) and the documents bucket with the
+   first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.
+5. Mentoring space: the owner's check (8.4 item 38). Possible later: reminders for goal dates.
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
-7. Guideline of the day (feature 33, `docs/guideline-of-the-day.md`): live 14 Dec 2026; the reminder runs (set up 14 Dec 2026);
-   the chosen shift time (GD-42, GD-43) and the Turn on spinner and next-reminder line (GD-44, GD-45) are live
-   (14 Dec 2026, evening), and the sender in Supabase matches the repo (version 3). GD-F (team totals in the manager view)
-   later.
+7. Guideline of the day: team totals in the manager view (GD-F).
+9. Skills log: the owner's checks (8.4 items 29, 35 to 37, 39, 40, 46). Later: "Still planned" in
+   `docs/skills-log.md`, and the skills list, nudge periods and suggested targets on the reworked editor
+   page (8.5 item 7).
+10. Custom verbal scenarios and run codes: the owner's check (8.4 item 32). Possible later: a QR code for
+    the run code (CS-C), changing a written scenario.
+11. New design direction (feature 37, 8.6): the owner's check of Phase 3 (8.4 item 47). Phase 4 (the looks
+    and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
+12. Draw up the dose: the owner's check (8.4 item 44).
 
-8. Reviewed related guidelines (feature 35, `docs/related-guidelines.md`): calibration done and
-   batch drafting agreed 20 Dec 2026 (RL-AW to RL-AZ). App side built 20 Dec 2026 (RL-BA to RL-BM):
-   the editor page's Related lists section (batches with progress, each draft reviewed item by item,
-   saved as `related|<id>` in the `edits` table), the daily sync writing agreed lists to
-   `content/related-reviewed.yaml` and `.js`, and the reviewed Related guidelines card for each
-   agreed list. All 179 lists (batches 0 to 20) are
-   drafted and approved as a group (22 Dec 2026, RL-BO, RL-BP: medicine pages link only their
-   indications and contraindications), on the preview, waiting for "release".
-
-9. Skills log (feature 30, `docs/skills-log.md`): built on `dev` 17 Dec 2026 (form A, tracker C,
-   SK-L to SK-V), then the same day the additions from the logbook research (SK-W to SK-AE:
-   supervision levels, mentor skill checks, practice targets, numbers, Not met yet, Repeat last,
-   the identifying-text check and the optional learning log); waiting for the owner on the
-   preview; then the owner's preview notes the same day (SK-AF to SK-AH: patient first, one-row
-   patient fields, recent skills on the skills page, medicine indications from each drug's
-   guideline, folded guideline lists, several learning domains, back to What next after logging
-   a scenario); the owner chose the Focus home layout (SK-AI) and asked for folded skill groups,
-   an icon per skill, no clinical desk, synced Additional notes and no totals (SK-AJ, 18 Dec);
-   then mentoring debriefs written on the log form into both people's logs, done by either,
-   patient details asked of the second person, a mentor's save or Confirm confirming (SK-AK,
-   18 Dec); then Guidelines used and Guidelines to learn, kept with entries and debriefs (SK-AL),
-   Scenarios renamed Verbal scenarios everywhere (SK-AM) and a whole-app consistency check
-   (18 Dec); the owner's answers to the check (20 Dec: AC-F verbal scenarios on guideline pages,
-   AC-H debrief guidelines to learn for both, AC-J the ATP you're studying to in place of job
-   titles); then no Recent skills group and medicines as name, indication and an optional note,
-   no doses (SK-AN, 20 Dec); the log form in layout A and the Skills tab's one look, slate colours with academic shapes (SK-AO, SK-AP,
-   21 Dec); then the owner's form notes (SK-AQ: Supervised and Mentoring switches, who did each
-   skill, supervising counts as done and witnessing as practice, outlined notes, indications with
-   the guidelines' arrow, picker pages, the lesson for the team) and a second person on a Job
-   (SK-AR: found by name or whole email, a sign-up link, offered their copy to add), and the
-   notes on those (SK-AS: one form for jobs and debriefs, a folded Debrief section on every Job
-   (SK-AT), shift-colour search, in-line lists that start open, sliding bars): then 35 techniques
-   from the guidelines, the name Skills and techniques and no card icons (SK-AU, 22 Dec);
-   then realistic pictures, sixteen so far (SK-AX; style in 8.2):
-   on `dev`, waiting for 8.4 items 35 and 36 and "release"
-   (8.4 item 29). Later: "Still planned" in its doc, and the skills list, nudge periods
-   and suggested targets on the reworked editor page (8.5 item 7).
-   Then the owner's 22 Dec 2026 list (SK-AW, with NV-R, NV-S, SR-H): pull request #11, merged into
-   `dev` 22 Dec 2026; waiting for the owner on the preview (8.4 item 37) and "release". Then no recent medicines, and favourites after five Jobs (SK-AY,
-   22 Dec 2026; 8.4 item 39).
-
-10. Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`): built on
-    `dev` 21 Dec 2026 (CS-A to CS-G): Write your own, run codes and the editor page's Suggested
-    by staff. Tables added to Supabase 21 Dec 2026 (8.4 item 31). Waiting for the owner's check on the
-    preview (8.4 item 32). Possible later: a QR code for the run code (CS-C), changing a written scenario.
-
-11. New design direction (feature 37, 8.6): Phase 2 (the guideline's line) is on `dev`, accepted by the
-    owner 23 Dec 2026. Phase 3 (push the land up, DD-V to DD-AB) done on `dev`, waiting for the owner on
-    the preview (8.4 item 47); Phase 4 (the looks and CPG colours) next:
-    the looks of Skills and Mentoring are chosen before Phase 4 (8.3).
-12. Draw up the dose (feature 38, `docs/draw-up.md`): built on `dev` 22 Dec 2026, the owner's
-    preview notes 23 Dec (DU-I, DU-J, Z24, Z25); waiting for the owner on the preview (8.4 item 44) and "release".
-
-Open owner questions: 8.3 (features 37 and 30).
+Open owner questions: 8.3 (feature 37) and 8.5 item 8 (the test database).

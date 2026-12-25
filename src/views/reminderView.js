@@ -29,6 +29,9 @@ import {
   saveReminderSettings,
   turnReminderOn,
   turnReminderOff,
+  isReminderOnHere,
+  isReminderOnElsewhere,
+  checkThisPhone,
 } from '../reminderState.js';
 import {
   pushSupported,
@@ -76,6 +79,9 @@ const SLIDERS_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidde
 const addressBarHtml = () => `<div class="address-bar" aria-hidden="true">
     <span class="address-bar__icon">${SLIDERS_ICON}</span>
     <span class="address-bar__url">${location.host}</span></div>`;
+
+// On for the account but not set up on this phone, as after moving to the new app (GD-46).
+const ON_ELSEWHERE = 'On for your account, but not on this phone yet. Tap Turn on to get it here.';
 
 const COME_BACK = '<li>Come back here: the reminder turns on by itself.</li>';
 
@@ -187,24 +193,26 @@ function nextReminderLine(roster, settings) {
 }
 
 /** The on/off button: while busy, disabled with a spinner and what it is doing (GD-45). */
-function switchButtonHtml(settings) {
+function switchButtonHtml(isOn) {
   if (busy) {
     const words = busyTurning === 'on' ? 'Turning on…' : 'Turning off…';
     return `<button class="settings-switch-button settings-switch-button--busy" type="button"
-      id="reminder-switch" aria-pressed="${settings.on}" aria-busy="true" disabled>
+      id="reminder-switch" aria-pressed="${isOn}" aria-busy="true" disabled>
       <span class="button-spinner" aria-hidden="true"></span>${words}</button>`;
   }
   return `<button class="settings-switch-button" type="button" id="reminder-switch"
-    aria-pressed="${settings.on}">${settings.on ? 'Turn off' : 'Turn on'}</button>`;
+    aria-pressed="${isOn}">${isOn ? 'Turn off' : 'Turn on'}</button>`;
 }
 
 /** The on/off row, with the shift times and days off once it is on. */
 function reminderSwitchHtml(roster, settings) {
-  const text = lastMessage || (settings.on && !busy ? nextReminderLine(roster, settings) : '');
+  const isOn = isReminderOnHere();
+  let text = lastMessage || (isOn && !busy ? nextReminderLine(roster, settings) : '');
+  if (!text && !busy && isReminderOnElsewhere()) text = ON_ELSEWHERE;
   const message = `<p class="settings-hint" role="status">${text}</p>`;
   const button = `<div class="settings-row"><span>Remind me during my shift</span>
-    ${switchButtonHtml(settings)}</div>`;
-  if (!settings.on) {
+    ${switchButtonHtml(isOn)}</div>`;
+  if (!isOn) {
     const help = thisPermissionHelp();
     drawnHelp = help;
     const ask =
@@ -249,17 +257,18 @@ function reminderBodyHtml() {
 export function reminderHtml() {
   if (!state.isAccount) return '';
   const { roster } = savedDaysOff();
-  const isOn = Boolean(roster) && savedReminderSettings().on;
+  const isOn = Boolean(roster) && isReminderOnHere();
+  const offValue = roster && isReminderOnElsewhere() ? 'Not on this phone' : 'Off';
   return settingsGroupHtml(GROUP_LABEL, reminderBodyHtml(), 'reminder-group', {
     icon: 'bell',
     tint: 'blue',
-    value: isOn ? 'On' : 'Off',
+    value: isOn ? 'On' : offValue,
   });
 }
 
 /** Turns the reminder on or off, then redraws with the outcome. */
 async function switchReminder(redraw) {
-  const isOn = savedReminderSettings().on;
+  const isOn = isReminderOnHere();
   busy = true;
   busyTurning = isOn ? 'off' : 'on';
   justTurnedOn = false;
@@ -288,7 +297,7 @@ function toggleDayOff(key) {
  */
 function permissionChanged() {
   if (!document.querySelector('.reminder-group #reminder-switch') || busy) return;
-  if (savedReminderSettings().on) return;
+  if (isReminderOnHere()) return;
   if (waitingForPermission && thisPermissionHelp() === 'allowed') {
     waitingForPermission = false;
     switchReminder(redrawSettings);
@@ -308,6 +317,7 @@ export function attachReminder(app, redraw) {
     watching = true;
     watchPermission(permissionChanged);
   }
+  if (!busy) checkThisPhone(() => group.isConnected && redrawSettings());
   group.addEventListener('click', (event) => {
     if (busy) return;
     const dayOff = event.target.closest('[data-reminder-day-off]');

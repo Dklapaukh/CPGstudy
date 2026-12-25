@@ -36,10 +36,11 @@ scenario with a run on this tracker that is neither in the bank nor its own.
 
 ## Run for anyone: run codes (CS-B)
 
-Under Verbal scenarios, **Running one with someone?** › **Show my code** shows a 6-letter code
+Under Verbal scenarios, **Someone running one with you?** › **Show my code** shows a 6-letter code
 (no I, L, O, 0 or 1) in large letters, lasting 30 minutes; **New code** replaces it. Whoever runs
-the scenario, on their own phone, picks **Save this run to › Someone else** in the Finish form
-and types the code. Once a whole code is typed the form says "Saving to Kim." (or that no one has
+the scenario, on their own phone, picks **Someone else** (or a mentee) and types the code, either first,
+in **Running one for someone else?** at the top of Verbal scenarios (CS-H; it holds for every scenario run
+until they leave Verbal scenarios), or in the Finish form's **Save this run to**, which starts on that choice. Once a whole code is typed the form says "Saving to Kim." (or that no one has
 that code). **Save the run** puts the run in that person's own record (`add_run_by_code`), as a
 mentor's run for a mentee does (MV-M): it shows on their phone at its next sync, nothing changes
 on the runner's phone, and ticked guidelines are not added to their Learn next. One code saves
@@ -106,3 +107,6 @@ box, tick at least one level, then:
   mentoring space). The runner sees the learner's name, never their progress.
 - CS-G (Claude): the privacy page says who can read a written scenario and what a run code
   allows.
+- CS-H (owner, 25 Dec 2026): run codes work, "but can we have the run for someone else option at the
+  scenarios home screen". Claude: at the top, with mentees in the same list; going back to a tab's home puts
+  it back to "Me", so a run of your own is never saved to someone else by surprise.

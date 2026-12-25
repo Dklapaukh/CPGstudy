@@ -156,6 +156,10 @@ export const MESSAGES = {
   PROGRESS_NOT_LOADED:
     'You’re signed in, but your progress couldn’t load. Check your signal and try again.',
   DEMO_BANNER: 'You’re in the demo: nothing you mark is kept.',
+  // What needs an account (GA-L), asked when it is tapped on the demo.
+  ACCOUNT_OFFER: 'It’s free, and everything you do is kept.',
+  LOG_NEEDS_ACCOUNT: 'Saving an entry needs an account. Make one?',
+  LEARN_NEXT_NEEDS_ACCOUNT: 'Learn next needs an account. Make one?',
   SAVE_FAILED: 'Could not save on this browser',
   UPDATE_AVAILABLE: 'A new version of the app is ready.',
   GUIDELINES_AVAILABLE: 'New guidelines are ready.',
@@ -607,6 +611,8 @@ export const DAYS_OFF_REMINDER_TIME = { DEFAULT: '10:00', FIRST_HOUR: 7, LAST_HO
 // The Skills tab home (the tracker) and the entry form.
 export const SKILLS_HASH = 'skills';
 export const SKILL_LOG_HASH = 'skills-log';
+// "Entry saved", in the form's place after a save (SK-BV).
+export const SKILL_SAVED_HASH = 'skills-saved';
 // Each entry is one extra entry (prefix + its own id, note = JSON), so it syncs, stays private to
 // the learner (the entries table's row-level security) and needs no backend change (SK-K). A
 // deleted entry keeps its id with an empty note, so the deletion reaches the learner's other phones.
@@ -620,6 +626,10 @@ export const DEBRIEF_ENTRY_PREFIX = `${SKILL_LOG_ENTRY_PREFIX}d`;
 export const SKILLS_DEBRIEF_HASH = 'skills-debrief';
 // A Job's patient details stay on this phone only (SK-K), by account, never in the database.
 export const SKILL_PATIENTS_KEY = `${KEY_PREFIX}cpg-skill-patients-v1`;
+// Jobs whose other person said they were not there, left as they are all the same (SK-BR), by account.
+export const DECLINED_KEPT_KEY = `${KEY_PREFIX}cpg-declined-kept-v1`;
+// Who this person is working with today, filled in on new entries (SK-BS), by account.
+export const CREW_TODAY_KEY = `${KEY_PREFIX}cpg-crew-today-v1`;
 // Offers and answers about shared jobs not sent yet, by account (F35, sharedOutbox.js).
 export const SHARED_OUTBOX_KEY = `${KEY_PREFIX}cpg-shared-outbox-v1`;
 // A second tap this soon and this near (in px) is a double tap (F30, doubleTap.js), except on the
@@ -699,7 +709,10 @@ export const MAX_SKILL_LOG_NOTES = 1000;
 // Each debrief note kept in the entries themselves (no mentor link, SK-AS): shorter, so three of
 // them, the notes and the lesson stay inside an entry's 5000 characters.
 export const MAX_ENTRY_DEBRIEF_NOTE = 500;
-export const MAX_ENTRY_DEBRIEF_NOTES = 5;
+// As many as a pair may have headings (MAX_HEADINGS), so a mentoring debrief keeps them all (SK-BU).
+export const MAX_ENTRY_DEBRIEF_NOTES = 8;
+// Memorable quotes in an entry (SK-BW), each up to MAX_SKILL_LOG_TEXT.
+export const MAX_ENTRY_QUOTES = 5;
 // Choosing skills or medicines shows this many favourites once this many jobs are logged (SK-AY).
 export const FAVOURITES_SHOWN = 3;
 export const FAVOURITES_AFTER_JOBS = 5;

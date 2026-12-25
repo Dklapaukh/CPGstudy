@@ -35,7 +35,7 @@ import { skillsPageOf, isSkillsShowing } from './views/skillsHomeView.js';
 import { startDraft, forgetEmptiedPatients } from './skillsLogState.js';
 import { keepDrafts, restoreDrafts } from './keptDrafts.js';
 import { askToKeepStorage, keepOnPhone, keptObject } from './phoneStorage.js';
-import { loadSkillChecksOnce, openDebriefScreen } from './skillsEvents.js';
+import { syncSkillChecks, openDebriefScreen, openEntrySaved } from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
 import { renderQuizScreen } from './views/quizView.js';
@@ -44,6 +44,7 @@ import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
 import { renderDrawUpScreen } from './views/drawUpView.js';
 import { renderSettingsScreen } from './views/settingsView.js';
+import { sheetMove, drawWithSlide } from './views/sheetSlide.js';
 import { refreshTabBar } from './views/tabBar.js';
 import { loadMentorsOnce } from './mentorEvents.js';
 import {
@@ -75,6 +76,7 @@ import {
   ACTIVITIES_HASH,
   SKILLS_HASH,
   SKILL_LOG_HASH,
+  SKILL_SAVED_HASH,
   SKILLS_DEBRIEF_HASH,
   TAB,
   DEMO_TRACKER_LABEL,
@@ -84,6 +86,8 @@ import {
   SKILL_PATIENTS_KEY,
   DRAFTS_KEY,
   SHARED_OUTBOX_KEY,
+  DECLINED_KEPT_KEY,
+  CREW_TODAY_KEY,
   UNSENT_BY_ACCOUNT_KEY,
   CUSTOM_SCENARIOS_KEY,
   MENTORING_SEEN_KEY_PREFIX,
@@ -158,8 +162,12 @@ export async function leaveOpenTracker() {
   return true;
 }
 
+// The entry half written on the demo when it was left, for the account opened next (GA-L).
+let typedOnDemo = null;
+
 /** Forgets the open tracker and everything loaded for it. */
 function clearOpenTracker() {
+  typedOnDemo = isDemoTracker() ? state.skillDraft : null;
   // Another window may have signed in to an account since: its unsent work is set aside (T11).
   const saved = savedSessionData();
   if (saved && saved.a && saved.c !== state.trackerKey) keepUnsentChanges(saved.c, saved.p);
@@ -219,19 +227,32 @@ function keepScenarioReturn(id, scenario) {
 function takeRunFor(address) {
   const [id, mentee] = address.split(RUN_FOR_MARKER);
   if (mentee === undefined) return id;
-  state.runFor = { scenarioHash: id, mentee };
+  Object.assign(state, { runFor: { scenarioHash: id, mentee }, runForCode: false });
   history.replaceState(history.state, '', `${location.pathname}${location.search}#${id}`);
   return id;
 }
 
-// The tab homes: opening one ends a run meant for a mentee, so the same scenario opened later from
+// The tab homes: opening one ends a run meant for someone else, so the same scenario opened later from
 // Activities is not saved to them by surprise.
 const isTabHome = (id) =>
   !id || id === ACTIVITIES_HASH || id === SKILLS_HASH || isMentoringAddress(id);
 
-/** Shows the list or the guideline named in the web address. */
+let shownAddress = null; // the address last drawn, to tell when the log form opens or closes
+
+/** Shows the screen named in the web address; the log form slides up over it, and down (SK-CB). */
 export function route() {
   if (state.screen !== SCREEN.TRACKER) return;
+  const address = location.hash.slice(1);
+  const move = sheetMove(shownAddress, address);
+  shownAddress = address;
+  drawWithSlide(move, () => {
+    drawScreen();
+    if (move === 'up') window.scrollTo(0, 0); // it opens at its top, however far down + Log was
+  });
+}
+
+/** Draws the list, or the guideline or screen named in the web address. */
+function drawScreen() {
   keepDrafts(); // a form just saved or cancelled is forgotten
   dropShownMessage();
   applyAutoReview(); // Complete guidelines past the "mark for review after" days
@@ -240,7 +261,7 @@ export function route() {
   const index = guidelines.findIndex((guideline) => guideline.id === id);
   const scenario = scenarioFromHash(id);
   keepScenarioReturn(id, scenario);
-  if (isTabHome(id)) state.runFor = null;
+  if (isTabHome(id)) Object.assign(state, { runFor: null, runForCode: false });
   if (index < 0 && id && app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
   if (index >= 0) {
     // Remember where the list was scrolled to, so Back returns to the same place.
@@ -259,7 +280,7 @@ export function route() {
     state.skillsPage = skillsPageOf(id);
     state.skillsShowAll = false;
     renderSkills();
-    loadSkillChecksOnce(); // which entries a mentor confirmed (SK-AE)
+    syncSkillChecks(); // which entries a mentor confirmed (SK-AE)
     syncDebriefs(redrawAfterDebriefs); // debriefs written by the other person (SK-AK)
     syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
     // Back from an item or a page returns to the same place on the home.
@@ -272,6 +293,8 @@ export function route() {
     // A form opened by its address alone (a reload, a shared link) starts a new entry.
     if (!state.skillDraft) startDraft();
     renderSkillForm();
+  } else if (id === SKILL_SAVED_HASH) {
+    openEntrySaved(); // "Entry saved", in the form's place (SK-BV)
   } else if (id === QUEUE_HASH) {
     renderQueueScreen();
   } else if (id === QUIZ_HASH) {
@@ -340,6 +363,9 @@ export function loadAccount(userId, name, entries) {
   loadTracker(userId, name, entries, true);
   restoreUnsentChanges(userId);
   openPhoneData();
+  // An entry typed on the demo waits on the Skills home to be finished and saved (GA-L).
+  if (typedOnDemo && !state.skillDraft) state.skillDraft = typedOnDemo;
+  typedOnDemo = null;
 }
 
 /**
@@ -430,6 +456,8 @@ const KEPT_BY_ACCOUNT = [
   SKILL_PATIENTS_KEY,
   DRAFTS_KEY,
   SHARED_OUTBOX_KEY,
+  DECLINED_KEPT_KEY,
+  CREW_TODAY_KEY,
   UNSENT_BY_ACCOUNT_KEY,
   CUSTOM_SCENARIOS_KEY,
 ];

@@ -88,7 +88,7 @@ import {
   answerPracticeCard,
 } from './quizState.js';
 import { renderQuizScreen } from './views/quizView.js';
-import { openStudySettings, redrawPatients } from './views/settingsView.js';
+import { redrawPatients } from './views/settingsView.js';
 import { TODAY_STUDY } from './todayStudy.js';
 import {
   keepTodayGuideline,
@@ -113,7 +113,7 @@ import { renderMedicineTestScreen } from './views/medicineTestView.js';
 import { renderDrawUpScreen } from './views/drawUpView.js';
 import { showMarks, startPlungerDrag, marksForKey } from './views/syringe.js';
 import { startPush } from './views/pushPad.js';
-import { answersByMoving } from './answerBy.js';
+import { answersByMoving, saveAnswerBy } from './answerBy.js';
 import {
   startDrawUp,
   currentDrawUpQuestion,
@@ -158,7 +158,7 @@ import {
 } from './views/lineSheet.js';
 import { placesOf, glideFrom } from './views/glide.js';
 import { askFirst } from './askFirst.js';
-import { getTheAppClicks } from './getTheApp.js';
+import { getTheAppClicks, offerAccount } from './getTheApp.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
   UPDATE_NOW_QUESTION,
@@ -178,6 +178,7 @@ import {
   DEBRIEF_TEXTS,
   DEBRIEF_COMPETENCIES,
   RATED_ON,
+  SCENARIOS_HASH,
 } from './constants.js';
 
 const app = document.getElementById('app');
@@ -294,6 +295,10 @@ function changeQueue(newQueue) {
  * bumps the next time it is drawn (plan 14 item 11, docs/motion.md).
  */
 function addGuidelinesToQueue(guidelineIds) {
+  if (!state.isAccount) {
+    offerAccount(MESSAGES.LEARN_NEXT_NEEDS_ACCOUNT);
+    return;
+  }
   const before = getQueue();
   const after = addToQueue(before, guidelineIds);
   after
@@ -393,7 +398,8 @@ async function saveRunForMenteeFrom(button, scenario, run, mentee) {
     message.textContent = `${menteeRunFailure(error)} The run is not saved yet.`;
     return;
   }
-  state.runFor = null;
+  // One chosen on the Scenarios screen stays for the next run (CS-H).
+  if (state.runFor?.scenarioHash !== SCENARIOS_HASH) state.runFor = null;
   state.scenarioSavedForSelf = false; // the run is the mentee's, so not logged in these Skills
   const score = scoreOf(run.ratings);
   // The run goes on the pair's Timeline too (MS-AD); the run itself is saved either way.
@@ -441,13 +447,16 @@ function saveScenarioDebrief(button) {
   if (run.level) state.scenarioLevel = run.level; // the Scenarios screen follows the learner (SC-X)
   const score = scoreOf(run.ratings);
   const before = getQueue();
-  const after = addToQueue(before, struggled);
+  // The demo has no Learn next (GA-L); the run itself is saved as before.
+  const after = state.isAccount ? addToQueue(before, struggled) : before;
   const added = after.length - before.length;
   if (added) {
     markJustChanged('queue-count');
     changeQueue(after);
   }
-  const notAdded = struggled.filter((id) => !after.some((item) => item.id === id));
+  const notAdded = state.isAccount
+    ? struggled.filter((id) => !after.some((item) => item.id === id))
+    : [];
   showRunSaved(
     scenario.id,
     'Run saved.' +
@@ -455,6 +464,9 @@ function saveScenarioDebrief(button) {
       (added ? ` Added ${plural(added, 'guideline')} to Learn next.` : '') +
       (notAdded.length
         ? ` ${plural(notAdded.length, 'guideline')} didn't fit (the list holds ${MAX_QUEUE_SIZE}).`
+        : '') +
+      (struggled.length && !state.isAccount
+        ? ' With an account, the guidelines you ticked go to Learn next.'
         : ''),
     true,
   );
@@ -596,7 +608,7 @@ function openRoundLayer(name) {
   // The step under the layer keeps its scroll to itself, or Back would undo pressEnd's.
   history.scrollRestoration = 'manual';
   matchLayer(name, true, () => {
-    pressEnd(ROUNDS[name].end);
+    pressEnd(ROUNDS[name].end, true);
     if (ROUNDS[name].isOn()) openRoundLayer(name);
   });
   history.scrollRestoration = 'auto';
@@ -614,9 +626,19 @@ function holdShownRound() {
 
 let scrollBeforeEnd = 0; // where the screen was when End was asked for
 
-/** End, by its button, the Back at the top or the phone's Back: its question is brought into view. */
-function pressEnd(action) {
+/** True while a round on now is asking "End now?". */
+const isAskingToEnd = () =>
+  [state.guidelineQuiz, state.sortQuiz, state.medicineTest, state.drawUp].some(
+    (round) => round && round.endAsked,
+  );
+
+/**
+ * End, by its button, the Back at the top or the phone's Back (`isBack`): its question is brought
+ * into view. Once it shows, only its End ends the round: another Back leaves it asking (NV-U).
+ */
+function pressEnd(action, isBack) {
   const { scrollY } = window;
+  if (isBack && isAskingToEnd()) return;
   clickActions[action]();
   const question = app.querySelector('.end-question');
   if (!question) return;
@@ -959,7 +981,10 @@ const clickActions = {
     rateCurrentCard(button.dataset.rating);
   }),
   'quiz-end': changeQuiz(endSessionEarly),
-  'quiz-daily-amounts': () => openStudySettings(),
+  'quiz-answer-by': (button) => {
+    saveAnswerBy(button.dataset.answerBy);
+    renderQuizScreen();
+  },
   'quiz-finish-done': changeQuiz(endSession),
   'quiz-practise': changeQuiz(() => {
     const select = byId('quiz-practice-medicine');
@@ -1102,7 +1127,7 @@ export function attachEventListeners() {
     if (point) toggleCommentPoint(point);
     if (!element || !clickActions[element.dataset.action]) return;
     if (END_ACTIONS.has(element.dataset.action)) {
-      pressEnd(element.dataset.action);
+      pressEnd(element.dataset.action, element.matches('.back-link'));
       return;
     }
     dropOpenEndQuestions();

@@ -93,6 +93,14 @@ export async function subscribeThisBrowser() {
   return subscription.toJSON();
 }
 
+/** This browser's push subscription as { endpoint, keys }, or null when it has none now. */
+export async function thisBrowserSubscription() {
+  if (!pushSupported()) return null;
+  const registration = await navigator.serviceWorker.getRegistration();
+  const subscription = registration && (await registration.pushManager.getSubscription());
+  return subscription ? subscription.toJSON() : null;
+}
+
 /** Ends this browser's push subscription, if it has one; returns its endpoint or ''. */
 export async function unsubscribeThisBrowser() {
   if (!pushSupported()) return '';

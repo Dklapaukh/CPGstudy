@@ -14,7 +14,7 @@ import {
   AVERAGE_MONTH_MS,
   MAX_SKILL_LOG_TEXT,
   MAX_SKILL_LOG_NOTES,
-  MAX_ENTRY_DEBRIEF_NOTE,
+  MAX_ENTRY_QUOTES,
   MAX_ENTRY_DEBRIEF_NOTES,
   SUPERVISOR_LEVEL,
   WITNESSED_LEVEL,
@@ -61,11 +61,26 @@ export function cleanDebriefNotes(notes) {
       heading: shortText(String(note.heading || '').trim()),
       text: String(note.text || '')
         .trim()
-        .slice(0, MAX_ENTRY_DEBRIEF_NOTE),
+        .slice(0, MAX_SKILL_LOG_NOTES),
     }))
     .filter((note) => note.heading && note.text)
     .slice(0, MAX_ENTRY_DEBRIEF_NOTES);
 }
+
+// A quote typed inside its own quote marks: the words between them.
+const IN_QUOTE_MARKS = /^["“”]([^"“”]*)["“”]$/;
+
+/** Memorable quotes as an entry keeps them (SK-BW): those with words, [{ text }], cut to fit. */
+export function cleanQuotes(quotes) {
+  return (Array.isArray(quotes) ? quotes : [])
+    .filter((quote) => quote && typeof quote === 'object')
+    .map(({ text }) => ({ text: shortText(String(text || '').trim()) }))
+    .filter((quote) => /[^"“”\s]/.test(quote.text))
+    .slice(0, MAX_ENTRY_QUOTES);
+}
+
+/** A quote to show: its words in one pair of quote marks, even if typed inside some. */
+export const quoteInWords = ({ text }) => `“${text.replace(IN_QUOTE_MARKS, '$1')}”`;
 
 const EARLIEST_ENTRY_YEAR = 1980;
 const DATE_LEEWAY_MS = 60 * 60 * 1000; // a clock a little behind the one the entry was started on
@@ -114,7 +129,9 @@ export function syncedRecord(draft) {
   if (draft.type !== ENTRY_TYPE.SIMULATION) record.meds = draft.meds.map(syncedMedicine);
   if (draft.type === ENTRY_TYPE.JOB) record.crew = draft.crew;
   if (draft.type === ENTRY_TYPE.SIMULATION) {
-    Object.assign(record, { setting: draft.setting, assessor: draft.assessor });
+    record.setting = draft.setting;
+    // Asked until SK-CD: only an entry from before then has it, and keeps it.
+    if (draft.assessor !== undefined) record.assessor = draft.assessor;
   }
   if (draft.scenarioId) record.scenarioId = draft.scenarioId;
   if (draft.checkSent) record.checkSent = draft.checkSent;
@@ -126,6 +143,8 @@ export function syncedRecord(draft) {
     .trim()
     .slice(0, MAX_SKILL_LOG_NOTES);
   if (lesson) record.lesson = lesson;
+  const quotes = cleanQuotes(draft.quotes);
+  if (quotes.length) record.quotes = quotes;
   // A Job's debrief (SK-AS, SK-AT), kept in the entry itself; with a second person it goes with
   // the job they are offered only when shared.
   const debriefNotes = draft.type === ENTRY_TYPE.JOB ? cleanDebriefNotes(draft.debriefNotes) : [];
@@ -576,8 +595,18 @@ export function indicationChoices(indications, roleCards, allCards) {
     .filter((choice) => choice.cards.length);
 }
 
-/**
- * Whether an in-line list on the form (a skill's How, Outcome) is open (SK-AS): as last tapped,
- * else open until something is chosen.
- */
-export const isListOpen = (tapped, chosen) => (tapped === undefined ? !chosen : tapped);
+/** Whether each of the form's notes ('debrief', 'quotes', 'notes', 'lesson') has words in it. */
+const HAS_WORDS = {
+  debrief: (draft) => draft.debriefNotes.some((note) => note.text.trim()),
+  quotes: (draft) => cleanQuotes(draft.quotes).length > 0,
+  notes: (draft) => Boolean((draft.notes || '').trim()),
+  lesson: (draft) => Boolean((draft.lesson || '').trim()),
+};
+
+/** True when a note may be put away again: nothing is written, and a debrief is not shared (SK-CB). */
+export const canCloseNote = (draft, field) =>
+  !HAS_WORDS[field](draft) && !(field === 'debrief' && (draft.debriefing || draft.debrief));
+
+/** Whether a note's boxes show in place of its button: once opened, or when it may not be put away. */
+export const isNoteOpen = (draft, field) =>
+  Boolean(draft[`${field}Open`]) || !canCloseNote(draft, field);

@@ -90,7 +90,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Medicines quiz: "Next:" milestones and the "Each medicine" fold; a run that reaches its last
   card ends on the finish screen (the rat hops once, numbers count up, once only), Done returns.
   End session with cards answered shows "Session ended" (no rat, "Left for later"); with none it
-  goes straight back. "Change daily amounts" opens Settings › Study, where the amounts are (UR-B, UR-C).
+  goes straight back. "Quiz settings" unfolds Answer by and the daily amounts (DD-AC).
 - Guideline page: To revisit and Done after the notes only, nothing under the title (UR-U, UR-V); tapping the selected one
   clears it; every change shows "Undo" for 5 s, which restores the status and marked date (UR-D).
 - Offline (UR-A): the worker answers only its own files, never `version.json` or the preview's;
@@ -178,8 +178,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   (06:00 NZ, no repeats within a run), opening the guideline; the 2-week question, Give me another; marking it or
   finishing its quiz brings Today's study back; Part time and each weekday's shift in Roster; the reminder group (needs a
   roster, Turn on saves this phone with "Turning on…" and a spinner meanwhile and then "Reminder on. Next one: …", Shift reminder time into the shift, shift times, days off at a time; "tap Allow" before asking,
-  steps when blocked, and turning on by itself once allowed). By hand on a phone, after
-  plan 8.4 item 20: Add to Home Screen on an iPhone, a reminder arrives at the chosen time into a shift and
+  steps when blocked, and turning on by itself once allowed). By hand on a
+  phone: Add to Home Screen on an iPhone, a reminder arrives at the chosen time into a shift and
   a tap opens Activities; none once the card is done.
 - Skills tab (feature 30, `tests/skillsTab.test.js`, `tests/skillsLog.test.js`): the tab bar reads
   Guidelines · Activities · Skills · Mentoring; an empty tracker, + Log opens a Job with the patient
@@ -222,7 +222,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   shows the steps and a Graduate or Supervised entry from before counts as on (AC-J,
   `tests/skillsLog.test.js`, `tests/skillsTab.test.js`). A guideline page lists the verbal scenarios that use it, three
   then "n more" (AC-F, `tests/app.test.js`). Form changes (SK-AQ): every typed note is one
-  outlined "Add note" box; the complaint is one box, "Working impression"; a medicine's indication
+  "Add note" box; the complaint is one box, "Working impression"; a medicine's indication
   sits under its name with the guidelines' arrow; Find a medicine and both guideline searches open
   as pages; "Lesson for the team?" syncs. A second person on a Job (SK-AR,
   `tests/skillsShared.test.js`, `tests/sharedJobs.test.js`): found by name among linked people or
@@ -230,11 +230,17 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   (skills mirrored, never the patient); taking them off takes the offer back; an offer shows on
   the Skills home with a dot, opens in the form to check, and is added on saving or turned down,
   never offered back. One form (SK-AS, `tests/skillsDebrief.test.js`, `tests/skillsShared.test.js`):
+  every entry has Memorable quotes, opened with + Memorable quote (SK-CF), listed together on their own page (SK-BW);
+  the log form is one white sheet that slides up and down, with a button to add each thing (SK-CB, `tests/sheetSlide.test.js`), in rows with no outlines (SK-CE), what was done under a row for each kind (SK-CF);
+  a note's box slides up above the keyboard when its button is tapped (SK-CC, `tests/aboveKeyboard.test.js`);
   every Job has a Debrief section, folded at first, which can be saved alone (SK-AT); its "Share
   with" switch, off at first, gives the same form as Mentoring's "+ Add a debrief"; with a mentor
   or mentee it is saved as their debrief, with anyone else it travels with the offered job; not
   shared, it stays in the writer's log. The search lists your shift colour. Database rules: `npm run check:schema`. By hand on a phone: the screens
   look right.
+- **The demo and accounts (GA-L, `tests/demoAccountAsk.test.js`):** Learn next and saving a log entry ask for an account; an
+  entry typed first waits for the new account. **A removed mentoring link (SK-BU, `tests/skillsDebrief.test.js`):** its debriefs go,
+  the jobs stay whole and open as Jobs. **Who a run is for (CS-H, `tests/accountSignIn.test.js`)** can be chosen first.
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an
   account, Verbal scenarios has + Write your own: the editors' form; saving needs "It's made up"
   ticked and every box, saves to `custom_scenarios` (Suggest it for the bank as ticked) and opens
@@ -257,3 +263,5 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   page with everything or none; Delete my account names who shares the mentoring, needs DELETE typed, and clears
   this phone of that account only. The partner can save the record on Mentoring for 30 days.
 - Small fixes (F9, F17, F21, F25 to F27, F39: `tests/smallFixes.test.js`, `tests/security.test.js`, `tests/drawUp.test.js`).
+- The owner's phone tests of 25 Dec 2026 (GD-46, SK-BN to SK-BT, NV-U, DD-AC, MS-AL): `tests/crewToday.test.js`,
+  `tests/skillsShared.test.js`, `tests/skillsTab.test.js`, `tests/skillPeople.test.js`, `tests/roundBack.test.js`, `tests/app.test.js`.

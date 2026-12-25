@@ -15,12 +15,14 @@ import {
   openDemo,
   SIGN_IN_LAYER,
 } from './navigation.js';
+import { askFirst } from './askFirst.js';
 import { closeLayer } from './screenTrail.js';
 import {
   thisDevice,
   canAskToInstall,
   askBrowserToInstall,
   installRecord,
+  isAppInstalled,
   noteInstall,
   isOfferDue,
   listenForInstall,
@@ -28,7 +30,7 @@ import {
 import { installScreenFor, comesBeforeAccount, INSTALL_SCREEN } from './installGuide.js';
 import { openedFromHomeScreen } from './pushSetup.js';
 import { renderGetTheApp, isGetTheAppShowing, showCopied } from './views/getTheAppView.js';
-import { SCREEN, INSTALL_WAIT_MS } from './constants.js';
+import { SCREEN, INSTALL_WAIT_MS, MESSAGES } from './constants.js';
 
 // How the open screen was reached: { signedIn, isNewAccount, backLabel, back, notNow }. `backLabel`
 // is null for no Back link; `back` and `notNow` are where those lead.
@@ -90,6 +92,23 @@ function openGetTheApp() {
   if (state.isAccount) showFromSettings();
   else if (comesBeforeAccount(thisDevice())) showBeforeAccount(false);
   else showOverTracker(showSignup); // the account first, then installing
+}
+
+/**
+ * The demo keeps nothing, so what is only worth keeping asks for an account instead (GA-L).
+ * `question` says what needs one; yes opens Get the app, or Make an account where that is done.
+ */
+export async function offerAccount(question) {
+  const isMaking = await askFirst({
+    question,
+    detail: MESSAGES.ACCOUNT_OFFER,
+    keepLabel: 'Not now',
+    goLabel: 'Make an account',
+    isOffer: true,
+  });
+  if (!isMaking) return;
+  if (isAppInstalled() || installRecord().notNow) showOverTracker(showSignup);
+  else openGetTheApp();
 }
 
 /** A crewmate's sign-up link (?signup): the guide first on an iPhone or iPad, else the form. */

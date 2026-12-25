@@ -295,6 +295,45 @@ test('anyone saves a run to someone else by their code (CS-B)', async () => {
   );
 });
 
+test('who a run is for can be chosen first, on the Scenarios screen (CS-H)', async () => {
+  location.hash = 'activities';
+  await sleep(20);
+  location.hash = 'scenarios';
+  await sleep(30);
+  const choose = (value) => {
+    $('#scenario-run-for').value = value;
+    $('#scenario-run-for').dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  assert.equal($('#scenario-run-for').value, '', 'yourself, until chosen');
+  choose('code');
+  $('#scenario-run-code').value = 'anne42';
+  $('#scenario-run-code').dispatchEvent(new Event('input', { bubbles: true }));
+  await sleep(30);
+  assert.equal($('#scenario-run-code-name').textContent, 'Saving to Kim.');
+  location.hash = 'scenario-netball-ankle';
+  await sleep(30);
+  click($('[data-action="scenario-finish"]'));
+  assert.equal($('#scenario-run-for').value, 'code');
+  assert.equal($('#scenario-run-code').value, 'ANNE42', 'nothing to type again');
+  assert.equal($('#scenario-run-code-name').textContent, 'Saving to Kim.');
+  choose('mentee-1');
+  assert.equal($('#scenario-run-for').value, 'mentee-1', 'changed on the Finish form');
+  click($('[data-action="scenario-finish-cancel"]'));
+  location.hash = 'scenarios';
+  await sleep(30);
+  choose('mentee-1');
+  location.hash = 'scenario-netball-ankle';
+  await sleep(30);
+  click($('[data-action="scenario-finish"]'));
+  assert.equal($('#scenario-run-for').value, 'mentee-1', 'a mentee too');
+  click($('[data-action="scenario-finish-cancel"]'));
+  location.hash = 'activities';
+  await sleep(20);
+  location.hash = 'scenarios';
+  await sleep(30);
+  assert.equal($('#scenario-run-for').value, '', 'leaving Verbal scenarios goes back to you');
+});
+
 test('Write your own: the full form, the made-up tick, then it opens to run (CS-A)', async () => {
   location.hash = 'scenarios';
   await sleep(30);

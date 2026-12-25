@@ -112,7 +112,7 @@
   medicine in a fold, a "Next:" line with the nearest medicine and every 25 cards.
 - UR-B (owner, 13 Dec 2026, UX review item 2, "Both places"): New medicines per day and Review
   cards per day are in Settings › General › Study, under Practice level; the quiz start screen
-  has a "Change daily amounts (2 new medicines, 30 reviews)" link that opens Settings at Study.
+  has a folded "Quiz settings" (DD-AC): Answer by and the daily amounts, the same ones as in Settings.
 - UR-C (owner, 13 Dec 2026, UX review item 2, "Plain summary"): the early-end summary above;
   celebration stays for a finished session (GM-B).
 - Z26 (F15, 23 Dec 2026): a dose card says what the dose is for, and no card is called "Other dose".
@@ -126,3 +126,4 @@
 - T2 (Claude, 23 Dec 2026, from the dose check before the release): a dose card from another guideline shows that
   guideline's own title above its lines ("Cardiac arrest secondary to anaphylaxis"), as the dose is wrong without
   it. The same lines under different titles are separate cards. Fentanyl post intubation is ICP and CCP only.
+- DD-AC (owner's phone tests, 25 Dec 2026): the quiz's settings are on its start screen as well as in Settings; replaces the link of UR-B.

@@ -26,6 +26,7 @@ import {
   medicineIndications,
   indicationChoices,
   shortText,
+  cleanQuotes,
   parseLogSettings,
   logSettingsNote,
   needsAttention,
@@ -137,10 +138,10 @@ export function startDraft({
     savedPeople: [], // those the entry had when opened, to take back offers of any taken off
     crew: 'oncare',
     setting: '',
-    assessor: false,
     skills: skillIds.map((id) => newSkillItem({ id })),
     meds: [],
     extraGuidelines: [...guidelineIds],
+    removedGuidelines: [], // those its skills and medicines link that were taken off (SK-BO)
     flags: {},
     learnGuidelines: [], // Guidelines to learn (SK-AL): any guideline, used or not
     savedLearn: [], // those the entry had when opened: only new ones go to Learn next on saving
@@ -148,12 +149,15 @@ export function startDraft({
     scenarioId,
     notes: '', // Additional notes, synced with the entry (SK-AJ)
     lesson: '', // "Lesson for the team?", synced with the entry (owner, 21 Dec 2026)
+    quotes: [], // Memorable quotes, [{ text }], synced with the entry (SK-BW)
+    quotesOpen: false, // a button until opened, as are the other notes (SK-CB)
     picker: '', // the open picker: 'skill' (its own page), 'medicine' or 'guideline'
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
     guidelinesOpen: false, // Guidelines used starts folded (SK-V)
-    learnOpen: false, // and so does Guidelines to learn (SK-AL)
-    outcomeOpen: undefined, // Outcome's list: open until one is picked, or as last tapped (SK-AS)
-    debriefOpen: false, // the Debrief section starts folded (SK-AT)
+    outcomeOpen: false, // Outcome's list starts folded (SK-CA)
+    notesOpen: false,
+    lessonOpen: false,
+    debriefOpen: false,
     debriefing: false, // the debrief is shared with the others on the Job (SK-AS)
     debriefNotes: noteBoxes([], DEBRIEF_TEMPLATE), // its note boxes, [{ heading, text }]
     formScroll: 0, // where the form was when the skills page opened
@@ -185,7 +189,7 @@ export function editableFromRecord(draft, record) {
     at: record.at,
     crew: record.crew || 'oncare',
     setting: record.setting || '',
-    assessor: Boolean(record.assessor),
+    assessor: record.assessor, // no longer asked: an older entry keeps its answer, unshown (SK-CD)
     people,
     skills,
     meds: record.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),
@@ -194,22 +198,54 @@ export function editableFromRecord(draft, record) {
     learnGuidelines: [...record.learn],
     notes: record.notes || '',
     lesson: record.lesson || '',
+    quotes: cleanQuotes(record.quotes),
+    quotesOpen: cleanQuotes(record.quotes).length > 0,
     debriefOpen: debriefNotes.length > 0,
     debriefing: debriefNotes.length > 0 && people.length > 0 && !record.debriefPrivate,
     debriefNotes: noteBoxes(debriefNotes, DEBRIEF_TEMPLATE),
   });
+  noteRemovedGuidelines(draft);
+}
+
+/**
+ * For a saved entry just put in `draft`: the guidelines its skills and medicines link that it was
+ * saved without were taken off by hand, so they stay off (SK-BO).
+ */
+export function noteRemovedGuidelines(draft) {
+  draft.removedGuidelines = itemGuidelineIds(draft).filter(
+    (id) => !draft.extraGuidelines.includes(id),
+  );
+}
+
+/** Takes a guideline off Guidelines used, wherever it came from (SK-BO). */
+export function removeUsedGuideline(draft, id) {
+  draft.extraGuidelines = draft.extraGuidelines.filter((other) => other !== id);
+  if (itemGuidelineIds(draft).includes(id)) {
+    draft.removedGuidelines = [...draft.removedGuidelines, id];
+  }
+}
+
+/** Adds a guideline by hand to Guidelines used, also one taken off before. */
+export function addUsedGuideline(draft, id) {
+  draft.removedGuidelines = draft.removedGuidelines.filter((other) => other !== id);
+  if (!draft.extraGuidelines.includes(id)) draft.extraGuidelines.push(id);
+  draft.guidelinesOpen = true; // what was just added shows (SK-CB)
 }
 
 /** What a draft would save, to tell whether anything in it has changed. */
 const draftText = (draft) => JSON.stringify([draftRecord(draft), draft.patient]);
+
+/** True when something is typed that is not enough to log by itself: notes, quotes, the patient. */
+export const hasOtherText = (draft) =>
+  [draft.notes, draft.lesson, ...Object.values(draft.patient)].some(Boolean) ||
+  cleanQuotes(draft.quotes).length > 0;
 
 /** True when the open draft holds work that opening another entry would lose (T11). */
 export function hasUnfinishedDraft() {
   const draft = state.skillDraft;
   if (!draft) return false;
   if (draft.openedText) return draftText(draft) !== draft.openedText;
-  const typed = [draft.notes, draft.lesson, ...Object.values(draft.patient)];
-  return draftHasContent(draft) || typed.some(Boolean);
+  return draftHasContent(draft) || hasOtherText(draft);
 }
 
 /** Notes how the draft is as opened, so leaving it unchanged asks nothing. */
@@ -234,11 +270,17 @@ export function editEntry(entryId) {
   return true;
 }
 
-/** The ids the draft links: from its skills and medicines, then those added by hand. */
-function allLinkedIds(draft) {
+/** The guideline ids the draft's skills and medicines link. */
+function itemGuidelineIds(draft) {
   const fromSkills = draft.skills.map((item) => (listedSkill(item.id) || {}).guideline);
   const fromMeds = draft.meds.map((medicine) => medicine.guideline);
-  return [...new Set([...fromSkills, ...fromMeds, ...draft.extraGuidelines].filter(Boolean))];
+  return [...new Set([...fromSkills, ...fromMeds].filter(Boolean))];
+}
+
+/** The ids the draft links: from its skills and medicines but for those taken off, then by hand. */
+function allLinkedIds(draft) {
+  const linked = itemGuidelineIds(draft).filter((id) => !draft.removedGuidelines.includes(id));
+  return [...new Set([...linked, ...draft.extraGuidelines])];
 }
 
 /** The guidelines the draft links that still exist, to show. */
@@ -360,6 +402,17 @@ export function drugChoices(level) {
 export const drugById = (level, medicineId) =>
   drugChoices(level).find((drug) => drug.medicineId === medicineId);
 
+/**
+ * A drug to log: as the level gives it, else as any level does, since someone may give a medicine
+ * above their level under supervision (SK-BP).
+ */
+export const loggableDrug = (medicineId) =>
+  drugById(doseLevel(), medicineId) || drugById(ALL_PRACTICE_LEVELS, medicineId);
+
+/** The drugs only other levels give, listed under the level's own (SK-BP). */
+export const otherLevelDrugs = () =>
+  drugChoices(ALL_PRACTICE_LEVELS).filter((drug) => !drugById(doseLevel(), drug.medicineId));
+
 /** The drug a dose card belongs to, at the level, or undefined (an entry saved before SK-AG). */
 const drugOfCard = (level, cardId) =>
   drugChoices(level).find((drug) =>
@@ -371,7 +424,10 @@ const drugOfCard = (level, cardId) =>
  * indication saved before SK-AG takes the first that offers its card).
  */
 function savedChoice(level, medicine) {
-  const drug = drugById(level, medicine.medicineId) || drugOfCard(level, medicine.card);
+  const drug =
+    drugById(level, medicine.medicineId) ||
+    drugOfCard(level, medicine.card) ||
+    loggableDrug(medicine.medicineId);
   if (!drug) return null;
   const choice =
     drug.indications.find((item) => item.indication === medicine.indication) ||
@@ -392,7 +448,7 @@ export function medicineForForm(level, medicine) {
 /** Adds a drug for one of its indications (SK-AG): the medicine and indication, no dose. */
 export function addMedicine(medicineId, indication) {
   const draft = state.skillDraft;
-  const drug = drugById(doseLevel(), medicineId);
+  const drug = loggableDrug(medicineId);
   const choice = drug && drug.indications.find((item) => item.indication === indication);
   if (!choice) return;
   const same = (medicine) =>
@@ -404,7 +460,9 @@ export function addMedicine(medicineId, indication) {
     medicineId,
     medicine: drug.medicine,
     indication,
-    guideline: cardGuidelineId(doseCards(doseLevel()).find((candidate) => candidate.id === card)),
+    guideline: cardGuidelineId(
+      doseCards(ALL_PRACTICE_LEVELS).find((candidate) => candidate.id === card),
+    ),
     note: '',
   });
 }
@@ -497,6 +555,7 @@ const typedParts = (draft) =>
   [
     ['Additional notes', draft.notes],
     ['Lesson for the team', draft.lesson],
+    ...cleanQuotes(draft.quotes).map(({ text }) => ['Memorable quotes', text]),
     ...draft.debriefNotes.map(({ heading, text }) => [heading || 'the debrief', text]),
     ...draft.skills.map((item) => [`the note on ${skillName(item)}`, item.complication]),
     ...draft.meds.map(({ medicine, note }) => [`the note on ${medicine}`, note]),
@@ -539,6 +598,8 @@ export function saveDraft() {
     record,
     before: draft.savedPeople,
     sharedJobId: draft.sharedJobId,
+    isNew: !draft.entryId,
+    isCrewOfThree: Boolean(draft.isCrewOfThree),
   };
   return missed;
 }
@@ -547,7 +608,8 @@ let lastSaved = null;
 
 /**
  * The entry saveDraft saved last: { entryId, record, before (its people when opened),
- * sharedJobId (when it was a job someone else logged with this person) }, or null.
+ * sharedJobId (when it was a job someone else logged with this person), isNew, isCrewOfThree },
+ * or null.
  */
 export const lastSavedEntry = () => lastSaved;
 

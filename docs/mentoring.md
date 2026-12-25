@@ -229,7 +229,7 @@ guidelines to the review-queue entry of the person, or of the other person of th
   the tab going missing after a reload or on coming back from the mentoring page, found on the
   preview the same day, as the tab no longer waits on the links being read.
 - SK-AK (owner, 18 Dec 2026): debriefs are written on the Skills log form and go into both
-  skills logs (decision in full in `docs/skills-log.md`). The page's own debrief form and its
+  skills logs (decision in full in `docs/skills-log-decisions.md`). The page's own debrief form and its
   guideline boxes went (MS-P's searchable boxes replaced by the form's guidelines); "+ Add a
   debrief" and Change are links to the study app; the mentor has Confirm on a debrief the mentee
   wrote.
@@ -253,3 +253,5 @@ guidelines to the review-queue entry of the person, or of the other person of th
   header and accent are the Teal of the MS-X trial, in place of Charcoal; in dark mode only the accent is teal.
 - MS-AK (F23, 23 Dec 2026): when the other person's account is deleted, a copy of the space shows at the
   top of Mentoring for 30 days to save or delete, with a dot on the tab (`src/farewells.js`).
+- MS-AL (owner's phone tests, 25 Dec 2026): a debrief you wrote is not "New" once the other person confirms it. A change they
+  make to its text while confirming is not marked either: the database can't tell the two apart.
