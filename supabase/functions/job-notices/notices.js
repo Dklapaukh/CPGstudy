@@ -22,6 +22,8 @@ const WORDS = {
     'Tap to check who was on the job you logged.',
   ],
   debrief: (name) => [`${name} logged a debrief with you`, 'Tap to check and confirm it.'],
+  // Written by the mentor, so nothing to confirm (NT-C).
+  mentor_debrief: (name) => [`${name} logged a debrief with you`, 'Tap to see it in your log.'],
 };
 
 /** What a phone shows for a notification: { title, body }, or null for a kind not known here. */

@@ -25,6 +25,8 @@ import { todayDate } from './mentoring/items.js';
 import { newSections, pairRecord, pairKeyOf, readSeen, keepSeen } from './mentoring/seen.js';
 
 const UNNAMED = 'No name yet';
+// A code lasts a day; one shown again has at least an hour left.
+const CODE_SHOWN_FOR_MS = 23 * 60 * 60 * 1000;
 export const MENTOR_MESSAGES = {
   ...MENTOR_CODE_MESSAGES,
   // Asked in the app's own box (UR-M).
@@ -327,10 +329,31 @@ async function change(redraw, work) {
   await loadLinks(redraw);
 }
 
+// The newest code made here, { account, code, at }: a newer one stops it working (MS-AM).
+let newestCode = null;
+
+/** Makes a one-time code for a mentee to type, which stops any earlier one working. */
+export async function makeMentorCode(account) {
+  const code = String((await callDatabaseFunction('new_mentor_code', {}, account)) || '');
+  newestCode = { account, code, at: Date.now() };
+  return code;
+}
+
+/** The newest code `account` made here while it still lasts, or ''. */
+export const lastingMentorCode = (account) =>
+  newestCode && newestCode.account === account && Date.now() - newestCode.at < CODE_SHOWN_FOR_MS
+    ? newestCode.code
+    : '';
+
+/** Forgets the newest code, which may have been used now that someone is linked. */
+export const forgetMentorCode = () => {
+  newestCode = null;
+};
+
 /** Show my code: a new one-time code for a mentee to type. */
 export const showMentorCode = (redraw) =>
   change(redraw, async (now) => {
-    now.code = await callDatabaseFunction('new_mentor_code', {}, state.trackerKey);
+    now.code = await makeMentorCode(state.trackerKey);
   });
 
 // The code last sent whose reply never came, with who the mentors were before it: { code, before }.

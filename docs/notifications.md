@@ -1,7 +1,7 @@
 # Notifications about jobs and debriefs (feature 41)
 
-A notification on the phone when someone logs a job or simulation with you, a mentee's debrief waits
-for you to confirm, or someone says a job you logged wasn't theirs. It says who, never what the job was,
+A notification on the phone when someone logs a job or simulation with you, your mentor or mentee
+writes a debrief, or someone says a job you logged wasn't theirs. It says who, never what the job was,
 as a locked phone may show it. Tapping it opens Skills, where the same thing is asked with a dot.
 
 ## On the phone
@@ -19,7 +19,7 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
   before changes hands). It is apart from `push_subscriptions` because a phone there may run an app
   from before this feature.
 - Triggers on `shared_jobs` (a new offer, "Not mine") and `mentoring_items` (a mentee's debrief, new or changed
-  after it was confirmed) put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
+  after it was confirmed; a mentor's new one) put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
   stops the save.
 - **The sender** is the Edge Function `job-notices` (`supabase/functions/job-notices/`; deployed with
   verify_jwt off, it checks the secret key itself). `take_notices` gives it each notification once. It logs why a push service refused one, and when its two keys are not a pair. The words are
@@ -34,3 +34,5 @@ Tests: `tests/notices.test.js`, `tests/jobNotices.test.js`, `npm run check:schem
   notifications are on, with a switch in Settings.
 - NT-B (Claude): the name only, no skills or medicines. None for a change to a linked job (SK-BX) or "Ask your
   mentor to confirm": both show a dot in the app, and neither was asked for.
+- NT-C (owner, 26 Dec 2026, option A): a debrief a mentor writes tells the mentee too ("Tap to see it in your log."). Claude: only a new
+  one, not when the mentor confirms or changes one.

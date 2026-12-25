@@ -130,6 +130,50 @@
   display: grid;
   gap: 0.6rem;
 }
+/* Each card's title is the button that opens it, over the card's whole width (MS-AM) */
+.ms-start .ms-card h3 {
+  margin: -0.9rem -1rem;
+}
+.ms-start__side {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ms-start__side::after {
+  content: '';
+  flex: none;
+  width: 0.75rem;
+  height: 0.5rem;
+  background: var(--select-chevron) no-repeat center / contain;
+}
+.ms-start__side[aria-expanded='true']::after {
+  transform: rotate(180deg);
+}
+.ms-start__side small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.ms-start__body {
+  margin-top: 0.9rem;
+}
+.ms-start__body .ms-button {
+  justify-content: center;
+}
+.ms-start__body,
 .ms-start form {
   display: grid;
   gap: 0.6rem;

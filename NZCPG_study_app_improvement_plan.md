@@ -169,9 +169,10 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     (c) Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
     home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
     `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
-- **64.** Shared jobs, kept debriefs and notifications are on the preview, with your two test accounts (26 Dec 2026). Both notification
-    keys are in. Left: try a shared job, a kept debrief and one notification, and tell Claude how each went.
-    Do not run the two files in `supabase/changes/` on `cpg-study-app` until Claude says the test has passed.
+- **64.** Shared jobs, kept debriefs and notifications are on the preview, with your two test accounts (26 Dec 2026). A notification
+    arrived (26 Dec 2026). Left: try the three changes of 26 Dec 2026 (the message about a debrief from a removed link, a mentor's
+    debrief notifying the mentee, the two Mentoring cards) and tell Claude how each went.
+    Do not run the three files in `supabase/changes/` dated 25 and 26 December on `cpg-study-app` until Claude says the test has passed.
 - **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
@@ -292,11 +293,11 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
    (a) done 26 Dec 2026: the project, with `supabase/schema.sql` as on `dev`, compared with it piece by piece;
    (b) done 26 Dec 2026: the published preview uses it (`docs/supabase.md`);
    (c) done 26 Dec 2026: the owner's two accounts, by email and password (no Google there); editors' changes do not show there;
-   (d) done 26 Dec 2026: both files in `supabase/changes/` are run there (the second with the test
+   (d) done 26 Dec 2026: the three files in `supabase/changes/` dated 25 and 26 December are run there (the second with the test
    project's address) and tried with made-up people, and `job-notices` is deployed. Its two keys are in: a `VAPID_PRIVATE_KEY`
    of its own and `reminder_secret_key`. `take_notices` was corrected there and in the second file (a delete without a "where");
-   (e) done 26 Dec 2026: the branch `linked-jobs` is merged into `dev`. Left: the owner tries shared jobs, kept debriefs and one notification on the preview;
-   (f) with the owner's yes, both files are run unchanged on the live database and `job-notices` is deployed there, then the release.
+   (e) done 26 Dec 2026: the branch `linked-jobs` is merged into `dev`. Left: the owner tries the rest of 8.4 item 64 on the preview;
+   (f) with the owner's yes, the three files are run unchanged, in order, on the live database and `job-notices` is deployed there, then the release.
    Until (f), nothing goes from `dev` to `main`.
    From then on every release starts by running its database changes on the live one, with the owner's yes. The test database
    sleeps after a quiet week and has to be woken.
@@ -375,7 +376,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   live app.
 - **Released 26 Dec 2026:** features 42 to 47 (8.1), accepted by the owner on a Samsung S22.
 - **On `dev`, not released:** the preview's test database; shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
-  SK-BY), job notifications (feature 41), and the countdown in text boxes (feature 48). Their database change is on the test database, not the live one (8.5 item 8).
+  SK-BY, SK-CH), job notifications (feature 41), Start mentoring's two cards (MS-AM), and the countdown in text boxes (feature 48). Their database change is on the test database, not the live one (8.5 item 8).
 
 **Next, in order.**
 
@@ -383,7 +384,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - Sign-up emails (8.4 item 58), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
-- The owner tries shared jobs, kept debriefs and a notification on the preview (8.4 item 64); only then their database change is run on the live one
+- The owner tries the changes of 26 Dec 2026 on the preview (8.4 item 64); only then their database change is run on the live one
   (8.5 item 8 (f)).
 
 **Later, or waiting** (numbers kept).

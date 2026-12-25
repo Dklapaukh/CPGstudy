@@ -152,8 +152,14 @@ before(async () => {
   await sleep(80);
 });
 
+/** The card asking about a linked job; the late debrief's message (SK-CH) is another. */
+const changeAsk = () => {
+  const button = $('[data-action="skills-linked-open"]');
+  return button && button.closest('.skills-debrief-ask');
+};
+
 test('a supervisor who added the job has confirmed what they supervised', async () => {
-  assert.equal($('.skills-debrief-ask'), null, 'they say the same: nothing to ask');
+  assert.equal(changeAsk(), null, 'they say the same: nothing to ask');
   assert.deepEqual(callsOf('see_linked_job')[0], { job: 'link-1', version: 1 });
   const row = withText('.skills-entry', 'With Dana');
   assert.match(row.textContent, /Confirmed by Dana ✓/);
@@ -165,7 +171,7 @@ test('a supervisor who added the job has confirmed what they supervised', async 
 
 test('a change of theirs is offered, checked in the form, and taken', async () => {
   await danaChanges(job(2));
-  const ask = $('.skills-debrief-ask');
+  const ask = changeAsk();
   assert.match(ask.textContent, /Dana\s+changed the job on 24 Dec.*Changed: IV cannulation/s);
   assert.doesNotMatch(withText('.skills-entry', 'With Dana').textContent, /Confirmed/, 'not now');
   await tap(withText('.skills-debrief-ask button', 'Check and update'));
@@ -177,7 +183,7 @@ test('a change of theirs is offered, checked in the form, and taken', async () =
   assert.match($('.log-saved').textContent, /confirmed by Dana/, 'and so confirmed again');
   assert.doesNotMatch($('.log-saved').textContent, /offered your change/);
   await tap($('[data-action="skills-saved-done"]'));
-  assert.equal($('.skills-debrief-ask'), null);
+  assert.equal(changeAsk(), null);
   assert.deepEqual(callsOf('see_linked_job').at(-1), { job: 'link-1', version: 2 });
   assert.equal(callsOf('share_job').at(-1).job.skills[0].attempts, 2);
 });
@@ -185,7 +191,7 @@ test('a change of theirs is offered, checked in the form, and taken', async () =
 test('a change can be left; a change here is offered to them', async () => {
   await danaChanges(job(3));
   await tap(withText('.skills-debrief-ask button', 'Leave mine'));
-  assert.equal($('.skills-debrief-ask'), null);
+  assert.equal(changeAsk(), null);
   assert.deepEqual(callsOf('see_linked_job').at(-1), { job: 'link-1', version: 3 });
   await tap(withText('.skills-entry', 'With Dana'));
   await tap($('[data-action="skills-attempts"][data-step="-1"]'));
@@ -197,6 +203,7 @@ test('a change can be left; a change here is offered to them', async () => {
 test('a debrief from a mentoring link that went first still arrives in Skills (SK-BY)', async () => {
   const row = withText('.skills-entry', 'Moa');
   assert.ok(row, 'the job is in Skills');
+  assert.ok(withText('.skills-debrief-ask', 'Moa logged a debrief'), 'and is told about (SK-CH)');
   assert.match(row.textContent, /12-lead ECG/);
   assert.match(row.textContent, /Confirmed by your mentor/);
   assert.equal(kept.length, 0, 'the database keeps it no longer');

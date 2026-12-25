@@ -241,6 +241,10 @@ create table if not exists public.push_notices (
   created_at timestamptz not null default now()
 );
 create index if not exists push_notices_to on public.push_notices (to_id);
+-- 'mentor_debrief' came a day after the table (NT-C, 26 Dec 2026).
+alter table public.push_notices drop constraint if exists push_notices_kind_check;
+alter table public.push_notices add constraint push_notices_kind_check
+  check (kind in ('job', 'simulation', 'declined', 'debrief', 'mentor_debrief'));
 
 -- What a mentoring space held when one of its two people deleted their account (F23, owner 23 Dec
 -- 2026: "both need the opportunity to export the record before it's deleted"): kept 30 days for the
@@ -1273,13 +1277,18 @@ drop trigger if exists notice_of_shared_job on public.shared_jobs;
 create trigger notice_of_shared_job after insert or update on public.shared_jobs
   for each row execute function private.notice_of_shared_job();
 
--- A debrief a mentee wrote, or changed after it was confirmed, tells the mentor to confirm it.
+-- A debrief a mentee wrote, or changed after it was confirmed, tells the mentor to confirm it; a new
+-- one a mentor wrote tells the mentee (NT-C).
 create or replace function private.notice_of_debrief() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  if new.kind = 'debrief' and not new.done and new.updated_by = new.mentee_id
-    and (tg_op = 'INSERT' or old.done) then
+  if new.kind <> 'debrief' then
+    return null;
+  end if;
+  if not new.done and new.updated_by = new.mentee_id and (tg_op = 'INSERT' or old.done) then
     perform private.add_notice(new.mentor_id, 'debrief', new.mentee_id);
+  elsif tg_op = 'INSERT' and new.updated_by = new.mentor_id then
+    perform private.add_notice(new.mentee_id, 'mentor_debrief', new.mentor_id);
   end if;
   return null;
 end;

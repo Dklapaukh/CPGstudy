@@ -433,31 +433,49 @@ function spaceHtml(view) {
     ${homeLinkHtml(section.id)}${sectionHtml(section, view)}</main></div>`;
 }
 
+/** The two cards of Start mentoring, by the side of the link the person is on. */
+export const START_SIDE = { MENTOR: 'mentor', LEARNER: 'learner' };
+
+/** A card of Start mentoring: its title is a button that opens it, and shows `body` once open. */
+function startCardHtml(side, title, hint, body, isOpen) {
+  return `<section class="ms-card"><h3><button class="ms-start__side" type="button"
+      data-action="start-side" data-side="${side}" aria-expanded="${isOpen}">
+      <span>${title}<small>${hint}</small></span></button></h3>
+    ${isOpen ? `<div class="ms-start__body">${body}</div>` : ''}</section>`;
+}
+
+/** The mentor's one-time code, being made or shown, or a way to try again when that failed. */
+function mentorCodeHtml(start) {
+  if (start.isMakingCode) return '<p class="ms-muted" role="status">Getting your code…</p>';
+  if (!start.code) return button('show-code', 'Try again', '', 'ms-button ms-button--main');
+  return `<div class="success-box" role="status"><b>Your mentor code</b>
+    <div class="passcode-display">${escapeHtml(start.code)}</div></div>
+    <p>Your learner opens Mentoring, taps “I’m a learner” and types it. It works once, for a day, and
+      only your newest code works. Once they have, tap Refresh.</p>
+    ${button('refresh', 'Refresh', '', 'ms-button ms-button--main')}`;
+}
+
+/** The learner's box for their mentor's code. */
+const learnerCodeHtml = (start, isSaving) => `<form id="add-mentor-form" novalidate>
+    ${field('Type the code from your mentor’s app', `<input class="ms-input" id="mentor-code" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12" value="${escapeHtml(start.typed)}">`)}
+    ${problemHtml(start.problem)}
+    <button class="ms-button ms-button--main" type="submit"${isSaving ? ' disabled' : ''}>Add my mentor</button>
+  </form>`;
+
 /**
- * Start mentoring (MS-AF): the page for someone signed in with nobody to mentor or be mentored by
- * yet. A mentor shows a one-time code; a mentee types it. `start` is { code, problem }.
+ * Start mentoring (MS-AF, MS-AM): the page for someone signed in with nobody to mentor or be
+ * mentored by yet. Two cards, one open at a time: a mentor's shows a one-time code, a learner's
+ * takes it. `start` is described in screen.js.
  */
 function startHtml(start, isSaving) {
-  const mentor = start.code
-    ? `<div class="success-box"><b>Your mentor code</b>
-      <div class="passcode-display">${escapeHtml(start.code)}</div>
-      <p>Your mentee types it under “I have a mentor”. It works once, for a day. Once they have,
-        tap Refresh.</p>${button('refresh', 'Refresh', '', 'ms-button ms-button--main')}</div>`
-    : button('show-code', 'Show my code', '', 'ms-button ms-button--main');
+  const { MENTOR, LEARNER } = START_SIDE;
   return `<main class="ms-main ms-empty ms-start">
     <h2>Start mentoring</h2>
     <p>Mentoring links two accounts. You then share goals, a Timeline, debriefs and notes, and the
-      mentor sees the mentee’s progress (never their notes).</p>
-    <section class="ms-card"><h3>I’m a mentor</h3>
-      <p>Show your code and give it to your mentee.</p>${mentor}</section>
-    <section class="ms-card"><h3>I have a mentor</h3>
-      <form id="add-mentor-form" novalidate>
-        ${field('Type the code from your mentor’s app', `<input class="ms-input" id="mentor-code" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12">`)}
-        ${problemHtml(start.problem)}
-        <button class="ms-button ms-button--main" type="submit"${isSaving ? ' disabled' : ''}>Add my mentor</button>
-      </form></section>
-    <p class="ms-muted">Mentors and mentees can also be added or removed in the study app’s
-      Settings, Mentors.</p></main>`;
+      mentor sees the learner’s progress (never their notes).</p>
+    ${startCardHtml(MENTOR, 'I’m a mentor', 'Get a code to give your learner', mentorCodeHtml(start), start.side === MENTOR)}
+    ${startCardHtml(LEARNER, 'I’m a learner', 'Type the code your mentor gives you', learnerCodeHtml(start, isSaving), start.side === LEARNER)}
+    <p class="ms-muted">You can also do this in Settings, Mentors.</p></main>`;
 }
 
 /** Nothing read yet and no signal: the message says why, and this reads again (MS-AH). */

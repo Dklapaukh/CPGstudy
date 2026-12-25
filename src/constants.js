@@ -628,6 +628,8 @@ export const SKILLS_DEBRIEF_HASH = 'skills-debrief';
 export const SKILL_PATIENTS_KEY = `${KEY_PREFIX}cpg-skill-patients-v1`;
 // Jobs whose other person said they were not there, left as they are all the same (SK-BR), by account.
 export const DECLINED_KEPT_KEY = `${KEY_PREFIX}cpg-declined-kept-v1`;
+// Debriefs that reached this log after their mentoring link was removed, until answered (SK-CH), by account.
+export const LATE_DEBRIEFS_KEY = `${KEY_PREFIX}cpg-late-debriefs-v1`;
 // Who this person is working with today, filled in on new entries (SK-BS), by account.
 export const CREW_TODAY_KEY = `${KEY_PREFIX}cpg-crew-today-v1`;
 // What this phone's push subscription is used for, by account (src/pushUses.js).

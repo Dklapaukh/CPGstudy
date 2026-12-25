@@ -4,7 +4,7 @@
  * own log, deleting it, and keeping this person's log in step with every debrief of their pairs
  * (the other person's included). The patient details stay on each phone (SK-K).
  * Depends on state.js, supabaseData.js, skillsLog.js, skillPeople.js, skillsLogState.js, debriefLog.js,
- * mentoring/items.js and constants.js.
+ * mentoring/items.js, phoneStorage.js and constants.js.
  */
 import { state } from './state.js';
 import {
@@ -53,7 +53,8 @@ import {
   parseDebriefAddress,
 } from './debriefLog.js';
 import { debriefHeadings, DEBRIEF_TEMPLATE } from './mentoring/items.js';
-import { ENTRY_TYPE, MESSAGES } from './constants.js';
+import { keepOnPhone, keptObject } from './phoneStorage.js';
+import { ENTRY_TYPE, MESSAGES, LATE_DEBRIEFS_KEY } from './constants.js';
 
 const LINKS_ADDRESS = 'rpc/my_mentor_links?select=person,name,relation&order=name';
 const ITEM_FIELDS = 'id,kind,mentor_id,mentee_id,body,done,created_by,updated_by,updated_at';
@@ -359,7 +360,13 @@ export async function syncDebriefs(redraw, isNow = false) {
     pairKeys,
     names,
   });
+  const arriving = new Set(writes.map(({ entryId }) => entryId));
+  const late = kept
+    .filter((row) => !isHere(row) && row.item.created_by !== me)
+    .map((row) => debriefEntryId(row.item_id))
+    .filter((entryId) => arriving.has(entryId));
   writes.forEach(({ entryId, note }) => writeEntry(entryId, note));
+  if (late.length) keepLateDebriefs([...lateDebriefIds(), ...late]);
   // One this log had before this look is safely in it, so the database need keep it no longer.
   pickedUp.forEach((row) => forgetKeptDebrief(row.item_id, me));
   // Drawn again only when something shows differently, so a "Saved." line is not lost.
@@ -379,6 +386,34 @@ const forgetKeptDebrief = (itemId, me) =>
     false,
     me,
   ).catch(() => {});
+
+/* ---------- Debriefs that arrived after their link was removed (SK-CH) ---------- */
+
+/** The entries this phone has still to tell this person about. */
+const lateDebriefIds = () => keptObject(LATE_DEBRIEFS_KEY)[state.trackerKey] || [];
+
+/** Keeps which entries are still to be told about, for this account. */
+function keepLateDebriefs(entryIds) {
+  const all = keptObject(LATE_DEBRIEFS_KEY);
+  if (entryIds.length) all[state.trackerKey] = entryIds;
+  else delete all[state.trackerKey];
+  keepOnPhone(LATE_DEBRIEFS_KEY, Object.keys(all).length ? JSON.stringify(all) : null);
+}
+
+/**
+ * The debriefs the other person wrote that reached this log only after the mentoring link was
+ * removed, as entries, until this person opens one or says OK.
+ */
+export function lateDebriefs() {
+  const waiting = state.isAccount ? lateDebriefIds() : [];
+  return waiting.length ? logEntries().filter(({ entryId }) => waiting.includes(entryId)) : [];
+}
+
+/** This person knows about a late debrief: it was opened, or they said OK. */
+export function forgetLateDebrief(entryId) {
+  const waiting = lateDebriefIds();
+  if (waiting.includes(entryId)) keepLateDebriefs(waiting.filter((id) => id !== entryId));
+}
 
 /** Forgets when the debriefs were last read, so the next look reads them again (after a save). */
 export function resyncDebriefsSoon() {

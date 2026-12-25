@@ -27,7 +27,7 @@ import {
   peopleForForm,
 } from '../skillPeople.js';
 import { checkFooterHtml } from './skillsExtrasView.js';
-import { debriefPartnerName, debriefsNeedingPatient } from '../debriefState.js';
+import { debriefPartnerName, debriefsNeedingPatient, lateDebriefs } from '../debriefState.js';
 import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
 import { quotesSectionHtml } from './skillsQuotesView.js';
 import {
@@ -257,6 +257,7 @@ export function noticesHtml() {
     linkedChangesHtml(),
     declinedHtml(),
     debriefAsksHtml(),
+    lateDebriefsHtml(),
   ].join('');
 }
 
@@ -348,6 +349,22 @@ function debriefAsksHtml() {
         with you (${date}).</b> ${ask}</p><div class="skills-chips"><button class="skills-small-button" type="button"
         data-action="skills-edit" ${data}>${open}</button><button
         class="skills-small-button" type="button" data-action="skills-debrief-skip" ${data}>${isMentor ? 'Later, in Mentoring' : 'Not needed'}</button></div></div>`;
+    })
+    .join('');
+}
+
+/** Debriefs that arrived after their mentoring link was removed (SK-CH): only news, nothing to answer. */
+function lateDebriefsHtml() {
+  return lateDebriefs()
+    .map(({ entryId, people }) => {
+      const [writer] = people || [];
+      const name = escapeHtml((writer && writer.name) || 'Your mentoring partner');
+      const data = `data-entry="${escapeHtml(entryId)}"`;
+      return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} logged a debrief
+        with you before your mentoring link was removed.</b> It’s in your entries.</p><div
+        class="skills-chips"><button class="skills-small-button" type="button"
+        data-action="skills-edit" ${data}>Open</button><button class="skills-small-button"
+        type="button" data-action="skills-late-ok" ${data}>OK</button></div></div>`;
     })
     .join('');
 }

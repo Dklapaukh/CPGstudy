@@ -52,6 +52,9 @@ test('each kind says who, and nothing of the job', () => {
   assert.equal(noticeWords({ kind: 'job', from_name: 'Dana' }).title, 'Dana logged a job with you');
   assert.match(noticeWords({ kind: 'declined', from_name: 'Dana' }).title, /wasn’t theirs/);
   assert.match(noticeWords({ kind: 'debrief', from_name: '' }).title, /^Someone logged a debrief/);
+  const fromMentor = noticeWords({ kind: 'mentor_debrief', from_name: 'Dana' });
+  assert.equal(fromMentor.title, 'Dana logged a debrief with you');
+  assert.doesNotMatch(fromMentor.body, /confirm/, 'a mentee has nothing to confirm (NT-C)');
   assert.equal(noticeWords({ kind: 'from-later' }), null);
 });
 

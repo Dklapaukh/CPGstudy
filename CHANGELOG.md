@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-26: A debrief that arrives after its mentoring link was removed says so on Skills (SK-CH); a mentor's debrief notifies the
+  mentee (NT-C); Start mentoring is two cards, "I'm a mentor" and "I'm a learner", that open to the code or its box (MS-AM).
 - 2026-12-26: Notifications reach phones that signed up under an earlier key: the app signs them up again as it opens. The sender logs why
   a push was refused, and when its two keys are not a pair (feature 41).
 - 2026-12-26: Notifications about jobs and debriefs are sent: Supabase refused the step that collects them (`take_notices`). Found on

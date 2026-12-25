@@ -44,7 +44,7 @@ import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
 import { syncSkillChecks } from './skillsEvents.js';
 import { checkThisPhone } from './reminderState.js';
 import { checkNoticePhone } from './noticeState.js';
-import { syncDebriefs, debriefsNeedingPatient } from './debriefState.js';
+import { syncDebriefs, debriefsNeedingPatient, lateDebriefs } from './debriefState.js';
 import { syncSharedJobs, waitingJobs, linkedChanges, declinedJobs } from './sharedJobsState.js';
 import { isSkillsShowing } from './views/skillsHomeView.js';
 import { setSkillsNews } from './views/tabBar.js';
@@ -78,10 +78,10 @@ function startApp() {
   applyTheme();
   setSyncHandlers({ refreshScreen, signOut, jobReplaced });
   listenForFullPhone(drawSaveWarning);
-  // The Skills tab's dot: a debrief waiting for this person's patient details (SK-AK), or a job
-  // someone logged with them waiting to be added (owner, 21 Dec 2026).
+  // The Skills tab's dot: anything the Skills home asks or says at its top, such as a debrief waiting
+  // for patient details (SK-AK) or a job to add (owner, 21 Dec 2026).
   setSkillsNews(() =>
-    [debriefsNeedingPatient, waitingJobs, linkedChanges, declinedJobs].some(
+    [debriefsNeedingPatient, waitingJobs, linkedChanges, declinedJobs, lateDebriefs].some(
       (asks) => asks().length > 0,
     ),
   );

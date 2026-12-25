@@ -41,11 +41,14 @@ import {
   noteSpaceRead,
   failureMessage,
   sendMentorCode,
+  makeMentorCode,
+  lastingMentorCode,
+  forgetMentorCode,
 } from '../mentorEvents.js';
 import { statsFromSupabase, UNNAMED } from '../manager/supabaseStats.js';
 import { KIND, itemBody, withCheckin, withAnswer, MAX_HEADINGS, MAX_STEPS } from './items.js';
 import { progressCards, scenarioLists, scenarioLevel } from './overview.js';
-import { pageHtml, sectionsFor, SUMMARY_SECTION } from './view.js';
+import { pageHtml, sectionsFor, SUMMARY_SECTION, START_SIDE } from './view.js';
 import { stepRowHtml } from './forms.js';
 import { problemHtml } from './markup.js';
 import { sectionOfAddress, sectionHref, OVERVIEW_SECTION } from './address.js';
@@ -92,6 +95,12 @@ const app = document.getElementById('app');
 // No form open.
 const NO_FORMS = { editing: '', editingFrom: '', adding: '', answering: '', problems: {} };
 
+/**
+ * Start mentoring as it opens: `side` is the open card (START_SIDE, '' for neither); a mentor's
+ * `code` and whether it is being made; what a learner has `typed` and the `problem` with it.
+ */
+const closedStart = () => ({ side: '', code: '', isMakingCode: false, typed: '', problem: '' });
+
 /** An empty space for `account`, as before anything is read. */
 const emptySpace = (account = '') => ({
   account, // whose space this is; another account starts afresh
@@ -115,7 +124,7 @@ const emptySpace = (account = '') => ({
   editingFrom: '', // when that item was last changed as its form shows it (updated_at)
   adding: '', // the kind whose add form is open
   isSaving: false,
-  start: { code: '', problem: '' }, // Start mentoring, with nobody linked (MS-AF)
+  start: closedStart(), // Start mentoring, with nobody linked (MS-AF)
 });
 // Memory only: nothing of a space is kept on the phone.
 const state = emptySpace();
@@ -273,6 +282,7 @@ async function loadAll(readLinks = readMentorLinks) {
   }
   state.linksRead = true;
   state.pairs = pairsFromLinks(result.reply, state.account);
+  if (state.pairs.length) forgetMentorCode();
   if (!currentPair()) state.pairKey = rememberedPairKey();
   if (!currentPair()) state.pairKey = (state.pairs[0] || {}).key || '';
   renderUnlessTyping();
@@ -556,7 +566,7 @@ export function openMentoring(address) {
       message: '',
       scenarioLevel: '',
       learnMessages: {},
-      start: { code: '', problem: '' },
+      start: closedStart(),
     });
     const pair = currentPair();
     // A run or a guideline marked since is already in this phone's own progress.
@@ -700,21 +710,47 @@ async function mayLeaveForm() {
   return true;
 }
 
-/** Start mentoring's "Show my code" (MS-AF): a new one-time code for a mentee to type. */
+/** Makes a one-time code for a learner to type (MS-AF), which stops any earlier one working. */
 async function showCode() {
-  state.start = { code: '', problem: '' };
-  const result = await attempt(() => callDatabaseFunction('new_mentor_code', {}, state.account));
-  if (result.ok) state.start.code = String(result.reply || '');
-  else showFailure(result);
+  const start = state.start;
+  if (start.isMakingCode) return;
+  Object.assign(start, { code: '', isMakingCode: true });
   render();
+  const result = await attempt(() => makeMentorCode(state.account));
+  Object.assign(start, { isMakingCode: false });
+  if (result.ok) start.code = result.reply;
+  else showFailure(result);
+  if (state.start === start && start.side !== START_SIDE.LEARNER) render(); // they may be typing there
+}
+
+/** Keeps what is typed in the learner's box, as every redraw draws it afresh. */
+function keepTypedCode() {
+  const box = document.getElementById('mentor-code');
+  if (box) state.start.typed = box.value;
+}
+
+/** Opens a card of Start mentoring, or closes the open one (MS-AM): the code, or the box for one. */
+function toggleStartSide(element) {
+  keepTypedCode();
+  const { start } = state;
+  const { side } = element.dataset;
+  start.side = start.side === side ? '' : side;
+  // The same code while it lasts: a new one would stop the one already given out.
+  start.code = lastingMentorCode(state.account);
+  state.message = '';
+  render();
+  if (start.side === START_SIDE.LEARNER) document.getElementById('mentor-code').focus();
+  if (start.side === START_SIDE.MENTOR && !start.code) showCode();
 }
 
 /** Start mentoring's "Add my mentor" (MS-AF): the mentor's code, then their shared space. */
 async function addMentor() {
-  const code = document.getElementById('mentor-code').value.trim();
-  state.start = { ...state.start, problem: '' };
+  keepTypedCode();
+  const { start } = state;
+  const code = start.typed.trim();
+  start.problem = '';
   if (!code) {
-    state.start.problem = MENTOR_CODE_MESSAGES.CODE_NEEDED;
+    start.problem = MENTOR_CODE_MESSAGES.CODE_NEEDED;
     render();
     return;
   }
@@ -723,7 +759,7 @@ async function addMentor() {
   const result = await attempt(() => sendMentorCode(code));
   state.isSaving = false;
   if (!result.ok) showFailure(result);
-  else if (result.reply === null) state.start.problem = MENTOR_CODE_MESSAGES.CODE_NOT_FOUND;
+  else if (result.reply === null) start.problem = MENTOR_CODE_MESSAGES.CODE_NOT_FOUND;
   else {
     await loadAll(); // the shared space opens
     return;
@@ -743,6 +779,7 @@ const ACTIONS = {
   'farewell-delete': (element) => removeFarewell(element.dataset.id),
   refresh: () => readAll(), // the "Try again" after progress could not be loaded, and Start mentoring's
   'show-code': showCode, // Start mentoring (MS-AF)
+  'start-side': toggleStartSide, // and its two cards (MS-AM)
   print: () => window.print(), // the summary (MS-AE): print it, or save it as a PDF
   section: (element) => openSection(element.dataset.section),
   home: () => goBackTo(sectionHref(OVERVIEW_SECTION), true), // "‹ Home", the Overview

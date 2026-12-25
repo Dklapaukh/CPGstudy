@@ -53,8 +53,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   opened, with a dot on the study app's Mentoring tab (MS-AC); a run saved to a mentee adds a
   Timeline line, and a run opened from the space offers "‹ Back to Mentoring" (MS-AD,
   `tests/accountSignIn.test.js`); "Save a summary" prints everything shared but My notes
-  (MS-AE); everyone has the Mentoring tab: with nobody linked, Start mentoring shows a mentor code
-  or takes the mentor's code and opens the space (`tests/mentoringStart.test.js`), and on the demo
+  (MS-AE); everyone has the Mentoring tab: with nobody linked, Start mentoring has a card that
+  shows a mentor code and one that takes it and opens the space (MS-AM, `tests/mentoringStart.test.js`), and on the demo
   it says mentoring needs an account (MS-AF, `tests/app.test.js`). Who may reach what:
   `npm run check:schema`.
 - Manager page (`tests/manager.test.js`): a wrong password shows the message; the numbers hold
@@ -250,9 +250,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   entry typed first waits for the new account. **A removed mentoring link (SK-BU, `tests/skillsDebrief.test.js`):** its debriefs go,
   the jobs stay whole and open as Jobs. **Who a run is for (CS-H, `tests/accountSignIn.test.js`)** can be chosen first.
 - **Linked jobs (SK-BX, SK-BY, `tests/skillsLinked.test.js`):** the other person's change is offered, checked in the form, and taken or left;
-  a change here is offered to them; a supervisor who added the job has confirmed it; a debrief from a link since removed arrives.
+  a change here is offered to them; a supervisor who added the job has confirmed it; a debrief from a link since removed arrives, and says so
+  with a dot until Open or OK (SK-CH, `tests/skillsDebrief.test.js`).
 - **Job notifications (feature 41, `tests/notices.test.js`):** their own switch in Settings; each of the two switches leaves the other on;
-  signing out takes the phone off. By hand: one arrives, and a tap opens Skills.
+  signing out takes the phone off. By hand: one arrives, and a tap opens Skills; a mentor's new debrief tells the mentee (NT-C).
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an
   account, Verbal scenarios has + Write your own: the editors' form; saving needs "It's made up"
   ticked and every box, saves to `custom_scenarios` (Suggest it for the bank as ticked) and opens

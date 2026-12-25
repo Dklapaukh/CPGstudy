@@ -7,8 +7,8 @@ numbers still come from the same place.
 ## How it works
 
 - **Getting there:** the Mentoring tab, third in the study app's tab bar, for everyone (MS-AF);
-  or Settings > Mentors. Someone with nobody linked yet gets "Start mentoring": "Show my code"
-  for a mentor, and a box for a mentee to type it, which then opens the shared space. On the demo
+  or Settings > Mentors. Someone with nobody linked yet gets "Start mentoring", two cards (MS-AM):
+  "I'm a mentor" shows a code, "I'm a learner" the box to type it, which then opens the shared space. On the demo
   (no account) the tab opens a study app screen saying mentoring needs an account, with Make an
   account.
 - **Addresses (MS-AH):** `#mentoring` is the Overview and `#mentoring/<section>` a section, opened by
@@ -254,3 +254,7 @@ guidelines to the review-queue entry of the person, or of the other person of th
   top of Mentoring for 30 days to save or delete, with a dot on the tab (`src/farewells.js`).
 - MS-AL (owner's phone tests, 25 Dec 2026): a debrief you wrote is not "New" once the other person confirms it. A change they
   make to its text while confirming is not marked either: the database can't tell the two apart.
+- MS-AM (owner, 26 Dec 2026): "Change the cards on mentoring to I'm a mentor and I'm a learner. Clicking one either shows the necessary
+  code or the textbox to add a code". Claude: one card open at a time, and tapping it again closes it; a mentor sees the same code
+  again while it lasts and the app stays open, as a new code stops the old one. The page says "learner"; the rest of the app still
+  says "mentee".

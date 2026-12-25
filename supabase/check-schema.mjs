@@ -843,9 +843,12 @@ assert.deepEqual(
   [
     ['debrief', 'https://push.test/moa'],
     ['debrief', 'https://push.test/moa'],
+    ['mentor_debrief', 'https://push.test/huia'],
   ],
-  'to confirm, and to confirm again; none for what the mentor wrote',
+  'to confirm, and to confirm again; one to the mentee for what the mentor wrote (NT-C)',
 );
+await as('moa', `update mentoring_items set body = '{"date":"c"}' where kind = 'debrief'`);
+assert.deepEqual(await waiting(), [], 'none for a mentor’s change or confirming');
 // The sender out of reach never stops a save.
 await db.exec('drop function net.http_post');
 await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-m', job('three')]);

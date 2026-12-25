@@ -17,8 +17,8 @@ import { allowStepsHtml } from './reminderView.js';
 import { settingsGroupHtml } from './settingsGroup.js';
 
 const GROUP_LABEL = 'Job and debrief notifications';
-const INTRO = `<p class="settings-hint">On this phone, when someone logs a job with you, a mentee’s
-  debrief waits for you to confirm, or someone says a job wasn’t theirs. It says who, never what the
+const INTRO = `<p class="settings-hint">On this phone, when someone logs a job or a debrief with
+  you, or says a job wasn’t theirs. It says who, never what the
   job was.</p>`;
 let lastMessage = '';
 let busy = '';

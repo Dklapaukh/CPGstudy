@@ -71,6 +71,7 @@ import {
   debriefFailure,
   debriefTooLong,
   skipDebriefPatient,
+  forgetLateDebrief,
   resyncDebriefsSoon,
 } from './debriefState.js';
 import { debriefAddress } from './debriefLog.js';
@@ -888,13 +889,19 @@ export const skillsClickActions = {
     if (entry && entry.debrief) openEntryDebrief(entry);
     else if (entry) {
       openInPlaceOfDraft(() => {
-        if (editEntry(entry.entryId)) goTo(SKILL_LOG_HASH, renderSkillForm);
+        if (!editEntry(entry.entryId)) return;
+        forgetLateDebrief(entry.entryId);
+        goTo(SKILL_LOG_HASH, renderSkillForm);
       });
     }
   },
   // The Skills home's ask for patient details from a debrief (SK-AK).
   'skills-debrief-skip': changeTracker((button) => {
     skipDebriefPatient(button.dataset.entry);
+  }),
+  // A debrief that arrived after its mentoring link was removed: OK, they know (SK-CH).
+  'skills-late-ok': changeTracker((button) => {
+    forgetLateDebrief(button.dataset.entry);
   }),
   'skills-filter': changeTable((button) => {
     state.skillsFilter = button.dataset.type;

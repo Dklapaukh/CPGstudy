@@ -60,11 +60,13 @@ const items = [
     updated_by: DANA,
   },
 ];
+const LATE_ITEM = structuredClone(items[0]);
 let isReplyLost = false; // the item is saved, but the phone never hears so
 const itemRequests = [];
 const shareRequests = []; // share_job calls: none for a debrief with a mentor
 const learnRequests = []; // add_to_learn calls (AC-H)
 const links = [{ person: DANA, name: 'Dana', relation: 'mentor' }];
+const keptDebriefs = []; // kept_debriefs rows: debriefs whose link has gone (SK-BY)
 const accounts = fakeAccountDatabase([KIM]);
 accounts.rowsOf(KIM.userId).seed = { s: 'i', n: '', t: 1 }; // an account already set up
 
@@ -79,6 +81,10 @@ function answer(path, options) {
     links.splice(0, links.length, ...links.filter(({ person }) => person !== DANA));
     items.splice(0, items.length, ...items.filter((item) => item.mentor_id !== DANA));
     return reply(204, null);
+  }
+  if (path.startsWith('rest/v1/kept_debriefs')) {
+    if (method === 'DELETE') keptDebriefs.splice(0);
+    return reply(200, /offset=[1-9]/.test(path) ? [] : [...keptDebriefs]);
   }
   if (path.startsWith('rest/v1/rpc/crew_people')) {
     return reply(200, [{ person: DANA, name: 'Dana' }]);
@@ -430,4 +436,41 @@ test('removing the mentor deletes the debriefs, but the jobs stay whole in Skill
   await tap($('[data-action="skills-save"]'), 60);
   await tap($('[data-action="skills-saved-done"]'), 60);
   assert.deepEqual(shareRequests, [], 'never offered to Dana again');
+});
+
+test('a debrief that arrives after the link was removed says so, with a dot, until Open or OK (SK-CH)', async () => {
+  const { syncDebriefs, lateDebriefs } = await import('../src/debriefState.js');
+  const lateRow = (item_id, writer) => ({
+    item_id,
+    other_name: 'Dana',
+    item: {
+      ...structuredClone(LATE_ITEM),
+      id: item_id,
+      created_by: writer,
+    },
+  });
+  const ids = ['1', '2', '3'].map((digit) => `${digit}f1b2c3d-1111-4222-8333-444455556666`);
+  keptDebriefs.push(lateRow(ids[0], DANA), lateRow(ids[1], DANA), lateRow(ids[2], KIM.userId));
+  location.hash = 'activities';
+  await sleep(40);
+  const { redrawAfterDebriefs } = await import('../src/navigation.js');
+  await syncDebriefs(redrawAfterDebriefs, true);
+  assert.match($('.tab-bar a[href="#skills"]').textContent, /\(new\)/, 'the tab has its dot');
+  location.hash = 'skills';
+  await sleep(40);
+  const cards = () =>
+    $$('.skills-debrief-ask').filter((card) => /was removed/.test(card.textContent));
+  assert.equal(cards().length, 2, 'not for one Kim wrote herself');
+  assert.match(
+    cards()[0].textContent.replace(/\s+/g, ' '),
+    /^Dana logged a debrief with you before your mentoring link was removed\. It’s in your entries\. ?Open ?OK$/,
+  );
+  await syncDebriefs(redrawAfterDebriefs, true); // the database lets go of them; the message stays
+  assert.equal(cards().length, 2);
+  const [first, second] = lateDebriefs().map(({ entryId }) => entryId);
+  await tap($(`[data-action="skills-late-ok"][data-entry="${first}"]`), 40);
+  assert.equal(cards().length, 1);
+  await tap($(`.skills-debrief-ask [data-action="skills-edit"][data-entry="${second}"]`), 60);
+  assert.equal($('.skills-form__title').textContent, 'Edit entry · Job');
+  assert.deepEqual(lateDebriefs(), [], 'opened, so not said again');
 });

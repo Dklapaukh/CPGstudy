@@ -411,3 +411,6 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-BY (owner, 25 Dec 2026, yes to the database change): a debrief reaches the other person's Skills even when the link was
   removed before their phone read it. The database keeps it for them (`kept_debriefs`), a year at most, and forgets it once
   their app has it. Ends the gap SK-BU named.
+- SK-CH (owner, 26 Dec 2026, option A): such a debrief says so on Skills, with a dot: "Test1 logged a debrief with you before your
+  mentoring link was removed. It's in your entries.", with Open and OK. Claude: only for one the other person wrote; either button
+  ends it, as does opening the entry any other way; kept on the phone that received it.
