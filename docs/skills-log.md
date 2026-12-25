@@ -313,8 +313,6 @@ sections folded, with a count; a search, Learn next and the current choice's sec
 
 - The skills list, nudge periods and suggested targets on the reworked editor page (8.5 item 7);
   practice targets possibly set by a manager later (SK-Z).
-- Phone notifications when someone logs a job or a debrief with you (feature 41): built, being tried on the preview
-  (plan 8.4 item 64).
 - Possible later: a push reminder when a practice target falls due (needs the reminder sender
   changed); certificate photos (would need storage, SEC-F).
 
