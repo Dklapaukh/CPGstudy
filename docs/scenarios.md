@@ -143,7 +143,7 @@ if asked" facts are Claude's drafts for editors to check. From the review, for t
 `remutaka-motorbike` gained a hidden chest injury; Colonial Knob replaced Ōtaki Forks with no
 helicopter.
 
-Not yet reviewed by editors (Claude's drafts, 26 Nov; plan 8.4 item 8): ICP `missed-dialysis`,
+Claude's drafts of 26 Nov, looked at by the owner and fine, with no label (26 Dec 2026): ICP `missed-dialysis`,
 `missed-her-steroids`, `queen-elizabeth-park-fall`; Paramedic and ICP `indigestion-johnsonville`;
 Paramedic `satay-at-the-takeaway`, `breathless-upper-hutt`, `through-the-glass-door`,
 `blocked-catheter`, `wrist-and-a-fever`.

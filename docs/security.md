@@ -38,8 +38,9 @@ them out of search results. Sign-in and row level security (RLS) in Supabase are
 
 - [ ] Staff details are personal information under the NZ Privacy Act 2020: collect only what
       is needed, and agree with the service what goes in.
-- [ ] Pro plan for daily backups once people rely on it (the owner's choice, F4).
-- [ ] Know who to tell, and how, if data gets out.
+- [ ] A private copy of the database each week, and one practice restore (owner, 26 Dec 2026, F4; plan 8.9). No Pro plan for now.
+- [ ] The employer's agreement on patient details (plan 8.4 item 74).
+- [ ] Know who to tell, and how, if data gets out (plan 8.4 item 75).
 
 ## Keeping the accounts locked
 
