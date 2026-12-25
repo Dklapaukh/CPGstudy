@@ -1,7 +1,7 @@
 # How the activities differ
 
 The check of 25 Dec 2026 (feature 46), on `dev` in Chrome at 390 x 844; not on a real phone. "Down" is pixels from the top of
-the screen. Nothing changes until the owner has answered plan 8.3. Remove each line once it is settled.
+the screen. The owner's answers are NV-X to NV-Z in `docs/navigation.md`. Remove each line once it is settled.
 
 1. **Next moves.** Guideline quiz ordering: 847 to 2150 down, off screen in 7 of 7 rounds; its choices 567 to 672. Medicine
    test 524 to 700. Draw up the dose 445 to 498.

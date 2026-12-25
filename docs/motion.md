@@ -149,3 +149,5 @@ whole guideline or medicine, never a shortened one (UX-A, in `guideline-quiz.md`
   hop and count-up above, played once when the screen first shows; never during a session.
 - MO-K (plan 14 item 20, not asked: no real choice): dropdowns styled as above, keeping the
   phone's own picker, which is quickest on a phone.
+- MO-L (feature 43, owner, 25 Dec 2026): "one shared listener for tapped text boxes in src/aboveKeyboard.js, leaving out searches,
+  sign-in boxes and dates, and lift the guideline comment panel above the keyboard".

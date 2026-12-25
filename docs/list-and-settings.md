@@ -259,3 +259,6 @@ UX review Phase 4 (items 9 to 11), owner, 13 Dec 2026:
 - SR-H (owner, 22 Dec 2026): "Revisit after Done" was unclear, so it is "Bring back Done
   guidelines" with "Move a Done guideline back to To revisit after"; Roster is in the Account
   section; Practice targets are in Study (SK-AW).
+- SR-I (feature 45, owner, 25 Dec 2026, "1a", from three pictures): the cog in every activity opens "a sheet from the bottom with text
+  size, theme, font and only the study settings that activity uses; a change of ATP applies from the next round". Rejected: a small
+  panel under the cog; the full Settings screen.

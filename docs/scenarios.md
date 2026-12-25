@@ -186,3 +186,5 @@ page; tap-editing a new scenario's treatment and later vitals.
   no streak day, no Learn next, no level. Ticked guidelines are kept with the run but are not
   added to the mentee's Learn next. If the mentee saves their own run of the same scenario while
   offline at the same moment, the later save wins (rare).
+- SC-Z (feature 44, owner, 25 Dec 2026, "2a"): the screen stays awake "while a scenario or its debrief is open, until 30 minutes
+  without a touch". Rejected: as long as it is open; only after tapping "Keep screen on".

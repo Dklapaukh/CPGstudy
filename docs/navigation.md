@@ -126,3 +126,9 @@ Owner, 23 Dec 2026:
   leave at once; Back on the Medicines quiz's finish screen leaves it.
 - NV-U (owner's phone tests, 25 Dec 2026: "you should have to hit end quiz"): once "End now?" shows, pressing Back again, at the top or the
   phone's, leaves it asking; only its End ends the round. Replaces "pressing again ends it" for Back in all four rounds that ask.
+  Owner, 25 Dec 2026, from `docs/activity-differences.md` (feature 46):
+
+- NV-X (items 1 to 4, "3a"): Next and End sit in one bar fixed at the foot of every activity; pictures first. Rejected: only colour Next and
+  move End away from it; leave them.
+- NV-Y (item 7, "4b"): on a finish screen the top link and the phone's Back both go to the start screen. Rejected: both go to Activities.
+- NV-Z (items 5, 6, 9, 11, "5a"): all of the small fixes are made.
