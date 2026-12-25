@@ -1033,6 +1033,12 @@ a.quiz-link--bottom {
   font: inherit;
   text-align: left;
   cursor: pointer;
+  /* Only the switch itself answers a tap: no blue flash from the phone, no text picked out. */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.settings-switch:not(:disabled):active {
+  transform: none; /* nor the shrink other buttons have */
 }
 .settings-switch + .settings-switch {
   border-top: 1px solid var(--colour-line);

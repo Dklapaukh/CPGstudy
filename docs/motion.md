@@ -25,7 +25,7 @@ change is also said in words or shown by a lasting state.
 ## Press feedback
 
 Buttons, activity, scenario and Learn next rows, the Settings and streak buttons, the tabs, quiz
-links and rating pills shrink to 0.97 while held. A class that sets its own `transition` must
+links and rating pills shrink to 0.97 while held; the notification switches do not, as the switch moves (SR-M). A class that sets its own `transition` must
 include `transform` in it, or it loses the press.
 
 ## While learning (owner, 8 Dec 2026)

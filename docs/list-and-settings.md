@@ -284,6 +284,7 @@ UX review Phase 4 (items 9 to 11), owner, 13 Dec 2026:
   the toggle move slowly or pulse". Now, as phones do (switches act at once; Apple shows progress only after "a moment or two"): the
   switch slides over 250 ms as it is tapped and saves behind that (`src/views/settingsSwitch.js`). Claude: the knob pulses only when saving
   takes over half a second; it slides back, with a message, if that fails; others can be moved meanwhile and are saved in turn.
+  The owner, the same day: the row's blue flash "makes it look like a selection error", so a tap moves only the switch: no flash, no shrink.
 - TL-A (owner, 26 Dec 2026): "at 100 character to go a countdown of characters left starts". Claude: not in boxes of 100 characters
   or fewer, where it would show from the first letter; the count is not read out by screen readers at every letter, only "full" is.
   The boxes for writing a scenario have no `maxlength` (they are checked as a whole), so they have no countdown.

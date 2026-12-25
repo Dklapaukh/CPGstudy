@@ -6,7 +6,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 ## Unreleased
 
 - 2026-12-26: The notification switches slide as they are tapped and save behind that; the knob pulses only when saving is slow, and goes
-  back if it fails (SR-M).
+  back if it fails. A tap moves only the switch, with no blue flash on the row (SR-M).
 - 2026-12-26: Settings fits one screen: four rows open their own screens, and each kind of notification has its own switch (feature 49, SR-L,
   NT-D). Skills to keep up and clearing patient details are on the Skill tracker. Needs a database change at the release (plan 13).
 - 2026-12-26: Guidelines: the section list lines up with the text in the cards above, and the rat sits on the background like the cog.
