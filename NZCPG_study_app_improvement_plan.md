@@ -168,8 +168,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     (c) Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
     home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
     `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
-- **64.** Shared jobs, kept debriefs and notifications are on the preview, with your two test accounts (26 Dec 2026). Left: (a) the two notification
-    keys on `CPG-study-test` (8.5 item 8 (d)); (b) try a shared job, a kept debrief and one notification, and tell Claude how each went.
+- **64.** Shared jobs, kept debriefs and notifications are on the preview, with your two test accounts (26 Dec 2026). Both notification
+    keys are in. Left: try a shared job, a kept debrief and one notification, and tell Claude how each went.
     Do not run the two files in `supabase/changes/` on `cpg-study-app` until Claude says the test has passed.
 - **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
@@ -292,8 +292,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
    (b) done 26 Dec 2026: the published preview uses it (`docs/supabase.md`);
    (c) done 26 Dec 2026: the owner's two accounts, by email and password (no Google there); editors' changes do not show there;
    (d) done 26 Dec 2026: both files in `supabase/changes/` are run there (the second with the test
-   project's address) and tried with made-up people, and `job-notices` is deployed. Left: its two keys, the `VAPID_PRIVATE_KEY` secret and
-   `reminder_secret_key` in Vault, without which only the notifications don't arrive;
+   project's address) and tried with made-up people, and `job-notices` is deployed. Its two keys are in: a `VAPID_PRIVATE_KEY`
+   of its own and `reminder_secret_key`. `take_notices` was corrected there and in the second file (a delete without a "where");
    (e) done 26 Dec 2026: the branch `linked-jobs` is merged into `dev`. Left: the owner tries shared jobs, kept debriefs and one notification on the preview;
    (f) with the owner's yes, both files are run unchanged on the live database and `job-notices` is deployed there, then the release.
    Until (f), nothing goes from `dev` to `main`.

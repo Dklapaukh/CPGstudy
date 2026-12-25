@@ -1293,7 +1293,8 @@ create trigger notice_of_debrief after insert or update on public.mentoring_item
 create or replace function public.take_notices()
 returns table (kind text, from_name text, endpoint text, p256dh text, auth text)
 language sql security definer set search_path = '' as $$
-  with taken as (delete from public.push_notices n returning n.*)
+  -- Supabase refuses a delete without a "where" from the API, so this one names every row.
+  with taken as (delete from public.push_notices n where n.id is not null returning n.*)
   select t.kind, t.from_name, p.endpoint, p.p256dh, p.auth
   from taken t join public.notice_phones p on p.user_id = t.to_id
   where t.created_at > now() - interval '1 day'

@@ -129,3 +129,13 @@ test('the phone shows it, and a tap opens Skills; the reminder still opens Activ
   await Promise.all(waits);
   assert.deepEqual(opened, ['https://app.test/#skills', 'https://app.test/#activities']);
 });
+
+// Supabase refuses these from the API ("DELETE requires a WHERE clause"); other databases do not, so
+// `npm run check:schema` can't see it.
+test('every delete and update in the database file says which rows', () => {
+  const sql = readFileSync('supabase/schema.sql', 'utf8').replace(/--.*/g, '');
+  const statements = sql.match(/\b(?:delete from|update) (?:public|auth)\.[^;]*/g);
+  assert.ok(statements.length > 10);
+  const whole = statements.filter((text) => !/\bwhere\b/.test(text.split(/\breturning\b/)[0]));
+  assert.deepEqual(whole, []);
+});
