@@ -43,7 +43,8 @@ Number 14, "A clear next step and a good ending", was skipped by the owner; the 
 - [ ] Taps respond within 200 ms (INP).
 - [ ] The layout shift score is 0.1 or less (CLS).
 - [ ] Tap areas are at least 44 px, and 48 px where there is room (WCAG 2.5.8 asks for only 24).
-- [ ] Everything that can be dragged also works by buttons (WCAG 2.5.7).
+- [ ] Everything that can be dragged also works by buttons (WCAG 2.5.7). Where moving is the point, as in pushing up the
+      land, no buttons need show beside it: a setting that swaps to them is enough (owner, 25 Dec 2026).
 
 ## Decisions these do not change
 

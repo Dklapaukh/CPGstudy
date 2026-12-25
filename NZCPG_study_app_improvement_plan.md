@@ -98,7 +98,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 39   | New name, "Up to Scratch", and logo | `logo` | Live |
 | 40   | Get the app | `get-the-app` | Live |
 | 41   | Notifications about shared jobs and debriefs | `notifications`, on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
-| 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Built on `dev` 25 Dec 2026, waiting for the owner on the preview (8.4 item 68) |
+| 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Built on `dev`, accepted by the owner 25 Dec 2026, waiting for "release" |
 | 43   | Every text box clear of the keyboard: `typeIn` (`src/aboveKeyboard.js`), now used only by the skills log | | Not started |
 | 44   | The screen stays awake during a verbal scenario | | Not started |
 | 45   | The same settings cog in every activity, sharing its values with Settings | | Not started; 2 or 3 pictures for the owner first |
@@ -153,12 +153,9 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Where the UX checklist's targets clash with a decision (nothing changes until the owner answers; Claude's pick first):
+Where a UX checklist target clashes with a decision (nothing changes until the owner answers; Claude's pick first):
 
-2. **Pushing up the land has no buttons in view** (Medicines quiz; DD-J, DD-K): its buttons show only for the keyboard and
-   screen readers, and Settings › Study › Answer by: Tapping swaps the land for buttons. (a) Leave it: the setting is the button
-   way; (b) always show small buttons under the land as well.
-3. **Typing boxes in the log form can be 40 px high**, not 44 (SK-CD). (a) Leave them as an exception; (b) make them 44 px.
+2. **Typing boxes in the log form can be 40 px high**, not 44 (SK-CD). (a) Leave them as an exception; (b) make them 44 px.
 
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
@@ -169,11 +166,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **68.** On the preview (https://preview.uptoscratch.org.nz), signed in, on your phone (feature 42): (a) Activities ›
-  Medicine test › Start test, answer two questions, close the app fully and open it again: the Medicine test row
-  says "Carry on: question …"; tap it, then Carry on, and your answers and score are there. (b) Tap Back: it asks "Keep
-  this test for later?"; try each button. (c) With a Guideline quiz waiting, open another guideline and tap Quiz this
-  guideline: it asks first. Send notes, or say "unfinished rounds are fine".
 - **56.** **Due now, before the repo goes private** (that switches the old address off): tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
     down any patient details you logged on the preview, as they stay on the old address.
 - **52.** The address (uptoscratch.org.nz, 24 Dec 2026). **Due now**, after item 56:
@@ -390,7 +382,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 25 Dec 2026:** the log form's new look and "Entry saved" (SK-BV, SK-CA to SK-CF), Memorable quotes (SK-BW, SK-BZ),
   the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
   live app.
-- **On `dev`, waiting for the owner on the preview:** unfinished rounds (feature 42, 8.4 item 68).
+- **On `dev`, waiting for "release":** unfinished rounds (feature 42), accepted by the owner 25 Dec 2026.
 - **On the branch `linked-jobs`:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
   SK-BY) and job notifications (feature 41), built and tested. Its database change is tried on the test database first (8.5 item 8).
 
@@ -427,4 +419,4 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
 
-Open owner questions: 8.3 (feature 37, and two on the UX targets).
+Open owner questions: 8.3 (feature 37, and one on the UX targets).
