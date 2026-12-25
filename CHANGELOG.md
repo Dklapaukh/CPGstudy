@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The phone's screen stays awake while a verbal scenario or its Finish form is open, until 30 minutes without a touch
+  (feature 44, SC-Z).
 - 2026-12-25: Any box you write in slides up if the phone's keyboard covers it, and the guideline comment panel sits above the
   keyboard (feature 43, MO-L).
 - 2026-12-25: Notes only: the owner's answers for features 43 to 47 recorded (MO-L, MO-M, SC-Z, SR-I, NV-X to NV-Z), and the plan updated.

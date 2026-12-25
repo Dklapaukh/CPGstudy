@@ -75,6 +75,11 @@ level (or a note that the level is done), Run it again (the same scenario from t
 All scenarios, or Activities home. It shows once,
 straight after the save; opening the scenario again shows Finish.
 
+**The screen stays awake** (SC-Z, `src/screenAwake.js`) while a scenario or its Finish form is open, until 30 minutes after the last
+touch, key or scroll; the next touch keeps it awake again. The phone ends it whenever the app is hidden, so it is asked for again on
+coming back. A phone that refuses (low battery, an iPhone older than iOS 16.4, or 18.4 for the installed app) sleeps as usual, with no
+message. Nothing on the screen shows it.
+
 ## Reviewing scenarios (editors)
 
 So later scenarios can be written better (decision 24 Nov 2026), editors grade each scenario on
@@ -187,4 +192,5 @@ page; tap-editing a new scenario's treatment and later vitals.
   added to the mentee's Learn next. If the mentee saves their own run of the same scenario while
   offline at the same moment, the later save wins (rare).
 - SC-Z (feature 44, owner, 25 Dec 2026, "2a"): the screen stays awake "while a scenario or its debrief is open, until 30 minutes
-  without a touch". Rejected: as long as it is open; only after tapping "Keep screen on".
+  without a touch". Rejected: as long as it is open; only after tapping "Keep screen on". Claude: the list, Write your own, What next?
+  and a guideline opened from the scenario do not count, so there the phone sleeps as usual; opening the scenario counts as a touch.

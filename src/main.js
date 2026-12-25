@@ -35,6 +35,7 @@ import { guidelineOfDayNumber } from './guidelineOfDay.js';
 import { keepFocus } from './keepFocus.js';
 import { warnWhenBoxIsFull } from './textLimit.js';
 import { keepBoxesAboveKeyboard } from './aboveKeyboard.js';
+import { keepScreenAwake } from './screenAwake.js';
 import { listenForPasswordToggles } from './passwordField.js';
 import { startWithSupabase } from './accountEvents.js';
 import { loadMentorsOnce } from './mentorEvents.js';
@@ -87,6 +88,7 @@ function startApp() {
   listenForPasswordToggles();
   warnWhenBoxIsFull(document);
   keepBoxesAboveKeyboard();
+  keepScreenAwake(document.getElementById('app'));
   keepFocus(document.getElementById('app'), document.getElementById('announcer'));
 
   document.addEventListener('visibilitychange', () => {

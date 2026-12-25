@@ -100,7 +100,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 41   | Notifications about shared jobs and debriefs | `notifications`, on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
 | 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Built on `dev`, accepted by the owner 25 Dec 2026, waiting for "release" |
 | 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | Built on `dev`, waiting for the owner on the preview |
-| 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Decided, second |
+| 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Built on `dev`, waiting for the owner on the preview |
 | 45   | The same settings cog in every activity, sharing its values with Settings | `list-and-settings` (SR-I) | Decided, third: a sheet from the bottom |
 | 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-Z) | Decided, fourth, with the push's vibration (MO-M) |
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | | Decided (owner, 25 Dec 2026, "7a"): built last, once 43 to 46 are done |
@@ -158,7 +158,7 @@ Later, no answer needed yet: a more compact Settings, and a better layout for Do
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 70.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 71.
 
 **Due now**
 
@@ -205,6 +205,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **69.** On the preview, on your phone (feature 43, MO-L): (a) open a guideline, tap Add a note, then the box: it stays above the
     keyboard. (b) Tap a point, then its 💬: the whole comment panel, with Save, is above the keyboard. (c) Mentoring: any form's box.
     (d) Skills › + Log a Job, + Team lesson at the very end: is the box fully in sight? Say which phone it was.
+- **70.** On the preview, on your phone (feature 44, SC-Z): (a) Activities › Verbal scenarios, open one, and put the phone down for
+    longer than it usually takes to go dark (not in Low Power Mode): the screen stays on. (b) The same with Finish scenario open. (c) Go
+    back to Activities and put it down again: it goes dark as usual. Say which phone it was.
 - **36.** On the live app, on a phone (SK-AU): (b) + Log › Choose skills and techniques: no icons; search "valsalva"; open Birth and newborn
     and Medical and assessment and check the names read as your crews would say them. (c) Run Birth
     in the bathroom, Finish, save, "Log it in Skills": no dystocia, breech or cord prolapse filled

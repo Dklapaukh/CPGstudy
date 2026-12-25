@@ -206,6 +206,7 @@
     "src/views/skillsHomeView.js",
     "src/sharedJobs.js",
     "src/sharedJobsState.js",
+    "src/screenAwake.js",
     "src/screenTrail.js",
     "src/skillPeople.js",
     "icons/icon-192.png",

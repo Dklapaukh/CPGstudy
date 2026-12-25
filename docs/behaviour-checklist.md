@@ -143,6 +143,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   rating row per competency (six); Save the run gives the score, adds ticked guidelines to
   Learn next and shows the debrief; the list shows the run, its score and the progress
   table.
+- The screen stays awake while a scenario or its Finish form is open, until 30 minutes without a touch, and sleeps as usual everywhere
+  else (SC-Z, `tests/screenAwake.test.js`). By hand on a phone: an iPhone and an Android.
 - Streak: the first finished activity of the day (any quiz, or a scenario run) shows the
   celebration and lights the rat; later ones do not; Settings > Data shows the streak, study
   days and stats (`tests/streak.test.js` for the sums).
