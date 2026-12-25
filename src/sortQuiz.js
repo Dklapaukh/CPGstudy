@@ -245,6 +245,20 @@ export function randomSortRound(guideline, partners, count, random) {
 }
 
 /**
+ * A round of `count` starting with any guideline that can be played, each as likely as the next, or
+ * null when none can. Tries them in a random order and stops at the first, as working out every
+ * playable one first (sortableGuidelines) kept a tap on Start waiting (feature 47).
+ */
+export function anySortRound(guidelines, partnersOf, count, random) {
+  for (const guideline of shuffled(guidelines, random)) {
+    if (isMedicine(guideline)) continue;
+    const round = randomSortRound(guideline, partnersOf(guideline), count, random);
+    if (round) return round;
+  }
+  return null;
+}
+
+/**
  * The guidelines a round of `count` can start with: not medicines, and with at least one
  * playable choice of partners. `partnersOf(guideline)` gives its partners (sortPartners).
  */

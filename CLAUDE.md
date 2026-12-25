@@ -34,7 +34,7 @@
     with `ux-phase` (`.claude/skills/`): all design questions are asked at the start, in one
     message. The motion rules and the record of the finished UX plan are in `docs/motion.md`.
 - While building, run only the tests being worked on (`node --test tests/<name>.test.js`); the
-  full `npm run check` (about 100 s) once per push. If it takes far longer, find out why.
+  full `npm run check` (about 160 s) once per push. If it takes far longer, find out why.
 - Before each push: `npm run check` must pass (formatting, lint, tests; notes-only changes as above), and add an entry of at
   most two lines at the top of `CHANGELOG.md` (on `dev`, under the "Unreleased" heading).
 - Read only the top of `CHANGELOG.md` (the newest entries); older history is in git.

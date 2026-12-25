@@ -268,6 +268,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - The bar at the foot of a round (NV-X, `tests/roundBar.test.js`): the main button is in one place at every step of all five, greyed
   until it can be used; a second tap there skips no step; End is never where Next was. On a finish screen "‹ Medicine test" goes
   to the start screen, and Back from there to Activities (NV-Y). By hand: nothing at the foot of a page is out of reach.
+- In a real Chrome (feature 47, `tests/inChrome.test.js`): accessibility, tap areas, layout shift, tap speed and 320 px width, against the
+  targets in `docs/ux-principles.md`, which lists what is left to check by eye.
 - Unfinished rounds (feature 42, `docs/unfinished-rounds.md`, `tests/keptRounds.test.js`): each of the four kinds is kept from
   its first answer, comes back at the same question after a reload, waits after Keep for later, shows on its row in
   Activities, asks before a new one, and goes after 7 days or an update. By hand: close the app on a phone part way

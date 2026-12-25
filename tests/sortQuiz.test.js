@@ -15,6 +15,7 @@ import {
   sortableGuidelines,
   buildSortRound,
   randomSortRound,
+  anySortRound,
   sortScore,
   isMedicine,
   SORT_ITEMS_PER_SIDE,
@@ -142,4 +143,27 @@ test('version history entries are never pieces', () => {
     b: [heading('Additional information'), ['p', '11 September 2023 1.0.4 Update: changes', 0]],
   };
   assert.deepEqual(sortPieces(dated, [copd], FIRST), []);
+});
+
+test('anySortRound starts with any guideline that can be played, never a medicine, or is null', () => {
+  const lines = (name) =>
+    ['One', 'Two', 'Three'].flatMap((part) => [
+      heading(part),
+      bullet(`${part}: a line that only ${name} has in it.`),
+    ]);
+  const first = { id: '1', t: 'First guideline', b: lines('number one') };
+  const second = { id: '2', t: 'Second guideline', b: lines('number two') };
+  const tooShort = {
+    id: '3',
+    t: 'Third guideline',
+    b: [bullet('Only one line in the whole of it.')],
+  };
+  const medicine = { ...first, id: '4', sec: 'Medicines' };
+  const all = [tooShort, medicine, first, second];
+  const partnersOf = ({ id }) => (id === '2' ? [first] : [second]);
+  const starts = [0, 0.2, 0.4, 0.6, 0.8, 0.99].map(
+    (chance) => anySortRound(all, partnersOf, 2, () => chance).ids[0],
+  );
+  assert.deepEqual([...new Set(starts)].sort(), ['1', '2']);
+  assert.equal(anySortRound([tooShort, medicine], partnersOf, 2, FIRST), null);
 });

@@ -11,6 +11,7 @@ import { guidelines } from './guidelines.js';
 import { rankRelated } from './related.js';
 import { relatedLinks } from '../content/related.js';
 import {
+  anySortRound,
   randomSortRound,
   sortPartners,
   sortableGuidelines,
@@ -51,10 +52,9 @@ export function startSortQuiz(count, firstId = '', random = Math.random) {
   state.sortQuizCount = size;
   state.sortPicking = false; // a new round closes the first-guideline picker
   const chosen = guidelinesById.get(firstId);
-  const firsts = chosen ? [chosen] : sortStartGuidelines(size);
-  if (firsts.length === 0) return;
-  const first = firsts[Math.floor(random() * firsts.length)];
-  const round = randomSortRound(first, partnersOf(first), size, random);
+  const round = chosen
+    ? randomSortRound(chosen, partnersOf(chosen), size, random)
+    : anySortRound(guidelines, partnersOf, size, random);
   if (!round) return;
   state.sortQuiz = { ...round, placed: round.items.map(() => null), checked: false, score: 0 };
 }

@@ -46,11 +46,29 @@ Number 14, "A clear next step and a good ending", was skipped by the owner; the 
 - [ ] Everything that can be dragged also works by buttons (WCAG 2.5.7). Where moving is the point, as in pushing up the
       land, no buttons need show beside it: a setting that swaps to them is enough (owner, 25 Dec 2026).
 
+### What is tested, and what is checked by eye
+
+`npm run check` tests these on the demo in a real Chrome (`tests/inChrome.test.js`, feature 47). GitHub's computer has Chrome; on another
+without it they are skipped, with a message.
+
+- Every main screen and each activity (start, question, answered, settings sheet, End's question, finish), at 390 px: the WCAG 2.2 A and AA
+  rules that axe-core can judge, light and dark; and tap areas of at least 44 px, light only.
+- The same screens at 320 px with Large text: nothing scrolls sideways or is cut off at the edge (WCAG 1.4.10).
+- A whole round of each activity, the Medicines quiz by tapping and by moving: CLS of 0.1 or less, as Core Web Vitals counts it (without
+  shifts in the half second after a tap); the bar and its main button at one height, and End never where that button was.
+- Taps in those rounds: the usual one within 200 ms, and INP within 1000 ms, as other tests slow GitHub's computer. That is not a phone.
+
+Accepted exceptions are one list, `ACCEPTED` in that file, each with its decision's code; none is added without a decision.
+
+By eye: speed on a real phone, 48 px where there is room, dragging also by buttons, contrast over a picture or a gradient, screen
+readers, the rest of the signed-in app, the manager, editor and mentoring pages, and every principle without a number.
+
 ## Decisions these do not change
 
 A standard that clashes with a decision is put to the owner (plan 8.3), never changed quietly.
 
-- Typing boxes in the log form stay 40 px high, an exception to the 44 px target (SK-CD; owner, 25 Dec 2026, "6a").
+- Typing boxes in the log form stay 40 px high, an exception to the 44 px target (SK-CD; owner, 25 Dec 2026, "6a"). Claude: since SK-CE
+  the ones tested are 44 px or more, so the tests need no exception for them.
 - Vibration is rare: only where the owner has agreed to it, never everywhere (MO-M, `docs/motion.md`). So far that is one place: a
   light tick as a finger passes a line in the Medicines quiz's push.
 - No lists of recent items (SK-AN, SK-AY, `docs/skills-log-decisions.md`).

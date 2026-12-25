@@ -398,6 +398,7 @@ a.switch-button {
   margin: 1rem 0 0.6rem;
 }
 .filter-chip {
+  position: relative;
   border: 0;
   background: var(--colour-control);
   border-radius: 999px;
@@ -406,6 +407,12 @@ a.switch-button {
   font-weight: 500;
   cursor: pointer;
   min-height: 40px;
+}
+/* Looks 40 px high, and is tapped over 44 (3 px from inside its border). */
+.filter-chip::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
 }
 .filter-chip[aria-pressed='true'] {
   background: var(--colour-green);
@@ -1612,6 +1619,7 @@ details.section-group > summary .section-count {
   color: #fff;
   text-decoration: none;
   font-weight: 500;
+  min-height: 44px;
   padding: 0.9rem 0.8rem 0.2rem;
 }
 .guideline-header {
@@ -3335,7 +3343,7 @@ html:has(.round-bar) {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--colour-green);
+  color: var(--colour-accent-text);
   font-size: 0.85rem;
   text-decoration: underline;
   cursor: pointer;
@@ -6370,9 +6378,8 @@ div.today-study {
   cursor: pointer;
 }
 
-/* Back while a round is running does what End does (NV-T); as tall as the link it stands in for. */
+/* Back while a round is running does what End does (NV-T). */
 .back-link--running {
-  min-height: 44px;
   user-select: none;
 }
 

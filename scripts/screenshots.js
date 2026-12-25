@@ -1,7 +1,7 @@
 /*
  * Phone screenshots of the study app at 390 px wide, in light and dark (plan section 14), and
  * labelled Before/After pictures side by side for the owner's OK.
- * Depends on playwright-core and an installed Chrome (or CHROME_PATH); serves the files itself.
+ * Depends on localChrome.js, which serves the files and needs an installed Chrome (or CHROME_PATH).
  *
  *   node scripts/screenshots.js shoot <outDir> [--root <dir>] [--full] [--query <q>] [name=hash[!click][@scroll]...]
  *   node scripts/screenshots.js compare <beforeDir> <afterDir> <outDir> [before:after...]
@@ -12,50 +12,17 @@
  * `--query` opens the app with that query string, such as skills-look=slate.
  * `compare` pairs files of the same name (or the given before:after names) into one picture.
  */
-import { createServer } from 'node:http';
 import { readFile, mkdir, readdir } from 'node:fs/promises';
-import { join, extname, resolve } from 'node:path';
-import { chromium } from 'playwright-core';
+import { join, resolve } from 'node:path';
+import { serveFolder, launchChrome, newPhone } from './localChrome.js';
 import { THEME_STORAGE_KEY } from '../src/constants.js';
 
 const PHONE = { width: 390, height: 844 };
 const PIXEL_RATIO = 2;
 const SETTLE_MS = 400; // lets fonts fall back and the first drawing finish
 const THEMES = ['light', 'dark'];
-const CONTENT_TYPES = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-};
 // The shots used when none are named: the screens the navigation work touches.
 const DEFAULT_SHOTS = ['home=', 'guideline=1.1', 'medicines-quiz=quiz', 'settings=settings'];
-
-/** Serves the files under `root` on a free local port; returns { server, origin }. */
-async function serveFolder(root) {
-  const server = createServer(async (request, response) => {
-    const path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
-    const file = join(root, path.endsWith('/') ? `${path}index.html` : path);
-    if (!file.startsWith(root)) return response.writeHead(403).end();
-    try {
-      const body = await readFile(file);
-      response.writeHead(200, { 'Content-Type': CONTENT_TYPES[extname(file)] || 'text/plain' });
-      response.end(body);
-    } catch {
-      response.writeHead(404).end(); // a missing file is shown as a failed load in the picture
-    }
-  });
-  await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  return { server, origin: `http://127.0.0.1:${server.address().port}` };
-}
-
-/** Starts Chrome: CHROME_PATH if set, otherwise the installed Chrome. */
-const launchChrome = () =>
-  process.env.CHROME_PATH
-    ? chromium.launch({ executablePath: process.env.CHROME_PATH })
-    : chromium.launch({ channel: 'chrome' });
 
 /** Turns "name=hash!click@scroll" into { name, hash, click, scroll } (both selectors optional). */
 function parseShot(text) {
@@ -72,9 +39,7 @@ function parseShot(text) {
 
 /** Takes one shot in one theme on a fresh phone (so every shot starts on the first visit). */
 async function takeShot(browser, origin, shot, theme, outDir, fullPage, query = '') {
-  const context = await browser.newContext({ viewport: PHONE, deviceScaleFactor: PIXEL_RATIO });
-  // Only the local server is reached: fonts and Supabase stay offline, the same for both sides.
-  await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+  const context = await newPhone(browser, { viewport: PHONE, deviceScaleFactor: PIXEL_RATIO });
   await context.addInitScript(
     ([key, value]) => localStorage.setItem(key, value),
     [THEME_STORAGE_KEY, theme],

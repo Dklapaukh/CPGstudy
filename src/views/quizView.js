@@ -258,8 +258,8 @@ function ratingButtonsHtml(card) {
   return RATING_BUTTONS.map(({ rating, label, hint }) => {
     const when = intervalText(preview[rating].interval);
     return `<button class="rating-button rating-button--${rating}" type="button"
-      data-action="quiz-rate" data-rating="${rating}" aria-label="${label}: ${hint}, next ${when}">
-      <span>${label}</span><span class="rating-interval">${when}</span></button>`;
+      data-action="quiz-rate" data-rating="${rating}" aria-label="${label}, ${when}: ${hint}">
+      <span>${label}</span> <span class="rating-interval">${when}</span></button>`;
   }).join('');
 }
 
@@ -272,8 +272,8 @@ function gotItButtonsHtml(card, sureness, practising) {
     const when = preview ? intervalText(preview[given].interval) : '';
     return `<button class="rating-button rating-button--${given}" type="button"
       data-action="${practising ? 'quiz-practice-answer' : 'quiz-rate'}" data-rating="${given}"
-      aria-label="${name}: ${hint}${when ? `, next ${when}` : ''}"><span>${name}</span>${
-        when ? `<span class="rating-interval">${when}</span>` : ''
+      aria-label="${name}${when ? `, ${when}` : ''}: ${hint}"><span>${name}</span>${
+        when ? ` <span class="rating-interval">${when}</span>` : ''
       }</button>`;
   };
   return (

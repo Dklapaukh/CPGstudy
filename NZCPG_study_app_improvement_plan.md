@@ -103,7 +103,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Built on `dev`, waiting for the owner on the preview |
 | 45   | The same settings cog in every activity, sharing its values with Settings | `list-and-settings` (SR-I) | Built on `dev`, waiting for the owner on the preview |
 | 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-Z), `motion` (MO-M) | Built on `dev`, waiting for the owner on the preview |
-| 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | | Decided (owner, 25 Dec 2026, "7a"): built last, once 43 to 46 are done |
+| 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Built on `dev` (owner, 25 Dec 2026, "7a"); nothing for the owner to check |
 
 ### 8.2 Decisions
 
@@ -152,6 +152,11 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
+
+More vibration (MO-M; Android only, asked 25 Dec 2026; Claude's pick is (b)):
+
+9. **Where else may the phone tick?** (a) Nowhere else; (b) Draw up the dose: one tick as the plunger passes each numbered line, the same
+   meaning as in the Medicines quiz; (c) that, and one tick when a card or piece is picked up to drag. Never for right or wrong answers.
 
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
@@ -323,6 +328,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
    From then on every release starts by running its database changes on the live one, with the owner's yes. The test database
    sleeps after a quiet week and has to be woken.
 
+9. **"Change guideline" in Pick the guideline** may open slowly the first time: it works out every guideline that can be played. Not
+   measured. Starting a round no longer does this (feature 47).
+
 Smaller releases: the owner prefers fewer, larger ones, so users see fewer changes; to be weighed per release.
 
 ### 8.6 New design direction (feature 37)
@@ -393,7 +401,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 25 Dec 2026:** the log form's new look and "Entry saved" (SK-BV, SK-CA to SK-CF), Memorable quotes (SK-BW, SK-BZ),
   the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
   live app.
-- **On `dev`, waiting for "release":** unfinished rounds (feature 42), accepted by the owner 25 Dec 2026.
+- **On `dev`, waiting for "release":** unfinished rounds (feature 42), accepted by the owner 25 Dec 2026; features 43 to 46, waiting for
+  the owner's checks on the preview (8.4 items 69 to 72); feature 47, the automatic tests.
 - **On the branch `linked-jobs`:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
   SK-BY) and job notifications (feature 41), built and tested. Its database change is tried on the test database first (8.5 item 8).
 
@@ -405,7 +414,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   sign-in again (SB-Q).
 - The test database: the owner makes it (8.4 item 64), then the `linked-jobs` change is tried there, and only then run on
   the live one (8.5 item 8).
-- Features 43 to 47 (8.1), in that order, each its own push to `dev`.
+- The owner's checks of features 43 to 46 (8.4 items 69 to 72), then "release".
 
 **Later, or waiting** (numbers kept).
 
@@ -430,4 +439,4 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
 
-Open owner questions: 8.3 (feature 37).
+Open owner questions: 8.3 (feature 37, and more vibration).

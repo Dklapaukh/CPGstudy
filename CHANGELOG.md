@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The checks test accessibility, tap areas, layout shift and tap speed in a real Chrome (feature 47). Faults found and fixed: blue links
+  too dark in dark mode, two small tap areas, button names for voice control, a slow start to Pick the guideline.
 - 2026-12-25: The five quizzes, tests and rounds work alike: Next, Check and the ratings stay in one bar at the foot, End is away from
   them, and the top link, words and tap sizes match (feature 46, NV-X to NV-Z).
 - 2026-12-25: Pushing up to answer gives one light tick as a finger passes a line, on Android only (MO-M).

@@ -39,7 +39,7 @@ const layoutClass = (quiz, block) =>
 
 /** "Change guideline ▾" in the first box: opens the guideline picker (item 22, PG-J). */
 const firstPickerHtml = () => `<button class="sort-change" type="button"
-    data-action="sort-change-open" aria-label="Choose a different first guideline">Change
+    data-action="sort-change-open" aria-label="Change guideline: choose a different first one">Change
     guideline <span aria-hidden="true">▾</span></button>`;
 
 /** The picker for the first guideline, in place of the round, with Cancel to go back to it. */
@@ -116,7 +116,7 @@ function targetHtml(guideline, side, canPlace, countText) {
     <span class="sort-target__name">${escapeHtml(guideline.t)}</span>`;
   if (!canPlace) return `<h2 class="sort-target">${name}</h2>`;
   return `<button class="sort-target sort-target--button" type="button" data-action="sort-place"
-    data-side="${side}" aria-label="Put it in CPG ${escapeHtml(guideline.n)} ${escapeHtml(
+    data-side="${side}" aria-label="Put it in CPG ${escapeHtml(guideline.n)}${countText} ${escapeHtml(
       guideline.t,
     )}">${name}</button>`;
 }

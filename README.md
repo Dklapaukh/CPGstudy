@@ -118,12 +118,12 @@ How each part works, one file each in `docs/`.
 | `scripts/guideline.js`, `scenario.js`, `lookupText.js`                    | `npm run guideline` / `npm run scenario`: print one guideline or scenario (with reviews) as text. |
 | `docs/`                                                                   | How each feature works, one file each (list above).                                               |
 | `.github/workflows/`                                                      | `checks.yml` (every push), `pdf-check.yml` and `edits-sync.yml` (daily).                          |
-| `tests/`                                                                  | `npm test`. Includes a simulated-browser run of the whole app.                                    |
+| `tests/`                                                                  | `npm test`. Includes runs of the whole app in a simulated browser and in Chrome.                  |
 
 ## Run, check and publish
 
 - Run locally: `npx serve .` (ES modules do not load from a file opened directly).
-- Check: `npm ci` once, then `npm run check` (formatting, lint, tests). GitHub runs it on
+- Check: `npm ci` once, then `npm run check` (formatting, lint, tests; some need Chrome, or `CHROME_PATH`, and are skipped without it). GitHub runs it on
   every push, except notes-only ones (.md files). `npm run audit` reports style-guide gaps (plan section 10); errors fail it.
 - Publish: work goes to the `dev` branch, published once its checks pass as the preview at
   <https://preview.uptoscratch.org.nz/> (own saved data on the phone, a "Preview" label). `main` is the live
