@@ -37,7 +37,7 @@
   8.6; `src/guidelineLine.js` finds the line, `src/views/lineSheet.js` draws it). Not after an
   ordering round, which shows the guideline's order.
 - Finishing a play saves its score as the most recent, and as the best if it is. Ending early
-  saves nothing. Starting a play shows both; the list row shows the most recent.
+  saves no score, but the play can be kept for later (`unfinished-rounds.md`). Starting a play shows both; the list row shows the most recent.
 
 ## Pick the guideline
 

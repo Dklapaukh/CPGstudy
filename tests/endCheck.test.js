@@ -10,6 +10,8 @@ import {
   medicineTestHasAnswers,
   sortQuizHasAnswers,
 } from '../src/endCheck.js';
+import { state } from '../src/state.js';
+import { endQuestionHtml } from '../src/views/endQuestion.js';
 
 test('a guideline quiz has answers once a round is marked or a choice picked, until finished', () => {
   const fresh = { index: 0, marked: null, picked: null, finished: false };
@@ -19,6 +21,9 @@ test('a guideline quiz has answers once a round is marked or a choice picked, un
   assert.equal(guidelineQuizHasAnswers({ ...fresh, index: 2 }), true);
   assert.equal(guidelineQuizHasAnswers({ ...fresh, index: 2, finished: true }), false);
   assert.equal(guidelineQuizHasAnswers(null), false);
+  assert.equal(guidelineQuizHasAnswers({ ...fresh, placed: [0, 1], discarded: [] }), false);
+  assert.equal(guidelineQuizHasAnswers({ ...fresh, placed: [1, 0], discarded: [] }), true);
+  assert.equal(guidelineQuizHasAnswers({ ...fresh, placed: [0], discarded: [1] }), true);
 });
 
 test('a Medicine test has answers once a question is checked, until finished', () => {
@@ -26,6 +31,7 @@ test('a Medicine test has answers once a question is checked, until finished', (
   assert.equal(medicineTestHasAnswers(fresh), false);
   assert.equal(medicineTestHasAnswers({ ...fresh, checked: true }), true);
   assert.equal(medicineTestHasAnswers({ ...fresh, index: 1 }), true);
+  assert.equal(medicineTestHasAnswers({ ...fresh, ticked: [2] }), true);
   assert.equal(medicineTestHasAnswers({ ...fresh, index: 5, finished: true }), false);
 });
 
@@ -53,4 +59,14 @@ test('dropping the question clears it from every round and skips missing ones', 
   dropEndQuestions(rounds);
   assert.equal(rounds[0].endAsked, false);
   assert.equal(rounds[2].endAsked, false);
+});
+
+test('End offers an account to keep the round; the demo, which keeps nothing, only warns', () => {
+  const html = () => endQuestionHtml('medicine-test', 'test-keep', '');
+  state.isAccount = true;
+  assert.match(html(), /Keep this test for later\?/);
+  assert.match(html(), /data-action="round-keep-for-later" data-round="medicine-test"/);
+  state.isAccount = false;
+  assert.match(html(), /End now\? This test won't be saved\./);
+  assert.doesNotMatch(html(), /round-keep-for-later/);
 });

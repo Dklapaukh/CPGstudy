@@ -19,6 +19,7 @@ import { levelsLabel } from '../practiceLevels.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
+import { carryOnHtml } from './carryOnView.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
 import { medicineTestHasAnswers } from '../endCheck.js';
@@ -46,7 +47,7 @@ function pickerHtml() {
         }>${escapeHtml(medicine.name + bestText(medicine.id))}</option>`,
     )
     .join('');
-  return `<p class="quiz-help">Test everything about one medicine at once: indications,
+  return `${carryOnHtml('medicine-test')}<p class="quiz-help">Test everything about one medicine at once: indications,
       contraindications, doses, cautions, adverse effects, onset, duration and how it works.
       The practice level is shared with the Medicines quiz. Your best score is kept for each
       medicine and level.</p>
@@ -231,7 +232,7 @@ function endButtonHtml(test) {
   const end = (text) =>
     place ? guidelineLinkHtml(place, 'quiz-end-button', text) : endButton(text);
   if (!test) return '';
-  if (test.endAsked) return endQuestionHtml('test', 'test-keep', end('End'));
+  if (test.endAsked) return endQuestionHtml('medicine-test', 'test-keep', end('End'));
   if (test.finished) return place ? '' : endButton('Choose another medicine');
   return place && !medicineTestHasAnswers(test) ? end('End test') : endButton('End test');
 }

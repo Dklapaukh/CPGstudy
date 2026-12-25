@@ -23,6 +23,7 @@ import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from '
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { guidelineQuizHasAnswers } from '../endCheck.js';
+import { carryOnHtml } from './carryOnView.js';
 import { lineSheetHtml } from './lineSheet.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
@@ -52,7 +53,7 @@ function pickerListHtml() {
 /** The guideline quiz start screen: help, the guideline picker and the start buttons. */
 function pickerHtml() {
   const played = quizzedGuidelines().filter((quizzed) => bestScore(quizzed.id)).length;
-  return `<p class="quiz-help">Put the actions at the top of a guideline in order, and put the
+  return `${carryOnHtml('guideline-quiz')}<p class="quiz-help">Put the actions at the top of a guideline in order, and put the
       cards that come from other guidelines in “Not in this guideline”. Then answer a few
       questions on its numbers and on what changes the treatment. Tap a guideline to start.</p>
     <button class="quiz-end-button" type="button" data-action="guideline-quiz-random">
@@ -189,7 +190,7 @@ function endButtonHtml(quiz) {
     `<button class="quiz-end-button" type="button" data-action="guideline-quiz-end">${text}</button>`;
   if (quiz.endAsked) {
     return endQuestionHtml(
-      'quiz',
+      'guideline-quiz',
       'guideline-quiz-keep',
       place ? endLink('End') : endButton('End'),
     );

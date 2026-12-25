@@ -34,6 +34,7 @@ import { renderSkills, renderSkillForm, dropShownMessage } from './views/skillsV
 import { skillsPageOf, isSkillsShowing } from './views/skillsHomeView.js';
 import { startDraft, forgetEmptiedPatients } from './skillsLogState.js';
 import { keepDrafts, restoreDrafts } from './keptDrafts.js';
+import { keepRounds, restoreRounds } from './keptRounds.js';
 import { askToKeepStorage, keepOnPhone, keptObject } from './phoneStorage.js';
 import { syncSkillChecks, openDebriefScreen, openEntrySaved } from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
@@ -85,6 +86,7 @@ import {
   SIGNUP_QUERY,
   SKILL_PATIENTS_KEY,
   DRAFTS_KEY,
+  ROUNDS_KEY,
   SHARED_OUTBOX_KEY,
   DECLINED_KEPT_KEY,
   CREW_TODAY_KEY,
@@ -335,6 +337,7 @@ function drawScreen() {
     window.scrollTo(0, state.listScrollY);
   }
   if (index < 0) handleQuizReturn(id);
+  keepRounds(); // after handleQuizReturn, which ends a round left for its guideline
   state.searchJump = null; // only the opening it was tapped for
 }
 
@@ -370,12 +373,13 @@ export function loadAccount(userId, name, entries) {
 
 /**
  * What this phone keeps for the open account, looked at when its tracker opens: half-written forms
- * come back (F11), patient details of deleted entries go (F10), and the phone is asked to
+ * and unfinished rounds come back (F11, feature 42), patient details of deleted entries go (F10), and the phone is asked to
  * protect it all (F12).
  */
 export function openPhoneData() {
   if (!state.isAccount) return;
   restoreDrafts();
+  restoreRounds();
   forgetEmptiedPatients();
   askToKeepStorage();
 }
@@ -442,6 +446,7 @@ export async function signOut(message) {
     unsentText = setUnsentAside() ? MESSAGES.UNSENT_KEPT : MESSAGES.UNSENT_LOST;
   }
   keepDrafts(); // half-written forms wait for the same account (F11)
+  keepRounds(); // and unfinished rounds (feature 42)
   // Only this tracker's own sign-in is ended: another account's belongs to another page.
   const session = savedAuthSession();
   if (state.isAccount && session && session.userId === state.trackerKey) signOutOfSupabase();
@@ -451,10 +456,11 @@ export async function signOut(message) {
 }
 
 // What this phone keeps by account, forgotten when the account is deleted (F23): patient details,
-// half-written forms, unsent sharing, edits set aside and the scenarios they wrote or ran.
+// half-written forms, unfinished rounds, unsent sharing, edits set aside and the scenarios they wrote or ran.
 const KEPT_BY_ACCOUNT = [
   SKILL_PATIENTS_KEY,
   DRAFTS_KEY,
+  ROUNDS_KEY,
   SHARED_OUTBOX_KEY,
   DECLINED_KEPT_KEY,
   CREW_TODAY_KEY,

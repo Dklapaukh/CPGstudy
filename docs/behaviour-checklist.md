@@ -257,6 +257,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   page, question box or comment panel first, and is End during a round, wherever it was started from, as is
   "‹ Back" at the top (NV-T, `tests/roundBack.test.js`): End's question is scrolled into view, Keep going returns to
   the same place, and a round opened from a guideline ends back on it.
+- Unfinished rounds (feature 42, `docs/unfinished-rounds.md`, `tests/keptRounds.test.js`): each of the four kinds is kept from
+  its first answer, comes back at the same question after a reload, waits after Keep for later, shows on its row in
+  Activities, asks before a new one, and goes after 7 days or an update. By hand: close the app on a phone part way
+  through a round, and open it again.
 - Focus and reading out (F18, `src/keepFocus.js`, `tests/keepFocus.test.js`): after a redraw the focus is on the
   same control, else on the result, the next question or the title; new results and messages are read out.
 - Settings › Account (F23, `tests/myAccount.test.js`): Change password needs the one now; Download my data gives one

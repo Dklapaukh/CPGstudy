@@ -645,6 +645,9 @@ export const REPEATED_TAP_ACTIONS = [
 // Half-written forms, by account, on this phone only (F11, keptDrafts.js).
 export const DRAFTS_KEY = `${KEY_PREFIX}cpg-half-written-v1`;
 export const KEEP_DRAFTS_AFTER_MS = 400;
+// Unfinished rounds, by account, on this phone only (feature 42, keptRounds.js), and for how long.
+export const ROUNDS_KEY = `${KEY_PREFIX}cpg-unfinished-rounds-v1`;
+export const KEEP_ROUND_FOR_MS = 7 * 24 * 60 * 60 * 1000;
 export const ENTRY_TYPE = { JOB: 'job', SCENARIO: 'scenario', SIMULATION: 'sim' };
 // The tracker's word and filter for each type (SK-J).
 export const ENTRY_TYPE_NAMES = {
@@ -775,6 +778,13 @@ export const UPDATE_NOW_QUESTION = {
   keepLabel: 'Finish first',
   goLabel: 'Update now',
 };
+// Asked before a new round takes the place of an unfinished one (feature 42, UF-C).
+export const unfinishedRoundQuestion = ({ title, placeText }) => ({
+  question: `You’re on ${placeText} in ${title}. Start a new one instead?`,
+  detail: 'Starting a new one throws that one away.',
+  keepLabel: 'Carry on',
+  goLabel: 'Start new',
+});
 // Asked before another entry takes the place of an unfinished one (T11).
 export const UNFINISHED_ENTRY_QUESTION = {
   question: 'You have an unfinished entry',

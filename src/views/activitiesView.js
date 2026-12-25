@@ -3,7 +3,7 @@
  * row (NV-B), then the Anonymised jobs links once their addresses are real (NV-C).
  * The Guideline of the day card takes Today's study's place until it is done (feature 33).
  * Drawn from the state. Depends on quizState.js, todayStudy.js, guidelines.js, logic.js,
- * guidelineOfDayCard.js, templates.js and tabBar.js.
+ * guidelineOfDayCard.js, carryOnView.js, templates.js and tabBar.js.
  */
 import { demoBannerHtml } from './demoBanner.js';
 import { currentStudyPlan } from '../quizState.js';
@@ -12,6 +12,7 @@ import { guidelineById } from '../guidelines.js';
 import { addressesAreReal, plural, escapeHtml } from '../logic.js';
 import { quizIconHtml } from './templates.js';
 import { guidelineOfDayHtml } from './guidelineOfDayCard.js';
+import { carryOnLine } from './carryOnView.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
 import {
   TAB,
@@ -49,7 +50,8 @@ function medicinesDetail() {
 
 /**
  * The quiz rows, grouped by family: medicines, then guidelines, then scenarios (NV-B, NV-Q).
- * A detail that is a function is worked out each time Activities is drawn.
+ * A detail that is a function is worked out each time Activities is drawn; `round` is the kind of
+ * round (roundKinds.js) that can wait there unfinished.
  */
 const QUIZ_ROWS = [
   {
@@ -61,6 +63,7 @@ const QUIZ_ROWS = [
   },
   {
     href: `#${MEDICINE_TEST_HASH}`,
+    round: 'medicine-test',
     icon: 'clipboard',
     name: 'Medicine test',
     detail: 'A whole medicine as multiple choice',
@@ -68,6 +71,7 @@ const QUIZ_ROWS = [
   },
   {
     href: `#${DRAW_UP_HASH}`,
+    round: 'draw-up',
     icon: 'syringe',
     name: 'Draw up the dose',
     detail: 'Pull a syringe to the right dose',
@@ -75,6 +79,7 @@ const QUIZ_ROWS = [
   },
   {
     href: `#${GUIDELINE_QUIZ_HASH}`,
+    round: 'guideline-quiz',
     icon: 'book',
     name: 'Guideline quiz',
     detail: 'Steps, numbers and decisions from one guideline',
@@ -82,6 +87,7 @@ const QUIZ_ROWS = [
   },
   {
     href: `#${SORT_QUIZ_HASH}`,
+    round: 'sort-quiz',
     icon: 'grid',
     name: 'Pick the guideline',
     detail: 'Sort points between related guidelines',
@@ -96,11 +102,12 @@ const QUIZ_ROWS = [
   },
 ];
 
-/** The quiz rows with today's details filled in. */
+/** The quiz rows with today's details filled in: an unfinished round comes first (feature 42). */
 const quizRows = () =>
-  QUIZ_ROWS.map((row) =>
-    typeof row.detail === 'function' ? { ...row, detail: row.detail() } : row,
-  );
+  QUIZ_ROWS.map(({ round, detail, ...row }) => ({
+    ...row,
+    detail: (round && carryOnLine(round)) || (typeof detail === 'function' ? detail() : detail),
+  }));
 
 /** The Anonymised jobs row and "Add a job" link, or nothing while either address is a placeholder. */
 function jobsHtml() {

@@ -2987,7 +2987,7 @@ td.table-cell--coloured {
   font-size: 0.95rem;
   cursor: pointer;
 }
-/* "End now?" in place of a round's End button (NV-M): Keep going is the filled, safe choice. */
+/* The question in place of a round's End button (NV-M): the filled choice loses nothing. */
 .end-question {
   scroll-margin: 1rem 0 calc(var(--line-strip, 0px) + 1rem); /* clear of the guideline's line */
   margin-top: 1.5rem;
@@ -3016,6 +3016,14 @@ td.table-cell--coloured {
   background: var(--colour-green);
   color: #fff;
   font-weight: 500;
+}
+/* Keep for later has a row to itself, above Keep going and End (feature 42). */
+.end-question__later {
+  grid-column: 1 / -1;
+}
+/* An unfinished round's Carry on, above everything else on its start screen (feature 42). */
+.carry-on {
+  margin-bottom: 1.5rem;
 }
 .quiz-setting {
   display: flex;

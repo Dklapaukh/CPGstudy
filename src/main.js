@@ -15,8 +15,9 @@ import { listenForFullPhone, isPhoneFull, tryKeepingAgain } from './phoneStorage
 import { ignoreSecondTaps } from './doubleTap.js';
 import { drawSaveWarning } from './saveWarning.js';
 import { keepDrafts } from './keptDrafts.js';
+import { keepRounds } from './keptRounds.js';
 import { setSyncHandlers, syncNow, updateSyncStatus } from './sync.js';
-import { attachEventListeners } from './events.js';
+import { attachEventListeners, holdReopenedRound } from './events.js';
 import {
   route,
   showLogin,
@@ -88,6 +89,7 @@ function startApp() {
 
   document.addEventListener('visibilitychange', () => {
     keepDrafts(); // the phone may close a hidden app without warning
+    keepRounds();
     if (document.hidden) return;
     redrawOnNewDay();
     syncNow();
@@ -100,6 +102,7 @@ function startApp() {
     }
   });
   window.addEventListener('pagehide', keepDrafts);
+  window.addEventListener('pagehide', keepRounds);
   window.addEventListener('pageshow', () => {
     syncNow();
     checkForUpdate();
@@ -166,6 +169,7 @@ function openFirstScreen() {
   if (state.screen === SCREEN.TRACKER) {
     openPhoneData();
     route();
+    holdReopenedRound(); // one the phone reloaded the app in the middle of (feature 42)
     syncNow();
     // Read the mentor links on every opening, not only at sign-in, so the Mentoring tab's dot
     // shows after a reload (feature 31).

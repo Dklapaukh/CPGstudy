@@ -117,6 +117,16 @@ export function openLayer(name, onBack) {
   keepTrail({ place: next, screens: [...screens.slice(0, next), LAYER_STEP] });
 }
 
+/**
+ * The phone reloaded the page on a layer's step, and what it showed is on again: the layer takes
+ * that step back, with no new one, so Back calls `onBack` as before.
+ */
+export function takeUpLayer(name, onBack) {
+  if (layers.length > 0) return;
+  layers.push({ name, onBack });
+  history.replaceState({ ...history.state, layer: layers.length }, '');
+}
+
 /** A layer was put away by the app itself: takes its history step away too. Resolves once done. */
 export async function closeLayer(name) {
   const index = layers.findIndex((layer) => layer.name === name);

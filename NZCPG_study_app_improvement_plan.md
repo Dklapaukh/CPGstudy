@@ -101,7 +101,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 | 39   | New name, "Up to Scratch" (study and skills for paramedics), and a new logo; the rest of the look stays (HO-D, HO-E), `docs/logo.md` | Both on `dev` 24 Dec 2026: the logo is the rat in sunnies, front on, in the streak rat's colours, and is not used inside the app (LG-A to LG-D); both go out with the release (8.4 item 57) |
 | 40   | "Get the app": one button installs the app from the website, a picture guide on iPhones, `docs/get-the-app.md` | Built on `dev` and checked by the owner 24 Dec 2026 (GA-A to GA-K), waiting for "release" |
 | 41   | Notifications on the phone about shared jobs and debriefs, `docs/notifications.md` on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
-| 42   | Resume an unfinished round: Guideline quiz, Medicine test, Pick the guideline and Draw up the dose, now in memory only (`src/state.js`); `src/keptDrafts.js` is the pattern | Started 25 Dec 2026: design questions asked (8.3) |
+| 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on, `docs/unfinished-rounds.md` | Built on `dev` 25 Dec 2026 (UF-A to UF-H), waiting for the owner on the preview (8.4 item 68) |
 | 43   | Every text box clear of the keyboard: `typeIn` (`src/aboveKeyboard.js`), now used only by the skills log | Not started |
 | 44   | The screen stays awake during a verbal scenario                 | Not started |
 | 45   | The same settings cog in every activity, sharing its values with Settings | Not started; 2 or 3 pictures for the owner first |
@@ -112,7 +112,7 @@ says "release") and the `content/guidelines.js` rule are in `CLAUDE.md`.
 Each feature's decisions are listed at the end of its doc (the skills log's in a file of their own), under the codes used in code
 comments: list and queue (L to S, R4, R8) in `list-and-settings.md`; PDF and updates (D, I, T to
 V, Y, R13) in `content-updates.md`; medicines quiz (E, Z1 to Z22, GM-A) in `medicines-quiz.md`;
-guideline quiz (Z12 to Z16, PG-) in `guideline-quiz.md`; MT- in `medicine-test.md`; DU- in `draw-up.md`; MV-, SC-G in
+guideline quiz (Z12 to Z16, PG-) in `guideline-quiz.md`; MT- in `medicine-test.md`; DU- in `draw-up.md`; UF- in `unfinished-rounds.md`; MV-, SC-G in
 `manager.md`; ED-, SC-D in `editor.md`; SK- and AC-J in `skills-log-decisions.md`; ST- in `streak-and-stats.md`; SB- in `supabase.md`; SEC- in `security.md`; SC- in `scenarios.md`;
 SC-K, SC-N to SC-U in `scenario-variations.md`; NV- in `navigation.md`; AJ- in `anonymised-jobs.md`; CS- in `custom-scenarios.md`; C2, C4, C5 in `backend.md`.
 
@@ -143,21 +143,18 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Feature 42, before it is built (Claude's pick first):
-
-2. **End or Back part way through a round:** (a) End asks "Keep it for later?", with Keep for later, End and Keep going; (b) as
-   now, End throws the round away, and only a closed app is resumed.
-3. **Where a waiting round shows:** (a) on its activity's own row ("Carry on: question 6 of 14") and at the top of its start
-   screen; (b) the same, and a card at the top of Activities (pictures first); (c) its start screen only.
-4. **Starting another round of that activity:** (a) ask first, naming the one that would go; (b) replace it without asking.
-5. **How long it waits:** (a) 7 days; (b) until midnight; (c) until it is finished or ended.
-
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 68.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 69.
+
+68. **Due now.** On the preview (https://preview.uptoscratch.org.nz), signed in, on your phone (feature 42): (a) Activities ›
+    Medicine test › Start test, answer two questions, close the app fully and open it again: the Medicine test row
+    says "Carry on: question …"; tap it, then Carry on, and your answers and score are there. (b) Tap Back: it asks "Keep
+    this test for later?"; try each button. (c) With a Guideline quiz waiting, open another guideline and tap Quiz this
+    guideline: it asks first. Send notes, or say "unfinished rounds are fine".
 
 51. A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
@@ -853,7 +850,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 
 - **Released 25 Dec 2026:** the log form's new look and "Entry saved" (SK-BV, SK-CA to SK-CF), Memorable quotes (SK-BW, SK-BZ),
   the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
-  live app. Nothing else waits on `dev`.
+  live app.
+- **On `dev`, waiting for the owner on the preview:** unfinished rounds (feature 42, 8.4 item 68).
 - **On the branch `linked-jobs`:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
   SK-BY) and job notifications (feature 41), built and tested, waiting for the database change (8.4 item 64).
 
@@ -864,7 +862,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
 - The test database (8.5 item 8), then the `linked-jobs` branch.
-- Features 42 to 46 (8.1), one chat each: 42 first, waiting for the owner's answers (8.3).
+- Features 43 to 46 (8.1), one chat each.
 
 **Later, or waiting** (numbers kept).
 
@@ -890,4 +888,4 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
 12. Draw up the dose: the owner's check (8.4 item 44).
 
-Open owner questions: 8.3 (features 37 and 42) and 8.5 item 8 (the test database).
+Open owner questions: 8.3 (feature 37) and 8.5 item 8 (the test database).

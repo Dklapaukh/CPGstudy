@@ -6,6 +6,14 @@ import { showPendingCelebration, demoStreakTap } from './views/streakView.js';
 import { todayStreak, recordQuizFinished, forgetTodayForDemo } from './streakState.js';
 import { state } from './state.js';
 import { keepDraftsSoon } from './keptDrafts.js';
+import {
+  keepRoundsSoon,
+  putRoundAway,
+  dropKeptRound,
+  unfinishedRound,
+  carryOnRound,
+} from './keptRounds.js';
+import { ROUND_KINDS } from './roundKinds.js';
 import { clearPatients } from './skillsLogState.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
 import { skillsClickActions, skillsInput, skillsChange } from './skillsEvents.js';
@@ -38,7 +46,13 @@ import {
   mentoringChange,
   hasMentoringTyping,
 } from './mentoring/screen.js';
-import { listenForBackLinks, matchLayer, closeLayer, goBackTo } from './screenTrail.js';
+import {
+  listenForBackLinks,
+  matchLayer,
+  takeUpLayer,
+  closeLayer,
+  goBackTo,
+} from './screenTrail.js';
 import { renderSkills } from './views/skillsView.js';
 import { renderList } from './views/listView.js';
 import {
@@ -162,6 +176,7 @@ import { getTheAppClicks, offerAccount } from './getTheApp.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
   UPDATE_NOW_QUESTION,
+  unfinishedRoundQuestion,
   STATUS,
   MESSAGES,
   MARKED_ENTRY_PREFIX,
@@ -267,11 +282,7 @@ function undoStatus() {
 
 /** "Update now": asks first when opening the app afresh would lose something (T11). */
 async function updateNow() {
-  const hasRound =
-    guidelineQuizHasAnswers(state.guidelineQuiz) ||
-    medicineTestHasAnswers(state.medicineTest) ||
-    drawUpHasAnswers(state.drawUp) ||
-    sortQuizHasAnswers(state.sortQuiz);
+  const hasRound = Object.keys(ROUND_KINDS).some(unfinishedRound); // on now, or waiting
   if ((hasRound || hasMentoringTyping()) && !(await askFirst(UPDATE_NOW_QUESTION))) return;
   applyUpdate();
 }
@@ -603,16 +614,19 @@ function withRoundLayer(name, change) {
   else if (!wasOn && round.isOn()) openRoundLayer(name);
 }
 
-/** The layer of the round now on; still on after End asked, it takes its place again. */
+/** The layer of the round now on. */
 function openRoundLayer(name) {
   // The step under the layer keeps its scroll to itself, or Back would undo pressEnd's.
   history.scrollRestoration = 'manual';
-  matchLayer(name, true, () => {
-    pressEnd(ROUNDS[name].end, true);
-    if (ROUNDS[name].isOn()) openRoundLayer(name);
-  });
+  matchLayer(name, true, backFromRound(name));
   history.scrollRestoration = 'auto';
 }
+
+/** What Back does during a round: End, and still on after End asked, it holds its place again. */
+const backFromRound = (name) => () => {
+  pressEnd(ROUNDS[name].end, true);
+  if (ROUNDS[name].isOn()) openRoundLayer(name);
+};
 
 /**
  * A round started from another screen (Today's study, "Quiz this guideline", "Test this medicine")
@@ -620,8 +634,24 @@ function openRoundLayer(name) {
  */
 function holdShownRound() {
   if (history.state?.layer) return; // on a step of a layer now gone: screenTrail.js steps past it
-  const shown = Object.keys(ROUNDS).find((name) => location.hash === `#${ROUNDS[name].hash}`);
-  if (shown && ROUNDS[shown].isOn()) openRoundLayer(shown);
+  const shown = shownRound();
+  if (shown) openRoundLayer(shown);
+}
+
+/** The name of the round on, when its screen is the one showing. */
+const shownRound = () =>
+  Object.keys(ROUNDS).find(
+    (name) => location.hash === `#${ROUNDS[name].hash}` && ROUNDS[name].isOn(),
+  );
+
+/**
+ * As holdShownRound, for a round the app opened on again after the phone reloaded it (feature 42):
+ * the step it was on is still in the history, so its layer takes that step back.
+ */
+export function holdReopenedRound() {
+  const shown = shownRound();
+  if (shown && history.state?.layer) takeUpLayer(shown, backFromRound(shown));
+  else holdShownRound();
 }
 
 let scrollBeforeEnd = 0; // where the screen was when End was asked for
@@ -651,6 +681,50 @@ const endOrReturn = (round, place, end) => () => {
   if (!place) return end();
   round.isLeaving = true; // it stays drawn until the guideline shows, which ends it (route)
   return goBackTo(`#${place.guidelineId}`);
+};
+
+/* ---------- Unfinished rounds (feature 42, keptRounds.js) ---------- */
+
+/** "Keep for later" in End's question: the round waits, and its screen is left as by End. */
+function keepRoundForLater({ dataset }) {
+  const { round: name } = dataset;
+  putRoundAway(name);
+  state[ROUND_KINDS[name].field].endAsked = true; // answered: End does not ask again
+  clickActions[ROUNDS[name].end]();
+}
+
+/** Carries on with an unfinished round, from its start screen or from anywhere else. */
+function carryOn(name) {
+  const { hash, returnField } = ROUND_KINDS[name];
+  const isHere = location.hash === `#${hash}`;
+  if (returnField) {
+    const isOnGuideline = !isHere && state.currentGuideline?.id === location.hash.slice(1);
+    state[returnField] = isOnGuideline ? currentGuidelinePlace() : null;
+  }
+  if (isHere) {
+    state.sortPicking = false; // one still on, with Change guideline open over it
+    CHANGE_ROUND[name](() => carryOnRound(name), true)();
+    return;
+  }
+  carryOnRound(name);
+  location.hash = hash;
+}
+
+/**
+ * Wraps an action that starts a new round of a kind: with one unfinished it asks first, and Start
+ * new throws that one away. Put away without choosing, nothing changes.
+ */
+const startingNew = (name, start) => (element) => {
+  const unfinished = unfinishedRound(name);
+  if (!unfinished) return start(element);
+  return askFirst(unfinishedRoundQuestion(unfinished)).then((isNew) => {
+    if (isNew === null) return;
+    if (!isNew) carryOn(name);
+    else {
+      dropKeptRound(name);
+      start(element);
+    }
+  });
 };
 
 /** Closes the "Change guideline" picker of Pick the guideline: Back's way out of it. */
@@ -820,11 +894,16 @@ function startTodayStudy(button) {
     location.hash = QUIZ_HASH;
     return;
   }
+  startTodayGuidelineQuiz(button);
+}
+
+/** Today's study's guideline quiz. */
+const startTodayGuidelineQuiz = startingNew('guideline-quiz', (button) => {
   state.guidelineQuizReturn = null;
   state.guidelineQuizChoice = button.dataset.guideline;
   startGuidelineQuiz(button.dataset.guideline);
   location.hash = GUIDELINE_QUIZ_HASH;
-}
+});
 
 /** A Guideline of the day choice that changes the card: saves it, then redraws the screen. */
 const changeGuidelineOfDay = (change) => () => {
@@ -848,13 +927,13 @@ function quizOpenGuideline() {
  * Starts a medicine guideline's Medicine test (MT-H): as quizOpenGuideline, at the chosen
  * practice level or at the level given ('' for every card, MT-I, MT-J).
  */
-function testMedicineFromGuideline(level) {
+const testMedicineFromGuideline = startingNew('medicine-test', (level) => {
   if (!state.currentGuideline) return;
   state.medicineTestReturn = currentGuidelinePlace();
   state.medicineTestChoice = state.currentGuideline.id;
   startMedicineTest(state.currentGuideline.id, Math.random, level);
   location.hash = MEDICINE_TEST_HASH;
-}
+});
 
 /**
  * "Test this medicine": starts the test, or, when the practice level misses some of the
@@ -896,6 +975,14 @@ function toggleDemoStreak() {
   renderList();
   showPendingCelebration();
 }
+
+// How each kind's screen is changed and redrawn.
+const CHANGE_ROUND = {
+  'guideline-quiz': changeGuidelineQuiz,
+  'medicine-test': changeMedicineTest,
+  'sort-quiz': changeSortQuiz,
+  'draw-up': changeDrawUp,
+};
 
 /* ---------- Ending a round (NV-M) ---------- */
 
@@ -994,15 +1081,23 @@ const clickActions = {
     markJustChanged('quiz-card-next');
     answerPracticeCard(button.dataset.rating);
   }),
-  'quiz-this-guideline': quizOpenGuideline,
+  'round-keep-for-later': keepRoundForLater,
+  'round-carry-on': ({ dataset }) => carryOn(dataset.round),
+  'quiz-this-guideline': startingNew('guideline-quiz', quizOpenGuideline),
   'test-this-medicine': testOpenMedicine,
   'test-this-medicine-level': (button) => testMedicineFromGuideline(button.dataset.level),
   'test-this-medicine-set-level': testSetLevel,
   'today-study': startTodayStudy,
   'guideline-of-day-anyway': changeGuidelineOfDay(keepTodayGuideline),
   'guideline-of-day-another': changeGuidelineOfDay(chooseAnotherGuideline),
-  'guideline-quiz-start': changeGuidelineQuiz(startChosenGuidelineQuiz, true),
-  'guideline-quiz-random': changeGuidelineQuiz(startRandomGuidelineQuiz, true),
+  'guideline-quiz-start': startingNew(
+    'guideline-quiz',
+    changeGuidelineQuiz(startChosenGuidelineQuiz, true),
+  ),
+  'guideline-quiz-random': startingNew(
+    'guideline-quiz',
+    changeGuidelineQuiz(startRandomGuidelineQuiz, true),
+  ),
   'guideline-quiz-up': changeGuidelineQuiz((button) => moveCardBy(cardIndexOf(button), -1)),
   'guideline-quiz-down': changeGuidelineQuiz((button) => moveCardBy(cardIndexOf(button), 1)),
   'guideline-quiz-discard': changeGuidelineQuiz((button) => discardCard(cardIndexOf(button))),
@@ -1024,9 +1119,12 @@ const clickActions = {
     ),
   ),
   'guideline-quiz-keep': keepGoing(changeGuidelineQuiz),
-  'sort-start': changeSortQuiz(
-    (button) => startSortQuiz(Number(button.dataset.count), button.dataset.first),
-    true,
+  'sort-start': startingNew(
+    'sort-quiz',
+    changeSortQuiz(
+      (button) => startSortQuiz(Number(button.dataset.count), button.dataset.first),
+      true,
+    ),
   ),
   'sort-place': changeSortQuiz((button) => placeNextItem(Number(button.dataset.side))),
   'sort-take-back': changeSortQuiz((button) => takeItemBack(Number(button.dataset.item))),
@@ -1035,11 +1133,14 @@ const clickActions = {
   'sort-keep': keepGoing(changeSortQuiz),
   'sort-change-open': changeSortQuiz(() => (state.sortPicking = true), true),
   'sort-change-cancel': changeSortQuiz(() => (state.sortPicking = false), true),
-  'sort-pick-first': changeSortQuiz((button) => {
-    const count = state.sortQuiz ? state.sortQuiz.ids.length : state.sortQuizCount;
-    startSortQuiz(count, button.dataset.guideline);
-  }, true),
-  'test-start': changeMedicineTest(startChosenMedicineTest, true),
+  'sort-pick-first': startingNew(
+    'sort-quiz',
+    changeSortQuiz((button) => {
+      const count = state.sortQuiz ? state.sortQuiz.ids.length : state.sortQuizCount;
+      startSortQuiz(count, button.dataset.guideline);
+    }, true),
+  ),
+  'test-start': startingNew('medicine-test', changeMedicineTest(startChosenMedicineTest, true)),
   'test-tick': changeMedicineTest((button) => toggleTick(optionIndexOf(button))),
   'test-check': changeMedicineTest(marking(checkTicks)),
   'test-pick': changeMedicineTest(marking((button) => pickTestChoice(optionIndexOf(button)))),
@@ -1058,8 +1159,11 @@ const clickActions = {
     ),
   ),
   'test-keep': keepGoing(changeMedicineTest),
-  'draw-up-mixed': changeDrawUp(() => startDrawUp(DRAW_UP_MIXED), true),
-  'draw-up-medicine': changeDrawUp(startChosenDrawUp, true),
+  'draw-up-mixed': startingNew(
+    'draw-up',
+    changeDrawUp(() => startDrawUp(DRAW_UP_MIXED), true),
+  ),
+  'draw-up-medicine': startingNew('draw-up', changeDrawUp(startChosenDrawUp, true)),
   'draw-up-prepare': changeDrawUp(marking((button) => pickPreparation(optionIndexOf(button)))),
   'draw-up-syringe': changeDrawUp(goToSyringe, true),
   'draw-up-less': () => pullPlungerTo(state.drawUp.marks - 1),
@@ -1175,6 +1279,8 @@ export function attachEventListeners() {
   // Whatever a tap or letter changed in a half-written form is kept on the phone (F11).
   ['input', 'change'].forEach((type) => app.addEventListener(type, noteFinishForm));
   ['input', 'change', 'click'].forEach((type) => app.addEventListener(type, keepDraftsSoon));
+  // So is an answer or a move in a round (feature 42); a drag ends in a pointerup, not a click.
+  ['click', 'pointerup', 'keyup'].forEach((type) => app.addEventListener(type, keepRoundsSoon));
   app.addEventListener('keydown', handleKeydown);
 
   // The toggle event does not bubble, so it is caught on the way down (capture).

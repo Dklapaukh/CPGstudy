@@ -29,8 +29,9 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
 - Back from an activity goes to Activities; from a guideline quiz opened by "Quiz this
   guideline" it goes back to the guideline (as before).
 - Ending a round (`src/endCheck.js`, `src/views/endQuestion.js`): once a Guideline quiz,
-  Medicine test or Pick the guideline round has an answer, End turns into "End now? This quiz /
-  test / round won't be saved." with Keep going and End; any other tap drops the question. "‹ Back" at the
+  Medicine test, Pick the guideline or Draw up the dose round has an answer, End turns into "Keep this quiz / test /
+  round for later?" with Keep for later, Keep going and End (`docs/unfinished-rounds.md`; the demo: "End now?"); any
+  other tap drops the question. "‹ Back" at the
   top left and the phone's Back do just what End does (NV-T, `pressEnd` and `ROUNDS` in `src/events.js`). The
   Medicines quiz never asks (each rating is already saved), nor does a finished round.
 - A link to a screen (a guideline, an activity) opened on a first visit opens that screen in the

@@ -26,6 +26,7 @@ How each part works, one file each in `docs/`:
 - [Guideline quiz](docs/guideline-quiz.md): includes Pick the guideline
 - [Medicine test](docs/medicine-test.md)
 - [Draw up the dose](docs/draw-up.md)
+- [Unfinished rounds](docs/unfinished-rounds.md): a quiz, test or round kept on the phone and carried on
 - [Scenarios](docs/scenarios.md): includes the debrief and reviewing scenarios
 - [Custom verbal scenarios and run codes](docs/custom-scenarios.md): Write your own, running one for anyone by their code, editors adding them to the bank
 - [Navigation](docs/navigation.md): the tab bar (Guidelines · Activities · Skills · Mentoring), each tab's home, phone screenshots

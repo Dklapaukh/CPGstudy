@@ -71,6 +71,9 @@ export const state = {
   // only; the best scores are entries (see drawUpState.js).
   drawUp: null,
   drawUpChoice: '',
+  // Unfinished rounds kept on this phone, by kind: { round, place, at, version, isOpen }, isOpen
+  // while it is the one on above; or { isDropped, at } after an update ended it (keptRounds.js).
+  keptRounds: {},
   // Where the student was on a guideline when they pressed its Quiz button, so the quiz can
   // return there: { guidelineId, scrollY, openHeadings (true or false per heading) }, or null.
   guidelineQuizReturn: null,

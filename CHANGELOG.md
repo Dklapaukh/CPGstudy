@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: An unfinished Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round is kept on the phone for 7
+  days: carry on from Activities, or Keep for later when you press End (feature 42, UF-A to UF-H).
 - 2026-12-25: Notes only: a UX principles checklist (`docs/ux-principles.md`) and features 42 to 46 added to the plan. The app is
   unchanged.
 

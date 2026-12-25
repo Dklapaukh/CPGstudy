@@ -32,8 +32,10 @@ import {
 import { syringeHtml, readingHtml } from './syringe.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { endQuestionHtml } from './endQuestion.js';
+import { carryOnHtml } from './carryOnView.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
+import { drawUpPlaceText } from '../roundKinds.js';
 import { drawUpHasAnswers } from '../endCheck.js';
 import { ACTIVITY_FAMILY, DRAW_UP_MIXED } from '../constants.js';
 
@@ -63,7 +65,7 @@ function startHtml() {
     )
     .join('');
   const mixed = Math.min(levelDoses().length, MIXED_ROUND_SIZE);
-  return `<p class="quiz-help">Pull the plunger to the adult dose. First choose how to prepare
+  return `${carryOnHtml('draw-up')}<p class="quiz-help">Pull the plunger to the adult dose. First choose how to prepare
       the medicine, diluted or not. A dose you miss comes back once at the end.</p>
     ${practiceLevelSelectHtml(getQuizSettings())}
     <button class="quiz-start-button" type="button" data-action="draw-up-mixed">${plural(
@@ -171,12 +173,9 @@ function drawHtml(question, round) {
 /** The dose being asked. */
 function questionHtml(question, round) {
   const done = round.index + (round.checked ? 1 : 0);
-  const place = question.isRepeat
-    ? `one you missed, ${round.index + 1 - round.total} of ${round.questions.length - round.total}`
-    : `dose ${round.index + 1} of ${round.total}`;
   const step = isChoosingPreparation() ? choosePreparationHtml : drawHtml;
   return `${progressBarHtml('draw-up', done, round.questions.length)}
-    <p class="quiz-left">${escapeHtml(round.title)} · ${place} · score ${round.score}</p>
+    <p class="quiz-left">${escapeHtml(round.title)} · ${drawUpPlaceText(round)} · score ${round.score}</p>
     ${askedHtml(question)}${step(question, round)}`;
 }
 
@@ -229,7 +228,7 @@ export function renderDrawUpScreen() {
   let end = isRunning ? endButton : '';
   if (isRunning && round.endAsked && drawUpHasAnswers(round))
     end = endQuestionHtml(
-      'round',
+      'draw-up',
       'draw-up-keep',
       buttonHtml('draw-up-end', 'End', 'quiz-end-button'),
     );

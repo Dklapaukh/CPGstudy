@@ -44,7 +44,8 @@ function openDialog(dialog) {
 
 /**
  * Asks before something that loses work or cannot be undone. Resolves true when the person picks
- * the other choice (`goLabel`), false for the safe one, Escape or a tap outside the box.
+ * the other choice (`goLabel`), false for the safe one, and null (also a no) when the box is put
+ * away without choosing: Escape, Back or a tap outside it.
  */
 export function askFirst(texts) {
   document.querySelector(`.${DIALOG_CLASS}`)?.remove(); // never two at once
@@ -64,13 +65,13 @@ export function askFirst(texts) {
       if (button) {
         event.preventDefault(); // answered here, so it also works where dialog forms do not
         finish(button.value === 'go');
-      } else if (event.target === dialog) finish(false); // the dimmed area around the box
+      } else if (event.target === dialog) finish(null); // the dimmed area around the box
     });
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();
-      finish(false); // Escape keeps things as they are
+      finish(null); // Escape keeps things as they are
     });
     openDialog(dialog);
-    openLayer(DIALOG_CLASS, () => finish(false)); // the phone's Back keeps things as they are
+    openLayer(DIALOG_CLASS, () => finish(null)); // the phone's Back keeps things as they are
   });
 }

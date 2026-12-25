@@ -1520,7 +1520,7 @@ test('the syringe moves by dragging, keys and buttons, and End asks first once a
   click($('[data-action="draw-up-check"]'));
   assert.equal($('[data-syringe]'), null, 'checked: it no longer moves');
   click($('[data-action="draw-up-end"]:not(.back-link)'));
-  assert.match($('.end-question').textContent, /This round\s+won't be saved/);
+  assert.match($('.end-question__text').textContent, /^Keep this round for later\?$/);
   click($('[data-action="draw-up-end"]:not(.back-link)'));
   assert.equal(state.drawUp, null);
   const level = $('#quiz-practice-level');
@@ -1568,7 +1568,7 @@ test('End asks before throwing away a round with answers; Keep going carries on 
   click($('[data-action="sort-start"][data-count="2"]'));
   click($('[data-action="sort-place"][data-side="0"]'));
   click($('[data-action="sort-end"]:not(.back-link)'));
-  assert.match($('.end-question__text').textContent, /End now\? This round\s+won't be saved\./);
+  assert.match($('.end-question__text').textContent, /^Keep this round for later\?$/);
   click($('[data-action="sort-keep"]'));
   assert.equal($('.end-question'), null, 'Keep going drops the question');
   assert.equal($$('.sort-piece--placed').length, 1, 'and the round is as it was');

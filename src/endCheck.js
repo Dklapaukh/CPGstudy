@@ -5,13 +5,21 @@
  * Pure functions on the round objects of state.js; no other dependencies.
  */
 
-/** True when a guideline quiz play has a marked or picked answer and is not finished. */
-export const guidelineQuizHasAnswers = (quiz) =>
-  Boolean(quiz && !quiz.finished && (quiz.index > 0 || quiz.marked || quiz.picked !== null));
+/** True when a card of a guideline quiz's ordering round has been moved from where it started. */
+const hasMovedCards = ({ placed = [], discarded = [] }) =>
+  discarded.length > 0 || placed.some((card, position) => card !== position);
 
-/** True when a Medicine test has a checked question and is not finished. */
+/** True when a guideline quiz play has a moved card or an answer and is not finished. */
+export const guidelineQuizHasAnswers = (quiz) =>
+  Boolean(
+    quiz &&
+    !quiz.finished &&
+    (quiz.index > 0 || quiz.marked || quiz.picked !== null || hasMovedCards(quiz)),
+  );
+
+/** True when a Medicine test has a ticked point or a checked question and is not finished. */
 export const medicineTestHasAnswers = (test) =>
-  Boolean(test && !test.finished && (test.index > 0 || test.checked));
+  Boolean(test && !test.finished && (test.index > 0 || test.checked || test.ticked?.length > 0));
 
 /** True when a "Draw up the dose" round has an answer (a preparation or a dose) and is not finished. */
 export const drawUpHasAnswers = (round) =>

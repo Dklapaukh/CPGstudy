@@ -15,6 +15,7 @@ import { SORT_GROUP_SIZES } from '../sortQuiz.js';
 import { nextUnplacedIndex, sortStartGuidelines } from '../sortQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
+import { carryOnHtml } from './carryOnView.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
@@ -154,7 +155,7 @@ function startHtml() {
       `<button class="quiz-start-button" type="button" data-action="sort-start"
         data-count="${count}">${GROUP_SIZE_TEXT[count]}</button>`,
   ).join('');
-  return `<p class="quiz-help">A guideline and one or two of its related guidelines each get a
+  return `${carryOnHtml('sort-quiz')}<p class="quiz-help">A guideline and one or two of its related guidelines each get a
       box. Pieces of text that are in only one of them come up one at a time: drag each onto the
       guideline it is from, or tap its name. "Change guideline" picks a different first one.</p>
     <div class="sort-start-buttons">${buttons}</div>`;
@@ -177,7 +178,7 @@ export function renderSortQuizScreen() {
   const endButton =
     '<button class="quiz-end-button" type="button" data-action="sort-end">End</button>';
   let end = '';
-  if (quiz && quiz.endAsked) end = endQuestionHtml('round', 'sort-keep', endButton);
+  if (quiz && quiz.endAsked) end = endQuestionHtml('sort-quiz', 'sort-keep', endButton);
   else if (quiz && !state.sortPicking) end = endButton;
   const isRunning = Boolean(quiz && !quiz.checked);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
