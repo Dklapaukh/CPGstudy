@@ -7850,25 +7850,71 @@ body:has(.log-saved) {
 .log-when:has(:focus-visible) .log-when__pill {
   outline: 2px solid var(--log-accent-text);
 }
-/* What has been added, under its kind's name. */
+/* What you did: a row for each kind, its name and a plus, with what has been added under it (SK-CF). */
+.log-kind + .log-kind {
+  border-top: 1px solid var(--log-line);
+}
+.log-kind__top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 46px;
+}
+.log-kind__name {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.log-kind:has(.skills-items, .log-fold) .log-kind__name {
+  font-weight: 700;
+}
+.log-kind__add {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0 0 3px; /* the plus sits low in its line */
+  border: 0;
+  background: var(--log-button);
+  color: var(--log-accent-text);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+/* The whole row adds, but for the part that folds the guidelines. */
+.log-kind__add::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.log-kind .log-fold {
+  position: relative;
+  z-index: 1;
+}
+.log-kind > :is(.skills-items, .skills-fold-body, #skills-learn-body) {
+  padding-left: 1rem;
+}
+.log-kind .skills-items > .skills-item:first-child {
+  border-top: 1px solid var(--log-line);
+}
+#skills-learn-body > .skills-note {
+  margin: 0 0 0.4rem;
+}
+/* A note's name, once it is open. */
 .log-subheading {
   margin: 0;
-  color: var(--colour-muted);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-.log-note .log-subheading {
   color: var(--colour-text);
   font-size: 1rem;
+  font-weight: 600;
 }
-.log-added + .log-added,
 .log-note + .log-note,
-.log-added + .log-add-grid,
 .log-note + .log-add-grid {
   margin-top: 0.6rem;
-}
-.log-added > .skills-note {
-  margin: 0.25rem 0 0;
 }
 .skills-log-form .skills-item {
   gap: 0.25rem;
@@ -7905,7 +7951,6 @@ body:has(.log-saved) {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  width: 100%;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -7957,6 +8002,7 @@ body:has(.log-saved) {
   transform: scale(var(--press-scale));
 }
 .log-add:focus-visible,
+.log-kind__add:focus-visible,
 .log-select:focus-visible {
   outline: 2px solid var(--log-accent-text);
   outline-offset: 2px;
@@ -8066,7 +8112,7 @@ body:has(.log-saved) {
 .skills-log-form .skills-notice {
   font-size: 0.8rem;
 }
-.log-subheading .skills-label__icon {
+.log-kind__name .skills-label__icon {
   color: var(--colour-accent-text);
 }
 /* The track of a switch that is off, dark enough to be seen on white; and its round shape. */
@@ -8277,6 +8323,9 @@ body:has(.log-saved) {
   border-radius: 4px;
 }
 /* The log form's controls are rounded (SK-CE). */
+.skills-screen.skills-log-form .log-kind__add {
+  border-radius: 50%;
+}
 .skills-screen:is(.skills-log-form, .skills-skill-page)
   :is(
     .log-add,

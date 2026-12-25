@@ -395,17 +395,31 @@ export const addButtonHtml = (label, attributes, spoken = label) =>
 const addGridHtml = (buttons) =>
   buttons.length ? `<div class="log-add-grid">${buttons.join('')}</div>` : '';
 
-/** What has been added of one kind, under its name; '' until there is some (SK-CB). */
-const addedHtml = (id, label, items) =>
-  items
-    ? `<div class="log-added"><h3 class="log-subheading" id="${id}">${label}</h3><ul
-        class="skills-items">${items}</ul></div>`
-    : '';
+// What can be added to What you did, by its search page: its button as read out.
+const ADD_SPOKEN = {
+  skill: 'Add a skill',
+  medicine: 'Add a medicine',
+  guideline: 'Add a guideline',
+  learn: 'Add to Learn next',
+};
+
+/**
+ * One kind of thing done (SK-CF): a row of its name (`heading`) and a plus, which opens the search
+ * page `picker` from anywhere on the row, then what has been added of it (`added`) under the row.
+ */
+const kindHtml = (picker, heading, added) =>
+  `<div class="log-kind"><div class="log-kind__top"><h3 class="log-kind__name">${heading}</h3><button
+    class="log-kind__add" type="button" data-action="skills-picker" data-picker="${picker}"
+    aria-label="${ADD_SPOKEN[picker]}"><span aria-hidden="true">+</span></button></div>${added}</div>`;
+
+/** A list of what has been added; '' until there is some. */
+const itemsHtml = (items) =>
+  items.length ? `<ul class="skills-items">${items.join('')}</ul>` : '';
 
 // The notes, in order: the draft's field, and the words on its button.
 const NOTE_BUTTONS = [
   ['debrief', 'Debrief'],
-  ['quotes', 'Quote'],
+  ['quotes', 'Memorable quote'],
   ['notes', 'Note'],
   ['lesson', 'Team lesson'],
 ];
@@ -729,10 +743,10 @@ function skillItemHtml(item, index, draft) {
 
 /** The skills and techniques chosen (SK-T). */
 const skillsAddedHtml = (draft) =>
-  addedHtml(
-    'skills-form-skills',
+  kindHtml(
+    'skill',
     'Skills and techniques',
-    draft.skills.map((item, index) => skillItemHtml(item, index, draft)).join(''),
+    itemsHtml(draft.skills.map((item, index) => skillItemHtml(item, index, draft))),
   );
 
 /** One medicine in the draft: its name, its indication under it, an optional note, and remove. */
@@ -749,11 +763,13 @@ function medicineItemHtml(medicine, index) {
 
 /** The medicines chosen (none in a Simulation). */
 const medicinesAddedHtml = (draft) =>
-  addedHtml(
-    'skills-form-meds',
-    iconLabelHtml('capsule', 'Medicines'),
-    draft.type === ENTRY_TYPE.SIMULATION ? '' : draft.meds.map(medicineItemHtml).join(''),
-  );
+  draft.type === ENTRY_TYPE.SIMULATION
+    ? ''
+    : kindHtml(
+        'medicine',
+        iconLabelHtml('capsule', 'Medicines'),
+        itemsHtml(draft.meds.map(medicineItemHtml)),
+      );
 
 /**
  * One guideline used: its link, "Add to learn" (SK-I, SK-AL) and a note (in place of "Deviated?",
@@ -817,59 +833,46 @@ function pickerPageHtml(draft) {
 }
 
 /**
- * Guidelines used: linked from the skills and medicines, and any added by hand. A heading with the count, which
+ * Guidelines used: linked from the skills and medicines, and any added by hand. Its name has the count, and
  * folds them so the form stays short (SK-V); adding one by hand opens it.
  */
 function guidelinesAddedHtml(draft) {
   const ids = linkedGuidelineIds(draft);
-  if (!ids.length) return '';
+  const name = iconLabelHtml('book', 'Guidelines used');
+  if (!ids.length) return kindHtml('guideline', name, '');
   const isOpen = Boolean(draft.guidelinesOpen);
-  const items = isOpen
-    ? `<ul class="skills-items">${ids.map((id) => guidelineItemHtml(id, draft)).join('')}</ul>`
-    : '';
-  return `<div class="log-added"><h3 class="log-subheading"><button class="log-fold" type="button"
-    data-action="skills-guidelines-open" aria-expanded="${isOpen}" aria-controls="skills-guidelines-body"><span>${iconLabelHtml(
-      'book',
-      'Guidelines used',
-    )} · ${ids.length}</span>${CHEVRON}</button></h3><div class="${isOpen ? 'skills-fold-body' : ''}"
-    id="skills-guidelines-body"${isOpen ? '' : ' hidden'}>${items}</div></div>`;
+  const items = isOpen ? itemsHtml(ids.map((id) => guidelineItemHtml(id, draft))) : '';
+  const fold = `<button class="log-fold" type="button" data-action="skills-guidelines-open"
+    aria-expanded="${isOpen}" aria-controls="skills-guidelines-body"><span>${name} · ${ids.length}</span>${CHEVRON}</button>`;
+  return kindHtml(
+    'guideline',
+    fold,
+    `<div class="${isOpen ? 'skills-fold-body' : ''}" id="skills-guidelines-body"${
+      isOpen ? '' : ' hidden'
+    }>${items}</div>`,
+  );
 }
 
 /** Guidelines to learn (SK-AL): any guideline, used or not; on saving, the new ones go into Learn next. */
 function learnAddedHtml(draft) {
   const usedIds = linkedGuidelineIds(draft);
   const ids = learnGuidelineIds(draft);
-  if (!ids.length) return '';
-  return `<div class="log-added" id="skills-learn-body"><h3 class="log-subheading">Learn next</h3><p
-    class="skills-note">They go into Learn next when you save.</p><ul class="skills-items">${ids
-      .map((id) => learnItemHtml(id, usedIds))
-      .join('')}</ul></div>`;
+  const added = ids.length
+    ? `<div id="skills-learn-body"><p class="skills-note">They go into Learn next when you save.</p>${itemsHtml(
+        ids.map((id) => learnItemHtml(id, usedIds)),
+      )}</div>`
+    : '';
+  return kindHtml('learn', 'Learn next', added);
 }
 
-/** The buttons of What you did (SK-CB), each opening its search page: the words, the page, as read out. */
-const DONE_BUTTONS = [
-  ['Skill', 'skill', 'Add a skill'],
-  ['Medicine', 'medicine', 'Add a medicine'],
-  ['Guideline', 'guideline', 'Add a guideline'],
-  ['Learn next', 'learn', 'Add to Learn next'],
-];
-
-/** What was done (SK-CB): what has been added, then the buttons to add more. */
-function doneHtml(draft) {
-  const buttons = DONE_BUTTONS.filter(
-    ([, picker]) => picker !== 'medicine' || draft.type !== ENTRY_TYPE.SIMULATION,
-  ).map(([label, picker, spoken]) =>
-    addButtonHtml(label, `data-action="skills-picker" data-picker="${picker}"`, spoken),
-  );
-  return sectionHtml(
+/** What was done (SK-CF): a row for each kind, with what has been added under it. */
+const doneHtml = (draft) =>
+  sectionHtml(
     'skills-form-done',
     draft.type === ENTRY_TYPE.SCENARIO ? 'What you covered' : 'What you did',
     '',
-    `${skillsAddedHtml(draft)}${medicinesAddedHtml(draft)}${guidelinesAddedHtml(draft)}${learnAddedHtml(
-      draft,
-    )}${addGridHtml(buttons)}`,
+    `${skillsAddedHtml(draft)}${medicinesAddedHtml(draft)}${guidelinesAddedHtml(draft)}${learnAddedHtml(draft)}`,
   );
-}
 
 /** A Simulation's optional setting (SK-A), its bar straight under the heading (SK-CD). */
 function simulationHtml(draft) {

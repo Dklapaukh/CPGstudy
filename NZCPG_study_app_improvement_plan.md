@@ -185,14 +185,14 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     Claude "both are run". The files are in `supabase/changes/` on the branch `linked-jobs`, tested on a copy. The app side of shared
     jobs, kept debriefs (SK-BX, SK-BY) and notifications (feature 41) waits on that branch, never on `dev` before the
     change: the preview uses the live database, and jobs added there would be lost. Claude then: check both, deploy `job-notices` (verify_jwt off),
-    merge the branch into `dev` (keep SK-CA to SK-CD's log form; its new decisions go in `docs/skills-log-decisions.md`), then try one notification.
-65. On the preview, on your phone, with made-up jobs: Skills › + Log. (a) The form slides up as one white sheet, with green on what is chosen (SK-CB); Close slides it
-    down. (b) Add a skill, a medicine and a note with the dashed buttons, and time a job. Scroll down: it reads "New entry · Job".
+    merge the branch into `dev` (keep SK-CA to SK-CF's log form; its new decisions go in `docs/skills-log-decisions.md`), then try one notification.
+65. On the live app, on your phone, with made-up jobs (delete them after): Skills › + Log. (a) The form slides up as one white sheet, with green on what is chosen (SK-CB); Close slides it
+    down. (b) Add a skill, a medicine (the rows under What you did) and a note, and time a job. Scroll down: it reads "New entry · Job".
     (c) The line beside Save says what is not saved yet. (d) Save: "Entry saved" shows what you saved; try "Change this entry", then Done.
     (e) The same after a verbal scenario and a debrief. (f) Dark mode. (g) New, SK-CD: the rows are closer, the side margins wider, and a
-    Simulation has no "Assessor or mentor". (h) SK-CC: tap + Debrief, + Quote, + Note
+    Simulation has no "Assessor or mentor". (h) SK-CC: tap + Debrief, + Memorable quote, + Note
     and + Team lesson in turn: each time the box slides up above the keyboard.
-67. On the preview, on your phone: Skills › log a job, add a skill, under Notes tap + Quote, add two (nothing asks who
+67. On the live app, on your phone: Skills › log a job, add a skill, under Notes tap + Memorable quote, add two (nothing asks who
     said them), Save. Then Skills › Memorable quotes: both are listed, and tapping one opens the job (SK-BW, SK-BZ).
 **Checks from before the release of 24 Dec 2026 (done as item 62 says)**
 
@@ -835,9 +835,9 @@ Goal: a programmer who does not know the project can read any function once and 
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
 
-- **On `dev`, for the next release:** the log form's new look and "Entry saved" (SK-BV, SK-CA to SK-CD),
-  Memorable quotes (SK-BW, SK-BZ), the fixes from the owner's phone tests, and the demo's account ask.
-  The list is under "Unreleased" in `CHANGELOG.md`. Waiting for the owner on the preview (8.4 items 65, 67).
+- **Released 25 Dec 2026:** the log form's new look and "Entry saved" (SK-BV, SK-CA to SK-CF), Memorable quotes (SK-BW, SK-BZ),
+  the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
+  live app. Nothing else waits on `dev`.
 - **On the branch `linked-jobs`:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
   SK-BY) and job notifications (feature 41), built and tested, waiting for the database change (8.4 item 64).
 

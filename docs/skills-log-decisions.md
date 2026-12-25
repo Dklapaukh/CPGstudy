@@ -397,3 +397,7 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   switch; Save grey, then green. On every type, debriefs and the search pages. Replaces SK-CB's edges and dashed buttons and SK-CD's
   40 px rows; the 44 px taps, 16 px typing and notes above the keyboard (SK-CC) stay. Claude: longer text boxes have a pale fill, as a debrief's have no hint to show
   where they are; skill cards are pale fills; Done on the search pages is green like Save; "Entry saved" is as it was.
+- SK-CF (owner, 25 Dec 2026, after SK-CE's pictures): "have the skills, techniques etc in rows rather than the grid and then put skills under
+  skills etc so it's tidier", and "change quote to memorable quote". What you did is a row for each kind with a plus, and what has been added sits under
+  its own row; this replaces its buttons two across (SK-CB, SK-CE). Claude: the rows use the names the lists had (Skills and techniques, Medicines, Guidelines used,
+  Learn next); tapping anywhere on a row adds, but "Guidelines used · 2" folds as before (SK-V); the Notes buttons stay two across.

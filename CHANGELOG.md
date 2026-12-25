@@ -3,8 +3,10 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-25 (the log form's new look, Memorable quotes, fixes from the phone tests)
 
+- 2026-12-25: On the log form, What you did is a row for each kind (skills, medicines, guidelines, Learn next) with what you added
+  under it, and + Quote reads + Memorable quote (SK-CF).
 - 2026-12-25: The log form and its search pages have an Apple-style look: divided rows with no outlines, soft buttons, date and time as
   pills, and a green Save. The questions, wording, order and saving are unchanged (SK-CE).
 - 2026-12-25: Way of working only: a shorter plan, the skills log's decisions in their own file, set-up run by hand after cloning,

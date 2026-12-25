@@ -19,7 +19,7 @@ function quoteBoxHtml({ text }, index) {
     placeholder="What was said">${escapeHtml(text)}</textarea></div>`;
 }
 
-/** The form's quotes, once + Quote is tapped (SK-CB): a box each, then a button for one more. */
+/** The form's quotes, once + Memorable quote is tapped (SK-CB): a box each, then a button for one more. */
 export function quotesSectionHtml(draft) {
   const quotes = draft.quotes || []; // a draft kept on the phone from before has none
   const add =

@@ -128,15 +128,18 @@ test('the form starts on a Job with the patient box and the no-patient-details n
     'Close',
     'Close comes first (SK-CB)',
   );
+  const rows = $$('.log-kind__name').map((name) => name.textContent.trim());
+  assert.deepEqual(
+    rows,
+    ['Skills and techniques', 'Medicines', 'Guidelines used', 'Learn next'],
+    'a row for each kind of thing done (SK-CF)',
+  );
   const buttons = $$('.log-add-grid').map((grid) =>
     [...grid.children].map((button) => button.textContent.trim()),
   );
   assert.deepEqual(
     buttons,
-    [
-      ['+ Skill', '+ Medicine', '+ Guideline', '+ Learn next'],
-      ['+ Debrief', '+ Quote', '+ Note', '+ Team lesson'],
-    ],
+    [['+ Debrief', '+ Memorable quote', '+ Note', '+ Team lesson']],
     'buttons in place of the rows (SK-CB)',
   );
 });
@@ -224,10 +227,9 @@ test('skills are chosen on a page of cards by group, then stepped (SK-T)', async
 test('the guidelines start folded with their count, and open (SK-V)', async () => {
   const done = $('#skills-form-done').parentElement;
   const added = done.querySelector('.skills-items');
-  const following = dom.window.Node.DOCUMENT_POSITION_FOLLOWING;
   assert.ok(
-    added.compareDocumentPosition(done.querySelector('.log-add-grid')) & following,
-    'what is added shows above the buttons (SK-CB)',
+    added.closest('.log-kind').querySelector('[data-picker="skill"]'),
+    'the skills added are under the Skills row (SK-CF)',
   );
   const fold = $('[data-action="skills-guidelines-open"]');
   assert.equal(fold.getAttribute('aria-expanded'), 'false');

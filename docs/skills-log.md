@@ -53,11 +53,10 @@ marks what can be tapped and the green of the Make an account form what is chose
 errors and Delete. The header is Close on the left and "New entry" centred, and stays at the top, over the type switch; once that has scrolled away the
 title reads "New entry · Job". The form slides up from the bottom as it opens and down as it closes (`src/views/sheetSlide.js`, `docs/motion.md`).
 Four sections: The job, Patient, **What you did** (skills, medicines, guidelines, Learn next) and **Notes** (debrief, quotes, additional notes,
-lesson). The last two hold what has been added, then soft filled buttons, two across: + Skill, + Medicine, + Guideline and + Learn next each open a search page;
-
-- Debrief, + Quote, + Note and + Team lesson each put their box above the buttons, ready to type in, and go once it is open. An empty note has an × that
-  brings its button back; one with words in it stays. The bar at the foot, one row, says what is not saved yet beside Save
-  ("Not saved yet: 2 skills, 1 medicine"; on a saved entry "No changes yet" or "Your changes are not saved yet").
+lesson). What you did is a row for each kind, Skills and techniques, Medicines, Guidelines used and Learn next, with what has been added under its own row; tapping a row (its plus) opens its search page (SK-CF).
+Notes holds what has been added, then soft filled buttons, two across: Debrief, Memorable quote, Note and Team lesson each put their box above the buttons, ready to type in, and go once it is open. An empty note has an × that
+brings its button back; one with words in it stays. The bar at the foot, one row, says what is not saved yet beside Save
+("Not saved yet: 2 skills, 1 medicine"; on a saved entry "No changes yet" or "Your changes are not saved yet").
 
 Saving shows **"Entry saved"** in the form's place (`#skills-saved`, `src/views/skillsSavedView.js`): a tick, what
 was saved and who did each skill, who will be asked to add it, "Ask your mentor to confirm", "Change this entry" and Done.
@@ -69,7 +68,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
   medicines follow Settings › ATP you're studying to. A Job has On care or Offsider (SK-E) and "Add
   people on this job" (SK-AW, below).
 - **Patient** first for a Job (SK-AF; see below).
-- **Skills**: + Skill opens a page of its own: a search box, the favourites (SK-AY,
+- **Skills**: the Skills and techniques row opens a page of its own: a search box, the favourites (SK-AY,
   below; no Recent group since SK-AN), then the groups, folded at
   first to their name and count ("Circulation and access · 1 of 3" once one is chosen), open
   while searching or once tapped (SK-AJ). Each listed skill is a card with its
@@ -77,7 +76,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
   number (tap again to take one out), or add one typed by name, then Done (SK-T). Then for each:
   who did it when others are on the Job (SK-AW), attempts (− and +) and Successful for each who did, and an "Add note" box (kept as `complication`). A Scenario's
   skills are "talked through", with no attempts.
-- **Medicines** (Job and Scenario): those chosen; + Medicine opens "Find a medicine" (no recent ones since
+- **Medicines** (Job and Scenario): those chosen; the Medicines row opens "Find a medicine" (no recent ones since
   SK-AY), a page of its own (as Choose skills, SK-AQ) that searches the drugs
   the ATP being studied to may give (the dose cards of its 1.1 column, every column's for All;
   AC-J; no retired medicine, Z27) by name only, then lists the chosen drug's indications from its own guideline's
@@ -94,12 +93,12 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Favourites** (SK-AY): once five Jobs are logged, the three skills and the three medicines on
   the most Jobs lead Choose skills and Find a medicine (`favouriteIds` in `src/skillsLog.js`; a tie
   goes to the latest). Each stays in its usual place too; a search hides them.
-- **Guidelines used**: once there are some, folded to one line, "Guidelines used · 2", which opens it (SK-V); adding one by hand opens it too (SK-CB).
-  Linked from the skills and medicines, plus any added by hand (+ Guideline, a page of
+- **Guidelines used**: once there are some, folded to its row, whose name, "Guidelines used · 2", opens it (SK-V); adding one by hand opens it too (SK-CB).
+  Linked from the skills and medicines, plus any added by hand (the row's plus, a page of
   its own, SK-AQ); each is a link to its page with "Add to learn", which also lists it under
   Guidelines to learn (SK-AL), and an "Add note" box (in place of "Deviated?", SK-AQ).
 - **Guidelines to learn** (SK-AL): listed under "Learn next" once there are some. Any guideline,
-  used or not: + Learn next (a page of its own) searches them all, so one can be to
+  used or not: the Learn next row (a page of its own) searches them all, so one can be to
   learn only; a used
   one says "Used"; × takes it off. Saving puts the new ones (not those the entry already had) in
   Learn next (nothing is added otherwise, SK-I; a full Learn next is said after saving). After a
@@ -115,7 +114,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Debrief** (every Job, optional, SK-AT): + Debrief opens it (open
   when it already has notes): the usual three headings' boxes, and "Share with Kim" when there is a
   second person (Mentoring debriefs below). It may be all that is logged.
-- **Memorable quotes** (every type, optional, SK-BW): + Quote opens the first box (open
+- **Memorable quotes** (every type, optional, SK-BW): + Memorable quote opens the first box (open
   when it already has some): up to five boxes of 200 characters. They sync, are checked for identifying text, and go with a shared job or
   debrief like the notes. Like notes, they are not enough to log by themselves. The Skills home's
   "Memorable quotes" row opens every quote, newest first; tapping one opens its entry.
