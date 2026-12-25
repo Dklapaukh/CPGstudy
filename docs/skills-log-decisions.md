@@ -414,3 +414,5 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-CH (owner, 26 Dec 2026, option A): such a debrief says so on Skills, with a dot: "Test1 logged a debrief with you before your
   mentoring link was removed. It's in your entries.", with Open and OK. Claude: only for one the other person wrote; either button
   ends it, as does opening the entry any other way; kept on the phone that received it.
+- SK-CI (owner, 26 Dec 2026): "general demographics as we record don't count as patient details". So what a Job records about its
+  patient in general terms is not treated as identifying when judging privacy. Nothing in the app changed; it still stays on the phone (SK-K).

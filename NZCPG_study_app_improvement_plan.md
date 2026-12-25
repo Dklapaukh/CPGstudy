@@ -97,14 +97,14 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 38   | Draw up the dose | `draw-up` | Live |
 | 39   | New name, "Up to Scratch", and logo | `logo` | Live |
 | 40   | Get the app | `get-the-app` | Live |
-| 41   | Notifications about shared jobs and debriefs | `notifications` | On `dev`, tried and accepted on the preview 26 Dec 2026; waiting for the release |
+| 41   | Notifications about shared jobs and debriefs | `notifications` | Live |
 | 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Live |
 | 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | Live |
 | 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Live |
 | 45   | An activity's settings are on its start screen; a round keeps its ATP (the cog in every activity was built, then removed) | `list-and-settings` (SR-J, SR-K) | Live |
 | 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-AA), `motion` (MO-M) | Live |
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Live |
-| 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | On `dev` 26 Dec 2026, waiting for the owner on the preview |
+| 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | Live |
 
 ### 8.2 Decisions
 
@@ -163,14 +163,14 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **56.** **Due now, before the repo goes private** (that switches the old address off): tell the one regular user to open the old app once with signal, so nothing is waiting to upload; and copy
-    down any patient details you logged on the preview, as they stay on the old address.
-- **52.** The address (uptoscratch.org.nz, 24 Dec 2026). **Due now**, after item 56:
-    (c) Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
-    home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
-    `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
-- **64.** Shared jobs, kept debriefs, notifications and the two Mentoring cards all worked on the preview (26 Dec 2026). Left: say
-    "release", which is also your yes to the changes on `cpg-study-app` listed in 8.5 item 8 (f). Claude does them; you run nothing.
+- **52.** The address (uptoscratch.org.nz, 24 Dec 2026). Supabase's Site URL is done (26 Dec 2026). **Due now**, in order: (a) Google's
+    Branding page (https://console.cloud.google.com/auth/branding): under Authorised domains add `uptoscratch.org.nz`, keeping the Supabase
+    one; if they are filled in, Application home page `https://uptoscratch.org.nz/` and Privacy policy link
+    `https://uptoscratch.org.nz/privacy.html`; Save. (b) Then make the repo private (HO-F): GitHub › CPGstudy › Settings › General ›
+    Danger Zone › Change repository visibility › Change to private. The regular user has opened the old app, and nothing is left to copy
+    from it (owner, 26 Dec 2026).
+- **64.** Job and debrief notifications on the live app, on your phone: Settings › General › People › Job and debrief notifications ›
+    turn on. When someone next logs a job with you, or writes a debrief, check the notification arrives. Tell Claude either way.
 - **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
@@ -189,7 +189,7 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     Send Claude the notes.
     Tested 25 Dec 2026: sharing on two phones, debriefs, Draw up the dose, both quizzes, medicine cards, Mentoring, Settings, demo; the
     faults found are fixed and live (SK-BN to SK-BT, GD-46, NV-U, DD-AC, MS-AL). Left:
-    logging over a few shifts and a newcomer (36, T7, T8), items 56 and 57.
+    logging over a few shifts and a newcomer (36, T7, T8), item 57.
 - **65.** On the live app, on your phone, with made-up jobs (delete them after): Skills › + Log. (a) The form slides up as one white sheet, with green on what is chosen (SK-CB); Close slides it
     down. (b) Add a skill, a medicine (the rows under What you did) and a note, and time a job. Scroll down: it reads "New entry · Job".
     (c) The line beside Save says what is not saved yet. (d) Save: "Entry saved" shows what you saved; try "Change this entry", then Done.
@@ -295,14 +295,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
    project's address) and tried with made-up people, and `job-notices` is deployed. Its two keys are in: a `VAPID_PRIVATE_KEY`
    of its own and `reminder_secret_key`. `take_notices` was corrected there and in the second file (a delete without a "where");
    (e) done 26 Dec 2026: the branch `linked-jobs` is merged into `dev`, and the owner's tests on the preview all passed;
-   (f) left, when the owner says "release", in order, stopping at the first fault: 1. the three files, unchanged, on the live database,
-   then compared with `supabase/schema.sql`; 2. `job-notices` deployed there as in the repo (live address and public key, verify_jwt
-   off); 3. its `VAPID_PRIVATE_KEY` checked to be the other half of the live public key, with a temporary version of the sender that
-   answers only yes or no: no notification has yet been seen to arrive from the live keys; 4. `dev` merged into `main`.
-   Looked at read only, 26 Dec 2026: the live database is ready. The functions the files replace match `main`'s schema, new tables get the
-   same permissions as on the test one, and `pg_net`, `pg_cron` and `reminder_secret_key` are there. Fourteen older functions differ from
-   the schema only in their line endings.
-   Until (f), nothing goes from `dev` to `main`.
+   (f) done 26 Dec 2026, with the owner's yes: the three files run unchanged on the live database and compared with
+   `supabase/schema.sql`; `job-notices` deployed there; its private key checked to be the other half of the live public key; then the
+   release. No notification has yet been seen to arrive on the live app (8.4 item 64).
    From then on every release starts by running its database changes on the live one, with the owner's yes. The test database
    sleeps after a quiet week and has to be woken.
 
@@ -371,7 +366,7 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (26 Dec 2026).** Features 1 to 40 and 42 to 47 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
+**Now (26 Dec 2026).** Features 1 to 48 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
 
@@ -379,16 +374,16 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
   live app.
 - **Released 26 Dec 2026:** features 42 to 47 (8.1), accepted by the owner on a Samsung S22.
-- **On `dev`, not released:** the preview's test database; shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
-  SK-BY, SK-CH), job notifications (feature 41), Start mentoring's two cards (MS-AM), and the countdown in text boxes (feature 48). Their database change is on the test database, not the live one (8.5 item 8).
+- **Released 26 Dec 2026, second release:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX, SK-BY, SK-CH), job
+  and debrief notifications (feature 41), Start mentoring's two cards (MS-AM), the countdown in text boxes (feature 48), and the
+  preview's test database (8.5 item 8). Nothing is waiting on `dev`.
 
 **Next, in order.**
 
-- Check https://uptoscratch.org.nz, then 8.4 items 56 and 52 (c), the repo private last.
+- 8.4 item 52: Google's Branding page, then the repo private.
 - Sign-up emails (8.4 item 58), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
-- The release of what is on `dev`: tested by the owner on the preview, waiting for "release" (8.4 item 64, 8.5 item 8 (f)).
 
 **Later, or waiting** (numbers kept).
 

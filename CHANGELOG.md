@@ -3,7 +3,7 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-26, second (linked jobs, kept debriefs, notifications, the two Mentoring cards)
 
 - 2026-12-26: Notes only: the owner's preview tests of features 30, 31 and 41 all passed; the release steps are in plan 8.5 item 8 (f).
 - 2026-12-26: A debrief that arrives after its mentoring link was removed says so on Skills (SK-CH); a mentor's debrief notifies the
