@@ -4,7 +4,7 @@
  * at the end with the best score.
  * Opened from a medicine guideline's "Test this medicine" (MT-H), its links lead back there.
  * Depends on state.js, logic.js, quizState.js, quizView.js, medicineTest.js,
- * medicineTestState.js, endCheck.js and constants.js.
+ * medicineTestState.js, roundBar.js, roundKinds.js, endCheck.js and constants.js.
  */
 import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
@@ -20,6 +20,8 @@ import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from '
 import { ACTIVITY } from '../activitySettings.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
+import { roundBarHtml, mainButtonHtml, endHtml, answerSentence } from './roundBar.js';
+import { ROUND_KINDS } from '../roundKinds.js';
 import { carryOnHtml } from './carryOnView.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
@@ -118,21 +120,35 @@ function choiceOptionHtml(question, option, index, test) {
   return `<button class="choice-button${modifier}" type="button" disabled>${optionTextHtml(option, mark)}</button>`;
 }
 
-/** Under the options: Check (tick questions), then the verdict and Next. */
-function verdictHtml(question, test) {
-  if (!test.checked) {
-    return question.kind === TEST_KIND.TICK
-      ? '<button class="quiz-start-button" type="button" data-action="test-check">Check</button>'
-      : '';
-  }
-  const answer = question.kind === TEST_KIND.TICK ? test.ticked : test.picked;
-  const right = isRightAnswer(question, answer);
-  const last = test.index === test.questions.length - 1;
-  return `<div class="quiz-verdict" role="status"><p class="quiz-counts">${right ? 'Right' : 'Not quite'}</p>
-    <p class="quiz-source">From ${escapeHtml(question.source)}</p>
-    <button class="quiz-start-button" type="button" data-action="test-next">${
-      last ? 'See score' : 'Next'
-    }</button></div>`;
+/** The bar at the foot of a question (NV-X): Check on a tick question, then the verdict and Next. */
+function testBarHtml(question, test) {
+  const isTick = question.kind === TEST_KIND.TICK;
+  const isLast = test.index === test.questions.length - 1;
+  const isRight = test.checked && isRightAnswer(question, isTick ? test.ticked : test.picked);
+  const readOut = isTick || isRight ? '' : answerSentence(question.answer);
+  const place = state.medicineTestReturn;
+  const canLeave = place && (test.endAsked || !medicineTestHasAnswers(test));
+  const end = {
+    action: 'test-end',
+    label: 'End test',
+    guidelineId: canLeave ? place.guidelineId : '',
+  };
+  return roundBarHtml({
+    family: ACTIVITY_FAMILY.MEDICINES,
+    words: ROUND_KINDS['medicine-test'].placeText(test),
+    verdict: test.checked ? { isRight, readOut } : null,
+    end: endHtml(end),
+    row:
+      isTick && !test.checked
+        ? mainButtonHtml({ action: 'test-check', text: 'Check' })
+        : mainButtonHtml({
+            action: 'test-next',
+            text: isLast ? 'See score' : 'Next',
+            isReady: test.checked,
+            isAnswered: test.checked,
+          }),
+    question: test.endAsked ? endQuestionHtml('medicine-test', 'test-keep', end) : '',
+  });
 }
 
 /** The question being asked. */
@@ -147,7 +163,9 @@ function questionHtml(question, test) {
       test.questions.length
     } · score ${test.score}</p>
     <h2 class="quiz-prompt">${escapeHtml(question.prompt)}</h2>${blankLineHtml(question)}
-    <div class="choice-buttons">${options}</div>${verdictHtml(question, test)}`;
+    <div class="choice-buttons">${options}</div>${
+      test.checked ? `<p class="quiz-source">From ${escapeHtml(question.source)}</p>` : ''
+    }`;
 }
 
 /** The best score line at the end of a test, marking a new best. */
@@ -199,7 +217,7 @@ const guidelineLinkHtml = (place, cssClass, text) =>
 
 /**
  * What next at the end of a test. Opened from a medicine guideline, going back to it is the
- * main button and Test again the second, as the guideline quiz.
+ * main button and Go again the second, as the guideline quiz.
  */
 function finishedActionsHtml() {
   const place = state.medicineTestReturn;
@@ -211,31 +229,21 @@ function finishedActionsHtml() {
     const back = place
       ? guidelineLinkHtml(place, 'quiz-start-button', 'Back to the guideline')
       : '';
-    return `${back}<p class="test-again-label">Test again</p>
+    return `${back}<p class="test-again-label">Go again</p>
       ${testOptionButtonsHtml(offer.options, 'test-again', place ? null : mainLevel)}`;
   }
   if (!place) {
-    return '<button class="quiz-start-button" type="button" data-action="test-again">Test again</button>';
+    return '<button class="quiz-start-button" type="button" data-action="test-again">Go again</button>';
   }
   return `${guidelineLinkHtml(place, 'quiz-start-button', 'Back to the guideline')}
-    <button class="quiz-end-button" type="button" data-action="test-again">Test again</button>`;
+    <button class="quiz-end-button" type="button" data-action="test-again">Go again</button>`;
 }
 
-/**
- * The button under the test. Opened from a guideline it leads back there: straight away before
- * any answer, after End's question once answered, and not at all at the end (which has its own).
- */
-function endButtonHtml(test) {
-  const place = state.medicineTestReturn;
-  const endButton = (text) =>
-    `<button class="quiz-end-button" type="button" data-action="test-end">${text}</button>`;
-  const end = (text) =>
-    place ? guidelineLinkHtml(place, 'quiz-end-button', text) : endButton(text);
-  if (!test) return '';
-  if (test.endAsked) return endQuestionHtml('medicine-test', 'test-keep', end('End'));
-  if (test.finished) return place ? '' : endButton('Choose another medicine');
-  return place && !medicineTestHasAnswers(test) ? end('End test') : endButton('End test');
-}
+/** The last button of the finish screen; opened from a guideline, going back there is offered above. */
+const chooseAnotherHtml = () =>
+  state.medicineTestReturn
+    ? ''
+    : '<button class="quiz-end-button" type="button" data-action="test-end">Choose another medicine</button>';
 
 /** The link at the top: back to the guideline the test was opened from, or to Activities. */
 function backLinkHtml() {
@@ -250,19 +258,22 @@ export function renderMedicineTestScreen() {
   const test = state.medicineTest;
   const question = currentTestQuestion();
   let body = pickerHtml();
-  if (test && test.finished) body = finishedHtml(test);
+  const isFinished = Boolean(test && test.finished);
+  if (isFinished) body = finishedHtml(test) + chooseAnotherHtml();
   else if (question) body = questionHtml(question, test);
-  const end = endButtonHtml(test);
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const topBar = activityTopBarHtml(
     ACTIVITY.MEDICINE_TEST,
     ACTIVITY_FAMILY.MEDICINES,
     backLinkHtml(),
-    isRunning ? 'test-end' : '',
+    isRunning || (isFinished && !state.medicineTestReturn) ? 'test-end' : '',
+    isFinished,
   );
   const line = question && test.checked ? lineSheetHtml(answeredPage(question, test.ticked)) : '';
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES} medicine-test-screen${marks}"><h1 class="quiz-title">Medicine test</h1>
-    <span class="sync-status"></span>${body}${end}${studyOnlyHtml()}</div>${line}${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${studyOnlyHtml()}</div>${line}${
+      question ? testBarHtml(question, test) : ''
+    }${activityTabBarHtml(isRunning)}`;
 }

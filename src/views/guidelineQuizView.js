@@ -4,8 +4,8 @@
  * step (an ordering round or a choice question), and the result at the end.
  * Cards start in one list in shuffled order and are moved by dragging their grip (see
  * dragCards.js) or with the up and down arrows, which also work with a screen reader.
- * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js,
- * endQuestion.js, guidelinePickerView.js and constants.js.
+ * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js, roundBar.js,
+ * roundKinds.js, endQuestion.js, guidelinePickerView.js and constants.js.
  */
 import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
@@ -23,6 +23,8 @@ import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from '
 import { ACTIVITY } from '../activitySettings.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
+import { roundBarHtml, mainButtonHtml, endHtml, answerSentence } from './roundBar.js';
+import { ROUND_KINDS } from '../roundKinds.js';
 import { guidelineQuizHasAnswers } from '../endCheck.js';
 import { carryOnHtml } from './carryOnView.js';
 import { lineSheetHtml } from './lineSheet.js';
@@ -31,10 +33,6 @@ import { justChangedClass } from '../motion.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 
 const app = document.getElementById('app');
-const VERDICT_ID = 'guideline-quiz-verdict';
-/** The Next button; `describedBy` names the words read out with it when it takes the focus. */
-const nextButtonHtml = (describedBy = '') => `<button class="quiz-start-button" type="button"
-  data-action="guideline-quiz-next"${describedBy ? ` aria-describedby="${describedBy}"` : ''}>Next</button>`;
 
 /** The guideline picker (item 22, PG-J): tapping a guideline starts its quiz. */
 function pickerListHtml() {
@@ -119,30 +117,72 @@ function orderingHtml(step) {
     <ul class="order-list order-list--aside" data-drop-list="${CARD_LIST.DISCARDED}">${
       list(quiz.discarded, true) ||
       '<li class="order-empty">Drag cards here that do not belong.</li>'
-    }</ul>
-    <button class="quiz-start-button" type="button" data-action="guideline-quiz-check">Check</button>`;
+    }</ul>`;
 }
 
-/** An ordering round: the cards to order, or the marked result and Next. */
+/** An ordering round: the cards to order, or the marked result. */
 function orderStepHtml(step) {
   const quiz = state.guidelineQuiz;
-  const body = quiz.marked
-    ? `${markedRoundHtml(step, quiz)}${nextButtonHtml()}`
-    : orderingHtml(step);
+  const body = quiz.marked ? markedRoundHtml(step, quiz) : orderingHtml(step);
   return `${orderHeadHtml(step)}${body}`;
 }
 
 /* ---------- Choice question ---------- */
 
-/** A choice question: its prompt, the choices and, after a pick, the verdict and Next. */
+/** A choice question: its prompt, the choices and, after a wrong pick, the answer. */
 function choiceStepHtml(step) {
   const { picked } = state.guidelineQuiz;
-  const verdict =
-    picked === null
-      ? ''
-      : `<div class="quiz-verdict" role="status"><p class="quiz-counts" id="${VERDICT_ID}">${step.choices[picked] === step.answer ? 'Right' : `Wrong: the answer is ${escapeHtml(step.answer)}`}</p>
-        ${nextButtonHtml(VERDICT_ID)}</div>`;
-  return choiceQuestionHtml(step, picked) + verdict;
+  const isWrong = picked !== null && step.choices[picked] !== step.answer;
+  const answer = isWrong
+    ? `<p class="quiz-verdict">${escapeHtml(answerSentence(step.answer))}</p>`
+    : '';
+  return choiceQuestionHtml(step, picked) + answer;
+}
+
+/* ---------- The bar at the foot (NV-X) ---------- */
+
+/** How the step was answered, for the bar's top line; null before it is. */
+function stepVerdict(step, quiz) {
+  if (step.kind === 'order') {
+    if (!quiz.marked) return null;
+    const { score, total } = quiz.marked;
+    return { isRight: score === total, detail: `${score} of ${total} right` };
+  }
+  if (quiz.picked === null) return null;
+  const isRight = step.choices[quiz.picked] === step.answer;
+  return { isRight, readOut: isRight ? '' : answerSentence(step.answer) };
+}
+
+/**
+ * The bar while a play is on. Opened from a guideline, End is a link back to it (route() then puts the
+ * page back where the student was): before any answer, and in End's question (NV-M).
+ */
+function quizBarHtml(step, quiz) {
+  const place = state.guidelineQuizReturn;
+  const verdict = stepVerdict(step, quiz);
+  const isLast = quiz.index === quiz.steps.length - 1;
+  const canLeave = place && (quiz.endAsked || !guidelineQuizHasAnswers(quiz));
+  const end = {
+    action: 'guideline-quiz-end',
+    label: 'End quiz',
+    guidelineId: canLeave ? place.guidelineId : '',
+  };
+  return roundBarHtml({
+    family: ACTIVITY_FAMILY.GUIDELINES,
+    words: ROUND_KINDS['guideline-quiz'].placeText(quiz),
+    verdict,
+    end: endHtml(end),
+    row:
+      step.kind === 'order' && !verdict
+        ? mainButtonHtml({ action: 'guideline-quiz-check', text: 'Check' })
+        : mainButtonHtml({
+            action: 'guideline-quiz-next',
+            text: isLast ? 'See score' : 'Next',
+            isReady: Boolean(verdict),
+            isAnswered: Boolean(verdict),
+          }),
+    question: quiz.endAsked ? endQuestionHtml('guideline-quiz', 'guideline-quiz-keep', end) : '',
+  });
 }
 
 /* ---------- Result and screen ---------- */
@@ -165,39 +205,16 @@ function finishedHtml() {
     ? `<p class="quiz-totals">Best: ${saved.best}% (${formatUpdatedDate(saved.at)})</p>`
     : '';
   const place = state.guidelineQuizReturn;
-  // Opened from a guideline: going back to it is the main button, Play again the second.
+  // Opened from a guideline: going back to it is the main button, Go again the second.
   const actions = place
     ? `<a class="quiz-start-button quiz-link-button" data-goes-back href="#${escapeHtml(place.guidelineId)}"
         >Back to the guideline</a>
-      <button class="quiz-end-button" type="button" data-action="guideline-quiz-again">Play again</button>`
-    : `<button class="quiz-start-button" type="button" data-action="guideline-quiz-again">Play again</button>`;
+      <button class="quiz-end-button" type="button" data-action="guideline-quiz-again">Go again</button>`
+    : `<button class="quiz-start-button" type="button" data-action="guideline-quiz-again">Go again</button>
+      <button class="quiz-end-button" type="button" data-action="guideline-quiz-end">Choose another guideline</button>`;
   return `${scoreRingHtml(percent)}
     <p class="quiz-finished" role="status">Finished: ${quiz.score} of ${quiz.total} (${percent}%)</p>${best}
     ${actions}`;
-}
-
-/**
- * The button under the play. Opened from a guideline's "Quiz this guideline" it is a link back to that
- * guideline (route() then puts the page back where the student was); otherwise it ends the play.
- * Once an answer is given, End asks first (NV-M) and the link only follows the question.
- */
-function endButtonHtml(quiz) {
-  const place = state.guidelineQuizReturn;
-  if (place && quiz.finished) return ''; // the finished screen has its own Back button
-  const endText = quiz.finished ? 'Choose another guideline' : 'End quiz';
-  const endLink = (text) =>
-    `<a class="quiz-end-button quiz-link-button" data-goes-back href="#${escapeHtml(place.guidelineId)}">${text}</a>`;
-  const endButton = (text) =>
-    `<button class="quiz-end-button" type="button" data-action="guideline-quiz-end">${text}</button>`;
-  if (quiz.endAsked) {
-    return endQuestionHtml(
-      'guideline-quiz',
-      'guideline-quiz-keep',
-      place ? endLink('End') : endButton('End'),
-    );
-  }
-  if (place && !guidelineQuizHasAnswers(quiz)) return endLink(endText);
-  return endButton(endText);
 }
 
 /** The link at the top: back to the guideline the quiz was opened from, or to Activities. */
@@ -237,7 +254,6 @@ export function renderGuidelineQuizScreen() {
     const saved = quiz.index === 0 ? savedScoresHtml(quiz.guidelineId) : '';
     body = progress + saved + (step.kind === 'order' ? orderStepHtml(step) : choiceStepHtml(step));
   }
-  const end = quiz ? endButtonHtml(quiz) : '';
   const isRunning = Boolean(quiz && !quiz.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   // An ordering round shows the guideline's own order instead (DD-T).
@@ -246,9 +262,12 @@ export function renderGuidelineQuizScreen() {
     ACTIVITY.GUIDELINE_QUIZ,
     ACTIVITY_FAMILY.GUIDELINES,
     backLinkHtml(),
-    isRunning ? 'guideline-quiz-end' : '',
+    isRunning || (quiz && !state.guidelineQuizReturn) ? 'guideline-quiz-end' : '',
+    !isRunning,
   );
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} guideline-quiz-screen${marks}"><h1 class="quiz-title">Guideline quiz</h1>
-    <span class="sync-status"></span>${body}${end}${studyOnlyHtml()}</div>${line}${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${studyOnlyHtml()}</div>${line}${
+      isRunning ? quizBarHtml(step, quiz) : ''
+    }${activityTabBarHtml(isRunning)}`;
 }

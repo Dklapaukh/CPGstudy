@@ -792,6 +792,13 @@ export const UNFINISHED_ENTRY_QUESTION = {
   keepLabel: 'Finish that one first',
   goLabel: 'Open the other one',
 };
+// Asked by Cancel on a verbal scenario's Finish form with something on it (NV-Z).
+export const FINISH_CANCEL_QUESTION = {
+  question: 'Cancel this form?',
+  detail: 'Your ratings, ticks and notes on it will be lost, and the run is not saved.',
+  keepLabel: 'Keep filling it in',
+  goLabel: 'Lose them',
+};
 export const PATIENTS_CLEAR_QUESTION = {
   question: 'Clear all patient details?',
   detail:

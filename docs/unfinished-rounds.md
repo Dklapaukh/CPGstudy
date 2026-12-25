@@ -8,8 +8,8 @@ be carried on (feature 42). The Medicines quiz needs none of this: each rating i
   the app is hidden. It comes back with its questions, answers and score. The demo keeps nothing.
 - **The phone reloads the app part way through:** it opens at the same question, and Back is still End
   (`holdReopenedRound` in `src/events.js`).
-- **End or Back** asks "Keep this quiz / test / round for later?": Keep for later, Keep going or End, which
-  throws it away. The demo still asks "End now? This round won't be saved."
+- **End or Back** asks "Keep this quiz / test / round for later?" in the bar at the foot (NV-X): End, which
+  throws it away, Keep going or Keep for later. The demo still asks "End now? This round won't be saved."
 - **Waiting:** its row in Activities reads "Carry on: question 6 of 14", in the word its own screen uses (step,
   question, piece, dose), and its start screen has a Carry on button at the top (`src/views/carryOnView.js`).
 - **Starting another of the same kind**, from anywhere, asks "You're on question 6 of 14 in …. Start a new one

@@ -11,6 +11,7 @@ import { RATING } from './constants.js';
  * reach), and the height at rest.
  */
 export const LAND = { lines: [63, 126, 189], passedAt: [46, 95, 158], rest: 22 };
+const FELT_MARGIN = 5; // back over a line by this much before it counts, so a still finger ticks once
 const HELD_LIFT = 14; // under a finger it stands a little higher before it is pushed
 const ABOVE_LINE = 10; // how far past its line it stands once given
 const STIFFNESS = 0.25; // past the last line it follows this share of the finger
@@ -25,6 +26,16 @@ export const surenessOf = (level) => SURENESS.find((sureness) => sureness.level 
 
 /** The line passed at a height: 0 for none, then 1, 2, 3. */
 export const levelAt = (height) => LAND.passedAt.filter((least) => height >= least).length;
+
+/**
+ * The line a finger feels it is past (MO-M): `felt` is the one before this move. It changes, so the
+ * phone ticks, once each time a line is crossed, either way; a finger trembling on a line does not
+ * cross it again.
+ */
+export function feltLevel(felt, height) {
+  const level = levelAt(height);
+  return level > felt ? level : Math.min(felt, levelAt(height + FELT_MARGIN));
+}
 
 /** How tall the land stands with the finger `up` from where it started. */
 export function pushedHeight(up) {

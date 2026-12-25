@@ -89,7 +89,7 @@ import {
   addRunToTimeline,
   runTimelineText,
 } from './mentorEvents.js';
-import { scoreOf, runForSaving } from './scenarioLogic.js';
+import { scoreOf, runForSaving, debriefHasContent } from './scenarioLogic.js';
 import { applyUpdate } from './updateState.js';
 import {
   startSession,
@@ -167,12 +167,7 @@ import {
 } from './endCheck.js';
 import { startCardDrag } from './views/dragCards.js';
 import { startPieceDrag } from './views/sortDrag.js';
-import {
-  toggleLineSheet,
-  closeLineSheet,
-  keepVerdictInView,
-  startLineSheetDrag,
-} from './views/lineSheet.js';
+import { toggleLineSheet, closeLineSheet, startLineSheetDrag } from './views/lineSheet.js';
 import { placesOf, glideFrom } from './views/glide.js';
 import { askFirst } from './askFirst.js';
 import { ACTIVITY } from './activitySettings.js';
@@ -182,6 +177,7 @@ import { openCommentPanel } from './views/commentPanel.js';
 import {
   UPDATE_NOW_QUESTION,
   unfinishedRoundQuestion,
+  FINISH_CANCEL_QUESTION,
   STATUS,
   MESSAGES,
   MARKED_ENTRY_PREFIX,
@@ -359,6 +355,13 @@ function readCompetencyRatings() {
     const ticked = app.querySelector(`input[name="rating-${index}"]:checked`);
     return ticked ? Number(ticked.value) : null;
   });
+}
+
+/** Cancel on the Finish form: asks first once something on it would be lost (NV-Z). */
+async function cancelFinishForm() {
+  const scenarioId = state.scenarioDebriefId;
+  if (debriefHasContent(readDebrief()) && !(await askFirst(FINISH_CANCEL_QUESTION))) return;
+  if (state.scenarioDebriefId === scenarioId) showScenarioDebrief(null);
 }
 
 /** The run the Finish form describes: struggled guidelines, level, ratings and notes. */
@@ -621,7 +624,7 @@ function withRoundLayer(name, change) {
 
 /** The layer of the round now on. */
 function openRoundLayer(name) {
-  // The step under the layer keeps its scroll to itself, or Back would undo pressEnd's.
+  // The step under the layer keeps its scroll to itself, or Back would move the round when it only asks.
   history.scrollRestoration = 'manual';
   matchLayer(name, true, backFromRound(name));
   history.scrollRestoration = 'auto';
@@ -659,8 +662,6 @@ export function holdReopenedRound() {
   else holdShownRound();
 }
 
-let scrollBeforeEnd = 0; // where the screen was when End was asked for
-
 /** True while a round on now is asking "End now?". */
 const isAskingToEnd = () =>
   [state.guidelineQuiz, state.sortQuiz, state.medicineTest, state.drawUp].some(
@@ -668,17 +669,13 @@ const isAskingToEnd = () =>
   );
 
 /**
- * End, by its button, the Back at the top or the phone's Back (`isBack`): its question is brought
- * into view. Once it shows, only its End ends the round: another Back leaves it asking (NV-U).
+ * End, by its button, the Back at the top or the phone's Back (`isBack`): its question shows in the
+ * bar at the foot (NV-X), so nothing moves. Once it shows, only its End ends the round: another Back
+ * leaves it asking (NV-U).
  */
 function pressEnd(action, isBack) {
-  const { scrollY } = window;
   if (isBack && isAskingToEnd()) return;
   clickActions[action]();
-  const question = app.querySelector('.end-question');
-  if (!question) return;
-  scrollBeforeEnd = scrollY;
-  question.scrollIntoView?.({ block: 'nearest' });
 }
 
 /** Ends a round: back to the guideline that opened it (`place`, or null), else its start screen. */
@@ -799,7 +796,6 @@ const changeGuidelineQuiz =
     window.scrollTo(0, toTop || !state.guidelineQuiz ? 0 : scrollY);
     // A card moved with the arrows, put aside or dropped glides to its new place (MO-H).
     if (!toTop) glideFrom(places, MOVABLE_CARDS, 'card');
-    if (!toTop) keepVerdictInView();
     showPendingCelebration();
   };
 const cardIndexOf = (button) => Number(button.dataset.card);
@@ -826,7 +822,6 @@ const changeMedicineTest =
     const scrollY = window.scrollY;
     renderMedicineTestScreen();
     window.scrollTo(0, toTop || !state.medicineTest ? 0 : scrollY);
-    if (!toTop) keepVerdictInView();
     showPendingCelebration();
   };
 const optionIndexOf = (button) => Number(button.dataset.option);
@@ -1038,12 +1033,8 @@ const CHANGE_ROUND = {
 const END_ACTIONS = new Set(['guideline-quiz-end', 'sort-end', 'test-end', 'draw-up-end']);
 const dropOpenEndQuestions = () =>
   dropEndQuestions([state.guidelineQuiz, state.sortQuiz, state.medicineTest, state.drawUp]);
-// Keep going: the click handler has already dropped the question; the wrapper redraws, then the
-// screen goes back to where it was when End was asked for.
-const keepGoing = (change) => (element) => {
-  change(() => {})(element);
-  window.scrollTo(0, scrollBeforeEnd);
-};
+// Keep going: the click handler has already dropped the question; the wrapper redraws.
+const keepGoing = (change) => change(() => {});
 
 /** A guideline quiz card dropped by dragging: an answer, so any End question goes. */
 const dropDraggedCard = (cardIndex, listName, position, places) =>
@@ -1102,7 +1093,7 @@ const clickActions = {
     redrawPatients();
   },
   'scenario-finish': () => showScenarioDebrief(state.scenarioReturn),
-  'scenario-finish-cancel': () => showScenarioDebrief(null),
+  'scenario-finish-cancel': cancelFinishForm,
   'scenario-finish-save': saveScenarioDebrief,
   'scenario-run-again': runScenarioAgain,
   comment: addComment,
@@ -1175,7 +1166,7 @@ const clickActions = {
   ),
   'sort-place': changeSortQuiz((button) => placeNextItem(Number(button.dataset.side))),
   'sort-take-back': changeSortQuiz((button) => takeItemBack(Number(button.dataset.item))),
-  'sort-check': changeSortQuiz(marking(checkSortQuiz)),
+  'sort-check': changeSortQuiz(marking(checkSortQuiz), true), // its score is at the top (NV-Z)
   'sort-end': changeSortQuiz(() => askOrEnd(state.sortQuiz, sortQuizHasAnswers, endSortQuiz)),
   'sort-keep': keepGoing(changeSortQuiz),
   'sort-change-open': changeSortQuiz(() => (state.sortPicking = true), true),
@@ -1192,7 +1183,7 @@ const clickActions = {
   'test-check': changeMedicineTest(marking(checkTicks)),
   'test-pick': changeMedicineTest(marking((button) => pickTestChoice(optionIndexOf(button)))),
   'test-next': changeMedicineTest(nextTestQuestion, true),
-  // A level button (MT-J) tests that level; the single Test again repeats the same one.
+  // A level button (MT-J) tests that level; the single Go again repeats the same one.
   'test-again': changeMedicineTest((button) => repeatMedicineTest(button.dataset.level), true),
   'test-end': changeMedicineTest(() =>
     askOrEnd(

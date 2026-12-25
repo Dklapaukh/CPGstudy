@@ -6,7 +6,7 @@
  */
 import { streakButtonHtml } from './streakView.js';
 import { hasMentoringNews } from '../mentorEvents.js';
-import { ACTIVITY } from '../activitySettings.js';
+import { ACTIVITY, ACTIVITY_SETTINGS } from '../activitySettings.js';
 import {
   APP_NAME,
   TAB,
@@ -127,14 +127,16 @@ export const activitiesBackLinkHtml = (family) =>
 
 /**
  * The coloured bar at the top of an activity: its back link (`linkHtml`), or while a round, test
- * or session is running a Back button that does what End does (`endAction`, '' when none is
- * running), so it asks first in the same way (NV-T). At its right the cog opens the settings of
- * `activity`, one of ACTIVITY (SR-I, activitySheet.js).
+ * or session is running a Back button that does what End does (`endAction`, '' when there is
+ * none), so it asks first in the same way (NV-T). On a finish screen (`isFinished`) that leads to the
+ * activity's start screen and says so, as the phone's Back does (NV-Y). At its right the cog opens the
+ * settings of `activity`, one of ACTIVITY (SR-I, activitySheet.js).
  */
-export function activityTopBarHtml(activity, family, linkHtml, endAction = '') {
+export function activityTopBarHtml(activity, family, linkHtml, endAction = '', isFinished = false) {
+  const backTo = isFinished ? ACTIVITY_SETTINGS[activity].title : 'Back';
   const back = endAction
     ? `<button class="back-link back-link--button back-link--running family--${family}" type="button"
-        data-action="${endAction}">‹ Back</button>`
+        data-action="${endAction}">‹ ${backTo}</button>`
     : linkHtml;
   return `<div class="activity-bar family--${family}">${back}<button class="activity-cog"
     type="button" data-activity-settings="${activity}" aria-haspopup="dialog"

@@ -169,6 +169,7 @@
     "src/views/quizView.js",
     "src/views/ratDrawings.js",
     "src/views/reminderView.js",
+    "src/views/roundBar.js",
     "src/views/scenarioMarkup.js",
     "src/views/scenarioDraftForm.js",
     "src/views/scenarioView.js",

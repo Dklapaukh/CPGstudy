@@ -3,7 +3,8 @@
  * pen through pointer events. While dragging, the piece follows the finger and the guideline
  * under it (its box, marked data-sort-drop) is highlighted. On release over
  * a guideline the caller is told its side and where the pieces were, so the piece settles into
- * the box from under the finger (glide.js, MO-H); anywhere else the piece goes back where it was.
+ * the box from under the finger (glide.js, MO-H); anywhere else, the
+ * bar at the foot too (it covers any box behind it), the piece goes back where it was.
  * DOM only. Depends on glide.js.
  */
 import { placesOf } from './glide.js';

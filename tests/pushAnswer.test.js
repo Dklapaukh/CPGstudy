@@ -6,6 +6,7 @@ import {
   SURENESS,
   surenessOf,
   levelAt,
+  feltLevel,
   pushedHeight,
   answeredHeight,
   springTowards,
@@ -20,6 +21,25 @@ test('the land has three lines, the first easy to reach', () => {
     assert.equal(levelAt(line), index + 1);
     assert.equal(levelAt(answeredHeight(index + 1)), index + 1);
   });
+});
+
+test('a line is felt once each time a finger crosses it, either way (MO-M)', () => {
+  /** How often the phone ticks as the land stands at each height in turn. */
+  const ticks = (heights) => {
+    let felt = 0;
+    return heights.filter((height) => {
+      const now = feltLevel(felt, height);
+      const isCrossed = now !== felt;
+      felt = now;
+      return isCrossed;
+    }).length;
+  };
+  assert.equal(ticks([36, 45, 46, 60, 94]), 1, 'up over the first');
+  assert.equal(ticks([36, 50, 100, 160, 199]), 3, 'all three');
+  assert.equal(ticks([50, 100, 160, 100, 50, 36]), 6, 'and back over them');
+  assert.equal(ticks([36, 160]), 1, 'a jump over several at once is one tick');
+  assert.equal(ticks([46, 45, 46, 44, 47, 45]), 1, 'a finger trembling on a line');
+  assert.equal(ticks([46, 40, 46]), 3, 'gone back over it, then up again');
 });
 
 test('how sure you are gives Hard, Good or Easy (DD-J)', () => {

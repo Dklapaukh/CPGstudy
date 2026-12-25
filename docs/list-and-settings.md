@@ -52,7 +52,7 @@
 - Theme, size and font never redraw the screen, so typing in a Finish form stays. A study setting redraws only a start or finish
   screen, and a Medicines quiz card not yet turned over when Answer by changes.
 - A round keeps the ATP it began with to the end of its finish screen: `state.quiz.level`, `state.medicineTest.level` and `isOwnLevel`,
-  `state.drawUp.levelKey`, kept rounds too. "Test again", "Another round" and "Due next" follow the ATP now.
+  `state.drawUp.levelKey`, kept rounds too. "Go again" and "Due next" follow the ATP now.
 
 ## Related guidelines and Learn next
 
@@ -278,5 +278,5 @@ UX review Phase 4 (items 9 to 11), owner, 13 Dec 2026:
 - SR-J (Claude, 25 Dec 2026, choices SR-I left open): Done is at the foot of the sheet, in reach of a thumb. The cog is on Write your own
   too. While a round runs a line says "Applies from your next session" (test, round) under ATP and the daily amounts, and "Applies
   from the next card" under Answer by once a card is turned over, which keeps its ratings. A round's title and best stay at its own
-  ATP; the buttons for the next round use the ATP now, and "Another round" goes when that ATP has none of its doses. A test at another
+  ATP; the buttons for the next round use the ATP now, and "Go again" goes when that ATP has none of its doses. A test at another
   level shows that level's best (it showed the chosen ATP's). The top bar is 48 px high before, during and after a round.

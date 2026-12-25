@@ -3,7 +3,7 @@
  * Drawn from the state: the overview when no session is running, the current card while one is,
  * and the finish screen once it has run to its last card.
  * Depends on state.js, logic.js, quizState.js, quizSchedule.js, quizProgress.js, quizMarkup.js,
- * ratDrawings.js, countUp.js, tabBar.js, progressBar.js, pushPad.js, pushAnswer.js, answerBy.js and
+ * ratDrawings.js, countUp.js, tabBar.js, roundBar.js, progressBar.js, pushPad.js, pushAnswer.js, answerBy.js and
  * motion.js.
  */
 import { studyOnlyHtml } from './templates.js';
@@ -40,10 +40,12 @@ import {
   ACTIVITY_FAMILY,
 } from '../constants.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
+import { roundBarHtml, endHtml } from './roundBar.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass, markJustChanged } from '../motion.js';
 
 const app = document.getElementById('app');
+const BAR_QUESTION_ID = 'round-question';
 
 // The rating buttons, in the order shown. `hint` is read out to screen readers.
 const RATING_BUTTONS = [
@@ -280,25 +282,52 @@ function gotItButtonsHtml(card, sureness, practising) {
   );
 }
 
-/** How sure you are, asked by buttons before the answer shows, as the push does (DD-Z). */
-const surenessQuestionHtml = () => `<div class="sure-question" role="group"
-    aria-labelledby="sure-question-text"><p class="sure-question__text" id="sure-question-text">How sure are
-    you?</p><div class="sure-question__buttons">${surenessButtonsHtml('sure-button')}</div></div>`;
+// By moving, Missed it and Got it wait greyed in the bar until the land is pushed.
+const WAITING_RATINGS = ['Missed it', 'Got it']
+  .map((name) => `<button class="rating-button" type="button" disabled>${name}</button>`)
+  .join('');
+
+/** A row of buttons in the bar, under the question they answer (`questionId`). */
+const barButtonsHtml = (cssClass, buttons) =>
+  `<div class="${cssClass}" role="group" aria-labelledby="${BAR_QUESTION_ID}">${buttons}</div>`;
 
 /**
- * What is under a turned card, after how sure you said you were: by moving, the land as pushed with
- * Missed it and Got it; by tapping, the usual ratings (DD-Z).
+ * What the bar asks and its buttons (NV-X). Before the answer, how sure you are: three buttons, or by
+ * moving the land in the page (DD-Z). After it, how it went, in the same place: Missed it and Got it
+ * by moving, the usual ratings by tapping.
  */
-function answeredHtml(card, practising, arrival) {
-  const { sureness, isByMoving: isMoving } = state.quiz; // as this card was answered (SR-J)
+function barStep(card, practising, arrival) {
+  const { revealed, sureness, isByMoving } = state.quiz;
+  const isMoving = revealed ? isByMoving : answersByMoving(); // as this card was answered (SR-J)
+  const isTwo = isMoving || practising;
+  const ratingsClass = `rating-buttons${isTwo ? ' rating-buttons--practice' : ''}`;
+  if (!revealed) {
+    const row = isMoving
+      ? barButtonsHtml(ratingsClass, WAITING_RATINGS)
+      : barButtonsHtml('sure-question__buttons', surenessButtonsHtml('sure-button'));
+    return { asks: 'How sure are you?', row };
+  }
   const ratings = practising ? practiceButtonsHtml() : ratingButtonsHtml(card);
-  return `${isMoving ? pushedLandHtml(sureness) : saidHtml(sureness)}<div class="rating-buttons${
-    isMoving || practising ? ' rating-buttons--practice' : ''
-  }${arrival}">${isMoving ? gotItButtonsHtml(card, sureness, practising) : ratings}</div>`;
+  const buttons = isMoving ? gotItButtonsHtml(card, sureness, practising) : ratings;
+  return { asks: 'How did it go?', row: barButtonsHtml(ratingsClass + arrival, buttons) };
 }
 
-/** One quiz card: the prompt, then the answer and buttons once turned over. */
-function cardHtml(card) {
+/** The bar at the foot of a session; `turned` when the answer has just shown (its class). Its End never asks: each rating is already saved (NV-M). */
+function sessionBarHtml(card, turned) {
+  const practising = Boolean(state.quiz.practiceMedicineId);
+  const arrival = turned ? ' rating-buttons--just-shown' : '';
+  const { asks, row } = barStep(card, practising, arrival);
+  return roundBarHtml({
+    family: ACTIVITY_FAMILY.MEDICINES,
+    words: asks,
+    wordsId: BAR_QUESTION_ID,
+    end: endHtml({ action: 'quiz-end', label: practising ? 'End practice' : 'End session' }),
+    row,
+  });
+}
+
+/** One quiz card: the prompt, then the answer once turned over (`turned` as sessionBarHtml). Its buttons are in the bar. */
+function cardHtml(card, turned) {
   const practising = Boolean(state.quiz.practiceMedicineId);
   const mode = practising ? 'Practice · ' : '';
   const left = state.quiz.queue.length;
@@ -310,13 +339,12 @@ function cardHtml(card) {
   // in, so you can tell something changed; nothing moves.
   const next = justChangedClass('quiz-card-next', 'quiz-card--just-arrived');
   if (!state.quiz.revealed) {
-    const answering = answersByMoving() ? landPadHtml() : surenessQuestionHtml();
+    const answering = answersByMoving() ? landPadHtml() : '';
     return `${leftLine}<div class="quiz-card${next}" tabindex="-1">${cardPromptHtml(card)}</div>${answering}`;
   }
-  const turned = justChangedClass('quiz-card-turned', 'quiz-card--just-turned');
-  const buttonsArrive = turned ? ' rating-buttons--just-shown' : '';
+  const { sureness, isByMoving } = state.quiz;
   return `${leftLine}<div class="quiz-card${turned}${next}" tabindex="-1">${turnedCardHtml(card)}</div>
-    ${answeredHtml(card, practising, buttonsArrive)}`;
+    ${isByMoving ? pushedLandHtml(sureness) : saidHtml(sureness)}`;
 }
 
 /** A number that counts up from 0 when the finish screen first shows (countUp.js). */
@@ -399,24 +427,23 @@ export function renderQuizScreen() {
     state.quiz.finishShown = true;
     markJustChanged('quiz-finished');
   }
+  const turned = card ? justChangedClass('quiz-card-turned', 'quiz-card--just-turned') : '';
   let body = overviewHtml;
-  if (card) body = () => cardHtml(card);
+  if (card) body = () => cardHtml(card, turned);
   else if (finished) body = finishHtml;
-  const end = card
-    ? `<button class="quiz-end-button" type="button" data-action="quiz-end">End ${
-        state.quiz.practiceMedicineId ? 'practice' : 'session'
-      }</button>`
-    : '';
   const family = ACTIVITY_FAMILY.MEDICINES;
   const topBar = activityTopBarHtml(
     ACTIVITY.MEDICINES_QUIZ,
     family,
     activitiesBackLinkHtml(family),
-    card ? 'quiz-end' : '',
+    card || finished ? 'quiz-end' : '',
+    finished,
   );
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.MEDICINES}"><h1 class="quiz-title">Medicines quiz</h1>
-    <span class="sync-status"></span>${body()}${end}${studyOnlyHtml()}</div>${activityTabBarHtml(Boolean(card))}`;
+    <span class="sync-status"></span>${body()}${studyOnlyHtml()}</div>${
+      card ? sessionBarHtml(card, turned) : ''
+    }${activityTabBarHtml(Boolean(card))}`;
   window.scrollTo(0, 0);
   startCountUps(app);
 }

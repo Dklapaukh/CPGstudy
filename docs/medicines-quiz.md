@@ -27,7 +27,8 @@
     nothing. Then "Missed it" is Again, and "Got it" is Hard, Good or Easy by how sure you said.
   - Tapping: three buttons, then the usual Again, Hard, Good and Easy. What you said is shown and does not
     change the dates.
-    Nothing new is saved. Practice asks the same way, saving nothing (DD-W).
+    Both sets of buttons are in the bar at the foot (NV-X, `navigation.md`), in one place; by moving, Missed it and Got it are greyed
+    there until the land is pushed. Nothing new is saved. Practice asks the same way, saving nothing (DD-W).
 - The overview shows "X of Y mastered": cards whose interval is 21 days or more
   (`QUIZ_MASTERED_INTERVAL_DAYS`), out of the cards of the chosen practice level.
 - Under the total, "Next:" names the nearest milestones: the medicine on its way (some cards

@@ -105,6 +105,12 @@ function tidyRun(run) {
   };
 }
 
+/** True when anything was rated, ticked or typed on the Finish form that gave `run` (NV-Z). */
+export const debriefHasContent = ({ ratings, struggled, ...run }) =>
+  ratings.some((rating) => rating !== null) ||
+  struggled.length > 0 ||
+  DEBRIEF_TEXTS.some(([key]) => run[key].trim() !== '');
+
 /**
  * The score of a run's ratings: the points as a percentage of the most possible, counting only
  * the outcomes rated, rounded. null when nothing was rated.

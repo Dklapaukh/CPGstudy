@@ -660,7 +660,11 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   assert.ok(stored['quiz-cpg-14-2'], 'the rating is uploaded as the medicine quiz entry');
   assert.equal($('.back-link').dataset.action, 'quiz-end', 'Back is End session (NV-T)');
   click($('[data-action="quiz-end"]'));
-  assert.equal($('a.back-link').getAttribute('href'), '#activities', 'the link is back after it');
+  assert.equal(
+    $('.back-link').textContent,
+    '‹ Medicines quiz',
+    'on the finish screen it says where',
+  );
   // Ended early (UR-C): a plain summary, no rat cheer, with what is left for later.
   assert.equal($('.quiz-finish__heading').textContent, 'Session ended');
   assert.equal($('.quiz-finish__rat'), null, 'no cheer when ended early');
@@ -751,7 +755,7 @@ test('Practise one medicine goes through its cards without changing the schedule
   click($('[data-action="quiz-practice-answer"][data-rating="good"]'));
   assert.match($('.quiz-left').textContent, /22 cards left/);
   assert.equal(barDone(), '1');
-  assert.match($('.quiz-end-button').textContent, /End practice/);
+  assert.equal($('.round-bar__end').getAttribute('aria-label'), 'End practice');
   click($('[data-action="quiz-end"]'));
   assert.equal($('.quiz-finish__heading').textContent, 'Practice of Adrenaline ended');
   assert.doesNotMatch($('.quiz-finish').textContent, /Left for later/, 'practice keeps no cards');
@@ -889,6 +893,7 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
       playRoundPerfectly(step);
       click($('[data-action="guideline-quiz-check"]'));
       assert.match($('.quiz-counts').textContent, /^(\d+) of \1 right$/);
+      assert.match($('.round-bar__verdict').textContent, /Right, (\d+) of \1 right$/);
       assert.ok($('.order-answers'), 'the guideline order is shown after Check');
     } else {
       assert.match(reportContext().lines.join('\n'), /Answer given by the app: /);
@@ -897,7 +902,7 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
           `[data-action="guideline-quiz-pick"][data-choice="${step.choices.indexOf(step.answer)}"]`,
         ),
       );
-      assert.equal($('.quiz-counts').textContent, 'Right');
+      assert.equal($('.round-bar__verdict').textContent, '✓ Right');
     }
     click($('[data-action="guideline-quiz-next"]'));
   }
@@ -1112,7 +1117,7 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   assert.ok($('.back-link.family--guidelines'), 'the quiz keeps the guidelines colour (NV-Q)');
   assert.match($('.quiz-left').textContent, /^Ventricular Tachycardia · step 1/);
   assert.equal($('.back-link').dataset.action, 'guideline-quiz-end', 'Back is End (NV-T)');
-  assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-3-8', 'End goes back');
+  assert.equal($('a.round-bar__end').getAttribute('href'), '#cpg-3-8', 'End goes back');
   while (!state.guidelineQuiz.finished) {
     const step = state.guidelineQuiz.steps[state.guidelineQuiz.index];
     if (step.kind === 'order') {
@@ -1260,7 +1265,7 @@ test('Test this medicine opens its Medicine test and returns to the guideline (M
   assert.equal(dom.window.location.hash, '#medicine-test');
   assert.match($('.quiz-left').textContent, /^Adrenaline · question 1 of/);
   assert.equal($('.back-link').dataset.action, 'test-end', 'Back is End (NV-T)');
-  assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-14-3', 'End goes back');
+  assert.equal($('a.round-bar__end').getAttribute('href'), '#cpg-14-3', 'End goes back');
   const total = state.medicineTest.questions.length;
   for (let i = 0; i < total; i++) {
     if ($('[data-action="test-tick"]')) click($('[data-action="test-check"]'));
@@ -1268,14 +1273,14 @@ test('Test this medicine opens its Medicine test and returns to the guideline (M
     if (i === 0) {
       // Once answered, End asks first and then goes back to the guideline.
       click($('[data-action="test-end"]:not(.back-link)'));
-      assert.equal($('a.quiz-end-button').getAttribute('href'), '#cpg-14-3');
+      assert.equal($('.end-question a').getAttribute('href'), '#cpg-14-3');
       click($('[data-action="test-keep"]'));
     }
     click($('[data-action="test-next"]'));
   }
   assert.ok($('.score-ring'));
   assert.equal($('a.quiz-start-button').getAttribute('href'), '#cpg-14-3');
-  assert.ok($('[data-action="test-again"]'), 'Test again stays as the second button');
+  assert.ok($('[data-action="test-again"]'), 'Go again stays as the second button');
   assert.equal($('[data-action="test-end"]'), null, 'no Choose another medicine');
   dom.window.location.hash = '#cpg-14-3';
   await sleep(30);
@@ -1319,7 +1324,7 @@ test('Test this medicine offers each level’s test when the level misses cards 
     click($('[data-action="test-next"]'));
   }
   assert.equal($('a.quiz-start-button').getAttribute('href'), '#cpg-14-3');
-  assert.match($('.test-again-label').textContent, /Test again/);
+  assert.match($('.test-again-label').textContent, /Go again/);
   assert.equal($$('[data-action="test-again"]').length, 3);
   click($('[data-action="test-again"][data-level="ICP"]'));
   assert.match($('.quiz-left').textContent, /^Adrenaline, ICP · question 1 of/);
@@ -1424,8 +1429,11 @@ test('the Medicine test asks tick-all and one-of-four questions and gives a scor
     } else {
       click($('[data-action="test-pick"]'));
     }
-    assert.match($('.quiz-counts').textContent, /^(Right|Not quite)$/);
-    assert.ok($('.marks--just-shown .quiz-verdict'), 'the marks and verdict arrive once');
+    assert.match(
+      $('.round-bar__verdict').textContent,
+      /^(✓ Right|✗ Not quite(\. The answer is .+)?)$/,
+    );
+    assert.ok($('.marks--just-shown ~ .round-bar'), 'the marks and verdict arrive once');
     assert.equal($('.quiz-progress').getAttribute('aria-valuenow'), String(i + 1));
     assert.ok($('.line-sheet__peek b').textContent, 'the guideline line shows (DD-N)');
     click($('[data-action="test-next"]'));
@@ -1453,7 +1461,7 @@ function prepareDrawUp(question) {
   assert.equal($('[data-syringe]'), null, 'the preparation is asked first (DU-J)');
   const option = question.options.indexOf(question.prep.shown);
   click($(`[data-action="draw-up-prepare"][data-option="${option}"]`));
-  assert.match($('.quiz-counts').textContent, /^Right$/);
+  assert.equal($('.round-bar__verdict').textContent, '✓ Right');
   click($('[data-action="draw-up-syringe"]'));
 }
 
@@ -1481,7 +1489,7 @@ test('Draw up the dose: a missed dose comes back once, the score counts first tr
   const total = state.drawUp.total;
   for (let i = 0; i < total; i++) {
     const question = await drawUpAnswer(i > 0);
-    assert.match($('.quiz-counts').textContent, i > 0 ? /Right/ : /Not quite/);
+    assert.match($('.round-bar__verdict').textContent, i > 0 ? /Right/ : /Not quite/);
     assert.ok($('.draw-up-answer').textContent.startsWith(`${question.amount} `));
     assert.match($('.draw-up-line').textContent, /From CPG/, 'the guideline line shows');
     assert.ok($('.syringe__answer'), 'the right mark shows on the syringe');
@@ -1575,7 +1583,7 @@ test('Pick the guideline puts each piece in a box, takes one back and marks the 
     $('.sort-box.sort-side--0 [data-action="sort-change-open"]'),
     'Change guideline is in the first box',
   );
-  const total = Number($('.quiz-left').textContent.match(/of (\d+)/)[1]);
+  const total = Number($('.round-bar__words').textContent.match(/of (\d+)/)[1]);
   click($('[data-action="sort-place"][data-side="0"]'));
   assert.equal($$('.sort-piece--placed').length, 1);
   click($('[data-action="sort-take-back"]'));

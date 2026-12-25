@@ -5,6 +5,7 @@
  * As with the syringe, only the drawing is changed while it moves; the answer itself goes to
  * `onAnswer`, which changes the state and redraws the screen.
  * With less motion asked for, it still follows the finger but nothing springs by itself.
+ * The phone ticks as a finger passes a line, the only vibration in the app (MO-M).
  * Depends on pushAnswer.js and pushDrawings.js.
  */
 import {
@@ -12,6 +13,7 @@ import {
   SURENESS,
   surenessOf,
   levelAt,
+  feltLevel,
   pushedHeight,
   answeredHeight,
   springTowards,
@@ -22,6 +24,7 @@ const TIP =
   'Say the answer in your head, then drag the mountain up: the higher, the surer you are.';
 // A press that moves less than this (pixels) is a tap.
 const DRAG_START_PX = 6;
+const TICK_MS = 10; // one light tick
 
 /* ---------- Markup ---------- */
 
@@ -100,6 +103,22 @@ function showTip(level) {
   if (tip) tip.textContent = level ? `${surenessOf(level).label}. Let go to see the answer.` : TIP;
 }
 
+/** One light tick of the phone. iPhones don't let web apps vibrate, and a phone may refuse. */
+function tick() {
+  try {
+    window.navigator.vibrate?.(TICK_MS);
+  } catch {
+    // refused: the line passed still shows and is said in words
+  }
+}
+
+/** Ticks when a finger (not a mouse or pen) has passed a line since its last move (MO-M). */
+function tickAtLines(push, event, height) {
+  const felt = feltLevel(push.felt, height);
+  if (felt !== push.felt && event.pointerType === 'touch') tick();
+  push.felt = felt;
+}
+
 /** A pushing finger (or mouse) moved: the pad follows it, and the line passed is noted on `push`. */
 function followFinger(push, event) {
   const { box, start } = push;
@@ -109,6 +128,7 @@ function followFinger(push, event) {
   moving.isHeld = true;
   const height = pushedHeight(box.width ? (up * DRAWING_WIDTH) / box.width : up);
   push.level = levelAt(height);
+  tickAtLines(push, event, height);
   showTip(push.level);
   moveTo(height);
 }
@@ -133,7 +153,8 @@ export function startPush(event, onAnswer) {
   const pad = event.target.closest('[data-push]');
   if (event.button > 0 || (moving && moving.isHeld && moving.pad.isConnected)) return;
   const start = { x: event.clientX, y: event.clientY };
-  const push = { pad, start, box: pad.getBoundingClientRect(), level: 0, wasMoved: false };
+  const box = pad.getBoundingClientRect();
+  const push = { pad, start, box, level: 0, felt: 0, wasMoved: false };
   takeHold(pad);
   const isThisFinger = (each) => each.pointerId === event.pointerId;
   const onMove = (moveEvent) => isThisFinger(moveEvent) && followFinger(push, moveEvent);

@@ -102,7 +102,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | Built on `dev`, waiting for the owner on the preview |
 | 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Built on `dev`, waiting for the owner on the preview |
 | 45   | The same settings cog in every activity, sharing its values with Settings | `list-and-settings` (SR-I) | Built on `dev`, waiting for the owner on the preview |
-| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-Z) | Decided, fourth, with the push's vibration (MO-M) |
+| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-Z), `motion` (MO-M) | Built on `dev`, waiting for the owner on the preview |
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | | Decided (owner, 25 Dec 2026, "7a"): built last, once 43 to 46 are done |
 
 ### 8.2 Decisions
@@ -158,7 +158,7 @@ Later, no answer needed yet: a more compact Settings, and a better layout for Do
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 72.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 73.
 
 **Due now**
 
@@ -212,6 +212,11 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     Change the text size, theme and ATP, then Done: the card is as it was. (b) The same in a Medicine test with a point or two ticked:
     the ticks are still there. (c) Open the cog again and use the phone's Back: only the sheet closes. (d) End, then start again: it is
     at the new ATP. Say which phone it was.
+- **72.** On the preview, on your phone (feature 46, NV-X to NV-Z, MO-M): (a) play a Guideline quiz, a Medicine test, Draw up the dose
+    and the Medicines quiz: the main button stays in one place at the foot, and End is above it. (b) After an answer, pull the yellow
+    line up and push it down again. (c) Press End part way: the question shows in the bar; Keep going carries on. (d) Pick the
+    guideline with three: the names stay still, and after Check the score is at the top. (e) On a finish screen, the link at the top
+    goes to the start screen. (f) On an Android, push the land up slowly: one light tick at each line. Say which phone it was.
 - **36.** On the live app, on a phone (SK-AU): (b) + Log › Choose skills and techniques: no icons; search "valsalva"; open Birth and newborn
     and Medical and assessment and check the names read as your crews would say them. (c) Run Birth
     in the bathroom, Finish, save, "Log it in Skills": no dystocia, breech or cord prolapse filled

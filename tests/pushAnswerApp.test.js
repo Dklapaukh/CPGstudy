@@ -62,7 +62,7 @@ test('Guideline quiz questions are plain buttons, whatever Answer by says (DD-AA
   assert.equal($$('.choice-button').length, step.choices.length);
   assert.equal($('.push-pad'), null);
   click($$('.choice-button')[step.choices.indexOf(step.answer)]);
-  assert.match($('.quiz-verdict').textContent, /^\s*Right/, 'one tap answers');
+  assert.match($('.round-bar__verdict').textContent, /Right/, 'one tap answers');
   state.guidelineQuiz = null;
 });
 
@@ -98,6 +98,45 @@ test('the Medicines quiz: the push says how sure, then Missed it or Got it by th
   assert.equal(state.quiz.ratings.again, 2);
   click($('[data-action="quiz-end"]'));
   click($('[data-action="quiz-finish-done"]'));
+});
+
+test('the phone ticks as a finger passes a line, and for nothing else (MO-M)', async () => {
+  const ticks = [];
+  dom.window.navigator.vibrate = (time) => ticks.push(time);
+  /** Pushes past two lines with a finger or a mouse. */
+  const pushWith = (pointerType) => {
+    const pad = $('[data-push]');
+    pad.getBoundingClientRect = () => ({ left: 0, width: PAD_WIDTH });
+    const fire = (type, target, clientY) => {
+      const event = new dom.window.MouseEvent(type, { clientX: 180, clientY, bubbles: true });
+      Object.defineProperty(event, 'pointerType', { value: pointerType });
+      target.dispatchEvent(event);
+    };
+    fire('pointerdown', pad, 600);
+    for (const up of [20, 50, 60, 100, 110]) fire('pointermove', dom.window, 600 - up);
+    fire('pointerup', dom.window, 490);
+  };
+  click($('[data-action="quiz-practise"]'));
+  pushWith('mouse');
+  assert.equal(ticks.length, 0, 'not for a mouse');
+  click($$('.rating-button')[1]);
+  click($('[data-action="quiz-sure"]'));
+  click($$('.rating-button')[1]);
+  assert.equal(ticks.length, 0, 'nor for buttons');
+  pushWith('touch');
+  assert.equal(ticks.length, 2, 'one for each line');
+  await sleep(50);
+  assert.equal(ticks.length, 2, 'none as the land settles');
+  click($$('.rating-button')[1]);
+  dom.window.navigator.vibrate = () => {
+    throw new Error('not allowed');
+  };
+  pushWith('touch');
+  assert.ok($('.quiz-answer'), 'refused: it still answers');
+  delete dom.window.navigator.vibrate;
+  state.quiz = null;
+  await open('#activities');
+  await open('#quiz');
 });
 
 test('practice is pushed too, and saves nothing (DD-W)', async () => {

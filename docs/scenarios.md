@@ -75,6 +75,8 @@ level (or a note that the level is done), Run it again (the same scenario from t
 All scenarios, or Activities home. It shows once,
 straight after the save; opening the scenario again shows Finish.
 
+Cancel on the form closes it at once when empty, and asks first once anything is rated, ticked or typed (NV-Z, `navigation.md`).
+
 **The screen stays awake** (SC-Z, `src/screenAwake.js`) while a scenario or its Finish form is open, until 30 minutes after the last
 touch, key or scroll; the next touch keeps it awake again. The phone ends it whenever the app is hidden, so it is asked for again on
 coming back. A phone that refuses (low battery, an iPhone older than iOS 16.4, or 18.4 for the installed app) sleeps as usual, with no

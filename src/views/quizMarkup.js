@@ -111,7 +111,7 @@ function markedCardHtml(step, round, cardIndex, placedHere, editing, place = 0) 
   } else if (!placedHere) note = 'This is in the guideline';
   else if (!right) note = 'Out of order';
   return `<li class="order-card order-card--${right ? 'right' : 'wrong'}"${markOrderStyle(place)}${boxAttrs(editing, field, index)}>
-    <span class="order-mark">${right ? `${TICK} Right` : `${CROSS} Wrong`}</span>
+    <span class="order-mark">${right ? `${TICK} Right` : `${CROSS} Not quite`}</span>
     ${cardTextHtml(card)}
     ${note ? `<span class="order-note">${escapeHtml(note)}</span>` : ''}</li>`;
 }
@@ -132,7 +132,7 @@ export function markedRoundHtml(step, round, editing) {
     indexes
       .map((index, place) => markedCardHtml(step, round, index, placedHere, editing, first + place))
       .join('');
-  return `<p class="quiz-counts" role="status">${round.marked.score} of ${round.marked.total} right</p>
+  return `<p class="quiz-counts">${round.marked.score} of ${round.marked.total} right</p>
     <h3 class="order-heading">Your order</h3>
     <ol class="order-list">${cards(round.placed, true)}</ol>
     <h3 class="order-heading">Not in this guideline</h3>

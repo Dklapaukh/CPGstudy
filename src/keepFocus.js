@@ -7,15 +7,17 @@
  * to its own screen, as focusing it could open the phone's keyboard. Depends on nothing.
  */
 
-// Where to go when the control used has gone, the first of these on the screen: the new question,
-// the result, else the screen's title.
+// Where to go when the control used has gone, the first of these on the screen: what End asks, how an
+// answer went, the new question, the result, else the screen's title.
 const LANDING_PLACES = [
-  '.quiz-verdict',
+  '.end-question__text',
+  '.round-bar__verdict',
   '.quiz-finish__heading',
   '.quiz-finished',
   '.quiz-card',
   '.quiz-prompt',
   '.sort-piece--current',
+  '.sort-placed',
   'h1',
 ];
 const MESSAGES = '[role="status"], [role="alert"]';

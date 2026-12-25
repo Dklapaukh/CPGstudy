@@ -1,16 +1,18 @@
 /*
- * The guideline's line after an answer (DD-N): a strip at the foot of the quiz showing the line
- * the question came from. Pulled up or tapped, the guideline's page rises over the quiz, open at
+ * The guideline's line after an answer (DD-N): a strip just above the bar at the foot of the quiz
+ * (roundBar.js, NV-X) showing the line
+ * the question came from. Pulled up or tapped, the guideline's page rises over the quiz and its bar, open at
  * that line; pulled down, tapped, Escape or Back returns to the question.
  * The page is only drawn when it is first opened. A finger moves the strip by setting --line-y;
  * everything else is the open class and CSS. Depends on guidelines.js, guidelineLine.js,
- * templates.js, screenTrail.js, constants.js and logic.js.
+ * roundBar.js, templates.js, screenTrail.js, constants.js and logic.js.
  */
 import { guidelines, guidelineById } from '../guidelines.js';
 import { escapeHtml } from '../logic.js';
 import { guidelineOfPage, placesOfLines } from '../guidelineLine.js';
 import { openLayer, closeLayer } from '../screenTrail.js';
 import { bodyHtml } from './templates.js';
+import { screenFoot } from './roundBar.js';
 import { DEFAULT_HEADER_COLOUR } from '../constants.js';
 
 const LAYER = 'guideline-line';
@@ -25,6 +27,7 @@ const FLICK_SPEED = 0.4;
 const LINE_PLACE = 3;
 
 let shownPage = null; // where the strip now drawn has its line (see guidelineLine.js)
+let stripHeight = 0; // kept as the sheet opens, when its grip becomes shorter
 let wasDragged = false; // a drag ends with a click on the strip, which must not also toggle it
 
 const sheetElement = () => document.querySelector('.line-sheet');
@@ -74,9 +77,12 @@ function fillPage(sheet) {
 
 /** Opens or closes the sheet; the quiz behind an open one cannot be reached. */
 function setOpen(sheet, isOpen) {
-  if (isOpen) fillPage(sheet);
-  sheet.classList.toggle(OPEN_CLASS, isOpen);
   const grip = sheet.querySelector('.line-sheet__grip');
+  if (isOpen) {
+    fillPage(sheet);
+    if (!sheet.classList.contains(OPEN_CLASS)) stripHeight = grip.offsetHeight;
+  }
+  sheet.classList.toggle(OPEN_CLASS, isOpen);
   grip.setAttribute('aria-expanded', isOpen);
   if (isOpen) grip.setAttribute('aria-label', 'Back to the question');
   else grip.removeAttribute('aria-label');
@@ -100,16 +106,6 @@ export function closeLineSheet() {
   if (sheet && sheet.classList.contains(OPEN_CLASS)) setOpen(sheet, false);
 }
 
-/** After an answer: scrolls the verdict and Next out from under the strip, if it covers them. */
-export function keepVerdictInView() {
-  const sheet = sheetElement();
-  const verdict = document.querySelector('.quiz-verdict');
-  if (!sheet || !verdict) return;
-  const stripHeight = sheet.querySelector('.line-sheet__grip').offsetHeight;
-  const covered = verdict.getBoundingClientRect().bottom - (window.innerHeight - stripHeight);
-  if (covered > 0) window.scrollBy(0, covered);
-}
-
 /** Starts watching a press on the strip (`event` is its pointerdown): the sheet follows it. */
 export function startLineSheetDrag(event) {
   const sheet = sheetElement();
@@ -117,7 +113,9 @@ export function startLineSheetDrag(event) {
   if (!sheet || event.button > 0) return;
   const startY = event.clientY;
   const startTop = sheet.getBoundingClientRect().top;
-  const restTop = window.innerHeight - sheet.querySelector('.line-sheet__grip').offsetHeight;
+  // Shut, its top is where it is now; open, it goes back to a strip's height above the bar.
+  const isOpen = sheet.classList.contains(OPEN_CLASS);
+  const restTop = isOpen ? screenFoot() - stripHeight : startTop;
   let last = { y: startY, time: event.timeStamp };
   let speed = 0;
 

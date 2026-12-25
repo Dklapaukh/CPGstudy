@@ -32,7 +32,9 @@
   four is a red flag of this guideline (the wrong ones are red flags of other guidelines sharing
   less than 60% of their words with this guideline's flags, and never said anywhere in this guideline);
   and "If …, which guideline do you move to?". Conditions inside a sentence are not asked.
-- After a question with choices, a strip at the foot shows the guideline's line; pulled up or tapped, the
+- Check, Next and End are in the bar at the foot (NV-X, `navigation.md`), which says "Right" or "Not quite"; a wrong choice has "The answer
+  is …" in the page.
+- After a question with choices, a strip just above the bar shows the guideline's line; pulled up or tapped, the
   page rises open at that line, and Back, Escape, a tap or a pull down returns (DD-N, DD-T in `docs/design-direction.md`; `src/guidelineLine.js` finds the line, `src/views/lineSheet.js` draws it). Not after an
   ordering round, which shows the guideline's order.
 - Finishing a play saves its score as the most recent, and as the best if it is. Ending early
@@ -48,7 +50,7 @@
 - Each guideline is one box headed by its number and name (NV-N, `docs/navigation.md`): tap
   the name or drag the piece onto the box; placed pieces show two lines until Check. "Change
   guideline ▾" in the first box (a native picker over it) starts a round with another first
-  guideline. After Check: Another round, or the same first guideline again with new
+  guideline. After Check the score is at the top, in sight; under the marked boxes, Go again, or the same first guideline again with new
   partners.
 - Pieces: the text under each heading (headings never shown). Left out: lines any other
   guideline of the round also has, lines naming any of their titles, version history entries,
@@ -66,6 +68,10 @@
   side (green, blue); three are rows (green, blue, purple). Tap a placed piece to take it back.
   Check marks each piece, names the right guideline of a wrong one and counts the streak day.
   Nothing else is saved, and the editor page does not show these questions.
+
+- While placing, the names stay where they are (NV-Z). The waiting piece's place is as tall as the round's longest piece, and each box
+  keeps one height, its pieces scrolling inside with the newest in sight. Three boxes show one piece at a time, so the name's line
+  counts them, and "Change guideline" is beside the first name so that all three fit. (Claude.)
 
 Possible later for Pick the guideline: a best score; changing its second or third guideline.
 

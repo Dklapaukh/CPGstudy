@@ -273,7 +273,7 @@ function finishTest() {
   }
 }
 
-test('Medicine test: the finish keeps its level’s title and best; Test again is at the new ATP', async () => {
+test('Medicine test: the finish keeps its level’s title and best; Go again is at the new ATP', async () => {
   await open('#medicine-test');
   ROUND_SCREENS['medicine-test'].begin();
   openSheet();
@@ -313,7 +313,7 @@ test('Medicine test: a kept test carried on after a change of ATP is at its own 
   assert.equal(saved.EMT, undefined);
 });
 
-test('Draw up: the finish keeps its best; no Another round when the new ATP has none of its doses', async () => {
+test('Draw up: the finish keeps its best; no Go again when the new ATP has none of its doses', async () => {
   const { startDrawUp, drawUpMedicines, checkDrawUp, nextDrawUp } =
     await import('../src/drawUpState.js');
   quizState.saveQuizSetting('practiceLevel', 'EMT');

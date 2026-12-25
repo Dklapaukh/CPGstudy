@@ -290,8 +290,20 @@ test('F11: a half-written Finish form comes back as it was', async () => {
   assert.equal($('#scenario-debrief-plus').value, 'Calm and clear');
   assert.equal($('input[name="rating-1"]:checked').value, '2');
   assert.equal($('input[name="struggled"]').checked, true);
+  // Cancel asks first now something is on it (NV-Z).
   click($('[data-action="scenario-finish-cancel"]'));
+  click($('.ask-first__keep'));
+  await sleep(50);
+  assert.equal($('#scenario-debrief-plus').value, 'Calm and clear', 'kept');
+  click($('[data-action="scenario-finish-cancel"]'));
+  click($('.ask-first__go'));
+  await sleep(50);
   assert.equal(state.scenarioDraft, null);
+  assert.equal($('#scenario-debrief-plus'), null, 'closed');
+  click($('[data-action="scenario-finish"]'));
+  click($('[data-action="scenario-finish-cancel"]'));
+  assert.equal($('.ask-first'), null, 'nothing on it: closes at once');
+  assert.equal($('#scenario-debrief-plus'), null);
 });
 
 test('F10: patient details go with an entry deleted elsewhere, never with one only missing', async () => {

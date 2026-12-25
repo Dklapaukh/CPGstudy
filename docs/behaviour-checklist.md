@@ -113,13 +113,14 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   (AC-C). Layout on a phone (by hand).
 - Pick the guideline: Two or Three guidelines; each named once, heading its box (rows for
   three); a piece can be placed by its name, dragged onto a box and taken back; Change guideline starts
-  a round with the one picked; Check marks every piece and gives "n of N right".
+  a round with the one picked; Check marks every piece and gives "n of N right" at the
+  top; the names do not move while pieces are placed (NV-Z).
 - Answer by (`tests/pushAnswer.test.js`, `tests/pushAnswerApp.test.js`), in the Medicines quiz and its practice: on
   Moving, only a push past a line says how sure you are (a tap or a short push does nothing), the answer shows, then
   Missed it or Got it; on Tapping, three buttons ask it, then the usual four ratings. Guideline quiz questions are plain
-  buttons on both. By hand: the page does not scroll under the push; less motion; VoiceOver or TalkBack.
+  buttons on both. The phone ticks once as a finger passes a line, and for nothing else (MO-M). By hand, on an Android: the tick; the page does not scroll under the push; less motion; VoiceOver or TalkBack.
 - Guideline quiz (questions with choices) and Medicine test: after an answer the yellow strip shows the
-  guideline's line and does not cover Next; pulling it up or tapping it opens the page at the
+  guideline's line just above the bar; pulling it up or tapping it opens the page at the
   marked line; a pull down, a tap, Escape or Back returns to the same question (DD-N, DD-T).
 - Marked answers in the quizzes carry a tick or cross box; statuses are coloured dots (DD-S, DD-U).
 - Medicine test: a point with conditions shows them as "»" bullets under it (UR-I); wrong answers
@@ -127,21 +128,21 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   Check; choice questions mark at once; the end shows the score and the best, and the picker
   shows "best n%". A medicine guideline has "Test this medicine" below its notes: it starts that
   test, or at a level missing some of its cards first offers a button per level with its card
-  count (own level main), offered again under "Test again" at the end; Back, End and "Back to
+  count (own level main), offered again under "Go again" at the end; Back, End and "Back to
   the guideline" return to it. With no level ever chosen it first asks for one (levels, then All
   levels), saves it and goes on; Settings › General › Study has the same "ATP you're studying to" (PL-A, PL-B, AC-J). Sign-up (email form and
   the name step after Google) asks the level after the shift and saves it (PL-C).
 - Draw up the dose: every dose, diluted or not, asks its preparation first; the syringe is a real size, moves by
   dragging, − and +, and arrow keys, and one pull fills it to the top on a short screen too; Check marks the right place and shows the guideline line; a miss comes back once at the
   end; the best score is saved per practice level (DU-A to DU-J).
-- End (Guideline quiz, Medicine test, Draw up the dose, Pick the guideline): with an answer given it asks "End
-  now?"; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
+- End (Guideline quiz, Medicine test, Draw up the dose, Pick the guideline): with an answer given it asks in the
+  bar; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
 - Verbal scenarios (named so everywhere, SK-AM): in Activities; Level 1 to 5 chips; at most two up next (the benchmark set
   first), done ones folded; levels show as numbers to learners; a scenario shows its vitals, tags and guidelines; a guideline opened from it has
   "Back to verbal scenario", forgotten once another guideline is opened; Finish shows the PEARLS guide,
   the learner's level (starting on the last run's), what the scenario emphasises and one
   rating row per competency (six); Save the run gives the score, adds ticked guidelines to
-  Learn next and shows the debrief; the list shows the run, its score and the progress
+  Learn next and shows the debrief; Cancel asks first once anything is rated, ticked or typed (NV-Z); the list shows the run, its score and the progress
   table.
 - The screen stays awake while a scenario or its Finish form is open, until 30 minutes without a touch, and sleeps as usual everywhere
   else (SC-Z, `tests/screenAwake.test.js`). By hand on a phone: an iPhone and an Android.
@@ -262,8 +263,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the screens look right.
 - Back (NV-R): from every screen the phone's Back returns to the one before; it closes a search
   page, question box or comment panel first, and is End during a round, wherever it was started from, as is
-  "‹ Back" at the top (NV-T, `tests/roundBack.test.js`): End's question is scrolled into view, Keep going returns to
-  the same place, and a round opened from a guideline ends back on it.
+  "‹ Back" at the top (NV-T, `tests/roundBack.test.js`): End's question shows in the bar at the foot and nothing
+  moves, and a round opened from a guideline ends back on it.
+- The bar at the foot of a round (NV-X, `tests/roundBar.test.js`): the main button is in one place at every step of all five, greyed
+  until it can be used; a second tap there skips no step; End is never where Next was. On a finish screen "‹ Medicine test" goes
+  to the start screen, and Back from there to Activities (NV-Y). By hand: nothing at the foot of a page is out of reach.
 - Unfinished rounds (feature 42, `docs/unfinished-rounds.md`, `tests/keptRounds.test.js`): each of the four kinds is kept from
   its first answer, comes back at the same question after a reload, waits after Keep for later, shows on its row in
   Activities, asks before a new one, and goes after 7 days or an update. By hand: close the app on a phone part way

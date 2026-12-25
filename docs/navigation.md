@@ -29,11 +29,17 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
 - Back from an activity goes to Activities; from a guideline quiz opened by "Quiz this
   guideline" it goes back to the guideline (as before).
 - Ending a round (`src/endCheck.js`, `src/views/endQuestion.js`): once a Guideline quiz,
-  Medicine test, Pick the guideline or Draw up the dose round has an answer, End turns into "Keep this quiz / test /
-  round for later?" with Keep for later, Keep going and End (`docs/unfinished-rounds.md`; the demo: "End now?"); any
+  Medicine test, Pick the guideline or Draw up the dose round has an answer, End asks in the bar "Keep this quiz / test /
+  round for later?" with End, Keep going and Keep for later (`docs/unfinished-rounds.md`; the demo: "End now?"); any
   other tap drops the question. "‹ Back" at the
   top left and the phone's Back do just what End does (NV-T, `pressEnd` and `ROUNDS` in `src/events.js`). The
   Medicines quiz never asks (each rating is already saved), nor does a finished round.
+- The bar at the foot of a round (NV-X, `src/views/roundBar.js`), in all five quizzes, tests and rounds: where you are, then "Right" or
+  "Not quite", with End at the right; under it the one main button (Check, Draw it up, Next, See score) or the Medicines quiz's
+  buttons. It is one height throughout, and greyed where nothing can be pressed yet. The guideline's strip sits on it; the opened
+  guideline covers it. A dragged card or piece takes its top as the screen's edge (`screenFoot`).
+- On a finish screen the link at the top names the activity ("‹ Medicine test") and goes to its start screen, as the phone's Back does
+  (NV-Y); opened from a guideline, both go back to that.
 - A link to a screen (a guideline, an activity) opened on a first visit opens that screen in the
   demo, not the list (AC-A, `tests/firstVisitLink.test.js`).
 - Guideline pages: To revisit and Done only; "Quiz this guideline" below the notes (a card like the
@@ -134,5 +140,12 @@ Owner, 25 Dec 2026, from `docs/activity-differences.md` (feature 46):
   quiz's ratings, fills the row below, in the activity's colour. The guideline's line sits just above the bar. Rejected: End beside the main
   button in one row; End under it; only colour Next and
   move End away from it; leave them.
+  Claude: not on start or finish screens (the tab bar is there), nor on verbal scenarios, which have no Next or End. End's question
+  takes the bar's place and grows upwards, with the filled button (Keep for later; the demo: Keep going) where the main button was
+  and End at the left above it, so neither tapping twice nor tapping for Next ends a round. By moving, Missed it and Got it show
+  greyed until the land is pushed. After an ordering round the bar adds "3 of 5 right". The page no longer scrolls after an answer.
 - NV-Y (item 7, "4b"): on a finish screen the top link and the phone's Back both go to the start screen. Rejected: both go to Activities.
 - NV-Z (items 5, 6, 9, 11, "5a"): all of the small fixes are made.
+  Claude: how Pick the guideline keeps still is in `guideline-quiz.md`. Cancel on a Finish form asks when anything is rated, ticked or
+  typed; a level or person chosen does not count. The words are "Right", "Not quite" (marked cards too), "Next", "See score" on the
+  last and "Go again". Looks that stay 40 px (the Settings cog, streak, small +) can be tapped over 44 px.

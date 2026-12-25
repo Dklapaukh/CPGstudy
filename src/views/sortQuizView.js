@@ -4,12 +4,14 @@
  * guideline is one box headed by its number and name (NV-N): pieces are dragged onto the box
  * (see sortDrag.js) or placed by tapping the name. Two boxes sit side by side; three are rows,
  * so names stay wide enough to read. The first box has "Change guideline" to pick another.
+ * While pieces are being placed nothing changes height, so the names stay where they are (NV-Z): the
+ * waiting piece's place fits the round's longest, and a box's pieces scroll inside it.
  * Depends on state.js, logic.js, guidelines.js, sortQuiz.js, sortQuizState.js,
- * guidelinePickerView.js and constants.js.
+ * roundBar.js, roundKinds.js, guidelinePickerView.js and constants.js.
  */
 import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
-import { escapeHtml } from '../logic.js';
+import { escapeHtml, plural } from '../logic.js';
 import { guidelineById } from '../guidelines.js';
 import { SORT_GROUP_SIZES } from '../sortQuiz.js';
 import { nextUnplacedIndex, sortStartGuidelines } from '../sortQuizState.js';
@@ -18,6 +20,8 @@ import { ACTIVITY } from '../activitySettings.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { carryOnHtml } from './carryOnView.js';
 import { endQuestionHtml } from './endQuestion.js';
+import { roundBarHtml, mainButtonHtml, endHtml } from './roundBar.js';
+import { ROUND_KINDS } from '../roundKinds.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
 import { markOrderStyle } from './quizMarkup.js';
@@ -66,13 +70,23 @@ function pieceTextHtml(item) {
   return `<ul class="sort-piece__text">${lines}</ul>`;
 }
 
-/** The piece to place next, which can be dragged onto a guideline's box or placed with its name. */
-function currentPieceHtml(quiz) {
+/**
+ * The piece to place next, which can be dragged onto a guideline's box or placed with its name; once
+ * all are, that they are. Every piece of the round is laid out unseen in the same place, so it is as
+ * tall for each.
+ */
+function waitingPieceHtml(quiz) {
   const index = nextUnplacedIndex();
-  const placedCount = quiz.placed.filter((side) => side !== null).length;
-  return `<p class="quiz-left">Piece ${placedCount + 1} of ${quiz.items.length}</p>
-    <div class="sort-piece sort-piece--current" data-sort-drag data-sort-item="${index}">${pieceTextHtml(quiz.items[index])}</div>
-    <p class="quiz-help sort-drag-help">Drag it onto its guideline, or tap the guideline's name.</p>`;
+  const waiting =
+    index < 0
+      ? `<p class="sort-placed" role="status">Every piece is placed. Tap one to take it back, or Check.</p>`
+      : `<div class="sort-piece sort-piece--current" data-sort-drag data-sort-item="${index}">${pieceTextHtml(quiz.items[index])}</div>`;
+  const sizes = quiz.items
+    .map((item) => `<div class="sort-piece sort-waiting__size">${pieceTextHtml(item)}</div>`)
+    .join('');
+  return `<div class="sort-waiting">${waiting}<div class="sort-waiting__sizes" aria-hidden="true">${sizes}</div></div>
+    <p class="quiz-help sort-drag-help">Drag it onto its guideline, or tap the guideline's name. Tap a
+      placed piece to take it back.</p>`;
 }
 
 /** One piece inside a box: tap to take it back, or after Check marked right or wrong. */
@@ -94,10 +108,11 @@ function boxPieceHtml(quiz, item, index, group) {
 
 /**
  * A guideline's name at the top of its box: while a piece waits, the button that puts it here;
- * otherwise a heading. Each guideline is named once on the screen (NV-N).
+ * otherwise a heading. Each guideline is named once on the screen (NV-N). `countText` says how many
+ * pieces are in a row's box, which shows one at a time.
  */
-function targetHtml(guideline, side, canPlace) {
-  const name = `<span class="sort-target__number">CPG ${escapeHtml(guideline.n)}</span>
+function targetHtml(guideline, side, canPlace, countText) {
+  const name = `<span class="sort-target__number">CPG ${escapeHtml(guideline.n)}${countText}</span>
     <span class="sort-target__name">${escapeHtml(guideline.t)}</span>`;
   if (!canPlace) return `<h2 class="sort-target">${name}</h2>`;
   return `<button class="sort-target sort-target--button" type="button" data-action="sort-place"
@@ -115,38 +130,88 @@ function boxesHtml(quiz, group) {
         quiz.placed[index] === side ? boxPieceHtml(quiz, item, index, group) : '',
       )
       .join('');
+    const count = quiz.placed.filter((placed) => placed === side).length;
+    const showsCount = !quiz.checked && count > 0 && group.length >= ROWS_FROM;
+    const countText = !showsCount ? '' : ` · ${plural(count, 'piece')}`;
     return `<section class="sort-box sort-side--${side}" data-sort-drop="${side}">
-      ${targetHtml(guideline, side, canPlace)}${side === 0 ? firstPickerHtml() : ''}
+      ${targetHtml(guideline, side, canPlace, countText)}${side === 0 ? firstPickerHtml() : ''}
       <ul class="sort-box__pieces" aria-label="Pieces put in CPG ${escapeHtml(guideline.n)}">${
         pieces || '<li class="sort-box__empty">Empty</li>'
       }</ul></section>`;
   };
-  return `<div class="sort-boxes${layoutClass(quiz, 'sort-boxes')}">${group.map(box).join('')}</div>`;
+  const placing = quiz.checked ? '' : ' sort-boxes--placing';
+  return `<div class="sort-boxes${layoutClass(quiz, 'sort-boxes')}${placing}">${group.map(box).join('')}</div>`;
 }
 
-/** Under the boxes: Check once every piece is placed; after it, the score and what next. */
-function actionsHtml(quiz, group) {
+/** Under the marked boxes: what next. */
+function nextActionsHtml(quiz, group) {
+  const links = group
+    .map(
+      (guideline) =>
+        `<a class="quiz-end-button quiz-link-button" href="#${escapeHtml(guideline.id)}">Open CPG ${escapeHtml(
+          guideline.n,
+        )}</a>`,
+    )
+    .join('');
+  return `<button class="quiz-start-button" type="button" data-action="sort-start"
+      data-count="${quiz.ids.length}">Go again</button>
+    <button class="quiz-end-button" type="button"
+      data-action="sort-start" data-count="${quiz.ids.length}"
+      data-first="${escapeHtml(quiz.ids[0])}">CPG ${escapeHtml(group[0].n)} again</button>
+    ${links}<button class="quiz-end-button" type="button" data-action="sort-end">End</button>`;
+}
+
+/** The round being placed, or once checked the score, in sight at the top, and the marks (NV-Z). */
+function roundHtml(quiz) {
+  const group = quiz.ids.map(guidelineById);
   if (quiz.checked) {
-    const links = group
-      .map(
-        (guideline) =>
-          `<a class="quiz-end-button quiz-link-button" href="#${escapeHtml(guideline.id)}">Open CPG ${escapeHtml(
-            guideline.n,
-          )}</a>`,
-      )
-      .join('');
     return `<p class="quiz-finished" role="status">${quiz.score} of ${quiz.items.length} right</p>
-      <button class="quiz-start-button" type="button" data-action="sort-start"
-        data-count="${quiz.ids.length}">Another round</button>
-      <button class="quiz-end-button" type="button"
-        data-action="sort-start" data-count="${quiz.ids.length}"
-        data-first="${escapeHtml(quiz.ids[0])}">CPG ${escapeHtml(group[0].n)} again</button>
-      ${links}`;
+      ${boxesHtml(quiz, group)}${nextActionsHtml(quiz, group)}`;
   }
-  if (nextUnplacedIndex() >= 0) {
-    return '<p class="quiz-help">Tap a piece in a box to take it back.</p>';
-  }
-  return `<button class="quiz-start-button" type="button" data-action="sort-check">Check</button>`;
+  const placedCount = quiz.placed.filter((side) => side !== null).length;
+  const progress = progressBarHtml('pick-guideline', placedCount, quiz.items.length);
+  return `${progress}${waitingPieceHtml(quiz)}${boxesHtml(quiz, group)}`;
+}
+
+/** The bar at the foot while placing (NV-X): Check, greyed until every piece is placed. */
+function sortBarHtml(quiz) {
+  const end = { action: 'sort-end', label: 'End round' };
+  return roundBarHtml({
+    family: ACTIVITY_FAMILY.GUIDELINES,
+    words: ROUND_KINDS['sort-quiz'].placeText(quiz),
+    end: endHtml(end),
+    row: mainButtonHtml({
+      action: 'sort-check',
+      text: 'Check',
+      isReady: nextUnplacedIndex() < 0,
+    }),
+    question: quiz.endAsked ? endQuestionHtml('sort-quiz', 'sort-keep', end) : '',
+  });
+}
+
+/* ---------- Pieces scrolling inside their box ---------- */
+
+const pieceLists = () => [...app.querySelectorAll('.sort-boxes--placing .sort-box__pieces')];
+const piecesIn = (list) =>
+  [...list.querySelectorAll('[data-sort-item]')].map((piece) => piece.dataset.sortItem);
+
+/** Where each box's pieces are scrolled to, and which they are, before the screen is drawn again. */
+const notePieceLists = () =>
+  pieceLists().map((list) => ({ scrollTop: list.scrollTop, pieces: piecesIn(list) }));
+
+/** Puts each box back where it was scrolled to; one with a new piece shows that piece. */
+function restorePieceLists(before) {
+  pieceLists().forEach((list, side) => {
+    const was = before[side];
+    if (!was) return;
+    list.scrollTop = was.scrollTop;
+    const added = piecesIn(list).find((piece) => !was.pieces.includes(piece));
+    if (added === undefined) return;
+    const piece = list.querySelector(`[data-sort-item="${added}"]`).getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    if (piece.bottom > box.bottom) list.scrollTop += piece.bottom - box.bottom;
+    else if (piece.top < box.top) list.scrollTop -= box.top - piece.top;
+  });
 }
 
 /** The start screen: how it works, and a button for two or for three guidelines. */
@@ -166,21 +231,7 @@ function startHtml() {
 export function renderSortQuizScreen() {
   const quiz = state.sortQuiz;
   let body = startHtml();
-  if (quiz) {
-    const group = quiz.ids.map(guidelineById);
-    const current = !quiz.checked && nextUnplacedIndex() >= 0 ? currentPieceHtml(quiz) : '';
-    const placedCount = quiz.placed.filter((side) => side !== null).length;
-    const bar = quiz.checked
-      ? ''
-      : progressBarHtml('pick-guideline', placedCount, quiz.items.length);
-    body = `${bar}${current}${boxesHtml(quiz, group)}${actionsHtml(quiz, group)}`;
-    if (state.sortPicking) body = changePickerHtml(quiz);
-  }
-  const endButton =
-    '<button class="quiz-end-button" type="button" data-action="sort-end">End</button>';
-  let end = '';
-  if (quiz && quiz.endAsked) end = endQuestionHtml('sort-quiz', 'sort-keep', endButton);
-  else if (quiz && !state.sortPicking) end = endButton;
+  if (quiz) body = state.sortPicking ? changePickerHtml(quiz) : roundHtml(quiz);
   const isRunning = Boolean(quiz && !quiz.checked);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const family = ACTIVITY_FAMILY.GUIDELINES;
@@ -190,9 +241,14 @@ export function renderSortQuizScreen() {
     ACTIVITY.PICK_GUIDELINE,
     family,
     activitiesBackLinkHtml(family),
-    isRunning ? endAction : '',
+    quiz ? endAction : '',
+    !isRunning && !state.sortPicking,
   );
+  const pieces = notePieceLists();
   app.innerHTML = `${topBar}
     <div class="page-padding quiz-screen family--${ACTIVITY_FAMILY.GUIDELINES} sort-quiz-screen${marks}"><h1 class="quiz-title">Pick the guideline</h1>
-    <span class="sync-status"></span>${body}${end}${studyOnlyHtml()}</div>${activityTabBarHtml(isRunning)}`;
+    <span class="sync-status"></span>${body}${studyOnlyHtml()}</div>${
+      isRunning && !state.sortPicking ? sortBarHtml(quiz) : ''
+    }${activityTabBarHtml(isRunning)}`;
+  restorePieceLists(pieces);
 }

@@ -21,7 +21,7 @@ const LEFT_OUT = [
   '.comment-panel *', // the panel lifts itself
 ].join(', ');
 // Bars that stay at the foot of the screen, over the boxes behind them.
-const FOOT_BARS = '.skills-save-bar, .tab-bar';
+const FOOT_BARS = '.skills-save-bar, .tab-bar, .round-bar';
 
 let stopWatching = () => {}; // one box is watched at a time
 

@@ -25,7 +25,7 @@
   (`medicine-test-<medicine id>`); the medicine picker shows "best n%" at the chosen level and
   the end shows the best with its date ("new best" when it is). The editor page does not show
   these questions.
-- After every question, a strip at the foot shows the guideline's line; pulled up or tapped, the
+- After every question, a strip just above the bar (NV-X, `navigation.md`) shows the guideline's line; pulled up or tapped, the
   page rises open at that line, and Back, Escape, a tap or a pull down returns (DD-N, DD-T in `docs/design-direction.md`; `src/guidelineLine.js` finds the line, `src/views/lineSheet.js` draws it). On a tick
   question it leads with a missed point and the page marks every right one.
 - A medicine guideline has a "Test this medicine" card below its notes (MT-H), which starts its
@@ -51,7 +51,7 @@
   medicine" card below the notes only, like the bottom "Quiz this guideline" card in the medicines'
   colour with the test's icon, shown when the medicine has cards at the chosen practice level. It
   starts the test at once; the back link, End (before any answer, or after End's question) and
-  the end's main button "Back to the guideline" (Test again second) return to the same place on
+  the end's main button "Back to the guideline" (Go again second) return to the same place on
   the guideline, as the guideline quiz does. So a medicine as Guideline of the day can be tested
   straight from its guideline (GD-37). Its subtitle "Every card as multiple choice" was taken
   off in MT-I.
@@ -63,7 +63,7 @@
   misses some, tapping it opens a panel below it: "The ATP you're studying to (EMT) has 13 of the 22
   Adrenaline cards." with "Short test: your level's 13 cards" (main) and "Full test: all 22
   cards"; with none, "The ATP you're studying to (EMT) has no Adenosine cards." and only the full test
-  (main). A full test is named "Adrenaline, all levels" on its screen, Test again repeats it,
+  (main). A full test is named "Adrenaline, all levels" on its screen, Go again repeats it,
   and its best score is kept under all levels. The short and full test buttons became one
   button per level in MT-J.
 - MT-J (owner, 13 Dec 2026: "If there are multiple level options offer all the different options
@@ -74,8 +74,8 @@
   cards share a button; levels with none are left out; "All levels: n cards" is added only when no
   level has every card. The learner's own level is the main button (the first when it has none).
   A test at another level is named "Adrenaline, ICP" and its best is kept at that level. At the
-  end of such a test, "Test again" is a label over the same level buttons (under "Back to the
-  guideline" when opened from it); a medicine without the choice keeps the single Test again.
+  end of such a test, "Go again" (NV-Z) is a label over the same level buttons (under "Back to the
+  guideline" when opened from it); a medicine without the choice keeps the single Go again.
 - UR-I (owner, 13 Dec 2026, UX review item 7, "Like the guideline"): a point kept with its
   conditions shows them under it as indented bullets with the guideline's "»" marker, in the
   options and when marked ("Missed:" stays on the point's line).

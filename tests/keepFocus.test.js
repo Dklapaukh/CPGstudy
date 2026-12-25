@@ -41,8 +41,8 @@ test('the same control has the focus again after a redraw', async () => {
 test('when the control has gone, the focus goes to the result, or the title', async () => {
   await draw('<h1>Quiz</h1><button data-action="check">Check</button>');
   $('button').focus();
-  await draw('<h1>Quiz</h1><div class="quiz-verdict" role="status">Right</div>');
-  assert.equal(doc.activeElement, $('.quiz-verdict'));
+  await draw('<h1>Quiz</h1><p class="round-bar__verdict" role="status">Right</p>');
+  assert.equal(doc.activeElement, $('.round-bar__verdict'));
   await draw('<h1>Activities</h1>');
   assert.equal(doc.activeElement, $('h1'));
 });

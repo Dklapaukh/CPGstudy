@@ -45,12 +45,12 @@ Study › Answer by turns the push off (DD-K).
 ## Quiz feel (Phase 4)
 
 - The Medicines quiz question sits in a card box. Saying how sure you are fades the answer and the rating
-  buttons in; rating a card fades the next card in. Nothing moves or turns (MO-E).
+  buttons in, these in the bar at the foot; rating a card fades the next card in. Nothing moves or turns (MO-E).
 - After an answer or Check (`markJustChanged('answer-marked')`, drawn as `marks--just-shown` on
   the screen), a right answer pops and its ✓ (`.mark-tick`, from `TICK` in `quizMarkup.js`) is
   drawn; a wrong pick shakes once (`--motion-shake`); then the right answer that was missed
   (`choice-button--missed`) pulses once. Ordering cards and Pick the guideline pieces mark one
-  after another, `--mark-order` × `--motion-stagger`. The verdict and Next rise into place.
+  after another, `--mark-order` × `--motion-stagger`. The verdict fades in where the bar said where you were; the buttons never move (NV-X).
 - Every quiz has a thin progress bar (`src/views/progressBar.js`) that fills from where it was last
   drawn.
 - Cards that move glide from their old place (`src/views/glide.js`): the caller notes where they
@@ -61,9 +61,10 @@ Study › Answer by turns the push off (DD-K).
 - Push up to answer (`src/pushAnswer.js` the rules, `src/views/pushDrawings.js` the drawings,
   `src/views/pushPad.js` the finger): the drawing follows the finger, stiffens past the last line, and
   settles on a spring when let go. The line passed turns solid and the words under the drawing say what
-  letting go would answer. The spring is JavaScript, so like `glide.js` it checks
+  letting go would answer. The phone ticks once (10 ms) each time a finger passes a line, up or down (`feltLevel`, MO-M): not for a
+  mouse, the buttons or the settling land, and quietly not at all where the phone can't or won't. The spring is JavaScript, so like `glide.js` it checks
   `prefers-reduced-motion` itself: with less motion it still follows the finger, and nothing springs.
-- The guideline's line (DD-N): the strip slides up after an answer and follows a finger one to one;
+- The guideline's line (DD-N): the strip slides up onto the bar after an answer and follows a finger one to one;
   let go, it settles open or shut (`--motion-settle`), a flick deciding over the distance.
 
 ## Finish screens
@@ -90,7 +91,7 @@ Its search pages, a guideline read from it and "Entry saved" do not slide.
 
 `src/aboveKeyboard.js`. One listener on the page (`keepBoxesAboveKeyboard`) covers every box to write in, one line or several, tapped or
 opened by a button (`typeIn`, SK-CC). Once the phone's keyboard is open, a box it covers slides to the middle of what can still be
-seen, once; after that nothing moves while you type or scroll. The log form's save bar and the tab bar count as covering too. Left out:
+seen, once; after that nothing moves while you type or scroll. The log form's save bar, the tab bar and a round's bar count as covering too. Left out:
 searches, sign-in and sign-up boxes, codes, dates and ticks (`LEFT_OUT`; every box is listed in `tests/aboveKeyboard.test.js`).
 
 The guideline comment panel is fixed to the foot of the screen, so its card is lifted by the keyboard's height instead
@@ -169,3 +170,4 @@ whole guideline or medicine, never a shortened one (UX-A, in `guideline-quiz.md`
 - MO-M (owner, 25 Dec 2026, "2b"): one light tick each time the finger passes a line when pushing up to answer, on Android only, as
   iPhones do not let web apps vibrate. "we could explore vibrations elsewhere in the app so long as it doesn't become everywhere like in
   Duolingo. I'm happy to reverse the no vibrations decisions". Any other place is put to the owner first. Replaces MO-F's "No vibration".
+  Claude: 10 ms; a finger held trembling on a line does not tick again until it has gone back 5 units over it.

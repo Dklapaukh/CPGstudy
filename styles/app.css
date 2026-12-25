@@ -491,6 +491,7 @@ select.text-input {
 }
 /* Settings: the cog alone on the background, with room around it to tap. */
 .settings-button {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -500,6 +501,20 @@ select.text-input {
   border-radius: 50%;
   color: var(--header-text);
   text-decoration: none;
+}
+/* These look 40px and can be tapped over 44px (NV-Z). */
+.settings-button::after,
+.streak-button::after,
+.related-item .queue-add-button::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+.streak-button::after {
+  inset: -3px; /* from inside its border */
+}
+.related-item .queue-add-button::after {
+  inset: -4px;
 }
 .settings-button svg {
   width: 24px;
@@ -2673,7 +2688,7 @@ td.table-cell--coloured {
     opacity: 0;
   }
 }
-/* Something shown after an answer (the rating buttons, a verdict and Next) rises into place. */
+/* The lines of the Medicines quiz's finish screen rise into place. */
 @keyframes motion-rise {
   from {
     opacity: 0;
@@ -2681,7 +2696,7 @@ td.table-cell--coloured {
   }
 }
 .marks--just-shown .quiz-verdict {
-  animation: motion-rise var(--motion-quick) var(--motion-ease);
+  animation: motion-fade var(--motion-quick) ease-out;
 }
 /* Right and wrong (plan 14 item 14, MO-F), only on the drawing just after an answer is marked:
    a right answer pops and its ✓ is drawn; a wrong pick shakes once; then the right answer that
@@ -2702,7 +2717,7 @@ td.table-cell--coloured {
 .mark-tick {
   display: inline-block;
 }
-.marks--just-shown .mark-tick {
+:is(.marks--just-shown, .marks--just-shown ~ .round-bar) .mark-tick {
   animation: mark-draw var(--motion-quick) ease-out backwards;
   animation-delay: calc(var(--mark-order, 0) * var(--motion-stagger) + var(--motion-press));
 }
@@ -2987,38 +3002,126 @@ td.table-cell--coloured {
   font-size: 0.95rem;
   cursor: pointer;
 }
-/* The question in place of a round's End button (NV-M): the filled choice loses nothing. */
-.end-question {
-  scroll-margin: 1rem 0 calc(var(--line-strip, 0px) + 1rem); /* clear of the guideline's line */
-  margin-top: 1.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--colour-line);
-  border-radius: 14px;
+/*
+ * The bar at the foot of a round (NV-X, views/roundBar.js): where you are, or how it went, and End over
+ * the main button. Always --round-bar tall, so nothing moves from one step to the next; only End's
+ * question grows upwards, over the page. It covers the guideline's strip behind it, not the sheet.
+ */
+:root {
+  --round-bar-row: max(52px, 3.25rem);
+  --round-bar-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 6px));
+  --round-bar: calc(51px + var(--round-bar-row) + var(--round-bar-foot));
+}
+.round-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  height: var(--round-bar);
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3px 1rem var(--round-bar-foot);
+  border-top: 1px solid var(--colour-line);
   background: var(--colour-surface);
 }
+.round-bar--asking {
+  height: auto;
+}
+/* Everything can be scrolled clear of the bar, and nothing the keyboard reaches hides behind it. */
+body:has(.round-bar) {
+  padding-bottom: var(--round-bar);
+}
+html:has(.round-bar) {
+  scroll-padding-bottom: var(--round-bar);
+}
+.round-bar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 44px;
+}
+.round-bar__words {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.round-bar__verdict:focus:not(:focus-visible) {
+  outline: none;
+}
+.round-bar__verdict--right {
+  color: var(--colour-right);
+}
+.marks--just-shown ~ .round-bar .round-bar__verdict {
+  animation: motion-fade var(--motion-quick) ease-out;
+}
+/* A small word with room around it to tap: it lines up with the button under it. */
+.round-bar__end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 56px;
+  height: 44px;
+  margin-right: -0.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.round-bar__row {
+  margin-top: 3px;
+}
+.round-bar__main,
+.end-question__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--round-bar-row);
+  border: 1px solid var(--colour-line);
+  border-radius: 14px;
+  background: var(--colour-control);
+  color: var(--colour-text);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.round-bar__main:not(:disabled),
+.end-question__keep {
+  border-color: var(--colour-green);
+  background: var(--colour-green);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+/* Greyed until it can be used, in words that can still be read. */
+.round-bar :is(.round-bar__main, .rating-button):disabled {
+  background: var(--colour-control);
+  color: var(--colour-muted);
+  cursor: default;
+}
+/* End's question in the bar (NV-M): the filled choice loses nothing and is where the main button was. */
 .end-question__text {
-  margin: 0 0 0.5rem;
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 0 3px;
+  font-weight: 600;
 }
 .end-question__buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
 }
-.end-question__buttons .quiz-end-button {
-  margin-top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 .end-question__keep {
-  border-color: var(--colour-green);
-  background: var(--colour-green);
-  color: #fff;
-  font-weight: 500;
-}
-/* Keep for later has a row to itself, above Keep going and End (feature 42). */
-.end-question__later {
   grid-column: 1 / -1;
 }
 /* An unfinished round's Carry on, above everything else on its start screen (feature 42). */
@@ -3080,12 +3183,11 @@ td.table-cell--coloured {
 }
 .rating-buttons {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.4rem;
-  margin-top: 1rem;
 }
 .rating-buttons--practice {
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .quiz-practice {
   margin-top: 1.6rem;
@@ -3108,13 +3210,15 @@ td.table-cell--coloured {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 56px;
+  height: var(--round-bar-row);
+  padding: 0;
   border: 1px solid var(--colour-line);
   border-radius: 12px;
   background: #fff;
   color: var(--colour-text);
   font-size: 0.95rem;
   font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
 }
 .rating-button--again {
@@ -3207,7 +3311,7 @@ td.table-cell--coloured {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 2rem;
+  width: 44px;
   color: var(--colour-muted);
   cursor: grab;
   touch-action: none; /* dragging the grip moves the card instead of scrolling the page */
@@ -3227,7 +3331,7 @@ td.table-cell--coloured {
   padding: 0.3rem 0;
 }
 .order-switch-button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -3271,7 +3375,7 @@ td.table-cell--coloured {
 /* Drag (plan 14 item 16, MO-H): the card lifts (grows a little, deeper shadow), the list it will
    land in lights up, and after the drop the cards glide into place (glide.js). */
 .order-card--dragging {
-  z-index: 10;
+  z-index: 26; /* over the bar, under the finger */
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   cursor: grabbing;
   transform: scale(1.02);
@@ -3322,6 +3426,10 @@ td.table-cell--coloured {
 }
 .guideline-quiz-screen .quiz-start-button {
   margin-top: 0.8rem;
+}
+.quiz-verdict {
+  margin: 0.8rem 0;
+  font-weight: 500;
 }
 /* Links that look like the quiz buttons (back to the guideline the quiz was opened from). */
 .quiz-link-button {
@@ -3429,10 +3537,10 @@ td.table-cell--coloured {
   border-color: var(--colour-wrong);
   background: var(--colour-wrong-soft);
 }
-/* The guideline's line after an answer (DD-N, views/lineSheet.js): a strip at the foot of the
-   screen that rises into the guideline's page. --line-y follows a finger. */
+/* The guideline's line after an answer (DD-N, views/lineSheet.js): a strip just above the bar at the
+   foot of the screen that rises into the guideline's page. --line-y follows a finger. */
 :root {
-  --line-strip: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  --line-strip: 5.75rem;
   --line-strip-colour: #fff0a8; /* a highlighter: the text on it is 15:1 */
   --line-mark-colour: #fff0a8;
 }
@@ -3449,10 +3557,11 @@ td.table-cell--coloured {
   max-width: 44rem;
   margin: 0 auto;
   background: var(--colour-surface);
-  transform: translateY(calc(100% - var(--line-strip)));
+  transform: translateY(calc(100% - var(--line-strip) - var(--round-bar)));
   transition: transform var(--motion-settle) var(--motion-ease);
 }
 .line-sheet--open {
+  z-index: 26; /* over the bar too */
   transform: none;
 }
 .line-sheet--dragging {
@@ -3468,7 +3577,10 @@ td.table-cell--coloured {
   }
 }
 body:has(.line-sheet) {
-  padding-bottom: var(--line-strip);
+  padding-bottom: calc(var(--round-bar) + var(--line-strip));
+}
+html:has(.line-sheet) {
+  scroll-padding-bottom: calc(var(--round-bar) + var(--line-strip));
 }
 body:has(.line-sheet--open) {
   overflow: hidden;
@@ -3657,28 +3769,21 @@ button.line-sheet__grip:active {
   padding: 0.1rem 0.8rem 0.6rem;
 }
 /* How sure you are, asked by buttons (Answer by Tapping, DD-Z). */
-.sure-question {
-  margin-top: 1rem;
-}
-.sure-question__text {
-  margin: 0 0 0.6rem;
-  font-weight: 600;
-  text-align: center;
-}
 .sure-question__buttons {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.4rem;
 }
 .sure-button {
-  min-height: 56px;
+  height: var(--round-bar-row);
   padding: 0 0.3rem;
   border: 0;
   border-radius: 14px;
   background: var(--colour-green);
   color: #fff;
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
 }
 .quiz-card:focus {
@@ -3772,6 +3877,7 @@ button.line-sheet__grip:active {
 
 /* The top-bar rat and day count: a pill. */
 .streak-button {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -4714,7 +4820,9 @@ button.line-sheet__grip:active {
 /* Focused only so a screen reader carries on from there (F18): they cannot be pressed. */
 :is(
     h1,
-    .quiz-verdict,
+    .round-bar__verdict,
+    .end-question__text,
+    .sort-placed,
     .quiz-finish__heading,
     .quiz-finished,
     .quiz-prompt,
@@ -5193,6 +5301,11 @@ button.line-sheet__grip:active {
   font-weight: 600;
   line-height: 1.25;
   text-align: left;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.sort-boxes--columns .sort-target {
+  padding-inline: 0.25rem; /* a long word fits a narrow phone with large text */
 }
 .sort-target--button {
   cursor: pointer;
@@ -5235,15 +5348,18 @@ button.line-sheet__grip:active {
   font: inherit;
   text-align: left;
 }
-.sort-piece--current {
+.sort-piece--current,
+.sort-waiting__size {
   font-size: 1.05rem;
+}
+.sort-piece--current {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   cursor: grab;
   touch-action: none; /* a swipe on the piece drags it instead of scrolling the page */
   user-select: none;
 }
 .sort-piece--dragging {
-  z-index: 20;
+  z-index: 26;
   animation: card-lift var(--motion-press) var(--motion-ease);
   pointer-events: none; /* so the guideline under the finger can be found (sortDrag.js) */
   font-size: 0.9rem;
@@ -5251,7 +5367,7 @@ button.line-sheet__grip:active {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 .sort-drag-help {
-  margin: 0.4rem 0 0;
+  margin: 0.4rem 0;
 }
 /* The guideline box a dragged piece is over. */
 .sort-drop--target {
@@ -5268,6 +5384,24 @@ button.line-sheet__grip:active {
 ul.sort-piece__text {
   padding-left: 1.1rem;
 }
+/* The waiting piece's place: as tall as the round's longest piece, each laid out there unseen, so the
+   guidelines' names under it never move (NV-Z). */
+.sort-waiting,
+.sort-waiting__sizes {
+  display: grid;
+}
+.sort-waiting > *,
+.sort-waiting__size {
+  grid-area: 1 / 1;
+}
+.sort-waiting__size {
+  visibility: hidden;
+}
+.sort-placed {
+  align-self: center;
+  margin: 0;
+  text-align: center;
+}
 .sort-boxes {
   display: grid;
   gap: 0.5rem;
@@ -5278,6 +5412,20 @@ ul.sort-piece__text {
 }
 .sort-boxes--rows .sort-box {
   min-height: 80px;
+}
+/* In a row, "Change guideline" is beside the first name, so all three boxes fit on the screen. */
+.sort-boxes--rows .sort-box:has(.sort-change) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  column-gap: 0.3rem;
+}
+.sort-boxes--rows .sort-box:has(.sort-change) .sort-box__pieces {
+  grid-column: 1 / -1;
+}
+.sort-boxes--rows .sort-change {
+  display: block;
+  margin-bottom: 0.4rem;
+  line-height: 1.25;
 }
 .sort-box {
   min-height: 120px;
@@ -5292,6 +5440,16 @@ ul.sort-piece__text {
   padding: 0;
   list-style: none;
   font-size: 0.85rem;
+}
+/* While placing, a box keeps its height and its pieces scroll in it (NV-Z). */
+.sort-boxes--placing .sort-box__pieces {
+  height: 12rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+}
+.sort-boxes--placing.sort-boxes--rows .sort-box__pieces {
+  height: 3.6rem;
 }
 .sort-box__empty {
   color: var(--colour-muted);
@@ -5529,6 +5687,10 @@ ul.sort-piece__text {
   margin-bottom: 0.5rem;
 }
 .draw-up-missed a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
   color: var(--family-medicines-text);
 }
 
@@ -5700,6 +5862,7 @@ ul.sort-piece__text {
 }
 .scenario-level-chips .filter-chip {
   flex: 1 1 auto;
+  min-height: 44px;
   min-width: max-content;
   padding: 0.4rem 0.5rem;
   font-size: clamp(0.75rem, 3.4vw, 0.9rem);

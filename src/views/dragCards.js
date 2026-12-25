@@ -6,11 +6,13 @@
  * is told the card, the list and the position, and redraws the screen from the state. The list
  * under the card lights up, and where every card was at the drop is passed on so the cards settle
  * into their new places (glide.js, MO-H).
- * DOM only. Depends on glide.js.
+ * The bar at the foot of the round counts as the edge of the screen (NV-X).
+ * DOM only. Depends on glide.js and roundBar.js.
  */
 import { placesOf } from './glide.js';
+import { screenFoot } from './roundBar.js';
 
-// Near the top or bottom edge of the window the page scrolls, so a long list can be crossed.
+// Near the top of the window or the bar at its foot the page scrolls, so a long list can be crossed.
 const EDGE_PX = 60;
 const SCROLL_STEP_PX = 12;
 const SCROLL_EVERY_MS = 16;
@@ -34,8 +36,12 @@ function listAt(lists, clientY) {
 const TARGET_CLASS = 'order-list--target';
 const MOVABLE_CARDS = '.order-card[data-card]';
 
-/** Moves the gap to where a card dropped at `clientY` would go, in the list under it, and lights it. */
-function placeGap(lists, card, gap, clientY) {
+/**
+ * Moves the gap to where a card dropped at `pointerY` would go, in the list under it, and lights it.
+ * Over the bar it is as if at the bar's edge, so a card never lands among those hidden behind it.
+ */
+function placeGap(lists, card, gap, pointerY) {
+  const clientY = Math.min(pointerY, screenFoot());
   const list = listAt(lists, clientY);
   for (const each of lists) each.classList.toggle(TARGET_CLASS, each === list);
   const others = [...list.querySelectorAll('.order-card')].filter((other) => other !== card);
@@ -78,10 +84,10 @@ function followPointer(drag, clientY) {
   placeGap(drag.lists, drag.card, drag.gap, clientY);
 }
 
-/** One tick of edge scrolling: near the window's top or bottom the page moves, and the gap too. */
+/** One tick of edge scrolling: near the window's top or the bar the page moves, and the gap too. */
 function scrollNearEdge(drag) {
   if (drag.lastY < EDGE_PX) window.scrollBy(0, -SCROLL_STEP_PX);
-  else if (drag.lastY > window.innerHeight - EDGE_PX) window.scrollBy(0, SCROLL_STEP_PX);
+  else if (drag.lastY > screenFoot() - EDGE_PX) window.scrollBy(0, SCROLL_STEP_PX);
   else return;
   placeGap(drag.lists, drag.card, drag.gap, drag.lastY);
 }

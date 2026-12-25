@@ -28,6 +28,7 @@
   1 ml pre-filled syringe and Tenecteplase in its kit's 10 ml one. Only the exact mark is right. On a
   short screen the plunger moves faster than the finger, so one pull still fills the syringe, and on a
   1 ml syringe slower, so a finger can stop on one of its 100 marks (`pullPerMark`).
+- **The bar** at the foot (NV-X, `navigation.md`) holds Draw it up, Check and Next in one place, greyed until they can be used.
 - **After Check**: right, or how far out ("half the dose", "0.1 mg too much"), the right mark on the
   syringe, and the guideline's lines.
 - **A round**: up to 10 mixed doses, one of each medicine before a second of any, or every dose of
