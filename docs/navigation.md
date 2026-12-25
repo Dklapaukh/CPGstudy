@@ -142,10 +142,16 @@ Owner, 25 Dec 2026, from `docs/activity-differences.md` (feature 46):
   move End away from it; leave them.
   Claude: not on start or finish screens (the tab bar is there), nor on verbal scenarios, which have no Next or End. End's question
   takes the bar's place and grows upwards, with the filled button (Keep for later; the demo: Keep going) where the main button was
-  and End at the left above it, so neither tapping twice nor tapping for Next ends a round. By moving, Missed it and Got it show
-  greyed until the land is pushed. After an ordering round the bar adds "3 of 5 right". The page no longer scrolls after an answer.
+  and End at the left above it, so neither tapping twice nor tapping for Next ends a round. By moving, the
+  Medicines quiz has no buttons in the bar until the land is pushed (NV-AA). After an ordering round the bar adds "3 of 5 right". The page no longer scrolls after an answer.
 - NV-Y (item 7, "4b"): on a finish screen the top link and the phone's Back both go to the start screen. Rejected: both go to Activities.
 - NV-Z (items 5, 6, 9, 11, "5a"): all of the small fixes are made.
   Claude: how Pick the guideline keeps still is in `guideline-quiz.md`. Cancel on a Finish form asks when anything is rated, ticked or
   typed; a level or person chosen does not count. The words are "Right", "Not quite" (marked cards too), "Next", "See score" on the
   last and "Go again". Looks that stay 40 px (the Settings cog, streak, small +) can be tapped over 44 px.
+
+Owner, 26 Dec 2026, from the preview:
+
+- NV-AA: "The missed it and got it buttons aren't needed on medicine quiz as they're a result not a check button like on other
+  activities". Asked when they show: "Only after the answer shows". Claude: the bar keeps its height, so End never moves to where Got it
+  is tapped, as End here does not ask first.

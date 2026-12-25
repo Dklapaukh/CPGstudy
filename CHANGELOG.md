@@ -7,13 +7,17 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 - 2026-12-26: The preview uses a test database of its own, so database changes are tried away from the live data; a test checks that
   the live app never uses it (`docs/supabase.md`).
+
+## Release 2026-12-26 (activities work alike, unfinished rounds, clear of the keyboard, screen stays awake)
+
+- 2026-12-26: From the owner's checks: no settings cog in activities (SR-K); Missed it and Got it show only after the answer (NV-AA); the
+  phone also ticks as a piece is placed in Pick the guideline, and the tick is a little longer (MO-M).
 - 2026-12-25: The checks test accessibility, tap areas, layout shift and tap speed in a real Chrome (feature 47). Faults found and fixed: blue links
   too dark in dark mode, two small tap areas, button names for voice control, a slow start to Pick the guideline.
 - 2026-12-25: The five quizzes, tests and rounds work alike: Next, Check and the ratings stay in one bar at the foot, End is away from
   them, and the top link, words and tap sizes match (feature 46, NV-X to NV-Z).
 - 2026-12-25: Pushing up to answer gives one light tick as a finger passes a line, on Android only (MO-M).
-- 2026-12-25: A settings cog in every activity opens a sheet from the bottom: text size, theme, font and that activity's study settings.
-  A change of ATP applies from the next round (feature 45, SR-I, SR-J).
+- 2026-12-25: A round keeps the ATP it began with; a change applies from the next one (feature 45, SR-J).
 - 2026-12-25: The phone's screen stays awake while a verbal scenario or its Finish form is open, until 30 minutes without a touch
   (feature 44, SC-Z).
 - 2026-12-25: Any box you write in slides up if the phone's keyboard covers it, and the guideline comment panel sits above the

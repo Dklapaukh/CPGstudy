@@ -17,7 +17,6 @@ import { TEST_KIND, isRightAnswer, answeredPage } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore, medicineTestOptions } from '../medicineTestState.js';
 import { levelsLabel } from '../practiceLevels.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
-import { ACTIVITY } from '../activitySettings.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
 import { endQuestionHtml } from './endQuestion.js';
 import { roundBarHtml, mainButtonHtml, endHtml, answerSentence } from './roundBar.js';
@@ -264,7 +263,7 @@ export function renderMedicineTestScreen() {
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const topBar = activityTopBarHtml(
-    ACTIVITY.MEDICINE_TEST,
+    'Medicine test',
     ACTIVITY_FAMILY.MEDICINES,
     backLinkHtml(),
     isRunning || (isFinished && !state.medicineTestReturn) ? 'test-end' : '',

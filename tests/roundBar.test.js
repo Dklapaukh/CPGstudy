@@ -150,21 +150,18 @@ test('Pick the guideline: Check is greyed until every piece is placed, then the 
   await checkWayBack('Pick the guideline', act('sort-start'));
 });
 
-test('Medicines quiz: how sure and the ratings are in the bar; by moving they wait greyed', async () => {
+test('Medicines quiz: how sure and the ratings are in the bar; by moving only once the answer shows', async () => {
   await open('quiz');
   click($(act('quiz-start')));
   assert.equal(bar()[2], 'How sure are you?');
   const buttons = () => [...dom.window.document.querySelectorAll('.round-bar__row button')];
-  assert.deepEqual(
-    buttons().map(({ textContent, disabled }) => [textContent, disabled]),
-    [
-      ['Missed it', true],
-      ['Got it', true],
-    ],
-  );
+  assert.deepEqual(buttons(), [], 'nothing to tap until the land is pushed');
   click($(act('quiz-sure')));
   assert.equal(bar()[2], 'How did it go?');
-  assert.ok(buttons().every(({ disabled }) => !disabled));
+  assert.deepEqual(
+    buttons().map((button) => button.querySelector('span').textContent),
+    ['Missed it', 'Got it'],
+  );
   click(buttons()[0]);
   click($('.round-bar__end'));
   await checkWayBack('Medicines quiz', act('quiz-start'));

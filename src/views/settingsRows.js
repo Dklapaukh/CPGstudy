@@ -1,7 +1,6 @@
 /*
- * The rows shared by the Settings screen and the settings sheet in every activity (SR-I): theme,
- * text size and font, and the practice level; and what a tap or choice in them, or in the Medicines
- * quiz's own rows (quizView.js), saves. `idPrefix` tells a second copy on the page apart.
+ * Rows of the Settings screen (settingsView.js): theme, text size and font, and the practice level; and
+ * what a tap or choice in them, or in the Medicines quiz's own rows (quizView.js), saves.
  * Depends on theme.js, answerBy.js, quizState.js and quizView.js.
  */
 import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
@@ -25,10 +24,10 @@ function appearanceButtonHtml(name, value, text, isChosen) {
 }
 
 /** One appearance setting: Theme and Text size as rows of buttons, Font as a dropdown. */
-export function appearanceRowHtml(name, idPrefix = '') {
+export function appearanceRowHtml(name) {
   const { label, choices } = APPEARANCE[name];
   const current = getAppearance(name);
-  const labelId = `${idPrefix}appearance-${name}-label`;
+  const labelId = `appearance-${name}-label`;
   if (BUTTON_SETTINGS.includes(name)) {
     const values = name === 'textSize' ? TEXT_SIZE_ORDER : Object.keys(choices);
     const buttons = values.map((value) =>
@@ -49,9 +48,9 @@ export function appearanceRowHtml(name, idPrefix = '') {
  * The practice level (PL-A): the same setting as the Medicines quiz's and Medicine test's
  * dropdowns, first in Study.
  */
-export function practiceLevelRowHtml(idPrefix = '') {
+export function practiceLevelRowHtml() {
   return `<label class="settings-row"><span>ATP you’re studying to</span>
-    <select class="settings-select settings-select--plain" id="${idPrefix}settings-practice-level"
+    <select class="settings-select settings-select--plain" id="settings-practice-level"
       data-quiz-setting="practiceLevel">${practiceLevelOptionsHtml(
         getQuizSettings().practiceLevel,
       )}</select></label>`;
@@ -77,23 +76,18 @@ function connectAppearance(control) {
   });
 }
 
-/**
- * Connects the rows drawn in `root`: each saves what is chosen in it. `onStudyChange(name)` is then
- * called for a study setting: 'answerBy', 'practiceLevel' or a daily amount's name.
- */
-export function connectSettingsRows(root, onStudyChange = () => {}) {
+/** Connects the rows drawn in `root`: each saves what is chosen in it. */
+export function connectSettingsRows(root) {
   root.querySelectorAll('[data-appearance]').forEach(connectAppearance);
   root.querySelectorAll('[data-answer-by]').forEach((button) =>
     button.addEventListener('click', () => {
       saveAnswerBy(button.dataset.answerBy);
       showPressed(button);
-      onStudyChange('answerBy');
     }),
   );
   root.querySelectorAll('[data-quiz-setting]').forEach((select) =>
     select.addEventListener('change', () => {
       saveQuizSetting(select.dataset.quizSetting, select.value);
-      onStudyChange(select.dataset.quizSetting);
     }),
   );
 }

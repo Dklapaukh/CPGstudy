@@ -100,7 +100,7 @@ test('the Medicines quiz: the push says how sure, then Missed it or Got it by th
   click($('[data-action="quiz-finish-done"]'));
 });
 
-test('the phone ticks as a finger passes a line, and for nothing else (MO-M)', async () => {
+test('the phone ticks as a finger passes a line, not for a mouse, a button or the land settling (MO-M)', async () => {
   const ticks = [];
   dom.window.navigator.vibrate = (time) => ticks.push(time);
   /** Pushes past two lines with a finger or a mouse. */
@@ -136,6 +136,37 @@ test('the phone ticks as a finger passes a line, and for nothing else (MO-M)', a
   delete dom.window.navigator.vibrate;
   state.quiz = null;
   await open('#activities');
+  await open('#quiz');
+});
+
+test('Pick the guideline: one tick as each piece is placed, by tap or drag, and none for marks (MO-M)', async () => {
+  const ticks = [];
+  dom.window.navigator.vibrate = (time) => ticks.push(time);
+  await open('#pick-guideline');
+  click($('[data-action="sort-start"]'));
+  assert.equal(ticks.length, 0);
+  click($('[data-action="sort-place"]'));
+  assert.equal(ticks.length, 1, 'placed by a tap');
+  /** Drags the current piece and lets go over `target`. */
+  const dragOver = (target) => {
+    doc.elementFromPoint = () => target;
+    pointer('pointerdown', $('[data-sort-drag]'), 100, 100);
+    pointer('pointermove', dom.window, 100, 200);
+    pointer('pointerup', dom.window, 100, 200);
+  };
+  dragOver(doc.body);
+  assert.equal(ticks.length, 1, 'let go beside the boxes, it is not placed');
+  dragOver($('[data-sort-drop]'));
+  assert.equal(ticks.length, 2, 'placed by a drag');
+  click($('[data-action="sort-take-back"]'));
+  assert.equal(ticks.length, 2, 'not when taken back');
+  while ($('[data-action="sort-place"]')) click($('[data-action="sort-place"]'));
+  const placed = ticks.length;
+  click($('[data-action="sort-check"]'));
+  assert.equal(ticks.length, placed, 'never for right or wrong');
+  delete doc.elementFromPoint;
+  delete dom.window.navigator.vibrate;
+  state.sortQuiz = null;
   await open('#quiz');
 });
 

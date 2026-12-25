@@ -100,7 +100,6 @@ import {
   endSessionEarly,
   startPractice,
   answerPracticeCard,
-  currentCard,
 } from './quizState.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { redrawPatients } from './views/settingsView.js';
@@ -141,7 +140,6 @@ import {
 } from './drawUpState.js';
 import {
   startMedicineTest,
-  currentTestQuestion,
   toggleTick,
   checkTicks,
   pickTestChoice,
@@ -170,8 +168,7 @@ import { startPieceDrag } from './views/sortDrag.js';
 import { toggleLineSheet, closeLineSheet, startLineSheetDrag } from './views/lineSheet.js';
 import { placesOf, glideFrom } from './views/glide.js';
 import { askFirst } from './askFirst.js';
-import { ACTIVITY } from './activitySettings.js';
-import { openActivitySheet } from './views/activitySheet.js';
+import { tickPhone } from './phoneTick.js';
 import { getTheAppClicks, offerAccount } from './getTheApp.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
@@ -959,48 +956,6 @@ function testSetLevel(button) {
   testOpenMedicine(document.querySelector('[data-action="test-this-medicine"]'));
 }
 
-/* ---------- The settings sheet in every activity (SR-I) ---------- */
-
-/** What is on in the activity showing, for the sheet: { isRunning, isAnswered }. */
-function activityPlay(activity) {
-  const isRunning = {
-    [ACTIVITY.MEDICINES_QUIZ]: () => Boolean(currentCard()),
-    [ACTIVITY.MEDICINE_TEST]: () => Boolean(currentTestQuestion()),
-    [ACTIVITY.DRAW_UP]: () => Boolean(currentDrawUpQuestion()),
-  }[activity]?.();
-  return { isRunning: Boolean(isRunning), isAnswered: Boolean(isRunning && state.quiz?.revealed) };
-}
-
-// The screens with study settings of their own in the sheet.
-const STUDY_SCREENS = {
-  [ACTIVITY.MEDICINES_QUIZ]: renderQuizScreen,
-  [ACTIVITY.MEDICINE_TEST]: renderMedicineTestScreen,
-  [ACTIVITY.DRAW_UP]: renderDrawUpScreen,
-};
-
-/**
- * Shows a study setting just changed in the sheet on the screen behind it. A round under way is left
- * alone (SR-J), but for how a Medicines quiz card not yet turned over is answered.
- */
-function showStudyChange(activity, name) {
-  const { isRunning, isAnswered } = activityPlay(activity);
-  if (isRunning && (name !== 'answerBy' || isAnswered)) return;
-  const { scrollY } = window;
-  STUDY_SCREENS[activity]();
-  // A finish screen's ring has had its turn already.
-  app
-    .querySelector('.score-ring')
-    ?.getAnimations?.()
-    .forEach((animation) => animation.finish());
-  window.scrollTo(0, scrollY);
-}
-
-/** Opens the settings sheet from an activity's cog; the screen behind is not touched. */
-function openActivitySettings({ dataset }) {
-  const { activitySettings: activity } = dataset;
-  openActivitySheet(activity, activityPlay(activity), (name) => showStudyChange(activity, name));
-}
-
 /* ---------- Demo streak ---------- */
 
 /**
@@ -1046,11 +1001,17 @@ const dropDraggedCard = (cardIndex, listName, position, places) =>
 /** The land let go past a line: how sure you are of the card (DD-J). */
 const answerByPush = (level) => changeQuizCard(() => sayHowSure(level))();
 
+/** Puts the current "Pick the guideline" piece on a guideline, with a light tick (MO-M). */
+function placePiece(side) {
+  placeNextItem(side);
+  tickPhone();
+}
+
 /** A "Pick the guideline" piece dropped on a guideline's box: an answer, as dropDraggedCard. */
 const dropDraggedPiece = (side, places) =>
   changeSortQuiz(() => {
     dropOpenEndQuestions();
-    placeNextItem(side);
+    placePiece(side);
   })(null, places);
 
 /* ---------- Listeners ---------- */
@@ -1164,7 +1125,7 @@ const clickActions = {
       true,
     ),
   ),
-  'sort-place': changeSortQuiz((button) => placeNextItem(Number(button.dataset.side))),
+  'sort-place': changeSortQuiz((button) => placePiece(Number(button.dataset.side))),
   'sort-take-back': changeSortQuiz((button) => takeItemBack(Number(button.dataset.item))),
   'sort-check': changeSortQuiz(marking(checkSortQuiz), true), // its score is at the top (NV-Z)
   'sort-end': changeSortQuiz(() => askOrEnd(state.sortQuiz, sortQuizHasAnswers, endSortQuiz)),
@@ -1258,9 +1219,6 @@ function handleKeydown(event) {
 export function attachEventListeners() {
   app.addEventListener('click', (event) => {
     if (mentoringClick(event)) return; // the mentoring space has actions of its own
-    // Not one of clickActions: it leaves End's question as it is on the screen.
-    const cog = event.target.closest('[data-activity-settings]');
-    if (cog) return openActivitySettings(cog);
     const element = event.target.closest('[data-action]');
     // A tap on a guideline point (not a link in it) shows its 💬 button (item 23, CM-A).
     const point =

@@ -31,7 +31,6 @@ import { cardPromptHtml, turnedCardHtml } from './quizMarkup.js';
 import { landPadHtml, pushedLandHtml, surenessButtonsHtml, saidHtml } from './pushPad.js';
 import { surenessOf } from '../pushAnswer.js';
 import { answersByMoving, getAnswerBy, ANSWER_BY_CHOICES } from '../answerBy.js';
-import { ACTIVITY } from '../activitySettings.js';
 import {
   RATING,
   ALL_PRACTICE_LEVELS,
@@ -77,26 +76,21 @@ function dailyAmountRowHtml({ name, id, label }, settings, attribute) {
       ${attribute}="${name}">${options}</select></label>`;
 }
 
-/** The Medicines quiz's daily amounts as Settings rows (UR-B); `idPrefix` tells a second copy apart. */
-export const dailyAmountRowsHtml = (settings, attribute = 'data-quiz-setting', idPrefix = '') =>
-  DAILY_AMOUNTS.map((amount) =>
-    dailyAmountRowHtml({ ...amount, id: idPrefix + amount.id }, settings, attribute),
-  ).join('');
+/** The Medicines quiz's daily amounts as Settings rows (UR-B). */
+export const dailyAmountRowsHtml = (settings, attribute = 'data-quiz-setting') =>
+  DAILY_AMOUNTS.map((amount) => dailyAmountRowHtml(amount, settings, attribute)).join('');
 
-/**
- * "Answer by: Moving or Tapping" (DD-K) as a Settings row; `action` is its buttons' data-action and
- * `idPrefix` tells a second copy on the page apart.
- */
-export function answerByRowHtml(action = '', idPrefix = '') {
+/** "Answer by: Moving or Tapping" (DD-K) as a Settings row; `action` is its buttons' data-action. */
+export function answerByRowHtml(action = '') {
   const current = getAnswerBy();
   const buttons = Object.entries(ANSWER_BY_CHOICES).map(
     ([value, text]) => `<button class="settings-choice" type="button" data-answer-by="${value}"
       ${action ? `data-action="${action}"` : ''} aria-pressed="${value === current}">${text}</button>`,
   );
-  return `<div><div class="settings-row"><span id="${idPrefix}answer-by-label">Answer by</span>
-    <div class="settings-choices" role="group" aria-labelledby="${idPrefix}answer-by-label"
-      aria-describedby="${idPrefix}answer-by-hint">${buttons.join('')}</div></div>
-    <p class="settings-hint" id="${idPrefix}answer-by-hint">For the Medicines quiz. Moving: drag the mountain up to say how
+  return `<div><div class="settings-row"><span id="answer-by-label">Answer by</span>
+    <div class="settings-choices" role="group" aria-labelledby="answer-by-label"
+      aria-describedby="answer-by-hint">${buttons.join('')}</div></div>
+    <p class="settings-hint" id="answer-by-hint">For the Medicines quiz. Moving: drag the mountain up to say how
       sure you are, then Missed it or Got it. Tapping: tap how sure you are, then Again, Hard, Good or
       Easy.</p></div>`;
 }
@@ -282,31 +276,26 @@ function gotItButtonsHtml(card, sureness, practising) {
   );
 }
 
-// By moving, Missed it and Got it wait greyed in the bar until the land is pushed.
-const WAITING_RATINGS = ['Missed it', 'Got it']
-  .map((name) => `<button class="rating-button" type="button" disabled>${name}</button>`)
-  .join('');
-
 /** A row of buttons in the bar, under the question they answer (`questionId`). */
 const barButtonsHtml = (cssClass, buttons) =>
   `<div class="${cssClass}" role="group" aria-labelledby="${BAR_QUESTION_ID}">${buttons}</div>`;
 
 /**
  * What the bar asks and its buttons (NV-X). Before the answer, how sure you are: three buttons, or by
- * moving the land in the page (DD-Z). After it, how it went, in the same place: Missed it and Got it
- * by moving, the usual ratings by tapping.
+ * moving the land in the page (DD-Z), so no buttons. After it, how it went, in the same place: Missed
+ * it and Got it by moving, the usual ratings by tapping.
  */
 function barStep(card, practising, arrival) {
   const { revealed, sureness, isByMoving } = state.quiz;
   const isMoving = revealed ? isByMoving : answersByMoving(); // as this card was answered (SR-J)
-  const isTwo = isMoving || practising;
-  const ratingsClass = `rating-buttons${isTwo ? ' rating-buttons--practice' : ''}`;
   if (!revealed) {
     const row = isMoving
-      ? barButtonsHtml(ratingsClass, WAITING_RATINGS)
+      ? ''
       : barButtonsHtml('sure-question__buttons', surenessButtonsHtml('sure-button'));
     return { asks: 'How sure are you?', row };
   }
+  const isTwo = isMoving || practising;
+  const ratingsClass = `rating-buttons${isTwo ? ' rating-buttons--practice' : ''}`;
   const ratings = practising ? practiceButtonsHtml() : ratingButtonsHtml(card);
   const buttons = isMoving ? gotItButtonsHtml(card, sureness, practising) : ratings;
   return { asks: 'How did it go?', row: barButtonsHtml(ratingsClass + arrival, buttons) };
@@ -433,7 +422,7 @@ export function renderQuizScreen() {
   else if (finished) body = finishHtml;
   const family = ACTIVITY_FAMILY.MEDICINES;
   const topBar = activityTopBarHtml(
-    ACTIVITY.MEDICINES_QUIZ,
+    'Medicines quiz',
     family,
     activitiesBackLinkHtml(family),
     card || finished ? 'quiz-end' : '',

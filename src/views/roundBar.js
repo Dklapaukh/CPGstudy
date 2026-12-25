@@ -3,7 +3,8 @@
  * quiz, Medicine test, Draw up the dose, Guideline quiz and Pick the guideline. Its top line says
  * where you are, then right or not, with End at the right; the row under it holds the one main button,
  * or the Medicines quiz's own. It is as tall before an answer as after it, so nothing moves: a button
- * that can't be used yet is greyed. End's question takes the bar's place and grows upwards.
+ * that can't be used yet is greyed, and the Medicines quiz's row, by moving, is empty until the answer
+ * shows. End's question takes the bar's place and grows upwards.
  * Depends on logic.js and quizMarks.js.
  */
 import { escapeHtml } from '../logic.js';

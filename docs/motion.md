@@ -61,9 +61,11 @@ Study › Answer by turns the push off (DD-K).
 - Push up to answer (`src/pushAnswer.js` the rules, `src/views/pushDrawings.js` the drawings,
   `src/views/pushPad.js` the finger): the drawing follows the finger, stiffens past the last line, and
   settles on a spring when let go. The line passed turns solid and the words under the drawing say what
-  letting go would answer. The phone ticks once (10 ms) each time a finger passes a line, up or down (`feltLevel`, MO-M): not for a
+  letting go would answer. The phone ticks once each time a finger passes a line, up or down (`feltLevel`, MO-M): not for a
   mouse, the buttons or the settling land, and quietly not at all where the phone can't or won't. The spring is JavaScript, so like `glide.js` it checks
   `prefers-reduced-motion` itself: with less motion it still follows the finger, and nothing springs.
+- The phone's tick (`src/phoneTick.js`, 20 ms, MO-M) is used in two places only: a line passed in that push, and a piece placed in Pick
+  the guideline, by drag or by tap. Never for right or wrong. Android only.
 - The guideline's line (DD-N): the strip slides up onto the bar after an answer and follows a finger one to one;
   let go, it settles open or shut (`--motion-settle`), a flick deciding over the distance.
 
@@ -170,4 +172,8 @@ whole guideline or medicine, never a shortened one (UX-A, in `guideline-quiz.md`
 - MO-M (owner, 25 Dec 2026, "2b"): one light tick each time the finger passes a line when pushing up to answer, on Android only, as
   iPhones do not let web apps vibrate. "we could explore vibrations elsewhere in the app so long as it doesn't become everywhere like in
   Duolingo. I'm happy to reverse the no vibrations decisions". Any other place is put to the owner first. Replaces MO-F's "No vibration".
-  Claude: 10 ms; a finger held trembling on a line does not tick again until it has gone back 5 units over it.
+  Claude: a finger held trembling on a line does not tick again until it has gone back 5 units over it.
+  Where else (owner, 26 Dec 2026, plan 8.3 question 9): "C, passing the lines in the medicine quiz and when you place a guideline in pick
+  the guideline". C also had Draw up the dose; asked, the owner chose "Only those two". Rejected: nowhere else; Draw up the dose.
+  Claude: placing by a tap on the name ticks too; taking back, Check and marks do not. The tick is 20 ms, not 10: the owner felt none on
+  a Samsung S22. That phone was on silent, which stops it; with sound and vibrate on it ticks (owner, 26 Dec 2026). The app cannot tell.

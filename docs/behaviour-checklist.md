@@ -118,7 +118,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Answer by (`tests/pushAnswer.test.js`, `tests/pushAnswerApp.test.js`), in the Medicines quiz and its practice: on
   Moving, only a push past a line says how sure you are (a tap or a short push does nothing), the answer shows, then
   Missed it or Got it; on Tapping, three buttons ask it, then the usual four ratings. Guideline quiz questions are plain
-  buttons on both. The phone ticks once as a finger passes a line, and for nothing else (MO-M). By hand, on an Android: the tick; the page does not scroll under the push; less motion; VoiceOver or TalkBack.
+  buttons on both. The phone ticks once as a finger passes a line and as a piece is placed in Pick the guideline, and for nothing else (MO-M). By hand, on an Android: the tick; the page does not scroll under the push; less motion; VoiceOver or TalkBack.
 - Guideline quiz (questions with choices) and Medicine test: after an answer the yellow strip shows the
   guideline's line just above the bar; pulling it up or tapping it opens the page at the
   marked line; a pull down, a tap, Escape or Back returns to the same question (DD-N, DD-T).
@@ -146,9 +146,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   table.
 - The screen stays awake while a scenario or its Finish form is open, until 30 minutes without a touch, and sleeps as usual everywhere
   else (SC-Z, `tests/screenAwake.test.js`). By hand on a phone: an iPhone and an Android.
-- The cog in every activity (SR-I, SR-J, `tests/activitySheet.test.js`) opens a sheet with text size, theme, font and that activity's
-  study settings; Done, a tap outside, Escape and Back close it. No answer, tick, drawn dose or typing is lost; a new ATP applies from
-  the next round, and Answer by from the next card once one is turned over. By hand on a phone: an iPhone and an Android.
+- No activity has a settings cog; the settings it uses are on its start screen (SR-K). A round keeps the ATP it began with, a kept one
+  too (SR-J, `tests/roundLevels.test.js`).
 - Streak: the first finished activity of the day (any quiz, or a scenario run) shows the
   celebration and lights the rat; later ones do not; Settings > Data shows the streak, study
   days and stats (`tests/streak.test.js` for the sums).
