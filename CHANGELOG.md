@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: Notes only: the UX checklist names the matching online standards and has four targets; feature 47 (automatic tests of
+  them) added to the plan; notes-only changes may go straight to `main`.
 - 2026-12-25: Notes only: nine finished checks removed from the owner's list; the `linked-jobs` database change is tried on a
   test database first (plan 8.4 item 64, 8.5 item 8).
 - 2026-12-25: Notes only: the plan is shorter, with the design and release-check records in `docs/design-direction.md` and

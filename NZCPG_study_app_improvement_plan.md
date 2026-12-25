@@ -102,7 +102,8 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 43   | Every text box clear of the keyboard: `typeIn` (`src/aboveKeyboard.js`), now used only by the skills log | | Not started |
 | 44   | The screen stays awake during a verbal scenario | | Not started |
 | 45   | The same settings cog in every activity, sharing its values with Settings | | Not started; 2 or 3 pictures for the owner first |
-| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way | | Not started; the differences are listed for the owner before anything changes |
+| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | | Not started; the differences are listed for the owner before anything changes |
+| 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | | Not started |
 
 ### 8.2 Decisions
 
@@ -160,6 +161,13 @@ Feature 42, before it is built (Claude's pick first):
    screen; (b) the same, and a card at the top of Activities (pictures first); (c) its start screen only.
 4. **Starting another round of that activity:** (a) ask first, naming the one that would go; (b) replace it without asking.
 5. **How long it waits:** (a) 7 days; (b) until midnight; (c) until it is finished or ended.
+
+Where the UX checklist's targets clash with a decision (nothing changes until the owner answers; Claude's pick first):
+
+6. **Pushing up the land has no buttons in view** (Medicines quiz; DD-J, DD-K): its buttons show only for the keyboard and
+   screen readers, and Settings › Study › Answer by: Tapping swaps the land for buttons. (a) Leave it: the setting is the button
+   way; (b) always show small buttons under the land as well.
+7. **Typing boxes in the log form can be 40 px high**, not 44 (SK-CD). (a) Leave them as an exception; (b) make them 44 px.
 
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
@@ -397,7 +405,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   sign-in again (SB-Q).
 - The test database: the owner makes it (8.4 item 64), then the `linked-jobs` change is tried there, and only then run on
   the live one (8.5 item 8).
-- Features 42 to 46 (8.1), one chat each: 42 first, waiting for the owner's answers (8.3).
+- Features 42 to 47 (8.1), one chat each: 42 first, waiting for the owner's answers (8.3).
 
 **Later, or waiting** (numbers kept).
 
