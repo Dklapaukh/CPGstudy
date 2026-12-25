@@ -35,7 +35,7 @@ const REMINDER = {
 };
 // Jobs and debriefs (feature 41): their asks are all on the Skills home.
 const NOTICE_ADDRESS = './#skills';
-// But for a shift colour to confirm, on the manager page (SK-CJ).
+// But for a shift colour to confirm, on the manager page (SK-CL).
 const MANAGER_ADDRESS = './manager.html#shifts';
 
 /* ---------- The sets of files on this phone ---------- */

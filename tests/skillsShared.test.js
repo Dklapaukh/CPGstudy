@@ -163,7 +163,7 @@ test('people are found by name or whole email, and saving offers each their own 
   assert.deepEqual(
     crewPeople().map(({ name }) => name),
     ['Kim', 'Sam'],
-    'found once, in the list from then on (SK-CJ)',
+    'found once, in the list from then on (SK-CL)',
   );
   await tap(withText('[data-action="skills-pick-person"]', 'Sam'));
   assert.ok($('.skills-log-form'), 'back on the form');

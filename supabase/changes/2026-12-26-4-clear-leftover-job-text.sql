@@ -1,4 +1,4 @@
--- Clears the text left in shared jobs from before SK-CK: notes, quotes and debriefs sent after a job was
+-- Clears the text left in shared jobs from before SK-CM: notes, quotes and debriefs sent after a job was
 -- added, and everything in one that was "Not mine". Run after 2026-12-26-3-review-fixes.sql, with the owner's
 -- yes and once the private copy is made: what it clears can't be brought back from here. Nobody's own log
 -- changes. Run the count first; it reads no job's words out, and after the clearing it gives 0 and 0.

@@ -241,7 +241,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   every Job has a Debrief section, folded at first, which can be saved alone (SK-AT); its "Share
   with" switch, off at first, gives the same form as Mentoring's "+ Add a debrief"; with a mentor
   or mentee it is saved as their debrief, with anyone else it travels with the offered job; not
-  shared, it stays in the writer's log. The search lists those confirmed on your shift colour, and anyone found by email before (SK-CJ). Database rules: `npm run check:schema`. By hand on a phone: the screens
+  shared, it stays in the writer's log. The search lists those confirmed on your shift colour, and anyone found by email before (SK-CL). Database rules: `npm run check:schema`. By hand on a phone: the screens
   look right.
 - **Clear of the keyboard (MO-L, `tests/aboveKeyboard.test.js`, `tests/app.test.js`):** any box to write in that the phone's
   keyboard covers slides up once, then stays while you type or scroll; searches, sign-in boxes, codes and dates are left alone; the
@@ -251,8 +251,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the jobs stay whole and open as Jobs. **Who a run is for (CS-H, `tests/accountSignIn.test.js`)** can be chosen first.
 - **Linked jobs (SK-BX, SK-BY, `tests/skillsLinked.test.js`):** the other person's change is offered, checked in the form, and taken or left;
   a change here is offered to them; a supervisor who added the job has confirmed it; a debrief from a link since removed arrives, and says so
-  with a dot until Open or OK (SK-CH, `tests/skillsDebrief.test.js`). Once added, notes, quotes and debrief are never sent (SK-CK).
-- **Shift colours (SK-CJ, `tests/manager.test.js`):** the manager page's Shift colours has Confirm, Not right and Take back.
+  with a dot until Open or OK (SK-CH, `tests/skillsDebrief.test.js`). Once added, notes, quotes and debrief are never sent (SK-CM).
+- **Shift colours (SK-CL, `tests/manager.test.js`):** the manager page's Shift colours has Confirm, Not right and Take back.
 - **Job notifications (feature 41, `tests/notices.test.js`):** a switch for each kind in Settings (NT-D); the reminder and they leave each other on;
   signing out takes the phone off and ends the browser's own, with no signal too (NT-E, `tests/signOutPush.test.js`). By hand: one arrives, and a tap opens Skills; a mentor's new debrief tells the mentee (NT-C).
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an

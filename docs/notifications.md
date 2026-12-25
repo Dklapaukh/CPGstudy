@@ -18,7 +18,7 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
   `saveAuthSession`; and as the app opens with nobody signed in. The next sign-in sets it up again. That stops the reminder on a
   signed-out phone too.
 
-- **A shift colour to confirm** (SK-CJ) goes to the owner and the person's managers, on any phone with some kind on; it has no switch.
+- **A shift colour to confirm** (SK-CL) goes to the owner and the person's managers, on any phone with some kind on; it has no switch.
 
 ## In Supabase
 
@@ -28,11 +28,12 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
 - Triggers on `shared_jobs` (a new offer, "Not mine") and `mentoring_items` (a mentee's debrief, new or changed
   after it was confirmed; a mentor's new one) put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
   stops the save. At most 30 an hour come from one person (NT-F, `private.notice_sends`); past that the app still shows a dot.
-- `reset_password` forgets the account's phones, for these and the reminder, and `set_notice_phone` refuses a sign-in that has been ended.
+- `reset_password` forgets the account's phones, for these and the reminder, and a sign-in that has been ended can't register one. Changing
+  your own password forgets the other phones (`forgetOtherPhones`).
 - **The sender** is the Edge Function `job-notices` (`supabase/functions/job-notices/`; deployed with
   verify_jwt off, it checks the secret key itself). `take_notices` gives it each notification once. It logs why a push service refused one, and when its two keys are not a pair. The words are
   encrypted for the one phone (RFC 8291), so Apple, Google and the rest can't read them. It tries a
-  failing push service twice, for 5 seconds at most each, and forgets phones that have gone. It sends only to known push services (SEC-H). Uses the reminder's `VAPID_PRIVATE_KEY`; the preview has its own pair (`docs/supabase.md`).
+  failing push service twice, gives up after 5 seconds, sends to 20 phones side by side, and forgets phones that have gone. It sends only to known push services (SEC-H). Uses the reminder's `VAPID_PRIVATE_KEY`; the preview has its own pair (`docs/supabase.md`).
 
 Tests: `tests/notices.test.js`, `tests/signOutPush.test.js`, `tests/jobNotices.test.js`, `npm run check:schema`.
 

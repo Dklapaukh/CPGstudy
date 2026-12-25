@@ -2,7 +2,7 @@
  * What Settings > Account does (F23): change the password, download everything the app holds about
  * the person, and delete their account. Each says how it went in its own line on the screen.
  * Depends on state.js, supabaseAuth.js, supabaseData.js, accountForms.js, myData.js, downloadPage.js,
- * skillsLogState.js, mentorEvents.js, pushSetup.js, navigation.js and constants.js.
+ * skillsLogState.js, mentorEvents.js, pushSetup.js, noticeState.js, navigation.js and constants.js.
  */
 import { state } from './state.js';
 import { changePassword, savedAuthSession } from './supabaseAuth.js';
@@ -19,6 +19,7 @@ import { downloadPage } from './downloadPage.js';
 import { listedSkill } from './skillsLogState.js';
 import { readMentorLinks } from './mentorEvents.js';
 import { unsubscribeThisBrowser } from './pushSetup.js';
+import { forgetOtherPhones } from './noticeState.js';
 import { leaveDeletedAccount } from './navigation.js';
 import { todayDate } from './mentoring/items.js';
 import { MESSAGES, ACCOUNT_MESSAGES, DELETE_WORD } from './constants.js';
@@ -56,7 +57,10 @@ async function submitPasswordChange() {
     say(line, ACCOUNT_MESSAGES.CHANGING);
     try {
       const result = await changePassword(savedAuthSession().email, now, next);
-      if (result.ok) byId('change-password-form')?.reset();
+      if (result.ok) {
+        byId('change-password-form')?.reset();
+        await forgetOtherPhones();
+      }
       say(line, result.ok ? ACCOUNT_MESSAGES.CHANGED : passwordRefusal(result.error));
     } catch {
       say(line, MESSAGES.NO_SIGNAL);

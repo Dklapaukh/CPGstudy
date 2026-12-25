@@ -88,7 +88,7 @@ export const differencesInWords = ({ added, takenOff, changed }) =>
 
 /**
  * Your version of a linked job as `other` keeps it, to compare with theirs: its facts only. Your
- * notes, quotes, debrief, guidelines and what you want to learn never go to them (SK-CK). The database
+ * notes, quotes, debrief, guidelines and what you want to learn never go to them (SK-CM). The database
  * keeps to the same (private.job_facts in supabase/schema.sql).
  */
 export function factsFor(record, me, other) {

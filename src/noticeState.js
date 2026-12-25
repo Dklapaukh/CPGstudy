@@ -136,3 +136,19 @@ export async function leaveNoticePhone() {
     .catch(() => {}); // no signal
   await Promise.race([leaving, new Promise((done) => setTimeout(done, LEAVE_WAIT_MS))]);
 }
+
+/**
+ * After a new password, which signs the account out everywhere else: the database forgets its other phones,
+ * so a lost one gets no more notifications (NT-E). Quiet when it can't.
+ */
+export async function forgetOtherPhones() {
+  const me = state.trackerKey;
+  try {
+    const here = await thisBrowserSubscription();
+    const others = `endpoint=neq.${encodeURIComponent(here ? here.endpoint : 'none')}`;
+    await changeRows(`notice_phones?${others}`, 'DELETE', undefined, false, me);
+    await changeRows(`push_subscriptions?${others}`, 'DELETE', undefined, false, me);
+  } catch (error) {
+    console.warn('The other phones were not forgotten', error);
+  }
+}

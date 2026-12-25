@@ -200,7 +200,7 @@ test('a change can be left; a change here is offered to them', async () => {
   await tap($('[data-action="skills-saved-done"]'));
 });
 
-test('a job once added sends only its facts from then on, never what I write (SK-CK)', async () => {
+test('a job once added sends only its facts from then on, never what I write (SK-CM)', async () => {
   const { offerSavedJob } = await import('../src/sharedJobsState.js');
   const mine = {
     ...job(),

@@ -65,7 +65,7 @@ export function loadCrewPeopleOnce(done) {
     .finally(done);
 }
 
-/** Adds someone found by email to the list already read, as the database does for the next time (SK-CJ). */
+/** Adds someone found by email to the list already read, as the database does for the next time (SK-CL). */
 function keepInList(found, me) {
   if (people.account !== me || !people.list) return;
   if (people.list.some(({ person }) => person === found.person)) return;
@@ -75,7 +75,7 @@ function keepInList(found, me) {
 
 /**
  * Looks up the account with exactly this email (owner, 21 Dec 2026: anyone else only by their
- * whole email); once found, they stay in the list (SK-CJ). Resolves { person, name }, null when there is none, or a message when it failed.
+ * whole email); once found, they stay in the list (SK-CL). Resolves { person, name }, null when there is none, or a message when it failed.
  */
 export async function findByEmail(address) {
   const me = state.trackerKey;
@@ -113,7 +113,7 @@ export async function offerSavedJob({ entryId, record, before }) {
   const onJob = people.filter(hasAccount);
   onJob.forEach((person) => {
     const entry = offerId(entryId, person);
-    // Someone who has added it gets only its facts; the database makes sure (SK-CK).
+    // Someone who has added it gets only its facts; the database makes sure (SK-CM).
     const job = (hasAdded(entry, person) ? factsFor : copyFor)(record, writer, person);
     const args = { person: person.id, entry, job };
     putInOutbox(me, offerKey(entry), 'share_job', args);

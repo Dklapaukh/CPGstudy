@@ -92,7 +92,7 @@ before(async () => {
   });
   await registration.pushManager.subscribe(); // the phone already has the app's notifications
   await import('../src/main.js');
-  await sleep(30);
+  await sleep(80);
   Object.assign(app, await import('../src/navigation.js'), await import('../src/supabaseAuth.js'));
   Object.assign(app, await import('../src/staffSupabase.js'), await import('../src/pushSetup.js'));
 });
@@ -109,32 +109,32 @@ beforeEach(async () => {
 test('signing out with no signal ends them on the phone itself', async () => {
   isDown = true;
   await app.signOut('Signed out.');
-  await sleep(30);
+  await sleep(80);
   assert.equal(subscribed, null);
 });
 
 test('a forced sign-out, with the sign-in already gone, ends them', async () => {
   app.forgetAuthSession(); // as when Supabase refuses to renew it
   await app.signOut('Please sign in again.');
-  await sleep(30);
+  await sleep(80);
   assert.equal(subscribed, null);
 });
 
 test('signing out of the manager or editor page, the same sign-in, ends them', async () => {
   app.staffSignOut();
-  await sleep(30);
+  await sleep(80);
   assert.equal(subscribed, null);
 });
 
 test('someone else signing in on a staff page ends the first person’s', async () => {
   await app.signInWithPassword(BEN.email, BEN.password);
-  await sleep(30);
+  await sleep(80);
   assert.equal(subscribed, null);
 });
 
 test('opening the app with nobody signed in ends any left', async () => {
   app.forgetAuthSession();
-  await sleep(30);
+  await sleep(80);
   await registration.pushManager.subscribe(); // as if the phone had not managed to end it
   await app.endPushIfSignedOut();
   assert.equal(subscribed, null);

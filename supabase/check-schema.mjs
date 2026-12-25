@@ -563,7 +563,7 @@ assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 1, 
 await as('ben', 'select answer_shared_job($1, $2)', [offered[0].id, 'added']);
 assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 0);
 const [justAdded] = await as('ben', 'select body, from_version from shared_jobs');
-assert.deepEqual(justAdded.body, factsOnly('second'), 'once added, only the facts stay (SK-CK)');
+assert.deepEqual(justAdded.body, factsOnly('second'), 'once added, only the facts stay (SK-CM)');
 await as('ann', 'select share_job($1, $2, $3)', [
   ids.ben,
   'skill-log-x',
@@ -634,6 +634,25 @@ assert.deepEqual([fresh.to_body, fresh.to_version, fresh.from_version], [null, 0
 await as('ann', 'select unshare_job($1)', ['skill-log-x']);
 assert.equal((await as('ed', 'select * from shared_jobs_for_me()')).length, 0, 'taken back');
 
+// Words hidden inside the facts by a hand-made app are left out as well.
+await as('ann', 'select share_job($1, $2, $3)', [
+  ids.ben,
+  'skill-log-hid',
+  JSON.stringify({
+    type: 'job',
+    at: 'hidden',
+    setting: { a: 'hidden' },
+    people: [{ id: { a: 'hidden' }, name: 'Pat' }],
+    skills: [{ id: 'iv', doers: [[0, -1, 1, 'hidden']], witnesses: { a: 'hidden' } }],
+    meds: ['hidden', { medicine: ['hidden'] }],
+  }),
+]);
+await db.exec(`update shared_jobs set status = 'added' where entry_id = 'skill-log-hid'`);
+const [hid] = (await db.query(`select body from shared_jobs where entry_id = 'skill-log-hid'`))
+  .rows;
+assert.doesNotMatch(JSON.stringify(hid), /hidden/);
+await db.exec(`delete from shared_jobs where entry_id = 'skill-log-hid'`);
+
 // "Not mine" empties the job, whether it was waiting or added, and saving it again fills nothing in.
 const rowOf = async (entry) =>
   (await db.query('select * from shared_jobs where entry_id = $1', [entry])).rows[0];
@@ -657,7 +676,7 @@ await as('ben', 'select keep_shared_job($1, $2, false)', [
 await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-no', job('back')]);
 assert.deepEqual((await rowOf('skill-log-no')).body, factsOnly('back'));
 
-// The second-person search (SK-AS, SK-CJ): a shift colour counts once confirmed, for both people.
+// The second-person search (SK-AS, SK-CL): a shift colour counts once confirmed, for both people.
 const crew = {};
 for (const [who, note] of [
   ['green1', { roster: { pattern: '4:4', shift: 'green' }, extraDays: [] }],
@@ -994,7 +1013,7 @@ assert.deepEqual((await as('moa', 'select wants from notice_phones'))[0].wants, 
   'debriefs',
   'declined',
 ]);
-// A shift colour chosen tells the owner and their own manager, once, and nobody else (SK-CJ).
+// A shift colour chosen tells the owner and their own manager, once, and nobody else (SK-CL).
 await waiting();
 await setPhone('ed', 'https://push.test/ed');
 await setKinds('mgr', 'https://push.test/mgr', ['declined']); // whichever kinds are on
@@ -1023,6 +1042,9 @@ await db.exec(`update private.notice_sends set sent_at = now() - interval '61 mi
 await as('huia', 'select share_job($1, $2, $3)', [ids.moa, 'skill-log-later', job('later')]);
 assert.equal((await waiting()).length, 1, 'and theirs again after an hour');
 await fails('huia', 'select * from private.notice_sends');
+await db.exec(`update private.notice_sends set sent_at = now() - interval '61 minutes'`);
+await waiting();
+assert.equal((await db.query('select * from private.notice_sends')).rows.length, 0, 'not kept on');
 // A password reset forgets the account's phones, and a sign-in it ended cannot put one back.
 await as('huia', pushRow, ['https://push.example.org/huia']);
 await db.query(`update auth.users set email = 'huia@example.org' where id = $1`, [ids.huia]);
@@ -1039,7 +1061,9 @@ const [open] = (
 ).rows;
 await claims(ids.moa); // no such session
 await fails('huia', `select set_notice_phone('https://push.test/huia', 'p', 'a')`);
+await fails('huia', pushRow, ['https://push.example.org/huia']); // nor for the reminder
 await claims(open.id);
+await as('huia', pushRow, ['https://push.example.org/huia']);
 await setPhone('huia', 'https://push.test/huia');
 await claims('');
 await db.exec('delete from private.notice_sends');

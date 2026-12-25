@@ -501,7 +501,7 @@ test('page: a manager adds to Learn next and recommends a scenario (MV-S)', asyn
   assert.deepEqual(sent.body, { person: SAM_ID, scenario: scenarioId, keep: true });
 });
 
-test('page: a manager confirms a shift colour, or says it is not right (SK-CJ)', async () => {
+test('page: a manager confirms a shift colour, or says it is not right (SK-CL)', async () => {
   dom.window.location.hash = '';
   await sleep(20);
   const card = [...doc.querySelectorAll('.home-card')].find((link) =>

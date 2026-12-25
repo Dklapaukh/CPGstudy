@@ -346,7 +346,7 @@ on `dev` (26 Dec 2026). Step 3 is not built and starts a new chat.
 
 ### 8.9 Independent reviews (26 Dec 2026)
 
-Found in the live app; the fixes are built (SK-CJ, SK-CK, NT-E, NT-F, SEC-H), each with a test that failed first, and wait for the owner:
+Found in the live app; the fixes are built (SK-CL, SK-CM, NT-E, NT-F, SEC-H), each with a test that failed first, and wait for the owner:
 
 1. A shared job's later notes, quotes and debrief were still sent after the other person added it, and were in their data download.
 2. "Not mine" kept the job's content.
@@ -362,7 +362,7 @@ The owner's decisions (26 Dec 2026):
 - **The nine unreviewed scenarios:** "I have looked at them and they are fine. No label." Closes 8.4 item 8.
 - **Doses:** accuracy needs no review; "doses come from the guidelines".
 - **Finding people by shift colour:** the owner or a manager confirms someone's colour first (they get a notification); otherwise
-  people are found by their whole email. Finding someone once keeps them in your list, whatever their shift (SK-CJ).
+  people are found by their whole email. Finding someone once keeps them in your list, whatever their shift (SK-CL).
 
 Still open, each for a later chat unless it says otherwise:
 

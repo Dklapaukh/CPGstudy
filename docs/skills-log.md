@@ -193,7 +193,7 @@ A Simulation has the same people and parts as a Job (`canHavePeople`), under "Ad
 said below of a Job holds for it, but for crew positions and the debrief, and everything in it counts as simulated.
 
 "Add people on this job" opens a search, for as many people as were there: the person's mentors,
-mentees, manager (or the people they manage), those confirmed on their shift colour and anyone they have found by email before (`crew_people`, SK-CJ) as they type a
+mentees, manager (or the people they manage), those confirmed on their shift colour and anyone they have found by email before (`crew_people`, SK-CL) as they type a
 name; anyone with an account by their whole email (`crew_person_by_email`); anyone else "by name
 only"; and "Share the sign-up link" (`?signup`). Each shows on the form with ×.
 
@@ -226,11 +226,11 @@ offered, and never sent back to the writer. Taking the person off, or either del
 **A supervisor adding the job confirms what they supervised**: "Confirmed by Dana ✓" on the learner's entry, for as long
 as both entries say the same of that skill. Supervisors who logged the job themselves count the same way.
 
-**Once added, only the facts are shared** (SK-CK): `factsFor` sends no notes, quotes, debrief, lesson or guidelines, and the
+**Once added, only the facts are shared** (SK-CM): `factsFor` sends no notes, quotes, debrief, lesson or guidelines, and the
 database keeps to the same whatever is sent (`trim_shared_job`, `private.job_facts`), from the moment it is added. "Not mine"
 empties the row, both versions; saving the job again leaves it empty.
 
-**A shift colour counts once confirmed** (SK-CJ): `shift_colours` follows the roster saved in Settings (`note_shift`); a new colour waits,
+**A shift colour counts once confirmed** (SK-CL): `shift_colours` follows the roster saved in Settings (`note_shift`); a new colour waits,
 and the owner (for anyone) or the person's own manager confirms it on the manager page, Shift colours (`docs/manager.md`). Both people must be
 confirmed on it. `found_people` holds who each person has found by email: in their list from then on, not the other way round.
 

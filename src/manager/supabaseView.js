@@ -96,7 +96,7 @@ function shiftRowHtml({ person, name, email, shift, status }) {
 }
 
 /**
- * The Shift colours section (SK-CJ): each person's 4 on, 4 off colour for the owner or their manager to
+ * The Shift colours section (SK-CL): each person's 4 on, 4 off colour for the owner or their manager to
  * confirm. `rows` are shifts_to_confirm()'s; `message` the last result.
  */
 export function shiftsSectionHtml(rows, message) {

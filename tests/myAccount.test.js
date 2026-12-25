@@ -164,6 +164,11 @@ test('Change password needs the one now, then changes it and ends the other sign
   type('current-password', SAM.password);
   submit($('#change-password-form'));
   await sleep(30);
+  assert.deepEqual(
+    calls.filter(({ method }) => method === 'DELETE').map(({ path }) => path.split('?')[0]),
+    ['rest/v1/notice_phones', 'rest/v1/push_subscriptions'],
+    'the account’s other phones get no more notifications',
+  );
   assert.equal(newPassword, 'new-long-password');
   assert.equal($('#change-password-message').textContent, ACCOUNT_MESSAGES.CHANGED);
   assert.equal($('#new-password').value, '', 'the boxes are emptied');

@@ -94,7 +94,7 @@ const state = {
   team: [], // who the Mentors section offers [{ id, label }]: the team, or for the owner everyone
   mentorLinks: [], // team_mentor_links() rows, or all_mentor_links() for the owner
   mentorMessage: '',
-  shifts: [], // shifts_to_confirm() rows (SK-CJ)
+  shifts: [], // shifts_to_confirm() rows (SK-CL)
   shiftMessage: '',
   people: [], // the owner's owner_people() rows, for the Roles card on each person page
   peopleMessage: '',
@@ -288,7 +288,7 @@ async function changePeople(box) {
   else render();
 }
 
-/** The owner or a manager says whether someone's shift colour is right (SK-CJ). */
+/** The owner or a manager says whether someone's shift colour is right (SK-CL). */
 async function confirmShift({ person, colour, right }) {
   const result = await staffCall('confirm_shift', { person, colour, is_right: right === 'true' });
   if (!result.ok) state.shiftMessage = result.message;

@@ -1,11 +1,11 @@
--- The fixes from the independent reviews (plan 8.9, SK-CJ, SK-CK, NT-E, NT-F), cut from supabase/schema.sql,
--- which holds the same. Run after 2026-12-26-2-notice-kinds.sql. Adds three tables, two triggers and their
+-- The fixes from the independent reviews (plan 8.9, SK-CL, SK-CM, NT-E, NT-F), cut from supabase/schema.sql,
+-- which holds the same. Run after 2026-12-26-2-notice-kinds.sql. Adds three tables, four triggers and their
 -- functions, and changes nine functions; deletes no data by itself, but a shared job loses what is not a fact of it the
 -- next time its row is saved. The app from before it goes on working.
 -- To take it back: 2026-12-26-3-review-fixes-undo.sql.
 begin;
 
--- 'shift' came with the confirming of shift colours (SK-CJ).
+-- 'shift' came with the confirming of shift colours (SK-CL).
 alter table public.push_notices drop constraint if exists push_notices_kind_check;
 alter table public.push_notices add constraint push_notices_kind_check
   check (kind in ('job', 'simulation', 'declined', 'debrief', 'mentor_debrief', 'shift'));
@@ -18,7 +18,7 @@ create index if not exists notice_sends_sender on private.notice_sends (sender, 
 
 -- The shift colour (4 on, 4 off) each person chose, kept in step with their roster by the trigger
 -- below. It lists them for others on it only once the owner or their manager says it is right
--- (SK-CJ, 26 Dec 2026).
+-- (SK-CL, 26 Dec 2026).
 create table if not exists public.shift_colours (
   person uuid primary key references public.profiles (id) on delete cascade,
   shift text not null check (shift in ('green', 'red', 'brown', 'blue')),
@@ -26,7 +26,7 @@ create table if not exists public.shift_colours (
   asked_at timestamptz not null default now()
 );
 create index if not exists shift_colours_shift on public.shift_colours (shift);
--- The people each person has found by their whole email: they stay in that person's list (SK-CJ).
+-- The people each person has found by their whole email: they stay in that person's list (SK-CL).
 create table if not exists public.found_people (
   finder uuid not null references public.profiles (id) on delete cascade,
   person uuid not null references public.profiles (id) on delete cascade,
@@ -110,7 +110,7 @@ $$;
 
 -- The people the second-person search lists by name (SK-AS): your mentors and mentees, your
 -- manager or the people you manage, everyone on your own shift colour once both of you are confirmed on
--- it, and anyone you have found by email before (SK-CJ). The owner is everyone's manager here: they
+-- it, and anyone you have found by email before (SK-CL). The owner is everyone's manager here: they
 -- find everyone, and everyone finds them (F6, owner 23 Dec 2026). Anyone else only by their whole email (below).
 create or replace function public.crew_people()
 returns table (person uuid, name text)
@@ -135,7 +135,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- The account with exactly this email (any letter case), other than your own: its id and name. Whoever
--- is found stays in the finder's list from then on (SK-CJ).
+-- is found stays in the finder's list from then on (SK-CL).
 create or replace function public.crew_person_by_email(address text)
 returns table (person uuid, name text)
 language sql volatile security definer set search_path = '' as $$
@@ -151,12 +151,17 @@ language sql volatile security definer set search_path = '' as $$
   select one.id, one.name from one;
 $$;
 
--- An object with only the fields named, for a part of a shared job.
+-- An object with only the fields named, for a part of a shared job. Each is one value, but for who did and
+-- witnessed a skill, which are lists of numbers; a time is a number.
 create or replace function private.only_fields(item jsonb, fields text[]) returns jsonb
 language sql immutable set search_path = '' as $$
   select coalesce(jsonb_object_agg(f.key, f.value), '{}') from jsonb_each(
     case when jsonb_typeof(item) = 'object' then item else '{}' end) f
-  where f.key = any (fields);
+  where f.key = any (fields) and case
+    when f.key in ('doers', 'witnesses') then jsonb_typeof(f.value) = 'array'
+      and not jsonb_path_exists(f.value, '$.** ? (@.type() == "string" || @.type() == "object")')
+    when f.key = 'at' then jsonb_typeof(f.value) = 'number'
+    else jsonb_typeof(f.value) not in ('object', 'array') end;
 $$;
 
 -- Each part of a shared job's list with only the fields named, in the same order.
@@ -169,7 +174,7 @@ $$;
 
 -- The facts of a shared job, as factsFor in src/linkedJobs.js gives them: when, where, who was there,
 -- who did what and how it went, and the medicines. Never notes, quotes, a debrief, the lesson,
--- guidelines or what to learn, which are each person's own (SK-CK).
+-- guidelines or what to learn, which are each person's own (SK-CM).
 create or replace function private.job_facts(job jsonb) returns jsonb
 language sql immutable set search_path = '' as $$
   select case when job is null then null else
@@ -189,7 +194,7 @@ language sql immutable set search_path = '' as $$
 $$;
 
 -- However a shared job is saved: once added it holds only its facts, both ways, and one that is not
--- theirs holds nothing (SK-CK).
+-- theirs holds nothing (SK-CM).
 create or replace function private.trim_shared_job() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -292,6 +297,22 @@ language sql stable security definer set search_path = '' as $$
   from (select nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'session_id' as id) claim;
 $$;
 
+-- The reminder's phones are added by the app itself, so the same check is a trigger there. Its sender, which
+-- has no sign-in, is let through.
+create or replace function private.refuse_ended_sign_in() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.is_sign_in_open() then
+    raise exception 'Not signed in';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists refuse_ended_sign_in on public.push_subscriptions;
+create trigger refuse_ended_sign_in before insert or update on public.push_subscriptions
+  for each row execute function private.refuse_ended_sign_in();
+
+
 create or replace function public.set_notice_phone(
   address text, p256dh_key text, auth_key text, kinds text[] default null)
 returns void
@@ -343,10 +364,11 @@ end;
 $$;
 
 -- For the job-notices Edge Function only (its secret key): takes what waits, once, with each phone
--- to send it to. Anything over a day old is dropped.
+-- to send it to. Anything over a day old is dropped, and so is what the hourly limit no longer needs.
 create or replace function public.take_notices()
 returns table (kind text, from_name text, endpoint text, p256dh text, auth text)
 language sql security definer set search_path = '' as $$
+  delete from private.notice_sends s where s.sent_at < now() - interval '1 hour';
   -- Supabase refuses a delete without a "where" from the API, so this one names every row.
   with taken as (delete from public.push_notices n where n.id is not null returning n.*)
   select t.kind, t.from_name, p.endpoint, p.p256dh, p.auth

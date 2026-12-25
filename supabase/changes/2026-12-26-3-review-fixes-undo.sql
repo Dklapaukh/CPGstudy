@@ -1,3 +1,4 @@
+-- Put the app from before it back first: the new manager page and Download my data need its tables.
 -- Takes back 2026-12-26-3-review-fixes.sql: the functions as they were before it, and its tables,
 -- triggers and functions gone. Which shift colours were confirmed, and who was found by email, go with them. What a
 -- shared job lost (notes, or all of one that was "Not mine") does not come back: only the private copy has it.
@@ -6,6 +7,7 @@ begin;
 drop trigger if exists note_shift on public.entries;
 drop trigger if exists note_shift_gone on public.entries;
 drop trigger if exists trim_shared_job on public.shared_jobs;
+drop trigger if exists refuse_ended_sign_in on public.push_subscriptions;
 
 -- The people the second-person search lists by name (SK-AS): your mentors and mentees, your
 -- manager or the people you manage, and everyone on your own shift colour (a team by colour that
@@ -170,7 +172,8 @@ drop function if exists private.note_shift(),
   private.only_fields_of_each(jsonb, text[]),
   private.job_facts(jsonb),
   private.trim_shared_job(),
-  private.is_sign_in_open();
+  private.is_sign_in_open(),
+  private.refuse_ended_sign_in();
 drop table if exists public.shift_colours, public.found_people, private.notice_sends;
 delete from public.push_notices where kind = 'shift';
 alter table public.push_notices drop constraint if exists push_notices_kind_check;
