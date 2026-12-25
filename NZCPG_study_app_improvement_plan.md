@@ -102,7 +102,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | Built on `dev`, waiting for the owner on the preview |
 | 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Decided, second |
 | 45   | The same settings cog in every activity, sharing its values with Settings | `list-and-settings` (SR-I) | Decided, third: a sheet from the bottom |
-| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-Z) | Decided, fourth; pictures of the bottom bar go to the owner first |
+| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-Z) | Decided, fourth, with the push's vibration (MO-M) |
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | | Decided (owner, 25 Dec 2026, "7a"): built last, once 43 to 46 are done |
 
 ### 8.2 Decisions

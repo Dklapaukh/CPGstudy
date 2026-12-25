@@ -51,7 +51,7 @@ Number 14, "A clear next step and a good ending", was skipped by the owner; the 
 A standard that clashes with a decision is put to the owner (plan 8.3), never changed quietly.
 
 - Typing boxes in the log form stay 40 px high, an exception to the 44 px target (SK-CD; owner, 25 Dec 2026, "6a").
-- No vibration (MO-F, `docs/motion.md`).
+- Vibration is rare: only where the owner has agreed to it, never everywhere (MO-M, `docs/motion.md`).
 - No lists of recent items (SK-AN, SK-AY, `docs/skills-log-decisions.md`).
 - The app moves as little as possible during a quiz; movement you make yourself to answer is allowed
   (MO-E, DD-M, `docs/motion.md`).

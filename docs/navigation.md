@@ -128,7 +128,10 @@ Owner, 23 Dec 2026:
   phone's, leaves it asking; only its End ends the round. Replaces "pressing again ends it" for Back in all four rounds that ask.
   Owner, 25 Dec 2026, from `docs/activity-differences.md` (feature 46):
 
-- NV-X (items 1 to 4, "3a"): Next and End sit in one bar fixed at the foot of every activity; pictures first. Rejected: only colour Next and
+- NV-X (items 1 to 4, "3a"): Next and End sit in one bar fixed at the foot of every activity. From three pictures, "1b", two rows: the top
+  line says where you are, then "Right" or "Not quite" once answered, with End as a small word on the right; the main button, or the Medicines
+  quiz's ratings, fills the row below, in the activity's colour. The guideline's line sits just above the bar. Rejected: End beside the main
+  button in one row; End under it; only colour Next and
   move End away from it; leave them.
 - NV-Y (item 7, "4b"): on a finish screen the top link and the phone's Back both go to the start screen. Rejected: both go to Activities.
 - NV-Z (items 5, 6, 9, 11, "5a"): all of the small fixes are made.

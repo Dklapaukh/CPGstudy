@@ -145,7 +145,8 @@ whole guideline or medicine, never a shortened one (UX-A, in `guideline-quiz.md`
   Changed 23 Dec 2026 (DD-M): movement you make yourself to answer is allowed.
 - MO-F (item 14, owner 8 Dec 2026, "Everywhere answers are marked"): right answers pop with a
   drawn ✓, wrong picks shake once, then the missed answer pulses; after Check, ordering cards and
-  Pick the guideline pieces mark one after another, 40 ms apart (at most 10 steps). No vibration.
+  Pick the guideline pieces mark one after another, 40 ms apart (at most 10 steps). No vibration
+  (replaced by MO-M).
 - MO-G (item 15, owner 8 Dec 2026, "Thin fill bar, text kept"): a thin bar under the title of
   every running quiz; the "question 3 of 10 · score 2" line stays. In the Medicines quiz a card
   counts as done once it leaves the session, so an Again card does not move the bar.
@@ -165,3 +166,6 @@ whole guideline or medicine, never a shortened one (UX-A, in `guideline-quiz.md`
   Claude: a box taller than the space left is moved only if its first line is covered, as the phone follows the line being typed; the
   codes for a mentor and a verbal scenario, and the word that deletes an account, count as sign-in boxes; a box still in use is
   looked at again when tapped after Android's Back put the keyboard away.
+- MO-M (owner, 25 Dec 2026, "2b"): one light tick each time the finger passes a line when pushing up to answer, on Android only, as
+  iPhones do not let web apps vibrate. "we could explore vibrations elsewhere in the app so long as it doesn't become everywhere like in
+  Duolingo. I'm happy to reverse the no vibrations decisions". Any other place is put to the owner first. Replaces MO-F's "No vibration".
