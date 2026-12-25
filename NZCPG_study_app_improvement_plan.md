@@ -102,7 +102,8 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 43   | Every text box clear of the keyboard: `typeIn` (`src/aboveKeyboard.js`), now used only by the skills log | | Not started |
 | 44   | The screen stays awake during a verbal scenario | | Not started |
 | 45   | The same settings cog in every activity, sharing its values with Settings | | Not started; 2 or 3 pictures for the owner first |
-| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way | | Not started; the differences are listed for the owner before anything changes |
+| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | | Not started; the differences are listed for the owner before anything changes |
+| 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | | Not started |
 
 ### 8.2 Decisions
 
@@ -151,6 +152,13 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
+
+Where the UX checklist's targets clash with a decision (nothing changes until the owner answers; Claude's pick first):
+
+2. **Pushing up the land has no buttons in view** (Medicines quiz; DD-J, DD-K): its buttons show only for the keyboard and
+   screen readers, and Settings › Study › Answer by: Tapping swaps the land for buttons. (a) Leave it: the setting is the button
+   way; (b) always show small buttons under the land as well.
+3. **Typing boxes in the log form can be 40 px high**, not 44 (SK-CD). (a) Leave them as an exception; (b) make them 44 px.
 
 Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
 
@@ -394,7 +402,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   sign-in again (SB-Q).
 - The test database: the owner makes it (8.4 item 64), then the `linked-jobs` change is tried there, and only then run on
   the live one (8.5 item 8).
-- Features 43 to 46 (8.1), one chat each.
+- Features 43 to 47 (8.1), one chat each.
 
 **Later, or waiting** (numbers kept).
 
@@ -419,4 +427,4 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
 
-Open owner questions: 8.3 (feature 37).
+Open owner questions: 8.3 (feature 37, and two on the UX targets).

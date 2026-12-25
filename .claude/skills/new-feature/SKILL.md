@@ -53,4 +53,4 @@ reports a problem, fix that first (CLAUDE.md).
 - Reply briefly: what changed, what to try on the preview, the 8.4 items that are new or due
   with exact steps, and a ready-to-paste prompt for the next chat if there is a next step on another
   topic, naming only the sections and files it needs.
-- Never merge into `main` unless the owner says "release".
+- Never merge into `main` unless the owner says "release" (notes-only changes: CLAUDE.md).

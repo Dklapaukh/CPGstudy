@@ -25,6 +25,8 @@
   - **Notes-only changes** (nothing but `.md` files): before pushing run only `npm run format:check`
     and `npm run audit -- --quiet`. GitHub skips the tests and publishing for them (`checks.yml`), so
     there is no `checks` run to wait for. One other file in the push makes it a normal change.
+    They may go straight to `main` (owner, 25 Dec 2026): commit on an up-to-date `main`, push, then merge
+    `main` into `dev` and push that too. Notes about something only on `dev` stay on `dev` with it.
   - **A new look:** show the owner 2 or 3 pictures first and build only the one they pick.
   - **One chat changes the app at a time.** If `dev` has moved on from another chat's work part way
     through, stop and tell the owner.
