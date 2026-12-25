@@ -36,8 +36,8 @@ The study app's top-level navigation (feature 29, `src/views/tabBar.js`).
   Medicines quiz never asks (each rating is already saved), nor does a finished round.
 - A link to a screen (a guideline, an activity) opened on a first visit opens that screen in the
   demo, not the list (AC-A, `tests/firstVisitLink.test.js`).
-- Guideline pages: Review and Complete only; "Quiz this guideline" under the title (book icon in a
-  small tile) and again below the notes (a card like the Activities rows) when it has a guideline quiz.
+- Guideline pages: To revisit and Done only; "Quiz this guideline" below the notes (a card like the
+  Activities rows) when it has a guideline quiz (UR-V).
 - Screenshots: `node scripts/screenshots.js shoot <dir> [--root <checkout>] [--full]
 [name=hash[!selector]...]` (390 px, light and dark, on the demo, offline) and `compare
 <before> <after> <out>` for labelled Before/After pictures side by side. Needs Chrome

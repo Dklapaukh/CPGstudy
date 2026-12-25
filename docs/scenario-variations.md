@@ -1,11 +1,9 @@
-# Scenario design and variations (design, not built)
+# Scenario design and variations
 
-Status: decided 26 Nov 2026 (SC-N to SC-U below) after the owner's review of all 40 scenarios
-(`content/scenario-reviews.yaml`) and a look at how other fields train decision-making with
-scenarios. It replaces the rule-based generator planned in SC-K. Built so far: the three levels
-(shown as "Presentation", stored as `complexity`), the openings and "give if asked" facts, the
-variation cards, the competency ratings and the benchmark and "move on" sets (steps 1 to 6
-below). Not built: level suggestions (SC-T). Decision points were dropped.
+Why the verbal scenarios are built as they are; how they work on screen is in [Scenarios](scenarios.md).
+Decided 26 Nov 2026 (SC-N to SC-U below) after the owner's review of all 40 scenarios
+(`content/scenario-reviews.yaml`) and a look at how other fields train decision-making with scenarios. All of
+it is built except level suggestions (SC-T); decision points (SC-Q) were dropped.
 
 ## What a scenario is for
 
@@ -148,19 +146,6 @@ Two of ICP's are crashes, so that set leans to trauma until more Complex scenari
   thinking).
 - Bank ideas for later: overdoses by medicine class with their symptoms and maximum doses
   (`mums-pills`); sedation contraindications (`after-the-party`).
-
-## Suggested steps
-
-1. ~~Rewrite the 7 scenarios marked Small changes and fix the in-line comments~~ (done 26 Nov
-   2026, with new openings for those and the other commented scenarios).
-2. ~~New openings and "give if asked" notes for all scenarios; re-tag levels 1 to 3~~ (done 26
-   Nov 2026; Claude's tags, for editors to check: 23 at level 1, 9 at 2, 8 at 3).
-3. ~~Variation cards drafted from the review notes~~ (done 26 Nov 2026: 109 cards on all 40,
-   for editors to review and change on the editor page).
-4. ~~Show cards on the scenario screen ("Ways to vary it", folded, for the mentor)~~ (done).
-5. ~~Competency ratings in the debrief (SC-R)~~ (done 26 Nov 2026).
-6. ~~Benchmark and "move on" sets, 5 per learner level (SC-L, table above)~~ (done 26 Nov 2026).
-7. ~~Decision points~~ (dropped 26 Nov 2026).
 
 ## Decisions
 

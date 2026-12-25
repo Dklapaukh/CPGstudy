@@ -2,8 +2,7 @@
 
 A tab of the study app (`#mentoring`) where a mentor and a mentee share one private space for
 their mentoring relationship. It was a page of its own until MS-AH. It replaces the mentor's use of the manager page, which is now for managers only (MV-N); the progress
-numbers still come from the same place. Built function first; the design pass comes after the
-owner has tried it (MS-J).
+numbers still come from the same place.
 
 ## How it works
 

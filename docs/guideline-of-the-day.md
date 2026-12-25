@@ -61,7 +61,7 @@ guideline is pretty high").
     picture of the address bar with the site settings icon ringed, then Permissions >
     Notifications > Allow, and Chrome's own switch in Android Settings if still blocked), the
     installed Android app (App info > Notifications), the iPhone Home Screen app (Settings >
-    Notifications > CPG Study) or a computer. When the person comes back with notifications
+    Notifications > Up to Scratch) or a computer. When the person comes back with notifications
     allowed, the reminder turns on by itself. A web page cannot open these settings itself.
   - Once on, "Shift reminder" chooses how long into each shift it comes: 30 minutes to 4 hours
     in half-hour steps, default 2 hours (GD-19, GD-42); it never comes after 23:30, so a night
@@ -82,7 +82,7 @@ guideline is pretty high").
 - **Web push (`manifest.webmanifest`, `icons/`, `sw.js`, `src/pushSetup.js`).** A web app
   manifest with the logo (`docs/logo.md`), and a one-colour badge for Android; the service worker (since UR-A also the offline copy,
   `docs/content-updates.md`, registered on every visit) shows the notification ("Guideline of the day: Today's guideline is waiting. Tap
-  to open it.") and opens Activities on a tap: no caching, so "Update now" works as before. The
+  to open it.") and opens Activities on a tap. The
   push carries no message (GD-31).
 - **iPhone and iPad.** Outside the Home Screen app the group says reminders work in the app opened
   from the Home Screen, with a button to the Get the app guide (`docs/get-the-app.md`).

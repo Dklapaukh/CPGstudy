@@ -4,12 +4,12 @@
   uses, with a build number (`docs/content-updates.md`).
 - `checks.yml` publishes it to Cloudflare once its checks pass: `main` is the live app (`study-app`)
   and `dev` the preview (`study-app-preview`), at https://uptoscratch.org.nz
-  and https://preview.uptoscratch.org.nz, each with its own saved data on the phone. `main` starts
-  at the first release that has `scripts/build-site.js`. `wrangler.jsonc` names the two; `_headers` holds the security headers.
+  and https://preview.uptoscratch.org.nz, each with its own saved data on the phone. `wrangler.jsonc` names the two; `_headers` holds the security headers.
 - GitHub needs two things saved (Settings › Secrets and variables › Actions): the variable
   `CLOUDFLARE_ACCOUNT_ID` and the secret `CLOUDFLARE_API_TOKEN`. Without the first, nothing goes to
-  Cloudflare. Both were saved 24 Dec 2026, and the preview is at its new address since.
-- GitHub Pages publishes too for as long as the repository is public, and stops by itself after.
+  Cloudflare. Both were saved 24 Dec 2026.
+- GitHub Pages also publishes, at the old address, for as long as the repository is public, and stops by
+  itself after.
 - **Going back after a bad release:** Cloudflare › Workers › study-app › Deployments, choose the last
   good one, Roll back; phones follow, as they take any different build. Pause `edits-sync` and
   `pdf-check` on GitHub's Actions tab first. Do not undo it on `main`: `sync-dev` would carry the undo

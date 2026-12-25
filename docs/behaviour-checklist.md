@@ -30,8 +30,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   Settings › General and at the bottom of each guideline page, not on the list (UR-R).
 - Signing out or switching with unsent changes, removing a mentor and deleting a mentoring item
   ask in the app's own box; Stay or Keep leaves things as they were (UR-M).
-- While a quiz, test, round or Medicines quiz session runs, End is the only way out: no top link
-  and no tab bar (UR-T, NV-J). Theme follows the phone until chosen (UR-Q).
+- While a quiz, test, round or Medicines quiz session runs there is no tab bar: End, "‹ Back" at the top and
+  the phone's Back are the ways out, all doing the same (NV-J, NV-T). Theme follows the phone until chosen (UR-Q).
 - Scenarios' five level chips are never cut off (UR-S, by hand at a narrow width).
 - The report button is under every screen, names the screen it is on (AC-B) and the page holds
   no whole email address.
@@ -93,8 +93,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   goes straight back. "Quiz settings" unfolds Answer by and the daily amounts (DD-AC).
 - Guideline page: To revisit and Done after the notes only, nothing under the title (UR-U, UR-V); tapping the selected one
   clears it; every change shows "Undo" for 5 s, which restores the status and marked date (UR-D).
-- Offline (UR-A): the worker answers only its own files, never `version.json` or the preview's;
-  network first, the kept copy offline (`tests/serviceWorker.test.js`). Install and airplane mode
+- Offline (F8): the app opens at once from the copy on the phone, with or without signal; a different build is
+  fetched whole in the background and used at the next opening (`tests/serviceWorker.test.js`). Install and airplane mode
   on a phone (by hand).
 - Guideline quiz and "Change guideline": the picker narrows as you type, Learn next first; a tap
   starts it (PG-J). Dropdowns open the phone's picker (by hand).
@@ -201,8 +201,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   Recent group (SK-AN) and the form no recent skills or medicines; from five jobs the three most used
   lead each page as Favourites (SK-AY); the medicine search shows names only and Aspirin's
   indications are its own; a logged scenario goes back to What next, marked logged; the
-  guideline lists start folded and a search opens them (`tests/app.test.js`); a learning entry
-  takes two domains (`tests/learningLog.test.js`). SK-AI and SK-AJ: the home is Focus only (Next
+  guideline lists start folded and a search opens them (`tests/app.test.js`); SK-AI and SK-AJ: the home is Focus only (Next
   up, Recent, the menu; no totals, no switch) and each menu row opens a page that shows the saved
   or Learn next line; the skill groups start folded, show how many are chosen and the cards
   have no line icons (SK-AU), and sixteen have a realistic picture: laryngoscopy, PEEP, SGA, CPAP, IO, IV, intubation, BVM, haemorrhage control, needle chest decompression, finger thoracostomy, cricothyroidotomy, mechanical ventilation, chest seal, tracheostomy and stoma care, and PICC line (SK-AX); a scenario's entry leaves out situational techniques (SK-AU); no clinical desk; Additional notes sync, are checked for identifying text and

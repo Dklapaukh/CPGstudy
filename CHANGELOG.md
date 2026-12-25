@@ -7,6 +7,10 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 - 2026-12-25: An unfinished Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round is kept on the phone for 7
   days: carry on from Activities, or Keep for later when you press End (feature 42, UF-A to UF-H).
+- 2026-12-25: Notes only: nine finished checks removed from the owner's list; the `linked-jobs` database change is tried on a
+  test database first (plan 8.4 item 64, 8.5 item 8).
+- 2026-12-25: Notes only: the plan is shorter, with the design and release-check records in `docs/design-direction.md` and
+  `docs/release-checks.md`; the owner's list is regrouped, the README list grouped, and out-of-date docs corrected.
 - 2026-12-25: Notes only: a UX principles checklist (`docs/ux-principles.md`) and features 42 to 46 added to the plan. The app is
   unchanged.
 
