@@ -7,6 +7,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 - 2026-12-26: Notifications about jobs and debriefs are sent: Supabase refused the step that collects them (`take_notices`). Found on
   the preview; a test now checks for it.
+- 2026-12-26: A box counts down its last 100 characters, and a comment on a guideline point stops at the room left in the notes, which
+  longer comments kept from syncing (feature 48, TL-A, TL-B).
 - 2026-12-26: The preview's notifications have their own key pair, apart from the live app's (`docs/supabase.md`).
 - 2026-12-26: A shared job stays linked: a change is offered to the other person, and a supervisor adding it confirms it (SK-BX). A debrief
   still arrives after its mentoring link is removed (SK-BY). Notifications on the phone about shared jobs and debriefs (feature 41).

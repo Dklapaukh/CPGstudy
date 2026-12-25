@@ -8,6 +8,7 @@ import { MESSAGES, ANSWER_BY_STORAGE_KEY } from '../src/constants.js';
 import { orderBestMatches, isBestMatch, flattenGuidelines } from '../src/logic.js';
 import { guidelineData } from '../content/guidelines.js';
 import { entryDateProblem } from '../src/skillsLog.js';
+import { limitText } from '../src/textLimit.js';
 import { itemBody, KIND, MAX_TITLE_LENGTH } from '../src/mentoring/items.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -105,19 +106,38 @@ test('F39: long mentoring text is never cut unseen', () => {
   assert.equal(itemBody(KIND.GOAL, { title: long.slice(1) }).problem, undefined);
 });
 
-test('F39: a full box says so, and stops saying so once there is room', () => {
+test('F39, feature 48: a box counts down its last 100 characters, then says it is full', () => {
   const box = doc.createElement('textarea');
-  box.maxLength = 5;
+  box.maxLength = 200;
   doc.body.append(box);
-  const type = (text) => {
-    box.value = text;
+  const note = () => $('.box-limit-note');
+  const type = (length) => {
+    box.value = 'a'.repeat(length);
     box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   };
-  type('abcde');
-  assert.match($('.box-full-note').textContent, /full \(5 characters\)/);
-  type('abc');
-  assert.equal($('.box-full-note'), null);
+  type(99);
+  assert.equal(note(), null, '101 left: no line yet');
+  type(100);
+  assert.equal(note().textContent, '100 characters left');
+  assert.equal(note().getAttribute('role'), null, 'the count is not read out at every letter');
+  type(199);
+  assert.equal(note().textContent, '1 character left');
+  type(200);
+  assert.match(note().textContent, /full \(200 characters\)/);
+  assert.equal(note().getAttribute('role'), 'alert');
+  type(150);
+  assert.equal(note().textContent, '50 characters left');
+  assert.equal(note().getAttribute('role'), null);
+  type(10);
+  assert.equal(note(), null);
   box.remove();
+});
+
+test('Feature 48: a short box (a code, a name) has no countdown, but says when it is full', () => {
+  assert.equal(limitText(1, 12), '');
+  assert.equal(limitText(59, 60), '');
+  assert.equal(limitText(1, 12, true), '11 characters left', 'unless the box asks for one');
+  assert.match(limitText(12, 12), /full \(12 characters\)/);
 });
 
 test('F39: the screen is drawn afresh when a new day has begun', async () => {

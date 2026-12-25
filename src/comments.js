@@ -56,6 +56,10 @@ export function appendComment(notes, snippet, comment) {
   return `${existing}${commentPrefix(snippet)}${comment}`;
 }
 
+/** How many characters a comment on `snippet` may have so that the notes stay within `limit`. */
+export const commentRoom = (notes, snippet, limit) =>
+  Math.max(0, limit - appendComment(notes, snippet, '').length);
+
 /**
  * True when the notes hold a comment on this point. Comments written before snippets were made
  * unique used the first 70 characters only, so that older form still counts (and is still shared

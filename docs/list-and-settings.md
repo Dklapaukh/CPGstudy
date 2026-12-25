@@ -39,7 +39,10 @@
   hides it), and always on a point that has a comment; it is still reached by keyboard and
   screen reader. The 💬 button adds a comment line to the notes and highlights the point. The line
   starts with the first 70 characters of the point, or more when another point of the guideline
-  starts the same way (`src/comments.js`).
+  starts the same way (`src/comments.js`). A comment can be only as long as the notes have room for; with none left
+  the panel says the notes are full (TL-B).
+- **Room left in a box** (`src/textLimit.js`, feature 48, the whole app): any box with a `maxlength` over 100 counts down its last 100
+  characters under it, then says it is full. Boxes of 100 or fewer (codes, names) only say when they are full (TL-A).
 
 ## An activity's settings (SR-K)
 
@@ -273,3 +276,7 @@ UX review Phase 4 (items 9 to 11), owner, 13 Dec 2026:
 - SR-K (owner, 26 Dec 2026, from the preview): "we don't need the settings cog on every activity, the principle is having the settings
   for that activity at the activity home screen". Asked where it stays: "No cog in any activity". Rejected: on start screens only; on
   the start screens of the three with study settings.
+- TL-A (owner, 26 Dec 2026): "at 100 character to go a countdown of characters left starts". Claude: not in boxes of 100 characters
+  or fewer, where it would show from the first letter; the count is not read out by screen readers at every letter, only "full" is.
+  The boxes for writing a scenario have no `maxlength` (they are checked as a whole), so they have no countdown.
+- TL-B (owner, 26 Dec 2026, offered by Claude): the comment box stops at the room left in the notes, as longer notes never synced.

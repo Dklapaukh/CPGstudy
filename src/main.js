@@ -33,7 +33,7 @@ import { recordLoadedContent, checkForUpdate } from './updateState.js';
 import { applyTheme } from './theme.js';
 import { guidelineOfDayNumber } from './guidelineOfDay.js';
 import { keepFocus } from './keepFocus.js';
-import { warnWhenBoxIsFull } from './textLimit.js';
+import { warnWhenBoxFills } from './textLimit.js';
 import { keepBoxesAboveKeyboard } from './aboveKeyboard.js';
 import { keepScreenAwake } from './screenAwake.js';
 import { listenForPasswordToggles } from './passwordField.js';
@@ -89,7 +89,7 @@ function startApp() {
   attachEventListeners();
   startGetTheApp();
   listenForPasswordToggles();
-  warnWhenBoxIsFull(document);
+  warnWhenBoxFills(document);
   keepBoxesAboveKeyboard();
   keepScreenAwake(document.getElementById('app'));
   keepFocus(document.getElementById('app'), document.getElementById('announcer'));

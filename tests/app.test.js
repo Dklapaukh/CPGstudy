@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { documentInfo } from '../content/guidelines.js';
 import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
 import {
+  MAX_ENTRY_NOTE_LENGTH,
   SEARCH_PAUSE_MS,
   SYNC_DELAY_AFTER_EDIT_MS,
   DOUBLE_TAP_MS,
@@ -356,6 +357,37 @@ test('the comment button opens a panel with a report button, and saving adds a n
   assert.match($('#notes-input').value, /^covered dosing\n• .+ — Check dose$/);
   assert.ok($('.has-comment'));
   assert.equal(button.textContent, '✓');
+});
+
+test('a comment can’t take the notes past their limit: the panel counts, then says they are full', () => {
+  const notes = $('#notes-input');
+  const kept = notes.value;
+  const input = $('#comment-panel-input');
+  const openOn = (length) => {
+    notes.value = 'x'.repeat(length);
+    click($('.bullet-row .comment-button'));
+  };
+  openOn(MAX_ENTRY_NOTE_LENGTH - 120);
+  assert.ok(input.maxLength > 0 && input.maxLength < 120);
+  assert.equal(
+    $('#comment-panel .box-limit-note').textContent,
+    `${input.maxLength} characters left`,
+    'the count shows at once when room is short',
+  );
+  click($('[data-action="cancel-comment"]'));
+  openOn(MAX_ENTRY_NOTE_LENGTH);
+  assert.equal($('#comment-panel-full').hidden, false);
+  assert.equal(input.hidden, true);
+  assert.equal($('[data-action="save-comment"]').hidden, true);
+  assert.equal($('#comment-panel .box-limit-note'), null);
+  click($('[data-action="cancel-comment"]'));
+  openOn(0);
+  assert.equal($('#comment-panel-full').hidden, true);
+  assert.equal(input.hidden, false);
+  assert.equal($('[data-action="save-comment"]').hidden, false);
+  assert.equal($('#comment-panel .box-limit-note'), null, 'plenty of room');
+  click($('[data-action="cancel-comment"]'));
+  notes.value = kept;
 });
 
 test('the comment panel is lifted above the keyboard while it is open, and put back after', () => {

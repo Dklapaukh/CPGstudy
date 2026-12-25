@@ -85,7 +85,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   size and font; the review-after-days wheel saves `app-settings` and is applied when a
   screen is drawn or new data arrives; Switch tracker.
 - Comment button adds to the notes and highlights the point. It shows only on the point
-  tapped (one at a time) and on points with a comment (CM-A).
+  tapped (one at a time) and on points with a comment (CM-A). A comment can't take the notes past their limit (TL-B).
+- A box with a limit over 100 counts down its last 100 characters, then says it is full; a shorter one only says it is full (TL-A).
 - Activities: Today's study names its pick and starts it, the Medicines quiz first (NV-O).
 - Medicines quiz: "Next:" milestones and the "Each medicine" fold; a run that reaches its last
   card ends on the finish screen (the rat hops once, numbers count up, once only), Done returns.
