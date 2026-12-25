@@ -3,7 +3,7 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-26 (activities work alike, unfinished rounds, clear of the keyboard, screen stays awake)
 
 - 2026-12-26: From the owner's checks: no settings cog in activities (SR-K); Missed it and Got it show only after the answer (NV-AA); the
   phone also ticks as a piece is placed in Pick the guideline, and the tick is a little longer (MO-M).

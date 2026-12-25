@@ -98,12 +98,12 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 39   | New name, "Up to Scratch", and logo | `logo` | Live |
 | 40   | Get the app | `get-the-app` | Live |
 | 41   | Notifications about shared jobs and debriefs | `notifications`, on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
-| 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Built on `dev`, accepted by the owner 25 Dec 2026, waiting for "release" |
-| 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | On `dev`, accepted by the owner 26 Dec 2026 |
-| 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | On `dev`, accepted by the owner 26 Dec 2026 |
-| 45   | An activity's settings are on its start screen; a round keeps its ATP (the cog in every activity was built, then removed) | `list-and-settings` (SR-J, SR-K) | On `dev`, waiting for the owner on the preview (8.4 item 73) |
-| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-AA), `motion` (MO-M) | On `dev`, accepted by the owner 26 Dec 2026 but for its fixes and the tick (8.4 item 73) |
-| 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Built on `dev` (owner, 25 Dec 2026, "7a"); nothing for the owner to check |
+| 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Live |
+| 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | Live |
+| 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Live |
+| 45   | An activity's settings are on its start screen; a round keeps its ATP (the cog in every activity was built, then removed) | `list-and-settings` (SR-J, SR-K) | Live |
+| 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-AA), `motion` (MO-M) | Live |
+| 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Live |
 
 ### 8.2 Decisions
 
@@ -202,10 +202,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     and + Team lesson in turn: each time the box slides up above the keyboard.
 - **67.** On the live app, on your phone: Skills › log a job, add a skill, under Notes tap + Memorable quote, add two (nothing asks who
     said them), Save. Then Skills › Memorable quotes: both are listed, and tapping one opens the job (SK-BW, SK-BZ).
-- **73.** On the preview, on your Samsung S22 (SR-K, NV-AA, MO-M): (a) phone settings › Sounds and vibration: Sound or Vibrate, not Mute; System
-    vibration: Touch interactions on; Vibration intensity: System up; Do Not Disturb and power saving off. (b) Medicines quiz: push the
-    mountain up slowly: a light tick at each line. (c) Pick the guideline: a tick as each piece is placed. (d) No cog in any activity, and
-    Missed it and Got it show only after the answer. If there is still no tick, say if you open the app in Chrome or Samsung Internet.
 - **36.** On the live app, on a phone (SK-AU): (b) + Log › Choose skills and techniques: no icons; search "valsalva"; open Birth and newborn
     and Medical and assessment and check the names read as your crews would say them. (c) Run Birth
     in the bathroom, Finish, save, "Log it in Skills": no dystocia, breech or cord prolapse filled
@@ -377,16 +373,14 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (26 Dec 2026).** Features 1 to 40 are live at https://uptoscratch.org.nz since the release of
-24 Dec 2026 (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
+**Now (26 Dec 2026).** Features 1 to 40 and 42 to 47 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
 
 - **Released 25 Dec 2026:** the log form's new look and "Entry saved" (SK-BV, SK-CA to SK-CF), Memorable quotes (SK-BW, SK-BZ),
   the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
   live app.
-- **On `dev`, waiting for "release":** unfinished rounds (feature 42), accepted by the owner 25 Dec 2026; features 43 to 46, accepted 26 Dec
-  2026 but for the fixes from those checks (8.4 item 73); feature 47, the automatic tests.
+- **Released 26 Dec 2026:** features 42 to 47 (8.1), accepted by the owner on a Samsung S22. Nothing is waiting on `dev`.
 - **On the branch `linked-jobs`:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
   SK-BY) and job notifications (feature 41), built and tested. Its database change is tried on the test database first (8.5 item 8).
 
@@ -398,7 +392,6 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   sign-in again (SB-Q).
 - The test database: the owner makes it (8.4 item 64), then the `linked-jobs` change is tried there, and only then run on
   the live one (8.5 item 8).
-- The owner's check of the fixes to features 45 and 46 (8.4 item 73), then "release".
 
 **Later, or waiting** (numbers kept).
 

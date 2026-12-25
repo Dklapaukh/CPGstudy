@@ -176,4 +176,4 @@ whole guideline or medicine, never a shortened one (UX-A, in `guideline-quiz.md`
   Where else (owner, 26 Dec 2026, plan 8.3 question 9): "C, passing the lines in the medicine quiz and when you place a guideline in pick
   the guideline". C also had Draw up the dose; asked, the owner chose "Only those two". Rejected: nowhere else; Draw up the dose.
   Claude: placing by a tap on the name ticks too; taking back, Check and marks do not. The tick is 20 ms, not 10: the owner felt none on
-  a Samsung S22 (26 Dec 2026). A phone on silent, or with its touch vibration off, still gives none, and the app cannot tell.
+  a Samsung S22. That phone was on silent, which stops it; with sound and vibrate on it ticks (owner, 26 Dec 2026). The app cannot tell.
