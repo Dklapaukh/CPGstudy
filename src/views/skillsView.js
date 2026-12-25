@@ -349,8 +349,8 @@ export function renderSkills() {
 /*
  * Every choice is a full-width segmented bar, an equal grid or a stacked list, never a wrapping
  * row of chips (SK-AO). It is one white sheet (SK-CB): sections are a large heading with space
- * above, with no box round them; on/off choices are switch rows; what can be added is a dashed
- * button; Save is pinned to the foot of the screen.
+ * above, with no box round them, over rows parted by hairlines (SK-CE); on/off choices are switch
+ * rows; what can be added is a soft filled button; Save is pinned to the foot of the screen.
  */
 
 /** One segment of a bar: `text` shown, pressed or not, with its action and data attributes. */
@@ -386,12 +386,12 @@ const switchRowHtml = (label, on, action, data = '', extraClass = '') =>
 
 const CHEVRON = '<span class="skills-chevron" aria-hidden="true">›</span>';
 
-/** A dashed button that adds something (SK-CB): a plus and `label`; `spoken` when read out, if not the same. */
+/** A button that adds something (SK-CB): a plus and `label`; `spoken` when read out, if not the same. */
 export const addButtonHtml = (label, attributes, spoken = label) =>
   `<button class="log-add" type="button" ${attributes} aria-label="${spoken}"><span
     aria-hidden="true">+ ${label}</span></button>`;
 
-/** Dashed buttons, two across; nothing when there are none left. */
+/** Those buttons, two across; nothing when there are none left. */
 const addGridHtml = (buttons) =>
   buttons.length ? `<div class="log-add-grid">${buttons.join('')}</div>` : '';
 
@@ -428,7 +428,7 @@ export function noteHtml(draft, field, label, body) {
 
 /**
  * A one-line free-text box (owner, 21 Dec 2026): every typed note on the form looks the same,
- * outlined, so it is never mistaken for a row that opens a list. `field` is its data-skills-text.
+ * with grey hint text and no outline (SK-CE). `field` is its data-skills-text.
  */
 const fieldHtml = (field, text, spoken, data = '', placeholder = 'Add note') =>
   `<input class="text-input skills-field" type="text" maxlength="200" data-skills-text="${field}"
@@ -466,10 +466,26 @@ const BASICS_HEADINGS = {
 /** An entry as a noun, for the lines about the others on it: "job" or "simulation". */
 const nounOf = ({ type }) => (type === ENTRY_TYPE.SIMULATION ? 'simulation' : 'job');
 
+/**
+ * When: the date and the time as two pills to look at, under the phone's own box for both (its
+ * picker unchanged), which is see-through and takes the tap (SK-CE, styles/app.css).
+ */
+function whenHtml(time) {
+  const date = new Date(time);
+  const isSet = Number.isFinite(time); // emptied: Save asks for it (F39)
+  const day = isSet ? date.toLocaleDateString('en-NZ', { ...DAY_MONTH, year: 'numeric' }) : 'Date';
+  const clock = isSet
+    ? date.toLocaleTimeString('en-NZ', { hour: 'numeric', minute: '2-digit' })
+    : 'Time';
+  const pills = [day, clock].map((text) => `<span class="log-when__pill">${text}</span>`).join('');
+  return `<div class="skills-line skills-line--stack skills-line--bar"><label class="skills-line__label"
+    for="skills-date">When</label><span class="log-when"><span class="log-when__pills" aria-hidden="true">${pills}</span><input
+    class="log-when__input" id="skills-date" type="datetime-local" value="${localDateTime(time)}"></span></div>`;
+}
+
 /** The job: when, for a Job your crew position (SK-E), and the others there (SK-AW, SK-BI). */
 function basicsHtml(draft) {
-  const when = `<label class="skills-line skills-line--stack skills-line--bar"><span class="skills-line__label">When</span><input
-    class="skills-field" id="skills-date" type="datetime-local" value="${localDateTime(draft.at)}"></label>`;
+  const when = whenHtml(draft.at);
   let crew = '';
   if (draft.type === ENTRY_TYPE.JOB) {
     const segments = CREW_POSITIONS.map((position) =>

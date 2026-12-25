@@ -391,3 +391,9 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   them and above headings, and the side margins are a little wider (on its search pages too). Also "remove the switch; older entries keep it in
   their data, unshown": a Simulation no longer asks "Assessor or mentor" (rejected: keep it as it is). Claude: buttons can still be tapped over
   44 px, but typing boxes only over their own 40; "Setting" went from above its bar, as "Where" already says it.
+- SK-CE (owner, 25 Dec 2026): the form "in an Apple style", from "version 4" of the pictures; "this changes the look only". White page, no boxes or
+  outlines; bold 20 px headings; "New entry" centred; rows about 46 px high parted by hairlines; pale grey-green tracks with the chosen part green;
+  date and time as pills over the phone's own picker; Outcome a row with its value; soft blue-grey buttons in place of the dashed ones; a rounded stepper and
+  switch; Save grey, then green. On every type, debriefs and the search pages. Replaces SK-CB's edges and dashed buttons and SK-CD's
+  40 px rows; the 44 px taps, 16 px typing and notes above the keyboard (SK-CC) stay. Claude: longer text boxes have a pale fill, as a debrief's have no hint to show
+  where they are; skill cards are pale fills; Done on the search pages is green like Save; "Entry saved" is as it was.

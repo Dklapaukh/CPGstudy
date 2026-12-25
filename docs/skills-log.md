@@ -47,13 +47,13 @@ checks and debriefs in `tests/mentoring.test.js`.
 ## The form (design A, SK-Q3)
 
 Everything on one screen, `#skills-log`; the tab bar is hidden while it is open (an unfinished
-entry is kept, and the Skills home offers "Finish the entry you started"). It is one white sheet (SK-CB; near-black in dark mode): no boxes
-round sections, which large headings and white space keep apart, and an edge of at least 3:1 round everything that can be filled in. Slate
-marks what can be tapped and the green of the Make an account form what is chosen (bars, switches, skill cards, the outcome); there is no other colour but red for
-errors and Delete. The header is Close, then "New entry", and stays at the top, over the type switch; once that has scrolled away the
+entry is kept, and the Skills home offers "Finish the entry you started"). It is one white sheet (SK-CB; near-black in dark mode) laid out like a phone's own settings (SK-CE): no boxes
+or outlines, bold headings, and rows about 46 px high, label left and control right, parted by hairlines. Bars, the date and time, the stepper and longer text boxes have pale fills. Slate
+marks what can be tapped and the green of the Make an account form what is chosen (bars, switches, skill cards, the outcome) and Save once there is something to save; there is no other colour but red for
+errors and Delete. The header is Close on the left and "New entry" centred, and stays at the top, over the type switch; once that has scrolled away the
 title reads "New entry · Job". The form slides up from the bottom as it opens and down as it closes (`src/views/sheetSlide.js`, `docs/motion.md`).
 Four sections: The job, Patient, **What you did** (skills, medicines, guidelines, Learn next) and **Notes** (debrief, quotes, additional notes,
-lesson). The last two hold what has been added, then dashed buttons, two across: + Skill, + Medicine, + Guideline and + Learn next each open a search page;
+lesson). The last two hold what has been added, then soft filled buttons, two across: + Skill, + Medicine, + Guideline and + Learn next each open a search page;
 
 - Debrief, + Quote, + Note and + Team lesson each put their box above the buttons, ready to type in, and go once it is open. An empty note has an × that
   brings its button back; one with words in it stays. The bar at the foot, one row, says what is not saved yet beside Save
@@ -109,7 +109,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - **Patient** ("Optional, stays on this phone"; Job, optional; first on the form, SK-AF): each choice is
   one row, the label beside a switch: age (Child, 16–24, 25–39, 40–64, 65+; Child then asks the
   7.2 band on a second row, Years: <1, 1, 2–5, 6–10, 11–13, 14–15, SK-L), sex, chief complaint
-  or working impression (one outlined box, "Working impression", SK-AQ), status at scene 0 to 4, outcome (SK-M; an in-line list, SK-AS, under a box that opens it, SK-CB), status at hospital only after
+  or working impression (one text row, "Working impression", SK-AQ), status at scene 0 to 4, outcome (SK-M; an in-line list, SK-AS, under a row with its value that opens it, SK-CE), status at hospital only after
   "Transported to ED" or "to another facility" (SK-F). (Clinical desk called was removed, SK-AJ;
   one already saved on a phone is ignored.)
 - **Debrief** (every Job, optional, SK-AT): + Debrief opens it (open

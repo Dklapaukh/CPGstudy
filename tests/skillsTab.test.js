@@ -145,6 +145,11 @@ test('a Job puts the patient first, each patient field on one row (SK-AF)', asyn
   const sections = $$('.skills-form > section, .skills-form > .skills-section');
   assert.equal(sections[0].id, '', 'the job (when, role) comes first');
   assert.ok(sections[0].querySelector('#skills-date'));
+  assert.match(
+    $('.log-when__pills').textContent,
+    /\d{4}.*\d:\d\d/,
+    'its date and time as pills (SK-CE)',
+  );
   assert.ok(sections[1].classList.contains('skills-patient'), 'then the patient (SK-AF, SK-AO)');
   const ages = $$('[data-field="ageBand"]');
   assert.equal(ages.length, 5);

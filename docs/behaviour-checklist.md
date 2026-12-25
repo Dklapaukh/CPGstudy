@@ -222,7 +222,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   shows the steps and a Graduate or Supervised entry from before counts as on (AC-J,
   `tests/skillsLog.test.js`, `tests/skillsTab.test.js`). A guideline page lists the verbal scenarios that use it, three
   then "n more" (AC-F, `tests/app.test.js`). Form changes (SK-AQ): every typed note is one
-  outlined "Add note" box; the complaint is one box, "Working impression"; a medicine's indication
+  "Add note" box; the complaint is one box, "Working impression"; a medicine's indication
   sits under its name with the guidelines' arrow; Find a medicine and both guideline searches open
   as pages; "Lesson for the team?" syncs. A second person on a Job (SK-AR,
   `tests/skillsShared.test.js`, `tests/sharedJobs.test.js`): found by name among linked people or
@@ -231,7 +231,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the Skills home with a dot, opens in the form to check, and is added on saving or turned down,
   never offered back. One form (SK-AS, `tests/skillsDebrief.test.js`, `tests/skillsShared.test.js`):
   every entry has Memorable quotes, opened with + Quote (SK-CB), listed together on their own page (SK-BW);
-  the log form is one white sheet that slides up and down, with a button to add each thing (SK-CB, `tests/sheetSlide.test.js`);
+  the log form is one white sheet that slides up and down, with a button to add each thing (SK-CB, `tests/sheetSlide.test.js`), in rows with no outlines (SK-CE);
   a note's box slides up above the keyboard when its button is tapped (SK-CC, `tests/aboveKeyboard.test.js`);
   every Job has a Debrief section, folded at first, which can be saved alone (SK-AT); its "Share
   with" switch, off at first, gives the same form as Mentoring's "+ Add a debrief"; with a mentor

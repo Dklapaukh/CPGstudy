@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: The log form and its search pages have an Apple-style look: divided rows with no outlines, soft buttons, date and time as
+  pills, and a green Save. The questions, wording, order and saving are unchanged (SK-CE).
 - 2026-12-25: Way of working only: a shorter plan, the skills log's decisions in their own file, set-up run by hand after cloning,
   and notes-only pushes skip the tests and publishing (`CLAUDE.md`). The app is unchanged.
 - 2026-12-25: The log form is a tenth shorter again, with slightly wider side margins, and a Simulation no longer asks "Assessor or
