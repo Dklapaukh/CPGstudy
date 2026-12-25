@@ -99,7 +99,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 40   | Get the app | `get-the-app` | Live |
 | 41   | Notifications about shared jobs and debriefs | `notifications`, on the branch `linked-jobs` | Built 25 Dec 2026, waiting for the database change (8.4 item 64) |
 | 42   | Unfinished rounds: a Guideline quiz, Medicine test, Pick the guideline or Draw up the dose round waits on the phone for 7 days and can be carried on | `unfinished-rounds` | Built on `dev`, accepted by the owner 25 Dec 2026, waiting for "release" |
-| 43   | Every text box clear of the keyboard: `typeIn` (`src/aboveKeyboard.js`), now used only by the skills log | `motion` (MO-L) | Being built, first |
+| 43   | Every text box clear of the keyboard: one listener in `src/aboveKeyboard.js`, and the guideline comment panel lifted | `motion` (MO-L) | Built on `dev`, waiting for the owner on the preview |
 | 44   | The screen stays awake during a verbal scenario | `scenarios` (SC-Z) | Decided, second |
 | 45   | The same settings cog in every activity, sharing its values with Settings | `list-and-settings` (SR-I) | Decided, third: a sheet from the bottom |
 | 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-Z) | Decided, fourth; pictures of the bottom bar go to the owner first |
@@ -158,7 +158,7 @@ Later, no answer needed yet: a more compact Settings, and a better layout for Do
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 69.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 70.
 
 **Due now**
 
@@ -202,6 +202,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     and + Team lesson in turn: each time the box slides up above the keyboard.
 - **67.** On the live app, on your phone: Skills › log a job, add a skill, under Notes tap + Memorable quote, add two (nothing asks who
     said them), Save. Then Skills › Memorable quotes: both are listed, and tapping one opens the job (SK-BW, SK-BZ).
+- **69.** On the preview, on your phone (feature 43, MO-L): (a) open a guideline, tap Add a note, then the box: it stays above the
+    keyboard. (b) Tap a point, then its 💬: the whole comment panel, with Save, is above the keyboard. (c) Mentoring: any form's box.
+    (d) Skills › + Log a Job, + Team lesson at the very end: is the box fully in sight? Say which phone it was.
 - **36.** On the live app, on a phone (SK-AU): (b) + Log › Choose skills and techniques: no icons; search "valsalva"; open Birth and newborn
     and Medical and assessment and check the names read as your crews would say them. (c) Run Birth
     in the bathroom, Finish, save, "Log it in Skills": no dystocia, breech or cord prolapse filled

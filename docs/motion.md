@@ -86,6 +86,17 @@ Back), in `--motion-settle`. `src/views/sheetSlide.js` decides when and uses the
 reduced-motion rule does not reach, so it checks `prefers-reduced-motion` itself; with less motion, or on an older browser, the screen just changes. It does not hold up taps.
 Its search pages, a guideline read from it and "Entry saved" do not slide.
 
+## Clear of the keyboard (MO-L)
+
+`src/aboveKeyboard.js`. One listener on the page (`keepBoxesAboveKeyboard`) covers every box to write in, one line or several, tapped or
+opened by a button (`typeIn`, SK-CC). Once the phone's keyboard is open, a box it covers slides to the middle of what can still be
+seen, once; after that nothing moves while you type or scroll. The log form's save bar and the tab bar count as covering too. Left out:
+searches, sign-in and sign-up boxes, codes, dates and ticks (`LEFT_OUT`; every box is listed in `tests/aboveKeyboard.test.js`).
+
+The guideline comment panel is fixed to the foot of the screen, so its card is lifted by the keyboard's height instead
+(`liftAboveKeyboard`, as `--hidden-below`), for as long as the keyboard is open. In a very short space the card scrolls, with Cancel
+and Save kept in sight. A browser with no `visualViewport` is left to itself.
+
 ## Animating across a redraw
 
 Screens are redrawn from the state (style guide rule 7), so an animation is never started on the
@@ -151,3 +162,6 @@ whole guideline or medicine, never a shortened one (UX-A, in `guideline-quiz.md`
   phone's own picker, which is quickest on a phone.
 - MO-L (feature 43, owner, 25 Dec 2026): "one shared listener for tapped text boxes in src/aboveKeyboard.js, leaving out searches,
   sign-in boxes and dates, and lift the guideline comment panel above the keyboard".
+  Claude: a box taller than the space left is moved only if its first line is covered, as the phone follows the line being typed; the
+  codes for a mentor and a verbal scenario, and the word that deletes an account, count as sign-in boxes; a box still in use is
+  looked at again when tapped after Android's Back put the keyboard away.

@@ -3706,7 +3706,8 @@ button.line-sheet__grip:active {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 1rem;
+  /* What the phone's keyboard hides at each end, set by src/aboveKeyboard.js (MO-L). */
+  padding: calc(1rem + var(--hidden-above, 0px)) 1rem calc(1rem + var(--hidden-below, 0px));
   background: rgba(0, 0, 0, 0.45);
 }
 .comment-panel[hidden] {
@@ -3715,6 +3716,8 @@ button.line-sheet__grip:active {
 .comment-panel__card {
   width: 100%;
   max-width: 32rem;
+  max-height: 100%;
+  overflow-y: auto;
   padding: 1rem;
   border-radius: 16px;
   background: var(--colour-surface);
@@ -3735,6 +3738,9 @@ button.line-sheet__grip:active {
   resize: vertical;
 }
 .comment-panel__buttons {
+  position: sticky; /* in sight when the card has to scroll */
+  bottom: 0;
+  background: var(--colour-surface);
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;

@@ -358,6 +358,36 @@ test('the comment button opens a panel with a report button, and saving adds a n
   assert.equal(button.textContent, '✓');
 });
 
+test('the comment panel is lifted above the keyboard while it is open, and put back after', () => {
+  const panel = $('#comment-panel');
+  const hiddenBelow = () => panel.style.getPropertyValue('--hidden-below');
+  const seen = new dom.window.EventTarget();
+  Object.assign(seen, { offsetTop: 0, height: 844, scale: 1 });
+  const showOnly = (height) => {
+    seen.height = height;
+    seen.dispatchEvent(new dom.window.Event('resize'));
+  };
+  dom.window.visualViewport = seen;
+  const page = dom.window.document.documentElement;
+  Object.defineProperty(page, 'clientHeight', { value: 844, configurable: true });
+  panel.getBoundingClientRect = () => ({ top: 0, bottom: 844 });
+  click($('.bullet-row .comment-button'));
+  assert.equal(hiddenBelow(), '');
+  showOnly(508);
+  assert.equal(hiddenBelow(), '336px');
+  showOnly(844);
+  assert.equal(hiddenBelow(), '0px', 'the keyboard was put away');
+  showOnly(508);
+  click($('[data-action="cancel-comment"]'));
+  assert.equal(panel.hidden, true);
+  assert.equal(hiddenBelow(), '');
+  showOnly(400);
+  assert.equal(hiddenBelow(), '', 'it no longer listens');
+  delete dom.window.visualViewport;
+  delete page.clientHeight;
+  delete panel.getBoundingClientRect;
+});
+
 test('going back to the list keeps the section state and shows the new count', async () => {
   dom.window.location.hash = '';
   await sleep(30);

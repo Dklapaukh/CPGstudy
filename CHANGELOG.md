@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-25: Any box you write in slides up if the phone's keyboard covers it, and the guideline comment panel sits above the
+  keyboard (feature 43, MO-L).
 - 2026-12-25: Notes only: the owner's answers for features 43 to 47 recorded (MO-L, SC-Z, SR-I, NV-X to NV-Z), and the plan updated.
 - 2026-12-25: Notes only: how the activities differ (`docs/activity-differences.md`), and the owner's questions for features 44 to 47.
 - 2026-12-25: Notes only: unfinished rounds accepted by the owner; where moving is the point, a setting that swaps to buttons is enough.

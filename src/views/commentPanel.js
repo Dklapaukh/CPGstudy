@@ -4,19 +4,30 @@
  * 💬 because a point looks wrong can report it straight away.
  * The panel lives in index.html outside the app container (like the update banner), so a redraw
  * of the guideline never closes it. Listeners are attached here, so this file is self-contained.
- * Depends on report.js and screenTrail.js.
+ * Its card is lifted above the phone's keyboard while that is open (MO-L).
+ * Depends on report.js, screenTrail.js and aboveKeyboard.js.
  */
 import { canReport, openReport } from '../report.js';
 import { openLayer, closeLayer } from '../screenTrail.js';
+import { liftAboveKeyboard } from '../aboveKeyboard.js';
 
 const panel = document.getElementById('comment-panel');
 const pointLabel = document.getElementById('comment-panel-point');
 const commentInput = document.getElementById('comment-panel-input');
+const card = panel.querySelector('.comment-panel__card');
+const buttons = panel.querySelector('.comment-panel__buttons');
 const reportButton = document.getElementById('comment-panel-report');
 
 // What the open panel is about: { snippet, pointText, onSave, returnFocusTo }, or null.
 let openComment = null;
+let stopLifting = () => {};
 const LAYER = 'comment-panel';
+
+/** Where the card must scroll, scrolls it so the box ends just above Cancel and Save. */
+function showInput() {
+  const buttonsTop = buttons.getBoundingClientRect().top;
+  card.scrollTop += Math.max(0, commentInput.getBoundingClientRect().bottom - buttonsTop);
+}
 
 /**
  * Opens the panel for one point. Takes the point's snippet and full text, the function to call
@@ -28,6 +39,7 @@ export function openCommentPanel({ snippet, pointText, onSave, returnFocusTo }) 
   commentInput.value = '';
   reportButton.hidden = !canReport();
   panel.hidden = false;
+  stopLifting = liftAboveKeyboard(panel, showInput);
   commentInput.focus();
   openLayer(LAYER, closeCommentPanel);
 }
@@ -35,6 +47,7 @@ export function openCommentPanel({ snippet, pointText, onSave, returnFocusTo }) 
 /** Hides the comment panel and returns focus to the button that opened it. */
 function closeCommentPanel() {
   panel.hidden = true;
+  stopLifting();
   closeLayer(LAYER);
   const returnFocusTo = openComment && openComment.returnFocusTo;
   openComment = null;

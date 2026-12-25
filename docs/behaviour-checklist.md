@@ -237,6 +237,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   or mentee it is saved as their debrief, with anyone else it travels with the offered job; not
   shared, it stays in the writer's log. The search lists your shift colour. Database rules: `npm run check:schema`. By hand on a phone: the screens
   look right.
+- **Clear of the keyboard (MO-L, `tests/aboveKeyboard.test.js`, `tests/app.test.js`):** any box to write in that the phone's
+  keyboard covers slides up once, then stays while you type or scroll; searches, sign-in boxes, codes and dates are left alone; the
+  comment panel sits above the keyboard, with Cancel and Save in sight. By hand on a phone: an iPhone and an Android.
 - **The demo and accounts (GA-L, `tests/demoAccountAsk.test.js`):** Learn next and saving a log entry ask for an account; an
   entry typed first waits for the new account. **A removed mentoring link (SK-BU, `tests/skillsDebrief.test.js`):** its debriefs go,
   the jobs stay whole and open as Jobs. **Who a run is for (CS-H, `tests/accountSignIn.test.js`)** can be chosen first.
