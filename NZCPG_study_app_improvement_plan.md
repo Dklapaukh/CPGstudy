@@ -176,14 +176,13 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     (c) Site URL to `https://uptoscratch.org.nz/`; on Google's Branding page, if they are filled in, Application
     home page to `https://uptoscratch.org.nz/` and Privacy policy link to `https://uptoscratch.org.nz/privacy.html` (add
     `uptoscratch.org.nz` under Authorised domains, keep the Supabase one); then make the repo private straight away (HO-F).
-- **64.** **Due now: the database change** (the owner said yes, twice, 25 Dec 2026). Claude tried both times, but Supabase's approval box
-    was not shown in the Claude phone app and cancelled itself, so nothing has changed. The way round it, by hand:
-    (a) supabase.com › cpg-study-app › SQL Editor › New query: paste the whole of `2026-12-25-1-linked-jobs.sql` and press Run. (b) New query again: the same with
-    `2026-12-25-2-notices.sql`. Each may warn of a "destructive" operation: it only replaces its own rules, and deletes no data. (c) Tell
-    Claude "both are run". The files are in `supabase/changes/` on the branch `linked-jobs`, tested on a copy. The app side of shared
-    jobs, kept debriefs (SK-BX, SK-BY) and notifications (feature 41) waits on that branch, never on `dev` before the
-    change: the preview uses the live database, and jobs added there would be lost. Claude then: check both, deploy `job-notices` (verify_jwt off),
-    merge the branch into `dev` (keep SK-CA to SK-CF's log form; its new decisions go in `docs/skills-log-decisions.md`), then try one notification.
+- **64.** **Due now: make the test database** (owner, 25 Dec 2026: the `linked-jobs` database change is tried there first, not on the
+    live one). By hand, as Supabase's approval box did not show in the Claude phone app. (a) supabase.com › New project, in the
+    organisation CPGstudy: name `cpg-study-test`, a generated password (keep it, never paste it in a chat), region Sydney; Create. (b) In
+    `cpg-study-test`, not `cpg-study-app`: SQL Editor › New query, paste the whole of the file `test-database.sql` that Claude sent
+    in the chat, Run. (c) Authentication › Sign In / Providers › Email: turn "Confirm email" off, Save. (d) Authentication › URL Configuration:
+    Site URL `https://preview.uptoscratch.org.nz/`, Save. (e) Tell Claude "the test database is ready". What follows is in 8.5 item 8.
+    Do not run the two `linked-jobs` files on `cpg-study-app` until Claude says the test has passed.
 - **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
@@ -197,7 +196,7 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Your checks on the live app**
 
-- **62.** The checks left (T5, T7 to T9: items 2, 29, 32, 35 to 40, 44, 46, 47, 53, 57) are done after the release with a small group
+- **62.** The checks left (T5, T7 to T9: items 36, 39, 40, 46, 57) are done after the release with a small group
     (owner, 24 Dec 2026), on the live app at https://uptoscratch.org.nz. Use made-up jobs.
     Send Claude the notes.
     Tested 25 Dec 2026: sharing on two phones, debriefs, Draw up the dose, both quizzes, medicine cards, Mentoring, Settings, demo; the
@@ -228,7 +227,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     "the tracker home is fine" to move on to the tests.
 - **57.** The new logo (`docs/logo.md`): (a) open the app in a computer's browser: its tab shows the rat in
     sunnies. (b) If you can, add the app to the Home Screen of a phone that has never had it: the rat in sunnies, with
-    "Up to Scratch" in full under it. Never remove an old icon to do this (the warning in item 37). (c) Search the trade mark
+    "Up to Scratch" in full under it. **Never remove an old icon to do this: that can
+    delete patient details for good.** The patient details of your logged Jobs are stored only on that phone, so nobody can get
+    them back. An old icon keeps its old name; only the name is old. (c) Search the trade mark
     register at iponz.govt.nz for "Up to Scratch" and for a rat in sunglasses; tell Claude about anything close.
 
 **On a date**
@@ -274,107 +275,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **5.** No unpublished scenario id is over 27 characters (nothing back is right):
    `select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
 
-**Probably finished: say "remove them" once you agree**
-
-The owner's tests of 25 Dec 2026 (item 62) seem to cover these, or later changes have replaced what they describe.
-
-- **2.** Streak days off (feature 24) and the read-only demo (feature 26) on a phone.
-- **29.** On the live app (https://uptoscratch.org.nz), signed in, on a phone, the
-    changes from your preview notes (SK-AF to SK-AN, AC-J):
-    - Activities shows "Verbal scenarios"; the Skills form's switch reads Job · Simulation ·
-      Verbal scenario (SK-AM).
-    - + Log a Job, add IO: "Guidelines used · 1" and "Guidelines to learn · 0", both folded. Open
-      Guidelines used, tap "Learn this too" on 3.14; open Guidelines to learn, "Add a guideline to
-      learn", pick one you did not use: it shows without "Used". Save, then check both are in
-      Learn next; reopen the entry and both lists are still there (SK-AL).
-    - Open guideline 1.6: below the notes, "Verbal scenarios with this guideline" shows three
-      and "5 more"; tap one and it opens (AC-F).
-    - No more job titles (AC-J): Settings › Study reads "ATP you're studying to". Set it to
-      EMT, then + Log a Job and "Find a medicine": only EMT medicines are offered. The form has no
-      Role; tap "Working under supervision" and each skill offers Observed · Did it with direct
-      help · Did it, supervised · Did it on my own · I supervised it (only the last when off).
-      The next Job starts with the switch as you left it.
-    - SK-AN: "Choose skills ›" opens straight onto search and the folded groups, with no Recent
-      group. Add Adrenaline for Anaphylaxis: it shows only the name and indication and an "Add a
-      note (optional)" box; no dose, Repeated, Authorisation needed or effect. Type a note, save,
-      reopen the entry: the note is still there.
-    - Skills tab: the Focus layout only (no switch, no Done/Practised/Talked through totals):
-      Next up, Recent, then the menu rows, each opening a page with "‹ Skills".
-    - + Log › Choose skills: the groups start folded. No "Clinical
-      desk called" under Patient. "Additional notes" at the bottom (every entry type): type
-      something, save, reopen the entry and check it is still there.
-    - + Log a Job: the patient comes first, each choice on one row (tap Child: Years shows on a
-      second row).
-    - Find a medicine: type "fent", the list shows names only; tap Fentanyl and check the
-      indications are the CPG's (Moderate to severe pain…); pick one and check the dose chips.
-      Try Aspirin (Myocardial ischaemia, STEMI) and Adrenaline.
-    - Guidelines › Add a guideline: the sections are folded; open one, or search to open matches.
-      The same in Learn next and the quizzes.
-    - Run a verbal scenario, Finish with a guideline ticked as struggled, save, "Log it in
-      Skills": Guidelines to learn already has it; Save: you land back on What next with
-      "✓ Logged in Skills".
-    - Learning log › + Add: pick two domains.
-    - Debriefs into the skills log (SK-AK; needs a mentor and a mentee, or a second account):
-      as one of the pair, Mentoring › Debriefs › "+ Add a debrief" opens the Skills log form
-      "Debrief with …". Set who was on care, add two skills and set "Done by" to each of you,
-      write a note, Save debrief: you land back in Debriefs and the card shows the skills and who
-      did them. In your Skills tab the entry says "Debrief with …". Add a guideline to learn on
-      the debrief and save: it is in your Learn next and, after their app syncs, in the other
-      person's too (AC-H). The card shows "Guidelines used" and "Guidelines to learn", and "Add
-      them to Learn next: …'s · Mine · Both" still works.
-    - As the other person: the Skills tab has a dot and the home asks "… logged a debrief with
-      you": the skills you did are as written, the other's as supervised (mentor) or observed
-      (mentee). "Add patient details ›", fill some in, Save: the ask goes.
-    - As the mentor, on a debrief the mentee wrote: Confirm; the mentee's entry then says
-      "Confirmed by your mentor ✓". Delete a debrief: it goes from both Skills tabs.
-    Say "that works", or what to change.
-- **32.** On the live app (https://uptoscratch.org.nz), signed in, with a second
-    person (or a second account in another browser): Activities › Verbal scenarios. (a) **+ Write
-    your own**: fill in the form, tick "It's made up", keep "Suggest it for the bank" ticked,
-    Save and run it, then Finish and save a run. (b) On the other phone, **Show my code**; on
-    the first, run any scenario, Finish, **Save this run to › Someone else**, type the code (it
-    says "Saving to <name>.") and save; the run shows on the other phone after its next sync.
-    (c) On the editor page (live), **Suggested by staff**: open yours, tick a level and **Add
-    to the bank**. Say "that works", or send notes.
-- **35.** (Who did a skill has changed since: see 37.) On the live app (https://uptoscratch.org.nz), signed in, on a phone, with a
-    second person on the live app too: (a) + Log: no numbers on titles, clay edges and names,
-    switches slide both ways, age, sex and the other bars slide; Outcome and How start open and
-    fold once you pick; Find a medicine fills the page. (b) "Add the second person": your shift
-    colour is listed by name; pick someone, add a skill, set Done by, open Debrief notes, turn on
-    "Share with", type a note, Save (SK-AT; left off, the notes stay in your log). (c) On their phone: the Skills tab has a dot; "Check and add" shows the job with
-    the debrief; Save. (d) The same with your linked mentor or mentee: it says it goes into both
-    logs and Mentoring › Debriefs, and is there without accepting. (e) Mentoring › Debriefs, "+ Add
-    a debrief": the same form. (f) "Share the sign-up link" opens the phone's share sheet. Say
-    "that works", or send notes.
-- **37.** On the live app, signed in on a phone (SK-AW, NV-R, SR-H; pull request #11, merged 22 Dec 2026):
-    (b) + Log a Job, add two people, add a skill, set each person's part, Save; find it under All
-    entries by a name. (c) On their phones: "Check and add" shows the job as they saw it. (d) Use the
-    phone's Back from the form, a search page, a quiz and a Mentoring section. (e) The icon on your Home
-    Screen keeps its old name until it is removed and added again. **Warning: removing the icon can
-    delete patient details for good.** The patient details of your logged Jobs are stored only on that
-    phone, so nobody can get them back. If you have logged any, leave the icon as it is: only its name
-    is old. Say "that works", or send notes.
-- **38.** Mentoring in the app (MS-AH, MS-AI), already merged into `dev`. On the live app, signed in, on a phone: (a) open the app, wait a couple of seconds, tap Mentoring: it shows at once.
-    (b) Open two or three sections and use the phone's Back. (c) To discuss, "+", type a word, tap
-    another tab: it asks "Leave without saving?"; Keep writing keeps it. (d) Open an old
-    link, https://uptoscratch.org.nz/mentoring.html#goals: Goals opens in the app.
-    (e) If you mentor someone, ask them to open theirs too. Say "that works", or send notes.
-- **44.** On the live app: (a) Activities › Draw up the dose › Rocuronium: pull the plunger to the top mark in one
-    go. (b) Play "10 mixed doses" and check the preparation choices, above all where the note says "The
-    guideline gives no dilution for this dose": Adenosine, Calcium, Levetiracetam, Lignocaine IO, Rocuronium,
-    Tranexamic acid IV. Say if you prepare any of them differently. (c) Medicines quiz › Practise one
-    medicine › Morphine, then Midazolam (level ICP or CCP): read Morphine's IV and IM/SC dose cards (now from its own
-    page) and Midazolam's Analgesia for Acute Pain card.
-- **47.** On the live app, on a phone: (a) Medicines quiz › Start, on Moving: tapping the land does nothing; push it.
-    Then Settings › Study › Answer by › Tapping: say how sure you are, then Again, Hard, Good or Easy.
-    (b) Guideline quiz: "Which number is right?" is plain buttons. After one answer press "‹ Back" at the top
-    left, Keep going, then the phone's own Back: both ask "End now?". (c) Skills: the blocks, the Most
-    used / Least used toggle. (d) Skills › + Log › Simulation › Add who supervised or took part: add
-    someone, set "Did it, supervised by …", and save. Then say "Phase 3 is good", or what to change.
-- **53.** On the live app, signed in, on a phone (group 5): (a) Settings › Account › Download my data: the page opens and reads
-    well; (b) Change password, if you use one; (c) Activities › Draw up the dose: the syringe marks look like yours, and a
-    1 ml syringe can still be set; (d) the Medicines quiz in dark mode: marks and bars are easy to see.
-
 ### 8.5 Working-method and app improvements (review, 8 Dec 2026)
 
 1. **Faster opening on weak signal.** Every visit loads `content/guidelines.js` (1.27 MB, about
@@ -398,13 +298,23 @@ The owner's tests of 25 Dec 2026 (item 62) seem to cover these, or later changes
    rework (layout, what else moves there, saving through `edits` like the quiz edits) in its own
    chat with the `new-feature` skill.
 
-8. **A test database for the preview** (owner chose this 25 Dec 2026; nothing made yet, waiting for the
-   owner's yes to the plan). A second free Supabase project, so database changes are tried away from
-   the live data. Steps: (a) make the project in Sydney and load `supabase/schema.sql`; (b) the
-   published preview uses its address, set by `scripts/build-site.js`, with a test that the live app never
-   does; (c) the owner makes new accounts on the preview; (d) try the `linked-jobs` change there
-   first (8.4 item 64). From then on a release starts by running its database changes on the live
-   one, with the owner's yes. It sleeps after a quiet week and has to be woken.
+8. **A test database for the preview** (owner said yes to the plan, 25 Dec 2026; nothing made yet). A second free Supabase
+   project, `cpg-study-test`, so database changes are tried away from the live data. In order:
+   (a) the owner makes it (8.4 item 64). `test-database.sql` is `supabase/schema.sql` from `dev`, after lines that turn on `pg_cron` and
+   `pg_net` and let the app reach new tables, as on the live one (new projects may have that off);
+   (b) Claude checks it, then builds on `dev`: the published preview uses its address and key, in the pages' security line
+   too, set by `scripts/build-site.js`, with a test that the live app never does;
+   (c) the owner makes new accounts on the preview, by email and password (no Google there); editors' changes do not show there;
+   (d) the two files in `supabase/changes/` on the branch `linked-jobs` are run on the test database: `2026-12-25-1-linked-jobs.sql`, then
+   `2026-12-25-2-notices.sql` with its web address changed to the test project's (as written it calls the live one). Claude deploys
+   `job-notices` there (verify_jwt off), with its keys;
+   (e) Claude merges the branch into `dev`, never before (d): jobs added on the preview would be lost. Expect conflicts in `CHANGELOG.md`,
+   `README.md`, `docs/skills-log.md` and `src/views/skillsView.js`; keep SK-CA to SK-CF's log form, and put its new decisions in
+   `docs/skills-log-decisions.md`. The owner tries shared jobs, kept debriefs and one notification on the preview;
+   (f) with the owner's yes, both files are run unchanged on the live database and `job-notices` is deployed there, then the release.
+   Between (e) and (f), nothing goes from `dev` to `main`.
+   From then on every release starts by running its database changes on the live one, with the owner's yes. The test database
+   sleeps after a quiet week and has to be woken.
 
 Smaller releases: the owner prefers fewer, larger ones, so users see fewer changes; to be weighed per release.
 
@@ -477,7 +387,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
   live app. Nothing else waits on `dev`.
 - **On the branch `linked-jobs`:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX,
-  SK-BY) and job notifications (feature 41), built and tested, waiting for the database change (8.4 item 64).
+  SK-BY) and job notifications (feature 41), built and tested. Its database change is tried on the test database first (8.5 item 8).
 
 **Next, in order.**
 
@@ -485,7 +395,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - Sign-up emails (8.4 item 58), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
-- The test database (8.5 item 8), then the `linked-jobs` branch.
+- The test database: the owner makes it (8.4 item 64), then the `linked-jobs` change is tried there, and only then run on
+  the live one (8.5 item 8).
 - Features 42 to 46 (8.1), one chat each: 42 first, waiting for the owner's answers (8.3).
 
 **Later, or waiting** (numbers kept).
@@ -499,17 +410,16 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 3. From 5 Jan 2027: delete the Google Sheet and its backup copy (8.4 item 13).
 4. Security checklist (feature 27). Left: the privacy items (owner) and the documents bucket with the
    first document feature (SEC-F). 8.5 items 1 and 4 any time, each its own chat.
-5. Mentoring space: the owner's check (8.4 item 38). Possible later: reminders for goal dates.
+5. Mentoring space. Possible later: reminders for goal dates.
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 7. Guideline of the day: team totals in the manager view (GD-F).
-9. Skills log: the owner's checks (8.4 items 29, 35 to 37, 39, 40, 46). Later: "Still planned" in
+9. Skills log: the owner's checks (8.4 items 36, 39, 40, 46). Later: "Still planned" in
    `docs/skills-log.md`, and the skills list, nudge periods and suggested targets on the reworked editor
    page (8.5 item 7).
-10. Custom verbal scenarios and run codes: the owner's check (8.4 item 32). Possible later: a QR code for
+10. Custom verbal scenarios and run codes. Possible later: a QR code for
     the run code (CS-C), changing a written scenario.
-11. New design direction (feature 37, 8.6): the owner's check of Phase 3 (8.4 item 47). Phase 4 (the looks
+11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
-12. Draw up the dose: the owner's check (8.4 item 44).
 
-Open owner questions: 8.3 (features 37 and 42) and 8.5 item 8 (the test database).
+Open owner questions: 8.3 (features 37 and 42).

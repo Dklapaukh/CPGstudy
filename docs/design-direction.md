@@ -136,7 +136,7 @@ plan's git history (commit 9099dc1):
    accepted 23 Dec 2026, without the status boxes (DD-S to DD-U).
 3. **Push up to answer.** Built on `dev` 23 Dec 2026 (DD-V to DD-Y) and changed from the owner's notes the
    same day (DD-Z to DD-AB): the Medicines quiz push (Country's land), "Answer by" and the changed
-   motion rule. Waiting for the owner on the preview (plan 8.4 item 47).
+   motion rule. Released 24 Dec 2026; checked by the owner 25 Dec 2026.
 4. **The looks and CPG colours**, in light and dark: Handbook for Activities, Country for the Medicines
    quiz, then the other screens once chosen (plan 8.3). No moving part in regular lists (DD-P).
 
