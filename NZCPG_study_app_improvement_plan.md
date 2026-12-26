@@ -440,8 +440,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 **Next, in order.**
 
 - The owner confirms each person's shift colour on the manager page.
-- Locking entries after 24 hours (feature 51): on `dev`, waiting for the owner on the preview (8.4 item 78). Its database change is still
-  to be run on the test database, then its release steps are in 8.10.
+- Locking entries after 24 hours (feature 51): on `dev`, waiting for the owner on the preview (8.4 item 78). Its database change is on the
+  test database only; the release steps are in 8.10.
 - 8.4 item 52: the repo private (planned 27 Dec 2026).
 - Sign-up emails (8.4 item 58; planned 27 Dec 2026), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
