@@ -112,6 +112,10 @@ export const state = {
   // the tracker's type filter ('' for all), whether every entry is listed, and the line shown
   // once after a save. Memory only: a saved entry is an entry like any other.
   skillDraft: null,
+  // Changes to an entry that locked before they were saved, to copy (feature 51); where its page leads back to.
+  lateDraft: null,
+  entryBackTo: '',
+  entryProblem: '',
   skillsFilter: '',
   skillsShowAll: false,
   skillsPage: '', // the page of the Skills tab shown, from its address ('' the home)

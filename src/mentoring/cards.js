@@ -18,6 +18,7 @@ import {
 import { itemFormHtml, checkinFormHtml, answerFormHtml } from './forms.js';
 import { button, idData, paragraphs, leaveLink, debriefFormHref } from './markup.js';
 import { escapeHtml, plural } from '../logic.js';
+import { isLocked } from '../entryLock.js';
 import { hasLog, isConfirmed, debriefGuidelines, debriefSkill } from '../debriefLog.js';
 import { skillsList } from '../../content/skills-log.js';
 
@@ -277,21 +278,26 @@ function debriefCheckHtml(item, view) {
   return `<p class="ms-muted">${confirmed ? 'Confirmed by your mentor ✓' : 'Waiting for your mentor'}</p>`;
 }
 
+/** What says when a debrief locks: when it was first saved, none for one from before feature 51. */
+const lockOf = (item) => ({ savedAt: Number((item.body.log || {}).savedAt) });
+
 /**
  * A debrief's Change, which opens it on the skills log form (SK-AK); for the person who did not
  * write it, a way to add their own patient details there.
  */
 function debriefChangeLabel(item, view) {
+  if (isLocked(lockOf(item))) return 'Open ›'; // to read, or to add this person's own part (feature 51)
   if (hasLog(item) && item.created_by && item.created_by !== view.me) {
     return 'Change or add my patient details ›';
   }
   return 'Change ›';
 }
 
-/** An item's Change button: none for a skill check; for a debrief, the skills log form (SK-AK). */
+/** An item's Change button: none for a skill check, or a locked debrief of notes only, all here already; for a debrief, the skills log form (SK-AK). */
 function editButtonHtml(item, view) {
   if (item.kind === KIND.SKILL_CHECK) return '';
   if (item.kind === KIND.DEBRIEF) {
+    if (!hasLog(item) && isLocked(lockOf(item))) return '';
     return leaveLink(
       debriefFormHref(view.pair, item.id),
       debriefChangeLabel(item, view),

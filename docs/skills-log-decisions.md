@@ -447,3 +447,12 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-CP (owner, 26 Dec 2026): make the private notes "look different somehow so it's more obvious"; from three pictures, "A": inside Notes, an
   orange box with a dashed edge and a padlock. Not: its own section below Notes (B), or a dark box (C). The button has the padlock too,
   and a button left over on its own row fills the row "so it looks balanced".
+- SK-CQ (owner, 27 Dec 2026; feature 51): an entry locks 24 hours after it is first saved, then is only read or deleted. Chosen from
+  pictures: "A. A summary page", laid out as "Entry saved". Entries from before lock "Everyone at once", 24 hours after the release. A
+  form on the screen when its entry locks can be saved once, up to an hour late; changes put away as a draft can't, but their text is
+  shown to copy. A mentor may still confirm what was asked before the lock; asking ends with it (this replaces "a mentor's confirmation
+  can't be added", 26 Dec). A shared job: "Shouldn't they lock at the same time?", so it locks for everyone 24 hours after whoever logged
+  it first saved it (replaces each copy's own clock, plan 8.10); someone adding it later corrects their copy once, as they add it, for
+  themselves only. A debrief's shared part locks the same way. Your own part (patient details, private notes) of someone else's job or
+  debrief stays open for 24 hours from when it reached your log. Claude: the database refuses a late change too, but takes one
+  made in time and sent late; a "they weren't there" that comes after the lock is only news, with OK.

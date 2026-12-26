@@ -475,6 +475,7 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
       guidelines: [first.id],
       log: {
         at: 1797471000000,
+        savedAt: Date.now(),
         onCare: 'mentee',
         roles: { mentee: 'graduate' },
         skills: [

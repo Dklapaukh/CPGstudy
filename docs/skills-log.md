@@ -138,6 +138,25 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
 - The footer: "No names, NHI, addresses or dates of birth." (R12 reversed for this form only),
   Save entry, and Delete entry for a saved one (asked first).
 
+## Locked entries (feature 51, SK-CQ)
+
+`src/entryLock.js` (pure, `tests/entryLock.test.js`), `src/views/skillsEntryView.js`; behaviour in `tests/skillsLock.test.js`.
+
+- An entry keeps `savedAt`, when it was first saved, and locks 24 hours after. One from before the feature has none: those all lock at
+  `OLD_ENTRIES_LOCK_AT` (`src/constants.js` and `supabase/schema.sql`, set together at the release; a test checks they agree).
+- "Entry saved" and an open saved entry say "You can change this until 10:20 am tomorrow." A locked one opens as a page to read
+  (`#skills-entry/<id>`): what it holds, Delete and Done.
+- **A shared job or debrief carries its `savedAt`, so it locks for everyone at the same time.** After that no change is offered or taken in.
+  Someone adding a job later corrects it as they add it, in their copy only. `addedAt`, when it reached this log, gives them
+  24 hours for their own part: patient details and private notes, in a short form ("Your own part").
+- A form on the screen as its entry locks can be saved once, up to an hour late. Anything later, or put away as a draft, is shown
+  on the entry's page with its text to copy (`state.lateDraft`, kept on the phone with the drafts).
+- What can't be done any more is not asked: "Ask your mentor to confirm", "Update yours?", a debrief's patient details. A mentor can
+  still confirm what was sent before, and a supervisor who adds the job late still confirms what they supervised.
+- **The database** keeps the same rule (`private.entry_locks_at`), so an older app or window can't change a locked entry: a late change
+  leaves it as it was, and that phone reads it back. A change made in time and sent late is taken. A locked debrief can be confirmed or
+  deleted, not changed.
+
 ## The tracker (design C, SK-J)
 
 The Skills home, `#skills` (SK-AI, `src/views/skillsHomeView.js`), has a header of its own like
@@ -150,7 +169,7 @@ Each menu row opens a page with its own address, so Back returns here:
   once first logged 6 months ago, longest first, each with "Log practice" (a Simulation entry with
   that skill). Periods in `content/skills-log.js` (SK-N).
 - **All entries** (`#skills/entries`): a search by skill, medicine or person (every word must match),
-  type chips, newest first; tapping one opens it to edit or delete.
+  type chips, newest first; tapping one opens it to edit or delete, or to read once it is locked.
 - **Your numbers** (`#skills/stats`, SK-AA): 3 months, 12 months or All; entries per month for the
   last six months; each skill attempted on a job or a manikin (not witnessed, not talked through)
   with times, successful and first-attempt success.

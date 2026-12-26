@@ -250,6 +250,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - **The demo and accounts (GA-L, `tests/demoAccountAsk.test.js`):** Learn next and saving a log entry ask for an account; an
   entry typed first waits for the new account. **A removed mentoring link (SK-BU, `tests/skillsDebrief.test.js`):** its debriefs go,
   the jobs stay whole and open as Jobs. **Who a run is for (CS-H, `tests/accountSignIn.test.js`)** can be chosen first.
+- **Locked entries (feature 51, SK-CQ, `tests/skillsLock.test.js`, `tests/entryLock.test.js`):** 24 hours after its first save an entry opens as a
+  page to read, with Delete; a form left open saves once, up to an hour late; later changes are shown to copy; a shared job locks for everyone at
+  once, with no late change offered; one added late leaves only patient details and private notes open, for a day.
 - **Linked jobs (SK-BX, SK-BY, `tests/skillsLinked.test.js`):** the other person's change is offered, checked in the form, and taken or left;
   a change here is offered to them; a supervisor who added the job has confirmed it; a debrief from a link since removed arrives, and says so
   with a dot until Open or OK (SK-CH, `tests/skillsDebrief.test.js`). Once added, both people's later changes, notes and all, are put together when taken; private notes are never sent (SK-CO).

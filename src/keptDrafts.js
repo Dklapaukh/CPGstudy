@@ -12,12 +12,13 @@ import { DRAFTS_KEY, KEEP_DRAFTS_AFTER_MS } from './constants.js';
 
 /** The open account's half-written forms, only those with something in them. */
 function openDrafts() {
-  const { skillDraft, scenarioDraft, customDraft, customMadeUp, customSuggest } = state;
+  const { skillDraft, lateDraft, scenarioDraft, customDraft, customMadeUp, customSuggest } = state;
   const isWorthKeeping =
     skillDraft &&
     (draftHasContent(skillDraft) || hasOtherText(skillDraft) || skillDraft.isPeopleChanged);
   return {
     ...(isWorthKeeping ? { skill: skillDraft } : {}),
+    ...(lateDraft ? { late: lateDraft } : {}),
     ...(scenarioDraft ? { scenario: scenarioDraft } : {}),
     ...(customDraft ? { custom: { customDraft, customMadeUp, customSuggest } } : {}),
   };
@@ -57,6 +58,7 @@ export function restoreDrafts() {
   lastKept = JSON.stringify(drafts);
   // Its form opens at the form itself: a picker, or a wait for an answer, ended with the page.
   if (drafts.skill) state.skillDraft = { ...drafts.skill, picker: '', debriefBusy: false };
+  if (drafts.late) state.lateDraft = drafts.late;
   if (drafts.scenario) {
     state.scenarioDraft = drafts.scenario;
     state.scenarioDebriefId = drafts.scenario.scenarioId;

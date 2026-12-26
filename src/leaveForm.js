@@ -7,7 +7,7 @@
  * and constants.js.
  */
 import { state } from './state.js';
-import { isAskedOnLeaving, draftHasContent } from './skillsLogState.js';
+import { isAskedOnLeaving, draftHasContent, isDraftLocked } from './skillsLogState.js';
 import { saveEntry } from './skillsEvents.js';
 import { askChoice } from './askFirst.js';
 import { goBackTo, placeInTrail, stepForward } from './screenTrail.js';
@@ -43,6 +43,7 @@ async function askThenLeave(goOn) {
       isDebrief: Boolean(draft.debrief),
       canSave: draftHasContent(draft),
       isKept: state.isAccount,
+      isLocked: isDraftLocked(draft),
     }),
   );
   if (state.skillDraft !== draft) return;

@@ -628,6 +628,15 @@ export const SKILLS_HASH = 'skills';
 export const SKILL_LOG_HASH = 'skills-log';
 // "Entry saved", in the form's place after a save (SK-BV).
 export const SKILL_SAVED_HASH = 'skills-saved';
+// One saved entry to read (feature 51, SK-CQ): #skills-entry/<entry id>.
+export const SKILL_ENTRY_HASH = 'skills-entry';
+// An entry locks this long after it is first saved, and a form still open then can be saved once, up
+// to an hour late (feature 51, src/entryLock.js).
+export const LOCK_AFTER_MS = 24 * 60 * 60 * 1000;
+export const LATE_SAVE_MS = 60 * 60 * 1000;
+// Entries from before feature 51 all lock at this moment. AT ITS RELEASE set it to 24 hours after the
+// release, here and in private.entry_locks_at (supabase/schema.sql and its change file): plan 8.10.
+export const OLD_ENTRIES_LOCK_AT = '2026-12-27T10:00:00+13:00';
 // Each entry is one extra entry (prefix + its own id, note = JSON), so it syncs, stays private to
 // the learner (the entries table's row-level security) and needs no backend change (SK-K). A
 // deleted entry keeps its id with an empty note, so the deletion reaches the learner's other phones.
@@ -810,26 +819,30 @@ export const unfinishedRoundQuestion = ({ title, placeText }) => ({
 export const LEAVE_CHOICE = { SAVE: 'save', DRAFT: 'draft', STAY: 'stay', DROP: 'drop' };
 /**
  * Asked by Close or Back on a log entry with something in it (SK-CJ). Only one choice says "save",
- * so it can't be mixed up with the draft; it is left out while there is not enough to save.
+ * so it can't be mixed up with the draft; it is left out while there is not enough to save. Once the entry
+ * has locked, a draft of changes could never be saved, so it is not offered (feature 51).
  */
-export const LEAVE_ENTRY_QUESTION = ({ isSaved, isDebrief, canSave, isKept }) => {
+export const LEAVE_ENTRY_QUESTION = ({ isSaved, isDebrief, canSave, isKept, isLocked = false }) => {
   const noun = isDebrief ? 'debrief' : 'entry';
   const save = {
     value: LEAVE_CHOICE.SAVE,
     label: isSaved ? 'Save my changes' : `Save ${noun} as it is`,
   };
+  const draft = {
+    value: LEAVE_CHOICE.DRAFT,
+    label: isSaved ? 'Keep my changes as a draft' : 'Keep as a draft',
+  };
   const detail = isSaved
     ? `A draft keeps your changes on this phone to finish later. The saved ${noun} stays as it was until you save.`
     : 'A draft stays on this phone, to finish later from the Skills tab.';
+  const keptDetail = isKept ? detail : ''; // the demo keeps nothing on the phone
+  const lockedDetail = `This ${noun} has just locked. Save your changes now, or they are lost.`;
   return {
     question: isSaved ? `You’ve changed this ${noun}` : `This ${noun} isn’t saved yet`,
-    detail: isKept ? detail : '', // the demo keeps nothing on the phone
+    detail: isLocked ? lockedDetail : keptDetail,
     choices: [
       ...(canSave ? [save] : []),
-      {
-        value: LEAVE_CHOICE.DRAFT,
-        label: isSaved ? 'Keep my changes as a draft' : 'Keep as a draft',
-      },
+      ...(isLocked ? [] : [draft]),
       { value: LEAVE_CHOICE.STAY, label: 'Keep writing' },
       { value: LEAVE_CHOICE.DROP, label: isSaved ? 'Undo my changes' : 'Delete', isLoss: true },
     ],

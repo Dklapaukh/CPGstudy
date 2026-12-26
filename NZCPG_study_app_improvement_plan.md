@@ -107,7 +107,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | Live |
 | 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | Live |
 | 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | Live |
-| 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | plan 8.10 | Not built |
+| 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | `docs/skills-log.md` | On `dev` |
 
 ### 8.2 Decisions
 
@@ -162,7 +162,7 @@ Later, no answer needed yet: a better layout for Download my data.
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 78.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 79.
 
 **Due now**
 
@@ -186,6 +186,11 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     log jobs in the app (no names or NHI numbers; age band, sex and complaint stay on the phone). Tell Claude what they say.
 - **75.** A data leak plan (8.9): who you tell, how and how fast if data gets out. Say "write the data leak plan" in a new chat and
     Claude drafts one page for you to check.
+
+- **78.** Locked entries (feature 51), on the preview, https://preview.uptoscratch.org.nz, with made-up jobs. (a) Skills › open a job from
+    before 27 Dec: it opens as a page to read, with a padlock line and Delete. (b) + Log a job and Save: it says until when you can change
+    it. (c) Tomorrow, open that job: it is locked. (d) With a second account: share a job, add it after it locks, correct something, and
+    check only patient details and private notes can still be changed. Then tell Claude "release", or what to change.
 
 **Your checks on the live app**
 
@@ -366,23 +371,13 @@ Still open, each for a later chat unless it says otherwise:
 - The release and live database rules are only written in `CLAUDE.md`; nothing stops a push to `main` or a change to the live database.
 - The employer's agreement on patient details (8.4 item 74) and a data leak plan (item 75) are not done.
 
-### 8.10 Locking entries after 24 hours (feature 51; owner, 26 Dec 2026)
+### 8.10 Locking entries after 24 hours (feature 51; owner, 27 Dec 2026)
 
-Not built; next (the 8.9 fixes it builds on are live). "I think we'll need to lock entries after 24 hours and
-have a prompt somewhere to say that." The owner's choices:
+Built, on `dev` (SK-CQ, `docs/skills-log.md`), waiting for the owner on the preview.
 
-- The 24 hours start when the entry is **first saved** (not at the job's date and time).
-- A locked entry can only be read or **deleted**. So patient details, a mentor's confirmation and a linked job's change can't be
-  added to it after that (the owner was told this).
-- **Entries already saved lock too**, 24 hours after the update reaches people.
-- Suggested prompt: on "Entry saved" and the open entry, "You can change this until 10:20 am tomorrow"; then "Locked: entries can't be
-  changed after 24 hours".
-
-A shared job is one record everyone on it adds to "until the job is locked" (SK-CO, 8.9): each copy locks 24 hours after its own first save, so a late change
-may reach someone whose copy is already locked, and must then not be offered.
-
-To work out while building: an entry does not record when it was first saved; asks that can no longer be met (confirm, add patient
-details, "update yours?") must stop showing; a draft of changes still open when the entry locks; whether the database enforces it too.
+**At the release, in this order:** (1) set `OLD_ENTRIES_LOCK_AT` to 24 hours after the release in `src/constants.js`, `supabase/schema.sql`,
+`supabase/changes/2026-12-27-1-entry-lock.sql` (a test fails unless all three agree); (2) with the owner's yes, run that change file on
+the live database; (3) merge into `main`. The preview uses 10 am on 27 Dec 2026, so its older entries are locked already.
 
 ## 10. Style guide: how all code is written
 
@@ -445,7 +440,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 **Next, in order.**
 
 - The owner confirms each person's shift colour on the manager page.
-- Locking entries after 24 hours (feature 51, 8.10), in a new chat.
+- Locking entries after 24 hours (feature 51): on `dev`, waiting for the owner on the preview (8.4 item 78). Its database change is still
+  to be run on the test database, then its release steps are in 8.10.
 - 8.4 item 52: the repo private (planned 27 Dec 2026).
 - Sign-up emails (8.4 item 58; planned 27 Dec 2026), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft

@@ -35,6 +35,7 @@ const items = [
       guidelines: ['cpg-3-3', 'cpg-3-14'],
       log: {
         at: AT,
+        savedAt: Date.now(), // still open to change (feature 51)
         onCare: 'mentee',
         roles: { mentor: 'paramedic' },
         skills: [
@@ -294,6 +295,7 @@ test('a mentor saving a mentee’s debrief confirms it, with nothing else change
       guidelines: [],
       log: {
         at: AT - 7 * 24 * 3600 * 1000,
+        savedAt: Date.now(),
         onCare: 'mentee',
         roles: { mentee: 'graduate' },
         skills: [{ id: 'iv', attempts: 1, success: true, complication: '', by: 'mentee' }],

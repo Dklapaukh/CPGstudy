@@ -19,6 +19,7 @@ import { doneTime } from './markedState.js';
 import { reviewsDue } from './practiceTable.js';
 import {
   logEntriesFrom,
+  parseRecord,
   newEntryId,
   syncedRecord,
   cardGuidelineId,
@@ -40,7 +41,10 @@ import {
   SKILL_LOG_SETTINGS_ID,
   ALL_PRACTICE_LEVELS,
 } from './constants.js';
-import { noteBoxes } from './debriefLog.js';
+import { noteBoxes, ownPartOf, withOwnPart } from './debriefLog.js';
+import { serverNow } from './clock.js';
+import { lockStage, isLocked, LOCK_STAGE } from './entryLock.js';
+import { differences, differencesInWords } from './linkedJobs.js';
 import { DEBRIEF_TEMPLATE } from './mentoring/items.js';
 
 // How many of the longest texts are named when an entry is too long.
@@ -165,6 +169,9 @@ export function startDraft({
     formScroll: 0, // where the form was when the skills page opened
     offerId: '', // the shared job it was added from (SK-BX)
     checkSent: 0, // when the learner asked their mentor to confirm it (SK-AE)
+    savedAt: 0, // when it was first saved, and when someone else's reached this log (feature 51)
+    addedAt: 0,
+    isOwnPart: false, // the form shows only this person's own part: the rest is locked (feature 51)
     message: '',
   };
 }
@@ -190,6 +197,8 @@ export function editableFromRecord(draft, record) {
   Object.assign(draft, {
     type: record.type,
     at: record.at,
+    savedAt: record.savedAt || 0,
+    addedAt: record.addedAt || 0,
     crew: record.crew || 'oncare',
     setting: record.setting || '',
     assessor: record.assessor, // no longer asked: an older entry keeps its answer, unshown (SK-CD)
@@ -286,6 +295,68 @@ export function editEntry(entryId) {
   });
   noteDraftOpened(state.skillDraft);
   return true;
+}
+
+/* ---------- Locked entries (feature 51, entryLock.js) ---------- */
+
+/** True for a draft of a saved entry or debrief that has locked since: its changes can't be saved. */
+export const isDraftLocked = (draft) => {
+  const isSaved = draft.entryId || (draft.debrief && draft.debrief.item);
+  if (!isSaved) return false;
+  return draft.isOwnPart ? lockStage(draft) === LOCK_STAGE.LOCKED : isLocked(draft);
+};
+
+/** Opens a locked entry's own part in the form: its patient details and private notes. False when too late. */
+export function editOwnPart(entryId) {
+  const entry = logEntries().find((candidate) => candidate.entryId === entryId);
+  if (!entry || lockStage(entry) !== LOCK_STAGE.OWN || !editEntry(entryId)) return false;
+  Object.assign(state.skillDraft, { isOwnPart: true, privateNotesOpen: true });
+  return true;
+}
+
+/** Every text in a value: an entry, its patient, or a part of either. */
+const textsIn = (value) => {
+  if (typeof value === 'string') return [value.trim()];
+  return value && typeof value === 'object' ? Object.values(value).flatMap(textsIn) : [];
+};
+
+/**
+ * What a draft holds that `entry`, saved before it locked, does not: { words ("Changed: the notes."),
+ * texts ([name, text] of what was typed, to copy) }.
+ */
+export function unsavedChanges(draft, entry) {
+  const patient = { ...emptyPatient(), ...(patientOf(entry.entryId) || {}) };
+  const saved = new Set([...textsIn(entry), ...textsIn(patient)]);
+  const typed = [...typedParts(draft), ['Working impression', draft.patient.complaint]];
+  const changes = differences(entry, draftRecord(draft), skillName, true);
+  if (JSON.stringify(patient) !== JSON.stringify(draft.patient)) {
+    changes.changed.push('the patient details');
+  }
+  return {
+    words: differencesInWords(changes),
+    texts: typed.filter(([, text]) => text && text.trim() && !saved.has(text.trim())),
+  };
+}
+
+/** Saves the form's own part, leaving the rest of the entry just as it is. */
+export function saveOwnPart() {
+  const draft = state.skillDraft;
+  const { n } = state.entries[draft.entryId];
+  const note = withOwnPart(n, { ...ownPartOf(n), privateNotes: draft.privateNotes.trim() });
+  if (note !== n) writeEntry(draft.entryId, note);
+  if (draft.type === ENTRY_TYPE.JOB) savePatient(draft.entryId, { ...draft.patient });
+  state.skillDraft = null;
+}
+
+/**
+ * When a draft being saved was first saved, { savedAt, addedAt }: now for a new entry. A job someone
+ * else logged keeps the time they first saved it, and notes when it reached this log.
+ */
+function saveTimes({ entryId, newId, offeredEntryId, savedAt, addedAt }) {
+  if (entryId) return { savedAt, addedAt };
+  const kept = parseRecord((state.entries[offeredEntryId || newId] || {}).n); // saved in another window
+  if (kept) return { savedAt: kept.savedAt, addedAt: kept.addedAt };
+  return offeredEntryId ? { savedAt, addedAt: serverNow() } : { savedAt: serverNow() };
 }
 
 /** The guideline ids the draft's skills and medicines link. */
@@ -561,6 +632,9 @@ function draftRecord(draft) {
   });
 }
 
+/** The same as it is saved now, with when it was first saved. */
+const recordToSave = (draft) => draftRecord({ ...draft, ...saveTimes(draft) });
+
 /** What the open entry holds now when it changed since the form was opened, else null (F33). */
 export function changedSinceOpened(draft) {
   if (!draft.entryId || draft.openedNote === undefined) return null;
@@ -587,7 +661,7 @@ const typedParts = (draft) =>
  * Why an entry of `length` characters can't be saved, naming what to shorten, or '' when it fits
  * (F32): the database takes MAX_ENTRY_NOTE_LENGTH, and would never take a longer one.
  */
-export function tooLongText(draft, length = JSON.stringify(draftRecord(draft)).length) {
+export function tooLongText(draft, length = JSON.stringify(recordToSave(draft)).length) {
   const over = length - MAX_ENTRY_NOTE_LENGTH;
   if (over <= 0) return '';
   const names = typedParts(draft)
@@ -607,7 +681,7 @@ export function tooLongText(draft, length = JSON.stringify(draftRecord(draft)).l
 export function saveDraft() {
   const draft = state.skillDraft;
   const entryId = draft.entryId || draft.offeredEntryId || draft.newId;
-  const record = draftRecord(draft);
+  const record = recordToSave(draft);
   writeEntry(entryId, JSON.stringify(record));
   savePatient(entryId, draft.type === ENTRY_TYPE.JOB ? { ...draft.patient } : null);
   const missed = addNewToLearn(draft);
@@ -669,7 +743,7 @@ export function setTarget(key, months) {
 export function deleteEntry(entryId) {
   writeEntry(entryId, '');
   savePatient(entryId, null);
-  state.skillDraft = null;
+  if (state.skillDraft && state.skillDraft.entryId === entryId) state.skillDraft = null;
 }
 
 /* ---------- What is due (SK-J, SK-Z, SK-BH) ---------- */

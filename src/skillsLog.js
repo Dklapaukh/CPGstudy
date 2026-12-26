@@ -137,6 +137,9 @@ export function syncedRecord(draft) {
   if (draft.checkSent) record.checkSent = draft.checkSent;
   // The shared job it was added from, so a change can be offered to its writer (SK-BX).
   if (draft.offerId) record.offerId = draft.offerId;
+  // When it was first saved, and reached this log if someone else saved it first (feature 51).
+  if (draft.savedAt) record.savedAt = draft.savedAt;
+  if (draft.addedAt) record.addedAt = draft.addedAt;
   const notes = String(draft.notes || '')
     .trim()
     .slice(0, MAX_SKILL_LOG_NOTES);

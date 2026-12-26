@@ -123,6 +123,8 @@
     "src/practiceTable.js",
     "src/skillsLog.js",
     "src/debriefLog.js",
+    "src/entryLock.js",
+    "src/views/skillsEntryView.js",
     "src/debriefState.js",
     "src/skillsLogState.js",
     "src/sortQuiz.js",

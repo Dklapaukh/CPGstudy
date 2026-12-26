@@ -19,6 +19,7 @@ import {
 import { ME } from '../skillPeople.js';
 import { isCheckConfirmed } from '../skillChecks.js';
 import { logSettings, listedSkill, logEntries, skillName } from '../skillsLogState.js';
+import { isLocked } from '../entryLock.js';
 import { segmentHtml, segmentBarHtml } from './skillsView.js';
 import { mentorLinks } from '../mentorEvents.js';
 import { confirmedBySupervisors } from '../sharedJobsState.js';
@@ -154,6 +155,8 @@ export function checkFooterHtml(draft) {
         draft.checkSent,
       ).toLocaleDateString('en-NZ', DAY_FORMAT)}. They confirm it in the Mentoring tab.</p>`
     : '';
+  // A mentor can still answer once the entry is locked, but it is too late to ask (SK-CQ).
+  if (draft.isReading || (entry && isLocked(entry))) return `${confirmed}${sent}`;
   const mentors = mentorLinks();
   const choose =
     draft.choosingMentor && mentors && mentors.length > 1

@@ -140,6 +140,16 @@ function mergeRuns(base, newer, older) {
   return { count: Math.max(count, runs.length), runs };
 }
 
+/**
+ * A debrief's entry, which each phone makes from the debrief: only this person's own part differs.
+ * It reached this log when the first of their phones had it (feature 51).
+ */
+function mergeDebriefEntry(base, newer, older) {
+  const merged = mergeFields(base, newer, older);
+  const times = [newer.addedAt, older.addedAt].filter(Number.isFinite);
+  return times.length ? { ...merged, addedAt: Math.min(...times) } : merged;
+}
+
 const RULES_BY_ID = {
   [QUEUE_ENTRY_ID]: mergeQueue,
   [STREAK_ENTRY_ID]: mergeStreak,
@@ -153,7 +163,7 @@ const RULES_BY_ID = {
 // Tried in order: 'quiz-order-' before 'quiz-', which starts the same.
 const RULES_BY_PREFIX = [
   // Each phone makes it from the debrief; the private notes in it are only this person's (SK-CO).
-  [DEBRIEF_ENTRY_PREFIX, mergeFields],
+  [DEBRIEF_ENTRY_PREFIX, mergeDebriefEntry],
   [GUIDELINE_QUIZ_ENTRY_PREFIX, mergeQuizScore],
   [MEDICINE_TEST_ENTRY_PREFIX, mergeLevelScores],
   [DRAW_UP_ENTRY_PREFIX, mergeLevelScores],

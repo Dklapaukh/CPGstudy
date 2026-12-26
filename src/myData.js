@@ -45,6 +45,8 @@ const FIELD_NAMES = {
   delta: 'To work on',
   plus: 'Went well',
   checkSent: 'Sent to a mentor',
+  savedAt: 'First saved',
+  addedAt: 'Added to this log',
   s: 'Mark',
   n: 'Saved',
 };

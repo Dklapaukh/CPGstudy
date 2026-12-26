@@ -28,7 +28,11 @@ await db.exec(`
   create function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds int)
     returns bigint language sql as $$ insert into net.calls values (url, headers); select 1::bigint $$;
 `);
-const schema = readFileSync(process.argv[2], 'utf8');
+// Entries from before feature 51 are still open in these checks; its own, at the end, lock them.
+const OLD_LOCK = /timestamptz '[^']+' -- OLD_ENTRIES_LOCK_AT/;
+const oldEntriesLockAt = (time) =>
+  readFileSync(process.argv[2], 'utf8').replace(OLD_LOCK, `timestamptz '${time}' --`);
+const schema = oldEntriesLockAt('2999-01-01');
 await db.exec(schema);
 await db.exec(schema); // running it twice is safe
 
@@ -1217,5 +1221,98 @@ await as('huia', 'select delete_my_account()');
 const left = await kept('moa');
 assert.equal(left.length, 2);
 assert.equal(left[0].other_name, 'Huia');
+
+// Entries lock 24 hours after they are first saved (feature 51), those from before it at one moment.
+await db.exec(oldEntriesLockAt('2026-12-01'));
+const DAY = 24 * 3600e3;
+const logEntry = (changes) => JSON.stringify({ type: 'job', skills: [], ...changes });
+const saveLog = (id, n, t) =>
+  as(
+    'ann',
+    `insert into entries (id, n, t) values ($1, $2, $3) on conflict (user_id, id) do update set n = excluded.n, t = excluded.t`,
+    [id, n, t],
+  );
+const logOf = async (id) => (await as('ann', 'select n, t from entries where id = $1', [id]))[0];
+const start = Date.now();
+const savedAt = start - DAY - 30 * 60e3; // locked for half an hour
+await saveLog('skill-log-l1', logEntry({ savedAt }), savedAt);
+await saveLog('skill-log-l1', logEntry({ savedAt, notes: 'in time' }), start);
+assert.match(
+  (await logOf('skill-log-l1')).n,
+  /in time/,
+  'a form left open is saved up to an hour late',
+);
+const longAgo = start - 3 * DAY;
+await saveLog('skill-log-l2', logEntry({ savedAt: longAgo }), longAgo);
+await saveLog('skill-log-l2', logEntry({ savedAt: longAgo, notes: 'late' }), start);
+assert.doesNotMatch((await logOf('skill-log-l2')).n, /late/, 'then nothing in it changes');
+assert.equal(Number((await logOf('skill-log-l2')).t), start + 1, 'and that phone reads it back');
+await saveLog('skill-log-l2', logEntry({ savedAt: longAgo, privateNotes: 'late' }), start + 2);
+assert.doesNotMatch((await logOf('skill-log-l2')).n, /late/, 'nor its private notes');
+const offline = longAgo + DAY / 2;
+await saveLog('skill-log-l3', logEntry({ savedAt: longAgo }), longAgo);
+await saveLog('skill-log-l3', logEntry({ savedAt: longAgo, notes: 'offline' }), offline);
+assert.match((await logOf('skill-log-l3')).n, /offline/, 'changed in time, sent late');
+await saveLog('skill-log-l3', '', start);
+assert.equal((await logOf('skill-log-l3')).n, '', 'a locked entry can be deleted');
+const own = { savedAt: longAgo, addedAt: start - DAY / 2 };
+await saveLog('skill-log-l4', logEntry(own), start - DAY / 2);
+await saveLog('skill-log-l4', logEntry({ ...own, privateNotes: 'mine' }), start);
+assert.match((await logOf('skill-log-l4')).n, /mine/, 'private notes, a day after it was added');
+await saveLog('skill-log-l4', logEntry({ ...own, privateNotes: 'mine', notes: 'late' }), start + 1);
+assert.doesNotMatch((await logOf('skill-log-l4')).n, /late/, 'but nothing else');
+await saveLog('skill-log-l5', logEntry({}), longAgo);
+await saveLog('skill-log-l5', logEntry({ notes: 'late' }), start);
+assert.doesNotMatch((await logOf('skill-log-l5')).n, /late/, 'one from before the feature');
+await saveLog('skill-log-d1', logEntry({ debrief: { id: 'x' } }), longAgo);
+await saveLog('skill-log-d1', logEntry({ debrief: { id: 'x', confirmed: true } }), start);
+assert.match((await logOf('skill-log-d1')).n, /confirmed/, 'one made from a debrief follows it');
+await saveLog('skill-log-settings', '{"targets":{}}', longAgo);
+await saveLog('skill-log-settings', '{"targets":{"iv":3}}', start);
+assert.match((await logOf('skill-log-settings')).n, /iv/, 'the log’s settings are no entry');
+
+// A shared job locks for both at once: added late it is kept as corrected, and offered to nobody.
+const lockedJob = (text, time) =>
+  JSON.stringify({ ...JSON.parse(wholeJob('one', text)), savedAt: time });
+const jobRow = async (entry) =>
+  (await db.query('select * from shared_jobs where entry_id = $1', [entry])).rows[0];
+for (const [entry, time, versions, notes] of [
+  ['skill-log-k1', start, [1, 2], ['theirs changed', 'mine changed']],
+  ['skill-log-k2', longAgo, [0, 0], ['theirs', 'mine']],
+]) {
+  await as('ann', 'select share_job($1, $2, $3)', [ids.ben, entry, lockedJob('theirs', time)]);
+  const { id } = await jobRow(entry);
+  await as('ben', 'select keep_shared_job($1, $2, true)', [id, lockedJob('mine', time)]);
+  await as('ann', 'select share_job($1, $2, $3)', [
+    ids.ben,
+    entry,
+    lockedJob('theirs changed', time),
+  ]);
+  await as('ben', 'select keep_shared_job($1, $2, true)', [id, lockedJob('mine changed', time)]);
+  const row = await jobRow(entry);
+  assert.equal(row.status, 'added');
+  assert.equal(row.body.savedAt, time);
+  assert.deepEqual([row.from_version, row.to_version], versions);
+  assert.deepEqual([row.body.notes, row.to_body.notes], notes);
+}
+
+// A locked debrief is confirmed or deleted, never changed.
+await db.exec(`insert into mentor_links (mentor_id, mentee_id) values ('${ids.ann}', '${ids.ben}')
+  on conflict do nothing`);
+// (Written three days ago: the database stamps the time itself.)
+await db.exec('alter table mentoring_items disable trigger mentoring_item_stamps');
+await db.query(
+  `insert into mentoring_items (id, mentor_id, mentee_id, kind, body, created_at)
+   values ($1, $2, $3, 'debrief', '{"date":"a"}', now() - interval '3 days')`,
+  ['00000000-0000-4000-8000-000000000051', ids.ann, ids.ben],
+);
+await db.exec('alter table mentoring_items enable trigger mentoring_item_stamps');
+const lockedDebrief = `where id = '00000000-0000-4000-8000-000000000051'`;
+await fails('ben', `update mentoring_items set body = '{"date":"b"}' ${lockedDebrief}`);
+await as('ann', `update mentoring_items set done = true ${lockedDebrief}`);
+const [confirmedLate] = await as('ann', `select * from mentoring_items ${lockedDebrief}`);
+assert.deepEqual([confirmedLate.done, confirmedLate.body.date], [true, 'a']);
+await as('ann', `delete from mentoring_items ${lockedDebrief}`);
+assert.equal((await as('ann', `select * from mentoring_items ${lockedDebrief}`)).length, 0);
 
 console.log('schema checks passed');

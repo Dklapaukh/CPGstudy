@@ -28,6 +28,7 @@ import {
   logEntries,
   skillName,
 } from './skillsLogState.js';
+import { isLocked } from './entryLock.js';
 import { putInOutbox, sendOutbox, isInOutbox, wasRefused } from './sharedOutbox.js';
 import { keepOnPhone, keptObject } from './phoneStorage.js';
 import { MESSAGES, SKILL_LOG_ENTRY_PREFIX, DECLINED_KEPT_KEY } from './constants.js';
@@ -331,14 +332,17 @@ const hasAdded = (entry, person) =>
 const readableLinks = () =>
   links.account === state.trackerKey ? Object.values(links.rows).filter((row) => row.theirs) : [];
 
-/** Those with a version not dealt with yet, each with its entry: [{ row, entry }]. */
+/**
+ * Those with a version not dealt with yet, each with its entry: [{ row, entry }]. A locked job takes no
+ * change, so none is offered (feature 51).
+ */
 function unseenLinks() {
   const rows = readableLinks().filter((row) => row.their_version > row.seen);
   if (!rows.length) return [];
   const entries = logEntries();
   return rows
     .map((row) => ({ row, entry: entries.find((entry) => isLinkOf(row, entry)) }))
-    .filter(({ entry }) => entry);
+    .filter(({ entry }) => entry && !isLocked(entry));
 }
 
 /**
@@ -440,7 +444,7 @@ function keepWithOffer({ entryId, record, sharedJobId, offeredRecord }) {
     job: id,
     copy: versionFor(record, { id: me, name: state.label || '' }, writer),
     // Only as it is added: after that the database sees for itself. An offer holds what was written too.
-    is_change: !theirs || !isSameJob(record, theirs, true),
+    is_change: !isLocked(record) && (!theirs || !isSameJob(record, theirs, true)),
     ...(offeredRecord ? { taken: codesOf(offeredRecord, me) } : {}),
   });
 }
@@ -460,11 +464,22 @@ export async function shareSavedJob(saved) {
   return '';
 }
 
-/** Who will be offered the change in an entry just saved: those whose own version now differs. */
-export const toldOfChange = (entry) =>
+/** The names of those whose own version of an entry's job differs from it. */
+const othersDiffering = (entry) =>
   readableLinks()
     .filter((row) => isLinkOf(row, entry) && !isSameJob(entry, row.theirs))
     .map((row) => row.other_name || 'They');
+
+/** Who will be offered the change in an entry just saved: nobody once the job is locked (feature 51). */
+export const toldOfChange = (entry) => (isLocked(entry) ? [] : othersDiffering(entry));
+
+/**
+ * True when an entry just saved says something nobody else on the job will get, as it is locked for
+ * them: a form left open past the lock, or a job corrected as it was added (feature 51).
+ */
+export const isOnlyInYours = (entry, offered = null) =>
+  isLocked(entry) &&
+  (offered ? !isSameJob(entry, offered, true) : othersDiffering(entry).length > 0);
 
 /**
  * What the supervisors on an entry have confirmed by adding the job themselves:

@@ -49,7 +49,16 @@ import {
   learnGuidelineIds,
   draftHasContent,
   hasUnfinishedDraft,
+  isDraftLocked,
 } from '../skillsLogState.js';
+import {
+  lockStage,
+  locksAt,
+  ownPartLocksAt,
+  isLocked,
+  lockTimeInWords,
+  LOCK_STAGE,
+} from '../entryLock.js';
 import { tabBarHtml, settingsLinkHtml } from './tabBar.js';
 import { studyOnlyHtml } from './templates.js';
 import { demoBannerHtml } from './demoBanner.js';
@@ -73,6 +82,8 @@ import {
   SETTINGS_HASH,
   MAX_SKILL_LOG_NOTES,
   MAX_ENTRY_DEBRIEF_NOTE,
+  LATE_SAVE_MS,
+  SKILL_ENTRY_HASH,
 } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -241,19 +252,29 @@ export const emptyHtml =
     practise on a manikin or talk through in a verbal scenario. The tracker shows when you last used
     or simulated each one, and tells you when one could do with a refresh.</p></div>`;
 
+/** The way back to an entry half written, and to changes an entry locked before they were saved (feature 51). */
+function unfinishedHtml() {
+  const { skillDraft, lateDraft } = state;
+  const isLate = Boolean(skillDraft && isDraftLocked(skillDraft));
+  const lateAddress = isLate
+    ? SKILL_LOG_HASH
+    : lateDraft && `${SKILL_ENTRY_HASH}/${escapeHtml(lateDraft.lateEntryId)}`;
+  const link = (address, words) => `<a class="skills-continue" href="#${address}">${words} ›</a>`;
+  const noun = skillDraft && openedAsDebrief(skillDraft) ? 'debrief' : 'entry';
+  return [
+    skillDraft && !isLate ? link(SKILL_LOG_HASH, `Finish the ${noun} you started`) : '',
+    lateAddress ? link(lateAddress, 'See the changes that weren’t saved in time') : '',
+  ].join('');
+}
+
 /** The line at the top after a save, and an unfinished entry to go back to. */
 export function noticesHtml() {
   const message = state.skillsMessage
     ? `<p class="skills-message" role="status">${escapeHtml(state.skillsMessage)}</p>`
     : '';
-  const draft = state.skillDraft
-    ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the ${
-        openedAsDebrief(state.skillDraft) ? 'debrief' : 'entry'
-      } you started ›</a>`
-    : '';
   return [
     message,
-    draft,
+    unfinishedHtml(),
     offersHtml(),
     linkedChangesHtml(),
     declinedHtml(),
@@ -296,13 +317,17 @@ function declinedHtml() {
       const date = new Date(entry.at).toLocaleDateString('en-NZ', DAY_MONTH);
       const name = escapeHtml(person.name || 'Someone');
       const summary = escapeHtml(sharedSummary(entry, skillName));
+      // Once it is locked nobody can be taken off, so it is only news (feature 51).
+      const isPast = isLocked(entry);
+      const advice = isPast
+        ? 'It has locked, so they can’t be taken off it now.'
+        : 'If you picked the wrong person, open it and take them off with ×.';
       return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} said they
-        weren’t on your ${nounOf(entry)} on ${date}.</b>${summary ? ` ${summary}.` : ''} If you
-        picked the wrong person, open it and take them off with ×.</p><div
+        weren’t on your ${nounOf(entry)} on ${date}.</b>${summary ? ` ${summary}.` : ''} ${advice}</p><div
         class="skills-chips"><button class="skills-small-button" type="button"
         data-action="skills-edit" data-entry="${escapeHtml(entry.entryId)}">Open the ${nounOf(entry)}
         ›</button><button class="skills-small-button" type="button" data-action="skills-declined-keep"
-        data-offer="${escapeHtml(offer)}">Leave as it is</button></div></div>`;
+        data-offer="${escapeHtml(offer)}">${isPast ? 'OK' : 'Leave as it is'}</button></div></div>`;
     })
     .join('');
 }
@@ -342,6 +367,8 @@ function debriefAsksHtml() {
       const data = `data-entry="${escapeHtml(entry.entryId)}"`;
       // Their mentor confirms and adds patient details in one go, here or in Mentoring (SK-BQ).
       const isMentor = entry.debrief.mentor === state.trackerKey && !entry.debrief.confirmed;
+      const isPast = isLocked(entry); // only their own part is left to them, and confirming is in Mentoring
+      if (isPast) return lockedDebriefAskHtml(name, date, data, isMentor);
       const ask = isMentor
         ? 'It’s in your skills log. Saving it confirms the skills, and you can add your own patient details.'
         : 'It’s in your skills log. The patient details stay on each phone: add yours?';
@@ -352,6 +379,16 @@ function debriefAsksHtml() {
         class="skills-small-button" type="button" data-action="skills-debrief-skip" ${data}>${isMentor ? 'Later, in Mentoring' : 'Not needed'}</button></div></div>`;
     })
     .join('');
+}
+
+/** The same once the debrief has locked (feature 51): their own part can still be added, for a day. */
+function lockedDebriefAskHtml(name, date, data, isMentor) {
+  const confirm = isMentor ? ' Confirm the skills in Mentoring › Debriefs.' : '';
+  return `<div class="skills-card skills-debrief-ask" role="status"><p><b>${name} logged a debrief
+    with you (${date}).</b> It’s in your skills log, and locked.${confirm} The patient details stay on each phone: add
+    yours?</p><div class="skills-chips"><button class="skills-small-button" type="button"
+    data-action="skills-edit" ${data}>Add patient details ›</button><button class="skills-small-button"
+    type="button" data-action="skills-debrief-skip" ${data}>Not needed</button></div></div>`;
 }
 
 /** Debriefs that arrived after their mentoring link was removed (SK-CH): only news, nothing to answer. */
@@ -1060,6 +1097,26 @@ const updateNoteHtml = ({ updatedTo }) =>
       }Save to update yours, or Close to decide later.</p>`
     : '';
 
+/** A line about the lock, with a padlock (feature 51). */
+export const lockNoteHtml = (words) => `<p class="log-lock">${LOCK_ICON}<span>${words}</span></p>`;
+
+/** Above the form: until when the entry can be changed, or what can still be done once it has locked. */
+function formLockHtml(draft) {
+  const isSaved = draft.entryId || (draft.debrief && draft.debrief.item);
+  if (!isSaved) {
+    return draft.offeredEntryId && lockStage(draft) !== LOCK_STAGE.OPEN
+      ? lockNoteHtml(`This job has locked. You can correct it once, as you add it, and only in your
+          copy. After that you have 24 hours to change your own patient details and private notes.`)
+      : '';
+  }
+  const time = draft.isOwnPart ? ownPartLocksAt(draft) : locksAt(draft);
+  return lockNoteHtml(
+    isDraftLocked(draft)
+      ? `This has just locked. You can save your changes once, until ${lockTimeInWords(time + LATE_SAVE_MS)}.`
+      : `You can change this until ${lockTimeInWords(time)}.`,
+  );
+}
+
 /** The scenario this entry was made from (SK-B), above the form. */
 function scenarioNoteHtml(draft) {
   if (draft.type !== ENTRY_TYPE.SCENARIO || !draft.scenarioId || draft.entryId) return '';
@@ -1257,24 +1314,47 @@ function footerHtml(draft) {
   )}${after ? `<div class="skills-footer skills-footer--after">${after}</div>` : ''}`;
 }
 
+/** The form's title: whose debrief, this person's own part of a locked entry, or an entry and its type. */
+function formTitleHtml(draft) {
+  if (openedAsDebrief(draft)) return `Debrief with ${escapeHtml(draft.debrief.otherName)}`;
+  if (draft.isOwnPart) return 'Your own part';
+  return `${draft.entryId ? 'Edit entry' : 'New entry'}<span class="log-header__type"> · ${
+    ENTRY_TYPE_NAMES[draft.type].tab
+  }</span>`;
+}
+
+/** Where Close leads: the screen the form is opened from. */
+function closeAddress(draft) {
+  if (draft.isOwnPart) return `#${SKILL_ENTRY_HASH}/${escapeHtml(draft.entryId)}`;
+  const isFromMentoring = openedAsDebrief(draft) && draft.debrief.from === 'mentoring';
+  return isFromMentoring ? '#mentoring/debriefs' : `#${SKILLS_HASH}`;
+}
+
 /**
  * The form's own header (SK-BV, SK-CB): Close, then its title, which stay at the top, over the type
  * switch, which scrolls away; the title then says the type instead (styles/app.css).
  */
 function formHeaderHtml(draft) {
   const isDebrief = openedAsDebrief(draft);
-  const title = isDebrief
-    ? `Debrief with ${escapeHtml(draft.debrief.otherName)}`
-    : `${draft.entryId ? 'Edit entry' : 'New entry'}<span class="log-header__type"> · ${
-        ENTRY_TYPE_NAMES[draft.type].tab
-      }</span>`;
-  const closesTo =
-    isDebrief && draft.debrief.from === 'mentoring' ? '#mentoring/debriefs' : `#${SKILLS_HASH}`;
-  const types = isDebrief
-    ? ''
-    : `<div class="skills-screen log-header__types">${typeSwitchHtml(draft)}</div>`;
+  const closesTo = closeAddress(draft);
+  const types =
+    isDebrief || draft.isOwnPart
+      ? ''
+      : `<div class="skills-screen log-header__types">${typeSwitchHtml(draft)}</div>`;
   return `<header class="log-header"><button class="log-header__close" type="button"
-    data-action="skills-close" data-to="${closesTo}">Close</button><h1 class="skills-form__title">${title}</h1></header>${types}`;
+    data-action="skills-close" data-to="${closesTo}">Close</button><h1 class="skills-form__title">${formTitleHtml(draft)}</h1></header>${types}`;
+}
+
+/** The form for a locked entry's own part (feature 51): the patient details and private notes only. */
+function renderOwnPart(draft) {
+  const open = 'data-action="skills-note-open" data-field="privateNotes"';
+  const privateNotes =
+    privateNotesHtml(draft) ||
+    addGridHtml([addButtonHtml('Private note', open, 'Add a private note', LOCK_ICON)]);
+  app.innerHTML = `${formHeaderHtml(draft)}
+    <main class="page-padding skills-screen skills-form skills-log-form">${formLockHtml(draft)}${patientHtml(draft)}
+    ${sectionHtml(draft, 'written', 'Notes', privateNotes)}
+    <div class="skills-footer">${NOTICE}${formMessageHtml(draft)}</div>${saveBarHtml(draft, 'Save')}</main>`;
 }
 
 /**
@@ -1283,6 +1363,10 @@ function formHeaderHtml(draft) {
  */
 export function renderSkillForm() {
   const draft = state.skillDraft;
+  if (draft.isOwnPart) {
+    renderOwnPart(draft);
+    return;
+  }
   if (draft.picker === 'skill') {
     app.innerHTML = skillsPageHtml(draft);
     return;
@@ -1293,6 +1377,6 @@ export function renderSkillForm() {
   }
   app.innerHTML = `${formHeaderHtml(draft)}
     <main class="page-padding skills-screen skills-form skills-log-form">
-    ${state.isAccount ? '' : DEMO_NOTE}${updateNoteHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
+    ${state.isAccount ? '' : DEMO_NOTE}${formLockHtml(draft)}${updateNoteHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
     ${doneHtml(draft)}${simulationHtml(draft)}${writtenHtml(draft)}${footerHtml(draft)}</main>`;
 }

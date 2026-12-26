@@ -3,6 +3,11 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-27: Skills log: an entry locks 24 hours after it is first saved, then is only read or deleted; a shared job or debrief locks
+  for everyone at once, your own patient details and private notes a day after it reached you (feature 51, SK-CQ). Needs a database change.
+
 ## Release 2026-12-26, third (shared records, private notes, shift colours, the log form's cards, compact Settings)
 
 - 2026-12-26: Log form: a button left over on its own row, such as + Private note, fills the row (SK-CP).

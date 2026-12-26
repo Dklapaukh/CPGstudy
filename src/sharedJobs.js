@@ -91,6 +91,7 @@ export function copyFor(record, writer, reader) {
     v: record.v,
     type: record.type,
     at: record.at,
+    ...(record.savedAt ? { savedAt: record.savedAt } : {}), // it locks for everyone at once (SK-CQ)
     ...(record.type === ENTRY_TYPE.JOB
       ? { crew: isPair && record.crew === 'offsider' ? 'oncare' : 'offsider' }
       : { setting: record.setting || '' }),
@@ -170,6 +171,7 @@ export function recordFromShared(body) {
     isWhole: record.shared === WHOLE_COPY,
     type: record.type,
     at: record.at,
+    ...(record.savedAt > 0 ? { savedAt: Number(record.savedAt) } : {}),
     crew: record.crew === 'offsider' ? 'offsider' : 'oncare',
     setting: SIMULATION_SETTINGS.some(({ id }) => id === record.setting) ? record.setting : '',
     people: peopleFrom(people),

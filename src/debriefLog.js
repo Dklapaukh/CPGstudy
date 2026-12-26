@@ -80,6 +80,8 @@ export function debriefLog(record, { writerSide, skills }) {
   const learn = learnIds(record.learn);
   return {
     at: record.at,
+    // It locks for both a day after this (feature 51); a debrief from before has none.
+    ...(record.savedAt ? { savedAt: record.savedAt } : {}),
     onCare: record.crew === 'offsider' ? other : writerSide,
     skills: record.skills.map((skill, index) => ({
       ...(skill.id ? { id: skill.id } : { name: skill.name }),
@@ -211,6 +213,7 @@ export function entryFromDebrief(item, me, otherName = '', mostNoteLetters = MAX
     v: SKILL_LOG_VERSION,
     type: ENTRY_TYPE.JOB,
     at: timeOf(item),
+    ...(log.savedAt > 0 ? { savedAt: Number(log.savedAt) } : {}),
     crew: log.onCare === side ? 'oncare' : 'offsider',
     people: [other],
     skills: log.skills.filter(Boolean).map((skill) => entrySkill(debriefSkill(skill), side, other)),
@@ -240,23 +243,41 @@ export function entryFromDebrief(item, me, otherName = '', mostNoteLetters = MAX
 const NOTE_LENGTHS = [MAX_SKILL_LOG_NOTES, 500, 250, 100];
 
 /**
- * The entry `me` keeps from a debrief, with their `privateNotes`, as text that fits the database, or ''
+ * The entry `me` keeps from a debrief, with their `own` part (ownPartOf), as text that fits the database, or ''
  * when there is none.
  */
-export function debriefEntryNote(item, me, otherName, privateNotes = '') {
+export function debriefEntryNote(item, me, otherName, own = {}) {
   if (!entryFromDebrief(item, me)) return '';
   const texts = NOTE_LENGTHS.map((most) =>
-    withPrivateNotes(JSON.stringify(entryFromDebrief(item, me, otherName, most)), privateNotes),
+    withOwnPart(JSON.stringify(entryFromDebrief(item, me, otherName, most)), own),
   );
   return texts.find((text) => text.length <= MAX_ENTRY_NOTE_LENGTH) || texts.at(-1);
 }
 
-/** The private notes in an entry's note, or '' (SK-CO). */
-export const privateNotesIn = (note) => String((parseRecord(note) || {}).privateNotes || '');
+/**
+ * What of an entry's note is only this person's: { privateNotes ('' for none, SK-CO), addedAt (when it
+ * reached their log, 0 when they wrote it; feature 51) }.
+ */
+export function ownPartOf(note) {
+  const { privateNotes = '', addedAt = 0 } = parseRecord(note) || {};
+  return { privateNotes: String(privateNotes), addedAt: Number(addedAt) || 0 };
+}
 
-/** An entry's `note` made from a debrief, with this person's private notes: a debrief never holds them. */
-export const withPrivateNotes = (note, privateNotes) =>
-  note && privateNotes ? JSON.stringify({ ...JSON.parse(note), privateNotes }) : note;
+/** An entry's `note` with this person's own part in place of any it had: a debrief never holds one. */
+export function withOwnPart(note, { privateNotes = '', addedAt = 0 }) {
+  if (!note) return note;
+  const record = JSON.parse(note);
+  delete record.privateNotes;
+  delete record.addedAt;
+  return JSON.stringify({
+    ...record,
+    ...(addedAt ? { addedAt } : {}),
+    ...(privateNotes ? { privateNotes } : {}),
+  });
+}
+
+/** The own part of a debrief just reaching the log of `me`: when, unless they wrote it themselves. */
+export const newOwnPart = (item, me, now) => (item.created_by === me ? {} : { addedAt: now });
 
 /** A debrief entry whose mentoring link has gone, as a Job of its own with all it held (SK-BU). */
 function jobOnItsOwn(record) {
@@ -268,8 +289,8 @@ function jobOnItsOwn(record) {
  * The Job of its own that `me` keeps from a debrief whose link has gone (SK-BY), or '' for one with
  * no log. `keptDebrief` is a kept_debriefs row, { item, other_name }.
  */
-function jobFromKept({ item, other_name: otherName }, me) {
-  const note = debriefEntryNote(item, me, otherName);
+function jobFromKept({ item, other_name: otherName }, me, now) {
+  const note = debriefEntryNote(item, me, otherName, newOwnPart(item, me, now));
   return note ? jobOnItsOwn(JSON.parse(note)) : '';
 }
 
@@ -279,9 +300,17 @@ function jobFromKept({ item, other_name: otherName }, me) {
  * pairs still linked (a debrief gone from a linked pair was deleted, so its entry goes too; one
  * from a link since removed stays, as a plain Job: SK-BU). `names` are the others' names by id.
  * `kept` are the debriefs the database kept from links since removed (SK-BY): the newest of each,
- * and any this log never had; one deleted here stays deleted.
+ * and any this log never had; one deleted here stays deleted. `now` is when a new one reaches this log.
  */
-export function debriefEntryWrites({ items, entries, me, pairKeys, names = {}, kept = [] }) {
+export function debriefEntryWrites({
+  items,
+  entries,
+  me,
+  pairKeys,
+  names = {},
+  kept = [],
+  now = 0,
+}) {
   const writes = [];
   const current = new Set();
   for (const item of items.filter(hasLog)) {
@@ -292,12 +321,12 @@ export function debriefEntryWrites({ items, entries, me, pairKeys, names = {}, k
       item,
       me,
       names[me === item.mentor_id ? item.mentee_id : item.mentor_id],
-      privateNotesIn(kept),
+      kept ? ownPartOf(kept) : newOwnPart(item, me, now),
     );
     if (note && note !== kept) writes.push({ entryId, note });
   }
   const keptNotes = Object.fromEntries(
-    kept.map((row) => [debriefEntryId(row.item_id), jobFromKept(row, me)]),
+    kept.map((row) => [debriefEntryId(row.item_id), jobFromKept(row, me, now)]),
   );
   for (const [entryId, note] of Object.entries(keptNotes)) {
     if (note && !entries[entryId]) writes.push({ entryId, note });
@@ -311,7 +340,7 @@ export function debriefEntryWrites({ items, entries, me, pairKeys, names = {}, k
     writes.push({
       entryId,
       note:
-        withPrivateNotes(keptNotes[entryId], privateNotesIn(entry.n)) ||
+        withOwnPart(keptNotes[entryId], ownPartOf(entry.n)) ||
         (isLinked ? '' : jobOnItsOwn(record)),
     });
   }
@@ -359,6 +388,7 @@ export function debriefFormFields(item, me) {
   const guidelines = Array.isArray(log.guidelines) ? log.guidelines : [];
   return {
     at: timeOf(item),
+    savedAt: Number(log.savedAt) || 0,
     crew: !log.onCare || log.onCare === side ? 'oncare' : 'offsider',
     skills: (Array.isArray(log.skills) ? log.skills : []).map(debriefSkill).map((skill) => ({
       ...skill,
