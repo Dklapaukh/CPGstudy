@@ -17,6 +17,13 @@ const SALT_BYTES = 16;
 const RECORD_SIZE = 4096;
 const REASON_LETTERS = 300; // of a push service's reply, for the log
 const LAST_RECORD = 2; // the byte that ends the only record
+// How long one push may take before it is given up (NT-F).
+export const SEND_LIMIT_MS = 5000;
+// The push services browsers use, by host: Chrome and Samsung (and Chrome's test one), Firefox, Safari and
+// Edge. A phone's address comes from the app, so nothing is ever sent anywhere else (SEC-H).
+const PUSH_HOSTS = ['fcm.googleapis.com', 'jmt17.google.com', 'updates.push.services.mozilla.com'];
+const PUSH_HOST_ENDINGS = ['.push.apple.com', '.notify.windows.com'];
+const GONE = 410; // what a push service answers for a phone it no longer knows
 
 const utf8 = (text) => new TextEncoder().encode(text);
 
@@ -126,8 +133,29 @@ export async function isKeyPair({ privateKey, publicKey }) {
   }
 }
 
-/** Sends `text` to a phone { endpoint, p256dh, auth }; returns the push service's status, logging why it refused. */
-export async function sendWebPush(phone, text, { privateKey, publicKey, now, fetchFn }) {
+/** True when `endpoint` is an address of a known push service. */
+export function isPushService(endpoint) {
+  if (!URL.canParse(endpoint)) return false;
+  const { protocol, host } = new URL(endpoint); // host has the port, unless it is the usual one
+  return (
+    protocol === 'https:' &&
+    (PUSH_HOSTS.includes(host) || PUSH_HOST_ENDINGS.some((ending) => host.endsWith(ending)))
+  );
+}
+
+/**
+ * Sends `text` to a phone { endpoint, p256dh, auth }; returns the push service's status, logging why it
+ * refused. Throws after `limitMs`. An address that is no push service's counts as a phone that has gone.
+ */
+export async function sendWebPush(
+  phone,
+  text,
+  { privateKey, publicKey, now, fetchFn, limitMs = SEND_LIMIT_MS },
+) {
+  if (!isPushService(phone.endpoint)) {
+    console.error('Not a known push service: the phone is forgotten');
+    return GONE;
+  }
   const token = await vapidToken(new URL(phone.endpoint).origin, { privateKey, publicKey, now });
   const reply = await fetchFn(phone.endpoint, {
     method: 'POST',
@@ -139,6 +167,8 @@ export async function sendWebPush(phone, text, { privateKey, publicKey, now, fet
       Urgency: 'high',
     },
     body: await encryptFor(phone, text),
+    redirect: 'manual', // a known service passing it on elsewhere is not followed
+    signal: AbortSignal.timeout(limitMs),
   });
   if (!reply.ok) {
     const reason = (await reply.text()).slice(0, REASON_LETTERS);

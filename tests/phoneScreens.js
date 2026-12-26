@@ -28,7 +28,11 @@ const SCREENS = [
   ['Skills home', 'skills', '.skills-home'],
   ['Log form', 'skills-log', '.skills-log-form'],
   ['Mentoring', 'mentoring', '.tab-bar'],
-  ['Settings', 'settings', '.settings-section'],
+  ['Settings', 'settings', '.settings-nav'],
+  ['Settings: Bring back Done', 'settings/done', '#review-days-button'],
+  ['Settings: Notifications and roster', 'settings/notifications', '.settings-notify'],
+  ['Settings: Privacy and data', 'settings/privacy', '.privacy-link'],
+  ['Skills to keep up', 'skills/targets', '.skills-targets'],
   ['Verbal scenarios', 'scenarios', SCENARIO],
 ];
 const [firstActivity] = ACTIVITIES;

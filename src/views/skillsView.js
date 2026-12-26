@@ -28,7 +28,7 @@ import {
 } from '../skillPeople.js';
 import { checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient, lateDebriefs } from '../debriefState.js';
-import { skillsHomeHtml, skillsSubpageHtml } from './skillsHomeView.js';
+import { skillsHomeHtml, skillsFootHtml, skillsSubpageHtml } from './skillsHomeView.js';
 import { quotesSectionHtml } from './skillsQuotesView.js';
 import {
   waitingJobs,
@@ -51,7 +51,7 @@ import {
   hasUnfinishedDraft,
 } from '../skillsLogState.js';
 import { tabBarHtml, settingsLinkHtml } from './tabBar.js';
-import { quizIconHtml, studyOnlyHtml } from './templates.js';
+import { studyOnlyHtml } from './templates.js';
 import { demoBannerHtml } from './demoBanner.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 import { skillsPageHtml, medicinePickerHtml, indicationHtml } from './skillsPickerView.js';
@@ -246,10 +246,11 @@ export function noticesHtml() {
   const message = state.skillsMessage
     ? `<p class="skills-message" role="status">${escapeHtml(state.skillsMessage)}</p>`
     : '';
-  const draft =
-    state.skillDraft && !openedAsDebrief(state.skillDraft)
-      ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the entry you started ›</a>`
-      : '';
+  const draft = state.skillDraft
+    ? `<a class="skills-continue" href="#${SKILL_LOG_HASH}">Finish the ${
+        openedAsDebrief(state.skillDraft) ? 'debrief' : 'entry'
+      } you started ›</a>`
+    : '';
   return [
     message,
     draft,
@@ -393,7 +394,7 @@ export function renderSkills() {
     : `${demoBannerHtml()}<header class="skills-header"><h1>Skill tracker</h1><button class="skills-log-button" type="button"
       data-action="skills-log-new">+ Log</button>${settingsLinkHtml(`#${SETTINGS_HASH}`)}</header>
     <main class="page-padding skills-screen skills-home">
-    ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : emptyHtml()}${studyOnlyHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
+    ${noticesHtml()}${entries.length ? skillsHomeHtml(entries, activity) : emptyHtml()}${skillsFootHtml(entries)}${studyOnlyHtml()}</main>${tabBarHtml(TAB.SKILLS)}`;
   shownMessage = state.skillsMessage;
 }
 
@@ -438,16 +439,17 @@ const switchRowHtml = (label, on, action, data = '', extraClass = '') =>
 
 const CHEVRON = '<span class="skills-chevron" aria-hidden="true">›</span>';
 
-/** A button that adds something (SK-CB): a plus and `label`; `spoken` when read out, if not the same. */
-export const addButtonHtml = (label, attributes, spoken = label) =>
+/** A button that adds something (SK-CB): a plus and `label`; `spoken` when read out, if not the same.
+ * `icon` goes before the plus. */
+export const addButtonHtml = (label, attributes, spoken = label, icon = '') =>
   `<button class="log-add" type="button" ${attributes} aria-label="${spoken}"><span
-    aria-hidden="true">+ ${label}</span></button>`;
+    aria-hidden="true">${icon}+ ${label}</span></button>`;
 
 /** Those buttons, two across; nothing when there are none left. */
 const addGridHtml = (buttons) =>
   buttons.length ? `<div class="log-add-grid">${buttons.join('')}</div>` : '';
 
-// What can be added to What you did, by its search page: its button as read out.
+// What can be added, by its search page: its plus as read out.
 const ADD_SPOKEN = {
   skill: 'Add a skill',
   medicine: 'Add a medicine',
@@ -455,14 +457,21 @@ const ADD_SPOKEN = {
   learn: 'Add to Learn next',
 };
 
+/** The plus on a section's heading row, which opens the search page `picker`. */
+const plusHtml = (picker) =>
+  `<button class="log-plus" type="button" data-action="skills-picker" data-picker="${picker}"
+    aria-label="${ADD_SPOKEN[picker]}"><span aria-hidden="true">+</span></button>`;
+
 /**
- * One kind of thing done (SK-CF): a row of its name (`heading`) and a plus, which opens the search
- * page `picker` from anywhere on the row, then what has been added of it (`added`) under the row.
+ * One kind of thing done (SK-CJ): a section of its own, with a plus, and what has been added of it
+ * (`count` of them, drawn as `added`). With nothing added yet the whole row adds.
  */
-const kindHtml = (picker, heading, added) =>
-  `<div class="log-kind"><div class="log-kind__top"><h3 class="log-kind__name">${heading}</h3><button
-    class="log-kind__add" type="button" data-action="skills-picker" data-picker="${picker}"
-    aria-label="${ADD_SPOKEN[picker]}"><span aria-hidden="true">+</span></button></div>${added}</div>`;
+const kindHtml = (draft, picker, heading, count, added) =>
+  sectionHtml(draft, picker, heading, added, {
+    count,
+    end: plusHtml(picker),
+    extraClass: ' log-kind',
+  });
 
 /** A list of what has been added; '' until there is some. */
 const itemsHtml = (items) =>
@@ -474,11 +483,17 @@ const NOTE_BUTTONS = [
   ['quotes', 'Memorable quote'],
   ['notes', 'Note'],
   ['lesson', 'Team lesson'],
+  ['privateNotes', 'Private note'],
 ];
+
+// The padlock of the private notes, on their box and their button (SK-CP).
+const LOCK_ICON = `<svg class="log-note__lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect
+  x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>`;
 
 /**
  * One of the notes once its button is tapped (SK-CB): its name and `body`. An empty one has an × that
- * brings the button back (quotes have their own ×); it hides once something is typed.
+ * brings the button back (quotes have their own ×); it hides once something is typed. The private notes
+ * have a colour of their own and a padlock.
  */
 export function noteHtml(draft, field, label, body) {
   if (!isNoteOpen(draft, field)) return '';
@@ -487,8 +502,9 @@ export function noteHtml(draft, field, label, body) {
       ? `<button class="skills-remove log-note__close" type="button" data-action="skills-note-close"
           data-field="${field}" aria-label="Put ${label.replace('?', '').toLowerCase()} away">×</button>`
       : '';
-  return `<div class="log-note"><div class="log-note__top"><h3 class="log-subheading"
-    id="skills-form-${field}">${label}</h3>${close}</div><div class="skills-fold-body"
+  const isPrivate = field === 'privateNotes';
+  return `<div class="log-note${isPrivate ? ' log-note--private' : ''}"><div class="log-note__top"><h3 class="log-subheading"
+    id="skills-form-${field}">${isPrivate ? LOCK_ICON : ''}${label}</h3>${close}</div><div class="skills-fold-body"
     id="skills-${field}-body">${body}</div></div>`;
 }
 
@@ -500,14 +516,27 @@ const fieldHtml = (field, text, spoken, data = '', placeholder = 'Add note') =>
   `<input class="text-input skills-field" type="text" maxlength="200" data-skills-text="${field}"
     ${data} value="${escapeHtml(text || '')}" aria-label="${spoken}" placeholder="${placeholder}">`;
 
-/** A section: its heading (with an optional note on the right), then its rows. */
-const sectionHtml = (id, label, note, body, extraClass = '') =>
-  `<section class="skills-section${extraClass}" aria-labelledby="${id}"><h2 class="skills-label"
-    id="${id}"><span>${label}</span>${note ? `<small>${note}</small>` : ''}</h2><div
-    class="skills-panel">${body}</div></section>`;
+/**
+ * A section (SK-CJ): its heading, then its rows. The heading's name folds them away and opens them
+ * again, by `part` in the draft's `folded`; with no `body` there is nothing to fold. `count` is how many
+ * things it holds, `end` what is at the right of the heading (a note, or a plus).
+ */
+function sectionHtml(draft, part, label, body, { count = 0, end = '', extraClass = '' } = {}) {
+  const id = `skills-form-${part}`;
+  const isOpen = !(draft.folded || {})[part];
+  const name = `<span>${label}</span>${count ? `<small class="log-fold__count">${count}</small>` : ''}`;
+  if (!body) {
+    return `<section class="skills-section${extraClass}" aria-labelledby="${id}"><div
+      class="log-heading"><h2 class="skills-label" id="${id}">${name}</h2>${end}</div></section>`;
+  }
+  return `<section class="skills-section${extraClass}" aria-labelledby="${id}"><div class="log-heading"><h2
+    class="skills-label" id="${id}"><button class="log-fold" type="button" data-action="skills-fold"
+    data-part="${part}" aria-expanded="${isOpen}" aria-controls="${id}-body">${name}${CHEVRON}</button></h2>${end}</div><div
+    class="skills-panel" id="${id}-body"${isOpen ? '' : ' hidden'}>${isOpen ? body : ''}</div></section>`;
+}
 
-/** A section's name after the icon the app uses for it elsewhere (Activities, Mentoring; SK-BL). */
-const iconLabelHtml = (icon, label) => `${quizIconHtml(icon, 'skills-label__icon')}${label}`;
+/** A few quiet words at the right of a section's heading. */
+const headingNoteHtml = (text) => `<small class="log-heading__note">${text}</small>`;
 
 /** Job, Simulation or Scenario, as a three-way switch. */
 function typeSwitchHtml(draft) {
@@ -570,13 +599,9 @@ function basicsHtml(draft) {
   }
   const people = canHavePeople(draft.type) ? peopleHtml(draft) : '';
   const heading = BASICS_HEADINGS[draft.type];
-  return sectionHtml(
-    'skills-form-job',
-    heading,
-    '',
-    `${when}${crew}${people}`,
-    ' skills-basics-section',
-  );
+  return sectionHtml(draft, 'job', heading, `${when}${crew}${people}`, {
+    extraClass: ' skills-basics-section',
+  });
 }
 
 /** What saving does for the others on a Job, in a line, or '' when nobody has an account. */
@@ -801,8 +826,10 @@ function skillItemHtml(item, index, draft) {
 /** The skills and techniques chosen (SK-T). */
 const skillsAddedHtml = (draft) =>
   kindHtml(
+    draft,
     'skill',
     'Skills and techniques',
+    draft.skills.length,
     itemsHtml(draft.skills.map((item, index) => skillItemHtml(item, index, draft))),
   );
 
@@ -823,8 +850,10 @@ const medicinesAddedHtml = (draft) =>
   draft.type === ENTRY_TYPE.SIMULATION
     ? ''
     : kindHtml(
+        draft,
         'medicine',
-        iconLabelHtml('capsule', 'Medicines'),
+        'Medicines',
+        draft.meds.length,
         itemsHtml(draft.meds.map(medicineItemHtml)),
       );
 
@@ -889,25 +918,11 @@ function pickerPageHtml(draft) {
     skills-skill-page skills-picker-page"><h1 class="skills-form__title">${page.title}</h1>${body}</main>`;
 }
 
-/**
- * Guidelines used: linked from the skills and medicines, and any added by hand. Its name has the count, and
- * folds them so the form stays short (SK-V); adding one by hand opens it.
- */
+/** Guidelines used: linked from the skills and medicines, and any added by hand. */
 function guidelinesAddedHtml(draft) {
   const ids = linkedGuidelineIds(draft);
-  const name = iconLabelHtml('book', 'Guidelines used');
-  if (!ids.length) return kindHtml('guideline', name, '');
-  const isOpen = Boolean(draft.guidelinesOpen);
-  const items = isOpen ? itemsHtml(ids.map((id) => guidelineItemHtml(id, draft))) : '';
-  const fold = `<button class="log-fold" type="button" data-action="skills-guidelines-open"
-    aria-expanded="${isOpen}" aria-controls="skills-guidelines-body"><span>${name} · ${ids.length}</span>${CHEVRON}</button>`;
-  return kindHtml(
-    'guideline',
-    fold,
-    `<div class="${isOpen ? 'skills-fold-body' : ''}" id="skills-guidelines-body"${
-      isOpen ? '' : ' hidden'
-    }>${items}</div>`,
-  );
+  const items = itemsHtml(ids.map((id) => guidelineItemHtml(id, draft)));
+  return kindHtml(draft, 'guideline', 'Guidelines used', ids.length, items);
 }
 
 /** Guidelines to learn (SK-AL): any guideline, used or not; on saving, the new ones go into Learn next. */
@@ -915,21 +930,18 @@ function learnAddedHtml(draft) {
   const usedIds = linkedGuidelineIds(draft);
   const ids = learnGuidelineIds(draft);
   const added = ids.length
-    ? `<div id="skills-learn-body"><p class="skills-note">They go into Learn next when you save.</p>${itemsHtml(
+    ? `<p class="skills-note">They go into Learn next when you save.</p>${itemsHtml(
         ids.map((id) => learnItemHtml(id, usedIds)),
-      )}</div>`
+      )}`
     : '';
-  return kindHtml('learn', 'Learn next', added);
+  return kindHtml(draft, 'learn', 'Learn next', ids.length, added);
 }
 
-/** What was done (SK-CF): a row for each kind, with what has been added under it. */
+/** What was done: a section for each kind (SK-CJ). */
 const doneHtml = (draft) =>
-  sectionHtml(
-    'skills-form-done',
-    draft.type === ENTRY_TYPE.SCENARIO ? 'What you covered' : 'What you did',
-    '',
-    `${skillsAddedHtml(draft)}${medicinesAddedHtml(draft)}${guidelinesAddedHtml(draft)}${learnAddedHtml(draft)}`,
-  );
+  [skillsAddedHtml, medicinesAddedHtml, guidelinesAddedHtml, learnAddedHtml]
+    .map((kind) => kind(draft))
+    .join('');
 
 /** A Simulation's optional setting (SK-A), its bar straight under the heading (SK-CD). */
 function simulationHtml(draft) {
@@ -943,15 +955,16 @@ function simulationHtml(draft) {
     ),
   ).join('');
   return sectionHtml(
-    'skills-form-where',
+    draft,
+    'where',
     'Where',
-    'Optional',
     segmentBarHtml(
       'Setting',
       settings,
       SIMULATION_SETTINGS.length,
       SIMULATION_SETTINGS.findIndex((setting) => setting.id === draft.setting),
     ),
+    { end: headingNoteHtml('Optional') },
   );
 }
 
@@ -1016,12 +1029,12 @@ function patientHtml(draft) {
       ? patientBarHtml('Years', CHILD_AGE_BANDS, 'childBand', patient.childBand, stackRowHtml)
       : '';
   return sectionHtml(
-    'skills-form-patient',
+    draft,
+    'patient',
     'Patient',
-    'Optional, stays on this phone',
     `${patientBarHtml('Age', AGE_BANDS, 'ageBand', patient.ageBand)}${childBands}
     ${patientBarHtml('Sex', SEXES, 'sex', patient.sex)}
-    <div class="skills-line skills-line--field">${fieldHtml(
+    <div class="skills-line">${fieldHtml(
       'complaint',
       patient.complaint,
       'Chief complaint or working impression',
@@ -1031,7 +1044,7 @@ function patientHtml(draft) {
     ${patientBarHtml('Status on scene', statusItems, 'statusScene', patient.statusScene)}
     ${outcomeHtml(draft)}
     <p class="skills-panel__note">Kept nowhere else: gone if the phone is lost or the app’s data is cleared.</p>`,
-    ' skills-patient',
+    { end: headingNoteHtml('Optional, stays on this phone'), extraClass: ' skills-patient' },
   );
 }
 
@@ -1040,7 +1053,11 @@ const updateNoteHtml = ({ updatedTo }) =>
   updatedTo
     ? `<p class="skills-from-scenario">${escapeHtml(updatedTo.name)}’s change is filled in. ${escapeHtml(
         updatedTo.words,
-      )} Your own notes are as you left them. Save to update yours, or Close to decide later.</p>`
+      )} What you added is still here. ${
+        updatedTo.isCut
+          ? 'Not everything they wrote fits: shorten yours to make room, or ask them. '
+          : ''
+      }Save to update yours, or Close to decide later.</p>`
     : '';
 
 /** The scenario this entry was made from (SK-B), above the form. */
@@ -1083,6 +1100,22 @@ const lessonHtml = (draft) =>
     ),
   );
 
+/** Private notes (SK-CO): the one part of a job with others that they never see. */
+const privateNotesHtml = (draft) =>
+  noteHtml(
+    draft,
+    'privateNotes',
+    'Private notes',
+    `${boxHtml('privateNotes', draft.privateNotes, 'skills-form-privateNotes', 'Just for you')}
+    <p class="skills-note skills-panel__note">Only you see these in the app. They’re never shared.</p>`,
+  );
+
+/** Whether the notes are shared, at the right of their heading: with whom, or that they are optional. */
+function notesHeadingText(draft) {
+  const others = canHavePeople(draft.type) ? draft.people.filter(hasAccount) : [];
+  return others.length ? `Shared with ${escapeHtml(othersNamed({ people: others }))}` : 'Optional';
+}
+
 /** What to write down, all optional (SK-CB): the notes opened, then a button for each of the rest. */
 function writtenHtml(draft) {
   const buttons = NOTE_BUTTONS.filter(
@@ -1093,13 +1126,15 @@ function writtenHtml(draft) {
       label,
       `data-action="skills-note-open" data-field="${field}"`,
       `Add a ${label.toLowerCase()}`,
+      field === 'privateNotes' ? LOCK_ICON : '',
     ),
   );
   return sectionHtml(
-    'skills-form-written',
+    draft,
+    'written',
     'Notes',
-    'Optional',
-    `${debriefNotesHtml(draft)}${quotesSectionHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${addGridHtml(buttons)}`,
+    `${debriefNotesHtml(draft)}${quotesSectionHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${privateNotesHtml(draft)}${addGridHtml(buttons)}`,
+    { end: headingNoteHtml(notesHeadingText(draft)) },
   );
 }
 
@@ -1238,8 +1273,8 @@ function formHeaderHtml(draft) {
   const types = isDebrief
     ? ''
     : `<div class="skills-screen log-header__types">${typeSwitchHtml(draft)}</div>`;
-  return `<header class="log-header"><a class="log-header__close" href="${closesTo}"
-    data-goes-back>Close</a><h1 class="skills-form__title">${title}</h1></header>${types}`;
+  return `<header class="log-header"><button class="log-header__close" type="button"
+    data-action="skills-close" data-to="${closesTo}">Close</button><h1 class="skills-form__title">${title}</h1></header>${types}`;
 }
 
 /**

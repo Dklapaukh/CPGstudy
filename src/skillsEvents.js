@@ -35,6 +35,7 @@ import {
   lastSavedEntry,
   hasUnfinishedDraft,
   noteDraftOpened,
+  noteDraftShown,
 } from './skillsLogState.js';
 import {
   loadCrewPeopleOnce,
@@ -93,7 +94,6 @@ import { renderEntrySaved, savedEntryShown } from './views/skillsSavedView.js';
 import { drugName } from './views/skillsPickerView.js';
 import { isSkillsShowing } from './views/skillsHomeView.js';
 import { goBackTo, replaceScreen, matchLayer } from './screenTrail.js';
-import { targetsSetText } from './views/skillsExtrasView.js';
 import { scenarioById } from './views/scenarioView.js';
 import { getScenarioRuns } from './scenarioRunState.js';
 import { scenarioHref } from './views/scenarioMarkup.js';
@@ -145,6 +145,10 @@ const leaveForm = () => goBackTo(`#${SKILLS_HASH}`);
 const PICKER_LAYER = 'skills-picker';
 const PAGE_PICKERS = ['skill', 'medicine', 'guideline', 'learn', 'person'];
 
+// The parts of the form that open and fold, while they are open.
+const OPENED_PARTS =
+  '.skills-panel:not([hidden]), .skills-fold-body, .skills-options:not([hidden])';
+
 /** A switch's identity across a redraw: its action and data attributes. */
 const switchKey = (element) => JSON.stringify({ ...element.dataset });
 
@@ -155,7 +159,7 @@ const switchKey = (element) => JSON.stringify({ ...element.dataset });
 function controlPositions() {
   const all = (selector) => [...document.querySelectorAll(selector)];
   return {
-    folds: new Set(all('.skills-fold-body, .skills-options:not([hidden])').map(({ id }) => id)),
+    folds: new Set(all(OPENED_PARTS).map(({ id }) => id)),
     switches: new Map(
       all('.skills-log-form [role="switch"]').map((element) => [
         switchKey(element),
@@ -208,7 +212,7 @@ function slideControls(before) {
 /** Fades in a part of the form that has just been opened, and only that one (SK-CA). */
 function revealOpened(before) {
   document
-    .querySelectorAll('.skills-log-form :is(.skills-fold-body, .skills-options:not([hidden]))')
+    .querySelectorAll(`.skills-log-form :is(${OPENED_PARTS})`)
     .forEach((part) => part.classList.toggle('skills-just-opened', !before.folds.has(part.id)));
 }
 
@@ -330,6 +334,7 @@ function togglePicker(button) {
   if (!draft) return;
   const name = button.dataset.picker;
   const opening = draft.picker !== name;
+  if (opening) draft.folded = { ...draft.folded, [name]: false }; // what is added will show
   if (opening && PAGE_PICKERS.includes(name)) draft.formScroll = window.scrollY;
   const scrollY = PAGE_PICKERS.includes(name) ? (opening ? 0 : draft.formScroll) : window.scrollY;
   draft.picker = opening ? name : '';
@@ -510,6 +515,7 @@ const typedTexts = (draft) => [
   draft.patient.complaint,
   draft.notes,
   draft.lesson,
+  draft.privateNotes,
   ...(draft.quotes || []).map((quote) => quote.text),
   ...draft.skills.map((item) => `${item.complication || ''} ${item.id ? '' : item.name}`),
   ...draft.meds.map((medicine) => (medicine.card ? '' : medicine.medicine)),
@@ -529,7 +535,7 @@ function showWorking(selector, text) {
  * Saves the entry and shows "Entry saved" (SK-BV); text that looks like it
  * may identify someone is asked about first (SK-AD).
  */
-async function saveEntry() {
+export async function saveEntry() {
   const draft = state.skillDraft;
   if (!draft || draft.isSaving) return; // saved once, however often it is tapped (F30)
   draft.isSaving = true;
@@ -716,6 +722,7 @@ function addPerson(draft, person) {
   if (draft.debriefing) stopDebriefing(draft); // shared with those on it before: turned on again
   if (!draft.people.some((other) => other.id === person.id)) {
     draft.people = [...draft.people, person];
+    draft.isPeopleChanged = true;
   }
   draft.picker = '';
   state.pickerSearch['skills-person'] = '';
@@ -791,7 +798,7 @@ function askMentor() {
     return;
   }
   if (!mentors.length) {
-    draft.message = 'Add a mentor first: Settings › Mentors.';
+    draft.message = 'Add a mentor first: Settings › People.';
     redrawAsked(draft);
     return;
   }
@@ -940,6 +947,7 @@ export const skillsClickActions = {
   'skills-linked-open': (button) =>
     openInPlaceOfDraft(() => {
       if (!openLinkedChange(button.dataset.job)) return;
+      noteDraftShown(state.skillDraft);
       goTo(SKILL_LOG_HASH, renderSkillForm);
       window.scrollTo(0, 0);
     }),
@@ -954,8 +962,10 @@ export const skillsClickActions = {
     draft.isCrewOfThree = !draft.isCrewOfThree;
   }),
   'skills-toggle-skill': changeDraft(toggleSkill),
-  'skills-guidelines-open': changeDraft((draft) => {
-    draft.guidelinesOpen = !draft.guidelinesOpen;
+  // A section's name folds it away, or opens it again (SK-CJ).
+  'skills-fold': changeDraft((draft, button) => {
+    const { part } = button.dataset;
+    draft.folded = { ...draft.folded, [part]: !(draft.folded || {})[part] };
   }),
   'skills-pick-drug': changeDraft((draft, button) => {
     draft.pickedDrug = button.dataset.medicine;
@@ -1020,6 +1030,7 @@ export const skillsClickActions = {
 const NOTE_OF_BOX = {
   notes: 'notes',
   lesson: 'lesson',
+  privateNotes: 'privateNotes',
   quote: 'quotes',
   'debrief-note': 'debrief',
 };
@@ -1034,6 +1045,7 @@ export function skillsInput(target) {
   if (field === 'complaint') draft.patient.complaint = target.value;
   if (field === 'notes') draft.notes = target.value;
   if (field === 'lesson') draft.lesson = target.value;
+  if (field === 'privateNotes') draft.privateNotes = target.value;
   if (field === 'quote') draft.quotes[index].text = target.value;
   if (field === 'debrief-note') draft.debriefNotes[index].text = target.value;
   if (field === 'complication') draft.skills[index].complication = target.value;
@@ -1057,15 +1069,12 @@ function refreshSaveBar(draft) {
 }
 
 /**
- * A finished change: a practice target in Settings (SK-Z), a person's part in a skill (SK-AW), or
+ * A finished change: a skill to keep up (SK-Z), a person's part in a skill (SK-AW), or
  * the form's date.
  */
 export function skillsChange(target) {
   if (target.dataset.skillsTarget) {
-    // In Settings: the group stays open where it is, with its row's summary brought up to date.
     setTarget(target.dataset.skillsTarget, Number(target.value));
-    const value = document.querySelector('.skills-targets-group .settings-group__value');
-    if (value) value.textContent = targetsSetText();
     return true;
   }
   const draft = state.skillDraft;

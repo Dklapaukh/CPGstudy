@@ -12,7 +12,9 @@ import { noticeWords, sendNotices } from '../supabase/functions/job-notices/noti
 import {
   encryptFor,
   isKeyPair,
+  isPushService,
   PUSH_PUBLIC_KEY as SENDERS_KEY,
+  SEND_LIMIT_MS,
 } from '../supabase/functions/job-notices/webPush.js';
 import { PUSH_PUBLIC_KEY } from '../src/constants.js';
 
@@ -55,6 +57,9 @@ test('each kind says who, and nothing of the job', () => {
   const fromMentor = noticeWords({ kind: 'mentor_debrief', from_name: 'Dana' });
   assert.equal(fromMentor.title, 'Dana logged a debrief with you');
   assert.doesNotMatch(fromMentor.body, /confirm/, 'a mentee has nothing to confirm (NT-C)');
+  const shift = noticeWords({ kind: 'shift', from_name: 'Dana' });
+  assert.equal(shift.title, 'Dana chose a shift colour');
+  assert.equal(shift.page, 'manager', 'opens where it is confirmed (SK-CL)');
   assert.equal(noticeWords({ kind: 'from-later' }), null);
 });
 
@@ -69,8 +74,12 @@ test('only the phone it is for can read a message', async () => {
 test('a run sends each notification, removes phones that have gone, and tries a failure again', async () => {
   const signing = createECDH('prime256v1');
   const publicKey = signing.generateKeys().toString('base64url');
-  const privateKey = signing.getPrivateKey().toString('base64url').padStart(43, 'A');
-  const phones = ['ok', 'gone', 'busy'].map((name) => fakePhone(`https://push.test/${name}`));
+  const privateKey = Buffer.concat([Buffer.alloc(32), signing.getPrivateKey()])
+    .subarray(-32)
+    .toString('base64url'); // always 32 bytes, as a short one is refused
+  const phones = ['ok', 'gone', 'busy'].map((name) =>
+    fakePhone(`https://fcm.googleapis.com/${name}`),
+  );
   const notices = phones.map(({ row }) => ({ kind: 'job', from_name: 'Dana', ...row }));
   const asked = [];
   const fetchFn = async (url, options) => {
@@ -88,16 +97,121 @@ test('a run sends each notification, removes phones that have gone, and tries a 
     fetchFn,
   });
   assert.deepEqual(counts, { sent: 1, removed: 1, failed: 1 });
-  const [, , sent] = asked.find(([, url]) => url === 'https://push.test/ok');
+  const [, , sent] = asked.find(([, url]) => url === 'https://fcm.googleapis.com/ok');
   assert.equal(JSON.parse(phones[0].read(sent.body)).title, 'Dana logged a job with you');
   assert.equal(sent.headers['Content-Encoding'], 'aes128gcm');
   assert.match(sent.headers.Authorization, /^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=/);
   assert.equal(sent.headers.apikey, undefined, 'the secret key never goes to a push service');
-  assert.equal(asked.filter(([, url]) => url === 'https://push.test/busy').length, 2);
+  assert.equal(asked.filter(([, url]) => url === 'https://fcm.googleapis.com/busy').length, 2);
   assert.ok(
-    asked.some(([method, url]) => method === 'DELETE' && url.includes('push.test%2Fgone')),
+    asked.some(([method, url]) => method === 'DELETE' && url.includes('fcm.googleapis.com%2Fgone')),
     'the phone that has gone is forgotten',
   );
+});
+
+/** One run with one notification, to a phone at `endpoint`; `push` answers as its push service. */
+async function runFor(endpoint, push) {
+  const signing = createECDH('prime256v1');
+  const publicKey = signing.generateKeys().toString('base64url');
+  const privateKey = Buffer.concat([Buffer.alloc(32), signing.getPrivateKey()])
+    .subarray(-32)
+    .toString('base64url');
+  const asked = [];
+  const fetchFn = async (url, options) => {
+    asked.push([options.method, url]);
+    if (url.endsWith('/rpc/take_notices')) {
+      return new Response(JSON.stringify([{ kind: 'job', ...fakePhone(endpoint).row }]));
+    }
+    if (url.includes('/rest/v1/')) return new Response(null, { status: 204 });
+    return push(options);
+  };
+  const keys = { secretKey: 'secret', privateKey, publicKey, now: NOW, fetchFn, limitMs: 20 };
+  const counts = await sendNotices({ supabaseUrl: 'https://db.test', ...keys });
+  return { counts, asked };
+}
+
+test('a push service that never answers is given up on', { timeout: 2000 }, async () => {
+  assert.equal(SEND_LIMIT_MS, 5000);
+  const never = ({ signal }) =>
+    new Promise((resolve, reject) => {
+      const alive = setTimeout(resolve, 1500, new Response(null, { status: 201 }));
+      signal?.addEventListener('abort', () => {
+        clearTimeout(alive);
+        reject(signal.reason);
+      });
+    });
+  const { counts } = await runFor('https://fcm.googleapis.com/fcm/send/slow', never);
+  assert.deepEqual(counts, { sent: 0, removed: 0, failed: 1 });
+});
+
+test('a slow phone, or a clean-up that fails, never holds up or loses anyone else’s', async () => {
+  const phones = ['slow1', 'slow2', 'slow3', 'gone', 'ok'].map(
+    (name) => fakePhone(`https://fcm.googleapis.com/${name}`).row,
+  );
+  const signing = createECDH('prime256v1');
+  const publicKey = signing.generateKeys().toString('base64url');
+  const privateKey = Buffer.concat([Buffer.alloc(32), signing.getPrivateKey()])
+    .subarray(-32)
+    .toString('base64url');
+  const tried = [];
+  const fetchFn = async (url, { signal }) => {
+    if (url.endsWith('/rpc/take_notices')) {
+      return new Response(JSON.stringify(phones.map((phone) => ({ kind: 'job', ...phone }))));
+    }
+    if (url.includes('/rest/v1/')) return new Response(null, { status: 503 });
+    tried.push(url.split('/').pop());
+    if (url.endsWith('ok')) return new Response(null, { status: 201 });
+    if (url.endsWith('gone')) return new Response(null, { status: 410 });
+    return new Promise((resolve, reject) => {
+      const alive = setTimeout(resolve, 3000);
+      signal.addEventListener('abort', () => {
+        clearTimeout(alive);
+        reject(signal.reason);
+      });
+    });
+  };
+  const began = Date.now();
+  const keys = { secretKey: 's', privateKey, publicKey, now: NOW, fetchFn, limitMs: 200 };
+  const counts = await sendNotices({ supabaseUrl: 'https://db.test', ...keys });
+  assert.deepEqual(counts, { sent: 1, removed: 0, failed: 4 });
+  assert.equal(tried.length, 5, 'one that took too long is not tried again, so never shown twice');
+  assert.ok(Date.now() - began < 550, 'side by side');
+});
+
+test('only known push services are sent to; a phone at any other address is forgotten', async () => {
+  for (const known of [
+    'https://fcm.googleapis.com/fcm/send/a',
+    'https://updates.push.services.mozilla.com/wpush/v2/a',
+    'https://web.push.apple.com/a',
+    'https://wns2-sg2p.notify.windows.com/w/?token=a',
+  ]) {
+    assert.equal(isPushService(known), true, known);
+  }
+  for (const other of [
+    'https://example.test/a',
+    'http://fcm.googleapis.com/a',
+    'https://fcm.googleapis.com:8443/a',
+    'https://fcm.googleapis.com@example.test/a',
+    'https://fcm.googleapis.com.example.test/a',
+    'https://evilnotify.windows.com/a',
+    'https://notify.windows.com.example.test/a',
+    'https://127.0.0.1/a',
+    'not an address',
+  ]) {
+    assert.equal(isPushService(other), false, other);
+  }
+  const { counts, asked } = await runFor('https://example.test/hook', () => new Response());
+  assert.deepEqual(counts, { sent: 0, removed: 1, failed: 0 });
+  assert.ok(!asked.some(([, url]) => url.startsWith('https://example.test')), 'nothing sent there');
+});
+
+test('a push service that sends the request on elsewhere is not followed', async () => {
+  let asked;
+  await runFor('https://fcm.googleapis.com/a', (options) => {
+    asked = options.redirect;
+    return new Response(null, { status: 201 });
+  });
+  assert.equal(asked, 'manual');
 });
 
 test('a private key that is not the public key’s other half is noticed', async () => {
@@ -132,6 +246,7 @@ test('the phone shows it, and a tap opens Skills; the reminder still opens Activ
     heard.push({ data: data && { json: () => data }, waitUntil: (work) => waits.push(work) });
   push({ title: 'Dana logged a job with you', body: 'Tap to check it.' });
   push(null);
+  push({ title: 'Dana chose a shift colour', page: 'manager' });
   await Promise.all(waits);
   assert.equal(shown[0].title, 'Dana logged a job with you');
   assert.equal(shown[0].tag, undefined, 'one for each job, never replacing another');
@@ -143,7 +258,11 @@ test('the phone shows it, and a tap opens Skills; the reminder still opens Activ
     });
   }
   await Promise.all(waits);
-  assert.deepEqual(opened, ['https://app.test/#skills', 'https://app.test/#activities']);
+  assert.deepEqual(opened, [
+    'https://app.test/#skills',
+    'https://app.test/#activities',
+    'https://app.test/manager.html#shifts',
+  ]);
 });
 
 // Supabase refuses these from the API ("DELETE requires a WHERE clause"); other databases do not, so

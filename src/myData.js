@@ -219,7 +219,8 @@ export const pageHtml = (title, intro, content) => `<!doctype html><html lang="e
 
 /**
  * Everything the app holds about one person. `data` is { account: { name, email }, entries, spaces:
- * [{ name, isMentor, items }], links, scenarios, sharedJobs, history, roles, phones, noticePhones }; `skillNameOf`
+ * [{ name, isMentor, items }], links, scenarios, sharedJobs, history, roles, phones, noticePhones, shift,
+ * foundPeople }; `skillNameOf`
  * gives a listed skill's name from its id.
  */
 export function myDataHtml(data, skillNameOf, now = Date.now()) {
@@ -236,6 +237,8 @@ export function myDataHtml(data, skillNameOf, now = Date.now()) {
     name: account.name,
     email: account.email,
     roles: data.roles,
+    shiftColour: data.shift,
+    peopleYouFoundByEmail: data.foundPeople,
     phonesWithReminders: data.phones.length,
     phonesWithNotifications: data.noticePhones.length,
   };

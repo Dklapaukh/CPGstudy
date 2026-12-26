@@ -23,6 +23,7 @@ import {
   GUIDELINE_QUIZ_HASH,
   QUEUE_HASH,
   SETTINGS_HASH,
+  SETTINGS_PAGE_TITLES,
   SCENARIOS_HASH,
   ACTIVITIES_HASH,
   SORT_QUIZ_HASH,
@@ -43,6 +44,12 @@ const SCREEN_NAMES = {
   [MEDICINE_TEST_HASH]: 'Medicine test',
   [DRAW_UP_HASH]: 'Draw up the dose',
   [STATS_HASH]: 'Settings, Data',
+  ...Object.fromEntries(
+    Object.entries(SETTINGS_PAGE_TITLES).map(([page, title]) => [
+      `${SETTINGS_HASH}/${page}`,
+      `Settings, ${title}`,
+    ]),
+  ),
 };
 
 /** True when the report button should show (an address is set). */

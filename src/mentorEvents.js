@@ -6,7 +6,7 @@
  * Depends on state.js, supabaseData.js, logic.js, views/settingsGroup.js and constants.js.
  */
 import { confirmedChecks } from './skillChecks.js';
-import { settingsGroupHtml } from './views/settingsGroup.js';
+import { settingsSectionHtml, settingsCardHtml } from './views/settingsGroup.js';
 import { state } from './state.js';
 import {
   callDatabaseFunction,
@@ -16,7 +16,7 @@ import {
   SignedOutError,
   DatabaseRefusedError,
 } from './supabaseData.js';
-import { escapeHtml } from './logic.js';
+import { escapeHtml, plural } from './logic.js';
 import { MESSAGES, MENTOR_CODE_MESSAGES, MENTORING_HASH } from './constants.js';
 import { askFirst } from './askFirst.js';
 import { syncDebriefs } from './debriefState.js';
@@ -267,14 +267,17 @@ function linkRowHtml(link) {
       Remove</button></div>`;
 }
 
-/** The Mentors title row: its icon and how many links, once they are read (SR-D). */
-const mentorsTitleRow = (links) => ({
-  icon: 'people',
-  tint: 'blue',
-  value: links === null ? '' : String(links.length),
-});
+/** Settings' value for People: "1 mentor", "2 mentees", "3 linked" for both, '' until they are read. */
+export function mentorsValue() {
+  const { links } = current();
+  if (!state.isAccount || !links) return '';
+  if (!links.length) return 'None';
+  const relations = new Set(links.map(({ relation }) => relation));
+  if (relations.size > 1) return `${links.length} linked`;
+  return plural(links.length, links[0].relation);
+}
 
-/** The Mentors group of Settings > General, for a Supabase account. */
+/** The Mentors part of Settings, People, for a Supabase account. */
 export function mentorsGroupHtml() {
   if (!state.isAccount) return '';
   const now = current();
@@ -282,7 +285,7 @@ export function mentorsGroupHtml() {
   const codeBox = now.code
     ? `<div class="success-box"><b>Your mentor code</b>
       <div class="passcode-display">${escapeHtml(now.code)}</div>
-      <p class="settings-hint">Your mentee types it in Settings, “Add a mentor”. It works once,
+      <p class="settings-hint">Your mentee types it in Settings, People, “Add a mentor”. It works once,
         for a day.</p></div>`
     : '';
   const added = now.added
@@ -296,9 +299,10 @@ export function mentorsGroupHtml() {
       ${links.length === 1 ? 'mentor or mentee' : 'mentors and mentees'} are in the
       <a href="#${MENTORING_HASH}">mentoring space</a>.</p>`
     : '';
-  return settingsGroupHtml(
+  return settingsSectionHtml(
+    'mentors',
     'Mentors',
-    `${now.links === null ? '<p class="settings-hint">Loading…</p>' : links.map(linkRowHtml).join('')}
+    settingsCardHtml(`<div class="settings-body">${now.links === null ? '<p class="settings-hint">Loading…</p>' : links.map(linkRowHtml).join('')}
     ${warning}${added}
     <form class="sign-in-form" id="add-mentor-form" novalidate>
       <label class="signup-field" for="mentor-code">Add a mentor: type the code from their app</label>
@@ -310,9 +314,7 @@ export function mentorsGroupHtml() {
     <button class="settings-switch-button" type="button" data-action="mentor-show-code">Show my
     code</button></div>${codeBox}${openSpace}
     <p class="settings-hint">A mentor sees your progress (marks, quiz scores, verbal scenario ratings),
-      never your notes. You can remove them at any time.</p>`,
-    '',
-    mentorsTitleRow(now.links),
+      never your notes. You can remove them at any time.</p></div>`),
   );
 }
 

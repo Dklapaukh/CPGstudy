@@ -706,7 +706,7 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   click($('[data-action="quiz-finish-done"]'));
   // Adenosine was started today, so its 7 other cards stay without using a place.
   assert.match($('.quiz-counts').textContent, /1 new medicine \(30 cards\) today/);
-  // The quiz's own settings are folded on its start screen, as well as in Settings (DD-AC).
+  // The quiz's own settings are folded on its start screen (DD-AC, SR-L).
   const settings = $('.quiz-settings');
   assert.equal(settings.open, false);
   click(settings.querySelector('[data-answer-by="tapping"]'));
@@ -717,9 +717,6 @@ test('the Medicines quiz shows a card, its answer, and saves the rating as a qui
   select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   assert.equal($('.quiz-settings #settings-reviews').value, '30', 'review limit defaults to 30');
   assert.match($('.quiz-counts').textContent, /2 new medicines \(39 cards\) today/);
-  dom.window.location.hash = '#settings';
-  await sleep(30);
-  assert.equal($('#settings-new-medicines').value, '3', 'the same setting in Settings');
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -1696,20 +1693,7 @@ test('Complete guidelines are due for review the set number of days after they w
 test('the Settings screen changes the appearance and sets the review days with the wheel', async () => {
   dom.window.location.hash = '#settings';
   await sleep(30);
-  // Appearance is always in view (MV-N); every other group is a closed accordion, and opening
-  // one closes the other (MV-L).
-  const group = (label) => $(`details.accordion[aria-label="${label}"]`);
-  assert.ok(
-    [...dom.window.document.querySelectorAll('details.settings-group')].every((g) => !g.open),
-  );
-  assert.equal(group('Appearance'), null);
-  group('Roster').open = true;
-  await sleep(10);
-  group('Bring back Done guidelines').open = true;
-  await sleep(10);
-  assert.equal(group('Roster').open, false, 'only one group open at a time');
   const page = dom.window.document.documentElement.dataset;
-  // Theme and Text size are buttons (SR-A); Font is a dropdown.
   const setAppearance = (name, value) => {
     const button = $(`button[data-appearance="${name}"][data-value="${value}"]`);
     if (button) return click(button);
@@ -1718,24 +1702,25 @@ test('the Settings screen changes the appearance and sets the review days with t
     select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   };
   const chosen = (name) => $(`[data-appearance="${name}"][aria-pressed="true"]`).dataset.value;
-  assert.equal(chosen('theme'), 'phone', 'Match my phone is the default (UR-Q)');
-  assert.ok($('.settings-screen > .ai-notice'), 'the AI notice is at the foot of General (UR-R)');
+  assert.equal(chosen('theme'), 'phone', 'Auto is the default (UR-Q)');
+  assert.ok($('.settings-screen > .ai-notice'), 'the AI notice is at its foot (UR-R)');
   assert.deepEqual(
     $$('[data-appearance="textSize"]').map((button) => button.getAttribute('aria-label')),
     ['Small', 'Default', 'Large'],
     'each "A" has a spoken name, smallest first',
   );
   assert.deepEqual(
-    $$('.settings-section__title').map((title) => title.textContent),
-    ['Appearance', 'Study', 'People', 'Account'],
-    'the sections, in order',
+    $$('.settings-nav').map((row) => [row.getAttribute('href'), row.textContent.trim()]),
+    [
+      ['#settings/done', 'Bring back DoneOff'],
+      ['#settings/notifications', 'Notifications and rosterOff'],
+      ['#settings/people', 'PeopleNone'],
+      ['#settings/privacy', 'Privacy and data'],
+      ['#settings/account', $('a.settings-account').textContent.trim()],
+    ].map(([href, text]) => [href, text]),
+    'a row for each other screen, with its value (SR-L)',
   );
-  assert.ok(group('Roster').closest('#settings-account'), 'the roster is under Account (SR-H)');
-  assert.equal(
-    $('[aria-label="Bring back Done guidelines"] .settings-group__value').textContent,
-    'Off',
-    'a row shows its value',
-  );
+  assert.equal($('[data-answer-by], #settings-new-medicines'), null, 'on the quiz only (SR-L)');
   setAppearance('theme', 'dark');
   assert.equal(chosen('theme'), 'dark', 'the pressed button moves');
   assert.equal(page.theme, 'dark');
@@ -1748,15 +1733,13 @@ test('the Settings screen changes the appearance and sets the review days with t
   setAppearance('font', 'easy');
   assert.equal(page.font, 'easy');
   // The wheel is closed until its button is tapped, so scrolling the page cannot turn it.
+  dom.window.location.hash = '#settings/done';
+  await sleep(30);
+  assert.match($('.back-link').textContent, /Settings/, 'back to Settings');
   assert.equal($('#review-days-wheel'), null);
   assert.equal($('#review-days-button').textContent.trim(), 'Off');
   click($('#review-days-button'));
   assert.equal($('#review-days-button').getAttribute('aria-expanded'), 'true');
-  assert.equal(
-    group('Bring back Done guidelines').open,
-    true,
-    'a redraw keeps the open group open',
-  );
   const wheel = $('#review-days-wheel');
   assert.equal(wheel.getAttribute('aria-valuenow'), '0');
   const press = (key) =>
@@ -1780,6 +1763,9 @@ test('the Settings screen changes the appearance and sets the review days with t
   );
   click($('#review-days-done'));
   assert.equal($('#review-days-button').textContent.trim(), 'Off');
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  assert.match($('[data-settings-value="done"]').textContent, /Off/);
   assert.equal($('[data-appearance="font"]').value, 'easy', 'a redraw shows the saved choice');
   setAppearance('theme', 'light');
   setAppearance('textSize', 'default');
@@ -1790,7 +1776,7 @@ test('the Settings screen changes the appearance and sets the review days with t
 });
 
 test('Settings sets a 4 on, 4 off roster and marks days off by hand', async () => {
-  dom.window.location.hash = '#settings';
+  dom.window.location.hash = '#settings/notifications';
   await sleep(30);
   const choose = (selector, value) => {
     const select = $(selector);
@@ -1816,7 +1802,7 @@ test('Settings sets a 4 on, 4 off roster and marks days off by hand', async () =
 });
 
 test('Settings sets a custom cycle and days of the week off', async () => {
-  dom.window.location.hash = '#settings';
+  dom.window.location.hash = '#settings/notifications';
   await sleep(30);
   const choose = (selector, value) => {
     const select = $(selector);
@@ -1888,7 +1874,7 @@ function fakeWebPush(delayMs = 0) {
 }
 
 test('Settings: part time, weekday shifts and the Guideline of the day reminder (GD-11 to GD-23)', async () => {
-  dom.window.location.hash = '#settings';
+  dom.window.location.hash = '#settings/notifications';
   await sleep(30);
   const choose = (selector, value) => {
     const select = $(selector);
@@ -1898,37 +1884,31 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   const session = () => JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
   const daysOff = () => JSON.parse(session().s['study-days-off'].n);
   const reminder = () => JSON.parse(session().s['guideline-of-day-reminder'].n);
-  const group = () => $('.reminder-group');
-  assert.match(
-    group().textContent,
-    /Set your roster above to turn it on/,
-    'needs a roster (GD-11)',
-  );
+  const group = () => $('.settings-notify');
+  assert.match(group().textContent, /This browser can’t show notifications/);
   choose('#roster-pattern', '4:4');
   choose('#roster-shift', 'green');
   choose('#roster-part-time', '2');
   assert.equal(daysOff().roster.partTimeOff, 2, 'part time: day 2 not worked (GD-17)');
   choose('#roster-shift', 'red');
   assert.equal(daysOff().roster.partTimeOff, 2, 'kept when the shift changes');
-  assert.match(group().textContent, /This browser can't show reminders/);
   const endpoint = fakeWebPush(100);
   dom.window.location.hash = '';
   await sleep(30);
-  dom.window.location.hash = '#settings';
+  dom.window.location.hash = '#settings/notifications';
   await sleep(30);
   click($('#reminder-switch'));
   await sleep(10);
   const busyButton = $('#reminder-switch');
-  assert.equal(busyButton.disabled, true, 'cannot be tapped while turning on (GD-45)');
   assert.equal(busyButton.getAttribute('aria-busy'), 'true');
-  assert.match(busyButton.textContent, /Turning on…/, 'says what is happening (GD-45)');
-  assert.ok(busyButton.querySelector('.button-spinner'), 'with a spinner (GD-45)');
+  assert.equal(busyButton.getAttribute('aria-checked'), 'true', 'it moves at once (SR-M)');
+  assert.match(busyButton.textContent, /On$/, 'and says On');
   click(busyButton);
-  await sleep(150);
+  await sleep(350);
   assert.equal(reminder().on, true, 'a second tap while busy does not turn it off');
   assert.equal(database.pushSubscriptions[endpoint].user_id, SAM.userId, 'this phone is saved');
   assert.equal($('#reminder-switch').disabled, false);
-  assert.match($('#reminder-switch').textContent, /Turn off/);
+  assert.equal($('#reminder-switch').getAttribute('aria-checked'), 'true');
   assert.match(
     group().textContent,
     /Reminder on\. Next one: .+ at \d\d:\d\d\./,
@@ -1958,8 +1938,8 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   assert.match($('.reminder-shifts').textContent, /Wednesday: 16:30 to 00:30, reminder 18:30/);
   click($('#reminder-switch'));
   await sleep(10);
-  assert.match($('#reminder-switch').textContent, /Turning off…/, 'busy while turning off (GD-45)');
-  await sleep(150);
+  assert.equal($('#reminder-switch').getAttribute('aria-checked'), 'false', 'off at once (SR-M)');
+  await sleep(350);
   assert.equal(reminder().on, false);
   assert.equal(database.pushSubscriptions[endpoint], undefined, 'this phone is removed');
   assert.doesNotMatch(group().textContent, /Next reminder/, 'none while off');
@@ -1969,14 +1949,13 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
   saveReminderSettings({ ...savedReminderSettings(), on: true });
   dom.window.location.hash = '';
   await sleep(30);
-  dom.window.location.hash = '#settings';
+  dom.window.location.hash = '#settings/notifications';
   await sleep(60);
-  assert.match($('#reminder-switch').textContent, /Turn on/);
-  assert.match(group().textContent, /On for your account, but not on this phone yet/);
-  assert.match(group().textContent, /Not on this phone/);
+  assert.equal($('#reminder-switch').getAttribute('aria-checked'), 'false');
+  assert.match(group().textContent, /on for your account, but not on this phone yet/);
   click($('#reminder-switch'));
-  await sleep(150);
-  assert.match($('#reminder-switch').textContent, /Turn off/);
+  await sleep(350);
+  assert.equal($('#reminder-switch').getAttribute('aria-checked'), 'true');
   // Lost by the database: opening the app sends it again.
   delete database.pushSubscriptions[endpoint];
   await checkThisPhone(() => {});
@@ -1986,9 +1965,9 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
     ...database.pushSubscriptions[endpoint],
   };
   click($('#reminder-switch'));
-  await sleep(150);
+  await sleep(350);
   assert.equal(reminder().on, true, 'still on for the other phone');
-  assert.match($('#reminder-switch').textContent, /Turn on/, 'off here');
+  assert.equal($('#reminder-switch').getAttribute('aria-checked'), 'false', 'off here');
   delete database.pushSubscriptions['https://push.example.test/phone-2'];
   saveReminderSettings({ ...savedReminderSettings(), on: false });
   choose('#roster-pattern', '');
@@ -1998,7 +1977,7 @@ test('Settings: part time, weekday shifts and the Guideline of the day reminder 
 });
 
 test('Settings: the reminder says to tap Allow, shows where to allow blocked notifications and turns on once allowed (GD-39 to GD-41)', async () => {
-  dom.window.location.hash = '#settings';
+  dom.window.location.hash = '#settings/notifications';
   await sleep(30);
   const choose = (selector, value) => {
     const select = $(selector);
@@ -2007,7 +1986,7 @@ test('Settings: the reminder says to tap Allow, shows where to allow blocked not
   };
   const session = () => JSON.parse(dom.window.localStorage.getItem('eas-cpg-tracker-v2'));
   const reminder = () => JSON.parse(session().s['guideline-of-day-reminder'].n);
-  const group = () => $('.reminder-group');
+  const group = () => $('.settings-notify');
   const endpoint = fakeWebPush();
   // The phone's answer to its question, and the permission it then has.
   let answer = 'default';
@@ -2018,19 +1997,29 @@ test('Settings: the reminder says to tap Allow, shows where to allow blocked not
     },
     requestPermission: async () => (permission.value = answer),
   };
+  dom.window.location.hash = '#settings';
+  await sleep(30);
+  dom.window.location.hash = '#settings/notifications';
+  await sleep(30);
+  assert.match(group().textContent, /Set your roster below to turn it on/, 'GD-11');
+  assert.equal($('#reminder-switch').disabled, true);
   choose('#roster-pattern', '4:4');
   choose('#roster-shift', 'green');
-  assert.match(group().textContent, /your phone asks to show notifications:\s+tap Allow/, 'GD-39');
-  click($('#reminder-switch'));
-  await sleep(50);
   assert.match(
     group().textContent,
-    /weren’t allowed\. Tap Turn on again/,
+    /your phone may ask to show notifications:\s+tap Allow/,
+    'GD-39',
+  );
+  click($('#reminder-switch'));
+  await sleep(600);
+  assert.match(
+    group().textContent,
+    /weren’t allowed\. Tap the switch again/,
     'question closed (GD-40)',
   );
   answer = 'denied';
   click($('#reminder-switch'));
-  await sleep(50);
+  await sleep(600);
   assert.match(group().textContent, /Notifications are blocked for this app/);
   assert.ok($('.permission-steps .address-bar'), 'the address bar picture');
   assert.match(
@@ -2041,12 +2030,12 @@ test('Settings: the reminder says to tap Allow, shows where to allow blocked not
   answer = 'granted'; // allowed in the phone's settings
   permission.value = answer;
   dom.window.document.dispatchEvent(new dom.window.Event('visibilitychange'));
-  await sleep(50);
+  await sleep(600);
   assert.equal(reminder().on, true, 'turned on by itself once allowed (GD-41)');
   assert.equal(database.pushSubscriptions[endpoint].user_id, SAM.userId);
   assert.equal($('.permission-steps'), null);
   click($('#reminder-switch'));
-  await sleep(50);
+  await sleep(600);
   assert.equal(reminder().on, false);
   choose('#roster-pattern', '');
   delete dom.window.PushManager;
@@ -2064,7 +2053,7 @@ test('the Data tab of Settings shows the streak and study stats', async () => {
   click($('.settings-tab[href="#settings"]'));
   dom.window.location.hash = '#settings';
   await sleep(30);
-  assert.ok($('#review-days-button'), 'the General tab has the settings');
+  assert.ok($('.settings-nav'), 'the General tab has the settings');
   dom.window.location.hash = '';
   await sleep(30);
 });
@@ -2143,6 +2132,7 @@ test('the report button shows on every screen and describes what is on it', asyn
     'medicine-test': 'Medicine test',
     'draw-up': 'Draw up the dose',
     stats: 'Settings, Data',
+    'settings/people': 'Settings, People',
     'scenario-netball-ankle': 'Verbal scenario: Netball ankle',
   };
   for (const [hash, screen] of Object.entries(named)) {

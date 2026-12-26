@@ -105,6 +105,9 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-AA), `motion` (MO-M) | Live |
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Live |
 | 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | Live |
+| 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | Live |
+| 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | Live |
+| 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | plan 8.10 | Not built |
 
 ### 8.2 Decisions
 
@@ -154,23 +157,20 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Later, no answer needed yet: a more compact Settings, and a better layout for Download my data.
+Later, no answer needed yet: a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 74.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 78.
 
 **Due now**
 
-- **52.** The address (uptoscratch.org.nz, 24 Dec 2026). Supabase's Site URL is done (26 Dec 2026). **Due now**, in order: (a) Google's
-    Branding page (https://console.cloud.google.com/auth/branding): under Authorised domains add `uptoscratch.org.nz`, keeping the Supabase
-    one; if they are filled in, Application home page `https://uptoscratch.org.nz/` and Privacy policy link
-    `https://uptoscratch.org.nz/privacy.html`; Save. (b) Then make the repo private (HO-F): GitHub › CPGstudy › Settings › General ›
-    Danger Zone › Change repository visibility › Change to private. The regular user has opened the old app, and nothing is left to copy
-    from it (owner, 26 Dec 2026).
-- **64.** Job and debrief notifications on the live app, on your phone: Settings › General › People › Job and debrief notifications ›
-    turn on. When someone next logs a job with you, or writes a debrief, check the notification arrives. Tell Claude either way.
+- **52.** The address (uptoscratch.org.nz, 24 Dec 2026). Supabase's Site URL and Google's Branding page are done (26 Dec 2026).
+    Google would not let the old GitHub address be deleted from Authorised domains; it is harmless and can stay.
+    **Left:** make the repo private (HO-F; the owner plans 27 Dec 2026): GitHub › CPGstudy ›
+    Settings › General › Danger Zone › Change repository visibility › Change to private. The regular user has opened the old
+    app, and nothing is left to copy from it (owner, 26 Dec 2026).
 - **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
     email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
     (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
@@ -180,7 +180,12 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     key; Save. (d) Same page, Templates › Confirm signup: subject `Your Up to Scratch code`; body
     `<p>Your code is <b>{{ .Token }}</b>. Type it in the app to finish making your account.</p>`; Save.
     Then tell Claude "emails ready": Claude adds Resend to the privacy page and tests a sign-up with you with "Confirm email"
-    on. If the code arrives it stays on for good; if not, it goes off again. Do this before the app is shared widely.
+    on. If the code arrives it stays on for good; if not, it goes off again. **Do this before inviting anyone else** (8.9).
+
+- **74.** The employer's agreement on patient details (8.9): ask your manager or privacy officer, in writing, whether staff may
+    log jobs in the app (no names or NHI numbers; age band, sex and complaint stay on the phone). Tell Claude what they say.
+- **75.** A data leak plan (8.9): who you tell, how and how fast if data gets out. Say "write the data leak plan" in a new chat and
+    Claude drafts one page for you to check.
 
 **Your checks on the live app**
 
@@ -232,6 +237,10 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **51.** A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
 
+**To try on the preview**
+
+
+
 **Optional**
 
 - **19.** Optional, any time: leave guidelines out of Guideline of the day (GD-20, GD-22). Every one
@@ -239,7 +248,7 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     (https://claude.ai/artifact/FXU5Qd3pCcttoLaKiZZeTq), tick "Leave out" for each one to drop,
     then tell Claude "the guideline list is done"; Claude reads the ticks.
 - **20.** Optional: on your next shift, check the reminder arrives at the time chosen in Settings >
-    Guideline of the day reminder > Shift reminder.
+    Notifications and roster > Shift reminder.
 - **30.** Optional, any time: correct a related list in the editor page (Related lists); a review saved there
     replaces the approved draft the morning after.
 
@@ -248,7 +257,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **7.** Give the two Anonymised jobs addresses (AJ-L): the SharePoint page and the Add a job work
    form. Until then `ANONYMISED_JOBS_URL` and `ADD_JOB_FORM_URL` in `src/constants.js` are
    placeholders, so the jobs button and link stay hidden.
-- **8.** Ask editors to review the 9 Claude-drafted scenarios listed in `docs/scenarios.md`.
 - **9.** Email filter for the report address: the subject is now "Up to Scratch:" (it was "NZCPG study app:").
 - **11.** A PDF update that waits for you: its pull request lists why. Check those points and its "Check formatting"
     list, then merge it, or ask Claude to check it.
@@ -297,7 +305,7 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
    (e) done 26 Dec 2026: the branch `linked-jobs` is merged into `dev`, and the owner's tests on the preview all passed;
    (f) done 26 Dec 2026, with the owner's yes: the three files run unchanged on the live database and compared with
    `supabase/schema.sql`; `job-notices` deployed there; its private key checked to be the other half of the live public key; then the
-   release. No notification has yet been seen to arrive on the live app (8.4 item 64).
+   release. Notifications arrive on the live app (owner, 26 Dec 2026).
    From then on every release starts by running its database changes on the live one, with the owner's yes. The test database
    sleeps after a quiet week and has to be woken.
 
@@ -318,10 +326,63 @@ Done and released; the record (reviews R, tests T, findings F) is `docs/release-
 
 - The owner's tests with a small group (T5, T7 to T9): 8.4 item 62.
 - Emails are not checked until sign-up emails are on (F7): 8.4 item 58.
-- No database backups until usage justifies Supabase Pro (F4, the owner's choice).
+- Database backups (F4): 8.9.
 - The rest of the code tidy-up (F28): 8.5 item 4.
 - Two small faults (T11): typing in Mentoring is lost if the sign-in itself ends; the second phone of a deleted account
   gives a misleading message for up to an hour.
+
+### 8.8 Settings, log form and small changes (owner, 26 Dec 2026)
+
+The small changes, the compact Settings (feature 49, SR-L) and the log form (feature 50, SK-CJ, SK-CK) went live on 26 Dec 2026 (third release).
+
+### 8.9 Independent reviews (26 Dec 2026)
+
+Found in the live app; the fixes are built (SK-CL, SK-CN, SK-CO, NT-E, NT-F, SEC-H), each with a test that failed first, and went live on 26 Dec 2026 (third release):
+
+1. A shared job's later notes, quotes and debrief were still sent after the other person added it, and were in their data download, though the app said they
+   were not. The owner has since chosen to share them, with a private notes box (SK-CO).
+2. "Not mine" kept the job's content.
+3. `crew_people` listed anyone by a shift colour they chose themselves.
+4. A phone could go on getting notifications after signing out with no signal or by force, and after a password reset.
+5. No limit on notifications from one person.
+6. The notification sender had no time limit and sent to any address.
+
+The owner's decisions (26 Dec 2026):
+
+- **Backups (F4):** none for now: "Let's keep the backup for when if the app gets big/ paid" (later the same day; replaces a private copy
+  before the next release). Until then nothing lost from the live database can be brought back. The free way worked out: a weekly copy, locked
+  with the owner's passphrase, in the test project's private storage. Never in GitHub or a chat.
+- **The nine unreviewed scenarios:** "I have looked at them and they are fine. No label." Closes 8.4 item 8.
+- **Doses:** accuracy needs no review; "doses come from the guidelines".
+- **Finding people by shift colour:** the owner or a manager confirms someone's colour first (they get a notification); otherwise
+  people are found by their whole email. Anyone confirmed on a colour can also confirm a colleague on it, by their email (SK-CN). Finding someone once keeps them in your list, whatever their shift (SK-CL).
+
+Still open, each for a later chat unless it says otherwise:
+
+- Confirm emails before inviting more people: 8.4 item 58. Until then someone could sign up with a colleague's email and be confirmed onto their shift.
+- The guideline reminder's sender has no time limit or list of known push services either; it sends no words.
+- No fault reporting: an error on someone's phone reaches nobody unless they say so.
+- No automatic code security scan: only `npm audit` (packages) and GitHub's secret scanning run.
+- The release and live database rules are only written in `CLAUDE.md`; nothing stops a push to `main` or a change to the live database.
+- The employer's agreement on patient details (8.4 item 74) and a data leak plan (item 75) are not done.
+
+### 8.10 Locking entries after 24 hours (feature 51; owner, 26 Dec 2026)
+
+Not built; next (the 8.9 fixes it builds on are live). "I think we'll need to lock entries after 24 hours and
+have a prompt somewhere to say that." The owner's choices:
+
+- The 24 hours start when the entry is **first saved** (not at the job's date and time).
+- A locked entry can only be read or **deleted**. So patient details, a mentor's confirmation and a linked job's change can't be
+  added to it after that (the owner was told this).
+- **Entries already saved lock too**, 24 hours after the update reaches people.
+- Suggested prompt: on "Entry saved" and the open entry, "You can change this until 10:20 am tomorrow"; then "Locked: entries can't be
+  changed after 24 hours".
+
+A shared job is one record everyone on it adds to "until the job is locked" (SK-CO, 8.9): each copy locks 24 hours after its own first save, so a late change
+may reach someone whose copy is already locked, and must then not be offered.
+
+To work out while building: an entry does not record when it was first saved; asks that can no longer be met (confirm, add patient
+details, "update yours?") must stop showing; a draft of changes still open when the entry locks; whether the database enforces it too.
 
 ## 10. Style guide: how all code is written
 
@@ -366,7 +427,7 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (26 Dec 2026).** Features 1 to 48 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
+**Now (26 Dec 2026).** Features 1 to 50 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
 
@@ -376,12 +437,18 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 26 Dec 2026:** features 42 to 47 (8.1), accepted by the owner on a Samsung S22.
 - **Released 26 Dec 2026, second release:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX, SK-BY, SK-CH), job
   and debrief notifications (feature 41), Start mentoring's two cards (MS-AM), the countdown in text boxes (feature 48), and the
-  preview's test database (8.5 item 8). Nothing is waiting on `dev`.
+  preview's test database (8.5 item 8).
+- **Released 26 Dec 2026, third release:** the compact Settings and the log form (features 49, 50; 8.8), and the fixes from the independent
+  reviews with shared records and private notes (8.9). The live database has changes 2 and 3 of 26 Dec.
 
 **Next, in order.**
 
-- 8.4 item 52: Google's Branding page, then the repo private.
-- Sign-up emails (8.4 item 58), before sharing widely. The release was a quiet one: only the regular user
+- Clearing the old text left in shared jobs (`supabase/changes/2026-12-26-4-clear-leftover-job-text.sql`): counted on the live database
+  on 26 Dec 2026, 8 added and 3 "Not mine"; it waits for the owner's yes.
+- The owner confirms each person's shift colour on the manager page.
+- Locking entries after 24 hours (feature 51, 8.10), in a new chat.
+- 8.4 item 52: the repo private (planned 27 Dec 2026).
+- Sign-up emails (8.4 item 58; planned 27 Dec 2026), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
   sign-in again (SB-Q).
 
@@ -389,7 +456,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 
 1. About 5 Jan 2027: the owner reruns the study baseline query (8.4 item 6); compare with the 0s of
    8 Dec 2026.
-2. Editors review the 9 new Complex scenarios (`docs/scenarios.md`). Ideas not yet written: anaphylaxis needing IV
+2. Scenarios. Ideas not yet written: anaphylaxis needing IV
    adrenaline in a patient on a beta blocker, with chest pain; beta-blocker and calcium channel
    blocker overdose (adrenaline over metaraminol, no glucagon); headache, then a falling GCS and
    an RSI decision. Open: whether a new ICP scenario replaces a crash in the ICP benchmark set.

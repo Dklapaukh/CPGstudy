@@ -1,17 +1,14 @@
 /*
  * Rows of the Settings screen (settingsView.js): theme, text size and font, and the practice level; and
- * what a tap or choice in them, or in the Medicines quiz's own rows (quizView.js), saves.
- * Depends on theme.js, answerBy.js, quizState.js and quizView.js.
+ * what a tap or choice in them saves.
+ * Depends on theme.js, quizState.js and quizView.js.
  */
 import { APPEARANCE, getAppearance, setAppearance } from '../theme.js';
-import { saveAnswerBy } from '../answerBy.js';
 import { getQuizSettings, saveQuizSetting } from '../quizState.js';
 import { practiceLevelOptionsHtml } from './quizView.js';
 
 // Text size buttons, smallest first, each an "A" drawn at its size and named for screen readers.
 const TEXT_SIZE_ORDER = ['small', 'default', 'large'];
-// Appearance settings shown as a row of buttons; any other (Font) is a dropdown.
-const BUTTON_SETTINGS = ['theme', 'textSize'];
 
 /** One appearance choice as a button: pressed when chosen; Text size draws an "A" at its size. */
 function appearanceButtonHtml(name, value, text, isChosen) {
@@ -23,30 +20,36 @@ function appearanceButtonHtml(name, value, text, isChosen) {
     aria-pressed="${isChosen}">${content}</button>`;
 }
 
-/** One appearance setting: Theme and Text size as rows of buttons, Font as a dropdown. */
-export function appearanceRowHtml(name) {
-  const { label, choices } = APPEARANCE[name];
-  const current = getAppearance(name);
-  const labelId = `appearance-${name}-label`;
-  if (BUTTON_SETTINGS.includes(name)) {
-    const values = name === 'textSize' ? TEXT_SIZE_ORDER : Object.keys(choices);
-    const buttons = values.map((value) =>
-      appearanceButtonHtml(name, value, choices[value], value === current),
-    );
-    return `<div class="settings-row settings-row--${name}"><span id="${labelId}">${label}</span>
-      <div class="settings-choices" role="group" aria-labelledby="${labelId}">${buttons.join('')}</div></div>`;
-  }
-  const options = Object.entries(choices).map(
+/** The buttons for Theme or Text size, as one group named by `labelId`. */
+function choicesHtml(name, labelId) {
+  const { choices } = APPEARANCE[name];
+  const values = name === 'textSize' ? TEXT_SIZE_ORDER : Object.keys(choices);
+  const buttons = values.map((value) =>
+    appearanceButtonHtml(name, value, choices[value], value === getAppearance(name)),
+  );
+  return `<div class="settings-choices" role="group" aria-labelledby="${labelId}">${buttons.join('')}</div>`;
+}
+
+/** Theme on one line, then Text: its size as three "A"s and its font as a dropdown (SR-L). */
+export function appearanceRowsHtml() {
+  const { label, choices } = APPEARANCE.font;
+  const current = getAppearance('font');
+  const fonts = Object.entries(choices).map(
     ([value, text]) =>
       `<option value="${value}"${value === current ? ' selected' : ''}>${text}</option>`,
   );
-  return `<label class="settings-row"><span>${label}</span>
-    <select class="settings-select settings-select--plain" data-appearance="${name}">${options.join('')}</select></label>`;
+  return `<div class="settings-row settings-row--choices"><span id="appearance-theme-label">${APPEARANCE.theme.label}</span>
+      ${choicesHtml('theme', 'appearance-theme-label')}</div>
+    <div class="settings-row settings-row--choices"><span id="appearance-text-label">Text<span
+      class="visually-hidden"> size</span></span><div class="settings-text-choices">
+      ${choicesHtml('textSize', 'appearance-text-label')}
+      <select class="settings-select settings-select--plain" data-appearance="font"
+        aria-label="${label}">${fonts.join('')}</select></div></div>`;
 }
 
 /**
  * The practice level (PL-A): the same setting as the Medicines quiz's and Medicine test's
- * dropdowns, first in Study.
+ * dropdowns, first on Settings.
  */
 export function practiceLevelRowHtml() {
   return `<label class="settings-row"><span>ATP you’re studying to</span>
@@ -79,12 +82,6 @@ function connectAppearance(control) {
 /** Connects the rows drawn in `root`: each saves what is chosen in it. */
 export function connectSettingsRows(root) {
   root.querySelectorAll('[data-appearance]').forEach(connectAppearance);
-  root.querySelectorAll('[data-answer-by]').forEach((button) =>
-    button.addEventListener('click', () => {
-      saveAnswerBy(button.dataset.answerBy);
-      showPressed(button);
-    }),
-  );
   root.querySelectorAll('[data-quiz-setting]').forEach((select) =>
     select.addEventListener('change', () => {
       saveQuizSetting(select.dataset.quizSetting, select.value);

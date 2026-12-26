@@ -40,6 +40,8 @@ import { syncSkillChecks, openDebriefScreen, openEntrySaved } from './skillsEven
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
 import { checkNoticePhone, leaveNoticePhone } from './noticeState.js';
+import { checkThisPhone } from './reminderState.js';
+import { endPushAtSignOut } from './pushSetup.js';
 import { renderQuizScreen } from './views/quizView.js';
 import { renderGuidelineQuizScreen } from './views/guidelineQuizView.js';
 import { renderSortQuizScreen } from './views/sortQuizView.js';
@@ -47,6 +49,8 @@ import { renderMedicineTestScreen } from './views/medicineTestView.js';
 import { renderDrawUpScreen } from './views/drawUpView.js';
 import { renderSettingsScreen } from './views/settingsView.js';
 import { sheetMove, drawWithSlide } from './views/sheetSlide.js';
+import { keepScreenUnder, takeSlidAway, tidyAfterDrag } from './views/sheetDrag.js';
+import { holdsForm, isBackOnForm, noteFormPlace } from './leaveForm.js';
 import { refreshTabBar } from './views/tabBar.js';
 import { loadMentorsOnce } from './mentorEvents.js';
 import {
@@ -248,10 +252,15 @@ let shownAddress = null; // the address last drawn, to tell when the log form op
 export function route() {
   if (state.screen !== SCREEN.TRACKER) return;
   const address = location.hash.slice(1);
+  if (isBackOnForm()) return;
   const move = sheetMove(shownAddress, address);
+  if (move === 'down' && holdsForm()) return; // Back on an entry with something in it asks (SK-CJ)
   shownAddress = address;
-  drawWithSlide(move, () => {
+  if (move === 'up') keepScreenUnder();
+  drawWithSlide(takeSlidAway() ? '' : move, () => {
     drawScreen();
+    noteFormPlace();
+    tidyAfterDrag();
     if (move === 'up') window.scrollTo(0, 0); // it opens at its top, however far down + Log was
   });
 }
@@ -304,8 +313,8 @@ function drawScreen() {
     renderQueueScreen();
   } else if (id === QUIZ_HASH) {
     renderQuizScreen();
-  } else if (id === SETTINGS_HASH || id === STATS_HASH) {
-    renderSettingsScreen(id === STATS_HASH);
+  } else if (id === SETTINGS_HASH || id === STATS_HASH || id.startsWith(`${SETTINGS_HASH}/`)) {
+    renderSettingsScreen(id === STATS_HASH ? STATS_HASH : id.slice(SETTINGS_HASH.length + 1));
   } else if (id === GUIDELINE_QUIZ_HASH) {
     renderGuidelineQuizScreen();
     window.scrollTo(0, 0);
@@ -414,6 +423,7 @@ export function enterTracker(keepAddress = false) {
   loadMentorsOnce(redrawMentoringNews); // the Mentoring tab's dot, when the other person changed something
   syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log, and the Skills tab's dot (SK-AK)
   syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person, and the dot
+  checkThisPhone(() => {}); // the reminder, ended here by a sign-out (NT-E)
   checkNoticePhone(); // notifications about jobs and debriefs (feature 41)
   readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
 }
@@ -499,7 +509,8 @@ export function leaveDeletedAccount(message) {
 
 /**
  * Shows the sign-in screen on a page opened afresh, so nothing one person did is left in memory
- * for the next on the same phone (F29). `message` is kept for the new page to show.
+ * for the next on the same phone (F29), once the phone's notifications have ended (NT-E). `message` is
+ * kept for the new page to show.
  */
 function openAfresh(message) {
   showLogin(message); // seen while the page opens, and enough by itself if it can't
@@ -508,7 +519,7 @@ function openAfresh(message) {
   } catch {
     return; // storage blocked: the message would be lost, and the state is cleared already
   }
-  location.reload();
+  endPushAtSignOut().then(() => location.reload());
 }
 
 /** The message kept for the sign-in screen by a sign-out, forgotten as it is read. */
@@ -524,7 +535,7 @@ export function takeSignInMessage() {
 
 // Screens a background sync leaves alone (see refreshScreen).
 const REDRAW_EXEMPT =
-  '.settings-screen, .scenario-screen, .sort-quiz-screen, .skills-form, .skills-skill-page';
+  '.settings-screen, .scenario-screen, .sort-quiz-screen, .skills-form, .skills-skill-page, .skills-targets';
 
 /** Redraws after new data arrived, without losing typing, focus or scroll position. */
 export function refreshScreen() {

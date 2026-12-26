@@ -1,5 +1,5 @@
 /*
- * "Answer by: Moving or Tapping" (Settings › Study, DD-K), for the Medicines quiz. Both ask how sure
+ * "Answer by: Moving or Tapping" (on the Medicines quiz's start screen, DD-K). Both ask how sure
  * you are first: Moving by pushing the land up, Tapping by buttons, then the usual ratings (DD-Z). Kept on this phone like the appearance settings (DD-X). Depends on constants.js.
  */
 import { ANSWER_BY, ANSWER_BY_STORAGE_KEY } from './constants.js';

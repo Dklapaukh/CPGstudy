@@ -47,6 +47,8 @@ import {
   entryFromDebrief,
   debriefEntryNote,
   debriefEntryWrites,
+  privateNotesIn,
+  withPrivateNotes,
   entriesNeedingPatient,
   debriefFormFields,
   noteBoxes,
@@ -154,6 +156,7 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
     learnGuidelines: [...fields.learn],
     savedLearn: [...fields.learn],
     lesson: fields.lesson,
+    privateNotes: privateNotesIn(state.entries[debriefEntryId(item.id)]?.n),
     quotes: fields.quotes,
     quotesOpen: fields.quotes.length > 0,
     notes: fields.extraNotes,
@@ -234,8 +237,14 @@ export function debriefTooLong(draft) {
   const { body } = draftBody(draft);
   const id = itemId || crypto.randomUUID();
   const item = { id, mentor_id: mentorId, mentee_id: menteeId, body, done: true };
+  const entryOf = (person) =>
+    JSON.stringify(entryFromDebrief(item, person, draft.debrief.otherName));
   const lengths = [mentorId, menteeId].map(
-    (person) => JSON.stringify(entryFromDebrief(item, person, draft.debrief.otherName)).length,
+    (person) =>
+      withPrivateNotes(
+        entryOf(person),
+        person === state.trackerKey ? draft.privateNotes.trim() : '',
+      ).length,
   );
   return tooLongText(draft, Math.max(...lengths));
 }
@@ -289,7 +298,7 @@ export async function saveDebrief() {
     item = { ...item, body, done: isMentor, updated_by: me };
   }
   const entryId = debriefEntryId(item.id);
-  writeEntry(entryId, debriefEntryNote(item, me, debrief.otherName));
+  writeEntry(entryId, debriefEntryNote(item, me, debrief.otherName, draft.privateNotes.trim()));
   savePatient(entryId, { ...draft.patient });
   await addToOthersLearn(draft, newLearnIds(draft));
   const missed = addNewToLearn(draft);

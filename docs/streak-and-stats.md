@@ -21,7 +21,7 @@
 ## Days off (feature 24)
 
 A day off neither adds to the streak nor breaks it; a quiz finished on one still counts as a
-study day. Set in Settings > General, "Roster" (`src/views/daysOffView.js`); the logic is
+study day. Set in Settings, Notifications and roster (`src/views/daysOffView.js`); the logic is
 `src/daysOffState.js`. Saved as one extra entry, `study-days-off` (note = `{ roster, extraDays }`),
 so it belongs to the tracker and every phone on it shares it.
 
@@ -44,7 +44,7 @@ so it belongs to the tracker and every phone on it shares it.
     week, "Today, Friday: on shift."
   - An app from before custom rosters reads a custom or weekly roster as no roster.
 - **Make an account** asks for the shift too (a 4:4 colour, "Today is day 1 to 6" of a 3:3
-  cycle, "Custom roster (set it up later in Settings > General)", or "Not on a shift roster");
+  cycle, "Custom roster (set it up later in Settings)", or "Not on a shift roster");
   it is saved when the new account opens. The custom choice saves no roster yet.
 - **Other days off** (leave, swaps, sick days): a first and last day and Add days off; at most 25
   days at a time, from 7 days ago up to a year ahead. Recent and coming runs are listed, each with

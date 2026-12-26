@@ -148,15 +148,17 @@ export function startDraft({
     patient: emptyPatient(),
     scenarioId,
     notes: '', // Additional notes, synced with the entry (SK-AJ)
+    privateNotes: '', // kept to yourself, never shared (SK-CO)
     lesson: '', // "Lesson for the team?", synced with the entry (owner, 21 Dec 2026)
     quotes: [], // Memorable quotes, [{ text }], synced with the entry (SK-BW)
     quotesOpen: false, // a button until opened, as are the other notes (SK-CB)
     picker: '', // the open picker: 'skill' (its own page), 'medicine' or 'guideline'
     pickedDrug: '', // the medicine picker's drug, once chosen (SK-U)
-    guidelinesOpen: false, // Guidelines used starts folded (SK-V)
+    folded: {}, // the sections folded away, by name: all start open (SK-CJ, which replaced SK-V)
     outcomeOpen: false, // Outcome's list starts folded (SK-CA)
     notesOpen: false,
     lessonOpen: false,
+    privateNotesOpen: false,
     debriefOpen: false,
     debriefing: false, // the debrief is shared with the others on the Job (SK-AS)
     debriefNotes: noteBoxes([], DEBRIEF_TEMPLATE), // its note boxes, [{ heading, text }]
@@ -199,6 +201,7 @@ export function editableFromRecord(draft, record) {
     learnGuidelines: [...record.learn],
     notes: record.notes || '',
     lesson: record.lesson || '',
+    privateNotes: record.privateNotes || '',
     quotes: cleanQuotes(record.quotes),
     quotesOpen: cleanQuotes(record.quotes).length > 0,
     debriefOpen: debriefNotes.length > 0,
@@ -230,7 +233,6 @@ export function removeUsedGuideline(draft, id) {
 export function addUsedGuideline(draft, id) {
   draft.removedGuidelines = draft.removedGuidelines.filter((other) => other !== id);
   if (!draft.extraGuidelines.includes(id)) draft.extraGuidelines.push(id);
-  draft.guidelinesOpen = true; // what was just added shows (SK-CB)
 }
 
 /** What a draft would save, to tell whether anything in it has changed. */
@@ -238,7 +240,7 @@ const draftText = (draft) => JSON.stringify([draftRecord(draft), draft.patient])
 
 /** True when something is typed that is not enough to log by itself: notes, quotes, the patient. */
 export const hasOtherText = (draft) =>
-  [draft.notes, draft.lesson, ...Object.values(draft.patient)].some(Boolean) ||
+  [draft.notes, draft.lesson, draft.privateNotes, ...Object.values(draft.patient)].some(Boolean) ||
   cleanQuotes(draft.quotes).length > 0;
 
 /** True when the open draft holds work that opening another entry would lose (T11). */
@@ -248,6 +250,20 @@ export function hasUnfinishedDraft() {
   if (draft.openedText) return draftText(draft) !== draft.openedText;
   return draftHasContent(draft) || hasOtherText(draft);
 }
+
+/**
+ * True when leaving the form asks what to do with its entry (SK-CJ). A new one asks once anything
+ * is in it, filled in by the app or not, but not for its type, time or today's crew alone. A saved
+ * one, or a job someone else logged, asks only once it is changed: until then nothing would be lost.
+ */
+export function isAskedOnLeaving(draft) {
+  const isTheirs = draft.entryId || draft.offerId || (draft.debrief && draft.debrief.item);
+  if (isTheirs) return draftText(draft) !== (draft.shownText || draft.openedText);
+  return draftHasContent(draft) || hasOtherText(draft) || Boolean(draft.isPeopleChanged);
+}
+
+/** Notes how an entry with someone's change filled in was first shown: Close then only puts it off. */
+export const noteDraftShown = (draft) => (draft.shownText = draftText(draft));
 
 /** Notes how the draft is as opened, so leaving it unchanged asks nothing. */
 export const noteDraftOpened = (draft) => (draft.openedText = draftText(draft));
@@ -557,6 +573,7 @@ const typedParts = (draft) =>
   [
     ['Additional notes', draft.notes],
     ['Lesson for the team', draft.lesson],
+    ['Private notes', draft.privateNotes],
     ...cleanQuotes(draft.quotes).map(({ text }) => ['Memorable quotes', text]),
     ...draft.debriefNotes.map(({ heading, text }) => [heading || 'the debrief', text]),
     ...draft.skills.map((item) => [`the note on ${skillName(item)}`, item.complication]),

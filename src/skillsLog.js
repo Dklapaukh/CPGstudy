@@ -141,6 +141,11 @@ export function syncedRecord(draft) {
     .trim()
     .slice(0, MAX_SKILL_LOG_NOTES);
   if (notes) record.notes = notes;
+  // Never shared (SK-CO): copyFor and debriefLog leave them out, and the database drops them.
+  const privateNotes = String(draft.privateNotes || '')
+    .trim()
+    .slice(0, MAX_SKILL_LOG_NOTES);
+  if (privateNotes) record.privateNotes = privateNotes;
   const lesson = String(draft.lesson || '')
     .trim()
     .slice(0, MAX_SKILL_LOG_NOTES);
@@ -597,12 +602,13 @@ export function indicationChoices(indications, roleCards, allCards) {
     .filter((choice) => choice.cards.length);
 }
 
-/** Whether each of the form's notes ('debrief', 'quotes', 'notes', 'lesson') has words in it. */
+/** Whether each of the form's notes ('debrief', 'quotes', 'notes', 'lesson', 'privateNotes') has words in it. */
 const HAS_WORDS = {
   debrief: (draft) => draft.debriefNotes.some((note) => note.text.trim()),
   quotes: (draft) => cleanQuotes(draft.quotes).length > 0,
   notes: (draft) => Boolean((draft.notes || '').trim()),
   lesson: (draft) => Boolean((draft.lesson || '').trim()),
+  privateNotes: (draft) => Boolean((draft.privateNotes || '').trim()),
 };
 
 /** True when a note may be put away again: nothing is written, and a debrief is not shared (SK-CB). */

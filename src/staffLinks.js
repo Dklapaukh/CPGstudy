@@ -1,11 +1,11 @@
 /*
- * Links in Settings > General to the manager and editor pages, shown only to accounts with the
+ * Links in Settings, People to the manager and editor pages, shown only to accounts with the
  * matching role (roles table, docs/supabase.md): manager or owner gets the manager page, editor
  * the editor page. The roles are read once per account while the app is open; a failed read
  * just leaves the links out, as everyone can still open the pages by their address.
  * Depends on state.js, supabaseData.js and views/settingsGroup.js.
  */
-import { settingsGroupHtml } from './views/settingsGroup.js';
+import { settingsSectionHtml, settingsCardHtml } from './views/settingsGroup.js';
 import { state } from './state.js';
 import { readAllRows } from './supabaseData.js';
 
@@ -44,7 +44,7 @@ export async function loadStaffRolesOnce(redraw) {
   redraw();
 }
 
-/** The Staff pages group, or '' when the account has no role (or roles are not read yet). */
+/** The Staff pages part, or '' when the account has no role (or roles are not read yet). */
 export function staffLinksHtml() {
   const now = current();
   if (!state.isAccount || !now.roles) return '';
@@ -56,5 +56,5 @@ export function staffLinksHtml() {
         `<a class="settings-row settings-link" href="${page.href}">${page.name}<span aria-hidden="true">›</span></a>`,
     )
     .join('');
-  return settingsGroupHtml('Staff pages', links, '', { icon: 'shield', tint: 'purple' });
+  return settingsSectionHtml('staff', 'Staff pages', settingsCardHtml(links));
 }

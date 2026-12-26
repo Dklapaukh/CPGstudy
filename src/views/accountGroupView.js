@@ -1,9 +1,10 @@
 /*
- * Settings > Account: Change password, Download my data and Delete my account (F23). Markup only;
+ * Change password and Delete my account (Settings, behind the name) and Download my data (Settings,
+ * Privacy and data) (F23). Markup only;
  * accountActions.js does the work and writes in each group's message line, so nothing typed or
  * focused is lost to a redraw. Depends on settingsGroup.js, passwordField.js, logic.js and constants.js.
  */
-import { settingsGroupHtml } from './settingsGroup.js';
+import { settingsGroupHtml, settingsCardHtml } from './settingsGroup.js';
 import { passwordFieldMarkup } from '../passwordField.js';
 import { escapeHtml } from '../logic.js';
 import { MIN_PASSWORD_LENGTH, DELETE_WORD } from '../constants.js';
@@ -26,16 +27,12 @@ function passwordGroupHtml(hasPassword) {
   return settingsGroupHtml('Change password', content, '', { icon: 'key', tint: 'green' });
 }
 
-const downloadGroupHtml = () =>
-  settingsGroupHtml(
-    'Download my data',
-    `<p class="settings-hint">One page with everything the app holds about you, which opens in any browser and
+/** Download my data, for the Privacy and data screen. */
+export const downloadHtml = () =>
+  `<div class="settings-body"><p class="settings-hint">One page with everything the app holds about you, which opens in any browser and
       can be printed. Patient details are left out: they stay on this phone.</p>
     <button class="settings-action" type="button" id="download-data-button" data-action="account-download">Download
-      my data</button>${messageHtml('download-data-message')}`,
-    '',
-    { icon: 'download', tint: 'blue' },
-  );
+      my data</button>${messageHtml('download-data-message')}</div>`;
 
 /** "Dana", "Dana and Kim", "Dana, Kim and Sam". */
 const namesText = (names) =>
@@ -62,11 +59,15 @@ function deleteGroupHtml(partners) {
         autocapitalize="characters" spellcheck="false">
       <button class="settings-action settings-action--danger" id="delete-account-button" type="submit">Delete my
         account for good</button></form>${messageHtml('delete-account-message')}`,
-    '',
-    { icon: 'bin', tint: 'orange' },
+    'settings-group--danger',
   );
 }
 
-/** The three groups. `hasPassword` is false for someone who only signs in with Google. */
-export const accountGroupsHtml = ({ hasPassword, partners }) =>
-  passwordGroupHtml(hasPassword) + downloadGroupHtml() + deleteGroupHtml(partners);
+/**
+ * The screen behind the name: the password, then, apart from it, deleting the account. `hasPassword`
+ * is false for someone who only signs in with Google.
+ */
+export const accountHtml = ({ hasPassword, partners }) =>
+  `<div class="settings-apart">${settingsCardHtml(passwordGroupHtml(hasPassword))}${settingsCardHtml(
+    deleteGroupHtml(partners),
+  )}</div>`;

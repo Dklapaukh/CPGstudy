@@ -24,7 +24,7 @@ name, icon and address when the app is added, so installs made before feature 39
   waiting on the Skills home after signing in with a password on the same phone; one typed in an iPhone's browser, or before
   signing in with Google, is lost.
 - **"Not now"** is never followed by another ask on that phone: the banner and sign-in then offer Make an
-  account. The card at the top of Settings › General stays until the app is installed. A browser learns
+  account. The card at the top of Settings stays until the app is installed. A browser learns
   that from the install, or on Android from the app being opened; an iPhone's Safari cannot tell, so
   there the card stays.
 - The Guideline of the day reminder in an iPhone's browser has a Get the app button to the same guide.

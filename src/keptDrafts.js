@@ -13,7 +13,9 @@ import { DRAFTS_KEY, KEEP_DRAFTS_AFTER_MS } from './constants.js';
 /** The open account's half-written forms, only those with something in them. */
 function openDrafts() {
   const { skillDraft, scenarioDraft, customDraft, customMadeUp, customSuggest } = state;
-  const isWorthKeeping = skillDraft && (draftHasContent(skillDraft) || hasOtherText(skillDraft));
+  const isWorthKeeping =
+    skillDraft &&
+    (draftHasContent(skillDraft) || hasOtherText(skillDraft) || skillDraft.isPeopleChanged);
   return {
     ...(isWorthKeeping ? { skill: skillDraft } : {}),
     ...(scenarioDraft ? { scenario: scenarioDraft } : {}),

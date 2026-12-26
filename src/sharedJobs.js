@@ -30,6 +30,9 @@ const MAX_SHARED_PARTS = 40;
 const HASH_START = 5381;
 const HASH_STEP = 33;
 // An email address as typed in the second-person search: something@something.something.
+// Says a copy holds everything both people share, the written parts too, which an app before SK-CO left out
+// once a job was added (private.kept_part in supabase/schema.sql reads it too).
+const WHOLE_COPY = 2;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** True when the search text is a whole email address, so it can be looked up exactly. */
@@ -70,7 +73,7 @@ function skillFor(skill, people) {
  * The Job or Simulation `record` (syncedRecord) as `reader`, one of its people, keeps it: the same people, with
  * the writer in it and themselves as "me", so each skill counts for them by what they did. With
  * two on the Job their crew position is the other one. Never the patient, which stays on the
- * writer's phone. `writer` and `reader` are { id, name }.
+ * writer's phone, nor the private notes (SK-CO). `writer` and `reader` are { id, name }.
  */
 export function copyFor(record, writer, reader) {
   const { people, skills } = peopleForForm(record);
@@ -84,6 +87,7 @@ export function copyFor(record, writer, reader) {
   };
   const isPair = !others.length;
   const copy = {
+    shared: WHOLE_COPY,
     v: record.v,
     type: record.type,
     at: record.at,
@@ -105,6 +109,15 @@ export function copyFor(record, writer, reader) {
   // A debrief (SK-AS), unless the writer kept it to themselves (SK-AT).
   if (record.debriefNotes && !record.debriefPrivate) copy.debriefNotes = record.debriefNotes;
   return copy;
+}
+
+/**
+ * As copyFor, once `reader` has added the job: the record both add to (SK-CO), without what stays each
+ * person's own, their crew position and what they want to learn.
+ */
+export function versionFor(record, writer, reader) {
+  const { crew, learn, ...version } = copyFor(record, writer, reader); // eslint-disable-line no-unused-vars -- each their own
+  return version;
 }
 
 /** A skill from someone else's copy, checked: its name and note cut to fit, its people known. */
@@ -154,6 +167,7 @@ export function recordFromShared(body) {
   const { people, skills } = peopleForForm(record);
   return {
     v: SKILL_LOG_VERSION,
+    isWhole: record.shared === WHOLE_COPY,
     type: record.type,
     at: record.at,
     crew: record.crew === 'offsider' ? 'offsider' : 'oncare',

@@ -3,6 +3,28 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Release 2026-12-26, third (shared records, private notes, shift colours, the log form's cards, compact Settings)
+
+- 2026-12-26: Log form: a button left over on its own row, such as + Private note, fills the row (SK-CP).
+- 2026-12-26: Shift colours: a "Not right" lasts whatever colour is chosen next, whoever that person confirmed waits again, and the
+  owner sees who confirmed someone by email too (SK-CN).
+- 2026-12-26: A shared job is one record both people add to: later notes, quotes, skills and the rest are offered to the other, and taking them
+  never loses your own. New: Private notes, never shared, in an orange box with a padlock (SK-CO, SK-CP).
+- 2026-12-26: Sharing: "Not mine" empties a job, and a shift colour lists people only once the
+  owner, a manager or a colleague confirmed on it confirms it; someone found by email stays in your list (SK-CL, SK-CN, plan 8.9). Needs database changes.
+- 2026-12-26: Notifications end on the phone at every sign-out and at a password reset; at most 30 an hour from one person; the sender gives
+  up after 5 seconds and sends only to known push services (NT-E, NT-F, SEC-H).
+- 2026-12-26: Log form: each skill, medicine and guideline added is a card, and Add note and Working impression are filled boxes with
+  their name inside (SK-CK).
+- 2026-12-26: The log form has a section for each kind of thing done, all folding, and can be pulled down (feature 50, SK-CJ). Close or
+  Back on an unfinished entry asks: save it as it is, keep a draft, keep writing or delete; an empty one just goes.
+- 2026-12-26: The notification switches slide as they are tapped and save behind that; the knob pulses only when saving is slow, and goes
+  back if it fails. A tap moves only the switch, with no blue flash on the row (SR-M).
+- 2026-12-26: Settings fits one screen: four rows open their own screens, and each kind of notification has its own switch (feature 49, SR-L,
+  NT-D). Skills to keep up and clearing patient details are on the Skill tracker. Needs a database change at the release (plan 13).
+- 2026-12-26: Guidelines: the section list lines up with the text in the cards above, and the rat sits on the background like the cog.
+  Mentoring: "I'm a mentor" is blue and "I'm a learner" sand (plan 8.8 step 1).
+
 ## Release 2026-12-26, second (linked jobs, kept debriefs, notifications, the two Mentoring cards)
 
 - 2026-12-26: Notes only: the owner's preview tests of features 30, 31 and 41 all passed; the release steps are in plan 8.5 item 8 (f).

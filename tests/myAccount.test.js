@@ -77,6 +77,16 @@ function answer(path, options) {
     return reply(200, farewells);
   }
   if (path.startsWith('rest/v1/push_subscriptions')) return reply(200, []);
+  if (path.startsWith('rest/v1/shift_colours')) {
+    return reply(200, [{ shift: 'green', status: 'confirmed' }]);
+  }
+  if (path.startsWith('rest/v1/found_people')) return reply(200, [{ person: 'user-tama' }]);
+  if (path === 'rest/v1/rpc/crew_people') {
+    return reply(200, [
+      { person: 'user-tama', name: 'Tama' },
+      { person: 'user-kim', name: 'Kim' },
+    ]);
+  }
   if (path.startsWith('rest/v1/history')) {
     return isHistoryDown
       ? reply(503, null)
@@ -130,7 +140,7 @@ before(async () => {
   type('sign-in-password', SAM.password);
   submit($('#email-sign-in-form'));
   await sleep(80);
-  dom.window.location.hash = '#settings';
+  dom.window.location.hash = '#settings/account';
   await sleep(50);
 });
 
@@ -154,6 +164,11 @@ test('Change password needs the one now, then changes it and ends the other sign
   type('current-password', SAM.password);
   submit($('#change-password-form'));
   await sleep(30);
+  assert.deepEqual(
+    calls.filter(({ method }) => method === 'DELETE').map(({ path }) => path.split('?')[0]),
+    ['rest/v1/notice_phones', 'rest/v1/push_subscriptions'],
+    'the account’s other phones get no more notifications',
+  );
   assert.equal(newPassword, 'new-long-password');
   assert.equal($('#change-password-message').textContent, ACCOUNT_MESSAGES.CHANGED);
   assert.equal($('#new-password').value, '', 'the boxes are emptied');
@@ -161,6 +176,8 @@ test('Change password needs the one now, then changes it and ends the other sign
 });
 
 test('Download my data: one page with everything, or none at all', async () => {
+  dom.window.location.hash = '#settings/privacy';
+  await sleep(50);
   isHistoryDown = true;
   click($('[data-action="account-download"]'));
   await sleep(60);
@@ -179,6 +196,8 @@ test('Download my data: one page with everything, or none at all', async () => {
     'Adrenaline',
     'Cannulate first time',
     'With Dana (your mentor)',
+    '<b>Shift colour:</b> green, confirmed',
+    '<b>People you found by email:</b> Tama',
     'Patient details are not in this file',
   ]) {
     assert.ok(page.includes(text), `the page has ${text}`);
@@ -205,6 +224,8 @@ test('the data page names fields, dates and guidelines in words, and escapes wha
 });
 
 test('Delete my account names who shares the mentoring, and needs the word typed', async () => {
+  dom.window.location.hash = '#settings/account';
+  await sleep(50);
   assert.match($('#delete-account-form').parentElement.textContent, /you share with Dana/);
   const { redrawMentors } = await import('../src/views/settingsView.js');
   $('#delete-account-mentoring').textContent = ''; // drawn before the links were read
@@ -250,7 +271,7 @@ test('a partner who has gone leaves a record to save, on Mentoring, with a dot o
 });
 
 test('deleting the account clears what this phone keeps for it, and leaves the other person’s', async () => {
-  dom.window.location.hash = '#settings';
+  dom.window.location.hash = '#settings/account';
   await sleep(50);
   type('delete-account-word', 'DELETE');
   submit($('#delete-account-form'));

@@ -438,7 +438,7 @@ export const START_SIDE = { MENTOR: 'mentor', LEARNER: 'learner' };
 
 /** A card of Start mentoring: its title is a button that opens it, and shows `body` once open. */
 function startCardHtml(side, title, hint, body, isOpen) {
-  return `<section class="ms-card"><h3><button class="ms-start__side" type="button"
+  return `<section class="ms-card ms-start__card--${side}"><h3><button class="ms-start__side" type="button"
       data-action="start-side" data-side="${side}" aria-expanded="${isOpen}">
       <span>${title}<small>${hint}</small></span></button></h3>
     ${isOpen ? `<div class="ms-start__body">${body}</div>` : ''}</section>`;
@@ -475,7 +475,7 @@ function startHtml(start, isSaving) {
       mentor sees the learner’s progress (never their notes).</p>
     ${startCardHtml(MENTOR, 'I’m a mentor', 'Get a code to give your learner', mentorCodeHtml(start), start.side === MENTOR)}
     ${startCardHtml(LEARNER, 'I’m a learner', 'Type the code your mentor gives you', learnerCodeHtml(start, isSaving), start.side === LEARNER)}
-    <p class="ms-muted">You can also do this in Settings, Mentors.</p></main>`;
+    <p class="ms-muted">You can also do this in Settings, People.</p></main>`;
 }
 
 /** Nothing read yet and no signal: the message says why, and this reads again (MS-AH). */

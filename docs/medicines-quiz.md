@@ -22,7 +22,7 @@
   of its cards. Review cards per day: 10 to 200, default 30; a card rated Again today always
   comes back.
 - **How sure you are comes first** (DD-J, DD-Z, `SURENESS` in `src/pushAnswer.js`): A guess, Fairly sure or
-  Certain, and then the answer shows. "Answer by" (Settings › Study) says how:
+  Certain, and then the answer shows. "Answer by" (the start screen's "Quiz settings") says how:
   - Moving: the land under the card is pushed up as far as you are sure (`src/views/pushPad.js`). A tap does
     nothing. Then "Missed it" is Again, and "Got it" is Hard, Good or Easy by how sure you said.
   - Tapping: three buttons, then the usual Again, Hard, Good and Easy. What you said is shown and does not
@@ -46,7 +46,7 @@
 - "Practise one medicine" goes through every card of a chosen medicine. Nothing is saved and the
   schedule does not change.
 - Practice level (ATP): All levels (default), EMT, Paramedic, ICP or CCP; one setting, changed on
-  the Medicines quiz and Medicine test screens or in Settings › General › Study (PL-A). Until a
+  the Medicines quiz and Medicine test screens or in Settings (PL-A). Until a
   level is chosen, "Test this medicine" asks for it first (new accounts choose it at sign-up,
   PL-C), saves it and then goes on (PL-B). A level limits daily
   study, the card totals and the practice list to the medicines that ATP may give by any route,
@@ -111,9 +111,8 @@
   above; celebration belongs there, after focus (MO-E).
 - GM-C (owner, 8 Dec 2026, plan 14 item 19, "Milestone line + folded list"): mastery per
   medicine in a fold, a "Next:" line with the nearest medicine and every 25 cards.
-- UR-B (owner, 13 Dec 2026, UX review item 2, "Both places"): New medicines per day and Review
-  cards per day are in Settings › General › Study, under Practice level; the quiz start screen
-  has a folded "Quiz settings" (DD-AC): Answer by and the daily amounts, the same ones as in Settings.
+- UR-B (owner, 13 Dec 2026, UX review item 2; its "Both places" replaced by SR-L, `list-and-settings.md`): New medicines
+  per day, Review cards per day and Answer by are in the folded "Quiz settings" on the quiz's start screen (DD-AC), and nowhere else.
 - UR-C (owner, 13 Dec 2026, UX review item 2, "Plain summary"): the early-end summary above;
   celebration stays for a finished session (GM-B).
 - Z26 (F15, 23 Dec 2026): a dose card says what the dose is for, and no card is called "Other dose".

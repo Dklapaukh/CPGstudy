@@ -10,6 +10,8 @@
   --ms-header-bg: var(--ms-accent);
   --ms-header-text: #fff;
   --ms-danger: var(--colour-wrong);
+  --ms-mentor-card: #dfeaf5;
+  --ms-learner-card: #fbf1dc;
 }
 /* Dark: no coloured band; the header is a surface and the accent a soft slate (MS-L). */
 :root[data-theme='dark'] {
@@ -18,6 +20,8 @@
   --ms-accent-text: #12191f;
   --ms-header-bg: var(--colour-surface);
   --ms-header-text: var(--colour-text);
+  --ms-mentor-card: #1c2a38;
+  --ms-learner-card: #302a1b;
 }
 
 .ms-page {
@@ -129,6 +133,13 @@
 .ms-start .ms-card {
   display: grid;
   gap: 0.6rem;
+}
+/* A colour each, so the two are told apart at a glance: mentor blue, learner sand. */
+.ms-start .ms-start__card--mentor {
+  background: var(--ms-mentor-card);
+}
+.ms-start .ms-start__card--learner {
+  background: var(--ms-learner-card);
 }
 /* Each card's title is the button that opens it, over the card's whole width (MS-AM) */
 .ms-start .ms-card h3 {

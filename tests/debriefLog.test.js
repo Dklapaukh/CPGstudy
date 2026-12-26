@@ -198,6 +198,31 @@ test('the logs follow the debriefs: added, changed, deleted, kept when the link 
   assert.deepEqual(debriefEntryWrites({ ...args, entries: own, items: [] }), []);
 });
 
+test('private notes stay in their writer’s own entry, never in the debrief (SK-CO)', () => {
+  const written = { ...draft(), privateNotes: 'just for me' };
+  const log = debriefLog(syncedRecord(written), { writerSide: 'mentor', skills: written.skills });
+  assert.equal(syncedRecord(written).privateNotes, 'just for me');
+  assert.doesNotMatch(JSON.stringify(debriefBody(log, [])), /just for me/);
+  const entryId = debriefEntryId(ITEM_ID);
+  const note = debriefEntryNote(debriefItem(), MENTEE, '', 'p'.repeat(1000));
+  const args = {
+    entries: { [entryId]: { s: 'i', n: note, t: 1 } },
+    me: MENTEE,
+    pairKeys: new Set([`${MENTOR}:${MENTEE}`]),
+  };
+  assert.deepEqual(debriefEntryWrites({ ...args, items: [debriefItem()] }), [], 'left alone');
+  const changed = debriefItem();
+  changed.body.notes = Array.from({ length: 8 }, (_, index) => ({
+    heading: `Heading ${index}`,
+    text: 'word '.repeat(190),
+  }));
+  const [write] = debriefEntryWrites({ ...args, items: [changed] });
+  assert.equal(JSON.parse(write.note).privateNotes.length, 1000, 'kept as the debrief changes');
+  assert.ok(write.note.length <= MAX_ENTRY_NOTE_LENGTH);
+  const [alone] = debriefEntryWrites({ ...args, items: [], pairKeys: new Set() });
+  assert.equal(JSON.parse(alone.note).privateNotes.length, 1000, 'and once the link goes');
+});
+
 test('a very long debrief is cut to fit an entry, never left unsaved (SK-BU)', () => {
   const item = debriefItem();
   item.body.notes = Array.from({ length: 8 }, (_, index) => ({

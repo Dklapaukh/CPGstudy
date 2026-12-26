@@ -56,6 +56,7 @@ import {
   supabaseSignInHtml,
   nobodyYetHtml,
   mentorsSectionHtml,
+  shiftsSectionHtml,
   passwordResetHtml,
   rolesCardHtml,
 } from './supabaseView.js';
@@ -67,6 +68,7 @@ const PAGES = {
   TEAM: '#team',
   OVERALL: '#overall',
   MENTORS: '#mentors',
+  SHIFTS: '#shifts', // also where its notification opens (sw.js)
   RESET: '#reset',
 };
 const MAX_WAITING_SCENARIOS = 5; // as recommend_scenario keeps
@@ -92,6 +94,8 @@ const state = {
   team: [], // who the Mentors section offers [{ id, label }]: the team, or for the owner everyone
   mentorLinks: [], // team_mentor_links() rows, or all_mentor_links() for the owner
   mentorMessage: '',
+  shifts: [], // shifts_to_confirm() rows (SK-CL)
+  shiftMessage: '',
   people: [], // the owner's owner_people() rows, for the Roles card on each person page
   peopleMessage: '',
   resetMessage: '',
@@ -151,7 +155,7 @@ async function readSupabaseStats() {
   ]);
   const viewer = viewerRole(roles);
   const own = profiles.find((profile) => profile.id === me);
-  const { members, teamLinks, allLinks, ownerPeople } = await readStaffRows(viewer, me);
+  const { members, teamLinks, allLinks, ownerPeople, shifts } = await readStaffRows(viewer, me);
   const inTeam = new Set(members.map((member) => member.member_id));
   // The owner sees everyone (MV-P); a manager, their team.
   const teamPeople = profiles.filter(
@@ -166,18 +170,20 @@ async function readSupabaseStats() {
     team,
     mentorLinks: viewer.isOwner ? allLinks : teamLinks,
     people: ownerPeople,
+    shifts,
   };
 }
 
 /** The rows only staff read: a manager's team and its mentor links; the owner's everyone. */
 async function readStaffRows(viewer, me) {
-  const [members, teamLinks, allLinks, ownerPeople] = await Promise.all([
+  const [members, teamLinks, allLinks, ownerPeople, shifts] = await Promise.all([
     viewer.isManager ? readAllRows(`team_members?select=member_id&manager_id=eq.${me}`) : [],
     viewer.isManager && !viewer.isOwner ? readAllRows('rpc/team_mentor_links?select=*') : [],
     viewer.isOwner ? readAllRows('rpc/all_mentor_links?select=*') : [],
     viewer.isOwner ? readAllRows('rpc/owner_people?select=*') : [],
+    viewer.isManager || viewer.isOwner ? readAllRows('rpc/shifts_to_confirm?select=*') : [],
   ]);
-  return { members, teamLinks, allLinks, ownerPeople };
+  return { members, teamLinks, allLinks, ownerPeople, shifts };
 }
 
 /** Reads the numbers and draws them, or shows why it could not. */
@@ -188,7 +194,7 @@ async function loadStats() {
   const result = await staffTry(readSupabaseStats);
   state.isLoading = false;
   if (result.ok) {
-    const { viewer, trackers, history, team, mentorLinks, people } = result.reply;
+    const { viewer, trackers, history, team, mentorLinks, people, shifts } = result.reply;
     state.viewer = { name: viewer.name, role: viewer.role || 'account' };
     state.isOwner = viewer.isOwner;
     state.isManager = viewer.isManager;
@@ -197,6 +203,7 @@ async function loadStats() {
     state.team = team;
     state.mentorLinks = mentorLinks;
     state.people = people;
+    state.shifts = shifts;
   } else {
     if (result.signedOut) signOut();
     state.message = result.message;
@@ -281,6 +288,16 @@ async function changePeople(box) {
   else render();
 }
 
+/** The owner or a manager says whether someone's shift colour is right (SK-CL). */
+async function confirmShift({ person, colour, right }) {
+  const result = await staffCall('confirm_shift', { person, colour, is_right: right === 'true' });
+  if (!result.ok) state.shiftMessage = result.message;
+  else
+    state.shiftMessage = result.reply ? '' : 'They have changed since: this is their colour now.';
+  if (result.ok) await loadStats();
+  else render();
+}
+
 /**
  * The extra sections of the team screen: Mentors for a manager or the owner (under the team
  * table) and, at the end, the password reset for the owner. Roles are on each person page.
@@ -301,7 +318,7 @@ function signOut() {
   state.history = [];
   state.message = '';
   Object.assign(state, { isOwner: false, isManager: false, team: [], mentorLinks: [] });
-  Object.assign(state, { people: [], peopleMessage: '' });
+  Object.assign(state, { people: [], peopleMessage: '', shifts: [], shiftMessage: '' });
   Object.assign(state, { mentorMessage: '', resetMessage: '', resetResult: null });
 }
 
@@ -532,6 +549,9 @@ function sectionPageHtml(nobodyHtml) {
     case PAGES.MENTORS:
       if (canManage) return back + supabaseExtrasHtml().mentors;
       break;
+    case PAGES.SHIFTS:
+      if (canManage) return back + shiftsSectionHtml(state.shifts, state.shiftMessage);
+      break;
     case PAGES.RESET:
       if (state.isOwner) return back + supabaseExtrasHtml().owner;
       break;
@@ -559,6 +579,13 @@ function homeCards() {
   if (state.isManager || state.isOwner) {
     const value = plural(state.mentorLinks.length, 'link', 'links');
     cards.push({ href: PAGES.MENTORS, title: 'Mentors', value, note: 'who mentors whom' });
+    const waiting = state.shifts.filter(({ status }) => status === 'waiting').length;
+    cards.push({
+      href: PAGES.SHIFTS,
+      title: 'Shift colours',
+      value: `${waiting} to confirm`,
+      note: 'who can find each other by name',
+    });
   }
   if (state.isOwner) {
     const note = 'a new password for someone';
@@ -615,6 +642,8 @@ app.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action]');
   if (button && button.dataset.action === 'unassign-mentor') {
     changeMentor('unassign_mentor', button.dataset.mentor, button.dataset.mentee);
+  } else if (button && button.dataset.action === 'confirm-shift') {
+    confirmShift(button.dataset);
   } else if (button && button.dataset.action === 'unrecommend') {
     recommend(button.dataset.scenario, false);
   } else if (button && ACTIONS[button.dataset.action]) ACTIONS[button.dataset.action]();
@@ -639,7 +668,12 @@ app.addEventListener('change', (event) => {
 });
 window.addEventListener('hashchange', () => {
   // A new page starts without the last page's messages or open Delete box.
-  Object.assign(state, { studyMessage: '', deleteOpen: false, deleteMessage: '' });
+  Object.assign(state, {
+    studyMessage: '',
+    shiftMessage: '',
+    deleteOpen: false,
+    deleteMessage: '',
+  });
   render();
   window.scrollTo(0, 0);
 });

@@ -41,28 +41,28 @@ guideline is pretty high").
 - **Saved (`src/guidelineOfDayState.js`).** One extra entry per user, `guideline-of-day`, note
   `{ "days": { day number: { id, other, done, score } } }`, the newest 90 days kept, merged like the
   streak entry.
-- **Roster details for the reminder (Settings > General > Roster).** 4 on, 4 off and 3 on, 3 off
+- **Roster details for the reminder (Settings, Notifications and roster).** 4 on, 4 off and 3 on, 3 off
   gain "Part time": "Full time" or "Part time: I don't work day N" (GD-17); that day then counts
   as a day off for the streak too. Days of the week gain each worked day's shift, "08:30 to 16:30"
   or "16:30 to 00:30" (GD-16). Saved in the roster (`partTimeOff`, `lateDays`); the pure roster
   rules moved to `src/roster.js` so the Edge Function shares them.
-- **The reminder (`src/reminderRules.js` pure; `src/reminderState.js`; Settings > General, the
-  "Guideline of the day reminder" group under Roster; signed-in accounts only).**
+- **The reminder (`src/reminderRules.js` pure; `src/reminderState.js`; the first switch of Settings,
+  Notifications and roster; signed-in accounts only).**
   - Needs a 4 on, 4 off, 3 on, 3 off or days of the week roster (GD-11); a custom cycle has no
     set times, so it says so (GD-28).
-  - "Remind me during my shift", Turn on / Turn off. Turning on asks for notifications,
+  - Turning its switch on asks for notifications,
     subscribes this phone and saves it in `push_subscriptions`; the settings (entry
     `guideline-of-day-reminder`, `{ on, daysOff, offTime }`) sync, so turning off on one phone
     turns it off for all (GD-29).
   - Notification permission (GD-39 to GD-41, `permissionHelp` in `src/pushSetup.js`). Before the
-    phone has been asked, the group says it will ask and to tap Allow. If the question is closed
-    unanswered it says to tap Turn on again (or the bell in the address bar). If notifications
+    phone has been asked, the screen says it may ask and to tap Allow. If the question is closed
+    unanswered it says to tap the switch again (or the bell in the address bar). If notifications
     are blocked it shows "Allow notifications" steps for this phone: Android in Chrome (a
     picture of the address bar with the site settings icon ringed, then Permissions >
     Notifications > Allow, and Chrome's own switch in Android Settings if still blocked), the
     installed Android app (App info > Notifications), the iPhone Home Screen app (Settings >
     Notifications > Up to Scratch) or a computer. When the person comes back with notifications
-    allowed, the reminder turns on by itself. A web page cannot open these settings itself.
+    allowed, a reminder they had tried to turn on turns on by itself. A web page cannot open these settings itself.
   - Once on, "Shift reminder" chooses how long into each shift it comes: 30 minutes to 4 hours
     in half-hour steps, default 2 hours (GD-19, GD-42); it never comes after 23:30, so a night
     shift's reminder stays on its own guideline day (GD-43). Below it, the shifts with their
@@ -73,10 +73,9 @@ guideline is pretty high").
     weekday off, and "Days off at" 07:00 to 21:00 on the hour, default 10:00 (GD-23). A part-time
     day not worked gets no reminder (GD-30). Days marked off by hand get none.
   - No reminder once today's guideline is done; at most one a day per phone.
-  - While Turn on or Turn off is working (a few seconds on a phone), the button is greyed and
-    can't be tapped, with a turning ring and "Turning on…" or "Turning off…" (GD-45). Once on,
-    the line under it reads "Reminder on. Next one: Thu 17 Dec at 07:30." (or today, tomorrow),
-    then "Next reminder: …" after the next tap or change in the group, worked out each time from
+  - The switch moves at once and saves behind that (SR-M, `docs/list-and-settings.md`). Once on,
+    the line under the switches reads "Reminder on. Next one: Thu 17 Dec at 07:30." (or today, tomorrow),
+    then "Next reminder: …" after the next tap or change, worked out each time from
     the saved roster and times (`nextReminder`, `nextReminderWords` in `src/reminderRules.js`;
     GD-44).
 - **Web push (`manifest.webmanifest`, `icons/`, `sw.js`, `src/pushSetup.js`).** A web app
@@ -209,9 +208,7 @@ guideline is pretty high").
   the answer: the plain "Next reminder" line keeps it from going stale).
 - GD-45 (owner, 14 Dec 2026, "some sort of loading animation when hitting turn on as currently
   it looks like nothing has happened and pushing it again turns the notifications off", then
-  chose "Spinner + words"): while turning on or off, the button is greyed, can't be tapped, and
-  shows a turning ring with "Turning on…" or "Turning off…". With less motion the ring stands
-  still and the words carry it.
+  chose "Spinner + words"): replaced by SR-M (`list-and-settings.md`): the switch moving at once shows the tap.
 - GD-46 (owner's phone tests, 25 Dec 2026: the reminder never came): the setting follows the account but each phone has its own
   subscription, so the new app said "on" without being set up; the two phones that were had gone and were removed at 06:30.
   Now Settings says "Not on this phone" and offers Turn on; the app sends its subscription again when it opens; and

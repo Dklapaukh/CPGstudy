@@ -8,8 +8,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
 import { SIGNED_IN_BEFORE_KEY } from '../src/constants.js';
-import { copyFor } from '../src/sharedJobs.js';
-import { factsForWriter } from '../src/linkedJobs.js';
+import { copyFor, versionFor } from '../src/sharedJobs.js';
 
 const ALEX = {
   email: 'alex@example.test',
@@ -46,7 +45,7 @@ const job = (attempts = 1) => ({
 });
 stored['skill-log-a1'] = { s: 'i', n: JSON.stringify(job()), t: 1 };
 /** Alex's job as Dana keeps it, sent back for Alex to compare. */
-const danasVersion = (record) => factsForWriter(copyFor(record, ME, DANA), DANA, ME);
+const danasVersion = (record) => versionFor(copyFor(record, ME, DANA), DANA, ME);
 const link = {
   id: 'link-1',
   entry_id: 'skill-log-a1',
@@ -160,7 +159,11 @@ const changeAsk = () => {
 
 test('a supervisor who added the job has confirmed what they supervised', async () => {
   assert.equal(changeAsk(), null, 'they say the same: nothing to ask');
-  assert.deepEqual(callsOf('see_linked_job')[0], { job: 'link-1', version: 1 });
+  assert.deepEqual(callsOf('see_linked_job')[0], {
+    job: 'link-1',
+    version: 1,
+    taken: callsOf('see_linked_job')[0].taken,
+  });
   const row = withText('.skills-entry', 'With Dana');
   assert.match(row.textContent, /Confirmed by Dana ✓/);
   await tap(row);
@@ -184,7 +187,11 @@ test('a change of theirs is offered, checked in the form, and taken', async () =
   assert.doesNotMatch($('.log-saved').textContent, /offered your change/);
   await tap($('[data-action="skills-saved-done"]'));
   assert.equal(changeAsk(), null);
-  assert.deepEqual(callsOf('see_linked_job').at(-1), { job: 'link-1', version: 2 });
+  assert.deepEqual(callsOf('see_linked_job').at(-1), {
+    job: 'link-1',
+    version: 2,
+    taken: callsOf('see_linked_job').at(-1).taken,
+  });
   assert.equal(callsOf('share_job').at(-1).job.skills[0].attempts, 2);
 });
 
@@ -192,12 +199,81 @@ test('a change can be left; a change here is offered to them', async () => {
   await danaChanges(job(3));
   await tap(withText('.skills-debrief-ask button', 'Leave mine'));
   assert.equal(changeAsk(), null);
-  assert.deepEqual(callsOf('see_linked_job').at(-1), { job: 'link-1', version: 3 });
+  assert.deepEqual(callsOf('see_linked_job').at(-1), {
+    job: 'link-1',
+    version: 3,
+    taken: callsOf('see_linked_job').at(-1).taken,
+  });
   await tap(withText('.skills-entry', 'With Dana'));
   await tap($('[data-action="skills-attempts"][data-step="-1"]'));
   await tap($('[data-action="skills-save"]'));
   assert.match($('.log-saved').textContent, /Dana will be offered your change/);
   await tap($('[data-action="skills-saved-done"]'));
+});
+
+test('what is written later is offered too, put with your own; private notes never go (SK-CO)', async () => {
+  await tap(withText('.skills-entry', 'With Dana'));
+  assert.match(
+    $('.skills-form-written, #skills-form-written').parentElement.textContent,
+    /Shared with Dana/,
+  );
+  await tap($('[data-action="skills-note-open"][data-field="notes"]'));
+  await tap($('[data-action="skills-note-open"][data-field="privateNotes"]'));
+  const type = (field, text) => {
+    const box = $(`[data-skills-text="${field}"]`);
+    box.value = text;
+    box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  };
+  type('notes', 'Alex: allergic to latex');
+  type('privateNotes', 'ask about my nerves');
+  const privateBox = $('.log-note--private');
+  assert.match(privateBox.textContent, /Private notes.*Only you see these/s);
+  assert.ok(
+    privateBox.querySelector('.log-note__lock'),
+    'a padlock, and a colour of its own (SK-CP)',
+  );
+  assert.equal(
+    dom.window.document.querySelectorAll('.log-note--private').length,
+    1,
+    'on no note that is shared',
+  );
+  await tap($('[data-action="skills-save"]'));
+  await tap($('[data-action="skills-saved-done"]'));
+  const sent = callsOf('share_job').at(-1).job;
+  assert.equal(sent.notes, 'Alex: allergic to latex');
+  assert.doesNotMatch(JSON.stringify(calls), /nerves/);
+  await sleep(1000);
+  assert.match(stored['skill-log-a1'].n, /nerves/, 'kept in my own log');
+
+  await danaChanges({ ...job(3), notes: 'Dana: wife called us' });
+  assert.match(changeAsk().textContent, /Changed:.*the notes/);
+  await tap(withText('.skills-debrief-ask button', 'Check and update'));
+  assert.equal(
+    $('[data-skills-text="notes"]').value,
+    'Alex: allergic to latex\nDana: wife called us',
+  );
+  assert.equal($('[data-skills-text="privateNotes"]').value, 'ask about my nerves');
+  assert.match($('.skills-from-scenario').textContent, /What you added is still here/);
+  await tap($('[data-action="skills-save"]'));
+  await tap($('[data-action="skills-saved-done"]'));
+  assert.equal(changeAsk(), null);
+});
+
+test('their first change never undoes mine made since they added it (SK-CO)', async () => {
+  // As the database gives it: what Dana added, before either changed anything.
+  const { codesOf } = await import('../src/linkedJobs.js');
+  Object.assign(link, { taken: codesOf(job(1), ALEX.userId), seen: link.their_version });
+  stored['skill-log-a1'] = { s: 'i', n: JSON.stringify(job(3)), t: Date.now() + 1e7 };
+  const { syncNow } = await import('../src/sync.js');
+  await syncNow();
+  await danaChanges({ ...job(1), notes: 'Dana: warm' });
+  assert.match(changeAsk().textContent, /Changed: the notes\./, 'not the attempts');
+  await tap(withText('.skills-debrief-ask button', 'Check and update'));
+  assert.equal($('.skills-stepper span').textContent, '3 attempts');
+  await tap($('[data-action="skills-save"]'));
+  await tap($('[data-action="skills-saved-done"]'));
+  const seen = callsOf('see_linked_job').at(-1);
+  assert.ok(seen.taken.length > 5, 'and the database keeps what was taken in, for my other phone');
 });
 
 test('a debrief from a mentoring link that went first still arrives in Skills (SK-BY)', async () => {

@@ -2,7 +2,7 @@
  * What Settings > Account does (F23): change the password, download everything the app holds about
  * the person, and delete their account. Each says how it went in its own line on the screen.
  * Depends on state.js, supabaseAuth.js, supabaseData.js, accountForms.js, myData.js, downloadPage.js,
- * skillsLogState.js, mentorEvents.js, pushSetup.js, navigation.js and constants.js.
+ * skillsLogState.js, mentorEvents.js, pushSetup.js, noticeState.js, navigation.js and constants.js.
  */
 import { state } from './state.js';
 import { changePassword, savedAuthSession } from './supabaseAuth.js';
@@ -19,6 +19,7 @@ import { downloadPage } from './downloadPage.js';
 import { listedSkill } from './skillsLogState.js';
 import { readMentorLinks } from './mentorEvents.js';
 import { unsubscribeThisBrowser } from './pushSetup.js';
+import { forgetOtherPhones } from './noticeState.js';
 import { leaveDeletedAccount } from './navigation.js';
 import { todayDate } from './mentoring/items.js';
 import { MESSAGES, ACCOUNT_MESSAGES, DELETE_WORD } from './constants.js';
@@ -56,7 +57,10 @@ async function submitPasswordChange() {
     say(line, ACCOUNT_MESSAGES.CHANGING);
     try {
       const result = await changePassword(savedAuthSession().email, now, next);
-      if (result.ok) byId('change-password-form')?.reset();
+      if (result.ok) {
+        byId('change-password-form')?.reset();
+        await forgetOtherPhones();
+      }
       say(line, result.ok ? ACCOUNT_MESSAGES.CHANGED : passwordRefusal(result.error));
     } catch {
       say(line, MESSAGES.NO_SIGNAL);
@@ -73,21 +77,37 @@ const passwordRefusal = (code) => {
 /** Reads everything the database holds about account `me`. Rejects unless all of it could be read. */
 async function readMyData(me) {
   const read = (address) => readAllRows(address, me);
-  const [name, saved, links, items, scenarios, sharedJobs, history, roles, phones, noticePhones] =
-    await Promise.all([
-      loadProfileName(me),
-      loadEntries(0, me),
-      readMentorLinks(),
-      read('mentoring_items?select=*&order=created_at'),
-      read(
-        `custom_scenarios?select=scenario,suggested,status,created_at&author_id=eq.${me}&order=id`,
-      ),
-      read('shared_jobs?select=body,to_body,status,created_at,updated_at&order=created_at'),
-      read(`history?select=entry_id,value,at&user_id=eq.${me}&order=at.desc,row_id`),
-      read('roles?select=role&order=role'),
-      read('push_subscriptions?select=created_at&order=created_at'),
-      read('notice_phones?select=created_at&order=created_at'),
-    ]);
+  const [
+    name,
+    saved,
+    links,
+    items,
+    scenarios,
+    sharedJobs,
+    history,
+    roles,
+    phones,
+    noticePhones,
+    shifts,
+    found,
+    crew,
+  ] = await Promise.all([
+    loadProfileName(me),
+    loadEntries(0, me),
+    readMentorLinks(),
+    read('mentoring_items?select=*&order=created_at'),
+    read(
+      `custom_scenarios?select=scenario,suggested,status,created_at&author_id=eq.${me}&order=id`,
+    ),
+    read('shared_jobs?select=body,to_body,status,created_at,updated_at&order=created_at'),
+    read(`history?select=entry_id,value,at&user_id=eq.${me}&order=at.desc,row_id`),
+    read('roles?select=role&order=role'),
+    read('push_subscriptions?select=created_at&order=created_at'),
+    read('notice_phones?select=created_at&order=created_at'),
+    read('shift_colours?select=shift,status&order=person'),
+    read(`found_people?select=person&finder=eq.${me}&order=person`),
+    callDatabaseFunction('crew_people', {}, me), // the names of those found
+  ]);
   const spaces = links.map((link) => ({
     name: link.name || 'Someone',
     isMentor: link.relation === 'mentee',
@@ -105,6 +125,10 @@ async function readMyData(me) {
     roles: roles.map(({ role }) => role),
     phones,
     noticePhones,
+    shift: shifts.map(({ shift, status }) => `${shift}, ${status}`).join(),
+    foundPeople: found.map(
+      ({ person }) => crew.find((known) => known.person === person)?.name || 'Someone',
+    ),
   };
 }
 

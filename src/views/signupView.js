@@ -36,7 +36,7 @@ export function shiftSelectHtml(chosen) {
     <select class="text-input" id="signup-shift">${option(SKIPPED_ROSTER_CHOICE, 'Skip for now')}
     <optgroup label="4 on, 4 off">${fourFour.join('')}</optgroup>
     <optgroup label="3 on, 3 off">${threeThree.join('')}</optgroup>
-    ${option(CUSTOM_LATER_CHOICE, 'Custom roster (set it up later in Settings > General)')}
+    ${option(CUSTOM_LATER_CHOICE, 'Custom roster (set it up later in Settings)')}
     ${option(NO_ROSTER_CHOICE, 'Not on a shift roster')}</select>
     <p class="settings-hint">You can set or change it later in Settings.</p>`;
 }

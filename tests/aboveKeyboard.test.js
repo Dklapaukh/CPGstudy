@@ -31,6 +31,7 @@ const EVERY_BOX = {
   'src/views/accountSetupView.js account-name': leftOut,
   'src/views/customScenarioView.js ${id}': leftOut, // a tick
   'src/views/daysOffView.js ${id}': leftOut,
+  'src/views/daysOffView.js shift-colleague': leftOut,
   'src/views/detailView.js notes-input': writing,
   'src/views/emailCheckView.js email-code': leftOut,
   'src/views/guidelinePickerView.js ${name}-search': leftOut,

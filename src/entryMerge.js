@@ -28,6 +28,7 @@ import {
   MAX_QUEUE_SIZE,
   MAX_ENTRY_NOTE_LENGTH,
   GUIDELINE_ID_PREFIX,
+  DEBRIEF_ENTRY_PREFIX,
 } from './constants.js';
 
 /* ---------- Building blocks. `newer` wins where both changed the same thing. ---------- */
@@ -151,6 +152,8 @@ const RULES_BY_ID = {
 };
 // Tried in order: 'quiz-order-' before 'quiz-', which starts the same.
 const RULES_BY_PREFIX = [
+  // Each phone makes it from the debrief; the private notes in it are only this person's (SK-CO).
+  [DEBRIEF_ENTRY_PREFIX, mergeFields],
   [GUIDELINE_QUIZ_ENTRY_PREFIX, mergeQuizScore],
   [MEDICINE_TEST_ENTRY_PREFIX, mergeLevelScores],
   [DRAW_UP_ENTRY_PREFIX, mergeLevelScores],

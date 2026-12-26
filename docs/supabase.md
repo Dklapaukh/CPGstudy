@@ -20,7 +20,7 @@ every request and the database checks its rules against it.
   Hide (UR-P). The demo stays for visitors who are not signed in, kept on the phone only.
 - **First sign-in** (`src/accountEvents.js`): after Google, a Welcome step asks the name
   (Google's to start; it is the name mentors and managers see), the shift (optional) and the practice level, then the
-  tracker opens. Settings > Account has Sign out.
+  tracker opens. Sign out is at the foot of Settings.
 - **Syncing:** `src/sync.js` saves and loads an account's entries through the database
   (`src/supabaseData.js`; entries in pages of 1000); the demo is kept on the phone only. Each sync reads what changed, joins it with the edits waiting here, then
   sends them. Every feature saves through `src/entryStore.js`. The
@@ -32,7 +32,7 @@ every request and the database checks its rules against it.
   (`src/manager/supabaseStats.js`); the editor page reads
   and saves the `edits` table (`src/editor/supabaseEdits.js`).
 - **Mentors** (SB-C, SB-E, SB-H): a mentor can see where each mentee is up to, read only, using
-  the manager page's tables for their mentees. In Settings > General, Mentors
+  the manager page's tables for their mentees. In Settings, People
   (`src/mentorEvents.js`): "Show my code" gives a mentor a one-time code (a day); the mentee types
   it in "Add a mentor" (not by email, since email addresses are not checked). Either side can
   Remove the link. A manager's team page has a Mentors section to make one team member the
@@ -82,13 +82,15 @@ Every table has row level security on, so each rule below is enforced by the dat
 | `kept_debriefs`   | debriefs of a mentor link just removed, until each person's app has them | your own                                  | the database; you delete yours                                                                            |
 | `notice_phones`   | phones that get notifications about jobs (`docs/notifications.md`)       | your own                                  | `set_notice_phone`; you remove yours                                                                      |
 | `push_notices`    | notifications waiting a moment to be sent                                | nobody                                    | the database and its sender                                                                               |
+| `shift_colours`   | each person's shift colour, and whether it is confirmed (SK-CL)          | your own                                  | the database from their roster; `confirm_shift`, `confirm_on_my_shift`                                    |
+| `found_people`    | who each person has found by email (SK-CL)                               | your own                                  | `crew_person_by_email`; you remove yours                                                                  |
 | `mentor_links`    | which mentees each mentor sees                                           | the rows about you                        | made by a code or a manager; either side can remove                                                       |
 | `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`)                    | the two people (mentor notes: the mentor) | the two people; removed with the link                                                                     |
 | `edits`           | editors' question and scenario changes                                   | anyone                                    | editors                                                                                                   |
 
 The app can call only these functions, each checking who is asking: `viewer_entries`,
 `new_mentor_code`, `add_mentor`, `assign_mentor`, `unassign_mentor`, `my_mentor_links`,
-`team_mentor_links`, `add_mentee_run`, `add_to_learn`, and for the `owner` role only `reset_password`,
+`team_mentor_links`, `add_mentee_run`, `add_to_learn`, `shifts_to_confirm` and `confirm_shift` (a manager for their team, the owner for anyone), `confirm_on_my_shift` (someone confirmed on a colour), and for the `owner` role only `reset_password`,
 `owner_people`, `set_role`, `set_team_member`, `all_mentor_links` and `delete_account`
 (`assign_mentor` and `unassign_mentor` also let the owner link any two people, MV-N);
 `recommend_scenario` and `add_to_learn` also serve a person's manager or the owner (MV-S). The
@@ -172,7 +174,7 @@ couple of emails an hour, to the project's own team). Google sign-in sends no em
 - SB-J (Claude, 5 Dec 2026, for the owner to confirm): the Edits tab is copied after all (at the
   switch-over), since the daily edits copy would otherwise publish an empty set; the owner's
   role is `owner` in `roles`; a reset makes a random password for the owner to pass on (no
-  emails); the mentor part is in Settings > General, Mentors, and a mentor's view is the
+  emails); the mentor part is in Settings, People, and a mentor's view is the
   manager page.
 - SB-K (owner, 5 Dec 2026): Google's sign-in keeps showing the Supabase address, with a note
   under each Google button; a custom domain is reconsidered if the app starts earning money.

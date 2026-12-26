@@ -9,13 +9,13 @@
  */
 import { state } from './state.js';
 import { callDatabaseFunction, readAllRows, SignedOutError } from './supabaseData.js';
-import { copyFor, offerId, recordFromShared } from './sharedJobs.js';
+import { copyFor, versionFor, offerId, recordFromShared } from './sharedJobs.js';
 import {
   isSameJob,
   differences,
   differencesInWords,
-  factsForWriter,
-  withTheirFacts,
+  mergeTheirs,
+  codesOf,
   confirmedSkills,
   supervisedBy,
 } from './linkedJobs.js';
@@ -27,8 +27,6 @@ import {
   editableFromRecord,
   logEntries,
   skillName,
-  medicineForForm,
-  doseLevel,
 } from './skillsLogState.js';
 import { putInOutbox, sendOutbox, isInOutbox, wasRefused } from './sharedOutbox.js';
 import { keepOnPhone, keptObject } from './phoneStorage.js';
@@ -65,18 +63,29 @@ export function loadCrewPeopleOnce(done) {
     .finally(done);
 }
 
+/** Adds someone found by email to the list already read, as the database does for the next time (SK-CL). */
+function keepInList(found, me) {
+  if (people.account !== me || !people.list) return;
+  if (people.list.some(({ person }) => person === found.person)) return;
+  const name = (person) => String(person.name || '').toLowerCase();
+  people.list = [...people.list, found].sort((a, b) => name(a).localeCompare(name(b)));
+}
+
 /**
  * Looks up the account with exactly this email (owner, 21 Dec 2026: anyone else only by their
- * whole email). Resolves { person, name }, null when there is none, or a message when it failed.
+ * whole email); once found, they stay in the list (SK-CL). Resolves { person, name }, null when there is none, or a message when it failed.
  */
 export async function findByEmail(address) {
+  const me = state.trackerKey;
   try {
     const rows = await callDatabaseFunction(
       'crew_person_by_email',
       { address: address.trim() },
-      state.trackerKey,
+      me,
     );
-    return Array.isArray(rows) && rows.length ? rows[0] : null;
+    const found = Array.isArray(rows) && rows.length ? rows[0] : null;
+    if (found) keepInList(found, me);
+    return found;
   } catch (error) {
     return error instanceof SignedOutError ? MESSAGES.SIGN_IN_AGAIN : MESSAGES.NO_SIGNAL;
   }
@@ -102,7 +111,8 @@ export async function offerSavedJob({ entryId, record, before }) {
   const onJob = people.filter(hasAccount);
   onJob.forEach((person) => {
     const entry = offerId(entryId, person);
-    const args = { person: person.id, entry, job: copyFor(record, writer, person) };
+    const job = (hasAdded(entry, person) ? versionFor : copyFor)(record, writer, person);
+    const args = { person: person.id, entry, job };
     putInOutbox(me, offerKey(entry), 'share_job', args);
   });
   withdrawJob(
@@ -293,11 +303,14 @@ async function readLinks(me) {
 
 const seeKey = (id) => `see:${id}`;
 
-/** Notes that the other person's `version` of a linked job has been dealt with. */
-function seeLink(id, version) {
-  if (links.rows[id]) links.rows[id] = { ...links.rows[id], seen: version };
-  putInOutbox(state.trackerKey, seeKey(id), 'see_linked_job', { job: id, version });
+/** Notes that the other person's `version` of a linked job, `taken` as codes, has been dealt with. */
+function seeLink(id, version, taken) {
+  if (links.rows[id]) links.rows[id] = { ...links.rows[id], seen: version, taken };
+  putInOutbox(state.trackerKey, seeKey(id), 'see_linked_job', { job: id, version, taken });
 }
+
+/** What the other person's version of a linked job says, as codes. */
+const codesOfTheirs = (row) => codesOf(row.theirs, state.trackerKey);
 
 /** True when a link is about this entry, with the other person still on it. */
 function isLinkOf(row, entry) {
@@ -308,6 +321,11 @@ function isLinkOf(row, entry) {
     Boolean(person.from) && (entry.offerId === row.id || entry.entryId === offeredEntryId(row.id))
   );
 }
+
+/** True when `person` has added the job offered to them under the id `entry`, as far as is known. */
+const hasAdded = (entry, person) =>
+  links.account === state.trackerKey &&
+  Object.values(links.rows).some((row) => row.entry_id === entry && row.other_id === person.id);
 
 /** The account's links whose other person's version is known. */
 const readableLinks = () =>
@@ -323,19 +341,45 @@ function unseenLinks() {
     .filter(({ entry }) => entry);
 }
 
-/** A newer version that says what mine does (they took my change) needs no question. */
+/**
+ * My entry with the other's version put into it: { record, isCut }. The database keeps what I last took in or
+ * turned down (`taken`), so each of my phones knows what either of us changed since.
+ */
+const mergedWith = ({ row, entry }) =>
+  mergeTheirs(entry, row.theirs, {
+    before: Array.isArray(row.taken) ? row.taken : null,
+    me: state.trackerKey,
+    isWriter: Boolean(row.entry_id),
+    theirBefore: Array.isArray(row.their_taken) ? row.their_taken : null,
+    isMineSeen: row.mine_seen === true,
+  });
+
+/** True when taking the other's version would change nothing of mine, and nothing they wrote is left out. */
+function isNothingNew(change) {
+  const { record, isCut } = mergedWith(change);
+  return !isCut && isSameJob(change.entry, record, change.row.theirs.isWhole);
+}
+
+/** A newer version with nothing new for mine (they took my change, say) needs no question. */
 function settleSameJobs(me) {
-  const settled = unseenLinks().filter(({ row, entry }) => isSameJob(entry, row.theirs));
-  settled.forEach(({ row }) => seeLink(row.id, row.their_version));
+  const settled = unseenLinks().filter(isNothingNew);
+  settled.forEach(({ row }) => {
+    seeLink(row.id, row.their_version, codesOfTheirs(row));
+  });
   if (settled.length) sendOutbox(me);
 }
 
-/** The other person's version of a linked job against mine, in words. */
-const changeInWords = ({ row, entry }) =>
-  differencesInWords(differences(entry, row.theirs, skillName));
+/** What taking the other person's version of a linked job changes in mine, in words. */
+function changeInWords(change) {
+  const { record, isCut } = mergedWith(change);
+  const words = differences(change.entry, record, skillName, change.row.theirs.isWhole);
+  return [differencesInWords(words), isCut && 'They wrote more than fits in yours.']
+    .filter(Boolean)
+    .join(' ');
+}
 
 /** The changes not dealt with yet: [{ row, entry }]. */
-const openChanges = () => unseenLinks().filter(({ row, entry }) => !isSameJob(entry, row.theirs));
+const openChanges = () => unseenLinks().filter((change) => !isNothingNew(change));
 
 /**
  * The jobs the other person has since changed, to offer: [{ id, name, entry, words }], words
@@ -354,15 +398,16 @@ export function openLinkedChange(id) {
   const found = openChanges().find(({ row }) => row.id === id);
   if (!found || !editEntry(found.entry.entryId)) return false;
   const { row } = found;
-  const draft = state.skillDraft;
-  const facts = withTheirFacts(draft, row.theirs);
-  Object.assign(draft, facts, {
-    meds: facts.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),
+  const { record, isCut } = mergedWith(found);
+  editableFromRecord(state.skillDraft, record);
+  Object.assign(state.skillDraft, {
     updatedTo: {
       id,
       version: row.their_version,
       name: row.other_name || 'Someone',
       words: changeInWords(found),
+      isCut,
+      taken: codesOfTheirs(row),
     },
   });
   return true;
@@ -372,13 +417,14 @@ export function openLinkedChange(id) {
 export function leaveLinkedChange(id) {
   const row = links.rows[id];
   if (!row) return;
-  seeLink(id, row.their_version);
+  seeLink(id, row.their_version, codesOfTheirs(row));
   sendOutbox(state.trackerKey);
 }
 
 /**
  * After saving an entry that came from someone's offer: keeps this person's version with the shared
- * job, which adds it the first time, so its writer can be offered any change.
+ * job, which adds it the first time, so its writer can be offered any change (SK-CO: all but their
+ * private notes, what they want to learn and their crew position).
  */
 function keepWithOffer({ entryId, record, sharedJobId, offeredRecord }) {
   const me = state.trackerKey;
@@ -392,8 +438,10 @@ function keepWithOffer({ entryId, record, sharedJobId, offeredRecord }) {
   const theirs = offeredRecord || (links.rows[id] && links.rows[id].theirs);
   putInOutbox(me, answerKey(id), 'keep_shared_job', {
     job: id,
-    copy: factsForWriter(record, { id: me, name: state.label || '' }, writer),
-    is_change: !theirs || !isSameJob(record, theirs),
+    copy: versionFor(record, { id: me, name: state.label || '' }, writer),
+    // Only as it is added: after that the database sees for itself. An offer holds what was written too.
+    is_change: !theirs || !isSameJob(record, theirs, true),
+    ...(offeredRecord ? { taken: codesOf(offeredRecord, me) } : {}),
   });
 }
 
@@ -405,7 +453,7 @@ function keepWithOffer({ entryId, record, sharedJobId, offeredRecord }) {
 export async function shareSavedJob(saved) {
   if (!state.isAccount) return '';
   const { updatedTo } = saved;
-  if (updatedTo) seeLink(updatedTo.id, updatedTo.version);
+  if (updatedTo) seeLink(updatedTo.id, updatedTo.version, updatedTo.taken);
   if (!wasOffered(peopleFrom(saved.record.people))) return offerSavedJob(saved);
   keepWithOffer(saved);
   await sendOutbox(state.trackerKey);

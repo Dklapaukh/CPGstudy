@@ -20,7 +20,7 @@ export const APPEARANCE = {
   theme: {
     label: 'Theme',
     storageKey: THEME_STORAGE_KEY,
-    choices: { light: 'Light', dark: 'Dark', phone: 'Match my phone' },
+    choices: { light: 'Light', dark: 'Dark', phone: 'Auto' },
     defaultChoice: 'phone',
   },
   textSize: {

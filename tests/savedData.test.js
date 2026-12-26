@@ -313,13 +313,14 @@ test('F10: patient details go with an entry deleted elsewhere, never with one on
   await sync.syncNow();
   assert.equal(skills.patientOf('skill-log-gone'), null);
   assert.equal(skills.patientOf('skill-log-unsent').complaint, 'Chest pain');
-  await open('settings');
+  await open('skills'); // at the foot of the Skill tracker, only while there are some (SR-L)
+  assert.match($('.skills-patients').textContent, /details of \d jobs?/);
   click($('[data-action="patients-clear"]'));
   await sleep(20);
   click($('.ask-first__go'));
   await sleep(300);
   assert.equal(skills.patientCount(), 0);
-  assert.match($('[aria-label="Patient details"]').textContent, /no patient details/);
+  assert.equal($('.skills-patients'), null);
 });
 
 test('F12: the phone is asked to protect what is saved when an account opens', async () => {

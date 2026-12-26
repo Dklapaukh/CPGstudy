@@ -2,8 +2,9 @@
  * Sign-in through Supabase Auth (feature 25, docs/supabase.md): Google, or email and password.
  * Keeps the signed-in session (its tokens) on this phone and renews it before it runs out.
  * Talks to Supabase's sign-in service with plain fetch, so the app loads no extra library.
- * Depends on constants.js, clock.js, phoneStorage.js and fetchWithTimeout.js.
+ * Depends on constants.js, clock.js, phoneStorage.js, pushSetup.js and fetchWithTimeout.js.
  */
+import { endPushAtSignOut } from './pushSetup.js';
 import { fetchWithTimeout } from './fetchWithTimeout.js';
 import { serverNow, noteServerTime } from './clock.js';
 import { keepOnPhone, keptObject } from './phoneStorage.js';
@@ -110,17 +111,28 @@ export function savedAuthSession() {
 
 /** Keeps the session on this phone, making room by dropping the one it replaces when full. */
 export function saveAuthSession(session) {
+  const before = savedAuthSession();
+  // Someone else signs in, here or on a staff page: the first person's notifications end (NT-E).
+  if (before && before.userId !== session.userId) endPushAtSignOut();
   const text = JSON.stringify(session);
   const keep = () => keepOnPhone(SUPABASE_SESSION_KEY, text);
   const isKept = keep() || (keepOnPhone(SUPABASE_SESSION_KEY, null) && keep());
   unkeptSession = isKept ? null : session;
 }
 
-/** Forgets the session on this phone. */
+/**
+ * Forgets the session on this phone, and ends the phone's notifications with it: every sign-out, asked for
+ * or forced, on any page, comes through here (NT-E).
+ */
 export function forgetAuthSession() {
   unkeptSession = null;
   keepOnPhone(SUPABASE_SESSION_KEY, null);
+  endPushAtSignOut();
 }
+
+/** As a page opens: ends notifications left on a phone nobody is signed in on. */
+export const endPushIfSignedOut = () =>
+  savedAuthSession() ? Promise.resolve() : endPushAtSignOut();
 
 /* ---------- Requests to Supabase Auth ---------- */
 

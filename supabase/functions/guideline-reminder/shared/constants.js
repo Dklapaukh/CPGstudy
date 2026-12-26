@@ -425,6 +425,21 @@ export const SCENARIO_EDITING_ENABLED = true;
 // one extra entry (APP_SETTINGS_ENTRY_ID, note = JSON), so it needs no backend change. 0 is off.
 export const SETTINGS_HASH = 'settings';
 export const STATS_HASH = 'stats'; // the Data tab of Settings
+// The screens behind Settings' rows (#settings/people), and what each is called.
+export const SETTINGS_PAGE = {
+  DONE: 'done',
+  NOTIFICATIONS: 'notifications',
+  PEOPLE: 'people',
+  PRIVACY: 'privacy',
+  ACCOUNT: 'account',
+};
+export const SETTINGS_PAGE_TITLES = {
+  [SETTINGS_PAGE.DONE]: 'Bring back Done guidelines',
+  [SETTINGS_PAGE.NOTIFICATIONS]: 'Notifications and roster',
+  [SETTINGS_PAGE.PEOPLE]: 'People',
+  [SETTINGS_PAGE.PRIVACY]: 'Privacy and data',
+  [SETTINGS_PAGE.ACCOUNT]: 'Your account',
+};
 export const THEME_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-theme-v1`;
 // The Skills tab's trial looks (SK-AP): ?skills-look=<name> still sets data-skills-look, but no
 // style reads it since the owner's pick (21 Dec 2026); kept for a later trial.
@@ -634,6 +649,8 @@ export const LATE_DEBRIEFS_KEY = `${KEY_PREFIX}cpg-late-debriefs-v1`;
 export const CREW_TODAY_KEY = `${KEY_PREFIX}cpg-crew-today-v1`;
 // What this phone's push subscription is used for, by account (src/pushUses.js).
 export const PUSH_USES_KEY = `${KEY_PREFIX}cpg-push-uses-v1`;
+// Kept when a sign-out ended this phone's notifications, so the next sign-in sets them up again (NT-E).
+export const PUSH_ENDED_KEY = `${KEY_PREFIX}cpg-push-ended-v1`;
 // Offers and answers about shared jobs not sent yet, by account (F35, sharedOutbox.js).
 export const SHARED_OUTBOX_KEY = `${KEY_PREFIX}cpg-shared-outbox-v1`;
 // A second tap this soon and this near (in px) is a double tap (F30, doubleTap.js), except on the
@@ -790,6 +807,34 @@ export const unfinishedRoundQuestion = ({ title, placeText }) => ({
   goLabel: 'Start new',
 });
 // Asked before another entry takes the place of an unfinished one (T11).
+export const LEAVE_CHOICE = { SAVE: 'save', DRAFT: 'draft', STAY: 'stay', DROP: 'drop' };
+/**
+ * Asked by Close or Back on a log entry with something in it (SK-CJ). Only one choice says "save",
+ * so it can't be mixed up with the draft; it is left out while there is not enough to save.
+ */
+export const LEAVE_ENTRY_QUESTION = ({ isSaved, isDebrief, canSave, isKept }) => {
+  const noun = isDebrief ? 'debrief' : 'entry';
+  const save = {
+    value: LEAVE_CHOICE.SAVE,
+    label: isSaved ? 'Save my changes' : `Save ${noun} as it is`,
+  };
+  const detail = isSaved
+    ? `A draft keeps your changes on this phone to finish later. The saved ${noun} stays as it was until you save.`
+    : 'A draft stays on this phone, to finish later from the Skills tab.';
+  return {
+    question: isSaved ? `You’ve changed this ${noun}` : `This ${noun} isn’t saved yet`,
+    detail: isKept ? detail : '', // the demo keeps nothing on the phone
+    choices: [
+      ...(canSave ? [save] : []),
+      {
+        value: LEAVE_CHOICE.DRAFT,
+        label: isSaved ? 'Keep my changes as a draft' : 'Keep as a draft',
+      },
+      { value: LEAVE_CHOICE.STAY, label: 'Keep writing' },
+      { value: LEAVE_CHOICE.DROP, label: isSaved ? 'Undo my changes' : 'Delete', isLoss: true },
+    ],
+  };
+};
 export const UNFINISHED_ENTRY_QUESTION = {
   question: 'You have an unfinished entry',
   detail: 'Opening another one now loses what you have written in it.',

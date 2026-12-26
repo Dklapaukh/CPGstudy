@@ -25,7 +25,7 @@ change is also said in words or shown by a lasting state.
 ## Press feedback
 
 Buttons, activity, scenario and Learn next rows, the Settings and streak buttons, the tabs, quiz
-links and rating pills shrink to 0.97 while held. A class that sets its own `transition` must
+links and rating pills shrink to 0.97 while held; the notification switches do not, as the switch moves (SR-M). A class that sets its own `transition` must
 include `transform` in it, or it loses the press.
 
 ## While learning (owner, 8 Dec 2026)
@@ -39,8 +39,8 @@ Quiz screens are for focus. Two rules (MO-E as changed by DD-M, owner, 23 Dec 20
   mark, where a card went, the pushed land settling). Fun and celebration, and the rat's games, come
   after a period of focus (the finish screens, the streak), never during it.
 
-Everything that can be moved also works by buttons, the keyboard and a screen reader, and Settings ›
-Study › Answer by turns the push off (DD-K).
+Everything that can be moved also works by buttons, the keyboard and a screen reader, and the
+Medicines quiz's Answer by turns the push off (DD-K).
 
 ## Quiz feel (Phase 4)
 
@@ -88,6 +88,10 @@ The Skills log form slides up from the bottom over the screen it is opened from,
 Back), in `--motion-settle`. `src/views/sheetSlide.js` decides when and uses the browser's View Transitions, which the CSS
 reduced-motion rule does not reach, so it checks `prefers-reduced-motion` itself; with less motion, or on an older browser, the screen just changes. It does not hold up taps.
 Its search pages, a guideline read from it and "Entry saved" do not slide.
+
+A finger can pull it down too (SK-CJ, `src/views/sheetDrag.js`): from its header, or from anywhere while the page is at its top. It follows the finger over a
+dimmed copy of the screen it was opened over; let go past 130 px or with a flick it goes, otherwise it springs back. Only a first move that is mostly
+down is taken, so scrolling is never held up. With less motion asked for it still follows the finger, then goes or returns at once.
 
 ## Clear of the keyboard (MO-L)
 

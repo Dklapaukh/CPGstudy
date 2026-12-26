@@ -345,6 +345,24 @@ const tables = {
   'rest/v1/rpc/viewer_entries': [...entryRows, entry('user-kim', 'cpg-2-1', '', 'c')],
   'rest/v1/history': historyRows,
   'rest/v1/team_members': [{ member_id: SAM_ID }, { member_id: ALEX_ID }],
+  'rest/v1/rpc/shifts_to_confirm': [
+    {
+      person: SAM_ID,
+      name: 'Sam <2026>',
+      email: null,
+      shift: 'green',
+      status: 'waiting',
+      confirmed_by: '',
+    },
+    {
+      person: ALEX_ID,
+      name: 'Alex',
+      email: null,
+      shift: 'brown',
+      status: 'confirmed',
+      confirmed_by: 'Kim <b>',
+    },
+  ],
 };
 
 /** The fake Supabase: sign-in for the manager, and the tables the page reads. */
@@ -360,6 +378,7 @@ function fakeSupabase(path, options) {
   if (path.startsWith('auth/v1/token?grant_type=refresh_token')) return reply(400, { error: 'x' });
   if (path === 'auth/v1/logout') return reply(204, null);
   if (signInEnded) return reply(401, null);
+  if (path === 'rest/v1/rpc/confirm_shift') return reply(200, body.is_right); // 'no' finds none here
   const table = Object.keys(tables).find((name) => path.startsWith(`${name}?`));
   return table ? reply(200, tables[table]) : reply(200, []);
 }
@@ -399,7 +418,7 @@ test('page: a wrong password shows the message; the right one shows the team tab
   // Home (MV-S): a card per section; a manager has no Reset a password.
   assert.deepEqual(
     [...doc.querySelectorAll('.home-card')].map((card) => card.getAttribute('href')),
-    ['#team', '#overall', '#mentors'],
+    ['#team', '#overall', '#mentors', '#shifts'],
   );
   assert.match($('.home-card[href="#team"]').textContent, /2 people/);
   dom.window.location.hash = '#mentors';
@@ -494,6 +513,36 @@ test('page: a manager adds to Learn next and recommends a scenario (MV-S)', asyn
     request.path.startsWith('rest/v1/rpc/recommend_scenario'),
   );
   assert.deepEqual(sent.body, { person: SAM_ID, scenario: scenarioId, keep: true });
+});
+
+test('page: a manager confirms a shift colour, or says it is not right (SK-CL)', async () => {
+  dom.window.location.hash = '';
+  await sleep(20);
+  const card = [...doc.querySelectorAll('.home-card')].find((link) =>
+    link.textContent.includes('Shift colours'),
+  );
+  assert.match(card.textContent, /1 to confirm/);
+  dom.window.location.hash = card.getAttribute('href');
+  await sleep(20);
+  const rows = [...doc.querySelectorAll('.shift-colour')];
+  assert.match(rows[0].textContent, /Sam <2026>\s*Green/, 'the name as typed, never as markup');
+  assert.match(
+    rows[1].textContent,
+    /Alex\s*Brown.*Confirmed by Kim <b>/s,
+    'who confirmed them (SK-CN)',
+  );
+  assert.equal(rows[1].querySelectorAll('button').length, 1, 'only to take it back');
+  const answered = () =>
+    requests.findLast((request) => request.path.startsWith('rest/v1/rpc/confirm_shift')).body;
+  click(rows[0].querySelector('[data-right="true"]'));
+  await sleep(40);
+  assert.deepEqual(answered(), { person: SAM_ID, colour: 'green', is_right: true });
+  click(doc.querySelector('.shift-colour [data-right="false"]'));
+  await sleep(40);
+  assert.equal(answered().is_right, false);
+  assert.match($('.warning-message').textContent, /changed since/, 'the answer that finds none');
+  dom.window.location.hash = '#person-0';
+  await sleep(20);
 });
 
 test('page: a failed refresh keeps the numbers; sign out clears them and the sign-in', async () => {

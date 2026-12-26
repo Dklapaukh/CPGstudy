@@ -416,3 +416,34 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   ends it, as does opening the entry any other way; kept on the phone that received it.
 - SK-CI (owner, 26 Dec 2026): "general demographics as we record don't count as patient details". So what a Job records about its
   patient in general terms is not treated as identifying when judging privacy. Nothing in the app changed; it still stays on the phone (SK-K).
+- SK-CJ (feature 50, owner, 26 Dec 2026, "look 1" of three pictures): Working impression looks like a text box; skills, medicines, guidelines and
+  Learn next are sections of their own, a wide pale band between all sections; Guidelines used starts open (replaces SK-V) and every section folds; the
+  form can be pulled down. Leaving: an empty entry is dropped; Close or Back on one with something in it asks; pulling it down keeps a draft. A
+  saved entry has its own words, so "Delete" never means the entry; "add the option for save entry as is. We might need a different word
+  to save". Claude: only one button says save ("Save entry as it is", "Keep as a draft"); an entry filled in by the app (a verbal scenario's, Log
+  practice's) counts as having something in it, but today's crew alone does not; pulling works anywhere on the form at its top; a debrief's draft
+  is offered on the Skills home too. "What you did" (SK-CF) went as a heading. Rejected: a tinted panel for each kind; a card for each thing added.
+- SK-CK (owner, 26 Dec 2026, after SK-CJ on the preview: "otherwise everything works"): "the working impression inside the text box"; the "add note
+  sections on medicines, skills etc boxes the same way"; "individual skills, medicines etc cards so they're easier to tell apart". Each skill,
+  medicine and guideline is an outlined card in its section (adds to SK-CJ's look, and brings back outlines for these only, SK-CE).
+- SK-CL (owner, 26 Dec 2026): "I or a manager will have to confirm someone's shift colour (we get a notification), otherwise users are found by
+  inputting someone's full email. Finding someone once adds them to the list you see regardless of shift." Changes SK-AS's list by a colour
+  people chose themselves. Claude: a manager confirms only their own team's, the owner anyone's; choosing another colour asks afresh; colours
+  chosen before this wait to be confirmed, with no notification each.
+- SK-CM (owner, 26 Dec 2026): once a shared job is added, "send only the facts", enforced in the database too; "Not mine" empties it. The first
+  offer still carries the notes, quotes and debrief, to add or not (SK-AW, SK-AS).
+- SK-CN (owner, 26 Dec 2026): "anyone can confirm someone to their own team but they have to do it by confirming their email. I get a notification
+  when someone selects a shift and can approve it". Adds to SK-CL. Claude: "their own team" is their shift colour, and only someone already
+  confirmed on it can, or two strangers could confirm each other; the person must have chosen that colour themselves; managers can still confirm
+  their team too. Until emails are checked at sign-up (F7), an account may hold an email that isn't its owner's, so the email proves little.
+  From the second review: a No lasts through any change of colour, and saying No to someone sends those they confirmed back to waiting.
+- SK-CO (owner, 26 Dec 2026, on the preview): "I want later notes shared. There's no reason to have them private. We could just add a private notes
+  field for that". Offered as an update, not shown beside; "this should include skills etc added later. The assumption is someone might just
+  remember something later"; "everyone should be assumed to contribute equally to the shared record until the job is locked" (feature 51). Replaces
+  SK-CM's facts only and SK-BX's "each person's own" for what is written. Claude: taking an update puts both people's additions together, so
+  neither loses theirs; where both changed one thing at once, whoever logged the job is right; after the first offer, what to learn and the crew
+  position stay each person's own; a job's older version, sent when the app said notes were never
+  shared, still shares only its facts until it is saved again.
+- SK-CP (owner, 26 Dec 2026): make the private notes "look different somehow so it's more obvious"; from three pictures, "A": inside Notes, an
+  orange box with a dashed edge and a padlock. Not: its own section below Notes (B), or a dark box (C). The button has the padlock too,
+  and a button left over on its own row fills the row "so it looks balanced".

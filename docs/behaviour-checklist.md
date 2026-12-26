@@ -27,7 +27,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   UR-F); it opens the box, Complete leaves it closed and Review opens it with the cursor.
 - Review or Complete sets the marked date on the list row; opening or editing notes does not.
 - The made-with-AI, study-only notice shows on the sign-in and sign-up screens, at the foot of
-  Settings › General and at the bottom of each guideline page, not on the list (UR-R).
+  Settings and at the bottom of each guideline page, not on the list (UR-R).
 - Signing out or switching with unsent changes, removing a mentor and deleting a mentoring item
   ask in the app's own box; Stay or Keep leaves things as they were (UR-M).
 - While a quiz, test, round or Medicines quiz session runs there is no tab bar: End, "‹ Back" at the top and
@@ -80,8 +80,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   only tiles, under Indications and Contraindications (RL-BP). One tile: "Finish this one…" (RL-BQ).
 - Guideline text: a point's › is a coloured arrow with no circle, level with the point's middle
   (RG-D, RG-G).
-- Settings › General (SR-A): APPEARANCE, STUDY, PEOPLE, ACCOUNT headings; Theme and Text size
-  buttons move their pressed state; rows show their value and open one at a time; theme, text
+- Settings (SR-L): the main screen fits one phone screen; Theme and Text size
+  buttons move their pressed state; each row shows its value and opens a screen that goes back to Settings; theme, text
   size and font; the review-after-days wheel saves `app-settings` and is applied when a
   screen is drawn or new data arrives; Switch tracker.
 - Comment button adds to the notes and highlights the point. It shows only on the point
@@ -103,7 +103,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   reloads (a failed download shows a message and does not reload); a changed guideline is
   tagged "Updated" until opened; the list footer shows the export date, last check and notice.
 - Medicines quiz: Start shows a card; saying how sure you are reveals the answer; a rating saves the quiz entry; the
-  new-medicines setting (Settings › Study) changes the count; Practice level EMT hides Adenosine and Fentanyl from
+  new-medicines setting (Quiz settings) changes the count; Practice level EMT hides Adenosine and Fentanyl from
   the practice list and shows Adrenaline's asthma dose with its IV lines greyed under "ICP and
   CCP". The overview shows "X of Y mastered". Layout on a phone (by hand).
 - Guideline quiz: cards move with the arrows and to and from "Not in this guideline"; dragging
@@ -131,7 +131,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   test, or at a level missing some of its cards first offers a button per level with its card
   count (own level main), offered again under "Go again" at the end; Back, End and "Back to
   the guideline" return to it. With no level ever chosen it first asks for one (levels, then All
-  levels), saves it and goes on; Settings › General › Study has the same "ATP you're studying to" (PL-A, PL-B, AC-J). Sign-up (email form and
+  levels), saves it and goes on; Settings has the same "ATP you're studying to" (PL-A, PL-B, AC-J). Sign-up (email form and
   the name step after Google) asks the level after the shift and saves it (PL-C).
 - Draw up the dose: every dose, diluted or not, asks its preparation first; the syringe is a real size, moves by
   dragging, − and +, and arrow keys, and one pull fills it to the top on a short screen too; Check marks the right place and shows the guideline line; a miss comes back once at the
@@ -152,7 +152,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Streak: the first finished activity of the day (any quiz, or a scenario run) shows the
   celebration and lights the rat; later ones do not; Settings > Data shows the streak, study
   days and stats (`tests/streak.test.js` for the sums).
-- Roster: Settings > General sets a 4:4 or 3:3 roster, a custom cycle (2 to 16 days, the days on
+- Roster: Settings, Notifications and roster sets a 4:4 or 3:3 roster, a custom cycle (2 to 16 days, the days on
   tapped, today's day chosen, then Save roster) or days of the week (the days on tapped, saved at
   each tap); each day says On or Off; the line under it says where today falls (`tests/app.test.js`).
 - Editor page (`tests/editor.test.js`): sign in, tap a text to edit it, Edit all, leave out,
@@ -183,7 +183,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the card in Today's study's place and in place of the Guidelines tab's ring and Random button
   (06:00 NZ, no repeats within a run), opening the guideline; the 2-week question, Give me another; marking it or
   finishing its quiz brings Today's study back; Part time and each weekday's shift in Roster; the reminder group (needs a
-  roster, Turn on saves this phone with "Turning on…" and a spinner meanwhile and then "Reminder on. Next one: …", Shift reminder time into the shift, shift times, days off at a time; "tap Allow" before asking,
+  roster, its switch moves at once (SR-M), saves this phone and then "Reminder on. Next one: …", Shift reminder time into the shift, shift times, days off at a time; "tap Allow" before asking,
   steps when blocked, and turning on by itself once allowed). By hand on a
   phone: Add to Home Screen on an iPhone, a reminder arrives at the chosen time into a shift and
   a tap opens Activities; none once the card is done.
@@ -236,12 +236,13 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the Skills home with a dot, opens in the form to check, and is added on saving or turned down,
   never offered back. One form (SK-AS, `tests/skillsDebrief.test.js`, `tests/skillsShared.test.js`):
   every entry has Memorable quotes, opened with + Memorable quote (SK-CF), listed together on their own page (SK-BW);
-  the log form is one white sheet that slides up and down, with a button to add each thing (SK-CB, `tests/sheetSlide.test.js`), in rows with no outlines (SK-CE), what was done under a row for each kind (SK-CF);
+  the log form is one white sheet that slides up and down, with a button to add each thing (SK-CB, `tests/sheetSlide.test.js`), with no outlines (SK-CE), a section for each kind of thing done, all open and all folding (SK-CJ);
+  an empty entry is dropped, Close and Back ask about one with something in it, and pulling the form down keeps a draft (SK-CJ, `tests/leaveForm.test.js`);
   a note's box slides up above the keyboard when its button is tapped (SK-CC, `tests/aboveKeyboard.test.js`);
   every Job has a Debrief section, folded at first, which can be saved alone (SK-AT); its "Share
   with" switch, off at first, gives the same form as Mentoring's "+ Add a debrief"; with a mentor
   or mentee it is saved as their debrief, with anyone else it travels with the offered job; not
-  shared, it stays in the writer's log. The search lists your shift colour. Database rules: `npm run check:schema`. By hand on a phone: the screens
+  shared, it stays in the writer's log. The search lists those confirmed on your shift colour, and anyone found by email before (SK-CL). Database rules: `npm run check:schema`. By hand on a phone: the screens
   look right.
 - **Clear of the keyboard (MO-L, `tests/aboveKeyboard.test.js`, `tests/app.test.js`):** any box to write in that the phone's
   keyboard covers slides up once, then stays while you type or scroll; searches, sign-in boxes, codes and dates are left alone; the
@@ -251,9 +252,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the jobs stay whole and open as Jobs. **Who a run is for (CS-H, `tests/accountSignIn.test.js`)** can be chosen first.
 - **Linked jobs (SK-BX, SK-BY, `tests/skillsLinked.test.js`):** the other person's change is offered, checked in the form, and taken or left;
   a change here is offered to them; a supervisor who added the job has confirmed it; a debrief from a link since removed arrives, and says so
-  with a dot until Open or OK (SK-CH, `tests/skillsDebrief.test.js`).
-- **Job notifications (feature 41, `tests/notices.test.js`):** their own switch in Settings; each of the two switches leaves the other on;
-  signing out takes the phone off. By hand: one arrives, and a tap opens Skills; a mentor's new debrief tells the mentee (NT-C).
+  with a dot until Open or OK (SK-CH, `tests/skillsDebrief.test.js`). Once added, both people's later changes, notes and all, are put together when taken; private notes are never sent (SK-CO).
+- **Shift colours (SK-CL, `tests/manager.test.js`):** the manager page's Shift colours has Confirm, Not right and Take back. In Settings someone confirmed can confirm a
+  colleague by their whole email (SK-CN, `tests/shiftColour.test.js`).
+- **Job notifications (feature 41, `tests/notices.test.js`):** a switch for each kind in Settings (NT-D); the reminder and they leave each other on;
+  signing out takes the phone off and ends the browser's own, with no signal too (NT-E, `tests/signOutPush.test.js`). By hand: one arrives, and a tap opens Skills; a mentor's new debrief tells the mentee (NT-C).
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an
   account, Verbal scenarios has + Write your own: the editors' form; saving needs "It's made up"
   ticked and every box, saves to `custom_scenarios` (Suggest it for the bank as ticked) and opens
@@ -281,7 +284,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   through a round, and open it again.
 - Focus and reading out (F18, `src/keepFocus.js`, `tests/keepFocus.test.js`): after a redraw the focus is on the
   same control, else on the result, the next question or the title; new results and messages are read out.
-- Settings › Account (F23, `tests/myAccount.test.js`): Change password needs the one now; Download my data gives one
+- Settings, the name and Privacy and data (F23, `tests/myAccount.test.js`): Change password needs the one now; Download my data gives one
   page with everything or none; Delete my account names who shares the mentoring, needs DELETE typed, and clears
   this phone of that account only. The partner can save the record on Mentoring for 30 days.
 - Small fixes (F9, F17, F21, F25 to F27, F39: `tests/smallFixes.test.js`, `tests/security.test.js`, `tests/drawUp.test.js`).

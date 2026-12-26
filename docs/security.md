@@ -38,8 +38,9 @@ them out of search results. Sign-in and row level security (RLS) in Supabase are
 
 - [ ] Staff details are personal information under the NZ Privacy Act 2020: collect only what
       is needed, and agree with the service what goes in.
-- [ ] Pro plan for daily backups once people rely on it (the owner's choice, F4).
-- [ ] Know who to tell, and how, if data gets out.
+- [ ] Backups: none until the app is big or paid for (owner, 26 Dec 2026, F4; plan 8.9).
+- [ ] The employer's agreement on patient details (plan 8.4 item 74).
+- [ ] Know who to tell, and how, if data gets out (plan 8.4 item 75).
 
 ## Keeping the accounts locked
 
@@ -100,3 +101,6 @@ the policy in every page, or the browser blocks it.
   mentoring items, comments, reviews, emails, editors' edits); guideline text comes from the
   repo and is checked by `isValidBlock`. Screens that show typed text keep an escaping test
   (`tests/mentoring.test.js`, `tests/manager.test.js`, `tests/editor.test.js`).
+- SEC-H (owner, 26 Dec 2026): job notifications go only to known push services (`isPushService` in
+  `supabase/functions/job-notices/webPush.js`: Google, Mozilla, Apple, Microsoft); a phone at any other address is
+  forgotten. A browser with another service needs its host added there. The guideline reminder's sender has no such list yet (plan 8.9).

@@ -35,6 +35,8 @@ const REMINDER = {
 };
 // Jobs and debriefs (feature 41): their asks are all on the Skills home.
 const NOTICE_ADDRESS = './#skills';
+// But for a shift colour to confirm, on the manager page (SK-CL).
+const MANAGER_ADDRESS = './manager.html#shifts';
 
 /* ---------- The sets of files on this phone ---------- */
 
@@ -249,7 +251,10 @@ function pushWords(event) {
   try {
     const sent = event.data ? event.data.json() : {};
     // Each about a job shows on its own; a push with no words is the guideline reminder.
-    if (sent.title) return { title: sent.title, body: sent.body || '', address: NOTICE_ADDRESS };
+    if (sent.title) {
+      const address = sent.page === 'manager' ? MANAGER_ADDRESS : NOTICE_ADDRESS;
+      return { title: sent.title, body: sent.body || '', address };
+    }
     return REMINDER;
   } catch {
     return REMINDER; // a push with plain text: the default

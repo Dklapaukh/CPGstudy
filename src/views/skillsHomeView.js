@@ -6,8 +6,8 @@
  * skillsQuotesView.js, practiceTableView.js and constants.js.
  */
 import { state } from '../state.js';
-import { escapeHtml } from '../logic.js';
-import { dueNow } from '../skillsLogState.js';
+import { escapeHtml, plural } from '../logic.js';
+import { dueNow, patientCount } from '../skillsLogState.js';
 import {
   nudgesHtml,
   nudgeRowHtml,
@@ -17,7 +17,7 @@ import {
   entryRowHtml,
 } from './skillsView.js';
 import { quotesPageHtml, quotesSummary } from './skillsQuotesView.js';
-import { statsHtml } from './skillsExtrasView.js';
+import { statsHtml, targetsPageHtml, targetsSetText } from './skillsExtrasView.js';
 import { practiceTableHtml, itemOf, itemPageHtml } from './practiceTableView.js';
 import { RECENT_JOBS, ENTRY_TYPE, SKILLS_HASH } from '../constants.js';
 
@@ -31,6 +31,7 @@ const PAGES = {
     body: (entries) => `${entrySearchHtml()}${filterHtml()}${entriesHtml(entries)}`,
   },
   quotes: { title: 'Memorable quotes', body: (entries) => quotesPageHtml(entries) },
+  targets: { title: 'Skills to keep up', body: () => targetsPageHtml() },
   stats: { title: 'Your numbers', body: (entries) => statsHtml(entries) },
 };
 
@@ -87,13 +88,19 @@ function recentHtml(entries) {
     id="skills-recent-title">Recent activity</h2>${body}</section>`;
 }
 
-/** The short menu: a row per page, with its summary. */
+/**
+ * The short menu: a row per page, with its summary. With nothing logged yet, only the skills to keep
+ * up, which can be chosen first.
+ */
 function menuHtml(entries) {
-  const rows = [
+  const targets = ['targets', 'Skills to keep up', targetsSetText()];
+  const pages = [
     ['entries', 'All entries', entriesText(entries.length)],
     ['quotes', 'Memorable quotes', quotesSummary(entries)],
+    targets,
     ['stats', 'Your numbers', 'Success and entries per month'],
-  ]
+  ];
+  const rows = (entries.length ? pages : [targets])
     .map(
       ([page, title, summary]) =>
         `<li><a class="skills-menu-row" href="#${SKILLS_HASH}/${page}"><span><b>${title}</b><small>${escapeHtml(
@@ -105,6 +112,22 @@ function menuHtml(entries) {
     id="skills-more-title">More</h2><ul class="skills-menu">${rows}</ul></section>`;
 }
 
-/** The Skills home below its header (SK-AI): next up, recent jobs, the table, then the menu. */
+/**
+ * How many jobs have patient details on this phone and the button to clear them (F10), only while
+ * there are some.
+ */
+function patientsHtml() {
+  const count = state.isAccount ? patientCount() : 0;
+  if (!count) return '';
+  return `<section class="skills-block skills-patients"><p class="skills-note">This phone holds the patient
+    details of ${plural(count, 'job')}. They are never sent anywhere, and they stay here after you sign
+    out.</p><button class="skills-patients__clear" type="button" data-action="patients-clear">Clear patient
+    details from this phone</button></section>`;
+}
+
+/** The foot of the Skills home, with or without entries: the menu, then the patient details. */
+export const skillsFootHtml = (entries) => menuHtml(entries) + patientsHtml();
+
+/** The Skills home below its header (SK-AI): next up, recent jobs and the table. */
 export const skillsHomeHtml = (entries, activity) =>
-  `${nextUpHtml(activity)}${recentHtml(entries)}${practiceTableHtml(entries)}${menuHtml(entries)}`;
+  `${nextUpHtml(activity)}${recentHtml(entries)}${practiceTableHtml(entries)}`;

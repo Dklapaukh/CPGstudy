@@ -186,8 +186,9 @@ test('practice is pushed too, and saves nothing (DD-W)', async () => {
   state.quiz = null;
 });
 
-test('Settings › Study: Answer by starts on Moving; Tapping asks how sure by buttons (DD-K, DD-L, DD-Z)', async () => {
-  await open('#settings');
+test('Quiz settings: Answer by starts on Moving; Tapping asks how sure by buttons (DD-K, DD-L, DD-Z)', async () => {
+  await open('#activities');
+  await open('#quiz');
   const pressed = () => $('[data-answer-by][aria-pressed="true"]').textContent;
   assert.equal(pressed(), 'Moving');
   click($('[data-answer-by="tapping"]'));

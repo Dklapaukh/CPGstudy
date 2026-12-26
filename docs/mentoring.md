@@ -7,7 +7,7 @@ numbers still come from the same place.
 ## How it works
 
 - **Getting there:** the Mentoring tab, third in the study app's tab bar, for everyone (MS-AF);
-  or Settings > Mentors. Someone with nobody linked yet gets "Start mentoring", two cards (MS-AM):
+  or Settings, People. Someone with nobody linked yet gets "Start mentoring", two cards (MS-AM):
   "I'm a mentor" shows a code, "I'm a learner" the box to type it, which then opens the shared space. On the demo
   (no account) the tab opens a study app screen saying mentoring needs an account, with Make an
   account.
