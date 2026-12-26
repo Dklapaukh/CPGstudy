@@ -445,4 +445,5 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   position stay each person's own; a job's older version, sent when the app said notes were never
   shared, still shares only its facts until it is saved again.
 - SK-CP (owner, 26 Dec 2026): make the private notes "look different somehow so it's more obvious"; from three pictures, "A": inside Notes, an
-  orange box with a dashed edge and a padlock. Not: its own section below Notes (B), or a dark box (C). The button has the padlock too.
+  orange box with a dashed edge and a padlock. Not: its own section below Notes (B), or a dark box (C). The button has the padlock too,
+  and a button left over on its own row fills the row "so it looks balanced".

@@ -5,6 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-26: Log form: a button left over on its own row, such as + Private note, fills the row (SK-CP).
 - 2026-12-26: Shift colours: a "Not right" lasts whatever colour is chosen next, whoever that person confirmed waits again, and the
   owner sees who confirmed someone by email too (SK-CN).
 - 2026-12-26: A shared job is one record both people add to: later notes, quotes, skills and the rest are offered to the other, and taking them
