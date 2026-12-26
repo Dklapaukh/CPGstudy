@@ -228,9 +228,10 @@ details; saving adds it. "Not mine" turns it down. An added copy is never offere
 `tests/skillsLinked.test.js`). Whatever either person changes or adds later (when, who was there, skills and how they went, medicines, the notes
 on each, guidelines used, notes, quotes, the lesson, a shared debrief) is offered to the other: "Dana changed the job on 24 Dec. Changed:
 IV cannulation, the notes. Update yours?" with "Check and update ›", which opens their own entry with the change filled in, or "Leave mine as it
-is". **Taking it never loses their own additions** (`mergeTheirs`): what was last taken in is kept on the phone as short codes
-(`JOBS_TAKEN_KEY`), so what each has added since stays, and what the other took off goes. Where both changed how one skill went, the
-other's is filled in to check. On a phone that doesn't know what was last taken in, nothing is taken off. A version with nothing new asks nothing.
+is". **Taking it never loses their own additions** (`mergeTheirs`): the database keeps, as short codes, what each last took in or
+turned down (`from_taken`, `to_taken`), so on any of their phones what each has added since stays and what the other took off goes. Where
+both changed one thing at once, whoever logged the job is right, unless the other had seen that and changed it (`their_taken`), so two apps never go on asking
+each other. With no codes (a job added in an older app) nothing is taken off, and what differs is the other's, to check. A version with nothing new asks nothing.
 Taking the person off, or either deleting their entry, ends it. With three on a job, changes reach the third through whoever logged it.
 
 **Never shared:** Private notes (`privateNotes`, up to 1000 characters, with "Only you see these"), what to learn, the crew position, and the patient.

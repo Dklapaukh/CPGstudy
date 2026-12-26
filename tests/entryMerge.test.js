@@ -192,3 +192,18 @@ test('mergeRemote: a newer time with the same content is not a visible change', 
   assert.equal(merged.changed, false);
   assert.equal(merged.entries.a.t, 2);
 });
+
+test('a debrief’s entry made again on one phone keeps the private notes written on another (SK-CO)', () => {
+  const id = 'skill-log-d0123456789abcdef';
+  const note = (fields) => JSON.stringify({ type: 'job', skills: [], ...fields });
+  const base = { s: 'i', n: note({ notes: 'shared' }) };
+  const written = { s: 'i', n: note({ notes: 'shared', privateNotes: 'mine' }), t: 5 };
+  const madeAgain = { s: 'i', n: note({ notes: 'shared', confirmed: true }), t: 9 };
+  for (const start of [base, null]) {
+    const { n } = mergeVersions(id, start, madeAgain, written);
+    assert.deepEqual(
+      JSON.parse(n),
+      JSON.parse(note({ notes: 'shared', privateNotes: 'mine', confirmed: true })),
+    );
+  }
+});

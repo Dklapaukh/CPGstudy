@@ -689,6 +689,42 @@ await as('ben', 'select keep_shared_job($1, $2, true)', [
   wholeJob('one', 'later, and more'),
 ]);
 assert.equal((await whole()).to_version, 1, 'and his to Ann');
+// What each last took in of the other's is kept for all their phones; both start from what was added.
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-t', wholeJob('one', 'a')]);
+const taking = async () =>
+  (await db.query(`select * from shared_jobs where entry_id = 'skill-log-t'`)).rows[0];
+const linkOf = async (who) =>
+  (await as(who, 'select * from linked_jobs()')).find((row) => row.id === taken.id);
+const taken = await taking();
+await as('ben', 'select keep_shared_job($1, $2, false, $3)', [
+  taken.id,
+  wholeJob('one', 'a'),
+  '["start"]',
+]);
+assert.deepEqual(
+  [(await linkOf('ann')).taken, (await linkOf('ben')).taken],
+  [['start'], ['start']],
+);
+assert.equal(
+  (await linkOf('ben')).their_version,
+  1,
+  'looked at once, in case it changed meanwhile',
+);
+await as('ben', 'select keep_shared_job($1, $2, false, $3)', [
+  taken.id,
+  wholeJob('one', 'b'),
+  '["again"]',
+]);
+assert.deepEqual((await linkOf('ann')).taken, ['start'], 'only as it is added');
+assert.equal((await linkOf('ann')).their_version, 1, 'any change counts, whatever the app says');
+await as('ann', 'select see_linked_job($1, 1, $2)', [taken.id, '["b"]']);
+await as('ed', 'select see_linked_job($1, 1, $2)', [taken.id, '["eve"]']);
+assert.deepEqual([(await linkOf('ann')).taken, (await linkOf('ben')).taken], [['b'], ['start']]);
+await as('ann', 'select see_linked_job($1, 1)', [taken.id]); // an app from before keeps them
+assert.deepEqual((await linkOf('ann')).taken, ['b']);
+await as('ben', 'select answer_shared_job($1, $2)', [taken.id, 'declined']);
+assert.deepEqual([(await taking()).from_taken, (await taking()).to_taken], [null, null]);
+await db.exec(`delete from shared_jobs where entry_id = 'skill-log-t'`);
 await as('ben', 'select answer_shared_job($1, $2)', [(await whole()).id, 'declined']);
 await db.exec(`delete from shared_jobs where entry_id = 'skill-log-w'`);
 

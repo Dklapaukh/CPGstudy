@@ -15,6 +15,7 @@ import { MAX_SKILL_LOG_TEXT, MAX_SKILL_LOG_NOTES, MAX_ENTRY_QUOTES } from './con
 
 const MINUTE_MS = 60 * 1000;
 const NOTE_JOIN = '; ';
+const SAME_AGAIN = '\u0000'; // between a key and which of several alike it is: nobody types it
 
 /** A medicine's identity in a job: the drug and what it was given for. */
 const medicineKey = ({ medicineId, medicine, indication }) =>
@@ -27,17 +28,28 @@ const peopleText = ({ doers, witnesses }) =>
     [...witnesses].sort(),
   ]);
 
-/** What someone typed as its lines, each once, blank ones left out. */
+/** `list` as a Map by `keyOf`; a second one alike is an item of its own, so none is lost. */
+function mapBy(list, keyOf) {
+  const map = new Map();
+  (list || []).forEach((item) => {
+    const key = keyOf(item);
+    let name = key;
+    for (let count = 2; map.has(name); count += 1) name = key + SAME_AGAIN + count;
+    map.set(name, item);
+  });
+  return map;
+}
+
+/** What someone typed as its lines, blank ones left out, told apart when the same is there twice. */
 const linesOf = (text) => [
-  ...new Set(
+  ...mapBy(
     String(text || '')
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean),
-  ),
+    (line) => line,
+  ).keys(),
 ];
-
-const mapBy = (list, keyOf) => new Map((list || []).map((item) => [keyOf(item), item]));
 
 /** A copy's parts, each list a Map by what makes an item the same one. */
 function partsOf(record) {
@@ -61,7 +73,7 @@ const debriefLines = (record) =>
   record.debriefPrivate
     ? []
     : (record.debriefNotes || []).flatMap(({ heading, text }) =>
-        linesOf(text).map((line) => JSON.stringify([heading, line])),
+        linesOf(text).map((line) => `${heading} ${line}`),
       );
 
 const isSameSet = (one, other) => {
@@ -143,13 +155,22 @@ function codeOf(text) {
   return hash.toString(36);
 }
 
+/** Who did a skill with "me" as the account `me`, so it reads the same in both people's copies. */
+const peopleTextAs = (me, { doers, witnesses }) => {
+  const named = (who) => (who === ME ? me : who);
+  return peopleText({
+    doers: doers.map((doer) => ({ ...doer, who: named(doer.who), by: named(doer.by) })),
+    witnesses: witnesses.map(named),
+  });
+};
+
 /**
- * Everything a copy says, as codes: kept when one is taken in, to tell later what each person has changed
- * since (mergeTheirs).
+ * Everything a copy says, as codes, the same in either person's copy (`me` is whose it is). The database
+ * keeps those of the version each last took in, or turned down, to tell what each has changed since (mergeTheirs).
  */
-export function codesOf(record) {
+export function codesOf(record, me) {
   const parts = partsOf(record);
-  const texts = [`at ${parts.at}`, `setting ${parts.setting}`];
+  const texts = [`at ${parts.at}`, `setting ${parts.setting}`, `people ${me}`];
   ['people', 'skills', 'meds', 'guidelines', 'quotes'].forEach((name) =>
     parts[name].forEach((item, key) => texts.push(`${name} ${key}`)),
   );
@@ -157,61 +178,115 @@ export function codesOf(record) {
     parts[name].forEach((line) => texts.push(`${name} ${line}`)),
   );
   parts.skills.forEach((skill, key) =>
-    texts.push(`did ${key} ${peopleText(skill)}`, `note ${key} ${skill.complication || ''}`),
+    texts.push(`did ${key} ${peopleTextAs(me, skill)}`, `note ${key} ${skill.complication || ''}`),
   );
   parts.meds.forEach((medicine, key) => texts.push(`note ${key} ${medicine.note || ''}`));
   return texts.map(codeOf);
 }
 
+/** Two notes on one thing as one, each part once, those of whoever logged the job first. */
+function bothNotes(first, second) {
+  const parts = [...first.split(NOTE_JOIN), ...second.split(NOTE_JOIN)];
+  return [...new Set(parts.map((part) => part.trim()).filter(Boolean))].join(NOTE_JOIN);
+}
+
 /**
  * The entry `mine` with the other person's version `theirs` put into it, for the form: what they added is
  * added, what they took off or changed is too, and whatever I added or changed since stays. `before` are the
- * codes of the version of theirs I last took in (codesOf); with none known nothing is taken off.
- * Where both changed how a skill went, theirs is taken. Returns { record, isCut }: `isCut` when some of what
- * they wrote did not fit.
+ * codes of the version of theirs last dealt with (codesOf), `me` my account and `isWriter` true when I logged
+ * the job; `theirBefore` the codes of the version of mine they last dealt with: what they
+ * changed knowing mine is the later word (`isMineSeen`: that was my newest). Else, where both changed one thing at once, whoever logged the job is right, so two
+ * apps never go on asking each other. With `before` not known nothing is taken off, and what differs is theirs, to check.
+ * Returns { record, isCut }: `isCut` when some of what they wrote did not fit.
  */
-export function mergeTheirs(mine, theirs, before = []) {
+export function mergeTheirs(
+  mine,
+  theirs,
+  { before = null, me, isWriter = false, theirBefore = null, isMineSeen = false },
+) {
   const [here, there] = [partsOf(mine), partsOf(theirs)];
-  const known = new Set(before);
+  const known = new Set(before || []);
   const wasThere = (text) => known.has(codeOf(text));
+  const knownToThem = new Set(theirBefore || []);
+  const theyKnew = (text) => knownToThem.has(codeOf(text));
+  const isMineInTies = isWriter && !isMineSeen;
   let isCut = false;
+  const noteCut = () => (isCut = true);
 
-  /** Mine but for what they took off, then theirs but for what I took off. */
-  const together = (name, own, other) => [
-    ...own.filter(([key]) => other.some(([same]) => same === key) || !wasThere(`${name} ${key}`)),
-    ...other.filter(([key]) => !own.some(([same]) => same === key) && !wasThere(`${name} ${key}`)),
-  ];
+  /** Whether the value I have stays: theirs is as it was, or both changed it and I logged the job. */
+  const isMineKept = (label, own, other) =>
+    own === other ||
+    // (Changed and changed back, both have seen both: theirs when they had seen
+    // my newest version, else whoever logged the job is right.)
+    (wasThere(`${label} ${other}`) && (isMineInTies || !theyKnew(`${label} ${own}`))) ||
+    (Boolean(before) && !theyKnew(`${label} ${own}`) && !wasThere(`${label} ${own}`) && isWriter);
+  /** True for a skill or medicine I have changed since: it stays even when they took theirs off. */
+  const isChangedSince = (key, item) =>
+    (item.doers && !wasThere(`did ${key} ${peopleTextAs(me, item)}`)) ||
+    (item.medicine || item.doers
+      ? !wasThere(`note ${key} ${item.complication ?? item.note ?? ''}`)
+      : false);
+
+  /** Mine but for what they took off, then theirs but for what I took off: [[key, item]]. */
+  const together = (name, own, other) => {
+    const [ownKeys, otherKeys] = [own, other].map((list) => new Set(list.map(([key]) => key)));
+    return [
+      ...own.filter(
+        ([key, item]) =>
+          otherKeys.has(key) || !wasThere(`${name} ${key}`) || (item && isChangedSince(key, item)),
+      ),
+      ...other.filter(([key]) => !ownKeys.has(key) && !wasThere(`${name} ${key}`)),
+    ];
+  };
   const items = (name) =>
     together(name, [...here[name]], [...there[name]]).map(([key, item]) => ({ key, item }));
-  /** One value of mine or theirs: whichever was changed since, theirs when both were. */
-  const newer = (label, own, other) => (wasThere(`${label}${other}`) ? own : other);
   /** Two notes on one thing: the one changed since, or both when both were and they fit. */
   const noteTogether = (key, own, other) => {
-    if (own === other || !other) return other || !wasThere(`note ${key} ${own}`) ? own : '';
-    if (!own) return wasThere(`note ${key} ${other}`) ? '' : other;
-    if (wasThere(`note ${key} ${other}`) || own.includes(other)) return own;
-    if (wasThere(`note ${key} ${own}`) || other.includes(own)) return other;
-    const both = own + NOTE_JOIN + other;
+    if (own === other) return own;
+    const wasMine = theyKnew(`note ${key} ${own}`);
+    if (wasThere(`note ${key} ${other}`) && (isMineInTies || !wasMine)) return own;
+    if (wasMine || wasThere(`note ${key} ${own}`)) return other;
+    const both = isWriter ? bothNotes(own, other) : bothNotes(other, own);
     if (both.length <= MAX_SKILL_LOG_TEXT) return both;
-    isCut = true;
+    noteCut();
     return own;
   };
-  const noteCut = () => (isCut = true);
-  /** The lines of a text by its name; mine just as I typed it when nothing of theirs is new. */
-  const linesTogether = (name) => {
+  /**
+   * A text by its name: just as I typed it, blank lines too, but for the lines they took off, then the
+   * lines they added, as many as an entry takes.
+   */
+  const linesTogether = (name, typed, own = here[name], other = there[name]) => {
     const asItems = (lines) => lines.map((line) => [line]);
-    const lines = together(name, asItems(here[name]), asItems(there[name])).map(([line]) => line);
-    return isSameSet(lines, here[name]) ? mine[name] || '' : fitted(lines, noteCut);
+    const keys = new Set(together(name, asItems(own), asItems(other)).map(([line]) => line));
+    const ownKeys = new Set(own);
+    let text = typed || '';
+    if (own.some((line) => !keys.has(line))) {
+      const place = linesOf(typed).values(); // the names of my lines, in their order
+      text = text
+        .split('\n')
+        .filter((line) => !line.trim() || keys.has(place.next().value))
+        .join('\n')
+        .trim();
+    }
+    other
+      .filter((line) => keys.has(line) && !ownKeys.has(line))
+      .map((line) => line.split(SAME_AGAIN)[0])
+      .forEach((line) => {
+        const next = text ? `${text}\n${line}` : line;
+        if (next.length > MAX_SKILL_LOG_NOTES) noteCut();
+        else text = next;
+      });
+    return text;
   };
 
   const skills = items('skills').map(({ key }) => {
     const [own, other] = [here.skills.get(key), there.skills.get(key)];
     if (!own || !other) return own || (theirs.isWhole ? other : { ...other, complication: '' });
-    const isTheirs = newer(`did ${key} `, peopleText(own), peopleText(other)) === peopleText(other);
+    const isOwn = isMineKept(`did ${key}`, peopleTextAs(me, own), peopleTextAs(me, other));
     const complication = theirs.isWhole
       ? noteTogether(key, own.complication || '', other.complication || '')
       : own.complication;
-    return { ...(isTheirs ? other : own), complication };
+    return { ...(isOwn ? own : other), complication };
   });
   const meds = items('meds').map(({ key }) => {
     const [own, other] = [here.meds.get(key), there.meds.get(key)];
@@ -236,47 +311,41 @@ export function mergeTheirs(mine, theirs, before = []) {
   ];
   const record = {
     ...mine,
-    at: newer('at ', here.at, there.at) === here.at ? mine.at : theirs.at,
-    setting: newer('setting ', here.setting, there.setting),
+    at: isMineKept('at', here.at, there.at) ? mine.at : theirs.at,
+    setting: isMineKept('setting', here.setting, there.setting) ? here.setting : there.setting,
     people: ordered,
     skills: skills.map((skill) => ({ ...skill, ...packPeople(skill, ordered) })),
     meds,
   };
   if (!theirs.isWhole) return { record, isCut };
   const quotes = items('quotes').map(({ item }) => item);
-  if (quotes.length > MAX_ENTRY_QUOTES) isCut = true;
+  if (quotes.length > MAX_ENTRY_QUOTES) noteCut();
   Object.assign(record, {
-    notes: linesTogether('notes'),
-    lesson: linesTogether('lesson'),
+    notes: linesTogether('notes', mine.notes),
+    lesson: linesTogether('lesson', mine.lesson),
     quotes: quotes.slice(0, MAX_ENTRY_QUOTES),
     guidelines: items('guidelines').map(({ item }) => item),
   });
-  if (isDebriefShared(mine, theirs)) {
-    const headings = [
-      ...new Set([...(mine.debriefNotes || []), ...theirs.debriefNotes].map((n) => n.heading)),
-    ];
-    const under = (lines, heading) => lines.filter((line) => JSON.parse(line)[0] === heading);
-    record.debriefNotes = headings
-      .map((heading) => {
-        const pairs = (lines) => under(lines, heading).map((line) => [line]);
-        const lines = together('debrief', pairs(here.debrief), pairs(there.debrief));
-        const words = lines.map(([line]) => JSON.parse(line)[1]);
-        return { heading, text: fitted(words, noteCut) };
-      })
-      .filter(({ text: words }) => words);
-  }
+  if (isDebriefShared(mine, theirs))
+    record.debriefNotes = debriefTogether(mine, theirs, linesTogether);
   return { record, isCut };
 }
 
-/** Lines as one text, as many whole ones as an entry's note takes; `onCut` is told when some do not fit. */
-function fitted(lines, onCut) {
-  let all = '';
-  for (const line of lines) {
-    const next = all ? `${all}\n${line}` : line;
-    if (next.length > MAX_SKILL_LOG_NOTES) onCut();
-    else all = next;
-  }
-  return all;
+/** Two debriefs under each heading either has, their lines put together by `linesTogether`. */
+function debriefTogether(mine, theirs, linesTogether) {
+  const textUnder = (record, heading) =>
+    (record.debriefNotes || []).find((note) => note.heading === heading)?.text || '';
+  const headings = [...(mine.debriefNotes || []), ...theirs.debriefNotes].map(
+    (note) => note.heading,
+  );
+  return [...new Set(headings)]
+    .map((heading) => {
+      const lines = (record) => linesOf(textUnder(record, heading));
+      const name = `debrief ${heading}`;
+      const typed = textUnder(mine, heading);
+      return { heading, text: linesTogether(name, typed, lines(mine), lines(theirs)) };
+    })
+    .filter(({ text }) => text);
 }
 
 /* ---------- Confirming ---------- */

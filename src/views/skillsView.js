@@ -1100,7 +1100,7 @@ const privateNotesHtml = (draft) =>
     'privateNotes',
     'Private notes',
     `${boxHtml('privateNotes', draft.privateNotes, 'skills-form-privateNotes', 'Just for you')}
-    <p class="skills-note skills-panel__note">Only you see these. They’re never shared.</p>`,
+    <p class="skills-note skills-panel__note">Only you see these in the app. They’re never shared.</p>`,
   );
 
 /** Whether the notes are shared, at the right of their heading: with whom, or that they are optional. */

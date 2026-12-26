@@ -211,6 +211,11 @@ alter table public.shared_jobs
   add column if not exists to_version int not null default 0,
   add column if not exists from_seen int not null default 0,
   add column if not exists to_seen int not null default 0;
+-- What each last took in, or turned down, of the other's version, as short codes the app makes (SK-CO): it tells
+-- what either changed since, on any of their phones.
+alter table public.shared_jobs
+  add column if not exists from_taken jsonb check (length(from_taken::text) <= 20000),
+  add column if not exists to_taken jsonb check (length(to_taken::text) <= 20000);
 
 -- The debriefs of a mentor link just removed (SK-BY, 25 Dec 2026), for each of its two people, so one
 -- whose phone had not read them yet still gets the job in their Skills. Their app deletes each
@@ -931,6 +936,8 @@ begin
   elsif new.status = 'declined' then
     new.body := '{}';
     new.to_body := null;
+    new.from_taken := null;
+    new.to_taken := null;
   end if;
   return new;
 end;
@@ -963,6 +970,8 @@ begin
     from_seen = case when s.to_id <> excluded.to_id then 0 else s.from_seen end,
     to_seen = case when s.to_id <> excluded.to_id then 0 else s.to_seen end,
     to_body = case when s.to_id <> excluded.to_id then null else s.to_body end,
+    from_taken = case when s.to_id <> excluded.to_id then null else s.from_taken end,
+    to_taken = case when s.to_id <> excluded.to_id then null else s.to_taken end,
     status = case when s.to_id <> excluded.to_id then 'waiting' else s.status end,
     to_id = excluded.to_id,
     updated_at = now();
@@ -1002,28 +1011,42 @@ $$;
 -- Keeps your version of a job someone offered you (SK-BX): when you add it, and whenever you change
 -- it after. `copy` is it as the writer would keep it, so theirs can be compared with it; `is_change`
 -- says it differs from what the writer has, so it is offered to them as a new version.
-create or replace function public.keep_shared_job(job uuid, copy jsonb, is_change boolean)
+-- `taken` is what they started from, as codes: both of you go on from there. The writer's version then counts as
+-- new once, as it may have been saved again meanwhile.
+drop function if exists public.keep_shared_job(uuid, jsonb, boolean);
+create or replace function public.keep_shared_job(
+  job uuid, copy jsonb, is_change boolean, taken jsonb default null)
 returns void
 language sql security definer set search_path = '' as $$
   update public.shared_jobs s set status = 'added', to_body = copy,
-    to_version = s.to_version + case when is_change
-      and private.kept_part(s.to_body) is distinct from private.kept_part(copy) then 1 else 0 end,
+    to_version = s.to_version + case when s.to_body is null then coalesce(is_change, false)::int
+      else (private.kept_part(s.to_body) <> private.kept_part(copy))::int end,
+    from_version = case when s.to_body is null and taken is not null
+      then greatest(s.from_version, 1) else s.from_version end,
+    from_taken = case when s.to_body is null then coalesce(taken, s.from_taken) else s.from_taken end,
+    to_taken = case when s.to_body is null then coalesce(taken, s.to_taken) else s.to_taken end,
     updated_at = now()
   where s.id = job and s.to_id = auth.uid();
 $$;
 
 -- The jobs you share with someone who has added theirs, either way round, changed since `since`:
 -- the other person's version as you would keep it (null from an app before SK-BX), its number and
--- the newest you have dealt with. entry_id is your entry's for a job you wrote, else ''.
+-- the newest you have dealt with, with what you took in of it, what they took in of yours, and whether
+-- that was your newest version. entry_id is your entry's for a job you wrote, else ''.
+drop function if exists public.linked_jobs(timestamptz); -- it may be here with fewer columns
 create or replace function public.linked_jobs(since timestamptz default '-infinity')
 returns table (id uuid, entry_id text, other_id uuid, other_name text, their_body jsonb,
-  their_version int, seen int, updated_at timestamptz)
+  their_version int, seen int, updated_at timestamptz, taken jsonb, their_taken jsonb,
+  mine_seen boolean)
 language sql stable security definer set search_path = '' as $$
   select j.id, case when mine then j.entry_id else '' end, p.id, p.name,
     case when mine then j.to_body else j.body end,
     case when mine then j.to_version else j.from_version end,
     case when mine then j.from_seen else j.to_seen end,
-    j.updated_at
+    j.updated_at,
+    case when mine then j.from_taken else j.to_taken end,
+    case when mine then j.to_taken else j.from_taken end,
+    case when mine then j.to_seen >= j.from_version else j.from_seen >= j.to_version end
   from public.shared_jobs j
   cross join lateral (select j.from_id = auth.uid() as mine) side
   join public.profiles p on p.id = case when mine then j.to_id else j.from_id end
@@ -1033,13 +1056,20 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- You have dealt with the other person's version `version` of a job: yours is up to date with it, or stays as it is.
-create or replace function public.see_linked_job(job uuid, version int) returns void
+-- `taken` is that version as codes; an app from before leaves it out.
+drop function if exists public.see_linked_job(uuid, int);
+create or replace function public.see_linked_job(job uuid, version int, taken jsonb default null)
+returns void
 language sql security definer set search_path = '' as $$
   update public.shared_jobs s set
     from_seen = case when s.from_id = auth.uid()
       then greatest(s.from_seen, least(version, s.to_version)) else s.from_seen end,
     to_seen = case when s.to_id = auth.uid()
       then greatest(s.to_seen, least(version, s.from_version)) else s.to_seen end,
+    from_taken = case when s.from_id = auth.uid() and version >= s.from_seen
+      then coalesce(taken, s.from_taken) else s.from_taken end,
+    to_taken = case when s.to_id = auth.uid() and version >= s.to_seen
+      then coalesce(taken, s.to_taken) else s.to_taken end,
     updated_at = now()
   where s.id = job and auth.uid() in (s.from_id, s.to_id);
 $$;
@@ -1881,8 +1911,8 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
   public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_person_by_email(text),
   public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
-  public.answer_shared_job(uuid, text), public.keep_shared_job(uuid, jsonb, boolean),
-  public.linked_jobs(timestamptz), public.see_linked_job(uuid, int),
+  public.answer_shared_job(uuid, text), public.keep_shared_job(uuid, jsonb, boolean, jsonb),
+  public.linked_jobs(timestamptz), public.see_linked_job(uuid, int, jsonb),
   public.set_notice_phone(text, text, text, text[]),
   public.shifts_to_confirm(), public.confirm_shift(uuid, text, boolean),
   public.confirm_on_my_shift(text)
@@ -1899,8 +1929,8 @@ grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
   public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_person_by_email(text),
   public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
-  public.answer_shared_job(uuid, text), public.keep_shared_job(uuid, jsonb, boolean),
-  public.linked_jobs(timestamptz), public.see_linked_job(uuid, int),
+  public.answer_shared_job(uuid, text), public.keep_shared_job(uuid, jsonb, boolean, jsonb),
+  public.linked_jobs(timestamptz), public.see_linked_job(uuid, int, jsonb),
   public.set_notice_phone(text, text, text, text[]),
   public.shifts_to_confirm(), public.confirm_shift(uuid, text, boolean),
   public.confirm_on_my_shift(text)

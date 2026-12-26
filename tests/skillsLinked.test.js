@@ -159,7 +159,11 @@ const changeAsk = () => {
 
 test('a supervisor who added the job has confirmed what they supervised', async () => {
   assert.equal(changeAsk(), null, 'they say the same: nothing to ask');
-  assert.deepEqual(callsOf('see_linked_job')[0], { job: 'link-1', version: 1 });
+  assert.deepEqual(callsOf('see_linked_job')[0], {
+    job: 'link-1',
+    version: 1,
+    taken: callsOf('see_linked_job')[0].taken,
+  });
   const row = withText('.skills-entry', 'With Dana');
   assert.match(row.textContent, /Confirmed by Dana ✓/);
   await tap(row);
@@ -183,7 +187,11 @@ test('a change of theirs is offered, checked in the form, and taken', async () =
   assert.doesNotMatch($('.log-saved').textContent, /offered your change/);
   await tap($('[data-action="skills-saved-done"]'));
   assert.equal(changeAsk(), null);
-  assert.deepEqual(callsOf('see_linked_job').at(-1), { job: 'link-1', version: 2 });
+  assert.deepEqual(callsOf('see_linked_job').at(-1), {
+    job: 'link-1',
+    version: 2,
+    taken: callsOf('see_linked_job').at(-1).taken,
+  });
   assert.equal(callsOf('share_job').at(-1).job.skills[0].attempts, 2);
 });
 
@@ -191,7 +199,11 @@ test('a change can be left; a change here is offered to them', async () => {
   await danaChanges(job(3));
   await tap(withText('.skills-debrief-ask button', 'Leave mine'));
   assert.equal(changeAsk(), null);
-  assert.deepEqual(callsOf('see_linked_job').at(-1), { job: 'link-1', version: 3 });
+  assert.deepEqual(callsOf('see_linked_job').at(-1), {
+    job: 'link-1',
+    version: 3,
+    taken: callsOf('see_linked_job').at(-1).taken,
+  });
   await tap(withText('.skills-entry', 'With Dana'));
   await tap($('[data-action="skills-attempts"][data-step="-1"]'));
   await tap($('[data-action="skills-save"]'));
@@ -235,6 +247,23 @@ test('what is written later is offered too, put with your own; private notes nev
   await tap($('[data-action="skills-save"]'));
   await tap($('[data-action="skills-saved-done"]'));
   assert.equal(changeAsk(), null);
+});
+
+test('their first change never undoes mine made since they added it (SK-CO)', async () => {
+  // As the database gives it: what Dana added, before either changed anything.
+  const { codesOf } = await import('../src/linkedJobs.js');
+  Object.assign(link, { taken: codesOf(job(1), ALEX.userId), seen: link.their_version });
+  stored['skill-log-a1'] = { s: 'i', n: JSON.stringify(job(3)), t: Date.now() + 1e7 };
+  const { syncNow } = await import('../src/sync.js');
+  await syncNow();
+  await danaChanges({ ...job(1), notes: 'Dana: warm' });
+  assert.match(changeAsk().textContent, /Changed: the notes\./, 'not the attempts');
+  await tap(withText('.skills-debrief-ask button', 'Check and update'));
+  assert.equal($('.skills-stepper span').textContent, '3 attempts');
+  await tap($('[data-action="skills-save"]'));
+  await tap($('[data-action="skills-saved-done"]'));
+  const seen = callsOf('see_linked_job').at(-1);
+  assert.ok(seen.taken.length > 5, 'and the database keeps what was taken in, for my other phone');
 });
 
 test('a debrief from a mentoring link that went first still arrives in Skills (SK-BY)', async () => {

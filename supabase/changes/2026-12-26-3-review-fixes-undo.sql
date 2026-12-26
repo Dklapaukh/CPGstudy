@@ -68,6 +68,7 @@ begin
 end;
 $$;
 
+drop function if exists public.keep_shared_job(uuid, jsonb, boolean, jsonb);
 -- Keeps your version of a job someone offered you (SK-BX): when you add it, and whenever you change
 -- it after. `copy` is it as the writer would keep it, so theirs can be compared with it; `is_change`
 -- says it differs from what the writer has, so it is offered to them as a new version.
@@ -78,6 +79,40 @@ language sql security definer set search_path = '' as $$
     to_version = s.to_version + case when is_change and s.to_body is distinct from copy then 1 else 0 end,
     updated_at = now()
   where s.id = job and s.to_id = auth.uid();
+$$;
+
+drop function if exists public.linked_jobs(timestamptz);
+-- The jobs you share with someone who has added theirs, either way round, changed since `since`:
+-- the other person's version as you would keep it (null from an app before SK-BX), its number and
+-- the newest you have dealt with. entry_id is your entry's for a job you wrote, else ''.
+create or replace function public.linked_jobs(since timestamptz default '-infinity')
+returns table (id uuid, entry_id text, other_id uuid, other_name text, their_body jsonb,
+  their_version int, seen int, updated_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select j.id, case when mine then j.entry_id else '' end, p.id, p.name,
+    case when mine then j.to_body else j.body end,
+    case when mine then j.to_version else j.from_version end,
+    case when mine then j.from_seen else j.to_seen end,
+    j.updated_at
+  from public.shared_jobs j
+  cross join lateral (select j.from_id = auth.uid() as mine) side
+  join public.profiles p on p.id = case when mine then j.to_id else j.from_id end
+  where auth.uid() in (j.from_id, j.to_id) and j.status = 'added' and j.updated_at >= since
+  order by j.updated_at desc
+  limit 300;
+$$;
+
+drop function if exists public.see_linked_job(uuid, int, jsonb);
+-- You have dealt with the other person's version `version` of a job: yours is up to date with it, or stays as it is.
+create or replace function public.see_linked_job(job uuid, version int) returns void
+language sql security definer set search_path = '' as $$
+  update public.shared_jobs s set
+    from_seen = case when s.from_id = auth.uid()
+      then greatest(s.from_seen, least(version, s.to_version)) else s.from_seen end,
+    to_seen = case when s.to_id = auth.uid()
+      then greatest(s.to_seen, least(version, s.from_version)) else s.to_seen end,
+    updated_at = now()
+  where s.id = job and auth.uid() in (s.from_id, s.to_id);
 $$;
 
 -- No emails are sent, so a forgotten password is reset by the owner (role 'owner' in roles) on
@@ -176,6 +211,11 @@ drop function if exists private.note_shift(),
   private.trim_shared_job(),
   private.is_sign_in_open(),
   private.refuse_ended_sign_in();
+revoke execute on function public.keep_shared_job(uuid, jsonb, boolean),
+  public.linked_jobs(timestamptz), public.see_linked_job(uuid, int) from public, anon;
+grant execute on function public.keep_shared_job(uuid, jsonb, boolean),
+  public.linked_jobs(timestamptz), public.see_linked_job(uuid, int) to authenticated;
+alter table public.shared_jobs drop column if exists from_taken, drop column if exists to_taken;
 drop table if exists public.shift_colours, public.found_people, private.notice_sends, private.shift_refusals;
 delete from public.push_notices where kind = 'shift';
 alter table public.push_notices drop constraint if exists push_notices_kind_check;

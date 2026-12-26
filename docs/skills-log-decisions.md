@@ -441,5 +441,6 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   field for that". Offered as an update, not shown beside; "this should include skills etc added later. The assumption is someone might just
   remember something later"; "everyone should be assumed to contribute equally to the shared record until the job is locked" (feature 51). Replaces
   SK-CM's facts only and SK-BX's "each person's own" for what is written. Claude: taking an update puts both people's additions together, so
-  neither loses theirs; what to learn and the crew position stay each person's own; a job's older version, sent when the app said notes were never
+  neither loses theirs; where both changed one thing at once, whoever logged the job is right; after the first offer, what to learn and the crew
+  position stay each person's own; a job's older version, sent when the app said notes were never
   shared, still shares only its facts until it is saved again.

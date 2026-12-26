@@ -1,9 +1,15 @@
 -- The fixes from the independent reviews (plan 8.9, SK-CL to SK-CN, NT-E, NT-F), cut from supabase/schema.sql,
 -- which holds the same. Run after 2026-12-26-2-notice-kinds.sql. Adds four tables, four triggers and their
--- functions, and changes nine functions; deletes no data by itself, but a shared job loses what is not a fact of it the
+-- functions, and changes eleven functions; deletes no data by itself, but a shared job loses what is not a fact of it the
 -- next time its row is saved. The app from before it goes on working.
 -- To take it back: 2026-12-26-3-review-fixes-undo.sql.
 begin;
+
+-- What each last took in, or turned down, of the other's version, as short codes the app makes (SK-CO): it tells
+-- what either changed since, on any of their phones.
+alter table public.shared_jobs
+  add column if not exists from_taken jsonb check (length(from_taken::text) <= 20000),
+  add column if not exists to_taken jsonb check (length(to_taken::text) <= 20000);
 
 -- 'shift' came with the confirming of shift colours (SK-CL).
 alter table public.push_notices drop constraint if exists push_notices_kind_check;
@@ -293,6 +299,8 @@ begin
   elsif new.status = 'declined' then
     new.body := '{}';
     new.to_body := null;
+    new.from_taken := null;
+    new.to_taken := null;
   end if;
   return new;
 end;
@@ -326,23 +334,67 @@ begin
     from_seen = case when s.to_id <> excluded.to_id then 0 else s.from_seen end,
     to_seen = case when s.to_id <> excluded.to_id then 0 else s.to_seen end,
     to_body = case when s.to_id <> excluded.to_id then null else s.to_body end,
+    from_taken = case when s.to_id <> excluded.to_id then null else s.from_taken end,
+    to_taken = case when s.to_id <> excluded.to_id then null else s.to_taken end,
     status = case when s.to_id <> excluded.to_id then 'waiting' else s.status end,
     to_id = excluded.to_id,
     updated_at = now();
 end;
 $$;
 
--- Keeps your version of a job someone offered you (SK-BX): when you add it, and whenever you change
--- it after. `copy` is it as the writer would keep it, so theirs can be compared with it; `is_change`
--- says it differs from what the writer has, so it is offered to them as a new version.
-create or replace function public.keep_shared_job(job uuid, copy jsonb, is_change boolean)
+drop function if exists public.keep_shared_job(uuid, jsonb, boolean);
+create or replace function public.keep_shared_job(
+  job uuid, copy jsonb, is_change boolean, taken jsonb default null)
 returns void
 language sql security definer set search_path = '' as $$
   update public.shared_jobs s set status = 'added', to_body = copy,
-    to_version = s.to_version + case when is_change
-      and private.kept_part(s.to_body) is distinct from private.kept_part(copy) then 1 else 0 end,
+    to_version = s.to_version + case when s.to_body is null then coalesce(is_change, false)::int
+      else (private.kept_part(s.to_body) <> private.kept_part(copy))::int end,
+    from_version = case when s.to_body is null and taken is not null
+      then greatest(s.from_version, 1) else s.from_version end,
+    from_taken = case when s.to_body is null then coalesce(taken, s.from_taken) else s.from_taken end,
+    to_taken = case when s.to_body is null then coalesce(taken, s.to_taken) else s.to_taken end,
     updated_at = now()
   where s.id = job and s.to_id = auth.uid();
+$$;
+
+drop function if exists public.linked_jobs(timestamptz);
+create or replace function public.linked_jobs(since timestamptz default '-infinity')
+returns table (id uuid, entry_id text, other_id uuid, other_name text, their_body jsonb,
+  their_version int, seen int, updated_at timestamptz, taken jsonb, their_taken jsonb,
+  mine_seen boolean)
+language sql stable security definer set search_path = '' as $$
+  select j.id, case when mine then j.entry_id else '' end, p.id, p.name,
+    case when mine then j.to_body else j.body end,
+    case when mine then j.to_version else j.from_version end,
+    case when mine then j.from_seen else j.to_seen end,
+    j.updated_at,
+    case when mine then j.from_taken else j.to_taken end,
+    case when mine then j.to_taken else j.from_taken end,
+    case when mine then j.to_seen >= j.from_version else j.from_seen >= j.to_version end
+  from public.shared_jobs j
+  cross join lateral (select j.from_id = auth.uid() as mine) side
+  join public.profiles p on p.id = case when mine then j.to_id else j.from_id end
+  where auth.uid() in (j.from_id, j.to_id) and j.status = 'added' and j.updated_at >= since
+  order by j.updated_at desc
+  limit 300;
+$$;
+
+drop function if exists public.see_linked_job(uuid, int);
+create or replace function public.see_linked_job(job uuid, version int, taken jsonb default null)
+returns void
+language sql security definer set search_path = '' as $$
+  update public.shared_jobs s set
+    from_seen = case when s.from_id = auth.uid()
+      then greatest(s.from_seen, least(version, s.to_version)) else s.from_seen end,
+    to_seen = case when s.to_id = auth.uid()
+      then greatest(s.to_seen, least(version, s.from_version)) else s.to_seen end,
+    from_taken = case when s.from_id = auth.uid() and version >= s.from_seen
+      then coalesce(taken, s.from_taken) else s.from_taken end,
+    to_taken = case when s.to_id = auth.uid() and version >= s.to_seen
+      then coalesce(taken, s.to_taken) else s.to_taken end,
+    updated_at = now()
+  where s.id = job and auth.uid() in (s.from_id, s.to_id);
 $$;
 
 -- No emails are sent, so a forgotten password is reset by the owner (role 'owner' in roles) on
@@ -507,6 +559,10 @@ revoke execute on function public.shifts_to_confirm(), public.confirm_shift(uuid
 grant execute on function public.shifts_to_confirm(), public.confirm_shift(uuid, text, boolean),
   public.confirm_on_my_shift(text)
   to authenticated;
+revoke execute on function public.keep_shared_job(uuid, jsonb, boolean, jsonb),
+  public.linked_jobs(timestamptz), public.see_linked_job(uuid, int, jsonb) from public, anon;
+grant execute on function public.keep_shared_job(uuid, jsonb, boolean, jsonb),
+  public.linked_jobs(timestamptz), public.see_linked_job(uuid, int, jsonb) to authenticated;
 revoke execute on all functions in schema private from public, anon, authenticated;
 grant execute on function private.has_role(text), private.can_view(uuid) to authenticated;
 
