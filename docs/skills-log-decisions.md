@@ -444,3 +444,5 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   neither loses theirs; where both changed one thing at once, whoever logged the job is right; after the first offer, what to learn and the crew
   position stay each person's own; a job's older version, sent when the app said notes were never
   shared, still shares only its facts until it is saved again.
+- SK-CP (owner, 26 Dec 2026): make the private notes "look different somehow so it's more obvious"; from three pictures, "A": inside Notes, an
+  orange box with a dashed edge and a padlock. Not: its own section below Notes (B), or a dark box (C). The button has the padlock too.

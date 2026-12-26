@@ -226,7 +226,17 @@ test('what is written later is offered too, put with your own; private notes nev
   };
   type('notes', 'Alex: allergic to latex');
   type('privateNotes', 'ask about my nerves');
-  assert.match($('.skills-log-form').textContent, /Only you see these/);
+  const privateBox = $('.log-note--private');
+  assert.match(privateBox.textContent, /Private notes.*Only you see these/s);
+  assert.ok(
+    privateBox.querySelector('.log-note__lock'),
+    'a padlock, and a colour of its own (SK-CP)',
+  );
+  assert.equal(
+    dom.window.document.querySelectorAll('.log-note--private').length,
+    1,
+    'on no note that is shared',
+  );
   await tap($('[data-action="skills-save"]'));
   await tap($('[data-action="skills-saved-done"]'));
   const sent = callsOf('share_job').at(-1).job;

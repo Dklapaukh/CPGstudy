@@ -8414,6 +8414,37 @@ body:has(.log-saved) {
   color: var(--log-accent-text);
 }
 /* What can be added: soft filled buttons, two across. */
+/* Private notes: a colour nothing shared has, a dashed edge and a padlock (SK-CP). */
+.log-note--private {
+  margin: 0.75rem 0;
+  padding: 0.35rem 0.75rem 0.75rem;
+  border: 1.5px dashed var(--family-scenarios-text);
+  border-radius: 14px;
+  background: var(--family-scenarios-soft);
+}
+.log-note--private .log-subheading,
+.skills-log-form .log-note--private .skills-panel__note {
+  color: var(--family-scenarios-text);
+}
+.skills-log-form .log-note--private :is(.skills-line--field, .skills-field, .skills-panel__note) {
+  padding-inline: 0;
+  background: transparent;
+}
+.skills-log-form .log-note--private .skills-field:focus-visible {
+  outline-color: var(--family-scenarios-text);
+  outline-offset: 4px;
+}
+.log-note__lock {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.15em;
+}
 .log-add-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

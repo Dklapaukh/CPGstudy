@@ -439,10 +439,11 @@ const switchRowHtml = (label, on, action, data = '', extraClass = '') =>
 
 const CHEVRON = '<span class="skills-chevron" aria-hidden="true">›</span>';
 
-/** A button that adds something (SK-CB): a plus and `label`; `spoken` when read out, if not the same. */
-export const addButtonHtml = (label, attributes, spoken = label) =>
+/** A button that adds something (SK-CB): a plus and `label`; `spoken` when read out, if not the same.
+ * `icon` goes before the plus. */
+export const addButtonHtml = (label, attributes, spoken = label, icon = '') =>
   `<button class="log-add" type="button" ${attributes} aria-label="${spoken}"><span
-    aria-hidden="true">+ ${label}</span></button>`;
+    aria-hidden="true">${icon}+ ${label}</span></button>`;
 
 /** Those buttons, two across; nothing when there are none left. */
 const addGridHtml = (buttons) =>
@@ -485,9 +486,14 @@ const NOTE_BUTTONS = [
   ['privateNotes', 'Private note'],
 ];
 
+// The padlock of the private notes, on their box and their button (SK-CP).
+const LOCK_ICON = `<svg class="log-note__lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect
+  x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>`;
+
 /**
  * One of the notes once its button is tapped (SK-CB): its name and `body`. An empty one has an × that
- * brings the button back (quotes have their own ×); it hides once something is typed.
+ * brings the button back (quotes have their own ×); it hides once something is typed. The private notes
+ * have a colour of their own and a padlock.
  */
 export function noteHtml(draft, field, label, body) {
   if (!isNoteOpen(draft, field)) return '';
@@ -496,8 +502,9 @@ export function noteHtml(draft, field, label, body) {
       ? `<button class="skills-remove log-note__close" type="button" data-action="skills-note-close"
           data-field="${field}" aria-label="Put ${label.replace('?', '').toLowerCase()} away">×</button>`
       : '';
-  return `<div class="log-note"><div class="log-note__top"><h3 class="log-subheading"
-    id="skills-form-${field}">${label}</h3>${close}</div><div class="skills-fold-body"
+  const isPrivate = field === 'privateNotes';
+  return `<div class="log-note${isPrivate ? ' log-note--private' : ''}"><div class="log-note__top"><h3 class="log-subheading"
+    id="skills-form-${field}">${isPrivate ? LOCK_ICON : ''}${label}</h3>${close}</div><div class="skills-fold-body"
     id="skills-${field}-body">${body}</div></div>`;
 }
 
@@ -1119,6 +1126,7 @@ function writtenHtml(draft) {
       label,
       `data-action="skills-note-open" data-field="${field}"`,
       `Add a ${label.toLowerCase()}`,
+      field === 'privateNotes' ? LOCK_ICON : '',
     ),
   );
   return sectionHtml(

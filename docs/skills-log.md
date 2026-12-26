@@ -234,7 +234,7 @@ both changed one thing at once, whoever logged the job is right, unless the othe
 each other. With no codes (a job added in an older app) nothing is taken off, and what differs is the other's, to check. A version with nothing new asks nothing.
 Taking the person off, or either deleting their entry, ends it. With three on a job, changes reach the third through whoever logged it.
 
-**Never shared:** Private notes (`privateNotes`, up to 1000 characters, with "Only you see these"), what to learn, the crew position, and the patient.
+**Never shared:** Private notes (`privateNotes`, up to 1000 characters, with "Only you see these", in an orange dashed box with a padlock, SK-CP), what to learn, the crew position, and the patient.
 The Notes heading says who the rest is "Shared with". A pair's debrief leaves private notes out too, and each person's stay in their own entry.
 
 **A supervisor adding the job confirms what they supervised**: "Confirmed by Dana ✓" on the learner's entry, for as long
