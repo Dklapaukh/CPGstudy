@@ -105,8 +105,8 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 46   | Activities alike: check each for Next staying in one place, and for starting, ending, showing answers and going back the same way, and against the standards and targets in the UX checklist | `activity-differences`, `navigation` (NV-X to NV-AA), `motion` (MO-M) | Live |
 | 47   | Automatic accessibility and layout shift tests in the existing checks (`npm run check`), against the targets in `docs/ux-principles.md` | `ux-principles` | Live |
 | 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | Live |
-| 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | On `dev` |
-| 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | On `dev` |
+| 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | Live |
+| 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | Live |
 | 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | plan 8.10 | Not built |
 
 ### 8.2 Decisions
@@ -333,12 +333,11 @@ Done and released; the record (reviews R, tests T, findings F) is `docs/release-
 
 ### 8.8 Settings, log form and small changes (owner, 26 Dec 2026)
 
-The small changes, the compact Settings (feature 49, SR-L) and the log form (feature 50, SK-CJ, SK-CK) are on `dev` (26 Dec 2026). The owner
-tried the log form on the preview: "everything works"; the cards and filled boxes (SK-CK) came after.
+The small changes, the compact Settings (feature 49, SR-L) and the log form (feature 50, SK-CJ, SK-CK) went live on 26 Dec 2026 (third release).
 
 ### 8.9 Independent reviews (26 Dec 2026)
 
-Found in the live app; the fixes are built (SK-CL, SK-CN, SK-CO, NT-E, NT-F, SEC-H), each with a test that failed first, and wait for the owner:
+Found in the live app; the fixes are built (SK-CL, SK-CN, SK-CO, NT-E, NT-F, SEC-H), each with a test that failed first, and went live on 26 Dec 2026 (third release):
 
 1. A shared job's later notes, quotes and debrief were still sent after the other person added it, and were in their data download, though the app said they
    were not. The owner has since chosen to share them, with a private notes box (SK-CO).
@@ -369,7 +368,7 @@ Still open, each for a later chat unless it says otherwise:
 
 ### 8.10 Locking entries after 24 hours (feature 51; owner, 26 Dec 2026)
 
-Not built. Starts once the 8.9 fixes are on `dev`, as both change shared jobs. "I think we'll need to lock entries after 24 hours and
+Not built; next (the 8.9 fixes it builds on are live). "I think we'll need to lock entries after 24 hours and
 have a prompt somewhere to say that." The owner's choices:
 
 - The 24 hours start when the entry is **first saved** (not at the job's date and time).
@@ -428,7 +427,7 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (26 Dec 2026).** Features 1 to 48 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
+**Now (26 Dec 2026).** Features 1 to 50 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
 
@@ -439,15 +438,15 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 26 Dec 2026, second release:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX, SK-BY, SK-CH), job
   and debrief notifications (feature 41), Start mentoring's two cards (MS-AM), the countdown in text boxes (feature 48), and the
   preview's test database (8.5 item 8).
+- **Released 26 Dec 2026, third release:** the compact Settings and the log form (features 49, 50; 8.8), and the fixes from the independent
+  reviews with shared records and private notes (8.9). The live database has changes 2 and 3 of 26 Dec.
 
 **Next, in order.**
 
-- 8.9: the fixes from the independent reviews (tried by the owner on the preview, 26 Dec 2026: "Everything works as described"), then the release.
-- 8.8: the small changes, the compact Settings (feature 49) and the log form (feature 50) wait on `dev` for the owner. Locking entries (8.10)
-  follows the 8.9 fixes, in a new chat.
-  **Their release first runs `supabase/changes/2026-12-26-2-notice-kinds.sql` on the live database**, with the owner's yes; it is on the
-  test one. The live app before the release works with it. Then `2026-12-26-3-review-fixes.sql` (undo beside it), the `job-notices` sender, and
-  `2026-12-26-4-clear-leftover-job-text.sql`, all before the app: the new manager page needs them.
+- Clearing the old text left in shared jobs (`supabase/changes/2026-12-26-4-clear-leftover-job-text.sql`): counted on the live database
+  on 26 Dec 2026, 8 added and 3 "Not mine"; it waits for the owner's yes.
+- The owner confirms each person's shift colour on the manager page.
+- Locking entries after 24 hours (feature 51, 8.10), in a new chat.
 - 8.4 item 52: the repo private (planned 27 Dec 2026).
 - Sign-up emails (8.4 item 58; planned 27 Dec 2026), before sharing widely. The release was a quiet one: only the regular user
   is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
