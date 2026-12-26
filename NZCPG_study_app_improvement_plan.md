@@ -439,12 +439,11 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   and debrief notifications (feature 41), Start mentoring's two cards (MS-AM), the countdown in text boxes (feature 48), and the
   preview's test database (8.5 item 8).
 - **Released 26 Dec 2026, third release:** the compact Settings and the log form (features 49, 50; 8.8), and the fixes from the independent
-  reviews with shared records and private notes (8.9). The live database has changes 2 and 3 of 26 Dec.
+  reviews with shared records and private notes (8.9). The live database has changes 2 to 4 of 26 Dec: the old text
+  in 11 shared jobs is cleared ("They all will have been tests").
 
 **Next, in order.**
 
-- Clearing the old text left in shared jobs (`supabase/changes/2026-12-26-4-clear-leftover-job-text.sql`): counted on the live database
-  on 26 Dec 2026, 8 added and 3 "Not mine"; it waits for the owner's yes.
 - The owner confirms each person's shift colour on the manager page.
 - Locking entries after 24 hours (feature 51, 8.10), in a new chat.
 - 8.4 item 52: the repo private (planned 27 Dec 2026).
