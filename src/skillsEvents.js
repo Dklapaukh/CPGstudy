@@ -515,6 +515,7 @@ const typedTexts = (draft) => [
   draft.patient.complaint,
   draft.notes,
   draft.lesson,
+  draft.privateNotes,
   ...(draft.quotes || []).map((quote) => quote.text),
   ...draft.skills.map((item) => `${item.complication || ''} ${item.id ? '' : item.name}`),
   ...draft.meds.map((medicine) => (medicine.card ? '' : medicine.medicine)),
@@ -1029,6 +1030,7 @@ export const skillsClickActions = {
 const NOTE_OF_BOX = {
   notes: 'notes',
   lesson: 'lesson',
+  privateNotes: 'privateNotes',
   quote: 'quotes',
   'debrief-note': 'debrief',
 };
@@ -1043,6 +1045,7 @@ export function skillsInput(target) {
   if (field === 'complaint') draft.patient.complaint = target.value;
   if (field === 'notes') draft.notes = target.value;
   if (field === 'lesson') draft.lesson = target.value;
+  if (field === 'privateNotes') draft.privateNotes = target.value;
   if (field === 'quote') draft.quotes[index].text = target.value;
   if (field === 'debrief-note') draft.debriefNotes[index].text = target.value;
   if (field === 'complication') draft.skills[index].complication = target.value;

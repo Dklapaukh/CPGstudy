@@ -1,7 +1,7 @@
 -- Put the app from before it back first: the new manager page and Download my data need its tables.
 -- Takes back 2026-12-26-3-review-fixes.sql: the functions as they were before it, and its tables,
 -- triggers and functions gone. Which shift colours were confirmed, and who was found by email, go with them. What a
--- shared job lost (notes, or all of one that was "Not mine") does not come back: only the private copy has it.
+-- shared job lost (notes, or all of one that was "Not mine") does not come back.
 begin;
 
 drop trigger if exists note_shift on public.entries;
@@ -172,6 +172,7 @@ drop function if exists private.note_shift(),
   private.only_fields(jsonb, text[]),
   private.only_fields_of_each(jsonb, text[]),
   private.job_facts(jsonb),
+  private.kept_part(jsonb),
   private.trim_shared_job(),
   private.is_sign_in_open(),
   private.refuse_ended_sign_in();

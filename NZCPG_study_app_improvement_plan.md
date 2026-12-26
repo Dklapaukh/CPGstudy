@@ -239,14 +239,7 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **To try on the preview**
 
-- **77.** The fixes from the reviews (8.9), with made-up jobs. Test is the owner there and Test1 a colleague; make a third account for (d).
-    (a) Test1 shares a job with a note; Test adds it; Test1 changes the note and adds a quote. Test's Download my data has neither. (b) Test1
-    shares another and Test taps Not mine: its note is not in Test's download. (c) Test1 chooses Green in Settings: Test is notified, and
-    the tap opens Shift colours to Confirm. (d) The third account chooses Green; Test1 confirms it by email; Test sees who did, taps Take
-    back, and Test1 can't confirm it again. (e) Test signs out in flight mode, then Test1 shares a job: no notification comes. Signed in
-    again, the next one does.
-- **68.** The compact Settings (feature 49), signed in on the preview. Open each row and come back. In Notifications and roster turn one
-    kind off, then have your second account share a job and write a debrief: only the kinds left on should arrive.
+
 
 **Optional**
 
@@ -345,9 +338,10 @@ tried the log form on the preview: "everything works"; the cards and filled boxe
 
 ### 8.9 Independent reviews (26 Dec 2026)
 
-Found in the live app; the fixes are built (SK-CL, SK-CM, NT-E, NT-F, SEC-H), each with a test that failed first, and wait for the owner:
+Found in the live app; the fixes are built (SK-CL, SK-CN, SK-CO, NT-E, NT-F, SEC-H), each with a test that failed first, and wait for the owner:
 
-1. A shared job's later notes, quotes and debrief were still sent after the other person added it, and were in their data download.
+1. A shared job's later notes, quotes and debrief were still sent after the other person added it, and were in their data download, though the app said they
+   were not. The owner has since chosen to share them, with a private notes box (SK-CO).
 2. "Not mine" kept the job's content.
 3. `crew_people` listed anyone by a shift colour they chose themselves.
 4. A phone could go on getting notifications after signing out with no signal or by force, and after a password reset.
@@ -356,8 +350,9 @@ Found in the live app; the fixes are built (SK-CL, SK-CM, NT-E, NT-F, SEC-H), ea
 
 The owner's decisions (26 Dec 2026):
 
-- **Backups (F4):** a private copy and a practice restore before the next release, then a free private copy each week. No Supabase Pro
-  for now. Never in GitHub or a chat.
+- **Backups (F4):** none for now: "Let's keep the backup for when if the app gets big/ paid" (later the same day; replaces a private copy
+  before the next release). Until then nothing lost from the live database can be brought back. The free way worked out: a weekly copy, locked
+  with the owner's passphrase, in the test project's private storage. Never in GitHub or a chat.
 - **The nine unreviewed scenarios:** "I have looked at them and they are fine. No label." Closes 8.4 item 8.
 - **Doses:** accuracy needs no review; "doses come from the guidelines".
 - **Finding people by shift colour:** the owner or a manager confirms someone's colour first (they get a notification); otherwise
@@ -383,6 +378,9 @@ have a prompt somewhere to say that." The owner's choices:
 - **Entries already saved lock too**, 24 hours after the update reaches people.
 - Suggested prompt: on "Entry saved" and the open entry, "You can change this until 10:20 am tomorrow"; then "Locked: entries can't be
   changed after 24 hours".
+
+A shared job is one record everyone on it adds to "until the job is locked" (SK-CO, 8.9): each copy locks 24 hours after its own first save, so a late change
+may reach someone whose copy is already locked, and must then not be offered.
 
 To work out while building: an entry does not record when it was first saved; asks that can no longer be met (confirm, add patient
 details, "update yours?") must stop showing; a draft of changes still open when the entry locks; whether the database enforces it too.
@@ -444,7 +442,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 
 **Next, in order.**
 
-- 8.9: the fixes from the independent reviews, then the private copy and practice restore, before the next release.
+- 8.9: the fixes from the independent reviews (tried by the owner on the preview, 26 Dec 2026: "Everything works as described"), then the release.
 - 8.8: the small changes, the compact Settings (feature 49) and the log form (feature 50) wait on `dev` for the owner. Locking entries (8.10)
   follows the 8.9 fixes, in a new chat.
   **Their release first runs `supabase/changes/2026-12-26-2-notice-kinds.sql` on the live database**, with the owner's yes; it is on the

@@ -878,7 +878,7 @@ language sql immutable set search_path = '' as $$
     with ordinality part (value, place);
 $$;
 
--- The facts of a shared job, as factsFor in src/linkedJobs.js gives them: when, where, who was there,
+-- The facts of a shared job from an app before SK-CO: when, where, who was there,
 -- who did what and how it went, and the medicines. Never notes, quotes, a debrief, the lesson,
 -- guidelines or what to learn, which are each person's own (SK-CM).
 create or replace function private.job_facts(job jsonb) returns jsonb
@@ -899,14 +899,35 @@ language sql immutable set search_path = '' as $$
   end;
 $$;
 
--- However a shared job is saved: once added it holds only its facts, both ways, and one that is not
--- theirs holds nothing (SK-CM).
+-- What of a shared job is kept once it is added (SK-CO): the record both people add to, the written parts
+-- too. An app from before that ("shared" is not 2) promised nothing written was sent on, so of its
+-- copy only the facts stay. Never private notes, nor each person's crew position or what they want to learn.
+create or replace function private.kept_part(job jsonb) returns jsonb
+language sql immutable set search_path = '' as $$
+  select case when job is null or job -> 'shared' is distinct from '2' then private.job_facts(job) else
+    private.only_fields(job, '{shared,v,type,at,setting,notes,lesson}')
+    || jsonb_build_object(
+      'people', private.only_fields_of_each(job -> 'people', '{id,name,from,first}'),
+      'skills', private.only_fields_of_each(job -> 'skills',
+        '{id,name,level,by,attempts,success,doers,witnesses,complication}'),
+      'meds', private.only_fields_of_each(job -> 'meds',
+        '{card,medicineId,medicine,indication,guideline,note}'),
+      'guidelines', private.only_fields_of_each(job -> 'guidelines', '{id,deviated,why}'),
+      'quotes', private.only_fields_of_each(job -> 'quotes', '{text}'),
+      'debriefNotes', private.only_fields_of_each(job -> 'debriefNotes', '{heading,text}'))
+  end;
+$$;
+
+-- However a shared job is saved: private notes are never in it, once added it holds only what both people
+-- share (kept_part), both ways, and one that is not theirs holds nothing.
 create or replace function private.trim_shared_job() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  if new.status = 'added' then
-    new.body := case when new.body = '{}' then new.body else private.job_facts(new.body) end;
-    new.to_body := private.job_facts(new.to_body);
+  if new.status = 'waiting' then
+    new.body := new.body - 'privateNotes';
+  elsif new.status = 'added' then
+    new.body := case when new.body = '{}' then new.body else private.kept_part(new.body) end;
+    new.to_body := private.kept_part(new.to_body);
   elsif new.status = 'declined' then
     new.body := '{}';
     new.to_body := null;
@@ -919,7 +940,7 @@ create trigger trim_shared_job before insert or update on public.shared_jobs
   for each row execute function private.trim_shared_job();
 
 -- Offers your entry's Job to `person`, or brings the offer in line when it is saved again: a
--- waiting offer takes the new copy; one already added takes its facts only (trim_shared_job), as a new
+-- waiting offer takes the new copy; one already added too (what trim_shared_job leaves of it), as a new
 -- version to offer them when those changed (SK-BX); a new person gets a new offer; one they said was
 -- not theirs stays empty.
 create or replace function public.share_job(person uuid, entry text, job jsonb) returns void
@@ -935,7 +956,7 @@ begin
     body = case when s.status <> 'declined' or s.to_id <> excluded.to_id
       then excluded.body else s.body end,
     from_version = case when s.to_id <> excluded.to_id then 0
-      when s.status = 'added' and private.job_facts(s.body) <> private.job_facts(excluded.body)
+      when s.status = 'added' and private.kept_part(s.body) <> private.kept_part(excluded.body)
         then s.from_version + 1
       else s.from_version end,
     to_version = case when s.to_id <> excluded.to_id then 0 else s.to_version end,
@@ -986,7 +1007,7 @@ returns void
 language sql security definer set search_path = '' as $$
   update public.shared_jobs s set status = 'added', to_body = copy,
     to_version = s.to_version + case when is_change
-      and private.job_facts(s.to_body) is distinct from private.job_facts(copy) then 1 else 0 end,
+      and private.kept_part(s.to_body) is distinct from private.kept_part(copy) then 1 else 0 end,
     updated_at = now()
   where s.id = job and s.to_id = auth.uid();
 $$;

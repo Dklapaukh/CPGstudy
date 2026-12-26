@@ -139,7 +139,7 @@ test('the form starts on a Job with the patient box and the no-patient-details n
   );
   assert.deepEqual(
     buttons,
-    [['+ Debrief', '+ Memorable quote', '+ Note', '+ Team lesson']],
+    [['+ Debrief', '+ Memorable quote', '+ Note', '+ Team lesson', '+ Private note']],
     'buttons in place of the rows (SK-CB)',
   );
 });

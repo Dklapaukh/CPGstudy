@@ -482,6 +482,7 @@ const NOTE_BUTTONS = [
   ['quotes', 'Memorable quote'],
   ['notes', 'Note'],
   ['lesson', 'Team lesson'],
+  ['privateNotes', 'Private note'],
 ];
 
 /**
@@ -1045,7 +1046,11 @@ const updateNoteHtml = ({ updatedTo }) =>
   updatedTo
     ? `<p class="skills-from-scenario">${escapeHtml(updatedTo.name)}’s change is filled in. ${escapeHtml(
         updatedTo.words,
-      )} Your own notes are as you left them. Save to update yours, or Close to decide later.</p>`
+      )} What you added is still here. ${
+        updatedTo.isCut
+          ? 'Not everything they wrote fits: shorten yours to make room, or ask them. '
+          : ''
+      }Save to update yours, or Close to decide later.</p>`
     : '';
 
 /** The scenario this entry was made from (SK-B), above the form. */
@@ -1088,6 +1093,22 @@ const lessonHtml = (draft) =>
     ),
   );
 
+/** Private notes (SK-CO): the one part of a job with others that they never see. */
+const privateNotesHtml = (draft) =>
+  noteHtml(
+    draft,
+    'privateNotes',
+    'Private notes',
+    `${boxHtml('privateNotes', draft.privateNotes, 'skills-form-privateNotes', 'Just for you')}
+    <p class="skills-note skills-panel__note">Only you see these. They’re never shared.</p>`,
+  );
+
+/** Whether the notes are shared, at the right of their heading: with whom, or that they are optional. */
+function notesHeadingText(draft) {
+  const others = canHavePeople(draft.type) ? draft.people.filter(hasAccount) : [];
+  return others.length ? `Shared with ${escapeHtml(othersNamed({ people: others }))}` : 'Optional';
+}
+
 /** What to write down, all optional (SK-CB): the notes opened, then a button for each of the rest. */
 function writtenHtml(draft) {
   const buttons = NOTE_BUTTONS.filter(
@@ -1104,8 +1125,8 @@ function writtenHtml(draft) {
     draft,
     'written',
     'Notes',
-    `${debriefNotesHtml(draft)}${quotesSectionHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${addGridHtml(buttons)}`,
-    { end: headingNoteHtml('Optional') },
+    `${debriefNotesHtml(draft)}${quotesSectionHtml(draft)}${notesHtml(draft)}${lessonHtml(draft)}${privateNotesHtml(draft)}${addGridHtml(buttons)}`,
+    { end: headingNoteHtml(notesHeadingText(draft)) },
   );
 }
 

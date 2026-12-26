@@ -9,13 +9,13 @@
  */
 import { state } from './state.js';
 import { callDatabaseFunction, readAllRows, SignedOutError } from './supabaseData.js';
-import { copyFor, offerId, recordFromShared } from './sharedJobs.js';
+import { copyFor, versionFor, offerId, recordFromShared } from './sharedJobs.js';
 import {
   isSameJob,
   differences,
   differencesInWords,
-  factsFor,
-  withTheirFacts,
+  mergeTheirs,
+  codesOf,
   confirmedSkills,
   supervisedBy,
 } from './linkedJobs.js';
@@ -27,12 +27,15 @@ import {
   editableFromRecord,
   logEntries,
   skillName,
-  medicineForForm,
-  doseLevel,
 } from './skillsLogState.js';
 import { putInOutbox, sendOutbox, isInOutbox, wasRefused } from './sharedOutbox.js';
 import { keepOnPhone, keptObject } from './phoneStorage.js';
-import { MESSAGES, SKILL_LOG_ENTRY_PREFIX, DECLINED_KEPT_KEY } from './constants.js';
+import {
+  MESSAGES,
+  SKILL_LOG_ENTRY_PREFIX,
+  DECLINED_KEPT_KEY,
+  JOBS_TAKEN_KEY,
+} from './constants.js';
 
 // How much of an offer's id its entry's id keeps, under the database's 40 letters.
 const OFFER_ID_LETTERS = 24;
@@ -113,8 +116,7 @@ export async function offerSavedJob({ entryId, record, before }) {
   const onJob = people.filter(hasAccount);
   onJob.forEach((person) => {
     const entry = offerId(entryId, person);
-    // Someone who has added it gets only its facts; the database makes sure (SK-CM).
-    const job = (hasAdded(entry, person) ? factsFor : copyFor)(record, writer, person);
+    const job = (hasAdded(entry, person) ? versionFor : copyFor)(record, writer, person);
     const args = { person: person.id, entry, job };
     putInOutbox(me, offerKey(entry), 'share_job', args);
   });
@@ -341,19 +343,44 @@ function unseenLinks() {
     .filter(({ entry }) => entry);
 }
 
-/** A newer version that says what mine does (they took my change) needs no question. */
+/* What was last taken in of the other person's version of each linked job (SK-CO), as codes, by account on this
+ * phone: it tells what they changed since from what I did. With none kept, as on another phone, everything
+ * either has stays. */
+const JOBS_TAKEN_KEPT = 100;
+const takenOf = (id) => (keptObject(JOBS_TAKEN_KEY)[state.trackerKey] || {})[id];
+function noteTaken(id, codes) {
+  const all = keptObject(JOBS_TAKEN_KEY);
+  const { [id]: before, ...others } = all[state.trackerKey] || {}; // eslint-disable-line no-unused-vars -- put last again
+  const newest = Object.entries(others).slice(1 - JOBS_TAKEN_KEPT);
+  all[state.trackerKey] = { ...Object.fromEntries(newest), [id]: codes };
+  keepOnPhone(JOBS_TAKEN_KEY, JSON.stringify(all));
+}
+
+/** My entry with the other's version put into it: { record, isCut }. */
+const mergedWith = ({ row, entry }) => mergeTheirs(entry, row.theirs, takenOf(row.id));
+
+/** True when taking the other's version would change nothing of mine. */
+const isNothingNew = (change) =>
+  isSameJob(change.entry, mergedWith(change).record, change.row.theirs.isWhole);
+
+/** A newer version with nothing new for mine (they took my change, say) needs no question. */
 function settleSameJobs(me) {
-  const settled = unseenLinks().filter(({ row, entry }) => isSameJob(entry, row.theirs));
-  settled.forEach(({ row }) => seeLink(row.id, row.their_version));
+  const settled = unseenLinks().filter(isNothingNew);
+  settled.forEach(({ row }) => {
+    seeLink(row.id, row.their_version);
+    noteTaken(row.id, codesOf(row.theirs));
+  });
   if (settled.length) sendOutbox(me);
 }
 
-/** The other person's version of a linked job against mine, in words. */
-const changeInWords = ({ row, entry }) =>
-  differencesInWords(differences(entry, row.theirs, skillName));
+/** What taking the other person's version of a linked job changes in mine, in words. */
+const changeInWords = (change) =>
+  differencesInWords(
+    differences(change.entry, mergedWith(change).record, skillName, change.row.theirs.isWhole),
+  );
 
 /** The changes not dealt with yet: [{ row, entry }]. */
-const openChanges = () => unseenLinks().filter(({ row, entry }) => !isSameJob(entry, row.theirs));
+const openChanges = () => unseenLinks().filter((change) => !isNothingNew(change));
 
 /**
  * The jobs the other person has since changed, to offer: [{ id, name, entry, words }], words
@@ -372,15 +399,16 @@ export function openLinkedChange(id) {
   const found = openChanges().find(({ row }) => row.id === id);
   if (!found || !editEntry(found.entry.entryId)) return false;
   const { row } = found;
-  const draft = state.skillDraft;
-  const facts = withTheirFacts(draft, row.theirs);
-  Object.assign(draft, facts, {
-    meds: facts.meds.map((medicine) => medicineForForm(doseLevel(), medicine)),
+  const { record, isCut } = mergedWith(found);
+  editableFromRecord(state.skillDraft, record);
+  Object.assign(state.skillDraft, {
     updatedTo: {
       id,
       version: row.their_version,
       name: row.other_name || 'Someone',
       words: changeInWords(found),
+      isCut,
+      codes: codesOf(row.theirs),
     },
   });
   return true;
@@ -396,7 +424,8 @@ export function leaveLinkedChange(id) {
 
 /**
  * After saving an entry that came from someone's offer: keeps this person's version with the shared
- * job, which adds it the first time, so its writer can be offered any change.
+ * job, which adds it the first time, so its writer can be offered any change (SK-CO: all but their
+ * private notes, what they want to learn and their crew position).
  */
 function keepWithOffer({ entryId, record, sharedJobId, offeredRecord }) {
   const me = state.trackerKey;
@@ -407,10 +436,11 @@ function keepWithOffer({ entryId, record, sharedJobId, offeredRecord }) {
   const id = sharedJobId || record.offerId || (known && known.id);
   if (sharedJobId) forget(sharedJobId);
   if (!id || !writer) return;
+  if (offeredRecord) noteTaken(id, codesOf(offeredRecord));
   const theirs = offeredRecord || (links.rows[id] && links.rows[id].theirs);
   putInOutbox(me, answerKey(id), 'keep_shared_job', {
     job: id,
-    copy: factsFor(record, { id: me, name: state.label || '' }, writer),
+    copy: versionFor(record, { id: me, name: state.label || '' }, writer),
     is_change: !theirs || !isSameJob(record, theirs),
   });
 }
@@ -423,7 +453,10 @@ function keepWithOffer({ entryId, record, sharedJobId, offeredRecord }) {
 export async function shareSavedJob(saved) {
   if (!state.isAccount) return '';
   const { updatedTo } = saved;
-  if (updatedTo) seeLink(updatedTo.id, updatedTo.version);
+  if (updatedTo) {
+    seeLink(updatedTo.id, updatedTo.version);
+    if (updatedTo.codes) noteTaken(updatedTo.id, updatedTo.codes);
+  }
   if (!wasOffered(peopleFrom(saved.record.people))) return offerSavedJob(saved);
   keepWithOffer(saved);
   await sendOutbox(state.trackerKey);

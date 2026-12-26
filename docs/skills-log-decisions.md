@@ -437,3 +437,9 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   confirmed on it can, or two strangers could confirm each other; the person must have chosen that colour themselves; managers can still confirm
   their team too. Until emails are checked at sign-up (F7), an account may hold an email that isn't its owner's, so the email proves little.
   From the second review: a No lasts through any change of colour, and saying No to someone sends those they confirmed back to waiting.
+- SK-CO (owner, 26 Dec 2026, on the preview): "I want later notes shared. There's no reason to have them private. We could just add a private notes
+  field for that". Offered as an update, not shown beside; "this should include skills etc added later. The assumption is someone might just
+  remember something later"; "everyone should be assumed to contribute equally to the shared record until the job is locked" (feature 51). Replaces
+  SK-CM's facts only and SK-BX's "each person's own" for what is written. Claude: taking an update puts both people's additions together, so
+  neither loses theirs; what to learn and the crew position stay each person's own; a job's older version, sent when the app said notes were never
+  shared, still shares only its facts until it is saved again.

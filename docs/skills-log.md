@@ -224,19 +224,24 @@ Dec). 12-lead ECG. Add it to your log?") with a dot on the Skills tab, read with
 most every 15 seconds). "Check and add ›" opens it in the form to check and add their own patient
 details; saving adds it. "Not mine" turns it down. An added copy is never offered on.
 
-**A job once added stays linked** (SK-BX; `src/linkedJobs.js` pure, `tests/linkedJobs.test.js`,
-`tests/skillsLinked.test.js`). Either person's change to the facts of the job (when, who was there, who did what and
-how it went, medicines, a simulation's setting) is offered to the other: "Dana changed the job on 24 Dec. Changed: IV
-cannulation. Update yours?" with "Check and update ›", which opens their own entry with the change filled in, or
-"Leave mine as it is". Notes, quotes, guidelines, the lesson, what to learn and the crew position are each person's own: never
-offered, and never sent back to the writer. Taking the person off, or either deleting their entry, ends it.
+**A job once added stays linked, one record both add to** (SK-BX, SK-CO; `src/linkedJobs.js` pure, `tests/linkedJobs.test.js`,
+`tests/skillsLinked.test.js`). Whatever either person changes or adds later (when, who was there, skills and how they went, medicines, the notes
+on each, guidelines used, notes, quotes, the lesson, a shared debrief) is offered to the other: "Dana changed the job on 24 Dec. Changed:
+IV cannulation, the notes. Update yours?" with "Check and update ›", which opens their own entry with the change filled in, or "Leave mine as it
+is". **Taking it never loses their own additions** (`mergeTheirs`): what was last taken in is kept on the phone as short codes
+(`JOBS_TAKEN_KEY`), so what each has added since stays, and what the other took off goes. Where both changed how one skill went, the
+other's is filled in to check. On a phone that doesn't know what was last taken in, nothing is taken off. A version with nothing new asks nothing.
+Taking the person off, or either deleting their entry, ends it. With three on a job, changes reach the third through whoever logged it.
+
+**Never shared:** Private notes (`privateNotes`, up to 1000 characters, with "Only you see these"), what to learn, the crew position, and the patient.
+The Notes heading says who the rest is "Shared with". A pair's debrief leaves private notes out too, and each person's stay in their own entry.
 
 **A supervisor adding the job confirms what they supervised**: "Confirmed by Dana ✓" on the learner's entry, for as long
 as both entries say the same of that skill. Supervisors who logged the job themselves count the same way.
 
-**Once added, only the facts are shared** (SK-CM): `factsFor` sends no notes, quotes, debrief, lesson or guidelines, and the
-database keeps to the same whatever is sent (`trim_shared_job`, `private.job_facts`), from the moment it is added. "Not mine"
-empties the row, both versions; saving the job again leaves it empty.
+**In the database** (`trim_shared_job`, `private.kept_part`): private notes are dropped from a shared job however it is saved, as are, once it is
+added, what to learn and the crew position. A copy from an app before SK-CO (no `shared: 2`) said what was written is never sent on, so only
+its facts are kept. "Not mine" empties the row, both versions; saving the job again leaves it empty.
 
 **A shift colour counts once confirmed** (SK-CL): `shift_colours` follows the roster saved in Settings (`note_shift`); a new colour waits,
 and the owner (for anyone) or the person's own manager confirms it on the manager page, Shift colours (`docs/manager.md`). So can anyone

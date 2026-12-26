@@ -506,9 +506,11 @@ await as('ben', `delete from push_subscriptions`);
 assert.equal((await as('ann', 'select * from push_subscriptions')).length, 1, 'Ben removes none');
 
 // Shared jobs (skills log): offered to the second person, who adds it or turns it down.
-// `fact` is a medicine, which both people's logs share; the rest is the writer's own text.
-const job = (fact, text = fact) =>
+// `fact` is a medicine; the rest is what was written. `shared` says the app shares that too once added (SK-CO).
+const job = (fact, text = fact, shared = undefined) =>
   JSON.stringify({
+    shared,
+    privateNotes: 'never sent on',
     v: 1,
     type: 'job',
     at: 5,
@@ -521,7 +523,7 @@ const job = (fact, text = fact) =>
     notes: text,
     lesson: text,
     quotes: [{ text }],
-    debriefNotes: { plus: text },
+    debriefNotes: [{ heading: 'Plus', text }],
   });
 // What a job once added may hold: its facts, and nothing anyone wrote.
 const factsOnly = (fact) => ({
@@ -532,6 +534,19 @@ const factsOnly = (fact) => ({
   skills: [{ id: 'iv', doers: [[0, -1, 1, 1]], complication: '' }],
   meds: [{ medicine: fact, indication: 'Pain' }],
   guidelines: [],
+});
+const wholeJob = (fact, text) => job(fact, text, 2);
+// And what one from the app since SK-CO may hold: all but what is each person's own.
+const wholeOnly = (fact, text) => ({
+  shared: 2,
+  ...factsOnly(fact),
+  skills: [{ id: 'iv', doers: [[0, -1, 1, 1]], complication: text }],
+  meds: [{ medicine: fact, indication: 'Pain', note: text }],
+  guidelines: [{ id: 'g', why: text }],
+  notes: text,
+  lesson: text,
+  quotes: [{ text }],
+  debriefNotes: [{ heading: 'Plus', text }],
 });
 const factOf = (body) => body.meds[0].medicine;
 assert.deepEqual(
@@ -563,7 +578,7 @@ assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 1, 
 await as('ben', 'select answer_shared_job($1, $2)', [offered[0].id, 'added']);
 assert.equal((await as('ben', 'select * from shared_jobs_for_me()')).length, 0);
 const [justAdded] = await as('ben', 'select body, from_version from shared_jobs');
-assert.deepEqual(justAdded.body, factsOnly('second'), 'once added, only the facts stay (SK-CM)');
+assert.deepEqual(justAdded.body, factsOnly('second'), 'an older app’s copy keeps only its facts');
 await as('ann', 'select share_job($1, $2, $3)', [
   ids.ben,
   'skill-log-x',
@@ -652,6 +667,30 @@ const [hid] = (await db.query(`select body from shared_jobs where entry_id = 'sk
   .rows;
 assert.doesNotMatch(JSON.stringify(hid), /hidden/);
 await db.exec(`delete from shared_jobs where entry_id = 'skill-log-hid'`);
+
+// The app since SK-CO shares what is written later too, both ways, but never private notes, however it is saved.
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-w', wholeJob('one', 'first')]);
+const whole = async () =>
+  (await db.query(`select * from shared_jobs where entry_id = 'skill-log-w'`)).rows[0];
+assert.equal((await whole()).body.notes, 'first');
+assert.equal('privateNotes' in (await whole()).body, false, 'not even while it waits');
+await as('ben', 'select keep_shared_job($1, $2, false)', [
+  (await whole()).id,
+  wholeJob('one', 'x'),
+]);
+assert.deepEqual((await whole()).body, wholeOnly('one', 'first'));
+assert.deepEqual((await whole()).to_body, wholeOnly('one', 'x'));
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-w', wholeJob('one', 'later')]);
+await as('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-w', wholeJob('one', 'later')]);
+assert.deepEqual((await whole()).body, wholeOnly('one', 'later'));
+assert.equal((await whole()).from_version, 1, 'offered to Ben, once');
+await as('ben', 'select keep_shared_job($1, $2, true)', [
+  (await whole()).id,
+  wholeJob('one', 'later, and more'),
+]);
+assert.equal((await whole()).to_version, 1, 'and his to Ann');
+await as('ben', 'select answer_shared_job($1, $2)', [(await whole()).id, 'declined']);
+await db.exec(`delete from shared_jobs where entry_id = 'skill-log-w'`);
 
 // "Not mine" empties the job, whether it was waiting or added, and saving it again fills nothing in.
 const rowOf = async (entry) =>

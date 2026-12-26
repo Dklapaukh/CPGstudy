@@ -239,14 +239,24 @@ export function entryFromDebrief(item, me, otherName = '', mostNoteLetters = MAX
 // Each debrief note is cut to these lengths in turn until an older, very long debrief fits an entry.
 const NOTE_LENGTHS = [MAX_SKILL_LOG_NOTES, 500, 250, 100];
 
-/** The entry `me` keeps from a debrief, as text that fits the database, or '' when there is none. */
-export function debriefEntryNote(item, me, otherName) {
+/**
+ * The entry `me` keeps from a debrief, with their `privateNotes`, as text that fits the database, or ''
+ * when there is none.
+ */
+export function debriefEntryNote(item, me, otherName, privateNotes = '') {
   if (!entryFromDebrief(item, me)) return '';
   const texts = NOTE_LENGTHS.map((most) =>
-    JSON.stringify(entryFromDebrief(item, me, otherName, most)),
+    withPrivateNotes(JSON.stringify(entryFromDebrief(item, me, otherName, most)), privateNotes),
   );
   return texts.find((text) => text.length <= MAX_ENTRY_NOTE_LENGTH) || texts.at(-1);
 }
+
+/** The private notes in an entry's note, or '' (SK-CO). */
+export const privateNotesIn = (note) => String((parseRecord(note) || {}).privateNotes || '');
+
+/** An entry's `note` made from a debrief, with this person's private notes: a debrief never holds them. */
+export const withPrivateNotes = (note, privateNotes) =>
+  note && privateNotes ? JSON.stringify({ ...JSON.parse(note), privateNotes }) : note;
 
 /** A debrief entry whose mentoring link has gone, as a Job of its own with all it held (SK-BU). */
 function jobOnItsOwn(record) {
@@ -282,6 +292,7 @@ export function debriefEntryWrites({ items, entries, me, pairKeys, names = {}, k
       item,
       me,
       names[me === item.mentor_id ? item.mentee_id : item.mentor_id],
+      privateNotesIn(kept),
     );
     if (note && note !== kept) writes.push({ entryId, note });
   }
@@ -297,7 +308,12 @@ export function debriefEntryWrites({ items, entries, me, pairKeys, names = {}, k
     if (!record || !record.debrief) continue;
     const { mentor, mentee } = record.debrief;
     const isLinked = pairKeys.has(pairKeyOf(mentor, mentee));
-    writes.push({ entryId, note: keptNotes[entryId] || (isLinked ? '' : jobOnItsOwn(record)) });
+    writes.push({
+      entryId,
+      note:
+        withPrivateNotes(keptNotes[entryId], privateNotesIn(entry.n)) ||
+        (isLinked ? '' : jobOnItsOwn(record)),
+    });
   }
   return writes;
 }

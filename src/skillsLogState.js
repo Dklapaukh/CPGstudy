@@ -148,6 +148,7 @@ export function startDraft({
     patient: emptyPatient(),
     scenarioId,
     notes: '', // Additional notes, synced with the entry (SK-AJ)
+    privateNotes: '', // kept to yourself, never shared (SK-CO)
     lesson: '', // "Lesson for the team?", synced with the entry (owner, 21 Dec 2026)
     quotes: [], // Memorable quotes, [{ text }], synced with the entry (SK-BW)
     quotesOpen: false, // a button until opened, as are the other notes (SK-CB)
@@ -157,6 +158,7 @@ export function startDraft({
     outcomeOpen: false, // Outcome's list starts folded (SK-CA)
     notesOpen: false,
     lessonOpen: false,
+    privateNotesOpen: false,
     debriefOpen: false,
     debriefing: false, // the debrief is shared with the others on the Job (SK-AS)
     debriefNotes: noteBoxes([], DEBRIEF_TEMPLATE), // its note boxes, [{ heading, text }]
@@ -199,6 +201,7 @@ export function editableFromRecord(draft, record) {
     learnGuidelines: [...record.learn],
     notes: record.notes || '',
     lesson: record.lesson || '',
+    privateNotes: record.privateNotes || '',
     quotes: cleanQuotes(record.quotes),
     quotesOpen: cleanQuotes(record.quotes).length > 0,
     debriefOpen: debriefNotes.length > 0,
@@ -237,7 +240,7 @@ const draftText = (draft) => JSON.stringify([draftRecord(draft), draft.patient])
 
 /** True when something is typed that is not enough to log by itself: notes, quotes, the patient. */
 export const hasOtherText = (draft) =>
-  [draft.notes, draft.lesson, ...Object.values(draft.patient)].some(Boolean) ||
+  [draft.notes, draft.lesson, draft.privateNotes, ...Object.values(draft.patient)].some(Boolean) ||
   cleanQuotes(draft.quotes).length > 0;
 
 /** True when the open draft holds work that opening another entry would lose (T11). */
@@ -570,6 +573,7 @@ const typedParts = (draft) =>
   [
     ['Additional notes', draft.notes],
     ['Lesson for the team', draft.lesson],
+    ['Private notes', draft.privateNotes],
     ...cleanQuotes(draft.quotes).map(({ text }) => ['Memorable quotes', text]),
     ...draft.debriefNotes.map(({ heading, text }) => [heading || 'the debrief', text]),
     ...draft.skills.map((item) => [`the note on ${skillName(item)}`, item.complication]),
