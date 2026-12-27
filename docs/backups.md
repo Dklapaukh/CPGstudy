@@ -41,7 +41,7 @@ If the whole project is lost: make a new one, run `supabase/schema.sql`, put its
 then follow `docs/supabase.md` for the settings, functions and keys, and change the address in `src/constants.js` and each page.
 
 **Practise:** choice 4 does a whole restore on the test database with a made-up person, then removes them. Needs the test
-database's password only.
+database's password only. Done by the owner on 27 Dec 2026: everything came back the same.
 
 ## How it is made
 

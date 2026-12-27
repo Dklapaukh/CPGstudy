@@ -5,8 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
-- 2026-12-27: The owner's weekly private backup of the database, locked with a passphrase, and putting one back (feature 52, BK-A to BK-D);
-  the privacy page describes it. Security notes: two-factor sign-in is on for Resend.
+- 2026-12-27: The owner's weekly private backup of the database, locked with a passphrase, and putting one back (feature 52, BK-A to BK-D).
+  Security notes: two-factor sign-in is on for Resend.
 - 2026-12-27: Skills log: an entry locks 24 hours after it is first saved, then is only read or deleted; a shared job or debrief locks
   for everyone at once, your own patient details and private notes a day after it reached you (feature 51, SK-CQ). Needs a database change.
 
