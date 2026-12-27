@@ -627,6 +627,9 @@ export const DAYS_OFF_REMINDER_TIME = { DEFAULT: '10:00', FIRST_HOUR: 7, LAST_HO
 // The Skills tab home (the tracker) and the entry form.
 export const SKILLS_HASH = 'skills';
 export const SKILL_LOG_HASH = 'skills-log';
+// The shortcuts on the app's own icon (feature 54, manifest.webmanifest): each opens its form.
+export const LOG_JOB_SHORTCUT = 'log-job';
+export const ADD_DEBRIEF_SHORTCUT = 'add-debrief';
 // "Entry saved", in the form's place after a save (SK-BV).
 export const SKILL_SAVED_HASH = 'skills-saved';
 // One saved entry to read (feature 51, SK-CQ): #skills-entry/<entry id>.

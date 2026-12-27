@@ -379,6 +379,35 @@ test('page: a mentor sees the mentee by name, the sections and the progress card
   assert.match(read.path, new RegExp(`mentor_id=eq.${ME}&mentee_id=eq.${MENTEE}`));
 });
 
+test('page: a mentor’s new space offers two things to set up, or to skip (MS-AN)', async () => {
+  const words = () => $('.ms-set-up')?.textContent || '';
+  assert.match(words(), /Choose your debrief structure[\s\S]*Add a structure you use/);
+  click($('.ms-set-up [data-section="debriefs"]'));
+  const form = $('form[data-form="debrief_headings"]');
+  assert.equal(form.querySelector('[name="heading-0"]').value, DEBRIEF_TEMPLATE[0]);
+  form.querySelector('[name="heading-0"]').value = 'The story';
+  submit(form);
+  await sleep(30);
+  assert.equal($('form[data-form="debrief_headings"]'), null, 'the form closes once saved');
+  const card = $('.ms-open-card[data-kind="debrief_headings"]');
+  assert.match(card.textContent, /Our debrief structure[\s\S]*The story[\s\S]*Change/);
+  click(card);
+  assert.ok($('form[data-form="debrief_headings"]'), 'the whole card opens the form');
+  click($('[data-action="cancel-add"]'));
+  click($('.ms-tab[data-section="overview"]'));
+  assert.match(words(), /Done ✓/, 'what is done is ticked');
+  click($('.ms-set-up [data-section="structure"]'));
+  assert.ok($('[data-action="add"][data-kind="structure"]'), 'the other row opens Structure');
+  click($('.ms-tab[data-section="overview"]'));
+  click($('[data-action="skip-set-up"]'));
+  assert.equal($('.ms-set-up'), null);
+  const { s: entries } = JSON.parse(dom.window.localStorage.getItem(STORAGE_KEY));
+  assert.match(JSON.stringify(entries), /mentoringSetUpSkipped/, 'kept with the account');
+  stored.length = 0; // the tests below start from an empty space
+  doc.dispatchEvent(new dom.window.Event('visibilitychange'));
+  await sleep(40);
+});
+
 test('page: a goal is added, checked in on, achieved and deleted', async () => {
   click($('[data-section="goals"]'));
   click($('[data-action="add"]'));

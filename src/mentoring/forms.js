@@ -3,7 +3,7 @@
  * item (a debrief is written on the study app's skills log form, SK-AK), a goal's check-in, a
  * to-discuss item's answer, and the pair's debrief structure. A form
  * is <form data-form="kind" data-id="item id or ''">; screen.js reads its named fields.
- * Depends on items.js, markup.js and logic.js.
+ * Depends on items.js, markup.js, icons.js and logic.js.
  */
 import {
   KIND,
@@ -19,6 +19,7 @@ import {
   todayDate,
 } from './items.js';
 import { button, problemHtml, field, textArea, textBox, submitHtml } from './markup.js';
+import { iconHtml } from './icons.js';
 import { escapeHtml } from '../logic.js';
 
 /** A goal's fields: broad or SMART (MS-N). Both sets are drawn; CSS shows the chosen one. */
@@ -100,7 +101,7 @@ export function itemFormHtml(kind, item, view) {
 }
 
 /** A goal's check-in form. */
-export const checkinFormHtml = (item, view) => `<details class="ms-more">
+export const checkinFormHtml = (item, view) => `<details class="ms-more ms-more--button">
     <summary>Add a check-in</summary>
     <form class="ms-form" data-form="checkin" data-id="${escapeHtml(item.id)}" novalidate>
       ${field('Date', textBox('date', todayDate(), 'date'))}
@@ -116,18 +117,29 @@ export const answerFormHtml = (item, view) => `<form class="ms-form" data-form="
     ${submitHtml('Save the answer', view.isSaving, button('cancel-answer', 'Cancel', '', 'ms-link-button'))}
   </form>`;
 
-/** The pair's debrief structure (MS-E, renamed MS-L): their own headings, edited together. */
+/** The pair's debrief structure as a card (MS-AN): its headings, and a tap anywhere to change them. */
+const headingsCardHtml = (headings) => `<button class="ms-card ms-open-card ms-tone--debriefs"
+    type="button" data-action="add" data-kind="${KIND.DEBRIEF_HEADINGS}">${iconHtml('structure')}
+    <span class="ms-open-card__words"><b>Our debrief structure</b><small>${headings
+      .map(escapeHtml)
+      .join(' · ')}</small></span><span class="ms-open-card__go">Change ›</span></button>`;
+
+/**
+ * The pair's debrief structure (MS-E, renamed MS-L): a card with their own headings, or the form
+ * that edits them together once it is tapped.
+ */
 export function headingsFormHtml(view) {
   const saved = view.items.find((item) => item.kind === KIND.DEBRIEF_HEADINGS);
   const headings = debriefHeadings(view.items);
+  if (view.adding !== KIND.DEBRIEF_HEADINGS) return headingsCardHtml(headings);
   const boxes = Array.from({ length: MAX_HEADINGS }, (_, index) =>
     textBox(`heading-${index}`, headings[index] || ''),
   ).join('');
-  return `<details class="ms-more"><summary>Our debrief structure</summary>
+  return `<div class="ms-card ms-card--form"><h3>Our debrief structure</h3>
     <form class="ms-form" data-form="${KIND.DEBRIEF_HEADINGS}"
       data-id="${saved ? escapeHtml(saved.id) : ''}" novalidate>
       <p class="ms-muted">The headings you debrief under. Agree them together; leave a box empty
         to drop one. A debrief also has the skills log form's skills, medicines and guidelines.</p>
       ${boxes}${problemHtml(view.problems[KIND.DEBRIEF_HEADINGS])}
-      ${submitHtml('Save the structure', view.isSaving)}</form></details>`;
+      ${submitHtml('Save the structure', view.isSaving, button('cancel-add', 'Cancel', '', 'ms-link-button'))}</form></div>`;
 }

@@ -356,6 +356,9 @@ function openNewEntry(button) {
   });
 }
 
+/** A new Job, as "+ Log" opens it: for the shortcut on the app's icon (feature 54). */
+export const openNewJob = () => openNewEntry({ dataset: {} });
+
 /**
  * "Log it in Skills" after a scenario run (SK-B): a Scenario entry with the scenario's guidelines
  * linked and the listed skills of those guidelines marked talked through (SK-Q, the scenarios

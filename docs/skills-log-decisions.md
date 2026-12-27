@@ -456,3 +456,8 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   themselves only. A debrief's shared part locks the same way. Your own part (patient details, private notes) of someone else's job or
   debrief stays open for 24 hours from when it reached your log. Claude: the database refuses a late change too, but takes one
   made in time and sent late; a "they weren't there" that comes after the lock is only news, with OK.
+- SK-CR (owner, 27 Dec 2026; feature 54): "I want a button that opens the log a job form and/ or one for the add a debrief form so the
+  process can be done as easily as possible after a job. Im accepting it may not be possible with a web app". A web app can't have a
+  Home Screen widget, but on Android its icon can have shortcuts, each of which can be dragged out as an icon of its own; an iPhone has
+  neither. Claude: Log a job carries on with an unfinished entry, as + Log does; Add a debrief goes straight to the form with one person
+  linked, and stops at Debriefs with several, so a debrief never goes to the wrong person.

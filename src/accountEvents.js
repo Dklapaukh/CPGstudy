@@ -44,6 +44,7 @@ import { todayNumber } from './streakState.js';
 import { renderAccountDetails } from './views/accountSetupView.js';
 import { redrawMentors } from './views/settingsView.js';
 import { isMentoringAddress } from './mentoring/address.js';
+import { isShortcut } from './appShortcuts.js';
 import { accountSettingsClicks, accountSettingsForms } from './accountActions.js';
 import {
   askForCode,
@@ -95,6 +96,12 @@ function clearOldSavedTracker() {
 
 /* ---------- Signing in ---------- */
 
+/** Whether the address is one opened after signing in: Mentoring's, or a shortcut on the app's icon. */
+function isKeptAddress() {
+  const address = location.hash.slice(1);
+  return isMentoringAddress(address) || isShortcut(address);
+}
+
 /**
  * Opens the account just signed in to: loads its entries and name, then shows the first-time
  * steps for a new account (`signup` is { roster, level } when the email form already asked the
@@ -120,7 +127,7 @@ async function openSignedInAccount(session, signup) {
   loadAccount(session.userId, name || session.name, entries);
   if (Object.keys(entries).length > 0) {
     // An old Mentoring link keeps its address (MS-AH).
-    enterAfterSignIn({ keepAddress: isMentoringAddress(location.hash.slice(1)) });
+    enterAfterSignIn({ keepAddress: isKeptAddress() });
   } else if (signup) {
     saveRoster(signup.roster);
     saveQuizSetting('practiceLevel', signup.level);
@@ -133,7 +140,7 @@ async function openSignedInAccount(session, signup) {
 /** Keeps a Mentoring address while the person is away at Google, which drops it (MS-AH). */
 function keepWantedScreen() {
   try {
-    if (isMentoringAddress(location.hash.slice(1))) {
+    if (isKeptAddress()) {
       sessionStorage.setItem(AFTER_SIGN_IN_KEY, location.hash);
     }
   } catch {

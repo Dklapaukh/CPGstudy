@@ -56,6 +56,7 @@ import { renderDrawUpScreen } from './views/drawUpView.js';
 import { renderSettingsScreen } from './views/settingsView.js';
 import { sheetMove, drawWithSlide } from './views/sheetSlide.js';
 import { keepScreenUnder, takeSlidAway, tidyAfterDrag } from './views/sheetDrag.js';
+import { isShortcut, openShortcut } from './appShortcuts.js';
 import { holdsForm, isBackOnForm, noteFormPlace } from './leaveForm.js';
 import { refreshTabBar } from './views/tabBar.js';
 import { loadMentorsOnce } from './mentorEvents.js';
@@ -260,6 +261,10 @@ export function route() {
   if (state.screen !== SCREEN.TRACKER) return;
   const address = location.hash.slice(1);
   if (isBackOnForm()) return;
+  if (isShortcut(address)) {
+    openShortcut(address); // from the app's icon (feature 54)
+    return;
+  }
   const move = sheetMove(shownAddress, address);
   if (move === 'down' && holdsForm()) return; // Back on an entry with something in it asks (SK-CJ)
   shownAddress = address;

@@ -31,7 +31,7 @@ function passwordGroupHtml(hasPassword) {
 export const downloadHtml = () =>
   `<div class="settings-body"><p class="settings-hint">One page with everything the app holds about you, which opens in any browser and
       can be printed. Patient details are left out: they stay on this phone.</p>
-    <button class="settings-action" type="button" id="download-data-button" data-action="account-download">Download
+    <button class="settings-switch-button" type="button" id="download-data-button" data-action="account-download">Download
       my data</button>${messageHtml('download-data-message')}</div>`;
 
 /** "Dana", "Dana and Kim", "Dana, Kim and Sam". */

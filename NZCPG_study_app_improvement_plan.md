@@ -110,6 +110,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | `docs/skills-log.md` | On `dev` |
 | 52   | The owner's weekly private backup of the database, and putting one back | `backups` | In use: the owner's first copy is made (27 Dec 2026) |
 | 53   | No NHI numbers: text with one is never saved or sent, and the database refuses it | `nhi-block` | On `dev` |
+| 54   | Quicker debriefs: Log a job and Add a debrief on the app icon's own menu, a set-up card for mentors, and controls that look like buttons | `skills-log` (SK-CR), `mentoring` (MS-AN) | On `dev` |
 
 ### 8.2 Decisions
 
@@ -159,12 +160,18 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Later, no answer needed yet: a better layout for Download my data.
+Later, no answer needed yet:
+
+- A better layout for Download my data.
+- The order of the Mentoring cards, from what is used most (owner, 27 Dec 2026: "will there be some way to record most used features to
+  influence layout later?"). Cards each person can move were turned down. What people add (goals, debriefs, structures) can
+  already be counted from the database, as totals with no names. Which screens they open is not recorded: that would need a small daily count
+  per screen, a line on the privacy page and the owner's yes.
 
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 81.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 82.
 
 **Due now**
 
@@ -181,6 +188,11 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     a guideline, + Add a note, type "Seen ZZZ0016 today" and tap outside the box: the pop-up shows. Go back to the list and open the guideline again:
     the note reads "Seen today". (c) Mentoring › To discuss, add "ZZZ0016": the pop-up shows. (d) Notes with "Dec2026" and "TXA10mg" save as
     usual. Then tell Claude "release", or what to change.
+- **81.** Quicker debriefs (feature 54), on the preview, https://preview.uptoscratch.org.nz. (a) On your Android phone, install the preview
+    (Chrome's menu › Add to Home screen › Install; if it is installed already, its new menu can take a day or more to arrive). Hold its icon:
+    Log a job and Add a debrief show. Drag each onto the Home Screen, then tap it: its form opens. (b) As a mentor, open Mentoring: "Set up your
+    space with …" shows. Tap each row, then "Skip for now": it stays away. (c) Mentoring › Debriefs: "Our debrief structure" is a card; tap it, change a
+    heading, Save. (d) Change, Delete, Open and Add a check-in are outlined buttons. Then tell Claude "release", or what to change.
 
 **Your checks on the live app**
 
@@ -432,6 +444,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   test database only; the release steps are in 8.10.
 - No NHI numbers (feature 53): the same, on `dev` and waiting for the owner on the preview (8.4 item 80), released with 51 (8.10). Its
   database change is on the test database only.
+- Quicker debriefs (feature 54): on `dev`, waiting for the owner on the preview (8.4 item 81). No database change.
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 

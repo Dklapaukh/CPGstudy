@@ -257,6 +257,32 @@ const studyRowHtml = (card, area) => `<li class="ms-list-row ms-list-row--stat f
 const overviewLinksHtml = () =>
   `<div class="ms-section__links">${sectionLink(SUMMARY_SECTION, 'Save a summary')}</div>`;
 
+/** One thing to set up: a row that leads to where it is done, ticked once it has been. */
+const setUpRowHtml = (sectionId, title, hint, isDone, data) => `<li><button class="ms-open-card
+    ${colourClassOf(sectionId)}" type="button" ${data}>${iconHtml(sectionId)}
+    <span class="ms-open-card__words"><b>${title}</b><small>${isDone ? 'Done ✓' : hint}</small></span>
+    <span class="ms-open-card__go" aria-hidden="true">›</span></button></li>`;
+
+/**
+ * The mentor's set-up card for a new space (MS-AN): the debrief structure and a structure they use.
+ * It goes once both are done, or with "Skip for now". Not before the space has been read, so it
+ * never flashes up.
+ */
+function setUpHtml(view) {
+  const has = (kind) => view.items.some((item) => item.kind === kind);
+  const [hasHeadings, hasStructure] = [has(KIND.DEBRIEF_HEADINGS), has(KIND.STRUCTURE)];
+  const isRead = view.itemsFor === view.pair.key;
+  if (!view.pair.isMentor || !isRead || view.isSetUpSkipped || (hasHeadings && hasStructure)) {
+    return '';
+  }
+  const headings = ` data-action="add" data-kind="${KIND.DEBRIEF_HEADINGS}" data-section="debriefs"`;
+  return `<section class="ms-card ms-set-up"><h3>Set up your space with ${escapeHtml(view.pair.other.name)}</h3>
+    <p class="ms-muted">Two things worth agreeing early. Both can wait.</p><ul class="ms-set-up__rows">
+    ${setUpRowHtml('debriefs', 'Choose your debrief structure', 'Starts from the standard headings', hasHeadings, headings)}
+    ${setUpRowHtml('structure', 'Add a structure you use', 'Such as your primary survey', hasStructure, ' data-action="section" data-section="structure"')}
+    </ul>${button('skip-set-up', 'Skip for now', '', 'ms-link-button')}</section>`;
+}
+
 /** The Overview (MS-V, the List look): a row per section with its summary, then the study. */
 function overviewHtml(view) {
   const whose = view.pair.isMentor ? `${escapeHtml(view.pair.other.name)}’s` : 'Your';
@@ -278,7 +304,7 @@ function overviewHtml(view) {
     .filter((section) => section.id !== 'overview')
     .map((section) => sectionCardHtml(summaryOf(section.id, view)))
     .join('');
-  return `<section class="ms-section ms-overview">
+  return `${setUpHtml(view)}<section class="ms-section ms-overview">
     <div class="ms-section__head"><h2>${whose} study</h2>${overviewLinksHtml(view.pair)}</div>
     <ul class="ms-list-rows ms-card ms-overview__rows">${rows.map(overviewRowHtml).join('')}</ul>
     <div class="ms-cards ms-overview__cards">${cards}</div>${recommended}

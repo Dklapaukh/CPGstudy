@@ -17,6 +17,8 @@ supervised and witnessed each skill, `tests/skillPeople.test.js`). Mentoring
 debriefs (SK-AK): `src/debriefLog.js` (pure, `tests/debriefLog.test.js`) and `src/debriefState.js`.
 Jobs with other people (SK-AR, SK-AW): `src/sharedJobs.js` (pure, `tests/sharedJobs.test.js`) and
 `src/sharedJobsState.js`, behaviour in `tests/skillsShared.test.js`.
+The shortcuts on the app's icon, Log a job and Add a debrief (SK-CR; Android and computers, not iPhones): `manifest.webmanifest`,
+`src/appShortcuts.js`, `tests/appShortcuts.test.js`.
 Behaviour: `tests/skillsTab.test.js`, `tests/skillsDebrief.test.js`; the mentoring page's Skill
 checks and debriefs in `tests/mentoring.test.js`.
 

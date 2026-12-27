@@ -57,6 +57,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   shows a mentor code and one that takes it and opens the space (MS-AM, `tests/mentoringStart.test.js`), and on the demo
   it says mentoring needs an account (MS-AF, `tests/app.test.js`). Who may reach what:
   `npm run check:schema`.
+- Quicker debriefs (feature 54): the icon's shortcuts open the log form and the debrief form, and Close leads to Skills or Debriefs; with
+  several people linked, Add a debrief stops at Debriefs (SK-CR, `tests/appShortcuts.test.js`). A mentor's set-up card ticks what is done
+  and stays away once skipped; Our debrief structure is a card that opens its form (MS-AN, `tests/mentoring.test.js`).
 - Manager page (`tests/manager.test.js`): a wrong password shows the message; the numbers hold
   no notes; a mentee outside the team is not shown and the Mentors section stays (MV-N); team numbers
   carry labels for the phone's person cards (MV-Q); the team page has no Scenarios section and

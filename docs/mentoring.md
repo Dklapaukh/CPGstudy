@@ -22,6 +22,9 @@ numbers still come from the same place.
 - **Who:** each mentor link (made with a mentor code, or by a manager) has one space, shared by
   just those two people. Someone with several mentors or mentees picks the person at the top.
   Removing the link deletes its space, so Remove asks first.
+- **Set-up card (MS-AN):** a mentor's Overview starts with "Set up your space with Kim": the debrief structure (starting from the
+  standard headings) and a structure they use. Each is ticked once done; the card goes once both are, or with "Skip for now", kept
+  with the account's settings.
 - **Sections:** a side list on a wide screen. On a phone the Overview is home: the study first,
   then a card per section with its icon, summary and "+"; each section has "‹ Home" (MS-X).
   - **Overview:** a row per section (To discuss, Goals, Debriefs, Scenarios) with its icon and
@@ -258,3 +261,8 @@ guidelines to the review-queue entry of the person, or of the other person of th
   code or the textbox to add a code". Claude: one card open at a time, and tapping it again closes it; a mentor sees the same code
   again while it lasts and the app stays open, as a new code stops the old one. The page says "learner"; the rest of the app still
   says "mentee".
+- MS-AN (owner, 27 Dec 2026; feature 54): "Make it show up on the mentors screen ... Im happy for it to be skippable I think they just need
+  to know they're options." And "anything that opens to something else should look like a button": from three pictures, "A: card" for
+  Our debrief structure, "as it defines one of the main features of the app". Claude: the quieter buttons (Change, Delete, Cancel,
+  Open, Add a check-in, Save a summary) are outlined, folds have an arrow, and so is Download my data in Settings, the only other one found but Delete my account, which stays red text (SR-L); "‹ Home" and underlined links stay. Mentors already linked see the set-up card too, until it is done or skipped. Cards each
+  person can move: "No" (plan 8.3).

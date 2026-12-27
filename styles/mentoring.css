@@ -323,13 +323,16 @@
 .ms-button:disabled {
   opacity: 0.6;
 }
-.ms-link-button {
-  border: 0;
-  background: transparent;
+/* The quieter buttons (Change, Delete, Cancel, Open): outlined, so they never read as text (MS-AN). */
+.ms-link-button,
+.ms-more--button > summary {
+  border: 1.5px solid var(--colour-muted);
+  background: var(--colour-surface);
   color: var(--ms-accent);
-  padding: 0 0.5rem;
+  padding: 0 0.8rem;
 }
 .ms-link-button--danger {
+  border-color: currentColor;
   color: var(--ms-danger);
 }
 
@@ -381,6 +384,81 @@
   color: var(--ms-accent);
   font-weight: 600;
   cursor: pointer;
+}
+/* A fold that is a button (Add a check-in), and the arrow on every other fold. */
+.ms-more--button > summary {
+  width: fit-content;
+  border-radius: 999px;
+}
+.ms-more:not(.ms-more--button) > summary {
+  justify-content: space-between;
+}
+.ms-more:not(.ms-more--button) > summary::after {
+  content: '';
+  flex: none;
+  width: 0.75rem;
+  height: 0.5rem;
+  background: var(--select-chevron) no-repeat center / contain;
+}
+.ms-more[open]:not(.ms-more--button) > summary::after {
+  transform: rotate(180deg);
+}
+.ms-more[open] > summary {
+  margin-bottom: 0.6rem;
+}
+
+/* A card or row that is one button (MS-AN): icon, words, and where it leads. */
+.ms-open-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ms-open-card.ms-card {
+  margin: 0.8rem 0;
+}
+.ms-open-card__words {
+  flex: 1;
+  min-width: 0;
+}
+.ms-open-card small {
+  display: block;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+}
+.ms-open-card__go {
+  flex: none;
+  color: var(--ms-accent);
+  font-weight: 700;
+}
+.ms-open-card .quiz-button__icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  background: var(--colour-green-soft);
+  color: var(--colour-accent-text);
+}
+/* The mentor's set-up card for a new space (MS-AN). */
+.ms-set-up {
+  margin: 0.9rem 0;
+  border: 2px solid var(--ms-accent);
+}
+.ms-set-up__rows {
+  list-style: none;
+  margin: 0.6rem 0;
+  padding: 0;
+}
+.ms-set-up__rows .ms-open-card {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--colour-line);
+  background: transparent;
 }
 
 .ms-button--small {

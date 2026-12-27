@@ -40,6 +40,19 @@ export function saveReviewAfterDays(value) {
   applyAutoReview();
 }
 
+/* ---------- Mentoring's set-up card, skipped (feature 54, MS-AN) ---------- */
+
+const skippedSetUps = () => storedSettings().mentoringSetUpSkipped || {};
+
+/** Whether this mentor skipped the set-up card of the space with this mentee, on any phone. */
+export const isSetUpSkipped = (menteeId) => skippedSetUps()[menteeId] === true;
+
+/** Keeps that the set-up card was skipped, with the account, so it stays away everywhere. */
+export function skipSetUp(menteeId) {
+  const mentoringSetUpSkipped = { ...skippedSetUps(), [menteeId]: true };
+  saveEntry(APP_SETTINGS_ENTRY_ID, JSON.stringify({ ...storedSettings(), mentoringSetUpSkipped }));
+}
+
 /**
  * Ids of Complete guidelines marked at least `days` days before `now`. Pure: takes the
  * guidelines and entries, returns ids. Nothing when `days` is 0.
