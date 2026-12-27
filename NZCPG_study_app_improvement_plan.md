@@ -431,7 +431,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - Locking entries after 24 hours (feature 51): on `dev`, waiting for the owner on the preview (8.4 item 78). Its database change is on the
   test database only; the release steps are in 8.10.
 - No NHI numbers (feature 53): the same, on `dev` and waiting for the owner on the preview (8.4 item 80), released with 51 (8.10). Its
-  database change is on no database yet: next, the test one, once the owner approves it.
+  database change is on the test database only.
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 
