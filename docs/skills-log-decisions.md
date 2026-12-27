@@ -91,7 +91,7 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-AC (owner, 17 Dec 2026, "yep"): case-mix gaps, called "Not met yet", met meaning a Job or
   Scenario entry linked the guideline (Claude: manikin practice is not meeting a case).
 - SK-AD (owner, 17 Dec 2026, "yep"): Repeat last (in place of job templates) and the
-  identifying-text check, which asks rather than blocks.
+  identifying-text check, which asks rather than blocks. An NHI number is now stopped (NH-A, `docs/nhi-block.md`).
 - SK-AE (owner, 17 Dec 2026): mentor confirmation "can work into the mentoring tab": a
   `skill_check` kind (the owner approved adding it to the live table, applied 17 Dec 2026), only
   what the mentee sends, confirmed by the mentor only.

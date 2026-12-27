@@ -337,7 +337,7 @@ practised) comes first under Worth a refresh. Kept in the learner's settings ent
 
 ## The identifying-text check (SK-AD)
 
-Saving an entry whose text looks like an NHI, a date, a date of birth, a phone number, a title and
+An NHI number (ABC1234) stops the save (`docs/nhi-block.md`). Saving an entry whose text looks like one with a space (ABC 1234), a date, a date of birth, a phone number, a title and
 name ("Mrs Smith") or a street address asks first: "Go back and change it" or "Save anyway".
 
 ## Learning log (SK-AB): taken out for now

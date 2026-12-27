@@ -111,6 +111,7 @@ export const BLOCK = {
 export const MESSAGES = {
   NO_SIGNAL: 'Couldn’t reach the server. Check your signal and try again.',
   GENERIC_ERROR: 'Something went wrong. Please try again.',
+  NOTE_WITHOUT_NHI: 'Kept without the NHI number',
   // Asked in the app's own box (UR-M) before switching or signing out with unsent edits.
   UNSENT_CHANGES: {
     question: 'Switch with changes not uploaded?',
@@ -784,6 +785,13 @@ export const STATS_RANGES = [
 ];
 // The stats' entries-per-month chart shows this many months.
 export const STATS_MONTHS_SHOWN = 6;
+// Shown when text with an NHI number would be saved or sent: there is no way to save it anyway (NH-A).
+export const NHI_BLOCKED = (nhi) => ({
+  question: 'This looks like an NHI number. Take it out to save.',
+  detail: `Found: ${nhi}`,
+  choices: [{ value: 'back', label: 'Go back and take it out' }],
+});
+
 // Asked before saving text that looks like it identifies someone (SK-AD).
 export const IDENTIFIER_QUESTION = (reason) => ({
   question: 'This may identify someone',

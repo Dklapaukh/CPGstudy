@@ -91,6 +91,7 @@ import {
   skillCheckFailure,
 } from './mentorEvents.js';
 import { askFirst } from './askFirst.js';
+import { stoppedForNhi } from './nhiBlock.js';
 import {
   renderSkills,
   renderSkillForm,
@@ -614,7 +615,7 @@ function showWorking(selector, text) {
 
 /**
  * Saves the entry and shows "Entry saved" (SK-BV); text that looks like it
- * may identify someone is asked about first (SK-AD).
+ * may identify someone is asked about first (SK-AD), and an NHI number is never saved (NH-A).
  */
 export async function saveEntry() {
   const draft = state.skillDraft;
@@ -629,7 +630,9 @@ export async function saveEntry() {
 
 /** The same for this person's own part of a locked entry (feature 51), then back to the entry. */
 async function checkAndSaveOwnPart(draft) {
-  const reason = [draft.patient.complaint, draft.privateNotes].map(identifierReason).find(Boolean);
+  const typed = [draft.patient.complaint, draft.privateNotes];
+  if (stoppedForNhi(typed)) return;
+  const reason = typed.map(identifierReason).find(Boolean);
   if (reason && !(await askFirst(IDENTIFIER_QUESTION(reason)))) return;
   draft.message = tooLongText(draft);
   if (draft.message) {
@@ -666,6 +669,7 @@ async function checkAndSave(draft) {
     renderSkillForm();
     return;
   }
+  if (stoppedForNhi(typedTexts(draft))) return;
   const reason = typedTexts(draft).map(identifierReason).find(Boolean);
   if (reason && !(await askFirst(IDENTIFIER_QUESTION(reason)))) return;
   draft.message = draft.debrief ? debriefTooLong(draft) : tooLongText(draft);

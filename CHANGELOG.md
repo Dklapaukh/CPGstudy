@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-27: An NHI number typed in any note stops the save until it is taken out, and is never kept in a half-written form; the
+  database refuses them too (feature 53, NH-A to NH-F, `docs/nhi-block.md`). Needs a database change.
 - 2026-12-27: The owner's weekly private backup of the database, locked with a passphrase, and putting one back (feature 52, BK-A to BK-D).
   Security notes: two-factor sign-in is on for Resend.
 - 2026-12-27: Skills log: an entry locks 24 hours after it is first saved, then is only read or deleted; a shared job or debrief locks

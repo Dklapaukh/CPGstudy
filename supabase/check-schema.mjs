@@ -1315,4 +1315,51 @@ assert.deepEqual([confirmedLate.done, confirmedLate.body.date], [true, 'a']);
 await as('ann', `delete from mentoring_items ${lockedDebrief}`);
 assert.equal((await as('ann', `select * from mentoring_items ${lockedDebrief}`)).length, 0);
 
+// No NHI numbers (feature 53): refused in new or changed text; the app's own records and the rest go through.
+const NHI = 'Pt ZZZ0016 stable';
+const refusesNhi = (who, sql, params) =>
+  assert.rejects(as(who, sql, params), (error) => error.code === '23514');
+const newEntry = `insert into entries (id, s, n, t) values ($1, 'i', $2, $3)
+  on conflict (user_id, id) do update set s = excluded.s, n = excluded.n, t = excluded.t`;
+await refusesNhi('ann', newEntry, ['cpg-1-1', NHI, start]);
+await refusesNhi('ann', newEntry, [
+  'skill-log-n1',
+  logEntry({ savedAt: start, notes: `a\n${NHI}` }),
+  start,
+]);
+await refusesNhi('ann', newEntry, [
+  'scenario-run-n1',
+  JSON.stringify({ runs: [{ plus: NHI }] }),
+  start,
+]);
+await as('ann', newEntry, ['cpg-1-1', 'TXA10mg, seen Dec2026, ABC 1234', start]);
+await refusesNhi('ann', newEntry, ['cpg-1-1', NHI, start + 1]);
+assert.match((await logOf('cpg-1-1')).n, /TXA10mg/, 'the note before it stays');
+await as('ann', newEntry, ['app-settings', '{"x":"abc1234"}', start]);
+const nhiJob = JSON.stringify({ ...JSON.parse(wholeJob('one', NHI)), savedAt: start });
+await refusesNhi('ann', 'select share_job($1, $2, $3)', [ids.ben, 'skill-log-n2', nhiJob]);
+const newItem = `insert into mentoring_items (mentor_id, mentee_id, kind, body) values ($1, $2, $3, $4) returning id`;
+const pairItem = (kind, body) => [ids.ann, ids.ben, kind, JSON.stringify(body)];
+await refusesNhi('ann', newItem, pairItem('discuss', { text: NHI }));
+await refusesNhi('ann', newItem, pairItem('debrief', { log: { quotes: [{ text: NHI }] } }));
+const [nhiItem] = await as('ann', newItem, pairItem('resource', { url: 'https://a.test/abc1234' }));
+await refusesNhi('ann', 'update mentoring_items set body = $2 where id = $1', [
+  nhiItem.id,
+  JSON.stringify({ text: NHI }),
+]);
+await refusesNhi('ann', `insert into custom_scenarios (id, scenario) values ('fall-n1', $1)`, [
+  JSON.stringify({ title: 'Fall', scene: NHI }),
+]);
+// One saved before the rule: only its text is held up, not the rest of its row, nor deleting it.
+await db.exec('alter table mentoring_items disable trigger refuse_nhi');
+const [older] = await as('ann', newItem, pairItem('discuss', { text: NHI }));
+await db.exec('alter table mentoring_items enable trigger refuse_nhi');
+await as('ann', 'update mentoring_items set done = true where id = $1', [older.id]);
+await as('ann', 'delete from mentoring_items where id = $1', [older.id]);
+// The undo file takes it all back, and the schema puts it on again.
+await db.exec(readFileSync('supabase/changes/2026-12-27-2-no-nhi-undo.sql', 'utf8'));
+await as('ann', newEntry, ['cpg-1-2', NHI, start]);
+await db.exec(readFileSync('supabase/changes/2026-12-27-2-no-nhi.sql', 'utf8'));
+await refusesNhi('ann', newEntry, ['cpg-1-3', NHI, start]);
+
 console.log('schema checks passed');

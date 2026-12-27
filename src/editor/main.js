@@ -31,6 +31,7 @@ import {
 } from '../staffSupabase.js';
 import { supabaseEditorRequest } from './supabaseEdits.js';
 import { applyTheme } from '../theme.js';
+import { stoppedForNhi } from '../nhiBlock.js';
 import { listenForPasswordToggles } from '../passwordField.js';
 import {
   EDIT_FIELDS,
@@ -189,6 +190,7 @@ async function request(body) {
     render();
     return false;
   }
+  if (stoppedForNhi(body.edit)) return false; // everyone can read an edit (NH-A)
   state.isLoading = true;
   state.message = '';
   render();
@@ -217,6 +219,7 @@ function signOut() {
 
 /** Saves one question's edit, or removes it when `edit` is null. */
 async function saveEdit(id, edit) {
+  if (stoppedForNhi(edit)) return; // before the redraw, so what was typed stays
   if (await request({ action: 'edit-save', id, edit })) {
     state.openId = '';
     state.openBox = null;

@@ -753,6 +753,15 @@ test('page: each part has a Comment button with its questions; comments are save
   click($('[data-action="comment-open"][data-part="outcomes"]'));
   assert.match($('#comment-box').textContent, /Can a mentor see each one happen/);
   const box = $('#comment-text');
+  box.value = 'As for ZZZ0016';
+  box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  click($('[data-action="comment-save"]'));
+  await sleep(20);
+  assert.match($('.ask-first').textContent, /looks like an NHI number/, 'never published (NH-A)');
+  assert.equal(sheetEdits['scenario-notes|long-lie|eve'], undefined);
+  click($('.ask-first button'));
+  await sleep(40);
+  assert.equal($('#comment-text').value, 'As for ZZZ0016', 'the comment stays to change');
   box.value = 'Add a handover point';
   box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   click($('[data-action="comment-save"]'));

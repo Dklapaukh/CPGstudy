@@ -18,6 +18,7 @@ import {
 import { SignedOutError, DatabaseRefusedError } from './supabaseData.js';
 import { guidelines } from './guidelines.js';
 import { askFirst } from './askFirst.js';
+import { stoppedForNhi } from './nhiBlock.js';
 import { goBackTo, replaceScreen } from './screenTrail.js';
 import {
   MESSAGES,
@@ -109,6 +110,7 @@ async function saveWrittenScenario(button) {
     showFormError({ error: NOT_MADE_UP }, '#custom-made-up');
     return;
   }
+  if (stoppedForNhi(state.customDraft)) return;
   const read = readNewScenario(state.customDraft, bankScenarioIds(), guidelineIdOfNumber);
   if (read.error) {
     showFormError(read, `[data-draft="${read.path}"]`);

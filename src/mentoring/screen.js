@@ -21,6 +21,7 @@ import { liveSets, SCENARIO_SETS_EDIT_ID } from '../scenarioSets.js';
 import { QUIZ_SECTION_NAME, MENTOR_CODE_MESSAGES, MAX_QUEUE_SIZE, MESSAGES } from '../constants.js';
 import { debriefGuidelines } from '../debriefLog.js';
 import { askFirst } from '../askFirst.js';
+import { stoppedForNhi } from '../nhiBlock.js';
 import { goBackTo, openLayer, closeLayer } from '../screenTrail.js';
 import { route, signOut } from '../navigation.js';
 import { syncNow } from '../sync.js';
@@ -489,6 +490,7 @@ async function submitItemForm(form) {
   const { form: kind, id } = form.dataset;
   const fields = formFields(form);
   const existing = id ? findItem(id) : null;
+  if (stoppedForNhi(fields)) return;
   const isFollowUp = FOLLOW_UPS.includes(kind);
   const problemKey = isFollowUp ? `${kind}-${id}` : id || kind;
   const built = builtBody(kind, fields, existing);

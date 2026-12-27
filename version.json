@@ -46,6 +46,8 @@
     "src/saveWarning.js",
     "src/answerBy.js",
     "src/askFirst.js",
+    "src/nhiCheck.js",
+    "src/nhiBlock.js",
     "src/bestScores.js",
     "src/build.js",
     "src/comments.js",

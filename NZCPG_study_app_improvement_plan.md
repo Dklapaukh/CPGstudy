@@ -109,6 +109,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | Live |
 | 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | `docs/skills-log.md` | On `dev` |
 | 52   | The owner's weekly private backup of the database, and putting one back | `backups` | In use: the owner's first copy is made (27 Dec 2026) |
+| 53   | No NHI numbers: text with one is never saved or sent, and the database refuses it | `nhi-block` | On `dev` |
 
 ### 8.2 Decisions
 
@@ -158,17 +159,12 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-NHI numbers (owner, 27 Dec 2026: "Can we force no NHIs"):
-
-2. What the app does when typed text has an NHI, in place of today's question with "Save anyway" (SK-AD). The options were given in the chat
-   of 27 Dec 2026: stop the save, or also clear the text, or delete the record and lock the app.
-
 Later, no answer needed yet: a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 80.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 81.
 
 **Due now**
 
@@ -179,6 +175,12 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     before 27 Dec: it opens as a page to read, with a padlock line and Delete. (b) + Log a job and Save: it says until when you can change
     it. (c) Tomorrow, open that job: it is locked. (d) With a second account: share a job, add it after it locks, correct something, and
     check only patient details and private notes can still be changed. Then tell Claude "release", or what to change.
+
+- **80.** No NHI numbers (feature 53), on the preview, https://preview.uptoscratch.org.nz, using the made-up number ZZZ0016. (a) Skills › + Log a job, add a
+    skill, type "ZZZ0016" in its note and Save: the pop-up shows, with no "Save anyway"; tap its button, delete the number, Save: it saves. (b) Open
+    a guideline, + Add a note, type "Seen ZZZ0016 today" and tap outside the box: the pop-up shows. Go back to the list and open the guideline again:
+    the note reads "Seen today". (c) Mentoring › To discuss, add "ZZZ0016": the pop-up shows. (d) Notes with "Dec2026" and "TXA10mg" save as
+    usual. Then tell Claude "release", or what to change.
 
 **Your checks on the live app**
 
@@ -363,6 +365,7 @@ Built, on `dev` (SK-CQ, `docs/skills-log.md`), waiting for the owner on the prev
 **At the release, in this order:** (1) set `OLD_ENTRIES_LOCK_AT` to 24 hours after the release in `src/constants.js`, `supabase/schema.sql`,
 `supabase/changes/2026-12-27-1-entry-lock.sql` (a test fails unless all three agree); (2) with the owner's yes, run that change file on
 the live database; (3) merge into `main`. The preview uses 10 am on 27 Dec 2026, so its older entries are locked already.
+Feature 53 goes with it: in step 2, also with the owner's yes, run `supabase/changes/2026-12-27-2-no-nhi.sql` after the entry lock's file.
 
 ## 10. Style guide: how all code is written
 
@@ -427,6 +430,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - The owner confirms each person's shift colour on the manager page.
 - Locking entries after 24 hours (feature 51): on `dev`, waiting for the owner on the preview (8.4 item 78). Its database change is on the
   test database only; the release steps are in 8.10.
+- No NHI numbers (feature 53): the same, on `dev` and waiting for the owner on the preview (8.4 item 80), released with 51 (8.10). Its
+  database change is on no database yet: next, the test one, once the owner approves it.
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 

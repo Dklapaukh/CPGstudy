@@ -187,6 +187,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   steps when blocked, and turning on by itself once allowed). By hand on a
   phone: Add to Home Screen on an iPhone, a reminder arrives at the chosen time into a shift and
   a tap opens Activities; none once the card is done.
+- No NHI numbers (feature 53, `tests/nhiBlock.test.js`, `tests/nhiCheck.test.js`): ABC1234 or ABC12DE in the log form, a comment, a
+  Finish form, Write your own, Mentoring or the editor page: the pop-up, one button, the number selected, nothing saved; a guideline note is
+  kept without it; not in half-written forms on the phone; Dec2026 and TXA10mg save.
 - Skills tab (feature 30, `tests/skillsTab.test.js`, `tests/skillsLog.test.js`): the tab bar reads
   Guidelines · Activities · Skills · Mentoring; an empty tracker, + Log opens a Job with the patient
   box and "No names, NHI…" and the crew is On care or Offsider; Save with nothing asks

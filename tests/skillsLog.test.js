@@ -431,8 +431,10 @@ test('stats: entries in range, per month, success and first-attempt success (SK-
 
 test('text that may identify someone is caught; clinical text is not (SK-AD)', () => {
   [
-    'NHI ZZZ0016',
-    'zab12cd',
+    'ABC 1234', // written together it is stopped, not asked about (nhiCheck.test.js)
+    'ABC-1234',
+    'ABC 12DE',
+    'nhi: abc 1234',
     'born 12/03/1980',
     'DOB given',
     'called 021 123 4567',
@@ -446,6 +448,12 @@ test('text that may identify someone is caught; clinical text is not (SK-AD)', (
     'ETCO2 35',
     'Dr on scene',
     'Lt radius',
+    'Dec2026',
+    'DEC 2026',
+    'TXA10mg',
+    'TXA 1000',
+    'ASA 3000 mg',
+    'and 1000 mL',
   ].forEach((text) => assert.equal(identifierReason(text), '', text));
 });
 

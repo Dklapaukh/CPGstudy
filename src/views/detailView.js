@@ -7,6 +7,7 @@ import { scenarioById, scenariosForGuideline } from './scenarioView.js';
 import { state } from '../state.js';
 import { saveEntry } from '../entryStore.js';
 import { isPhoneFull } from '../phoneStorage.js';
+import { withoutNhi } from '../nhiCheck.js';
 import { guidelines } from '../guidelines.js';
 import { getStatus, escapeHtml, formatUpdatedDate, markedTime } from '../logic.js';
 import { notesHaveComment } from '../comments.js';
@@ -298,14 +299,18 @@ export function showSearchMatch(searchText) {
 
 /**
  * Records a status or notes change for the open guideline: updates the state, queues the change
- * for upload and saves it on the phone.
+ * for upload and saves it on the phone. An NHI number typed in the notes is cut out of what is saved
+ * (NH-C); the box still shows it, and the line under it says so.
  */
 export function recordEdit(status, notes) {
   const id = state.currentGuideline.id;
-  const timestamp = saveEntry(id, notes, status).t;
+  const savedNotes = withoutNhi(notes);
+  const timestamp = saveEntry(id, savedNotes, status).t;
   byId('updated-date').textContent = isPhoneFull()
     ? MESSAGES.SAVE_FAILED
-    : `Updated ${formatUpdatedDate(timestamp)}`;
+    : savedNotes === notes
+      ? `Updated ${formatUpdatedDate(timestamp)}`
+      : MESSAGES.NOTE_WITHOUT_NHI;
   // "Saved" shows only once something on this guideline was changed, not on every visit, and
   // the line only under a note (UR-F).
   app.querySelector('.save-hint .sync-status').hidden = false;
@@ -348,7 +353,7 @@ export function refreshDetailFromState() {
   showSelectedStatus(entry.s || STATUS.INCOMPLETE);
   const notes = byId('notes-input');
   const isWriting = document.activeElement === notes;
-  if (notes && !(isWriting && isComposing) && notes.value !== (entry.n || '')) {
+  if (notes && !(isWriting && isComposing) && withoutNhi(notes.value) !== (entry.n || '')) {
     // Every letter is saved as it is typed, so what the state has includes them. The box is brought
     // up to date even with the cursor in it, or the next letter would undo the other phone's (T11).
     const { selectionStart, selectionEnd } = notes;
