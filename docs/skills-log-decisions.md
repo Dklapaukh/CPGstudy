@@ -466,3 +466,6 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   only), and "A: one month at a time", with arrows and the tapped day's entries under it (not every month in one scroll). Claude: dots are
   one colour, as types are never told apart by colour alone (SK-J); a search or a type takes the calendar back to the newest
   entry found; the view chosen lasts until the app is closed, as the filter does.
+- SK-CT (owner, 27 Dec 2026; feature 55): "add the option to accept a job entry without reading it (most of the time one person will do it for
+  both while they're together)". Adds to "Kim accepts first" and SK-BT: checking first is now a choice, and adding still confirms what they
+  supervised, which the card names. Claude: Check and add stays beside it; an unfinished entry in the form is left alone.

@@ -1096,6 +1096,19 @@ assert.deepEqual(
   'one per job, however often it is saved',
 );
 assert.deepEqual(await waiting(), [], 'taken once');
+// The job goes with it, so it can be accepted there, and whether accepting confirms supervising (NT-G).
+const withDoers = (doers) => ({ ...job('sup'), skills: [{ id: 'ecg', doers }] });
+for (const [entry, doers, isSupervising] of [
+  ['skill-log-s1', [[1, 0, 1, 1]], true], // the other person did it, supervised by the reader
+  ['skill-log-s2', [[0, 1, 1, 1]], false], // the reader did it, supervised
+  ['skill-log-s3', [[1, -1, 1, 1]], false],
+]) {
+  await as('huia', 'select share_job($1, $2, $3)', [ids.moa, entry, withDoers(doers)]);
+  const [notice] = (await db.query('select job, supervising from take_notices()')).rows;
+  const [offer] = await as('huia', 'select id from shared_jobs where entry_id = $1', [entry]);
+  assert.deepEqual(notice, { job: offer.id, supervising: isSupervising }, entry);
+  await as('huia', 'select unshare_job($1)', [entry]);
+}
 const [called] = (await db.query('select * from net.calls')).rows.slice(-1);
 assert.match(called.url, /functions\/v1\/job-notices$/);
 assert.equal(called.headers.apikey, 'the-key');

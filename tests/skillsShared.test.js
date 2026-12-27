@@ -406,3 +406,85 @@ test('no signal: an answer and an offer wait on the phone, and are sent once eac
   assert.equal(callsOf('share_job').length, offered + 1);
   assert.equal(callsOf('share_job').at(-1).person, 'user-kim');
 });
+
+/** A job from Dana with one ECG, as Alex's copy; `doers` as an entry keeps them (skillPeople.js). */
+const offerWith = (id, doers) => ({
+  id,
+  from_name: 'Dana',
+  body: {
+    v: 1,
+    shared: 2,
+    type: 'job',
+    at: Date.now() - 60_000,
+    savedAt: Date.now() - 60_000,
+    crew: 'offsider',
+    people: [{ id: 'user-dana', name: 'Dana', from: true }],
+    skills: [{ id: 'ecg', complication: '', doers }],
+    meds: [],
+    guidelines: [],
+  },
+});
+const DANA_DID_IT = [[1, -1, 1, 1]];
+const ALEX_SUPERVISED = [[1, 0, 1, 1]];
+
+test('a job can be added as it is, in one tap, leaving an unfinished entry alone (SK-CT)', async () => {
+  const { state } = await import('../src/state.js');
+  const { startDraft } = await import('../src/skillsLogState.js');
+  offers.splice(0, offers.length, offerWith('offer-tap', ALEX_SUPERVISED));
+  await readOffersAgain();
+  startDraft();
+  state.skillDraft.notes = 'half written';
+  const card = $('.skills-debrief-ask');
+  assert.match(card.textContent, /You’re down as supervising: 12-lead ECG/);
+  await tap(withText('.skills-debrief-ask button', 'Add to my log'), 60);
+  assert.equal($('.skills-log-form'), null, 'no form to go through');
+  assert.match($('.skills-message').textContent, /Dana’s job added to your log/);
+  assert.equal(state.skillDraft.notes, 'half written');
+  const kept = callsOf('keep_shared_job').at(-1);
+  assert.deepEqual([kept.job, kept.is_change], ['offer-tap', false]);
+  assert.ok(state.entries['skill-log-oofferta'] || state.entries['skill-log-ooffertap'], 'saved');
+  state.skillDraft = null;
+});
+
+test('jobs accepted on their notification are added as the app reads them (NT-G)', async () => {
+  const { state } = await import('../src/state.js');
+  const notes = new Map();
+  const accept = (job, isToldSupervising, at = Date.now()) =>
+    notes.set(`https://example.test/accepted-${job}`, { job, isToldSupervising, at });
+  dom.window.caches = globalThis.caches = {
+    has: async (name) => name === 'cpg-accepted https://example.test/',
+    open: async () => ({
+      keys: async () => [...notes.keys()],
+      match: async (key) => new Response(JSON.stringify(notes.get(key))),
+      delete: async (key) => notes.delete(key),
+    }),
+  };
+  offers.splice(
+    0,
+    offers.length,
+    offerWith('offer-plain', DANA_DID_IT),
+    offerWith('offer-untold', ALEX_SUPERVISED),
+    offerWith('offer-told', ALEX_SUPERVISED),
+  );
+  accept('offer-plain', false);
+  accept('offer-untold', false); // it came to say Alex supervised after the notification
+  accept('offer-told', true);
+  accept('someone-elses', false);
+  accept('long-ago', false, 0);
+  const before = callsOf('keep_shared_job').length;
+  await readOffersAgain();
+  await sleep(60);
+  const added = callsOf('keep_shared_job').slice(before);
+  assert.deepEqual(added.map(({ job }) => job).sort(), ['offer-plain', 'offer-told']);
+  assert.match($('.skills-message').textContent, /2 entries added to your log/);
+  assert.match($('.skills-debrief-ask').textContent, /You’re down as supervising/, 'still asked');
+  assert.deepEqual(
+    [...notes.values()].map(({ job }) => job),
+    ['someone-elses'],
+  );
+  await readOffersAgain();
+  assert.equal(callsOf('keep_shared_job').length, before + 2, 'added once');
+  assert.ok(state.isAccount);
+  delete globalThis.caches;
+  delete dom.window.caches;
+});

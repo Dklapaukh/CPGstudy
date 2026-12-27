@@ -264,6 +264,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   with a dot until Open or OK (SK-CH, `tests/skillsDebrief.test.js`). Once added, both people's later changes, notes and all, are put together when taken; private notes are never sent (SK-CO).
 - **Shift colours (SK-CL, `tests/manager.test.js`):** the manager page's Shift colours has Confirm, Not right and Take back. In Settings someone confirmed can confirm a
   colleague by their whole email (SK-CN, `tests/shiftColour.test.js`).
+- **Accepting a job in one tap (feature 55, `tests/skillsShared.test.js`, `tests/jobNotices.test.js`):** "Add to my log" on the Skills card adds it as it was logged, with
+  no form, leaving an unfinished entry alone. The same on an Android notification opens nothing; the job is in the log when the app next opens.
 - **Job notifications (feature 41, `tests/notices.test.js`):** a switch for each kind in Settings (NT-D); the reminder and they leave each other on;
   signing out takes the phone off and ends the browser's own, with no signal too (NT-E, `tests/signOutPush.test.js`). By hand: one arrives, and a tap opens Skills; a mentor's new debrief tells the mentee (NT-C).
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an

@@ -24,6 +24,7 @@
     "content/skills-log.js",
     "content/medicine-test-checks.js",
     "src/aboveKeyboard.js",
+    "src/acceptedJobs.js",
     "src/accountActions.js",
     "src/accountEvents.js",
     "src/downloadPage.js",

@@ -47,6 +47,7 @@ import { checkThisPhone } from './reminderState.js';
 import { checkNoticePhone } from './noticeState.js';
 import { syncDebriefs, debriefsNeedingPatient, lateDebriefs } from './debriefState.js';
 import { syncSharedJobs, waitingJobs, linkedChanges, declinedJobs } from './sharedJobsState.js';
+import { listenForAccepted } from './acceptedJobs.js';
 import { isSkillsShowing } from './views/skillsHomeView.js';
 import { setSkillsNews } from './views/tabBar.js';
 import {
@@ -108,6 +109,10 @@ function startApp() {
       if (isSkillsShowing()) syncSkillChecks(); // what a mentor confirmed meanwhile
       rereadMentoring(); // the other person's changes, while the space is showing (MS-Z)
     }
+  });
+  // A job accepted on its notification while the app is open (NT-G).
+  listenForAccepted(() => {
+    if (state.screen === SCREEN.TRACKER) syncSharedJobs(redrawAfterDebriefs, { isNow: true });
   });
   window.addEventListener('pagehide', keepDrafts);
   window.addEventListener('pagehide', keepRounds);

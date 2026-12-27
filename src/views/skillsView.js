@@ -287,7 +287,7 @@ function declinedHtml() {
 
 /**
  * Jobs someone logged with this person (owner, 21 Dec 2026: "Kim accepts first"): nothing is in
- * their log until they add it, which opens it in the form to check and add the patient details.
+ * their log until they add it: at once as it is (SK-CT), or in the form, to check and add the patient details.
  */
 function offersHtml() {
   return waitingJobs()
@@ -301,7 +301,8 @@ function offersHtml() {
         ${nounOf(record)} with you (${date}).</b>${summary ? ` ${escapeHtml(summary)}.` : ''} ${supervisedLine(peopleForForm(record).skills)}
         Add it to your log?</p><div
         class="skills-chips"><button class="skills-small-button" type="button"
-        data-action="skills-offer-open" ${data}>Check and add ›</button><button
+        data-action="skills-offer-add" ${data}>Add to my log</button><button
+        class="skills-small-button" type="button" data-action="skills-offer-open" ${data}>Check and add ›</button><button
         class="skills-small-button" type="button" data-action="skills-offer-decline" ${data}>Not
         mine</button></div></div>`;
     })

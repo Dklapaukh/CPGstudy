@@ -47,6 +47,8 @@ import {
   shareSavedJob,
   withdrawJob,
   openOffer,
+  addOffer,
+  addedInWords,
   declineOffer,
   openLinkedChange,
   leaveLinkedChange,
@@ -1120,6 +1122,12 @@ export const skillsClickActions = {
       goTo(SKILL_LOG_HASH, renderSkillForm);
       window.scrollTo(0, 0);
     }),
+  'skills-offer-add': changeTracker((button) => {
+    const added = addOffer(button.dataset.offer);
+    state.skillsMessage = added
+      ? addedInWords([added])
+      : 'That one needs a look first. Tap “Check and add”.';
+  }),
   'skills-offer-decline': changeTracker((button) => {
     declineOffer(button.dataset.offer);
   }),

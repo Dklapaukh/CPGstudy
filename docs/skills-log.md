@@ -246,7 +246,8 @@ deleting the entry, takes theirs back (`unshare_job`). When one can't be sent, "
 
 **They accept first** (owner): offers show on their Skills home ("Dana logged a job with you (20
 Dec). 12-lead ECG. Add it to your log?") with a dot on the Skills tab, read with the debriefs (at
-most every 15 seconds). "Check and add ›" opens it in the form to check and add their own patient
+most every 15 seconds). "Add to my log" adds it at once, just as it was logged (SK-CT; also on the notification,
+NT-G, `docs/notifications.md`). "Check and add ›" opens it in the form to check and add their own patient
 details; saving adds it. "Not mine" turns it down. An added copy is never offered on.
 
 **A job once added stays linked, one record both add to** (SK-BX, SK-CO; `src/linkedJobs.js` pure, `tests/linkedJobs.test.js`,

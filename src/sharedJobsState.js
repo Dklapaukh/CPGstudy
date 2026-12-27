@@ -5,7 +5,8 @@
  * turn down. Once added, a job stays linked: a change is offered to the other person, and a
  * supervisor's own entry confirms what they supervised (SK-BX, linkedJobs.js). Only for accounts; quiet when offline. The database keeps each offer in shared_jobs
  * (supabase/schema.sql), reached only through its functions.
- * Depends on state.js, supabaseData.js, sharedJobs.js, sharedOutbox.js, skillPeople.js, skillsLog.js, skillsLogState.js and constants.js.
+ * Depends on state.js, supabaseData.js, sharedJobs.js, sharedOutbox.js, skillPeople.js, skillsLog.js, skillsLogState.js,
+ * nhiCheck.js, acceptedJobs.js, logic.js and constants.js.
  */
 import { state } from './state.js';
 import { callDatabaseFunction, readAllRows, SignedOutError } from './supabaseData.js';
@@ -19,7 +20,7 @@ import {
   confirmedSkills,
   supervisedBy,
 } from './linkedJobs.js';
-import { peopleFrom, hasAccount } from './skillPeople.js';
+import { peopleFrom, hasAccount, peopleForForm, supervisedByYou } from './skillPeople.js';
 import { wasOffered } from './skillsLog.js';
 import {
   startDraft,
@@ -27,11 +28,17 @@ import {
   editableFromRecord,
   logEntries,
   skillName,
+  saveDraft,
+  lastSavedEntry,
+  tooLongText,
 } from './skillsLogState.js';
+import { findNhiIn } from './nhiCheck.js';
+import { acceptedJobs } from './acceptedJobs.js';
 import { isLocked } from './entryLock.js';
 import { putInOutbox, sendOutbox, isInOutbox, wasRefused } from './sharedOutbox.js';
 import { keepOnPhone, keptObject } from './phoneStorage.js';
-import { MESSAGES, SKILL_LOG_ENTRY_PREFIX, DECLINED_KEPT_KEY } from './constants.js';
+import { MESSAGES, SKILL_LOG_ENTRY_PREFIX, DECLINED_KEPT_KEY, ENTRY_TYPE } from './constants.js';
+import { plural } from './logic.js';
 
 // How much of an offer's id its entry's id keeps, under the database's 40 letters.
 const OFFER_ID_LETTERS = 24;
@@ -156,11 +163,12 @@ export const waitingJobs = () => (offers.account === state.trackerKey ? offers.l
 
 /**
  * Reads the jobs others offered this person, at most every 15 s, then calls `redraw` when the
- * list changed. Quiet when it fails.
+ * list changed. Quiet when it fails. `isNow` reads them however recent the last read. Those accepted on
+ * their notification are added to the log (NT-G).
  */
-export async function syncSharedJobs(redraw) {
+export async function syncSharedJobs(redraw, { isNow = false } = {}) {
   const me = state.trackerKey;
-  const recent = offers.account === me && Date.now() - offers.at < RESYNC_AFTER_MS;
+  const recent = !isNow && offers.account === me && Date.now() - offers.at < RESYNC_AFTER_MS;
   if (!state.isAccount) return;
   const sending = sendOutbox(me); // whatever waits goes at every chance, however recent the read
   if (offers.reading || recent) return;
@@ -186,7 +194,8 @@ export async function syncSharedJobs(redraw) {
     .filter((offer) => offer.record && !isInOutbox(me, answerKey(offer.id)));
   const changed = JSON.stringify(list) !== JSON.stringify(waitingJobs());
   offers = { account: me, list, at: Date.now(), reading: false };
-  if (changed || isDeclinedNew || isLinksNew) redraw();
+  const isAdded = await addAccepted(me);
+  if (isAdded || changed || isDeclinedNew || isLinksNew) redraw();
 }
 
 /* ---------- Your jobs someone said were not theirs (SK-BR) ---------- */
@@ -260,6 +269,65 @@ export function openOffer(id) {
   }
   Object.assign(state.skillDraft, { sharedJobId: id, offerId: id, offeredRecord: offer.record });
   return true;
+}
+
+/**
+ * Adds an offered job to the log just as it was logged, without opening the form (SK-CT); an entry open in
+ * the form is left as it is. Returns { name (who logged it), isJob, missed (guidelines Learn next had no
+ * room for) }, or null when the form is needed: it is gone, too long, or has an NHI number (feature 53).
+ */
+export function addOffer(id) {
+  const offer = waitingJobs().find((candidate) => candidate.id === id);
+  if (!offer || findNhiIn(offer.record)) return null;
+  const openDraft = state.skillDraft;
+  let missed;
+  try {
+    openOffer(id);
+    if (tooLongText(state.skillDraft)) return null;
+    missed = saveDraft();
+  } finally {
+    state.skillDraft = openDraft;
+  }
+  shareSavedJob(lastSavedEntry());
+  return { name: offer.fromName || 'Someone', isJob: offer.record.type === ENTRY_TYPE.JOB, missed };
+}
+
+/** What the Skills home says once jobs are added this way: `added` is a list of addOffer's answers. */
+export function addedInWords(added) {
+  const [first] = added;
+  const what =
+    added.length > 1
+      ? `${added.length} entries added to your log.`
+      : `${first.name}’s ${first.isJob ? 'job' : 'simulation'} added to your log.`;
+  const missed = added.reduce((total, one) => total + one.missed, 0);
+  return [
+    what,
+    added.some(({ isJob }) => isJob) && 'Open it below to add your patient details.',
+    missed && `Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/**
+ * Adds the jobs accepted on their notification (NT-G); resolves whether any were. One that can't be added
+ * as it is stays on the Skills home to check, as does one that has since come to say this person
+ * supervised, which the notification did not tell them.
+ */
+async function addAccepted(me) {
+  const accepted = await acceptedJobs();
+  if (state.trackerKey !== me) return false;
+  const added = accepted
+    .map(({ job, isToldSupervising, forget }) => {
+      const offer = waitingJobs().find(({ id }) => id === job);
+      if (!offer) return null; // for another account, or answered already: forgotten in time
+      forget();
+      const isSupervising = supervisedByYou(peopleForForm(offer.record).skills).length > 0;
+      return isSupervising && !isToldSupervising ? null : addOffer(job);
+    })
+    .filter(Boolean);
+  if (added.length) state.skillsMessage = addedInWords(added);
+  return added.length > 0;
 }
 
 /** "Not mine": says so to whoever offered it. */

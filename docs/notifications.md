@@ -20,6 +20,13 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
 
 - **A shift colour to confirm** (SK-CL) goes to the owner and the person's managers, on any phone with some kind on; it has no switch.
 
+- **Accept without opening the app** (NT-G): a job or simulation shared with you has **Add to my log** on the notification itself. The
+  service worker isn't signed in, so it notes the job's id in a cache of its own (`src/acceptedJobs.js`), and the app adds it just as it
+  was logged (`addOffer` in `src/sharedJobsState.js`): at once when it is open, otherwise the next time it opens with signal, so the other
+  person sees "Confirmed" only then. Skills then says what was added. If it says you supervised, the notification says
+  "You’re down as supervising. Adding it confirms that."; a job that came to say so only afterwards stays on Skills to check, as does one
+  too long to save or with an NHI number. Android and computers; iPhones show no buttons, and a tap opens Skills as before.
+
 ## In Supabase
 
 - `notice_phones`: the phones, one row each, changed only by `set_notice_phone` (a phone someone else used
@@ -28,6 +35,8 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
 - Triggers on `shared_jobs` (a new offer, "Not mine") and `mentoring_items` (a mentee's debrief, new or changed
   after it was confirmed; a mentor's new one) put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
   stops the save. At most 30 an hour come from one person, and 10 about their shift colour, counted apart (NT-F, `private.notice_sends`); past that the app still shows a dot.
+- A `push_notices` row for a shared job holds its id (`job`) and whether it says the reader supervised (`supervising`,
+  `private.says_you_supervised`); a sender or database from before NT-G leaves them out, and the notification has no button.
 - `reset_password` forgets the account's phones, for these and the reminder, and a sign-in that has been ended can't register one. Changing
   your own password forgets the other phones (`forgetOtherPhones`).
 - **The sender** is the Edge Function `job-notices` (`supabase/functions/job-notices/`; deployed with
@@ -51,3 +60,6 @@ Tests: `tests/notices.test.js`, `tests/signOutPush.test.js`, `tests/jobNotices.t
   the browser's subscription itself ends, which needs no signal, and comes back at the next sign-in.
 - NT-F (owner, 26 Dec 2026): "an hourly limit on notifications per sender" and "a 5-second limit". Claude: 30 an hour, enough for a shift's
   jobs with three others written up at once.
+- NT-G (owner, 27 Dec 2026; feature 55): "the option to accept it from notifications without opening the app the way I can mark messages as
+  read". For jobs they are down as supervising, from four options: "Say so on the notification" (not the same words for every job, a button only on
+  jobs they didn't supervise, or always checking supervised jobs). Claude: it reaches the log when the app next opens, as only the app is signed in; debriefs have no button.

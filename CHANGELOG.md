@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-27: A job shared with you can be added in one tap, on Skills or on an Android notification without opening the app (feature 55,
+  SK-CT, NT-G, `docs/notifications.md`). Needs a database change and the `job-notices` sender deployed again.
 - 2026-12-27: Skill tracker, All entries: a List with a heading for each day, or a Calendar of one month whose days open below it
   (SK-CS, `docs/skills-log.md`).
 - 2026-12-27: Log a job and Add a debrief open from the app's icon on Android; mentors get a set-up card; Our debrief structure is a card,

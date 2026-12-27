@@ -11,6 +11,11 @@ const GONE_STATUSES = [404, 410];
 const TRIES = 2;
 const AT_ONCE = 20; // phones sent to side by side
 
+// The kinds that can be accepted from the notification itself (NT-G).
+const ACCEPTABLE_KINDS = ['job', 'simulation'];
+const SUPERVISING_BODY =
+  'You’re down as supervising. Adding it confirms that. Tap to check it first.';
+
 // The words by kind: who, never what the job was, as a phone shows them while locked.
 const WORDS = {
   job: (name) => [`${name} logged a job with you`, 'Tap to check it and add it to your log.'],
@@ -31,12 +36,18 @@ const WORDS = {
 
 /**
  * What a phone shows for a notification: { title, body }, with the `page` a tap opens when it is not
- * Skills, or null for a kind not known here.
+ * Skills, or null for a kind not known here. A job to add also has its id (`job`), so the phone can offer
+ * to accept it there, and `supervising` when the words said that accepting confirms supervising (NT-G).
  */
-export function noticeWords({ kind, from_name: name }) {
+export function noticeWords({ kind, from_name: name, job, supervising }) {
   const words = WORDS[kind];
   if (!words) return null;
   const [title, body, page] = words(name || 'Someone');
+  if (job && ACCEPTABLE_KINDS.includes(kind)) {
+    return supervising
+      ? { title, body: SUPERVISING_BODY, job, supervising: true }
+      : { title, body, job };
+  }
   return { title, body, ...(page ? { page } : {}) };
 }
 

@@ -111,6 +111,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 52   | The owner's weekly private backup of the database, and putting one back | `backups` | In use: the owner's first copy is made (27 Dec 2026) |
 | 53   | No NHI numbers: text with one is never saved or sent, and the database refuses it | `nhi-block` | On `dev` |
 | 54   | Quicker debriefs: Log a job and Add a debrief on the app icon's own menu, a set-up card for mentors, and controls that look like buttons | `skills-log` (SK-CR), `mentoring` (MS-AN) | On `dev` |
+| 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | On `dev` |
 
 ### 8.2 Decisions
 
@@ -171,7 +172,7 @@ Later, no answer needed yet:
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 82.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 84.
 
 **Due now**
 
@@ -196,6 +197,11 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **82.** All entries' two views (SK-CS), on the preview, https://preview.uptoscratch.org.nz. Skills › All entries: (a) List has a heading for each day.
     (b) Calendar: tap a day with dots and its entries show below; the arrows change the month. Open an entry and go Back: the calendar is
     where you left it. Then tell Claude "release", or what to change.
+- **83.** Accepting a job in one tap (feature 55). First, in a chat, stay on the screen and approve Claude's change to the **test** database
+    (`supabase/changes/2026-12-27-3-accept-notice.sql`) and its new `job-notices` sender. Then on the preview, https://preview.uptoscratch.org.nz, with your
+    two accounts: (a) Test logs a job with Test1. Test1 opens Skills and taps "Add to my log": it is in the log, with no form. (b) Close the app on Test1's
+    Android phone. Test logs another, supervised by Test1. The notification says Test1 is down as supervising; tap "Add to my log" on it: the app
+    stays closed. (c) Open the app on that phone: the job is in the log, and Test then sees "Confirmed by Test1 ✓". Then tell Claude "release", or what to change.
 
 **Your checks on the live app**
 
@@ -381,6 +387,7 @@ Built, on `dev` (SK-CQ, `docs/skills-log.md`), waiting for the owner on the prev
 `supabase/changes/2026-12-27-1-entry-lock.sql` (a test fails unless all three agree); (2) with the owner's yes, run that change file on
 the live database; (3) merge into `main`. The preview uses 10 am on 27 Dec 2026, so its older entries are locked already.
 Feature 53 goes with it: in step 2, also with the owner's yes, run `supabase/changes/2026-12-27-2-no-nhi.sql` after the entry lock's file.
+Feature 55 too: in step 2, also with the owner's yes, run `supabase/changes/2026-12-27-3-accept-notice.sql` last, then deploy `job-notices` (verify_jwt off) there.
 
 ## 10. Style guide: how all code is written
 
@@ -449,6 +456,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   database change is on the test database only.
 - Quicker debriefs (feature 54): on `dev`, waiting for the owner on the preview (8.4 item 81). No database change.
 - All entries as a list by day or a calendar (SK-CS): on `dev`, waiting for the owner on the preview (8.4 item 82). No database change.
+- Accepting a job in one tap (feature 55): on `dev`. The Skills button works on the preview; the notification's waits for its change to the
+  test database and the new sender there, which need the owner's approval (8.4 item 83).
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 
