@@ -166,22 +166,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **52.** The address (uptoscratch.org.nz, 24 Dec 2026). Supabase's Site URL and Google's Branding page are done (26 Dec 2026).
-    Google would not let the old GitHub address be deleted from Authorised domains; it is harmless and can stay.
-    **Left:** make the repo private (HO-F; the owner plans 27 Dec 2026): GitHub › CPGstudy ›
-    Settings › General › Danger Zone › Change repository visibility › Change to private. The regular user has opened the old
-    app, and nothing is left to copy from it (owner, 26 Dec 2026).
-- **58.** Sign-up emails (F7); Resend is Claude's pick (free up to 100 emails a day). **Leave "Confirm
-    email" off until Claude has tested it with you:** new people could not get in if the emails did not arrive.
-    (a) resend.com: make a free account. Domains › Add domain `uptoscratch.org.nz` › Sign in to Cloudflare › Authorize; wait
-    for "Verified". (b) API Keys › Create API key: name `Supabase`, "Sending access", that domain; copy it. Never paste it in a
-    chat. (c) Supabase › cpg-study-app › Authentication › Emails › SMTP Settings: turn on custom SMTP; sender
-    `no-reply@uptoscratch.org.nz`, name `Up to Scratch`; host `smtp.resend.com`, port `465`, username `resend`, password the
-    key; Save. (d) Same page, Templates › Confirm signup: subject `Your Up to Scratch code`; body
-    `<p>Your code is <b>{{ .Token }}</b>. Type it in the app to finish making your account.</p>`; Save.
-    Then tell Claude "emails ready": Claude adds Resend to the privacy page and tests a sign-up with you with "Confirm email"
-    on. If the code arrives it stays on for good; if not, it goes off again. **Do this before inviting anyone else** (8.9).
-
 - **74.** The employer's agreement on patient details (8.9): ask your manager or privacy officer, in writing, whether staff may
     log jobs in the app (no names or NHI numbers; age band, sex and complaint stay on the phone). Tell Claude what they say.
 - **75.** A data leak plan (8.9): who you tell, how and how fast if data gets out. Say "write the data leak plan" in a new chat and
@@ -325,7 +309,6 @@ screens once chosen (8.3). No moving part in regular lists (DD-P).
 Done and released; the record (reviews R, tests T, findings F) is `docs/release-checks.md`. Still open:
 
 - The owner's tests with a small group (T5, T7 to T9): 8.4 item 62.
-- Emails are not checked until sign-up emails are on (F7): 8.4 item 58.
 - Database backups (F4): 8.9.
 - The rest of the code tidy-up (F28): 8.5 item 4.
 - Two small faults (T11): typing in Mentoring is lost if the sign-in itself ends; the second phone of a deleted account
@@ -359,7 +342,6 @@ The owner's decisions (26 Dec 2026):
 
 Still open, each for a later chat unless it says otherwise:
 
-- Confirm emails before inviting more people: 8.4 item 58. Until then someone could sign up with a colleague's email and be confirmed onto their shift.
 - The guideline reminder's sender has no time limit or list of known push services either; it sends no words.
 - No fault reporting: an error on someone's phone reaches nobody unless they say so.
 - No automatic code security scan: only `npm audit` (packages) and GitHub's secret scanning run.
@@ -446,10 +428,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 
 - The owner confirms each person's shift colour on the manager page.
 - Locking entries after 24 hours (feature 51, 8.10), in a new chat.
-- 8.4 item 52: the repo private (planned 27 Dec 2026).
-- Sign-up emails (8.4 item 58; planned 27 Dec 2026), before sharing widely. The release was a quiet one: only the regular user
-  is told until "Confirm email" (SEC-B) and database backups are sorted (GA-D). Then try Microsoft
-  sign-in again (SB-Q).
+- The release was a quiet one: only the regular user is told until database backups are sorted (GA-D; sign-up emails and
+  "Confirm email" are on since 27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 
 **Later, or waiting** (numbers kept).
 

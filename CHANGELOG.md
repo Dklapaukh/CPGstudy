@@ -3,6 +3,11 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## 2026-12-27 (straight to `main`: the privacy page only, with the owner's yes)
+
+- 2026-12-27: Privacy page: Resend sends the code that checks a new account's email, and keeps it in the United States for about a month (F7).
+- 2026-12-27: Notes: sign-up emails and "Confirm email" are on and tested; the repository stays public (HO-H).
+
 ## Release 2026-12-26, third (shared records, private notes, shift colours, the log form's cards, compact Settings)
 
 - 2026-12-26: Log form: a button left over on its own row, such as + Private note, fills the row (SK-CP).

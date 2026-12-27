@@ -44,11 +44,11 @@ them out of search results. Sign-in and row level security (RLS) in Supabase are
 
 ## Keeping the accounts locked
 
-MFA (a second step at sign-in, from an authenticator app or passkey) is on for GitHub, Google and Supabase:
+MFA (a second step at sign-in, from an authenticator app or passkey) is on for GitHub, Google, Supabase and Cloudflare:
 whoever gets into GitHub can change the app on every phone, and whoever gets into Supabase can read
 everyone's progress. Keep each site's recovery codes somewhere safe that is not your phone; they are the only
-way in if you lose it. `main` cannot be deleted or force-pushed ("protect main" ruleset); GitHub's free plan
-drops that once the repo is private. The click-by-click steps are in this file's git history (before 25 Dec 2026).
+way in if you lose it. `main` cannot be deleted or force-pushed ("protect main" ruleset); the repo
+stays public (HO-H), which keeps that rule on GitHub's free plan. The click-by-click steps are in this file's git history (before 25 Dec 2026).
 
 ## Content Security Policy
 
@@ -79,7 +79,7 @@ the policy in every page, or the browser blocks it.
 - **Account pre-takeover** (review, 6 Dec 2026, SEC-B). With "Confirm email" off, someone can
   make an email and password account under another person's address. If that person later signs
   in with Google, Supabase joins the two accounts and the first password still works, so the
-  stranger can read and change their progress. Ends when "Confirm email" is on (F7, built; plan 8.4 item 58). To see accounts
+  stranger can read and change their progress. "Confirm email" is on since 27 Dec 2026 (F7). To see accounts
   with more than one way in, run in Supabase > SQL Editor:
   `select u.email, array_agg(i.provider) from auth.users u join auth.identities i on i.user_id = u.id group by u.id having count(*) > 1;`
 
