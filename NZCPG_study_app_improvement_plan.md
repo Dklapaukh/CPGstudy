@@ -193,6 +193,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     Log a job and Add a debrief show. Drag each onto the Home Screen, then tap it: its form opens. (b) As a mentor, open Mentoring: "Set up your
     space with …" shows. Tap each row, then "Skip for now": it stays away. (c) Mentoring › Debriefs: "Our debrief structure" is a card; tap it, change a
     heading, Save. (d) Change, Delete, Open and Add a check-in are outlined buttons. Then tell Claude "release", or what to change.
+- **82.** All entries' two views (SK-CS), on the preview, https://preview.uptoscratch.org.nz. Skills › All entries: (a) List has a heading for each day.
+    (b) Calendar: tap a day with dots and its entries show below; the arrows change the month. Open an entry and go Back: the calendar is
+    where you left it. Then tell Claude "release", or what to change.
 
 **Your checks on the live app**
 
@@ -445,6 +448,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - No NHI numbers (feature 53): the same, on `dev` and waiting for the owner on the preview (8.4 item 80), released with 51 (8.10). Its
   database change is on the test database only.
 - Quicker debriefs (feature 54): on `dev`, waiting for the owner on the preview (8.4 item 81). No database change.
+- All entries as a list by day or a calendar (SK-CS): on `dev`, waiting for the owner on the preview (8.4 item 82). No database change.
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 

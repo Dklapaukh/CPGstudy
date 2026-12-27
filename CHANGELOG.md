@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-27: Skill tracker, All entries: a List with a heading for each day, or a Calendar of one month whose days open below it
+  (SK-CS, `docs/skills-log.md`).
 - 2026-12-27: Log a job and Add a debrief open from the app's icon on Android; mentors get a set-up card; Our debrief structure is a card,
   and Mentoring's plain-text controls and Download my data are outlined buttons (feature 54, SK-CR, MS-AN).
 - 2026-12-27: An NHI number typed in any note stops the save until it is taken out, and is never kept in a half-written form; the

@@ -3,19 +3,13 @@
  * (like Duolingo): the skill most worth practising next, the last three jobs, the table of what
  * was used (SK-BF, practiceTableView.js), then a short menu of rows that each open a page. Drawn from the state and the log entries.
  * Depends on state.js, logic.js, skillsLogState.js, skillsView.js, skillsExtrasView.js,
- * skillsQuotesView.js, practiceTableView.js and constants.js.
+ * skillsEntriesView.js, skillsQuotesView.js, practiceTableView.js and constants.js.
  */
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { dueNow, patientCount } from '../skillsLogState.js';
-import {
-  nudgesHtml,
-  nudgeRowHtml,
-  filterHtml,
-  entriesHtml,
-  entrySearchHtml,
-  entryRowHtml,
-} from './skillsView.js';
+import { nudgesHtml, nudgeRowHtml, entryRowHtml } from './skillsView.js';
+import { entriesPageHtml } from './skillsEntriesView.js';
 import { quotesPageHtml, quotesSummary } from './skillsQuotesView.js';
 import { statsHtml, targetsPageHtml, targetsSetText } from './skillsExtrasView.js';
 import { practiceTableHtml, itemOf, itemPageHtml } from './practiceTableView.js';
@@ -28,7 +22,7 @@ const PAGES = {
   refresh: { title: 'Worth a refresh', body: (entries, activity) => nudgesHtml(activity) },
   entries: {
     title: 'All entries',
-    body: (entries) => `${entrySearchHtml()}${filterHtml()}${entriesHtml(entries)}`,
+    body: (entries) => entriesPageHtml(entries),
   },
   quotes: { title: 'Memorable quotes', body: (entries) => quotesPageHtml(entries) },
   targets: { title: 'Skills to keep up', body: () => targetsPageHtml() },

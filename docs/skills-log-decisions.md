@@ -461,3 +461,8 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   Home Screen widget, but on Android its icon can have shortcuts, each of which can be dragged out as an icon of its own; an iPhone has
   neither. Claude: Log a job carries on with an unfinished entry, as + Log does; Add a debrief goes straight to the form with one person
   linked, and stops at Debriefs with several, so a debrief never goes to the wrong person.
+- SK-CS (owner, 27 Dec 2026): "two views for the all entries section": "chronological order as it is now but can we add line breaks between
+  days", and "a calendar view split by month". From pictures, "A: a heading for each day", with the date dropped from each row (not a gap
+  only), and "A: one month at a time", with arrows and the tapped day's entries under it (not every month in one scroll). Claude: dots are
+  one colour, as types are never told apart by colour alone (SK-J); a search or a type takes the calendar back to the newest
+  entry found; the view chosen lasts until the app is closed, as the filter does.

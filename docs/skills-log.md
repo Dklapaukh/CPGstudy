@@ -171,7 +171,11 @@ Each menu row opens a page with its own address, so Back returns here:
   once first logged 6 months ago, longest first, each with "Log practice" (a Simulation entry with
   that skill). Periods in `content/skills-log.js` (SK-N).
 - **All entries** (`#skills/entries`): a search by skill, medicine or person (every word must match),
-  type chips, newest first; tapping one opens it to edit or delete, or to read once it is locked.
+  a type filter, then List or Calendar (SK-CS, `src/entryDays.js` pure, `src/views/skillsEntriesView.js`). The list is newest
+  first with a heading for each day, and stops after the day that reaches ten until "Show all". The calendar shows one
+  month from Monday, a dot for each entry of a day (over four, a number, "×6"), today underlined; tapping a day lists its
+  entries below. It opens on the newest entry found, and its arrows go from the oldest entry's month to this one.
+  Tapping an entry opens it to edit or delete, or to read once it is locked.
 - **Your numbers** (`#skills/stats`, SK-AA): 3 months, 12 months or All; entries per month for the
   last six months; each skill attempted on a job or a manikin (not witnessed, not talked through)
   with times, successful and first-attempt success.

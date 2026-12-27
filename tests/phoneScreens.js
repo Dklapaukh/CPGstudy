@@ -80,6 +80,40 @@ async function walkLogForm(page, look) {
   await look('Log form: filled in');
 }
 
+/** All entries with a few logged: its list, then its calendar (SK-CS). The demo's log starts empty. */
+async function walkEntries(page, look) {
+  await page.evaluate(async () => {
+    const { state } = await import('/src/state.js');
+    const log = await import('/src/skillsLog.js');
+    const { SKILL_LOG_ENTRY_PREFIX, SKILL_LOG_VERSION } = await import('/src/constants.js');
+    const DAY = 24 * 60 * 60 * 1000;
+    const TYPES = ['job', 'job', 'sim', 'scenario'];
+    // Three busy days: one entry, four (a dot each), then six (a number).
+    [1, 4, 6].forEach((count, index) => {
+      for (let one = 0; one < count; one += 1) {
+        const at = Date.now() - index * 3 * DAY;
+        const note = JSON.stringify({
+          v: SKILL_LOG_VERSION,
+          type: TYPES[one % TYPES.length],
+          at,
+          savedAt: at,
+          skills: [{ id: 'io', level: 'done' }],
+          meds: [],
+          guidelines: [],
+          people: [],
+        });
+        state.entries[`${SKILL_LOG_ENTRY_PREFIX}walk-${index}-${one}`] = { s: '', n: note, t: at };
+      }
+    });
+    if (!log.logEntriesFrom(state.entries).length)
+      throw new Error('the walk’s entries were not read');
+  });
+  await openScreen(page, 'skills/entries', '.skills-days .skills-entry');
+  await look('All entries: list');
+  await press(page, '[data-action="skills-entries-view"][data-view="calendar"]');
+  await look('All entries: calendar');
+}
+
 /** The Medicines quiz answered by moving: a question before and after, then back to tapping. */
 async function walkMoving(page, look) {
   const { hash, start, steps, end } = medicinesQuiz;
@@ -113,6 +147,7 @@ export async function walkTheApp(page, look) {
   await press(page, FINISH_SCENARIO);
   await lookWhenStill('Finish scenario form');
   await walkLogForm(page, lookWhenStill);
+  await walkEntries(page, lookWhenStill);
   await walkMoving(page, lookWhenStill);
   for (const activity of ACTIVITIES) await walkActivity(page, activity, lookWhenStill);
 }

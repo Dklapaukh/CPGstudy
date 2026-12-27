@@ -16,7 +16,7 @@ import {
 import { ROUND_KINDS } from './roundKinds.js';
 import { clearPatients } from './skillsLogState.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
-import { skillsClickActions, skillsInput, skillsChange } from './skillsEvents.js';
+import { skillsClickActions, skillsInput, skillsChange, openNewestMonth } from './skillsEvents.js';
 import { closeForm, formPulledDown } from './leaveForm.js';
 import { startSheetDrag } from './views/sheetDrag.js';
 import {
@@ -589,7 +589,10 @@ const PICKER_SCREENS = {
   'skills-guideline': renderSkillForm,
   'skills-learn': renderSkillForm,
   'skills-person': renderSkillForm,
-  'skills-entries': renderSkills,
+  'skills-entries': () => {
+    openNewestMonth();
+    renderSkills();
+  },
   'skills-practice': renderSkills,
 };
 

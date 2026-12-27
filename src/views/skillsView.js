@@ -9,14 +9,7 @@ import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { guidelines, guidelineById } from '../guidelines.js';
 import { isCheckConfirmed } from '../skillChecks.js';
-import {
-  skillActivity,
-  timeAgo,
-  isNoteOpen,
-  canCloseNote,
-  matchingEntries,
-  wasOffered,
-} from '../skillsLog.js';
+import { skillActivity, timeAgo, isNoteOpen, canCloseNote, wasOffered } from '../skillsLog.js';
 import {
   ME,
   PART,
@@ -76,7 +69,6 @@ import {
   STATUS_CODES,
   OUTCOMES,
   SIMULATION_SETTINGS,
-  ENTRIES_SHOWN,
   SKILL_LOG_HASH,
   SKILLS_HASH,
   SETTINGS_HASH,
@@ -87,7 +79,7 @@ import {
 } from '../constants.js';
 
 const app = document.getElementById('app');
-const TYPES = [ENTRY_TYPE.JOB, ENTRY_TYPE.SIMULATION, ENTRY_TYPE.SCENARIO];
+export const TYPES = [ENTRY_TYPE.JOB, ENTRY_TYPE.SIMULATION, ENTRY_TYPE.SCENARIO];
 const DAY_MONTH = { day: 'numeric', month: 'short' };
 
 // One icon per entry type, so a count is never told apart by colour alone (SK-J, rule 16).
@@ -152,20 +144,6 @@ export function nudgesHtml(activity) {
       .join('')}</ul></section>`;
 }
 
-/** The filter: every type, or one at a time (SK-J), as a sliding bar. */
-export function filterHtml() {
-  const types = ['', ...TYPES];
-  const segments = types.map((type) =>
-    segmentHtml(
-      type ? ENTRY_TYPE_NAMES[type].filter : 'All',
-      state.skillsFilter === type,
-      'skills-filter',
-      `data-type="${type}"`,
-    ),
-  );
-  return segmentBarHtml('Show', segments.join(''), types.length, types.indexOf(state.skillsFilter));
-}
-
 /** When a skill or guideline was last met, as two table cells' words: the date and how long ago. */
 export function whenCellHtml(time) {
   if (!time)
@@ -180,27 +158,11 @@ export function whenCellHtml(time) {
 }
 
 /** The names of the others on an entry: its people, or a debrief's other person. */
-const namesOnEntry = (entry) =>
+export const namesOnEntry = (entry) =>
   entry.debrief ? [debriefPartnerName(entry)] : entry.people.map((person) => person.name);
 
-/** What an entry is found by (SK-AW): its skills, medicines and people. */
-const searchedNames = (entry) => [
-  ...entry.skills.map(skillName),
-  ...entry.meds.map((medicine) => medicine.medicine),
-  ...namesOnEntry(entry),
-];
-
-/** The search box above the entries. */
-export function entrySearchHtml() {
-  const search = state.pickerSearch['skills-entries'] || '';
-  return `<input class="text-input picker-search" id="skills-entries-search" type="search"
-    autocomplete="off" data-picker="skills-entries" value="${escapeHtml(search)}"
-    aria-label="Search entries by skill or person" placeholder="Search by skill or person">`;
-}
-
-/** One saved entry in the list: date, type and what was logged; tapping opens it. */
-export function entryRowHtml(entry) {
-  const date = new Date(entry.at).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
+/** One saved entry in a list: `title`, what was logged and who with; tapping opens it. */
+function entryButtonHtml(entry, title) {
   const logged = entry.skills
     .map(skillName)
     .concat(entry.meds.map((medicine) => medicine.medicine));
@@ -223,27 +185,18 @@ export function entryRowHtml(entry) {
   return `<li><button class="skills-entry" type="button" data-action="skills-edit"
     data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
       TYPE_ICONS[entry.type]
-    }</span><span><b>${date} · ${ENTRY_TYPE_NAMES[entry.type].tab}</b><small>${escapeHtml(
+    }</span><span><b>${title}</b><small>${escapeHtml(
       logged.join(', ') || nothingDone,
     )}</small>${people}${check}</span><span aria-hidden="true">›</span></button></li>`;
 }
 
-/** "Your entries" that match the search and type: newest first, ENTRIES_SHOWN until "Show all". */
-export function entriesHtml(entries) {
-  const search = state.pickerSearch['skills-entries'] || '';
-  const ofType = matchingEntries(entries, search, searchedNames).filter(
-    (entry) => !state.skillsFilter || entry.type === state.skillsFilter,
-  );
-  if (!ofType.length) return '<p class="skills-note">No entries match.</p>';
-  const shown = state.skillsShowAll ? ofType : ofType.slice(0, ENTRIES_SHOWN);
-  const more =
-    shown.length < ofType.length
-      ? `<button class="skills-small-button" type="button" data-action="skills-entries-all">Show all ${ofType.length}</button>`
-      : '';
-  return `<section class="skills-block" aria-labelledby="skills-entries-title"><h2 class="skills-label"
-    id="skills-entries-title">Your entries</h2><ul class="skills-list">${shown
-      .map(entryRowHtml)
-      .join('')}</ul>${more}</section>`;
+/** An entry's row under its day's heading, with its type only (SK-CS). */
+export const entryOnDayHtml = (entry) => entryButtonHtml(entry, ENTRY_TYPE_NAMES[entry.type].tab);
+
+/** An entry's row in any other list: its date, then its type. */
+export function entryRowHtml(entry) {
+  const date = new Date(entry.at).toLocaleDateString('en-NZ', DAY_MONTH);
+  return entryButtonHtml(entry, `${date} · ${ENTRY_TYPE_NAMES[entry.type].tab}`);
 }
 
 /** The first visit: what the tab is for, and the button to start. */

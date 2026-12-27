@@ -671,6 +671,7 @@ export const SHARED_OUTBOX_KEY = `${KEY_PREFIX}cpg-shared-outbox-v1`;
 export const SECOND_TAP_MS = 350;
 export const SECOND_TAP_DISTANCE = 30;
 export const REPEATED_TAP_ACTIONS = [
+  'skills-entries-month',
   'skills-attempts',
   'draw-up-less',
   'draw-up-more',
@@ -753,8 +754,11 @@ export const MAX_ENTRY_QUOTES = 5;
 // Choosing skills or medicines shows this many favourites once this many jobs are logged (SK-AY).
 export const FAVOURITES_SHOWN = 3;
 export const FAVOURITES_AFTER_JOBS = 5;
-// The Skills home lists this many entries before "Show all".
+// A list of entries shows this many before "Show all" (All entries ends with a whole day).
 export const ENTRIES_SHOWN = 10;
+// All entries: its two views, and the most dots a calendar day has before a number (SK-CS).
+export const ENTRIES_VIEW = { LIST: 'list', CALENDAR: 'calendar' };
+export const MAX_DAY_DOTS = 4;
 export const AVERAGE_MONTH_MS = 30.44 * 24 * 60 * 60 * 1000;
 // How a skill was done (SK-W): learner-rated. Since 21 Dec 2026 (owner) a skill supervised counts
 // as done on a patient; one witnessed (stored as 'observed') counts as practice, marked witnessed.

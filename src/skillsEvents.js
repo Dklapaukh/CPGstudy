@@ -338,6 +338,12 @@ const changeTable = (change) => (element) => {
   slideControls(before);
 };
 
+/** All entries' calendar goes back to the newest entry found, so a search or a type never leaves it on an empty month. */
+export function openNewestMonth() {
+  state.entriesMonth = '';
+  state.entriesDay = '';
+}
+
 /**
  * "+ Log" or "Log practice": a new entry of the button's type (a Job by default), with its skill
  * already chosen. An unfinished entry is kept instead when the plain "+ Log" is tapped.
@@ -1074,6 +1080,18 @@ export const skillsClickActions = {
   }),
   'skills-filter': changeTable((button) => {
     state.skillsFilter = button.dataset.type;
+    openNewestMonth();
+  }),
+  // All entries (SK-CS): list or calendar, and the calendar's month and day.
+  'skills-entries-view': changeTable((button) => {
+    state.entriesView = button.dataset.view;
+  }),
+  'skills-entries-month': changeTable((button) => {
+    state.entriesMonth = button.dataset.month;
+    state.entriesDay = '';
+  }),
+  'skills-entries-day': changeTable((button) => {
+    state.entriesDay = button.dataset.day;
   }),
   'skills-entries-all': changeTracker(() => {
     state.skillsShowAll = true;

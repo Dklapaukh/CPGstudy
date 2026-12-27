@@ -118,6 +118,10 @@ export const state = {
   entryProblem: '',
   skillsFilter: '',
   skillsShowAll: false,
+  // All entries (SK-CS): its view, and the calendar's month and day ('' the newest with an entry).
+  entriesView: 'list',
+  entriesMonth: '',
+  entriesDay: '',
   skillsPage: '', // the page of the Skills tab shown, from its address ('' the home)
   skillsMessage: '',
   savedEntry: null, // what the "Entry saved" screen shows (SK-BV, skillsEvents.js, showSaved)
