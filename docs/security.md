@@ -38,10 +38,10 @@ them out of search results. Sign-in and row level security (RLS) in Supabase are
 
 - [ ] Staff details are personal information under the NZ Privacy Act 2020: collect only what
       is needed, and agree with the service what goes in.
-- [ ] Backups: a weekly private copy, locked with the owner's passphrase (27 Dec 2026, `docs/backups.md`). A restore was
-      practised on the test database (27 Dec 2026); ticked once the first copy is made (plan 8.4 item 79).
+- [x] Backups: a weekly private copy, locked with the owner's passphrase (`docs/backups.md`). Restore practised and first
+      copy made (27 Dec 2026).
 - [ ] The employer's agreement on patient details (plan 8.4 item 74).
-- [ ] Know who to tell, and how, if data gets out (plan 8.4 item 75).
+- [x] Know who to tell, and how, if data gets out: a one-page plan, kept privately by the owner (27 Dec 2026).
 
 ## Keeping the accounts locked
 

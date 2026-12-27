@@ -108,7 +108,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | Live |
 | 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | Live |
 | 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | `docs/skills-log.md` | On `dev` |
-| 52   | The owner's weekly private backup of the database, and putting one back | `backups` | Built and practised; the owner's first copy is next (8.4 item 79) |
+| 52   | The owner's weekly private backup of the database, and putting one back | `backups` | In use: the owner's first copy is made (27 Dec 2026) |
 
 ### 8.2 Decisions
 
@@ -158,6 +158,11 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
+NHI numbers (owner, 27 Dec 2026: "Can we force no NHIs"):
+
+2. What the app does when typed text has an NHI, in place of today's question with "Save anyway" (SK-AD). The options were given in the chat
+   of 27 Dec 2026: stop the save, or also clear the text, or delete the record and lock the app.
+
 Later, no answer needed yet: a better layout for Download my data.
 
 ### 8.4 Owner's to-do list
@@ -167,14 +172,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **74.** The employer's agreement on patient details (8.9): ask your manager or privacy officer, in writing, whether staff may
-    log jobs in the app (no names or NHI numbers; age band, sex and complaint stay on the phone). Tell Claude what they say.
-- **75.** A data leak plan (8.9): who you tell, how and how fast if data gets out. Say "write the data leak plan" in a new chat and
-    Claude drafts one page for you to check.
-
-- **79.** Weekly backup (`docs/backups.md`): the first copy. Open "Up to Scratch backup", press Enter for choice 1, make up a passphrase of four or
-    five random words, and type the live database's password. Keep both in a password manager. Then the same every week. A forgotten
-    database password is reset in Supabase › cpg-study-app › Database › Settings; the app does not use it. Tell Claude it said "Done".
+- **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
+    (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
+    private project for now (owner, 27 Dec 2026).
 - **78.** Locked entries (feature 51), on the preview, https://preview.uptoscratch.org.nz, with made-up jobs. (a) Skills › open a job from
     before 27 Dec: it opens as a page to read, with a padlock line and Delete. (b) + Log a job and Save: it says until when you can change
     it. (c) Tomorrow, open that job: it is locked. (d) With a second account: share a job, add it after it locks, correct something, and
@@ -318,7 +318,6 @@ screens once chosen (8.3). No moving part in regular lists (DD-P).
 Done and released; the record (reviews R, tests T, findings F) is `docs/release-checks.md`. Still open:
 
 - The owner's tests with a small group (T5, T7 to T9): 8.4 item 62.
-- The first weekly backup (F4): 8.4 item 79.
 - The rest of the code tidy-up (F28): 8.5 item 4.
 - Two small faults (T11): typing in Mentoring is lost if the sign-in itself ends; the second phone of a deleted account
   gives a misleading message for up to an hour.
@@ -342,7 +341,7 @@ Found in the live app; the fixes are built (SK-CL, SK-CN, SK-CO, NT-E, NT-F, SEC
 The owner's decisions (26 Dec 2026):
 
 - **Backups (F4):** a weekly private copy on the owner's computer, locked with their passphrase (27 Dec 2026; replaces "none for now").
-  The owner practised a restore on the test database on 27 Dec 2026, and it came back the same. The first copy is 8.4 item 79. `docs/backups.md`.
+  The owner practised a restore on the test database on 27 Dec 2026, and it came back the same. The first copy is made. `docs/backups.md`.
 - **The nine unreviewed scenarios:** "I have looked at them and they are fine. No label." Closes 8.4 item 8.
 - **Doses:** accuracy needs no review; "doses come from the guidelines".
 - **Finding people by shift colour:** the owner or a manager confirms someone's colour first (they get a notification); otherwise
@@ -354,7 +353,8 @@ Still open, each for a later chat unless it says otherwise:
 - No fault reporting: an error on someone's phone reaches nobody unless they say so.
 - No automatic code security scan: only `npm audit` (packages) and GitHub's secret scanning run.
 - The release and live database rules are only written in `CLAUDE.md`; nothing stops a push to `main` or a change to the live database.
-- The employer's agreement on patient details (8.4 item 74) and a data leak plan (item 75) are not done.
+- The employer's agreement on staff and patient details (8.4 item 74). The data breach plan is written and kept privately, not in the repo
+  (owner, 27 Dec 2026).
 
 ### 8.10 Locking entries after 24 hours (feature 51; owner, 27 Dec 2026)
 
@@ -427,8 +427,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - The owner confirms each person's shift colour on the manager page.
 - Locking entries after 24 hours (feature 51): on `dev`, waiting for the owner on the preview (8.4 item 78). Its database change is on the
   test database only; the release steps are in 8.10.
-- The release was a quiet one: only the regular user is told until the first weekly backup is made (8.4 item 79; GA-D; sign-up emails and
-  "Confirm email" are on since 27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
+- The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
+  and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 
 **Later, or waiting** (numbers kept).
 
