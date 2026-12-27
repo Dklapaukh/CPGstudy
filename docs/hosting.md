@@ -22,6 +22,8 @@
   regularly and j can tell her"): the old address is not kept up and has no moving banner.
 - HO-F (Claude, 24 Dec 2026): the repository goes private straight after the release, not before:
   going private switches GitHub Pages off, and with it the live app at the old address. Confirmed by the owner, 24 Dec 2026.
+  Replaced by HO-H.
+- HO-H (owner, 27 Dec 2026): the repository stays public.
 - HO-C (Claude, 23 Dec 2026): search engines are asked to leave the app out (`noindex`).
 - HO-G (Claude, 24 Dec 2026): Cloudflare adds a visitor-counting script (Web Analytics) to every page by itself. The app's
   rules blocked it; `no-transform` in `_headers` stops it being added.

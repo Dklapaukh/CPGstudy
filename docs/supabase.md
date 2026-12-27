@@ -38,7 +38,7 @@ every request and the database checks its rules against it.
   Remove the link. A manager's team page has a Mentors section to make one team member the
   mentor of another, or remove that.
 - **Sign-in** (SB-H): "Sign in with Google" (no password; Google checks the email), or email and
-  password for anyone without a Google account. Once "Confirm email" is on (F7), a new account types
+  password for anyone without a Google account. "Confirm email" is on (F7, 27 Dec 2026): a new account types
   a code emailed to it (`src/emailCheck.js`); with it off, it opens at once. A forgotten password is reset by the owner: under the sign-in
   form, "Forgotten your password? Ask the owner to reset it" (after typing their email) opens the
   person's own email app with a message to the owner naming their account, followed by the
@@ -141,12 +141,11 @@ data and can be restored. Daily study use should be enough, and the daily PDF ch
 Actions) will also read the database once a day. If people come to rely on it, the Pro plan
 (US$25 a month in Nov 2026) is never paused and adds daily backups.
 
-Sign-in by email needs an email-sending service: Supabase's built-in one is for testing only (a
-couple of emails an hour, to the project's own team). Google sign-in sends no email.
+Sign-up codes are sent by Resend (free: 100 emails a day) from `no-reply@uptoscratch.org.nz`; Supabase allows 30 an hour.
+Its key is only in Supabase › Authentication › Emails › SMTP Settings. Google sign-in sends no email.
 
 ## Still to do
 
-- "Confirm email" and an email service (F7): plan 8.4 item 58.
 - From 5 Jan 2027: delete the Google Sheet and its copy, kept as a backup until then (plan 8.4 item 13).
 
 ## Decisions
