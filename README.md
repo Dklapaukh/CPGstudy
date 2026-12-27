@@ -60,6 +60,7 @@ How each part works, one file each in `docs/`.
 - [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
 - [Hosting](docs/hosting.md): how the app is published, and going back
 - [Supabase](docs/supabase.md): sign-in and the database
+- [Backups](docs/backups.md): the owner's weekly private copy of the database, and putting one back
 - [Security](docs/security.md): the checklist, the Content Security Policy and accepted risks
 - [Behaviour checklist](docs/behaviour-checklist.md): what must still work after any change
 

@@ -19,3 +19,5 @@ jobs:
         with:
           node-version: 22
       - run: npm audit --audit-level=high
+      # The owner's backup script has one package of its own (docs/backups.md).
+      - run: npm audit --audit-level=high --prefix scripts/backup

@@ -38,13 +38,14 @@ them out of search results. Sign-in and row level security (RLS) in Supabase are
 
 - [ ] Staff details are personal information under the NZ Privacy Act 2020: collect only what
       is needed, and agree with the service what goes in.
-- [ ] Backups: none until the app is big or paid for (owner, 26 Dec 2026, F4; plan 8.9).
+- [ ] Backups: a weekly private copy, locked with the owner's passphrase (27 Dec 2026, `docs/backups.md`). Built; ticked once
+      the owner has practised a restore and made the first copy (plan 8.4 item 79).
 - [ ] The employer's agreement on patient details (plan 8.4 item 74).
 - [ ] Know who to tell, and how, if data gets out (plan 8.4 item 75).
 
 ## Keeping the accounts locked
 
-MFA (a second step at sign-in, from an authenticator app or passkey) is on for GitHub, Google, Supabase and Cloudflare:
+MFA (a second step at sign-in, from an authenticator app or passkey) is on for GitHub, Google, Supabase, Cloudflare and Resend:
 whoever gets into GitHub can change the app on every phone, and whoever gets into Supabase can read
 everyone's progress. Keep each site's recovery codes somewhere safe that is not your phone; they are the only
 way in if you lose it. `main` cannot be deleted or force-pushed ("protect main" ruleset); the repo

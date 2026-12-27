@@ -108,6 +108,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | Live |
 | 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | Live |
 | 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | `docs/skills-log.md` | On `dev` |
+| 52   | The owner's weekly private backup of the database, and putting one back | `backups` | Built; the owner's practice and first copy (8.4 item 79) |
 
 ### 8.2 Decisions
 
@@ -162,7 +163,7 @@ Later, no answer needed yet: a better layout for Download my data.
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 79.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 80.
 
 **Due now**
 
@@ -171,6 +172,11 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **75.** A data leak plan (8.9): who you tell, how and how fast if data gets out. Say "write the data leak plan" in a new chat and
     Claude drafts one page for you to check.
 
+- **79.** Weekly backup (`docs/backups.md`). (a) Install Node.js, the LTS version, from https://nodejs.org. (b) Unzip the backup folder
+    Claude gave you somewhere outside OneDrive. (c) Practise: open "Up to Scratch backup", choose 4, and type the test database's password. (d) Only
+    once the live privacy page describes the weekly copy: choose 1, make up a passphrase of four or five random words, and type the live
+    database's password. Keep both in a password manager. (e) Then choice 1 every week. A forgotten database password is reset in Supabase › the
+    project › Database › Settings; the app does not use it. Tell Claude (c) and (d) worked.
 - **78.** Locked entries (feature 51), on the preview, https://preview.uptoscratch.org.nz, with made-up jobs. (a) Skills › open a job from
     before 27 Dec: it opens as a page to read, with a padlock line and Delete. (b) + Log a job and Save: it says until when you can change
     it. (c) Tomorrow, open that job: it is locked. (d) With a second account: share a job, add it after it locks, correct something, and
@@ -314,7 +320,7 @@ screens once chosen (8.3). No moving part in regular lists (DD-P).
 Done and released; the record (reviews R, tests T, findings F) is `docs/release-checks.md`. Still open:
 
 - The owner's tests with a small group (T5, T7 to T9): 8.4 item 62.
-- Database backups (F4): 8.9.
+- The first weekly backup (F4): 8.4 item 79.
 - The rest of the code tidy-up (F28): 8.5 item 4.
 - Two small faults (T11): typing in Mentoring is lost if the sign-in itself ends; the second phone of a deleted account
   gives a misleading message for up to an hour.
@@ -337,9 +343,8 @@ Found in the live app; the fixes are built (SK-CL, SK-CN, SK-CO, NT-E, NT-F, SEC
 
 The owner's decisions (26 Dec 2026):
 
-- **Backups (F4):** none for now: "Let's keep the backup for when if the app gets big/ paid" (later the same day; replaces a private copy
-  before the next release). Until then nothing lost from the live database can be brought back. The free way worked out: a weekly copy, locked
-  with the owner's passphrase, in the test project's private storage. Never in GitHub or a chat.
+- **Backups (F4):** a weekly private copy on the owner's computer, locked with their passphrase (27 Dec 2026; replaces "none for now").
+  Built and tested in memory; the practice restore on the test database and the first copy are 8.4 item 79. `docs/backups.md`.
 - **The nine unreviewed scenarios:** "I have looked at them and they are fine. No label." Closes 8.4 item 8.
 - **Doses:** accuracy needs no review; "doses come from the guidelines".
 - **Finding people by shift colour:** the owner or a manager confirms someone's colour first (they get a notification); otherwise
@@ -424,7 +429,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - The owner confirms each person's shift colour on the manager page.
 - Locking entries after 24 hours (feature 51): on `dev`, waiting for the owner on the preview (8.4 item 78). Its database change is on the
   test database only; the release steps are in 8.10.
-- The release was a quiet one: only the regular user is told until database backups are sorted (GA-D; sign-up emails and
+- The release was a quiet one: only the regular user is told until the first weekly backup is made (8.4 item 79; GA-D; sign-up emails and
   "Confirm email" are on since 27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 
 **Later, or waiting** (numbers kept).
