@@ -12,6 +12,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## 2026-12-27 (straight to `main`: the privacy page only, with the owner's yes)
 
+- 2026-12-27: Privacy page: the owner's weekly private copy of the database, locked with a passphrase and kept 8 weeks (BK-A, BK-B).
 - 2026-12-27: Privacy page: Resend sends the code that checks a new account's email, and keeps it in the United States for about a month (F7).
 - 2026-12-27: Notes: sign-up emails and "Confirm email" are on and tested; the repository stays public (HO-H).
 
