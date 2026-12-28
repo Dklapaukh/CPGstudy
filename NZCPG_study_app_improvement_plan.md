@@ -179,10 +179,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).
-- **78.** Locked entries (feature 51), on the preview, https://preview.uptoscratch.org.nz, with made-up jobs. (a) Skills › open a job from
-    before 27 Dec: it opens as a page to read, with a padlock line and Delete. (b) + Log a job and Save: it says until when you can change
-    it. (c) Tomorrow, open that job: it is locked. (d) With a second account: share a job, add it after it locks, correct something, and
-    check only patient details and private notes can still be changed. Then tell Claude "release", or what to change.
+- **78.** Locked entries (feature 51), on the preview, https://preview.uptoscratch.org.nz. The owner checked the locking on 28 Dec 2026: it works.
+    Left: Skills › Recent activity and All entries: a job logged today says "Can be changed until", an older one has a padlock (SK-CU).
 
 - **80.** No NHI numbers (feature 53), on the preview, https://preview.uptoscratch.org.nz, using the made-up number ZZZ0016. (a) Skills › + Log a job, add a
     skill, type "ZZZ0016" in its note and Save: the pop-up shows, with no "Save anyway"; tap its button, delete the number, Save: it saves. (b) Open
@@ -376,7 +374,7 @@ Still open, each for a later chat unless it says otherwise:
 
 ### 8.10 Locking entries after 24 hours (feature 51; owner, 27 Dec 2026)
 
-Built, on `dev` (SK-CQ, `docs/skills-log.md`), waiting for the owner on the preview.
+Built, on `dev` (SK-CQ, SK-CU, `docs/skills-log.md`); the owner checked the locking on the preview on 28 Dec 2026.
 
 **At the release, in this order:** (1) set `OLD_ENTRIES_LOCK_AT` to 24 hours after the release in `src/constants.js`, `supabase/schema.sql`,
 `supabase/changes/2026-12-27-1-entry-lock.sql` (a test fails unless all three agree); (2) with the owner's yes, run that change file on
@@ -445,7 +443,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 **Next, in order.**
 
 - The owner confirms each person's shift colour on the manager page.
-- Locking entries after 24 hours (feature 51): on `dev`, waiting for the owner on the preview (8.4 item 78). Its database change is on the
+- Locking entries after 24 hours (feature 51): on `dev`; the owner checked the locking on 28 Dec 2026, the lists' marks are to look at (8.4 item 78). Its database change is on the
   test database only; the release steps are in 8.10.
 - No NHI numbers (feature 53): the same, on `dev` and waiting for the owner on the preview (8.4 item 80), released with 51 (8.10). Its
   database change is on the test database only.

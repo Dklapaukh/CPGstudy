@@ -8865,6 +8865,18 @@ body:has(.log-saved) {
   margin: 0;
 }
 
+/* Whether an entry in a list is locked (SK-CU): until when it can be changed, or a padlock. */
+.skills-entry .skills-entry__until {
+  display: block;
+  color: var(--log-accent-text);
+  font-weight: 700;
+}
+.skills-entry > .log-note__lock {
+  flex: none;
+  margin-right: 0;
+  color: var(--colour-muted);
+}
+
 /* A line about the lock (feature 51), and a locked entry's page, laid out as "Entry saved". */
 .log-lock {
   display: flex;

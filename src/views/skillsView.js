@@ -161,6 +161,24 @@ export function whenCellHtml(time) {
 export const namesOnEntry = (entry) =>
   entry.debrief ? [debriefPartnerName(entry)] : entry.people.map((person) => person.name);
 
+/**
+ * How an entry in a list says whether it is locked (feature 51, SK-CU): { line } until when it, or only this
+ * person's own part of it, can be changed, and { padlock } once it is locked; each '' when not so.
+ */
+function lockMarks(entry) {
+  const stage = lockStage(entry);
+  const isOpen = stage === LOCK_STAGE.OPEN;
+  const until = lockTimeInWords(isOpen ? locksAt(entry) : ownPartLocksAt(entry));
+  const words = isOpen ? 'Can be changed until' : 'Your own part can be changed until';
+  return {
+    line:
+      stage === LOCK_STAGE.LOCKED
+        ? ''
+        : `<small class="skills-entry__until">${words} ${until}</small>`,
+    padlock: isOpen ? '' : `${LOCK_ICON}<span class="visually-hidden">Locked</span>`,
+  };
+}
+
 /** One saved entry in a list: `title`, what was logged and who with; tapping opens it. */
 function entryButtonHtml(entry, title) {
   const logged = entry.skills
@@ -181,13 +199,14 @@ function entryButtonHtml(entry, title) {
   let withWhom = entry.debrief ? 'Debrief' : '';
   if (names.length) withWhom = `${isDebrief ? 'Debrief with' : 'With'} ${names.join(', ')}`;
   const people = withWhom ? `<small class="skills-check">${escapeHtml(withWhom)}</small>` : '';
+  const { line, padlock } = lockMarks(entry);
   const nothingDone = entry.guidelines.length ? 'Guidelines only' : 'Debrief notes only';
   return `<li><button class="skills-entry" type="button" data-action="skills-edit"
     data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
       TYPE_ICONS[entry.type]
     }</span><span><b>${title}</b><small>${escapeHtml(
       logged.join(', ') || nothingDone,
-    )}</small>${people}${check}</span><span aria-hidden="true">›</span></button></li>`;
+    )}</small>${people}${check}${line}</span>${padlock}<span aria-hidden="true">›</span></button></li>`;
 }
 
 /** An entry's row under its day's heading, with its type only (SK-CS). */

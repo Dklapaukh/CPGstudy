@@ -148,6 +148,7 @@ Done goes where the form was opened from: Skills, Mentoring › Debriefs or the 
   `OLD_ENTRIES_LOCK_AT` (`src/constants.js` and `supabase/schema.sql`, set together at the release; a test checks they agree).
 - "Entry saved" and an open saved entry say "You can change this until 10:20 am tomorrow." A locked one opens as a page to read
   (`#skills-entry/<id>`): what it holds, Delete and Done.
+- In the Skills home's list and All entries, an unlocked entry says until when it can be changed and a locked one has a padlock (SK-CU).
 - **A shared job or debrief carries its `savedAt`, so it locks for everyone at the same time.** After that no change is offered or taken in.
   Someone adding a job later corrects it as they add it, in their copy only. `addedAt`, when it reached this log, gives them
   24 hours for their own part: patient details and private notes, in a short form ("Your own part").

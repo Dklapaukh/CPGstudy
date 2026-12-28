@@ -146,6 +146,15 @@ test('a new entry notes when it was first saved, and says until when it can be c
   await tap($('[data-action="skills-saved-done"]'));
 });
 
+test('a list shows which entries are locked, and until when the others can be changed', () => {
+  const row = (entryId) => $(`.skills-entry[data-entry="${entryId}"]`);
+  assert.match(row('skill-log-old').textContent, /Locked/);
+  assert.ok(row('skill-log-old').querySelector('svg.log-note__lock'));
+  assert.doesNotMatch(row('skill-log-old').textContent, /Can be changed/);
+  assert.match(row('skill-log-a1').textContent, /Can be changed until .* (today|tomorrow)/);
+  assert.equal(row('skill-log-a1').querySelector('svg.log-note__lock'), null);
+});
+
 test('an entry from before the feature is locked: read, never changed', async () => {
   await openEntry('skill-log-old');
   assert.equal(location.hash, '#skills-entry/skill-log-old');
