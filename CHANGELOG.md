@@ -5,8 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
-- 2026-12-29: Scores are private: mentors, managers and the owner see what was done, never a quiz score or scenario rating; results, Settings
-  and the privacy page say so (feature 59, MV-T, `docs/manager.md`). Needs a database change.
+- 2026-12-29: Scores are private: mentors, managers and the owner see what was done, never a quiz score or scenario rating; the demo, the start of
+  each activity, Settings and the privacy page say so (feature 59, MV-T, MV-U, `docs/manager.md`). Needs a database change.
 
 ## Release 2026-12-29, second (Draw up the dose: medicine and saline, route tag, either hand; the old site retired)
 

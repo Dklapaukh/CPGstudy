@@ -5000,6 +5000,29 @@ button.line-sheet__grip:active {
   padding: 0.8rem 0;
   color: inherit;
 }
+/* Only you can see your scores (MV-U): at the start of an activity, and on the demo's banner. */
+.scores-private {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--colour-line);
+  border-radius: 12px;
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  font-weight: 700;
+}
+.scores-private .log-note__lock {
+  flex: none;
+  margin-right: 0;
+}
+.demo-banner .scores-private {
+  margin: 0.8rem 0 0;
+  border-color: rgb(255 255 255 / 45%);
+  background: none;
+  color: inherit;
+}
 /* The demo's banner (feature 40): green in both themes, its button white with green words
    (5.32:1). Under it, that nothing is kept. */
 .demo-banner {

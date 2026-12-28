@@ -5,7 +5,7 @@ name, icon and address when the app is added, so installs made before feature 39
 
 ## How it works
 
-- **The demo's banner** (every tab, banner A): the icon, "Get the app, free", and "I already have an
+- **The demo's banner** (every tab, banner A): the icon, "Get the app, free", "Only you can see your scores" (MV-U), and "I already have an
   account"; under it "You're in the demo: nothing you mark is kept."
 - **Android and computers:** Get the app makes the account first ("Step 1 of 2"), then the Install
   screen ("Step 2 of 2") has one Install button, which opens the browser's own question. Then

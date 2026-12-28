@@ -182,7 +182,7 @@ function finishedHtml(test) {
       style="--score-target:${percent}"></div>
     <p class="quiz-finished" role="status">${escapeHtml(testTitle(test))}: ${test.score} of ${
       test.questions.length
-    } (${percent}%)</p>${bestLineHtml(test)}${scoresPrivateHtml()}
+    } (${percent}%)</p>${bestLineHtml(test)}
     ${finishedActionsHtml()}`;
 }
 
@@ -256,10 +256,14 @@ function backLinkHtml() {
 export function renderMedicineTestScreen() {
   const test = state.medicineTest;
   const question = currentTestQuestion();
-  let body = pickerHtml();
+  let body = scoresPrivateHtml() + pickerHtml();
   const isFinished = Boolean(test && test.finished);
   if (isFinished) body = finishedHtml(test) + chooseAnotherHtml();
-  else if (question) body = questionHtml(question, test);
+  else if (question) {
+    // Opened from a medicine there may be no start screen, so the first question says it (MV-U).
+    const isPrivateShown = test.index === 0 && state.medicineTestReturn;
+    body = (isPrivateShown ? scoresPrivateHtml() : '') + questionHtml(question, test);
+  }
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const topBar = activityTopBarHtml(

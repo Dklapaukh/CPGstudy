@@ -9,7 +9,7 @@
  * Depends on state.js, logic.js, guidelines.js, sortQuiz.js, sortQuizState.js,
  * roundBar.js, roundKinds.js, guidelinePickerView.js and constants.js.
  */
-import { studyOnlyHtml } from './templates.js';
+import { scoresPrivateHtml, studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { guidelineById } from '../guidelines.js';
@@ -220,7 +220,7 @@ function startHtml() {
       `<button class="quiz-start-button" type="button" data-action="sort-start"
         data-count="${count}">${GROUP_SIZE_TEXT[count]}</button>`,
   ).join('');
-  return `${carryOnHtml('sort-quiz')}<p class="quiz-help">A guideline and one or two of its related guidelines each get a
+  return `${scoresPrivateHtml()}${carryOnHtml('sort-quiz')}<p class="quiz-help">A guideline and one or two of its related guidelines each get a
       box. Pieces of text that are in only one of them come up one at a time: drag each onto the
       guideline it is from, or tap its name. "Change guideline" picks a different first one.</p>
     <div class="sort-start-buttons">${buttons}</div>`;

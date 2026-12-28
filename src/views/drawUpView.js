@@ -86,7 +86,7 @@ function startHtml() {
     )
     .join('');
   const mixed = Math.min(levelDoses().length, MIXED_ROUND_SIZE);
-  return `${carryOnHtml('draw-up')}<p class="quiz-help">Draw up the adult dose, dilute it if it needs it, then give it.
+  return `${scoresPrivateHtml()}${carryOnHtml('draw-up')}<p class="quiz-help">Draw up the adult dose, dilute it if it needs it, then give it.
       Enoxaparin and tenecteplase ask how to prepare them first. A dose you miss comes back once at the end.</p>
     ${practiceLevelSelectHtml(getQuizSettings())}${handHtml()}
     <button class="quiz-start-button" type="button" data-action="draw-up-mixed">${plural(
@@ -314,7 +314,7 @@ function finishedHtml(round) {
   return `<div class="score-ring" role="img" aria-label="Score ${percent}%"
       style="--score-target:${percent}"></div>
     <p class="quiz-finished" role="status">${escapeHtml(round.title)}: ${round.score} of ${round.total} right first
-      time (${percent}%)</p>${best}${scoresPrivateHtml()}${missedHtml(round)}
+      time (${percent}%)</p>${best}${missedHtml(round)}
     ${again}
     ${buttonHtml('draw-up-end', 'Choose another', 'quiz-end-button')}`;
 }

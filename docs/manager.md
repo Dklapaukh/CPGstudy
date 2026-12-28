@@ -157,3 +157,7 @@ Claude's choices, 16 Nov 2026 (say if any should change):
   Claude: the guidelines struggled with, competency averages and the Verbal scenario scores section went too, as they say how a
   run went; the Timeline line and "Run saved to" message have no score; flashcards learnt stays, as progress. The person rating a
   run knows its ratings as they give them. This replaces the scores in SC-G, SC-R, MV-K and MV-Q above.
+- MV-U (owner, 29 Dec 2026: "more obvious in the demo when people are looking through the app and at the start of activities rather
+  than at the end"): "Only you can see your scores", with a padlock, on the demo's banner on every tab and at the start of
+  each scored activity; gone from the results. Claude: opened from a guideline, the first question says it; Verbal scenarios
+  says who runs it knows too; the Medicines quiz has no score, and mentors and managers see cards learnt, so it says nothing.

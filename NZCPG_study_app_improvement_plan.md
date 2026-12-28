@@ -114,7 +114,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | Live |
 | 57   | The people on a job: who is working at that time, by shift colour; first and last names | `skills-log` (SK-CW, SK-CX) | Live |
 | 58   | Requests to accept, in place of run codes and mentor codes | Plan 8.12 | Planned, not started |
-| 59   | Scores are private: only the person sees their quiz scores and scenario ratings | `manager` (MV-T) | On `dev`, waiting for the owner on the preview; its release first needs `supabase/changes/2026-12-29-1-private-scores.sql` on the live database |
+| 59   | Scores are private: only the person sees their quiz scores and scenario ratings | `manager` (MV-T, MV-U) | On `dev`, waiting for the owner on the preview; its release first needs `supabase/changes/2026-12-29-1-private-scores.sql` on the live database |
 
 ### 8.2 Decisions
 
@@ -179,8 +179,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **88.** Private scores (feature 59), on https://preview.uptoscratch.org.nz: finish a guideline quiz and check it says "Only you can see your
-    scores."; read Settings › Privacy and data, and the top of the privacy page; on the manager page open a person and check no score shows.
+- **88.** Private scores (feature 59), on https://preview.uptoscratch.org.nz: check "Only you can see your
+    scores" shows on the demo and at the start of an activity; read Settings › Privacy and data, and the top of the privacy page; on the manager page open a person and check no score shows.
     Then say "release", with your yes to the live database change.
 - **87.** Straight after the release that retires the old site (HO-I): on GitHub, CPGstudy › Settings › Pages, beside "Your site is live
     at", the "…" menu › Unpublish site. Then tell Claude, who checks that the old address is gone and both new ones work.
