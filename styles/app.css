@@ -6480,7 +6480,7 @@ ul.sort-piece__text {
   margin: 0.4rem auto 0;
 }
 
-/* The preview copy (published from `dev` under /preview/) wears a small label so it is never taken
+/* The preview copy (published from `dev`) wears a small label so it is never taken
    for the live app. It ignores taps so it never blocks a button under it. */
 .is-preview body::after {
   content: 'Preview';

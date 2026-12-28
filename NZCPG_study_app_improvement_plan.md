@@ -174,10 +174,12 @@ Later, no answer needed yet:
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 87.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 88.
 
 **Due now**
 
+- **87.** Straight after the release that retires the old site (HO-I): on GitHub, CPGstudy › Settings › Pages, beside "Your site is live
+    at", the "…" menu › Unpublish site. Then tell Claude, who checks that the old address is gone and both new ones work.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).
@@ -478,6 +480,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   the new `job-notices`; each change has its undo file in `supabase/changes/`.
 - **Released 29 Dec 2026:** who is working, the people on a job and last names (57, 8.11, with its database change), Draw up the dose by
   hand (38, DU-O to DU-AD), and OPA and NPA in the skills log (SK-CV). The owner tried both on the preview and confirmed the shift colours.
+- **On `dev`, not released:** the old site on GitHub Pages is retired (HO-I, `docs/hosting.md`): after the release the owner
+  unpublishes it (8.4 item 87).
 
 **Next, in order.**
 

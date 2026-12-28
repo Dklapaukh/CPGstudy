@@ -5,15 +5,15 @@
  *
  *   node scripts/build-site.js <output folder> [--preview]
  *
- * The preview (--preview, or a folder named "preview", as GitHub Pages' copy is) uses the test
- * database instead of the live one (docs/supabase.md, "The test database").
+ * The preview (--preview) uses the test database instead of the live one (docs/supabase.md, "The
+ * test database").
  *
  * Which files: version.json's list (what a phone keeps), and everything the pages lead to: their
  * scripts and what those import, styles, fonts and icons. Depends on node: modules only.
  */
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, posix } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 import { PUSH_PUBLIC_KEY, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../src/constants.js';
 
 export const PAGES = [
@@ -96,7 +96,7 @@ function useTestDatabase(folder) {
 }
 
 /** Copies the files into `folder` with the build number written in; returns the number. */
-export function buildSite(folder, { isPreview = basename(folder) === 'preview' } = {}) {
+export function buildSite(folder, { isPreview = false } = {}) {
   if (existsSync(folder) && readdirSync(folder).length > 0) {
     throw new Error(`${folder} is not empty`);
   }
@@ -130,6 +130,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!folder || (option && option !== '--preview')) {
     throw new Error('Usage: node scripts/build-site.js <output folder> [--preview]');
   }
-  const build = option ? buildSite(folder, { isPreview: true }) : buildSite(folder);
+  const build = buildSite(folder, { isPreview: Boolean(option) });
   console.log(`Build ${build} in ${folder}`);
 }

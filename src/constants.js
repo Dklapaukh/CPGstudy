@@ -3,11 +3,10 @@
  * Entry fields (kept short because they are stored on phones and in the database): s = status
  * code, n = note text, t = time of last edit in milliseconds.
  */
-// The preview copy (published from the `dev` branch at its own address, or under /preview/) saves on
-// the phone under its own names, so it never touches the live app's data.
+// The preview copy (published from the `dev` branch at its own address) saves on the phone under its
+// own names, so it is never taken for the live app's data.
 export const IS_PREVIEW =
-  typeof location !== 'undefined' &&
-  (location.pathname.includes('/preview/') || /(?:^|-)preview\./.test(location.hostname));
+  typeof location !== 'undefined' && /(?:^|-)preview\./.test(location.hostname);
 const KEY_PREFIX = IS_PREVIEW ? 'preview-' : '';
 export const STORAGE_KEY = `${KEY_PREFIX}eas-cpg-tracker-v2`;
 export const REQUEST_TIMEOUT_MS = 20000;

@@ -19,8 +19,6 @@ const VERSION_FILE = 'version.json';
 const START_PAGE = 'index.html';
 // Files fetched at once: enough to be quick, few enough for a weak signal.
 const FILES_AT_ONCE = 6;
-// The preview lives under the live app's folder with its own worker: the live one leaves it alone.
-const PREVIEW_FOLDER = 'preview/';
 // What a page asks this worker (src/updateState.js): is the published build here, ready to open?
 const CHECK_MESSAGE = 'check-for-update';
 
@@ -48,7 +46,7 @@ const MANAGER_ADDRESS = './manager.html#shifts';
 /* ---------- The sets of files on this phone ---------- */
 
 const scope = () => self.registration.scope;
-// Names carry the scope, as the live app and the preview may share one web address.
+// Names carry the scope (the app's address). Changing them would lose the sets phones already have.
 const setPrefix = () => `cpg-set ${scope()} `;
 const setName = (build) => setPrefix() + build;
 const notesName = () => `cpg-notes ${scope()}`;
@@ -186,7 +184,7 @@ function handlesAddress(url, appScope) {
   if (!url.startsWith(appScope)) return false; // other sites (Supabase) and other apps
   const path = fileOfAddress(url, appScope);
   if (path === VERSION_FILE) return false; // the update check must see the published one
-  return appScope.endsWith(PREVIEW_FOLDER) || !path.startsWith(PREVIEW_FOLDER);
+  return true;
 }
 
 /** The app's file an address stands for: '' is the start page. */

@@ -94,8 +94,7 @@
   registered on every visit, keeps a copy of every same-origin file (on install, all of
   `version.json`'s list) and uses it only with no signal or no answer within 4 s. With signal
   the app loads from the internet as before, so U and "Update now" are unchanged; `version.json`
-  is never kept. The live worker leaves `/preview/` to the preview's own. Replaces "no service
-  worker".
+  is never kept. Replaces "no service worker".
 - F3 (23 Dec 2026): column headings the converter reads as loose lines are put back into their
   tables by `scripts/tableHeadings.js` (RSI, STEMI, ventilator, croup, bronchiolitis and status
   tables). `npm run check` fails when a table of doses has none: add its lines to that file. A
