@@ -215,7 +215,7 @@ of those guidelines marked talked through, to remove any not covered. A skill ma
 `content/skills-log.js`: the non-medicine rows of the 1.1 table (laryngoscopy, PEEP, SGA, CPAP,
 IO, IV, manual defibrillation, synchronised cardioversion, needle decompression, finger
 thoracostomy, cricothyroidotomy, intubation, fascia iliaca block, pacing, procedural
-dissociation, RSI, mechanical ventilation) and everyday skills (CPR, BVM, 12-lead ECG,
+dissociation, RSI, mechanical ventilation) and everyday skills (CPR, BVM, OPA, NPA, 12-lead ECG,
 splinting, C-spine immobilisation, haemorrhage control, assisting a birth, newborn
 resuscitation), then 35 techniques the guidelines describe (SK-AU: Valsalva, the birth emergencies,
 relocations and so on, with a seventh group, Medical and assessment), each linked to its guideline. A skill's id never changes once used. Editors will

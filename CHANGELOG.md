@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-28: Skills log: oropharyngeal airway (OPA) and nasopharyngeal airway (NPA) can be logged; their pictures are drafted (SK-CV).
+
 ## Release 2026-12-28 (entries lock after 24 hours, no NHI numbers, one-tap accept, All entries' views, debrief questions)
 
 - 2026-12-28: Editors can change the default debrief questions on the editor page; pairs with their own structure keep it (feature 56,

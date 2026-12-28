@@ -473,3 +473,6 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   "C. Both": an unlocked entry says until when it can be changed, a locked one has a grey padlock
   (not only one of the two), at first by its arrow, then: "replace the tick on the left with the padlock". Its title still names its type.
   Claude: where only your own part is still open, the padlock and "Your own part can be changed until" both show.
+- SK-CV (owner, 28 Dec 2026): "add OPAs and NPAs to the study app. Just find standard photos to use for the images". Two everyday skills in
+  Airway and breathing, for every level. Claude: neither links a guideline, as none covers them (the CPGs name an NPA only in 4.10 and an
+  OPA only in the 9.4 checklist), so logging one never adds a guideline that was not used. Pictures modelled from standard product photos.

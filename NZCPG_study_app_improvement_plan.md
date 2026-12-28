@@ -452,5 +452,17 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
     the run code (CS-C), changing a written scenario.
 11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
+12. Option, not started (owner, 28 Dec 2026: "add it as an option to the plan"): **log a Pocket Resus session here.** After a session ends,
+    Pocket Resus (`Dklapaukh/Pocket_Resus`) offers "Log in study app", which opens the log form already filled in. The learner then
+    fills in who did what and saves: "absolutely fine" (owner). Nothing is saved by itself.
+    - Two ways across, as the apps can't read each other's storage: a link with the data after the `#`, and Copy there with Paste here,
+      since an iPhone's Safari and the installed app do not share a sign-in. Android's link needs a phone test.
+    - Fills in: date and time; skills with attempts and success (IV, IO, i-gel as SGA, OPA, NPA, intubation, shocks as manual
+      defibrillation, CPR); adrenaline, amiodarone and magnesium with their arrest indications; sodium chloride as a typed medicine;
+      3.14, and 3.15 after ROSC. Voided events are left out. Laryngoscopy: ask first, as the skill here is for airway obstruction.
+    - Pocket Resus does not record whether it was a job or a simulation, so the button asks.
+    - Suggested by Claude, for the owner to decide: send no notes, age, weight or timeline; simulations only until the
+      employer's agreement (8.4 item 74).
+    - Starts from `src/appShortcuts.js`, `startFromScenario` in `src/skillsEvents.js` and `startDraft` in `src/skillsLogState.js`.
 
 Open owner questions: 8.3 (feature 37).
