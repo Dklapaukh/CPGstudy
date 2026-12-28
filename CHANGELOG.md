@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+## Release 2026-12-28 (entries lock after 24 hours, no NHI numbers, one-tap accept, All entries' views, debrief questions)
+
 - 2026-12-28: Editors can change the default debrief questions on the editor page; pairs with their own structure keep it (feature 56,
   MS-AO, `docs/editor.md`).
 - 2026-12-28: Skills home and All entries show which entries are locked: a padlock in place of the tick, or until when one can be changed (SK-CU).

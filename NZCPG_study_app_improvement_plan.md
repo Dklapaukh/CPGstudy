@@ -107,11 +107,11 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | Live |
 | 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | Live |
 | 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | Live |
-| 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | `docs/skills-log.md` | On `dev` |
+| 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | `docs/skills-log.md` | Live |
 | 52   | The owner's weekly private backup of the database, and putting one back | `backups` | In use: the owner's first copy is made (27 Dec 2026) |
-| 53   | No NHI numbers: text with one is never saved or sent, and the database refuses it | `nhi-block` | On `dev` |
-| 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | On `dev` |
-| 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | On `dev` |
+| 53   | No NHI numbers: text with one is never saved or sent, and the database refuses it | `nhi-block` | Live |
+| 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | Live |
+| 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | Live |
 
 ### 8.2 Decisions
 
@@ -179,23 +179,12 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).
-- **78.** Locked entries (feature 51), on the preview, https://preview.uptoscratch.org.nz. The owner checked the locking on 28 Dec 2026: it works.
-    Left: Skills › Recent activity and All entries: a job logged today says "Can be changed until", an older one has a padlock (SK-CU).
-
-- **80.** No NHI numbers (feature 53), on the preview, https://preview.uptoscratch.org.nz, using the made-up number ZZZ0016. (a) Skills › + Log a job, add a
-    skill, type "ZZZ0016" in its note and Save: the pop-up shows, with no "Save anyway"; tap its button, delete the number, Save: it saves. (b) Open
-    a guideline, + Add a note, type "Seen ZZZ0016 today" and tap outside the box: the pop-up shows. Go back to the list and open the guideline again:
-    the note reads "Seen today". (c) Mentoring › To discuss, add "ZZZ0016": the pop-up shows. (d) Notes with "Dec2026" and "TXA10mg" save as
-    usual. Then tell Claude "release", or what to change.
-- **82.** All entries' two views (SK-CS), on the preview, https://preview.uptoscratch.org.nz. Skills › All entries: (a) List has a heading for each day.
-    (b) Calendar: tap a day with dots and its entries show below; the arrows change the month. Open an entry and go Back: the calendar is
-    where you left it. Then tell Claude "release", or what to change.
 
 **Your checks on the live app**
 
-- **84.** Debrief questions (feature 56), on the preview's editor page, https://preview.uptoscratch.org.nz/editor.html, signed in as an editor.
-    (a) Open "Debrief questions", tap Change, change a line, Save: the list shows it, with "Not in the app yet". (b) Tap "Back to the standard
-    questions". The preview's own changes never reach the app. Then tell Claude "release", or what to change.
+- **84.** Debrief questions (feature 56), on the live editor page, https://uptoscratch.org.nz/editor.html, signed in as usual. (a) Open "Debrief
+    questions", tap Change, change a line, Save: the list shows it, with "Not in the app yet". The app has it the next morning: Skills › + Log a job ›
+    + Debrief. (b) Or tap "Back to the standard questions" to leave them as they are. Changes here are real: every debrief starts with them.
 - **62.** The checks left (T5, T7 to T9: items 36, 39, 40, 46, 57) are done after the release with a small group
     (owner, 24 Dec 2026), on the live app at https://uptoscratch.org.nz. Use made-up jobs.
     Send Claude the notes.
@@ -372,13 +361,7 @@ Still open, each for a later chat unless it says otherwise:
 
 ### 8.10 Locking entries after 24 hours (feature 51; owner, 27 Dec 2026)
 
-Built, on `dev` (SK-CQ, SK-CU, `docs/skills-log.md`); the owner checked the locking on the preview on 28 Dec 2026.
-
-**At the release, in this order:** (1) set `OLD_ENTRIES_LOCK_AT` to 24 hours after the release in `src/constants.js`, `supabase/schema.sql`,
-`supabase/changes/2026-12-27-1-entry-lock.sql` (a test fails unless all three agree); (2) with the owner's yes, run that change file on
-the live database; (3) merge into `main`. The preview uses 10 am on 27 Dec 2026, so its older entries are locked already.
-Feature 53 goes with it: in step 2, also with the owner's yes, run `supabase/changes/2026-12-27-2-no-nhi.sql` after the entry lock's file.
-Feature 55 too: in step 2, also with the owner's yes, run `supabase/changes/2026-12-27-3-accept-notice.sql` last, then deploy `job-notices` (verify_jwt off) there.
+Live since 28 Dec 2026 (SK-CQ, SK-CU, `docs/skills-log.md`). Entries from before it lock at 5:30 pm on 29 Dec 2026 (`OLD_ENTRIES_LOCK_AT`).
 
 ## 10. Style guide: how all code is written
 
@@ -423,7 +406,7 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (26 Dec 2026).** Features 1 to 50 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
+**Now (28 Dec 2026).** Features 1 to 56 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
 
@@ -437,18 +420,13 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 26 Dec 2026, third release:** the compact Settings and the log form (features 49, 50; 8.8), and the fixes from the independent
   reviews with shared records and private notes (8.9). The live database has changes 2 to 4 of 26 Dec: the old text
   in 11 shared jobs is cleared ("They all will have been tests").
+- **Released 28 Dec 2026:** entries lock after 24 hours (51), the weekly backup (52), no NHI numbers (53), accepting a job in one tap (55), All
+  entries as a list or a calendar (SK-CS), and editors' default debrief questions (56). The live database has the three changes of 27 Dec and
+  the new `job-notices`; each change has its undo file in `supabase/changes/`.
 
 **Next, in order.**
 
 - The owner confirms each person's shift colour on the manager page.
-- Locking entries after 24 hours (feature 51): on `dev`; the owner checked the locking on 28 Dec 2026, the lists' marks are to look at (8.4 item 78). Its database change is on the
-  test database only; the release steps are in 8.10.
-- No NHI numbers (feature 53): the same, on `dev` and waiting for the owner on the preview (8.4 item 80), released with 51 (8.10). Its
-  database change is on the test database only.
-- All entries as a list by day or a calendar (SK-CS): on `dev`, waiting for the owner on the preview (8.4 item 82). No database change.
-- Editors change the default debrief questions (feature 56): on `dev`, waiting for the owner on the preview (8.4 item 84). No database change.
-- Accepting a job in one tap (feature 55): on `dev`, checked by the owner on the preview (27 Dec 2026). Its database change and new
-  sender are on the test project only; released with 51 (8.10).
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 

@@ -13,7 +13,7 @@ create or replace function private.entry_locks_at(saved_at jsonb) returns timest
 language sql stable set search_path = '' as $$
   select greatest(
     to_timestamp(least(coalesce(private.json_number(saved_at), 0), 32503680000000) / 1000.0) + interval '24 hours',
-    timestamptz '2026-12-27T10:00:00+13:00' -- OLD_ENTRIES_LOCK_AT
+    timestamptz '2026-12-29T17:30:00+13:00' -- OLD_ENTRIES_LOCK_AT
   );
 $$;
 

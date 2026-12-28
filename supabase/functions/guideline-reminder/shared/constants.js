@@ -640,7 +640,7 @@ export const LOCK_AFTER_MS = 24 * 60 * 60 * 1000;
 export const LATE_SAVE_MS = 60 * 60 * 1000;
 // Entries from before feature 51 all lock at this moment. AT ITS RELEASE set it to 24 hours after the
 // release, here and in private.entry_locks_at (supabase/schema.sql and its change file): plan 8.10.
-export const OLD_ENTRIES_LOCK_AT = '2026-12-27T10:00:00+13:00';
+export const OLD_ENTRIES_LOCK_AT = '2026-12-29T17:30:00+13:00';
 // Each entry is one extra entry (prefix + its own id, note = JSON), so it syncs, stays private to
 // the learner (the entries table's row-level security) and needs no backend change (SK-K). A
 // deleted entry keeps its id with an empty note, so the deletion reaches the learner's other phones.

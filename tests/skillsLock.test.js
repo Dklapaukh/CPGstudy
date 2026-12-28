@@ -7,7 +7,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
-import { SIGNED_IN_BEFORE_KEY, SKILL_PATIENTS_KEY } from '../src/constants.js';
+import { SIGNED_IN_BEFORE_KEY, SKILL_PATIENTS_KEY, OLD_ENTRIES_LOCK_AT } from '../src/constants.js';
 import { copyFor, versionFor } from '../src/sharedJobs.js';
 import { debriefEntryId } from '../src/debriefLog.js';
 import { state } from '../src/state.js';
@@ -23,7 +23,10 @@ const ME = { id: ALEX.userId, name: ALEX.name };
 const HOUR = 60 * 60 * 1000;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let skew = 0; // how far the clock has been moved on
-const realNow = Date.now;
+// The clock starts at least 5 days after entries from before the feature locked, whatever day it is.
+const phoneNow = Date.now;
+const START_SKEW = Math.max(0, Date.parse(OLD_ENTRIES_LOCK_AT) + 5 * 24 * HOUR - phoneNow());
+const realNow = () => phoneNow() + START_SKEW;
 Date.now = () => realNow() + skew;
 
 const accounts = fakeAccountDatabase([ALEX]);
