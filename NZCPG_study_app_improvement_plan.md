@@ -245,7 +245,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **86.** Draw up the dose by hand (feature 38), at https://preview.uptoscratch.org.nz, Activities › Draw up the dose.
     (a) Or one medicine › Midazolam: for the IV seizure dose pick the 10 ml syringe, tap the midazolam, pull up 2 ml, tap saline 10 ml, pull to
     10 ml, Ready to give, push down to 5 ml, Check. All three should be ticked. (b) An IM one: the brown needle shows at Ready to give. (c) Is the
-    1 ml syringe easy to stop on a mark with a finger? (d) Should the dose be shown, or known (DU-S)? (e) Send the rest of the ampoule photos.
+    1 ml syringe easy to stop on a mark with a finger? (d) Does the oxytocin you carry look like the one drawn (DU-U)?
+    If not, send a photo.
 
 
 
@@ -448,7 +449,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - On `dev`, waiting for the owner on the preview (8.4 item 85): who is working, the people on a job and last names (feature 57, 8.11). Its
   list needs the confirmed colours above, and its release a database change. OPA and NPA (SK-CV) go out with it.
 - On `dev`, waiting for the owner on the preview (8.4 item 86): Draw up the dose by hand, with ampoules drawn from the owner's photos
-  (feature 38, DU-O to DU-T). Next: the rest of the photos, then bags and powders by hand.
+  (feature 38, DU-O to DU-V). Next: bags and powders by hand.
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 

@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-28: Draw up the dose: adenosine, adrenaline, amiodarone, atropine, droperidol, magnesium and oxytocin look like the real ones, and
+  the 20 ml saline is bigger than the 10 ml (feature 38, DU-U, DU-V, `docs/draw-up.md`).
 - 2026-12-28: Draw up the dose is done by hand: pick a syringe marked in ml, tap ampoules onto the needle, dilute and give; each part is marked.
   Bags, powders and pre-filled syringes stay as they were for now (feature 38, DU-O to DU-T, `docs/draw-up.md`).
 - 2026-12-28: Adding people to a job lists the shift working at its time first, as cards with their shift colour, from a solid button; accounts have

@@ -1,8 +1,8 @@
 /*
  * The ampoules, vials and saline of "Draw up the dose", drawn on canvas standing up in a box 100 wide
- * and 200 high, in the style of the syringes (syringeDrawing.js). Every one has its opening and its
- * foot at the same height, so the needle goes into any of them. Depends on ampouleLooks.js,
- * benchShapes.js, drawUpBench.js and the data passed in.
+ * and 200 high, in the style of the syringes (syringeDrawing.js). Every one stands on the same foot, and
+ * all but a smaller one (`size`) open at the same height, so the needle goes into any of them. Depends
+ * on ampouleLooks.js, benchShapes.js, drawUpBench.js and the data passed in.
  */
 import { SHAPE, lookOf } from './ampouleLooks.js';
 import { ampouleOf } from '../drawUpBench.js';
@@ -16,6 +16,7 @@ import {
   shaded,
   shadedBox,
   castShadow,
+  drawnAt,
 } from './benchShapes.js';
 
 export const AMPOULE_BOX = { width: 100, height: 200, foot: 196 };
@@ -29,6 +30,9 @@ const INK = '#1b222c';
 const PAPER = '#fdfdfb';
 const AMBER = shaded({ dark: '#6b3a17', light: '#c98a4d', colour: '#99591f' });
 const AMBER_FLUID = shaded({ dark: '#59300f', light: '#b87536', colour: '#874a16' });
+const POWDER = shaded({ dark: '#d9d5c8', light: '#fffefa', colour: '#f1eee4' });
+const POWDER_TOP = 128; // a powder does not fill its vial
+const STRIP_FOOT = 0.2; // how much of a strip its lower end is
 const TAB = [
   [0, '#c9d3dc'],
   [0.3, '#f8fafb'],
@@ -196,27 +200,28 @@ function writeLine(pen, font, room, { words, x = 0, y, size, weight = 700, ink =
   return width;
 }
 
-/** The strength's line, on its coloured pill when the look has one. */
-function writeStrength(pen, font, room, { pill, strength }, line) {
+/** A line of words on its coloured pill, or with none when there is no colour for one. */
+function writeOnPill(pen, font, room, pill, line) {
   if (pill) {
-    pen.font = `700 ${line.size}px ${font}`;
+    pen.font = `${line.weight || 700} ${line.size}px ${font}`;
     const width = Math.min(room, pen.measureText(line.words).width + 9);
     const height = line.size + 4;
     box(pen, -width / 2, line.y - height / 2 - 0.5, width, height, height / 2, pill);
   }
-  writeLine(pen, font, pill ? room - 7 : room, { ...line, ink: strength });
+  writeLine(pen, font, pill ? room - 7 : room, line);
 }
 
 /** Colours the label's edges, and returns the place left between them: { x, y, width, height }. */
 function drawStrips(pen, font, strips, percent, place) {
   const left = { ...place };
-  strips.forEach(({ side, size, colour, text, hasPercent }) => {
+  strips.forEach(({ side, size, colour, foot, text, hasPercent }) => {
     const isBeside = side === 'left' || side === 'right';
     const width = isBeside ? size : left.width;
     const height = isBeside ? left.height : size;
     const x = side === 'right' ? left.x + left.width - size : left.x;
     const y = side === 'bottom' ? left.y + left.height - size : left.y;
     box(pen, x, y, width, height, 0, colour);
+    if (foot) box(pen, x, y + height * (1 - STRIP_FOOT), width, height * STRIP_FOOT, 0, foot);
     const words = hasPercent ? percent : text;
     if (words) {
       pen.save();
@@ -264,15 +269,16 @@ function writeAlong(pen, font, ampoule, label, place) {
       ink: label.percent,
     });
   } else {
-    writeLine(pen, font, room, { ...line, words: ampoule.name, y: -8 });
+    writeOnPill(pen, font, room, label.namePill, { ...line, words: ampoule.name, y: -8 });
   }
-  writeStrength(pen, font, room, label, { words: strengthText(ampoule), y: 9.5, size: 11 });
+  const strength = { words: strengthText(ampoule), y: 9.5, size: 11, ink: label.strength };
+  writeOnPill(pen, font, room, label.pill, strength);
 }
 
 /** A name with the amount and the volume under it, across a wide label. */
 function writeAcross(pen, font, ampoule, label, place) {
   const room = place.width - 5;
-  const { amount, unit, holds, name } = ampoule;
+  const { amount, unit, holds, name, isPowder } = ampoule;
   pen.translate(place.x + place.width / 2, place.y);
   const words = name.split(' ');
   const size = words.length > 1 ? 11 : 12.5;
@@ -294,8 +300,10 @@ function writeAcross(pen, font, ampoule, label, place) {
     writeLine(pen, font, room, { ...strength, words: `${holds} ml` });
     return;
   }
-  writeStrength(pen, font, room, label, { ...strength, words: `${amount} ${unit}` });
-  writeLine(pen, font, room, { words: `in ${holds} ml`, y: foot + step * 1.42, size: 12 });
+  const amountLine = { ...strength, words: `${amount} ${unit}`, ink: label.strength };
+  writeOnPill(pen, font, room, label.pill, amountLine);
+  const under = isPowder ? 'powder' : `in ${holds} ml`;
+  writeLine(pen, font, room, { words: under, y: foot + step * 1.42, size: 12 });
 }
 
 /** The saline's own label: half green, its strength and size below its name. */
@@ -351,7 +359,7 @@ function drawLabel(pen, id, look, outline, font) {
 /* ---------- The whole ampoule ---------- */
 
 /** The glass and what is left in it: `full` is 0 to 1. */
-function drawBody(pen, look, { half, body, fillTop }, full) {
+function drawBody(pen, look, { half, body, fillTop }, full, isPowder) {
   const path = bodyPath(body);
   const left = MIDDLE - half;
   pen.save();
@@ -364,28 +372,46 @@ function drawBody(pen, look, { half, body, fillTop }, full) {
   pen.save();
   pen.clip(path);
   if (full > 0) {
-    const height = (body.bottom - fillTop) * full;
-    pen.fillStyle = across(pen, left, half * 2, look.isAmber ? AMBER_FLUID : FLUID);
+    const height = (body.bottom - (isPowder ? POWDER_TOP : fillTop)) * full;
+    const fluid = look.isAmber ? AMBER_FLUID : FLUID;
+    pen.fillStyle = across(pen, left, half * 2, isPowder ? POWDER : fluid);
     pen.fillRect(left, body.bottom - height, half * 2, height);
   }
   pen.restore();
+}
+
+/** Draws an ampoule at its own size beside the others, on the same foot. */
+function atItsSize(pen, { size = 1 }, draw) {
+  drawnAt(pen, MIDDLE * (1 - size), AMPOULE_BOX.foot * (1 - size), size, draw);
 }
 
 /** An ampoule by its id; `full` is how much is left, 0 to 1. */
 export function drawAmpoule(pen, id, { full = 1, isOpen = false, font }) {
   const look = lookOf(id);
   const outline = OUTLINES[look.shape](look);
-  drawBody(pen, look, outline, full);
   const { body, half } = outline;
   const shine = body.shoulder + 8;
-  box(pen, MIDDLE - half + 4, shine, 3, body.bottom - shine - 12, 1.5, 'rgba(255, 255, 255, 0.5)');
-  drawTop(pen, look, isOpen);
-  drawLabel(pen, id, look, outline, font);
+  atItsSize(pen, look, () => {
+    drawBody(pen, look, outline, full, ampouleOf(id).isPowder);
+    box(
+      pen,
+      MIDDLE - half + 4,
+      shine,
+      3,
+      body.bottom - shine - 12,
+      1.5,
+      'rgba(255, 255, 255, 0.5)',
+    );
+    drawTop(pen, look, isOpen);
+    drawLabel(pen, id, look, outline, font);
+  });
 }
 
 /** The parts of an open ampoule in front of its needle: a vial's collar, and the label. */
 export function drawAmpouleFront(pen, id, font) {
   const look = lookOf(id);
-  if (look.shape === SHAPE.VIAL) drawVialTop(pen, look, true);
-  drawLabel(pen, id, look, OUTLINES[look.shape](look), font);
+  atItsSize(pen, look, () => {
+    if (look.shape === SHAPE.VIAL) drawVialTop(pen, look, true);
+    drawLabel(pen, id, look, OUTLINES[look.shape](look), font);
+  });
 }

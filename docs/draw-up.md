@@ -26,9 +26,9 @@
   `tests/drawUpBench.test.js` makes every dose for every patient, so one that no syringe can give exactly fails there.
 - **The pictures** are drawn on canvas: `syringeDrawing.js` (syringes, needles), `ampouleDrawing.js` and `ampouleLooks.js` (shapes and colours of
   each ampoule, from the owner's photos), `benchShapes.js`. What an ampoule holds is in `ampoules` in `content/dose-volumes.js`, held to its
-  guideline by a test. **To add one from a photo**: its colours in `ampouleLooks.js`; without that it has a plain look. Still plain: adenosine,
-  adrenaline, amiodarone, atropine, droperidol, magnesium, oxytocin. Drawn but not asked yet: morphine (ranges), metaraminol and GTN
-  (infusions), the bag of 5% glucose.
+  guideline by a test. **To add one from a photo**: its colours in `ampouleLooks.js`; without that it has a plain look. None asked by hand is
+  plain now (held by a test). Drawn but not asked by hand yet: morphine (ranges), metaraminol and GTN (infusions), the bag of 5% glucose, and
+  the cefazolin and ceftriaxone powders. The 10 ml saline is drawn smaller than the 20 ml (`size`).
 - **Bags, powders and pre-filled syringes** (DU-Q: `wrong` instead of `ampoules` in its preparation): Adrenaline from a litre bag, Ketamine IV for
   analgesia, Cefazolin, Ceftriaxone, Hydrocortisone, Tenecteplase and Enoxaparin. One of three preparations is chosen first; then the syringe
   (`src/views/syringe.js`), marked in the dose with the volume beside it, at one of the two smallest sizes that hold the dose with it on a
@@ -83,6 +83,11 @@
 - DU-R (Claude, 28 Dec 2026): a dilution of the same strength made in another amount is right if it is enough for the dose (0.6 ml of ketamine to
   6 ml). For ketamine over 100 mg the recipe is made twice over (2 ml to 20 ml).
 - DU-S (Claude, 28 Dec 2026): the amount of the dose is not shown before Check, though the prototype's heading had it, as knowing it is what
-  the practice levels and scores have tested since DU-A.
+  the practice levels and scores have tested since DU-A. Confirmed by the owner, 28 Dec 2026: "hidden, as now".
 - DU-T (Claude, 28 Dec 2026): the plunger stops halfway between marks (above); Start again; a push too far can be pulled back until Check; the screen's title is
   hidden during a round, for room. The naloxone label says 0.4 mg, as the guideline does, where the real one says 400 micrograms.
+- DU-U (owner, 28 Dec 2026): the rest of the ampoules are drawn from the owner's photos, "no brand marks, with the name and strength showing".
+  "Please find an oxytocin ampoule to use on the internet": drawn from the picture on its UK maker's page (hameln, 10 IU in 1 ml), which says
+  ring colours may differ; the one stocked here may look different. Every strength agrees with its guideline. Claude: labels use the
+  guideline's units (atropine 0.6 mg, where the real one says 600mcg; magnesium 10 mmol, where it says 2.5 g; oxytocin units, not IU).
+- DU-V (owner, 28 Dec 2026): "make the 20ml saline ampoule physically bigger than the 10ml one".

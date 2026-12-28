@@ -33,10 +33,11 @@ const NO_DILUTION = 'The guideline gives no dilution for this dose.';
 
 /**
  * The ampoules and vials people draw up from, as the owner's service stocks them: what `holds` ml
- * contain, the words on the label, and `percent` for one known by it. Drawn by views/ampouleDrawing.js.
+ * contain (none for a powder), the words on the label, and `percent` for one known by it. Drawn by
+ * views/ampouleDrawing.js.
  */
 export const ampoules = {
-  adenosine: { name: 'Adenosine', holds: 2, amount: 6, unit: 'mg' },
+  adenosine: { name: 'Adenosine', holds: 2, amount: 6, unit: 'mg', isVial: true },
   adrenaline: { name: 'Adrenaline', holds: 1, amount: 1, unit: 'mg' },
   amiodarone: { name: 'Amiodarone', holds: 3, amount: 150, unit: 'mg' },
   atropine: { name: 'Atropine', holds: 1, amount: 0.6, unit: 'mg' },
@@ -55,7 +56,9 @@ export const ampoules = {
   rocuronium: { name: 'Rocuronium', holds: 5, amount: 50, unit: 'mg', isVial: true },
   ropivacaine: { name: 'Ropivacaine', holds: 20, amount: 150, unit: 'mg', percent: '0.75%' },
   tranexamic: { name: 'Tranexamic acid', holds: 10, amount: 1, unit: 'g' },
-  // Not asked yet: doses that are ranges or infusions, and bags (docs/draw-up.md).
+  // Not asked by hand yet: doses that are ranges or infusions, bags and powders (docs/draw-up.md).
+  cefazolin: { name: 'Cefazolin', amount: 1, unit: 'g', isVial: true, isPowder: true },
+  ceftriaxone: { name: 'Ceftriaxone', amount: 2, unit: 'g', isVial: true, isPowder: true },
   glucoseBag: { name: 'Glucose 5%', holds: 100 },
   gtn: { name: 'GTN', holds: 10, amount: 50, unit: 'mg' },
   metaraminol: { name: 'Metaraminol', holds: 1, amount: 10, unit: 'mg' },

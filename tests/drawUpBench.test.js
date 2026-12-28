@@ -23,6 +23,7 @@ import {
   rightVolume,
   tapAmpoule,
 } from '../src/drawUpBench.js';
+import { lookOf } from '../src/views/ampouleLooks.js';
 import { playRight, rightSizes } from './drawUpPlay.js';
 
 const guidelines = flattenGuidelines(guidelineData);
@@ -69,6 +70,8 @@ test('only bags, powders and pre-filled syringes are not drawn up by hand (DU-Q)
 test('every ampoule holds what its own guideline says', () => {
   const PAGES = {
     calcium: ['14.8', '(1 g) in 10 ml'],
+    cefazolin: ['14.49', '1 g of cefazolin as a powder'],
+    ceftriaxone: ['14.9', '2 g of ceftriaxone as a powder'],
     gtn: ['14.50', '50 mg/10 ml'],
     magnesium: ['14.27', '5 ml ampoule containing 10 mmol'],
     tranexamic: ['14.47', '10 ml ampoule containing 1 g'],
@@ -86,6 +89,12 @@ test('every ampoule holds what its own guideline says', () => {
       `${id}: ${words} in ${page.n}`,
     );
   }
+});
+
+test('every ampoule asked by hand has its own look, and the 20 ml saline is the bigger', () => {
+  for (const id of new Set(byHand.flatMap((dose) => preparations[dose.prep].ampoules)))
+    assert.notEqual(lookOf(id), lookOf('none'), id);
+  assert.ok(lookOf('saline10').size < (lookOf('saline20').size || 1));
 });
 
 test('a recipe is as strong as its preparation says', () => {
