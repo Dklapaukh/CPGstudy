@@ -146,6 +146,7 @@ import {
   pullBenchTo,
   shakeBench,
   takeSecondOnBench,
+  takeNewOnBench,
   giveOtherOnBench,
   readyBench,
   restartBench,
@@ -902,8 +903,8 @@ const changeToShelf = (change) => (button) => {
   changeBenchBy(change);
   if (state.drawUp?.bench.size === 0) changeDrawUp(() => {})(button);
 };
-const shakeOnScreen = changeToShelf(shakeBench);
 const takeSecondOnScreen = changeToShelf(takeSecondOnBench);
+const takeNewOnScreen = changeToShelf(takeNewOnBench);
 
 /** − or +: the plunger one stop or one mark down (-1) or up (1). */
 function nudgePlunger(direction) {
@@ -1237,8 +1238,9 @@ const clickActions = {
     bringBenchIntoView();
   },
   'draw-up-ampoule': (button) => changeBenchBy(() => tapBenchAmpoule(button.dataset.ampoule)),
-  'draw-up-shake': shakeOnScreen,
+  'draw-up-shake': () => changeBenchBy(shakeBench),
   'draw-up-second': takeSecondOnScreen,
+  'draw-up-new': takeNewOnScreen,
   'draw-up-ready': changeDrawUp(readyBench),
   'draw-up-other': changeDrawUp(giveOtherOnBench),
   'draw-up-restart': changeDrawUp(restartBench, true),

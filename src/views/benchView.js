@@ -14,7 +14,10 @@ import {
   ampouleOf,
   benchAmpoules,
   canShake,
+  addedTo,
+  canTakeNew,
   canTakeSecond,
+  givenInHand,
   isBenchStarted,
   isInHandGiven,
   isUsedUp,
@@ -39,7 +42,7 @@ const HEAD_ROOM = 74; // above the syringe, for the plunger of an empty one
 const MOST_PX_PER_MM = 4.6;
 const SYRINGE_AT = 0.36; // across the stage beside the ampoules
 const FULL_HUB_PX_PER_MM = 26 / 6; // a syringe drawn smaller has a narrower needle hub
-const MAGNIFIER = { most: 66, share: 0.21, gap: 10, foot: 78, footWithShake: 128 };
+const MAGNIFIER = { most: 66, share: 0.21, gap: 10, head: 86, foot: 78, footWithShake: 128 };
 const MAGNIFIED = { 1: 3.4, 50: 2.7 };
 const USUALLY_MAGNIFIED = 2.4;
 const SHELF = { edge: 4, gap: 3, words: 70, tallest: 160, foot: 4 };
@@ -60,6 +63,15 @@ function ampouleWords(id) {
   return `${name} ${size.replaceAll(' ', NO_BREAK)}`;
 }
 
+/** What an ampoule's button says; a bag with a medicine in it says so: "0.9% saline + adrenaline". */
+function buttonWords(bench, id) {
+  if (bench.needleIn?.id === id && isUsedUp(bench, id)) return 'Open another';
+  const added = addedTo(bench, id).map(
+    (each) => `+${NO_BREAK}${ampouleOf(each.id).name.toLowerCase()}`,
+  );
+  return added.length ? `${ampouleOf(id).name} ${added.join(' ')}` : ampouleWords(id);
+}
+
 /** The syringes to pick from, each as wide as its drawing. */
 function shelfHtml() {
   const syringes = BENCH_SIZES.map(
@@ -69,17 +81,32 @@ function shelfHtml() {
   return `<div class="bench__shelf" role="group" aria-label="Syringes">${syringes.join('')}</div>`;
 }
 
-/** The ampoules: a tap puts one on the needle, or takes it off. For a powder, a second syringe too. */
+/** The ampoules: a tap puts one on the needle, or takes it off. For a powder, a second syringe too, and for a bag a new one. */
 function ampoulesHtml(question, bench) {
   const buttons = benchAmpoules(question).map(
     (id) => `<button type="button" data-action="draw-up-ampoule" data-ampoule="${id}"
-      aria-pressed="false"><canvas aria-hidden="true"></canvas><span>${escapeHtml(ampouleWords(id))}</span></button>`,
+      aria-pressed="false"><canvas aria-hidden="true"></canvas><span>${escapeHtml(buttonWords(bench, id))}</span></button>`,
   );
   const second = canTakeSecond(question, bench)
     ? '<button type="button" data-action="draw-up-second"><canvas aria-hidden="true"></canvas><span>Second syringe</span></button>'
     : '';
-  return `<div class="bench__ampoules" role="group" aria-label="Ampoules">${buttons.join('')}${second}</div>`;
+  const fresh = canTakeNew(question)
+    ? '<button class="bench__new" type="button" data-action="draw-up-new">New syringe</button>'
+    : '';
+  return `<div class="bench__ampoules" role="group" aria-label="Ampoules">${buttons.join('')}${second}${fresh}</div>`;
 }
+
+/** The ml in the syringe, or once it is being given the ml given and left (DU-AC). Never the dose. */
+const readingHtml = (bench) =>
+  bench.stage === BENCH_STAGE.GIVE
+    ? `Given <b>${givenInHand(bench)} ml</b> ${bench.volume} ml left`
+    : `In syringe <b>${bench.volume} ml</b>`;
+
+/** The same for a screen reader, which hears it from the plunger. */
+const readingWords = (bench) =>
+  bench.stage === BENCH_STAGE.GIVE
+    ? `${givenInHand(bench)} ml given, ${bench.volume} ml left`
+    : `${bench.volume} ml`;
 
 /** The syringe picked, with everything that moves it. */
 function syringeStageHtml(question, bench) {
@@ -91,6 +118,7 @@ function syringeStageHtml(question, bench) {
   return `<div class="bench__pull" role="slider" tabindex="0" data-plunger
       aria-label="Plunger of the ${bench.size} ml syringe" aria-orientation="vertical"
       aria-valuemin="0" aria-valuemax="${SYRINGES[bench.size].max}"></div>
+    <p class="bench__reading" aria-hidden="true">${readingHtml(bench)}</p>
     ${isGiving ? '' : ampoulesHtml(question, bench)}${shake}
     <div class="bench__nudge"><button type="button" data-action="draw-up-less"
       aria-label="Push down a little">−</button><button type="button" data-action="draw-up-more"
@@ -118,6 +146,7 @@ export const isBenchReady = (bench) =>
 
 // What is on the screen now, for a redraw when its size or fonts change: { question, bench }.
 let shown = null;
+let paintedBags = ''; // the bags' own labels on the buttons, as last drawn
 let frame = 0;
 let sizer = null;
 let isWaitingForFonts = false;
@@ -147,6 +176,18 @@ function paintShelf(shelf, height) {
   });
 }
 
+/** What the label stuck on a bag says of each medicine put in it: ["+ Adrenaline", "1 ml"]. */
+const addedLabels = (bench, id) =>
+  addedTo(bench, id).map((each) => [`+ ${ampouleOf(each.id).name}`, `${each.ml} ml`]);
+
+/** Draws the ampoules' buttons again when what is in a bag has changed, and not at every move. */
+function paintBags(element, bench) {
+  const now = JSON.stringify(Object.keys(bench.vessels).map((id) => addedLabels(bench, id)));
+  if (now === paintedBags) return;
+  paintedBags = now;
+  paintAmpoules(element);
+}
+
 /** The picture of the button for a second syringe: a small one, empty. */
 function paintSecond(button, font) {
   if (!button) return;
@@ -170,7 +211,9 @@ function paintAmpoules(element) {
     if (!(height > 0)) return;
     const scale = height / AMPOULE_BOX.height;
     const pen = penFor(button.querySelector('canvas'), height / 2, height);
-    if (pen) drawnAt(pen, 0, 0, scale, () => drawAmpoule(pen, button.dataset.ampoule, { font }));
+    const { ampoule } = button.dataset;
+    const added = addedLabels(shown.bench, ampoule);
+    if (pen) drawnAt(pen, 0, 0, scale, () => drawAmpoule(pen, ampoule, { added, font }));
   });
   paintSecond(element.querySelector('[data-action="draw-up-second"]'), font);
 }
@@ -194,6 +237,7 @@ function paintNeedle(pen, question, bench, place, height, font) {
     return;
   }
   const { needleIn } = bench;
+  let inFront = null;
   const inAmpouleBox = (draw) =>
     drawnAt(
       pen,
@@ -207,21 +251,23 @@ function paintNeedle(pen, question, bench, place, height, font) {
     const { volume, mixed } = bench.vessels[id];
     const full = volume / (ampouleOf(id).holds || VIAL_ROOM);
     const hasPowder = Boolean(ampouleOf(id).isPowder) && !mixed;
+    const added = addedLabels(bench, id);
     inAmpouleBox(() => drawAmpoule(pen, id, { full, hasPowder, isOpen: true, font }));
+    inFront = () => drawAmpouleFront(pen, id, { added, font });
   }
   drawNeedle(pen, NEEDLES.drawingUp, x, collar, narrowed);
-  if (needleIn) inAmpouleBox(() => drawAmpouleFront(pen, needleIn.id, font));
+  if (inFront) inAmpouleBox(inFront);
 }
 
 /** The magnifier: the same syringe, larger, around the bung, and clear of the buttons at the `foot`. */
 function paintMagnifier(pen, bench, place, { width, height, foot }, font) {
   const { size, volume } = bench;
   const { y, scale } = place;
-  const { most, share, gap } = MAGNIFIER;
+  const { most, share, gap, head } = MAGNIFIER;
   const bungY = y - (SYRINGE_SHAPES[size].scaleLength * volume * scale) / SYRINGES[size].max;
   const radius = Math.min(most, (width - ITEMS_WIDTH) * share);
   const x = width - radius - gap;
-  const middle = Math.min(height - radius - foot, Math.max(radius + gap, bungY));
+  const middle = Math.min(height - radius - foot, Math.max(radius + head, bungY));
   const larger = MAGNIFIED[size] || USUALLY_MAGNIFIED;
   const circle = (extra) => {
     pen.beginPath();
@@ -293,14 +339,15 @@ export function showBench(question, bench) {
   const plunger = element?.querySelector('[data-plunger]');
   if (!plunger) return;
   plunger.setAttribute('aria-valuenow', bench.volume);
-  plunger.setAttribute('aria-valuetext', `${bench.volume} ml`);
+  plunger.setAttribute('aria-valuetext', readingWords(bench));
+  element.querySelector('.bench__reading').innerHTML = readingHtml(bench);
   element.querySelectorAll('[data-ampoule]').forEach((button) => {
     const { ampoule } = button.dataset;
     const isOn = bench.needleIn?.id === ampoule;
     button.setAttribute('aria-pressed', isOn);
-    const words = isOn && isUsedUp(bench, ampoule) ? 'Open another' : ampouleWords(ampoule);
-    button.querySelector('span').textContent = words;
+    button.querySelector('span').textContent = buttonWords(bench, ampoule);
   });
+  paintBags(element, bench);
   const message = element.querySelector('[role="status"]');
   if (message.textContent !== bench.message) message.textContent = bench.message;
   document.querySelector('.round-bar__main').disabled = !isBenchReady(bench);

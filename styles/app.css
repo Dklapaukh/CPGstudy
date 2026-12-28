@@ -5835,6 +5835,32 @@ ul.sort-piece__text {
   line-height: 1;
   cursor: pointer;
 }
+.bench__ampoules .bench__new {
+  flex: none;
+  min-height: 44px;
+  border: 1px solid #b9aed0;
+  background: #fff;
+  color: #4a2590;
+  font-weight: 700;
+}
+/* The ml in the syringe, or given: in one place, so it can be read while the plunger moves. */
+.bench__reading {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: right;
+  pointer-events: none;
+}
+.bench__reading b {
+  display: block;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
 .bench__shake {
   position: absolute;
   right: 10px;

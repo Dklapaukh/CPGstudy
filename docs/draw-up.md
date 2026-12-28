@@ -21,11 +21,12 @@
   Nothing comes out until Shake is pressed. The 2 g of ceftriaxone adds 1 ml to its 4 (14.9); 14.49 gives no such volume for cefazolin, so
   none is added. Any powder offers a Second syringe, which is needed only for Ceftriaxone IM (`inTwo`): each is then given in turn.
 - **Bags** (Adrenaline IV bolus, Ketamine IV for analgesia; `dilute.bag`): both bags are on the bench of these two doses. The medicine is pushed
-  into one and it is shaken; then the used syringe goes, and a new one is picked to draw up the dose. A bag is as strong as its
-  guideline says (1 mg in 1 litre), leaving out the ml that go into it.
+  into one and it is shaken; then the dose is drawn up with the same syringe or, by New syringe, another. A yellow label on the bag, and its button
+  ("0.9% saline + adrenaline"), say what was put in it. A bag is as strong as its guideline says (1 mg in 1 litre), leaving out the ml that go into it.
 - **The syringes** show only their real ml marks; the 50 ml one goes to 60. On a 5 ml and larger the plunger also stops halfway between two
   marks, so that 2.5 ml can be given from a 10 ml syringe. It is dragged, or moved by − and + or the arrow keys (it is a slider to a screen
-  reader, which says the ml). A magnifier shows the bung against the marks. Only the bench is changed as it moves, never the whole screen.
+  reader, which says the ml). A magnifier shows the bung against the marks. The ml in the
+  syringe, or given and left, are at the top right, never the dose. Only the bench is changed as it moves, never the whole screen.
 - **Check** marks each medicine drawn up, the dilution and the dose given, with the guideline's lines; for a powder also what it was dissolved in
   and the two syringes, and for a bag what went in and which bag it was. All must be right (DU-H). More than the
   dose may be drawn up. Where the guideline neither dilutes a dose nor says "undiluted" (Adenosine, Calcium, Levetiracetam, Lignocaine IO,
@@ -105,6 +106,10 @@
   Second syringe shows for every powder, so that it does not give the answer away.
 - DU-Z (owner, 29 Dec 2026, "Both, on those two doses"): the 1 litre bag of saline and the 100 ml bag of glucose. Claude: only the 10 ml saline
   ampoule is beside them, for room.
-- DU-AA (owner, 29 Dec 2026, "Always a new syringe"): for the dose, once the medicine is in the bag; the note after Check says it is our practice.
+- DU-AA (owner, 29 Dec 2026, "Always a new syringe"): for the dose, once the medicine is in the bag; replaced by DU-AC.
 - DU-AB (owner, 29 Dec 2026, "Makers' pictures, now"): the litre bag is drawn from the picture of the maker's bag on a supplier's page (EBOS,
   AHB1324), with no brand marks. Claude: a white panel behind the print of both bags, so that it can be read.
+- DU-AC (owner, 29 Dec 2026): "something that shows the volume currently drawn/ administered as it can be hard to tell"; for a bag "asking for a
+  second syringe is fine but it should be optional". Claude: neither is marked, and the note after Check says why a new one is our suggestion.
+- DU-AD (owner, 29 Dec 2026): "It also needs to be clear that the saline has the adrenaline in it after its been added". Claude: as the label
+  that is stuck on a real bag, with the ml the learner put in, right or wrong.

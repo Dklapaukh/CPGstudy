@@ -35,7 +35,7 @@ const OVER_75 = 'aged 78';
 // For a medicine whose guideline neither dilutes this dose nor says "undiluted".
 const NO_DILUTION = 'The guideline gives no dilution for this dose.';
 const NEW_SYRINGE =
-  'The new syringe is our practice, not from the guideline: undiluted medicine left in the used one could be more than the dose.';
+  'A new syringe for the dose is our suggestion, not from the guideline: undiluted medicine left in the used one could be more than the dose.';
 
 /**
  * The ampoules and vials people draw up from, as the owner's service stocks them: what `holds` ml

@@ -65,7 +65,7 @@ function playPowder(question, { pick, tap, pullTo, shake, second }) {
 }
 
 /** Puts the medicine in its bag, and draws up the dose with a new syringe. */
-function playBag(question, { pick, tap, pullTo, shake }) {
+function playBag(question, { pick, tap, pullTo, shake, fresh }) {
   const [main] = question.prep.ampoules;
   const { bag, from } = question.prep.dilute;
   pick(sizesFor([from[main]])[0]);
@@ -74,6 +74,7 @@ function playBag(question, { pick, tap, pullTo, shake }) {
   tap(bag);
   pullTo(0);
   shake();
+  fresh();
   pick(rightSizes(question)[0]);
   tap(bag);
   pullTo(rightVolume(question));
@@ -93,7 +94,7 @@ function playAmpoules(question, { pick, tap, pullTo }) {
 }
 
 /**
- * Plays it by calling `pick(size)`, `tap(ampoule id)`, `pullTo(volume)`, `shake()`, `second()`,
+ * Plays it by calling `pick(size)`, `tap(ampoule id)`, `pullTo(volume)`, `shake()`, `second()`, `fresh()` (a new syringe),
  * `ready()` and `other()`. `giveShort` ml are left in the last syringe, for a wrong dose.
  */
 export function playRight(question, actions, giveShort = 0) {

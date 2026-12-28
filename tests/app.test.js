@@ -1518,6 +1518,7 @@ async function drawUpAnswer(right) {
     pullTo: pullPlungerTo,
     shake: () => click($('[data-action="draw-up-shake"]')),
     second: () => click($('[data-action="draw-up-second"]')),
+    fresh: () => click($('[data-action="draw-up-new"]')),
     ready: () => click($('[data-action="draw-up-ready"]')),
     other: () => click($('[data-action="draw-up-other"]')),
   };
@@ -1591,6 +1592,7 @@ test('the bench: tapping ampoules and pulling change it in place, and Start agai
   assert.equal(ampoule.getAttribute('aria-pressed'), 'true');
   press('ArrowUp');
   assert.equal(plunger.getAttribute('aria-valuetext'), '0.1 ml', 'halfway to a mark');
+  assert.equal($('.bench__reading').textContent, 'In syringe 0.1 ml');
   press('End');
   assert.equal(plunger.getAttribute('aria-valuenow'), '2');
   assert.equal(ampoule.textContent, 'Open another');
@@ -1606,6 +1608,8 @@ test('the bench: tapping ampoules and pulling change it in place, and Start agai
   assert.match(says(), /^IM needle on/);
   assert.equal($('[data-ampoule]'), null);
   assert.ok($('[data-action="draw-up-check"]').disabled, 'nothing given yet');
+  click($('[data-action="draw-up-less"]'));
+  assert.equal($('.bench__reading').textContent, 'Given 0.1 ml 0.9 ml left');
   click($('[data-action="draw-up-restart"]'));
   assert.ok($('[data-size="3"]'), 'a syringe is picked again');
   assert.equal(state.drawUp.checked, false);

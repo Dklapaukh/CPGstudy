@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-29: Draw up the dose shows the ml in the syringe or given; a bag is labelled with what was put in it, and a new syringe after it is
+  optional (feature 38, DU-AC, DU-AD, `docs/draw-up.md`).
 - 2026-12-29: Draw up the dose: cefazolin, ceftriaxone, and adrenaline and ketamine from a bag are done by hand; hydrocortisone is no longer
   asked (feature 38, DU-W to DU-AB, `docs/draw-up.md`).
 - 2026-12-28: Draw up the dose: adenosine, adrenaline, amiodarone, atropine, droperidol, magnesium and oxytocin look like the real ones, and

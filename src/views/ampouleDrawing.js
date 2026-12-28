@@ -32,6 +32,7 @@ const AMBER = shaded({ dark: '#6b3a17', light: '#c98a4d', colour: '#99591f' });
 const AMBER_FLUID = shaded({ dark: '#59300f', light: '#b87536', colour: '#874a16' });
 const POWDER = shaded({ dark: '#d9d5c8', light: '#fffefa', colour: '#f1eee4' });
 const POWDER_TOP = 128; // a powder does not fill its vial
+const ADDED_LABEL = { top: 146, height: 42, colour: '#ffe45c', edge: '#8a6d00' };
 const STRIP_FOOT = 0.2; // how much of a strip its lower end is
 const TAB = [
   [0, '#c9d3dc'],
@@ -354,6 +355,29 @@ function drawLabel(pen, id, look, outline, font) {
   pen.restore();
 }
 
+/** The label stuck on a bag once a medicine is in it: its name and the ml put in (DU-AD). */
+function drawAddedLabel(pen, font, half, added) {
+  if (!added?.length) return;
+  const { top, height, colour, edge } = ADDED_LABEL;
+  const step = height / (added.length * 2);
+  pen.save();
+  pen.textAlign = 'center';
+  pen.textBaseline = 'middle';
+  box(pen, MIDDLE - half, top, half * 2, height, 2, edge);
+  box(pen, MIDDLE - half + 1.5, top + 1.5, half * 2 - 3, height - 3, 1, colour);
+  added.flat().forEach((words, index) => {
+    const y = top + step * (index + 0.5);
+    writeLine(pen, font, half * 2 - 7, {
+      words,
+      x: MIDDLE,
+      y,
+      size: Math.min(15, step),
+      weight: 800,
+    });
+  });
+  pen.restore();
+}
+
 /* ---------- The whole ampoule ---------- */
 
 /** The glass and what is in it: fluid, `full` 0 to 1, and a powder not yet dissolved. */
@@ -386,11 +410,11 @@ function atItsSize(pen, { size = 1 }, draw) {
 
 /**
  * An ampoule by its id; `full` is how much fluid is in it, 0 to 1 (none in a new powder), and
- * `hasPowder` whether its powder is still to be dissolved.
+ * `hasPowder` whether its powder is still to be dissolved. `added` is what a bag's own label says.
  */
 export function drawAmpoule(pen, id, options) {
   const { isPowder = false } = ampouleOf(id);
-  const { full = isPowder ? 0 : 1, hasPowder = isPowder, isOpen = false, font } = options;
+  const { full = isPowder ? 0 : 1, hasPowder = isPowder, isOpen = false, added, font } = options;
   const look = lookOf(id);
   const outline = OUTLINES[look.shape](look);
   const { body, half } = outline;
@@ -408,14 +432,17 @@ export function drawAmpoule(pen, id, options) {
     );
     drawTop(pen, look, isOpen);
     drawLabel(pen, id, look, outline, font);
+    drawAddedLabel(pen, font, half, added);
   });
 }
 
 /** The parts of an open ampoule in front of its needle: a vial's collar, a bag's ports, the label. */
-export function drawAmpouleFront(pen, id, font) {
+export function drawAmpouleFront(pen, id, { added, font }) {
   const look = lookOf(id);
   atItsSize(pen, look, () => {
     if (look.shape === SHAPE.VIAL || look.shape === SHAPE.BAG) drawTop(pen, look, true);
-    drawLabel(pen, id, look, OUTLINES[look.shape](look), font);
+    const outline = OUTLINES[look.shape](look);
+    drawLabel(pen, id, look, outline, font);
+    drawAddedLabel(pen, font, outline.half, added);
   });
 }

@@ -31,6 +31,7 @@ import {
   movePlunger,
   shakeVessel,
   takeSecondSyringe,
+  takeNewSyringe,
   readyToGive,
   takeOtherSyringe,
   hasOtherToGive,
@@ -132,6 +133,7 @@ export const tapBenchAmpoule = (id) => changeBench((bench) => tapAmpoule(bench, 
 export const pullBenchTo = (volume) => changeBench((bench) => movePlunger(bench, volume));
 export const shakeBench = () => changeBench(shakeVessel);
 export const takeSecondOnBench = () => changeBench(takeSecondSyringe);
+export const takeNewOnBench = () => changeBench(takeNewSyringe);
 export const giveOtherOnBench = () => changeBench(takeOtherSyringe);
 export const readyBench = () =>
   changeBench((bench, { dose }) => readyToGive(bench, dose.route === 'IM'));

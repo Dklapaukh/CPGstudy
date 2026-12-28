@@ -20,7 +20,10 @@ import {
   readyToGive,
   shakeVessel,
   takeOtherSyringe,
+  takeNewSyringe,
   takeSecondSyringe,
+  addedTo,
+  givenInHand,
   tapAmpoule,
 } from '../src/drawUpBench.js';
 import { amountPerMl, rightRecipe, rightVolume } from '../src/drawUpMarking.js';
@@ -113,6 +116,7 @@ test('every dose, for every patient, can be made and given exactly, and is then 
         pullTo: (volume) => movePlunger(bench, volume),
         shake: () => shakeVessel(bench),
         second: () => takeSecondSyringe(bench),
+        fresh: () => takeNewSyringe(bench),
         ready: () => readyToGive(bench),
         other: () => takeOtherSyringe(bench),
       });
@@ -279,13 +283,14 @@ test('two medicines in one syringe are each marked, and ropivacaine by its volum
 
 /**
  * Does each step on a new bench: [what, how much]. An ampoule's id taps it, a number pulls or pushes to
- * it, and 'pick', 'shake', 'second', 'ready' and 'other' do that.
+ * it, and 'pick', 'shake', 'second', 'fresh' (a new syringe), 'ready' and 'other' do that.
  */
 function playSteps(steps) {
   const bench = newBench();
   const does = {
     shake: shakeVessel,
     second: takeSecondSyringe,
+    fresh: takeNewSyringe,
     ready: readyToGive,
     other: takeOtherSyringe,
   };
@@ -395,13 +400,15 @@ test('a second syringe needs something in the first, and there is only one', () 
   assert.equal(two.size, 3);
 });
 
-test('a bag: the medicine goes in, it is shaken, and a new syringe draws up the dose (DU-AA)', () => {
+test('a bag: the medicine goes in, it is shaken, and the dose is drawn up with a new syringe or not (DU-AC)', () => {
   const question = questionOf('adrenaline-iv-bolus');
-  const mix = (bag, ml = 1) => [pick(3), 'adrenaline', ml, bag, 0, 'shake'];
+  const mix = (bag, ml = 1) => [pick(3), 'adrenaline', ml, bag, 0, 'shake', 'fresh'];
   const bench = playSteps(mix('salineBag'));
   assert.equal(bench.size, 0, 'back to the shelf');
   assert.match(bench.message, /new syringe/);
   assert.ok(isBenchStarted(bench));
+  const same = [pick(10), 'adrenaline', 1, 'salineBag', 0, 'shake', 10, 'ready', 0];
+  assert.deepEqual(marked(question, same).rights, [true, true, true], 'the same syringe is right');
   const give = (bag, ml) => [pick(10), bag, ml, 'ready', 0];
   const right = marked(question, [...mix('salineBag'), ...give('salineBag', 10)]);
   assert.deepEqual(right.rights, [true, true, true]);
@@ -426,6 +433,47 @@ test('a bag: the medicine goes in, it is shaken, and a new syringe draws up the 
 
 test('ketamine for analgesia goes in the 100 ml bag of glucose', () => {
   const question = questionOf('ketamine-analgesia-iv', 14);
-  const steps = [pick(3), 'ketamine', 1, 'glucoseBag', 0, 'shake', pick(20), 'glucoseBag', 14];
+  const steps = [
+    pick(3),
+    'ketamine',
+    1,
+    'glucoseBag',
+    0,
+    'shake',
+    'fresh',
+    pick(20),
+    'glucoseBag',
+    14,
+  ];
   assert.deepEqual(marked(question, [...steps, 'ready', 0]).rights, [true, true, true]);
+});
+
+test('a bag says what was put in it, from the push on; only an empty syringe is swapped (DU-AC, DU-AD)', () => {
+  const bench = playSteps([pick(3), 'adrenaline', 1, 'salineBag']);
+  assert.deepEqual(addedTo(bench, 'salineBag'), []);
+  takeNewSyringe(bench);
+  assert.equal(bench.size, 3, 'not while something is in it');
+  assert.match(bench.message, /still some in this syringe/);
+  movePlunger(bench, 0);
+  assert.deepEqual(addedTo(bench, 'salineBag'), [{ id: 'adrenaline', ml: 1 }]);
+  assert.equal(bench.message, 'Adrenaline is in the bag. Now shake it.');
+  shakeVessel(bench);
+  assert.equal(bench.size, 3, 'the same syringe can be used');
+  movePlunger(bench, 3);
+  assert.deepEqual(
+    addedTo(bench, 'salineBag'),
+    [{ id: 'adrenaline', ml: 1 }],
+    'as strong as before',
+  );
+  const undone = playSteps([pick(3), 'adrenaline', 1, 'salineBag', 0, 1]);
+  assert.deepEqual(addedTo(undone, 'salineBag'), [], 'pulled back out');
+  assert.deepEqual(addedTo(bench, 'adrenaline'), [], 'only a bag');
+});
+
+test('the ml given are of the syringe in the hand', () => {
+  const steps = [pick(5), 'saline10', 4, 'ceftriaxone', 0, 'shake', 2.5];
+  const bench = playSteps([...steps, 'second', pick(5), 'ceftriaxone', 2.5, 'ready', 1]);
+  assert.equal(givenInHand(bench), 1.5);
+  takeOtherSyringe(bench);
+  assert.equal(givenInHand(bench), 0);
 });

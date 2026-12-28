@@ -61,6 +61,9 @@ export const benchAmpoules = ({ prep }) =>
 /** True when a powder or a bag is on a question's bench, so something may have to be shaken. */
 export const canShake = ({ prep }) => Boolean(prep.dissolve || prep.dilute?.bag);
 
+/** True when the syringe can be swapped for a new one: for a dose made up in a bag. */
+export const canTakeNew = ({ prep }) => Boolean(prep.dilute?.bag);
+
 /** True when a second syringe can be taken: for any powder, so that it does not give the answer away. */
 export const canTakeSecond = ({ prep }, bench) =>
   Boolean(prep.dissolve) && bench.aside.length === 0;
@@ -105,6 +108,16 @@ export function pickSyringe(bench, size) {
 /** Puts the syringe down, to pick another. */
 function putSyringeDown(bench, message) {
   Object.assign(bench, { size: 0, volume: 0, contents: {}, needleIn: null, message });
+}
+
+/** Swaps the empty syringe for a new one, as can be done after a bag (DU-AC). */
+export function takeNewSyringe(bench) {
+  if (bench.stage !== BENCH_STAGE.DRAW) return;
+  if (bench.volume > 0) {
+    bench.message = 'There is still some in this syringe. Push it out first.';
+    return;
+  }
+  putSyringeDown(bench, 'Pick a new syringe.');
 }
 
 /** Sets a syringe that is drawn up aside, and goes back to the shelf for a second one (DU-Y). */
@@ -170,7 +183,7 @@ export function tapAmpoule(bench, id) {
   const usedUp = isUsedUp(bench, id);
   if (bench.needleIn?.id === id && !usedUp) {
     bench.needleIn = null;
-    bench.message = 'Needle out. Pushing the plunger now wastes what comes out.';
+    bench.message = 'Needle out. A push now wastes what comes out.';
     return;
   }
   if (!bench.vessels[id] || usedUp) {
@@ -179,6 +192,19 @@ export function tapAmpoule(bench, id) {
   }
   putNeedleIn(bench, id);
   bench.message = onNeedleMessage(bench, id);
+}
+
+/**
+ * The medicines put in a bag so far: [{ id, ml }], none for anything else (DU-AD). It is as strong when
+ * some is drawn up, so the ml stay those of the whole bag.
+ */
+export function addedTo(bench, id) {
+  const { isBag, holds } = ampouleOf(id);
+  const vessel = bench.vessels[id];
+  if (!isBag || !vessel?.volume) return [];
+  return Object.entries(vessel.contents)
+    .filter(([each, ml]) => ampoules[each] && !ampoules[each].isBag && ml > 0)
+    .map(([each, ml]) => ({ id: each, ml: tidy((ml * holds) / vessel.volume) }));
 }
 
 /** The ml a vessel holds once `ml` more is pushed in. */
@@ -249,7 +275,10 @@ function moveInVessel(bench, reached) {
     contents: together(vessel.contents, scaled(start.contents, share)),
     needsShake: true,
   };
-  bench.message = 'Now shake it.';
+  const [added] = addedTo(bench, id);
+  bench.message = added
+    ? `${ampouleOf(added.id).name} is in the bag. Now shake it.`
+    : 'Now shake it.';
 }
 
 /** Moves the plunger to `volume` ml, or as near as it goes: on a stop, within plungerRange. */
@@ -280,10 +309,7 @@ function noteMixed(vessel) {
   if (hasMore) vessel.mixed = { ...contents };
 }
 
-/**
- * Shakes the vial or bag that something was pushed into. After a bag the used syringe goes, and a new
- * one is picked for the dose (DU-AA).
- */
+/** Shakes the vial or bag that something was pushed into. */
 export function shakeVessel(bench) {
   if (bench.stage !== BENCH_STAGE.DRAW) return;
   const id = Object.keys(bench.vessels).find((each) => bench.vessels[each].needsShake);
@@ -294,12 +320,10 @@ export function shakeVessel(bench) {
   const vessel = { ...bench.vessels[id], needsShake: false };
   noteMixed(vessel);
   bench.vessels[id] = vessel;
-  if (ampouleOf(id).isBag) {
-    putSyringeDown(bench, 'Shaken. Pick a new syringe for the dose.');
-    return;
-  }
   if (bench.needleIn?.id === id) putNeedleIn(bench, id);
-  bench.message = 'Dissolved. Pull the plunger up to draw up.';
+  bench.message = ampouleOf(id).isBag
+    ? 'Shaken. Use this syringe or a new one.'
+    : 'Dissolved. Pull the plunger up to draw up.';
 }
 
 /* ---------- Giving ---------- */
@@ -328,8 +352,8 @@ export function readyToGive(bench, isIm) {
   bench.needleIn = null;
   bench.stage = BENCH_STAGE.GIVE;
   takePart(bench, 0);
-  const after = parts.length > 1 ? 'give this one' : 'give the dose, then Check';
-  bench.message = `${isIm ? 'IM needle on' : 'Needle off'}. Push the plunger down to ${after}.`;
+  const after = parts.length > 1 ? ' to give this one' : ', then Check';
+  bench.message = `${isIm ? 'IM needle on' : 'Needle off'}. Push the plunger down${after}.`;
 }
 
 /** True while another syringe is still to be given after this one. */
@@ -346,9 +370,12 @@ export function takeOtherSyringe(bench) {
 export const givenVolume = ({ made }) =>
   made ? tidy(made.parts.reduce((total, { volume, left }) => total + volume - left, 0)) : 0;
 
+/** The ml given so far of the syringe in the hand. */
+export const givenInHand = ({ made, turn }) =>
+  made ? tidy(made.parts[turn].volume - made.parts[turn].left) : 0;
+
 /** True when some of the syringe in the hand has been given. */
-export const isInHandGiven = ({ made, turn }) =>
-  Boolean(made) && made.parts[turn].left < made.parts[turn].volume;
+export const isInHandGiven = (bench) => givenInHand(bench) > 0;
 
 /** True once something has been drawn up from: there is work to lose. */
 export const isBenchStarted = (bench) => Boolean(bench && Object.keys(bench.opened).length > 0);
