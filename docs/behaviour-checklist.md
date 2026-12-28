@@ -136,9 +136,11 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the guideline" return to it. With no level ever chosen it first asks for one (levels, then All
   levels), saves it and goes on; Settings has the same "ATP you're studying to" (PL-A, PL-B, AC-J). Sign-up (email form and
   the name step after Google) asks the level after the shift and saves it (PL-C).
-- Draw up the dose: every dose, diluted or not, asks its preparation first; the syringe is a real size, moves by
-  dragging, − and +, and arrow keys, and one pull fills it to the top on a short screen too; Check marks the right place and shows the guideline line; a miss comes back once at the
-  end; the best score is saved per practice level (DU-A to DU-J).
+- Draw up the dose, by hand (DU-O): pick one of six syringes, marked in ml only; tap ampoules on and off the needle; pull up, dilute with
+  saline, Ready to give, push down, Check. It moves by dragging, − and +, and arrow keys; an empty ampoule is tapped again for another; IM has
+  the IM needle; Start again empties it. Check marks the amount drawn up, the dilution and the dose, with the guideline's lines.
+- Draw up the dose from a bag, a powder or a pre-filled syringe asks the preparation first, then shows the marked syringe (DU-Q). For both, a
+  miss comes back once at the end and the best score is saved per practice level.
 - End (Guideline quiz, Medicine test, Draw up the dose, Pick the guideline): with an answer given it asks in the
   bar; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
 - Verbal scenarios (named so everywhere, SK-AM): in Activities; Level 1 to 5 chips; at most two up next (the benchmark set

@@ -10,6 +10,7 @@ import {
   ANSWER_BY_TAPPING,
   PUSH_PAD,
   QUIZ_SETTINGS,
+  isFirstAnswer,
   playToTheEnd,
 } from './phoneRounds.js';
 
@@ -58,9 +59,10 @@ async function walkActivity(page, activity, look) {
   const seen = new Set();
   const lookOnce = async (selector) => {
     if (seen.has(selector) || !(await page.$(end))) return;
+    const isFirst = isFirstAnswer(activity, seen, selector);
     seen.add(selector);
     await look(`${name}: after ${selector}`);
-    if (seen.size === 1) await lookAtEndQuestion(page, activity, look);
+    if (isFirst) await lookAtEndQuestion(page, activity, look);
   };
   await playToTheEnd(page, activity, (selector) => press(page, selector), lookOnce);
   if (activity === firstActivity) await putCelebrationAway(page); // the day's first finish only

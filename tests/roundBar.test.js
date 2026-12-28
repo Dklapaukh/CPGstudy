@@ -80,9 +80,37 @@ test('Medicine test: Check, Next greyed until answered, See score on the last, t
   await checkWayBack('Medicine test', act('test-start'));
 });
 
-test('Draw up the dose: Draw it up, Check and Next share the place', async () => {
-  await open('draw-up');
+/** Starts the round of one medicine of Draw up the dose. */
+function startDrawUpOf(medicineId) {
+  $('#draw-up-choice').value = medicineId;
   click($(act('draw-up-medicine')));
+}
+
+test('Draw up the dose: by hand, Ready to give, Check and Next share the place', async () => {
+  await open('draw-up');
+  startDrawUpOf('cpg-14-7'); // Atropine
+  while (!state.drawUp.finished) {
+    assert.deepEqual(bar().slice(0, 2), ['Ready to give', false]);
+    click($(act('draw-up-size')));
+    click($(act('draw-up-ampoule')));
+    assert.deepEqual(bar().slice(0, 2), ['Ready to give', false]);
+    click($(act('draw-up-more')));
+    assert.deepEqual(bar().slice(0, 2), ['Ready to give', true]);
+    click($(act('draw-up-ready')));
+    assert.deepEqual(bar().slice(0, 2), ['Check', false]);
+    click($(act('draw-up-less')));
+    assert.deepEqual(bar().slice(0, 2), ['Check', true]);
+    click($(act('draw-up-check')));
+    assert.equal(bar()[1], true);
+    click($(act('draw-up-next')));
+  }
+  assert.equal($(act('draw-up-again')).textContent, 'Go again');
+  await checkWayBack('Draw up the dose', act('draw-up-mixed'));
+});
+
+test('Draw up the dose: from a powder, Draw it up, Check and Next share the place', async () => {
+  await open('draw-up');
+  startDrawUpOf('cpg-14-49'); // Cefazolin
   assert.deepEqual(bar().slice(0, 2), ['Draw it up', false]);
   click($(act('draw-up-prepare')));
   assert.deepEqual(bar().slice(0, 2), ['Draw it up', true]);
@@ -92,16 +120,11 @@ test('Draw up the dose: Draw it up, Check and Next share the place', async () =>
   assert.deepEqual(bar().slice(0, 2), ['Check', true]);
   click($(act('draw-up-check')));
   assert.equal(bar()[1], true);
-  while (!state.drawUp.finished) {
-    click($(act('draw-up-next')));
-    if (state.drawUp.finished) break;
-    click($(act('draw-up-prepare')));
-    click($(act('draw-up-syringe')));
-    click($(act('draw-up-more')));
-    click($(act('draw-up-check')));
-  }
-  assert.equal($(act('draw-up-again')).textContent, 'Go again');
-  await checkWayBack('Draw up the dose', act('draw-up-mixed'));
+  click($(act('draw-up-end')));
+  click($('.end-question [data-action="draw-up-end"]'));
+  await sleep(60);
+  dom.window.history.back(); // to Activities, where the next test starts
+  await sleep(60);
 });
 
 test('Guideline quiz: a wrong answer says so in the bar, and the answer in the page', async () => {
@@ -199,7 +222,7 @@ test('a second tap in the same place skips nothing: sure, Draw it up and Check',
   click($('.round-bar__end'));
 
   await open('draw-up');
-  click($(act('draw-up-medicine')));
+  startDrawUpOf('cpg-14-49');
   click($(act('draw-up-prepare')));
   await sleep(400);
   tapAt('.round-bar__main'); // Draw it up

@@ -127,6 +127,13 @@ import { renderSortQuizScreen } from './views/sortQuizView.js';
 import { renderMedicineTestScreen } from './views/medicineTestView.js';
 import { renderDrawUpScreen } from './views/drawUpView.js';
 import { showMarks, startPlungerDrag, marksForKey } from './views/syringe.js';
+import {
+  bringBenchIntoView,
+  showBench,
+  startPlungerPull,
+  volumeForKey,
+} from './views/benchView.js';
+import { SYRINGES } from './drawUpBench.js';
 import { startPush } from './views/pushPad.js';
 import { answersByMoving, saveAnswerBy } from './answerBy.js';
 import {
@@ -134,6 +141,11 @@ import {
   currentDrawUpQuestion,
   pickPreparation,
   goToSyringe,
+  pickBenchSyringe,
+  tapBenchAmpoule,
+  pullBenchTo,
+  readyBench,
+  restartBench,
   setMarks,
   checkDrawUp,
   nextDrawUp,
@@ -871,6 +883,20 @@ function pullPlungerTo(marks) {
   if (question) showMarks(question, setMarks(marks));
 }
 
+/** Changes the bench of a dose drawn up by hand, and only what changed on the screen. */
+function changeBenchBy(change) {
+  const question = currentDrawUpQuestion();
+  if (!question?.isByHand) return;
+  change(state.drawUp.bench);
+  showBench(question, state.drawUp.bench);
+}
+
+/** − or +: the plunger one stop or one mark down (-1) or up (1). */
+function nudgePlunger(direction) {
+  if (!currentDrawUpQuestion()?.isByHand) pullPlungerTo(state.drawUp.marks + direction);
+  else changeBenchBy(({ size, volume }) => pullBenchTo(volume + direction * SYRINGES[size].stop));
+}
+
 /** Starts the doses of the medicine chosen in the dropdown. */
 function startChosenDrawUp() {
   const select = byId('draw-up-choice');
@@ -881,6 +907,13 @@ function startChosenDrawUp() {
 
 /** A key on the syringe moves the plunger, as on any slider. */
 function moveSyringeByKey(event) {
+  if (event.target.closest('[data-plunger]')) {
+    const volume = volumeForKey(event.key, state.drawUp.bench);
+    if (volume === null) return;
+    event.preventDefault();
+    changeBenchBy(() => pullBenchTo(volume));
+    return;
+  }
   const question = event.target.closest('[data-syringe]') && currentDrawUpQuestion();
   if (!question) return;
   const marks = marksForKey(event.key, state.drawUp.marks, question.scale);
@@ -1185,8 +1218,15 @@ const clickActions = {
   'draw-up-medicine': startingNew('draw-up', changeDrawUp(startChosenDrawUp, true)),
   'draw-up-prepare': changeDrawUp(marking((button) => pickPreparation(optionIndexOf(button)))),
   'draw-up-syringe': changeDrawUp(goToSyringe, true),
-  'draw-up-less': () => pullPlungerTo(state.drawUp.marks - 1),
-  'draw-up-more': () => pullPlungerTo(state.drawUp.marks + 1),
+  'draw-up-size': (button) => {
+    changeDrawUp(() => pickBenchSyringe(Number(button.dataset.size)))(button);
+    bringBenchIntoView();
+  },
+  'draw-up-ampoule': (button) => changeBenchBy(() => tapBenchAmpoule(button.dataset.ampoule)),
+  'draw-up-ready': changeDrawUp(readyBench),
+  'draw-up-restart': changeDrawUp(restartBench, true),
+  'draw-up-less': () => nudgePlunger(-1),
+  'draw-up-more': () => nudgePlunger(1),
   'draw-up-check': changeDrawUp(marking(() => checkDrawUp())),
   'draw-up-next': changeDrawUp(nextDrawUp, true),
   'draw-up-again': changeDrawUp(() => startDrawUp(state.drawUp.kind), true),
@@ -1283,6 +1323,10 @@ export function attachEventListeners() {
   app.addEventListener('pointerdown', (event) => {
     const question = event.target.closest('[data-syringe]') && currentDrawUpQuestion();
     if (question) startPlungerDrag(event, state.drawUp.marks, question.scale, pullPlungerTo);
+    else if (event.target.closest('[data-plunger]'))
+      startPlungerPull(event, state.drawUp.bench, (volume) =>
+        changeBenchBy(() => pullBenchTo(volume)),
+      );
   });
 
   // Pushing the land up to say how sure you are (DD-J).

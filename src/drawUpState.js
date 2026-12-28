@@ -4,7 +4,7 @@
  * Finishing counts the streak day and saves the score as the best at its practice level, for the
  * mixed rounds or the medicine chosen (bestScores.js). The questions are built by drawUp.js.
  * Depends on state.js, streakState.js, guidelines.js, quizState.js, bestScores.js,
- * medicineTest.js, drawUp.js, constants.js and content/dose-volumes.js.
+ * medicineTest.js, drawUp.js, drawUpBench.js, constants.js and content/dose-volumes.js.
  */
 import { state } from './state.js';
 import { recordQuizFinished } from './streakState.js';
@@ -22,7 +22,16 @@ import {
   mixedDoses,
   answerMarks,
   isRightPreparation,
+  benchResults,
 } from './drawUp.js';
+import {
+  newBench,
+  pickSyringe,
+  tapAmpoule,
+  movePlunger,
+  readyToGive,
+  givenVolume,
+} from './drawUpBench.js';
 import { DRAW_UP_ENTRY_PREFIX, DRAW_UP_MIXED, ALL_PRACTICE_LEVELS } from './constants.js';
 
 const PERCENT = 100;
@@ -61,13 +70,20 @@ export const dosesOfKind = (kind) =>
   kind === DRAW_UP_MIXED ? levelDoses() : levelDoses().filter((dose) => dose.medicineId === kind);
 
 /** The parts of the round that start again for every question. */
-const freshQuestion = () => ({ picked: null, isPrepared: false, marks: 0, checked: false });
+const freshQuestion = () => ({
+  bench: newBench(),
+  picked: null,
+  isPrepared: false,
+  marks: 0,
+  checked: false,
+});
 
 /**
  * Starts a round: `kind` is DRAW_UP_MIXED or a medicine id. state.drawUp becomes { kind, title,
  * levelKey, questions, total (first tries), index, score, missed (questions), finished,
- * isNewBest, picked (preparation index or null), isPrepared (the syringe is showing), marks
- * (how far the plunger is pulled), checked }.
+ * isNewBest, bench (drawUpBench.js, for a dose drawn up by hand), checked }, and for the others
+ * picked (preparation index or null), isPrepared (the syringe is showing) and marks (how far the
+ * plunger is pulled).
  */
 export function startDrawUp(kind, random = Math.random) {
   const isMixed = kind === DRAW_UP_MIXED;
@@ -99,10 +115,32 @@ export function currentDrawUpQuestion() {
   return { ...question, name: medicineName(question.dose.medicineId) };
 }
 
+/* ---------- A dose drawn up by hand ---------- */
+
+/** Changes the bench of the dose on the screen, unless it is checked or not drawn up by hand. */
+function changeBench(change) {
+  const question = currentDrawUpQuestion();
+  if (question?.isByHand && !state.drawUp.checked) change(state.drawUp.bench, question);
+}
+
+export const pickBenchSyringe = (size) => changeBench((bench) => pickSyringe(bench, size));
+export const tapBenchAmpoule = (id) => changeBench((bench) => tapAmpoule(bench, id));
+export const pullBenchTo = (volume) => changeBench((bench) => movePlunger(bench, volume));
+export const readyBench = () =>
+  changeBench((bench, { dose }) => readyToGive(bench, dose.route === 'IM'));
+
+/** Starts the dose on the screen again, with a new syringe. */
+export const restartBench = () => changeBench(() => (state.drawUp.bench = newBench()));
+
+/** How the checked dose went, a row for each part: [{ isRight, text }]. */
+export const currentResults = () => benchResults(currentDrawUpQuestion(), state.drawUp.bench);
+
+/* ---------- A dose whose preparation is chosen ---------- */
+
 /** True while the preparation is being chosen, before the syringe. */
 export const isChoosingPreparation = () => {
   const question = currentDrawUpQuestion();
-  return Boolean(question && !state.drawUp.isPrepared);
+  return Boolean(question && !question.isByHand && !state.drawUp.isPrepared);
 };
 
 /** Picks a preparation, which marks it at once. */
@@ -119,7 +157,8 @@ export function goToSyringe() {
 export function setMarks(marks) {
   const round = state.drawUp;
   const question = currentDrawUpQuestion();
-  if (!question || round.checked || isChoosingPreparation()) return round ? round.marks : 0;
+  if (!question || question.isByHand || round.checked || isChoosingPreparation())
+    return round ? round.marks : 0;
   round.marks = Math.min(question.scale.count, Math.max(0, Math.round(marks)));
   return round.marks;
 }
@@ -128,18 +167,34 @@ export function setMarks(marks) {
 export const isRightAmount = () =>
   state.drawUp.marks === answerMarks(state.drawUp.questions[state.drawUp.index]);
 
-/** Checks the dose drawn up. A miss of either part, on the first try, comes back at the end. */
-export function checkDrawUp(random = Math.random) {
-  const round = state.drawUp;
+/* ---------- Checking and moving on ---------- */
+
+/** True when there is a dose to check: one given from the bench, or drawn up. */
+export function canCheckDrawUp() {
   const question = currentDrawUpQuestion();
-  if (!question || round.checked || round.marks === 0 || isChoosingPreparation()) return;
+  if (!question || state.drawUp.checked) return false;
+  if (question.isByHand) return givenVolume(state.drawUp.bench) > 0;
+  return state.drawUp.marks > 0 && !isChoosingPreparation();
+}
+
+/** True when every part of the checked dose is right (DU-H). */
+export function isAllRight() {
+  const question = currentDrawUpQuestion();
+  if (question.isByHand) return currentResults().every(({ isRight }) => isRight);
+  return isRightAmount() && isRightPreparation(question, state.drawUp.picked);
+}
+
+/** Checks the dose. A miss of any part, on the first try, comes back at the end. */
+export function checkDrawUp(random = Math.random) {
+  if (!canCheckDrawUp()) return;
+  const round = state.drawUp;
   round.checked = true;
-  if (question.isRepeat) return;
-  if (isRightAmount() && isRightPreparation(question, round.picked)) {
+  if (currentDrawUpQuestion().isRepeat) return;
+  if (isAllRight()) {
     round.score++;
     return;
   }
-  round.missed.push(question);
+  round.missed.push(currentDrawUpQuestion());
   round.questions.push(repeatQuestion(round.questions[round.index], random));
 }
 

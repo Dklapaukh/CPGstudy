@@ -126,7 +126,7 @@ plan's git history (commit 9099dc1):
 - The dial and the hills as the way to find a guideline (DD-D): "too hard to navigate", and guidelines
   stay like the official app. The ideas themselves are kept for other parts of the app (DD-E).
 - How sure on number questions (DD-I): nothing there would use it.
-- The syringe inside the Medicine test, and a volume where the guideline does not give one (DD-F, DD-G).
+- The syringe inside the Medicine test (DD-F). DD-G was replaced by DU-O (`draw-up.md`).
 - Handbook or the pair straight away, without another round (DD-A).
 
 **Phases (agreed by the owner 22 Dec 2026, with DD-E)**

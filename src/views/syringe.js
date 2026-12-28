@@ -1,5 +1,5 @@
 /*
- * The syringe of "Draw up the dose": its markup, moving its plunger without a redraw (so a drag
+ * The marked syringe of "Draw up the dose", for the doses not drawn up by hand (DU-Q): its markup, moving its plunger without a redraw (so a drag
  * stays under the finger and a pressed button keeps its focus), and dragging it. The needle is at
  * the top; pulling the plunger down draws up more. Marked in the dose, never in ml (DD-G).
  * DOM only: the round is changed by the `setMarks` function each caller passes.

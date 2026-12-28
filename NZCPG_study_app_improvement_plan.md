@@ -94,7 +94,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 35   | Reviewed related guidelines, all 179 lists | `related-guidelines` | Live |
 | 36   | Custom verbal scenarios and run codes | `custom-scenarios` | Live |
 | 37   | New design direction | `design-direction` | Phases 1 to 3 live; Phase 4 not built (8.6) |
-| 38   | Draw up the dose | `draw-up` | Live |
+| 38   | Draw up the dose | `draw-up` | Live; drawing up by hand on `dev`, waiting for the owner on the preview |
 | 39   | New name, "Up to Scratch", and logo | `logo` | Live |
 | 40   | Get the app | `get-the-app` | Live |
 | 41   | Notifications about shared jobs and debriefs | `notifications` | Live |
@@ -173,7 +173,7 @@ Later, no answer needed yet:
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 86.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 87.
 
 **Due now**
 
@@ -242,6 +242,10 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     is solid blue. Set When to 28 Dec 2026, 8:00 pm and tap it: the title is "Green shift · Nights", with Test3 on a card marked Green. Tap to
     add them: the card shows on the form. (d) Change When to 10:20 am the same day: the title is "Red shift · Days" and Test3 is under Green.
     (e) Look once in dark mode. Tell Claude what to change, or "release".
+- **86.** Draw up the dose by hand (feature 38), at https://preview.uptoscratch.org.nz, Activities › Draw up the dose.
+    (a) Or one medicine › Midazolam: for the IV seizure dose pick the 10 ml syringe, tap the midazolam, pull up 2 ml, tap saline 10 ml, pull to
+    10 ml, Ready to give, push down to 5 ml, Check. All three should be ticked. (b) An IM one: the brown needle shows at Ready to give. (c) Is the
+    1 ml syringe easy to stop on a mark with a finger? (d) Should the dose be shown, or known (DU-S)? (e) Send the rest of the ampoule photos.
 
 
 
@@ -443,6 +447,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - The owner confirms each person's shift colour on the manager page.
 - On `dev`, waiting for the owner on the preview (8.4 item 85): who is working, the people on a job and last names (feature 57, 8.11). Its
   list needs the confirmed colours above, and its release a database change. OPA and NPA (SK-CV) go out with it.
+- On `dev`, waiting for the owner on the preview (8.4 item 86): Draw up the dose by hand, with ampoules drawn from the owner's photos
+  (feature 38, DU-O to DU-T). Next: the rest of the photos, then bags and powders by hand.
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 
