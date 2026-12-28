@@ -94,7 +94,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 35   | Reviewed related guidelines, all 179 lists | `related-guidelines` | Live |
 | 36   | Custom verbal scenarios and run codes | `custom-scenarios` | Live |
 | 37   | New design direction | `design-direction` | Phases 1 to 3 live; Phase 4 not built (8.6) |
-| 38   | Draw up the dose | `draw-up` | Live; drawing up by hand on `dev`, waiting for the owner on the preview |
+| 38   | Draw up the dose | `draw-up` | Live |
 | 39   | New name, "Up to Scratch", and logo | `logo` | Live |
 | 40   | Get the app | `get-the-app` | Live |
 | 41   | Notifications about shared jobs and debriefs | `notifications` | Live |
@@ -112,7 +112,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 53   | No NHI numbers: text with one is never saved or sent, and the database refuses it | `nhi-block` | Live |
 | 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | Live |
 | 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | Live |
-| 57   | The people on a job: who is working at that time, by shift colour; first and last names | `skills-log` (SK-CW, SK-CX) | On `dev`, waiting for the owner on the preview |
+| 57   | The people on a job: who is working at that time, by shift colour; first and last names | `skills-log` (SK-CW, SK-CX) | Live |
 
 ### 8.2 Decisions
 
@@ -233,25 +233,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     keeping to SharePoint.
 - **51.** A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
-
-**To try on the preview**
-
-- **85.** Who is working, and last names (feature 57), at https://preview.uptoscratch.org.nz, with the made-up accounts there.
-    (a) Sign in as Test (the owner). Guidelines asks "What's your last name?": add one. (b) Open https://preview.uptoscratch.org.nz/manager.html,
-    Shift colours, and confirm Test3 on Green. (c) Back in the app, sign out and sign in as Test1. Skills › + Log a job: "Add people on this job"
-    is solid blue. Set When to 28 Dec 2026, 8:00 pm and tap it: the title is "Green shift · Nights", with Test3 on a card marked Green. Tap to
-    add them: the card shows on the form. (d) Change When to 10:20 am the same day: the title is "Red shift · Days" and Test3 is under Green.
-    (e) Look once in dark mode. Tell Claude what to change, or "release".
-- **86.** Draw up the dose by hand (feature 38), at https://preview.uptoscratch.org.nz, Activities › Draw up the dose.
-    (a) Or one medicine › Midazolam: for the IV seizure dose pick the 10 ml syringe, tap the midazolam, pull up 2 ml, tap saline 10 ml, pull to
-    10 ml, Ready to give, push down to 5 ml, Check. All three should be ticked. (b) An IM one: the brown needle shows at Ready to give. (c) Is the
-    1 ml syringe easy to stop on a mark with a finger? (d) Does the oxytocin you carry look like the one drawn (DU-U)?
-    If not, send a photo. (e) Ceftriaxone › the IM dose: 4 ml of saline into the vial, Shake, 2.5 ml in each of two syringes, give both.
-    (f) Adrenaline › the bradycardia bolus: 1 ml into the litre bag (it gets a yellow label), Shake, then 10 ml with the
-    same 10 ml syringe or a new one. (g) Do the two bags look like yours?
-    If not, send photos.
-
-
 
 **Optional**
 
@@ -381,9 +362,8 @@ Live since 28 Dec 2026 (SK-CQ, SK-CU, `docs/skills-log.md`). Entries from before
 
 ### 8.11 Who is working: the people on a job (feature 57; owner, 28 Dec 2026)
 
-Built, on `dev`: `docs/skills-log.md` ("The people on a Job or Simulation"), SK-CW, SK-CX. At the start of its release, run
-`supabase/changes/2026-12-28-1-crew-for-job.sql` on the live database (with the owner's yes) before the app is published; its undo file is
-beside it. On the test database since 28 Dec 2026.
+Released 29 Dec 2026: `docs/skills-log.md` ("The people on a Job or Simulation"), SK-CW, SK-CX. The live database has had
+`supabase/changes/2026-12-28-1-crew-for-job.sql` since that release (the test one since 28 Dec); its undo file is beside it.
 
 ## 10. Style guide: how all code is written
 
@@ -428,7 +408,7 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (28 Dec 2026).** Features 1 to 56 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
+**Now (29 Dec 2026).** Features 1 to 57 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
 
@@ -445,14 +425,11 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 28 Dec 2026:** entries lock after 24 hours (51), the weekly backup (52), no NHI numbers (53), accepting a job in one tap (55), All
   entries as a list or a calendar (SK-CS), and editors' default debrief questions (56). The live database has the three changes of 27 Dec and
   the new `job-notices`; each change has its undo file in `supabase/changes/`.
+- **Released 29 Dec 2026:** who is working, the people on a job and last names (57, 8.11, with its database change), Draw up the dose by
+  hand (38, DU-O to DU-AD), and OPA and NPA in the skills log (SK-CV). The owner tried both on the preview and confirmed the shift colours.
 
 **Next, in order.**
 
-- The owner confirms each person's shift colour on the manager page.
-- On `dev`, waiting for the owner on the preview (8.4 item 85): who is working, the people on a job and last names (feature 57, 8.11). Its
-  list needs the confirmed colours above, and its release a database change. OPA and NPA (SK-CV) go out with it.
-- On `dev`, waiting for the owner on the preview (8.4 item 86): Draw up the dose by hand, with ampoules drawn from the owner's photos
-  and bags and powders by hand (feature 38, DU-O to DU-AD).
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 
