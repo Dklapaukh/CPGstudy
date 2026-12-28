@@ -28,12 +28,13 @@ import {
   mixedDoses,
   answerMarks,
   isRightPreparation,
-  preparationUsed,
   missText,
   doseText,
 } from '../src/drawUp.js';
 
 const guidelines = flattenGuidelines(guidelineData);
+// The doses whose preparation is chosen, then drawn up in a marked syringe (DU-Q).
+const marked = drawUpDoses.filter((dose) => !preparations[dose.prep].ampoules);
 const byId = (id) => drawUpDoses.find((dose) => dose.id === id);
 const pageOf = (number) => guidelines.find((guideline) => guideline.n === number);
 const questionOf = (id, random = seededRandom('draw')) =>
@@ -208,7 +209,7 @@ test('doses by weight stop at the maximum and round as the guideline says', () =
 
 test('every amount is on a mark that real syringes have, of the smallest that show it (DU-I, F25)', () => {
   const realMarks = { 1: [0.01], 3: [0.1], 5: [0.2], 10: [0.2, 0.5], 20: [1], 50: [1] }; // ml
-  for (const dose of drawUpDoses) {
+  for (const dose of marked) {
     const prep = preparations[dose.prep];
     for (const { amount } of dosePatients(dose)) {
       const scales = possibleScales(amount, prep);
@@ -235,11 +236,10 @@ test('every amount is on a mark that real syringes have, of the smallest that sh
   }
 });
 
-test('a 10 ml dose can fill a 10 ml syringe to the top', () => {
-  const scales = possibleScales(100, preparations.rocuronium);
-  assert.deepEqual([...new Set(scales.map((scale) => scale.size))], [10, 20]);
-  const tenMl = scales.find((scale) => scale.size === 10);
-  assert.equal(answerMarks({ amount: 100, scale: tenMl }), tenMl.count);
+test('a dose can fill its syringe to the top', () => {
+  const [scale] = possibleScales(100, preparations.enoxaparin);
+  assert.equal(scale.size, 1);
+  assert.equal(answerMarks({ amount: 100, scale }), scale.count);
 });
 
 test('practice levels follow CPG 1.1', () => {
@@ -278,28 +278,26 @@ test('a mixed round takes one dose of each medicine before a second of any', () 
   assert.equal(mixedDoses(small, 10, Math.random).length, small.length, 'no dose twice');
 });
 
-test('the preparation is asked for every dose, diluted or not (DU-J)', () => {
-  for (const { id } of drawUpDoses) {
+test('the preparation is asked only where it is not shown by doing it (DU-J, DU-Q)', () => {
+  const byHand = questionOf('midazolam-seizures-iv');
+  assert.ok(byHand.isByHand && !byHand.options && !byHand.scale);
+  for (const { id } of marked) {
     const question = questionOf(id);
     assert.equal(new Set(question.options).size, 3, id);
-    const { shown, alsoRight, wrong } = question.prep;
+    const { shown, wrong } = question.prep;
     question.options.forEach((option, index) => {
-      const expected = option === shown || option === alsoRight;
+      const expected = option === shown;
       assert.equal(isRightPreparation(question, index), expected, `${id}: ${option}`);
       assert.equal(wrong.includes(option), !expected, `${id}: ${option}`);
     });
   }
 });
 
-test('magnesium for asthma is right diluted or given as it is, and the syringe says which (DU-L)', () => {
-  const question = questionOf('magnesium-asthma');
-  const { shown, alsoRight, wrong, lines } = question.prep;
-  const indexOf = (option) => question.options.indexOf(option);
-  assert.match(lines[0], /\(if required\)$/);
-  assert.ok(isRightPreparation(question, indexOf(shown)));
-  assert.ok(isRightPreparation(question, indexOf(alsoRight)));
-  assert.equal(preparationUsed(question, indexOf(alsoRight)), alsoRight);
-  assert.equal(preparationUsed(question, indexOf(wrong[0])), shown);
+test('hydrocortisone is not asked (DU-W)', () => {
+  assert.equal(
+    drawUpDoses.some(({ page }) => page === '14.20'),
+    false,
+  );
 });
 
 test('fentanyl for RSI is not asked, atropine for organophosphate poisoning is (DU-M, DU-N)', () => {
@@ -311,10 +309,12 @@ test('fentanyl for RSI is not asked, atropine for organophosphate poisoning is (
 test('a repeat keeps the patient and the amount', () => {
   const question = questionOf('ketamine-rsi');
   const again = repeatQuestion(question, Math.random);
+  const chosen = questionOf('enoxaparin-iv');
+  const chosenAgain = repeatQuestion(chosen, Math.random);
   assert.equal(again.who, question.who);
   assert.equal(again.amount, question.amount);
   assert.ok(again.isRepeat && !question.isRepeat);
-  assert.deepEqual([...again.options].sort(), [...question.options].sort());
+  assert.deepEqual([...chosenAgain.options].sort(), [...chosen.options].sort());
 });
 
 test('a miss is described in words', () => {
@@ -329,7 +329,11 @@ test('a miss is described in words', () => {
   assert.equal(missText(question, 20), 'double the dose');
   assert.equal(missText(question, 12), '0.1 mg too much');
   assert.equal(doseText(0.5, question), '0.5 mg (0.5 ml)');
-  assert.equal(doseText(20, questionOf('ropivacaine-block')), '20 ml');
+  assert.equal(doseText(20, questionOf('ropivacaine-block')), '20 ml, made up to 40 ml');
+  assert.equal(
+    doseText(10, questionOf('droperidol-disturbance-iv')),
+    '10 mg (4 ml, made up to 10 ml)',
+  );
 });
 
 // Titles that say where a line is, not when its dose is given.

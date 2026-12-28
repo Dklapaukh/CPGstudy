@@ -68,5 +68,7 @@ device in `devices/<skill id>.py`, `render.py` and `add.py`. Set-up: `pip instal
 | `chest-seal`   | HyFin Vent, single                           | In the app |
 | `stoma`        | Standard cuffed tracheostomy tube            | In the app |
 | `picc`         | Standard double-lumen PICC, purple           | In the app |
+| `opa`          | One-piece Guedel, size 3 (orange)            | Drafted    |
+| `npa`          | Clear blue PVC, fixed trumpet flange         | Drafted    |
 
 "Drafted" means modelled and shown to the owner, not yet approved.

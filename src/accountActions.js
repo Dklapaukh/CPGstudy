@@ -1,19 +1,24 @@
 /*
- * What Settings > Account does (F23): change the password, download everything the app holds about
+ * What Settings > Account does (F23): change the name (SK-CX) and the password, download everything the app holds about
  * the person, and delete their account. Each says how it went in its own line on the screen.
  * Depends on state.js, supabaseAuth.js, supabaseData.js, accountForms.js, myData.js, downloadPage.js,
  * skillsLogState.js, mentorEvents.js, pushSetup.js, noticeState.js, navigation.js and constants.js.
  */
-import { state } from './state.js';
+import { state, saveSession } from './state.js';
 import { changePassword, savedAuthSession } from './supabaseAuth.js';
 import {
   loadEntries,
   loadProfileName,
+  saveProfileName,
   readAllRows,
   callDatabaseFunction,
   DatabaseRefusedError,
 } from './supabaseData.js';
 import { newPasswordProblem, authErrorMessage } from './accountForms.js';
+import { nameProblem, joinName } from './fullName.js';
+import { typedName } from './views/nameFields.js';
+import { putNameAskAway } from './nameAsk.js';
+import { renderList } from './views/listView.js';
 import { myDataHtml } from './myData.js';
 import { downloadPage } from './downloadPage.js';
 import { listedSkill } from './skillsLogState.js';
@@ -42,6 +47,34 @@ async function whileBusy(buttonId, work) {
   } finally {
     button.disabled = false;
   }
+}
+
+/** Your name: first and last, as everyone who sees you in the app sees it (SK-CX). */
+async function submitNameChange() {
+  const line = 'change-name-message';
+  const typed = typedName('change');
+  const problem = nameProblem(typed);
+  if (problem) {
+    say(line, problem);
+    return;
+  }
+  const me = state.trackerKey;
+  await whileBusy('change-name-button', async () => {
+    say(line, 'Saving…');
+    try {
+      await saveProfileName(joinName(typed), me);
+    } catch (error) {
+      say(
+        line,
+        error instanceof DatabaseRefusedError ? MESSAGES.GENERIC_ERROR : MESSAGES.NO_SIGNAL,
+      );
+      return;
+    }
+    if (state.trackerKey !== me) return;
+    state.label = joinName(typed);
+    saveSession();
+    say(line, 'Name saved.');
+  });
 }
 
 /** Change password: the one now is checked first, so an unlocked phone is not enough. */
@@ -171,8 +204,15 @@ async function submitDeleteAccount() {
   });
 }
 
-export const accountSettingsClicks = { 'account-download': downloadMyData };
+export const accountSettingsClicks = {
+  'account-download': downloadMyData,
+  'name-ask-later': () => {
+    putNameAskAway();
+    renderList();
+  },
+};
 export const accountSettingsForms = {
+  'change-name-form': submitNameChange,
   'change-password-form': submitPasswordChange,
   'delete-account-form': submitDeleteAccount,
 };

@@ -46,6 +46,7 @@ test('signing in never offers the app', async () => {
   $('#sign-in-password').value = KIM.password;
   submit($('#email-sign-in-form'));
   await sleep(50);
+  $('#account-last-name').value = 'Example'; // Kim has one name (SK-CX)
   $('#signup-level').value = 'Paramedic';
   submit($('#account-details-form'));
   await sleep(50);

@@ -44,6 +44,8 @@ const WORD_BREAKS = [
   'place-ment',
   'immobil-isation',
   'obstruc-tion',
+  'oro-pharyn-geal',
+  'naso-pharyn-geal',
 ];
 const SOFT_HYPHEN = '&shy;';
 

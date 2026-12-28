@@ -9,6 +9,7 @@ import { NO_ROSTER_CHOICE, CUSTOM_LATER_CHOICE, SKIPPED_ROSTER_CHOICE } from '..
 import { ROSTER_PATTERN, FOUR_FOUR_SHIFTS, THREE_THREE_DAY_NAMES } from '../constants.js';
 import { ALL_LEVELS_CHOICE } from '../accountForms.js';
 import { practiceLevels } from '../quizState.js';
+import { nameFieldsHtml } from './nameFields.js';
 import { passwordFieldMarkup } from '../passwordField.js';
 import { titleCoverHtml, stepsHtml } from './getTheAppView.js';
 import { isOfferDue, hasInstallButton, thisDevice } from '../installState.js';
@@ -64,9 +65,7 @@ function emailSignupHtml({ nameValue, shiftValue, levelValue, emailValue }) {
   return `${googleButtonHtml()}
     ${orEmailHtml('or make one with your email')}
     <form class="sign-in-form" id="email-signup-form" novalidate>
-      <label class="signup-field" for="signup-name">Your name</label>
-      <input class="text-input" id="signup-name" type="text" autocomplete="name" maxlength="60"
-        value="${escapeHtml(nameValue || '')}">
+      ${nameFieldsHtml('signup', nameValue)}
       ${shiftSelectHtml(shiftValue || '')}
       ${practiceLevelSignupHtml(levelValue || '')}
       <label class="signup-field" for="signup-email">Email</label>
@@ -97,7 +96,7 @@ function signupCoverHtml() {
 
 /**
  * Draws the Make an account screen; `nameValue`, `shiftValue`, `levelValue` and `emailValue`
- * refill the form after a message.
+ * refill the form after a message (`nameValue` is { first, last }).
  */
 export function renderSignup({ message, nameValue, shiftValue, levelValue, emailValue }) {
   const warning = message ? `<div class="warning-message">${escapeHtml(message)}</div>` : '';

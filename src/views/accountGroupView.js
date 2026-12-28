@@ -1,10 +1,12 @@
 /*
- * Change password and Delete my account (Settings, behind the name) and Download my data (Settings,
+ * Your name, Change password and Delete my account (Settings, behind the name) and Download my data (Settings,
  * Privacy and data) (F23). Markup only;
  * accountActions.js does the work and writes in each group's message line, so nothing typed or
  * focused is lost to a redraw. Depends on settingsGroup.js, passwordField.js, logic.js and constants.js.
  */
 import { settingsGroupHtml, settingsCardHtml } from './settingsGroup.js';
+import { nameFieldsHtml } from './nameFields.js';
+import { splitName } from '../fullName.js';
 import { passwordFieldMarkup } from '../passwordField.js';
 import { escapeHtml } from '../logic.js';
 import { MIN_PASSWORD_LENGTH, DELETE_WORD } from '../constants.js';
@@ -12,6 +14,19 @@ import { MIN_PASSWORD_LENGTH, DELETE_WORD } from '../constants.js';
 /** An empty line that says how an action went, read out by a screen reader as it changes. */
 const messageHtml = (id) =>
   `<p class="settings-hint account-message" id="${id}" role="status"></p>`;
+
+/** Your name; `isOpen` when the last name is still to be added (SK-CX). */
+const nameGroupHtml = (name) =>
+  settingsGroupHtml(
+    'Your name',
+    `<p class="settings-hint">Your mentor, your manager and the people you work with see it.</p>
+    <form class="sign-in-form" id="change-name-form" novalidate>
+      ${nameFieldsHtml('change', splitName(name))}
+      <button class="button" id="change-name-button" type="submit">Save name</button>
+      </form>${messageHtml('change-name-message')}`,
+    '',
+    { icon: 'people', tint: 'blue', isOpen: !splitName(name).last },
+  );
 
 /** Change password; someone who only uses Google has none here. */
 function passwordGroupHtml(hasPassword) {
@@ -64,10 +79,10 @@ function deleteGroupHtml(partners) {
 }
 
 /**
- * The screen behind the name: the password, then, apart from it, deleting the account. `hasPassword`
+ * The screen behind the name: the name, the password, then, apart from them, deleting the account. `hasPassword`
  * is false for someone who only signs in with Google.
  */
-export const accountHtml = ({ hasPassword, partners }) =>
-  `<div class="settings-apart">${settingsCardHtml(passwordGroupHtml(hasPassword))}${settingsCardHtml(
+export const accountHtml = ({ name, hasPassword, partners }) =>
+  `<div class="settings-apart">${settingsCardHtml(nameGroupHtml(name))}${settingsCardHtml(passwordGroupHtml(hasPassword))}${settingsCardHtml(
     deleteGroupHtml(partners),
   )}</div>`;

@@ -112,6 +112,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 53   | No NHI numbers: text with one is never saved or sent, and the database refuses it | `nhi-block` | Live |
 | 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | Live |
 | 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | Live |
+| 57   | The people on a job: who is working at that time, by shift colour; first and last names | `skills-log` (SK-CW, SK-CX) | Live |
 
 ### 8.2 Decisions
 
@@ -172,7 +173,7 @@ Later, no answer needed yet:
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 85.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 87.
 
 **Due now**
 
@@ -232,10 +233,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     keeping to SharePoint.
 - **51.** A month after the release: delete the safety copy. Supabase › SQL Editor › New query, paste
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
-
-**To try on the preview**
-
-
 
 **Optional**
 
@@ -363,6 +360,11 @@ Still open, each for a later chat unless it says otherwise:
 
 Live since 28 Dec 2026 (SK-CQ, SK-CU, `docs/skills-log.md`). Entries from before it lock at 5:30 pm on 29 Dec 2026 (`OLD_ENTRIES_LOCK_AT`).
 
+### 8.11 Who is working: the people on a job (feature 57; owner, 28 Dec 2026)
+
+Released 29 Dec 2026: `docs/skills-log.md` ("The people on a Job or Simulation"), SK-CW, SK-CX. The live database has had
+`supabase/changes/2026-12-28-1-crew-for-job.sql` since that release (the test one since 28 Dec); its undo file is beside it.
+
 ## 10. Style guide: how all code is written
 
 Goal: a programmer who does not know the project can read any function once and explain it.
@@ -406,7 +408,7 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (28 Dec 2026).** Features 1 to 56 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
+**Now (29 Dec 2026).** Features 1 to 57 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
 
@@ -423,10 +425,11 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 28 Dec 2026:** entries lock after 24 hours (51), the weekly backup (52), no NHI numbers (53), accepting a job in one tap (55), All
   entries as a list or a calendar (SK-CS), and editors' default debrief questions (56). The live database has the three changes of 27 Dec and
   the new `job-notices`; each change has its undo file in `supabase/changes/`.
+- **Released 29 Dec 2026:** who is working, the people on a job and last names (57, 8.11, with its database change), Draw up the dose by
+  hand (38, DU-O to DU-AD), and OPA and NPA in the skills log (SK-CV). The owner tried both on the preview and confirmed the shift colours.
 
 **Next, in order.**
 
-- The owner confirms each person's shift colour on the manager page.
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 
@@ -452,5 +455,17 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
     the run code (CS-C), changing a written scenario.
 11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
+12. Option, not started (owner, 28 Dec 2026: "add it as an option to the plan"): **log a Pocket Resus session here.** After a session ends,
+    Pocket Resus (`Dklapaukh/Pocket_Resus`) offers "Log in study app", which opens the log form already filled in. The learner then
+    fills in who did what and saves: "absolutely fine" (owner). Nothing is saved by itself.
+    - Two ways across, as the apps can't read each other's storage: a link with the data after the `#`, and Copy there with Paste here,
+      since an iPhone's Safari and the installed app do not share a sign-in. Android's link needs a phone test.
+    - Fills in: date and time; skills with attempts and success (IV, IO, i-gel as SGA, OPA, NPA, intubation, shocks as manual
+      defibrillation, CPR); adrenaline, amiodarone and magnesium with their arrest indications; sodium chloride as a typed medicine;
+      3.14, and 3.15 after ROSC. Voided events are left out. Laryngoscopy: ask first, as the skill here is for airway obstruction.
+    - Pocket Resus does not record whether it was a job or a simulation, so the button asks.
+    - Suggested by Claude, for the owner to decide: send no notes, age, weight or timeline; simulations only until the
+      employer's agreement (8.4 item 74).
+    - Starts from `src/appShortcuts.js`, `startFromScenario` in `src/skillsEvents.js` and `startDraft` in `src/skillsLogState.js`.
 
 Open owner questions: 8.3 (feature 37).

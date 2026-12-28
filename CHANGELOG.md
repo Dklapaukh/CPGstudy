@@ -3,7 +3,19 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
-## Unreleased
+## Release 2026-12-29 (who is working on a job, first and last names, Draw up the dose by hand, OPA and NPA)
+
+- 2026-12-29: Draw up the dose shows the ml in the syringe or given; a bag is labelled with what was put in it, and a new syringe after it is
+  optional (feature 38, DU-AC, DU-AD, `docs/draw-up.md`).
+- 2026-12-29: Draw up the dose: cefazolin, ceftriaxone, and adrenaline and ketamine from a bag are done by hand; hydrocortisone is no longer
+  asked (feature 38, DU-W to DU-AB, `docs/draw-up.md`).
+- 2026-12-28: Draw up the dose: adenosine, adrenaline, amiodarone, atropine, droperidol, magnesium and oxytocin look like the real ones, and
+  the 20 ml saline is bigger than the 10 ml (feature 38, DU-U, DU-V, `docs/draw-up.md`).
+- 2026-12-28: Draw up the dose is done by hand: pick a syringe marked in ml, tap ampoules onto the needle, dilute and give; each part is marked.
+  Pre-filled syringes stay as they were (feature 38, DU-O to DU-T, `docs/draw-up.md`).
+- 2026-12-28: Adding people to a job lists the shift working at its time first, as cards with their shift colour, from a solid button; accounts have
+  first and last names, and editors go by first name (feature 57, SK-CW, SK-CX, `docs/skills-log.md`). Needs a database change.
+- 2026-12-28: Skills log: oropharyngeal airway (OPA) and nasopharyngeal airway (NPA) can be logged; their pictures are drafted (SK-CV).
 
 ## Release 2026-12-28 (entries lock after 24 hours, no NHI numbers, one-tap accept, All entries' views, debrief questions)
 

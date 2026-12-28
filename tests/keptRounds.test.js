@@ -106,8 +106,11 @@ const KINDS = {
     end: 'draw-up-end',
     line: /^Carry on: dose 1 of \d+$/,
     begin() {
-      click($('[data-action="draw-up-mixed"]'));
-      click($('[data-action="draw-up-prepare"]'));
+      $('#draw-up-choice').value = 'cpg-14-31';
+      click($('[data-action="draw-up-medicine"]'));
+      click($('[data-size="10"]'));
+      click($('[data-ampoule="midazolam"]'));
+      click($('[data-action="draw-up-more"]'));
     },
     startNew: 'draw-up-mixed',
   },

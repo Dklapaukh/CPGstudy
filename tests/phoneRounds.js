@@ -12,6 +12,7 @@ const MAX_STEPS = 200; // far more than any round has: a round that never ends f
 /**
  * `start` begins a round; `opening` are presses made once, on its first question. `steps` are in
  * order of preference: the first one on the screen is pressed (`unless` something else is there).
+ * `notAnswers` are presses that answer nothing yet, so End does not ask after them.
  */
 export const ACTIVITIES = [
   {
@@ -47,10 +48,18 @@ export const ACTIVITIES = [
     steps: [
       { press: ready('draw-up-next') },
       { press: ready('draw-up-check') },
+      { press: ready('draw-up-ready') },
+      { press: `[data-bench="give"] ${action('draw-up-less')}` },
+      { press: action('draw-up-size') },
+      {
+        press: '[data-ampoule="saline10"]', // on every bench, and can always be drawn up from
+        unless: `${action('draw-up-ampoule')}[aria-pressed="true"]`,
+      },
       { press: ready('draw-up-more') },
       { press: ready('draw-up-syringe') },
       { press: ready('draw-up-prepare') },
     ],
+    notAnswers: [action('draw-up-size')],
     end: action('draw-up-end'),
     keepGoing: action('draw-up-keep'),
   },
@@ -82,6 +91,10 @@ export const MOVING_QUIZ = {
   answerBy: 'moving',
   steps: [{ press: `${ready('quiz-rate')}:nth-child(2)` }, { press: PUSH_PAD }],
 };
+
+/** True when `selector` is the first answer of a round in which `pressed` were pressed before it. */
+export const isFirstAnswer = ({ notAnswers = [] }, pressed, selector) =>
+  [...pressed].every((each) => notAnswers.includes(each)) && !notAnswers.includes(selector);
 
 /** The step to take now, from the page; null once the round is over (its bar has gone). */
 const nextStep = (page, steps) =>

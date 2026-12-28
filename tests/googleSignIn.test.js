@@ -50,9 +50,10 @@ test('back from Google, a new account is asked its name (Google’s to start) an
   await sleep(30);
   assert.equal(location.search, '', 'the code is taken out of the address');
   assert.equal(localStorage.getItem(PKCE_VERIFIER_KEY), null, 'the verifier is used once');
-  assert.equal($('#account-name').value, 'Sam G');
+  assert.equal($('#account-first-name').value, 'Sam');
+  assert.equal($('#account-last-name').value, 'G');
   assert.equal(localStorage.getItem(RETIRED_OLD_PASSCODE_KEY), null, 'the old passcode is gone');
-  $('#account-name').value = 'Sam Green';
+  $('#account-last-name').value = 'Green';
   submit($('#account-details-form'));
   await sleep(20);
   assert.match(
@@ -60,7 +61,7 @@ test('back from Google, a new account is asked its name (Google’s to start) an
     /ATP you’re studying to/,
     'the shift may be skipped',
   );
-  assert.equal($('#account-name').value, 'Sam Green', 'the typed name is kept');
+  assert.equal($('#account-last-name').value, 'Green', 'the typed name is kept');
 });
 
 test('Continue saves the name, then opens the account and uploads the shift', async () => {

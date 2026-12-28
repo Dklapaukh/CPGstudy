@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { startChrome, openApp, openScreen, tap, pushUp } from './phoneBrowser.js';
-import { ACTIVITIES, MOVING_QUIZ, PUSH_PAD, playToTheEnd } from './phoneRounds.js';
+import { ACTIVITIES, MOVING_QUIZ, PUSH_PAD, isFirstAnswer, playToTheEnd } from './phoneRounds.js';
 import { walkTheApp } from './phoneScreens.js';
 import {
   accessibilityFaults,
@@ -139,13 +139,13 @@ async function checkRound(activity, say) {
   const pressIt = (selector) =>
     selector === PUSH_PAD ? pushUp(page, selector) : tap(page, selector);
   await playToTheEnd(page, activity, pressIt, async (selector) => {
-    const isFirstStep = Object.keys(presses).length === 0;
+    const isFirst = isFirstAnswer(activity, Object.keys(presses), selector);
     presses[selector] = (presses[selector] || 0) + 1;
     if (presses[selector] <= PRESSES_WAITED_FOR) await page.waitForTimeout(LATE_SHIFT_MS);
     const places = await page.evaluate(barPlaces);
     if (!places) return; // the finish screen
     checkBar(places, first, `after ${selector}`);
-    if (isFirstStep) await checkEndQuestion(page, activity, places);
+    if (isFirst) await checkEndQuestion(page, activity, places);
   });
   const { shifts, taps } = await page.evaluate(() => ({
     shifts: window.shifts,

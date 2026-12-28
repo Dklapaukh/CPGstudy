@@ -319,7 +319,7 @@ function fakeSupabase(path, options) {
   }
   if (path === 'auth/v1/logout') return reply(204, null);
   if (path.startsWith('rest/v1/roles')) return reply(200, [{ role: 'editor' }]);
-  if (path.startsWith('rest/v1/profiles')) return reply(200, [{ name: 'Eve' }]);
+  if (path.startsWith('rest/v1/profiles')) return reply(200, [{ name: 'Eve Adams' }]);
   // Scenarios staff suggested for the bank (CS-D), and the editors' decisions on them.
   if (path.startsWith('rest/v1/custom_scenarios?select')) {
     return reply(

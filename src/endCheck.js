@@ -2,8 +2,9 @@
  * Ending a round asks first once it holds an answer that would be lost (plan section 14 item 7,
  * NV-M). The question is kept on the round itself as `endAsked`, so a new round never starts
  * with it showing. The Medicines quiz never asks: each rating is saved as it is given.
- * Pure functions on the round objects of state.js; no other dependencies.
+ * Pure functions on the round objects of state.js. Depends on drawUpBench.js.
  */
+import { isBenchStarted } from './drawUpBench.js';
 
 /** True when a card of a guideline quiz's ordering round has been moved from where it started. */
 const hasMovedCards = ({ placed = [], discarded = [] }) =>
@@ -21,9 +22,16 @@ export const guidelineQuizHasAnswers = (quiz) =>
 export const medicineTestHasAnswers = (test) =>
   Boolean(test && !test.finished && (test.index > 0 || test.checked || test.ticked?.length > 0));
 
-/** True when a "Draw up the dose" round has an answer (a preparation or a dose) and is not finished. */
+/**
+ * True when a "Draw up the dose" round has an answer (an ampoule opened, a preparation or a dose) and
+ * is not finished.
+ */
 export const drawUpHasAnswers = (round) =>
-  Boolean(round && !round.finished && (round.index > 0 || round.picked !== null || round.checked));
+  Boolean(
+    round &&
+    !round.finished &&
+    (round.index > 0 || round.picked !== null || round.checked || isBenchStarted(round.bench)),
+  );
 
 /** True when a "Pick the guideline" round has a placed piece and has not been checked. */
 export const sortQuizHasAnswers = (quiz) =>

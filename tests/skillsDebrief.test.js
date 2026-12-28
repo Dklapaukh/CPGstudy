@@ -88,7 +88,7 @@ function answer(path, options) {
     if (method === 'DELETE') keptDebriefs.splice(0);
     return reply(200, /offset=[1-9]/.test(path) ? [] : [...keptDebriefs]);
   }
-  if (path.startsWith('rest/v1/rpc/crew_people')) {
+  if (path.startsWith('rest/v1/rpc/crew_for_job')) {
     return reply(200, [{ person: DANA, name: 'Dana' }]);
   }
   if (path.startsWith('rest/v1/rpc/share_job')) shareRequests.push(options.body);

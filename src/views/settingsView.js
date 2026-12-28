@@ -180,7 +180,7 @@ const PAGE_BODIES = {
   [SETTINGS_PAGE.PEOPLE]: () => mentorsGroupHtml() + staffLinksHtml(),
   [SETTINGS_PAGE.PRIVACY]: privacyHtml,
   [SETTINGS_PAGE.ACCOUNT]: () =>
-    accountHtml({ hasPassword: hasPassword(), partners: partnerNames() }),
+    accountHtml({ name: state.label, hasPassword: hasPassword(), partners: partnerNames() }),
 };
 const ACCOUNT_PAGES = [SETTINGS_PAGE.PEOPLE, SETTINGS_PAGE.ACCOUNT];
 

@@ -27,6 +27,8 @@ import { topBarHtml, tabBarHtml } from './tabBar.js';
 import { footerHtml, drawUpdateStatus } from './updateView.js';
 import { lastScore } from '../guidelineQuizState.js';
 import { demoBannerHtml } from './demoBanner.js';
+import { nameAskHtml } from './nameAskView.js';
+import { isNameAskDue, checkNameOnce } from '../nameAsk.js';
 import { FILTER, STATUS, MESSAGES, TAB } from '../constants.js';
 
 const app = document.getElementById('app');
@@ -259,7 +261,7 @@ export function renderList() {
     if (ringArcs(sectionCounts, section.items.length).isClosed) closedNow.add(section.name);
   });
   const newlyClosed = takeNewlyClosedRings(closedNow);
-  app.innerHTML = `${demoBannerHtml()}${homeHeaderHtml(counts, newlyClosed.has(OVERALL_RING_NAME))}
+  app.innerHTML = `${demoBannerHtml()}${nameAskHtml()}${homeHeaderHtml(counts, newlyClosed.has(OVERALL_RING_NAME))}
     <div class="page-padding">${sectionsHtml(newlyClosed)}${footerHtml()}</div>
     ${tabBarHtml(TAB.GUIDELINES)}`;
   app.querySelectorAll('details.section-group').forEach((details) => {
@@ -267,4 +269,5 @@ export function renderList() {
   });
   addRandomGuidelineButtonListener();
   drawUpdateStatus();
+  if (isNameAskDue()) checkNameOnce(() => app.querySelector('.name-ask') && renderList());
 }

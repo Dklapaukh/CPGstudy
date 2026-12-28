@@ -1,9 +1,10 @@
 /*
  * The "Draw up the dose" screen (address #draw-up), drawn from state.drawUp: the start screen
- * (mixed doses or one medicine), the preparation to choose, the syringe, its answer with the
- * guideline's line, and the score.
+ * (mixed doses or one medicine), the bench a dose is drawn up on by hand (benchView.js) or, for a
+ * pre-filled syringe or a kit, the preparation to choose and the marked syringe
+ * (syringe.js); then the answer with the guideline's line, and the score.
  * Depends on state.js, logic.js, quizState.js, quizView.js, quizMarkup.js, drawUp.js,
- * drawUpState.js, syringe.js, tabBar.js, endQuestion.js, roundBar.js, progressBar.js,
+ * drawUpBench.js, drawUpState.js, benchView.js, syringe.js, tabBar.js, endQuestion.js, roundBar.js, progressBar.js,
  * motion.js, endCheck.js and constants.js.
  */
 import { studyOnlyHtml } from './templates.js';
@@ -13,14 +14,7 @@ import { escapeHtml, formatUpdatedDate, plural } from '../logic.js';
 import { getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
 import { TICK, CROSS } from './quizMarks.js';
-import {
-  MIXED_ROUND_SIZE,
-  isRightPreparation,
-  preparationUsed,
-  missText,
-  doseText,
-  amountAt,
-} from '../drawUp.js';
+import { MIXED_ROUND_SIZE, isRightPreparation, missText, doseText, amountAt } from '../drawUp.js';
 import {
   levelDoses,
   drawUpMedicines,
@@ -29,7 +23,11 @@ import {
   currentDrawUpQuestion,
   isChoosingPreparation,
   isRightAmount,
+  isAllRight,
+  currentResults,
 } from '../drawUpState.js';
+import { BENCH_STAGE, hasOtherToGive } from '../drawUpBench.js';
+import { benchHtml, openBench, isBenchReady } from './benchView.js';
 import { syringeHtml, readingHtml } from './syringe.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { endQuestionHtml } from './endQuestion.js';
@@ -67,8 +65,8 @@ function startHtml() {
     )
     .join('');
   const mixed = Math.min(levelDoses().length, MIXED_ROUND_SIZE);
-  return `${carryOnHtml('draw-up')}<p class="quiz-help">Pull the plunger to the adult dose. First choose how to prepare
-      the medicine, diluted or not. A dose you miss comes back once at the end.</p>
+  return `${carryOnHtml('draw-up')}<p class="quiz-help">Draw up the adult dose, dilute it if it needs it, then give it.
+      Enoxaparin and tenecteplase ask how to prepare them first. A dose you miss comes back once at the end.</p>
     ${practiceLevelSelectHtml(getQuizSettings())}
     <button class="quiz-start-button" type="button" data-action="draw-up-mixed">${plural(
       mixed,
@@ -136,6 +134,37 @@ function drawingHtml(question, round) {
 
 const isLast = (round) => round.index === round.questions.length - 1;
 
+const COMES_BACK = 'It comes back at the end.';
+
+/** The words of the bar's button that puts the syringe to use, then checks what was given. */
+function benchButton({ bench }) {
+  const isReady = isBenchReady(bench);
+  if (bench.stage !== BENCH_STAGE.GIVE)
+    return { action: 'draw-up-ready', text: 'Ready to give', isReady };
+  return hasOtherToGive(bench)
+    ? { action: 'draw-up-other', text: 'Give the other', isReady }
+    : { action: 'draw-up-check', text: 'Check', isReady };
+}
+
+/** After Check of a dose drawn up by hand: each part marked, in words too, then their lines. */
+function resultsHtml(question) {
+  const { dose, prep, isRepeat } = question;
+  const rows = currentResults().map(
+    ({ isRight, text }) =>
+      `<li><span class="draw-up-result__mark${isRight ? ' draw-up-result__mark--right' : ''}">${
+        isRight ? TICK : CROSS
+      }<span class="visually-hidden">${isRight ? 'Right' : 'Wrong'}. </span></span><span>${escapeHtml(text)}</span></li>`,
+  );
+  const again = isAllRight() || isRepeat ? '' : `<p class="draw-up-note">${COMES_BACK}</p>`;
+  const own = prep.own ? `<p class="draw-up-from">${escapeHtml(prep.shown)}</p>` : '';
+  return `<ul class="draw-up-results">${rows.join('')}</ul>${again}
+    ${sourceHtml(dose)}${own}${sourceHtml(prep)}`;
+}
+
+/** Drawing up a dose by hand, and how it went. */
+const byHandHtml = (question, round) =>
+  round.checked ? resultsHtml(question) : benchHtml(question, round.bench);
+
 /** Why a dose drawn up was not quite right, in sentences; none when it was. */
 function missSentences(question, round) {
   const right = isRightAmount();
@@ -144,7 +173,7 @@ function missSentences(question, round) {
   const sentences = [];
   if (!right) sentences.push(`You drew up ${drawn}: ${missText(question, round.marks)}.`);
   else if (!prepared) sentences.push('The dose is right; the preparation was not.');
-  if (!question.isRepeat && !(right && prepared)) sentences.push('It comes back at the end.');
+  if (!question.isRepeat && !(right && prepared)) sentences.push(COMES_BACK);
   return sentences;
 }
 
@@ -158,6 +187,7 @@ function answerHtml(question, round) {
 
 /** What is asked now, for the bar: { row, verdict }, the button and, once answered, how it went. */
 function barStep(question, round) {
+  if (question.isByHand && !round.checked) return { row: benchButton(round), verdict: null };
   if (isChoosingPreparation()) {
     const isAnswered = round.picked !== null;
     const isRight = isAnswered && isRightPreparation(question, round.picked);
@@ -172,10 +202,15 @@ function barStep(question, round) {
     return { row, verdict: null };
   }
   const answer = answerSentence(doseText(question.amount, question));
-  const readOut = [answer, ...missSentences(question, round)].join(' ');
+  const how = question.isByHand
+    ? currentResults().map(({ text }) => text)
+    : [answer, ...missSentences(question, round)];
   return {
     row: { action: 'draw-up-next', text: isLast(round) ? 'See score' : 'Next', isAnswered: true },
-    verdict: { isRight: isRightAmount(), readOut },
+    verdict: {
+      isRight: question.isByHand ? isAllRight() : isRightAmount(),
+      readOut: how.join(' '),
+    },
   };
 }
 
@@ -198,7 +233,7 @@ function drawUpBarHtml(question, round) {
 function drawHtml(question, round) {
   const beside = round.checked ? answerHtml(question, round) : drawingHtml(question, round);
   const own = question.prep.own ? ` <small>${OWN_PREPARATION}</small>` : '';
-  return `<p class="draw-up-from">${escapeHtml(preparationUsed(question, round.picked))}${own}</p>
+  return `<p class="draw-up-from">${escapeHtml(question.prep.shown)}${own}</p>
     <div class="draw-up-area">${syringeHtml(question, round.marks, round.checked)}
       <div class="draw-up-beside">${beside}</div></div>
     ${round.checked ? sourceHtml(question.dose) : ''}`;
@@ -207,7 +242,8 @@ function drawHtml(question, round) {
 /** The dose being asked. */
 function questionHtml(question, round) {
   const done = round.index + (round.checked ? 1 : 0);
-  const step = isChoosingPreparation() ? choosePreparationHtml : drawHtml;
+  let step = isChoosingPreparation() ? choosePreparationHtml : drawHtml;
+  if (question.isByHand) step = byHandHtml;
   return `${progressBarHtml('draw-up', done, round.questions.length)}
     <p class="quiz-left">${escapeHtml(round.title)} · ${drawUpPlaceText(round)} · score ${round.score}</p>
     ${askedHtml(question)}${step(question, round)}`;
@@ -270,8 +306,11 @@ export function renderDrawUpScreen() {
     !isRunning,
   );
   app.innerHTML = `${topBar}
-    <div class="page-padding quiz-screen family--${family} draw-up-screen${marks}"><h1 class="quiz-title">Draw up the dose</h1>
+    <div class="page-padding quiz-screen family--${family} draw-up-screen${marks}"><h1 class="${
+      isRunning ? 'visually-hidden' : 'quiz-title'
+    }">Draw up the dose</h1>
     <span class="sync-status"></span>${body}${studyOnlyHtml()}</div>${
       isRunning ? drawUpBarHtml(question, round) : ''
     }${activityTabBarHtml(isRunning)}`;
+  if (question?.isByHand && !round.checked) openBench(question, round.bench);
 }

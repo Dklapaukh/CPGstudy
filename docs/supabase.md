@@ -15,11 +15,11 @@ every request and the database checks its rules against it.
 ## In the app
 
 - The sign-in screen (`src/views/loginView.js`, `renderSignIn`):
-  "Continue with Google" (with Google's "G"), or email and password; "Make an account" asks name, shift (optional, "Skip for now" first, UR-O), practice level
+  "Continue with Google" (with Google's "G"), or email and password; "Make an account" asks first and last name (SK-CX), shift (optional, "Skip for now" first, UR-O), practice level
   (PL-C), email and a password of at least 8 characters (or Google). Password boxes have Show /
   Hide (UR-P). The demo stays for visitors who are not signed in, kept on the phone only.
 - **First sign-in** (`src/accountEvents.js`): after Google, a Welcome step asks the name
-  (Google's to start; it is the name mentors and managers see), the shift (optional) and the practice level, then the
+  (first and last, Google's to start; mentors, managers and the people they work with see it), the shift (optional) and the practice level, then the
   tracker opens. Sign out is at the foot of Settings.
 - **Syncing:** `src/sync.js` saves and loads an account's entries through the database
   (`src/supabaseData.js`; entries in pages of 1000); the demo is kept on the phone only. Each sync reads what changed, joins it with the edits waiting here, then

@@ -107,14 +107,16 @@ test('the sign-in forms say what is missing, in order', () => {
   assert.equal(signInFormProblem('alex@example.com', ''), MESSAGES.PASSWORD_NEEDED);
   assert.equal(signInFormProblem('alex@example.com', 'pw'), '');
   const form = {
-    name: 'Alex',
+    name: { first: 'Alex', last: 'Example' },
     shift: { roster: null },
     level: '',
     email: 'a@b.nz',
     password: '12345678',
   };
   assert.equal(signupFormProblem(form), '');
-  assert.equal(signupFormProblem({ ...form, name: '' }), MESSAGES.NAME_NEEDED);
+  const [noName, onlyFirst] = ['', 'Alex'].map((first) => ({ ...form, name: { first, last: '' } }));
+  assert.equal(signupFormProblem(noName), MESSAGES.NAME_NEEDED);
+  assert.equal(signupFormProblem(onlyFirst), MESSAGES.LAST_NAME_NEEDED);
   assert.equal(signupFormProblem({ ...form, shift: null }), MESSAGES.SHIFT_NEEDED);
   assert.equal(signupFormProblem({ ...form, level: null }), MESSAGES.LEVEL_NEEDED);
   assert.equal(practiceLevelFromChoice(''), null, 'not chosen');

@@ -6,7 +6,7 @@
  * and constants.js.
  */
 import { state } from '../state.js';
-import { escapeHtml, plural } from '../logic.js';
+import { escapeHtml, plural, localDateTime } from '../logic.js';
 import { guidelines, guidelineById } from '../guidelines.js';
 import { isCheckConfirmed } from '../skillChecks.js';
 import { skillActivity, timeAgo, isNoteOpen, canCloseNote, wasOffered } from '../skillsLog.js';
@@ -19,6 +19,14 @@ import {
   supervisedByYou,
   peopleForForm,
 } from '../skillPeople.js';
+import {
+  nounOf,
+  addFirstPersonHtml,
+  personCardHtml,
+  personPageTitle,
+  personPickerHtml,
+  loadShiftTags,
+} from './skillsPeopleView.js';
 import { checkFooterHtml } from './skillsExtrasView.js';
 import { debriefPartnerName, debriefsNeedingPatient, lateDebriefs } from '../debriefState.js';
 import { skillsHomeHtml, skillsFootHtml, skillsSubpageHtml } from './skillsHomeView.js';
@@ -28,9 +36,8 @@ import {
   declinedJobs,
   linkedChanges,
   confirmedBySupervisors,
-  crewPeople,
 } from '../sharedJobsState.js';
-import { matchingPeople, isEmailAddress, sharedSummary, namesInWords } from '../sharedJobs.js';
+import { sharedSummary, namesInWords } from '../sharedJobs.js';
 import {
   logSettings,
   dueNow,
@@ -559,21 +566,11 @@ function typeSwitchHtml(draft) {
   return `<div class="skills-types" ${barHtml('type', TYPES.length, TYPES.indexOf(draft.type))} role="group" aria-label="Entry type">${TYPES.map(button).join('')}</div>`;
 }
 
-/** The date and time (filled in, editable, SK-C) as a local datetime value. */
-function localDateTime(time) {
-  if (!Number.isFinite(time)) return ''; // emptied: Save asks for it (F39)
-  const date = new Date(time);
-  const offset = date.getTimezoneOffset() * 60000;
-  return new Date(time - offset).toISOString().slice(0, 16);
-}
-
 const BASICS_HEADINGS = {
   [ENTRY_TYPE.JOB]: 'The job',
   [ENTRY_TYPE.SIMULATION]: 'The simulation',
   [ENTRY_TYPE.SCENARIO]: 'When',
 };
-/** An entry as a noun, for the lines about the others on it: "job" or "simulation". */
-const nounOf = ({ type }) => (type === ENTRY_TYPE.SIMULATION ? 'simulation' : 'job');
 
 /**
  * When: the date and the time as two pills to look at, under the phone's own box for both (its
@@ -654,20 +651,20 @@ function peopleHtml(draft) {
           ? ''
           : `<button class="skills-remove" type="button" data-action="skills-remove-person"
               data-person="${escapeHtml(person.id)}" aria-label="Take ${name} off this ${nounOf(draft)}">×</button>`;
-      return `<li class="skills-item__top"><b class="skills-person">${name}</b>${remove}</li>`;
+      return personCardHtml(person, remove);
     })
     .join('');
   const note = peopleNote(draft);
   const list = names
     ? `<div class="skills-line skills-line--stack"><span class="skills-line__label">Also
-        ${draft.type === ENTRY_TYPE.SIMULATION ? 'in this simulation' : 'on this job'}</span><ul class="skills-people">${names}</ul>${note ? `<small class="skills-note">${note}</small>` : ''}</div>`
+        ${draft.type === ENTRY_TYPE.SIMULATION ? 'in this simulation' : 'on this job'}</span><ul class="skills-people crew-cards">${names}</ul>${note ? `<small class="skills-note">${note}</small>` : ''}</div>`
     : '';
-  const add = openedAsDebrief(draft)
-    ? ''
-    : addButtonHtml(
-        draft.people.length ? 'Add another person' : ADD_PEOPLE[draft.type],
-        'data-action="skills-picker" data-picker="person"',
-      );
+  let add = '';
+  if (!openedAsDebrief(draft)) {
+    add = draft.people.length
+      ? addButtonHtml('Add another person', 'data-action="skills-picker" data-picker="person"')
+      : addFirstPersonHtml(ADD_PEOPLE[draft.type]);
+  }
   return `${list}${crewOfThreeHtml(draft)}${add}`;
 }
 
@@ -680,69 +677,6 @@ const crewOfThreeHtml = (draft) =>
   !draft.debrief
     ? switchRowHtml('Three of us today', draft.isCrewOfThree, 'skills-crew-three')
     : '';
-
-/**
- * The search for someone on the job (owner, 21 Dec 2026): your mentors, mentees and team as you
- * type their name; anyone else by their whole email, or by name only (SK-AW); and a sign-up link
- * for someone without the app. The demo has no account to look people up with: names only.
- */
-function personPickerHtml(draft) {
-  const search = (state.pickerSearch['skills-person'] || '').trim();
-  const list = state.isAccount ? crewPeople() : [];
-  const taken = [state.trackerKey, ...draft.people.map((person) => person.id)];
-  const rows =
-    list === null
-      ? '<li class="skills-note">Finding your mentors, mentees and team…</li>'
-      : matchingPeople(list, search, taken)
-          .map(
-            (person) => `<li><button class="picker-row picker-row--plain" type="button"
-              data-action="skills-pick-person" data-person="${escapeHtml(person.person)}"
-              data-name="${escapeHtml(person.name || '')}"><span class="picker-row__title">${escapeHtml(
-                person.name || 'No name yet',
-              )}</span></button></li>`,
-          )
-          .join('');
-  // The last email looked up, while it is still the text in the search box.
-  const found =
-    draft.personFound && draft.personFound.text === search ? draft.personFound.value : null;
-  let lookup = '';
-  if (found && taken.includes(found.person)) {
-    lookup = `<li class="skills-note" role="status">They’re already on this ${nounOf(draft)}.</li>`;
-  } else if (found && found.person) {
-    lookup = `<li><button class="picker-row picker-row--plain" type="button"
-      data-action="skills-pick-person" data-person="${escapeHtml(found.person)}"
-      data-name="${escapeHtml(found.name || '')}"><span class="picker-row__title">${escapeHtml(
-        found.name || search,
-      )}</span></button></li>`;
-  } else if (typeof found === 'string') {
-    lookup = `<li class="skills-note" role="status">${escapeHtml(found)}</li>`;
-  } else if (isEmailAddress(search) && state.isAccount) {
-    lookup = `<li><button class="picker-row picker-row--plain" type="button"
-      data-action="skills-find-email"><span class="picker-row__title">Find
-      ${escapeHtml(search)}</span></button></li>`;
-  }
-  const byName =
-    search && !search.includes('@')
-      ? `<li><button class="picker-row picker-row--plain" type="button"
-          data-action="skills-name-person"><span class="picker-row__title">Add “${escapeHtml(search)}” by
-          name only</span></button></li>`
-      : '';
-  const hint = state.isAccount
-    ? 'Type a name, or their whole email to find anyone with an account. No account? Type any name and add it by name only.'
-    : 'Type their name to add them.';
-  return `<input class="text-input picker-search" id="skills-person-search" type="search"
-    autocomplete="off" data-picker="skills-person" value="${escapeHtml(search)}"
-    aria-label="Name or email" placeholder="Name, or their whole email">
-    ${search ? '' : `<p class="skills-note">${hint}</p>`}
-    <ul class="picker-groups">${lookup}${rows}${byName}</ul>
-    <div class="skills-card skills-invite"><p><b>Not on the app?</b> Send them the link to make an
-    account, then add them here.</p><button class="skills-small-button" type="button"
-    data-action="skills-invite">Share the sign-up link</button>${
-      draft.personMessage
-        ? `<p class="skills-note" role="status">${escapeHtml(draft.personMessage)}</p>`
-        : ''
-    }</div>`;
-}
 
 /** The name of a person on the Job as the form shows them: "You", or their name. */
 function nameOnJob(who, draft, you = 'You') {
@@ -905,12 +839,13 @@ const PICKER_PAGES = {
   medicine: { title: 'Find a medicine' },
   guideline: { title: 'Add a guideline used', action: 'skills-add-guideline' },
   learn: { title: 'Add to Learn next', action: 'skills-add-learn' },
-  person: { title: 'Add someone' },
+  person: { title: '' }, // the shift working at the job's time (personPageTitle)
 };
 
 /** The medicine or guideline search as a page of its own (owner, 21 Dec 2026, as Choose skills). */
 function pickerPageHtml(draft) {
   const page = PICKER_PAGES[draft.picker];
+  const title = draft.picker === 'person' ? personPageTitle(draft) : page.title;
   let body;
   if (draft.picker === 'medicine') body = medicinePickerHtml(draft);
   else if (draft.picker === 'person') body = personPickerHtml(draft);
@@ -929,7 +864,7 @@ function pickerPageHtml(draft) {
   }
   return `<button class="back-link back-link--button" type="button" data-action="skills-picker"
     data-picker="${draft.picker}">‹ Back to the entry</button><main class="page-padding skills-screen
-    skills-skill-page skills-picker-page"><h1 class="skills-form__title">${page.title}</h1>${body}</main>`;
+    skills-skill-page skills-picker-page"><h1 class="skills-form__title">${title}</h1>${body}</main>`;
 }
 
 /** Guidelines used: linked from the skills and medicines, and any added by hand. */
@@ -1334,6 +1269,13 @@ function renderOwnPart(draft) {
     <div class="skills-footer">${NOTICE}${formMessageHtml(draft)}</div>${saveBarHtml(draft, 'Save')}</main>`;
 }
 
+/** Shows the shift colours just read (SK-CW), unless the form has gone or is being typed in: then at its next change. */
+function redrawWithTags(draft) {
+  const isShowing =
+    state.skillDraft === draft && !draft.picker && app.querySelector('.skills-log-form');
+  if (isShowing && !document.activeElement?.matches('input, textarea, select')) renderSkillForm();
+}
+
 /**
  * Draws the entry form for state.skillDraft. There is one form: a mentoring debrief is this Job
  * form with its debrief section open and shared, so a change here shows in both (SK-AS).
@@ -1356,4 +1298,5 @@ export function renderSkillForm() {
     <main class="page-padding skills-screen skills-form skills-log-form">
     ${state.isAccount ? '' : DEMO_NOTE}${formLockHtml(draft)}${updateNoteHtml(draft)}${scenarioNoteHtml(draft)}${basicsHtml(draft)}${patientHtml(draft)}
     ${doneHtml(draft)}${simulationHtml(draft)}${writtenHtml(draft)}${footerHtml(draft)}</main>`;
+  loadShiftTags(draft, () => redrawWithTags(draft));
 }

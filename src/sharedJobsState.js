@@ -48,42 +48,72 @@ const RESYNC_AFTER_MS = 15 * 1000;
 
 /* ---------- Finding the people on a job ---------- */
 
-let people = { account: '', list: null, loading: false };
+// The people read for account `account`, by the shift colour asked for ('' for a job with no time): each is
+// { rows, isLoading, hasFailed }.
+let crew = { account: '', byColour: {} };
 
-/** The people the search lists without an email (your mentors, mentees and team), or null. */
-export function crewPeople() {
-  if (people.account !== state.trackerKey) return null;
-  return people.failed ? [] : people.list;
+/** What has been read for the open account, starting afresh for another one. */
+function crewRead() {
+  if (crew.account !== state.trackerKey) crew = { account: state.trackerKey, byColour: {} };
+  return crew.byColour;
 }
 
-/** Reads the linked people once per account, then calls `done`. */
-export function loadCrewPeopleOnce(done) {
-  const me = state.trackerKey;
-  if (!state.isAccount || people.loading || (people.account === me && people.list)) return;
-  people = { account: me, list: null, loading: true };
-  callDatabaseFunction('crew_people', {}, me)
-    .then((rows) => {
-      people = { account: me, list: Array.isArray(rows) ? rows : [], loading: false };
-    })
-    .catch(() => {
-      people = { account: me, list: null, loading: false, failed: true }; // read again next time
-    })
-    .finally(done);
+/**
+ * The people the search lists without an email, [{ person, name, shift }]: your mentors, mentees, team, own
+ * shift colour and those found before, with those on `colour`, the shift working at the job's time (SK-CW).
+ * Null until read; none when they can't be.
+ */
+export function crewPeople(colour = '') {
+  const read = crewRead()[colour];
+  return read && (read.rows || (read.hasFailed ? [] : null)) ? read.rows || [] : null;
 }
 
-/** Adds someone found by email to the list already read, as the database does for the next time (SK-CL). */
-function keepInList(found, me) {
-  if (people.account !== me || !people.list) return;
-  if (people.list.some(({ person }) => person === found.person)) return;
+/** The confirmed shift colour of someone in a list already read, or ''. */
+export const knownShift = (id) =>
+  Object.values(crewRead())
+    .flatMap(({ rows }) => rows || [])
+    .find(({ person, shift }) => person === id && shift)?.shift || '';
+
+/** Reads the people for a job on `colour` once per account, then calls `done`. */
+export async function loadCrewPeopleOnce(colour, done) {
+  if (!state.isAccount) return;
+  const byColour = crewRead();
+  if (byColour[colour]?.isLoading || byColour[colour]?.rows) return;
+  byColour[colour] = { rows: null, isLoading: true };
+  try {
+    const rows = await callDatabaseFunction(
+      'crew_for_job',
+      { colour: colour || null },
+      state.trackerKey,
+    );
+    byColour[colour] = { rows: Array.isArray(rows) ? rows : [] };
+  } catch {
+    byColour[colour] = { rows: null, hasFailed: true }; // read again next time the search opens
+  }
+  done();
+}
+
+/**
+ * Someone just found by email is in the lists from now on (SK-CL): they are read again, which gives
+ * their colour too. With no signal they are added without it.
+ */
+async function keepInLists(found, colour) {
+  const byColour = crewRead();
+  const before = byColour[colour]?.rows || [];
+  Object.keys(byColour).forEach((read) => delete byColour[read]);
+  await loadCrewPeopleOnce(colour, () => {});
+  const isListed = () => byColour[colour]?.rows?.some(({ person }) => person === found.person);
+  if (isListed()) return;
   const name = (person) => String(person.name || '').toLowerCase();
-  people.list = [...people.list, found].sort((a, b) => name(a).localeCompare(name(b)));
+  const rows = [...before.filter(({ person }) => person !== found.person), found];
+  byColour[colour] = { rows: rows.sort((a, b) => name(a).localeCompare(name(b))) };
 }
 
 /**
  * Looks up the account with exactly this email (owner, 21 Dec 2026: anyone else only by their
- * whole email); once found, they stay in the list (SK-CL). Resolves { person, name }, null when there is none, or a message when it failed.
+ * whole email); once found, they stay in the list (SK-CL), read again for `colour`. Resolves { person, name }, null when there is none, or a message when it failed.
  */
-export async function findByEmail(address) {
+export async function findByEmail(address, colour) {
   const me = state.trackerKey;
   try {
     const rows = await callDatabaseFunction(
@@ -92,7 +122,7 @@ export async function findByEmail(address) {
       me,
     );
     const found = Array.isArray(rows) && rows.length ? rows[0] : null;
-    if (found) keepInList(found, me);
+    if (found && state.trackerKey === me) await keepInLists(found, colour);
     return found;
   } catch (error) {
     return error instanceof SignedOutError ? MESSAGES.SIGN_IN_AGAIN : MESSAGES.NO_SIGNAL;

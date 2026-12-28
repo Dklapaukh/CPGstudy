@@ -136,9 +136,14 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   the guideline" return to it. With no level ever chosen it first asks for one (levels, then All
   levels), saves it and goes on; Settings has the same "ATP you're studying to" (PL-A, PL-B, AC-J). Sign-up (email form and
   the name step after Google) asks the level after the shift and saves it (PL-C).
-- Draw up the dose: every dose, diluted or not, asks its preparation first; the syringe is a real size, moves by
-  dragging, − and +, and arrow keys, and one pull fills it to the top on a short screen too; Check marks the right place and shows the guideline line; a miss comes back once at the
-  end; the best score is saved per practice level (DU-A to DU-J).
+- Draw up the dose, by hand (DU-O): pick one of six syringes, marked in ml only; tap ampoules on and off the needle; pull up, dilute with
+  saline, Ready to give, push down, Check. It moves by dragging, − and +, and arrow keys; an empty ampoule is tapped again for another; IM has
+  the IM needle; Start again empties it. Check marks the amount drawn up, the dilution and the dose, with the guideline's lines.
+- Draw up the dose from a powder: push saline into the vial, Shake, draw up; Ceftriaxone IM in two syringes, given one after the other. From a
+  bag: push the medicine in, which labels the bag, Shake, then the same or a new syringe; both bags show. The ml drawn up or given show at the
+  top right (DU-W to DU-AD).
+- Draw up the dose of Enoxaparin or Tenecteplase asks the preparation first, then shows the marked syringe (DU-Q). For all, a
+  miss comes back once at the end and the best score is saved per practice level.
 - End (Guideline quiz, Medicine test, Draw up the dose, Pick the guideline): with an answer given it asks in the
   bar; Keep going or any answer drops the question; End in it ends. No answers: ends at once.
 - Verbal scenarios (named so everywhere, SK-AM): in Activities; Level 1 to 5 chips; at most two up next (the benchmark set
@@ -302,3 +307,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Small fixes (F9, F17, F21, F25 to F27, F39: `tests/smallFixes.test.js`, `tests/security.test.js`, `tests/drawUp.test.js`).
 - The owner's phone tests of 25 Dec 2026 (GD-46, SK-BN to SK-BT, NV-U, DD-AC, MS-AL): `tests/crewToday.test.js`,
   `tests/skillsShared.test.js`, `tests/skillsTab.test.js`, `tests/skillPeople.test.js`, `tests/roundBack.test.js`, `tests/app.test.js`.
+- **Who is working (feature 57, `tests/crewShift.test.js`, `tests/skillsShared.test.js`, `tests/lastName.test.js`, `supabase/check-schema.mjs`):** the
+  search for people on a job is titled with the shift at the job's time and lists it first, the rest folded by colour; everyone's confirmed
+  colour shows as a dot and a word; the first person's button is solid, then pale; someone not confirmed gets no names by colour. Names have
+  two boxes; an account with one name is asked for the last, and Settings changes it (SK-CW, SK-CX).

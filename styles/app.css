@@ -5044,6 +5044,38 @@ button.line-sheet__grip:active {
   min-height: 44px;
   cursor: pointer;
 }
+/* The ask for a last name, for an account with only one (SK-CX). */
+.name-ask {
+  margin: 0.75rem 0.75rem 0;
+  padding: 1rem 1rem 0.35rem;
+  border: 1px solid var(--colour-line);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+}
+.name-ask h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.name-ask p {
+  margin: 0.25rem 0 0.8rem;
+}
+.name-ask .button {
+  display: block;
+  margin: 0;
+  text-align: center;
+  text-decoration: none;
+}
+.name-ask__later {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
 .demo-notice {
   margin: 0.75rem;
   color: var(--colour-muted);
@@ -5679,6 +5711,9 @@ ul.sort-piece__text {
 .draw-up-screen select {
   margin-top: 0.8rem;
 }
+.draw-up-screen > .visually-hidden + .sync-status + .quiz-progress {
+  margin-top: 0.6rem;
+}
 .draw-up-screen .quiz-prompt {
   margin-bottom: 0.1rem;
 }
@@ -5690,6 +5725,196 @@ ul.sort-piece__text {
   display: block;
   color: var(--colour-muted);
   font-weight: 500;
+}
+/* A dose drawn up by hand (DU-O): a pale bench in both themes, as its pictures are drawn for one. */
+.bench {
+  --bench-items: 92px;
+  --bench-ink: #1a1420;
+  --bench-least: 390px;
+  margin: 0 -0.8rem;
+}
+.bench__stage {
+  position: relative;
+  height: clamp(
+    var(--bench-least),
+    calc(100dvh - var(--round-bar) - 16.3rem - env(safe-area-inset-top, 0px)),
+    640px
+  );
+  overflow: hidden;
+  background: linear-gradient(135deg, #f5f3f1, #e3e0dc);
+  color: var(--bench-ink);
+  user-select: none;
+}
+/* The shelf needs less room, so its sizes can be read on a short phone without scrolling. */
+[data-bench='shelf'] {
+  --bench-least: 260px;
+}
+.bench__canvas {
+  position: absolute;
+  inset: 0;
+}
+.bench__pull {
+  position: absolute;
+  inset: 0 0 0 var(--bench-items);
+  cursor: grab;
+  touch-action: none; /* a pull moves the plunger instead of scrolling the page */
+}
+.bench__pull:active {
+  cursor: grabbing;
+}
+.bench__pull:focus-visible {
+  outline-offset: -4px;
+}
+.bench__shelf button,
+.bench__ampoules button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bench__shelf {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 0 4px 12%;
+}
+.bench__shelf button {
+  flex: var(--share) 1 0;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bench__ampoules {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: var(--bench-items);
+  padding: 4px;
+}
+.bench__ampoules button {
+  flex: 1 1 0;
+  justify-content: center;
+  gap: 4px;
+  min-height: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.bench__ampoules [aria-pressed='true'] {
+  background: #d9c9f5;
+}
+.bench__ampoules [aria-pressed='true'] canvas {
+  opacity: 0.25;
+}
+.bench__nudge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 8px;
+}
+.bench__nudge button {
+  width: 52px;
+  height: 52px;
+  border: 1px solid #b9aed0;
+  border-radius: 50%;
+  background: #fff;
+  color: #4a2590;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.bench__ampoules .bench__new {
+  flex: none;
+  min-height: 44px;
+  border: 1px solid #b9aed0;
+  background: #fff;
+  color: #4a2590;
+  font-weight: 700;
+}
+/* The ml in the syringe, or given: in one place, so it can be read while the plunger moves. */
+.bench__reading {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: right;
+  pointer-events: none;
+}
+.bench__reading b {
+  display: block;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.bench__shake {
+  position: absolute;
+  right: 10px;
+  bottom: 72px; /* above − and +, as wide as both */
+  width: 112px;
+  height: 48px;
+  border: 1px solid #b9aed0;
+  border-radius: 24px;
+  background: #fff;
+  color: #4a2590;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bench__foot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.6rem;
+  padding: 0.3rem 0.8rem;
+}
+.bench__foot p {
+  flex: 1;
+  margin: 0;
+  line-height: 1.3;
+}
+.bench__foot button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--family-medicines-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.draw-up-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.draw-up-results li {
+  display: grid;
+  grid-template-columns: 1.8rem 1fr;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--colour-line);
+}
+.draw-up-result__mark {
+  color: var(--colour-wrong);
+  font-weight: 800;
+}
+.draw-up-result__mark--right {
+  color: var(--colour-right);
 }
 .draw-up-step {
   margin: 0.4rem 0;
@@ -7213,8 +7438,79 @@ section > .skills-small-button,
   padding: 0;
   list-style: none;
 }
-.skills-people .skills-item__top {
-  min-height: 44px;
+/* People as cards, one to a row: the name, then their shift colour as a dot and its name (SK-CW). */
+.crew-cards {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crew-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--crew-edge);
+  border-radius: 12px;
+  background: var(--log-sheet);
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+}
+button.crew-card {
+  cursor: pointer;
+}
+.crew-card .skills-remove {
+  margin: -0.35rem -0.5rem -0.35rem 0;
+  line-height: 1;
+}
+.crew-card .skills-person {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.shift-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.55rem;
+  border-radius: 99px;
+  background: var(--log-fill);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.shift-tag__dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--shift-colour);
+}
+.shift-tag--green {
+  --shift-colour: var(--shift-green);
+}
+.shift-tag--red {
+  --shift-colour: var(--shift-red);
+}
+.shift-tag--brown {
+  --shift-colour: var(--shift-brown);
+}
+.shift-tag--blue {
+  --shift-colour: var(--shift-blue);
+}
+.crew-list {
+  margin: 0.75rem 0;
+}
+.crew-list .picker-group {
+  margin-top: 0.5rem;
+}
+.crew-list .picker-group > .crew-cards {
+  margin: 0.6rem 0;
 }
 .skills-part {
   display: grid;
@@ -7773,6 +8069,13 @@ body:has(.skills-screen) {
   --log-fill: #eff2f1; /* date and time, boxes of text, search, skill cards */
   --log-hint: #5c6770;
   --log-button: #e6ecf2;
+  --log-button-strong: #2c4a6b; /* the first person's button, at least 3:1 on the sheet (SK-CW) */
+  /* The four shift colours, for a dot beside the colour's name: at least 3:1 on a tag. */
+  --shift-green: #2b7a4b;
+  --shift-red: #b8322a;
+  --shift-brown: #7a4a28;
+  --shift-blue: #2b66b0;
+  --crew-edge: #c3ccd5;
   --log-switch-off: #87938e; /* 3:1 on the sheet */
   --log-save-off: #e3e7ea;
   --log-band: #eff2f1; /* between the sections */
@@ -7797,6 +8100,12 @@ body:has(.skills-screen) {
   --log-fill: #262d34;
   --log-hint: #a3aeb9;
   --log-button: #26384a;
+  --log-button-strong: #4677a9;
+  --shift-green: #5fbd8a;
+  --shift-red: #ee8077;
+  --shift-brown: #cf9f74;
+  --shift-blue: #7db2f0;
+  --crew-edge: #46525e;
   --log-switch-off: #6b7783;
   --log-save-off: #2b333b;
   --log-band: #0e1216;
@@ -8443,9 +8752,6 @@ body:has(.log-saved) {
 .skills-log-form .skills-item__top .skills-remove {
   margin-block: 0;
 }
-.skills-log-form .skills-people .skills-item__top + .skills-item__top {
-  border-top: 1px solid var(--log-line);
-}
 .skills-log-form .skills-item__top b {
   font-size: 1rem;
   font-weight: 700;
@@ -8488,7 +8794,7 @@ body:has(.log-saved) {
   min-height: 36px;
 }
 :is(.log-note__top, .skills-quote__top) .skills-remove {
-  margin: 0 -0.5rem 0 0;
+  margin: -0.35rem -0.5rem -0.35rem 0;
 }
 /* A note with words in it can't be put away, so its × goes as soon as something is typed. */
 .log-note:has(textarea:not(:placeholder-shown)) .log-note__close {
@@ -8558,6 +8864,21 @@ body:has(.log-saved) {
   font-weight: 600;
   cursor: pointer;
   transition: transform var(--motion-press) var(--motion-ease);
+}
+/* The button for the first person on a job: solid, with a person, so it stands out from the pale ones (SK-CW). */
+.log-add--strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 52px;
+  background: var(--log-button-strong);
+  color: #fff;
+}
+.log-add__icon {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
 }
 .log-add:active {
   transform: scale(var(--press-scale));
@@ -8952,6 +9273,7 @@ body:has(.log-saved) {
 .skills-screen:is(.skills-log-form, .skills-skill-page)
   :is(
     .log-add,
+    .crew-card,
     .skills-save,
     .skills-small-button,
     .skills-chip,

@@ -16,7 +16,8 @@ let submit;
 
 /** Fills in and sends the Make an account form. */
 async function makeAccount(email) {
-  $('#signup-name').value = 'Alex';
+  $('#signup-first-name').value = 'Alex';
+  $('#signup-last-name').value = 'Example';
   $('#signup-shift').value = '4:4:red';
   $('#signup-level').value = 'Paramedic';
   $('#signup-email').value = email;
