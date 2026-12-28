@@ -182,8 +182,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 - **88.** Private scores (feature 59), on https://preview.uptoscratch.org.nz: check "Only you can see your
     scores" shows on the demo and at the start of an activity; read Settings › Privacy and data, and the top of the privacy page; on the manager page open a person and check no score shows.
     Then say "release", with your yes to the live database change.
-- **87.** Straight after the release that retires the old site (HO-I): on GitHub, CPGstudy › Settings › Pages, beside "Your site is live
-    at", the "…" menu › Unpublish site. Then tell Claude, who checks that the old address is gone and both new ones work.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).
@@ -485,8 +483,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 29 Dec 2026:** who is working, the people on a job and last names (57, 8.11, with its database change), Draw up the dose by
   hand (38, DU-O to DU-AD), and OPA and NPA in the skills log (SK-CV). The owner tried both on the preview and confirmed the shift colours.
 - **Released 29 Dec 2026, second release:** Draw up the dose shows medicine and saline in the syringe, the route tag, and either hand
-  (38, DU-AE to DU-AG), tried by the owner on the preview. The old site on GitHub Pages is retired (HO-I, `docs/hosting.md`); the owner
-  unpublishes it (8.4 item 87).
+  (38, DU-AE to DU-AG), tried by the owner on the preview. The old site on GitHub Pages is off (HO-I, `docs/hosting.md`):
+  the owner unpublished it on 29 Dec, and its address now shows "not found".
 
 **Next, in order.**
 
