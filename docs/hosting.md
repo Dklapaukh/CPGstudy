@@ -8,8 +8,9 @@
 - GitHub needs two things saved (Settings › Secrets and variables › Actions): the variable
   `CLOUDFLARE_ACCOUNT_ID` and the secret `CLOUDFLARE_API_TOKEN`. Without the first, nothing goes to
   Cloudflare. Both were saved 24 Dec 2026.
-- Cloudflare is the only place it is published. The old site on GitHub Pages is retired (HO-I); its
-  workflow jobs are in git history before 29 Dec 2026.
+- Cloudflare is the only place it is published. The old site on GitHub Pages is off (HO-I): the owner
+  unpublished it on 29 Dec 2026, and its address was checked the same day and shows "not found". Its workflow jobs are in git
+  history before 29 Dec 2026.
 - **Going back after a bad release:** Cloudflare › Workers › study-app › Deployments, choose the last
   good one, Roll back; phones follow, as they take any different build. Pause `edits-sync` and
   `pdf-check` on GitHub's Actions tab first. Do not undo it on `main`: `sync-dev` would carry the undo
