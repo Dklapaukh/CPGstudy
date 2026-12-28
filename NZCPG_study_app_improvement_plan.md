@@ -113,6 +113,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | Live |
 | 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | Live |
 | 57   | The people on a job: who is working at that time, by shift colour; first and last names | `skills-log` (SK-CW, SK-CX) | Live |
+| 58   | Requests to accept, in place of run codes and mentor codes | Plan 8.12 | Planned, not started |
 
 ### 8.2 Decisions
 
@@ -365,6 +366,56 @@ Live since 28 Dec 2026 (SK-CQ, SK-CU, `docs/skills-log.md`). Entries from before
 Released 29 Dec 2026: `docs/skills-log.md` ("The people on a Job or Simulation"), SK-CW, SK-CX. The live database has had
 `supabase/changes/2026-12-28-1-crew-for-job.sql` since that release (the test one since 28 Dec); its undo file is beside it.
 
+### 8.12 Requests instead of codes (feature 58; owner, 29 Dec 2026)
+
+Planned, not started: it waits until the other work on `dev` is finished. A request the other person accepts replaces the 6-letter run code
+(CS-B) and the 8-character mentor code (SB-H). The mentor code was chosen because emails were not checked; "Confirm email" has been on since
+27 Dec 2026, so that reason is nearly gone. It reuses the way jobs are shared: the people list, finding someone by their whole email,
+the dot and the notification.
+
+**Rules for both**
+
+- Pick from the people already listed (`crew_people`) or type a whole email. No search by name beyond that list.
+- Nothing is saved or shared until the other person accepts. The request also waits in the app with a dot, as notifications may be off.
+- The sender sees Waiting and can withdraw it. "No thanks" deletes the request.
+- A notification says who, never the scenario or score. Tapping it opens the request; there is no accept button on it at first.
+- Database functions check everything; the new tables are closed to direct changes. Limits on requests waiting, and the hourly notification limit (NT-F).
+- Phones can run an older app for a while, so the old code functions stay for one release after their screens go, then are dropped.
+
+**Step 1: scenario runs** (one chat, one release)
+
+1. Database: a `run_offers` table (from, to, scenario, title, run, when), with functions to send, list, withdraw and answer. Accepting calls
+   `private.add_scenario_run`, so a run is saved just as now. The same run sent twice is kept once. The NHI block covers it.
+2. Runner: "Someone else" in Save this run to, and at the top of Verbal scenarios (CS-H), opens the people search in place of the code box.
+   A run for a mentee still saves straight away (MV-M).
+3. Learner: a card on Verbal scenarios with who ran it, the scenario and the score, and Add to my record or No thanks; a dot on the tab.
+4. Remove Show my code, the code box, `src/runCodes.js` and `src/runCodeEvents.js`.
+
+**Step 2: check older accounts** (before step 3)
+
+- Email and password accounts made before 27 Dec 2026 never had their email checked, and Supabase marks them as confirmed all the same. Find them by
+  the date they were made and having no Google sign-in; list accounts with both ways in too (SEC-B). Then question 2 below.
+
+**Step 3: mentoring** (one chat, one release)
+
+1. Database: a `mentor_requests` table (from, to, which of them is the mentor, when), one per pair, with functions to send, list, withdraw and
+   answer. Accepting makes the `mentor_links` row. A manager can still pair people in their team.
+2. "I'm a mentor" and "I'm a learner" (MS-AM), and Settings > Mentors, each open the people search and send a request, from either side.
+3. The request shows the sender's name and email and what accepting shares: the learner's progress, never their notes.
+4. Remove Show my code and Add a mentor's code box.
+
+**With each step:** the `job-notices` sender's words and a switch in Settings; deleting an account, Download my data and the backup
+(`scripts/backup/databaseCopy.js`) cover the new table; the privacy page; the docs (`custom-scenarios`, `mentoring`, `supabase`,
+`notifications`); tests, `npm run check:schema`, and an undo file. Test database first, then try it on the preview with two accounts.
+
+**Questions for the owner, at the start of the step**
+
+1. Step 1: how long does a run nobody answers wait? A (Claude's pick): 30 days, then it is deleted. B: until it is answered or withdrawn.
+2. Step 2: what happens with the older accounts? A (Claude's pick if there are only a few): the owner looks through the list and says which are
+   known people; the rest are contacted. B: each types a code emailed to them once, the next time they open the app; more to build.
+3. Step 3: does the mentor code go completely? A (Claude's pick): yes, requests only. B: keep it as a second way for people side by
+   side, with both to maintain.
+
 ## 10. Style guide: how all code is written
 
 Goal: a programmer who does not know the project can read any function once and explain it.
@@ -451,8 +502,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 9. Skills log: the owner's checks (8.4 items 36, 39, 40, 46). Later: "Still planned" in
    `docs/skills-log.md`, and the skills list, nudge periods and suggested targets on the reworked editor
    page (8.5 item 7).
-10. Custom verbal scenarios and run codes. Possible later: a QR code for
-    the run code (CS-C), changing a written scenario.
+10. Requests instead of run codes and mentor codes (feature 58, 8.12), once the other work on `dev` is
+    finished: scenario runs first. Also possible: changing a written scenario.
 11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
 12. Option, not started (owner, 28 Dec 2026: "add it as an option to the plan"): **log a Pocket Resus session here.** After a session ends,
