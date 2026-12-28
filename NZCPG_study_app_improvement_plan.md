@@ -482,6 +482,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   hand (38, DU-O to DU-AD), and OPA and NPA in the skills log (SK-CV). The owner tried both on the preview and confirmed the shift colours.
 - **On `dev`, not released:** the old site on GitHub Pages is retired (HO-I, `docs/hosting.md`): after the release the owner
   unpublishes it (8.4 item 87).
+- **On `dev`, waiting for the owner on the preview:** Draw up the dose: medicine and saline in the syringe, the route tag, and which hand
+  (38, DU-AE to DU-AG).
 
 **Next, in order.**
 

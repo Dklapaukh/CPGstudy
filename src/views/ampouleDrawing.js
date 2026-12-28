@@ -11,6 +11,7 @@ import {
   SOLID,
   RUBBER,
   FLUID,
+  YELLOW_FLUID,
   across,
   box,
   shaded,
@@ -398,7 +399,8 @@ function drawBody(pen, look, { half, body, fillTop }, full, hasPowder) {
     pen.fillRect(left, top, half * 2, body.bottom - top);
   };
   const level = body.bottom - (body.bottom - fillTop) * full;
-  if (full > 0) fill(level, look.isAmber ? AMBER_FLUID : FLUID);
+  const dissolved = look.isYellow && !hasPowder ? YELLOW_FLUID : FLUID;
+  if (full > 0) fill(level, look.isAmber ? AMBER_FLUID : dissolved);
   if (hasPowder) fill(POWDER_TOP, POWDER);
   pen.restore();
 }

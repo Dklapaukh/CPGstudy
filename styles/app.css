@@ -5727,6 +5727,31 @@ ul.sort-piece__text {
   font-weight: 500;
 }
 /* A dose drawn up by hand (DU-O): a pale bench in both themes, as its pictures are drawn for one. */
+/* The route, beside the medicine from the start (DU-AF). The IM brown is its needle's. */
+.route-tag {
+  float: right;
+  max-width: 40%;
+  margin: 0 0 0.4rem 0.8rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 12px;
+  background: #4b4a55;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+.route-tag b {
+  display: block;
+  font-size: 1.7rem;
+  line-height: 1.05;
+}
+.route-tag[data-route='IM'] {
+  background: #85502a;
+}
+.route-tag[data-route='IV'] {
+  background: #1c5f8f;
+}
 .bench {
   --bench-items: 92px;
   --bench-ink: #1a1420;
@@ -5755,7 +5780,7 @@ ul.sort-piece__text {
 }
 .bench__pull {
   position: absolute;
-  inset: 0 0 0 var(--bench-items);
+  inset: 0 var(--bench-items) 0 0; /* the ampoules are on the side of the hand (DU-AG) */
   cursor: grab;
   touch-action: none; /* a pull moves the plunger instead of scrolling the page */
 }
@@ -5795,7 +5820,7 @@ ul.sort-piece__text {
 }
 .bench__ampoules {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 0 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -5819,7 +5844,7 @@ ul.sort-piece__text {
 }
 .bench__nudge {
   position: absolute;
-  right: 10px;
+  left: 10px;
   bottom: 10px;
   display: flex;
   gap: 8px;
@@ -5847,12 +5872,12 @@ ul.sort-piece__text {
 .bench__reading {
   position: absolute;
   top: 8px;
-  right: 10px;
+  left: 10px;
+  max-width: 8.6rem; /* clear of the syringe */
   margin: 0;
   font-size: 0.85rem;
   font-weight: 600;
   line-height: 1.25;
-  text-align: right;
   pointer-events: none;
 }
 .bench__reading b {
@@ -5861,9 +5886,18 @@ ul.sort-piece__text {
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
+.bench__part {
+  display: block;
+  margin-top: 3px;
+}
+.bench__part strong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
 .bench__shake {
   position: absolute;
-  right: 10px;
+  left: 10px;
   bottom: 72px; /* above − and +, as wide as both */
   width: 112px;
   height: 48px;
@@ -5874,6 +5908,19 @@ ul.sort-piece__text {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+.bench[data-hand='left'] .bench__pull {
+  inset: 0 0 0 var(--bench-items);
+}
+.bench[data-hand='left'] .bench__ampoules {
+  inset: 0 auto 0 0;
+}
+.bench[data-hand='left'] :is(.bench__nudge, .bench__reading, .bench__shake) {
+  right: 10px;
+  left: auto;
+}
+.bench[data-hand='left'] .bench__reading {
+  text-align: right;
 }
 .bench__foot {
   display: flex;

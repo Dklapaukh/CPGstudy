@@ -4,7 +4,8 @@
  * after that a pull or a tap on an ampoule changes only what it must, so a drag stays under the finger
  * and a button keeps the focus. The plunger is a slider to a screen reader, which hears its ml.
  * DOM only: the bench is changed by the functions each caller passes. Depends on logic.js,
- * drawUpBench.js, syringeDrawing.js, ampouleDrawing.js and benchShapes.js.
+ * drawUpBench.js, handedness.js, constants.js, syringeDrawing.js, ampouleDrawing.js, ampouleLooks.js and
+ * benchShapes.js.
  */
 import { escapeHtml } from '../logic.js';
 import {
@@ -22,6 +23,7 @@ import {
   isInHandGiven,
   isUsedUp,
   plungerRange,
+  syringeParts,
   VIAL_ROOM,
 } from '../drawUpBench.js';
 import {
@@ -33,6 +35,9 @@ import {
   drawSyringe,
 } from './syringeDrawing.js';
 import { AMPOULE_BOX, drawAmpoule, drawAmpouleFront } from './ampouleDrawing.js';
+import { isYellowWith } from './ampouleLooks.js';
+import { getHand } from '../handedness.js';
+import { HAND } from '../constants.js';
 import { castShadow, drawnAt, penFor } from './benchShapes.js';
 
 const ITEMS_WIDTH = 92; // the ampoules' column (--bench-items in app.css)
@@ -42,7 +47,7 @@ const HEAD_ROOM = 74; // above the syringe, for the plunger of an empty one
 const MOST_PX_PER_MM = 4.6;
 const SYRINGE_AT = 0.36; // across the stage beside the ampoules
 const FULL_HUB_PX_PER_MM = 26 / 6; // a syringe drawn smaller has a narrower needle hub
-const MAGNIFIER = { most: 66, share: 0.21, gap: 10, head: 86, foot: 78, footWithShake: 128 };
+const MAGNIFIER = { most: 66, share: 0.21, gap: 10, foot: 78, footWithShake: 128 };
 const MAGNIFIED = { 1: 3.4, 50: 2.7 };
 const USUALLY_MAGNIFIED = 2.4;
 const SHELF = { edge: 4, gap: 3, words: 70, tallest: 160, foot: 4 };
@@ -96,17 +101,32 @@ function ampoulesHtml(question, bench) {
   return `<div class="bench__ampoules" role="group" aria-label="Ampoules">${buttons.join('')}${second}${fresh}</div>`;
 }
 
-/** The ml in the syringe, or once it is being given the ml given and left (DU-AC). Never the dose. */
-const readingHtml = (bench) =>
-  bench.stage === BENCH_STAGE.GIVE
-    ? `Given <b>${givenInHand(bench)} ml</b> ${bench.volume} ml left`
-    : `In syringe <b>${bench.volume} ml</b>`;
+/**
+ * The ml in the syringe, or once it is being given the ml given and left (DU-AC), then how much of what
+ * is in it is medicine and how much saline (DU-AE). Never the dose.
+ */
+function readingHtml(bench) {
+  const whole =
+    bench.stage === BENCH_STAGE.GIVE
+      ? `Given <b>${givenInHand(bench)} ml</b> ${bench.volume} ml left`
+      : `In syringe <b>${bench.volume} ml</b>`;
+  const parts = syringeParts(bench).map(
+    ({ name, text }) =>
+      `<span class="bench__part">${escapeHtml(name)} <strong>${text.replaceAll(' ', NO_BREAK)}</strong></span>`,
+  );
+  return whole + parts.join('');
+}
 
-/** The same for a screen reader, which hears it from the plunger. */
-const readingWords = (bench) =>
-  bench.stage === BENCH_STAGE.GIVE
-    ? `${givenInHand(bench)} ml given, ${bench.volume} ml left`
-    : `${bench.volume} ml`;
+/** The same for a screen reader, which hears it from the plunger; one thing alone needs no parts. */
+function readingWords(bench) {
+  const whole =
+    bench.stage === BENCH_STAGE.GIVE
+      ? `${givenInHand(bench)} ml given, ${bench.volume} ml left`
+      : `${bench.volume} ml`;
+  const parts = syringeParts(bench);
+  if (parts.length < 2) return whole;
+  return `${whole}: ${parts.map(({ name, text }) => `${name.toLowerCase()} ${text}`).join(', ')}`;
+}
 
 /** The syringe picked, with everything that moves it. */
 function syringeStageHtml(question, bench) {
@@ -128,7 +148,7 @@ function syringeStageHtml(question, bench) {
 /** The bench of a dose being drawn up. */
 export function benchHtml(question, bench) {
   const stage = bench.size ? bench.stage : 'shelf';
-  return `<div class="bench" data-bench="${stage}"><div class="bench__stage">
+  return `<div class="bench" data-bench="${stage}" data-hand="${getHand()}"><div class="bench__stage">
       <canvas class="bench__canvas" aria-hidden="true"></canvas>
       ${bench.size ? syringeStageHtml(question, bench) : shelfHtml()}</div>
     <div class="bench__foot"><p role="status">${escapeHtml(bench.message)}</p>${
@@ -218,12 +238,15 @@ function paintAmpoules(element) {
   paintSecond(element.querySelector('[data-action="draw-up-second"]'), font);
 }
 
+/** A place across the stage, given from the ampoules' side: they are on the side of the hand (DU-AG). */
+const fromAmpoules = (x, width) => (getHand() === HAND.RIGHT ? width - x : x);
+
 /** Where the syringe is on a stage of this size, in px, and its scale: { x, y, scale }. */
 function syringePlace(size, width, height) {
   const { scaleLength, tail } = SYRINGE_SHAPES[size];
   const tall = scaleLength + tail + COLLAR + 4;
   const scale = Math.min((height - NEEDLE_ROOM - HEAD_ROOM - 14) / tall, MOST_PX_PER_MM);
-  const x = ITEMS_WIDTH + (width - ITEMS_WIDTH) * SYRINGE_AT;
+  const x = fromAmpoules(ITEMS_WIDTH + (width - ITEMS_WIDTH) * SYRINGE_AT, width);
   return { x, y: height - NEEDLE_ROOM - COLLAR * scale, scale };
 }
 
@@ -259,14 +282,17 @@ function paintNeedle(pen, question, bench, place, height, font) {
   if (inFront) inAmpouleBox(inFront);
 }
 
-/** The magnifier: the same syringe, larger, around the bung, and clear of the buttons at the `foot`. */
-function paintMagnifier(pen, bench, place, { width, height, foot }, font) {
+/**
+ * The magnifier: the same syringe, larger, around the bung, below the words at the `head` and clear of the
+ * buttons at the `foot`.
+ */
+function paintMagnifier(pen, bench, place, { width, height, head, foot }, font) {
   const { size, volume } = bench;
   const { y, scale } = place;
-  const { most, share, gap, head } = MAGNIFIER;
+  const { most, share, gap } = MAGNIFIER;
   const bungY = y - (SYRINGE_SHAPES[size].scaleLength * volume * scale) / SYRINGES[size].max;
-  const radius = Math.min(most, (width - ITEMS_WIDTH) * share);
-  const x = width - radius - gap;
+  const radius = Math.min(most, (width - ITEMS_WIDTH) * share, (height - head - foot) / 2);
+  const x = fromAmpoules(width - radius - gap, width);
   const middle = Math.min(height - radius - foot, Math.max(radius + head, bungY));
   const larger = MAGNIFIED[size] || USUALLY_MAGNIFIED;
   const circle = (extra) => {
@@ -283,7 +309,7 @@ function paintMagnifier(pen, bench, place, { width, height, foot }, font) {
   circle(0);
   pen.clip();
   drawnAt(pen, x, middle + (y - bungY) * larger, scale * larger, () =>
-    drawSyringe(pen, size, volume, font),
+    drawSyringe(pen, size, volume, font, isYellowWith(bench.contents)),
   );
   pen.restore();
   pen.strokeStyle = '#fff';
@@ -310,11 +336,13 @@ function paintStage() {
   const place = syringePlace(bench.size, width, height);
   paintNeedle(pen, question, bench, place, height, font);
   drawnAt(pen, place.x, place.y, place.scale, () =>
-    drawSyringe(pen, bench.size, bench.volume, font),
+    drawSyringe(pen, bench.size, bench.volume, font, isYellowWith(bench.contents)),
   );
   const hasShake = Boolean(element.querySelector('.bench__shake'));
   const foot = hasShake ? MAGNIFIER.footWithShake : MAGNIFIER.foot;
-  paintMagnifier(pen, bench, place, { width, height, foot }, font);
+  const reading = element.querySelector('.bench__reading');
+  const head = reading.offsetTop + reading.offsetHeight + MAGNIFIER.gap;
+  paintMagnifier(pen, bench, place, { width, height, head, foot }, font);
 }
 
 /** Draws the stage once before the next frame, however often it is asked. */
