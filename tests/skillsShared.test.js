@@ -6,6 +6,7 @@
  */
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { DEBRIEF_TEMPLATE } from '../src/mentoring/items.js';
 import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
 import {
   SIGNED_IN_BEFORE_KEY,
@@ -274,7 +275,11 @@ test('a debrief with someone who isn’t a mentor or mentee travels with the job
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
   await tap($('[data-action="skills-note-open"][data-field="debrief"]'));
   await tap($('[data-action="skills-debriefing"]'), 60);
-  assert.equal($$('[data-skills-text="debrief-note"]').length, 3, 'the usual three headings');
+  assert.equal(
+    $$('[data-skills-text="debrief-note"]').length,
+    DEBRIEF_TEMPLATE.length,
+    'the default questions',
+  );
   assert.ok($('[data-action="skills-crew"]'), 'still the Job form');
   const box = $('[data-skills-text="debrief-note"]');
   box.value = 'Long carry out';
@@ -283,7 +288,7 @@ test('a debrief with someone who isn’t a mentor or mentee travels with the job
   await tap($('[data-action="skills-saved-done"]'), 60);
   const shared = callsOf('share_job').at(-1);
   assert.equal(shared.person, 'user-kim');
-  const notes = [{ heading: 'What happened', text: 'Long carry out' }];
+  const notes = [{ heading: DEBRIEF_TEMPLATE[0], text: 'Long carry out' }];
   assert.deepEqual(shared.job.debriefNotes, notes);
   await tap(withText('.skills-entry', 'Debrief with Kim'));
   assert.equal($('[data-action="skills-debriefing"]').getAttribute('aria-checked'), 'true');
@@ -320,7 +325,7 @@ test('a debrief of your own, with nobody else on it, is enough to save a Job (SK
     'Slow handover',
     'open, as it has notes',
   );
-  assert.equal($$('[data-skills-text="debrief-note"]').length, 3);
+  assert.equal($$('[data-skills-text="debrief-note"]').length, DEBRIEF_TEMPLATE.length);
 });
 
 /** An offer from someone whose name holds markup, as a changed app could send. */

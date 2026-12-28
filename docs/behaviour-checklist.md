@@ -159,7 +159,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   tapped, today's day chosen, then Save roster) or days of the week (the days on tapped, saved at
   each tap); each day says On or Off; the line under it says where today falls (`tests/app.test.js`).
 - Editor page (`tests/editor.test.js`): sign in, tap a text to edit it, Edit all, leave out,
-  undo; scenarios edited in place, new and deleted; a benchmark set changed and reset; no job sections; Needs
+  undo; scenarios edited in place, new and deleted; a benchmark set changed and reset; the default debrief questions changed, refused
+  when empty or over 8, and reset (MS-AO); no job sections; Needs
   review after a guidelines change. Related lists (`tests/relatedEditor.test.js`): batches with
   "n of N reviewed"; a list drawn as the learner card with close calls first and quoted words;
   saving refused without a verdict and a choice on every item; Keep, Change (label and reason),

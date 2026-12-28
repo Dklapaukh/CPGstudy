@@ -2,8 +2,10 @@
  * The mentoring space's items (feature 31, docs/mentoring.md): their kinds, the fields each
  * keeps, how each list is ordered, and the checks on what is typed. Pure functions, tested
  * without a browser. Items are rows of mentoring_items: { id, kind, body, done, created_by,
- * created_at, updated_by, updated_at }. No dependencies.
+ * created_at, updated_by, updated_at }. Also the default debrief questions and the editors' change to
+ * them (MS-AO). Depends on content/debrief-question-edits.js.
  */
+import { debriefQuestionEdits } from '../../content/debrief-question-edits.js';
 
 export const KIND = {
   DISCUSS: 'discuss',
@@ -26,9 +28,13 @@ export const SMART_PARTS = [
   { name: 'achievable', label: 'Achievable: what makes it doable?' },
   { name: 'relevant', label: 'Relevant: why does it matter?' },
 ];
-// The headings a pair starts its debriefs from, then edits (MS-E). A debrief is written on the
-// study app's skills log form (SK-AK), which also has its skills, medicines and guidelines.
-export const DEBRIEF_TEMPLATE = ['What happened', 'What went well', 'What I’d do differently'];
+// The default debrief questions as first written. Editors can change them (MS-AO): DEBRIEF_TEMPLATE,
+// below, is what the app uses.
+export const STANDARD_DEBRIEF_QUESTIONS = [
+  'What happened',
+  'What went well',
+  'What I’d do differently',
+];
 // The database refuses a body longer than this (supabase/schema.sql); kept a little under it.
 export const MAX_TEXT_LENGTH = 4000;
 export const MAX_TITLE_LENGTH = 120;
@@ -181,6 +187,34 @@ function headingsBody(fields) {
   }
   return headings.length ? { body: { headings } } : { problem: FORM_PROBLEMS.NO_HEADINGS };
 }
+
+// The editors' change to the default debrief questions, one row of the edits table (MS-AO):
+// { kind, headings: [text] }.
+export const DEBRIEF_QUESTIONS_EDIT_ID = 'debrief-questions';
+
+/** The edit for new default questions: { edit } (null when they are the standard ones) or { problem }. */
+export function debriefQuestionsEdit(questions) {
+  const { body, problem } = headingsBody({ headings: [...new Set(questions.map(clean))] });
+  if (problem) return { problem };
+  const isStandard = JSON.stringify(body.headings) === JSON.stringify(STANDARD_DEBRIEF_QUESTIONS);
+  return { edit: isStandard ? null : { kind: DEBRIEF_QUESTIONS_EDIT_ID, ...body } };
+}
+
+/** The saved edit with only what the app knows, or null when it is not one; for the daily copy. */
+export function cleanDebriefQuestionsEdit(edit) {
+  if (edit?.kind !== DEBRIEF_QUESTIONS_EDIT_ID || !Array.isArray(edit.headings)) return null;
+  return debriefQuestionsEdit(edit.headings.map(textOf)).edit || null;
+}
+
+/** The default debrief questions under `edit`: the editors' own, else the standard ones. */
+export const defaultDebriefQuestions = (edit) =>
+  cleanDebriefQuestionsEdit(edit)?.headings || STANDARD_DEBRIEF_QUESTIONS;
+
+// The questions every debrief starts from, and a pair's own structure too, until they change it
+// (MS-E). A debrief is written on the skills log form (SK-AK).
+export const DEBRIEF_TEMPLATE = defaultDebriefQuestions(
+  debriefQuestionEdits[DEBRIEF_QUESTIONS_EDIT_ID],
+);
 
 const BODY_BUILDERS = {
   [KIND.DISCUSS]: textBody,

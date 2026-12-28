@@ -38,8 +38,8 @@ numbers still come from the same place.
     goal achieved added by itself; newest first.
   - **Goals:** broad (a title and what it means) or SMART (specific, measurable, achievable,
     relevant, and a target date); dated check-ins; marked achieved.
-  - **Debriefs:** the pair agrees their debrief structure (headings) once, starting from a
-    template. A debrief is written on the study app's Skills log form (SK-AK,
+  - **Debriefs:** the pair agrees their debrief structure (headings) once, starting from the
+    default questions, which editors can change (MS-AO). A debrief is written on the study app's Skills log form (SK-AK,
     `docs/skills-log.md`): "+ Add a debrief" and Change open it there, with who was on care, who
     did each skill, medicines, guidelines and a box per heading; it goes into both people's
     skills logs, and each adds their own patient details on their phone. The card shows who was
@@ -266,3 +266,6 @@ guidelines to the review-queue entry of the person, or of the other person of th
   Our debrief structure, "as it defines one of the main features of the app". Claude: the quieter buttons (Change, Delete, Cancel,
   Open, Add a check-in, Save a summary) are outlined, folds have an arrow, and so is Download my data in Settings, the only other one found but Delete my account, which stays red text (SR-L); "‹ Home" and underlined links stay. Mentors already linked see the set-up card too, until it is done or skipped. Cards each
   person can move: "No" (plan 8.3).
+- MS-AO (owner, 28 Dec 2026; feature 56): "Add the ability for editors to change the default debrief questions". Claude: one
+  list for every debrief, in the skills log and in Mentoring, changed on the editor page and live the next morning like its other
+  edits (`docs/editor.md`). A pair's own structure and debriefs already written are left alone.

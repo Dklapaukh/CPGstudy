@@ -110,8 +110,8 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | `docs/skills-log.md` | On `dev` |
 | 52   | The owner's weekly private backup of the database, and putting one back | `backups` | In use: the owner's first copy is made (27 Dec 2026) |
 | 53   | No NHI numbers: text with one is never saved or sent, and the database refuses it | `nhi-block` | On `dev` |
-| 54   | Quicker debriefs: Log a job and Add a debrief on the app icon's own menu, a set-up card for mentors, and controls that look like buttons | `skills-log` (SK-CR), `mentoring` (MS-AN) | On `dev` |
 | 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | On `dev` |
+| 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | On `dev` |
 
 ### 8.2 Decisions
 
@@ -172,7 +172,7 @@ Later, no answer needed yet:
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 84.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 85.
 
 **Due now**
 
@@ -187,17 +187,15 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     a guideline, + Add a note, type "Seen ZZZ0016 today" and tap outside the box: the pop-up shows. Go back to the list and open the guideline again:
     the note reads "Seen today". (c) Mentoring › To discuss, add "ZZZ0016": the pop-up shows. (d) Notes with "Dec2026" and "TXA10mg" save as
     usual. Then tell Claude "release", or what to change.
-- **81.** Quicker debriefs (feature 54), on the preview, https://preview.uptoscratch.org.nz. (a) On your Android phone, install the preview
-    (Chrome's menu › Add to Home screen › Install; if it is installed already, its new menu can take a day or more to arrive). Hold its icon:
-    Log a job and Add a debrief show. Drag each onto the Home Screen, then tap it: its form opens. (b) As a mentor, open Mentoring: "Set up your
-    space with …" shows. Tap each row, then "Skip for now": it stays away. (c) Mentoring › Debriefs: "Our debrief structure" is a card; tap it, change a
-    heading, Save. (d) Change, Delete, Open and Add a check-in are outlined buttons. Then tell Claude "release", or what to change.
 - **82.** All entries' two views (SK-CS), on the preview, https://preview.uptoscratch.org.nz. Skills › All entries: (a) List has a heading for each day.
     (b) Calendar: tap a day with dots and its entries show below; the arrows change the month. Open an entry and go Back: the calendar is
     where you left it. Then tell Claude "release", or what to change.
 
 **Your checks on the live app**
 
+- **84.** Debrief questions (feature 56), on the preview's editor page, https://preview.uptoscratch.org.nz/editor.html, signed in as an editor.
+    (a) Open "Debrief questions", tap Change, change a line, Save: the list shows it, with "Not in the app yet". (b) Tap "Back to the standard
+    questions". The preview's own changes never reach the app. Then tell Claude "release", or what to change.
 - **62.** The checks left (T5, T7 to T9: items 36, 39, 40, 46, 57) are done after the release with a small group
     (owner, 24 Dec 2026), on the live app at https://uptoscratch.org.nz. Use made-up jobs.
     Send Claude the notes.
@@ -447,8 +445,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   test database only; the release steps are in 8.10.
 - No NHI numbers (feature 53): the same, on `dev` and waiting for the owner on the preview (8.4 item 80), released with 51 (8.10). Its
   database change is on the test database only.
-- Quicker debriefs (feature 54): on `dev`, waiting for the owner on the preview (8.4 item 81). No database change.
 - All entries as a list by day or a calendar (SK-CS): on `dev`, waiting for the owner on the preview (8.4 item 82). No database change.
+- Editors change the default debrief questions (feature 56): on `dev`, waiting for the owner on the preview (8.4 item 84). No database change.
 - Accepting a job in one tap (feature 55): on `dev`, checked by the owner on the preview (27 Dec 2026). Its database change and new
   sender are on the test project only; released with 51 (8.10).
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails

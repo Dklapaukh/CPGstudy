@@ -18,6 +18,11 @@ import {
   readableDate,
   todayDate,
   DEBRIEF_TEMPLATE,
+  STANDARD_DEBRIEF_QUESTIONS,
+  DEBRIEF_QUESTIONS_EDIT_ID,
+  debriefQuestionsEdit,
+  cleanDebriefQuestionsEdit,
+  defaultDebriefQuestions,
   FORM_PROBLEMS,
   MAX_TEXT_LENGTH,
   structureSteps,
@@ -114,6 +119,21 @@ test('each kind of item keeps its own fields, trimmed, and says what is missing'
     FORM_PROBLEMS.ADDRESS,
   );
   assert.equal(itemBody('nonsense', {}).problem, FORM_PROBLEMS.TEXT_NEEDED);
+});
+
+test('editors’ default debrief questions replace the standard ones; a bad edit does nothing (MS-AO)', () => {
+  const kind = DEBRIEF_QUESTIONS_EDIT_ID;
+  const { edit } = debriefQuestionsEdit([' Plan ', '', 'Do', 'Do']);
+  assert.deepEqual(edit, { kind, headings: ['Plan', 'Do'] });
+  assert.deepEqual(defaultDebriefQuestions(edit), ['Plan', 'Do']);
+  assert.equal(debriefQuestionsEdit([...STANDARD_DEBRIEF_QUESTIONS]).edit, null, 'no change');
+  assert.equal(debriefQuestionsEdit([' ']).problem, FORM_PROBLEMS.NO_HEADINGS);
+  assert.equal(debriefQuestionsEdit(['x'.repeat(121)]).problem, FORM_PROBLEMS.TITLE_TOO_LONG);
+  const bad = [undefined, null, {}, { kind, headings: 'Plan' }, { kind, headings: [1, null] }];
+  bad.forEach((wrong) => {
+    assert.equal(cleanDebriefQuestionsEdit(wrong), null);
+    assert.deepEqual(defaultDebriefQuestions(wrong), STANDARD_DEBRIEF_QUESTIONS);
+  });
 });
 
 test('debrief headings are the pair’s or the template', () => {

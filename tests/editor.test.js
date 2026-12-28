@@ -24,7 +24,7 @@ import {
   boxText,
   shownWrong,
 } from '../src/editor/questions.js';
-import { cleanEdits, cleanScenarioEdits } from '../scripts/sync-edits.js';
+import { cleanEdits, cleanScenarioEdits, cleanDebriefQuestions } from '../scripts/sync-edits.js';
 import { fakeToken } from './fakeToken.js';
 import { startFakeBrowser, reply } from './fakeSupabaseBrowser.js';
 import { SCENARIO_EDITING_ENABLED } from '../src/constants.js';
@@ -681,6 +681,41 @@ test(
     assert.equal(sheetEdits['scenario-sets'], undefined);
   },
 );
+
+test('page: the default debrief questions are changed, checked, and go back to the standard ones', async () => {
+  dom.window.location.hash = '';
+  await sleep(20);
+  const id = 'debrief-questions';
+  const section = () => $('[data-section="Debrief questions"]');
+  const listed = () => [...section().querySelectorAll('li')].map((item) => item.textContent);
+  const type = (text) => {
+    $('#debrief-questions-text').value = text;
+    $('#debrief-questions-text').dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  };
+  const standard = listed();
+  click($('[data-action="debrief-questions-open"]'));
+  assert.equal($('#debrief-questions-text').value, standard.join('\n'));
+  type('Q\n'.repeat(9));
+  click($('[data-action="debrief-questions-save"]'));
+  assert.match(section().textContent, /at most/);
+  assert.equal(sheetEdits[id], undefined, 'nothing is saved');
+  type('What went <well>?\n\n What next? ');
+  click($('[data-action="debrief-questions-save"]'));
+  await sleep(20);
+  const edit = { kind: id, headings: ['What went <well>?', 'What next?'] };
+  assert.deepEqual(sheetEdits[id], edit);
+  assert.deepEqual(listed(), edit.headings);
+  assert.match(section().textContent, /Not in the app yet/);
+  assert.equal($(`a[href*="${id}"]`), null, 'never listed as a question to review');
+  assert.deepEqual(cleanDebriefQuestions({ ...sheetEdits, [id]: { ...edit, extra: 1 } }), {
+    [id]: edit,
+  });
+  assert.equal(cleanEdits(sheetEdits)[id], undefined, 'not a quiz question');
+  click($('[data-action="debrief-questions-reset"]'));
+  await sleep(20);
+  assert.equal(sheetEdits[id], undefined);
+  assert.deepEqual(listed(), standard);
+});
 
 test('page: a scenario is reviewed, its levels set, and "Save and next" opens the next one', async () => {
   dom.window.location.hash = '';

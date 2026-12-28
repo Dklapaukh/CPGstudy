@@ -17,6 +17,7 @@
     "content/scenario-edits.js",
     "content/scenario-sets.js",
     "content/scenario-set-edits.js",
+    "content/debrief-question-edits.js",
     "content/card-edits.js",
     "content/dose-volumes.js",
     "content/guideline-of-day.js",

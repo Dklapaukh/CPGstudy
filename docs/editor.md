@@ -48,6 +48,14 @@ opens a box of scenario ids, one per line, in order (at most 8); "Back to the dr
 level to `content/scenario-sets.js`. The change is saved under the edit id `scenario-sets`
 (`src/scenarioSets.js`) and reaches the app the next morning in `content/scenario-set-edits.js`.
 
+**Debrief questions (MS-AO).** A Debrief questions section on the first screen lists the default
+questions every debrief starts with, in the skills log and in Mentoring. "Change" opens a box, one
+question per line (at most 8, each up to 120 characters); "Back to the standard questions" returns to
+`STANDARD_DEBRIEF_QUESTIONS` in `src/mentoring/items.js`. The change is saved under the edit id
+`debrief-questions` and reaches the app the next morning in `content/debrief-question-edits.js`.
+Pairs with their own debrief structure keep it, and a written debrief keeps its questions; the
+page is `src/editor/debriefQuestionsPage.js`.
+
 **New and deleted scenarios.** "+ New scenario" at the top of the Scenarios section opens one
 form (`#new-scenario`): title, suburb, story, intention, presentation, patients (single or multiple), intended
 outcomes (one per line), guidelines (CPG numbers) and one or more patients (up to 4), each with
