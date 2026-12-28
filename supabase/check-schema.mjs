@@ -8,6 +8,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { runForSaving } from '../src/scenarioLogic.js';
 
 const db = new PGlite({ extensions: { pgcrypto } });
 await db.exec(`
@@ -1417,10 +1418,249 @@ const [older] = await as('ann', newItem, pairItem('discuss', { text: NHI }));
 await db.exec('alter table mentoring_items enable trigger refuse_nhi');
 await as('ann', 'update mentoring_items set done = true where id = $1', [older.id]);
 await as('ann', 'delete from mentoring_items where id = $1', [older.id]);
-// The undo file takes it all back, and the schema puts it on again.
+// The undo file takes it all back, and the schema puts it on again. (The newer change that uses it goes first.)
+const runOffersUndo = readFileSync('supabase/changes/2026-12-29-2-run-offers-undo.sql', 'utf8');
+const runOffersChange = readFileSync('supabase/changes/2026-12-29-2-run-offers.sql', 'utf8');
+await db.exec(runOffersUndo);
 await db.exec(readFileSync('supabase/changes/2026-12-27-2-no-nhi-undo.sql', 'utf8'));
 await as('ann', newEntry, ['cpg-1-2', NHI, start]);
 await db.exec(readFileSync('supabase/changes/2026-12-27-2-no-nhi.sql', 'utf8'));
 await refusesNhi('ann', newEntry, ['cpg-1-3', NHI, start]);
+await db.exec(runOffersChange);
+await db.exec(runOffersChange); // twice is safe
+await db.exec(runOffersUndo);
+await db.exec(schema);
+
+// Scenario runs sent as a request (feature 58, CS-J). Rae runs them; Lou is their learner; Sid is a stranger.
+for (const [who, name] of [
+  ['rae', 'Rae'],
+  ['lou', 'Lou'],
+  ['sid', 'Sid'],
+]) {
+  const made = await db.query(
+    `insert into auth.users (id, raw_user_meta_data, email) values (gen_random_uuid(), $1, $2) returning id`,
+    [JSON.stringify({ name }), `${who}@example.org`],
+  );
+  ids[who] = made.rows[0].id;
+}
+const sentRun = (at, changes = {}) => ({
+  ...runForSaving({
+    at,
+    struggled: ['cpg-1-1'],
+    rated: 'competencies',
+    ratings: [3, null, 0],
+    level: 'grad',
+    plus: 'Calm',
+    delta: '',
+    takeaway: 'Glucose',
+  }),
+  ...changes,
+});
+const offerId = (number) => `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
+const SEND = 'select send_run_offer($1, $2, $3, $4, $5)';
+const sendArgs = (number, { to = 'lou', scenario = 'netball', title = 'Netball', run } = {}) => [
+  offerId(number),
+  ids[to],
+  scenario,
+  title,
+  JSON.stringify(run ?? sentRun(number)),
+];
+const offersOf = (who) => as(who, 'select * from my_run_offers()');
+const runsOf = async (who, scenario = 'netball') => {
+  const [row] = await as(who, 'select n from entries where id = $1', [`scenario-run-${scenario}`]);
+  return row ? JSON.parse(row.n) : { count: 0, runs: [] };
+};
+const refusedWith = (code, who, sql, params) =>
+  assert.rejects(as(who, sql, params), (error) => error.code === code);
+
+// Only to someone on your list, or found by their whole email; never to yourself or signed out.
+await refusedWith('42501', 'rae', SEND, sendArgs(1));
+await refusedWith('42501', 'rae', SEND, sendArgs(1, { to: 'rae' }));
+await fails(null, SEND, sendArgs(1));
+await as('rae', `select * from crew_person_by_email('lou@example.org')`);
+await as('sid', `select * from crew_person_by_email('lou@example.org')`);
+await setPhone('lou', 'https://push.test/lou-old'); // an app from before: it asks for no runs
+await setKinds('lou', 'https://push.test/lou', ['jobs', 'runs']);
+await waiting();
+await as('rae', SEND, sendArgs(1));
+assert.deepEqual(
+  await waiting(),
+  [{ kind: 'run', from_name: 'Rae', endpoint: 'https://push.test/lou' }],
+  'who, and nothing of the run; never to a phone with an older app',
+);
+// Sent twice it is kept once, under its own id or another.
+await as('rae', SEND, sendArgs(1));
+await as('rae', SEND, [offerId(2), ...sendArgs(1).slice(1)]);
+assert.deepEqual(await waiting(), [], 'and told once');
+const [forLou, ...more] = await offersOf('lou');
+assert.equal(more.length, 0);
+assert.deepEqual(
+  [forLou.is_sent, forLou.name, forLou.scenario, forLou.title, forLou.run],
+  [false, 'Rae', 'netball', 'Netball', sentRun(1)],
+);
+assert.equal((await runsOf('lou')).count, 0, 'nothing in their record yet');
+// Once sent, the runner sees who, which and when, never the run or its score (MV-T); a stranger sees nothing.
+const [forRae] = await offersOf('rae');
+assert.deepEqual(
+  [forRae.is_sent, forRae.name, forRae.title, forRae.run],
+  [true, 'Lou', 'Netball', null],
+);
+assert.deepEqual(await offersOf('sid'), []);
+await fails(null, 'select * from my_run_offers()');
+for (const who of ['rae', 'lou', 'sid', null]) {
+  await refusedWith('42501', who, 'select * from run_offers');
+  await refusedWith('42501', who, `update run_offers set title = 'x'`);
+  await refusedWith('42501', who, 'delete from run_offers');
+  await fails(who, 'select * from private.answered_run_offers');
+  await fails(who, 'select private.clear_old_run_offers()');
+}
+const ANSWER = 'select answer_run_offer($1, $2) as done';
+const answerRun = async (who, number, isAccepted) =>
+  (await as(who, ANSWER, [offerId(number), isAccepted]))[0].done;
+await fails(null, ANSWER, [offerId(1), true]);
+await fails(null, 'select withdraw_run_offer($1)', [offerId(1)]);
+await fails('lou', ANSWER, [offerId(1), null]);
+for (const who of ['rae', 'sid']) {
+  assert.equal(await answerRun(who, 1, true), false, 'only whom it is for can answer');
+}
+for (const who of ['lou', 'sid']) await as(who, 'select withdraw_run_offer($1)', [offerId(1)]);
+assert.equal((await offersOf('lou')).length, 1, 'only the runner takes it back');
+// Added once, however often it is answered or sent again.
+assert.equal(await answerRun('lou', 1, true), true);
+assert.equal(await answerRun('lou', 1, true), false);
+assert.equal(await answerRun('lou', 1, false), false);
+assert.deepEqual(await runsOf('lou'), { count: 1, runs: [sentRun(1)] });
+assert.equal((await runsOf('rae')).count, 0, 'nothing in the runner’s own record');
+await as('rae', SEND, sendArgs(1));
+assert.deepEqual([await offersOf('lou'), await offersOf('rae')], [[], []], 'it does not come back');
+// "No thanks" and withdrawing delete it.
+const offersKept = async () => (await db.query('select * from run_offers')).rows.length;
+await as('rae', SEND, sendArgs(3));
+assert.equal(await answerRun('lou', 3, false), true);
+assert.equal(await offersKept(), 0);
+await as('rae', SEND, sendArgs(4));
+await as('rae', 'select withdraw_run_offer($1)', [offerId(4)]);
+assert.equal(await offersKept(), 0);
+assert.equal(await answerRun('lou', 4, true), false, 'too late to add it');
+await as('rae', SEND, sendArgs(4));
+assert.equal(await offersKept(), 0, 'nor sent again by a phone that missed the reply');
+assert.equal((await runsOf('lou')).count, 1);
+// After 30 days it can't be added, is never listed, and is deleted (owner, 29 Dec 2026).
+for (const [age, isThere] of [
+  ['29 days', true],
+  ['30 days', false],
+]) {
+  await as('rae', SEND, sendArgs(5));
+  await db.query('update run_offers set created_at = now() - $1::interval', [age]);
+  assert.equal((await offersOf('rae')).length, isThere ? 1 : 0, age);
+  assert.equal(await answerRun('lou', 5, false), isThere);
+  assert.equal(await offersKept(), 0);
+  await db.exec('delete from private.answered_run_offers');
+}
+await as('rae', SEND, sendArgs(5));
+await db.exec(`update run_offers set created_at = now() - interval '31 days'`);
+assert.equal(await answerRun('lou', 5, true), false, 'the answer itself checks the age');
+assert.equal((await runsOf('lou')).count, 1);
+// Only a run as the app makes one.
+for (const run of [
+  null,
+  [],
+  'text',
+  sentRun(6, { at: undefined }),
+  sentRun(6, { at: 'today' }),
+  sentRun(6, { at: 1.5 }),
+  sentRun(6, { at: -1 }),
+  sentRun(6, { at: Date.now() + 2 * DAY }),
+  sentRun(6, { at: 1e200 }),
+  sentRun(6, { struggled: 'cpg-1-1' }),
+  sentRun(6, { struggled: ['<b>'] }),
+  sentRun(6, { struggled: [{ a: 1 }] }),
+  sentRun(6, { struggled: Array(61).fill('cpg-1-1') }),
+  sentRun(6, { ratings: undefined }),
+  sentRun(6, { ratings: [4] }),
+  sentRun(6, { ratings: ['3'] }),
+  sentRun(6, { rated: 'other' }),
+  sentRun(6, { level: { a: 1 } }),
+  sentRun(6, { plus: 'x'.repeat(401) }),
+  sentRun(6, { plus: ['a'] }),
+  sentRun(6, { extra: 'x' }),
+]) {
+  await assert.rejects(
+    as('rae', SEND, [...sendArgs(6).slice(0, 4), JSON.stringify(run)]),
+    /Not a scenario run/,
+    JSON.stringify(run),
+  );
+}
+await fails('rae', SEND, [...sendArgs(6).slice(0, 4), null]);
+await fails('rae', SEND, sendArgs(6, { scenario: 'bad id!' }));
+await fails('rae', SEND, sendArgs(6, { title: ' ' }));
+await fails('rae', SEND, [null, ...sendArgs(6).slice(1)]);
+await refusesNhi('rae', SEND, sendArgs(6, { run: sentRun(6, { plus: NHI }) }));
+await refusesNhi('rae', SEND, sendArgs(6, { title: NHI }));
+await as('rae', SEND, sendArgs(6, { title: 'Long '.repeat(60) }));
+assert.ok((await offersOf('lou'))[0].title.length <= 120);
+// The longest run the app can make goes, and can be added.
+const longest = sentRun(7, {
+  plus: '\n'.repeat(400),
+  delta: 'é'.repeat(400),
+  takeaway: 'x'.repeat(400),
+});
+await as('rae', SEND, sendArgs(7, { run: longest }));
+assert.equal(await answerRun('lou', 7, true), true);
+assert.deepEqual((await runsOf('lou')).runs[0], longest);
+await db.exec('delete from run_offers');
+// At most 10 waiting for one person, and 50 in all; one sent before still counts as sent.
+for (let number = 100; number < 110; number += 1) await as('rae', SEND, sendArgs(number));
+await refusedWith('54000', 'rae', SEND, sendArgs(110));
+await as('rae', SEND, sendArgs(105));
+await as('sid', SEND, sendArgs(111));
+assert.equal((await offersOf('lou')).length, 11, 'someone else’s still come');
+await answerRun('lou', 100, false);
+await as('rae', SEND, sendArgs(110));
+await db.query(
+  `insert into run_offers (id, from_id, to_id, scenario, title, run)
+   select gen_random_uuid(), $1, $2, 'fill', 'Fill', jsonb_build_object('at', i) from generate_series(1, 40) i`,
+  [ids.rae, ids.sid],
+);
+await as('rae', `select * from crew_person_by_email('ann@example.org')`);
+await refusedWith('54000', 'rae', SEND, sendArgs(112, { to: 'ann' }));
+// The hourly limit on notifications counts these too (NT-F): the request still goes.
+await db.exec('delete from run_offers; delete from private.notice_sends');
+await waiting();
+await db.query(
+  'insert into private.notice_sends (sender) select $1::uuid from generate_series(1, 30)',
+  [ids.rae],
+);
+await as('rae', SEND, sendArgs(113));
+assert.deepEqual(await waiting(), []);
+assert.equal((await offersOf('lou')).length, 1);
+// Deleting either account takes the request too.
+await as('rae', 'select delete_my_account()');
+assert.equal(await offersKept(), 0);
+await as('sid', SEND, sendArgs(114));
+await as('lou', 'select delete_my_account()');
+assert.equal(await offersKept(), 0);
+assert.deepEqual(await offersOf('sid'), []);
+
+// The change file leaves the database as the schema does, and its undo as it was before.
+const shapeNow = async () =>
+  (
+    await db.query(`
+    select pg_get_functiondef(p.oid) || coalesce(p.proacl::text, '') as part from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'private') and p.prokind = 'f'
+    union all select conrelid::regclass || ' ' || conname || ' ' || pg_get_constraintdef(oid) from pg_constraint
+      where connamespace in ('public'::regnamespace, 'private'::regnamespace)
+    union all select indexdef from pg_indexes where schemaname in ('public', 'private')
+    union all select c.oid::regclass || ' ' || c.relrowsecurity || coalesce(c.relacl::text, '') from pg_class c
+      where c.relkind = 'r' and c.relnamespace in ('public'::regnamespace, 'private'::regnamespace)
+    union all select pg_get_triggerdef(oid) from pg_trigger where not tgisinternal
+    order by 1`)
+  ).rows.map(({ part }) => part);
+const wholeShape = await shapeNow();
+await db.exec(runOffersUndo);
+const undone = await shapeNow();
+assert.ok(!undone.some((part) => part.includes('run_offer')), 'the undo leaves nothing behind');
+await db.exec(runOffersChange);
+assert.deepEqual(await shapeNow(), wholeShape);
 
 console.log('schema checks passed');
