@@ -8,22 +8,32 @@
  *   - it comes after a line that ends the situation ("Following chest decompression");
  *   - it is on the list checked by hand, for what the words alone do not show
  *     (content/shared-situation-actions.js).
+ * New questions after a guideline update wait for a check (scripts/situationChecks.js).
  * Pure: takes a quizzed guideline (guidelineQuizRounds.js), returns plain values.
  * Depends on constants.js, quizDoses.js, guidelineQuizRounds.js, guidelineOwnLines.js and
  * content/shared-situation-actions.js.
  */
 import { BLOCK } from './constants.js';
-import { namesMedicine } from './quizDoses.js';
+import { blockText, isTextBlock, namesMedicine } from './quizDoses.js';
 import { normalisedText } from './guidelineQuizRounds.js';
 import { ownLines, isOwnLine, tellingWords } from './guidelineOwnLines.js';
 import { sharedSituationActions } from '../content/shared-situation-actions.js';
 
 const UNINDENTED = 0;
-// "All treatment for severe asthma", "in addition to the treatments for severe COPD".
-const TREATMENT_FOR_PATTERN = /\btreatments? for ([^.:,]+)/i;
-const AS_ABOVE_PATTERN = /\bas above\b/i;
-const AS_BELOW_PATTERN = /\bas below\b/i;
-const DO_NOT_PATTERN = /^do not\b/i;
+// "All treatment for severe asthma", "in addition to the treatments for severe COPD", "Treat as
+// for severe croup".
+const TREATMENT_FOR_PATTERN = /\btreat(?:ments?| as) for ([^.:,]+)/i;
+const AS_ABOVE_PATTERN = /\bas (?:described )?above\b/i;
+const AS_BELOW_PATTERN = /\bas (?:described )?below\b/i;
+// "Do not administer midazolam", "Withhold amiodarone" (also under a line ending in a colon),
+// "Midazolam should not be administered".
+const NOT_GIVEN_PATTERN =
+  /(?:^|: )(?:do not|withhold)\b|^[^.:]*\b(?:should|must) not be (?:administered|given)\b/i;
+const NOT_WORDS_PATTERN = /\b(?:do not|withhold|(?:should|must) not be)\b/gi;
+// "if droperidol is ineffective", "if … adrenaline IV is not being administered": names a
+// treatment that this line does not give, so it is no part of what the line does.
+const OTHER_TREATMENT_PATTERN =
+  /\bif [^.:,]*\b(?:ineffective|contraindicated|not (?:being )?administered)\b/gi;
 const NUMBER_PATTERN = /\d+(?:\.\d+)?/g;
 const ROUTE_PATTERN = /\b(?:IV|IM|IN|IO|PO|SC|SL)\b/g;
 // A line on the checked list still counts after a small rewording: this share of the words of
@@ -32,64 +42,81 @@ const ROUTE_PATTERN = /\b(?:IV|IM|IN|IO|PO|SC|SL)\b/g;
 const LISTED_WORD_SHARE = 0.75;
 
 const numbersIn = (text) => text.match(NUMBER_PATTERN) || [];
-const routesIn = (text) => [...new Set(text.match(ROUTE_PATTERN))].sort().join(' ');
+const routesIn = (text) => text.match(ROUTE_PATTERN) || [];
+const areAllIn = (some, all) => some.every((item) => all.includes(item));
+const ownPart = (text) => text.replace(OTHER_TREATMENT_PATTERN, ' ');
 
 /**
  * True when `line` could be the same step as `text`: it has all its numbers ("75 mg of
- * clopidogrel" is not "300 mg of clopidogrel"), gives the same routes when `text` names one (IV
- * is not IM), and both or neither say "Do not".
+ * clopidogrel" is not "300 mg of clopidogrel") and all its routes (IV is not IM, but is in "IV
+ * or IO"), and both or neither say not to give it.
  */
 function agrees(text, line) {
-  const lineNumbers = numbersIn(line.text);
-  const routes = routesIn(text);
   return (
-    numbersIn(text).every((number) => lineNumbers.includes(number)) &&
-    (!routes || routes === routesIn(line.text)) &&
-    DO_NOT_PATTERN.test(text) === DO_NOT_PATTERN.test(line.text)
+    areAllIn(numbersIn(text), numbersIn(line.text)) &&
+    areAllIn(routesIn(text), routesIn(line.text)) &&
+    NOT_GIVEN_PATTERN.test(text) === NOT_GIVEN_PATTERN.test(line.text)
   );
 }
 
 /** True when a situation gives this action's treatment in one of its own lines. */
 function givesSameTreatment(situation, text, medicineNames) {
-  const lines = ownLines({ b: situation.actions.flatMap((action) => action.blocks) });
-  return isOwnLine(
-    text,
-    lines.filter((line) => agrees(text, line)),
-    medicineNames,
-  );
+  const blocks = situation.actions
+    .flatMap((action) => action.blocks)
+    .map((block) => (isTextBlock(block) ? [block[0], ownPart(block[1]), block[2]] : block));
+  const step = ownPart(text);
+  const lines = ownLines({ b: blocks }).filter((line) => agrees(step, line));
+  // Without the words that say "not", so that "Withhold" and "Do not administer" are the same.
+  return isOwnLine(step.replace(NOT_WORDS_PATTERN, ' '), lines, medicineNames);
 }
 
-/** The situation whose treatment an action takes in by reference, or undefined. */
+/** The situation whose treatment a line takes in by reference, or undefined. */
 function situationReferredTo(text, situations, index) {
+  const named = TREATMENT_FOR_PATTERN.exec(text);
+  const name = named ? `${normalisedText(named[1])} ` : '';
+  const isNamed = ({ title }) => name.startsWith(`${normalisedText(title)} `);
+  const found = situations.find(isNamed);
+  if (found) return found;
   if (AS_ABOVE_PATTERN.test(text)) return situations[index - 1];
   if (AS_BELOW_PATTERN.test(text)) return situations[index + 1];
-  const named = TREATMENT_FOR_PATTERN.exec(text);
-  if (!named) return undefined;
-  return situations.find(({ title }) => normalisedText(title) === normalisedText(named[1]));
+  return undefined;
 }
 
-/** True when a situation says not to give a medicine that the action names. */
+/**
+ * True when a situation says not to give a medicine that the action names. "Do not administer
+ * midazolam IM" rules out only midazolam IM.
+ */
 function rulesOut(situation, text, medicineNames) {
   const medicines = medicineNames.filter((name) => namesMedicine(text, [name]));
-  return situation.actions.some(
-    (action) => DO_NOT_PATTERN.test(action.text) && namesMedicine(action.text, medicines),
-  );
+  const routes = routesIn(text);
+  return situation.actions.some((action) => {
+    if (!NOT_GIVEN_PATTERN.test(action.text) || !namesMedicine(action.text, medicines))
+      return false;
+    const ruledOut = routesIn(action.text);
+    return ruledOut.length === 0 || (routes.length > 0 && areAllIn(routes, ruledOut));
+  });
+}
+
+/** True when an action only refers to another situation, adding no medicine of its own. */
+function isOnlyReference(text, situations, index, medicineNames) {
+  if (!situationReferredTo(text, situations, index)) return false;
+  // "Administer adrenaline IV in addition to the treatments for severe COPD" adds its own.
+  const addsItsOwn = medicineNames.some((name) => namesMedicine(text, [name]));
+  return !TREATMENT_FOR_PATTERN.test(text) || !addsItsOwn;
 }
 
 /** Actions shared by reference: those taken in, and references that name no treatment. */
 function sharedByReference(situations, medicineNames) {
   return situations.flatMap((situation, index) =>
     situation.actions.flatMap((action) => {
-      const source = situationReferredTo(action.text, situations, index);
-      if (!source) return [];
-      const takenIn = source.actions.filter(
-        ({ text }) => !rulesOut(situation, text, medicineNames),
-      );
-      // "Administer adrenaline IV in addition to the treatments for severe COPD" adds its own.
-      const addsItsOwn =
-        TREATMENT_FOR_PATTERN.test(action.text) &&
-        medicineNames.some((name) => namesMedicine(action.text, [name]));
-      return addsItsOwn ? takenIn : [action, ...takenIn];
+      const takenIn = action.blocks
+        .map((block) => situationReferredTo(blockText(block), situations, index))
+        .filter((source) => source && source !== situation)
+        .flatMap((source) => source.actions)
+        .filter(({ text }) => !rulesOut(situation, text, medicineNames));
+      return isOnlyReference(action.text, situations, index, medicineNames)
+        ? [action, ...takenIn]
+        : takenIn;
     }),
   );
 }

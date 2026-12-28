@@ -5,6 +5,8 @@
  * report.json is written by scripts/build-guidelines.js; the two levels files are the output of
  * scripts/practice-level-review.js on `main` and on the rebuilt content (a missing file means
  * the review could not run); check-result is "passed" or "FAILED" from `npm run check`.
+ * The Guideline quiz's situation questions are checked here, in the rebuilt content
+ * (scripts/situationChecks.js).
  * Prints the decision as markdown for the pull request and, under GitHub Actions, writes
  * merge=true or merge=false to $GITHUB_OUTPUT. Run by .github/workflows/pdf-check.yml.
  */
@@ -13,6 +15,17 @@ import { updateHolds } from './contentUpdate.js';
 
 /** The text of a file, or null when it does not exist (the step that writes it failed). */
 const textOrNull = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : null);
+
+/** The quiz questions to check in the rebuilt content, or null when that could not be worked out. */
+async function situationsOrNull() {
+  try {
+    const { situationsToCheck } = await import('./situationChecks.js');
+    return situationsToCheck();
+  } catch (error) {
+    console.error(error); // Shown in the run's log; the update then waits for the owner.
+    return null;
+  }
+}
 
 /** The decision as markdown: merges itself, or waits with the reasons listed. */
 function decisionText(holds) {
@@ -29,7 +42,7 @@ function decisionText(holds) {
 }
 
 /** Runs the script from the command line arguments. */
-function main() {
+async function main() {
   const [reportPath, beforePath, afterPath, checkResult] = process.argv.slice(2);
   if (!checkResult) {
     throw new Error(
@@ -42,6 +55,7 @@ function main() {
     checkPassed: checkResult.trim() === 'passed',
     levelsBefore: textOrNull(beforePath),
     levelsAfter: textOrNull(afterPath),
+    situations: await situationsOrNull(),
   });
   console.log(decisionText(holds));
   if (process.env.GITHUB_OUTPUT) {
@@ -49,4 +63,4 @@ function main() {
   }
 }
 
-main();
+await main();

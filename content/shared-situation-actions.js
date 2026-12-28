@@ -4,9 +4,8 @@
  * is this action for?" is not asked about them. { guideline, line, why }: the guideline's number,
  * the action, and what makes another situation right too.
  * src/situationAnswers.js finds the plainer cases by rule, so they are not listed. A line still
- * counts after a small rewording; after a larger one the question comes back, and
- * `node --test tests/situationAnswers.test.js` names the listed line that matches nothing. Pure
- * data, no dependencies.
+ * counts after a small rewording; a guidelines update after which one matches nothing waits for the
+ * owner (scripts/situationChecks.js). Pure data, no dependencies.
  */
 export const sharedSituationActions = [
   {
@@ -47,7 +46,7 @@ export const sharedSituationActions = [
   {
     guideline: '2.8',
     line: 'If it is difficult to establish whether the patient has a laryngectomy or tracheostomy, provide oxygen via both the stoma and the mouth. Adding a mask to the patient’s face may achieve additional oxygenation via a partially patent upper airway in the tracheostomy patient.',
-    why: 'Not being sure which operation the patient had is just as likely when the airway is not patent.',
+    why: 'Judgement: not being sure which operation the patient had is just as likely when the airway is not patent.',
   },
   {
     guideline: '2.8',
@@ -62,7 +61,7 @@ export const sharedSituationActions = [
   {
     guideline: '2.9',
     line: 'Consider administration of paracetamol if temperature is >39°C and causing discomfort.',
-    why: 'Depends on temperature and discomfort, not on severity.',
+    why: 'Judgement: depends on temperature and discomfort, not on severity.',
   },
   {
     guideline: '2.9',
@@ -132,7 +131,7 @@ export const sharedSituationActions = [
   {
     guideline: '5.1',
     line: 'Involve the patient’s family/whānau where appropriate.',
-    why: 'Additional information: family may help with verbal de-escalation, which severe risk has too.',
+    why: 'Judgement: Additional information says family may help with verbal de-escalation, which severe risk has too.',
   },
   {
     guideline: '5.1',
@@ -147,12 +146,17 @@ export const sharedSituationActions = [
   {
     guideline: '5.1',
     line: 'Seek clinical advice if the situation is not easily controlled.',
-    why: 'Nothing in the guideline limits clinical advice to severe risk.',
+    why: 'Judgement: nothing in the guideline limits clinical advice to severe risk.',
   },
   {
     guideline: '5.1',
     line: 'Once control has been obtained:',
     why: 'Mild to moderate risk, altered level of consciousness: the same position, oxygen and monitoring.',
+  },
+  {
+    guideline: '5.1',
+    line: 'Administer droperidol if olanzapine is not administered or is ineffective:',
+    why: 'Additional information, for severe risk: midazolam or droperidol as the ketamine wears off.',
   },
   {
     guideline: '7.3',
@@ -177,12 +181,12 @@ export const sharedSituationActions = [
   {
     guideline: '7.3',
     line: 'Continue to provide stimulation via rubbing/drying if breathing or activity is abnormal.',
-    why: '“If breathing is abnormal” is also “If breathing is inadequate”.',
+    why: 'Breathing that is abnormal is also breathing that is inadequate.',
   },
   {
     guideline: '7.3',
     line: 'Establish continual heart rate and SpO₂ monitoring if breathing or activity remain abnormal.',
-    why: '“If breathing remains abnormal” is also “If breathing is inadequate”.',
+    why: 'Breathing that stays abnormal is also breathing that is inadequate.',
   },
   {
     guideline: '7.3',
@@ -218,11 +222,6 @@ export const sharedSituationActions = [
     guideline: '8.7',
     line: 'Intervene to assist birth.',
     why: 'Every step for shoulder dystocia also intervenes to assist birth.',
-  },
-  {
-    guideline: '11.3',
-    line: 'Administer 0.9% sodium chloride IV if the patient has moderate hyperthermia and is not responding to initial treatment:',
-    why: 'Severe hyperthermia: sodium chloride IV too.',
   },
   {
     guideline: '11.3',
@@ -263,5 +262,15 @@ export const sharedSituationActions = [
     guideline: '11.4',
     line: 'Prevent further cooling by wrapping the patient in a ‘hypothermia wrap’ with a heat source (for example a heating pad/pack) against the torso, if possible.',
     why: 'The first actions, for every patient, wrap them with a heat source against the torso.',
+  },
+  {
+    guideline: '11.4',
+    line: 'Keep the patient supine and minimise unnecessary movement.',
+    why: 'Judgement: the severity table lists cardiac arrest under severe hypothermia, so they overlap.',
+  },
+  {
+    guideline: '11.4',
+    line: 'Gain IV access but avoid IV fluid administration unless signs of severe hypovolaemic shock are clearly present. If IV fluid is administered, ensure this is warmed using a dedicated warming device if possible.',
+    why: 'Judgement: the severity table lists cardiac arrest under severe hypothermia, so they overlap.',
   },
 ];

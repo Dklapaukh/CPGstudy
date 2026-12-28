@@ -51,7 +51,11 @@ test('an action that is right for another situation too is not asked about', () 
     ['4.18', 'Administer 1 g cefazolin IV'],
     ['7.3', 'Titrate oxygen flow'],
     ['11.3', 'Cool the patient'],
-    ['11.3', 'Administer 0.9% sodium chloride IV'],
+    ['11.3', 'Administer 0.9% sodium chloride IV:'],
+    ['5.1', 'Administer midazolam if droperidol is ineffective'],
+    ['5.1', 'Administer droperidol if olanzapine'],
+    ['11.4', 'Keep the patient supine'],
+    ['11.4', 'Gain IV access'],
     ['11.3', 'Measure the temperature'],
     ['12.3', 'Administer adrenaline IN'],
   ];
@@ -72,6 +76,7 @@ test('an action that is right for one situation only is still asked about', () =
     ['3.4', 'Do not administer enoxaparin IV'],
     ['3.8', 'Administer 300 mg of amiodarone IV'],
     ['3.14', 'If in VF or VT after six shocks'],
+    ['11.3', 'Administer 0.9% sodium chloride IV if the patient has moderate hyperthermia'],
     ['12.3', 'Administer tranexamic acid IV'],
   ];
   kept.forEach(([number, start]) =>
@@ -121,17 +126,76 @@ test('the same step with another number, route or a “Do not” is a different 
   assert.deepEqual(sharedTexts(different), []);
 });
 
-test('the checked list: a small rewording still counts, and lines that match nothing are named', (t) => {
+test('the checked list: a small rewording still counts', () => {
   assert.ok(
     isListedAction('Encourage small and frequent feeds.', 'Encourage small, frequent feeds'),
   );
   assert.equal(isListedAction('Encourage small and frequent feeds.', 'Start transport'), false);
-  for (const { guideline, line, why } of sharedSituationActions) {
-    assert.ok(guideline && line && why, `${guideline} ${line}`);
-    const actions = (quizzedByNumber(guideline)?.rounds || []).flatMap((round) => round.actions);
-    if (!actions.some(({ text }) => isListedAction(line, text)))
-      t.diagnostic(`No longer in guideline ${guideline}, so check its questions: ${line}`);
-  }
+  sharedSituationActions.forEach(({ guideline, line, why }) =>
+    assert.ok(guideline && line && why, `${guideline} ${line}`),
+  );
+});
+
+test('a route within the other line’s routes is the same step', () => {
+  const routes = madeUp({
+    First: ['Administer adrenaline IV', 'Attach the monitor'],
+    Second: ['Administer adrenaline IV or IO', 'Start transport'],
+    Third: ['Administer adrenaline IM', 'Open the airway'],
+  });
+  assert.deepEqual(sharedTexts(routes), ['Administer adrenaline IV']);
+});
+
+test('references: “as described above”, “Treat as for”, and on an indented line', () => {
+  const references = [
+    'All treatment for severe croup as described above.',
+    'Treat as for severe croup.',
+  ];
+  references.forEach((reference) => {
+    // Another situation in between, so that "above" alone would be the wrong one.
+    const quizzed = madeUp({
+      'Severe croup': ['Attach the monitor', 'Start transport'],
+      Stridor: ['Sit the patient up', 'Call for help'],
+      'Life-threatening croup': [reference, 'Open the airway'],
+    });
+    assert.deepEqual(sharedTexts(quizzed), [reference, 'Attach the monitor', 'Start transport']);
+  });
+  const indented = madeUp({
+    'Severe croup': ['Attach the monitor', 'Start transport'],
+    'Life-threatening croup': ['Open the airway', 'Do the following:'],
+  });
+  indented.rounds[1].actions[1].blocks.push([BLOCK.BULLET, 'All treatment for severe croup.', 2]);
+  assert.deepEqual(sharedTexts(indented), ['Attach the monitor', 'Start transport']);
+});
+
+test('ruling out one route of a medicine leaves its other routes shared', () => {
+  const ruledOut = madeUp({
+    'Severe croup': ['Administer midazolam IV', 'Administer midazolam IM'],
+    'Life-threatening croup': ['All treatment for severe croup.', 'Do not administer midazolam IM'],
+  });
+  assert.deepEqual(sharedTexts(ruledOut), [
+    'All treatment for severe croup.',
+    'Administer midazolam IV',
+  ]);
+});
+
+test('“if another medicine is ineffective” is no part of the step', () => {
+  const clause = madeUp({
+    First: ['Administer midazolam if clopidogrel is ineffective', 'Attach the monitor'],
+    Second: ['Administer 2 mg of midazolam IV', 'Start transport'],
+  });
+  assert.deepEqual(sharedTexts(clause), ['Administer midazolam if clopidogrel is ineffective']);
+});
+
+test('“Withhold” and “should not be administered” mean the same as “Do not administer”', () => {
+  const given = { First: ['Administer midazolam', 'Attach the monitor'] };
+  ['Withhold midazolam', 'Midazolam should not be administered'].forEach((text) => {
+    assert.deepEqual(sharedTexts(madeUp({ ...given, Second: [text, 'Start transport'] })), []);
+    const both = madeUp({
+      First: ['Do not administer midazolam', 'Attach the monitor'],
+      Second: [text, 'Start transport'],
+    });
+    assert.deepEqual(sharedTexts(both), ['Do not administer midazolam', text]);
+  });
 });
 
 test('every quiz still plays, and a situation question has at least two choices', () => {
