@@ -6,7 +6,7 @@
  * Depends on state.js, logic.js, quizState.js, quizView.js, medicineTest.js,
  * medicineTestState.js, roundBar.js, roundKinds.js, endCheck.js and constants.js.
  */
-import { studyOnlyHtml } from './templates.js';
+import { scoresPrivateHtml, studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { quizMedicines, getQuizSettings } from '../quizState.js';
@@ -182,7 +182,7 @@ function finishedHtml(test) {
       style="--score-target:${percent}"></div>
     <p class="quiz-finished" role="status">${escapeHtml(testTitle(test))}: ${test.score} of ${
       test.questions.length
-    } (${percent}%)</p>${bestLineHtml(test)}
+    } (${percent}%)</p>${bestLineHtml(test)}${scoresPrivateHtml()}
     ${finishedActionsHtml()}`;
 }
 

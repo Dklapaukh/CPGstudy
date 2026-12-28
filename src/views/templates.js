@@ -57,6 +57,9 @@ export function aiNoticeHtml() {
 /** The one line saying an activity is for study only (F17), at the foot of its screen. */
 export const studyOnlyHtml = () => `<p class="study-only" role="note">${MESSAGES.STUDY_ONLY}</p>`;
 
+/** The line under a finished round's score: nobody else sees it (MV-T). */
+export const scoresPrivateHtml = () => `<p class="quiz-totals">${MESSAGES.SCORES_PRIVATE}</p>`;
+
 /** The link to the privacy page, on sign-in, Make an account and Settings (F9). */
 export const privacyLinkHtml = () =>
   `<p class="privacy-link"><a href="privacy.html">Privacy: what the app keeps and who sees it</a></p>`;

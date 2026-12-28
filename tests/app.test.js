@@ -1159,6 +1159,7 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
     click($('[data-action="guideline-quiz-next"]'));
   }
   assert.equal($('.score-ring').getAttribute('aria-label'), 'Score 100%');
+  assert.match($('#app').textContent, /Only you can see your scores\./, 'MV-T');
   assert.equal($('.streak-celebration'), null, 'only the first quiz of the day celebrates');
   assert.equal($('.score-ring').style.getPropertyValue('--score-target'), '100');
   const back = $('a.quiz-start-button');

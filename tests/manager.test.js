@@ -21,10 +21,6 @@ import {
   MAX_CHART_WEEKS,
   withScenarioRuns,
   scenarioRows,
-  scenarioGroups,
-  scenarioTotals,
-  struggledGuidelines,
-  competencyAverages,
 } from '../src/manager/stats.js';
 import { chartSvg, CHART_KIND } from '../src/manager/chart.js';
 import { fakeToken } from './fakeToken.js';
@@ -46,10 +42,7 @@ const sam = {
   lastActive: at(18),
   statuses: { a: 'c', b: 'v', gone: 'c' },
   marked: {},
-  quizzes: {
-    a: { best: 90, at: at(3), last: 70, lastAt: at(17) },
-    gone: { best: 100, at: at(3), last: 100, lastAt: at(3) },
-  },
+  quizzes: { a: at(17), gone: at(3) },
   flashcards: {
     m1: [
       [10, 3],
@@ -61,11 +54,11 @@ const sam = {
 const history = [
   [0, 'a', 'v', at(2), 1],
   [0, 'a', 'c', at(10), 0],
-  [0, 'quiz-order-a', 90, at(3), 1],
-  [0, 'quiz-order-a', 50, at(10), 0],
-  [0, 'quiz-order-a', 70, at(17), 0],
+  [0, 'quiz-order-a', '', at(3), 1],
+  [0, 'quiz-order-a', '', at(10), 0],
+  [0, 'quiz-order-a', '', at(17), 0],
   [1, 'b', 'c', at(17), 0],
-  [1, 'quiz-order-b', 100, at(17), 0],
+  [1, 'quiz-order-b', '', at(17), 0],
 ];
 
 test('status counts: anything not marked is incomplete; sections are counted one by one', () => {
@@ -94,16 +87,7 @@ test('quizzes: attempts leave out back-filled rows; rows follow guideline order'
   assert.equal(historyFor(history, null).length, history.length);
   assert.deepEqual(attemptCounts(mine), { a: 2 });
   assert.deepEqual(quizRows(quizzed, sam.quizzes, mine), [
-    {
-      id: 'a',
-      number: '2.1',
-      title: 'Asthma',
-      last: 70,
-      lastAt: at(17),
-      best: 90,
-      bestAt: at(3),
-      attempts: 2,
-    },
+    { id: 'a', number: '2.1', title: 'Asthma', lastAt: at(17), attempts: 2 },
   ]);
 });
 
@@ -127,112 +111,39 @@ test('team row and general numbers', () => {
     quizzesDone: 1,
     quizzesTotal: 2,
     scenariosRun: 0,
-    scenarioLatest: null,
     lastActive: at(18),
   });
   const general = generalStats(sam, historyFor(history, 0), at(16));
   assert.equal(general.completionsLast7Days, 1);
   assert.equal(general.completionsLast30Days, 1);
   assert.equal(general.quizPlaysRecorded, 2);
-  assert.equal(general.averageLatestScore, 85);
-  assert.equal(generalStats({ ...sam, quizzes: {} }, [], at(16)).averageBestScore, null);
 });
 
 const scenarioList = [
-  { id: 'ankle', title: 'Ankle', complexity: 1, load: 'single' },
-  { id: 'crash', title: 'Crash', complexity: 3, load: 'several' },
-  { id: 'chest', title: 'Chest', complexity: 2, load: 'single' },
+  { id: 'ankle', title: 'Ankle' },
+  { id: 'crash', title: 'Crash' },
+  { id: 'chest', title: 'Chest' },
 ];
 // Ankle: 5 runs in all, the first two logged before History had runs (only the last 3 kept).
 const runner = {
   scenarios: {
-    ankle: {
-      count: 5,
-      runs: [
-        { at: at(20), ratings: [3, 3, 3], struggled: [] },
-        { at: at(12), ratings: [], struggled: ['g1'] },
-        { at: at(4), ratings: [1, 1, null], struggled: ['g1', 'g2'] },
-      ],
-    },
-    crash: { count: 1, runs: [{ at: at(18), ratings: [2, 0, 1], struggled: ['g1'] }] },
-    gone: { count: 1, runs: [{ at: at(5), ratings: [3], struggled: ['g9'] }] },
+    ankle: { count: 5, runs: [{ at: at(20) }, { at: at(12) }, { at: at(4) }] },
+    crash: { count: 1, runs: [{ at: at(18) }] },
+    gone: { count: 1, runs: [{ at: at(5) }] },
   },
 };
-const runHistory = [[0, 'scenario-run-ankle', 100, at(20), 0]];
+const runHistory = [[0, 'scenario-run-ankle', '', at(20), 0]];
 
-test('scenarios: saved runs fill History gaps; rows show first, latest and change', () => {
+test('scenarios: saved runs fill History gaps; rows show how often and when, never a score', () => {
   const merged = withScenarioRuns(runHistory, [runner]);
   assert.equal(merged.length, 5, 'the logged run is not added twice');
-  assert.deepEqual(
-    merged.filter((row) => row[1] === 'scenario-run-ankle').map((row) => row[2]),
-    [100, null, 33],
-  );
-  const rows = scenarioRows(scenarioList, runner, merged);
-  assert.deepEqual(
-    rows.map((row) => [row.id, row.runs, row.first, row.latest, row.best, row.change]),
-    [
-      ['ankle', 5, 33, 100, 100, 67],
-      ['crash', 1, 33, 33, 33, null],
-    ],
-  );
-  assert.deepEqual(rows[1].struggled, ['g1']);
-  assert.deepEqual(scenarioTotals(rows), {
-    scenariosRun: 2,
-    runs: 6,
-    averageFirst: 33,
-    averageLatest: 67,
-    improved: 1,
-    declined: 0,
-  });
-  const groups = scenarioGroups(scenarioList, rows);
-  assert.deepEqual(
-    groups.complexity.map((g) => [g.key, g.total, g.run, g.averageFirst, g.averageLatest]),
-    [
-      ['1', 1, 1, 33, 100],
-      ['2', 1, 0, null, null],
-      ['3', 1, 1, 33, 33],
-    ],
-  );
-  assert.deepEqual(
-    groups.load.map((g) => [g.key, g.run]),
-    [
-      ['single', 1],
-      ['several', 1],
-    ],
-  );
+  assert.deepEqual(scenarioRows(scenarioList, runner, merged), [
+    { id: 'ankle', title: 'Ankle', runs: 5, lastAt: at(20) },
+    { id: 'crash', title: 'Crash', runs: 1, lastAt: at(18) },
+  ]);
   assert.deepEqual(scenarioRows(scenarioList, { scenarios: undefined }, []), []);
   const [week] = weeklySeries(merged, monday, at(22, 23));
-  assert.deepEqual([week.scenarioCount, week.scenarioAverage], [2, 67]);
-});
-
-test('scenarios: competencies are averaged over runs rated on them; outcome runs are left out', () => {
-  const run = (rated, ratings) => ({ at: 1, rated, ratings, struggled: [] });
-  const tracker = {
-    scenarios: {
-      a: { count: 2, runs: [run('competencies', [3, 1, null]), run('outcomes', [0, 0, 0])] },
-      b: { count: 1, runs: [run('competencies', [3, 2])] },
-    },
-  };
-  const [assessment, problem, differentials, ...rest] = competencyAverages([tracker, {}]);
-  assert.deepEqual(assessment, {
-    key: 'assessment',
-    name: 'Structured assessment',
-    rated: 2,
-    average: 100,
-  });
-  assert.deepEqual([problem.rated, problem.average], [2, 50]);
-  assert.deepEqual([differentials.rated, differentials.average], [0, null]);
-  assert.equal(rest.length, 3);
-});
-
-test('scenarios: struggled guidelines are counted over saved runs, most often first', () => {
-  const other = {
-    scenarios: { crash: { count: 1, runs: [{ at: 1, ratings: [], struggled: ['g2'] }] } },
-  };
-  assert.deepEqual(struggledGuidelines([runner, other], 2), [
-    { id: 'g1', times: 3, people: 1 },
-    { id: 'g2', times: 2, people: 2 },
-  ]);
+  assert.equal(week.scenarioCount, 2);
 });
 
 test('weeks start on Monday, empty weeks are kept, and rows outside the range are left out', () => {
@@ -241,15 +152,13 @@ test('weeks start on Monday, empty weeks are kept, and rows outside the range ar
   assert.equal(weekStart(monday - 1), monday - 7 * DAY);
   const weeks = weeklySeries(history, at(3, 0), at(22, 23));
   assert.deepEqual(
-    weeks.map((week) => [new Date(week.weekStart).getDate(), week.completions, week.quizAverage]),
+    weeks.map((week) => [new Date(week.weekStart).getDate(), week.completions, week.quizCount]),
     [
-      [2, 0, 90],
-      [9, 1, 50],
-      [16, 1, 85],
+      [2, 0, 1],
+      [9, 1, 1],
+      [16, 1, 2],
     ],
   );
-  assert.equal(weeks[2].quizCount, 2);
-  assert.equal(weeklySeries(historyFor(history, 1), at(3, 0), at(22, 23))[0].quizAverage, null);
   assert.equal(weeklySeries([], 0, Date.now()).length, MAX_CHART_WEEKS);
   assert.deepEqual(weeklySeries(history, at(20), at(10)), []);
 });
@@ -317,6 +226,7 @@ const entryRows = [
     JSON.stringify({
       count: 2,
       runs: [
+        // As a database from before MV-T would send it: the page still shows no score.
         { at: now - DAY, ratings: [3, 3, 3], struggled: ['cpg-2-1'] },
         { at: now - DAY - 1000, ratings: [1, 1, 1], struggled: [] },
       ],
@@ -325,11 +235,11 @@ const entryRows = [
 ];
 const historyRows = [
   { user_id: SAM_ID, entry_id: 'cpg-2-1', value: 'c', at: now - DAY, source: '' },
-  { user_id: SAM_ID, entry_id: 'quiz-order-cpg-2-1', value: '75', at: now - DAY, source: '' },
+  { user_id: SAM_ID, entry_id: 'quiz-order-cpg-2-1', value: '', at: now - DAY, source: '' },
   {
     user_id: SAM_ID,
     entry_id: 'scenario-run-netball-ankle',
-    value: '100',
+    value: '',
     at: now - DAY,
     source: '',
   },
@@ -343,7 +253,7 @@ const tables = {
     { id: 'user-kim', name: 'Kim' }, // Rua's mentee, not in the team: not shown (MV-N)
   ],
   'rest/v1/rpc/viewer_entries': [...entryRows, entry('user-kim', 'cpg-2-1', '', 'c')],
-  'rest/v1/history': historyRows,
+  'rest/v1/rpc/viewer_history': historyRows,
   'rest/v1/team_members': [{ member_id: SAM_ID }, { member_id: ALEX_ID }],
   'rest/v1/rpc/shifts_to_confirm': [
     {
@@ -441,7 +351,7 @@ test('page: a wrong password shows the message; the right one shows the team tab
   assert.deepEqual(labels.slice(0, 3), ['Incomplete', 'Review', 'Complete']);
   assert.equal(doc.querySelector('.person-link[href="#person-0"]').textContent, 'Sam <2026>');
   assert.match(rows[1].textContent, /1\s*1\s*\d+ of \d+/);
-  assert.match(rows[1].textContent, /1\s*100%/, 'scenarios run and latest score');
+  assert.equal($('main').textContent.includes('%'), false, 'no scores (MV-T)');
   const teamTitles = [...doc.querySelectorAll('.section-title')].map((t) => t.textContent);
   assert.equal(teamTitles.includes('Scenarios'), false, 'scenarios are on person pages only');
 });
@@ -458,7 +368,6 @@ test('page: a person page has every part, and the date range redraws the charts'
     'Guidelines',
     'Guideline quizzes',
     'Medicines',
-    'Verbal scenario scores',
     'General',
     'Over time',
   ]);
@@ -466,14 +375,15 @@ test('page: a person page has every part, and the date range redraws the charts'
   assert.match($('main').textContent, /Verbal scenarios run\s*1 of \d+/);
   // Every section after Progress is a closed accordion (MV-L).
   const folds = [...doc.querySelectorAll('details.accordion')];
-  assert.equal(folds.length, 7);
+  assert.equal(folds.length, 6);
   assert.ok(folds.every((fold) => !fold.open));
   assert.ok($('#fold-over-time .chart'), 'the charts are in the Over time accordion');
   $('#fold-over-time').open = true;
   assert.match($('main').textContent, /Flashcards learnt\s*2 of \d+/);
-  assert.equal(doc.querySelectorAll('.chart__bar').length, 1);
-  assert.equal(doc.querySelectorAll('.chart__dot').length, 2, 'a quiz dot and a scenario dot');
-  assert.match($('main').textContent, /Netball ankle\s*2\s*100%/);
+  assert.equal(doc.querySelectorAll('.chart__bar').length, 3, 'one in each chart');
+  assert.match($('main').textContent, /Netball ankle\s*2\s*\d+ \w+/);
+  assert.equal($('main').textContent.includes('%'), false, 'no scores (MV-T)');
+  assert.match($('main').textContent, /only the person can see their own/);
   assert.equal($('main').textContent.includes('secret'), false);
   // A mentor opens a scenario they ran, or one they have not, in the study app.
   const scenarioLink = [...doc.querySelectorAll('main a')].find(
@@ -488,7 +398,7 @@ test('page: a person page has every part, and the date range redraws the charts'
   assert.equal(doc.querySelectorAll('.chart__bar').length, 0);
   assert.equal($('#fold-over-time').open, true, 'a redraw keeps an open accordion open');
   click($('[data-action="range-all"]'));
-  assert.equal(doc.querySelectorAll('.chart__bar').length, 1);
+  assert.equal(doc.querySelectorAll('.chart__bar').length, 3);
 });
 
 test('page: a manager adds to Learn next and recommends a scenario (MV-S)', async () => {

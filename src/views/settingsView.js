@@ -28,6 +28,7 @@ import { hasPassword } from '../supabaseAuth.js';
 import { accountHtml, downloadHtml, deleteMentoringText } from './accountGroupView.js';
 import { staffLinksHtml, loadStaffRolesOnce } from '../staffLinks.js';
 import {
+  MESSAGES,
   REVIEW_AFTER_DAYS,
   SETTINGS_HASH,
   SETTINGS_PAGE,
@@ -169,9 +170,13 @@ function mainHtml() {
     ${settingsCardHtml(linkRowsHtml())}${nameRowHtml()}${aiNoticeHtml()}`;
 }
 
-/** Download my data, for an account, and the privacy page. */
+/** Who sees scores (MV-T), Download my data, for an account, and the privacy page. */
 const privacyHtml = () =>
-  (state.isAccount ? settingsCardHtml(downloadHtml()) : '') + privacyLinkHtml();
+  settingsCardHtml(`<div class="settings-body"><p class="settings-hint"><b>${MESSAGES.SCORES_PRIVATE}</b>
+    Mentors and managers see what you have done, such as quizzes played, never how you scored. If someone
+    runs a verbal scenario with you, they rate that run, so they know how it went.</p></div>`) +
+  (state.isAccount ? settingsCardHtml(downloadHtml()) : '') +
+  privacyLinkHtml();
 
 // Each screen behind a row (SETTINGS_PAGE): what is under its title.
 const PAGE_BODIES = {

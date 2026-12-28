@@ -204,7 +204,7 @@ test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', as
   assert.equal(call.body.mentee, 'mentee-1');
   assert.equal(call.body.scenario, 'netball-ankle');
   assert.deepEqual(call.body.run.ratings.slice(0, 1), [3]);
-  assert.match($('#scenario-queue-message').textContent, /Run saved to Sam\. Score 100%/);
+  assert.match($('#scenario-queue-message').textContent, /Run saved to Sam\. Added/);
   assert.ok($('#scenario-what-next'));
   // The run goes on the pair's Timeline (MS-AD).
   const timeline = requests.findLast((request) => request.path === 'rest/v1/mentoring_items');
@@ -212,7 +212,7 @@ test('a mentor runs a scenario for their mentee and saves it to them (MV-M)', as
   assert.equal(timeline.body.mentor_id, 'user-1');
   assert.equal(timeline.body.mentee_id, 'mentee-1');
   assert.equal(timeline.body.kind, 'session');
-  assert.match(timeline.body.body.text, /^Ran .+ together, 100%$/);
+  assert.match(timeline.body.body.text, /^Ran .+ together$/);
   assert.match(timeline.body.body.date, /^\d{4}-\d{2}-\d{2}$/);
   assert.match($('#scenario-queue-message').textContent, /Added to your Timeline together/);
   assert.ok(
@@ -286,7 +286,7 @@ test('anyone saves a run to someone else by their code (CS-B)', async () => {
   assert.equal(call.body.run_code, 'ANNE42');
   assert.equal(call.body.scenario, 'netball-ankle');
   assert.deepEqual(call.body.run.ratings.slice(0, 1), [3]);
-  assert.match($('#scenario-queue-message').textContent, /Run saved to Kim\. Score 100%/);
+  assert.match($('#scenario-queue-message').textContent, /Run saved to Kim\. It shows/);
   assert.ok($('#scenario-what-next'));
   assert.ok(!$('[data-action="skills-from-scenario"]'), 'not offered for these Skills');
   await sleep(1100); // past the sync delay

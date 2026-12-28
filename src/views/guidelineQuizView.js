@@ -7,7 +7,7 @@
  * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js, roundBar.js,
  * roundKinds.js, endQuestion.js, guidelinePickerView.js and constants.js.
  */
-import { studyOnlyHtml } from './templates.js';
+import { scoresPrivateHtml, studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import {
@@ -212,7 +212,7 @@ function finishedHtml() {
     : `<button class="quiz-start-button" type="button" data-action="guideline-quiz-again">Go again</button>
       <button class="quiz-end-button" type="button" data-action="guideline-quiz-end">Choose another guideline</button>`;
   return `${scoreRingHtml(percent)}
-    <p class="quiz-finished" role="status">Finished: ${quiz.score} of ${quiz.total} (${percent}%)</p>${best}
+    <p class="quiz-finished" role="status">Finished: ${quiz.score} of ${quiz.total} (${percent}%)</p>${best}${scoresPrivateHtml()}
     ${actions}`;
 }
 

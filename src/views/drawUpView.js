@@ -7,7 +7,7 @@
  * drawUpBench.js, drawUpState.js, benchView.js, syringe.js, tabBar.js, endQuestion.js, roundBar.js, progressBar.js,
  * motion.js, endCheck.js, handedness.js and constants.js.
  */
-import { studyOnlyHtml } from './templates.js';
+import { scoresPrivateHtml, studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { guidelines } from '../guidelines.js';
 import { escapeHtml, formatUpdatedDate, plural } from '../logic.js';
@@ -314,7 +314,7 @@ function finishedHtml(round) {
   return `<div class="score-ring" role="img" aria-label="Score ${percent}%"
       style="--score-target:${percent}"></div>
     <p class="quiz-finished" role="status">${escapeHtml(round.title)}: ${round.score} of ${round.total} right first
-      time (${percent}%)</p>${best}${missedHtml(round)}
+      time (${percent}%)</p>${best}${scoresPrivateHtml()}${missedHtml(round)}
     ${again}
     ${buttonHtml('draw-up-end', 'Choose another', 'quiz-end-button')}`;
 }

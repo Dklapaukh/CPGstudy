@@ -35,7 +35,7 @@ export function progressCards(tracker, content) {
 }
 
 /**
- * The Scenarios section (MS-Q): { run, notRun }. run is [{ id, title, runs, latest, lastAt }],
+ * The Scenarios section (MS-Q): { run, notRun }. run is [{ id, title, runs, lastAt }],
  * most recently run first; notRun is [{ id, title }] in the content's order.
  */
 export function scenarioLists(tracker, scenarios) {
@@ -43,7 +43,6 @@ export function scenarioLists(tracker, scenarios) {
     id: row.id,
     title: row.title,
     runs: row.runs,
-    latest: row.latest,
     lastAt: row.lastAt,
   }));
   const ran = new Set(run.map((row) => row.id));

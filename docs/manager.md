@@ -22,27 +22,18 @@ It uses the same guideline data and Supabase account as the study app and is pub
   (or the owner role). Someone already signed in to the app is signed in here. Anyone else is
   told the page is for managers and pointed to the mentoring space (MV-N).
 - **Team table**, one line per person: guidelines incomplete, for review and complete; guideline
-  quizzes done; scenarios run and their average latest score; last active (the last time
+  quizzes done; scenarios run; last active (the last time
   anything was saved on the tracker).
 - **Person page** (tap a name), kept short (MV-K): **Progress** tiles (guidelines complete and
-  for review, guideline quizzes done and average score, flashcards learnt, scenarios run and
-  average score, last active), then **Scenarios**: the ones they have run (runs, latest score,
+  for review, guideline quizzes done, flashcards learnt, scenarios run,
+  last active), then **Scenarios**: the ones they have run (runs,
   last run) and, folded, the ones not run yet; each name opens the scenario in the study app,
   ready to save the run to that person (MV-M, `docs/scenarios.md`). Every section after Progress
   is a closed accordion (MV-L): Scenarios, Guidelines (overall and by section); each guideline quiz played
-  with its most recent and highest score and their dates; Medicines on their own (statuses,
-  flashcards learnt and due today); Scenarios; general numbers; charts.
-- **Scenarios** (team and person pages): scenarios run, runs recorded, the average first and
-  latest scores and how many scenarios went up or down since their first run; the same by
-  presentation and scene load; a **Competencies** table (each of the six, SC-R: runs that rated
-  it and its average, over the last 3 runs of each scenario; runs rated on outcomes, from before
-  26 Nov 2026, are left out); the guidelines most often ticked as struggled. Scores count both
-  kinds of run, so they stay one simple trend. A person page also
-  lists each scenario run with its runs, first, latest and change in score, last run date and
-  the guidelines struggled with in the latest run. Debrief notes are never sent. Each scenario's
-  name opens it in the study app in a new tab, so a mentor can run one with their mentee (MV-J).
-- **Over time**: a From and To date and three charts by week, guidelines marked complete, the
-  average guideline quiz score and the average scenario score. On the team page they cover everyone; on a person page, that
+  with when it was last played and how often; Medicines on their own (statuses,
+  flashcards learnt and due today); general numbers; charts.
+- **Over time**: a From and To date and three charts by week: guidelines marked complete,
+  guideline quizzes played and scenarios run. On the team page they cover everyone; on a person page, that
   person. "Show these numbers as a table" is under the charts.
 - Guideline counts leave out the Medicines section, because it has its own part of the page.
 - A manager sees only their team (`team_members`), never their own mentees outside it (MV-N);
@@ -66,11 +57,12 @@ and **Reset a password** at the end of the team page. The team page has no Scena
 (MV-R); scenario numbers are on each person's page. A manager or owner reaches the page
 from the study app's Settings, Staff pages, and a **Study app** button in the header goes back.
 
-Every scenario run is logged in the `history` table with its score; runs saved earlier are taken
+Every scenario run is logged in the `history` table; runs saved earlier are taken
 from the person's entries, which keep the last 3 per scenario.
 
-**What a manager can never see.** The page is sent numbers only: statuses, scores, counts and
-dates (`viewer_entries()`). Notes and comments never reach the manager view.
+**What a manager can never see.** Scores (MV-T), notes and comments. The database sends managers, mentors and
+the owner only statuses, counts and dates (`viewer_entries()`, `viewer_history()`): no quiz score, scenario
+rating or guideline struggled with leaves it, and the `history` table, which holds scores, can be read only by the person.
 
 **Quiz plays are counted from launch only.** Before the manager view, the app kept just the
 best and the most recent score of each guideline quiz, so "Plays counted" starts from the day
@@ -160,3 +152,8 @@ Claude's choices, 16 Nov 2026 (say if any should change):
   Mentors section stays for managers (their team) and the owner (anyone; new
   `all_mentor_links`, `assign_mentor` and `unassign_mentor` accept the owner). The scenario links
   that save a run to a mentee (MV-M) are kept.
+- MV-T (owner, 29 Dec 2026: "the only people that can see their scores are themselves. No one actually ever needs to
+  see the score"): nobody else, the owner included, is shown a quiz score or scenario rating. What was done and when stays.
+  Claude: the guidelines struggled with, competency averages and the Verbal scenario scores section went too, as they say how a
+  run went; the Timeline line and "Run saved to" message have no score; flashcards learnt stays, as progress. The person rating a
+  run knows its ratings as they give them. This replaces the scores in SC-G, SC-R, MV-K and MV-Q above.

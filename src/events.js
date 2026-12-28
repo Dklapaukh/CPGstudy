@@ -450,17 +450,14 @@ async function saveRunForMenteeFrom(button, scenario, run, mentee) {
   // One chosen on the Scenarios screen stays for the next run (CS-H).
   if (state.runFor?.scenarioHash !== SCENARIOS_HASH) state.runFor = null;
   state.scenarioSavedForSelf = false; // the run is the mentee's, so not logged in these Skills
-  const score = scoreOf(run.ratings);
   // The run goes on the pair's Timeline too (MS-AD); the run itself is saved either way.
-  const onTimeline = await addRunToTimeline(mentee, runTimelineText(scenario.title, score)).then(
+  const onTimeline = await addRunToTimeline(mentee, runTimelineText(scenario.title)).then(
     () => ' Added to your Timeline together.',
     () => ' It could not be added to your Timeline.',
   );
   showRunSaved(
     scenario.id,
-    `Run saved to ${name}.` +
-      (score === null ? '' : ` Score ${score}%.`) +
-      onTimeline +
+    `Run saved to ${name}.${onTimeline}` +
       ' It shows on their phone at its next sync; ticked guidelines are not added to their Learn next.',
   );
 }
