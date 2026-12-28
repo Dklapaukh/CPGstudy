@@ -30,13 +30,19 @@ import {
 } from './views/detailView.js';
 import { renderQueueScreen, refreshQueueViews } from './views/queueView.js';
 import { renderActivities } from './views/activitiesView.js';
-import { renderSkills, renderSkillForm, dropShownMessage } from './views/skillsView.js';
+import { renderSkills, dropShownMessage } from './views/skillsView.js';
 import { skillsPageOf, isSkillsShowing } from './views/skillsHomeView.js';
 import { startDraft, forgetEmptiedPatients } from './skillsLogState.js';
 import { keepDrafts, restoreDrafts } from './keptDrafts.js';
 import { keepRounds, restoreRounds } from './keptRounds.js';
 import { askToKeepStorage, keepOnPhone, keptObject } from './phoneStorage.js';
-import { syncSkillChecks, openDebriefScreen, openEntrySaved } from './skillsEvents.js';
+import {
+  syncSkillChecks,
+  openDebriefScreen,
+  openEntrySaved,
+  openEntryScreen,
+  openSkillForm,
+} from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
 import { checkNoticePhone, leaveNoticePhone } from './noticeState.js';
@@ -50,6 +56,7 @@ import { renderDrawUpScreen } from './views/drawUpView.js';
 import { renderSettingsScreen } from './views/settingsView.js';
 import { sheetMove, drawWithSlide } from './views/sheetSlide.js';
 import { keepScreenUnder, takeSlidAway, tidyAfterDrag } from './views/sheetDrag.js';
+import { isShortcut, openShortcut } from './appShortcuts.js';
 import { holdsForm, isBackOnForm, noteFormPlace } from './leaveForm.js';
 import { refreshTabBar } from './views/tabBar.js';
 import { loadMentorsOnce } from './mentorEvents.js';
@@ -83,6 +90,7 @@ import {
   SKILLS_HASH,
   SKILL_LOG_HASH,
   SKILL_SAVED_HASH,
+  SKILL_ENTRY_HASH,
   SKILLS_DEBRIEF_HASH,
   TAB,
   DEMO_TRACKER_LABEL,
@@ -253,6 +261,10 @@ export function route() {
   if (state.screen !== SCREEN.TRACKER) return;
   const address = location.hash.slice(1);
   if (isBackOnForm()) return;
+  if (isShortcut(address)) {
+    openShortcut(address); // from the app's icon (feature 54)
+    return;
+  }
   const move = sheetMove(shownAddress, address);
   if (move === 'down' && holdsForm()) return; // Back on an entry with something in it asks (SK-CJ)
   shownAddress = address;
@@ -306,9 +318,12 @@ function drawScreen() {
   } else if (id === SKILL_LOG_HASH) {
     // A form opened by its address alone (a reload, a shared link) starts a new entry.
     if (!state.skillDraft) startDraft();
-    renderSkillForm();
+    openSkillForm();
   } else if (id === SKILL_SAVED_HASH) {
     openEntrySaved(); // "Entry saved", in the form's place (SK-BV)
+  } else if (id.startsWith(`${SKILL_ENTRY_HASH}/`)) {
+    openEntryScreen(id); // a saved entry to read, once it is locked (feature 51)
+    window.scrollTo(0, 0);
   } else if (id === QUEUE_HASH) {
     renderQueueScreen();
   } else if (id === QUIZ_HASH) {

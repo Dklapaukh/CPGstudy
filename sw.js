@@ -6,7 +6,9 @@
  *    the background, checked file by file against the fingerprints in version.json, and used the
  *    next time a page opens, or when the person taps "Update now". "Different", not "newer", so
  *    going back to an earlier build reaches phones too.
- * 2. The Guideline of the day reminder (feature 33, GD-C): shows it and opens the app on a tap.
+ * 2. Notifications: the Guideline of the day reminder (feature 33, GD-C), and those about jobs and
+ *    debriefs (feature 41). Shows them and opens the app on a tap; a job can be accepted on the
+ *    notification itself, which is noted here for the app to add (NT-G, src/acceptedJobs.js).
  * Pages outside the set (manager.html, editor.html) always come from the internet.
  * Depends on version.json as scripts/build-site.js publishes it; without a build number there (the
  * files served straight from the repository) nothing is kept and everything comes from the internet.
@@ -35,6 +37,11 @@ const REMINDER = {
 };
 // Jobs and debriefs (feature 41): their asks are all on the Skills home.
 const NOTICE_ADDRESS = './#skills';
+// The button that accepts a job without opening the app (NT-G). iPhones show no buttons.
+const ACCEPT_ACTION = 'accept-job';
+const ACCEPT_BUTTON = { action: ACCEPT_ACTION, title: 'Add to my log' };
+// What an open app is told, to add it at once (src/acceptedJobs.js).
+const ACCEPTED_MESSAGE = 'job-accepted';
 // But for a shift colour to confirm, on the manager page (SK-CL).
 const MANAGER_ADDRESS = './manager.html#shifts';
 
@@ -253,7 +260,8 @@ function pushWords(event) {
     // Each about a job shows on its own; a push with no words is the guideline reminder.
     if (sent.title) {
       const address = sent.page === 'manager' ? MANAGER_ADDRESS : NOTICE_ADDRESS;
-      return { title: sent.title, body: sent.body || '', address };
+      const { job, supervising } = sent;
+      return { title: sent.title, body: sent.body || '', address, job, supervising };
     }
     return REMINDER;
   } catch {
@@ -262,22 +270,37 @@ function pushWords(event) {
 }
 
 self.addEventListener('push', (event) => {
-  const { title, body, tag, address } = pushWords(event);
+  const { title, body, tag, address, job, supervising } = pushWords(event);
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       ...(tag ? { tag } : {}),
-      data: { address },
+      ...(job ? { actions: [ACCEPT_BUTTON] } : {}),
+      data: { address, ...(job ? { job, isToldSupervising: supervising === true } : {}) },
       icon: 'icons/icon-192.png',
       badge: 'icons/badge-96.png',
     }),
   );
 });
 
+const openWindows = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+
+/**
+ * Notes that a job was accepted on its notification. Only the app can add it to the log, as only it is
+ * signed in: at once when it is open, otherwise the next time it opens (src/acceptedJobs.js).
+ */
+async function acceptJob({ job, isToldSupervising }) {
+  const accepted = await caches.open(`cpg-accepted ${scope()}`);
+  const note = JSON.stringify({ job, isToldSupervising, at: Date.now() });
+  await accepted.put(addressOf(`accepted-${encodeURIComponent(job)}`), new Response(note));
+  const windows = await openWindows();
+  windows.forEach((client) => client.postMessage(ACCEPTED_MESSAGE));
+}
+
 /** Focuses an open copy of the app on `page` (its address in the app), or opens one. */
 async function openApp(page) {
   const address = new URL(page, self.registration.scope).href;
-  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const windows = await openWindows();
   const open = windows.find((client) => client.url.startsWith(self.registration.scope));
   if (!open) return self.clients.openWindow(address);
   await open.focus();
@@ -286,8 +309,11 @@ async function openApp(page) {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const { address } = event.notification.data || {};
-  event.waitUntil(openApp(address || REMINDER_ADDRESS));
+  const { address, ...data } = event.notification.data || {};
+  const open = () => openApp(address || REMINDER_ADDRESS);
+  const isAccepting = event.action === ACCEPT_ACTION && data.job;
+  // A phone too full to note it opens the app instead, where the job is still asked about.
+  event.waitUntil(isAccepting ? acceptJob(data).catch(open) : open());
 });
 
 self.cpgWorker = { handlesAddress, answerPage, answerFile, refresh };

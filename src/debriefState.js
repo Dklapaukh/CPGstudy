@@ -47,14 +47,17 @@ import {
   entryFromDebrief,
   debriefEntryNote,
   debriefEntryWrites,
-  privateNotesIn,
-  withPrivateNotes,
+  ownPartOf,
+  newOwnPart,
+  withOwnPart,
   entriesNeedingPatient,
   debriefFormFields,
   noteBoxes,
   parseDebriefAddress,
 } from './debriefLog.js';
 import { debriefHeadings, DEBRIEF_TEMPLATE } from './mentoring/items.js';
+import { serverNow } from './clock.js';
+import { lockStage, LOCK_STAGE } from './entryLock.js';
 import { keepOnPhone, keptObject } from './phoneStorage.js';
 import { ENTRY_TYPE, MESSAGES, LATE_DEBRIEFS_KEY } from './constants.js';
 
@@ -116,7 +119,9 @@ export async function openDebrief(address, isWanted = () => true) {
   if (!side || !link) return DEBRIEF_MESSAGES.NOT_LINKED;
   const item = itemId ? items.find((candidate) => candidate.id === itemId) : null;
   if (itemId && !item) return DEBRIEF_MESSAGES.GONE;
-  startDebriefDraft({ item, pair, side, otherName: link.name || UNNAMED, items });
+  const otherName = link.name || UNNAMED;
+  if (item) keepDebriefEntry(item, otherName);
+  startDebriefDraft({ item, pair, side, otherName, items });
   return '';
 }
 
@@ -156,7 +161,8 @@ function startDebriefDraft({ item, pair, side, otherName, items }) {
     learnGuidelines: [...fields.learn],
     savedLearn: [...fields.learn],
     lesson: fields.lesson,
-    privateNotes: privateNotesIn(state.entries[debriefEntryId(item.id)]?.n),
+    savedAt: fields.savedAt,
+    ...ownPartOf(state.entries[debriefEntryId(item.id)]?.n),
     quotes: fields.quotes,
     quotesOpen: fields.quotes.length > 0,
     notes: fields.extraNotes,
@@ -224,7 +230,8 @@ function draftBody(draft) {
   const debrief = draft.debrief;
   const learnGuidelines = savedLearnIds(draft);
   draft.guidelines = savedGuidelines(draft);
-  const record = syncedRecord({ ...draft, skills: countedSkills(draft), learnGuidelines });
+  const savedAt = debrief.item ? draft.savedAt : serverNow();
+  const record = syncedRecord({ ...draft, savedAt, skills: countedSkills(draft), learnGuidelines });
   const log = debriefLog(record, { writerSide: debrief.side, skills: draft.skills });
   const body = debriefBody(log, draft.debriefNotes);
   const changed = !debrief.item || bodiesDiffer(debrief.item.body, body);
@@ -241,10 +248,10 @@ export function debriefTooLong(draft) {
     JSON.stringify(entryFromDebrief(item, person, draft.debrief.otherName));
   const lengths = [mentorId, menteeId].map(
     (person) =>
-      withPrivateNotes(
-        entryOf(person),
-        person === state.trackerKey ? draft.privateNotes.trim() : '',
-      ).length,
+      withOwnPart(entryOf(person), {
+        addedAt: serverNow(),
+        privateNotes: person === state.trackerKey ? draft.privateNotes.trim() : '',
+      }).length,
   );
   return tooLongText(draft, Math.max(...lengths));
 }
@@ -298,7 +305,10 @@ export async function saveDebrief() {
     item = { ...item, body, done: isMentor, updated_by: me };
   }
   const entryId = debriefEntryId(item.id);
-  writeEntry(entryId, debriefEntryNote(item, me, debrief.otherName, draft.privateNotes.trim()));
+  const kept = state.entries[entryId]?.n;
+  const own = kept ? ownPartOf(kept) : newOwnPart(item, me, serverNow());
+  const privateNotes = draft.privateNotes.trim();
+  writeEntry(entryId, debriefEntryNote(item, me, debrief.otherName, { ...own, privateNotes }));
   savePatient(entryId, { ...draft.patient });
   await addToOthersLearn(draft, newLearnIds(draft));
   const missed = addNewToLearn(draft);
@@ -306,16 +316,23 @@ export async function saveDebrief() {
   return { entryId, missed };
 }
 
-/** Deletes the open debrief for both people, and this person's entry made from it. */
-export async function deleteDebrief() {
-  const draft = state.skillDraft;
-  const item = draft && draft.debrief && draft.debrief.item;
-  if (!item) return;
-  await changeRows(itemAddress(item.id), 'DELETE', undefined, false, state.trackerKey);
-  const entryId = debriefEntryId(item.id);
+/** Deletes debrief `itemId` for both people, and this person's entry made from it. */
+export async function deleteDebrief(itemId) {
+  await changeRows(itemAddress(itemId), 'DELETE', undefined, false, state.trackerKey);
+  const entryId = debriefEntryId(itemId);
   writeEntry(entryId, '');
   savePatient(entryId, null);
-  if (state.skillDraft === draft) state.skillDraft = null;
+  const { skillDraft } = state;
+  if (skillDraft && skillDraft.debrief?.item?.id === itemId) state.skillDraft = null;
+}
+
+/** Puts a debrief the log has not read yet in it, to be read there; one with notes only never is. */
+function keepDebriefEntry(item, otherName) {
+  const entryId = debriefEntryId(item.id);
+  if (state.entries[entryId]?.n) return;
+  const own = newOwnPart(item, state.trackerKey, serverNow());
+  const note = debriefEntryNote(item, state.trackerKey, otherName, own);
+  if (note) writeEntry(entryId, note);
 }
 
 /* ---------- Keeping the log in step with the debriefs ---------- */
@@ -368,6 +385,7 @@ export async function syncDebriefs(redraw, isNow = false) {
     me,
     pairKeys,
     names,
+    now: serverNow(),
   });
   const arriving = new Set(writes.map(({ entryId }) => entryId));
   const late = kept
@@ -437,9 +455,13 @@ export function debriefPartnerName(entry) {
   return (state.debriefNames || {})[other] || '';
 }
 
-/** The debrief entries waiting for this person's patient details (SK-AK). */
+/** The debrief entries waiting for this person's patient details (SK-AK), while they can be added. */
 export const debriefsNeedingPatient = () =>
-  state.isAccount ? entriesNeedingPatient(logEntries(), state.trackerKey, patientOf) : [];
+  state.isAccount
+    ? entriesNeedingPatient(logEntries(), state.trackerKey, patientOf).filter(
+        (entry) => lockStage(entry) !== LOCK_STAGE.LOCKED,
+      )
+    : [];
 
 /** "Not needed" on the Skills home's ask: an empty patient, so it is not asked again. */
 export const skipDebriefPatient = (entryId) => savePatient(entryId, emptyPatient());

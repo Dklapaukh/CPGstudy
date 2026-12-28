@@ -241,6 +241,25 @@ test('a save with no signal keeps what was typed; the next try works and Back is
   assert.ok(!(history.state && history.state.layer), 'no step is left behind');
 });
 
+test('an NHI number is never sent to the space; the form stays to take it out (NH-A)', async () => {
+  const before = stored.length;
+  await typeInForm('Talk about ZZZ0016');
+  submit($('form[data-form="discuss"]'));
+  await sleep(40);
+  assert.match($('.ask-first').textContent, /looks like an NHI number/);
+  assert.equal($('.ask-first').querySelectorAll('button').length, 1, 'no "Save anyway"');
+  click($('.ask-first button'));
+  await sleep(60);
+  assert.equal(stored.length, before, 'nothing was sent');
+  const box = $('form[data-form="discuss"] [name="text"]');
+  assert.equal(box.value, 'Talk about ZZZ0016');
+  box.value = 'Talk about the job';
+  box.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  submit($('form[data-form="discuss"]'));
+  await sleep(80);
+  assert.equal(stored.length, before + 1, 'saved once it is out');
+});
+
 test('the report link names the section, never the pair (MS-AI)', async () => {
   const { reportContext } = await import('../src/report.js');
   await go('#mentoring/goals');

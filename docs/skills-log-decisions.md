@@ -91,7 +91,7 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-AC (owner, 17 Dec 2026, "yep"): case-mix gaps, called "Not met yet", met meaning a Job or
   Scenario entry linked the guideline (Claude: manikin practice is not meeting a case).
 - SK-AD (owner, 17 Dec 2026, "yep"): Repeat last (in place of job templates) and the
-  identifying-text check, which asks rather than blocks.
+  identifying-text check, which asks rather than blocks. An NHI number is now stopped (NH-A, `docs/nhi-block.md`).
 - SK-AE (owner, 17 Dec 2026): mentor confirmation "can work into the mentoring tab": a
   `skill_check` kind (the owner approved adding it to the live table, applied 17 Dec 2026), only
   what the mentee sends, confirmed by the mentor only.
@@ -447,3 +447,29 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-CP (owner, 26 Dec 2026): make the private notes "look different somehow so it's more obvious"; from three pictures, "A": inside Notes, an
   orange box with a dashed edge and a padlock. Not: its own section below Notes (B), or a dark box (C). The button has the padlock too,
   and a button left over on its own row fills the row "so it looks balanced".
+- SK-CQ (owner, 27 Dec 2026; feature 51): an entry locks 24 hours after it is first saved, then is only read or deleted. Chosen from
+  pictures: "A. A summary page", laid out as "Entry saved". Entries from before lock "Everyone at once", 24 hours after the release. A
+  form on the screen when its entry locks can be saved once, up to an hour late; changes put away as a draft can't, but their text is
+  shown to copy. A mentor may still confirm what was asked before the lock; asking ends with it (this replaces "a mentor's confirmation
+  can't be added", 26 Dec). A shared job: "Shouldn't they lock at the same time?", so it locks for everyone 24 hours after whoever logged
+  it first saved it (replaces each copy's own clock, plan 8.10); someone adding it later corrects their copy once, as they add it, for
+  themselves only. A debrief's shared part locks the same way. Your own part (patient details, private notes) of someone else's job or
+  debrief stays open for 24 hours from when it reached your log. Claude: the database refuses a late change too, but takes one
+  made in time and sent late; a "they weren't there" that comes after the lock is only news, with OK.
+- SK-CR (owner, 27 Dec 2026; feature 54): "I want a button that opens the log a job form and/ or one for the add a debrief form so the
+  process can be done as easily as possible after a job. Im accepting it may not be possible with a web app". A web app can't have a
+  Home Screen widget, but on Android its icon can have shortcuts, each of which can be dragged out as an icon of its own; an iPhone has
+  neither. Claude: Log a job carries on with an unfinished entry, as + Log does; Add a debrief goes straight to the form with one person
+  linked, and stops at Debriefs with several, so a debrief never goes to the wrong person.
+- SK-CS (owner, 27 Dec 2026): "two views for the all entries section": "chronological order as it is now but can we add line breaks between
+  days", and "a calendar view split by month". From pictures, "A: a heading for each day", with the date dropped from each row (not a gap
+  only), and "A: one month at a time", with arrows and the tapped day's entries under it (not every month in one scroll). Claude: dots are
+  one colour, as types are never told apart by colour alone (SK-J); a search or a type takes the calendar back to the newest
+  entry found; the view chosen lasts until the app is closed, as the filter does.
+- SK-CT (owner, 27 Dec 2026; feature 55): "add the option to accept a job entry without reading it (most of the time one person will do it for
+  both while they're together)". Adds to "Kim accepts first" and SK-BT: checking first is now a choice, and adding still confirms what they
+  supervised, which the card names. Claude: Check and add stays beside it; an unfinished entry in the form is left alone.
+- SK-CU (owner, 28 Dec 2026; feature 51): "a way to differentiate locked and unlocked jobs in skills home/ all entries". From pictures,
+  "C. Both": an unlocked entry says until when it can be changed, a locked one has a grey padlock
+  (not only one of the two), at first by its arrow, then: "replace the tick on the left with the padlock". Its title still names its type.
+  Claude: where only your own part is still open, the padlock and "Your own part can be changed until" both show.

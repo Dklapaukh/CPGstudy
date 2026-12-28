@@ -3,6 +3,26 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+## Release 2026-12-28 (entries lock after 24 hours, no NHI numbers, one-tap accept, All entries' views, debrief questions)
+
+- 2026-12-28: Editors can change the default debrief questions on the editor page; pairs with their own structure keep it (feature 56,
+  MS-AO, `docs/editor.md`).
+- 2026-12-28: Skills home and All entries show which entries are locked: a padlock in place of the tick, or until when one can be changed (SK-CU).
+- 2026-12-27: A job shared with you can be added in one tap, on Skills or on an Android notification without opening the app (feature 55,
+  SK-CT, NT-G, `docs/notifications.md`). Needs a database change and the `job-notices` sender deployed again.
+- 2026-12-27: Skill tracker, All entries: a List with a heading for each day, or a Calendar of one month whose days open below it
+  (SK-CS, `docs/skills-log.md`).
+- 2026-12-27: Log a job and Add a debrief open from the app's icon on Android; mentors get a set-up card; Our debrief structure is a card,
+  and Mentoring's plain-text controls and Download my data are outlined buttons (feature 54, SK-CR, MS-AN).
+- 2026-12-27: An NHI number typed in any note stops the save until it is taken out, and is never kept in a half-written form; the
+  database refuses them too (feature 53, NH-A to NH-F, `docs/nhi-block.md`). Needs a database change.
+- 2026-12-27: The owner's weekly private backup of the database, locked with a passphrase, and putting one back (feature 52, BK-A to BK-D).
+  Security notes: two-factor sign-in is on for Resend.
+- 2026-12-27: Skills log: an entry locks 24 hours after it is first saved, then is only read or deleted; a shared job or debrief locks
+  for everyone at once, your own patient details and private notes a day after it reached you (feature 51, SK-CQ). Needs a database change.
+
 ## 2026-12-27 (straight to `main`: the privacy page only, with the owner's yes)
 
 - 2026-12-27: Privacy page: the owner's weekly private copy of the database, locked with a passphrase and kept 8 weeks (BK-A, BK-B).

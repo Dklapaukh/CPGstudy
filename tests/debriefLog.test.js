@@ -204,7 +204,7 @@ test('private notes stay in their writer’s own entry, never in the debrief (SK
   assert.equal(syncedRecord(written).privateNotes, 'just for me');
   assert.doesNotMatch(JSON.stringify(debriefBody(log, [])), /just for me/);
   const entryId = debriefEntryId(ITEM_ID);
-  const note = debriefEntryNote(debriefItem(), MENTEE, '', 'p'.repeat(1000));
+  const note = debriefEntryNote(debriefItem(), MENTEE, '', { privateNotes: 'p'.repeat(1000) });
   const args = {
     entries: { [entryId]: { s: 'i', n: note, t: 1 } },
     me: MENTEE,

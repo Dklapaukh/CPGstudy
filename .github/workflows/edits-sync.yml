@@ -2,7 +2,8 @@
 # Runs scripts/sync-edits.js, which reads the editors' edits (Supabase's edits table since the
 # switch-over, 5 Dec 2026) and writes
 # content/card-edits.yaml, content/card-edits.js, the two content/scenario-edits files, the two
-# content/scenario-set-edits files (benchmark sets), content/scenario-reviews.yaml (editors' grades
+# content/scenario-set-edits files (benchmark sets), the two content/debrief-question-edits files
+# (the default debrief questions), content/scenario-reviews.yaml (editors' grades
 # of scenarios) and the two content/related-reviewed files (reviewed related lists, feature 35). When they changed, it runs `npm run check`
 # and pushes them straight to main, then starts `checks`, which publishes them a few minutes later. Edits were
 # already checked by an editor on the editor page, so no pull request is opened. The owner is told
@@ -33,6 +34,7 @@ jobs:
           npx prettier --write content/card-edits.yaml content/card-edits.js \
             content/scenario-edits.yaml content/scenario-edits.js content/scenario-reviews.yaml \
             content/scenario-set-edits.yaml content/scenario-set-edits.js \
+            content/debrief-question-edits.yaml content/debrief-question-edits.js \
             content/related-reviewed.yaml content/related-reviewed.js
       - name: Publish them if they changed
         run: |
@@ -43,12 +45,13 @@ jobs:
           npm run check
           # Reviews are left out: learners do not see them.
           git diff --unified=0 -- content/card-edits.yaml content/scenario-edits.yaml \
-            content/scenario-set-edits.yaml > "$RUNNER_TEMP/changes.diff"
+            content/scenario-set-edits.yaml content/debrief-question-edits.yaml > "$RUNNER_TEMP/changes.diff"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content/card-edits.yaml content/card-edits.js content/scenario-edits.yaml \
             content/scenario-edits.js content/scenario-reviews.yaml content/scenario-set-edits.yaml \
-            content/scenario-set-edits.js content/related-reviewed.yaml content/related-reviewed.js
+            content/scenario-set-edits.js content/debrief-question-edits.yaml \
+            content/debrief-question-edits.js content/related-reviewed.yaml content/related-reviewed.js
           git commit -m "Quiz question and scenario edits and reviews from the editor page"
           git push origin HEAD:main
           gh workflow run checks.yml --ref main

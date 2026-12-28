@@ -28,6 +28,7 @@ const job = (attempts = 1) => ({
   v: 1,
   type: 'job',
   at: AT,
+  savedAt: Date.now(), // still open to change (feature 51)
   crew: 'oncare',
   people: [{ ...DANA, first: true }],
   skills: [

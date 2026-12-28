@@ -18,6 +18,11 @@ import {
   readableDate,
   todayDate,
   DEBRIEF_TEMPLATE,
+  STANDARD_DEBRIEF_QUESTIONS,
+  DEBRIEF_QUESTIONS_EDIT_ID,
+  debriefQuestionsEdit,
+  cleanDebriefQuestionsEdit,
+  defaultDebriefQuestions,
   FORM_PROBLEMS,
   MAX_TEXT_LENGTH,
   structureSteps,
@@ -114,6 +119,21 @@ test('each kind of item keeps its own fields, trimmed, and says what is missing'
     FORM_PROBLEMS.ADDRESS,
   );
   assert.equal(itemBody('nonsense', {}).problem, FORM_PROBLEMS.TEXT_NEEDED);
+});
+
+test('editors’ default debrief questions replace the standard ones; a bad edit does nothing (MS-AO)', () => {
+  const kind = DEBRIEF_QUESTIONS_EDIT_ID;
+  const { edit } = debriefQuestionsEdit([' Plan ', '', 'Do', 'Do']);
+  assert.deepEqual(edit, { kind, headings: ['Plan', 'Do'] });
+  assert.deepEqual(defaultDebriefQuestions(edit), ['Plan', 'Do']);
+  assert.equal(debriefQuestionsEdit([...STANDARD_DEBRIEF_QUESTIONS]).edit, null, 'no change');
+  assert.equal(debriefQuestionsEdit([' ']).problem, FORM_PROBLEMS.NO_HEADINGS);
+  assert.equal(debriefQuestionsEdit(['x'.repeat(121)]).problem, FORM_PROBLEMS.TITLE_TOO_LONG);
+  const bad = [undefined, null, {}, { kind, headings: 'Plan' }, { kind, headings: [1, null] }];
+  bad.forEach((wrong) => {
+    assert.equal(cleanDebriefQuestionsEdit(wrong), null);
+    assert.deepEqual(defaultDebriefQuestions(wrong), STANDARD_DEBRIEF_QUESTIONS);
+  });
 });
 
 test('debrief headings are the pair’s or the template', () => {
@@ -379,6 +399,35 @@ test('page: a mentor sees the mentee by name, the sections and the progress card
   assert.match(read.path, new RegExp(`mentor_id=eq.${ME}&mentee_id=eq.${MENTEE}`));
 });
 
+test('page: a mentor’s new space offers two things to set up, or to skip (MS-AN)', async () => {
+  const words = () => $('.ms-set-up')?.textContent || '';
+  assert.match(words(), /Choose your debrief structure[\s\S]*Add a structure you use/);
+  click($('.ms-set-up [data-section="debriefs"]'));
+  const form = $('form[data-form="debrief_headings"]');
+  assert.equal(form.querySelector('[name="heading-0"]').value, DEBRIEF_TEMPLATE[0]);
+  form.querySelector('[name="heading-0"]').value = 'The story';
+  submit(form);
+  await sleep(30);
+  assert.equal($('form[data-form="debrief_headings"]'), null, 'the form closes once saved');
+  const card = $('.ms-open-card[data-kind="debrief_headings"]');
+  assert.match(card.textContent, /Our debrief structure[\s\S]*The story[\s\S]*Change/);
+  click(card);
+  assert.ok($('form[data-form="debrief_headings"]'), 'the whole card opens the form');
+  click($('[data-action="cancel-add"]'));
+  click($('.ms-tab[data-section="overview"]'));
+  assert.match(words(), /Done ✓/, 'what is done is ticked');
+  click($('.ms-set-up [data-section="structure"]'));
+  assert.ok($('[data-action="add"][data-kind="structure"]'), 'the other row opens Structure');
+  click($('.ms-tab[data-section="overview"]'));
+  click($('[data-action="skip-set-up"]'));
+  assert.equal($('.ms-set-up'), null);
+  const { s: entries } = JSON.parse(dom.window.localStorage.getItem(STORAGE_KEY));
+  assert.match(JSON.stringify(entries), /mentoringSetUpSkipped/, 'kept with the account');
+  stored.length = 0; // the tests below start from an empty space
+  doc.dispatchEvent(new dom.window.Event('visibilitychange'));
+  await sleep(40);
+});
+
 test('page: a goal is added, checked in on, achieved and deleted', async () => {
   click($('[data-section="goals"]'));
   click($('[data-action="add"]'));
@@ -475,6 +524,7 @@ test('page: a debrief is written on the skills log form; the mentor confirms the
       guidelines: [first.id],
       log: {
         at: 1797471000000,
+        savedAt: Date.now(),
         onCare: 'mentee',
         roles: { mentee: 'graduate' },
         skills: [

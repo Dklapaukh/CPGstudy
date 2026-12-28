@@ -3,7 +3,8 @@
  * (the readable record, one entry per edited question) and content/card-edits.js (what the app
  * loads), and the scenario edits (changed, new and deleted scenarios) into
  * content/scenario-edits.yaml and content/scenario-edits.js, the benchmark sets edit into
- * content/scenario-set-edits.yaml and .js (src/scenarioSets.js), and the editors' reviews of scenarios
+ * content/scenario-set-edits.yaml and .js (src/scenarioSets.js), the default debrief questions into
+ * content/debrief-question-edits.yaml and .js (src/mentoring/items.js), and the editors' reviews of scenarios
  * into content/scenario-reviews.yaml (read before writing new scenarios), and the reviewed
  * related-guideline lists (feature 35) into content/related-reviewed.yaml (every review, the readable
  * record) and content/related-reviewed.js (the agreed lists whose quoted words are all still in
@@ -11,7 +12,7 @@
  * kept outside the app (AJ-L), so none are copied. Run every morning by .github/workflows/edits-sync.yml, or by hand with
  * `node scripts/sync-edits.js`. Prints how many edits need an editor's review after a guideline
  * update (the editor page lists them).
- * Depends on src/questionEdits.js, src/scenarioEdits.js, src/scenarioSets.js,
+ * Depends on src/questionEdits.js, src/scenarioEdits.js, src/scenarioSets.js, src/mentoring/items.js,
  * src/scenarioReviews.js, src/scenarioComments.js, src/guidelines.js, src/relatedLists.js,
  * src/editor/relatedReview.js, src/editor/questions.js, scripts/relatedCheck.js, content/scenarios.js,
  * content/related-drafts/drafts.js, content/related-drafts/approved.js,
@@ -31,6 +32,7 @@ import {
   scenarioEditDeleted,
 } from '../src/scenarioEdits.js';
 import { SCENARIO_SETS_EDIT_ID, cleanSetsEdit } from '../src/scenarioSets.js';
+import { DEBRIEF_QUESTIONS_EDIT_ID, cleanDebriefQuestionsEdit } from '../src/mentoring/items.js';
 import { isReviewEditId, cleanReview, reviewReport } from '../src/scenarioReviews.js';
 import { allComments, partName } from '../src/scenarioComments.js';
 import { guidelineById } from '../src/guidelines.js';
@@ -132,6 +134,11 @@ const FILES = {
     exported: 'scenarioSetEdits',
     header: `Editors' changes to the benchmark sets, by edit id (src/scenarioSets.js). Written by\n${WRITTEN_BY}`,
   },
+  debriefQuestions: {
+    name: 'debrief-question-edits',
+    exported: 'debriefQuestionEdits',
+    header: `Editors' change to the default debrief questions, by edit id (src/mentoring/items.js). Written by\n${WRITTEN_BY}`,
+  },
 };
 
 /**
@@ -143,6 +150,12 @@ export function cleanSetEdits(edits, scenarioEditsById) {
   const ids = new Set([...scenarios.map((scenario) => scenario.id), ...added]);
   const clean = cleanSetsEdit(edits[SCENARIO_SETS_EDIT_ID], (id) => ids.has(id));
   return clean ? { [SCENARIO_SETS_EDIT_ID]: clean } : {};
+}
+
+/** The default debrief questions edit (MS-AO) by its id, checked; {} when there is none. */
+export function cleanDebriefQuestions(edits) {
+  const clean = cleanDebriefQuestionsEdit(edits[DEBRIEF_QUESTIONS_EDIT_ID]);
+  return clean ? { [DEBRIEF_QUESTIONS_EDIT_ID]: clean } : {};
 }
 
 /** The reviews among the edits, each checked, oldest first; bad ones are dropped. */
@@ -340,13 +353,14 @@ function editsToReview(edits, scenarioEditsById) {
   ];
 }
 
-/** Writes the question, scenario and benchmark set edits; returns the question and scenario edits, cleaned. */
+/** Writes the question, scenario, benchmark set and debrief question edits; returns the question and scenario edits, cleaned. */
 function writeAllEdits(sheetEdits) {
   const edits = cleanEdits(sheetEdits);
   const scenarioEditsById = cleanScenarioEdits(sheetEdits);
   writeEdits(FILES.cards, edits);
   writeEdits(FILES.scenarios, scenarioEditsById);
   writeEdits(FILES.sets, cleanSetEdits(sheetEdits, scenarioEditsById));
+  writeEdits(FILES.debriefQuestions, cleanDebriefQuestions(sheetEdits));
   return { edits, scenarioEditsById };
 }
 

@@ -107,7 +107,11 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 48   | A box counts down its last 100 characters; a guideline comment stops at the room left in the notes | `list-and-settings` (TL-A, TL-B) | Live |
 | 49   | A more compact Settings: one screen, four rows that open their own, and a switch for each kind of notification | `list-and-settings` (SR-L), `notifications` (NT-D) | Live |
 | 50   | The log form: clearer sections that fold, pulled down with a finger, and a question before leaving an unfinished entry | `skills-log` (SK-CJ) | Live |
-| 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | plan 8.10 | Not built |
+| 51   | A skills log entry locks 24 hours after it is first saved: then only read or deleted | `docs/skills-log.md` | Live |
+| 52   | The owner's weekly private backup of the database, and putting one back | `backups` | In use: the owner's first copy is made (27 Dec 2026) |
+| 53   | No NHI numbers: text with one is never saved or sent, and the database refuses it | `nhi-block` | Live |
+| 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | Live |
+| 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | Live |
 
 ### 8.2 Decisions
 
@@ -157,22 +161,30 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Later, no answer needed yet: a better layout for Download my data.
+Later, no answer needed yet:
+
+- A better layout for Download my data.
+- The order of the Mentoring cards, from what is used most (owner, 27 Dec 2026: "will there be some way to record most used features to
+  influence layout later?"). Cards each person can move were turned down. What people add (goals, debriefs, structures) can
+  already be counted from the database, as totals with no names. Which screens they open is not recorded: that would need a small daily count
+  per screen, a line on the privacy page and the owner's yes.
 
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 78.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 85.
 
 **Due now**
 
-- **74.** The employer's agreement on patient details (8.9): ask your manager or privacy officer, in writing, whether staff may
-    log jobs in the app (no names or NHI numbers; age band, sex and complaint stay on the phone). Tell Claude what they say.
-- **75.** A data leak plan (8.9): who you tell, how and how fast if data gets out. Say "write the data leak plan" in a new chat and
-    Claude drafts one page for you to check.
+- **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
+    (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
+    private project for now (owner, 27 Dec 2026).
 
 **Your checks on the live app**
 
+- **84.** Debrief questions (feature 56), on the live editor page, https://uptoscratch.org.nz/editor.html, signed in as usual. (a) Open "Debrief
+    questions", tap Change, change a line, Save: the list shows it, with "Not in the app yet". The app has it the next morning: Skills › + Log a job ›
+    + Debrief. (b) Or tap "Back to the standard questions" to leave them as they are. Changes here are real: every debrief starts with them.
 - **62.** The checks left (T5, T7 to T9: items 36, 39, 40, 46, 57) are done after the release with a small group
     (owner, 24 Dec 2026), on the live app at https://uptoscratch.org.nz. Use made-up jobs.
     Send Claude the notes.
@@ -309,7 +321,6 @@ screens once chosen (8.3). No moving part in regular lists (DD-P).
 Done and released; the record (reviews R, tests T, findings F) is `docs/release-checks.md`. Still open:
 
 - The owner's tests with a small group (T5, T7 to T9): 8.4 item 62.
-- Database backups (F4): 8.9.
 - The rest of the code tidy-up (F28): 8.5 item 4.
 - Two small faults (T11): typing in Mentoring is lost if the sign-in itself ends; the second phone of a deleted account
   gives a misleading message for up to an hour.
@@ -332,9 +343,8 @@ Found in the live app; the fixes are built (SK-CL, SK-CN, SK-CO, NT-E, NT-F, SEC
 
 The owner's decisions (26 Dec 2026):
 
-- **Backups (F4):** none for now: "Let's keep the backup for when if the app gets big/ paid" (later the same day; replaces a private copy
-  before the next release). Until then nothing lost from the live database can be brought back. The free way worked out: a weekly copy, locked
-  with the owner's passphrase, in the test project's private storage. Never in GitHub or a chat.
+- **Backups (F4):** a weekly private copy on the owner's computer, locked with their passphrase (27 Dec 2026; replaces "none for now").
+  The owner practised a restore on the test database on 27 Dec 2026, and it came back the same. The first copy is made. `docs/backups.md`.
 - **The nine unreviewed scenarios:** "I have looked at them and they are fine. No label." Closes 8.4 item 8.
 - **Doses:** accuracy needs no review; "doses come from the guidelines".
 - **Finding people by shift colour:** the owner or a manager confirms someone's colour first (they get a notification); otherwise
@@ -346,25 +356,12 @@ Still open, each for a later chat unless it says otherwise:
 - No fault reporting: an error on someone's phone reaches nobody unless they say so.
 - No automatic code security scan: only `npm audit` (packages) and GitHub's secret scanning run.
 - The release and live database rules are only written in `CLAUDE.md`; nothing stops a push to `main` or a change to the live database.
-- The employer's agreement on patient details (8.4 item 74) and a data leak plan (item 75) are not done.
+- The employer's agreement on staff and patient details (8.4 item 74). The data breach plan is written and kept privately, not in the repo
+  (owner, 27 Dec 2026).
 
-### 8.10 Locking entries after 24 hours (feature 51; owner, 26 Dec 2026)
+### 8.10 Locking entries after 24 hours (feature 51; owner, 27 Dec 2026)
 
-Not built; next (the 8.9 fixes it builds on are live). "I think we'll need to lock entries after 24 hours and
-have a prompt somewhere to say that." The owner's choices:
-
-- The 24 hours start when the entry is **first saved** (not at the job's date and time).
-- A locked entry can only be read or **deleted**. So patient details, a mentor's confirmation and a linked job's change can't be
-  added to it after that (the owner was told this).
-- **Entries already saved lock too**, 24 hours after the update reaches people.
-- Suggested prompt: on "Entry saved" and the open entry, "You can change this until 10:20 am tomorrow"; then "Locked: entries can't be
-  changed after 24 hours".
-
-A shared job is one record everyone on it adds to "until the job is locked" (SK-CO, 8.9): each copy locks 24 hours after its own first save, so a late change
-may reach someone whose copy is already locked, and must then not be offered.
-
-To work out while building: an entry does not record when it was first saved; asks that can no longer be met (confirm, add patient
-details, "update yours?") must stop showing; a draft of changes still open when the entry locks; whether the database enforces it too.
+Live since 28 Dec 2026 (SK-CQ, SK-CU, `docs/skills-log.md`). Entries from before it lock at 5:30 pm on 29 Dec 2026 (`OLD_ENTRIES_LOCK_AT`).
 
 ## 10. Style guide: how all code is written
 
@@ -409,7 +406,7 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (26 Dec 2026).** Features 1 to 50 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
+**Now (28 Dec 2026).** Features 1 to 56 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
 
@@ -423,13 +420,15 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 26 Dec 2026, third release:** the compact Settings and the log form (features 49, 50; 8.8), and the fixes from the independent
   reviews with shared records and private notes (8.9). The live database has changes 2 to 4 of 26 Dec: the old text
   in 11 shared jobs is cleared ("They all will have been tests").
+- **Released 28 Dec 2026:** entries lock after 24 hours (51), the weekly backup (52), no NHI numbers (53), accepting a job in one tap (55), All
+  entries as a list or a calendar (SK-CS), and editors' default debrief questions (56). The live database has the three changes of 27 Dec and
+  the new `job-notices`; each change has its undo file in `supabase/changes/`.
 
 **Next, in order.**
 
 - The owner confirms each person's shift colour on the manager page.
-- Locking entries after 24 hours (feature 51, 8.10), in a new chat.
-- The release was a quiet one: only the regular user is told until database backups are sorted (GA-D; sign-up emails and
-  "Confirm email" are on since 27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
+- The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
+  and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 
 **Later, or waiting** (numbers kept).
 

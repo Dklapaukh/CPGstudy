@@ -257,6 +257,10 @@ create index if not exists push_notices_to on public.push_notices (to_id);
 alter table public.push_notices drop constraint if exists push_notices_kind_check;
 alter table public.push_notices add constraint push_notices_kind_check
   check (kind in ('job', 'simulation', 'declined', 'debrief', 'mentor_debrief', 'shift'));
+-- The shared job a 'job' or 'simulation' is about, so it can be accepted from the notification, and whether
+-- it says they supervised, which accepting confirms (NT-G, 27 Dec 2026).
+alter table public.push_notices add column if not exists job uuid;
+alter table public.push_notices add column if not exists supervising boolean not null default false;
 -- When each person's doings last put a notification in line, for the hourly limit (NT-F).
 create table if not exists private.notice_sends (
   sender uuid not null references public.profiles (id) on delete cascade,
@@ -361,9 +365,11 @@ create trigger make_profile after insert on auth.users
 /* ---------- Saving entries ---------- */
 
 -- A phone's clock may be a little fast: edit times more than 5 minutes ahead are cut back. An
--- edit older than the one saved is skipped, so the newest edit wins (as the old backend).
+-- edit older than the one saved is skipped, so the newest edit wins (as the old backend). A change to a
+-- skills-log entry after it locked leaves it as it was, dated just after the edit, so the phone that sent it
+-- reads it back (feature 51).
 create or replace function private.entries_newest_wins() returns trigger
-language plpgsql set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 begin
   new.t := least(new.t, (extract(epoch from now()) * 1000)::bigint + 5 * 60 * 1000);
   if tg_op = 'UPDATE' then
@@ -372,6 +378,11 @@ begin
     end if;
     if new.t < old.t then
       return null;
+    end if;
+    if old.id like 'skill-log-%' and private.is_late_change(old.n, new.n, new.t) then
+      new.s := old.s;
+      new.n := old.n;
+      new.t := new.t + 1;
     end if;
   end if;
   return new;
@@ -395,6 +406,42 @@ $$;
 create or replace function private.json_number(value jsonb) returns numeric
 language sql immutable set search_path = '' as $$
   select case when jsonb_typeof(value) = 'number' then value::numeric end;
+$$;
+
+/* ---------- Entries lock (feature 51, SK-CQ) ---------- */
+
+-- When a skills-log entry, shared job or debrief first saved at `saved_at` (milliseconds, as JSON) locks: 24 hours
+-- after, and everything from before feature 51 at one moment. The app keeps the same rule (src/entryLock.js,
+-- and OLD_ENTRIES_LOCK_AT in src/constants.js, which is set with it at the release).
+create or replace function private.entry_locks_at(saved_at jsonb) returns timestamptz
+language sql stable set search_path = '' as $$
+  select greatest(
+    to_timestamp(least(coalesce(private.json_number(saved_at), 0), 32503680000000) / 1000.0) + interval '24 hours',
+    timestamptz '2026-12-29T17:30:00+13:00' -- OLD_ENTRIES_LOCK_AT
+  );
+$$;
+
+-- True when an entry's change from `before` to `after`, made at `edited_at` (milliseconds), came too late: over an
+-- hour after it locked (a form still open then can be saved once), with 5 minutes for a phone's clock. Its owner's
+-- private notes have 24 hours from when someone else's job reached them (addedAt). Never too late: deleting it, and
+-- an entry the app makes from a mentoring debrief, which is locked where the debrief is kept; nor the log's settings.
+create or replace function private.is_late_change(before text, after text, edited_at bigint) returns boolean
+language plpgsql stable set search_path = '' as $$
+declare
+  old_entry jsonb := private.try_json(before);
+  new_entry jsonb := private.try_json(after);
+  locks timestamptz;
+begin
+  if after = '' or before = after or jsonb_typeof(old_entry) is distinct from 'object'
+    or old_entry ? 'debrief' or not old_entry ? 'skills' then
+    return false;
+  end if;
+  locks := private.entry_locks_at(old_entry -> 'savedAt');
+  if old_entry - 'privateNotes' = new_entry - 'privateNotes' then
+    locks := greatest(locks, private.entry_locks_at(old_entry -> 'addedAt'));
+  end if;
+  return to_timestamp(edited_at / 1000.0) > locks + interval '65 minutes';
+end;
 $$;
 
 -- A guideline quiz note's most recent score and its time (src/guidelineQuizState.js). Older
@@ -871,7 +918,7 @@ language sql immutable set search_path = '' as $$
   where f.key = any (fields) and case
     when f.key in ('doers', 'witnesses') then jsonb_typeof(f.value) = 'array'
       and not jsonb_path_exists(f.value, '$.** ? (@.type() == "string" || @.type() == "object")')
-    when f.key = 'at' then jsonb_typeof(f.value) = 'number'
+    when f.key in ('at', 'savedAt') then jsonb_typeof(f.value) = 'number'
     else jsonb_typeof(f.value) not in ('object', 'array') end;
 $$;
 
@@ -910,7 +957,7 @@ $$;
 create or replace function private.kept_part(job jsonb) returns jsonb
 language sql immutable set search_path = '' as $$
   select case when job is null or job -> 'shared' is distinct from '2' then private.job_facts(job) else
-    private.only_fields(job, '{shared,v,type,at,setting,notes,lesson}')
+    private.only_fields(job, '{shared,v,type,at,savedAt,setting,notes,lesson}')
     || jsonb_build_object(
       'people', private.only_fields_of_each(job -> 'people', '{id,name,from,first}'),
       'skills', private.only_fields_of_each(job -> 'skills',
@@ -946,6 +993,12 @@ drop trigger if exists trim_shared_job on public.shared_jobs;
 create trigger trim_shared_job before insert or update on public.shared_jobs
   for each row execute function private.trim_shared_job();
 
+-- True once a shared job is locked for everyone on it (feature 51): a later version is offered to nobody.
+create or replace function private.is_job_locked(job public.shared_jobs) returns boolean
+language sql stable set search_path = '' as $$
+  select now() >= private.entry_locks_at(job.body -> 'savedAt');
+$$;
+
 -- Offers your entry's Job to `person`, or brings the offer in line when it is saved again: a
 -- waiting offer takes the new copy; one already added too (what trim_shared_job leaves of it), as a new
 -- version to offer them when those changed (SK-BX); a new person gets a new offer; one they said was
@@ -960,10 +1013,14 @@ begin
   insert into public.shared_jobs as s (from_id, to_id, entry_id, body)
   values (auth.uid(), person, entry, job)
   on conflict (from_id, entry_id) do update set
-    body = case when s.status <> 'declined' or s.to_id <> excluded.to_id
-      then excluded.body else s.body end,
+    body = case when s.to_id <> excluded.to_id then excluded.body
+      when s.status = 'declined' then s.body
+      -- (One still waiting takes a change made in time but sent late, as from a phone with no signal.)
+      when s.status = 'added' and private.is_job_locked(s) then s.body
+      else excluded.body end,
     from_version = case when s.to_id <> excluded.to_id then 0
-      when s.status = 'added' and private.kept_part(s.body) <> private.kept_part(excluded.body)
+      when s.status = 'added' and not private.is_job_locked(s)
+        and private.kept_part(s.body) <> private.kept_part(excluded.body)
         then s.from_version + 1
       else s.from_version end,
     to_version = case when s.to_id <> excluded.to_id then 0 else s.to_version end,
@@ -1011,6 +1068,7 @@ $$;
 -- Keeps your version of a job someone offered you (SK-BX): when you add it, and whenever you change
 -- it after. `copy` is it as the writer would keep it, so theirs can be compared with it; `is_change`
 -- says it differs from what the writer has, so it is offered to them as a new version.
+-- Once the job is locked it can still be added, as they corrected it, but that is not offered on (feature 51).
 -- `taken` is what they started from, as codes: both of you go on from there. The writer's version then counts as
 -- new once, as it may have been saved again meanwhile.
 drop function if exists public.keep_shared_job(uuid, jsonb, boolean);
@@ -1018,8 +1076,10 @@ create or replace function public.keep_shared_job(
   job uuid, copy jsonb, is_change boolean, taken jsonb default null)
 returns void
 language sql security definer set search_path = '' as $$
-  update public.shared_jobs s set status = 'added', to_body = copy,
-    to_version = s.to_version + case when s.to_body is null then coalesce(is_change, false)::int
+  update public.shared_jobs s set status = 'added',
+    to_body = case when s.to_body is not null and private.is_job_locked(s) then s.to_body else copy end,
+    to_version = s.to_version + case when private.is_job_locked(s) then 0
+      when s.to_body is null then coalesce(is_change, false)::int
       else (private.kept_part(s.to_body) <> private.kept_part(copy))::int end,
     from_version = case when s.to_body is null and taken is not null
       then greatest(s.from_version, 1) else s.from_version end,
@@ -1191,6 +1251,94 @@ $$;
 drop trigger if exists mentoring_item_stamps on public.mentoring_items;
 create trigger mentoring_item_stamps before insert or update on public.mentoring_items
   for each row execute function private.mentoring_item_stamps();
+
+-- A locked debrief can be confirmed or deleted, but nothing in it changed (feature 51).
+create or replace function private.refuse_late_debrief() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.kind = 'debrief' and new.body is distinct from old.body and now() > interval '65 minutes'
+    + private.entry_locks_at(to_jsonb((extract(epoch from old.created_at) * 1000)::bigint)) then
+    raise exception 'locked' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists refuse_late_debrief on public.mentoring_items;
+create trigger refuse_late_debrief before update on public.mentoring_items
+  for each row execute function private.refuse_late_debrief();
+
+/* ---------- No NHI numbers (feature 53, NH-B) ---------- */
+
+-- True when a text has an NHI: ABC1234 or the newer ABC12DE, in capitals or not. Not a month and year (Dec2026)
+-- or an amount (TXA10mg). The app keeps the same rule (src/nhiCheck.js; tests/nhiCheck.test.js runs both).
+create or replace function private.has_nhi(typed text) returns boolean
+language sql immutable set search_path = '' as $$
+  select exists (
+    select 1 from regexp_matches(coalesce(typed, ''),
+      '(?<![a-z0-9])(?:nhi)?([a-hj-np-z]{3})([0-9]{4}|[0-9]{2}[a-hj-np-z]{2})(?![a-z0-9])', 'gi') as part
+    where not (part[1] ~* '^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$' and part[2] ~ '^(19|20)[0-9]{2}$')
+      and not (part[2] ~* '^[0-9]{2}(mg|ml|kg|mm|cm|hr)$'
+        and (part[1] || part[2] <> upper(part[1] || part[2]) or part[1] ~* '^(txa|gtn)$'))
+  );
+$$;
+
+-- True when any text in a JSON value has an NHI, except ids, codes and links the app makes (as src/nhiCheck.js).
+create or replace function private.has_nhi_in(typed jsonb) returns boolean
+language sql immutable set search_path = '' as $$
+  with recursive parts(part) as (
+    select typed
+    union all
+    select inner_part from parts cross join lateral (
+      select value from jsonb_each(case when jsonb_typeof(part) = 'object' then part else '{}' end)
+      where key not in ('id', 'url', 'taken')
+      union all
+      select value from jsonb_array_elements(case when jsonb_typeof(part) = 'array' then part else '[]' end)
+    ) as inside(inner_part)
+  )
+  select coalesce(bool_or(private.has_nhi(part #>> '{}')), false) from parts where jsonb_typeof(part) = 'string';
+$$;
+
+-- Refuses a skills-log entry, guideline note, scenario run, shared job, debrief, mentoring item or written
+-- scenario with an NHI in it. Only text being added or changed is looked at, so nothing else about an older row
+-- is held up. The app says "not saved" and keeps it on the phone (23514: never sent again unchanged).
+create or replace function private.refuse_nhi() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  before jsonb := case when tg_op = 'UPDATE' then to_jsonb(old) end;
+  after jsonb := to_jsonb(new);
+  part text;
+  typed jsonb;
+begin
+  if tg_table_name = 'entries' and after ->> 'id' !~ '^(cpg-|skill-log-|scenario-run-)' then
+    return null; -- the app's own records: quiz times, settings, lists
+  end if;
+  foreach part in array tg_argv loop
+    typed := after -> part;
+    if typed is distinct from before -> part then
+      if tg_table_name = 'entries' then -- JSON kept as text, or a note typed by hand
+        typed := case when jsonb_typeof(private.try_json(after ->> part)) in ('object', 'array')
+          then private.try_json(after ->> part) else typed end;
+      end if;
+      if private.has_nhi_in(typed) then
+        raise exception 'This has an NHI number in it' using errcode = '23514';
+      end if;
+    end if;
+  end loop;
+  return null;
+end;
+$$;
+drop trigger if exists refuse_nhi on public.entries;
+create trigger refuse_nhi after insert or update on public.entries
+  for each row execute function private.refuse_nhi('n');
+drop trigger if exists refuse_nhi on public.shared_jobs;
+create trigger refuse_nhi after insert or update on public.shared_jobs
+  for each row execute function private.refuse_nhi('body', 'to_body');
+drop trigger if exists refuse_nhi on public.mentoring_items;
+create trigger refuse_nhi after insert or update on public.mentoring_items
+  for each row execute function private.refuse_nhi('body');
+drop trigger if exists refuse_nhi on public.custom_scenarios;
+create trigger refuse_nhi after insert or update on public.custom_scenarios
+  for each row execute function private.refuse_nhi('scenario');
 
 -- Keeps the debriefs of a link about to go for both its people (SK-BY), with the other's name. One
 -- whose account is being deleted has no profile by now, so gets none; keep_farewell_copies has
@@ -1598,7 +1746,11 @@ $$;
 -- Puts a notification in line for `person`, about something `who` did, if a phone of theirs wants it.
 -- At most 30 an hour come from one person (NT-F), and 10 about their shift colour, counted apart so
 -- neither uses up the other; past that the app still shows it.
-create or replace function private.add_notice(person uuid, notice text, who uuid) returns void
+-- `about` is the shared job, and `is_supervising` whether it says `person` supervised (NT-G).
+drop function if exists private.add_notice(uuid, text, uuid);
+create or replace function private.add_notice(
+  person uuid, notice text, who uuid, about uuid default null, is_supervising boolean default false)
+returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   perform pg_advisory_xact_lock(hashtextextended('notice ' || who, 0)); -- two at once count each other
@@ -1607,8 +1759,9 @@ begin
       and n.is_shift = (notice = 'shift')) >= (case when notice = 'shift' then 10 else 30 end) then
     return;
   end if;
-  insert into public.push_notices (to_id, kind, from_name)
-  select person, notice, coalesce((select p.name from public.profiles p where p.id = who), '')
+  insert into public.push_notices (to_id, kind, from_name, job, supervising)
+  select person, notice, coalesce((select p.name from public.profiles p where p.id = who), ''),
+    about, is_supervising
   where exists (select 1 from public.notice_phones n
     where n.user_id = person and coalesce(private.notice_switch(notice) = any (n.wants), true));
   if found then
@@ -1618,13 +1771,22 @@ begin
 end;
 $$;
 
+-- True when an offered job says its reader supervised someone: place 0 in its people is the reader
+-- (src/skillPeople.js, packPeople), and an older app gave only the level.
+create or replace function private.says_you_supervised(job jsonb) returns boolean
+language sql immutable set search_path = '' as $$
+  select coalesce(jsonb_path_exists(job, '$.skills[*].doers[*][1] ? (@ == 0)')
+    or jsonb_path_exists(job, '$.skills[*].level ? (@ == "supervisor")'), false);
+$$;
+
 -- A job offered to someone tells them; "Not mine" tells its writer.
 create or replace function private.notice_of_shared_job() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   if new.status = 'waiting' and (tg_op = 'INSERT' or new.to_id <> old.to_id) then
     perform private.add_notice(new.to_id,
-      case when new.body ->> 'type' = 'sim' then 'simulation' else 'job' end, new.from_id);
+      case when new.body ->> 'type' = 'sim' then 'simulation' else 'job' end, new.from_id,
+      new.id, private.says_you_supervised(new.body));
   elsif tg_op = 'UPDATE' and new.status = 'declined' and old.status <> 'declined' then
     perform private.add_notice(new.from_id, 'declined', new.to_id);
   end if;
@@ -1657,13 +1819,15 @@ create trigger notice_of_debrief after insert or update on public.mentoring_item
 
 -- For the job-notices Edge Function only (its secret key): takes what waits, once, with each phone
 -- to send it to. Anything over a day old is dropped, and so is what the hourly limit no longer needs.
+drop function if exists public.take_notices(); -- it may be here with fewer columns
 create or replace function public.take_notices()
-returns table (kind text, from_name text, endpoint text, p256dh text, auth text)
+returns table (kind text, from_name text, endpoint text, p256dh text, auth text, job uuid,
+  supervising boolean)
 language sql security definer set search_path = '' as $$
   delete from private.notice_sends s where s.sent_at < now() - interval '1 hour';
   -- Supabase refuses a delete without a "where" from the API, so this one names every row.
   with taken as (delete from public.push_notices n where n.id is not null returning n.*)
-  select t.kind, t.from_name, p.endpoint, p.p256dh, p.auth
+  select t.kind, t.from_name, p.endpoint, p.p256dh, p.auth, t.job, t.supervising
   from taken t join public.notice_phones p
     on p.user_id = t.to_id and coalesce(private.notice_switch(t.kind) = any (p.wants), true)
   where t.created_at > now() - interval '1 day'

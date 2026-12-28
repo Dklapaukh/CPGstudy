@@ -7,7 +7,7 @@
  * shows, and main.js reads it ahead once the app is open.
  * Depends on items.js, overview.js, view.js, address.js, seen.js, state.js, navigation.js,
  * screenTrail.js, mentorEvents.js, supabaseData.js, guidelines.js, logic.js, scenarioEdits.js,
- * scenarioSets.js, manager/supabaseStats.js, the scenario content files and constants.js.
+ * scenarioSets.js, settingsState.js, manager/supabaseStats.js, the scenario content files and constants.js.
  */
 import { state as appState } from '../state.js';
 import { sections } from '../guidelines.js';
@@ -21,6 +21,8 @@ import { liveSets, SCENARIO_SETS_EDIT_ID } from '../scenarioSets.js';
 import { QUIZ_SECTION_NAME, MENTOR_CODE_MESSAGES, MAX_QUEUE_SIZE, MESSAGES } from '../constants.js';
 import { debriefGuidelines } from '../debriefLog.js';
 import { askFirst } from '../askFirst.js';
+import { isSetUpSkipped, skipSetUp } from '../settingsState.js';
+import { stoppedForNhi } from '../nhiBlock.js';
 import { goBackTo, openLayer, closeLayer } from '../screenTrail.js';
 import { route, signOut } from '../navigation.js';
 import { syncNow } from '../sync.js';
@@ -489,6 +491,7 @@ async function submitItemForm(form) {
   const { form: kind, id } = form.dataset;
   const fields = formFields(form);
   const existing = id ? findItem(id) : null;
+  if (stoppedForNhi(fields)) return;
   const isFollowUp = FOLLOW_UPS.includes(kind);
   const problemKey = isFollowUp ? `${kind}-${id}` : id || kind;
   const built = builtBody(kind, fields, existing);
@@ -644,6 +647,7 @@ function draw() {
       : null,
     guidelines: content().guidelines,
     me: state.account,
+    isSetUpSkipped: Boolean(pair) && isSetUpSkipped(pair.menteeId), // the set-up card (MS-AN)
     myName: appState.label, // for the summary (MS-AE)
     pair,
   });
@@ -791,6 +795,10 @@ const ACTIONS = {
       answering: '',
       problems: {},
     });
+    render();
+  },
+  'skip-set-up': () => {
+    skipSetUp(currentPair().menteeId);
     render();
   },
   answer: (element) => {

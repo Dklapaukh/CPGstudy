@@ -12,6 +12,7 @@
  * changed as a list of scenario ids, saved under its own edit id beside the scenario edits.
  * A Related lists section opens each drafted related-guideline list for review (#r-<id>,
  * feature 35, relatedPage.js), saved as `related|<guideline id>`.
+ * A Debrief questions section changes the default debrief questions (MS-AO, debriefQuestionsPage.js).
  * One state object, one way to draw: every change calls render().
  * Depends on staffPage.js, theme.js, questionEdits.js, scenarioEdits.js, scenarioSets.js,
  * scenarioReviews.js, scenarioComments.js, relatedReview.js, guidelines.js,
@@ -31,6 +32,7 @@ import {
 } from '../staffSupabase.js';
 import { supabaseEditorRequest } from './supabaseEdits.js';
 import { applyTheme } from '../theme.js';
+import { stoppedForNhi } from '../nhiBlock.js';
 import { listenForPasswordToggles } from '../passwordField.js';
 import {
   EDIT_FIELDS,
@@ -103,6 +105,14 @@ import {
   suggestedClick,
   suggestedInput,
 } from './suggestedPage.js';
+import {
+  setUpDebriefQuestions,
+  debriefQuestionsSectionHtml,
+  closeDebriefQuestions,
+  debriefQuestionsClick,
+  debriefQuestionsInput,
+} from './debriefQuestionsPage.js';
+import { DEBRIEF_QUESTIONS_EDIT_ID } from '../mentoring/items.js';
 import { REVIEW_FORM_ID, reviewProgressHtml } from './reviewView.js';
 import { guidelines, guidelineById } from '../guidelines.js';
 import { cardEdits } from '../../content/card-edits.js';
@@ -165,6 +175,7 @@ const state = {
 };
 
 setUpRelated({ state, request, render });
+setUpDebriefQuestions({ state, request, render });
 // The ids in use, read when needed (takenScenarioIds is defined further down).
 setUpSuggested({ state, request, render, takenScenarioIds: () => takenScenarioIds() });
 
@@ -189,6 +200,7 @@ async function request(body) {
     render();
     return false;
   }
+  if (stoppedForNhi(body.edit)) return false; // everyone can read an edit (NH-A)
   state.isLoading = true;
   state.message = '';
   render();
@@ -217,6 +229,7 @@ function signOut() {
 
 /** Saves one question's edit, or removes it when `edit` is null. */
 async function saveEdit(id, edit) {
+  if (stoppedForNhi(edit)) return; // before the redraw, so what was typed stays
   if (await request({ action: 'edit-save', id, edit })) {
     state.openId = '';
     state.openBox = null;
@@ -235,12 +248,13 @@ const publishedFileOf = (id) => (isScenarioEdit(id) ? scenarioEdits : cardEdits)
 // True when the daily copy already carries this edit unchanged (nothing left to publish).
 const isPublished = (id) =>
   JSON.stringify(publishedFileOf(id)[id]) === JSON.stringify(state.edits[id]);
-/** The ids of the quiz question edits: not scenario edits, the sets, reviews, comments or lists. */
+/** The ids of the quiz question edits: not those of scenarios, sets, debriefs, reviews, comments or lists. */
 const questionEditIds = () =>
   Object.keys(state.edits).filter(
     (id) =>
       !isScenarioEdit(id) &&
       id !== SCENARIO_SETS_EDIT_ID &&
+      id !== DEBRIEF_QUESTIONS_EDIT_ID &&
       !isReviewEditId(id) &&
       !isCommentEditId(id) &&
       !guidelineOfRelatedEdit(id),
@@ -742,7 +756,7 @@ function renderGuideline(viewer) {
 const renderRelatedScreen = (viewer) => renderRelated(app, viewer, SIGNED_IN_BUTTONS);
 const renderSuggestedScreen = (viewer) => renderSuggested(app, viewer, SIGNED_IN_BUTTONS);
 
-/** Draws the first screen: edits to review, scenarios, benchmark sets, related lists and the guideline list. */
+/** Draws the first screen: edits to review, scenarios, benchmark sets, debrief questions, related lists and the guideline list. */
 function renderHome(viewer) {
   const scenarioSection = scenarioSectionHtml(
     scenarioRows(),
@@ -755,7 +769,11 @@ function renderHome(viewer) {
   );
   const relatedSection = relatedHomeSectionHtml(Boolean(state.openSections['Related lists']));
   const suggested = suggestedHomeSectionHtml(Boolean(state.openSections['Suggested by staff']));
-  const sections = reviewProgress() + scenarioSection + suggested + setsSection + relatedSection;
+  const debriefSection = debriefQuestionsSectionHtml(
+    Boolean(state.openSections['Debrief questions']),
+  );
+  const sections =
+    reviewProgress() + scenarioSection + suggested + setsSection + debriefSection + relatedSection;
   app.innerHTML = homeHtml(viewer, reviewItems(), guidelineRows(), state, sections);
 }
 
@@ -881,6 +899,7 @@ app.addEventListener('click', (event) => {
   if (!button) return;
   const { action, path } = button.dataset;
   if (relatedClick(action, button) || suggestedClick(action, button)) return;
+  if (debriefQuestionsClick(action)) return;
   if (action === 'edit-box') openBox(button);
   else if (action === 'comment-open') openComment(button.dataset.part);
   else if (action === 'scenario-keep') {
@@ -932,6 +951,7 @@ app.addEventListener('input', (event) => {
     state.reviewForm = { scenarioId: currentScenarioId(), form: reviewFormOnPage() };
     return;
   }
+  if (debriefQuestionsInput(event.target)) return;
   if (suggestedInput(event.target)) return; // a suggested scenario's form (CS-D)
   const { draft } = event.target.dataset;
   if (draft) {
@@ -957,6 +977,7 @@ app.addEventListener(
 );
 window.addEventListener('hashchange', () => {
   leaveRelated();
+  closeDebriefQuestions();
   state.isDeleting = false;
   state.openSet = closedSet();
   state.reviewForm = null;

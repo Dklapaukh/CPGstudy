@@ -5,11 +5,12 @@
  * The panel lives in index.html outside the app container (like the update banner), so a redraw
  * of the guideline never closes it. Listeners are attached here, so this file is self-contained.
  * Its card is lifted above the phone's keyboard while that is open (MO-L).
- * Depends on report.js, screenTrail.js and aboveKeyboard.js.
+ * Depends on report.js, screenTrail.js, nhiBlock.js and aboveKeyboard.js.
  */
 import { canReport, openReport } from '../report.js';
 import { openLayer, closeLayer } from '../screenTrail.js';
 import { liftAboveKeyboard } from '../aboveKeyboard.js';
+import { stoppedForNhi } from '../nhiBlock.js';
 
 const panel = document.getElementById('comment-panel');
 const pointLabel = document.getElementById('comment-panel-point');
@@ -65,6 +66,7 @@ function closeCommentPanel() {
 /** Saves the typed comment through the caller's function; an empty comment saves nothing. */
 function saveComment() {
   const comment = commentInput.value.trim();
+  if (stoppedForNhi(comment)) return;
   const onSave = openComment.onSave;
   closeCommentPanel();
   if (comment) onSave(comment);
@@ -72,8 +74,9 @@ function saveComment() {
 
 /** Reports the point, with any comment typed so far, then closes the panel. */
 function reportPoint() {
-  const lines = [`Point: ${openComment.pointText}`];
   const comment = commentInput.value.trim();
+  if (stoppedForNhi(comment)) return;
+  const lines = [`Point: ${openComment.pointText}`];
   if (comment) lines.push(`Comment: ${comment}`);
   closeCommentPanel();
   openReport(lines);

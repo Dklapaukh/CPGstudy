@@ -10,3 +10,6 @@ __pycache__/
 # The published folder, made by scripts/build-site.js
 site/
 .wrangler/
+
+# The owner's locked backups (docs/backups.md): never in the repo, even locked
+*.locked

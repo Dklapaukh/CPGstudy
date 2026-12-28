@@ -17,6 +17,7 @@ import {
   SEND_LIMIT_MS,
 } from '../supabase/functions/job-notices/webPush.js';
 import { PUSH_PUBLIC_KEY } from '../src/constants.js';
+import { ACCEPTED_MESSAGE } from '../src/acceptedJobs.js';
 
 const NOW = Date.parse('2026-12-25T00:00:00Z');
 
@@ -61,6 +62,17 @@ test('each kind says who, and nothing of the job', () => {
   assert.equal(shift.title, 'Dana chose a shift colour');
   assert.equal(shift.page, 'manager', 'opens where it is confirmed (SK-CL)');
   assert.equal(noticeWords({ kind: 'from-later' }), null);
+});
+
+test('a job can be accepted on its notification, which says when that confirms supervising (NT-G)', () => {
+  const plain = noticeWords({ kind: 'job', from_name: 'Dana', job: 'offer-1', supervising: false });
+  assert.equal(plain.job, 'offer-1');
+  assert.doesNotMatch(plain.body, /supervising/);
+  const supervising = noticeWords({ kind: 'simulation', job: 'offer-1', supervising: true });
+  assert.match(supervising.body, /You’re down as supervising\. Adding it confirms that\./);
+  assert.equal(supervising.supervising, true);
+  assert.equal(noticeWords({ kind: 'debrief', job: 'x' }).job, undefined, 'only what is added');
+  assert.equal(noticeWords({ kind: 'job', from_name: 'Dana' }).job, undefined, 'an older database');
 });
 
 test('only the phone it is for can read a message', async () => {
@@ -263,6 +275,54 @@ test('the phone shows it, and a tap opens Skills; the reminder still opens Activ
     'https://app.test/#activities',
     'https://app.test/manager.html#shifts',
   ]);
+});
+
+test('Add to my log on the notification notes the job for the app, and opens nothing (NT-G)', async () => {
+  const heard = {};
+  const shown = [];
+  const opened = [];
+  const told = [];
+  const kept = new Map();
+  let isFull = false;
+  const self = {
+    addEventListener: (name, listener) => (heard[name] = listener),
+    registration: {
+      scope: 'https://app.test/',
+      showNotification: async (title, options) => shown.push({ title, ...options }),
+    },
+    clients: {
+      matchAll: async () =>
+        isFull ? [] : [{ url: 'https://app.test/', postMessage: (message) => told.push(message) }],
+      openWindow: async (url) => opened.push(url),
+    },
+  };
+  const caches = {
+    open: async (name) => {
+      if (isFull) throw new Error('full');
+      return { put: async (key, note) => kept.set(`${name} ${key}`, await note.json()) };
+    },
+  };
+  vm.runInNewContext(readFileSync('sw.js', 'utf8'), { self, caches, URL, Response, console });
+  const waits = [];
+  const waitUntil = (work) => waits.push(work);
+  const json = () => ({ title: 'Dana logged a job with you', job: 'offer-1', supervising: true });
+  heard.push({ data: { json }, waitUntil });
+  const [{ actions, data }] = shown;
+  assert.equal(actions[0].title, 'Add to my log');
+  const press = async () => {
+    const notification = { close() {}, data };
+    heard.notificationclick({ notification, action: actions[0].action, waitUntil });
+    await Promise.all(waits);
+  };
+  await press();
+  const [[name, note]] = [...kept];
+  assert.equal(name, 'cpg-accepted https://app.test/ https://app.test/accepted-offer-1');
+  assert.deepEqual([note.job, note.isToldSupervising], ['offer-1', true]);
+  assert.deepEqual(told, [ACCEPTED_MESSAGE], 'an open app adds it at once');
+  assert.deepEqual(opened, []);
+  isFull = true;
+  await press();
+  assert.deepEqual(opened, ['https://app.test/#skills'], 'could not be noted: the app asks');
 });
 
 // Supabase refuses these from the API ("DELETE requires a WHERE clause"); other databases do not, so

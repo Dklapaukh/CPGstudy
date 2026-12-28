@@ -36,6 +36,10 @@ import {
   hasUnfinishedDraft,
   noteDraftOpened,
   noteDraftShown,
+  isDraftLocked,
+  editOwnPart,
+  saveOwnPart,
+  unsavedChanges,
 } from './skillsLogState.js';
 import {
   loadCrewPeopleOnce,
@@ -43,10 +47,13 @@ import {
   shareSavedJob,
   withdrawJob,
   openOffer,
+  addOffer,
+  addedInWords,
   declineOffer,
   openLinkedChange,
   leaveLinkedChange,
   toldOfChange,
+  isOnlyInYours,
   keepDeclined,
 } from './sharedJobsState.js';
 import { offerAccount } from './getTheApp.js';
@@ -73,9 +80,11 @@ import {
   debriefTooLong,
   skipDebriefPatient,
   forgetLateDebrief,
+  debriefPartnerName,
   resyncDebriefsSoon,
 } from './debriefState.js';
-import { debriefAddress } from './debriefLog.js';
+import { debriefAddress, debriefEntryId, parseDebriefAddress } from './debriefLog.js';
+import { isLocked, isTooLateToSave, locksAt, ownPartLocksAt } from './entryLock.js';
 import {
   loadMentorsOnce,
   mentorLinks,
@@ -84,6 +93,7 @@ import {
   skillCheckFailure,
 } from './mentorEvents.js';
 import { askFirst } from './askFirst.js';
+import { stoppedForNhi } from './nhiBlock.js';
 import {
   renderSkills,
   renderSkillForm,
@@ -91,6 +101,7 @@ import {
   saveStatusText,
 } from './views/skillsView.js';
 import { renderEntrySaved, savedEntryShown } from './views/skillsSavedView.js';
+import { renderEntry } from './views/skillsEntryView.js';
 import { drugName } from './views/skillsPickerView.js';
 import { isSkillsShowing } from './views/skillsHomeView.js';
 import { goBackTo, replaceScreen, matchLayer } from './screenTrail.js';
@@ -105,6 +116,7 @@ import {
   SKILLS_HASH,
   SKILL_LOG_HASH,
   SKILL_SAVED_HASH,
+  SKILL_ENTRY_HASH,
   SKILLS_DELETE_QUESTION,
   CHILD_BAND,
   IDENTIFIER_QUESTION,
@@ -136,6 +148,74 @@ async function openInPlaceOfDraft(open) {
     return;
   }
   open();
+}
+
+/* ---------- Locked entries (feature 51) ---------- */
+
+/** A saved entry's page, to read. */
+const entryAddress = (entryId) => `#${SKILL_ENTRY_HASH}/${entryId}`;
+const entryById = (entryId) => logEntries().find((entry) => entry.entryId === entryId);
+
+/** Draws the page of the entry an address names; the Skills home when it has gone. */
+export function openEntryScreen(address) {
+  const entry = entryById(address.slice(SKILL_ENTRY_HASH.length + 1));
+  if (entry) renderEntry(entry);
+  else replaceScreen(`#${SKILLS_HASH}`);
+}
+
+/** Draws the open entry's page again where it was. */
+function redrawEntry() {
+  const { scrollY } = window;
+  openEntryScreen(location.hash.slice(1));
+  window.scrollTo(0, scrollY);
+}
+
+/**
+ * Takes a draft whose entry locked before it was saved to the entry's page, which shows what was not
+ * saved, to copy. False when there is no such entry any more.
+ */
+function showTooLate(draft) {
+  const entryId = draft.entryId || debriefEntryId(draft.debrief.item.id);
+  if (!entryById(entryId)) return false;
+  if (hasUnfinishedDraft()) state.lateDraft = { ...draft, lateEntryId: entryId, message: '' };
+  state.skillDraft = null;
+  replaceScreen(entryAddress(entryId));
+  return true;
+}
+
+/**
+ * Draws the form at its address. One already on the screen when its entry locks can still be saved
+ * once; one opened, or come back to, after that can't.
+ */
+export function openSkillForm() {
+  const draft = state.skillDraft;
+  if (isDraftLocked(draft) && showTooLate(draft)) return;
+  renderSkillForm();
+}
+
+/** Opens this person's own part of a locked entry, from its page or "Entry saved". */
+function openOwnPart(entryId) {
+  openInPlaceOfDraft(() => {
+    if (editOwnPart(entryId)) location.hash = SKILL_LOG_HASH;
+    else replaceScreen(entryAddress(entryId)); // it has locked since
+  });
+}
+
+/** Copies the text of the changes that were not saved in time. */
+async function copyLateChanges() {
+  const draft = state.lateDraft;
+  const entry = draft && entryById(draft.lateEntryId);
+  if (!entry) return;
+  const { texts } = unsavedChanges(draft, entry);
+  try {
+    await navigator.clipboard.writeText(
+      texts.map(([name, text]) => `${name}\n${text}`).join('\n\n'),
+    );
+    Object.assign(draft, { isCopied: true, message: '' });
+  } catch {
+    draft.message = 'Your phone didn’t allow copying. Press and hold the text to copy it.';
+  }
+  if (location.hash === entryAddress(entry.entryId)) redrawEntry();
 }
 
 /** Leaves the form for the Skills screen it was opened from (its home or one of its pages). */
@@ -260,6 +340,12 @@ const changeTable = (change) => (element) => {
   slideControls(before);
 };
 
+/** All entries' calendar goes back to the newest entry found, so a search or a type never leaves it on an empty month. */
+export function openNewestMonth() {
+  state.entriesMonth = '';
+  state.entriesDay = '';
+}
+
 /**
  * "+ Log" or "Log practice": a new entry of the button's type (a Job by default), with its skill
  * already chosen. An unfinished entry is kept instead when the plain "+ Log" is tapped.
@@ -277,6 +363,9 @@ function openNewEntry(button) {
     goTo(SKILL_LOG_HASH, renderSkillForm);
   });
 }
+
+/** A new Job, as "+ Log" opens it: for the shortcut on the app's icon (feature 54). */
+export const openNewJob = () => openNewEntry({ dataset: {} });
 
 /**
  * "Log it in Skills" after a scenario run (SK-B): a Scenario entry with the scenario's guidelines
@@ -460,13 +549,17 @@ export function openEntrySaved() {
   else replaceScreen(`#${SKILLS_HASH}`);
 }
 
-/** "Change this entry": the form again, in this screen's place. */
-function changeSavedEntry() {
-  const entry = savedEntryShown();
+/** "Change this entry": the form again, in this screen's place; once it is locked, this person's own part. */
+function changeSavedEntry(button) {
+  const entry = entryById(button.dataset.entry);
   if (!entry) return;
+  if (isLocked(entry)) {
+    openOwnPart(entry.entryId);
+    return;
+  }
   if (entry.debrief) {
     const { id, mentor, mentee } = entry.debrief;
-    state.debriefFrom = state.savedEntry.debriefFrom;
+    state.debriefFrom = state.savedEntry?.debriefFrom || 'skills';
     replaceScreen(`#${debriefAddress(id, mentor, mentee)}`);
   } else if (editEntry(entry.entryId)) replaceScreen(`#${SKILL_LOG_HASH}`);
   window.scrollTo(0, 0);
@@ -533,7 +626,7 @@ function showWorking(selector, text) {
 
 /**
  * Saves the entry and shows "Entry saved" (SK-BV); text that looks like it
- * may identify someone is asked about first (SK-AD).
+ * may identify someone is asked about first (SK-AD), and an NHI number is never saved (NH-A).
  */
 export async function saveEntry() {
   const draft = state.skillDraft;
@@ -546,8 +639,30 @@ export async function saveEntry() {
   }
 }
 
+/** The same for this person's own part of a locked entry (feature 51), then back to the entry. */
+async function checkAndSaveOwnPart(draft) {
+  const typed = [draft.patient.complaint, draft.privateNotes];
+  if (stoppedForNhi(typed)) return;
+  const reason = typed.map(identifierReason).find(Boolean);
+  if (reason && !(await askFirst(IDENTIFIER_QUESTION(reason)))) return;
+  draft.message = tooLongText(draft);
+  if (draft.message) {
+    renderSkillForm();
+    return;
+  }
+  saveOwnPart();
+  state.skillsMessage = 'Saved.';
+  goBackTo(entryAddress(draft.entryId));
+}
+
 /** The checks before saving, then the save itself; stops with a message on the form when it can't. */
 async function checkAndSave(draft) {
+  const lockTime = draft.isOwnPart ? ownPartLocksAt(draft) : locksAt(draft);
+  if (isDraftLocked(draft) && isTooLateToSave(lockTime) && showTooLate(draft)) return;
+  if (draft.isOwnPart) {
+    await checkAndSaveOwnPart(draft);
+    return;
+  }
   if (!draftHasContent(draft)) {
     draft.message =
       draft.type === ENTRY_TYPE.JOB
@@ -565,6 +680,7 @@ async function checkAndSave(draft) {
     renderSkillForm();
     return;
   }
+  if (stoppedForNhi(typedTexts(draft))) return;
   const reason = typedTexts(draft).map(identifierReason).find(Boolean);
   if (reason && !(await askFirst(IDENTIFIER_QUESTION(reason)))) return;
   draft.message = draft.debrief ? debriefTooLong(draft) : tooLongText(draft);
@@ -582,7 +698,11 @@ async function checkAndSave(draft) {
   const missed = saveDraft();
   const saved = lastSavedEntry();
   afterSaving();
-  const details = { missed, asked: newlyAsked(saved) };
+  const details = {
+    missed,
+    asked: newlyAsked(saved),
+    isOnlyInYours: isOnlyInYours(entryById(saved.entryId), saved.offeredRecord),
+  };
   if (fromScenario) {
     // Logged from a scenario's What next: Done goes back there, marked logged (SK-AF).
     state.scenarioLoggedId = fromScenario;
@@ -624,7 +744,7 @@ async function removeDebrief(draft) {
   if (!(await askFirst(DEBRIEF_DELETE_QUESTION(draft.debrief.otherName)))) return;
   const from = draft.debrief.from;
   try {
-    await deleteDebrief();
+    await deleteDebrief(draft.debrief.item.id);
   } catch (error) {
     draft.message = debriefFailure(error);
     if (isFormOpen(draft)) renderSkillForm();
@@ -645,6 +765,7 @@ export async function openDebriefScreen(address) {
   const from = state.debriefFrom;
   state.debriefFrom = '';
   renderDebriefOpening();
+  if (showLockedDebrief(address, from)) return;
   const { hash } = location;
   // On a slow signal the person may be somewhere else by the time it is read (T11).
   const isWanted = () => location.hash === hash;
@@ -660,8 +781,53 @@ export async function openDebriefScreen(address) {
     return;
   }
   state.skillDraft.debrief.from = from || 'mentoring';
+  if (isDraftLocked(state.skillDraft)) {
+    state.skillDraft = null;
+    if (!showLockedDebrief(address, from)) goBackTo(MENTORING_DEBRIEFS); // notes only: all on its card
+    return;
+  }
   noteDraftOpened(state.skillDraft);
   replaceScreen(`#${SKILL_LOG_HASH}`);
+}
+
+/** Shows a debrief that has locked on its entry's page, in this screen's place; false when it is open. */
+function showLockedDebrief(address, from) {
+  const { itemId = '' } = parseDebriefAddress(address) || {};
+  const entry = itemId && entryById(debriefEntryId(itemId));
+  if (!entry || !isLocked(entry)) return false;
+  state.entryBackTo = from === 'skills' ? '' : MENTORING_DEBRIEFS;
+  replaceScreen(entryAddress(entry.entryId));
+  return true;
+}
+
+/** Deletes the entry whose page is open, once asked; a debrief goes for both people (feature 51). */
+async function removeShownEntry(button) {
+  const entry = entryById(button.dataset.entry);
+  if (!entry) return;
+  const name = debriefPartnerName(entry) || entry.people[0]?.name || 'the other person';
+  const question = entry.debrief ? DEBRIEF_DELETE_QUESTION(name) : SKILLS_DELETE_QUESTION;
+  if (!(await askFirst(question))) return;
+  state.entryProblem = '';
+  try {
+    if (entry.debrief) await deleteDebrief(entry.debrief.id);
+    else {
+      withdrawJob(entry.entryId, entry.people);
+      deleteEntry(entry.entryId);
+    }
+  } catch (error) {
+    state.entryProblem = debriefFailure(error);
+    if (location.hash === entryAddress(entry.entryId)) redrawEntry();
+    return;
+  }
+  if (state.lateDraft?.lateEntryId === entry.entryId) state.lateDraft = null;
+  state.skillsMessage = entry.debrief ? 'Debrief deleted.' : 'Entry deleted.';
+  if (location.hash === entryAddress(entry.entryId)) leaveEntry();
+}
+
+/** Leaves an entry's page for where it was opened from. */
+function leaveEntry() {
+  goBackTo(state.entryBackTo || `#${SKILLS_HASH}`);
+  Object.assign(state, { entryBackTo: '', entryProblem: '' });
 }
 
 /** Opens a debrief entry's debrief (from the Skills home or its ask for patient details). */
@@ -893,7 +1059,11 @@ export const skillsClickActions = {
   'skills-from-scenario': logScenario,
   'skills-edit': (button) => {
     const entry = logEntries().find((candidate) => candidate.entryId === button.dataset.entry);
-    if (entry && entry.debrief) openEntryDebrief(entry);
+    if (entry && isLocked(entry)) {
+      forgetLateDebrief(entry.entryId);
+      state.entryBackTo = '';
+      location.hash = entryAddress(entry.entryId);
+    } else if (entry && entry.debrief) openEntryDebrief(entry);
     else if (entry) {
       openInPlaceOfDraft(() => {
         if (!editEntry(entry.entryId)) return;
@@ -912,6 +1082,18 @@ export const skillsClickActions = {
   }),
   'skills-filter': changeTable((button) => {
     state.skillsFilter = button.dataset.type;
+    openNewestMonth();
+  }),
+  // All entries (SK-CS): list or calendar, and the calendar's month and day.
+  'skills-entries-view': changeTable((button) => {
+    state.entriesView = button.dataset.view;
+  }),
+  'skills-entries-month': changeTable((button) => {
+    state.entriesMonth = button.dataset.month;
+    state.entriesDay = '';
+  }),
+  'skills-entries-day': changeTable((button) => {
+    state.entriesDay = button.dataset.day;
   }),
   'skills-entries-all': changeTracker(() => {
     state.skillsShowAll = true;
@@ -940,13 +1122,22 @@ export const skillsClickActions = {
       goTo(SKILL_LOG_HASH, renderSkillForm);
       window.scrollTo(0, 0);
     }),
+  'skills-offer-add': changeTracker((button) => {
+    const added = addOffer(button.dataset.offer);
+    state.skillsMessage = added
+      ? addedInWords([added])
+      : 'That one needs a look first. Tap “Check and add”.';
+  }),
   'skills-offer-decline': changeTracker((button) => {
     declineOffer(button.dataset.offer);
   }),
   // Someone changed a job you share (SK-BX): check and take their change, or leave yours.
   'skills-linked-open': (button) =>
     openInPlaceOfDraft(() => {
-      if (!openLinkedChange(button.dataset.job)) return;
+      if (!openLinkedChange(button.dataset.job)) {
+        renderSkills(); // it has locked since, so the change is no longer offered
+        return;
+      }
       noteDraftShown(state.skillDraft);
       goTo(SKILL_LOG_HASH, renderSkillForm);
       window.scrollTo(0, 0);
@@ -1023,6 +1214,13 @@ export const skillsClickActions = {
   'skills-save': saveEntry,
   'skills-saved-done': () => goBackTo(state.savedEntry.backTo),
   'skills-saved-change': changeSavedEntry,
+  'skills-entry-done': leaveEntry,
+  'skills-entry-delete': removeShownEntry,
+  'skills-late-copy': copyLateChanges,
+  'skills-late-drop': () => {
+    state.lateDraft = null;
+    redrawEntry();
+  },
   'skills-delete': removeEntry,
 };
 

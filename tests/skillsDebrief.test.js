@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { startFakeBrowser, fakeAccountDatabase, reply } from './fakeSupabaseBrowser.js';
 import { SIGNED_IN_BEFORE_KEY, SKILL_PATIENTS_KEY } from '../src/constants.js';
 import { debriefEntryId } from '../src/debriefLog.js';
+import { DEBRIEF_TEMPLATE } from '../src/mentoring/items.js';
 import { state } from '../src/state.js';
 
 const KIM = {
@@ -35,6 +36,7 @@ const items = [
       guidelines: ['cpg-3-3', 'cpg-3-14'],
       log: {
         at: AT,
+        savedAt: Date.now(), // still open to change (feature 51)
         onCare: 'mentee',
         roles: { mentor: 'paramedic' },
         skills: [
@@ -209,7 +211,7 @@ test('a new debrief from Mentoring: done by either, saved once for both, waits f
     $$('[data-skills-text="debrief-note"]').map(
       (box) => box.closest('label').firstChild.textContent,
     ),
-    ['What happened', 'What went well', 'What I’d do differently'],
+    DEBRIEF_TEMPLATE,
     'the pair’s structure (the template here)',
   );
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
@@ -240,7 +242,7 @@ test('a new debrief from Mentoring: done by either, saved once for both, waits f
     ],
   );
   assert.deepEqual(posted.body.body.notes, [
-    { heading: 'What happened', text: 'Arrest at the gym' },
+    { heading: DEBRIEF_TEMPLATE[0], text: 'Arrest at the gym' },
   ]);
   const entry = JSON.parse(localStorage.getItem('cpg-tracker') || 'null');
   assert.equal(entry, null, 'nothing else kept by name');
@@ -294,6 +296,7 @@ test('a mentor saving a mentee’s debrief confirms it, with nothing else change
       guidelines: [],
       log: {
         at: AT - 7 * 24 * 3600 * 1000,
+        savedAt: Date.now(),
         onCare: 'mentee',
         roles: { mentee: 'graduate' },
         skills: [{ id: 'iv', attempts: 1, success: true, complication: '', by: 'mentee' }],
@@ -334,7 +337,7 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   await tap($('[data-action="skills-log-new"]'));
   assert.equal($('[data-skills-text="debrief-note"]'), null, 'a button at first, on every Job');
   await tap($('[data-action="skills-note-open"][data-field="debrief"]'));
-  assert.equal($$('[data-skills-text="debrief-note"]').length, 3);
+  assert.equal($$('[data-skills-text="debrief-note"]').length, DEBRIEF_TEMPLATE.length);
   assert.equal($('[data-action="skills-debriefing"]'), null, 'nobody to share it with yet');
   await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
   await tap(withText('[data-action="skills-pick-person"]', 'Dana'));
@@ -370,7 +373,7 @@ test('one form: + Log with a mentor and the debrief shared is the same as Mentor
   const posted = itemRequests.findLast((request) => request.method === 'POST').body;
   assert.equal(posted.kind, 'debrief');
   assert.equal(posted.mentor_id, DANA);
-  assert.deepEqual(posted.body.notes, [{ heading: 'What happened', text: 'Fall at home' }]);
+  assert.deepEqual(posted.body.notes, [{ heading: DEBRIEF_TEMPLATE[0], text: 'Fall at home' }]);
   assert.equal(posted.body.log.notes, 'Good handover', 'Additional notes are kept beside it');
   assert.deepEqual(posted.body.log.quotes, [{ text: 'I bounced' }], 'and quotes (SK-BW)');
   assert.deepEqual(shareRequests, [], 'straight into both logs, not offered as well');

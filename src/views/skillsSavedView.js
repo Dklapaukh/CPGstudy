@@ -8,6 +8,7 @@
 import { state } from '../state.js';
 import { escapeHtml, plural } from '../logic.js';
 import { logEntries, skillName } from '../skillsLogState.js';
+import { lockStage, locksAt, ownPartLocksAt, lockTimeInWords, LOCK_STAGE } from '../entryLock.js';
 import { peopleForForm, partsInWords } from '../skillPeople.js';
 import { namesInWords } from '../sharedJobs.js';
 import { checkFooterHtml } from './skillsExtrasView.js';
@@ -32,32 +33,35 @@ function whenText(entry) {
 }
 
 /** One group of what was saved, or '' when there is none. */
-const groupHtml = (title, rows) =>
+export const groupHtml = (title, rows) =>
   rows.length
     ? `<div class="log-saved__group"><h2>${title}</h2><ul>${rows
         .map((row) => `<li>${row}</li>`)
         .join('')}</ul></div>`
     : '';
 
-/** Each skill saved: its name, and who did it. */
-function skillRows(entry) {
+/** A note under its row, or ''. */
+const noteLine = (text) => (text ? `<small>${escapeHtml(text)}</small>` : '');
+
+/** Each skill saved: its name, and who did it; `withNotes` its note too. */
+export function skillRows(entry, withNotes = false) {
   const { people, skills } = peopleForForm(entry);
   const nameOf = (id) => (people.find((person) => person.id === id) || {}).name || 'Someone';
   return skills.map((skill) => {
     const parts =
       entry.type === ENTRY_TYPE.SCENARIO ? 'Talked through' : partsInWords(skill, nameOf);
-    return `<b>${escapeHtml(skillName(skill))}</b><small>${escapeHtml(parts)}</small>`;
+    return `<b>${escapeHtml(skillName(skill))}</b><small>${escapeHtml(parts)}</small>${withNotes ? noteLine(skill.complication) : ''}`;
   });
 }
 
-/** Each medicine saved: its name and indication. */
-const medicineRows = (entry) =>
-  entry.meds.map(
+/** Each medicine saved: its name and indication; `withNotes` its note too. */
+export const medicineRows = (entry, withNotes = false) =>
+  (entry.meds || []).map(
     (medicine) =>
       `<b>${escapeHtml(medicine.medicine)}</b>${indicationHtml(
         medicine.indication || 'Outside the guidelines',
         medicine.guideline,
-      )}`,
+      )}${withNotes ? noteLine(medicine.note) : ''}`,
   );
 
 /** "3 used, 1 for Learn next". */
@@ -83,16 +87,42 @@ function noteRows(entry) {
 }
 
 /** The lines under the summary: who hears of it, and anything that did not go as planned. */
-function linesHtml({ asked, toldOfChange, missed, problem, debriefWith }) {
+function linesHtml({ asked, toldOfChange, missed, problem, debriefWith, isOnlyInYours }) {
   const lines = [
     debriefWith ? `It’s in ${debriefWith}’s Skills and in Mentoring › Debriefs too.` : '',
     asked.length ? `${namesInWords(asked)} will be asked to add this to their log.` : '',
     toldOfChange.length ? `${namesInWords(toldOfChange)} will be offered your change.` : '',
+    isOnlyInYours ? 'This job has locked, so what you changed is only in your copy.' : '',
     missed ? `Learn next is full, so ${plural(missed, 'guideline')} wasn’t added.` : '',
     problem,
   ].filter(Boolean);
   return lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
 }
+
+/** The button that opens an entry, or once it is locked this person's own part of it, in the form. */
+const changeButtonHtml = (entryId, label) =>
+  `<button class="log-saved__change" type="button" data-action="skills-saved-change"
+    data-entry="${escapeHtml(entryId)}">${label}</button>`;
+
+/** Until when an entry can be changed, and the button that does (feature 51); '' once it can't be. */
+export function changePromptHtml(entry) {
+  const stage = lockStage(entry);
+  if (stage === LOCK_STAGE.LOCKED) return '';
+  if (stage === LOCK_STAGE.OPEN) {
+    return `<p>You can change this until ${lockTimeInWords(locksAt(entry))}.</p>${changeButtonHtml(
+      entry.entryId,
+      'Change this entry',
+    )}`;
+  }
+  const own = ownPartWords(entry);
+  return `<p>It’s locked now, but you can change your own ${own} until ${lockTimeInWords(
+    ownPartLocksAt(entry),
+  )}.</p>${changeButtonHtml(entry.entryId, `Change my ${own}`)}`;
+}
+
+/** A person's own part of an entry, in words: a simulation has no patient. */
+export const ownPartWords = ({ type }) =>
+  type === ENTRY_TYPE.JOB ? 'patient details or private notes' : 'private notes';
 
 /** Draws the "Entry saved" screen for state.savedEntry. */
 export function renderEntrySaved() {
@@ -117,6 +147,6 @@ export function renderEntrySaved() {
   }<h1>${title}</h1><p>${whenText(entry)} ${where}</p></header>
     <div class="log-saved__body"><section class="log-saved__summary" aria-label="What was saved">${summary}</section>
     ${linesHtml(saved)}${error}${entry.debrief ? '' : checkFooterHtml({ ...saved, type: entry.type, skills })}
-    <button class="log-saved__change" type="button" data-action="skills-saved-change">Change this entry</button></div>
+    ${changePromptHtml(entry)}</div>
     <div class="skills-save-bar"><button class="skills-save" type="button" data-action="skills-saved-done">Done</button></div></main>`;
 }

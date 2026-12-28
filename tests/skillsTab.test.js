@@ -457,6 +457,35 @@ test('the Skills home: next up, recent entries and the menu, no totals (SK-AI, S
   await open('skills/entries');
   assert.equal($('.skills-form__title').textContent, 'All entries');
   assert.equal($$('.skills-entry').length, 1);
+  const today = new Date().toLocaleDateString('en-NZ', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+  assert.equal(
+    $('.skills-days .skills-label').textContent,
+    today,
+    'a heading for each day (SK-CS)',
+  );
+  assert.equal($('.skills-entry b').textContent, 'Job', 'so the row has no date');
+  await tap(withText('.skills-segment', 'Calendar'));
+  assert.equal($$('button.skills-month__day').length, 1, 'only a day with entries can be tapped');
+  assert.match($('button.skills-month__day').getAttribute('aria-label'), /, 1 entry$/);
+  assert.equal($('button.skills-month__day').getAttribute('aria-pressed'), 'true');
+  assert.equal($$('.skills-month__arrow:disabled').length, 2, 'nothing earlier, and no future');
+  assert.equal($$('.skills-entry').length, 1, 'its entries are below');
+  await searchEntries('nobody');
+  assert.equal($('.skills-month'), null);
+  await searchEntries('');
+  state.entriesMonth = '2020-01';
+  await searchEntries('io');
+  assert.equal($$('.skills-entry').length, 1, 'a search opens the month of what it finds');
+  await searchEntries('');
+  await tap($('.skills-entry'));
+  await back();
+  assert.ok($('.skills-month'), 'back from an entry to the calendar');
+  await tap(withText('.skills-segment', 'List'));
+  assert.equal($('.skills-month'), null);
   await searchEntries('io access');
   assert.equal($$('.skills-entry').length, 1, 'found by its skill');
   await searchEntries('nobody');

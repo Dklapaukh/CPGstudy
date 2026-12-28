@@ -57,6 +57,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   shows a mentor code and one that takes it and opens the space (MS-AM, `tests/mentoringStart.test.js`), and on the demo
   it says mentoring needs an account (MS-AF, `tests/app.test.js`). Who may reach what:
   `npm run check:schema`.
+- Quicker debriefs (feature 54): the icon's shortcuts open the log form and the debrief form, and Close leads to Skills or Debriefs; with
+  several people linked, Add a debrief stops at Debriefs (SK-CR, `tests/appShortcuts.test.js`). A mentor's set-up card ticks what is done
+  and stays away once skipped; Our debrief structure is a card that opens its form (MS-AN, `tests/mentoring.test.js`).
 - Manager page (`tests/manager.test.js`): a wrong password shows the message; the numbers hold
   no notes; a mentee outside the team is not shown and the Mentors section stays (MV-N); team numbers
   carry labels for the phone's person cards (MV-Q); the team page has no Scenarios section and
@@ -156,7 +159,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   tapped, today's day chosen, then Save roster) or days of the week (the days on tapped, saved at
   each tap); each day says On or Off; the line under it says where today falls (`tests/app.test.js`).
 - Editor page (`tests/editor.test.js`): sign in, tap a text to edit it, Edit all, leave out,
-  undo; scenarios edited in place, new and deleted; a benchmark set changed and reset; no job sections; Needs
+  undo; scenarios edited in place, new and deleted; a benchmark set changed and reset; the default debrief questions changed, refused
+  when empty or over 8, and reset (MS-AO); no job sections; Needs
   review after a guidelines change. Related lists (`tests/relatedEditor.test.js`): batches with
   "n of N reviewed"; a list drawn as the learner card with close calls first and quoted words;
   saving refused without a verdict and a choice on every item; Keep, Change (label and reason),
@@ -187,6 +191,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   steps when blocked, and turning on by itself once allowed). By hand on a
   phone: Add to Home Screen on an iPhone, a reminder arrives at the chosen time into a shift and
   a tap opens Activities; none once the card is done.
+- No NHI numbers (feature 53, `tests/nhiBlock.test.js`, `tests/nhiCheck.test.js`): ABC1234 or ABC12DE in the log form, a comment, a
+  Finish form, Write your own, Mentoring or the editor page: the pop-up, one button, the number selected, nothing saved; a guideline note is
+  kept without it; not in half-written forms on the phone; Dec2026 and TXA10mg save.
 - Skills tab (feature 30, `tests/skillsTab.test.js`, `tests/skillsLog.test.js`): the tab bar reads
   Guidelines · Activities · Skills · Mentoring; an empty tracker, + Log opens a Job with the patient
   box and "No names, NHI…" and the crew is On care or Offsider; Save with nothing asks
@@ -194,7 +201,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   and stepped; the Guidelines section starts folded with its count; a medicine searched drug
   first, then its indication, is its name and indication with an optional note that syncs, no
   dose (SK-AN); status at hospital only after a transport; Save uploads the entry
-  without the patient (kept on the phone) and ticks Learn next; Your log lists medicines, skills and guidelines with jobs and dates, searched, sorted and each with a page (`tests/practiceTable.test.js`); entries searched by skill or person; an entry reopens with its patient and deletes everywhere; a finished scenario offers
+  without the patient (kept on the phone) and ticks Learn next; Your log lists medicines, skills and guidelines with jobs and dates, searched, sorted and each with a page (`tests/practiceTable.test.js`); entries searched by skill or person, as a list by day or a month's calendar (`tests/entryDays.test.js`); an entry reopens with its patient and deletes everywhere; a finished scenario offers
   "Log it in Skills", prefilled and talked through. Additions (SK-W to SK-AE): a Job
   takes several people, each skill saying who did it, their one supervisor and witnesses (SK-AW,
   `tests/skillPeople.test.js`); a skill
@@ -250,11 +257,16 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - **The demo and accounts (GA-L, `tests/demoAccountAsk.test.js`):** Learn next and saving a log entry ask for an account; an
   entry typed first waits for the new account. **A removed mentoring link (SK-BU, `tests/skillsDebrief.test.js`):** its debriefs go,
   the jobs stay whole and open as Jobs. **Who a run is for (CS-H, `tests/accountSignIn.test.js`)** can be chosen first.
+- **Locked entries (feature 51, SK-CQ, `tests/skillsLock.test.js`, `tests/entryLock.test.js`):** 24 hours after its first save an entry opens as a
+  page to read, with Delete; a form left open saves once, up to an hour late; later changes are shown to copy; a shared job locks for everyone at
+  once, with no late change offered; one added late leaves only patient details and private notes open, for a day.
 - **Linked jobs (SK-BX, SK-BY, `tests/skillsLinked.test.js`):** the other person's change is offered, checked in the form, and taken or left;
   a change here is offered to them; a supervisor who added the job has confirmed it; a debrief from a link since removed arrives, and says so
   with a dot until Open or OK (SK-CH, `tests/skillsDebrief.test.js`). Once added, both people's later changes, notes and all, are put together when taken; private notes are never sent (SK-CO).
 - **Shift colours (SK-CL, `tests/manager.test.js`):** the manager page's Shift colours has Confirm, Not right and Take back. In Settings someone confirmed can confirm a
   colleague by their whole email (SK-CN, `tests/shiftColour.test.js`).
+- **Accepting a job in one tap (feature 55, `tests/skillsShared.test.js`, `tests/jobNotices.test.js`):** "Add to my log" on the Skills card adds it as it was logged, with
+  no form, leaving an unfinished entry alone. The same on an Android notification opens nothing; the job is in the log when the app next opens.
 - **Job notifications (feature 41, `tests/notices.test.js`):** a switch for each kind in Settings (NT-D); the reminder and they leave each other on;
   signing out takes the phone off and ends the browser's own, with no signal too (NT-E, `tests/signOutPush.test.js`). By hand: one arrives, and a tap opens Skills; a mentor's new debrief tells the mentee (NT-C).
 - **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an

@@ -28,6 +28,7 @@ How each part works, one file each in `docs/`.
 - [Skills log](docs/skills-log.md): jobs, scenarios and manikin practice on the Skills tab; its [decisions](docs/skills-log-decisions.md) are in their own file
 - [Mentoring space](docs/mentoring.md)
 - [Get the app](docs/get-the-app.md): installing it from the website, and the iPhone and iPad guide
+- [No NHI numbers](docs/nhi-block.md): text with one is never saved or sent
 - [Notifications](docs/notifications.md): the phone's notifications about shared jobs and debriefs
 
 **Activities**
@@ -60,6 +61,7 @@ How each part works, one file each in `docs/`.
 - [Content updates](docs/content-updates.md): publishing new guidelines, the daily PDF check, rebuilding from the PDF
 - [Hosting](docs/hosting.md): how the app is published, and going back
 - [Supabase](docs/supabase.md): sign-in and the database
+- [Backups](docs/backups.md): the owner's weekly private copy of the database, and putting one back
 - [Security](docs/security.md): the checklist, the Content Security Policy and accepted risks
 - [Behaviour checklist](docs/behaviour-checklist.md): what must still work after any change
 

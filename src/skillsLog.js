@@ -137,6 +137,9 @@ export function syncedRecord(draft) {
   if (draft.checkSent) record.checkSent = draft.checkSent;
   // The shared job it was added from, so a change can be offered to its writer (SK-BX).
   if (draft.offerId) record.offerId = draft.offerId;
+  // When it was first saved, and reached this log if someone else saved it first (feature 51).
+  if (draft.savedAt) record.savedAt = draft.savedAt;
+  if (draft.addedAt) record.addedAt = draft.addedAt;
   const notes = String(draft.notes || '')
     .trim()
     .slice(0, MAX_SKILL_LOG_NOTES);
@@ -432,9 +435,15 @@ export const logSettingsNote = (settings) => JSON.stringify({ ...settings, v: SK
 /* ---------- Text that may identify someone (SK-AD) ---------- */
 
 const IDENTIFIER_CHECKS = [
-  // An NHI: three letters (no I or O) then four digits, or the newer two digits and two letters.
+  // An NHI written with a space or dash, in capitals (ABC 1234) or after the word NHI. One written
+  // together is not asked about but stopped (nhiCheck.js); a month, a dose and its unit are neither.
   {
-    pattern: /\b[A-HJ-NP-Z]{3}(\d{4}|\d{2}[A-HJ-NP-Z]{2})\b/i,
+    pattern:
+      /\b(?!(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|DEC) (?:19|20)\d{2}\b)(?!(?:TXA|GTN)\b)[A-HJ-NP-Z]{3}[ -](?:\d{4}|\d{2}[A-HJ-NP-Z]{2})\b(?! ?(?:mg|mcg|mL|ml|g|kg|units?|J)\b)/,
+    reason: 'It looks like it has an NHI number.',
+  },
+  {
+    pattern: /\bnhi\b[^a-z0-9]*[a-hj-np-z]{3}[ -](?:\d{4}|\d{2}[a-hj-np-z]{2})\b/i,
     reason: 'It looks like it has an NHI number.',
   },
   { pattern: /\b\d{1,2}[/.-]\d{1,2}[/.-](19|20)?\d{2}\b/, reason: 'It looks like it has a date.' },

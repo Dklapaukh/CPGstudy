@@ -16,7 +16,7 @@ import {
 import { ROUND_KINDS } from './roundKinds.js';
 import { clearPatients } from './skillsLogState.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
-import { skillsClickActions, skillsInput, skillsChange } from './skillsEvents.js';
+import { skillsClickActions, skillsInput, skillsChange, openNewestMonth } from './skillsEvents.js';
 import { closeForm, formPulledDown } from './leaveForm.js';
 import { startSheetDrag } from './views/sheetDrag.js';
 import {
@@ -169,6 +169,7 @@ import { startPieceDrag } from './views/sortDrag.js';
 import { toggleLineSheet, closeLineSheet, startLineSheetDrag } from './views/lineSheet.js';
 import { placesOf, glideFrom } from './views/glide.js';
 import { askFirst } from './askFirst.js';
+import { stoppedForNhi } from './nhiBlock.js';
 import { tickPhone } from './phoneTick.js';
 import { getTheAppClicks, offerAccount } from './getTheApp.js';
 import { openCommentPanel } from './views/commentPanel.js';
@@ -291,6 +292,19 @@ async function updateNow() {
 function focusNotes() {
   showNotesArea(true);
   byId('notes-input').focus();
+}
+
+// Long enough for a tap on a link or Back to leave the guideline first.
+const NOTE_LEFT_MS = 300;
+
+/**
+ * The notes box was left: with an NHI number in it, and the guideline still open, the pop-up asks for it
+ * to be taken out (NH-C). Someone who leaves the guideline is not held up: it was never saved.
+ */
+function checkNoteLeft(notes) {
+  setTimeout(() => {
+    if (notes.isConnected && document.activeElement !== notes) stoppedForNhi(notes.value);
+  }, NOTE_LEFT_MS);
 }
 
 /* ---------- Review queue ---------- */
@@ -444,6 +458,7 @@ function saveScenarioDebrief(button) {
   const scenario = scenarioById(button.dataset.id);
   if (!scenario) return;
   const run = readDebrief();
+  if (stoppedForNhi(DEBRIEF_TEXTS.map(([key]) => run[key]))) return;
   // Sent to someone else, a run is known by its time: pressed again after a lost reply, it keeps the
   // first press's, so the database takes it once (T11).
   if (isSavingByCode() || byId('scenario-run-for')?.value) {
@@ -574,7 +589,10 @@ const PICKER_SCREENS = {
   'skills-guideline': renderSkillForm,
   'skills-learn': renderSkillForm,
   'skills-person': renderSkillForm,
-  'skills-entries': renderSkills,
+  'skills-entries': () => {
+    openNewestMonth();
+    renderSkills();
+  },
   'skills-practice': renderSkills,
 };
 
@@ -1281,6 +1299,9 @@ export function attachEventListeners() {
   });
 
   app.addEventListener('input', handleInput);
+  app.addEventListener('focusout', ({ target }) => {
+    if (target.id === 'notes-input') checkNoteLeft(target);
+  });
   app.addEventListener('change', handleChange);
   // Whatever a tap or letter changed in a half-written form is kept on the phone (F11).
   ['input', 'change'].forEach((type) => app.addEventListener(type, noteFinishForm));

@@ -50,7 +50,7 @@ const EVERY_BOX = {
   'src/views/skillsPickerView.js skills-skill-search': leftOut,
   'src/views/skillsPickerView.js skills-medicine-search': leftOut,
   'src/views/skillsQuotesView.js quote': writing,
-  'src/views/skillsView.js skills-entries-search': leftOut,
+  'src/views/skillsEntriesView.js skills-entries-search': leftOut,
   'src/views/skillsView.js input ${field}': writing,
   'src/views/skillsView.js skills-date': leftOut,
   'src/views/skillsView.js skills-person-search': leftOut,

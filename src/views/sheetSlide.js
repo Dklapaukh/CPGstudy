@@ -9,6 +9,7 @@ import {
   SCENARIO_HASH_PREFIX,
   SKILLS_DEBRIEF_HASH,
   SKILLS_HASH,
+  SKILL_ENTRY_HASH,
   SKILL_LOG_HASH,
   SKILL_SAVED_HASH,
 } from '../constants.js';
@@ -18,6 +19,7 @@ import { isMentoringAddress } from '../mentoring/address.js';
 const isUnderSheet = (id) =>
   id === SKILLS_HASH ||
   id.startsWith(`${SKILLS_HASH}/`) ||
+  id.startsWith(`${SKILL_ENTRY_HASH}/`) ||
   id.startsWith(`${SKILLS_DEBRIEF_HASH}/`) ||
   id.startsWith(SCENARIO_HASH_PREFIX) ||
   isMentoringAddress(id);
