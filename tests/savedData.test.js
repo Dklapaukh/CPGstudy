@@ -92,9 +92,8 @@ beforeEach(() => signInAs(ALEX));
 
 test('F29: nothing one person did is left for the next on the same phone', async () => {
   Object.assign(state, {
-    myRunCode: { code: 'ABC234', until: Date.now() + HOUR },
-    runCodeTyped: 'XYZ789',
-    runCodeName: 'Saving to Sam.',
+    runPerson: { person: 'XYZ789', name: 'Sam' },
+    runOfferMessage: { text: 'ABC234 is in your record.' },
     customDraft: { title: 'Alex’s scenario' },
     pickerSearch: { 'skills-person': 'Sam' },
     searchText: 'seizure',

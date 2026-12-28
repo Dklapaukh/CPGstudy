@@ -39,7 +39,7 @@ function switchesHtml() {
   const status = [reminderStatusText(), noticeStatusText()].filter(Boolean).join(' ');
   return `${settingsCardHtml(reminderSwitchHtml() + noticeSwitchesHtml())}
     <p class="settings-hint" role="status">${status}</p>${permissionHelpHtml()}
-    <p class="settings-hint">Those about jobs and debriefs say who, never what the job was.</p>`;
+    <p class="settings-hint">Those about jobs, debriefs and scenario runs say who, never what the job was or how a run went.</p>`;
 }
 
 /** The whole screen below its title. */

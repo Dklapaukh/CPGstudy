@@ -198,7 +198,7 @@ test('where the reminder is on, these are on by themselves; signing out takes th
   const { checkNoticePhone } = await import('../src/noticeState.js');
   await checkNoticePhone();
   assert.equal(noticePhone, ENDPOINT);
-  assert.deepEqual(wants, ['jobs', 'debriefs', 'declined'], 'all, until one is turned off');
+  assert.deepEqual(wants, ['jobs', 'debriefs', 'declined', 'runs'], 'all, until one is turned off');
   const { signOut } = await import('../src/navigation.js');
   await signOut('Signed out.'); // with a message, unsent changes are set aside and not asked about
   assert.equal(noticePhone, null, 'nothing about Alex on a phone Alex has left');

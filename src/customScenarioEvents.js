@@ -57,10 +57,10 @@ export function openWriteScenario() {
   renderWriteScenario();
 }
 
-/** Reads the custom scenarios again, then redraws the Scenarios screen if they changed. */
-export async function refreshCustomScenariosOnList() {
+/** Reads the custom scenarios again (`justAdded`: refreshCustomScenarios), then redraws the Scenarios screen if they changed. */
+export async function refreshCustomScenariosOnList(justAdded = []) {
   try {
-    const changed = await refreshCustomScenarios(bankScenarioIds());
+    const changed = await refreshCustomScenarios(bankScenarioIds(), justAdded);
     if (changed && location.hash === `#${SCENARIOS_HASH}`) renderScenarioList();
   } catch {
     // Offline or signed out: the ones kept on this phone are shown, and read again next time.

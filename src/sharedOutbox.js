@@ -1,6 +1,6 @@
 /*
- * What this person has decided about shared jobs and the database has not heard yet (F35): offers
- * to others, offers taken back, and answers to offers. Kept on this phone by account until sent,
+ * What this person has decided about shared jobs, and scenario runs sent to someone (CS-I), that the database
+ * has not heard yet (F35): offers to others, offers taken back, and answers to offers. Kept on this phone by account until sent,
  * so none is lost offline or when the app closes. The newest decision about an offer replaces an
  * older one still waiting. Never the patient (sharedJobs.js, copyFor).
  * Depends on phoneStorage.js, supabaseData.js and constants.js.
@@ -9,21 +9,25 @@ import { keepOnPhone, keptObject } from './phoneStorage.js';
 import { callDatabaseFunction, isRefusedForGood, DatabaseRefusedError } from './supabaseData.js';
 import { SHARED_OUTBOX_KEY } from './constants.js';
 
-/** What waits for `account`: { key: { name (the database function), args } }. */
-const waitingFor = (account) => keptObject(SHARED_OUTBOX_KEY)[account] || {};
+/** What waits for `account`: { key: { name (the database function), args, isKept?, about?, refused? } }. */
+export const waitingFor = (account) => keptObject(SHARED_OUTBOX_KEY)[account] || {};
 
 /** Keeps `waiting` as what waits for `account`. */
 function keepWaiting(account, waiting) {
   const all = keptObject(SHARED_OUTBOX_KEY);
   if (Object.keys(waiting).length) all[account] = waiting;
   else delete all[account];
-  keepOnPhone(SHARED_OUTBOX_KEY, Object.keys(all).length ? JSON.stringify(all) : null);
+  return keepOnPhone(SHARED_OUTBOX_KEY, Object.keys(all).length ? JSON.stringify(all) : null);
 }
 
-/** Puts a call to database function `name` in line to be sent, in place of any under `key`. */
-export function putInOutbox(account, key, name, args) {
+/**
+ * Puts a call to database function `name` in line to be sent, in place of any under `key`. With `more.isKept`
+ * one refused for good stays here, marked `refused` with the reply's status, until it is put in line again; `more.about`
+ * is for the screen only. Returns false when a full phone could not keep it.
+ */
+export function putInOutbox(account, key, name, args, more = {}) {
   refusedKeys.delete(key);
-  keepWaiting(account, { ...waitingFor(account), [key]: { name, args } });
+  return keepWaiting(account, { ...waitingFor(account), [key]: { name, args, ...more } });
 }
 
 /** True while something under `key` has not been sent. */
@@ -41,7 +45,8 @@ export const wasRefused = (key) => refusedKeys.has(key);
 /** Sends one waiting call. Returns false when the database can't be reached now. */
 async function sendOne(account, key) {
   const call = waitingFor(account)[key];
-  if (!call) return true;
+  if (!call || call.refused) return true;
+  let refusal = 0;
   try {
     await callDatabaseFunction(call.name, call.args, account);
   } catch (error) {
@@ -49,12 +54,14 @@ async function sendOne(account, key) {
     const isForGood = isRefusedForGood(error) || error.status === NOT_ALLOWED_STATUS;
     // A database that answered but is busy keeps this one for later and still takes the others.
     if (!isForGood) return isAnswered;
+    refusal = error.status;
     refusedKeys.add(key); // sending it again can't help
-    console.warn('A shared job was refused', error);
+    console.warn('Something shared was refused', error);
   }
   const waiting = waitingFor(account);
   if (JSON.stringify(waiting[key]) !== JSON.stringify(call)) return sendOne(account, key);
-  delete waiting[key];
+  if (call.isKept && refusal) waiting[key] = { ...call, refused: refusal };
+  else delete waiting[key];
   keepWaiting(account, waiting);
   return true;
 }

@@ -8034,19 +8034,62 @@ button.skills-line {
   display: flex;
   flex-direction: column;
 }
-/* Run codes (CS-B): the learner's code in large, spaced letters, easy to read across a room. */
-.scenario-run-code-shown {
-  margin: 0.4rem 0;
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  font-variant-numeric: tabular-nums;
+/* Scenario runs sent as a request (CS-I): the cards of those to answer, those sent, and the search for who a run
+   is for, whose people are the log form's cards on a plain card. */
+.scenario-screen {
+  --crew-edge: var(--colour-line);
+  --log-sheet: var(--colour-surface);
 }
-/* The runner's box for that code: capitals, spaced, as it is shown. */
-.scenario-run-code {
-  max-width: 12rem;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
+.run-offer {
+  border-left: 4px solid var(--family-scenarios);
+}
+.run-offer p,
+.run-sent p,
+.run-person p {
+  margin: 0 0 0.6rem;
+}
+.run-offer small,
+.run-sent small,
+.run-person small {
+  display: block;
+  color: var(--colour-muted);
+}
+.run-offer .skills-chips,
+.run-sent .skills-chips {
+  margin-bottom: 0;
+}
+.run-offer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--family-scenarios-text);
+  font-weight: 700;
+}
+#run-sent .scenario-fold {
+  margin-top: 0.5rem;
+}
+.run-sent-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.run-sent {
+  padding: 0 0 0.8rem;
+}
+.run-sent + .run-sent {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--colour-line);
+}
+.run-person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 0.8rem;
+}
+.run-person p {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 /*
  * The verbal scenario form (views/scenarioDraftForm.js), shared by the editor page's New

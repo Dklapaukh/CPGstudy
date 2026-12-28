@@ -15,7 +15,12 @@ export const PUSH_USE = { REMINDER: 'reminder', NOTICES: 'notices' };
 const KINDS = 'noticeKinds';
 
 // The kinds of notification, a switch each in Settings, as notice_phones.wants names them (NT-D).
-export const NOTICE_KIND = { JOBS: 'jobs', DEBRIEFS: 'debriefs', DECLINED: 'declined' };
+export const NOTICE_KIND = {
+  JOBS: 'jobs',
+  DEBRIEFS: 'debriefs',
+  DECLINED: 'declined',
+  RUNS: 'runs', // a verbal scenario run to answer (CS-I)
+};
 
 /** What was last said on this phone about `use`: true, false, or undefined. */
 export const pushUse = (use) => (keptObject(PUSH_USES_KEY)[state.trackerKey] || {})[use];
