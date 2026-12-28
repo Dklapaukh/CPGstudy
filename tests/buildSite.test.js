@@ -71,10 +71,9 @@ test('the build number is written in, with a fingerprint of every kept file', ()
   assert.equal(BUILD, '', 'the repository itself has none');
 });
 
-/** Builds the site into a new folder named `name` and returns its files' text, by path. */
-function builtText(name, options) {
-  const parent = mkdtempSync(join(tmpdir(), 'site-'));
-  const folder = join(parent, name);
+/** Builds the site into a new folder and returns its files' text, by path. */
+function builtText(options) {
+  const folder = mkdtempSync(join(tmpdir(), 'site-'));
   try {
     const build = buildSite(folder, options);
     const files = readdirSync(folder, { recursive: true, withFileTypes: true })
@@ -85,7 +84,7 @@ function builtText(name, options) {
     );
     return { build, text };
   } finally {
-    rmSync(parent, { recursive: true });
+    rmSync(folder, { recursive: true });
   }
 }
 
@@ -103,26 +102,25 @@ const TEST = [
 ];
 
 test('the live app never uses the test database', () => {
-  const { text } = builtText('site');
+  const { text } = builtText();
   assert.deepEqual(filesWith(text, TEST), []);
   assert.deepEqual(filesWith(text, LIVE), [...PAGES, 'src/constants.js'].sort());
 });
 
 test('the preview uses only the test database, in its pages’ security lines too', () => {
-  const live = builtText('site');
-  [builtText('site', { isPreview: true }), builtText('preview')].forEach(({ build, text }) => {
-    assert.deepEqual(filesWith(text, LIVE), []);
-    assert.deepEqual(filesWith(text, TEST), [...PAGES, 'src/constants.js'].sort());
-    assert.ok(text['src/constants.js'].includes(`'${TEST_DATABASE.publishableKey}'`));
-    assert.ok(text['src/constants.js'].includes(`'${TEST_DATABASE.pushPublicKey}'`));
-    PAGES.forEach((page) =>
-      assert.ok(text[page].includes(`connect-src 'self' ${TEST_DATABASE.url};`)),
-    );
-    assert.notEqual(build, live.build, 'phones see it as another version');
-    const { hashes } = JSON.parse(text['version.json']);
-    const fingerprint = createHash('sha256').update(text['src/constants.js']).digest('hex');
-    assert.equal(hashes['src/constants.js'], fingerprint);
-  });
+  const live = builtText();
+  const { build, text } = builtText({ isPreview: true });
+  assert.deepEqual(filesWith(text, LIVE), []);
+  assert.deepEqual(filesWith(text, TEST), [...PAGES, 'src/constants.js'].sort());
+  assert.ok(text['src/constants.js'].includes(`'${TEST_DATABASE.publishableKey}'`));
+  assert.ok(text['src/constants.js'].includes(`'${TEST_DATABASE.pushPublicKey}'`));
+  PAGES.forEach((page) =>
+    assert.ok(text[page].includes(`connect-src 'self' ${TEST_DATABASE.url};`)),
+  );
+  assert.notEqual(build, live.build, 'phones see it as another version');
+  const { hashes } = JSON.parse(text['version.json']);
+  const fingerprint = createHash('sha256').update(text['src/constants.js']).digest('hex');
+  assert.equal(hashes['src/constants.js'], fingerprint);
 });
 
 test('only `dev` is published with the test database', () => {

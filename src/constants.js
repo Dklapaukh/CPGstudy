@@ -3,11 +3,10 @@
  * Entry fields (kept short because they are stored on phones and in the database): s = status
  * code, n = note text, t = time of last edit in milliseconds.
  */
-// The preview copy (published from the `dev` branch at its own address, or under /preview/) saves on
-// the phone under its own names, so it never touches the live app's data.
+// The preview copy (published from the `dev` branch at its own address) saves on the phone under its
+// own names, so it is never taken for the live app's data.
 export const IS_PREVIEW =
-  typeof location !== 'undefined' &&
-  (location.pathname.includes('/preview/') || /(?:^|-)preview\./.test(location.hostname));
+  typeof location !== 'undefined' && /(?:^|-)preview\./.test(location.hostname);
 const KEY_PREFIX = IS_PREVIEW ? 'preview-' : '';
 export const STORAGE_KEY = `${KEY_PREFIX}eas-cpg-tracker-v2`;
 export const REQUEST_TIMEOUT_MS = 20000;
@@ -452,6 +451,9 @@ export const TEXT_SIZE_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-text-size-v1`;
 export const FONT_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-font-v1`;
 // "Answer by" (DD-K): push up to answer, or tap. Belongs to this phone, like the appearance.
 export const ANSWER_BY_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-answer-by-v1`;
+// The hand that pulls the plunger in "Draw up the dose" (DU-AG). Belongs to this phone too.
+export const HAND_STORAGE_KEY = `${KEY_PREFIX}eas-cpg-hand-v1`;
+export const HAND = { LEFT: 'left', RIGHT: 'right' };
 export const ANSWER_BY = { MOVING: 'moving', TAPPING: 'tapping' };
 export const APP_SETTINGS_ENTRY_ID = 'app-settings';
 export const REVIEW_AFTER_DAYS = { MIN: 0, MAX: 180, DEFAULT: 0 };

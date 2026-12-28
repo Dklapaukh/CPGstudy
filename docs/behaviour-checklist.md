@@ -140,8 +140,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   saline, Ready to give, push down, Check. It moves by dragging, − and +, and arrow keys; an empty ampoule is tapped again for another; IM has
   the IM needle; Start again empties it. Check marks the amount drawn up, the dilution and the dose, with the guideline's lines.
 - Draw up the dose from a powder: push saline into the vial, Shake, draw up; Ceftriaxone IM in two syringes, given one after the other. From a
-  bag: push the medicine in, which labels the bag, Shake, then the same or a new syringe; both bags show. The ml drawn up or given show at the
-  top right (DU-W to DU-AD).
+  bag: push the medicine in, which labels the bag, Shake, then the same or a new syringe; both bags show. The ml drawn up or given show, and
+  how much is medicine and how much saline (DU-W to DU-AE).
+- Draw up the dose: the route is a coloured tag by the name; "Hand you draw up with" on the start screen puts the ampoules on that side and
+  the magnifier on the other, and is kept on the phone (DU-AF, DU-AG).
 - Draw up the dose of Enoxaparin or Tenecteplase asks the preparation first, then shows the marked syringe (DU-Q). For all, a
   miss comes back once at the end and the best score is saved per practice level.
 - End (Guideline quiz, Medicine test, Draw up the dose, Pick the guideline): with an answer given it asks in the

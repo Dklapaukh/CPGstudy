@@ -10,6 +10,7 @@ import {
   SOLID,
   RUBBER,
   FLUID,
+  YELLOW_FLUID,
   across,
   box,
   shaded,
@@ -132,13 +133,14 @@ function drawCollar(pen) {
 }
 
 /** The barrel with the plunger, what has been drawn up and the bung in it. */
-function drawBarrel(pen, { shape, half, bore, rod, bungHeight, top, level }) {
+function drawBarrel(pen, { shape, half, bore, rod, bungHeight, top, level, isYellow }) {
   const isEmpty = level === 0;
   shadedBox(pen, -half, top, shape.barrel, 1.2 - top, [0.4, 0.4, 1.2, 1.2], CLEAR);
   if (shape.isSlim) box(pen, -bore, top, bore * 2, 0.4 - top, 0, 'rgba(165, 178, 194, 0.28)');
   shadedBox(pen, -rod / 2, top, rod, level - top, 0, PLUNGER_INSIDE);
   if (!shape.isSlim) box(pen, -0.4, top, 0.8, level - top, 0, 'rgba(120, 135, 152, 0.28)');
-  if (!isEmpty) shadedBox(pen, -bore, level, bore * 2, 0.6 - level, [0, 0, 0.8, 0.8], FLUID);
+  const fluid = isYellow ? YELLOW_FLUID : FLUID;
+  if (!isEmpty) shadedBox(pen, -bore, level, bore * 2, 0.6 - level, [0, 0, 0.8, 0.8], fluid);
   // The bung's lower edge is what is read against the marks.
   shadedBox(pen, -bore, level - bungHeight, bore * 2, bungHeight, 0.5, RUBBER);
   box(
@@ -207,10 +209,10 @@ function drawMarks(pen, size, { shape, half }, ink, font) {
 
 /**
  * A syringe of `size` ml holding `volume` ml, in mm, with its 0 mark at the pen's place. The marks are
- * dark on the barrel and light over the bung, so the one being read stays clear.
+ * dark on the barrel and light over the bung, so the one being read stays clear. `isYellow` is the fluid.
  */
-export function drawSyringe(pen, size, volume, font) {
-  const parts = measures(size, volume);
+export function drawSyringe(pen, size, volume, font, isYellow = false) {
+  const parts = { ...measures(size, volume), isYellow };
   const { shape, half, bore, bungHeight, top, level } = parts;
   drawShadow(pen, parts);
   drawPlunger(pen, parts);

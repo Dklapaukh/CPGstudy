@@ -1,7 +1,5 @@
-# Checks every push, and publishes to GitHub Pages only when the checks pass (review, 6 Dec 2026).
-# Needs Settings > Pages > Source: "GitHub Actions". Each publish builds the whole site: `main`
-# (the live app) at the root and `dev` (the owner's preview, 8 Dec 2026) under /preview/. Pages
-# only takes publishes from `main`, so a passing push to `dev` starts this workflow on `main`.
+# Checks every push, and publishes to Cloudflare only when the checks pass (docs/hosting.md): `main`
+# is the live app, `dev` the owner's preview.
 # A push of nothing but notes (.md files) is skipped: no notes are tested or published.
 # edits-sync starts this workflow itself after it pushes, since its pushes start no workflows.
 name: checks
@@ -23,8 +21,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run check:schema
-  # Cloudflare (docs/hosting.md): `main` is the live app, `dev` the preview, each at its own address.
-  # Runs once the account's number is saved in the repository's settings.
+  # Each branch at its own address. Runs once the account's number is saved in the repository's settings.
   publish-cloudflare:
     needs: check
     if: >-
@@ -51,72 +48,3 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-  # GitHub Pages, until the repository is private (Pages needs a public one on the free plan).
-  # A passing push to `dev` (or a run started by sync-dev) republishes the site from `main`,
-  # which picks up the new `dev`.
-  publish-preview:
-    needs: check
-    if: >-
-      github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' &&
-      !github.event.repository.private
-    runs-on: ubuntu-24.04
-    permissions:
-      actions: write
-    steps:
-      - run: gh workflow run checks.yml --ref main --repo "${{ github.repository }}"
-        env:
-          GH_TOKEN: ${{ github.token }}
-  publish:
-    needs: check
-    if: >-
-      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
-      !github.event.repository.private
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    # One publish at a time; a newer one waits rather than cancelling one under way.
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    steps:
-      # The live app: the newest `main`, whichever branch was pushed.
-      - uses: actions/checkout@v5
-        with:
-          ref: main
-          path: main-copy
-      # The preview: the newest `dev`, if the branch exists.
-      - id: dev
-        run: |
-          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" dev; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.dev.outputs.exists == 'true'
-        uses: actions/checkout@v5
-        with:
-          ref: dev
-          path: dev-copy
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      # Only the app's files, with a build number (scripts/build-site.js, F8 and F22). A branch from
-      # before that script is copied whole, without .git and .github.
-      - run: |
-          publish() {
-            if [ -f "$1/scripts/build-site.js" ]; then
-              (cd "$1" && node scripts/build-site.js "$GITHUB_WORKSPACE/$2")
-            else
-              mkdir -p "$2" && cp -r "$1/." "$2" && rm -rf "$2/.git" "$2/.github"
-            fi
-          }
-          publish main-copy site
-          if [ -d dev-copy ]; then publish dev-copy site/preview; fi
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
-      - id: deployment
-        uses: actions/deploy-pages@v5

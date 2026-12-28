@@ -66,7 +66,7 @@ with the same `<meta http-equiv="Content-Security-Policy">`. It tells the browse
 
 Inline styles stay allowed (`'unsafe-inline'` in `style-src`): the guideline colours, progress
 bars and quiz marks are set as `style="--…"` in the markup, and a style cannot run code.
-The policy is a `<meta>` tag, from when GitHub Pages published the app. What only works as a header
+The policy is a `<meta>` tag in each page. What only works as a header
 (`frame-ancestors`, which stops other sites showing the app in a frame, and a few more) is in `_headers`,
 which Cloudflare sends.
 
@@ -90,7 +90,7 @@ the policy in every page, or the browser blocks it.
   done any time.
 - SEC-B (owner, 6 Dec 2026): account pre-takeover is accepted for now (see Accepted risks).
 - SEC-C (owner, 6 Dec 2026): the app is published by `checks.yml` only after its checks pass on
-  `main` (GitHub Pages source "GitHub Actions"); pushing straight to `main` stays.
+  `main`; pushing straight to `main` stays.
 - SEC-D (Claude, 11 Dec 2026): the Content Security Policy above, as a `<meta>` tag in each page;
   inline styles stay allowed, since the markup sets colours that way and styles cannot run code.
 - SEC-E (owner, 11 Dec 2026): `npm audit` "warns, doesn't block": its own check on every push and

@@ -7,7 +7,6 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const SCOPE = 'https://app.test/';
-const PREVIEW_SCOPE = `${SCOPE}preview/`;
 const hash = (text) => createHash('sha256').update(text).digest('hex');
 
 /** Caches that work as the browser's, by address, with the query left off. */
@@ -87,13 +86,11 @@ async function phoneWithBuildA() {
   return { site, ...phone };
 }
 
-test('the worker answers only its own app files, never version.json or the preview', () => {
+test('the worker answers only its own app files, never version.json', () => {
   const { worker } = loadWorker(fakeSite());
   assert.equal(worker.handlesAddress(`${SCOPE}content/guidelines.js`, SCOPE), true);
   assert.equal(worker.handlesAddress(`${SCOPE}?x=1`, SCOPE), true);
   assert.equal(worker.handlesAddress(`${SCOPE}version.json?t=1`, SCOPE), false);
-  assert.equal(worker.handlesAddress(`${SCOPE}preview/src/main.js`, SCOPE), false);
-  assert.equal(worker.handlesAddress(`${PREVIEW_SCOPE}src/main.js`, PREVIEW_SCOPE), true);
   assert.equal(worker.handlesAddress('https://x.supabase.co/rest/v1/entries', SCOPE), false);
 });
 
