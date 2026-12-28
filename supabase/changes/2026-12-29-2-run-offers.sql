@@ -1,6 +1,7 @@
 -- Scenario runs sent as a request the other person accepts, in place of the 6-letter run code (feature 58, step 1;
 -- CS-I). Run it at the start of the release that needs it, before job-notices is deployed and the app is
--- published. It adds a table and four functions and changes no data; run_codes and its functions stay for phones
+-- published. It adds two tables and four functions, makes two runs of one scenario saved at once wait for each
+-- other (add_scenario_run), and changes no data; run_codes and its functions stay for phones
 -- still on the older app, and go in the release after. Undo: 2026-12-29-2-run-offers-undo.sql.
 begin;
 
@@ -18,15 +19,19 @@ create table if not exists public.run_offers (
   check (from_id <> to_id)
 );
 create index if not exists run_offers_to on public.run_offers (to_id);
+create index if not exists run_offers_created on public.run_offers (created_at);
 -- The same run is sent once, however often the app tries.
 create unique index if not exists run_offers_once
   on public.run_offers (from_id, to_id, scenario, (run -> 'at'));
--- The ids of those answered or withdrawn, and nothing else about them, so one sent again after a lost reply
--- does not come back. Kept 30 days.
+-- The ids of those answered or withdrawn, with who sent them and nothing else, so one sent again after a lost
+-- reply does not come back. Kept 30 days, and counted, so nobody can fill the table (send_run_offer).
 create table if not exists private.answered_run_offers (
   id uuid primary key,
+  sender uuid not null references public.profiles (id) on delete cascade,
   answered_at timestamptz not null default now()
 );
+create index if not exists answered_run_offers_sender on private.answered_run_offers (sender);
+create index if not exists answered_run_offers_at on private.answered_run_offers (answered_at);
 
 alter table public.run_offers enable row level security;
 alter table private.answered_run_offers enable row level security;
@@ -49,6 +54,79 @@ language sql immutable set search_path = '' as $$
     when notice in ('debrief', 'mentor_debrief') then 'debriefs'
     when notice = 'run' then 'runs'
     when notice = 'shift' then null else notice end;
+$$;
+
+-- Adds one scenario run to a person's own record of that scenario, as the app would save it on
+-- their phone, so the history trigger logs it and their app picks it up at its next sync.
+-- Keeps the newest 3 runs and stays under the entry's 5000 characters, as the app does
+-- (withScenarioRun). Called by add_mentee_run, add_run_by_code and answer_run_offer, which check who may.
+create or replace function private.add_scenario_run(person uuid, scenario text, run jsonb)
+returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  entry_id text := 'scenario-run-' || scenario;
+  saved public.entries%rowtype;
+  saved_record jsonb;
+  runs jsonb;
+  saved_count int;
+  next_note text;
+  kept int;
+begin
+  if scenario !~ '^[A-Za-z0-9_-]{1,27}$' or jsonb_typeof(run) <> 'object'
+    or jsonb_typeof(run -> 'at') <> 'number' or jsonb_typeof(run -> 'struggled') <> 'array'
+    or char_length(run::text) > 4000 then
+    raise exception 'Not a scenario run';
+  end if;
+  -- Two runs of one scenario added at once wait for each other: with no record yet there is no row to lock.
+  perform pg_advisory_xact_lock(hashtextextended('scenario run ' || person || ' ' || scenario, 0));
+  select * into saved from public.entries e where e.user_id = person and e.id = entry_id for update;
+  saved_record := private.try_json(saved.n);
+  runs := case when jsonb_typeof(saved_record -> 'runs') = 'array' then saved_record -> 'runs' else '[]' end;
+  -- Sent again because the first reply was lost: already saved (T11).
+  if exists (select 1 from jsonb_array_elements(runs) r where r.value -> 'at' = run -> 'at') then
+    return;
+  end if;
+  saved_count := greatest(
+    coalesce(case when jsonb_typeof(saved_record -> 'count') = 'number' then (saved_record ->> 'count')::int end, 0),
+    jsonb_array_length(runs)
+  );
+  runs := jsonb_build_array(run) || runs;
+  kept := least(jsonb_array_length(runs), 3);
+  loop
+    next_note := jsonb_build_object(
+      'count', saved_count + 1,
+      'runs', (select coalesce(jsonb_agg(r.value order by r.ord), '[]')
+               from jsonb_array_elements(runs) with ordinality r(value, ord) where r.ord <= kept)
+    )::text;
+    exit when kept <= 1 or char_length(next_note) <= 4500;
+    kept := kept - 1;
+  end loop;
+  insert into public.entries (user_id, id, s, n, t)
+  values (person, entry_id, 'i', next_note,
+    greatest(coalesce(saved.t, 0) + 1, (extract(epoch from clock_timestamp()) * 1000)::bigint))
+  on conflict (user_id, id) do update set s = excluded.s, n = excluded.n, t = excluded.t;
+end;
+$$;
+
+-- The same as it is now: only the undo file changes it, so running this after that puts it back.
+create or replace function public.set_notice_phone(
+  address text, p256dh_key text, auth_key text, kinds text[] default null)
+returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not private.is_sign_in_open() then
+    raise exception 'Not signed in';
+  end if;
+  insert into public.notice_phones as n (endpoint, user_id, p256dh, auth, wants)
+  values (address, auth.uid(), p256dh_key, auth_key, coalesce(kinds, '{jobs,debriefs,declined}'))
+  on conflict (endpoint) do update set
+    user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth,
+    wants = case when kinds is null and n.user_id = excluded.user_id then n.wants
+      else excluded.wants end;
+  delete from public.notice_phones n where n.user_id = auth.uid() and n.endpoint in (
+    select o.endpoint from public.notice_phones o where o.user_id = auth.uid()
+    order by (o.endpoint = address) desc, o.created_at desc offset 10);
+end;
 $$;
 
 -- True when `run` is a run as the app saves one (runForSaving in src/scenarioLogic.js) and nothing more, so
@@ -95,7 +173,7 @@ $$;
 
 -- Sends a run you ran to `person`, one of those crew_people lists (someone found by their whole email is in it
 -- from then on). `offer` is an id the app makes, so the same one sent again is kept once. At most 10 wait for
--- one person from you, and 50 in all.
+-- one person from you, and 50 in all; and none go once 200 of yours were answered or withdrawn in 30 days.
 create or replace function public.send_run_offer(
   offer uuid, person uuid, scenario text, title text, run jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -119,8 +197,9 @@ begin
     return; -- sent before: only the reply was lost
   end if;
   if (select count(*) from public.run_offers o where o.from_id = me) >= 50
-    or (select count(*) from public.run_offers o where o.from_id = me and o.to_id = person) >= 10 then
-    raise exception 'Too many runs waiting' using errcode = '54000';
+    or (select count(*) from public.run_offers o where o.from_id = me and o.to_id = person) >= 10
+    or (select count(*) from private.answered_run_offers a where a.sender = me) >= 200 then
+    raise exception 'Too many runs sent' using errcode = '54000';
   end if;
   insert into public.run_offers (id, from_id, to_id, scenario, title, run)
   values (offer, me, person, scenario, left(trim(title), 120), run);
@@ -149,16 +228,19 @@ begin
 end;
 $$;
 
--- Takes back a run you sent, unless it has been answered.
+-- Takes back a run you sent, unless it has been answered. One not here yet is noted too, so a send still on its
+-- way when it was withdrawn is not kept when it comes.
 create or replace function public.withdraw_run_offer(offer uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then
     raise exception 'Not signed in' using errcode = '42501';
   end if;
+  perform pg_advisory_xact_lock(hashtextextended('run offers ' || auth.uid(), 0)); -- as send_run_offer
   delete from public.run_offers o where o.id = offer and o.from_id = auth.uid();
-  if found then
-    insert into private.answered_run_offers (id) values (offer) on conflict do nothing;
+  if found or (offer is not null and not exists (select 1 from public.run_offers o where o.id = offer)
+    and (select count(*) from private.answered_run_offers a where a.sender = auth.uid()) < 200) then
+    insert into private.answered_run_offers (id, sender) values (offer, auth.uid()) on conflict do nothing;
   end if;
 end;
 $$;
@@ -178,7 +260,7 @@ begin
   if not found then
     return false;
   end if;
-  insert into private.answered_run_offers (id) values (offer) on conflict do nothing;
+  insert into private.answered_run_offers (id, sender) values (offer, answered.from_id) on conflict do nothing;
   if is_accepted then
     perform private.add_scenario_run(answered.to_id, answered.scenario, answered.run);
   end if;

@@ -1624,6 +1624,37 @@ await db.query(
 );
 await as('rae', `select * from crew_person_by_email('ann@example.org')`);
 await refusedWith('54000', 'rae', SEND, sendArgs(112, { to: 'ann' }));
+// Withdrawn before its send arrived, as when that was held up on the way: it is not kept when it comes.
+await db.exec('delete from run_offers; delete from private.answered_run_offers');
+await as('rae', 'select withdraw_run_offer($1)', [offerId(120)]);
+await as('rae', SEND, sendArgs(120));
+assert.equal(await offersKept(), 0);
+await as('rae', SEND, sendArgs(121));
+await as('lou', 'select withdraw_run_offer($1)', [offerId(121)]); // not theirs, and nothing noted
+assert.equal(await answerRun('lou', 121, false), true);
+// Sending and withdrawing over and over fills nothing: 200 answered or withdrawn in 30 days, then no more go.
+const endedKept = async () =>
+  (
+    await db.query('select count(*)::int c from private.answered_run_offers where sender = $1', [
+      ids.rae,
+    ])
+  ).rows[0].c;
+assert.equal(await endedKept(), 2);
+for (let number = 1000; number < 1198; number += 1) {
+  await as('rae', 'select withdraw_run_offer($1)', [offerId(number)]);
+}
+assert.equal(await endedKept(), 200);
+await as('rae', 'select withdraw_run_offer($1)', [offerId(1199)]);
+assert.equal(await endedKept(), 200);
+await refusedWith('54000', 'rae', SEND, sendArgs(1200));
+await as('rae', SEND, sendArgs(120)); // one already answered is still only a reply that was lost
+assert.equal(await offersKept(), 0);
+await as('sid', SEND, sendArgs(1201)); // nobody else is held up
+await db.exec(`update private.answered_run_offers set answered_at = now() - interval '30 days'`);
+await as('rae', SEND, sendArgs(1202));
+assert.equal(await endedKept(), 0);
+await answerRun('lou', 1202, false);
+assert.equal(await endedKept(), 1, 'counted against the sender, whoever ended it');
 // The hourly limit on notifications counts these too (NT-F): the request still goes.
 await db.exec('delete from run_offers; delete from private.notice_sends');
 await waiting();
@@ -1637,6 +1668,7 @@ assert.equal((await offersOf('lou')).length, 1);
 // Deleting either account takes the request too.
 await as('rae', 'select delete_my_account()');
 assert.equal(await offersKept(), 0);
+assert.equal(await endedKept(), 0);
 await as('sid', SEND, sendArgs(114));
 await as('lou', 'select delete_my_account()');
 assert.equal(await offersKept(), 0);
@@ -1660,6 +1692,14 @@ const wholeShape = await shapeNow();
 await db.exec(runOffersUndo);
 const undone = await shapeNow();
 assert.ok(!undone.some((part) => part.includes('run_offer')), 'the undo leaves nothing behind');
+// A phone still on the newer app keeps its other notifications, and one on the older app is as before.
+const wantsOf = async (kinds) => {
+  await setKinds('sid', 'https://push.test/sid', kinds);
+  return (await as('sid', 'select wants from notice_phones'))[0].wants;
+};
+assert.deepEqual(await wantsOf(['jobs', 'runs']), ['jobs']);
+assert.deepEqual(await wantsOf(null), ['jobs']);
+assert.deepEqual(await wantsOf(['debriefs', 'declined']), ['debriefs', 'declined']);
 await db.exec(runOffersChange);
 assert.deepEqual(await shapeNow(), wholeShape);
 
