@@ -91,6 +91,10 @@ const TYPE_ICONS = {
   scenario: `${ICON_START}<path d="M4 5h16v11H10l-6 4z"/></svg>`,
 };
 
+/** In place of its type's icon once an entry is locked (SK-CU); its title still names the type. */
+const LOCKED_ICON = `<span class="skills-entry__locked">${ICON_START}<rect x="5" y="11" width="14"
+  height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="visually-hidden">Locked</span></span>`;
+
 /** A guideline as a link: its number and title. */
 function guidelineLinkHtml(id) {
   const guideline = guidelineById(id);
@@ -163,7 +167,7 @@ export const namesOnEntry = (entry) =>
 
 /**
  * How an entry in a list says whether it is locked (feature 51, SK-CU): { line } until when it, or only this
- * person's own part of it, can be changed, and { padlock } once it is locked; each '' when not so.
+ * person's own part of it, can be changed ('' for neither), and { icon }: its type's, or a padlock once it is locked.
  */
 function lockMarks(entry) {
   const stage = lockStage(entry);
@@ -175,7 +179,9 @@ function lockMarks(entry) {
       stage === LOCK_STAGE.LOCKED
         ? ''
         : `<small class="skills-entry__until">${words} ${until}</small>`,
-    padlock: isOpen ? '' : `${LOCK_ICON}<span class="visually-hidden">Locked</span>`,
+    icon: isOpen
+      ? `<span class="skills-count--${entry.type}">${TYPE_ICONS[entry.type]}</span>`
+      : LOCKED_ICON,
   };
 }
 
@@ -199,14 +205,12 @@ function entryButtonHtml(entry, title) {
   let withWhom = entry.debrief ? 'Debrief' : '';
   if (names.length) withWhom = `${isDebrief ? 'Debrief with' : 'With'} ${names.join(', ')}`;
   const people = withWhom ? `<small class="skills-check">${escapeHtml(withWhom)}</small>` : '';
-  const { line, padlock } = lockMarks(entry);
+  const { line, icon } = lockMarks(entry);
   const nothingDone = entry.guidelines.length ? 'Guidelines only' : 'Debrief notes only';
   return `<li><button class="skills-entry" type="button" data-action="skills-edit"
-    data-entry="${escapeHtml(entry.entryId)}"><span class="skills-count--${entry.type}">${
-      TYPE_ICONS[entry.type]
-    }</span><span><b>${title}</b><small>${escapeHtml(
+    data-entry="${escapeHtml(entry.entryId)}">${icon}<span><b>${title}</b><small>${escapeHtml(
       logged.join(', ') || nothingDone,
-    )}</small>${people}${check}${line}</span>${padlock}<span aria-hidden="true">›</span></button></li>`;
+    )}</small>${people}${check}${line}</span><span aria-hidden="true">›</span></button></li>`;
 }
 
 /** An entry's row under its day's heading, with its type only (SK-CS). */

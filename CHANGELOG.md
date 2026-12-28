@@ -5,7 +5,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
-- 2026-12-28: Skills home and All entries show which entries are locked: a padlock, or until when one can be changed (SK-CU).
+- 2026-12-28: Skills home and All entries show which entries are locked: a padlock in place of the tick, or until when one can be changed (SK-CU).
 - 2026-12-27: A job shared with you can be added in one tap, on Skills or on an Android notification without opening the app (feature 55,
   SK-CT, NT-G, `docs/notifications.md`). Needs a database change and the `job-notices` sender deployed again.
 - 2026-12-27: Skill tracker, All entries: a List with a heading for each day, or a Calendar of one month whose days open below it

@@ -8871,9 +8871,7 @@ body:has(.log-saved) {
   color: var(--log-accent-text);
   font-weight: 700;
 }
-.skills-entry > .log-note__lock {
-  flex: none;
-  margin-right: 0;
+.skills-entry__locked {
   color: var(--colour-muted);
 }
 

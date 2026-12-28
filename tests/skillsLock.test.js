@@ -149,10 +149,11 @@ test('a new entry notes when it was first saved, and says until when it can be c
 test('a list shows which entries are locked, and until when the others can be changed', () => {
   const row = (entryId) => $(`.skills-entry[data-entry="${entryId}"]`);
   assert.match(row('skill-log-old').textContent, /Locked/);
-  assert.ok(row('skill-log-old').querySelector('svg.log-note__lock'));
+  assert.ok(row('skill-log-old').querySelector('.skills-entry__locked svg'), 'in the tick’s place');
+  assert.equal(row('skill-log-old').querySelectorAll('svg').length, 1);
   assert.doesNotMatch(row('skill-log-old').textContent, /Can be changed/);
   assert.match(row('skill-log-a1').textContent, /Can be changed until .* (today|tomorrow)/);
-  assert.equal(row('skill-log-a1').querySelector('svg.log-note__lock'), null);
+  assert.equal(row('skill-log-a1').querySelector('.skills-entry__locked'), null);
 });
 
 test('an entry from before the feature is locked: read, never changed', async () => {

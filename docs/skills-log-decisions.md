@@ -470,5 +470,6 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   both while they're together)". Adds to "Kim accepts first" and SK-BT: checking first is now a choice, and adding still confirms what they
   supervised, which the card names. Claude: Check and add stays beside it; an unfinished entry in the form is left alone.
 - SK-CU (owner, 28 Dec 2026; feature 51): "a way to differentiate locked and unlocked jobs in skills home/ all entries". From pictures,
-  "C. Both": an unlocked entry says until when it can be changed, a locked one has a grey padlock by its arrow (not only one of the two).
+  "C. Both": an unlocked entry says until when it can be changed, a locked one has a grey padlock
+  (not only one of the two), at first by its arrow, then: "replace the tick on the left with the padlock". Its title still names its type.
   Claude: where only your own part is still open, the padlock and "Your own part can be changed until" both show.
