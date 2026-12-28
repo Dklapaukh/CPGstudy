@@ -17,7 +17,7 @@
 --   mentor_codes    one-time codes a mentor shows a mentee (made and used by the app)
 --   run_codes       a learner's code for saving a scenario run to them (CS-B): only for apps from before run
 --                   requests, so it goes in the release after them
---   run_offers      a scenario run sent to someone who has not answered yet (CS-J)
+--   run_offers      a scenario run sent to someone who has not answered yet (CS-I)
 --   mentoring_items the shared mentoring space of each mentor link (feature 31, MS-A)
 --   edits           the editors' changes to questions and scenarios (the Edits tab)
 --   custom_scenarios verbal scenarios staff write and run themselves (CS-A)
@@ -119,7 +119,7 @@ create table if not exists public.run_codes (
   expires_at timestamptz not null
 );
 
--- Scenario runs sent to someone else as a request (feature 58, CS-J, docs/custom-scenarios.md): nothing is in
+-- Scenario runs sent to someone else as a request (feature 58, CS-I, docs/custom-scenarios.md): nothing is in
 -- their record until they add it. A row goes once it is answered, withdrawn or 30 days old. Nobody reads the
 -- table directly: scores are private (MV-T), so once sent even the sender can't read the run back.
 create table if not exists public.run_offers (
@@ -270,7 +270,7 @@ create index if not exists notice_phones_user on public.notice_phones (user_id);
 -- Which kinds a phone wants, a switch each in Settings (NT-D, 26 Dec 2026): all of them to start with.
 alter table public.notice_phones add column if not exists wants text[] not null
   default '{jobs,debriefs,declined}' check (wants <@ '{jobs,debriefs,declined}'::text[]);
--- 'runs', a scenario run to answer, came with run requests (CS-J). Only an app that knows them asks for it.
+-- 'runs', a scenario run to answer, came with run requests (CS-I). Only an app that knows them asks for it.
 alter table public.notice_phones drop constraint if exists notice_phones_wants_check;
 alter table public.notice_phones add constraint notice_phones_wants_check
   check (wants <@ '{jobs,debriefs,declined,runs}'::text[]);
@@ -283,7 +283,7 @@ create table if not exists public.push_notices (
 );
 create index if not exists push_notices_to on public.push_notices (to_id);
 -- 'mentor_debrief' came a day after the table (NT-C, 26 Dec 2026).
--- 'shift' came with the confirming of shift colours (SK-CL), 'run' with run requests (CS-J).
+-- 'shift' came with the confirming of shift colours (SK-CL), 'run' with run requests (CS-I).
 alter table public.push_notices drop constraint if exists push_notices_kind_check;
 alter table public.push_notices add constraint push_notices_kind_check
   check (kind in ('job', 'simulation', 'declined', 'debrief', 'mentor_debrief', 'shift', 'run'));
@@ -960,7 +960,7 @@ language sql volatile security definer set search_path = '' as $$
   select one.id, one.name from one;
 $$;
 
-/* ---------- Scenario runs sent as a request (feature 58, CS-J) ---------- */
+/* ---------- Scenario runs sent as a request (feature 58, CS-I) ---------- */
 
 -- True when `run` is a run as the app saves one (runForSaving in src/scenarioLogic.js) and nothing more, so
 -- whoever it is for can always add it. A new field there is added here first.
@@ -1488,7 +1488,7 @@ language sql immutable set search_path = '' as $$
   select coalesce(bool_or(private.has_nhi(part #>> '{}')), false) from parts where jsonb_typeof(part) = 'string';
 $$;
 
--- Refuses a skills-log entry, guideline note, scenario run (saved or sent), shared job, debrief, mentoring item or written
+-- Refuses a skills-log entry, guideline note, scenario run, shared job, debrief, mentoring item or written
 -- scenario with an NHI in it. Only text being added or changed is looked at, so nothing else about an older row
 -- is held up. The app says "not saved" and keeps it on the phone (23514: never sent again unchanged).
 create or replace function private.refuse_nhi() returns trigger

@@ -40,8 +40,8 @@ const ACCEPT_ACTION = 'accept-job';
 const ACCEPT_BUTTON = { action: ACCEPT_ACTION, title: 'Add to my log' };
 // What an open app is told, to add it at once (src/acceptedJobs.js).
 const ACCEPTED_MESSAGE = 'job-accepted';
-// But for a shift colour to confirm, on the manager page (SK-CL).
-const MANAGER_ADDRESS = './manager.html#shifts';
+// But for those that name a page of their own: a shift colour to confirm (SK-CL) and a scenario run (CS-I).
+const PAGE_ADDRESSES = { manager: './manager.html#shifts', scenarios: './#scenarios' };
 
 /* ---------- The sets of files on this phone ---------- */
 
@@ -257,7 +257,7 @@ function pushWords(event) {
     const sent = event.data ? event.data.json() : {};
     // Each about a job shows on its own; a push with no words is the guideline reminder.
     if (sent.title) {
-      const address = sent.page === 'manager' ? MANAGER_ADDRESS : NOTICE_ADDRESS;
+      const address = PAGE_ADDRESSES[sent.page] || NOTICE_ADDRESS;
       const { job, supervising } = sent;
       return { title: sent.title, body: sent.body || '', address, job, supervising };
     }

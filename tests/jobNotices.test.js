@@ -61,6 +61,9 @@ test('each kind says who, and nothing of the job', () => {
   const shift = noticeWords({ kind: 'shift', from_name: 'Dana' });
   assert.equal(shift.title, 'Dana chose a shift colour');
   assert.equal(shift.page, 'manager', 'opens where it is confirmed (SK-CL)');
+  const run = noticeWords({ kind: 'run', from_name: 'Dana', job: 'x' });
+  assert.equal(run.title, 'Dana ran a verbal scenario with you');
+  assert.deepEqual([run.page, run.job], ['scenarios', undefined], 'answered in the app (CS-I)');
   assert.equal(noticeWords({ kind: 'from-later' }), null);
 });
 
@@ -259,6 +262,7 @@ test('the phone shows it, and a tap opens Skills; the reminder still opens Activ
   push({ title: 'Dana logged a job with you', body: 'Tap to check it.' });
   push(null);
   push({ title: 'Dana chose a shift colour', page: 'manager' });
+  push({ title: 'Dana ran a verbal scenario with you', page: 'scenarios' });
   await Promise.all(waits);
   assert.equal(shown[0].title, 'Dana logged a job with you');
   assert.equal(shown[0].tag, undefined, 'one for each job, never replacing another');
@@ -274,6 +278,7 @@ test('the phone shows it, and a tap opens Skills; the reminder still opens Activ
     'https://app.test/#skills',
     'https://app.test/#activities',
     'https://app.test/manager.html#shifts',
+    'https://app.test/#scenarios',
   ]);
 });
 

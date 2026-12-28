@@ -1431,7 +1431,7 @@ await db.exec(runOffersChange); // twice is safe
 await db.exec(runOffersUndo);
 await db.exec(schema);
 
-// Scenario runs sent as a request (feature 58, CS-J). Rae runs them; Lou is their learner; Sid is a stranger.
+// Scenario runs sent as a request (feature 58, CS-I). Rae runs them; Lou is their learner; Sid is a stranger.
 for (const [who, name] of [
   ['rae', 'Rae'],
   ['lou', 'Lou'],

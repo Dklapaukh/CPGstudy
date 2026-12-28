@@ -1,10 +1,10 @@
 -- Scenario runs sent as a request the other person accepts, in place of the 6-letter run code (feature 58, step 1;
--- CS-J). Run it at the start of the release that needs it, before job-notices is deployed and the app is
+-- CS-I). Run it at the start of the release that needs it, before job-notices is deployed and the app is
 -- published. It adds a table and four functions and changes no data; run_codes and its functions stay for phones
 -- still on the older app, and go in the release after. Undo: 2026-12-29-2-run-offers-undo.sql.
 begin;
 
--- Scenario runs sent to someone else as a request (feature 58, CS-J, docs/custom-scenarios.md): nothing is in
+-- Scenario runs sent to someone else as a request (feature 58, CS-I, docs/custom-scenarios.md): nothing is in
 -- their record until they add it. A row goes once it is answered, withdrawn or 30 days old. Nobody reads the
 -- table directly: scores are private (MV-T), so once sent even the sender can't read the run back.
 create table if not exists public.run_offers (
@@ -33,7 +33,7 @@ alter table private.answered_run_offers enable row level security;
 revoke all on public.run_offers from anon, authenticated;
 revoke all on private.answered_run_offers from public, anon, authenticated;
 
--- 'runs', a scenario run to answer, came with run requests (CS-J). Only an app that knows them asks for it.
+-- 'runs', a scenario run to answer, came with run requests (CS-I). Only an app that knows them asks for it.
 alter table public.notice_phones drop constraint if exists notice_phones_wants_check;
 alter table public.notice_phones add constraint notice_phones_wants_check
   check (wants <@ '{jobs,debriefs,declined,runs}'::text[]);
