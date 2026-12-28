@@ -28,10 +28,21 @@
   "0.9% sodium chloride". Constants are at the top of `src/guidelineQuizNumbers.js`.
 - Every question with choices is plain buttons: one tap answers, whatever the Medicines quiz's Answer by says
   (DD-AA in `docs/design-direction.md`, which rolled back pushing up cards).
-- Course-changing questions (up to 2 of each): which situation an action belongs to; which of
+- Course-changing questions (up to 2 of each): which situation an action belongs to (only
+  actions right for one situation, see below); which of
   four is a red flag of this guideline (the wrong ones are red flags of other guidelines sharing
   less than 60% of their words with this guideline's flags, and never said anywhere in this guideline);
   and "If …, which guideline do you move to?". Conditions inside a sentence are not asked.
+- "Which situation is this action for?" is not asked when another situation is right too (GQ-B,
+  `src/situationAnswers.js`; 91 questions asked, 104 left out). Left out by rule: another situation gives the same treatment
+  (GQ-A's test of telling words and medicines, plus the same numbers and routes, and "Do not" on
+  both or neither); another situation takes it in ("All treatment for severe asthma", "Cardiovert
+  as above"), unless that one says not to give the medicine; or it comes after an unindented line
+  that ends the situation ("Following chest decompression"). The rest are on a list checked by
+  hand, each with its reason (`content/shared-situation-actions.js`). When a guideline update
+  rewords a listed line a little it still counts; after a larger change the question comes back,
+  and `npm test` names the listed line, without failing, so that it is checked again. New actions
+  get the rules only. An editor's change to a question now left out shows as "question removed".
 - Check, Next and End are in the bar at the foot (NV-X, `navigation.md`), which says "Right" or "Not quite"; a wrong choice has "The answer
   is …" in the page.
 - After a question with choices, a strip just above the bar shows the guideline's line; pulled up or tapped, the
@@ -106,4 +117,9 @@ Possible later for Pick the guideline: a best score; changing its second or thir
   it (`src/guidelineOwnLines.js`): 65% of its telling words in one line, read with the lines it is
   indented under, and the same medicines. "Administer midazolam IV" had been marked "Not in this
   guideline" in Seizures. Red flags offered as wrong follow the same rule.
+- GQ-B (owner, 29 Dec 2026): "Leave out any 'Which situation is this for?' question with more than
+  one right answer. You'd get the list of those removed." All 195 were checked against their
+  guideline's words; when unsure, left out (Claude). Asthma's magnesium had been marked wrong for
+  life-threatening asthma, which gets "All treatment for severe asthma". Kept where the line itself
+  says what differs, such as "Do not administer midazolam" or clopidogrel 300 mg and 75 mg.
 - T2 (Claude, 23 Dec 2026): a number question names its situation, as clopidogrel's dose depends on age.
