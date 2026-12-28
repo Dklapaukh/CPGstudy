@@ -26,11 +26,19 @@ export const RUBBER = [
   [0.45, '#343a45'],
   [1, '#14171c'],
 ];
+/** Clear, as medicines and saline are, with just enough tint to be seen against the plastic. */
 export const FLUID = [
-  [0, '#8fc3e6'],
-  [0.25, '#d6eefb'],
-  [0.6, '#b9def4'],
-  [1, '#7fb4da'],
+  [0, '#b3c8d2'],
+  [0.25, '#f4fafc'],
+  [0.6, '#e0ecf1'],
+  [1, '#a6bcc7'],
+];
+/** An antibiotic once it is dissolved (DU-AE). */
+export const YELLOW_FLUID = [
+  [0, '#d3b52f'],
+  [0.25, '#fff5b0'],
+  [0.6, '#f2de6c'],
+  [1, '#c2a326'],
 ];
 const MAX_PIXEL_RATIO = 3;
 const HALF_SHADE = 0.5;

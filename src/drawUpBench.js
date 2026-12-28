@@ -47,6 +47,7 @@ export const BAGS = ['salineBag', 'glucoseBag'];
 
 export const VIAL_ROOM = 10; // ml a powder's vial can hold
 const VOLUME_PLACES = 1000;
+const LEAST_SHOWN = 0.001; // ml: less is said as under it
 const LEAST_POWDER = 1e-6; // of a vial: less is floating point dust
 
 /** The ampoule with this id, a medicine's or saline. */
@@ -205,6 +206,41 @@ export function addedTo(bench, id) {
   return Object.entries(vessel.contents)
     .filter(([each, ml]) => ampoules[each] && !ampoules[each].isBag && ml > 0)
     .map(([each, ml]) => ({ id: each, ml: tidy((ml * holds) / vessel.volume) }));
+}
+
+/** "2 ml", to the tenth or hundredth that matters; a drop from a bag is "0.02 ml" or "under 0.001 ml". */
+function partText(ml) {
+  if (ml < LEAST_SHOWN) return `under ${LEAST_SHOWN} ml`;
+  return `${ml < 0.1 ? tidy(ml) : Math.round(ml * 100) / 100} ml`;
+}
+
+/** The name a fluid goes by in the syringe: every saline is one. */
+const fluidName = (id) =>
+  ampouleOf(id).name === SALINES.saline10.name ? 'Saline' : ampouleOf(id).name;
+
+/**
+ * How much of what is in the syringe is medicine and how much is saline or glucose (DU-AE), medicines
+ * first: [{ name, text }]. A powder has no ml of its own, so it is only said to be dissolved.
+ */
+export function syringeParts({ volume, contents }) {
+  const has = Object.keys(contents).filter((id) => volume > 0 && contents[id] > 0);
+  const medicines = has.filter((id) => ampoules[id] && !ampoules[id].isBag);
+  const fluids = has.filter((id) => !medicines.includes(id));
+  const total = (ids) => ids.reduce((all, id) => all + contents[id], 0);
+  // A bag is counted as strong as its guideline says, so its fluid is what the medicines leave.
+  const hasPowder = medicines.some((id) => ampoules[id].isPowder);
+  const share = hasPowder || !fluids.length ? 1 : (volume - total(medicines)) / total(fluids);
+  const byName = new Map();
+  fluids.forEach((id) =>
+    byName.set(fluidName(id), (byName.get(fluidName(id)) || 0) + contents[id] * share),
+  );
+  return [
+    ...medicines.map((id) => ({
+      name: ampoules[id].name,
+      text: ampoules[id].isPowder ? 'dissolved' : partText(contents[id]),
+    })),
+    ...[...byName].map(([name, ml]) => ({ name, text: partText(ml) })),
+  ];
 }
 
 /** The ml a vessel holds once `ml` more is pushed in. */

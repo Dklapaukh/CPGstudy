@@ -136,6 +136,7 @@ import {
 import { SYRINGES } from './drawUpBench.js';
 import { startPush } from './views/pushPad.js';
 import { answersByMoving, saveAnswerBy } from './answerBy.js';
+import { saveHand } from './handedness.js';
 import {
   startDrawUp,
   currentDrawUpQuestion,
@@ -1233,6 +1234,7 @@ const clickActions = {
   'draw-up-medicine': startingNew('draw-up', changeDrawUp(startChosenDrawUp, true)),
   'draw-up-prepare': changeDrawUp(marking((button) => pickPreparation(optionIndexOf(button)))),
   'draw-up-syringe': changeDrawUp(goToSyringe, true),
+  'draw-up-hand': changeDrawUp((button) => saveHand(button.dataset.handChoice)),
   'draw-up-size': (button) => {
     changeDrawUp(() => pickBenchSyringe(Number(button.dataset.size)))(button);
     bringBenchIntoView();

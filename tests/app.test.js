@@ -1573,10 +1573,15 @@ test('the bench: tapping ampoules and pulling change it in place, and Start agai
   const { state } = await import('../src/state.js');
   dom.window.location.hash = '#draw-up';
   await sleep(30);
+  const handOf = (hand) => $(`[data-hand-choice="${hand}"]`);
+  assert.equal(handOf('right').getAttribute('aria-pressed'), 'true', 'right until chosen (DU-AG)');
+  click(handOf('left'));
+  assert.equal(handOf('left').getAttribute('aria-pressed'), 'true');
   $('#draw-up-choice').value = 'cpg-14-35'; // Ondansetron
   click($('[data-action="draw-up-medicine"]'));
   state.drawUp.questions.sort((one) => (one.dose.route === 'IM' ? -1 : 1));
   assert.equal($$('[data-action="draw-up-size"]').length, 6);
+  assert.equal($('[data-bench]').dataset.hand, 'left');
   click($('[data-size="10"]'));
   const plunger = $('[data-plunger]');
   const ampoule = $('[data-ampoule="ondansetron"]');
@@ -1592,7 +1597,8 @@ test('the bench: tapping ampoules and pulling change it in place, and Start agai
   assert.equal(ampoule.getAttribute('aria-pressed'), 'true');
   press('ArrowUp');
   assert.equal(plunger.getAttribute('aria-valuetext'), '0.1 ml', 'halfway to a mark');
-  assert.equal($('.bench__reading').textContent, 'In syringe 0.1 ml');
+  assert.equal($('.bench__reading').textContent, 'In syringe 0.1 mlOndansetron 0.1\u00a0ml');
+  assert.equal($('.route-tag').textContent, 'IM into muscle');
   press('End');
   assert.equal(plunger.getAttribute('aria-valuenow'), '2');
   assert.equal(ampoule.textContent, 'Open another');
@@ -1609,7 +1615,7 @@ test('the bench: tapping ampoules and pulling change it in place, and Start agai
   assert.equal($('[data-ampoule]'), null);
   assert.ok($('[data-action="draw-up-check"]').disabled, 'nothing given yet');
   click($('[data-action="draw-up-less"]'));
-  assert.equal($('.bench__reading').textContent, 'Given 0.1 ml 0.9 ml left');
+  assert.equal($('.bench__reading').textContent, 'Given 0.1 ml 0.9 ml leftOndansetron 0.9\u00a0ml');
   click($('[data-action="draw-up-restart"]'));
   assert.ok($('[data-size="3"]'), 'a syringe is picked again');
   assert.equal(state.drawUp.checked, false);

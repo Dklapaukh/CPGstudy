@@ -4,6 +4,7 @@
  * the litre bag's (DU-AB) are from their makers' pictures. What the labels say comes from
  * content/dose-volumes.js. One not here yet has PLAIN. No dependencies.
  *
+ * `isYellow` is a powder that turns yellow when it is dissolved.
  * A look: { shape, size, halfWidth, isAmber, rings (colours up the neck), dot, cap, crimp, label }.
  *   shape   SHAPE; an ampoule's `halfWidth` is in the 100 by 200 box all are drawn in
  *   size    of the whole ampoule beside the others: 1 if not given
@@ -178,12 +179,14 @@ const LOOKS = {
     shape: SHAPE.VIAL,
     cap: '#1c3f94',
     crimp: SILVER,
+    isYellow: true,
     label: { nameBand: '#2a1d52', name: '#fff', strength: '#2a1d52' },
   },
   ceftriaxone: {
     shape: SHAPE.VIAL,
     cap: '#d23a26',
     crimp: SILVER,
+    isYellow: true,
     label: { nameBand: '#b5cfa0', name: '#27501a', strength: '#27501a' },
   },
   // The litre bag is from its maker's picture (DU-AB): tall and clear, with the print on the bag.
@@ -219,3 +222,7 @@ const LOOKS = {
 
 /** The look of the ampoule with this id. */
 export const lookOf = (id) => LOOKS[id] || PLAIN;
+
+/** True when some contents, { id: how much }, are yellow: an antibiotic is in them (DU-AE). */
+export const isYellowWith = (contents) =>
+  Object.keys(contents).some((id) => contents[id] > 0 && lookOf(id).isYellow);

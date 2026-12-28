@@ -5,13 +5,14 @@
  * (syringe.js); then the answer with the guideline's line, and the score.
  * Depends on state.js, logic.js, quizState.js, quizView.js, quizMarkup.js, drawUp.js,
  * drawUpBench.js, drawUpState.js, benchView.js, syringe.js, tabBar.js, endQuestion.js, roundBar.js, progressBar.js,
- * motion.js, endCheck.js and constants.js.
+ * motion.js, endCheck.js, handedness.js and constants.js.
  */
 import { studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { guidelines } from '../guidelines.js';
 import { escapeHtml, formatUpdatedDate, plural } from '../logic.js';
 import { getQuizSettings } from '../quizState.js';
+import { getHand, HAND_CHOICES } from '../handedness.js';
 import { practiceLevelSelectHtml } from './quizView.js';
 import { TICK, CROSS } from './quizMarks.js';
 import { MIXED_ROUND_SIZE, isRightPreparation, missText, doseText, amountAt } from '../drawUp.js';
@@ -43,6 +44,15 @@ const app = document.getElementById('app');
 const PERCENT = 100;
 const OWN_PREPARATION = 'Our preparation, not from the guideline';
 
+/** What each route means, in the tag beside the medicine (DU-AF). */
+const ROUTE_WORDS = {
+  IM: 'into muscle',
+  IV: 'into vein',
+  IO: 'into bone',
+  IN: 'into the nose',
+  SC: 'under the skin',
+};
+
 const buttonHtml = (action, text, cssClass = 'quiz-start-button') =>
   `<button class="${cssClass}" type="button" data-action="${action}">${text}</button>`;
 
@@ -52,6 +62,17 @@ const buttonHtml = (action, text, cssClass = 'quiz-start-button') =>
 function bestText(kind) {
   const saved = bestDrawUpScore(kind);
   return saved ? ` · best ${saved.best}%` : '';
+}
+
+/** Which hand pulls the plunger, so that the magnifier is on the other side (DU-AG). */
+function handHtml() {
+  const current = getHand();
+  const buttons = Object.entries(HAND_CHOICES).map(
+    ([value, text]) => `<button class="settings-choice" type="button" data-hand-choice="${value}"
+      data-action="draw-up-hand" aria-pressed="${value === current}">${text}</button>`,
+  );
+  return `<div class="quiz-setting"><span id="hand-label">Hand you draw up with</span>
+    <div class="settings-choices" role="group" aria-labelledby="hand-label">${buttons.join('')}</div></div>`;
 }
 
 /** The practice level, then a mixed round or one medicine's doses (DU-C). */
@@ -67,7 +88,7 @@ function startHtml() {
   const mixed = Math.min(levelDoses().length, MIXED_ROUND_SIZE);
   return `${carryOnHtml('draw-up')}<p class="quiz-help">Draw up the adult dose, dilute it if it needs it, then give it.
       Enoxaparin and tenecteplase ask how to prepare them first. A dose you miss comes back once at the end.</p>
-    ${practiceLevelSelectHtml(getQuizSettings())}
+    ${practiceLevelSelectHtml(getQuizSettings())}${handHtml()}
     <button class="quiz-start-button" type="button" data-action="draw-up-mixed">${plural(
       mixed,
       'mixed dose',
@@ -79,13 +100,23 @@ function startHtml() {
 
 /* ---------- A dose ---------- */
 
+/**
+ * The route as a coloured tag: "IM into muscle"; one that has its own words only says those. It floats above
+ * the medicine, for room, so a screen reader hears the route with the dose instead.
+ */
+function routeTagHtml({ route, routeText }) {
+  const words = routeText
+    ? `into the ${escapeHtml(routeText)}`
+    : `<b>${escapeHtml(route)}</b> ${ROUTE_WORDS[route]}`;
+  return `<p class="route-tag" aria-hidden="true" data-route="${routeText ? '' : escapeHtml(route)}">${words}</p>`;
+}
+
 /** Which dose is asked for: the medicine, what for, the route and the patient. */
 function askedHtml(question) {
   const { dose, name, who } = question;
   return `<h2 class="quiz-prompt">${escapeHtml(name)}</h2>
-    <p class="draw-up-asked">${escapeHtml(dose.indication)}<span>${escapeHtml(
-      `${dose.routeText || dose.route} · ${who}`,
-    )}</span></p>`;
+    <p class="draw-up-asked">${escapeHtml(dose.indication)}<span><span
+      class="visually-hidden">${escapeHtml(dose.routeText || dose.route)}, </span>${escapeHtml(who)}</span></p>`;
 }
 
 /** One preparation: a button, or once one is picked marked right or wrong, in words too. */
@@ -245,7 +276,7 @@ function questionHtml(question, round) {
   let step = isChoosingPreparation() ? choosePreparationHtml : drawHtml;
   if (question.isByHand) step = byHandHtml;
   return `${progressBarHtml('draw-up', done, round.questions.length)}
-    <p class="quiz-left">${escapeHtml(round.title)} · ${drawUpPlaceText(round)} · score ${round.score}</p>
+    ${routeTagHtml(question.dose)}<p class="quiz-left">${escapeHtml(round.title)} · ${drawUpPlaceText(round)} · score ${round.score}</p>
     ${askedHtml(question)}${step(question, round)}`;
 }
 

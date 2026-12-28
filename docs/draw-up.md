@@ -25,8 +25,12 @@
   ("0.9% saline + adrenaline"), say what was put in it. A bag is as strong as its guideline says (1 mg in 1 litre), leaving out the ml that go into it.
 - **The syringes** show only their real ml marks; the 50 ml one goes to 60. On a 5 ml and larger the plunger also stops halfway between two
   marks, so that 2.5 ml can be given from a 10 ml syringe. It is dragged, or moved by − and + or the arrow keys (it is a slider to a screen
-  reader, which says the ml). A magnifier shows the bung against the marks. The ml in the
-  syringe, or given and left, are at the top right, never the dose. Only the bench is changed as it moves, never the whole screen.
+  reader, which says the ml). A magnifier shows the bung against the marks. Above it are the ml in the
+  syringe, or given and left, then the ml of each medicine and of saline in it (`syringeParts`; a powder is "dissolved"), never the dose. Only the bench is changed as it moves, never the whole screen.
+- **The route** is a coloured tag beside the medicine's name: IV blue, IM the brown of its needle, any other grey.
+- **The hand** (`src/handedness.js`, kept on this phone): the start screen asks which hand you draw up with, right until chosen. The ampoules are on
+  that side, and the magnifier, the ml, Shake, − and + on the other, clear of the hand.
+- **The fluid** is clear, but yellow for Cefazolin and Ceftriaxone once shaken (`isYellow` in `ampouleLooks.js`).
 - **Check** marks each medicine drawn up, the dilution and the dose given, with the guideline's lines; for a powder also what it was dissolved in
   and the two syringes, and for a bag what went in and which bag it was. All must be right (DU-H). More than the
   dose may be drawn up. Where the guideline neither dilutes a dose nor says "undiluted" (Adenosine, Calcium, Levetiracetam, Lignocaine IO,
@@ -113,3 +117,10 @@
   second syringe is fine but it should be optional". Claude: neither is marked, and the note after Check says why a new one is our suggestion.
 - DU-AD (owner, 29 Dec 2026): "It also needs to be clear that the saline has the adrenaline in it after its been added". Claude: as the label
   that is stuck on a real bag, with the ml the learner put in, right or wrong.
+- DU-AE (owner, 29 Dec 2026, from three pictures, 1C): "make it more obvious how much of the volume in the syringe is the drug and how much is
+  saline": one fluid, with the ml of each in words. "Keep the fluid clear as it would be for a real medicine. The only exception is the
+  antibiotics which often come out that yellow colour". Claude: with one colour the words need no colour key; as the dose is given they say what is left.
+- DU-AF (owner, 29 Dec 2026, from three pictures, 2A): the tag, so that it is "more obvious when the dose to give is IM or IV". Claude: the
+  other routes have it too, in grey.
+- DU-AG (owner, 29 Dec 2026): "swap what side the ampules are on so the magnifying glass isnt blocked by a hand for a right handed user. The
+  start of the activity could have a setting to swap it". Claude: − and +, Shake and the ml moved with the magnifier.

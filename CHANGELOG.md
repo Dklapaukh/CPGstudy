@@ -3,6 +3,11 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+- 2026-12-29: Draw up the dose says how much in the syringe is medicine and how much saline, tags the route, has clear fluid (yellow
+  antibiotics), and puts the magnifier clear of the hand, right or left (feature 38, DU-AE to DU-AG).
+
 ## Release 2026-12-29 (who is working on a job, first and last names, Draw up the dose by hand, OPA and NPA)
 
 - 2026-12-29: Draw up the dose shows the ml in the syringe or given; a bag is labelled with what was put in it, and a new syringe after it is

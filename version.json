@@ -48,6 +48,7 @@
     "src/saveWarning.js",
     "src/appShortcuts.js",
     "src/answerBy.js",
+    "src/handedness.js",
     "src/askFirst.js",
     "src/nhiCheck.js",
     "src/nhiBlock.js",

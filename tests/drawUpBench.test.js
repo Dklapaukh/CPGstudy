@@ -23,11 +23,12 @@ import {
   takeNewSyringe,
   takeSecondSyringe,
   addedTo,
+  syringeParts,
   givenInHand,
   tapAmpoule,
 } from '../src/drawUpBench.js';
 import { amountPerMl, rightRecipe, rightVolume } from '../src/drawUpMarking.js';
-import { lookOf } from '../src/views/ampouleLooks.js';
+import { lookOf, isYellowWith } from '../src/views/ampouleLooks.js';
 import { playRight, rightSizes } from './drawUpPlay.js';
 
 const guidelines = flattenGuidelines(guidelineData);
@@ -476,4 +477,48 @@ test('the ml given are of the syringe in the hand', () => {
   assert.equal(givenInHand(bench), 1.5);
   takeOtherSyringe(bench);
   assert.equal(givenInHand(bench), 0);
+});
+
+test('the medicine and the saline in the syringe are each said, as drawn and as given (DU-AE)', () => {
+  const said = (bench) => syringeParts(bench).map(({ name, text }) => `${name} ${text}`);
+  const bench = at(10);
+  assert.deepEqual(said(bench), []);
+  tapAmpoule(bench, 'midazolam');
+  movePlunger(bench, 2);
+  assert.deepEqual(said(bench), ['Midazolam 2 ml']);
+  tapAmpoule(bench, 'saline10');
+  movePlunger(bench, 6);
+  tapAmpoule(bench, 'saline20');
+  movePlunger(bench, 10);
+  assert.deepEqual(said(bench), ['Midazolam 2 ml', 'Saline 8 ml'], 'both salines are one');
+  readyToGive(bench);
+  movePlunger(bench, 7);
+  assert.deepEqual(said(bench), ['Midazolam 1.4 ml', 'Saline 5.6 ml'], 'they are mixed');
+  assert.equal(isYellowWith(bench.contents), false);
+  movePlunger(bench, 0);
+  assert.deepEqual(said(bench), []);
+});
+
+test('from a bag the parts add up to the ml drawn; a dissolved antibiotic is yellow (DU-AE)', () => {
+  const said = (bench) => syringeParts(bench).map(({ name, text }) => `${name} ${text}`);
+  const bag = at(10);
+  tapAmpoule(bag, 'adrenaline');
+  movePlunger(bag, 1);
+  tapAmpoule(bag, 'salineBag');
+  movePlunger(bag, 0);
+  shakeVessel(bag);
+  movePlunger(bag, 10);
+  assert.deepEqual(said(bag), ['Adrenaline 0.01 ml', 'Saline 9.99 ml']);
+  movePlunger(bag, 0.1);
+  assert.deepEqual(said(bag), ['Adrenaline under 0.001 ml', 'Saline 0.1 ml']);
+  const vial = at(10);
+  tapAmpoule(vial, 'saline10');
+  movePlunger(vial, 4);
+  assert.equal(isYellowWith(vial.contents), false);
+  tapAmpoule(vial, 'ceftriaxone');
+  movePlunger(vial, 0);
+  shakeVessel(vial);
+  movePlunger(vial, 5);
+  assert.deepEqual(said(vial), ['Ceftriaxone dissolved', 'Saline 4 ml']);
+  assert.equal(isYellowWith(vial.contents), true);
 });

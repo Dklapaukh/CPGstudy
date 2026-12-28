@@ -427,6 +427,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
   the new `job-notices`; each change has its undo file in `supabase/changes/`.
 - **Released 29 Dec 2026:** who is working, the people on a job and last names (57, 8.11, with its database change), Draw up the dose by
   hand (38, DU-O to DU-AD), and OPA and NPA in the skills log (SK-CV). The owner tried both on the preview and confirmed the shift colours.
+- **On `dev`, waiting for the owner on the preview:** Draw up the dose: medicine and saline in the syringe, the route tag, and which hand
+  (38, DU-AE to DU-AG).
 
 **Next, in order.**
 
