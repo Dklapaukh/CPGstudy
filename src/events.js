@@ -144,6 +144,9 @@ import {
   pickBenchSyringe,
   tapBenchAmpoule,
   pullBenchTo,
+  shakeBench,
+  takeSecondOnBench,
+  giveOtherOnBench,
   readyBench,
   restartBench,
   setMarks,
@@ -891,6 +894,17 @@ function changeBenchBy(change) {
   showBench(question, state.drawUp.bench);
 }
 
+/**
+ * A bench change that may bring back the shelf of syringes: the screen is drawn again only when it
+ * does, so a button that changed nothing else keeps the focus.
+ */
+const changeToShelf = (change) => (button) => {
+  changeBenchBy(change);
+  if (state.drawUp?.bench.size === 0) changeDrawUp(() => {})(button);
+};
+const shakeOnScreen = changeToShelf(shakeBench);
+const takeSecondOnScreen = changeToShelf(takeSecondOnBench);
+
 /** − or +: the plunger one stop or one mark down (-1) or up (1). */
 function nudgePlunger(direction) {
   if (!currentDrawUpQuestion()?.isByHand) pullPlungerTo(state.drawUp.marks + direction);
@@ -1223,7 +1237,10 @@ const clickActions = {
     bringBenchIntoView();
   },
   'draw-up-ampoule': (button) => changeBenchBy(() => tapBenchAmpoule(button.dataset.ampoule)),
+  'draw-up-shake': shakeOnScreen,
+  'draw-up-second': takeSecondOnScreen,
   'draw-up-ready': changeDrawUp(readyBench),
+  'draw-up-other': changeDrawUp(giveOtherOnBench),
   'draw-up-restart': changeDrawUp(restartBench, true),
   'draw-up-less': () => nudgePlunger(-1),
   'draw-up-more': () => nudgePlunger(1),

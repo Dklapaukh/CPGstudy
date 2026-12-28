@@ -1516,7 +1516,10 @@ async function drawUpAnswer(right) {
     pick: (size) => click($(`[data-action="draw-up-size"][data-size="${size}"]`)),
     tap: (id) => click($(`[data-ampoule="${id}"]`)),
     pullTo: pullPlungerTo,
+    shake: () => click($('[data-action="draw-up-shake"]')),
+    second: () => click($('[data-action="draw-up-second"]')),
     ready: () => click($('[data-action="draw-up-ready"]')),
+    other: () => click($('[data-action="draw-up-other"]')),
   };
   playRight(question, actions, right ? 0 : stop);
   click($('[data-action="draw-up-check"]'));
@@ -1610,14 +1613,40 @@ test('the bench: tapping ampoules and pulling change it in place, and Start agai
   assert.equal(state.drawUp, null, 'nothing drawn up, so End does not ask');
 });
 
+test('powders and bags: shaken, a second syringe and a new one, all right by hand (DU-W to DU-AA)', async () => {
+  const { state } = await import('../src/state.js');
+  dom.window.location.hash = '#draw-up';
+  await sleep(30);
+  // [medicine, dose, parts marked]: Ceftriaxone in two syringes, Adrenaline and Ketamine from a bag.
+  for (const [medicine, id, parts] of [
+    ['cpg-14-49', 'cefazolin', 4],
+    ['cpg-14-9', 'ceftriaxone-im', 5],
+    ['cpg-14-3', 'adrenaline-iv-bolus', 3],
+    ['cpg-14-23', 'ketamine-analgesia-iv', 3],
+  ]) {
+    $('#draw-up-choice').value = medicine;
+    click($('[data-action="draw-up-medicine"]'));
+    state.drawUp.questions.sort((one) => (one.dose.id === id ? -1 : 1));
+    await drawUpAnswer(true);
+    assert.match($('.round-bar__verdict').textContent, /Right/, id);
+    assert.equal($$('.draw-up-results li').length, parts, id);
+    click($('[data-action="draw-up-end"]:not(.back-link)'));
+    click($('[data-action="draw-up-end"]:not(.back-link)'));
+    assert.equal(state.drawUp, null);
+  }
+  dom.window.location.hash = '';
+  await sleep(30);
+});
+
 test('a dose with its preparation chosen: the syringe moves by dragging, keys and buttons, and End asks', async () => {
   const { state } = await import('../src/state.js');
   dom.window.location.hash = '#draw-up';
   await sleep(30);
-  $('#draw-up-choice').value = 'cpg-14-49'; // Cefazolin: from a powder (DU-Q)
+  $('#draw-up-choice').value = 'cpg-14-12'; // Enoxaparin: a pre-filled syringe (DU-Q)
   click($('[data-action="draw-up-medicine"]'));
+  state.drawUp.questions.sort((one) => (one.dose.route === 'IV' ? -1 : 1));
   prepareDrawUp(state.drawUp.questions[0]);
-  assert.match($('.draw-up-from').textContent, /dissolved/, 'the preparation stays above');
+  assert.match($('.draw-up-from').textContent, /diluted to 10 ml/, 'the preparation stays above');
   assert.equal(
     $('.draw-up-size').textContent,
     `${state.drawUp.questions[0].scale.size} ml syringe`,

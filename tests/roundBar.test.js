@@ -108,9 +108,9 @@ test('Draw up the dose: by hand, Ready to give, Check and Next share the place',
   await checkWayBack('Draw up the dose', act('draw-up-mixed'));
 });
 
-test('Draw up the dose: from a powder, Draw it up, Check and Next share the place', async () => {
+test('Draw up the dose: from a pre-filled syringe, Draw it up, Check and Next share the place', async () => {
   await open('draw-up');
-  startDrawUpOf('cpg-14-49'); // Cefazolin
+  startDrawUpOf('cpg-14-12'); // Enoxaparin
   assert.deepEqual(bar().slice(0, 2), ['Draw it up', false]);
   click($(act('draw-up-prepare')));
   assert.deepEqual(bar().slice(0, 2), ['Draw it up', true]);
@@ -222,7 +222,7 @@ test('a second tap in the same place skips nothing: sure, Draw it up and Check',
   click($('.round-bar__end'));
 
   await open('draw-up');
-  startDrawUpOf('cpg-14-49');
+  startDrawUpOf('cpg-14-12');
   click($(act('draw-up-prepare')));
   await sleep(400);
   tapAt('.round-bar__main'); // Draw it up

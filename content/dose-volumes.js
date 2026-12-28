@@ -9,8 +9,12 @@
  *   ampoules  it is drawn up by hand (DU-O) from these (ids below; the first holds the dose), with
  *   dilute    none (undiluted), or: { from: { id: ml }, total } those ml made up to `total` ml;
  *             { doseTo } the dose made up to so many ml; { doseTimes } made up to so many times its
- *             volume. `isOptional`: right undiluted too (DU-L)
- * or, in a bag, from a powder or in a pre-filled syringe (DU-Q):
+ *             volume. `isOptional`: right undiluted too (DU-L). `bag`: { from } goes into this bag of
+ *             `total` ml, and the dose is drawn up from the bag
+ *   dissolve  a powder's: the ml of saline to add, as the guideline says it, and the `least` and
+ *             `most` that are right (DU-X)
+ *   inTwo     drawn up in two syringes: the `least` and `most` ml in each (DU-Y)
+ * or, in a pre-filled syringe or a kit (DU-Q):
  *   wrong     the wrong preparations, three choices in all: the learner chooses first (DU-J)
  *   syringes  the sizes in ml it can only be in (pre-filled); none: any of SYRINGE_SIZES
  *   shown   what is drawn up from, in words
@@ -30,10 +34,13 @@ const UNDER_75 = 'aged 62';
 const OVER_75 = 'aged 78';
 // For a medicine whose guideline neither dilutes this dose nor says "undiluted".
 const NO_DILUTION = 'The guideline gives no dilution for this dose.';
+const NEW_SYRINGE =
+  'The new syringe is our practice, not from the guideline: undiluted medicine left in the used one could be more than the dose.';
 
 /**
  * The ampoules and vials people draw up from, as the owner's service stocks them: what `holds` ml
- * contain (none for a powder), the words on the label, and `percent` for one known by it. Drawn by
+ * contain (none for a powder, whose `adds` is the ml it adds to what it is dissolved in), the words on
+ * the label, and `percent` for one known by it. A bag's `size` is its name on the bench. Drawn by
  * views/ampouleDrawing.js.
  */
 export const ampoules = {
@@ -56,10 +63,12 @@ export const ampoules = {
   rocuronium: { name: 'Rocuronium', holds: 5, amount: 50, unit: 'mg', isVial: true },
   ropivacaine: { name: 'Ropivacaine', holds: 20, amount: 150, unit: 'mg', percent: '0.75%' },
   tranexamic: { name: 'Tranexamic acid', holds: 10, amount: 1, unit: 'g' },
-  // Not asked by hand yet: doses that are ranges or infusions, bags and powders (docs/draw-up.md).
   cefazolin: { name: 'Cefazolin', amount: 1, unit: 'g', isVial: true, isPowder: true },
-  ceftriaxone: { name: 'Ceftriaxone', amount: 2, unit: 'g', isVial: true, isPowder: true },
-  glucoseBag: { name: 'Glucose 5%', holds: 100 },
+  // CPG 14.9: 4 ml added to 2 g makes 5 ml. CPG 14.49 gives no such volume for cefazolin.
+  ceftriaxone: { name: 'Ceftriaxone', amount: 2, unit: 'g', isVial: true, isPowder: true, adds: 1 },
+  salineBag: { name: '0.9% saline', holds: 1000, size: '1 litre bag', isBag: true },
+  glucoseBag: { name: '5% glucose', holds: 100, size: '100 ml bag', isBag: true },
+  // Not asked by hand yet: doses that are ranges or infusions (docs/draw-up.md).
   gtn: { name: 'GTN', holds: 10, amount: 50, unit: 'mg' },
   metaraminol: { name: 'Metaraminol', holds: 1, amount: 10, unit: 'mg' },
   morphine: { name: 'Morphine', holds: 1, amount: 10, unit: 'mg' },
@@ -92,11 +101,13 @@ export const preparations = {
   adrenalineLitreBag: {
     page: '14.3',
     lines: [
-      'For all other IV administration: place 1 mg of adrenaline into a 1 litre bag of 0.9% sodium chloride',
+      'For all other IV administration: place 1 mg of adrenaline into a 1 litre bag of 0.9% sodium chloride, Shake well and label.',
     ],
     shown: '1 mg in a 1 litre bag: 1:1,000,000, 0.001 mg/ml',
     strength: 0.001,
-    wrong: ['1 mg diluted to 10 ml: 1:10,000, 0.1 mg/ml', 'Undiluted: 1 mg/ml'],
+    ampoules: ['adrenaline'],
+    dilute: { from: { adrenaline: 1 }, total: 1000, bag: 'salineBag' },
+    note: NEW_SYRINGE,
   },
   amiodarone: {
     page: '14.4',
@@ -125,35 +136,40 @@ export const preparations = {
   },
   cefazolin: {
     page: '14.49',
-    lines: ['Draw up the ampoule contents and dilute to a total of 10 ml.'],
+    lines: [
+      'Add approximately 4 ml of 0.9% sodium chloride to a 1 g ampoule and shake until dissolved.',
+      'Draw up the ampoule contents and dilute to a total of 10 ml.',
+    ],
     shown: '1 g dissolved in about 4 ml, then diluted to 10 ml',
     strength: 0.1,
-    wrong: [
-      '1 g dissolved in about 4 ml, not diluted further',
-      '1 g dissolved in about 4 ml, then diluted to 20 ml',
-    ],
+    ampoules: ['cefazolin'],
+    dissolve: { ml: 4, least: 3, most: 5 },
+    dilute: { from: { cefazolin: 1 }, total: 10 }, // of one vial
   },
   ceftriaxoneIv: {
     page: '14.9',
-    lines: ['Draw up the ampoule and dilute to a total of 10 ml.'],
+    lines: [
+      'Add approximately 4 ml of 0.9% sodium chloride to a 2 g ampoule and shake until dissolved.',
+      'Draw up the ampoule and dilute to a total of 10 ml.',
+    ],
     shown: '2 g dissolved in about 4 ml, then diluted to 10 ml',
     strength: 0.2,
-    wrong: [
-      '2 g dissolved in 4 ml, not diluted further',
-      '2 g dissolved in about 4 ml, then diluted to 20 ml',
-    ],
+    ampoules: ['ceftriaxone'],
+    dissolve: { ml: 4, least: 3, most: 5 },
+    dilute: { from: { ceftriaxone: 1 }, total: 10 }, // of one vial
   },
   ceftriaxoneIm: {
     page: '14.9',
     lines: [
+      'Add 4 ml of 0.9% sodium chloride to a 2 g ampoule and shake until dissolved.',
       'Draw up the ampoule using two syringes with approximately half in each. The total volume will be 5 ml.',
+      'Administer one syringe into each lateral thigh.',
     ],
     shown: '2 g dissolved in 4 ml: 5 ml in all, not diluted further',
     strength: 0.4,
-    wrong: [
-      '2 g dissolved in 4 ml, then diluted to 10 ml',
-      '2 g dissolved in 4 ml, then diluted to 20 ml',
-    ],
+    ampoules: ['ceftriaxone'],
+    dissolve: { ml: 4, least: 4, most: 4 },
+    inTwo: { least: 2, most: 3 },
   },
   droperidol: {
     page: '14.11',
@@ -210,29 +226,6 @@ export const preparations = {
     ampoules: ['fentanyl', 'ketamine'],
     dilute: { from: { fentanyl: 4, ketamine: 2 }, total: 20 },
   },
-  hydrocortisone: {
-    page: '14.20',
-    lines: [
-      'Vial with two chambers, one containing 100 mg of hydrocortisone powder and the other containing 2 ml of sterile water for reconstitution.',
-      'Do not further dilute after reconstitution.',
-    ],
-    shown: 'Vial of 100 mg made up in 2 ml, not diluted further',
-    strength: 50,
-    wrong: [
-      'Vial of 100 mg made up in 2 ml, then diluted to about 10 ml',
-      'Vial of 100 mg made up in 2 ml, then added to a 100 ml bag',
-    ],
-  },
-  hydrocortisoneIv: {
-    page: '14.20',
-    lines: ['Dilute to approximately 10 ml using 0.9% sodium chloride'],
-    shown: 'The dose drawn up from the vial of 100 mg in 2 ml, then diluted to about 10 ml',
-    strength: 50,
-    wrong: [
-      'The dose drawn up from the vial of 100 mg in 2 ml and given as it is',
-      'The dose drawn up from the vial of 100 mg in 2 ml, then added to a 100 ml bag',
-    ],
-  },
   ketamineIm: {
     page: '14.23',
     lines: ['Ampoule containing 200 mg in 2 ml.', 'Administer IM ketamine undiluted.'],
@@ -242,10 +235,15 @@ export const preparations = {
   },
   ketamineAnalgesiaIv: {
     page: '14.23',
-    lines: ['For analgesia: Dilute 100 mg (1 ml) of ketamine in a 100 ml bag of 5% glucose.'],
+    lines: [
+      'For analgesia: Dilute 100 mg (1 ml) of ketamine in a 100 ml bag of 5% glucose. Shake well and label',
+      'For adults: draw up the dose and administer 2 mg (2 ml) every 1-2 minutes.',
+    ],
     shown: '100 mg (1 ml) in a 100 ml bag of 5% glucose: 1 mg/ml',
     strength: 1,
-    wrong: ['100 mg (1 ml) diluted to 10 ml: 10 mg/ml', 'Undiluted: 100 mg/ml'],
+    ampoules: ['ketamine'],
+    dilute: { from: { ketamine: 1 }, total: 100, bag: 'glucoseBag' },
+    note: NEW_SYRINGE,
   },
   ketamineDissociation: {
     page: '14.23',
@@ -568,7 +566,6 @@ export const drawUpDoses = [
         '2 g IM for an adult if IV access cannot be immediately obtained (meningococcal septicaemia only).',
       ],
       prep: 'ceftriaxoneIm',
-      note: 'Half goes in each of two syringes, one into each lateral thigh.',
     },
   ]),
   ...dosesOf('14.11', 'mg', [
@@ -701,24 +698,6 @@ export const drawUpDoses = [
       ],
       prep: 'fentanylKetamine',
       note: 'The same 5 ml holds 50 mg of ketamine.',
-    },
-  ]),
-  ...dosesOf('14.20', 'mg', [
-    {
-      id: 'hydrocortisone-im',
-      indication: 'Suspected adrenal crisis, no IV access',
-      route: 'IM',
-      amount: 100,
-      lines: ['100 mg for an adult.'],
-      prep: 'hydrocortisone',
-    },
-    {
-      id: 'hydrocortisone-iv',
-      indication: 'Severe COPD',
-      route: 'IV',
-      amount: 100,
-      lines: ['100 mg for an adult.'],
-      prep: 'hydrocortisoneIv',
     },
   ]),
   ...dosesOf('14.23', 'mg', [

@@ -88,7 +88,8 @@ How each part works, one file each in `docs/`.
 | `src/guidelineQuizState.js`                                               | Guideline quiz: the play in memory and saved scores.                                              |
 | `src/sortQuiz.js`, `src/sortQuizState.js`                                 | Pick the guideline: pieces of 2 or 3 related guidelines, pure logic; the round in memory.         |
 | `src/medicineTest.js`, `src/medicineTestState.js`                         | Medicine test: one medicine's cards as tick-all and one-of-four questions; best scores.           |
-| `src/drawUp.js`, `src/drawUpBench.js`, `src/drawUpState.js`               | Draw up the dose: pure logic; the bench and its marking; the round.                               |
+| `src/drawUp.js`, `src/drawUpState.js`                                     | Draw up the dose: pure logic; the round.                                                          |
+| `src/drawUpBench.js`, `src/drawUpMarking.js`                              | Draw up the dose by hand: the bench; marking what was made on it.                                 |
 | `content/dose-volumes.js`                                                 | Draw up the dose: the doses, preparations and ampoules, written by hand.                          |
 | `src/bestScores.js`                                                       | Best scores per practice level, for the Medicine test and Draw up the dose.                       |
 | `src/practiceLevels.js`, `content/practice-level-overrides.js`            | Medicines quiz ATP filter: reads the 1.1 table (pure); hand-set rows for unmatched medicines.     |

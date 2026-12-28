@@ -1,6 +1,6 @@
 /*
  * The bench of "Draw up the dose" (DU-O): the shelf of syringes, then the syringe picked with the
- * ampoules beside it, drawn on canvas, and moving its plunger. The markup is drawn with its screen;
+ * ampoules, powders and bags beside it, drawn on canvas, and moving its plunger. The markup is drawn with its screen;
  * after that a pull or a tap on an ampoule changes only what it must, so a drag stays under the finger
  * and a button keeps the focus. The plunger is a slider to a screen reader, which hears its ml.
  * DOM only: the bench is changed by the functions each caller passes. Depends on logic.js,
@@ -13,8 +13,13 @@ import {
   BENCH_SIZES,
   ampouleOf,
   benchAmpoules,
-  givenVolume,
+  canShake,
+  canTakeSecond,
+  isBenchStarted,
+  isInHandGiven,
+  isUsedUp,
   plungerRange,
+  VIAL_ROOM,
 } from '../drawUpBench.js';
 import {
   COLLAR,
@@ -34,20 +39,23 @@ const HEAD_ROOM = 74; // above the syringe, for the plunger of an empty one
 const MOST_PX_PER_MM = 4.6;
 const SYRINGE_AT = 0.36; // across the stage beside the ampoules
 const FULL_HUB_PX_PER_MM = 26 / 6; // a syringe drawn smaller has a narrower needle hub
-const MAGNIFIER = { most: 66, share: 0.21, gap: 10, foot: 78 };
+const MAGNIFIER = { most: 66, share: 0.21, gap: 10, foot: 78, footWithShake: 128 };
 const MAGNIFIED = { 1: 3.4, 50: 2.7 };
 const USUALLY_MAGNIFIED = 2.4;
 const SHELF = { edge: 4, gap: 3, words: 70, tallest: 160, foot: 4 };
 const LEAST_PX_PER_MARK = 5; // marks are never closer than this to a finger
 const PAGE_STOPS = 5;
+const SECOND_SIZE = 5; // the syringe drawn on the button for a second one
 const NO_BREAK = '\u00a0';
 const MAY_BREAK = '\u200b';
 
 /* ---------- Markup ---------- */
 
-/** "Midazolam 15 mg/3 ml". */
+/** "Midazolam 15 mg/3 ml", "Cefazolin 1 g powder", "0.9% saline 1 litre bag". */
 function ampouleWords(id) {
-  const { name, amount, unit, holds } = ampouleOf(id);
+  const { name, amount, unit, holds, isPowder, size: ownSize } = ampouleOf(id);
+  if (isPowder) return `${name} ${amount}${NO_BREAK}${unit} powder`;
+  if (ownSize) return `${name} ${ownSize.replaceAll(' ', NO_BREAK)}`;
   const size = amount ? `${amount} ${unit}/${MAY_BREAK}${holds} ml` : `${holds} ml`;
   return `${name} ${size.replaceAll(' ', NO_BREAK)}`;
 }
@@ -61,22 +69,29 @@ function shelfHtml() {
   return `<div class="bench__shelf" role="group" aria-label="Syringes">${syringes.join('')}</div>`;
 }
 
-/** The ampoules: a tap puts one on the needle, or takes it off. */
-function ampoulesHtml(question) {
+/** The ampoules: a tap puts one on the needle, or takes it off. For a powder, a second syringe too. */
+function ampoulesHtml(question, bench) {
   const buttons = benchAmpoules(question).map(
     (id) => `<button type="button" data-action="draw-up-ampoule" data-ampoule="${id}"
       aria-pressed="false"><canvas aria-hidden="true"></canvas><span>${escapeHtml(ampouleWords(id))}</span></button>`,
   );
-  return `<div class="bench__ampoules" role="group" aria-label="Ampoules">${buttons.join('')}</div>`;
+  const second = canTakeSecond(question, bench)
+    ? '<button type="button" data-action="draw-up-second"><canvas aria-hidden="true"></canvas><span>Second syringe</span></button>'
+    : '';
+  return `<div class="bench__ampoules" role="group" aria-label="Ampoules">${buttons.join('')}${second}</div>`;
 }
 
 /** The syringe picked, with everything that moves it. */
 function syringeStageHtml(question, bench) {
   const isGiving = bench.stage === BENCH_STAGE.GIVE;
+  const shake =
+    canShake(question) && !isGiving
+      ? '<button class="bench__shake" type="button" data-action="draw-up-shake">Shake</button>'
+      : '';
   return `<div class="bench__pull" role="slider" tabindex="0" data-plunger
       aria-label="Plunger of the ${bench.size} ml syringe" aria-orientation="vertical"
       aria-valuemin="0" aria-valuemax="${SYRINGES[bench.size].max}"></div>
-    ${isGiving ? '' : ampoulesHtml(question)}
+    ${isGiving ? '' : ampoulesHtml(question, bench)}${shake}
     <div class="bench__nudge"><button type="button" data-action="draw-up-less"
       aria-label="Push down a little">−</button><button type="button" data-action="draw-up-more"
       aria-label="Pull up a little">+</button></div>`;
@@ -89,13 +104,15 @@ export function benchHtml(question, bench) {
       <canvas class="bench__canvas" aria-hidden="true"></canvas>
       ${bench.size ? syringeStageHtml(question, bench) : shelfHtml()}</div>
     <div class="bench__foot"><p role="status">${escapeHtml(bench.message)}</p>${
-      bench.size ? '<button type="button" data-action="draw-up-restart">Start again</button>' : ''
+      bench.size || isBenchStarted(bench)
+        ? '<button type="button" data-action="draw-up-restart">Start again</button>'
+        : ''
     }</div></div>`;
 }
 
 /** True when the bar's button can be used: something is drawn up, or some of it is given. */
 export const isBenchReady = (bench) =>
-  bench.stage === BENCH_STAGE.GIVE ? givenVolume(bench) > 0 : bench.volume > 0;
+  bench.stage === BENCH_STAGE.GIVE ? isInHandGiven(bench) : bench.volume > 0;
 
 /* ---------- Drawing ---------- */
 
@@ -130,6 +147,20 @@ function paintShelf(shelf, height) {
   });
 }
 
+/** The picture of the button for a second syringe: a small one, empty. */
+function paintSecond(button, font) {
+  if (!button) return;
+  const height = button.clientHeight - button.querySelector('span').offsetHeight - 12;
+  const { scaleLength, tail, flange } = SYRINGE_SHAPES[SECOND_SIZE];
+  const tall = scaleLength + tail + PLUNGER_REST + COLLAR + SHELF.foot + 5;
+  const scale = height / tall;
+  const pen = height > 0 && penFor(button.querySelector('canvas'), (flange + 4) * scale, height);
+  if (!pen) return;
+  drawnAt(pen, ((flange + 4) * scale) / 2, (tall - COLLAR - SHELF.foot) * scale, scale, () =>
+    drawSyringe(pen, SECOND_SIZE, 0, font),
+  );
+}
+
 /** The ampoules beside the syringe, closed and full. */
 function paintAmpoules(element) {
   const font = fontNow();
@@ -141,6 +172,7 @@ function paintAmpoules(element) {
     const pen = penFor(button.querySelector('canvas'), height / 2, height);
     if (pen) drawnAt(pen, 0, 0, scale, () => drawAmpoule(pen, button.dataset.ampoule, { font }));
   });
+  paintSecond(element.querySelector('[data-action="draw-up-second"]'), font);
 }
 
 /** Where the syringe is on a stage of this size, in px, and its scale: { x, y, scale }. */
@@ -161,7 +193,7 @@ function paintNeedle(pen, question, bench, place, height, font) {
     if (question.dose.route === 'IM') drawNeedle(pen, NEEDLES.im, x, collar, narrowed);
     return;
   }
-  const { needleIn, left } = bench;
+  const { needleIn } = bench;
   const inAmpouleBox = (draw) =>
     drawnAt(
       pen,
@@ -171,18 +203,21 @@ function paintNeedle(pen, question, bench, place, height, font) {
       draw,
     );
   if (needleIn) {
-    const full = left[needleIn.id] / ampouleOf(needleIn.id).holds;
-    inAmpouleBox(() => drawAmpoule(pen, needleIn.id, { full, isOpen: true, font }));
+    const { id } = needleIn;
+    const { volume, mixed } = bench.vessels[id];
+    const full = volume / (ampouleOf(id).holds || VIAL_ROOM);
+    const hasPowder = Boolean(ampouleOf(id).isPowder) && !mixed;
+    inAmpouleBox(() => drawAmpoule(pen, id, { full, hasPowder, isOpen: true, font }));
   }
   drawNeedle(pen, NEEDLES.drawingUp, x, collar, narrowed);
   if (needleIn) inAmpouleBox(() => drawAmpouleFront(pen, needleIn.id, font));
 }
 
-/** The magnifier: the same syringe, larger, around the bung. */
-function paintMagnifier(pen, bench, place, width, height, font) {
+/** The magnifier: the same syringe, larger, around the bung, and clear of the buttons at the `foot`. */
+function paintMagnifier(pen, bench, place, { width, height, foot }, font) {
   const { size, volume } = bench;
   const { y, scale } = place;
-  const { most, share, gap, foot } = MAGNIFIER;
+  const { most, share, gap } = MAGNIFIER;
   const bungY = y - (SYRINGE_SHAPES[size].scaleLength * volume * scale) / SYRINGES[size].max;
   const radius = Math.min(most, (width - ITEMS_WIDTH) * share);
   const x = width - radius - gap;
@@ -231,7 +266,9 @@ function paintStage() {
   drawnAt(pen, place.x, place.y, place.scale, () =>
     drawSyringe(pen, bench.size, bench.volume, font),
   );
-  paintMagnifier(pen, bench, place, width, height, font);
+  const hasShake = Boolean(element.querySelector('.bench__shake'));
+  const foot = hasShake ? MAGNIFIER.footWithShake : MAGNIFIER.foot;
+  paintMagnifier(pen, bench, place, { width, height, foot }, font);
 }
 
 /** Draws the stage once before the next frame, however often it is asked. */
@@ -261,7 +298,7 @@ export function showBench(question, bench) {
     const { ampoule } = button.dataset;
     const isOn = bench.needleIn?.id === ampoule;
     button.setAttribute('aria-pressed', isOn);
-    const words = isOn && !bench.left[ampoule] ? 'Open another' : ampouleWords(ampoule);
+    const words = isOn && isUsedUp(bench, ampoule) ? 'Open another' : ampouleWords(ampoule);
     button.querySelector('span').textContent = words;
   });
   const message = element.querySelector('[role="status"]');

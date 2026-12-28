@@ -5835,6 +5835,20 @@ ul.sort-piece__text {
   line-height: 1;
   cursor: pointer;
 }
+.bench__shake {
+  position: absolute;
+  right: 10px;
+  bottom: 72px; /* above − and +, as wide as both */
+  width: 112px;
+  height: 48px;
+  border: 1px solid #b9aed0;
+  border-radius: 24px;
+  background: #fff;
+  color: #4a2590;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
 .bench__foot {
   display: flex;
   align-items: center;

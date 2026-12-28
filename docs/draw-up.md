@@ -4,7 +4,7 @@
 - **The doses** are in `content/dose-volumes.js`, written by hand: each names its page and the
   guideline lines it and its preparation come from. Only doses with one right amount: fixed ones, and
   ones by weight (and age), asked for a given patient. Ranges, infusion rates, nebulised medicines,
-  tablets, glucagon and paediatric doses are not there.
+  tablets, glucagon, hydrocortisone and paediatric doses are not there.
 - **When a guideline changes**: a dose whose lines are no longer in the guideline, word for word, is
   left out of the app (`currentDoses`), so an old dose is never taught, and
   `tests/drawUp.test.js` fails naming it. Check the new wording, then change the amount,
@@ -13,24 +13,30 @@
 - **Our own preparations** (`own: true`) are labelled "Our preparation, not from the guideline":
   Ketamine IV for RSI, acute behavioural disturbance, asthma and
   movement during CPR (10 mg/ml).
-- **By hand** (DU-O; `src/drawUpBench.js` the rules and marking, `src/views/benchView.js` the screen): the medicine, indication, route and
+- **By hand** (DU-O; `src/drawUpBench.js` the rules, `src/drawUpMarking.js` the marking, `src/views/benchView.js` the screen): the medicine, indication, route and
   patient are asked, never the amount. Pick one of six syringes (1, 3, 5, 10, 20, 50 ml), tap an ampoule onto the needle (again to take it
   off, or to open another when it is empty), pull the plunger up, add saline from 10 or 20 ml ampoules, then Ready to give takes the needle off
   (or puts the IM needle on) and the plunger is pushed down to give. Start again empties the bench. With the needle out, a push wastes.
+- **Powders** (Cefazolin, Ceftriaxone; `dissolve`): saline is drawn up, pushed into the vial (it holds 10 ml) and shaken, then drawn up and diluted.
+  Nothing comes out until Shake is pressed. The 2 g of ceftriaxone adds 1 ml to its 4 (14.9); 14.49 gives no such volume for cefazolin, so
+  none is added. Any powder offers a Second syringe, which is needed only for Ceftriaxone IM (`inTwo`): each is then given in turn.
+- **Bags** (Adrenaline IV bolus, Ketamine IV for analgesia; `dilute.bag`): both bags are on the bench of these two doses. The medicine is pushed
+  into one and it is shaken; then the used syringe goes, and a new one is picked to draw up the dose. A bag is as strong as its
+  guideline says (1 mg in 1 litre), leaving out the ml that go into it.
 - **The syringes** show only their real ml marks; the 50 ml one goes to 60. On a 5 ml and larger the plunger also stops halfway between two
   marks, so that 2.5 ml can be given from a 10 ml syringe. It is dragged, or moved by − and + or the arrow keys (it is a slider to a screen
   reader, which says the ml). A magnifier shows the bung against the marks. Only the bench is changed as it moves, never the whole screen.
-- **Check** marks each medicine drawn up, the dilution and the dose given, with the guideline's lines. All must be right (DU-H). More than the
+- **Check** marks each medicine drawn up, the dilution and the dose given, with the guideline's lines; for a powder also what it was dissolved in
+  and the two syringes, and for a bag what went in and which bag it was. All must be right (DU-H). More than the
   dose may be drawn up. Where the guideline neither dilutes a dose nor says "undiluted" (Adenosine, Calcium, Levetiracetam, Lignocaine IO,
   Rocuronium, Tranexamic acid IV) a note says it gives no dilution. Magnesium for asthma is right diluted or not ("if required").
   `tests/drawUpBench.test.js` makes every dose for every patient, so one that no syringe can give exactly fails there.
 - **The pictures** are drawn on canvas: `syringeDrawing.js` (syringes, needles), `ampouleDrawing.js` and `ampouleLooks.js` (shapes and colours of
   each ampoule, from the owner's photos), `benchShapes.js`. What an ampoule holds is in `ampoules` in `content/dose-volumes.js`, held to its
   guideline by a test. **To add one from a photo**: its colours in `ampouleLooks.js`; without that it has a plain look. None asked by hand is
-  plain now (held by a test). Drawn but not asked by hand yet: morphine (ranges), metaraminol and GTN (infusions), the bag of 5% glucose, and
-  the cefazolin and ceftriaxone powders. The 10 ml saline is drawn smaller than the 20 ml (`size`).
-- **Bags, powders and pre-filled syringes** (DU-Q: `wrong` instead of `ampoules` in its preparation): Adrenaline from a litre bag, Ketamine IV for
-  analgesia, Cefazolin, Ceftriaxone, Hydrocortisone, Tenecteplase and Enoxaparin. One of three preparations is chosen first; then the syringe
+  plain now (held by a test). Drawn but not asked by hand yet: morphine (ranges), metaraminol
+  and GTN (infusions). The 10 ml saline is drawn smaller than the 20 ml (`size`).
+- **Pre-filled syringes and the kit** (DU-Q: `wrong` instead of `ampoules` in its preparation): Enoxaparin and Tenecteplase. One of three preparations is chosen first; then the syringe
   (`src/views/syringe.js`), marked in the dose with the volume beside it, at one of the two smallest sizes that hold the dose with it on a
   real mark (`possibleScales`, `REAL_MARKS`). Enoxaparin SC is always in its 1 ml syringe and Tenecteplase in its kit's 10 ml one. Only the exact
   mark is right; after Check it shows the right mark and how far out it was.
@@ -79,7 +85,7 @@
   syringe is marked to 60 ml." "Add an IM needle when giving an IM dose. It looks like a drawing up needle but slightly shorter, slightly
   narrower and has a brown bevel". Claude: the brown part drawn is the hub, as the red one's is.
 - DU-Q (owner, 28 Dec 2026): "Doses that go in a 100 ml or 1 litre bag, or start as a powder, keep the current version for now. Add bags and
-  vials later." Claude: Enoxaparin too, as it comes in a syringe of its own.
+  vials later." Claude: Enoxaparin too, as it comes in a syringe of its own. Since DU-W only Enoxaparin and Tenecteplase.
 - DU-R (Claude, 28 Dec 2026): a dilution of the same strength made in another amount is right if it is enough for the dose (0.6 ml of ketamine to
   6 ml). For ketamine over 100 mg the recipe is made twice over (2 ml to 20 ml).
 - DU-S (Claude, 28 Dec 2026): the amount of the dose is not shown before Check, though the prototype's heading had it, as knowing it is what
@@ -91,3 +97,14 @@
   ring colours may differ; the one stocked here may look different. Every strength agrees with its guideline. Claude: labels use the
   guideline's units (atropine 0.6 mg, where the real one says 600mcg; magnesium 10 mmol, where it says 2.5 g; oxytocin units, not IU).
 - DU-V (owner, 28 Dec 2026): "make the 20ml saline ampoule physically bigger than the 10ml one".
+- DU-W (owner, 29 Dec 2026): powders and bags are done by hand, "like the ampoules (replaces DU-Q for them)"; "Leave tenecteplase and enoxaparin
+  as they are". "Exclude hydrocortisone. It doesn't benefit from being included in this activity". Claude: with it out, everything left
+  is shaken, so there is one Shake button, needed before anything can be drawn up and not marked.
+- DU-X (owner, 29 Dec 2026, "A small range"): 3 to 5 ml is right for "approximately 4 ml". Volumes the guideline states exactly stay exact.
+- DU-Y (owner, 29 Dec 2026, "Draw up and give both"): Ceftriaxone IM is drawn up in two syringes, 2 to 3 ml in each, and both are given. Claude:
+  Second syringe shows for every powder, so that it does not give the answer away.
+- DU-Z (owner, 29 Dec 2026, "Both, on those two doses"): the 1 litre bag of saline and the 100 ml bag of glucose. Claude: only the 10 ml saline
+  ampoule is beside them, for room.
+- DU-AA (owner, 29 Dec 2026, "Always a new syringe"): for the dose, once the medicine is in the bag; the note after Check says it is our practice.
+- DU-AB (owner, 29 Dec 2026, "Makers' pictures, now"): the litre bag is drawn from the picture of the maker's bag on a supplier's page (EBOS,
+  AHB1324), with no brand marks. Claude: a white panel behind the print of both bags, so that it can be read.

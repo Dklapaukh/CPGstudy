@@ -139,7 +139,9 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Draw up the dose, by hand (DU-O): pick one of six syringes, marked in ml only; tap ampoules on and off the needle; pull up, dilute with
   saline, Ready to give, push down, Check. It moves by dragging, − and +, and arrow keys; an empty ampoule is tapped again for another; IM has
   the IM needle; Start again empties it. Check marks the amount drawn up, the dilution and the dose, with the guideline's lines.
-- Draw up the dose from a bag, a powder or a pre-filled syringe asks the preparation first, then shows the marked syringe (DU-Q). For both, a
+- Draw up the dose from a powder: push saline into the vial, Shake, draw up; Ceftriaxone IM in two syringes, given one after the other. From a
+  bag: push the medicine in, Shake, then a new syringe for the dose; both bags show (DU-W to DU-AA).
+- Draw up the dose of Enoxaparin or Tenecteplase asks the preparation first, then shows the marked syringe (DU-Q). For all, a
   miss comes back once at the end and the best score is saved per practice level.
 - End (Guideline quiz, Medicine test, Draw up the dose, Pick the guideline): with an answer given it asks in the
   bar; Keep going or any answer drops the question; End in it ends. No answers: ends at once.

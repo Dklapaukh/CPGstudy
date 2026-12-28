@@ -236,11 +236,10 @@ test('every amount is on a mark that real syringes have, of the smallest that sh
   }
 });
 
-test('a 10 ml dose can fill a 10 ml syringe to the top', () => {
-  const scales = possibleScales(1, preparations.cefazolin);
-  assert.deepEqual([...new Set(scales.map((scale) => scale.size))], [10, 20]);
-  const tenMl = scales.find((scale) => scale.size === 10);
-  assert.equal(answerMarks({ amount: 1, scale: tenMl }), tenMl.count);
+test('a dose can fill its syringe to the top', () => {
+  const [scale] = possibleScales(100, preparations.enoxaparin);
+  assert.equal(scale.size, 1);
+  assert.equal(answerMarks({ amount: 100, scale }), scale.count);
 });
 
 test('practice levels follow CPG 1.1', () => {
@@ -294,6 +293,13 @@ test('the preparation is asked only where it is not shown by doing it (DU-J, DU-
   }
 });
 
+test('hydrocortisone is not asked (DU-W)', () => {
+  assert.equal(
+    drawUpDoses.some(({ page }) => page === '14.20'),
+    false,
+  );
+});
+
 test('fentanyl for RSI is not asked, atropine for organophosphate poisoning is (DU-M, DU-N)', () => {
   assert.equal(byId('fentanyl-rsi'), undefined);
   const atropine = byId('atropine-organophosphate');
@@ -303,7 +309,7 @@ test('fentanyl for RSI is not asked, atropine for organophosphate poisoning is (
 test('a repeat keeps the patient and the amount', () => {
   const question = questionOf('ketamine-rsi');
   const again = repeatQuestion(question, Math.random);
-  const chosen = questionOf('cefazolin');
+  const chosen = questionOf('enoxaparin-iv');
   const chosenAgain = repeatQuestion(chosen, Math.random);
   assert.equal(again.who, question.who);
   assert.equal(again.amount, question.amount);

@@ -25,7 +25,7 @@ const OPENING = 66;
 const VIAL_HALF = 34;
 const MOST_LINE_STEP = 20;
 const PLASTIC_HALF = 30;
-const BAG_HALF = 42;
+const PORTS = { needle: 50, drip: 72 }; // across a bag: the needle goes in the first
 const INK = '#1b222c';
 const PAPER = '#fdfdfb';
 const AMBER = shaded({ dark: '#6b3a17', light: '#c98a4d', colour: '#99591f' });
@@ -97,9 +97,9 @@ const OUTLINES = {
     fillTop: 74,
     label: { top: 88, height: 86, inset: 4 },
   }),
-  [SHAPE.BAG]: () => ({
-    half: BAG_HALF,
-    body: { neck: 34, half: BAG_HALF, shoulder: 72, bottom: 195, corner: 12 },
+  [SHAPE.BAG]: ({ halfWidth }) => ({
+    half: halfWidth,
+    body: { neck: halfWidth - 8, half: halfWidth, shoulder: 72, bottom: 195, corner: 12 },
     fillTop: 74,
     label: { top: 92, height: 84, inset: 8, isAcross: true },
   }),
@@ -167,26 +167,25 @@ function drawSquareTab(pen) {
   shadedBox(pen, 43, 44, 14, OPENING - 43, 1, CLEAR);
 }
 
-/** The two ports of a bag, blue for adding to it. */
+/** The two ports of a bag, blue for adding to it. They stay on when the needle is in. */
 function drawPorts(pen) {
   [
-    [30, shaded({ dark: '#123a92', light: '#4d7fe0', colour: '#1f4fc0' })],
-    [70, SOLID],
+    [PORTS.needle, shaded({ dark: '#123a92', light: '#4d7fe0', colour: '#1f4fc0' })],
+    [PORTS.drip, SOLID],
   ].forEach(([x, stops]) => {
-    shadedBox(pen, x - 7, 44, 14, OPENING - 42, 1, CLEAR);
-    shadedBox(pen, x - 7, 32, 14, 13, 2, stops);
-    shadedBox(pen, x - 10, 12, 20, 19, 4, stops);
+    shadedBox(pen, x - 7, 54, 14, OPENING - 52, 1, CLEAR);
+    shadedBox(pen, x - 9, 40, 18, 15, 3, stops);
   });
 }
 
-/** What is above the opening: it goes when it is opened, but for a vial's collar. */
+/** What is above the opening: it goes when it is opened, but for a vial's collar and a bag's ports. */
 function drawTop(pen, look, isOpen) {
   if (look.shape === SHAPE.VIAL) drawVialTop(pen, look, isOpen);
+  else if (look.shape === SHAPE.BAG) drawPorts(pen);
   else if (isOpen) return;
   else if (look.shape === SHAPE.AMPOULE) drawNeck(pen, look);
   else if (look.shape === SHAPE.PLASTIC) drawRoundTab(pen);
-  else if (look.shape === SHAPE.SALINE) drawSquareTab(pen);
-  else drawPorts(pen);
+  else drawSquareTab(pen);
 }
 
 /* ---------- Labels ---------- */
@@ -343,8 +342,7 @@ function drawLabel(pen, id, look, outline, font) {
   pen.clip();
   pen.textAlign = 'center';
   pen.textBaseline = 'middle';
-  if (look.shape !== SHAPE.BAG)
-    box(pen, place.x, place.y, place.width, place.height, 0, label.paper || PAPER);
+  box(pen, place.x, place.y, place.width, place.height, 0, label.paper || PAPER);
   if (look.shape === SHAPE.SALINE) {
     writeSaline(pen, font, ampoule.holds, place);
   } else {
@@ -358,8 +356,8 @@ function drawLabel(pen, id, look, outline, font) {
 
 /* ---------- The whole ampoule ---------- */
 
-/** The glass and what is left in it: `full` is 0 to 1. */
-function drawBody(pen, look, { half, body, fillTop }, full, isPowder) {
+/** The glass and what is in it: fluid, `full` 0 to 1, and a powder not yet dissolved. */
+function drawBody(pen, look, { half, body, fillTop }, full, hasPowder) {
   const path = bodyPath(body);
   const left = MIDDLE - half;
   pen.save();
@@ -371,12 +369,13 @@ function drawBody(pen, look, { half, body, fillTop }, full, isPowder) {
   pen.fill(path);
   pen.save();
   pen.clip(path);
-  if (full > 0) {
-    const height = (body.bottom - (isPowder ? POWDER_TOP : fillTop)) * full;
-    const fluid = look.isAmber ? AMBER_FLUID : FLUID;
-    pen.fillStyle = across(pen, left, half * 2, isPowder ? POWDER : fluid);
-    pen.fillRect(left, body.bottom - height, half * 2, height);
-  }
+  const fill = (top, stops) => {
+    pen.fillStyle = across(pen, left, half * 2, stops);
+    pen.fillRect(left, top, half * 2, body.bottom - top);
+  };
+  const level = body.bottom - (body.bottom - fillTop) * full;
+  if (full > 0) fill(level, look.isAmber ? AMBER_FLUID : FLUID);
+  if (hasPowder) fill(POWDER_TOP, POWDER);
   pen.restore();
 }
 
@@ -385,14 +384,19 @@ function atItsSize(pen, { size = 1 }, draw) {
   drawnAt(pen, MIDDLE * (1 - size), AMPOULE_BOX.foot * (1 - size), size, draw);
 }
 
-/** An ampoule by its id; `full` is how much is left, 0 to 1. */
-export function drawAmpoule(pen, id, { full = 1, isOpen = false, font }) {
+/**
+ * An ampoule by its id; `full` is how much fluid is in it, 0 to 1 (none in a new powder), and
+ * `hasPowder` whether its powder is still to be dissolved.
+ */
+export function drawAmpoule(pen, id, options) {
+  const { isPowder = false } = ampouleOf(id);
+  const { full = isPowder ? 0 : 1, hasPowder = isPowder, isOpen = false, font } = options;
   const look = lookOf(id);
   const outline = OUTLINES[look.shape](look);
   const { body, half } = outline;
   const shine = body.shoulder + 8;
   atItsSize(pen, look, () => {
-    drawBody(pen, look, outline, full, ampouleOf(id).isPowder);
+    drawBody(pen, look, outline, full, hasPowder);
     box(
       pen,
       MIDDLE - half + 4,
@@ -407,11 +411,11 @@ export function drawAmpoule(pen, id, { full = 1, isOpen = false, font }) {
   });
 }
 
-/** The parts of an open ampoule in front of its needle: a vial's collar, and the label. */
+/** The parts of an open ampoule in front of its needle: a vial's collar, a bag's ports, the label. */
 export function drawAmpouleFront(pen, id, font) {
   const look = lookOf(id);
   atItsSize(pen, look, () => {
-    if (look.shape === SHAPE.VIAL) drawVialTop(pen, look, true);
+    if (look.shape === SHAPE.VIAL || look.shape === SHAPE.BAG) drawTop(pen, look, true);
     drawLabel(pen, id, look, OUTLINES[look.shape](look), font);
   });
 }

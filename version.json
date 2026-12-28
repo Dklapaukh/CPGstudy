@@ -64,6 +64,7 @@
     "src/daysOffState.js",
     "src/drawUp.js",
     "src/drawUpBench.js",
+    "src/drawUpMarking.js",
     "src/drawUpState.js",
     "src/emailCheck.js",
     "src/views/ampouleDrawing.js",

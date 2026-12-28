@@ -52,7 +52,7 @@ export const ACTIVITIES = [
       { press: `[data-bench="give"] ${action('draw-up-less')}` },
       { press: action('draw-up-size') },
       {
-        press: action('draw-up-ampoule'),
+        press: '[data-ampoule="saline10"]', // on every bench, and can always be drawn up from
         unless: `${action('draw-up-ampoule')}[aria-pressed="true"]`,
       },
       { press: ready('draw-up-more') },

@@ -1,7 +1,7 @@
 /*
  * The "Draw up the dose" screen (address #draw-up), drawn from state.drawUp: the start screen
  * (mixed doses or one medicine), the bench a dose is drawn up on by hand (benchView.js) or, for a
- * bag, a powder or a pre-filled syringe, the preparation to choose and the marked syringe
+ * pre-filled syringe or a kit, the preparation to choose and the marked syringe
  * (syringe.js); then the answer with the guideline's line, and the score.
  * Depends on state.js, logic.js, quizState.js, quizView.js, quizMarkup.js, drawUp.js,
  * drawUpBench.js, drawUpState.js, benchView.js, syringe.js, tabBar.js, endQuestion.js, roundBar.js, progressBar.js,
@@ -26,7 +26,7 @@ import {
   isAllRight,
   currentResults,
 } from '../drawUpState.js';
-import { BENCH_STAGE } from '../drawUpBench.js';
+import { BENCH_STAGE, hasOtherToGive } from '../drawUpBench.js';
 import { benchHtml, openBench, isBenchReady } from './benchView.js';
 import { syringeHtml, readingHtml } from './syringe.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
@@ -66,7 +66,7 @@ function startHtml() {
     .join('');
   const mixed = Math.min(levelDoses().length, MIXED_ROUND_SIZE);
   return `${carryOnHtml('draw-up')}<p class="quiz-help">Draw up the adult dose, dilute it if it needs it, then give it.
-      Medicines in a bag or from a powder ask how to prepare them first. A dose you miss comes back once at the end.</p>
+      Enoxaparin and tenecteplase ask how to prepare them first. A dose you miss comes back once at the end.</p>
     ${practiceLevelSelectHtml(getQuizSettings())}
     <button class="quiz-start-button" type="button" data-action="draw-up-mixed">${plural(
       mixed,
@@ -137,10 +137,14 @@ const isLast = (round) => round.index === round.questions.length - 1;
 const COMES_BACK = 'It comes back at the end.';
 
 /** The words of the bar's button that puts the syringe to use, then checks what was given. */
-const benchButton = ({ bench }) =>
-  bench.stage === BENCH_STAGE.GIVE
-    ? { action: 'draw-up-check', text: 'Check', isReady: isBenchReady(bench) }
-    : { action: 'draw-up-ready', text: 'Ready to give', isReady: isBenchReady(bench) };
+function benchButton({ bench }) {
+  const isReady = isBenchReady(bench);
+  if (bench.stage !== BENCH_STAGE.GIVE)
+    return { action: 'draw-up-ready', text: 'Ready to give', isReady };
+  return hasOtherToGive(bench)
+    ? { action: 'draw-up-other', text: 'Give the other', isReady }
+    : { action: 'draw-up-check', text: 'Check', isReady };
+}
 
 /** After Check of a dose drawn up by hand: each part marked, in words too, then their lines. */
 function resultsHtml(question) {

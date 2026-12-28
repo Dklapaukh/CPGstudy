@@ -29,8 +29,12 @@ import {
   pickSyringe,
   tapAmpoule,
   movePlunger,
+  shakeVessel,
+  takeSecondSyringe,
   readyToGive,
-  givenVolume,
+  takeOtherSyringe,
+  hasOtherToGive,
+  isInHandGiven,
 } from './drawUpBench.js';
 import { DRAW_UP_ENTRY_PREFIX, DRAW_UP_MIXED, ALL_PRACTICE_LEVELS } from './constants.js';
 
@@ -126,6 +130,9 @@ function changeBench(change) {
 export const pickBenchSyringe = (size) => changeBench((bench) => pickSyringe(bench, size));
 export const tapBenchAmpoule = (id) => changeBench((bench) => tapAmpoule(bench, id));
 export const pullBenchTo = (volume) => changeBench((bench) => movePlunger(bench, volume));
+export const shakeBench = () => changeBench(shakeVessel);
+export const takeSecondOnBench = () => changeBench(takeSecondSyringe);
+export const giveOtherOnBench = () => changeBench(takeOtherSyringe);
 export const readyBench = () =>
   changeBench((bench, { dose }) => readyToGive(bench, dose.route === 'IM'));
 
@@ -173,7 +180,8 @@ export const isRightAmount = () =>
 export function canCheckDrawUp() {
   const question = currentDrawUpQuestion();
   if (!question || state.drawUp.checked) return false;
-  if (question.isByHand) return givenVolume(state.drawUp.bench) > 0;
+  const { bench } = state.drawUp;
+  if (question.isByHand) return isInHandGiven(bench) && !hasOtherToGive(bench);
   return state.drawUp.marks > 0 && !isChoosingPreparation();
 }
 

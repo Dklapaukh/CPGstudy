@@ -1,8 +1,8 @@
 /*
  * What each ampoule and vial of "Draw up the dose" looks like: its shape and colours, taken from
- * photos of the ones the owner's service stocks, without their brand marks (DU-P); oxytocin's is from its
- * maker's picture (DU-U). What the labels say comes from content/dose-volumes.js. One not here yet has
- * PLAIN. No dependencies.
+ * photos of the ones the owner's service stocks, without their brand marks (DU-P); oxytocin's (DU-U) and
+ * the litre bag's (DU-AB) are from their makers' pictures. What the labels say comes from
+ * content/dose-volumes.js. One not here yet has PLAIN. No dependencies.
  *
  * A look: { shape, size, halfWidth, isAmber, rings (colours up the neck), dot, cap, crimp, label }.
  *   shape   SHAPE; an ampoule's `halfWidth` is in the 100 by 200 box all are drawn in
@@ -24,6 +24,9 @@ const SILVER = { dark: '#8d949c', light: '#eef0f2', colour: '#b9bfc6' };
 
 // The gold edge with a brown end that one maker's labels have.
 const GOLD_STRIP = { side: 'left', size: 8, colour: '#b08a24', foot: '#7d3416' };
+
+// The part of a clear bag that is printed on, so its words can be read.
+const BAG_PANEL = 'rgba(255, 255, 255, 0.86)';
 
 const PLAIN = { shape: SHAPE.AMPOULE, halfWidth: 24, label: {} };
 
@@ -171,7 +174,6 @@ const LOOKS = {
   },
   saline10: { shape: SHAPE.SALINE, size: 0.78, halfWidth: 27, label: {} },
   saline20: { shape: SHAPE.SALINE, halfWidth: 31, label: {} },
-  // Photographed, but not asked yet (docs/draw-up.md): doses that are ranges or infusions, bags and powders.
   cefazolin: {
     shape: SHAPE.VIAL,
     cap: '#1c3f94',
@@ -184,7 +186,10 @@ const LOOKS = {
     crimp: SILVER,
     label: { nameBand: '#b5cfa0', name: '#27501a', strength: '#27501a' },
   },
-  glucoseBag: { shape: SHAPE.BAG, label: {} },
+  // The litre bag is from its maker's picture (DU-AB): tall and clear, with the print on the bag.
+  salineBag: { shape: SHAPE.BAG, size: 0.85, halfWidth: 38, label: { paper: BAG_PANEL } },
+  glucoseBag: { shape: SHAPE.BAG, size: 0.64, halfWidth: 42, label: { paper: BAG_PANEL } },
+  // Photographed, but not asked yet (docs/draw-up.md): doses that are ranges or infusions.
   gtn: {
     shape: SHAPE.AMPOULE,
     halfWidth: 28,

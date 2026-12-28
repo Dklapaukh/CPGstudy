@@ -134,7 +134,8 @@ test('Draw up: the finish keeps its best; no Go again when the new ATP has none 
   const { id } = drawUpMedicines().find((medicine) => !emt.includes(medicine.id));
   startDrawUp(id);
   while (!state.drawUp.finished) {
-    const made = { volume: 1, contents: {}, opened: {} };
+    const parts = [{ size: 1, volume: 1, contents: {}, left: 0 }];
+    const made = { volume: 1, contents: {}, opened: {}, vessels: {}, parts };
     Object.assign(state.drawUp, { picked: 0, isPrepared: true, marks: 1 });
     Object.assign(state.drawUp.bench, { size: 1, stage: 'give', made });
     checkDrawUp();

@@ -1,11 +1,11 @@
 /*
  * Draw up the dose (feature 38, docs/draw-up.md): which doses can be asked, the round, the marks on
  * the syringe and the marking. Pure: takes the doses of content/dose-volumes.js, touches nothing
- * else. A dose drawn up by hand is marked in drawUpBench.js. Depends on constants.js, quizDoses.js,
- * practiceLevels.js and drawUpBench.js.
+ * else. A dose drawn up by hand is marked in drawUpMarking.js. Depends on constants.js, quizDoses.js,
+ * practiceLevels.js and drawUpMarking.js.
  *
- * A question is { dose, prep, who, amount, isByHand, isRepeat }. One not drawn up by hand (a bag, a
- * powder or a pre-filled syringe, DU-Q) chooses its preparation first, and also has:
+ * A question is { dose, prep, who, amount, isByHand, isRepeat }. One not drawn up by hand (a
+ * pre-filled syringe or a kit, DU-Q) chooses its preparation first, and also has:
  *   scale    { size, step, count, labelEvery }: a syringe of `size` ml with `count` marks of
  *            `step` units, a longer labelled one every `labelEvery`
  *   options  the preparations to choose from (texts)
@@ -13,7 +13,7 @@
 import { BLOCK } from './constants.js';
 import { blockText } from './quizDoses.js';
 import { cardForLevel } from './practiceLevels.js';
-import { markBench, rightRecipe } from './drawUpBench.js';
+import { markBench, rightRecipe } from './drawUpMarking.js';
 
 export const MIXED_ROUND_SIZE = 10;
 
