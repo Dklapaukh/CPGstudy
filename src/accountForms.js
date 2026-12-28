@@ -1,7 +1,8 @@
 /*
  * Checks for the Supabase sign-in forms (feature 25) and the messages for Supabase's refusals.
- * Pure functions, tested without a browser. Depends on constants.js.
+ * Pure functions, tested without a browser. Depends on fullName.js and constants.js.
  */
+import { nameProblem } from './fullName.js';
 import {
   MESSAGES,
   ACCOUNT_MESSAGES,
@@ -40,11 +41,11 @@ export function signInFormProblem(email, password) {
 }
 
 /**
- * What is wrong with a Make an account form, or '' when it can be sent. `shift` is the result
+ * What is wrong with a Make an account form, or '' when it can be sent. `name` is { first, last }; `shift` the result
  * of rosterFromChoice (null when no shift was chosen); `level` of practiceLevelFromChoice.
  */
 export function signupFormProblem({ name, shift, level, email, password }) {
-  if (!name) return MESSAGES.NAME_NEEDED;
+  if (nameProblem(name)) return nameProblem(name);
   if (!shift) return MESSAGES.SHIFT_NEEDED;
   if (level === null) return MESSAGES.LEVEL_NEEDED;
   if (!email) return MESSAGES.EMAIL_NEEDED;

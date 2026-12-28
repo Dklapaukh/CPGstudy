@@ -15,7 +15,7 @@ const WRITING_BOXES = 'textarea, input:not([type]), input[type="text"], input[ty
 const LEFT_OUT = [
   '[autocapitalize="characters"]', // codes, and the word that deletes an account
   '[autocomplete="one-time-code"]',
-  '[autocomplete="name"]', // the account's own name
+  '[autocomplete$="-name"]', // the account's own first and last names
   '[readonly]',
   ':disabled',
   '.comment-panel *', // the panel lifts itself

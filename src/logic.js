@@ -351,3 +351,10 @@ export function pickSuggestion(candidates, entries, randomNumber) {
  */
 export const addressesAreReal = (addresses, placeholders) =>
   addresses.every((address) => address && !placeholders.includes(address));
+
+/** A time (milliseconds) as the phone's own clock says it, 'YYYY-MM-DDTHH:MM', for date boxes; '' for none. */
+export function localDateTime(time) {
+  if (!Number.isFinite(time)) return ''; // emptied: Save asks for it (F39)
+  const offset = new Date(time).getTimezoneOffset() * 60000;
+  return new Date(time - offset).toISOString().slice(0, 16);
+}

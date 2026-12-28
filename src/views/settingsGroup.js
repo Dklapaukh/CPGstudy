@@ -41,11 +41,12 @@ function iconHtml(icon, tint) {
 /**
  * One group: `label` is its title (and its aria-label, which other code finds it by); `body` is
  * ready-made markup; `extraClass` adds a class of the group's own. `row` may give the title
- * row's `icon` and `tint` (see ICON_PATHS) and `value`, the current setting in short.
+ * row's `icon` and `tint` (see ICON_PATHS), `value`, the current setting in short, and `isOpen`, for one
+ * that starts open.
  */
 export function settingsGroupHtml(label, body, extraClass = '', row = {}) {
   const classes = ['settings-group', 'accordion', extraClass].filter(Boolean).join(' ');
-  const open = label === openGroup ? ' open' : '';
+  const open = label === openGroup || (row.isOpen && !openGroup) ? ' open' : '';
   const value = row.value
     ? `<span class="settings-group__value">${escapeHtml(row.value)}</span>`
     : '';

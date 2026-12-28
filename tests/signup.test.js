@@ -31,7 +31,7 @@ test('a first visit opens the demo tracker with a Get the app button', async () 
 
 test('Make an account asks for a name, an optional shift, then opens the new account', async () => {
   click($('.demo-banner [data-action="get-the-app"]'));
-  assert.ok($('#signup-name'));
+  assert.ok($('#signup-first-name'));
   assert.equal($('.cover h1').textContent, 'Make an account');
   assert.match($('.address-note summary').textContent, /supabase\.co address\.\s+Why\?/);
   assert.match($('.address-note p').textContent, /sign-in service/, 'Why? opens the rest');
@@ -45,10 +45,11 @@ test('Make an account asks for a name, an optional shift, then opens the new acc
   $('#signup-password').value = 'long-password';
 
   submit($('#email-signup-form'));
-  assert.match($('.warning-message').textContent, /type your name/);
+  assert.match($('.warning-message').textContent, /type your first name/);
   assert.equal($('#signup-email').value, 'alex@example.test', 'the email is kept');
 
-  $('#signup-name').value = 'Alex';
+  $('#signup-first-name').value = 'Alex';
+  $('#signup-last-name').value = 'Example';
   $('#signup-password').value = 'long-password';
   $('#signup-shift').value = '4:4:red';
   submit($('#email-signup-form'));
@@ -57,7 +58,7 @@ test('Make an account asks for a name, an optional shift, then opens the new acc
     /ATP you’re studying to/,
     'the level is asked for',
   );
-  assert.equal($('#signup-name').value, 'Alex', 'the name is kept');
+  assert.equal($('#signup-first-name').value, 'Alex', 'the name is kept');
   assert.equal($('#signup-shift').value, '4:4:red', 'the shift is kept');
   assert.match($('#signup-level').nextElementSibling.textContent, /medicines and doses/);
   $('#signup-password').value = 'long-password';
@@ -65,7 +66,7 @@ test('Make an account asks for a name, an optional shift, then opens the new acc
   submit($('#email-signup-form'));
   await sleep(50);
   const signup = database.requests.find((request) => request.path === 'auth/v1/signup');
-  assert.deepEqual(signup.body.data, { name: 'Alex' });
+  assert.deepEqual(signup.body.data, { name: 'Alex Example' });
   assert.equal(localStorage.getItem(SIGNED_IN_BEFORE_KEY), '1');
 
   assert.ok($('.guideline-row'), 'the new account opens');

@@ -46,6 +46,17 @@ const offers = [
 ];
 const declinedOffers = []; // the ids of Alex's own offers that were turned down
 let isSharingDown = false; // the shared-job functions out of reach, as with no signal
+// The people Alex can find: Kim is on none, Rua on red, Gus on green; Rua and Gus only when their shift is working.
+const PEOPLE = [
+  { person: 'user-gus', name: 'Gus Green', shift: 'green' },
+  { person: 'user-kim', name: 'Kim', shift: null },
+  { person: 'user-rua', name: 'Rua Red', shift: 'red' },
+];
+let foundSam = false;
+const crewFor = (colour) => [
+  ...PEOPLE.filter(({ shift }) => !shift || shift === colour),
+  ...(foundSam ? [{ person: 'user-sam', name: 'Sam', shift: 'blue' }] : []),
+];
 const calls = []; // every database function called: [name, arguments]
 
 /** The fake Supabase: Alex's account, the people to find and the shared-job functions. */
@@ -63,8 +74,9 @@ function answer(path, options) {
   const args = options.body ? JSON.parse(options.body) : {};
   if (isSharingDown && /shared_job|share_job/.test(name)) throw new TypeError('Failed to fetch');
   calls.push([name, args]);
-  if (name === 'crew_people') return reply(200, [{ person: 'user-kim', name: 'Kim' }]);
+  if (name === 'crew_for_job') return reply(200, crewFor(args.colour));
   if (name === 'crew_person_by_email') {
+    foundSam = foundSam || args.address === 'sam@example.nz';
     return reply(
       200,
       args.address === 'sam@example.nz' ? [{ person: 'user-sam', name: 'Sam' }] : [],
@@ -155,20 +167,25 @@ test('a job someone logged with you waits for you to check and add it', async ()
 test('people are found by name or whole email, and saving offers each their own copy (SK-AW)', async () => {
   await tap($('[data-action="skills-log-new"]'));
   await tap($('[data-action="skills-picker"][data-picker="person"]'), 60);
-  assert.match($('.skills-picker-page h1').textContent, /Add someone/);
+  assert.match(
+    $('.skills-picker-page h1').textContent,
+    /^(Green|Red|Brown|Blue) shift · (Days|Nights)$/,
+  );
   assert.ok(withText('[data-action="skills-pick-person"]', 'Kim'), 'linked people listed');
   await search('#skills-person-search', 'sam@example.nz');
   assert.equal($('[data-action="skills-pick-person"]'), null, 'no linked Sam');
   await tap($('[data-action="skills-find-email"]'), 60);
   const { crewPeople } = await import('../src/sharedJobsState.js');
   assert.deepEqual(
-    crewPeople().map(({ name }) => name),
+    crewPeople(callsOf('crew_for_job').at(-1).colour)
+      .map(({ name }) => name)
+      .filter((name) => ['Kim', 'Sam'].includes(name)),
     ['Kim', 'Sam'],
     'found once, in the list from then on (SK-CL)',
   );
   await tap(withText('[data-action="skills-pick-person"]', 'Sam'));
   assert.ok($('.skills-log-form'), 'back on the form');
-  assert.match($('.skills-people').textContent, /Sam/);
+  assert.match($('.skills-people').textContent, /Sam\s*Blue/, 'with their shift colour');
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
@@ -211,7 +228,7 @@ test('people are found by name or whole email, and saving offers each their own 
 
 test('the first person on a job is filled in for the rest of the shift (SK-BS)', async () => {
   await tap($('[data-action="skills-log-new"]'));
-  assert.match($('.skills-people').textContent, /Sam/);
+  assert.match($('.skills-people').textContent, /Sam\s*Blue/, 'with their shift colour');
   assert.doesNotMatch($('.skills-people').textContent, /Kim/, 'extra people are not');
   assert.match($('.skills-basics-section').textContent, /Filled in from your last job/);
   assert.equal($('[data-action="skills-crew-three"]'), null, 'only once there are three of you');
@@ -269,7 +286,7 @@ test('taking the person off takes the offer back; someone not on the app gets th
 
 test('a debrief with someone who isn’t a mentor or mentee travels with the job (SK-AS)', async () => {
   // The last test left the second-person search open on a new entry.
-  await tap($('[data-action="skills-pick-person"]'));
+  await tap(withText('[data-action="skills-pick-person"]', 'Kim'));
   await tap($('[data-action="skills-picker"][data-picker="skill"]'));
   await tap($('[data-action="skills-toggle-skill"][data-skill="iv"]'));
   await tap($('.skills-done-bar [data-action="skills-picker"]'));
@@ -492,4 +509,59 @@ test('jobs accepted on their notification are added as the app reads them (NT-G)
   assert.ok(state.isAccount);
   delete globalThis.caches;
   delete dom.window.caches;
+});
+
+test('the search lists the shift working at the job’s own time first, and the button stands out (SK-CW)', async () => {
+  const setWhen = async (time) => {
+    $('#skills-date').value = time;
+    $('#skills-date').dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await sleep(60);
+  };
+  const addPeople = '[data-action="skills-picker"][data-picker="person"]';
+  const { state } = await import('../src/state.js');
+  await tap($('[data-action="skills-saved-done"]') || $('[data-action="skills-log-new"]'), 60);
+  if (!$('.skills-log-form')) await tap($('[data-action="skills-log-new"]'), 60);
+  while ($('[data-action="skills-remove-person"]')) {
+    await tap($('[data-action="skills-remove-person"]'));
+  }
+  assert.ok($(addPeople).classList.contains('log-add--strong'));
+  assert.equal($(addPeople).textContent.trim(), 'Add people on this job');
+
+  await setWhen('2026-12-28T10:20');
+  await tap($(addPeople), 60);
+  assert.equal($('.skills-picker-page h1').textContent, 'Red shift · Days');
+  const first = $('.crew-list > .crew-cards');
+  assert.match(first.textContent, /^\s*Rua Red\s*Red\s*$/, 'who is on, with the colour as a word');
+  assert.deepEqual(
+    $$('.crew-list details').map((group) => [
+      group.open,
+      group.querySelector('summary').textContent,
+    ]),
+    [
+      [false, 'Blue shift1'],
+      [false, 'Not on a shift colour1'],
+    ],
+    'the others folded; Green is not working',
+  );
+  await search('#skills-person-search', 'sam');
+  assert.match($('.crew-list').textContent, /Sam\s*Blue/, 'searching looks through everyone');
+  await search('#skills-person-search', '');
+  await tap(withText('[data-action="skills-pick-person"]', 'Rua'));
+  assert.match($('.skills-people').textContent, /Rua Red\s*Red/);
+  assert.ok(!$(addPeople).classList.contains('log-add--strong'), 'pale once someone is added');
+
+  await setWhen('2026-12-28T21:00');
+  await tap($(addPeople), 60);
+  assert.equal($('.skills-picker-page h1').textContent, 'Green shift · Nights', 'the time decides');
+  assert.match($('.crew-list > .crew-cards').textContent, /Gus Green\s*Green/);
+  await tap($('.back-link'));
+  await setWhen('2026-12-24T10:20'); // Green on days: nobody missing; then Brown, with nobody to show
+  await setWhen('2026-12-22T10:20');
+  await tap($(addPeople), 60);
+  assert.match($('.crew-list').textContent, /No names to show for \w+ shift/);
+  await tap($('.back-link'));
+  await setWhen('');
+  await tap($(addPeople), 60);
+  assert.equal($('.skills-picker-page h1').textContent, 'Add someone', 'no time, no shift');
+  state.skillDraft = null;
 });

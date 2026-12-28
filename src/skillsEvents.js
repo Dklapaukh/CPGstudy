@@ -100,6 +100,7 @@ import {
   renderDebriefOpening,
   saveStatusText,
 } from './views/skillsView.js';
+import { crewColour } from './views/skillsPeopleView.js';
 import { renderEntrySaved, savedEntryShown } from './views/skillsSavedView.js';
 import { renderEntry } from './views/skillsEntryView.js';
 import { drugName } from './views/skillsPickerView.js';
@@ -433,8 +434,8 @@ function togglePicker(button) {
   matchPickerLayer(draft);
   if (name === 'person') {
     Object.assign(draft, { personFound: null, personMessage: '' });
-    // The linked people arrive a moment later: drawn again if the search is still open.
-    loadCrewPeopleOnce(() => {
+    // The people arrive a moment later: drawn again if the search is still open.
+    loadCrewPeopleOnce(crewColour(draft), () => {
       if (state.skillDraft === draft && draft.picker === 'person') renderSkillForm();
     });
   }
@@ -447,7 +448,7 @@ async function findEmail() {
   const draft = state.skillDraft;
   if (!draft) return;
   const text = (state.pickerSearch['skills-person'] || '').trim();
-  const found = await findByEmail(text);
+  const found = await findByEmail(text, crewColour(draft));
   if (state.skillDraft !== draft || draft.picker !== 'person') return;
   const value =
     found === null ? 'No account has that email. Send them the sign-up link below.' : found;

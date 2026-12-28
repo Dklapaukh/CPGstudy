@@ -45,6 +45,8 @@ import { renderAccountDetails } from './views/accountSetupView.js';
 import { redrawMentors } from './views/settingsView.js';
 import { isMentoringAddress } from './mentoring/address.js';
 import { isShortcut } from './appShortcuts.js';
+import { nameProblem, splitName, joinName } from './fullName.js';
+import { typedName } from './views/nameFields.js';
 import { accountSettingsClicks, accountSettingsForms } from './accountActions.js';
 import {
   askForCode,
@@ -207,7 +209,7 @@ function askPasswordReset() {
 /** The email Make an account form: name, shift, practice level, email and password. */
 async function submitEmailSignup() {
   const form = {
-    name: valueOf('signup-name'),
+    name: typedName('signup'),
     shiftValue: byId('signup-shift').value,
     levelValue: byId('signup-level').value,
     email: valueOf('signup-email'),
@@ -228,7 +230,7 @@ async function submitEmailSignup() {
   }
   showBusy('email-signup-button', 'Making your account…');
   try {
-    const result = await signUpWithPassword(form.email, form.password, form.name);
+    const result = await signUpWithPassword(form.email, form.password, joinName(form.name));
     const signup = { ...form.shift, level: form.level };
     if (result.ok) await openSignedInAccount(result.session, signup);
     else if (result.error === 'no_session') {
@@ -242,15 +244,20 @@ async function submitEmailSignup() {
 /* ---------- After a first sign-in ---------- */
 
 /** Shows the name, shift and level step (after a first Google sign-in). */
-function showAccountDetailsStep(message, shiftValue, levelValue) {
+function showAccountDetailsStep(message, { name, shiftValue, levelValue } = {}) {
   state.screen = SCREEN.LOGIN; // syncing waits until the tracker shows
   state.accountSetup = { step: 'details' };
-  renderAccountDetails({ message, nameValue: state.label, shiftValue, levelValue });
+  renderAccountDetails({
+    message,
+    nameValue: name || splitName(state.label),
+    shiftValue,
+    levelValue,
+  });
 }
 
 /** The first missing answer of the name, shift and level step, or '' when all are given. */
 function accountDetailsProblem(name, shift, level) {
-  if (!name) return MESSAGES.NAME_NEEDED;
+  if (nameProblem(name)) return nameProblem(name);
   if (!shift) return MESSAGES.SHIFT_NEEDED;
   return level === null ? MESSAGES.LEVEL_NEEDED : '';
 }
@@ -260,22 +267,23 @@ function accountDetailsProblem(name, shift, level) {
  * (PL-C), then opens the tracker.
  */
 async function submitAccountDetails() {
-  const name = valueOf('account-name');
+  const name = typedName('account');
   const shiftValue = byId('signup-shift').value;
   const levelValue = byId('signup-level').value;
   const shift = rosterFromChoice(shiftValue, todayNumber());
   const level = practiceLevelFromChoice(levelValue);
-  state.label = name;
+  const typed = { name, shiftValue, levelValue };
   const problem = accountDetailsProblem(name, shift, level);
   if (problem) {
-    showAccountDetailsStep(problem, shiftValue, levelValue);
+    showAccountDetailsStep(problem, typed);
     return;
   }
   showBusy('account-details-button', 'Saving…');
   try {
-    await saveProfileName(name, state.trackerKey);
+    await saveProfileName(joinName(name), state.trackerKey);
+    state.label = joinName(name);
   } catch {
-    showAccountDetailsStep(MESSAGES.NO_SIGNAL, shiftValue, levelValue);
+    showAccountDetailsStep(MESSAGES.NO_SIGNAL, typed);
     return;
   }
   saveSession();

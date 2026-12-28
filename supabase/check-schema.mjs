@@ -849,6 +849,45 @@ assert.ok((await crewOf('green1')).includes('green2'));
 assert.ok(!(await crewOf('green2')).includes('green1'));
 assert.equal((await as('green2', 'select * from found_people')).length, 0, 'they cannot tell');
 await fails('green2', `insert into found_people values ($1, $2)`, [ids.green2, ids.green1]);
+// The people for a job (SK-CW): green1 is confirmed on green and found green2, who is not; brown is not yet.
+const forJob = async (who, colour) =>
+  Object.fromEntries(
+    (await as(who, 'select name, shift from crew_for_job($1)', [colour])).map((row) => [
+      row.name,
+      row.shift,
+    ]),
+  );
+const isListed = async (who, name, colour) => name in (await forJob(who, colour));
+assert.equal((await forJob('green1', 'green')).green2, null, 'found, with no colour confirmed');
+assert.ok(!(await isListed('green1', 'brown', 'brown')), 'theirs is not confirmed yet');
+await confirm('ed', 'brown', 'brown');
+assert.equal((await forJob('green1', 'brown')).brown, 'brown', 'the shift working, on overtime');
+assert.ok(!(await isListed('green1', 'brown', 'green')), 'not one that is not working');
+assert.ok(!(await isListed('green1', 'brown', null)), 'nor with no time on the job');
+assert.ok(!(await isListed('green1', 'green1', 'green')), 'never yourself');
+assert.equal((await forJob('brown', 'green')).green1, 'green');
+for (const who of ['green2', 'custom']) {
+  assert.ok(
+    !(await isListed(who, 'brown', 'brown')),
+    'someone not confirmed gets no names by colour',
+  );
+}
+await db.query('insert into found_people (finder, person) values ($1, $2)', [
+  ids.custom,
+  ids.brown,
+]);
+assert.equal(
+  (await forJob('custom', 'brown')).brown,
+  null,
+  'found by email: a name, not their colour',
+);
+assert.equal((await forJob('ed', 'green')).brown, 'brown', 'the owner sees every colour');
+await fails(null, `select * from crew_for_job('green')`);
+await db.query('delete from found_people where finder = $1', [ids.custom]);
+await db.query(
+  `update shift_colours set status = 'waiting', confirmed_by = null where person = $1`,
+  [ids.brown],
+);
 await as('green1', `delete from found_people`);
 // Someone confirmed on a colour confirms a colleague who chose it too, by their whole email (SK-CN).
 const vouch = async (who, address) =>

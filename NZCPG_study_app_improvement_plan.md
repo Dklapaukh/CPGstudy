@@ -112,7 +112,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 53   | No NHI numbers: text with one is never saved or sent, and the database refuses it | `nhi-block` | Live |
 | 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | Live |
 | 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | Live |
-| 57   | The people on a job: who is working at that time, by shift colour | `skills-log` | Planned (8.11) |
+| 57   | The people on a job: who is working at that time, by shift colour; first and last names | `skills-log` (SK-CW, SK-CX) | On `dev`, waiting for the owner on the preview |
 
 ### 8.2 Decisions
 
@@ -173,7 +173,7 @@ Later, no answer needed yet:
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 85.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 86.
 
 **Due now**
 
@@ -235,6 +235,13 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     `drop schema safety_2026_12_23 cascade;` and press Run. Or ask Claude to.
 
 **To try on the preview**
+
+- **85.** Who is working, and last names (feature 57), at https://preview.uptoscratch.org.nz, with the made-up accounts there.
+    (a) Sign in as Test (the owner). Guidelines asks "What's your last name?": add one. (b) Open https://preview.uptoscratch.org.nz/manager.html,
+    Shift colours, and confirm Test3 on Green. (c) Back in the app, sign out and sign in as Test1. Skills › + Log a job: "Add people on this job"
+    is solid blue. Set When to 28 Dec 2026, 8:00 pm and tap it: the title is "Green shift · Nights", with Test3 on a card marked Green. Tap to
+    add them: the card shows on the form. (d) Change When to 10:20 am the same day: the title is "Red shift · Days" and Test3 is under Green.
+    (e) Look once in dark mode. Tell Claude what to change, or "release".
 
 
 
@@ -366,49 +373,9 @@ Live since 28 Dec 2026 (SK-CQ, SK-CU, `docs/skills-log.md`). Entries from before
 
 ### 8.11 Who is working: the people on a job (feature 57; owner, 28 Dec 2026)
 
-Planned, not started. Starts when the work under way on `dev` (the OPA and NPA pictures, SK-CV) is finished. Built in this order, with the
-`new-feature` skill. The code: `personPickerHtml` and `peopleHtml` (`src/views/skillsView.js`), `crewPeople` (`src/sharedJobsState.js`).
-
-The owner: "the list you see is who's working that day … to make it easier for people on overtime. The title for the page then would be which
-of the four 4:4 colours is working that time"; "make the add people on this job button contrast more"; "make people to add cards or pills and
-make it obvious what shift everyone belongs to".
-
-**Step 1. The list is who is working.**
-
-- The title is the colour on at the job's own date and time ("When" on the form), not the time now: "Red shift · Days", in place of "Add
-  someone". Changing When changes it. Two colours work each date, one on days (06:00 to 18:00) and one on nights, so the time decides. Before
-  06:00 is the night shift that began the evening before. With When empty, the title stays "Add someone".
-- A new pure function in `src/roster.js` or `src/reminderRules.js`, from `FOUR_FOUR_SHIFTS` and `FOUR_FOUR_SHIFT_TIMES`, tested on each day of
-  the cycle, at 05:59, 06:00, 17:59 and 18:00, and over a daylight saving change. Check: 28 Dec 2026 is Red on days, Green on nights.
-- First the people on that colour, then the other three colours under their own headings, folded, then "Not on a shift colour" (mentors,
-  mentees, managers and people found by email with no confirmed colour). Searching looks through everyone. Email, by name only and the
-  sign-up link stay.
-- **Needs a database change.** `crew_people` gives names only, and only from the person's own colour, so someone on overtime can't see the crew
-  they are with. A new function gives each person's confirmed colour too; `crew_people` stays for apps not yet updated. Test database first, an
-  undo file, tests that someone unconfirmed gets no names by colour, and the lines in `privacy.html` and `docs/skills-log.md` (changes SK-CL).
-- It shows who is rostered, by confirmed colour. The app does not know about leave, swaps, overtime or part-time days, so the wording is "Red
-  shift", never "working now", and someone on overtime is found under their own colour or by search.
-
-**Step 2. The button.** "Add people on this job" (and "Add who supervised or took part" on a simulation) is pale blue-grey on white, about 1.2
-to 1 (`--log-button`). Make it solid dark blue with white text and a person icon, at least 3 to 1 against the page in light and dark. The form's
-other add buttons stay pale so this one stands out; once someone is added, "Add another person" goes back to pale.
-
-**Step 3. People as cards or pills.** Each person shows their name and their colour as a word with a coloured dot (never colour alone), in the
-list, on the form under "Also on this job", and in search. No confirmed colour: no tag. At least 44 px high, one tap to add. The four colours are
-checked for contrast in light and dark, and Red and Green must not read as wrong and right.
-
-**To ask the owner at the start, in one message:**
-
-1. Who can see the names on the other shifts?
-   - **A (Claude's pick):** Anyone confirmed on one of the four colours sees the confirmed people on all four. Someone not confirmed sees none, as now.
-   - **B:** Anyone confirmed on a colour sees their own shift and the shift working at the job's time, but not the other two. Someone on overtime
-     is then found only by their whole email, unless found before.
-   - **C:** As now: only people on your own colour. No database change, but on overtime the list has none of the crew you are with, only the title.
-2. The look, from pictures drawn with step 2's button in place:
-   - **A (Claude's pick):** Cards: one person to a row, their name on the left, a pill with their shift colour on the right.
-   - **B:** Pills: names side by side and wrapping, each with a coloured dot, grouped under a heading for each shift. More fit on the screen, but
-     long names wrap unevenly.
-   - **C:** Cards two across, with the shift colour as a band down the left edge and its name under the person's.
+Built, on `dev`: `docs/skills-log.md` ("The people on a Job or Simulation"), SK-CW, SK-CX. At the start of its release, run
+`supabase/changes/2026-12-28-1-crew-for-job.sql` on the live database (with the owner's yes) before the app is published; its undo file is
+beside it. On the test database since 28 Dec 2026.
 
 ## 10. Style guide: how all code is written
 
@@ -474,7 +441,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 **Next, in order.**
 
 - The owner confirms each person's shift colour on the manager page.
-- After the OPA and NPA pictures (SK-CV): who is working, and the people on a job (feature 57, 8.11). Its list needs the confirmed colours above.
+- On `dev`, waiting for the owner on the preview (8.4 item 85): who is working, the people on a job and last names (feature 57, 8.11). Its
+  list needs the confirmed colours above, and its release a database change. OPA and NPA (SK-CV) go out with it.
 - The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
   and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
 

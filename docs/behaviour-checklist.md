@@ -302,3 +302,7 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
 - Small fixes (F9, F17, F21, F25 to F27, F39: `tests/smallFixes.test.js`, `tests/security.test.js`, `tests/drawUp.test.js`).
 - The owner's phone tests of 25 Dec 2026 (GD-46, SK-BN to SK-BT, NV-U, DD-AC, MS-AL): `tests/crewToday.test.js`,
   `tests/skillsShared.test.js`, `tests/skillsTab.test.js`, `tests/skillPeople.test.js`, `tests/roundBack.test.js`, `tests/app.test.js`.
+- **Who is working (feature 57, `tests/crewShift.test.js`, `tests/skillsShared.test.js`, `tests/lastName.test.js`, `supabase/check-schema.mjs`):** the
+  search for people on a job is titled with the shift at the job's time and lists it first, the rest folded by colour; everyone's confirmed
+  colour shows as a dot and a word; the first person's button is solid, then pale; someone not confirmed gets no names by colour. Names have
+  two boxes; an account with one name is asked for the last, and Settings changes it (SK-CW, SK-CX).

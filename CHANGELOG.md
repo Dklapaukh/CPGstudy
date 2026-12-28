@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-28: Adding people to a job lists the shift working at its time first, as cards with their shift colour, from a solid button; accounts have
+  first and last names, and editors go by first name (feature 57, SK-CW, SK-CX, `docs/skills-log.md`). Needs a database change.
 - 2026-12-28: Skills log: oropharyngeal airway (OPA) and nasopharyngeal airway (NPA) can be logged; their pictures are drafted (SK-CV).
 
 ## Release 2026-12-28 (entries lock after 24 hours, no NHI numbers, one-tap accept, All entries' views, debrief questions)

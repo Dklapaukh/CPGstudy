@@ -51,7 +51,8 @@ test('Get the app makes the account first', () => {
 });
 
 test('then the Install screen shows, with the menu steps until the browser is ready', async () => {
-  $('#signup-name').value = 'Alex';
+  $('#signup-first-name').value = 'Alex';
+  $('#signup-last-name').value = 'Example';
   $('#signup-shift').value = '4:4:red';
   $('#signup-level').value = 'Paramedic';
   $('#signup-email').value = 'alex@example.test';

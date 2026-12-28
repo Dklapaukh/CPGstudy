@@ -130,7 +130,8 @@ test('Make an account asks name, shift, email and password, then opens the accou
   click($('.demo-banner [data-action="get-the-app"]'));
   assert.ok($('[data-action="google-sign-in"]'), 'Google is offered');
   assert.equal($('#signup-shift').value, '', 'the shift starts as Skip for now (UR-O)');
-  $('#signup-name').value = 'Alex';
+  $('#signup-first-name').value = 'Alex';
+  $('#signup-last-name').value = 'Example';
   $('#signup-email').value = 'alex@example.com';
   $('#signup-password').value = 'long-password';
   submit($('#email-signup-form'));
@@ -146,7 +147,7 @@ test('Make an account asks name, shift, email and password, then opens the accou
   submit($('#email-signup-form'));
   await sleep(30);
   const signup = requests.find((request) => request.path === 'auth/v1/signup');
-  assert.deepEqual(signup.body.data, { name: 'Alex' }, 'the name goes with the account');
+  assert.deepEqual(signup.body.data, { name: 'Alex Example' }, 'the name goes with the account');
   assert.ok(localStorage.getItem(SUPABASE_SESSION_KEY), 'the session is kept on the phone');
   assert.equal($('#old-passcode'), null, 'no old passcode step any more (SB-P)');
 });

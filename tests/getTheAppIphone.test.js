@@ -76,6 +76,7 @@ test('signing in goes straight to the account, and Settings keeps the guide', as
   await sleep(50);
   // A new account's name and shift come first when it has no entries.
   if ($('#account-details-form')) {
+    $('#account-last-name').value = 'Example';
     $('#signup-level').value = 'Paramedic';
     submit($('#account-details-form'));
     await sleep(50);

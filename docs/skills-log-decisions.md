@@ -476,3 +476,14 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-CV (owner, 28 Dec 2026): "add OPAs and NPAs to the study app. Just find standard photos to use for the images". Two everyday skills in
   Airway and breathing, for every level. Claude: neither links a guideline, as none covers them (the CPGs name an NPA only in 4.10 and an
   OPA only in the 9.4 checklist), so logging one never adds a guideline that was not used. Pictures modelled from standard product photos.
+- SK-CW (owner, 28 Dec 2026; feature 57): "the list you see is who's working that day … to make it easier for people on overtime. The title for
+  the page then would be which of the four 4:4 colours is working that time"; "make the add people on this job button contrast more"; "make
+  people to add cards or pills and make it obvious what shift everyone belongs to". From pictures, "A": cards, one to a row (not pills side by
+  side, nor two across with a colour band). Who sees names: your own shift and the one working at the job's time (not all four, nor only your
+  own), and "A": for any date, so changing When shows each shift in turn, which the owner accepted (not only the last 24 hours). Changes SK-CL's
+  list. Claude: the app works out the colour and the database checks who asks; someone found by email shows their colour only to someone
+  confirmed, or an email alone would tell a stranger their shift; the demo keeps "Add someone".
+- SK-CX (owner, 28 Dec 2026): "We'll need to ask for/ know people's last names as well". Claude: two boxes, both needed, for new accounts;
+  those with one name are asked on Guidelines, not made to (UX principle 2), and names can now be changed in Settings. Names in jobs already
+  shared stay as they were. Editors go by first name on the editor page: their reviews are kept under it and published, and one with a last
+  name had lost hold of their own. Two editors with the same first name would share one record: give one another first name.

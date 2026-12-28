@@ -892,6 +892,27 @@ language sql stable security definer set search_path = '' as $$
   order by lower(p.name);
 $$;
 
+-- The people the search on a job lists (SK-CW): everyone crew_people finds, and, for someone confirmed on a
+-- shift colour, those confirmed on `colour`, the one working at the job's time, which the app works out. Each
+-- with their confirmed colour, or null: none, not confirmed, or not this person's to see. Someone not
+-- confirmed gets no names by colour, and sees the colours only of people whose progress they may see.
+create or replace function public.crew_for_job(colour text)
+returns table (person uuid, name text, shift text)
+language sql stable security definer set search_path = '' as $$
+  with me as (
+    select exists (select 1 from public.shift_colours c
+      where c.person = auth.uid() and c.status = 'confirmed') as is_confirmed
+  )
+  select p.id, p.name,
+    case when me.is_confirmed or private.can_view(p.id) then theirs.shift end
+  from me cross join public.profiles p
+  left join public.shift_colours theirs on theirs.person = p.id and theirs.status = 'confirmed'
+  where auth.uid() is not null and p.id <> auth.uid() and (
+    p.id in (select known.person from public.crew_people() known)
+    or (me.is_confirmed and theirs.shift = crew_for_job.colour))
+  order by lower(p.name);
+$$;
+
 -- The account with exactly this email (any letter case), other than your own: its id and name. Whoever
 -- is found stays in the finder's list from then on (SK-CL).
 create or replace function public.crew_person_by_email(address text)
@@ -2073,7 +2094,8 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
-  public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_person_by_email(text),
+  public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_for_job(text),
+  public.crew_person_by_email(text),
   public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
   public.answer_shared_job(uuid, text), public.keep_shared_job(uuid, jsonb, boolean, jsonb),
   public.linked_jobs(timestamptz), public.see_linked_job(uuid, int, jsonb),
@@ -2091,7 +2113,8 @@ grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
   public.add_to_learn(uuid, text[]), public.recommend_scenario(uuid, text, boolean),
-  public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_person_by_email(text),
+  public.delete_account(uuid), public.delete_my_account(), public.crew_people(), public.crew_for_job(text),
+  public.crew_person_by_email(text),
   public.share_job(uuid, text, jsonb), public.unshare_job(text), public.shared_jobs_for_me(),
   public.answer_shared_job(uuid, text), public.keep_shared_job(uuid, jsonb, boolean, jsonb),
   public.linked_jobs(timestamptz), public.see_linked_job(uuid, int, jsonb),

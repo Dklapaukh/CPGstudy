@@ -4,6 +4,7 @@
  * rows of the edits table, which only editors may change.
  * Depends on supabaseData.js, staffSupabase.js and supabaseStats.js.
  */
+import { splitName } from '../fullName.js';
 import { readAllRows, changeRows } from '../supabaseData.js';
 import { signedInUserId, staffFailure } from '../staffSupabase.js';
 import { UNNAMED } from '../manager/supabaseStats.js';
@@ -47,7 +48,8 @@ export async function supabaseEditorRequest(body) {
     const rows = await readAllRows('edits?select=id,edit&order=id');
     return {
       ok: true,
-      name: (profiles[0] && profiles[0].name) || UNNAMED,
+      // The first name only: reviews are kept under it, and it is published with them (SK-CX).
+      name: splitName(profiles[0]?.name).first || UNNAMED,
       edits: editsFromRows(rows),
     };
   } catch (error) {

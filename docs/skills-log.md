@@ -226,10 +226,21 @@ change the list and the nudge periods on the reworked editor page (plan 8.5 item
 A Simulation has the same people and parts as a Job (`canHavePeople`), under "Add who supervised or took part"; what is
 said below of a Job holds for it, but for crew positions and the debrief, and everything in it counts as simulated.
 
-"Add people on this job" opens a search, for as many people as were there: the person's mentors,
-mentees, manager (or the people they manage), those confirmed on their shift colour and anyone they have found by email before (`crew_people`, SK-CL) as they type a
+"Add people on this job" opens a search, for as many people as were there (`crew_for_job`, SK-CW): those on the shift colour working at the job's own time, then the person's own
+colour, mentors, mentees, manager (or the people they manage) and anyone they have found by email before, by colour, folded, or as they type a
 name; anyone with an account by their whole email (`crew_person_by_email`); anyone else "by name
 only"; and "Share the sign-up link" (`?signup`). Each shows on the form with ×.
+
+**Who is working** (SK-CW, `src/crewShift.js`, `src/views/skillsPeopleView.js`): the search's title is the colour on at "When", "Red shift ·
+Days"; before 06:00 it is the night shift that began the evening before, and with no time (or in the demo) it is "Add someone". It is who is
+rostered, never "working now": leave, swaps and overtime are not known. Each person is a card with their confirmed colour as a dot and a word,
+in the search and on the form (read again, never kept in the entry). The first person's button is solid; "Add another person" is pale.
+Someone confirmed on a colour sees the names on their own and on the one working at the job's time, whatever date they type; someone not
+confirmed sees no names by colour, and no colours but of people whose progress they may see.
+
+**First and last names** (SK-CX, `src/fullName.js`): two boxes at sign-up, after Google and in Settings › your name › Your name, kept as one
+name on the account. An account with one name is asked on Guidelines, "Not now" for a week (`src/nameAsk.js`). The editor page goes by the
+first name alone, which its reviews are kept and published under.
 
 Each skill then has a row per person, a select: **Not involved · Did it · Did it, supervised by …
 · Witnessed it**. Several people can do a skill; each has one supervisor at most, their own attempts

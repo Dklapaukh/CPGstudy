@@ -124,7 +124,8 @@ export const MESSAGES = {
     'This phone couldn’t keep your latest changes: its storage is full or blocked. Free up some space, and keep the app open until your changes are saved online.',
   ENTRY_REFUSED: (name) =>
     `Not saved online: ${name}. It’s kept on this phone. Open it, change or shorten it, and save it again.`,
-  NAME_NEEDED: 'Please type your name first.',
+  NAME_NEEDED: 'Please type your first name.',
+  LAST_NAME_NEEDED: 'Please type your last name.',
   SHIFT_NEEDED: 'Please choose your shift (or "Not on a shift roster").',
   LEVEL_NEEDED: 'Please choose the ATP you’re studying to (or "All levels").',
   EMAIL_NEEDED: 'Please type your email address.',
@@ -659,6 +660,8 @@ export const DECLINED_KEPT_KEY = `${KEY_PREFIX}cpg-declined-kept-v1`;
 // Debriefs that reached this log after their mentoring link was removed, until answered (SK-CH), by account.
 export const LATE_DEBRIEFS_KEY = `${KEY_PREFIX}cpg-late-debriefs-v1`;
 // Who this person is working with today, filled in on new entries (SK-BS), by account.
+// When each account's ask for a last name was put away (SK-CX, nameAsk.js).
+export const NAME_ASK_KEY = `${KEY_PREFIX}cpg-name-ask-v1`;
 export const CREW_TODAY_KEY = `${KEY_PREFIX}cpg-crew-today-v1`;
 // What this phone's push subscription is used for, by account (src/pushUses.js).
 export const PUSH_USES_KEY = `${KEY_PREFIX}cpg-push-uses-v1`;
