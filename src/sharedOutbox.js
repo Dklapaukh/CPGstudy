@@ -42,13 +42,23 @@ const refusedKeys = new Set(); // what was refused for good since the app opened
 /** True when what waited under `key` was refused for good, so it is no longer waiting. */
 export const wasRefused = (key) => refusedKeys.has(key);
 
+let whenSent = () => {};
+
+/**
+ * Sets what is told of each call as it leaves the outbox, whoever sent it: { name, args, reply (the database's), isRefused }.
+ */
+export function listenForSent(listener) {
+  whenSent = listener;
+}
+
 /** Sends one waiting call. Returns false when the database can't be reached now. */
 async function sendOne(account, key) {
   const call = waitingFor(account)[key];
   if (!call || call.refused) return true;
   let refusal = 0;
+  let reply = null;
   try {
-    await callDatabaseFunction(call.name, call.args, account);
+    reply = await callDatabaseFunction(call.name, call.args, account);
   } catch (error) {
     const isAnswered = error instanceof DatabaseRefusedError;
     const isForGood = isRefusedForGood(error) || error.status === NOT_ALLOWED_STATUS;
@@ -63,6 +73,7 @@ async function sendOne(account, key) {
   if (call.isKept && refusal) waiting[key] = { ...call, refused: refusal };
   else delete waiting[key];
   keepWaiting(account, waiting);
+  whenSent({ name: call.name, args: call.args, reply, isRefused: refusal > 0 });
   return true;
 }
 

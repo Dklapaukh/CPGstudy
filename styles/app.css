@@ -8040,6 +8040,21 @@ button.skills-line {
   --crew-edge: var(--colour-line);
   --log-sheet: var(--colour-surface);
 }
+/* Always there, so what is put in it is read out; nothing to see until then. */
+.run-message:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+#run-sent-message:not(:empty) {
+  margin-top: 0.5rem;
+}
+.run-message,
+.run-offer,
+.run-sent {
+  overflow-wrap: anywhere;
+}
 .run-offer {
   border-left: 4px solid var(--family-scenarios);
 }

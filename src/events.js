@@ -14,6 +14,7 @@ import {
   carryOnRound,
 } from './keptRounds.js';
 import { ROUND_KINDS } from './roundKinds.js';
+import { serverNow } from './clock.js';
 import { clearPatients } from './skillsLogState.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
 import { skillsClickActions, skillsInput, skillsChange, openNewestMonth } from './skillsEvents.js';
@@ -400,7 +401,8 @@ function readDebrief() {
     DEBRIEF_TEXTS.map(([key]) => [key, byId(`scenario-debrief-${key}`).value.trim()]),
   );
   return {
-    at: Date.now(),
+    at: serverNow(), // as the database checks it, and orders runs by it, whoever's phone it was run on
+
     struggled: [...app.querySelectorAll('input[name="struggled"]:checked')].map((box) => box.value),
     rated: RATED_ON.COMPETENCIES,
     ratings: readCompetencyRatings(),

@@ -42,14 +42,16 @@ Verbal scenarios). That opens a search: the people they can already find by name
 by their whole email. A mentee, picked either way, still has the run saved straight away (MV-M).
 
 - **Save the run** sends it. Nothing changes on the runner's phone (no streak day, level or Learn next). The run is kept on the phone until it
-  has gone (`src/sharedOutbox.js`), so none is lost without signal. One the database won't take (the account has gone, or too many are
-  waiting) stays there with why, **Try again** and **Delete**; the Activities tab has a dot for it.
+  has gone (`src/sharedOutbox.js`), so none is lost without signal. One the database won't take (they are no longer in your list, or too many were
+  sent) stays there with why, **Try again** and **Delete**; the Activities tab has a dot for it.
 - **Sent, waiting for an answer (n)**, folded near the foot of Verbal scenarios, says who, which scenario and when, with **Withdraw**
   (asked first). Never the score: once sent, only the learner can read the run (MV-T).
 - **The learner** gets a notification saying who (`docs/notifications.md`), a dot on Activities, and a card at the top of Verbal scenarios:
   who ran it, the scenario, when and the score, with **Add to my record** or **No thanks** (asked first). Added, it is in their own
   record as a run saved by a mentor is, and a scenario someone wrote opens straight away. Ticked guidelines don't go to their Learn next.
-- One nobody answers is deleted after 30 days.
+- One nobody answers is deleted after 30 days. If it was withdrawn, answered or deleted before Add to my record gets there, the app says nothing was
+  added, unless the run is in the record already (an earlier answer whose reply was lost).
+- One that arrives while the app is open shows at once where notifications are on: the service worker tells the page (`run-sent`).
 
 (`src/runOffers.js`, `src/runOfferEvents.js`, `src/views/runOffersView.js`; tests: `tests/runOffers.test.js`, `npm run check:schema`.)
 
@@ -71,10 +73,11 @@ box, tick at least one level, then:
 
 - `run_offers` (who from, who to, scenario, its title, the run, when), closed to everyone: only its functions reach it.
   `send_run_offer(id, person, scenario, title, run)` takes only someone in `crew_people` (finding someone by email puts them there), and only a
-  run shaped as the app makes one (`private.is_run_to_send`: a new field in `runForSaving` is added there first); at most 10 may wait for one person and 50 in all.
+  run shaped as the app makes one (`private.is_run_to_send`: a new field in `runForSaving` is added there first); at most 10 may wait for one person and 50 in all, and none go
+  once 200 of a person's were answered or withdrawn in 30 days.
   `my_run_offers()` lists both ways, the run itself only to whom it is for. `withdraw_run_offer(id)` is the sender's,
   `answer_run_offer(id, yes or no)` the learner's: it saves the run with `private.add_scenario_run`, as `add_mentee_run` does. Answered or withdrawn, the row goes;
-  its id alone is kept 30 days (`private.answered_run_offers`), so one sent again after a lost reply doesn't come back. Old ones
+  its id and sender are kept 30 days (`private.answered_run_offers`), so one sent again after a lost reply, or arriving after it was withdrawn, doesn't come back. Old ones
   are deleted whenever anyone sends, reads or answers one. The NHI block covers it.
 - `run_codes`, `new_run_code()`, `run_code_name(code)` and `add_run_by_code(code, scenario, run)`: the 6-letter codes before
   requests, kept for one release for phones still on the older app, then dropped.
@@ -121,5 +124,5 @@ box, tick at least one level, then:
   see their scores are themselves" (MV-T), so the sender never sees the score again once it is sent.
 - CS-J (Claude, from CS-I): the sender isn't told which answer was given: the run leaves their list either way. No thanks and Withdraw ask first, as the run
   can't be got back. No button on the notification yet. Limits of 10 and 50 waiting. People are listed as for a job with no time, not by the
-  shift working now, as the plan said the people already listed. A phone that had turned any kind of notification on or off by itself starts with this kind
-  off, as its choice was about the others.
+  shift working now, as the plan said the people already listed. A phone with notifications on gets this
+  kind too, even if other kinds were turned off there, as nobody turned this one off (`wantedKinds`). A run is dated by the server's time (`src/clock.js`).

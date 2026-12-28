@@ -48,7 +48,7 @@ import { checkThisPhone } from './reminderState.js';
 import { checkNoticePhone } from './noticeState.js';
 import { syncDebriefs, debriefsNeedingPatient, lateDebriefs } from './debriefState.js';
 import { syncSharedJobs, waitingJobs, linkedChanges, declinedJobs } from './sharedJobsState.js';
-import { syncRunOffers } from './runOffers.js';
+import { syncRunOffers, listenForRuns } from './runOffers.js';
 import { hasRunNews } from './runOfferEvents.js';
 import { listenForAccepted } from './acceptedJobs.js';
 import { isSkillsShowing } from './views/skillsHomeView.js';
@@ -118,6 +118,10 @@ function startApp() {
   // A job accepted on its notification while the app is open (NT-G).
   listenForAccepted(() => {
     if (state.screen === SCREEN.TRACKER) syncSharedJobs(redrawAfterDebriefs, { isNow: true });
+  });
+  // A scenario run sent to this person while the app is open (CS-J).
+  listenForRuns(() => {
+    if (state.screen === SCREEN.TRACKER) syncRunOffers(redrawAfterRunOffers, { isNow: true });
   });
   window.addEventListener('pagehide', keepDrafts);
   window.addEventListener('pagehide', keepRounds);

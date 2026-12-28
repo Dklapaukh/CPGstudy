@@ -18,6 +18,7 @@ import {
 } from '../supabase/functions/job-notices/webPush.js';
 import { PUSH_PUBLIC_KEY } from '../src/constants.js';
 import { ACCEPTED_MESSAGE } from '../src/acceptedJobs.js';
+import { RUN_SENT_MESSAGE } from '../src/runOffers.js';
 
 const NOW = Date.parse('2026-12-25T00:00:00Z');
 
@@ -280,6 +281,35 @@ test('the phone shows it, and a tap opens Skills; the reminder still opens Activ
     'https://app.test/manager.html#shifts',
     'https://app.test/#scenarios',
   ]);
+});
+
+test('an open app is told of a scenario run as it comes and when it is tapped, and of nothing else (CS-J)', async () => {
+  const heard = {};
+  const told = [];
+  const open = { url: 'https://app.test/#scenarios', postMessage: (message) => told.push(message) };
+  Object.assign(open, { focus: async () => {}, navigate: async () => {} });
+  const self = {
+    addEventListener: (name, listener) => (heard[name] = listener),
+    registration: { scope: 'https://app.test/', showNotification: async () => {} },
+    clients: { matchAll: async () => [open], openWindow: async () => {} },
+  };
+  vm.runInNewContext(readFileSync('sw.js', 'utf8'), { self, URL, Response, console });
+  const push = async (data) => {
+    const waits = [];
+    heard.push({ data: { json: () => data }, waitUntil: (work) => waits.push(work) });
+    await Promise.all(waits);
+  };
+  await push({ title: 'Dana logged a job with you' });
+  assert.deepEqual(told, []);
+  await push({ title: 'Dana ran a verbal scenario with you', page: 'scenarios' });
+  assert.deepEqual(told, [RUN_SENT_MESSAGE]);
+  const waits = [];
+  heard.notificationclick({
+    notification: { close() {}, data: { address: './#scenarios' } },
+    waitUntil: (work) => waits.push(work),
+  });
+  await Promise.all(waits);
+  assert.deepEqual(told, [RUN_SENT_MESSAGE, RUN_SENT_MESSAGE], 'the page may have been asleep');
 });
 
 test('Add to my log on the notification notes the job for the app, and opens nothing (NT-G)', async () => {

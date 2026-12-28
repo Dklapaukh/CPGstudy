@@ -96,11 +96,12 @@ export const state = {
   runFor: null,
   // A run sent to someone else (CS-I): whether that is chosen, who ({ person, name }, or null until picked), the
   // last email looked up in the search ({ text, value }), and what the Scenarios screen says about the last
-  // answer given ({ text, scenarioId }). Memory only.
+  // answer given ({ text, scenarioId }) or run taken back. Memory only.
   runForOther: false,
   runPerson: null,
   runPersonFound: null,
   runOfferMessage: null,
+  runSentMessage: '',
   // Write your own (CS-A): the form's box texts (scenarioEdits.js emptyScenarioDraft, made when
   // the form first opens), the box that couldn't be kept ({ path, error }, or { error }) and the
   // two ticks. Memory only, until saved.

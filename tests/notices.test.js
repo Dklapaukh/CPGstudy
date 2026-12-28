@@ -190,6 +190,30 @@ test('a phone signed up under an earlier key is signed up again, once, as the ap
   registration.pushManager.subscribe = subscribe;
 });
 
+test('a phone whose switches were set before scenario runs came gets those too, until turned off (CS-J)', async () => {
+  const { checkNoticePhone, switchNoticeKind } = await import('../src/noticeState.js');
+  const key = Object.keys(dom.window.localStorage).find((name) => name.includes('push-uses'));
+  const uses = JSON.parse(dom.window.localStorage.getItem(key));
+  const setBefore = (more) =>
+    dom.window.localStorage.setItem(
+      key,
+      JSON.stringify({ ...uses, [ALEX.userId]: { notices: true, noticeKinds: ['jobs'], ...more } }),
+    );
+  subscribed = subscription;
+  setBefore({});
+  await checkNoticePhone();
+  assert.deepEqual(wants, ['jobs', 'runs'], 'only what it was never asked about is added');
+  assert.equal(await switchNoticeKind('runs', false), '');
+  assert.deepEqual(wants, ['jobs']);
+  await checkNoticePhone();
+  assert.deepEqual(wants, ['jobs'], 'off stays off');
+  setBefore({ notices: false });
+  wants = null;
+  await checkNoticePhone();
+  assert.equal(wants, null, 'nothing on a phone where they are all off');
+  dom.window.localStorage.setItem(key, JSON.stringify(uses));
+});
+
 test('where the reminder is on, these are on by themselves; signing out takes the phone off', async () => {
   dom.window.localStorage.removeItem(
     Object.keys(dom.window.localStorage).find((key) => key.includes('push-uses')),

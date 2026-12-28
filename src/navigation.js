@@ -352,7 +352,7 @@ function drawScreen() {
   } else if (id === SCENARIOS_HASH || scenario) {
     if (scenario) renderScenario(scenario);
     else {
-      state.runOfferMessage = null; // said once, about the answer just given
+      Object.assign(state, { runOfferMessage: null, runSentMessage: '' }); // each said once
       renderScenarioList();
       refreshCustomScenariosOnList(); // custom scenarios written or run elsewhere (CS-A)
       syncRunOffers(redrawAfterRunOffers, { isNow: true }); // runs sent to this person, or by them (CS-I)

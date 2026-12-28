@@ -43,6 +43,10 @@ const ACCEPTED_MESSAGE = 'job-accepted';
 // But for those that name a page of their own: a shift colour to confirm (SK-CL) and a scenario run (CS-I).
 const PAGE_ADDRESSES = { manager: './manager.html#shifts', scenarios: './#scenarios' };
 
+// What an open app is told as a scenario run arrives, and when its notification is tapped, as the page may be
+// showing already (src/runOffers.js).
+const RUN_SENT_MESSAGE = 'run-sent';
+
 /* ---------- The sets of files on this phone ---------- */
 
 const scope = () => self.registration.scope;
@@ -269,19 +273,25 @@ function pushWords(event) {
 
 self.addEventListener('push', (event) => {
   const { title, body, tag, address, job, supervising } = pushWords(event);
-  event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      ...(tag ? { tag } : {}),
-      ...(job ? { actions: [ACCEPT_BUTTON] } : {}),
-      data: { address, ...(job ? { job, isToldSupervising: supervising === true } : {}) },
-      icon: 'icons/icon-192.png',
-      badge: 'icons/badge-96.png',
-    }),
-  );
+  const shown = self.registration.showNotification(title, {
+    body,
+    ...(tag ? { tag } : {}),
+    ...(job ? { actions: [ACCEPT_BUTTON] } : {}),
+    data: { address, ...(job ? { job, isToldSupervising: supervising === true } : {}) },
+    icon: 'icons/icon-192.png',
+    badge: 'icons/badge-96.png',
+  });
+  event.waitUntil(Promise.all([shown, tellOfRun(address)]));
 });
 
 const openWindows = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+
+/** Tells open copies of the app to read the scenario runs again, for a notification about one. */
+async function tellOfRun(address) {
+  if (address !== PAGE_ADDRESSES.scenarios) return;
+  const windows = await openWindows();
+  windows.forEach((client) => client.postMessage(RUN_SENT_MESSAGE));
+}
 
 /**
  * Notes that a job was accepted on its notification. Only the app can add it to the log, as only it is
@@ -311,7 +321,9 @@ self.addEventListener('notificationclick', (event) => {
   const open = () => openApp(address || REMINDER_ADDRESS);
   const isAccepting = event.action === ACCEPT_ACTION && data.job;
   // A phone too full to note it opens the app instead, where the job is still asked about.
-  event.waitUntil(isAccepting ? acceptJob(data).catch(open) : open());
+  event.waitUntil(
+    isAccepting ? acceptJob(data).catch(open) : open().then(() => tellOfRun(address)),
+  );
 });
 
 self.cpgWorker = { handlesAddress, answerPage, answerFile, refresh };

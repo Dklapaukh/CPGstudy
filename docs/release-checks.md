@@ -40,7 +40,7 @@ creating test accounts there and removes them afterwards.
 - T3 Who sees what: learner, mentor, manager, editor and stranger each try what they should not see; patient
   details never leave the phone (Claude).
 - T4 A copy of an account from the live version opens on `dev` with nothing lost (Claude).
-- T5 Two people, two phones: jobs, debriefs, run codes; also declining, editing after sharing, deleting and
+- T5 Two people, two phones: jobs, debriefs, scenario runs sent as a request; also declining, editing after sharing, deleting and
   both editing at once (owner and a second person; plan 8.4 items 29, 32, 35, 37, 38).
 - T6 A job logged in flight mode, the app closed, reopened and reconnected: nothing lost or doubled (Claude
   automated, owner on a phone).

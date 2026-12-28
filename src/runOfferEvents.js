@@ -3,7 +3,7 @@
  * to" with its search for someone, on the Finish form and at the top of the Scenarios screen (CS-H), sending the
  * run, and the taps on the runs waiting for an answer.
  * Depends on state.js, runOffers.js, sharedJobsState.js, mentorEvents.js, customScenarioEvents.js, sync.js, askFirst.js,
- * constants.js and the scenario views.
+ * logic.js, constants.js and the scenario views.
  */
 import { state } from './state.js';
 import {
@@ -12,6 +12,7 @@ import {
   waitingRuns,
   sentRuns,
   answerRun,
+  isRunInRecord,
   sendRun,
   sendRunAgain,
   withdrawRun,
@@ -21,9 +22,15 @@ import { menteeLinks } from './mentorEvents.js';
 import { refreshCustomScenariosOnList } from './customScenarioEvents.js';
 import { syncNow } from './sync.js';
 import { askFirst } from './askFirst.js';
+import { escapeHtml } from './logic.js';
 import { SCENARIOS_HASH, SCENARIO_HASH_PREFIX } from './constants.js';
 import { renderScenarioList, runForHtml, scenarioById } from './views/scenarioView.js';
-import { waitingRunsHtml, sentRunsHtml, RUN_SEARCH } from './views/runOffersView.js';
+import {
+  answerMessageHtml,
+  waitingCardsHtml,
+  sentFoldHtml,
+  RUN_SEARCH,
+} from './views/runOffersView.js';
 
 const byId = (id) => document.getElementById(id);
 const isListShowing = () => location.hash === `#${SCENARIOS_HASH}`;
@@ -152,49 +159,78 @@ export async function sendRunFrom(button, scenario, run, showRunSaved) {
 /** The app's own title for a scenario, or '' for one not on this phone. */
 const titleOf = (id) => scenarioById(id)?.title || '';
 
+/** Changes a message in place, only when it says something else, so it is read out once. */
+function setMessage(id, content) {
+  if (byId(id).innerHTML !== content) byId(id).innerHTML = content;
+}
+
 /** Redraws the runs to answer and those sent, if the Scenarios screen shows, leaving the rest alone. */
 export function redrawRunOffers() {
   if (!isListShowing() || !byId('run-offers')) return;
-  byId('run-offers').outerHTML = waitingRunsHtml(titleOf);
+  setMessage('run-offer-message', answerMessageHtml(titleOf));
+  setMessage('run-sent-message', escapeHtml(state.runSentMessage));
+  byId('run-offer-cards').innerHTML = waitingCardsHtml(titleOf);
   const isOpen = byId('run-sent').querySelector('details')?.open;
-  byId('run-sent').outerHTML = sentRunsHtml();
+  byId('run-sent-fold').innerHTML = sentFoldHtml();
   const fold = byId('run-sent').querySelector('details');
   if (isOpen && fold) fold.open = true;
 }
 
-/** Says how an answer went at the top of the Scenarios screen. */
+/** Says how an answer went at the top of the Scenarios screen, `scenarioId` being one to open. */
 function sayAnswer(text, scenarioId = '') {
   state.runOfferMessage = { text, scenarioId };
   redrawRunOffers();
 }
 
+/** Puts the focus on a message, when the button used has gone with its card. */
+const focusOn = (id) => byId(id)?.focus({ preventScroll: true });
+
+/** The run is in the record: reads it to this phone, with its scenario if someone wrote that themselves, and says so. */
+async function showAdded({ scenarioId }, title) {
+  const me = state.trackerKey;
+  await Promise.all([refreshCustomScenariosOnList([scenarioId]), syncNow()]);
+  if (state.trackerKey !== me) return;
+  state.runOfferMessage = { text: `${title} is in your record.`, scenarioId };
+  const isFocused = document.activeElement?.id === 'run-offer-message';
+  if (!isListShowing() || byId(SEARCH_BOX)) {
+    redrawRunOffers();
+    return;
+  }
+  renderScenarioList(); // its row now says Run
+  if (isFocused) focusOn('run-offer-message');
+}
+
 /**
- * "Add to my record": the run is saved to this account, then read to this phone with its scenario, if that is
- * one someone wrote themselves, so it opens straight away.
+ * "Add to my record": says how it went, once the database has said so. One no longer waiting is in the record all the
+ * same when an earlier answer got there and only its reply was lost.
  */
 async function addRun({ dataset: { offer: id } }) {
   const offer = waitingRuns().find((run) => run.id === id);
   if (!offer) return;
   const me = state.trackerKey;
   const title = titleOf(offer.scenarioId) || offer.title;
-  const answering = answerRun(id, true);
+  const { whenTried, whenHeard } = answerRun(id, true);
   sayAnswer(`Adding ${title}…`);
-  const outcome = await answering;
+  focusOn('run-offer-message');
+  let outcome = await whenTried;
   if (state.trackerKey !== me) return;
   if (outcome === 'later') {
     sayAnswer(`${title} goes in your record once there is signal.`);
-    return;
+    outcome = await whenHeard;
+    if (state.trackerKey !== me) return;
   }
   if (outcome === 'refused') {
     sayAnswer(`${title} couldn’t be added just now. Try again later.`);
     return;
   }
-  await Promise.all([refreshCustomScenariosOnList([offer.scenarioId]), syncNow()]);
+  const isAdded = outcome === 'done' || (await isRunInRecord(offer));
   if (state.trackerKey !== me) return;
-  state.runOfferMessage = { text: `${title} is in your record.`, scenarioId: offer.scenarioId };
-  if (isListShowing() && !byId(SEARCH_BOX))
-    renderScenarioList(); // its row now says Run
-  else redrawRunOffers();
+  if (isAdded) await showAdded(offer, title);
+  else if (isAdded === false) sayAnswer('That run is no longer waiting, so nothing was added.');
+  else
+    sayAnswer(
+      'That run is no longer waiting. Open the scenario to see whether it is in your record.',
+    );
 }
 
 /** "No thanks", asked first, as the run is gone for good. */
@@ -208,10 +244,20 @@ async function declineRun({ dataset: { offer: id } }) {
     goLabel: 'No thanks',
   });
   if (!isSure) return;
-  state.runOfferMessage = null;
-  const answering = answerRun(id, false);
+  const me = state.trackerKey;
+  const { whenHeard } = answerRun(id, false);
+  sayAnswer(`${titleOf(offer.scenarioId) || offer.title}, from ${offer.name}, was not added.`);
+  focusOn('run-offer-message');
+  if ((await whenHeard) === 'refused' && state.trackerKey === me) {
+    sayAnswer('That couldn’t be done just now. Try again later.');
+  }
+}
+
+/** Says what became of a run sent, under the button that was used. */
+function saySent(text) {
+  state.runSentMessage = text;
   redrawRunOffers();
-  if ((await answering) === 'refused') redrawRunOffers();
+  focusOn('run-sent-message');
 }
 
 /** "Withdraw", or "Delete" for one that could not go, asked first, as nobody can get it back. */
@@ -226,14 +272,19 @@ async function takeBackRun({ dataset: { offer: id } }) {
   });
   if (!isSure) return;
   withdrawRun(id);
-  redrawRunOffers();
+  saySent(`${run.title}, to ${run.name}, was ${run.refusal ? 'deleted' : 'withdrawn'}.`);
 }
 
 /** "Try again" for a run that could not go. */
 async function sendAgain(button) {
+  const { offer: id } = button.dataset;
+  const run = sentRuns().find((sent) => sent.id === id);
+  if (!run) return;
   button.disabled = true;
-  await sendRunAgain(button.dataset.offer);
-  redrawRunOffers();
+  await sendRunAgain(id);
+  const now = sentRuns().find((sent) => sent.id === id);
+  if (now?.refusal) saySent(`Not sent to ${run.name}. ${now.refusal}`);
+  else saySent(now ? `It goes to ${run.name} once there is signal.` : `Sent to ${run.name}.`);
   syncRunOffers(redrawRunOffers, { isNow: true });
 }
 

@@ -21,9 +21,10 @@ const PICK = 'run-person-pick';
 // Up to this many people are listed at once; more are folded by shift colour, as when logging a job.
 const LISTED_AT_ONCE = 8;
 
-const buttonHtml = (action, id, label) =>
-  `<button class="skills-small-button" type="button" data-action="${action}"
-    data-offer="${escapeHtml(id)}">${label}</button>`;
+/** A button about one run, `about` being which and whose, read out after its label. */
+const buttonHtml = (action, id, label, about) =>
+  `<button class="skills-small-button" type="button" data-action="${action}" data-offer="${escapeHtml(id)}"
+    aria-label="${escapeHtml(`${label}: ${about}`)}">${label}</button>`;
 
 const noteHtml = (text) => `<p class="scenario-intro" role="status">${text}</p>`;
 
@@ -32,42 +33,60 @@ const noteHtml = (text) => `<p class="scenario-intro" role="status">${text}</p>`
 /** One run to answer: who ran it, which scenario, when and the score. `titleOf` is the app's own title for a scenario. */
 function waitingRunHtml({ id, name, scenarioId, title, run }, titleOf) {
   const score = run.score === null ? 'Not rated' : `Score ${run.score}%`;
-  return `<section class="scenario-card run-offer"><p><b>${escapeHtml(name)} ran a verbal scenario with
-    you.</b></p><p>${escapeHtml(titleOf(scenarioId) || title)}<small>${escapeHtml(formatUpdatedDate(run.at))} · ${score}</small></p>
-    <div class="skills-chips">${buttonHtml('run-offer-add', id, 'Add to my record')}${buttonHtml('run-offer-decline', id, 'No thanks')}</div></section>`;
+  const shownTitle = titleOf(scenarioId) || title;
+  const about = `${shownTitle}, from ${name}`;
+  return `<section class="scenario-card run-offer run-offer-card"><p><b>${escapeHtml(name)} ran a verbal scenario with
+    you.</b></p><p>${escapeHtml(shownTitle)}<small>${escapeHtml(formatUpdatedDate(run.at))} · ${score}</small></p>
+    <div class="skills-chips">${buttonHtml('run-offer-add', id, 'Add to my record', about)}${buttonHtml('run-offer-decline', id, 'No thanks', about)}</div></section>`;
 }
 
-/** What the last answer came to: { text, scenarioId } (its scenario, to open), or nothing. */
-function answerMessageHtml(titleOf) {
+/** What the last answer came to (state.runOfferMessage), with its scenario to open; or nothing. */
+export function answerMessageHtml(titleOf) {
   const { text, scenarioId } = state.runOfferMessage || {};
   if (!text) return '';
-  const link = titleOf(scenarioId)
-    ? ` <a class="run-offer__link" href="${scenarioHref({ id: scenarioId })}">Open it ›</a>`
+  const title = titleOf(scenarioId);
+  const link = title
+    ? ` <a class="run-offer__link" href="${scenarioHref({ id: scenarioId })}"
+      aria-label="${escapeHtml(`Open it: ${title}`)}">Open it ›</a>`
     : '';
-  return `<p class="scenario-card run-offer" role="status">${escapeHtml(text)}${link}</p>`;
+  return escapeHtml(text) + link;
 }
 
-/** The runs others sent this person, each to add or turn down, at the top of the screen. */
-export const waitingRunsHtml = (titleOf) =>
-  `<div id="run-offers">${answerMessageHtml(titleOf)}${waitingRuns()
+/** The cards of the runs others sent this person, each to add or turn down. */
+export const waitingCardsHtml = (titleOf) =>
+  waitingRuns()
     .map((offer) => waitingRunHtml(offer, titleOf))
-    .join('')}</div>`;
+    .join('');
+
+// The messages stay on the page while the cards beside them are drawn again, so what they say is read out, and
+// the focus can go to them when the button used has gone.
+const messageHtml = (id, classes, content) =>
+  `<p class="run-message ${classes}" id="${id}" role="status" tabindex="-1">${content}</p>`;
+
+/** The top of the screen: how the last answer went, then the runs to answer. */
+export const waitingRunsHtml = (titleOf) =>
+  `<div id="run-offers">${messageHtml(
+    'run-offer-message',
+    'scenario-card run-offer',
+    answerMessageHtml(titleOf),
+  )}<div id="run-offer-cards">${waitingCardsHtml(titleOf)}</div></div>`;
 
 /** One run sent: who to, which and when, and how it stands. Never its score (MV-T). */
 function sentRunHtml({ id, name, title, sentAt, isUnsent, refusal }) {
   let standing = `Sent ${escapeHtml(formatUpdatedDate(sentAt))}`;
   if (isUnsent) standing = refusal || 'On this phone: it goes once there is signal';
+  const about = `${title}, to ${name}`;
   const buttons = refusal
-    ? `${buttonHtml('run-offer-again', id, 'Try again')}${buttonHtml('run-offer-withdraw', id, 'Delete')}`
-    : buttonHtml('run-offer-withdraw', id, 'Withdraw');
+    ? `${buttonHtml('run-offer-again', id, 'Try again', about)}${buttonHtml('run-offer-withdraw', id, 'Delete', about)}`
+    : buttonHtml('run-offer-withdraw', id, 'Withdraw', about);
   return `<li class="run-sent"><p><b>${escapeHtml(name)}</b> · ${escapeHtml(title)}<small>${standing}</small></p>
     <div class="skills-chips">${buttons}</div></li>`;
 }
 
 /** The runs this person sent that wait for an answer, folded; open when one could not go. */
-export function sentRunsHtml() {
+export function sentFoldHtml() {
   const runs = sentRuns();
-  const fold = runs.length
+  return runs.length
     ? foldHtml(
         `Sent, waiting for an answer (${runs.length})`,
         `<ul class="run-sent-list">${runs.map(sentRunHtml).join('')}</ul>${noteHtml(
@@ -76,8 +95,12 @@ export function sentRunsHtml() {
         runs.some(({ refusal }) => refusal),
       )
     : '';
-  return `<div id="run-sent">${fold}</div>`;
 }
+
+/** The runs sent, under what the last one taken back or tried again came to. */
+export const sentRunsHtml = () =>
+  `<div id="run-sent">${messageHtml('run-sent-message', 'scenario-card', escapeHtml(state.runSentMessage))}<div
+    id="run-sent-fold">${sentFoldHtml()}</div></div>`;
 
 /* ---------- Who a run is for ---------- */
 
