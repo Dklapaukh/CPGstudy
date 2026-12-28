@@ -1,4 +1,4 @@
-# Custom verbal scenarios and run codes (feature 36)
+# Custom verbal scenarios, and runs for someone else (features 36 and 58)
 
 Staff often work together for short spells outside formal mentoring. This feature lets anyone
 signed in write their own verbal scenario, run any scenario with anyone, and suggest what they
@@ -34,18 +34,24 @@ they open without signal, and read again each time the Scenarios screen opens
 (`src/customScenarios.js`): the account's own, then, through `custom_scenarios_by_id`, any
 scenario with a run on this tracker that is neither in the bank nor its own.
 
-## Run for anyone: run codes (CS-B)
+## Run for anyone: sent as a request (CS-I)
 
-Under Verbal scenarios, **Someone running one with you?** › **Show my code** shows a 6-letter code
-(no I, L, O, 0 or 1) in large letters, lasting 30 minutes; **New code** replaces it. Whoever runs
-the scenario, on their own phone, picks **Someone else** (or a mentee) and types the code, either first,
-in **Running one for someone else?** at the top of Verbal scenarios (CS-H; it holds for every scenario run
-until they leave Verbal scenarios), or in the Finish form's **Save this run to**, which starts on that choice. Once a whole code is typed the form says "Saving to Kim." (or that no one has
-that code). **Save the run** puts the run in that person's own record (`add_run_by_code`), as a
-mentor's run for a mentee does (MV-M): it shows on their phone at its next sync, nothing changes
-on the runner's phone, and ticked guidelines are not added to their Learn next. One code saves
-any number of runs while it lasts, and the typed code is kept for the runner's next run.
-(`src/runCodes.js`, `src/runCodeEvents.js`.)
+Whoever runs the scenario, on their own phone, picks **Someone else** in the Finish form's **Save this run to**, or first,
+in **Running one for someone else?** at the top of Verbal scenarios (CS-H; it holds for every scenario run until they leave
+Verbal scenarios). That opens a search: the people they can already find by name when logging a job (`crew_people`), or anyone
+by their whole email. A mentee, picked either way, still has the run saved straight away (MV-M).
+
+- **Save the run** sends it. Nothing changes on the runner's phone (no streak day, level or Learn next). The run is kept on the phone until it
+  has gone (`src/sharedOutbox.js`), so none is lost without signal. One the database won't take (the account has gone, or too many are
+  waiting) stays there with why, **Try again** and **Delete**; the Activities tab has a dot for it.
+- **Sent, waiting for an answer (n)**, folded near the foot of Verbal scenarios, says who, which scenario and when, with **Withdraw**
+  (asked first). Never the score: once sent, only the learner can read the run (MV-T).
+- **The learner** gets a notification saying who (`docs/notifications.md`), a dot on Activities, and a card at the top of Verbal scenarios:
+  who ran it, the scenario, when and the score, with **Add to my record** or **No thanks** (asked first). Added, it is in their own
+  record as a run saved by a mentor is, and a scenario someone wrote opens straight away. Ticked guidelines don't go to their Learn next.
+- One nobody answers is deleted after 30 days.
+
+(`src/runOffers.js`, `src/runOfferEvents.js`, `src/views/runOffersView.js`; tests: `tests/runOffers.test.js`, `npm run check:schema`.)
 
 ## The editors' side (CS-D)
 
@@ -63,10 +69,15 @@ box, tick at least one level, then:
 
 ## The database (supabase/schema.sql)
 
-- `run_codes` (code, learner, expiry; one per person, no rules so nobody reads it directly) with
-  `new_run_code()`, `run_code_name(code)` and `add_run_by_code(code, scenario, run)`. Saving a
-  run is shared with `add_mentee_run` through `private.add_scenario_run` (same behaviour as
-  before).
+- `run_offers` (who from, who to, scenario, its title, the run, when), closed to everyone: only its functions reach it.
+  `send_run_offer(id, person, scenario, title, run)` takes only someone in `crew_people` (finding someone by email puts them there), and only a
+  run shaped as the app makes one (`private.is_run_to_send`: a new field in `runForSaving` is added there first); at most 10 may wait for one person and 50 in all.
+  `my_run_offers()` lists both ways, the run itself only to whom it is for. `withdraw_run_offer(id)` is the sender's,
+  `answer_run_offer(id, yes or no)` the learner's: it saves the run with `private.add_scenario_run`, as `add_mentee_run` does. Answered or withdrawn, the row goes;
+  its id alone is kept 30 days (`private.answered_run_offers`), so one sent again after a lost reply doesn't come back. Old ones
+  are deleted whenever anyone sends, reads or answers one. The NHI block covers it.
+- `run_codes`, `new_run_code()`, `run_code_name(code)` and `add_run_by_code(code, scenario, run)`: the 6-letter codes before
+  requests, kept for one release for phones still on the older app, then dropped.
 - `custom_scenarios` (id, author, scenario, suggested, status `new`, `added` or `declined`,
   created). Each person adds, reads and deletes their own (not once added); editors read the
   suggested ones. Nobody updates rows directly: editors decide through
@@ -75,7 +86,7 @@ box, tick at least one level, then:
 
 ## Still planned
 
-- A QR code for the run code (decision CS-C).
+- Dropping `run_codes` and its functions, in the release after run requests.
 - Changing a custom scenario after saving it (for now: delete it and write it again).
 
 ## Decisions
@@ -87,26 +98,28 @@ box, tick at least one level, then:
   scenarios only, with a required "no real patient or job details" tick and an editor check
   (keeps AJ-L). Form length: "Full", the same form editors use. Which go to the editors: "Ask
   each time", a Suggest it for the bank tick, ticked to start.
-- CS-B (owner, 20 Dec 2026): "I want to add a function where anyone can run a scenario for
+- CS-B (owner, 20 Dec 2026; the code replaced by CS-I): "I want to add a function where anyone can run a scenario for
   anyone else given that people often work for brief periods outside of formal mentoring." On
   how: "Can 1 be done with a code or a QR code?", option 1 being the learner's code (shown for 30
   minutes, typed by the runner, saved straight to the learner's record).
-- CS-C (Claude, closest to CS-B): a typed 6-letter code, like the mentor codes, and no QR code
-  yet. Showing a QR code is easy, but scanning one inside the app needs a camera scanner library
-  (about 250 KB, no build step), and a phone's own camera would open the link in the browser
-  rather than the Home Screen app, where the person may not be signed in. It would save typing 6
-  letters. Can be added if the owner wants it.
+- CS-C (Claude): replaced by CS-I.
 - CS-D (Claude, from CS-A): an editor adds a suggestion from the same form, filled in, with level
   ticks; at least one level is needed. It keeps its id so its runs count; Not for the bank is
   asked first. Only suggestions not yet decided are listed.
 - CS-E (Claude): custom scenarios have no levels in the study app, so they sit under Your own and
   never in Up next, the level progress, the guideline pages or a manager's recommendations; once
   added to the bank they are bank scenarios like any other.
-- CS-F (Claude): a run saved by code is treated like a mentor's run for a mentee (MV-M): no
+- CS-F (Claude): a run for someone else is treated like a mentor's run for a mentee (MV-M): no
   streak day, Learn next or level on the runner's phone, and no Timeline line (there is no
   mentoring space). The runner sees the learner's name, never their progress.
-- CS-G (Claude): the privacy page says who can read a written scenario and what a run code
-  allows.
+- CS-G (Claude): the privacy page says who can read a written scenario, and who can read a run sent to someone.
 - CS-H (owner, 25 Dec 2026): run codes work, "but can we have the run for someone else option at the
   scenarios home screen". Claude: at the top, with mentees in the same list; going back to a tab's home puts
   it back to "Me", so a run of your own is never saved to someone else by surprise.
+- CS-I (owner, 29 Dec 2026): "Would it be easier to just have the other person input a name or email and the other person gets a
+  notification to accept or not?" One nobody answers waits "30 days, then it is deleted" (option A). Scores are private: "the only people that can
+  see their scores are themselves" (MV-T), so the sender never sees the score again once it is sent.
+- CS-J (Claude, from CS-I): the sender isn't told which answer was given: the run leaves their list either way. No thanks and Withdraw ask first, as the run
+  can't be got back. No button on the notification yet. Limits of 10 and 50 waiting. People are listed as for a job with no time, not by the
+  shift working now, as the plan said the people already listed. A phone that had turned any kind of notification on or off by itself starts with this kind
+  off, as its choice was about the others.

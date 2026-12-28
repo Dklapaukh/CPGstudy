@@ -71,22 +71,23 @@ every request and the database checks its rules against it.
 
 Every table has row level security on, so each rule below is enforced by the database itself.
 
-| Table             | Holds                                                                    | Who can read                              | Who can change                                                                                            |
-| ----------------- | ------------------------------------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `profiles`        | each account's name                                                      | yourself, your managers and mentors       | your own name                                                                                             |
-| `entries`         | everything the app saves (as the Data tab)                               | yourself only                             | yourself only                                                                                             |
-| `history`         | status changes, quiz scores, scenario runs                               | yourself only                             | the database only                                                                                         |
-| `roles`           | who is a manager, editor or the owner                                    | your own row                              | the owner (manager page or Table Editor)                                                                  |
-| `team_members`    | which people each manager sees                                           | the rows about you                        | the owner (manager page or Table Editor)                                                                  |
-| `shared_jobs`     | a skills-log Job offered to its second person (`docs/skills-log.md`)     | your own offers, both ways                | only its functions (`share_job`, `unshare_job`, `answer_shared_job`, `keep_shared_job`, `see_linked_job`) |
-| `kept_debriefs`   | debriefs of a mentor link just removed, until each person's app has them | your own                                  | the database; you delete yours                                                                            |
-| `notice_phones`   | phones that get notifications about jobs (`docs/notifications.md`)       | your own                                  | `set_notice_phone`; you remove yours                                                                      |
-| `push_notices`    | notifications waiting a moment to be sent                                | nobody                                    | the database and its sender                                                                               |
-| `shift_colours`   | each person's shift colour, and whether it is confirmed (SK-CL)          | your own                                  | the database from their roster; `confirm_shift`, `confirm_on_my_shift`                                    |
-| `found_people`    | who each person has found by email (SK-CL)                               | your own                                  | `crew_person_by_email`; you remove yours                                                                  |
-| `mentor_links`    | which mentees each mentor sees                                           | the rows about you                        | made by a code or a manager; either side can remove                                                       |
-| `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`)                    | the two people (mentor notes: the mentor) | the two people; removed with the link                                                                     |
-| `edits`           | editors' question and scenario changes                                   | anyone                                    | editors                                                                                                   |
+| Table             | Holds                                                                        | Who can read                                                             | Who can change                                                                                            |
+| ----------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `profiles`        | each account's name                                                          | yourself, your managers and mentors                                      | your own name                                                                                             |
+| `entries`         | everything the app saves (as the Data tab)                                   | yourself only                                                            | yourself only                                                                                             |
+| `history`         | status changes, quiz scores, scenario runs                                   | yourself only                                                            | the database only                                                                                         |
+| `roles`           | who is a manager, editor or the owner                                        | your own row                                                             | the owner (manager page or Table Editor)                                                                  |
+| `team_members`    | which people each manager sees                                               | the rows about you                                                       | the owner (manager page or Table Editor)                                                                  |
+| `shared_jobs`     | a skills-log Job offered to its second person (`docs/skills-log.md`)         | your own offers, both ways                                               | only its functions (`share_job`, `unshare_job`, `answer_shared_job`, `keep_shared_job`, `see_linked_job`) |
+| `run_offers`      | scenario runs sent to someone, not answered yet (`docs/custom-scenarios.md`) | nobody directly; `my_run_offers` gives yours, a sent one without its run | only its functions (`send_run_offer`, `withdraw_run_offer`, `answer_run_offer`)                           |
+| `kept_debriefs`   | debriefs of a mentor link just removed, until each person's app has them     | your own                                                                 | the database; you delete yours                                                                            |
+| `notice_phones`   | phones that get notifications about jobs (`docs/notifications.md`)           | your own                                                                 | `set_notice_phone`; you remove yours                                                                      |
+| `push_notices`    | notifications waiting a moment to be sent                                    | nobody                                                                   | the database and its sender                                                                               |
+| `shift_colours`   | each person's shift colour, and whether it is confirmed (SK-CL)              | your own                                                                 | the database from their roster; `confirm_shift`, `confirm_on_my_shift`                                    |
+| `found_people`    | who each person has found by email (SK-CL)                                   | your own                                                                 | `crew_person_by_email`; you remove yours                                                                  |
+| `mentor_links`    | which mentees each mentor sees                                               | the rows about you                                                       | made by a code or a manager; either side can remove                                                       |
+| `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`)                        | the two people (mentor notes: the mentor)                                | the two people; removed with the link                                                                     |
+| `edits`           | editors' question and scenario changes                                       | anyone                                                                   | editors                                                                                                   |
 
 The app can call only these functions, each checking who is asking: `viewer_entries`, `viewer_history`,
 `new_mentor_code`, `add_mentor`, `assign_mentor`, `unassign_mentor`, `my_mentor_links`,
@@ -95,8 +96,8 @@ The app can call only these functions, each checking who is asking: `viewer_entr
 (`assign_mentor` and `unassign_mentor` also let the owner link any two people, MV-N);
 `recommend_scenario` and `add_to_learn` also serve a person's manager or the owner (MV-S). The
 helpers are in the `private` schema, which the app cannot reach. The Security Advisor's
-remaining notes are expected: "RLS Enabled No Policy" on `mentor_codes`, `legacy_*` and
-`claim_attempts` (nobody may touch them directly), "Signed-In Users Can Execute" for those
+remaining notes are expected: "RLS Enabled No Policy" on `mentor_codes`, `run_codes`, `run_offers` and
+`push_notices` (nobody may touch them directly), "Signed-In Users Can Execute" for those
 functions, and "Leaked Password Protection Disabled" while the project is on the Free plan
 (SB-M). Checked 5 Dec 2026: nothing else is listed.
 
