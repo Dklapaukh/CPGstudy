@@ -261,6 +261,8 @@
     "icons/skills/chest-seal.png",
     "icons/skills/stoma.png",
     "icons/skills/picc.png",
-    "src/views/demoBanner.js"
+    "src/views/demoBanner.js",
+    "icons/skills/opa.png",
+    "icons/skills/npa.png"
   ]
 }

@@ -19,10 +19,9 @@ import { isDayOff } from '../daysOffState.js';
 import { quizzedGuidelines, bestScore } from '../guidelineQuizState.js';
 import { quizCards, allSchedules } from '../quizState.js';
 import { ratSvg } from './ratDrawings.js';
-import { STATUS } from '../constants.js';
+import { STATUS, QUIZ_MASTERED_INTERVAL_DAYS } from '../constants.js';
 
 const ACTIVITY_WEEKS = 12;
-const LOCKED_IN_DAYS = 21; // a card whose next review is this far off is well known
 const PERFECT = 100;
 
 // One number tile, and a titled group of tiles, on Settings > Data.
@@ -102,14 +101,15 @@ function guidelineTiles() {
   ];
 }
 
-/** The Medicines numbers of the Data tab: cards learnt and locked in. */
+/** The Medicines numbers of the Data tab: cards started and mastered. */
 function medicineTiles() {
   const schedules = Object.values(allSchedules(quizCards()));
-  const learnt = schedules.filter((schedule) => schedule.interval > 0).length;
-  const lockedIn = schedules.filter((schedule) => schedule.interval >= LOCKED_IN_DAYS).length;
+  const mastered = schedules.filter(
+    (schedule) => schedule.interval >= QUIZ_MASTERED_INTERVAL_DAYS,
+  ).length;
   return [
-    tileHtml(learnt, 'Cards learnt'),
-    tileHtml(lockedIn, `Mastered (next review ${LOCKED_IN_DAYS}+ days away)`),
+    tileHtml(schedules.length, 'Cards started'),
+    tileHtml(mastered, `Mastered (next review ${QUIZ_MASTERED_INTERVAL_DAYS}+ days away)`),
   ];
 }
 

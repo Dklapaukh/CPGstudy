@@ -179,9 +179,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **88.** Private scores (feature 59), on https://preview.uptoscratch.org.nz: check "Only you can see your
-    scores" shows on the demo and at the start of an activity; read Settings › Privacy and data, and the top of the privacy page; on the manager page open a person and check no score shows.
-    Then say "release", with your yes to the live database change.
+- **88.** Private scores (feature 59): you checked it on the preview on 29 Dec 2026 ("The tests passed"). Say "release", with your yes to
+    the live database change.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).

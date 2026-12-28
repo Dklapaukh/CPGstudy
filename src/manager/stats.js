@@ -6,7 +6,12 @@
  * or scenario run. No score is ever here: only the person themselves sees those (MV-T).
  * Depends on constants.js.
  */
-import { STATUS, GUIDELINE_QUIZ_ENTRY_PREFIX, SCENARIO_RUN_ENTRY_PREFIX } from '../constants.js';
+import {
+  STATUS,
+  GUIDELINE_QUIZ_ENTRY_PREFIX,
+  SCENARIO_RUN_ENTRY_PREFIX,
+  QUIZ_MASTERED_INTERVAL_DAYS,
+} from '../constants.js';
 
 // Positions in one History row as supabaseStats.js makes them.
 const HISTORY = { TRACKER: 0, ENTRY: 1, VALUE: 2, TIME: 3, BACKFILLED: 4 };
@@ -80,14 +85,14 @@ export function quizRows(quizzed, quizzes, trackerHistory) {
 
 /**
  * Flashcard totals for the Medicines quiz: { started, learnt, due, total }. `flashcards` is
- * { medicineId: [[due day, interval], …] }; a card is learnt once its interval is a day or more,
- * and due when its day has come (`today` is a day number, see dayNumber in quizSchedule.js).
+ * { medicineId: [[due day, interval], …] }; a card is learnt once its interval reaches
+ * QUIZ_MASTERED_INTERVAL_DAYS, as in the app (MV-V), and due when its day has come (`today` is a day number, see dayNumber in quizSchedule.js).
  */
 export function flashcardTotals(flashcards, totalCards, today) {
   const cards = Object.values(flashcards).flat();
   return {
     started: cards.length,
-    learnt: cards.filter(([, interval]) => interval > 0).length,
+    learnt: cards.filter(([, interval]) => interval >= QUIZ_MASTERED_INTERVAL_DAYS).length,
     due: cards.filter(([due]) => due <= today).length,
     total: totalCards,
   };

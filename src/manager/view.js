@@ -11,6 +11,7 @@ import {
   SCENARIO_HASH_PREFIX,
   RUN_FOR_MARKER,
   APP_NAME,
+  QUIZ_MASTERED_INTERVAL_DAYS,
 } from '../constants.js';
 import { chartSvg, CHART_KIND } from './chart.js';
 
@@ -267,8 +268,8 @@ export function personHtml(viewer, person, overTime, staffHtml = '') {
     ['Flashcards learnt', `${flashcards.learnt} of ${flashcards.total}`],
     ['Flashcards due today', flashcards.due],
   ])}
-    <p class="stats-note">A flashcard counts as learnt while its next review is a day or more
-      after its last answer (it was answered Hard, Good or Easy). ${flashcards.started}
+    <p class="stats-note">A flashcard counts as learnt once it has been remembered often enough to
+      come back ${QUIZ_MASTERED_INTERVAL_DAYS} or more days later. ${flashcards.started}
       flashcards have been started.</p>`;
   const generalBody = tilesHtml([
     ['Marked complete, last 7 days', general.completionsLast7Days],

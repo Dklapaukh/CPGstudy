@@ -91,10 +91,18 @@ test('quizzes: attempts leave out back-filled rows; rows follow guideline order'
   ]);
 });
 
-test('flashcards: learnt has an interval of a day or more; due is today or earlier', () => {
+test('flashcards: learnt comes back 21 or more days later (MV-V); due is today or earlier', () => {
+  const cards = {
+    a: [
+      [30, 20],
+      [31, 21],
+    ],
+    b: [[5, 60]],
+  };
+  assert.equal(flashcardTotals(cards, 415, 10).learnt, 2, '21 days counts, 20 does not');
   assert.deepEqual(flashcardTotals(sam.flashcards, 415, 10), {
     started: 3,
-    learnt: 2,
+    learnt: 0,
     due: 2,
     total: 415,
   });
@@ -379,7 +387,7 @@ test('page: a person page has every part, and the date range redraws the charts'
   assert.ok(folds.every((fold) => !fold.open));
   assert.ok($('#fold-over-time .chart'), 'the charts are in the Over time accordion');
   $('#fold-over-time').open = true;
-  assert.match($('main').textContent, /Flashcards learnt\s*2 of \d+/);
+  assert.match($('main').textContent, /Flashcards learnt\s*0 of \d+/);
   assert.equal(doc.querySelectorAll('.chart__bar').length, 3, 'one in each chart');
   assert.match($('main').textContent, /Netball ankle\s*2\s*\d+ \w+/);
   assert.equal($('main').textContent.includes('%'), false, 'no scores (MV-T)');

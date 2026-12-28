@@ -142,8 +142,22 @@ export const skillsList = [
     picture: true,
   },
   // No one guideline covers these two, so logging one links none (SK-CV).
-  { id: 'opa', name: 'Oropharyngeal airway (OPA)', guideline: '', group: 'airway', level: 'all' },
-  { id: 'npa', name: 'Nasopharyngeal airway (NPA)', guideline: '', group: 'airway', level: 'all' },
+  {
+    id: 'opa',
+    name: 'Oropharyngeal airway (OPA)',
+    guideline: '',
+    group: 'airway',
+    level: 'all',
+    picture: true,
+  },
+  {
+    id: 'npa',
+    name: 'Nasopharyngeal airway (NPA)',
+    guideline: '',
+    group: 'airway',
+    level: 'all',
+    picture: true,
+  },
   { id: 'ecg', name: '12-lead ECG', guideline: 'cpg-3-3', group: 'cardiac', level: 'all' },
   { id: 'splinting', name: 'Splinting', guideline: 'cpg-4-11', group: 'trauma', level: 'all' },
   {

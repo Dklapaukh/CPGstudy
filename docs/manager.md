@@ -90,7 +90,7 @@ Claude's choices, 16 Nov 2026 (say if any should change):
 - MV-D: History names a tracker by passcode (labels repeat); fifth column Source = "back-fill"
   so those rows are left out of attempt counts.
 - MV-E: back-fill runs once: per `marked-` date the status then, per quiz its best and latest.
-- MV-F: Medicines left out of guideline counts; "learnt" = interval ≥ 1 day, "due" = today or
+- MV-F: Medicines left out of guideline counts; "learnt": see MV-V, "due" = today or
   earlier.
 - MV-G: manager passcode in sessionStorage only; Assignments labels match ignoring capitals.
 - MV-H: `src/manager/` is not in `version.json`, so phones don't download it, but for `stats.js` and
@@ -161,3 +161,6 @@ Claude's choices, 16 Nov 2026 (say if any should change):
   than at the end"): "Only you can see your scores", with a padlock, on the demo's banner on every tab and at the start of
   each scored activity; gone from the results. Claude: opened from a guideline, the first question says it; Verbal scenarios
   says who runs it knows too; the Medicines quiz has no score, and mentors and managers see cards learnt, so it says nothing.
+- MV-V (owner, 29 Dec 2026: "we'll say a card is learnt when the repeat interval gets over a certain amount"): on the manager page a
+  flashcard is learnt at 21 days or more, not 1. Claude: 21 is what the app already calls mastered (GM-A), so both say the same;
+  the Data tab's "Cards learnt" became "Cards started", or it would have meant something else.

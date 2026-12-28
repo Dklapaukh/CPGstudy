@@ -475,7 +475,8 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   Claude: where only your own part is still open, the padlock and "Your own part can be changed until" both show.
 - SK-CV (owner, 28 Dec 2026): "add OPAs and NPAs to the study app. Just find standard photos to use for the images". Two everyday skills in
   Airway and breathing, for every level. Claude: neither links a guideline, as none covers them (the CPGs name an NPA only in 4.10 and an
-  OPA only in the 9.4 checklist), so logging one never adds a guideline that was not used. Pictures modelled from standard product photos.
+  OPA only in the 9.4 checklist), so logging one never adds a guideline that was not used. Pictures modelled from standard product photos;
+  approved by the owner, 29 Dec 2026.
 - SK-CW (owner, 28 Dec 2026; feature 57): "the list you see is who's working that day … to make it easier for people on overtime. The title for
   the page then would be which of the four 4:4 colours is working that time"; "make the add people on this job button contrast more"; "make
   people to add cards or pills and make it obvious what shift everyone belongs to". From pictures, "A": cards, one to a row (not pills side by
