@@ -193,38 +193,12 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Your checks on the live app**
 
-- **84.** Debrief questions (feature 56), on the live editor page, https://uptoscratch.org.nz/editor.html, signed in as usual. (a) Open "Debrief
-    questions", tap Change, change a line, Save: the list shows it, with "Not in the app yet". The app has it the next morning: Skills › + Log a job ›
-    + Debrief. (b) Or tap "Back to the standard questions" to leave them as they are. Changes here are real: every debrief starts with them.
-- **62.** The checks left (T5, T7 to T9: items 36, 39, 40, 46, 57) are done after the release with a small group
+- **62.** The checks left (T5, T7 to T9) are done after the release with a small group
     (owner, 24 Dec 2026), on the live app at https://uptoscratch.org.nz. Use made-up jobs.
     Send Claude the notes.
     Tested 25 Dec 2026: sharing on two phones, debriefs, Draw up the dose, both quizzes, medicine cards, Mentoring, Settings, demo; the
     faults found are fixed and live (SK-BN to SK-BT, GD-46, NV-U, DD-AC, MS-AL). Left:
-    logging over a few shifts and a newcomer (36, T7, T8), item 57.
-- **65.** On the live app, on your phone, with made-up jobs (delete them after): Skills › + Log. (a) The form slides up as one white sheet, with green on what is chosen (SK-CB); Close slides it
-    down. (b) Add a skill, a medicine (the rows under What you did) and a note, and time a job. Scroll down: it reads "New entry · Job".
-    (c) The line beside Save says what is not saved yet. (d) Save: "Entry saved" shows what you saved; try "Change this entry", then Done.
-    (e) The same after a verbal scenario and a debrief. (f) Dark mode. (g) New, SK-CD: the rows are closer, the side margins wider, and a
-    Simulation has no "Assessor or mentor". (h) SK-CC: tap + Debrief, + Memorable quote, + Note
-    and + Team lesson in turn: each time the box slides up above the keyboard.
-- **67.** On the live app, on your phone: Skills › log a job, add a skill, under Notes tap + Memorable quote, add two (nothing asks who
-    said them), Save. Then Skills › Memorable quotes: both are listed, and tapping one opens the job (SK-BW, SK-BZ).
-- **36.** On the live app, on a phone (SK-AU): (b) + Log › Choose skills and techniques: no icons; search "valsalva"; open Birth and newborn
-    and Medical and assessment and check the names read as your crews would say them. (c) Run Birth
-    in the bathroom, Finish, save, "Log it in Skills": no dystocia, breech or cord prolapse filled
-    in. Say "that works", or what to change.
-- **39.** On the live app, signed in, on a phone (SK-AY): (a) + Log a Job: Medicines has only "Find a
-    medicine", no Recent; the same when you open a debrief. (b) With five or more Jobs logged, open
-    Choose skills, then Find a medicine: up to three Favourites are at the top of each. (c) Type in
-    the search: Favourites goes, and only matches show. Say "that works", or send notes.
-- **40.** On the live app, on a phone (SK-AZ): + Log a Job, Choose skills and techniques, Airway and breathing. Cricothyroidotomy and
-    Needle chest decompression now stay inside their cards. Say "names fit" to close this item.
-- **46.** On the live app, signed in, on a phone (SK-BF): Skills, below Recent activity, "Your log". (a) Switch
-    between Medicines, Skills and Guidelines, and Most used and Least used. (b) Search a drug, tap it: jobs,
-    dates, what it was given for and its entries; the phone's Back returns to the table. (c) Mark a
-    guideline Done: Reviewed shows today; mark it To revisit: the date stays. Send notes, or say
-    "the tracker home is fine" to move on to the tests.
+    logging over a few shifts and a newcomer (T7, T8), item 57.
 - **57.** The new logo (`docs/logo.md`): (a) open the app in a computer's browser: its tab shows the rat in
     sunnies. (b) If you can, add the app to the Home Screen of a phone that has never had it: the rat in sunnies, with
     "Up to Scratch" in full under it. **Never remove an old icon to do this: that can
@@ -269,12 +243,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     the Actions tab, "pdf-check".
 - **14.** If GitHub emails that the "npm-audit" check failed (a known security problem in one of the
     repo's tools; the app still publishes, SEC-E), start a chat with "npm-audit failed, please fix".
-- **4.** The 7 Dec schema is in: run
-   `select routine_name from information_schema.routines where routine_schema = 'public' and routine_name in ('owner_people', 'set_role', 'set_team_member');`
-   Three names back means it is in. Otherwise paste the whole `supabase/schema.sql` and press
-   Run (safe to repeat). Then give roles and teams in People and roles, not the Table Editor.
-- **5.** No unpublished scenario id is over 27 characters (nothing back is right):
-   `select id from edits where id like 'scenario|%' and length(split_part(id, '|', 2)) > 27;`
 
 ### 8.5 Working-method and app improvements (review, 8 Dec 2026)
 
@@ -470,7 +438,7 @@ and the walkthrough (60). `scripts/tour-pictures.js` retakes the walkthrough's p
 6. Possible: filter the cards by the learner's level; a "Do first" field (SC-T); the bank of
    overdoses by medicine class.
 7. Guideline of the day: team totals in the manager view (GD-F).
-9. Skills log: the owner's checks (8.4 items 36, 39, 40, 46). Later: "Still planned" in
+9. Skills log: the owner's checks passed (29 Dec 2026). Later: "Still planned" in
    `docs/skills-log.md`, and the skills list, nudge periods and suggested targets on the reworked editor
    page (8.5 item 7).
 10. Changing a written scenario after saving it (`docs/custom-scenarios.md`).

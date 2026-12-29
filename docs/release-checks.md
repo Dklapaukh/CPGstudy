@@ -44,7 +44,7 @@ creating test accounts there and removes them afterwards.
   both editing at once (owner and a second person; plan 8.4 items 29, 32, 35, 37, 38).
 - T6 A job logged in flight mode, the app closed, reopened and reconnected: nothing lost or doubled (Claude
   automated, owner on a phone).
-- T7 A few days of made-up jobs on shift: under two minutes, one-handed (owner; plan 8.4 items 36, 39, 40, 46).
+- T7 A few days of made-up jobs on shift: under two minutes, one-handed (owner; plan 8.4 item 62).
 - T8 A newcomer does three tasks unaided while the owner watches (owner).
 - T9 iPhone and Android: push and syringe gestures, Back, large text, dark mode (owner; plan 8.4 items 2, 44, 47).
 - T10 Screen reader, contrast, less motion (Claude first, then the owner on a phone).
