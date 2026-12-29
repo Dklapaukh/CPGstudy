@@ -120,7 +120,7 @@ Owner, 22 Dec 2026:
   screen just left; Skills pages and Mentoring sections have their own addresses; Back closes a
   search page, question box, comment panel or celebration first; during a round it is End (asking
   first when there are answers). A web app cannot change the phone's Home button.
-- NV-S (replaced by NV-W): the app was the "Study and Skills Tracker".
+- NV-S: replaced by NV-W.
 - NV-W (owner, 24 Dec 2026): the app is "Up to Scratch" (`APP_NAME`), under its icon too.
 
 Owner, 23 Dec 2026:

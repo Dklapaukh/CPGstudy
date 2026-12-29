@@ -8,8 +8,7 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-B (owner, 17 Dec 2026): a finished scenario makes a prefilled entry of the guidelines
   referenced and the skills talked through.
 - SK-C (owner, 17 Dec 2026): the date is automatic.
-- SK-D (owner, 17 Dec 2026): roles Graduate, Supervised Paramedic, Paramedic, ICP, CCP, ECP
-  (extended care paramedic); remembered, changeable per entry. Removed by AC-J (20 Dec 2026).
+- SK-D: replaced by AC-J.
 - SK-E (owner, 17 Dec 2026; amended the same day): On care and Offsider (mentoring): "an
   offsider is the mentor (the idea is you're not directly in charge but you're mentoring)", so
   there is no separate Mentor switch (rejected: lead and support).
@@ -45,11 +44,7 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
 - SK-O (owner, 17 Dec 2026): the skills are the 1.1 interventions plus everyday skills, each
   linked to its guideline, "but again the list should be editable" (in `content/skills-log.js`
   until the editor page can change it, plan 8.5 item 7). Rejected: the 1.1 interventions only.
-- SK-P (Claude, 17 Dec 2026, closest to SK-G): a Graduate, a Supervised Paramedic and an ECP
-  get the Paramedic column of 1.1 for doses (an ECP's scope includes all of the Paramedic's;
-  the role list has no EMT). Amended by AC-E (owner, 20 Dec 2026): a Graduate and a Supervised
-  Paramedic hold an EMT ATP until the paramedic assessment, so they get the EMT column. Both
-  replaced by AC-J: the column is the ATP being studied to.
+- SK-P: replaced by AC-J.
 - SK-Q (Claude, 17 Dec 2026, closest to SK-B): scenarios list no skills, so the skills talked
   through are the listed skills linked to the scenario's guidelines; the learner removes any not
   covered.
@@ -66,8 +61,7 @@ Every decision behind the Skills tab, with the owner's words (codes SK-, and AC-
   groups (`skillGroups` in `content/skills-log.js`), one icon per group (Claude: an icon per
   skill would not be told apart at card size).
 - SK-U (owner, 17 Dec 2026): "searching a drug should be drug first then indication from there".
-- SK-V (owner, 17 Dec 2026): "the guidelines should start collapsed to make navigation easier";
-  the whole Guidelines section folds, its heading giving the count.
+- SK-V: replaced by SK-CJ.
 - SK-W (owner, 17 Dec 2026): supervision steps "Observed · Did it with direct help · Did it,
   supervised · Did it on my own" for a Graduate and a Supervised Paramedic, "but we need some way
   for people to log a skill they directly supervised" (rejected: three steps; five-step

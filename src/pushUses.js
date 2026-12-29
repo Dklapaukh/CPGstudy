@@ -3,7 +3,7 @@
  * day reminder, the notifications about jobs and debriefs, or both. A browser has a single
  * subscription, so turning one use off must not end the other's. Kept on this phone by account:
  * { reminder, notices }, each true, false, or missing when never said, and noticeKinds, which
- * notifications it wants (NT-D; missing means all).
+ * notifications it wants (NT-D; missing means all), with noticeKindsAsked, those there were to choose from.
  * Depends on state.js, phoneStorage.js, pushSetup.js and constants.js.
  */
 import { state } from './state.js';
@@ -13,17 +13,40 @@ import { PUSH_USES_KEY } from './constants.js';
 
 export const PUSH_USE = { REMINDER: 'reminder', NOTICES: 'notices' };
 const KINDS = 'noticeKinds';
+const KINDS_ASKED = 'noticeKindsAsked';
 
 // The kinds of notification, a switch each in Settings, as notice_phones.wants names them (NT-D).
-export const NOTICE_KIND = { JOBS: 'jobs', DEBRIEFS: 'debriefs', DECLINED: 'declined' };
+export const NOTICE_KIND = {
+  JOBS: 'jobs',
+  DEBRIEFS: 'debriefs',
+  DECLINED: 'declined',
+  RUNS: 'runs', // a verbal scenario run to answer (CS-I)
+};
 
 /** What was last said on this phone about `use`: true, false, or undefined. */
 export const pushUse = (use) => (keptObject(PUSH_USES_KEY)[state.trackerKey] || {})[use];
 
-/** The kinds this phone wants while its notifications are on: all until one is turned off. */
-export const wantedKinds = () => pushUse(KINDS) || Object.values(NOTICE_KIND);
+// The kinds there were before the phone noted which it had been asked about: a choice kept without that note
+// was made when these were all the switches.
+const FIRST_KINDS = [NOTICE_KIND.JOBS, NOTICE_KIND.DEBRIEFS, NOTICE_KIND.DECLINED];
 
-export const setWantedKinds = (kinds) => setPushUse(KINDS, kinds);
+/**
+ * The kinds this phone wants while its notifications are on: all until one is turned off, and any that came
+ * since it last chose, as turning one kind off said nothing about those (CS-J).
+ */
+export function wantedKinds() {
+  const all = Object.values(NOTICE_KIND);
+  const chosen = pushUse(KINDS);
+  if (!chosen) return all;
+  const asked = pushUse(KINDS_ASKED) || FIRST_KINDS;
+  return all.filter((kind) => chosen.includes(kind) || !asked.includes(kind));
+}
+
+/** Notes the kinds chosen here, and which there were to choose from. */
+export function setWantedKinds(kinds) {
+  setPushUse(KINDS, kinds);
+  setPushUse(KINDS_ASKED, Object.values(NOTICE_KIND));
+}
 
 /** Notes on this phone what was said about `use`. */
 export function setPushUse(use, value) {

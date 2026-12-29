@@ -5,6 +5,13 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-29: Verbal scenarios: a run for someone else is sent to them by name or email, and goes in their record once they add it, in place of
+  the 6-letter run code (feature 58, CS-I, CS-J, `docs/custom-scenarios.md`). Needs a database change.
+- 2026-12-29: Guideline quiz: "Which situation is this action for?" is no longer asked when another situation is right too (113 of 195 left
+  out, GQ-B); a guidelines update that brings unchecked ones waits for the owner (GQ-C, `docs/guideline-quiz.md`).
+
+## Release 2026-12-29, third (scores are private; flashcards learnt at 21 days; OPA and NPA pictures)
+
 - 2026-12-29: Scores are private: mentors, managers and the owner see what was done, never a quiz score or scenario rating; the demo, the start of
   each activity, Settings and the privacy page say so (feature 59, MV-T, MV-U, `docs/manager.md`). Needs a database change.
 - 2026-12-29: The manager page counts a flashcard as learnt once it comes back 21 or more days later, not 1 (MV-V); the OPA and NPA

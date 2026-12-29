@@ -1,18 +1,18 @@
 # Notifications about jobs and debriefs (feature 41)
 
 A notification on the phone when someone logs a job or simulation with you, your mentor or mentee
-writes a debrief, or someone says a job you logged wasn't theirs. It says who, never what the job was,
-as a locked phone may show it. Tapping it opens Skills, where the same thing is asked with a dot.
+writes a debrief, someone says a job you logged wasn't theirs, or someone sends you a verbal scenario run (CS-I, `docs/custom-scenarios.md`). It says who, never what the job was,
+as a locked phone may show it. Tapping it opens Skills, where the same thing is asked with a dot; for a run, Verbal scenarios.
 
 ## On the phone
 
-- **On by themselves**, all three kinds, on a phone that already allows the app's notifications. Settings › Notifications and roster
+- **On by themselves**, all four kinds, on a phone that already allows the app's notifications. Settings › Notifications and roster
   (`src/views/noticeView.js`) has a switch each, for that phone only (NT-D): Jobs shared with you (jobs and simulations), Debriefs
-  (yours to confirm, or your mentor's), and "Not mine" answers. With the last one off, the phone's row goes.
+  (yours to confirm, or your mentor's), "Not mine" answers, and Verbal scenario runs (`runs`; only an app that knows them asks for it, so an older one gets none). With the last one off, the phone's row goes.
 - A browser has one push subscription, shared with the guideline reminder. `src/pushUses.js` keeps what
   each account uses it for on this phone, so turning one off never ends the other.
 - `src/noticeState.js` registers the phone as the app opens, signing it up again if the app's public key has changed since (`workingSubscription`). Signing out takes it off (below).
-- The service worker shows a push with words as it is, and opens Skills (the manager page for a shift colour); one without is the reminder.
+- The service worker shows a push with words as it is, and opens Skills (the manager page for a shift colour, Verbal scenarios for a run); one without is the reminder.
 - **Every sign-out ends the browser's own subscription** (NT-E, `endPushAtSignOut` in `src/pushSetup.js`), so nothing shows whatever the
   signal: chosen or forced, from the app or a staff page, or someone else signing in, as all go through `forgetAuthSession` or
   `saveAuthSession`; and as the app opens with nobody signed in. The next sign-in sets it up again. That stops the reminder on a
@@ -33,7 +33,7 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
   before changes hands). `wants` holds the kinds it gets; an app from before NT-D sends none, which leaves them as they are. It is apart from `push_subscriptions` because a phone there may run an app
   from before this feature.
 - Triggers on `shared_jobs` (a new offer, "Not mine") and `mentoring_items` (a mentee's debrief, new or changed
-  after it was confirmed; a mentor's new one) put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
+  after it was confirmed; a mentor's new one), and `send_run_offer`, put a row in `push_notices` when the person has a phone set up, and call the sender. A failure there never
   stops the save. At most 30 an hour come from one person, and 10 about their shift colour, counted apart (NT-F, `private.notice_sends`); past that the app still shows a dot.
 - A `push_notices` row for a shared job holds its id (`job`) and whether it says the reader supervised (`supervising`,
   `private.says_you_supervised`); a sender or database from before NT-G leaves them out, and the notification has no button.
