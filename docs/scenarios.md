@@ -196,3 +196,4 @@ page; tap-editing a new scenario's treatment and later vitals.
 - SC-Z (feature 44, owner, 25 Dec 2026, "2a"): the screen stays awake "while a scenario or its debrief is open, until 30 minutes
   without a touch". Rejected: as long as it is open; only after tapping "Keep screen on". Claude: the list, Write your own, What next?
   and a guideline opened from the scenario do not count, so there the phone sleeps as usual; opening the scenario counts as a touch.
+- SC-AA (owner, 26 Dec 2026), on the nine scenarios no editor had marked as reviewed: "I have looked at them and they are fine. No label."

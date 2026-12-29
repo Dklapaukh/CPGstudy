@@ -73,7 +73,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 5    | Related guidelines and Learn next | `list-and-settings` | Live |
 | 6, 7 | Daily check of the EAS PDF and rebuild; "Update now" | `content-updates` | Live |
 | 8, 10, 11, 16 | Medicines quiz; its practice level (ATP) filter; "X of Y mastered" | `medicines-quiz` | Live |
-| 9, 17 | Guideline quiz; Pick the guideline | `guideline-quiz` | Live |
+| 9, 17 | Guideline quiz; Pick the guideline | `guideline-quiz` | Live; one right answer to each situation question (GQ-B, GQ-C) on `dev` |
 | 12   | Manager view | `manager` | Live |
 | 13   | Editor page | `editor` | Live; rework planned (8.5 item 7) |
 | 14, 24 | Study streak and Data tab; days off and rosters | `streak-and-stats` | Live |
@@ -92,7 +92,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 33   | Guideline of the day and shift reminders | `guideline-of-the-day` | Live; team totals later (GD-F) |
 | 34   | Settings › General, "Clinical clean" look | `list-and-settings` | Live |
 | 35   | Reviewed related guidelines, all 179 lists | `related-guidelines` | Live |
-| 36   | Custom verbal scenarios and run codes | `custom-scenarios` | Live |
+| 36   | Custom verbal scenarios, and runs for someone else | `custom-scenarios` | Live; its run codes are replaced by feature 58 on `dev` |
 | 37   | New design direction | `design-direction` | Phases 1 to 3 live; Phase 4 not built (8.6) |
 | 38   | Draw up the dose | `draw-up` | Live |
 | 39   | New name, "Up to Scratch", and logo | `logo` | Live |
@@ -113,7 +113,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | Live |
 | 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | Live |
 | 57   | The people on a job: who is working at that time, by shift colour; first and last names | `skills-log` (SK-CW, SK-CX) | Live |
-| 58   | Requests to accept, in place of run codes and mentor codes | Plan 8.12 | Planned, not started |
+| 58   | Requests to accept, in place of run codes and mentor codes | `custom-scenarios` (CS-I, CS-J), plan 8.12 | Scenario runs on `dev`, waiting for the owner on the preview; mentoring not started |
 | 59   | Scores are private: only the person sees their quiz scores and scenario ratings | `manager` (MV-T, MV-U) | Live |
 
 ### 8.2 Decisions
@@ -175,10 +175,16 @@ Later, no answer needed yet:
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 89.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 91.
 
 **Due now**
 
+- **90.** On https://preview.uptoscratch.org.nz, with your accounts Test and Test1 on two phones or browsers. Then say "release", or what to change.
+    (a) Test1: Settings › Notifications and roster, turn on "Verbal scenario runs". (b) Test: Activities › Verbal scenarios, open any scenario, Finish
+    scenario, "Save this run to" › Someone else, type Test1's email, Find, tap the name, rate one thing, Save the run: "Sent". (c) Test: "Sent,
+    waiting for an answer", at the foot of Verbal scenarios, shows no score. (d) Test1: the notification names Test only; tap it, then Add to
+    my record. (e) Send another and try No thanks, and one more and try Withdraw. (f) Guideline quiz, asthma: no question asks which
+    situation magnesium or a steroid is for.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).
@@ -226,6 +232,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **On a date**
 
+- **89.** Every week, next about 3 Jan 2027: open "Up to Scratch backup" on your computer, press Enter for choice 1, type the two passwords, and check it
+    says "Done" (`docs/backups.md`).
 - **6.** Study baseline (how often learners study, UX Phase 5's measure): run 8 Dec 2026 before the
    release, all five numbers 0 (no streak days in Supabase yet, so any later number is growth).
    Run it again about 5 Jan 2027 and paste the row to Claude to compare:
@@ -272,8 +280,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
    270 KB compressed) and about 86 module files. First time a phone-speed load of the preview;
    then load scenarios and other heavy content only when Activities is opened (no build step,
    Decision G).
-2. **`dev` kept up to date with `main`.** Done: `.github/workflows/sync-dev.yml`.
-3. **PDF updates merge themselves when nothing is flagged.** Done (D2, `docs/content-updates.md`).
+2. Done: `dev` is kept up to date with `main` (`.github/workflows/sync-dev.yml`).
+3. Done: PDF updates merge themselves when nothing is flagged (D2, `docs/content-updates.md`).
 4. **Audit warnings.** Built 8 Dec 2026: the audit skips the long functions accepted in AU-C.
    Still to do (a tidy-up chat): the remaining rule 5 warnings (`npm run audit`) and the rule 3 warning in
    `src/views/scenarioView.js`; split each or, where splitting makes it harder to follow, ask the
@@ -282,30 +290,20 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
    checks before anything reaches `main`: `edits-sync` must open a pull request and merge it
    itself instead of pushing to `main`, then the ruleset gains "Require status checks to pass"
    (`check`) with the owner as a bypass for urgent fixes.
-6. **Faster feature chats.** Done: `scripts/session-start.js` and the skills in `.claude/skills/`.
+6. Done: faster feature chats (`scripts/session-start.js`, `.claude/skills/`).
 7. **Rework the editor page** (owner, 17 Dec 2026). `editor.html` edits quiz questions only;
    it needs a settings area for app-wide content that editors own, starting with the skills
    log's skills list and nudge periods (SK-N, SK-O, now in `content/skills-log.js`). Plan the
    rework (layout, what else moves there, saving through `edits` like the quiz edits) in its own
    chat with the `new-feature` skill.
 
-8. **A test database for the preview** (owner said yes to the plan, 25 Dec 2026). A second free Supabase
-   project, `CPG-study-test`, so database changes are tried away from the live data. In order:
-   (a) done 26 Dec 2026: the project, with `supabase/schema.sql` as on `dev`, compared with it piece by piece;
-   (b) done 26 Dec 2026: the published preview uses it (`docs/supabase.md`);
-   (c) done 26 Dec 2026: the owner's two accounts, by email and password (no Google there); editors' changes do not show there;
-   (d) done 26 Dec 2026: the three files in `supabase/changes/` dated 25 and 26 December are run there (the second with the test
-   project's address) and tried with made-up people, and `job-notices` is deployed. Its two keys are in: a `VAPID_PRIVATE_KEY`
-   of its own and `reminder_secret_key`. `take_notices` was corrected there and in the second file (a delete without a "where");
-   (e) done 26 Dec 2026: the branch `linked-jobs` is merged into `dev`, and the owner's tests on the preview all passed;
-   (f) done 26 Dec 2026, with the owner's yes: the three files run unchanged on the live database and compared with
-   `supabase/schema.sql`; `job-notices` deployed there; its private key checked to be the other half of the live public key; then the
-   release. Notifications arrive on the live app (owner, 26 Dec 2026).
-   From then on every release starts by running its database changes on the live one, with the owner's yes. The test database
-   sleeps after a quiet week and has to be woken.
-
+8. Done: the test database (`docs/supabase.md`). It sleeps after a quiet week and has to be woken.
 9. **"Change guideline" in Pick the guideline** may open slowly the first time: it works out every guideline that can be played. Not
    measured. Starting a round no longer does this (feature 47).
+
+10. **Faster checks.** Running four test files at once instead of two takes about a third off the time, but on 29 Dec 2026 it made one test fail
+    falsely while other work was running, so it stays at two (`--test-concurrency` in `package.json`). First replace the fixed waits in
+    the tests.
 
 Smaller releases: the owner prefers fewer, larger ones, so users see fewer changes; to be weighed per release.
 
@@ -317,59 +315,35 @@ screens once chosen (8.3). No moving part in regular lists (DD-P).
 
 ### 8.7 Checks before the release of 24 Dec 2026
 
-Done and released; the record (reviews R, tests T, findings F) is `docs/release-checks.md`. Still open:
+Done; the record, and two small faults left (T11), is in `docs/release-checks.md`. Open: the owner's tests with a small group (8.4 item 62), and
+the rest of the code tidy-up (8.5 item 4).
 
-- The owner's tests with a small group (T5, T7 to T9): 8.4 item 62.
-- The rest of the code tidy-up (F28): 8.5 item 4.
-- Two small faults (T11): typing in Mentoring is lost if the sign-in itself ends; the second phone of a deleted account
-  gives a misleading message for up to an hour.
+### 8.8 Settings, log form and small changes
 
-### 8.8 Settings, log form and small changes (owner, 26 Dec 2026)
-
-The small changes, the compact Settings (feature 49, SR-L) and the log form (feature 50, SK-CJ, SK-CK) went live on 26 Dec 2026 (third release).
+Done: `docs/list-and-settings.md` (SR-L), `docs/skills-log-decisions.md` (SK-CJ, SK-CK).
 
 ### 8.9 Independent reviews (26 Dec 2026)
 
-Found in the live app; the fixes are built (SK-CL, SK-CN, SK-CO, NT-E, NT-F, SEC-H), each with a test that failed first, and went live on 26 Dec 2026 (third release):
+The faults found are fixed and live (SK-CL, SK-CN, SK-CO, NT-E, NT-F, SEC-H). The owner on doses: accuracy needs no review, as "doses come from
+the guidelines". Still open, each for a later chat:
 
-1. A shared job's later notes, quotes and debrief were still sent after the other person added it, and were in their data download, though the app said they
-   were not. The owner has since chosen to share them, with a private notes box (SK-CO).
-2. "Not mine" kept the job's content.
-3. `crew_people` listed anyone by a shift colour they chose themselves.
-4. A phone could go on getting notifications after signing out with no signal or by force, and after a password reset.
-5. No limit on notifications from one person.
-6. The notification sender had no time limit and sent to any address.
-
-The owner's decisions (26 Dec 2026):
-
-- **Backups (F4):** a weekly private copy on the owner's computer, locked with their passphrase (27 Dec 2026; replaces "none for now").
-  The owner practised a restore on the test database on 27 Dec 2026, and it came back the same. The first copy is made. `docs/backups.md`.
-- **The nine unreviewed scenarios:** "I have looked at them and they are fine. No label." Closes 8.4 item 8.
-- **Doses:** accuracy needs no review; "doses come from the guidelines".
-- **Finding people by shift colour:** the owner or a manager confirms someone's colour first (they get a notification); otherwise
-  people are found by their whole email. Anyone confirmed on a colour can also confirm a colleague on it, by their email (SK-CN). Finding someone once keeps them in your list, whatever their shift (SK-CL).
-
-Still open, each for a later chat unless it says otherwise:
-
-- The guideline reminder's sender has no time limit or list of known push services either; it sends no words.
+- The guideline reminder's sender has no time limit or list of known push services; it sends no words.
 - No fault reporting: an error on someone's phone reaches nobody unless they say so.
 - No automatic code security scan: only `npm audit` (packages) and GitHub's secret scanning run.
 - The release and live database rules are only written in `CLAUDE.md`; nothing stops a push to `main` or a change to the live database.
-- The employer's agreement on staff and patient details (8.4 item 74). The data breach plan is written and kept privately, not in the repo
-  (owner, 27 Dec 2026).
+- The employer's agreement on staff and patient details (8.4 item 74).
 
-### 8.10 Locking entries after 24 hours (feature 51; owner, 27 Dec 2026)
+### 8.10 Locking entries after 24 hours
 
-Live since 28 Dec 2026 (SK-CQ, SK-CU, `docs/skills-log.md`). Entries from before it lock at 5:30 pm on 29 Dec 2026 (`OLD_ENTRIES_LOCK_AT`).
+Done: SK-CQ, SK-CU, `docs/skills-log.md`.
 
-### 8.11 Who is working: the people on a job (feature 57; owner, 28 Dec 2026)
+### 8.11 Who is working: the people on a job
 
-Released 29 Dec 2026: `docs/skills-log.md` ("The people on a Job or Simulation"), SK-CW, SK-CX. The live database has had
-`supabase/changes/2026-12-28-1-crew-for-job.sql` since that release (the test one since 28 Dec); its undo file is beside it.
+Done: SK-CW, SK-CX, `docs/skills-log.md`.
 
 ### 8.12 Requests instead of codes (feature 58; owner, 29 Dec 2026)
 
-Planned, not started: it waits until the other work on `dev` is finished. A request the other person accepts replaces the 6-letter run code
+A request the other person accepts replaces the 6-letter run code
 (CS-B) and the 8-character mentor code (SB-H). The mentor code was chosen because emails were not checked; "Confirm email" has been on since
 27 Dec 2026, so that reason is nearly gone. It reuses the way jobs are shared: the people list, finding someone by their whole email,
 the dot and the notification.
@@ -383,19 +357,14 @@ the dot and the notification.
 - Database functions check everything; the new tables are closed to direct changes. Limits on requests waiting, and the hourly notification limit (NT-F).
 - Phones can run an older app for a while, so the old code functions stay for one release after their screens go, then are dropped.
 
-**Step 1: scenario runs** (one chat, one release)
-
-1. Database: a `run_offers` table (from, to, scenario, title, run, when), with functions to send, list, withdraw and answer. Accepting calls
-   `private.add_scenario_run`, so a run is saved just as now. The same run sent twice is kept once. The NHI block covers it.
-2. Runner: "Someone else" in Save this run to, and at the top of Verbal scenarios (CS-H), opens the people search in place of the code box.
-   A run for a mentee still saves straight away (MV-M).
-3. Learner: a card on Verbal scenarios with who ran it, the scenario and the score, and Add to my record or No thanks; a dot on the tab.
-4. Remove Show my code, the code box, `src/runCodes.js` and `src/runCodeEvents.js`.
+**Step 1: scenario runs.** Built 29 Dec 2026 (CS-I, CS-J, `docs/custom-scenarios.md`): on `dev`, waiting for the owner on the preview. Its release
+first runs `supabase/changes/2026-12-29-2-run-offers.sql` on the live database, then deploys `job-notices`, then publishes the app; the test
+project has both. In the release after it, `run_codes` and its functions are dropped.
 
 **Step 2: check older accounts** (before step 3)
 
 - Email and password accounts made before 27 Dec 2026 never had their email checked, and Supabase marks them as confirmed all the same. Find them by
-  the date they were made and having no Google sign-in; list accounts with both ways in too (SEC-B). Then question 2 below.
+  the date they were made and having no Google sign-in; list accounts with both ways in too (SEC-B). Then question 1 below.
 
 **Step 3: mentoring** (one chat, one release)
 
@@ -411,10 +380,9 @@ the dot and the notification.
 
 **Questions for the owner, at the start of the step**
 
-1. Step 1: how long does a run nobody answers wait? A (Claude's pick): 30 days, then it is deleted. B: until it is answered or withdrawn.
-2. Step 2: what happens with the older accounts? A (Claude's pick if there are only a few): the owner looks through the list and says which are
+1. Step 2: what happens with the older accounts? A (Claude's pick if there are only a few): the owner looks through the list and says which are
    known people; the rest are contacted. B: each types a code emailed to them once, the next time they open the app; more to build.
-3. Step 3: does the mentor code go completely? A (Claude's pick): yes, requests only. B: keep it as a second way for people side by
+2. Step 3: does the mentor code go completely? A (Claude's pick): yes, requests only. B: keep it as a second way for people side by
    side, with both to maintain.
 
 ## 10. Style guide: how all code is written
@@ -460,35 +428,29 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (29 Dec 2026).** Features 1 to 57 and 59 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
-feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
-(8.4 item 62).
+**Now (29 Dec 2026).** Features 1 to 57 and 59 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses
+(8.4 item 7), and the looks of feature 37 (Phase 4) are not built. What each release held is in `CHANGELOG.md`. Only the regular user has been told
+about the app (GA-D). The live database has every file in `supabase/changes/` up to `2026-12-29-1-private-scores.sql`.
 
-- **Released 25 Dec 2026:** the log form's new look and "Entry saved" (SK-BV, SK-CA to SK-CF), Memorable quotes (SK-BW, SK-BZ),
-  the fixes from the owner's phone tests, and the demo's account ask. The owner's checks (8.4 items 65, 67) are now on the
-  live app.
-- **Released 26 Dec 2026:** features 42 to 47 (8.1), accepted by the owner on a Samsung S22.
-- **Released 26 Dec 2026, second release:** shared jobs that stay linked, debriefs kept when a link goes (SK-BX, SK-BY, SK-CH), job
-  and debrief notifications (feature 41), Start mentoring's two cards (MS-AM), the countdown in text boxes (feature 48), and the
-  preview's test database (8.5 item 8).
-- **Released 26 Dec 2026, third release:** the compact Settings and the log form (features 49, 50; 8.8), and the fixes from the independent
-  reviews with shared records and private notes (8.9). The live database has changes 2 to 4 of 26 Dec: the old text
-  in 11 shared jobs is cleared ("They all will have been tests").
-- **Released 28 Dec 2026:** entries lock after 24 hours (51), the weekly backup (52), no NHI numbers (53), accepting a job in one tap (55), All
-  entries as a list or a calendar (SK-CS), and editors' default debrief questions (56). The live database has the three changes of 27 Dec and
-  the new `job-notices`; each change has its undo file in `supabase/changes/`.
-- **Released 29 Dec 2026:** who is working, the people on a job and last names (57, 8.11, with its database change), Draw up the dose by
-  hand (38, DU-O to DU-AD), and OPA and NPA in the skills log (SK-CV). The owner tried both on the preview and confirmed the shift colours.
-- **Released 29 Dec 2026, second release:** Draw up the dose shows medicine and saline in the syringe, the route tag, and either hand
-  (38, DU-AE to DU-AG), tried by the owner on the preview. The old site on GitHub Pages is off (HO-I, `docs/hosting.md`):
-  the owner unpublished it on 29 Dec, and its address now shows "not found".
-- **Released 29 Dec 2026, third release:** private scores (59, MV-T, MV-U), with `supabase/changes/2026-12-29-1-private-scores.sql` run on the
-  live database; a flashcard is learnt at 21 days on the manager page (MV-V); the OPA and NPA pictures (SK-CV). Checked by the owner on the preview.
+**On `dev`, waiting for the owner on the preview (8.4 item 90):** the Guideline quiz fix (GQ-B, GQ-C) and scenario runs as requests (58, step 1).
 
 **Next, in order.**
 
-- The release was a quiet one: only the regular user has been told (GA-D). The first weekly backup is made, and sign-up emails
-  and "Confirm email" are on (27 Dec 2026). Then try Microsoft sign-in again (SB-Q).
+1. The owner's checks (8.4 item 90), then the release (its database step is in 8.12).
+2. Mentoring by request (8.12, steps 2 and 3), after that release.
+3. The review panel's ideas the owner agreed with (below).
+4. Try Microsoft sign-in again (SB-Q).
+
+**The review panel's ideas** (28 Dec 2026; the owner's answers, 29 Dec 2026):
+
+- Agreed: list what was missed at the end of Medicine test and Guideline quiz ("missed questions is good"); one "Start here" for new users
+  ("good especially if we have a walkthrough"); Start buttons that do not look disabled; better search (whole-word abbreviations,
+  misspellings, best match first); a sample Skills log and Mentoring space in the demo.
+- To think through first: child doses ("we'll have to brainstorm child doses (the key is in practice they should always be looked up so they
+  cant become a memory item to test)"; Z4 stands until then).
+- Parked: short cases ("would require a significant build step"). "We maybe just need to replace pick the guideline with a better activity".
+- Not wanted: new medicines in clinical order ("alphabetical order I think is fine as people can decide for themselves"); explaining the
+  scenario Levels ("we can leave the scenario levels as they are for now especially given the options to vary them").
 
 **Later, or waiting** (numbers kept).
 
@@ -508,8 +470,7 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 9. Skills log: the owner's checks (8.4 items 36, 39, 40, 46). Later: "Still planned" in
    `docs/skills-log.md`, and the skills list, nudge periods and suggested targets on the reworked editor
    page (8.5 item 7).
-10. Requests instead of run codes and mentor codes (feature 58, 8.12), once the other work on `dev` is
-    finished: scenario runs first. Also possible: changing a written scenario.
+10. Changing a written scenario after saving it (`docs/custom-scenarios.md`).
 11. New design direction (feature 37, 8.6): Phase 4 (the looks
     and CPG colours) next: the looks of Skills and Mentoring are chosen first (8.3).
 12. Option, not started (owner, 28 Dec 2026: "add it as an option to the plan"): **log a Pocket Resus session here.** After a session ends,

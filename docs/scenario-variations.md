@@ -149,7 +149,7 @@ Two of ICP's are crashes, so that set leans to trauma until more Complex scenari
 
 ## Decisions
 
-- SC-K (owner, 24 Nov 2026): a rule-based generator, no AI at run time. **Replaced by SC-N.**
+- SC-K: replaced by SC-N.
 - SC-N (owner, 26 Nov 2026): variation cards on reviewed scenarios instead of the generator.
   Everything a learner sees is reviewed; it uses the owner's review notes; a generator can
   still be built on the cards later. Rejected: the rule-based generator (unreviewed

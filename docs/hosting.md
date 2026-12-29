@@ -21,9 +21,7 @@
 - HO-A (owner, 23 Dec 2026): the app gets an address of its own, bought from Cloudflare.
 - HO-B (owner, 23 Dec 2026: "We dont need that there's only one person currently using the app
   regularly and j can tell her"): the old address is not kept up and has no moving banner.
-- HO-F (Claude, 24 Dec 2026): the repository goes private straight after the release, not before:
-  going private switches GitHub Pages off, and with it the live app at the old address. Confirmed by the owner, 24 Dec 2026.
-  Replaced by HO-H.
+- HO-F: replaced by HO-H.
 - HO-H (owner, 27 Dec 2026): the repository stays public.
 - HO-I (owner, 29 Dec 2026): the old site, https://dklapaukh.github.io/CPGstudy/, is switched off with no
   redirect: no one uses it, and any patient details saved there are copied or not needed.

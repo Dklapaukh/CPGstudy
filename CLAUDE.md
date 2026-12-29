@@ -46,6 +46,8 @@
   it for the code, only when a decision is in question.
 - Never read `content/guidelines.js` whole: it is about 1.3 MB of guideline data. Use
   `npm run -s guideline -- <number>` (`--heading <text>`, `--headings`, `--find <phrase>`, `--list`).
+- **Decision codes are never renumbered or used again.** When a newer decision has fully replaced an older one, shorten the old one to
+  "replaced by <code>"; if part of it still stands, keep that part (owner, 29 Dec 2026).
 - When giving the owner options, show the full text of every option.
 - The owner rarely opens the repo: anything they must do goes in plan 8.4, and the end of each
   chat lists in the chat the 8.4 items that are new or now due, with exact steps.

@@ -173,7 +173,7 @@ guideline is pretty high").
   encrypting and no guideline name leaves the database.
 - GD-32 (Claude): on an iPhone outside the Home Screen app the "Turn on" button is replaced by the
   how-to, since Safari has no web push there. The how-to is now the Get the app guide (GA-G).
-- GD-33 (owner, 13 Dec 2026, replaced by GD-37): medicines left out of the list.
+- GD-33: replaced by GD-37.
 - GD-34 (owner, 13 Dec 2026): tapping the card opens the guideline; it is done when marked
   Review or Complete or its whole quiz is finished. Replaces GD-9's "Start the quiz" button,
   GD-12's "I've read it" and GD-27.
@@ -206,9 +206,7 @@ guideline is pretty high").
   line under the button says "Reminder on. Next one: <day> at <time>."; while it stays on it
   shows "Next reminder: …", kept up to date with the chosen times (Claude's choice, closest to
   the answer: the plain "Next reminder" line keeps it from going stale).
-- GD-45 (owner, 14 Dec 2026, "some sort of loading animation when hitting turn on as currently
-  it looks like nothing has happened and pushing it again turns the notifications off", then
-  chose "Spinner + words"): replaced by SR-M (`list-and-settings.md`): the switch moving at once shows the tap.
+- GD-45: replaced by SR-M (`list-and-settings.md`).
 - GD-46 (owner's phone tests, 25 Dec 2026: the reminder never came): the setting follows the account but each phone has its own
   subscription, so the new app said "on" without being set up; the two phones that were had gone and were removed at 06:30.
   Now Settings says "Not on this phone" and offers Turn on; the app sends its subscription again when it opens; and
